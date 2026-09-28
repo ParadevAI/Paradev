@@ -333,22 +333,32 @@ export function useWorkspaceRun({
 					};
 				});
 			});
-			try {
-				await Promise.all(
-					terminalIds.map((terminalId, index) =>
-						launcher.create({
-							terminalId,
-							command: launch.commands[index],
-							cwd: definition.cwd,
-							trackCommandCompletion: true,
-						}),
-					),
-				);
-			} catch (error) {
+			const created = await Promise.allSettled(
+				terminalIds.map((terminalId, index) =>
+					launcher.create({
+						terminalId,
+						command: launch.commands[index],
+						cwd: definition.cwd,
+						trackCommandCompletion: true,
+					}),
+				),
+			);
+			const failed = created.find(
+				(result): result is PromiseRejectedResult =>
+					result.status === "rejected",
+			);
+			if (failed) {
 				updateWorkspaceRunTerminals((states) => {
 					for (const terminalId of terminalIds) delete states[terminalId];
 				});
-				throw error;
+				await Promise.allSettled(
+					terminalIds
+						.filter((_, index) => created[index]?.status === "fulfilled")
+						.map((terminalId) =>
+							killSessionMutation.mutateAsync({ terminalId, workspaceId }),
+						),
+				);
+				throw failed.reason;
 			}
 
 			const state = store.getState();
