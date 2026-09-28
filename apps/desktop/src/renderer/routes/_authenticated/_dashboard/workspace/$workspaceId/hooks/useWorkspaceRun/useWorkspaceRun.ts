@@ -17,7 +17,10 @@ import type {
 	TerminalPresetRow,
 	WorkspaceRunTerminalState,
 } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
-import { selectWorkspaceRunDefinition } from "shared/workspace-run-definition";
+import {
+	planWorkspaceRunLaunch,
+	selectWorkspaceRunDefinition,
+} from "shared/workspace-run-definition";
 import type { StoreApi } from "zustand/vanilla";
 import type { PaneViewerData, TerminalPaneData } from "../../types";
 import type { TerminalLauncher } from "../useTerminalLauncher";
@@ -46,7 +49,7 @@ function isTerminalGoneError(error: unknown): boolean {
 function makeTerminalPane(
 	terminalId: string,
 	paneId: string,
-): CreatePaneInput<PaneViewerData> {
+): CreatePaneInput<PaneViewerData> & { id: string } {
 	return {
 		id: paneId,
 		kind: "terminal",
@@ -57,6 +60,25 @@ function makeTerminalPane(
 		),
 		data: { terminalId } as TerminalPaneData,
 	};
+}
+
+function findPriorRunPanes(
+	state: WorkspaceStore<PaneViewerData>,
+	priorRunTerminalIds: ReadonlySet<string>,
+): { tabId: string; paneIds: [string, ...string[]] } | null {
+	for (let i = state.tabs.length - 1; i >= 0; i--) {
+		const tab = state.tabs[i];
+		if (!tab) continue;
+		const [first, ...rest] = Object.entries(tab.panes)
+			.filter(([, pane]) => {
+				if (pane.kind !== "terminal") return false;
+				const terminalId = (pane.data as TerminalPaneData).terminalId;
+				return Boolean(terminalId) && priorRunTerminalIds.has(terminalId);
+			})
+			.map(([paneId]) => paneId);
+		if (first) return { tabId: tab.id, paneIds: [first, ...rest] };
+	}
+	return null;
 }
 
 function getDefinitionId(
@@ -154,13 +176,14 @@ export function useWorkspaceRun({
 		],
 	);
 
-	const runningState = useMemo(
+	const runningStates = useMemo(
 		() =>
 			Object.values(workspaceRunTerminals)
 				.filter((state) => state.state === "running")
-				.sort((a, b) => b.startedAt - a.startedAt)[0] ?? null,
+				.sort((a, b) => b.startedAt - a.startedAt),
 		[workspaceRunTerminals],
 	);
+	const runningState = runningStates[0] ?? null;
 
 	const updateWorkspaceRunTerminals = useCallback(
 		(updater: (states: Record<string, WorkspaceRunTerminalState>) => void) => {
@@ -241,8 +264,8 @@ export function useWorkspaceRun({
 
 	const startWorkspaceRun = useCallback(async () => {
 		if (isStartingRef.current) return;
-		const command = buildTerminalCommand(definition?.commands);
-		if (!definition || !command) {
+		const launch = planWorkspaceRunLaunch(definition);
+		if (!definition || !launch) {
 			toast.error(
 				t({
 					message: "No workspace run command configured",
@@ -295,63 +318,79 @@ export function useWorkspaceRun({
 				);
 			}
 
-			const terminalId = launcher.mint();
+			const terminalIds = launch.commands.map(() => launcher.mint());
 			const startedAt = Date.now();
 			updateWorkspaceRunTerminals((states) => {
-				states[terminalId] = {
-					terminalId,
-					workspaceId,
-					state: "running",
-					command,
-					definitionSource: definition.source,
-					definitionId: getDefinitionId(definition),
-					startedAt,
-				};
+				terminalIds.forEach((terminalId, index) => {
+					states[terminalId] = {
+						terminalId,
+						workspaceId,
+						state: "running",
+						command: launch.commands[index] ?? "",
+						definitionSource: definition.source,
+						definitionId: getDefinitionId(definition),
+						startedAt,
+					};
+				});
 			});
 			try {
-				await launcher.create({
-					terminalId,
-					command,
-					cwd: definition.cwd,
-					trackCommandCompletion: true,
-				});
+				await Promise.all(
+					terminalIds.map((terminalId, index) =>
+						launcher.create({
+							terminalId,
+							command: launch.commands[index],
+							cwd: definition.cwd,
+							trackCommandCompletion: true,
+						}),
+					),
+				);
 			} catch (error) {
 				updateWorkspaceRunTerminals((states) => {
-					delete states[terminalId];
+					for (const terminalId of terminalIds) delete states[terminalId];
 				});
 				throw error;
 			}
 
 			const state = store.getState();
-			let reused: { tabId: string; paneId: string } | null = null;
-			for (let i = state.tabs.length - 1; i >= 0; i--) {
-				const tab = state.tabs[i];
-				if (!tab) continue;
-				for (const [paneId, pane] of Object.entries(tab.panes)) {
-					if (pane.kind !== "terminal") continue;
-					const paneTerminalId = (pane.data as TerminalPaneData).terminalId;
-					if (paneTerminalId && priorRunTerminalIds.has(paneTerminalId)) {
-						reused = { tabId: tab.id, paneId };
-						break;
-					}
+			const [firstPane, ...restPanes] = terminalIds.map((terminalId) =>
+				makeTerminalPane(terminalId, crypto.randomUUID()),
+			);
+			if (!firstPane) return;
+			const panes: [typeof firstPane, ...(typeof firstPane)[]] = [
+				firstPane,
+				...restPanes,
+			];
+
+			if (launch.layout === "tabs") {
+				for (const pane of panes) {
+					state.addTab({ id: crypto.randomUUID(), panes: [pane] });
 				}
-				if (reused) break;
+				return;
 			}
 
-			if (reused) {
-				const nextData: TerminalPaneData = { terminalId };
-				state.setPaneData({ paneId: reused.paneId, data: nextData });
-				state.setActivePane({
-					tabId: reused.tabId,
-					paneId: reused.paneId,
-				});
-				state.setActiveTab(reused.tabId);
-			} else {
-				const tabId = crypto.randomUUID();
-				const paneId = crypto.randomUUID();
-				const pane = makeTerminalPane(terminalId, paneId);
-				state.addTab({ id: tabId, panes: [pane] });
+			const prior = findPriorRunPanes(state, priorRunTerminalIds);
+			if (!prior) {
+				state.addTab({ id: crypto.randomUUID(), panes });
+				return;
 			}
+
+			let lastPaneId =
+				prior.paneIds[prior.paneIds.length - 1] ?? prior.paneIds[0];
+			panes.forEach((pane, index) => {
+				const reusedPaneId = prior.paneIds[index];
+				if (reusedPaneId) {
+					state.setPaneData({ paneId: reusedPaneId, data: pane.data });
+					return;
+				}
+				state.addPane({
+					tabId: prior.tabId,
+					pane,
+					relativeToPaneId: lastPaneId,
+				});
+				lastPaneId = pane.id;
+			});
+			state.setActivePane({ tabId: prior.tabId, paneId: prior.paneIds[0] });
+			state.setActiveTab(prior.tabId);
 		} catch (error) {
 			toast.error(
 				t({
@@ -385,132 +424,145 @@ export function useWorkspaceRun({
 		workspaceRunTerminals,
 	]);
 
-	const stopWorkspaceRun = useCallback(async () => {
-		if (!runningState) return;
-		setIsPending(true);
-		try {
+	const stopTerminal = useCallback(
+		async (terminalId: string) => {
 			const stopRequestedAt = Date.now();
 			updateWorkspaceRunTerminals((states) => {
-				const state = states[runningState.terminalId];
+				const state = states[terminalId];
 				if (!state || state.state !== "running") return;
 				state.stopRequestedAt = stopRequestedAt;
 			});
-			await writeInputMutation.mutateAsync({
-				terminalId: runningState.terminalId,
-				workspaceId,
-				data: CTRL_C_INPUT,
-			});
-			const stopped = await waitForWorkspaceRunStop(async () => {
-				const result = await utils.terminal.hasRunningProcess.fetch(
-					{
-						terminalId: runningState.terminalId,
-						workspaceId,
-					},
-					{ staleTime: 0 },
-				);
-				return result.running;
-			});
-			if (stopped) {
-				const stoppedAt = Date.now();
-				updateWorkspaceRunTerminals((states) => {
-					const state = states[runningState.terminalId];
-					if (!state || state.state !== "running") return;
-					markStopped(state, stoppedAt);
+			try {
+				await writeInputMutation.mutateAsync({
+					terminalId,
+					workspaceId,
+					data: CTRL_C_INPUT,
 				});
-			}
-		} catch (error) {
-			if (isTerminalGoneError(error)) {
-				const stoppedAt = Date.now();
-				updateWorkspaceRunTerminals((states) => {
-					const state = states[runningState.terminalId];
-					if (!state || state.state !== "running") return;
-					markStopped(state, stoppedAt);
+				const stopped = await waitForWorkspaceRunStop(async () => {
+					const result = await utils.terminal.hasRunningProcess.fetch(
+						{ terminalId, workspaceId },
+						{ staleTime: 0 },
+					);
+					return result.running;
 				});
-				return;
+				if (stopped) {
+					const stoppedAt = Date.now();
+					updateWorkspaceRunTerminals((states) => {
+						const state = states[terminalId];
+						if (!state || state.state !== "running") return;
+						markStopped(state, stoppedAt);
+					});
+				}
+			} catch (error) {
+				if (isTerminalGoneError(error)) {
+					const stoppedAt = Date.now();
+					updateWorkspaceRunTerminals((states) => {
+						const state = states[terminalId];
+						if (!state || state.state !== "running") return;
+						markStopped(state, stoppedAt);
+					});
+					return;
+				}
+				updateWorkspaceRunTerminals((states) => {
+					const state = states[terminalId];
+					if (!state || state.state !== "running") return;
+					delete state.stopRequestedAt;
+				});
+				throw error;
 			}
+		},
+		[updateWorkspaceRunTerminals, utils, workspaceId, writeInputMutation],
+	);
 
-			updateWorkspaceRunTerminals((states) => {
-				const state = states[runningState.terminalId];
-				if (!state || state.state !== "running") return;
-				delete state.stopRequestedAt;
-			});
-			toast.error(
-				t({
-					message: "Failed to stop workspace run command",
-				}),
-				{
-					description: errorMessage(
-						error,
-						t({
-							message: "Unknown error",
-						}),
-					),
-				},
-			);
-		} finally {
-			setIsPending(false);
-		}
-	}, [
-		runningState,
-		t,
-		updateWorkspaceRunTerminals,
-		utils,
-		workspaceId,
-		writeInputMutation,
-	]);
-
-	const forceStopWorkspaceRun = useCallback(async () => {
-		if (!runningState) return;
+	const stopWorkspaceRun = useCallback(async () => {
+		if (runningStates.length === 0) return;
 		setIsPending(true);
 		try {
-			await killSessionMutation.mutateAsync({
-				terminalId: runningState.terminalId,
-				workspaceId,
-			});
-			const stoppedAt = Date.now();
-			updateWorkspaceRunTerminals((states) => {
-				const state = states[runningState.terminalId];
-				if (!state) return;
-				state.stopRequestedAt ??= stoppedAt;
-				markStopped(state, stoppedAt, { state: "stopped-by-user" });
-			});
-			await utils.terminal.list.invalidate({ workspaceId });
-		} catch (error) {
-			if (isTerminalGoneError(error)) {
-				const stoppedAt = Date.now();
-				updateWorkspaceRunTerminals((states) => {
-					const state = states[runningState.terminalId];
-					if (!state || state.state !== "running") return;
-					markStopped(state, stoppedAt);
-				});
-				await utils.terminal.list.invalidate({ workspaceId });
-				return;
-			}
-
-			toast.error(
-				t({
-					message: "Failed to force stop workspace run command",
-				}),
-				{
-					description: errorMessage(
-						error,
-						t({
-							message: "Unknown error",
-						}),
-					),
-				},
+			const results = await Promise.allSettled(
+				runningStates.map((state) => stopTerminal(state.terminalId)),
 			);
+			const failure = results.find(
+				(result): result is PromiseRejectedResult =>
+					result.status === "rejected",
+			);
+			if (failure) {
+				toast.error(
+					t({
+						message: "Failed to stop workspace run command",
+					}),
+					{
+						description: errorMessage(
+							failure.reason,
+							t({
+								message: "Unknown error",
+							}),
+						),
+					},
+				);
+			}
 		} finally {
 			setIsPending(false);
 		}
-	}, [
-		killSessionMutation,
-		runningState,
-		t,
-		updateWorkspaceRunTerminals,
-		utils,
-		workspaceId,
-	]);
+	}, [runningStates, stopTerminal, t]);
+
+	const killTerminal = useCallback(
+		async (terminalId: string) => {
+			try {
+				await killSessionMutation.mutateAsync({ terminalId, workspaceId });
+				const stoppedAt = Date.now();
+				updateWorkspaceRunTerminals((states) => {
+					const state = states[terminalId];
+					if (!state) return;
+					state.stopRequestedAt ??= stoppedAt;
+					markStopped(state, stoppedAt, { state: "stopped-by-user" });
+				});
+			} catch (error) {
+				if (isTerminalGoneError(error)) {
+					const stoppedAt = Date.now();
+					updateWorkspaceRunTerminals((states) => {
+						const state = states[terminalId];
+						if (!state || state.state !== "running") return;
+						markStopped(state, stoppedAt);
+					});
+					return;
+				}
+				throw error;
+			}
+		},
+		[killSessionMutation, updateWorkspaceRunTerminals, workspaceId],
+	);
+
+	const forceStopWorkspaceRun = useCallback(async () => {
+		if (runningStates.length === 0) return;
+		setIsPending(true);
+		try {
+			const results = await Promise.allSettled(
+				runningStates.map((state) => killTerminal(state.terminalId)),
+			);
+			await utils.terminal.list.invalidate({ workspaceId });
+			const failure = results.find(
+				(result): result is PromiseRejectedResult =>
+					result.status === "rejected",
+			);
+			if (failure) {
+				toast.error(
+					t({
+						message: "Failed to force stop workspace run command",
+					}),
+					{
+						description: errorMessage(
+							failure.reason,
+							t({
+								message: "Unknown error",
+							}),
+						),
+					},
+				);
+			}
+		} finally {
+			setIsPending(false);
+		}
+	}, [killTerminal, runningStates, t, utils, workspaceId]);
 
 	const toggleWorkspaceRun = useCallback(async () => {
 		if (runningState) {
