@@ -80,6 +80,7 @@ import { resolveRemoteHostPresence } from "../../utils/resolveRemoteHostPresence
 import { DevicePicker } from "../DashboardNewWorkspaceForm/components/DevicePicker";
 import { useWorkspaceHostOptions } from "../DashboardNewWorkspaceForm/components/DevicePicker/hooks/useWorkspaceHostOptions";
 import { CheckoutPickerPill } from "../DashboardNewWorkspaceForm/PromptGroup/components/CheckoutPickerPill";
+import type { OpenWorkspaceTarget } from "../DashboardNewWorkspaceForm/PromptGroup/components/CompareBaseBranchPicker";
 import { CompareBaseBranchPicker } from "../DashboardNewWorkspaceForm/PromptGroup/components/CompareBaseBranchPicker";
 import { ProjectPickerPill } from "../DashboardNewWorkspaceForm/PromptGroup/components/ProjectPickerPill";
 import { PromptHistoryCommand } from "../DashboardNewWorkspaceForm/PromptGroup/components/PromptHistoryCommand";
@@ -429,6 +430,7 @@ export function NewWorkspaceScreen({
 	const [sendAfterOnboarding, setSendAfterOnboarding] = useState(false);
 	const [heldSend, setHeldSend] = useState<{
 		fromOnboarding: boolean;
+		openTarget?: OpenWorkspaceTarget;
 		prompt: string;
 	} | null>(null);
 	const isCloudTargetLoading =
@@ -781,7 +783,6 @@ export function NewWorkspaceScreen({
 		remoteHostPresence: selectedRemoteHostPresence,
 		cloudRepository,
 		baseBranch: draft.baseBranch,
-		typedWorkspaceName: draft.workspaceName,
 		onBaseBranchChange: (branch, source) => {
 			if (branchDefaultKey) {
 				if (branch && source) {
@@ -792,7 +793,8 @@ export function NewWorkspaceScreen({
 			}
 			updateDraft({ baseBranch: branch, baseBranchSource: source });
 		},
-		closeModal,
+		// Declared below; only called after render, so no TDZ issue.
+		onOpenWorkspace: (openTarget) => handleSubmit({ openTarget }),
 	});
 
 	// ── Submit ───────────────────────────────────────────────────────
@@ -986,7 +988,13 @@ export function NewWorkspaceScreen({
 
 	const isStarting = isCreating || isCreatingProjectEnvironment;
 	const handleSubmit = useCallback(
-		({ fromOnboarding = firstTaskFromOnboarding && isCloudHost } = {}) => {
+		({
+			fromOnboarding = firstTaskFromOnboarding && isCloudHost,
+			openTarget,
+		}: {
+			fromOnboarding?: boolean;
+			openTarget?: OpenWorkspaceTarget;
+		} = {}) => {
 			if (isStarting) return;
 			if (needsSetup) {
 				handleGoToSetup();
@@ -1012,6 +1020,7 @@ export function NewWorkspaceScreen({
 					}
 					setHeldSend({
 						fromOnboarding,
+						openTarget,
 						prompt: draftText(draft.promptDraft),
 					});
 					return;
@@ -1036,7 +1045,7 @@ export function NewWorkspaceScreen({
 				});
 				return;
 			}
-			void createWorkspace({ fromOnboarding }).then((started) => {
+			void createWorkspace({ fromOnboarding, openTarget }).then((started) => {
 				if (started && fromOnboarding) dropFirstTask();
 			});
 		},
@@ -1090,7 +1099,10 @@ export function NewWorkspaceScreen({
 		}
 		if (isCloudTargetLoading || onboarding.isWaiting(selectedAgent)) return;
 		setHeldSend(null);
-		handleSubmit({ fromOnboarding: heldSend.fromOnboarding });
+		handleSubmit({
+			fromOnboarding: heldSend.fromOnboarding,
+			openTarget: heldSend.openTarget,
+		});
 	}, [
 		heldSend,
 		draft.promptDraft,
