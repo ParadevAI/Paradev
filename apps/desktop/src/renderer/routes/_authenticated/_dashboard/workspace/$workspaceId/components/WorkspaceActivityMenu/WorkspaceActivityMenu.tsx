@@ -58,7 +58,7 @@ import { usePullRequestActions } from "../../hooks/usePullRequestActions";
 import { useShipActions } from "../../hooks/useShipActions";
 import { useRightPaneLinkTarget } from "../../providers/RightPaneLinkTargetProvider";
 import { useWorkspaceGitStatus } from "../../providers/WorkspaceGitStatusProvider";
-import { useCreatePrFormIntent } from "../../state/createPrFormIntent";
+import { useShipFormIntent } from "../../state/shipFormIntent";
 import type { PagePaneData, PaneViewerData } from "../../types";
 import {
 	BACKGROUND_TERMINAL_ATTACHMENT_DEBOUNCE_MS,
@@ -577,20 +577,23 @@ export function WorkspaceActivityMenu({
 		else setFloating(false);
 	};
 
-	const pendingCreatePr = useCreatePrFormIntent((state) => state.workspaceId);
+	const pendingShipForm = useShipFormIntent((state) => state.intent);
+	const canCommit = shipMenu.canCommit;
 	const canCreatePr = shipActions.canCreatePr;
 	useEffect(() => {
-		if (!paneAreaStyle || pendingCreatePr !== workspaceId) return;
-		if (!useCreatePrFormIntent.getState().consume(workspaceId)) return;
-		if (!canCreatePr) return;
+		if (!paneAreaStyle || pendingShipForm?.workspaceId !== workspaceId) return;
+		const requested = useShipFormIntent.getState().consume(workspaceId);
+		if (!requested) return;
+		if (requested === "commit" ? !canCommit : !canCreatePr) return;
 		setComposing(false);
 		if (fits) setHidden(false);
 		else setFloatingOpen(workspaceId, true);
-		setShipView("pr");
+		setShipView(requested);
 	}, [
 		paneAreaStyle,
-		pendingCreatePr,
+		pendingShipForm,
 		workspaceId,
+		canCommit,
 		canCreatePr,
 		fits,
 		setHidden,
