@@ -47,6 +47,7 @@ import { pagesListInput } from "renderer/routes/_authenticated/_dashboard/utils/
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { AsciiSpinner } from "renderer/screens/main/components/AsciiSpinner";
 import { PRIcon } from "renderer/screens/main/components/PRIcon";
+import { useCreatePrFormIntent } from "renderer/stores/create-pr-form-intent";
 import type { StoreApi } from "zustand/vanilla";
 import type { CreateNewAgentSession } from "../../hooks/useAgentSessionLauncher";
 import {
@@ -575,6 +576,25 @@ export function WorkspaceActivityMenu({
 		if (fits) setHidden(true);
 		else setFloating(false);
 	};
+
+	const pendingCreatePr = useCreatePrFormIntent((state) => state.workspaceId);
+	const canCreatePr = shipActions.canCreatePr;
+	useEffect(() => {
+		if (!paneAreaStyle || pendingCreatePr !== workspaceId) return;
+		if (!useCreatePrFormIntent.getState().consume(workspaceId)) return;
+		if (!canCreatePr) return;
+		if (fits) setHidden(false);
+		else setFloatingOpen(workspaceId, true);
+		setShipView("pr");
+	}, [
+		paneAreaStyle,
+		pendingCreatePr,
+		workspaceId,
+		canCreatePr,
+		fits,
+		setHidden,
+		setFloatingOpen,
+	]);
 
 	const handleOpenPage = (page: MenuPage, event: MouseEvent) => {
 		const action = pagePolicy.getAction(event) ?? "pane";
