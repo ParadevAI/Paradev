@@ -32,6 +32,7 @@ import { navigateToWorkspaceAndThen } from "renderer/routes/_authenticated/_dash
 import { ChannelsRealtime } from "renderer/routes/_authenticated/components/ChannelsRealtime";
 import { DaemonAutoUpdateFailureDialog } from "renderer/routes/_authenticated/components/DaemonAutoUpdateFailureDialog";
 import { DiffThemeSync } from "renderer/routes/_authenticated/components/DiffThemeSync";
+import { HostTerminalThemeSync } from "renderer/routes/_authenticated/components/HostTerminalThemeSync";
 import { InterruptedChatsDialog } from "renderer/routes/_authenticated/components/InterruptedChatsDialog";
 import { LeaderboardAutoPublish } from "renderer/routes/_authenticated/components/LeaderboardAutoPublish";
 import { OrganizationPluginSync } from "renderer/routes/_authenticated/components/OrganizationPluginSync";
@@ -297,6 +298,7 @@ function AuthenticatedLayout() {
 									highlighterOptions={PIERRE_HIGHLIGHTER_OPTIONS}
 								>
 									<DiffThemeSync />
+									<HostTerminalThemeSync />
 									<AgentHooks />
 									<FileMenuListener />
 									<NotificationController />
