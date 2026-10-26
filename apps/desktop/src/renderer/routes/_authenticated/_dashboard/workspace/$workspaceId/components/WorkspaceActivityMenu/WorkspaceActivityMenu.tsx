@@ -47,7 +47,6 @@ import { pagesListInput } from "renderer/routes/_authenticated/_dashboard/utils/
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { AsciiSpinner } from "renderer/screens/main/components/AsciiSpinner";
 import { PRIcon } from "renderer/screens/main/components/PRIcon";
-import { useCreatePrFormIntent } from "renderer/stores/create-pr-form-intent";
 import type { StoreApi } from "zustand/vanilla";
 import type { CreateNewAgentSession } from "../../hooks/useAgentSessionLauncher";
 import {
@@ -59,6 +58,7 @@ import { usePullRequestActions } from "../../hooks/usePullRequestActions";
 import { useShipActions } from "../../hooks/useShipActions";
 import { useRightPaneLinkTarget } from "../../providers/RightPaneLinkTargetProvider";
 import { useWorkspaceGitStatus } from "../../providers/WorkspaceGitStatusProvider";
+import { useCreatePrFormIntent } from "../../state/createPrFormIntent";
 import type { PagePaneData, PaneViewerData } from "../../types";
 import {
 	BACKGROUND_TERMINAL_ATTACHMENT_DEBOUNCE_MS,
@@ -583,6 +583,7 @@ export function WorkspaceActivityMenu({
 		if (!paneAreaStyle || pendingCreatePr !== workspaceId) return;
 		if (!useCreatePrFormIntent.getState().consume(workspaceId)) return;
 		if (!canCreatePr) return;
+		setComposing(false);
 		if (fits) setHidden(false);
 		else setFloatingOpen(workspaceId, true);
 		setShipView("pr");
