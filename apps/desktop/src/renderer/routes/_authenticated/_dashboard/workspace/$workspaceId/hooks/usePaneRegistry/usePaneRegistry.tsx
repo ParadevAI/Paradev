@@ -93,6 +93,10 @@ import {
 import { openPagePaneInStore } from "../../utils/openPagePaneInStore";
 import { openPullRequestPaneInStore } from "../../utils/openPullRequestPaneInStore";
 import { replaceNewTabPane } from "../../utils/replaceNewTabPane";
+import {
+	revealInFileManagerLabel,
+	revealTarget,
+} from "../../utils/revealInFileManager";
 import { useAgentSessionLauncher } from "../useAgentSessionLauncher";
 import type { OpenReviewDiff } from "../useReviewCommentNavigation";
 import type { TerminalLauncher } from "../useTerminalLauncher";
@@ -136,10 +140,6 @@ import { openInActions } from "./utils/openInActions";
 import { pagePaneLabel } from "./utils/pagePaneLabel";
 import { pagesListPageUiId } from "./utils/pagesListPageUiId";
 import { replaceEndedTerminal } from "./utils/replaceEndedTerminal";
-import {
-	revealInFileManagerLabel,
-	revealTarget,
-} from "./utils/revealInFileManager";
 import { createTerminalTitleSource } from "./utils/terminalTitleSource";
 import { waitForWorkspace } from "./utils/waitForWorkspace";
 
