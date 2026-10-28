@@ -281,6 +281,13 @@
       "when": 1795979765080,
       "tag": "0039_agy_superseded_launch_args",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1796117791442,
+      "tag": "0040_terminal_close_on_setup_success",
+      "breakpoints": true
     }
   ]
 }
