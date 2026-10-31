@@ -4950,11 +4950,11 @@ msgstr "Venster sluiten"
 msgid "Close Workspace"
 msgstr "Werkruimte sluiten"
 
-msgid "Close your laptop"
-msgstr "Klap je laptop dicht"
-
 msgid "Close Workspace Setup tab when setup succeeds"
 msgstr "Tabblad van de werkruimte-setup sluiten als de setup slaagt"
+
+msgid "Close your laptop"
+msgstr "Klap je laptop dicht"
 
 msgid "Closed"
 msgstr "Gesloten"
