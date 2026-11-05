@@ -11,12 +11,22 @@ stub(db, {
 		values: (values: unknown) => ({
 			onConflictDoUpdate: async ({ set }: { set: unknown }) => {
 				upserts.push({ values, set });
-				const { experimentalChat, cloudOnboarded, chatSendMode } = {
+				const {
+					experimentalChat,
+					cloudOnboarded,
+					chatSendMode,
+					namingInstructions,
+				} = {
 					...(values as Record<string, unknown>),
 					...stored,
 					...(set as Record<string, unknown>),
 				};
-				stored = { experimentalChat, cloudOnboarded, chatSendMode };
+				stored = {
+					experimentalChat,
+					cloudOnboarded,
+					chatSendMode,
+					namingInstructions,
+				};
 			},
 		}),
 	}),
@@ -38,11 +48,12 @@ const caller = createCallerFactory(
 );
 
 describe("userSettings", () => {
-	test("an account without a row has Chat off, and update stores only what it was given", async () => {
+	test("an account without a row gets the defaults, and update stores only what it was given", async () => {
 		expect(await caller.userSettings.get()).toEqual({
 			experimentalChat: false,
 			cloudOnboarded: false,
 			chatSendMode: "steer",
+			namingInstructions: null,
 		});
 
 		expect(
@@ -51,6 +62,7 @@ describe("userSettings", () => {
 			experimentalChat: true,
 			cloudOnboarded: false,
 			chatSendMode: "steer",
+			namingInstructions: null,
 		});
 		expect(upserts).toEqual([
 			{
@@ -58,6 +70,7 @@ describe("userSettings", () => {
 					experimentalChat: true,
 					cloudOnboarded: false,
 					chatSendMode: "steer",
+					namingInstructions: null,
 					userId: "user-1",
 				},
 				set: { experimentalChat: true },
@@ -68,7 +81,12 @@ describe("userSettings", () => {
 		expect(upserts).toHaveLength(1);
 
 		expect(await caller.userSettings.update({ chatSendMode: "queue" })).toEqual(
-			{ experimentalChat: true, cloudOnboarded: false, chatSendMode: "queue" },
+			{
+				experimentalChat: true,
+				cloudOnboarded: false,
+				chatSendMode: "queue",
+				namingInstructions: null,
+			},
 		);
 		expect(upserts[1]?.set).toEqual({ chatSendMode: "queue" });
 	});
@@ -78,7 +96,21 @@ describe("userSettings", () => {
 			experimentalChat: true,
 			cloudOnboarded: true,
 			chatSendMode: "queue",
+			namingInstructions: null,
 		});
 		expect(upserts.at(-1)?.set).toEqual({ cloudOnboarded: true });
+	});
+
+	test("naming instructions are trimmed, and blank clears them", async () => {
+		expect(
+			await caller.userSettings.update({
+				namingInstructions: "  Prefix branches with feat/  ",
+			}),
+		).toMatchObject({ namingInstructions: "Prefix branches with feat/" });
+
+		expect(
+			await caller.userSettings.update({ namingInstructions: "   " }),
+		).toMatchObject({ namingInstructions: null });
+		expect(upserts.at(-1)?.set).toEqual({ namingInstructions: null });
 	});
 });
