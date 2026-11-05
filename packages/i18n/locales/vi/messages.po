@@ -6900,6 +6900,9 @@ msgstr "Không thể cập nhật cài đặt Trò chuyện"
 msgid "Couldn't update the follow-up setting"
 msgstr "Không thể cập nhật cài đặt tin nhắn tiếp theo"
 
+msgid "Couldn't update the global naming setting"
+msgstr "Không thể cập nhật cài đặt đặt tên chung"
+
 msgid "Couldn't update the queue"
 msgstr "Không thể cập nhật hàng đợi"
 
@@ -10397,6 +10400,12 @@ msgstr "Hướng dẫn"
 msgid "Guides AI-generated workspace and branch names for this project. Empty uses the default naming."
 msgstr "Định hướng cách AI đặt tên workspace và nhánh cho dự án này. Để trống sẽ dùng cách đặt tên mặc định."
 
+msgid "Guides AI-generated workspace and branch names for this project. These are added after your global instructions and win where the two conflict. Empty uses the global instructions."
+msgstr "Định hướng cách AI đặt tên workspace và nhánh cho dự án này. Các hướng dẫn này được thêm sau hướng dẫn chung của bạn và được ưu tiên khi hai bên mâu thuẫn. Để trống sẽ dùng hướng dẫn chung."
+
+msgid "Guides AI-generated workspace and branch names in every project, on all your devices. A project's own instructions are added after these and win where the two conflict."
+msgstr "Định hướng cách AI đặt tên workspace và nhánh trong mọi dự án, trên tất cả thiết bị của bạn. Hướng dẫn riêng của dự án được thêm sau các hướng dẫn này và được ưu tiên khi hai bên mâu thuẫn."
+
 msgid "Guides and references"
 msgstr "Hướng dẫn và tài liệu tham khảo"
 
@@ -10830,6 +10839,9 @@ msgstr "Nếu quyết định chuyển, hãy lưu các nhánh và xuất dữ li
 
 msgid "If you're enjoying Paradev so far, a GitHub star helps other developers discover it."
 msgstr "Nếu đến giờ bạn thấy Paradev hữu ích, một star trên GitHub sẽ giúp các lập trình viên khác biết đến nó."
+
+msgid "Ignore global naming instructions"
+msgstr "Bỏ qua hướng dẫn đặt tên chung"
 
 msgid "Illegal content"
 msgstr "Nội dung bất hợp pháp"

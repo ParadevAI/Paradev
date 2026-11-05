@@ -288,6 +288,13 @@
       "when": 1797481539115,
       "tag": "0040_archive_teardown_and_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1797593640128,
+      "tag": "0041_project_ignore_global_naming_instructions",
+      "breakpoints": true
     }
   ]
 }

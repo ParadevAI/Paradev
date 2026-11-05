@@ -61,6 +61,7 @@ export const SETTING_ITEM_ID = {
 	GIT_BRANCH_PREFIX: "git-branch-prefix",
 	GIT_WORKTREE_LOCATION: "git-worktree-location",
 	GIT_ARCHIVED_WORKSPACE_RETENTION: "git-archived-workspace-retention",
+	GIT_NAMING_INSTRUCTIONS: "git-naming-instructions",
 
 	AGENTS_INSTALL: "agents-install",
 	AGENTS_ENABLED: "agents-enabled",
@@ -886,6 +887,25 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"worktree",
 			"disk space",
 			"days",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.GIT_NAMING_INSTRUCTIONS,
+		section: "git",
+		title: "Naming instructions",
+		description:
+			"Account-wide instructions for AI-generated workspace and branch names",
+		keywords: [
+			"git",
+			"branch",
+			"workspace",
+			"naming",
+			"name",
+			"instructions",
+			"ai",
+			"global",
+			"prefix",
+			"ticket",
 		],
 	},
 	{
