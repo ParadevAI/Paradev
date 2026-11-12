@@ -96,19 +96,22 @@ export function agentCliUnsupported(options: {
 	binary: string;
 	minVersion: string;
 	found: string | null;
+	install?: string;
 	upgrade?: string;
 }): string {
-	const upgrade = options.upgrade ? ` Upgrade with: ${options.upgrade}` : "";
 	const wanted =
 		UNGATED_VERSION === options.minVersion
 			? ""
 			: ` ${options.minVersion} or newer`;
 	if (!options.found) {
+		const command = options.install ?? options.upgrade;
+		const install = command ? ` Install with: ${command}` : "";
 		return (
 			`${options.binary} was not found, so this chat cannot start. Install` +
-			` ${options.binary}${wanted} and make sure it is on your PATH.${upgrade}`
+			` ${options.binary}${wanted} and make sure it is on your PATH.${install}`
 		);
 	}
+	const upgrade = options.upgrade ? ` Upgrade with: ${options.upgrade}` : "";
 	return `${options.binary} ${options.minVersion} or newer is needed for chat, and ${options.found} is installed.${upgrade}`;
 }
 
@@ -121,6 +124,7 @@ function meetsFloor(found: string, minVersion: string): boolean {
 export async function resolveAgentCli(options: {
 	binary: string;
 	minVersion: string;
+	install?: string;
 	upgrade?: string;
 	env: () => Promise<NodeJS.ProcessEnv>;
 	signal?: AbortSignal;
