@@ -186,8 +186,8 @@ export const createBrowserRouter = () => {
 
 		navigate: publicProcedure
 			.input(z.object({ paneId: z.string(), url: z.string() }))
-			.mutation(({ input }) => {
-				browserManager.navigate(input.paneId, input.url);
+			.mutation(async ({ input }) => {
+				await browserManager.navigate(input.paneId, input.url);
 				return { success: true };
 			}),
 

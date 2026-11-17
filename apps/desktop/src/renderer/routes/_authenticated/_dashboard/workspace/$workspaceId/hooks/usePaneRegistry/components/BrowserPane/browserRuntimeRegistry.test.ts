@@ -40,12 +40,14 @@ let capturedPage: string | null = null;
 let nextWebContentsId = 100;
 let sendViewEvent: (event: Record<string, unknown>) => void = () => {};
 let setAgentActive: (paneIds: string[]) => void = () => {};
+const navigate = mock(async (_input: { paneId: string; url: string }) => ({ success: true }));
 const ok = async () => ({ success: true });
 let mainZoomFactor = 1;
 
 const browserRuntimeRegistry = new BrowserRuntimeRegistryImpl({
 	browser: {
 		register: { mutate: ok },
+		navigate: { mutate: navigate },
 		unregister: { mutate: unregister },
 		createView: {
 			mutate: async () => ({ webContentsId: nextWebContentsId++ }),
@@ -613,6 +615,60 @@ describe("browserRuntimeRegistry page events", () => {
 		);
 		return { persisted, placeholder };
 	};
+
+	test("shows a pending address until the navigation commits", async () => {
+		const paneId = "pending-address";
+		const { placeholder } = open(paneId);
+		const pending = Promise.withResolvers<{ success: boolean }>();
+		navigate.mockImplementationOnce(() => pending.promise);
+		try {
+			browserRuntimeRegistry.navigate(paneId, "localhost:4000/slow");
+			expect(navigate).toHaveBeenCalledWith({ paneId, url: "http://localhost:4000/slow" });
+			expect(browserRuntimeRegistry.getState(paneId)).toMatchObject({
+				currentUrl: "http://localhost:3000",
+				pendingUrl: "http://localhost:4000/slow",
+			});
+			viewEvent(paneId, { type: "did-navigate", url: "http://localhost:4000/redirected" });
+			expect(browserRuntimeRegistry.getState(paneId)).toMatchObject({
+				currentUrl: "http://localhost:4000/redirected",
+				pendingUrl: null,
+			});
+		} finally {
+			pending.resolve({ success: true });
+			await pending.promise;
+			browserRuntimeRegistry.destroy(paneId);
+			placeholder.remove();
+		}
+	});
+
+	test("an aborted navigation does not clear the next request", async () => {
+		const paneId = "aborted-address";
+		const { placeholder } = open(paneId);
+		const first = Promise.withResolvers<{ success: boolean }>();
+		const second = Promise.withResolvers<{ success: boolean }>();
+		navigate.mockImplementationOnce(() => first.promise).mockImplementationOnce(() => second.promise);
+		const log = spyOn(console, "error").mockImplementation(() => {});
+		try {
+			browserRuntimeRegistry.navigate(paneId, "localhost:4000/slow");
+			browserRuntimeRegistry.navigate(paneId, "localhost:4000/slow");
+			first.reject(new Error("ERR_ABORTED"));
+			await settle();
+			expect(browserRuntimeRegistry.getState(paneId).pendingUrl).toBe("http://localhost:4000/slow");
+			second.reject(new Error("ERR_ABORTED"));
+			await settle();
+			expect(browserRuntimeRegistry.getState(paneId)).toMatchObject({
+				currentUrl: "http://localhost:3000",
+				pendingUrl: null,
+			});
+		} finally {
+			first.resolve({ success: true });
+			second.resolve({ success: true });
+			await Promise.allSettled([first.promise, second.promise]);
+			log.mockRestore();
+			browserRuntimeRegistry.destroy(paneId);
+			placeholder.remove();
+		}
+	});
 
 	test("tracks the URL, title and history from events and persists when loading stops", () => {
 		const { persisted, placeholder } = open("events-pane");
