@@ -2,11 +2,11 @@ import { Trans } from "@lingui/react/macro";
 import { useWorkspaceClient } from "@superset/workspace-client";
 import { useQuery } from "@tanstack/react-query";
 import { LuLoaderCircle } from "react-icons/lu";
-import { SessionView } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/components/SessionView";
+import { SessionView } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/components/SessionView";
 import {
 	useChatWiring,
 	useSessionClient,
-} from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/hooks/useSessionClient";
+} from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/hooks/useSessionClient";
 
 const NO_PROMPTS: never[] = [];
 const noop = () => {};

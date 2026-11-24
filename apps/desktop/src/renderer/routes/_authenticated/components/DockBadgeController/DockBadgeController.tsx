@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useV2AttentionWorkspaceCount } from "renderer/hooks/host-service/useV2NotificationStatus";
+import { useAttentionWorkspaceCount } from "renderer/hooks/host-service/useNotificationStatus";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { useUnreadChatCount } from "renderer/routes/_authenticated/_dashboard/chats/hooks/useUnreadChatCount";
 
@@ -9,7 +9,7 @@ import { useUnreadChatCount } from "renderer/routes/_authenticated/_dashboard/ch
  * never lingers on the app icon.
  */
 export function DockBadgeController() {
-	const count = useV2AttentionWorkspaceCount() + useUnreadChatCount();
+	const count = useAttentionWorkspaceCount() + useUnreadChatCount();
 
 	useEffect(() => {
 		void electronTrpcClient.notifications.setDockBadge.mutate({ count });

@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { LuFolderGit2 } from "react-icons/lu";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
-import { navigateToV2Workspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { usePreview } from "../../../../../../providers/WorkspacePreviewProvider";
 import { useMessageAuthorDevId } from "../../../../providers/MessageAuthorDevProvider";
@@ -40,7 +40,7 @@ export function WorkspaceLinkChip({
 			onClick={(event) => {
 				event.preventDefault();
 				if (preview) preview.openWorkspace(workspaceId);
-				else void navigateToV2Workspace(workspaceId, navigate);
+				else void navigateToWorkspace(workspaceId, navigate);
 			}}
 			className="my-0.5 inline-flex max-w-full items-center gap-2 rounded-lg bg-background/50 py-1 pr-2.5 pl-1.5 align-middle text-sm text-foreground no-underline transition-colors hover:bg-background/80"
 		>

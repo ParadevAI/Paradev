@@ -11,6 +11,7 @@ import {
 	Outlet,
 	useLocation,
 	useNavigate,
+	useRouter,
 	useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -20,13 +21,14 @@ import { Paywall } from "renderer/components/Paywall";
 import { Redirect } from "renderer/components/Redirect";
 import { env } from "renderer/env.renderer";
 import { useDelayElapsed } from "renderer/hooks/useDelayElapsed";
-import { useOnlineStatus } from "renderer/hooks/useOnlineStatus";
+import { useSessionRecovery } from "renderer/hooks/useSessionRecovery";
 import { useSettingsExternalChangeListener } from "renderer/hooks/useSettingsExternalChangeListener";
 import { useSignOut } from "renderer/hooks/useSignOut";
-import { authClient, getAuthToken } from "renderer/lib/auth-client";
 import { dragDropManager } from "renderer/lib/dnd";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
+import { navigateToWorkspaceAndThen } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { DaemonAutoUpdateFailureDialog } from "renderer/routes/_authenticated/components/DaemonAutoUpdateFailureDialog";
 import { DiffThemeSync } from "renderer/routes/_authenticated/components/DiffThemeSync";
 import { InterruptedChatsDialog } from "renderer/routes/_authenticated/components/InterruptedChatsDialog";
@@ -59,8 +61,8 @@ import { GitInitConfirmDialog } from "./components/GitInitConfirmDialog";
 import { GlobalBrowserLifecycle } from "./components/GlobalBrowserLifecycle";
 import { GlobalPaneLayoutRequests } from "./components/GlobalPaneLayoutRequests";
 import { InviteMemberDialog } from "./components/InviteMemberDialog";
+import { NotificationController } from "./components/NotificationController";
 import { ResizeMachineConfirmDialog } from "./components/ResizeMachineConfirmDialog";
-import { V2NotificationController } from "./components/V2NotificationController";
 import { WindowTitle } from "./components/WindowTitle";
 import { createPierreWorker } from "./lib/pierreWorker";
 import { CollectionsProvider } from "./providers/CollectionsProvider";
@@ -95,14 +97,16 @@ const PIERRE_HIGHLIGHTER_OPTIONS: WorkerInitializationRenderOptions = {
 
 function AuthenticatedLayout() {
 	const {
-		data: session,
+		session,
+		hasLocalToken,
+		isOnline,
 		isPending,
+		isRecovering,
 		isRefetching,
 		refetch,
-	} = authClient.useSession();
-	const hasLocalToken = !!getAuthToken();
-	const isOnline = useOnlineStatus();
+	} = useSessionRecovery();
 	const navigate = useNavigate();
+	const router = useRouter();
 	const location = useLocation();
 	// The onboarding gate below must key off the route being RENDERED, not
 	// `useLocation()`. `location` is the pending navigation, so the instant the
@@ -121,7 +125,9 @@ function AuthenticatedLayout() {
 		: session?.session?.activeOrganizationId;
 
 	const isAuthPending =
-		(isPending || (isRefetching && !session?.user && hasLocalToken)) &&
+		(isPending ||
+			isRecovering ||
+			(isRefetching && !session?.user && hasLocalToken)) &&
 		!env.SKIP_ENV_VALIDATION;
 	const authPendingTimedOut = useDelayElapsed(
 		isAuthPending,
@@ -144,19 +150,23 @@ function AuthenticatedLayout() {
 	electronTrpc.notifications.subscribe.useSubscription(undefined, {
 		onData: (event) => {
 			if (
-				event.type === NOTIFICATION_EVENTS.FOCUS_V2_NOTIFICATION_SOURCE &&
+				event.type === NOTIFICATION_EVENTS.FOCUS_NOTIFICATION_SOURCE &&
 				event.data
 			) {
-				localStorage.setItem("lastViewedWorkspaceId", event.data.workspaceId);
-				const source = event.data.source;
-				void navigate({
-					to: "/v2-workspace/$workspaceId",
-					params: { workspaceId: event.data.workspaceId },
-					search: {
-						terminalId: source.id,
-						focusRequestId: crypto.randomUUID(),
+				const { workspaceId, source } = event.data;
+				void navigateToWorkspaceAndThen(
+					workspaceId,
+					router,
+					() => {
+						localStorage.setItem("lastViewedWorkspaceId", workspaceId);
 					},
-				});
+					{
+						search: {
+							terminalId: source.id,
+							focusRequestId: crypto.randomUUID(),
+						},
+					},
+				).catch(reportRendererError);
 			}
 		},
 	});
@@ -288,7 +298,7 @@ function AuthenticatedLayout() {
 									<DiffThemeSync />
 									<AgentHooks />
 									<FileMenuListener />
-									<V2NotificationController />
+									<NotificationController />
 									<DockBadgeController />
 									<StarNagObserver />
 									<LeaderboardAutoPublish />

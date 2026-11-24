@@ -10,6 +10,7 @@ test("a web or app link to a workspace gives its id; other links give none", () 
 	expect(
 		workspaceIdFromLink(`superset://v2-workspace/${ID}?sessionId=s1`),
 	).toBe(ID);
+	expect(workspaceIdFromLink(`paradev://workspace/${ID}`)).toBe(ID);
 	expect(workspaceIdFromLink(`https://app.example.com/page/${ID}`)).toBeNull();
 	expect(
 		workspaceIdFromLink("https://example.com/workspaces/not-an-id"),

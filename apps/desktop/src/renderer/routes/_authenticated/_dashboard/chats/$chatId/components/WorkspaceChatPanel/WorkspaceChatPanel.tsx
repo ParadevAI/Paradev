@@ -2,8 +2,8 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import { LuMaximize2, LuX } from "react-icons/lu";
-import { navigateToV2Workspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
-import { WorkspaceProvider } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";
+import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { WorkspaceProvider } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { WorkspaceChat } from "./components/WorkspaceChat";
 
@@ -27,7 +27,7 @@ export function WorkspaceChatPanel({
 	const navigate = useNavigate();
 	const { workspaces } = useHostWorkspaces();
 	const workspace = workspaces.find((row) => row.id === workspaceId);
-	const open = () => void navigateToV2Workspace(workspaceId, navigate);
+	const open = () => void navigateToWorkspace(workspaceId, navigate);
 	return (
 		<aside className="flex h-full w-[460px] shrink-0 flex-col border-border border-l">
 			<div className="flex h-12 shrink-0 items-center gap-1 pr-3 pl-4">
