@@ -1,6 +1,7 @@
 export {
 	fetchSkill,
 	isSkillName,
-	legacySkillTarget,
 	SKILL_NAMES,
+	skillResponse,
+	skillUrl,
 } from "./skills-source";
