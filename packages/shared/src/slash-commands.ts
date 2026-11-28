@@ -132,29 +132,37 @@ export const RENAMED_PLUGIN_ENTRIES: Readonly<Record<string, string>> = {
 	"superset-automation": "paradev-automation",
 };
 
+const LEGACY_PLUGIN_ENTRIES: Readonly<Record<string, string>> =
+	Object.fromEntries(
+		Object.entries(RENAMED_PLUGIN_ENTRIES).map(([legacy, current]) => [
+			current,
+			legacy,
+		]),
+	);
+
+function legacyNameOf(name: string): string | null {
+	for (const [legacyPrefix, currentPrefix] of RENAMED_PREFIXES) {
+		if (!name.startsWith(currentPrefix)) continue;
+		const entry = name.slice(currentPrefix.length);
+		if (currentPrefix === "paradev-" && entry.includes(":")) continue;
+		return `${legacyPrefix}${LEGACY_PLUGIN_ENTRIES[entry] ?? entry}`;
+	}
+	return null;
+}
+
 /**
- * Agents see the bundled skills twice, under the new name and the old one
- * (`paradev:<x>` and `superset:<x>`, or `$paradev-<x>` and `$superset-<x>`).
- * Menus show one entry: the old name becomes an alias of the new one, so
- * typing it still finds the entry. An old name with no new twin (a host from
- * before the rename) stays as it is.
+ * Each bundled `paradev:<x>` (or `$paradev-<x>`) entry answers to its old
+ * `superset:` name too, so typing the old name still finds it. A `superset:`
+ * entry with a new twin (from an older build) is folded into the twin; one
+ * with no twin (a host from before the rename) stays as it is.
  */
 export function foldLegacyPluginCommands<T extends { name: string }>(
 	commands: T[],
 ): Array<{ command: T; legacyAliases: string[] }> {
-	const names = new Set(commands.map((command) => command.name));
 	const legacyOf = new Map<string, string>();
 	for (const { name } of commands) {
-		for (const [legacyPrefix, currentPrefix] of RENAMED_PREFIXES) {
-			if (!name.startsWith(legacyPrefix)) continue;
-			const entry = name.slice(legacyPrefix.length);
-			if (legacyPrefix === "superset-" && entry.includes(":")) continue;
-			const current = [RENAMED_PLUGIN_ENTRIES[entry], entry]
-				.filter((candidate) => candidate !== undefined)
-				.map((candidate) => `${currentPrefix}${candidate}`)
-				.find((candidate) => names.has(candidate));
-			if (current) legacyOf.set(current, name);
-		}
+		const legacy = legacyNameOf(name);
+		if (legacy) legacyOf.set(name, legacy);
 	}
 	const folded = new Set(legacyOf.values());
 	return commands

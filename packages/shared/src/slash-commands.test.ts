@@ -132,6 +132,23 @@ describe("foldLegacyPluginCommands", () => {
 		]);
 	});
 
+	it("gives paradev:x its superset:x name when no superset copy exists", () => {
+		const commands = foldLegacyPluginCommands([
+			{ name: "paradev:feedback", aliases: [] },
+			{ name: "paradev:paradev-automation", aliases: [] },
+		]).map(({ command, legacyAliases }) => ({
+			...command,
+			aliases: [...command.aliases, ...legacyAliases],
+		}));
+		expect(
+			findSlashCommandByNameOrAlias(commands, "superset:feedback")?.name,
+		).toBe("paradev:feedback");
+		expect(
+			findSlashCommandByNameOrAlias(commands, "superset:superset-automation")
+				?.name,
+		).toBe("paradev:paradev-automation");
+	});
+
 	it("folds a $superset-x skill into $paradev-x", () => {
 		const folded = foldLegacyPluginCommands([
 			{ name: "paradev-orchestrate" },
