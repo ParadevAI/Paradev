@@ -5,4 +5,5 @@ export {
 	fakeHarnessRegistry,
 	journalEnvelopes,
 	waitFor,
+	workspaceBehindSymlink,
 } from "./testUtils";
