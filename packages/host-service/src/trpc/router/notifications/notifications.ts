@@ -110,9 +110,10 @@ export const notificationsRouter = router({
 
 		const occurredAt = Date.now();
 
-		// Subagent activity is not the terminal's lifecycle: no chime, no
-		// status change, no session id capture. The roster change is fanned
-		// out as an invalidation so the sidebar refetches bindings.
+		// Subagent activity is not the terminal's lifecycle: no status write,
+		// no session id capture. The roster change is fanned out as an
+		// invalidation so the sidebar refetches bindings. A child's permission
+		// prompt blocks the terminal on the user, so it also notifies.
 		if (subagentId) {
 			const agentType = trimOrUndefined(input.subagent?.type);
 			const recorded = ctx.terminalAgentStore.recordSubagentHook({
@@ -138,6 +139,14 @@ export const notificationsRouter = router({
 				workspaceId: terminalSession.originWorkspaceId,
 				occurredAt,
 			});
+			if (mapEventType(input.eventType) === "PermissionRequest") {
+				fanOutAgentLifecycle(ctx, {
+					workspaceId: terminalSession.originWorkspaceId,
+					eventType: "PermissionRequest",
+					terminalId: input.terminalId,
+					occurredAt,
+				});
+			}
 			return { success: true, ignored: false as const };
 		}
 		if (!eventType) {
