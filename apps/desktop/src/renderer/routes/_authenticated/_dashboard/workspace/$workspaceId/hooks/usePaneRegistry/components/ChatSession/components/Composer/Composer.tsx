@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { withQuotedReplies } from "@superset/chat/core";
 import type {
 	AvailableCommand,
 	SessionConfigOption,
@@ -17,6 +18,7 @@ import type {
 } from "@superset/chat-ui/PromptInput";
 import { formatRelativeTime } from "@superset/i18n/format";
 import { usePaneFocus } from "@superset/panes";
+import { foldLegacyPluginCommands } from "@superset/shared/slash-commands";
 import { toast } from "@superset/ui/sonner";
 import { cn } from "@superset/ui/utils";
 import { useWorkspaceClient, workspaceTrpc } from "@superset/workspace-client";
@@ -91,7 +93,7 @@ export type ComposerTarget = {
 
 export type ComposerHandle = Pick<
 	PromptInputHandle,
-	"restoreDraft" | "addFiles" | "focus"
+	"restoreDraft" | "addFiles" | "addQuote" | "focus"
 > & {
 	returnFocus: (recallHistory?: boolean) => void;
 	openModelPicker: () => void;
@@ -157,17 +159,20 @@ function toMenuCommands(
 	groups: { commands: string; mcp: string },
 ): PromptInputCommand[] {
 	const sigilSkills = commands.some((command) => isSigilSkill(command.name));
-	return commands.map((command) => ({
-		id: command.name,
-		title: isSigilSkill(command.name) ? command.name : `/${command.name}`,
-		...(command.hint ? { hint: command.hint } : {}),
-		description: command.description ?? "",
-		group: command.category === "mcp" ? groups.mcp : groups.commands,
-		inline: !sigilSkills || isSigilSkill(command.name),
-		onSelect: (ctx) => {
-			ctx.insertChip(commandChip(command.name, command.description));
-		},
-	}));
+	return foldLegacyPluginCommands(commands).map(
+		({ command, legacyAliases }) => ({
+			id: command.name,
+			title: isSigilSkill(command.name) ? command.name : `/${command.name}`,
+			...(legacyAliases.length > 0 ? { searchAliases: legacyAliases } : {}),
+			...(command.hint ? { hint: command.hint } : {}),
+			description: command.description ?? "",
+			group: command.category === "mcp" ? groups.mcp : groups.commands,
+			inline: !sigilSkills || isSigilSkill(command.name),
+			onSelect: (ctx) => {
+				ctx.insertChip(commandChip(command.name, command.description));
+			},
+		}),
+	);
 }
 
 const FOCUS_HANDOFF_MS = 1000;
@@ -268,7 +273,11 @@ export const Composer = memo(function Composer({
 		recallHistory,
 	});
 	const { returnFocus } = drawerEntry;
-	const mcpPicker = useMcpServerPicker({ workspaceId, presetId });
+	const mcpPicker = useMcpServerPicker({
+		workspaceId,
+		presetId,
+		sessionId,
+	});
 	const [modelPickerOpen, setModelPickerOpen] = useState(false);
 	const changeModelPickerOpen = useCallback(
 		(open: boolean) => {
@@ -283,6 +292,7 @@ export const Composer = memo(function Composer({
 			restoreDraft: (draft: ComposerDraft) =>
 				promptInputRef.current?.restoreDraft(draft),
 			addFiles: (files: File[]) => promptInputRef.current?.addFiles(files),
+			addQuote: (text: string) => promptInputRef.current?.addQuote(text),
 			focus: focusInput,
 			returnFocus,
 			openModelPicker: () => changeModelPickerOpen(true),
@@ -555,6 +565,7 @@ export const Composer = memo(function Composer({
 			text: string,
 			files: File[],
 			mentions: ComposerChip[],
+			quotes: string[],
 			steer: boolean,
 			draft: ComposerDraft,
 		) => {
@@ -576,7 +587,12 @@ export const Composer = memo(function Composer({
 			}
 			const { tags, parts } = upload;
 			const message = text.trim();
-			const elements = elementsForChips(message, mentions);
+			const quoted = withQuotedReplies(quotes, message);
+			const elements = elementsForChips(
+				message,
+				mentions,
+				quoted.slice(0, quoted.length - message.length),
+			);
 			const mcpContext = mcpContextLine(
 				mentions.flatMap((chip) => mcpPicker.serverNameOf(chip) ?? []),
 			);
@@ -585,7 +601,7 @@ export const Composer = memo(function Composer({
 				env.NEXT_PUBLIC_WEB_URL,
 				otherHostOf,
 			);
-			const body = [message, ...tags].filter(Boolean).join("\n");
+			const body = [quoted, ...tags].filter(Boolean).join("\n");
 			onSend(
 				[
 					...(body || parts.length === 0
@@ -619,9 +635,20 @@ export const Composer = memo(function Composer({
 	);
 
 	const handleSubmit = useCallback(
-		({ text, files, mentions, steer, draft }: PromptInputSubmitPayload) => {
-			if (blocked || (text.trim() === "" && files.length === 0)) return false;
-			const typed = runTyped(text, files.length > 0);
+		({
+			text,
+			files,
+			mentions,
+			quotes,
+			steer,
+			draft,
+		}: PromptInputSubmitPayload) => {
+			if (
+				blocked ||
+				(text.trim() === "" && files.length === 0 && quotes.length === 0)
+			)
+				return false;
+			const typed = runTyped(text, files.length > 0 || quotes.length > 0);
 			if (typed === "ran") return;
 			if (typed === "kept") return false;
 			const name = LEADING_COMMAND.exec(text.trim())?.[1];
@@ -634,7 +661,16 @@ export const Composer = memo(function Composer({
 				toast.error(t({ message: `Unknown command /${name}` }));
 				return false;
 			}
-			return send(text, files, mentions, steer, draft);
+			// The agent runs a command only when the prompt starts with it.
+			if (
+				name &&
+				quotes.length > 0 &&
+				availableCommands.some((command) => command.name === name)
+			) {
+				toast.error(t({ message: `/${name} doesn't take quotes` }));
+				return false;
+			}
+			return send(text, files, mentions, quotes, steer, draft);
 		},
 		[availableCommands, blocked, runTyped, send, t, target],
 	);

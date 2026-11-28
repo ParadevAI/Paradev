@@ -38,7 +38,8 @@ export const HIGHLIGHTS: Highlight[] = [
 	{
 		title: msg({ message: "Mobile" }),
 		detail: msg({
-			message: "Check on agents and review their work from iPhone or iPad.",
+			message:
+				"Check on agents and review their work from iPhone, iPad, or Android.",
 		}),
 	},
 ];
@@ -55,7 +56,7 @@ export const MIGRATION_STEPS: MigrationStep[] = [
 	{
 		title: msg({ message: "Download {companyName}" }),
 		detail: msg({
-			message: "Free for one user. macOS, with an experimental Linux build.",
+			message: "Free for one user. macOS and Linux.",
 		}),
 		download: true,
 	},
@@ -139,7 +140,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
 	{
 		id: "phone",
 		label: msg({ message: "Phone" }),
-		paradev: msg({ message: "iPhone and iPad" }),
+		paradev: msg({ message: "iPhone, iPad, and Android" }),
 		conductor: msg({
 			message: "iOS app; cloud and experimental local Mac remote control",
 		}),
@@ -147,7 +148,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
 	{
 		id: "platforms",
 		label: msg({ message: "Platforms" }),
-		paradev: msg({ message: "macOS, Linux (experimental)" }),
+		paradev: msg({ message: "macOS, Linux" }),
 		conductor: msg({ message: "macOS" }),
 	},
 	{
@@ -216,7 +217,7 @@ export const FAQ_ITEMS: FaqItem[] = [
 		question: msg({ message: "Does it run on Windows?" }),
 		answer: msg({
 			message:
-				"Not yet. It runs on macOS, with an experimental Linux build. Windows users can join the waitlist from the download button.",
+				"Not yet. It runs on macOS and Linux. Windows users can join the waitlist from the download button.",
 		}),
 	},
 	{

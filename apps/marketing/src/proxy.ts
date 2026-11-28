@@ -2,10 +2,36 @@ import { isSupportedLocale } from "@superset/i18n";
 import { isProfileHandle } from "@superset/trpc/leaderboard-reserved-handles";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import {
+	CONSENT_REGION_COOKIE,
+	consentRegionForCountry,
+} from "@/lib/analytics/consent-region";
+import { geoFromRequestHeaders, geoServerTiming } from "@/lib/analytics/geo";
 import { canonicalPathname } from "@/lib/canonical-pathname";
 
+const LANDING_PAGES = new Set([
+	"claude-code-parallel-sessions",
+	"claude-code-worktrees",
+	"codex-cli-worktrees",
+	"black-friday",
+]);
+
 export function proxy(request: NextRequest) {
-	return route(request);
+	const response = route(request) ?? NextResponse.next();
+	const value = consentRegionForCountry(
+		request.headers.get("x-vercel-ip-country"),
+		{ production: process.env.NODE_ENV === "production" },
+	);
+	if (request.cookies.get(CONSENT_REGION_COOKIE)?.value !== value) {
+		response.cookies.set(CONSENT_REGION_COOKIE, value, {
+			path: "/",
+			sameSite: "lax",
+			secure: process.env.NODE_ENV === "production",
+		});
+	}
+	const geo = geoServerTiming(geoFromRequestHeaders(request.headers));
+	if (geo) response.headers.append("Server-Timing", geo);
+	return response;
 }
 
 /**
@@ -60,7 +86,25 @@ function route(request: NextRequest) {
 	}
 	if (canonical !== pathname) return redirectTo(canonical);
 
+	const redirectWithoutSlash = () => {
+		// NextURL retains the inbound trailing-slash flag when serialized.
+		const target = new URL(request.url);
+		target.pathname = pathname.slice(0, -1);
+		return NextResponse.redirect(target, 308);
+	};
+
 	if (isSupportedLocale(first)) {
+		const [landingSlug = ""] = tail;
+		if (
+			second === "land" &&
+			tail.length === 1 &&
+			LANDING_PAGES.has(landingSlug)
+		) {
+			if (pathname.endsWith("/")) return redirectWithoutSlash();
+			const url = request.nextUrl.clone();
+			url.pathname = `/${first}/en/land/${landingSlug}`;
+			return NextResponse.rewrite(url);
+		}
 		if (tail.length === 0 && isProfileHandle(second)) {
 			const url = request.nextUrl.clone();
 			url.pathname = `/${first}/user/${second}`;
@@ -76,19 +120,11 @@ function route(request: NextRequest) {
 	}
 
 	const url = request.nextUrl.clone();
-	// Keep /land available as a profile handle. Only these English child URLs
-	// use the internal /en/en tree; direct /en URLs still canonicalize above.
-	const barePath = pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+	// Keep /land available as a profile handle. Only these child URLs use the
+	// internal /<lang>/en tree; direct /en URLs still canonicalize above.
 	const landingPage =
-		barePath === "/land/claude-code-parallel-sessions" ||
-		barePath === "/land/claude-code-worktrees" ||
-		barePath === "/land/codex-cli-worktrees";
-	if (landingPage && barePath !== pathname) {
-		// NextURL retains the inbound trailing-slash flag when serialized.
-		const target = new URL(request.url);
-		target.pathname = barePath;
-		return NextResponse.redirect(target, 308);
-	}
+		first === "land" && rest.length === 1 && LANDING_PAGES.has(second);
+	if (landingPage && pathname.endsWith("/")) return redirectWithoutSlash();
 	url.pathname = landingPage ? `/en/en${pathname}` : `/en${pathname}`;
 	return NextResponse.rewrite(url);
 }

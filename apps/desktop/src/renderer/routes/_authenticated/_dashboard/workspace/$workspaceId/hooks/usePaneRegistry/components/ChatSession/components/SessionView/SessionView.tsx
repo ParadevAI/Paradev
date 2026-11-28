@@ -77,7 +77,9 @@ import {
 	type WorkDrawerHandle,
 } from "../WorkDrawer";
 import { ComposerChips } from "./components/ComposerChips";
+import { HistoryNotice } from "./components/HistoryNotice";
 import { SubagentNotice } from "./components/SubagentNotice";
+import { TranscriptLoadState } from "./components/TranscriptLoadState";
 import {
 	type SwitchAccount,
 	type SwitchableAgent,
@@ -93,6 +95,7 @@ import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
 import { useStoredHistory } from "./hooks/useStoredHistory";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
+import { contentDraft } from "./utils/contentDraft";
 import { escapeBack } from "./utils/escapeBack";
 import { settledToolCalls } from "./utils/settledToolCalls";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
@@ -101,10 +104,7 @@ import { subagentsInTurn } from "./utils/subagentsInTurn";
 const RESUME_FOLLOW_PX = 24;
 const NO_COMMANDS: AvailableCommand[] = [];
 const NO_CONFIG_OPTIONS: SessionConfigOption[] = [];
-
-function contentText(content: UserContent[]): string {
-	return userMessageText({ content });
-}
+const NO_APPROVALS: ReturnType<typeof useApprovals> = [];
 
 export function SessionView({
 	presetId,
@@ -232,10 +232,8 @@ export function SessionView({
 	const draftOf = useCallback(
 		(entry: OutboxEntry): ComposerDraft =>
 			sentDrafts.current.get(entry.clientId) ??
-			handedOverDrafts.current.get(JSON.stringify(entry.content)) ?? {
-				segments: [{ type: "text", text: contentText(entry.content) }],
-				attachments: [],
-			},
+			handedOverDrafts.current.get(JSON.stringify(entry.content)) ??
+			contentDraft(entry.content),
 		[],
 	);
 	useEffect(() => {
@@ -376,6 +374,10 @@ export function SessionView({
 	);
 
 	const focusComposer = useCallback(() => composerRef.current?.focus(), []);
+	const quoteInComposer = useCallback(
+		(text: string) => composerRef.current?.addQuote(text),
+		[],
+	);
 	const openFind = useCallback(() => transcriptRef.current?.openFind(), []);
 	const [revealMessageId, setRevealMessageId] = useState<string | null>(null);
 	const clearRevealMessage = useCallback(() => setRevealMessageId(null), []);
@@ -503,7 +505,7 @@ export function SessionView({
 		[sendPrompt],
 	);
 	const onSend = useMainSend({
-		approvals,
+		approvals: session.history === "loaded" ? approvals : NO_APPROVALS,
 		holdPrompt,
 		loaded,
 		onAnswerFailed,
@@ -523,13 +525,7 @@ export function SessionView({
 	});
 	const restoreUnsent = useCallback(
 		(content: UserContent[], originKey: string) =>
-			restoreDraft(
-				{
-					segments: [{ type: "text", text: contentText(content) }],
-					attachments: [],
-				},
-				originKey,
-			),
+			restoreDraft(contentDraft(content), originKey),
 		[restoreDraft],
 	);
 	const onStopTask = useCallback(
@@ -790,6 +786,12 @@ export function SessionView({
 				{setupEnvironment && (
 					<SetupSessionHeader environmentId={setupEnvironment} />
 				)}
+				{session.history !== "loaded" && (
+					<HistoryNotice
+						failed={session.history === "failed"}
+						onRetry={session.retryHistory}
+					/>
+				)}
 				<MessageScroller.Provider
 					autoScroll
 					defaultScrollPosition="end"
@@ -820,6 +822,7 @@ export function SessionView({
 												onRequestItemBodies={session.requestItemBodies}
 												onRespond={onRespond}
 												onMessageRevealed={clearRevealMessage}
+												onQuote={quoteInComposer}
 												onRetryPrompt={session.retryPrompt}
 												outbox={transcriptOutbox}
 												ref={transcriptRef}
@@ -832,6 +835,13 @@ export function SessionView({
 								</NestedItemsProvider>
 							</TranscriptPluginsProvider>
 						</SessionModeProvider>
+						{!focusedSubagentId && (
+							<TranscriptLoadState
+								empty={timeline.length === 0 && transcriptOutbox.length === 0}
+								loading={!loaded}
+								unreachable={session.unreachable}
+							/>
+						)}
 						{!focusedSubagentId && rail.length > 1 && (
 							<ChatHistorySidebarScroller
 								className="absolute inset-y-0 left-0 my-auto hidden h-fit max-h-full flex-col pl-3 @[56rem]:flex"

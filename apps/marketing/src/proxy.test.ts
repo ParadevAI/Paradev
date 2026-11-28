@@ -30,11 +30,12 @@ describe("proxy", () => {
 		);
 	});
 
-	test("routes only the three English landing URLs without taking the land handle", async () => {
+	test("routes only the landing URLs, in every locale, without taking the land handle", async () => {
 		for (const slug of [
 			"claude-code-parallel-sessions",
 			"claude-code-worktrees",
 			"codex-cli-worktrees",
+			"black-friday",
 		]) {
 			const path = `/land/${slug}`;
 			const query = "?utm_source=test&utm_campaign=landing&gclid=a%2Bb";
@@ -47,19 +48,64 @@ describe("proxy", () => {
 			});
 			expect((await run(`/en${path}`)).location).toBe(path);
 			expect((await run(`/en/en${path}`)).location).toBe(`/en${path}`);
-			expect((await run(`/fr${path}`)).rewrite).toBeUndefined();
+			expect((await run(`/fr${path}${query}`)).rewrite).toBe(
+				`/fr/en${path}${query}`,
+			);
+			expect((await run(`/zh-CN${path}`)).rewrite).toBe(`/zh-CN/en${path}`);
+			expect(await run(`/fr${path}/`)).toMatchObject({
+				status: 308,
+				location: `/fr${path}`,
+			});
 		}
 		expect((await run("/land")).rewrite).toBe("/en/user/land");
 		expect((await run("/land/")).rewrite).toBe("/en/user/land/");
 		expect((await run("/land/other")).rewrite).toBe("/en/land/other");
 		expect((await run("/land/other/")).rewrite).toBe("/en/land/other/");
+		expect((await run("/fr/land")).rewrite).toBe("/fr/user/land");
+		expect((await run("/fr/land/other")).rewrite).toBeUndefined();
 	});
 
 	test("serves canonical paths without a redirect", async () => {
 		expect((await run("/careers")).rewrite).toBe("/en/careers");
 		expect(await run("/zh-CN/careers")).toMatchObject({
-			status: undefined,
 			location: undefined,
+			rewrite: undefined,
 		});
+	});
+
+	test("records only the consent region in the cookie", () => {
+		const region = (country: string | null, cookie?: string) => {
+			const headers = new Headers();
+			if (country) headers.set("x-vercel-ip-country", country);
+			if (cookie) headers.set("cookie", `paradev-consent-region=${cookie}`);
+			return proxy(
+				new NextRequest(`${ORIGIN}/pricing`, { headers }),
+			).cookies.get("paradev-consent-region")?.value;
+		};
+		expect(region("DE")).toBe("opt-in");
+		expect(region("gb")).toBe("opt-in");
+		expect(region("CH")).toBe("opt-out");
+		expect(region("US")).toBe("opt-out");
+		expect(region("DE", "opt-in.DE")).toBe("opt-in");
+		expect(region("US", "opt-out.US")).toBe("opt-out");
+		expect(region("US", "opt-out")).toBeUndefined();
+	});
+
+	test("puts the visitor's location on the Server-Timing header", () => {
+		const headers = new Headers({
+			"x-vercel-ip-country": "DE",
+			"x-vercel-ip-country-region": "BY",
+			"x-vercel-ip-city": "M%C3%BCnchen",
+		});
+		expect(
+			proxy(new NextRequest(`${ORIGIN}/pricing`, { headers })).headers.get(
+				"server-timing",
+			),
+		).toBe(
+			'geo-country;desc="DE", geo-region;desc="BY", geo-city;desc="M%C3%BCnchen"',
+		);
+		expect(
+			proxy(new NextRequest(`${ORIGIN}/pricing`)).headers.get("server-timing"),
+		).toBeNull();
 	});
 });

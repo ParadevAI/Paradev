@@ -17,6 +17,7 @@ const RAISED_OVERLAY_Z = "32";
 
 export interface BrowserRuntimeState {
 	currentUrl: string;
+	hasCommittedPage: boolean;
 	pageTitle: string;
 	faviconUrl: string | null;
 	isLoading: boolean;
@@ -75,6 +76,7 @@ const UNLOAD_INFO_TIMEOUT_MS = 5_000;
 
 const EMPTY_STATE: BrowserRuntimeState = Object.freeze({
 	currentUrl: "about:blank",
+	hasCommittedPage: false,
 	pageTitle: "",
 	faviconUrl: null,
 	isLoading: false,
@@ -152,6 +154,7 @@ export class BrowserRuntimeRegistryImpl {
 		// be raised on its own over a panel that slides above the page.
 		const root = document.createElement("div");
 		root.id = ROOT_CONTAINER_ID;
+		root.className = "ph-no-capture";
 		root.style.width = "0";
 		root.style.height = "0";
 		root.style.pointerEvents = "none";
@@ -421,11 +424,12 @@ export class BrowserRuntimeRegistryImpl {
 			}
 		};
 
+		// Also fires when an iframe starts to load, so the favicon resets on
+		// did-navigate, which is main-frame only.
 		const handleDidStartLoading = () => {
 			this.setState(paneId, {
 				isLoading: true,
 				error: null,
-				faviconUrl: null,
 			});
 		};
 
@@ -456,7 +460,9 @@ export class BrowserRuntimeRegistryImpl {
 		const handleDidNavigate = (e: Electron.DidNavigateEvent) => {
 			this.setState(paneId, {
 				currentUrl: e.url ?? "",
+				hasCommittedPage: !!e.url && e.url !== "about:blank",
 				pageTitle: "",
+				faviconUrl: null,
 				isLoading: false,
 			});
 			this.refreshNavState(paneId);
@@ -464,6 +470,7 @@ export class BrowserRuntimeRegistryImpl {
 		};
 
 		const handleDidNavigateInPage = (e: Electron.DidNavigateInPageEvent) => {
+			if (!e.isMainFrame) return;
 			this.setState(paneId, { currentUrl: e.url ?? "" });
 			this.refreshNavState(paneId);
 		};
@@ -488,14 +495,14 @@ export class BrowserRuntimeRegistryImpl {
 		};
 
 		const handleDidFailLoad = (e: Electron.DidFailLoadEvent) => {
-			if (e.errorCode === -3) return; // ERR_ABORTED
+			if (!e.isMainFrame || e.errorCode === -3) return; // ERR_ABORTED
 			// A failed main-frame load commits Chromium's error page without a
 			// did-navigate, so the address comes from the failure itself.
 			this.setState(paneId, {
 				isLoading: false,
-				...(e.isMainFrame
-					? { currentUrl: e.validatedURL ?? "", pageTitle: "" }
-					: {}),
+				currentUrl: e.validatedURL ?? "",
+				pageTitle: "",
+				faviconUrl: null,
 				error: {
 					code: e.errorCode ?? 0,
 					description: e.errorDescription ?? "",

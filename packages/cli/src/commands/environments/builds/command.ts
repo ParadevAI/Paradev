@@ -3,7 +3,6 @@ import { command } from "../../../lib/command";
 import { resolveEnvironment } from "../../../lib/environments";
 
 export default command({
-	sandbox: false,
 	description: "List an environment's builds, newest first",
 	args: [positional("environment").required().desc("Environment ID")],
 	options: {
@@ -12,7 +11,7 @@ export default command({
 	run: async ({ ctx, args, options }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: paradev auth login");
 		}
 		const { id } = await resolveEnvironment(
 			ctx.api,
