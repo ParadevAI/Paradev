@@ -137,6 +137,7 @@ describe("foldLegacyPluginCommands", () => {
 			{ name: "paradev-orchestrate" },
 			{ name: "superset-orchestrate" },
 			{ name: "superset-dev:orchestrate" },
+			{ name: "paradev-dev:orchestrate" },
 		]);
 		expect(folded).toEqual([
 			{
@@ -144,6 +145,7 @@ describe("foldLegacyPluginCommands", () => {
 				legacyAliases: ["superset-orchestrate"],
 			},
 			{ command: { name: "superset-dev:orchestrate" }, legacyAliases: [] },
+			{ command: { name: "paradev-dev:orchestrate" }, legacyAliases: [] },
 		]);
 	});
 });

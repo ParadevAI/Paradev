@@ -148,6 +148,7 @@ export function foldLegacyPluginCommands<T extends { name: string }>(
 		for (const [legacyPrefix, currentPrefix] of RENAMED_PREFIXES) {
 			if (!name.startsWith(legacyPrefix)) continue;
 			const entry = name.slice(legacyPrefix.length);
+			if (legacyPrefix === "superset-" && entry.includes(":")) continue;
 			const current = [RENAMED_PLUGIN_ENTRIES[entry], entry]
 				.filter((candidate) => candidate !== undefined)
 				.map((candidate) => `${currentPrefix}${candidate}`)
