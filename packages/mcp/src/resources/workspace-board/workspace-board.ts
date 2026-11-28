@@ -11,12 +11,12 @@ const STYLE = `
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font-size:14px;line-height:1.4}
 .group+.group{margin-top:12px}summary{display:flex;align-items:baseline;gap:8px;cursor:pointer;padding:4px 0;list-style:none}summary::-webkit-details-marker{display:none}
-.project{font-weight:600}.host,.count,.branch{color:var(--muted);font-size:12px}.count{margin-left:auto}
-.host,.branch{font-family:var(--font-mono,ui-monospace,monospace);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.project{font-weight:600}.count,.branch{color:var(--muted);font-size:12px}.count{margin-left:auto}
+.branch{font-family:var(--font-mono,ui-monospace,monospace);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.row{display:flex;align-items:baseline;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .name{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.status{margin-left:auto;font-size:12px;color:var(--muted)}
 .status[data-tone=success]{color:var(--success)}.status[data-tone=info]{color:var(--info)}.status[data-tone=danger]{color:var(--danger)}
-.empty{color:var(--muted);margin:0}`;
+.empty{color:var(--muted);margin:0}.error{color:var(--danger);margin:0;white-space:pre-wrap}`;
 
 const BRIDGE = `
 const board = document.getElementById("board");
@@ -30,8 +30,9 @@ const applyContext = (context) => {
 		if (value) document.documentElement.style.setProperty(name, value);
 	}
 };
-const reportSize = () => post({ method: "ui/notifications/size-changed", params: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight } });
-new ResizeObserver(reportSize).observe(document.body);
+const reportSize = () => post({ method: "ui/notifications/size-changed", params: { height: Math.ceil(document.documentElement.getBoundingClientRect().height) } });
+const resizeObserver = new ResizeObserver(reportSize);
+resizeObserver.observe(document.body);
 const initializeId = nextId++;
 window.addEventListener("message", (event) => {
 	if (event.source !== window.parent) return;
@@ -41,9 +42,12 @@ window.addEventListener("message", (event) => {
 		applyContext(message.result.hostContext);
 		post({ method: "ui/notifications/initialized" });
 	} else if (message.method === "ui/notifications/tool-result") {
-		board.innerHTML = renderBoard(message.params && message.params.structuredContent);
+		board.innerHTML = renderBoard(message.params);
 	} else if (message.method === "ui/notifications/host-context-changed") {
 		applyContext(message.params);
+	} else if (message.method === "ui/resource-teardown") {
+		resizeObserver.disconnect();
+		post({ id: message.id, result: {} });
 	}
 });
 post({ id: initializeId, method: "ui/initialize", params: { appInfo: { name: "paradev-workspace-board", version: "1" }, appCapabilities: { availableDisplayModes: ["inline"] }, protocolVersion: "${MCP_APPS_PROTOCOL_VERSION}" } });`;
