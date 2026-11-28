@@ -26,6 +26,11 @@ describe("ACP_HARNESSES", () => {
 		expect(ACP_HARNESSES["pdev-acp"]?.adapter).toBeUndefined();
 	});
 
+	it("opens only Codex sessions at the workspace's real path", () => {
+		const flagged = entries.filter(([, entry]) => entry.realCwd);
+		expect(flagged.map(([id]) => id)).toEqual(["codex-acp"]);
+	});
+
 	it.each(entries)("%s names a binary and a usable floor", (_id, entry) => {
 		expect(entry.binary).not.toBe("");
 		expect(valid(entry.minVersion)).not.toBeNull();

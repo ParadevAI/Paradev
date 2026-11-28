@@ -29,6 +29,7 @@ export function acpHarnessFactory(
 				: {}),
 			...(entry.clientApprovalModes ? { clientApprovalModes: true } : {}),
 			...(entry.forkAtMessage ? { forkAtMessage: true } : {}),
+			...(entry.realCwd ? { realCwd: true } : {}),
 			...(entry.protocolVersion
 				? { protocolVersion: entry.protocolVersion }
 				: {}),

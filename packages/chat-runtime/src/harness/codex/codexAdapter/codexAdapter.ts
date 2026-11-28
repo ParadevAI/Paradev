@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { realpath } from "node:fs/promises";
 import type {
 	ApprovalRequest,
 	Decision,
@@ -144,7 +145,6 @@ export class CodexAdapter implements HarnessAdapter {
 	constructor(private readonly options: CodexAdapterOptions = {}) {}
 
 	start(startOptions: HarnessStartOptions): AsyncIterable<AdapterEvent> {
-		this.cwd = startOptions.cwd;
 		const requested = CODEX_MODES.find(
 			(mode) => mode.id === startOptions.modeId,
 		)?.id;
@@ -235,6 +235,8 @@ export class CodexAdapter implements HarnessAdapter {
 		this.emitSession({ status: "starting" });
 		try {
 			const launch = await this.options.launch?.();
+			// Codex's sandbox refuses a workspace root that has a symlink in its path.
+			this.cwd = await realpath(startOptions.cwd).catch(() => startOptions.cwd);
 			if (this.disposed) return;
 			const client = new CodexRpcClient({
 				clientVersion: this.options.clientVersion,
@@ -243,7 +245,7 @@ export class CodexAdapter implements HarnessAdapter {
 						{
 							command: launch?.command ?? this.options.command,
 							args: launch?.args ?? this.options.args,
-							cwd: startOptions.cwd,
+							cwd: this.cwd,
 							env: launch?.env ?? this.options.env,
 						},
 						handlers,
@@ -277,11 +279,11 @@ export class CodexAdapter implements HarnessAdapter {
 			const response = startOptions.resume
 				? await client.request("thread/resume", {
 						threadId: startOptions.resume.harnessSessionId,
-						cwd: startOptions.cwd,
+						cwd: this.cwd,
 						...policy,
 					})
 				: await client.request("thread/start", {
-						cwd: startOptions.cwd,
+						cwd: this.cwd,
 						...policy,
 						...(this.modelId ? { model: this.modelId } : {}),
 					});
