@@ -1893,6 +1893,28 @@ describe("agent-wrappers claude settings.json", () => {
 		);
 	});
 
+	it("registers Claude's Notification hook for MCP elicitation dialogs only", () => {
+		const content = requireContent(
+			getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
+		);
+		const parsed = JSON.parse(content) as {
+			hooks: Record<
+				string,
+				Array<{
+					matcher?: string;
+					hooks: Array<{ type: string; command: string }>;
+				}>
+			>;
+		};
+
+		expect(parsed.hooks.Notification).toEqual([
+			{
+				matcher: "elicitation_dialog|elicitation_url_dialog",
+				hooks: [{ type: "command", command: managedClaudeHookCommand }],
+			},
+		]);
+	});
+
 	it("registers the Artifact guard as a PreToolUse hook", () => {
 		const content = requireContent(
 			getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
