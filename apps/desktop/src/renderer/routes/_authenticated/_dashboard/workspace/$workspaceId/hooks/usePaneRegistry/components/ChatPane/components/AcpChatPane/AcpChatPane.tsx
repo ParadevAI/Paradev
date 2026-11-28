@@ -193,7 +193,10 @@ export function AcpChatPane({
 		(config) =>
 			config.id === activeAgentConfigId && config.presetId === agent?.id,
 	);
-	const agentLabel = activeAgentConfig?.label;
+	const agentLabel =
+		activeAgentConfig?.label ??
+		agentConfigs?.find((config) => config.id === agent?.id)?.label ??
+		agentConfigs?.find((config) => config.presetId === agent?.id)?.label;
 	const queryClient = useQueryClient();
 	const checkSession = useCallback(() => {
 		void queryClient.invalidateQueries({
@@ -414,7 +417,10 @@ export function AcpChatPane({
 				const catalog = modelCatalogs[config?.id ?? ""];
 				return {
 					presetId,
-					iconId: config?.iconId ?? undefined,
+					iconId:
+						presetId === agent.id
+							? (activeAgentConfig?.iconId ?? undefined)
+							: undefined,
 					runtimeModels: true,
 					loading: catalog?.loading,
 					onLoad: catalog?.load,
@@ -434,10 +440,7 @@ export function AcpChatPane({
 				const label =
 					agentConfigs?.find((config) => config.presetId === presetId)?.label ??
 					presetId;
-				const currentLabel =
-					activeAgentConfig?.label ??
-					agentConfigs?.find((config) => config.presetId === agent.id)?.label ??
-					agent.id;
+				const currentLabel = agentLabel ?? agent.id;
 				const target: AgentSwitchTarget = {
 					presetId,
 					label,
@@ -494,6 +497,7 @@ export function AcpChatPane({
 		activeAgentConfig,
 		agent,
 		agentConfigs,
+		agentLabel,
 		modelCatalogs,
 		onSwitchAgent,
 		onOpenAgentChat,
