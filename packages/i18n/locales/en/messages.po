@@ -1385,6 +1385,9 @@ msgstr "{productName} raised an $11.5M seed round led by Union Square Ventures, 
 msgid "{productName} was called {formerName} until October 2026."
 msgstr "{productName} was called {formerName} until October 2026."
 
+msgid "{providerLabel} ran out of quota, switched to {accountLabel}."
+msgstr "{providerLabel} ran out of quota, switched to {accountLabel}."
+
 msgid "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 msgstr "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 
@@ -2925,6 +2928,9 @@ msgstr "Annually on {date} at {time}"
 msgid "Anonymous Assembler"
 msgstr "Anonymous Assembler"
 
+msgid "another account"
+msgstr "another account"
+
 msgid "Another AI assistant"
 msgstr "Another AI assistant"
 
@@ -3346,6 +3352,9 @@ msgstr "Assisted"
 
 msgid "at"
 msgstr "at"
+
+msgid "at {threshold}% used"
+msgstr "at {threshold}% used"
 
 msgid "At a glance"
 msgstr "At a glance"
@@ -16213,6 +16222,9 @@ msgstr "Quit Completely"
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 
+msgid "Quota threshold"
+msgstr "Quota threshold"
+
 msgid "Quote"
 msgstr "Quote"
 
@@ -19948,6 +19960,9 @@ msgstr "Sustain · active days in 30"
 
 msgid "Switch account"
 msgstr "Switch account"
+
+msgid "Switch accounts when out of quota"
+msgstr "Switch accounts when out of quota"
 
 msgid "Switch from Orca to {companyName}"
 msgstr "Switch from Orca to {companyName}"

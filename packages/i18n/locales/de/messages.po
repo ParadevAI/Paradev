@@ -1385,6 +1385,9 @@ msgstr "{productName} hat eine Seed-Finanzierungsrunde über 11,5 Mio. US-Dollar
 msgid "{productName} was called {formerName} until October 2026."
 msgstr "{productName} hieß bis Oktober 2026 {formerName}."
 
+msgid "{providerLabel} ran out of quota, switched to {accountLabel}."
+msgstr "{providerLabel} hat das Kontingent aufgebraucht, gewechselt zu {accountLabel}."
+
 msgid "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 msgstr "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 
@@ -2925,6 +2928,9 @@ msgstr "Jährlich am {date} um {time}"
 msgid "Anonymous Assembler"
 msgstr "Anonymer Monteur"
 
+msgid "another account"
+msgstr "ein anderes Konto"
+
 msgid "Another AI assistant"
 msgstr "Ein anderer KI-Assistent"
 
@@ -3346,6 +3352,9 @@ msgstr "Assistiert"
 
 msgid "at"
 msgstr "at"
+
+msgid "at {threshold}% used"
+msgstr "bei {threshold} % verbraucht"
 
 msgid "At a glance"
 msgstr "Auf einen Blick"
@@ -16213,6 +16222,9 @@ msgstr "Vollständig beenden"
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Beende zuerst den Quellbrowser, damit seine Logins auf die Festplatte geschrieben werden. Du wirst um Zugriff auf den Schlüsselbund gebeten."
 
+msgid "Quota threshold"
+msgstr "Kontingentschwelle"
+
 msgid "Quote"
 msgstr "Zitat"
 
@@ -19948,6 +19960,9 @@ msgstr "Beständigkeit · aktive Tage von 30"
 
 msgid "Switch account"
 msgstr "Konto wechseln"
+
+msgid "Switch accounts when out of quota"
+msgstr "Konto wechseln, wenn das Kontingent aufgebraucht ist"
 
 msgid "Switch from Orca to {companyName}"
 msgstr "Von Orca zu {companyName} wechseln"

@@ -79,6 +79,8 @@ import {
 	resumeSessionDepsFor,
 } from "./trpc/router/terminal-agents/terminal-agents";
 import { provisionSelectedAccounts } from "./trpc/router/usage/account-provisioning";
+import { ACCOUNT_AUTO_SWITCH_INTERVAL_MS } from "./trpc/router/usage/auto-switch";
+import { runAccountAutoSwitch } from "./trpc/router/usage/usage";
 import {
 	execGh as defaultExecGh,
 	type ExecGh,
@@ -430,6 +432,16 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 					ATTACHMENT_SWEEP_INTERVAL_MS,
 				);
 	attachmentSweepTimer?.unref?.();
+	// Cheap when off (one settings read); when on it reads the shared quota
+	// cache, which refreshes from providers at most every 5 minutes.
+	const accountAutoSwitchTimer =
+		process.env.SUPERSET_HOST_RUN_MODE === "sandbox"
+			? null
+			: setInterval(
+					() => void runAccountAutoSwitch(db),
+					ACCOUNT_AUTO_SWITCH_INTERVAL_MS,
+				);
+	accountAutoSwitchTimer?.unref?.();
 	if (process.env.SUPERSET_HOST_RUN_MODE !== "sandbox") {
 		startLocalMobileDeviceCleanup(db);
 	}
@@ -612,6 +624,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		agentJobs.stopAll();
 		if (projectPurgeTimer) clearInterval(projectPurgeTimer);
 		if (attachmentSweepTimer) clearInterval(attachmentSweepTimer);
+		if (accountAutoSwitchTimer) clearInterval(accountAutoSwitchTimer);
 		await disposeWorkspaceTitleJobs(db);
 		// Each step is best-effort and isolated: a throw in one cleanup must
 		// not skip the others, otherwise a flaky `.stop()` could leak the

@@ -1379,6 +1379,9 @@ msgstr "{productName} залучив $11,5 млн у seed-раунді на чо
 msgid "{productName} was called {formerName} until October 2026."
 msgstr "До жовтня 2026 року {productName} мав назву {formerName}."
 
+msgid "{providerLabel} ran out of quota, switched to {accountLabel}."
+msgstr "У {providerLabel} закінчилася квота, перемкнено на {accountLabel}."
+
 msgid "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 msgstr "{pullRequestCount, plural, one {# PR} few {# PR} many {# PR} other {# PR}}"
 
@@ -2919,6 +2922,9 @@ msgstr "Щороку {date} о {time}"
 msgid "Anonymous Assembler"
 msgstr "Анонімний асемблер"
 
+msgid "another account"
+msgstr "інший обліковий запис"
+
 msgid "Another AI assistant"
 msgstr "Інший ШІ-асистент"
 
@@ -3340,6 +3346,9 @@ msgstr "З підказками"
 
 msgid "at"
 msgstr "о"
+
+msgid "at {threshold}% used"
+msgstr "при використанні {threshold}%"
 
 msgid "At a glance"
 msgstr "Коротко"
@@ -16207,6 +16216,9 @@ msgstr "Повністю вийти"
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Спершу закрийте браузер-джерело, щоб його дані входу збереглися на диску. Вас попросять дозволити доступ до В'язки ключів (Keychain)."
 
+msgid "Quota threshold"
+msgstr "Поріг квоти"
+
 msgid "Quote"
 msgstr "Цитата"
 
@@ -19942,6 +19954,9 @@ msgstr "Регулярність · активних днів із 30"
 
 msgid "Switch account"
 msgstr "Змінити обліковий запис"
+
+msgid "Switch accounts when out of quota"
+msgstr "Перемикати обліковий запис, коли квота вичерпана"
 
 msgid "Switch from Orca to {companyName}"
 msgstr "Перейдіть із Orca на {companyName}"

@@ -5,6 +5,7 @@ import { basename, join } from "node:path";
 import { MAX_BACKFILL_DAYS } from "@superset/trpc/leaderboard-periods";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import type { HostDb } from "../../../db/index.ts";
 import { projects, workspaces } from "../../../db/schema";
 import { caught } from "../../../runtime/box-log-filter";
 import { WorkerPoolUnavailableError } from "../../../workers/host-worker-pool";
@@ -25,6 +26,13 @@ import {
 	provisionCodexAccount,
 } from "./account-provisioning";
 import { fetchAgyAccounts } from "./agy-quota";
+import {
+	AUTO_SWITCH_THRESHOLDS,
+	type AutoSwitchAgent,
+	createAutoSwitchRunner,
+	getAutoSwitchSettings,
+	setAutoSwitchSettings,
+} from "./auto-switch";
 import {
 	fetchClaudeAccounts,
 	readClaudeLoginFingerprint,
@@ -86,6 +94,72 @@ function getQuota(forceRefresh: boolean): Promise<UsageAccount[]> {
 		if (cachedQuota === entry) cachedQuota = null;
 	});
 	return promise;
+}
+
+/**
+ * Makes a login the host-wide default and provisions its profile dir. Shared
+ * by "Make default" and the quota auto-switch so both leave the profile in
+ * the same state.
+ */
+async function applyDefaultAccount(
+	db: HostDb,
+	agent: AutoSwitchAgent,
+	selection: string | null,
+): Promise<void> {
+	setDefaultAccountSelection(db, agent, selection);
+	// A profile dir is a whole config root, not just a login: without
+	// provisioning, agents launched there lose the user's skills,
+	// plugins, MCP servers and settings along with Superset's lifecycle
+	// hooks — and, for Claude, the shared session history. Best-effort —
+	// a failed share must not undo the switch, and provisioning retries
+	// on the next switch and at host boot.
+	if (selection === null) return;
+	try {
+		await (agent === "claude"
+			? provisionClaudeAccount(selection)
+			: provisionCodexAccount(selection));
+	} catch (error) {
+		console.warn(
+			"[host-service] provisioning an account failed, continuing (agent, selection):",
+			agent,
+			selection,
+			caught(error),
+		);
+	}
+}
+
+let autoSwitchRunner: ReturnType<typeof createAutoSwitchRunner> | null = null;
+
+function getAutoSwitchRunner(db: HostDb) {
+	autoSwitchRunner ??= createAutoSwitchRunner({
+		getSettings: () => getAutoSwitchSettings(db),
+		// Reuses the shared quota cache, so the check adds no provider calls
+		// beyond the cache's own refresh rate.
+		getAccounts: () => getQuota(false),
+		getDefaultSelection: (agent) => {
+			const defaults = getDefaultAccountSelections(db);
+			return agent === "claude" ? defaults.claudeConfigDir : defaults.codexHome;
+		},
+		applySwitch: (decision) =>
+			applyDefaultAccount(db, decision.agent, decision.to),
+	});
+	return autoSwitchRunner;
+}
+
+/**
+ * One auto-switch pass: for each provider with auto-switch on, moves the
+ * default off an account at its quota threshold. Called on a timer by the
+ * host; a failure only skips this pass.
+ */
+export async function runAccountAutoSwitch(db: HostDb): Promise<void> {
+	try {
+		await getAutoSwitchRunner(db).run();
+	} catch (error) {
+		console.warn(
+			"[host-service] account auto-switch check failed:",
+			caught(error),
+		);
+	}
 }
 
 const offUsageWorker = createOffLoop(getUsageWorkerPool);
@@ -256,28 +330,40 @@ export const usageRouter = router({
 					});
 				}
 			}
-			setDefaultAccountSelection(ctx.db, input.agent, input.selection);
-			// A profile dir is a whole config root, not just a login: without
-			// provisioning, agents launched there lose the user's skills,
-			// plugins, MCP servers and settings along with Superset's lifecycle
-			// hooks — and, for Claude, the shared session history. Best-effort —
-			// a failed share must not undo the switch, and provisioning retries
-			// on the next switch and at host boot.
-			if (input.selection !== null) {
-				try {
-					await (input.agent === "claude"
-						? provisionClaudeAccount(input.selection)
-						: provisionCodexAccount(input.selection));
-				} catch (error) {
-					console.warn(
-						"[host-service] provisioning an account failed, continuing (agent, selection):",
-						input.agent,
-						input.selection,
-						caught(error),
-					);
-				}
-			}
+			await applyDefaultAccount(ctx.db, input.agent, input.selection);
 			return { success: true as const };
+		}),
+
+	autoSwitch: queryProcedure.query(({ ctx }) => {
+		const last = getAutoSwitchRunner(ctx.db).lastEvent();
+		return {
+			settings: getAutoSwitchSettings(ctx.db),
+			thresholds: [...AUTO_SWITCH_THRESHOLDS],
+			lastSwitch: last
+				? {
+						agent: last.agent,
+						fromEmail: last.fromEmail,
+						toEmail: last.toEmail,
+						at: last.at,
+					}
+				: null,
+		};
+	}),
+
+	setAutoSwitch: protectedProcedure
+		.input(
+			z.object({
+				claude: z.boolean(),
+				codex: z.boolean(),
+				thresholdPercent: z.number().int().min(50).max(100),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const settings = setAutoSwitchSettings(ctx.db, input);
+			// Act right away instead of waiting for the next timer tick, so
+			// turning it on while already out of quota switches immediately.
+			await runAccountAutoSwitch(ctx.db);
+			return settings;
 		}),
 
 	/**

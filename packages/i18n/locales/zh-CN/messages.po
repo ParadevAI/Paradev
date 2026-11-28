@@ -1385,6 +1385,9 @@ msgstr "{productName} 完成了 1150 万美元的种子轮融资，由 Union Squ
 msgid "{productName} was called {formerName} until October 2026."
 msgstr "{productName} 在 2026 年 10 月之前名为 {formerName}。"
 
+msgid "{providerLabel} ran out of quota, switched to {accountLabel}."
+msgstr "{providerLabel} 配额已用尽，已切换到 {accountLabel}。"
+
 msgid "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 msgstr "{pullRequestCount, plural, other {# 个 PR}}"
 
@@ -2925,6 +2928,9 @@ msgstr "每年{date}{time}"
 msgid "Anonymous Assembler"
 msgstr "匿名装配工"
 
+msgid "another account"
+msgstr "另一个账号"
+
 msgid "Another AI assistant"
 msgstr "其他 AI 助手"
 
@@ -3346,6 +3352,9 @@ msgstr "辅助"
 
 msgid "at"
 msgstr "位于"
+
+msgid "at {threshold}% used"
+msgstr "用量达 {threshold}% 时"
 
 msgid "At a glance"
 msgstr "概览"
@@ -16213,6 +16222,9 @@ msgstr "完全退出"
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "请先退出源浏览器，让它把登录信息写入磁盘。系统会请求你允许访问钥匙串。"
 
+msgid "Quota threshold"
+msgstr "配额阈值"
+
 msgid "Quote"
 msgstr "引用"
 
@@ -19948,6 +19960,9 @@ msgstr "持续性 · 30 天内的活跃天数"
 
 msgid "Switch account"
 msgstr "切换账号"
+
+msgid "Switch accounts when out of quota"
+msgstr "配额用尽时切换账号"
 
 msgid "Switch from Orca to {companyName}"
 msgstr "从 Orca 切换到 {companyName}"

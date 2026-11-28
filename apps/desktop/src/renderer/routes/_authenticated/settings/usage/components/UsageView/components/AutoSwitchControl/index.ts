@@ -1,0 +1,1 @@
+export { AutoSwitchControl } from "./AutoSwitchControl";
