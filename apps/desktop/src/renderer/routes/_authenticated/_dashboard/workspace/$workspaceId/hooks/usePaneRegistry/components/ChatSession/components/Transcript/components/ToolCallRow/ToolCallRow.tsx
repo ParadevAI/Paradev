@@ -12,7 +12,10 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { PluginIcon } from "renderer/components/PluginIcon";
 import { useTranscriptPlugins } from "../../providers/TranscriptPluginsProvider";
-import { paradevToolChips } from "../../utils/paradevToolDisplay";
+import {
+	paradevToolChips,
+	paradevToolLabel,
+} from "../../utils/paradevToolDisplay";
 import { toolCallCommand, unwrapShellCommand } from "../../utils/shellIntent";
 import { toolTitle } from "../../utils/toolTitle";
 import { ToolContentList } from "../ToolContentList";
@@ -46,6 +49,7 @@ export function ToolCallRow({ item }: { item: ToolCall }) {
 		Boolean(plugin),
 	);
 	const chips = paradevToolChips(item);
+	const triggerLabel = paradevToolLabel(item) ? label : item.title;
 	const intentCommand =
 		intent && !item.content.some((content) => content.type === "terminal")
 			? toolCallCommand(item)
@@ -100,7 +104,7 @@ export function ToolCallRow({ item }: { item: ToolCall }) {
 				)}
 			>
 				<CollapsibleTrigger
-					aria-label={item.title}
+					aria-label={triggerLabel}
 					className="absolute inset-0 rounded focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-1px]"
 					disabled={!hasBody}
 				/>

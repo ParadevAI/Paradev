@@ -68,6 +68,7 @@ test("a created Paradev task shows its label and a chip for the task", () => {
 		/>,
 	);
 	expect(view.container.textContent).toContain("Created task");
+	expect(view.getByRole("button", { name: "Created task" })).toBeDefined();
 	expect(
 		view.container.querySelector('[data-chip-kind="task"]')?.textContent,
 	).toBe("Fix login");
