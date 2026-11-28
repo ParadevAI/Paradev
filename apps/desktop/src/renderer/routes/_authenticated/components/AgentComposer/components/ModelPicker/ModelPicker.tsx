@@ -126,7 +126,9 @@ export function ModelPicker({
 	const effortLabel =
 		currentEffortLabel === pillLabel ? undefined : currentEffortLabel;
 	const modelLabelHidden = Boolean(hideModelLabel && agentIcon);
+	const activeProfileLabel = agentSwitcher?.activeProfileLabel;
 	const hiddenLabels = [
+		activeProfileLabel,
 		modelLabelHidden ? pillLabel : null,
 		hideEffortLabel ? effortLabel : null,
 	]
@@ -182,6 +184,13 @@ export function ModelPicker({
 							draggable={false}
 							src={agentIcon}
 						/>
+					) : null}
+					{activeProfileLabel && activeProfileLabel !== pillLabel ? (
+						<span
+							className={modelLabelHidden ? "sr-only" : "max-w-36 truncate"}
+						>
+							{activeProfileLabel}
+						</span>
 					) : null}
 					<span
 						className={modelLabelHidden ? "sr-only" : "truncate"}

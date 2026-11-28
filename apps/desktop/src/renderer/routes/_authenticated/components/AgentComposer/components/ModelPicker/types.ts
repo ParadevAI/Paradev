@@ -15,6 +15,7 @@ export type AgentChoice = {
 /** Other agents the chat can move to; picking one of their models hands the conversation over. */
 export type AgentSwitcher = {
 	currentPresetId: string;
+	activeProfileLabel?: string;
 	/** The current agent's "no model override" option, before a session exists. */
 	defaultOptionId?: string;
 	agents: AgentChoice[];
