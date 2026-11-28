@@ -14515,6 +14515,9 @@ msgstr "Відкрити PR"
 msgid "Open PR #{0}"
 msgstr "Відкрити PR #{0}"
 
+msgid "Open preview"
+msgstr "Відкрити попередній перегляд"
+
 msgid "Open Preview"
 msgstr "Відкрити попередній перегляд"
 
@@ -17773,6 +17776,9 @@ msgstr "зберегти агента"
 
 msgid "save the agent command"
 msgstr "зберегти команду агента"
+
+msgid "Save to Downloads"
+msgstr "Зберегти в «Завантаження»"
 
 msgid "Save to get URL"
 msgstr "Збережіть, щоб отримати URL"
