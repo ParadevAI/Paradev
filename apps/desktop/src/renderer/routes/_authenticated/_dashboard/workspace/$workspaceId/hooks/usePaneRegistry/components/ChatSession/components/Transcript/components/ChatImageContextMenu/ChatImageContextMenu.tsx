@@ -29,6 +29,36 @@ export function ChatImageContextMenu({
 	onPreview: () => void;
 	src: string | null;
 }) {
+	return (
+		<ContextMenu>
+			<ContextMenuTrigger asChild>
+				<div className="inline-block">{children}</div>
+			</ContextMenuTrigger>
+			<ContextMenuContent>
+				<ChatImageMenuItems
+					filename={filename}
+					onPreview={onPreview}
+					src={src}
+				/>
+			</ContextMenuContent>
+		</ContextMenu>
+	);
+}
+
+/**
+ * Mounted only while the menu is open, so the copy/save hooks (which need the
+ * Electron tRPC client) stay out of transcripts rendered without it, such as
+ * a stored chat shown while its cloud workspace wakes.
+ */
+function ChatImageMenuItems({
+	filename,
+	onPreview,
+	src,
+}: {
+	filename: string;
+	onPreview: () => void;
+	src: string | null;
+}) {
 	const { t } = useLingui();
 	const copyImage = useCopyImageToClipboard();
 	const saveImageToDownloads = useSaveImageToDownloads();
@@ -44,35 +74,30 @@ export function ChatImageContextMenu({
 	};
 
 	return (
-		<ContextMenu>
-			<ContextMenuTrigger asChild>
-				<div className="inline-block">{children}</div>
-			</ContextMenuTrigger>
-			<ContextMenuContent>
-				<ContextMenuItem className="gap-2" onSelect={onPreview}>
-					<Maximize2Icon className="size-4" />
-					<Trans>Open preview</Trans>
-				</ContextMenuItem>
-				<ContextMenuSeparator />
-				<ContextMenuItem
-					className="gap-2"
-					disabled={!src}
-					onSelect={() => void handleCopy()}
-				>
-					<CopyIcon className="size-4" />
-					<Trans>Copy image</Trans>
-				</ContextMenuItem>
-				<ContextMenuItem
-					className="gap-2"
-					disabled={!src}
-					onSelect={() => {
-						if (src) void saveImageToDownloads(src, filename);
-					}}
-				>
-					<DownloadIcon className="size-4" />
-					<Trans>Save to Downloads</Trans>
-				</ContextMenuItem>
-			</ContextMenuContent>
-		</ContextMenu>
+		<>
+			<ContextMenuItem className="gap-2" onSelect={onPreview}>
+				<Maximize2Icon className="size-4" />
+				<Trans>Open preview</Trans>
+			</ContextMenuItem>
+			<ContextMenuSeparator />
+			<ContextMenuItem
+				className="gap-2"
+				disabled={!src}
+				onSelect={() => void handleCopy()}
+			>
+				<CopyIcon className="size-4" />
+				<Trans>Copy image</Trans>
+			</ContextMenuItem>
+			<ContextMenuItem
+				className="gap-2"
+				disabled={!src}
+				onSelect={() => {
+					if (src) void saveImageToDownloads(src, filename);
+				}}
+			>
+				<DownloadIcon className="size-4" />
+				<Trans>Save to Downloads</Trans>
+			</ContextMenuItem>
+		</>
 	);
 }

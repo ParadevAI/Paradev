@@ -28,8 +28,6 @@ export function AttachmentThumbnail({
 	const { src, isLoading } = useAttachmentSource(part, hostRead);
 	const [unrenderable, setUnrenderable] = useState(false);
 	const [previewOpen, setPreviewOpen] = useState(false);
-	const copyImage = useCopyImageToClipboard();
-	const saveImageToDownloads = useSaveImageToDownloads();
 
 	if (isLoading)
 		return (
@@ -67,14 +65,41 @@ export function AttachmentThumbnail({
 					/>
 				</button>
 			</ChatImageContextMenu>
-			<ImagePreviewOverlay
-				filename={part.name}
-				onClose={() => setPreviewOpen(false)}
-				onCopy={() => copyImage(src)}
-				onDownload={() => saveImageToDownloads(src, part.name)}
-				open={previewOpen}
-				src={src}
-			/>
+			{previewOpen && (
+				<PastedImagePreview
+					filename={part.name}
+					onClose={() => setPreviewOpen(false)}
+					src={src}
+				/>
+			)}
 		</>
+	);
+}
+
+/**
+ * Mounted only while open, so the copy/save hooks (which need the Electron
+ * tRPC client) stay out of transcripts rendered without it, such as a stored
+ * chat shown while its cloud workspace wakes.
+ */
+function PastedImagePreview({
+	filename,
+	onClose,
+	src,
+}: {
+	filename: string;
+	onClose: () => void;
+	src: string;
+}) {
+	const copyImage = useCopyImageToClipboard();
+	const saveImageToDownloads = useSaveImageToDownloads();
+	return (
+		<ImagePreviewOverlay
+			filename={filename}
+			onClose={onClose}
+			onCopy={() => copyImage(src)}
+			onDownload={() => saveImageToDownloads(src, filename)}
+			open
+			src={src}
+		/>
 	);
 }
