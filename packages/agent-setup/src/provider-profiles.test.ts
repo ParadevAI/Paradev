@@ -174,7 +174,7 @@ describe("provisionClaudeProfile", () => {
 		expect(existsSync(path.join(PROFILE, "skills", "mine", "SKILL.md"))).toBe(
 			true,
 		);
-		expect(existsSync(path.join(PROFILE, "skills", "superset", "skills"))).toBe(
+		expect(existsSync(path.join(PROFILE, "skills", "paradev", "skills"))).toBe(
 			true,
 		);
 	});

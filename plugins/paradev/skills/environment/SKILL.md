@@ -105,7 +105,7 @@ paradev terminals send --workspace <workspace-id> --terminal <terminal-id> --tex
 
 Install toolchains and dependencies, start the services, and check that the project builds and its tests or dev server run.
 
-Write what worked into a `config.toml` on this machine, starting from the repository's own file when it has one; the superset:setup skill describes the format and converts an old `config.json`. In the cloud:
+Write what worked into a `config.toml` on this machine, starting from the repository's own file when it has one; the paradev:setup skill describes the format and converts an old `config.json`. In the cloud:
 
 - `[install]` runs when the environment's image is built: workspace-independent installs go there.
 - `[setup]`, with `[setup.cloud]` for cloud-only steps, runs on every boot and resume, so it must be safe to run again.

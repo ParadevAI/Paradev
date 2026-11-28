@@ -80,7 +80,7 @@ open the workspace.
 To show the user a page in the right sidebar beside their work, and when
 `paradev panes --help` succeeds (older CLIs lack `panes`), run
 `paradev panes open browser --workspace <id> --url <url>`
-(`superset:panes`). It shows up in `browser list`, and the browser verbs work on
+(`paradev:panes`). It shows up in `browser list`, and the browser verbs work on
 it like any other pane.
 
 ## Drive with the high-level verbs
