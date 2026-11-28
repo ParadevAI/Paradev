@@ -18,7 +18,12 @@ export function NotificationStatusIndicator({
 	const status = useSourcesNotificationStatus(workspace.id, sources);
 	if (!status) return null;
 	if (status === "working") {
-		return <WaveSpinner className={cn("text-foreground/80", className)} />;
+		return (
+			<WaveSpinner
+				size="compact"
+				className={cn("text-foreground/80", className)}
+			/>
+		);
 	}
 	return <StatusIndicator status={status} className={className} />;
 }
