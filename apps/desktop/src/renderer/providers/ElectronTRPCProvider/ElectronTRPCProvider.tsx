@@ -22,6 +22,7 @@ import {
 } from "renderer/lib/host-service-client";
 import superjson from "superjson";
 import { electronReactClient } from "../../lib/trpc-client";
+import { isRestorablePageCounts } from "./utils/isRestorablePageCounts";
 
 // In Electron, blurring the BrowserWindow keeps document.visibilityState
 // "visible", so React Query's default visibilitychange listener never fires.
@@ -104,13 +105,10 @@ const PERSIST_KEY_PREFIXES = new Set([
 ]);
 // tRPC queries persisted by procedure path: the host roster, so the sidebar
 // fans out to remote hosts on a cold or offline boot before the cloud answers,
-// the cloud workspace list, so the Cloud section draws before it does, and
-// the page counts, so the Pages tabs and filters do not wait for them.
-const PERSIST_TRPC_PATHS = new Set([
-	"host.roster",
-	"cloudWorkspace.list",
-	"page.counts",
-]);
+// and the cloud workspace list, so the Cloud section draws before it does.
+// The page counts are persisted too, so the Pages tabs and filters do not wait
+// for them, but only the variant isRestorablePageCounts allows.
+const PERSIST_TRPC_PATHS = new Set(["host.roster", "cloudWorkspace.list"]);
 // A restored query with no observer is collected after the default five
 // minutes, which would drop the counts before Pages is first opened.
 queryClient.setQueryDefaults([["page", "counts"]], {
@@ -142,9 +140,17 @@ export function ElectronTRPCProvider({
 								if (typeof head === "string") {
 									return PERSIST_KEY_PREFIXES.has(head);
 								}
-								return (
-									Array.isArray(head) && PERSIST_TRPC_PATHS.has(head.join("."))
-								);
+								if (!Array.isArray(head)) return false;
+								const path = head.join(".");
+								if (path === "page.counts") {
+									return isRestorablePageCounts({
+										queryKey: query.queryKey,
+										dataUpdatedAt: query.state.dataUpdatedAt,
+										now: Date.now(),
+										maxAgeMs: PERSIST_MAX_AGE_MS,
+									});
+								}
+								return PERSIST_TRPC_PATHS.has(path);
 							},
 						},
 					}}
