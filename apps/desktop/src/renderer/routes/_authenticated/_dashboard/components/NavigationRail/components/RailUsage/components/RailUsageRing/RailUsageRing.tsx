@@ -41,9 +41,12 @@ export function RailUsageRing({
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
-	const { account, rings } = entry;
-	const label = QUOTA_AGENT_LABELS[account.agent];
-	const icon = getPresetIcon(account.agent, isDark);
+	const { account, profile, rings } = entry;
+	const label = profile?.label ?? QUOTA_AGENT_LABELS[account.agent];
+	const profileIcon = profile?.iconId
+		? getPresetIcon(profile.iconId, isDark)
+		: undefined;
+	const icon = profileIcon ?? getPresetIcon(account.agent, isDark);
 	const geometry = rings.length > 1 ? DOUBLE_RING : SINGLE_RING;
 	const center = geometry.size / 2;
 	const outerRadius = (geometry.size - geometry.stroke) / 2;

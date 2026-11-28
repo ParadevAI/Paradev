@@ -44,6 +44,56 @@ describe("selectRailUsage", () => {
 		expect(entries.map((entry) => entry.account.accountKey)).toEqual(["main"]);
 	});
 
+	it("shows both Codex profiles with their own quota and icon alongside Claude", () => {
+		const main = account({
+			agent: "codex",
+			accountKey: "/home/dev/.codex/auth.json",
+			sourceLabel: "~/.codex",
+			isDefault: false,
+			windows: [quotaWindow("weekly", 25)],
+		});
+		const work = account({
+			agent: "codex",
+			accountKey: "/home/dev/.codex-work/auth.json",
+			selection: "/home/dev/.codex-work",
+			windows: [quotaWindow("weekly", 65)],
+		});
+		const entries = selectRailUsage(
+			[main, account({}), work, account({ agent: "grok" })],
+			[
+				{
+					presetId: "codex",
+					env: { CODEX_HOME: "/home/dev/.codex" },
+					label: "Codex Personal",
+					iconId: null,
+				},
+				{
+					presetId: "codex",
+					env: { CODEX_HOME: "/home/dev/.codex-work" },
+					label: "Codex Work",
+					iconId: "data:image/png;base64,icon",
+				},
+			],
+		);
+		expect(entries.map((entry) => entry.account.agent)).toEqual([
+			"claude",
+			"codex",
+			"codex",
+		]);
+		expect(
+			entries
+				.slice(1)
+				.map(({ profile, rings }) => [
+					profile?.label,
+					profile?.iconId,
+					rings[0]?.usedPercent,
+				]),
+		).toEqual([
+			["Codex Work", "data:image/png;base64,icon", 65],
+			["Codex Personal", undefined, 25],
+		]);
+	});
+
 	it("drops model-scoped windows and keeps the two tightest of the rest in host order", () => {
 		const [claude, agy] = selectRailUsage([
 			account({
