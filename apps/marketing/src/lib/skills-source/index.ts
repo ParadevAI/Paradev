@@ -1,1 +1,6 @@
-export { fetchSkill, isSkillName, SKILL_NAMES } from "./skills-source";
+export {
+	fetchSkill,
+	isSkillName,
+	legacySkillTarget,
+	SKILL_NAMES,
+} from "./skills-source";

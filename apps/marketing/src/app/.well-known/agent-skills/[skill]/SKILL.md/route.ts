@@ -1,10 +1,21 @@
-import { fetchSkill, isSkillName } from "@/lib/skills-source";
+import {
+	fetchSkill,
+	isSkillName,
+	legacySkillTarget,
+} from "@/lib/skills-source";
 
 export async function GET(
-	_request: Request,
+	request: Request,
 	{ params }: { params: Promise<{ skill: string }> },
 ) {
 	const { skill } = await params;
+	const target = legacySkillTarget(skill);
+	if (target) {
+		return Response.redirect(
+			new URL(`/.well-known/agent-skills/${target}/SKILL.md`, request.url),
+			308,
+		);
+	}
 	if (!isSkillName(skill)) {
 		return new Response("Not found", { status: 404 });
 	}

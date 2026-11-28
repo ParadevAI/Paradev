@@ -1,47 +1,32 @@
 import { describe, expect, test } from "bun:test";
 import { SUPERSET_MANAGED_SKILLS } from "@superset/shared/plugins";
 import matter from "gray-matter";
-import { fetchSkill, SKILL_NAMES } from "./skills-source";
-
-const URLS_BEFORE_LOCAL_SOURCE = [
-	"superset-orchestrate",
-	"superset-setup",
-	"superset-automate",
-	"superset-standup",
-	"superset-doctor",
-	"superset-feedback",
-	"superset-10x",
-	"superset-contribute",
-	"superset-mcp",
-	"browser",
-	"computer",
-	"environment",
-	"integrations",
-	"page",
-	"panes",
-	"plugins",
-];
+import { fetchSkill, legacySkillTarget, SKILL_NAMES } from "./skills-source";
 
 describe("agent skills source", () => {
-	test("every published URL stays listed", () => {
-		for (const name of URLS_BEFORE_LOCAL_SOURCE) {
-			expect(SKILL_NAMES).toContain(name);
-		}
+	test("lists every bundled skill under its folder name, plus superset-mcp", () => {
+		expect(SKILL_NAMES).toEqual([
+			...SUPERSET_MANAGED_SKILLS.map((skill) => skill.name),
+			"superset-mcp",
+		]);
 	});
 
-	test("each bundled skill is listed once", () => {
-		expect(new Set(SKILL_NAMES).size).toBe(SKILL_NAMES.length);
-		expect(SKILL_NAMES.length).toBe(SUPERSET_MANAGED_SKILLS.length + 1);
-	});
-
-	test("each local skill is served with the name its URL publishes", async () => {
-		for (const name of SKILL_NAMES.filter((n) => n !== "superset-mcp")) {
+	test("serves each bundled skill with its own frontmatter name", async () => {
+		for (const { name } of SUPERSET_MANAGED_SKILLS) {
 			const content = await fetchSkill(name);
 			expect(content === null ? null : matter(content).data.name).toBe(name);
 		}
 	});
 
-	test("an unknown name is not served", async () => {
-		expect(await fetchSkill("superset-browser")).toBeNull();
+	test("an old superset-<name> URL points at the bundled skill", () => {
+		expect(legacySkillTarget("superset-orchestrate")).toBe("orchestrate");
+		expect(legacySkillTarget("superset-browser")).toBe("browser");
+	});
+
+	test("superset-mcp and unknown names are not redirected", async () => {
+		expect(legacySkillTarget("superset-mcp")).toBeNull();
+		expect(legacySkillTarget("superset-ghost")).toBeNull();
+		expect(legacySkillTarget("orchestrate")).toBeNull();
+		expect(await fetchSkill("superset-orchestrate")).toBeNull();
 	});
 });

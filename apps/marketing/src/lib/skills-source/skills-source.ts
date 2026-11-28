@@ -5,63 +5,39 @@ import { SUPERSET_MANAGED_SKILLS } from "@superset/shared/plugins";
 const MCP_SKILL_URL =
 	"https://raw.githubusercontent.com/paradevai/skills/main/skills/superset-mcp/SKILL.md";
 const MCP_SKILL_NAME = "superset-mcp";
+const LEGACY_PREFIX = "superset-";
 
 export const BUNDLED_SKILLS_DIR = path.join(
 	process.cwd(),
 	"../../plugins/superset/skills",
 );
 
-/** Bundled skills first published as `superset-<name>`; those URLs must keep their names. */
-const LEGACY_PREFIXED_SKILLS: ReadonlySet<string> = new Set([
-	"10x",
-	"automate",
-	"contribute",
-	"doctor",
-	"feedback",
-	"orchestrate",
-	"setup",
-	"standup",
-]);
-
-const LEGACY_PREFIX = "superset-";
-
-function publishedName(skill: string): string {
-	return LEGACY_PREFIXED_SKILLS.has(skill) ? `${LEGACY_PREFIX}${skill}` : skill;
-}
+const BUNDLED_NAMES: readonly string[] = SUPERSET_MANAGED_SKILLS.map(
+	(skill) => skill.name,
+);
 
 export const SKILL_NAMES: readonly string[] = [
-	...SUPERSET_MANAGED_SKILLS.map((skill) => publishedName(skill.name)),
+	...BUNDLED_NAMES,
 	MCP_SKILL_NAME,
 ];
-
-const BUNDLED_BY_PUBLISHED_NAME = new Map(
-	SUPERSET_MANAGED_SKILLS.map((skill) => [
-		publishedName(skill.name),
-		skill.name,
-	]),
-);
 
 export function isSkillName(value: string): boolean {
 	return SKILL_NAMES.includes(value);
 }
 
-function withName(content: string, name: string): string {
-	const end = content.indexOf("\n---\n", 4);
-	if (!content.startsWith("---\n") || end === -1) return content;
-	return (
-		content.slice(0, end).replace(/^name:[^\n]*$/m, `name: ${name}`) +
-		content.slice(end)
-	);
+/** The bundled skill an old `superset-<name>` URL now lives under, if any. */
+export function legacySkillTarget(value: string): string | null {
+	if (!value.startsWith(LEGACY_PREFIX)) return null;
+	const name = value.slice(LEGACY_PREFIX.length);
+	return BUNDLED_NAMES.includes(name) ? name : null;
 }
 
 export async function fetchSkill(name: string): Promise<string | null> {
-	const bundled = BUNDLED_BY_PUBLISHED_NAME.get(name);
-	if (bundled) {
-		const content = await readFile(
-			path.join(BUNDLED_SKILLS_DIR, bundled, "SKILL.md"),
+	if (BUNDLED_NAMES.includes(name)) {
+		return readFile(
+			path.join(BUNDLED_SKILLS_DIR, name, "SKILL.md"),
 			"utf-8",
 		).catch(() => null);
-		return content === null ? null : withName(content, name);
 	}
 	if (name !== MCP_SKILL_NAME) return null;
 	const response = await fetch(MCP_SKILL_URL, { next: { revalidate: 3600 } });
