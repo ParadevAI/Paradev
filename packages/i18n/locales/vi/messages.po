@@ -1385,6 +1385,9 @@ msgstr "{productName} đã gọi được vòng hạt giống 11,5 triệu USD d
 msgid "{productName} was called {formerName} until October 2026."
 msgstr "{productName} có tên là {formerName} cho đến tháng 10 năm 2026."
 
+msgid "{providerLabel} ran out of quota, switched to {accountLabel}."
+msgstr "{providerLabel} đã hết hạn mức, đã chuyển sang {accountLabel}."
+
 msgid "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 msgstr "{pullRequestCount, plural, other {# PR}}"
 
@@ -2925,6 +2928,9 @@ msgstr "Hằng năm vào {date} lúc {time}"
 msgid "Anonymous Assembler"
 msgstr "Thợ lắp ráp ẩn danh"
 
+msgid "another account"
+msgstr "tài khoản khác"
+
 msgid "Another AI assistant"
 msgstr "Trợ lý AI khác"
 
@@ -3346,6 +3352,9 @@ msgstr "Có hỗ trợ"
 
 msgid "at"
 msgstr "at"
+
+msgid "at {threshold}% used"
+msgstr "khi dùng {threshold}%"
 
 msgid "At a glance"
 msgstr "Tổng quan"
@@ -16213,6 +16222,9 @@ msgstr "Thoát hẳn"
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Thoát trình duyệt nguồn trước để thông tin đăng nhập được lưu xuống đĩa. Bạn sẽ được hỏi cho phép truy cập Keychain."
 
+msgid "Quota threshold"
+msgstr "Ngưỡng hạn mức"
+
 msgid "Quote"
 msgstr "Trích dẫn"
 
@@ -19948,6 +19960,9 @@ msgstr "Duy trì · số ngày hoạt động trong 30 ngày"
 
 msgid "Switch account"
 msgstr "Chuyển tài khoản"
+
+msgid "Switch accounts when out of quota"
+msgstr "Tự đổi tài khoản khi hết hạn mức"
 
 msgid "Switch from Orca to {companyName}"
 msgstr "Chuyển từ Orca sang {companyName}"

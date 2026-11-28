@@ -1385,6 +1385,9 @@ msgstr "{productName} 팀은 Union Square Ventures가 리드하고 Y Combinator�
 msgid "{productName} was called {formerName} until October 2026."
 msgstr "{productName}의 이름은 2026년 10월까지 {formerName}였습니다."
 
+msgid "{providerLabel} ran out of quota, switched to {accountLabel}."
+msgstr "{providerLabel} 할당량이 소진되어 {accountLabel}(으)로 전환했습니다."
+
 msgid "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 msgstr "{pullRequestCount, plural, other {PR #개}}"
 
@@ -2925,6 +2928,9 @@ msgstr "매년 {date} {time}"
 msgid "Anonymous Assembler"
 msgstr "익명의 조립공"
 
+msgid "another account"
+msgstr "다른 계정"
+
 msgid "Another AI assistant"
 msgstr "다른 AI 어시스턴트"
 
@@ -3346,6 +3352,9 @@ msgstr "보조"
 
 msgid "at"
 msgstr "at"
+
+msgid "at {threshold}% used"
+msgstr "{threshold}% 사용 시"
 
 msgid "At a glance"
 msgstr "한눈에 보기"
@@ -16213,6 +16222,9 @@ msgstr "완전히 종료"
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "로그인 정보가 디스크에 저장되도록 원본 브라우저를 먼저 종료하세요. 키체인 접근 허용을 요청받게 됩니다."
 
+msgid "Quota threshold"
+msgstr "할당량 기준"
+
 msgid "Quote"
 msgstr "인용"
 
@@ -19948,6 +19960,9 @@ msgstr "지속성 · 30일 중 활동 일수"
 
 msgid "Switch account"
 msgstr "계정 전환"
+
+msgid "Switch accounts when out of quota"
+msgstr "할당량이 소진되면 계정 전환"
 
 msgid "Switch from Orca to {companyName}"
 msgstr "Orca에서 {companyName}(으)로 전환"

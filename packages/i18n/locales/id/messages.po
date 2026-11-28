@@ -1385,6 +1385,9 @@ msgstr "{productName} meraih pendanaan seed sebesar 11,5 juta dolar AS yang dipi
 msgid "{productName} was called {formerName} until October 2026."
 msgstr "{productName} bernama {formerName} hingga Oktober 2026."
 
+msgid "{providerLabel} ran out of quota, switched to {accountLabel}."
+msgstr "Kuota {providerLabel} habis, beralih ke {accountLabel}."
+
 msgid "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 msgstr "{pullRequestCount, plural, other {# PR}}"
 
@@ -2925,6 +2928,9 @@ msgstr "Tahunan pada {date} pukul {time}"
 msgid "Anonymous Assembler"
 msgstr "Perakit Anonim"
 
+msgid "another account"
+msgstr "akun lain"
+
 msgid "Another AI assistant"
 msgstr "Asisten AI lain"
 
@@ -3346,6 +3352,9 @@ msgstr "Terbantu"
 
 msgid "at"
 msgstr "at"
+
+msgid "at {threshold}% used"
+msgstr "saat terpakai {threshold}%"
 
 msgid "At a glance"
 msgstr "Sekilas"
@@ -16213,6 +16222,9 @@ msgstr "Keluar Sepenuhnya"
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Tutup dulu browser sumbernya agar login-nya tersimpan ke disk. Anda akan diminta mengizinkan akses Keychain."
 
+msgid "Quota threshold"
+msgstr "Ambang kuota"
+
 msgid "Quote"
 msgstr "Kutipan"
 
@@ -19948,6 +19960,9 @@ msgstr "Konsistensi · hari aktif dari 30"
 
 msgid "Switch account"
 msgstr "Ganti akun"
+
+msgid "Switch accounts when out of quota"
+msgstr "Ganti akun saat kuota habis"
 
 msgid "Switch from Orca to {companyName}"
 msgstr "Beralih dari Orca ke {companyName}"

@@ -1385,6 +1385,9 @@ msgstr "{productName} haalde een seedronde van 11,5 miljoen dollar op onder leid
 msgid "{productName} was called {formerName} until October 2026."
 msgstr "{productName} heette tot oktober 2026 {formerName}."
 
+msgid "{providerLabel} ran out of quota, switched to {accountLabel}."
+msgstr "{providerLabel} heeft het quotum opgebruikt, overgeschakeld naar {accountLabel}."
+
 msgid "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 msgstr "{pullRequestCount, plural, one {# PR} other {# PR's}}"
 
@@ -2925,6 +2928,9 @@ msgstr "Jaarlijks op {date} om {time}"
 msgid "Anonymous Assembler"
 msgstr "Anonieme Assembleur"
 
+msgid "another account"
+msgstr "een ander account"
+
 msgid "Another AI assistant"
 msgstr "Een andere AI-assistent"
 
@@ -3346,6 +3352,9 @@ msgstr "Ondersteund"
 
 msgid "at"
 msgstr "at"
+
+msgid "at {threshold}% used"
+msgstr "bij {threshold}% verbruikt"
 
 msgid "At a glance"
 msgstr "In het kort"
@@ -16213,6 +16222,9 @@ msgstr "Volledig afsluiten"
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Sluit eerst de bronbrowser af zodat de logins naar schijf worden weggeschreven. Er wordt om toegang tot de Sleutelhanger gevraagd."
 
+msgid "Quota threshold"
+msgstr "Quotumdrempel"
+
 msgid "Quote"
 msgstr "Citaat"
 
@@ -19948,6 +19960,9 @@ msgstr "Continuïteit · actieve dagen van 30"
 
 msgid "Switch account"
 msgstr "Van account wisselen"
+
+msgid "Switch accounts when out of quota"
+msgstr "Van account wisselen als het quotum op is"
 
 msgid "Switch from Orca to {companyName}"
 msgstr "Stap over van Orca naar {companyName}"

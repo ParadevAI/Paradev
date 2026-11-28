@@ -33,6 +33,7 @@ import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
+import { useAccountAutoSwitch } from "../../hooks/useAccountAutoSwitch";
 import { useRemoveUsageAccount } from "../../hooks/useRemoveUsageAccount";
 import { useRestartAgentSessions } from "../../hooks/useRestartAgentSessions";
 import { useSetDefaultUsageAccount } from "../../hooks/useSetDefaultUsageAccount";
@@ -40,6 +41,7 @@ import { LeaderboardCard } from "../LeaderboardCard";
 import { UsageHistorySection } from "../UsageHistorySection";
 import type { SwitchSignInTarget } from "./components/AddAccountDialog";
 import { AddAccountDialog } from "./components/AddAccountDialog";
+import { AutoSwitchControl } from "./components/AutoSwitchControl";
 import { RemoveAccountDialog } from "./components/RemoveAccountDialog";
 import type { RestartSessionsPrompt } from "./components/RestartSessionsDialog";
 import { RestartSessionsDialog } from "./components/RestartSessionsDialog";
@@ -335,6 +337,7 @@ export function UsageView({
 	const quotaQuery = useHostUsageQuota(hostUrl);
 	const setDefault = useSetDefaultUsageAccount(hostUrl);
 	const removeAccount = useRemoveUsageAccount(hostUrl);
+	const autoSwitch = useAccountAutoSwitch(hostUrl);
 	const isDark = useIsDarkTheme();
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	const [hideEmails, setHideEmails] = useState(false);
@@ -363,6 +366,34 @@ export function UsageView({
 		}
 	}, [hostUrl, focusedAgent, focusedAccountKey, accounts]);
 	const isBusy = quotaQuery.isFetching || isRefreshing;
+
+	// The host switches defaults on its own; tell the user when it does while
+	// this page is open, and re-read quota so the Default badge moves.
+	const lastSwitch = autoSwitch.query.data?.lastSwitch ?? null;
+	const lastSwitchAt = lastSwitch ? new Date(lastSwitch.at).getTime() : null;
+	const seenSwitchAt = useRef<number | null | undefined>(undefined);
+	const refetchQuota = quotaQuery.refetch;
+	useEffect(() => {
+		if (!autoSwitch.query.isSuccess) return;
+		const previous = seenSwitchAt.current;
+		seenSwitchAt.current = lastSwitchAt;
+		if (previous === undefined || lastSwitchAt === previous || !lastSwitch)
+			return;
+		const providerLabel = QUOTA_AGENT_LABELS[lastSwitch.agent];
+		const accountLabel =
+			lastSwitch.toEmail ?? t({ message: "another account" });
+		toast.info(
+			t({
+				message: `${providerLabel} ran out of quota, switched to ${accountLabel}.`,
+			}),
+			{
+				description: t({
+					message: "Relaunch running agents to switch them.",
+				}),
+			},
+		);
+		void refetchQuota();
+	}, [autoSwitch.query.isSuccess, lastSwitch, lastSwitchAt, refetchQuota, t]);
 
 	const showMadeDefaultToast = (
 		providerLabel: string,
@@ -541,6 +572,9 @@ export function UsageView({
 								</Button>
 							)}
 						</div>
+						{isManagedAgent(agent) && agentAccounts.length > 1 && (
+							<AutoSwitchControl agent={agent} autoSwitch={autoSwitch} />
+						)}
 						{quotaQuery.isPending ? (
 							<div className="flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-2 text-[11px] text-muted-foreground">
 								<LuRefreshCw className="size-3 animate-spin" />

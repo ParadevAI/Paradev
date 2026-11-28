@@ -1385,6 +1385,9 @@ msgstr "{productName} získal 11,5 milionu dolarů v seed kole, které vedl fond
 msgid "{productName} was called {formerName} until October 2026."
 msgstr "{productName} se až do října 2026 jmenoval {formerName}."
 
+msgid "{providerLabel} ran out of quota, switched to {accountLabel}."
+msgstr "{providerLabel} vyčerpal kvótu, přepnuto na {accountLabel}."
+
 msgid "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 msgstr "{pullRequestCount, plural, one {# PR} few {# PR} many {# PR} other {# PR}}"
 
@@ -2925,6 +2928,9 @@ msgstr "Ročně {date} v {time}"
 msgid "Anonymous Assembler"
 msgstr "Anonymní montér"
 
+msgid "another account"
+msgstr "jiný účet"
+
 msgid "Another AI assistant"
 msgstr "Jiný AI asistent"
 
@@ -3346,6 +3352,9 @@ msgstr "Asistovaný"
 
 msgid "at"
 msgstr "at"
+
+msgid "at {threshold}% used"
+msgstr "při využití {threshold} %"
 
 msgid "At a glance"
 msgstr "Přehled"
@@ -16213,6 +16222,9 @@ msgstr "Úplně ukončit"
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Nejprve zdrojový prohlížeč ukončete, aby se jeho přihlášení uložila na disk. Budete požádáni o povolení přístupu ke Klíčence."
 
+msgid "Quota threshold"
+msgstr "Práh kvóty"
+
 msgid "Quote"
 msgstr "Citace"
 
@@ -19948,6 +19960,9 @@ msgstr "Pravidelnost · aktivní dny z 30"
 
 msgid "Switch account"
 msgstr "Přepnout účet"
+
+msgid "Switch accounts when out of quota"
+msgstr "Přepnout účet při vyčerpání kvóty"
 
 msgid "Switch from Orca to {companyName}"
 msgstr "Přejděte z Orca na {companyName}"

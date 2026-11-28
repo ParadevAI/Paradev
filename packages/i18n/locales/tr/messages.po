@@ -1385,6 +1385,9 @@ msgstr "{productName}, Union Square Ventures liderliğinde, Y Combinator ve Paul
 msgid "{productName} was called {formerName} until October 2026."
 msgstr "{productName}, Ekim 2026'ya kadar {formerName} adını taşıyordu."
 
+msgid "{providerLabel} ran out of quota, switched to {accountLabel}."
+msgstr "{providerLabel} kotası doldu, {accountLabel} hesabına geçildi."
+
 msgid "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 msgstr "{pullRequestCount, plural, one {# PR} other {# PR}}"
 
@@ -2925,6 +2928,9 @@ msgstr "Her yıl {date}, saat {time}"
 msgid "Anonymous Assembler"
 msgstr "Anonim Montajcı"
 
+msgid "another account"
+msgstr "başka bir hesap"
+
 msgid "Another AI assistant"
 msgstr "Başka bir yapay zekâ asistanı"
 
@@ -3346,6 +3352,9 @@ msgstr "Destekli"
 
 msgid "at"
 msgstr "at"
+
+msgid "at {threshold}% used"
+msgstr "%{threshold} kullanıldığında"
 
 msgid "At a glance"
 msgstr "Bir bakışta"
@@ -16213,6 +16222,9 @@ msgstr "Tamamen çık"
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Oturum bilgilerinin diske kaydedilmesi için önce kaynak tarayıcıdan çıkın. Anahtar Zinciri erişimine izin vermeniz istenecek."
 
+msgid "Quota threshold"
+msgstr "Kota eşiği"
+
 msgid "Quote"
 msgstr "Alıntı"
 
@@ -19948,6 +19960,9 @@ msgstr "Süreklilik · 30 günde etkin gün"
 
 msgid "Switch account"
 msgstr "Hesap değiştir"
+
+msgid "Switch accounts when out of quota"
+msgstr "Kota dolunca hesap değiştir"
 
 msgid "Switch from Orca to {companyName}"
 msgstr "Orca'dan {companyName}'e geçin"

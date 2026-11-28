@@ -1385,6 +1385,9 @@ msgstr "{productName} привлёк 11,5 млн долларов в посев�
 msgid "{productName} was called {formerName} until October 2026."
 msgstr "До октября 2026 года {productName} назывался {formerName}."
 
+msgid "{providerLabel} ran out of quota, switched to {accountLabel}."
+msgstr "У {providerLabel} закончилась квота, переключено на {accountLabel}."
+
 msgid "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 msgstr "{pullRequestCount, plural, one {# PR} few {# PR} many {# PR} other {# PR}}"
 
@@ -2925,6 +2928,9 @@ msgstr "Ежегодно {date} в {time}"
 msgid "Anonymous Assembler"
 msgstr "Анонимный сборщик"
 
+msgid "another account"
+msgstr "другой аккаунт"
+
 msgid "Another AI assistant"
 msgstr "Другой ИИ-ассистент"
 
@@ -3346,6 +3352,9 @@ msgstr "С подсказками"
 
 msgid "at"
 msgstr "at"
+
+msgid "at {threshold}% used"
+msgstr "при использовании {threshold}%"
 
 msgid "At a glance"
 msgstr "Коротко"
@@ -16213,6 +16222,9 @@ msgstr "Выйти полностью"
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Сначала закройте исходный браузер, чтобы его логины сохранились на диск. Потребуется разрешить доступ к Keychain."
 
+msgid "Quota threshold"
+msgstr "Порог квоты"
+
 msgid "Quote"
 msgstr "Цитата"
 
@@ -19948,6 +19960,9 @@ msgstr "Регулярность · активных дней из 30"
 
 msgid "Switch account"
 msgstr "Сменить аккаунт"
+
+msgid "Switch accounts when out of quota"
+msgstr "Переключать аккаунт при исчерпании квоты"
 
 msgid "Switch from Orca to {companyName}"
 msgstr "Перейдите с Orca на {companyName}"

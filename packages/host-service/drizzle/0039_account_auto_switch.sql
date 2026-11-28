@@ -1,0 +1,1 @@
+ALTER TABLE `host_settings` ADD `account_auto_switch` text;

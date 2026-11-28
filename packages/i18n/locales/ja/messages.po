@@ -1385,6 +1385,9 @@ msgstr "{productName} は、Union Square Ventures がリードし、Y Combinator
 msgid "{productName} was called {formerName} until October 2026."
 msgstr "{productName} は 2026 年 10 月まで {formerName} という名前でした。"
 
+msgid "{providerLabel} ran out of quota, switched to {accountLabel}."
+msgstr "{providerLabel} のクォータが上限に達したため、{accountLabel} に切り替えました。"
+
 msgid "{pullRequestCount, plural, one {# PR} other {# PRs}}"
 msgstr "{pullRequestCount, plural, other {# 件の PR}}"
 
@@ -2925,6 +2928,9 @@ msgstr "毎年{date} {time}"
 msgid "Anonymous Assembler"
 msgstr "匿名の組立工"
 
+msgid "another account"
+msgstr "別のアカウント"
+
 msgid "Another AI assistant"
 msgstr "その他の AI アシスタント"
 
@@ -3346,6 +3352,9 @@ msgstr "補助"
 
 msgid "at"
 msgstr "at"
+
+msgid "at {threshold}% used"
+msgstr "{threshold}% 使用時"
 
 msgid "At a glance"
 msgstr "概要"
@@ -16213,6 +16222,9 @@ msgstr "完全に終了"
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "ログイン情報をディスクに保存させるため、先に元のブラウザを終了してください。キーチェーンへのアクセス許可を求められます。"
 
+msgid "Quota threshold"
+msgstr "クォータのしきい値"
+
 msgid "Quote"
 msgstr "引用"
 
@@ -19948,6 +19960,9 @@ msgstr "継続 · 30日間のアクティブ日数"
 
 msgid "Switch account"
 msgstr "アカウントを切り替え"
+
+msgid "Switch accounts when out of quota"
+msgstr "クォータが尽きたらアカウントを切り替える"
 
 msgid "Switch from Orca to {companyName}"
 msgstr "Orca から {companyName} に乗り換える"

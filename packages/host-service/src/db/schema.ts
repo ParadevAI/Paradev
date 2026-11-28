@@ -143,6 +143,13 @@ export const hostSettings = sqliteTable("host_settings", {
 	// inject (CLAUDE_CONFIG_DIR / CODEX_HOME). Null = the system default login.
 	defaultClaudeConfigDir: text("default_claude_config_dir"),
 	defaultCodexHome: text("default_codex_home"),
+	// Per-provider "switch the default account when it runs out of quota"
+	// toggles and the used-percent threshold. Null = all off.
+	accountAutoSwitch: text("account_auto_switch", { mode: "json" }).$type<{
+		claude: boolean;
+		codex: boolean;
+		thresholdPercent: number;
+	}>(),
 });
 
 export const pullRequests = sqliteTable(
