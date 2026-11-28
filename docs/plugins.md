@@ -162,7 +162,7 @@ Claude gets two plugin directories with the same skills: `~/.claude/skills/parad
 to `paradev:<skill>`) and `~/.claude/skills/superset`, the old name, which saved prompts, automations
 and released builds still use. The `superset` copy keeps each skill's body, but its description only
 tells the model to use the `paradev:` name. Composers fold `superset:<x>` into
-`paradev:<x>` as an alias (`foldLegacyPluginCommands` in `@superset/shared/slash-commands`). Do not
+`paradev:<x>`, and `$superset-<x>` into `$paradev-<x>`, as an alias (`foldLegacyPluginCommands` in `@superset/shared/slash-commands`). Do not
 remove the `superset` directory: builds from before the rename provision only it and reap
 `paradev`, so `superset:` is the one name that resolves on every build. If the user owns a
 `paradev` directory, `superset` stays the full plugin. The source directory is `plugins/paradev/`.
