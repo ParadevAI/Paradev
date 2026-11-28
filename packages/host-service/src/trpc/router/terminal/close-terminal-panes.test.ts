@@ -22,7 +22,7 @@ function tab(id: string, panes: PaneLayoutPane[]): PaneLayoutTab {
 }
 
 describe("closeTerminalPanes", () => {
-	test("closes the terminal's panes in both areas and leaves the others", async () => {
+	test("closes the terminal's panes in both areas, leaves the others, and goes on after a failed close", async () => {
 		const layout = {
 			activeTabId: null,
 			tabs: [
@@ -41,6 +41,9 @@ describe("closeTerminalPanes", () => {
 		const closed = await closeTerminalPanes(
 			async (request) => {
 				ops.push(request.op);
+				if (request.op.type === "close" && request.op.paneId === "main") {
+					throw new Error("Pane not found");
+				}
 				return { paneId: null, tabId: null, layout };
 			},
 			"ws-1",
