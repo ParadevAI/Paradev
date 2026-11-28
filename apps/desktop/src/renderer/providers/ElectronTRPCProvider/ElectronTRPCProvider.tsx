@@ -42,6 +42,8 @@ focusManager.setEventListener((handleFocus) => {
 // Bump when query response shapes change — invalidates the persisted cache.
 const PERSIST_BUSTER = "v2";
 
+const PERSIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
 // Shared QueryClient for tRPC hooks and router loaders
 const queryClient = new QueryClient({
 	defaultOptions: {
@@ -102,8 +104,18 @@ const PERSIST_KEY_PREFIXES = new Set([
 ]);
 // tRPC queries persisted by procedure path: the host roster, so the sidebar
 // fans out to remote hosts on a cold or offline boot before the cloud answers,
-// and the cloud workspace list, so the Cloud section draws before it does.
-const PERSIST_TRPC_PATHS = new Set(["host.roster", "cloudWorkspace.list"]);
+// the cloud workspace list, so the Cloud section draws before it does, and
+// the page counts, so the Pages tabs and filters do not wait for them.
+const PERSIST_TRPC_PATHS = new Set([
+	"host.roster",
+	"cloudWorkspace.list",
+	"page.counts",
+]);
+// A restored query with no observer is collected after the default five
+// minutes, which would drop the counts before Pages is first opened.
+queryClient.setQueryDefaults([["page", "counts"]], {
+	gcTime: PERSIST_MAX_AGE_MS,
+});
 
 export function ElectronTRPCProvider({
 	children,
@@ -120,7 +132,7 @@ export function ElectronTRPCProvider({
 					client={queryClient}
 					persistOptions={{
 						persister,
-						maxAge: 24 * 60 * 60 * 1000, // 24h
+						maxAge: PERSIST_MAX_AGE_MS,
 						buster: PERSIST_BUSTER,
 						dehydrateOptions: {
 							shouldDehydrateQuery: (query) => {
