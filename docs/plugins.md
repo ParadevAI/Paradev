@@ -159,9 +159,14 @@ natively) and are mirrored into `~/.claude/skills` as a plugin directory, becaus
 read the shared convention.
 
 Claude gets one plugin directory, `~/.claude/skills/paradev`, whose skills answer to
-`paradev:<skill>`. The source directory is `plugins/paradev/`. Its folder name no longer matches its
-manifest name (`superset`), so code that finds a shipped plugin by `join(root, plugin.name)`, such as
-`sandbox-plugins.ts`, does not find it.
+`paradev:<skill>`. The source directory is `plugins/paradev/`, and both its manifests are named
+`paradev`, the name Claude Code namespaces a skills-directory plugin by. It is not in
+`.agent-marketplace.json`, so no marketplace id, tag or `/mcp/plugins/` route uses that name.
+
+The Claude Code marketplace in `.claude-plugin/marketplace.json` still lists it as
+`superset@superset`: that is the install id existing installs are keyed by. Claude Code namespaces
+by the manifest name, so that install answers to `paradev:` too, and when it is enabled Claude Code
+skips the desktop's `~/.claude/skills/paradev` copy of the same name.
 
 [paradevai/skills](https://github.com/paradevai/skills) is a generated copy of `plugins/paradev/`,
 plus the files in `scripts/skills-repo/`. `.github/workflows/publish-skills-repo.yml` renders it with
@@ -182,10 +187,10 @@ the marker alone. A disable applies whether the key is the bare skill name, `sup
 `paradev/<skill>`. Composers give each `paradev:<x>` and `$paradev-<x>` entry its `superset:<x>` and
 `$superset-<x>` name as an alias (`foldLegacyPluginCommands` in `@superset/shared/slash-commands`).
 
-One entry is renamed rather than only prefixed: the `superset-automation` command is
-`paradev:paradev-automation` (`RENAMED_PLUGIN_ENTRIES` in `@superset/shared/slash-commands`, which
-the composers' fold also reads). The source file keeps its old name while the GitHub marketplace
-still installs the plugin as `superset`.
+One entry is renamed rather than only prefixed: the `superset-automation` command is now
+`commands/paradev-automation.md`. `RENAMED_PLUGIN_ENTRIES` in `@superset/shared/slash-commands`
+keeps the old name, so the composers' fold still finds it when typed as
+`superset:superset-automation`.
 
 Plugin MCP servers are also synced to Claude's `~/.claude.json`, Codex's
 `~/.codex/config.toml`, and pdev's `~/.paradev/agent/mcp.json`. pdev honors
