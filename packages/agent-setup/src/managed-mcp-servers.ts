@@ -409,12 +409,13 @@ function dropCodexTables(content: string, owned: ReadonlySet<string>): string {
 	return content
 		.split("\n")
 		.filter((line) => {
-			if (openQuote === null && isTomlHeader(line)) {
+			const inString = openQuote !== null;
+			if (!inString && isTomlHeader(line)) {
 				const name = codexServerHeader(line)?.name;
 				dropping = name !== undefined && owned.has(name);
 			}
 			openQuote = openQuoteAfter(line, openQuote);
-			if (CODEX_BLOCK_LINES.has(line.trim())) return false;
+			if (!inString && CODEX_BLOCK_LINES.has(line.trim())) return false;
 			return !dropping || line.trimStart().startsWith("#");
 		})
 		.join("\n");

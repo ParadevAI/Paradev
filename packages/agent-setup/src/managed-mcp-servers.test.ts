@@ -468,6 +468,7 @@ ${END}
 	it("keeps a multi-line string that quotes one of its headers", () => {
 		const instructions = `developer_instructions = """
 Example:
+# <<< superset managed mcp servers <<<
 [mcp_servers.linear]
 url = "https://example.com/mcp"
 """
