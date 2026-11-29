@@ -135,6 +135,38 @@ export function parseCursorModels(output: string): CatalogModel[] {
 	);
 }
 
+const AGY_LEVEL = /-(?:minimal|low|medium|high|xhigh|max)$/;
+
+/** `agy models` lists one id per effort level; a launch takes the family id plus `--effort`. */
+export function parseAgyModels(output: string): CatalogModel[] {
+	const bundled = getAgentModelSupport("agy")?.models ?? [];
+	return uniqueModels(
+		stripVTControlCharacters(output)
+			.split(/\r?\n/)
+			.flatMap((line) => {
+				const [id, label] = line.split("\t").map((part) => part.trim());
+				if (!id || !label) return [];
+				const family = id.replace(AGY_LEVEL, "");
+				return [
+					{
+						id: family,
+						label:
+							bundled.find((entry) => entry.id === family)?.label ??
+							(family === id ? label : label.replace(/\s+\([^)]*\)$/, "")),
+					},
+				];
+			}),
+	);
+}
+
+const CLI_MODEL_LISTINGS: Record<
+	string,
+	{ args: string[]; parse: (stdout: string) => CatalogModel[] }
+> = {
+	"cursor-agent": { args: ["--list-models"], parse: parseCursorModels },
+	agy: { args: ["models"], parse: parseAgyModels },
+};
+
 type Discovered = Pick<
 	AgentModelCatalog,
 	"models" | "defaultModel" | "defaultEffort"
@@ -229,15 +261,17 @@ async function discover(
 			})),
 		};
 	}
-	if (surface === "terminal" && ctx.presetId === "cursor-agent") {
-		const { stdout } = await execFileAsync(command, ["--list-models"], {
+	const listing =
+		surface === "terminal" ? CLI_MODEL_LISTINGS[ctx.presetId] : undefined;
+	if (listing) {
+		const { stdout } = await execFileAsync(command, listing.args, {
 			env: ctx.env,
 			cwd: ctx.cwd,
 			timeout: 10_000,
 			maxBuffer: 4 * 1024 * 1024,
 			signal,
 		});
-		const models = parseCursorModels(stdout);
+		const models = listing.parse(stdout);
 		if (!models.length) throw new Error("Model listing was not recognized");
 		return { models };
 	}
