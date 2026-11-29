@@ -215,6 +215,25 @@ describe("agentConfigsRouter", () => {
 			]);
 		});
 
+		it("keeps Antigravity's earlier launch args once the user saves them", async () => {
+			const { caller, db } = createCallerWithDb();
+			const agy = async () =>
+				(await caller.list()).find((row) => row.presetId === "agy");
+			const seeded = await agy();
+			db.update(schema.hostAgentConfigs)
+				.set({ createdAt: 1, updatedAt: 1 })
+				.where(eq(schema.hostAgentConfigs.presetId, "agy"))
+				.run();
+
+			await caller.update({
+				id: seeded?.id ?? "",
+				patch: { args: ["--mode", "accept-edits"] },
+			});
+
+			expect((await agy())?.args).toEqual(["--mode", "accept-edits"]);
+			expect((await agy())?.args).toEqual(["--mode", "accept-edits"]);
+		});
+
 		it("returns existing rows on subsequent calls without re-seeding", async () => {
 			const caller = createCaller();
 			const first = await caller.list();

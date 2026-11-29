@@ -50,6 +50,8 @@ interface HostAgentConfigRow {
 	forkArgsJson: string;
 	envJson: string;
 	displayOrder: number;
+	createdAt: number;
+	updatedAt: number;
 }
 
 function parseArgv(value: string): string[] {
@@ -107,6 +109,7 @@ function rowFromPreset(
 	preset: HostAgentPreset,
 	displayOrder: number,
 ): typeof hostAgentConfigs.$inferInsert {
+	const now = Date.now();
 	return {
 		id: randomUUID(),
 		presetId: preset.presetId,
@@ -120,6 +123,8 @@ function rowFromPreset(
 		forkArgsJson: JSON.stringify(preset.forkArgs),
 		envJson: JSON.stringify(preset.env),
 		displayOrder,
+		createdAt: now,
+		updatedAt: now,
 	};
 }
 
@@ -194,7 +199,8 @@ const SUPERSEDED_PRESET_ARGS: Record<string, string[]> = {
 
 /**
  * Moves a row still on a preset's earlier launch args to the current ones.
- * A row with any other edit to its launch settings is left alone.
+ * A row with any other edit to its launch settings, or one the user saved
+ * since it was created, is left alone.
  */
 function backfillSupersededPresetArgs(
 	db: HostDb,
@@ -204,7 +210,7 @@ function backfillSupersededPresetArgs(
 	for (const row of rows) {
 		const superseded = SUPERSEDED_PRESET_ARGS[row.presetId];
 		const preset = getPresetById(row.presetId);
-		if (!superseded || !preset) continue;
+		if (!superseded || !preset || row.updatedAt > row.createdAt) continue;
 		if (!rowMatchesPresetLaunch(row, { ...preset, args: superseded })) continue;
 		db.update(hostAgentConfigs)
 			.set({ argsJson: JSON.stringify(preset.args) })
