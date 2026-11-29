@@ -247,6 +247,26 @@ describe("TerminalAgentStore", () => {
 			expect(store.get("t1")?.lastEventType).toBe("Start");
 		});
 
+		it("drops a child's permission prompt when the terminal's status is cleared", () => {
+			attach();
+			store.clearWorkspaceStatuses(WORKSPACE);
+			store.recordSubagentEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "PermissionRequest",
+				subagentId: "a1",
+				occurredAt: NOW + 200,
+			});
+			const changes: string[] = [];
+			store.on("change", (workspaceId: string) => changes.push(workspaceId));
+
+			store.clearWorkspaceStatuses(WORKSPACE, "t1");
+
+			expect(store.get("t1")?.lastEventType).toBe("Stop");
+			expect(store.get("t1")?.subagents?.map((s) => s.id)).toEqual(["a1"]);
+			expect(changes).toEqual([WORKSPACE]);
+		});
+
 		it("keeps a child that waits on a permission prompt past the quiet limit", () => {
 			attach();
 			store.recordSubagentEvent({

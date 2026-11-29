@@ -492,6 +492,7 @@ export class TerminalAgentStore extends EventEmitter {
 			if (binding.workspaceId !== workspaceId) continue;
 			if (onlyTerminalId !== undefined && terminalId !== onlyTerminalId)
 				continue;
+			if (this.clearSubagentPermissionWaits(terminalId)) changed = true;
 			if (binding.lastEventType === "Stop") continue;
 			const next: TerminalAgentBinding = { ...binding, lastEventType: "Stop" };
 			this.byTerminal.set(terminalId, next);
@@ -514,6 +515,19 @@ export class TerminalAgentStore extends EventEmitter {
 			changed = true;
 		}
 		if (changed) this.emit("change", workspaceId);
+	}
+
+	private clearSubagentPermissionWaits(terminalId: string): boolean {
+		const roster = this.subagentsByTerminal.get(terminalId);
+		if (!roster) return false;
+		let cleared = false;
+		for (const [subagentId, subagent] of roster) {
+			if (subagent.awaitingPermissionSince === undefined) continue;
+			const { awaitingPermissionSince: _cleared, ...rest } = subagent;
+			roster.set(subagentId, rest);
+			cleared = true;
+		}
+		return cleared;
 	}
 
 	get(terminalId: string): TerminalAgentBinding | undefined {
