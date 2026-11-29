@@ -118,7 +118,7 @@ import {
 console.log("[main] Local database ready:", !!localDb);
 const IS_DEV = process.env.NODE_ENV === "development";
 
-void applyShellEnvToProcess().catch((error) => {
+const shellEnvApplied = applyShellEnvToProcess().catch((error) => {
 	console.error("[main] Failed to apply shell environment:", error);
 });
 
@@ -719,11 +719,12 @@ if (!gotTheLock) {
 		} catch (error) {
 			console.error("[main] Failed to set up agent integrations:", error);
 		}
-		try {
-			syncInstalledPluginMcpServers();
-		} catch (error) {
-			console.error("[main] Failed to sync plugin MCP servers:", error);
-		}
+		// Plugin MCP config lives under the CODEX_HOME / CLAUDE_CONFIG_DIR from the shell env.
+		void shellEnvApplied
+			.then(() => syncInstalledPluginMcpServers())
+			.catch((error) =>
+				console.error("[main] Failed to sync plugin MCP servers:", error),
+			);
 		void finishPendingOrganizationForget().catch((error) =>
 			console.error("[main] Failed to remove organization plugins:", error),
 		);

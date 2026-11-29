@@ -139,6 +139,24 @@ describe("provisionClaudeProfile", () => {
 		expect(existsSync(path.join(DEFAULT_DIR, ".credentials.json"))).toBe(false);
 	});
 
+	it("shares MCP servers from the CLAUDE_CONFIG_DIR the user exported", async () => {
+		seedDefaultAccount();
+		seedProfile();
+		const userDir = path.join(HOME, "work", "claude");
+		writeJson(path.join(userDir, ".claude.json"), {
+			mcpServers: { notion: { command: "notion-mcp" } },
+		});
+
+		await provisionClaudeProfile(PROFILE, {
+			homeDir: HOME,
+			env: { CLAUDE_CONFIG_DIR: userDir },
+		});
+
+		expect(readJson(path.join(PROFILE, ".claude.json")).mcpServers).toEqual({
+			notion: { command: "notion-mcp" },
+		});
+	});
+
 	it("skips the state merge until the profile has logged in", async () => {
 		seedDefaultAccount();
 		mkdirSync(PROFILE, { recursive: true });

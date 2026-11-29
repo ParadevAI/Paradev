@@ -319,6 +319,7 @@ export function createClaudeWrapper(): void {
 		beforeLaunch: buildDefaultAccountResolver(
 			"CLAUDE_CONFIG_DIR",
 			"default-claude-config-dir",
+			"SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR",
 		),
 	});
 	createWrapper("claude", script);

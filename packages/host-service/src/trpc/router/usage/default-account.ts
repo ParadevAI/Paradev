@@ -64,6 +64,24 @@ function ambientCodexHome(): string {
 	return join(homedir(), ".codex");
 }
 
+/**
+ * The user's own `CLAUDE_CONFIG_DIR`, if any. Unlike Codex there is no
+ * directory to fall back to: unset means `~/.claude.json`.
+ */
+function ambientClaudeConfigDir(): string | undefined {
+	const fromEnv = process.env.CLAUDE_CONFIG_DIR?.trim();
+	const supersetInjected =
+		process.env.SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR?.trim();
+	if (
+		fromEnv &&
+		(!supersetInjected ||
+			canonicalAccountHome(fromEnv) !== canonicalAccountHome(supersetInjected))
+	) {
+		return resolve(fromEnv);
+	}
+	return process.env.SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR?.trim() || undefined;
+}
+
 function canonicalAccountHome(target: string): string {
 	try {
 		return realpathSync(target);
@@ -265,10 +283,14 @@ export function resolveDefaultAccountEnv(
 		selections.claudeConfigDir &&
 		existsSync(selections.claudeConfigDir)
 	) {
+		const ambientClaude = ambientClaudeConfigDir();
 		// The SUPERSET_DEFAULT_* twin marks the value as Superset-injected, so
 		// the agent wrapper can re-resolve a later switch without ever
 		// overriding a value the user exported by hand.
 		return {
+			...(ambientClaude
+				? { SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR: ambientClaude }
+				: {}),
 			CLAUDE_CONFIG_DIR: selections.claudeConfigDir,
 			SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: selections.claudeConfigDir,
 		};

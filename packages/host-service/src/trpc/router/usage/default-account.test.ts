@@ -38,12 +38,20 @@ describe("host-wide default account pointers", () => {
 	let previousCodexHome: string | undefined;
 	let previousInjectedCodexHome: string | undefined;
 	let previousAmbientCodexHome: string | undefined;
+	let previousClaudeConfigDir: string | undefined;
+	let previousInjectedClaudeConfigDir: string | undefined;
+	let previousAmbientClaudeConfigDir: string | undefined;
 
 	beforeEach(() => {
 		previousHome = process.env.SUPERSET_HOME_DIR;
 		previousCodexHome = process.env.CODEX_HOME;
 		previousInjectedCodexHome = process.env.SUPERSET_DEFAULT_CODEX_HOME;
 		previousAmbientCodexHome = process.env.SUPERSET_AMBIENT_CODEX_HOME;
+		previousClaudeConfigDir = process.env.CLAUDE_CONFIG_DIR;
+		previousInjectedClaudeConfigDir =
+			process.env.SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR;
+		previousAmbientClaudeConfigDir =
+			process.env.SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR;
 		home = mkdtempSync(join(tmpdir(), "superset-default-account-"));
 		process.env.SUPERSET_HOME_DIR = home;
 	});
@@ -55,6 +63,9 @@ describe("host-wide default account pointers", () => {
 			["CODEX_HOME", previousCodexHome],
 			["SUPERSET_DEFAULT_CODEX_HOME", previousInjectedCodexHome],
 			["SUPERSET_AMBIENT_CODEX_HOME", previousAmbientCodexHome],
+			["CLAUDE_CONFIG_DIR", previousClaudeConfigDir],
+			["SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR", previousInjectedClaudeConfigDir],
+			["SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR", previousAmbientClaudeConfigDir],
 		] as const) {
 			if (value === undefined) delete process.env[key];
 			else process.env[key] = value;
@@ -149,6 +160,22 @@ describe("host-wide default account pointers", () => {
 			SUPERSET_AMBIENT_CODEX_HOME: customDefault,
 			CODEX_HOME: customDefault,
 			SUPERSET_DEFAULT_CODEX_HOME: customDefault,
+		});
+	});
+
+	it("preserves a custom Claude config dir beside an injected profile", () => {
+		const customDefault = join(home, "custom-claude");
+		const selected = join(home, ".claude-work");
+		mkdirSync(selected);
+		process.env.CLAUDE_CONFIG_DIR = customDefault;
+		delete process.env.SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR;
+		delete process.env.SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR;
+		syncDefaultAccountPointer("claude", selected);
+
+		expect(resolveDefaultAccountEnv(mockDb(undefined), "claude")).toEqual({
+			SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR: customDefault,
+			CLAUDE_CONFIG_DIR: selected,
+			SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: selected,
 		});
 	});
 });
