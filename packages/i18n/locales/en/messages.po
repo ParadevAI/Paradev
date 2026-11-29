@@ -10812,6 +10812,9 @@ msgstr "Install the desktop app"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 
+msgid "Install them in any coding agent:"
+msgstr "Install them in any coding agent:"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 
