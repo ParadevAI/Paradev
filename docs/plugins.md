@@ -163,15 +163,27 @@ Claude gets one plugin directory, `~/.claude/skills/paradev`, whose skills answe
 `paradev`, the name Claude Code namespaces a skills-directory plugin by. It is not in
 `.agent-marketplace.json`, so no marketplace id, tag or `/mcp/plugins/` route uses that name.
 
-The Claude Code marketplace in `.claude-plugin/marketplace.json` still lists it as
-`superset@superset`: that is the install id existing installs are keyed by. Claude Code namespaces
-by the manifest name, so that install answers to `paradev:` too, and when it is enabled Claude Code
-skips the desktop's `~/.claude/skills/paradev` copy of the same name.
-
 [paradevai/skills](https://github.com/paradevai/skills) is a generated copy of `plugins/paradev/`,
 plus the files in `scripts/skills-repo/`. `.github/workflows/publish-skills-repo.yml` renders it with
 `scripts/render-skills-repo.ts` on every change on main and tags it `v<version>`. Do not edit that
-repository by hand. It serves the Claude and Grok plugin directories.
+repository by hand. It serves the Claude and Grok plugin directories, and it is the Claude Code
+marketplace people install from: `scripts/skills-repo/.claude-plugin/marketplace.json` makes it a
+marketplace named `paradev` whose one entry, `paradev`, is the repository root.
+
+```text
+/plugin marketplace add paradevai/skills
+/plugin install paradev@paradev
+```
+
+The marketplace in this repository's `.claude-plugin/marketplace.json` remains for existing installs.
+It lists the same plugin as `superset@superset`, the install id those installs are keyed by, and
+Claude Code has no migration for a renamed marketplace: removing it uninstalls its plugins. Do not
+rename it or point new users at it.
+
+Claude Code namespaces by the manifest name, so both installs answer to `paradev:`, and when one is
+enabled Claude Code skips the desktop's `~/.claude/skills/paradev` copy of the same name. With both
+installs enabled, Claude Code loads both without a warning and lists each skill once, from the
+install that comes first in `enabledPlugins`. Install one of them, not both.
 
 People install the skills with `npx skills add https://paradev.com`. The marketing site serves
 `/.well-known/agent-skills/` from the same folders (`apps/marketing/src/lib/skills-source`): each

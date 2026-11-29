@@ -62,6 +62,38 @@ describe("skillsRepoFiles", () => {
 	});
 });
 
+describe("published skills repo", () => {
+	const repoRoot = path.resolve(import.meta.dir, "../../../../..");
+
+	test("is a Claude Code marketplace whose one entry is the repo root", () => {
+		const files = new Map(
+			skillsRepoFiles(repoRoot).map((file) => [file.path, file.source]),
+		);
+		expect(files.get(".claude-plugin/marketplace.json")).toBe(
+			"scripts/skills-repo/.claude-plugin/marketplace.json",
+		);
+		expect(files.get(".claude-plugin/plugin.json")).toBe(
+			"plugins/paradev/.claude-plugin/plugin.json",
+		);
+
+		const read = (file: string) =>
+			JSON.parse(fs.readFileSync(path.join(repoRoot, file), "utf8"));
+		const plugin = read("plugins/paradev/.claude-plugin/plugin.json");
+		const marketplace = read(
+			"scripts/skills-repo/.claude-plugin/marketplace.json",
+		);
+		expect(marketplace.name).toBe(plugin.name);
+		expect(marketplace.owner.name).toBeTruthy();
+		expect(marketplace.description).toBeTruthy();
+		expect(marketplace.plugins).toHaveLength(1);
+		expect(marketplace.plugins[0]).toMatchObject({
+			name: plugin.name,
+			source: "./",
+		});
+		expect(marketplace.plugins[0].version).toBeUndefined();
+	});
+});
+
 describe("renderSkillsRepo", () => {
 	test("replaces everything but .git and keeps the executable bit", () => {
 		const root = sourceRepo({
