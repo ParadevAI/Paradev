@@ -46,6 +46,8 @@ export interface TerminalSubagent {
 	transcriptPath?: string;
 	/** Set once the child reported its stop; such entries leave `subagents`. */
 	endedAt?: number;
+	/** Set while the child is blocked on a permission prompt. */
+	awaitingPermissionSince?: number;
 }
 
 export interface TerminalAgentBinding {
