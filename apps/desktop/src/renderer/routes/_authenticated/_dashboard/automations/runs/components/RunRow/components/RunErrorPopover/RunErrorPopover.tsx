@@ -38,7 +38,9 @@ export function RunErrorPopover({
 				</button>
 			</PopoverTrigger>
 			<PopoverContent align="start" className="w-96 space-y-3 text-xs">
-				<p className="select-text cursor-text whitespace-pre-wrap">{summary}</p>
+				<p className="select-text cursor-text whitespace-pre-wrap break-words">
+					{summary}
+				</p>
 				{help && (
 					<p className="select-text cursor-text whitespace-pre-wrap break-words text-muted-foreground">
 						{error}
