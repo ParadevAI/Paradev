@@ -343,6 +343,33 @@ export function readOwnedCodexServers(
 	);
 }
 
+/** The multi-line string open after a TOML line, given the one open before it. */
+function openQuoteAfter(line: string, open: string | null): string | null {
+	let quote = open;
+	for (let index = 0; index < line.length; index++) {
+		if (quote !== null) {
+			if (quote === '"""' && line[index] === "\\") index++;
+			else if (line.startsWith(quote, index)) {
+				quote = null;
+				index += 2;
+			}
+			continue;
+		}
+		const char = line[index];
+		if (char === "#") break;
+		const triple = line.slice(index, index + 3);
+		if (triple === '"""' || triple === "'''") {
+			quote = triple;
+			index += 2;
+		} else if (char === '"' || char === "'") {
+			for (index++; index < line.length && line[index] !== char; index++) {
+				if (char === '"' && line[index] === "\\") index++;
+			}
+		}
+	}
+	return quote;
+}
+
 function dropCodexTables(content: string, owned: ReadonlySet<string>): string {
 	let dropping = false;
 	// A line inside a multi-line string is never a table header.
@@ -354,10 +381,7 @@ function dropCodexTables(content: string, owned: ReadonlySet<string>): string {
 				const name = codexTableServer(line);
 				dropping = name !== undefined && owned.has(name);
 			}
-			for (const quote of line.match(/"""|'''/g) ?? []) {
-				if (openQuote === null) openQuote = quote;
-				else if (quote === openQuote) openQuote = null;
-			}
+			openQuote = openQuoteAfter(line, openQuote);
 			if (CODEX_BLOCK_LINES.has(line.trim())) return false;
 			return !dropping || line.trimStart().startsWith("#");
 		})

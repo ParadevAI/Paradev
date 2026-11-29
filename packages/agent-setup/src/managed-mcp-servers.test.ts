@@ -482,6 +482,18 @@ url = "https://example.com/mcp"
 		);
 	});
 
+	it("reads quotes in comments and one-line strings as plain text", () => {
+		run({ linear: LINEAR_WITH_HEADERS });
+		writeFileSync(
+			codexToml,
+			`[mcp_servers.linear]\nurl = "https://mcp.linear.app/mcp" # """\ntitle = "x \\"\\"\\" y"\n\n[features]\nshell_tool = true\n\n[mcp_servers.mine]\ncommand = "echo"\n${END}\n`,
+		);
+
+		run({});
+
+		expect(tables()).toEqual(["[features]", "[mcp_servers.mine]"]);
+	});
+
 	it("leaves a same-named table the user wrote outside an intact block", () => {
 		run({ linear: LINEAR });
 		writeFileSync(
