@@ -86,7 +86,8 @@ export function getClaudeGlobalSettingsJsonPath(): string {
 // unlike Stop. SubagentStart/SubagentStop feed the per-terminal subagent
 // roster; the notify script routes them by their agent_id, never as the
 // terminal's own lifecycle. An MCP elicitation dialog (form or URL) fires no
-// PermissionRequest; it arrives only as a Notification subtype.
+// PermissionRequest. Elicitation fires when it opens; the Notification subtype
+// follows seconds later and is all that older Claude Code versions send.
 const CLAUDE_MANAGED_EVENTS: Record<string, { matcher?: string }> = {
 	SessionStart: {},
 	SessionEnd: {},
@@ -98,6 +99,8 @@ const CLAUDE_MANAGED_EVENTS: Record<string, { matcher?: string }> = {
 	PostToolUse: { matcher: "*" },
 	PostToolUseFailure: { matcher: "*" },
 	PermissionRequest: { matcher: "*" },
+	Elicitation: {},
+	ElicitationResult: {},
 	Notification: { matcher: "elicitation_dialog|elicitation_url_dialog" },
 };
 
