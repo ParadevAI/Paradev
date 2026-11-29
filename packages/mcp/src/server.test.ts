@@ -13,6 +13,9 @@ test("every tool lists a title and explicit read, destructive and open-world hin
 	try {
 		const { tools } = await client.listTools();
 		expect(tools.length).toBeGreaterThan(40);
+		expect(tools.map((tool) => tool.name)).toEqual(
+			expect.arrayContaining(["attachments_upload", "attachments_delete"]),
+		);
 		const missing = tools.filter(
 			(tool) =>
 				!tool.title?.trim() ||
