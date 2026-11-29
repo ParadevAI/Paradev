@@ -7143,6 +7143,9 @@ msgstr "用生产环境堆栈跟踪调试"
 msgid "Decline"
 msgstr "拒绝"
 
+msgid "Declined"
+msgstr "已拒绝"
+
 msgid "default"
 msgstr "默认"
 
@@ -14847,6 +14850,9 @@ msgstr "在工作区中打开任务"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "在“打开方式”菜单中选定的应用（VS Code、Cursor等）中打开工作区"
+
+msgid "Open this link?"
+msgstr "打开此链接？"
 
 msgid "Open this run's workspace"
 msgstr "打开此次运行的工作区"

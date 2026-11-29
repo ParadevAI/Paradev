@@ -7143,6 +7143,9 @@ msgstr "用正式環境堆疊追蹤除錯"
 msgid "Decline"
 msgstr "拒絕"
 
+msgid "Declined"
+msgstr "已拒絕"
+
 msgid "default"
 msgstr "預設"
 
@@ -14847,6 +14850,9 @@ msgstr "在工作區中開啟任務"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "在「開啟方式」選單中選定的應用（VS Code、Cursor等）中開啟工作區"
+
+msgid "Open this link?"
+msgstr "開啟此連結？"
 
 msgid "Open this run's workspace"
 msgstr "開啟此次執行的工作區"

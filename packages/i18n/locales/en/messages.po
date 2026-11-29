@@ -7143,6 +7143,9 @@ msgstr "Debug with production stack traces"
 msgid "Decline"
 msgstr "Decline"
 
+msgid "Declined"
+msgstr "Declined"
+
 msgid "default"
 msgstr "default"
 
@@ -14847,6 +14850,9 @@ msgstr "open the task in a workspace"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
+
+msgid "Open this link?"
+msgstr "Open this link?"
 
 msgid "Open this run's workspace"
 msgstr "Open this run's workspace"

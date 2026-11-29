@@ -7143,6 +7143,9 @@ msgstr "프로덕션 스택 트레이스로 디버깅"
 msgid "Decline"
 msgstr "거부"
 
+msgid "Declined"
+msgstr "거절됨"
+
 msgid "default"
 msgstr "기본"
 
@@ -14847,6 +14850,9 @@ msgstr "워크스페이스에서 작업을 열"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "'다음에서 열기' 메뉴에서 선택한 앱(VS Code, Cursor 등)에서 워크스페이스를 엽니다"
+
+msgid "Open this link?"
+msgstr "이 링크를 열까요?"
 
 msgid "Open this run's workspace"
 msgstr "이 실행의 워크스페이스 열기"

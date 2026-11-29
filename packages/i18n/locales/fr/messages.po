@@ -7143,6 +7143,9 @@ msgstr "Déboguer avec les stack traces de production"
 msgid "Decline"
 msgstr "Refuser"
 
+msgid "Declined"
+msgstr "Refusé"
+
 msgid "default"
 msgstr "par défaut"
 
@@ -14847,6 +14850,9 @@ msgstr "ouvrir la tâche dans un espace de travail"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Ouvrir l'espace de travail dans l'app choisie dans le menu « Ouvrir dans » (VS Code, Cursor, etc.)"
+
+msgid "Open this link?"
+msgstr "Ouvrir ce lien ?"
 
 msgid "Open this run's workspace"
 msgstr "Ouvrir l'espace de travail de cette exécution"

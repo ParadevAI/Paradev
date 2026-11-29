@@ -7143,6 +7143,9 @@ msgstr "本番のスタックトレースでデバッグ"
 msgid "Decline"
 msgstr "拒否"
 
+msgid "Declined"
+msgstr "拒否しました"
+
 msgid "default"
 msgstr "デフォルト"
 
@@ -14847,6 +14850,9 @@ msgstr "タスクをワークスペースで開く"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "「開く」メニューで選んだアプリ (VS Code、Cursorなど) でワークスペースを開く"
+
+msgid "Open this link?"
+msgstr "このリンクを開きますか？"
 
 msgid "Open this run's workspace"
 msgstr "この実行のワークスペースを開く"

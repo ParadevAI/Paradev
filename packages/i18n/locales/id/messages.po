@@ -7143,6 +7143,9 @@ msgstr "Debug dengan stack trace produksi"
 msgid "Decline"
 msgstr "Tolak"
 
+msgid "Declined"
+msgstr "Ditolak"
+
 msgid "default"
 msgstr "bawaan"
 
@@ -14847,6 +14850,9 @@ msgstr "membuka tugas di workspace"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Buka workspace di aplikasi yang dipilih di menu \"Buka di\" (VS Code, Cursor, dll.)"
+
+msgid "Open this link?"
+msgstr "Buka tautan ini?"
 
 msgid "Open this run's workspace"
 msgstr "Buka workspace run ini"

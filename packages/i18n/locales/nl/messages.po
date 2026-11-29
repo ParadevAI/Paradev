@@ -7143,6 +7143,9 @@ msgstr "Debug met stack traces uit productie"
 msgid "Decline"
 msgstr "Weigeren"
 
+msgid "Declined"
+msgstr "Geweigerd"
+
 msgid "default"
 msgstr "standaard"
 
@@ -14847,6 +14850,9 @@ msgstr "de taak in een werkruimte openen"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "De werkruimte openen in de app die is gekozen in het menu 'Openen in' (VS Code, Cursor, enz.)"
+
+msgid "Open this link?"
+msgstr "Deze link openen?"
 
 msgid "Open this run's workspace"
 msgstr "Werkruimte van deze run openen"
