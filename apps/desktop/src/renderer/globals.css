@@ -3,6 +3,7 @@
 @import "streamdown/styles.css";
 @import "../../../../packages/ui/src/motion.css";
 @import "../../../../packages/ui/src/components/overflow-fade/fade-edge.css";
+@import "./arabic-font.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -141,6 +142,17 @@
 	--fill-hover: color-mix(in oklab, var(--foreground) 4%, transparent);
 	--fill-selected: color-mix(in oklab, var(--foreground) 6%, transparent);
 	--shell-tab-selected: var(--card);
+}
+
+/* The bundled Arabic face only covers Arabic (see arabic-font.css), so it
+   leads both stacks without touching how Latin text renders. */
+@theme {
+	--font-sans:
+		"IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif,
+		"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	--font-mono:
+		"IBM Plex Sans Arabic", ui-monospace, SFMono-Regular, Menlo, Monaco,
+		Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
 @theme inline {

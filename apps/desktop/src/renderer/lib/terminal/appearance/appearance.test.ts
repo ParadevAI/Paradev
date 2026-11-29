@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
+import { ARABIC_FONT_FAMILY } from "renderer/lib/arabic-font";
 import {
 	DEFAULT_TERMINAL_FONT_FAMILY,
 	NERD_FONT_FALLBACK_FAMILIES,
@@ -6,10 +7,11 @@ import {
 	sanitizeTerminalFontFamily,
 } from "./index";
 
-/** Quoted nerd-font fallback tail, minus families already in the stack. */
+/** Quoted fallback tail (Nerd Fonts, then Arabic), minus families already in the stack. */
 function nerdTail(...present: string[]): string {
 	const lower = new Set(present.map((f) => f.toLowerCase()));
-	return NERD_FONT_FALLBACK_FAMILIES.filter((f) => !lower.has(f.toLowerCase()))
+	return [...NERD_FONT_FALLBACK_FAMILIES, ARABIC_FONT_FAMILY]
+		.filter((f) => !lower.has(f.toLowerCase()))
 		.map((f) => `"${f}"`)
 		.join(", ");
 }
