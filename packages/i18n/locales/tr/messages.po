@@ -14469,6 +14469,9 @@ msgstr "Yine de aç"
 msgid "Open as comment pane"
 msgstr "Yorum bölmesi olarak aç"
 
+msgid "Open automation"
+msgstr "Otomasyonu aç"
+
 msgid "Open billing"
 msgstr "Faturalandırmayı aç"
 

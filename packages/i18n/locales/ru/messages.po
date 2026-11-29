@@ -14469,6 +14469,9 @@ msgstr "Всё равно открыть"
 msgid "Open as comment pane"
 msgstr "Открыть как панель комментариев"
 
+msgid "Open automation"
+msgstr "Открыть автоматизацию"
+
 msgid "Open billing"
 msgstr "Открыть оплату"
 

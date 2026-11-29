@@ -14469,6 +14469,9 @@ msgstr "Toch openen"
 msgid "Open as comment pane"
 msgstr "Openen als opmerkingenpaneel"
 
+msgid "Open automation"
+msgstr "Automatisering openen"
+
 msgid "Open billing"
 msgstr "Facturering openen"
 

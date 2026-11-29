@@ -14463,6 +14463,9 @@ msgstr "Усе одно відкрити"
 msgid "Open as comment pane"
 msgstr "Відкрити як панель коментарів"
 
+msgid "Open automation"
+msgstr "Відкрити автоматизацію"
+
 msgid "Open billing"
 msgstr "Відкрити оплату"
 

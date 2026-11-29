@@ -14469,6 +14469,9 @@ msgstr "그래도 열기"
 msgid "Open as comment pane"
 msgstr "코멘트 패널으로 열기"
 
+msgid "Open automation"
+msgstr "자동화 열기"
+
 msgid "Open billing"
 msgstr "결제 열기"
 

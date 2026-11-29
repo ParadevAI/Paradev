@@ -14469,6 +14469,9 @@ msgstr "Tetap Buka"
 msgid "Open as comment pane"
 msgstr "Buka sebagai panel komentar"
 
+msgid "Open automation"
+msgstr "Buka otomatisasi"
+
 msgid "Open billing"
 msgstr "Buka penagihan"
 

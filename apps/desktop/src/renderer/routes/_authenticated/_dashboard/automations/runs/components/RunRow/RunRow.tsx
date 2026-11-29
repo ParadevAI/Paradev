@@ -113,7 +113,11 @@ export function RunRow({
 						<span>{i18n._(meta.label)}</span>
 					</span>
 					{run.error && (
-						<RunErrorPopover error={run.error} errorCode={run.errorCode} />
+						<RunErrorPopover
+							automationId={run.automationId}
+							error={run.error}
+							errorCode={run.errorCode}
+						/>
 					)}
 				</TableCell>
 

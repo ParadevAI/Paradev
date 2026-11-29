@@ -14469,6 +14469,9 @@ msgstr "Vẫn mở"
 msgid "Open as comment pane"
 msgstr "Mở dạng khung bình luận"
 
+msgid "Open automation"
+msgstr "Mở tự động hóa"
+
 msgid "Open billing"
 msgstr "Mở thanh toán"
 

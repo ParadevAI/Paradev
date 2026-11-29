@@ -14469,6 +14469,9 @@ msgstr "仍然打开"
 msgid "Open as comment pane"
 msgstr "作为评论面板打开"
 
+msgid "Open automation"
+msgstr "打开自动化"
+
 msgid "Open billing"
 msgstr "打开账单"
 
