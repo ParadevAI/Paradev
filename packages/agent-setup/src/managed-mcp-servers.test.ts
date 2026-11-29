@@ -501,7 +501,7 @@ url = "https://example.com/mcp"
 			codexToml,
 			readFileSync(codexToml, "utf-8").replace(
 				"[mcp_servers.linear]",
-				'[ mcp_servers . "linear" ]',
+				'[ "mcp_servers" . "linear" ]',
 			),
 		);
 
