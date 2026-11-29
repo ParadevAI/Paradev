@@ -2258,6 +2258,12 @@ describe("agent-wrappers codex hooks.json", () => {
 				hooks: [{ type: "command", command: expectedCommand }],
 			},
 		]);
+		expect(parsed.hooks.PermissionRequest).toEqual([
+			{
+				matcher: "*",
+				hooks: [{ type: "command", command: expectedCommand }],
+			},
+		]);
 	});
 
 	it("preserves user hooks when merging", () => {
