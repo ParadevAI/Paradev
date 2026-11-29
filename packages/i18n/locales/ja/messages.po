@@ -14472,6 +14472,9 @@ msgstr "それでも開く"
 msgid "Open as comment pane"
 msgstr "コメントペインとして開く"
 
+msgid "Open automation"
+msgstr "オートメーションを開く"
+
 msgid "Open billing"
 msgstr "請求を開く"
 

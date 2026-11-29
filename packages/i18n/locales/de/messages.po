@@ -14472,6 +14472,9 @@ msgstr "Trotzdem öffnen"
 msgid "Open as comment pane"
 msgstr "Als Kommentarbereich öffnen"
 
+msgid "Open automation"
+msgstr "Automatisierung öffnen"
+
 msgid "Open billing"
 msgstr "Abrechnung öffnen"
 

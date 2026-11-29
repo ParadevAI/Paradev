@@ -14472,6 +14472,9 @@ msgstr "Přesto otevřít"
 msgid "Open as comment pane"
 msgstr "Otevřít jako panel komentářů"
 
+msgid "Open automation"
+msgstr "Otevřít automatizaci"
+
 msgid "Open billing"
 msgstr "Otevřít fakturaci"
 
