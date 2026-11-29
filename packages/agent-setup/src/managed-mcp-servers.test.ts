@@ -394,6 +394,20 @@ describe("syncManagedMcpServers — Codex", () => {
 		expect(readFileSync(codexToml, "utf-8")).toBe(user);
 	});
 
+	it("does not read a header quoted in a multi-line string as the user's", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		writeFileSync(
+			codexToml,
+			'developer_instructions = """\n["mcp_servers"."acme"]\n"""\n',
+		);
+
+		run({ acme: LINEAR });
+
+		expect(readFileSync(codexToml, "utf-8")).toContain(
+			'[mcp_servers.acme]\nurl = "https://mcp.linear.app/mcp"',
+		);
+	});
+
 	it("removes the block on empty desired set, preserving user config", () => {
 		mkdirSync(path.dirname(codexToml), { recursive: true });
 		writeFileSync(codexToml, 'model = "gpt-5"\n');

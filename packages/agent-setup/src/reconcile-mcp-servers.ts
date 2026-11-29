@@ -12,6 +12,7 @@ import {
 	type SyncManagedMcpServersOptions,
 	syncManagedMcpServers,
 	toJsonMcpServerValue,
+	tomlTables,
 } from "./managed-mcp-servers";
 import { resolveAppHomeDir } from "./paths";
 
@@ -88,13 +89,12 @@ function codexStale(
 		// Absent: every desired entry is missing.
 	}
 	const serversIn = (content: string) =>
-		content.split("\n").flatMap((line) => {
-			const header = codexServerHeader(line);
-			return header ? [header] : [];
+		tomlTables(content).flatMap(({ header }) => {
+			const server = codexServerHeader(header);
+			return server ? [server] : [];
 		});
-	const tables = new Set(
-		serversIn(text).flatMap((header) => (header.subTable ? [] : header.name)),
-	);
+	// The writer leaves a server alone when any header names it, sub-tables included.
+	const tables = new Set(serversIn(text).map((server) => server.name));
 	const missing = Object.keys(desired).filter((name) => !tables.has(name));
 	// Same as Claude's removals, read off the managed block rather than a
 	// ledger: what is fenced is what we wrote.

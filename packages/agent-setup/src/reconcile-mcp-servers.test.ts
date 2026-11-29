@@ -105,6 +105,19 @@ describe("reconcileMcpServers", () => {
 		expect(codexServers()).toEqual(["acme"]);
 	});
 
+	test("counts a Codex server the user defines only by a sub-table", () => {
+		const file = path.join(home, ".codex", "config.toml");
+		fs.mkdirSync(path.dirname(file), { recursive: true });
+		const user = '[mcp_servers."acme".env]\nTOKEN = "t"\n';
+		fs.writeFileSync(file, user);
+
+		const reports = reconcileMcpServers({ acme: LINEAR }, opts());
+		expect(reports.find((report) => report.agent === "codex")?.stale).toEqual(
+			[],
+		);
+		expect(fs.readFileSync(file, "utf-8")).toBe(user);
+	});
+
 	test("does not report a matching pdev user alias as stale", () => {
 		const file = path.join(home, ".paradev", "agent", "mcp.json");
 		fs.mkdirSync(path.dirname(file), { recursive: true });
