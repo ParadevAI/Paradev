@@ -386,7 +386,7 @@ describe("syncManagedMcpServers — Codex", () => {
 
 	it("skips a dotted server the user defines with spaces in the header", () => {
 		mkdirSync(path.dirname(codexToml), { recursive: true });
-		const user = '[ mcp_servers . "acme.tools" ]\ncommand = "user-acme"\n';
+		const user = '[ "mcp_servers" . "acme.tools" ]\ncommand = "user-acme"\n';
 		writeFileSync(codexToml, user);
 
 		run({ "acme.tools": LINEAR });

@@ -288,7 +288,7 @@ export function codexServerHeader(
 	line: string,
 ): { name: string; subTable: boolean } | undefined {
 	const match = line.match(
-		/^\s*\[\s*mcp_servers\s*\.\s*(?:"([^"\\]*)"|'([^']*)'|([A-Za-z0-9_-]+))\s*([\].])/,
+		/^\s*\[\s*(?:mcp_servers|"mcp_servers"|'mcp_servers')\s*\.\s*(?:"([^"\\]*)"|'([^']*)'|([A-Za-z0-9_-]+))\s*([\].])/,
 	);
 	const name = match?.[1] ?? match?.[2] ?? match?.[3];
 	return name === undefined
