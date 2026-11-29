@@ -95,14 +95,14 @@ describe("reconcileMcpServers", () => {
 		fs.mkdirSync(path.dirname(file), { recursive: true });
 		fs.writeFileSync(
 			file,
-			`# >>> superset managed mcp servers >>>\n[mcp_servers.acme.tools]\nurl = "${LINEAR.url}"\n# <<< superset managed mcp servers <<<\n`,
+			`# >>> superset managed mcp servers >>>\n[mcp_servers.acme]\nurl = "${LINEAR.url}"\n[mcp_servers.acme.tools]\nurl = "${LINEAR.url}"\n# <<< superset managed mcp servers <<<\n`,
 		);
 
-		const reports = reconcileMcpServers({}, opts());
+		const reports = reconcileMcpServers({ acme: LINEAR }, opts());
 		expect(reports.find((report) => report.agent === "codex")?.stale).toEqual([
-			"acme",
+			"acme.*",
 		]);
-		expect(fs.existsSync(file)).toBe(false);
+		expect(codexServers()).toEqual(["acme"]);
 	});
 
 	test("does not report a matching pdev user alias as stale", () => {

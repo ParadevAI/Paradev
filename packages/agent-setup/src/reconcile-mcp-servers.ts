@@ -100,11 +100,18 @@ function codexStale(
 	// ledger: what is fenced is what we wrote.
 	const start = text.indexOf(CODEX_MARKER_START);
 	const end = text.indexOf(CODEX_MARKER_END);
+	// The writer emits one table per server, so a fenced sub-table is legacy.
 	const managed =
 		start === -1 || end === -1
 			? []
-			: new Set(serversIn(text.slice(start, end)).map((header) => header.name));
-	return [...missing, ...[...managed].filter((name) => !(name in desired))];
+			: serversIn(text.slice(start, end)).flatMap((header) =>
+					header.subTable
+						? `${header.name}.*`
+						: header.name in desired
+							? []
+							: header.name,
+				);
+	return [...missing, ...new Set(managed)];
 }
 
 /**
