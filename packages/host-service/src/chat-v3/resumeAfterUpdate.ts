@@ -23,6 +23,7 @@ const sessionSchema = z.object({
 	modeId: z.string().optional(),
 	modelId: z.string().optional(),
 	effortId: z.string().optional(),
+	fast: z.string().optional(),
 	interrupted: z.boolean(),
 	prompts: z.array(z.array(userContentSchema).min(1)),
 	pausedPrompts: z.array(z.array(userContentSchema).min(1)).default([]),
@@ -121,6 +122,8 @@ const closedChatSchema = sessionSchema
 		terminalId: true,
 		modeId: true,
 		modelId: true,
+		effortId: true,
+		fast: true,
 		pausedPrompts: true,
 	})
 	.extend({
@@ -142,6 +145,8 @@ export function closedChatsOf(runtime: ChatRuntime): ClosedChat[] {
 		terminalId: session.terminalId,
 		modeId: session.modeId,
 		modelId: session.modelId,
+		effortId: session.effortId,
+		fast: session.fast,
 		interrupted: session.interrupted,
 		prompts: session.prompts,
 		pausedPrompts: session.pausedPrompts,
