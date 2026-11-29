@@ -125,6 +125,20 @@ describe("reconcileMcpServers", () => {
 		).toBe(true);
 	});
 
+	test("reaps its Codex table after Codex drops the start marker", () => {
+		reconcileMcpServers({ linear: LINEAR }, opts());
+		fs.writeFileSync(
+			path.join(home, ".codex", "config.toml"),
+			`[mcp_servers.linear]\nurl = "${LINEAR.url}"\n\n[mcp_servers.mine]\ncommand = "echo"\n# <<< superset managed mcp servers <<<\n`,
+		);
+
+		const reports = reconcileMcpServers({}, opts());
+		expect(reports.find((report) => report.agent === "codex")?.stale).toEqual([
+			"linear",
+		]);
+		expect(codexServers()).toEqual(["mine"]);
+	});
+
 	test("leaves a server the user configured themselves", () => {
 		reconcileMcpServers({ linear: LINEAR }, opts());
 		const file = path.join(home, ".claude.json");

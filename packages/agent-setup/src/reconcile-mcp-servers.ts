@@ -3,11 +3,10 @@ import os from "node:os";
 import path from "node:path";
 import type { PluginMcpServerConfig } from "@superset/shared/plugins";
 import {
-	CODEX_MARKER_END,
-	CODEX_MARKER_START,
 	getDesiredMcpServersByAgent,
 	getPdevMcpConfigPath,
 	hashMcpServerValue,
+	readOwnedCodexServers,
 	type SyncManagedMcpServersOptions,
 	syncManagedMcpServers,
 	toJsonMcpServerValue,
@@ -75,31 +74,24 @@ function jsonMcpServersStale(
 
 function codexStale(
 	desired: Record<string, PluginMcpServerConfig>,
-	homeDir: string,
+	options: SyncManagedMcpServersOptions,
 ): string[] {
 	let text = "";
 	try {
 		text = fs.readFileSync(
-			path.join(homeDir, ".codex", "config.toml"),
+			path.join(options.homeDir ?? os.homedir(), ".codex", "config.toml"),
 			"utf-8",
 		);
 	} catch {
 		// Absent: every desired entry is missing.
 	}
-	const missing = Object.keys(desired).filter(
-		(name) => !text.includes(`[mcp_servers.${name}]`),
+	const hasTable = (name: string) => text.includes(`[mcp_servers.${name}]`);
+	const missing = Object.keys(desired).filter((name) => !hasTable(name));
+	// Same as Claude's removals: a table we wrote that is no longer desired.
+	const removed = [...readOwnedCodexServers(text, options)].filter(
+		(name) => !(name in desired) && hasTable(name),
 	);
-	// Same as Claude's removals, read off the managed block rather than a
-	// ledger: what is fenced is what we wrote.
-	const start = text.indexOf(CODEX_MARKER_START);
-	const end = text.indexOf(CODEX_MARKER_END);
-	const managed =
-		start === -1 || end === -1
-			? []
-			: [
-					...text.slice(start, end).matchAll(/^\[mcp_servers\.([^\]]+)\]/gm),
-				].map((match) => match[1] as string);
-	return [...missing, ...managed.filter((name) => !(name in desired))];
+	return [...missing, ...removed];
 }
 
 /**
@@ -126,7 +118,7 @@ export function reconcileMcpServers(
 			path.join(homeDir, ".claude.json"),
 			supersetHomeDir,
 		),
-		codex: codexStale(scoped.codex, homeDir),
+		codex: codexStale(scoped.codex, options),
 		pdev: jsonMcpServersStale(
 			scoped.pdev,
 			getPdevMcpConfigPath(options),

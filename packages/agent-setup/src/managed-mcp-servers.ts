@@ -271,6 +271,109 @@ function syncJsonMcpServers(
 
 export const CODEX_MARKER_START = "# >>> superset managed mcp servers >>>";
 export const CODEX_MARKER_END = "# <<< superset managed mcp servers <<<";
+const CODEX_BLOCK_COMMENT = [
+	"# Managed by Paradev — do not edit inside this block. Entries",
+	"# converge on the plugins installed in the Paradev desktop app.",
+];
+const CODEX_BLOCK_LINES = new Set([
+	CODEX_MARKER_START,
+	...CODEX_BLOCK_COMMENT,
+	CODEX_MARKER_END,
+]);
+
+function getCodexConfigPath(homeDir: string): string {
+	return path.join(homeDir, ".codex", "config.toml");
+}
+
+/** The server a `[mcp_servers.<name>]` or `[mcp_servers.<name>.<sub>]` header belongs to. */
+function codexTableServer(line: string): string | undefined {
+	return line.match(/^\s*\[mcp_servers\.([A-Za-z0-9_-]+)[\].]/)?.[1];
+}
+
+function isTomlHeader(line: string): boolean {
+	return /^\s*\[/.test(line);
+}
+
+/** Servers inside the marker block; without an end marker, up to the first other table. */
+function fencedCodexServers(content: string): Set<string> {
+	const names = new Set<string>();
+	const start = content.indexOf(CODEX_MARKER_START);
+	if (start === -1) return names;
+	const end = content.indexOf(CODEX_MARKER_END, start);
+	const block = content.slice(start, end === -1 ? undefined : end);
+	for (const line of block.split("\n")) {
+		if (!isTomlHeader(line)) continue;
+		const name = codexTableServer(line);
+		if (name !== undefined) names.add(name);
+		else if (end === -1) break;
+	}
+	return names;
+}
+
+function codexFence(content: string): { start: number; end: number } | null {
+	const start = content.indexOf(CODEX_MARKER_START);
+	if (start === -1) return null;
+	const end = content.indexOf(CODEX_MARKER_END, start);
+	return end === -1 ? null : { start, end: end + CODEX_MARKER_END.length };
+}
+
+/**
+ * The Codex servers Paradev wrote: those inside the markers while both are in
+ * place. Codex drops the start marker when it rewrites the servers, and then
+ * the ledger names them.
+ */
+function ownedCodexServers(
+	content: string,
+	tracked: Record<string, string> | undefined,
+): Set<string> {
+	return codexFence(content) || !tracked
+		? fencedCodexServers(content)
+		: new Set(Object.keys(tracked));
+}
+
+export function readOwnedCodexServers(
+	content: string,
+	options: SyncManagedMcpServersOptions = {},
+): Set<string> {
+	const homeDir = options.homeDir ?? os.homedir();
+	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
+	return ownedCodexServers(
+		content,
+		readLedger(supersetHomeDir).files[getCodexConfigPath(homeDir)],
+	);
+}
+
+function dropCodexTables(content: string, owned: ReadonlySet<string>): string {
+	let dropping = false;
+	return content
+		.split("\n")
+		.filter((line) => {
+			if (isTomlHeader(line)) {
+				const name = codexTableServer(line);
+				dropping = name !== undefined && owned.has(name);
+			}
+			if (CODEX_BLOCK_LINES.has(line.trim())) return false;
+			return !dropping || line.trimStart().startsWith("#");
+		})
+		.join("\n");
+}
+
+/**
+ * Removes the owned tables and the block's own lines: inside the markers while
+ * both are in place, anywhere once Codex dropped one. Other tables and comments stay.
+ */
+function stripCodexServers(
+	content: string,
+	owned: ReadonlySet<string>,
+): string {
+	const fence = codexFence(content);
+	if (!fence) return dropCodexTables(content, owned);
+	return (
+		content.slice(0, fence.start) +
+		dropCodexTables(content.slice(fence.start, fence.end), owned) +
+		content.slice(fence.end)
+	);
+}
 
 function tomlString(value: string): string {
 	return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
@@ -312,16 +415,18 @@ function codexServerTable(name: string, config: PluginMcpServerConfig): string {
 function codexMcpSpec(
 	desired: Record<string, PluginMcpServerConfig>,
 	homeDir: string,
+	owned: ReadonlySet<string>,
 ): ManagedTomlBlockSpec {
 	return {
 		markerStart: CODEX_MARKER_START,
 		markerEnd: CODEX_MARKER_END,
-		getFilePath: () => path.join(homeDir, ".codex", "config.toml"),
+		getFilePath: () => getCodexConfigPath(homeDir),
 		fileLabel: "Codex config.toml",
 		removeLabel: "Codex managed MCP servers",
 		fileMode: 0o644,
 		isManagedTable: (tableLines) =>
 			/^\s*\[mcp_servers\./.test(tableLines[0] ?? ""),
+		stripBlock: (existing) => stripCodexServers(existing, owned),
 		buildBlock: (base) => {
 			// A user-defined [mcp_servers.<name>] outside our block wins: a
 			// duplicate TOML table would break Codex's config parse entirely.
@@ -334,8 +439,7 @@ function codexMcpSpec(
 			if (entries.length === 0) return "";
 			return [
 				CODEX_MARKER_START,
-				"# Managed by Paradev — do not edit inside this block. Entries",
-				"# converge on the plugins installed in the Paradev desktop app.",
+				...CODEX_BLOCK_COMMENT,
 				...entries.map(([name, config]) => codexServerTable(name, config)),
 				CODEX_MARKER_END,
 			].join("\n");
@@ -439,7 +543,7 @@ export function readExternallyConfiguredMcpServers(
 		}
 	}
 
-	const codexPath = path.join(homeDir, ".codex", "config.toml");
+	const codexPath = getCodexConfigPath(homeDir);
 	let codexContent: string | null = null;
 	try {
 		codexContent = fs.existsSync(codexPath)
@@ -450,15 +554,13 @@ export function readExternallyConfiguredMcpServers(
 	}
 	if (codexContent !== null) {
 		const content = codexContent;
-		const start = content.indexOf(CODEX_MARKER_START);
-		const end = content.indexOf(CODEX_MARKER_END);
-		const outsideBlock =
-			start !== -1 && end !== -1
-				? content.slice(0, start) + content.slice(end + CODEX_MARKER_END.length)
-				: content;
+		const userContent = stripCodexServers(
+			content,
+			ownedCodexServers(content, ledger.files[codexPath]),
+		);
 		// Line-level parse of each [mcp_servers.<name>] table: enough for
 		// matching (url/command), no TOML parser needed.
-		const tables = outsideBlock.split(/^\s*\[/m);
+		const tables = userContent.split(/^\s*\[/m);
 		// Values may be TOML basic ("...") or literal ('...') strings; both
 		// are read so a single-quoted url still matches for dedup.
 		const stringValue = (source: string, key: string) => {
@@ -567,23 +669,35 @@ export function syncManagedMcpServers(
 			ledger,
 		),
 	);
-	attempt(() => writeLedger(supersetHomeDir, ledger));
 	attempt(() => {
-		const spec = codexMcpSpec(scoped.codex, homeDir);
+		const filePath = getCodexConfigPath(homeDir);
+		const read = () =>
+			fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf-8") : "";
+		const existing = read();
+		const owned = ownedCodexServers(existing, ledger.files[filePath]);
+		const spec = codexMcpSpec(scoped.codex, homeDir, owned);
 		if (Object.keys(scoped.codex).length === 0) {
 			// Removing an absent block would reformat a user-owned config.
 			if (
-				fs.existsSync(spec.getFilePath()) &&
-				fs
-					.readFileSync(spec.getFilePath(), "utf-8")
-					.includes(CODEX_MARKER_START)
+				owned.size > 0 ||
+				existing.includes(CODEX_MARKER_START) ||
+				existing.includes(CODEX_MARKER_END)
 			) {
 				removeManagedTomlBlock(spec);
 			}
 		} else {
 			ensureManagedTomlBlock(spec);
 		}
+		const written = [...fencedCodexServers(read())];
+		if (written.length === 0) {
+			delete ledger.files[filePath];
+		} else {
+			ledger.files[filePath] = Object.fromEntries(
+				written.map((name) => [name, hashMcpServerValue(scoped.codex[name])]),
+			);
+		}
 	});
+	attempt(() => writeLedger(supersetHomeDir, ledger));
 
 	if (errors.length > 0) {
 		const details = errors
