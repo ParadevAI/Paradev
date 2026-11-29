@@ -75,6 +75,16 @@ const config = {
 				permanent: true,
 			},
 			{
+				source: "/agents",
+				destination: "/supported-agents",
+				permanent: true,
+			},
+			{
+				source: "/chat-interface",
+				destination: "/chat",
+				permanent: true,
+			},
+			{
 				source: "/port-management",
 				destination: "/ports",
 				permanent: true,
