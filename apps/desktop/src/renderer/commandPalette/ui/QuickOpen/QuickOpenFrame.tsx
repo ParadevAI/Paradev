@@ -13,10 +13,6 @@ import { useCommandPaletteQuery } from "../CommandPalette/CommandPalette";
 import { useFileSearch } from "./hooks/useFileSearch";
 import { useQuickOpenStore } from "./quickOpenStore";
 
-function fileNameOf(relativePath: string): string {
-	return relativePath.split("/").at(-1) ?? relativePath;
-}
-
 export function QuickOpenFrame() {
 	const query = useCommandPaletteQuery();
 	const provider = useQuickOpenStore((s) => s.provider);
@@ -52,7 +48,6 @@ export function QuickOpenFrame() {
 						<FileResultItem
 							key={`recent:${file.absolutePath}`}
 							value={`recent:${file.absolutePath}`}
-							fileName={fileNameOf(file.relativePath)}
 							relativePath={file.relativePath}
 							onSelect={() => select(file.absolutePath)}
 						/>
@@ -68,7 +63,6 @@ export function QuickOpenFrame() {
 						<FileResultItem
 							key={file.id}
 							value={file.path}
-							fileName={file.name}
 							relativePath={file.relativePath}
 							onSelect={() => select(file.path)}
 						/>

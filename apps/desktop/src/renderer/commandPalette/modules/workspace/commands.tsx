@@ -4,6 +4,7 @@ import {
 	FileIcon,
 	LinkIcon,
 	PlusIcon,
+	SearchIcon,
 	Trash2Icon,
 	ZapIcon,
 } from "lucide-react";
@@ -14,6 +15,7 @@ import { useFrameStackStore } from "../../core/frames";
 import type { Command, CommandProvider } from "../../core/types";
 import { LinkTaskFrame } from "../../ui/LinkTask/LinkTaskFrame";
 import { QuickOpenFrame } from "../../ui/QuickOpen";
+import { WorkspaceSearchFrame } from "../../ui/WorkspaceSearch";
 
 const quickOpenCommand: Command = {
 	id: "files.quickOpen",
@@ -28,11 +30,31 @@ const quickOpenCommand: Command = {
 	framePlaceholder: msg({ message: "Search files..." }),
 };
 
+const searchInWorkspaceCommand: Command = {
+	id: "files.searchInWorkspace",
+	title: msg({
+		message: "Search in workspace",
+	}),
+	section: "workspace",
+	icon: SearchIcon,
+	keywords: ["grep", "find in files", "content search"],
+	hotkeyId: "SEARCH_IN_WORKSPACE",
+	renderFrame: () => <WorkspaceSearchFrame />,
+	framePlaceholder: msg({ message: "Search in files..." }),
+};
+
 export function openQuickOpen(): void {
 	const { setOpen, reset, pushFrame } = useFrameStackStore.getState();
 	setOpen(true);
 	reset();
 	pushFrame(quickOpenCommand);
+}
+
+export function openSearchInWorkspace(): void {
+	const { setOpen, reset, pushFrame } = useFrameStackStore.getState();
+	setOpen(true);
+	reset();
+	pushFrame(searchInWorkspaceCommand);
 }
 
 export const workspaceProvider: CommandProvider = {
@@ -70,6 +92,7 @@ export const workspaceProvider: CommandProvider = {
 			},
 			quickCreate,
 			quickOpenCommand,
+			searchInWorkspaceCommand,
 			{
 				id: "workspace.linkTask",
 				title: msg({
