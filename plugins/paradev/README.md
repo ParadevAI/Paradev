@@ -8,6 +8,15 @@ The source is [`plugins/paradev`](https://github.com/paradevai/paradev/tree/main
 in paradevai/paradev. [paradevai/skills](https://github.com/paradevai/skills) is a generated copy,
 so send changes to paradevai/paradev.
 
+## Install
+
+The Paradev desktop app installs these skills for every agent it runs. To install them yourself:
+
+- **Claude Code:** run `/plugin marketplace add paradevai/paradev`, then
+  `/plugin install superset@superset`.
+- **Other agents** (Codex, Cursor, Gemini CLI, and others): run
+  `npx skills add https://paradev.com`. The skills install as `paradev-<name>`.
+
 ## Sign in
 
 The skills need the `paradev` CLI on your `PATH`. `superset` is an alias for the same binary.

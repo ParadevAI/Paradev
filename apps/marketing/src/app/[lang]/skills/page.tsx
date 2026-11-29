@@ -50,6 +50,12 @@ export default async function SkillsPage() {
 					needs it. Agents find all of them in the discovery index.
 				</Trans>
 			</p>
+			<p className="mt-6 text-muted-foreground text-sm">
+				<Trans>Install them in any coding agent:</Trans>
+			</p>
+			<pre className="mt-2 overflow-x-auto rounded-md border border-border px-4 py-3 font-mono text-foreground text-sm">
+				<code>{`npx skills add ${COMPANY.MARKETING_URL}`}</code>
+			</pre>
 			<a
 				href="/.well-known/agent-skills/index.json"
 				className="mt-6 inline-block font-mono text-foreground text-sm underline underline-offset-4"

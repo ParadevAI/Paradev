@@ -166,7 +166,13 @@ manifest name (`superset`), so code that finds a shipped plugin by `join(root, p
 [paradevai/skills](https://github.com/paradevai/skills) is a generated copy of `plugins/paradev/`,
 plus the files in `scripts/skills-repo/`. `.github/workflows/publish-skills-repo.yml` renders it with
 `scripts/render-skills-repo.ts` on every change on main and tags it `v<version>`. Do not edit that
-repository by hand.
+repository by hand. It serves the Claude and Grok plugin directories.
+
+People install the skills with `npx skills add https://paradev.com`. The marketing site serves
+`/.well-known/agent-skills/` from the same folders (`apps/marketing/src/lib/skills-source`): each
+bundled skill as `paradev-<skill>`, and each folder in `scripts/skills-repo/skills/` (skills that
+the desktop does not install, such as `superset-mcp`) under its own name. Every file of a skill has
+its own URL, and the index points the skills CLI at a zip of the whole folder.
 
 Other agents get each bundled skill as `~/.agents/skills/paradev-<skill>`, marked
 `<!-- paradev-managed-skill v1 -->`, and the in-app commands under `~/.agents/commands/paradev/`.
