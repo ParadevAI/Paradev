@@ -350,8 +350,11 @@ function openQuoteAfter(line: string, open: string | null): string | null {
 		if (quote !== null) {
 			if (quote === '"""' && line[index] === "\\") index++;
 			else if (line.startsWith(quote, index)) {
+				// Up to two more quotes before the closing three belong to the string.
+				let end = index + 3;
+				while (end < index + 5 && line[end] === quote[0]) end++;
 				quote = null;
-				index += 2;
+				index = end - 1;
 			}
 			continue;
 		}

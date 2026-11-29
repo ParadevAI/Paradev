@@ -486,7 +486,7 @@ url = "https://example.com/mcp"
 		run({ linear: LINEAR_WITH_HEADERS });
 		writeFileSync(
 			codexToml,
-			`[mcp_servers.linear]\nurl = "https://mcp.linear.app/mcp" # """\ntitle = "x \\"\\"\\" y"\n\n[features]\nshell_tool = true\n\n[mcp_servers.mine]\ncommand = "echo"\n${END}\n`,
+			`[mcp_servers.linear]\nurl = "https://mcp.linear.app/mcp" # """\ntitle = "x \\"\\"\\" y"\ncommand = """echo"""" # " '''\n\n[features]\nshell_tool = true\n\n[mcp_servers.mine]\ncommand = "echo"\n${END}\n`,
 		);
 
 		run({});
