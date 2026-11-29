@@ -465,6 +465,23 @@ ${END}
 		expect(tables()).toEqual(["[features]", "[mcp_servers.linear]"]);
 	});
 
+	it("keeps a multi-line string that quotes one of its headers", () => {
+		const instructions = `developer_instructions = """
+Example:
+[mcp_servers.linear]
+url = "https://example.com/mcp"
+"""
+`;
+		run({ linear: LINEAR_WITH_HEADERS });
+		writeFileSync(codexToml, `${instructions}\n${AFTER_MCP_ADD}`);
+
+		run({});
+
+		expect(readFileSync(codexToml, "utf-8")).toBe(
+			`${instructions}\n[mcp_servers.mine]\ncommand = "echo"\nargs = ["hi"]\n`,
+		);
+	});
+
 	it("leaves a same-named table the user wrote outside an intact block", () => {
 		run({ linear: LINEAR });
 		writeFileSync(

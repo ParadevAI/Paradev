@@ -345,12 +345,18 @@ export function readOwnedCodexServers(
 
 function dropCodexTables(content: string, owned: ReadonlySet<string>): string {
 	let dropping = false;
+	// A line inside a multi-line string is never a table header.
+	let openQuote: string | null = null;
 	return content
 		.split("\n")
 		.filter((line) => {
-			if (isTomlHeader(line)) {
+			if (openQuote === null && isTomlHeader(line)) {
 				const name = codexTableServer(line);
 				dropping = name !== undefined && owned.has(name);
+			}
+			for (const quote of line.match(/"""|'''/g) ?? []) {
+				if (openQuote === null) openQuote = quote;
+				else if (quote === openQuote) openQuote = null;
 			}
 			if (CODEX_BLOCK_LINES.has(line.trim())) return false;
 			return !dropping || line.trimStart().startsWith("#");
