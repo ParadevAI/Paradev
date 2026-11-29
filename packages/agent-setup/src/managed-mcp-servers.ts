@@ -276,8 +276,18 @@ function tomlString(value: string): string {
 	return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
+export function codexServerKey(name: string): string {
+	return /^[A-Za-z0-9_-]+$/.test(name) ? name : tomlString(name);
+}
+
+/** The server name of a `[mcp_servers.<key>]` header, or undefined for a sub-table. */
+export function codexServerName(key: string): string | undefined {
+	const match = key.match(/^(?:"([^"\\]*)"|'([^']*)'|([A-Za-z0-9_-]+))$/);
+	return match?.[1] ?? match?.[2] ?? match?.[3];
+}
+
 function codexServerTable(name: string, config: PluginMcpServerConfig): string {
-	const lines = [`[mcp_servers.${name}]`];
+	const lines = [`[mcp_servers.${codexServerKey(name)}]`];
 	if ("url" in config) {
 		lines.push(`url = ${tomlString(config.url)}`);
 		if (config.headers && Object.keys(config.headers).length > 0) {
@@ -326,7 +336,10 @@ function codexMcpSpec(
 			// A user-defined [mcp_servers.<name>] outside our block wins: a
 			// duplicate TOML table would break Codex's config parse entirely.
 			const entries = Object.entries(desired).filter(([name]) => {
-				const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+				const escaped = codexServerKey(name).replace(
+					/[.*+?^${}()|[\]\\]/g,
+					"\\$&",
+				);
 				return !new RegExp(`^\\s*\\[mcp_servers\\.${escaped}[\\].]`, "m").test(
 					base,
 				);
@@ -468,8 +481,8 @@ export function readExternallyConfiguredMcpServers(
 			return match?.[1] ?? match?.[2];
 		};
 		for (const table of tables) {
-			const header = table.match(/^mcp_servers\.([A-Za-z0-9_-]+)\]/);
-			const name = header?.[1];
+			const key = table.match(/^mcp_servers\.([^\]]+)\]/)?.[1];
+			const name = key === undefined ? undefined : codexServerName(key);
 			if (name === undefined) continue;
 			const url = stringValue(table, "url");
 			const command = stringValue(table, "command");

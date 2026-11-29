@@ -80,6 +80,16 @@ describe("reconcileMcpServers", () => {
 		expect(reports.map((report) => report.agent)).toContain("pdev");
 	});
 
+	test("does nothing for a dotted server name once it is written", () => {
+		reconcileMcpServers({ "acme.tools": LINEAR }, opts());
+		const reports = reconcileMcpServers({ "acme.tools": LINEAR }, opts());
+		expect(reports.find((report) => report.agent === "codex")).toEqual({
+			agent: "codex",
+			stale: [],
+			wrote: false,
+		});
+	});
+
 	test("does not report a matching pdev user alias as stale", () => {
 		const file = path.join(home, ".paradev", "agent", "mcp.json");
 		fs.mkdirSync(path.dirname(file), { recursive: true });

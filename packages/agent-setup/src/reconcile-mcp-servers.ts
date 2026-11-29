@@ -5,6 +5,8 @@ import type { PluginMcpServerConfig } from "@superset/shared/plugins";
 import {
 	CODEX_MARKER_END,
 	CODEX_MARKER_START,
+	codexServerKey,
+	codexServerName,
 	getDesiredMcpServersByAgent,
 	getPdevMcpConfigPath,
 	hashMcpServerValue,
@@ -87,7 +89,7 @@ function codexStale(
 		// Absent: every desired entry is missing.
 	}
 	const missing = Object.keys(desired).filter(
-		(name) => !text.includes(`[mcp_servers.${name}]`),
+		(name) => !text.includes(`[mcp_servers.${codexServerKey(name)}]`),
 	);
 	// Same as Claude's removals, read off the managed block rather than a
 	// ledger: what is fenced is what we wrote.
@@ -98,7 +100,7 @@ function codexStale(
 			? []
 			: [
 					...text.slice(start, end).matchAll(/^\[mcp_servers\.([^\]]+)\]/gm),
-				].map((match) => match[1] as string);
+				].flatMap((match) => codexServerName(match[1] as string) ?? []);
 	return [...missing, ...managed.filter((name) => !(name in desired))];
 }
 
