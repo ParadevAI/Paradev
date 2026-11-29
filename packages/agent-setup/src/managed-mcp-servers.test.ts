@@ -384,6 +384,16 @@ describe("syncManagedMcpServers — Codex", () => {
 		);
 	});
 
+	it("skips a dotted server the user defines with spaces in the header", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		const user = '[ mcp_servers . "acme.tools" ]\ncommand = "user-acme"\n';
+		writeFileSync(codexToml, user);
+
+		run({ "acme.tools": LINEAR });
+
+		expect(readFileSync(codexToml, "utf-8")).toBe(user);
+	});
+
 	it("removes the block on empty desired set, preserving user config", () => {
 		mkdirSync(path.dirname(codexToml), { recursive: true });
 		writeFileSync(codexToml, 'model = "gpt-5"\n');
@@ -606,6 +616,16 @@ describe("readExternallyConfiguredMcpServers", () => {
 		expect(readExternal()).toEqual([
 			{ name: "acme.tools", url: "https://acme.example/mcp", source: "Codex" },
 		]);
+	});
+
+	it("reports a quoted Codex name that holds a bracket", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		writeFileSync(
+			codexToml,
+			'[mcp_servers."acme]tools"]\nurl = "https://acme.example/mcp"\n',
+		);
+
+		expect(readExternal().map((server) => server.name)).toEqual(["acme]tools"]);
 	});
 
 	it("returns empty when no configs exist", () => {

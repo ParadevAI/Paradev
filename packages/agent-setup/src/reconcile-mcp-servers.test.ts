@@ -90,6 +90,21 @@ describe("reconcileMcpServers", () => {
 		});
 	});
 
+	test("reaps a dotted server an older build wrote with a bare key", () => {
+		const file = path.join(home, ".codex", "config.toml");
+		fs.mkdirSync(path.dirname(file), { recursive: true });
+		fs.writeFileSync(
+			file,
+			`# >>> superset managed mcp servers >>>\n[mcp_servers.acme.tools]\nurl = "${LINEAR.url}"\n# <<< superset managed mcp servers <<<\n`,
+		);
+
+		const reports = reconcileMcpServers({}, opts());
+		expect(reports.find((report) => report.agent === "codex")?.stale).toEqual([
+			"acme",
+		]);
+		expect(fs.existsSync(file)).toBe(false);
+	});
+
 	test("does not report a matching pdev user alias as stale", () => {
 		const file = path.join(home, ".paradev", "agent", "mcp.json");
 		fs.mkdirSync(path.dirname(file), { recursive: true });

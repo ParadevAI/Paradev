@@ -5,8 +5,7 @@ import type { PluginMcpServerConfig } from "@superset/shared/plugins";
 import {
 	CODEX_MARKER_END,
 	CODEX_MARKER_START,
-	codexServerKey,
-	codexServerName,
+	codexServerHeader,
 	getDesiredMcpServersByAgent,
 	getPdevMcpConfigPath,
 	hashMcpServerValue,
@@ -88,9 +87,15 @@ function codexStale(
 	} catch {
 		// Absent: every desired entry is missing.
 	}
-	const missing = Object.keys(desired).filter(
-		(name) => !text.includes(`[mcp_servers.${codexServerKey(name)}]`),
+	const serversIn = (content: string) =>
+		content.split("\n").flatMap((line) => {
+			const header = codexServerHeader(line);
+			return header ? [header] : [];
+		});
+	const tables = new Set(
+		serversIn(text).flatMap((header) => (header.subTable ? [] : header.name)),
 	);
+	const missing = Object.keys(desired).filter((name) => !tables.has(name));
 	// Same as Claude's removals, read off the managed block rather than a
 	// ledger: what is fenced is what we wrote.
 	const start = text.indexOf(CODEX_MARKER_START);
@@ -98,10 +103,8 @@ function codexStale(
 	const managed =
 		start === -1 || end === -1
 			? []
-			: [
-					...text.slice(start, end).matchAll(/^\[mcp_servers\.([^\]]+)\]/gm),
-				].flatMap((match) => codexServerName(match[1] as string) ?? []);
-	return [...missing, ...managed.filter((name) => !(name in desired))];
+			: new Set(serversIn(text.slice(start, end)).map((header) => header.name));
+	return [...missing, ...[...managed].filter((name) => !(name in desired))];
 }
 
 /**

@@ -276,14 +276,24 @@ function tomlString(value: string): string {
 	return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
-export function codexServerKey(name: string): string {
+function codexServerKey(name: string): string {
 	return /^[A-Za-z0-9_-]+$/.test(name) ? name : tomlString(name);
 }
 
-/** The server name of a `[mcp_servers.<key>]` header, or undefined for a sub-table. */
-export function codexServerName(key: string): string | undefined {
-	const match = key.match(/^(?:"([^"\\]*)"|'([^']*)'|([A-Za-z0-9_-]+))$/);
-	return match?.[1] ?? match?.[2] ?? match?.[3];
+/**
+ * The server a `[mcp_servers.<key>]` or `[mcp_servers.<key>.<sub>]` header
+ * names. TOML allows spaces around the dots and brackets.
+ */
+export function codexServerHeader(
+	line: string,
+): { name: string; subTable: boolean } | undefined {
+	const match = line.match(
+		/^\s*\[\s*mcp_servers\s*\.\s*(?:"([^"\\]*)"|'([^']*)'|([A-Za-z0-9_-]+))\s*([\].])/,
+	);
+	const name = match?.[1] ?? match?.[2] ?? match?.[3];
+	return name === undefined
+		? undefined
+		: { name, subTable: match?.[4] === "." };
 }
 
 function codexServerTable(name: string, config: PluginMcpServerConfig): string {
@@ -335,15 +345,12 @@ function codexMcpSpec(
 		buildBlock: (base) => {
 			// A user-defined [mcp_servers.<name>] outside our block wins: a
 			// duplicate TOML table would break Codex's config parse entirely.
-			const entries = Object.entries(desired).filter(([name]) => {
-				const escaped = codexServerKey(name).replace(
-					/[.*+?^${}()|[\]\\]/g,
-					"\\$&",
-				);
-				return !new RegExp(`^\\s*\\[mcp_servers\\.${escaped}[\\].]`, "m").test(
-					base,
-				);
-			});
+			const userServers = new Set(
+				base.split("\n").flatMap((line) => codexServerHeader(line)?.name ?? []),
+			);
+			const entries = Object.entries(desired).filter(
+				([name]) => !userServers.has(name),
+			);
 			if (entries.length === 0) return "";
 			return [
 				CODEX_MARKER_START,
@@ -481,9 +488,9 @@ export function readExternallyConfiguredMcpServers(
 			return match?.[1] ?? match?.[2];
 		};
 		for (const table of tables) {
-			const key = table.match(/^mcp_servers\.([^\]]+)\]/)?.[1];
-			const name = key === undefined ? undefined : codexServerName(key);
-			if (name === undefined) continue;
+			const header = codexServerHeader(`[${table}`);
+			if (!header || header.subTable) continue;
+			const { name } = header;
 			const url = stringValue(table, "url");
 			const command = stringValue(table, "command");
 			const argsRaw = table.match(/^\s*args\s*=\s*\[([^\]]*)\]/m)?.[1];
