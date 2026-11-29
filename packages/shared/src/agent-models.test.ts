@@ -150,7 +150,7 @@ describe("buildAgentModelArgs", () => {
 	});
 
 	it("passes an unlisted id to an agent that lists its own models", () => {
-		for (const presetId of ["codex", "opencode", "cursor-agent"]) {
+		for (const presetId of ["codex", "opencode", "cursor-agent", "agy"]) {
 			expect(buildAgentModelArgs(presetId, "vendor/new-model")).toEqual([
 				"--model",
 				"vendor/new-model",

@@ -862,7 +862,7 @@ export function isCuratedAgentModel(presetId: string, model: string): boolean {
 	);
 }
 
-const LISTS_OWN_MODELS = new Set(["codex", "opencode", "cursor-agent"]);
+const LISTS_OWN_MODELS = new Set(["codex", "opencode", "cursor-agent", "agy"]);
 
 /**
  * True for a bundled model, and for any well-formed id on an agent that lists
