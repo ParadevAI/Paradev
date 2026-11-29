@@ -527,6 +527,36 @@ url = "https://example.com/mcp"
 		).toContain("[mcp_servers.linear]");
 	});
 
+	it("does not take markers inside a user string as the block", () => {
+		const notes = `[settings]
+notes = """
+# >>> superset managed mcp servers >>>
+[mcp_servers.linear]
+# <<< superset managed mcp servers <<<
+"""
+`;
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		writeFileSync(codexToml, notes);
+
+		run({ linear: LINEAR });
+
+		expect(readFileSync(codexToml, "utf-8").startsWith(notes)).toBe(true);
+	});
+
+	it("removes a marker-shaped line inside a string of an owned table", () => {
+		run({ linear: LINEAR });
+		writeFileSync(
+			codexToml,
+			`[mcp_servers.linear]\nurl = "https://mcp.linear.app/mcp"\nnote = """\n# >>> superset managed mcp servers >>>\n"""\n\n[mcp_servers.mine]\ncommand = "echo"\n${END}\n`,
+		);
+
+		run({});
+
+		expect(readFileSync(codexToml, "utf-8")).toBe(
+			'[mcp_servers.mine]\ncommand = "echo"\n',
+		);
+	});
+
 	it("leaves a same-named table the user wrote outside an intact block", () => {
 		run({ linear: LINEAR });
 		writeFileSync(

@@ -306,26 +306,45 @@ function isTomlHeader(line: string): boolean {
 }
 
 /** Servers inside the marker block; without an end marker, up to the first other table. */
+/** Offsets of the marker lines outside TOML strings; -1 when one is missing. */
+function codexMarkers(content: string): {
+	start: number;
+	endLine: number;
+	end: number;
+} {
+	let start = -1;
+	let offset = 0;
+	let openQuote: string | null = null;
+	for (const line of content.split("\n")) {
+		if (openQuote === null) {
+			const marker = line.trim();
+			if (start === -1 && marker === CODEX_MARKER_START) start = offset;
+			else if (start !== -1 && marker === CODEX_MARKER_END) {
+				return { start, endLine: offset, end: offset + line.length };
+			}
+		}
+		openQuote = openQuoteAfter(line, openQuote);
+		offset += line.length + 1;
+	}
+	return { start, endLine: -1, end: -1 };
+}
+
 function fencedCodexServers(content: string): Set<string> {
 	const names = new Set<string>();
-	const start = content.indexOf(CODEX_MARKER_START);
+	const { start, endLine } = codexMarkers(content);
 	if (start === -1) return names;
-	const end = content.indexOf(CODEX_MARKER_END, start);
-	const block = content.slice(start, end === -1 ? undefined : end);
-	for (const line of block.split("\n")) {
-		if (!isTomlHeader(line)) continue;
-		const name = codexServerHeader(line)?.name;
+	const block = content.slice(start, endLine === -1 ? undefined : endLine);
+	for (const { header } of tomlTables(block)) {
+		const name = codexServerHeader(header)?.name;
 		if (name !== undefined) names.add(name);
-		else if (end === -1) break;
+		else if (endLine === -1) break;
 	}
 	return names;
 }
 
 function codexFence(content: string): { start: number; end: number } | null {
-	const start = content.indexOf(CODEX_MARKER_START);
-	if (start === -1) return null;
-	const end = content.indexOf(CODEX_MARKER_END, start);
-	return end === -1 ? null : { start, end: end + CODEX_MARKER_END.length };
+	const { start, end } = codexMarkers(content);
+	return end === -1 ? null : { start, end };
 }
 
 /**
@@ -416,7 +435,7 @@ function dropCodexTables(content: string, owned: ReadonlySet<string>): string {
 			}
 			openQuote = openQuoteAfter(line, openQuote);
 			if (!inString && CODEX_BLOCK_LINES.has(line.trim())) return false;
-			return !dropping || line.trimStart().startsWith("#");
+			return !dropping || (!inString && line.trimStart().startsWith("#"));
 		})
 		.join("\n");
 }
