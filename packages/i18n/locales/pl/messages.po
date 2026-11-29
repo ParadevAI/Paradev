@@ -7143,6 +7143,9 @@ msgstr "Debuguj ze śladami stosu z produkcji"
 msgid "Decline"
 msgstr "Odrzuć"
 
+msgid "Declined"
+msgstr "Odrzucono"
+
 msgid "default"
 msgstr "domyślna"
 
@@ -14853,6 +14856,9 @@ msgstr "otworzyć zadania w obszarze roboczym"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Otwórz obszar roboczy w aplikacji wybranej w menu „Otwórz w” (VS Code, Cursor itp.)"
+
+msgid "Open this link?"
+msgstr "Otworzyć ten link?"
 
 msgid "Open this run's workspace"
 msgstr "Otwórz obszar roboczy tego uruchomienia"

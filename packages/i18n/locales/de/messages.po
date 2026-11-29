@@ -7143,6 +7143,9 @@ msgstr "Mit Produktions-Stacktraces debuggen"
 msgid "Decline"
 msgstr "Ablehnen"
 
+msgid "Declined"
+msgstr "Abgelehnt"
+
 msgid "default"
 msgstr "Standard"
 
@@ -14853,6 +14856,9 @@ msgstr "die Aufgabe in einem Arbeitsbereich öffnen"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Den Arbeitsbereich in der im Menü „Öffnen in“ gewählten App öffnen (VS Code, Cursor usw.)"
+
+msgid "Open this link?"
+msgstr "Diesen Link öffnen?"
 
 msgid "Open this run's workspace"
 msgstr "Arbeitsbereich dieser Ausführung öffnen"

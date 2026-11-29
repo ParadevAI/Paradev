@@ -7143,6 +7143,9 @@ msgstr "Ladění s produkčními stack trace"
 msgid "Decline"
 msgstr "Odmítnout"
 
+msgid "Declined"
+msgstr "Odmítnuto"
+
 msgid "default"
 msgstr "výchozí"
 
@@ -14853,6 +14856,9 @@ msgstr "otevřít úkol v pracovním prostoru"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Otevřít pracovní prostor v aplikaci vybrané v nabídce „Otevřít v“ (VS Code, Cursor atd.)"
+
+msgid "Open this link?"
+msgstr "Otevřít tento odkaz?"
 
 msgid "Open this run's workspace"
 msgstr "Otevřít pracovní prostor tohoto běhu"

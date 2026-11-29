@@ -2,7 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import { ShieldQuestion } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
@@ -87,9 +87,18 @@ export function ApprovalCard({
 
 	const detail = detailText(approval);
 	const long = detail.length > DETAIL_CHARS;
+	const link = approval.link?.url;
+	const openable = link ? /^https?:\/\//i.test(link) : false;
 	const respond = (decision: Decision) => {
 		setSending(true);
-		void onRespond(approval.id, decision).finally(() => setSending(false));
+		const opened =
+			link && decision.type === "accept"
+				? Linking.openURL(link)
+				: Promise.resolve();
+		void opened
+			.then(() => onRespond(approval.id, decision))
+			.catch(() => {})
+			.finally(() => setSending(false));
 	};
 
 	return (
@@ -129,7 +138,7 @@ export function ApprovalCard({
 							choice.deny ? "bg-white/10" : "bg-white",
 							sending && "opacity-50",
 						)}
-						disabled={sending}
+						disabled={sending || (Boolean(link) && !choice.deny && !openable)}
 						key={choice.key}
 						onPress={() => respond(choice.decision)}
 					>
@@ -140,7 +149,17 @@ export function ApprovalCard({
 							)}
 						>
 							{choice.label ??
-								(choice.deny ? <Trans>Deny</Trans> : <Trans>Allow</Trans>)}
+								(link ? (
+									choice.deny ? (
+										<Trans>Decline</Trans>
+									) : (
+										<Trans>Open link</Trans>
+									)
+								) : choice.deny ? (
+									<Trans>Deny</Trans>
+								) : (
+									<Trans>Allow</Trans>
+								))}
 						</Text>
 					</Pressable>
 				))}

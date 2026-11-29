@@ -7143,6 +7143,9 @@ msgstr "Üretim yığın izleriyle hata ayıklayın"
 msgid "Decline"
 msgstr "Reddet"
 
+msgid "Declined"
+msgstr "Reddedildi"
+
 msgid "default"
 msgstr "varsayılan"
 
@@ -14853,6 +14856,9 @@ msgstr "görevi çalışma alanında açma"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Çalışma alanını \"Şununla aç\" menüsünde seçilen uygulamada aç (VS Code, Cursor vb.)"
+
+msgid "Open this link?"
+msgstr "Bu bağlantı açılsın mı?"
 
 msgid "Open this run's workspace"
 msgstr "Bu çalıştırmanın çalışma alanını aç"

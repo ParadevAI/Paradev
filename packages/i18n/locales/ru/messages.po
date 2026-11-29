@@ -7143,6 +7143,9 @@ msgstr "Отладка по стек-трейсам из продакшена"
 msgid "Decline"
 msgstr "Отклонить"
 
+msgid "Declined"
+msgstr "Отклонено"
+
 msgid "default"
 msgstr "по умолчанию"
 
@@ -14853,6 +14856,9 @@ msgstr "открыть задачу в рабочей области"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Открыть рабочую область в приложении, выбранном в меню «Открыть в» (VS Code, Cursor и др.)"
+
+msgid "Open this link?"
+msgstr "Открыть эту ссылку?"
 
 msgid "Open this run's workspace"
 msgstr "Открыть рабочую область этого запуска"

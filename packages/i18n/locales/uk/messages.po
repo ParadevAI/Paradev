@@ -7137,6 +7137,9 @@ msgstr "Налагодження за стек-трейсами з продак�
 msgid "Decline"
 msgstr "Відхилити"
 
+msgid "Declined"
+msgstr "Відхилено"
+
 msgid "default"
 msgstr "за замовчуванням"
 
@@ -14847,6 +14850,9 @@ msgstr "відкрити завдання в робочому просторі"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Відкрити робочий простір у застосунку, вибраному в меню «Відкрити в» (VS Code, Cursor тощо)"
+
+msgid "Open this link?"
+msgstr "Відкрити це посилання?"
 
 msgid "Open this run's workspace"
 msgstr "Відкрити робочий простір цього запуску"
