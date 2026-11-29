@@ -494,6 +494,38 @@ url = "https://example.com/mcp"
 		expect(tables()).toEqual(["[features]", "[mcp_servers.mine]"]);
 	});
 
+	it("owns a fenced table whose header is quoted or spaced", () => {
+		run({ linear: LINEAR });
+		writeFileSync(
+			codexToml,
+			readFileSync(codexToml, "utf-8").replace(
+				"[mcp_servers.linear]",
+				'[ mcp_servers . "linear" ]',
+			),
+		);
+
+		run({ linear: LINEAR });
+
+		expect(tables()).toEqual(["[mcp_servers.linear]"]);
+	});
+
+	it("does not read a header quoted in a multi-line string as a server", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		writeFileSync(
+			codexToml,
+			`developer_instructions = """\n[mcp_servers.linear]\nurl = "https://mcp.linear.app/mcp"\n"""\n`,
+		);
+
+		run({ linear: LINEAR });
+
+		expect(readExternal()).toEqual([]);
+		expect(
+			readFileSync(codexToml, "utf-8").split(
+				"# >>> superset managed mcp servers >>>",
+			)[1],
+		).toContain("[mcp_servers.linear]");
+	});
+
 	it("leaves a same-named table the user wrote outside an intact block", () => {
 		run({ linear: LINEAR });
 		writeFileSync(

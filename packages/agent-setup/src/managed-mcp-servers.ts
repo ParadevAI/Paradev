@@ -285,9 +285,20 @@ function getCodexConfigPath(homeDir: string): string {
 	return path.join(homeDir, ".codex", "config.toml");
 }
 
-/** The server a `[mcp_servers.<name>]` or `[mcp_servers.<name>.<sub>]` header belongs to. */
-function codexTableServer(line: string): string | undefined {
-	return line.match(/^\s*\[mcp_servers\.([A-Za-z0-9_-]+)[\].]/)?.[1];
+/**
+ * The server a `[mcp_servers.<key>]` or `[mcp_servers.<key>.<sub>]` header
+ * names. TOML allows spaces around the dots and brackets.
+ */
+function codexServerHeader(
+	line: string,
+): { name: string; subTable: boolean } | undefined {
+	const match = line.match(
+		/^\s*\[\s*mcp_servers\s*\.\s*(?:"([^"\\]*)"|'([^']*)'|([A-Za-z0-9_-]+))\s*([\].])/,
+	);
+	const name = match?.[1] ?? match?.[2] ?? match?.[3];
+	return name === undefined
+		? undefined
+		: { name, subTable: match?.[4] === "." };
 }
 
 function isTomlHeader(line: string): boolean {
@@ -303,7 +314,7 @@ function fencedCodexServers(content: string): Set<string> {
 	const block = content.slice(start, end === -1 ? undefined : end);
 	for (const line of block.split("\n")) {
 		if (!isTomlHeader(line)) continue;
-		const name = codexTableServer(line);
+		const name = codexServerHeader(line)?.name;
 		if (name !== undefined) names.add(name);
 		else if (end === -1) break;
 	}
@@ -373,6 +384,24 @@ function openQuoteAfter(line: string, open: string | null): string | null {
 	return quote;
 }
 
+/** The tables of a TOML file; a header-like line inside a multi-line string is not one. */
+function tomlTables(content: string): { header: string; body: string }[] {
+	const tables: { header: string; lines: string[] }[] = [];
+	let openQuote: string | null = null;
+	for (const line of content.split("\n")) {
+		if (openQuote === null && isTomlHeader(line)) {
+			tables.push({ header: line, lines: [] });
+		} else {
+			tables.at(-1)?.lines.push(line);
+		}
+		openQuote = openQuoteAfter(line, openQuote);
+	}
+	return tables.map(({ header, lines }) => ({
+		header,
+		body: lines.join("\n"),
+	}));
+}
+
 function dropCodexTables(content: string, owned: ReadonlySet<string>): string {
 	let dropping = false;
 	// A line inside a multi-line string is never a table header.
@@ -381,7 +410,7 @@ function dropCodexTables(content: string, owned: ReadonlySet<string>): string {
 		.split("\n")
 		.filter((line) => {
 			if (openQuote === null && isTomlHeader(line)) {
-				const name = codexTableServer(line);
+				const name = codexServerHeader(line)?.name;
 				dropping = name !== undefined && owned.has(name);
 			}
 			openQuote = openQuoteAfter(line, openQuote);
@@ -463,12 +492,14 @@ function codexMcpSpec(
 		buildBlock: (base) => {
 			// A user-defined [mcp_servers.<name>] outside our block wins: a
 			// duplicate TOML table would break Codex's config parse entirely.
-			const entries = Object.entries(desired).filter(([name]) => {
-				const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-				return !new RegExp(`^\\s*\\[mcp_servers\\.${escaped}[\\].]`, "m").test(
-					base,
-				);
-			});
+			const userServers = new Set(
+				tomlTables(base).flatMap(
+					({ header }) => codexServerHeader(header)?.name ?? [],
+				),
+			);
+			const entries = Object.entries(desired).filter(
+				([name]) => !userServers.has(name),
+			);
 			if (entries.length === 0) return "";
 			return [
 				CODEX_MARKER_START,
@@ -593,7 +624,6 @@ export function readExternallyConfiguredMcpServers(
 		);
 		// Line-level parse of each [mcp_servers.<name>] table: enough for
 		// matching (url/command), no TOML parser needed.
-		const tables = userContent.split(/^\s*\[/m);
 		// Values may be TOML basic ("...") or literal ('...') strings; both
 		// are read so a single-quoted url still matches for dedup.
 		const stringValue = (source: string, key: string) => {
@@ -602,13 +632,13 @@ export function readExternallyConfiguredMcpServers(
 			);
 			return match?.[1] ?? match?.[2];
 		};
-		for (const table of tables) {
-			const header = table.match(/^mcp_servers\.([A-Za-z0-9_-]+)\]/);
-			const name = header?.[1];
-			if (name === undefined) continue;
-			const url = stringValue(table, "url");
-			const command = stringValue(table, "command");
-			const argsRaw = table.match(/^\s*args\s*=\s*\[([^\]]*)\]/m)?.[1];
+		for (const { header, body } of tomlTables(userContent)) {
+			const server = codexServerHeader(header);
+			if (!server || server.subTable) continue;
+			const { name } = server;
+			const url = stringValue(body, "url");
+			const command = stringValue(body, "command");
+			const argsRaw = body.match(/^\s*args\s*=\s*\[([^\]]*)\]/m)?.[1];
 			const args = argsRaw
 				? [...argsRaw.matchAll(/"([^"]*)"|'([^']*)'/g)].map(
 						(m) => m[1] ?? m[2] ?? "",
