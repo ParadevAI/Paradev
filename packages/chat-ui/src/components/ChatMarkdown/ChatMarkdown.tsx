@@ -24,18 +24,50 @@ function ownClassName(className: unknown): string | null {
 	return typeof className === "string" ? className : null;
 }
 
+type Direction = "auto" | "ltr" | "rtl";
+
 function styled(
 	tag: keyof JSX.IntrinsicElements,
 	classes: string,
-	attributes?: { dir: "auto" },
+	direction?: (node: RendererProps["node"]) => Direction,
 ): MarkdownRenderer {
-	return function StyledMarkdownElement({ node: _node, className, ...rest }) {
+	return function StyledMarkdownElement({ node, className, ...rest }) {
 		return createElement(tag, {
-			...attributes,
+			...(direction && { dir: direction(node) }),
 			...rest,
 			className: cn(classes, ownClassName(className)),
 		});
 	};
+}
+
+type MarkdownNode = { value?: unknown; children?: readonly MarkdownNode[] };
+
+const STRONG_LETTER = /\p{L}/u;
+const RTL_LETTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+
+/** The first letter in the node's text, depth first, or null if it has none. */
+function firstLetter(node: MarkdownNode | undefined): string | null {
+	if (!node) return null;
+	if (typeof node.value === "string") {
+		return node.value.match(STRONG_LETTER)?.[0] ?? null;
+	}
+	for (const child of node.children ?? []) {
+		const letter = firstLetter(child);
+		if (letter) return letter;
+	}
+	return null;
+}
+
+/**
+ * Direction for a container whose text sits in child blocks. `dir="auto"`
+ * can't work there: the browser skips descendants that carry their own
+ * `dir`, finds no text, and settles on left to right — so the quote border
+ * or list marker would stay on the left of Arabic content.
+ */
+function textDirection(node: RendererProps["node"]): Direction {
+	const letter = firstLetter(node);
+	if (!letter) return "auto";
+	return RTL_LETTER.test(letter) ? "rtl" : "ltr";
 }
 
 /**
@@ -47,7 +79,15 @@ function block(
 	tag: keyof JSX.IntrinsicElements,
 	classes: string,
 ): MarkdownRenderer {
-	return styled(tag, classes, { dir: "auto" });
+	return styled(tag, classes, () => "auto");
+}
+
+/** A block that holds other blocks, oriented by the text inside them. */
+function container(
+	tag: keyof JSX.IntrinsicElements,
+	classes: string,
+): MarkdownRenderer {
+	return styled(tag, classes, textDirection);
 }
 
 function Link({
@@ -108,8 +148,8 @@ export const chatMarkdownComponents = {
 	h4: block("h4", "mb-1 pt-1 font-medium"),
 	h5: block("h5", "mb-1 font-semibold text-muted-foreground uppercase"),
 	h6: block("h6", "mb-1 font-semibold text-muted-foreground text-xs uppercase"),
-	ul: block("ul", "mb-2 list-disc ps-5"),
-	ol: block("ol", "mb-2 list-decimal ps-5"),
+	ul: container("ul", "mb-2 list-disc ps-5"),
+	ol: container("ol", "mb-2 list-decimal ps-5"),
 	// A task item wears its checkbox where the marker would be.
 	li: block(
 		"li",
@@ -120,7 +160,7 @@ export const chatMarkdownComponents = {
 		"code",
 		"rounded bg-foreground/[0.06] px-1.5 py-0.5 font-mono text-xs",
 	),
-	blockquote: block(
+	blockquote: container(
 		"blockquote",
 		"mb-2 border-border border-s-2 ps-3 text-muted-foreground",
 	),
