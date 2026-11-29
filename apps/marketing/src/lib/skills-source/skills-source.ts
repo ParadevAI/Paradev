@@ -53,12 +53,13 @@ export function isSkillName(value: string): boolean {
 	return SKILL_NAMES.includes(value);
 }
 
-/** The published name an old bare or `superset-<name>` URL now lives under, if any. */
+/** The published name an old `superset-<name>` or bare bundled URL now lives under, if any. */
 export function legacySkillTarget(value: string): string | null {
-	const name = value.startsWith(LEGACY_PREFIX)
-		? value.slice(LEGACY_PREFIX.length)
-		: value;
-	return BUNDLED_NAMES.includes(name) ? publishedName(name) : null;
+	if (value.startsWith(LEGACY_PREFIX)) {
+		const target = publishedName(value.slice(LEGACY_PREFIX.length));
+		return SKILL_NAMES.includes(target) ? target : null;
+	}
+	return BUNDLED_NAMES.includes(value) ? publishedName(value) : null;
 }
 
 /** Sets the frontmatter `name:` line, leaving every other byte as it was. */
@@ -84,9 +85,8 @@ export interface SkillFiles {
 
 /** Every file in a published skill's folder, with SKILL.md under its published name. */
 export async function skillFiles(name: string): Promise<SkillFiles | null> {
-	const publicOnly = PUBLIC_ONLY_NAMES.includes(name);
 	const bundled = bundledFolder(name);
-	const dir = publicOnly
+	const dir = PUBLIC_ONLY_NAMES.includes(name)
 		? path.join(PUBLIC_ONLY_SKILLS_DIR, name)
 		: bundled
 			? path.join(BUNDLED_SKILLS_DIR, bundled)
@@ -112,7 +112,7 @@ export async function skillFiles(name: string): Promise<SkillFiles | null> {
 		async read(file) {
 			if (!paths.includes(file)) return null;
 			const bytes = await readFile(path.join(dir, file));
-			if (file !== SKILL_FILE || publicOnly) return new Uint8Array(bytes);
+			if (file !== SKILL_FILE) return new Uint8Array(bytes);
 			return new TextEncoder().encode(
 				withFrontmatterName(bytes.toString("utf-8"), name),
 			);

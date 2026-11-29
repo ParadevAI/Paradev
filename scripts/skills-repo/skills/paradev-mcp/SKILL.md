@@ -1,5 +1,5 @@
 ---
-name: superset-mcp
+name: paradev-mcp
 description: Connect to the Paradev MCP server to create Git-worktree workspaces, launch coding-agent sessions, schedule automations, and manage tasks on a user's Paradev account. Use when an agent needs to orchestrate parallel coding agents programmatically over MCP instead of the CLI.
 ---
 

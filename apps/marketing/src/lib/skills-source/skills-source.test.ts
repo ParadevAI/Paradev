@@ -41,7 +41,7 @@ describe("agent skills source", () => {
 			.filter((entry) => entry.isDirectory())
 			.map((entry) => entry.name)
 			.sort();
-		expect(publicOnly).toContain("superset-mcp");
+		expect(publicOnly).toContain("paradev-mcp");
 		expect(SKILL_NAMES).toEqual([
 			...SUPERSET_MANAGED_SKILLS.map((skill) => `paradev-${skill.name}`),
 			...publicOnly,
@@ -85,11 +85,11 @@ describe("agent skills source", () => {
 	});
 
 	test("serves the public-only skill from its folder, unchanged", async () => {
-		const response = await get("superset-mcp");
+		const response = await get("paradev-mcp");
 		expect(response.status).toBe(200);
 		expect(await response.text()).toBe(
 			await readFile(
-				path.join(PUBLIC_ONLY_SKILLS_DIR, "superset-mcp", "SKILL.md"),
+				path.join(PUBLIC_ONLY_SKILLS_DIR, "paradev-mcp", "SKILL.md"),
 				"utf-8",
 			),
 		);
@@ -108,6 +108,15 @@ describe("agent skills source", () => {
 		).toBe(
 			`${ORIGIN}/.well-known/agent-skills/paradev-standup/scripts/sweep.sh`,
 		);
+	});
+
+	test("superset-<name> of a public-only skill redirects too, but its bare name does not", async () => {
+		const response = await get("superset-mcp");
+		expect(response.status).toBe(308);
+		expect(response.headers.get("location")).toBe(
+			`${ORIGIN}/.well-known/agent-skills/paradev-mcp/SKILL.md`,
+		);
+		expect((await get("mcp")).status).toBe(404);
 	});
 
 	test("an unknown skill or file is not found", async () => {

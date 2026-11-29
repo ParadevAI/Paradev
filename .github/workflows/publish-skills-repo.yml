@@ -26,12 +26,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Require SKILLS_REPO_TOKEN
+      - name: Require the GitHub App secrets
         env:
-          TOKEN: ${{ secrets.SKILLS_REPO_TOKEN }}
+          APP_ID: ${{ secrets.GH_APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.GH_APP_PRIVATE_KEY }}
         run: |
-          if [ -z "$TOKEN" ]; then
-            echo "::error::SKILLS_REPO_TOKEN is not set. Add a fine-grained PAT with Contents read/write on paradevai/skills as a repository secret."
+          missing=""
+          [ -n "$APP_ID" ] || missing="$missing GH_APP_ID"
+          [ -n "$APP_PRIVATE_KEY" ] || missing="$missing GH_APP_PRIVATE_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secret(s):$missing. The paradev-app GitHub App pushes to paradevai/skills."
             exit 1
           fi
 
@@ -43,12 +47,22 @@ jobs:
         with:
           bun-version-file: .bun-version
 
+      - name: Create a token for paradevai/skills
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: ParadevAI
+          repositories: skills
+          permission-contents: write
+
       - name: Check out paradevai/skills
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           repository: paradevai/skills
           ref: main
-          token: ${{ secrets.SKILLS_REPO_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
           path: skills-repo
 
       - name: Render

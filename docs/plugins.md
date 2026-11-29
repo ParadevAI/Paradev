@@ -171,7 +171,7 @@ repository by hand. It serves the Claude and Grok plugin directories.
 People install the skills with `npx skills add https://paradev.com`. The marketing site serves
 `/.well-known/agent-skills/` from the same folders (`apps/marketing/src/lib/skills-source`): each
 bundled skill as `paradev-<skill>`, and each folder in `scripts/skills-repo/skills/` (skills that
-the desktop does not install, such as `superset-mcp`) under its own name. Every file of a skill has
+the desktop does not install, such as `paradev-mcp`) under its own name. Every file of a skill has
 its own URL, and the index points the skills CLI at a zip of the whole folder.
 
 Other agents get each bundled skill as `~/.agents/skills/paradev-<skill>`, marked
