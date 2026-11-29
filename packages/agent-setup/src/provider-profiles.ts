@@ -211,7 +211,7 @@ export async function provisionClaudeProfile(
 	// CLAUDE_CONFIG_DIR the user exported; that is where plugin MCP servers go.
 	const defaultStatePath = resolveAmbientClaudeStatePath(
 		homeDir,
-		options.env ?? (options.homeDir === undefined ? process.env : {}),
+		profileEnv(options),
 	);
 	const targetStatePath = path.join(target, ".claude.json");
 	if (canonical(defaultStatePath) !== canonical(targetStatePath)) {
@@ -267,11 +267,8 @@ const CODEX_SHARED_DIRS = ["prompts"] as const;
  */
 const CODEX_SHARED_FILES = ["config.toml", "AGENTS.md"] as const;
 
-function defaultCodexHome(homeDir: string, homeDirOverridden: boolean): string {
-	// An overridden homeDir (tests) must win over the ambient CODEX_HOME, or
-	// the provision would share from the real machine's Codex home.
-	if (homeDirOverridden) return path.join(homeDir, ".codex");
-	return resolveAmbientCodexHome(homeDir);
+function profileEnv(options: ProvisionProfileOptions): NodeJS.ProcessEnv {
+	return options.env ?? (options.homeDir === undefined ? process.env : {});
 }
 
 /** Brings one Codex home up to date with the default one. */
@@ -280,7 +277,7 @@ export async function provisionCodexProfile(
 	options: ProvisionProfileOptions = {},
 ): Promise<ProfileProvisionReport> {
 	const homeDir = options.homeDir ?? os.homedir();
-	const defaultDir = defaultCodexHome(homeDir, options.homeDir !== undefined);
+	const defaultDir = resolveAmbientCodexHome(homeDir, profileEnv(options));
 	const target = path.resolve(home);
 	const surfaces: Record<string, SurfaceOutcome> = {};
 	if (isProtectedTarget(target, homeDir, defaultDir)) {

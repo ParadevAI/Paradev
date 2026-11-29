@@ -5,6 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { msg } from "@lingui/core/macro";
 import {
+	serializePluginChange,
 	setAgentSetupTemplatesDir,
 	setupAgentIntegrations,
 	writeSharedDisabledAgentIds,
@@ -118,9 +119,13 @@ import {
 console.log("[main] Local database ready:", !!localDb);
 const IS_DEV = process.env.NODE_ENV === "development";
 
-const shellEnvApplied = applyShellEnvToProcess().catch((error) => {
-	console.error("[main] Failed to apply shell environment:", error);
-});
+// First in the plugin-change queue: plugin MCP config lives under the
+// CODEX_HOME / CLAUDE_CONFIG_DIR that only the shell env carries.
+void serializePluginChange(() =>
+	applyShellEnvToProcess().catch((error) => {
+		console.error("[main] Failed to apply shell environment:", error);
+	}),
+);
 
 // Keep the readable dock label separate from the stable storage identity.
 if (IS_DEV) {
@@ -719,12 +724,11 @@ if (!gotTheLock) {
 		} catch (error) {
 			console.error("[main] Failed to set up agent integrations:", error);
 		}
-		// Plugin MCP config lives under the CODEX_HOME / CLAUDE_CONFIG_DIR from the shell env.
-		void shellEnvApplied
-			.then(() => syncInstalledPluginMcpServers())
-			.catch((error) =>
-				console.error("[main] Failed to sync plugin MCP servers:", error),
-			);
+		void serializePluginChange(async () =>
+			syncInstalledPluginMcpServers(),
+		).catch((error) =>
+			console.error("[main] Failed to sync plugin MCP servers:", error),
+		);
 		void finishPendingOrganizationForget().catch((error) =>
 			console.error("[main] Failed to remove organization plugins:", error),
 		);

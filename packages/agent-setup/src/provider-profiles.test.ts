@@ -240,6 +240,25 @@ describe("provisionCodexProfile", () => {
 			readFileSync(path.join(CODEX_PROFILE, "hooks.json"), "utf-8"),
 		).toContain("notify.sh");
 	});
+
+	it("shares config from the CODEX_HOME the user exported", async () => {
+		const userHome = path.join(HOME, "work", "codex");
+		mkdirSync(userHome, { recursive: true });
+		writeFileSync(
+			path.join(userHome, "config.toml"),
+			'[mcp_servers.notion]\ncommand = "notion-mcp"\n',
+		);
+		mkdirSync(CODEX_PROFILE, { recursive: true });
+
+		await provisionCodexProfile(CODEX_PROFILE, {
+			homeDir: HOME,
+			env: { CODEX_HOME: userHome },
+		});
+
+		expect(
+			readFileSync(path.join(CODEX_PROFILE, "config.toml"), "utf-8"),
+		).toContain("notion-mcp");
+	});
 });
 
 describe("default homes are never provisioning targets", () => {
