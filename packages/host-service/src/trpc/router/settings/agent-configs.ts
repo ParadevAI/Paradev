@@ -373,7 +373,8 @@ export const agentConfigsRouter = router({
 				});
 			}
 			const update: Partial<typeof hostAgentConfigs.$inferInsert> = {
-				updatedAt: Date.now(),
+				// Later than createdAt even within one millisecond: the backfill reads it as a save.
+				updatedAt: Math.max(Date.now(), existing.createdAt + 1),
 			};
 			if (input.patch.label !== undefined) update.label = input.patch.label;
 			if (input.patch.command !== undefined)

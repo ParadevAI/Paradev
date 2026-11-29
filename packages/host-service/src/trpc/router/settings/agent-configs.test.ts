@@ -220,8 +220,9 @@ describe("agentConfigsRouter", () => {
 			const agy = async () =>
 				(await caller.list()).find((row) => row.presetId === "agy");
 			const seeded = await agy();
+			const created = Date.now() + 60_000;
 			db.update(schema.hostAgentConfigs)
-				.set({ createdAt: 1, updatedAt: 1 })
+				.set({ createdAt: created, updatedAt: created })
 				.where(eq(schema.hostAgentConfigs.presetId, "agy"))
 				.run();
 
