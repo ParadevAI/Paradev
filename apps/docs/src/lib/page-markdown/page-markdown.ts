@@ -150,5 +150,7 @@ export function pageMarkdown(processed: string): string {
 		baseUrl: CANONICAL_URLS.DOCS,
 		components: COMPONENTS,
 		resolveExpression,
-	}).replace(/^(#{1,6} .+?) \[#[^\]\s]+\]$/gm, "$1");
+		transformProse: (prose) =>
+			prose.replace(/^(#{1,6} .+?) \[#[^\]\s]+\]$/gm, "$1"),
+	});
 }

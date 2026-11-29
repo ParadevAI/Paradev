@@ -75,3 +75,11 @@ test("names the .md URL of a page that has a twin", () => {
 	expect(markdownTwinHref("/nl/compare/a-vs-b")).toBe("/nl/compare/a-vs-b.md");
 	expect(markdownTwinHref("/pricing/")).toBe("/pricing.md");
 });
+
+test("reads the quality of a range whose quoted parameter holds a comma", () => {
+	expect(acceptsMarkdown('text/markdown;profile="a,b";q=0, text/html')).toBe(
+		false,
+	);
+	expect(acceptsMarkdown('text/html;x="text/markdown, y"')).toBe(false);
+	expect(acceptsMarkdown('text/markdown;profile="a,b";q=0.5')).toBe(true);
+});

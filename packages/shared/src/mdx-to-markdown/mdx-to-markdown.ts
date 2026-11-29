@@ -12,6 +12,8 @@ export interface MdxToMarkdownOptions {
 	baseUrl?: string;
 	/** Returns the text for a `{expression}` in prose. Undefined keeps the source. */
 	resolveExpression?: (source: string) => string | undefined;
+	/** Runs on prose only, never on code. */
+	transformProse?: (prose: string) => string;
 }
 
 interface ElementNode {
@@ -25,6 +27,7 @@ interface ElementNode {
 type Node =
 	| { type: "text"; value: string }
 	| { type: "code"; value: string }
+	| { type: "expression"; value: string; source: string }
 	| ElementNode;
 
 const VOID_ELEMENTS = new Set(["br", "hr", "img", "source", "input"]);
@@ -116,7 +119,18 @@ function readOpenTag(
 	return undefined;
 }
 
-function parse(source: string): Node[] {
+function closingRun(source: string, run: string, from: number): number {
+	let index = source.indexOf(run, from);
+	while (index !== -1) {
+		let end = index;
+		while (source[end] === "`") end++;
+		if (end - index === run.length) return index;
+		index = source.indexOf(run, end);
+	}
+	return -1;
+}
+
+function parse(source: string, expressions: boolean): Node[] {
 	const root: Node[] = [];
 	const stack: ElementNode[] = [];
 	let text = "";
@@ -167,7 +181,7 @@ function parse(source: string): Node[] {
 		const char = source[index];
 		if (char === "`") {
 			const run = /^`+/.exec(source.slice(index, index + 20))?.[0] ?? "`";
-			const close = source.indexOf(run, index + run.length);
+			const close = closingRun(source, run, index + run.length);
 			if (close !== -1 && !source.slice(index, close).includes("\n\n")) {
 				code(source.slice(index, close + run.length));
 				index = close + run.length;
@@ -181,6 +195,20 @@ function parse(source: string): Node[] {
 			const close = source.indexOf("*/}", index);
 			if (close !== -1) {
 				index = close + 3;
+				continue;
+			}
+		}
+		if (expressions && char === "{") {
+			const close = balancedEnd(source, index);
+			const inner = close === -1 ? "" : source.slice(index + 1, close);
+			if (inner.trim() && !inner.includes("\n")) {
+				flush();
+				siblings().push({
+					type: "expression",
+					value: inner.trim(),
+					source: source.slice(index, close + 1),
+				});
+				index = close + 1;
 				continue;
 			}
 		}
@@ -229,6 +257,36 @@ function dedent(value: string): string {
 	return lines.map((line) => line.slice(indent)).join("\n");
 }
 
+function tidyProse(markdown: string): string {
+	const lines: string[] = [];
+	let fence: string | undefined;
+	let blank = 0;
+	for (const line of markdown.split("\n")) {
+		const marker = /^[ \t]*(`{3,}|~{3,})/.exec(line)?.[1];
+		if (fence) {
+			lines.push(line);
+			if (
+				marker &&
+				marker[0] === fence[0] &&
+				marker.length >= fence.length &&
+				!line.replace(/^[ \t]*[`~]+/, "").trim()
+			)
+				fence = undefined;
+			continue;
+		}
+		if (marker) {
+			fence = marker;
+			blank = 0;
+			lines.push(line);
+			continue;
+		}
+		const trimmed = line.replace(/[ \t]+$/, "");
+		blank = trimmed ? 0 : blank + 1;
+		if (blank < 2) lines.push(trimmed);
+	}
+	return lines.join("\n").trim();
+}
+
 function inline(value: string): string {
 	return value.replace(/\s+/g, " ").trim();
 }
@@ -247,19 +305,18 @@ export function mdxToMarkdown(
 	source: string,
 	options: MdxToMarkdownOptions = {},
 ): string {
-	const { components = {}, baseUrl, resolveExpression } = options;
+	const {
+		components = {},
+		baseUrl,
+		resolveExpression,
+		transformProse,
+	} = options;
 	const absolute = (href: string | undefined) =>
 		href && baseUrl && /^\/(?!\/)/.test(href) ? `${baseUrl}${href}` : href;
 
 	const renderText = (value: string) => {
-		let result = value;
-		if (resolveExpression)
-			result = result.replace(
-				/\{([^{}\n]+)\}/g,
-				(match, expression) => resolveExpression(expression.trim()) ?? match,
-			);
-		if (baseUrl) result = result.replace(/\]\(\/(?!\/)/g, `](${baseUrl}/`);
-		return result;
+		const prose = transformProse ? transformProse(value) : value;
+		return baseUrl ? prose.replace(/\]\(\/(?!\/)/g, `](${baseUrl}/`) : prose;
 	};
 
 	const phrase = (element: ElementNode) => inline(render(element.children));
@@ -321,6 +378,10 @@ export function mdxToMarkdown(
 				output += node.value;
 				continue;
 			}
+			if (node.type === "expression") {
+				output += resolveExpression?.(node.value) ?? node.source;
+				continue;
+			}
 			if (node.type === "text") {
 				output += renderText(node.value);
 				continue;
@@ -332,15 +393,15 @@ export function mdxToMarkdown(
 						attributes: node.attributes,
 						children: block(node),
 					})
-				: (html[node.name]?.(node) ?? block(node));
+				: (html[node.name]?.(node) ??
+					(node.source.includes("\n") || render(node.children).includes("\n")
+						? block(node)
+						: render(node.children)));
 			const indent = /(?:^|\n)([ \t]*)$/.exec(output)?.[1] ?? "";
 			output += rendered.replace(/\n(?=[^\n])/g, `\n${indent}`);
 		}
 		return output;
 	}
 
-	return render(parse(source))
-		.replace(/[ \t]+$/gm, "")
-		.replace(/\n{3,}/g, "\n\n")
-		.trim();
+	return tidyProse(render(parse(source, resolveExpression !== undefined)));
 }

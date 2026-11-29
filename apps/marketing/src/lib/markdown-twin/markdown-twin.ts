@@ -27,10 +27,24 @@ export function articleSource(
 	if (LEGAL_SLUGS.has(slug)) return { family: "legal", slug };
 }
 
+function splitOutsideQuotes(value: string, separator: string): string[] {
+	const parts: string[] = [];
+	let part = "";
+	let quoted = false;
+	for (const char of value) {
+		if (char === '"') quoted = !quoted;
+		if (char === separator && !quoted) {
+			parts.push(part);
+			part = "";
+		} else part += char;
+	}
+	return [...parts, part];
+}
+
 export function acceptsMarkdown(accept: string | null): boolean {
 	if (!accept) return false;
-	return accept.split(",").some((range) => {
-		const [type = "", ...parameters] = range.split(";");
+	return splitOutsideQuotes(accept, ",").some((range) => {
+		const [type = "", ...parameters] = splitOutsideQuotes(range, ";");
 		if (type.trim().toLowerCase() !== "text/markdown") return false;
 		const quality = parameters
 			.map((parameter) => /^\s*q\s*=\s*([\d.]+)\s*$/i.exec(parameter)?.[1])

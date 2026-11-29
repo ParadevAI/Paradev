@@ -4,6 +4,7 @@ import { readRootDomain } from "@superset/shared/app-identity";
 import { withLegacyHostRedirects } from "@superset/shared/legacy-host-redirects";
 import { config as dotenvConfig } from "dotenv";
 import { createMDX } from "fumadocs-mdx/next";
+import { ACCEPTS_MARKDOWN_PATTERN } from "./src/lib/markdown-accept/markdown-accept.mjs";
 
 // Load .env from monorepo root during development
 if (process.env.NODE_ENV !== "production") {
@@ -159,7 +160,7 @@ const config = {
 	},
 	async rewrites() {
 		const acceptsMarkdown = [
-			{ type: "header", key: "accept", value: "(.*text/markdown.*)" },
+			{ type: "header", key: "accept", value: ACCEPTS_MARKDOWN_PATTERN },
 		];
 		return {
 			beforeFiles: [

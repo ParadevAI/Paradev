@@ -97,3 +97,10 @@ test("renders a CLI command with its arguments and options as tables", () => {
 		].join("\n"),
 	);
 });
+
+test("removes heading anchors from prose and keeps them in code", () => {
+	const example = "```md\n## Get Help [#get-help]\n```";
+	expect(pageMarkdown(`## Get Help [#get-help]\n\n${example}`)).toBe(
+		`## Get Help\n\n${example}`,
+	);
+});

@@ -107,3 +107,38 @@ test("keeps an unclosed tag as text", () => {
 		"Use <id> here.\n\n**bold**",
 	);
 });
+
+test("closes inline code only on a backtick run of the same length", () => {
+	expect(mdxToMarkdown("Text `before ```<Gone /> after`.")).toBe(
+		"Text `before ```<Gone /> after`.",
+	);
+});
+
+test("resolves a whole prose expression that holds a template literal", () => {
+	const template = "`$" + "{BASE}/issues`";
+	expect(
+		mdxToMarkdown(`Visit {${template}} or \`{${template}}\`.`, {
+			resolveExpression: (source) =>
+				source === template ? "https://x.dev/issues" : undefined,
+		}),
+	).toBe(`Visit https://x.dev/issues or \`{${template}}\`.`);
+});
+
+test("keeps the whitespace inside an inline element it unwraps", () => {
+	expect(mdxToMarkdown("Hello<span> </span>world")).toBe("Hello world");
+});
+
+test("leaves trailing spaces and blank lines inside code as written", () => {
+	const code = "```text\nA  \n\n\nB\n```";
+	expect(mdxToMarkdown(`Before  \n\n\n\n${code}\n\n\n\nAfter`)).toBe(
+		`Before\n\n${code}\n\nAfter`,
+	);
+});
+
+test("applies the prose transform outside code only", () => {
+	expect(
+		mdxToMarkdown("## A [x]\n\n```md\n## B [x]\n```\n\n`[x]`", {
+			transformProse: (prose) => prose.replace(/ ?\[x\]/g, ""),
+		}),
+	).toBe("## A\n\n```md\n## B [x]\n```\n\n`[x]`");
+});
