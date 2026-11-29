@@ -2,7 +2,11 @@ import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { getI18nInstance } from "@superset/i18n/server";
 import type { Metadata } from "next";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { getAbout } from "@/lib/about";
 import { CompanyFacts } from "../components/CompanyFacts";
@@ -32,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		title,
 		description,
 		alternates: localizedAlternates(lang, "/careers"),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: i18n._(
 				msg({
 					message: "Join us at Paradev",
@@ -41,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
 			description,
 			url: localeUrl(lang, "/careers"),
 			images: ["/og-image.png"],
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: i18n._(

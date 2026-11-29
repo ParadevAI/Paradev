@@ -10,7 +10,11 @@ import { HiCheck, HiXMark } from "react-icons/hi2";
 import { DownloadLink } from "@/app/[lang]/components/DownloadLink";
 import { FAQDisclosure } from "@/app/[lang]/components/FAQDisclosure";
 import { SwitchActions } from "@/app/[lang]/components/SwitchActions";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { fetchPlanCatalog } from "@/app/[lang]/pricing/utils/fetchPlanCatalog";
 import { planPriceValues } from "@/app/[lang]/pricing/utils/planPriceValues";
 import { initServerI18n } from "@/app/i18n-server";
@@ -47,13 +51,13 @@ export async function generateMetadata(): Promise<Metadata> {
 		title: { absolute: title },
 		description,
 		alternates: localizedAlternates(lang, PATH),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title,
 			description,
 			type: "website",
 			url: localeUrl(lang, PATH),
 			siteName: BRAND.NAME,
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title,
