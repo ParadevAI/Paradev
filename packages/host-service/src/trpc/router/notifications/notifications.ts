@@ -148,6 +148,12 @@ export const notificationsRouter = router({
 		const preview = trimOrUndefined(input.preview);
 
 		const prior = ctx.terminalAgentStore.get(input.terminalId);
+		const repeatsOpenPrompt =
+			input.eventType === "Notification" &&
+			prior?.lastEventType === "PermissionRequest";
+		if (repeatsOpenPrompt) {
+			return { success: true, ignored: true as const };
+		}
 		const account =
 			verifyAttributionToken(input.terminalId, input.attributionToken) &&
 			eventType === "Attached" &&

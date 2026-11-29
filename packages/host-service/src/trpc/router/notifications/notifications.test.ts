@@ -316,6 +316,40 @@ describe("notificationsRouter.hook", () => {
 		);
 	});
 
+	it("broadcasts an MCP dialog once when the late Notification follows the Elicitation hook", async () => {
+		const { ctx, broadcastAgentLifecycle } = createContext("workspace-1");
+		const caller = notificationsRouter.createCaller(ctx);
+
+		const agent = { agentId: "claude", sessionId: "session-abc" };
+
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "Elicitation",
+			agent,
+		});
+		const repeat = await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "Notification",
+			agent,
+		});
+
+		expect(repeat).toEqual({ success: true, ignored: true });
+		expect(broadcastAgentLifecycle).toHaveBeenCalledTimes(1);
+		expect(broadcastAgentLifecycle.mock.calls[0]?.[0]).toMatchObject({
+			eventType: "PermissionRequest",
+		});
+	});
+
+	it("broadcasts a Notification when no prompt is open yet", async () => {
+		const { ctx, broadcastAgentLifecycle } = createContext("workspace-1");
+
+		await notificationsRouter
+			.createCaller(ctx)
+			.hook({ terminalId: "terminal-1", eventType: "Notification" });
+
+		expect(broadcastAgentLifecycle).toHaveBeenCalledTimes(1);
+	});
+
 	it("ignores missing or unknown terminal ids", async () => {
 		const missingTerminal = createContext("workspace-1");
 		const missingResult = await notificationsRouter
