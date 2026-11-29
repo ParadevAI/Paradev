@@ -8,6 +8,7 @@
 		"./domain-move": "./src/domain-move/index.ts",
 		"./oauth-resource": "./src/oauth-resource/index.ts",
 		"./browser-api-url": "./src/browser-api-url.ts",
+		"./mdx-to-markdown": "./src/mdx-to-markdown/index.ts",
 		"./agent-routines": {
 			"types": "./src/agent-routines.ts",
 			"default": "./src/agent-routines.ts"

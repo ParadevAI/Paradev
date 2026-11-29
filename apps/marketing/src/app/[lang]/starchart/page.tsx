@@ -16,7 +16,11 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import { TrackedLink } from "@/app/[lang]/components/TrackedLink";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { getStarHistory } from "./utils/getStarHistory";
 
@@ -38,12 +42,12 @@ export async function generateMetadata(): Promise<Metadata> {
 		title,
 		description,
 		alternates: localizedAlternates(lang, "/starchart"),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: `${title} | ${BRAND.NAME}`,
 			description,
 			url: localeUrl(lang, "/starchart"),
 			images: ["/og-image.png"],
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: `${title} | ${BRAND.NAME}`,

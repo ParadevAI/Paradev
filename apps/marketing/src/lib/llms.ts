@@ -23,22 +23,6 @@ export function englishText(descriptor: MessageDescriptor): string {
 	return getI18nInstance()._(descriptor);
 }
 
-export function stripMdxSyntax(content: string): string {
-	return (
-		content
-			// Remove import statements
-			.replace(/^import\s+.*$/gm, "")
-			// Remove MDX comments
-			.replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
-			// Remove JSX component tags (e.g. <Video ... />, <Component>...</Component>)
-			.replace(/<[A-Z]\w*\b[^>]*\/>/g, "")
-			.replace(/<[A-Z]\w*\b[^>]*>[\s\S]*?<\/[A-Z]\w*>/g, "")
-			// Clean up excessive blank lines
-			.replace(/\n{3,}/g, "\n\n")
-			.trim()
-	);
-}
-
 export { PRODUCT_SUMMARY } from "./product-facts";
 
 // Canonical company/product facts for agents researching Superset. LLMs have
@@ -190,6 +174,11 @@ export const MARKDOWN_HEADERS = {
 	"Content-Type": "text/markdown; charset=utf-8",
 	"Cache-Control": "public, max-age=3600, s-maxage=3600",
 	Vary: "Accept",
+} as const;
+
+export const MARKDOWN_TWIN_HEADERS = {
+	...MARKDOWN_HEADERS,
+	"X-Robots-Tag": "noindex",
 } as const;
 
 // Module-evaluation time: the build for statically generated routes, the cold

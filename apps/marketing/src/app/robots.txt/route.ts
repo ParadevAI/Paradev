@@ -30,8 +30,9 @@ Allow: /
 # AI assistants, AI search, and AI training crawlers: explicitly welcome
 ${WELCOME_AI_AGENTS.map((agent) => `User-Agent: ${agent}\nAllow: /`).join("\n\n")}
 
-# Content Signals (https://contentsignals.org)
+# Content Signals (https://contentsignals.org) and IETF AI preferences
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Content-Usage: search=y, ai-use=y, train-ai=y
 
 Sitemap: ${baseUrl}/sitemap.xml
 `;
