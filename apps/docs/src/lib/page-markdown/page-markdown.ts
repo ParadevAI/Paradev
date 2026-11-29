@@ -86,6 +86,8 @@ function table(head: [string, string], rows: [string, string][]): string[] {
 	];
 }
 
+const HEADING_ANCHOR = / \[#[^\]\s]+\]$/;
+
 const COMPONENTS: Record<string, MdxComponentRenderer> = {
 	Callout: ({ attributes: { title, type = "info" }, children }) =>
 		quote(
@@ -150,7 +152,16 @@ export function pageMarkdown(processed: string): string {
 		baseUrl: CANONICAL_URLS.DOCS,
 		components: COMPONENTS,
 		resolveExpression,
-		transformProse: (prose) =>
-			prose.replace(/^(#{1,6} .+?) \[#[^\]\s]+\]$/gm, "$1"),
+		transformProse: (prose, lineStart) => {
+			const [first = "", ...rest] = prose.split("\n");
+			return [
+				/^#{1,6} ./.test(`${lineStart}${first}`)
+					? first.replace(HEADING_ANCHOR, "")
+					: first,
+				...rest.map((line) =>
+					/^#{1,6} ./.test(line) ? line.replace(HEADING_ANCHOR, "") : line,
+				),
+			].join("\n");
+		},
 	});
 }

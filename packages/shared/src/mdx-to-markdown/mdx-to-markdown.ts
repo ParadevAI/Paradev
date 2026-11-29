@@ -12,8 +12,12 @@ export interface MdxToMarkdownOptions {
 	baseUrl?: string;
 	/** Returns the text for a `{expression}` in prose. Undefined keeps the source. */
 	resolveExpression?: (source: string) => string | undefined;
-	/** Runs on prose only, never on code. */
-	transformProse?: (prose: string) => string;
+	/**
+	 * Runs on prose only, never on code. `lineStart` is the output already on
+	 * the line where the prose begins, for example a heading marker and its
+	 * inline code.
+	 */
+	transformProse?: (prose: string, lineStart: string) => string;
 }
 
 interface ElementNode {
@@ -314,11 +318,17 @@ export function mdxToMarkdown(
 	const absolute = (href: string | undefined) =>
 		href && baseUrl && /^\/(?!\/)/.test(href) ? `${baseUrl}${href}` : href;
 
-	const renderText = (value: string) => {
-		const prose = transformProse ? transformProse(value) : value;
+	const renderText = (value: string, lineStart: string) => {
+		const prose = transformProse ? transformProse(value, lineStart) : value;
 		return baseUrl ? prose.replace(/\]\(\/(?!\/)/g, `](${baseUrl}/`) : prose;
 	};
 
+	const unwrap = (element: ElementNode) => {
+		const children = render(element.children);
+		return element.source.includes("\n") || children.includes("\n")
+			? dedent(children)
+			: children;
+	};
 	const phrase = (element: ElementNode) => inline(render(element.children));
 	const block = (element: ElementNode) => dedent(render(element.children));
 
@@ -383,7 +393,10 @@ export function mdxToMarkdown(
 				continue;
 			}
 			if (node.type === "text") {
-				output += renderText(node.value);
+				output += renderText(
+					node.value,
+					output.slice(output.lastIndexOf("\n") + 1),
+				);
 				continue;
 			}
 			const component = components[node.name];
@@ -393,10 +406,7 @@ export function mdxToMarkdown(
 						attributes: node.attributes,
 						children: block(node),
 					})
-				: (html[node.name]?.(node) ??
-					(node.source.includes("\n") || render(node.children).includes("\n")
-						? block(node)
-						: render(node.children)));
+				: (html[node.name]?.(node) ?? unwrap(node));
 			const indent = /(?:^|\n)([ \t]*)$/.exec(output)?.[1] ?? "";
 			output += rendered.replace(/\n(?=[^\n])/g, `\n${indent}`);
 		}

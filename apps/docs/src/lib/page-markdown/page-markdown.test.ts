@@ -104,3 +104,13 @@ test("removes heading anchors from prose and keeps them in code", () => {
 		`## Get Help\n\n${example}`,
 	);
 });
+
+test("removes the anchor of a heading that holds inline code", () => {
+	expect(
+		pageMarkdown(
+			"## Use `bun` [#use]\n\nRun `x` [#kept] here.\n\n## `a` and `[#b]` [#c]\n\n## End ` [#d]`",
+		),
+	).toBe(
+		"## Use `bun`\n\nRun `x` [#kept] here.\n\n## `a` and `[#b]`\n\n## End ` [#d]`",
+	);
+});

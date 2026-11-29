@@ -142,3 +142,19 @@ test("applies the prose transform outside code only", () => {
 		}),
 	).toBe("## A\n\n```md\n## B [x]\n```\n\n`[x]`");
 });
+
+test("renders the children of nested unknown wrappers once", () => {
+	let calls = 0;
+	const source = "<A><B><C><D><Leaf /></D></C></B></A>";
+	expect(
+		mdxToMarkdown(source, {
+			components: {
+				Leaf: () => {
+					calls++;
+					return "leaf";
+				},
+			},
+		}),
+	).toBe("leaf");
+	expect(calls).toBe(1);
+});
