@@ -1,5 +1,6 @@
 import { autumnClient, billingUsesAutumn } from "@superset/auth/autumn";
 import {
+	getOrganizationBillingRecipients,
 	paidAutumnPlanId,
 	seatItem,
 	setAutumnSeats,
@@ -22,27 +23,123 @@ import {
 	v2UsersHosts,
 } from "@superset/db/schema";
 import { and, count, eq, ne } from "drizzle-orm";
+import type Stripe from "stripe";
 
 import { settleOrganizationNow } from "../../router/cloud-workspace/meter";
 import { purgePageStorageForUser } from "../page-store";
 import { deletePostHogPerson } from "../posthog-persons";
 
-async function deleteCustomerIfNeverCharged(customerId: string) {
+function isResourceMissing(error: unknown) {
+	return (
+		error instanceof Error &&
+		"code" in error &&
+		error.code === "resource_missing"
+	);
+}
+
+async function ignoreResourceMissing(work: () => Promise<unknown>) {
+	try {
+		await work();
+	} catch (error) {
+		if (!isResourceMissing(error)) throw error;
+	}
+}
+
+async function listPaymentMethods(customerId: string) {
+	const paymentMethods: Stripe.PaymentMethod[] = [];
+	for await (const paymentMethod of stripeClient.customers.listPaymentMethods(
+		customerId,
+		{ limit: 100 },
+	)) {
+		paymentMethods.push(paymentMethod);
+	}
+	return paymentMethods;
+}
+
+async function detachPaymentMethods(paymentMethods: Stripe.PaymentMethod[]) {
+	for (const paymentMethod of paymentMethods) {
+		await ignoreResourceMissing(() =>
+			stripeClient.paymentMethods.detach(paymentMethod.id),
+		);
+	}
+}
+
+async function wasEverCharged(customerId: string) {
 	for await (const charge of stripeClient.charges.list({
 		customer: customerId,
 		limit: 100,
 	})) {
-		if (charge.status === "succeeded") return;
+		if (charge.status === "succeeded") return true;
 	}
-	try {
-		await stripeClient.customers.del(customerId);
-	} catch (error) {
-		const alreadyDeleted =
-			error instanceof Error &&
-			"code" in error &&
-			error.code === "resource_missing";
-		if (!alreadyDeleted) throw error;
+	return false;
+}
+
+async function releaseSoleCustomer(customerId: string) {
+	if (!(await wasEverCharged(customerId))) {
+		await ignoreResourceMissing(() => stripeClient.customers.del(customerId));
+		return;
 	}
+	await ignoreResourceMissing(async () => {
+		await detachPaymentMethods(await listPaymentMethods(customerId));
+		await stripeClient.customers.update(customerId, {
+			email: "",
+			name: "",
+			individual_name: "",
+			phone: "",
+			address: "",
+			shipping: "",
+		});
+	});
+}
+
+async function releaseSharedCustomer({
+	customerId,
+	organizationId,
+	userId,
+	email,
+}: {
+	customerId: string;
+	organizationId: string;
+	userId: string;
+	email: string | null;
+}) {
+	await ignoreResourceMissing(async () => {
+		const defaultsOfTheirSubscriptions = new Set<string>();
+		for await (const subscription of stripeClient.subscriptions.list({
+			customer: customerId,
+			status: "all",
+			limit: 100,
+		})) {
+			const paymentMethod = subscription.default_payment_method;
+			if (subscription.metadata?.userId === userId && paymentMethod) {
+				defaultsOfTheirSubscriptions.add(
+					typeof paymentMethod === "string" ? paymentMethod : paymentMethod.id,
+				);
+			}
+		}
+		const paymentMethods = await listPaymentMethods(customerId);
+		await detachPaymentMethods(
+			paymentMethods.filter(
+				(paymentMethod) =>
+					defaultsOfTheirSubscriptions.has(paymentMethod.id) ||
+					(email !== null &&
+						paymentMethod.billing_details.email?.toLowerCase() === email),
+			),
+		);
+
+		const customer = await stripeClient.customers.retrieve(customerId);
+		if (customer.deleted || email === null) return;
+		if (customer.email?.toLowerCase() !== email) return;
+		const recipients = await getOrganizationBillingRecipients(organizationId);
+		const nextRecipient = recipients
+			.filter((recipient) => recipient.id !== userId)
+			.sort(
+				(a, b) => Number(b.role === "owner") - Number(a.role === "owner"),
+			)[0];
+		await stripeClient.customers.update(customerId, {
+			email: nextRecipient?.email ?? "",
+		});
+	});
 }
 
 /** Hard purge — the terminal step of account deletion (grace period is
@@ -52,13 +149,25 @@ async function deleteCustomerIfNeverCharged(customerId: string) {
  * events. Sole-member orgs go too, with their Stripe subscriptions cancelled
  * first since raw org deletes bypass beforeDeleteOrganization, and their
  * Stripe customer deleted unless it was ever successfully charged (refunded
- * charges count): a paid customer and all its billing history are kept.
- * Shared orgs keep their customer and get their seat quantity decremented
- * here because the member-row FK cascade never fires afterRemoveMember. All
- * external deletions run before the tombstone transaction and treat an
- * already-deleted person or customer as done, so a purge that fails partway
- * is safe to re-run. Deliberately silent — no removal or billing emails. */
+ * charges count). A charged customer is kept with its invoices and charges,
+ * but loses every payment method and its email, name, phone and address.
+ * Shared orgs keep their customer and subscription and get their seat
+ * quantity decremented here because the member-row FK cascade never fires
+ * afterRemoveMember. The person's payment methods are detached from a shared
+ * customer: those whose billing email is theirs, and the defaults of
+ * subscriptions they started. A customer email that is theirs moves to a
+ * remaining billing recipient, an owner first, or is cleared. All external
+ * work runs before the tombstone transaction, which rewrites the email this
+ * matching needs, and treats an already-deleted person, customer or payment
+ * method as done, so a purge that fails partway is safe to re-run.
+ * Deliberately silent — no removal or billing emails. */
 export async function purgeAccount(userId: string): Promise<void> {
+	const user = await db.query.users.findFirst({
+		where: eq(users.id, userId),
+		columns: { email: true },
+	});
+	const email = user?.email.toLowerCase() ?? null;
+
 	await deletePostHogPerson(userId);
 	await purgePageStorageForUser(userId);
 
@@ -76,6 +185,10 @@ export async function purgeAccount(userId: string): Promise<void> {
 				),
 			);
 		const remainingSeats = otherMembers?.value ?? 0;
+		const organization = await db.query.organizations.findFirst({
+			where: eq(organizations.id, membership.organizationId),
+			columns: { id: true, stripeCustomerId: true },
+		});
 
 		if (remainingSeats > 0) {
 			const subscription = await db.query.subscriptions.findFirst({
@@ -108,13 +221,17 @@ export async function purgeAccount(userId: string): Promise<void> {
 					}
 				}
 			}
+			if (organization?.stripeCustomerId) {
+				await releaseSharedCustomer({
+					customerId: organization.stripeCustomerId,
+					organizationId: membership.organizationId,
+					userId,
+					email,
+				});
+			}
 			continue;
 		}
 
-		const organization = await db.query.organizations.findFirst({
-			where: eq(organizations.id, membership.organizationId),
-			columns: { id: true, stripeCustomerId: true },
-		});
 		await settleOrganizationNow(membership.organizationId).catch((error) =>
 			console.error(
 				`[account-purge] final box usage of ${membership.organizationId} not settled`,
@@ -142,7 +259,7 @@ export async function purgeAccount(userId: string): Promise<void> {
 					prorate: true,
 				});
 			}
-			await deleteCustomerIfNeverCharged(organization.stripeCustomerId);
+			await releaseSoleCustomer(organization.stripeCustomerId);
 		}
 		await db
 			.delete(organizations)

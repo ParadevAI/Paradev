@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import * as billing from "@superset/auth/billing";
 import { stripeClient } from "@superset/auth/stripe";
 import { db, dbWs } from "@superset/db/client";
 import type { SQL } from "drizzle-orm";
@@ -19,9 +20,21 @@ interface FakeCustomer {
 	deleted: boolean;
 	activeSubscriptionIds: string[];
 	charges: Array<{ status: string; refunded?: boolean }>;
+	email?: string;
+	paymentMethods?: Array<{
+		id: string;
+		email: string | null;
+		alreadyDetached?: boolean;
+	}>;
+	subscriptions?: Array<{
+		id: string;
+		userId: string;
+		defaultPaymentMethod: string | null;
+	}>;
 }
 
 const USER_ID = "user-1";
+const USER_EMAIL = "Person@Example.com";
 
 let organizations: FakeOrganization[] = [];
 let customers: Map<string, FakeCustomer>;
@@ -30,6 +43,7 @@ let posthogResponse: () => Response;
 let posthogRequests: Array<{ url: string; init: RequestInit }> = [];
 let failCustomerDelete: Error | null = null;
 let failPageStoragePurge: Error | null = null;
+let billingRecipients: Array<{ id: string; email: string; role: string }> = [];
 
 const dialect = new PgDialect();
 const firstParam = (condition: SQL) =>
@@ -44,6 +58,19 @@ const customerById = (id: string) => {
 	if (!customer) throw new Error(`no fake customer ${id}`);
 	return customer;
 };
+const missing = (message: string) =>
+	Object.assign(new Error(message), { code: "resource_missing" });
+const liveCustomerById = (id: string) => {
+	const customer = customerById(id);
+	if (customer.deleted) throw missing(`No such customer: '${id}'`);
+	return customer;
+};
+const pages = <T>(items: T[]) => ({
+	data: items,
+	async *[Symbol.asyncIterator]() {
+		yield* items;
+	},
+});
 
 setTestEnv({
 	POSTHOG_API_HOST: "https://posthog.test",
@@ -66,6 +93,12 @@ stub(db.query.members, {
 		organizations
 			.filter((org) => org.memberIds.includes(USER_ID))
 			.map((org) => ({ organizationId: org.id, userId: USER_ID })),
+});
+stub(db.query.users, {
+	findFirst: async () => ({ email: USER_EMAIL }),
+});
+stub(billing, {
+	getOrganizationBillingRecipients: async () => billingRecipients,
 });
 stub(db.query.subscriptions, {
 	findFirst: async ({ where }: { where: SQL }) => {
@@ -121,11 +154,19 @@ stub(stripeClient.subscriptions, {
 	) => {
 		log.push(`subscription.update ${id} ${params.items[0]?.quantity}`);
 	},
-	list: async ({ customer }: { customer: string }) => ({
-		data: customerById(customer).activeSubscriptionIds.map((id) => ({
-			id,
-		})),
-	}),
+	list: ({ customer, status }: { customer: string; status: string }) => {
+		const fake = customerById(customer);
+		if (status === "active") {
+			return pages(fake.activeSubscriptionIds.map((id) => ({ id })));
+		}
+		return pages(
+			(fake.subscriptions ?? []).map((subscription) => ({
+				id: subscription.id,
+				metadata: { userId: subscription.userId },
+				default_payment_method: subscription.defaultPaymentMethod,
+			})),
+		);
+	},
 	cancel: async (id: string) => {
 		log.push(`subscription.cancel ${id}`);
 	},
@@ -151,6 +192,37 @@ stub(stripeClient.customers, {
 		customer.deleted = true;
 		log.push(`customer.delete ${id}`);
 	},
+	retrieve: async (id: string) => {
+		const customer = customerById(id);
+		if (customer.deleted) return { id, deleted: true };
+		return { id, email: customer.email ?? null };
+	},
+	update: async (id: string, params: Record<string, string>) => {
+		const customer = liveCustomerById(id);
+		if ("email" in params) customer.email = params.email;
+		log.push(`customer.update ${id} ${JSON.stringify(params)}`);
+	},
+	listPaymentMethods: (id: string) => {
+		const customer = liveCustomerById(id);
+		return pages(
+			(customer.paymentMethods ?? []).map(({ id, email }) => ({
+				id,
+				billing_details: { email },
+			})),
+		);
+	},
+});
+stub(stripeClient.paymentMethods, {
+	detach: async (id: string) => {
+		const paymentMethod = [...customers.values()]
+			.flatMap((customer) => customer.paymentMethods ?? [])
+			.find((candidate) => candidate.id === id);
+		if (!paymentMethod || paymentMethod.alreadyDetached) {
+			throw missing(`No such PaymentMethod: '${id}'`);
+		}
+		paymentMethod.alreadyDetached = true;
+		log.push(`payment-method.detach ${id}`);
+	},
 });
 
 const { purgeAccount } = await import("./purgeAccount");
@@ -166,6 +238,7 @@ describe("purgeAccount", () => {
 		posthogRequests = [];
 		failCustomerDelete = null;
 		failPageStoragePurge = null;
+		billingRecipients = [];
 		posthogResponse = () =>
 			Response.json(
 				{ persons_found: 1, persons_deleted: 1, deletion_errors: [] },
@@ -219,7 +292,7 @@ describe("purgeAccount", () => {
 		]);
 	});
 
-	test("keeps a customer that was ever successfully charged, even if refunded", async () => {
+	test("keeps a customer that was ever charged, even if refunded, without its payment methods or contact details", async () => {
 		organizations = [
 			{ id: "org-paid", memberIds: [USER_ID], stripeCustomerId: "cus_paid" },
 		];
@@ -227,6 +300,11 @@ describe("purgeAccount", () => {
 			deleted: false,
 			activeSubscriptionIds: [],
 			charges: [{ status: "failed" }, { status: "succeeded", refunded: true }],
+			email: USER_EMAIL,
+			paymentMethods: [
+				{ id: "pm_card", email: USER_EMAIL },
+				{ id: "pm_other", email: null },
+			],
 		});
 
 		await purge();
@@ -237,6 +315,16 @@ describe("purgeAccount", () => {
 			`page-storage.purge ${USER_ID}`,
 			"settle org-paid",
 			"charges.list cus_paid",
+			"payment-method.detach pm_card",
+			"payment-method.detach pm_other",
+			`customer.update cus_paid ${JSON.stringify({
+				email: "",
+				name: "",
+				individual_name: "",
+				phone: "",
+				address: "",
+				shipping: "",
+			})}`,
 			"organization.delete org-paid",
 			"tombstone",
 		]);
@@ -251,6 +339,12 @@ describe("purgeAccount", () => {
 				subscription: { stripeSubscriptionId: "sub_shared", plan: "pro" },
 			},
 		];
+		customers.set("cus_shared", {
+			deleted: false,
+			activeSubscriptionIds: ["sub_shared"],
+			charges: [],
+			email: "billing@example.com",
+		});
 
 		await purge();
 
@@ -258,6 +352,130 @@ describe("purgeAccount", () => {
 			"posthog.delete",
 			`page-storage.purge ${USER_ID}`,
 			"subscription.update sub_shared 1",
+			"tombstone",
+		]);
+	});
+
+	test("detaches only the departing person's payment methods from a shared customer", async () => {
+		organizations = [
+			{
+				id: "org-shared",
+				memberIds: [USER_ID, "user-2"],
+				stripeCustomerId: "cus_shared",
+			},
+		];
+		customers.set("cus_shared", {
+			deleted: false,
+			activeSubscriptionIds: ["sub_theirs"],
+			charges: [{ status: "succeeded" }],
+			email: "billing@example.com",
+			paymentMethods: [
+				{ id: "pm_their_email", email: "person@example.COM" },
+				{ id: "pm_their_subscription", email: null },
+				{ id: "pm_colleague", email: "colleague@example.com" },
+				{ id: "pm_colleague_subscription", email: null },
+			],
+			subscriptions: [
+				{
+					id: "sub_theirs",
+					userId: USER_ID,
+					defaultPaymentMethod: "pm_their_subscription",
+				},
+				{
+					id: "sub_colleague",
+					userId: "user-2",
+					defaultPaymentMethod: "pm_colleague_subscription",
+				},
+			],
+		});
+
+		await purge();
+
+		expect(log).toEqual([
+			"posthog.delete",
+			`page-storage.purge ${USER_ID}`,
+			"payment-method.detach pm_their_email",
+			"payment-method.detach pm_their_subscription",
+			"tombstone",
+		]);
+	});
+
+	test("moves a shared customer's email from the departing person to a remaining owner", async () => {
+		organizations = [
+			{
+				id: "org-shared",
+				memberIds: [USER_ID, "user-2", "user-3"],
+				stripeCustomerId: "cus_shared",
+			},
+		];
+		customers.set("cus_shared", {
+			deleted: false,
+			activeSubscriptionIds: [],
+			charges: [],
+			email: "person@example.com",
+		});
+		billingRecipients = [
+			{ id: USER_ID, email: USER_EMAIL, role: "owner" },
+			{ id: "user-2", email: "admin@example.com", role: "admin" },
+			{ id: "user-3", email: "owner@example.com", role: "owner" },
+		];
+
+		await purge();
+
+		expect(customerById("cus_shared").email).toBe("owner@example.com");
+	});
+
+	test("clears a shared customer's email when no other billing recipient remains", async () => {
+		organizations = [
+			{
+				id: "org-shared",
+				memberIds: [USER_ID, "user-2"],
+				stripeCustomerId: "cus_shared",
+			},
+		];
+		customers.set("cus_shared", {
+			deleted: false,
+			activeSubscriptionIds: [],
+			charges: [],
+			email: USER_EMAIL,
+		});
+		billingRecipients = [{ id: USER_ID, email: USER_EMAIL, role: "owner" }];
+
+		await purge();
+
+		expect(customerById("cus_shared").email).toBe("");
+	});
+
+	test("re-running after payment methods were detached or the kept customer deleted completes the purge", async () => {
+		organizations = [
+			{
+				id: "org-shared",
+				memberIds: [USER_ID, "user-2"],
+				stripeCustomerId: "cus_shared",
+			},
+			{ id: "org-paid", memberIds: [USER_ID], stripeCustomerId: "cus_paid" },
+		];
+		customers.set("cus_shared", {
+			deleted: false,
+			activeSubscriptionIds: [],
+			charges: [],
+			paymentMethods: [
+				{ id: "pm_theirs", email: USER_EMAIL, alreadyDetached: true },
+			],
+		});
+		customers.set("cus_paid", {
+			deleted: true,
+			activeSubscriptionIds: [],
+			charges: [{ status: "succeeded" }],
+		});
+		await purge();
+
+		expect(log).toEqual([
+			"posthog.delete",
+			`page-storage.purge ${USER_ID}`,
+			"settle org-paid",
+			"charges.list cus_paid",
+			"organization.delete org-paid",
 			"tombstone",
 		]);
 	});
