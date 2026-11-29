@@ -158,17 +158,23 @@ Skills land in `~/.agents/skills` (what Codex, Cursor, OpenCode, Gemini CLI, Vib
 natively) and are mirrored into `~/.claude/skills` as a plugin directory, because Claude does not
 read the shared convention.
 
-Claude gets two plugin directories with the same skills: `~/.claude/skills/paradev` (skills answer
-to `paradev:<skill>`) and `~/.claude/skills/superset`, the old name, which saved prompts, automations
-and released builds still use. The `superset` copy keeps each skill's body, but its description only
-tells the model to use the `paradev:` name. Composers fold `superset:<x>` into
-`paradev:<x>` as an alias (`foldLegacyPluginCommands` in `@superset/shared/slash-commands`). Do not
-remove the `superset` directory: builds from before the rename provision only it and reap
-`paradev`, so `superset:` is the one name that resolves on every build. If the user owns a
-`paradev` directory, `superset` stays the full plugin. The `~/.agents/skills/superset-<skill>` names
-did not change; the source directory is now `plugins/paradev/`. Its folder name no longer
-matches its manifest name (`superset`), so code that finds a shipped plugin by
-`join(root, plugin.name)`, such as `sandbox-plugins.ts`, does not find it.
+Claude gets one plugin directory, `~/.claude/skills/paradev`, whose skills answer to
+`paradev:<skill>`. The source directory is `plugins/paradev/`. Its folder name no longer matches its
+manifest name (`superset`), so code that finds a shipped plugin by `join(root, plugin.name)`, such as
+`sandbox-plugins.ts`, does not find it.
+
+Other agents get each bundled skill as `~/.agents/skills/paradev-<skill>`, marked
+`<!-- paradev-managed-skill v1 -->`, and the in-app commands under `~/.agents/commands/paradev/`.
+`~/.claude/skills/superset`, `~/.agents/skills/superset-<skill>` and `~/.agents/commands/superset/`
+are not in the desired set, so the reaper removes the managed copies there and leaves files without
+the marker alone. A disable applies whether the key is the bare skill name, `superset/<skill>` or
+`paradev/<skill>`. Composers give each `paradev:<x>` and `$paradev-<x>` entry its `superset:<x>` and
+`$superset-<x>` name as an alias (`foldLegacyPluginCommands` in `@superset/shared/slash-commands`).
+
+One entry is renamed rather than only prefixed: the `superset-automation` command is
+`paradev:paradev-automation` (`RENAMED_PLUGIN_ENTRIES` in `@superset/shared/slash-commands`, which
+the composers' fold also reads). The source file keeps its old name while the GitHub marketplace
+still installs the plugin as `superset`.
 
 Plugin MCP servers are also synced to Claude's `~/.claude.json`, Codex's
 `~/.codex/config.toml`, and pdev's `~/.paradev/agent/mcp.json`. pdev honors
