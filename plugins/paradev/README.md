@@ -4,6 +4,10 @@ Paradev (formerly Superset) runs coding agents in parallel, each in its own work
 plugin lets Claude drive Paradev for you: create workspaces, start and monitor agents, manage
 tasks, schedule automations, publish pages, and lay out panes in the desktop app.
 
+The source is [`plugins/paradev`](https://github.com/paradevai/paradev/tree/main/plugins/paradev)
+in paradevai/paradev. [paradevai/skills](https://github.com/paradevai/skills) is a generated copy,
+so send changes to paradevai/paradev.
+
 ## Sign in
 
 The skills need the `paradev` CLI on your `PATH`. `superset` is an alias for the same binary.

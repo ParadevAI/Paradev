@@ -163,6 +163,11 @@ Claude gets one plugin directory, `~/.claude/skills/paradev`, whose skills answe
 manifest name (`superset`), so code that finds a shipped plugin by `join(root, plugin.name)`, such as
 `sandbox-plugins.ts`, does not find it.
 
+[paradevai/skills](https://github.com/paradevai/skills) is a generated copy of `plugins/paradev/`,
+plus the files in `scripts/skills-repo/`. `.github/workflows/publish-skills-repo.yml` renders it with
+`scripts/render-skills-repo.ts` on every change on main and tags it `v<version>`. Do not edit that
+repository by hand.
+
 Other agents get each bundled skill as `~/.agents/skills/paradev-<skill>`, marked
 `<!-- paradev-managed-skill v1 -->`, and the in-app commands under `~/.agents/commands/paradev/`.
 `~/.claude/skills/superset`, `~/.agents/skills/superset-<skill>` and `~/.agents/commands/superset/`
