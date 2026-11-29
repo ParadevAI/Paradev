@@ -358,8 +358,6 @@ async function provisionClaudePlugin(
 		);
 		writeFileIfChanged(sentinel, `${MANAGED_SKILL_MARKER}\n`, 0o644);
 	}
-	// skills/ holds only the plugin dir; anything else marker-bearing there is stale.
-	await reapStaleSkillDirs(skillsRoot, new Set([CLAUDE_PLUGIN_NAME]));
 }
 
 function agentsSkillMarker(sourceName: string): string {
@@ -417,6 +415,14 @@ async function copyBundledExtras(
 		const target = path.join(targetDir, file);
 		await mkdir(path.dirname(target), { recursive: true });
 		await copyFile(path.join(sourceDir, file), target);
+	}
+}
+
+function isSameDir(a: string, b: string): boolean {
+	try {
+		return fs.realpathSync(a) === fs.realpathSync(b);
+	} catch {
+		return false;
 	}
 }
 
@@ -495,7 +501,10 @@ async function provisionManagedSkills(
 		return;
 	}
 
+	const claudeDir = path.join(homeDir, ".claude");
+	const claudeSkillsRoot = path.join(claudeDir, "skills");
 	const agentsSkillsRoot = path.join(homeDir, ".agents", "skills");
+	const sharedSkillsRoot = isSameDir(claudeSkillsRoot, agentsSkillsRoot);
 	const commandsRoot = path.join(homeDir, ".agents", "commands");
 	const commandsDir = path.join(commandsRoot, MANAGED_COMMAND_NAMESPACE);
 	const legacyCommandsDir = path.join(
@@ -517,10 +526,14 @@ async function provisionManagedSkills(
 	try {
 		await provisionClaudePlugin(
 			bundledPluginDir,
-			path.join(homeDir, ".claude"),
+			claudeDir,
 			disabledSkills,
 			pluginSources,
 		);
+		// skills/ holds only the plugin dir; anything else marker-bearing there is stale.
+		if (!sharedSkillsRoot) {
+			await reapStaleSkillDirs(claudeSkillsRoot, new Set([CLAUDE_PLUGIN_NAME]));
+		}
 	} catch (error) {
 		console.warn("[agent-setup] Failed to provision Claude plugin:", error);
 	}
@@ -620,7 +633,12 @@ async function provisionManagedSkills(
 	}
 
 	try {
-		await reapStaleSkillDirs(agentsSkillsRoot, desiredAgentsDirs);
+		await reapStaleSkillDirs(
+			agentsSkillsRoot,
+			sharedSkillsRoot
+				? new Set([...desiredAgentsDirs, CLAUDE_PLUGIN_NAME])
+				: desiredAgentsDirs,
+		);
 		await reapStaleCommands(commandsDir, desiredCommandFiles);
 		await reapStaleCommands(legacyCommandsDir, new Set());
 	} catch (error) {
@@ -663,5 +681,9 @@ export async function provisionManagedClaudePluginAt(
 		claudeDir,
 		new Set(options.disabledSkills ?? []),
 		resolvePluginSources(installed),
+	);
+	await reapStaleSkillDirs(
+		path.join(claudeDir, "skills"),
+		new Set([CLAUDE_PLUGIN_NAME]),
 	);
 }
