@@ -492,6 +492,11 @@ export class TerminalAgentStore extends EventEmitter {
 			if (binding.workspaceId !== workspaceId) continue;
 			if (onlyTerminalId !== undefined && terminalId !== onlyTerminalId)
 				continue;
+			if (this.persistence?.getEnded?.(terminalId)) {
+				this.byTerminal.delete(terminalId);
+				this.subagentsByTerminal.delete(terminalId);
+				continue;
+			}
 			if (this.clearSubagentPermissionWaits(terminalId)) changed = true;
 			if (binding.lastEventType === "Stop") continue;
 			const next: TerminalAgentBinding = { ...binding, lastEventType: "Stop" };
