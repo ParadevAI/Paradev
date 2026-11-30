@@ -4,6 +4,7 @@ import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
 import { draftText } from "@superset/chat-ui/PromptInput";
 import { errorMessage } from "@superset/i18n/errors";
 import {
+	findModelLevel,
 	getAgentEffortSupport,
 	getAgentEfforts,
 	getAgentModelSupport,
@@ -614,8 +615,17 @@ export function NewWorkspaceScreen({
 		: undefined;
 	const { selectedEffort, setSelectedEffort } = useAgentEffortPreference(
 		EFFORT_STORAGE_KEY,
-		effortSupport ? selectedPresetId : null,
+		effortSupport || catalogEfforts?.length ? selectedPresetId : null,
+		catalogEfforts?.map((effort) => effort.id),
 	);
+	const catalogModels = catalogs[selectedAgent]?.models;
+	useEffect(() => {
+		if (!selectedModel || !catalogModels) return;
+		const level = findModelLevel(catalogModels, selectedModel);
+		if (!level) return;
+		setSelectedModel(level.model.id);
+		setSelectedEffort(level.effort.id);
+	}, [catalogModels, selectedModel, setSelectedModel, setSelectedEffort]);
 	// Codex's top effort is missing on its Luna models and cursor-agent
 	// has a ladder for only some models, so the offered list follows the model
 	// picker and the control disappears when there is nothing to offer. A

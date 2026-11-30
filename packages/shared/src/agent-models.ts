@@ -1,4 +1,6 @@
 export * from "./model-catalog";
+
+import type { CatalogEffort } from "./model-catalog";
 /**
  * Bundled per-agent model, effort, and launch-mode fallbacks for the
  * workspace-create pickers.
@@ -783,29 +785,24 @@ export function getAgentModeSupport(
  * Efforts the given preset offers for `model` — the full curated list minus
  * any option the selected model rejects. An unset model (or an id outside the
  * curated catalog, which `buildAgentModelArgs` drops so the launch runs the
- * agent's own default) keeps the full list, as does a model an agent with an
- * effort flag listed itself. Presets whose effort is a sibling model id
- * (`modelVariants`) offer only that model's ladder, and nothing when the model
- * is unset or has no ladder.
+ * agent's own default) keeps the full list. Presets whose effort is a sibling
+ * model id (`modelVariants`) offer only that model's ladder, and nothing when
+ * the model is unset or has no ladder. `reported` (the levels the agent listed
+ * for this model itself) replaces the bundled table when present.
  */
 export function getAgentEfforts(
 	presetId: string,
 	model?: string,
+	reported?: readonly CatalogEffort[],
 ): AgentEffortOption[] {
 	const support = getAgentEffortSupport(presetId);
 	if (!support) return [];
+	if (reported?.length) return reported.map(({ id, label }) => ({ id, label }));
 	const selected = getAgentModelSupport(presetId)?.models.some(
 		(option) => option.id === model,
 	)
 		? model
 		: undefined;
-	if (
-		model &&
-		!selected &&
-		support.effortFlag &&
-		isLaunchableAgentModel(presetId, model)
-	)
-		return [...support.efforts];
 	if (support.requiresModel && !selected) return [];
 	if (support.modelVariants) {
 		const variants = selected ? support.modelVariants[selected] : undefined;
@@ -829,11 +826,13 @@ export function buildAgentEffortArgs(
 	presetId: string,
 	effort: string | undefined,
 	model?: string,
+	reported?: readonly CatalogEffort[],
 ): string[] {
 	if (!effort) return [];
 	const support = getAgentEffortSupport(presetId);
 	if (!support?.effortFlag) return [];
-	const efforts = getAgentEfforts(presetId, model);
+	if (reported?.find((option) => option.id === effort)?.model) return [];
+	const efforts = getAgentEfforts(presetId, model, reported);
 	if (!efforts.some((option) => option.id === effort)) return [];
 	return [support.effortFlag, `${support.effortValuePrefix ?? ""}${effort}`];
 }
@@ -930,14 +929,17 @@ export function buildAgentModelArgs(
 	presetId: string,
 	model: string | undefined,
 	effort?: string,
+	reported?: readonly CatalogEffort[],
 ): string[] {
 	if (!model) return [];
 	const support = getAgentModelSupport(presetId);
 	if (!support?.modelFlag) return [];
 	if (!isLaunchableAgentModel(presetId, model)) return [];
-	const variant = effort
-		? getAgentEffortSupport(presetId)?.modelVariants?.[model]?.[effort]
-		: undefined;
+	const variant = !effort
+		? undefined
+		: reported?.length
+			? reported.find((option) => option.id === effort)?.model
+			: getAgentEffortSupport(presetId)?.modelVariants?.[model]?.[effort];
 	return [support.modelFlag, variant ?? model];
 }
 

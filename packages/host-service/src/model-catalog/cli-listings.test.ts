@@ -26,6 +26,7 @@ test("Cursor level ids fold into one model per family, each level its own launch
 			label: "Codex 5.3",
 			efforts: [
 				{ id: "low", label: "Low", model: "gpt-5.3-codex-low" },
+				{ id: "medium", label: "Medium", model: "gpt-5.3-codex" },
 				{ id: "xhigh", label: "xHigh", model: "gpt-5.3-codex-xhigh" },
 			],
 		},

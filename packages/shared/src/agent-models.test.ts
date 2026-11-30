@@ -483,12 +483,20 @@ describe("getAgentEfforts", () => {
 		);
 	});
 
-	it("passes an effort on a model agy listed itself", () => {
-		expect(buildAgentEffortArgs("agy", "medium", "gemini-5-pro")).toEqual([
+	it("takes the levels an agent reported for a model over the bundled table", () => {
+		const agy = [{ id: "medium", label: "Medium" }];
+		expect(getAgentEfforts("agy", "gpt-oss-120b")).toEqual([]);
+		expect(buildAgentEffortArgs("agy", "medium", "gpt-oss-120b", agy)).toEqual([
 			"--effort",
 			"medium",
 		]);
-		expect(getAgentEfforts("cursor-agent", "gemini-4-neon-high")).toEqual([]);
+		expect(buildAgentEffortArgs("agy", "high", "gpt-oss-120b", agy)).toEqual(
+			[],
+		);
+		const cursor = [{ id: "high", label: "High", model: "gemini-4-neon-high" }];
+		expect(
+			buildAgentModelArgs("cursor-agent", "gemini-4-neon-low", "high", cursor),
+		).toEqual(["--model", "gemini-4-neon-high"]);
 	});
 
 	it("offers Gemini 4 Carbon and Hydrogen in agy, with xhigh only on Hydrogen", () => {

@@ -38,6 +38,7 @@ import { CLI_MODEL_PARSERS } from "./cli-listings";
 import { discoverCodexModels } from "./codex";
 import { abortable, DISCOVERY_DEADLINE_MS, NoModelListing } from "./discovery";
 import { enrichModels, refreshModelMetadata } from "./metadata";
+import { hasTerminalCatalog, recordTerminalCatalog } from "./reported";
 
 const execFileAsync = promisify(execFile);
 const caches = new WeakMap<HostDb, ModelCatalogCache>();
@@ -278,6 +279,8 @@ export async function discoverAgentModels(
 				return bundledCatalog(ctx.presetId);
 			}
 		});
+		if (input.surface === "terminal")
+			recordTerminalCatalog(db, ctx.config.id, catalog);
 		return { ...catalog, models: enrichModels(catalog.models, ctx.presetId) };
 	} catch (error) {
 		console.warn("[model-discovery] failed", {
@@ -287,4 +290,33 @@ export async function discoverAgentModels(
 		});
 		return bundledCatalog(presetId);
 	}
+}
+
+/** Ask a CLI-listing agent for its models before a launch picks an effort, so validation sees its levels. */
+export async function primeLaunchCatalog(
+	db: HostDb,
+	launch: {
+		agent: string;
+		effort?: string;
+		surface?: "chat" | "terminal";
+		workspaceId?: string;
+		projectId?: string;
+	},
+): Promise<void> {
+	if (!launch.effort) return;
+	const config = resolveHostAgentConfig(db, launch.agent);
+	if (!config || hasTerminalCatalog(db, config.id)) return;
+	if (
+		launch.surface === "chat" &&
+		acpHarnessForPreset(chatLaunchPresetId(config))
+	)
+		return;
+	const presetId = resolveAgentLaunchPresetId(config.presetId, config.command);
+	if (getAgentModelListing(presetId)?.via !== "cli") return;
+	await discoverAgentModels(db, {
+		agent: launch.agent,
+		surface: "terminal",
+		workspaceId: launch.workspaceId,
+		projectId: launch.projectId,
+	});
 }

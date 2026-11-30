@@ -4,6 +4,7 @@ import {
 	type AgentModelOption,
 	type CatalogModel,
 	filterModelCatalog,
+	findModelLevel,
 	getAgentEfforts,
 	getAgentModelSupport,
 	resolveAgentLaunchPresetId,
@@ -65,20 +66,27 @@ export function resolveAgentLaunchPreferences(
 				selectedId: modelByAgent[presetId],
 			})
 		: getAgentModelSupport(presetId)?.models;
+	const remembered = modelByAgent[presetId];
+	const level = remembered
+		? findModelLevel(discoveredModels ?? [], remembered)
+		: undefined;
 	const model =
-		models?.find((option) => option.id === modelByAgent[presetId]) ??
-		(modelByAgent[presetId] && !settled
-			? { id: modelByAgent[presetId], label: modelByAgent[presetId] }
-			: null);
-	const efforts =
-		model &&
-		!getAgentModelSupport(presetId)?.models.some(
-			(entry) => entry.id === model.id,
-		)
+		level?.model ??
+		models?.find((option) => option.id === remembered) ??
+		(remembered && !settled ? { id: remembered, label: remembered } : null);
+	const catalogEfforts = discoveredModels?.find(
+		(entry) => entry.id === model?.id,
+	)?.efforts;
+	const efforts = catalogEfforts?.length
+		? catalogEfforts
+		: model &&
+				!getAgentModelSupport(presetId)?.models.some(
+					(entry) => entry.id === model.id,
+				)
 			? []
 			: getAgentEfforts(presetId, model?.id);
-	const effort =
-		efforts.find((option) => option.id === effortByAgent[presetId]) ?? null;
+	const effortId = level?.effort.id ?? effortByAgent[presetId];
+	const effort = efforts.find((option) => option.id === effortId) ?? null;
 	return { models, efforts, model, effort };
 }
 

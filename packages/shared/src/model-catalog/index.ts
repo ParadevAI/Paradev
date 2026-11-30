@@ -114,3 +114,16 @@ export function uniqueModels(models: readonly CatalogModel[]): CatalogModel[] {
 		return true;
 	});
 }
+
+/** The family and level a per-level model id belongs to, when the catalog folds it into one. */
+export function findModelLevel(
+	models: readonly CatalogModel[],
+	id: string,
+): { model: CatalogModel; effort: CatalogEffort } | undefined {
+	if (models.some((model) => model.id === id)) return undefined;
+	for (const model of models) {
+		const effort = model.efforts?.find((option) => option.model === id);
+		if (effort) return { model, effort };
+	}
+	return undefined;
+}

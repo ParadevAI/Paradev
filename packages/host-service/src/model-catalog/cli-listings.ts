@@ -11,19 +11,26 @@ import {
 } from "@superset/shared/agent-models";
 
 const LEVELS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
-const LEVEL_WORD =
-	/\s+(?:None|Minimal|Low|Medium|High|Extra High|XHigh|Max)(?=\s|$)/g;
+const LEVEL_ALIASES: Record<string, string> = { "extra-high": "xhigh" };
+const LEVEL_TOKENS = [...LEVELS, ...Object.keys(LEVEL_ALIASES)].join("|");
+const LEVEL_WORD = new RegExp(
+	`\\s+(?:${LEVEL_TOKENS.replaceAll("-", " ")})(?=\\s|$)`,
+	"gi",
+);
+const CURSOR_LEVEL_ID = new RegExp(
+	`^(.+?)-(${LEVEL_TOKENS})((?:-thinking)?(?:-fast)?)$`,
+);
 
 type Listed = { id: string; label: string; family: string; level?: string };
 
 function levelOf(token: string | undefined): string | undefined {
-	const level = token === "extra-high" ? "xhigh" : token;
+	const level = token && (LEVEL_ALIASES[token] ?? token);
 	return level && LEVELS.includes(level) ? level : undefined;
 }
 
 function lines(output: string): string[] {
 	return stripVTControlCharacters(output)
-		.replace(/​/g, "")
+		.replace(/\u200b/g, "")
 		.split(/\r?\n/)
 		.map((line) => line.trim());
 }
@@ -58,6 +65,17 @@ function effortsOf(
 	return efforts.length ? { efforts } : {};
 }
 
+function bundledLevel(id: string): string | undefined {
+	const ladders = Object.values(
+		getAgentEffortSupport("cursor-agent")?.modelVariants ?? {},
+	);
+	for (const ladder of ladders) {
+		const level = Object.entries(ladder).find(([, model]) => model === id)?.[0];
+		if (level) return level;
+	}
+	return undefined;
+}
+
 /** cursor-agent lists one model id per effort level, and launches that id. */
 export function parseCursorModels(output: string): CatalogModel[] {
 	const bundled = getAgentModelSupport("cursor-agent")?.models ?? [];
@@ -68,17 +86,14 @@ export function parseCursorModels(output: string): CatalogModel[] {
 		const label = (match[2] ?? id)
 			.replace(/\s+\((?:current|default)(?:, (?:current|default))*\)$/, "")
 			.replace(/\s+/g, " ");
-		const parts =
-			/^(.+?)-(none|minimal|low|medium|high|xhigh|extra-high|max)((?:-thinking)?(?:-fast)?)$/.exec(
-				id,
-			);
+		const parts = CURSOR_LEVEL_ID.exec(id);
 		const level = levelOf(parts?.[2]);
 		return [
 			{
 				id,
 				label,
 				family: level ? `${parts?.[1]}${parts?.[3] ?? ""}` : id,
-				level,
+				level: level ?? bundledLevel(id),
 			},
 		];
 	});
