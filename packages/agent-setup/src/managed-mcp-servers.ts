@@ -9,6 +9,7 @@ import {
 } from "@superset/shared/plugins";
 import { writeFileIfChanged } from "./agent-wrappers-common";
 import {
+	envForHome,
 	resolveAmbientClaudeStatePath,
 	resolveAmbientCodexHome,
 } from "./ambient-config-dirs";
@@ -51,16 +52,12 @@ export interface SyncManagedMcpServersOptions {
 	env?: NodeJS.ProcessEnv;
 }
 
-function resolveEnv(options: SyncManagedMcpServersOptions): NodeJS.ProcessEnv {
-	return options.env ?? (options.homeDir ? {} : process.env);
-}
-
 export function getClaudeMcpConfigPath(
 	options: SyncManagedMcpServersOptions = {},
 ): string {
 	return resolveAmbientClaudeStatePath(
 		options.homeDir ?? os.homedir(),
-		resolveEnv(options),
+		envForHome(options),
 	);
 }
 
@@ -70,7 +67,7 @@ export function getCodexMcpConfigPath(
 	return path.join(
 		resolveAmbientCodexHome(
 			options.homeDir ?? os.homedir(),
-			resolveEnv(options),
+			envForHome(options),
 		),
 		"config.toml",
 	);
@@ -81,7 +78,7 @@ export function getPdevMcpConfigPath(
 ): string {
 	const homeDir = options.homeDir ?? os.homedir();
 	const override =
-		options.pdevAgentDir || resolveEnv(options).PDEV_CODING_AGENT_DIR;
+		options.pdevAgentDir || envForHome(options).PDEV_CODING_AGENT_DIR;
 	const agentDir = override || path.join(homeDir, ".paradev", "agent");
 	const expanded =
 		agentDir === "~"

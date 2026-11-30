@@ -2,6 +2,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+// An overridden homeDir (tests) never sees the real process env.
+export function envForHome(options: {
+	homeDir?: string;
+	env?: NodeJS.ProcessEnv;
+}): NodeJS.ProcessEnv {
+	return options.env ?? (options.homeDir === undefined ? process.env : {});
+}
+
 export function canonical(target: string): string {
 	try {
 		return fs.realpathSync(target);

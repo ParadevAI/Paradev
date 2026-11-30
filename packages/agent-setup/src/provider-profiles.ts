@@ -23,6 +23,7 @@ import {
 } from "./agent-wrappers-claude-codex-opencode";
 import {
 	canonical,
+	envForHome,
 	resolveAmbientClaudeStatePath,
 	resolveAmbientCodexHome,
 } from "./ambient-config-dirs";
@@ -208,7 +209,7 @@ export async function provisionClaudeProfile(
 
 	const defaultStatePath = resolveAmbientClaudeStatePath(
 		homeDir,
-		profileEnv(options),
+		envForHome(options),
 	);
 	const targetStatePath = path.join(target, ".claude.json");
 	if (canonical(defaultStatePath) !== canonical(targetStatePath)) {
@@ -264,17 +265,13 @@ const CODEX_SHARED_DIRS = ["prompts"] as const;
  */
 const CODEX_SHARED_FILES = ["config.toml", "AGENTS.md"] as const;
 
-function profileEnv(options: ProvisionProfileOptions): NodeJS.ProcessEnv {
-	return options.env ?? (options.homeDir === undefined ? process.env : {});
-}
-
 /** Brings one Codex home up to date with the default one. */
 export async function provisionCodexProfile(
 	home: string,
 	options: ProvisionProfileOptions = {},
 ): Promise<ProfileProvisionReport> {
 	const homeDir = options.homeDir ?? os.homedir();
-	const defaultDir = resolveAmbientCodexHome(homeDir, profileEnv(options));
+	const defaultDir = resolveAmbientCodexHome(homeDir, envForHome(options));
 	const target = path.resolve(home);
 	const surfaces: Record<string, SurfaceOutcome> = {};
 	if (isProtectedTarget(target, homeDir, defaultDir)) {
