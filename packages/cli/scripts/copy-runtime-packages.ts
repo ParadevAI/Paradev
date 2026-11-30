@@ -66,10 +66,10 @@ function dependenciesOf(source: string): { name: string; optional: boolean }[] {
 			name,
 			optional: false,
 		})),
-		// Packages we ship unbundled load their peer
-		// deps from disk at module init — a bundled consumer's inlined copy
-		// is invisible to them. Walk non-optional peers best-effort: one the
-		// installer didn't materialize is skipped rather than failing the build.
+		// Packages we ship unbundled load their peer deps from disk at module
+		// init — a bundled consumer's inlined copy is invisible to them. Walk
+		// non-optional peers best-effort: one the installer didn't materialize
+		// is skipped rather than failing the build.
 		...Object.keys(pkg.peerDependencies ?? {})
 			.filter((name) => !peerMeta[name]?.optional)
 			.map((name) => ({ name, optional: true })),

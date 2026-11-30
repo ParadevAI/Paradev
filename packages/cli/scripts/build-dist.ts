@@ -64,9 +64,9 @@ const RUNTIME_PACKAGES = [
 /**
  * Platform-specific native bindings that live in optional dependencies
  * of their parent package and are only installed for the matching host.
- * `copyPackageWithDeps` only walks `dependencies`, so these need to be
- * listed explicitly per target. Linux variants pin glibc (gnu) — we don't
- * ship musl builds.
+ * `copyPackagesWithDeps` does not walk `optionalDependencies`, so these
+ * need to be listed explicitly per target. Linux variants pin glibc
+ * (gnu) — we don't ship musl builds.
  */
 const TARGET_NATIVE_PACKAGES: Record<Target, string[]> = {
 	"darwin-arm64": ["@parcel/watcher-darwin-arm64"],
