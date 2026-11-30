@@ -118,9 +118,10 @@ local_db_up() {
     return 1
   fi
 
-  # Postgres health != proxy ready. migrate uses direct pg, but seed (and the
-  # app) query through the neon-http proxy, which starts + bootstraps a beat
-  # later. Probe a real query so the seed never races a cold proxy.
+  # Postgres health != proxy ready. migrate, seed and the app all query through
+  # the neon-http proxy — migrate too, since drizzle.config.ts routes it there
+  # on a local stack — and the proxy starts + bootstraps a beat later. Probe a
+  # real query so neither step races a cold proxy.
   echo "  Waiting for neon-proxy to serve queries on :$LOCAL_NEON_PROXY_PORT..."
   local j proxy_ready=0
   for j in $(seq 1 30); do
