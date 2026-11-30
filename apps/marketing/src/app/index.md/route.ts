@@ -76,5 +76,10 @@ export async function GET() {
 		`- [Status](${COMPANY.STATUS_URL})`,
 	];
 
-	return new Response(lines.join("\n"), { headers: MARKDOWN_TWIN_HEADERS });
+	return new Response(lines.join("\n"), {
+		headers: {
+			...MARKDOWN_TWIN_HEADERS,
+			"Cache-Control": "public, max-age=0, must-revalidate",
+		},
+	});
 }
