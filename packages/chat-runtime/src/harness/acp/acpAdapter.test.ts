@@ -53,6 +53,10 @@ class FakeAcpAgent {
 	/** Hold mode and option answers until `releaseSelections`. */
 	holdSelections = false;
 	rejectSelections = false;
+	/** Reject session/set_mode for these modes only. */
+	rejectModes = new Set<string>();
+	/** Report each set_mode as config_option_update before answering, as claude-agent-acp does. */
+	echoModes = false;
 	private heldSelections: number[] = [];
 	private heldPrompts: number[] = [];
 	/** Advertise `_session/steering` and answer it with this outcome. */
@@ -361,7 +365,28 @@ class FakeAcpAgent {
 				frame.method === "session/set_config_option" ||
 				frame.method === "session/set_mode"
 			) {
-				if (this.rejectSelections) {
+				const modeId = (frame.params as { modeId?: string } | undefined)
+					?.modeId;
+				if (this.echoModes && modeId && !this.rejectModes.has(modeId)) {
+					this.notify("sess-1", {
+						sessionUpdate: "config_option_update",
+						configOptions: [
+							{
+								configId: "mode",
+								name: "Mode",
+								type: "select",
+								category: "mode",
+								currentValue: modeId,
+								options: [
+									{ value: "default", name: "Ask for approval" },
+									{ value: "bypassPermissions", name: "Full access" },
+									{ value: "plan", name: "Plan" },
+								],
+							},
+						],
+					});
+				}
+				if (this.rejectSelections || (modeId && this.rejectModes.has(modeId))) {
 					this.deliver({
 						jsonrpc: "2.0",
 						id: frame.id,
@@ -6322,6 +6347,7 @@ describe("AcpAdapter plan mode from Full access", () => {
 				{ id: "plan", name: "Plan" },
 			],
 		};
+		agent.echoModes = true;
 		const started = startAdapter(
 			agent,
 			undefined,
@@ -6343,7 +6369,7 @@ describe("AcpAdapter plan mode from Full access", () => {
 
 	it("enters plan picked from Full access through Ask", async () => {
 		const { agent, adapter, events } = startInFullAccess();
-		await flush();
+		await flush(32);
 		const sentBefore = agent.sent.length;
 		const shownBefore = sessionsOf(events).length;
 
@@ -6354,7 +6380,8 @@ describe("AcpAdapter plan mode from Full access", () => {
 		const shown = sessionsOf(events)
 			.slice(shownBefore)
 			.flatMap((session) => (session.modeId ? [session.modeId] : []));
-		expect(shown).toEqual(["plan"]);
+		expect(shown).not.toContain("default");
+		expect(shown.at(-1)).toBe("plan");
 
 		await adapter.dispose();
 	});
@@ -6372,6 +6399,110 @@ describe("AcpAdapter plan mode from Full access", () => {
 
 		expect(modesSentAfter(agent, sentBefore)).toEqual(["default", "plan"]);
 		expect(sessionsOf(events).pop()?.modeId).toBe("plan");
+
+		await adapter.dispose();
+	});
+
+	it("goes back to Full access when the plan is approved with the first option", async () => {
+		const { agent, adapter, events } = startInFullAccess();
+		await flush();
+		agent.holdPrompts = true;
+		adapter.prompt([{ type: "text", text: "plan it" }]);
+		await flush();
+		await adapter.setMode("plan");
+		await flush();
+		agent.requestPermissionWith(
+			{
+				toolCall: { toolCallId: "tc-exit", title: "Ready to code?" },
+				options: [
+					{
+						optionId: "exit-plan-clear-auto",
+						name: "Yes, clear context (12% used) and use auto mode",
+						kind: "allow_always",
+					},
+					{
+						optionId: "exit-plan-auto",
+						name: "Yes, and use auto mode",
+						kind: "allow_always",
+					},
+					{
+						optionId: "exit-plan-bypass",
+						name: "Yes, and bypass permissions",
+						kind: "allow_always",
+					},
+					{
+						optionId: "exit-plan-default",
+						name: "Yes, manually approve edits",
+						kind: "allow_once",
+					},
+					{ optionId: "plan", name: "No, keep planning", kind: "reject_once" },
+				],
+			},
+			9501,
+		);
+		await flush();
+		const approval = itemsOf(events).find(
+			(item) => item.kind === "approval_request",
+		);
+		expect(approval).toMatchObject({
+			options: [
+				{ label: "Yes, clear context (12% used) and bypass permissions" },
+				{ label: "Yes, and bypass permissions" },
+				{ label: "Yes, and use auto mode" },
+				{ label: "Yes, manually approve edits" },
+				{ label: "No, keep planning" },
+			],
+		});
+
+		adapter.respondToApproval(approval?.id ?? "", { type: "accept" });
+		await flush();
+		expect(agent.sent.find((f) => f.id === 9501)?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "exit-plan-clear-auto" },
+		});
+		const sentBefore = agent.sent.length;
+		agent.notify("sess-1", {
+			sessionUpdate: "current_mode_update",
+			currentModeId: "auto",
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "config_option_update",
+			configOptions: [
+				{
+					configId: "mode",
+					name: "Mode",
+					type: "select",
+					category: "mode",
+					currentValue: "auto",
+					options: [
+						{ value: "auto", name: "Auto" },
+						{ value: "bypassPermissions", name: "Full access" },
+					],
+				},
+			],
+		});
+		await flush();
+
+		expect(modesSentAfter(agent, sentBefore)).toEqual(["bypassPermissions"]);
+		expect(sessionsOf(events).pop()?.modeId).toBe("bypassPermissions");
+
+		await adapter.dispose();
+	});
+
+	it("returns to Full access when the agent refuses plan after Ask", async () => {
+		const { agent, adapter, events } = startInFullAccess();
+		await flush();
+		agent.rejectModes.add("plan");
+		const sentBefore = agent.sent.length;
+
+		expect(await adapter.setMode("plan")).toBe(false);
+		await flush();
+
+		expect(modesSentAfter(agent, sentBefore)).toEqual([
+			"default",
+			"plan",
+			"bypassPermissions",
+		]);
+		expect(sessionsOf(events).pop()?.modeId).toBe("bypassPermissions");
 
 		await adapter.dispose();
 	});
