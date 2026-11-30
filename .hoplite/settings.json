@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "inference": {
+    "run": {
+      "detectorVersion": 4,
+      "framework": "nextjs",
+      "workspacePath": "apps/web"
+    }
+  },
+  "ports": {
+    "preview": 3000,
+    "additional": {}
+  },
+  "services": [],
+  "scripts": {
+    "setup": {
+      "enabled": true,
+      "command": null
+    },
+    "run": {
+      "enabled": true,
+      "command": "bash .hoplite/run.sh"
+    },
+    "archive": {
+      "enabled": true,
+      "command": null
+    }
+  },
+  "mcpServers": []
+}
