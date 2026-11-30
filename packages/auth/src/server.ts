@@ -58,6 +58,7 @@ import {
 import { jwksAdapter } from "./lib/cached-jwks";
 import { generateMagicTokenForInvite } from "./lib/generate-magic-token";
 import { loadCustomSessionData } from "./lib/load-custom-session-data";
+import { deleteOrganizationCloudOrRefuse } from "./lib/organization-cloud-teardown";
 import {
 	convertPendingShares,
 	removeInvitationShares,
@@ -688,6 +689,7 @@ export const auth = betterAuth({
 				},
 
 				beforeDeleteOrganization: async ({ organization }) => {
+					await deleteOrganizationCloudOrRefuse(organization.id);
 					if (!organization.stripeCustomerId) return;
 
 					const subs = await stripeClient.subscriptions.list({
