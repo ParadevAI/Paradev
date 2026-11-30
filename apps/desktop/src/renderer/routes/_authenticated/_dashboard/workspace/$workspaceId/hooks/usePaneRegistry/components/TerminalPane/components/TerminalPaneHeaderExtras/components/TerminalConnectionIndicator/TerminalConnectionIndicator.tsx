@@ -21,7 +21,8 @@ import {
 	type TerminalLogEntry,
 	terminalRuntimeRegistry,
 } from "renderer/lib/terminal/terminal-runtime-registry";
-import { useHostConnectionNotice } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/useHostConnectionNotice";
+import { useHostReachability } from "renderer/routes/_authenticated/_dashboard/workspace/hooks/useHostReachability";
+import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 
 interface TerminalConnectionIndicatorProps {
 	terminalId: string;
@@ -117,7 +118,8 @@ export function TerminalConnectionIndicator({
 	const sessionEnded = useSyncExternalStore(subscribe, () =>
 		terminalRuntimeRegistry.isSessionEnded(terminalId, terminalInstanceId),
 	);
-	const hostNotice = useHostConnectionNotice();
+	const { hostUrl } = useWorkspace();
+	const host = useHostReachability(hostUrl);
 	const [creatingShell, setCreatingShell] = useState(false);
 	const newShell = async () => {
 		if (creatingShell) return;
@@ -184,7 +186,6 @@ export function TerminalConnectionIndicator({
 	if (connectionHealthy && !daemonUnreachable && !sessionEnded) {
 		return null;
 	}
-	if (hostNotice.visible && !sessionEnded) return null;
 	// First connect hasn't had trouble yet — don't flash a status.
 	if (
 		connectionState === "connecting" &&
@@ -204,6 +205,9 @@ export function TerminalConnectionIndicator({
 			: gaveUp
 				? "disconnected"
 				: "reconnecting";
+	if (mode === "reconnecting" && (host.isReconnecting || host.isDegraded)) {
+		return null;
+	}
 	const reconnecting = connectionState === "connecting";
 	const label =
 		mode === "ended"

@@ -12,7 +12,7 @@ export function PaneLoader({
 }) {
 	const { i18n } = useLingui();
 	return (
-		<div
+		<output
 			className={cn(
 				"flex h-full w-full items-center justify-center gap-2 p-4 text-muted-foreground text-sm",
 				className,
@@ -20,6 +20,6 @@ export function PaneLoader({
 		>
 			<WaveSpinner className="text-amber-500" />
 			{i18n._(message)}
-		</div>
+		</output>
 	);
 }
