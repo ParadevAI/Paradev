@@ -180,7 +180,7 @@ describe("createRelaySocket host offline cadence", () => {
 
 	it("reconnects on the normal backoff when a host that was just open drops and returns", async () => {
 		let status = 200;
-		const { server, opened, sockets, port } = makeServer(() => status);
+		const { server, opened, probes, sockets, port } = makeServer(() => status);
 		socket = createRelaySocket({
 			buildUrl: () => `ws://localhost:${port}${HOST_PATH}`,
 			getToken: () => "tok",
@@ -191,7 +191,7 @@ describe("createRelaySocket host offline cadence", () => {
 		await waitFor(() => opened.count === 1);
 		status = 503;
 		for (const ws of sockets) ws.close();
-		await Bun.sleep(100);
+		await waitFor(() => probes.count >= 1);
 		status = 200;
 		await waitFor(() => opened.count === 2, 1_000);
 		server.stop(true);
