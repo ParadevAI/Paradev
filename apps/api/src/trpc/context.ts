@@ -4,7 +4,7 @@ import { db } from "@superset/db/client";
 import * as authSchema from "@superset/db/schema/auth";
 import { SANDBOX_API_CREDENTIAL_HEADER } from "@superset/shared/sandbox/gate";
 import {
-	productAudiences,
+	acceptedAudiences,
 	verifyUserBearer,
 } from "@superset/shared/verify-jwt";
 import { createTRPCContext } from "@superset/trpc";
@@ -36,7 +36,7 @@ async function sessionFromOAuthBearer(
 	const payload = await verifyUserBearer(
 		token,
 		apiUrl,
-		productAudiences(apiUrl),
+		acceptedAudiences(apiUrl),
 	);
 	if (!payload) return null;
 
