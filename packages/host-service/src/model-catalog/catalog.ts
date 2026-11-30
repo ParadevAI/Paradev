@@ -320,3 +320,25 @@ export async function primeLaunchCatalog(
 		projectId: launch.projectId,
 	});
 }
+
+/** Prime each distinct agent of a request once, however many launches name it. */
+export async function primeLaunchCatalogs(
+	db: HostDb,
+	launches: readonly {
+		agent: string;
+		effort?: string;
+		surface?: "chat" | "terminal";
+	}[],
+	scope: { workspaceId?: string; projectId?: string } = {},
+): Promise<void> {
+	const distinct = new Map<string, (typeof launches)[number]>();
+	for (const launch of launches) {
+		const key = `${launch.agent}\n${launch.surface ?? ""}`;
+		if (launch.effort && !distinct.has(key)) distinct.set(key, launch);
+	}
+	await Promise.all(
+		[...distinct.values()].map((launch) =>
+			primeLaunchCatalog(db, { ...launch, ...scope }),
+		),
+	);
+}

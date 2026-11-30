@@ -8,7 +8,7 @@ import { TRPCError } from "@trpc/server";
 import { isNull } from "drizzle-orm";
 import { z } from "zod";
 import { workspaces } from "../../../../db/schema";
-import { primeLaunchCatalog } from "../../../../model-catalog/catalog";
+import { primeLaunchCatalogs } from "../../../../model-catalog/catalog";
 import type { HostServiceContext } from "../../../../types";
 import {
 	getLocalWorkspace,
@@ -73,8 +73,8 @@ const NEW_SESSION_NAME = "New session";
 export const createSession = protectedProcedure
 	.input(createSessionInputSchema)
 	.mutation(async ({ ctx, input }) => {
+		await primeLaunchCatalogs(ctx.db, input.agents ?? []);
 		for (const launch of input.agents ?? []) {
-			await primeLaunchCatalog(ctx.db, launch);
 			validateAgentLaunchOptions(ctx.db, launch);
 		}
 

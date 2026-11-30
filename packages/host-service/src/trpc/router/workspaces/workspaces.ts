@@ -12,7 +12,7 @@ import { TRPCError } from "@trpc/server";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { workspaces } from "../../../db/schema";
-import { primeLaunchCatalog } from "../../../model-catalog/catalog";
+import { primeLaunchCatalogs } from "../../../model-catalog/catalog";
 import { getProjectIncludingDeleted } from "../../../projects/local-project-store";
 import { createGitEnvResolver } from "../../../runtime/git";
 import { getGitAuthorName } from "../../../runtime/git/identity";
@@ -677,11 +677,10 @@ export const workspacesRouter = router({
 			}
 		})
 		.mutation(async ({ ctx, input }) => {
+			await primeLaunchCatalogs(ctx.db, input.agents ?? [], {
+				projectId: input.projectId,
+			});
 			for (const launch of input.agents ?? []) {
-				await primeLaunchCatalog(ctx.db, {
-					...launch,
-					projectId: input.projectId,
-				});
 				validateAgentLaunchOptions(ctx.db, launch);
 			}
 
@@ -1464,11 +1463,10 @@ export const workspacesRouter = router({
 					message: "createEnqueued requires a client-minted `id`",
 				});
 			}
+			await primeLaunchCatalogs(ctx.db, input.agents ?? [], {
+				projectId: input.projectId,
+			});
 			for (const launch of input.agents ?? []) {
-				await primeLaunchCatalog(ctx.db, {
-					...launch,
-					projectId: input.projectId,
-				});
 				validateAgentLaunchOptions(ctx.db, launch);
 			}
 			requireProjectRepoPath(requireLocalProject(ctx, input.projectId));
