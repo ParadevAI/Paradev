@@ -12,9 +12,10 @@ so send changes to paradevai/paradev.
 
 The Paradev desktop app installs these skills for every agent it runs. To install them yourself:
 
-- **Claude Code:** run `/plugin marketplace add paradevai/paradev`, then
-  `/plugin install superset@superset`. The skills answer to `paradev:<skill>`. Do not also
+- **Claude Code:** run `/plugin marketplace add paradevai/skills`, then
+  `/plugin install paradev@paradev`. The skills answer to `paradev:<skill>`. Do not also
   install it when you use the desktop app: Claude Code then loads this copy and skips the app's.
+  If you installed `superset@superset` before, keep one of the two, not both.
 - **Other agents** (Codex, Cursor, Gemini CLI, and others): run
   `npx skills add https://paradev.com`. The skills install as `paradev-<name>`.
 
