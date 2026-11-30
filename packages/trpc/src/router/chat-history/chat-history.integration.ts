@@ -34,7 +34,7 @@ const { loadChatHistory } = await import("./utils/loadChatHistory");
 const { chatMoveRouter } = await import("../chat-move");
 const { abandonWorkspaceMove, attachWorkspaceMove, beginWorkspaceMove } =
 	await import("../chat-move/utils/createWorkspaceMove");
-const { failChatMovesTo } = await import("../chat-move/utils/queueChatMove");
+const { failChatMovesTo } = await import("../chat-move/utils/failChatMovesTo");
 const { workspaceMoveRouter } = await import("../workspace-move");
 const { buildChatImport, completeChatMove, runChatMove } = await import(
 	"../chat-move/utils/runChatMove"

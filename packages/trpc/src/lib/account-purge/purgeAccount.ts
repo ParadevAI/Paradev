@@ -23,9 +23,14 @@ import {
 } from "@superset/db/schema";
 import { and, count, eq, ne } from "drizzle-orm";
 
-import { settleOrganizationNow } from "../../router/cloud-workspace/meter";
+import {
+	deleteOrganizationCloud,
+	releaseDepartingMemberCloud,
+} from "../organization-teardown";
 import { purgePageStorageForUser } from "../page-store";
 import { deletePostHogPerson } from "../posthog-persons";
+
+const ORGANIZATION_TEARDOWN_BUDGET_MS = 60_000;
 
 async function deleteCustomerIfNeverCharged(customerId: string) {
 	for await (const charge of stripeClient.charges.list({
@@ -78,6 +83,7 @@ export async function purgeAccount(userId: string): Promise<void> {
 		const remainingSeats = otherMembers?.value ?? 0;
 
 		if (remainingSeats > 0) {
+			await releaseDepartingMemberCloud(membership.organizationId, userId);
 			const subscription = await db.query.subscriptions.findFirst({
 				where: and(
 					eq(subscriptions.referenceId, membership.organizationId),
@@ -115,12 +121,15 @@ export async function purgeAccount(userId: string): Promise<void> {
 			where: eq(organizations.id, membership.organizationId),
 			columns: { id: true, stripeCustomerId: true },
 		});
-		await settleOrganizationNow(membership.organizationId).catch((error) =>
-			console.error(
-				`[account-purge] final box usage of ${membership.organizationId} not settled`,
-				error,
-			),
+		const cloud = await deleteOrganizationCloud(
+			membership.organizationId,
+			ORGANIZATION_TEARDOWN_BUDGET_MS,
 		);
+		if (cloud === "queued") {
+			throw new Error(
+				`cloud data of ${membership.organizationId} is still being deleted`,
+			);
+		}
 		const autumnPlanId = billingUsesAutumn
 			? await paidAutumnPlanId(membership.organizationId).catch(() => null)
 			: null;

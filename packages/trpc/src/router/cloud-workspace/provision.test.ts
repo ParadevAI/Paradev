@@ -5,6 +5,7 @@ import { stub } from "../../../test/stub";
 import { userError } from "../../i18n-error";
 import * as realtime from "../../lib/realtime";
 import * as sandbox from "../../lib/sandbox";
+import * as failedMoves from "../chat-move/utils/failChatMovesTo";
 import * as chatMoves from "../chat-move/utils/queueChatMove";
 import * as meter from "./meter";
 import { provisionCloudWorkspace } from "./provision";
@@ -28,7 +29,7 @@ stub(sandbox, {
 	stopSandbox: async () => ({ sessionId: null }),
 });
 stub(realtime, { nudge: () => {} });
-stub(chatMoves, { failChatMovesTo: async () => {} });
+stub(failedMoves, { failChatMovesTo: async () => {} });
 stub(Sentry.logger, {
 	warn: (...args: unknown[]) => logged.push(["warn", ...args]),
 	error: (...args: unknown[]) => logged.push(["error", ...args]),
@@ -196,5 +197,49 @@ describe("a provision whose host answered", () => {
 				],
 			},
 		]);
+	});
+});
+
+describe("a provision whose row was deleted while the box was made", () => {
+	const deleted: string[] = [];
+	let reads = 0;
+	stub(db.query.cloudWorkspaces, {
+		findFirst: async () => {
+			reads += 1;
+			return reads === 1
+				? {
+						id: "ws_1",
+						organizationId: "org_1",
+						status: "provisioning",
+						providerSandboxId: "ws-box",
+					}
+				: undefined;
+		},
+	});
+	stub(sandbox, {
+		buildSandboxClaim: async () => ({
+			claim: { vcpus: 4 },
+			environment: {},
+			agentCredentialDigest: "digest",
+		}),
+		provisionSandbox: async () => ({
+			providerSandboxId: "ws-box",
+			sandboxUrl: "https://box.test",
+		}),
+		deleteSandbox: async (id: string) => {
+			deleted.push(id);
+		},
+	});
+	stub(meter, {
+		authorizeBoot: async () => ({ bootId: "boot_1" }),
+		releaseBoot: async () => {},
+	});
+	stub(db, rowUpdate(false));
+
+	test("deletes the box it made", async () => {
+		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
+			"skipped",
+		);
+		expect(deleted).toEqual(["ws-box"]);
 	});
 });
