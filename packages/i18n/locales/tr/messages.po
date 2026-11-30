@@ -4157,9 +4157,6 @@ msgstr "Uzak çalışma alanı yolları Finder'da açılamaz"
 msgid "Can't reach the host"
 msgstr "Host'a ulaşılamıyor"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "Bu çalışma alanının sunucusuna ulaşılamıyor. Yeniden deneniyor…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Bu çalışma alanında bir sohbet çalışırken geri alınamaz."
 

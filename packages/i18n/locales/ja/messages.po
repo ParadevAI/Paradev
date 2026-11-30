@@ -4157,9 +4157,6 @@ msgstr "リモートワークスペースのパスはFinderで開けません"
 msgid "Can't reach the host"
 msgstr "ホストに接続できません"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "このワークスペースのホストに接続できません。再試行中…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "このワークスペースでチャットが作業中のため取り消せません。"
 

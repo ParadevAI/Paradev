@@ -4157,9 +4157,6 @@ msgstr "Tidak bisa membuka path workspace jarak jauh di Finder"
 msgid "Can't reach the host"
 msgstr "Tidak dapat menjangkau host"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "Tidak dapat menjangkau host workspace ini. Mencoba lagi…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Tidak bisa dibatalkan selagi chat di workspace ini bekerja."
 

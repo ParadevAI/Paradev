@@ -840,7 +840,6 @@ export function SessionView({
 							<TranscriptLoadState
 								empty={timeline.length === 0 && transcriptOutbox.length === 0}
 								loading={!loaded}
-								unreachable={session.unreachable}
 							/>
 						)}
 						{!focusedSubagentId && rail.length > 1 && (

@@ -4157,9 +4157,6 @@ msgstr "無法在Finder中開啟遠端工作區路徑"
 msgid "Can't reach the host"
 msgstr "無法連線至主機"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "無法連線到此工作區的主機。正在重試…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "此工作區中有聊天正在工作，無法撤銷。"
 

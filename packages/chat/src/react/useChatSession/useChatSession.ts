@@ -216,7 +216,6 @@ export type ChatSession = {
 	snapshot: SessionSnapshot;
 	status: ChatSessionStatus;
 	connection: StreamStatus;
-	unreachable: boolean;
 	history: ChatHistoryStatus;
 	retryHistory(): void;
 	outbox: OutboxEntry[];
@@ -275,7 +274,6 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	}, [snapshot]);
 	const [status, setStatus] = useState<ChatSessionStatus>("loading");
 	const [connection, setConnection] = useState<StreamStatus>("connecting");
-	const [unreachable, setUnreachable] = useState(false);
 	const [history, setHistory] = useState<ChatHistoryStatus>("loaded");
 	const [outboxEntries, setOutboxEntries] = useState<OutboxEntry[]>([]);
 	const [hasOlder, setHasOlder] = useState(false);
@@ -502,7 +500,6 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		const deltas = deltasKey ? (deltasKey.split(",") as DeltaChannel[]) : [];
 
 		setStatus("loading");
-		setUnreachable(false);
 		setHistory("loaded");
 		setConnection("connecting");
 		loadGenerationRef.current += 1;
@@ -573,11 +570,9 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				[session, seed] = await fetchInitialLoad(client, pageSize, timed);
 			} catch {
 				if (cancelled) return;
-				setUnreachable(true);
 				retry(attempt);
 				return;
 			}
-			setUnreachable(false);
 			if (cancelled) return;
 			let seeded: SessionSnapshot | null = null;
 			if (seed) {
@@ -747,7 +742,6 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		snapshot,
 		status,
 		connection,
-		unreachable,
 		history,
 		retryHistory,
 		outbox: outboxEntries,

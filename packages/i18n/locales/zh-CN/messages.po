@@ -4157,9 +4157,6 @@ msgstr "无法在Finder中打开远程工作区路径"
 msgid "Can't reach the host"
 msgstr "无法连接主机"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "无法连接到此工作区的主机。正在重试…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "此工作区中有聊天正在工作，无法撤销。"
 
