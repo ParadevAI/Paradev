@@ -613,6 +613,15 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		);
 	};
 
+	/** A chat resumed in place of another takes over the tab that showed it. */
+	const inheritedTerminalId = (
+		input: z.output<typeof createSessionCommandSchema>,
+		replacedRow: ChatSessionRow | null,
+	): string | null =>
+		replacedRow?.scopeId === input.scopeId && !replacedRow.closedByUser
+			? (replacedRow.launchTerminalId ?? null)
+			: null;
+
 	return {
 		createSession(input) {
 			const parsed = createSessionCommandSchema.parse(input);
@@ -666,13 +675,16 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					selections.modeId = parsed.fallbackModeId;
 				}
 				const agentConfigId = launchedAgentConfigId(parsed, replacedRow);
+				const terminalId =
+					parsed.terminalId ?? inheritedTerminalId(parsed, replacedRow);
 				const sessionId = mintSessionId();
 				const opened = options.journal.open({
 					sessionId,
 					scopeId: parsed.scopeId,
 					harness: parsed.harness,
 					agentConfigId,
-					launchTerminalId: parsed.terminalId,
+					harnessSessionId: parsed.resume?.harnessSessionId,
+					launchTerminalId: terminalId,
 				});
 				try {
 					options.live.create({
@@ -683,7 +695,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						cwd: parsed.cwd,
 						...selections,
 						resume: parsed.resume,
-						terminalId: parsed.terminalId,
+						...(terminalId ? { terminalId } : {}),
 					});
 				} catch (error) {
 					options.journal.discard(sessionId);
