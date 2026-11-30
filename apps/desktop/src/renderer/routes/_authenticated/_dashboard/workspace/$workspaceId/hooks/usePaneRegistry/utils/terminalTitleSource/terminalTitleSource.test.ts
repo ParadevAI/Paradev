@@ -4,7 +4,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { getQueryKey } from "@trpc/react-query";
 import { createTerminalTitleSource } from "./terminalTitleSource";
 
-test("a named terminal with no live runtime keeps its saved name", () => {
+function setup() {
 	const queryClient = new QueryClient();
 	const source = createTerminalTitleSource({
 		queryClient,
@@ -12,15 +12,39 @@ test("a named terminal with no live runtime keeps its saved name", () => {
 		terminalId: "term-named",
 		instanceId: "pane-1",
 	});
+	const setList = (data: unknown) =>
+		queryClient.setQueryData(
+			getQueryKey(
+				workspaceTrpc.terminal.list,
+				{ workspaceId: "ws-1" },
+				"query",
+			),
+			data,
+		);
+	return { source, setList };
+}
+
+test("a named terminal with no live runtime keeps its saved name", () => {
+	const { source, setList } = setup();
 	let notified = 0;
 	const unsubscribe = source.subscribe(() => notified++);
 
-	queryClient.setQueryData(
-		getQueryKey(workspaceTrpc.terminal.list, { workspaceId: "ws-1" }, "query"),
-		{ sessions: [{ terminalId: "term-named", customTitle: "api server" }] },
-	);
+	setList({
+		sessions: [{ terminalId: "term-named", customTitle: "api server" }],
+	});
 
 	expect(notified).toBeGreaterThan(0);
 	expect(source.getSnapshot()).toBe("api server");
 	unsubscribe();
+});
+
+test("a named terminal whose shell died keeps its saved name", () => {
+	const { source, setList } = setup();
+
+	setList({
+		sessions: [],
+		savedNames: [{ terminalId: "term-named", customTitle: "api server" }],
+	});
+
+	expect(source.getSnapshot()).toBe("api server");
 });

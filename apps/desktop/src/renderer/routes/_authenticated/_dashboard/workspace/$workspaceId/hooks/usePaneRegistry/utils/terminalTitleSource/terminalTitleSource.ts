@@ -7,6 +7,7 @@ import { getTerminalName } from "../terminalName";
 
 interface TerminalListData {
 	sessions: Array<{ terminalId: string; customTitle: string | null }>;
+	savedNames?: Array<{ terminalId: string; customTitle: string }>;
 }
 
 export function createTerminalTitleSource({
@@ -26,11 +27,15 @@ export function createTerminalTitleSource({
 		"query",
 	);
 	const listHash = hashKey(listKey);
-	const savedName = () =>
-		queryClient
-			.getQueryData<TerminalListData>(listKey)
-			?.sessions.find((session) => session.terminalId === terminalId)
-			?.customTitle;
+	const savedName = () => {
+		const list = queryClient.getQueryData<TerminalListData>(listKey);
+		const byId = (entry: { terminalId: string }) =>
+			entry.terminalId === terminalId;
+		return (
+			list?.savedNames?.find(byId)?.customTitle ??
+			list?.sessions.find(byId)?.customTitle
+		);
+	};
 
 	return {
 		subscribe: (callback) => {
