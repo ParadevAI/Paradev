@@ -1,0 +1,15 @@
+{
+	"name": "paradev",
+	"description": "Paradev skills for Claude Code: spawn agents, create workspaces, manage tasks, and schedule automations.",
+	"owner": {
+		"name": "Paradev",
+		"url": "https://paradev.com"
+	},
+	"plugins": [
+		{
+			"name": "paradev",
+			"source": "./",
+			"description": "Use Paradev (formerly Superset) to spawn agents, create workspaces, manage tasks, and schedule automations from Claude Code."
+		}
+	]
+}

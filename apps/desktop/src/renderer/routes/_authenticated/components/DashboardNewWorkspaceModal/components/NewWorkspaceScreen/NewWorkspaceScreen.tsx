@@ -4,6 +4,7 @@ import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
 import { draftText } from "@superset/chat-ui/PromptInput";
 import { errorMessage } from "@superset/i18n/errors";
 import {
+	findModelLevel,
 	getAgentEffortSupport,
 	getAgentEfforts,
 	getAgentModelSupport,
@@ -598,6 +599,7 @@ export function NewWorkspaceScreen({
 	const acpChatEnabled = useAcpChatEnabled();
 	const {
 		catalogs,
+		catalogEfforts,
 		defaultEffortLabel,
 		modelSupport,
 		selectedModel,
@@ -616,8 +618,17 @@ export function NewWorkspaceScreen({
 		: undefined;
 	const { selectedEffort, setSelectedEffort } = useAgentEffortPreference(
 		EFFORT_STORAGE_KEY,
-		effortSupport ? selectedPresetId : null,
+		effortSupport || catalogEfforts?.length ? selectedPresetId : null,
+		catalogEfforts?.map((effort) => effort.id),
 	);
+	const catalogModels = catalogs[selectedAgent]?.models;
+	useEffect(() => {
+		if (!selectedModel || !catalogModels) return;
+		const level = findModelLevel(catalogModels, selectedModel);
+		if (!level) return;
+		setSelectedModel(level.model.id);
+		setSelectedEffort(level.effort.id);
+	}, [catalogModels, selectedModel, setSelectedModel, setSelectedEffort]);
 	// Codex's top effort is missing on its Luna models and cursor-agent
 	// has a ladder for only some models, so the offered list follows the model
 	// picker and the control disappears when there is nothing to offer. A
@@ -625,20 +636,26 @@ export function NewWorkspaceScreen({
 	// launches) as the agent default.
 	const effortOptions = useMemo(
 		() =>
-			selectedPresetId &&
-			(!selectedModel ||
-				getAgentModelSupport(selectedPresetId)?.models.some(
-					(entry) => entry.id === selectedModel,
-				))
-				? getAgentEfforts(selectedPresetId, selectedModel ?? undefined)
-				: [],
-		[selectedPresetId, selectedModel],
+			catalogEfforts?.length
+				? catalogEfforts
+				: selectedPresetId &&
+						(!selectedModel ||
+							getAgentModelSupport(selectedPresetId)?.models.some(
+								(entry) => entry.id === selectedModel,
+							))
+					? getAgentEfforts(selectedPresetId, selectedModel ?? undefined)
+					: [],
+		[catalogEfforts, selectedPresetId, selectedModel],
 	);
-	const effortForLaunch = effortOptions.some(
+	const launchedEffort = effortOptions.find(
 		(option) => option.id === selectedEffort,
-	)
-		? selectedEffort
-		: null;
+	);
+	const launchedEffortModel =
+		launchedEffort && "model" in launchedEffort
+			? launchedEffort.model
+			: undefined;
+	const effortForLaunch =
+		launchedEffort && !launchedEffortModel ? launchedEffort.id : null;
 	const modeSupport = selectedPresetId
 		? getAgentModeSupport(selectedPresetId)
 		: undefined;
@@ -792,7 +809,7 @@ export function NewWorkspaceScreen({
 		projectId,
 		selectedAgent,
 		selectedPresetId,
-		modelForLaunch,
+		launchedEffortModel ?? modelForLaunch,
 		effortForLaunch,
 		modeForLaunch,
 		uploadAttachments,

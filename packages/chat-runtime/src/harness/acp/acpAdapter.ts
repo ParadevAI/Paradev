@@ -124,7 +124,7 @@ function clientCapabilitiesFor(protocolVersion: number) {
 	return {
 		fs: { readTextFile: false, writeTextFile: false },
 		terminal: false,
-		elicitation: { form: {} },
+		elicitation: { form: {}, url: {} },
 		...(heldAtV1 ? { plan: {} } : {}),
 		session: {
 			compaction: {},
@@ -364,6 +364,12 @@ function enumOptions(
 		const: value,
 		title: names?.[index] ?? value,
 	}));
+}
+
+function webUrl(url: string | undefined): string | null {
+	if (!url || !URL.canParse(url)) return null;
+	const { protocol } = new URL(url);
+	return protocol === "https:" || protocol === "http:" ? url : null;
 }
 
 function formField(
@@ -1071,7 +1077,10 @@ export class AcpAdapter implements HarnessAdapter {
 				info: CLIENT_INFO,
 				// v2 moved fs and terminal out of client capabilities entirely.
 				// Without form elicitation, claude-agent-acp drops AskUserQuestion.
-				capabilities: { elicitation: { form: {} }, _meta: AIR_CLIENT_META },
+				capabilities: {
+					elicitation: { form: {}, url: {} },
+					_meta: AIR_CLIENT_META,
+				},
 				// Do not advertise fs/terminal: the agent falls back to its own
 				// Read/Edit/Bash tools, which run headless in the workspace.
 				clientCapabilities: clientCapabilitiesFor(protocolVersion),
@@ -2507,7 +2516,7 @@ export class AcpAdapter implements HarnessAdapter {
 
 	private approvePendingPermissions(): void {
 		for (const [approvalId, pending] of this.pendingApprovals) {
-			if (!pending.item.form) {
+			if (!pending.item.form && !pending.item.link) {
 				this.respondToApproval(approvalId, { type: "accept" });
 			}
 		}
@@ -2515,7 +2524,9 @@ export class AcpAdapter implements HarnessAdapter {
 
 	private handleElicitation(request: AcpServerRequest): void {
 		const parsed = acpCreateElicitationParamsSchema.safeParse(request.params);
-		if (!parsed.success || (parsed.data.mode ?? "form") !== "form") {
+		const mode = parsed.data?.mode ?? "form";
+		const url = mode === "url" ? webUrl(parsed.data?.url) : null;
+		if (!parsed.success || (mode !== "form" && !url)) {
 			this.client?.respondWithError(
 				request.id,
 				-32602,
@@ -2525,6 +2536,27 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 		const turnId = this.resolveTurnId();
 		const approvalId = `elicitation:${this.mintId()}`;
+		if (url) {
+			this.raiseApproval({
+				requestId: request.id,
+				turnId,
+				item: {
+					id: approvalId,
+					kind: "approval_request",
+					...this.approvalPlacement(
+						parsed.data.sessionId,
+						parsed.data.toolCallId,
+					),
+					title: parsed.data.message,
+					// Clients without `link` support show the URL from `detail`.
+					detail: [{ type: "text", text: url }],
+					link: { url },
+					status: "pending",
+					startedAtMs: this.nextStartMs(),
+				},
+			});
+			return;
+		}
 		const properties = parsed.data.requestedSchema?.properties ?? {};
 		const required = new Set(parsed.data.requestedSchema?.required ?? []);
 		const item: ApprovalRequest = {
@@ -2581,6 +2613,12 @@ export class AcpAdapter implements HarnessAdapter {
 			}
 			if (decision.type === "cancel") return { action: "cancel" };
 			return { action: "decline" };
+		}
+		if (pending.item.link) {
+			if (decision.type === "decline") return { action: "decline" };
+			if (decision.type === "cancel" || decision.type === "form")
+				return { action: "cancel" };
+			return { action: "accept" };
 		}
 		if (decision.type === "cancel" || decision.type === "form")
 			return { outcome: { outcome: "cancelled" } };

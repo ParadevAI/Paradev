@@ -1889,15 +1889,15 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
-	it("advertises form elicitation and answers a question form", async () => {
+	it("advertises form and url elicitation and answers a question form", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);
 		await flush();
 
 		const initialize = agent.sent.find((f) => f.method === "initialize");
 		expect(initialize?.params).toMatchObject({
-			clientCapabilities: { elicitation: { form: {} } },
-			capabilities: { elicitation: { form: {} } },
+			clientCapabilities: { elicitation: { form: {}, url: {} } },
+			capabilities: { elicitation: { form: {}, url: {} } },
 		});
 
 		const requestId = agent.requestElicitation({
@@ -2078,22 +2078,74 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
-	it("rejects a url-mode or malformed elicitation", async () => {
+	it("shows a url elicitation as a link card and returns the answer", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);
 		await flush();
 
-		const urlId = agent.requestElicitation(
-			{ mode: "url", message: "Sign in", url: "https://example.com" },
+		const acceptId = agent.requestElicitation(
+			{
+				mode: "url",
+				toolCallId: "tc-connect",
+				elicitationId: "e-1",
+				message: "Sign in to continue.",
+				url: "https://example.com/connect",
+			},
 			9002,
 		);
-		const malformedId = agent.requestElicitation({}, 9003);
+		const declineId = agent.requestElicitation(
+			{
+				mode: "url",
+				elicitationId: "e-2",
+				message: "Sign in",
+				url: "http://example.com",
+			},
+			9003,
+		);
 		await flush();
 
-		expect(agent.responseTo(urlId)?.error).toMatchObject({ code: -32602 });
-		expect(agent.responseTo(malformedId)?.error).toMatchObject({
-			code: -32602,
+		const [accepted, declined] = itemsOf(events).filter(
+			(i) => i.kind === "approval_request",
+		);
+		expect(accepted).toMatchObject({
+			targetItemId: "tc-connect",
+			title: "Sign in to continue.",
+			link: { url: "https://example.com/connect" },
+			detail: [{ type: "text", text: "https://example.com/connect" }],
+			status: "pending",
 		});
+		expect(accepted).not.toHaveProperty("form");
+		expect(accepted).not.toHaveProperty("options");
+
+		adapter.respondToApproval(accepted?.id ?? "", { type: "accept" });
+		adapter.respondToApproval(declined?.id ?? "", { type: "decline" });
+		await flush();
+
+		expect(agent.responseTo(acceptId)?.result).toEqual({ action: "accept" });
+		expect(agent.responseTo(declineId)?.result).toEqual({ action: "decline" });
+
+		await adapter.dispose();
+	});
+
+	it("rejects a non-web url elicitation or a malformed one", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+
+		const fileId = agent.requestElicitation(
+			{ mode: "url", message: "Open", url: "file:///etc/passwd" },
+			9002,
+		);
+		const missingId = agent.requestElicitation(
+			{ mode: "url", message: "Open" },
+			9003,
+		);
+		const malformedId = agent.requestElicitation({}, 9004);
+		await flush();
+
+		for (const id of [fileId, missingId, malformedId]) {
+			expect(agent.responseTo(id)?.error).toMatchObject({ code: -32602 });
+		}
 		expect(
 			itemsOf(events).some((i) => i.kind === "approval_request"),
 		).toBeFalse();
@@ -6229,7 +6281,7 @@ describe("AcpAdapter on protocol v2", () => {
 		expect(params.info?.version).toBeString();
 		// v2 renamed the field; v1 agents still read the old name.
 		expect(params.capabilities).toEqual({
-			elicitation: { form: {} },
+			elicitation: { form: {}, url: {} },
 			_meta: AIR_CLIENT_META,
 		});
 		expect(params.clientCapabilities).toBeDefined();
