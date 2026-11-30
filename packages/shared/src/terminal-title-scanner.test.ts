@@ -53,6 +53,27 @@ describe("terminal title scanner", () => {
 		).toEqual(["Agent"]);
 	});
 
+	it("does not read UTF-8 continuation bytes as C1 controls", () => {
+		const state = createTerminalTitleScanState();
+
+		expect(
+			scanForTerminalTitle(state, enc.encode("\u276f \x1b]2;after prompt\x07"))
+				.updates,
+		).toEqual(["after prompt"]);
+		expect(
+			scanForTerminalTitle(state, enc.encode("\x1b]2;\u4f5c\u4e1a\x07"))
+				.updates,
+		).toEqual(["\u4f5c\u4e1a"]);
+
+		const prompt = enc.encode("\u276f");
+		scanForTerminalTitle(state, prompt.subarray(0, 1));
+		scanForTerminalTitle(state, prompt.subarray(1));
+		expect(
+			scanForTerminalTitle(state, enc.encode("\x1b]2;split prompt\x07"))
+				.updates,
+		).toEqual(["split prompt"]);
+	});
+
 	it("handles fragmented OSC sequences", () => {
 		const state = createTerminalTitleScanState();
 
