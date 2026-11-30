@@ -23583,6 +23583,9 @@ msgstr "工作区操作"
 msgid "Workspace activity"
 msgstr "工作区活动"
 
+msgid "Workspace activity actions"
+msgstr "工作区活动操作"
+
 msgid "Workspace agents"
 msgstr "工作区智能体"
 

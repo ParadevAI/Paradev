@@ -23583,6 +23583,9 @@ msgstr "워크스페이스 동작"
 msgid "Workspace activity"
 msgstr "워크스페이스 활동"
 
+msgid "Workspace activity actions"
+msgstr "워크스페이스 활동 작업"
+
 msgid "Workspace agents"
 msgstr "워크스페이스 에이전트"
 

@@ -23583,6 +23583,9 @@ msgstr "Hành động workspace"
 msgid "Workspace activity"
 msgstr "Hoạt động của không gian làm việc"
 
+msgid "Workspace activity actions"
+msgstr "Hành động hoạt động của không gian làm việc"
+
 msgid "Workspace agents"
 msgstr "Agent của workspace"
 

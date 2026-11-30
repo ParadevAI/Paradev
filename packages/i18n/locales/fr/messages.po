@@ -23583,6 +23583,9 @@ msgstr "Actions de l'espace de travail"
 msgid "Workspace activity"
 msgstr "Activité de l'espace de travail"
 
+msgid "Workspace activity actions"
+msgstr "Actions de l'activité de l'espace de travail"
+
 msgid "Workspace agents"
 msgstr "Agents des espaces de travail"
 

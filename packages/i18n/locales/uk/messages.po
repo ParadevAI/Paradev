@@ -23577,6 +23577,9 @@ msgstr "Дії з робочим простором"
 msgid "Workspace activity"
 msgstr "Активність робочого простору"
 
+msgid "Workspace activity actions"
+msgstr "Дії активності робочого простору"
+
 msgid "Workspace agents"
 msgstr "Агенти робочого простору"
 

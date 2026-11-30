@@ -23583,6 +23583,9 @@ msgstr "ワークスペースの操作"
 msgid "Workspace activity"
 msgstr "ワークスペースのアクティビティ"
 
+msgid "Workspace activity actions"
+msgstr "ワークスペースのアクティビティの操作"
+
 msgid "Workspace agents"
 msgstr "ワークスペースのエージェント"
 
