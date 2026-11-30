@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { isTrueSearchParam } from "renderer/routes/_authenticated/_dashboard/utils/isTrueSearchParam";
 import { PageDetailView } from "./components/PageDetailView";
 
 export const Route = createFileRoute("/_authenticated/_dashboard/pages/$slug/")(
@@ -7,7 +8,7 @@ export const Route = createFileRoute("/_authenticated/_dashboard/pages/$slug/")(
 		validateSearch: (
 			search: Record<string, unknown>,
 		): { comments?: boolean; thread?: string } => ({
-			comments: search.comments === true || undefined,
+			comments: isTrueSearchParam(search.comments) || undefined,
 			thread: typeof search.thread === "string" ? search.thread : undefined,
 		}),
 	},
