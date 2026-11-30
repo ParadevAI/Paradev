@@ -14264,6 +14264,9 @@ msgstr "Відкривати термінали й надсилати промп
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Відкрити панель «Зміни» в новій вкладці або перейти до наявної"
 
+msgid "Open the Dev's chat"
+msgstr "Відкрити чат Dev"
+
 msgid "Open the disk image from your <0>Downloads</0> folder"
 msgstr "Відкрийте образ диска з папки <0>Завантаження</0>"
 

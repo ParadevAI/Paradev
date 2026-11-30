@@ -14270,6 +14270,9 @@ msgstr "Membuka terminal dan memberi prompt ke agen"
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Buka panel Perubahan di tab baru, atau fokuskan yang sudah ada"
 
+msgid "Open the Dev's chat"
+msgstr "Buka chat Dev"
+
 msgid "Open the disk image from your <0>Downloads</0> folder"
 msgstr "Buka image disk dari folder <0>Unduhan</0>"
 

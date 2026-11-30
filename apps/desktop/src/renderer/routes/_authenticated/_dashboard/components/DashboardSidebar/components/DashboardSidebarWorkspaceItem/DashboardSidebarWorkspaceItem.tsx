@@ -101,7 +101,7 @@ export function DashboardSidebarWorkspaceItem({
 				}
 			: undefined;
 	const { status: workspaceStatus } = useSidebarWorkspaceStatus(id);
-	const creatorDevId = useDevWorkspaceCreator(id);
+	const creatorDevId = useDevWorkspaceCreator(id)?.devId ?? null;
 	const {
 		cancelRename,
 		pendingName,

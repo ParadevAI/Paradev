@@ -14270,6 +14270,9 @@ msgstr "Open terminals and prompt agents"
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Open the Changes pane in a new tab, or focus the existing one"
 
+msgid "Open the Dev's chat"
+msgstr "Open the Dev's chat"
+
 msgid "Open the disk image from your <0>Downloads</0> folder"
 msgstr "Open the disk image from your <0>Downloads</0> folder"
 

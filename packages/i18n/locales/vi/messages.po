@@ -14270,6 +14270,9 @@ msgstr "Mở terminal và giao việc cho tác nhân"
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Mở bảng thay đổi trong tab mới, hoặc chuyển tiêu điểm đến bảng hiện có"
 
+msgid "Open the Dev's chat"
+msgstr "Mở cuộc trò chuyện của Dev"
+
 msgid "Open the disk image from your <0>Downloads</0> folder"
 msgstr "Mở tệp ảnh đĩa từ thư mục <0>Tải về</0>"
 

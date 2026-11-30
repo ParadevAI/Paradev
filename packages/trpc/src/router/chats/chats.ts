@@ -604,6 +604,7 @@ export const chatsRouter = {
 				.select({
 					workspaceId: chatsAppCalls.workspaceId,
 					devId: chatsAppCalls.agentId,
+					chatId: chatsAppCalls.groupId,
 				})
 				.from(chatsAppCalls)
 				.where(
@@ -618,7 +619,13 @@ export const chatsRouter = {
 				.limit(500);
 			return rows.flatMap((row) =>
 				row.workspaceId && row.devId
-					? [{ workspaceId: row.workspaceId, devId: row.devId }]
+					? [
+							{
+								workspaceId: row.workspaceId,
+								devId: row.devId,
+								chatId: row.chatId,
+							},
+						]
 					: [],
 			);
 		}),

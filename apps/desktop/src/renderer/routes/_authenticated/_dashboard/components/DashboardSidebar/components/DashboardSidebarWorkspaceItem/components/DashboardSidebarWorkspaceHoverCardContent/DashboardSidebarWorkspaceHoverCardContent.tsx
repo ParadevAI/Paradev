@@ -1,6 +1,7 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 import { Kbd, KbdGroup } from "@superset/ui/kbd";
+import { useNavigate } from "@tanstack/react-router";
 import { formatDistanceToNow } from "date-fns";
 import { FaGithub } from "react-icons/fa";
 import {
@@ -10,7 +11,9 @@ import {
 	LuTriangleAlert,
 } from "react-icons/lu";
 import type { DiffStats } from "renderer/hooks/host-service/useDiffStats";
+import { useDevWorkspaceCreator } from "renderer/hooks/useDevWorkspaceCreator";
 import { useHotkeyDisplay } from "renderer/hotkeys";
+import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
 import type { DashboardSidebarWorkspace } from "../../../../types";
 import { BoxResourcesSection } from "./components/BoxResourcesSection";
 import { ChecksList } from "./components/ChecksList";
@@ -43,6 +46,8 @@ export function DashboardSidebarWorkspaceHoverCardContent({
 		createdAt,
 		taskId,
 	} = workspace;
+	const navigate = useNavigate();
+	const creator = useDevWorkspaceCreator(workspace.id);
 	const { keys: openPRDisplay } = useHotkeyDisplay("OPEN_PR");
 	const hasOpenPRShortcut = !(
 		openPRDisplay.length === 1 && openPRDisplay[0] === "Unassigned"
@@ -118,6 +123,23 @@ export function DashboardSidebarWorkspaceHoverCardContent({
 					{formatDistanceToNow(createdAt, { addSuffix: true })}
 				</span>
 			</div>
+
+			{creator?.chatId && (
+				<Button
+					variant="outline"
+					size="sm"
+					className="w-full h-7 text-xs gap-1.5"
+					onClick={() =>
+						void navigate({
+							to: "/chats/$chatId",
+							params: { chatId: creator.chatId ?? "" },
+						})
+					}
+				>
+					<DevFace devId={creator.devId} size={14} />
+					<Trans>Open the Dev's chat</Trans>
+				</Button>
+			)}
 
 			{taskId && <LinkedTaskSection taskId={taskId} />}
 

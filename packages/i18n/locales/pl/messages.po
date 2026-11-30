@@ -14270,6 +14270,9 @@ msgstr "Otwieranie terminali i wydawanie poleceń agentom"
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Otwiera panel zmian w nowej karcie lub aktywuje istniejący"
 
+msgid "Open the Dev's chat"
+msgstr "Otwórz czat Deva"
+
 msgid "Open the disk image from your <0>Downloads</0> folder"
 msgstr "Otwórz obraz dysku z folderu <0>Pobrane rzeczy</0>"
 

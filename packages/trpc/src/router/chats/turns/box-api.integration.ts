@@ -301,7 +301,7 @@ test("a Dev acts in Paradev as its owner only once the owner switched that on", 
 			.where(eq(chatsAppCalls.agentId, turn.agentId)),
 	).toEqual([{ tool: "workspaces_create", asker: OWNER }]);
 	expect(await owner.chats.devWorkspaces({ organizationId: ORG })).toEqual([
-		{ workspaceId: "ws-1", devId: turn.agentId },
+		{ workspaceId: "ws-1", devId: turn.agentId, chatId: groupId },
 	]);
 	await fromBox(turn, `/cli/turns/${turn.turnId}/settled`, {
 		stopReason: "end_turn",

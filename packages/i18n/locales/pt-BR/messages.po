@@ -14270,6 +14270,9 @@ msgstr "Abrir terminais e dar instruções aos agentes"
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Abre o painel de alterações em uma nova aba ou foca o existente"
 
+msgid "Open the Dev's chat"
+msgstr "Abrir o chat do Dev"
+
 msgid "Open the disk image from your <0>Downloads</0> folder"
 msgstr "Abra a imagem de disco pela pasta <0>Downloads</0>"
 

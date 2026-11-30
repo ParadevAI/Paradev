@@ -6,8 +6,16 @@ import { cloudTrpc } from "renderer/lib/cloud-trpc";
 
 const REFRESH_MS = 30_000;
 
+export interface DevWorkspaceCreator {
+	devId: string;
+	/** The chat the Dev was working in. Null when that chat is gone. */
+	chatId: string | null;
+}
+
 /** The Dev that created a workspace with the person's access, or null. */
-export function useDevWorkspaceCreator(workspaceId: string): string | null {
+export function useDevWorkspaceCreator(
+	workspaceId: string,
+): DevWorkspaceCreator | null {
 	const enabled = useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
 	const organizationId = useActiveOrganizationId();
 	const { data } = cloudTrpc.chats.devWorkspaces.useQuery(
@@ -19,7 +27,13 @@ export function useDevWorkspaceCreator(workspaceId: string): string | null {
 		},
 	);
 	const creators = useMemo(
-		() => new Map(data?.map((row) => [row.workspaceId, row.devId])),
+		() =>
+			new Map(
+				data?.map((row) => [
+					row.workspaceId,
+					{ devId: row.devId, chatId: row.chatId },
+				]),
+			),
 		[data],
 	);
 	return creators.get(workspaceId) ?? null;

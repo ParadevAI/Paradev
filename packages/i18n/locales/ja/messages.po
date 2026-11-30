@@ -14270,6 +14270,9 @@ msgstr "ターミナルを開いてエージェントに指示"
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "変更ペインを新しいタブで開くか、既存のペインにフォーカスします"
 
+msgid "Open the Dev's chat"
+msgstr "Devのチャットを開く"
+
 msgid "Open the disk image from your <0>Downloads</0> folder"
 msgstr "<0>ダウンロード</0>フォルダからディスクイメージを開く"
 

@@ -14270,6 +14270,9 @@ msgstr "터미널을 열고 에이전트에 지시"
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "변경 패널을 새 탭에서 열거나 기존 패널에 포커스합니다"
 
+msgid "Open the Dev's chat"
+msgstr "Dev의 채팅 열기"
+
 msgid "Open the disk image from your <0>Downloads</0> folder"
 msgstr "<0>다운로드</0> 폴더에서 디스크 이미지를 여세요"
 
