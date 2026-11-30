@@ -54,6 +54,7 @@ export function ShipActionsMenu({
 	onNoCommitsAhead,
 	onHide,
 	pullRequest,
+	triggerLabel,
 }: {
 	canCommit: boolean;
 	canPush: boolean;
@@ -65,6 +66,7 @@ export function ShipActionsMenu({
 	onNoCommitsAhead: () => void;
 	onHide?: () => void;
 	pullRequest?: PullRequestMenuActions;
+	triggerLabel?: string;
 }) {
 	const { t } = useLingui();
 	// Opening a form from a menu item has to wait for the menu's focus scope
@@ -104,7 +106,7 @@ export function ShipActionsMenu({
 				<button
 					ref={triggerRef}
 					type="button"
-					aria-label={t({ message: "More actions" })}
+					aria-label={triggerLabel ?? t({ message: "More actions" })}
 					className="flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent data-[state=open]:bg-accent data-[state=open]:text-foreground"
 				>
 					<Ellipsis className="size-4" strokeWidth={1.5} />

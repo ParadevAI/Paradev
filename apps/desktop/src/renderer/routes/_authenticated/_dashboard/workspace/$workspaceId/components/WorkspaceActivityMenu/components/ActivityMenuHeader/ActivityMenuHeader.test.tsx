@@ -16,7 +16,9 @@ describe("ActivityMenuHeader", () => {
 		const onHide = mock(() => {});
 		render(<ActivityMenuHeader title="my-workspace" onHide={onHide} />);
 
-		const trigger = screen.getByRole("button", { name: "More actions" });
+		const trigger = screen.getByRole("button", {
+			name: "Workspace activity actions",
+		});
 		fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
 		fireEvent.click(
 			await screen.findByRole("menuitem", { name: "Hide workspace activity" }),

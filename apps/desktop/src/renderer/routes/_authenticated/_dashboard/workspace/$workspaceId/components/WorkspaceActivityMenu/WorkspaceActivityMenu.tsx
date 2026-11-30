@@ -691,6 +691,7 @@ export function WorkspaceActivityMenu({
 			id={(variant === "docked") === docked ? panelId : undefined}
 			data-activity-panel
 			onKeyDown={(event) => {
+				if (!event.currentTarget.contains(event.target as Node)) return;
 				if (event.key === "Escape") {
 					if (!shipView && !composing) return;
 					event.preventDefault();

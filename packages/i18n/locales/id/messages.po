@@ -23583,6 +23583,9 @@ msgstr "Aksi workspace"
 msgid "Workspace activity"
 msgstr "Aktivitas workspace"
 
+msgid "Workspace activity actions"
+msgstr "Aksi aktivitas workspace"
+
 msgid "Workspace agents"
 msgstr "Agen workspace"
 
