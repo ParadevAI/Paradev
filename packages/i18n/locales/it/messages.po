@@ -4157,9 +4157,6 @@ msgstr "Impossibile aprire i percorsi di un workspace remoto nel Finder"
 msgid "Can't reach the host"
 msgstr "Impossibile raggiungere l'host"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "Impossibile raggiungere l'host di questo workspace. Nuovo tentativo…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Impossibile annullare mentre una chat in questo workspace sta lavorando."
 

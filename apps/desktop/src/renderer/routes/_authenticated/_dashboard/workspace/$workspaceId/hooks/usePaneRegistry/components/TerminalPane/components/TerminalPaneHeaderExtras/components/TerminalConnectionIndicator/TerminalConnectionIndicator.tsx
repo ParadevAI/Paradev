@@ -21,6 +21,7 @@ import {
 	type TerminalLogEntry,
 	terminalRuntimeRegistry,
 } from "renderer/lib/terminal/terminal-runtime-registry";
+import { useHostConnectionNotice } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/useHostConnectionNotice";
 
 interface TerminalConnectionIndicatorProps {
 	terminalId: string;
@@ -116,6 +117,7 @@ export function TerminalConnectionIndicator({
 	const sessionEnded = useSyncExternalStore(subscribe, () =>
 		terminalRuntimeRegistry.isSessionEnded(terminalId, terminalInstanceId),
 	);
+	const hostNotice = useHostConnectionNotice();
 	const [creatingShell, setCreatingShell] = useState(false);
 	const newShell = async () => {
 		if (creatingShell) return;
@@ -182,6 +184,7 @@ export function TerminalConnectionIndicator({
 	if (connectionHealthy && !daemonUnreachable && !sessionEnded) {
 		return null;
 	}
+	if (hostNotice.visible && !sessionEnded) return null;
 	// First connect hasn't had trouble yet — don't flash a status.
 	if (
 		connectionState === "connecting" &&

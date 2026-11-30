@@ -4157,9 +4157,6 @@ msgstr "Pfade aus Remote-Arbeitsbereichen lassen sich nicht im Finder öffnen"
 msgid "Can't reach the host"
 msgstr "Host nicht erreichbar"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "Der Host dieses Arbeitsbereichs ist nicht erreichbar. Neuer Versuch…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Rückgängig machen geht nicht, während ein Chat in diesem Arbeitsbereich arbeitet."
 

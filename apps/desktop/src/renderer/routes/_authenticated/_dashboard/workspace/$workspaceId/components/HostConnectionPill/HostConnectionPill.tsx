@@ -1,50 +1,38 @@
 import { useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
-import {
-	reconnectEventBusIfDown,
-	useWorkspaceHostUrl,
-} from "@superset/workspace-client";
 import { Link } from "@tanstack/react-router";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
-import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
-import { useHostReachability } from "../../../hooks/useHostReachability";
 import { useWorkspace } from "../../../providers/WorkspaceProvider";
 import { LOCAL_HOST_SERVICE_DETAIL } from "../../../providers/WorkspaceProvider/utils/localHostServiceDetail";
 import { useCountdown } from "../../hooks/useCountdown";
-import { useChatSessionChecksFailing } from "../../hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/hooks/useChatSessionLiveness";
+import { useHostConnectionNotice } from "../../hooks/useHostConnectionNotice";
 import { ConnectionPill, WAKE_UP_ESTIMATE_SECONDS } from "../ConnectionPill";
 
 /** The open workspace's host connection, shown only while it is not answering. */
 export function HostConnectionPill() {
 	const { t } = useLingui();
 	const { workspace } = useWorkspace();
-	const hostUrl = useWorkspaceHostUrl();
-	const { machineId, hostServiceStatus } = useLocalHostService();
 	const {
+		visible,
+		isLocalHost,
+		isSandbox,
 		isDegraded,
 		isAccessDenied,
 		isReconnecting,
+		isLocalRestartInFlight,
+		isCheckFailing,
+		isWakingUp,
 		hasConnected,
-		detail: reachabilityDetail,
-		retry: onRetry,
-	} = useHostReachability(hostUrl);
-	const { failing: checksFailing, retry: retryChecks } =
-		useChatSessionChecksFailing(hostUrl);
+		reachabilityDetail,
+		retry,
+	} = useHostConnectionNotice();
 	const { hosts: hostRows } = useKnownHosts();
-	const {
-		targets: sandboxes,
-		usageRefusal,
-		wakeOpenWorkspace,
-	} = useSandboxAccess();
-	const isSandbox = sandboxes.some(
-		(sandbox) => sandbox.workspaceId === workspace.hostId,
+	const secondsLeft = useCountdown(
+		isWakingUp && isDegraded ? WAKE_UP_ESTIMATE_SECONDS : 0,
 	);
-	const isLocalRestartInFlight =
-		workspace.hostId === machineId && hostServiceStatus === "starting";
-	const isCheckFailing =
-		checksFailing && !isDegraded && !isAccessDenied && !isLocalRestartInFlight;
-	const isWakingUp = isSandbox && isReconnecting && !isAccessDenied;
+
+	if (!visible) return null;
+
 	const settingsHostId = isSandbox ? null : workspace.hostId;
 	const hostRow = hostRows.find(
 		(host) =>
@@ -54,7 +42,7 @@ export function HostConnectionPill() {
 	const hostName = isSandbox
 		? t({ message: "Cloud workspace" })
 		: (hostRow?.name ??
-			(workspace.hostId === machineId
+			(isLocalHost
 				? t({ message: "This device" })
 				: t({ message: "Unknown host" })));
 	const detail = isLocalRestartInFlight
@@ -70,7 +58,7 @@ export function HostConnectionPill() {
 							"Couldn't reach this cloud workspace. It may still be waking up. Try again.",
 					})
 			: isCheckFailing
-				? workspace.hostId === machineId
+				? isLocalHost
 					? t({
 							message:
 								"Try again, or restart the host service from the Paradev tray menu.",
@@ -79,12 +67,6 @@ export function HostConnectionPill() {
 							message: "Please try again, or restart Paradev on that device.",
 						})
 				: reachabilityDetail;
-	const isDialing =
-		!isAccessDenied &&
-		(isReconnecting || isLocalRestartInFlight || isCheckFailing);
-	const secondsLeft = useCountdown(
-		isWakingUp && isDegraded ? WAKE_UP_ESTIMATE_SECONDS : 0,
-	);
 	const label = isCheckFailing
 		? t({ message: "Can't reach the host" })
 		: isAccessDenied
@@ -101,15 +83,15 @@ export function HostConnectionPill() {
 							? t({ message: "Reconnecting…" })
 							: t({ message: "Connecting…" });
 
-	if (usageRefusal?.workspaceId === workspace.hostId) return null;
-	if (!isDegraded && !isAccessDenied && !isCheckFailing) return null;
-
 	return (
 		<ConnectionPill
 			label={label}
 			detail={detail}
 			title={hostName}
-			dialing={isDialing}
+			dialing={
+				!isAccessDenied &&
+				(isReconnecting || isLocalRestartInFlight || isCheckFailing)
+			}
 			denied={isAccessDenied}
 			trailing={
 				isWakingUp && secondsLeft > 0
@@ -127,19 +109,7 @@ export function HostConnectionPill() {
 					</Link>
 				) : null
 			}
-			onRetry={
-				isCheckFailing
-					? retryChecks
-					: isSandbox
-						? () => {
-								onRetry();
-								void wakeOpenWorkspace().then(
-									() => reconnectEventBusIfDown(hostUrl),
-									() => {},
-								);
-							}
-						: onRetry
-			}
+			onRetry={retry}
 		/>
 	);
 }

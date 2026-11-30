@@ -4157,9 +4157,6 @@ msgstr "Không thể mở đường dẫn workspace từ xa trong Finder"
 msgid "Can't reach the host"
 msgstr "Không thể kết nối với host"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "Không thể kết nối tới máy chủ của workspace này. Đang thử lại…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Không thể hoàn tác khi một chat trong workspace này đang làm việc."
 

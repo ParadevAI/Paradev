@@ -4157,9 +4157,6 @@ msgstr "Пути удалённых рабочих областей нельзя
 msgid "Can't reach the host"
 msgstr "Не удаётся связаться с хостом"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "Не удаётся связаться с хостом этой рабочей области. Повторная попытка…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Нельзя отменить, пока чат в этой рабочей области работает."
 
