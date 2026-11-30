@@ -26,13 +26,15 @@ CLI only: `agents wait`, `terminals send --keys`, `terminals wait`, `terminals a
 
 ## Set up
 
+With the CLI (with MCP only, skip steps 1 and 2 and resolve targets with the list tools):
+
 1. `paradev auth whoami --json`.
 2. Check the terminal commands exist: `paradev terminals --help` must list `list`, `read`, `send`, `close`. If not, run `superset update`; never substitute other commands.
 3. Resolve targets: `paradev hosts list --json`, `paradev agents list --local --json`, `paradev workspaces list --local --json`.
 
 Agent and terminal commands never default `--workspace`; pass `--workspace "$SUPERSET_WORKSPACE_ID" --local` for the current one. Without `--local` or `--host`, commands target the cloud when the account has cloud workspaces. Wake an offline host with `hosts wake <id>`. `paradev hosts add <ssh-target>` turns an SSH machine into a host; it changes that machine, so ask first. Do not use `--agent superset`: it makes a chat session that terminal commands cannot drive.
 
-Prefer the same project as the current workspace unless stated otherwise: use another project, or a project-less `--session`, only when the user says so. With the CLI, leave `--project` out: `ws create --local` uses the current workspace's project. With MCP, pass `projectId`; `paradev ws get --local --json | jq -r .projectId` reads it. A project-less one is `ws create --local --session`.
+Prefer the same project as the current workspace unless stated otherwise: use another project, or a project-less `--session`, only when the user says so. With the CLI, leave `--project` out: `ws create --local` uses the current workspace's project. With MCP, always pass `projectId`, since a create without one makes a project-less session: take it from the current workspace's row in `workspaces_list` (CLI: `paradev ws get --local --json | jq -r .projectId`), and ask the user when you cannot tell which workspace you are in. A project-less one is `ws create --local --session`.
 
 ## Plan
 
