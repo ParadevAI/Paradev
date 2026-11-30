@@ -2644,29 +2644,20 @@ export class AcpAdapter implements HarnessAdapter {
 		options: T[],
 	): T[] {
 		if (this.replannedFrom !== FULL_ACCESS_MODE_ID) return options;
-		const clear = options.find((o) => o.optionId === EXIT_PLAN_CLEAR_AUTO);
-		const bypass = options.find((o) => o.optionId === EXIT_PLAN_BYPASS);
-		const auto = options.find((o) => o.optionId === EXIT_PLAN_AUTO);
-		if (!clear && !bypass) return options;
-		const lead = [
-			...(clear
-				? [
-						{
-							...clear,
-							name: clear.name.replace(
-								/and use auto mode$/,
-								"and bypass permissions",
-							),
-						},
-					]
-				: []),
-			...(bypass ? [bypass] : []),
-			...(auto ? [auto] : []),
-		];
-		return [
-			...lead,
-			...options.filter((o) => o !== clear && o !== bypass && o !== auto),
-		];
+		const auto = options.findIndex((o) => o.optionId === EXIT_PLAN_AUTO);
+		const bypass = options.findIndex((o) => o.optionId === EXIT_PLAN_BYPASS);
+		return options.map((option, index) => {
+			if (auto >= 0 && bypass >= 0 && index === auto) return options[bypass];
+			if (auto >= 0 && bypass >= 0 && index === bypass) return options[auto];
+			if (option.optionId !== EXIT_PLAN_CLEAR_AUTO) return option;
+			return {
+				...option,
+				name: option.name.replace(
+					/and use auto mode$/,
+					"and bypass permissions",
+				),
+			};
+		}) as T[];
 	}
 
 	private approvalPlacement(

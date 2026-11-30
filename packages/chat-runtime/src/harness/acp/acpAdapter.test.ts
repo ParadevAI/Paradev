@@ -6403,7 +6403,7 @@ describe("AcpAdapter plan mode from Full access", () => {
 		await adapter.dispose();
 	});
 
-	it("goes back to Full access when the plan is approved with the first option", async () => {
+	it("goes back to Full access when a plan is approved with clear context", async () => {
 		const { agent, adapter, events } = startInFullAccess();
 		await flush();
 		agent.holdPrompts = true;
@@ -6415,6 +6415,11 @@ describe("AcpAdapter plan mode from Full access", () => {
 			{
 				toolCall: { toolCallId: "tc-exit", title: "Ready to code?" },
 				options: [
+					{
+						optionId: "exit-plan-default",
+						name: "Yes, manually approve edits",
+						kind: "allow_once",
+					},
 					{
 						optionId: "exit-plan-clear-auto",
 						name: "Yes, clear context (12% used) and use auto mode",
@@ -6430,11 +6435,6 @@ describe("AcpAdapter plan mode from Full access", () => {
 						name: "Yes, and bypass permissions",
 						kind: "allow_always",
 					},
-					{
-						optionId: "exit-plan-default",
-						name: "Yes, manually approve edits",
-						kind: "allow_once",
-					},
 					{ optionId: "plan", name: "No, keep planning", kind: "reject_once" },
 				],
 			},
@@ -6446,15 +6446,21 @@ describe("AcpAdapter plan mode from Full access", () => {
 		);
 		expect(approval).toMatchObject({
 			options: [
-				{ label: "Yes, clear context (12% used) and bypass permissions" },
+				{ label: "Yes, manually approve edits" },
+				{
+					optionId: "exit-plan-clear-auto",
+					label: "Yes, clear context (12% used) and bypass permissions",
+				},
 				{ label: "Yes, and bypass permissions" },
 				{ label: "Yes, and use auto mode" },
-				{ label: "Yes, manually approve edits" },
 				{ label: "No, keep planning" },
 			],
 		});
 
-		adapter.respondToApproval(approval?.id ?? "", { type: "accept" });
+		adapter.respondToApproval(approval?.id ?? "", {
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
 		await flush();
 		expect(agent.sent.find((f) => f.id === 9501)?.result).toEqual({
 			outcome: { outcome: "selected", optionId: "exit-plan-clear-auto" },
