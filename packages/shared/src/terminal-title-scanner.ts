@@ -219,7 +219,7 @@ export function scanForTerminalTitle(
 			state.buffer = held
 				? copySlice(input, oscStart.index)
 				: new Uint8Array(0);
-			state.previousByte = byteBefore(held ? oscStart.index : input.length);
+			state.previousByte = held ? 0 : byteBefore(input.length);
 			return { updates };
 		}
 

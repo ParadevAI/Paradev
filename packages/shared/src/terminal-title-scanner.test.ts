@@ -74,6 +74,15 @@ describe("terminal title scanner", () => {
 		).toEqual(["split prompt"]);
 	});
 
+	it("keeps a C1 introducer that follows a C1 terminator across chunks", () => {
+		const state = createTerminalTitleScanState();
+
+		expect(
+			scanForTerminalTitle(state, bin("\x1b]2;One\x9c\x9d2;Tw")).updates,
+		).toEqual(["One"]);
+		expect(scanForTerminalTitle(state, bin("o\x9c")).updates).toEqual(["Two"]);
+	});
+
 	it("handles fragmented OSC sequences", () => {
 		const state = createTerminalTitleScanState();
 
