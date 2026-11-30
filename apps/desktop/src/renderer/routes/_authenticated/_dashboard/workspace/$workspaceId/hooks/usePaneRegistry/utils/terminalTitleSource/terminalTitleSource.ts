@@ -1,14 +1,15 @@
+import type { AppRouter } from "@superset/host-service";
 import type { PaneTitleSource } from "@superset/panes";
 import { workspaceTrpc } from "@superset/workspace-client";
 import { hashKey, type QueryClient } from "@tanstack/react-query";
 import { getQueryKey } from "@trpc/react-query";
+import type { inferRouterOutputs } from "@trpc/server";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
 import { getTerminalName } from "../terminalName";
 
-interface TerminalListData {
-	sessions: Array<{ terminalId: string; customTitle: string | null }>;
-	savedNames?: Array<{ terminalId: string; customTitle: string }>;
-}
+type TerminalList = inferRouterOutputs<AppRouter>["terminal"]["list"];
+type TerminalListData = Omit<TerminalList, "savedNames"> &
+	Partial<Pick<TerminalList, "savedNames">>;
 
 export function createTerminalTitleSource({
 	queryClient,
