@@ -3,6 +3,7 @@ import { workspaceTrpc } from "@superset/workspace-client";
 import { hashKey, type QueryClient } from "@tanstack/react-query";
 import { getQueryKey } from "@trpc/react-query";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
+import { getTerminalName } from "../terminalName";
 
 interface TerminalListData {
 	sessions: Array<{ terminalId: string; customTitle: string | null }>;
@@ -29,7 +30,7 @@ export function createTerminalTitleSource({
 		queryClient
 			.getQueryData<TerminalListData>(listKey)
 			?.sessions.find((session) => session.terminalId === terminalId)
-			?.customTitle?.trim() || undefined;
+			?.customTitle;
 
 	return {
 		subscribe: (callback) => {
@@ -47,7 +48,9 @@ export function createTerminalTitleSource({
 			};
 		},
 		getSnapshot: () =>
-			terminalRuntimeRegistry.getTitle(terminalId, instanceId)?.trim() ||
-			savedName(),
+			getTerminalName({
+				runtimeTitle: terminalRuntimeRegistry.getTitle(terminalId, instanceId),
+				customTitle: savedName(),
+			}),
 	};
 }
