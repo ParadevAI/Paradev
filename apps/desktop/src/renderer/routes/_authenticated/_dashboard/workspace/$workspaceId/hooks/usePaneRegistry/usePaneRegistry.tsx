@@ -133,6 +133,7 @@ import { openInActions } from "./utils/openInActions";
 import { pagePaneLabel } from "./utils/pagePaneLabel";
 import { pagesListPageUiId } from "./utils/pagesListPageUiId";
 import { replaceEndedTerminal } from "./utils/replaceEndedTerminal";
+import { createTerminalTitleSource } from "./utils/terminalTitleSource";
 import { waitForWorkspace } from "./utils/waitForWorkspace";
 
 function getFileName(filePath: string): string {
@@ -492,22 +493,13 @@ export function usePaneRegistry({
 						t({
 							message: "Terminal",
 						}),
-					titleSource: (pane) => {
-						const { terminalId } = pane.data as TerminalPaneData;
-						const instanceId = pane.id;
-						return {
-							subscribe: (callback) =>
-								terminalRuntimeRegistry.onTitleChange(
-									terminalId,
-									callback,
-									instanceId,
-								),
-							getSnapshot: () =>
-								terminalRuntimeRegistry
-									.getTitle(terminalId, instanceId)
-									?.trim() || undefined,
-						};
-					},
+					titleSource: (pane) =>
+						createTerminalTitleSource({
+							queryClient,
+							workspaceId,
+							terminalId: (pane.data as TerminalPaneData).terminalId,
+							instanceId: pane.id,
+						}),
 					onBeforeClose: (pane) => {
 						const { terminalId } = pane.data as TerminalPaneData;
 						return confirmCloseTerminals(
