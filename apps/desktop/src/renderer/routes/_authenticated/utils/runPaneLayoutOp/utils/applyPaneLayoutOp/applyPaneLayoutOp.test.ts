@@ -160,7 +160,7 @@ describe("applyPaneLayoutOp", () => {
 		expect(again.areas.main.activeTabId).toBe(first.tabId);
 	});
 
-	test("newTab for a newer session of a chat already shown on its terminal reuses that pane", () => {
+	test("newTab for another session of a chat shown on its terminal reuses that pane and shows the session asked for", () => {
 		const first = applyPaneLayoutOp(
 			fixture(),
 			{ type: "newTab", chat },
@@ -173,6 +173,10 @@ describe("applyPaneLayoutOp", () => {
 		);
 		expect(again.paneId).toBe("new");
 		expect(again.areas.main.tabs).toHaveLength(3);
+		const reused = again.areas.main.tabs
+			.flatMap((tab) => Object.values(tab.panes))
+			.find((pane) => pane.id === "new");
+		expect(reused?.data).toMatchObject({ sessionId: "chat-2" });
 	});
 
 	test("newTab for a terminal that already has a pane reuses it", () => {

@@ -221,6 +221,32 @@ function findShownPane(areas: PaneAreas, op: NewTabOp): Located | null {
 	return null;
 }
 
+function showRequestedSession(
+	areas: PaneAreas,
+	open: Located,
+	op: NewTabOp,
+	inArea: (
+		area: PaneArea,
+		run: (store: WorkspaceStore<PaneViewerData>) => void,
+	) => PaneAreas,
+): PaneAreas {
+	const { pane } = open;
+	if (!op.chat || pane.kind !== "chat-v3") return areas;
+	const data = pane.data as ChatPaneData;
+	const { sessionId } = op.chat;
+	if (data.sessionId === sessionId) return areas;
+	return inArea(open.area, (store) =>
+		store.setPaneData({
+			paneId: pane.id,
+			data: {
+				...data,
+				sessionId,
+				...(data.agent ? { agent: { id: data.agent.id } } : {}),
+			},
+		}),
+	);
+}
+
 interface SidebarPane {
 	tabId: string;
 	paneId: string;
@@ -496,11 +522,18 @@ export function applyPaneLayoutOp(
 			const pane = newTabPane(op);
 			const open = findShownPane(areas, op);
 			if (open) {
+				const shown = showRequestedSession(areas, open, op, inArea);
 				const next = op.focus
-					? inArea(open.area, (store) =>
-							store.setActivePane({ tabId: open.tab.id, paneId: open.pane.id }),
-						)
-					: areas;
+					? {
+							...shown,
+							[open.area]: runInStore(shown[open.area], (store) =>
+								store.setActivePane({
+									tabId: open.tab.id,
+									paneId: open.pane.id,
+								}),
+							),
+						}
+					: shown;
 				return done(
 					next,
 					open.pane.id,

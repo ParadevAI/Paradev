@@ -86,9 +86,18 @@ export function usePendingCloudLaunch({
 		(session) => session.terminalId === terminalId,
 	);
 	const answer = surface === "chat" ? sessionsQuery : terminalSessions;
-	const [answeredAtMs, setAnsweredAtMs] = useState<number | null>(null);
-	if (answer.data !== undefined && answeredAtMs === null) {
-		setAnsweredAtMs(answer.dataUpdatedAt);
+	const [firstAnswer, setFirstAnswer] = useState<{
+		hostUrl: string;
+		atMs: number;
+	} | null>(null);
+	const answeredAtMs =
+		firstAnswer?.hostUrl === hostUrl ? firstAnswer.atMs : null;
+	if (
+		answer.data !== undefined &&
+		answeredAtMs === null &&
+		answer.dataUpdatedAt >= sinceMs
+	) {
+		setFirstAnswer({ hostUrl, atMs: answer.dataUpdatedAt });
 		setNowMs(Math.max(nowMs, answer.dataUpdatedAt));
 	}
 

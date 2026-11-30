@@ -107,29 +107,24 @@ function panesToRemove(
 	);
 	const openOnTerminal = new Set(
 		conversations.flatMap((conversation) =>
-			conversation.open
-				? [
-						conversation.key,
-						conversation.current.terminalId,
-						conversation.current.launchTerminalId,
-					].filter((id): id is string => !!id)
-				: [],
+			conversation.open ? terminalsOf(conversation) : [],
 		),
 	);
-	const shownTerminals = new Set<string>();
-	const shownChatTerminals = new Set<string>();
+	const chatWantedOn = new Set(
+		conversations.flatMap((conversation) =>
+			wantsChatPane(input, conversation) ? terminalsOf(conversation) : [],
+		),
+	);
+	const panes = panesOldestTabFirst(areas).filter(({ pane }) =>
+		isAgentPane(pane),
+	);
 	const shownSessions = new Set<string>();
+	const shownChatTerminals = new Set<string>();
 	const removals: PaneRef[] = [];
-	for (const { area, tab, pane } of panesOldestTabFirst(areas)) {
-		if (!isAgentPane(pane)) continue;
-		const ref = { area, tabId: tab.id, paneId: pane.id };
+	for (const { area, tab, pane } of panes) {
+		if (pane.kind !== "chat-v3") continue;
 		const { terminalId, sessionId } = paneClaimKeys(pane);
-		if (pane.kind === "terminal" && terminalId) {
-			if (shownTerminals.has(terminalId)) removals.push(ref);
-			else shownTerminals.add(terminalId);
-			continue;
-		}
-		if (pane.kind !== "chat-v3" || !sessionId) continue;
+		if (!sessionId) continue;
 		if (
 			shownSessions.has(sessionId) ||
 			(terminalId && shownChatTerminals.has(terminalId)) ||
@@ -138,11 +133,26 @@ function panesToRemove(
 				(closedByUserElsewhere(input, chatById, conversationOf, sessionId) ||
 					storedChatTheBoxClosed(input, chatById, sessionId)))
 		) {
-			removals.push(ref);
+			removals.push({ area, tabId: tab.id, paneId: pane.id });
 			continue;
 		}
 		shownSessions.add(sessionId);
 		if (terminalId) shownChatTerminals.add(terminalId);
+	}
+	const shownTerminals = new Set<string>();
+	for (const { area, tab, pane } of panes) {
+		if (pane.kind !== "terminal") continue;
+		const { terminalId } = paneClaimKeys(pane);
+		if (!terminalId) continue;
+		if (
+			shownTerminals.has(terminalId) ||
+			shownChatTerminals.has(terminalId) ||
+			chatWantedOn.has(terminalId)
+		) {
+			removals.push({ area, tabId: tab.id, paneId: pane.id });
+			continue;
+		}
+		shownTerminals.add(terminalId);
 	}
 	return removals;
 }
@@ -183,7 +193,38 @@ function storedChatTheBoxClosed(
 ): boolean {
 	const chat = chatById.get(sessionId);
 	return (
-		!!input.shownFromStoredChats?.has(sessionId) && !(chat && !chat.closedAt)
+		!!input.shownFromStoredChats?.has(sessionId) &&
+		!(chat && !chat.closedAt) &&
+		!input.hiding.isChatReopenedHere(sessionId)
+	);
+}
+
+function terminalsOf(conversation: ChatConversation): string[] {
+	return [
+		conversation.key,
+		conversation.current.terminalId,
+		conversation.current.launchTerminalId,
+	].filter((id): id is string => !!id);
+}
+
+function hiddenHere(
+	input: ReconcileAgentTabsInput,
+	conversation: ChatConversation,
+): boolean {
+	return (
+		input.hiding.isChatTerminalHidden(conversation.key) ||
+		conversation.sessionIds.some(input.hiding.isChatClosedHere)
+	);
+}
+
+function wantsChatPane(
+	input: ReconcileAgentTabsInput,
+	conversation: ChatConversation,
+): boolean {
+	return (
+		conversation.open &&
+		!!input.presetFor(conversation.current.harness) &&
+		!hiddenHere(input, conversation)
 	);
 }
 
@@ -201,19 +242,13 @@ function tabsToAdd(
 		if (!conversation.open) continue;
 		const presetId = input.presetFor(current.harness);
 		if (!presetId) continue;
-		if (input.hiding.isChatTerminalHidden(conversation.key)) continue;
-		if (conversation.sessionIds.some(input.hiding.isChatClosedHere)) continue;
 		const keys = {
-			terminalIds: [
-				conversation.key,
-				current.terminalId,
-				current.launchTerminalId,
-			],
+			terminalIds: terminalsOf(conversation),
 			sessionIds: conversation.sessionIds,
 		};
 		const shown = isClaimed(claims, keys);
 		claimKeys(claims, keys);
-		if (shown) continue;
+		if (shown || hiddenHere(input, conversation)) continue;
 		newTabs.push({
 			at: conversation.updatedAt,
 			chat: true,

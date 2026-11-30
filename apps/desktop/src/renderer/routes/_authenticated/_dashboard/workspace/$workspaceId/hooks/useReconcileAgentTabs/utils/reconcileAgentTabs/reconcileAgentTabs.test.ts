@@ -315,4 +315,43 @@ describe("reconcileAgentTabs", () => {
 		expect(result.linked[0]?.tabs).toHaveLength(1);
 		expect(shown(result.main)).toEqual(["chat:new@terminal-new"]);
 	});
+
+	it("shows a chat, not a plain terminal tab, when both claim one terminal", () => {
+		const older = (state: Layout): Layout => ({
+			...state,
+			tabs: state.tabs.map((tab, index) => ({ ...tab, createdAt: index })),
+		});
+		const both = reconcile({
+			main: older(layout([terminalPane("t")], [chatPane("t", "s")])),
+		});
+		expect(shown(both.main)).toEqual(["chat:s@t"]);
+		const terminalFirst = reconcile({
+			main: layout([terminalPane("t")]),
+			chats: [chat("s", { terminalId: "t" })],
+			terminals: [{ terminalId: "t" }],
+		});
+		expect(shown(terminalFirst.main)).toEqual(["chat:s@t"]);
+	});
+
+	it("does not reopen a hidden conversation as a terminal tab", () => {
+		const result = reconcile({
+			chats: [chat("closed-here", { terminalId: "t" })],
+			terminals: [{ terminalId: "t" }],
+			hiding: { ...noHiding, isChatClosedHere: (id) => id === "closed-here" },
+		});
+		expect(result.changed).toBe(false);
+	});
+
+	it("keeps a stored chat reopened here when the box reports it closed", () => {
+		const result = reconcile({
+			main: layout([chatPane("x", "reopened")], [chatPane("y", "gone")]),
+			chats: [
+				chat("reopened", { live: false, closedAt: 5 }),
+				chat("gone", { live: false, closedAt: 5 }),
+			],
+			shownFromStoredChats: new Set(["reopened", "gone"]),
+			hiding: { ...noHiding, isChatReopenedHere: (id) => id === "reopened" },
+		});
+		expect(shown(result.main)).toEqual(["chat:reopened@x"]);
+	});
 });

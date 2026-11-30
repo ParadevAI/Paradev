@@ -108,7 +108,6 @@ export function useReconcileAgentTabs({
 			return true;
 		},
 		enabled: isLayoutReady && isCloud && !host.data,
-		staleTime: Number.POSITIVE_INFINITY,
 		refetchOnWindowFocus: false,
 	});
 }
