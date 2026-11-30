@@ -264,8 +264,8 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	clientApprovalModes?: boolean;
 	forkAtMessage?: boolean;
 	/**
-	 * Opens sessions at the workspace's real path, and maps the file paths
-	 * the agent reports back under the path the session was started with.
+	 * Opens and lists sessions at the workspace's real path, and maps the file
+	 * paths the agent reports back under the path the session was started with.
 	 */
 	realCwd?: boolean;
 	protocolVersion?: number;
@@ -1009,10 +1009,13 @@ export class AcpAdapter implements HarnessAdapter {
 		if (!this.supportsSessionList()) {
 			return { supported: false, sessions: [] };
 		}
+		const cwd = this.options.realCwd
+			? await realpath(input.cwd).catch(() => input.cwd)
+			: input.cwd;
 		const response = await this.client.request(
 			"session/list",
 			{
-				cwd: input.cwd,
+				cwd,
 				...(input.cursor ? { cursor: input.cursor } : {}),
 			},
 			this.requestTimeoutMs(),
