@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
 	type CatalogModel,
 	filterModelCatalog,
+	findModelLevel,
 	runtimeDefaultOption,
 	uniqueModels,
 } from "./index";
@@ -89,4 +90,24 @@ test("the runtime default names the model it resolves to", () => {
 		runtimeDefaultOption([{ id: "default", label: "Default" }], "default"),
 	).toBeUndefined();
 	expect(runtimeDefaultOption(models, undefined)).toBeUndefined();
+});
+
+test("a per-level id resolves to its family and level", () => {
+	const models: CatalogModel[] = [
+		{ id: "auto", label: "Auto" },
+		{
+			id: "gpt-5.5-medium",
+			label: "GPT-5.5",
+			efforts: [
+				{ id: "medium", label: "Medium", model: "gpt-5.5-medium" },
+				{ id: "xhigh", label: "xHigh", model: "gpt-5.5-extra-high" },
+			],
+		},
+	];
+	expect(findModelLevel(models, "gpt-5.5-extra-high")).toEqual({
+		model: models[1] as CatalogModel,
+		effort: { id: "xhigh", label: "xHigh", model: "gpt-5.5-extra-high" },
+	});
+	expect(findModelLevel(models, "gpt-5.5-medium")).toBeUndefined();
+	expect(findModelLevel(models, "auto")).toBeUndefined();
 });
