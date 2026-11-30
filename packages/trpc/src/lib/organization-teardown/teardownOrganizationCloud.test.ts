@@ -133,6 +133,25 @@ describe("teardownOrganizationCloud", () => {
 		expect(workspaceRows.size).toBe(0);
 	});
 
+	test("a workspace made during the workspace deletes is deleted before the environments", async () => {
+		const deleteRow = deps.deleteWorkspaceRow;
+		const late: TeardownDeps = {
+			...deps,
+			deleteWorkspaceRow: async (id) => {
+				await deleteRow(id);
+				if (id === "ws-1") {
+					workspaceRows.set("ws-late", { provider: "vercel", box: "box-late" });
+				}
+			},
+		};
+
+		expect(await teardownOrganizationCloud(ORG, { deps: late })).toBe("done");
+		expect(log.indexOf("row.delete ws-late")).toBeGreaterThan(-1);
+		expect(log.indexOf("row.delete ws-late")).toBeLessThan(
+			log.indexOf("environment.delete env-1"),
+		);
+	});
+
 	test("past its deadline it reports incomplete and leaves the rest for the next run", async () => {
 		clock = 10;
 

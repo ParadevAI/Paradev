@@ -210,20 +210,25 @@ export async function teardownOrganizationCloud(
 	const pass = async (): Promise<TeardownOutcome> => {
 		if (provider) await deps.settle(organizationId);
 
-		const workspaces = await forEachBounded(
-			await deps.workspaces(organizationId),
-			expired,
-			async (workspace) => {
-				// A provision still in flight deletes the box it makes once the row is not live.
-				await deps.archiveWorkspace(workspace.id);
-				if (provider && workspace.provider === "vercel") {
-					await deps.deleteSandbox(workspace.providerSandboxId);
-				}
-				await deps.deleteWorkspaceRow(workspace.id);
-			},
-		);
-		throwFailures(organizationId, workspaces.failures);
-		if (workspaces.skipped) return "incomplete";
+		// Repeats until a fresh read finds none, so a workspace made meanwhile is caught.
+		for (;;) {
+			const rows = await deps.workspaces(organizationId);
+			if (rows.length === 0) break;
+			const workspaces = await forEachBounded(
+				rows,
+				expired,
+				async (workspace) => {
+					// A provision still in flight deletes the box it makes once the row is not live.
+					await deps.archiveWorkspace(workspace.id);
+					if (provider && workspace.provider === "vercel") {
+						await deps.deleteSandbox(workspace.providerSandboxId);
+					}
+					await deps.deleteWorkspaceRow(workspace.id);
+				},
+			);
+			throwFailures(organizationId, workspaces.failures);
+			if (workspaces.skipped) return "incomplete";
+		}
 
 		const environmentRows = await forEachBounded(
 			await deps.environments(organizationId),
