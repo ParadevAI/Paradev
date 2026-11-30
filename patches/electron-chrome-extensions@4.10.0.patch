@@ -220,7 +220,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
      const untypedWebContents = this.browserWindow.webContents;
      untypedWebContents.on("preferred-size-changed", this.updatePreferredSize);
      this.browserWindow.webContents.on("devtools-closed", this.maybeClose);
-@@ -302,6 +431,155 @@ _PopupView.BOUNDS = {
+@@ -302,6 +431,161 @@ _PopupView.BOUNDS = {
    maxHeight: 600
  };
  var PopupView = _PopupView;
@@ -241,6 +241,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
 +      if (parent && !parent.isDestroyed()) {
 +        parent.off("closed", this.destroy);
 +        parent.off("resize", this.updatePosition);
++        parent.off("focus", this.refocus);
 +        if (view) parent.contentView.removeChildView(view);
 +      }
 +      if (!contents.isDestroyed()) {
@@ -286,6 +287,10 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
 +      d(`updatePosition`, { x, y });
 +      this.view.setBounds({ x, y, width, height });
 +    };
++    // A window that gets focus again does not give it to this page, so a click elsewhere would not close the popup.
++    this.refocus = () => {
++      if (!this.destroyed && !this.hidden) this.webContents.focus();
++    };
 +    this.parent = opts.parent;
 +    this.extensionId = opts.extensionId;
 +    this.anchorRect = opts.anchorRect;
@@ -311,6 +316,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
 +    this.webContents.on("destroyed", this.destroy);
 +    this.parent.on("resize", this.updatePosition);
 +    this.parent.once("closed", this.destroy);
++    this.parent.on("focus", this.refocus);
 +    this.readyPromise = this.load(opts.url);
 +  }
 +  show() {
@@ -376,7 +382,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
  
  // src/browser/api/browser-action.ts
  var import_debug2 = __toESM(require("debug"));
-@@ -338,6 +616,7 @@ var BrowserActionAPI = class {
+@@ -338,6 +622,7 @@ var BrowserActionAPI = class {
        }
        const activeTab = this.ctx.store.getActiveTabFromWindow(window);
        if (!activeTab) return;
@@ -384,7 +390,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
        const [width] = window.getSize();
        const anchorSize = 64;
        this.activateClick({
-@@ -402,8 +681,6 @@ var BrowserActionAPI = class {
+@@ -402,8 +687,6 @@ var BrowserActionAPI = class {
      );
      handle("browserAction.openPopup", this.openPopup);
      const preloadOpts = { allowRemote: true, extensionContext: false };
@@ -393,7 +399,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
      handle(
        "browserAction.addObserver",
        (event) => {
-@@ -577,9 +854,12 @@ var BrowserActionAPI = class {
+@@ -577,9 +860,12 @@ var BrowserActionAPI = class {
        `activate [eventType: ${eventType}, extensionId: '${extensionId}', tabId: ${tabId}, senderId: ${sender?.id}]`
      );
      switch (eventType) {
@@ -407,7 +413,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
        case "contextmenu":
          this.activateContextMenu(details);
          break;
-@@ -608,7 +888,10 @@ var BrowserActionAPI = class {
+@@ -608,7 +894,10 @@ var BrowserActionAPI = class {
        if (!win) {
          throw new Error("Unable to get BrowserWindow from active tab");
        }
@@ -419,7 +425,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
          extensionId,
          session: this.ctx.session,
          parent: win,
-@@ -726,6 +1009,7 @@ var _WindowsAPI = class _WindowsAPI {
+@@ -726,6 +1015,7 @@ var _WindowsAPI = class _WindowsAPI {
        this.onRemoved(windowId);
      });
      this.onCreated(windowId);
@@ -427,7 +433,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
      d3(`Observing window[${windowId}]`);
    }
    createWindowDetails(win) {
-@@ -741,8 +1025,7 @@ var _WindowsAPI = class _WindowsAPI {
+@@ -741,8 +1031,7 @@ var _WindowsAPI = class _WindowsAPI {
          return ownerWindow?.isDestroyed() ? false : ownerWindow?.id === win.id;
        }).map((tab) => this.ctx.store.tabDetailsCache.get(tab.id)).filter(Boolean),
        incognito: !this.ctx.session.isPersistent(),
@@ -437,7 +443,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
        state: getWindowState(win),
        alwaysOnTop: win.isAlwaysOnTop(),
        sessionId: "default"
-@@ -772,10 +1055,14 @@ var _WindowsAPI = class _WindowsAPI {
+@@ -772,10 +1061,14 @@ var _WindowsAPI = class _WindowsAPI {
    }
    getLastFocused(event) {
      const win = this.ctx.store.getLastFocusedWindow();
@@ -455,7 +461,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
    }
    async create(event, details) {
      if (details.url) {
-@@ -926,8 +1213,7 @@ var _TabsAPI = class _TabsAPI {
+@@ -926,8 +1219,7 @@ var _TabsAPI = class _TabsAPI {
        highlighted: false,
        id: tabId,
        incognito: false,
@@ -465,7 +471,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
        groupId: -1,
        // TODO(mv3): implement?
        mutedInfo: { muted: tab.audioMuted },
-@@ -969,8 +1255,8 @@ var _TabsAPI = class _TabsAPI {
+@@ -969,8 +1261,8 @@ var _TabsAPI = class _TabsAPI {
      return tabs.map(this.getTabDetails.bind(this));
    }
    getCurrent(event) {
@@ -476,7 +482,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
    }
    async create(event, details = {}) {
      const url = details.url ? validateExtensionUrl(details.url, event.extension) : void 0;
-@@ -984,14 +1270,19 @@ var _TabsAPI = class _TabsAPI {
+@@ -984,14 +1276,19 @@ var _TabsAPI = class _TabsAPI {
    insertCSS(event, tabId, details) {
      const tab = this.ctx.store.getTabById(tabId);
      if (!tab) return;
@@ -496,7 +502,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
        if (isSet(info.active) && info.active !== tab.active) return false;
        if (isSet(info.pinned) && info.pinned !== tab.pinned) return false;
        if (isSet(info.audible) && info.audible !== tab.audible) return false;
-@@ -1015,17 +1306,22 @@ var _TabsAPI = class _TabsAPI {
+@@ -1015,17 +1312,22 @@ var _TabsAPI = class _TabsAPI {
        }
        if (isSet(info.windowId)) {
          if (info.windowId === _TabsAPI.WINDOW_ID_CURRENT) {
@@ -525,7 +531,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
      });
      return filteredTabs;
    }
-@@ -1083,6 +1379,7 @@ var _TabsAPI = class _TabsAPI {
+@@ -1083,6 +1385,7 @@ var _TabsAPI = class _TabsAPI {
    onUpdated(tabId) {
      const tab = this.ctx.store.getTabById(tabId);
      if (!tab) return;
@@ -533,7 +539,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
      let prevDetails;
      if (this.ctx.store.tabDetailsCache.has(tab.id)) {
        prevDetails = this.ctx.store.tabDetailsCache.get(tab.id);
-@@ -1118,6 +1415,7 @@ var _TabsAPI = class _TabsAPI {
+@@ -1118,6 +1421,7 @@ var _TabsAPI = class _TabsAPI {
      this.ctx.router.broadcastEvent("tabs.onUpdated", tab.id, changeInfo, details);
    }
    onRemoved(tabId) {
@@ -541,7 +547,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
      const details = this.ctx.store.tabDetailsCache.has(tabId) ? this.ctx.store.tabDetailsCache.get(tabId) : null;
      this.ctx.store.tabDetailsCache.delete(tabId);
      const windowId = details ? details.windowId : WindowsAPI.WINDOW_ID_NONE;
-@@ -1359,7 +1657,11 @@ var ExtensionStore = class extends import_node_events2.EventEmitter {
+@@ -1359,7 +1663,11 @@ var ExtensionStore = class extends import_node_events2.EventEmitter {
      );
    }
    getLastFocusedWindow() {
@@ -554,7 +560,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
    }
    getCurrentWindow() {
      return this.getLastFocusedWindow();
-@@ -1383,6 +1685,9 @@ var ExtensionStore = class extends import_node_events2.EventEmitter {
+@@ -1383,6 +1691,9 @@ var ExtensionStore = class extends import_node_events2.EventEmitter {
    async removeWindow(window) {
      if (!this.windows.has(window)) return;
      this.windows.delete(window);
@@ -564,7 +570,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
      if (typeof this.impl.removeWindow === "function") {
        await this.impl.removeWindow(window);
      } else {
-@@ -1470,7 +1775,7 @@ var ExtensionStore = class extends import_node_events2.EventEmitter {
+@@ -1470,7 +1781,7 @@ var ExtensionStore = class extends import_node_events2.EventEmitter {
    }
    async requestPermissions(extension, permissions) {
      if (typeof this.impl.requestPermissions !== "function") {
@@ -573,7 +579,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
      }
      const result = await this.impl.requestPermissions(extension, permissions);
      return typeof result === "boolean" ? result : false;
-@@ -1587,6 +1892,16 @@ var ContextMenusAPI = class {
+@@ -1587,6 +1898,16 @@ var ContextMenusAPI = class {
          return;
        }
        this.addContextItem(extension.id, createProperties);
@@ -590,7 +596,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
      };
      this.remove = ({ extension }, menuItemId) => {
        const items = this.menus.get(extension.id);
-@@ -1595,13 +1910,16 @@ var ContextMenusAPI = class {
+@@ -1595,13 +1916,16 @@ var ContextMenusAPI = class {
          if (items.size === 0) {
            this.menus.delete(extension.id);
          }
@@ -607,7 +613,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
      handle("contextMenus.remove", this.remove);
      handle("contextMenus.removeAll", this.removeAll);
      const sessionExtensions = ctx.session.extensions || ctx.session;
-@@ -1620,6 +1938,10 @@ var ContextMenusAPI = class {
+@@ -1620,6 +1944,10 @@ var ContextMenusAPI = class {
      }
      contextItems.set(props.id, props);
    }
@@ -618,7 +624,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
    buildMenuItemsForParams(webContents2, params) {
      if (webContents2.session !== this.ctx.session) return [];
      let menuItemOptions = [];
-@@ -1723,6 +2045,7 @@ var ContextMenusAPI = class {
+@@ -1723,6 +2051,7 @@ var ContextMenusAPI = class {
        // TODO
        srcUrl: params?.srcURL
      };
@@ -626,7 +632,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
      this.ctx.router.sendEvent(extensionId, "contextMenus.onClicked", data, tab);
    }
  };
-@@ -1820,14 +2143,16 @@ async function getConfigSearchPaths(application) {
+@@ -1820,14 +2149,16 @@ async function getConfigSearchPaths(application) {
    }
    return searchPaths;
  }
@@ -644,7 +650,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
          d7("read config in %s", filePath, config);
          return config;
        } else {
-@@ -1990,10 +2315,7 @@ var RuntimeAPI = class extends import_node_events3.EventEmitter {
+@@ -1990,10 +2321,7 @@ var RuntimeAPI = class extends import_node_events3.EventEmitter {
        }
      };
      const handle = this.ctx.router.apiHandler();
@@ -655,7 +661,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
    }
  };
  
-@@ -2266,11 +2588,26 @@ var getSessionFromEvent = (event) => {
+@@ -2266,11 +2594,26 @@ var getSessionFromEvent = (event) => {
  var d8 = (0, import_debug8.default)("electron-chrome-extensions:router");
  var DEFAULT_SESSION = "_self";
  var gRoutingDelegate;
@@ -682,7 +688,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
        d8(`received '${handlerName}'`, args);
        const observer = this.sessionMap.get(getSessionFromEvent(event));
        return observer?.onExtensionMessage(event, extensionId, handlerName, ...args);
-@@ -2282,6 +2619,7 @@ var RoutingDelegate = class _RoutingDelegate {
+@@ -2282,6 +2625,7 @@ var RoutingDelegate = class _RoutingDelegate {
        return observer?.onExtensionMessage(event, void 0, handlerName, ...args);
      };
      this.onAddListener = (event, extensionId, eventName) => {
@@ -690,7 +696,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
        const observer = this.sessionMap.get(getSessionFromEvent(event));
        const listener = event.type === "frame" ? {
          type: event.type,
-@@ -2294,6 +2632,7 @@ var RoutingDelegate = class _RoutingDelegate {
+@@ -2294,6 +2638,7 @@ var RoutingDelegate = class _RoutingDelegate {
        return observer?.addListener(listener, extensionId, eventName);
      };
      this.onRemoveListener = (event, extensionId, eventName) => {
@@ -698,7 +704,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
        const observer = this.sessionMap.get(getSessionFromEvent(event));
        const listener = event.type === "frame" ? {
          type: event.type,
-@@ -2469,15 +2808,25 @@ var ExtensionRouter = class {
+@@ -2469,15 +2814,25 @@ var ExtensionRouter = class {
        throw new Error(`${handlerName} was sent from an unknown extension context`);
      }
      if (handler.permission) {
@@ -727,7 +733,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
      d8(`${handlerName} result: %r`, result);
      return result;
    }
-@@ -2506,16 +2855,23 @@ var ExtensionRouter = class {
+@@ -2506,16 +2861,23 @@ var ExtensionRouter = class {
      if (!eventListeners || eventListeners.length === 0) {
        return;
      }
@@ -752,7 +758,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
          }).catch((error) => {
            d8("failed to send %s to %s", eventName, extensionId);
            console.error(error);
-@@ -2525,7 +2881,7 @@ var ExtensionRouter = class {
+@@ -2525,7 +2887,7 @@ var ExtensionRouter = class {
            console.error(`Unable to send '${eventName}' to extension host for ${extensionId}`);
            return;
          }
@@ -761,7 +767,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
        }
        sentCount++;
      }
-@@ -2568,49 +2924,62 @@ function readLoadedExtensionManifest(ctx, extension) {
+@@ -2568,49 +2930,62 @@ function readLoadedExtensionManifest(ctx, extension) {
  }
  
  // src/browser/api/permissions.ts
@@ -855,7 +861,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
        return true;
      };
      const handle = this.ctx.router.apiHandler();
-@@ -2619,19 +2988,11 @@ var PermissionsAPI = class {
+@@ -2619,19 +2994,11 @@ var PermissionsAPI = class {
      handle("permissions.remove", this.remove);
      handle("permissions.request", this.request);
      const sessionExtensions = ctx.session.extensions || ctx.session;
@@ -879,7 +885,7 @@ index a91ca8fd07194abb081e9bb35fad0060fefddf91..9999e685888285ec4652c22c03869630
      });
    }
  };
-@@ -2764,6 +3125,14 @@ var ElectronChromeExtensions = class _ElectronChromeExtensions extends import_no
+@@ -2764,6 +3131,14 @@ var ElectronChromeExtensions = class _ElectronChromeExtensions extends import_no
      }
    }
    /** Add webContents to be tracked as a tab. */
@@ -1066,7 +1072,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
      const untypedWebContents = this.browserWindow.webContents;
      untypedWebContents.on("preferred-size-changed", this.updatePreferredSize);
      this.browserWindow.webContents.on("devtools-closed", this.maybeClose);
-@@ -265,6 +394,155 @@ _PopupView.BOUNDS = {
+@@ -265,6 +394,161 @@ _PopupView.BOUNDS = {
    maxHeight: 600
  };
  var PopupView = _PopupView;
@@ -1087,6 +1093,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
 +      if (parent && !parent.isDestroyed()) {
 +        parent.off("closed", this.destroy);
 +        parent.off("resize", this.updatePosition);
++        parent.off("focus", this.refocus);
 +        if (view) parent.contentView.removeChildView(view);
 +      }
 +      if (!contents.isDestroyed()) {
@@ -1132,6 +1139,10 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
 +      d(`updatePosition`, { x, y });
 +      this.view.setBounds({ x, y, width, height });
 +    };
++    // A window that gets focus again does not give it to this page, so a click elsewhere would not close the popup.
++    this.refocus = () => {
++      if (!this.destroyed && !this.hidden) this.webContents.focus();
++    };
 +    this.parent = opts.parent;
 +    this.extensionId = opts.extensionId;
 +    this.anchorRect = opts.anchorRect;
@@ -1157,6 +1168,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
 +    this.webContents.on("destroyed", this.destroy);
 +    this.parent.on("resize", this.updatePosition);
 +    this.parent.once("closed", this.destroy);
++    this.parent.on("focus", this.refocus);
 +    this.readyPromise = this.load(opts.url);
 +  }
 +  show() {
@@ -1222,7 +1234,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
  
  // src/browser/api/browser-action.ts
  import debug2 from "debug";
-@@ -301,6 +579,7 @@ var BrowserActionAPI = class {
+@@ -301,6 +585,7 @@ var BrowserActionAPI = class {
        }
        const activeTab = this.ctx.store.getActiveTabFromWindow(window);
        if (!activeTab) return;
@@ -1230,7 +1242,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
        const [width] = window.getSize();
        const anchorSize = 64;
        this.activateClick({
-@@ -365,8 +644,6 @@ var BrowserActionAPI = class {
+@@ -365,8 +650,6 @@ var BrowserActionAPI = class {
      );
      handle("browserAction.openPopup", this.openPopup);
      const preloadOpts = { allowRemote: true, extensionContext: false };
@@ -1239,7 +1251,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
      handle(
        "browserAction.addObserver",
        (event) => {
-@@ -540,9 +817,12 @@ var BrowserActionAPI = class {
+@@ -540,9 +823,12 @@ var BrowserActionAPI = class {
        `activate [eventType: ${eventType}, extensionId: '${extensionId}', tabId: ${tabId}, senderId: ${sender?.id}]`
      );
      switch (eventType) {
@@ -1253,7 +1265,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
        case "contextmenu":
          this.activateContextMenu(details);
          break;
-@@ -571,7 +851,10 @@ var BrowserActionAPI = class {
+@@ -571,7 +857,10 @@ var BrowserActionAPI = class {
        if (!win) {
          throw new Error("Unable to get BrowserWindow from active tab");
        }
@@ -1265,7 +1277,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
          extensionId,
          session: this.ctx.session,
          parent: win,
-@@ -689,6 +972,7 @@ var _WindowsAPI = class _WindowsAPI {
+@@ -689,6 +978,7 @@ var _WindowsAPI = class _WindowsAPI {
        this.onRemoved(windowId);
      });
      this.onCreated(windowId);
@@ -1273,7 +1285,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
      d3(`Observing window[${windowId}]`);
    }
    createWindowDetails(win) {
-@@ -704,8 +988,7 @@ var _WindowsAPI = class _WindowsAPI {
+@@ -704,8 +994,7 @@ var _WindowsAPI = class _WindowsAPI {
          return ownerWindow?.isDestroyed() ? false : ownerWindow?.id === win.id;
        }).map((tab) => this.ctx.store.tabDetailsCache.get(tab.id)).filter(Boolean),
        incognito: !this.ctx.session.isPersistent(),
@@ -1283,7 +1295,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
        state: getWindowState(win),
        alwaysOnTop: win.isAlwaysOnTop(),
        sessionId: "default"
-@@ -735,10 +1018,14 @@ var _WindowsAPI = class _WindowsAPI {
+@@ -735,10 +1024,14 @@ var _WindowsAPI = class _WindowsAPI {
    }
    getLastFocused(event) {
      const win = this.ctx.store.getLastFocusedWindow();
@@ -1301,7 +1313,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
    }
    async create(event, details) {
      if (details.url) {
-@@ -889,8 +1176,7 @@ var _TabsAPI = class _TabsAPI {
+@@ -889,8 +1182,7 @@ var _TabsAPI = class _TabsAPI {
        highlighted: false,
        id: tabId,
        incognito: false,
@@ -1311,7 +1323,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
        groupId: -1,
        // TODO(mv3): implement?
        mutedInfo: { muted: tab.audioMuted },
-@@ -932,8 +1218,8 @@ var _TabsAPI = class _TabsAPI {
+@@ -932,8 +1224,8 @@ var _TabsAPI = class _TabsAPI {
      return tabs.map(this.getTabDetails.bind(this));
    }
    getCurrent(event) {
@@ -1322,7 +1334,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
    }
    async create(event, details = {}) {
      const url = details.url ? validateExtensionUrl(details.url, event.extension) : void 0;
-@@ -947,14 +1233,19 @@ var _TabsAPI = class _TabsAPI {
+@@ -947,14 +1239,19 @@ var _TabsAPI = class _TabsAPI {
    insertCSS(event, tabId, details) {
      const tab = this.ctx.store.getTabById(tabId);
      if (!tab) return;
@@ -1342,7 +1354,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
        if (isSet(info.active) && info.active !== tab.active) return false;
        if (isSet(info.pinned) && info.pinned !== tab.pinned) return false;
        if (isSet(info.audible) && info.audible !== tab.audible) return false;
-@@ -978,17 +1269,22 @@ var _TabsAPI = class _TabsAPI {
+@@ -978,17 +1275,22 @@ var _TabsAPI = class _TabsAPI {
        }
        if (isSet(info.windowId)) {
          if (info.windowId === _TabsAPI.WINDOW_ID_CURRENT) {
@@ -1371,7 +1383,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
      });
      return filteredTabs;
    }
-@@ -1046,6 +1342,7 @@ var _TabsAPI = class _TabsAPI {
+@@ -1046,6 +1348,7 @@ var _TabsAPI = class _TabsAPI {
    onUpdated(tabId) {
      const tab = this.ctx.store.getTabById(tabId);
      if (!tab) return;
@@ -1379,7 +1391,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
      let prevDetails;
      if (this.ctx.store.tabDetailsCache.has(tab.id)) {
        prevDetails = this.ctx.store.tabDetailsCache.get(tab.id);
-@@ -1081,6 +1378,7 @@ var _TabsAPI = class _TabsAPI {
+@@ -1081,6 +1384,7 @@ var _TabsAPI = class _TabsAPI {
      this.ctx.router.broadcastEvent("tabs.onUpdated", tab.id, changeInfo, details);
    }
    onRemoved(tabId) {
@@ -1387,7 +1399,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
      const details = this.ctx.store.tabDetailsCache.has(tabId) ? this.ctx.store.tabDetailsCache.get(tabId) : null;
      this.ctx.store.tabDetailsCache.delete(tabId);
      const windowId = details ? details.windowId : WindowsAPI.WINDOW_ID_NONE;
-@@ -1322,7 +1620,11 @@ var ExtensionStore = class extends EventEmitter2 {
+@@ -1322,7 +1626,11 @@ var ExtensionStore = class extends EventEmitter2 {
      );
    }
    getLastFocusedWindow() {
@@ -1400,7 +1412,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
    }
    getCurrentWindow() {
      return this.getLastFocusedWindow();
-@@ -1346,6 +1648,9 @@ var ExtensionStore = class extends EventEmitter2 {
+@@ -1346,6 +1654,9 @@ var ExtensionStore = class extends EventEmitter2 {
    async removeWindow(window) {
      if (!this.windows.has(window)) return;
      this.windows.delete(window);
@@ -1410,7 +1422,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
      if (typeof this.impl.removeWindow === "function") {
        await this.impl.removeWindow(window);
      } else {
-@@ -1433,7 +1738,7 @@ var ExtensionStore = class extends EventEmitter2 {
+@@ -1433,7 +1744,7 @@ var ExtensionStore = class extends EventEmitter2 {
    }
    async requestPermissions(extension, permissions) {
      if (typeof this.impl.requestPermissions !== "function") {
@@ -1419,7 +1431,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
      }
      const result = await this.impl.requestPermissions(extension, permissions);
      return typeof result === "boolean" ? result : false;
-@@ -1550,6 +1855,16 @@ var ContextMenusAPI = class {
+@@ -1550,6 +1861,16 @@ var ContextMenusAPI = class {
          return;
        }
        this.addContextItem(extension.id, createProperties);
@@ -1436,7 +1448,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
      };
      this.remove = ({ extension }, menuItemId) => {
        const items = this.menus.get(extension.id);
-@@ -1558,13 +1873,16 @@ var ContextMenusAPI = class {
+@@ -1558,13 +1879,16 @@ var ContextMenusAPI = class {
          if (items.size === 0) {
            this.menus.delete(extension.id);
          }
@@ -1453,7 +1465,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
      handle("contextMenus.remove", this.remove);
      handle("contextMenus.removeAll", this.removeAll);
      const sessionExtensions = ctx.session.extensions || ctx.session;
-@@ -1583,6 +1901,10 @@ var ContextMenusAPI = class {
+@@ -1583,6 +1907,10 @@ var ContextMenusAPI = class {
      }
      contextItems.set(props.id, props);
    }
@@ -1464,7 +1476,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
    buildMenuItemsForParams(webContents2, params) {
      if (webContents2.session !== this.ctx.session) return [];
      let menuItemOptions = [];
-@@ -1686,6 +2008,7 @@ var ContextMenusAPI = class {
+@@ -1686,6 +2014,7 @@ var ContextMenusAPI = class {
        // TODO
        srcUrl: params?.srcURL
      };
@@ -1472,7 +1484,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
      this.ctx.router.sendEvent(extensionId, "contextMenus.onClicked", data, tab);
    }
  };
-@@ -1783,14 +2106,16 @@ async function getConfigSearchPaths(application) {
+@@ -1783,14 +2112,16 @@ async function getConfigSearchPaths(application) {
    }
    return searchPaths;
  }
@@ -1490,7 +1502,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
          d7("read config in %s", filePath, config);
          return config;
        } else {
-@@ -1953,10 +2278,7 @@ var RuntimeAPI = class extends EventEmitter3 {
+@@ -1953,10 +2284,7 @@ var RuntimeAPI = class extends EventEmitter3 {
        }
      };
      const handle = this.ctx.router.apiHandler();
@@ -1501,7 +1513,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
    }
  };
  
-@@ -2229,11 +2551,26 @@ var getSessionFromEvent = (event) => {
+@@ -2229,11 +2557,26 @@ var getSessionFromEvent = (event) => {
  var d8 = debug8("electron-chrome-extensions:router");
  var DEFAULT_SESSION = "_self";
  var gRoutingDelegate;
@@ -1528,7 +1540,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
        d8(`received '${handlerName}'`, args);
        const observer = this.sessionMap.get(getSessionFromEvent(event));
        return observer?.onExtensionMessage(event, extensionId, handlerName, ...args);
-@@ -2245,6 +2582,7 @@ var RoutingDelegate = class _RoutingDelegate {
+@@ -2245,6 +2588,7 @@ var RoutingDelegate = class _RoutingDelegate {
        return observer?.onExtensionMessage(event, void 0, handlerName, ...args);
      };
      this.onAddListener = (event, extensionId, eventName) => {
@@ -1536,7 +1548,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
        const observer = this.sessionMap.get(getSessionFromEvent(event));
        const listener = event.type === "frame" ? {
          type: event.type,
-@@ -2257,6 +2595,7 @@ var RoutingDelegate = class _RoutingDelegate {
+@@ -2257,6 +2601,7 @@ var RoutingDelegate = class _RoutingDelegate {
        return observer?.addListener(listener, extensionId, eventName);
      };
      this.onRemoveListener = (event, extensionId, eventName) => {
@@ -1544,7 +1556,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
        const observer = this.sessionMap.get(getSessionFromEvent(event));
        const listener = event.type === "frame" ? {
          type: event.type,
-@@ -2432,15 +2771,25 @@ var ExtensionRouter = class {
+@@ -2432,15 +2777,25 @@ var ExtensionRouter = class {
        throw new Error(`${handlerName} was sent from an unknown extension context`);
      }
      if (handler.permission) {
@@ -1573,7 +1585,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
      d8(`${handlerName} result: %r`, result);
      return result;
    }
-@@ -2469,16 +2818,23 @@ var ExtensionRouter = class {
+@@ -2469,16 +2824,23 @@ var ExtensionRouter = class {
      if (!eventListeners || eventListeners.length === 0) {
        return;
      }
@@ -1598,7 +1610,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
          }).catch((error) => {
            d8("failed to send %s to %s", eventName, extensionId);
            console.error(error);
-@@ -2488,7 +2844,7 @@ var ExtensionRouter = class {
+@@ -2488,7 +2850,7 @@ var ExtensionRouter = class {
            console.error(`Unable to send '${eventName}' to extension host for ${extensionId}`);
            return;
          }
@@ -1607,7 +1619,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
        }
        sentCount++;
      }
-@@ -2531,49 +2887,62 @@ function readLoadedExtensionManifest(ctx, extension) {
+@@ -2531,49 +2893,62 @@ function readLoadedExtensionManifest(ctx, extension) {
  }
  
  // src/browser/api/permissions.ts
@@ -1701,7 +1713,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
        return true;
      };
      const handle = this.ctx.router.apiHandler();
-@@ -2582,19 +2951,11 @@ var PermissionsAPI = class {
+@@ -2582,19 +2957,11 @@ var PermissionsAPI = class {
      handle("permissions.remove", this.remove);
      handle("permissions.request", this.request);
      const sessionExtensions = ctx.session.extensions || ctx.session;
@@ -1725,7 +1737,7 @@ index 43929222572e4d6875cc192aca0750da79d8ff14..6b2d529f5f83a8e3ea0b8138de23fab1
      });
    }
  };
-@@ -2727,6 +3088,14 @@ var ElectronChromeExtensions = class _ElectronChromeExtensions extends EventEmit
+@@ -2727,6 +3094,14 @@ var ElectronChromeExtensions = class _ElectronChromeExtensions extends EventEmit
      }
    }
    /** Add webContents to be tracked as a tab. */

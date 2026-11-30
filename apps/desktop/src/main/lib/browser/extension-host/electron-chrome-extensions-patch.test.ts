@@ -1192,6 +1192,34 @@ describe.each(bundles)("$name bundle", ({ source }) => {
 		}
 	});
 
+	test("an in-window popup takes focus again when its window does, until it closes", async () => {
+		const contents = fakePopupContents();
+		const focus = mock(() => {});
+		contents.focus = focus;
+		const { InWindowPopupView } = popupClasses(source, {
+			WebContentsView: class {
+				webContents = contents;
+				getBounds = () => ({ x: 0, y: 0, width: 0, height: 0 });
+				setBounds() {}
+				setVisible() {}
+				setBackgroundColor() {}
+				setBorderRadius() {}
+			},
+		});
+		const parent = fakePopupParent();
+		const popup = new InWindowPopupView({ parent, anchorRect: {} });
+		await popup.whenReady();
+		contents.emit("preferred-size-changed", {}, { width: 300, height: 200 });
+		focus.mockClear();
+
+		parent.emit("focus");
+		expect(focus).toHaveBeenCalledTimes(1);
+
+		popup.destroy();
+		parent.emit("focus");
+		expect(focus).toHaveBeenCalledTimes(1);
+	});
+
 	test("an in-window popup settles when its page is a fraction of a pixel too wide, as uBlock Origin is at 125%", async () => {
 		const contentWidth = 272.8;
 		const scrollbars = 15;
