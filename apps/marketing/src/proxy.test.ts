@@ -68,8 +68,77 @@ describe("proxy", () => {
 	test("serves canonical paths without a redirect", async () => {
 		expect((await run("/careers")).rewrite).toBe("/en/careers");
 		expect(await run("/zh-CN/careers")).toMatchObject({
-			status: undefined,
 			location: undefined,
+			rewrite: undefined,
 		});
+	});
+
+	test("records only the consent region in the cookie", () => {
+		const region = (country: string | null, cookie?: string) => {
+			const headers = new Headers();
+			if (country) headers.set("x-vercel-ip-country", country);
+			if (cookie) headers.set("cookie", `paradev-consent-region=${cookie}`);
+			return proxy(
+				new NextRequest(`${ORIGIN}/pricing`, { headers }),
+			).cookies.get("paradev-consent-region")?.value;
+		};
+		expect(region("DE")).toBe("opt-in");
+		expect(region("gb")).toBe("opt-in");
+		expect(region("CH")).toBe("opt-out");
+		expect(region("US")).toBe("opt-out");
+		expect(region("DE", "opt-in.DE")).toBe("opt-in");
+		expect(region("US", "opt-out.US")).toBe("opt-out");
+		expect(region("US", "opt-out")).toBeUndefined();
+	});
+
+	test("puts the visitor's location on the Server-Timing header", () => {
+		const headers = new Headers({
+			"x-vercel-ip-country": "DE",
+			"x-vercel-ip-country-region": "BY",
+			"x-vercel-ip-city": "M%C3%BCnchen",
+		});
+		expect(
+			proxy(new NextRequest(`${ORIGIN}/pricing`, { headers })).headers.get(
+				"server-timing",
+			),
+		).toBe(
+			'geo-country;desc="DE", geo-region;desc="BY", geo-city;desc="M%C3%BCnchen"',
+		);
+		expect(
+			proxy(new NextRequest(`${ORIGIN}/pricing`)).headers.get("server-timing"),
+		).toBeNull();
+	});
+
+	test("serves the Markdown twin for a .md URL or a text/markdown request", () => {
+		const rewrite = (path: string, accept?: string) =>
+			proxy(
+				new NextRequest(`${ORIGIN}${path}`, {
+					headers: accept ? { accept } : {},
+				}),
+			)
+				.headers.get("x-middleware-rewrite")
+				?.replace(ORIGIN, "");
+
+		expect(rewrite("/compare/a-vs-b.md")).toBe("/en/md/compare/a-vs-b");
+		expect(rewrite("/nl/compare/a-vs-b", "text/markdown, */*")).toBe(
+			"/nl/md/compare/a-vs-b",
+		);
+		expect(rewrite("/", "text/markdown")).toBe("/index.md");
+		expect(rewrite("/compare/a-vs-b", "text/html, */*")).toBe(
+			"/en/compare/a-vs-b",
+		);
+		expect(rewrite("/index.md")).toBeUndefined();
+		expect(rewrite("/nothayden.md")).toBeUndefined();
+	});
+
+	test("advertises the Markdown twin on the HTML page", () => {
+		const page = proxy(new NextRequest(`${ORIGIN}/nl/blog/a-post`));
+		expect(page.headers.get("vary")).toBe("Accept");
+		expect(page.headers.get("link")).toBe(
+			'</nl/blog/a-post.md>; rel="alternate"; type="text/markdown"',
+		);
+		const plain = proxy(new NextRequest(`${ORIGIN}/leaderboard`));
+		expect(plain.headers.get("vary")).toBeNull();
+		expect(plain.headers.get("link")).toBeNull();
 	});
 });

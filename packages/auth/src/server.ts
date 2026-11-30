@@ -21,7 +21,7 @@ import { COMPANY } from "@superset/shared/constants";
 import { parseOriginList } from "@superset/shared/origin-list";
 import { withOwnDomainTwins } from "@superset/shared/own-domains";
 import { getTrustedVercelPreviewOrigins } from "@superset/shared/vercel-preview-origins";
-import { productAudiences } from "@superset/shared/verify-jwt";
+import { acceptedAudiences } from "@superset/shared/verify-jwt";
 import { Client } from "@upstash/qstash";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -415,7 +415,7 @@ export const auth = betterAuth({
 			allowUnauthenticatedClientRegistration: true,
 			accessTokenExpiresIn: 60 * 60 * 24 * 7,
 			validAudiences: [
-				...productAudiences(env.NEXT_PUBLIC_API_URL),
+				...acceptedAudiences(env.NEXT_PUBLIC_API_URL),
 				...(adminMcpUrl ? [adminMcpUrl] : []),
 			],
 			silenceWarnings: {

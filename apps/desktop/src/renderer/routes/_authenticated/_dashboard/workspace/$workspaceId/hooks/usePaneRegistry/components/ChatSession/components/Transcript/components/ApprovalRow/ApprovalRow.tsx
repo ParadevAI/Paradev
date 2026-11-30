@@ -16,6 +16,7 @@ import { useSessionMode } from "../../providers/SessionModeProvider";
 import { ToolContentList } from "../ToolContentList";
 import { ApprovalReason } from "./components/ApprovalReason";
 import { AskerLabel } from "./components/AskerLabel";
+import { LinkCard } from "./components/LinkCard";
 import { OptionButtons } from "./components/OptionButtons";
 import { QuestionForm } from "./components/QuestionForm";
 import type { ApprovalOption } from "./utils/optionRole";
@@ -73,6 +74,13 @@ export function ApprovalRow({
 	const Icon = command ? SquareTerminal : ShieldQuestion;
 	const card = item.form ? (
 		<QuestionForm form={item.form} item={item} onRespond={onRespond} />
+	) : item.link ? (
+		<LinkCard
+			afterTarget={afterTarget}
+			item={item}
+			onRespond={onRespond}
+			url={item.link.url}
+		/>
 	) : (
 		<div
 			className={cn(

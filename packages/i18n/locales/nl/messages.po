@@ -2489,6 +2489,9 @@ msgstr "Previews aangestuurd door agents"
 msgid "Agents"
 msgstr "Agents"
 
+msgid "Agents and workspaces"
+msgstr "Agents en werkruimtes"
+
 #. placeholder {0}: displayName(name)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Agents kunnen de tools van {0} niet bereiken"
@@ -3085,6 +3088,9 @@ msgstr "API-equivalent"
 msgid "API-equivalent cost"
 msgstr "API-equivalente kosten"
 
+msgid "App"
+msgstr "App"
+
 msgctxt "log scope"
 msgid "App"
 msgstr "App"
@@ -3232,8 +3238,16 @@ msgstr "\"{0}\" gearchiveerd"
 msgid "Archived {0}"
 msgstr "Gearchiveerd {0}"
 
+msgctxt "Paradev tool"
+msgid "Archived automation"
+msgstr "Automatisering gearchiveerd"
+
 msgid "Archived shown"
 msgstr "Gearchiveerde werkruimtes worden getoond"
+
+msgctxt "Paradev tool"
+msgid "Archiving automation"
+msgstr "Automatisering archiveren"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Weet je zeker dat je dit bestand wilt verwijderen? Dit kan niet ongedaan worden gemaakt."
@@ -4946,6 +4960,14 @@ msgctxt "pull request or issue state"
 msgid "Closed"
 msgstr "Gesloten"
 
+msgctxt "Paradev tool"
+msgid "Closed terminal"
+msgstr "Terminal gesloten"
+
+msgctxt "Paradev tool"
+msgid "Closing terminal"
+msgstr "Terminal sluiten"
+
 msgid "Closing these ports will end the processes using them."
 msgstr "Als je deze poorten sluit, worden de processen die ze gebruiken beëindigd."
 
@@ -5703,6 +5725,9 @@ msgstr "Zet je scripts om"
 msgid "Converting to draft…"
 msgstr "Omzetten naar concept…"
 
+msgid "Cookie settings"
+msgstr "Cookie-instellingen"
+
 msgid "cookies and site data"
 msgstr "cookies en sitegegevens"
 
@@ -5914,6 +5939,9 @@ msgstr "Kan repository niet toevoegen"
 
 msgid "Could not answer the agent"
 msgstr "Kan de agent niet antwoorden"
+
+msgid "Could not archive this page"
+msgstr "Kan deze pagina niet archiveren"
 
 msgid "Could not attach files"
 msgstr "Kan bestanden niet toevoegen"
@@ -6215,6 +6243,9 @@ msgstr "Kan niet synchroniseren"
 
 msgid "Could not take a screenshot"
 msgstr "Kan geen screenshot maken"
+
+msgid "Could not unarchive this page"
+msgstr "Kan het archiveren van deze pagina niet ongedaan maken"
 
 msgid "Could not undo"
 msgstr "Ongedaan maken mislukt"
@@ -6598,6 +6629,9 @@ msgstr "Kan de Chat-instelling niet bijwerken"
 msgid "Couldn't update the queue"
 msgstr "Kan de wachtrij niet bijwerken"
 
+msgid "Couldn't update the usage data setting"
+msgstr "Kan de instelling voor gebruiksgegevens niet bijwerken"
+
 msgid "Couldn't update thread"
 msgstr "Kan thread niet bijwerken"
 
@@ -6824,6 +6858,10 @@ msgstr "{createdDirs} mappen aangemaakt in {where}"
 msgid "Created 1 folder in {where}"
 msgstr "1 map aangemaakt in {where}"
 
+msgctxt "Paradev tool"
+msgid "Created automation"
+msgstr "Automatisering aangemaakt"
+
 msgid "Created by"
 msgstr "Gemaakt door"
 
@@ -6836,8 +6874,16 @@ msgstr "Door mij gemaakt"
 msgid "Created ENG-142 Login fails on Safari"
 msgstr "ENG-142 aangemaakt: Inloggen mislukt in Safari"
 
+msgctxt "Paradev tool"
+msgid "Created task"
+msgstr "Taak aangemaakt"
+
 msgid "Created team \"{trimmedName}\""
 msgstr "Team \"{trimmedName}\" aangemaakt"
+
+msgctxt "Paradev tool"
+msgid "Created workspace"
+msgstr "Werkruimte aangemaakt"
 
 msgid "creating"
 msgstr "aanmaken"
@@ -6855,6 +6901,10 @@ msgstr "Taak wordt aangemaakt"
 msgid "Creating a workspace"
 msgstr "Werkruimte wordt aangemaakt"
 
+msgctxt "Paradev tool"
+msgid "Creating automation"
+msgstr "Automatisering aanmaken"
+
 msgid "Creating PR..."
 msgstr "PR wordt aangemaakt…"
 
@@ -6867,9 +6917,17 @@ msgstr "Sessie aanmaken"
 msgid "Creating session: {name}"
 msgstr "Sessie aanmaken: {name}"
 
+msgctxt "Paradev tool"
+msgid "Creating task"
+msgstr "Taak aanmaken"
+
 msgid "Creating the sandbox"
 msgstr "Sandbox wordt aangemaakt"
 
+msgid "Creating workspace"
+msgstr "Werkruimte aanmaken"
+
+msgctxt "Paradev tool"
 msgid "Creating workspace"
 msgstr "Werkruimte aanmaken"
 
@@ -7081,6 +7139,12 @@ msgstr "Mislukte runs debuggen en functies opnieuw uitvoeren"
 
 msgid "Debug with production stack traces"
 msgstr "Debug met stack traces uit productie"
+
+msgid "Decline"
+msgstr "Weigeren"
+
+msgid "Declined"
+msgstr "Geweigerd"
 
 msgid "default"
 msgstr "standaard"
@@ -7320,6 +7384,10 @@ msgstr "Verwijderd {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} verwijderd"
 
+msgctxt "Paradev tool"
+msgid "Deleted automation"
+msgstr "Automatisering verwijderd"
+
 msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "Verwijderd door {deletedBy} {deletedWhen} · {deviceNames}"
 
@@ -7332,11 +7400,19 @@ msgstr "verwijderd of niet beschikbaar, kies een andere"
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "Verwijderde projecten kunnen 30 dagen lang worden hersteld, samen met de workspaces die ermee zijn verwijderd. Daarna worden ze verwijderd; de repositorymap en worktrees met niet-gecommitte wijzigingen blijven op de schijf."
 
+msgctxt "Paradev tool"
+msgid "Deleted task"
+msgstr "Taak verwijderd"
+
 msgid "Deleted user"
 msgstr "Verwijderde gebruiker"
 
 msgid "Deleted workspace"
 msgstr "Verwijderde werkruimte"
+
+msgctxt "Paradev tool"
+msgid "Deleted workspace"
+msgstr "Werkruimte verwijderd"
 
 msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
 msgstr "Werkruimtes verwijderd, maar de zijbalk kon niet worden bijgewerkt"
@@ -7359,8 +7435,20 @@ msgstr "Verwijderen"
 msgid "Deleting {name}..."
 msgstr "{name} verwijderen..."
 
+msgctxt "Paradev tool"
+msgid "Deleting automation"
+msgstr "Automatisering verwijderen"
+
 msgid "Deleting organization..."
 msgstr "Organisatie verwijderen..."
+
+msgctxt "Paradev tool"
+msgid "Deleting task"
+msgstr "Taak verwijderen"
+
+msgctxt "Paradev tool"
+msgid "Deleting workspace"
+msgstr "Werkruimte verwijderen"
 
 msgid "Deleting..."
 msgstr "Verwijderen..."
@@ -7675,6 +7763,9 @@ msgstr "Discord en GitHub"
 msgid "Discover and connect to development servers on your network."
 msgstr "Ontwikkelservers op je netwerk vinden en ermee verbinden."
 
+msgid "Discovery index"
+msgstr "Discovery-index"
+
 msgid "Disk version"
 msgstr "Versie op schijf"
 
@@ -7857,8 +7948,16 @@ msgstr "Themabestand downloaden"
 msgid "downloaded"
 msgstr "gedownload"
 
+msgctxt "Paradev tool"
+msgid "Downloaded page"
+msgstr "Pagina gedownload"
+
 msgid "Downloading"
 msgstr "Downloaden"
+
+msgctxt "Paradev tool"
+msgid "Downloading page"
+msgstr "Pagina downloaden"
 
 msgid "Downloading..."
 msgstr "Downloaden..."
@@ -7982,6 +8081,9 @@ msgstr "Elke gebruiker voegt de uren van zijn abonnement toe aan één pool die 
 
 msgid "Each session resumes where it left off."
 msgstr "Elke sessie gaat verder waar die gebleven was."
+
+msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
+msgstr "Elke skill is een SKILL.md-bestand dat een coding agent laadt wanneer een taak erom vraagt. Agents vinden ze allemaal in de discovery-index."
 
 msgid "Each successful build saves a snapshot. New workspaces start from the current one, and you can restore an earlier one."
 msgstr "Elke geslaagde build slaat een snapshot op. Nieuwe werkruimtes starten vanaf de huidige, en je kunt een eerdere herstellen."
@@ -9136,6 +9238,9 @@ msgstr "Filteren op @{normalizedSearch}"
 msgid "Filter by author: {label}"
 msgstr "Filteren op auteur: {label}"
 
+msgid "Filter by project: {label}"
+msgstr "Filteren op project: {label}"
+
 msgid "Filter by reviews"
 msgstr "Filteren op reviews"
 
@@ -9989,6 +10094,9 @@ msgstr "Help"
 msgid "Help & Docs"
 msgstr "Help en docs"
 
+msgid "Help improve Paradev by sending usage data and crash reports. <0>Learn more<1/></0>"
+msgstr "Help Paradev te verbeteren door gebruiksgegevens en crashrapporten te versturen. <0>Meer informatie<1/></0>"
+
 msgid "Henry Ford"
 msgstr "Henry Ford"
 
@@ -10707,6 +10815,9 @@ msgstr "Installeer de desktop-app"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Installeer de Paradev GitHub-app op elke GitHub-organisatie of elk account waarvan je de repositories wilt koppelen."
 
+msgid "Install them in any coding agent:"
+msgstr "Installeer ze in elke codeeragent:"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Installeer, autoriseer en begrens MCP-servers voor al je werkruimtes vanaf één plek, met centrale OAuth."
 
@@ -11335,6 +11446,14 @@ msgstr "Start dit terminalscript telkens als er een nieuw terminaltabblad opent.
 msgid "Launch watch"
 msgstr "Launch-bewaking"
 
+msgctxt "Paradev tool"
+msgid "Launched agent"
+msgstr "Agent gestart"
+
+msgctxt "Paradev tool"
+msgid "Launching agent"
+msgstr "Agent starten"
+
 msgid "Layout"
 msgstr "Indeling"
 
@@ -11609,6 +11728,62 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Weergegeven"
 
+msgctxt "Paradev tool"
+msgid "Listed agents"
+msgstr "Agents weergegeven"
+
+msgctxt "Paradev tool"
+msgid "Listed automation runs"
+msgstr "Runs van automatiseringen weergegeven"
+
+msgctxt "Paradev tool"
+msgid "Listed automations"
+msgstr "Automatiseringen weergegeven"
+
+msgctxt "Paradev tool"
+msgid "Listed hosts"
+msgstr "Hosts weergegeven"
+
+msgctxt "Paradev tool"
+msgid "Listed members"
+msgstr "Leden weergegeven"
+
+msgctxt "Paradev tool"
+msgid "Listed page comments"
+msgstr "Paginareacties weergegeven"
+
+msgctxt "Paradev tool"
+msgid "Listed page versions"
+msgstr "Paginaversies weergegeven"
+
+msgctxt "Paradev tool"
+msgid "Listed pages"
+msgstr "Pagina's weergegeven"
+
+msgctxt "Paradev tool"
+msgid "Listed projects"
+msgstr "Projecten weergegeven"
+
+msgctxt "Paradev tool"
+msgid "Listed task statuses"
+msgstr "Taakstatussen weergegeven"
+
+msgctxt "Paradev tool"
+msgid "Listed tasks"
+msgstr "Taken weergegeven"
+
+msgctxt "Paradev tool"
+msgid "Listed terminals"
+msgstr "Terminals weergegeven"
+
+msgctxt "Paradev tool"
+msgid "Listed trigger options"
+msgstr "Triggeropties weergegeven"
+
+msgctxt "Paradev tool"
+msgid "Listed workspaces"
+msgstr "Werkruimtes weergegeven"
+
 msgid "Listening"
 msgstr "Luistert"
 
@@ -11625,8 +11800,64 @@ msgctxt "shell intent"
 msgid "Listing"
 msgstr "Weergeven"
 
+msgctxt "Paradev tool"
+msgid "Listing agents"
+msgstr "Agents weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing automation runs"
+msgstr "Runs van automatiseringen weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing automations"
+msgstr "Automatiseringen weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing hosts"
+msgstr "Hosts weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing members"
+msgstr "Leden weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing page comments"
+msgstr "Paginareacties weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing page versions"
+msgstr "Paginaversies weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing pages"
+msgstr "Pagina's weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing projects"
+msgstr "Projecten weergeven"
+
 msgid "Listing sessions in {what}"
 msgstr "Sessies in {what} weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing task statuses"
+msgstr "Taakstatussen weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing tasks"
+msgstr "Taken weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing terminals"
+msgstr "Terminals weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing trigger options"
+msgstr "Triggeropties weergeven"
+
+msgctxt "Paradev tool"
+msgid "Listing workspaces"
+msgstr "Werkruimtes weergeven"
 
 msgid "live"
 msgstr "live"
@@ -12985,6 +13216,9 @@ msgstr "Nog geen API-sleutels."
 msgid "No archived automations"
 msgstr "Geen gearchiveerde automatiseringen"
 
+msgid "No archived pages"
+msgstr "Geen gearchiveerde pagina’s"
+
 msgid "No archived workspaces"
 msgstr "Geen gearchiveerde werkruimtes"
 
@@ -13883,6 +14117,9 @@ msgctxt "auto top-up"
 msgid "Off"
 msgstr "Uit"
 
+msgid "Off because DO_NOT_TRACK is set in your environment."
+msgstr "Uit omdat DO_NOT_TRACK in je omgeving is ingesteld."
+
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "Official documentation for {0}, the app for running 100+ coding agents in parallel."
 msgstr "Officiële documentatie van {0}, de app voor meer dan 100 parallelle programmeeragenten."
@@ -14237,6 +14474,9 @@ msgstr "Toch openen"
 
 msgid "Open as comment pane"
 msgstr "Openen als opmerkingenpaneel"
+
+msgid "Open automation"
+msgstr "Automatisering openen"
 
 msgid "Open billing"
 msgstr "Facturering openen"
@@ -14617,6 +14857,9 @@ msgstr "de taak in een werkruimte openen"
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "De werkruimte openen in de app die is gekozen in het menu 'Openen in' (VS Code, Cursor, enz.)"
 
+msgid "Open this link?"
+msgstr "Deze link openen?"
+
 msgid "Open this run's workspace"
 msgstr "Werkruimte van deze run openen"
 
@@ -14635,6 +14878,10 @@ msgstr "OpenAI heeft deze API-sleutel geweigerd."
 msgid "Opened"
 msgstr "Geopend"
 
+msgctxt "Paradev tool"
+msgid "Opened terminal"
+msgstr "Terminal geopend"
+
 msgid "Opening {appName}…"
 msgstr "{appName} wordt geopend…"
 
@@ -14652,6 +14899,10 @@ msgstr "Openen in chatinterface…"
 
 msgid "Opening pages"
 msgstr "Pagina's openen"
+
+msgctxt "Paradev tool"
+msgid "Opening terminal"
+msgstr "Terminal openen"
 
 msgid "Operator"
 msgstr "Operator"
@@ -14877,6 +15128,9 @@ msgstr "Pagina"
 msgid "Page actions"
 msgstr "Pagina-acties"
 
+msgid "Page archived"
+msgstr "Pagina gearchiveerd"
+
 msgid "Page by you"
 msgstr "Pagina van jou"
 
@@ -14910,6 +15164,9 @@ msgstr "Rate limiting voor paginarapportages is niet geconfigureerd"
 msgid "Page title"
 msgstr "Paginatitel"
 
+msgid "Page unarchived"
+msgstr "Pagina uit archief gehaald"
+
 msgid "Pages"
 msgstr "Pagina's"
 
@@ -14924,6 +15181,9 @@ msgstr "Pagina's die antwoorden opslaan"
 
 msgid "Pages this agent is watching for comments"
 msgstr "Pagina's die deze agent volgt voor reacties"
+
+msgid "Pages you archive are kept here."
+msgstr "Pagina’s die je archiveert, worden hier bewaard."
 
 msgid "pagination"
 msgstr "paginering"
@@ -15120,6 +15380,9 @@ msgstr "Paradev reserveert deze naam, dus workspaces ontvangen hem niet. Verwijd
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev draait lokaal op de machines van je ontwikkelaars. We slaan je code of AI-gesprekken niet op, en Paradev heeft een SOC 2 Type II-audit door een onafhankelijke auditor afgerond. Vraag het rapport aan en bekijk onze securitydocumentatie op {trustHost}."
 
+msgid "Paradev Skills"
+msgstr "Paradev Skills"
+
 msgid "Paradev started as a hackathon project in November 2025. It was a simple desktop app for managing worktrees."
 msgstr "Paradev begon in november 2025 als hackathonproject. Het was een simpele desktop-app om worktrees te beheren."
 
@@ -15241,12 +15504,20 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Gepauzeerd"
 
+msgctxt "Paradev tool"
+msgid "Paused automation"
+msgstr "Automatisering gepauzeerd"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "Gepauzeerd tot {0}"
 
 msgid "Paused when Paradev closed"
 msgstr "Gepauzeerd toen Paradev werd gesloten"
+
+msgctxt "Paradev tool"
+msgid "Pausing automation"
+msgstr "Automatisering pauzeren"
 
 msgid "Pay {total}"
 msgstr "{total} betalen"
@@ -16006,6 +16277,10 @@ msgctxt "github release action"
 msgid "Published"
 msgstr "Gepubliceerd"
 
+msgctxt "Paradev tool"
+msgid "Published page"
+msgstr "Pagina gepubliceerd"
+
 msgid "Published version 1."
 msgstr "Versie 1 gepubliceerd."
 
@@ -16014,6 +16289,10 @@ msgstr "Publiceert je tokenaantallen en modelnamen, nooit repositorynamen, besta
 
 msgid "Publishing as <0>{handle}</0>. Token counts and model names only, no repo names, file paths or prompts."
 msgstr "Gepubliceerd als <0>{handle}</0>. Alleen tokenaantallen en modelnamen, geen repositorynamen, bestandspaden of prompts."
+
+msgctxt "Paradev tool"
+msgid "Publishing page"
+msgstr "Pagina publiceren"
 
 msgid "Pull request"
 msgstr "Pull request"
@@ -16198,6 +16477,10 @@ msgstr "Radix Tooltip-docs"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "<0>bun test settings</0> uitgevoerd · 14 geslaagd · 1 mislukt"
 
+msgctxt "Paradev tool"
+msgid "Ran automation"
+msgstr "Automatisering uitgevoerd"
+
 msgid "Random icon"
 msgstr "Willekeurig pictogram"
 
@@ -16283,6 +16566,14 @@ msgstr "Mail lezen en verzenden"
 msgid "Read announcement"
 msgstr "Aankondiging lezen"
 
+msgctxt "Paradev tool"
+msgid "Read automation"
+msgstr "Automatisering gelezen"
+
+msgctxt "Paradev tool"
+msgid "Read automation prompt"
+msgstr "Automatiseringsprompt gelezen"
+
 msgid "Read data you copy and paste"
 msgstr "Gegevens lezen die je kopieert en plakt"
 
@@ -16294,6 +16585,22 @@ msgstr "Lees het op je telefoon"
 
 msgid "Read MCP servers again"
 msgstr "MCP-servers opnieuw lezen"
+
+msgctxt "Paradev tool"
+msgid "Read page"
+msgstr "Pagina gelezen"
+
+msgctxt "Paradev tool"
+msgid "Read page storage"
+msgstr "Paginaopslag gelezen"
+
+msgctxt "Paradev tool"
+msgid "Read task"
+msgstr "Taak gelezen"
+
+msgctxt "Paradev tool"
+msgid "Read terminal"
+msgstr "Terminal gelezen"
 
 msgid "Read the changelog"
 msgstr "Lees de changelog"
@@ -16340,6 +16647,30 @@ msgstr "Lezen"
 
 msgid "Reading {what}"
 msgstr "{what} lezen"
+
+msgctxt "Paradev tool"
+msgid "Reading automation"
+msgstr "Automatisering lezen"
+
+msgctxt "Paradev tool"
+msgid "Reading automation prompt"
+msgstr "Automatiseringsprompt lezen"
+
+msgctxt "Paradev tool"
+msgid "Reading page"
+msgstr "Pagina lezen"
+
+msgctxt "Paradev tool"
+msgid "Reading page storage"
+msgstr "Paginaopslag lezen"
+
+msgctxt "Paradev tool"
+msgid "Reading task"
+msgstr "Taak lezen"
+
+msgctxt "Paradev tool"
+msgid "Reading terminal"
+msgstr "Terminal lezen"
 
 msgid "Reading the page"
 msgstr "Pagina wordt gelezen"
@@ -16776,11 +17107,19 @@ msgstr "{removedLabel} verwijderd."
 msgid "Removed from the merge queue"
 msgstr "Uit de mergewachtrij gehaald"
 
+msgctxt "Paradev tool"
+msgid "Removed page storage"
+msgstr "Paginaopslag verwijderd"
+
 msgid "Removes this agent from this device only."
 msgstr "Verwijdert deze agent alleen van dit apparaat."
 
 msgid "Removing member..."
 msgstr "Lid verwijderen..."
+
+msgctxt "Paradev tool"
+msgid "Removing page storage"
+msgstr "Paginaopslag verwijderen"
 
 msgid "Removing terminal..."
 msgstr "Terminal verwijderen..."
@@ -16896,6 +17235,10 @@ msgstr "{replaced} bestanden vervangen in {where}"
 msgid "Replaced 1 file in {where}"
 msgstr "1 bestand vervangen in {where}"
 
+msgctxt "Paradev tool"
+msgid "Replied to comment"
+msgstr "Reactie beantwoord"
+
 msgid "Replied to your DM"
 msgstr "Heeft gereageerd op je direct bericht"
 
@@ -16922,6 +17265,10 @@ msgstr "Antwoord aan {replyingTo}"
 
 msgid "Replying to a DM"
 msgstr "Reageert op een direct bericht"
+
+msgctxt "Paradev tool"
+msgid "Replying to comment"
+msgstr "Reactie beantwoorden"
 
 msgid "repo"
 msgstr "repo"
@@ -17095,6 +17442,14 @@ msgstr "Thread oplossen"
 msgid "Resolved"
 msgstr "Opgelost"
 
+msgctxt "Paradev tool"
+msgid "Resolved comment"
+msgstr "Reactie opgelost"
+
+msgctxt "Paradev tool"
+msgid "Resolving comment"
+msgstr "Reactie oplossen"
+
 msgid "Resource monitor"
 msgstr "Resourcemonitor"
 
@@ -17130,6 +17485,9 @@ msgstr "Herstart ze nu om ze naar {accountLabel} te verplaatsen; elke sessie pak
 
 msgid "Restart onboarding"
 msgstr "Onboarding opnieuw starten"
+
+msgid "Restart Paradev to apply"
+msgstr "Start Paradev opnieuw om toe te passen"
 
 msgid "Restart running {providerLabel} agents?"
 msgstr "Draaiende {providerLabel}-agents herstarten?"
@@ -17230,8 +17588,16 @@ msgstr "\"{projectName}\" hersteld"
 msgid "Restored \"{workspaceName}\""
 msgstr "\"{workspaceName}\" hersteld"
 
+msgctxt "Paradev tool"
+msgid "Restored automation"
+msgstr "Automatisering hersteld"
+
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "\"{workspaceName}\" wordt hersteld…"
+
+msgctxt "Paradev tool"
+msgid "Restoring automation"
+msgstr "Automatisering herstellen"
 
 msgid "Restoring Claude's session"
 msgstr "Sessie van Claude herstellen"
@@ -17269,12 +17635,20 @@ msgstr "Automatisering hervatten"
 msgid "Resume notifications"
 msgstr "Meldingen hervatten"
 
+msgctxt "Paradev tool"
+msgid "Resumed automation"
+msgstr "Automatisering hervat"
+
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "{0} hervatten…"
 
 msgid "Resuming at reset"
 msgstr "Wordt hervat bij reset"
+
+msgctxt "Paradev tool"
+msgid "Resuming automation"
+msgstr "Automatisering hervatten"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Wordt hervat over {resumeSeconds} s"
@@ -17639,6 +18013,10 @@ msgstr "\"{name}\" wordt nu uitgevoerd"
 msgid "Running agents on this profile lose access."
 msgstr "Draaiende agents op dit profiel verliezen toegang."
 
+msgctxt "Paradev tool"
+msgid "Running automation"
+msgstr "Automatisering uitvoeren"
+
 msgid "Running bun test…"
 msgstr "bun test uitvoeren…"
 
@@ -17772,6 +18150,10 @@ msgstr "{name} opgeslagen, maar de setup-workspace kon niet starten: {reason}"
 msgid "Saved from a workspace"
 msgstr "Opgeslagen vanuit een werkruimte"
 
+msgctxt "Paradev tool"
+msgid "Saved page storage"
+msgstr "Paginaopslag opgeslagen"
+
 msgid "Saved to Downloads"
 msgstr "Opgeslagen in Downloads"
 
@@ -17789,6 +18171,10 @@ msgstr "Opslaan als omgeving..."
 
 msgid "Saving its work and its chats…"
 msgstr "Werk en chats opslaan…"
+
+msgctxt "Paradev tool"
+msgid "Saving page storage"
+msgstr "Paginaopslag opslaan"
 
 msgid "Saving..."
 msgstr "Opslaan..."
@@ -18397,6 +18783,10 @@ msgstr "Versturen"
 msgid "Sending a message to {what}"
 msgstr "Bericht wordt verzonden naar {what}"
 
+msgctxt "Paradev tool"
+msgid "Sending to terminal"
+msgstr "Naar terminal sturen"
+
 msgid "Sending..."
 msgstr "Versturen..."
 
@@ -18431,6 +18821,10 @@ msgstr "Uitnodiging opnieuw verstuurd naar {0}"
 
 msgid "Sent to agent"
 msgstr "Naar agent gestuurd"
+
+msgctxt "Paradev tool"
+msgid "Sent to terminal"
+msgstr "Naar terminal gestuurd"
 
 msgid "Sent to the pull request's workspace"
 msgstr "Verzonden naar de werkruimte van de pull request"
@@ -18500,6 +18894,10 @@ msgstr "Sessies · top {0} op kosten"
 msgid "Set a notification schedule"
 msgstr "Meldingsschema instellen"
 
+msgctxt "Paradev tool"
+msgid "Set automation prompt"
+msgstr "Automatiseringsprompt ingesteld"
+
 msgid "Set channel…"
 msgstr "Kanaal instellen…"
 
@@ -18559,6 +18957,10 @@ msgstr "Stel je organisatie in om te beginnen"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Zet je een geïnstalleerde plugin terug op Beschikbaar, dan houdt iedereen zijn kopie en kan die daarna verwijderen. Niet beschikbaar verwijdert hem."
+
+msgctxt "Paradev tool"
+msgid "Setting automation prompt"
+msgstr "Automatiseringsprompt instellen"
 
 msgid "Setting saved"
 msgstr "Instelling opgeslagen"
@@ -18634,6 +19036,9 @@ msgstr "Pagina delen (openbaar)"
 
 msgid "Share plugins from a GitHub repo. Pin releases with git tags."
 msgstr "Deel plugins vanuit een GitHub-repo. Zet releases vast met git-tags."
+
+msgid "Share usage data"
+msgstr "Gebruiksgegevens delen"
 
 msgid "Share via…"
 msgstr "Delen via…"
@@ -19128,6 +19533,9 @@ msgstr "Skills en MCP-tools voor je agents. Dien je eigen plugin in."
 
 msgid "Skills ship with the Paradev plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "Skills worden met de Paradev-plugin meegeleverd en blijven automatisch up-to-date in elke agent die je gebruikt. Klik op een skill voor een voorbeeld."
+
+msgid "Skills that teach agents to use Paradev."
+msgstr "Skills die agents leren Paradev te gebruiken."
 
 msgid "Skin Tone"
 msgstr "Huidskleur"
@@ -22223,16 +22631,40 @@ msgstr "{key} bijgewerkt"
 msgid "Updated {updatedRelative}"
 msgstr "Bijgewerkt {updatedRelative}"
 
+msgctxt "Paradev tool"
+msgid "Updated automation"
+msgstr "Automatisering bijgewerkt"
+
 #. placeholder {0}: previousVersion ?? "?"
 msgid "Updated just now from {0}."
 msgstr "Zojuist bijgewerkt vanaf {0}."
 
+msgctxt "Paradev tool"
+msgid "Updated task"
+msgstr "Taak bijgewerkt"
+
+msgctxt "Paradev tool"
+msgid "Updated workspace"
+msgstr "Werkruimte bijgewerkt"
+
 msgid "Updates"
 msgstr "Updates"
+
+msgctxt "Paradev tool"
+msgid "Updating automation"
+msgstr "Automatisering bijwerken"
+
+msgctxt "Paradev tool"
+msgid "Updating task"
+msgstr "Taak bijwerken"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
 msgstr "Bijwerken naar {0}"
+
+msgctxt "Paradev tool"
+msgid "Updating workspace"
+msgstr "Werkruimte bijwerken"
 
 msgid "Updating…"
 msgstr "Bijwerken…"
@@ -22762,9 +23194,6 @@ msgstr "We voorspellen geen volledige zelfsturing in 2026 of 2027. De eerlijke o
 
 msgid "We found {hostName}. Turn on Remote Access there to finish."
 msgstr "We hebben {hostName} gevonden. Zet daar externe toegang aan om af te ronden."
-
-msgid "We only collect analytics cookies so we can improve your experience."
-msgstr "We verzamelen alleen analytische cookies zodat we je ervaring kunnen verbeteren."
 
 msgid "We raised an {amount} seed round to help you run an army of coding agents."
 msgstr "We hebben een seedronde van {amount} opgehaald om je te helpen een leger aan codeeragents in te zetten."
@@ -23452,6 +23881,9 @@ msgstr "Jij bepaalt de toegang"
 
 msgid "You created this channel on {created}."
 msgstr "Je hebt dit kanaal op {created} gemaakt."
+
+msgid "You decide on cookies and ad measurement; anonymous usage statistics without cookies continue either way."
+msgstr "Jij beslist over cookies en advertentiemeting; anonieme gebruiksstatistieken zonder cookies gaan hoe dan ook door."
 
 msgid "You declined the {plugin} authorization request."
 msgstr "Je hebt het autorisatieverzoek van {plugin} geweigerd."

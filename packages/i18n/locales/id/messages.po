@@ -2489,6 +2489,9 @@ msgstr "Pratinjau yang digerakkan agen"
 msgid "Agents"
 msgstr "Agen"
 
+msgid "Agents and workspaces"
+msgstr "Agen dan workspace"
+
 #. placeholder {0}: displayName(name)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Agen tidak dapat menjangkau alat {0}"
@@ -3085,6 +3088,9 @@ msgstr "Setara API"
 msgid "API-equivalent cost"
 msgstr "Biaya setara API"
 
+msgid "App"
+msgstr "Aplikasi"
+
 msgctxt "log scope"
 msgid "App"
 msgstr "Aplikasi"
@@ -3232,8 +3238,16 @@ msgstr "\"{0}\" diarsipkan"
 msgid "Archived {0}"
 msgstr "Diarsipkan {0}"
 
+msgctxt "Paradev tool"
+msgid "Archived automation"
+msgstr "Otomatisasi diarsipkan"
+
 msgid "Archived shown"
 msgstr "Arsip ditampilkan"
+
+msgctxt "Paradev tool"
+msgid "Archiving automation"
+msgstr "Sedang mengarsipkan otomatisasi"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Yakin ingin menghapus file ini? Tindakan ini tidak bisa dibatalkan."
@@ -4946,6 +4960,14 @@ msgctxt "pull request or issue state"
 msgid "Closed"
 msgstr "Ditutup"
 
+msgctxt "Paradev tool"
+msgid "Closed terminal"
+msgstr "Terminal ditutup"
+
+msgctxt "Paradev tool"
+msgid "Closing terminal"
+msgstr "Sedang menutup terminal"
+
 msgid "Closing these ports will end the processes using them."
 msgstr "Menutup port ini akan menghentikan proses yang memakainya."
 
@@ -5703,6 +5725,9 @@ msgstr "Konversi skrip Anda"
 msgid "Converting to draft…"
 msgstr "Mengubah menjadi draf…"
 
+msgid "Cookie settings"
+msgstr "Pengaturan cookie"
+
 msgid "cookies and site data"
 msgstr "cookie dan data situs"
 
@@ -5914,6 +5939,9 @@ msgstr "Tidak dapat menambahkan repositori"
 
 msgid "Could not answer the agent"
 msgstr "Tidak dapat menjawab agen"
+
+msgid "Could not archive this page"
+msgstr "Tidak dapat mengarsipkan halaman ini"
 
 msgid "Could not attach files"
 msgstr "Tidak bisa melampirkan file"
@@ -6215,6 +6243,9 @@ msgstr "Tidak dapat menyinkronkan"
 
 msgid "Could not take a screenshot"
 msgstr "Tidak bisa mengambil tangkapan layar"
+
+msgid "Could not unarchive this page"
+msgstr "Tidak dapat membatalkan arsip halaman ini"
 
 msgid "Could not undo"
 msgstr "Tidak bisa mengurungkan"
@@ -6598,6 +6629,9 @@ msgstr "Tidak dapat memperbarui pengaturan Chat"
 msgid "Couldn't update the queue"
 msgstr "Tidak dapat memperbarui antrean"
 
+msgid "Couldn't update the usage data setting"
+msgstr "Tidak dapat memperbarui pengaturan data penggunaan"
+
 msgid "Couldn't update thread"
 msgstr "Tidak bisa memperbarui thread"
 
@@ -6824,6 +6858,10 @@ msgstr "Membuat {createdDirs} folder di {where}"
 msgid "Created 1 folder in {where}"
 msgstr "Membuat 1 folder di {where}"
 
+msgctxt "Paradev tool"
+msgid "Created automation"
+msgstr "Otomatisasi dibuat"
+
 msgid "Created by"
 msgstr "Dibuat oleh"
 
@@ -6836,8 +6874,16 @@ msgstr "Dibuat oleh saya"
 msgid "Created ENG-142 Login fails on Safari"
 msgstr "ENG-142 dibuat: Login gagal di Safari"
 
+msgctxt "Paradev tool"
+msgid "Created task"
+msgstr "Tugas dibuat"
+
 msgid "Created team \"{trimmedName}\""
 msgstr "Membuat tim \"{trimmedName}\""
+
+msgctxt "Paradev tool"
+msgid "Created workspace"
+msgstr "Workspace dibuat"
 
 msgid "creating"
 msgstr "membuat"
@@ -6855,6 +6901,10 @@ msgstr "Membuat tugas"
 msgid "Creating a workspace"
 msgstr "Membuat workspace"
 
+msgctxt "Paradev tool"
+msgid "Creating automation"
+msgstr "Sedang membuat otomatisasi"
+
 msgid "Creating PR..."
 msgstr "Membuat PR…"
 
@@ -6867,11 +6917,19 @@ msgstr "Membuat sesi"
 msgid "Creating session: {name}"
 msgstr "Membuat sesi: {name}"
 
+msgctxt "Paradev tool"
+msgid "Creating task"
+msgstr "Sedang membuat tugas"
+
 msgid "Creating the sandbox"
 msgstr "Membuat sandbox"
 
 msgid "Creating workspace"
 msgstr "Membuat workspace"
+
+msgctxt "Paradev tool"
+msgid "Creating workspace"
+msgstr "Sedang membuat workspace"
 
 msgid "Creating workspace: {name}"
 msgstr "Membuat workspace: {name}"
@@ -7081,6 +7139,12 @@ msgstr "Debug run yang gagal dan jalankan ulang fungsi"
 
 msgid "Debug with production stack traces"
 msgstr "Debug dengan stack trace produksi"
+
+msgid "Decline"
+msgstr "Tolak"
+
+msgid "Declined"
+msgstr "Ditolak"
 
 msgid "default"
 msgstr "bawaan"
@@ -7320,6 +7384,10 @@ msgstr "Dihapus {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "Menghapus {name}"
 
+msgctxt "Paradev tool"
+msgid "Deleted automation"
+msgstr "Otomatisasi dihapus"
+
 msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "Dihapus oleh {deletedBy} {deletedWhen} · {deviceNames}"
 
@@ -7332,11 +7400,19 @@ msgstr "dihapus atau tidak tersedia, pilih yang lain"
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "Proyek yang dihapus dapat dipulihkan selama 30 hari, bersama workspace yang ikut terhapus. Setelah itu proyek dihapus permanen; folder repositori dan worktree dengan perubahan yang belum di-commit tetap ada di disk."
 
+msgctxt "Paradev tool"
+msgid "Deleted task"
+msgstr "Tugas dihapus"
+
 msgid "Deleted user"
 msgstr "Pengguna dihapus"
 
 msgid "Deleted workspace"
 msgstr "Workspace yang dihapus"
+
+msgctxt "Paradev tool"
+msgid "Deleted workspace"
+msgstr "Workspace dihapus"
 
 msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
 msgstr "Workspace terhapus, tapi tidak bisa menyelesaikan pembaruan sidebar"
@@ -7359,8 +7435,20 @@ msgstr "Menghapus"
 msgid "Deleting {name}..."
 msgstr "Menghapus {name}..."
 
+msgctxt "Paradev tool"
+msgid "Deleting automation"
+msgstr "Sedang menghapus otomatisasi"
+
 msgid "Deleting organization..."
 msgstr "Menghapus organisasi..."
+
+msgctxt "Paradev tool"
+msgid "Deleting task"
+msgstr "Sedang menghapus tugas"
+
+msgctxt "Paradev tool"
+msgid "Deleting workspace"
+msgstr "Sedang menghapus workspace"
 
 msgid "Deleting..."
 msgstr "Menghapus..."
@@ -7675,6 +7763,9 @@ msgstr "Discord dan GitHub"
 msgid "Discover and connect to development servers on your network."
 msgstr "Menemukan dan terhubung ke server pengembangan di jaringan Anda."
 
+msgid "Discovery index"
+msgstr "Indeks penemuan"
+
 msgid "Disk version"
 msgstr "Versi di disk"
 
@@ -7857,8 +7948,16 @@ msgstr "Unduh file tema"
 msgid "downloaded"
 msgstr "terunduh"
 
+msgctxt "Paradev tool"
+msgid "Downloaded page"
+msgstr "Halaman diunduh"
+
 msgid "Downloading"
 msgstr "Mengunduh"
+
+msgctxt "Paradev tool"
+msgid "Downloading page"
+msgstr "Sedang mengunduh halaman"
 
 msgid "Downloading..."
 msgstr "Mengunduh..."
@@ -7982,6 +8081,9 @@ msgstr "Setiap kursi menambahkan jam paketnya ke satu kumpulan yang dibagi selur
 
 msgid "Each session resumes where it left off."
 msgstr "Setiap sesi melanjutkan dari titik terakhir."
+
+msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
+msgstr "Setiap skill adalah file SKILL.md yang dimuat agen coding saat tugas membutuhkannya. Agen menemukan semuanya di indeks penemuan."
 
 msgid "Each successful build saves a snapshot. New workspaces start from the current one, and you can restore an earlier one."
 msgstr "Setiap build yang berhasil menyimpan snapshot. Workspace baru dimulai dari snapshot saat ini, dan kamu bisa memulihkan snapshot sebelumnya."
@@ -9136,6 +9238,9 @@ msgstr "Filter menurut @{normalizedSearch}"
 msgid "Filter by author: {label}"
 msgstr "Filter menurut penulis: {label}"
 
+msgid "Filter by project: {label}"
+msgstr "Filter menurut proyek: {label}"
+
 msgid "Filter by reviews"
 msgstr "Filter menurut review"
 
@@ -9989,6 +10094,9 @@ msgstr "Bantuan"
 msgid "Help & Docs"
 msgstr "Bantuan & Dokumentasi"
 
+msgid "Help improve Paradev by sending usage data and crash reports. <0>Learn more<1/></0>"
+msgstr "Bantu tingkatkan Paradev dengan mengirim data penggunaan dan laporan crash. <0>Pelajari lebih lanjut<1/></0>"
+
 msgid "Henry Ford"
 msgstr "Henry Ford"
 
@@ -10707,6 +10815,9 @@ msgstr "Pasang aplikasi desktop"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Pasang Paradev GitHub App di setiap organisasi atau akun GitHub yang repositorinya ingin Anda hubungkan."
 
+msgid "Install them in any coding agent:"
+msgstr "Pasang di agen coding mana pun:"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Pasang, otorisasi, dan atur cakupan server MCP di semua workspace Anda dari satu tempat, dengan OAuth terpusat."
 
@@ -11335,6 +11446,14 @@ msgstr "Jalankan skrip terminal ini setiap kali tab terminal baru dibuka."
 msgid "Launch watch"
 msgstr "Pantau peluncuran"
 
+msgctxt "Paradev tool"
+msgid "Launched agent"
+msgstr "Agen dimulai"
+
+msgctxt "Paradev tool"
+msgid "Launching agent"
+msgstr "Sedang memulai agen"
+
 msgid "Layout"
 msgstr "Tata letak"
 
@@ -11609,6 +11728,62 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Ditampilkan"
 
+msgctxt "Paradev tool"
+msgid "Listed agents"
+msgstr "Daftar agen dimuat"
+
+msgctxt "Paradev tool"
+msgid "Listed automation runs"
+msgstr "Daftar run otomatisasi dimuat"
+
+msgctxt "Paradev tool"
+msgid "Listed automations"
+msgstr "Daftar otomatisasi dimuat"
+
+msgctxt "Paradev tool"
+msgid "Listed hosts"
+msgstr "Daftar host dimuat"
+
+msgctxt "Paradev tool"
+msgid "Listed members"
+msgstr "Daftar anggota dimuat"
+
+msgctxt "Paradev tool"
+msgid "Listed page comments"
+msgstr "Daftar komentar halaman dimuat"
+
+msgctxt "Paradev tool"
+msgid "Listed page versions"
+msgstr "Daftar versi halaman dimuat"
+
+msgctxt "Paradev tool"
+msgid "Listed pages"
+msgstr "Daftar halaman dimuat"
+
+msgctxt "Paradev tool"
+msgid "Listed projects"
+msgstr "Daftar proyek dimuat"
+
+msgctxt "Paradev tool"
+msgid "Listed task statuses"
+msgstr "Daftar status tugas dimuat"
+
+msgctxt "Paradev tool"
+msgid "Listed tasks"
+msgstr "Daftar tugas dimuat"
+
+msgctxt "Paradev tool"
+msgid "Listed terminals"
+msgstr "Daftar terminal dimuat"
+
+msgctxt "Paradev tool"
+msgid "Listed trigger options"
+msgstr "Daftar opsi pemicu dimuat"
+
+msgctxt "Paradev tool"
+msgid "Listed workspaces"
+msgstr "Daftar workspace dimuat"
+
 msgid "Listening"
 msgstr "Mendengarkan"
 
@@ -11625,8 +11800,64 @@ msgctxt "shell intent"
 msgid "Listing"
 msgstr "Menampilkan"
 
+msgctxt "Paradev tool"
+msgid "Listing agents"
+msgstr "Sedang memuat daftar agen"
+
+msgctxt "Paradev tool"
+msgid "Listing automation runs"
+msgstr "Sedang memuat daftar run otomatisasi"
+
+msgctxt "Paradev tool"
+msgid "Listing automations"
+msgstr "Sedang memuat daftar otomatisasi"
+
+msgctxt "Paradev tool"
+msgid "Listing hosts"
+msgstr "Sedang memuat daftar host"
+
+msgctxt "Paradev tool"
+msgid "Listing members"
+msgstr "Sedang memuat daftar anggota"
+
+msgctxt "Paradev tool"
+msgid "Listing page comments"
+msgstr "Sedang memuat daftar komentar halaman"
+
+msgctxt "Paradev tool"
+msgid "Listing page versions"
+msgstr "Sedang memuat daftar versi halaman"
+
+msgctxt "Paradev tool"
+msgid "Listing pages"
+msgstr "Sedang memuat daftar halaman"
+
+msgctxt "Paradev tool"
+msgid "Listing projects"
+msgstr "Sedang memuat daftar proyek"
+
 msgid "Listing sessions in {what}"
 msgstr "Mendaftar sesi di {what}"
+
+msgctxt "Paradev tool"
+msgid "Listing task statuses"
+msgstr "Sedang memuat daftar status tugas"
+
+msgctxt "Paradev tool"
+msgid "Listing tasks"
+msgstr "Sedang memuat daftar tugas"
+
+msgctxt "Paradev tool"
+msgid "Listing terminals"
+msgstr "Sedang memuat daftar terminal"
+
+msgctxt "Paradev tool"
+msgid "Listing trigger options"
+msgstr "Sedang memuat daftar opsi pemicu"
+
+msgctxt "Paradev tool"
+msgid "Listing workspaces"
+msgstr "Sedang memuat daftar workspace"
 
 msgid "live"
 msgstr "live"
@@ -12985,6 +13216,9 @@ msgstr "Belum ada kunci API."
 msgid "No archived automations"
 msgstr "Tidak ada otomatisasi yang diarsipkan"
 
+msgid "No archived pages"
+msgstr "Tidak ada halaman yang diarsipkan"
+
 msgid "No archived workspaces"
 msgstr "Tidak ada workspace yang diarsipkan"
 
@@ -13883,6 +14117,9 @@ msgctxt "auto top-up"
 msgid "Off"
 msgstr "Mati"
 
+msgid "Off because DO_NOT_TRACK is set in your environment."
+msgstr "Nonaktif karena DO_NOT_TRACK disetel di lingkungan Anda."
+
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "Official documentation for {0}, the app for running 100+ coding agents in parallel."
 msgstr "Dokumentasi resmi {0}, aplikasi untuk menjalankan lebih dari 100 agen pemrograman secara paralel."
@@ -14237,6 +14474,9 @@ msgstr "Tetap Buka"
 
 msgid "Open as comment pane"
 msgstr "Buka sebagai panel komentar"
+
+msgid "Open automation"
+msgstr "Buka otomatisasi"
 
 msgid "Open billing"
 msgstr "Buka penagihan"
@@ -14617,6 +14857,9 @@ msgstr "membuka tugas di workspace"
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Buka workspace di aplikasi yang dipilih di menu \"Buka di\" (VS Code, Cursor, dll.)"
 
+msgid "Open this link?"
+msgstr "Buka tautan ini?"
+
 msgid "Open this run's workspace"
 msgstr "Buka workspace run ini"
 
@@ -14635,6 +14878,10 @@ msgstr "OpenAI menolak kunci API ini."
 msgid "Opened"
 msgstr "Dibuka"
 
+msgctxt "Paradev tool"
+msgid "Opened terminal"
+msgstr "Terminal dibuka"
+
 msgid "Opening {appName}…"
 msgstr "Membuka {appName}…"
 
@@ -14652,6 +14899,10 @@ msgstr "Membuka di antarmuka chat…"
 
 msgid "Opening pages"
 msgstr "Membuka halaman"
+
+msgctxt "Paradev tool"
+msgid "Opening terminal"
+msgstr "Sedang membuka terminal"
 
 msgid "Operator"
 msgstr "Operator"
@@ -14877,6 +15128,9 @@ msgstr "Halaman"
 msgid "Page actions"
 msgstr "Tindakan halaman"
 
+msgid "Page archived"
+msgstr "Halaman diarsipkan"
+
 msgid "Page by you"
 msgstr "Halaman oleh Anda"
 
@@ -14910,6 +15164,9 @@ msgstr "Batas laju pelaporan halaman belum dikonfigurasi"
 msgid "Page title"
 msgstr "Judul halaman"
 
+msgid "Page unarchived"
+msgstr "Arsip halaman dibatalkan"
+
 msgid "Pages"
 msgstr "Halaman"
 
@@ -14924,6 +15181,9 @@ msgstr "Halaman yang menyimpan jawaban"
 
 msgid "Pages this agent is watching for comments"
 msgstr "Halaman yang dipantau agen ini untuk komentar"
+
+msgid "Pages you archive are kept here."
+msgstr "Halaman yang Anda arsipkan disimpan di sini."
 
 msgid "pagination"
 msgstr "paginasi"
@@ -15120,6 +15380,9 @@ msgstr "Paradev mencadangkan nama ini, jadi workspace tidak menerimanya. Hapus l
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev berjalan lokal di mesin developer Anda. Kami tidak menyimpan kode atau percakapan AI Anda, dan Paradev telah menyelesaikan audit SOC 2 Type II dengan auditor independen. Minta laporannya dan tinjau dokumentasi keamanan kami di {trustHost}."
 
+msgid "Paradev Skills"
+msgstr "Skill Paradev"
+
 msgid "Paradev started as a hackathon project in November 2025. It was a simple desktop app for managing worktrees."
 msgstr "Paradev bermula sebagai proyek hackathon pada November 2025. Waktu itu sekadar aplikasi desktop untuk mengelola worktree."
 
@@ -15241,12 +15504,20 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Dijeda"
 
+msgctxt "Paradev tool"
+msgid "Paused automation"
+msgstr "Otomatisasi dijeda"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "Dijeda hingga {0}"
 
 msgid "Paused when Paradev closed"
 msgstr "Dijeda saat Paradev ditutup"
+
+msgctxt "Paradev tool"
+msgid "Pausing automation"
+msgstr "Sedang menjeda otomatisasi"
 
 msgid "Pay {total}"
 msgstr "Bayar {total}"
@@ -16006,6 +16277,10 @@ msgctxt "github release action"
 msgid "Published"
 msgstr "Dipublikasikan"
 
+msgctxt "Paradev tool"
+msgid "Published page"
+msgstr "Halaman diterbitkan"
+
 msgid "Published version 1."
 msgstr "Versi 1 diterbitkan."
 
@@ -16014,6 +16289,10 @@ msgstr "Mempublikasikan jumlah token dan nama model Anda, tidak pernah nama repo
 
 msgid "Publishing as <0>{handle}</0>. Token counts and model names only, no repo names, file paths or prompts."
 msgstr "Dipublikasikan sebagai <0>{handle}</0>. Hanya jumlah token dan nama model, tanpa nama repo, path file, atau prompt."
+
+msgctxt "Paradev tool"
+msgid "Publishing page"
+msgstr "Sedang menerbitkan halaman"
 
 msgid "Pull request"
 msgstr "Pull request"
@@ -16198,6 +16477,10 @@ msgstr "Dokumentasi Radix Tooltip"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "Menjalankan <0>bun test settings</0> · 14 lulus · 1 gagal"
 
+msgctxt "Paradev tool"
+msgid "Ran automation"
+msgstr "Otomatisasi dijalankan"
+
 msgid "Random icon"
 msgstr "Ikon acak"
 
@@ -16283,6 +16566,14 @@ msgstr "Baca dan kirim email"
 msgid "Read announcement"
 msgstr "Baca pengumuman"
 
+msgctxt "Paradev tool"
+msgid "Read automation"
+msgstr "Otomatisasi dibaca"
+
+msgctxt "Paradev tool"
+msgid "Read automation prompt"
+msgstr "Prompt otomatisasi dibaca"
+
 msgid "Read data you copy and paste"
 msgstr "Membaca data yang Anda salin dan tempel"
 
@@ -16294,6 +16585,22 @@ msgstr "Baca di ponsel Anda"
 
 msgid "Read MCP servers again"
 msgstr "Baca ulang server MCP"
+
+msgctxt "Paradev tool"
+msgid "Read page"
+msgstr "Halaman dibaca"
+
+msgctxt "Paradev tool"
+msgid "Read page storage"
+msgstr "Penyimpanan halaman dibaca"
+
+msgctxt "Paradev tool"
+msgid "Read task"
+msgstr "Tugas dibaca"
+
+msgctxt "Paradev tool"
+msgid "Read terminal"
+msgstr "Terminal dibaca"
 
 msgid "Read the changelog"
 msgstr "Baca changelog"
@@ -16340,6 +16647,30 @@ msgstr "Membaca"
 
 msgid "Reading {what}"
 msgstr "Membaca {what}"
+
+msgctxt "Paradev tool"
+msgid "Reading automation"
+msgstr "Sedang membaca otomatisasi"
+
+msgctxt "Paradev tool"
+msgid "Reading automation prompt"
+msgstr "Sedang membaca prompt otomatisasi"
+
+msgctxt "Paradev tool"
+msgid "Reading page"
+msgstr "Sedang membaca halaman"
+
+msgctxt "Paradev tool"
+msgid "Reading page storage"
+msgstr "Sedang membaca penyimpanan halaman"
+
+msgctxt "Paradev tool"
+msgid "Reading task"
+msgstr "Sedang membaca tugas"
+
+msgctxt "Paradev tool"
+msgid "Reading terminal"
+msgstr "Sedang membaca terminal"
 
 msgid "Reading the page"
 msgstr "Membaca halaman"
@@ -16776,11 +17107,19 @@ msgstr "Menghapus {removedLabel}."
 msgid "Removed from the merge queue"
 msgstr "Dikeluarkan dari antrean merge"
 
+msgctxt "Paradev tool"
+msgid "Removed page storage"
+msgstr "Penyimpanan halaman dihapus"
+
 msgid "Removes this agent from this device only."
 msgstr "Menghapus agen ini hanya dari perangkat ini."
 
 msgid "Removing member..."
 msgstr "Menghapus anggota..."
+
+msgctxt "Paradev tool"
+msgid "Removing page storage"
+msgstr "Sedang menghapus penyimpanan halaman"
 
 msgid "Removing terminal..."
 msgstr "Menghapus terminal..."
@@ -16896,6 +17235,10 @@ msgstr "Mengganti {replaced} file di {where}"
 msgid "Replaced 1 file in {where}"
 msgstr "Mengganti 1 file di {where}"
 
+msgctxt "Paradev tool"
+msgid "Replied to comment"
+msgstr "Komentar dibalas"
+
 msgid "Replied to your DM"
 msgstr "Membalas pesan langsung Anda"
 
@@ -16922,6 +17265,10 @@ msgstr "Membalas {replyingTo}"
 
 msgid "Replying to a DM"
 msgstr "Membalas pesan langsung"
+
+msgctxt "Paradev tool"
+msgid "Replying to comment"
+msgstr "Sedang membalas komentar"
 
 msgid "repo"
 msgstr "repo"
@@ -17095,6 +17442,14 @@ msgstr "Selesaikan thread"
 msgid "Resolved"
 msgstr "Terselesaikan"
 
+msgctxt "Paradev tool"
+msgid "Resolved comment"
+msgstr "Komentar diselesaikan"
+
+msgctxt "Paradev tool"
+msgid "Resolving comment"
+msgstr "Sedang menyelesaikan komentar"
+
 msgid "Resource monitor"
 msgstr "Monitor sumber daya"
 
@@ -17130,6 +17485,9 @@ msgstr "Jalankan ulang sekarang untuk memindahkannya ke {accountLabel}; setiap s
 
 msgid "Restart onboarding"
 msgstr "Mulai ulang orientasi"
+
+msgid "Restart Paradev to apply"
+msgstr "Mulai ulang Paradev untuk menerapkan"
 
 msgid "Restart running {providerLabel} agents?"
 msgstr "Jalankan ulang agen {providerLabel} yang sedang berjalan?"
@@ -17230,8 +17588,16 @@ msgstr "\"{projectName}\" dipulihkan"
 msgid "Restored \"{workspaceName}\""
 msgstr "\"{workspaceName}\" dipulihkan"
 
+msgctxt "Paradev tool"
+msgid "Restored automation"
+msgstr "Otomatisasi dipulihkan"
+
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "Memulihkan \"{workspaceName}\"…"
+
+msgctxt "Paradev tool"
+msgid "Restoring automation"
+msgstr "Sedang memulihkan otomatisasi"
 
 msgid "Restoring Claude's session"
 msgstr "Memulihkan sesi Claude"
@@ -17269,12 +17635,20 @@ msgstr "Lanjutkan otomatisasi"
 msgid "Resume notifications"
 msgstr "Lanjutkan notifikasi"
 
+msgctxt "Paradev tool"
+msgid "Resumed automation"
+msgstr "Otomatisasi dilanjutkan"
+
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "Melanjutkan {0}…"
 
 msgid "Resuming at reset"
 msgstr "Akan dilanjutkan saat direset"
+
+msgctxt "Paradev tool"
+msgid "Resuming automation"
+msgstr "Sedang melanjutkan otomatisasi"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Dilanjutkan dalam {resumeSeconds} dtk"
@@ -17639,6 +18013,10 @@ msgstr "Menjalankan \"{name}\" sekarang"
 msgid "Running agents on this profile lose access."
 msgstr "Agen yang berjalan di profil ini kehilangan akses."
 
+msgctxt "Paradev tool"
+msgid "Running automation"
+msgstr "Sedang menjalankan otomatisasi"
+
 msgid "Running bun test…"
 msgstr "Menjalankan bun test…"
 
@@ -17772,6 +18150,10 @@ msgstr "{name} disimpan, tetapi workspace penyiapannya tidak dapat dimulai: {rea
 msgid "Saved from a workspace"
 msgstr "Disimpan dari workspace"
 
+msgctxt "Paradev tool"
+msgid "Saved page storage"
+msgstr "Disimpan ke penyimpanan halaman"
+
 msgid "Saved to Downloads"
 msgstr "Disimpan ke Downloads"
 
@@ -17789,6 +18171,10 @@ msgstr "Menyimpan sebagai lingkungan..."
 
 msgid "Saving its work and its chats…"
 msgstr "Menyimpan pekerjaan dan chat-nya…"
+
+msgctxt "Paradev tool"
+msgid "Saving page storage"
+msgstr "Sedang menyimpan ke penyimpanan halaman"
 
 msgid "Saving..."
 msgstr "Menyimpan..."
@@ -18397,6 +18783,10 @@ msgstr "Mengirim"
 msgid "Sending a message to {what}"
 msgstr "Mengirim pesan ke {what}"
 
+msgctxt "Paradev tool"
+msgid "Sending to terminal"
+msgstr "Sedang mengirim ke terminal"
+
 msgid "Sending..."
 msgstr "Mengirim..."
 
@@ -18431,6 +18821,10 @@ msgstr "Undangan dikirim ulang ke {0}"
 
 msgid "Sent to agent"
 msgstr "Dikirim ke agen"
+
+msgctxt "Paradev tool"
+msgid "Sent to terminal"
+msgstr "Dikirim ke terminal"
 
 msgid "Sent to the pull request's workspace"
 msgstr "Dikirim ke workspace pull request"
@@ -18500,6 +18894,10 @@ msgstr "Sesi · {0} teratas menurut biaya"
 msgid "Set a notification schedule"
 msgstr "Atur jadwal notifikasi"
 
+msgctxt "Paradev tool"
+msgid "Set automation prompt"
+msgstr "Prompt otomatisasi diatur"
+
 msgid "Set channel…"
 msgstr "Atur saluran…"
 
@@ -18559,6 +18957,10 @@ msgstr "Siapkan organisasi Anda untuk memulai"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Mengembalikan plugin terpasang ke Tersedia membuat semua orang tetap memiliki salinannya; mereka lalu bisa menghapusnya. Tidak tersedia akan menghapusnya."
+
+msgctxt "Paradev tool"
+msgid "Setting automation prompt"
+msgstr "Sedang mengatur prompt otomatisasi"
 
 msgid "Setting saved"
 msgstr "Pengaturan disimpan"
@@ -18634,6 +19036,9 @@ msgstr "Bagikan halaman (publik)"
 
 msgid "Share plugins from a GitHub repo. Pin releases with git tags."
 msgstr "Bagikan plugin dari repo GitHub. Sematkan rilis dengan tag git."
+
+msgid "Share usage data"
+msgstr "Bagikan data penggunaan"
 
 msgid "Share via…"
 msgstr "Bagikan lewat…"
@@ -19128,6 +19533,9 @@ msgstr "Skill dan alat MCP untuk agen Anda. Kirimkan milik Anda sendiri."
 
 msgid "Skills ship with the Paradev plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "Skill hadir bersama plugin Paradev dan selalu diperbarui otomatis di setiap agen yang Anda pakai. Klik salah satu untuk melihat pratinjaunya."
+
+msgid "Skills that teach agents to use Paradev."
+msgstr "Skill yang mengajari agen cara memakai Paradev."
 
 msgid "Skin Tone"
 msgstr "Warna Kulit"
@@ -22223,16 +22631,40 @@ msgstr "{key} diperbarui"
 msgid "Updated {updatedRelative}"
 msgstr "Diperbarui {updatedRelative}"
 
+msgctxt "Paradev tool"
+msgid "Updated automation"
+msgstr "Otomatisasi diperbarui"
+
 #. placeholder {0}: previousVersion ?? "?"
 msgid "Updated just now from {0}."
 msgstr "Baru saja diperbarui dari {0}."
 
+msgctxt "Paradev tool"
+msgid "Updated task"
+msgstr "Tugas diperbarui"
+
+msgctxt "Paradev tool"
+msgid "Updated workspace"
+msgstr "Workspace diperbarui"
+
 msgid "Updates"
 msgstr "Pembaruan"
+
+msgctxt "Paradev tool"
+msgid "Updating automation"
+msgstr "Sedang memperbarui otomatisasi"
+
+msgctxt "Paradev tool"
+msgid "Updating task"
+msgstr "Sedang memperbarui tugas"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
 msgstr "Memperbarui ke {0}"
+
+msgctxt "Paradev tool"
+msgid "Updating workspace"
+msgstr "Sedang memperbarui workspace"
 
 msgid "Updating…"
 msgstr "Memperbarui…"
@@ -22762,9 +23194,6 @@ msgstr "Kami tidak memperkirakan full self-driving pada 2026 atau 2027. Yang juj
 
 msgid "We found {hostName}. Turn on Remote Access there to finish."
 msgstr "Kami menemukan {hostName}. Aktifkan Akses Jarak Jauh di sana untuk menyelesaikan."
-
-msgid "We only collect analytics cookies so we can improve your experience."
-msgstr "Kami hanya mengumpulkan cookie analitik agar bisa meningkatkan pengalaman Anda."
 
 msgid "We raised an {amount} seed round to help you run an army of coding agents."
 msgstr "Kami meraih pendanaan seed sebesar {amount} untuk membantu Anda menjalankan pasukan agen coding."
@@ -23452,6 +23881,9 @@ msgstr "Anda mengendalikan akses"
 
 msgid "You created this channel on {created}."
 msgstr "Anda membuat saluran ini pada {created}."
+
+msgid "You decide on cookies and ad measurement; anonymous usage statistics without cookies continue either way."
+msgstr "Anda yang memutuskan soal cookie dan pengukuran iklan; statistik penggunaan anonim tanpa cookie tetap berjalan apa pun pilihan Anda."
 
 msgid "You declined the {plugin} authorization request."
 msgstr "Anda menolak permintaan otorisasi {plugin}."

@@ -2489,6 +2489,9 @@ msgstr "Anteprime guidate dall'agente"
 msgid "Agents"
 msgstr "Agenti"
 
+msgid "Agents and workspaces"
+msgstr "Agenti e workspace"
+
 #. placeholder {0}: displayName(name)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Gli agenti non possono raggiungere gli strumenti di {0}"
@@ -3085,6 +3088,9 @@ msgstr "equivalente API"
 msgid "API-equivalent cost"
 msgstr "Costo equivalente API"
 
+msgid "App"
+msgstr "App"
+
 msgctxt "log scope"
 msgid "App"
 msgstr "App"
@@ -3232,8 +3238,16 @@ msgstr "\"{0}\" archiviata"
 msgid "Archived {0}"
 msgstr "Archiviato {0}"
 
+msgctxt "Paradev tool"
+msgid "Archived automation"
+msgstr "Automazione archiviata"
+
 msgid "Archived shown"
 msgstr "Archiviati visibili"
+
+msgctxt "Paradev tool"
+msgid "Archiving automation"
+msgstr "Archiviazione dell'automazione"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Vuoi davvero eliminare questo file? L'operazione non può essere annullata."
@@ -4946,6 +4960,14 @@ msgctxt "pull request or issue state"
 msgid "Closed"
 msgstr "Chiusa"
 
+msgctxt "Paradev tool"
+msgid "Closed terminal"
+msgstr "Terminale chiuso"
+
+msgctxt "Paradev tool"
+msgid "Closing terminal"
+msgstr "Chiusura del terminale"
+
 msgid "Closing these ports will end the processes using them."
 msgstr "Chiudendo queste porte terminerai i processi che le usano."
 
@@ -5703,6 +5725,9 @@ msgstr "Converti i tuoi script"
 msgid "Converting to draft…"
 msgstr "Conversione in bozza…"
 
+msgid "Cookie settings"
+msgstr "Impostazioni cookie"
+
 msgid "cookies and site data"
 msgstr "cookie e dati dei siti"
 
@@ -5914,6 +5939,9 @@ msgstr "Impossibile aggiungere il repository"
 
 msgid "Could not answer the agent"
 msgstr "Impossibile rispondere all'agente"
+
+msgid "Could not archive this page"
+msgstr "Impossibile archiviare questa pagina"
 
 msgid "Could not attach files"
 msgstr "Impossibile allegare i file"
@@ -6215,6 +6243,9 @@ msgstr "Impossibile sincronizzare"
 
 msgid "Could not take a screenshot"
 msgstr "Impossibile fare uno screenshot"
+
+msgid "Could not unarchive this page"
+msgstr "Impossibile annullare l’archiviazione di questa pagina"
 
 msgid "Could not undo"
 msgstr "Impossibile annullare"
@@ -6598,6 +6629,9 @@ msgstr "Impossibile aggiornare l'impostazione Chat"
 msgid "Couldn't update the queue"
 msgstr "Impossibile aggiornare la coda"
 
+msgid "Couldn't update the usage data setting"
+msgstr "Impossibile aggiornare l'impostazione dei dati di utilizzo"
+
 msgid "Couldn't update thread"
 msgstr "Impossibile aggiornare il thread"
 
@@ -6824,6 +6858,10 @@ msgstr "Create {createdDirs} cartelle in {where}"
 msgid "Created 1 folder in {where}"
 msgstr "Creata 1 cartella in {where}"
 
+msgctxt "Paradev tool"
+msgid "Created automation"
+msgstr "Automazione creata"
+
 msgid "Created by"
 msgstr "Creato da"
 
@@ -6836,8 +6874,16 @@ msgstr "Creati da me"
 msgid "Created ENG-142 Login fails on Safari"
 msgstr "Creato ENG-142 Accesso non riuscito su Safari"
 
+msgctxt "Paradev tool"
+msgid "Created task"
+msgstr "Task creato"
+
 msgid "Created team \"{trimmedName}\""
 msgstr "Team \"{trimmedName}\" creato"
+
+msgctxt "Paradev tool"
+msgid "Created workspace"
+msgstr "Workspace creato"
 
 msgid "creating"
 msgstr "creazione"
@@ -6855,6 +6901,10 @@ msgstr "Creazione di un’attività"
 msgid "Creating a workspace"
 msgstr "Creazione di un workspace"
 
+msgctxt "Paradev tool"
+msgid "Creating automation"
+msgstr "Creazione dell'automazione"
+
 msgid "Creating PR..."
 msgstr "Creazione della PR…"
 
@@ -6867,9 +6917,17 @@ msgstr "Creazione della sessione"
 msgid "Creating session: {name}"
 msgstr "Creazione della sessione: {name}"
 
+msgctxt "Paradev tool"
+msgid "Creating task"
+msgstr "Creazione del task"
+
 msgid "Creating the sandbox"
 msgstr "Creazione della sandbox"
 
+msgid "Creating workspace"
+msgstr "Creazione del workspace"
+
+msgctxt "Paradev tool"
 msgid "Creating workspace"
 msgstr "Creazione del workspace"
 
@@ -7081,6 +7139,12 @@ msgstr "Esegui il debug delle esecuzioni non riuscite e riesegui le funzioni"
 
 msgid "Debug with production stack traces"
 msgstr "Esegui il debug con gli stack trace di produzione"
+
+msgid "Decline"
+msgstr "Rifiuta"
+
+msgid "Declined"
+msgstr "Rifiutato"
 
 msgid "default"
 msgstr "predefinito"
@@ -7320,6 +7384,10 @@ msgstr "Eliminato {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} eliminato"
 
+msgctxt "Paradev tool"
+msgid "Deleted automation"
+msgstr "Automazione eliminata"
+
 msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "Eliminato da {deletedBy} {deletedWhen} · {deviceNames}"
 
@@ -7332,9 +7400,17 @@ msgstr "eliminato o non disponibile, scegline un altro"
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "I progetti eliminati possono essere ripristinati per 30 giorni, insieme ai workspace eliminati con loro. Dopo vengono rimossi; la cartella del repository e i worktree con modifiche non committate restano sul disco."
 
+msgctxt "Paradev tool"
+msgid "Deleted task"
+msgstr "Task eliminato"
+
 msgid "Deleted user"
 msgstr "Utente eliminato"
 
+msgid "Deleted workspace"
+msgstr "Workspace eliminato"
+
+msgctxt "Paradev tool"
 msgid "Deleted workspace"
 msgstr "Workspace eliminato"
 
@@ -7359,8 +7435,20 @@ msgstr "Eliminando"
 msgid "Deleting {name}..."
 msgstr "Eliminazione di {name}..."
 
+msgctxt "Paradev tool"
+msgid "Deleting automation"
+msgstr "Eliminazione dell'automazione"
+
 msgid "Deleting organization..."
 msgstr "Eliminazione dell'organizzazione..."
+
+msgctxt "Paradev tool"
+msgid "Deleting task"
+msgstr "Eliminazione del task"
+
+msgctxt "Paradev tool"
+msgid "Deleting workspace"
+msgstr "Eliminazione del workspace"
 
 msgid "Deleting..."
 msgstr "Eliminazione..."
@@ -7675,6 +7763,9 @@ msgstr "Discord e GitHub"
 msgid "Discover and connect to development servers on your network."
 msgstr "Rilevare i server di sviluppo sulla tua rete e connettersi a essi."
 
+msgid "Discovery index"
+msgstr "Indice di discovery"
+
 msgid "Disk version"
 msgstr "Versione su disco"
 
@@ -7857,8 +7948,16 @@ msgstr "Scarica il file del tema"
 msgid "downloaded"
 msgstr "scaricato"
 
+msgctxt "Paradev tool"
+msgid "Downloaded page"
+msgstr "Pagina scaricata"
+
 msgid "Downloading"
 msgstr "Download in corso"
+
+msgctxt "Paradev tool"
+msgid "Downloading page"
+msgstr "Download della pagina"
 
 msgid "Downloading..."
 msgstr "Download..."
@@ -7982,6 +8081,9 @@ msgstr "Ogni postazione aggiunge le ore del suo piano a un unico pool condiviso 
 
 msgid "Each session resumes where it left off."
 msgstr "Ogni sessione riprende da dove si era interrotta."
+
+msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
+msgstr "Ogni skill è un file SKILL.md che un agente di coding carica quando un’attività ne ha bisogno. Gli agenti le trovano tutte nell’indice di discovery."
 
 msgid "Each successful build saves a snapshot. New workspaces start from the current one, and you can restore an earlier one."
 msgstr "Ogni build riuscita salva uno snapshot. I nuovi workspace partono da quello attuale, e puoi ripristinarne uno precedente."
@@ -9136,6 +9238,9 @@ msgstr "Filtra per @{normalizedSearch}"
 msgid "Filter by author: {label}"
 msgstr "Filtra per autore: {label}"
 
+msgid "Filter by project: {label}"
+msgstr "Filtra per progetto: {label}"
+
 msgid "Filter by reviews"
 msgstr "Filtra per revisioni"
 
@@ -9989,6 +10094,9 @@ msgstr "Aiuto"
 msgid "Help & Docs"
 msgstr "Aiuto e documentazione"
 
+msgid "Help improve Paradev by sending usage data and crash reports. <0>Learn more<1/></0>"
+msgstr "Aiuta a migliorare Paradev inviando dati di utilizzo e report sugli arresti anomali. <0>Scopri di più<1/></0>"
+
 msgid "Henry Ford"
 msgstr "Henry Ford"
 
@@ -10707,6 +10815,9 @@ msgstr "Installa l'app desktop"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Installa la GitHub App di Paradev su ogni organizzazione o account GitHub di cui vuoi collegare i repository."
 
+msgid "Install them in any coding agent:"
+msgstr "Installale in qualsiasi agente di programmazione:"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Installa, autorizza e delimita i server MCP in tutti i tuoi workspace da un unico posto, con OAuth centralizzato."
 
@@ -11335,6 +11446,14 @@ msgstr "Avvia questo script del terminale ogni volta che si apre una nuova sched
 msgid "Launch watch"
 msgstr "Monitoraggio lancio"
 
+msgctxt "Paradev tool"
+msgid "Launched agent"
+msgstr "Agente avviato"
+
+msgctxt "Paradev tool"
+msgid "Launching agent"
+msgstr "Avvio dell'agente"
+
 msgid "Layout"
 msgstr "Layout"
 
@@ -11609,6 +11728,62 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Elencato"
 
+msgctxt "Paradev tool"
+msgid "Listed agents"
+msgstr "Agenti elencati"
+
+msgctxt "Paradev tool"
+msgid "Listed automation runs"
+msgstr "Esecuzioni dell'automazione elencate"
+
+msgctxt "Paradev tool"
+msgid "Listed automations"
+msgstr "Automazioni elencate"
+
+msgctxt "Paradev tool"
+msgid "Listed hosts"
+msgstr "Host elencati"
+
+msgctxt "Paradev tool"
+msgid "Listed members"
+msgstr "Membri elencati"
+
+msgctxt "Paradev tool"
+msgid "Listed page comments"
+msgstr "Commenti della pagina elencati"
+
+msgctxt "Paradev tool"
+msgid "Listed page versions"
+msgstr "Versioni della pagina elencate"
+
+msgctxt "Paradev tool"
+msgid "Listed pages"
+msgstr "Pagine elencate"
+
+msgctxt "Paradev tool"
+msgid "Listed projects"
+msgstr "Progetti elencati"
+
+msgctxt "Paradev tool"
+msgid "Listed task statuses"
+msgstr "Stati dei task elencati"
+
+msgctxt "Paradev tool"
+msgid "Listed tasks"
+msgstr "Task elencati"
+
+msgctxt "Paradev tool"
+msgid "Listed terminals"
+msgstr "Terminali elencati"
+
+msgctxt "Paradev tool"
+msgid "Listed trigger options"
+msgstr "Opzioni dei trigger elencate"
+
+msgctxt "Paradev tool"
+msgid "Listed workspaces"
+msgstr "Workspace elencati"
+
 msgid "Listening"
 msgstr "In ascolto"
 
@@ -11625,8 +11800,64 @@ msgctxt "shell intent"
 msgid "Listing"
 msgstr "Elencando"
 
+msgctxt "Paradev tool"
+msgid "Listing agents"
+msgstr "Elenco degli agenti"
+
+msgctxt "Paradev tool"
+msgid "Listing automation runs"
+msgstr "Elenco delle esecuzioni dell'automazione"
+
+msgctxt "Paradev tool"
+msgid "Listing automations"
+msgstr "Elenco delle automazioni"
+
+msgctxt "Paradev tool"
+msgid "Listing hosts"
+msgstr "Elenco degli host"
+
+msgctxt "Paradev tool"
+msgid "Listing members"
+msgstr "Elenco dei membri"
+
+msgctxt "Paradev tool"
+msgid "Listing page comments"
+msgstr "Elenco dei commenti della pagina"
+
+msgctxt "Paradev tool"
+msgid "Listing page versions"
+msgstr "Elenco delle versioni della pagina"
+
+msgctxt "Paradev tool"
+msgid "Listing pages"
+msgstr "Elenco delle pagine"
+
+msgctxt "Paradev tool"
+msgid "Listing projects"
+msgstr "Elenco dei progetti"
+
 msgid "Listing sessions in {what}"
 msgstr "Elenco delle sessioni di {what}"
+
+msgctxt "Paradev tool"
+msgid "Listing task statuses"
+msgstr "Elenco degli stati dei task"
+
+msgctxt "Paradev tool"
+msgid "Listing tasks"
+msgstr "Elenco dei task"
+
+msgctxt "Paradev tool"
+msgid "Listing terminals"
+msgstr "Elenco dei terminali"
+
+msgctxt "Paradev tool"
+msgid "Listing trigger options"
+msgstr "Elenco delle opzioni dei trigger"
+
+msgctxt "Paradev tool"
+msgid "Listing workspaces"
+msgstr "Elenco dei workspace"
 
 msgid "live"
 msgstr "live"
@@ -12985,6 +13216,9 @@ msgstr "Ancora nessuna chiave API."
 msgid "No archived automations"
 msgstr "Nessuna automazione archiviata"
 
+msgid "No archived pages"
+msgstr "Nessuna pagina archiviata"
+
 msgid "No archived workspaces"
 msgstr "Nessun workspace archiviato"
 
@@ -13883,6 +14117,9 @@ msgctxt "auto top-up"
 msgid "Off"
 msgstr "Disattivato"
 
+msgid "Off because DO_NOT_TRACK is set in your environment."
+msgstr "Disattivato perché DO_NOT_TRACK è impostato nel tuo ambiente."
+
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "Official documentation for {0}, the app for running 100+ coding agents in parallel."
 msgstr "Documentazione ufficiale di {0}, l’app per eseguire oltre 100 agenti di programmazione in parallelo."
@@ -14237,6 +14474,9 @@ msgstr "Apri comunque"
 
 msgid "Open as comment pane"
 msgstr "Apri come pannello dei commenti"
+
+msgid "Open automation"
+msgstr "Apri automazione"
 
 msgid "Open billing"
 msgstr "Apri fatturazione"
@@ -14617,6 +14857,9 @@ msgstr "aprire il task in un workspace"
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Apri il workspace nell'app scelta nel menu \"Apri in\" (VS Code, Cursor, ecc.)"
 
+msgid "Open this link?"
+msgstr "Aprire questo link?"
+
 msgid "Open this run's workspace"
 msgstr "Apri il workspace di questa esecuzione"
 
@@ -14635,6 +14878,10 @@ msgstr "OpenAI ha rifiutato questa chiave API."
 msgid "Opened"
 msgstr "Aperta"
 
+msgctxt "Paradev tool"
+msgid "Opened terminal"
+msgstr "Terminale aperto"
+
 msgid "Opening {appName}…"
 msgstr "Apertura di {appName}…"
 
@@ -14652,6 +14899,10 @@ msgstr "Apertura nell’interfaccia chat…"
 
 msgid "Opening pages"
 msgstr "Apertura delle pagine"
+
+msgctxt "Paradev tool"
+msgid "Opening terminal"
+msgstr "Apertura del terminale"
 
 msgid "Operator"
 msgstr "Operatore"
@@ -14877,6 +15128,9 @@ msgstr "Pagina"
 msgid "Page actions"
 msgstr "Azioni della pagina"
 
+msgid "Page archived"
+msgstr "Pagina archiviata"
+
 msgid "Page by you"
 msgstr "Pagina creata da te"
 
@@ -14910,6 +15164,9 @@ msgstr "Il limite di frequenza per le segnalazioni di pagina non è configurato"
 msgid "Page title"
 msgstr "Titolo della pagina"
 
+msgid "Page unarchived"
+msgstr "Archiviazione della pagina annullata"
+
 msgid "Pages"
 msgstr "Pagine"
 
@@ -14924,6 +15181,9 @@ msgstr "Pagine che salvano le risposte"
 
 msgid "Pages this agent is watching for comments"
 msgstr "Pagine che questo agente osserva per i commenti"
+
+msgid "Pages you archive are kept here."
+msgstr "Le pagine che archivi vengono conservate qui."
 
 msgid "pagination"
 msgstr "impaginazione"
@@ -15120,6 +15380,9 @@ msgstr "Paradev riserva questo nome, quindi i workspace non la ricevono. Elimina
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev gira localmente sulle macchine dei tuoi sviluppatori. Non conserviamo il tuo codice né le conversazioni con l'AI, e Paradev ha completato un audit SOC 2 Type II con un revisore indipendente. Richiedi il report e consulta la nostra documentazione sulla sicurezza su {trustHost}."
 
+msgid "Paradev Skills"
+msgstr "Skill di Paradev"
+
 msgid "Paradev started as a hackathon project in November 2025. It was a simple desktop app for managing worktrees."
 msgstr "Paradev è nato come progetto di un hackathon nel novembre 2025. Era una semplice app desktop per gestire i worktree."
 
@@ -15241,12 +15504,20 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "In pausa"
 
+msgctxt "Paradev tool"
+msgid "Paused automation"
+msgstr "Automazione messa in pausa"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "In pausa fino alle {0}"
 
 msgid "Paused when Paradev closed"
 msgstr "In pausa alla chiusura di Paradev"
+
+msgctxt "Paradev tool"
+msgid "Pausing automation"
+msgstr "Messa in pausa dell'automazione"
 
 msgid "Pay {total}"
 msgstr "Paga {total}"
@@ -16006,6 +16277,10 @@ msgctxt "github release action"
 msgid "Published"
 msgstr "Pubblicato"
 
+msgctxt "Paradev tool"
+msgid "Published page"
+msgstr "Pagina pubblicata"
+
 msgid "Published version 1."
 msgstr "Pubblicata la versione 1."
 
@@ -16014,6 +16289,10 @@ msgstr "Pubblica i tuoi conteggi di token e i nomi dei modelli, mai i nomi dei r
 
 msgid "Publishing as <0>{handle}</0>. Token counts and model names only, no repo names, file paths or prompts."
 msgstr "Pubblichi come <0>{handle}</0>. Solo conteggi di token e nomi dei modelli, nessun nome di repository, percorso di file o prompt."
+
+msgctxt "Paradev tool"
+msgid "Publishing page"
+msgstr "Pubblicazione della pagina"
 
 msgid "Pull request"
 msgstr "Pull request"
@@ -16198,6 +16477,10 @@ msgstr "Documentazione di Radix Tooltip"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "Eseguito <0>bun test settings</0> · 14 superati · 1 fallito"
 
+msgctxt "Paradev tool"
+msgid "Ran automation"
+msgstr "Automazione eseguita"
+
 msgid "Random icon"
 msgstr "Icona casuale"
 
@@ -16283,6 +16566,14 @@ msgstr "Leggi e invia email"
 msgid "Read announcement"
 msgstr "Leggi l’annuncio"
 
+msgctxt "Paradev tool"
+msgid "Read automation"
+msgstr "Automazione letta"
+
+msgctxt "Paradev tool"
+msgid "Read automation prompt"
+msgstr "Prompt dell'automazione letto"
+
 msgid "Read data you copy and paste"
 msgstr "Leggere i dati che copi e incolli"
 
@@ -16294,6 +16585,22 @@ msgstr "Leggila sul telefono"
 
 msgid "Read MCP servers again"
 msgstr "Rileggi i server MCP"
+
+msgctxt "Paradev tool"
+msgid "Read page"
+msgstr "Pagina letta"
+
+msgctxt "Paradev tool"
+msgid "Read page storage"
+msgstr "Storage della pagina letto"
+
+msgctxt "Paradev tool"
+msgid "Read task"
+msgstr "Task letto"
+
+msgctxt "Paradev tool"
+msgid "Read terminal"
+msgstr "Terminale letto"
 
 msgid "Read the changelog"
 msgstr "Leggi il changelog"
@@ -16340,6 +16647,30 @@ msgstr "Leggendo"
 
 msgid "Reading {what}"
 msgstr "Lettura di {what}"
+
+msgctxt "Paradev tool"
+msgid "Reading automation"
+msgstr "Lettura dell'automazione"
+
+msgctxt "Paradev tool"
+msgid "Reading automation prompt"
+msgstr "Lettura del prompt dell'automazione"
+
+msgctxt "Paradev tool"
+msgid "Reading page"
+msgstr "Lettura della pagina"
+
+msgctxt "Paradev tool"
+msgid "Reading page storage"
+msgstr "Lettura dello storage della pagina"
+
+msgctxt "Paradev tool"
+msgid "Reading task"
+msgstr "Lettura del task"
+
+msgctxt "Paradev tool"
+msgid "Reading terminal"
+msgstr "Lettura del terminale"
 
 msgid "Reading the page"
 msgstr "Lettura della pagina"
@@ -16776,11 +17107,19 @@ msgstr "{removedLabel} rimosso."
 msgid "Removed from the merge queue"
 msgstr "Rimossa dalla coda di unione"
 
+msgctxt "Paradev tool"
+msgid "Removed page storage"
+msgstr "Storage della pagina rimosso"
+
 msgid "Removes this agent from this device only."
 msgstr "Rimuove questo agente solo da questo dispositivo."
 
 msgid "Removing member..."
 msgstr "Rimozione del membro..."
+
+msgctxt "Paradev tool"
+msgid "Removing page storage"
+msgstr "Rimozione dello storage della pagina"
 
 msgid "Removing terminal..."
 msgstr "Rimozione del terminale..."
@@ -16896,6 +17235,10 @@ msgstr "Sostituiti {replaced} file in {where}"
 msgid "Replaced 1 file in {where}"
 msgstr "Sostituito 1 file in {where}"
 
+msgctxt "Paradev tool"
+msgid "Replied to comment"
+msgstr "Risposta al commento inviata"
+
 msgid "Replied to your DM"
 msgstr "Ha risposto al tuo messaggio diretto"
 
@@ -16922,6 +17265,10 @@ msgstr "In risposta a {replyingTo}"
 
 msgid "Replying to a DM"
 msgstr "Risponde a un messaggio diretto"
+
+msgctxt "Paradev tool"
+msgid "Replying to comment"
+msgstr "Risposta al commento"
 
 msgid "repo"
 msgstr "repo"
@@ -17095,6 +17442,14 @@ msgstr "Risolvi il thread"
 msgid "Resolved"
 msgstr "Risolto"
 
+msgctxt "Paradev tool"
+msgid "Resolved comment"
+msgstr "Commento risolto"
+
+msgctxt "Paradev tool"
+msgid "Resolving comment"
+msgstr "Risoluzione del commento"
+
 msgid "Resource monitor"
 msgstr "Monitor delle risorse"
 
@@ -17130,6 +17485,9 @@ msgstr "Riavviali ora per spostarli su {accountLabel}; ogni sessione riprende la
 
 msgid "Restart onboarding"
 msgstr "Ricomincia l'introduzione"
+
+msgid "Restart Paradev to apply"
+msgstr "Riavvia Paradev per applicare"
 
 msgid "Restart running {providerLabel} agents?"
 msgstr "Riavviare gli agenti {providerLabel} in esecuzione?"
@@ -17230,8 +17588,16 @@ msgstr "\"{projectName}\" ripristinato"
 msgid "Restored \"{workspaceName}\""
 msgstr "\"{workspaceName}\" ripristinato"
 
+msgctxt "Paradev tool"
+msgid "Restored automation"
+msgstr "Automazione ripristinata"
+
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "Ripristino di \"{workspaceName}\"…"
+
+msgctxt "Paradev tool"
+msgid "Restoring automation"
+msgstr "Ripristino dell'automazione"
 
 msgid "Restoring Claude's session"
 msgstr "Ripristino della sessione di Claude"
@@ -17269,12 +17635,20 @@ msgstr "Riprendi l'automazione"
 msgid "Resume notifications"
 msgstr "Riprendi notifiche"
 
+msgctxt "Paradev tool"
+msgid "Resumed automation"
+msgstr "Automazione ripresa"
+
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "Ripresa di {0}…"
 
 msgid "Resuming at reset"
 msgstr "Ripresa all'azzeramento"
+
+msgctxt "Paradev tool"
+msgid "Resuming automation"
+msgstr "Ripresa dell'automazione"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Ripresa tra {resumeSeconds} s"
@@ -17639,6 +18013,10 @@ msgstr "Esecuzione di \"{name}\" in corso"
 msgid "Running agents on this profile lose access."
 msgstr "Gli agenti in esecuzione su questo profilo perdono l'accesso."
 
+msgctxt "Paradev tool"
+msgid "Running automation"
+msgstr "Esecuzione dell'automazione"
+
 msgid "Running bun test…"
 msgstr "Esecuzione di bun test…"
 
@@ -17772,6 +18150,10 @@ msgstr "{name} salvato, ma non è stato possibile avviare il workspace di config
 msgid "Saved from a workspace"
 msgstr "Salvato da un workspace"
 
+msgctxt "Paradev tool"
+msgid "Saved page storage"
+msgstr "Storage della pagina salvato"
+
 msgid "Saved to Downloads"
 msgstr "Salvata in Download"
 
@@ -17789,6 +18171,10 @@ msgstr "Salvataggio come ambiente..."
 
 msgid "Saving its work and its chats…"
 msgstr "Salvataggio del suo lavoro e delle sue chat…"
+
+msgctxt "Paradev tool"
+msgid "Saving page storage"
+msgstr "Salvataggio dello storage della pagina"
 
 msgid "Saving..."
 msgstr "Salvataggio..."
@@ -18397,6 +18783,10 @@ msgstr "Invio"
 msgid "Sending a message to {what}"
 msgstr "Invio di un messaggio a {what}"
 
+msgctxt "Paradev tool"
+msgid "Sending to terminal"
+msgstr "Invio al terminale"
+
 msgid "Sending..."
 msgstr "Invio..."
 
@@ -18431,6 +18821,10 @@ msgstr "Invito inviato di nuovo a {0}"
 
 msgid "Sent to agent"
 msgstr "Inviato all'agente"
+
+msgctxt "Paradev tool"
+msgid "Sent to terminal"
+msgstr "Inviato al terminale"
 
 msgid "Sent to the pull request's workspace"
 msgstr "Inviato al workspace della pull request"
@@ -18500,6 +18894,10 @@ msgstr "Sessioni · prime {0} per costo"
 msgid "Set a notification schedule"
 msgstr "Imposta un orario delle notifiche"
 
+msgctxt "Paradev tool"
+msgid "Set automation prompt"
+msgstr "Prompt dell'automazione impostato"
+
 msgid "Set channel…"
 msgstr "Imposta canale…"
 
@@ -18559,6 +18957,10 @@ msgstr "Configura la tua organizzazione per iniziare"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Riportare un plugin installato su Disponibile lascia a tutti la propria copia; potranno poi rimuoverla. Non disponibile lo rimuove."
+
+msgctxt "Paradev tool"
+msgid "Setting automation prompt"
+msgstr "Impostazione del prompt dell'automazione"
 
 msgid "Setting saved"
 msgstr "Impostazione salvata"
@@ -18634,6 +19036,9 @@ msgstr "Condividi la pagina (pubblica)"
 
 msgid "Share plugins from a GitHub repo. Pin releases with git tags."
 msgstr "Condividi i plugin da un repo GitHub. Fissa le release con i tag git."
+
+msgid "Share usage data"
+msgstr "Condividi i dati di utilizzo"
 
 msgid "Share via…"
 msgstr "Condividi tramite…"
@@ -19128,6 +19533,9 @@ msgstr "Skill e strumenti MCP per i tuoi agenti. Invia il tuo."
 
 msgid "Skills ship with the Paradev plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "Le skill sono incluse nel plugin Paradev e vengono mantenute aggiornate automaticamente in ogni agente che usi. Cliccane una per vederne l'anteprima."
+
+msgid "Skills that teach agents to use Paradev."
+msgstr "Skill che insegnano agli agenti a usare Paradev."
 
 msgid "Skin Tone"
 msgstr "Tono della pelle"
@@ -22223,16 +22631,40 @@ msgstr "{key} aggiornata"
 msgid "Updated {updatedRelative}"
 msgstr "Aggiornata {updatedRelative}"
 
+msgctxt "Paradev tool"
+msgid "Updated automation"
+msgstr "Automazione aggiornata"
+
 #. placeholder {0}: previousVersion ?? "?"
 msgid "Updated just now from {0}."
 msgstr "Aggiornato proprio ora da {0}."
 
+msgctxt "Paradev tool"
+msgid "Updated task"
+msgstr "Task aggiornato"
+
+msgctxt "Paradev tool"
+msgid "Updated workspace"
+msgstr "Workspace aggiornato"
+
 msgid "Updates"
 msgstr "Aggiornamenti"
+
+msgctxt "Paradev tool"
+msgid "Updating automation"
+msgstr "Aggiornamento dell'automazione"
+
+msgctxt "Paradev tool"
+msgid "Updating task"
+msgstr "Aggiornamento del task"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
 msgstr "Aggiornamento a {0}"
+
+msgctxt "Paradev tool"
+msgid "Updating workspace"
+msgstr "Aggiornamento del workspace"
 
 msgid "Updating…"
 msgstr "Aggiornamento…"
@@ -22762,9 +23194,6 @@ msgstr "Non prevediamo la guida completamente autonoma nel 2026 o nel 2027. Le i
 
 msgid "We found {hostName}. Turn on Remote Access there to finish."
 msgstr "Abbiamo trovato {hostName}. Attiva lì l'accesso remoto per completare."
-
-msgid "We only collect analytics cookies so we can improve your experience."
-msgstr "Raccogliamo solo cookie analitici per migliorare la tua esperienza."
 
 msgid "We raised an {amount} seed round to help you run an army of coding agents."
 msgstr "Abbiamo raccolto un round seed da {amount} per aiutarti a gestire un esercito di agenti di coding."
@@ -23452,6 +23881,9 @@ msgstr "Controlli tu l'accesso"
 
 msgid "You created this channel on {created}."
 msgstr "Hai creato questo canale il {created}."
+
+msgid "You decide on cookies and ad measurement; anonymous usage statistics without cookies continue either way."
+msgstr "Decidi tu su cookie e misurazione degli annunci; le statistiche di utilizzo anonime senza cookie continuano in ogni caso."
 
 msgid "You declined the {plugin} authorization request."
 msgstr "Hai rifiutato la richiesta di autorizzazione di {plugin}."

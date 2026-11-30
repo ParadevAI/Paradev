@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { stripeClient } from "@superset/auth/stripe";
 import { db, dbWs } from "@superset/db/client";
-import type { SQL } from "drizzle-orm";
+import { getTableName, type SQL, type Table } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { setTestEnv } from "../../../test/env";
 import { stub } from "../../../test/stub";
@@ -26,6 +26,8 @@ const USER_ID = "user-1";
 let organizations: FakeOrganization[] = [];
 let customers: Map<string, FakeCustomer>;
 let log: string[] = [];
+let tombstoneDeletes: Array<{ table: string; sql: string; params: unknown[] }> =
+	[];
 let posthogResponse: () => Response;
 let posthogRequests: Array<{ url: string; init: RequestInit }> = [];
 let failCustomerDelete: Error | null = null;
@@ -52,7 +54,12 @@ setTestEnv({
 });
 
 const tx = {
-	delete: () => ({ where: async () => {} }),
+	delete: (table: Table) => ({
+		where: async (condition: SQL) => {
+			const { sql, params } = dialect.sqlToQuery(condition);
+			tombstoneDeletes.push({ table: getTableName(table), sql, params });
+		},
+	}),
 	update: () => ({ set: () => ({ where: async () => {} }) }),
 };
 
@@ -163,6 +170,7 @@ describe("purgeAccount", () => {
 		organizations = [];
 		customers = new Map();
 		log = [];
+		tombstoneDeletes = [];
 		posthogRequests = [];
 		failCustomerDelete = null;
 		failPageStoragePurge = null;
@@ -217,6 +225,35 @@ describe("purgeAccount", () => {
 			"organization.delete org-solo",
 			"tombstone",
 		]);
+	});
+
+	test("deletes the person's API keys, device codes, agent sign-ins and GitHub connection", async () => {
+		await purge();
+
+		const deletedForUser = tombstoneDeletes
+			.filter((entry) => entry.params.includes(USER_ID))
+			.map((entry) => entry.table);
+		expect(deletedForUser).toEqual(
+			expect.arrayContaining([
+				"apikeys",
+				"device_codes",
+				"agent_credentials",
+				"github_user_connections",
+			]),
+		);
+	});
+
+	test("deletes the person's own connector tokens but not organization connections", async () => {
+		await purge();
+
+		const connectionDeletes = tombstoneDeletes.filter(
+			(entry) => entry.table === "connections",
+		);
+		expect(connectionDeletes).toHaveLength(1);
+		expect(connectionDeletes[0]?.sql).toBe(
+			'("connections"."connected_by_user_id" = $1 and "connections"."owner_kind" = $2)',
+		);
+		expect(connectionDeletes[0]?.params).toEqual([USER_ID, "user"]);
 	});
 
 	test("keeps a customer that was ever successfully charged, even if refunded", async () => {
