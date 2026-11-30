@@ -69,7 +69,7 @@ export function parseCursorModels(output: string): CatalogModel[] {
 			.replace(/\s+\((?:current|default)(?:, (?:current|default))*\)$/, "")
 			.replace(/\s+/g, " ");
 		const parts =
-			/^(.+?)-(none|minimal|low|medium|high|xhigh|extra-high|max)(-fast)?$/.exec(
+			/^(.+?)-(none|minimal|low|medium|high|xhigh|extra-high|max)((?:-thinking)?(?:-fast)?)$/.exec(
 				id,
 			);
 		const level = levelOf(parts?.[2]);
@@ -94,7 +94,9 @@ export function parseCursorModels(output: string): CatalogModel[] {
 				first;
 			return {
 				id: launched.id,
-				label: launched.label.replace(LEVEL_WORD, "").trim(),
+				label: launched.level
+					? launched.label.replace(LEVEL_WORD, "").trim()
+					: launched.label,
 				...effortsOf("cursor-agent", members, true),
 			};
 		}),

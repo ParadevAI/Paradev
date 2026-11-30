@@ -53,6 +53,26 @@ test("Cursor level ids fold into one model per family, each level its own launch
 	]);
 });
 
+test("Cursor ids with a suffix after the level fold into one family", () => {
+	expect(
+		parseCursorModels(
+			[
+				"claude-4.6-opus-high-thinking - Claude Opus 4.6 1M Thinking",
+				"claude-4.6-opus-max-thinking - Claude Opus 4.6 1M Max Thinking",
+			].join("\n"),
+		),
+	).toEqual([
+		{
+			id: "claude-4.6-opus-high-thinking",
+			label: "Claude Opus 4.6 1M Thinking",
+			efforts: [
+				{ id: "high", label: "High", model: "claude-4.6-opus-high-thinking" },
+				{ id: "max", label: "Max", model: "claude-4.6-opus-max-thinking" },
+			],
+		},
+	]);
+});
+
 test("Antigravity level ids fold into the family ids a launch takes, with their levels", () => {
 	expect(
 		parseAgyModels(
