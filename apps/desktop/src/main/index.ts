@@ -5,6 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { msg } from "@lingui/core/macro";
 import {
+	serializePluginChange,
 	setAgentSetupTemplatesDir,
 	setupAgentIntegrations,
 	writeSharedDisabledAgentIds,
@@ -22,6 +23,7 @@ import {
 	app,
 	BrowserWindow,
 	dialog,
+	ipcMain,
 	Notification,
 	net,
 	protocol,
@@ -44,6 +46,7 @@ import {
 	REGISTERED_PROTOCOL_SCHEMES,
 } from "shared/constants";
 import { sweepDevAppProfiles } from "./dev-app-profile-sweep";
+import { registerTelemetryIpc } from "./lib/analytics";
 import { getAppDisplayName } from "./lib/app-display-name";
 import { initAppState } from "./lib/app-state";
 import { requestAppleEventsAccess } from "./lib/apple-events-permission";
@@ -68,7 +71,12 @@ import {
 	installBundledCliShim,
 	installBundledPdevShim,
 } from "./lib/bundled-cli";
-import { deepLinkToRoute, findDeepLinkInArgv } from "./lib/deep-link";
+import {
+	createDeepLinkDelivery,
+	DEEP_LINK_READY_CHANNEL,
+	deepLinkToRoute,
+	findDeepLinkInArgv,
+} from "./lib/deep-link";
 import { installDevRunnerExit } from "./lib/dev-runner-exit";
 import { resolveDevWorkspaceName } from "./lib/dev-workspace-name";
 import { setWorkspaceDockIcon } from "./lib/dock-icon";
@@ -80,7 +88,6 @@ import { localDb } from "./lib/local-db";
 import { requestLocalNetworkAccess } from "./lib/local-network-permission";
 import { menuEmitter } from "./lib/menu-events";
 import { allowRendererToReachDeviceHub } from "./lib/mobile-hub-origin";
-
 import {
 	adoptDesktopInstalls,
 	finishPendingOrganizationForget,
@@ -112,9 +119,12 @@ import {
 console.log("[main] Local database ready:", !!localDb);
 const IS_DEV = process.env.NODE_ENV === "development";
 
-void applyShellEnvToProcess().catch((error) => {
-	console.error("[main] Failed to apply shell environment:", error);
-});
+// Must stay first in the queue: CODEX_HOME / CLAUDE_CONFIG_DIR arrive with the shell env.
+void serializePluginChange(() =>
+	applyShellEnvToProcess().catch((error) => {
+		console.error("[main] Failed to apply shell environment:", error);
+	}),
+);
 
 // Keep the readable dock label separate from the stable storage identity.
 if (IS_DEV) {
@@ -201,8 +211,24 @@ async function processDeepLink(url: string): Promise<void> {
 	focusMainWindow();
 
 	const target = getFocusedOrLastWindow();
-	target?.webContents.send("deep-link-navigate", path);
+	if (target) deepLinkDelivery.deliver(target.webContents, path);
 }
+
+const deepLinkDelivery = createDeepLinkDelivery();
+const deepLinkWatched = new WeakSet<Electron.WebContents>();
+ipcMain.on(DEEP_LINK_READY_CHANNEL, ({ sender }) => {
+	if (!deepLinkWatched.has(sender)) {
+		deepLinkWatched.add(sender);
+		const { id } = sender;
+		sender.on("did-start-navigation", (details) => {
+			if (details.isMainFrame && !details.isSameDocument) {
+				deepLinkDelivery.markLoading(id);
+			}
+		});
+		sender.once("destroyed", () => deepLinkDelivery.forget(id));
+	}
+	deepLinkDelivery.markListening(sender);
+});
 
 browserManager.on("deep-link", (url: string) => {
 	void processDeepLink(url);
@@ -588,6 +614,7 @@ if (!gotTheLock) {
 
 		ensureProjectIconsDir();
 		setWorkspaceDockIcon();
+		registerTelemetryIpc();
 		initSentry();
 		await initAppState(() =>
 			localDb
@@ -696,11 +723,11 @@ if (!gotTheLock) {
 		} catch (error) {
 			console.error("[main] Failed to set up agent integrations:", error);
 		}
-		try {
-			syncInstalledPluginMcpServers();
-		} catch (error) {
-			console.error("[main] Failed to sync plugin MCP servers:", error);
-		}
+		void serializePluginChange(async () =>
+			syncInstalledPluginMcpServers(),
+		).catch((error) =>
+			console.error("[main] Failed to sync plugin MCP servers:", error),
+		);
 		void finishPendingOrganizationForget().catch((error) =>
 			console.error("[main] Failed to remove organization plugins:", error),
 		);

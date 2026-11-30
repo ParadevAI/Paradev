@@ -66,11 +66,11 @@ export {
 	ensureClaudeManagedHooksAt,
 	ensureCodexManagedHooksAt,
 } from "./agent-wrappers-claude-codex-opencode";
+export { resolveAmbientCodexHome } from "./ambient-config-dirs";
 export {
 	type ProfileProvisionReport,
 	provisionClaudeProfile,
 	provisionCodexProfile,
-	resolveAmbientCodexHome,
 } from "./provider-profiles";
 
 export { getCommandShellArgs, getShellArgs, getShellEnv };

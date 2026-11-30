@@ -7,6 +7,7 @@ import {
 	buildAgentModeArgs,
 	buildAgentModelArgs,
 	buildAgentModelEnv,
+	type CatalogEffort,
 	getAgentEffortSupport,
 	getAgentEfforts,
 	getAgentModelSupport,
@@ -32,8 +33,12 @@ import { trackAgentLaunched } from "../../../agent-launch-analytics";
 import { acpHarnessForPreset } from "../../../chat-v3/acpCatalogue";
 import type { HostDb } from "../../../db";
 import { workspaces } from "../../../db/schema";
-import { discoverAgentModels } from "../../../model-catalog/catalog";
+import {
+	discoverAgentModels,
+	primeLaunchCatalog,
+} from "../../../model-catalog/catalog";
 import { refreshModelMetadata } from "../../../model-catalog/metadata";
+import { reportedEfforts } from "../../../model-catalog/reported";
 import { sessionModelCatalog } from "../../../model-catalog/session";
 import { createTerminalSessionInternal } from "../../../terminal/terminal";
 import type {
@@ -218,6 +223,7 @@ export function validateAgentEffortSelection(
 	label: string,
 	effort: string | undefined,
 	model?: string,
+	reported?: readonly CatalogEffort[],
 ): void {
 	if (!effort) return;
 
@@ -232,7 +238,7 @@ export function validateAgentEffortSelection(
 	// Some efforts only exist on some of the agent's models (Codex's Luna
 	// models stop at max; cursor-agent only has a ladder for some models),
 	// so the accepted set follows the selected model.
-	const efforts = getAgentEfforts(presetId, model);
+	const efforts = getAgentEfforts(presetId, model, reported);
 	if (efforts.length === 0) {
 		throw new TRPCError({
 			code: "BAD_REQUEST",
@@ -397,6 +403,7 @@ export function validateAgentLaunchOptions(
 			config.label,
 			input.effort,
 			input.model,
+			reportedEfforts(db, config.id, input.model),
 		);
 	validateAgentModeSelection(
 		launchPresetId,
@@ -430,12 +437,14 @@ export function buildTerminalAgentLaunch(
 		config.presetId,
 		config.command,
 	);
+	const reported = reportedEfforts(db, config.id, input.model);
 	validateAgentModelSelection(launchPresetId, config.label, input.model);
 	validateAgentEffortSelection(
 		launchPresetId,
 		config.label,
 		input.effort,
 		input.model,
+		reported,
 	);
 	validateAgentModeSelection(launchPresetId, config.label, input.mode);
 	// Ahead of the per-field validators: passing both is its own mistake, and
@@ -470,11 +479,13 @@ export function buildTerminalAgentLaunch(
 		launchPresetId,
 		input.model,
 		input.effort,
+		reported,
 	);
 	const effortArgs = buildAgentEffortArgs(
 		launchPresetId,
 		input.effort,
 		input.model,
+		reported,
 	);
 	const modeArgs = buildAgentModeArgs(launchPresetId, input.mode);
 	const command = buildAgentCommandString(
@@ -876,6 +887,7 @@ export async function runAgentInWorkspace(
 			message: `Workspace ${input.workspaceId} not found on this host — it may have been deleted.`,
 		});
 	}
+	await primeLaunchCatalog(ctx.db, input);
 	// Ahead of the launch path: continuing costs no pty and no trust seeding.
 	const continued = await continueAgent(ctx, input);
 	if (continued) return continued;

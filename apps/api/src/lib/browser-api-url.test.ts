@@ -12,6 +12,7 @@ for (const browserUrl of [
 		const env = {
 			...process.env,
 			NEXT_PUBLIC_API_URL: identityUrl,
+			NEXT_PUBLIC_ROOT_DOMAIN: "paradev.com",
 			BROWSER_API_URL: browserUrl,
 			SKIP_ENV_VALIDATION: "1",
 		};
@@ -29,6 +30,11 @@ for (const browserUrl of [
 			const clientDocument = await (await clientMetadata(new Request("https://metadata.test"), { params: Promise.resolve({ connector: "google" }) })).json();
 			const { GET: protectedMetadata } = await import("./src/app/.well-known/oauth-protected-resource/[...path]/route.ts");
  const protectedDocument = await (await protectedMetadata(new Request("https://api.paradev.com/.well-known/oauth-protected-resource/mcp"), { params: Promise.resolve({ path: ["mcp"] }) })).json();
+ const { GET: rootProtectedMetadata } = await import("./src/app/.well-known/oauth-protected-resource/route.ts");
+ const canonicalProtectedDocuments = [
+  await (await rootProtectedMetadata(new Request("https://api.superset.sh/.well-known/oauth-protected-resource"))).text(),
+  ...(await Promise.all([["mcp"], ["mcp", "plugins", "superset", "linear"]].map(async (path) => (await protectedMetadata(new Request("https://api.superset.sh/.well-known/oauth-protected-resource/" + path.join("/")), { params: Promise.resolve({ path }) })).text()))),
+ ];
  const dbUtils = await import("@superset/db/utils");
  const { spyOn } = await import("bun:test");
  spyOn(dbUtils, "findOrgMembership").mockImplementation(async () => ({ role: "member" }));
@@ -52,6 +58,7 @@ for (const browserUrl of [
 				baseURL: auth.options.baseURL,
 				clientDocument,
 				protectedDocument,
+				canonicalProtectedDocuments,
 				authorizationRedirect: authorization.searchParams.get("redirect_uri"),
 				exchangeRedirect,
 				metadata: await auth.api.getOAuthServerConfig(),
@@ -77,7 +84,14 @@ for (const browserUrl of [
 			`${expectedUrl}/api/integrations/google/callback`,
 		);
 		expect(config.exchangeRedirect).toBe(config.authorizationRedirect);
-		expect(config.protectedDocument.resource).toBe(`${identityUrl}/mcp`);
+		expect(config.protectedDocument.resource).toBe(
+			"https://api.paradev.com/mcp",
+		);
+		expect(config.canonicalProtectedDocuments).toEqual(
+			Array(3).fill(
+				'{"resource":"https://api.superset.sh/mcp","authorization_servers":["https://api.superset.sh"],"scopes_supported":["openid","profile","email","offline_access"],"resource_name":"Paradev MCP Server","resource_documentation":"https://paradev.com/auth.md"}',
+			),
+		);
 		expect(config.protectedDocument.authorization_servers).toEqual([
 			identityUrl,
 		]);
@@ -115,6 +129,10 @@ for (const browserUrl of [
 			`${identityUrl}/`,
 			`${identityUrl}/api/v2/agent/mcp`,
 			`${identityUrl}/mcp`,
+			"https://api.paradev.com",
+			"https://api.paradev.com/",
+			"https://api.paradev.com/api/v2/agent/mcp",
+			"https://api.paradev.com/mcp",
 			"https://admin.paradev.com/api/mcp/cloud",
 		]);
 		expect(config.connectorRedirect).toBe(

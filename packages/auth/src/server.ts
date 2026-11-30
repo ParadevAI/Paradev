@@ -21,7 +21,7 @@ import { COMPANY } from "@superset/shared/constants";
 import { parseOriginList } from "@superset/shared/origin-list";
 import { withOwnDomainTwins } from "@superset/shared/own-domains";
 import { getTrustedVercelPreviewOrigins } from "@superset/shared/vercel-preview-origins";
-import { productAudiences } from "@superset/shared/verify-jwt";
+import { acceptedAudiences } from "@superset/shared/verify-jwt";
 import { Client } from "@upstash/qstash";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -58,6 +58,7 @@ import {
 import { jwksAdapter } from "./lib/cached-jwks";
 import { generateMagicTokenForInvite } from "./lib/generate-magic-token";
 import { loadCustomSessionData } from "./lib/load-custom-session-data";
+import { deleteOrganizationCloudOrRefuse } from "./lib/organization-cloud-teardown";
 import {
 	convertPendingShares,
 	removeInvitationShares,
@@ -415,7 +416,7 @@ export const auth = betterAuth({
 			allowUnauthenticatedClientRegistration: true,
 			accessTokenExpiresIn: 60 * 60 * 24 * 7,
 			validAudiences: [
-				...productAudiences(env.NEXT_PUBLIC_API_URL),
+				...acceptedAudiences(env.NEXT_PUBLIC_API_URL),
 				...(adminMcpUrl ? [adminMcpUrl] : []),
 			],
 			silenceWarnings: {
@@ -688,6 +689,7 @@ export const auth = betterAuth({
 				},
 
 				beforeDeleteOrganization: async ({ organization }) => {
+					await deleteOrganizationCloudOrRefuse(organization.id);
 					if (!organization.stripeCustomerId) return;
 
 					const subs = await stripeClient.subscriptions.list({

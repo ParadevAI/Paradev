@@ -1,3 +1,5 @@
+import { isOwnOriginTwin } from "@superset/shared/own-domains";
+
 export interface ProtectedResourceMetadataOptions {
 	authorizationServerUrl?: string;
 	resourceUrl?: string;
@@ -48,6 +50,12 @@ export function getOAuthProtectedResourceMetadataUrl(req: Request): string {
  * single endpoint anyway: the audience check is on the token, not the path.
  */
 export const MCP_RESOURCE_PATH = "/mcp";
+
+/** The request origin when the API mints tokens for it, otherwise the API's own. */
+export function mcpResourceOrigin(req: Request, apiUrl: string): string {
+	const origin = getRequestOrigin(req);
+	return isOwnOriginTwin(origin, apiUrl) ? origin : apiUrl;
+}
 
 export function mcpProtectedResourceMetadataUrl(req: Request): string {
 	return `${getRequestOrigin(req)}/.well-known/oauth-protected-resource${MCP_RESOURCE_PATH}`;

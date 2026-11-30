@@ -64,6 +64,22 @@ function ambientCodexHome(): string {
 	return join(homedir(), ".codex");
 }
 
+// Kept literal: Claude Code keys its Keychain login on the exact CLAUDE_CONFIG_DIR string.
+export function ambientClaudeConfigDir(
+	env: NodeJS.ProcessEnv = process.env,
+): string | undefined {
+	const fromEnv = env.CLAUDE_CONFIG_DIR?.trim();
+	const supersetInjected = env.SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR?.trim();
+	if (
+		fromEnv &&
+		(!supersetInjected ||
+			canonicalAccountHome(fromEnv) !== canonicalAccountHome(supersetInjected))
+	) {
+		return fromEnv;
+	}
+	return env.SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR?.trim() || undefined;
+}
+
 function canonicalAccountHome(target: string): string {
 	try {
 		return realpathSync(target);
@@ -257,6 +273,7 @@ export function resolveDefaultAccountTerminalEnv(
 export function resolveDefaultAccountEnv(
 	db: HostDb,
 	presetId: string,
+	env: NodeJS.ProcessEnv = process.env,
 ): Record<string, string> {
 	if (presetId !== "claude" && presetId !== "codex") return {};
 	const selections = getDefaultAccountSelections(db);
@@ -265,10 +282,14 @@ export function resolveDefaultAccountEnv(
 		selections.claudeConfigDir &&
 		existsSync(selections.claudeConfigDir)
 	) {
+		const ambientClaude = ambientClaudeConfigDir(env);
 		// The SUPERSET_DEFAULT_* twin marks the value as Superset-injected, so
 		// the agent wrapper can re-resolve a later switch without ever
 		// overriding a value the user exported by hand.
 		return {
+			...(ambientClaude
+				? { SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR: ambientClaude }
+				: {}),
 			CLAUDE_CONFIG_DIR: selections.claudeConfigDir,
 			SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: selections.claudeConfigDir,
 		};
