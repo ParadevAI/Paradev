@@ -229,6 +229,7 @@ const CONTEXT_RESET_OPTION = /^exit-plan-clear-/;
 const REQUEST_TIMEOUT_MS = 30_000;
 const STDERR_TAIL_CHARS = 4000;
 const ASK_MODE_ID = "default";
+const PLAN_MODE_ID = "plan";
 const QUESTION_FIELD_ID = "answer";
 const SHELL_POLL_MS = 2000;
 const JSON_RPC_INVALID_REQUEST = -32600;
@@ -257,6 +258,12 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	>;
 	/** Selected for a new session that asks for no mode, when the agent offers it. */
 	defaultModeId?: string;
+	/**
+	 * Plan mode entered from this mode is entered again from Ask. Claude Code
+	 * drops its read-only check in plan mode entered from Full access, so every
+	 * command that is not read-only asks.
+	 */
+	replanFromModeId?: string;
 	clientApprovalModes?: boolean;
 	forkAtMessage?: boolean;
 	protocolVersion?: number;
@@ -494,6 +501,7 @@ export class AcpAdapter implements HarnessAdapter {
 	/** The v2 config option that stands in for v1's session mode, once seen. */
 	private modeConfigId: string | null = null;
 	private modeId: string | undefined;
+	private replanning = false;
 	private readonly selectionsInFlight = new Set<Promise<void>>();
 	private pendingStart: { apply: (listed: boolean) => void } | null = null;
 	private settleStartSelections: (taken: ChatSelections) => void = () => {};
@@ -745,25 +753,9 @@ export class AcpAdapter implements HarnessAdapter {
 		const previous = this.modeId;
 		this.emitSession({ modeId });
 		if (!this.client || !this.sessionId) return Promise.resolve(false);
-		// v2 dropped session/set_mode outright: a mode is a config option there,
-		// and `config_option_update` is what told us which one.
-		const pending =
-			this.negotiatedVersion >= 2 && this.modeConfigId
-				? this.client.request(
-						"session/set_config_option",
-						{
-							sessionId: this.sessionId,
-							configId: this.modeConfigId,
-							type: "id",
-							value: modeId,
-						},
-						this.requestTimeoutMs(),
-					)
-				: this.client.request(
-						"session/set_mode",
-						{ sessionId: this.sessionId, modeId },
-						this.requestTimeoutMs(),
-					);
+		const pending = this.replans(previous, modeId)
+			? this.replan()
+			: this.requestMode(modeId);
 		this.trackSelection(pending);
 		void pending.catch((error: Error) => {
 			if (error instanceof AcpTimeoutError) {
@@ -779,6 +771,60 @@ export class AcpAdapter implements HarnessAdapter {
 			() => true,
 			() => false,
 		);
+	}
+
+	private requestMode(modeId: string): Promise<unknown> {
+		if (!this.client || !this.sessionId)
+			return Promise.reject(new Error("No agent session"));
+		// v2 dropped session/set_mode outright: a mode is a config option there,
+		// and `config_option_update` is what told us which one.
+		return this.negotiatedVersion >= 2 && this.modeConfigId
+			? this.client.request(
+					"session/set_config_option",
+					{
+						sessionId: this.sessionId,
+						configId: this.modeConfigId,
+						type: "id",
+						value: modeId,
+					},
+					this.requestTimeoutMs(),
+				)
+			: this.client.request(
+					"session/set_mode",
+					{ sessionId: this.sessionId, modeId },
+					this.requestTimeoutMs(),
+				);
+	}
+
+	private replans(
+		previous: string | undefined,
+		next: string | undefined,
+	): boolean {
+		return (
+			previous !== undefined &&
+			previous === this.options.replanFromModeId &&
+			next === PLAN_MODE_ID
+		);
+	}
+
+	private async replan(): Promise<unknown> {
+		this.replanning = true;
+		try {
+			await this.requestMode(ASK_MODE_ID);
+			return await this.requestMode(PLAN_MODE_ID);
+		} finally {
+			this.replanning = false;
+		}
+	}
+
+	/** The agent entered plan mode on its own, as Claude does with EnterPlanMode. */
+	private replanAfterAgent(previous: string | undefined): void {
+		if (this.replanning || !this.replans(previous, this.modeId)) return;
+		const pending = this.replan();
+		this.trackSelection(pending);
+		void pending.catch((error: Error) => {
+			this.emitNotice("error", error.message);
+		});
 	}
 
 	private trackSelection(request: Promise<unknown>): void {
@@ -1540,8 +1586,11 @@ export class AcpAdapter implements HarnessAdapter {
 				this.handleAvailableCommands(outer.data.update);
 				return;
 			case "current_mode_update":
-				if (update.data.currentModeId && !this.options.clientApprovalModes)
+				if (update.data.currentModeId && !this.options.clientApprovalModes) {
+					const previous = this.modeId;
 					this.emitSession({ modeId: update.data.currentModeId });
+					this.replanAfterAgent(previous);
+				}
 				return;
 			case "config_option_update":
 				this.handleConfigOptions(outer.data.update);
@@ -2216,6 +2265,7 @@ export class AcpAdapter implements HarnessAdapter {
 			? undefined
 			: this.configOptions.find((option) => option.category === "mode");
 		if (mode) this.modeConfigId = mode.id;
+		const previousModeId = this.modeId;
 		this.emitSession({
 			configOptions: this.configOptions,
 			...(mode?.currentValue ? { modeId: mode.currentValue } : {}),
@@ -2228,6 +2278,7 @@ export class AcpAdapter implements HarnessAdapter {
 					}
 				: {}),
 		});
+		this.replanAfterAgent(previousModeId);
 		if (this.pendingStart && this.configOptions.length > 0) {
 			this.pendingStart.apply(true);
 		}
@@ -3039,6 +3090,10 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	private emitSession(session: Partial<SessionState>): void {
+		if (this.replanning && session.modeId === ASK_MODE_ID) {
+			const { modeId: _passingThrough, ...rest } = session;
+			session = rest;
+		}
 		if (session.modeId) this.modeId = session.modeId;
 		this.emit({ kind: "session", session });
 	}

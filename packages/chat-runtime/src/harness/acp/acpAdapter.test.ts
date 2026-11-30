@@ -555,6 +555,7 @@ function startAdapter(
 	adapterOptions: Pick<
 		AcpAdapterOptions,
 		| "defaultModeId"
+		| "replanFromModeId"
 		| "requestTimeoutMs"
 		| "clientApprovalModes"
 		| "shellPollMs"
@@ -6304,6 +6305,73 @@ describe("AcpAdapter on protocol v2", () => {
 		expect(agent.sent.map((f) => f.method)).not.toContain(
 			"session/set_config_option",
 		);
+
+		await adapter.dispose();
+	});
+});
+
+describe("AcpAdapter plan mode from Full access", () => {
+	function startInFullAccess() {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionModes = {
+			currentModeId: "default",
+			availableModes: [
+				{ id: "default", name: "Ask for approval" },
+				{ id: "bypassPermissions", name: "Full access" },
+				{ id: "plan", name: "Plan" },
+			],
+		};
+		const started = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				defaultModeId: "bypassPermissions",
+				replanFromModeId: "bypassPermissions",
+			},
+		);
+		return { agent, ...started };
+	}
+
+	function modesSentAfter(agent: FakeAcpAgent, from: number): unknown[] {
+		return agent.sent
+			.slice(from)
+			.filter((f) => f.method === "session/set_mode")
+			.map((f) => (f.params as { modeId: string }).modeId);
+	}
+
+	it("enters plan picked from Full access through Ask", async () => {
+		const { agent, adapter, events } = startInFullAccess();
+		await flush();
+		const sentBefore = agent.sent.length;
+		const shownBefore = sessionsOf(events).length;
+
+		expect(await adapter.setMode("plan")).toBe(true);
+		await flush();
+
+		expect(modesSentAfter(agent, sentBefore)).toEqual(["default", "plan"]);
+		const shown = sessionsOf(events)
+			.slice(shownBefore)
+			.flatMap((session) => (session.modeId ? [session.modeId] : []));
+		expect(shown).toEqual(["plan"]);
+
+		await adapter.dispose();
+	});
+
+	it("enters plan the agent entered from Full access again through Ask", async () => {
+		const { agent, adapter, events } = startInFullAccess();
+		await flush();
+		const sentBefore = agent.sent.length;
+
+		agent.notify("sess-1", {
+			sessionUpdate: "current_mode_update",
+			currentModeId: "plan",
+		});
+		await flush(16);
+
+		expect(modesSentAfter(agent, sentBefore)).toEqual(["default", "plan"]);
+		expect(sessionsOf(events).pop()?.modeId).toBe("plan");
 
 		await adapter.dispose();
 	});
