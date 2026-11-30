@@ -64,10 +64,6 @@ function ambientCodexHome(): string {
 	return join(homedir(), ".codex");
 }
 
-/**
- * The user's own `CLAUDE_CONFIG_DIR`, if any. Unlike Codex there is no
- * directory to fall back to: unset means `~/.claude.json`.
- */
 function ambientClaudeConfigDir(): string | undefined {
 	const fromEnv = process.env.CLAUDE_CONFIG_DIR?.trim();
 	const supersetInjected =

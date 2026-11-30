@@ -46,7 +46,6 @@ export interface ProfileProvisionReport {
 export interface ProvisionProfileOptions {
 	/** Overridden in tests; the real home in every other caller. */
 	homeDir?: string;
-	/** Defaults to `process.env`, or to none when `homeDir` is overridden. */
 	env?: NodeJS.ProcessEnv;
 }
 
@@ -207,8 +206,6 @@ export async function provisionClaudeProfile(
 		pick: pickClaudeSettings,
 	});
 
-	// The default account keeps its state at `~/.claude.json`, or inside a
-	// CLAUDE_CONFIG_DIR the user exported; that is where plugin MCP servers go.
 	const defaultStatePath = resolveAmbientClaudeStatePath(
 		homeDir,
 		profileEnv(options),

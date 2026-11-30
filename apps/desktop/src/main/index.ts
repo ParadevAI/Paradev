@@ -119,8 +119,7 @@ import {
 console.log("[main] Local database ready:", !!localDb);
 const IS_DEV = process.env.NODE_ENV === "development";
 
-// First in the plugin-change queue: plugin MCP config lives under the
-// CODEX_HOME / CLAUDE_CONFIG_DIR that only the shell env carries.
+// Must stay first in the queue: CODEX_HOME / CLAUDE_CONFIG_DIR arrive with the shell env.
 void serializePluginChange(() =>
 	applyShellEnvToProcess().catch((error) => {
 		console.error("[main] Failed to apply shell environment:", error);

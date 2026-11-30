@@ -48,7 +48,6 @@ export interface SyncManagedMcpServersOptions {
 	/** Override for tests; production resolves ~/.paradev. */
 	supersetHomeDir?: string;
 	pdevAgentDir?: string;
-	/** Defaults to `process.env`, or to none when `homeDir` is overridden. */
 	env?: NodeJS.ProcessEnv;
 }
 
