@@ -16,6 +16,18 @@ describe("splitPreview", () => {
 		);
 	});
 
+	it("keeps the offsets when lowercasing would change the line's length", () => {
+		expect(splitPreview("\u0130 timeout = 5;", "timeout")).toEqual({
+			before: "\u0130 ",
+			match: "timeout",
+			after: " = 5;",
+		});
+	});
+
+	it("treats a query's regex characters as literal", () => {
+		expect(splitPreview("if (a(b) return;", "a(b").match).toBe("a(b");
+	});
+
 	it("highlights nothing when the query is not on the line", () => {
 		expect(splitPreview("a line", "absent")).toEqual({
 			before: "a line",
