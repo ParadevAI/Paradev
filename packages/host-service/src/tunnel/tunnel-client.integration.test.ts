@@ -111,3 +111,47 @@ test("real sockets recover from a rejected upgrade and a slow retry", async () =
 	expect(result.attempts).toBe(2);
 	expect(result.requests).toBe(1);
 }, 45_000);
+
+async function countControlConnects(answerPings: boolean): Promise<number> {
+	let connects = 0;
+	const relay = Bun.serve({
+		port: 0,
+		fetch(request, server) {
+			if (server.upgrade(request)) return;
+			return new Response("upgrade failed", { status: 400 });
+		},
+		websocket: {
+			open() {
+				connects++;
+			},
+			message(socket, data) {
+				if (answerPings && data === '{"type":"ping"}')
+					socket.send('{"type":"pong"}');
+			},
+		},
+	});
+	const client = new TunnelClient({
+		relayUrl: `http://127.0.0.1:${relay.port}`,
+		hostId: "org:host",
+		getAuthToken: async () => "test-token",
+		localPort: 0,
+		hostServiceSecret: "test-secret",
+		timing: { pingIntervalMs: 50, pongTimeoutMs: 300, watchdogIntervalMs: 20 },
+	});
+	try {
+		await client.connect();
+		await Bun.sleep(900);
+		return connects;
+	} finally {
+		client.close();
+		relay.stop(true);
+	}
+}
+
+test("a control socket whose pings go unanswered is replaced", async () => {
+	expect(await countControlConnects(false)).toBeGreaterThanOrEqual(2);
+});
+
+test("a control socket whose pings are answered stays up", async () => {
+	expect(await countControlConnects(true)).toBe(1);
+});
