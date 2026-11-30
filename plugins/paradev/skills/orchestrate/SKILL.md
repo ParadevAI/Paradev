@@ -60,7 +60,7 @@ Create a compact coordinator table with these fields:
 
 Keep this state in the coordinator's working context. Paradev organization tasks are issue-tracker records, not orchestration DAG nodes; do not create or mutate them unless the user asks.
 
-Inside a project workspace, create new workspaces in that same project unless the user names another one. Read its id with `paradev ws get --local --json | jq -r .projectId` and pass it as `--project` (or `projectId`); `ws create --local` also defaults to it when `--project` is omitted. Use `--session` (or omit `projectId` with MCP) only when the user explicitly asks for a project-less scratch session: it lands outside every project.
+Prefer the same project as the current workspace unless stated otherwise: use another project, or a project-less `--session`, only when the user says so. Read the id with `paradev ws get --local --json | jq -r .projectId` and pass it as `--project` (or `projectId`); `ws create --local` defaults to it when `--project` is omitted.
 
 Prefer independent tasks and shallow dependency chains. For parallel editing, give workers separate workspaces/branches. Sharing one workspace is appropriate for read-only analysis or deliberately complementary work with non-overlapping files.
 
