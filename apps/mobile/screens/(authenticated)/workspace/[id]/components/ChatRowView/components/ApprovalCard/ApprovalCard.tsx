@@ -49,10 +49,12 @@ function choices(
 }
 
 export function ApprovalCard({
+	sessionId,
 	approval,
 	asker,
 	onRespond,
 }: {
+	sessionId?: string | undefined;
 	approval: ApprovalRequest;
 	asker?: string | undefined;
 	onRespond: (approvalId: string, decision: Decision) => Promise<void>;
@@ -78,6 +80,7 @@ export function ApprovalCard({
 		return (
 			<QuestionForm
 				approval={approval}
+				sessionId={sessionId}
 				asker={asker}
 				form={approval.form}
 				onRespond={onRespond}

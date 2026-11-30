@@ -757,6 +757,7 @@ export function SessionView({
 	// sizes to its content and leaves the right of the pane empty.
 	return (
 		<ChatPaneActionsProvider
+			sessionId={client.sessionId}
 			editMessage={editMessage}
 			editableMessageIds={editableIds}
 			openDiff={openDiff}
