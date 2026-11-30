@@ -27,6 +27,9 @@ const UNFINISHED: UnfinishedSession = {
 	harnessSessionId: "agent-1",
 	terminalId: "terminal-1",
 	modeId: "default",
+	modelId: "opus",
+	effortId: "high",
+	fast: "on",
 	interrupted: true,
 	prompts: [[{ type: "text", text: "queued" }]],
 	pausedPrompts: [],
@@ -76,6 +79,9 @@ describe("resuming chats after an update", () => {
 				harnessSessionId: "agent-1",
 				terminalId: "terminal-1",
 				modeId: "default",
+				modelId: "opus",
+				effortId: "high",
+				fast: "on",
 				cwd: "/worktrees/workspace-1",
 				prompts: [
 					[{ type: "text", text: CONTINUE_AFTER_UPDATE_PROMPT }],
@@ -180,7 +186,13 @@ describe("chats a quit cut off", () => {
 		);
 
 		expect(restoreClosedChats(path)).toEqual([
-			expect.objectContaining({ sessionId: "chat-1", interrupted: true }),
+			expect.objectContaining({
+				sessionId: "chat-1",
+				modelId: "opus",
+				effortId: "high",
+				fast: "on",
+				interrupted: true,
+			}),
 			expect.objectContaining({
 				sessionId: "chat-queued-only",
 				interrupted: false,

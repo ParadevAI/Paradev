@@ -173,12 +173,15 @@ export function attachBrowserExtensions(options: {
 	);
 	options.extensions.on(
 		"browser-action-popup-created",
-		(popup: { extensionId: string; browserWindow?: BrowserWindow }) => {
+		(popup: {
+			extensionId: string;
+			once(event: "closed", listener: () => void): void;
+		}) => {
 			const opened = activating;
 			if (opened?.extensionId !== popup.extensionId) return;
 			openPopup = opened;
 			notifyBrowserExtensionsChanged();
-			popup.browserWindow?.once("closed", () => {
+			popup.once("closed", () => {
 				if (openPopup !== opened) return;
 				openPopup = null;
 				lastClosed = { ...opened, at: Date.now() };

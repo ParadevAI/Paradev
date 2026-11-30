@@ -14,7 +14,11 @@ import {
 } from "react-icons/ri";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import { mdxComponents } from "@/app/[lang]/blog/components/mdx-components";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { BreadcrumbJsonLd, JsonLdScript } from "@/components/JsonLd";
 import { getAllPeople, getPersonById } from "@/lib/people";
@@ -315,7 +319,7 @@ export async function generateMetadata({
 		title: `${person.name} - ${person.role}`,
 		description,
 		alternates: localizedAlternates(lang, `/team/${id}`),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: `${person.name} - ${person.role} at ${BRAND.NAME}`,
 			description,
 			type: "profile",
@@ -324,7 +328,7 @@ export async function generateMetadata({
 			...(person.avatar && {
 				images: [`${COMPANY.MARKETING_URL}${person.avatar}`],
 			}),
-		},
+		}),
 		twitter: {
 			card: "summary",
 			title: `${person.name} - ${person.role} at ${BRAND.NAME}`,

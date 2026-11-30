@@ -3,7 +3,7 @@ import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { stub } from "../../../test/stub";
 import * as realtime from "../../lib/realtime";
-import * as chatMoves from "../chat-move/utils/queueChatMove";
+import * as chatMoves from "../chat-move/utils/failChatMovesTo";
 import * as jobs from "./jobs";
 import { queueProvision } from "./start";
 

@@ -14,6 +14,7 @@ import {
 	hasLocalizedContent,
 	localeUrl,
 	localizedAlternates,
+	pageOpenGraph,
 } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import {
@@ -180,7 +181,7 @@ export async function generateMetadata({
 		),
 		...(page.keywords.length > 0 && { keywords: page.keywords }),
 		alternates: localizedAlternates(lang, `/compare/${slug}`),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: page.title,
 			description: page.description,
 			type: "article",
@@ -189,7 +190,7 @@ export async function generateMetadata({
 			publishedTime: page.date,
 			modifiedTime: page.lastUpdated ?? page.date,
 			...(page.image && { images: [page.image] }),
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: page.title,

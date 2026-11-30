@@ -21,6 +21,8 @@ import {
 	type TerminalLogEntry,
 	terminalRuntimeRegistry,
 } from "renderer/lib/terminal/terminal-runtime-registry";
+import { useHostReachability } from "renderer/routes/_authenticated/_dashboard/workspace/hooks/useHostReachability";
+import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 
 interface TerminalConnectionIndicatorProps {
 	terminalId: string;
@@ -116,6 +118,8 @@ export function TerminalConnectionIndicator({
 	const sessionEnded = useSyncExternalStore(subscribe, () =>
 		terminalRuntimeRegistry.isSessionEnded(terminalId, terminalInstanceId),
 	);
+	const { hostUrl } = useWorkspace();
+	const host = useHostReachability(hostUrl);
 	const [creatingShell, setCreatingShell] = useState(false);
 	const newShell = async () => {
 		if (creatingShell) return;
@@ -201,6 +205,9 @@ export function TerminalConnectionIndicator({
 			: gaveUp
 				? "disconnected"
 				: "reconnecting";
+	if (mode === "reconnecting" && (host.isReconnecting || host.isDegraded)) {
+		return null;
+	}
 	const reconnecting = connectionState === "connecting";
 	const label =
 		mode === "ended"

@@ -1,4 +1,4 @@
-const SETUP_SKILL = "superset:environment";
+const SETUP_SKILL = "paradev:environment";
 const URL_PATTERN = /https?:\/\/[^\s)>\]]+/g;
 const ENVIRONMENT_PATH = /^\/environments\/([^/]+)\/?$/;
 

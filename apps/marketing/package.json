@@ -32,6 +32,7 @@
 		"@upstash/ratelimit": "2.0.8",
 		"@upstash/redis": "1.37.0",
 		"date-fns": "4.1.0",
+		"fflate": "0.8.3",
 		"framer-motion": "12.38.0",
 		"geist": "1.7.0",
 		"gray-matter": "4.0.3",
