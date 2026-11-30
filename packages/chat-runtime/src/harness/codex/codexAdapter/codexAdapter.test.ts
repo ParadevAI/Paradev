@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import type {
 	AgentMessage,
 	ApprovalRequest,
@@ -9,7 +9,10 @@ import type {
 	UserContent,
 } from "@superset/chat/protocol";
 import { itemSchema, turnSchema } from "@superset/chat/protocol";
-import { workspaceBehindSymlink } from "../../../testing/testUtils";
+import {
+	removeWorkspacesBehindSymlink,
+	workspaceBehindSymlink,
+} from "../../../testing/testUtils";
 import { attachedFilesBlock } from "../../attachedFiles";
 import type {
 	AdapterEvent,
@@ -388,6 +391,8 @@ describe("codexAdapter attachments", () => {
 });
 
 describe("codexAdapter working directory", () => {
+	afterEach(removeWorkspacesBehindSymlink);
+
 	function replaceInFrames(
 		frames: RecordedFrame[],
 		from: string,

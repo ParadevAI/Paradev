@@ -1,10 +1,14 @@
-import { describe, expect, it, jest, spyOn } from "bun:test";
+import { afterEach, describe, expect, it, jest, spyOn } from "bun:test";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import type { ChatSelections } from "@superset/chat/core";
 import type { Item } from "@superset/chat/protocol";
 import { AGENT_DEFAULT_MODE, wrapHiddenText } from "@superset/chat/protocol";
-import { waitFor, workspaceBehindSymlink } from "../../testing/testUtils";
+import {
+	removeWorkspacesBehindSymlink,
+	waitFor,
+	workspaceBehindSymlink,
+} from "../../testing/testUtils";
 import type { AdapterEvent, ResolveAttachment } from "../types";
 import {
 	AcpAdapter,
@@ -7432,6 +7436,8 @@ it("discovers model options announced after the native session opens", async () 
 });
 
 describe("AcpAdapter working directory", () => {
+	afterEach(removeWorkspacesBehindSymlink);
+
 	function startIn(
 		agent: FakeAcpAgent,
 		cwd: string,
@@ -7440,7 +7446,7 @@ describe("AcpAdapter working directory", () => {
 		const adapter = new AcpAdapter({
 			command: "fake",
 			createTransport: (_opts, handlers) => agent.transport(handlers),
-			...(options.realCwd ? { realCwd: true } : {}),
+			realCwd: options.realCwd,
 		});
 		const events: AdapterEvent[] = [];
 		void collect(
@@ -7464,13 +7470,21 @@ describe("AcpAdapter working directory", () => {
 		return sent()?.params;
 	}
 
-	it("a realCwd agent opens the session at the real path and its file paths stay under the given one", async () => {
+	it("opens the session at the real path when the agent needs it", async () => {
+		const { link, real } = workspaceBehindSymlink();
+		const agent = new FakeAcpAgent();
+		const { adapter } = startIn(agent, link, { realCwd: true });
+
+		expect(await paramsOf(agent, "session/new")).toMatchObject({ cwd: real });
+		await adapter.dispose();
+	});
+
+	it("reports the agent's file paths under the path the session was started with", async () => {
 		const { link, real } = workspaceBehindSymlink();
 		const agent = new FakeAcpAgent();
 		agent.holdPrompts = true;
 		const { adapter, events } = startIn(agent, link, { realCwd: true });
-
-		expect(await paramsOf(agent, "session/new")).toMatchObject({ cwd: real });
+		await paramsOf(agent, "session/new");
 
 		adapter.prompt([{ type: "text", text: "edit" }]);
 		await paramsOf(agent, "session/prompt");
@@ -7503,7 +7517,7 @@ describe("AcpAdapter working directory", () => {
 		await adapter.dispose();
 	});
 
-	it("a resumed realCwd session and its fork get the real path too", async () => {
+	it("opens a resumed session and its fork at the real path", async () => {
 		const { link, real } = workspaceBehindSymlink();
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startIn(agent, link, {
@@ -7523,7 +7537,7 @@ describe("AcpAdapter working directory", () => {
 		await adapter.dispose();
 	});
 
-	it("an agent without realCwd gets the path as given", async () => {
+	it("gives other agents the workspace path as given", async () => {
 		const { link } = workspaceBehindSymlink();
 		const agent = new FakeAcpAgent();
 		const { adapter } = startIn(agent, link);

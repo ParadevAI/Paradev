@@ -4,6 +4,7 @@ export {
 	FAKE_HARNESS,
 	fakeHarnessRegistry,
 	journalEnvelopes,
+	removeWorkspacesBehindSymlink,
 	waitFor,
 	workspaceBehindSymlink,
 } from "./testUtils";

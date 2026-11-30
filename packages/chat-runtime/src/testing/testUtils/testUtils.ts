@@ -1,4 +1,10 @@
-import { mkdirSync, mkdtempSync, realpathSync, symlinkSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempSync,
+	realpathSync,
+	rmSync,
+	symlinkSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { DurableEnvelope, Envelope } from "@superset/chat/protocol";
@@ -97,11 +103,20 @@ export async function waitFor(
 	}
 }
 
+const workspacesBehindSymlink: string[] = [];
+
 export function workspaceBehindSymlink(): { link: string; real: string } {
 	const root = realpathSync(mkdtempSync(join(tmpdir(), "chat-cwd-")));
+	workspacesBehindSymlink.push(root);
 	const real = join(root, "real");
 	const link = join(root, "link");
 	mkdirSync(real);
 	symlinkSync(real, link);
 	return { link, real };
+}
+
+export function removeWorkspacesBehindSymlink(): void {
+	for (const root of workspacesBehindSymlink.splice(0)) {
+		rmSync(root, { recursive: true, force: true });
+	}
 }
