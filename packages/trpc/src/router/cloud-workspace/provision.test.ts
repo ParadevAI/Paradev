@@ -29,7 +29,12 @@ stub(sandbox, {
 	stopSandbox: async () => ({ sessionId: null }),
 });
 stub(realtime, { nudge: () => {} });
-stub(failedMoves, { failChatMovesTo: async () => {} });
+const failedInto: unknown[] = [];
+stub(failedMoves, {
+	failChatMovesTo: async (workspace: unknown) => {
+		failedInto.push(workspace);
+	},
+});
 stub(Sentry.logger, {
 	warn: (...args: unknown[]) => logged.push(["warn", ...args]),
 	error: (...args: unknown[]) => logged.push(["error", ...args]),
@@ -236,10 +241,14 @@ describe("a provision whose row was deleted while the box was made", () => {
 	});
 	stub(db, rowUpdate(false));
 
-	test("deletes the box it made", async () => {
+	test("deletes the box it made, and fails the chat moves into it with the organization it had", async () => {
+		failedInto.length = 0;
 		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
 			"skipped",
 		);
 		expect(deleted).toEqual(["ws-box"]);
+		expect(failedInto).toEqual([
+			expect.objectContaining({ id: "ws_1", organizationId: "org_1" }),
+		]);
 	});
 });

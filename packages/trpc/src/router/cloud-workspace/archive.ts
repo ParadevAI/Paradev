@@ -49,7 +49,7 @@ export async function archiveCloudWorkspace(
 		{ trigger, "workspace.from_status": row.status },
 	);
 	waitUntil(
-		failChatMovesTo(row.id, "The cloud workspace was deleted").catch((error) =>
+		failChatMovesTo(row, "The cloud workspace was deleted").catch((error) =>
 			console.error(
 				`[cloud-workspace] could not fail the chat moves into ${row.id}`,
 				error,

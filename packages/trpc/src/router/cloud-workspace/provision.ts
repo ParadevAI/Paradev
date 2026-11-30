@@ -170,7 +170,7 @@ async function provision(
 				columns: { status: true },
 			});
 			if (!current || current.status === "archived") {
-				await failChatMovesTo(row.id, "The cloud workspace was deleted").catch(
+				await failChatMovesTo(row, "The cloud workspace was deleted").catch(
 					(error) =>
 						console.error(
 							`[cloud-workspace] could not fail the chat moves into ${row.id}`,
@@ -264,7 +264,7 @@ async function provision(
 			reason: provisionFailureReason(error),
 			error,
 		});
-		await failChatMovesTo(row.id, "The cloud workspace could not start").catch(
+		await failChatMovesTo(row, "The cloud workspace could not start").catch(
 			(moveError) =>
 				console.error(
 					`[cloud-workspace] could not fail the chat moves into ${row.id}`,

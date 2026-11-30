@@ -15,14 +15,12 @@ export async function organizationOf(
 
 /** Fails the moves still running into a cloud workspace that will never answer. */
 export async function failChatMovesTo(
-	workspaceId: string,
+	workspace: { id: string; organizationId: string },
 	error: string,
 ): Promise<void> {
-	const organizationId = await organizationOf(workspaceId);
-	if (!organizationId) return;
-	await callMoves(organizationId, {
+	await callMoves(workspace.organizationId, {
 		op: "failInto",
-		toWorkspaceId: workspaceId,
+		toWorkspaceId: workspace.id,
 		error,
 	});
 }

@@ -7,7 +7,6 @@ import {
 } from "@superset/db/schema";
 import { fileOriginalKey } from "@superset/shared/usercontent";
 import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
-import { env } from "../../env";
 import { createConcurrencyLimit } from "../../router/cloud-workspace/concurrency-limit";
 import { settleOrganizationNow } from "../../router/cloud-workspace/meter";
 import { transitionCloudWorkspace } from "../../router/cloud-workspace/transition";
@@ -17,7 +16,7 @@ import {
 	buildBoxName,
 	freshBuildBoxName,
 } from "../sandbox/environment-build/environment-build";
-import { markGoldenDeleted } from "../sandbox/environment-build/store";
+import { providerCallsAllowed } from "./providerCallsAllowed";
 
 const CONCURRENCY = 10;
 const FILE_BATCH = 500;
@@ -30,10 +29,9 @@ export interface TeardownWorkspace {
 	providerSandboxId: string;
 }
 
-/** A provider box an environment owns; `buildId` is set when deleting it retires that build's golden. */
-export interface TeardownEnvironmentBox {
-	name: string;
-	buildId: string | null;
+export interface TeardownEnvironment {
+	id: string;
+	boxes: string[];
 }
 
 export interface TeardownDeps {
@@ -41,38 +39,31 @@ export interface TeardownDeps {
 	workspaces: (organizationId: string) => Promise<TeardownWorkspace[]>;
 	archiveWorkspace: (id: string) => Promise<void>;
 	deleteWorkspaceRow: (id: string) => Promise<void>;
-	environmentBoxes: (
-		organizationId: string,
-	) => Promise<TeardownEnvironmentBox[]>;
-	markGoldenDeleted: (buildId: string) => Promise<void>;
+	environments: (organizationId: string) => Promise<TeardownEnvironment[]>;
+	deleteEnvironmentRow: (id: string) => Promise<void>;
 	fileBatch: (organizationId: string, limit: number) => Promise<string[]>;
 	deleteFileRows: (ids: string[]) => Promise<void>;
 	deleteSandbox: (name: string) => Promise<void>;
 	deleteObjects: (keys: string[]) => Promise<void>;
-	providerDeletesAllowed: () => boolean;
+	providerCallsAllowed: () => boolean;
 	now: () => number;
 }
 
-/** The boxes of fork goldens, kept build goldens and running builds; an image source is shared and never listed. */
-export function environmentBoxes({
-	goldens,
-	builds,
-}: {
-	goldens: Array<{ sourceRef: string }>;
-	builds: Array<{ id: string; status: string; goldenRef: string | null }>;
-}): TeardownEnvironmentBox[] {
-	// A build's entry replaces the golden's, so deleting it also retires the build.
-	const byName = new Map<string, TeardownEnvironmentBox>();
-	const add = (box: TeardownEnvironmentBox) => byName.set(box.name, box);
-	for (const golden of goldens) add({ name: golden.sourceRef, buildId: null });
+/** An environment's fork golden, kept build goldens and running build boxes; an image source is shared and never listed. */
+export function environmentBoxes(
+	environment: { sourceKind: string; sourceRef: string },
+	builds: Array<{ id: string; status: string; goldenRef: string | null }>,
+): string[] {
+	const names = new Set<string>();
+	if (environment.sourceKind === "fork") names.add(environment.sourceRef);
 	for (const build of builds) {
-		if (build.goldenRef) add({ name: build.goldenRef, buildId: build.id });
+		if (build.goldenRef) names.add(build.goldenRef);
 		if (build.status === "running") {
-			add({ name: buildBoxName(build.id), buildId: null });
-			add({ name: freshBuildBoxName(build.id), buildId: null });
+			names.add(buildBoxName(build.id));
+			names.add(freshBuildBoxName(build.id));
 		}
 	}
-	return [...byName.values()];
+	return [...names];
 }
 
 const defaultDeps: TeardownDeps = {
@@ -97,30 +88,30 @@ const defaultDeps: TeardownDeps = {
 	deleteWorkspaceRow: async (id) => {
 		await db.delete(cloudWorkspaces).where(eq(cloudWorkspaces.id, id));
 	},
-	environmentBoxes: async (organizationId) => {
-		const goldens = await db
-			.select({ sourceRef: environments.sourceRef })
+	environments: async (organizationId) => {
+		const rows = await db
+			.select({
+				id: environments.id,
+				sourceKind: environments.sourceKind,
+				sourceRef: environments.sourceRef,
+			})
 			.from(environments)
-			.where(
-				and(
-					eq(environments.organizationId, organizationId),
-					eq(environments.sourceKind, "fork"),
-				),
-			);
+			.where(eq(environments.organizationId, organizationId));
+		if (rows.length === 0) return [];
 		const builds = await db
 			.select({
 				id: environmentBuilds.id,
+				environmentId: environmentBuilds.environmentId,
 				status: environmentBuilds.status,
 				goldenRef: environmentBuilds.goldenRef,
 			})
 			.from(environmentBuilds)
-			.innerJoin(
-				environments,
-				eq(environments.id, environmentBuilds.environmentId),
-			)
 			.where(
 				and(
-					eq(environments.organizationId, organizationId),
+					inArray(
+						environmentBuilds.environmentId,
+						rows.map((row) => row.id),
+					),
 					or(
 						eq(environmentBuilds.status, "running"),
 						and(
@@ -130,9 +121,18 @@ const defaultDeps: TeardownDeps = {
 					),
 				),
 			);
-		return environmentBoxes({ goldens, builds });
+		return rows.map((row) => ({
+			id: row.id,
+			boxes: environmentBoxes(
+				row,
+				builds.filter((build) => build.environmentId === row.id),
+			),
+		}));
 	},
-	markGoldenDeleted,
+	// Its builds and secrets cascade with it.
+	deleteEnvironmentRow: async (id) => {
+		await db.delete(environments).where(eq(environments.id, id));
+	},
 	fileBatch: async (organizationId, limit) =>
 		(
 			await db
@@ -146,8 +146,7 @@ const defaultDeps: TeardownDeps = {
 	},
 	deleteSandbox,
 	deleteObjects: (keys) => deleteObjects(keys),
-	// A preview's database branch names production's boxes and objects.
-	providerDeletesAllowed: () => env.VERCEL_ENV !== "preview",
+	providerCallsAllowed,
 	now: Date.now,
 };
 
@@ -177,6 +176,14 @@ async function forEachBounded<T>(
 	};
 }
 
+function throwFailures(organizationId: string, failures: unknown[]): void {
+	if (failures.length === 0) return;
+	throw new AggregateError(
+		failures,
+		`${failures.length} cloud deletes of ${organizationId} failed`,
+	);
+}
+
 /**
  * Deletes everything an organization keeps outside the database: its
  * workspace boxes with their snapshots, its environments' goldens and build
@@ -185,6 +192,9 @@ async function forEachBounded<T>(
  * re-run picks up what is left; a box or object already gone counts as
  * done. Returns `incomplete` when `deadline` passed first, and throws when
  * a delete failed. Only `done` lets the organization row go.
+ *
+ * On a preview it makes no provider or billing call and deletes rows only:
+ * a preview's database branch names production's boxes, boots and objects.
  */
 export async function teardownOrganizationCloud(
 	organizationId: string,
@@ -195,45 +205,56 @@ export async function teardownOrganizationCloud(
 ): Promise<TeardownOutcome> {
 	const deps = { ...defaultDeps, ...overrides };
 	const expired = () => deps.now() > deadline;
-	const provider = deps.providerDeletesAllowed();
-	await deps.settle(organizationId);
+	const provider = deps.providerCallsAllowed();
 
-	const workspaces = await forEachBounded(
-		await deps.workspaces(organizationId),
-		expired,
-		async (workspace) => {
-			// A provision still in flight deletes the box it makes once the row is not live.
-			await deps.archiveWorkspace(workspace.id);
-			if (provider && workspace.provider === "vercel") {
-				await deps.deleteSandbox(workspace.providerSandboxId);
-			}
-			await deps.deleteWorkspaceRow(workspace.id);
-		},
-	);
+	const pass = async (): Promise<TeardownOutcome> => {
+		if (provider) await deps.settle(organizationId);
 
-	const boxes = await forEachBounded(
-		await deps.environmentBoxes(organizationId),
-		expired,
-		async (box) => {
-			if (provider) await deps.deleteSandbox(box.name);
-			if (box.buildId) await deps.markGoldenDeleted(box.buildId);
-		},
-	);
-
-	const failures = [...workspaces.failures, ...boxes.failures];
-	if (failures.length > 0) {
-		throw new AggregateError(
-			failures,
-			`${failures.length} cloud deletes of ${organizationId} failed`,
+		const workspaces = await forEachBounded(
+			await deps.workspaces(organizationId),
+			expired,
+			async (workspace) => {
+				// A provision still in flight deletes the box it makes once the row is not live.
+				await deps.archiveWorkspace(workspace.id);
+				if (provider && workspace.provider === "vercel") {
+					await deps.deleteSandbox(workspace.providerSandboxId);
+				}
+				await deps.deleteWorkspaceRow(workspace.id);
+			},
 		);
-	}
-	if (workspaces.skipped || boxes.skipped) return "incomplete";
+		throwFailures(organizationId, workspaces.failures);
+		if (workspaces.skipped) return "incomplete";
 
-	while (!expired()) {
-		const ids = await deps.fileBatch(organizationId, FILE_BATCH);
-		if (ids.length === 0) return "done";
-		if (provider) await deps.deleteObjects(ids.map(fileOriginalKey));
-		await deps.deleteFileRows(ids);
+		const environmentRows = await forEachBounded(
+			await deps.environments(organizationId),
+			expired,
+			async (environment) => {
+				if (provider) {
+					for (const box of environment.boxes) await deps.deleteSandbox(box);
+				}
+				await deps.deleteEnvironmentRow(environment.id);
+			},
+		);
+		throwFailures(organizationId, environmentRows.failures);
+		if (environmentRows.skipped) return "incomplete";
+
+		while (!expired()) {
+			const ids = await deps.fileBatch(organizationId, FILE_BATCH);
+			if (ids.length === 0) return "done";
+			if (provider) await deps.deleteObjects(ids.map(fileOriginalKey));
+			await deps.deleteFileRows(ids);
+		}
+		return "incomplete";
+	};
+
+	for (;;) {
+		const outcome = await pass();
+		if (outcome !== "done") return outcome;
+		// A workspace or environment made while the pass ran gets its own pass.
+		const [workspaces, environmentRows] = await Promise.all([
+			deps.workspaces(organizationId),
+			deps.environments(organizationId),
+		]);
+		if (workspaces.length === 0 && environmentRows.length === 0) return "done";
 	}
-	return "incomplete";
 }

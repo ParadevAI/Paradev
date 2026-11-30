@@ -9,11 +9,13 @@ const ORG = "org-1";
 
 let log: string[];
 let workspaceRows: Map<string, { provider: string; box: string }>;
+let environmentRows: Map<string, string[]>;
 let fileRows: string[];
 let clock: number;
 let failSettle: Error | null;
 let failBox: string | null;
 let previewDeployment: boolean;
+let onFileBatch: () => void;
 
 const deps: TeardownDeps = {
 	settle: async () => {
@@ -33,14 +35,16 @@ const deps: TeardownDeps = {
 		log.push(`row.delete ${id}`);
 		workspaceRows.delete(id);
 	},
-	environmentBoxes: async () => [
-		{ name: "env-golden", buildId: null },
-		{ name: "envb-kept", buildId: "build-kept" },
-	],
-	markGoldenDeleted: async (buildId) => {
-		log.push(`golden.deleted ${buildId}`);
+	environments: async () =>
+		[...environmentRows].map(([id, boxes]) => ({ id, boxes })),
+	deleteEnvironmentRow: async (id) => {
+		log.push(`environment.delete ${id}`);
+		environmentRows.delete(id);
 	},
-	fileBatch: async (_organizationId, limit) => fileRows.slice(0, limit),
+	fileBatch: async (_organizationId, limit) => {
+		onFileBatch();
+		return fileRows.slice(0, limit);
+	},
 	deleteFileRows: async (ids) => {
 		log.push(`files.delete ${ids.length}`);
 		fileRows = fileRows.filter((id) => !ids.includes(id));
@@ -52,7 +56,7 @@ const deps: TeardownDeps = {
 	deleteObjects: async (keys) => {
 		log.push(`objects.delete ${keys.length}`);
 	},
-	providerDeletesAllowed: () => !previewDeployment,
+	providerCallsAllowed: () => !previewDeployment,
 	now: () => clock,
 };
 
@@ -63,14 +67,16 @@ describe("teardownOrganizationCloud", () => {
 	beforeEach(() => {
 		log = [];
 		workspaceRows = new Map([["ws-1", { provider: "vercel", box: "box-1" }]]);
+		environmentRows = new Map([["env-1", ["env-golden", "envb-kept"]]]);
 		fileRows = ["file-1", "file-2"];
 		clock = 0;
 		failSettle = null;
 		failBox = null;
 		previewDeployment = false;
+		onFileBatch = () => {};
 	});
 
-	test("settles usage, then deletes each box before its row, the goldens, and the file objects before their rows", async () => {
+	test("settles usage, then deletes each box before its row, the environment boxes before their row, and the file objects before their rows", async () => {
 		expect(await teardown()).toBe("done");
 		expect(log).toEqual([
 			"settle",
@@ -79,7 +85,7 @@ describe("teardownOrganizationCloud", () => {
 			"row.delete ws-1",
 			"box.delete env-golden",
 			"box.delete envb-kept",
-			"golden.deleted build-kept",
+			"environment.delete env-1",
 			"objects.delete 2",
 			"files.delete 2",
 		]);
@@ -98,7 +104,33 @@ describe("teardownOrganizationCloud", () => {
 
 		await expect(teardown()).rejects.toThrow("1 cloud deletes");
 		expect([...workspaceRows.keys()]).toEqual(["ws-1"]);
+		expect(environmentRows.size).toBe(1);
 		expect(fileRows).toHaveLength(2);
+	});
+
+	test("a re-run does not delete the boxes of an environment already done", async () => {
+		environmentRows.set("env-2", ["env-2-golden"]);
+		failBox = "env-2-golden";
+		await expect(teardown()).rejects.toThrow("1 cloud deletes");
+
+		failBox = null;
+		log = [];
+		expect(await teardown()).toBe("done");
+		expect(log.filter((line) => line.startsWith("box."))).toEqual([
+			"box.delete env-2-golden",
+		]);
+	});
+
+	test("a workspace made while the teardown ran gets its box deleted before the teardown is done", async () => {
+		onFileBatch = () => {
+			if (!log.includes("archive ws-late")) {
+				workspaceRows.set("ws-late", { provider: "vercel", box: "box-late" });
+			}
+		};
+
+		expect(await teardown()).toBe("done");
+		expect(log).toContain("box.delete box-late");
+		expect(workspaceRows.size).toBe(0);
 	});
 
 	test("past its deadline it reports incomplete and leaves the rest for the next run", async () => {
@@ -109,29 +141,30 @@ describe("teardownOrganizationCloud", () => {
 		expect(workspaceRows.has("ws-1")).toBe(true);
 	});
 
-	test("a preview deployment deletes no box or object", async () => {
+	test("a preview deployment makes no provider or billing call", async () => {
 		previewDeployment = true;
 
 		expect(await teardown()).toBe("done");
-		expect(log.filter((line) => /^(box|objects)\./.test(line))).toEqual([]);
+		expect(
+			log.filter((line) => /^(settle|box\.|objects\.)/.test(line)),
+		).toEqual([]);
 		expect(workspaceRows.size).toBe(0);
 	});
 });
 
 describe("environmentBoxes", () => {
-	test("lists fork goldens, undeleted build goldens once, and both boxes a running build may hold", () => {
+	test("lists the fork golden, undeleted build goldens once, and both boxes a running build may hold", () => {
 		expect(
-			environmentBoxes({
-				goldens: [{ sourceRef: "envb-aaa" }],
-				builds: [
-					{ id: "aaa", status: "succeeded", goldenRef: "envb-aaa" },
-					{ id: "bbb", status: "running", goldenRef: null },
-				],
-			}),
-		).toEqual([
-			{ name: "envb-aaa", buildId: "aaa" },
-			{ name: "envb-bbb", buildId: null },
-			{ name: "envb-bbb-fresh", buildId: null },
-		]);
+			environmentBoxes({ sourceKind: "fork", sourceRef: "envb-aaa" }, [
+				{ id: "aaa", status: "succeeded", goldenRef: "envb-aaa" },
+				{ id: "bbb", status: "running", goldenRef: null },
+			]),
+		).toEqual(["envb-aaa", "envb-bbb", "envb-bbb-fresh"]);
+	});
+
+	test("never lists a shared image source", () => {
+		expect(
+			environmentBoxes({ sourceKind: "image", sourceRef: "shared-image" }, []),
+		).toEqual([]);
 	});
 });

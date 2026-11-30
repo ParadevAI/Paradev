@@ -321,7 +321,7 @@ export async function queueProvision(
 			error,
 		});
 		await failChatMovesTo(
-			job.cloudWorkspaceId,
+			{ id: job.cloudWorkspaceId, organizationId },
 			"The cloud workspace could not start",
 		).catch((moveError) =>
 			console.error(
