@@ -5,7 +5,7 @@ import { archiveCloudWorkspace } from "../../router/cloud-workspace/archive";
 import { createConcurrencyLimit } from "../../router/cloud-workspace/concurrency-limit";
 import { requeueReapDelete } from "../../router/cloud-workspace/reap";
 import { archiveEnvironment } from "../../router/environment/archive";
-import { providerCallsAllowed } from "./providerCallsAllowed";
+import { isProductionDeployment } from "../sandbox/environment-build/deployment";
 
 const CONCURRENCY = 10;
 
@@ -20,7 +20,7 @@ export async function releaseDepartingMemberCloud(
 	organizationId: string,
 	userId: string,
 ): Promise<void> {
-	if (!providerCallsAllowed()) return;
+	if (!isProductionDeployment()) return;
 	const workspaces = await db
 		.select({
 			id: cloudWorkspaces.id,

@@ -12,11 +12,11 @@ import { settleOrganizationNow } from "../../router/cloud-workspace/meter";
 import { transitionCloudWorkspace } from "../../router/cloud-workspace/transition";
 import { deleteObjects } from "../r2";
 import { deleteSandbox } from "../sandbox";
+import { isProductionDeployment } from "../sandbox/environment-build/deployment";
 import {
 	buildBoxName,
 	freshBuildBoxName,
 } from "../sandbox/environment-build/environment-build";
-import { providerCallsAllowed } from "./providerCallsAllowed";
 
 const CONCURRENCY = 10;
 const FILE_BATCH = 500;
@@ -146,14 +146,14 @@ const defaultDeps: TeardownDeps = {
 	},
 	deleteSandbox,
 	deleteObjects: (keys) => deleteObjects(keys),
-	providerCallsAllowed,
+	providerCallsAllowed: isProductionDeployment,
 	now: Date.now,
 };
 
 async function forEachBounded<T>(
 	items: readonly T[],
 	expired: () => boolean,
-	run: (item: T) => Promise<void>,
+	run: (item: T) => Promise<undefined | "skipped">,
 ): Promise<{ skipped: boolean; failures: unknown[] }> {
 	const limit = createConcurrencyLimit(CONCURRENCY);
 	let skipped = false;
@@ -164,7 +164,7 @@ async function forEachBounded<T>(
 					skipped = true;
 					return;
 				}
-				await run(item);
+				if ((await run(item)) === "skipped") skipped = true;
 			}),
 		),
 	);
@@ -193,8 +193,9 @@ function throwFailures(organizationId: string, failures: unknown[]): void {
  * done. Returns `incomplete` when `deadline` passed first, and throws when
  * a delete failed. Only `done` lets the organization row go.
  *
- * On a preview it makes no provider or billing call and deletes rows only:
- * a preview's database branch names production's boxes, boots and objects.
+ * Outside production it makes no provider or billing call and deletes rows
+ * only: a preview's or a local stack's database can hold production's rows,
+ * and their sandbox credentials can reach production's project.
  */
 export async function teardownOrganizationCloud(
 	organizationId: string,
@@ -210,10 +211,12 @@ export async function teardownOrganizationCloud(
 	const pass = async (): Promise<TeardownOutcome> => {
 		if (provider) await deps.settle(organizationId);
 
-		// Repeats until a fresh read finds none, so a workspace made meanwhile is caught.
-		for (;;) {
+		// Repeats until a fresh read finds none, so a workspace made meanwhile is
+		// caught, settled first like the rest.
+		for (let round = 0; ; round += 1) {
 			const rows = await deps.workspaces(organizationId);
 			if (rows.length === 0) break;
+			if (provider && round > 0) await deps.settle(organizationId);
 			const workspaces = await forEachBounded(
 				rows,
 				expired,
@@ -235,7 +238,10 @@ export async function teardownOrganizationCloud(
 			expired,
 			async (environment) => {
 				if (provider) {
-					for (const box of environment.boxes) await deps.deleteSandbox(box);
+					for (const box of environment.boxes) {
+						if (expired()) return "skipped";
+						await deps.deleteSandbox(box);
+					}
 				}
 				await deps.deleteEnvironmentRow(environment.id);
 			},

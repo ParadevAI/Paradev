@@ -6,14 +6,14 @@ import { stub } from "../../../test/stub";
 import * as cloudWorkspaceArchive from "../../router/cloud-workspace/archive";
 import * as reap from "../../router/cloud-workspace/reap";
 import * as environmentArchive from "../../router/environment/archive";
-import * as gate from "./providerCallsAllowed";
+import * as deployment from "../sandbox/environment-build/deployment";
 import { releaseDepartingMemberCloud } from "./releaseDepartingMemberCloud";
 
 const ARCHIVED_AT = new Date("2026-11-20T00:00:00.000Z");
 const dialect = new PgDialect();
 let queries: Array<{ table: string; params: unknown[] }>;
 let calls: string[];
-let preview: boolean;
+let production: boolean;
 
 stub(db, {
 	select: () => ({
@@ -62,13 +62,13 @@ stub(environmentArchive, {
 		return true;
 	},
 });
-stub(gate, { providerCallsAllowed: () => !preview });
+stub(deployment, { isProductionDeployment: () => production });
 
 describe("releaseDepartingMemberCloud", () => {
 	beforeEach(() => {
 		queries = [];
 		calls = [];
-		preview = false;
+		production = true;
 	});
 
 	test("archives the person's live workspaces, queues the delete again for those already archived, and archives their personal environments", async () => {
@@ -85,8 +85,8 @@ describe("releaseDepartingMemberCloud", () => {
 		]);
 	});
 
-	test("a preview deployment releases nothing", async () => {
-		preview = true;
+	test("outside production it releases nothing", async () => {
+		production = false;
 
 		await releaseDepartingMemberCloud("org-1", "user-1");
 		expect(calls).toEqual([]);
