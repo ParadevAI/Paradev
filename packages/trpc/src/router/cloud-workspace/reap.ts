@@ -148,6 +148,19 @@ function queueReapStage(
 	});
 }
 
+/** Queues the delete stage again, due when the archive's grace period ends. */
+export function requeueReapDelete(
+	input: Omit<ReapArchivedCloudWorkspaceInput, "stage">,
+	now = Date.now(),
+): Promise<void> {
+	const graceEndsAt =
+		new Date(input.archivedAt).getTime() + ARCHIVE_GRACE_SECONDS * 1000;
+	return queueReapStage(
+		{ ...input, stage: "delete" },
+		Math.max(0, Math.ceil((graceEndsAt - now) / 1000)),
+	);
+}
+
 /**
  * Stops the box after a short delay, and deletes it once the grace period is over.
  * Throws only when the delete could not be queued; a stop that could not be

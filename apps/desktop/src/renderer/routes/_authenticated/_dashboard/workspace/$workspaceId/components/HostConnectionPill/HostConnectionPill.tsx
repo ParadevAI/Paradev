@@ -6,6 +6,7 @@ import {
 } from "@superset/workspace-client";
 import { Link } from "@tanstack/react-router";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
+import { useDelayElapsed } from "renderer/hooks/useDelayElapsed";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { useHostReachability } from "../../../hooks/useHostReachability";
@@ -14,6 +15,9 @@ import { LOCAL_HOST_SERVICE_DETAIL } from "../../../providers/WorkspaceProvider/
 import { useCountdown } from "../../hooks/useCountdown";
 import { useChatSessionChecksFailing } from "../../hooks/usePaneRegistry/components/ChatPane/components/AcpChatPane/hooks/useChatSessionLiveness";
 import { ConnectionPill, WAKE_UP_ESTIMATE_SECONDS } from "../ConnectionPill";
+
+/** Longer than the 2s liveness retry, so one failed check on a waking box shows nothing. */
+const CHECK_FAILURE_GRACE_MS = 5_000;
 
 /** The open workspace's host connection, shown only while it is not answering. */
 export function HostConnectionPill() {
@@ -29,8 +33,12 @@ export function HostConnectionPill() {
 		detail: reachabilityDetail,
 		retry: onRetry,
 	} = useHostReachability(hostUrl);
-	const { failing: checksFailing, retry: retryChecks } =
+	const { failing: checksFailingNow, retry: retryChecks } =
 		useChatSessionChecksFailing(hostUrl);
+	const checksFailing = useDelayElapsed(
+		checksFailingNow,
+		CHECK_FAILURE_GRACE_MS,
+	);
 	const { hosts: hostRows } = useKnownHosts();
 	const {
 		targets: sandboxes,

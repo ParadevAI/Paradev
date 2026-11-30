@@ -19,10 +19,8 @@ import {
 	settleSandbox,
 	stopSandbox,
 } from "../../lib/sandbox";
-import {
-	failChatMovesTo,
-	queueChatMovesTo,
-} from "../chat-move/utils/queueChatMove";
+import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
+import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
 import { generateCloudWorkspaceName } from "./generate-name";
 import { attachBootSession, authorizeBoot, boxFor, releaseBoot } from "./meter";
 import { recordSandboxAwake } from "./sandbox-expiry";
@@ -162,16 +160,17 @@ async function provision(
 			},
 		});
 		if (!ready) {
-			// Deleted while the box was being made: the delete won the row, so
-			// the box it never knew about goes with it. A duplicate delivery of
-			// this job loses the row to the first one and must leave the box be:
-			// the name is per workspace, so it is the same box.
+			// Deleted while the box was being made: the delete won the row, or
+			// its organization's teardown removed it, so the box it never knew
+			// about goes with it. A duplicate delivery of this job loses the row
+			// to the first one and must leave the box be: the name is per
+			// workspace, so it is the same box.
 			const current = await db.query.cloudWorkspaces.findFirst({
 				where: eq(cloudWorkspaces.id, row.id),
 				columns: { status: true },
 			});
-			if (current?.status === "archived") {
-				await failChatMovesTo(row.id, "The cloud workspace was deleted").catch(
+			if (!current || current.status === "archived") {
+				await failChatMovesTo(row, "The cloud workspace was deleted").catch(
 					(error) =>
 						console.error(
 							`[cloud-workspace] could not fail the chat moves into ${row.id}`,
@@ -265,7 +264,7 @@ async function provision(
 			reason: provisionFailureReason(error),
 			error,
 		});
-		await failChatMovesTo(row.id, "The cloud workspace could not start").catch(
+		await failChatMovesTo(row, "The cloud workspace could not start").catch(
 			(moveError) =>
 				console.error(
 					`[cloud-workspace] could not fail the chat moves into ${row.id}`,
