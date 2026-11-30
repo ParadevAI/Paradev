@@ -270,7 +270,7 @@ async function createInCloud(
 ) {
 	for (const [field, value] of [
 		["projectId", input.projectId],
-		["session", input.session],
+		["session", input.session || undefined],
 		["checkout", input.checkout],
 		["pr", input.pr],
 		["baseBranch", input.baseBranch],
