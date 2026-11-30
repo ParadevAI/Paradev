@@ -9,71 +9,42 @@ allowed-tools: Bash(superset:*) Bash(paradev:*)
 
 If `paradev` is not found, run the same command as `superset`, or update the CLI.
 
-Coordinate terminal agents with Paradev's workspace, agent, and terminal commands. Treat this as a coordinator-driven protocol: Paradev provides session transport, while the coordinator owns task dependencies and completion state.
+You coordinate; Paradev carries the sessions. You own the task list, dependencies and completion state.
 
-Use the Paradev MCP tools when they are in your tool list (a chat host such as Claude.ai or ChatGPT with the Paradev connector), and the `paradev` CLI otherwise. Steps marked local-only need the paradev CLI on this machine.
+Use the Paradev MCP tools when they are in your tool list, else the CLI:
 
-| Step | MCP tool and arguments | CLI |
+| Step | MCP tool | CLI |
 | --- | --- | --- |
-| Find hosts | `hosts_list` (each `id`, `name`, `online`) | `hosts list` |
-| Find agents | `agents_list` with `hostId` | `agents list` |
-| Find workspaces | `workspaces_list`; add `hostId` for a host's workspaces | `workspaces list` |
-| Isolated workspace on a host | `workspaces_create` with `hostId`, `projectId`, `name`, `branch` | `workspaces create --host` |
-| Cloud workspace | `workspaces_create` with `environment`, `name`, `branch`; no `hostId`, `projectId`, `pr` or `command` | `workspaces create --environment` |
-| Dispatch | `agents_create` with `workspaceId`, `agent`, `prompt`, and `hostId` for a host workspace | `agents create` |
-| Live terminals | `terminals_list` with `workspaceId` (and `hostId`) | `terminals list` |
-| Read output | `terminals_read` with `workspaceId`, `terminalId`, `maxLines` (and `hostId`) | `terminals read` |
-| Follow up | `terminals_send` with `workspaceId`, `terminalId`, `text` (and `hostId`) | `terminals send` |
-| Close | `terminals_close` with `workspaceId`, `terminalId` (and `hostId`) | `terminals close` |
-| Run summary page | `pages_publish` with `html`, `title`, and `workspaceId` with `entryPath`; pass the returned page id as `pageId` to add a version | `pages publish` |
+| Hosts, agents, workspaces | `hosts_list`, `agents_list` (`hostId`), `workspaces_list` | `hosts list`, `agents list`, `workspaces list` |
+| Workspace on a host | `workspaces_create` with `hostId`, `projectId`, `name`, `branch` | `workspaces create --host` / `--local` |
+| Cloud workspace | `workspaces_create` with `environment`, `name`, `branch` | `workspaces create --environment` |
+| Dispatch | `agents_create` with `workspaceId`, `agent`, `prompt` (and `hostId`) | `agents create` |
+| Read, send, close | `terminals_read`, `terminals_send`, `terminals_close` | `terminals read/send/close` |
+| Run summary | `pages_publish` | `pages publish` |
 
-Local-only: `auth whoami`, `schema`, `hosts add`, `hosts wake`, `agents wait`, `terminals send --keys`, `terminals wait`, `terminals attach`, `snapshot`, `panes`, `notifications show`, `workspaces pull-requests` and `workspaces sleep`. With only the MCP tools, poll `terminals_read` instead of waiting. Key presses (approve, interrupt) are local-only; `terminals_send` sends text and presses Enter after it unless `submit` is false.
+CLI only: `agents wait`, `terminals send --keys`, `terminals wait`, `terminals attach`, `snapshot`, `panes`, `notifications show`, `hosts add`, `hosts wake`, `workspaces pull-requests`, `workspaces sleep`. With MCP only, poll `terminals_read`.
 
-## Establish the control surface
+## Set up
 
-1. Run `paradev auth whoami --json`.
-2. Run `paradev schema 2>/dev/null | jq -re '.commands[] | select(.path==["terminals"]) | .commands[].path[1]' || paradev terminals --help` and require `list`, `read`, `send`, and `close`. The `--help` fallback covers a CLI older than 1.34.0 (no `schema`) and a machine without `jq`.
-3. If those commands are absent, run `superset update` and recheck. Do not invent or substitute unsupported orchestration commands. `hosts add`, `terminals send --keys`, `terminals wait`, `terminals attach`, `panes`, and `notifications show` are newer than CLI 1.37.0; when one is still missing after an update, skip it and fall back to `terminals read` and `send`.
-4. Resolve the workspace, host, and terminal-capable agent before dispatching:
+With the CLI (with MCP only, skip steps 1 and 2 and resolve targets with the list tools):
 
-```bash
-paradev hosts list --json
-paradev agents list --local --json
-paradev workspaces list --local --json
-```
+1. `paradev auth whoami --json`.
+2. Check the terminal commands exist: `paradev terminals --help` must list `list`, `read`, `send`, `close`. If not, run `superset update`; never substitute other commands.
+3. Resolve targets: `paradev hosts list --json`, `paradev agents list --local --json`, `paradev workspaces list --local --json`.
 
-When coordinating from inside the target workspace, pass `--workspace "$SUPERSET_WORKSPACE_ID" --local` explicitly to agent and terminal commands; they never default `--workspace`. Without `--local` or `--host`, `agents create/read/wait`, terminal, and workspace commands target the cloud when the account has cloud workspaces; `agents list` needs one of them. Pass `--host <id>` consistently for a remote host. If the target host is offline, use `hosts wake <id>` and confirm it is online before dispatching. To run workers on a machine that is not a host yet but that the user can SSH into, `paradev hosts add <ssh-target>` installs the CLI there, signs it in, and keeps it running as a user service. It changes that machine, so get the user's go-ahead first and pass `--yes` only after they agree. It needs `ssh <ssh-target>` to already work from here, and on the remote: macOS or glibc Linux (x64 or arm64, not Alpine or Windows), `curl`, and on Linux a valid `/etc/machine-id` and systemd user services. Without `gh` signed in there, private repos will not clone on that host. Running it again on the same target repairs a broken setup, and `paradev hosts remove <ssh-target>` undoes it. Do not use `--agent superset`: it creates a chat session, and terminal read/send cannot control it.
+Agent and terminal commands never default `--workspace`; pass `--workspace "$SUPERSET_WORKSPACE_ID" --local` for the current one. Without `--local` or `--host`, commands target the cloud when the account has cloud workspaces. Wake an offline host with `hosts wake <id>`. `paradev hosts add <ssh-target>` turns an SSH machine into a host; it changes that machine, so ask first. Do not use `--agent superset`: it makes a chat session that terminal commands cannot drive.
 
-## Plan the work
+Prefer the same project as the current workspace unless stated otherwise: use another project, or a project-less `--session`, only when the user says so. With the CLI, leave `--project` out: `ws create --local` uses the current workspace's project. With MCP, always pass `projectId`, since a create without one makes a project-less session: take it from the current workspace's row in `workspaces_list` with `hostId` (CLI: `paradev ws get --local --json | jq -r .projectId`), and ask the user when you cannot tell which workspace you are in. A project-less one is `ws create --local --session`.
 
-Create a compact coordinator table with these fields:
+## Plan
 
-| Field | Purpose |
-| --- | --- |
-| Task | Stable short identifier |
-| Dependencies | Tasks that must complete first |
-| Workspace | Paradev workspace ID |
-| Host | Host ID, or local |
-| Terminal | `sessionId` returned by `agents create` |
-| Status | `pending`, `ready`, `running`, `completed`, `blocked`, or `failed` |
-| Result | Summary, files, checks, and follow-up work |
+Keep a table in your context: task, dependencies, workspace, host, terminal (`sessionId`), status (`pending`, `ready`, `running`, `completed`, `blocked`, `failed`), result. Paradev tasks are issue-tracker records; do not create them unless asked.
 
-Keep this state in the coordinator's working context. Paradev organization tasks are issue-tracker records, not orchestration DAG nodes; do not create or mutate them unless the user asks.
+Prefer independent tasks and short dependency chains. Parallel editors get separate workspaces and branches; share a workspace only for read-only work or disjoint files.
 
-Prefer independent tasks and shallow dependency chains. For parallel editing, give workers separate workspaces/branches. Sharing one workspace is appropriate for read-only analysis or deliberately complementary work with non-overlapping files.
+## Worker prompt
 
-## Define the worker protocol
-
-Give every worker a bounded prompt containing:
-
-- task ID and objective;
-- workspace scope and files it may change;
-- acceptance criteria and verification commands;
-- dependencies or prior findings it needs;
-- a warning not to broaden scope or overwrite unrelated changes;
-- the completion envelope below.
-
-Require the worker's final response to end with one of these envelopes:
+Give each worker: task ID and objective, files it may change, acceptance criteria and checks, inputs from dependencies, a warning not to widen scope or overwrite unrelated changes, and this required ending:
 
 ```text
 SUPERSET_WORKER_DONE
@@ -91,132 +62,35 @@ reason: <specific blocker>
 needs: <decision, access, or dependency required>
 ```
 
-These markers are a prompt convention visible in terminal snapshots, not durable Paradev events. Treat malformed or missing envelopes as unstructured output and inspect the full snapshot.
+The envelope is only text on the screen. A missing or malformed one means: read the full output yourself.
 
-## Dispatch workers
+## Dispatch and monitor
 
-Launch a terminal agent once and retain its session ID:
+All commands below take `--workspace <id>` plus `--host <id>` or `--local`, and `--json`.
 
-```bash
-paradev agents create \
-  --workspace <workspace-id> \
-  --host <host-id> \
-  --agent <preset-or-config-id> \
-  --effort <supported-level> \
-  --attachment <optional-path> \
-  --prompt "<worker prompt>" \
-  --json
-```
+- Launch: `paradev agents create --agent <id> --prompt "<prompt>"` (optional `--effort`, `--attachment`). `<id>` is the `presetId` from `agents list`, such as `claude`. Require `kind: terminal` and keep `sessionId` as the terminal ID. `ws create --agent <id> --prompt "<prompt>"` makes the workspace and launches in one step; the terminal ID is `agents[].sessionId`. Launch every ready task before monitoring.
+- Wait: `paradev agents wait --terminal <id> --until settled --timeout 120`. `state` is `idle` or `blocked`; exit 1 on timeout. Wait on each worker in turn with short timeouts.
+- Read: `paradev terminals read --terminal <id> --max-lines 240`; the screen is the JSON `text` field. Check the envelope and that the output backs it up. Terminal presence or title never means done.
+- Follow up: `paradev terminals send --terminal <id> --text "<text>"` (`--wait` waits for the turn). `--keys enter` approves a prompt, `--keys esc` interrupts; avoid `ctrl+c`. Read the screen first.
+- Wait for output that is not an agent state, such as a dev server's "listening on": `paradev terminals wait --terminal <id> --match "<regex>" --timeout 120`. Never use it to wait for a worker to finish: the screen echoes your prompt, so the envelope text matches at once. Use `agents wait`.
+- Overview: `paradev snapshot --host <id> --json`; `paradev agents explain` says why a worker has its state.
+- Lost terminal IDs: `paradev terminals list`. Keep your own task-to-terminal map.
+- Show workers in the desktop app: `paradev panes new-tab --terminal <id>` (add `--sidebar` to dock it); use the `paradev:panes` skill for more.
+- User takeover: give them `paradev terminals attach --workspace <id> --terminal <id>` to run themselves; `Ctrl+]` detaches.
 
-Omit `--effort` or `--attachment` when they are not needed. The result is `{ "kind", "sessionId", "label" }`. Require `kind` to be `terminal`; store `sessionId` as the terminal ID. Launch all ready, independent tasks before monitoring them.
+## Advance
 
-Use `paradev workspaces create` first when a worker needs an isolated branch. Do not create parallel editing workers in the same worktree unless their file ownership is explicitly disjoint.
+1. `completed` only after a DONE envelope whose evidence you checked.
+2. `blocked` on a BLOCKED envelope; resolve it or ask the user before redispatch.
+3. A task is `ready` when all its dependencies are completed; pass their results on.
+4. Redispatch a failure only with a changed prompt, input or worker; stop after repeats and report.
+5. Verify risky or overlapping changes yourself. Paradev does not merge worker branches.
 
-## Monitor and communicate
+## Finish
 
-Reacquire live terminal IDs after losing coordinator context or restarting the host service:
+Report each task's outcome, workspace and branch, files, checks, blockers and merge order. Separate worker claims from checks you ran.
 
-```bash
-paradev terminals list \
-  --workspace <workspace-id> \
-  --host <host-id> \
-  --json
-```
-
-Terminal discovery does not identify semantic recipients or agent completion state. Preserve the coordinator table's task-to-terminal mapping whenever possible.
-
-Read recent output without mutating the session:
-
-```bash
-paradev terminals read \
-  --workspace <workspace-id> \
-  --host <host-id> \
-  --terminal <terminal-id> \
-  --max-lines 240 \
-  --json
-```
-
-The JSON result includes `text`. Inspect it for the completion or blocked envelope and confirm that the surrounding output supports the claimed result. `terminals list` reports live sessions, not whether an agent is working or idle; do not infer completion from presence, absence, `attached`, or terminal title alone.
-
-Send clarification, dependency results, review feedback, or a handoff into the existing session:
-
-```bash
-paradev terminals send \
-  --workspace <workspace-id> \
-  --host <host-id> \
-  --terminal <terminal-id> \
-  --text "<follow-up>" \
-  --json
-```
-
-To answer a permission prompt or interrupt a worker, send key presses instead of text: `--keys enter` approves, and `--keys esc` interrupts the agent's turn. Avoid `ctrl+c` on an agent, since some agents quit on it. `--keys` takes a comma-separated list (`--keys down,enter`). Read the screen first so you know which prompt you are answering.
-
-To wait for something on the screen that is not an agent state, such as a dev server's "listening on", use `paradev terminals wait --terminal <terminal-id> --match "<regex>"` with the same workspace and host flags.
-
-Wait for a worker instead of polling its screen:
-
-```bash
-paradev agents wait \
-  --workspace <workspace-id> \
-  --host <host-id> \
-  --terminal <terminal-id> \
-  --until settled \
-  --timeout 120 \
-  --json
-```
-
-`settled` returns once the agent finishes its turn or needs input; the JSON `state` says which (`idle` or `blocked`). It exits 1 on timeout and at once if the agent exits. Keep timeouts short and wait on each running worker in turn, so progress and user updates stay visible between waits. Then read the screen for the envelope as above. To send a follow-up and wait for the turn it starts, add `--wait` to `terminals send`.
-
-If `paradev agents wait` is not available (an older CLI), poll `terminals read` at a measured cadence instead.
-
-To see every worker at once (each terminal, its agent and state), read the host in one call with `paradev snapshot --host <host-id> --json`. `paradev agents explain` says why a worker shows the state it does.
-
-When the user wants to watch workers in the desktop app, lay them out with `paradev panes`: `panes new-tab --workspace <id> --terminal <terminal-id>` opens a worker in its own tab, and `panes split --workspace <id> --pane <pane-id> --direction right --terminal <terminal-id>` puts two side by side. Get pane IDs from `panes list --workspace <id> --json`. These commands do not move focus; only `panes focus` does. Add `--sidebar` to `new-tab` to watch a worker in the right sidebar beside your own work, and `panes open changes --workspace <id>` to show its diff there. They work only for workspaces on the machine running the desktop app. For anything beyond this (resizing, swapping, moving, closing, or building a full layout), use the `paradev:panes` skill.
-
-If the user wants to take over a worker from their own shell, give them the command rather than running it: `paradev terminals attach --workspace <id> --terminal <terminal-id>` (add `--ssh <user@machine>` for a worker on another machine). It needs an interactive terminal, and `Ctrl+]` detaches without stopping the worker.
-
-## Advance the workflow
-
-1. Mark a task `completed` only after reading a `SUPERSET_WORKER_DONE` envelope and checking its evidence.
-2. Mark it `blocked` when the worker emits `SUPERSET_WORKER_BLOCKED`; resolve the need or ask the user before redispatching.
-3. Promote pending tasks to `ready` only when every dependency is completed.
-4. Include dependency results in the next worker prompt or send them to an already-running dependent worker.
-5. Redispatch a failed task only after changing the prompt, inputs, or worker choice. Stop after repeated failures and report the blocker.
-6. Independently verify risky or overlapping changes before presenting the combined result.
-
-For isolated branches, ask each implementation worker to commit or otherwise provide an exact handoff only when that action is within the user's requested workflow. Paradev does not merge worker branches automatically.
-
-## Finish and clean up
-
-Summarize each task's outcome, workspace/branch, files changed, checks, blockers, and integration order. Distinguish worker claims from checks the coordinator independently ran.
-
-For cloud workers, `paradev workspaces pull-requests --all --json` lists every pull request they opened in one call. `paradev workspaces sleep <id>` stops a finished worker's sandbox instead of archiving it; opening it wakes it.
-
-A long run usually finishes while the user is looking elsewhere. Tell them with a desktop notification; run from a Paradev terminal, clicking it brings them back to the coordinator:
-
-```bash
-paradev notifications show "Parallel run finished" --body "4 done, 1 blocked" --sound
-```
-
-A run across several workspaces is worth a page. One link carrying every outcome, branch, and
-check reads better than a long terminal block, it survives the session, and reviewers can pin
-a comment to the row they disagree with:
-
-```bash
-paradev pages publish run-summary.html --workspace <id> --title "Parallel run: auth refactor"
-```
-
-Offer it and publish only once the user agrees. A page is persistent and
-org-visible by default, and a run summary quotes whatever the workers printed.
-
-Keep completed terminals available when the user may want to inspect or continue them. Close a terminal only when cleanup is requested or clearly part of the workflow:
-
-```bash
-paradev terminals close \
-  --workspace <workspace-id> \
-  --host <host-id> \
-  --terminal <terminal-id> \
-  --json
-```
-
-Closing a terminal ends that session. Deleting a workspace is a separate destructive action and requires explicit scope.
+- Cloud workers: `paradev workspaces pull-requests --all --json` lists their PRs; `paradev workspaces sleep <id>` stops a finished sandbox.
+- Notify: `paradev notifications show "Parallel run finished" --body "4 done, 1 blocked" --sound`.
+- For a multi-workspace run, offer a summary page (`paradev pages publish run-summary.html --workspace <id> --title "..."`). Publish only if the user agrees: pages are org-visible.
+- Keep terminals open unless cleanup is asked for; `paradev terminals close --terminal <id>` ends a session. Deleting a workspace needs explicit scope.
