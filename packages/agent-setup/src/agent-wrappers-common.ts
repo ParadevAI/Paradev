@@ -5,8 +5,18 @@ import { ARTIFACT_GUARD_SCRIPT_NAME } from "./artifact-guard-hook";
 import { NOTIFY_SCRIPT_NAME } from "./notify-hook";
 import { getBinDir } from "./paths";
 
-export const WRAPPER_MARKER = "# Superset agent-wrapper v5";
 export { SUPERSET_MANAGED_BINARIES };
+
+export const WRAPPER_MARKER_PREFIX = "# Superset agent-wrapper";
+export const WRAPPER_MARKER = `${WRAPPER_MARKER_PREFIX} v5`;
+
+/** Wrapper passes allowed per binary in one process tree before it refuses to run. */
+export const MAX_WRAPPER_NESTING = 8;
+export const WRAPPER_LOOP_EXIT_STATUS = 126;
+
+export function getWrapperDepthVar(binaryName: string): string {
+	return `SUPERSET_WRAPPER_DEPTH_${binaryName.replace(/[^A-Za-z0-9]/g, "_")}`;
+}
 
 /** Path (under SUPERSET_HOME_DIR) of the runtime notify hook script. */
 export const MANAGED_NOTIFY_RELATIVE_PATH = `hooks/${NOTIFY_SCRIPT_NAME}`;
@@ -117,23 +127,55 @@ export function isManagedArtifactGuardCommand(
 	);
 }
 
+/**
+ * A candidate is never the real binary when it is this wrapper (`-ef` follows
+ * symlinks, so aliased bin dirs, links elsewhere on PATH and relative or
+ * duplicate entries all match) or any other Superset wrapper, found by the
+ * marker on its second line. Neither check depends on HOME or on where the
+ * wrapper was generated.
+ */
 function buildRealBinaryResolver(): string {
 	return `find_real_binary() {
   local name="$1"
   local IFS=:
+  local dir candidate first_line marker_line
   for dir in $PATH; do
     [ -z "$dir" ] && continue
     dir="\${dir%/}"
     case "$dir" in
       "${getBinDir()}"|"$HOME"/.paradev/bin|"$HOME"/.paradev-*/bin|"$HOME"/.superset/bin|"$HOME"/.superset-*/bin) continue ;;
     esac
-    if [ -x "$dir/$name" ] && [ ! -d "$dir/$name" ]; then
-      printf "%s\\n" "$dir/$name"
-      return 0
-    fi
+    candidate="$dir/$name"
+    [ -x "$candidate" ] && [ ! -d "$candidate" ] || continue
+    [ "$candidate" -ef "$0" ] && continue
+    marker_line=""
+    { IFS= read -r -n 256 first_line; IFS= read -r -n 256 marker_line; } 2>/dev/null <"$candidate"
+    case "$marker_line" in
+      "${WRAPPER_MARKER_PREFIX}"*) continue ;;
+    esac
+    printf "%s\\n" "$candidate"
+    return 0
   done
   return 1
 }
+`;
+}
+
+/**
+ * Last line of defense if the resolver ever lets the wrapper find itself: the
+ * counter lives in the environment, which every re-entry inherits (child or
+ * exec), so the loop ends after a few passes with a clear message.
+ */
+function buildLoopGuard(binaryName: string): string {
+	const depthVar = getWrapperDepthVar(binaryName);
+	return `_superset_depth="\${${depthVar}:-0}"
+case "$_superset_depth" in *[!0-9]*) _superset_depth=0 ;; esac
+if [ "$_superset_depth" -ge ${MAX_WRAPPER_NESTING} ]; then
+  echo "Paradev: ${binaryName} wrapper started ${MAX_WRAPPER_NESTING} times in one process tree. Either a PATH entry leads back to this wrapper ($0), or ${binaryName} is nested more than ${MAX_WRAPPER_NESTING} levels deep. Run 'type -a ${binaryName}' to see each ${binaryName} on PATH." >&2
+  exit ${WRAPPER_LOOP_EXIT_STATUS}
+fi
+export ${depthVar}=$((10#$_superset_depth + 1))
+
 `;
 }
 
@@ -185,6 +227,21 @@ export function getWrapperPath(binaryName: string): string {
 	return path.join(getBinDir(), binaryName);
 }
 
+function buildExitReportBlock(): string {
+	return `if [ -n "$_superset_owns_launch" ] && [ -z "$_superset_skip_launch_report" ] \\
+  && [ -n "$SUPERSET_TERMINAL_ID" ] && [ -n "$SUPERSET_HOME_DIR" ] \\
+  && [ -x "$SUPERSET_HOME_DIR/${MANAGED_NOTIFY_RELATIVE_PATH}" ]; then
+  "$REAL_BIN" "$@"
+  _superset_status=$?
+  if [ "$_superset_status" -lt 128 ]; then
+    "$SUPERSET_HOME_DIR/${MANAGED_NOTIFY_RELATIVE_PATH}" '{"hook_event_name":"SessionEnd"}' >/dev/null 2>&1 </dev/null || true
+  fi
+  exit "$_superset_status"
+fi
+
+`;
+}
+
 export interface BuildWrapperScriptOptions {
 	/**
 	 * `BuiltinAgentId` for the wrapped binary (e.g. "claude", "codex"). When
@@ -201,6 +258,13 @@ export interface BuildWrapperScriptOptions {
 	 */
 	agentId?: string;
 	beforeLaunch?: string;
+	/**
+	 * For a harness with no session-end hook: run it as a child and report
+	 * its exit, so a session quit in the middle of a turn does not stay
+	 * "working". A signal death is not reported, which keeps a session that
+	 * died with its pty a resume candidate.
+	 */
+	reportExit?: boolean;
 }
 
 /**
@@ -250,29 +314,31 @@ export function buildWrapperScript(
 		? `if [ -z "$SUPERSET_AGENT_ID" ]; then
 export SUPERSET_AGENT_ID="${options.agentId}"
 export SUPERSET_AGENT_LAUNCH_ID="$$-$(date +%s)"
+_superset_owns_launch="1"
 
 ${buildLaunchReportBlock()}fi
 
 `
 		: "";
+	const exitReport = options.reportExit ? buildExitReportBlock() : "";
 	return `#!/bin/bash
 ${WRAPPER_MARKER}
 # Superset wrapper for ${binaryName}
 
-${buildRealBinaryResolver()}
+${buildLoopGuard(binaryName)}${buildRealBinaryResolver()}
 REAL_BIN="$(find_real_binary "${binaryName}")"
 if [ -z "$REAL_BIN" ]; then
   echo "${getMissingBinaryMessage(binaryName)}" >&2
   exit 127
 fi
 
-${options.beforeLaunch ?? ""}${identity}${execLine}
+${options.beforeLaunch ?? ""}${identity}${exitReport}${execLine}
 `;
 }
 
 export function createWrapper(binaryName: string, script: string): void {
 	const changed = writeFileIfChanged(getWrapperPath(binaryName), script, 0o755);
-	console.log(
+	(changed ? console.log : console.debug)(
 		`[agent-setup] ${changed ? "Updated" : "Verified"} ${binaryName} wrapper`,
 	);
 }

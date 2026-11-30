@@ -1,0 +1,1 @@
+export { getTerminalName } from "./terminalName";

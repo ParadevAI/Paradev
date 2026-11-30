@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "bun:test";
+import { beforeEach, describe, expect, it, spyOn } from "bun:test";
+import * as Sentry from "@sentry/node";
 import {
 	type TerminalAgentBindingPersistence,
 	TerminalAgentStore,
@@ -184,6 +185,98 @@ describe("TerminalAgentStore", () => {
 				occurredAt: NOW - 11 * 60_000,
 			});
 			expect(store.get("t1")?.subagents).toBeUndefined();
+		});
+
+		it("reports a child's permission prompt as the terminal's state until the child moves on", () => {
+			attach();
+			store.recordEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "Stop",
+				occurredAt: NOW + 150,
+			});
+			store.recordSubagentEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "PermissionRequest",
+				subagentId: "a1",
+				occurredAt: NOW + 200,
+			});
+			expect(store.get("t1")).toMatchObject({
+				lastEventType: "PermissionRequest",
+				lastEventAt: NOW + 200,
+			});
+
+			store.recordEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "Stop",
+				occurredAt: NOW + 250,
+			});
+			expect(store.get("t1")?.lastEventType).toBe("PermissionRequest");
+
+			store.recordSubagentEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "PostToolUse",
+				subagentId: "a1",
+				occurredAt: NOW + 300,
+			});
+			expect(store.get("t1")).toMatchObject({
+				lastEventType: "Stop",
+				lastEventAt: NOW + 250,
+			});
+		});
+
+		it("clears a child's permission prompt when the child stops", () => {
+			attach();
+			store.recordSubagentEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "PermissionRequest",
+				subagentId: "a1",
+				occurredAt: NOW + 200,
+			});
+			store.recordSubagentEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "SubagentStop",
+				subagentId: "a1",
+				occurredAt: NOW + 300,
+			});
+			expect(store.get("t1")?.lastEventType).toBe("Start");
+		});
+
+		it("drops a child's permission prompt when the terminal's status is cleared", () => {
+			attach();
+			store.clearWorkspaceStatuses(WORKSPACE);
+			store.recordSubagentEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "PermissionRequest",
+				subagentId: "a1",
+				occurredAt: NOW + 200,
+			});
+			const changes: string[] = [];
+			store.on("change", (workspaceId: string) => changes.push(workspaceId));
+
+			store.clearWorkspaceStatuses(WORKSPACE, "t1");
+
+			expect(store.get("t1")?.lastEventType).toBe("Stop");
+			expect(store.get("t1")?.subagents?.map((s) => s.id)).toEqual(["a1"]);
+			expect(changes).toEqual([WORKSPACE]);
+		});
+
+		it("keeps a child that waits on a permission prompt past the quiet limit", () => {
+			attach();
+			store.recordSubagentEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "PermissionRequest",
+				subagentId: "a1",
+				occurredAt: NOW - 11 * 60_000,
+			});
+			expect(store.get("t1")?.lastEventType).toBe("PermissionRequest");
 		});
 
 		it("caps the roster per terminal, dropping the oldest child", () => {
@@ -900,4 +993,27 @@ describe("session account attribution", () => {
 		store.recordChatEvent({ ...chat, eventType: "Stop", occurredAt: 2 });
 		expect(store.listByWorkspace("ws-account")[0]?.account).toEqual(account);
 	});
+});
+
+it("logs an agent id a hook made up as custom", () => {
+	const info = spyOn(Sentry.logger, "info").mockImplementation(() => {});
+	const store = new TerminalAgentStore();
+	store.recordEvent({
+		terminalId: "t1",
+		workspaceId: WORKSPACE,
+		eventType: "Start",
+		agentId: "acme-secret-agent" as TerminalAgentBinding["agentId"],
+		occurredAt: Date.now(),
+	});
+	store.markTerminalExited("t1");
+	expect(info.mock.calls).toEqual([
+		[
+			"agent.ended",
+			expect.objectContaining({
+				"agent.id": "custom",
+				"agent.end_reason": "terminal-exited",
+			}),
+		],
+	]);
+	info.mockRestore();
 });

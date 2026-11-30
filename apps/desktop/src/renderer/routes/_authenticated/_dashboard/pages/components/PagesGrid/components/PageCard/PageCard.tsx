@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { errorMessage } from "@superset/i18n/errors";
 import { useFormat } from "@superset/i18n/react";
 import { Button } from "@superset/ui/button";
 import {
@@ -11,7 +12,10 @@ import { DeletePageDialog } from "@superset/ui/page-comments";
 import { toast } from "@superset/ui/sonner";
 import { cn } from "@superset/ui/utils";
 import {
+	Archive,
+	ArchiveRestore,
 	Building2,
+	Copy,
 	Globe,
 	Link2,
 	Lock,
@@ -20,7 +24,8 @@ import {
 	PinOff,
 	Trash2,
 } from "lucide-react";
-import { type MouseEvent, useId, useState } from "react";
+import { type MouseEvent, useId, useRef, useState } from "react";
+import { useNow } from "renderer/hooks/useNow";
 import { PageThumbnail } from "renderer/routes/_authenticated/_dashboard/components/PageThumbnail";
 import { CommentCount } from "./components/CommentCount";
 import { CommentPreviewPanel } from "./components/CommentPreviewPanel";
@@ -34,6 +39,8 @@ export interface PageCardItem {
 	url: string;
 	thumbnailUrl: string | null;
 	visibility: string;
+	organizationRole: string;
+	archivedAt: Date | string | null;
 	createdAt: Date | string;
 	updatedAt: Date | string;
 	latestVersion: number | null;
@@ -50,7 +57,9 @@ interface PageCardProps {
 	currentUserId: string | undefined;
 	onOpen: (page: PageCardItem, event: MouseEvent) => void;
 	onTogglePin: (pageId: string) => void;
+	onSetArchived: (pageId: string, archived: boolean) => Promise<void>;
 	onDelete: (pageId: string) => Promise<void>;
+	onDuplicate: (pageId: string, title: string) => Promise<void>;
 }
 
 export function PageCard({
@@ -59,8 +68,11 @@ export function PageCard({
 	currentUserId,
 	onOpen,
 	onTogglePin,
+	onSetArchived,
 	onDelete,
+	onDuplicate,
 }: PageCardProps) {
+	const now = useNow(60_000);
 	const { formatRelativeTime } = useFormat();
 
 	const { t } = useLingui();
@@ -68,6 +80,10 @@ export function PageCard({
 	const isOwner =
 		currentUserId !== undefined && currentUserId === page.createdByUserId;
 	const ownerName = isOwner ? null : page.ownerName;
+	const isArchived = page.archivedAt !== null;
+	const canArchive =
+		isOwner ||
+		(page.visibility !== "just_me" && page.organizationRole === "edit");
 	const VisibilityIcon =
 		page.visibility === "everyone"
 			? Globe
@@ -77,11 +93,45 @@ export function PageCard({
 	const edited = new Date(page.updatedAt).getTime();
 	const created = new Date(page.createdAt).getTime();
 	const wasEdited = edited - created > 60_000;
-	const timestamp = formatRelativeTime(wasEdited ? edited : created);
+	const timestamp = formatRelativeTime(wasEdited ? edited : created, now);
 
 	const preview = page.commentPreview;
 	const trigger = useCommentPreview({ eligible: preview !== null });
 	const panelDomId = useId();
+
+	const duplicating = useRef(false);
+	const duplicate = async () => {
+		if (duplicating.current) return;
+		duplicating.current = true;
+		const title = page.title;
+		try {
+			await onDuplicate(
+				page.id,
+				t({ message: `${title} (copy)` }).slice(0, 200),
+			);
+		} catch (error) {
+			toast.error(
+				errorMessage(error, t({ message: "Could not duplicate this page" })),
+			);
+		} finally {
+			duplicating.current = false;
+		}
+	};
+
+	const toggleArchived = async () => {
+		try {
+			await onSetArchived(page.id, !isArchived);
+		} catch (error) {
+			toast.error(
+				errorMessage(
+					error,
+					isArchived
+						? t({ message: "Could not unarchive this page" })
+						: t({ message: "Could not archive this page" }),
+				),
+			);
+		}
+	};
 
 	const copyLink = async () => {
 		try {
@@ -177,7 +227,7 @@ export function PageCard({
 							message: `Actions for ${page.title}`,
 						})}
 						className={cn(
-							"absolute top-2 right-2 size-7 bg-background/80 backdrop-blur transition-opacity",
+							"absolute top-2 right-2 size-7 bg-background/90 transition-opacity",
 							"opacity-0 focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100",
 						)}
 					>
@@ -197,6 +247,20 @@ export function PageCard({
 						<Link2 className="size-4" />
 						<Trans>Copy link</Trans>
 					</DropdownMenuItem>
+					<DropdownMenuItem onSelect={() => void duplicate()}>
+						<Copy className="size-4" />
+						<Trans>Duplicate</Trans>
+					</DropdownMenuItem>
+					{canArchive ? (
+						<DropdownMenuItem onSelect={() => void toggleArchived()}>
+							{isArchived ? (
+								<ArchiveRestore className="size-4" />
+							) : (
+								<Archive className="size-4" />
+							)}
+							{isArchived ? <Trans>Unarchive</Trans> : <Trans>Archive</Trans>}
+						</DropdownMenuItem>
+					) : null}
 					{isOwner ? (
 						<DropdownMenuItem
 							variant="destructive"

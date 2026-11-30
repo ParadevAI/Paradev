@@ -21,6 +21,12 @@ import {
 	ensureClaudeManagedHooksAt,
 	ensureCodexManagedHooksAt,
 } from "./agent-wrappers-claude-codex-opencode";
+import {
+	canonical,
+	envForHome,
+	resolveAmbientClaudeStatePath,
+	resolveAmbientCodexHome,
+} from "./ambient-config-dirs";
 import { resolveDisabledSkillIds } from "./disabled-skills";
 import { provisionManagedClaudePluginAt } from "./managed-skills";
 import {
@@ -41,20 +47,11 @@ export interface ProfileProvisionReport {
 export interface ProvisionProfileOptions {
 	/** Overridden in tests; the real home in every other caller. */
 	homeDir?: string;
+	env?: NodeJS.ProcessEnv;
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-/** Real path when the dir exists, plain resolution otherwise — a symlink
- * alias of a protected dir must compare equal to it. */
-function canonical(target: string): string {
-	try {
-		return fs.realpathSync(target);
-	} catch {
-		return path.resolve(target);
-	}
 }
 
 /**
@@ -210,21 +207,26 @@ export async function provisionClaudeProfile(
 		pick: pickClaudeSettings,
 	});
 
-	// Only the default account keeps its state next door at `~/.claude.json`;
-	// a custom config dir keeps it inside.
-	surfaces[".claude.json"] = mergeSharedJsonKeys({
-		sourcePath: path.join(homeDir, ".claude.json"),
-		targetPath: path.join(target, ".claude.json"),
-		surface: ".claude.json",
-		ledger,
-		pick: pickClaudeState,
-		// Without this the profile's first launch opens the first-boot wizard,
-		// where a stray Enter starts a login that silently rebinds the profile.
-		force: { hasCompletedOnboarding: true },
-		// No parsable state file means no completed login yet — writing one
-		// would fabricate an account that doesn't exist.
-		requireExistingTarget: true,
-	});
+	const defaultStatePath = resolveAmbientClaudeStatePath(
+		homeDir,
+		envForHome(options),
+	);
+	const targetStatePath = path.join(target, ".claude.json");
+	if (canonical(defaultStatePath) !== canonical(targetStatePath)) {
+		surfaces[".claude.json"] = mergeSharedJsonKeys({
+			sourcePath: defaultStatePath,
+			targetPath: targetStatePath,
+			surface: ".claude.json",
+			ledger,
+			pick: pickClaudeState,
+			// Without this the profile's first launch opens the first-boot wizard,
+			// where a stray Enter starts a login that silently rebinds the profile.
+			force: { hasCompletedOnboarding: true },
+			// No parsable state file means no completed login yet — writing one
+			// would fabricate an account that doesn't exist.
+			requireExistingTarget: true,
+		});
+	}
 
 	writeProfileLedger(target, ledger);
 	// After the settings merge: the merge only writes shared keys, and the
@@ -240,7 +242,7 @@ export async function provisionClaudeProfile(
 		await provisionManagedClaudePluginAt(target, {
 			disabledSkills: resolveDisabledSkillIds(),
 		});
-		surfaces["skills/superset"] = "synced";
+		surfaces["skills/paradev"] = "synced";
 	}
 
 	const report = { configDir: target, surfaces };
@@ -263,51 +265,13 @@ const CODEX_SHARED_DIRS = ["prompts"] as const;
  */
 const CODEX_SHARED_FILES = ["config.toml", "AGENTS.md"] as const;
 
-/**
- * The Codex home the CLI uses with no Superset involvement.
- *
- * `CODEX_HOME` is honoured only when the user set it themselves. Superset
- * injects that same variable into every terminal and agent launch from the
- * Usage tab's account pointer, and any process started from such a terminal
- * inherits it — a host-service restarted from a Superset terminal included.
- * Trusting it there is circular: the selected profile would masquerade as the
- * system default, so provisioning would share config *out of* the profile and
- * `discoverCodexHomes` would label it `selection: null`. The
- * `SUPERSET_DEFAULT_CODEX_HOME` twin exists precisely to mark our own
- * injection. `SUPERSET_AMBIENT_CODEX_HOME` preserves the actual default when
- * that default was itself a custom CODEX_HOME, so a nested host-service can
- * distinguish the selected profile from the user's real home.
- */
-export function resolveAmbientCodexHome(
-	homeDir: string = os.homedir(),
-): string {
-	const fromEnv = process.env.CODEX_HOME?.trim();
-	const supersetInjected = process.env.SUPERSET_DEFAULT_CODEX_HOME?.trim();
-	const preservedAmbient = process.env.SUPERSET_AMBIENT_CODEX_HOME?.trim();
-	if (
-		fromEnv &&
-		(!supersetInjected || canonical(fromEnv) !== canonical(supersetInjected))
-	) {
-		return path.resolve(fromEnv);
-	}
-	if (preservedAmbient) return path.resolve(preservedAmbient);
-	return path.join(homeDir, ".codex");
-}
-
-function defaultCodexHome(homeDir: string, homeDirOverridden: boolean): string {
-	// An overridden homeDir (tests) must win over the ambient CODEX_HOME, or
-	// the provision would share from the real machine's Codex home.
-	if (homeDirOverridden) return path.join(homeDir, ".codex");
-	return resolveAmbientCodexHome(homeDir);
-}
-
 /** Brings one Codex home up to date with the default one. */
 export async function provisionCodexProfile(
 	home: string,
 	options: ProvisionProfileOptions = {},
 ): Promise<ProfileProvisionReport> {
 	const homeDir = options.homeDir ?? os.homedir();
-	const defaultDir = defaultCodexHome(homeDir, options.homeDir !== undefined);
+	const defaultDir = resolveAmbientCodexHome(homeDir, envForHome(options));
 	const target = path.resolve(home);
 	const surfaces: Record<string, SurfaceOutcome> = {};
 	if (isProtectedTarget(target, homeDir, defaultDir)) {

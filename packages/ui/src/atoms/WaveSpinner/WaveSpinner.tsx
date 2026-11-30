@@ -1,52 +1,49 @@
-import { useEffect, useState } from "react";
 import { cn } from "../../lib/utils";
 
-const FRAME_MS = 50;
-const FRAMES_PER_LOOP = 24;
-const FADE_FRAMES = 3;
-const DIAGONAL_DELAY_FRAMES = 2;
-const EMPTY_START_FRAME = 11;
-const CELLS = Array.from({ length: 9 }, (_, index) => ({
-	id: index,
-	diagonal: Math.floor(index / 3) + (index % 3),
-}));
+const DIAGONAL_DELAY_MS = 100;
 
-function ramp(frames: number): number {
-	return Math.min(1, Math.max(0, frames / FADE_FRAMES));
+const GRID = {
+	default: {
+		columns: 3,
+		className:
+			"size-[11px] grid-cols-[repeat(3,3px)] grid-rows-[repeat(3,3px)]",
+	},
+	compact: {
+		columns: 2,
+		className: "size-[7px] grid-cols-[repeat(2,3px)] grid-rows-[repeat(2,3px)]",
+	},
+} as const;
+
+function buildCells(columns: number) {
+	return Array.from({ length: columns * columns }, (_, index) => ({
+		id: index,
+		diagonal: Math.floor(index / columns) + (index % columns),
+	}));
 }
 
-function cellOpacity(frame: number, diagonal: number): number {
-	const delay = diagonal * DIAGONAL_DELAY_FRAMES;
-	return ramp(frame - delay) - ramp(frame - EMPTY_START_FRAME - delay);
-}
+const CELLS = {
+	default: buildCells(GRID.default.columns),
+	compact: buildCells(GRID.compact.columns),
+} as const;
 
 interface WaveSpinnerProps {
 	className?: string;
+	size?: keyof typeof GRID;
 }
 
-export function WaveSpinner({ className }: WaveSpinnerProps) {
-	const [frame, setFrame] = useState(0);
-
-	useEffect(() => {
-		const interval = setInterval(() => {
-			setFrame((current) => (current + 1) % FRAMES_PER_LOOP);
-		}, FRAME_MS);
-		return () => clearInterval(interval);
-	}, []);
-
+// CSS-driven: a JS frame timer re-rendered React 20x/s per spinner and froze
+// with the main thread.
+export function WaveSpinner({ className, size = "default" }: WaveSpinnerProps) {
 	return (
 		<span
 			aria-hidden="true"
-			className={cn(
-				"grid size-[11px] shrink-0 grid-cols-[repeat(3,3px)] grid-rows-[repeat(3,3px)] gap-px",
-				className,
-			)}
+			className={cn("grid shrink-0 gap-px", GRID[size].className, className)}
 		>
-			{CELLS.map((cell) => (
+			{CELLS[size].map((cell) => (
 				<span
 					key={cell.id}
-					className="rounded-[0.5px] bg-current"
-					style={{ opacity: cellOpacity(frame, cell.diagonal) }}
+					className="animate-wave-cell rounded-[0.5px] bg-current"
+					style={{ animationDelay: `${cell.diagonal * DIAGONAL_DELAY_MS}ms` }}
 				/>
 			))}
 		</span>

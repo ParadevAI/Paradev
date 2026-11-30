@@ -1,6 +1,7 @@
 export * from "./manifests.generated";
 
 import type { OrganizationRole } from "../auth/roles/roles";
+import { BUNDLED_SKILLS } from "./bundled-skills.generated";
 import { firstPartyManifest } from "./manifests.generated";
 
 export const DEFAULT_MARKETPLACE = "superset";
@@ -140,6 +141,8 @@ export interface PluginCatalogEntry {
 	interface: {
 		displayName: string;
 		category: PluginCategory;
+		/** A built-in icon key, or an image path inside the plugin (`./assets/icon.png`). */
+		icon?: string;
 	};
 	/**
 	 * Server-name → config. Names land verbatim as config keys in agent CLIs
@@ -286,41 +289,7 @@ export function getPluginComponentKinds(
  * these read-only on its Skills tab; they are not installable units in the
  * MVP.
  */
-export const SUPERSET_MANAGED_SKILLS = [
-	{
-		name: "10x",
-		description: "Personalized audit of Paradev features you're not using yet",
-	},
-	{
-		name: "automate",
-		description: "Turn a recurring chore into a Paradev automation",
-	},
-	{
-		name: "browser",
-		description: "Drive web pages from the in-app browser panes",
-	},
-	{
-		name: "computer",
-		description: "Drive native desktop apps and system browsers",
-	},
-	{
-		name: "contribute",
-		description: "Set up an open-source contribution to Paradev",
-	},
-	{ name: "doctor", description: "Diagnose and fix Paradev problems" },
-	{ name: "feedback", description: "Report bugs and request features" },
-	{
-		name: "orchestrate",
-		description: "Coordinate multiple coding agents across workspaces",
-	},
-	{
-		name: "plugins",
-		description:
-			"Install plugins, connect their accounts, and call their MCP tools",
-	},
-	{ name: "setup", description: "Make a repository Paradev-ready" },
-	{ name: "standup", description: "Digest of what your Paradev agents did" },
-] as const;
+export const SUPERSET_MANAGED_SKILLS = BUNDLED_SKILLS;
 
 export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 	{
@@ -539,6 +508,27 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 			firecrawl: {
 				type: "http",
 				url: "https://mcp.firecrawl.dev/v2/mcp-oauth",
+			},
+		},
+	},
+	{
+		name: "ahrefs",
+		version: "1.0.0",
+		description: "Research backlinks, keywords, and rankings",
+		interface: { displayName: "Ahrefs", category: "Data & APIs" },
+		mcpServers: {
+			ahrefs: { type: "http", url: "https://api.ahrefs.com/mcp/mcp" },
+		},
+	},
+	{
+		name: "planetscale",
+		version: "1.0.0",
+		description: "Inspect databases and branches and run SQL",
+		interface: { displayName: "PlanetScale", category: "Data & APIs" },
+		mcpServers: {
+			planetscale: {
+				type: "http",
+				url: "https://mcp.pscale.dev/mcp/planetscale",
 			},
 		},
 	},

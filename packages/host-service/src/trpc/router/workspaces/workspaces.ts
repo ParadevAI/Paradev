@@ -11,7 +11,9 @@ import { userError } from "@superset/trpc/i18n-error";
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { projects, workspaces } from "../../../db/schema";
+import { workspaces } from "../../../db/schema";
+import { primeLaunchCatalogs } from "../../../model-catalog/catalog";
+import { getProjectIncludingDeleted } from "../../../projects/local-project-store";
 import { createGitEnvResolver } from "../../../runtime/git";
 import { getGitAuthorName } from "../../../runtime/git/identity";
 import { resolveRef } from "../../../runtime/git/refs";
@@ -40,6 +42,7 @@ import {
 } from "../../index";
 import {
 	buildTerminalAgentLaunch,
+	trackTerminalAgentLaunched,
 	validateAgentLaunchOptions,
 } from "../agents";
 import {
@@ -674,6 +677,9 @@ export const workspacesRouter = router({
 			}
 		})
 		.mutation(async ({ ctx, input }) => {
+			await primeLaunchCatalogs(ctx.db, input.agents ?? [], {
+				projectId: input.projectId,
+			});
 			for (const launch of input.agents ?? []) {
 				validateAgentLaunchOptions(ctx.db, launch);
 			}
@@ -1309,7 +1315,7 @@ export const workspacesRouter = router({
 			// command up-front; if it fails (unknown agent, missing attachment) fall
 			// back to the parallel dispatch, which surfaces the error in the agents
 			// result.
-			let chainAgent: { fullCommand: string; label: string } | null = null;
+			let chainAgent: ReturnType<typeof buildTerminalAgentLaunch> | null = null;
 			const soleLaunch = sugarLaunches.length === 1 ? sugarLaunches[0] : null;
 			if (
 				!alreadyExists &&
@@ -1372,6 +1378,9 @@ export const workspacesRouter = router({
 						sessionId: terminal.id,
 						label: chainAgent.label,
 					};
+					trackTerminalAgentLaunched(ctx, chainAgent.config, {
+						workspaceId: workspaceRow.id,
+					});
 				}
 			}
 
@@ -1446,7 +1455,7 @@ export const workspacesRouter = router({
 	 */
 	createEnqueued: protectedProcedure
 		.input(createInputSchema)
-		.mutation(({ ctx, input }) => {
+		.mutation(async ({ ctx, input }) => {
 			const workspaceId = input.id;
 			if (!workspaceId) {
 				throw new TRPCError({
@@ -1454,6 +1463,9 @@ export const workspacesRouter = router({
 					message: "createEnqueued requires a client-minted `id`",
 				});
 			}
+			await primeLaunchCatalogs(ctx.db, input.agents ?? [], {
+				projectId: input.projectId,
+			});
 			for (const launch of input.agents ?? []) {
 				validateAgentLaunchOptions(ctx.db, launch);
 			}
@@ -1538,9 +1550,7 @@ export const workspacesRouter = router({
 			// AI rename also renames the git branch against the project repo;
 			// session workspaces (null projectId) have neither.
 			const project = local.projectId
-				? ctx.db.query.projects
-						.findFirst({ where: eq(projects.id, local.projectId) })
-						.sync()
+				? getProjectIncludingDeleted(ctx.db, local.projectId)
 				: undefined;
 			if (!project) {
 				throw new TRPCError({

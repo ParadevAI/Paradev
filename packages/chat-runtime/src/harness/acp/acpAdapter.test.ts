@@ -1,7 +1,7 @@
-import { describe, expect, it, jest } from "bun:test";
+import { describe, expect, it, jest, spyOn } from "bun:test";
 import { spawn } from "node:child_process";
 import type { ChatSelections } from "@superset/chat/core";
-import type { Item } from "@superset/chat/protocol";
+import type { Decision, Item } from "@superset/chat/protocol";
 import { AGENT_DEFAULT_MODE, wrapHiddenText } from "@superset/chat/protocol";
 import type { AdapterEvent, ResolveAttachment } from "../types";
 import {
@@ -46,11 +46,17 @@ class FakeAcpAgent {
 	newSessionConfigOptions: Array<Record<string, unknown>> | null = null;
 	/** v1's session/new `modes` block; v2 agents report the mode as a config option. */
 	newSessionModes: Record<string, unknown> | null = null;
+	/** Refuse session/new with this message. */
+	newSessionError: string | null = null;
 	/** Reported while a session loads, as an agent restoring its saved options does. */
 	loadConfigOptions: Array<Record<string, unknown>> | null = null;
 	/** Hold mode and option answers until `releaseSelections`. */
 	holdSelections = false;
 	rejectSelections = false;
+	/** Reject session/set_mode for these modes only. */
+	rejectModes = new Set<string>();
+	/** Report each set_mode as config_option_update before answering, as claude-agent-acp does. */
+	echoModes = false;
 	private heldSelections: number[] = [];
 	private heldPrompts: number[] = [];
 	/** Advertise `_session/steering` and answer it with this outcome. */
@@ -341,6 +347,12 @@ class FakeAcpAgent {
 							: {}),
 					},
 				});
+			} else if (frame.method === "session/new" && this.newSessionError) {
+				this.deliver({
+					jsonrpc: "2.0",
+					id: frame.id,
+					error: { code: -32000, message: this.newSessionError },
+				});
 			} else if (frame.method === "session/new") {
 				this.respond(frame.id as number, {
 					sessionId: "sess-1",
@@ -353,7 +365,28 @@ class FakeAcpAgent {
 				frame.method === "session/set_config_option" ||
 				frame.method === "session/set_mode"
 			) {
-				if (this.rejectSelections) {
+				const modeId = (frame.params as { modeId?: string } | undefined)
+					?.modeId;
+				if (this.echoModes && modeId && !this.rejectModes.has(modeId)) {
+					this.notify("sess-1", {
+						sessionUpdate: "config_option_update",
+						configOptions: [
+							{
+								configId: "mode",
+								name: "Mode",
+								type: "select",
+								category: "mode",
+								currentValue: modeId,
+								options: [
+									{ value: "default", name: "Ask for approval" },
+									{ value: "bypassPermissions", name: "Full access" },
+									{ value: "plan", name: "Plan" },
+								],
+							},
+						],
+					});
+				}
+				if (this.rejectSelections || (modeId && this.rejectModes.has(modeId))) {
 					this.deliver({
 						jsonrpc: "2.0",
 						id: frame.id,
@@ -463,6 +496,8 @@ class FakeAcpAgent {
 					return;
 				}
 				this.respond(frame.id as number, { messageId });
+			} else if (frame.method === "_session/async_task/stop") {
+				this.respond(frame.id as number, { stopped: true });
 			} else if (frame.method === "_sh.superset/subagent/background") {
 				if (this.refuseBackground) {
 					this.deliver({
@@ -545,6 +580,7 @@ function startAdapter(
 	adapterOptions: Pick<
 		AcpAdapterOptions,
 		| "defaultModeId"
+		| "replanFromModeId"
 		| "requestTimeoutMs"
 		| "clientApprovalModes"
 		| "shellPollMs"
@@ -552,6 +588,7 @@ function startAdapter(
 		| "startupTimeoutMs"
 		| "startOptionsGraceMs"
 		| "launch"
+		| "protocolVersion"
 	> = {},
 ): { adapter: AcpAdapter; events: AdapterEvent[] } {
 	let counter = 0;
@@ -996,6 +1033,240 @@ describe("AcpAdapter", () => {
 		await flush();
 		expect(steered).toBe(true);
 		expect(agent.sent.at(-1)).toMatchObject({ method: "_session/steering" });
+		await adapter.dispose();
+	});
+
+	it("advertises compaction updates and notices", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter } = startAdapter(agent);
+		await flush();
+
+		const initialize = agent.sent.find((f) => f.method === "initialize");
+		expect(initialize?.params).toMatchObject({
+			protocolVersion: 2,
+			clientCapabilities: { session: { compaction: {}, notices: {} } },
+		});
+		expect(initialize?.params).not.toHaveProperty("clientCapabilities.plan");
+		await adapter.dispose();
+	});
+
+	it("asks an agent held at v1 for v1, with the plan and boolean options its SDK router granted", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const { adapter } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{ protocolVersion: 1 },
+		);
+		await flush();
+
+		const initialize = agent.sent.find((f) => f.method === "initialize");
+		expect(initialize?.params).toMatchObject({
+			protocolVersion: 1,
+			clientCapabilities: {
+				plan: {},
+				session: {
+					compaction: {},
+					notices: {},
+					configOptions: { boolean: {} },
+				},
+			},
+		});
+		await adapter.dispose();
+	});
+
+	it("shows a compaction as one notice and holds a steer until it settles", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.steeringOutcome = "injected";
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "first" }]);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "compaction_update",
+			compactionId: "c1",
+			status: "in_progress",
+		});
+		await flush();
+		expect(itemsOf(events).at(-1)).toMatchObject({
+			id: "compaction:c1",
+			kind: "notice",
+			noticeKind: "compaction",
+			text: "Compacting conversation history",
+		});
+
+		let steered: boolean | undefined;
+		void adapter.steer([{ type: "text", text: "and this" }]).then((taken) => {
+			steered = taken;
+		});
+		await flush();
+		expect(agent.sent.map((f) => f.method)).not.toContain("_session/steering");
+
+		agent.notify("sess-1", {
+			sessionUpdate: "compaction_summary_chunk",
+			compactionId: "c1",
+			content: { type: "text", text: "The user asked for…" },
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "compaction_update",
+			compactionId: "c1",
+			status: "completed",
+		});
+		await flush();
+		expect(steered).toBe(true);
+		const notices = itemsOf(events).filter((i) => i.kind === "notice");
+		expect(new Set(notices.map((i) => i.id))).toEqual(
+			new Set(["compaction:c1"]),
+		);
+		expect(notices.at(-1)).toMatchObject({
+			text: "Conversation history was compacted",
+			startedAtMs: notices[0]?.startedAtMs,
+			completedAtMs: 1,
+		});
+		await adapter.dispose();
+	});
+
+	it("shows a failed compaction as an error with the agent's reason", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "first" }]);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "compaction_update",
+			compactionId: "c1",
+			status: "failed",
+			error: "Prompt is too long",
+		});
+		await flush();
+
+		expect(itemsOf(events).at(-1)).toMatchObject({
+			id: "compaction:c1",
+			noticeKind: "error",
+			text: "Could not compact conversation history: Prompt is too long",
+		});
+		await adapter.dispose();
+	});
+
+	it("shows an agent notice as a notice line, and an error notice as an error", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "first" }]);
+		await flush();
+		const before = itemsOf(events).length;
+		agent.notify("sess-1", {
+			sessionUpdate: "notice",
+			severity: "warning",
+			title: "Fast mode is off",
+			description: "It is not available for this model.",
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "notice",
+			severity: "error",
+			title: "MCP server github failed to start",
+		});
+		await flush();
+
+		expect(itemsOf(events).slice(before)).toMatchObject([
+			{
+				kind: "notice",
+				noticeKind: "info",
+				text: "Fast mode is off: It is not available for this model.",
+			},
+			{
+				kind: "notice",
+				noticeKind: "error",
+				text: "MCP server github failed to start",
+			},
+		]);
+		await adapter.dispose();
+	});
+
+	it("hides a task notification the model repeats, and a reply that is only that", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "watch CI" }]);
+		await flush();
+		const notification = [
+			"<system-reminder>",
+			"[SYSTEM NOTIFICATION - NOT USER INPUT]",
+			"This is an automated background-task event, NOT a message from the user.",
+			"",
+			"<task-notification>",
+			"<task-id>bpnxmf1pv</task-id>",
+			"<status>completed</status>",
+			'<summary>Monitor "wait for CI" stream ended</summary>',
+			"</task-notification>",
+			"</system-reminder>",
+		].join("\n");
+		const say = (messageId: string, text: string) => {
+			for (let i = 0; i < text.length; i += 7)
+				agent.notify("sess-1", {
+					sessionUpdate: "agent_message_chunk",
+					messageId,
+					content: { type: "text", text: text.slice(i, i + 7) },
+				});
+		};
+		say("m1", `Checking CI.\n\n${notification}\n\nCI passed.`);
+		say("m2", notification);
+		agent.releasePrompts("end_turn");
+		await flush();
+
+		const replies = itemsOf(events).filter((i) => i.kind === "agent_message");
+		expect(new Set(replies.map((i) => i.id.split(":").at(-1)))).toEqual(
+			new Set(["m1"]),
+		);
+		expect(replies.at(-1)).toMatchObject({
+			text: "Checking CI.\n\nCI passed.",
+		});
+		const streamed = events
+			.flatMap((e) => (e.kind === "delta" ? [e.delta.append] : []))
+			.join("");
+		expect(streamed).toBe("Checking CI.\n\nCI passed.");
+		await adapter.dispose();
+	});
+
+	it("replays a compaction as a notice in its place, not as a user message", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.replayUpdates = [
+			{
+				sessionUpdate: "user_message_chunk",
+				content: { type: "text", text: "fix the flaky test" },
+			},
+			{
+				sessionUpdate: "agent_message_chunk",
+				content: { type: "text", text: "On it." },
+			},
+			{
+				sessionUpdate: "compaction_update",
+				compactionId: "summary-uuid",
+				status: "completed",
+				summary: [{ type: "text", text: "The user asked to fix a test." }],
+			},
+			{
+				sessionUpdate: "agent_message_chunk",
+				content: { type: "text", text: "Fixed." },
+			},
+		];
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		await flush(40);
+
+		const items = itemsOf(events);
+		expect(items.filter((i) => i.kind === "user_message")).toHaveLength(1);
+		const startOf = (match: (item: Item) => boolean): number =>
+			items.find(match)?.startedAtMs ?? Number.NaN;
+		const compaction = startOf((i) => i.id === "compaction:summary-uuid");
+		expect(startOf((i) => textOf(i) === "On it.")).toBeLessThan(compaction);
+		expect(compaction).toBeLessThan(startOf((i) => textOf(i) === "Fixed."));
 		await adapter.dispose();
 	});
 
@@ -1644,15 +1915,15 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
-	it("advertises form elicitation and answers a question form", async () => {
+	it("advertises form and url elicitation and answers a question form", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);
 		await flush();
 
 		const initialize = agent.sent.find((f) => f.method === "initialize");
 		expect(initialize?.params).toMatchObject({
-			clientCapabilities: { elicitation: { form: {} } },
-			capabilities: { elicitation: { form: {} } },
+			clientCapabilities: { elicitation: { form: {}, url: {} } },
+			capabilities: { elicitation: { form: {}, url: {} } },
 		});
 
 		const requestId = agent.requestElicitation({
@@ -1833,22 +2104,74 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
-	it("rejects a url-mode or malformed elicitation", async () => {
+	it("shows a url elicitation as a link card and returns the answer", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);
 		await flush();
 
-		const urlId = agent.requestElicitation(
-			{ mode: "url", message: "Sign in", url: "https://example.com" },
+		const acceptId = agent.requestElicitation(
+			{
+				mode: "url",
+				toolCallId: "tc-connect",
+				elicitationId: "e-1",
+				message: "Sign in to continue.",
+				url: "https://example.com/connect",
+			},
 			9002,
 		);
-		const malformedId = agent.requestElicitation({}, 9003);
+		const declineId = agent.requestElicitation(
+			{
+				mode: "url",
+				elicitationId: "e-2",
+				message: "Sign in",
+				url: "http://example.com",
+			},
+			9003,
+		);
 		await flush();
 
-		expect(agent.responseTo(urlId)?.error).toMatchObject({ code: -32602 });
-		expect(agent.responseTo(malformedId)?.error).toMatchObject({
-			code: -32602,
+		const [accepted, declined] = itemsOf(events).filter(
+			(i) => i.kind === "approval_request",
+		);
+		expect(accepted).toMatchObject({
+			targetItemId: "tc-connect",
+			title: "Sign in to continue.",
+			link: { url: "https://example.com/connect" },
+			detail: [{ type: "text", text: "https://example.com/connect" }],
+			status: "pending",
 		});
+		expect(accepted).not.toHaveProperty("form");
+		expect(accepted).not.toHaveProperty("options");
+
+		adapter.respondToApproval(accepted?.id ?? "", { type: "accept" });
+		adapter.respondToApproval(declined?.id ?? "", { type: "decline" });
+		await flush();
+
+		expect(agent.responseTo(acceptId)?.result).toEqual({ action: "accept" });
+		expect(agent.responseTo(declineId)?.result).toEqual({ action: "decline" });
+
+		await adapter.dispose();
+	});
+
+	it("rejects a non-web url elicitation or a malformed one", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+
+		const fileId = agent.requestElicitation(
+			{ mode: "url", message: "Open", url: "file:///etc/passwd" },
+			9002,
+		);
+		const missingId = agent.requestElicitation(
+			{ mode: "url", message: "Open" },
+			9003,
+		);
+		const malformedId = agent.requestElicitation({}, 9004);
+		await flush();
+
+		for (const id of [fileId, missingId, malformedId]) {
+			expect(agent.responseTo(id)?.error).toMatchObject({ code: -32602 });
+		}
 		expect(
 			itemsOf(events).some((i) => i.kind === "approval_request"),
 		).toBeFalse();
@@ -2199,6 +2522,40 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("an agent exit cancels a running compaction and releases a steer held on it", async () => {
+		const agent = new FakeAcpAgent();
+		agent.insertOnPrompt = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "first" }]);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "compaction_update",
+			compactionId: "c1",
+			status: "in_progress",
+		});
+		await flush();
+		let steered: boolean | undefined;
+		void adapter.steer([{ type: "text", text: "and this" }]).then((taken) => {
+			steered = taken;
+		});
+		await flush();
+		expect(steered).toBeUndefined();
+
+		agent.exit(1);
+		await flush();
+		expect(steered).toBe(false);
+		expect(
+			itemsOf(events)
+				.filter((i) => i.id === "compaction:c1")
+				.at(-1),
+		).toMatchObject({
+			text: "Conversation history compaction was canceled",
+			completedAtMs: expect.any(Number),
+		});
+		await adapter.dispose();
+	});
+
 	it("v2 idle cancelled interrupts the turn", async () => {
 		const agent = new FakeAcpAgent();
 		agent.insertOnPrompt = true;
@@ -2452,6 +2809,44 @@ describe("AcpAdapter on protocol v2", () => {
 		expect(
 			itemsOf(events).filter((item) => item.kind === "approval_request"),
 		).toHaveLength(2);
+
+		await adapter.dispose();
+	});
+
+	it("shows the reason claude-agent-acp sends in the AIR permission meta", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "run" }]);
+		await flush();
+
+		agent.requestPermissionWith(
+			{
+				toolCall: { toolCallId: "tc-1", title: "rm -rf build" },
+				options: [
+					{ optionId: "allow-once", name: "Yes", kind: "allow_once" },
+					{ optionId: "reject", name: "No", kind: "reject_once" },
+				],
+				_meta: {
+					jetbrains: {
+						air: {
+							version: 1,
+							permission: {
+								version: 1,
+								title: "rm -rf build",
+								description: "Reason: Deletes files",
+							},
+						},
+					},
+				},
+			},
+			9306,
+		);
+		await flush();
+
+		expect(
+			itemsOf(events).find((item) => item.kind === "approval_request"),
+		).toMatchObject({ reason: "Deletes files", status: "pending" });
 
 		await adapter.dispose();
 	});
@@ -3403,6 +3798,217 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("reopens the latest turn for a turn the agent starts on its own", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "start a background subagent" }]);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "task-1",
+			name: "sleep 30",
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "async_task_state_update",
+			asyncTaskId: "task-1",
+			state: "completed",
+		});
+		await flush();
+
+		agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "autonomous-turn-1",
+			name: "Claude is working",
+			taskType: "turn",
+			showInTranscript: false,
+		});
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "agent_message_chunk",
+			content: { type: "text", text: "The subagent finished." },
+		});
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "async_task_state_update",
+			asyncTaskId: "autonomous-turn-1",
+			state: "completed",
+		});
+		await flush();
+
+		const turns = events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
+		expect(new Set(turns.map((turn) => turn.id)).size).toBe(1);
+		expect(turns.map((turn) => turn.status)).toEqual([
+			"running",
+			"completed",
+			"running",
+			"completed",
+		]);
+
+		agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "autonomous-turn-2",
+			name: "Claude is working",
+			description: "A scheduled wakeup fired.",
+			taskType: "turn",
+		});
+		await flush();
+		const wakeup = events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
+		expect(wakeup.at(-1)?.id).not.toBe(turns[0]?.id);
+		const reply = events.find(
+			(e) =>
+				e.kind === "item" &&
+				e.item.kind === "agent_message" &&
+				textOf(e.item) === "The subagent finished.",
+		);
+		expect(reply?.kind === "item" ? reply.turnId : null).toBe(
+			turns[0]?.id ?? "",
+		);
+		expect(
+			events.some(
+				(e) =>
+					e.kind === "session" &&
+					(e.session.backgroundTasks ?? []).some(
+						(task) => task.id === "autonomous-turn-1",
+					),
+			),
+		).toBe(false);
+
+		await adapter.dispose();
+	});
+
+	for (const [ending, end] of [
+		["stopped", (agent: FakeAcpAgent) => agent.releasePrompts("cancelled")],
+		["failed", (agent: FakeAcpAgent) => agent.failHeldPrompts(-32603, "boom")],
+	] as const) {
+		it(`leaves a ${ending} turn as it ended when the agent starts a turn on its own`, async () => {
+			const agent = new FakeAcpAgent();
+			agent.protocolVersion = 1;
+			agent.holdPrompts = true;
+			const { adapter, events } = startAdapter(agent);
+			await flush();
+			adapter.prompt([{ type: "text", text: "start a background subagent" }]);
+			await flush();
+			agent.notify("sess-1", {
+				sessionUpdate: "async_task_spawned",
+				asyncTaskId: "task-1",
+				name: "sleep 30",
+			});
+			agent.notify("sess-1", {
+				sessionUpdate: "async_task_state_update",
+				asyncTaskId: "task-1",
+				state: "completed",
+			});
+			end(agent);
+			await flush();
+
+			agent.notify("sess-1", {
+				sessionUpdate: "async_task_spawned",
+				asyncTaskId: "autonomous-turn-1",
+				name: "Claude is working",
+				taskType: "turn",
+			});
+			await flush();
+
+			const turns = events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
+			const first = turns.filter((turn) => turn.id === "id-1");
+			expect(first.at(-1)?.status).toBe(
+				ending === "stopped" ? "interrupted" : "failed",
+			);
+			expect(turns.at(-1)?.id).not.toBe("id-1");
+			expect(turns.at(-1)?.status).toBe("running");
+
+			await adapter.dispose();
+		});
+	}
+
+	it("gives a turn the agent starts without background work a turn of its own", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "hello" }]);
+		await flush();
+
+		agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "autonomous-turn-1",
+			name: "Claude is working",
+			description: "A scheduled wakeup fired.",
+			taskType: "turn",
+		});
+		await flush();
+
+		const turns = events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
+		expect(turns.map((turn) => `${turn.id}:${turn.status}`)).toEqual([
+			"id-1:running",
+			"id-1:completed",
+			`${turns[2]?.id}:running`,
+		]);
+		expect(turns[2]?.id).not.toBe("id-1");
+
+		await adapter.dispose();
+	});
+
+	it("a steer waiting on a compaction is released when an autonomous turn ends", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.steeringOutcome = "injected";
+		const { adapter } = startAdapter(agent);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "autonomous-turn-1",
+			name: "Claude is working",
+			taskType: "turn",
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "compaction_update",
+			compactionId: "c1",
+			status: "in_progress",
+		});
+		await flush();
+		let steered: boolean | undefined;
+		void adapter.steer([{ type: "text", text: "and this" }]).then((taken) => {
+			steered = taken;
+		});
+		await flush();
+		expect(steered).toBeUndefined();
+
+		agent.notify("sess-1", {
+			sessionUpdate: "async_task_state_update",
+			asyncTaskId: "autonomous-turn-1",
+			state: "completed",
+		});
+		await flush();
+		expect(steered).toBe(false);
+		await adapter.dispose();
+	});
+
+	it("stops a turn the agent started on its own through its async task", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const { adapter } = startAdapter(agent);
+		await flush();
+
+		agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "autonomous-turn-1",
+			name: "Claude is working",
+			taskType: "turn",
+		});
+		await flush();
+		adapter.cancelTurn();
+		await flush();
+
+		const methods = agent.sent.map((f) => f.method);
+		expect(methods).toContain("_session/async_task/stop");
+		expect(methods).not.toContain("session/cancel");
+
+		await adapter.dispose();
+	});
+
 	it("ends a subagent's background task with the subagent", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);
@@ -3824,6 +4430,51 @@ describe("AcpAdapter on protocol v2", () => {
 		agent.notify("sess-1", {
 			sessionUpdate: "agent_message_chunk",
 			content: { type: "text", text: "Answer." },
+		});
+		cycleEnds();
+		await flush();
+		expect(awaiting()).toEqual([true, false, true]);
+
+		await adapter.dispose();
+	});
+
+	it("counts a compaction as the steered cycle's activity", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.steeringOutcome = "injected";
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "spawn a helper" }]);
+		await flush();
+		const awaiting = () =>
+			sessionsOf(events)
+				.filter((session) => session.awaitingBackground !== undefined)
+				.map((session) => session.awaitingBackground);
+		const cycleEnds = () =>
+			agent.notify("sess-1", {
+				sessionUpdate: "usage_update",
+				used: 10,
+				size: 100,
+				cost: { amount: 0.01, currency: "USD" },
+			});
+		agent.notify("sess-1", {
+			sessionUpdate: "subagent_spawned",
+			subagentSessionId: "child-1",
+			name: "Helper",
+			task: "Help",
+		});
+		cycleEnds();
+		await flush();
+		await adapter.steer([{ type: "text", text: "and this" }]);
+		cycleEnds();
+		await flush();
+		expect(awaiting()).toEqual([true, false]);
+
+		agent.notify("sess-1", {
+			sessionUpdate: "compaction_update",
+			compactionId: "c1",
+			status: "completed",
 		});
 		cycleEnds();
 		await flush();
@@ -4305,6 +4956,39 @@ describe("AcpAdapter on protocol v2", () => {
 		);
 		expect(statuses).toEqual(["running", "failed"]);
 
+		await adapter.dispose();
+	});
+
+	it("cancels a subagent's running compaction when the subagent ends", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+
+		agent.notify("sess-1", {
+			sessionUpdate: "subagent_spawned",
+			subagentSessionId: "child-1",
+			name: "Review",
+		});
+		agent.notify("child-1", {
+			sessionUpdate: "compaction_update",
+			compactionId: "c1",
+			status: "in_progress",
+		});
+		await flush();
+		agent.exit(1);
+		await flush();
+
+		const compaction = itemsOf(events).filter((i) =>
+			i.id.endsWith("compaction:c1"),
+		);
+		expect(compaction[0]).toMatchObject({
+			parentItemId: "subagent:child-1",
+			text: "Compacting conversation history",
+		});
+		expect(compaction.at(-1)).toMatchObject({
+			text: "Conversation history compaction was canceled",
+			completedAtMs: expect.any(Number),
+		});
 		await adapter.dispose();
 	});
 
@@ -5623,7 +6307,7 @@ describe("AcpAdapter on protocol v2", () => {
 		expect(params.info?.version).toBeString();
 		// v2 renamed the field; v1 agents still read the old name.
 		expect(params.capabilities).toEqual({
-			elicitation: { form: {} },
+			elicitation: { form: {}, url: {} },
 			_meta: AIR_CLIENT_META,
 		});
 		expect(params.clientCapabilities).toBeDefined();
@@ -5646,6 +6330,185 @@ describe("AcpAdapter on protocol v2", () => {
 		expect(agent.sent.map((f) => f.method)).not.toContain(
 			"session/set_config_option",
 		);
+
+		await adapter.dispose();
+	});
+});
+
+describe("AcpAdapter plan mode from Full access", () => {
+	function startInFullAccess() {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionModes = {
+			currentModeId: "default",
+			availableModes: [
+				{ id: "default", name: "Ask for approval" },
+				{ id: "bypassPermissions", name: "Full access" },
+				{ id: "plan", name: "Plan" },
+			],
+		};
+		agent.echoModes = true;
+		const started = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				defaultModeId: "bypassPermissions",
+				replanFromModeId: "bypassPermissions",
+			},
+		);
+		return { agent, ...started };
+	}
+
+	function modesSentAfter(agent: FakeAcpAgent, from: number): unknown[] {
+		return agent.sent
+			.slice(from)
+			.filter((f) => f.method === "session/set_mode")
+			.map((f) => (f.params as { modeId: string }).modeId);
+	}
+
+	it("enters plan picked from Full access through Ask", async () => {
+		const { agent, adapter, events } = startInFullAccess();
+		await flush(32);
+		const sentBefore = agent.sent.length;
+		const shownBefore = sessionsOf(events).length;
+
+		expect(await adapter.setMode("plan")).toBe(true);
+		await flush();
+
+		expect(modesSentAfter(agent, sentBefore)).toEqual(["default", "plan"]);
+		const shown = sessionsOf(events)
+			.slice(shownBefore)
+			.flatMap((session) => (session.modeId ? [session.modeId] : []));
+		expect(shown).not.toContain("default");
+		expect(shown.at(-1)).toBe("plan");
+
+		await adapter.dispose();
+	});
+
+	it("enters plan the agent entered from Full access again through Ask", async () => {
+		const { agent, adapter, events } = startInFullAccess();
+		await flush();
+		const sentBefore = agent.sent.length;
+
+		agent.notify("sess-1", {
+			sessionUpdate: "current_mode_update",
+			currentModeId: "plan",
+		});
+		await flush(16);
+
+		expect(modesSentAfter(agent, sentBefore)).toEqual(["default", "plan"]);
+		expect(sessionsOf(events).pop()?.modeId).toBe("plan");
+
+		await adapter.dispose();
+	});
+
+	it("goes back to Full access when a plan is approved with clear context", async () => {
+		const { agent, adapter, events } = startInFullAccess();
+		await flush();
+		agent.holdPrompts = true;
+		adapter.prompt([{ type: "text", text: "plan it" }]);
+		await flush();
+		await adapter.setMode("plan");
+		await flush();
+		agent.requestPermissionWith(
+			{
+				toolCall: { toolCallId: "tc-exit", title: "Ready to code?" },
+				options: [
+					{
+						optionId: "exit-plan-default",
+						name: "Yes, manually approve edits",
+						kind: "allow_once",
+					},
+					{
+						optionId: "exit-plan-clear-auto",
+						name: "Yes, clear context (12% used) and use auto mode",
+						kind: "allow_always",
+					},
+					{
+						optionId: "exit-plan-auto",
+						name: "Yes, and use auto mode",
+						kind: "allow_always",
+					},
+					{
+						optionId: "exit-plan-bypass",
+						name: "Yes, and bypass permissions",
+						kind: "allow_always",
+					},
+					{ optionId: "plan", name: "No, keep planning", kind: "reject_once" },
+				],
+			},
+			9501,
+		);
+		await flush();
+		const approval = itemsOf(events).find(
+			(item) => item.kind === "approval_request",
+		);
+		expect(approval).toMatchObject({
+			options: [
+				{ label: "Yes, manually approve edits" },
+				{
+					optionId: "exit-plan-clear-auto",
+					label: "Yes, clear context (12% used) and bypass permissions",
+				},
+				{ label: "Yes, and bypass permissions" },
+				{ label: "Yes, and use auto mode" },
+				{ label: "No, keep planning" },
+			],
+		});
+
+		adapter.respondToApproval(approval?.id ?? "", {
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		await flush();
+		expect(agent.sent.find((f) => f.id === 9501)?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "exit-plan-clear-auto" },
+		});
+		const sentBefore = agent.sent.length;
+		agent.notify("sess-1", {
+			sessionUpdate: "current_mode_update",
+			currentModeId: "auto",
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "config_option_update",
+			configOptions: [
+				{
+					configId: "mode",
+					name: "Mode",
+					type: "select",
+					category: "mode",
+					currentValue: "auto",
+					options: [
+						{ value: "auto", name: "Auto" },
+						{ value: "bypassPermissions", name: "Full access" },
+					],
+				},
+			],
+		});
+		await flush();
+
+		expect(modesSentAfter(agent, sentBefore)).toEqual(["bypassPermissions"]);
+		expect(sessionsOf(events).pop()?.modeId).toBe("bypassPermissions");
+
+		await adapter.dispose();
+	});
+
+	it("returns to Full access when the agent refuses plan after Ask", async () => {
+		const { agent, adapter, events } = startInFullAccess();
+		await flush();
+		agent.rejectModes.add("plan");
+		const sentBefore = agent.sent.length;
+
+		expect(await adapter.setMode("plan")).toBe(false);
+		await flush();
+
+		expect(modesSentAfter(agent, sentBefore)).toEqual([
+			"default",
+			"plan",
+			"bypassPermissions",
+		]);
+		expect(sessionsOf(events).pop()?.modeId).toBe("bypassPermissions");
 
 		await adapter.dispose();
 	});
@@ -5809,6 +6672,108 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
+	it("shows the agent's boolean fast option as a toggle and sets it with a boolean", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionConfigOptions = [
+			MODEL_OPTION,
+			{ id: "fast", name: "Fast mode", type: "boolean", currentValue: false },
+			{
+				id: "ultracode",
+				name: "Ultracode",
+				type: "boolean",
+				currentValue: false,
+			},
+		];
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const options = sessionsOf(events).pop()?.configOptions ?? [];
+		expect(options.map((option) => option.id)).toEqual(["model", "fast"]);
+		expect(options[1]).toMatchObject({
+			currentValue: "off",
+			options: [
+				{ id: "on", label: "On" },
+				{ id: "off", label: "Off" },
+			],
+		});
+
+		expect(await adapter.setConfigOption("fast", "on")).toBe(true);
+		expect(
+			agent.sent
+				.filter((f) => f.method === "session/set_config_option")
+				.map((f) => f.params),
+		).toEqual([
+			{ sessionId: "sess-1", configId: "fast", type: "boolean", value: true },
+		]);
+
+		await adapter.dispose();
+	});
+
+	it("sets a boolean fast option with a boolean on ACP v2", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [
+			{ id: "fast", name: "Fast mode", type: "boolean", currentValue: false },
+		];
+		const { adapter } = startAdapter(agent);
+		await flush();
+
+		expect(await adapter.setConfigOption("fast", "off")).toBe(true);
+		expect(
+			agent.sent
+				.filter((f) => f.method === "session/set_config_option")
+				.map((f) => f.params),
+		).toEqual([
+			{ sessionId: "sess-1", configId: "fast", type: "boolean", value: false },
+		]);
+
+		await adapter.dispose();
+	});
+
+	it("turns fast mode on once the agent has taken the start model", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionConfigOptions = [
+			MODEL_OPTION,
+			{
+				id: "fast",
+				name: "Fast mode",
+				type: "select",
+				currentValue: "off",
+				options: [
+					{ value: "off", name: "Off" },
+					{ value: "on", name: "On" },
+				],
+			},
+		];
+		agent.holdSelections = true;
+		const { adapter } = startAdapter(agent, undefined, {
+			modelId: "sonnet",
+			fast: "on",
+		});
+		const configured = () =>
+			agent.sent
+				.filter((f) => f.method === "session/set_config_option")
+				.map((f) => f.params);
+		await flush();
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
+		]);
+
+		agent.holdSelections = false;
+		agent.releaseSelections();
+		await flush(20);
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
+			{ sessionId: "sess-1", configId: "fast", value: "on" },
+		]);
+		expect(await adapter.startSelections()).toEqual({
+			modelId: "sonnet",
+			fast: "on",
+		});
+
+		await adapter.dispose();
+	});
+
 	it("skips the start effort when the agent refuses the start model, and reports what it took", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;
@@ -5854,6 +6819,26 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
+	it("warns when the agent lists no options in time to take the start effort", async () => {
+		const warn = spyOn(console, "warn").mockImplementation(() => {});
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const { adapter } = startAdapter(
+			agent,
+			undefined,
+			{ effortId: "high" },
+			{ startOptionsGraceMs: 1 },
+		);
+
+		expect(await adapter.startSelections()).toEqual({});
+		expect(warn).toHaveBeenCalledWith(
+			'[acp] the agent did not take reasoning effort "high"; it runs at its default',
+		);
+
+		warn.mockRestore();
+		await adapter.dispose();
+	});
+
 	it("leaves the model alone when the start model is not offered", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;
@@ -5865,6 +6850,191 @@ describe("AcpAdapter config options", () => {
 			"session/set_config_option",
 		);
 
+		await adapter.dispose();
+	});
+
+	const PLAN_OPTIONS = [
+		{
+			optionId: "exit-plan-clear-auto",
+			name: "Yes, clear context (12% used) and use auto mode",
+			kind: "allow_always",
+		},
+		{
+			optionId: "exit-plan-auto",
+			name: "Yes, and use auto mode",
+			kind: "allow_always",
+		},
+		{ optionId: "plan", name: "No, keep planning", kind: "reject_once" },
+	];
+
+	const PLAN_MODEL_OPTION = {
+		...MODEL_OPTION,
+		options: [
+			{ value: "default", name: "Default (recommended)" },
+			...MODEL_OPTION.options,
+		],
+	};
+
+	const approvePlan = async (
+		decision: Decision,
+		picked: ChatSelections = { modelId: "sonnet", effortId: "low" },
+	) => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionConfigOptions = [PLAN_MODEL_OPTION, EFFORT_OPTION];
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent, undefined, picked);
+		await flush();
+		adapter.prompt([{ type: "text", text: "plan it" }]);
+		await flush();
+		agent.requestPermissionWith(
+			{
+				toolCall: { toolCallId: "tc-plan", title: "Ready to code?" },
+				options: PLAN_OPTIONS,
+			},
+			9401,
+		);
+		await flush();
+		const approval = itemsOf(events).find(
+			(item) => item.kind === "approval_request",
+		);
+		const before = agent.sent.length;
+		adapter.respondToApproval(approval?.id ?? "", decision);
+		const report = async (model: string, effort: string) => {
+			agent.notify("sess-1", {
+				sessionUpdate: "config_option_update",
+				configOptions: [
+					{ ...PLAN_MODEL_OPTION, currentValue: model },
+					{ ...EFFORT_OPTION, currentValue: effort },
+				],
+			});
+			await flush();
+		};
+		const configured = () =>
+			agent.sent
+				.slice(before)
+				.filter((f) => f.method === "session/set_config_option")
+				.map((f) => f.params);
+		return { adapter, agent, configured, report };
+	};
+
+	it.each([
+		["Default", "default"],
+		["the settings model", "opus"],
+	])("puts the model and effort back when the cleared context reports %s", async (_, reported) => {
+		const { adapter, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		await report(reported, "high");
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
+			{ sessionId: "sess-1", configId: "effort", value: "low" },
+		]);
+		await adapter.dispose();
+	});
+
+	it("treats a plain accept of a plan as the clear-context option it selects", async () => {
+		const { adapter, configured, report } = await approvePlan({
+			type: "accept",
+		});
+		await report("default", "high");
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
+			{ sessionId: "sess-1", configId: "effort", value: "low" },
+		]);
+		await adapter.dispose();
+	});
+
+	it("leaves the model alone when a plan approval keeps the context", async () => {
+		const { adapter, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-auto",
+		});
+		await report("default", "high");
+		expect(configured()).toEqual([]);
+		await adapter.dispose();
+	});
+
+	it("puts back the model the user picks while the context resets", async () => {
+		const { adapter, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		adapter.setConfigOption("model", "opus");
+		await flush();
+		await report("default", "low");
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "opus" },
+			{ sessionId: "sess-1", configId: "model", value: "opus" },
+		]);
+		await adapter.dispose();
+	});
+
+	it("does not put back a model the agent refused during the reset", async () => {
+		const { adapter, agent, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		agent.rejectSelections = true;
+		expect(await adapter.setConfigOption("model", "opus")).toBe(false);
+		agent.rejectSelections = false;
+		await report("default", "high");
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "opus" },
+			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
+			{ sessionId: "sess-1", configId: "effort", value: "low" },
+		]);
+		await adapter.dispose();
+	});
+
+	it("keeps an effort the user picks while the model is being put back", async () => {
+		const { adapter, agent, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		agent.holdSelections = true;
+		await report("default", "high");
+		adapter.setConfigOption("effort", "high");
+		await flush();
+		agent.holdSelections = false;
+		agent.releaseSelections();
+		await flush(16);
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
+			{ sessionId: "sess-1", configId: "effort", value: "high" },
+		]);
+		await adapter.dispose();
+	});
+
+	it.each([
+		["Default", "default"],
+		["a model the reset reports truly", "sonnet"],
+	])("does not undo a later model fallback after a reset that kept %s", async (_, modelId) => {
+		const { adapter, configured, report } = await approvePlan(
+			{ type: "option", optionId: "exit-plan-clear-auto" },
+			{ modelId, effortId: "low" },
+		);
+		await report(modelId, "low");
+		await report("opus", "low");
+		expect(configured()).toEqual([]);
+		await adapter.dispose();
+	});
+
+	it.each([
+		["finishes", (agent: FakeAcpAgent) => agent.releasePrompts("end_turn")],
+		["fails", (agent: FakeAcpAgent) => agent.failHeldPrompts(-32603, "boom")],
+	])("does not carry the saved picks past a turn that %s", async (_, end) => {
+		const { adapter, agent, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		end(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "next" }]);
+		await flush();
+		await report("default", "high");
+		expect(configured()).toEqual([]);
 		await adapter.dispose();
 	});
 });
@@ -6404,6 +7574,35 @@ describe("AcpAdapter when the agent fails", () => {
 		await adapter.dispose();
 	});
 
+	it("keeps a chat that cannot open signed out, and fails each prompt with the agent's own login", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionError = "Authentication required";
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				launch: async () => ({ command: "fake", loginCommand: "codex login" }),
+			},
+		);
+		adapter.prompt([{ type: "text", text: "hi" }]);
+		await flush();
+		adapter.prompt([{ type: "text", text: "again" }]);
+		await flush();
+
+		const failed = events.flatMap((e) =>
+			e.kind === "turn" && e.turn.status === "failed" ? [e.turn] : [],
+		);
+		expect(failed).toHaveLength(2);
+		expect(failed[1]?.error).toMatchObject({
+			kind: "auth",
+			loginCommand: "codex login",
+		});
+		expect(sessionsOf(events).some((s) => s.status === "dead")).toBe(false);
+
+		await adapter.dispose();
+	});
+
 	it("shows what the agent wrote to stderr when it exits", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);
@@ -6489,4 +7688,133 @@ describe("AcpAdapter when the agent fails", () => {
 
 		await adapter.dispose();
 	});
+});
+
+it("model discovery reads ACP options without prompting or changing modes", async () => {
+	const agent = new FakeAcpAgent();
+	agent.newSessionConfigOptions = [
+		{
+			id: "model",
+			name: "Model",
+			category: "model",
+			currentValue: "private/new",
+			options: [{ value: "private/new", name: "Private model" }],
+		},
+	];
+	const adapter = new AcpAdapter({
+		command: "fake",
+		cwd: "/repo",
+		createTransport: (_launch, handlers) => agent.transport(handlers),
+	});
+	try {
+		const options = await adapter.discoverModels("/repo");
+		expect(
+			options.find((option) => option.category === "model")?.options,
+		).toEqual([{ id: "private/new", label: "Private model" }]);
+		expect(
+			agent.sent.filter((frame) => frame.method).map((frame) => frame.method),
+		).toEqual(["initialize", "session/new"]);
+	} finally {
+		await adapter.dispose();
+	}
+});
+
+it("does not prompt a default model when the requested model is unavailable", async () => {
+	const agent = new FakeAcpAgent();
+	agent.newSessionConfigOptions = [
+		{
+			id: "model",
+			name: "Model",
+			category: "model",
+			currentValue: "available",
+			options: [{ value: "available", name: "Available" }],
+		},
+	];
+	const { adapter, events } = startAdapter(agent, undefined, {
+		modelId: "removed",
+	});
+	await flush();
+	adapter.prompt([{ type: "text", text: "hello" }]);
+	await flush();
+	expect(agent.sent.some((frame) => frame.method === "session/prompt")).toBe(
+		false,
+	);
+	expect(
+		events.some(
+			(event) =>
+				event.kind === "turn" && event.turn.error?.kind === "model_unavailable",
+		),
+	).toBe(true);
+	expect(await adapter.setConfigOption("model", "available")).toBe(true);
+	adapter.prompt([{ type: "text", text: "hello" }]);
+	await flush();
+	expect(agent.sent.some((frame) => frame.method === "session/prompt")).toBe(
+		true,
+	);
+	await adapter.dispose();
+});
+
+it("keeps a model chosen while the start selections were still pending", async () => {
+	const agent = new FakeAcpAgent();
+	agent.newSessionConfigOptions = [
+		{
+			id: "model",
+			name: "Model",
+			category: "model",
+			currentValue: "available",
+			options: [{ value: "available", name: "Available" }],
+		},
+		{
+			id: "mode",
+			name: "Mode",
+			category: "mode",
+			currentValue: "default",
+			options: [
+				{ value: "default", name: "Default" },
+				{ value: "plan", name: "Plan" },
+			],
+		},
+	];
+	agent.holdSelections = true;
+	const { adapter } = startAdapter(agent, undefined, {
+		modelId: "removed",
+		modeId: "plan",
+	});
+	await flush();
+	agent.holdSelections = false;
+	expect(await adapter.setConfigOption("model", "available")).toBe(true);
+	agent.releaseSelections();
+	await flush();
+	adapter.prompt([{ type: "text", text: "hello" }]);
+	await flush();
+	expect(agent.sent.some((frame) => frame.method === "session/prompt")).toBe(
+		true,
+	);
+	await adapter.dispose();
+});
+
+it("discovers model options announced after the native session opens", async () => {
+	const agent = new FakeAcpAgent();
+	const adapter = new AcpAdapter({
+		command: "fake",
+		createTransport: (_launch, handlers) => agent.transport(handlers),
+		startOptionsGraceMs: 50,
+	});
+	const discovery = adapter.discoverModels("/repo");
+	await flush();
+	agent.notify("sess-1", {
+		sessionUpdate: "config_option_update",
+		configOptions: [
+			{
+				id: "model",
+				name: "Model",
+				category: "model",
+				options: [{ value: "new", name: "New" }],
+			},
+		],
+	});
+	expect(
+		(await discovery).find((option) => option.category === "model")?.options,
+	).toEqual([{ id: "new", label: "New" }]);
+	await adapter.dispose();
 });

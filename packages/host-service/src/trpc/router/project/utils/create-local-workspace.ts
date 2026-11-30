@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNull } from "drizzle-orm";
-import { projects, workspaces } from "../../../../db/schema";
+import { workspaces } from "../../../../db/schema";
+import { getLocalProject } from "../../../../projects/local-project-store";
 import type { HostServiceContext } from "../../../../types";
 import {
 	type HostWorkspaceRow,
@@ -14,7 +15,7 @@ export type LocalWorkspaceContext = Pick<
 	Partial<
 		Pick<
 			HostServiceContext,
-			"api" | "organizationId" | "clientMachineId" | "userId"
+			"api" | "organizationId" | "clientMachineId" | "userId" | "telemetryOff"
 		>
 	>;
 
@@ -105,6 +106,7 @@ export async function createLocalWorkspace(
 			api: ctx.api,
 			organizationId: ctx.organizationId,
 			clientMachineId: ctx.clientMachineId,
+			telemetryOff: ctx.telemetryOff,
 			userId: ctx.userId,
 		},
 		{
@@ -126,9 +128,7 @@ function requireUnchangedProjectCheckout(
 	projectId: string,
 	repoPath: string,
 ): void {
-	const project = ctx.db.query.projects
-		.findFirst({ where: eq(projects.id, projectId) })
-		.sync();
+	const project = getLocalProject(ctx.db, projectId);
 	if (!project)
 		throw new TRPCError({
 			code: "NOT_FOUND",

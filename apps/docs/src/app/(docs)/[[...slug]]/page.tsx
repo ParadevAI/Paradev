@@ -79,10 +79,13 @@ export async function generateMetadata(
 	const pageImage = getPageImage(page).url;
 
 	return {
-		title: page.data.title,
+		title: page.data.seoTitle ?? page.data.title,
 		description: page.data.description,
 		alternates: {
 			canonical: page.url,
+			types: {
+				"text/markdown": page.url === "/" ? "/index.md" : `${page.url}.md`,
+			},
 		},
 		openGraph: {
 			title: page.data.title,

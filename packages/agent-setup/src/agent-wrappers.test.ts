@@ -504,8 +504,8 @@ describe("agent-wrappers opencode tui plugin", () => {
 		const read = (): Notification[] =>
 			existsSync(log)
 				? readFileSync(log, "utf-8")
-						.trim()
 						.split("\n")
+						.slice(0, -1)
 						.map((line) => {
 							const separator = line.indexOf(" ");
 							return {
@@ -1499,9 +1499,9 @@ exit 0
 	});
 
 	it("bumps hook script markers when hook semantics change", () => {
-		expect(COPILOT_HOOK_MARKER).toBe("# Superset copilot hook v6");
-		expect(CURSOR_HOOK_MARKER).toBe("# Superset cursor hook v8");
-		expect(GEMINI_HOOK_MARKER).toBe("# Superset gemini hook v7");
+		expect(COPILOT_HOOK_MARKER).toBe("# Superset copilot hook v7");
+		expect(CURSOR_HOOK_MARKER).toBe("# Superset cursor hook v9");
+		expect(GEMINI_HOOK_MARKER).toBe("# Superset gemini hook v8");
 	});
 
 	it("replaces stale Mastra hook commands from old superset paths", () => {
@@ -1893,6 +1893,33 @@ describe("agent-wrappers claude settings.json", () => {
 		);
 	});
 
+	it("registers Claude's MCP elicitation hooks", () => {
+		const content = requireContent(
+			getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
+		);
+		const parsed = JSON.parse(content) as {
+			hooks: Record<
+				string,
+				Array<{
+					matcher?: string;
+					hooks: Array<{ type: string; command: string }>;
+				}>
+			>;
+		};
+
+		expect(parsed.hooks.Notification).toEqual([
+			{
+				matcher: "elicitation_dialog|elicitation_url_dialog",
+				hooks: [{ type: "command", command: managedClaudeHookCommand }],
+			},
+		]);
+		for (const event of ["Elicitation", "ElicitationResult"]) {
+			expect(parsed.hooks[event]).toEqual([
+				{ hooks: [{ type: "command", command: managedClaudeHookCommand }] },
+			]);
+		}
+	});
+
 	it("registers the Artifact guard as a PreToolUse hook", () => {
 		const content = requireContent(
 			getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
@@ -2231,6 +2258,12 @@ describe("agent-wrappers codex hooks.json", () => {
 			},
 		]);
 		expect(parsed.hooks.PostToolUse).toEqual([
+			{
+				matcher: "*",
+				hooks: [{ type: "command", command: expectedCommand }],
+			},
+		]);
+		expect(parsed.hooks.PermissionRequest).toEqual([
 			{
 				matcher: "*",
 				hooks: [{ type: "command", command: expectedCommand }],

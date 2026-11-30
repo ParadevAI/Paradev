@@ -66,11 +66,11 @@ export {
 	ensureClaudeManagedHooksAt,
 	ensureCodexManagedHooksAt,
 } from "./agent-wrappers-claude-codex-opencode";
+export { resolveAmbientCodexHome } from "./ambient-config-dirs";
 export {
 	type ProfileProvisionReport,
 	provisionClaudeProfile,
 	provisionCodexProfile,
-	resolveAmbientCodexHome,
 } from "./provider-profiles";
 
 export { getCommandShellArgs, getShellArgs, getShellEnv };
@@ -122,6 +122,10 @@ export {
 export { serializePluginChange } from "./plugin-changes";
 export { mcpHeadersHelperCommand } from "./plugin-connections";
 export { PluginError, type PluginErrorCode } from "./plugin-error";
+export {
+	type InstalledPluginIcon,
+	readInstalledPluginIcons,
+} from "./plugin-icon";
 export {
 	type AvailablePlugin,
 	availablePlugins,
