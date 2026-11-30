@@ -371,11 +371,7 @@ function WorkspaceContent() {
 		workspaceId,
 		isLayoutReady: isLayoutReady && isRightLayoutReady,
 	});
-	const onTabRenamed = useTabSessionNames({
-		store,
-		workspaceId,
-		isLayoutReady,
-	});
+	const onTabRenamed = useTabSessionNames({ workspaceId });
 	useConsumeOpenUrlRequest({
 		viewer: viewerTarget,
 		url: openUrl,

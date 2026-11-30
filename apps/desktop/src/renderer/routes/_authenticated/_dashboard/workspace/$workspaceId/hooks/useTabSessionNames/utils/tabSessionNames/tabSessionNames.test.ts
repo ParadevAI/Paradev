@@ -1,11 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Pane, Tab } from "@superset/panes";
 import type { PaneViewerData } from "../../../../types";
-import {
-	shouldClearSessionName,
-	soleTerminalId,
-	tabNamesToBackfill,
-} from "./tabSessionNames";
+import { shouldClearSessionName, soleTerminalId } from "./tabSessionNames";
 
 function pane(
 	id: string,
@@ -53,44 +49,6 @@ describe("soleTerminalId", () => {
 			),
 		).toBeNull();
 		expect(soleTerminalId(tab("t", "x", [pane("p", "browser")]))).toBeNull();
-	});
-});
-
-describe("tabNamesToBackfill", () => {
-	test("names only unnamed live sessions of named single-terminal tabs", () => {
-		const tabs = [
-			tab("a", " API server ", [pane("pa", "terminal", "term-a")]),
-			tab("b", "Already named", [pane("pb", "terminal", "term-b")]),
-			tab("c", undefined, [pane("pc", "terminal", "term-c")]),
-			tab("d", "Gone", [pane("pd", "terminal", "term-d")]),
-			tab("e", "Done before", [pane("pe", "terminal", "term-e")]),
-		];
-		const sessions = [
-			{ terminalId: "term-a", customTitle: null },
-			{ terminalId: "term-b", customTitle: "build" },
-			{ terminalId: "term-c", customTitle: null },
-			{ terminalId: "term-e", customTitle: null },
-		];
-		expect(tabNamesToBackfill(tabs, sessions, new Set(["term-e"]))).toEqual([
-			{ terminalId: "term-a", title: "API server" },
-		]);
-	});
-
-	test("does not give a name another session already has", () => {
-		const tabs = [
-			tab("a", "API server", [pane("pa", "terminal", "term-new")]),
-			tab("b", "Logs", [pane("pb", "terminal", "term-b")]),
-			tab("c", "Logs", [pane("pc", "terminal", "term-c")]),
-		];
-		const sessions = [
-			{ terminalId: "term-old", customTitle: "API server" },
-			{ terminalId: "term-new", customTitle: null },
-			{ terminalId: "term-b", customTitle: null },
-			{ terminalId: "term-c", customTitle: null },
-		];
-		expect(tabNamesToBackfill(tabs, sessions, new Set())).toEqual([
-			{ terminalId: "term-b", title: "Logs" },
-		]);
 	});
 });
 

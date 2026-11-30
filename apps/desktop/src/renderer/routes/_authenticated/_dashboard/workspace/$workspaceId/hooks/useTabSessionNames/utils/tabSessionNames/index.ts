@@ -1,5 +1,1 @@
-export {
-	shouldClearSessionName,
-	soleTerminalId,
-	tabNamesToBackfill,
-} from "./tabSessionNames";
+export { shouldClearSessionName, soleTerminalId } from "./tabSessionNames";
