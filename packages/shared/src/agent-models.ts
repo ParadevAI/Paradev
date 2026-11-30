@@ -783,9 +783,10 @@ export function getAgentModeSupport(
  * Efforts the given preset offers for `model` — the full curated list minus
  * any option the selected model rejects. An unset model (or an id outside the
  * curated catalog, which `buildAgentModelArgs` drops so the launch runs the
- * agent's own default) keeps the full list. Presets whose effort is a sibling
- * model id (`modelVariants`) offer only that model's ladder, and nothing when
- * the model is unset or has no ladder.
+ * agent's own default) keeps the full list, as does a model an agent with an
+ * effort flag listed itself. Presets whose effort is a sibling model id
+ * (`modelVariants`) offer only that model's ladder, and nothing when the model
+ * is unset or has no ladder.
  */
 export function getAgentEfforts(
 	presetId: string,
@@ -798,6 +799,13 @@ export function getAgentEfforts(
 	)
 		? model
 		: undefined;
+	if (
+		model &&
+		!selected &&
+		support.effortFlag &&
+		isLaunchableAgentModel(presetId, model)
+	)
+		return [...support.efforts];
 	if (support.requiresModel && !selected) return [];
 	if (support.modelVariants) {
 		const variants = selected ? support.modelVariants[selected] : undefined;
@@ -862,7 +870,36 @@ export function isCuratedAgentModel(presetId: string, model: string): boolean {
 	);
 }
 
-const LISTS_OWN_MODELS = new Set(["codex", "opencode", "cursor-agent", "agy"]);
+export type AgentModelListing =
+	| { via: "cli"; args: readonly string[] }
+	| { via: "acp"; args: readonly string[] }
+	| { via: "codex-app-server" };
+
+/** Agents that list their own models, and how a host asks each one. */
+export const AGENT_MODEL_LISTINGS = {
+	codex: { via: "codex-app-server" },
+	opencode: { via: "acp", args: ["acp"] },
+	"cursor-agent": { via: "cli", args: ["--list-models"] },
+	agy: { via: "cli", args: ["models"] },
+} as const satisfies Record<string, AgentModelListing>;
+
+type ListingPresetId = keyof typeof AGENT_MODEL_LISTINGS;
+
+export type CliModelListingPresetId = {
+	[K in ListingPresetId]: (typeof AGENT_MODEL_LISTINGS)[K] extends {
+		via: "cli";
+	}
+		? K
+		: never;
+}[ListingPresetId];
+
+export function getAgentModelListing(
+	presetId: string,
+): AgentModelListing | undefined {
+	return Object.hasOwn(AGENT_MODEL_LISTINGS, presetId)
+		? AGENT_MODEL_LISTINGS[presetId as ListingPresetId]
+		: undefined;
+}
 
 /**
  * True for a bundled model, and for any well-formed id on an agent that lists
@@ -874,7 +911,8 @@ export function isLaunchableAgentModel(
 ): boolean {
 	return (
 		isCuratedAgentModel(presetId, model) ||
-		(LISTS_OWN_MODELS.has(presetId) && /^[^\s\p{Cc}]{1,200}$/u.test(model))
+		(getAgentModelListing(presetId) !== undefined &&
+			/^[^\s\p{Cc}]{1,200}$/u.test(model))
 	);
 }
 

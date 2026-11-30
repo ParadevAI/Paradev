@@ -10,12 +10,21 @@ export type ModelMetadata = {
 	status?: string;
 };
 
+export type CatalogEffort = {
+	id: string;
+	label: string;
+	/** The model id a launch at this level runs, when each level is its own model. */
+	model?: string;
+};
+
 export type CatalogModel = {
 	id: string;
 	label: string;
 	description?: string;
 	group?: string;
 	metadata?: ModelMetadata;
+	/** Effort levels the agent reported for this model. Absent means unknown. */
+	efforts?: CatalogEffort[];
 };
 
 export type AgentModelCatalog = {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
 	AGENT_EFFORT_SUPPORT,
 	AGENT_MODE_SUPPORT,
+	AGENT_MODEL_LISTINGS,
 	AGENT_MODEL_SUPPORT,
 	buildAgentEffortArgs,
 	buildAgentModeArgs,
@@ -150,7 +151,7 @@ describe("buildAgentModelArgs", () => {
 	});
 
 	it("passes an unlisted id to an agent that lists its own models", () => {
-		for (const presetId of ["codex", "opencode", "cursor-agent", "agy"]) {
+		for (const presetId of Object.keys(AGENT_MODEL_LISTINGS)) {
 			expect(buildAgentModelArgs(presetId, "vendor/new-model")).toEqual([
 				"--model",
 				"vendor/new-model",
@@ -480,6 +481,14 @@ describe("getAgentEfforts", () => {
 		expect(buildAgentEffortArgs("agy", "high", "claude-sonnet-4-6")).toEqual(
 			[],
 		);
+	});
+
+	it("passes an effort on a model agy listed itself", () => {
+		expect(buildAgentEffortArgs("agy", "medium", "gemini-5-pro")).toEqual([
+			"--effort",
+			"medium",
+		]);
+		expect(getAgentEfforts("cursor-agent", "gemini-4-neon-high")).toEqual([]);
 	});
 
 	it("offers Gemini 4 Carbon and Hydrogen in agy, with xhigh only on Hydrogen", () => {

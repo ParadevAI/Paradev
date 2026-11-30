@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { statSync } from "node:fs";
 import { homedir } from "node:os";
-import { promisify, stripVTControlCharacters } from "node:util";
+import { promisify } from "node:util";
 import type { SessionConfigOption } from "@superset/chat/protocol";
 import { createAcpAdapter } from "@superset/chat-runtime";
 import type {
@@ -10,7 +10,9 @@ import type {
 	CatalogModel,
 } from "@superset/shared/agent-models";
 import {
+	type CliModelListingPresetId,
 	DEFAULT_ALIAS_MODEL_ID,
+	getAgentModelListing,
 	getAgentModelSupport,
 	resolveAgentLaunchPresetId,
 	runtimeDefaultOption,
@@ -32,6 +34,7 @@ import {
 	resolveHostAgentConfig,
 } from "../terminal-agents/agent-config";
 import { ModelCatalogCache } from "./cache";
+import { CLI_MODEL_PARSERS } from "./cli-listings";
 import { discoverCodexModels } from "./codex";
 import { abortable, DISCOVERY_DEADLINE_MS, NoModelListing } from "./discovery";
 import { enrichModels, refreshModelMetadata } from "./metadata";
@@ -115,58 +118,6 @@ export function withoutDefaultAlias(models: CatalogModel[]): CatalogModel[] {
 	return models.filter((model) => model.id !== DEFAULT_ALIAS_MODEL_ID);
 }
 
-export function parseCursorModels(output: string): CatalogModel[] {
-	const plain = stripVTControlCharacters(output);
-	return uniqueModels(
-		plain.split(/\r?\n/).flatMap((line) => {
-			const match = /^([\w./:@+-]+)\s+-\s+(.+)$/.exec(line.trim());
-			return match?.[1]
-				? [
-						{
-							id: match[1] ?? "",
-							label: (match[2] ?? match[1] ?? "").replace(
-								/\s+\((?:current|default)(?:, (?:current|default))*\)$/,
-								"",
-							),
-						},
-					]
-				: [];
-		}),
-	);
-}
-
-const AGY_LEVEL = /-(?:minimal|low|medium|high|xhigh|max)$/;
-
-/** `agy models` lists one id per effort level; a launch takes the family id plus `--effort`. */
-export function parseAgyModels(output: string): CatalogModel[] {
-	const bundled = getAgentModelSupport("agy")?.models ?? [];
-	return uniqueModels(
-		stripVTControlCharacters(output)
-			.split(/\r?\n/)
-			.flatMap((line) => {
-				const [id, label] = line.split("\t").map((part) => part.trim());
-				if (!id || !label) return [];
-				const family = id.replace(AGY_LEVEL, "");
-				return [
-					{
-						id: family,
-						label:
-							bundled.find((entry) => entry.id === family)?.label ??
-							(family === id ? label : label.replace(/\s+\([^)]*\)$/, "")),
-					},
-				];
-			}),
-	);
-}
-
-const CLI_MODEL_LISTINGS: Record<
-	string,
-	{ args: string[]; parse: (stdout: string) => CatalogModel[] }
-> = {
-	"cursor-agent": { args: ["--list-models"], parse: parseCursorModels },
-	agy: { args: ["models"], parse: parseAgyModels },
-};
-
 type Discovered = Pick<
 	AgentModelCatalog,
 	"models" | "defaultModel" | "defaultEffort"
@@ -235,11 +186,12 @@ async function discover(
 		if (!adapter) throw new NoModelListing();
 		return fromAcp(adapter, ctx.cwd, signal);
 	}
-	if (surface === "terminal" && ctx.presetId === "opencode")
+	const listing = getAgentModelListing(ctx.presetId);
+	if (surface === "terminal" && listing?.via === "acp")
 		return fromAcp(
 			createAcpAdapter({
 				command,
-				args: ["acp"],
+				args: [...listing.args],
 				env: ctx.env,
 				cwd: ctx.cwd,
 				startupTimeoutMs: DISCOVERY_DEADLINE_MS,
@@ -247,8 +199,8 @@ async function discover(
 			ctx.cwd,
 			signal,
 		);
-	if (ctx.presetId === "codex") {
-		const bundled = getAgentModelSupport("codex")?.models ?? [];
+	if (listing?.via === "codex-app-server") {
+		const bundled = getAgentModelSupport(ctx.presetId)?.models ?? [];
 		const models = await discoverCodexModels(
 			{ command, env: ctx.env, cwd: ctx.cwd },
 			signal,
@@ -261,17 +213,16 @@ async function discover(
 			})),
 		};
 	}
-	const listing =
-		surface === "terminal" ? CLI_MODEL_LISTINGS[ctx.presetId] : undefined;
-	if (listing) {
-		const { stdout } = await execFileAsync(command, listing.args, {
+	if (surface === "terminal" && listing?.via === "cli") {
+		const { stdout } = await execFileAsync(command, [...listing.args], {
 			env: ctx.env,
 			cwd: ctx.cwd,
 			timeout: 10_000,
 			maxBuffer: 4 * 1024 * 1024,
 			signal,
 		});
-		const models = listing.parse(stdout);
+		const models =
+			CLI_MODEL_PARSERS[ctx.presetId as CliModelListingPresetId](stdout);
 		if (!models.length) throw new Error("Model listing was not recognized");
 		return { models };
 	}

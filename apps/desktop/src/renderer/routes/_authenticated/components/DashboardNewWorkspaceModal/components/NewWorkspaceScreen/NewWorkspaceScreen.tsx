@@ -595,6 +595,7 @@ export function NewWorkspaceScreen({
 	const acpChatEnabled = useAcpChatEnabled();
 	const {
 		catalogs,
+		catalogEfforts,
 		defaultEffortLabel,
 		modelSupport,
 		selectedModel,
@@ -622,20 +623,26 @@ export function NewWorkspaceScreen({
 	// launches) as the agent default.
 	const effortOptions = useMemo(
 		() =>
-			selectedPresetId &&
-			(!selectedModel ||
-				getAgentModelSupport(selectedPresetId)?.models.some(
-					(entry) => entry.id === selectedModel,
-				))
-				? getAgentEfforts(selectedPresetId, selectedModel ?? undefined)
-				: [],
-		[selectedPresetId, selectedModel],
+			catalogEfforts?.length
+				? catalogEfforts
+				: selectedPresetId &&
+						(!selectedModel ||
+							getAgentModelSupport(selectedPresetId)?.models.some(
+								(entry) => entry.id === selectedModel,
+							))
+					? getAgentEfforts(selectedPresetId, selectedModel ?? undefined)
+					: [],
+		[catalogEfforts, selectedPresetId, selectedModel],
 	);
-	const effortForLaunch = effortOptions.some(
+	const launchedEffort = effortOptions.find(
 		(option) => option.id === selectedEffort,
-	)
-		? selectedEffort
-		: null;
+	);
+	const launchedEffortModel =
+		launchedEffort && "model" in launchedEffort
+			? launchedEffort.model
+			: undefined;
+	const effortForLaunch =
+		launchedEffort && !launchedEffortModel ? launchedEffort.id : null;
 	const modeSupport = selectedPresetId
 		? getAgentModeSupport(selectedPresetId)
 		: undefined;
@@ -789,7 +796,7 @@ export function NewWorkspaceScreen({
 		projectId,
 		selectedAgent,
 		selectedPresetId,
-		modelForLaunch,
+		launchedEffortModel ?? modelForLaunch,
 		effortForLaunch,
 		modeForLaunch,
 		uploadAttachments,
