@@ -11,6 +11,7 @@ import type {
 	Decision,
 	FormField,
 } from "@superset/chat/protocol";
+import { useQuestionDraft } from "@superset/chat/react";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import {
@@ -21,8 +22,8 @@ import {
 	MessageCircleQuestion,
 } from "lucide-react";
 import { type KeyboardEvent, useEffect, useMemo, useRef } from "react";
+import { useChatPaneActions } from "../../../../../../providers/ChatPaneActionsProvider";
 import { QuestionPage } from "./components/QuestionPage";
-import { useQuestionDraft } from "./hooks/useQuestionDraft";
 
 function focusIfLost(element: HTMLElement | null) {
 	const focused = document.activeElement;
@@ -43,7 +44,9 @@ export function QuestionForm({
 	const { t } = useLingui();
 	const pages = useMemo(() => questionPages(form.fields), [form.fields]);
 	const pending = item.status === "pending";
+	const { sessionId } = useChatPaneActions();
 	const { values, setValues, pageIndex, setPageIndex } = useQuestionDraft(
+		sessionId,
 		item.id,
 		pending,
 	);

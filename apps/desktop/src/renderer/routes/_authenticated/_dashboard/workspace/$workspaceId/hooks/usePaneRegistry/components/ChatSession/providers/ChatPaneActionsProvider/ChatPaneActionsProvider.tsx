@@ -31,6 +31,8 @@ export type OpenLink = (
 ) => boolean;
 
 export type ChatPaneActions = {
+	/** Absent where the transcript is a read-only copy with no live session. */
+	sessionId?: string | undefined;
 	/** Absent where the chat has no workspace to open files into. */
 	openFile?: OpenFile | undefined;
 	/** Absent where the chat has no workspace to show diffs in. */
@@ -59,6 +61,7 @@ const ChatPaneActionsContext = createContext<ChatPaneActions>({});
  */
 export function ChatPaneActionsProvider({
 	children,
+	sessionId,
 	openFile,
 	openDiff,
 	turnChanges,
@@ -72,6 +75,7 @@ export function ChatPaneActionsProvider({
 }: ChatPaneActions & { children: ReactNode }) {
 	const value = useMemo<ChatPaneActions>(
 		() => ({
+			sessionId,
 			openFile,
 			openDiff,
 			turnChanges,
@@ -84,6 +88,7 @@ export function ChatPaneActionsProvider({
 			editableMessageIds,
 		}),
 		[
+			sessionId,
 			openFile,
 			openDiff,
 			turnChanges,

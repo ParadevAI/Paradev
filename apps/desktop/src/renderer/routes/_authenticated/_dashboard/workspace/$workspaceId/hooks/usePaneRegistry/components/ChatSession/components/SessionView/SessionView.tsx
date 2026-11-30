@@ -68,7 +68,6 @@ import { SetupSessionHeader } from "../SetupSessionHeader";
 import { SubagentView } from "../SubagentView";
 import { Transcript, type TranscriptHandle } from "../Transcript";
 import { useChildrenByParent } from "../Transcript/hooks/useChildrenByParent";
-import { ChatKeyProvider } from "../Transcript/providers/ChatKeyProvider";
 import { NestedItemsProvider } from "../Transcript/providers/NestedItemsProvider";
 import { SessionModeProvider } from "../Transcript/providers/SessionModeProvider";
 import { TranscriptPluginsProvider } from "../Transcript/providers/TranscriptPluginsProvider";
@@ -758,6 +757,7 @@ export function SessionView({
 	// sizes to its content and leaves the right of the pane empty.
 	return (
 		<ChatPaneActionsProvider
+			sessionId={client.sessionId}
 			editMessage={editMessage}
 			editableMessageIds={editableIds}
 			openDiff={openDiff}
@@ -800,44 +800,42 @@ export function SessionView({
 					scrollPreviousItemPeek={0}
 				>
 					<div className="@container relative flex min-h-0 flex-1">
-						<ChatKeyProvider value={chatKey}>
-							<SessionModeProvider value={sessionState?.modeId}>
-								<TranscriptPluginsProvider value={plugins}>
-									<NestedItemsProvider value={nestedItems}>
-										{focusedSubagentId ? (
-											<SubagentView
-												itemId={focusedSubagentId}
-												queued={subagent.queued}
+						<SessionModeProvider value={sessionState?.modeId}>
+							<TranscriptPluginsProvider value={plugins}>
+								<NestedItemsProvider value={nestedItems}>
+									{focusedSubagentId ? (
+										<SubagentView
+											itemId={focusedSubagentId}
+											queued={subagent.queued}
+										/>
+									) : (
+										<TurnFailureActionsProvider value={failureActions}>
+											<Transcript
+												approvals={approvals}
+												canForkToWorktree={canForkToWorktree}
+												groups={timeline}
+												hasOlder={session.hasOlder}
+												isActive={isActive}
+												onCloseFind={focusComposer}
+												onDiscardPrompt={session.discardPrompt}
+												onFork={onFork ? forkWithTranscript : undefined}
+												onLoadOlder={loadOlder}
+												onRequestItemBodies={session.requestItemBodies}
+												onRespond={onRespond}
+												onMessageRevealed={clearRevealMessage}
+												onQuote={quoteInComposer}
+												onRetryPrompt={session.retryPrompt}
+												outbox={transcriptOutbox}
+												ref={transcriptRef}
+												revealMessageId={revealMessageId}
+												sessionId={client.sessionId}
+												snapshot={shownSnapshot}
 											/>
-										) : (
-											<TurnFailureActionsProvider value={failureActions}>
-												<Transcript
-													approvals={approvals}
-													canForkToWorktree={canForkToWorktree}
-													groups={timeline}
-													hasOlder={session.hasOlder}
-													isActive={isActive}
-													onCloseFind={focusComposer}
-													onDiscardPrompt={session.discardPrompt}
-													onFork={onFork ? forkWithTranscript : undefined}
-													onLoadOlder={loadOlder}
-													onRequestItemBodies={session.requestItemBodies}
-													onRespond={onRespond}
-													onMessageRevealed={clearRevealMessage}
-													onQuote={quoteInComposer}
-													onRetryPrompt={session.retryPrompt}
-													outbox={transcriptOutbox}
-													ref={transcriptRef}
-													revealMessageId={revealMessageId}
-													sessionId={client.sessionId}
-													snapshot={shownSnapshot}
-												/>
-											</TurnFailureActionsProvider>
-										)}
-									</NestedItemsProvider>
-								</TranscriptPluginsProvider>
-							</SessionModeProvider>
-						</ChatKeyProvider>
+										</TurnFailureActionsProvider>
+									)}
+								</NestedItemsProvider>
+							</TranscriptPluginsProvider>
+						</SessionModeProvider>
 						{!focusedSubagentId && (
 							<TranscriptLoadState
 								empty={timeline.length === 0 && transcriptOutbox.length === 0}

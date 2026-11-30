@@ -6,16 +6,14 @@ const previousActEnvironment = reactActGlobal.IS_REACT_ACT_ENVIRONMENT;
 reactActGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 const { cleanup, fireEvent, render } = await import("@testing-library/react");
 const { QuestionForm } = await import("./QuestionForm");
-const { ChatKeyProvider } = await import(
-	"../../../../providers/ChatKeyProvider"
+const { ChatPaneActionsProvider } = await import(
+	"../../../../../../providers/ChatPaneActionsProvider"
 );
-const { useQuestionDraftStore } = await import(
-	"../../../../../../../../stores/questionDraftStore"
-);
+const { forgetQuestionDrafts } = await import("@superset/chat/react");
 
 afterEach(() => {
 	cleanup();
-	useQuestionDraftStore.setState({ drafts: {} });
+	forgetQuestionDrafts("session-a");
 });
 afterAll(() => {
 	reactActGlobal.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
@@ -66,44 +64,45 @@ test.each([
 	});
 });
 
-function renderInChat(chatKey: string, question: ApprovalRequest = item) {
+const pagedForm: NonNullable<ApprovalRequest["form"]> = {
+	message: "Pick answers",
+	fields: [
+		{
+			id: "color",
+			input: "single",
+			title: "Color",
+			options: [
+				{ value: "red", label: "Red" },
+				{ value: "blue", label: "Blue" },
+			],
+		},
+		{ id: "size", input: "text", title: "Size" },
+	],
+};
+const pagedItem: ApprovalRequest = { ...item, form: pagedForm };
+
+function renderInSession(sessionId: string) {
 	return render(
-		<ChatKeyProvider value={chatKey}>
-			<QuestionForm form={form} item={question} onRespond={() => {}} />
-		</ChatKeyProvider>,
+		<ChatPaneActionsProvider sessionId={sessionId}>
+			<QuestionForm form={pagedForm} item={pagedItem} onRespond={() => {}} />
+		</ChatPaneActionsProvider>,
 	);
 }
 
-const otherValue = (view: ReturnType<typeof render>) =>
-	(view.getByRole("textbox", { name: "Other" }) as HTMLInputElement).value;
-
-test("keeps a draft answer per chat when the chat unmounts and mounts again", () => {
-	const first = renderInChat("chat-a");
-	fireEvent.change(first.getByRole("textbox", { name: "Other" }), {
-		target: { value: "draft" },
+test("keeps answers and the open page when the chat unmounts and mounts again", () => {
+	const first = renderInSession("session-a");
+	fireEvent.click(first.getByRole("button", { name: /Red/ }));
+	fireEvent.change(first.getByRole("textbox", { name: "Size" }), {
+		target: { value: "large" },
 	});
 	first.unmount();
 
-	const otherChat = renderInChat("chat-b");
-	expect(otherValue(otherChat)).toBe("");
-	otherChat.unmount();
-
-	expect(otherValue(renderInChat("chat-a"))).toBe("draft");
-});
-
-test("drops the draft once the question is no longer pending", () => {
-	const view = renderInChat("chat-a");
-	fireEvent.change(view.getByRole("textbox", { name: "Other" }), {
-		target: { value: "draft" },
-	});
-	view.rerender(
-		<ChatKeyProvider value="chat-a">
-			<QuestionForm
-				form={form}
-				item={{ ...item, status: "answered" }}
-				onRespond={() => {}}
-			/>
-		</ChatKeyProvider>,
-	);
-	expect(useQuestionDraftStore.getState().drafts["chat-a"]).toBeUndefined();
+	const again = renderInSession("session-a");
+	expect(
+		(again.getByRole("textbox", { name: "Size" }) as HTMLInputElement).value,
+	).toBe("large");
+	fireEvent.click(again.getByRole("button", { name: "Color" }));
+	expect(
+		again.getByRole("button", { name: /Red/ }).getAttribute("aria-pressed"),
+	).toBe("true");
 });
