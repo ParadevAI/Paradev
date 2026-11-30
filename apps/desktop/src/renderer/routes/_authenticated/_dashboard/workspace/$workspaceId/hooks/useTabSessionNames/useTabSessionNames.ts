@@ -1,4 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
 import type { Tab } from "@superset/panes";
+import { toast } from "@superset/ui/sonner";
 import { workspaceTrpc } from "@superset/workspace-client";
 import { useCallback, useRef } from "react";
 import type { PaneViewerData } from "../../types";
@@ -8,6 +10,7 @@ import {
 } from "./utils/tabSessionNames";
 
 export function useTabSessionNames({ workspaceId }: { workspaceId: string }) {
+	const { t } = useLingui();
 	const utils = workspaceTrpc.useUtils();
 	const { mutateAsync: renameSession } =
 		workspaceTrpc.terminal.rename.useMutation();
@@ -33,11 +36,14 @@ export function useTabSessionNames({ workspaceId }: { workspaceId: string }) {
 					}
 					await renameSession({ workspaceId, terminalId, title: title ?? "" });
 				})
-				.catch((error) =>
-					console.warn("[useTabSessionNames] rename failed", { error }),
-				)
+				.catch((error) => {
+					console.warn("[useTabSessionNames] rename failed", { error });
+					toast.error(
+						t({ message: "Couldn't sync the tab name to other devices" }),
+					);
+				})
 				.finally(() => utils.terminal.list.invalidate({ workspaceId }));
 		},
-		[renameSession, utils, workspaceId],
+		[renameSession, t, utils, workspaceId],
 	);
 }

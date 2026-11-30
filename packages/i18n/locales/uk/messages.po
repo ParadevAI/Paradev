@@ -6596,6 +6596,9 @@ msgstr "Не вдалося зупинити чат"
 msgid "Couldn't switch to #{number}"
 msgstr "Не вдалося перемкнутися на #{number}"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Не вдалося синхронізувати назву вкладки з іншими пристроями"
+
 msgid "Couldn't take a screenshot"
 msgstr "Не вдалося зробити знімок екрана"
 

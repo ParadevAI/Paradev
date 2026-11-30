@@ -6602,6 +6602,9 @@ msgstr "Sohbet durdurulamadı"
 msgid "Couldn't switch to #{number}"
 msgstr "#{number} dalına geçilemedi"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Sekme adı diğer cihazlarla eşitlenemedi"
+
 msgid "Couldn't take a screenshot"
 msgstr "Ekran görüntüsü alınamadı"
 

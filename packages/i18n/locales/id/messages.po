@@ -6602,6 +6602,9 @@ msgstr "Tidak dapat menghentikan obrolan"
 msgid "Couldn't switch to #{number}"
 msgstr "Gagal beralih ke #{number}"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Gagal menyinkronkan nama tab ke perangkat lain"
+
 msgid "Couldn't take a screenshot"
 msgstr "Gagal mengambil tangkapan layar"
 

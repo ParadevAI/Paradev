@@ -6602,6 +6602,9 @@ msgstr "Kon de chat niet stoppen"
 msgid "Couldn't switch to #{number}"
 msgstr "Overschakelen naar #{number} mislukt"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Tabbladnaam synchroniseren met andere apparaten mislukt"
+
 msgid "Couldn't take a screenshot"
 msgstr "Screenshot maken mislukt"
 
