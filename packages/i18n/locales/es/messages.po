@@ -6602,6 +6602,9 @@ msgstr "No se pudo detener el chat"
 msgid "Couldn't switch to #{number}"
 msgstr "No se pudo cambiar a #{number}"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "No se pudo sincronizar el nombre de la pestaña con otros dispositivos"
+
 msgid "Couldn't take a screenshot"
 msgstr "No se pudo hacer la captura de pantalla"
 

@@ -6602,6 +6602,9 @@ msgstr "채팅을 중지할 수 없습니다"
 msgid "Couldn't switch to #{number}"
 msgstr "#{number}(으)로 전환하지 못했습니다"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "탭 이름을 다른 기기에 동기화하지 못했습니다"
+
 msgid "Couldn't take a screenshot"
 msgstr "스크린샷을 찍지 못했습니다"
 

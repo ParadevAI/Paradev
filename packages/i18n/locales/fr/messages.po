@@ -6602,6 +6602,9 @@ msgstr "Impossible d'arrêter la discussion"
 msgid "Couldn't switch to #{number}"
 msgstr "Impossible de passer à #{number}"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Impossible de synchroniser le nom de l'onglet avec les autres appareils"
+
 msgid "Couldn't take a screenshot"
 msgstr "Impossible de faire la capture d’écran"
 

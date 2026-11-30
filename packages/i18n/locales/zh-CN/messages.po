@@ -6602,6 +6602,9 @@ msgstr "无法停止聊天"
 msgid "Couldn't switch to #{number}"
 msgstr "无法切换到 #{number}"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "无法将标签页名称同步到其他设备"
+
 msgid "Couldn't take a screenshot"
 msgstr "无法截图"
 

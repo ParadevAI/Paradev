@@ -90,6 +90,7 @@ import { useRunPendingChatHandoff } from "./hooks/useRunPendingChatHandoff";
 import { useRunWorkspaceCreationPresets } from "./hooks/useRunWorkspaceCreationPresets";
 import { useShellInteractionPassthrough } from "./hooks/useShellInteractionPassthrough";
 import { useTabCloseGuard } from "./hooks/useTabCloseGuard";
+import { useTabSessionNames } from "./hooks/useTabSessionNames";
 import { useTerminalLauncher } from "./hooks/useTerminalLauncher";
 import { useWorkspaceFileNavigation } from "./hooks/useWorkspaceFileNavigation";
 import { useWorkspaceHotkeys } from "./hooks/useWorkspaceHotkeys";
@@ -370,6 +371,7 @@ function WorkspaceContent() {
 		workspaceId,
 		isLayoutReady: isLayoutReady && isRightLayoutReady,
 	});
+	const onTabRenamed = useTabSessionNames({ workspaceId });
 	useConsumeOpenUrlRequest({
 		viewer: viewerTarget,
 		url: openUrl,
@@ -766,6 +768,7 @@ function WorkspaceContent() {
 										contextMenuActions={centerContextMenuActions}
 										onPaneError={reportRendererError}
 										renderTabIcon={renderBrowserTabIcon}
+										onTabRenamed={onTabRenamed}
 										renderTabAccessory={(tab) => (
 											<NotificationStatusIndicator
 												sources={getNotificationSourcesForTab(tab)}

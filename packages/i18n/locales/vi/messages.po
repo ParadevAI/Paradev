@@ -6602,6 +6602,9 @@ msgstr "Không thể dừng trò chuyện"
 msgid "Couldn't switch to #{number}"
 msgstr "Không thể chuyển sang #{number}"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Không thể đồng bộ tên tab sang các thiết bị khác"
+
 msgid "Couldn't take a screenshot"
 msgstr "Không chụp được màn hình"
 

@@ -6602,6 +6602,9 @@ msgstr "Chat se nepodařilo zastavit"
 msgid "Couldn't switch to #{number}"
 msgstr "Nepodařilo se přepnout na #{number}"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Název karty se nepodařilo synchronizovat s ostatními zařízeními"
+
 msgid "Couldn't take a screenshot"
 msgstr "Snímek obrazovky se nepodařilo pořídit"
 
