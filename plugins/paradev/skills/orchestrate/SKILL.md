@@ -32,7 +32,7 @@ CLI only: `agents wait`, `terminals send --keys`, `terminals wait`, `terminals a
 
 Agent and terminal commands never default `--workspace`; pass `--workspace "$SUPERSET_WORKSPACE_ID" --local` for the current one. Without `--local` or `--host`, commands target the cloud when the account has cloud workspaces. Wake an offline host with `hosts wake <id>`. `paradev hosts add <ssh-target>` turns an SSH machine into a host; it changes that machine, so ask first. Do not use `--agent superset`: it makes a chat session that terminal commands cannot drive.
 
-Prefer the same project as the current workspace unless stated otherwise: use another project, or a project-less `--session`, only when the user says so. Read the id with `paradev ws get --local --json | jq -r .projectId` and pass it as `--project` (or `projectId`); `ws create --local` defaults to it when `--project` is omitted.
+Prefer the same project as the current workspace unless stated otherwise: use another project, or a project-less `--session`, only when the user says so. With the CLI, leave `--project` out: `ws create --local` uses the current workspace's project. With MCP, pass `projectId`; `paradev ws get --local --json | jq -r .projectId` reads it. A project-less one is `ws create --local --session`.
 
 ## Plan
 
@@ -66,11 +66,11 @@ The envelope is only text on the screen. A missing or malformed one means: read 
 
 All commands below take `--workspace <id>` plus `--host <id>` or `--local`, and `--json`.
 
-- Launch: `paradev agents create --agent <id> --prompt "<prompt>"` (optional `--effort`, `--attachment`). Require `kind: terminal` and keep `sessionId` as the terminal ID. Launch every ready task before monitoring.
+- Launch: `paradev agents create --agent <id> --prompt "<prompt>"` (optional `--effort`, `--attachment`). `<id>` is the `presetId` from `agents list`, such as `claude`. Require `kind: terminal` and keep `sessionId` as the terminal ID. `ws create --agent <id> --prompt "<prompt>"` makes the workspace and launches in one step; the terminal ID is `agents[].sessionId`. Launch every ready task before monitoring.
 - Wait: `paradev agents wait --terminal <id> --until settled --timeout 120`. `state` is `idle` or `blocked`; exit 1 on timeout. Wait on each worker in turn with short timeouts.
-- Read: `paradev terminals read --terminal <id> --max-lines 240`. Check the envelope and that the output backs it up. Terminal presence or title never means done.
+- Read: `paradev terminals read --terminal <id> --max-lines 240`; the screen is the JSON `text` field. Check the envelope and that the output backs it up. Terminal presence or title never means done.
 - Follow up: `paradev terminals send --terminal <id> --text "<text>"` (`--wait` waits for the turn). `--keys enter` approves a prompt, `--keys esc` interrupts; avoid `ctrl+c`. Read the screen first.
-- Wait for output: `paradev terminals wait --terminal <id> --match "<regex>"`.
+- Wait for output that is not an agent state, such as a dev server's "listening on": `paradev terminals wait --terminal <id> --match "<regex>" --timeout 120`. Never use it to wait for a worker to finish: the screen echoes your prompt, so the envelope text matches at once. Use `agents wait`.
 - Overview: `paradev snapshot --host <id> --json`; `paradev agents explain` says why a worker has its state.
 - Lost terminal IDs: `paradev terminals list`. Keep your own task-to-terminal map.
 - Show workers in the desktop app: `paradev panes new-tab --terminal <id>` (add `--sidebar` to dock it); use the `paradev:panes` skill for more.
