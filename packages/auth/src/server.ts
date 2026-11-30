@@ -21,7 +21,7 @@ import { COMPANY } from "@superset/shared/constants";
 import { parseOriginList } from "@superset/shared/origin-list";
 import { withOwnDomainTwins } from "@superset/shared/own-domains";
 import { getTrustedVercelPreviewOrigins } from "@superset/shared/vercel-preview-origins";
-import { acceptedAudiences } from "@superset/shared/verify-jwt";
+import { acceptedAudiences, tokenIssuer } from "@superset/shared/verify-jwt";
 import { Client } from "@upstash/qstash";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -372,7 +372,7 @@ export const auth = betterAuth({
 			},
 			adapter: jwksAdapter(),
 			jwt: {
-				issuer: env.NEXT_PUBLIC_API_URL,
+				issuer: tokenIssuer(env.NEXT_PUBLIC_API_URL, getBrowserApiUrl(env)),
 				audience: env.NEXT_PUBLIC_API_URL,
 				expirationTime: "1h",
 				definePayload: async ({

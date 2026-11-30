@@ -8,7 +8,7 @@ for (const browserUrl of [
 	"https://api.paradev.com",
 	"http://localhost:3001",
 ]) {
-	test(`OAuth browser URLs preserve token identity with BROWSER_API_URL=${browserUrl}`, () => {
+	test(`OAuth browser URLs and token issuer with BROWSER_API_URL=${browserUrl}`, () => {
 		const env = {
 			...process.env,
 			NEXT_PUBLIC_API_URL: identityUrl,
@@ -79,6 +79,8 @@ for (const browserUrl of [
 		expect(result.exitCode, result.stderr.toString()).toBe(0);
 		const config = JSON.parse(result.stdout.toString().trim());
 		const expectedUrl = browserUrl || identityUrl;
+		const expectedIssuer =
+			browserUrl === "https://api.paradev.com" ? browserUrl : identityUrl;
 		expect(config.baseURL).toBe(expectedUrl);
 		expect(config.authorizationRedirect).toBe(
 			`${expectedUrl}/api/integrations/google/callback`,
@@ -89,11 +91,11 @@ for (const browserUrl of [
 		);
 		expect(config.canonicalProtectedDocuments).toEqual(
 			Array(3).fill(
-				'{"resource":"https://api.superset.sh/mcp","authorization_servers":["https://api.superset.sh"],"scopes_supported":["openid","profile","email","offline_access"],"resource_name":"Paradev MCP Server","resource_documentation":"https://paradev.com/auth.md"}',
+				`{"resource":"https://api.superset.sh/mcp","authorization_servers":["${expectedIssuer}"],"scopes_supported":["openid","profile","email","offline_access"],"resource_name":"Paradev MCP Server","resource_documentation":"https://paradev.com/auth.md"}`,
 			),
 		);
 		expect(config.protectedDocument.authorization_servers).toEqual([
-			identityUrl,
+			expectedIssuer,
 		]);
 		expect(config.clientDocument.client_id).toBe(
 			`${expectedUrl}/api/connectors/google/client-metadata`,
@@ -101,9 +103,9 @@ for (const browserUrl of [
 		expect(config.clientDocument.redirect_uris).toEqual([
 			`${expectedUrl}/api/connectors/callback/google`,
 		]);
-		expect(config.issuer).toBe(identityUrl);
+		expect(config.issuer).toBe(expectedIssuer);
 		for (const metadata of [config.metadata, config.openid]) {
-			expect(metadata.issuer).toBe(identityUrl);
+			expect(metadata.issuer).toBe(expectedIssuer);
 			for (const [key, path] of Object.entries({
 				token_endpoint: "oauth2/token",
 				jwks_uri: "jwks",
