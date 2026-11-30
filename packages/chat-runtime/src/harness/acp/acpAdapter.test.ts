@@ -6965,6 +6965,42 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
+	it("does not put back a model the agent refused during the reset", async () => {
+		const { adapter, agent, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		agent.rejectSelections = true;
+		expect(await adapter.setConfigOption("model", "opus")).toBe(false);
+		agent.rejectSelections = false;
+		await report("default", "high");
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "opus" },
+			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
+			{ sessionId: "sess-1", configId: "effort", value: "low" },
+		]);
+		await adapter.dispose();
+	});
+
+	it("keeps an effort the user picks while the model is being put back", async () => {
+		const { adapter, agent, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		agent.holdSelections = true;
+		await report("default", "high");
+		adapter.setConfigOption("effort", "high");
+		await flush();
+		agent.holdSelections = false;
+		agent.releaseSelections();
+		await flush(16);
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
+			{ sessionId: "sess-1", configId: "effort", value: "high" },
+		]);
+		await adapter.dispose();
+	});
+
 	it.each([
 		["Default", "default"],
 		["a model the reset reports truly", "sonnet"],

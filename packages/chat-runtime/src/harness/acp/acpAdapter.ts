@@ -522,6 +522,8 @@ export class AcpAdapter implements HarnessAdapter {
 	private unavailableStartModel: string | undefined;
 	private modelSetSinceStart = false;
 	private picksBeforeContextReset: ChatSelections | null = null;
+	/** The picks a context reset is setting again; a newer user pick removes its field. */
+	private restoringPicks: ChatSelections | null = null;
 	private replaying = false;
 	private agentName: string | null = null;
 	private quietReplay = false;
@@ -881,10 +883,16 @@ export class AcpAdapter implements HarnessAdapter {
 		);
 		const changed = previous.find((option) => option.id === configId);
 		const category = changed && selectionCategoryOf(changed);
-		if (this.picksBeforeContextReset && category === "model")
-			this.picksBeforeContextReset.modelId = value;
-		if (this.picksBeforeContextReset && category === "thought_level")
-			this.picksBeforeContextReset.effortId = value;
+		const field =
+			category === "model"
+				? "modelId"
+				: category === "thought_level"
+					? "effortId"
+					: undefined;
+		const saved = this.picksBeforeContextReset;
+		const savedBefore = field && saved ? saved[field] : undefined;
+		if (field && saved) saved[field] = value;
+		if (field && this.restoringPicks) delete this.restoringPicks[field];
 		const previousModeId =
 			configId === this.modeConfigId ? this.modeId : undefined;
 		this.configOptions = previous.map((option) =>
@@ -922,6 +930,13 @@ export class AcpAdapter implements HarnessAdapter {
 					configOptions: previous,
 					...(previousModeId ? { modeId: previousModeId } : {}),
 				});
+				if (
+					field &&
+					saved &&
+					saved === this.picksBeforeContextReset &&
+					saved[field] === value
+				)
+					saved[field] = savedBefore;
 				this.emitNotice("error", error.message);
 			});
 		return request.then(
@@ -2333,8 +2348,12 @@ export class AcpAdapter implements HarnessAdapter {
 		if (!picks) return;
 		this.picksBeforeContextReset = null;
 		const now = this.modelAndEffort();
-		if (now.modelId !== picks.modelId || now.effortId !== picks.effortId)
-			void this.applyConfigSelections(picks);
+		if (now.modelId === picks.modelId && now.effortId === picks.effortId)
+			return;
+		this.restoringPicks = picks;
+		void this.applyConfigSelections(picks).finally(() => {
+			if (this.restoringPicks === picks) this.restoringPicks = null;
+		});
 	}
 
 	private restoreModeAfterContextReset(): void {
@@ -2385,11 +2404,10 @@ export class AcpAdapter implements HarnessAdapter {
 		wanted: ChatSelections,
 	): Promise<ChatSelections> {
 		const model = this.applyStartSelection("model", wanted.modelId);
-		const { effortId } = wanted;
 		// The effort levels on offer belong to the model, so they are only known once it is set.
 		const effort = model.then((modelId) =>
-			effortId && (modelId || !wanted.modelId)
-				? this.applyStartSelection("thought_level", effortId)
+			wanted.effortId && (modelId || !wanted.modelId)
+				? this.applyStartSelection("thought_level", wanted.effortId)
 				: undefined,
 		);
 		this.trackSelection(effort);
