@@ -160,9 +160,10 @@ export const config = {
 	// analytics and Sentry reporting in 2026-08. apps/web and apps/api
 	// exclude both for the same reason.
 	//
-	// The second entry lets `<page>.md` through for the Markdown twins.
+	// The second entry lets `<page>.md` through for the Markdown twins. It skips
+	// `.well-known`, where skill files keep their case (`SKILL.md`).
 	matcher: [
 		"/((?!_next|api|ingest|monitoring|.*\\..*).*)",
-		"/((?!_next|api|ingest|monitoring).*\\.md)",
+		"/((?!_next|api|ingest|monitoring|\\.well-known).*\\.md)",
 	],
 };
