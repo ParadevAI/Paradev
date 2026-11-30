@@ -1,5 +1,6 @@
-import { beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeEach, expect, mock, test } from "bun:test";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import SuperJSON from "superjson";
 import { z } from "zod";
 
 type Input = {
@@ -26,26 +27,22 @@ mock.module("../../define-tool", () => ({
 		definition = value;
 	},
 }));
-const realHostServiceClient = await import("../../host-service-client");
-mock.module("../../host-service-client", () => ({
-	...realHostServiceClient,
-	hostServiceCall: async (
-		_ctx: unknown,
-		procedure: string,
-		_kind: string,
-		input: unknown,
-	) => {
-		request = { procedure, input };
-		return {};
+
+const relay = Bun.serve({
+	port: 0,
+	async fetch(incoming) {
+		const serialized = (await incoming.json()) as Parameters<
+			typeof SuperJSON.deserialize
+		>[0];
+		request = {
+			procedure: new URL(incoming.url).pathname.split("/trpc/")[1] ?? "",
+			input: SuperJSON.deserialize(serialized),
+		};
+		return Response.json({ result: { data: SuperJSON.serialize({}) } });
 	},
-}));
-const realCaller = await import("../../caller");
-mock.module("../../caller", () => ({
-	...realCaller,
-	createMcpCaller: () => {
-		throw new Error("Unexpected cloud request");
-	},
-}));
+});
+afterAll(() => relay.stop());
+
 const { register } = await import("./create");
 register(testServer);
 const input: Input = {
@@ -54,19 +51,24 @@ const input: Input = {
 	name: "local",
 	checkout: "local",
 };
+const context = {
+	relayUrl: `http://127.0.0.1:${relay.port}`,
+	organizationId: "org",
+	bearerToken: "jwt",
+};
 beforeEach(() => {
 	request = undefined;
 });
 test("exposes local checkout and uses a procedure older hosts cannot silently reinterpret", async () => {
 	const parsed = z.object(definition.inputSchema).parse(input) as Input;
-	await definition.handler(parsed, {});
+	await definition.handler(parsed, context);
 	expect(request?.procedure).toBe("workspaces.createLocal");
 	expect(request?.input).toMatchObject({ checkout: "local" });
 });
 test("keeps ordinary worktrees on the existing endpoint", async () => {
 	await definition.handler(
 		{ ...input, checkout: undefined, branch: "feature" },
-		{},
+		context,
 	);
 	expect(request?.procedure).toBe("workspaces.create");
 });
@@ -78,14 +80,14 @@ test.each([
 	await expect(
 		definition.handler(
 			{ ...input, [field]: field === "pr" ? 12 : "feature" },
-			{},
+			context,
 		),
 	).rejects.toThrow("cannot be combined");
 	expect(request).toBeUndefined();
 });
 test("rejects checkout on sessions", async () => {
 	await expect(
-		definition.handler({ ...input, projectId: undefined }, {}),
+		definition.handler({ ...input, projectId: undefined }, context),
 	).rejects.toThrow("requires");
 	expect(request).toBeUndefined();
 });

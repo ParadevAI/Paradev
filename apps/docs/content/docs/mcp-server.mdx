@@ -307,6 +307,15 @@ API keys grant full access to your organization. Never commit them. Use environm
 | `agents_list` | List agents configured on a host |
 | `agents_create` | Create (launch) an agent session with optional per-launch model and effort overrides |
 
+### Attachments
+
+Upload an attachment before passing its returned `attachmentId` to `agents_create` or `workspaces_create`. Attachments belong to one host, accept up to 25 MiB of decoded base64 bytes, and persist until deleted.
+
+| Tool | Description |
+|------|-------------|
+| `attachments_upload` | Upload base64-encoded bytes to a host and return an attachment ID |
+| `attachments_delete` | Delete a host attachment when it is no longer needed (idempotent) |
+
 ### Terminals
 
 | Tool | Description |
