@@ -133,6 +133,10 @@ paradev ws archive --local WORKSPACE_ID
 In order: an isolated workspace with an agent already working in it, another agent in an existing
 workspace, what's running, what an agent is doing right now, and cleanup when you're done.
 
+New workspaces belong in this workspace's project: `paradev ws get --local --json | jq -r .projectId`
+gives its id, and `ws create --local` defaults to it when `--project` is omitted. `--session` makes
+a project-less scratch folder outside every project; use it only when the user asks for one.
+
 Those agents run in terminals. A user who asks for a new *session* or a *chat* means a chat agent
 session, which is a different namespace: use `paradev sessions`, not `agents create` or
 `terminals`. `terminals read` cannot read a chat session; prompt one with `sessions send`.
