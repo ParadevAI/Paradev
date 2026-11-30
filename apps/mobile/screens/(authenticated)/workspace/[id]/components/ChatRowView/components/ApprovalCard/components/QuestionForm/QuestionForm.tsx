@@ -38,7 +38,6 @@ export function QuestionForm({
 	const { values, setValues, pageIndex, setPageIndex } = useQuestionDraft(
 		sessionId,
 		approval.id,
-		approval.status === "pending",
 	);
 	const [sending, setSending] = useState(false);
 	const index = Math.min(pageIndex, Math.max(pages.length - 1, 0));

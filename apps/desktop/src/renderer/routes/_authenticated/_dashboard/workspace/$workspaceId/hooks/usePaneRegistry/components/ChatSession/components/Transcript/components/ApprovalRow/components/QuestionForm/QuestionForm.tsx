@@ -48,7 +48,6 @@ export function QuestionForm({
 	const { values, setValues, pageIndex, setPageIndex } = useQuestionDraft(
 		sessionId,
 		item.id,
-		pending,
 	);
 	const cardRef = useRef<HTMLFieldSetElement>(null);
 	const index = Math.min(pageIndex, Math.max(pages.length - 1, 0));

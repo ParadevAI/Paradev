@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import type { FormValues } from "../../core";
 import {
-	clearQuestionDraft,
 	type QuestionDraft,
 	questionDraft,
 	saveQuestionDraft,
@@ -17,7 +16,6 @@ const EMPTY_DRAFT: QuestionDraft = { values: {}, pageIndex: 0 };
 export function useQuestionDraft(
 	sessionId: string | undefined,
 	itemId: string,
-	pending: boolean,
 ) {
 	const [local, setLocal] = useState(EMPTY_DRAFT);
 	const stored = useSyncExternalStore(subscribeQuestionDrafts, () =>
@@ -50,10 +48,6 @@ export function useQuestionDraft(
 		(pageIndex: number) => update((current) => ({ ...current, pageIndex })),
 		[update],
 	);
-
-	useEffect(() => {
-		if (!pending && sessionId) clearQuestionDraft(sessionId, itemId);
-	}, [sessionId, itemId, pending]);
 
 	return {
 		values: draft.values,

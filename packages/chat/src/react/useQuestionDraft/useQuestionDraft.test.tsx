@@ -1,18 +1,15 @@
 import { afterEach, expect, test } from "bun:test";
 import { registerDom } from "../../testing/registerDom";
 import { useQuestionDraft } from "./useQuestionDraft";
-import { forgetQuestionDrafts, questionDraft } from "./utils/questionDrafts";
+import { forgetQuestionDrafts } from "./utils/questionDrafts";
 
 registerDom();
 const { act, cleanup, renderHook } = await import("@testing-library/react");
 
 afterEach(cleanup);
 
-function renderDraft(sessionId: string | undefined, pending = true) {
-	return renderHook(
-		({ pending }) => useQuestionDraft(sessionId, "question", pending),
-		{ initialProps: { pending } },
-	);
+function renderDraft(sessionId: string | undefined) {
+	return renderHook(() => useQuestionDraft(sessionId, "question"));
 }
 
 test("keeps answers and page per session when the card mounts again", () => {
@@ -29,15 +26,6 @@ test("keeps answers and page per session when the card mounts again", () => {
 	expect(again.values).toEqual({ color: "red" });
 	expect(again.pageIndex).toBe(1);
 	act(() => forgetQuestionDrafts("remount-a"));
-});
-
-test("drops the draft once the question is no longer pending", () => {
-	const view = renderDraft("resolved");
-	act(() => {
-		view.result.current.setValues(() => ({ color: "red" }));
-	});
-	view.rerender({ pending: false });
-	expect(questionDraft("resolved", "question")).toBeUndefined();
 });
 
 test("keeps answers local when there is no session", () => {

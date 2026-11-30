@@ -44,13 +44,6 @@ export function saveQuestionDraft(
 	notify();
 }
 
-export function clearQuestionDraft(sessionId: string, itemId: string): void {
-	const items = drafts.get(sessionId);
-	if (!items?.delete(itemId)) return;
-	if (items.size === 0) drafts.delete(sessionId);
-	notify();
-}
-
 export function forgetQuestionDrafts(sessionId: string): void {
 	if (drafts.delete(sessionId)) notify();
 }

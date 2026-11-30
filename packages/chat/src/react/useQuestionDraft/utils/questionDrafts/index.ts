@@ -1,5 +1,4 @@
 export {
-	clearQuestionDraft,
 	forgetQuestionDrafts,
 	type QuestionDraft,
 	questionDraft,

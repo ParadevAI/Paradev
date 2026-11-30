@@ -1,8 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
-import { clearQuestionDraft } from "@superset/chat/react";
 import { ShieldQuestion } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -62,13 +61,8 @@ export function ApprovalCard({
 }) {
 	const [sending, setSending] = useState(false);
 	const [expanded, setExpanded] = useState(false);
-	const pending = approval.status === "pending";
 
-	useEffect(() => {
-		if (!pending && sessionId) clearQuestionDraft(sessionId, approval.id);
-	}, [sessionId, approval.id, pending]);
-
-	if (!pending) {
+	if (approval.status !== "pending") {
 		return (
 			<View className="flex-row items-center gap-1.5">
 				<Icon as={ShieldQuestion} className="text-muted-foreground size-3" />
