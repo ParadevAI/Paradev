@@ -250,7 +250,9 @@ describe("purgeAccount", () => {
 			(entry) => entry.table === "connections",
 		);
 		expect(connectionDeletes).toHaveLength(1);
-		expect(connectionDeletes[0]?.sql).toContain('"owner_kind" = $2');
+		expect(connectionDeletes[0]?.sql).toBe(
+			'("connections"."connected_by_user_id" = $1 and "connections"."owner_kind" = $2)',
+		);
 		expect(connectionDeletes[0]?.params).toEqual([USER_ID, "user"]);
 	});
 
