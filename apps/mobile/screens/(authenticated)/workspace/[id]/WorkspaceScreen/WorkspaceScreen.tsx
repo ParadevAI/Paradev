@@ -106,6 +106,10 @@ import { useStoredChatSnapshot } from "../hooks/useStoredChatSnapshot";
 import { useWorkspaceHeaderActions } from "../hooks/useWorkspaceHeaderActions";
 import { useWorkspacePullRequests } from "../hooks/useWorkspacePullRequest";
 import { useActiveChat } from "../stores/activeChatStore";
+import {
+	NO_PENDING_PROMPTS,
+	usePendingPromptsStore,
+} from "../stores/pendingPromptsStore";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
 import { orderTerminalRows } from "../utils/orderTerminalRows";
 import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
@@ -236,7 +240,7 @@ export function WorkspaceScreen() {
 		if (!tabsHydrated) return null;
 		const candidates = [pickedTerminalId, params.tab, rememberedTerminalId];
 		// An unanswered or failed list says nothing about whether it is gone.
-		if (!terminalsReady || terminalsFailed) {
+		if (!terminalsReady || terminalsFailed || (cloud && !host)) {
 			return candidates.find((candidate) => !!candidate) ?? null;
 		}
 		for (const candidate of candidates) {
@@ -249,6 +253,8 @@ export function WorkspaceScreen() {
 		tabsHydrated,
 		terminalsReady,
 		terminalsFailed,
+		cloud,
+		host,
 		pickedTerminalId,
 		params.tab,
 		rememberedTerminalId,
@@ -513,7 +519,8 @@ export function WorkspaceScreen() {
 	);
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
-	const sessionsUnknown = !terminalsReady || terminalsFailed;
+	const sessionsUnknown =
+		!terminalsReady || terminalsFailed || (cloud !== null && isResolving);
 	const storedChat = useStoredChatSnapshot({
 		workspaceId: cloud ? (id ?? null) : null,
 		sessionId: activeTerminalId,
@@ -521,13 +528,34 @@ export function WorkspaceScreen() {
 	});
 	const storedChatFits =
 		sessionsUnknown &&
-		hostUrl !== null &&
 		!activeIsChat &&
 		!hostCompatibility.incompatible &&
 		!(cloud && sandboxRefusal);
 	const showStoredChat = storedChatFits && storedChat.snapshot !== null;
-	const awaitingStoredChat = storedChatFits && storedChat.loading;
+	const awaitingStoredChat =
+		storedChatFits && host !== null && storedChat.loading;
 	const chatShown = activeIsChat || showStoredChat;
+	useEffect(() => {
+		if (
+			tabsHydrated &&
+			showStoredChat &&
+			!activeTerminalId &&
+			storedChat.sessionId
+		) {
+			setPickedTerminalId(storedChat.sessionId);
+		}
+	}, [tabsHydrated, showStoredChat, activeTerminalId, storedChat.sessionId]);
+	const pendingPrompts = usePendingPromptsStore((state) =>
+		activeTerminalId
+			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
+			: NO_PENDING_PROMPTS,
+	);
+	const clearPendingPrompts = useCallback(() => {
+		if (activeTerminalId) {
+			usePendingPromptsStore.getState().clear(activeTerminalId);
+		}
+	}, [activeTerminalId]);
+	const [storedChatOf, setStoredChatOf] = useState<Record<string, string>>({});
 	const { running: chatRunning, stop: stopChat } = useActiveChat(
 		activeIsChat ? activeTerminalId : null,
 	);
@@ -583,6 +611,7 @@ export function WorkspaceScreen() {
 		if (!hostUrl || !id || resumingChatRef.current === activeRow.terminalId)
 			return;
 		resumingChatRef.current = activeRow.terminalId;
+		const replacedId = activeRow.terminalId;
 		resumeChat({
 			transport: getChatTransport(hostUrl),
 			workspaceId: id,
@@ -593,7 +622,14 @@ export function WorkspaceScreen() {
 			},
 			commandId: randomUUID(),
 		})
-			.then(openSession)
+			.then((sessionId) => {
+				setStoredChatOf((current) => ({
+					...current,
+					[sessionId]: current[replacedId] ?? replacedId,
+				}));
+				usePendingPromptsStore.getState().move(replacedId, sessionId);
+				openSession(sessionId);
+			})
 			.catch((error: unknown) =>
 				Alert.alert(
 					t({ message: "Could not resume the chat" }),
@@ -828,10 +864,18 @@ export function WorkspaceScreen() {
 	// only when the running program actually has that mode on.
 	const handleSubmit = useCallback(
 		async (text: string, attachments: PromptInputAttachmentItem[] = []) => {
+			if (showStoredChat && activeTerminalId) {
+				if (!text.trim()) return;
+				usePendingPromptsStore
+					.getState()
+					.queue(activeTerminalId, [{ type: "text", text }]);
+				composerRef.current?.blur();
+				return;
+			}
 			if (!hostUrl || !activeTerminalId || !id) {
 				throw new Error("Terminal is not connected");
 			}
-			if (chatShown) {
+			if (activeIsChat) {
 				if (!chatRef.current) throw new Error("Chat is not connected");
 				const host = getHostServiceClientByUrl(hostUrl);
 				const home = cloud ? "cloud" : "host";
@@ -873,7 +917,15 @@ export function WorkspaceScreen() {
 				text,
 			});
 		},
-		[hostUrl, activeTerminalId, id, chatShown, cloud, hostVersion],
+		[
+			hostUrl,
+			activeTerminalId,
+			id,
+			showStoredChat,
+			activeIsChat,
+			cloud,
+			hostVersion,
+		],
 	);
 
 	const handleQuickKey = useCallback(
@@ -924,7 +976,7 @@ export function WorkspaceScreen() {
 	const voiceActive = useVoiceActive();
 	const showComposer =
 		activeTerminalId !== null &&
-		host !== null &&
+		(host !== null || showStoredChat) &&
 		!hostCompatibility.incompatible;
 
 	// The host resolves its own worktree; a path here is only the signal that
@@ -1149,14 +1201,14 @@ export function WorkspaceScreen() {
 				</HeaderToolbar>
 			) : null}
 
-			{banner && activeTerminalId && !chatShown ? (
+			{banner && activeTerminalId && host && !chatShown ? (
 				<View className="bg-muted px-3 py-1.5">
 					<Text className="text-muted-foreground text-center text-xs">
 						{banner}
 					</Text>
 				</View>
 			) : null}
-			{connectionState === "error" && activeTerminalId && !chatShown ? (
+			{connectionState === "error" && activeTerminalId && host && !chatShown ? (
 				<View className="bg-muted flex-row items-center justify-center gap-3 px-3 py-1.5">
 					<Text className="text-muted-foreground text-xs">
 						<Trans>Connection failed.</Trans>
@@ -1200,10 +1252,14 @@ export function WorkspaceScreen() {
 					/>
 				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
 					<ChatSessionView
+						holdPendingPrompts={activeRow?.chat?.live === false}
 						host={host}
 						hostUrl={hostUrl}
 						key={activeTerminalId}
 						onOpenSession={openSession}
+						onPendingPromptsSent={clearPendingPrompts}
+						pendingPrompts={pendingPrompts}
+						storedSessionId={storedChatOf[activeTerminalId] ?? activeTerminalId}
 						onOpenPullRequests={openPullRequests}
 						onTap={dismissComposer}
 						pullRequestChip={chatPullRequestChip}
@@ -1211,23 +1267,24 @@ export function WorkspaceScreen() {
 						sessionId={activeTerminalId}
 						workspaceId={id}
 					/>
-				) : showStoredChat &&
-					storedChat.snapshot &&
-					activeTerminalId &&
-					hostUrl &&
-					id ? (
+				) : showStoredChat && storedChat.snapshot && activeTerminalId && id ? (
 					<StoredChatView
-						hostUrl={hostUrl}
+						hostUrl={hostUrl ?? undefined}
 						key={activeTerminalId}
 						onRetry={() => {
 							retrySandbox();
 							invalidateTerminals();
 						}}
 						onTap={dismissComposer}
+						pendingPrompts={pendingPrompts}
 						sessionId={activeTerminalId}
 						snapshot={storedChat.snapshot}
 						status={
-							sandboxWaking ? "waking" : terminalsFailed ? "reconnecting" : null
+							sandboxUnreachable || (!sandboxWaking && terminalsFailed)
+								? "reconnecting"
+								: sandboxWaking
+									? "waking"
+									: null
 						}
 						workspaceId={id}
 					/>

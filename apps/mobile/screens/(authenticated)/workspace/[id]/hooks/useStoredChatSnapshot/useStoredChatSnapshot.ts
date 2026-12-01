@@ -7,14 +7,16 @@ const STORED_EVENTS = 500;
 const STALE_MS = 60_000;
 
 export interface StoredChat {
+	sessionId: string | null;
 	snapshot: SessionSnapshot | null;
 	loading: boolean;
 }
 
 /**
  * Only a chat the API lists for the workspace is asked for: any other id is a
- * terminal, which `chatHistory.events` refuses. With `fetch` off it reads
- * only what an earlier call left in the cache.
+ * terminal, which `chatHistory.events` refuses. A null `sessionId` takes the
+ * newest listed chat. With `fetch` off it reads only what an earlier call left
+ * in the cache.
  */
 export function useStoredChatSnapshot({
 	workspaceId,
@@ -35,10 +37,11 @@ export function useStoredChatSnapshot({
 		staleTime: STALE_MS,
 		retry: false,
 	});
-	const storedId =
-		sessionId && chats.data?.some((chat) => chat.id === sessionId)
+	const storedId = sessionId
+		? chats.data?.some((chat) => chat.id === sessionId)
 			? sessionId
-			: null;
+			: null
+		: (chats.data?.[0]?.id ?? null);
 	const snapshot = useQuery({
 		queryKey: ["cloud", "chatHistory", "snapshot", storedId],
 		queryFn: async () => {
@@ -54,6 +57,7 @@ export function useStoredChatSnapshot({
 		retry: false,
 	});
 	return {
+		sessionId: storedId,
 		snapshot: storedId ? (snapshot.data ?? null) : null,
 		loading: chats.isLoading || (storedId !== null && snapshot.isLoading),
 	};

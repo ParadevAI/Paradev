@@ -1,8 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import { approvalAsker, type SessionSnapshot } from "@superset/chat/core";
+import type { UserContent } from "@superset/chat/protocol";
 import { ItemBodiesProvider } from "@superset/chat/react";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { useColumnInset } from "@/lib/layout";
@@ -12,12 +13,12 @@ import {
 	useChatTranscript,
 } from "../../../hooks/useChatTranscript";
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
+import { pendingOutbox } from "../../../utils/pendingOutbox";
 import { ConnectionPill } from "./components/ConnectionPill";
 import { useCountdown } from "./hooks/useCountdown";
 
 const PILL_SPACE = 46;
 const WAKE_UP_ESTIMATE_SECONDS = 30;
-const NO_OUTBOX: never[] = [];
 const ignore = () => {};
 const answerLater = () => Promise.resolve();
 
@@ -26,14 +27,16 @@ export function StoredChatView({
 	workspaceId,
 	hostUrl,
 	snapshot,
+	pendingPrompts,
 	status,
 	onRetry,
 	onTap,
 }: {
 	sessionId: string;
 	workspaceId: string;
-	hostUrl: string;
+	hostUrl: string | undefined;
 	snapshot: SessionSnapshot;
+	pendingPrompts: UserContent[][];
 	status: "waking" | "reconnecting" | null;
 	onRetry: () => void;
 	onTap?: () => void;
@@ -42,9 +45,10 @@ export function StoredChatView({
 	const headerHeight = useHeaderHeight();
 	const columnInset = useColumnInset(16);
 	const tapHandlers = useTapHandlers(onTap);
+	const outbox = useMemo(() => pendingOutbox(pendingPrompts), [pendingPrompts]);
 	const { textRows, positions, replyEnds, openActivity } = useChatTranscript(
 		snapshot,
-		NO_OUTBOX,
+		outbox,
 		workspaceId,
 	);
 	const harness = snapshot.session?.harness;

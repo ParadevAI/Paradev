@@ -11,6 +11,7 @@ import {
 	ItemBodiesProvider,
 	useApprovals,
 	useChatSession,
+	usePendingPrompts,
 	useStoredHistory,
 } from "@superset/chat/react";
 import { randomUUID } from "expo-crypto";
@@ -44,6 +45,7 @@ import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
 import { useStoredChatSnapshot } from "../../hooks/useStoredChatSnapshot";
 import { useTapHandlers } from "../../hooks/useTapHandlers";
 import { useActiveChatStore } from "../../stores/activeChatStore";
+import { pendingOutbox } from "../../utils/pendingOutbox";
 import {
 	PULL_REQUEST_STATUS,
 	type PullRequestStatus,
@@ -66,6 +68,11 @@ export interface ChatSessionViewHandle {
 
 interface ChatSessionViewProps {
 	sessionId: string;
+	/** The chat whose stored copy shows until this one loads: a resumed chat's is the chat it replaced. */
+	storedSessionId: string;
+	pendingPrompts: UserContent[][];
+	holdPendingPrompts: boolean;
+	onPendingPromptsSent: () => void;
 	workspaceId: string;
 	host: ChatHost;
 	hostUrl: string;
@@ -91,6 +98,10 @@ export const ChatSessionView = forwardRef<
 >(function ChatSessionView(
 	{
 		sessionId,
+		storedSessionId,
+		pendingPrompts,
+		holdPendingPrompts,
+		onPendingPromptsSent,
 		workspaceId,
 		host,
 		hostUrl,
@@ -117,13 +128,27 @@ export const ChatSessionView = forwardRef<
 	const chat = useChatSession({ client });
 	const stored = useStoredChatSnapshot({
 		workspaceId,
-		sessionId,
+		sessionId: storedSessionId,
 		fetch: false,
 	});
 	const shown = useStoredHistory(stored.snapshot, chat.snapshot);
+	usePendingPrompts({
+		held: holdPendingPrompts,
+		onSent: onPendingPromptsSent,
+		prompts: pendingPrompts,
+		ready: chat.status === "ready",
+		sendPrompt: chat.sendPrompt,
+	});
+	const outbox = useMemo(
+		() =>
+			pendingPrompts.length === 0
+				? chat.outbox
+				: [...chat.outbox, ...pendingOutbox(pendingPrompts)],
+		[chat.outbox, pendingPrompts],
+	);
 	const { textRows, positions, replyEnds, openActivity } = useChatTranscript(
 		shown,
-		chat.outbox,
+		outbox,
 		workspaceId,
 	);
 	const [dockHeight, setDockHeight] = useState(0);
