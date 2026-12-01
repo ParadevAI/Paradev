@@ -4,6 +4,21 @@ Paradev (formerly Superset) runs coding agents in parallel, each in its own work
 plugin lets Claude drive Paradev for you: create workspaces, start and monitor agents, manage
 tasks, schedule automations, publish pages, and lay out panes in the desktop app.
 
+The source is [`plugins/paradev`](https://github.com/paradevai/paradev/tree/main/plugins/paradev)
+in paradevai/paradev. [paradevai/skills](https://github.com/paradevai/skills) is a generated copy,
+so send changes to paradevai/paradev.
+
+## Install
+
+The Paradev desktop app installs these skills for every agent it runs. To install them yourself:
+
+- **Claude Code:** run `/plugin marketplace add paradevai/skills`, then
+  `/plugin install paradev@paradev`. The skills answer to `paradev:<skill>`. Do not also
+  install it when you use the desktop app: Claude Code then loads this copy and skips the app's.
+  If you installed `superset@superset` before, keep one of the two, not both.
+- **Other agents** (Codex, Cursor, Gemini CLI, and others): run
+  `npx skills add https://paradev.com`. The skills install as `paradev-<name>`.
+
 ## Sign in
 
 The skills need the `paradev` CLI on your `PATH`. `superset` is an alias for the same binary.
@@ -40,7 +55,7 @@ the key in the Paradev web app.
 
 ## How the skills work
 
-Every skill and the `superset-automation` command runs the local `paradev` CLI through Bash. None
+Every skill and the `paradev-automation` command runs the local `paradev` CLI through Bash. None
 of them call the Paradev MCP server directly. That server is a separate way to connect an MCP
 client to the same account; see [paradev.com/mcp-install](https://paradev.com/mcp-install).
 

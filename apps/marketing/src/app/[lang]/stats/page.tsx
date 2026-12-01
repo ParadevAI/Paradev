@@ -7,7 +7,11 @@ import { connection } from "next/server";
 import { LeaderboardBackLink } from "@/app/[lang]/components/LeaderboardBackLink";
 import { LeaderboardHeader } from "@/app/[lang]/components/LeaderboardHeader";
 import { LeaderboardLayout } from "@/app/[lang]/components/LeaderboardLayout";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { fetchStats } from "@/app/[lang]/utils/fetchLeaderboard";
 import { formatDayRange } from "@/app/[lang]/utils/formatUsage";
 import { initServerI18n } from "@/app/i18n-server";
@@ -32,12 +36,12 @@ export async function generateMetadata(): Promise<Metadata> {
 		title,
 		description,
 		alternates: localizedAlternates(lang, "/stats"),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: `${title} | ${BRAND.NAME}`,
 			description,
 			url: localeUrl(lang, "/stats"),
 			images: ["/og-image.png"],
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: `${title} | ${BRAND.NAME}`,

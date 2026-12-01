@@ -14,6 +14,7 @@ import {
 	disposeSessionsByWorktreePath,
 	getPendingTerminalWorkspaceId,
 	listLiveTerminalSessions,
+	listSavedTerminalNames,
 	parseThemeType,
 	renameTerminalSession,
 	sessionHasRunningProcess,
@@ -148,6 +149,9 @@ export const terminalRouter = router({
 		)
 		.query(async ({ ctx, input }) => ({
 			sessions: await listLiveTerminalSessions(ctx.db, {
+				workspaceId: input?.workspaceId,
+			}),
+			savedNames: listSavedTerminalNames(ctx.db, {
 				workspaceId: input?.workspaceId,
 			}),
 		})),

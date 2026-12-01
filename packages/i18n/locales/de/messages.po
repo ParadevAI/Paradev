@@ -4157,9 +4157,6 @@ msgstr "Pfade aus Remote-Arbeitsbereichen lassen sich nicht im Finder öffnen"
 msgid "Can't reach the host"
 msgstr "Host nicht erreichbar"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "Der Host dieses Arbeitsbereichs ist nicht erreichbar. Neuer Versuch…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Rückgängig machen geht nicht, während ein Chat in diesem Arbeitsbereich arbeitet."
 
@@ -6605,6 +6602,9 @@ msgstr "Chat konnte nicht gestoppt werden"
 msgid "Couldn't switch to #{number}"
 msgstr "Konnte nicht zu #{number} wechseln"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Tab-Name konnte nicht mit anderen Geräten synchronisiert werden"
+
 msgid "Couldn't take a screenshot"
 msgstr "Screenshot konnte nicht erstellt werden"
 
@@ -7142,6 +7142,9 @@ msgstr "Mit Produktions-Stacktraces debuggen"
 
 msgid "Decline"
 msgstr "Ablehnen"
+
+msgid "Declined"
+msgstr "Abgelehnt"
 
 msgid "default"
 msgstr "Standard"
@@ -10812,6 +10815,9 @@ msgstr "Desktop-App installieren"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Installiere die Paradev-GitHub-App in jeder GitHub-Organisation oder jedem Konto, dessen Repositories du verbinden willst."
 
+msgid "Install them in any coding agent:"
+msgstr "Installiere sie in jedem Coding-Agenten:"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "MCP-Server an einem Ort installieren, autorisieren und über alle Arbeitsbereiche hinweg zuweisen — mit zentralem OAuth."
 
@@ -14469,6 +14475,9 @@ msgstr "Trotzdem öffnen"
 msgid "Open as comment pane"
 msgstr "Als Kommentarbereich öffnen"
 
+msgid "Open automation"
+msgstr "Automatisierung öffnen"
+
 msgid "Open billing"
 msgstr "Abrechnung öffnen"
 
@@ -14847,6 +14856,9 @@ msgstr "die Aufgabe in einem Arbeitsbereich öffnen"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Den Arbeitsbereich in der im Menü „Öffnen in“ gewählten App öffnen (VS Code, Cursor usw.)"
+
+msgid "Open this link?"
+msgstr "Diesen Link öffnen?"
 
 msgid "Open this run's workspace"
 msgstr "Arbeitsbereich dieser Ausführung öffnen"
@@ -23570,6 +23582,9 @@ msgstr "Arbeitsbereich-Aktionen"
 
 msgid "Workspace activity"
 msgstr "Arbeitsbereichsaktivität"
+
+msgid "Workspace activity actions"
+msgstr "Aktionen für Arbeitsbereichsaktivität"
 
 msgid "Workspace agents"
 msgstr "Arbeitsbereich-Agenten"

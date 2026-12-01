@@ -4157,9 +4157,6 @@ msgstr "Cesty vzdáleného pracovního prostoru nejde otevřít ve Finderu"
 msgid "Can't reach the host"
 msgstr "Host není dostupný"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "Nelze se spojit s hostitelem tohoto pracovního prostoru. Zkouším znovu…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Nelze vrátit, dokud v tomto pracovním prostoru pracuje chat."
 
@@ -6605,6 +6602,9 @@ msgstr "Chat se nepodařilo zastavit"
 msgid "Couldn't switch to #{number}"
 msgstr "Nepodařilo se přepnout na #{number}"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Název karty se nepodařilo synchronizovat s ostatními zařízeními"
+
 msgid "Couldn't take a screenshot"
 msgstr "Snímek obrazovky se nepodařilo pořídit"
 
@@ -7142,6 +7142,9 @@ msgstr "Ladění s produkčními stack trace"
 
 msgid "Decline"
 msgstr "Odmítnout"
+
+msgid "Declined"
+msgstr "Odmítnuto"
 
 msgid "default"
 msgstr "výchozí"
@@ -10812,6 +10815,9 @@ msgstr "Nainstalujte desktopovou aplikaci"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Nainstalujte aplikaci Paradev GitHub App do každé organizace nebo účtu GitHub, jejichž repozitáře chcete připojit."
 
+msgid "Install them in any coding agent:"
+msgstr "Nainstalujte je do libovolného programovacího agenta:"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Instalujte, autorizujte a omezujte MCP servery napříč všemi pracovními prostory z jednoho místa, s centrálním OAuth."
 
@@ -14469,6 +14475,9 @@ msgstr "Přesto otevřít"
 msgid "Open as comment pane"
 msgstr "Otevřít jako panel komentářů"
 
+msgid "Open automation"
+msgstr "Otevřít automatizaci"
+
 msgid "Open billing"
 msgstr "Otevřít fakturaci"
 
@@ -14847,6 +14856,9 @@ msgstr "otevřít úkol v pracovním prostoru"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Otevřít pracovní prostor v aplikaci vybrané v nabídce „Otevřít v“ (VS Code, Cursor atd.)"
+
+msgid "Open this link?"
+msgstr "Otevřít tento odkaz?"
 
 msgid "Open this run's workspace"
 msgstr "Otevřít pracovní prostor tohoto běhu"
@@ -23570,6 +23582,9 @@ msgstr "Akce pracovního prostoru"
 
 msgid "Workspace activity"
 msgstr "Aktivita pracovního prostoru"
+
+msgid "Workspace activity actions"
+msgstr "Akce aktivity pracovního prostoru"
 
 msgid "Workspace agents"
 msgstr "Agenti pracovního prostoru"

@@ -49,7 +49,7 @@ function seedBundledPlugin(): void {
 	mkdirSync(path.join(BUNDLED_PLUGIN, ".claude-plugin"), { recursive: true });
 	writeFileSync(
 		path.join(BUNDLED_PLUGIN, ".claude-plugin", "plugin.json"),
-		JSON.stringify({ name: "superset", version: "0.3.0" }),
+		JSON.stringify({ name: "paradev", version: "0.3.0" }),
 	);
 	for (const name of ["feedback", "10x", "orchestrate"]) {
 		const dir = path.join(BUNDLED_PLUGIN, "skills", name);
@@ -670,26 +670,5 @@ describe("createManagedSkills paradev names for other agents", () => {
 			readFileSync(path.join(commandsDir, "feedback.md"), "utf-8"),
 		).toContain(MANAGED_SKILL_MARKER);
 		expect(existsSync(path.join(legacyCommandsDir, "feedback.md"))).toBe(false);
-	});
-});
-
-describe("createManagedSkills renamed command", () => {
-	it("names superset-automation paradev-automation under paradev:", async () => {
-		const commands = path.join(BUNDLED_PLUGIN, "commands");
-		mkdirSync(commands, { recursive: true });
-		writeFileSync(
-			path.join(commands, "superset-automation.md"),
-			"---\ndescription: manage an automation\n---\n\nbody\n",
-		);
-
-		await run();
-
-		expect(
-			existsSync(path.join(claudePlugin, "commands", "paradev-automation.md")),
-		).toBe(true);
-		expect(
-			existsSync(path.join(claudePlugin, "commands", "superset-automation.md")),
-		).toBe(false);
-		expect(existsSync(legacyClaudePlugin)).toBe(false);
 	});
 });

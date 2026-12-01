@@ -23,22 +23,6 @@ export function englishText(descriptor: MessageDescriptor): string {
 	return getI18nInstance()._(descriptor);
 }
 
-export function stripMdxSyntax(content: string): string {
-	return (
-		content
-			// Remove import statements
-			.replace(/^import\s+.*$/gm, "")
-			// Remove MDX comments
-			.replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
-			// Remove JSX component tags (e.g. <Video ... />, <Component>...</Component>)
-			.replace(/<[A-Z]\w*\b[^>]*\/>/g, "")
-			.replace(/<[A-Z]\w*\b[^>]*>[\s\S]*?<\/[A-Z]\w*>/g, "")
-			// Clean up excessive blank lines
-			.replace(/\n{3,}/g, "\n\n")
-			.trim()
-	);
-}
-
 export { PRODUCT_SUMMARY } from "./product-facts";
 
 // Canonical company/product facts for agents researching Superset. LLMs have
@@ -121,7 +105,7 @@ export function buildDeveloperResourcesSection(): string[] {
 		`- [OAuth protected resource metadata](${API_URL}/.well-known/oauth-protected-resource): RFC 9728`,
 		`- [OAuth authorization server metadata](${API_URL}/.well-known/oauth-authorization-server): RFC 8414`,
 		`- [Web Bot Auth key directory](${baseUrl}/.well-known/http-message-signatures-directory): Ed25519 keys ${BRAND.NAME}-operated agents sign requests with (RFC 9421)`,
-		`- [Agent skills](https://github.com/paradevai/skills): official skills for the CLI and MCP server; install with \`npx skills add paradevai/skills\``,
+		`- [Agent skills](${baseUrl}/skills): official skills for the CLI and MCP server; install with \`npx skills add ${baseUrl}\``,
 		`- [CLI](${docsUrl}/cli/getting-started): \`brew install paradevai/tap/superset\` (Homebrew tap: https://github.com/paradevai/homebrew-tap) or \`curl -fsSL ${CANONICAL_URLS.MARKETING}/cli/install.sh | sh\`; reference at ${docsUrl}/cli/cli-reference`,
 		`- [TypeScript SDK](${docsUrl}/sdk/getting-started): \`npm install @superset_sh/sdk\``,
 		`- [Docs llms.txt](${docsUrl}/llms.txt): scoped context for the documentation`,
@@ -190,6 +174,11 @@ export const MARKDOWN_HEADERS = {
 	"Content-Type": "text/markdown; charset=utf-8",
 	"Cache-Control": "public, max-age=3600, s-maxage=3600",
 	Vary: "Accept",
+} as const;
+
+export const MARKDOWN_TWIN_HEADERS = {
+	...MARKDOWN_HEADERS,
+	"X-Robots-Tag": "noindex",
 } as const;
 
 // Module-evaluation time: the build for statically generated routes, the cold

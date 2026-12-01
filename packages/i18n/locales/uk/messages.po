@@ -4151,9 +4151,6 @@ msgstr "Не вдається відкрити шляхи віддаленого
 msgid "Can't reach the host"
 msgstr "Хост недоступний"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "Не вдається зв'язатися з хостом цього робочого простору. Повторна спроба…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Не можна скасувати, поки в цьому робочому просторі працює чат."
 
@@ -6599,6 +6596,9 @@ msgstr "Не вдалося зупинити чат"
 msgid "Couldn't switch to #{number}"
 msgstr "Не вдалося перемкнутися на #{number}"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Не вдалося синхронізувати назву вкладки з іншими пристроями"
+
 msgid "Couldn't take a screenshot"
 msgstr "Не вдалося зробити знімок екрана"
 
@@ -7136,6 +7136,9 @@ msgstr "Налагодження за стек-трейсами з продак�
 
 msgid "Decline"
 msgstr "Відхилити"
+
+msgid "Declined"
+msgstr "Відхилено"
 
 msgid "default"
 msgstr "за замовчуванням"
@@ -10806,6 +10809,9 @@ msgstr "Встановити десктопний застосунок"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Установіть GitHub App Paradev у кожну організацію або обліковий запис GitHub, репозиторії яких хочете під’єднати."
 
+msgid "Install them in any coding agent:"
+msgstr "Встановіть їх у будь-який кодинг-агент:"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Встановлюйте й авторизуйте MCP-сервери та обмежуйте їхній доступ у всіх робочих просторах з одного місця, із централізованим OAuth."
 
@@ -14463,6 +14469,9 @@ msgstr "Усе одно відкрити"
 msgid "Open as comment pane"
 msgstr "Відкрити як панель коментарів"
 
+msgid "Open automation"
+msgstr "Відкрити автоматизацію"
+
 msgid "Open billing"
 msgstr "Відкрити оплату"
 
@@ -14841,6 +14850,9 @@ msgstr "відкрити завдання в робочому просторі"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Відкрити робочий простір у застосунку, вибраному в меню «Відкрити в» (VS Code, Cursor тощо)"
+
+msgid "Open this link?"
+msgstr "Відкрити це посилання?"
 
 msgid "Open this run's workspace"
 msgstr "Відкрити робочий простір цього запуску"
@@ -23564,6 +23576,9 @@ msgstr "Дії з робочим простором"
 
 msgid "Workspace activity"
 msgstr "Активність робочого простору"
+
+msgid "Workspace activity actions"
+msgstr "Дії активності робочого простору"
 
 msgid "Workspace agents"
 msgstr "Агенти робочого простору"

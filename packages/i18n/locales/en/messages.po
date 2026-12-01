@@ -4157,9 +4157,6 @@ msgstr "Can't open remote workspace paths in Finder"
 msgid "Can't reach the host"
 msgstr "Can't reach the host"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "Can't reach this workspace's host. Retrying…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Can't undo while a chat in this workspace is working."
 
@@ -6605,6 +6602,9 @@ msgstr "Couldn't stop the chat"
 msgid "Couldn't switch to #{number}"
 msgstr "Couldn't switch to #{number}"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Couldn't sync the tab name to other devices"
+
 msgid "Couldn't take a screenshot"
 msgstr "Couldn't take a screenshot"
 
@@ -7142,6 +7142,9 @@ msgstr "Debug with production stack traces"
 
 msgid "Decline"
 msgstr "Decline"
+
+msgid "Declined"
+msgstr "Declined"
 
 msgid "default"
 msgstr "default"
@@ -10812,6 +10815,9 @@ msgstr "Install the desktop app"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 
+msgid "Install them in any coding agent:"
+msgstr "Install them in any coding agent:"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 
@@ -14469,6 +14475,9 @@ msgstr "Open Anyway"
 msgid "Open as comment pane"
 msgstr "Open as comment pane"
 
+msgid "Open automation"
+msgstr "Open automation"
+
 msgid "Open billing"
 msgstr "Open billing"
 
@@ -14847,6 +14856,9 @@ msgstr "open the task in a workspace"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
+
+msgid "Open this link?"
+msgstr "Open this link?"
 
 msgid "Open this run's workspace"
 msgstr "Open this run's workspace"
@@ -23570,6 +23582,9 @@ msgstr "Workspace actions"
 
 msgid "Workspace activity"
 msgstr "Workspace activity"
+
+msgid "Workspace activity actions"
+msgstr "Workspace activity actions"
 
 msgid "Workspace agents"
 msgstr "Workspace agents"

@@ -42,6 +42,7 @@ import {
 	type TerminalAgentBinding,
 } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
+import { useWorkspaceTerminalSessions } from "renderer/hooks/host-service/useWorkspaceTerminalSessions";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { getBaseName } from "renderer/lib/pathBasename";
@@ -133,6 +134,7 @@ import { openInActions } from "./utils/openInActions";
 import { pagePaneLabel } from "./utils/pagePaneLabel";
 import { pagesListPageUiId } from "./utils/pagesListPageUiId";
 import { replaceEndedTerminal } from "./utils/replaceEndedTerminal";
+import { createTerminalTitleSource } from "./utils/terminalTitleSource";
 import { waitForWorkspace } from "./utils/waitForWorkspace";
 
 function getFileName(filePath: string): string {
@@ -220,6 +222,7 @@ export function usePaneRegistry({
 	const scrollToBottomShortcut = useHotkeyDisplay("SCROLL_TO_BOTTOM").text;
 	const workspaceTrpcUtils = workspaceTrpc.useUtils();
 	const queryClient = useQueryClient();
+	useWorkspaceTerminalSessions(workspaceId, { notifyOnChangeProps: [] });
 	const { mutate: killTerminalSession, isPending: isKillingTerminalSession } =
 		workspaceTrpc.terminal.killSession.useMutation({
 			onSuccess: () => {
@@ -492,22 +495,13 @@ export function usePaneRegistry({
 						t({
 							message: "Terminal",
 						}),
-					titleSource: (pane) => {
-						const { terminalId } = pane.data as TerminalPaneData;
-						const instanceId = pane.id;
-						return {
-							subscribe: (callback) =>
-								terminalRuntimeRegistry.onTitleChange(
-									terminalId,
-									callback,
-									instanceId,
-								),
-							getSnapshot: () =>
-								terminalRuntimeRegistry
-									.getTitle(terminalId, instanceId)
-									?.trim() || undefined,
-						};
-					},
+					titleSource: (pane) =>
+						createTerminalTitleSource({
+							queryClient,
+							workspaceId,
+							terminalId: (pane.data as TerminalPaneData).terminalId,
+							instanceId: pane.id,
+						}),
 					onBeforeClose: (pane) => {
 						const { terminalId } = pane.data as TerminalPaneData;
 						return confirmCloseTerminals(

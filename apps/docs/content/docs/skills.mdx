@@ -14,13 +14,14 @@ Skills teach the coding agents you already use how to drive Paradev: orchestrate
 Otherwise, install them directly:
 
 ```bash
-npx skills add paradevai/skills
+npx skills add https://paradev.com
 ```
 
 Or, in Claude Code, via the plugin marketplace:
 
 ```text
-/plugin marketplace add paradevai/paradev
+/plugin marketplace add paradevai/skills
+/plugin install paradev@paradev
 ```
 
 ## What You Get
@@ -40,7 +41,7 @@ You usually don't invoke them; agents pick the right skill from context:
 
 To invoke one explicitly: `/paradev:feedback` in Claude Code, or `/paradev/feedback` in the in-app chat. Other agents that read skills (Codex, Kimi, Vibe, Grok) see the same skills with a `paradev-` prefix.
 
-A plugin installed from the Claude Code marketplace above is still named `superset`, so there its skills answer to `superset:` only.
+A plugin installed from the Claude Code marketplace above answers to `paradev:` too. If you also use the desktop app, you do not need it: with both, Claude Code loads the marketplace copy and skips the app's, including the skills of plugins you installed in Paradev.
 
 ## How They're Delivered
 

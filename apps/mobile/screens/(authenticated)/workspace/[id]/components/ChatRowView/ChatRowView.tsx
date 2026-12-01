@@ -26,6 +26,8 @@ import { ToolRunItem } from "./components/ToolRunItem";
 import { UserMessageBubble } from "./components/UserMessageBubble";
 
 interface ChatRowViewProps {
+	/** Absent in read-only views, where question answers stay local. */
+	sessionId?: string | undefined;
 	row: ChatRow;
 	asker?: string | undefined;
 	isLastReply: boolean;
@@ -63,6 +65,7 @@ function sameRow(a: ChatRow, b: ChatRow): boolean {
 
 export const ChatRowView = memo(
 	function ChatRowView({
+		sessionId,
 		row,
 		asker,
 		isLastReply,
@@ -169,6 +172,7 @@ export const ChatRowView = memo(
 				return (
 					<ApprovalCard
 						approval={item as ApprovalRequest}
+						sessionId={sessionId}
 						asker={asker}
 						onRespond={onRespond}
 					/>
@@ -187,6 +191,7 @@ export const ChatRowView = memo(
 		}
 	},
 	(prev, next) =>
+		prev.sessionId === next.sessionId &&
 		sameRow(prev.row, next.row) &&
 		prev.asker === next.asker &&
 		prev.isLastReply === next.isLastReply &&

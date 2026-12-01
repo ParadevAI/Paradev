@@ -618,6 +618,9 @@ jobs:
               - 'apps/relay/**'
               - 'packages/shared/src/tunnel-protocol.ts'
               - 'packages/shared/src/host-routing.ts'
+              - 'packages/shared/src/sandbox/gate.ts'
+              - 'packages/shared/src/verify-jwt.ts'
+              - 'packages/shared/src/own-domains.ts'
               - 'patches/**'
               - '.github/workflows/deploy-production.yml'
 
@@ -781,6 +784,7 @@ jobs:
               - 'packages/shared/src/usercontent/**'
               - '!packages/shared/src/usercontent/**/*.test.ts'
               - 'packages/shared/src/verify-jwt.ts'
+              - 'packages/shared/src/own-domains.ts'
               - 'patches/**'
               - '.github/workflows/deploy-production.yml'
 

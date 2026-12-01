@@ -10,7 +10,7 @@ import * as realtime from "../../lib/realtime";
 import * as sandbox from "../../lib/sandbox";
 import * as userSettings from "../../lib/user-settings";
 import * as workspaceAccess from "../../lib/workspace-access";
-import * as chatMoves from "../chat-move/utils/queueChatMove";
+import * as chatMoves from "../chat-move/utils/failChatMovesTo";
 import * as access from "./access";
 import * as activity from "./activity";
 import * as jobs from "./jobs";

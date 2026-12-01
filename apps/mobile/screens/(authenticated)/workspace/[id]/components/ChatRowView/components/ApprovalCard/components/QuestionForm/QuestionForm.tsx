@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	answerText,
-	type FormValues,
 	isInvalidNumber,
 	isPageAnswered,
 	questionPages,
@@ -11,6 +10,7 @@ import type {
 	Decision,
 	FormField,
 } from "@superset/chat/protocol";
+import { useQuestionDraft } from "@superset/chat/react";
 import { MessageCircleQuestion } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
@@ -21,11 +21,13 @@ import { AskerLabel } from "../AskerLabel";
 import { QuestionPage } from "./components/QuestionPage";
 
 export function QuestionForm({
+	sessionId,
 	approval,
 	form,
 	asker,
 	onRespond,
 }: {
+	sessionId?: string | undefined;
 	approval: ApprovalRequest;
 	form: NonNullable<ApprovalRequest["form"]>;
 	asker?: string | undefined;
@@ -33,8 +35,10 @@ export function QuestionForm({
 }) {
 	const { t } = useLingui();
 	const pages = useMemo(() => questionPages(form.fields), [form.fields]);
-	const [values, setValues] = useState<FormValues>({});
-	const [pageIndex, setPageIndex] = useState(0);
+	const { values, setValues, pageIndex, setPageIndex } = useQuestionDraft(
+		sessionId,
+		approval.id,
+	);
 	const [sending, setSending] = useState(false);
 	const index = Math.min(pageIndex, Math.max(pages.length - 1, 0));
 	const page = pages[index];

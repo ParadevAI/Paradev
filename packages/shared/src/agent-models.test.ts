@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
 	AGENT_EFFORT_SUPPORT,
 	AGENT_MODE_SUPPORT,
+	AGENT_MODEL_LISTINGS,
 	AGENT_MODEL_SUPPORT,
 	buildAgentEffortArgs,
 	buildAgentModeArgs,
@@ -150,7 +151,7 @@ describe("buildAgentModelArgs", () => {
 	});
 
 	it("passes an unlisted id to an agent that lists its own models", () => {
-		for (const presetId of ["codex", "opencode", "cursor-agent"]) {
+		for (const presetId of Object.keys(AGENT_MODEL_LISTINGS)) {
 			expect(buildAgentModelArgs(presetId, "vendor/new-model")).toEqual([
 				"--model",
 				"vendor/new-model",
@@ -480,6 +481,22 @@ describe("getAgentEfforts", () => {
 		expect(buildAgentEffortArgs("agy", "high", "claude-sonnet-4-6")).toEqual(
 			[],
 		);
+	});
+
+	it("takes the levels an agent reported for a model over the bundled table", () => {
+		const agy = [{ id: "medium", label: "Medium" }];
+		expect(getAgentEfforts("agy", "gpt-oss-120b")).toEqual([]);
+		expect(buildAgentEffortArgs("agy", "medium", "gpt-oss-120b", agy)).toEqual([
+			"--effort",
+			"medium",
+		]);
+		expect(buildAgentEffortArgs("agy", "high", "gpt-oss-120b", agy)).toEqual(
+			[],
+		);
+		const cursor = [{ id: "high", label: "High", model: "gemini-4-neon-high" }];
+		expect(
+			buildAgentModelArgs("cursor-agent", "gemini-4-neon-low", "high", cursor),
+		).toEqual(["--model", "gemini-4-neon-high"]);
 	});
 
 	it("offers Gemini 4 Carbon and Hydrogen in agy, with xhigh only on Hydrogen", () => {

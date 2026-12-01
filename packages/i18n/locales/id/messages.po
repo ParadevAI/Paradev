@@ -4157,9 +4157,6 @@ msgstr "Tidak bisa membuka path workspace jarak jauh di Finder"
 msgid "Can't reach the host"
 msgstr "Tidak dapat menjangkau host"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "Tidak dapat menjangkau host workspace ini. Mencoba lagi…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Tidak bisa dibatalkan selagi chat di workspace ini bekerja."
 
@@ -6605,6 +6602,9 @@ msgstr "Tidak dapat menghentikan obrolan"
 msgid "Couldn't switch to #{number}"
 msgstr "Gagal beralih ke #{number}"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Gagal menyinkronkan nama tab ke perangkat lain"
+
 msgid "Couldn't take a screenshot"
 msgstr "Gagal mengambil tangkapan layar"
 
@@ -7142,6 +7142,9 @@ msgstr "Debug dengan stack trace produksi"
 
 msgid "Decline"
 msgstr "Tolak"
+
+msgid "Declined"
+msgstr "Ditolak"
 
 msgid "default"
 msgstr "bawaan"
@@ -10812,6 +10815,9 @@ msgstr "Pasang aplikasi desktop"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Pasang Paradev GitHub App di setiap organisasi atau akun GitHub yang repositorinya ingin Anda hubungkan."
 
+msgid "Install them in any coding agent:"
+msgstr "Pasang di agen coding mana pun:"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Pasang, otorisasi, dan atur cakupan server MCP di semua workspace Anda dari satu tempat, dengan OAuth terpusat."
 
@@ -14469,6 +14475,9 @@ msgstr "Tetap Buka"
 msgid "Open as comment pane"
 msgstr "Buka sebagai panel komentar"
 
+msgid "Open automation"
+msgstr "Buka otomatisasi"
+
 msgid "Open billing"
 msgstr "Buka penagihan"
 
@@ -14847,6 +14856,9 @@ msgstr "membuka tugas di workspace"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Buka workspace di aplikasi yang dipilih di menu \"Buka di\" (VS Code, Cursor, dll.)"
+
+msgid "Open this link?"
+msgstr "Buka tautan ini?"
 
 msgid "Open this run's workspace"
 msgstr "Buka workspace run ini"
@@ -23570,6 +23582,9 @@ msgstr "Aksi workspace"
 
 msgid "Workspace activity"
 msgstr "Aktivitas workspace"
+
+msgid "Workspace activity actions"
+msgstr "Aksi aktivitas workspace"
 
 msgid "Workspace agents"
 msgstr "Agen workspace"

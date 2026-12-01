@@ -100,7 +100,8 @@ stub(meter, {
 	},
 });
 
-const { queueReap, reapArchivedCloudWorkspace } = await import("./reap");
+const { queueReap, reapArchivedCloudWorkspace, requeueReapDelete } =
+	await import("./reap");
 
 const archivedAt = new Date("2026-10-01T00:00:00.000Z");
 const input = {
@@ -165,6 +166,36 @@ describe("queueReap", () => {
 		failingStage = "delete";
 		await expect(queueReap(input, BOX)).rejects.toThrow("qstash down");
 		expect(queued).toEqual([]);
+	});
+});
+
+describe("requeueReapDelete", () => {
+	beforeEach(() => {
+		queued = [];
+		failingStage = null;
+	});
+
+	test("queues the delete for what is left of the grace period, and now once it is over", async () => {
+		await requeueReapDelete(
+			input,
+			archivedAt.getTime() + 1000 * SEVEN_DAYS - 90_000,
+		);
+		await requeueReapDelete(
+			input,
+			archivedAt.getTime() + 1000 * SEVEN_DAYS * 2,
+		);
+		expect(queued).toEqual([
+			{
+				path: "/api/cloud-workspaces/reap",
+				body: { ...input, stage: "delete" },
+				delaySeconds: 90,
+			},
+			{
+				path: "/api/cloud-workspaces/reap",
+				body: { ...input, stage: "delete" },
+				delaySeconds: 0,
+			},
+		]);
 	});
 });
 
