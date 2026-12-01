@@ -13,7 +13,7 @@
 	"remotes": [
 		{
 			"type": "streamable-http",
-			"url": "https://api.superset.sh/mcp"
+			"url": "https://api.paradev.com/mcp"
 		}
 	]
 }
