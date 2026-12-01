@@ -56,8 +56,10 @@ the key in the Paradev web app.
 ## How the skills work
 
 Every skill and the `paradev-automation` command runs the local `paradev` CLI through Bash. None
-of them call the Paradev MCP server directly. That server is a separate way to connect an MCP
-client to the same account; see [paradev.com/mcp-install](https://paradev.com/mcp-install).
+of them call the Paradev MCP server directly. The plugin also connects your agent to that server,
+`https://api.paradev.com/mcp`: `.mcp.json` declares it for Claude Code and `mcp.json` for agents
+that read the Agent Plugins format. The agent asks you to sign in the first time it uses the
+server. To connect another MCP client, see [paradev.com/mcp-install](https://paradev.com/mcp-install).
 
 - Skills that work with your account read and change workspaces, agents, terminals, tasks,
   automations, environments, pages, and desktop panes through the CLI.
@@ -76,6 +78,8 @@ client to the same account; see [paradev.com/mcp-install](https://paradev.com/mc
 - The CLI sends requests to the Paradev API as your signed-in account.
 - Integration credentials stay on the Paradev server. No integration token is written to your
   machine.
+- Your agent client (for example Claude Code or Codex) stores and manages the sign-in token for
+  the Paradev MCP server. The plugin does not store it.
 - `page` uploads the HTML you choose and makes it visible to your organization.
 - `feedback` sends a report privately to the Paradev team, or opens a public GitHub issue. It
   asks before it includes repository contents, terminal output, or logs.
