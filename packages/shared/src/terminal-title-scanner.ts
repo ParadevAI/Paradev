@@ -56,6 +56,8 @@ export function normalizeTerminalTitle(title: string): string | null {
 			// in place they freeze on the last frame in the tab title once the
 			// spinner stops.
 			if (codePoint >= 0x2800 && codePoint <= 0x28ff) return false;
+			// Strip U+2733, the mark Claude Code puts in front of its idle title.
+			if (codePoint === 0x2733) return false;
 			return true;
 		})
 		.join("")

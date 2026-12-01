@@ -217,6 +217,18 @@ describe("normalizeTerminalTitle", () => {
 		expect(normalizeTerminalTitle("⠇⠋⠙⠸ Loading")).toBe("Loading");
 	});
 
+	it("gives the same title for Claude Code's idle and working frames", () => {
+		const state = createTerminalTitleScanState();
+		expect(
+			scanForTerminalTitle(
+				state,
+				enc.encode(
+					"\x1b]0;\u2810 Fix login bug\x07\x1b]0;\u2733 Fix login bug\x07",
+				),
+			).updates,
+		).toEqual(["Fix login bug", "Fix login bug"]);
+	});
+
 	it("returns null when only Braille glyphs remain", () => {
 		expect(normalizeTerminalTitle("⠂⠐⠇")).toBeNull();
 	});
