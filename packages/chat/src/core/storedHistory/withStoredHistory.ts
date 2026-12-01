@@ -1,4 +1,4 @@
-import type { SessionSnapshot, StoredItem } from "@superset/chat/core";
+import type { SessionSnapshot, StoredItem } from "../reducer/reducer";
 
 /** The stored chat holds an item the live one has not seen, as when the live one is a copy kept from before. */
 export function storedIsAhead(

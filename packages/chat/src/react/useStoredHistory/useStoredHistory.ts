@@ -1,9 +1,10 @@
-import { emptySnapshot, type SessionSnapshot } from "@superset/chat/core";
 import { useMemo } from "react";
 import {
+	emptySnapshot,
+	type SessionSnapshot,
 	storedIsAhead,
 	withStoredHistory,
-} from "../../utils/withStoredHistory";
+} from "../../core";
 
 const NO_STREAMS: SessionSnapshot["liveStreams"] = new Map();
 
