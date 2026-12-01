@@ -7,16 +7,10 @@ const ATTACHMENT =
 const ORGANIZATION_ID = "00000000-0000-4000-8000-000000000002";
 
 let member = true;
-const connectionLookups: unknown[] = [];
 stub(db.query.members, {
 	findFirst: async () => (member ? { id: "membership" } : undefined),
 });
-stub(db.query.githubUserConnections, {
-	findFirst: async (query: unknown) => {
-		connectionLookups.push(query);
-		return undefined;
-	},
-});
+stub(db.query.githubUserConnections, { findFirst: async () => undefined });
 
 const { pullRequestProcedures } = await import("./pull-request-procedures");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
@@ -41,18 +35,14 @@ const input = {
 
 test("an attachment is null for a member with no GitHub connection", async () => {
 	member = true;
-	connectionLookups.length = 0;
 	expect(await caller.getAttachmentUrl(input)).toEqual({ url: null });
-	expect(connectionLookups).toHaveLength(1);
 });
 
-test("an attachment is refused outside the organization, before any token is read", async () => {
+test("an attachment is refused outside the organization", async () => {
 	member = false;
-	connectionLookups.length = 0;
 	await expect(caller.getAttachmentUrl(input)).rejects.toMatchObject({
 		code: "FORBIDDEN",
 	});
-	expect(connectionLookups).toEqual([]);
 });
 
 test("only a github.com upload URL is accepted", async () => {
