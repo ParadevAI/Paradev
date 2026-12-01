@@ -418,8 +418,8 @@ export function TabBar<TData>({
 							/>
 						</div>
 					)}
-					{/* Empty space to the right of the tabs (collapses to 0 when the
-					    tabs overflow); the bar's only window-drag region. */}
+					{/* Empty space to the right of the tabs; collapses to 0 when the
+					    tabs fill the bar, where the gutter below still drags the window. */}
 					<div
 						className={cn(
 							"drag h-full flex-1",
@@ -441,6 +441,12 @@ export function TabBar<TData>({
 					/>
 				</div>
 			)}
+			<div
+				className={cn(
+					"drag h-full w-10 shrink-0",
+					!isCards && "border-b border-border",
+				)}
+			/>
 			{renderTabBarTrailing && (
 				<div
 					className={cn(
