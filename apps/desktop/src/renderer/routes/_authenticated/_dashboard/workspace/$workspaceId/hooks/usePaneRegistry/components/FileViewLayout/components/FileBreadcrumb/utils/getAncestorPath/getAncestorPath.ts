@@ -3,7 +3,10 @@ import { getPathDirectory } from "shared/absolute-paths";
 export function getAncestorPath(path: string, levels: number): string {
 	let ancestor = path;
 	for (let level = 0; level < levels; level++) {
-		ancestor = getPathDirectory(ancestor);
+		const parent = getPathDirectory(ancestor);
+		if (!parent) break;
+		ancestor = parent;
 	}
-	return ancestor;
+	// A bare "C:" is drive-relative on Windows, so list the drive root instead.
+	return /^[A-Za-z]:$/.test(ancestor) ? `${ancestor}\\` : ancestor;
 }

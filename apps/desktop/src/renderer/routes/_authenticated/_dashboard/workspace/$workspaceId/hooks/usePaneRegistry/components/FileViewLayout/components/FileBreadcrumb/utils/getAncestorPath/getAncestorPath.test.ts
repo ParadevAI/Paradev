@@ -11,6 +11,8 @@ describe("getAncestorPath", () => {
 
 	it("walks up a Windows path", () => {
 		expect(getAncestorPath("C:\\repo\\src\\index.ts", 2)).toBe("C:\\repo");
+		expect(getAncestorPath("C:\\repo\\src\\index.ts", 3)).toBe("C:\\");
+		expect(getAncestorPath("C:\\repo\\src\\index.ts", 4)).toBe("C:\\");
 	});
 
 	it("returns the path itself for zero levels", () => {
