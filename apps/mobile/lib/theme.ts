@@ -59,6 +59,8 @@ export const THEME = {
 	},
 };
 
+export const LINK_COLOR = "#60A5FA";
+
 export const NAV_THEME: Record<"light" | "dark", Theme> = {
 	light: {
 		...DefaultTheme,
