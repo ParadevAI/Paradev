@@ -102,6 +102,7 @@ import {
 import { useHostCompatibility } from "../hooks/useHostCompatibility";
 import { usePullRequestDiffstat } from "../hooks/usePullRequestDiffstat";
 import { usePullRequestIconUri } from "../hooks/usePullRequestIconUri";
+import { useStoredChatSnapshot } from "../hooks/useStoredChatSnapshot";
 import { useWorkspaceHeaderActions } from "../hooks/useWorkspaceHeaderActions";
 import { useWorkspacePullRequests } from "../hooks/useWorkspacePullRequest";
 import { useActiveChat } from "../stores/activeChatStore";
@@ -110,6 +111,7 @@ import { orderTerminalRows } from "../utils/orderTerminalRows";
 import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
 import { resumeChat } from "../utils/resumeChat";
 import { CloudRefusalPlaceholder } from "./components/CloudRefusalPlaceholder";
+import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
@@ -511,6 +513,21 @@ export function WorkspaceScreen() {
 	);
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
+	const sessionsUnknown = !terminalsReady || terminalsFailed;
+	const storedChat = useStoredChatSnapshot({
+		workspaceId: cloud ? (id ?? null) : null,
+		sessionId: activeTerminalId,
+		fetch: cloud !== null && sessionsUnknown,
+	});
+	const storedChatFits =
+		sessionsUnknown &&
+		hostUrl !== null &&
+		!activeIsChat &&
+		!hostCompatibility.incompatible &&
+		!(cloud && sandboxRefusal);
+	const showStoredChat = storedChatFits && storedChat.snapshot !== null;
+	const awaitingStoredChat = storedChatFits && storedChat.loading;
+	const chatShown = activeIsChat || showStoredChat;
 	const { running: chatRunning, stop: stopChat } = useActiveChat(
 		activeIsChat ? activeTerminalId : null,
 	);
@@ -814,7 +831,7 @@ export function WorkspaceScreen() {
 			if (!hostUrl || !activeTerminalId || !id) {
 				throw new Error("Terminal is not connected");
 			}
-			if (activeIsChat) {
+			if (chatShown) {
 				if (!chatRef.current) throw new Error("Chat is not connected");
 				const host = getHostServiceClientByUrl(hostUrl);
 				const home = cloud ? "cloud" : "host";
@@ -856,7 +873,7 @@ export function WorkspaceScreen() {
 				text,
 			});
 		},
-		[hostUrl, activeTerminalId, id, activeIsChat, cloud, hostVersion],
+		[hostUrl, activeTerminalId, id, chatShown, cloud, hostVersion],
 	);
 
 	const handleQuickKey = useCallback(
@@ -1042,7 +1059,7 @@ export function WorkspaceScreen() {
 			<Stack.Screen
 				options={{
 					...headerOptions,
-					headerTransparent: activeIsChat && contentScrollsUnderHeader,
+					headerTransparent: chatShown && contentScrollsUnderHeader,
 					title: workspace?.name ?? cloud?.name ?? archivedCloud?.name ?? "",
 					headerTitle: notice
 						? () => (
@@ -1132,14 +1149,14 @@ export function WorkspaceScreen() {
 				</HeaderToolbar>
 			) : null}
 
-			{banner && activeTerminalId && !activeIsChat ? (
+			{banner && activeTerminalId && !chatShown ? (
 				<View className="bg-muted px-3 py-1.5">
 					<Text className="text-muted-foreground text-center text-xs">
 						{banner}
 					</Text>
 				</View>
 			) : null}
-			{connectionState === "error" && activeTerminalId && !activeIsChat ? (
+			{connectionState === "error" && activeTerminalId && !chatShown ? (
 				<View className="bg-muted flex-row items-center justify-center gap-3 px-3 py-1.5">
 					<Text className="text-muted-foreground text-xs">
 						<Trans>Connection failed.</Trans>
@@ -1194,6 +1211,30 @@ export function WorkspaceScreen() {
 						sessionId={activeTerminalId}
 						workspaceId={id}
 					/>
+				) : showStoredChat &&
+					storedChat.snapshot &&
+					activeTerminalId &&
+					hostUrl &&
+					id ? (
+					<StoredChatView
+						banner={
+							sandboxWaking
+								? t({ message: "Waking up workspace" })
+								: terminalsFailed
+									? t({ message: "Reconnecting…" })
+									: null
+						}
+						hostUrl={hostUrl}
+						key={activeTerminalId}
+						onTap={dismissComposer}
+						sessionId={activeTerminalId}
+						snapshot={storedChat.snapshot}
+						workspaceId={id}
+					/>
+				) : awaitingStoredChat ? (
+					<Centered>
+						<ActivityIndicator />
+					</Centered>
 				) : activeTerminalId && host && id ? (
 					<>
 						<TerminalWebView
@@ -1321,14 +1362,14 @@ export function WorkspaceScreen() {
 					// A cloud workspace exists on screen before its sandbox is
 					// even addressed; the strip would offer sessions on one that
 					// isn't reachable yet.
-					sessionTabs={cloud && !host ? [] : activeIsChat ? [] : sessionTabs}
+					sessionTabs={cloud && !host ? [] : chatShown ? [] : sessionTabs}
 					onSessionTabPress={pickTerminal}
 					onSessionTabClose={confirmCloseTerminal}
 					onSessionTabRename={promptRenameTerminal}
 					onSessionTabCopyId={copyTerminalId}
 					onNewSessionPress={openAddMenu}
 					onAllSessionsPress={openSessions}
-					quickKeysAction={activeIsChat ? undefined : pullRequestAction}
+					quickKeysAction={chatShown ? undefined : pullRequestAction}
 					onQuickKeysActionPress={openPullRequests}
 					attachmentTarget={attachmentTarget}
 					onActiveChange={setComposerActive}
@@ -1340,10 +1381,10 @@ export function WorkspaceScreen() {
 					selectActive={select.active}
 					selectHasSelection={select.hasSelection}
 					hideQuickKeys={
-						activeIsChat ||
+						chatShown ||
 						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
 					}
-					sendsAttachments={activeIsChat}
+					sendsAttachments={chatShown}
 					canStop={activeIsChat && chatRunning}
 					onStop={stopChat}
 				/>
