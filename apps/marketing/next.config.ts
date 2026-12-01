@@ -187,7 +187,7 @@ const config: NextConfig = {
 			},
 			{
 				source: "/mcp",
-				destination: `${CANONICAL_URLS.API}/mcp`,
+				destination: CANONICAL_URLS.MCP,
 				permanent: false,
 			},
 			{
