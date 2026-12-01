@@ -1,6 +1,11 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { acceptedAudiences, verifyJWT, verifyUserBearer } from "./verify-jwt";
+import {
+	acceptedAudiences,
+	tokenIssuer,
+	verifyJWT,
+	verifyUserBearer,
+} from "./verify-jwt";
 
 const { publicKey, privateKey } = await generateKeyPair("RS256");
 const jwk = { ...(await exportJWK(publicKey)), kid: "k1", alg: "RS256" };
@@ -95,4 +100,13 @@ describe("on the production API", () => {
 		).toBeNull();
 		expect(await verify(`${apiUrl}/mcp`, "https://evil.example")).toBeNull();
 	});
+});
+
+test("only a browser host every verifier accepts becomes the issuer", () => {
+	const apiUrl = "https://api.superset.sh";
+	expect(tokenIssuer(apiUrl, "https://api.paradev.com")).toBe(
+		"https://api.paradev.com",
+	);
+	expect(tokenIssuer(apiUrl, "https://api.stage.paradev.com")).toBe(apiUrl);
+	expect(tokenIssuer(apiUrl, apiUrl)).toBe(apiUrl);
 });

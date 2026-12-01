@@ -38,6 +38,10 @@ export const acceptedAudiences = (apiUrl: string): string[] =>
 const acceptedIssuers = (apiUrl: string): string[] =>
 	withOwnDomainTwins([apiUrl]);
 
+/** A browser host signs as itself only if every verifier accepts it as an issuer. */
+export const tokenIssuer = (apiUrl: string, browserApiUrl: string): string =>
+	acceptedIssuers(apiUrl).includes(browserApiUrl) ? browserApiUrl : apiUrl;
+
 /**
  * Verify a user JWT the API at `authUrl` or its twin issued, addressed to one
  * of `audience`. Keys always come from `authUrl`. An
