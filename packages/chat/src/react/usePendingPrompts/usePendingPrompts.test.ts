@@ -1,7 +1,10 @@
 import { afterEach, expect, mock, test } from "bun:test";
-import type { UserContent } from "@superset/chat/protocol";
-import { cleanup, renderHook } from "@testing-library/react";
+import type { UserContent } from "../../protocol";
+import { registerDom } from "../../testing/registerDom";
 import { usePendingPrompts } from "./usePendingPrompts";
+
+registerDom();
+const { cleanup, renderHook } = await import("@testing-library/react");
 
 afterEach(cleanup);
 
