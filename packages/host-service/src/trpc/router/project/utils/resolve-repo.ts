@@ -4,6 +4,7 @@ import { mkdirSync } from "node:fs";
 // walk.
 import { rm } from "node:fs/promises";
 import { dirname, join, resolve as resolvePath } from "node:path";
+import { env as processEnv } from "node:process";
 import { parseGitHubRemote } from "@superset/shared/github-remote";
 import { TRPCError } from "@trpc/server";
 import type { GitCredentialProvider } from "../../../../runtime/git";
@@ -205,10 +206,11 @@ async function createScaffoldGit(
 
 	try {
 		await git.raw(["var", "GIT_COMMITTER_IDENT"]);
+		await git.raw(["var", "GIT_AUTHOR_IDENT"]);
 		return git;
 	} catch {
 		return createUserSimpleGit(repoPath, {
-			env: SCAFFOLD_IDENTITY,
+			env: { ...processEnv, ...SCAFFOLD_IDENTITY },
 		});
 	}
 }

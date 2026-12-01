@@ -661,7 +661,7 @@ describe("scaffolding commit identity", () => {
 
 		// Isolate Git from the machine's global and system configuration.
 		const emptyConfig = join(workRoot, "gitconfig-empty");
-		writeFileSync(emptyConfig, "");
+		writeFileSync(emptyConfig, "[user]\n\tuseConfigOnly = true\n");
 		process.env.GIT_CONFIG_GLOBAL = emptyConfig;
 		process.env.GIT_CONFIG_NOSYSTEM = "1";
 
