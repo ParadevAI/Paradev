@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { CANONICAL_URLS } from "../app-identity";
 import {
 	getPluginByName,
 	isServerSatisfiedExternally,
@@ -62,19 +63,36 @@ describe("isServerSatisfiedExternally", () => {
 		).toBe(false);
 	});
 
-	test("a legacy Paradev MCP URL still satisfies the superset server", () => {
+	const managed = PLUGIN_CATALOG.find((plugin) => plugin.name === "superset")
+		?.mcpServers.superset;
+	if (!managed) throw new Error("the superset catalog entry has no server");
+
+	test("the managed Paradev MCP entry uses the canonical URL", () => {
+		expect(managed).toEqual({ type: "http", url: CANONICAL_URLS.MCP });
+	});
+
+	test("a hand-added api.superset.sh server satisfies the managed entry", () => {
 		expect(
-			isServerSatisfiedExternally(
-				"superset",
-				{ type: "http", url: "https://api.superset.sh/mcp" },
-				[
-					{
-						name: "superset-mcp",
-						url: "https://api.superset.sh/api/v2/agent/mcp",
-					},
-				],
-			),
+			isServerSatisfiedExternally("superset", managed, [
+				{ name: "superset-mcp", url: "https://api.superset.sh/mcp" },
+			]),
 		).toBe(true);
+	});
+
+	test("a hand-added api.paradev.com server satisfies the managed entry", () => {
+		expect(
+			isServerSatisfiedExternally("superset", managed, [
+				{ name: "paradev-mcp", url: "https://api.paradev.com/mcp" },
+			]),
+		).toBe(true);
+	});
+
+	test("another host does not satisfy the managed entry", () => {
+		expect(
+			isServerSatisfiedExternally("superset", managed, [
+				{ name: "other", url: "https://api.example.com/mcp" },
+			]),
+		).toBe(false);
 	});
 
 	test("a vendor URL still matches by hostname", () => {
