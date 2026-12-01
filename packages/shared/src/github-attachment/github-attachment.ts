@@ -1,9 +1,21 @@
 const ATTACHMENT_URL_PATTERN =
 	/^https:\/\/github\.com\/user-attachments\/assets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UPLOAD_BUCKET_PATTERN =
+	/^github-production-user-asset-[0-9a-z]+\.s3\.amazonaws\.com$/;
 const LOOKUP_TIMEOUT_MS = 10_000;
 
 export function isGithubAttachmentUrl(url: string): boolean {
 	return ATTACHMENT_URL_PATTERN.test(url);
+}
+
+function isGithubImageHost(candidate: string): boolean {
+	if (!URL.canParse(candidate)) return false;
+	const { protocol, hostname } = new URL(candidate);
+	return (
+		protocol === "https:" &&
+		(hostname.endsWith(".githubusercontent.com") ||
+			UPLOAD_BUCKET_PATTERN.test(hostname))
+	);
 }
 
 interface SignOptions {
@@ -50,7 +62,7 @@ async function redirectTarget(
 	});
 	const location = response.headers.get("location");
 	if (response.status < 300 || response.status >= 400 || !location) return null;
-	return location.startsWith("https://") ? location : null;
+	return isGithubImageHost(location) ? location : null;
 }
 
 // github.com answers a GitHub App's token (a Paradev connection) and a
@@ -81,6 +93,5 @@ async function renderedSource(
 	const source = /<img[^>]*\ssrc="([^"]+)"/
 		.exec(await response.text())?.[1]
 		?.replaceAll("&amp;", "&");
-	if (!source?.startsWith("https://") || source === url) return null;
-	return source;
+	return source && isGithubImageHost(source) ? source : null;
 }

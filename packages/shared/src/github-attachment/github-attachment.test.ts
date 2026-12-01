@@ -73,6 +73,13 @@ describe("GitHub attachments", () => {
 		).toBeNull();
 	});
 
+	test("a redirect to a host that is not GitHub's image storage is refused", async () => {
+		const { fetch } = respond(302, "https://example.com/x.png");
+		expect(
+			await signedGithubAttachmentUrl(ATTACHMENT, "tok", { fetch }),
+		).toBeNull();
+	});
+
 	test("when github.com refuses the token, asks the API to sign in the repository", async () => {
 		const rendered =
 			"https://private-user-images.githubusercontent.com/1/2-eba1526e.png?jwt=a&amp;v=1";
@@ -102,12 +109,15 @@ describe("GitHub attachments", () => {
 		});
 	});
 
-	test("an attachment the API renders unsigned is null", async () => {
+	test.each([
+		["unsigned", ATTACHMENT],
+		["from another host", "https://example.com/x.png"],
+	])("an attachment the API renders %s is null", async (_, rendered) => {
 		const fetch = (async (url: string) =>
 			url === ATTACHMENT
 				? new Response(null, { status: 404 })
 				: new Response(
-						`<p><img alt="" src="${ATTACHMENT}"></p>`,
+						`<p><img alt="" src="${rendered}"></p>`,
 					)) as unknown as typeof globalThis.fetch;
 		expect(
 			await signedGithubAttachmentUrl(ATTACHMENT, "tok", {
