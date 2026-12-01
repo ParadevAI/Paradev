@@ -50,6 +50,7 @@ import {
 } from "../../utils/pullRequest";
 import { ChatRowView } from "../ChatRowView";
 import { Diffstat } from "../Diffstat";
+import { ChatLoadState } from "./components/ChatLoadState";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
@@ -446,6 +447,7 @@ export const ChatSessionView = forwardRef<
 					</Conversation>
 				</View>
 			</ItemBodiesProvider>
+			<ChatLoadState empty={textRows.length === 0} loading={!loaded} />
 			<View
 				className="absolute inset-x-0 bottom-0 gap-2 pb-2"
 				style={{ paddingHorizontal: columnInset - 4 }}

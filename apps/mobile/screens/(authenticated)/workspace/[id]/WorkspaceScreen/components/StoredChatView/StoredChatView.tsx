@@ -5,7 +5,6 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback } from "react";
 import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
-import { Text } from "@/components/ui/text";
 import { useColumnInset } from "@/lib/layout";
 import { ChatRowView } from "../../../components/ChatRowView";
 import {
@@ -13,8 +12,11 @@ import {
 	useChatTranscript,
 } from "../../../hooks/useChatTranscript";
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
+import { ConnectionPill } from "./components/ConnectionPill";
+import { useCountdown } from "./hooks/useCountdown";
 
-const BANNER_SPACE = 36;
+const PILL_SPACE = 46;
+const WAKE_UP_ESTIMATE_SECONDS = 30;
 const NO_OUTBOX: never[] = [];
 const ignore = () => {};
 const answerLater = () => Promise.resolve();
@@ -24,14 +26,16 @@ export function StoredChatView({
 	workspaceId,
 	hostUrl,
 	snapshot,
-	banner,
+	status,
+	onRetry,
 	onTap,
 }: {
 	sessionId: string;
 	workspaceId: string;
 	hostUrl: string;
 	snapshot: SessionSnapshot;
-	banner: string | null;
+	status: "waking" | "reconnecting" | null;
+	onRetry: () => void;
 	onTap?: () => void;
 }) {
 	const { t } = useLingui();
@@ -44,6 +48,27 @@ export function StoredChatView({
 		workspaceId,
 	);
 	const harness = snapshot.session?.harness;
+	const secondsLeft = useCountdown(WAKE_UP_ESTIMATE_SECONDS);
+	const pill =
+		status === "waking"
+			? {
+					label:
+						secondsLeft > 0
+							? t({ message: "Waking up workspace" })
+							: t({ message: "Still waking up…" }),
+					detail: t({
+						message:
+							"This cloud workspace is waking up, which can take up to 30 seconds after it has been idle.",
+					}),
+					trailing: secondsLeft > 0 ? t({ message: `~${secondsLeft}s` }) : null,
+				}
+			: status === "reconnecting"
+				? {
+						label: t({ message: "Reconnecting…" }),
+						detail: undefined,
+						trailing: null,
+					}
+				: null;
 
 	const renderRow = useCallback(
 		({ item: { row, text }, index }: { item: TextRow; index: number }) => {
@@ -88,19 +113,20 @@ export function StoredChatView({
 
 	return (
 		<View className="flex-1">
-			{banner ? (
-				<View
-					className="bg-secondary absolute z-10 self-center rounded-full px-3.5 py-1.5"
-					style={{ top: headerHeight + 8 }}
-				>
-					<Text className="text-foreground text-xs font-medium">{banner}</Text>
-				</View>
+			{pill ? (
+				<ConnectionPill
+					detail={pill.detail}
+					label={pill.label}
+					onRetry={onRetry}
+					top={headerHeight + 8}
+					trailing={pill.trailing}
+				/>
 			) : null}
 			<ItemBodiesProvider requestItemBodies={ignore}>
 				<View className="flex-1" {...tapHandlers}>
 					<Conversation
 						contentContainerStyle={{
-							paddingTop: headerHeight + 16 + (banner ? BANNER_SPACE : 0),
+							paddingTop: headerHeight + 16 + (pill ? PILL_SPACE : 0),
 							paddingHorizontal: columnInset,
 						}}
 						data={textRows}

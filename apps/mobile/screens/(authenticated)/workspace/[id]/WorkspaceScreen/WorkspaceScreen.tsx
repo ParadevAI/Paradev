@@ -1217,18 +1217,18 @@ export function WorkspaceScreen() {
 					hostUrl &&
 					id ? (
 					<StoredChatView
-						banner={
-							sandboxWaking
-								? t({ message: "Waking up workspace" })
-								: terminalsFailed
-									? t({ message: "Reconnecting…" })
-									: null
-						}
 						hostUrl={hostUrl}
 						key={activeTerminalId}
+						onRetry={() => {
+							retrySandbox();
+							invalidateTerminals();
+						}}
 						onTap={dismissComposer}
 						sessionId={activeTerminalId}
 						snapshot={storedChat.snapshot}
+						status={
+							sandboxWaking ? "waking" : terminalsFailed ? "reconnecting" : null
+						}
 						workspaceId={id}
 					/>
 				) : awaitingStoredChat ? (
