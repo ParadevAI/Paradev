@@ -535,6 +535,7 @@ export function WorkspaceScreen() {
 	const awaitingStoredChat =
 		storedChatFits && host !== null && storedChat.loading;
 	const chatShown = activeIsChat || showStoredChat;
+	const composerAsChat = chatShown || awaitingStoredChat;
 	useEffect(() => {
 		if (
 			tabsHydrated &&
@@ -1419,14 +1420,14 @@ export function WorkspaceScreen() {
 					// A cloud workspace exists on screen before its sandbox is
 					// even addressed; the strip would offer sessions on one that
 					// isn't reachable yet.
-					sessionTabs={cloud && !host ? [] : chatShown ? [] : sessionTabs}
+					sessionTabs={cloud && !host ? [] : composerAsChat ? [] : sessionTabs}
 					onSessionTabPress={pickTerminal}
 					onSessionTabClose={confirmCloseTerminal}
 					onSessionTabRename={promptRenameTerminal}
 					onSessionTabCopyId={copyTerminalId}
 					onNewSessionPress={openAddMenu}
 					onAllSessionsPress={openSessions}
-					quickKeysAction={chatShown ? undefined : pullRequestAction}
+					quickKeysAction={composerAsChat ? undefined : pullRequestAction}
 					onQuickKeysActionPress={openPullRequests}
 					attachmentTarget={attachmentTarget}
 					onActiveChange={setComposerActive}
@@ -1438,7 +1439,7 @@ export function WorkspaceScreen() {
 					selectActive={select.active}
 					selectHasSelection={select.hasSelection}
 					hideQuickKeys={
-						chatShown ||
+						composerAsChat ||
 						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
 					}
 					sendsAttachments={chatShown}
