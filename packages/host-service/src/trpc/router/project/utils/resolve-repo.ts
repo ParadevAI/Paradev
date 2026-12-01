@@ -186,6 +186,33 @@ const scaffoldCommitArgs = [
 	"--no-verify",
 ];
 
+const SCAFFOLD_IDENTITY = {
+	GIT_AUTHOR_NAME: "Paradev",
+	GIT_AUTHOR_EMAIL: "teleport@superset.sh",
+	GIT_COMMITTER_NAME: "Paradev",
+	GIT_COMMITTER_EMAIL: "teleport@superset.sh",
+};
+
+/**
+ * Returns a git instance with a valid identity for scaffold commits.
+ * Preserve the user's configured identity when available; otherwise use
+ * Paradev's identity so project creation doesn't depend on global git config.
+ */
+async function createScaffoldGit(
+	repoPath: string,
+): Promise<ReturnType<typeof createUserSimpleGit>> {
+	const git = createUserSimpleGit(repoPath);
+
+	try {
+		await git.raw(["var", "GIT_COMMITTER_IDENT"]);
+		return git;
+	} catch {
+		return createUserSimpleGit(repoPath, {
+			env: SCAFFOLD_IDENTITY,
+		});
+	}
+}
+
 /** `git init --initial-branch=main` with a fallback for older git versions. */
 async function gitInitMainBranch(targetPath: string): Promise<void> {
 	const git = createUserSimpleGit(targetPath);
@@ -203,7 +230,8 @@ async function gitInitMainBranch(targetPath: string): Promise<void> {
  * commits yet. */
 async function commitInitialEmpty(repoPath: string): Promise<void> {
 	try {
-		await createUserSimpleGit(repoPath).raw([
+		const git = await createScaffoldGit(repoPath);
+		await git.raw([
 			...scaffoldCommitArgs,
 			"--allow-empty",
 			"-m",
@@ -493,7 +521,7 @@ export async function cloneTemplateInto(
 		await rm(join(targetPath, ".git"), { recursive: true, force: true });
 
 		await gitInitMainBranch(targetPath);
-		const git = createUserSimpleGit(targetPath);
+		const git = await createScaffoldGit(targetPath);
 		await git.add(".");
 		try {
 			await git.raw([...scaffoldCommitArgs, "-m", "Initial commit"]);

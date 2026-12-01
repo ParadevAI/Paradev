@@ -9,7 +9,7 @@ import { type SimpleGit, type SimpleGitOptions, simpleGit } from "simple-git";
 // guarded key that was not allowed when the instance was built.
 export function createUserSimpleGit(
 	baseDir?: string,
-	options?: Pick<SimpleGitOptions, "timeout" | "abort"> & {
+	options?: Partial<Pick<SimpleGitOptions, "timeout" | "abort">> & {
 		env?: Record<string, string | undefined>;
 	},
 ): SimpleGit {

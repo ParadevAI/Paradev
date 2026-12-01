@@ -639,6 +639,122 @@ describe("scaffolding commits bypass user commit signing", () => {
 	});
 });
 
+// ── scaffold commit identity ─────────────────────────────────────
+
+describe("scaffolding commit identity", () => {
+	const identityEnvKeys = [
+		"GIT_AUTHOR_NAME",
+		"GIT_AUTHOR_EMAIL",
+		"GIT_COMMITTER_NAME",
+		"GIT_COMMITTER_EMAIL",
+		"EMAIL",
+		"GIT_CONFIG_GLOBAL",
+		"GIT_CONFIG_NOSYSTEM",
+	] as const;
+
+	let savedEnv: Record<string, string | undefined>;
+
+	beforeEach(() => {
+		savedEnv = Object.fromEntries(
+			identityEnvKeys.map((key) => [key, process.env[key]]),
+		);
+
+		// Isolate Git from the machine's global and system configuration.
+		const emptyConfig = join(workRoot, "gitconfig-empty");
+		writeFileSync(emptyConfig, "");
+		process.env.GIT_CONFIG_GLOBAL = emptyConfig;
+		process.env.GIT_CONFIG_NOSYSTEM = "1";
+
+		for (const key of identityEnvKeys) {
+			if (key !== "GIT_CONFIG_GLOBAL" && key !== "GIT_CONFIG_NOSYSTEM") {
+				delete process.env[key];
+			}
+		}
+	});
+
+	afterEach(() => {
+		for (const key of identityEnvKeys) {
+			const value = savedEnv[key];
+			if (value === undefined) delete process.env[key];
+			else process.env[key] = value;
+		}
+	});
+
+	async function readCommitIdentity(repoPath: string): Promise<string> {
+		return (
+			await createUserSimpleGit(repoPath).raw([
+				"show",
+				"-s",
+				"--format=%an%n%ae%n%cn%n%ce",
+				"HEAD",
+			])
+		).trim();
+	}
+
+	test("uses Paradev identity when no Git identity is configured", async () => {
+		const resolved = await initEmptyRepo(workRoot, "no-identity");
+
+		expect(await readCommitIdentity(resolved.repoPath)).toBe(
+			[
+				"Paradev",
+				"teleport@superset.sh",
+				"Paradev",
+				"teleport@superset.sh",
+			].join("\n"),
+		);
+	});
+
+	test("preserves the configured Git identity", async () => {
+		const identityConfig = join(workRoot, "gitconfig-identity");
+		writeFileSync(
+			identityConfig,
+			"[user]\n\tname = Existing User\n\temail = existing@example.com\n",
+		);
+		process.env.GIT_CONFIG_GLOBAL = identityConfig;
+
+		const resolved = await initEmptyRepo(workRoot, "existing-identity");
+
+		expect(await readCommitIdentity(resolved.repoPath)).toBe(
+			[
+				"Existing User",
+				"existing@example.com",
+				"Existing User",
+				"existing@example.com",
+			].join("\n"),
+		);
+	});
+
+	test("uses Paradev identity for template scaffold commits without Git identity", async () => {
+		const template = join(workRoot, "identity-template");
+		mkdirSync(template);
+		writeFileSync(join(template, "README.md"), "template");
+
+		// The source template needs its own commit before it can be cloned.
+		// Its local identity is removed along with its .git directory.
+		const templateGit = createUserSimpleGit(template);
+		await templateGit.init();
+		await templateGit.raw(["config", "user.name", "Template Author"]);
+		await templateGit.raw(["config", "user.email", "template@example.com"]);
+		await templateGit.add(".");
+		await templateGit.raw(["commit", "-m", "Template source"]);
+
+		const resolved = await cloneTemplateInto(
+			template,
+			workRoot,
+			"template-with-fallback",
+		);
+
+		expect(await readCommitIdentity(resolved.repoPath)).toBe(
+			[
+				"Paradev",
+				"teleport@superset.sh",
+				"Paradev",
+				"teleport@superset.sh",
+			].join("\n"),
+		);
+	});
+});
+
 // ── cloneRepoInto ─────────────────────────────────────────────────
 
 describe("cloneRepoInto", () => {
