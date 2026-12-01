@@ -56,6 +56,7 @@ import { isLiveStatus } from "../cloud-workspace/live";
 import { assertMachineSizeOffered } from "../cloud-workspace/start";
 import { wakeAfterStop } from "../cloud-workspace/wake";
 import { verifyOrgAdmin } from "../integration/utils";
+import { archiveEnvironment } from "./archive";
 import { currentBundleSha } from "./current-bundle";
 import {
 	assertEnvironmentCapacity,
@@ -1008,19 +1009,7 @@ export const environmentRouter = {
 		.mutation(async ({ ctx, input }) => {
 			const environment = await loadEnvironment(input.id, ctx);
 			await assertCloudAccess(ctx, environment.organizationId);
-			const [archived] = await db
-				.update(environments)
-				.set({ archivedAt: new Date() })
-				.where(eq(environments.id, environment.id))
-				.returning({
-					sourceKind: environments.sourceKind,
-					sourceRef: environments.sourceRef,
-				});
-			// A golden is one environment's alone, and an archived environment
-			// never forks from it again; without this it bills storage forever.
-			if (archived?.sourceKind === "fork") {
-				await deleteSandbox(archived.sourceRef);
-			}
+			await archiveEnvironment(environment.id);
 			return { archived: true };
 		}),
 } satisfies TRPCRouterRecord;

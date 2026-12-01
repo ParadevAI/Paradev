@@ -157,7 +157,7 @@ function startExtensionHost(): void {
 	};
 
 	const offscreenDocumentOf = serveOffscreenDocuments(browserSession);
-	/** Windows the package opens for a toolbar button's popup. */
+	/** Pages the package opens for a toolbar button's popup. */
 	const actionPopups = new WeakSet<Electron.WebContents>();
 
 	/** The extension's own open pages, for `chrome.runtime.getContexts`. */
@@ -268,9 +268,8 @@ function startExtensionHost(): void {
 
 	extensions.on(
 		"browser-action-popup-created",
-		(popup: { browserWindow?: BrowserWindow }) => {
-			const contents = popup.browserWindow?.webContents;
-			if (contents) actionPopups.add(contents);
+		(popup: { webContents: Electron.WebContents }) => {
+			actionPopups.add(popup.webContents);
 		},
 	);
 

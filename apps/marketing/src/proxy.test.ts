@@ -108,4 +108,37 @@ describe("proxy", () => {
 			proxy(new NextRequest(`${ORIGIN}/pricing`)).headers.get("server-timing"),
 		).toBeNull();
 	});
+
+	test("serves the Markdown twin for a .md URL or a text/markdown request", () => {
+		const rewrite = (path: string, accept?: string) =>
+			proxy(
+				new NextRequest(`${ORIGIN}${path}`, {
+					headers: accept ? { accept } : {},
+				}),
+			)
+				.headers.get("x-middleware-rewrite")
+				?.replace(ORIGIN, "");
+
+		expect(rewrite("/compare/a-vs-b.md")).toBe("/en/md/compare/a-vs-b");
+		expect(rewrite("/nl/compare/a-vs-b", "text/markdown, */*")).toBe(
+			"/nl/md/compare/a-vs-b",
+		);
+		expect(rewrite("/", "text/markdown")).toBe("/index.md");
+		expect(rewrite("/compare/a-vs-b", "text/html, */*")).toBe(
+			"/en/compare/a-vs-b",
+		);
+		expect(rewrite("/index.md")).toBeUndefined();
+		expect(rewrite("/nothayden.md")).toBeUndefined();
+	});
+
+	test("advertises the Markdown twin on the HTML page", () => {
+		const page = proxy(new NextRequest(`${ORIGIN}/nl/blog/a-post`));
+		expect(page.headers.get("vary")).toBe("Accept");
+		expect(page.headers.get("link")).toBe(
+			'</nl/blog/a-post.md>; rel="alternate"; type="text/markdown"',
+		);
+		const plain = proxy(new NextRequest(`${ORIGIN}/leaderboard`));
+		expect(plain.headers.get("vary")).toBeNull();
+		expect(plain.headers.get("link")).toBeNull();
+	});
 });

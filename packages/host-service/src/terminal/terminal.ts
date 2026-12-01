@@ -36,7 +36,7 @@ import {
 	scanForTerminalTitle,
 	type TerminalTitleScanState,
 } from "@superset/shared/terminal-title-scanner";
-import { and, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
 import type { Hono } from "hono";
 import { getSupervisor } from "../daemon/index.ts";
 import { isProcessAlive, readPtyDaemonManifest } from "../daemon/manifest.ts";
@@ -1036,6 +1036,39 @@ export async function listLiveTerminalSessions(
 		});
 	}
 	return merged;
+}
+
+/**
+ * Names users gave to sessions that are still open, whether or not their
+ * shell is alive. A daemon loss (reboot, crash) drops dead shells from the
+ * live list, but their tabs remain and reattach under the same id.
+ */
+export function listSavedTerminalNames(
+	db: HostDb,
+	options: { workspaceId?: string } = {},
+): { terminalId: string; customTitle: string }[] {
+	const rows = db
+		.select({
+			id: terminalSessions.id,
+			status: terminalSessions.status,
+			disposeRequestedAt: terminalSessions.disposeRequestedAt,
+			customTitle: terminalSessions.customTitle,
+		})
+		.from(terminalSessions)
+		.where(
+			and(
+				isNotNull(terminalSessions.customTitle),
+				options.workspaceId === undefined
+					? undefined
+					: eq(terminalSessions.originWorkspaceId, options.workspaceId),
+			),
+		)
+		.all();
+	return rows.flatMap((row) =>
+		row.customTitle && terminalLifecycleState(row) === "active"
+			? [{ terminalId: row.id, customTitle: row.customTitle }]
+			: [],
+	);
 }
 
 export function writeInputToSession({

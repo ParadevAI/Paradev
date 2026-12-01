@@ -1,7 +1,7 @@
 import { describe, expect, it, jest, spyOn } from "bun:test";
 import { spawn } from "node:child_process";
 import type { ChatSelections } from "@superset/chat/core";
-import type { Item } from "@superset/chat/protocol";
+import type { Decision, Item } from "@superset/chat/protocol";
 import { AGENT_DEFAULT_MODE, wrapHiddenText } from "@superset/chat/protocol";
 import type { AdapterEvent, ResolveAttachment } from "../types";
 import {
@@ -53,6 +53,10 @@ class FakeAcpAgent {
 	/** Hold mode and option answers until `releaseSelections`. */
 	holdSelections = false;
 	rejectSelections = false;
+	/** Reject session/set_mode for these modes only. */
+	rejectModes = new Set<string>();
+	/** Report each set_mode as config_option_update before answering, as claude-agent-acp does. */
+	echoModes = false;
 	private heldSelections: number[] = [];
 	private heldPrompts: number[] = [];
 	/** Advertise `_session/steering` and answer it with this outcome. */
@@ -361,7 +365,28 @@ class FakeAcpAgent {
 				frame.method === "session/set_config_option" ||
 				frame.method === "session/set_mode"
 			) {
-				if (this.rejectSelections) {
+				const modeId = (frame.params as { modeId?: string } | undefined)
+					?.modeId;
+				if (this.echoModes && modeId && !this.rejectModes.has(modeId)) {
+					this.notify("sess-1", {
+						sessionUpdate: "config_option_update",
+						configOptions: [
+							{
+								configId: "mode",
+								name: "Mode",
+								type: "select",
+								category: "mode",
+								currentValue: modeId,
+								options: [
+									{ value: "default", name: "Ask for approval" },
+									{ value: "bypassPermissions", name: "Full access" },
+									{ value: "plan", name: "Plan" },
+								],
+							},
+						],
+					});
+				}
+				if (this.rejectSelections || (modeId && this.rejectModes.has(modeId))) {
 					this.deliver({
 						jsonrpc: "2.0",
 						id: frame.id,
@@ -555,6 +580,7 @@ function startAdapter(
 	adapterOptions: Pick<
 		AcpAdapterOptions,
 		| "defaultModeId"
+		| "replanFromModeId"
 		| "requestTimeoutMs"
 		| "clientApprovalModes"
 		| "shellPollMs"
@@ -1889,15 +1915,15 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
-	it("advertises form elicitation and answers a question form", async () => {
+	it("advertises form and url elicitation and answers a question form", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);
 		await flush();
 
 		const initialize = agent.sent.find((f) => f.method === "initialize");
 		expect(initialize?.params).toMatchObject({
-			clientCapabilities: { elicitation: { form: {} } },
-			capabilities: { elicitation: { form: {} } },
+			clientCapabilities: { elicitation: { form: {}, url: {} } },
+			capabilities: { elicitation: { form: {}, url: {} } },
 		});
 
 		const requestId = agent.requestElicitation({
@@ -2078,22 +2104,74 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
-	it("rejects a url-mode or malformed elicitation", async () => {
+	it("shows a url elicitation as a link card and returns the answer", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);
 		await flush();
 
-		const urlId = agent.requestElicitation(
-			{ mode: "url", message: "Sign in", url: "https://example.com" },
+		const acceptId = agent.requestElicitation(
+			{
+				mode: "url",
+				toolCallId: "tc-connect",
+				elicitationId: "e-1",
+				message: "Sign in to continue.",
+				url: "https://example.com/connect",
+			},
 			9002,
 		);
-		const malformedId = agent.requestElicitation({}, 9003);
+		const declineId = agent.requestElicitation(
+			{
+				mode: "url",
+				elicitationId: "e-2",
+				message: "Sign in",
+				url: "http://example.com",
+			},
+			9003,
+		);
 		await flush();
 
-		expect(agent.responseTo(urlId)?.error).toMatchObject({ code: -32602 });
-		expect(agent.responseTo(malformedId)?.error).toMatchObject({
-			code: -32602,
+		const [accepted, declined] = itemsOf(events).filter(
+			(i) => i.kind === "approval_request",
+		);
+		expect(accepted).toMatchObject({
+			targetItemId: "tc-connect",
+			title: "Sign in to continue.",
+			link: { url: "https://example.com/connect" },
+			detail: [{ type: "text", text: "https://example.com/connect" }],
+			status: "pending",
 		});
+		expect(accepted).not.toHaveProperty("form");
+		expect(accepted).not.toHaveProperty("options");
+
+		adapter.respondToApproval(accepted?.id ?? "", { type: "accept" });
+		adapter.respondToApproval(declined?.id ?? "", { type: "decline" });
+		await flush();
+
+		expect(agent.responseTo(acceptId)?.result).toEqual({ action: "accept" });
+		expect(agent.responseTo(declineId)?.result).toEqual({ action: "decline" });
+
+		await adapter.dispose();
+	});
+
+	it("rejects a non-web url elicitation or a malformed one", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+
+		const fileId = agent.requestElicitation(
+			{ mode: "url", message: "Open", url: "file:///etc/passwd" },
+			9002,
+		);
+		const missingId = agent.requestElicitation(
+			{ mode: "url", message: "Open" },
+			9003,
+		);
+		const malformedId = agent.requestElicitation({}, 9004);
+		await flush();
+
+		for (const id of [fileId, missingId, malformedId]) {
+			expect(agent.responseTo(id)?.error).toMatchObject({ code: -32602 });
+		}
 		expect(
 			itemsOf(events).some((i) => i.kind === "approval_request"),
 		).toBeFalse();
@@ -6229,7 +6307,7 @@ describe("AcpAdapter on protocol v2", () => {
 		expect(params.info?.version).toBeString();
 		// v2 renamed the field; v1 agents still read the old name.
 		expect(params.capabilities).toEqual({
-			elicitation: { form: {} },
+			elicitation: { form: {}, url: {} },
 			_meta: AIR_CLIENT_META,
 		});
 		expect(params.clientCapabilities).toBeDefined();
@@ -6252,6 +6330,185 @@ describe("AcpAdapter on protocol v2", () => {
 		expect(agent.sent.map((f) => f.method)).not.toContain(
 			"session/set_config_option",
 		);
+
+		await adapter.dispose();
+	});
+});
+
+describe("AcpAdapter plan mode from Full access", () => {
+	function startInFullAccess() {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionModes = {
+			currentModeId: "default",
+			availableModes: [
+				{ id: "default", name: "Ask for approval" },
+				{ id: "bypassPermissions", name: "Full access" },
+				{ id: "plan", name: "Plan" },
+			],
+		};
+		agent.echoModes = true;
+		const started = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				defaultModeId: "bypassPermissions",
+				replanFromModeId: "bypassPermissions",
+			},
+		);
+		return { agent, ...started };
+	}
+
+	function modesSentAfter(agent: FakeAcpAgent, from: number): unknown[] {
+		return agent.sent
+			.slice(from)
+			.filter((f) => f.method === "session/set_mode")
+			.map((f) => (f.params as { modeId: string }).modeId);
+	}
+
+	it("enters plan picked from Full access through Ask", async () => {
+		const { agent, adapter, events } = startInFullAccess();
+		await flush(32);
+		const sentBefore = agent.sent.length;
+		const shownBefore = sessionsOf(events).length;
+
+		expect(await adapter.setMode("plan")).toBe(true);
+		await flush();
+
+		expect(modesSentAfter(agent, sentBefore)).toEqual(["default", "plan"]);
+		const shown = sessionsOf(events)
+			.slice(shownBefore)
+			.flatMap((session) => (session.modeId ? [session.modeId] : []));
+		expect(shown).not.toContain("default");
+		expect(shown.at(-1)).toBe("plan");
+
+		await adapter.dispose();
+	});
+
+	it("enters plan the agent entered from Full access again through Ask", async () => {
+		const { agent, adapter, events } = startInFullAccess();
+		await flush();
+		const sentBefore = agent.sent.length;
+
+		agent.notify("sess-1", {
+			sessionUpdate: "current_mode_update",
+			currentModeId: "plan",
+		});
+		await flush(16);
+
+		expect(modesSentAfter(agent, sentBefore)).toEqual(["default", "plan"]);
+		expect(sessionsOf(events).pop()?.modeId).toBe("plan");
+
+		await adapter.dispose();
+	});
+
+	it("goes back to Full access when a plan is approved with clear context", async () => {
+		const { agent, adapter, events } = startInFullAccess();
+		await flush();
+		agent.holdPrompts = true;
+		adapter.prompt([{ type: "text", text: "plan it" }]);
+		await flush();
+		await adapter.setMode("plan");
+		await flush();
+		agent.requestPermissionWith(
+			{
+				toolCall: { toolCallId: "tc-exit", title: "Ready to code?" },
+				options: [
+					{
+						optionId: "exit-plan-default",
+						name: "Yes, manually approve edits",
+						kind: "allow_once",
+					},
+					{
+						optionId: "exit-plan-clear-auto",
+						name: "Yes, clear context (12% used) and use auto mode",
+						kind: "allow_always",
+					},
+					{
+						optionId: "exit-plan-auto",
+						name: "Yes, and use auto mode",
+						kind: "allow_always",
+					},
+					{
+						optionId: "exit-plan-bypass",
+						name: "Yes, and bypass permissions",
+						kind: "allow_always",
+					},
+					{ optionId: "plan", name: "No, keep planning", kind: "reject_once" },
+				],
+			},
+			9501,
+		);
+		await flush();
+		const approval = itemsOf(events).find(
+			(item) => item.kind === "approval_request",
+		);
+		expect(approval).toMatchObject({
+			options: [
+				{ label: "Yes, manually approve edits" },
+				{
+					optionId: "exit-plan-clear-auto",
+					label: "Yes, clear context (12% used) and bypass permissions",
+				},
+				{ label: "Yes, and bypass permissions" },
+				{ label: "Yes, and use auto mode" },
+				{ label: "No, keep planning" },
+			],
+		});
+
+		adapter.respondToApproval(approval?.id ?? "", {
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		await flush();
+		expect(agent.sent.find((f) => f.id === 9501)?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "exit-plan-clear-auto" },
+		});
+		const sentBefore = agent.sent.length;
+		agent.notify("sess-1", {
+			sessionUpdate: "current_mode_update",
+			currentModeId: "auto",
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "config_option_update",
+			configOptions: [
+				{
+					configId: "mode",
+					name: "Mode",
+					type: "select",
+					category: "mode",
+					currentValue: "auto",
+					options: [
+						{ value: "auto", name: "Auto" },
+						{ value: "bypassPermissions", name: "Full access" },
+					],
+				},
+			],
+		});
+		await flush();
+
+		expect(modesSentAfter(agent, sentBefore)).toEqual(["bypassPermissions"]);
+		expect(sessionsOf(events).pop()?.modeId).toBe("bypassPermissions");
+
+		await adapter.dispose();
+	});
+
+	it("returns to Full access when the agent refuses plan after Ask", async () => {
+		const { agent, adapter, events } = startInFullAccess();
+		await flush();
+		agent.rejectModes.add("plan");
+		const sentBefore = agent.sent.length;
+
+		expect(await adapter.setMode("plan")).toBe(false);
+		await flush();
+
+		expect(modesSentAfter(agent, sentBefore)).toEqual([
+			"default",
+			"plan",
+			"bypassPermissions",
+		]);
+		expect(sessionsOf(events).pop()?.modeId).toBe("bypassPermissions");
 
 		await adapter.dispose();
 	});
@@ -6593,6 +6850,191 @@ describe("AcpAdapter config options", () => {
 			"session/set_config_option",
 		);
 
+		await adapter.dispose();
+	});
+
+	const PLAN_OPTIONS = [
+		{
+			optionId: "exit-plan-clear-auto",
+			name: "Yes, clear context (12% used) and use auto mode",
+			kind: "allow_always",
+		},
+		{
+			optionId: "exit-plan-auto",
+			name: "Yes, and use auto mode",
+			kind: "allow_always",
+		},
+		{ optionId: "plan", name: "No, keep planning", kind: "reject_once" },
+	];
+
+	const PLAN_MODEL_OPTION = {
+		...MODEL_OPTION,
+		options: [
+			{ value: "default", name: "Default (recommended)" },
+			...MODEL_OPTION.options,
+		],
+	};
+
+	const approvePlan = async (
+		decision: Decision,
+		picked: ChatSelections = { modelId: "sonnet", effortId: "low" },
+	) => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionConfigOptions = [PLAN_MODEL_OPTION, EFFORT_OPTION];
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent, undefined, picked);
+		await flush();
+		adapter.prompt([{ type: "text", text: "plan it" }]);
+		await flush();
+		agent.requestPermissionWith(
+			{
+				toolCall: { toolCallId: "tc-plan", title: "Ready to code?" },
+				options: PLAN_OPTIONS,
+			},
+			9401,
+		);
+		await flush();
+		const approval = itemsOf(events).find(
+			(item) => item.kind === "approval_request",
+		);
+		const before = agent.sent.length;
+		adapter.respondToApproval(approval?.id ?? "", decision);
+		const report = async (model: string, effort: string) => {
+			agent.notify("sess-1", {
+				sessionUpdate: "config_option_update",
+				configOptions: [
+					{ ...PLAN_MODEL_OPTION, currentValue: model },
+					{ ...EFFORT_OPTION, currentValue: effort },
+				],
+			});
+			await flush();
+		};
+		const configured = () =>
+			agent.sent
+				.slice(before)
+				.filter((f) => f.method === "session/set_config_option")
+				.map((f) => f.params);
+		return { adapter, agent, configured, report };
+	};
+
+	it.each([
+		["Default", "default"],
+		["the settings model", "opus"],
+	])("puts the model and effort back when the cleared context reports %s", async (_, reported) => {
+		const { adapter, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		await report(reported, "high");
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
+			{ sessionId: "sess-1", configId: "effort", value: "low" },
+		]);
+		await adapter.dispose();
+	});
+
+	it("treats a plain accept of a plan as the clear-context option it selects", async () => {
+		const { adapter, configured, report } = await approvePlan({
+			type: "accept",
+		});
+		await report("default", "high");
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
+			{ sessionId: "sess-1", configId: "effort", value: "low" },
+		]);
+		await adapter.dispose();
+	});
+
+	it("leaves the model alone when a plan approval keeps the context", async () => {
+		const { adapter, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-auto",
+		});
+		await report("default", "high");
+		expect(configured()).toEqual([]);
+		await adapter.dispose();
+	});
+
+	it("puts back the model the user picks while the context resets", async () => {
+		const { adapter, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		adapter.setConfigOption("model", "opus");
+		await flush();
+		await report("default", "low");
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "opus" },
+			{ sessionId: "sess-1", configId: "model", value: "opus" },
+		]);
+		await adapter.dispose();
+	});
+
+	it("does not put back a model the agent refused during the reset", async () => {
+		const { adapter, agent, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		agent.rejectSelections = true;
+		expect(await adapter.setConfigOption("model", "opus")).toBe(false);
+		agent.rejectSelections = false;
+		await report("default", "high");
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "opus" },
+			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
+			{ sessionId: "sess-1", configId: "effort", value: "low" },
+		]);
+		await adapter.dispose();
+	});
+
+	it("keeps an effort the user picks while the model is being put back", async () => {
+		const { adapter, agent, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		agent.holdSelections = true;
+		await report("default", "high");
+		adapter.setConfigOption("effort", "high");
+		await flush();
+		agent.holdSelections = false;
+		agent.releaseSelections();
+		await flush(16);
+		expect(configured()).toEqual([
+			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
+			{ sessionId: "sess-1", configId: "effort", value: "high" },
+		]);
+		await adapter.dispose();
+	});
+
+	it.each([
+		["Default", "default"],
+		["a model the reset reports truly", "sonnet"],
+	])("does not undo a later model fallback after a reset that kept %s", async (_, modelId) => {
+		const { adapter, configured, report } = await approvePlan(
+			{ type: "option", optionId: "exit-plan-clear-auto" },
+			{ modelId, effortId: "low" },
+		);
+		await report(modelId, "low");
+		await report("opus", "low");
+		expect(configured()).toEqual([]);
+		await adapter.dispose();
+	});
+
+	it.each([
+		["finishes", (agent: FakeAcpAgent) => agent.releasePrompts("end_turn")],
+		["fails", (agent: FakeAcpAgent) => agent.failHeldPrompts(-32603, "boom")],
+	])("does not carry the saved picks past a turn that %s", async (_, end) => {
+		const { adapter, agent, configured, report } = await approvePlan({
+			type: "option",
+			optionId: "exit-plan-clear-auto",
+		});
+		end(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "next" }]);
+		await flush();
+		await report("default", "high");
+		expect(configured()).toEqual([]);
 		await adapter.dispose();
 	});
 });

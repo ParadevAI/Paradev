@@ -112,7 +112,7 @@ back to `NEXT_PUBLIC_API_URL`, including when a deploy passes an empty secret.
 Leave it unset in the existing stack and local development. It selects auth's
 base URL, integration OAuth redirect URIs, state-cookie transport, and browser
 account-link URLs. OAuth token exchanges must send that same redirect URI.
-`NEXT_PUBLIC_API_URL` remains the JWT issuer/audience, MCP resource identity, and
+`NEXT_PUBLIC_API_URL` remains the JWT issuer/audience, canonical MCP resource, and
 server job/callback origin. It is also the origin of connector client
 metadata, so a connector's client ID and its callback are on one host.
 
@@ -125,8 +125,10 @@ or local `.env` change is needed for the existing stack. The web client's public
 OAuth/OIDC discovery keeps the explicit canonical issuer but advertises protocol
 endpoints (authorize, token, JWKS, registration, introspection, revocation,
 userinfo, logout) on the deployment's browser base URL. With no override these
-are unchanged. The MCP resource is always `${NEXT_PUBLIC_API_URL}/mcp`, including
-root and plugin discovery, while discovery URLs can use the request host.
+are unchanged. The MCP resource, in root and plugin discovery, is `/mcp` on the
+request host when that host is `NEXT_PUBLIC_API_URL` or its own-domain twin (the
+audiences the OAuth server mints), and `${NEXT_PUBLIC_API_URL}/mcp` for any other
+host. Discovery URLs use the request host.
 Connector client metadata lists only the callback on its own origin: Firecrawl
 and Resend reject a document whose redirect URIs are on another host than its
 client ID. Grants issued to the client ID on the other own domain keep

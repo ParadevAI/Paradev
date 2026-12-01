@@ -4157,9 +4157,6 @@ msgstr "Không thể mở đường dẫn workspace từ xa trong Finder"
 msgid "Can't reach the host"
 msgstr "Không thể kết nối với host"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "Không thể kết nối tới máy chủ của workspace này. Đang thử lại…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Không thể hoàn tác khi một chat trong workspace này đang làm việc."
 
@@ -6605,6 +6602,9 @@ msgstr "Không thể dừng trò chuyện"
 msgid "Couldn't switch to #{number}"
 msgstr "Không thể chuyển sang #{number}"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Không thể đồng bộ tên tab sang các thiết bị khác"
+
 msgid "Couldn't take a screenshot"
 msgstr "Không chụp được màn hình"
 
@@ -7142,6 +7142,9 @@ msgstr "Gỡ lỗi bằng stack trace từ production"
 
 msgid "Decline"
 msgstr "Từ chối"
+
+msgid "Declined"
+msgstr "Đã từ chối"
 
 msgid "default"
 msgstr "mặc định"
@@ -10812,6 +10815,9 @@ msgstr "Cài ứng dụng máy tính"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Cài đặt Paradev GitHub App trên từng tổ chức hoặc tài khoản GitHub có kho mã bạn muốn kết nối."
 
+msgid "Install them in any coding agent:"
+msgstr "Cài đặt chúng vào bất kỳ agent lập trình nào:"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Cài đặt, ủy quyền và giới hạn phạm vi server MCP trên mọi workspace từ một chỗ, với OAuth tập trung."
 
@@ -14469,6 +14475,9 @@ msgstr "Vẫn mở"
 msgid "Open as comment pane"
 msgstr "Mở dạng khung bình luận"
 
+msgid "Open automation"
+msgstr "Mở tự động hóa"
+
 msgid "Open billing"
 msgstr "Mở thanh toán"
 
@@ -14847,6 +14856,9 @@ msgstr "mở tác vụ trong một workspace"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Mở workspace trong ứng dụng đã chọn ở menu \"Mở trong\" (VS Code, Cursor, v.v.)"
+
+msgid "Open this link?"
+msgstr "Mở liên kết này?"
 
 msgid "Open this run's workspace"
 msgstr "Mở workspace của lần chạy này"
@@ -23570,6 +23582,9 @@ msgstr "Hành động workspace"
 
 msgid "Workspace activity"
 msgstr "Hoạt động của không gian làm việc"
+
+msgid "Workspace activity actions"
+msgstr "Hành động hoạt động của không gian làm việc"
 
 msgid "Workspace agents"
 msgstr "Agent của workspace"

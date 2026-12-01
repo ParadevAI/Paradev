@@ -422,6 +422,7 @@ export const ChatSessionView = forwardRef<
 				<View className={endsGroup ? "pb-5" : "pb-2.5"}>
 					<ChatRowView
 						asker={asker}
+						sessionId={sessionId}
 						harness={harness}
 						hostUrl={hostUrl}
 						onDiscardPrompt={chat.discardPrompt}
@@ -437,6 +438,7 @@ export const ChatSessionView = forwardRef<
 			);
 		},
 		[
+			sessionId,
 			harness,
 			hostUrl,
 			chat,

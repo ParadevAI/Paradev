@@ -4157,9 +4157,6 @@ msgstr "원격 워크스페이스 경로는 Finder에서 열 수 없습니다"
 msgid "Can't reach the host"
 msgstr "호스트에 연결할 수 없습니다"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "이 워크스페이스의 호스트에 연결할 수 없습니다. 다시 시도하는 중…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "이 워크스페이스에서 채팅이 작업 중이어서 실행 취소할 수 없습니다."
 
@@ -6605,6 +6602,9 @@ msgstr "채팅을 중지할 수 없습니다"
 msgid "Couldn't switch to #{number}"
 msgstr "#{number}(으)로 전환하지 못했습니다"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "탭 이름을 다른 기기에 동기화하지 못했습니다"
+
 msgid "Couldn't take a screenshot"
 msgstr "스크린샷을 찍지 못했습니다"
 
@@ -7142,6 +7142,9 @@ msgstr "프로덕션 스택 트레이스로 디버깅"
 
 msgid "Decline"
 msgstr "거부"
+
+msgid "Declined"
+msgstr "거절됨"
 
 msgid "default"
 msgstr "기본"
@@ -10812,6 +10815,9 @@ msgstr "데스크톱 앱 설치"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "연결할 저장소가 있는 GitHub 조직이나 계정마다 Paradev GitHub App을 설치하세요."
 
+msgid "Install them in any coding agent:"
+msgstr "어떤 코딩 에이전트에든 설치하세요:"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "모든 워크스페이스의 MCP 서버를 한곳에서 설치하고, 인증하고, 범위를 지정하세요. OAuth도 중앙에서 관리합니다."
 
@@ -14469,6 +14475,9 @@ msgstr "그래도 열기"
 msgid "Open as comment pane"
 msgstr "코멘트 패널으로 열기"
 
+msgid "Open automation"
+msgstr "자동화 열기"
+
 msgid "Open billing"
 msgstr "결제 열기"
 
@@ -14847,6 +14856,9 @@ msgstr "워크스페이스에서 작업을 열"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "'다음에서 열기' 메뉴에서 선택한 앱(VS Code, Cursor 등)에서 워크스페이스를 엽니다"
+
+msgid "Open this link?"
+msgstr "이 링크를 열까요?"
 
 msgid "Open this run's workspace"
 msgstr "이 실행의 워크스페이스 열기"
@@ -23570,6 +23582,9 @@ msgstr "워크스페이스 동작"
 
 msgid "Workspace activity"
 msgstr "워크스페이스 활동"
+
+msgid "Workspace activity actions"
+msgstr "워크스페이스 활동 작업"
 
 msgid "Workspace agents"
 msgstr "워크스페이스 에이전트"

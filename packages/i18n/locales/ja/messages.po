@@ -4157,9 +4157,6 @@ msgstr "リモートワークスペースのパスはFinderで開けません"
 msgid "Can't reach the host"
 msgstr "ホストに接続できません"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "このワークスペースのホストに接続できません。再試行中…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "このワークスペースでチャットが作業中のため取り消せません。"
 
@@ -6605,6 +6602,9 @@ msgstr "チャットを停止できませんでした"
 msgid "Couldn't switch to #{number}"
 msgstr "#{number} に切り替えられませんでした"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "タブ名を他のデバイスに同期できませんでした"
+
 msgid "Couldn't take a screenshot"
 msgstr "スクリーンショットを撮れませんでした"
 
@@ -7142,6 +7142,9 @@ msgstr "本番のスタックトレースでデバッグ"
 
 msgid "Decline"
 msgstr "拒否"
+
+msgid "Declined"
+msgstr "拒否しました"
 
 msgid "default"
 msgstr "デフォルト"
@@ -10812,6 +10815,9 @@ msgstr "デスクトップアプリをインストール"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "接続したいリポジトリがある GitHub の組織またはアカウントごとに、Paradev GitHub App をインストールしてください。"
 
+msgid "Install them in any coding agent:"
+msgstr "どのコーディングエージェントにもインストールできます:"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "すべてのワークスペースにまたがるMCPサーバーのインストール、認可、スコープ設定を1か所で。OAuthも一元管理します。"
 
@@ -14469,6 +14475,9 @@ msgstr "それでも開く"
 msgid "Open as comment pane"
 msgstr "コメントペインとして開く"
 
+msgid "Open automation"
+msgstr "オートメーションを開く"
+
 msgid "Open billing"
 msgstr "請求を開く"
 
@@ -14847,6 +14856,9 @@ msgstr "タスクをワークスペースで開く"
 
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "「開く」メニューで選んだアプリ (VS Code、Cursorなど) でワークスペースを開く"
+
+msgid "Open this link?"
+msgstr "このリンクを開きますか？"
 
 msgid "Open this run's workspace"
 msgstr "この実行のワークスペースを開く"
@@ -23570,6 +23582,9 @@ msgstr "ワークスペースの操作"
 
 msgid "Workspace activity"
 msgstr "ワークスペースのアクティビティ"
+
+msgid "Workspace activity actions"
+msgstr "ワークスペースのアクティビティの操作"
 
 msgid "Workspace agents"
 msgstr "ワークスペースのエージェント"

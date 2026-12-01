@@ -9,6 +9,11 @@ import {
 } from "@superset/shared/plugins";
 import { writeFileIfChanged } from "./agent-wrappers-common";
 import {
+	envForHome,
+	resolveAmbientClaudeStatePath,
+	resolveAmbientCodexHome,
+} from "./ambient-config-dirs";
+import {
 	ensureManagedTomlBlock,
 	type ManagedTomlBlockSpec,
 	removeManagedTomlBlock,
@@ -17,8 +22,9 @@ import { resolveAppHomeDir } from "./paths";
 
 /**
  * Materializes the MCP servers of installed Superset plugins into agent
- * configs, and reaps them on uninstall. Targets: Claude Code (`~/.claude.json`),
- * Codex (`~/.codex/config.toml`), and pdev (`~/.paradev/agent/mcp.json`).
+ * configs, and reaps them on uninstall. Targets: Claude Code (`~/.claude.json`,
+ * or `$CLAUDE_CONFIG_DIR/.claude.json`), Codex (`$CODEX_HOME/config.toml`,
+ * default `~/.codex`), and pdev (`~/.paradev/agent/mcp.json`).
  *
  * Ownership models differ per dialect because an MCP entry has no natural
  * fingerprint (unlike hooks, recognized by their notify-script path):
@@ -43,6 +49,28 @@ export interface SyncManagedMcpServersOptions {
 	/** Override for tests; production resolves ~/.paradev. */
 	supersetHomeDir?: string;
 	pdevAgentDir?: string;
+	env?: NodeJS.ProcessEnv;
+}
+
+export function getClaudeMcpConfigPath(
+	options: SyncManagedMcpServersOptions = {},
+): string {
+	return resolveAmbientClaudeStatePath(
+		options.homeDir ?? os.homedir(),
+		envForHome(options),
+	);
+}
+
+export function getCodexMcpConfigPath(
+	options: SyncManagedMcpServersOptions = {},
+): string {
+	return path.join(
+		resolveAmbientCodexHome(
+			options.homeDir ?? os.homedir(),
+			envForHome(options),
+		),
+		"config.toml",
+	);
 }
 
 export function getPdevMcpConfigPath(
@@ -50,8 +78,7 @@ export function getPdevMcpConfigPath(
 ): string {
 	const homeDir = options.homeDir ?? os.homedir();
 	const override =
-		options.pdevAgentDir ||
-		(options.homeDir ? undefined : process.env.PDEV_CODING_AGENT_DIR);
+		options.pdevAgentDir || envForHome(options).PDEV_CODING_AGENT_DIR;
 	const agentDir = override || path.join(homeDir, ".paradev", "agent");
 	const expanded =
 		agentDir === "~"
@@ -281,10 +308,6 @@ const CODEX_BLOCK_LINES = new Set([
 	CODEX_MARKER_END,
 ]);
 
-function getCodexConfigPath(homeDir: string): string {
-	return path.join(homeDir, ".codex", "config.toml");
-}
-
 /**
  * The server a `[mcp_servers.<key>]` or `[mcp_servers.<key>.<sub>]` header
  * names. TOML allows spaces around the dots and brackets.
@@ -365,11 +388,10 @@ export function readOwnedCodexServers(
 	content: string,
 	options: SyncManagedMcpServersOptions = {},
 ): Set<string> {
-	const homeDir = options.homeDir ?? os.homedir();
 	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
 	return ownedCodexServers(
 		content,
-		readLedger(supersetHomeDir).files[getCodexConfigPath(homeDir)],
+		readLedger(supersetHomeDir).files[getCodexMcpConfigPath(options)],
 	);
 }
 
@@ -496,13 +518,13 @@ function codexServerTable(name: string, config: PluginMcpServerConfig): string {
 
 function codexMcpSpec(
 	desired: Record<string, PluginMcpServerConfig>,
-	homeDir: string,
+	filePath: string,
 	owned: ReadonlySet<string>,
 ): ManagedTomlBlockSpec {
 	return {
 		markerStart: CODEX_MARKER_START,
 		markerEnd: CODEX_MARKER_END,
-		getFilePath: () => getCodexConfigPath(homeDir),
+		getFilePath: () => filePath,
 		fileLabel: "Codex config.toml",
 		removeLabel: "Codex managed MCP servers",
 		fileMode: 0o644,
@@ -533,7 +555,7 @@ function codexMcpSpec(
 
 /**
  * Server names the user configured in agent configs *outside* Superset:
- * `mcpServers` keys in ~/.claude.json the ledger doesn't track, plus
+ * `mcpServers` keys in Claude's `.claude.json` the ledger doesn't track, plus
  * `[mcp_servers.<name>]` tables in Codex's config.toml outside our managed
  * block. Read-only — lets the catalog mark such plugins "already set up"
  * instead of offering Install. Unreadable files contribute nothing.
@@ -567,7 +589,7 @@ export function readExternallyConfiguredMcpServers(
 	// Claude: user scope (mcpServers keys the ledger doesn't track) plus every
 	// project scope — `claude mcp add` defaults to project scope, so most
 	// hand-added servers live under projects[*].mcpServers.
-	const claudePath = path.join(homeDir, ".claude.json");
+	const claudePath = getClaudeMcpConfigPath(options);
 	const tracked = ledger.files[claudePath] ?? {};
 	if (fs.existsSync(claudePath)) {
 		try {
@@ -627,7 +649,7 @@ export function readExternallyConfiguredMcpServers(
 		}
 	}
 
-	const codexPath = getCodexConfigPath(homeDir);
+	const codexPath = getCodexMcpConfigPath(options);
 	let codexContent: string | null = null;
 	try {
 		codexContent = fs.existsSync(codexPath)
@@ -717,7 +739,6 @@ export function syncManagedMcpServers(
 	desired: Record<string, PluginMcpServerConfig>,
 	options: SyncManagedMcpServersOptions = {},
 ): void {
-	const homeDir = options.homeDir ?? os.homedir();
 	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
 	const scoped = getDesiredMcpServersByAgent(desired, options);
 	const errors: unknown[] = [];
@@ -739,7 +760,7 @@ export function syncManagedMcpServers(
 	attempt(() =>
 		syncJsonMcpServers(
 			scoped.claude,
-			path.join(homeDir, ".claude.json"),
+			getClaudeMcpConfigPath(options),
 			"Claude",
 			ledger,
 		),
@@ -753,12 +774,12 @@ export function syncManagedMcpServers(
 		),
 	);
 	attempt(() => {
-		const filePath = getCodexConfigPath(homeDir);
+		const filePath = getCodexMcpConfigPath(options);
 		const read = () =>
 			fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf-8") : "";
 		const existing = read();
 		const owned = ownedCodexServers(existing, ledger.files[filePath]);
-		const spec = codexMcpSpec(scoped.codex, homeDir, owned);
+		const spec = codexMcpSpec(scoped.codex, filePath, owned);
 		if (Object.keys(scoped.codex).length === 0) {
 			// Removing an absent block would reformat a user-owned config.
 			if (

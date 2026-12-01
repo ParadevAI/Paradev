@@ -52,6 +52,24 @@ function resolveCodexWithTwin(env: Record<string, string | undefined>): string {
 	});
 }
 
+function resolveClaudeWithAmbient(
+	env: Record<string, string | undefined>,
+): string {
+	const script = `${buildDefaultAccountResolver(
+		"CLAUDE_CONFIG_DIR",
+		"default-claude-config-dir",
+		"SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR",
+	)}printf "%s" "\${CLAUDE_CONFIG_DIR:-<unset>}"`;
+	const cleanEnv: Record<string, string> = { PATH: process.env.PATH ?? "" };
+	for (const [key, value] of Object.entries(env)) {
+		if (value !== undefined) cleanEnv[key] = value;
+	}
+	return execFileSync("bash", ["-c", script], {
+		env: cleanEnv,
+		encoding: "utf-8",
+	});
+}
+
 function makeHome(pointer: string | null): {
 	home: string;
 	profile: string;
@@ -138,6 +156,21 @@ describe("buildDefaultAccountResolver", () => {
 				SUPERSET_AMBIENT_CODEX_HOME: ambient,
 			}),
 		).toBe(`${ambient}|${ambient}`);
+	});
+
+	it("restores the user's own Claude config dir when switching to system default", () => {
+		const { home, profile } = makeHome(null);
+		const ambient = `${join(home, "custom-claude")}/`;
+		writeFileSync(join(home, "state", "default-claude-config-dir"), "");
+		expect(
+			resolveClaudeWithAmbient({
+				SUPERSET_TERMINAL_ID: "t1",
+				SUPERSET_HOME_DIR: home,
+				CLAUDE_CONFIG_DIR: profile,
+				SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: profile,
+				SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR: ambient,
+			}),
+		).toBe(ambient);
 	});
 
 	it("adopts a later Codex profile over an injected ambient default", () => {

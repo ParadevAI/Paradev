@@ -2,10 +2,14 @@ import { boolean, CLIError, number, string } from "@superset/cli-framework";
 import { MACHINE_SIZES } from "@superset/shared/billing";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
-import { resolveHostTarget } from "../../../lib/host-target";
+import {
+	type ResolvedHostTarget,
+	resolveHostTarget,
+} from "../../../lib/host-target";
 import { workspaceLinks } from "../../../lib/open-url";
 import { uploadAttachments } from "../../../lib/upload-attachments";
 import { createCloudWorkspace } from "./createCloudWorkspace";
+import { currentWorkspaceProjectId } from "./currentWorkspaceProjectId";
 
 export default command({
 	description:
@@ -22,10 +26,10 @@ export default command({
 				"Machine size of a cloud workspace: `small` (2 vCPU, 4 GB), `medium` (4 vCPU, 8 GB) or `large` (8 vCPU, 16 GB); `xlarge` and `2xlarge` where your plan includes them. Omitted: the environment's size, else your organization's default",
 			),
 		project: string().desc(
-			"Project ID, for a workspace on a host. Required with --local or --host unless --session",
+			"Project ID, for a workspace on a host. Inside a project workspace on the same host, defaults to that workspace's project; otherwise required with --local or --host unless --session",
 		),
 		session: boolean().desc(
-			"Create a project-less session (a managed scratch folder) on a host. Cannot be combined with --project",
+			"Create a project-less session (a managed scratch folder) on a host, outside every project. Only when that is asked for; cannot be combined with --project",
 		),
 		name: string().desc("Workspace name"),
 		checkout: string().desc(
@@ -101,16 +105,32 @@ export default command({
 			);
 		}
 
-		const projectId = options.project;
-		if (options.session && projectId !== undefined) {
+		const resolveTarget = () =>
+			resolveHostTarget({
+				requestedHostId: defaultHostId,
+				organizationId,
+				userJwt: ctx.bearer,
+				api: ctx.api,
+			});
+		let target: ResolvedHostTarget | undefined;
+
+		if (options.session && options.project !== undefined) {
 			throw new CLIError("--session cannot be combined with --project");
 		}
-		if (projectId === undefined && !options.session) {
-			throw new CLIError(
-				"Specify --project or --session",
-				"Use --project <id> for a project workspace or --session for a project-less scratch folder",
-			);
-		}
+		const defaultProjectId = async () => {
+			target = await resolveTarget();
+			const id = await currentWorkspaceProjectId(target.client);
+			if (id === undefined) {
+				throw new CLIError(
+					"Specify --project or --session",
+					"Use --project <id> for a project workspace or --session for a project-less scratch folder. Inside a project workspace on this host, the project defaults to that workspace's project",
+				);
+			}
+			return id;
+		};
+		const projectId = options.session
+			? undefined
+			: (options.project ?? (await defaultProjectId()));
 		const isSession = projectId === undefined;
 		const checkout = options.checkout ?? "worktree";
 		if (checkout !== "worktree" && checkout !== "local") {
@@ -201,14 +221,7 @@ export default command({
 			);
 		}
 
-		const hostId = defaultHostId;
-
-		const target = await resolveHostTarget({
-			requestedHostId: hostId,
-			organizationId,
-			userJwt: ctx.bearer,
-			api: ctx.api,
-		});
+		target ??= await resolveTarget();
 
 		if (!isSession && !options.name) {
 			throw new CLIError("--name is required when --project is set");

@@ -457,6 +457,31 @@ describe("getNotifyScriptContent", () => {
 		);
 	});
 
+	it("forwards Claude MCP elicitation dialogs to the host", async () => {
+		const host = fakeHostService(false);
+		try {
+			const result = await runNotifyHookAsync(
+				{
+					hook_event_name: "Notification",
+					notification_type: "elicitation_dialog",
+					session_id: "claude-session",
+					message: "MCP server requests your input",
+				},
+				{
+					SUPERSET_AGENT_ID: "claude",
+					SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
+				},
+			);
+			expect(result.exitCode).toBe(0);
+			expect(host.requests[0]?.json).toMatchObject({
+				eventType: "Notification",
+				agent: { agentId: "claude", sessionId: "claude-session" },
+			});
+		} finally {
+			host.stop();
+		}
+	});
+
 	it("ignores unrelated Grok notification subtypes", () => {
 		const result = runNotifyHook({
 			hookEventName: "notification",

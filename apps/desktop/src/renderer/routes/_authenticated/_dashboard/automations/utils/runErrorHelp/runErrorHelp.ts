@@ -62,9 +62,8 @@ export function dispatchErrorCode(error: unknown): string | null {
 }
 
 /**
- * How a failed run reads wherever it is shown. Leads with the plain-language
- * fix and keeps the raw host error for bug reports; both run lists call this
- * so the same run never reads two ways.
+ * A failed run as one string: the plain-language fix first, then the raw host
+ * error for bug reports.
  */
 export function describeRunError(run: {
 	error?: string | null;
