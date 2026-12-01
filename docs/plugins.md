@@ -63,7 +63,9 @@ that must not change under them.
 ## Manifest shape
 
 `plugin.json` follows the Codex plugin vocabulary — `name`, `version`, `description`, `author`,
-`license` — with everything Paradev-specific under `extensions.superset`:
+`license` — with everything Paradev-specific under `extensions.superset`. Other namespaces, such
+as the `extensions["com.openai"]` listing in `plugins/paradev/plugin.json`, must be objects and are
+kept, but Paradev does not read them.
 
 - `interface` — `displayName`, `category` (one of `PLUGIN_CATEGORIES` in
   `packages/shared/src/plugins/index.ts`), and `icon`. `icon` names a built-in icon key or an
