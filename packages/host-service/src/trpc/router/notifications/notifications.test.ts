@@ -405,6 +405,39 @@ describe("notificationsRouter.hook", () => {
 		});
 	});
 
+	it("ignores a nested Claude process after a host-service restart", async () => {
+		const { ctx, db } = createDbContext({
+			terminalId: "terminal-1",
+			workspaceId: "workspace-1",
+		});
+		const restoreStore = () => {
+			ctx.terminalAgentStore = new TerminalAgentStore(
+				new SqliteTerminalAgentBindingPersistence(db),
+			);
+		};
+		const hook = (eventType: string, sessionId: string) =>
+			notificationsRouter.createCaller(ctx).hook({
+				terminalId: "terminal-1",
+				eventType,
+				launchId: "launch-1",
+				agent: { agentId: "claude", sessionId },
+			});
+		restoreStore();
+		await hook("SessionStart", "main");
+		await hook("Start", "main");
+
+		restoreStore();
+		expect(await hook("Start", "nested")).toEqual({
+			success: true,
+			ignored: true,
+		});
+		await hook("Stop", "main");
+		expect(ctx.terminalAgentStore.get("terminal-1")).toMatchObject({
+			agentSessionId: "main",
+			lastEventType: "Stop",
+		});
+	});
+
 	it("keeps only transcript paths that look like harness files under home", async () => {
 		const { ctx, terminalAgentStore } = createContext("workspace-1");
 		const caller = notificationsRouter.createCaller(ctx);
