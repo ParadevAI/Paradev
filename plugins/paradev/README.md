@@ -78,6 +78,8 @@ server. To connect another MCP client, see [paradev.com/mcp-install](https://par
 - The CLI sends requests to the Paradev API as your signed-in account.
 - Integration credentials stay on the Paradev server. No integration token is written to your
   machine.
+- Your agent client (for example Claude Code or Codex) stores and manages the sign-in token for
+  the Paradev MCP server. The plugin does not store it.
 - `page` uploads the HTML you choose and makes it visible to your organization.
 - `feedback` sends a report privately to the Paradev team, or opens a public GitHub issue. It
   asks before it includes repository contents, terminal output, or logs.
