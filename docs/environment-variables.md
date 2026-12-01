@@ -117,8 +117,8 @@ origin for verifiers, and server job/callback origin. It is also the JWT issuer,
 except when `BROWSER_API_URL` is its own-domain twin: then that deployment
 signs session JWTs and OAuth tokens as `BROWSER_API_URL`, because every
 verifier accepts both twins. Any other value, such as a stage or preview host,
-keeps `NEXT_PUBLIC_API_URL` as the issuer. `NEXT_PUBLIC_API_URL` is also the
-origin of connector client metadata, so a connector's client ID and its callback are on one host.
+keeps `NEXT_PUBLIC_API_URL` as the issuer. Connector client metadata is on the
+browser base URL, so a connector's client ID and its callback are on one host.
 
 The API and web preview workflows pass the optional setting through. Production
 workflow wiring is deferred to the separate-deployment change, so this preparation
