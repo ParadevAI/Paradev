@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import fs from "node:fs";
+import path from "node:path";
 import { CANONICAL_URLS } from "../app-identity";
 import {
 	getPluginByName,
@@ -69,6 +71,25 @@ describe("isServerSatisfiedExternally", () => {
 
 	test("the managed Paradev MCP entry uses the canonical URL", () => {
 		expect(managed).toEqual({ type: "http", url: CANONICAL_URLS.MCP });
+	});
+
+	test("the paradev plugin's connection files use the managed entry's URL", () => {
+		const read = (file: string) =>
+			JSON.parse(
+				fs.readFileSync(
+					path.resolve(import.meta.dir, "../../../../plugins/paradev", file),
+					"utf8",
+				),
+			);
+		expect(read(".mcp.json")).toEqual({
+			mcpServers: { paradev: { type: "http", url: CANONICAL_URLS.MCP } },
+		});
+		expect(read("mcp.json")).toEqual({
+			$schema: "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+			mcpServers: {
+				paradev: { type: "streamable-http", url: CANONICAL_URLS.MCP },
+			},
+		});
 	});
 
 	test("a hand-added api.superset.sh server satisfies the managed entry", () => {
