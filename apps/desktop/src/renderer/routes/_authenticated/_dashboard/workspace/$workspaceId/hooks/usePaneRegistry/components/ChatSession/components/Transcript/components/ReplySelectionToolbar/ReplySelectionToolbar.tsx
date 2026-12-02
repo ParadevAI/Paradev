@@ -31,15 +31,7 @@ export function ReplySelectionToolbar({
 		const timer = setTimeout(onCopied, COPIED_MS);
 		return () => clearTimeout(timer);
 	}, [copied, onCopied]);
-	const anchorRef = useMemo(
-		() => ({
-			current: {
-				getBoundingClientRect: anchor.getBoundingClientRect,
-				contextElement: boundary,
-			},
-		}),
-		[anchor, boundary],
-	);
+	const anchorRef = useMemo(() => ({ current: anchor }), [anchor]);
 
 	return (
 		<Popover open>
@@ -49,7 +41,6 @@ export function ReplySelectionToolbar({
 				className="flex w-auto items-stretch divide-x divide-border overflow-hidden rounded-lg p-0"
 				collisionBoundary={boundary}
 				collisionPadding={EDGE_PX}
-				hideWhenDetached
 				onCloseAutoFocus={(event) => event.preventDefault()}
 				onMouseDown={(event) => event.preventDefault()}
 				onOpenAutoFocus={(event) => event.preventDefault()}

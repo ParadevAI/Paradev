@@ -7,7 +7,7 @@ export type ReplySelection = {
 	replyId: string;
 	text: string;
 	/** The selection's last line, where the pointer usually let go. */
-	anchor: { getBoundingClientRect: () => DOMRect };
+	anchor: { getBoundingClientRect: () => DOMRect; contextElement: Element };
 };
 
 function replyOf(node: Node | null): Element | null {
@@ -62,7 +62,10 @@ export function readReplySelection(
 		? {
 				replyId,
 				text,
-				anchor: { getBoundingClientRect: () => lastLine(range) },
+				anchor: {
+					getBoundingClientRect: () => lastLine(range),
+					contextElement: reply,
+				},
 			}
 		: null;
 }

@@ -72,6 +72,12 @@ export function useReplySelection({
 			event.stopPropagation();
 			close();
 		};
+		const onScroll = () => {
+			const line = selectionRef.current?.anchor.getBoundingClientRect();
+			const bounds = viewport.getBoundingClientRect();
+			if (!line || line.bottom <= bounds.top || line.top >= bounds.bottom)
+				close();
+		};
 		const onSelectionChange = () => {
 			const current = selectionRef.current;
 			if (
@@ -85,6 +91,7 @@ export function useReplySelection({
 		window.addEventListener("resize", close);
 		viewport.addEventListener("wheel", close, { passive: true });
 		viewport.addEventListener("touchmove", close, { passive: true });
+		viewport.addEventListener("scroll", onScroll, { passive: true });
 		document.addEventListener("selectionchange", onSelectionChange);
 		return () => {
 			window.removeEventListener("pointerdown", onPointerDown, true);
@@ -92,6 +99,7 @@ export function useReplySelection({
 			window.removeEventListener("resize", close);
 			viewport.removeEventListener("wheel", close);
 			viewport.removeEventListener("touchmove", close);
+			viewport.removeEventListener("scroll", onScroll);
 			document.removeEventListener("selectionchange", onSelectionChange);
 		};
 	}, [isShown, viewport]);
