@@ -1143,6 +1143,8 @@ export interface BoxSession {
 	egressBytes: number | null;
 	/** Vercel marked it failed or aborted; a timeout and our own stops both end as `stopped`. */
 	crashed: boolean;
+	/** Vercel ended it at its timeout, not on a stop request. */
+	timedOut: boolean;
 }
 
 const LIVE_STATUSES = new Set(["pending", "running"]);
@@ -1177,6 +1179,7 @@ interface RawSession {
 	updatedAt: number;
 	activeCpuDurationMs?: number;
 	networkTransfer?: { ingress: number; egress: number };
+	stopReason?: string;
 }
 
 function toBoxSession(session: RawSession): BoxSession | null {
@@ -1190,6 +1193,7 @@ function toBoxSession(session: RawSession): BoxSession | null {
 		activeCpuMs: session.activeCpuDurationMs ?? null,
 		egressBytes: session.networkTransfer?.egress ?? null,
 		crashed: CRASHED_STATUSES.has(session.status),
+		timedOut: session.stopReason === "timeout",
 	};
 }
 

@@ -694,7 +694,7 @@ export async function settleBoot(
 					egressBytes: session.egressBytes,
 					endReason: session.crashed
 						? "crashed"
-						: sql`coalesce(${cloudWorkspaceBoots.endReason}, 'unknown')`,
+						: sql`coalesce(${cloudWorkspaceBoots.endReason}, ${session.timedOut ? "idle" : "unknown"})`,
 				})
 				.where(eq(cloudWorkspaceBoots.id, bootId));
 			if (workspace?.usageStopAt && !(await otherOpenBoot(boot))) {
