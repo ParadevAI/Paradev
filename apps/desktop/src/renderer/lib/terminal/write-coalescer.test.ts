@@ -308,9 +308,9 @@ describe("createWriteCoalescer", () => {
 		const coalescer = createWriteCoalescer(terminal.write, 5);
 		const cleared: unknown[] = [];
 		const originalClearTimeout = globalThis.clearTimeout;
-		globalThis.clearTimeout = ((id) => {
-			cleared.push(id);
-			originalClearTimeout(id);
+		globalThis.clearTimeout = ((...args: Parameters<typeof clearTimeout>) => {
+			cleared.push(args[0]);
+			originalClearTimeout(...args);
 		}) as typeof clearTimeout;
 		try {
 			coalescer.push(bytes("typed"));
