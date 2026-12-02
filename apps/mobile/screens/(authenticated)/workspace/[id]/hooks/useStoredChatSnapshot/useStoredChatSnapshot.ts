@@ -8,6 +8,9 @@ const STORED_EVENTS = 500;
 const STALE_MS = 60_000;
 const SYNC_STALE_MS = 30 * 60_000;
 
+const neverLoaded = (query: { data: unknown; errorUpdateCount: number }) =>
+	query.data === undefined && query.errorUpdateCount > 0;
+
 export interface StoredChat {
 	sessionId: string | null;
 	/** The session is a chat, whether or not the database has a copy of it. */
@@ -82,11 +85,11 @@ export function useStoredChatSnapshot({
 	});
 	const failing = !asked
 		? null
-		: sync.isLoadingError
+		: neverLoaded(sync)
 			? sync
-			: !knownChat && chats.isLoadingError
+			: !knownChat && neverLoaded(chats)
 				? chats
-				: snapshot.isLoadingError
+				: neverLoaded(snapshot)
 					? snapshot
 					: null;
 	return {
