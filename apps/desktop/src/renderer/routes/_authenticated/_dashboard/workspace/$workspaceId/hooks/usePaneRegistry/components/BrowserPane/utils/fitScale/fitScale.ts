@@ -3,6 +3,8 @@ interface Size {
 	height: number;
 }
 
+const MIN_SCALE = 0.01;
+
 /** The largest scale, at most 1, at which `content` fits inside `container`. */
 export function fitScale(content: Size, container: Size): number {
 	if (container.width <= 0 || container.height <= 0) return 1;
@@ -11,5 +13,5 @@ export function fitScale(content: Size, container: Size): number {
 		container.width / content.width,
 		container.height / content.height,
 	);
-	return Math.floor(scale * 100) / 100;
+	return Math.max(MIN_SCALE, Math.floor(scale * 100) / 100);
 }

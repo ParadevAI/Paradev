@@ -576,6 +576,11 @@ export class BrowserRuntimeRegistryImpl {
 		switch (event.type) {
 			case "focus":
 				this.focusedPaneId = paneId;
+				// As with a webview, the control that had the focus gives it up,
+				// so a later focus on it is seen as a change.
+				if (document.activeElement instanceof HTMLElement) {
+					document.activeElement.blur();
+				}
 				if (pointerPassthrough.popoverActive) dismissHostPopovers();
 				return;
 			case "blur":

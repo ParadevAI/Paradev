@@ -16,4 +16,8 @@ describe("fitScale", () => {
 	test("a pane with no size yet does not scale", () => {
 		expect(fitScale(phone, { width: 0, height: 0 })).toBe(1);
 	});
+
+	test("a pane far smaller than the device still gets a scale above zero", () => {
+		expect(fitScale(phone, { width: 2, height: 2 })).toBe(0.01);
+	});
 });

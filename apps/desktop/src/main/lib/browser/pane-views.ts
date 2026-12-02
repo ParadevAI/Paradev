@@ -108,7 +108,10 @@ class PaneViews extends EventEmitter {
 			entry.view.setVisible(true);
 			return;
 		}
-		if (!entry.placed) return;
+		if (!entry.placed) {
+			entry.view.setVisible(false);
+			return;
+		}
 		const { rect, placement } = entry.placed;
 		const zoom = entry.window.webContents.getZoomFactor();
 		const bounds = {

@@ -8,7 +8,7 @@ import {
 import { clearPaneData } from "main/lib/browser/clear-pane-data";
 import { type PaneViewEvent, paneViews } from "main/lib/browser/pane-views";
 import { screenshotManager } from "main/lib/screenshot-manager";
-import { BROWSER_PARTITION } from "shared/constants";
+import { BROWSER_PARTITION, BROWSER_ZOOM } from "shared/constants";
 import type { ForwardedKey } from "shared/hotkey-chord";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";
@@ -160,7 +160,12 @@ export const createBrowserRouter = () => {
 			}),
 
 		setZoomFactor: publicProcedure
-			.input(z.object({ paneId: z.string(), factor: z.number() }))
+			.input(
+				z.object({
+					paneId: z.string(),
+					factor: z.number().min(BROWSER_ZOOM.min).max(BROWSER_ZOOM.max),
+				}),
+			)
 			.mutation(({ input }) => {
 				browserManager
 					.getWebContents(input.paneId)

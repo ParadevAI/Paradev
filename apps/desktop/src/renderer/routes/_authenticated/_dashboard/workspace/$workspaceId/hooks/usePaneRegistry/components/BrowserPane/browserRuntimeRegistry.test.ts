@@ -1,4 +1,4 @@
-import { describe, expect, mock, spyOn, test } from "bun:test";
+import { afterAll, describe, expect, mock, spyOn, test } from "bun:test";
 import {
 	pointerPassthrough,
 	popoverSource,
@@ -91,7 +91,11 @@ const browserRuntimeRegistry = new BrowserRuntimeRegistryImpl({
 } as unknown as ConstructorParameters<typeof BrowserRuntimeRegistryImpl>[0]);
 
 // happy-dom has no layout, so nothing is ever drawn over a pane.
+const elementFromPoint = document.elementFromPoint;
 document.elementFromPoint = () => null;
+afterAll(() => {
+	document.elementFromPoint = elementFromPoint;
+});
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 40));
 const lastPlacement = (paneId: string) =>

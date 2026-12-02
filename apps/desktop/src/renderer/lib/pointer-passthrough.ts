@@ -48,14 +48,17 @@ class PointerPassthrough {
 	}
 
 	set(source: string, active: boolean): void {
+		if (this.sources.has(source) === active) return;
 		const wasActive = this.active;
 		if (active) this.sources.add(source);
 		else this.sources.delete(source);
-		if (this.active === wasActive) return;
-		document.documentElement.toggleAttribute(
-			POINTER_PASSTHROUGH_ATTRIBUTE,
-			this.active,
-		);
+		if (this.active !== wasActive) {
+			document.documentElement.toggleAttribute(
+				POINTER_PASSTHROUGH_ATTRIBUTE,
+				this.active,
+			);
+		}
+		// A drag can start while a menu holds a source, so each change counts.
 		for (const listener of this.listeners) listener(this.active);
 	}
 

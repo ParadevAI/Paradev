@@ -191,14 +191,14 @@ export function BrowserPane({
 			const areaHeight = placeholder.clientHeight;
 			const width = Math.min(420, areaWidth - 16);
 			const estimatedHeight = 170;
-			const left = Math.min(
-				Math.max(confirmingRect.x, 8),
-				Math.max(8, areaWidth - width - 8),
-			);
-			const below = confirmingRect.y + confirmingRect.height + 4;
+			const x = confirmingRect.x * deviceScale;
+			const y = confirmingRect.y * deviceScale;
+			const height = confirmingRect.height * deviceScale;
+			const left = Math.min(Math.max(x, 8), Math.max(8, areaWidth - width - 8));
+			const below = y + height + 4;
 			const top =
 				below + estimatedHeight > areaHeight
-					? Math.max(8, confirmingRect.y - estimatedHeight - 4)
+					? Math.max(8, y - estimatedHeight - 4)
 					: below;
 			setPopoverStyle({ top, left, width });
 		};
@@ -206,7 +206,7 @@ export function BrowserPane({
 		const observer = new ResizeObserver(compute);
 		observer.observe(placeholder);
 		return () => observer.disconnect();
-	}, [confirmingRect, placeholderRef]);
+	}, [confirmingRect, placeholderRef, deviceScale]);
 
 	// Offer importing from another browser — as a banner above the page, not
 	// just on the empty new-tab state — but only when one is actually
