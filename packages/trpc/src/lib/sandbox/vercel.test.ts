@@ -127,6 +127,7 @@ describe("findSandboxSession", () => {
 				activeCpuMs: null,
 				egressBytes: 2_048,
 				crashed: false,
+				timedOut: false,
 			},
 		});
 	});
