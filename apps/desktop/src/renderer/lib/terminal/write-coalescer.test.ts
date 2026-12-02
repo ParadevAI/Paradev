@@ -294,4 +294,21 @@ describe("createWriteCoalescer", () => {
 		fireFrame();
 		expect(writes).toEqual(["after"]);
 	});
+	test("writes without a frame once the fallback delay passes", async () => {
+		const terminal = fakeTerminal();
+		const coalescer = createWriteCoalescer(terminal.write, 5);
+		coalescer.push(bytes("typed"));
+		expect(terminal.writes).toHaveLength(0);
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(terminal.text()).toEqual(["typed"]);
+	});
+
+	test("a frame that arrives first cancels the fallback", async () => {
+		const terminal = fakeTerminal();
+		const coalescer = createWriteCoalescer(terminal.write, 5);
+		coalescer.push(bytes("typed"));
+		fireFrame();
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(terminal.text()).toEqual(["typed"]);
+	});
 });
