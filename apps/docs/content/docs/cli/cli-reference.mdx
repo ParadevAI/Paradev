@@ -787,7 +787,7 @@ project id when the host does not know the project's name.
 <Command
 	name="paradev workspaces create"
 	options={[
-		{ flag: "--project <projectId>", description: "Project ID, for a workspace on a host. Required with `--local` or `--host` unless `--session` is set." },
+		{ flag: "--project <projectId>", description: "Project ID, for a workspace on a host. Required with `--local` or `--host` unless `--session` is set. Inside a workspace on the same host, defaults to the current workspace's project." },
 		{ flag: "--session", description: "Create a project-less session (a managed scratch folder) on a host. Mutually exclusive with `--project`." },
 		{ flag: "--name <name>", description: "Workspace name. Required when `--project` is set; optional for sessions." },
 		{ flag: "--checkout <local|worktree>", description: "Use the shared project checkout or a separate worktree (default). Requires `--project`." },
@@ -2098,6 +2098,7 @@ Publish and manage [Pages](/pages) in the active organization.
 	options={[
 		{ flag: "--workspace <name|id>", description: "Scope to a workspace. Defaults to SUPERSET_WORKSPACE_ID; pass an empty string for the whole organization." },
 		{ flag: "--search <text>, -q <text>", description: "Search titles, slugs, and descriptions." },
+		{ flag: "--archived", description: "List archived pages instead of active ones." },
 		{ flag: "--limit <n>", description: "Fetch one batch of 1–200 pages." },
 		{ flag: "--cursor <cursor>", description: "Continue from the previous nextCursor." },
 	]}
@@ -2148,6 +2149,27 @@ Page metadata including `id`, `title`, `version`, and `url`, plus `unanchored`,
 `watching`, and asset upload/reuse counts. Unlinked publishes include a
 `republish` command. When the publish tries to register the session for comments, `watchNote` says whether it worked.
 </CommandReturns>
+</Command>
+
+<Command
+	name="paradev pages archive <page>"
+	args={[
+		{ name: "page", required: true, description: "Page ID or slug." },
+	]}
+	output="{ id: string, archived: true }"
+>
+Hide a page from lists and counts. Its link keeps working, and publishing a new
+version unarchives it.
+</Command>
+
+<Command
+	name="paradev pages unarchive <page>"
+	args={[
+		{ name: "page", required: true, description: "Page ID or slug." },
+	]}
+	output="{ id: string, archived: false }"
+>
+Restore an archived page to the lists.
 </Command>
 
 <Command
