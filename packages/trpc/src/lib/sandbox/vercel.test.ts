@@ -7,7 +7,7 @@ import {
 	test,
 } from "bun:test";
 import * as Sentry from "@sentry/core";
-import { APIError, Drive, Sandbox } from "@vercel/sandbox";
+import { APIError, Drive, Sandbox, Snapshot } from "@vercel/sandbox";
 import { stub } from "../../../test/stub";
 import {
 	agentToolsMounts,
@@ -758,5 +758,50 @@ describe("a wake past its deadline", () => {
 				},
 			],
 		]);
+	});
+});
+
+describe("a wake's provider calls", () => {
+	const spans: string[] = [];
+	const attributes: Record<string, unknown> = {};
+	stub(Sentry, {
+		startSpan: (options: { name: string }, run: () => unknown) => {
+			spans.push(options.name);
+			return run();
+		},
+		getActiveSpan: () => ({
+			setAttribute: (key: string, value: unknown) => {
+				attributes[key] = value;
+			},
+		}),
+	});
+	stub(Snapshot, { get: async () => ({ sizeBytes: 6_200_000_000 }) });
+	stub(Sandbox, {
+		get: async () => ({
+			status: "stopped",
+			region: "iad1",
+			vcpus: 8,
+			timeout: 1,
+			mounts: {},
+			currentSnapshotId: "snap_1",
+			domain: () => "https://box.example",
+			update: async () => {},
+		}),
+	});
+
+	test("are spans up to the resume, and the wake records the snapshot it resumes from", async () => {
+		const stop = new Error("stop before resume");
+		await expect(
+			wakeSandbox({
+				providerSandboxId: "ws-box",
+				claim: { vcpus: 8, identity: {} } as unknown as SandboxClaim,
+				beforeResume: () => Promise.reject(stop),
+			}),
+		).rejects.toBe(stop);
+		expect(spans).toEqual(["get box", "update timeout"]);
+		expect(attributes).toEqual({
+			"sandbox.snapshot_id": "snap_1",
+			"sandbox.snapshot_bytes": 6_200_000_000,
+		});
 	});
 });
