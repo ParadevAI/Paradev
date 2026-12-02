@@ -2,6 +2,7 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { prompt } from "@superset/alert-prompt";
+import { emptySnapshot } from "@superset/chat/core";
 import type {
 	ComposerHandle,
 	ComposerQuickKeysAction,
@@ -125,6 +126,7 @@ import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { sendQueued } from "./utils/sendQueued";
 
 const NOTICE_MS = 1500;
+const NO_STORED_HISTORY = emptySnapshot();
 
 // No fullScreenGestureEnabled: false here. On iOS 26 the system's back swipe
 // IS the full-screen one, and react-native-screens reads that flag as "no back
@@ -546,7 +548,8 @@ export function WorkspaceScreen() {
 		!activeIsChat &&
 		!hostCompatibility.incompatible &&
 		!(cloud && sandboxRefusal);
-	const showStoredChat = storedChatFits && storedChat.snapshot !== null;
+	const showStoredChat =
+		storedChatFits && (storedChat.snapshot !== null || storedChat.failed);
 	const awaitingStoredChat =
 		storedChatFits &&
 		host !== null &&
@@ -1357,17 +1360,25 @@ export function WorkspaceScreen() {
 						sessionId={activeTerminalId}
 						workspaceId={id}
 					/>
-				) : showStoredChat && storedChat.snapshot && activeTerminalId && id ? (
+				) : showStoredChat && activeTerminalId && id ? (
 					<StoredChatView
+						history={
+							!storedChat.failed
+								? "loaded"
+								: storedChat.retrying
+									? "retrying"
+									: "failed"
+						}
 						hostUrl={hostUrl ?? undefined}
 						key={activeTerminalId}
 						onRetry={() => {
 							retrySandbox();
 							invalidateTerminals();
 						}}
+						onRetryHistory={storedChat.retry}
 						onTap={dismissComposer}
 						pendingPrompts={pendingPrompts}
-						snapshot={storedChat.snapshot}
+						snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
 						status={
 							sandboxUnreachable || (!sandboxWaking && terminalsFailed)
 								? "reconnecting"

@@ -14,6 +14,9 @@ export interface StoredChat {
 	isChat: boolean;
 	snapshot: SessionSnapshot | null;
 	loading: boolean;
+	failed: boolean;
+	retrying: boolean;
+	retry: () => void;
 }
 
 /**
@@ -77,6 +80,14 @@ export function useStoredChatSnapshot({
 		staleTime: STALE_MS,
 		retry: false,
 	});
+	const failing =
+		storedId === null
+			? null
+			: sync.isLoadingError
+				? sync
+				: snapshot.isLoadingError
+					? snapshot
+					: null;
 	return {
 		sessionId: storedId,
 		isChat: storedId !== null,
@@ -85,5 +96,8 @@ export function useStoredChatSnapshot({
 			sync.isLoading ||
 			chats.isLoading ||
 			(storedId !== null && snapshot.isLoading),
+		failed: failing !== null,
+		retrying: failing?.isFetching ?? false,
+		retry: () => void failing?.refetch(),
 	};
 }
