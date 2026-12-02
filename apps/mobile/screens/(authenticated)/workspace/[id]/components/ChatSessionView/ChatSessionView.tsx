@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
-	approvalAsker,
 	composerAnswer,
 	deriveQueuedPrompts,
 	launchConfigSelections,
@@ -50,7 +49,7 @@ import {
 	PULL_REQUEST_STATUS,
 	type PullRequestStatus,
 } from "../../utils/pullRequest";
-import { ChatRowView } from "../ChatRowView";
+import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
 import { ChatLoadState } from "./components/ChatLoadState";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
@@ -129,6 +128,7 @@ export const ChatSessionView = forwardRef<
 	const stored = useStoredChatSnapshot({
 		workspaceId,
 		sessionId: storedSessionId,
+		kind: "chat",
 		fetch: false,
 	});
 	const shown = useStoredHistory(stored.snapshot, chat.snapshot);
@@ -379,33 +379,23 @@ export const ChatSessionView = forwardRef<
 	const headerHeight = useHeaderHeight();
 
 	const renderRow = useCallback(
-		({ item: { row, text }, index }: { item: TextRow; index: number }) => {
-			const position = positions[index] ?? "single";
-			const parent =
-				row.kind === "item" ? approvalAsker(shown.items, row.item) : undefined;
-			const asker = parent
-				? parent.title || t({ message: "Subagent" })
-				: undefined;
-			const endsGroup = position === "single" || position === "last";
-			return (
-				<View className={endsGroup ? "pb-5" : "pb-2.5"}>
-					<ChatRowView
-						asker={asker}
-						sessionId={sessionId}
-						harness={harness}
-						hostUrl={hostUrl}
-						onDiscardPrompt={chat.discardPrompt}
-						onLongPressMessage={branchFrom}
-						onOpenActivity={openActivity}
-						onRespond={onRespond}
-						onRetryPrompt={chat.retryPrompt}
-						isLastReply={replyEnds.has(row.key)}
-						row={row}
-						text={text}
-					/>
-				</View>
-			);
-		},
+		({ item: { row, text }, index }: { item: TextRow; index: number }) => (
+			<ChatTranscriptRow
+				harness={harness}
+				hostUrl={hostUrl}
+				isLastReply={replyEnds.has(row.key)}
+				items={shown.items}
+				onDiscardPrompt={chat.discardPrompt}
+				onLongPressMessage={branchFrom}
+				onOpenActivity={openActivity}
+				onRespond={onRespond}
+				onRetryPrompt={chat.retryPrompt}
+				position={positions[index] ?? "single"}
+				row={row}
+				sessionId={sessionId}
+				text={text}
+			/>
+		),
 		[
 			sessionId,
 			harness,
@@ -417,7 +407,6 @@ export const ChatSessionView = forwardRef<
 			positions,
 			replyEnds,
 			openActivity,
-			t,
 		],
 	);
 
@@ -472,7 +461,10 @@ export const ChatSessionView = forwardRef<
 					</Conversation>
 				</View>
 			</ItemBodiesProvider>
-			<ChatLoadState empty={textRows.length === 0} loading={!loaded} />
+			<ChatLoadState
+				empty={textRows.length === 0}
+				loading={!loaded || chat.history === "retrying"}
+			/>
 			<View
 				className="absolute inset-x-0 bottom-0 gap-2 pb-2"
 				style={{ paddingHorizontal: columnInset - 4 }}

@@ -75,7 +75,10 @@ import { useAgentIconUris } from "@/screens/(authenticated)/hooks/useAgentIconUr
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
 import { useSlashCommands } from "@/screens/(authenticated)/hooks/useSlashCommands";
 import { workspaceDraftKey } from "@/screens/(authenticated)/stores/composerDraftsStore";
-import { useLastSessionTabStore } from "@/screens/(authenticated)/stores/lastSessionTabStore";
+import {
+	type SessionTabKind,
+	useLastSessionTabStore,
+} from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { useLastWorkspaceStore } from "@/screens/(authenticated)/stores/lastWorkspaceStore";
 import { usePendingWorkspaceCreatesStore } from "@/screens/(authenticated)/stores/pendingWorkspaceCreatesStore";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
@@ -229,6 +232,9 @@ export function WorkspaceScreen() {
 	const rememberedTerminalId = useLastSessionTabStore((state) =>
 		id ? state.tabByWorkspace[id] : undefined,
 	);
+	const rememberedKind = useLastSessionTabStore((state) =>
+		id ? state.kindByWorkspace[id] : undefined,
+	);
 	const tabsHydrated = useLastSessionTabStore((state) => state.hasHydrated);
 	useEffect(() => {
 		if (params.tab) setPickedTerminalId(null);
@@ -260,17 +266,6 @@ export function WorkspaceScreen() {
 		rememberedTerminalId,
 		rows,
 	]);
-
-	// Remembered here rather than in the tab-strip handler: every route into a
-	// session ends at this value — the strip, the sessions sheet, a new
-	// session's ?tab=, the fallback when the one you were on exits — and the
-	// effect writes once per change instead of once per render.
-	const setLastSessionTab = useLastSessionTabStore(
-		(state) => state.setLastSessionTab,
-	);
-	useEffect(() => {
-		if (id && activeTerminalId) setLastSessionTab(id, activeTerminalId);
-	}, [id, activeTerminalId, setLastSessionTab]);
 
 	// --- pending create (enqueued via `workspaces.createEnqueued`) ---
 	// The settled event only exists on the desktop's event bus, so poll the
@@ -521,11 +516,30 @@ export function WorkspaceScreen() {
 	const activeIsChat = activeRow?.kind === "chat";
 	const sessionsUnknown =
 		!terminalsReady || terminalsFailed || (cloud !== null && isResolving);
+	const knownKind: SessionTabKind | null = activeRow
+		? activeRow.kind
+		: activeTerminalId !== null && activeTerminalId === rememberedTerminalId
+			? (rememberedKind ?? null)
+			: null;
 	const storedChat = useStoredChatSnapshot({
 		workspaceId: cloud ? (id ?? null) : null,
 		sessionId: activeTerminalId,
+		kind: knownKind,
 		fetch: cloud !== null && sessionsUnknown,
 	});
+	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
+	// Remembered here rather than in the tab-strip handler: every route into a
+	// session ends at this value — the strip, the sessions sheet, a new
+	// session's ?tab=, the fallback when the one you were on exits — and the
+	// effect writes once per change instead of once per render.
+	const setLastSessionTab = useLastSessionTabStore(
+		(state) => state.setLastSessionTab,
+	);
+	useEffect(() => {
+		if (id && activeTerminalId) {
+			setLastSessionTab(id, activeTerminalId, tabKind);
+		}
+	}, [id, activeTerminalId, tabKind, setLastSessionTab]);
 	const storedChatFits =
 		sessionsUnknown &&
 		!activeIsChat &&
@@ -533,7 +547,10 @@ export function WorkspaceScreen() {
 		!(cloud && sandboxRefusal);
 	const showStoredChat = storedChatFits && storedChat.snapshot !== null;
 	const awaitingStoredChat =
-		storedChatFits && host !== null && storedChat.loading;
+		storedChatFits &&
+		host !== null &&
+		!showStoredChat &&
+		(storedChat.loading || storedChat.isChat);
 	const chatShown = activeIsChat || showStoredChat;
 	const composerAsChat = chatShown || awaitingStoredChat;
 	useEffect(() => {
@@ -605,6 +622,43 @@ export function WorkspaceScreen() {
 
 	// Opening a finished chat starts its agent session again, as reopening a
 	// desktop chat pane does. The resumed chat replaces the finished one.
+	const resumeReplaced = useCallback(
+		(chat: {
+			sessionId: string;
+			harness: string;
+			harnessSessionId: string;
+		}) => {
+			if (!hostUrl || !id) return;
+			resumeChat({
+				transport: getChatTransport(hostUrl),
+				workspaceId: id,
+				chat,
+				commandId: randomUUID(),
+			})
+				.then((sessionId) => {
+					setStoredChatOf((current) => ({
+						...current,
+						[sessionId]: current[chat.sessionId] ?? chat.sessionId,
+					}));
+					usePendingPromptsStore.getState().move(chat.sessionId, sessionId);
+					openSession(sessionId);
+				})
+				.catch((error: unknown) =>
+					Alert.alert(
+						t({ message: "Could not resume the chat" }),
+						errorCopy(error),
+						[
+							{ text: t({ message: "Cancel" }), style: "cancel" },
+							{
+								text: t({ message: "Retry" }),
+								onPress: () => resumeReplaced(chat),
+							},
+						],
+					),
+				);
+		},
+		[hostUrl, id, openSession, t],
+	);
 	const resumingChatRef = useRef<string | null>(null);
 	useEffect(() => {
 		const chat = activeRow?.kind === "chat" ? activeRow.chat : undefined;
@@ -612,32 +666,38 @@ export function WorkspaceScreen() {
 		if (!hostUrl || !id || resumingChatRef.current === activeRow.terminalId)
 			return;
 		resumingChatRef.current = activeRow.terminalId;
-		const replacedId = activeRow.terminalId;
-		resumeChat({
-			transport: getChatTransport(hostUrl),
-			workspaceId: id,
-			chat: {
-				sessionId: activeRow.terminalId,
-				harness: chat.harness,
-				harnessSessionId: chat.harnessSessionId,
-			},
-			commandId: randomUUID(),
-		})
-			.then((sessionId) => {
-				setStoredChatOf((current) => ({
-					...current,
-					[sessionId]: current[replacedId] ?? replacedId,
-				}));
-				usePendingPromptsStore.getState().move(replacedId, sessionId);
-				openSession(sessionId);
-			})
+		resumeReplaced({
+			sessionId: activeRow.terminalId,
+			harness: chat.harness,
+			harnessSessionId: chat.harnessSessionId,
+		});
+	}, [activeRow, hostUrl, id, resumeReplaced]);
+
+	// Prompts queued before the box said this session is a terminal go to it.
+	useEffect(() => {
+		if (!activeRow || activeRow.kind === "chat" || !hostUrl || !id) return;
+		if (pendingPrompts.length === 0) return;
+		const { terminalId } = activeRow;
+		usePendingPromptsStore.getState().clear(terminalId);
+		const terminal = getHostServiceClientByUrl(hostUrl).terminal;
+		void pendingPrompts
+			.reduce<Promise<unknown>>(
+				(sent, content) =>
+					sent.then(() =>
+						terminal.send.mutate({
+							terminalId,
+							workspaceId: id,
+							text: content
+								.flatMap((part) => (part.type === "text" ? [part.text] : []))
+								.join(""),
+						}),
+					),
+				Promise.resolve(),
+			)
 			.catch((error: unknown) =>
-				Alert.alert(
-					t({ message: "Could not resume the chat" }),
-					errorCopy(error),
-				),
+				Alert.alert(t({ message: "Could not send" }), errorCopy(error)),
 			);
-	}, [activeRow, hostUrl, id, openSession, t]);
+	}, [activeRow, hostUrl, id, pendingPrompts, t]);
 
 	const [refreshing, setRefreshing] = useState(false);
 	const onRefresh = useCallback(async () => {
@@ -865,7 +925,7 @@ export function WorkspaceScreen() {
 	// only when the running program actually has that mode on.
 	const handleSubmit = useCallback(
 		async (text: string, attachments: PromptInputAttachmentItem[] = []) => {
-			if (showStoredChat && activeTerminalId) {
+			if ((showStoredChat || awaitingStoredChat) && activeTerminalId) {
 				if (!text.trim()) return;
 				usePendingPromptsStore
 					.getState()
@@ -923,6 +983,7 @@ export function WorkspaceScreen() {
 			activeTerminalId,
 			id,
 			showStoredChat,
+			awaitingStoredChat,
 			activeIsChat,
 			cloud,
 			hostVersion,
@@ -1278,14 +1339,13 @@ export function WorkspaceScreen() {
 						}}
 						onTap={dismissComposer}
 						pendingPrompts={pendingPrompts}
-						sessionId={activeTerminalId}
 						snapshot={storedChat.snapshot}
 						status={
 							sandboxUnreachable || (!sandboxWaking && terminalsFailed)
 								? "reconnecting"
 								: sandboxWaking
 									? "waking"
-									: null
+									: "connecting"
 						}
 						workspaceId={id}
 					/>
