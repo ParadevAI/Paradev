@@ -1,5 +1,6 @@
 import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
+import { BROWSER_ZOOM } from "shared/constants";
 import type { BrowserLoadError } from "shared/tabs-types";
 import { sanitizeUrl } from "./sanitizeUrl";
 import { isPaneCovered } from "./utils/paneCover";
@@ -106,6 +107,14 @@ type ViewEvent = Parameters<
 	>
 >[0];
 
+// A click in a page goes to its native view, so the document never sees the
+// pointer event that an open menu closes on.
+function dismissHostPopovers(): void {
+	document.body.dispatchEvent(
+		new PointerEvent("pointerdown", { bubbles: true }),
+	);
+}
+
 function withoutHash(url: string): string | null {
 	try {
 		const parsed = new URL(url);
@@ -116,8 +125,7 @@ function withoutHash(url: string): string | null {
 	}
 }
 
-/** Page-zoom bounds and step for a browser pane (1 = 100%). */
-export const BROWSER_ZOOM = Object.freeze({ min: 0.25, max: 5, step: 0.1 });
+export { BROWSER_ZOOM };
 
 type BrowserZoomDirection = "in" | "out" | "reset";
 
@@ -261,7 +269,7 @@ export class BrowserRuntimeRegistryImpl {
 
 	private mustCover(entry: RegistryEntry): boolean {
 		if (!entry.placeholder) return false;
-		if (pointerPassthrough.active || entry.clipped) return true;
+		if (pointerPassthrough.gestureActive || entry.clipped) return true;
 		if (entry.overlay.childElementCount > 0) return true;
 		const roots = [this.rootContainer, document.querySelector("app")].filter(
 			(root): root is HTMLDivElement => root !== null,
@@ -491,6 +499,16 @@ export class BrowserRuntimeRegistryImpl {
 			.then(({ webContentsId }) => {
 				if (this.entries.get(paneId) !== entry) return;
 				entry.webContentsId = webContentsId;
+				if (entry.workspaceId !== workspaceId && webContentsId !== null) {
+					this.ipc.browser.register
+						.mutate({ paneId, webContentsId, workspaceId: entry.workspaceId })
+						.catch((err) => {
+							console.error(
+								"[browserRuntimeRegistry] re-register failed:",
+								err,
+							);
+						});
+				}
 				this.sync(paneId, entry);
 				this.readViewState(paneId);
 			})
@@ -555,6 +573,7 @@ export class BrowserRuntimeRegistryImpl {
 		switch (event.type) {
 			case "focus":
 				this.focusedPaneId = paneId;
+				if (pointerPassthrough.popoverActive) dismissHostPopovers();
 				return;
 			case "blur":
 				if (this.focusedPaneId === paneId) this.focusedPaneId = null;
@@ -922,21 +941,18 @@ export class BrowserRuntimeRegistryImpl {
 		this.setState(paneId, { zoomFactor: clamped });
 	}
 
-	async stepZoom(
-		paneId: string,
-		direction: BrowserZoomDirection,
-	): Promise<void> {
-		if (!this.entries.has(paneId)) return;
+	stepZoom(paneId: string, direction: BrowserZoomDirection): void {
 		if (direction === "reset") {
 			this.setZoomFactor(paneId, 1);
 			return;
 		}
-		// Zoom is per-origin, so another pane on the same origin may have moved
-		// it since we last read it; step from what the page renders at now.
-		const { factor } = await this.ipc.browser.getZoomFactor.query({ paneId });
-		const delta = direction === "in" ? BROWSER_ZOOM.step : -BROWSER_ZOOM.step;
-		// Round to the step grid so repeated steps don't drift (1.2000000000000002).
-		this.setZoomFactor(paneId, Math.round((factor + delta) * 100) / 100);
+		this.call(paneId, async () => {
+			const { factor } = await this.ipc.browser.stepZoomFactor.mutate({
+				paneId,
+				direction,
+			});
+			if (factor !== null) this.setState(paneId, { zoomFactor: factor });
+		});
 	}
 
 	/** The pane whose page has keyboard focus, if any. */

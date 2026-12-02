@@ -288,6 +288,12 @@ export function BrowserPane({
 					onClose={() => deviceToolbarStore.close(paneId)}
 				/>
 			)}
+			{isFindBarOpen && (
+				<BrowserFindBar
+					paneId={paneId}
+					onClose={() => findBarStore.close(paneId)}
+				/>
+			)}
 			<div
 				className={
 					deviceToolbar.isOpen
@@ -316,12 +322,6 @@ export function BrowserPane({
 			{overlayContainer &&
 				createPortal(
 					<>
-						{isFindBarOpen && (
-							<BrowserFindBar
-								paneId={paneId}
-								onClose={() => findBarStore.close(paneId)}
-							/>
-						)}
 						{designMode.phase === "confirming" &&
 							designMode.payload &&
 							workspaceId && (

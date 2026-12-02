@@ -215,6 +215,15 @@ export function resolveGuestUrl(input: string): string {
 	return sanitizeUrl(trimmed);
 }
 
+/** For a URL restored from saved state, where there is no caller to tell. */
+export function guestUrlOrBlank(input: string): string {
+	try {
+		return resolveGuestUrl(input);
+	} catch {
+		return "about:blank";
+	}
+}
+
 /** Thrown when a pane already has a live CDP session (a single one is allowed). */
 export class CdpBusyError extends Error {}
 

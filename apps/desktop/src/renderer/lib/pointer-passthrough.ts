@@ -15,6 +15,13 @@ export const POINTER_PASSTHROUGH_ATTRIBUTE = "data-pointer-passthrough";
 
 export const NATIVE_DRAG_SOURCE = "native-drag";
 
+const POPOVER_PREFIX = "popover:";
+
+/** Names a source held by an open menu, which a click anywhere else dismisses. */
+export function popoverSource(name: string): string {
+	return `${POPOVER_PREFIX}${name}`;
+}
+
 class PointerPassthrough {
 	private sources = new Set<string>();
 	private listeners = new Set<(active: boolean) => void>();
@@ -22,6 +29,15 @@ class PointerPassthrough {
 
 	get active(): boolean {
 		return this.sources.size > 0;
+	}
+
+	get popoverActive(): boolean {
+		return [...this.sources].some((s) => s.startsWith(POPOVER_PREFIX));
+	}
+
+	/** A drag or resize, where the pointer must cross every embed. */
+	get gestureActive(): boolean {
+		return [...this.sources].some((s) => !s.startsWith(POPOVER_PREFIX));
 	}
 
 	set(source: string, active: boolean): void {

@@ -63,6 +63,24 @@ describe("isPaneCovered", () => {
 		).toBe(false);
 	});
 
+	test("a body-level layer that is not displayed does not cover the pane", () => {
+		const closedMenu = element({ left: 450, top: 50, width: 200, height: 200 });
+		closedMenu.style.display = "none";
+		document.body.append(closedMenu);
+		try {
+			expect(
+				isPaneCovered(
+					doc([app, closedMenu], () => placeholder),
+					placeholder,
+					box,
+					[app],
+				),
+			).toBe(false);
+		} finally {
+			closedMenu.remove();
+		}
+	});
+
 	test("a zero-size portal wrapper is measured by its content", () => {
 		const wrapper = element({ left: 0, top: 0, width: 0, height: 0 });
 		wrapper.append(element({ left: 150, top: 150, width: 100, height: 100 }));

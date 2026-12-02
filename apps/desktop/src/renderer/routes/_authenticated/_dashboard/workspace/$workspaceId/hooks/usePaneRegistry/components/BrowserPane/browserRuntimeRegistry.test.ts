@@ -1,5 +1,8 @@
 import { describe, expect, mock, spyOn, test } from "bun:test";
-import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
+import {
+	pointerPassthrough,
+	popoverSource,
+} from "renderer/lib/pointer-passthrough";
 import { BrowserRuntimeRegistryImpl } from "./browserRuntimeRegistry";
 
 const unregister = mock(async () => ({ success: true }));
@@ -36,6 +39,7 @@ let nextWebContentsId = 100;
 let sendViewEvent: (event: Record<string, unknown>) => void = () => {};
 let setAgentActive: (paneIds: string[]) => void = () => {};
 const ok = async () => ({ success: true });
+let mainZoomFactor = 1;
 
 const browserRuntimeRegistry = new BrowserRuntimeRegistryImpl({
 	browser: {
@@ -56,6 +60,7 @@ const browserRuntimeRegistry = new BrowserRuntimeRegistryImpl({
 			},
 		},
 		getViewState: { query: async () => null },
+		stepZoomFactor: { mutate: async () => ({ factor: mainZoomFactor }) },
 		onViewEvent: {
 			subscribe: (
 				_input: undefined,
@@ -341,6 +346,59 @@ describe("browserRuntimeRegistry view placement", () => {
 			pointerPassthrough.set("test-gesture", false);
 			root.toggleAttribute = toggleAttribute;
 			browserRuntimeRegistry.destroy("gesture-pane");
+			placeholder.remove();
+		}
+	});
+
+	test("an open menu leaves a pane it does not overlap live, and a click in that page closes it", async () => {
+		const placeholder = placeholderAt({
+			top: 0,
+			left: 0,
+			width: 800,
+			height: 600,
+		});
+		attach("menu-pane", placeholder);
+		const root = document.documentElement;
+		const toggleAttribute = root.toggleAttribute;
+		root.toggleAttribute = () => false;
+		const source = popoverSource("test-menu");
+		let dismissals = 0;
+		const onPointerDown = () => dismissals++;
+		document.addEventListener("pointerdown", onPointerDown);
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			pointerPassthrough.set(source, true);
+			await settle();
+			expect(lastPlacement("menu-pane")?.placement).toBe("shown");
+
+			viewEvent("menu-pane", { type: "focus" });
+			expect(dismissals).toBe(1);
+		} finally {
+			document.removeEventListener("pointerdown", onPointerDown);
+			pointerPassthrough.set(source, false);
+			root.toggleAttribute = toggleAttribute;
+			browserRuntimeRegistry.destroy("menu-pane");
+			placeholder.remove();
+		}
+	});
+
+	test("a zoom step takes the factor that the main process applied", async () => {
+		const placeholder = placeholderAt({
+			top: 0,
+			left: 0,
+			width: 800,
+			height: 600,
+		});
+		attach("zoom-pane", placeholder);
+		try {
+			mainZoomFactor = 1.3;
+			browserRuntimeRegistry.stepZoom("zoom-pane", "in");
+			await settle();
+			expect(browserRuntimeRegistry.getState("zoom-pane").zoomFactor).toBe(1.3);
+		} finally {
+			mainZoomFactor = 1;
+			browserRuntimeRegistry.destroy("zoom-pane");
 			placeholder.remove();
 		}
 	});

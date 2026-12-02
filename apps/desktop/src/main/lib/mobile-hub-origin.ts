@@ -1,5 +1,4 @@
 import { session, type WebContents } from "electron";
-import { isPaneViewContents } from "main/lib/browser/pane-views";
 
 const HUB_COMMAND_URLS = [
 	"ws://127.0.0.1:*/vendor/serve-sim/*",
@@ -7,7 +6,7 @@ const HUB_COMMAND_URLS = [
 ];
 
 const isAppWindow = (webContents: WebContents | undefined) =>
-	webContents?.getType() === "window" && !isPaneViewContents(webContents);
+	webContents?.getType() === "window";
 
 /**
  * The Mobile pane talks to a device hub on a loopback port. The hub takes the

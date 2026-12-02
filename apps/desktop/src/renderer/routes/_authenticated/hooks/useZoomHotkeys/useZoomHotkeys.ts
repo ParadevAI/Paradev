@@ -59,7 +59,7 @@ export function useZoomHotkeys() {
 				void zoomTerminalFont(direction);
 				return;
 			case "browser":
-				void browserRuntimeRegistry.stepZoom(target.paneId, direction);
+				browserRuntimeRegistry.stepZoom(target.paneId, direction);
 				return;
 			case "app":
 				zoomWindow.mutate({ direction });

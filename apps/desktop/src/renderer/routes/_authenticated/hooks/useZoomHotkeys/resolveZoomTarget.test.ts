@@ -11,7 +11,7 @@ describe("resolveZoomTarget", () => {
 		});
 	});
 
-	it("targets the browser pane whose page has focus", () => {
+	it("targets a focused browser pane ahead of the terminal the document still marks", () => {
 		expect(resolveZoomTarget(el("xterm-helper-textarea"), "pane-1")).toEqual({
 			kind: "browser",
 			paneId: "pane-1",
