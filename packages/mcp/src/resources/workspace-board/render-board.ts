@@ -2,8 +2,11 @@
  * Serialized with `toString()` into the board's HTML, so it must stay
  * self-contained: no imports and no references to other module-level names.
  */
-export function renderBoard(toolResult: unknown): string {
+export function renderBoard(toolResult: unknown, now = Date.now()): string {
 	type Row = Record<string, unknown>;
+	const VISIBLE_ROWS_PER_GROUP = 3;
+	const CLOUD_GLYPH =
+		'<svg class="cloud" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 12.5a3 3 0 0 1-.4-5.97 4 4 0 0 1 7.8.97 2.5 2.5 0 0 1-.4 5z"/></svg>';
 	const escapeHtml = (value: unknown) =>
 		String(value).replace(
 			/[&<>"']/g,
@@ -24,12 +27,33 @@ export function renderBoard(toolResult: unknown): string {
 		if (row.worktreeExists === false) return "missing";
 		return null;
 	};
-	const toneOf = (status: string) => {
+	const toneOf = (status: string | null) => {
 		if (status === "awake") return "success";
-		if (status === "provisioning") return "info";
 		if (status === "failed" || status === "missing") return "danger";
 		return "neutral";
 	};
+	const timeOf = (row: Row) => {
+		const value = row.lastActivityAt ?? row.updatedAt ?? row.createdAt;
+		if (typeof value !== "string" && typeof value !== "number") return 0;
+		const time = new Date(value).getTime();
+		return Number.isNaN(time) ? 0 : time;
+	};
+	const relativeTime = (time: number) => {
+		if (!time) return null;
+		const format = new Intl.RelativeTimeFormat(undefined, {
+			numeric: "auto",
+			style: "narrow",
+		});
+		const minutes = Math.round((time - now) / 60000);
+		if (Math.abs(minutes) < 60) return format.format(minutes, "minute");
+		const hours = Math.round(minutes / 60);
+		if (Math.abs(hours) < 24) return format.format(hours, "hour");
+		return format.format(Math.round(hours / 24), "day");
+	};
+	const leadOf = (status: string | null) =>
+		status === "provisioning"
+			? `<span class="wave" role="img" aria-label="Provisioning">${"<i></i>".repeat(9)}</span>`
+			: `<span class="dot" data-tone="${toneOf(status)}"></span>`;
 
 	const result =
 		toolResult && typeof toolResult === "object" ? (toolResult as Row) : {};
@@ -54,42 +78,69 @@ export function renderBoard(toolResult: unknown): string {
 		return '<p class="empty">No workspaces</p>';
 	}
 
-	const groups = new Map<string, Row[]>();
+	const byProject = new Map<string, Row[]>();
 	for (const row of rows) {
-		const project = text(row.projectName) ?? "Workspaces";
-		groups.set(project, [...(groups.get(project) ?? []), row]);
+		const project =
+			text(row.projectName) ?? (text(row.status) ? "Cloud" : "Workspaces");
+		byProject.set(project, [...(byProject.get(project) ?? []), row]);
 	}
+	const groups = [...byProject.entries()]
+		.map(
+			([project, projectRows]) =>
+				[
+					project,
+					[...projectRows].sort((a, b) => timeOf(b) - timeOf(a)),
+				] as const,
+		)
+		.sort(([, a], [, b]) => timeOf(b[0] as Row) - timeOf(a[0] as Row));
 
-	return [...groups.entries()]
+	const sections = groups
 		.map(([project, projectRows]) => {
 			const items = projectRows
-				.map((row) => {
+				.map((row, index) => {
 					const name =
 						text(row.name) ?? text(row.branch) ?? text(row.id) ?? "Workspace";
 					const branch = text(row.branch);
 					const status = statusOf(row);
+					const trailing =
+						status && status !== "awake" ? status : relativeTime(timeOf(row));
 					return [
-						'<li class="row">',
+						`<li class="row"${index >= VISIBLE_ROWS_PER_GROUP ? " hidden" : ""}>`,
+						`<span class="lead">${leadOf(status)}</span>`,
 						`<span class="name">${escapeHtml(name)}</span>`,
 						branch && branch !== name
 							? `<span class="branch">${escapeHtml(branch)}</span>`
 							: "",
-						status
-							? `<span class="status" data-tone="${toneOf(status)}">${escapeHtml(status)}</span>`
+						'<span class="trail">',
+						trailing
+							? `<span data-tone="${toneOf(status)}">${escapeHtml(trailing)}</span>`
 							: "",
+						text(row.status) ? CLOUD_GLYPH : "",
+						"</span>",
 						"</li>",
 					].join("");
 				})
 				.join("");
+			const hidden = projectRows.length - VISIBLE_ROWS_PER_GROUP;
 			return [
-				'<details class="group" open>',
-				"<summary>",
+				'<section class="group">',
+				"<h2>",
+				`<span class="tile" aria-hidden="true">${escapeHtml(project.charAt(0).toUpperCase())}</span>`,
 				`<span class="project">${escapeHtml(project)}</span>`,
 				`<span class="count">${projectRows.length}</span>`,
-				"</summary>",
+				"</h2>",
 				`<ul>${items}</ul>`,
-				"</details>",
+				hidden > 0
+					? `<button type="button" class="more" data-more>Show ${hidden} more</button>`
+					: "",
+				"</section>",
 			].join("");
 		})
 		.join("");
+
+	const summary =
+		groups.length > 1
+			? `${rows.length} in ${groups.length} projects`
+			: String(rows.length);
+	return `<header><h1>Workspaces</h1><span class="count">${summary}</span></header>${sections}`;
 }

@@ -5,39 +5,84 @@ const renderBoard: typeof sourceRenderBoard = new Function(
 	`return ${sourceRenderBoard.toString()}`,
 )();
 
-test("renders one row per workspace, grouped by project", () => {
+const NOW = Date.parse("2026-01-10T12:00:00Z");
+const minutesAgo = (minutes: number) =>
+	new Date(NOW - minutes * 60_000).toISOString();
+
+test("groups by project, most recently active first", () => {
+	const html = renderBoard(
+		{
+			structuredContent: {
+				result: [
+					{
+						id: "1",
+						hostId: "mac-mini",
+						projectName: "paradev",
+						name: "Fix <login>",
+						branch: "fix-login",
+						worktreeExists: true,
+						lastActivityAt: minutesAgo(90),
+					},
+					{
+						id: "2",
+						hostId: "mac-mini",
+						projectName: "paradev",
+						name: "Docs",
+						branch: "docs",
+						worktreeExists: false,
+						lastActivityAt: minutesAgo(5),
+					},
+					{
+						id: "3",
+						name: "Cloud box",
+						branch: "main",
+						status: "awake",
+						updatedAt: minutesAgo(1),
+					},
+					{
+						id: "4",
+						name: "Booting",
+						branch: "main",
+						status: "provisioning",
+						updatedAt: minutesAgo(600),
+					},
+				],
+			},
+		},
+		NOW,
+	);
+
+	expect(html).toContain('<span class="count">4 in 2 projects</span>');
+	expect(html.indexOf(">Cloud<")).toBeLessThan(html.indexOf(">paradev<"));
+	expect(html.indexOf(">Docs<")).toBeLessThan(
+		html.indexOf("Fix &lt;login&gt;"),
+	);
+	expect(html.match(/<li class="row">/g)).toHaveLength(4);
+	expect(html).not.toContain("mac-mini");
+	expect(html).toContain('<span class="branch">fix-login</span>');
+	expect(html).toContain('<span data-tone="danger">missing</span>');
+	expect(html).toContain('<span data-tone="neutral">1h ago</span>');
+	expect(html).toContain('<span class="dot" data-tone="success"></span>');
+	expect(html).toContain('<span data-tone="success">1m ago</span>');
+	expect(html).toContain('class="wave"');
+	expect(html).toContain('<span data-tone="neutral">provisioning</span>');
+});
+
+test("hides rows after the third in a project behind Show more", () => {
 	const html = renderBoard({
 		structuredContent: {
-			result: [
-				{
-					id: "1",
-					hostId: "mac-mini",
-					projectName: "paradev",
-					name: "Fix <login>",
-					branch: "fix-login",
-					worktreeExists: true,
-				},
-				{
-					id: "2",
-					hostId: "mac-mini",
-					projectName: "paradev",
-					name: "Docs",
-					branch: "docs",
-					worktreeExists: false,
-				},
-				{ id: "3", name: "Cloud box", branch: "main", status: "awake" },
-			],
+			result: [1, 2, 3, 4, 5].map((id) => ({
+				id: String(id),
+				projectName: "paradev",
+				name: `Workspace ${id}`,
+			})),
 		},
 	});
 
-	expect(html.match(/<details/g)).toHaveLength(2);
 	expect(html.match(/<li class="row">/g)).toHaveLength(3);
-	expect(html).not.toContain("mac-mini");
-	expect(html).toContain('<span class="name">Fix &lt;login&gt;</span>');
-	expect(html).toContain('<span class="branch">fix-login</span>');
-	expect(html).toContain('data-tone="danger">missing</span>');
-	expect(html).toContain('<span class="project">Workspaces</span>');
-	expect(html).toContain('data-tone="success">awake</span>');
+	expect(html.match(/<li class="row" hidden>/g)).toHaveLength(2);
+	expect(html).toContain("data-more>Show 2 more</button>");
+	expect(html).toContain('<span class="count">5</span></header>');
 });
 
 test("shows the tool error instead of an empty board", () => {
