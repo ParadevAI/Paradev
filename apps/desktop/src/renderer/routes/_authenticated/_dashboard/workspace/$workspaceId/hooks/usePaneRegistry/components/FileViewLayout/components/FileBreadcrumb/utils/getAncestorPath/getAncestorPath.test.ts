@@ -15,6 +15,12 @@ describe("getAncestorPath", () => {
 		expect(getAncestorPath("C:\\repo\\src\\index.ts", 4)).toBe("C:\\");
 	});
 
+	it("stops at the share root of a UNC path", () => {
+		const file = "\\\\server\\share\\dir\\file.ts";
+		expect(getAncestorPath(file, 2)).toBe("\\\\server\\share");
+		expect(getAncestorPath(file, 4)).toBe("\\\\server\\share");
+	});
+
 	it("returns the path itself for zero levels", () => {
 		expect(getAncestorPath("/repo/src", 0)).toBe("/repo/src");
 	});
