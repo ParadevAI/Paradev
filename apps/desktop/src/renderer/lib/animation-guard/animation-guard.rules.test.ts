@@ -294,6 +294,19 @@ describe("animation guard edge cases", () => {
 	});
 });
 
+describe("animation guard keyframe stops", () => {
+	test("a costly property in an early stop is found", () => {
+		const grow: SourceText = {
+			path: "src/motion.css",
+			text: "@keyframes grow {\n\t0% {\n\t\twidth: 0;\n\t}\n\t100% {\n\t\topacity: 1;\n\t}\n}\n",
+		};
+		expect(rules([grow, cssUse("grow 1s infinite")])).toEqual({
+			findings: ["looping-paint"],
+			bypassErrors: 0,
+		});
+	});
+});
+
 describe("animation guard bypasses", () => {
 	test("a bypass that matches nothing fails and says to delete it", () => {
 		const result = scan([
