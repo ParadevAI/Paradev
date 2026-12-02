@@ -80,11 +80,12 @@ export function useStoredChatSnapshot({
 		staleTime: STALE_MS,
 		retry: false,
 	});
-	const failing =
-		storedId === null
-			? null
-			: sync.isLoadingError
-				? sync
+	const failing = !asked
+		? null
+		: sync.isLoadingError
+			? sync
+			: !knownChat && chats.isLoadingError
+				? chats
 				: snapshot.isLoadingError
 					? snapshot
 					: null;

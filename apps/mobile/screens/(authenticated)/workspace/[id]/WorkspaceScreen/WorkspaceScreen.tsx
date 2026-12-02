@@ -684,13 +684,12 @@ export function WorkspaceScreen() {
 	}, [activeRow, hostUrl, id, resumeReplaced]);
 
 	// Prompts queued before the box said this session is a terminal go to it.
-	const sendingToTerminal = useRef(new Set<string>());
 	const sendQueuedToTerminal = useCallback(
 		(terminalId: string) => {
-			if (!hostUrl || !id || sendingToTerminal.current.has(terminalId)) return;
-			sendingToTerminal.current.add(terminalId);
+			if (!hostUrl || !id) return;
 			const terminal = getHostServiceClientByUrl(hostUrl).terminal;
 			void sendQueued({
+				key: terminalId,
 				next: () =>
 					usePendingPromptsStore.getState().bySession[terminalId]?.[0],
 				send: (content) =>
@@ -703,22 +702,19 @@ export function WorkspaceScreen() {
 					}),
 				sent: (content) =>
 					usePendingPromptsStore.getState().remove(terminalId, content),
-			})
-				.catch((error: unknown) =>
-					Alert.alert(t({ message: "Could not send" }), errorCopy(error), [
-						{
-							text: t({ message: "Discard" }),
-							style: "destructive",
-							onPress: () =>
-								usePendingPromptsStore.getState().clear(terminalId),
-						},
-						{
-							text: t({ message: "Retry" }),
-							onPress: () => sendQueuedToTerminal(terminalId),
-						},
-					]),
-				)
-				.finally(() => sendingToTerminal.current.delete(terminalId));
+			}).catch((error: unknown) =>
+				Alert.alert(t({ message: "Could not send" }), errorCopy(error), [
+					{
+						text: t({ message: "Discard" }),
+						style: "destructive",
+						onPress: () => usePendingPromptsStore.getState().clear(terminalId),
+					},
+					{
+						text: t({ message: "Retry" }),
+						onPress: () => sendQueuedToTerminal(terminalId),
+					},
+				]),
+			);
 		},
 		[hostUrl, id, t],
 	);
