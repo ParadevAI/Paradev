@@ -33,6 +33,7 @@ import {
 	Sandbox,
 	type SandboxMounts,
 	type SandboxRegion,
+	Snapshot,
 } from "@vercel/sandbox";
 import { env } from "../../env";
 import { bootStampsFrom, type HostAnswer } from "./boot-trace";
@@ -633,6 +634,22 @@ async function hostServiceAnswers(hostTarget: string): Promise<boolean> {
  * moved), the credential rules are re-applied (a token may have aged), and
  * the managed environment is pushed again (a fresh session holds none).
  */
+/** A step that may resume the box: the first call on a stopped session does. */
+function providerStep<T>(name: string, run: () => Promise<T>): Promise<T> {
+	return Sentry.startSpan({ name, op: "sandbox.provider" }, run);
+}
+
+/** Never delays the wake; a missing size only leaves the attribute out. */
+async function recordSnapshot(snapshotId: string | undefined): Promise<void> {
+	const span = Sentry.getActiveSpan();
+	if (!snapshotId || !span) return;
+	span.setAttribute("sandbox.snapshot_id", snapshotId);
+	const snapshot = await Snapshot.get({ ...credentials(), snapshotId }).catch(
+		() => null,
+	);
+	if (snapshot) span.setAttribute("sandbox.snapshot_bytes", snapshot.sizeBytes);
+}
+
 export async function wakeSandbox(args: {
 	providerSandboxId: string;
 	claim: SandboxClaim;
@@ -664,15 +681,15 @@ export async function wakeSandbox(args: {
 	try {
 		let wasRunning = false;
 		let resumed = null as { vcpus: number; sessionId: string | null } | null;
-		const sandbox = await getSandboxToWake(
-			args.providerSandboxId,
-			async (box) => {
+		const sandbox = await providerStep("get box", () =>
+			getSandboxToWake(args.providerSandboxId, async (box) => {
 				if (!wasRunning) return;
 				const session = box.currentSession();
 				resumed = { vcpus: session.vcpus, sessionId: session.sessionId };
-			},
+			}),
 		);
 		if (!sandbox) throw new SandboxUnavailableError(args.providerSandboxId);
+		const snapshot = recordSnapshot(sandbox.currentSnapshotId);
 		const hostTarget = sandbox.domain(HOST_SERVICE_PORT);
 		wasRunning = sandbox.status === "running";
 		if (args.onlyIfRunning && !wasRunning) return null;
@@ -695,7 +712,9 @@ export async function wakeSandbox(args: {
 		if (!wasRunning && sandbox.timeout !== SESSION_TIMEOUT_MS) {
 			// A resume reuses the timeout saved at create, so older boxes keep theirs.
 			try {
-				await sandbox.update({ timeout: SESSION_TIMEOUT_MS });
+				await providerStep("update timeout", () =>
+					sandbox.update({ timeout: SESSION_TIMEOUT_MS }),
+				);
 			} catch (error) {
 				console.warn(
 					`[sandbox] timeout update failed for ${args.providerSandboxId}`,
@@ -710,14 +729,14 @@ export async function wakeSandbox(args: {
 				agentToolsDriveName(args.claim, sandbox.region),
 			);
 			if (agents || previous) {
-				await sandbox
-					.update({ mounts: { ...others, ...agents } })
-					.catch((error) =>
-						console.warn(
-							`[sandbox] mount update failed for ${args.providerSandboxId}`,
-							error,
-						),
-					);
+				await providerStep("update mounts", () =>
+					sandbox.update({ mounts: { ...others, ...agents } }),
+				).catch((error) =>
+					console.warn(
+						`[sandbox] mount update failed for ${args.providerSandboxId}`,
+						error,
+					),
+				);
 			}
 		}
 		if (!wasRunning && args.beforeResume) {
@@ -728,12 +747,16 @@ export async function wakeSandbox(args: {
 			if (extension) {
 				// Past the plan's per-session cap the extension is refused; the
 				// session then ends and the next open resumes it.
-				await sandbox.extendTimeout(extension).catch(() => {});
+				await providerStep("extend session", () =>
+					sandbox.extendTimeout(extension),
+				).catch(() => {});
 			}
 		}
 		// A box that is already serving needs neither a fresh identity file nor
 		// another boot. The policy still goes out: a credential may have aged.
-		const serving = wasRunning && (await hostServiceAnswers(hostTarget));
+		const serving =
+			wasRunning &&
+			(await providerStep("check host", () => hostServiceAnswers(hostTarget)));
 		await Sentry.startSpan(
 			{ name: "apply claim", op: "sandbox.provider" },
 			() =>
@@ -792,6 +815,11 @@ export async function wakeSandbox(args: {
 				);
 				return ready;
 			},
+		);
+		await snapshot;
+		Sentry.getActiveSpan()?.setAttribute(
+			"sandbox.session_id",
+			sessionIdOf(sandbox) ?? "",
 		);
 		return {
 			hostTarget,
@@ -1115,6 +1143,8 @@ export interface BoxSession {
 	egressBytes: number | null;
 	/** Vercel marked it failed or aborted; a timeout and our own stops both end as `stopped`. */
 	crashed: boolean;
+	/** Vercel ended it at its timeout, not on a stop request. */
+	timedOut: boolean;
 }
 
 const LIVE_STATUSES = new Set(["pending", "running"]);
@@ -1149,6 +1179,7 @@ interface RawSession {
 	updatedAt: number;
 	activeCpuDurationMs?: number;
 	networkTransfer?: { ingress: number; egress: number };
+	stopReason?: string;
 }
 
 function toBoxSession(session: RawSession): BoxSession | null {
@@ -1162,6 +1193,7 @@ function toBoxSession(session: RawSession): BoxSession | null {
 		activeCpuMs: session.activeCpuDurationMs ?? null,
 		egressBytes: session.networkTransfer?.egress ?? null,
 		crashed: CRASHED_STATUSES.has(session.status),
+		timedOut: session.stopReason === "timeout",
 	};
 }
 

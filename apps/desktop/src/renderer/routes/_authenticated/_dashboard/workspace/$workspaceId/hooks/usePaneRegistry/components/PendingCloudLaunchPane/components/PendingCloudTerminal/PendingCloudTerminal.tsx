@@ -2,10 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { provisioningSince } from "renderer/routes/_authenticated/_dashboard/utils/provisioningSince";
-import {
-	formatElapsed,
-	useElapsedSeconds,
-} from "renderer/routes/_authenticated/_dashboard/workspace/hooks/useElapsedSeconds";
+import { ElapsedTime } from "renderer/routes/_authenticated/_dashboard/workspace/components/ElapsedTime";
 import { cloudLaunchAgentLabel } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import type { PendingCloudLaunchPaneData } from "../../../../../../types";
 
@@ -17,7 +14,6 @@ export function PendingCloudTerminal({
 	workspaceId: string;
 }) {
 	const [since] = useState(() => provisioningSince(workspaceId));
-	const elapsed = useElapsedSeconds(since);
 	const agentLabel = cloudLaunchAgentLabel(data.agentId);
 	return (
 		<div className="flex h-full w-full items-center justify-center p-6">
@@ -45,9 +41,7 @@ export function PendingCloudTerminal({
 						</p>
 					)}
 				</div>
-				<span className="font-mono text-[11px] tabular-nums text-muted-foreground/80">
-					{formatElapsed(elapsed)}
-				</span>
+				<ElapsedTime since={since} />
 			</div>
 		</div>
 	);

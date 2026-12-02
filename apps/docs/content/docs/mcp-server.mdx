@@ -298,7 +298,7 @@ API keys grant full access to your organization. Never commit them. Use environm
 | Tool | Description |
 |------|-------------|
 | `workspaces_list` | List workspaces on a host (get the hostId from `hosts_list`) |
-| `workspaces_create` | Create a workspace on a host, optionally launching agents with per-launch model and effort overrides |
+| `workspaces_create` | Create a workspace on a host, optionally launching agents with per-launch model and effort overrides. On a host, pass `projectId` or `session: true` (a project-less session), not both; omitting both is an error |
 | `workspaces_update` | Update fields on a workspace on its host |
 | `workspaces_delete` | Delete a workspace by UUID on its host |
 
