@@ -33,10 +33,12 @@ export function renderBoard(toolResult: unknown, now = Date.now()): string {
 		return "neutral";
 	};
 	const timeOf = (row: Row) => {
-		const value = row.lastActivityAt ?? row.updatedAt ?? row.createdAt;
-		if (typeof value !== "string" && typeof value !== "number") return 0;
-		const time = new Date(value).getTime();
-		return Number.isNaN(time) ? 0 : time;
+		for (const value of [row.lastActivityAt, row.updatedAt, row.createdAt]) {
+			if (typeof value !== "string" && typeof value !== "number") continue;
+			const time = new Date(value).getTime();
+			if (time > 0) return time;
+		}
+		return 0;
 	};
 	const relativeTime = (time: number) => {
 		if (!time) return null;
@@ -50,10 +52,16 @@ export function renderBoard(toolResult: unknown, now = Date.now()): string {
 		if (Math.abs(hours) < 24) return format.format(hours, "hour");
 		return format.format(Math.round(hours / 24), "day");
 	};
-	const leadOf = (status: string | null) =>
-		status === "provisioning"
-			? `<span class="wave" role="img" aria-label="Provisioning">${"<i></i>".repeat(9)}</span>`
-			: `<span class="dot" data-tone="${toneOf(status)}"></span>`;
+	const leadOf = (status: string | null) => {
+		if (status === "provisioning") {
+			return `<span class="wave" aria-hidden="true">${"<i></i>".repeat(9)}</span>`;
+		}
+		const label =
+			status === "awake"
+				? ' role="img" aria-label="awake"'
+				: ' aria-hidden="true"';
+		return `<span class="dot" data-tone="${toneOf(status)}"${label}></span>`;
+	};
 
 	const result =
 		toolResult && typeof toolResult === "object" ? (toolResult as Row) : {};
@@ -125,7 +133,7 @@ export function renderBoard(toolResult: unknown, now = Date.now()): string {
 			return [
 				'<section class="group">',
 				"<h2>",
-				`<span class="tile" aria-hidden="true">${escapeHtml(project.charAt(0).toUpperCase())}</span>`,
+				`<span class="tile" aria-hidden="true">${escapeHtml(([...project][0] ?? "").toUpperCase())}</span>`,
 				`<span class="project">${escapeHtml(project)}</span>`,
 				`<span class="count">${projectRows.length}</span>`,
 				"</h2>",
