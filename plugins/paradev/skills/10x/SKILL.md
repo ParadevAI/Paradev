@@ -17,7 +17,7 @@ Run `bash scripts/audit.sh` from this skill's directory (`bash ${CLAUDE_SKILL_DI
 
 Use the Paradev MCP tools when they are in your tool list (a chat host such as Claude.ai or ChatGPT with the Paradev connector), and the `paradev` CLI otherwise. With the MCP tools, the audit is `automations_list`, `workspaces_list` (cloud workspaces), `hosts_list`, `tasks_list` and `pages_list`, plus `agents_list` and `workspaces_list` with a `hostId` from `hosts_list` for each host. `auth whoami` and `scripts/audit.sh` are local-only.
 
-If the CLI is missing, offer to install it: `curl -fsSL https://paradev.com/cli/install.sh | sh`. If unauthenticated, `paradev auth login`. If the audit is impossible, ask the user what their current workflow looks like and proceed from their answer.
+If the CLI is missing, offer to install it with the steps at https://docs.paradev.com/cli/getting-started. If unauthenticated, `paradev auth login`. If the audit is impossible, ask the user what their current workflow looks like and proceed from their answer.
 
 ## 2. Scorecard
 

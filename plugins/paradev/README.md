@@ -16,6 +16,8 @@ The Paradev desktop app installs these skills for every agent it runs. To instal
   `/plugin install paradev@paradev`. The skills answer to `paradev:<skill>`. Do not also
   install it when you use the desktop app: Claude Code then loads this copy and skips the app's.
   If you installed `superset@superset` before, keep one of the two, not both.
+- **Hermes:** run `hermes plugins install paradevai/skills`, then sign in to the Paradev MCP
+  server with `hermes mcp add paradev --url https://api.paradev.com/mcp --auth oauth`.
 - **Other agents** (Codex, Cursor, Gemini CLI, and others): run
   `npx skills add https://paradev.com`. The skills install as `paradev-<name>`.
 
@@ -23,9 +25,9 @@ The Paradev desktop app installs these skills for every agent it runs. To instal
 
 The skills need the `paradev` CLI on your `PATH`. `superset` is an alias for the same binary.
 If `paradev` is not found, run the same command as `superset`, or update the CLI.
+[Install the CLI](https://docs.paradev.com/cli/getting-started) first if you do not have it.
 
 ```bash
-curl -fsSL https://paradev.com/cli/install.sh | sh
 paradev auth login      # opens your browser to sign in
 paradev auth whoami     # confirms the account and organization
 ```
