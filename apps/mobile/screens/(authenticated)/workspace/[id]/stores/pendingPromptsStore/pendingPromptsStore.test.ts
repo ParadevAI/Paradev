@@ -17,3 +17,17 @@ test("a resumed chat takes over the prompts pending on the chat it replaces", ()
 		new: [text("already there"), text("first"), text("second")],
 	});
 });
+
+test("removing a sent prompt keeps the ones still waiting", () => {
+	const store = usePendingPromptsStore.getState();
+	store.queue("s", text("first"));
+	store.queue("s", text("second"));
+	const [first, second] = usePendingPromptsStore.getState().bySession.s ?? [];
+	if (!first || !second) throw new Error("prompts were not queued");
+
+	store.remove("s", first);
+	expect(usePendingPromptsStore.getState().bySession.s).toEqual([second]);
+
+	store.remove("s", second);
+	expect(usePendingPromptsStore.getState().bySession).toEqual({});
+});

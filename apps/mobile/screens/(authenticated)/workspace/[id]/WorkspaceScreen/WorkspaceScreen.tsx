@@ -122,6 +122,7 @@ import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import { sendQueued } from "./utils/sendQueued";
 
 const NOTICE_MS = 1500;
 
@@ -674,30 +675,51 @@ export function WorkspaceScreen() {
 	}, [activeRow, hostUrl, id, resumeReplaced]);
 
 	// Prompts queued before the box said this session is a terminal go to it.
+	const sendingToTerminal = useRef(new Set<string>());
+	const sendQueuedToTerminal = useCallback(
+		(terminalId: string) => {
+			if (!hostUrl || !id || sendingToTerminal.current.has(terminalId)) return;
+			sendingToTerminal.current.add(terminalId);
+			const terminal = getHostServiceClientByUrl(hostUrl).terminal;
+			void sendQueued({
+				next: () =>
+					usePendingPromptsStore.getState().bySession[terminalId]?.[0],
+				send: (content) =>
+					terminal.send.mutate({
+						terminalId,
+						workspaceId: id,
+						text: content
+							.flatMap((part) => (part.type === "text" ? [part.text] : []))
+							.join(""),
+					}),
+				sent: (content) =>
+					usePendingPromptsStore.getState().remove(terminalId, content),
+			})
+				.catch((error: unknown) =>
+					Alert.alert(t({ message: "Could not send" }), errorCopy(error), [
+						{
+							text: t({ message: "Discard" }),
+							style: "destructive",
+							onPress: () =>
+								usePendingPromptsStore.getState().clear(terminalId),
+						},
+						{
+							text: t({ message: "Retry" }),
+							onPress: () => sendQueuedToTerminal(terminalId),
+						},
+					]),
+				)
+				.finally(() => sendingToTerminal.current.delete(terminalId));
+		},
+		[hostUrl, id, t],
+	);
+	const queuedTerminalId =
+		activeRow && activeRow.kind !== "chat" && pendingPrompts.length > 0
+			? activeRow.terminalId
+			: null;
 	useEffect(() => {
-		if (!activeRow || activeRow.kind === "chat" || !hostUrl || !id) return;
-		if (pendingPrompts.length === 0) return;
-		const { terminalId } = activeRow;
-		usePendingPromptsStore.getState().clear(terminalId);
-		const terminal = getHostServiceClientByUrl(hostUrl).terminal;
-		void pendingPrompts
-			.reduce<Promise<unknown>>(
-				(sent, content) =>
-					sent.then(() =>
-						terminal.send.mutate({
-							terminalId,
-							workspaceId: id,
-							text: content
-								.flatMap((part) => (part.type === "text" ? [part.text] : []))
-								.join(""),
-						}),
-					),
-				Promise.resolve(),
-			)
-			.catch((error: unknown) =>
-				Alert.alert(t({ message: "Could not send" }), errorCopy(error)),
-			);
-	}, [activeRow, hostUrl, id, pendingPrompts, t]);
+		if (queuedTerminalId) sendQueuedToTerminal(queuedTerminalId);
+	}, [queuedTerminalId, sendQueuedToTerminal]);
 
 	const [refreshing, setRefreshing] = useState(false);
 	const onRefresh = useCallback(async () => {
