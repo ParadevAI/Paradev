@@ -26,6 +26,7 @@ import {
 } from "./deviceToolbarStore";
 import { findBarStore, useFindBarOpen } from "./findBarStore";
 import { useBrowserState } from "./hooks/useBrowserState";
+import { useFitScale } from "./hooks/useFitScale";
 import { usePersistentWebview } from "./hooks/usePersistentWebview";
 
 function getSingleBrowserPane(
@@ -155,6 +156,17 @@ export function BrowserPane({
 	const deviceToolbarSize = deviceToolbar.isRotated
 		? { width: deviceForToolbar.height, height: deviceForToolbar.width }
 		: { width: deviceForToolbar.width, height: deviceForToolbar.height };
+
+	const deviceFrameRef = useRef<HTMLDivElement>(null);
+	const deviceScale = useFitScale(
+		deviceFrameRef,
+		deviceToolbarSize.width,
+		deviceToolbarSize.height,
+		deviceToolbar.isOpen,
+	);
+	useEffect(() => {
+		deviceToolbarStore.setScale(paneId, deviceScale);
+	}, [paneId, deviceScale]);
 
 	// Anchor the composer under the clicked element. The composer renders in
 	// the pane's overlay layer, which mirrors the placeholder's box, so the
@@ -294,10 +306,13 @@ export function BrowserPane({
 					onClose={() => findBarStore.close(paneId)}
 				/>
 			)}
+			{/* A native view cannot be clipped, so a device larger than the pane
+			    is drawn smaller, not scrolled. */}
 			<div
+				ref={deviceFrameRef}
 				className={
 					deviceToolbar.isOpen
-						? "flex min-h-0 w-full flex-1 items-center justify-center overflow-auto bg-muted/20"
+						? "flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden bg-muted/20"
 						: "min-h-0 w-full flex-1"
 				}
 			>
@@ -306,8 +321,8 @@ export function BrowserPane({
 					style={
 						deviceToolbar.isOpen
 							? {
-									width: deviceToolbarSize.width,
-									height: deviceToolbarSize.height,
+									width: deviceToolbarSize.width * deviceScale,
+									height: deviceToolbarSize.height * deviceScale,
 								}
 							: undefined
 					}

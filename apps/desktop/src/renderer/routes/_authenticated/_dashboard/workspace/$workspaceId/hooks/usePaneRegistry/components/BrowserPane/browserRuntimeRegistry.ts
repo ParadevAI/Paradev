@@ -208,6 +208,9 @@ export class BrowserRuntimeRegistryImpl {
 			}
 		});
 
+		// A scroll moves a placeholder without resizing it.
+		document.addEventListener("scroll", () => this.relayout(), true);
+
 		this.ipc.browser.onViewEvent.subscribe(undefined, {
 			onStarted: () => {
 				for (const paneId of this.entries.keys()) this.readViewState(paneId);

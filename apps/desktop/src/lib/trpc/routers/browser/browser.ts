@@ -549,7 +549,11 @@ export const createBrowserRouter = () => {
 				z.object({
 					paneId: z.string(),
 					params: z
-						.object({ width: z.number(), height: z.number() })
+						.object({
+							width: z.number(),
+							height: z.number(),
+							scale: z.number().positive().max(1).optional(),
+						})
 						.nullable(),
 				}),
 			)

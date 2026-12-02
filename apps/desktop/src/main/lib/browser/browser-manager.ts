@@ -264,6 +264,7 @@ class BrowserManager extends EventEmitter {
 	private focusListeners = new Map<string, () => void>();
 	private viewportZoomListeners = new Map<string, () => void>();
 	private formEditListeners = new Map<string, () => void>();
+	private deviceEmulationListeners = new Map<string, () => void>();
 	private cdpDetachers = new Map<string, () => void>();
 	private requestedPanes = new Set<string>();
 	// Ref-count of in-flight agent work per pane (a live CDP session, a
@@ -340,6 +341,7 @@ class BrowserManager extends EventEmitter {
 			this.focusListeners,
 			this.viewportZoomListeners,
 			this.formEditListeners,
+			this.deviceEmulationListeners,
 		]) {
 			const cleanup = map.get(paneId);
 			if (cleanup) {
@@ -1083,9 +1085,11 @@ class BrowserManager extends EventEmitter {
 	 */
 	setDeviceEmulation(
 		paneId: string,
-		params: { width: number; height: number } | null,
+		params: { width: number; height: number; scale?: number } | null,
 	): void {
 		const wc = this.getWebContents(paneId);
+		this.deviceEmulationListeners.get(paneId)?.();
+		this.deviceEmulationListeners.delete(paneId);
 		// Electron's emulation calls dereference the renderer's view, which a
 		// crashed guest no longer has.
 		if (!wc || wc.isCrashed()) return;
@@ -1093,13 +1097,22 @@ class BrowserManager extends EventEmitter {
 			wc.disableDeviceEmulation();
 			return;
 		}
-		wc.enableDeviceEmulation({
-			screenPosition: "mobile",
-			screenSize: { width: params.width, height: params.height },
-			viewPosition: { x: 0, y: 0 },
-			deviceScaleFactor: 0,
-			viewSize: { width: params.width, height: params.height },
-			scale: 1,
+		const apply = () => {
+			if (wc.isDestroyed() || wc.isCrashed()) return;
+			wc.enableDeviceEmulation({
+				screenPosition: "mobile",
+				screenSize: { width: params.width, height: params.height },
+				viewPosition: { x: 0, y: 0 },
+				deviceScaleFactor: 0,
+				viewSize: { width: params.width, height: params.height },
+				scale: params.scale ?? 1,
+			});
+		};
+		apply();
+		// A new document starts without the emulation.
+		wc.on("did-navigate", apply);
+		this.deviceEmulationListeners.set(paneId, () => {
+			if (!wc.isDestroyed()) wc.off("did-navigate", apply);
 		});
 	}
 
