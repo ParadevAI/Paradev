@@ -548,8 +548,9 @@ export function WorkspaceScreen() {
 		!activeIsChat &&
 		!hostCompatibility.incompatible &&
 		!(cloud && sandboxRefusal);
-	const showStoredChat =
+	const storedChatReady =
 		storedChatFits && (storedChat.snapshot !== null || storedChat.failed);
+	const showStoredChat = storedChatReady && activeTerminalId !== null;
 	const awaitingStoredChat =
 		storedChatFits &&
 		host !== null &&
@@ -560,13 +561,13 @@ export function WorkspaceScreen() {
 	useEffect(() => {
 		if (
 			tabsHydrated &&
-			showStoredChat &&
+			storedChatReady &&
 			!activeTerminalId &&
 			storedChat.sessionId
 		) {
 			setPickedTerminalId(storedChat.sessionId);
 		}
-	}, [tabsHydrated, showStoredChat, activeTerminalId, storedChat.sessionId]);
+	}, [tabsHydrated, storedChatReady, activeTerminalId, storedChat.sessionId]);
 	const pendingPrompts = usePendingPromptsStore((state) =>
 		activeTerminalId
 			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
