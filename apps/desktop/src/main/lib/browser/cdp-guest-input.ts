@@ -98,6 +98,12 @@ const EDIT_COMMANDS = new Set<string>([
 
 const FUNCTION_KEY = /^F([1-9]|1\d|2[0-4])$/;
 const PRINTABLE_ASCII = /^[\x20-\x7e]$/;
+/** Tab or Escape sent as text: Chromium acts on the key and types nothing. */
+function isControlCharacter(text: string): boolean {
+	if (text.length !== 1 || text === "\r" || text === "\n") return false;
+	const code = text.charCodeAt(0);
+	return code < 0x20 || code === 0x7f;
+}
 
 function keyCodeFor(params: Record<string, unknown>): string | null {
 	const { key, code, windowsVirtualKeyCode: virtualKey } = params;
@@ -140,27 +146,60 @@ function modifiersFor(params: Record<string, unknown>): GuestKeyModifier[] {
 	return modifiers;
 }
 
+const MAC_SHORTCUTS: Record<string, GuestEditCommand> = {
+	a: "selectAll",
+	c: "copy",
+	x: "cut",
+	v: "paste",
+	z: "undo",
+};
+
+/**
+ * On macOS the system turns Command shortcuts into edit commands before the
+ * page sees the key, so an input event alone does not select, copy or paste.
+ */
+function macShortcutCommand(
+	input: Record<string, unknown>,
+	platform: NodeJS.Platform,
+): GuestEditCommand | null {
+	if (platform !== "darwin") return null;
+	const mask = typeof input.modifiers === "number" ? input.modifiers : 0;
+	if ((mask & 7) !== 4) return null;
+	const key = typeof input.key === "string" ? input.key.toLowerCase() : "";
+	const command = MAC_SHORTCUTS[key];
+	if (!command) return null;
+	return command === "undo" && mask & 8 ? "redo" : command;
+}
+
 /**
  * Chromium sends `Input.dispatchKeyEvent` to the focused frame of the whole
  * window, not to the debugged guest. This turns the command into input events
  * for the guest's own widget. Returns null when the key cannot be expressed.
  */
-export function planGuestKeyEvent(params: unknown): GuestKeyPlan | null {
+export function planGuestKeyEvent(
+	params: unknown,
+	platform: NodeJS.Platform = process.platform,
+): GuestKeyPlan | null {
 	if (!params || typeof params !== "object") return null;
 	const input = params as Record<string, unknown>;
 	const { type } = input;
 	const text = typeof input.text === "string" ? input.text : "";
 	const modifiers = modifiersFor(input);
 	const keyCode = keyCodeFor(input);
-	const editCommands = Array.isArray(input.commands)
+	const named = Array.isArray(input.commands)
 		? (input.commands.filter(
 				(command) => typeof command === "string" && EDIT_COMMANDS.has(command),
 			) as GuestEditCommand[])
 		: [];
+	const shortcut =
+		named.length === 0 && type !== "keyUp" && type !== "char"
+			? macShortcutCommand(input, platform)
+			: null;
+	const editCommands = shortcut ? [shortcut] : named;
 	const plan: GuestKeyPlan = { events: [], insertText: null, editCommands };
 
 	const addText = () => {
-		if (!text) return;
+		if (!text || isControlCharacter(text)) return;
 		if (text === "\r" || text === "\n" || PRINTABLE_ASCII.test(text)) {
 			plan.events.push({ type: "char", keyCode: text, modifiers });
 		} else {

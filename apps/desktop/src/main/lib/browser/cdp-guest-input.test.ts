@@ -26,6 +26,36 @@ describe("planGuestKeyEvent", () => {
 		]);
 	});
 
+	test("Tab sent with a tab character moves focus and types nothing", () => {
+		expect(
+			planGuestKeyEvent({
+				type: "keyDown",
+				key: "Tab",
+				code: "Tab",
+				text: "\t",
+				windowsVirtualKeyCode: 9,
+			}),
+		).toEqual({
+			events: [{ type: "keyDown", keyCode: "Tab", modifiers: [] }],
+			insertText: null,
+			editCommands: [],
+		});
+	});
+
+	test("Command+A on macOS selects all, and stays a plain key elsewhere", () => {
+		const selectAll = {
+			type: "rawKeyDown",
+			key: "a",
+			code: "KeyA",
+			modifiers: 4,
+			windowsVirtualKeyCode: 65,
+		};
+		expect(planGuestKeyEvent(selectAll, "darwin")?.editCommands).toEqual([
+			"selectAll",
+		]);
+		expect(planGuestKeyEvent(selectAll, "linux")?.editCommands).toEqual([]);
+	});
+
 	test("the modifier mask becomes named modifiers", () => {
 		expect(
 			planGuestKeyEvent({ type: "rawKeyDown", key: "ArrowLeft", modifiers: 9 })
