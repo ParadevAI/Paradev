@@ -11,9 +11,9 @@ ENV HOME=/home/ubuntu CI=1
 WORKDIR /workspace
 # Only what the install reads: manifests, the lockfile, bunfig and patches. A source change keeps this stage cached.
 COPY --chown=ubuntu:ubuntu manifests/ /workspace/
-RUN bun install --frozen-lockfile --ignore-scripts 2>&1 | tail -1
 COPY split.py /tmp/split.py
-RUN python3 -I /tmp/split.py /workspace /home/ubuntu /parts 4 5500000000
+# One RUN: a directory from an earlier layer cannot be renamed (EXDEV), so the split has to happen where the install wrote.
+RUN bun install --frozen-lockfile --ignore-scripts 2>&1 | tail -1 && python3 -I /tmp/split.py /workspace /home/ubuntu /parts 4 5500000000
 
 FROM ${BASE}
 USER root

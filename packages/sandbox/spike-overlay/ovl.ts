@@ -201,7 +201,7 @@ async function main() {
 				const drive = flag("drive") ? { mounts: { "/mnt/superset-drive": { drive: guard(flag("drive")!), mode: "read-write" } } } : {};
 				box = layout === "A"
 					? await Sandbox.fork({ ...common, sourceSandbox: flag("golden")!, persistent: true, ...(flag("region") ? { region: flag("region") } : {}) } as any)
-					: await Sandbox.create({ ...common, region: flag("region", "sfo1"), persistent: false, ...from, ...drive } as any);
+					: await Sandbox.create({ ...common, region: flag("region", "sfo1"), persistent: flag("persistent", "false") === "true", ...from, ...drive } as any);
 				mark("provider.create");
 			} else {
 				box = await Sandbox.get({ ...creds, name, resume: false } as any);

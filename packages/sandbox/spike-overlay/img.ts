@@ -5,7 +5,7 @@ const creds = { token: process.env.VERCEL_TOKEN ?? "", teamId: process.env.VERCE
 const REGISTRY = "vcr.vercel.com";
 const PLACEHOLDER = "proxy-injected-see-network-routing";
 const [cmd, ...rest] = process.argv.slice(2);
-const guard = (n: string) => { if (!n.startsWith("img-spike-")) throw new Error(`refusing ${n}`); return n; };
+const guard = (n: string) => { if (!n.startsWith("img-spike-") && !n.startsWith("img2-")) throw new Error(`refusing ${n}`); return n; };
 const b64 = (s: string) => Buffer.from(s).toString("base64");
 
 async function mint(): Promise<{ credential: string; prefix: string }> {

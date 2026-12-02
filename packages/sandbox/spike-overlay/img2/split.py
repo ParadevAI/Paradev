@@ -1,6 +1,6 @@
 """split.py <workspace> <home> <out> <parts> <budget-bytes>
 Moves every node_modules tree under <workspace> and the bun cache under <home> into <parts> directories
-(<out>/<n>/ws/... and <out>/<n>/home/...), packing packages largest first into the emptiest part, so each
+(<out>/<n>/ws/... and <out>/<n>/home/...), packing packages (including each entry of bun's isolated store, node_modules/.bun) largest first into the emptiest part, so each
 part becomes one image layer under VCR's 2 GB compressed limit. The packing depends only on the installed
 packages, so the same lockfile gives the same layers and a cached build reuses them."""
 import os, shutil, sys
@@ -26,7 +26,7 @@ def units():
             nm = os.path.join(d, "node_modules")
             for e in sorted(os.listdir(nm)):
                 p = os.path.join(nm, e)
-                if e.startswith("@") and os.path.isdir(p) and not os.path.islink(p):
+                if (e.startswith("@") or e == ".bun") and os.path.isdir(p) and not os.path.islink(p):
                     for s in sorted(os.listdir(p)):
                         yield ("ws", os.path.relpath(os.path.join(p, s), ws))
                 else:
