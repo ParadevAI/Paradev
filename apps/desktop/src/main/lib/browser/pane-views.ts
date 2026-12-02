@@ -39,6 +39,8 @@ export type PaneViewEvent = { paneId: string } & PaneViewState &
 interface PaneView {
 	view: WebContentsView;
 	window: BrowserWindow;
+	placed?: { rect: PaneViewRect; placement: PaneViewPlacement };
+	fullscreen?: boolean;
 }
 
 const PARKED_X = -20_000;
@@ -85,6 +87,7 @@ class PaneViews extends EventEmitter {
 		this.views.set(paneId, { view, window });
 		this.watchWindow(window);
 		this.forwardEvents(paneId, window, wc);
+		this.watchFullscreen(paneId, wc);
 		void wc.loadURL(url).catch(() => {});
 		return wc.id;
 	}
@@ -92,6 +95,19 @@ class PaneViews extends EventEmitter {
 	place(paneId: string, rect: PaneViewRect, placement: PaneViewPlacement) {
 		const entry = this.views.get(paneId);
 		if (!entry || entry.view.webContents.isDestroyed()) return;
+		entry.placed = { rect, placement };
+		this.applyBounds(entry);
+	}
+
+	private applyBounds(entry: PaneView): void {
+		if (entry.fullscreen) {
+			const { width, height } = entry.window.getContentBounds();
+			entry.view.setBounds({ x: 0, y: 0, width, height });
+			entry.view.setVisible(true);
+			return;
+		}
+		if (!entry.placed) return;
+		const { rect, placement } = entry.placed;
 		const zoom = entry.window.webContents.getZoomFactor();
 		const bounds = {
 			x: Math.round(rect.x * zoom),
@@ -102,6 +118,19 @@ class PaneViews extends EventEmitter {
 		if (placement !== "shown") bounds.x = PARKED_X;
 		entry.view.setBounds(bounds);
 		entry.view.setVisible(placement !== "hidden");
+	}
+
+	/** A page in HTML fullscreen fills the window, above every other pane. */
+	private watchFullscreen(paneId: string, wc: Electron.WebContents): void {
+		const set = (fullscreen: boolean) => {
+			const entry = this.views.get(paneId);
+			if (!entry || entry.view.webContents !== wc) return;
+			entry.fullscreen = fullscreen;
+			if (fullscreen) entry.window.contentView.addChildView(entry.view);
+			this.applyBounds(entry);
+		};
+		wc.on("enter-html-full-screen", () => set(true));
+		wc.on("leave-html-full-screen", () => set(false));
 	}
 
 	destroy(paneId: string): void {

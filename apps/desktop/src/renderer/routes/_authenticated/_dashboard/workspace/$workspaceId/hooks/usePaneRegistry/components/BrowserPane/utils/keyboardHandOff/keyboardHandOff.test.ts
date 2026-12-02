@@ -7,7 +7,6 @@ function harness(replay: () => boolean) {
 	replayWithKeyboardHandOff({
 		replay,
 		focusHost: () => calls.push("host"),
-		focusPane: () => calls.push("pane"),
 		nextFrame: (callback) => frames.push(callback),
 	});
 	return {
@@ -30,36 +29,28 @@ describe("replayWithKeyboardHandOff", () => {
 		document.body.replaceChildren();
 	});
 
-	it("gives the keyboard to the window when the shortcut opens host UI, and back to the page when that UI closes", () => {
-		let input: HTMLInputElement | undefined;
-		const { calls, runFrames } = harness(() => {
-			input = openInput();
+	it("gives the keyboard to the window when the shortcut opens host UI", () => {
+		const { calls } = harness(() => {
+			openInput();
 			return true;
 		});
 		expect(calls).toEqual(["host"]);
+	});
 
-		input?.remove();
-		document.dispatchEvent(new FocusEvent("focusout"));
+	it("gives the keyboard to the window when host UI opens some frames later", () => {
+		const { calls, runFrames } = harness(() => {
+			return true;
+		});
+		expect(calls).toEqual([]);
+		openInput();
 		runFrames();
-		expect(calls).toEqual(["host", "pane"]);
+		expect(calls).toEqual(["host"]);
 	});
 
 	it("leaves the keyboard in the page when the shortcut opens nothing", () => {
 		const { calls, runFrames } = harness(() => true);
 		runFrames();
 		expect(calls).toEqual([]);
-	});
-
-	it("does not give the keyboard back when the user leaves host UI that stays open", () => {
-		let input: HTMLInputElement | undefined;
-		const { calls, runFrames } = harness(() => {
-			input = openInput();
-			return true;
-		});
-		input?.blur();
-		document.dispatchEvent(new FocusEvent("focusout"));
-		runFrames();
-		expect(calls).toEqual(["host"]);
 	});
 
 	it("does nothing when the key is not a shortcut", () => {

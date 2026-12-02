@@ -130,7 +130,6 @@ export function usePersistentWebview({
 					replayWithKeyboardHandOff({
 						replay: () => replayForwardedKey(key),
 						focusHost: () => void electronTrpcClient.browser.focusHost.mutate(),
-						focusPane: () => browserRuntimeRegistry.focus(paneId),
 					}),
 			},
 		);
