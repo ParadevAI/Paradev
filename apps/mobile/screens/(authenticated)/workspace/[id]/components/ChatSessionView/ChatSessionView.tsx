@@ -59,6 +59,7 @@ import { ChatLoadState } from "./components/ChatLoadState";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
+import { clearQueue } from "./utils/clearQueue";
 
 const CONFIG_OPTIONS_GRACE_MS = 1000;
 const BANNER_SPACE = 36;
@@ -343,6 +344,15 @@ export const ChatSessionView = forwardRef<
 		[chat, failAlert, t],
 	);
 
+	const clearQueued = useCallback(
+		() =>
+			void clearQueue(
+				queued.map((prompt) => prompt.id),
+				chat.removeQueuedPrompt,
+			).catch(failAlert(t({ message: "Couldn't update the queue" }))),
+		[chat, queued, failAlert, t],
+	);
+
 	const actions = {
 		selectMode,
 		setConfigOption,
@@ -351,6 +361,7 @@ export const ChatSessionView = forwardRef<
 		removeQueued,
 		updateQueued,
 		resumeQueue,
+		clearQueued,
 	};
 	const actionsRef = useRef(actions);
 	actionsRef.current = actions;
@@ -373,6 +384,7 @@ export const ChatSessionView = forwardRef<
 			updateQueued: (itemId, content) =>
 				actionsRef.current.updateQueued(itemId, content),
 			resumeQueue: () => actionsRef.current.resumeQueue(),
+			clearQueue: () => actionsRef.current.clearQueued(),
 		});
 	}, [
 		sessionId,

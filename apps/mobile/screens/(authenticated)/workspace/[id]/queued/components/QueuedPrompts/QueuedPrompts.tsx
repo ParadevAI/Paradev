@@ -24,6 +24,7 @@ interface QueuedPromptsProps {
 	onRemove: (itemId: string) => void;
 	onUpdate: (itemId: string, content: UserContent[]) => void;
 	onResume: () => void;
+	onClear: () => void;
 }
 
 export function QueuedPrompts({
@@ -35,6 +36,7 @@ export function QueuedPrompts({
 	onRemove,
 	onUpdate,
 	onResume,
+	onClear,
 }: QueuedPromptsProps) {
 	const { t } = useLingui();
 	const [editingId, setEditingId] = useState<string | null>(null);
@@ -50,15 +52,26 @@ export function QueuedPrompts({
 						)}
 					</Text>
 					{actionable ? (
-						<Pressable
-							accessibilityRole="button"
-							className="rounded-full bg-white/10 px-3 py-1.5 active:opacity-70"
-							onPress={onResume}
-						>
-							<Text className="text-foreground text-[13px] font-medium">
-								<Trans>Resume</Trans>
-							</Text>
-						</Pressable>
+						<>
+							<Pressable
+								accessibilityRole="button"
+								className="rounded-full px-2 py-1.5 active:opacity-70"
+								onPress={onClear}
+							>
+								<Text className="text-muted-foreground text-[13px] font-medium">
+									<Trans>Clear all</Trans>
+								</Text>
+							</Pressable>
+							<Pressable
+								accessibilityRole="button"
+								className="rounded-full bg-white/10 px-3 py-1.5 active:opacity-70"
+								onPress={onResume}
+							>
+								<Text className="text-foreground text-[13px] font-medium">
+									<Trans>Resume</Trans>
+								</Text>
+							</Pressable>
+						</>
 					) : null}
 				</View>
 			) : null}

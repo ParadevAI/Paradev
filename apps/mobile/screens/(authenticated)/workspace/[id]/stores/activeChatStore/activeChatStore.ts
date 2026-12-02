@@ -27,6 +27,7 @@ export interface ActiveChat {
 	removeQueued: (itemId: string) => void;
 	updateQueued: (itemId: string, content: UserContent[]) => void;
 	resumeQueue: () => void;
+	clearQueue: () => void;
 }
 
 const noop = () => {};
@@ -47,6 +48,7 @@ const EMPTY: ActiveChat = {
 	removeQueued: noop,
 	updateQueued: noop,
 	resumeQueue: noop,
+	clearQueue: noop,
 };
 
 interface ActiveChatStore {

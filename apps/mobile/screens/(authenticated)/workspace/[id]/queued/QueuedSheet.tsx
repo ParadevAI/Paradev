@@ -19,6 +19,7 @@ export function QueuedSheet() {
 		removeQueued,
 		updateQueued,
 		resumeQueue,
+		clearQueue,
 	} = useActiveChat(session);
 
 	useEffect(() => {
@@ -44,6 +45,7 @@ export function QueuedSheet() {
 			>
 				<QueuedPrompts
 					actionable={queueControls}
+					onClear={clearQueue}
 					onRemove={removeQueued}
 					onUpdate={updateQueued}
 					onResume={resumeQueue}
