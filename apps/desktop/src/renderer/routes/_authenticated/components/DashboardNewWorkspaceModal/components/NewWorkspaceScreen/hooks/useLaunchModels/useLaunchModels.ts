@@ -9,6 +9,7 @@ import {
 import { useAgentModelCatalog } from "renderer/hooks/useAgentModelCatalog";
 import { useAgentModelPreference } from "renderer/hooks/useAgentModelPreference";
 import { launchPresetIdOf } from "../../utils/launchPresetIdOf";
+import { resolveLaunchEfforts } from "./resolveLaunchEfforts";
 
 /**
  * The models the launch picker offers and the one a launch sends. An agent
@@ -103,11 +104,23 @@ export function useLaunchModels({
 		if (catalogKey) load.current?.();
 	}, [catalogKey]);
 
+	const isChatSurface = Boolean(
+		acpChatEnabled && selectedPresetId && acpHarnessForPreset(selectedPresetId),
+	);
+	const effortOptions = useMemo(
+		() =>
+			resolveLaunchEfforts({
+				presetId: selectedPresetId,
+				selectedModel,
+				discovered,
+				isChatSurface,
+			}),
+		[selectedPresetId, selectedModel, discovered, isChatSurface],
+	);
+
 	return {
 		catalogs,
-		catalogEfforts: discovered?.models.find(
-			(entry) => entry.id === selectedModel,
-		)?.efforts,
+		effortOptions,
 		defaultEffortLabel: discovered?.defaultEffort?.label,
 		modelSupport,
 		selectedModel,
