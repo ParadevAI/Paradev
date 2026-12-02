@@ -624,17 +624,20 @@ export function WorkspaceScreen() {
 	// Opening a finished chat starts its agent session again, as reopening a
 	// desktop chat pane does. The resumed chat replaces the finished one.
 	const resumeReplaced = useCallback(
-		(chat: {
-			sessionId: string;
-			harness: string;
-			harnessSessionId: string;
-		}) => {
+		(
+			chat: {
+				sessionId: string;
+				harness: string;
+				harnessSessionId: string;
+			},
+			commandId: string,
+		) => {
 			if (!hostUrl || !id) return;
 			resumeChat({
 				transport: getChatTransport(hostUrl),
 				workspaceId: id,
 				chat,
-				commandId: randomUUID(),
+				commandId,
 			})
 				.then((sessionId) => {
 					setStoredChatOf((current) => ({
@@ -652,7 +655,7 @@ export function WorkspaceScreen() {
 							{ text: t({ message: "Cancel" }), style: "cancel" },
 							{
 								text: t({ message: "Retry" }),
-								onPress: () => resumeReplaced(chat),
+								onPress: () => resumeReplaced(chat, commandId),
 							},
 						],
 					),
@@ -667,11 +670,14 @@ export function WorkspaceScreen() {
 		if (!hostUrl || !id || resumingChatRef.current === activeRow.terminalId)
 			return;
 		resumingChatRef.current = activeRow.terminalId;
-		resumeReplaced({
-			sessionId: activeRow.terminalId,
-			harness: chat.harness,
-			harnessSessionId: chat.harnessSessionId,
-		});
+		resumeReplaced(
+			{
+				sessionId: activeRow.terminalId,
+				harness: chat.harness,
+				harnessSessionId: chat.harnessSessionId,
+			},
+			randomUUID(),
+		);
 	}, [activeRow, hostUrl, id, resumeReplaced]);
 
 	// Prompts queued before the box said this session is a terminal go to it.
