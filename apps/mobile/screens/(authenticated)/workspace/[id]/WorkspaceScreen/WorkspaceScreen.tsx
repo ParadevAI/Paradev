@@ -7,7 +7,6 @@ import type {
 	ComposerQuickKeysAction,
 	ComposerSessionTab,
 } from "@superset/composer";
-import { i18n } from "@superset/i18n";
 import { rawErrorMessage } from "@superset/i18n/errors";
 import { BRAND } from "@superset/shared/brand";
 import { hostReadsAttachmentParts } from "@superset/shared/host-version";
@@ -122,6 +121,7 @@ import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import { composerModeOptions } from "./utils/composerModeOptions";
 
 const NOTICE_MS = 1500;
 
@@ -168,7 +168,7 @@ const STATE_BANNERS: Partial<
  * they sit in.
  */
 export function WorkspaceScreen() {
-	const { t } = useLingui();
+	const { i18n, t } = useLingui();
 	const appName = BRAND.NAME;
 	const params = useLocalSearchParams<{ id: string; tab?: string }>();
 	const id = params.id;
@@ -574,8 +574,16 @@ export function WorkspaceScreen() {
 		}
 	}, [activeTerminalId]);
 	const [storedChatOf, setStoredChatOf] = useState<Record<string, string>>({});
-	const { running: chatRunning, stop: stopChat } = useActiveChat(
-		activeIsChat ? activeTerminalId : null,
+	const {
+		running: chatRunning,
+		stop: stopChat,
+		modes: chatModes,
+		currentModeId: chatModeId,
+		selectMode: selectChatMode,
+	} = useActiveChat(activeIsChat ? activeTerminalId : null);
+	const chatModeOptions = useMemo(
+		() => composerModeOptions(chatModes, (descriptor) => i18n._(descriptor)),
+		[chatModes, i18n],
 	);
 	const slashCommands = useSlashCommands({
 		machineId: host?.machineId ?? null,
@@ -1505,6 +1513,9 @@ export function WorkspaceScreen() {
 					sendsAttachments={chatShown}
 					canStop={activeIsChat && chatRunning}
 					onStop={stopChat}
+					modeOptions={chatModeOptions}
+					selectedModeId={chatModeId}
+					onModeSelect={selectChatMode}
 				/>
 			) : null}
 			<ToolbarAnchor ref={shareAnchorRef} />
