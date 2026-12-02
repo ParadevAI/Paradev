@@ -145,11 +145,34 @@ export class TerminalLinkManager {
 			((event: MouseEvent, link: DetectedLink) => {
 				if (isClick(event)) handlers.onFileLinkClick?.(event, link);
 			});
+		const programReadsMouse = () =>
+			this._terminal.modes.mouseTrackingMode !== "none";
+		const isModifierClick = (event: MouseEvent) =>
+			event.metaKey || event.ctrlKey || event.shiftKey;
 		const onUrlClick =
 			handlers.onUrlClick &&
 			((event: MouseEvent, url: string) => {
+				if (programReadsMouse() && !isModifierClick(event)) return;
 				if (isClick(event)) handlers.onUrlClick?.(event, url);
 			});
+
+		// xterm finds and marks hovered links on .xterm-screen, but reports
+		// presses to the program from its parent element.
+		const screen =
+			this._terminal.element?.querySelector<HTMLElement>(".xterm-screen");
+		const keepLinkClickFromProgram = (event: MouseEvent) => {
+			if (!event.metaKey && !event.ctrlKey) return;
+			if (!programReadsMouse()) return;
+			if (!screen?.classList.contains("xterm-cursor-pointer")) return;
+			event.preventDefault();
+			event.stopPropagation();
+			this._terminal.focus();
+		};
+		screen?.addEventListener("mousedown", keepLinkClickFromProgram);
+		this._disposables.push({
+			dispose: () =>
+				screen?.removeEventListener("mousedown", keepLinkClickFromProgram),
+		});
 
 		const onLinkHover = handlers.onLinkHover;
 		const onLinkLeave = handlers.onLinkLeave;
