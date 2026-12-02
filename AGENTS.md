@@ -209,6 +209,12 @@ Three traps worth knowing before you touch catalogs:
   Mock that module with a Proxy, never a spread — `i18n` is a class instance and a spread
   drops `load`/`activate`.
 
+## Animations
+
+A looping or scroll-driven animation may only change `transform`, `opacity`, `translate`, `rotate`, `scale` or `filter`. No unused keyframes, no indicator built from many separately animated elements, no `setInterval` under 1000 ms that sets React state.
+`apps/desktop/src/renderer/lib/animation-guard/` checks `apps/desktop/src/renderer`, `packages/ui/src` and `packages/panes/src` in the desktop `bun test` (CI job "Test").
+To accept a cost on purpose, put `animation-guard-allow <rule>: <reason>` in a comment on the line above the code. Do not weaken the guard to get green.
+
 ## Plans and design notes
 
 This repository is public. Plans, design notes, research, findings, specs and TODO lists are not
