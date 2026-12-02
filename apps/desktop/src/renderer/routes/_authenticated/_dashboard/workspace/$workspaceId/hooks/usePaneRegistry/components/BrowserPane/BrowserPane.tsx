@@ -169,9 +169,9 @@ export function BrowserPane({
 	}, [paneId, deviceScale]);
 
 	// Anchor the composer under the clicked element. The composer renders in
-	// the pane's overlay layer, which mirrors the placeholder's box, so the
-	// capture's viewport rect (guest CSS pixels) is already in its coordinate
-	// space. Computed in a layout effect (refs are unset during the first
+	// the pane's overlay layer, which mirrors the placeholder's box. The
+	// capture's viewport rect is in guest CSS pixels, so it is scaled by the
+	// device fit scale. Computed in a layout effect (refs are unset during the first
 	// render of a remount) and re-clamped when the page area resizes so the
 	// card stays inside it.
 	const [popoverStyle, setPopoverStyle] = useState<React.CSSProperties>({

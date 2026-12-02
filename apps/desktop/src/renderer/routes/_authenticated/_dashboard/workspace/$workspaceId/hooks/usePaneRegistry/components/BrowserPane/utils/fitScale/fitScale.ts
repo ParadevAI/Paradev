@@ -5,7 +5,10 @@ interface Size {
 
 const MIN_SCALE = 0.01;
 
-/** The largest scale, at most 1, at which `content` fits inside `container`. */
+/**
+ * The largest scale, at most 1, at which `content` fits inside `container`.
+ * Never below 0.01, which device emulation needs.
+ */
 export function fitScale(content: Size, container: Size): number {
 	if (container.width <= 0 || container.height <= 0) return 1;
 	const scale = Math.min(
