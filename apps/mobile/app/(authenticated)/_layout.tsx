@@ -270,6 +270,14 @@ export default function AuthenticatedLayout() {
 					})}
 				/>
 				<Stack.Screen
+					name="workspace/[id]/chat-options"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.6, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+					})}
+				/>
+				<Stack.Screen
 					name="workspace/[id]/activity"
 					options={sheetScreenOptions({
 						sheetAllowedDetents: sheetDetents([0.6, 1.0]),

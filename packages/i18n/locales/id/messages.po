@@ -5952,6 +5952,9 @@ msgstr "Tidak bisa mengubah akses"
 msgid "Could not change the mode"
 msgstr "Tidak dapat mengubah mode"
 
+msgid "Could not change the setting"
+msgstr "Tidak dapat mengubah pengaturan"
+
 msgid "Could not change the shared version"
 msgstr "Tidak bisa mengubah versi yang dibagikan"
 

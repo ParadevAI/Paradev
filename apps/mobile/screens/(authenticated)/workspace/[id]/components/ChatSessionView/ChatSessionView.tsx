@@ -44,6 +44,10 @@ import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
 import { useStoredChatSnapshot } from "../../hooks/useStoredChatSnapshot";
 import { useTapHandlers } from "../../hooks/useTapHandlers";
 import { useActiveChatStore } from "../../stores/activeChatStore";
+import {
+	type PendingConfigValue,
+	withPendingConfig,
+} from "../../utils/chatConfig";
 import { pendingOutbox } from "../../utils/pendingOutbox";
 import {
 	PULL_REQUEST_STATUS,
@@ -274,6 +278,42 @@ export const ChatSessionView = forwardRef<
 		[chat, confirmedModeId, failAlert, t],
 	);
 
+	const [pendingConfig, setPendingConfig] = useState<
+		Record<string, PendingConfigValue>
+	>({});
+	useEffect(() => {
+		setPendingConfig((pending) => {
+			const unsettled = Object.entries(pending).filter(
+				([configId, { from }]) =>
+					configOptions?.find((option) => option.id === configId)
+						?.currentValue === from,
+			);
+			return unsettled.length === Object.keys(pending).length
+				? pending
+				: Object.fromEntries(unsettled);
+		});
+	}, [configOptions]);
+	const shownConfigOptions = useMemo(
+		() => withPendingConfig(configOptions ?? [], pendingConfig),
+		[configOptions, pendingConfig],
+	);
+	const setConfigOption = useCallback(
+		(configId: string, value: string) => {
+			const from = configOptions?.find(
+				(option) => option.id === configId,
+			)?.currentValue;
+			setPendingConfig((pending) => ({
+				...pending,
+				[configId]: { value, from },
+			}));
+			void chat.setConfigOption(configId, value).catch((cause: unknown) => {
+				setPendingConfig(({ [configId]: _failed, ...pending }) => pending);
+				failAlert(t({ message: "Could not change the setting" }))(cause);
+			});
+		},
+		[chat, configOptions, failAlert, t],
+	);
+
 	const steerQueued = useCallback(
 		(itemId: string) =>
 			void chat
@@ -298,6 +338,7 @@ export const ChatSessionView = forwardRef<
 
 	const actions = {
 		selectMode,
+		setConfigOption,
 		stop,
 		steerQueued,
 		removeQueued,
@@ -309,12 +350,15 @@ export const ChatSessionView = forwardRef<
 		useActiveChatStore.getState().publish(sessionId, {
 			modes,
 			currentModeId: pendingModeId ?? confirmedModeId,
+			configOptions: shownConfigOptions,
 			running: turnId !== null,
 			queued,
 			queuePaused,
 			queuePausedByShutdown,
 			queueControls,
 			selectMode: (modeId) => actionsRef.current.selectMode(modeId),
+			setConfigOption: (configId, value) =>
+				actionsRef.current.setConfigOption(configId, value),
 			stop: () => actionsRef.current.stop(),
 			steerQueued: (itemId) => actionsRef.current.steerQueued(itemId),
 			removeQueued: (itemId) => actionsRef.current.removeQueued(itemId),
@@ -325,6 +369,7 @@ export const ChatSessionView = forwardRef<
 		modes,
 		pendingModeId,
 		confirmedModeId,
+		shownConfigOptions,
 		turnId,
 		queued,
 		queuePaused,

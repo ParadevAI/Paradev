@@ -5952,6 +5952,9 @@ msgstr "Không thể thay đổi quyền truy cập"
 msgid "Could not change the mode"
 msgstr "Không thể đổi chế độ"
 
+msgid "Could not change the setting"
+msgstr "Không thể đổi cài đặt"
+
 msgid "Could not change the shared version"
 msgstr "Không thể đổi phiên bản được chia sẻ"
 

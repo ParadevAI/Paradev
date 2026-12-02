@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import {
 	Composer,
 	type ComposerHandle,
+	type ComposerMenuOption,
 	type ComposerModeOption,
 	type ComposerQuickKey,
 	type ComposerQuickKeysAction,
@@ -98,6 +99,8 @@ interface TerminalComposerProps {
 	modeOptions?: ComposerModeOption[];
 	selectedModeId?: string;
 	onModeSelect?: (modeId: string) => void;
+	launchOptions?: ComposerMenuOption[];
+	onLaunchOptionPress?: (id: string) => void;
 	canStop?: boolean;
 	onStop?: () => void;
 	/** Hand attachments over as they are, not as worktree paths. */
@@ -143,6 +146,8 @@ export const TerminalComposer = forwardRef<
 		modeOptions,
 		selectedModeId,
 		onModeSelect,
+		launchOptions,
+		onLaunchOptionPress,
 		canStop,
 		onStop,
 		sendsAttachments = false,
@@ -272,6 +277,8 @@ export const TerminalComposer = forwardRef<
 				modeOptions={modeOptions}
 				selectedModeId={selectedModeId}
 				onModeSelect={onModeSelect}
+				launchOptions={launchOptions}
+				onLaunchOptionPress={onLaunchOptionPress}
 				canStop={canStop}
 				onStop={onStop}
 				showAttachments={allowAttachments}

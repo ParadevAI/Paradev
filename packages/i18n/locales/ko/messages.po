@@ -5952,6 +5952,9 @@ msgstr "접근 권한을 변경할 수 없습니다"
 msgid "Could not change the mode"
 msgstr "모드를 변경할 수 없습니다"
 
+msgid "Could not change the setting"
+msgstr "설정을 변경할 수 없습니다"
+
 msgid "Could not change the shared version"
 msgstr "공유 버전을 변경할 수 없습니다"
 
