@@ -44,7 +44,7 @@ describe("selectRailUsage", () => {
 		expect(entries.map((entry) => entry.account.accountKey)).toEqual(["main"]);
 	});
 
-	it("drops model-scoped windows and keeps the two tightest of the rest in host order", () => {
+	it("drops model-scoped windows and uses Google's quota for the Antigravity rings", () => {
 		const [claude, agy] = selectRailUsage([
 			account({
 				windows: [
@@ -69,20 +69,30 @@ describe("selectRailUsage", () => {
 			"seven_day",
 		]);
 		expect(agy?.rings.map((ring) => ring.id)).toEqual([
+			"gemini-5h",
 			"gemini-weekly",
-			"3p-5h",
 		]);
 	});
 
-	it("caps the rail at two providers in a fixed order", () => {
+	it("shows Antigravity beside Claude and Codex when all three are signed in", () => {
 		const entries = selectRailUsage([
 			account({ agent: "grok", windows: [quotaWindow("weekly", 5)] }),
+			account({ agent: "agy", windows: [quotaWindow("gemini-weekly", 20)] }),
 			account({ agent: "codex", windows: [quotaWindow("primary", 5)] }),
 			account({}),
 		]);
 		expect(entries.map((entry) => entry.account.agent)).toEqual([
 			"claude",
 			"codex",
+			"agy",
 		]);
+	});
+
+	it("omits the Google meter when only third-party quota is available", () => {
+		expect(
+			selectRailUsage([
+				account({ agent: "agy", windows: [quotaWindow("3p-weekly", 0)] }),
+			]),
+		).toEqual([]);
 	});
 });
