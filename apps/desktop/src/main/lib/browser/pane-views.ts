@@ -130,8 +130,10 @@ class PaneViews extends EventEmitter {
 		const set = (fullscreen: boolean) => {
 			const entry = this.views.get(paneId);
 			if (!entry || entry.view.webContents !== wc) return;
-			entry.fullscreen = fullscreen;
-			if (fullscreen) entry.window.contentView.addChildView(entry.view);
+			// A page that the user cannot see, such as one an agent drives in a
+			// background tab, must not come up over the window.
+			entry.fullscreen = fullscreen && entry.placed?.placement === "shown";
+			if (entry.fullscreen) entry.window.contentView.addChildView(entry.view);
 			this.applyBounds(entry);
 		};
 		wc.on("enter-html-full-screen", () => set(true));
