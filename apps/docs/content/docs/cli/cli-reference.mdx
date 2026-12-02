@@ -827,7 +827,7 @@ by a managed folder under `~/.paradev/sessions`, initialized as its own git
 repo. Sessions have no branch semantics, so `--branch`, `--pr`, `--task`,
 `--base-branch`, `--checkout`, `--skip-branch-prefix`, and `--tag` are rejected, `--name` is
 optional, and the output has no `alreadyExists` field. Host workspace creation
-requires either `--project <id>` or `--session`; omitting both is an error.
+requires either `--project <id>` or `--session`; omitting both is an error unless you run it inside a workspace on the same host, which defaults to that workspace's project.
 
 Without `--host` or `--local`, the command creates a [cloud workspace](/cloud-workspaces)
 if your account has cloud workspaces. A cloud workspace takes no project: it starts from an
