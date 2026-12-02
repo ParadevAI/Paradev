@@ -69,6 +69,7 @@ const KEYFRAME_META_PROPERTIES = new Set([
 ]);
 // Tailwind's own keyframes live outside the scanned sources.
 const BUILTIN_LOOPING_CLASSES = new Set(["spin", "ping", "pulse", "bounce"]);
+const TIMER_APIS = new Set(["setTimeout", "setInterval", "setImmediate"]);
 
 const MARKER =
 	/animation-guard-allow(?:\s+([\w-]+))?(?:\s*:\s*(.*?))?\s*(?:\*\/\s*\}?|$)/;
@@ -382,9 +383,28 @@ function collectMarkers({ path, text }: SourceText) {
 	return markers;
 }
 
+const COMMENT = /\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm;
+const IMPORT_SPECIFIER =
+	/(?:^|[\s;])(?:@import\s+(?:url\(\s*)?|import\s*\(\s*|import\s+|from\s+)["']([^"']+)["']/gm;
+const JSON_STRING = /"([^"]+)"/g;
+
+function stylesheetSpecifiers(file: SourceText) {
+	if (file.path.endsWith("package.json"))
+		return [...file.text.matchAll(JSON_STRING)].map((match) => match[1]);
+	const code = file.text.replace(COMMENT, "$1");
+	return [...code.matchAll(IMPORT_SPECIFIER)].map((match) => match[1]);
+}
+
 function isStylesheetImported(path: string, context: SourceText[]) {
 	const name = path.slice(path.lastIndexOf("/") + 1);
-	return context.some((file) => file.path !== path && file.text.includes(name));
+	return context.some(
+		(file) =>
+			file.path !== path &&
+			stylesheetSpecifiers(file).some((specifier) => {
+				const target = specifier.replace(/\?.*$/, "");
+				return target === name || target.endsWith(`/${name}`);
+			}),
+	);
 }
 
 export function scanAnimationCost(
@@ -669,7 +689,8 @@ export function scanAnimationCost(
 							!setter &&
 							ts.isCallExpression(child) &&
 							ts.isIdentifier(child.expression) &&
-							/^set[A-Z]/.test(child.expression.text)
+							/^set[A-Z]/.test(child.expression.text) &&
+							!TIMER_APIS.has(child.expression.text)
 						)
 							setter = child.expression.text;
 					});

@@ -211,9 +211,9 @@ Three traps worth knowing before you touch catalogs:
 
 ## Animations
 
-A looping or scroll-driven animation may only change `transform`, `opacity`, `translate`, `rotate`, `scale` or `filter`. No unused keyframes, no indicator built from many separately animated elements, no `setInterval` under 1000 ms that sets React state.
+A looping or scroll-driven animation may only change `transform`, `opacity`, `translate`, `rotate`, `scale` or `filter`. No unused keyframes, no stylesheet with keyframes that nothing imports, no indicator built from many separately animated elements, no `setInterval` under 1000 ms that sets React state.
 `apps/desktop/src/renderer/lib/animation-guard/` checks `apps/desktop/src/renderer`, `packages/ui/src` and `packages/panes/src` in the desktop `bun test` (CI job "Test").
-To accept a cost on purpose, put `animation-guard-allow <rule>: <reason>` in a comment on the line above the code. Do not weaken the guard to get green.
+To accept a cost on purpose, put `animation-guard-allow <rule>: <reason>` in a comment on the line above the code. Rules: `looping-paint`, `scroll-driven-paint`, `unused-keyframes`, `dead-stylesheet`, `animated-list`, `fast-state-timer`. Do not weaken the guard to get green.
 
 ## Plans and design notes
 

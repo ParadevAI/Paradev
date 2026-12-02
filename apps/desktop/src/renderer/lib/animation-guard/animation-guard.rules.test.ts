@@ -236,7 +236,7 @@ describe("animation guard rules", () => {
 		const label = `${rule} #${index}`;
 
 		test(`${label}: fails on a bad sample`, () => {
-			expect(rules(bad).findings).toContain(rule);
+			expect(rules(bad)).toEqual({ findings: [rule], bypassErrors: 0 });
 		});
 
 		test(`${label}: passes on a good sample`, () => {
@@ -254,6 +254,42 @@ describe("animation guard rules", () => {
 			const result = rules(bypassed(`${ALLOW} ${rule}`));
 			expect(result.findings).toContain(rule);
 			expect(result.bypassErrors).toBe(1);
+		});
+	});
+});
+
+describe("animation guard edge cases", () => {
+	test("fast-state-timer ignores timer calls in the callback", () => {
+		const timers: SourceText = {
+			path: "src/useTick.ts",
+			text: "const a = setInterval(() => setTimeout(tick, 10), 250);\nconst b = setInterval(() => {\n\tsetInterval(tick, 5000);\n\tsetImmediate(tick);\n}, 250);\n",
+		};
+		expect(rules([timers])).toEqual({ findings: [], bypassErrors: 0 });
+	});
+
+	test("dead-stylesheet is not hidden by a comment or a string", () => {
+		const orphan: SourceText = { path: "src/orphan.css", text: SPIN.text };
+		const mentions: SourceText = {
+			path: "src/Mentions.tsx",
+			text: '// import "./orphan.css";\n/* @import "./orphan.css"; */\nexport const name = \'import "./orphan.css"\';\nexport const file = "orphan.css";\n',
+		};
+		expect(rules([orphan, cssUse("spin-it 1s"), mentions])).toEqual({
+			findings: ["dead-stylesheet"],
+			bypassErrors: 0,
+		});
+	});
+
+	test.each([
+		['import "./orphan.css";', "src/Root.tsx"],
+		['import styles from "../ui/orphan.css?inline";', "src/Root.tsx"],
+		['const load = () => import("./orphan.css");', "src/Root.tsx"],
+		['@import url("./orphan.css");', "src/app.css"],
+		['{ "exports": { "./orphan.css": "./src/orphan.css" } }', "package.json"],
+	])("dead-stylesheet accepts %p", (text, path) => {
+		const orphan: SourceText = { path: "src/orphan.css", text: SPIN.text };
+		expect(rules([orphan, cssUse("spin-it 1s"), { path, text }])).toEqual({
+			findings: [],
+			bypassErrors: 0,
 		});
 	});
 });
