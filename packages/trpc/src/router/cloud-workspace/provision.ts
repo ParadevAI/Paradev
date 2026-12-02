@@ -153,6 +153,7 @@ async function provision(
 			id: row.id,
 			from: ["provisioning"],
 			to: "awake",
+			providerSandboxId,
 			set: {
 				providerSandboxId: sandbox.providerSandboxId,
 				sandboxUrl: sandbox.sandboxUrl,
@@ -160,14 +161,14 @@ async function provision(
 			},
 		});
 		if (!ready) {
-			// Deleted while the box was being made: the delete won the row, or
-			// its organization's teardown removed it, so the box it never knew
-			// about goes with it. A duplicate delivery of this job loses the row
-			// to the first one and must leave the box be: the name is per
-			// workspace, so it is the same box.
+			// Deleted while the box was being made, its organization's teardown
+			// removed the row, or it was restored with a new box since: either
+			// way the row moved on without this one. A duplicate delivery of this
+			// job loses the row to the first one and must leave the box be: it
+			// read the same name, so it is the same box.
 			const current = await db.query.cloudWorkspaces.findFirst({
 				where: eq(cloudWorkspaces.id, row.id),
-				columns: { status: true },
+				columns: { status: true, providerSandboxId: true },
 			});
 			if (!current || current.status === "archived") {
 				await failChatMovesTo(row, "The cloud workspace was deleted").catch(
@@ -177,6 +178,11 @@ async function provision(
 							error,
 						),
 				);
+			}
+			if (
+				current?.status === "archived" ||
+				current?.providerSandboxId !== providerSandboxId
+			) {
 				await deleteSandbox(providerSandboxId);
 				if (bootId) await releaseBoot(bootId, "provision_abandoned");
 			}
@@ -260,17 +266,23 @@ async function provision(
 				bootId,
 			},
 			from: ["provisioning", "awake", "asleep"],
-			set: keepForDiagnosis ? { providerSandboxId } : {},
+			providerSandboxId,
 			reason: provisionFailureReason(error),
 			error,
 		});
-		await failChatMovesTo(row, "The cloud workspace could not start").catch(
-			(moveError) =>
-				console.error(
-					`[cloud-workspace] could not fail the chat moves into ${row.id}`,
-					moveError,
-				),
-		);
+		const current = await db.query.cloudWorkspaces.findFirst({
+			where: eq(cloudWorkspaces.id, row.id),
+			columns: { providerSandboxId: true },
+		});
+		if (!current || current.providerSandboxId === providerSandboxId) {
+			await failChatMovesTo(row, "The cloud workspace could not start").catch(
+				(moveError) =>
+					console.error(
+						`[cloud-workspace] could not fail the chat moves into ${row.id}`,
+						moveError,
+					),
+			);
+		}
 		console.error(`[cloud-workspace] provisioning failed for ${row.id}`, error);
 		return "failed";
 	}
