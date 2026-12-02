@@ -31,7 +31,7 @@ Diagnose first, change one thing at a time, verify after each change.
 | `hosts add` cannot reach or set up the machine | confirm `ssh <ssh-target>` works from here, the remote is macOS or glibc Linux (x64 or arm64; Alpine and Windows are not supported), and it has `curl` |
 | Private repos will not clone on a host added with `hosts add` | sign in GitHub there: `ssh -t <ssh-target> gh auth login` (install `gh` first if missing) |
 | Linux host stops when the user logs out of it | enable lingering on that machine: `loginctl enable-linger` |
-| `hosts add` stops on an empty or invalid `/etc/machine-id` (cloned VM or container image) | on that machine, `sudo rm -f /etc/machine-id && sudo systemd-machine-id-setup`, then re-run `hosts add`. The user runs this, since it needs sudo on their box |
+| `hosts add` stops on an empty or invalid `/etc/machine-id` (cloned VM or container image) | on that machine, as root, `rm -f /etc/machine-id && systemd-machine-id-setup`, then re-run `hosts add`. The user runs this, since it needs root on their box |
 | `paradev pages publish` in a Paradev terminal fails with "Not a member of organization" | `superset update`; newer CLIs use the desktop app's account inside its terminals |
 | CLI and desktop app version mismatch, or stale CLI | `superset update` |
 | `workspaces`, `agents`, or `terminals` inside a local workspace fails with "No cloud workspace … in this organization" | the account has cloud workspaces, so these default to the cloud; add `--local` (or `--host <id>`) |
