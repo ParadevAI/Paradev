@@ -219,6 +219,23 @@ function warnOnFailures(failed: string[]): void {
 	}
 }
 
+/** Runs the agent's setup, or its teardown when its hooks are disabled, then its wrapper. */
+export function provisionAgent(
+	agentId: AgentSetupTargetId,
+	hooksEnabled: boolean,
+	failed: string[],
+): void {
+	const definition = AGENT_SETUP_DEFINITIONS[agentId];
+	runAgentActions(
+		agentId,
+		hooksEnabled ? definition.setup : definition.teardown,
+		failed,
+	);
+	if (definition.wrapper) {
+		runAgentActions(agentId, [definition.wrapper], failed);
+	}
+}
+
 interface SetupAgentCapabilitiesOptions {
 	/**
 	 * Agents whose hook integration the user disabled. Their teardown actions
@@ -253,15 +270,7 @@ export function setupAgentCapabilities({
 	}
 
 	for (const target of AGENT_SETUP_TARGETS) {
-		const definition = AGENT_SETUP_DEFINITIONS[target.id];
-		runAgentActions(
-			target.id,
-			disabled.has(target.id) ? definition.teardown : definition.setup,
-			failed,
-		);
-		if (definition.wrapper) {
-			runAgentActions(target.id, [definition.wrapper], failed);
-		}
+		provisionAgent(target.id, !disabled.has(target.id), failed);
 	}
 
 	warnOnFailures(failed);
@@ -291,10 +300,7 @@ export function setupSingleAgent(agentId: string): boolean {
 	) {
 		failed.push("managed-skills");
 	}
-	runAgentActions(agentId, definition.setup, failed);
-	if (definition.wrapper) {
-		runAgentActions(agentId, [definition.wrapper], failed);
-	}
+	provisionAgent(agentId as AgentSetupTargetId, true, failed);
 	warnOnFailures(failed);
 	return true;
 }
