@@ -10,8 +10,8 @@ import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { OptionRow } from "@/screens/(authenticated)/components/OptionRow";
+import { SectionLabel } from "@/screens/(authenticated)/components/SectionLabel";
 import { useAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
-import { SectionLabel } from "./components/SectionLabel";
 
 /**
  * An agent's launch settings on one screen: the model, with the older pinned

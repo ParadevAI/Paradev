@@ -5952,6 +5952,9 @@ msgstr "無法變更存取權限"
 msgid "Could not change the mode"
 msgstr "無法變更模式"
 
+msgid "Could not change the setting"
+msgstr "無法變更設定"
+
 msgid "Could not change the shared version"
 msgstr "無法更改分享的版本"
 

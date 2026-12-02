@@ -6,11 +6,14 @@ import {
 	splitQuotedReplies,
 	userMessageText,
 } from "@superset/chat/core";
-import type { UserMessage } from "@superset/chat/protocol";
-import { Trash2 } from "lucide-react-native";
+import type { UserContent, UserMessage } from "@superset/chat/protocol";
+import { Pencil, Trash2 } from "lucide-react-native";
+import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { editedQueuedContent, queuedEditText } from "../../utils/queuedEdit";
+import { QueuedPromptEditor } from "./components/QueuedPromptEditor";
 
 interface QueuedPromptsProps {
 	prompts: UserMessage[];
@@ -19,7 +22,9 @@ interface QueuedPromptsProps {
 	actionable: boolean;
 	onSteer: (itemId: string) => void;
 	onRemove: (itemId: string) => void;
+	onUpdate: (itemId: string, content: UserContent[]) => void;
 	onResume: () => void;
+	onClear: () => void;
 }
 
 export function QueuedPrompts({
@@ -29,9 +34,12 @@ export function QueuedPrompts({
 	actionable,
 	onSteer,
 	onRemove,
+	onUpdate,
 	onResume,
+	onClear,
 }: QueuedPromptsProps) {
 	const { t } = useLingui();
+	const [editingId, setEditingId] = useState<string | null>(null);
 	return (
 		<View className="gap-1">
 			{paused ? (
@@ -44,15 +52,26 @@ export function QueuedPrompts({
 						)}
 					</Text>
 					{actionable ? (
-						<Pressable
-							accessibilityRole="button"
-							className="rounded-full bg-white/10 px-3 py-1.5 active:opacity-70"
-							onPress={onResume}
-						>
-							<Text className="text-foreground text-[13px] font-medium">
-								<Trans>Resume</Trans>
-							</Text>
-						</Pressable>
+						<>
+							<Pressable
+								accessibilityRole="button"
+								className="rounded-full px-2 py-1.5 active:opacity-70"
+								onPress={onClear}
+							>
+								<Text className="text-muted-foreground text-[13px] font-medium">
+									<Trans>Clear all</Trans>
+								</Text>
+							</Pressable>
+							<Pressable
+								accessibilityRole="button"
+								className="rounded-full bg-white/10 px-3 py-1.5 active:opacity-70"
+								onPress={onResume}
+							>
+								<Text className="text-foreground text-[13px] font-medium">
+									<Trans>Resume</Trans>
+								</Text>
+							</Pressable>
+						</>
 					) : null}
 				</View>
 			) : null}
@@ -63,6 +82,20 @@ export function QueuedPrompts({
 					text || firstLine(pastes[0] ?? quoted.quotes[0] ?? "")
 				).replace(/\n/g, " ");
 				const lines = pastes.reduce((sum, paste) => sum + countLines(paste), 0);
+				const editText = queuedEditText(prompt);
+				if (actionable && editingId === prompt.id && editText !== null) {
+					return (
+						<QueuedPromptEditor
+							initialText={editText}
+							key={prompt.id}
+							onCancel={() => setEditingId(null)}
+							onSave={(next) => {
+								setEditingId(null);
+								onUpdate(prompt.id, editedQueuedContent(prompt, next));
+							}}
+						/>
+					);
+				}
 				return (
 					<View className="flex-row items-center gap-3 py-2.5" key={prompt.id}>
 						<Text
@@ -91,6 +124,20 @@ export function QueuedPrompts({
 										<Trans>Send now</Trans>
 									</Text>
 								</Pressable>
+								{editText !== null ? (
+									<Pressable
+										accessibilityLabel={t({ message: "Edit" })}
+										accessibilityRole="button"
+										className="size-8 items-center justify-center active:opacity-60"
+										hitSlop={4}
+										onPress={() => setEditingId(prompt.id)}
+									>
+										<Icon
+											as={Pencil}
+											className="text-muted-foreground size-4"
+										/>
+									</Pressable>
+								) : null}
 								<Pressable
 									accessibilityLabel={t({ message: "Delete" })}
 									accessibilityRole="button"

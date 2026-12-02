@@ -5952,6 +5952,9 @@ msgstr "Erişim değiştirilemedi"
 msgid "Could not change the mode"
 msgstr "Mod değiştirilemedi"
 
+msgid "Could not change the setting"
+msgstr "Ayar değiştirilemedi"
+
 msgid "Could not change the shared version"
 msgstr "Paylaşılan sürüm değiştirilemedi"
 

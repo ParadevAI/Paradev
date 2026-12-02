@@ -5946,6 +5946,9 @@ msgstr "Не вдалося змінити доступ"
 msgid "Could not change the mode"
 msgstr "Не вдалося змінити режим"
 
+msgid "Could not change the setting"
+msgstr "Не вдалося змінити налаштування"
+
 msgid "Could not change the shared version"
 msgstr "Не вдалося змінити спільну версію"
 

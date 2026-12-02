@@ -5952,6 +5952,9 @@ msgstr "アクセスを変更できませんでした"
 msgid "Could not change the mode"
 msgstr "モードを変更できませんでした"
 
+msgid "Could not change the setting"
+msgstr "設定を変更できませんでした"
+
 msgid "Could not change the shared version"
 msgstr "共有バージョンを変更できませんでした"
 

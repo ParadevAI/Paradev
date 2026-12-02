@@ -17,7 +17,9 @@ export function QueuedSheet() {
 		queueControls,
 		steerQueued,
 		removeQueued,
+		updateQueued,
 		resumeQueue,
+		clearQueue,
 	} = useActiveChat(session);
 
 	useEffect(() => {
@@ -38,10 +40,14 @@ export function QueuedSheet() {
 				className="bg-background flex-1"
 				contentContainerClassName="px-4 pb-10 pt-2"
 				contentInsetAdjustmentBehavior="automatic"
+				automaticallyAdjustKeyboardInsets
+				keyboardShouldPersistTaps="handled"
 			>
 				<QueuedPrompts
 					actionable={queueControls}
+					onClear={clearQueue}
 					onRemove={removeQueued}
+					onUpdate={updateQueued}
 					onResume={resumeQueue}
 					onSteer={(itemId) => {
 						steerQueued(itemId);

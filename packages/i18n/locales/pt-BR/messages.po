@@ -5952,6 +5952,9 @@ msgstr "Não foi possível alterar o acesso"
 msgid "Could not change the mode"
 msgstr "Não foi possível mudar o modo"
 
+msgid "Could not change the setting"
+msgstr "Não foi possível mudar a configuração"
+
 msgid "Could not change the shared version"
 msgstr "Não foi possível mudar a versão compartilhada"
 

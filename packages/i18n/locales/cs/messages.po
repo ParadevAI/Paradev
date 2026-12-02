@@ -5952,6 +5952,9 @@ msgstr "Přístup se nepodařilo změnit"
 msgid "Could not change the mode"
 msgstr "Režim se nepodařilo změnit"
 
+msgid "Could not change the setting"
+msgstr "Nastavení se nepodařilo změnit"
+
 msgid "Could not change the shared version"
 msgstr "Sdílenou verzi se nepodařilo změnit"
 
