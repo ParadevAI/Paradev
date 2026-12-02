@@ -24,6 +24,7 @@ on:
           - real-sandbox
           - production-release
           - inventory
+          - image-spike
         default: real-sandbox
 
 jobs:
@@ -149,6 +150,37 @@ jobs:
           # Spike branch only: boot the overlay-root prototype.
           REAL_SANDBOX_OVERLAY: "1"
         run: bun run src/real-sandbox.ts
+
+  image-spike:
+    name: Image spike (spike branch only)
+    if: github.event_name == 'workflow_dispatch' && inputs.run == 'image-spike'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Check out code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+
+      - name: Install dependencies
+        run: bun install --frozen --ignore-scripts
+
+      - name: Build the environment image three times
+        working-directory: packages/sandbox
+        env:
+          VERCEL_SANDBOX_TOKEN: ${{ secrets.VERCEL_SANDBOX_TOKEN }}
+          VERCEL_SANDBOX_TEAM_ID: ${{ secrets.VERCEL_SANDBOX_TEAM_ID }}
+          VERCEL_SANDBOX_PROJECT_ID: ${{ secrets.VERCEL_SANDBOX_PROJECT_ID }}
+        run: |
+          P=$(bun -e 'import { loginToRegistry } from "./src/registry"; console.log(await loginToRegistry())')
+          echo "::add-mask::$P"
+          docker buildx create --name img2 --driver docker-container --driver-opt network=host --use > /dev/null
+          docker buildx inspect --bootstrap | grep -E "Driver|BuildKit version"
+          nproc; free -g | sed -n 2p; df -h / | tail -1
+          bash spike-overlay/img2/build.sh "$P" "$GITHUB_WORKSPACE" "$PWD/spike-overlay" ci 2>&1 | sed "s#$P#PREFIX#g"
 
   inventory:
     name: Snapshot inventory
