@@ -176,21 +176,14 @@ export const agentRouter = {
 					channelKind: channels.kind,
 					threadRootId: sql<
 						string | null
-					>`case when ${channels.kind} = 'dm' then null else coalesce(${channelMessages.threadRootId}, ${channelMessages.id}, ${agentSessions.threadRootId}) end`,
+					>`case when ${channels.kind} = 'dm' then null else coalesce(${channelMessages.threadRootId}, ${channelMessages.id}) end`,
 				})
 				.from(agentTurns)
-				.innerJoin(agentSessions, eq(agentSessions.id, agentTurns.sessionId))
-				.leftJoin(
+				.innerJoin(
 					channelMessages,
 					eq(channelMessages.id, agentTurns.triggerMessageId),
 				)
-				.innerJoin(
-					channels,
-					eq(
-						channels.id,
-						sql`coalesce(${channelMessages.channelId}, ${agentSessions.channelId})`,
-					),
-				)
+				.innerJoin(channels, eq(channels.id, channelMessages.channelId))
 				.where(
 					and(
 						eq(agentTurns.agentId, agent.id),
