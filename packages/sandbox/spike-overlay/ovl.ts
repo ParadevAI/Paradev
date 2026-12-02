@@ -197,11 +197,11 @@ async function main() {
 			if (mode === "create") {
 				const common: any = { ...creds, name, timeout: 45 * 60_000, snapshotExpiration: Number(flag("expire-ms", String(2 * 86400_000))), keepLastSnapshots: { count: 1 },
 					ports: [4879], resources: { vcpus: Number(flag("vcpus", "8")) }, tags: { spike: "overlay-wake" } };
+				const from = flag("image") ? { image: flag("image")! } : { source: { type: "snapshot", snapshotId: flag("snapshot")! } };
+				const drive = flag("drive") ? { mounts: { "/mnt/superset-drive": { drive: guard(flag("drive")!), mode: "read-write" } } } : {};
 				box = layout === "A"
-					? await Sandbox.fork({ ...common, sourceSandbox: flag("golden")!, persistent: true } as any)
-					: await Sandbox.create({ ...common, region: flag("region", "sfo1"), persistent: false,
-						source: { type: "snapshot", snapshotId: flag("snapshot")! },
-						mounts: { "/mnt/superset-drive": { drive: guard(flag("drive")!), mode: "read-write" } } } as any);
+					? await Sandbox.fork({ ...common, sourceSandbox: flag("golden")!, persistent: true, ...(flag("region") ? { region: flag("region") } : {}) } as any)
+					: await Sandbox.create({ ...common, region: flag("region", "sfo1"), persistent: false, ...from, ...drive } as any);
 				mark("provider.create");
 			} else {
 				box = await Sandbox.get({ ...creds, name, resume: false } as any);

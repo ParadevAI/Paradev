@@ -257,13 +257,16 @@ if __name__ == "__main__":
         "UPPERBENCH_TABLE": upperbench(),
         "COLDWAKE_TABLE": coldwake(),
         "WAKE_TABLE": __import__("wake_stats").html_table(),
+        "IMG_CREATE_TABLE": __import__("create_stats").table([("img sfo1", "create-I-sfo1.txt"), ("snap sfo1", "create-S-sfo1.txt"), ("golden fork sfo1", "create-G-sfo1.txt"), ("img iad1", "create-I-iad1.txt"), ("snap iad1", "create-S-iad1.txt")], html=True),
+        "IMG_OVERLAY_TABLE": __import__("create_stats").table([("image + drive, overlay (sfo1)", "overlay-image.txt"), ("image, no drive (sfo1)", "create-I-sfo1.txt")], html=True),
         "BIG_TABLE": __import__("wake_stats").html_table([("A, 36.9 GB snapshot", "big-A.txt"), ("C, 30 GB on the drive", "big-C.txt"), ("A, 4.9 GB (above)", "wake-A.txt"), ("C index=off (above)", "wake-C-noindex.txt")]),
     }
     tpl = (Path(__file__).parent / "template.html").read_text()
     r2 = (Path(__file__).parent / "round2.html").read_text()
     r3 = (Path(__file__).parent / "round3.html").read_text()
     r4 = (Path(__file__).parent / "round4.html").read_text()
-    tpl = tpl.replace("<h2>What has to change to adopt it</h2>", r2 + "\n" + r3 + "\n" + r4 + "\n<h2>What has to change to adopt it</h2>")
+    r5 = (Path(__file__).parent / "round5.html").read_text()
+    tpl = tpl.replace("<h2>What has to change to adopt it</h2>", r2 + "\n" + r3 + "\n" + r4 + "\n" + r5 + "\n<h2>What has to change to adopt it</h2>")
     status = json.loads((Path(__file__).parent / "status.json").read_text())
     for k, v in status.items():
         tpl = tpl.replace("{{" + k + "}}", v)

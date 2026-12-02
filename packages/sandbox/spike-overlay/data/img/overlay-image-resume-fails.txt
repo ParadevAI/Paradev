@@ -1,0 +1,31 @@
+CREATE {"name":"img-spike-o1","mode":"create","layout":"C","region":"sfo1","provider.create":6138,"claim.policy":6540,"apply_claim":6911,"start_boot":7199,"host_answers":8258,"settle":8281,"root_overlay":1,"first_terminal":8892,"box_phases":{"bundle.current":6,"rootfs.end":108,"steps.host.end":129,"steps.end":277,"overlay.enter":298,"overlay.inside":422,"host.exec":429,"host.listening":1041,"host.ready":1129}}
+STOP 1 {"stopMs":5313,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 1 {"detachedAfterMs":157}
+WAKE 1 ERR Status code 400 is not ok: Cannot resume sandbox: no snapshot available. {"error":{"code":"snapshot_not_found","message":"Cannot resume sandbox: no snapshot available."}}
+STOP 2 {"stopMs":137,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 2 {"detachedAfterMs":139}
+WAKE 2 ERR Status code 400 is not ok: Cannot resume sandbox: no snapshot available. {"error":{"code":"snapshot_not_found","message":"Cannot resume sandbox: no snapshot available."}}
+STOP 3 {"stopMs":119,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 3 {"detachedAfterMs":138}
+WAKE 3 ERR Status code 400 is not ok: Cannot resume sandbox: no snapshot available. {"error":{"code":"snapshot_not_found","message":"Cannot resume sandbox: no snapshot available."}}
+STOP 4 {"stopMs":144,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 4 {"detachedAfterMs":147}
+WAKE 4 ERR Status code 400 is not ok: Cannot resume sandbox: no snapshot available. {"error":{"code":"snapshot_not_found","message":"Cannot resume sandbox: no snapshot available."}}
+STOP 5 {"stopMs":127,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 5 {"detachedAfterMs":138}
+WAKE 5 ERR Status code 400 is not ok: Cannot resume sandbox: no snapshot available. {"error":{"code":"snapshot_not_found","message":"Cannot resume sandbox: no snapshot available."}}
+STOP 6 {"stopMs":127,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 6 {"detachedAfterMs":156}
+WAKE 6 ERR Status code 400 is not ok: Cannot resume sandbox: no snapshot available. {"error":{"code":"snapshot_not_found","message":"Cannot resume sandbox: no snapshot available."}}
+STOP 7 {"stopMs":133,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 7 {"detachedAfterMs":145}
+WAKE 7 ERR Status code 400 is not ok: Cannot resume sandbox: no snapshot available. {"error":{"code":"snapshot_not_found","message":"Cannot resume sandbox: no snapshot available."}}
+STOP 8 {"stopMs":137,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 8 {"detachedAfterMs":324}
+WAKE 8 ERR Status code 400 is not ok: Cannot resume sandbox: no snapshot available. {"error":{"code":"snapshot_not_found","message":"Cannot resume sandbox: no snapshot available."}}
+STOP 9 {"stopMs":129,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 9 {"detachedAfterMs":171}
+WAKE 9 ERR Status code 400 is not ok: Cannot resume sandbox: no snapshot available. {"error":{"code":"snapshot_not_found","message":"Cannot resume sandbox: no snapshot available."}}
+STOP 10 {"stopMs":161,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 10 {"detachedAfterMs":133}
+WAKE 10 ERR Status code 400 is not ok: Cannot resume sandbox: no snapshot available. {"error":{"code":"snapshot_not_found","message":"Cannot resume sandbox: no snapshot available."}}

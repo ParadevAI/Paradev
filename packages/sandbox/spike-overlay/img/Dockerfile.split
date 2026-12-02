@@ -1,0 +1,18 @@
+# The same environment image, split so no compressed layer passes VCR's 2 GB limit.
+ARG BASE=scratch
+FROM ${BASE} AS build
+USER root
+COPY --chmod=0755 spike-ovl /usr/local/bin/superset-overlay-root
+COPY patch-boot.py /tmp/patch-boot.py
+RUN python3 -I /tmp/patch-boot.py /usr/local/bin/superset-boot && rm /tmp/patch-boot.py \
+ && install -d -o ubuntu -g ubuntu /workspace
+USER ubuntu
+ENV HOME=/home/ubuntu
+RUN git clone -q --depth 1 --single-branch --branch main https://github.com/paradevai/paradev.git /workspace \
+ && cd /workspace && bun install --frozen-lockfile 2>&1 | tail -2
+
+FROM ${BASE}
+USER root
+COPY --from=build /usr/local/bin/superset-overlay-root /usr/local/bin/superset-boot /usr/local/bin/
+COPY --from=build --chown=ubuntu:ubuntu /home/ubuntu/.bun /home/ubuntu/.bun
+COPY --from=build --chown=ubuntu:ubuntu /workspace /workspace
