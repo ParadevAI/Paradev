@@ -257,6 +257,7 @@ if __name__ == "__main__":
         "UPPERBENCH_TABLE": upperbench(),
         "COLDWAKE_TABLE": coldwake(),
         "WAKE_TABLE": __import__("wake_stats").html_table(),
+        "BIG_TABLE": __import__("wake_stats").html_table([("A, 36.9 GB snapshot", "big-A.txt"), ("C, 30 GB on the drive", "big-C.txt"), ("A, 4.9 GB (above)", "wake-A.txt"), ("C index=off (above)", "wake-C-noindex.txt")]),
     }
     tpl = (Path(__file__).parent / "template.html").read_text()
     r2 = (Path(__file__).parent / "round2.html").read_text()

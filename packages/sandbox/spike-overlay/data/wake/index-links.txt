@@ -1,0 +1,40 @@
+lower: bun lodash/package.json 72042920 nlink=2 size=578; pnpm lodash/package.json 71929948 nlink=2 size=578
+lower: git objects with nlink>1: 202
+== index=on
+[on] before: node_modules 9223372036926818728 nlink=2 size=578 | cache twin: 9223372036926818728 nlink=2 size=578W/m-on/bun-cache/lodash@4.17.21@@@1/package.json
+[on] after modify via node_modules: node_modules 9223372036926818728 nlink=2 size=582 | cache 9223372036926818728 nlink=2 size=582 | cache sees change: yes
+[on] upper after one modify: 40 KiB, work/index entries 1
+[on] bun reinstall exit=0 0s
+[on] bun again: Checked 7 installs across 31 packages (no changes) [1.00ms]
+[on] bun require: 4.17.21 0.24.0
+[on] bun nlink: node_modules 9223372036928391549 nlink=2 size=544098 | cache 9223372036928391549 nlink=2 size=544098
+[on] upper after bun reinstall: 5312 KiB, index entries 1219
+[on] pnpm reinstall exit=0 1s
+[on] pnpm again: Already up to date
+[on] pnpm require: 4.17.21 0.24.0
+[on] pnpm store verify: Packages in the store are untouched
+[on] upper after pnpm reinstall: 12604 KiB, index entries 2412
+[on] git status:  M f1 | fsck: 0 lines
+[on] git after commit+gc: status '' fsck 0 lines, log 2
+[on] du of overlay view (apparent vs used): 73473 / 85356 KiB; lower alone: 83568 KiB
+[on] remount same opts: ok, require: 4.17.21
+[on] remount with index=off: ok ([  859.522244] overlayfs: "xino" feature enabled using 2 upper inode bits.)
+== index=off
+[off] before: node_modules 9223372036926818728 nlink=2 size=578 | cache twin: 9223372036926818728 nlink=2 size=578W/m-off/bun-cache/lodash@4.17.21@@@1/package.json
+[off] after modify via node_modules: node_modules 393222 nlink=1 size=582 | cache 9223372036926818728 nlink=2 size=578 | cache sees change: no
+[off] upper after one modify: 32 KiB, work/index entries 0
+[off] bun reinstall exit=0 0s
+[off] bun again: Checked 7 installs across 31 packages (no changes) [1.00ms]
+[off] bun require: 4.17.21 0.24.0
+[off] bun nlink: node_modules 394118 nlink=2 size=544098 | cache 394118 nlink=2 size=544098
+[off] upper after bun reinstall: 5312 KiB, index entries 0
+[off] pnpm reinstall exit=0 1s
+[off] pnpm again: Already up to date
+[off] pnpm require: 4.17.21 0.24.0
+[off] pnpm store verify: Packages in the store are untouched
+[off] upper after pnpm reinstall: 12608 KiB, index entries 0
+[off] git status:  M f1 | fsck: 0 lines
+[off] git after commit+gc: status '' fsck 0 lines, log 2
+[off] du of overlay view (apparent vs used): 73485 / 85360 KiB; lower alone: 83568 KiB
+[off] remount same opts: ok, require: 4.17.21
+[off] remount with index=on: ok ([  861.455930] overlayfs: "xino" feature enabled using 2 upper inode bits.)

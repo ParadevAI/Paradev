@@ -59,8 +59,8 @@ if __name__ == "__main__":
                 print(f"   {label:18} n={n:2}  p50 {p50:6.2f}  p90 {p90:6.2f}  max {mx:6.2f}")
 
 
-def html_table():
-    sets = [("A today", "wake-A.txt"), ("C index=on", "wake-C.txt"), ("C index=off", "wake-C-noindex.txt"),
+def html_table(sets=None):
+    sets = sets or [("A today", "wake-A.txt"), ("C index=on", "wake-C.txt"), ("C index=off", "wake-C-noindex.txt"),
             ("C iad1 index=on", "wake-iad.txt"), ("C iad1 index=off", "wake-iad-noindex.txt")]
     keys, rows = table(sets)
     head = "<tr><th>Phase</th>" + "".join(f"<th>{l}<br><small>n={len(wakes(p))}</small></th>" for l, p in sets) + "</tr>"

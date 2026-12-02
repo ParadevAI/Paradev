@@ -1,0 +1,33 @@
+CREATE {"name":"ovl-big-c","mode":"create","layout":"C","region":"sfo1","provider.create":4927,"claim.policy":5342,"apply_claim":5703,"start_boot":6013,"host_answers":7233,"settle":7252,"root_overlay":1,"first_terminal":9661,"box_phases":{"bundle.current":7,"rootfs.end":113,"steps.host.end":135,"steps.end":304,"overlay.enter":326,"overlay.inside":460,"host.exec":468,"host.listening":1224,"host.ready":1295}}
+BLOAT 31G	/var/tmp/bloat overlay          63G   25M   60G   1% / bloat C took 27s; root disk:   64G   14G @@ exit=0 ms=27417 
+STOP 1 {"stopMs":81107,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 1 {"detachedAfterMs":154}
+WAKE 1 {"name":"ovl-big-c","mode":"wake","layout":"C","region":"sfo1","get":168,"claim.policy":326,"apply_claim":5075,"start_boot":5365,"host_answers":6674,"settle":6691,"root_overlay":1,"first_terminal":8620,"box_phases":{"bundle.current":7,"rootfs.end":107,"steps.host.end":129,"steps.end":288,"overlay.enter":309,"overlay.inside":720,"host.exec":724,"host.listening":1326,"host.ready":1401}}
+STOP 2 {"stopMs":5307,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 2 {"detachedAfterMs":150}
+WAKE 2 {"name":"ovl-big-c","mode":"wake","layout":"C","region":"sfo1","get":205,"claim.policy":379,"apply_claim":4646,"start_boot":4942,"host_answers":6162,"settle":6178,"root_overlay":1,"first_terminal":8072,"box_phases":{"bundle.current":6,"rootfs.end":94,"steps.host.end":113,"steps.end":265,"overlay.enter":285,"overlay.inside":510,"host.exec":515,"host.listening":1168,"host.ready":1217}}
+STOP 3 {"stopMs":5258,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 3 {"detachedAfterMs":266}
+WAKE 3 {"name":"ovl-big-c","mode":"wake","layout":"C","region":"sfo1","get":156,"claim.policy":333,"apply_claim":4509,"start_boot":4804,"host_answers":5968,"settle":5990,"root_overlay":1,"first_terminal":7802,"box_phases":{"bundle.current":6,"rootfs.end":95,"steps.host.end":113,"steps.end":259,"overlay.enter":279,"overlay.inside":482,"host.exec":487,"host.listening":1156,"host.ready":1204}}
+STOP 4 {"stopMs":5405,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 4 {"detachedAfterMs":147}
+WAKE 4 {"name":"ovl-big-c","mode":"wake","layout":"C","region":"sfo1","get":171,"claim.policy":329,"apply_claim":2119,"start_boot":2436,"host_answers":3623,"settle":3644,"root_overlay":1,"first_terminal":5511,"box_phases":{"bundle.current":6,"rootfs.end":94,"steps.host.end":112,"steps.end":260,"overlay.enter":280,"overlay.inside":539,"host.exec":544,"host.listening":1210,"host.ready":1252}}
+STOP 5 {"stopMs":5259,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 5 {"detachedAfterMs":150}
+WAKE 5 {"name":"ovl-big-c","mode":"wake","layout":"C","region":"sfo1","get":182,"claim.policy":342,"apply_claim":4985,"start_boot":5275,"host_answers":6708,"settle":6730,"root_overlay":1,"first_terminal":8701,"box_phases":{"bundle.current":9,"rootfs.end":117,"steps.host.end":139,"steps.end":303,"overlay.enter":327,"overlay.inside":565,"host.exec":572,"host.listening":1440,"host.ready":1492}}
+STOP 6 {"stopMs":5254,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 6 {"detachedAfterMs":142}
+WAKE 6 {"name":"ovl-big-c","mode":"wake","layout":"C","region":"sfo1","get":298,"claim.policy":453,"apply_claim":5651,"start_boot":5941,"host_answers":7302,"settle":7319,"root_overlay":1,"first_terminal":9624,"box_phases":{"bundle.current":7,"rootfs.end":112,"steps.host.end":134,"steps.end":317,"overlay.enter":350,"overlay.inside":617,"host.exec":623,"host.listening":1357,"host.ready":1426}}
+STOP 7 {"stopMs":5249,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 7 {"detachedAfterMs":149}
+WAKE 7 {"name":"ovl-big-c","mode":"wake","layout":"C","region":"sfo1","get":276,"claim.policy":515,"apply_claim":2189,"start_boot":2610,"host_answers":3924,"settle":3953,"root_overlay":1,"first_terminal":5980,"box_phases":{"bundle.current":7,"rootfs.end":117,"steps.host.end":137,"steps.end":297,"overlay.enter":328,"overlay.inside":560,"host.exec":566,"host.listening":1327,"host.ready":1382}}
+STOP 8 {"stopMs":5292,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 8 {"detachedAfterMs":141}
+WAKE 8 {"name":"ovl-big-c","mode":"wake","layout":"C","region":"sfo1","get":183,"claim.policy":330,"apply_claim":1521,"start_boot":1823,"host_answers":3150,"settle":3184,"root_overlay":1,"first_terminal":5224,"box_phases":{"bundle.current":7,"rootfs.end":124,"steps.host.end":151,"steps.end":322,"overlay.enter":344,"overlay.inside":588,"host.exec":594,"host.listening":1337,"host.ready":1398}}
+STOP 9 {"stopMs":5274,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 9 {"detachedAfterMs":154}
+WAKE 9 {"name":"ovl-big-c","mode":"wake","layout":"C","region":"sfo1","get":166,"claim.policy":318,"apply_claim":1634,"start_boot":1931,"host_answers":3368,"settle":3394,"root_overlay":1,"first_terminal":5423,"box_phases":{"bundle.current":8,"rootfs.end":117,"steps.host.end":138,"steps.end":300,"overlay.enter":322,"overlay.inside":575,"host.exec":580,"host.listening":1400,"host.ready":1500}}
+STOP 10 {"stopMs":5271,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 10 {"detachedAfterMs":148}
+WAKE 10 {"name":"ovl-big-c","mode":"wake","layout":"C","region":"sfo1","get":213,"claim.policy":403,"apply_claim":5112,"start_boot":5411,"host_answers":6841,"settle":6871,"root_overlay":1,"first_terminal":8977,"box_phases":{"bundle.current":8,"rootfs.end":121,"steps.host.end":145,"steps.end":318,"overlay.enter":340,"overlay.inside":594,"host.exec":601,"host.listening":1430,"host.ready":1527}}
+DONE C 18:08:40

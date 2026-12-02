@@ -82,7 +82,7 @@ async function main() {
 			const base: any = {
 				...creds, name, timeout: Number(flag("timeout-min", "45")) * 60_000,
 				persistent: flag("persistent", "true") === "true",
-				snapshotExpiration: 2 * 86400_000, keepLastSnapshots: { count: 1 },
+				snapshotExpiration: Number(flag("expire-ms", String(2 * 86400_000))), keepLastSnapshots: { count: 1 },
 				ports: [4879], resources: { vcpus: Number(flag("vcpus", "8")) },
 				...(mounts ? { mounts } : {}), tags: { spike: "overlay-root" },
 			};
@@ -133,11 +133,11 @@ async function main() {
 				const mounts = await mountsFor();
 				box = flag("fork") ? await Sandbox.fork({
 					...creds, name, sourceSandbox: flag("fork")!, timeout: 45 * 60_000, persistent: flag("persistent", "false") === "true",
-					snapshotExpiration: 2 * 86400_000, keepLastSnapshots: { count: 1 }, ports: [4879], resources: { vcpus: Number(flag("vcpus", "8")) },
+					snapshotExpiration: Number(flag("expire-ms", String(2 * 86400_000))), keepLastSnapshots: { count: 1 }, ports: [4879], resources: { vcpus: Number(flag("vcpus", "8")) },
 					...(mounts ? { mounts } : {}), tags: { spike: "overlay-root" }, ...(keyPolicy() ? { networkPolicy: keyPolicy() } : {}),
 				} as any) : await Sandbox.create({
 					...creds, name, region: flag("region", "sfo1"), source: { type: "snapshot", snapshotId: flag("snapshot", "snap_GOHUP7OzoEKe6IhFA81vVcSCCmsp")! },
-					timeout: 45 * 60_000, persistent: flag("persistent", "false") === "true", snapshotExpiration: 2 * 86400_000,
+					timeout: 45 * 60_000, persistent: flag("persistent", "false") === "true", snapshotExpiration: Number(flag("expire-ms", String(2 * 86400_000))),
 					keepLastSnapshots: { count: 1 }, ports: [4879], resources: { vcpus: Number(flag("vcpus", "8")) },
 					...(mounts ? { mounts } : {}), tags: { spike: "overlay-root" }, ...(keyPolicy() ? { networkPolicy: keyPolicy() } : {}),
 				} as any);
@@ -195,7 +195,7 @@ async function main() {
 			const m: Record<string, number> = {}; const s0 = t0(); const mark = (k: string) => (m[k] = ms(s0));
 			let box: any;
 			if (mode === "create") {
-				const common: any = { ...creds, name, timeout: 45 * 60_000, snapshotExpiration: 2 * 86400_000, keepLastSnapshots: { count: 1 },
+				const common: any = { ...creds, name, timeout: 45 * 60_000, snapshotExpiration: Number(flag("expire-ms", String(2 * 86400_000))), keepLastSnapshots: { count: 1 },
 					ports: [4879], resources: { vcpus: Number(flag("vcpus", "8")) }, tags: { spike: "overlay-wake" } };
 				box = layout === "A"
 					? await Sandbox.fork({ ...common, sourceSandbox: flag("golden")!, persistent: true } as any)
