@@ -1,5 +1,5 @@
-import type { UserContent } from "@superset/chat/protocol";
 import { useEffect, useRef } from "react";
+import type { UserContent } from "../../protocol";
 
 export function usePendingPrompts({
 	held,

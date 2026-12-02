@@ -15,6 +15,8 @@ export * from "./questionPages/questionPages";
 export * from "./quotedReplies/quotedReplies";
 export * from "./reducer/reducer";
 export * from "./sessionUsage/sessionUsage";
+export * from "./storedHistory/storedEnvelopes";
+export * from "./storedHistory/withStoredHistory";
 export * from "./subagents/subagents";
 export * from "./timeline/deriveTimeline";
 export * from "./transcript/transcript";

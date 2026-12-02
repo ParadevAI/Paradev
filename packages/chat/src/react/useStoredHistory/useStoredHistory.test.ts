@@ -5,10 +5,13 @@ import {
 	reduce,
 	reduceMany,
 	type SessionSnapshot,
-} from "@superset/chat/core";
-import type { Envelope } from "@superset/chat/protocol";
-import { cleanup, renderHook } from "@testing-library/react";
+} from "../../core";
+import type { Envelope } from "../../protocol";
+import { registerDom } from "../../testing/registerDom";
 import { useStoredHistory } from "./useStoredHistory";
+
+registerDom();
+const { cleanup, renderHook } = await import("@testing-library/react");
 
 afterEach(cleanup);
 

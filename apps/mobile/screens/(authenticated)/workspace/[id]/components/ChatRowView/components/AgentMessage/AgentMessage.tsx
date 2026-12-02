@@ -18,7 +18,7 @@ export function AgentMessage({
 }: {
 	text: string;
 	showActions: boolean;
-	onBranch: () => void;
+	onBranch?: () => void;
 }) {
 	const { t } = useLingui();
 	const [copied, setCopied] = useState(false);
@@ -43,7 +43,7 @@ export function AgentMessage({
 
 	return (
 		<View className="w-full gap-1">
-			{branchOnLongPress ? (
+			{branchOnLongPress && onBranch ? (
 				<Pressable
 					delayLongPress={300}
 					onLongPress={() => {
@@ -71,18 +71,20 @@ export function AgentMessage({
 							className="text-muted-foreground size-5"
 						/>
 					</Pressable>
-					<Pressable
-						accessibilityLabel={t({ message: "Branch from here" })}
-						accessibilityRole="button"
-						className="web:hover:bg-white/10 size-8 items-center justify-center rounded-lg active:bg-white/10"
-						onPress={onBranch}
-					>
-						<Icon
-							as={Split}
-							className="text-muted-foreground size-5"
-							style={{ transform: [{ rotate: "90deg" }] }}
-						/>
-					</Pressable>
+					{onBranch ? (
+						<Pressable
+							accessibilityLabel={t({ message: "Branch from here" })}
+							accessibilityRole="button"
+							className="web:hover:bg-white/10 size-8 items-center justify-center rounded-lg active:bg-white/10"
+							onPress={onBranch}
+						>
+							<Icon
+								as={Split}
+								className="text-muted-foreground size-5"
+								style={{ transform: [{ rotate: "90deg" }] }}
+							/>
+						</Pressable>
+					) : null}
 				</View>
 			) : null}
 		</View>

@@ -57,12 +57,12 @@ export function ApprovalCard({
 	sessionId?: string | undefined;
 	approval: ApprovalRequest;
 	asker?: string | undefined;
-	onRespond: (approvalId: string, decision: Decision) => Promise<void>;
+	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 }) {
 	const [sending, setSending] = useState(false);
 	const [expanded, setExpanded] = useState(false);
 
-	if (approval.status !== "pending") {
+	if (approval.status !== "pending" || (approval.form && !onRespond)) {
 		return (
 			<View className="flex-row items-center gap-1.5">
 				<Icon as={ShieldQuestion} className="text-muted-foreground size-3" />
@@ -76,7 +76,7 @@ export function ApprovalCard({
 		);
 	}
 
-	if (approval.form) {
+	if (approval.form && onRespond) {
 		return (
 			<QuestionForm
 				approval={approval}
@@ -93,6 +93,7 @@ export function ApprovalCard({
 	const link = approval.link?.url;
 	const openable = link ? /^https?:\/\//i.test(link) : false;
 	const respond = (decision: Decision) => {
+		if (!onRespond) return;
 		setSending(true);
 		const opened =
 			link && decision.type === "accept"
@@ -132,41 +133,43 @@ export function ApprovalCard({
 					) : null}
 				</View>
 			) : null}
-			<View className="flex-row flex-wrap justify-end gap-2">
-				{choices(approval).map((choice) => (
-					<Pressable
-						accessibilityRole="button"
-						className={cn(
-							"rounded-md px-3 py-1.5 active:opacity-70",
-							choice.deny ? "bg-white/10" : "bg-white",
-							sending && "opacity-50",
-						)}
-						disabled={sending || (Boolean(link) && !choice.deny && !openable)}
-						key={choice.key}
-						onPress={() => respond(choice.decision)}
-					>
-						<Text
+			{onRespond ? (
+				<View className="flex-row flex-wrap justify-end gap-2">
+					{choices(approval).map((choice) => (
+						<Pressable
+							accessibilityRole="button"
 							className={cn(
-								"text-[13px] font-medium",
-								choice.deny ? "text-foreground" : "text-black",
+								"rounded-md px-3 py-1.5 active:opacity-70",
+								choice.deny ? "bg-white/10" : "bg-white",
+								sending && "opacity-50",
 							)}
+							disabled={sending || (Boolean(link) && !choice.deny && !openable)}
+							key={choice.key}
+							onPress={() => respond(choice.decision)}
 						>
-							{choice.label ??
-								(link ? (
-									choice.deny ? (
-										<Trans>Decline</Trans>
+							<Text
+								className={cn(
+									"text-[13px] font-medium",
+									choice.deny ? "text-foreground" : "text-black",
+								)}
+							>
+								{choice.label ??
+									(link ? (
+										choice.deny ? (
+											<Trans>Decline</Trans>
+										) : (
+											<Trans>Open link</Trans>
+										)
+									) : choice.deny ? (
+										<Trans>Deny</Trans>
 									) : (
-										<Trans>Open link</Trans>
-									)
-								) : choice.deny ? (
-									<Trans>Deny</Trans>
-								) : (
-									<Trans>Allow</Trans>
-								))}
-						</Text>
-					</Pressable>
-				))}
-			</View>
+										<Trans>Allow</Trans>
+									))}
+							</Text>
+						</Pressable>
+					))}
+				</View>
+			) : null}
 		</View>
 	);
 }

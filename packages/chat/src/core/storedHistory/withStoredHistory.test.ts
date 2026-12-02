@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { emptySnapshot, reduceMany } from "@superset/chat/core";
-import type { Envelope } from "@superset/chat/protocol";
+import type { Envelope } from "../../protocol";
+import { emptySnapshot, reduceMany } from "../reducer/reducer";
 import { withStoredHistory } from "./withStoredHistory";
 
 function snapshot(epoch: string, messages: [number, string, string][]) {
