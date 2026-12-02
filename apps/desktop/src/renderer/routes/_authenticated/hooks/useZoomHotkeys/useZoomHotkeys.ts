@@ -50,15 +50,16 @@ export function useZoomHotkeys() {
 	};
 
 	const zoom = (direction: ZoomDirection) => {
-		const target = resolveZoomTarget(document.activeElement, (el) =>
-			browserRuntimeRegistry.getPaneIdForWebview(el),
+		const target = resolveZoomTarget(
+			document.activeElement,
+			browserRuntimeRegistry.getFocusedPaneId(),
 		);
 		switch (target.kind) {
 			case "terminal":
 				void zoomTerminalFont(direction);
 				return;
 			case "browser":
-				browserRuntimeRegistry.stepZoom(target.paneId, direction);
+				void browserRuntimeRegistry.stepZoom(target.paneId, direction);
 				return;
 			case "app":
 				zoomWindow.mutate({ direction });
