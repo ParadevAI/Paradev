@@ -777,7 +777,7 @@ listener. Then `CI=1 bun patch --commit
 it adds, run `bun install`, and run the guard test. A new handler or event in
 a ruled namespace fails that test until it has a rule.
 
-## @vercel/sandbox (`@vercel%2Fsandbox@<version>.patch`)
+## @vercel/sandbox and @vercel/drives (`@vercel%2Fsandbox@<version>.patch`, `@vercel%2Fdrives@<version>.patch`)
 
 **Why:** from 4.0.0 the SDK imports `Dispatcher1Wrapper` and `fetch` from
 `undici` 8. Bun replaces the bare `undici` specifier with its own built-in
@@ -788,8 +788,12 @@ reaches `packages/trpc/src/lib/sandbox/vercel.ts` fails, and so do
 `bun run release` and the other `packages/sandbox` scripts. Node is not
 affected.
 
-**What it changes** (`dist/api-client/base-client.js` and `.cjs`): the import
-specifier `undici` becomes `undici/index.js`. Bun does not replace a path
+From 5.0.0 the SDK re-exports drives from `@vercel/drives`, which has the same
+import, so both packages are patched.
+
+**What it changes** (`dist/api-client/base-client.js` and `.cjs` in the SDK,
+`dist/api-client/base-client.js` in drives): the import specifier `undici`
+becomes `undici/index.js`. Bun does not replace a path
 import, so it loads the undici 8 the SDK depends on. Under Node both
 specifiers resolve to the same file.
 
@@ -798,8 +802,9 @@ specifiers resolve to the same file.
 **Regenerating after a version bump:** first check if the patch is still
 needed: `bun -e 'import("@vercel/sandbox")'` without it. If the import
 succeeds, delete the patch, this section and the guard test. If not,
-`bun patch @vercel/sandbox`, change the two specifiers,
-`bun patch --commit 'node_modules/@vercel/sandbox'`, then run the guard test.
+`bun patch @vercel/sandbox` (and `@vercel/drives`), change the specifiers,
+`bun patch --commit 'node_modules/@vercel/<name>'`, delete the copies `bun patch`
+leaves at `node_modules/@vercel/<name>`, run `bun install`, then run the guard test.
 
 ## sonner (`sonner@<version>.patch`)
 
