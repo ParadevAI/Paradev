@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { PAGE_PINCH_ZOOM_LIMITS } from "@superset/shared/page-zoom";
 import { type BrowserWindow, WebContentsView } from "electron";
-import { BROWSER_PARTITION } from "shared/constants";
+import { BROWSER_PARTITION, BROWSER_ZOOM } from "shared/constants";
 
 export interface PaneViewRect {
 	x: number;
@@ -22,6 +22,7 @@ interface PaneViewState {
 export type PaneViewEvent = { paneId: string } & PaneViewState &
 	(
 		| { type: "did-start-loading" | "did-stop-loading" | "destroyed" }
+		| { type: "zoom-changed" }
 		| { type: "focus" | "blur" }
 		| { type: "did-navigate"; url: string }
 		| { type: "did-navigate-in-page"; url: string }
@@ -44,6 +45,7 @@ interface PaneView {
 }
 
 const PARKED_X = -20_000;
+export type PaneZoomDirection = "in" | "out";
 const paneContents = new WeakSet<Electron.WebContents>();
 
 /** A browser pane's page, which navigates in place like a browser tab. */
@@ -131,6 +133,36 @@ class PaneViews extends EventEmitter {
 		};
 		wc.on("enter-html-full-screen", () => set(true));
 		wc.on("leave-html-full-screen", () => set(false));
+	}
+
+	/** Zoom is per origin, so the step starts from what the page renders at now. */
+	stepZoom(paneId: string, direction: PaneZoomDirection): number | null {
+		const wc = this.views.get(paneId)?.view.webContents;
+		if (!wc || wc.isDestroyed()) return null;
+		const delta = direction === "in" ? BROWSER_ZOOM.step : -BROWSER_ZOOM.step;
+		const factor = Math.min(
+			BROWSER_ZOOM.max,
+			Math.max(
+				BROWSER_ZOOM.min,
+				Math.round((wc.getZoomFactor() + delta) * 100) / 100,
+			),
+		);
+		wc.setZoomFactor(factor);
+		return factor;
+	}
+
+	/**
+	 * Chromium reports Ctrl + wheel as a zoom request on Windows and Linux.
+	 * macOS sends no such request, as in Chrome.
+	 */
+	private watchWheelZoom(
+		paneId: string,
+		wc: Electron.WebContents,
+		onZoom: () => void,
+	): void {
+		wc.on("zoom-changed", (_event, direction) => {
+			if (this.stepZoom(paneId, direction) !== null) onZoom();
+		});
 	}
 
 	destroy(paneId: string): void {
@@ -231,6 +263,7 @@ class PaneViews extends EventEmitter {
 		wc.on("found-in-page", (_e, result) =>
 			send({ type: "found-in-page", result }),
 		);
+		this.watchWheelZoom(paneId, wc, () => send({ type: "zoom-changed" }));
 		wc.once("destroyed", () => {
 			if (this.views.get(paneId)?.view.webContents !== wc) return;
 			this.views.delete(paneId);

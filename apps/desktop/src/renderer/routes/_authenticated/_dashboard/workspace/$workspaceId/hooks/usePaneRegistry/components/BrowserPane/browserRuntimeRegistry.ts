@@ -272,7 +272,7 @@ export class BrowserRuntimeRegistryImpl {
 
 	private mustCover(entry: RegistryEntry): boolean {
 		if (!entry.placeholder) return false;
-		if (pointerPassthrough.gestureActive || entry.clipped) return true;
+		if (pointerPassthrough.dragActive || entry.clipped) return true;
 		if (entry.overlay.childElementCount > 0) return true;
 		const roots = [this.rootContainer, document.querySelector("app")].filter(
 			(root): root is HTMLDivElement => root !== null,
@@ -633,6 +633,9 @@ export class BrowserRuntimeRegistryImpl {
 				return;
 			case "found-in-page":
 				this.notifyFoundInPage(paneId, event.result);
+				return;
+			case "zoom-changed":
+				this.setState(paneId, { zoomFactor: event.zoomFactor });
 				return;
 			// A page that calls `window.close()` (a sign-in flow finishing) is
 			// gone for good, so the pane closes, as a browser closes a tab

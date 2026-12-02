@@ -8,7 +8,7 @@ import {
 import { clearPaneData } from "main/lib/browser/clear-pane-data";
 import { type PaneViewEvent, paneViews } from "main/lib/browser/pane-views";
 import { screenshotManager } from "main/lib/screenshot-manager";
-import { BROWSER_PARTITION, BROWSER_ZOOM } from "shared/constants";
+import { BROWSER_PARTITION } from "shared/constants";
 import type { ForwardedKey } from "shared/hotkey-chord";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";
@@ -169,23 +169,9 @@ export const createBrowserRouter = () => {
 
 		stepZoomFactor: publicProcedure
 			.input(z.object({ paneId: z.string(), direction: z.enum(["in", "out"]) }))
-			.mutation(({ input }) => {
-				const wc = browserManager.getWebContents(input.paneId);
-				if (!wc) return { factor: null };
-				// Zoom is per-origin, so another pane may have moved it; step from
-				// what the page renders at now, and round so steps do not drift.
-				const delta =
-					input.direction === "in" ? BROWSER_ZOOM.step : -BROWSER_ZOOM.step;
-				const factor = Math.min(
-					BROWSER_ZOOM.max,
-					Math.max(
-						BROWSER_ZOOM.min,
-						Math.round((wc.getZoomFactor() + delta) * 100) / 100,
-					),
-				);
-				wc.setZoomFactor(factor);
-				return { factor };
-			}),
+			.mutation(({ input }) => ({
+				factor: paneViews.stepZoom(input.paneId, input.direction),
+			})),
 
 		navigate: publicProcedure
 			.input(z.object({ paneId: z.string(), url: z.string() }))

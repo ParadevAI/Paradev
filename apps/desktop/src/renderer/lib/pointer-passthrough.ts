@@ -15,6 +15,8 @@ export const POINTER_PASSTHROUGH_ATTRIBUTE = "data-pointer-passthrough";
 
 export const NATIVE_DRAG_SOURCE = "native-drag";
 
+export const RESIZE_SOURCE = "shell-resize";
+
 const POPOVER_PREFIX = "popover:";
 
 /** Names a source held by an open menu, which a click anywhere else dismisses. */
@@ -35,9 +37,14 @@ class PointerPassthrough {
 		return [...this.sources].some((s) => s.startsWith(POPOVER_PREFIX));
 	}
 
-	/** A drag or resize, where the pointer must cross every embed. */
-	get gestureActive(): boolean {
-		return [...this.sources].some((s) => !s.startsWith(POPOVER_PREFIX));
+	/**
+	 * A drag that must drop on the app, so no embed may take the pointer. A
+	 * resize is not one: the window keeps the pointer from the press on.
+	 */
+	get dragActive(): boolean {
+		return [...this.sources].some(
+			(s) => !s.startsWith(POPOVER_PREFIX) && s !== RESIZE_SOURCE,
+		);
 	}
 
 	set(source: string, active: boolean): void {

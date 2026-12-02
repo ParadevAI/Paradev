@@ -2,6 +2,7 @@ import { describe, expect, mock, spyOn, test } from "bun:test";
 import {
 	pointerPassthrough,
 	popoverSource,
+	RESIZE_SOURCE,
 } from "renderer/lib/pointer-passthrough";
 import { BrowserRuntimeRegistryImpl } from "./browserRuntimeRegistry";
 
@@ -315,7 +316,7 @@ describe("browserRuntimeRegistry view placement", () => {
 		}
 	});
 
-	test("a host gesture over the pane swaps the page for its snapshot", async () => {
+	test("a drag over the pane swaps the page for its snapshot", async () => {
 		const placeholder = placeholderAt({
 			top: 0,
 			left: 0,
@@ -347,6 +348,43 @@ describe("browserRuntimeRegistry view placement", () => {
 			root.toggleAttribute = toggleAttribute;
 			browserRuntimeRegistry.destroy("gesture-pane");
 			placeholder.remove();
+		}
+	});
+
+	test("a split resize leaves the page live", async () => {
+		const placeholder = placeholderAt({
+			top: 0,
+			left: 0,
+			width: 800,
+			height: 600,
+		});
+		attach("resize-pane", placeholder);
+		const root = document.documentElement;
+		const toggleAttribute = root.toggleAttribute;
+		root.toggleAttribute = () => false;
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			pointerPassthrough.set(RESIZE_SOURCE, true);
+			await settle();
+			expect(lastPlacement("resize-pane")?.placement).toBe("shown");
+		} finally {
+			pointerPassthrough.set(RESIZE_SOURCE, false);
+			root.toggleAttribute = toggleAttribute;
+			browserRuntimeRegistry.destroy("resize-pane");
+			placeholder.remove();
+		}
+	});
+
+	test("a zoom that the main process made reaches the pane state", () => {
+		open("wheel-zoom-pane");
+		try {
+			viewEvent("wheel-zoom-pane", { type: "zoom-changed", zoomFactor: 1.2 });
+			expect(
+				browserRuntimeRegistry.getState("wheel-zoom-pane").zoomFactor,
+			).toBe(1.2);
+		} finally {
+			browserRuntimeRegistry.destroy("wheel-zoom-pane");
 		}
 	});
 
