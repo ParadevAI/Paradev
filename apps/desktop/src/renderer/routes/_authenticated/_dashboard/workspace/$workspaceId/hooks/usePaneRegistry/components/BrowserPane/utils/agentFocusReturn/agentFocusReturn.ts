@@ -4,62 +4,83 @@ interface Focusable {
 	isConnected: boolean;
 }
 
-interface FocusArrival {
-	from: Focusable | null;
-	at: number;
+interface AgentFocusReturnOptions {
+	activeElement: () => Focusable | null;
+	/** How long after a press the webview may still take focus. */
+	graceMs?: number;
+	stepMs?: number;
+	schedule?: (callback: () => void, ms: number) => void;
 }
 
-interface AgentFocusReturnOptions {
-	now?: () => number;
-	/** How long after a press the webview's focus event may still arrive. */
-	graceMs?: number;
+interface PressState {
+	/** Null when the user was already in the webview: focus stays there. */
+	before: Focusable | null;
+	userInWebview: boolean;
+	inFlight: number;
+	watching: boolean;
 }
 
 /**
  * An agent's pointer press makes Chromium move keyboard focus into the pane's
- * webview. This puts focus back where the user had it. A press that finds the
- * user already in the webview changes nothing.
+ * webview, and no DOM event reports it. This remembers where focus was when
+ * the press started and puts it back once the webview has taken it.
  */
 export function createAgentFocusReturn({
-	now = Date.now,
-	graceMs = 500,
-}: AgentFocusReturnOptions = {}) {
-	const arrivals = new Map<string, FocusArrival>();
-	const awaited = new Map<string, { pressedAt: number; until: number }>();
+	activeElement,
+	graceMs = 150,
+	stepMs = 10,
+	schedule = (callback, ms) => {
+		setTimeout(callback, ms);
+	},
+}: AgentFocusReturnOptions) {
+	const presses = new Map<string, PressState>();
 
-	const giveBack = (paneId: string, webview: Focusable) => {
-		const from = arrivals.get(paneId)?.from;
-		arrivals.delete(paneId);
-		awaited.delete(paneId);
-		if (from?.isConnected) from.focus({ preventScroll: true });
-		else webview.blur();
+	const giveBack = (state: PressState, webview: Focusable) => {
+		if (state.userInWebview || activeElement() !== webview) return;
+		webview.blur();
+		if (state.before?.isConnected) state.before.focus({ preventScroll: true });
+	};
+
+	const watch = (paneId: string, webview: Focusable, left: number) => {
+		const state = presses.get(paneId);
+		if (!state) return;
+		giveBack(state, webview);
+		if (left <= 0 && state.inFlight === 0) {
+			presses.delete(paneId);
+			return;
+		}
+		schedule(() => watch(paneId, webview, left - stepMs), stepMs);
 	};
 
 	return {
-		webviewFocused(paneId: string, webview: Focusable, from: Focusable | null) {
-			const at = now();
-			arrivals.set(paneId, { from, at });
-			const press = awaited.get(paneId);
-			if (!press) return;
-			if (at <= press.until) giveBack(paneId, webview);
-			else awaited.delete(paneId);
-		},
-		agentPressed(
-			paneId: string,
-			pressedAt: number,
-			webview: Focusable,
-			webviewHasFocus: boolean,
-		) {
-			if (!webviewHasFocus) {
-				awaited.set(paneId, { pressedAt, until: now() + graceMs });
+		pressStarted(paneId: string, webview: Focusable) {
+			const state = presses.get(paneId);
+			if (state) {
+				state.inFlight += 1;
 				return;
 			}
-			const arrival = arrivals.get(paneId);
-			if (arrival && arrival.at >= pressedAt) giveBack(paneId, webview);
+			const active = activeElement();
+			presses.set(paneId, {
+				before: active === webview ? null : active,
+				userInWebview: active === webview,
+				inFlight: 1,
+				watching: false,
+			});
+		},
+		pressEnded(paneId: string, webview: Focusable, returnFocus: boolean) {
+			const state = presses.get(paneId);
+			if (!state) return;
+			state.inFlight = Math.max(0, state.inFlight - 1);
+			if (!returnFocus) {
+				if (state.inFlight === 0 && !state.watching) presses.delete(paneId);
+				return;
+			}
+			if (state.watching) return;
+			state.watching = true;
+			watch(paneId, webview, graceMs);
 		},
 		forget(paneId: string) {
-			arrivals.delete(paneId);
-			awaited.delete(paneId);
+			presses.delete(paneId);
 		},
 	};
 }

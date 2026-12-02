@@ -104,6 +104,10 @@ export const BROWSER_ZOOM = Object.freeze({ min: 0.25, max: 5, step: 0.1 });
 
 type BrowserZoomDirection = "in" | "out" | "reset";
 
+type AgentPointerPress =
+	| { paneId: string; phase: "start" | "focus"; pressId: string }
+	| { paneId: string; phase: "end"; returnFocus: boolean };
+
 type BrowserIpcClient = Pick<
 	typeof electronTrpcClient,
 	"browser" | "browserHistory"
@@ -128,9 +132,13 @@ export class BrowserRuntimeRegistryImpl {
 	// screenshots hang and input hit-testing goes stale — and exempt from
 	// hidden-webview eviction so the guest isn't destroyed mid-session.
 	private agentActivePaneIds = new Set<string>();
-	private agentFocusReturn = createAgentFocusReturn();
-	private lastBlurred: HTMLElement | null = null;
-	private focusedWebviewPaneId: string | null = null;
+	private agentFocusReturn = createAgentFocusReturn({
+		activeElement: () =>
+			document.activeElement instanceof HTMLElement &&
+			document.activeElement !== document.body
+				? document.activeElement
+				: null,
+	});
 
 	private getListeners(paneId: string): Set<() => void> {
 		let set = this.listenersByPaneId.get(paneId);
@@ -198,35 +206,28 @@ export class BrowserRuntimeRegistryImpl {
 			},
 		});
 
-		// A webview that takes focus fires no focus event on its element: the
-		// element that had focus blurs, then the window does.
-		document.addEventListener("focusout", (event) => {
-			this.lastBlurred =
-				event.target instanceof HTMLElement ? event.target : null;
-			queueMicrotask(() => this.trackWebviewFocus());
-		});
-		document.addEventListener("focusin", () => {
-			this.lastBlurred = null;
-			this.trackWebviewFocus();
-		});
-		window.addEventListener("blur", () => this.trackWebviewFocus());
-
 		this.ipc.browser.onAgentPointerPress.subscribe(undefined, {
-			onData: ({
-				paneId,
-				pressedAt,
-			}: {
-				paneId: string;
-				pressedAt: number;
-			}) => {
-				const webview = this.entries.get(paneId)?.webview;
-				if (!webview) return;
-				this.agentFocusReturn.agentPressed(
-					paneId,
-					pressedAt,
-					webview,
-					document.activeElement === webview,
-				);
+			onData: (press: AgentPointerPress) => {
+				const webview = this.entries.get(press.paneId)?.webview;
+				if (press.phase === "end") {
+					if (!webview) return;
+					this.agentFocusReturn.pressEnded(
+						press.paneId,
+						webview,
+						press.returnFocus,
+					);
+					return;
+				}
+				if (press.phase === "start" && webview) {
+					this.agentFocusReturn.pressStarted(press.paneId, webview);
+				}
+				if (press.phase === "focus") {
+					this.agentFocusReturn.forget(press.paneId);
+					webview?.focus();
+				}
+				void this.ipc.browser.ackAgentPress
+					.mutate({ pressId: press.pressId })
+					.catch(() => {});
 			},
 		});
 
@@ -236,23 +237,6 @@ export class BrowserRuntimeRegistryImpl {
 
 		// Pages grow and go idle while nothing else triggers a sweep.
 		setInterval(() => this.scheduleHiddenEviction(), UNLOAD_SWEEP_INTERVAL_MS);
-	}
-
-	private trackWebviewFocus(): void {
-		const active = document.activeElement;
-		const paneId =
-			active instanceof HTMLElement ? this.getPaneIdForWebview(active) : null;
-		const previous = this.focusedWebviewPaneId;
-		this.focusedWebviewPaneId = paneId;
-		if (!paneId || paneId === previous || !(active instanceof HTMLElement)) {
-			return;
-		}
-		const from =
-			this.lastBlurred ??
-			(previous ? this.entries.get(previous)?.webview : null) ??
-			null;
-		this.lastBlurred = null;
-		this.agentFocusReturn.webviewFocused(paneId, active, from);
 	}
 
 	private stamp(): number {

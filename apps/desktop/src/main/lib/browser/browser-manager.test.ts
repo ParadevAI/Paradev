@@ -445,7 +445,60 @@ describe("CDP input and the user's keyboard focus", () => {
 		]);
 	});
 
-	test("an agent's press does not activate the pane, and reports itself when it ends", async () => {
+	test("input for a focused cross-origin iframe keeps the debugger path and gives the pane focus", async () => {
+		const wc = register("pane-oopif");
+		const sendInputEvent = mock((_event: object) => {});
+		Object.assign(wc, {
+			sendInputEvent,
+			mainFrame: { processId: 1 },
+			focusedFrame: { processId: 2 },
+		});
+		const pressed = mock((press: Record<string, unknown>) => {
+			if (typeof press.pressId === "string") {
+				browserManager.ackAgentPress(press.pressId);
+			}
+		});
+		browserManager.on("agent-pointer-press", pressed);
+		const session = browserManager.attachCdp(
+			"pane-oopif",
+			"ws-1",
+			() => {},
+			() => {},
+		);
+		const sendCommand = mock(async (_method: string) => ({}));
+		wc.debugger.sendCommand = sendCommand;
+
+		session.send(
+			JSON.stringify({
+				id: 1,
+				method: "Input.dispatchMouseEvent",
+				params: { type: "mousePressed", x: 1, y: 1 },
+			}),
+		);
+		session.send(
+			JSON.stringify({
+				id: 2,
+				method: "Input.dispatchKeyEvent",
+				params: { type: "keyDown", key: "a", text: "a" },
+			}),
+		);
+		await new Promise((r) => setTimeout(r, 1));
+		session.detach();
+		browserManager.off("agent-pointer-press", pressed);
+
+		expect(sendInputEvent).not.toHaveBeenCalled();
+		expect(sendCommand.mock.calls.map(([method]) => method)).toEqual([
+			"Input.dispatchMouseEvent",
+			"Input.dispatchKeyEvent",
+		]);
+		expect(pressed.mock.calls.map(([press]) => press)).toEqual([
+			{ paneId: "pane-oopif", phase: "start", pressId: expect.any(String) },
+			{ paneId: "pane-oopif", phase: "focus", pressId: expect.any(String) },
+			{ paneId: "pane-oopif", phase: "end", returnFocus: false },
+		]);
+	});
+
+	test("an agent's press does not activate the pane, and reports its start and end", async () => {
 		const wc = register("pane-press");
 		const mouseDown = () => {
 			for (const listener of wc.listeners.get("before-mouse-event") ?? []) {
@@ -453,7 +506,11 @@ describe("CDP input and the user's keyboard focus", () => {
 			}
 		};
 		const focused = mock(() => {});
-		const pressed = mock((_press: { paneId: string }) => {});
+		const pressed = mock((press: Record<string, unknown>) => {
+			if (typeof press.pressId === "string") {
+				browserManager.ackAgentPress(press.pressId);
+			}
+		});
 		browserManager.on("pane-focus:pane-press", focused);
 		browserManager.on("agent-pointer-press", pressed);
 		const session = browserManager.attachCdp(
@@ -476,7 +533,10 @@ describe("CDP input and the user's keyboard focus", () => {
 		);
 		await new Promise((r) => setTimeout(r, 1));
 		expect(focused).not.toHaveBeenCalled();
-		expect(pressed.mock.calls[0]?.[0].paneId).toBe("pane-press");
+		expect(pressed.mock.calls.map(([press]) => press)).toEqual([
+			{ paneId: "pane-press", phase: "start", pressId: expect.any(String) },
+			{ paneId: "pane-press", phase: "end", returnFocus: true },
+		]);
 
 		mouseDown();
 		expect(focused).toHaveBeenCalledTimes(1);

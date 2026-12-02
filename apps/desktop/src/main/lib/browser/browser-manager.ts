@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { totalmem } from "node:os";
 import { app, BrowserWindow, clipboard, Menu, webContents } from "electron";
@@ -244,6 +245,23 @@ type ExtensionMenuItems = (
 	params: Electron.ContextMenuParams,
 ) => Electron.MenuItem[];
 
+/**
+ * A cross-origin iframe has its own widget, which only Chromium's focused
+ * routing reaches. Input for it keeps the debugger path, and the pane takes
+ * the window focus that path needs: without it Input.insertText never
+ * answers and the session stops.
+ */
+function focusIsInSubframeProcess(wc: Electron.WebContents): boolean {
+	const focused = wc.focusedFrame;
+	return focused != null && focused.processId !== wc.mainFrame.processId;
+}
+
+export type AgentPointerPress =
+	| { paneId: string; phase: "start" | "focus"; pressId: string }
+	| { paneId: string; phase: "end"; returnFocus: boolean };
+
+const AGENT_PRESS_ACK_TIMEOUT_MS = 250;
+
 class BrowserManager extends EventEmitter {
 	private panes = new Map<string, PaneRegistration>();
 	private consoleLogs = new Map<string, ConsoleEntry[]>();
@@ -264,6 +282,7 @@ class BrowserManager extends EventEmitter {
 	// releases to the registration generation they were acquired under.
 	private agentWakes = new Map<string, { count: number }>();
 	private agentPresses = new Map<string, number>();
+	private pressAcks = new Map<string, () => void>();
 	// Canonical chords to suppress in the focused guest and forward for the
 	// renderer to replay. Kept override/layout-aware by the renderer.
 	private forwardableChords = new Set<string>();
@@ -625,8 +644,10 @@ class BrowserManager extends EventEmitter {
 			if (wasOpen) onDetach("pane closed");
 		});
 
-		return {
-			send: (rawMessage: string) => {
+		// Commands that arrive while a pointer press waits for the renderer.
+		let held: string[] | null = null;
+		const handle = (rawMessage: string) => {
+			{
 				if (closed) return;
 				// A bridge message can arrive after the guest was torn down (pane
 				// closed while an agent's CDP client was mid-session). Close the
@@ -812,10 +833,9 @@ class BrowserManager extends EventEmitter {
 				// channel, so strip it before forwarding; the response still
 				// echoes the client's original sessionId above.
 				const forwardSessionId = forwardSessionFor(sessionId, flatSessionId);
-				if (
-					method === "Input.dispatchKeyEvent" ||
-					method === "Input.insertText"
-				) {
+				const isKeyInput =
+					method === "Input.dispatchKeyEvent" || method === "Input.insertText";
+				if (isKeyInput && !focusIsInSubframeProcess(wc)) {
 					this.sendGuestKeyInput(wc, method, params).then(
 						() => {
 							if (!closed) reply({});
@@ -836,37 +856,67 @@ class BrowserManager extends EventEmitter {
 					);
 					return;
 				}
-				const endPress = isGuestPointerPress(method, params)
-					? this.beginAgentPress(paneId)
-					: null;
-				wc.debugger
-					.sendCommand(method, params, forwardSessionId)
-					.then((result) => {
-						endPress?.();
-						if (closed) return;
-						onMessage(
-							JSON.stringify({
-								id,
-								result: result ?? {},
-								...(sessionId ? { sessionId } : {}),
-							}),
-						);
-					})
-					.catch((err: unknown) => {
-						endPress?.();
-						if (closed) return;
-						onMessage(
-							JSON.stringify({
-								id,
-								error: {
-									code: -32000,
-									message: err instanceof Error ? err.message : String(err),
-								},
-								...(sessionId ? { sessionId } : {}),
-							}),
-						);
+				const forward = (endPress: ((returnFocus: boolean) => void) | null) => {
+					if (closed || wc.isDestroyed()) {
+						endPress?.(false);
+						return;
+					}
+					wc.debugger
+						.sendCommand(method, params, forwardSessionId)
+						.then((result) => {
+							endPress?.(!focusIsInSubframeProcess(wc));
+							if (closed) return;
+							onMessage(
+								JSON.stringify({
+									id,
+									result: result ?? {},
+									...(sessionId ? { sessionId } : {}),
+								}),
+							);
+						})
+						.catch((err: unknown) => {
+							endPress?.(false);
+							if (closed) return;
+							onMessage(
+								JSON.stringify({
+									id,
+									error: {
+										code: -32000,
+										message: err instanceof Error ? err.message : String(err),
+									},
+									...(sessionId ? { sessionId } : {}),
+								}),
+							);
+						});
+				};
+				const forwardAfter = <T>(
+					ready: Promise<T>,
+					then: (value: T) => void,
+				) => {
+					held = [];
+					void ready.then((value) => {
+						then(value);
+						const waiting = held ?? [];
+						held = null;
+						for (const message of waiting) send(message);
 					});
-			},
+				};
+				if (isGuestPointerPress(method, params)) {
+					forwardAfter(this.beginAgentPress(paneId), forward);
+				} else if (isKeyInput) {
+					forwardAfter(this.giveGuestWindowFocus(paneId), () => forward(null));
+				} else {
+					forward(null);
+				}
+			}
+		};
+		const send = (rawMessage: string) => {
+			if (held) held.push(rawMessage);
+			else handle(rawMessage);
+		};
+
+		return {
+			send,
 			detach,
 		};
 	}
@@ -915,18 +965,53 @@ class BrowserManager extends EventEmitter {
 
 	/**
 	 * A pointer press makes Chromium move window focus into the guest. While
-	 * one is in flight the pane does not activate, and when it ends the
-	 * renderer gives keyboard focus back to where the user had it.
+	 * one is in flight the pane does not activate. The renderer notes where
+	 * focus is before the press goes out and gives it back at the end.
 	 */
-	private beginAgentPress(paneId: string): () => void {
-		const pressedAt = Date.now();
+	private async beginAgentPress(
+		paneId: string,
+	): Promise<(returnFocus: boolean) => void> {
 		this.agentPresses.set(paneId, (this.agentPresses.get(paneId) ?? 0) + 1);
-		return () => {
+		// The renderer must read where focus is before the press moves it.
+		await this.askRenderer((pressId) => ({ paneId, phase: "start", pressId }));
+		return (returnFocus) => {
 			const left = (this.agentPresses.get(paneId) ?? 1) - 1;
 			if (left > 0) this.agentPresses.set(paneId, left);
 			else this.agentPresses.delete(paneId);
-			this.emit("agent-pointer-press", { paneId, pressedAt });
+			this.emitAgentPress({ paneId, phase: "end", returnFocus });
 		};
+	}
+
+	/** Resolves once the renderer has put keyboard focus in the pane's webview. */
+	private giveGuestWindowFocus(paneId: string): Promise<void> {
+		return this.askRenderer((pressId) => ({ paneId, phase: "focus", pressId }));
+	}
+
+	private askRenderer(
+		request: (pressId: string) => AgentPointerPress,
+	): Promise<void> {
+		if (this.listenerCount("agent-pointer-press") === 0) {
+			return Promise.resolve();
+		}
+		const pressId = randomUUID();
+		return new Promise<void>((resolve) => {
+			const acked = () => {
+				clearTimeout(timer);
+				this.pressAcks.delete(pressId);
+				resolve();
+			};
+			const timer = setTimeout(acked, AGENT_PRESS_ACK_TIMEOUT_MS);
+			this.pressAcks.set(pressId, acked);
+			this.emitAgentPress(request(pressId));
+		});
+	}
+
+	ackAgentPress(pressId: string): void {
+		this.pressAcks.get(pressId)?.();
+	}
+
+	private emitAgentPress(press: AgentPointerPress): void {
+		this.emit("agent-pointer-press", press);
 	}
 
 	async getUnloadInfo(paneIds: string[]): Promise<PaneUnloadInfo> {

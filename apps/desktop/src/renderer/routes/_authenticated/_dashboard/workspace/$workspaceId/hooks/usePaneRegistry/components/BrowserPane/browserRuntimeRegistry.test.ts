@@ -33,6 +33,7 @@ const browserRuntimeRegistry = new BrowserRuntimeRegistryImpl({
 		onAgentActivePanes: { subscribe: () => ({ unsubscribe: () => {} }) },
 		onAgentUse: { subscribe: () => ({ unsubscribe: () => {} }) },
 		onAgentPointerPress: { subscribe: () => ({ unsubscribe: () => {} }) },
+		ackAgentPress: { mutate: async () => ({ success: true }) },
 		onViewportZoom: { subscribe: () => ({ unsubscribe: () => {} }) },
 		getUnloadInfo: {
 			query: (input: { paneIds: string[] }) => unloadInfo(input),

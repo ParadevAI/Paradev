@@ -2,6 +2,7 @@ import type { PageViewportZoom } from "@superset/shared/page-zoom";
 import { observable } from "@trpc/server/observable";
 import { session } from "electron";
 import {
+	type AgentPointerPress,
 	type BrowserOpenRequest,
 	browserManager,
 } from "main/lib/browser/browser-manager";
@@ -366,9 +367,16 @@ export const createBrowserRouter = () => {
 			});
 		}),
 
+		ackAgentPress: publicProcedure
+			.input(z.object({ pressId: z.string() }))
+			.mutation(({ input }) => {
+				browserManager.ackAgentPress(input.pressId);
+				return { success: true };
+			}),
+
 		onAgentPointerPress: publicProcedure.subscription(() => {
-			return observable<{ paneId: string; pressedAt: number }>((emit) => {
-				const handler = (press: { paneId: string; pressedAt: number }) => {
+			return observable<AgentPointerPress>((emit) => {
+				const handler = (press: AgentPointerPress) => {
 					emit.next(press);
 				};
 				browserManager.on("agent-pointer-press", handler);

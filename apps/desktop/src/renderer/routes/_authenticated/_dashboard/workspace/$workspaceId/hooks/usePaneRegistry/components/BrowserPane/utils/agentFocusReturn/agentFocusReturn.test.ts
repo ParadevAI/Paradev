@@ -1,74 +1,129 @@
 import { describe, expect, test } from "bun:test";
 import { createAgentFocusReturn } from "./agentFocusReturn";
 
-function element() {
-	const calls: string[] = [];
-	return {
-		calls,
+function element(name: string, page: { active: unknown }) {
+	const self = {
+		name,
 		isConnected: true,
 		focus: () => {
-			calls.push("focus");
+			page.active = self;
 		},
 		blur: () => {
-			calls.push("blur");
+			page.active = null;
 		},
 	};
+	return self;
 }
 
 function setup() {
-	let time = 1000;
+	const page: { active: ReturnType<typeof element> | null } = { active: null };
+	const timers: Array<() => void> = [];
 	const focusReturn = createAgentFocusReturn({
-		now: () => time,
-		graceMs: 100,
-	});
-	return {
-		focusReturn,
-		advance: (ms: number) => {
-			time += ms;
+		activeElement: () => page.active,
+		graceMs: 30,
+		stepMs: 10,
+		schedule: (callback) => {
+			timers.push(callback);
 		},
-		terminal: element(),
-		webview: element(),
+	});
+	const terminal = element("terminal", page);
+	const webview = element("webview", page);
+	return {
+		page,
+		focusReturn,
+		terminal,
+		webview,
+		tick: () => timers.shift()?.(),
+		pending: () => timers.length,
 	};
 }
 
 describe("agentFocusReturn", () => {
-	test("gives focus back when the agent's press pulled it into the webview", () => {
-		const { focusReturn, advance, terminal, webview } = setup();
-		advance(5);
-		focusReturn.webviewFocused("pane", webview, terminal);
-		focusReturn.agentPressed("pane", 1000, webview, true);
-		expect(terminal.calls).toEqual(["focus"]);
+	test("gives focus back when the press pulled it into the webview", () => {
+		const { page, focusReturn, terminal, webview } = setup();
+		page.active = terminal;
+		focusReturn.pressStarted("pane", webview);
+		page.active = webview;
+		focusReturn.pressEnded("pane", webview, true);
+		expect(page.active).toBe(terminal);
 	});
 
-	test("gives focus back when the focus event arrives after the press ends", () => {
-		const { focusReturn, advance, terminal, webview } = setup();
-		focusReturn.agentPressed("pane", 1000, webview, false);
-		advance(20);
-		focusReturn.webviewFocused("pane", webview, terminal);
-		expect(terminal.calls).toEqual(["focus"]);
+	test("gives focus back when the webview takes it after the press ends", () => {
+		const { page, focusReturn, terminal, webview, tick } = setup();
+		page.active = terminal;
+		focusReturn.pressStarted("pane", webview);
+		focusReturn.pressEnded("pane", webview, true);
+		page.active = webview;
+		tick();
+		expect(page.active).toBe(terminal);
 	});
 
 	test("leaves focus alone when the user was already in the webview", () => {
-		const { focusReturn, advance, terminal, webview } = setup();
-		focusReturn.webviewFocused("pane", webview, terminal);
-		advance(5000);
-		focusReturn.agentPressed("pane", 6000, webview, true);
-		expect(terminal.calls).toEqual([]);
-		expect(webview.calls).toEqual([]);
+		const { page, focusReturn, webview, tick } = setup();
+		page.active = webview;
+		focusReturn.pressStarted("pane", webview);
+		focusReturn.pressEnded("pane", webview, true);
+		tick();
+		expect(page.active).toBe(webview);
 	});
 
-	test("leaves a later click by the user alone", () => {
-		const { focusReturn, advance, terminal, webview } = setup();
-		focusReturn.agentPressed("pane", 1000, webview, false);
-		advance(101);
-		focusReturn.webviewFocused("pane", webview, terminal);
-		expect(terminal.calls).toEqual([]);
+	test("a second press before the first is settled keeps the first origin", () => {
+		const { page, focusReturn, terminal, webview } = setup();
+		page.active = terminal;
+		focusReturn.pressStarted("pane", webview);
+		page.active = webview;
+		focusReturn.pressStarted("pane", webview);
+		focusReturn.pressEnded("pane", webview, true);
+		focusReturn.pressEnded("pane", webview, true);
+		expect(page.active).toBe(terminal);
+	});
+
+	test("stops watching after the grace time, so a later click by the user stays", () => {
+		const { page, focusReturn, terminal, webview, tick, pending } = setup();
+		page.active = terminal;
+		focusReturn.pressStarted("pane", webview);
+		focusReturn.pressEnded("pane", webview, true);
+		while (pending() > 0) tick();
+		page.active = webview;
+		expect(pending()).toBe(0);
+		expect(page.active).toBe(webview);
+	});
+
+	test("does not give focus back for a press that asks to keep it", () => {
+		const { page, focusReturn, terminal, webview, pending } = setup();
+		page.active = terminal;
+		focusReturn.pressStarted("pane", webview);
+		page.active = webview;
+		focusReturn.pressEnded("pane", webview, false);
+		expect(page.active).toBe(webview);
+		expect(pending()).toBe(0);
+	});
+
+	test("blurs the agent's webview before it focuses another webview the user was in", () => {
+		const { page, focusReturn, webview } = setup();
+		const calls: string[] = [];
+		const other = element("webview-other", page);
+		const agentPane = {
+			...webview,
+			blur: () => {
+				calls.push("blur agent pane");
+			},
+		};
+		other.focus = () => {
+			calls.push("focus user pane");
+		};
+		page.active = other;
+		focusReturn.pressStarted("pane", agentPane);
+		page.active = agentPane;
+		focusReturn.pressEnded("pane", agentPane, true);
+		expect(calls).toEqual(["blur agent pane", "focus user pane"]);
 	});
 
 	test("blurs the webview when nothing had focus before the press", () => {
-		const { focusReturn, webview } = setup();
-		focusReturn.webviewFocused("pane", webview, null);
-		focusReturn.agentPressed("pane", 1000, webview, true);
-		expect(webview.calls).toEqual(["blur"]);
+		const { page, focusReturn, webview } = setup();
+		focusReturn.pressStarted("pane", webview);
+		page.active = webview;
+		focusReturn.pressEnded("pane", webview, true);
+		expect(page.active).toBeNull();
 	});
 });
