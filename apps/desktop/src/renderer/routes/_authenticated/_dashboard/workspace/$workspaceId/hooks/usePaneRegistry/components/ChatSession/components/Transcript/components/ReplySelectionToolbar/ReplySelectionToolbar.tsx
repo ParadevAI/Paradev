@@ -8,7 +8,7 @@ import {
 	selectionToolbarLayout,
 } from "../../utils/selectionToolbarLayout";
 
-const ACTION_CLASSNAME = "rounded-none px-2.5 font-normal";
+const ACTION_CLASSNAME = "rounded-none px-2.5 font-normal transition-colors";
 const COPIED_MS = 900;
 
 export function ReplySelectionToolbar({
@@ -52,7 +52,7 @@ export function ReplySelectionToolbar({
 	return createPortal(
 		<div
 			aria-label={t({ message: "Selection actions" })}
-			className="fade-in-0 fixed z-50 flex animate-in items-stretch divide-x divide-border overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-md duration-150"
+			className="fixed z-50 flex items-stretch divide-x divide-border overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-md"
 			onMouseDown={(event) => event.preventDefault()}
 			ref={ref}
 			role="toolbar"
