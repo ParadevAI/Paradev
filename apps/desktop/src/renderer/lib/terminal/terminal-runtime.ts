@@ -406,15 +406,15 @@ export function attachToContainer(
 		runtime.wrapper.parentElement === container;
 	// The rest of a pane switch is still writing the DOM; measuring now would
 	// lay the whole page out once per terminal.
-	let measured = false;
 	const measureAttached = () => {
-		if (measured || !stillAttached()) return;
-		measured = true;
+		cancelAnimationFrame(frameId);
+		clearTimeout(fallbackId);
+		if (!stillAttached()) return;
 		measureAndResize(runtime, onResize);
 		if (options.focus !== false) runtime.terminal.focus();
 	};
-	requestAnimationFrame(measureAttached);
-	setTimeout(measureAttached, FRAME_FALLBACK_MS);
+	const frameId = requestAnimationFrame(measureAttached);
+	const fallbackId = setTimeout(measureAttached, FRAME_FALLBACK_MS);
 	scheduleFontSettleRefit(
 		runtime.terminal,
 		() => hostIsVisible(runtime.container),

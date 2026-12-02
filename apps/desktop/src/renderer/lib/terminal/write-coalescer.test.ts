@@ -303,12 +303,22 @@ describe("createWriteCoalescer", () => {
 		expect(terminal.text()).toEqual(["typed"]);
 	});
 
-	test("a frame that arrives first cancels the fallback", async () => {
+	test("a frame that arrives first cancels the fallback", () => {
 		const terminal = fakeTerminal();
 		const coalescer = createWriteCoalescer(terminal.write, 5);
-		coalescer.push(bytes("typed"));
-		fireFrame();
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		const cleared: unknown[] = [];
+		const originalClearTimeout = globalThis.clearTimeout;
+		globalThis.clearTimeout = ((id) => {
+			cleared.push(id);
+			originalClearTimeout(id);
+		}) as typeof clearTimeout;
+		try {
+			coalescer.push(bytes("typed"));
+			fireFrame();
+		} finally {
+			globalThis.clearTimeout = originalClearTimeout;
+		}
+		expect(cleared).toHaveLength(1);
 		expect(terminal.text()).toEqual(["typed"]);
 	});
 });
