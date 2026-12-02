@@ -1,4 +1,5 @@
 import { EventEmitter } from "node:events";
+import { PAGE_PINCH_ZOOM_LIMITS } from "@superset/shared/page-zoom";
 import { type BrowserWindow, WebContentsView } from "electron";
 import { BROWSER_PARTITION } from "shared/constants";
 
@@ -72,6 +73,13 @@ class PaneViews extends EventEmitter {
 		});
 		const wc = view.webContents;
 		paneContents.add(wc);
+		// Electron turns pinch zoom off unless a page is given limits.
+		void wc
+			.setVisualZoomLevelLimits(
+				PAGE_PINCH_ZOOM_LIMITS.min,
+				PAGE_PINCH_ZOOM_LIMITS.max,
+			)
+			.catch(() => {});
 		view.setVisible(false);
 		window.contentView.addChildView(view);
 		this.views.set(paneId, { view, window });

@@ -1,4 +1,3 @@
-import type { PageViewportZoom } from "@superset/shared/page-zoom";
 import { observable } from "@trpc/server/observable";
 import { session } from "electron";
 import {
@@ -115,6 +114,10 @@ export const createBrowserRouter = () => {
 			.mutation(({ input }) => {
 				browserManager.getWebContents(input.paneId)?.focus();
 			}),
+
+		focusHost: publicProcedure.mutation(({ ctx }) => {
+			ctx.senderWindow?.webContents.focus();
+		}),
 
 		findInPage: publicProcedure
 			.input(
@@ -389,20 +392,6 @@ export const createBrowserRouter = () => {
 					browserManager.on(`pane-focus:${input.paneId}`, handler);
 					return () => {
 						browserManager.off(`pane-focus:${input.paneId}`, handler);
-					};
-				});
-			}),
-
-		onViewportZoom: publicProcedure
-			.input(z.object({ paneId: z.string() }))
-			.subscription(({ input }) => {
-				return observable<PageViewportZoom>((emit) => {
-					const handler = (viewport: PageViewportZoom) => {
-						emit.next(viewport);
-					};
-					browserManager.on(`viewport-zoom:${input.paneId}`, handler);
-					return () => {
-						browserManager.off(`viewport-zoom:${input.paneId}`, handler);
 					};
 				});
 			}),

@@ -23,10 +23,6 @@ import { buildDesignModeScript } from "./design-mode-script";
 import { watchGuestMouseDown } from "./focus-forward";
 import { buildGuestContextMenu } from "./guest-context-menu";
 import { markBrowserPanePopup, shouldOpenAsPopup } from "./popup-window";
-import {
-	createViewportZoomForward,
-	VIEWPORT_ZOOM_WORLD_ID,
-} from "./viewport-zoom-forward";
 
 interface ConsoleEntry {
 	level: "log" | "warn" | "error" | "info" | "debug";
@@ -262,7 +258,6 @@ class BrowserManager extends EventEmitter {
 	private navigationListeners = new Map<string, () => void>();
 	private popupListeners = new Map<string, () => void>();
 	private focusListeners = new Map<string, () => void>();
-	private viewportZoomListeners = new Map<string, () => void>();
 	private formEditListeners = new Map<string, () => void>();
 	private deviceEmulationListeners = new Map<string, () => void>();
 	private cdpDetachers = new Map<string, () => void>();
@@ -293,7 +288,6 @@ class BrowserManager extends EventEmitter {
 				this.navigationListeners,
 				this.popupListeners,
 				this.focusListeners,
-				this.viewportZoomListeners,
 				this.formEditListeners,
 			]) {
 				const cleanup = map.get(paneId);
@@ -321,7 +315,6 @@ class BrowserManager extends EventEmitter {
 			this.setupBeforeInput(paneId, wc);
 			this.setupNavigationGuard(paneId, wc);
 			this.setupFocusForward(paneId, wc);
-			this.setupViewportZoom(paneId, wc);
 			this.setupFormEditTracking(paneId, wc);
 		}
 		this.emit("pane-registered", {
@@ -339,7 +332,6 @@ class BrowserManager extends EventEmitter {
 			this.navigationListeners,
 			this.popupListeners,
 			this.focusListeners,
-			this.viewportZoomListeners,
 			this.formEditListeners,
 			this.deviceEmulationListeners,
 		]) {
@@ -1353,24 +1345,6 @@ class BrowserManager extends EventEmitter {
 				// webContents may be destroyed
 			}
 		});
-	}
-
-	private setupViewportZoom(paneId: string, wc: Electron.WebContents): void {
-		const forward = createViewportZoomForward({
-			runScript: (code) =>
-				wc.executeJavaScriptInIsolatedWorld(VIEWPORT_ZOOM_WORLD_ID, [{ code }]),
-			onViewport: (viewport) => this.emit(`viewport-zoom:${paneId}`, viewport),
-		});
-		wc.on("dom-ready", forward.rearm);
-		this.viewportZoomListeners.set(paneId, () => {
-			forward.cancel();
-			try {
-				wc.off("dom-ready", forward.rearm);
-			} catch {
-				// webContents may be destroyed
-			}
-		});
-		forward.rearm();
 	}
 
 	private setupFormEditTracking(
