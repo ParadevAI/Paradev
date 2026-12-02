@@ -328,6 +328,13 @@ export const ChatSessionView = forwardRef<
 				.catch(failAlert(t({ message: "Could not delete" }))),
 		[chat, failAlert, t],
 	);
+	const updateQueued = useCallback(
+		(itemId: string, content: UserContent[]) =>
+			void chat
+				.updateQueuedPrompt(itemId, content)
+				.catch(failAlert(t({ message: "Couldn't update the queue" }))),
+		[chat, failAlert, t],
+	);
 	const resumeQueue = useCallback(
 		() =>
 			void chat
@@ -342,6 +349,7 @@ export const ChatSessionView = forwardRef<
 		stop,
 		steerQueued,
 		removeQueued,
+		updateQueued,
 		resumeQueue,
 	};
 	const actionsRef = useRef(actions);
@@ -362,6 +370,8 @@ export const ChatSessionView = forwardRef<
 			stop: () => actionsRef.current.stop(),
 			steerQueued: (itemId) => actionsRef.current.steerQueued(itemId),
 			removeQueued: (itemId) => actionsRef.current.removeQueued(itemId),
+			updateQueued: (itemId, content) =>
+				actionsRef.current.updateQueued(itemId, content),
 			resumeQueue: () => actionsRef.current.resumeQueue(),
 		});
 	}, [

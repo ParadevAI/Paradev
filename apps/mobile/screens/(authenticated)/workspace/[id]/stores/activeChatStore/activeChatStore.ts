@@ -1,4 +1,8 @@
-import type { SessionConfigOption, UserMessage } from "@superset/chat/protocol";
+import type {
+	SessionConfigOption,
+	UserContent,
+	UserMessage,
+} from "@superset/chat/protocol";
 import { create } from "zustand";
 
 interface ChatMode {
@@ -21,6 +25,7 @@ export interface ActiveChat {
 	stop: () => void;
 	steerQueued: (itemId: string) => void;
 	removeQueued: (itemId: string) => void;
+	updateQueued: (itemId: string, content: UserContent[]) => void;
 	resumeQueue: () => void;
 }
 
@@ -40,6 +45,7 @@ const EMPTY: ActiveChat = {
 	stop: noop,
 	steerQueued: noop,
 	removeQueued: noop,
+	updateQueued: noop,
 	resumeQueue: noop,
 };
 
