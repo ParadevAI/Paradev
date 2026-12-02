@@ -15,6 +15,7 @@ import {
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
 import { ConnectionPill } from "./components/ConnectionPill";
+import { HistoryFailedRow } from "./components/HistoryFailedRow";
 import { useCountdown } from "./hooks/useCountdown";
 
 const PILL_SPACE = 46;
@@ -27,7 +28,9 @@ export function StoredChatView({
 	snapshot,
 	pendingPrompts,
 	status,
+	history,
 	onRetry,
+	onRetryHistory,
 	onTap,
 }: {
 	workspaceId: string;
@@ -35,7 +38,9 @@ export function StoredChatView({
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
 	status: "waking" | "connecting" | "reconnecting";
+	history: "loaded" | "failed" | "retrying";
 	onRetry: () => void;
+	onRetryHistory: () => void;
 	onTap?: () => void;
 }) {
 	const { t } = useLingui();
@@ -108,6 +113,14 @@ export function StoredChatView({
 						}}
 						data={textRows}
 						keyExtractor={({ row }) => row.key}
+						ListHeaderComponent={
+							history === "loaded" ? null : (
+								<HistoryFailedRow
+									onRetry={onRetryHistory}
+									retrying={history === "retrying"}
+								/>
+							)
+						}
 						ListFooterComponent={<View className="h-4" />}
 						keyboardDismissMode="interactive"
 						renderItem={renderRow}

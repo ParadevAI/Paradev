@@ -2,6 +2,7 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { prompt } from "@superset/alert-prompt";
+import { emptySnapshot } from "@superset/chat/core";
 import type {
 	ComposerHandle,
 	ComposerQuickKeysAction,
@@ -122,8 +123,10 @@ import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import { sendQueued } from "./utils/sendQueued";
 
 const NOTICE_MS = 1500;
+const NO_STORED_HISTORY = emptySnapshot();
 
 // No fullScreenGestureEnabled: false here. On iOS 26 the system's back swipe
 // IS the full-screen one, and react-native-screens reads that flag as "no back
@@ -545,7 +548,10 @@ export function WorkspaceScreen() {
 		!activeIsChat &&
 		!hostCompatibility.incompatible &&
 		!(cloud && sandboxRefusal);
-	const showStoredChat = storedChatFits && storedChat.snapshot !== null;
+	const storedChatReady =
+		storedChatFits &&
+		(storedChat.snapshot !== null || (storedChat.failed && storedChat.isChat));
+	const showStoredChat = storedChatReady && activeTerminalId !== null;
 	const awaitingStoredChat =
 		storedChatFits &&
 		host !== null &&
@@ -556,13 +562,13 @@ export function WorkspaceScreen() {
 	useEffect(() => {
 		if (
 			tabsHydrated &&
-			showStoredChat &&
+			storedChatReady &&
 			!activeTerminalId &&
 			storedChat.sessionId
 		) {
 			setPickedTerminalId(storedChat.sessionId);
 		}
-	}, [tabsHydrated, showStoredChat, activeTerminalId, storedChat.sessionId]);
+	}, [tabsHydrated, storedChatReady, activeTerminalId, storedChat.sessionId]);
 	const pendingPrompts = usePendingPromptsStore((state) =>
 		activeTerminalId
 			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
@@ -623,17 +629,20 @@ export function WorkspaceScreen() {
 	// Opening a finished chat starts its agent session again, as reopening a
 	// desktop chat pane does. The resumed chat replaces the finished one.
 	const resumeReplaced = useCallback(
-		(chat: {
-			sessionId: string;
-			harness: string;
-			harnessSessionId: string;
-		}) => {
+		(
+			chat: {
+				sessionId: string;
+				harness: string;
+				harnessSessionId: string;
+			},
+			commandId: string,
+		) => {
 			if (!hostUrl || !id) return;
 			resumeChat({
 				transport: getChatTransport(hostUrl),
 				workspaceId: id,
 				chat,
-				commandId: randomUUID(),
+				commandId,
 			})
 				.then((sessionId) => {
 					setStoredChatOf((current) => ({
@@ -651,7 +660,7 @@ export function WorkspaceScreen() {
 							{ text: t({ message: "Cancel" }), style: "cancel" },
 							{
 								text: t({ message: "Retry" }),
-								onPress: () => resumeReplaced(chat),
+								onPress: () => resumeReplaced(chat, commandId),
 							},
 						],
 					),
@@ -666,38 +675,58 @@ export function WorkspaceScreen() {
 		if (!hostUrl || !id || resumingChatRef.current === activeRow.terminalId)
 			return;
 		resumingChatRef.current = activeRow.terminalId;
-		resumeReplaced({
-			sessionId: activeRow.terminalId,
-			harness: chat.harness,
-			harnessSessionId: chat.harnessSessionId,
-		});
+		resumeReplaced(
+			{
+				sessionId: activeRow.terminalId,
+				harness: chat.harness,
+				harnessSessionId: chat.harnessSessionId,
+			},
+			randomUUID(),
+		);
 	}, [activeRow, hostUrl, id, resumeReplaced]);
 
 	// Prompts queued before the box said this session is a terminal go to it.
-	useEffect(() => {
-		if (!activeRow || activeRow.kind === "chat" || !hostUrl || !id) return;
-		if (pendingPrompts.length === 0) return;
-		const { terminalId } = activeRow;
-		usePendingPromptsStore.getState().clear(terminalId);
-		const terminal = getHostServiceClientByUrl(hostUrl).terminal;
-		void pendingPrompts
-			.reduce<Promise<unknown>>(
-				(sent, content) =>
-					sent.then(() =>
-						terminal.send.mutate({
-							terminalId,
-							workspaceId: id,
-							text: content
-								.flatMap((part) => (part.type === "text" ? [part.text] : []))
-								.join(""),
-						}),
-					),
-				Promise.resolve(),
-			)
-			.catch((error: unknown) =>
-				Alert.alert(t({ message: "Could not send" }), errorCopy(error)),
+	const sendQueuedToTerminal = useCallback(
+		(terminalId: string) => {
+			if (!hostUrl || !id) return;
+			const terminal = getHostServiceClientByUrl(hostUrl).terminal;
+			void sendQueued({
+				key: terminalId,
+				next: () =>
+					usePendingPromptsStore.getState().bySession[terminalId]?.[0],
+				send: (content) =>
+					terminal.send.mutate({
+						terminalId,
+						workspaceId: id,
+						text: content
+							.flatMap((part) => (part.type === "text" ? [part.text] : []))
+							.join(""),
+					}),
+				sent: (content) =>
+					usePendingPromptsStore.getState().remove(terminalId, content),
+			}).catch((error: unknown) =>
+				Alert.alert(t({ message: "Could not send" }), errorCopy(error), [
+					{
+						text: t({ message: "Discard" }),
+						style: "destructive",
+						onPress: () => usePendingPromptsStore.getState().clear(terminalId),
+					},
+					{
+						text: t({ message: "Retry" }),
+						onPress: () => sendQueuedToTerminal(terminalId),
+					},
+				]),
 			);
-	}, [activeRow, hostUrl, id, pendingPrompts, t]);
+		},
+		[hostUrl, id, t],
+	);
+	const queuedTerminalId =
+		activeRow && activeRow.kind !== "chat" && pendingPrompts.length > 0
+			? activeRow.terminalId
+			: null;
+	useEffect(() => {
+		if (queuedTerminalId) sendQueuedToTerminal(queuedTerminalId);
+	}, [queuedTerminalId, sendQueuedToTerminal]);
 
 	const [refreshing, setRefreshing] = useState(false);
 	const onRefresh = useCallback(async () => {
@@ -1329,17 +1358,25 @@ export function WorkspaceScreen() {
 						sessionId={activeTerminalId}
 						workspaceId={id}
 					/>
-				) : showStoredChat && storedChat.snapshot && activeTerminalId && id ? (
+				) : showStoredChat && activeTerminalId && id ? (
 					<StoredChatView
+						history={
+							!storedChat.failed
+								? "loaded"
+								: storedChat.retrying
+									? "retrying"
+									: "failed"
+						}
 						hostUrl={hostUrl ?? undefined}
 						key={activeTerminalId}
 						onRetry={() => {
 							retrySandbox();
 							invalidateTerminals();
 						}}
+						onRetryHistory={storedChat.retry}
 						onTap={dismissComposer}
 						pendingPrompts={pendingPrompts}
-						snapshot={storedChat.snapshot}
+						snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
 						status={
 							sandboxUnreachable || (!sandboxWaking && terminalsFailed)
 								? "reconnecting"

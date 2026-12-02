@@ -62,7 +62,7 @@ export function ApprovalCard({
 	const [sending, setSending] = useState(false);
 	const [expanded, setExpanded] = useState(false);
 
-	if (approval.status !== "pending" || (approval.form && !onRespond)) {
+	if (approval.status !== "pending") {
 		return (
 			<View className="flex-row items-center gap-1.5">
 				<Icon as={ShieldQuestion} className="text-muted-foreground size-3" />
@@ -76,7 +76,7 @@ export function ApprovalCard({
 		);
 	}
 
-	if (approval.form && onRespond) {
+	if (approval.form) {
 		return (
 			<QuestionForm
 				approval={approval}

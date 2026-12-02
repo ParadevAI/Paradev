@@ -20,7 +20,7 @@ const MAX_REMEMBERED_WORKSPACES = 100;
  */
 interface LastSessionTabStore {
 	tabByWorkspace: Record<string, string>;
-	/** Whether the remembered tab was a chat, once this device has seen its row. */
+	/** Kind of the remembered tab, once this device has learned it from the row or the stored chat. */
 	kindByWorkspace: Record<string, SessionTabKind>;
 	/** False until AsyncStorage answers — the first tab would win the race. */
 	hasHydrated: boolean;

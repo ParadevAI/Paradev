@@ -8,12 +8,18 @@ const STORED_EVENTS = 500;
 const STALE_MS = 60_000;
 const SYNC_STALE_MS = 30 * 60_000;
 
+const neverLoaded = (query: { data: unknown; errorUpdateCount: number }) =>
+	query.data === undefined && query.errorUpdateCount > 0;
+
 export interface StoredChat {
 	sessionId: string | null;
 	/** The session is a chat, whether or not the database has a copy of it. */
 	isChat: boolean;
 	snapshot: SessionSnapshot | null;
 	loading: boolean;
+	failed: boolean;
+	retrying: boolean;
+	retry: () => void;
 }
 
 /**
@@ -77,6 +83,15 @@ export function useStoredChatSnapshot({
 		staleTime: STALE_MS,
 		retry: false,
 	});
+	const failing = !asked
+		? null
+		: neverLoaded(sync)
+			? sync
+			: !knownChat && neverLoaded(chats)
+				? chats
+				: neverLoaded(snapshot)
+					? snapshot
+					: null;
 	return {
 		sessionId: storedId,
 		isChat: storedId !== null,
@@ -85,5 +100,8 @@ export function useStoredChatSnapshot({
 			sync.isLoading ||
 			chats.isLoading ||
 			(storedId !== null && snapshot.isLoading),
+		failed: failing !== null,
+		retrying: failing?.isFetching ?? false,
+		retry: () => void failing?.refetch(),
 	};
 }
