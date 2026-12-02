@@ -1,0 +1,15 @@
+STOP 1 {"stopMs":6223,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 1 {"detachedAfterMs":130}
+WAKE 1 {"name":"ovl-wake-ci1","mode":"wake","layout":"C","region":"iad1","get":161,"claim.policy":298,"apply_claim":4606,"diag.put_ms":271,"start_boot":4970,"host_answers":7239,"settle":7439,"root_overlay":1,"first_terminal":8515,"box_phases":{"bundle.current":6,"rootfs.end":126,"steps.host.end":152,"steps.end":337,"overlay.enter":359,"overlay.inside":1285,"host.exec":1293,"host.listening":2196,"host.ready":2262},"heavy":{"git_status":391,"git_status_exit":0,"typecheck":15809,"typecheck_exit":0}}
+STOP 2 {"stopMs":8244,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 2 {"detachedAfterMs":133}
+WAKE 2 {"name":"ovl-wake-ci1","mode":"wake","layout":"C","region":"iad1","get":162,"claim.policy":314,"apply_claim":6893,"diag.put_ms":272,"start_boot":7276,"host_answers":10095,"settle":10306,"root_overlay":1,"first_terminal":11337,"box_phases":{"bundle.current":10,"rootfs.end":229,"steps.host.end":277,"steps.end":571,"overlay.enter":614,"overlay.inside":1511,"host.exec":1521,"host.listening":2657,"host.ready":2747},"heavy":{"git_status":580,"git_status_exit":0,"typecheck":1268,"typecheck_exit":0}}
+STOP 3 {"stopMs":5218,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 3 {"detachedAfterMs":143}
+WAKE 3 {"name":"ovl-wake-ci1","mode":"wake","layout":"C","region":"iad1","get":160,"claim.policy":304,"apply_claim":4165,"diag.put_ms":259,"start_boot":4534,"host_answers":6471,"settle":6675,"root_overlay":1,"first_terminal":7726,"box_phases":{"bundle.current":6,"rootfs.end":121,"steps.host.end":146,"steps.end":309,"overlay.enter":330,"overlay.inside":1001,"host.exec":1006,"host.listening":1785,"host.ready":1838},"heavy":{"git_status":267,"git_status_exit":0,"typecheck":643,"typecheck_exit":0}}
+STOP 4 {"stopMs":4215,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 4 {"detachedAfterMs":133}
+WAKE 4 {"name":"ovl-wake-ci1","mode":"wake","layout":"C","region":"iad1","get":174,"claim.policy":330,"apply_claim":4183,"diag.put_ms":289,"start_boot":4586,"host_answers":6517,"settle":6723,"root_overlay":1,"first_terminal":7735,"box_phases":{"bundle.current":6,"rootfs.end":102,"steps.host.end":122,"steps.end":267,"overlay.enter":290,"overlay.inside":989,"host.exec":995,"host.listening":1828,"host.ready":1902},"heavy":{"git_status":317,"git_status_exit":0,"typecheck":673,"typecheck_exit":0}}
+STOP 5 {"stopMs":4206,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 5 {"detachedAfterMs":135}
+WAKE 5 {"name":"ovl-wake-ci1","mode":"wake","layout":"C","region":"iad1","get":244,"claim.policy":408,"apply_claim":5548,"diag.put_ms":283,"start_boot":5941,"host_answers":8455,"settle":8652,"root_overlay":1,"first_terminal":9642,"box_phases":{"bundle.current":11,"rootfs.end":175,"steps.host.end":209,"steps.end":481,"overlay.enter":512,"overlay.inside":1226,"host.exec":1235,"host.listening":2339,"host.ready":2440},"heavy":{"git_status":509,"git_status_exit":0,"typecheck":1103,"typecheck_exit":0}}

@@ -8,6 +8,7 @@
 set -euo pipefail
 
 DRIVE="${SUPERSET_DRIVE_DIR:-/mnt/superset-drive}"
+REAL_DRIVE="${SUPERSET_REAL_DRIVE_DIR:-$DRIVE}"
 STATE=/var/lib/superset-ovl
 MERGED="${STATE}/root"
 LOWER="${STATE}/lower"
@@ -62,7 +63,7 @@ inner() {
 	local target
 	while read -r target; do
 		case "$target" in
-			/ | "$STATE" | "$STATE"/* | "$DRIVE" | "$DRIVE"/* | /run | /run/* | /tmp) continue ;;
+			/ | "$STATE" | "$STATE"/* | "$DRIVE" | "$DRIVE"/* | "$REAL_DRIVE" | "$REAL_DRIVE"/* | /run | /run/* | /tmp) continue ;;
 		esac
 		[ -e "${MERGED}${target}" ] || { [ -d "$target" ] && mkdir -p "${MERGED}${target}" || : > "${MERGED}${target}"; }
 		mount --bind "$target" "${MERGED}${target}"
@@ -106,6 +107,16 @@ case "${1:-}" in
 		# A boot after host-service died joins the namespace its terminals still use;
 		# a second overlay on the same upper would be refused (index=on) or corrupt it.
 		if pid="$(holder)"; then exec nsenter --target "$pid" --mount --wdns=/ -- "$@"; fi
+		if [ -n "${SUPERSET_OVERLAY_UPPER_IMAGE:-}" ]; then
+			# The planned upper: our own ext4 in a file on the drive, nodelalloc, so a rename over a
+			# lower file is crash-safe (the drive's own ext4 cannot be remounted with other options).
+			img="${STATE}/img"; mkdir -p "$img"
+			if ! mountpoint -q "$img"; then
+				[ -f "${DRIVE}/upper.img" ] || { truncate -s "$SUPERSET_OVERLAY_UPPER_IMAGE" "${DRIVE}/upper.img"; mkfs.ext4 -q -F "${DRIVE}/upper.img"; }
+				mount -o loop,noatime,nodelalloc "${DRIVE}/upper.img" "$img"
+			fi
+			export SUPERSET_REAL_DRIVE_DIR="$DRIVE" SUPERSET_DRIVE_DIR="$img"; DRIVE="$img"
+		fi
 		install -d -m 0755 "${DRIVE}/overlay/upper" "${DRIVE}/overlay/work"
 		scrub_upper "${DRIVE}/overlay/upper"
 		exec unshare --mount --propagation unchanged -- "$0" __inner "$@"

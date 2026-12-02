@@ -1,0 +1,25 @@
+{"name":"ovl-wake-gi1","createMs":3087,"firstCommandMs":3225,"exit":0,"snapshot":null}
+patched
+
+@@ exit=0 ms=34329
+iad1 golden snap_REDACTED
+CREATE {"name":"ovl-wake-ci1","mode":"create","layout":"C","region":"iad1","provider.create":4913,"claim.policy":5252,"apply_claim":5427,"start_boot":5558,"host_answers":6934,"settle":7127,"root_overlay":1,"first_terminal":8119,"box_phases":{"bundle.current":6,"rootfs.end":110,"steps.host.end":132,"steps.end":280,"overlay.enter":301,"overlay.inside":431,"host.exec":440,"host.listening":1180,"host.ready":1263}}
+bun install exit=0 85s 2893 packages installed [62.83s]
+typecheck exit=0 74s  Tasks:    42 successful, 42 total
+root used: 13G  drive used: 2.6G
+@@ exit=0 ms=161450
+STOP 1 {"stopMs":7213,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 1 {"detachedAfterMs":126}
+WAKE 1 {"name":"ovl-wake-ci1","mode":"wake","layout":"C","region":"iad1","get":155,"claim.policy":548,"apply_claim":4532,"start_boot":4652,"host_answers":8542,"settle":8733,"root_overlay":1,"first_terminal":9792,"box_phases":{"bundle.current":6,"rootfs.end":115,"steps.host.end":139,"steps.end":299,"overlay.enter":321,"overlay.inside":3077,"host.exec":3083,"host.listening":3777,"host.ready":3893},"heavy":{"git_status":518,"git_status_exit":0,"typecheck":686,"typecheck_exit":0}}
+STOP 2 {"stopMs":5256,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 2 {"detachedAfterMs":138}
+WAKE 2 {"name":"ovl-wake-ci1","mode":"wake","layout":"C","region":"iad1","get":174,"claim.policy":320,"apply_claim":4155,"start_boot":4268,"host_answers":8408,"settle":8603,"root_overlay":1,"first_terminal":9587,"box_phases":{"bundle.current":7,"rootfs.end":119,"steps.host.end":142,"steps.end":281,"overlay.enter":301,"overlay.inside":3205,"host.exec":3211,"host.listening":3854,"host.ready":3918},"heavy":{"git_status":344,"git_status_exit":0,"typecheck":564,"typecheck_exit":0}}
+STOP 3 {"stopMs":5225,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 3 {"detachedAfterMs":196}
+WAKE 3 {"name":"ovl-wake-ci1","mode":"wake","layout":"C","region":"iad1","get":197,"claim.policy":355,"apply_claim":4013,"start_boot":4123,"host_answers":8050,"settle":8244,"root_overlay":1,"first_terminal":9222,"box_phases":{"bundle.current":8,"rootfs.end":122,"steps.host.end":145,"steps.end":304,"overlay.enter":325,"overlay.inside":3118,"host.exec":3123,"host.listening":3735,"host.ready":3821},"heavy":{"git_status":279,"git_status_exit":0,"typecheck":615,"typecheck_exit":0}}
+STOP 4 {"stopMs":5210,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 4 {"detachedAfterMs":135}
+WAKE 4 {"name":"ovl-wake-ci1","mode":"wake","layout":"C","region":"iad1","get":175,"claim.policy":328,"apply_claim":4002,"start_boot":4108,"host_answers":8005,"settle":8198,"root_overlay":1,"first_terminal":9189,"box_phases":{"bundle.current":8,"rootfs.end":111,"steps.host.end":133,"steps.end":280,"overlay.enter":301,"overlay.inside":3076,"host.exec":3082,"host.listening":3699,"host.ready":3784},"heavy":{"git_status":325,"git_status_exit":0,"typecheck":761,"typecheck_exit":0}}
+STOP 5 {"stopMs":5233,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 5 {"detachedAfterMs":140}
+WAKE 5 {"name":"ovl-wake-ci1","mode":"wake","layout":"C","region":"iad1","get":273,"claim.policy":435,"apply_claim":4250,"start_boot":4360,"host_answers":8789,"settle":8986,"root_overlay":1,"first_terminal":9969,"box_phases":{"bundle.current":11,"rootfs.end":129,"steps.host.end":151,"steps.end":338,"overlay.enter":371,"overlay.inside":3514,"host.exec":3520,"host.listening":4300,"host.ready":4387},"heavy":{"git_status":263,"git_status_exit":0,"typecheck":695,"typecheck_exit":0}}

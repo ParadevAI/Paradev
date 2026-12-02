@@ -1,0 +1,31 @@
+STOP 1 {"stopMs":7425,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 1 {"detachedAfterMs":144}
+WAKE 1 {"name":"ovl-wake-c1","mode":"wake","layout":"C","region":"sfo1","get":160,"claim.policy":331,"apply_claim":5936,"start_boot":6289,"host_answers":12244,"settle":12264,"root_overlay":1,"first_terminal":14464,"box_phases":{"bundle.current":8,"rootfs.end":131,"steps.host.end":153,"steps.end":378,"overlay.enter":401,"overlay.inside":5105,"host.exec":5112,"host.listening":5934,"host.ready":6038},"heavy":{"git_status":392,"git_status_exit":0,"typecheck":2045,"typecheck_exit":0}}
+STOP 2 {"stopMs":6325,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 2 {"detachedAfterMs":132}
+WAKE 2 {"name":"ovl-wake-c1","mode":"wake","layout":"C","region":"sfo1","get":171,"claim.policy":318,"apply_claim":4901,"start_boot":5195,"host_answers":10069,"settle":10103,"root_overlay":1,"first_terminal":12308,"box_phases":{"bundle.current":7,"rootfs.end":107,"steps.host.end":127,"steps.end":288,"overlay.enter":314,"overlay.inside":4177,"host.exec":4182,"host.listening":4872,"host.ready":4976},"heavy":{"git_status":399,"git_status_exit":0,"typecheck":865,"typecheck_exit":0}}
+STOP 3 {"stopMs":5244,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 3 {"detachedAfterMs":160}
+WAKE 3 {"name":"ovl-wake-c1","mode":"wake","layout":"C","region":"sfo1","get":310,"claim.policy":453,"apply_claim":4909,"start_boot":5198,"host_answers":10290,"settle":10317,"root_overlay":1,"first_terminal":12278,"box_phases":{"bundle.current":7,"rootfs.end":110,"steps.host.end":132,"steps.end":308,"overlay.enter":332,"overlay.inside":4284,"host.exec":4289,"host.listening":5092,"host.ready":5198},"heavy":{"git_status":535,"git_status_exit":0,"typecheck":806,"typecheck_exit":0}}
+STOP 4 {"stopMs":5277,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 4 {"detachedAfterMs":130}
+WAKE 4 {"name":"ovl-wake-c1","mode":"wake","layout":"C","region":"sfo1","get":191,"claim.policy":331,"apply_claim":1399,"start_boot":1699,"host_answers":6275,"settle":6299,"root_overlay":1,"first_terminal":8263,"box_phases":{"bundle.current":6,"rootfs.end":98,"steps.host.end":117,"steps.end":267,"overlay.enter":287,"overlay.inside":3955,"host.exec":3959,"host.listening":4573,"host.ready":4642},"heavy":{"git_status":484,"git_status_exit":0,"typecheck":638,"typecheck_exit":0}}
+STOP 5 {"stopMs":5260,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 5 {"detachedAfterMs":203}
+WAKE 5 {"name":"ovl-wake-c1","mode":"wake","layout":"C","region":"sfo1","get":210,"claim.policy":382,"apply_claim":5024,"start_boot":5321,"host_answers":11255,"settle":11282,"root_overlay":1,"first_terminal":13319,"box_phases":{"bundle.current":8,"rootfs.end":117,"steps.host.end":141,"steps.end":322,"overlay.enter":343,"overlay.inside":5213,"host.exec":5220,"host.listening":5920,"host.ready":6026},"heavy":{"git_status":373,"git_status_exit":0,"typecheck":945,"typecheck_exit":0}}
+STOP 6 {"stopMs":6312,"status":"stopped","snapshot":null,"snapshotSize":null}
+ERR still attached after 180 s 
+DETACH 6 
+WAKE 6 {"name":"ovl-wake-c1","mode":"wake","layout":"C","region":"sfo1","get":178,"claim.policy":565,"apply_claim":908,"start_boot":1180,"host_answers":7187,"settle":7209,"root_overlay":1,"first_terminal":9211,"box_phases":{"bundle.current":7,"rootfs.end":117,"steps.host.end":139,"steps.end":319,"overlay.enter":341,"overlay.inside":5245,"host.exec":5252,"host.listening":5962,"host.ready":6072},"heavy":{"git_status":375,"git_status_exit":0,"typecheck":1366,"typecheck_exit":0}}
+STOP 7 {"stopMs":5236,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 7 {"detachedAfterMs":143}
+WAKE 7 {"name":"ovl-wake-c1","mode":"wake","layout":"C","region":"sfo1","get":175,"claim.policy":342,"apply_claim":2139,"start_boot":2426,"host_answers":8501,"settle":8519,"root_overlay":1,"first_terminal":10611,"box_phases":{"bundle.current":7,"rootfs.end":122,"steps.host.end":145,"steps.end":317,"overlay.enter":338,"overlay.inside":5307,"host.exec":5313,"host.listening":6047,"host.ready":6136},"heavy":{"git_status":477,"git_status_exit":0,"typecheck":830,"typecheck_exit":0}}
+STOP 8 {"stopMs":5327,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 8 {"detachedAfterMs":137}
+WAKE 8 {"name":"ovl-wake-c1","mode":"wake","layout":"C","region":"sfo1","get":168,"claim.policy":343,"apply_claim":2176,"start_boot":2467,"host_answers":8218,"settle":8249,"root_overlay":1,"first_terminal":10330,"box_phases":{"bundle.current":9,"rootfs.end":144,"steps.host.end":173,"steps.end":358,"overlay.enter":381,"overlay.inside":4876,"host.exec":4885,"host.listening":5707,"host.ready":5824},"heavy":{"git_status":383,"git_status_exit":0,"typecheck":836,"typecheck_exit":0}}
+STOP 9 {"stopMs":5380,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 9 {"detachedAfterMs":134}
+WAKE 9 {"name":"ovl-wake-c1","mode":"wake","layout":"C","region":"sfo1","get":161,"claim.policy":319,"apply_claim":2047,"start_boot":2341,"host_answers":8188,"settle":8227,"root_overlay":1,"first_terminal":10309,"box_phases":{"bundle.current":8,"rootfs.end":121,"steps.host.end":144,"steps.end":306,"overlay.enter":328,"overlay.inside":5102,"host.exec":5108,"host.listening":5835,"host.ready":5912},"heavy":{"git_status":378,"git_status_exit":0,"typecheck":852,"typecheck_exit":0}}
+STOP 10 {"stopMs":5425,"status":"stopped","snapshot":null,"snapshotSize":null}
+DETACH 10 {"detachedAfterMs":127}
+WAKE 10 {"name":"ovl-wake-c1","mode":"wake","layout":"C","region":"sfo1","get":210,"claim.policy":357,"apply_claim":1650,"start_boot":1947,"host_answers":7443,"settle":7466,"root_overlay":1,"first_terminal":9438,"box_phases":{"bundle.current":7,"rootfs.end":115,"steps.host.end":136,"steps.end":300,"overlay.enter":322,"overlay.inside":4800,"host.exec":4805,"host.listening":5501,"host.ready":5597},"heavy":{"git_status":408,"git_status_exit":0,"typecheck":907,"typecheck_exit":0}}

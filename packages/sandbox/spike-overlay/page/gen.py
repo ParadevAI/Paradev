@@ -256,11 +256,13 @@ if __name__ == "__main__":
         "RESOURCES": resources(),
         "UPPERBENCH_TABLE": upperbench(),
         "COLDWAKE_TABLE": coldwake(),
+        "WAKE_TABLE": __import__("wake_stats").html_table(),
     }
     tpl = (Path(__file__).parent / "template.html").read_text()
     r2 = (Path(__file__).parent / "round2.html").read_text()
     r3 = (Path(__file__).parent / "round3.html").read_text()
-    tpl = tpl.replace("<h2>What has to change to adopt it</h2>", r2 + "\n" + r3 + "\n<h2>What has to change to adopt it</h2>")
+    r4 = (Path(__file__).parent / "round4.html").read_text()
+    tpl = tpl.replace("<h2>What has to change to adopt it</h2>", r2 + "\n" + r3 + "\n" + r4 + "\n<h2>What has to change to adopt it</h2>")
     status = json.loads((Path(__file__).parent / "status.json").read_text())
     for k, v in status.items():
         tpl = tpl.replace("{{" + k + "}}", v)

@@ -1,0 +1,12 @@
+{"apply_claim":4876,"diag.put_ms":669,"host_answers":11306,"oe":318,"oi":4328}
+enter.start +0 ms img.mount.start +5 ms img.mounted +236 ms scrub.start +340 ms scrub.end +387 ms inner.start +396 ms overlay.mounted +3956 ms carried +3991 ms binds.done +3998 ms pivoted +4003 ms 
+{"apply_claim":1479,"diag.put_ms":667,"host_answers":7481,"oe":382,"oi":4349}
+enter.start +0 ms img.mount.start +6 ms img.mounted +206 ms scrub.start +298 ms scrub.end +355 ms inner.start +365 ms overlay.mounted +3917 ms carried +3948 ms binds.done +3955 ms pivoted +3959 ms 
+{"apply_claim":1980,"diag.put_ms":691,"host_answers":8193,"oe":319,"oi":4439}
+enter.start +0 ms img.mount.start +5 ms img.mounted +189 ms scrub.start +294 ms scrub.end +342 ms inner.start +350 ms overlay.mounted +4065 ms carried +4099 ms binds.done +4105 ms pivoted +4110 ms 
+{"apply_claim":1820,"host_answers":4949,"settle":4991,"first_terminal":6724,"oe":402,"oi":1047,"heavy":{"git_status":364,"git_status_exit":0,"typecheck":14473,"typecheck_exit":0}}
+inner.start +442 ms overlay.mounted +584 ms
+{"apply_claim":1659,"host_answers":4369,"settle":4399,"first_terminal":6225,"oe":312,"oi":875,"heavy":{"git_status":389,"git_status_exit":0,"typecheck":889,"typecheck_exit":0}}
+inner.start +454 ms overlay.mounted +512 ms
+{"apply_claim":1852,"host_answers":4753,"settle":4777,"first_terminal":6679,"oe":384,"oi":870,"heavy":{"git_status":380,"git_status_exit":0,"typecheck":830,"typecheck_exit":0}}
+inner.start +368 ms overlay.mounted +428 ms

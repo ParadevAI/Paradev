@@ -7,7 +7,7 @@ const creds = {
 	teamId: process.env.VERCEL_ORG_ID ?? "",
 	projectId: process.env.OVL_PROJECT_ID ?? "",
 };
-const PREFIX = "ovl-spike-";
+const PREFIX = process.env.OVL_PREFIX ?? "ovl-spike-";
 const [cmd, ...rest] = process.argv.slice(2);
 const flag = (k: string, d?: string) => {
 	const i = rest.indexOf(`--${k}`);
@@ -185,6 +185,93 @@ async function main() {
 			}
 			mark("terminal.first.output");
 			console.log(JSON.stringify({ name, mode, ...marks }));
+			break;
+		}
+		case "wake2": {
+			// wake2 <name> create|wake --layout A|C --ws <uuid> --bundle <sha> [--golden g | --snapshot s --drive d] [--heavy]
+			// Times the phases production records in cloud_workspace_boots: apply claim, start boot, box stamps, settle.
+			const name = guard(rest[0]); const mode = rest[1]; const layout = flag("layout", "C")!;
+			const ws = flag("ws")!; const secret = flag("secret", "ovl-wake-secret")!;
+			const m: Record<string, number> = {}; const s0 = t0(); const mark = (k: string) => (m[k] = ms(s0));
+			let box: any;
+			if (mode === "create") {
+				const common: any = { ...creds, name, timeout: 45 * 60_000, snapshotExpiration: 2 * 86400_000, keepLastSnapshots: { count: 1 },
+					ports: [4879], resources: { vcpus: Number(flag("vcpus", "8")) }, tags: { spike: "overlay-wake" } };
+				box = layout === "A"
+					? await Sandbox.fork({ ...common, sourceSandbox: flag("golden")!, persistent: true } as any)
+					: await Sandbox.create({ ...common, region: flag("region", "sfo1"), persistent: false,
+						source: { type: "snapshot", snapshotId: flag("snapshot")! },
+						mounts: { "/mnt/superset-drive": { drive: guard(flag("drive")!), mode: "read-write" } } } as any);
+				mark("provider.create");
+			} else {
+				box = await Sandbox.get({ ...creds, name, resume: false } as any);
+				mark("get");
+			}
+			const conf = [
+				"SUPERSET_SANDBOX_CONTRACT='1'", `SUPERSET_BUNDLE_SHA='${flag("bundle")}'`, "SUPERSET_API_URL='https://api.example.invalid'",
+				`SUPERSET_SANDBOX_WORKSPACE_ID='${ws}'`, "SUPERSET_SANDBOX_ORGANIZATION_ID='a1b2c3d4-0000-4000-8000-000000000000'",
+				`SUPERSET_SANDBOX_REPOSITORIES='[{"url":"https://github.com/paradevai/paradev.git","branch":"ovl-wake","baseBranch":"main","path":"."}]'`,
+				"SUPERSET_SANDBOX_IMAGE_TAG='ovl-wake'", "SUPERSET_SANDBOX_PROVIDER='vercel'",
+				...(layout === "C" ? ["SUPERSET_SANDBOX_OVERLAY='1'", "SUPERSET_OVERLAY_UPPER_IMAGE='64G'"] : []), "",
+			].join("\n");
+			await box.update({ networkPolicy: "allow-all" }).catch(() => {});
+			mark("claim.policy");
+			await box.writeFiles([{ path: "/etc/superset/sandbox.conf", content: Buffer.from(conf), mode: 0o644 }] as any);
+			mark("apply_claim");
+			if (flag("put")) {
+				const [local, remote] = flag("put")!.split(":");
+				await box.writeFiles([{ path: "/tmp/diag-put", content: readFileSync(local), mode: 0o755 }] as any);
+				await box.runCommand({ cmd: "sudo", args: ["install", "-m", "0755", "/tmp/diag-put", remote] });
+				m["diag.put_ms"] = ms(s0) - m.apply_claim;
+			}
+			await box.runCommand({ cmd: "sudo", args: ["--preserve-env=HOST_SERVICE_SECRET", "/usr/local/bin/superset-boot"], detached: true, env: { HOST_SERVICE_SECRET: secret } } as any);
+			mark("start_boot");
+			const url = box.domain(4879); const auth = { authorization: `Bearer ${secret}`, "content-type": "application/json" };
+			for (;;) {
+				const r = await fetch(`${url}/trpc/health.check`, { signal: AbortSignal.timeout(5000) }).then((x) => x.status).catch(() => 0);
+				if (r === 200) break;
+				if (ms(s0) > 300_000) throw new Error("host-service never answered");
+				await Bun.sleep(100);
+			}
+			mark("host_answers");
+			await fetch(`${url}/trpc/sandbox.setEnvironment`, { method: "POST", headers: auth, body: JSON.stringify({ json: { variables: {} } }) });
+			mark("settle");
+			const tid = crypto.randomUUID();
+			for (;;) {
+				const r = await fetch(`${url}/trpc/terminal.createSession`, { method: "POST", headers: auth, body: JSON.stringify({ json: { workspaceId: ws, terminalId: tid, initialCommand: "echo WAKE-TERM-$(findmnt -no FSTYPE /)", cols: 120, rows: 10 } }) });
+				if (r.ok) break;
+				if (ms(s0) > 300_000) throw new Error("terminal never opened");
+				await Bun.sleep(200);
+			}
+			for (;;) {
+				const q = encodeURIComponent(JSON.stringify({ json: { workspaceId: ws, terminalId: tid } }));
+				const t = await (await fetch(`${url}/trpc/terminal.snapshot?input=${q}`, { headers: auth })).text();
+				if (/WAKE-TERM-(overlay|xfs)/.test(t.replace(/echo WAKE-TERM-\$\(findmnt[^)]*\)/g, ""))) { m.root_overlay = t.includes("WAKE-TERM-overlay") ? 1 : 0; break; }
+				if (ms(s0) > 300_000) throw new Error("terminal printed nothing");
+				await Bun.sleep(100);
+			}
+			mark("first_terminal");
+			const log = await (await box.runCommand("bash", ["-c", "cat /var/log/superset/boot.log"])).stdout();
+			const lines = log.trim().split("\n"); let start = -1;
+			for (let i = 0; i < lines.length; i++) if (/ boot\.start /.test(lines[i]) && !/ boot\.reexec/.test(lines[i - 1] ?? "")) start = i;
+			const stamps: Record<string, number> = {}; let t0b = 0;
+			for (const l of lines.slice(Math.max(0, start))) {
+				const [at, phase] = l.split(" ");
+				if (!t0b && phase === "boot.start") t0b = Number(at);
+				if (t0b && phase && !(phase in stamps)) stamps[phase] = Number(at) - t0b;
+			}
+			const box_phases = Object.fromEntries(["bundle.current", "rootfs.end", "steps.host.end", "steps.end", "overlay.enter", "overlay.inside", "host.exec", "host.listening", "host.ready"].filter((k) => k in stamps).map((k) => [k, stamps[k]]));
+			let heavy: Record<string, number> | undefined;
+			if (rest.includes("--heavy")) {
+				heavy = {};
+				const inside = (c: string) => (layout === "C" ? ["superset-overlay-root", "run", "runuser", "-u", "ubuntu", "--", "env", "HOME=/home/ubuntu", "PATH=/home/ubuntu/.bun/bin:/usr/local/bin:/usr/bin:/bin", "bash", "-lc", c]
+					: ["runuser", "-u", "ubuntu", "--", "env", "HOME=/home/ubuntu", "PATH=/home/ubuntu/.bun/bin:/usr/local/bin:/usr/bin:/bin", "bash", "-lc", c]);
+				for (const [k, c] of [["git_status", "cd /workspace && git status --porcelain | wc -l"], ["typecheck", "cd /workspace && bun run typecheck > /tmp/tc.log 2>&1; echo exit=$?"]] as const) {
+					const h = t0(); const r = await box.runCommand({ cmd: "sudo", args: inside(c) });
+					heavy[k] = ms(h); heavy[`${k}_exit`] = r.exitCode;
+				}
+			}
+			console.log(JSON.stringify({ name, mode, layout, region: box.region, ...m, box_phases, ...(heavy ? { heavy } : {}) }));
 			break;
 		}
 		case "golden-info": {
