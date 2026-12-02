@@ -35,7 +35,6 @@ import { getTerminalParkingContainer } from "./terminal-parking";
 import { persistSeqAnchor } from "./terminal-seq-anchor";
 import { installTerminalVersionReply } from "./terminal-version-reply";
 import { installInputModeReclaimer } from "./terminalInputModeReclaimer";
-import { FRAME_FALLBACK_MS } from "./write-coalescer";
 
 const SERIALIZE_SCROLLBACK = 1000;
 const STORAGE_KEY_PREFIX = TERMINAL_BUFFER_KEY_PREFIX;
@@ -406,15 +405,11 @@ export function attachToContainer(
 		runtime.wrapper.parentElement === container;
 	// The rest of a pane switch is still writing the DOM; measuring now would
 	// lay the whole page out once per terminal.
-	const measureAttached = () => {
-		cancelAnimationFrame(frameId);
-		clearTimeout(fallbackId);
+	requestAnimationFrame(() => {
 		if (!stillAttached()) return;
 		measureAndResize(runtime, onResize);
 		if (options.focus !== false) runtime.terminal.focus();
-	};
-	const frameId = requestAnimationFrame(measureAttached);
-	const fallbackId = setTimeout(measureAttached, FRAME_FALLBACK_MS);
+	});
 	scheduleFontSettleRefit(
 		runtime.terminal,
 		() => hostIsVisible(runtime.container),
