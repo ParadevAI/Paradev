@@ -366,6 +366,18 @@ export const createBrowserRouter = () => {
 			});
 		}),
 
+		onAgentPointerPress: publicProcedure.subscription(() => {
+			return observable<{ paneId: string; pressedAt: number }>((emit) => {
+				const handler = (press: { paneId: string; pressedAt: number }) => {
+					emit.next(press);
+				};
+				browserManager.on("agent-pointer-press", handler);
+				return () => {
+					browserManager.off("agent-pointer-press", handler);
+				};
+			});
+		}),
+
 		openDevTools: publicProcedure
 			.input(z.object({ paneId: z.string() }))
 			.mutation(({ input }) => {

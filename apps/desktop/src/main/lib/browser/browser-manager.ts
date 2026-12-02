@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { totalmem } from "node:os";
-import { app, BrowserWindow, Menu, webContents } from "electron";
+import { app, BrowserWindow, clipboard, Menu, webContents } from "electron";
 import { writeClipboardImage } from "main/lib/clipboard-image";
 import { isDeepLinkUrl } from "main/lib/deep-link";
 import type {
@@ -11,6 +11,7 @@ import type {
 import { chordFromInput, type ForwardedKey } from "shared/hotkey-chord";
 import { cookieRefusal, redactCookies } from "./cdp-cookie-guard";
 import { createExtensionWorldFilter } from "./cdp-extension-worlds";
+import { isGuestPointerPress, planGuestKeyEvent } from "./cdp-guest-input";
 import {
 	forwardSessionFor,
 	handleTargetCommand,
@@ -262,6 +263,7 @@ class BrowserManager extends EventEmitter {
 	// un-throttled — see acquireAgentWake. The entry object's identity ties
 	// releases to the registration generation they were acquired under.
 	private agentWakes = new Map<string, { count: number }>();
+	private agentPresses = new Map<string, number>();
 	// Canonical chords to suppress in the focused guest and forward for the
 	// renderer to replay. Kept override/layout-aware by the renderer.
 	private forwardableChords = new Set<string>();
@@ -542,6 +544,13 @@ class BrowserManager extends EventEmitter {
 		// Hold the wake for the whole session so input dispatch and screenshots
 		// keep working while the pane's workspace is not the visible view.
 		const releaseWake = this.acquireAgentWake(paneId);
+		// Agent input leaves window focus where the user has it, so the page
+		// must not see itself as blurred while the agent works in it.
+		wc.debugger
+			.sendCommand("Emulation.setFocusEmulationEnabled", { enabled: true })
+			.catch(() => {
+				// pane may be mid-teardown
+			});
 
 		// A browser-level CDP client (browser-use, Playwright) expects one `page`
 		// target to attach to, but the guest debugger answers `Target.*` with the
@@ -803,9 +812,37 @@ class BrowserManager extends EventEmitter {
 				// channel, so strip it before forwarding; the response still
 				// echoes the client's original sessionId above.
 				const forwardSessionId = forwardSessionFor(sessionId, flatSessionId);
+				if (
+					method === "Input.dispatchKeyEvent" ||
+					method === "Input.insertText"
+				) {
+					this.sendGuestKeyInput(wc, method, params).then(
+						() => {
+							if (!closed) reply({});
+						},
+						(err: unknown) => {
+							if (closed) return;
+							onMessage(
+								JSON.stringify({
+									id,
+									error: {
+										code: -32000,
+										message: err instanceof Error ? err.message : String(err),
+									},
+									...(sessionId ? { sessionId } : {}),
+								}),
+							);
+						},
+					);
+					return;
+				}
+				const endPress = isGuestPointerPress(method, params)
+					? this.beginAgentPress(paneId)
+					: null;
 				wc.debugger
 					.sendCommand(method, params, forwardSessionId)
 					.then((result) => {
+						endPress?.();
 						if (closed) return;
 						onMessage(
 							JSON.stringify({
@@ -816,6 +853,7 @@ class BrowserManager extends EventEmitter {
 						);
 					})
 					.catch((err: unknown) => {
+						endPress?.();
 						if (closed) return;
 						onMessage(
 							JSON.stringify({
@@ -830,6 +868,64 @@ class BrowserManager extends EventEmitter {
 					});
 			},
 			detach,
+		};
+	}
+
+	/**
+	 * Chromium routes CDP key input to the focused frame of the whole window,
+	 * which is the user's terminal or another pane unless this guest has
+	 * focus. Send it to the guest's own widget instead.
+	 */
+	private async sendGuestKeyInput(
+		wc: Electron.WebContents,
+		method: string,
+		params: unknown,
+	): Promise<void> {
+		if (method === "Input.insertText") {
+			const text = (params as { text?: unknown } | undefined)?.text;
+			if (typeof text !== "string") throw new Error("text is required");
+			await wc.insertText(text);
+			return;
+		}
+		const plan = planGuestKeyEvent(params);
+		if (!plan) {
+			throw new Error("This key event cannot be sent to a browser pane");
+		}
+		for (const event of plan.events) wc.sendInputEvent(event);
+		if (plan.insertText) await wc.insertText(plan.insertText);
+		for (const command of plan.editCommands) {
+			// `wc.paste()` and the other edit methods act on the focused frame of
+			// the window, like the key events they stand in for.
+			if (command === "paste") await wc.insertText(await clipboard.readText());
+			else await this.runGuestEditCommand(wc, command);
+		}
+		// The reply must not overtake the events in the guest renderer.
+		await wc.debugger.sendCommand("Runtime.evaluate", { expression: "0" });
+	}
+
+	private async runGuestEditCommand(
+		wc: Electron.WebContents,
+		command: string,
+	): Promise<void> {
+		await wc.debugger.sendCommand("Runtime.evaluate", {
+			expression: `(()=>{let d=document;while(d.activeElement?.contentDocument)d=d.activeElement.contentDocument;d.execCommand(${JSON.stringify(command)})})()`,
+			userGesture: true,
+		});
+	}
+
+	/**
+	 * A pointer press makes Chromium move window focus into the guest. While
+	 * one is in flight the pane does not activate, and when it ends the
+	 * renderer gives keyboard focus back to where the user had it.
+	 */
+	private beginAgentPress(paneId: string): () => void {
+		const pressedAt = Date.now();
+		this.agentPresses.set(paneId, (this.agentPresses.get(paneId) ?? 0) + 1);
+		return () => {
+			const left = (this.agentPresses.get(paneId) ?? 1) - 1;
+			if (left > 0) this.agentPresses.set(paneId, left);
+			else this.agentPresses.delete(paneId);
+			this.emit("agent-pointer-press", { paneId, pressedAt });
 		};
 	}
 
@@ -1314,6 +1410,7 @@ class BrowserManager extends EventEmitter {
 	 */
 	private setupFocusForward(paneId: string, wc: Electron.WebContents): void {
 		const stop = watchGuestMouseDown(wc, () => {
+			if (this.agentPresses.has(paneId)) return;
 			this.emit(`pane-focus:${paneId}`);
 			this.emit("pane-focused", { paneId });
 		});
