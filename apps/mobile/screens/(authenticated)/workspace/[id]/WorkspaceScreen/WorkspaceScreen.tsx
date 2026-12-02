@@ -549,7 +549,8 @@ export function WorkspaceScreen() {
 		!hostCompatibility.incompatible &&
 		!(cloud && sandboxRefusal);
 	const storedChatReady =
-		storedChatFits && (storedChat.snapshot !== null || storedChat.failed);
+		storedChatFits &&
+		(storedChat.snapshot !== null || (storedChat.failed && storedChat.isChat));
 	const showStoredChat = storedChatReady && activeTerminalId !== null;
 	const awaitingStoredChat =
 		storedChatFits &&
