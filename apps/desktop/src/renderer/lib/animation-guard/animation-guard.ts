@@ -169,7 +169,7 @@ function parseCss({ path, text }: SourceText): ParsedCss {
 		const body = css.slice(start, end - 1);
 		const properties = new Set<string>();
 		for (const declaration of body.matchAll(
-			/(?:^|[{;\s])(-{0,2}[a-zA-Z][\w-]*)\s*:(?![^{]*\{)/g,
+			/(?:^|[{;\s])(-{0,2}[a-zA-Z][\w-]*)\s*:(?![^;{}]*\{)/g,
 		)) {
 			const property = declaration[1].toLowerCase();
 			if (!KEYFRAME_META_PROPERTIES.has(property)) properties.add(property);
