@@ -11,10 +11,21 @@ import { canonicalPathname } from "@/lib/canonical-pathname";
 import { markdownRewritePath, markdownTwinHref } from "@/lib/markdown-twin";
 
 const LANDING_PAGES = new Set([
+	"vibe-kanban-alternative",
+	"claude-squad-alternative",
+	"conductor-alternative",
 	"claude-code-parallel-sessions",
 	"claude-code-worktrees",
 	"codex-cli-worktrees",
 	"black-friday",
+	"claude-code-gui",
+	"codex-gui",
+	"opencode-desktop",
+	"claude-code-linux",
+	"codex-linux",
+	"claude-code-mobile",
+	"codex-mobile",
+	"open-source-coding-agents",
 ]);
 
 export function proxy(request: NextRequest) {
