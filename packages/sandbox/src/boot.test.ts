@@ -115,6 +115,9 @@ ${name}`,
 			"stamp drive.bound",
 			"",
 		]);
+		expect(runFn("bind_drive", env, "mountpoint() { return 0; }").stdout).toBe(
+			"stamp drive.bound\n",
+		);
 	});
 
 	test("host.db on a drive is copied before each new bundle's first run, the last two kept", () => {

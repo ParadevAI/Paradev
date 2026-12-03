@@ -1,2 +1,2 @@
 [core]
-	fsync = committed
+	fsync = committed,reference
