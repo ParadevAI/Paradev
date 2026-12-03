@@ -659,6 +659,7 @@ describe("promoteSandboxToEnvironment", () => {
 			sourceSandbox: "ws-box",
 			goldenName: "env-1",
 			organizationId: "org_1",
+			environmentId: "env_1",
 		});
 
 	test("snapshots a running source through its session and leaves its restart to the caller", async () => {
@@ -669,7 +670,11 @@ describe("promoteSandboxToEnvironment", () => {
 			stopped: { sessionId: "sess_A" },
 		});
 		expect(sourceSnapshot).toBe("snap_now");
-		expect(createTags).toEqual({ kind: "environment", org: "org_1" });
+		expect(createTags).toEqual({
+			kind: "environment_golden",
+			org: "org_1",
+			environment: "env_1",
+		});
 		expect(fake.box.resumes).toEqual([]);
 	});
 

@@ -41,6 +41,7 @@ import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import { RESERVED_PARADEV_ENV_KEYS } from "@superset/shared/public-env";
 import {
 	SANDBOX_CONTRACT_VERSION,
+	SANDBOX_KINDS,
 	SANDBOX_PATHS,
 	SANDBOX_ROOT_CHECKOUT,
 	type SandboxIdentity,
@@ -251,7 +252,7 @@ for (;;) {
 	try {
 		await provisionSandbox({
 			name: golden,
-			kind: "environment",
+			kind: SANDBOX_KINDS.internal,
 			environment: {
 				sourceKind: "image",
 				sourceRef: goldenImage,
@@ -463,6 +464,7 @@ const probeClaim = {
 log(`probe: provisioning ${probe} as a fork of ${golden}`);
 await provisionSandbox({
 	name: probe,
+	kind: SANDBOX_KINDS.internal,
 	environment: { sourceKind: "fork", sourceRef: golden, region: REGION },
 	claim: probeClaim,
 });

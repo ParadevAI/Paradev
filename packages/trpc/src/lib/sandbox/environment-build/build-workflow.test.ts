@@ -39,6 +39,7 @@ function makeBuild(
 		primaryRepositoryId: "repo",
 		commitSha: null,
 		goldenRef: null,
+		sandboxName: null,
 		error: null,
 		startedAt: new Date(0),
 		finishedAt: null,
@@ -219,6 +220,9 @@ stub(vercel, {
 
 stub(store, {
 	loadBuild: async () => ({ build, environment }),
+	recordBuildSandbox: async (_id: string, sandboxName: string) => {
+		build = { ...build, sandboxName };
+	},
 	recordBuildCommit: async (_id: string, commitSha: string) => {
 		build = { ...build, commitSha };
 	},
@@ -457,6 +461,7 @@ describe("environmentBuildWorkflow", () => {
 			status: "succeeded",
 			kind: "fresh",
 			goldenRef: `${BOX}-fresh`,
+			sandboxName: `${BOX}-fresh`,
 		});
 	});
 

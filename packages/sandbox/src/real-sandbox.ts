@@ -16,6 +16,7 @@ import { GOLDEN_BOX_VCPUS } from "@superset/shared/billing";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
 	SANDBOX_CONTRACT_VERSION,
+	SANDBOX_KINDS,
 	SANDBOX_PATHS,
 	type SandboxIdentity,
 } from "@superset/shared/sandbox/contract";
@@ -121,6 +122,7 @@ for (;;) {
 	try {
 		await provisionSandbox({
 			name,
+			kind: SANDBOX_KINDS.internal,
 			environment: {
 				sourceKind: "image",
 				sourceRef: SANDBOX_IMAGE_NAME,

@@ -107,6 +107,17 @@ export async function recordBuildCommit(
 		.where(eq(environmentBuilds.id, buildId));
 }
 
+/** Written before the box is created, so a build whose create fails still names it. */
+export async function recordBuildSandbox(
+	buildId: string,
+	providerSandboxId: string,
+): Promise<void> {
+	await db
+		.update(environmentBuilds)
+		.set({ providerSandboxId })
+		.where(eq(environmentBuilds.id, buildId));
+}
+
 export async function failBuild(buildId: string, error: string): Promise<void> {
 	await db
 		.update(environmentBuilds)

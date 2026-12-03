@@ -20,9 +20,11 @@ import {
 } from "@superset/shared/sandbox/boot-stamps";
 import {
 	renderSandboxConf,
+	SANDBOX_KINDS,
 	SANDBOX_PATHS,
 	SANDBOX_PORTS,
 	SANDBOX_PUBLISHED_PORTS,
+	SANDBOX_TAG_KEYS,
 	SANDBOX_USER,
 	type SandboxIdentity,
 	sandboxAgentToolsDrive,
@@ -203,24 +205,25 @@ export interface SandboxClaim {
 	workspaceDrive?: string;
 }
 
-function environmentTags(organizationId: string): Record<string, string> {
-	return { kind: "environment", org: organizationId };
-}
-
 /** Vercel allows 5 tags per sandbox. */
 function sandboxTags(
-	kind: "workspace" | "environment",
+	kind: typeof SANDBOX_KINDS.workspace | typeof SANDBOX_KINDS.internal,
 	identity: SandboxIdentity,
 ): Record<string, string> {
 	const org = identity.SUPERSET_SANDBOX_ORGANIZATION_ID;
-	// A golden's identity is the workspace it was built from, not its own.
-	if (kind === "environment") return environmentTags(org);
+	// An internal box's workspace id is made up for its boot, not a row.
+	if (kind === SANDBOX_KINDS.internal) {
+		return {
+			[SANDBOX_TAG_KEYS.kind]: kind,
+			[SANDBOX_TAG_KEYS.organizationId]: org,
+		};
+	}
 	const user = identity.SUPERSET_SANDBOX_CREATOR_USER_ID;
 	return {
-		kind,
-		org,
-		workspace: identity.SUPERSET_SANDBOX_WORKSPACE_ID,
-		...(user ? { user } : {}),
+		[SANDBOX_TAG_KEYS.kind]: kind,
+		[SANDBOX_TAG_KEYS.organizationId]: org,
+		[SANDBOX_TAG_KEYS.workspaceId]: identity.SUPERSET_SANDBOX_WORKSPACE_ID,
+		...(user ? { [SANDBOX_TAG_KEYS.userId]: user } : {}),
 	};
 }
 
@@ -399,7 +402,7 @@ export async function provisionSandbox(args: {
 	name: string;
 	environment: SandboxEnvironment;
 	claim: SandboxClaim;
-	kind?: "workspace" | "environment";
+	kind?: Parameters<typeof sandboxTags>[0];
 }): Promise<{
 	providerSandboxId: string;
 	sandboxUrl: string;
@@ -407,7 +410,7 @@ export async function provisionSandbox(args: {
 	expiresAt: Date | null;
 	sessionId: string | null;
 }> {
-	const kind = args.kind ?? "workspace";
+	const kind = args.kind ?? SANDBOX_KINDS.workspace;
 	const workspaceDrive = args.claim.workspaceDrive;
 	const config = {
 		...credentials(),
@@ -1059,6 +1062,7 @@ export async function promoteSandboxToEnvironment(args: {
 	sourceSandbox: string;
 	goldenName: string;
 	organizationId: string;
+	environmentId: string;
 }): Promise<{
 	goldenName: string;
 	region: string;
@@ -1081,7 +1085,11 @@ export async function promoteSandboxToEnvironment(args: {
 		persistent: true,
 		snapshotExpiration: 0,
 		keepLastSnapshots: { count: 1 },
-		tags: environmentTags(args.organizationId),
+		tags: {
+			[SANDBOX_TAG_KEYS.kind]: SANDBOX_KINDS.environmentGolden,
+			[SANDBOX_TAG_KEYS.organizationId]: args.organizationId,
+			[SANDBOX_TAG_KEYS.environmentId]: args.environmentId,
+		},
 	});
 	await stripWorkspaceIdentity(golden);
 	const created = golden.currentSnapshotId;
@@ -1146,6 +1154,8 @@ export async function createBuildBox(args: {
 	source: BuildBoxSource;
 	networkPolicy: NetworkPolicy;
 	organizationId: string;
+	environmentId: string;
+	buildId: string;
 	sessionTimeoutMs: number;
 	templateDrive?: string;
 }): Promise<void> {
@@ -1158,7 +1168,12 @@ export async function createBuildBox(args: {
 		persistent: !args.templateDrive,
 		snapshotExpiration: 0,
 		keepLastSnapshots: { count: 1 },
-		tags: { kind: "environment", org: args.organizationId },
+		tags: {
+			[SANDBOX_TAG_KEYS.kind]: SANDBOX_KINDS.environmentBuild,
+			[SANDBOX_TAG_KEYS.organizationId]: args.organizationId,
+			[SANDBOX_TAG_KEYS.environmentId]: args.environmentId,
+			[SANDBOX_TAG_KEYS.buildId]: args.buildId,
+		},
 		resources: { vcpus: GOLDEN_BOX_VCPUS },
 	};
 	if (await getSandbox(args.name)) return;
@@ -1459,7 +1474,9 @@ export async function listActiveWorkspaceSandboxes(
 	})) {
 		const updatedAt = sandbox.statusUpdatedAt ?? sandbox.updatedAt;
 		if (updatedAt < oldestRunning) break;
-		if (sandbox.tags?.kind !== "workspace") continue;
+		if (sandbox.tags?.[SANDBOX_TAG_KEYS.kind] !== SANDBOX_KINDS.workspace) {
+			continue;
+		}
 		if (UNSETTLED_SANDBOX_STATUSES.has(sandbox.status) || updatedAt >= since) {
 			found.push({
 				name: sandbox.name,

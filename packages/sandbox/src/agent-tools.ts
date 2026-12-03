@@ -24,7 +24,9 @@ import { join } from "node:path";
 import {
 	SANDBOX_AGENT_TOOLS_DRIVE_PATTERN,
 	SANDBOX_ASSET_BASE_URL,
+	SANDBOX_KINDS,
 	SANDBOX_PATHS,
+	SANDBOX_TAG_KEYS,
 	sandboxAgentToolsDrive,
 } from "@superset/shared/sandbox/contract";
 import {
@@ -537,6 +539,7 @@ export function vercelDriveHost(credentials: VercelCredentials): DriveHost {
 				...credentials,
 				name: builderName(region),
 				region,
+				tags: { [SANDBOX_TAG_KEYS.kind]: SANDBOX_KINDS.internal },
 				persistent: false,
 				timeout: 5 * 60_000,
 				mounts: { [SANDBOX_PATHS.agents]: drive.snapshot() },
@@ -562,6 +565,7 @@ export function vercelDriveHost(credentials: VercelCredentials): DriveHost {
 				...credentials,
 				name: builderName(region),
 				region,
+				tags: { [SANDBOX_TAG_KEYS.kind]: SANDBOX_KINDS.internal },
 				persistent: false,
 				timeout: 20 * 60_000,
 				mounts: { [SANDBOX_PATHS.agents]: drive },
