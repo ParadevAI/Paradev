@@ -2,6 +2,7 @@
 
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { DEFAULT_LOCALE } from "@superset/i18n/locales";
 import { useFormat } from "@superset/i18n/react";
 import {
 	finiteSeatLimit,
@@ -11,9 +12,13 @@ import {
 	planForInterval,
 	seatPricePerMonth,
 } from "@superset/shared/billing";
+import { COMPANY } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
 import { Switch } from "@superset/ui/switch";
 import { cn } from "@superset/ui/utils";
+import { ArrowUpRight } from "lucide-react";
+import posthog from "posthog-js";
+import { env } from "@/env";
 
 const MEMBERS_UP_TO = msg({
 	message: "{count, plural, one {Up to # member} other {Up to # members}}",
@@ -50,16 +55,30 @@ export function PlanList({
 }: PlanListProps) {
 	const { t, i18n } = useLingui();
 	const { formatCurrency, formatNumber } = useFormat();
+	const pricingUrl = `${env.NEXT_PUBLIC_MARKETING_URL}${
+		i18n.locale === DEFAULT_LOCALE ? "" : `/${i18n.locale}`
+	}/pricing`;
 
 	return (
 		<div className="space-y-4">
 			<div>
-				<div className="text-sm font-medium">
-					{onFreePlan ? (
-						<Trans>Upgrade your plan</Trans>
-					) : (
-						<Trans>Change plan</Trans>
-					)}
+				<div className="flex items-baseline justify-between gap-4">
+					<div className="text-sm font-medium">
+						{onFreePlan ? (
+							<Trans>Upgrade your plan</Trans>
+						) : (
+							<Trans>Change plan</Trans>
+						)}
+					</div>
+					<a
+						href={pricingUrl}
+						target="_blank"
+						rel="noreferrer"
+						className="inline-flex shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
+					>
+						<Trans>Compare plans</Trans>
+						<ArrowUpRight className="size-3.5" aria-hidden />
+					</a>
 				</div>
 				<div className="mt-1 text-sm text-muted-foreground">
 					<Trans>
@@ -102,11 +121,13 @@ export function PlanList({
 							? formatNumber(family.advertisedGbHoursPerSeat)
 							: null;
 						const memberCap = finiteSeatLimit(family.maxSeats);
+						const isCurrentFamily = family.family === currentFamily;
 						const isCurrent =
-							family.family === currentFamily &&
+							isCurrentFamily &&
 							(subscriptionInterval === null ||
 								planForInterval(family, isYearly)?.interval ===
 									subscriptionInterval);
+						const changesInterval = isCurrentFamily && !isCurrent;
 						return (
 							<div
 								key={family.family}
@@ -141,13 +162,25 @@ export function PlanList({
 								{canChangePlan && (
 									<Button
 										size="sm"
-										className="shrink-0"
-										variant={isCurrent ? "secondary" : "default"}
+										className="min-w-32 shrink-0"
+										variant={
+											isCurrent
+												? "secondary"
+												: onFreePlan || changesInterval
+													? "default"
+													: "outline"
+										}
 										disabled={isCurrent || isBusy}
 										onClick={() => onSelect(family)}
 									>
 										{isCurrent ? (
 											<Trans>Current plan</Trans>
+										) : changesInterval ? (
+											isYearly ? (
+												<Trans>Change to Annual</Trans>
+											) : (
+												<Trans>Change to Monthly</Trans>
+											)
 										) : onFreePlan ? (
 											<Trans>Upgrade</Trans>
 										) : (
@@ -158,6 +191,36 @@ export function PlanList({
 							</div>
 						);
 					})}
+					<div className="flex items-center justify-between gap-4 p-4">
+						<div className="min-w-0">
+							<div className="text-sm font-medium">
+								<Trans>Enterprise</Trans>
+							</div>
+							<div className="mt-1 text-sm text-muted-foreground">
+								<Trans>Custom pricing</Trans>
+							</div>
+							<div className="text-sm text-muted-foreground">
+								<Trans>SAML SSO & SCIM provisioning</Trans>
+							</div>
+						</div>
+						<Button
+							asChild
+							size="sm"
+							variant="outline"
+							className="min-w-32 shrink-0"
+						>
+							<a
+								href={COMPANY.MAIL_TO}
+								onClick={() =>
+									posthog.capture("enterprise_trial_requested", {
+										source: "billing_plans",
+									})
+								}
+							>
+								<Trans>Contact sales</Trans>
+							</a>
+						</Button>
+					</div>
 				</div>
 			)}
 			{!canChangePlan && (
