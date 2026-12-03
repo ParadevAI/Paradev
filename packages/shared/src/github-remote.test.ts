@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { parseGitHubRemote, parseGitLabRemote, parseGitLabRemoteCandidate, parseRepositoryRemote } from "./github-remote";
+import {
+	parseGitHubRemote,
+	parseGitLabRemote,
+	parseGitLabRemoteCandidate,
+	parseProjectOriginRemote,
+	parseRepositoryRemote,
+} from "./github-remote";
 
 describe("parseGitHubRemote", () => {
 	test("accepts HTTPS remotes with userinfo and drops it from the URL", () => {
@@ -80,5 +86,19 @@ describe("repository remote parsing", () => {
 		expect(
 			parseRepositoryRemote("https://github.com/acme/example.git")?.provider,
 		).toBe("github");
+	});
+
+	test("parseProjectOriginRemote accepts self-hosted GitLab URLs from project metadata", () => {
+		expect(
+			parseProjectOriginRemote(
+				"https://git.smarkets.tech/smarkets/smarkets",
+			),
+		).toEqual({
+			provider: "gitlab",
+			host: "git.smarkets.tech",
+			owner: "smarkets",
+			name: "smarkets",
+			url: "https://git.smarkets.tech/smarkets/smarkets",
+		});
 	});
 });

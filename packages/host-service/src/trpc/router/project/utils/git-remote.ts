@@ -60,6 +60,28 @@ export async function getGitHubRemotes(
 	return parsed;
 }
 
+/**
+ * Parse remotes for project setup/import slug matching. Self-hosted GitLab
+ * remotes are included whenever they match the GitLab URL shape — glab auth is
+ * not required to confirm the folder matches a cloud-linked project.
+ */
+export async function getKnownRepositoryRemotes(
+	git: SimpleGit,
+): Promise<Map<string, ParsedRepositoryRemote>> {
+	const rawRemotes = await getAllRemoteUrls(git);
+	const parsed = new Map<string, ParsedRepositoryRemote>();
+
+	for (const [name, url] of rawRemotes) {
+		const result =
+			parseGitHubRemote(url) ?? parseGitLabRemoteCandidate(url);
+		if (result) {
+			parsed.set(name, result);
+		}
+	}
+
+	return parsed;
+}
+
 export async function getSupportedRemotes(
 	git: SimpleGit,
 	isConfiguredGitLabHost: (host: string) => Promise<boolean> = async () =>

@@ -92,3 +92,17 @@ export function parseRepositoryRemote(
 		parseGitLabRemote(remoteUrl, knownGitLabHosts)
 	);
 }
+
+/**
+ * Parse a repository URL supplied as project origin (cloud metadata or host
+ * fan-out). Unlike `parseRepositoryRemote`, self-hosted GitLab instances are
+ * accepted without a configured host allowlist — the control plane already
+ * linked the project to that URL.
+ */
+export function parseProjectOriginRemote(
+	remoteUrl: string,
+): ParsedRepositoryRemote | null {
+	return (
+		parseGitHubRemote(remoteUrl) ?? parseGitLabRemoteCandidate(remoteUrl)
+	);
+}

@@ -4,7 +4,10 @@ import { mkdirSync } from "node:fs";
 // walk.
 import { rm } from "node:fs/promises";
 import { dirname, join, resolve as resolvePath } from "node:path";
-import { parseRepositoryRemote } from "@superset/shared/github-remote";
+import {
+	parseProjectOriginRemote,
+	parseRepositoryRemote,
+} from "@superset/shared/github-remote";
 import { TRPCError } from "@trpc/server";
 import type { GitCredentialProvider } from "../../../../runtime/git";
 import { createUserSimpleGit } from "../../../../runtime/git/simple-git";
@@ -22,6 +25,7 @@ import {
 import {
 	findMatchingRemote,
 	getGitHubRemotes,
+	getKnownRepositoryRemotes,
 	getSupportedRemotes,
 	type ParsedGitHubRemote,
 	type ParsedRepositoryRemote,
@@ -432,11 +436,11 @@ export async function initLocalRepoInPlace(
 export async function resolveMatchingSlug(
 	repoPath: string,
 	expectedSlug: string,
-): Promise<ResolvedGitHubRepo> {
+): Promise<ResolvedRepo> {
 	validateDirectoryPath(repoPath, "Path");
 	const gitRoot = await revParseGitRoot(repoPath);
 	await ensureNotUnborn(gitRoot);
-	const remotes = await getGitHubRemotes(createUserSimpleGit(gitRoot));
+	const remotes = await getKnownRepositoryRemotes(createUserSimpleGit(gitRoot));
 	const remoteName = findMatchingRemote(remotes, expectedSlug);
 	if (!remoteName) {
 		const found = [...remotes.entries()]
@@ -570,7 +574,7 @@ export async function cloneRepoInto(
 	credentials?: GitCredentialProvider,
 	signal?: AbortSignal,
 ): Promise<ResolvedRepo> {
-	const parsedUrl = parseRepositoryRemote(repoCloneUrl);
+	const parsedUrl = parseProjectOriginRemote(repoCloneUrl);
 	const expectedSlug = parsedUrl
 		? `${parsedUrl.owner}/${parsedUrl.name}`
 		: null;
@@ -602,7 +606,7 @@ export async function cloneRepoInto(
 	}
 
 	try {
-		if (expectedSlug && parsedUrl?.provider === "github") {
+		if (expectedSlug && parsedUrl) {
 			return await resolveMatchingSlug(targetPath, expectedSlug);
 		}
 		return await adoptLocalRepo(targetPath);
