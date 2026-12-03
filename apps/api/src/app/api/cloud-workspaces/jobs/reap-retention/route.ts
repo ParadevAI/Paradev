@@ -1,28 +1,17 @@
 import * as Sentry from "@sentry/nextjs";
-import {
-	RETENTION_JOB_PATH,
-	reapCloudWorkspaceRetention,
-} from "@superset/trpc/cloud-workspace-retention";
-import { verifyQstashRequest } from "@/lib/verifyQstash";
+import { selectCloudWorkspaceRetention } from "@superset/trpc/cloud-workspace-retention";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-/**
- * Run by a QStash schedule every 6 hours. That schedule lives in the
- * Upstash console, not in this repo.
- */
-export async function POST(request: Request): Promise<Response> {
-	const body = await request.text();
-	const rejected = await verifyQstashRequest(request, body, RETENTION_JOB_PATH);
-	if (rejected) return rejected;
-
+/** Private: only the "cloud-workspace-cleanup" schedule in vercel.json invokes it. */
+export async function POST(): Promise<Response> {
 	const outcome = await Sentry.withMonitor(
 		"reap-retention",
-		() => reapCloudWorkspaceRetention(),
-		{ schedule: { type: "crontab", value: "0 */6 * * *" } },
+		() => selectCloudWorkspaceRetention(),
+		{ schedule: { type: "crontab", value: "*/15 * * * *" } },
 	);
 	// Turbopack builds do not wrap route handlers, so nothing else flushes the closing check-in.
-	await Sentry.flush(2_000).catch(() => false);
+	await Sentry.flush(2_000);
 	return Response.json({ ok: true, ...outcome });
 }

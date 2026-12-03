@@ -9,13 +9,13 @@ import * as reap from "./reap";
 import {
 	LEFTOVER_AGE_MS,
 	type RetentionDeps,
-	RUN_BUDGET_MS,
-	reapCloudWorkspaceRetention,
+	type RetentionItem,
+	reapRetentionItem,
+	selectCloudWorkspaceRetention,
 } from "./retention";
 import * as sandboxSleep from "./sandbox-sleep";
 import * as teardown from "./teardown";
 import {
-	BATCH,
 	retireWorkspace,
 	WAIT,
 	type WaitingWorkspace,
@@ -57,9 +57,10 @@ const drive = (name: string, createdAt = NOW - 60 * DAY) => ({
 const render = (where: Parameters<PgDialect["sqlToQuery"]>[0]) =>
 	new PgDialect().sqlToQuery(where);
 
-/** Every listed box is named by a row unless it is in `unnamed`. */
+/** Every listed box is named by a row unless it is in `unnamed`. `done` is what the select published. */
 function fakeDeps(more: Partial<RetentionDeps> = {}, unnamed: string[] = []) {
 	const done: string[] = [];
+	const deleted: string[] = [];
 	const lines: string[] = [];
 	const deps: RetentionDeps = {
 		boxesRunningNow: async () => [],
@@ -67,7 +68,7 @@ function fakeDeps(more: Partial<RetentionDeps> = {}, unnamed: string[] = []) {
 		listDrives: async () => [],
 		findPastWait: async () => [],
 		retireWorkspace: async (row) => {
-			done.push(row.id);
+			deleted.push(row.id);
 			return true;
 		},
 		namedDrives: async () => new Set<string>(),
@@ -75,12 +76,16 @@ function fakeDeps(more: Partial<RetentionDeps> = {}, unnamed: string[] = []) {
 			new Set(names.filter((name) => !unnamed.includes(name))),
 		recentReleases: async () => [CURRENT, PREVIOUS],
 		teardownBox: async (name) => {
-			done.push(name);
+			deleted.push(name);
 			return true;
 		},
 		deleteDrive: async (name) => {
-			done.push(name);
+			deleted.push(name);
 			return true;
+		},
+		publish: async (items) => {
+			done.push(...items.map((item) => item.name));
+			return 0;
 		},
 		log: (line) => {
 			lines.push(line);
@@ -91,13 +96,15 @@ function fakeDeps(more: Partial<RetentionDeps> = {}, unnamed: string[] = []) {
 		lines
 			.filter((line) => line.startsWith("[cleanup] {"))
 			.map((line) => JSON.parse(line.slice(10)));
-	return { deps, done, decisions };
+	return { deps, done, deleted, decisions };
 }
-const run = (deps: RetentionDeps, clock = () => NOW) =>
-	reapCloudWorkspaceRetention({ deps, clock });
+const run = (deps: RetentionDeps) =>
+	selectCloudWorkspaceRetention({ deps, clock: () => NOW });
+const reapItem = (item: RetentionItem, deps: RetentionDeps) =>
+	reapRetentionItem(item, { deps, clock: () => NOW });
 const counts = async (deps: RetentionDeps) => {
 	const result = await run(deps);
-	if (!("counts" in result)) throw new Error(JSON.stringify(result));
+	if (!result.counts) throw new Error(JSON.stringify(result));
 	return result.counts;
 };
 
@@ -111,15 +118,20 @@ stub(Sentry, {
 });
 
 describe("the cleanup job", () => {
-	test("runs only in production", async () => {
-		const { deps, done } = fakeDeps({ findPastWait: async () => [row(1)] });
+	test("outside production the select queues nothing and an item deletes nothing", async () => {
+		const { deps, done, deleted } = fakeDeps({
+			findPastWait: async () => [row(1)],
+		});
 		process.env.VERCEL_ENV = "preview";
 		try {
 			expect(await run(deps)).toEqual({ skipped: "not production" });
+			expect(
+				await reapItem({ rule: "box", name: "ws-old", reason: "" }, deps),
+			).toBe("not production");
 		} finally {
 			process.env.VERCEL_ENV = "production";
 		}
-		expect(done).toEqual([]);
+		expect([done, deleted]).toEqual([[], []]);
 	});
 
 	test("fails closed: a listing that fails, is empty, or lacks a box running now deletes nothing", async () => {
@@ -144,9 +156,9 @@ describe("the cleanup job", () => {
 		}
 	});
 
-	test("workspaces past their wait: retires each row one select finds past its wait, and logs why", async () => {
+	test("the select publishes one item per due workspace and deletes nothing; each item retires its row and logs why", async () => {
 		let listed: readonly string[] = [];
-		const { deps, done, decisions } = fakeDeps({
+		const { deps, done, deleted, decisions } = fakeDeps({
 			listSandboxes: async () => [box("ws-box2")],
 			findPastWait: async (_now, names) => {
 				listed = names;
@@ -155,77 +167,73 @@ describe("the cleanup job", () => {
 		});
 		expect((await counts(deps))["workspaces past their wait"]).toEqual({
 			kept: 0,
-			deleted: 2,
+			published: 2,
 		});
 		expect(listed).toEqual(["ws-box2"]);
-		expect(done).toEqual(["ws_1", "ws_2"]);
+		expect([done, deleted]).toEqual([["ws_1", "ws_2"], []]);
+		for (const [n, status] of [
+			[1, "asleep"],
+			[2, "archived"],
+		] as const) {
+			await reapItem(
+				{
+					rule: "workspace",
+					name: `ws_${n}`,
+					row: row(n, status),
+					reason: `${status} for more than ${WAIT[status].ms / DAY} days`,
+				},
+				deps,
+			);
+		}
+		expect(deleted).toEqual(["ws_1", "ws_2"]);
 		expect(decisions().map((d) => d.reason)).toEqual([
 			"asleep for more than 30 days",
 			"archived for more than 7 days",
 		]);
 	});
 
-	test("workspaces past their wait: a wake that lands first wins, and the row keeps its box", async () => {
-		const { deps } = fakeDeps({
-			findPastWait: async () => [row(1)],
+	test("an item that changed since the select is kept: a wake won the row, or a row names the box or drive now", async () => {
+		const { deps, deleted, decisions } = fakeDeps({
 			retireWorkspace: async () => false,
+			teardownBox: async () => false,
+			namedDrives: async () => new Set(["drive-ws-1"]),
 		});
-		expect((await counts(deps))["workspaces past their wait"]).toEqual({
-			kept: 1,
-			deleted: 0,
-		});
+		const item = { name: "ws_1", reason: "asleep for more than 30 days" };
+		expect(
+			await reapItem({ ...item, rule: "workspace", row: row(1) }, deps),
+		).toBe("kept");
+		expect(
+			await reapItem(
+				{ rule: "drive", name: "drive-ws-1", createdAt: 0, reason: "" },
+				deps,
+			),
+		).toBe("kept");
+		expect(
+			await reapItem({ rule: "box", name: "ws-box1", reason: "" }, deps),
+		).toBe("kept");
+		expect(deleted).toEqual([]);
+		expect(decisions().map((d) => d.action)).toEqual(["keep", "keep", "keep"]);
 	});
 
-	test("deletes 4 at a time, stops starting work when its time is up, and leaves the rest for the next run", async () => {
-		let time = NOW;
-		let inFlight = 0;
-		let most = 0;
-		const { deps, done } = fakeDeps({
-			findPastWait: async () => Array.from({ length: 6 }, (_, i) => row(i)),
-			retireWorkspace: async (row) => {
-				most = Math.max(most, ++inFlight);
-				await Promise.resolve();
-				inFlight--;
-				done.push(row.id);
-				time += RUN_BUDGET_MS;
-				return true;
-			},
-		});
-		await run(deps, () => time);
-		expect(most).toBe(4);
-		expect(done).toHaveLength(4);
-	});
-
-	test("acts on at most BATCH across all rules, with one line each and the run line", async () => {
-		const old = Array.from({ length: BATCH }, (_, i) => `ws-old${i}`);
-		const lines: string[] = [];
-		const { deps, done } = fakeDeps(
-			{
-				findPastWait: async () => old.map((_, i) => row(i)),
-				listSandboxes: async () => old.map((name) => box(name)),
-				log: (line) => lines.push(line),
-			},
-			old,
-		);
-		await run(deps);
-		expect([done.length, lines.length]).toEqual([BATCH, BATCH + 1]);
-	});
-
-	test("a delete that fails is reported and the rest go on; the next run retries it", async () => {
+	test("a failed item logs failed and is reported once", async () => {
 		reported.length = 0;
-		const { deps, done } = fakeDeps(
-			{
-				listSandboxes: async () => [box("ws-a"), box("ws-b")],
-				teardownBox: async (name) => {
-					if (name === "ws-a") throw new Error("vercel down");
-					done.push(name);
-					return true;
-				},
+		const { deps, decisions } = fakeDeps({
+			deleteDrive: async () => {
+				throw new Error("Vercel answered 500");
 			},
-			["ws-a", "ws-b"],
-		);
-		await run(deps);
-		expect(done).toEqual(["ws-b"]);
+		});
+		expect(
+			await reapItem(
+				{
+					rule: "drive",
+					name: "agent-tools-sfo1-aaaaaaaaaaaa",
+					createdAt: 0,
+					reason: "",
+				},
+				deps,
+			),
+		).toBe("failed");
+		expect(decisions().map((d) => d.action)).toEqual(["failed"]);
 		expect(reported).toHaveLength(1);
 	});
 
@@ -244,26 +252,15 @@ describe("the cleanup job", () => {
 		);
 		expect((await counts(deps))["boxes no live row names"]).toEqual({
 			kept: 2,
-			deleted: 2,
+			published: 2,
 		});
 		expect(done).toEqual(["ws-orphan", "env-of-archived-environment"]);
 	});
 
-	test("boxes: a box just retired is not torn down again", async () => {
-		const { deps, done } = fakeDeps(
-			{
-				listSandboxes: async () => [box("ws-box1")],
-				findPastWait: async () => [row(1)],
-			},
-			["ws-box1"],
-		);
-		await run(deps);
-		expect(done).toEqual(["ws_1"]);
-	});
-
-	test("drives: a workspace drive a row names is kept, and an unnamed one goes once it is 7 days old", async () => {
+	test("drives: a workspace drive a row names or a box holds is kept, and an unnamed one goes once it is 7 days old", async () => {
 		const { deps, done } = fakeDeps({
 			listDrives: async () => [
+				{ ...drive("drive-ws-held"), currentSandboxName: "ws-box1" },
 				drive("drive-ws-named"),
 				drive("drive-ws-young", NOW - DAY),
 				drive("drive-ws-orphan"),
@@ -271,8 +268,8 @@ describe("the cleanup job", () => {
 			namedDrives: async () => new Set(["drive-ws-named"]),
 		});
 		expect((await counts(deps)).drives).toEqual({
-			kept: 2,
-			deleted: 1,
+			kept: 3,
+			published: 1,
 		});
 		expect(done).toEqual(["drive-ws-orphan"]);
 	});
@@ -283,7 +280,7 @@ describe("the cleanup job", () => {
 		});
 		expect((await counts(deps)).drives).toEqual({
 			kept: 1,
-			deleted: 0,
+			published: 0,
 		});
 		expect(done).toEqual([]);
 	});
@@ -297,7 +294,7 @@ describe("the cleanup job", () => {
 			listDrives: async () => [drive(name, createdAt)],
 			...more,
 		});
-		expect((await counts(deps)).drives).toEqual({ kept: 1, deleted: 0 });
+		expect((await counts(deps)).drives).toEqual({ kept: 1, published: 0 });
 		expect(done).toEqual([]);
 	};
 
@@ -333,33 +330,12 @@ describe("the cleanup job", () => {
 		});
 		expect((await counts(deps)).drives).toEqual({
 			kept: 1,
-			deleted: 2,
+			published: 2,
 		});
 		expect(done).toEqual([
 			agentsDrive(PREVIOUS),
 			"agent-tools-sfo1-aaaaaaaaaaaa",
 		]);
-	});
-
-	test("agents drive: one a running box holds is refused by Vercel, reported, and the rest go on", async () => {
-		reported.length = 0;
-		const { deps, done } = fakeDeps({
-			listDrives: async () => [
-				drive("agent-tools-sfo1-aaaaaaaaaaaa"),
-				drive("agent-tools-iad1-aaaaaaaaaaaa"),
-			],
-			deleteDrive: async (name) => {
-				if (name.includes("sfo1")) throw new Error("drive is attached");
-				done.push(name);
-				return true;
-			},
-		});
-		expect((await counts(deps)).drives).toEqual({
-			kept: 0,
-			deleted: 1,
-		});
-		expect(done).toEqual(["agent-tools-iad1-aaaaaaaaaaaa"]);
-		expect(reported).toHaveLength(1);
 	});
 });
 
@@ -369,7 +345,9 @@ describe("retireWorkspace", () => {
 	const step = (name: string) => async () => {
 		steps.push(name);
 	};
+	let stillDue = [{ id: "ws_1" }];
 	stub(db, {
+		select: () => ({ from: () => ({ where: async () => stillDue }) }),
 		update: () => ({
 			set: (set: Record<string, unknown>) => ({
 				where: (where: unknown) => ({
@@ -432,6 +410,17 @@ describe("retireWorkspace", () => {
 			"files",
 			"delete ws-box1",
 		]);
+	});
+
+	test("archived: a row woken since it was selected keeps its boots, its billing and its box", async () => {
+		steps = [];
+		stillDue = [];
+		try {
+			expect(await retireWorkspace(row(1, "archived"), NOW)).toBe(false);
+		} finally {
+			stillDue = [{ id: "ws_1" }];
+		}
+		expect(steps).toEqual([]);
 	});
 
 	test("a workspace's drive is taken off its row in the retire write, and deleted with its box", async () => {
