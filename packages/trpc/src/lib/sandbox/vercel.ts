@@ -339,12 +339,48 @@ async function writeIdentity(
  * the last boot has to reach the next agent or terminal started there. The
  * login files hold placeholders only.
  */
-async function writeClaimFiles(
-	sandbox: Pick<Sandbox, "writeFiles">,
-	files: SandboxFile[] = [],
+export async function writeClaimFiles(
+	sandbox: Pick<Sandbox, "writeFiles" | "runCommand">,
+	claim: Pick<SandboxClaim, "files"> & { identity: ClaimIdentity },
+	serving: boolean,
 ): Promise<void> {
+	const files = claim.files ?? [];
 	if (files.length === 0) return;
-	await sandbox.writeFiles(files.map((file) => ({ ...file, mode: 0o644 })));
+	const overlay = claim.identity.SUPERSET_SANDBOX_OVERLAY === "1";
+	await sandbox.writeFiles(claimFileWrites(files, overlay));
+	if (!overlay || !serving) return;
+	const copied = await sandbox.runCommand({
+		cmd: "superset-overlay-root",
+		args: ["run", CLAIM_FILES_COMMAND],
+		sudo: true,
+	});
+	if (copied.exitCode !== 0) {
+		throw new Error(
+			`superset-claim-files exited ${copied.exitCode}: ${(await copied.stderr()).slice(0, 500)}`,
+		);
+	}
+}
+
+type ClaimIdentity = Pick<SandboxIdentity, "SUPERSET_SANDBOX_OVERLAY">;
+const CLAIM_FILES_COMMAND = "/usr/local/bin/superset-claim-files";
+const OVERLAY_SHARED_DIR = "/etc/superset/";
+
+/**
+ * Where each claim file is written. An overlay root shares `/etc/superset`
+ * with the box's own disk; any other file is staged there, and the box
+ * copies it into the overlay, where the upper would otherwise hide it.
+ */
+export function claimFileWrites(
+	files: SandboxFile[],
+	overlay: boolean,
+): (SandboxFile & { mode: number })[] {
+	return files.map((file) => ({
+		...file,
+		...(overlay && !file.path.startsWith(OVERLAY_SHARED_DIR)
+			? { path: `${SANDBOX_PATHS.claimStaging}${file.path}` }
+			: {}),
+		mode: 0o644,
+	}));
 }
 
 /**
@@ -438,7 +474,7 @@ export async function provisionSandbox(args: {
 		));
 	await Sentry.startSpan({ name: "start boot", op: "sandbox" }, async () => {
 		await writeIdentity(sandbox, args.claim.identity);
-		await writeClaimFiles(sandbox, args.claim.files);
+		await writeClaimFiles(sandbox, args.claim, false);
 		await runBoot(sandbox, args.claim.hostSecret);
 	});
 	return {
@@ -589,13 +625,13 @@ export async function applyClaimInPlace(args: {
 	claim: Pick<
 		SandboxClaim,
 		"networkPolicy" | "files" | "managedEnv" | "hostSecret"
-	>;
+	> & { identity: ClaimIdentity };
 }): Promise<"applied" | "not-running"> {
 	const sandbox = await getSandbox(args.providerSandboxId);
 	if (sandbox?.status !== "running") return "not-running";
 	try {
 		await sandbox.update({ networkPolicy: args.claim.networkPolicy });
-		await writeClaimFiles(sandbox.currentSession(), args.claim.files);
+		await writeClaimFiles(sandbox.currentSession(), args.claim, true);
 		await pushManagedEnv(
 			sandbox.domain(HOST_SERVICE_PORT),
 			args.claim.hostSecret,
@@ -835,7 +871,7 @@ export async function wakeSandbox(args: {
 							),
 						),
 					serving ? null : writeIdentity(sandbox, args.claim.identity),
-					writeClaimFiles(sandbox, args.claim.files),
+					writeClaimFiles(sandbox, args.claim, serving),
 				]),
 		);
 		if (!serving) {

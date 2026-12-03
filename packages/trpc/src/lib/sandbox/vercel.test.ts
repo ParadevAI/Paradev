@@ -34,6 +34,7 @@ import {
 	WAKE_READY_DEADLINE_MS,
 	waitForDriveDetached,
 	wakeSandbox,
+	writeClaimFiles,
 } from "./vercel";
 
 type ListOptions = NonNullable<Parameters<typeof Sandbox.list>[0]>;
@@ -297,7 +298,12 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 		expect(
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
-				claim: { networkPolicy: {}, managedEnv: {}, hostSecret: "s" },
+				claim: {
+					identity: {},
+					networkPolicy: {},
+					managedEnv: {},
+					hostSecret: "s",
+				},
 			}),
 		).toBe("not-running");
 		expect(await topUpSandboxSession("ws-box")).toBeNull();
@@ -310,7 +316,12 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 		expect(
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
-				claim: { networkPolicy: {}, managedEnv: {}, hostSecret: "s" },
+				claim: {
+					identity: {},
+					networkPolicy: {},
+					managedEnv: {},
+					hostSecret: "s",
+				},
 			}),
 		).toBe("not-running");
 		expect(fake.box).toMatchObject({ live: "stopped", resumes: [] });
@@ -332,6 +343,7 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
 				claim: {
+					identity: {},
 					networkPolicy: {},
 					files: [{ path: "/a", content: "" }],
 					managedEnv: {},
@@ -340,6 +352,78 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			}),
 		).toBe("not-running");
 		expect(fake.box).toMatchObject({ live: "stopped", resumes: [] });
+	});
+});
+
+describe("claim files", () => {
+	const files = [
+		{ path: "/home/ubuntu/.codex/auth.json", content: "{}" },
+		{ path: "/etc/codex/config.toml", content: "" },
+		{ path: "/etc/superset/environment.toml", content: "x = 1" },
+	];
+	function recordingBox() {
+		const calls: { writes: unknown[]; commands: unknown[] } = {
+			writes: [],
+			commands: [],
+		};
+		const box = {
+			writeFiles: async (written: unknown[]) => {
+				calls.writes.push(...written);
+			},
+			runCommand: async (command: unknown) => {
+				calls.commands.push(command);
+				return { exitCode: 0, stderr: async () => "" };
+			},
+		} as unknown as Parameters<typeof writeClaimFiles>[0];
+		return { box, calls };
+	}
+
+	test("a box without an overlay root gets every file at its own path, as before", async () => {
+		const { box, calls } = recordingBox();
+		await writeClaimFiles(box, { identity: {}, files }, true);
+		expect(calls.writes).toEqual(
+			files.map((file) => ({ ...file, mode: 0o644 })),
+		);
+		expect(calls.commands).toEqual([]);
+	});
+
+	test("before boot, an overlay box gets its files staged and no copy: the boot copies them in", async () => {
+		const { box, calls } = recordingBox();
+		await writeClaimFiles(
+			box,
+			{ identity: { SUPERSET_SANDBOX_OVERLAY: "1" }, files },
+			false,
+		);
+		expect(calls.writes).toEqual([
+			{
+				path: "/etc/superset/claim/home/ubuntu/.codex/auth.json",
+				content: "{}",
+				mode: 0o644,
+			},
+			{
+				path: "/etc/superset/claim/etc/codex/config.toml",
+				content: "",
+				mode: 0o644,
+			},
+			{ path: "/etc/superset/environment.toml", content: "x = 1", mode: 0o644 },
+		]);
+		expect(calls.commands).toEqual([]);
+	});
+
+	test("a claim re-applied to a serving overlay box is copied into the overlay", async () => {
+		const { box, calls } = recordingBox();
+		await writeClaimFiles(
+			box,
+			{ identity: { SUPERSET_SANDBOX_OVERLAY: "1" }, files },
+			true,
+		);
+		expect(calls.commands).toEqual([
+			{
+				cmd: "superset-overlay-root",
+				args: ["run", "/usr/local/bin/superset-claim-files"],
+				sudo: true,
+			},
+		]);
 	});
 });
 
