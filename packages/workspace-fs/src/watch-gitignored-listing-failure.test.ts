@@ -83,4 +83,61 @@ describe("a failed gitignored-dir listing", () => {
 		expect(run.isPruned("node_modules/a.js")).toBe(false);
 		expect(run.isPruned("vendor/a.js")).toBe(true);
 	});
+
+	it("keeps retrying when a retry fires during root recovery", async () => {
+		const rootPath = await fs.realpath(
+			await fs.mkdtemp(path.join(os.tmpdir(), "watch-listing-recovery-")),
+		);
+		tempRoots.push(rootPath);
+		const attaches: string[][] = [];
+		let deleteRoot: () => void = () => {};
+		let recovered = false;
+		let resolveReleased: () => void = () => {};
+		const released = new Promise<void>((resolve) => {
+			resolveReleased = resolve;
+		});
+		const backend: NativeWatchBackend = {
+			name: "fake",
+			watchesEachEntry: true,
+			subscribe: async (request) => {
+				attaches.push(request.ignore);
+				if (attaches.length === 1) {
+					deleteRoot = () =>
+						request.onEvents([{ type: "delete", path: rootPath }]);
+				} else if (attaches.length === 2) {
+					recovered = true;
+					const probe = path.join(rootPath, ".superset-watcher-probe-x");
+					setTimeout(
+						() => request.onEvents([{ type: "create", path: probe }]),
+						20,
+					);
+				} else {
+					resolveReleased();
+				}
+				return { unsubscribe: async () => {} };
+			},
+		};
+		const manager = new FsWatcherManager({
+			backend,
+			useDefaultIgnores: false,
+			debounceMs: 1,
+			recoveryPollMs: 1,
+			gitIgnoredRetryInitialMs: 1,
+			gitIgnoredRetryMaxMs: 1,
+			listGitIgnoredDirs: async () => {
+				if (!recovered) throw new Error("git ls-files timed out");
+				return ["vendor"];
+			},
+			findNestedRepoRoots: async () => ({ roots: [], truncated: false }),
+		});
+		managers.push(manager);
+		await manager.subscribe({ absolutePath: rootPath }, () => {});
+		deleteRoot();
+
+		await released;
+
+		expect(attaches[1]).toContain("**/node_modules/**");
+		expect(attaches[2]).toContain("vendor/**");
+		expect(attaches[2]).not.toContain("**/node_modules/**");
+	});
 });
