@@ -43,8 +43,12 @@ export const SANDBOX_PATHS = {
 	workspaceDrive: "/mnt/superset-drive",
 	/** One line on the workspace drive: the id of the workspace it belongs to. */
 	workspaceDriveOwner: "/mnt/superset-drive/owner",
-	/** On an overlay root, claim files outside `/etc/superset` wait here on the lower until the box copies them in. */
+	/** On an overlay root, the one directory of the box's own disk shared into the overlay. */
+	overlayShared: "/etc/superset",
+	/** On an overlay root, claim files outside `overlayShared` wait here on the lower until the box copies them in. */
 	claimStaging: "/etc/superset/claim",
+	overlayRootCommand: "/usr/local/bin/superset-overlay-root",
+	claimFilesCommand: "/usr/local/bin/superset-claim-files",
 } as const;
 
 /**
@@ -264,7 +268,10 @@ export function renderContractShell(): string {
 		SUPERSET_AGENTS_DIR: SANDBOX_PATHS.agents,
 		SUPERSET_WORKSPACE_DRIVE_DIR: SANDBOX_PATHS.workspaceDrive,
 		SUPERSET_WORKSPACE_DRIVE_OWNER: SANDBOX_PATHS.workspaceDriveOwner,
+		SUPERSET_OVERLAY_SHARED_DIR: SANDBOX_PATHS.overlayShared,
 		SUPERSET_CLAIM_STAGING_DIR: SANDBOX_PATHS.claimStaging,
+		SUPERSET_OVERLAY_ROOT_COMMAND: SANDBOX_PATHS.overlayRootCommand,
+		SUPERSET_CLAIM_FILES_COMMAND: SANDBOX_PATHS.claimFilesCommand,
 		SUPERSET_HOST_SERVICE_PORT: SANDBOX_PORTS.hostService,
 		SUPERSET_DESKTOP_PORT: SANDBOX_PORTS.desktop,
 		SUPERSET_VNC_PORT: SANDBOX_PORTS.vnc,

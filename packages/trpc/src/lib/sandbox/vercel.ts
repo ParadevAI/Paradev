@@ -355,6 +355,7 @@ export async function writeClaimFiles(
 	sandbox: Pick<Sandbox, "writeFiles" | "runCommand">,
 	claim: Pick<SandboxClaim, "files"> & { identity: ClaimIdentity },
 	serving: boolean,
+	providerSandboxId: string,
 ): Promise<void> {
 	const files = claim.files ?? [];
 	if (files.length === 0) return;
@@ -362,20 +363,37 @@ export async function writeClaimFiles(
 	await sandbox.writeFiles(claimFileWrites(files, overlay));
 	if (!overlay || !serving) return;
 	const copied = await sandbox.runCommand({
-		cmd: "superset-overlay-root",
-		args: ["run", CLAIM_FILES_COMMAND],
+		cmd: SANDBOX_PATHS.overlayRootCommand,
+		args: ["run", SANDBOX_PATHS.claimFilesCommand],
 		sudo: true,
 	});
 	if (copied.exitCode !== 0) {
-		throw new Error(
-			`superset-claim-files exited ${copied.exitCode}: ${(await copied.stderr()).slice(0, 500)}`,
+		claimFilesNotCopied(
+			providerSandboxId,
+			`exited ${copied.exitCode}: ${(await copied.stderr()).slice(0, 500)}`,
 		);
 	}
 }
 
+/** The box keeps serving on the sign-in files it had; a failed copy never fails a wake. */
+function claimFilesNotCopied(providerSandboxId: string, detail: string): void {
+	Sentry.captureMessage("overlay claim files did not reach the overlay", {
+		level: "error",
+		tags: { "sandbox.box": providerSandboxId },
+		extra: { detail },
+	});
+}
+
+export function reportBootClaim(
+	providerSandboxId: string,
+	answer: HostAnswer,
+): void {
+	if (answer.stamps.some((stamp) => stamp.phase === "overlay.claim.failed")) {
+		claimFilesNotCopied(providerSandboxId, "at boot");
+	}
+}
+
 type ClaimIdentity = Pick<SandboxIdentity, "SUPERSET_SANDBOX_OVERLAY">;
-const CLAIM_FILES_COMMAND = "/usr/local/bin/superset-claim-files";
-const OVERLAY_SHARED_DIR = "/etc/superset/";
 
 /**
  * Where each claim file is written. An overlay root shares `/etc/superset`
@@ -388,7 +406,7 @@ export function claimFileWrites(
 ): (SandboxFile & { mode: number })[] {
 	return files.map((file) => ({
 		...file,
-		...(overlay && !file.path.startsWith(OVERLAY_SHARED_DIR)
+		...(overlay && !file.path.startsWith(`${SANDBOX_PATHS.overlayShared}/`)
 			? { path: `${SANDBOX_PATHS.claimStaging}${file.path}` }
 			: {}),
 		mode: 0o644,
@@ -486,7 +504,7 @@ export async function provisionSandbox(args: {
 		));
 	await Sentry.startSpan({ name: "start boot", op: "sandbox" }, async () => {
 		await writeIdentity(sandbox, args.claim.identity);
-		await writeClaimFiles(sandbox, args.claim, false);
+		await writeClaimFiles(sandbox, args.claim, false, args.name);
 		await runBoot(sandbox, args.claim.hostSecret);
 	});
 	return {
@@ -596,6 +614,7 @@ export async function settleSandbox(args: {
 			await readBoxBootStamps(args.providerSandboxId).catch(() => null),
 		);
 	}
+	reportBootClaim(args.providerSandboxId, answer);
 	await pushManagedEnv(
 		args.hostTarget,
 		args.claim.hostSecret,
@@ -643,7 +662,12 @@ export async function applyClaimInPlace(args: {
 	if (sandbox?.status !== "running") return "not-running";
 	try {
 		await sandbox.update({ networkPolicy: args.claim.networkPolicy });
-		await writeClaimFiles(sandbox.currentSession(), args.claim, true);
+		await writeClaimFiles(
+			sandbox.currentSession(),
+			args.claim,
+			true,
+			args.providerSandboxId,
+		);
 		await pushManagedEnv(
 			sandbox.domain(HOST_SERVICE_PORT),
 			args.claim.hostSecret,
@@ -887,7 +911,7 @@ export async function wakeSandbox(args: {
 							),
 						),
 					serving ? null : writeIdentity(sandbox, args.claim.identity),
-					writeClaimFiles(sandbox, args.claim, serving),
+					writeClaimFiles(sandbox, args.claim, serving, args.providerSandboxId),
 				]),
 		);
 		if (!serving) {
@@ -925,6 +949,7 @@ export async function wakeSandbox(args: {
 					});
 					throw new CloudWorkspaceNotStartedError();
 				}
+				if (!serving) reportBootClaim(args.providerSandboxId, ready);
 				await pushManagedEnv(
 					hostTarget,
 					args.claim.hostSecret,
@@ -974,6 +999,7 @@ const INHERITED_IDENTITY = [
 	`${SANDBOX_PATHS.workspace}/.env`,
 	CODEX_AUTH_PATH,
 	CODEX_SYSTEM_CONFIG_PATH,
+	SANDBOX_PATHS.claimStaging,
 ];
 
 /** Removes what a box wrote for the workspace it was, so a fork starts clean. */
