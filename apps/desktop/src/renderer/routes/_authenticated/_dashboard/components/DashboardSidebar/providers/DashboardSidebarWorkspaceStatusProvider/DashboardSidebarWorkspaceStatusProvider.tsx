@@ -141,6 +141,14 @@ interface WorkspaceStatusTarget {
 	hostUrl: string | null;
 }
 
+const BINDING_QUERY_PROPS: "data"[] = ["data"];
+
+function combineBindingRows(
+	results: { data?: TerminalAgentBinding[] }[],
+): (TerminalAgentBinding[] | undefined)[] {
+	return results.map((result) => result.data);
+}
+
 function mapsShallowEqual<Value>(
 	left: ReadonlyMap<string, Value>,
 	right: ReadonlyMap<string, Value>,
@@ -263,8 +271,9 @@ export function DashboardSidebarWorkspaceStatusProvider({
 				query.state.data?.some((binding) => binding.subagents?.length)
 					? 60_000
 					: false,
+			notifyOnChangeProps: BINDING_QUERY_PROPS,
 		})),
-		combine: (results) => results.map((result) => result.data),
+		combine: combineBindingRows,
 	});
 
 	// One lifecycle subscription pass for the whole sidebar (the per-row
