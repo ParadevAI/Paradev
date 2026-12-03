@@ -46,6 +46,16 @@ describe("SpinningIcon", () => {
 		expect(reactIcons.svg).toContain('height="1em" width="1em"');
 	});
 
+	test("a lone height keeps the icon's own width", () => {
+		const { span, svg } = render(
+			<SpinningIcon icon={LoaderCircle} className="h-4 animate-spin" />,
+		);
+		expect(span).toContain('class="block shrink-0 w-fit h-4 animate-spin"');
+		expect(svg).toMatch(/class="[^"]*h-full"/);
+		expect(svg).not.toContain("w-full");
+		expect(svg).toContain('width="24"');
+	});
+
 	test("a labelled spinner is an image with that name and hides its svg", () => {
 		const { span, svg } = render(
 			<SpinningIcon icon={LuLoaderCircle} aria-label="Loading" />,
