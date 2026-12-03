@@ -1966,6 +1966,9 @@ msgstr "Ветка в #{0}"
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Уникальный идентификатор организации (генерируется из названия)"
 
+msgid "A workspace with an overlay root cannot become an environment"
+msgstr "Рабочая область с корнем overlay не может стать окружением"
+
 msgid "Aa"
 msgstr "Aa"
 

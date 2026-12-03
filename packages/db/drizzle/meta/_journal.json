@@ -1478,6 +1478,13 @@
       "when": 1796267284496,
       "tag": "0210_environment_image_golden",
       "breakpoints": true
+    },
+    {
+      "idx": 211,
+      "version": "7",
+      "when": 1796269136234,
+      "tag": "0211_cloud_workspace_golden",
+      "breakpoints": true
     }
   ]
 }

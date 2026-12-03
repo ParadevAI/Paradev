@@ -34,6 +34,7 @@ import { githubUserConnectionFor, githubUserTokenFor } from "../github-user";
 import { sandboxHostSecretFor } from "./access";
 import { agentSignInKinds } from "./agent-sign-in-kinds";
 import { deriveSandboxCredentials, gitAuthorFor } from "./credentials";
+import { goldenBundleSha } from "./environment-build/store";
 import {
 	allowedPlugins,
 	creatorPlugins,
@@ -79,7 +80,10 @@ export async function buildSandboxClaim(args: {
 	/** When the first token in the rules expires; null when none does. */
 	rulesExpireAt: Date | null;
 }> {
-	const [environment, signIns, boxLogs] = await Promise.all([
+	const { goldenRef, goldenSnapshotId } = args.row;
+	const golden =
+		goldenRef && goldenSnapshotId ? { goldenRef, goldenSnapshotId } : null;
+	const [environment, signIns, boxLogs, bundleSha] = await Promise.all([
 		resolveEnvironment(args.row.environmentId, args.row.organizationId),
 		args.row.createdByUserId
 			? resolveAgentSignIns({ userId: args.row.createdByUserId })
@@ -91,6 +95,7 @@ export async function buildSandboxClaim(args: {
 					args.row.organizationId,
 				)
 			: false,
+		golden ? goldenBundleSha(golden.goldenRef) : null,
 	]);
 	if (!environment) throw new Error("Environment not found");
 	const checkouts = await workspaceRepositories({
@@ -148,7 +153,8 @@ export async function buildSandboxClaim(args: {
 		SUPERSET_SANDBOX_PLUGINS: JSON.stringify(plugins),
 		SUPERSET_SANDBOX_IMAGE_TAG: environment.sourceRef,
 		SUPERSET_SANDBOX_PROVIDER: args.row.provider,
-		SUPERSET_BUNDLE_SHA: environment.bundleSha,
+		SUPERSET_BUNDLE_SHA: bundleSha ?? environment.bundleSha,
+		...(golden ? { SUPERSET_SANDBOX_OVERLAY: "1" as const } : {}),
 		...(env.SENTRY_DSN_SANDBOX
 			? {
 					HOST_SERVICE_SENTRY_DSN: env.SENTRY_DSN_SANDBOX,
@@ -193,8 +199,8 @@ export async function buildSandboxClaim(args: {
 			vcpus: await boxVcpus(args.row),
 		},
 		environment: {
-			sourceKind: environment.sourceKind,
-			sourceRef: environment.sourceRef,
+			sourceKind: golden ? "snapshot" : environment.sourceKind,
+			sourceRef: golden?.goldenSnapshotId ?? environment.sourceRef,
 			region: environment.region,
 		},
 		repositories,

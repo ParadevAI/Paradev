@@ -1966,6 +1966,9 @@ msgstr "Un hilo en #{0}"
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Un identificador único para la organización (generado a partir del nombre)"
 
+msgid "A workspace with an overlay root cannot become an environment"
+msgstr "Un espacio de trabajo con raíz overlay no puede convertirse en un entorno"
+
 msgid "Aa"
 msgstr "Aa"
 

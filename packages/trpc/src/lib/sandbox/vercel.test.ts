@@ -31,6 +31,7 @@ import {
 	SandboxUnavailableError,
 	SESSION_TIMEOUT_MS,
 	sandboxExists,
+	stopAndSnapshot,
 	stopSandbox,
 	topUpSandboxSession,
 	WAKE_READY_DEADLINE_MS,
@@ -514,7 +515,13 @@ describe("only production deletes, except a box the caller made", () => {
 
 describe("provisionSandbox", () => {
 	let created:
-		| { snapshotExpiration?: number; mounts?: Record<string, unknown> }
+		| {
+				snapshotExpiration?: number;
+				mounts?: Record<string, unknown>;
+				image?: string;
+				source?: unknown;
+				persistent?: boolean;
+		  }
 		| undefined;
 	const drives: unknown[] = [];
 	stub(Sandbox, {
@@ -567,6 +574,54 @@ describe("provisionSandbox", () => {
 			drive: "drive-ws-new",
 			mode: "read-write",
 		});
+	});
+
+	test("an overlay workspace starts from its golden's snapshot on a box that is not persistent", async () => {
+		const provision = provisionSandbox({
+			name: "ws-new",
+			environment: {
+				sourceKind: "snapshot",
+				sourceRef: "snap_golden",
+				region: "sfo1",
+			},
+			claim: {
+				identity: { SUPERSET_BUNDLE_SHA: "a".repeat(64) },
+				hostSecret: "secret",
+				networkPolicy: "allow-all",
+				vcpus: 2,
+			} as unknown as SandboxClaim,
+		});
+		await expect(provision).rejects.toThrow("created");
+		expect(created).toMatchObject({
+			source: { type: "snapshot", snapshotId: "snap_golden" },
+			persistent: false,
+		});
+		expect(created?.image).toBeUndefined();
+	});
+});
+
+describe("stopAndSnapshot on a box that is not persistent", () => {
+	const stops: string[] = [];
+	let reads = 0;
+	stub(Sandbox, {
+		get: async () => {
+			reads += 1;
+			return {
+				status: "running",
+				persistent: false,
+				currentSnapshotId: "snap_golden",
+				currentSession: () => ({ sessionId: "sess_A" }),
+				stop: async () => {
+					stops.push("stop");
+				},
+			};
+		},
+	});
+
+	test("stops it and waits for no snapshot", async () => {
+		expect(await stopAndSnapshot("ws-box")).toEqual({ sessionId: "sess_A" });
+		expect(stops).toEqual(["stop"]);
+		expect(reads).toBe(1);
 	});
 });
 

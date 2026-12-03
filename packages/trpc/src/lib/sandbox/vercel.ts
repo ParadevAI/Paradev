@@ -149,6 +149,7 @@ type NonResumingSandbox = Pick<
 	| "vcpus"
 	| "expiresAt"
 	| "currentSnapshotId"
+	| "persistent"
 	| "domain"
 	| "currentSession"
 	| "update"
@@ -179,7 +180,8 @@ const getSandbox: (name: string) => Promise<NonResumingSandbox | null> =
 	getSandboxToWake;
 
 export interface SandboxEnvironment {
-	sourceKind: "image" | "fork";
+	/** `snapshot`: an overlay workspace's golden, which every boot starts from again. */
+	sourceKind: "image" | "fork" | "snapshot";
 	sourceRef: string;
 	region: string;
 }
@@ -470,7 +472,9 @@ export async function provisionSandbox(args: {
 		(await Sentry.startSpan(
 			{
 				name:
-					args.environment.sourceKind === "fork" ? "fork" : "create from image",
+					args.environment.sourceKind === "fork"
+						? "fork"
+						: `create from ${args.environment.sourceKind}`,
 				op: "sandbox.provider",
 				attributes: {
 					"sandbox.name": args.name,
@@ -492,7 +496,15 @@ export async function provisionSandbox(args: {
 					: Sandbox.create({
 							...config,
 							mounts,
-							image: args.environment.sourceRef,
+							...(args.environment.sourceKind === "snapshot"
+								? {
+										source: {
+											type: "snapshot" as const,
+											snapshotId: args.environment.sourceRef,
+										},
+										persistent: false,
+									}
+								: { image: args.environment.sourceRef }),
 							region: args.environment.region as SandboxRegion,
 							resources: { vcpus: args.claim.vcpus },
 						}),
@@ -1014,7 +1026,7 @@ export async function stopAndSnapshot(
 	const before = sandbox.currentSnapshotId;
 	const sessionId = sessionIdOf(sandbox);
 	await sandbox.stop();
-	await waitForStopSnapshot(name, before);
+	if (sandbox.persistent) await waitForStopSnapshot(name, before);
 	return { sessionId };
 }
 

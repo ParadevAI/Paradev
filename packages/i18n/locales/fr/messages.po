@@ -1966,6 +1966,9 @@ msgstr "Un fil dans #{0}"
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Un identifiant unique pour votre organisation (généré automatiquement à partir du nom)"
 
+msgid "A workspace with an overlay root cannot become an environment"
+msgstr "Un espace de travail avec une racine overlay ne peut pas devenir un environnement"
+
 msgid "Aa"
 msgstr "Aa"
 

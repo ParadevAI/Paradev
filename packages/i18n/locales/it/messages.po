@@ -1966,6 +1966,9 @@ msgstr "Un thread in #{0}"
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Un identificatore univoco per la tua organizzazione (generato automaticamente dal nome)"
 
+msgid "A workspace with an overlay root cannot become an environment"
+msgstr "Un workspace con root overlay non può diventare un ambiente"
+
 msgid "Aa"
 msgstr "Aa"
 

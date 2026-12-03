@@ -1966,6 +1966,9 @@ msgstr "#{0} のスレッド"
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "組織の一意の識別子(名前から自動生成)"
 
+msgid "A workspace with an overlay root cannot become an environment"
+msgstr "オーバーレイルートのワークスペースは環境にできません"
+
 msgid "Aa"
 msgstr "Aa"
 

@@ -310,6 +310,13 @@ async function loadPromotable(
 			i18nKey: "serverError.environment.workspaceNotReady",
 		});
 	}
+	if (workspace.goldenSnapshotId) {
+		throw userError({
+			code: "PRECONDITION_FAILED",
+			message: "A workspace with an overlay root cannot become an environment",
+			i18nKey: "serverError.environment.overlayWorkspace",
+		});
+	}
 	const source = await db.query.environments.findFirst({
 		where: eq(environments.id, workspace.environmentId),
 	});

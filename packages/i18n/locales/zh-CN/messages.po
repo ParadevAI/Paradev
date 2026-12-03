@@ -1966,6 +1966,9 @@ msgstr "#{0} 中的一个话题"
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "组织的唯一标识符（根据名称自动生成）"
 
+msgid "A workspace with an overlay root cannot become an environment"
+msgstr "使用 overlay 根目录的工作区不能成为环境"
+
 msgid "Aa"
 msgstr "Aa"
 

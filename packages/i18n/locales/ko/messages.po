@@ -1966,6 +1966,9 @@ msgstr "#{0}의 스레드"
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "조직의 고유 식별자 (이름에서 자동 생성)"
 
+msgid "A workspace with an overlay root cannot become an environment"
+msgstr "오버레이 루트가 있는 워크스페이스는 환경이 될 수 없습니다"
+
 msgid "Aa"
 msgstr "Aa"
 

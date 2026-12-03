@@ -1966,6 +1966,9 @@ msgstr "Wątek w #{0}"
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Unikalny identyfikator organizacji (generowany automatycznie z nazwy)"
 
+msgid "A workspace with an overlay root cannot become an environment"
+msgstr "Obszar roboczy z korzeniem overlay nie może stać się środowiskiem"
+
 msgid "Aa"
 msgstr "Aa"
 

@@ -59,8 +59,10 @@ stub(integration, {
 		}
 	},
 });
+let workspaceGolden: string | null = null;
 stub(access, {
 	loadVisibleWorkspace: async () => ({
+		goldenSnapshotId: workspaceGolden,
 		id: WORKSPACE_ID,
 		organizationId: ORGANIZATION_ID,
 		environmentId: ENVIRONMENT_ID,
@@ -245,6 +247,17 @@ describe("environment.promote onto an environment", () => {
 				environmentId: ENVIRONMENT_ID,
 			}),
 		).rejects.toMatchObject({ code: "FORBIDDEN" });
+		expect(written).toEqual([]);
+	});
+});
+
+describe("environment.promote of an overlay workspace", () => {
+	test("is refused: its root disk is the golden, not the user's work", async () => {
+		workspaceGolden = "snap_golden";
+		await expect(
+			caller.environment.promote({ cloudWorkspaceId: WORKSPACE_ID, name: "x" }),
+		).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+		workspaceGolden = null;
 		expect(written).toEqual([]);
 	});
 });

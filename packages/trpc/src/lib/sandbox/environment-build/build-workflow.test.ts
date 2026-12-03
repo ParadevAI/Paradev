@@ -177,6 +177,7 @@ stub(store, {
 		return true;
 	},
 	undeletedGoldens: async () => goldens,
+	pinnedGoldenRefs: async () => new Set<string>(),
 	markGoldenDeleted: async (id: string) => {
 		goldensDeleted.push(id);
 	},

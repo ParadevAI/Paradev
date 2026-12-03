@@ -1960,6 +1960,9 @@ msgstr "Тред у #{0}"
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Унікальний ідентифікатор вашої організації (створюється автоматично з назви)"
 
+msgid "A workspace with an overlay root cannot become an environment"
+msgstr "Робочий простір із коренем overlay не може стати середовищем"
+
 msgid "Aa"
 msgstr "Aa"
 

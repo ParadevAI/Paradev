@@ -1,5 +1,6 @@
 import { db, dbWs } from "@superset/db/client";
 import {
+	cloudWorkspaces,
 	environmentBuilds,
 	environmentRepositories,
 	environments,
@@ -353,6 +354,34 @@ export async function undeletedGoldens(
 	return rows.flatMap((row) =>
 		row.goldenRef ? [{ id: row.id, goldenRef: row.goldenRef }] : [],
 	);
+}
+
+/** The bundle an overlay workspace's golden was built on; every boot runs it. */
+export async function goldenBundleSha(goldenRef: string): Promise<string> {
+	const [row] = await db
+		.select({ bundleSha: environmentBuilds.bundleSha })
+		.from(environmentBuilds)
+		.where(eq(environmentBuilds.goldenRef, goldenRef))
+		.limit(1);
+	if (!row?.bundleSha) throw new Error(`Golden ${goldenRef} has no bundle`);
+	return row.bundleSha;
+}
+
+/** Goldens an overlay workspace that is not archived starts from. */
+export async function pinnedGoldenRefs(
+	environmentId: string,
+): Promise<Set<string>> {
+	const rows = await db
+		.selectDistinct({ goldenRef: cloudWorkspaces.goldenRef })
+		.from(cloudWorkspaces)
+		.where(
+			and(
+				eq(cloudWorkspaces.environmentId, environmentId),
+				isNotNull(cloudWorkspaces.goldenRef),
+				ne(cloudWorkspaces.status, "archived"),
+			),
+		);
+	return new Set(rows.flatMap((row) => (row.goldenRef ? [row.goldenRef] : [])));
 }
 
 export async function markGoldenDeleted(buildId: string): Promise<void> {

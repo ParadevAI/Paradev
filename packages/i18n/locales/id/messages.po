@@ -1966,6 +1966,9 @@ msgstr "Utas di #{0}"
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Pengenal unik untuk organisasi Anda (dibuat otomatis dari nama)"
 
+msgid "A workspace with an overlay root cannot become an environment"
+msgstr "Workspace dengan root overlay tidak dapat menjadi environment"
+
 msgid "Aa"
 msgstr "Aa"
 

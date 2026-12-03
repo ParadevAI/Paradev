@@ -521,6 +521,13 @@ export const serverErrorMessages: Record<
 					"An environment's repositories can't change. Create a new environment for other repositories.",
 			}),
 		),
+	"serverError.environment.overlayWorkspace": () =>
+		i18n._(
+			msg({
+				message:
+					"A workspace with an overlay root cannot become an environment",
+			}),
+		),
 	"serverError.environment.couldNotRecord": () =>
 		i18n._(
 			msg({

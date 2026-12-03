@@ -1143,6 +1143,9 @@ export const cloudWorkspaces = pgTable(
 		failedAt: timestamp("failed_at", { withTimezone: true }),
 		/** The workspace's own read-write drive; null on a workspace without one. */
 		workspaceDrive: text("drive_name"),
+		/** The golden an overlay workspace starts from on every boot; null on every other workspace. */
+		goldenRef: text("golden_ref"),
+		goldenSnapshotId: text("golden_snapshot_id"),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),

@@ -1,6 +1,6 @@
 import { deleteSandbox } from "../vercel";
 import { goldensToDelete } from "./policy";
-import { markGoldenDeleted, undeletedGoldens } from "./store";
+import { markGoldenDeleted, pinnedGoldenRefs, undeletedGoldens } from "./store";
 
 /**
  * Deletes the goldens the environment no longer keeps. `sourceRef` is the
@@ -13,6 +13,7 @@ export async function pruneGoldens(
 	const stale = goldensToDelete(
 		await undeletedGoldens(environment.id, fromImage),
 		environment.sourceRef,
+		await pinnedGoldenRefs(environment.id),
 	);
 	for (const golden of stale) {
 		try {

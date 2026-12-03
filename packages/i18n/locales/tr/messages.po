@@ -1966,6 +1966,9 @@ msgstr "#{0} içinde bir ileti dizisi"
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Kuruluşunuz için benzersiz bir tanımlayıcı (addan otomatik oluşturulur)"
 
+msgid "A workspace with an overlay root cannot become an environment"
+msgstr "Overlay köküne sahip bir çalışma alanı ortam olamaz"
+
 msgid "Aa"
 msgstr "Aa"
 

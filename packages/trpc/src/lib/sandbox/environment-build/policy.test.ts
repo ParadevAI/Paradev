@@ -36,6 +36,12 @@ describe("goldensToDelete", () => {
 		);
 	});
 
+	test("never deletes a golden a workspace still starts from", () => {
+		expect(
+			goldensToDelete(goldens("e", "d", "c", "b", "a"), "e", new Set(["b"])),
+		).toEqual(goldens("a"));
+	});
+
 	test("what it keeps can be restored: the active golden plus the 2 newest others", () => {
 		expect(keptGoldenRefs(goldens("d", "c", "b", "a"), "a")).toEqual(
 			new Set(["a", "d", "c"]),

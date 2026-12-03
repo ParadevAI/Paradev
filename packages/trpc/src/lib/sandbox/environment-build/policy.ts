@@ -22,15 +22,18 @@ export function isStale(build: {
 
 /**
  * Goldens past the active one and the `KEPT_GOLDENS - 1` newest others.
- * Takes undeleted goldens, newest first; never returns the active one.
+ * Takes undeleted goldens, newest first; never returns the active one, nor
+ * a pinned one: an overlay workspace starts from its golden on every boot.
  */
 export function goldensToDelete<T extends { goldenRef: string }>(
 	goldens: readonly T[],
 	activeRef: string,
+	pinned: ReadonlySet<string> = new Set(),
 ): T[] {
 	return goldens
 		.filter((golden) => golden.goldenRef !== activeRef)
-		.slice(KEPT_GOLDENS - 1);
+		.slice(KEPT_GOLDENS - 1)
+		.filter((golden) => !pinned.has(golden.goldenRef));
 }
 
 /** The goldens retention keeps, the active one included; the complement of `goldensToDelete`. */
