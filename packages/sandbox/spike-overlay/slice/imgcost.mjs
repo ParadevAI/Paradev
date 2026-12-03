@@ -3,7 +3,7 @@
 // B the same image mounted with noinit_itable as well, so ext4lazyinit does not zero the inode tables.
 import { Sandbox } from "@vercel/sandbox";
 import { Drive } from "@vercel/drives";
-const c = { token: process.env.VERCEL_TOKEN, teamId: process.env.VERCEL_ORG_ID, projectId: "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb" };
+const c = { token: process.env.VERCEL_TOKEN, teamId: process.env.VERCEL_ORG_ID, projectId: process.env.VERCEL_SANDBOX_PROJECT_ID };
 const NAME = "ovl-slice-m1";
 const sh = async (box, s) => { const r = await box.runCommand({ cmd: "bash", args: ["-c", s], sudo: true }); return (await r.stdout()) + (await r.stderr()); };
 const out = (o) => console.log(JSON.stringify({ step: process.argv[2], at: new Date().toISOString(), ...o }));

@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { Sandbox } from "@vercel/sandbox";
 import { Drive } from "@vercel/drives";
 
-const creds = { token: process.env.VERCEL_TOKEN, teamId: process.env.VERCEL_ORG_ID, projectId: process.env.PROJECT ?? "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb" };
+const creds = { token: process.env.VERCEL_TOKEN, teamId: process.env.VERCEL_ORG_ID, projectId: process.env.PROJECT ?? process.env.VERCEL_SANDBOX_PROJECT_ID };
 const OUT = process.env.OUT ?? ".", STATE = `${OUT}/state.json`;
 const st = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : {};
 const save = () => writeFileSync(STATE, JSON.stringify(st, null, 1));

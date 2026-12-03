@@ -1,0 +1,30 @@
+74 | 		for (const name of [P, U]) {
+75 | 			if (st[name]) continue;
+76 | 			const box = await Sandbox.create({ ...creds, name, image: IMAGE, region: "sfo1", persistent: true, snapshotExpiration: 86400_000, keepLastSnapshots: { count: 1 }, timeout: 10 * 60_000, resources: { vcpus: 2 }, tags: { spike: "ovl-slice" } });
+77 | 			const prev = box.currentSnapshotId;
+78 | 			await box.stop();
+79 | 			st[name] = await vercel.waitForStopSnapshot(name, prev);
+                                ^
+TypeError: vercel.waitForStopSnapshot is not a function. (In 'vercel.waitForStopSnapshot(name, prev)', 'vercel.waitForStopSnapshot' is undefined)
+      at <scratch>/pr5-accept/pin.ts:79:28
+
+Bun v1.4.3 (Linux x64)
+{"step":"goldens","at":"2026-12-03T04:15:15.002Z","golden":"ovl-slice-p1","snapshot":true}
+{"step":"goldens","at":"2026-12-03T04:15:19.323Z","golden":"ovl-slice-p2","snapshot":true}
+{"step":"proof","at":"2026-12-03T04:15:23.855Z","branch":"<branch>","name":"ovl-slice-pr5-migration","default":false,"endpoint":"<endpoint>"}
+{"step":"proof","at":"2026-12-03T04:15:24.919Z","migrate":0,"tail":["Using '@neondatabase/serverless' driver for database querying"," Warning  '@neondatabase/serverless' can only connect to remote Neon/Vercel Postgres/Supabase instances through a websocket","[⣷] applying migrations...\u001b[2K\u001b[1G[⣯] applying migrations...\u001b[2K\u001b[1G[⣟] applying migrations...\u001b[2K\u001b[1G[✓] migrations applied successfully!"]}
+error: Cannot find module '<scratch>/pr5/node_modules/drizzle-orm' from '<scratch>/pr5-accept/pin.ts'
+Bun v1.4.3 (Linux x64)
+{"step":"proof","at":"2026-12-03T04:15:30.471Z","branch":"<branch>","name":"ovl-slice-pr5-migration","default":false,"endpoint":"<endpoint>"}
+{"step":"proof","at":"2026-12-03T04:15:31.742Z","migrations":215,"new_columns":2}
+{"step":"proof","at":"2026-12-03T04:15:31.990Z","image_pool_before":0,"pinned_before":0}
+{"step":"proof","at":"2026-12-03T04:15:32.173Z","pool":["ovl-slice-fake-active","ovl-slice-fake-k1","ovl-slice-fake-k2","ovl-slice-p1","ovl-slice-p2"],"pinned":["ovl-slice-p1"],"stale_without_pin":["ovl-slice-p1","ovl-slice-p2"],"stale_with_pin":["ovl-slice-p2"]}
+{"step":"proof","at":"2026-12-03T04:15:32.978Z","after":{"ovl-slice-p1":{"box":true,"snapshot":true},"ovl-slice-p2":{"box":false,"snapshot":true},"marks":[{"golden_ref":"ovl-slice-fake-active","deleted":false},{"golden_ref":"ovl-slice-fake-k1","deleted":false},{"golden_ref":"ovl-slice-fake-k2","deleted":false},{"golden_ref":"ovl-slice-p1","deleted":false},{"golden_ref":"ovl-slice-p2","deleted":true}]}}
+{"step":"snapcheck","at":"2026-12-03T04:15:40.116Z","golden":"ovl-slice-p1","status":"created"}
+{"step":"snapcheck","at":"2026-12-03T04:15:40.202Z","golden":"ovl-slice-p2","status":"deleted"}
+{"step":"cleanup","at":"2026-12-03T04:15:44.278Z","deleted":"ovl-slice-p1"}
+{"step":"cleanup","at":"2026-12-03T04:15:44.598Z","deleted_snapshot_of":"ovl-slice-p1"}
+{"step":"cleanup","at":"2026-12-03T04:15:44.802Z","skip":"ovl-slice-p2","why":"Error: Status code 404 is not ok: Named sandbox 'ovl-slice-p2' not found for thi"}
+{"step":"cleanup","at":"2026-12-03T04:15:45.238Z","left":{"ovl-slice-p1":false,"ovl-slice-p2":false,"snapP":false,"snapU":false}}
+{"step":"snapcheck","at":"2026-12-03T04:15:53.615Z","golden":"ovl-slice-p1","status":"deleted"}
+{"step":"snapcheck","at":"2026-12-03T04:15:53.711Z","golden":"ovl-slice-p2","status":"deleted"}
