@@ -12,6 +12,6 @@ export async function POST(): Promise<Response> {
 		{ schedule: { type: "crontab", value: "*/15 * * * *" } },
 	);
 	// Turbopack builds do not wrap route handlers, so nothing else flushes the closing check-in.
-	await Sentry.flush(2_000).catch(() => false);
+	await Sentry.flush(2_000);
 	return Response.json({ ok: true, ...outcome });
 }
