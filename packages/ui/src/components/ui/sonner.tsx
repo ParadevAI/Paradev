@@ -25,7 +25,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
 				warning: <TriangleAlertIcon className="size-4" />,
 				error: <OctagonXIcon className="size-4" />,
 				loading: (
-					<SpinningIcon icon={Loader2Icon} className="size-4 animate-spin" />
+					// Sonner offsets a toast's svg with a margin; keep it on the box that spins.
+					<SpinningIcon
+						icon={Loader2Icon}
+						className="size-4 animate-spin ml-[var(--toast-svg-margin-start)] mr-[var(--toast-svg-margin-end)] [&>svg]:!m-0"
+					/>
 				),
 			}}
 			toastOptions={{
