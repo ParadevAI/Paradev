@@ -644,17 +644,11 @@ describe("waitForStartHook", () => {
 		return { slept, done: waitForStartHook(box, clock) };
 	};
 
-	test("waits until the hook exits, and fails on a hook that failed or never ran", async () => {
-		const exited = wait(["", "", "hook.exited exit=0 ms=52000"]);
-		await exited.done;
-		expect(exited.slept).toEqual([5_000, 5_000]);
-		await expect(wait(["hook.failed exit=1 ms=9"]).done).rejects.toThrow(
-			"hook.failed",
-		);
-		await expect(
-			wait(["hook.skipped no environment push within 120s"]).done,
-		).rejects.toThrow("hook.skipped");
-		await expect(wait([]).done).rejects.toThrow("did not finish");
+	test("waits for the hook's end stamp, whatever it is, and gives up at the deadline", async () => {
+		const failed = wait(["", "", "hook.failed exit=1 ms=7683"]);
+		expect(await failed.done).toBe("hook.failed exit=1 ms=7683");
+		expect(failed.slept).toEqual([5_000, 5_000]);
+		expect(await wait([]).done).toBe("no hook outcome within 5 min");
 	});
 });
 

@@ -1041,14 +1041,17 @@ function imageStillPreparing(error: unknown): boolean {
 	);
 }
 
-const START_HOOK_WAIT_MS = 15 * 60_000;
+const START_HOOK_WAIT_MS = 5 * 60_000;
 const START_HOOK_POLL_MS = 5_000;
 
-/** A golden snapshotted mid-hook carries a half-built checkout: native builds without their marker. */
+/**
+ * The start hook's end stamp, or why there is none. A golden snapshotted
+ * mid-hook carries native builds without their marker, so forks rebuild them.
+ */
 export async function waitForStartHook(
 	box: Pick<Sandbox, "runCommand">,
 	clock: WakeClock,
-): Promise<void> {
+): Promise<string> {
 	const deadline = clock.now() + START_HOOK_WAIT_MS;
 	for (;;) {
 		const result = await box.runCommand("bash", [
@@ -1056,10 +1059,8 @@ export async function waitForStartHook(
 			`[ -f ${SANDBOX_PATHS.run}/checkout.ready ] && grep -oE 'hook\\.(exited|failed|none|skipped|start\\.failed).*' ${SANDBOX_PATHS.bootLog} | tail -1`,
 		]);
 		const outcome = (await result.stdout()).trim();
-		if (/^hook\.(exited|none)\b/.test(outcome)) return;
-		if (outcome) throw new Error(`the start hook ended: ${outcome}`);
-		if (clock.now() > deadline)
-			throw new Error("the start hook did not finish in time");
+		if (outcome) return outcome;
+		if (clock.now() > deadline) return "no hook outcome within 5 min";
 		await clock.sleep(START_HOOK_POLL_MS);
 	}
 }
@@ -1095,7 +1096,9 @@ export async function bootGolden(args: {
 	await wakeSandbox({ providerSandboxId: args.name, claim: args.claim });
 	const box = (await getSandbox(args.name))?.currentSession();
 	if (!box) throw new SandboxUnavailableError(args.name);
-	await waitForStartHook(box, clock);
+	console.log(
+		`[sandbox] ${args.name} start hook: ${await waitForStartHook(box, clock)}`,
+	);
 	await args.prepare?.(box);
 	await stripWorkspaceIdentity(box);
 	return (await stopAndSnapshot(args.name)).snapshotId;
