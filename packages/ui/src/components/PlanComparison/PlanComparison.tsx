@@ -1,6 +1,9 @@
+"use client";
+
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { formatDate } from "@superset/i18n/format";
 import { useFormat } from "@superset/i18n/react";
 import {
 	offersYearlyDiscount,
@@ -16,12 +19,11 @@ import {
 	familyComparisonValues,
 	type PlanColumn,
 } from "@superset/shared/plan-comparison";
-import { Button } from "@superset/ui/button";
-import { Switch } from "@superset/ui/switch";
-import { cn } from "@superset/ui/utils";
-import { format } from "date-fns";
 import { Fragment } from "react";
 import { HiCheck, HiMinus } from "react-icons/hi2";
+import { cn } from "../../lib/utils";
+import { Button } from "../ui/button";
+import { Switch } from "../ui/switch";
 
 export type PlanCardAction = "current" | "upgrade" | "restore" | "contact";
 
@@ -128,6 +130,7 @@ interface PlanComparisonProps {
 	canChangePlan: boolean;
 	isUpgrading: boolean;
 	isRestoring: boolean;
+	highlightedFamily?: string | null;
 	onAction: (action: PlanCardAction, family: PlanFamily | undefined) => void;
 }
 
@@ -145,6 +148,7 @@ export function PlanComparison({
 	canChangePlan,
 	isUpgrading,
 	isRestoring,
+	highlightedFamily,
 	onAction,
 }: PlanComparisonProps) {
 	const { t, i18n } = useLingui();
@@ -228,6 +232,9 @@ export function PlanComparison({
 		planCards.findIndex((card) => card.id === currentColumn),
 	);
 	const highlightColumnStart = highlightColumnIndex + 2;
+	const selectedColumnIndex = highlightedFamily
+		? planCards.findIndex((card) => card.id === highlightedFamily)
+		: -1;
 	const gridStyle = {
 		gridTemplateColumns: `${LABEL_COLUMN_WIDTH}px repeat(${planCards.length}, minmax(0, 1fr))`,
 	};
@@ -272,9 +279,19 @@ export function PlanComparison({
 							className="bg-accent/30 border border-border/60 rounded-lg"
 							style={{
 								gridColumn: `${highlightColumnStart} / ${highlightColumnStart + 1}`,
-								gridRow: "span 2",
+								gridRow: "1 / span 2",
 							}}
 						/>
+						{selectedColumnIndex > 0 &&
+							selectedColumnIndex !== highlightColumnIndex && (
+								<div
+									className="rounded-lg ring-2 ring-inset ring-primary"
+									style={{
+										gridColumn: `${selectedColumnIndex + 2} / ${selectedColumnIndex + 3}`,
+										gridRow: "1 / span 2",
+									}}
+								/>
+							)}
 					</div>
 					<div className="grid relative z-10 items-start" style={gridStyle}>
 						{(["plan", "cta"] as const).map((rowKey, rowIndex) => (
@@ -370,7 +387,7 @@ export function PlanComparison({
 										planActions = [
 											{
 												label: t({
-													message: `Starts ${cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""}`,
+													message: `Starts ${cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""}`,
 												}),
 												action: "current" as const,
 												variant: "outline" as const,

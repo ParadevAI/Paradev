@@ -8,6 +8,10 @@ import {
 	subscriptionIsYearly,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
+import {
+	type PlanCardAction,
+	PlanComparison,
+} from "@superset/ui/plan-comparison";
 import { useState } from "react";
 import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
@@ -28,10 +32,6 @@ import { BillingDetails } from "./components/BillingDetails";
 import { CloudUsageCard } from "./components/CloudUsageCard";
 import { CurrentPlanCard } from "./components/CurrentPlanCard";
 import { PaymentFailedBanner } from "./components/PaymentFailedBanner";
-import {
-	type PlanCardAction,
-	PlanComparison,
-} from "./components/PlanComparison";
 import { RecentInvoices } from "./components/RecentInvoices";
 
 interface BillingOverviewProps {

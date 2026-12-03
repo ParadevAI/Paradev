@@ -20036,7 +20036,7 @@ msgstr "Uruchamianie obszaru roboczego"
 msgid "Starting…"
 msgstr "Uruchamianie…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
+#. placeholder {0}: cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""
 msgid "Starts {0}"
 msgstr "Start {0}"
 

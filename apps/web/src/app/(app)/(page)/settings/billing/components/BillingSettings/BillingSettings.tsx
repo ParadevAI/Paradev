@@ -13,8 +13,13 @@ import {
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
+import {
+	type PlanCardAction,
+	PlanComparison,
+} from "@superset/ui/plan-comparison";
 import { toast } from "@superset/ui/sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import posthog from "posthog-js";
 import { useEffect, useState } from "react";
 import { useTRPC } from "@/trpc/react";
 import { CloudUsageCard } from "./components/CloudUsageCard";
@@ -151,6 +156,21 @@ export function BillingSettings({
 		});
 	};
 
+	const handlePlanAction = async (
+		action: PlanCardAction,
+		family: PlanFamily | undefined,
+	) => {
+		if (action === "contact") {
+			posthog.capture("enterprise_trial_requested", {
+				source: "billing_plans",
+			});
+			window.location.assign(COMPANY.MAIL_TO);
+			return;
+		}
+		if (action === "restore") return handleRestore();
+		if (action === "upgrade" && family) await handleUpgrade(family);
+	};
+
 	if (sessionPending || switchingOrganization || activePlan === undefined) {
 		return (
 			<p className="py-16 text-center text-sm text-muted-foreground">
@@ -189,7 +209,7 @@ export function BillingSettings({
 			: null;
 
 	return (
-		<div className="mx-auto max-w-2xl space-y-8">
+		<div className="mx-auto max-w-4xl space-y-8">
 			<div>
 				<h2 className="text-xl font-medium">
 					<Trans>Billing</Trans>
@@ -279,21 +299,47 @@ export function BillingSettings({
 			{members !== undefined &&
 				(plan === "free" || (plan === "pro" && usesAutumn && !cancelAt)) &&
 				(catalog.length > 0 || catalogQuery.isError) && (
-					<div className="border-t pt-6">
-						<PlanList
-							catalog={catalog}
-							onFreePlan={plan === "free"}
-							currentFamily={currentFamily?.family ?? null}
-							subscriptionInterval={subscriptionInterval}
-							isYearly={isYearly}
-							onYearlyChange={setIsYearly}
-							highlightedFamily={selectedPlan}
-							canChangePlan={isOwner}
-							isBusy={isUpgrading || memberCount === undefined}
-							loadFailed={catalogQuery.isError}
-							onRetry={() => catalogQuery.refetch()}
-							onSelect={handleUpgrade}
-						/>
+					<div className="@container border-t pt-6">
+						<div className="hidden @min-[820px]:block">
+							<h3 className="mb-2 text-sm font-medium">
+								<Trans>Plans</Trans>
+							</h3>
+							<PlanComparison
+								catalog={catalog}
+								loadFailed={catalogQuery.isError}
+								onRetry={() => catalogQuery.refetch()}
+								currentPlan={plan}
+								currentColumn={
+									plan === "pro" ? (currentFamily?.family ?? "pro") : plan
+								}
+								planResolved={activePlan !== undefined}
+								cancelAt={cancelAt}
+								subscribedYearly={subscribedYearly}
+								isYearly={isYearly}
+								onYearlyChange={setIsYearly}
+								canChangePlan={isOwner}
+								isUpgrading={isUpgrading}
+								isRestoring={isRestoring}
+								highlightedFamily={selectedPlan}
+								onAction={handlePlanAction}
+							/>
+						</div>
+						<div className="@min-[820px]:hidden">
+							<PlanList
+								catalog={catalog}
+								onFreePlan={plan === "free"}
+								currentFamily={currentFamily?.family ?? null}
+								subscriptionInterval={subscriptionInterval}
+								isYearly={isYearly}
+								onYearlyChange={setIsYearly}
+								highlightedFamily={selectedPlan}
+								canChangePlan={isOwner}
+								isBusy={isUpgrading || memberCount === undefined}
+								loadFailed={catalogQuery.isError}
+								onRetry={() => catalogQuery.refetch()}
+								onSelect={handleUpgrade}
+							/>
+						</div>
 					</div>
 				)}
 
