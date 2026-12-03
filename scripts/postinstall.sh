@@ -9,6 +9,13 @@ fi
 
 export SUPERSET_POSTINSTALL_RUNNING=1
 
+# Two installs at once (an agent beside a cloud workspace's start hook) rebuild
+# the same native modules in the same build dirs, and one of them fails.
+if command -v flock >/dev/null; then
+  exec 9>"node_modules/.superset-postinstall.lock"
+  flock 9
+fi
+
 # Run sherif for workspace validation
 sherif
 
