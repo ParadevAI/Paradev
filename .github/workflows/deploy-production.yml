@@ -6,8 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  VERCEL_CLI_VERSION: 50.31.0
-  API_VERCEL_CLI_VERSION: 65.4.0
+  VERCEL_CLI_VERSION: 65.4.0
 
 jobs:
   deploy-database:
@@ -90,7 +89,7 @@ jobs:
           key: ${{ runner.os }}-bun-${{ steps.setup-bun.outputs.bun-revision }}-${{ hashFiles('bun.lock') }}
 
       - name: Install Vercel CLI
-        run: bun add --global vercel@$API_VERCEL_CLI_VERSION
+        run: bun add --global vercel@$VERCEL_CLI_VERSION
 
       - name: Cache Next.js build cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
