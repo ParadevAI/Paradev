@@ -81,19 +81,22 @@ const MOUNT_POINTS = ["/proc", "/sys", "/dev"];
 /** Written by Vercel into every session and not writable by us; the copy keeps the new session's. */
 const PLATFORM_FILES = ["/usr/local/share/ca-certificates/vercel-proxy-ca.crt", "/etc/pki/ca-trust/source/anchors/vercel-proxy-ca.pem"];
 const KEEP_DAYS = 7;
+/** --private: a customer box. Command output (paths, git status, tar warnings) is reduced to its size and sha256 everywhere. */
+const PRIVATE = has("--private");
+const digestOf = (out: string) => `<output withheld: ${out.length} chars, sha256 ${new Bun.CryptoHasher("sha256").update(out).digest("hex").slice(0, 16)}>`;
 
 async function sh(box: Sandbox, script: string, label: string): Promise<{ code: number; out: string }> {
 	const t = Date.now();
 	const run = await box.runCommand({ cmd: "bash", args: ["-c", `set -o pipefail; ${script}`], sudo: true, detached: true });
 	const done = await run.wait();
 	const out = `${await done.stdout()}${await done.stderr()}`.replace(/sudo: unable to resolve host \S+: Name or service not known\n?/g, "");
-	log(`[${label}] exit ${done.exitCode} in ${Date.now() - t} ms\n${out.slice(-20000)}`);
+	log(`[${label}] exit ${done.exitCode} in ${Date.now() - t} ms\n${PRIVATE ? digestOf(out) : out.slice(-20000)}`);
 	return { code: done.exitCode, out: out.trim() };
 }
 
 async function must(box: Sandbox, script: string, label: string): Promise<string> {
 	const r = await sh(box, script, label);
-	if (r.code !== 0) throw new Error(`${label} failed (exit ${r.code}): ${r.out.slice(-400)}`);
+	if (r.code !== 0) throw new Error(`${label} failed (exit ${r.code}): ${PRIVATE ? digestOf(r.out) : r.out.slice(-400)}`);
 	return r.out;
 }
 
@@ -290,7 +293,7 @@ print(json.dumps({"missing": len(only_a), "extra": len(only_b), "changed": len(c
 PY`, "compare");
 		const cmp = JSON.parse(compare.split("\n").pop() ?? "{}");
 		summary.compare = { missing: cmp.missing, extra: cmp.extra, changed: cmp.changed, gitEqual: cmp.git_equal };
-		log(`compare samples: ${JSON.stringify(cmp.samples, null, 1)}`);
+		if (!PRIVATE) log(`compare samples: ${JSON.stringify(cmp.samples, null, 1)}`);
 		say(`compare: ${JSON.stringify(summary.compare)}`);
 		const exact = cmp.missing === 0 && cmp.extra === 0 && cmp.changed === 0 && cmp.git_equal;
 		const srcGit = await fresh.readFileToBuffer({ path: "/mnt/xfer/src.git.json" });
