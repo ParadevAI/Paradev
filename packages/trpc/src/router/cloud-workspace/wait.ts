@@ -11,8 +11,6 @@ import { recordBootEnd } from "./sandbox-sleep";
 import { anyOf, teardownBox } from "./teardown";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
-/** Acts per run, all rules together: a line each, two more for a failed retire, under Vercel's 256 per request. */
-export const BATCH = 80;
 
 const at = (cutoff: Date) => sql`${cutoff.toISOString()}::timestamptz`;
 const noBootAfter = (cutoff: Date, open: boolean) =>
@@ -122,8 +120,7 @@ export async function findPastWait(
 		})
 		.from(cloudWorkspaces)
 		.where(waitOverWhere(now, listed))
-		.orderBy(asc(cloudWorkspaces.createdAt))
-		.limit(BATCH);
+		.orderBy(asc(cloudWorkspaces.createdAt));
 	return rows.filter((row): row is WaitingWorkspace => row.status in WAIT);
 }
 

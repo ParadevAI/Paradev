@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/core";
-import { Client } from "@upstash/qstash";
+import { Client, type FlowControl } from "@upstash/qstash";
 import { env } from "../../env";
 
 const qstash = new Client({ token: env.QSTASH_TOKEN });
@@ -24,6 +24,8 @@ export async function publishCloudWorkspaceJob<Body>(args: {
 	delaySeconds?: number;
 	/** QStash drops a second message with the same id; local runs do not dedupe. */
 	deduplicationId?: string;
+	/** QStash holds a message back while its key is at this limit; local runs ignore it. */
+	flowControl?: FlowControl;
 	runLocally: (body: Body) => Promise<unknown>;
 }): Promise<void> {
 	if (isLocalApi) {
@@ -44,6 +46,7 @@ export async function publishCloudWorkspaceJob<Body>(args: {
 		retries: 2,
 		...(args.delaySeconds ? { delay: args.delaySeconds } : {}),
 		...(args.deduplicationId ? { deduplicationId: args.deduplicationId } : {}),
+		...(args.flowControl ? { flowControl: args.flowControl } : {}),
 	});
 }
 

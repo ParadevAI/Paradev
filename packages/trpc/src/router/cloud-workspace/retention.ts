@@ -13,10 +13,19 @@ import {
 	listProjectSandboxes,
 } from "../../lib/sandbox";
 import { isProductionDeployment } from "../../lib/sandbox/environment-build/deployment";
+import { publishCloudWorkspaceJob } from "./jobs";
 import { namedDrives, namedSandboxes, teardownBox } from "./teardown";
-import { BATCH, DAY_MS, findPastWait, retireWorkspace, WAIT } from "./wait";
+import {
+	DAY_MS,
+	findPastWait,
+	retireWorkspace,
+	WAIT,
+	type WaitingWorkspace,
+} from "./wait";
 
 export const RETENTION_JOB_PATH = "/api/cloud-workspaces/jobs/reap-retention";
+export const RETENTION_ITEM_JOB_PATH =
+	"/api/cloud-workspaces/jobs/reap-retention-item";
 
 /** What nothing in production names goes this long after it was made. */
 export const LEFTOVER_AGE_MS = 7 * DAY_MS;
@@ -25,10 +34,6 @@ export const LEFTOVER_AGE_MS = 7 * DAY_MS;
  * records), and so is the previous release's until the current one is this old.
  */
 const AGENTS_DRIVE_KEEP_MS = 2 * DAY_MS;
-/** Stops starting new work here, well inside the route's 300 s. */
-export const RUN_BUDGET_MS = 200_000;
-/** Deletes at once: far under Vercel's 20 deletions a second. */
-const CONCURRENCY = 4;
 
 /** A few boxes running now: a listing without them is not the whole project. */
 async function boxesRunningNow(now: number): Promise<string[]> {
@@ -57,6 +62,19 @@ async function recentReleases(): Promise<
 		.limit(2);
 }
 
+/** One thing a select found due. The item job checks it again before it deletes. */
+export type RetentionItem = { name: string; reason: string } & (
+	| { rule: "workspace"; row: WaitingWorkspace }
+	| { rule: "box" }
+	| { rule: "drive"; createdAt: number }
+);
+
+/**
+ * Four deletes at once, at most ten started a second: Vercel allows 20
+ * deletions a second, and a retire also settles billing.
+ */
+const ITEM_FLOW = { key: "cloud-workspace-cleanup", parallelism: 4, rate: 10 };
+
 const defaultRetentionDeps = {
 	boxesRunningNow,
 	listSandboxes: listProjectSandboxes,
@@ -68,132 +86,144 @@ const defaultRetentionDeps = {
 	recentReleases,
 	teardownBox,
 	deleteDrive,
+	publish: (item: RetentionItem) =>
+		publishCloudWorkspaceJob({
+			path: RETENTION_ITEM_JOB_PATH,
+			body: item,
+			// QStash keeps an id for 10 minutes: one tick queues an item once.
+			deduplicationId: `cleanup-${item.rule}-${item.name}`,
+			flowControl: ITEM_FLOW,
+			runLocally: (body) => reapRetentionItem(body),
+		}),
 	log: (line: string) => console.log(line),
 };
 export type RetentionDeps = typeof defaultRetentionDeps;
 
+type Drive = Awaited<ReturnType<RetentionDeps["listDrives"]>>[number];
 type Ctx = {
 	now: number;
 	deps: RetentionDeps;
 	boxes: ListedSandbox[];
-	drives: Awaited<ReturnType<RetentionDeps["listDrives"]>>;
-	retired: Set<string>;
+	drives: Drive[];
 };
 
-/** One item a rule looked at: kept with a reason, or acted on. */
-type Verdict = {
-	name: string;
-	keep?: string;
-	reason: string;
-	/** False when the row changed since it was read, or a row names the box now. */
-	act: () => Promise<boolean>;
-};
+/** One item a rule looked at: kept with a reason, or due. */
+type Verdict = { item: RetentionItem; keep?: string };
+
+async function driveVerdicts(
+	deps: RetentionDeps,
+	drives: Drive[],
+	now: number,
+): Promise<Verdict[]> {
+	const [current, previous] = await deps.recentReleases();
+	const of = (release: { sha: string }, name: string) =>
+		name.endsWith(`-${release.sha.slice(0, 12)}`);
+	const previousKept =
+		current && now - current.releasedAt.getTime() < AGENTS_DRIVE_KEEP_MS;
+	const named = await deps.namedDrives(
+		drives
+			.map((drive) => drive.name)
+			.filter((name) => SANDBOX_WORKSPACE_DRIVE_PATTERN.test(name)),
+	);
+	return drives.map((drive) => {
+		const agents = SANDBOX_AGENT_TOOLS_DRIVE_PATTERN.test(drive.name);
+		const age = now - drive.createdAt;
+		const keep = SANDBOX_WORKSPACE_DRIVE_PATTERN.test(drive.name)
+			? named.has(drive.name)
+				? "a workspace row names it"
+				: age < LEFTOVER_AGE_MS
+					? "made less than 7 days ago"
+					: undefined
+			: !agents
+				? "not a drive this job owns"
+				: !current
+					? "no current release recorded"
+					: of(current, drive.name)
+						? "the current release's"
+						: previousKept && previous && of(previous, drive.name)
+							? "the previous release's, kept 48 h after the current one"
+							: age < AGENTS_DRIVE_KEEP_MS
+								? "made less than 48 h ago"
+								: undefined;
+		return {
+			keep,
+			item: {
+				rule: "drive",
+				name: drive.name,
+				createdAt: drive.createdAt,
+				reason: agents
+					? "not the current release's, nor the previous one's within 48 h"
+					: "no workspace row names it, made more than 7 days ago",
+			},
+		};
+	});
+}
 
 const RULES: Array<{ name: string; select: (ctx: Ctx) => Promise<Verdict[]> }> =
 	[
 		{
 			name: "workspaces past their wait",
-			select: async (ctx) => {
-				const rows = await ctx.deps.findPastWait(
-					ctx.now,
-					ctx.boxes.map((box) => box.name),
-				);
-				return rows.map((row) => ({
-					name: `${row.id} (${row.providerSandboxId})`,
-					reason: `${row.status} for more than ${WAIT[row.status].ms / DAY_MS} days`,
-					act: async () => {
-						ctx.retired.add(row.providerSandboxId);
-						return ctx.deps.retireWorkspace(row, ctx.now);
+			select: async (ctx) =>
+				(
+					await ctx.deps.findPastWait(
+						ctx.now,
+						ctx.boxes.map((box) => box.name),
+					)
+				).map((row) => ({
+					item: {
+						rule: "workspace",
+						name: row.id,
+						row,
+						reason: `${row.status} for more than ${WAIT[row.status].ms / DAY_MS} days`,
 					},
-				}));
-			},
+				})),
 		},
 		{
+			// A box whose row is past its wait is still named here: its retire deletes it.
 			name: "boxes no live row names",
 			select: async (ctx) => {
-				const fresh = ctx.boxes.filter((box) => !ctx.retired.has(box.name));
 				const named = await ctx.deps.namedSandboxes(
-					fresh.map((box) => box.name),
+					ctx.boxes.map((box) => box.name),
 				);
-				return fresh.map((box) => ({
-					name: box.name,
+				return ctx.boxes.map((box) => ({
 					keep: named.has(box.name)
 						? "a production row names it"
 						: ctx.now - box.createdAt < LEFTOVER_AGE_MS
 							? "made less than 7 days ago"
 							: undefined,
-					reason: "no production row names it, made more than 7 days ago",
-					act: () => ctx.deps.teardownBox(box.name),
+					item: {
+						rule: "box",
+						name: box.name,
+						reason: "no production row names it, made more than 7 days ago",
+					},
 				}));
 			},
 		},
 		{
 			name: "drives",
-			select: async (ctx) => {
-				const [current, previous] = await ctx.deps.recentReleases();
-				const of = (release: { sha: string }, name: string) =>
-					name.endsWith(`-${release.sha.slice(0, 12)}`);
-				const previousKept =
-					current &&
-					ctx.now - current.releasedAt.getTime() < AGENTS_DRIVE_KEEP_MS;
-				const named = await ctx.deps.namedDrives(
-					ctx.drives
-						.map((drive) => drive.name)
-						.filter((name) => SANDBOX_WORKSPACE_DRIVE_PATTERN.test(name)),
-				);
-				return ctx.drives.map((drive) => {
-					const agents = SANDBOX_AGENT_TOOLS_DRIVE_PATTERN.test(drive.name);
-					const age = ctx.now - drive.createdAt;
-					const keep = SANDBOX_WORKSPACE_DRIVE_PATTERN.test(drive.name)
-						? named.has(drive.name)
-							? "a workspace row names it"
-							: age < LEFTOVER_AGE_MS
-								? "made less than 7 days ago"
-								: undefined
-						: !agents
-							? "not a drive this job owns"
-							: !current
-								? "no current release recorded"
-								: of(current, drive.name)
-									? "the current release's"
-									: previousKept && previous && of(previous, drive.name)
-										? "the previous release's, kept 48 h after the current one"
-										: age < AGENTS_DRIVE_KEEP_MS
-											? "made less than 48 h ago"
-											: undefined;
-					return {
-						name: drive.name,
-						keep,
-						reason: agents
-							? "not the current release's, nor the previous one's within 48 h"
-							: "no workspace row names it, made more than 7 days ago",
-						act: () => ctx.deps.deleteDrive(drive.name),
-					};
-				});
-			},
+			select: (ctx) => driveVerdicts(ctx.deps, ctx.drives, ctx.now),
 		},
 	];
 
 export type RetentionRun =
 	| { skipped: "not production" }
 	| { skipped: "listing incomplete"; reason: string }
-	| { counts: Record<string, { kept: number; deleted: number }> };
+	| { counts: Record<string, { kept: number; published: number }> };
 
 /**
- * The cleanup job, every 6 hours, production only: the one place that
- * deletes for age or for being unused. It reads the whole Vercel listing
- * first and deletes nothing if it cannot; each rule then keeps or acts on
- * what it selects. What a failed delete leaves, no row names: a later run
- * deletes it once its rule's age is reached.
+ * The cleanup job's select, every 15 minutes, production only: the one place
+ * that finds what to delete for age or for being unused. It reads the whole
+ * Vercel listing first and queues nothing if it cannot; then it queues one
+ * item job per due item and deletes nothing itself.
  */
-export async function reapCloudWorkspaceRetention({
+export async function selectCloudWorkspaceRetention({
 	deps = defaultRetentionDeps,
 	clock = Date.now,
 }: {
 	deps?: RetentionDeps;
 	clock?: () => number;
 } = {}): Promise<RetentionRun> {
-	// It also settles billing and reaps files, not only deletes.
+	// Its items also settle billing and reap files, not only delete.
 	if (!isProductionDeployment()) return { skipped: "not production" };
 	const now = clock();
 	let ctx: Ctx;
@@ -205,57 +235,71 @@ export async function reapCloudWorkspaceRetention({
 		if (!boxes.length || missing.length) {
 			throw new Error(`listing is empty or lacks ${missing.join(", ")}`);
 		}
-		ctx = {
-			now,
-			deps,
-			boxes,
-			drives: await deps.listDrives(),
-			retired: new Set(),
-		};
+		ctx = { now, deps, boxes, drives: await deps.listDrives() };
 	} catch (error) {
 		const reason = String(error).slice(0, 300);
-		deps.log(`[cleanup] listing incomplete, deleted nothing: ${reason}`);
-		Sentry.captureMessage("cleanup job: listing incomplete, deleted nothing", {
+		deps.log(`[cleanup] listing incomplete, queued nothing: ${reason}`);
+		Sentry.captureMessage("cleanup job: listing incomplete, queued nothing", {
 			level: "warning",
 			extra: { reason },
 		});
 		return { skipped: "listing incomplete", reason };
 	}
-	const counts: Record<string, { kept: number; deleted: number }> = {};
-	let budget = BATCH;
+	const counts: Record<string, { kept: number; published: number }> = {};
 	for (const rule of RULES) {
-		const count = { kept: 0, deleted: 0 };
-		counts[rule.name] = count;
-		const log = (v: Verdict, action: string, reason: string) =>
-			deps.log(
-				`[cleanup] ${JSON.stringify({ rule: rule.name, name: v.name, action, reason })}`,
-			);
 		const selected = await rule.select(ctx);
 		const due = selected.filter((v) => !v.keep);
-		count.kept += selected.length - due.length;
-		const work = due.slice(0, budget);
-		budget -= work.length;
-		for (let i = 0; i < work.length; i += CONCURRENCY) {
-			if (clock() - now > RUN_BUDGET_MS) break;
-			await Promise.all(
-				work.slice(i, i + CONCURRENCY).map(async (v) => {
-					try {
-						if (await v.act()) {
-							count.deleted++;
-							log(v, "delete", v.reason);
-						} else {
-							count.kept++;
-						}
-					} catch (error) {
-						log(v, "failed", String(error).slice(0, 200));
-						Sentry.captureException(error, {
-							extra: { rule: rule.name, name: v.name },
-						});
-					}
-				}),
-			);
-		}
+		for (const v of due) await deps.publish(v.item);
+		counts[rule.name] = {
+			kept: selected.length - due.length,
+			published: due.length,
+		};
 	}
-	deps.log(`[cleanup] run ${JSON.stringify(counts)}`);
+	deps.log(`[cleanup] selected ${JSON.stringify(counts)}`);
 	return { counts };
+}
+
+async function act(
+	item: RetentionItem,
+	deps: RetentionDeps,
+	now: number,
+): Promise<boolean> {
+	if (item.rule === "workspace") return deps.retireWorkspace(item.row, now);
+	if (item.rule === "box") return deps.teardownBox(item.name);
+	const [verdict] = await driveVerdicts(deps, [item], now);
+	return !verdict?.keep && deps.deleteDrive(item.name);
+}
+
+/**
+ * One item the select queued, checked again and deleted. Safe twice and safe
+ * after a change: the retire write, the row check before a box delete and
+ * the drive rule all read the database now. A throw is retried by QStash;
+ * what a failed delete leaves, the next select queues again.
+ */
+export async function reapRetentionItem(
+	item: RetentionItem,
+	{
+		deps = defaultRetentionDeps,
+		clock = Date.now,
+	}: { deps?: RetentionDeps; clock?: () => number } = {},
+): Promise<"deleted" | "kept" | "not production"> {
+	if (!isProductionDeployment()) return "not production";
+	const log = (action: string, reason: string) =>
+		deps.log(
+			`[cleanup] ${JSON.stringify({ rule: item.rule, name: item.name, action, reason })}`,
+		);
+	try {
+		if (await act(item, deps, clock())) {
+			log("delete", item.reason);
+			return "deleted";
+		}
+		log("keep", "changed since it was selected");
+		return "kept";
+	} catch (error) {
+		log("failed", String(error).slice(0, 200));
+		Sentry.captureException(error, {
+			extra: { rule: item.rule, name: item.name },
+		});
+		throw error;
+	}
 }
