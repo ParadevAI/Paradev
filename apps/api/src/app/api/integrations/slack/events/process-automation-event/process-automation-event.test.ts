@@ -30,8 +30,14 @@ stub(billing, { organizationPlan: mock(async () => "pro") });
 stub(agentRoutines, { notifyRoutinesOfEvent: mock(async () => undefined) });
 
 let eventSeq = 0;
+const recorded: Array<{ resourceKey: string }> = [];
 stub(recordEvent, {
-	recordAutomationEvent: mock(async () => ({ id: `event-${++eventSeq}` })),
+	recordAutomationEvent: mock(
+		async (_database: unknown, input: { resourceKey: string }) => {
+			recorded.push(input);
+			return { id: `event-${++eventSeq}` };
+		},
+	),
 });
 
 stub(db, {
@@ -96,6 +102,7 @@ function envelope(event: { ts: string; thread_ts?: string }) {
 describe("a Slack thread reply through processAutomationEvent", () => {
 	beforeEach(() => {
 		published.length = 0;
+		recorded.length = 0;
 		candidates = [
 			messageTrigger("with-replies", true),
 			messageTrigger("explicitly-off", false),
@@ -116,6 +123,23 @@ describe("a Slack thread reply through processAutomationEvent", () => {
 			{ status: "dispatched", matched: 1, considered: 3 },
 		]);
 		expect(published.map((m) => m.body.triggerId)).toEqual(["with-replies"]);
+		// Keyed on the thread root, so a run in flight on the thread debounces
+		// the replies that follow.
+		expect(recorded.map((event) => event.resourceKey)).toEqual([
+			`slack:${CHANNEL}:1700000001.000100`,
+		]);
+	});
+
+	// A message that has replies arrives with thread_ts equal to its own ts.
+	test("a thread root is a top-level message", async () => {
+		await processAutomationEvent(
+			envelope({ ts: "1700000004.000400", thread_ts: "1700000004.000400" }),
+		);
+		expect(published.map((m) => m.body.triggerId).sort()).toEqual([
+			"explicitly-off",
+			"saved-before-option",
+			"with-replies",
+		]);
 	});
 
 	test("a top-level message still dispatches every trigger", async () => {
