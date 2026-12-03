@@ -384,7 +384,7 @@ describe("claim files", () => {
 
 	test("a box without an overlay root gets every file at its own path, as before", async () => {
 		const { box, calls } = recordingBox();
-		await writeClaimFiles(box, { identity: {}, files }, true);
+		await writeClaimFiles(box, { identity: {}, files }, true, "ws-box");
 		expect(calls.writes).toEqual(
 			files.map((file) => ({ ...file, mode: 0o644 })),
 		);
@@ -397,6 +397,7 @@ describe("claim files", () => {
 			box,
 			{ identity: { SUPERSET_SANDBOX_OVERLAY: "1" }, files },
 			false,
+			"ws-box",
 		);
 		expect(calls.writes).toEqual([
 			{
@@ -420,6 +421,7 @@ describe("claim files", () => {
 			box,
 			{ identity: { SUPERSET_SANDBOX_OVERLAY: "1" }, files },
 			true,
+			"ws-box",
 		);
 		expect(calls.commands).toEqual([
 			{
@@ -430,40 +432,43 @@ describe("claim files", () => {
 		]);
 	});
 
-	test("claim files that do not reach the overlay, in place or at boot, are reported and never fail the wake", async () => {
-		const reported: string[] = [];
+	test("claim files that do not reach the overlay, in place or at boot, are reported with the box and never fail the wake", async () => {
+		const reported: unknown[] = [];
 		const capture = spyOn(Sentry, "captureMessage").mockImplementation(
-			(message: string) => {
-				reported.push(message);
+			(message: string, context: unknown) => {
+				reported.push([message, context]);
 				return "";
 			},
 		);
-		const quiet = spyOn(console, "error").mockImplementation(() => {});
-		copyExit = 1;
-		const { box } = recordingBox();
-		await writeClaimFiles(
-			box,
-			{ identity: { SUPERSET_SANDBOX_OVERLAY: "1" }, files },
-			true,
-		);
-		copyExit = 0;
-		reportBootClaim({
-			stamps: [
-				{ phase: "overlay.inside", at: 1 },
-				{ phase: "overlay.claim.failed", at: 2 },
-			],
-			answeredAt: 3,
-		});
-		reportBootClaim({
-			stamps: [{ phase: "overlay.claim", at: 1 }],
-			answeredAt: 2,
-		});
-		capture.mockRestore();
-		quiet.mockRestore();
-		expect(reported).toEqual([
+		try {
+			copyExit = 1;
+			const { box } = recordingBox();
+			await writeClaimFiles(
+				box,
+				{ identity: { SUPERSET_SANDBOX_OVERLAY: "1" }, files },
+				true,
+				"ws-box",
+			);
+			reportBootClaim("ws-box", {
+				stamps: [
+					{ phase: "overlay.inside", at: 1 },
+					{ phase: "overlay.claim.failed", at: 2 },
+				],
+				answeredAt: 3,
+			});
+			reportBootClaim("ws-box", {
+				stamps: [{ phase: "overlay.claim", at: 1 }],
+				answeredAt: 2,
+			});
+		} finally {
+			copyExit = 0;
+			capture.mockRestore();
+		}
+		const report = (detail: string) => [
 			"overlay claim files did not reach the overlay",
-			"overlay claim files did not reach the overlay",
-		]);
+			{ level: "error", tags: { "sandbox.box": "ws-box" }, extra: { detail } },
+		];
+		expect(reported).toEqual([report("exited 1: no space"), report("at boot")]);
 	});
 });
 

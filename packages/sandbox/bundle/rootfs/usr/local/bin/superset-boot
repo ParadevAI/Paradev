@@ -72,8 +72,8 @@ install -d -m 0755 -o "$SUPERSET_USER" -g "$SUPERSET_USER" "$SUPERSET_RUN_DIR"
 stamp "run.cleared"
 fi
 
-# Everything that writes the platform runs on the box's own disk; on an
-# overlay root that is the lower, so it runs before the overlay is entered.
+# The bundle, rootfs and before-host passes run on the box's own disk; on an
+# overlay root that is the lower, so they run before the overlay is entered.
 platform_passes() {
 # --- the bundle the environment pins. A box with no pin would silently keep
 # whatever its image or golden baked, for as long as it lives.
@@ -377,6 +377,7 @@ checkout() {
 	checkout_pid=$!
 	exec 8> /run/superset-steps.lock
 	flock 8
+	# An overlay box runs its golden's bundle, so inside it these find the golden's work done.
 	after_host_passes
 	exec 8>&-
 	as_user env "DISPLAY=${SUPERSET_DISPLAY}" "HOME=${SUPERSET_USER_HOME}" "USER=${SUPERSET_USER}" \

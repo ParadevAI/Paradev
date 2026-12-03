@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CLOUD_AGENT_LAUNCH_ENV_NAMES } from "@superset/shared/cloud-agent-launch";
 import { BOOT_PHASE_FAMILIES } from "@superset/shared/sandbox/boot-stamps";
+import { renderContractShell } from "@superset/shared/sandbox/contract";
 import { parseMemguardAction } from "@superset/shared/sandbox/memguard-log";
 
 const boot = readFileSync(
@@ -285,6 +286,19 @@ after_host_passes`,
 		expect(verdict("https://gitlab.com/paradevai/paradev.git")).toBe(false);
 		expect(verdict("https://github.com/someone/paradev.git")).toBe(false);
 		expect(verdict("")).toBe(false);
+	});
+
+	test("contract.sh sets every SUPERSET_ variable the overlay scripts read under set -u", () => {
+		const contract = renderContractShell();
+		for (const script of ["superset-overlay-root", "superset-claim-files"]) {
+			const text = readFileSync(
+				join(import.meta.dir, `../bundle/rootfs/usr/local/bin/${script}`),
+				"utf8",
+			);
+			for (const [, name] of text.matchAll(/\$\{?(SUPERSET_[A-Z_]+)/g)) {
+				expect(contract).toMatch(new RegExp(`^${name}=`, "m"));
+			}
+		}
 	});
 
 	test.each([

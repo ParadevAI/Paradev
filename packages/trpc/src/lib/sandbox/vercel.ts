@@ -357,6 +357,7 @@ export async function writeClaimFiles(
 	sandbox: Pick<Sandbox, "writeFiles" | "runCommand">,
 	claim: Pick<SandboxClaim, "files"> & { identity: ClaimIdentity },
 	serving: boolean,
+	providerSandboxId: string,
 ): Promise<void> {
 	const files = claim.files ?? [];
 	if (files.length === 0) return;
@@ -370,23 +371,27 @@ export async function writeClaimFiles(
 	});
 	if (copied.exitCode !== 0) {
 		claimFilesNotCopied(
+			providerSandboxId,
 			`exited ${copied.exitCode}: ${(await copied.stderr()).slice(0, 500)}`,
 		);
 	}
 }
 
 /** The box keeps serving on the sign-in files it had; a failed copy never fails a wake. */
-function claimFilesNotCopied(detail: string): void {
-	console.error(`[sandbox] claim files did not reach the overlay: ${detail}`);
+function claimFilesNotCopied(providerSandboxId: string, detail: string): void {
 	Sentry.captureMessage("overlay claim files did not reach the overlay", {
 		level: "error",
+		tags: { "sandbox.box": providerSandboxId },
 		extra: { detail },
 	});
 }
 
-export function reportBootClaim(answer: HostAnswer): void {
+export function reportBootClaim(
+	providerSandboxId: string,
+	answer: HostAnswer,
+): void {
 	if (answer.stamps.some((stamp) => stamp.phase === "overlay.claim.failed")) {
-		claimFilesNotCopied("at boot");
+		claimFilesNotCopied(providerSandboxId, "at boot");
 	}
 }
 
@@ -511,7 +516,7 @@ export async function provisionSandbox(args: {
 		));
 	await Sentry.startSpan({ name: "start boot", op: "sandbox" }, async () => {
 		await writeIdentity(sandbox, args.claim.identity);
-		await writeClaimFiles(sandbox, args.claim, false);
+		await writeClaimFiles(sandbox, args.claim, false, args.name);
 		await runBoot(sandbox, args.claim.hostSecret);
 	});
 	return {
@@ -621,7 +626,7 @@ export async function settleSandbox(args: {
 			await readBoxBootStamps(args.providerSandboxId).catch(() => null),
 		);
 	}
-	reportBootClaim(answer);
+	reportBootClaim(args.providerSandboxId, answer);
 	await pushManagedEnv(
 		args.hostTarget,
 		args.claim.hostSecret,
@@ -669,7 +674,12 @@ export async function applyClaimInPlace(args: {
 	if (sandbox?.status !== "running") return "not-running";
 	try {
 		await sandbox.update({ networkPolicy: args.claim.networkPolicy });
-		await writeClaimFiles(sandbox.currentSession(), args.claim, true);
+		await writeClaimFiles(
+			sandbox.currentSession(),
+			args.claim,
+			true,
+			args.providerSandboxId,
+		);
 		await pushManagedEnv(
 			sandbox.domain(HOST_SERVICE_PORT),
 			args.claim.hostSecret,
@@ -913,7 +923,7 @@ export async function wakeSandbox(args: {
 							),
 						),
 					serving ? null : writeIdentity(sandbox, args.claim.identity),
-					writeClaimFiles(sandbox, args.claim, serving),
+					writeClaimFiles(sandbox, args.claim, serving, args.providerSandboxId),
 				]),
 		);
 		if (!serving) {
@@ -951,7 +961,7 @@ export async function wakeSandbox(args: {
 					});
 					throw new CloudWorkspaceNotStartedError();
 				}
-				if (!serving) reportBootClaim(ready);
+				if (!serving) reportBootClaim(args.providerSandboxId, ready);
 				await pushManagedEnv(
 					hostTarget,
 					args.claim.hostSecret,
