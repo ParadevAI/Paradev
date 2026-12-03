@@ -135,6 +135,30 @@ try {
 	}
 	log(`wake times ms: ${wakes.join(", ")}`);
 
+	// Archive on the box is the reap's stop stage and no delete: the 7-day grace keeps the box and its drive.
+	await lib.stopSandbox(names.a);
+	await lib.waitForDriveDetached(driveA, Date.now() + 120_000);
+	const kept = await Drive.get({ ...credentials, name: driveA }).then(
+		() => true,
+		() => false,
+	);
+	const boxKept = await Sandbox.get({
+		...credentials,
+		name: names.a,
+		resume: false,
+	}).then(
+		() => true,
+		() => false,
+	);
+	check("after archive the box and its drive still exist", kept && boxKept);
+	await lib.wakeSandbox({ providerSandboxId: names.a, claim: claimA });
+	const unarchived = await sh(names.a, `cat ${SANDBOX_PATHS.drive}/probe.txt`);
+	check(
+		"an unarchive within the grace wakes with the file intact",
+		unarchived === `ovl-slice-${tag}`,
+		unarchived,
+	);
+
 	await (
 		await Sandbox.get({ ...credentials, name: names.a, resume: false })
 	).stop();
