@@ -10,11 +10,11 @@ import {
 import * as Sentry from "@sentry/core";
 import { APIError, Drive, Sandbox, Snapshot } from "@vercel/sandbox";
 import { stub } from "../../../test/stub";
-import { sandboxDeletesAllowed } from "./deletes";
 import {
 	agentToolsDrive,
 	applyClaimInPlace,
 	CloudWorkspaceNotStartedError,
+	DriveStillAttachedError,
 	deleteDrive,
 	deleteSandbox,
 	describeSandbox,
@@ -427,24 +427,49 @@ describe("claim files", () => {
 	});
 });
 
-describe("only production deletes", () => {
+describe("only production deletes, except a box the caller made", () => {
+	const deleted: string[] = [];
 	stub(Drive, {
 		get: async () => {
 			throw new Error("reached Vercel");
 		},
 	});
-
-	test("outside production a drive delete logs and returns without reaching Vercel", async () => {
-		const vercelEnv = process.env.VERCEL_ENV;
-		process.env.VERCEL_ENV = "preview";
+	stub(Sandbox, {
+		get: async ({ name }: { name: string }) => ({
+			delete: async () => {
+				deleted.push(name);
+			},
+		}),
+	});
+	const inEnv = async <T>(vercelEnv: string, run: () => Promise<T>) => {
+		const before = process.env.VERCEL_ENV;
+		process.env.VERCEL_ENV = vercelEnv;
 		try {
-			await deleteDrive("drive-1");
+			return await run();
 		} finally {
-			process.env.VERCEL_ENV = vercelEnv;
+			process.env.VERCEL_ENV = before;
 		}
-		expect(sandboxDeletesAllowed("box b", "production")).toBe(true);
-		expect(sandboxDeletesAllowed("box b", "preview")).toBe(false);
-		expect(sandboxDeletesAllowed("box b", "development")).toBe(false);
+	};
+
+	test("outside production a box or drive delete reaches nothing", async () => {
+		deleted.length = 0;
+		expect(await inEnv("preview", () => deleteSandbox("ws-box"))).toBe(false);
+		await inEnv("preview", () => deleteDrive("drive-ws-box"));
+		expect(deleted).toEqual([]);
+	});
+
+	test("outside production a box the caller made is deleted", async () => {
+		deleted.length = 0;
+		await inEnv("preview", () =>
+			deleteSandbox("ws-real-check", { madeByCaller: true }),
+		);
+		expect(deleted).toEqual(["ws-real-check"]);
+	});
+
+	test("production deletes a box it did not make", async () => {
+		deleted.length = 0;
+		expect(await inEnv("production", () => deleteSandbox("ws-box"))).toBe(true);
+		expect(deleted).toEqual(["ws-box"]);
 	});
 });
 
@@ -530,7 +555,7 @@ describe("waitForDriveDetached", () => {
 		attachedFor = Number.POSITIVE_INFINITY;
 		await expect(
 			waitForDriveDetached("drive-ws-box", clock),
-		).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
+		).rejects.toBeInstanceOf(DriveStillAttachedError);
 		gone = true;
 		await waitForDriveDetached("drive-ws-box", clock);
 	});

@@ -520,7 +520,7 @@ if (probeFailed)
 	fail(
 		`${probeFailed} probe check(s) failed; ${golden} and ${probe} left for inspection`,
 	);
-await deleteSandbox(probe);
+await deleteSandbox(probe, { madeByCaller: true });
 log(`probe: ${probe} deleted`);
 
 if (!SKIP_IMAGE) {
@@ -618,7 +618,7 @@ if (!previous)
 		`rows: created; set SUPERSET_INTERNAL_ENVIRONMENT_ID=${internal.id} so the next release updates it`,
 	);
 
-// Old agents drives are deleted by the API's cleanup job (rule 3).
+// Old agents drives are deleted by the API's cleanup job.
 
 if (
 	previous &&
@@ -628,8 +628,10 @@ if (
 	if (KEEP_OLD) {
 		log(`previous golden ${previous.sourceRef} kept (--keep-old)`);
 	} else {
-		await deleteSandbox(previous.sourceRef);
-		log(`previous golden ${previous.sourceRef} deleted`);
+		const deleted = await deleteSandbox(previous.sourceRef);
+		log(
+			`previous golden ${previous.sourceRef} ${deleted ? "deleted" : "kept"}`,
+		);
 	}
 }
 // 6. the environment image and its golden

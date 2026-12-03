@@ -11,20 +11,20 @@ import {
 	type ListedSandbox,
 	listProjectDrives,
 	listProjectSandboxes,
-	sandboxDeletesAllowed,
 } from "../../lib/sandbox";
+import { isProductionDeployment } from "../../lib/sandbox/environment-build/deployment";
 import { namedDrives, namedSandboxes, teardownBox } from "./teardown";
 import { BATCH, DAY_MS, findPastWait, retireWorkspace, WAIT } from "./wait";
 
 export const RETENTION_JOB_PATH = "/api/cloud-workspaces/jobs/reap-retention";
 
-/** Rule 3: what nothing in production names goes this long after it was made. */
+/** What nothing in production names goes this long after it was made. */
 export const LEFTOVER_AGE_MS = 7 * DAY_MS;
 /**
  * An agents drive younger than this is kept (a release publishes before it
  * records), and so is the previous release's until the current one is this old.
  */
-export const AGENTS_DRIVE_KEEP_MS = 2 * DAY_MS;
+const AGENTS_DRIVE_KEEP_MS = 2 * DAY_MS;
 /** Stops starting new work here, well inside the route's 300 s. */
 export const RUN_BUDGET_MS = 200_000;
 /** Deletes at once: far under Vercel's 20 deletions a second. */
@@ -57,7 +57,7 @@ async function recentReleases(): Promise<
 		.limit(2);
 }
 
-export const defaultRetentionDeps = {
+const defaultRetentionDeps = {
 	boxesRunningNow,
 	listSandboxes: listProjectSandboxes,
 	listDrives: listProjectDrives,
@@ -84,16 +84,15 @@ type Ctx = {
 type Verdict = {
 	name: string;
 	keep?: string;
-	reason?: string;
+	reason: string;
 	/** False when the row changed since it was read, or a row names the box now. */
-	act?: () => Promise<boolean>;
+	act: () => Promise<boolean>;
 };
 
 const RULES: Array<{ name: string; select: (ctx: Ctx) => Promise<Verdict[]> }> =
 	[
 		{
-			// Rule 1: a workspace past its wait in `WAIT` is retired, then its box deleted.
-			name: "rule1 workspaces",
+			name: "workspaces past their wait",
 			select: async (ctx) => {
 				const rows = await ctx.deps.findPastWait(
 					ctx.now,
@@ -110,8 +109,7 @@ const RULES: Array<{ name: string; select: (ctx: Ctx) => Promise<Verdict[]> }> =
 			},
 		},
 		{
-			// Rule 3, which also covers an archived environment's goldens: no live row names them.
-			name: "rule3 boxes",
+			name: "boxes no live row names",
 			select: async (ctx) => {
 				const fresh = ctx.boxes.filter((box) => !ctx.retired.has(box.name));
 				const named = await ctx.deps.namedSandboxes(
@@ -130,7 +128,7 @@ const RULES: Array<{ name: string; select: (ctx: Ctx) => Promise<Verdict[]> }> =
 			},
 		},
 		{
-			name: "rule3 drives",
+			name: "drives",
 			select: async (ctx) => {
 				const [current, previous] = await ctx.deps.recentReleases();
 				const of = (release: { sha: string }, name: string) =>
@@ -188,21 +186,19 @@ export type RetentionRun =
  * The cleanup job, every 6 hours, production only: the one place that
  * deletes for age or for being unused. It reads the whole Vercel listing
  * first and deletes nothing if it cannot; each rule then keeps or acts on
- * what it selects. A delete that fails is tried again on the next run.
+ * what it selects. What a failed delete leaves, no row names: the first
+ * run after it is 7 days old deletes it.
  */
 export async function reapCloudWorkspaceRetention({
-	now = Date.now(),
 	deps = defaultRetentionDeps,
 	clock = Date.now,
 }: {
-	now?: number;
 	deps?: RetentionDeps;
 	clock?: () => number;
 } = {}): Promise<RetentionRun> {
-	if (!sandboxDeletesAllowed("anything: the cleanup job")) {
-		return { skipped: "not production" };
-	}
-	const startedAt = clock();
+	// It also settles billing and reaps files, not only deletes.
+	if (!isProductionDeployment()) return { skipped: "not production" };
+	const now = clock();
 	let ctx: Ctx;
 	try {
 		const expected = await deps.boxesRunningNow(now);
@@ -238,7 +234,7 @@ export async function reapCloudWorkspaceRetention({
 			);
 		const due: Verdict[] = [];
 		for (const v of await rule.select(ctx)) {
-			if (v.act && !v.keep) {
+			if (!v.keep) {
 				due.push(v);
 			} else {
 				count.kept++;
@@ -247,11 +243,11 @@ export async function reapCloudWorkspaceRetention({
 		}
 		const work = due.slice(0, BATCH);
 		for (let i = 0; i < work.length; i += CONCURRENCY) {
-			if (clock() - startedAt > RUN_BUDGET_MS) break;
+			if (clock() - now > RUN_BUDGET_MS) break;
 			await Promise.all(
 				work.slice(i, i + CONCURRENCY).map(async (v) => {
 					try {
-						if (await v.act?.()) {
+						if (await v.act()) {
 							count.deleted++;
 							log(v, "delete", v.reason);
 						} else {

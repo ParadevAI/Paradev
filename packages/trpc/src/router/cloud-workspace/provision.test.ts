@@ -16,7 +16,7 @@ const boxCalls: string[] = [];
 const captured: unknown[] = [];
 let claimError: unknown;
 let overlayRoot = false;
-const claimedRows: Array<{ driveName?: string | null }> = [];
+const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
 stub(featureFlags, { organizationFlagEnabled: async () => overlayRoot });
 stub(db.query.cloudWorkspaces, {
 	findFirst: async () => ({
@@ -27,7 +27,9 @@ stub(db.query.cloudWorkspaces, {
 	}),
 });
 stub(sandbox, {
-	buildSandboxClaim: async (args: { row: { driveName?: string | null } }) => {
+	buildSandboxClaim: async (args: {
+		row: { workspaceDrive?: string | null };
+	}) => {
 		claimedRows.push(args.row);
 		throw claimError;
 	},
@@ -78,13 +80,13 @@ describe("a provision under the sandbox-overlay-root flag", () => {
 		claimError = new Error("stop after the claim");
 		overlayRoot = true;
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-		expect(sets[0]).toEqual({ driveName: "drive-ws-box" });
-		expect(claimedRows.at(-1)?.driveName).toBe("drive-ws-box");
+		expect(sets[0]).toEqual({ workspaceDrive: "drive-ws-box" });
+		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
 		sets.length = 0;
 		overlayRoot = false;
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-		expect(sets).not.toContainEqual({ driveName: "drive-ws-box" });
-		expect(claimedRows.at(-1)?.driveName).toBeUndefined();
+		expect(sets).not.toContainEqual({ workspaceDrive: "drive-ws-box" });
+		expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
 	});
 });
 

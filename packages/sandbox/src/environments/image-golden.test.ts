@@ -57,6 +57,7 @@ beforeEach(() => {
 		} as never),
 		spyOn(vercel, "deleteSandbox").mockImplementation(async (name) => {
 			calls.push(`delete ${name}`);
+			return true;
 		}),
 		spyOn(store, "startImageBuild").mockResolvedValue("build-1"),
 		spyOn(store, "succeedImageBuild").mockImplementation(
@@ -70,7 +71,7 @@ beforeEach(() => {
 			calls.push(`fail ${error}`);
 		}),
 		spyOn(prune, "pruneGoldens").mockImplementation(
-			async (environment, _label, fromImage) => {
+			async (environment, fromImage) => {
 				calls.push(`prune ${environment.sourceRef} ${fromImage}`);
 			},
 		),

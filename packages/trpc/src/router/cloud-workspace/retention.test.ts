@@ -41,7 +41,7 @@ const row = (n: number, status: WaitStatus = "asleep"): WaitingWorkspace => ({
 	id: `ws_${n}`,
 	organizationId: "org_1",
 	providerSandboxId: `ws-box${n}`,
-	driveName: null,
+	workspaceDrive: null,
 	status,
 });
 const box = (name: string, more: Partial<ListedSandbox> = {}) => ({
@@ -91,8 +91,8 @@ function fakeDeps(more: Partial<RetentionDeps> = {}, unnamed: string[] = []) {
 			.map((line) => JSON.parse(line.slice(10)));
 	return { deps, done, decisions };
 }
-const run = (deps: RetentionDeps, clock?: () => number) =>
-	reapCloudWorkspaceRetention({ now: NOW, deps, clock });
+const run = (deps: RetentionDeps, clock = () => NOW) =>
+	reapCloudWorkspaceRetention({ deps, clock });
 const counts = async (deps: RetentionDeps) => {
 	const result = await run(deps);
 	if (!("counts" in result)) throw new Error(JSON.stringify(result));
@@ -142,7 +142,7 @@ describe("the cleanup job", () => {
 		}
 	});
 
-	test("rule 1: retires each row one select finds past its wait, and logs why", async () => {
+	test("workspaces past their wait: retires each row one select finds past its wait, and logs why", async () => {
 		let listed: readonly string[] = [];
 		const { deps, done, decisions } = fakeDeps({
 			listSandboxes: async () => [box("ws-box2")],
@@ -151,7 +151,7 @@ describe("the cleanup job", () => {
 				return [row(1, "asleep"), row(2, "archived")];
 			},
 		});
-		expect((await counts(deps))["rule1 workspaces"]).toEqual({
+		expect((await counts(deps))["workspaces past their wait"]).toEqual({
 			kept: 0,
 			deleted: 2,
 		});
@@ -163,19 +163,19 @@ describe("the cleanup job", () => {
 		]);
 	});
 
-	test("rule 1: a wake that lands first wins, and the row keeps its box", async () => {
+	test("workspaces past their wait: a wake that lands first wins, and the row keeps its box", async () => {
 		const { deps } = fakeDeps({
 			findPastWait: async () => [row(1)],
 			retireWorkspace: async () => false,
 		});
-		expect((await counts(deps))["rule1 workspaces"]).toEqual({
+		expect((await counts(deps))["workspaces past their wait"]).toEqual({
 			kept: 1,
 			deleted: 0,
 		});
 	});
 
 	test("deletes 4 at a time, stops starting work when its time is up, and leaves the rest for the next run", async () => {
-		let time = 0;
+		let time = NOW;
 		let inFlight = 0;
 		let most = 0;
 		const { deps, done } = fakeDeps({
@@ -212,7 +212,7 @@ describe("the cleanup job", () => {
 		expect(reported).toHaveLength(1);
 	});
 
-	test("rule 3: a box no live row names goes once it is 7 days old, an archived environment's golden included", async () => {
+	test("boxes: a box no live row names goes once it is 7 days old, an archived environment's golden included", async () => {
 		const young = NOW - LEFTOVER_AGE_MS + DAY;
 		const { deps, done } = fakeDeps(
 			{
@@ -225,14 +225,14 @@ describe("the cleanup job", () => {
 			},
 			["ws-orphan", "env-of-archived-environment", "ws-young"],
 		);
-		expect((await counts(deps))["rule3 boxes"]).toEqual({
+		expect((await counts(deps))["boxes no live row names"]).toEqual({
 			kept: 2,
 			deleted: 2,
 		});
 		expect(done).toEqual(["ws-orphan", "env-of-archived-environment"]);
 	});
 
-	test("rule 3: a box rule 1 just retired is not torn down again", async () => {
+	test("boxes: a box just retired is not torn down again", async () => {
 		const { deps, done } = fakeDeps(
 			{
 				listSandboxes: async () => [box("ws-box1")],
@@ -244,7 +244,7 @@ describe("the cleanup job", () => {
 		expect(done).toEqual(["ws_1"]);
 	});
 
-	test("rule 3: a workspace drive a row names is kept, and an unnamed one goes once it is 7 days old", async () => {
+	test("drives: a workspace drive a row names is kept, and an unnamed one goes once it is 7 days old", async () => {
 		const { deps, done } = fakeDeps({
 			listDrives: async () => [
 				drive("drive-ws-named"),
@@ -253,18 +253,18 @@ describe("the cleanup job", () => {
 			],
 			namedDrives: async () => new Set(["drive-ws-named"]),
 		});
-		expect((await counts(deps))["rule3 drives"]).toEqual({
+		expect((await counts(deps))["drives"]).toEqual({
 			kept: 2,
 			deleted: 1,
 		});
 		expect(done).toEqual(["drive-ws-orphan"]);
 	});
 
-	test("rule 3: a drive that is not an agents drive is not this job's, however old", async () => {
+	test("drives: a drive that is not an agents drive is not this job's, however old", async () => {
 		const { deps, done, decisions } = fakeDeps({
 			listDrives: async () => [drive("drive-workspace-old")],
 		});
-		expect((await counts(deps))["rule3 drives"]).toEqual({
+		expect((await counts(deps))["drives"]).toEqual({
 			kept: 1,
 			deleted: 0,
 		});
@@ -326,7 +326,7 @@ describe("the cleanup job", () => {
 				drive("agent-tools-sfo1-aaaaaaaaaaaa"),
 			],
 		});
-		expect((await counts(deps))["rule3 drives"]).toEqual({
+		expect((await counts(deps))["drives"]).toEqual({
 			kept: 1,
 			deleted: 2,
 		});
@@ -348,7 +348,7 @@ describe("the cleanup job", () => {
 				done.push(name);
 			},
 		});
-		expect((await counts(deps))["rule3 drives"]).toEqual({
+		expect((await counts(deps))["drives"]).toEqual({
 			kept: 0,
 			deleted: 1,
 		});
@@ -432,11 +432,11 @@ describe("retireWorkspace", () => {
 		steps = [];
 		expect(
 			await retireWorkspace(
-				{ ...row(1, "asleep"), driveName: "drive-ws-box1" },
+				{ ...row(1, "asleep"), workspaceDrive: "drive-ws-box1" },
 				NOW,
 			),
 		).toBe(true);
-		expect(written?.set).toMatchObject({ driveName: null });
+		expect(written?.set).toMatchObject({ workspaceDrive: null });
 		expect(steps.at(-1)).toBe("delete ws-box1 drive-ws-box1");
 	});
 
@@ -456,7 +456,7 @@ describe("retireWorkspace", () => {
 	});
 });
 
-test("a retired row leaves rule 1's select: by its new status, or, keeping its status, because its new name is not listed", () => {
+test("a retired row leaves the wait select: by its new status, or, keeping its status, because its new name is not listed", () => {
 	const query = render(waitOverWhere(NOW, ["ws-a"]));
 	expect(query.params).toEqual(
 		expect.arrayContaining([

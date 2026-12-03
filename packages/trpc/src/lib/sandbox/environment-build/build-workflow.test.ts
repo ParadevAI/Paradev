@@ -11,7 +11,6 @@ import * as repoHooks from "../repo-hooks";
 import * as repositories from "../repositories";
 import * as vercel from "../vercel";
 import * as steps from "./build-steps";
-import * as deployment from "./deployment";
 import { BUILD_LIMIT_MESSAGE, BUILD_LIMIT_MS } from "./limits";
 import * as store from "./store";
 
@@ -81,7 +80,6 @@ let install: { durationMs: number; exitCode: number; output: string };
 let failNext: Partial<Record<string, number>>;
 let swapAllowed: boolean;
 let rootDiskAgents: string;
-let production: boolean;
 let goldens: Array<{ id: string; goldenRef: string }>;
 let deleteFails: Set<string>;
 let goldensDeleted: string[];
@@ -153,9 +151,9 @@ stub(vercel, {
 		stoppedAt !== null && now - stoppedAt >= STOP_MS,
 	deleteSandbox: async (name: string) => {
 		if (deleteFails.has(name)) throw new Error(`could not delete ${name}`);
-		if (!boxes.has(name)) return;
+		if (!boxes.has(name)) return true;
 		calls.push(`delete:${name}`);
-		boxes.delete(name);
+		return boxes.delete(name);
 	},
 });
 
@@ -210,8 +208,6 @@ stub(credentials, {
 	}),
 });
 
-stub(deployment, { isProductionDeployment: () => production });
-
 stub(workflow, {
 	sleep: async (ms: number) => {
 		now += ms;
@@ -257,7 +253,6 @@ beforeEach(() => {
 	failNext = {};
 	swapAllowed = true;
 	rootDiskAgents = "";
-	production = true;
 	goldens = [];
 	deleteFails = new Set();
 	goldensDeleted = [];
@@ -408,13 +403,6 @@ describe("environmentBuildWorkflow", () => {
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(goldensDeleted).toEqual([]);
 			expect(build.status).toBe("succeeded");
-		});
-
-		test("a non-production build deletes nothing", async () => {
-			production = false;
-			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
-			expect(goldensDeleted).toEqual([]);
-			expect(calls.some((call) => call === "delete:env-oldest")).toBe(false);
 		});
 	});
 });

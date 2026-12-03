@@ -1,25 +1,10 @@
-import {
-	afterAll,
-	beforeAll,
-	beforeEach,
-	describe,
-	expect,
-	test,
-} from "bun:test";
+import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
 import { cloudWorkspaces, environmentBuilds } from "@superset/db/schema";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import * as sandbox from "../../lib/sandbox";
 import { anyOf, teardownBox } from "./teardown";
-
-const vercelEnv = process.env.VERCEL_ENV;
-beforeAll(() => {
-	process.env.VERCEL_ENV = "production";
-});
-afterAll(() => {
-	process.env.VERCEL_ENV = vercelEnv;
-});
 
 let calls: string[] = [];
 let named: string[] = [];
@@ -98,16 +83,6 @@ describe("teardownBox", () => {
 		kept = [{ name: "envb-kept", environmentArchived: true }];
 		expect(await teardownBox("envb-kept")).toBe(true);
 		expect(calls).toEqual(["stop:envb-kept", "delete:envb-kept"]);
-	});
-
-	test("outside production it stops and deletes nothing", async () => {
-		process.env.VERCEL_ENV = "preview";
-		try {
-			expect(await teardownBox("ws-old")).toBe(false);
-		} finally {
-			process.env.VERCEL_ENV = "production";
-		}
-		expect(calls).toEqual([]);
 	});
 });
 

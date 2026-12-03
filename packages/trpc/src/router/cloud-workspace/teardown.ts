@@ -8,7 +8,6 @@ import { type AnyColumn, and, eq, isNull, type SQL, sql } from "drizzle-orm";
 import {
 	deleteDrive,
 	deleteSandbox,
-	sandboxDeletesAllowed,
 	stopSandbox,
 	waitForDriveDetached,
 } from "../../lib/sandbox";
@@ -70,27 +69,27 @@ export async function namedDrives(
 ): Promise<Set<string>> {
 	if (names.length === 0) return new Set();
 	const rows = await db
-		.select({ name: cloudWorkspaces.driveName })
+		.select({ name: cloudWorkspaces.workspaceDrive })
 		.from(cloudWorkspaces)
-		.where(anyOf(cloudWorkspaces.driveName, names));
+		.where(anyOf(cloudWorkspaces.workspaceDrive, names));
 	return new Set(rows.flatMap((row) => (row.name ? [row.name] : [])));
 }
 
 /**
  * Deletes a box, with its snapshots, then its drive, unless a row names the
- * box; false when one does. A delete that fails is retried by the cleanup job's next run.
+ * box; false when one does. No row names what a failed delete leaves, so
+ * the cleanup job deletes it on its first run after it is 7 days old.
  */
 export async function teardownBox(
 	name: string,
-	driveName?: string | null,
+	workspaceDrive?: string | null,
 ): Promise<boolean> {
-	if (!sandboxDeletesAllowed(`box ${name}`)) return false;
 	if ((await namedSandboxes([name])).has(name)) return false;
 	await stopSandbox(name);
 	await deleteSandbox(name);
-	if (driveName) {
-		await waitForDriveDetached(driveName);
-		await deleteDrive(driveName);
+	if (workspaceDrive) {
+		await waitForDriveDetached(workspaceDrive);
+		await deleteDrive(workspaceDrive);
 	}
 	return true;
 }

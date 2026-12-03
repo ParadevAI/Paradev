@@ -5,15 +5,10 @@ import type { CloudWorkspaceFailureReason } from "@superset/db/enums";
 import { cloudWorkspaces } from "@superset/db/schema";
 import { cloudUsageRefusalKey } from "@superset/shared/billing";
 import type { CloudAgentLaunch } from "@superset/shared/cloud-agent-launch";
-import {
-	CLOUD_WORKSPACE_PROVISION_TRANSACTION,
-	FEATURE_FLAGS,
-} from "@superset/shared/constants";
+import { CLOUD_WORKSPACE_PROVISION_TRANSACTION } from "@superset/shared/constants";
 import { sandboxWorkspaceDrive } from "@superset/shared/sandbox/contract";
 import { and, eq, isNull } from "drizzle-orm";
-import { posthog } from "../../lib/analytics";
 import { controlTags } from "../../lib/control-log";
-import { organizationFlagEnabled } from "../../lib/feature-flags";
 import { nudge } from "../../lib/realtime";
 import {
 	bootPhases,
@@ -24,6 +19,7 @@ import {
 	settleSandbox,
 	stopSandbox,
 } from "../../lib/sandbox";
+import { overlayRootEnabled } from "../../lib/sandbox/overlay-root";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
 import { generateCloudWorkspaceName } from "./generate-name";
@@ -115,24 +111,20 @@ export async function provisionCloudWorkspace(
 async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	row: T,
 ): Promise<T> {
-	if (
-		row.driveName ||
-		!(await organizationFlagEnabled(
-			posthog,
-			FEATURE_FLAGS.SANDBOX_OVERLAY_ROOT,
-			row.organizationId,
-		))
-	) {
+	if (row.workspaceDrive || !(await overlayRootEnabled(row.organizationId))) {
 		return row;
 	}
-	const driveName = sandboxWorkspaceDrive(row.providerSandboxId);
+	const workspaceDrive = sandboxWorkspaceDrive(row.providerSandboxId);
 	await db
 		.update(cloudWorkspaces)
-		.set({ driveName })
+		.set({ workspaceDrive })
 		.where(
-			and(eq(cloudWorkspaces.id, row.id), isNull(cloudWorkspaces.driveName)),
+			and(
+				eq(cloudWorkspaces.id, row.id),
+				isNull(cloudWorkspaces.workspaceDrive),
+			),
 		);
-	return { ...row, driveName };
+	return { ...row, workspaceDrive };
 }
 
 async function provision(
@@ -186,7 +178,7 @@ async function provision(
 					name: providerSandboxId,
 					environment,
 					claim,
-					workspaceDrive: row.driveName ?? undefined,
+					workspaceDrive: row.workspaceDrive ?? undefined,
 				}),
 		);
 		const ready = await transitionCloudWorkspace({

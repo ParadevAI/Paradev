@@ -117,12 +117,8 @@ export async function releaseImageGolden(
 		args.log(`image golden: ${args.golden} from ${digest}, ${snapshotId}`);
 	} catch (error) {
 		await failBuild(buildId, String(error).slice(0, 2000));
-		await deleteSandbox(args.golden).catch(() => {});
+		await deleteSandbox(args.golden, { madeByCaller: true }).catch(() => {});
 		throw error;
 	}
-	await pruneGoldens(
-		{ id: args.environmentId, sourceRef: args.golden },
-		`release ${buildId}`,
-		true,
-	);
+	await pruneGoldens({ id: args.environmentId, sourceRef: args.golden }, true);
 }
