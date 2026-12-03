@@ -31,7 +31,9 @@ The command prints JSON and starts an in-progress check run on the commit (not w
 
 - `skip`: if set (`draft`, `closed`, `bot_author`, `already_reviewed`,
   `review_in_progress`), the command exits 4. Stop here, say why in one line, and post
-  nothing. `review_in_progress` means another run is already reviewing this commit.
+  nothing. Do not run `fail` either: a skip is not a failed review.
+  `review_in_progress` means another run is already reviewing this commit. A
+  `bot_author` skip leaves a check marked skipped, so a required check is satisfied.
 - `headSha`: the commit you are reviewing. Every later step names it.
 - `git`: the commands that fetch that exact commit, check it out in a separate worktree
   (so the checkout you were started in is left alone), and show its diff against the
@@ -275,7 +277,8 @@ Exit codes:
 - `0`: posted. Report the score and the summary link. If the output lists `unanchored`
   findings, their files are not in the diff: they appear in the summary only.
 - `3`: a newer commit was pushed while you were reviewing, or another run posted this
-  commit's review first. Nothing was posted, and nothing should be. Stop.
+  commit's review first. Nothing was posted, and nothing should be. Stop, without
+  running `fail`.
 - anything else: read the message, fix `review.json`, and run it again. If the review
   cannot be finished, run `node <skill-dir>/scripts/review.mjs fail --pr <…> --sha <headSha> --reason
   "<why>"` so the check does not sit in progress.
@@ -313,10 +316,10 @@ the same one, on the small machine size. The prompt:
 
 ```text
 Review the pull request in the trigger info above with the pr-review skill. Use its
-`url`. Follow the skill exactly and post with its script. If you cannot finish the
-review for any reason, run the script's `fail` command before you stop, so the check
-does not stay in progress. Last of all, whatever happened, run
-`paradev workspaces sleep "$SUPERSET_WORKSPACE_ID"`.
+`url`. Follow the skill exactly and post with its script. If the review started and
+you cannot finish it, run the script's `fail` command before you stop, so the check
+does not stay in progress; a skip or exit code 3 from the script is not a failure.
+Last of all, whatever happened, run `paradev workspaces sleep "$SUPERSET_WORKSPACE_ID"`.
 ```
 
 Make `Paradev Review` a required check in branch protection to gate merging on it. If

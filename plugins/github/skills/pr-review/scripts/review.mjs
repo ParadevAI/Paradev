@@ -10,6 +10,7 @@
 
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -424,16 +425,54 @@ function summaryComment({ repo, number }) {
 
 const DEFAULT_CHECK = "Paradev Review";
 
+const claimFile = ({ repo, sha, name }) =>
+	join(
+		tmpdir(),
+		`pr-review-claim-${`${repo}-${name}`.replace(/[^\w.-]+/g, "_")}-${sha}.json`,
+	);
+
 /**
- * Creates the check run on the commit, or updates the one an earlier step
- * made. Never throws: a token that cannot write checks (a personal access
- * token, say) still gets its comments posted, and the caller reports why the
- * check is missing.
+ * The check run this run created in `context`, if it did. `post` and `fail`
+ * only ever change that one: another run's check on the same commit, live or
+ * finished, is not theirs to touch.
+ */
+function ownClaim(target) {
+	try {
+		return JSON.parse(readFileSync(claimFile(target), "utf8")).id ?? null;
+	} catch {
+		return null;
+	}
+}
+
+function checkRuns({ repo, sha, name }) {
+	try {
+		return api(
+			`repos/${repo}/commits/${sha}/check-runs?check_name=${encodeURIComponent(name)}&filter=all`,
+		).check_runs;
+	} catch {
+		return [];
+	}
+}
+
+function claimIsLive({ repo, id }) {
+	try {
+		return api(`repos/${repo}/check-runs/${id}`).status !== "completed";
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Updates this run's own check run, or creates one when it has none. Never
+ * throws: a token that cannot write checks (a personal access token, say)
+ * still gets its comments posted, and the caller reports why the check is
+ * missing.
  */
 function setCheck({
 	repo,
 	sha,
 	name,
+	id,
 	status,
 	conclusion,
 	title,
@@ -449,36 +488,10 @@ function setCheck({
 		output: { title, summary: (summary ?? title).slice(0, 65000) },
 	};
 	try {
-		const runs = api(
-			`repos/${repo}/commits/${sha}/check-runs?check_name=${encodeURIComponent(name)}&filter=all`,
-		).check_runs;
-		const existing =
-			runs.find((run) => run.status !== "completed") ??
-			runs.sort((a, b) => b.id - a.id)[0];
-		if (existing) {
-			try {
-				const updated = send(
-					"PATCH",
-					`repos/${repo}/check-runs/${existing.id}`,
-					body,
-				);
-				return {
-					name,
-					url: updated.html_url,
-					conclusion: conclusion ?? null,
-					title,
-				};
-			} catch {
-				// Made by another app: this token cannot edit it, so add its own.
-			}
-		}
-		const created = send("POST", `repos/${repo}/check-runs`, body);
-		return {
-			name,
-			url: created.html_url,
-			conclusion: conclusion ?? null,
-			title,
-		};
+		const run = id
+			? send("PATCH", `repos/${repo}/check-runs/${id}`, body)
+			: send("POST", `repos/${repo}/check-runs`, body);
+		return { name, url: run.html_url, conclusion: conclusion ?? null, title };
 	} catch (error) {
 		const reason = `${error.stderr ?? error.message}`.trim().split("\n")[0];
 		return { name, url: null, conclusion: null, title, error: reason };
@@ -488,17 +501,6 @@ function setCheck({
 const STALE_CLAIM_MS = 20 * 60 * 1000;
 const IN_PROGRESS_NOTE =
 	"A review of this commit is running. If this still says in progress after 20 minutes, the run stopped before it could post: push a commit, or ask an agent to review the pull request again, and the check is replaced.";
-
-/** Whether a run holds the in-progress check on this commit. */
-function claimHeld({ repo, sha, name }) {
-	try {
-		return api(
-			`repos/${repo}/commits/${sha}/check-runs?check_name=${encodeURIComponent(name)}&filter=all`,
-		).check_runs.some((run) => run.status !== "completed");
-	} catch {
-		return false;
-	}
-}
 
 /**
  * Starts the in-progress check run, which doubles as the lock on the commit:
@@ -537,6 +539,10 @@ function claimCheck({ repo, sha, name, force }) {
 			cancel(mine, "Another review of this commit is in progress");
 			return { claimed: false, check: { name, url: oldest.html_url } };
 		}
+		writeFileSync(
+			claimFile({ repo, sha, name }),
+			JSON.stringify({ id: mine.id }),
+		);
 		return { claimed: true, check: { name, url: mine.html_url } };
 	} catch (error) {
 		// No check, no lock: `post` still refuses to post a commit twice.
@@ -577,6 +583,21 @@ function context(flags) {
 		});
 		check = claim.check;
 		if (!claim.claimed) skip = "review_in_progress";
+	}
+	if (skip === "bot_author" && !flags["no-check"]) {
+		// A required check that never appears blocks the pull request for ever.
+		const name = flags["check-name"] ?? DEFAULT_CHECK;
+		const existing = checkRuns({ repo: target.repo, sha: headSha, name })[0];
+		check = existing
+			? { name, url: existing.html_url }
+			: setCheck({
+					repo: target.repo,
+					sha: headSha,
+					name,
+					status: "completed",
+					conclusion: "skipped",
+					title: "Not reviewed: opened by a bot",
+				});
 	}
 
 	const result = {
@@ -628,13 +649,18 @@ function post(flags) {
 	const checkName = flags["check-name"] ?? DEFAULT_CHECK;
 	const passScore = Number(flags["pass-score"] ?? 5);
 
+	const claimId = flags["no-check"]
+		? null
+		: ownClaim({ repo: target.repo, sha, name: checkName });
+
 	const pr = api(`repos/${target.repo}/pulls/${target.number}`);
 	if (!dryRun && pr.head.sha !== sha) {
-		if (!flags["no-check"]) {
+		if (claimId) {
 			setCheck({
 				repo: target.repo,
 				sha,
 				name: checkName,
+				id: claimId,
 				status: "completed",
 				conclusion: "cancelled",
 				title: "Superseded by a newer commit",
@@ -648,11 +674,10 @@ function post(flags) {
 
 	const previous = summaryComment(target);
 	// A commit is posted once. The exception is a re-review someone asked for:
-	// `context --force` took the claim, and holding it is what allows this.
+	// `context --force` gave this run the claim, and holding it allows this.
 	const rereview =
 		flags.force ||
-		(!flags["no-check"] &&
-			claimHeld({ repo: target.repo, sha, name: checkName }));
+		(claimId !== null && claimIsLive({ repo: target.repo, id: claimId }));
 	if (!dryRun && previous?.sha === sha && !rereview) {
 		process.stderr.write(
 			`Superseded: another run already posted the review of ${sha}. Nothing posted.\n`,
@@ -789,6 +814,7 @@ function post(flags) {
 				repo: target.repo,
 				sha,
 				name: checkName,
+				id: claimId,
 				status: "completed",
 				...verdict,
 				summary: body,
@@ -817,10 +843,21 @@ function post(flags) {
 function fail(flags) {
 	const target = parsePr(flags.pr, flags.repo);
 	if (!flags.sha) throw new Error("--sha is required");
+	const name = flags["check-name"] ?? DEFAULT_CHECK;
+	const id = ownClaim({ repo: target.repo, sha: flags.sha, name });
+	// Only this run's unfinished check. A skip or a superseded run holds none,
+	// and must not cancel the review another run posted or is still writing.
+	if (id === null || !claimIsLive({ repo: target.repo, id })) {
+		process.stdout.write(
+			`${JSON.stringify({ check: null, note: "This run holds no unfinished check on that commit. Nothing changed." }, null, 2)}\n`,
+		);
+		return EXIT.ok;
+	}
 	const check = setCheck({
 		repo: target.repo,
 		sha: flags.sha,
-		name: flags["check-name"] ?? DEFAULT_CHECK,
+		name,
+		id,
 		status: "completed",
 		conclusion: "cancelled",
 		title: flags.reason ?? "Review did not finish",

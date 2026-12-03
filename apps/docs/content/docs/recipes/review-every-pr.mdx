@@ -27,10 +27,10 @@ On a later push the agent checks each earlier finding against the new code. A fi
 
 ```text
 Review the pull request in the trigger info above with the pr-review skill. Use its
-`url`. Follow the skill exactly and post with its script. If you cannot finish the
-review for any reason, run the script's `fail` command before you stop, so the check
-does not stay in progress. Last of all, whatever happened, run
-`paradev workspaces sleep "$SUPERSET_WORKSPACE_ID"`.
+`url`. Follow the skill exactly and post with its script. If the review started and
+you cannot finish it, run the script's `fail` command before you stop, so the check
+does not stay in progress; a skip or exit code 3 from the script is not a failure.
+Last of all, whatever happened, run `paradev workspaces sleep "$SUPERSET_WORKSPACE_ID"`.
 ```
 
 6. Open a pull request. The check shows as in progress once the run has started, and the review follows a few minutes later.
@@ -50,6 +50,7 @@ The skill reads its rules from the repository at the commit under review, so the
 - **Reading the result from CI**: the check's conclusion and title carry the score for that commit. The summary comment also holds it as `<!-- paradev_review_state:{"score":5,"sha":"…","reviews":2} -->`.
 - **Two pushes close together**: each starts a run. The older one sees the pull request has moved on, posts nothing, and marks its commit's check cancelled.
 - **A run that dies**: if a run stops before it can post, the check stays in progress and says so. With the check required, that pull request waits until a new push, or until any agent is asked to review it again 20 minutes or more later.
+- **Bots**: pull requests opened by bots such as Dependabot are not reviewed. Their check is marked skipped, which satisfies a required check. Tell the agent to pass `--include-bots` to review them.
 - **Drafts**: a pull request opened as a draft is reviewed when it is marked ready. A push to a draft starts a run that stops at once.
 - **Who the comments come from**: the automation owner's GitHub account. Own the automation from a shared account if the reviews should not look like one person's.
 - **Forks**: GitHub triggers skip pull requests from forks.
@@ -57,4 +58,4 @@ The skill reads its rules from the repository at the commit under review, so the
 ## Variations
 
 - **Review on demand**: ask any agent to "review this PR with the pr-review skill". It posts the same way.
-- **Try it without posting**: `--dry-run` writes the summary and comments to files instead.
+- **Try it without posting**: ask the agent for a dry run. It uses `context --head <sha>` with `post --dry-run`, which writes the summary and comments to files and creates no check.
