@@ -3,6 +3,7 @@ import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { stub } from "../../../test/stub";
 import { userError } from "../../i18n-error";
+import * as featureFlags from "../../lib/feature-flags";
 import * as realtime from "../../lib/realtime";
 import * as sandbox from "../../lib/sandbox";
 import * as failedMoves from "../chat-move/utils/failChatMovesTo";
@@ -14,6 +15,9 @@ const logged: unknown[] = [];
 const boxCalls: string[] = [];
 const captured: unknown[] = [];
 let claimError: unknown;
+let overlayRoot = false;
+const claimedRows: Array<{ driveName?: string | null }> = [];
+stub(featureFlags, { organizationFlagEnabled: async () => overlayRoot });
 stub(db.query.cloudWorkspaces, {
 	findFirst: async () => ({
 		id: "ws_1",
@@ -23,7 +27,8 @@ stub(db.query.cloudWorkspaces, {
 	}),
 });
 stub(sandbox, {
-	buildSandboxClaim: async () => {
+	buildSandboxClaim: async (args: { row: { driveName?: string | null } }) => {
+		claimedRows.push(args.row);
 		throw claimError;
 	},
 	deleteSandbox: async (name: string) => {
@@ -64,6 +69,24 @@ function rowUpdate(moved: boolean, sets: unknown[] = []) {
 		}),
 	};
 }
+
+describe("a provision under the sandbox-overlay-root flag", () => {
+	const sets: unknown[] = [];
+	stub(db, rowUpdate(true, sets));
+
+	test("with the flag on, the drive's name is on the row before the claim; with it off, there is no drive", async () => {
+		claimError = new Error("stop after the claim");
+		overlayRoot = true;
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(sets[0]).toEqual({ driveName: "drive-ws-box" });
+		expect(claimedRows.at(-1)?.driveName).toBe("drive-ws-box");
+		sets.length = 0;
+		overlayRoot = false;
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(sets).not.toContainEqual({ driveName: "drive-ws-box" });
+		expect(claimedRows.at(-1)?.driveName).toBeUndefined();
+	});
+});
 
 describe("a provision that Autumn refuses", () => {
 	stub(db, rowUpdate(true));

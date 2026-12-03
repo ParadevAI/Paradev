@@ -39,6 +39,8 @@ export const SANDBOX_PATHS = {
 	backgrounds: "/usr/share/backgrounds/superset",
 	/** A read-only snapshot of the region's agent-tools drive, when one is mounted. */
 	agents: "/opt/agents",
+	/** The workspace's own read-write drive, when it has one. */
+	drive: "/mnt/superset-drive",
 } as const;
 
 /**
@@ -247,6 +249,7 @@ export function renderContractShell(): string {
 		SUPERSET_DESKTOP_TEMPLATES: SANDBOX_PATHS.desktopTemplates,
 		SUPERSET_BACKGROUNDS_DIR: SANDBOX_PATHS.backgrounds,
 		SUPERSET_AGENTS_DIR: SANDBOX_PATHS.agents,
+		SUPERSET_DRIVE_DIR: SANDBOX_PATHS.drive,
 		SUPERSET_HOST_SERVICE_PORT: SANDBOX_PORTS.hostService,
 		SUPERSET_DESKTOP_PORT: SANDBOX_PORTS.desktop,
 		SUPERSET_VNC_PORT: SANDBOX_PORTS.vnc,

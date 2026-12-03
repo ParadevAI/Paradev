@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CLOUD_AGENT_LAUNCH_ENV_NAMES } from "@superset/shared/cloud-agent-launch";
 import { BOOT_PHASE_FAMILIES } from "@superset/shared/sandbox/boot-stamps";
@@ -16,6 +18,43 @@ const memguard = readFileSync(
 );
 
 describe("superset-boot", () => {
+	test("a workspace drive gets its owner at the first boot, and a drive another workspace owns stops the boot", () => {
+		const start = boot.indexOf("# --- the workspace drive");
+		const block = boot.slice(start, boot.indexOf("\nfi\n", start) + 4);
+		const drive = mkdtempSync(join(tmpdir(), "ovl-slice-drive-"));
+		const run = (workspace: string) =>
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`set -uo pipefail
+stamp() { echo "stamp $*"; }
+refuse() { echo "refused $*"; exit 1; }
+mountpoint() { return 0; }
+${block}`,
+				],
+				{
+					env: {
+						PATH: process.env.PATH,
+						SUPERSET_DRIVE_DIR: drive,
+						SUPERSET_SANDBOX_WORKSPACE_ID: workspace,
+					},
+					encoding: "utf8",
+				},
+			);
+		expect(run("ws-a")).toMatchObject({
+			status: 0,
+			stdout: "stamp drive.owned\n",
+		});
+		expect(readFileSync(join(drive, ".superset-owner"), "utf8")).toBe("ws-a\n");
+		expect(run("ws-a").status).toBe(0);
+		writeFileSync(join(drive, ".superset-owner"), "ws-b\n");
+		expect(run("ws-a")).toMatchObject({
+			status: 1,
+			stdout: expect.stringContaining("belongs to workspace ws-b"),
+		});
+	});
+
 	test("starts memguard after host-service, detached from the boot lock", () => {
 		const hostStart = boot.indexOf("start_host_service\n");
 		const memguardStart = boot.indexOf("/usr/local/bin/superset-memguard >>");

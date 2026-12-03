@@ -9,8 +9,9 @@ import {
 	listProjectDrives,
 	listProjectSandboxes,
 	sandboxDeletesAllowed,
+	WORKSPACE_DRIVE_PATTERN,
 } from "../../lib/sandbox";
-import { namedSandboxes, teardownBox } from "./teardown";
+import { namedDrives, namedSandboxes, teardownBox } from "./teardown";
 import { BATCH, DAY_MS, findPastWait, retireWorkspace, WAIT } from "./wait";
 
 export const RETENTION_JOB_PATH = "/api/cloud-workspaces/jobs/reap-retention";
@@ -61,6 +62,7 @@ export const defaultRetentionDeps = {
 	findPastWait,
 	retireWorkspace,
 	namedSandboxes,
+	namedDrives,
 	recentReleases,
 	teardownBox,
 	deleteDrive,
@@ -134,25 +136,37 @@ const RULES: Array<{ name: string; select: (ctx: Ctx) => Promise<Verdict[]> }> =
 				const previousKept =
 					current &&
 					ctx.now - current.releasedAt.getTime() < AGENTS_DRIVE_KEEP_MS;
+				const named = await ctx.deps.namedDrives(
+					ctx.drives
+						.map((drive) => drive.name)
+						.filter((name) => WORKSPACE_DRIVE_PATTERN.test(name)),
+				);
 				return ctx.drives.map((drive) => {
 					const agents = SANDBOX_AGENT_TOOLS_DRIVE_PATTERN.test(drive.name);
 					const age = ctx.now - drive.createdAt;
-					const keep = !agents
-						? "not a drive this job owns"
-						: !current
-							? "no current release recorded"
-							: of(current, drive.name)
-								? "the current release's"
-								: previousKept && previous && of(previous, drive.name)
-									? "the previous release's, kept 48 h after the current one"
-									: age < AGENTS_DRIVE_KEEP_MS
-										? "made less than 48 h ago"
-										: undefined;
+					const keep = WORKSPACE_DRIVE_PATTERN.test(drive.name)
+						? named.has(drive.name)
+							? "a workspace row names it"
+							: age < LEFTOVER_AGE_MS
+								? "made less than 7 days ago"
+								: undefined
+						: !agents
+							? "not a drive this job owns"
+							: !current
+								? "no current release recorded"
+								: of(current, drive.name)
+									? "the current release's"
+									: previousKept && previous && of(previous, drive.name)
+										? "the previous release's, kept 48 h after the current one"
+										: age < AGENTS_DRIVE_KEEP_MS
+											? "made less than 48 h ago"
+											: undefined;
 					return {
 						name: drive.name,
 						keep,
-						reason:
-							"not the current release's, nor the previous one's within 48 h",
+						reason: agents
+							? "not the current release's, nor the previous one's within 48 h"
+							: "no workspace row names it, made more than 7 days ago",
 						act: async () => {
 							await ctx.deps.deleteDrive(drive.name);
 							return true;

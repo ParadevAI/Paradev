@@ -56,6 +56,12 @@ stub(sandbox, {
 	deleteSandbox: async (name: string) => {
 		calls.push(`delete:${name}`);
 	},
+	waitForDriveDetached: async (name: string) => {
+		calls.push(`detached:${name}`);
+	},
+	deleteDrive: async (name: string) => {
+		calls.push(`delete:${name}`);
+	},
 });
 
 beforeEach(() => {
@@ -68,6 +74,16 @@ describe("teardownBox", () => {
 	test("stops, then deletes a box no row names", async () => {
 		expect(await teardownBox("ws-old")).toBe(true);
 		expect(calls).toEqual(["stop:ws-old", "delete:ws-old"]);
+	});
+
+	test("deletes a workspace's drive after its box, once the box has let go of it", async () => {
+		expect(await teardownBox("ws-old", "drive-ws-old")).toBe(true);
+		expect(calls).toEqual([
+			"stop:ws-old",
+			"delete:ws-old",
+			"detached:drive-ws-old",
+			"delete:drive-ws-old",
+		]);
 	});
 
 	test("keeps a box a row names", async () => {

@@ -142,6 +142,16 @@ link_agents() {
 }
 link_agents
 
+# --- the workspace drive holds one workspace's data: the first boot writes its
+# owner, and a drive that names another workspace stops the boot.
+if [ -n "${SUPERSET_DRIVE_DIR:-}" ] && mountpoint -q "$SUPERSET_DRIVE_DIR"; then
+	owner="${SUPERSET_DRIVE_DIR}/.superset-owner"
+	[ -s "$owner" ] || printf '%s\n' "$SUPERSET_SANDBOX_WORKSPACE_ID" > "$owner"
+	[ "$(cat "$owner")" = "$SUPERSET_SANDBOX_WORKSPACE_ID" ] ||
+		refuse "the drive at ${SUPERSET_DRIVE_DIR} belongs to workspace $(head -c 64 "$owner")"
+	stamp "drive.owned"
+fi
+
 # --- host-service, as the sandbox user, first. A runtime that cannot start
 # is logged, not fatal: the desktop and the checkout still come up so the
 # box can be looked at, and the control plane marks the workspace failed.

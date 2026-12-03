@@ -191,6 +191,7 @@ export async function buildSandboxClaim(args: {
 			],
 			ports: repoHooks?.ports,
 			vcpus: await boxVcpus(args.row),
+			driveName: args.row.driveName ?? undefined,
 		},
 		environment: {
 			sourceKind: environment.sourceKind,

@@ -87,6 +87,9 @@ export {
 	stopSandbox,
 	stripWorkspaceIdentity,
 	topUpSandboxSession,
+	WORKSPACE_DRIVE_PATTERN,
+	waitForDriveDetached,
 	waitForStopSnapshot,
 	wakeSandbox,
+	workspaceDriveNameFor,
 } from "./vercel";
