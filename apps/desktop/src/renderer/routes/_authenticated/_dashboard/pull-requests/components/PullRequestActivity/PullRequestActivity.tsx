@@ -1,5 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Skeleton } from "@superset/ui/skeleton";
 import { ArrowUpRight, LoaderCircle } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -96,7 +97,8 @@ export function PullRequestActivity({
 					</span>
 				) : null}
 				{threads?.isLoading ? (
-					<LoaderCircle
+					<SpinningIcon
+						icon={LoaderCircle}
 						aria-hidden
 						className="size-3 animate-spin text-muted-foreground"
 						strokeWidth={1.75}

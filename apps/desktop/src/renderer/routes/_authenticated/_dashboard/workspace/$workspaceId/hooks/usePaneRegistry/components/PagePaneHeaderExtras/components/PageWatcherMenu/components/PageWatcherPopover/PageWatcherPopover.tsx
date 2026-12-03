@@ -1,6 +1,7 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type { HostAgentConfig } from "@superset/host-service/settings";
 import { errorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { useFramePointerDown } from "@superset/ui/page-comments";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
@@ -311,7 +312,10 @@ export function PageWatcherPopover({
 								disabled={pending || !hostUrl || !cloudWatch.data || !resolved}
 							>
 								{pending ? (
-									<LoaderCircle className="size-3 animate-spin" />
+									<SpinningIcon
+										icon={LoaderCircle}
+										className="size-3 animate-spin"
+									/>
 								) : null}
 								<Trans>Add listening agent</Trans>
 							</Button>

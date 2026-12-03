@@ -219,3 +219,26 @@ test("editing a quoted message keeps its quote", () => {
 		withQuotedReplies([QUOTE], "And on reset?"),
 	);
 });
+
+test("a message on its way says it is sending, and a failed one does not", () => {
+	const pending = { failed: false, onRetry: () => {}, onDiscard: () => {} };
+	const sending = render(
+		<UserMessageRow
+			harness={undefined}
+			item={message(TYPED)}
+			pending={pending}
+		/>,
+	);
+	expect(sending.getByText("Sending")).toBeTruthy();
+	cleanup();
+
+	const failed = render(
+		<UserMessageRow
+			harness={undefined}
+			item={message(TYPED)}
+			pending={{ ...pending, failed: true }}
+		/>,
+	);
+	expect(failed.queryByText("Sending")).toBeNull();
+	expect(failed.getByText("Failed to send")).toBeTruthy();
+});

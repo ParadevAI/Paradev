@@ -6475,9 +6475,6 @@ msgstr "Không kết nối được tới cloud cho {0}: {1}"
 msgid "Couldn't reach the model provider"
 msgstr "Không kết nối được với nhà cung cấp mô hình"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Không kết nối được với không gian làm việc đám mây này. Có thể nó vẫn đang được đánh thức. Hãy thử lại."
-
 msgid "Couldn't reach workspace"
 msgstr "Không kết nối được workspace"
 
@@ -16893,6 +16890,9 @@ msgstr "Hãy khởi chạy lại các agent đang chạy để đổi sang tài 
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Đã bật truy cập relay, đang kết nối tới relay…"
+
+msgid "Release"
+msgstr "Bản phát hành"
 
 msgid "Release control"
 msgstr "Ngừng điều khiển"

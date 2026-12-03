@@ -13,24 +13,6 @@ import {
 	type ReplySelection,
 	readReplySelection,
 } from "../../utils/replySelection";
-import { type Box, intersectBoxes } from "../../utils/selectionToolbarLayout";
-
-export type ShownReplySelection = ReplySelection & { bounds: Box };
-
-function readShown(viewport: HTMLElement): ShownReplySelection | null {
-	const selection = readReplySelection(window.getSelection(), viewport);
-	if (!selection) return null;
-	const bounds = intersectBoxes(viewport.getBoundingClientRect(), {
-		left: 0,
-		top: 0,
-		right: window.innerWidth,
-		bottom: window.innerHeight,
-	});
-	const { anchor } = selection;
-	return anchor.bottom > bounds.top && anchor.top < bounds.bottom
-		? { ...selection, bounds }
-		: null;
-}
 
 function sameQuote(a: ReplySelection | null, b: ReplySelection): boolean {
 	return a?.replyId === b.replyId && a.text === b.text;
@@ -52,7 +34,7 @@ export function useReplySelection({
 	const { t } = useLingui();
 	const [shown, setShown] = useState<{
 		key: string;
-		selection: ShownReplySelection;
+		selection: ReplySelection;
 	} | null>(null);
 	if (shown && shown.key !== resetKey) setShown(null);
 	const selection = enabled && shown?.key === resetKey ? shown.selection : null;
@@ -66,7 +48,7 @@ export function useReplySelection({
 		(event: MouseEvent) => {
 			if (!enabled || !viewport || event.button !== 0) return;
 			requestAnimationFrame(() => {
-				const next = readShown(viewport);
+				const next = readReplySelection(window.getSelection(), viewport);
 				setShown(next ? { key: resetKey, selection: next } : null);
 			});
 		},
@@ -76,16 +58,6 @@ export function useReplySelection({
 	useEffect(() => {
 		if (!isShown || !viewport) return;
 		const close = () => setShown(null);
-		let frame = 0;
-		const follow = () => {
-			cancelAnimationFrame(frame);
-			frame = requestAnimationFrame(() => {
-				const current = selectionRef.current;
-				const next = readShown(viewport);
-				if (!current || !next || !sameQuote(next, current)) close();
-				else setShown({ key: resetKey, selection: next });
-			});
-		};
 		const onPointerDown = (event: PointerEvent) => {
 			if (
 				event.target instanceof Node &&
@@ -100,6 +72,12 @@ export function useReplySelection({
 			event.stopPropagation();
 			close();
 		};
+		const onScroll = () => {
+			const line = selectionRef.current?.anchor.getBoundingClientRect();
+			const bounds = viewport.getBoundingClientRect();
+			if (!line || line.bottom <= bounds.top || line.top >= bounds.bottom)
+				close();
+		};
 		const onSelectionChange = () => {
 			const current = selectionRef.current;
 			if (
@@ -113,19 +91,18 @@ export function useReplySelection({
 		window.addEventListener("resize", close);
 		viewport.addEventListener("wheel", close, { passive: true });
 		viewport.addEventListener("touchmove", close, { passive: true });
-		viewport.addEventListener("scroll", follow, { passive: true });
+		viewport.addEventListener("scroll", onScroll, { passive: true });
 		document.addEventListener("selectionchange", onSelectionChange);
 		return () => {
-			cancelAnimationFrame(frame);
 			window.removeEventListener("pointerdown", onPointerDown, true);
 			window.removeEventListener("keydown", onKeyDown, true);
 			window.removeEventListener("resize", close);
 			viewport.removeEventListener("wheel", close);
 			viewport.removeEventListener("touchmove", close);
-			viewport.removeEventListener("scroll", follow);
+			viewport.removeEventListener("scroll", onScroll);
 			document.removeEventListener("selectionchange", onSelectionChange);
 		};
-	}, [isShown, viewport, resetKey]);
+	}, [isShown, viewport]);
 
 	const commit = useCallback(
 		(action: (text: string) => void) => {

@@ -6475,9 +6475,6 @@ msgstr "Nie udało się połączyć z chmurą dla {0}: {1}"
 msgid "Couldn't reach the model provider"
 msgstr "Nie udało się połączyć z dostawcą modelu"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Nie udało się połączyć z tym obszarem roboczym w chmurze. Może wciąż być wybudzany. Spróbuj ponownie."
-
 msgid "Couldn't reach workspace"
 msgstr "Nie udało się połączyć z obszarem roboczym"
 
@@ -16893,6 +16890,9 @@ msgstr "Uruchom ponownie działających agentów, aby ich przełączyć."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Dostęp przez przekaźnik włączony, łączenie z przekaźnikiem…"
+
+msgid "Release"
+msgstr "Wydanie"
 
 msgid "Release control"
 msgstr "Zwolnij kontrolę"

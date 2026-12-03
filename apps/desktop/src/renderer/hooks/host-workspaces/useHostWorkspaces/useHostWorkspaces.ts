@@ -3,11 +3,14 @@ import { useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
-import { pickQueryState } from "renderer/hooks/utils/pickQueryState";
 import { authClient } from "renderer/lib/auth-client";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
+import {
+	PICKED_QUERY_PROPS,
+	pickQueryState,
+} from "renderer/lib/pickQueryState";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import {
@@ -209,6 +212,7 @@ export function useHostWorkspacesSource(
 				);
 				return rows;
 			}),
+			notifyOnChangeProps: PICKED_QUERY_PROPS,
 		})),
 		combine: pickQueryState,
 	});
@@ -236,6 +240,7 @@ export function useHostWorkspacesSource(
 					.filter((row) => row.archivedAt != null)
 					.map(normalizeServedWorkspaceRow);
 			}),
+			notifyOnChangeProps: PICKED_QUERY_PROPS,
 		})),
 		combine: pickQueryState,
 	});

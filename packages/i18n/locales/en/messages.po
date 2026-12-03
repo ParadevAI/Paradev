@@ -6475,9 +6475,6 @@ msgstr "Couldn't reach cloud for {0}: {1}"
 msgid "Couldn't reach the model provider"
 msgstr "Couldn't reach the model provider"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-
 msgid "Couldn't reach workspace"
 msgstr "Couldn't reach workspace"
 
@@ -16893,6 +16890,9 @@ msgstr "Relaunch running agents to switch them."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Relay access enabled, connecting to the relay…"
+
+msgid "Release"
+msgstr "Release"
 
 msgid "Release control"
 msgstr "Release control"

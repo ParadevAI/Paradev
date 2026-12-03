@@ -222,10 +222,7 @@ export function UpdatesPill({ isCollapsed = false }: UpdatesPillProps) {
 								aria-hidden="true"
 								className="w-3 text-center text-xs leading-none braille-spin"
 							/>
-							<span
-								aria-hidden="true"
-								className="tracking-tighter before:animate-[ascii-bar_480ms_step-end_infinite]"
-							/>
+							<span aria-hidden="true" className="tracking-tighter ascii-bar" />
 						</>
 					) : isDownloading ? (
 						<>

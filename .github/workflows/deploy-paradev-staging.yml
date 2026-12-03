@@ -30,7 +30,7 @@ defaults:
     shell: bash
 
 env:
-  VERCEL_CLI_VERSION: 50.31.0
+  VERCEL_CLI_VERSION: 65.4.0
 
 jobs:
   deploy-staging:
@@ -294,8 +294,10 @@ jobs:
           vercel pull --yes --environment=production --token=$VERCEL_TOKEN
           jq -e --arg project "$VERCEL_PROJECT_ID" --arg org "$VERCEL_ORG_ID" \
             '.projectId == $project and .orgId == $org' .vercel/project.json > /dev/null
+          jq 'del(.schedules)' apps/api/vercel.json > "$RUNNER_TEMP/vercel.json"
+          mv "$RUNNER_TEMP/vercel.json" apps/api/vercel.json
           vercel build --prod --token=$VERCEL_TOKEN
-          jq -e '(.crons // []) | length == 0' .vercel/output/config.json > /dev/null
+          jq -e '((.crons // []) | length == 0) and ((.schedules // {}) | length == 0)' .vercel/output/config.json > /dev/null
           vercel deploy --prod --skip-domain --prebuilt --archive=tgz --token=$VERCEL_TOKEN \
             --env DATABASE_URL=$DATABASE_URL \
             --env DATABASE_URL_UNPOOLED=$DATABASE_URL_UNPOOLED \

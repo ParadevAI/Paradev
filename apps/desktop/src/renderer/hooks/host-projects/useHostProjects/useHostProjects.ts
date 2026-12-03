@@ -3,10 +3,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { env } from "renderer/env.renderer";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
-import { pickQueryState } from "renderer/hooks/utils/pickQueryState";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
+import {
+	PICKED_QUERY_PROPS,
+	pickQueryState,
+} from "renderer/lib/pickQueryState";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { MOCK_ORG_ID } from "shared/constants";
 import {
@@ -126,6 +129,7 @@ export function useHostProjects(): UseHostProjectsResult {
 				saveHostProjectsSnapshot(target.organizationId, target.machineId, rows);
 				return rows;
 			}),
+			notifyOnChangeProps: PICKED_QUERY_PROPS,
 		})),
 		combine: pickQueryState,
 	});

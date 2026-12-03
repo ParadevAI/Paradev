@@ -6475,9 +6475,6 @@ msgstr "Tidak bisa menjangkau cloud untuk {0}: {1}"
 msgid "Couldn't reach the model provider"
 msgstr "Tidak dapat menghubungi penyedia model"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Tidak bisa menjangkau workspace cloud ini. Mungkin masih dibangunkan. Coba lagi."
-
 msgid "Couldn't reach workspace"
 msgstr "Tidak bisa menjangkau workspace"
 
@@ -16893,6 +16890,9 @@ msgstr "Jalankan ulang agen yang sedang berjalan untuk menggantinya."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Akses relay aktif, menghubungkan ke relay…"
+
+msgid "Release"
+msgstr "Rilis"
 
 msgid "Release control"
 msgstr "Lepaskan kendali"

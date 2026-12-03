@@ -6475,9 +6475,6 @@ msgstr "無法為{0}連線雲端：{1}"
 msgid "Couldn't reach the model provider"
 msgstr "無法連線到模型供應商"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "無法連線到此雲端工作區。它可能仍在喚醒中。請重試。"
-
 msgid "Couldn't reach workspace"
 msgstr "無法連線到工作區"
 
@@ -16893,6 +16890,9 @@ msgstr "重新啟動執行中的代理程式才能切換。"
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "已啟用中繼存取，正在連線中繼…"
+
+msgid "Release"
+msgstr "發布"
 
 msgid "Release control"
 msgstr "釋放控制"

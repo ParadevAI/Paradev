@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { LuFileCode, LuFileWarning, LuLoader } from "react-icons/lu";
 import type { DeferredDiffReason } from "../../hooks/useDiffAnnotations";
@@ -18,7 +19,7 @@ export function DeferredDiffPlaceholder({
 	if (reason === "loading") {
 		return (
 			<DiffPlaceholder
-				icon={<LuLoader className="animate-spin" />}
+				icon={<SpinningIcon icon={LuLoader} className="size-4 animate-spin" />}
 				message={<Trans>Loading diff…</Trans>}
 			/>
 		);

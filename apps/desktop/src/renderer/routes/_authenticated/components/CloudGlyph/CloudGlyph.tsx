@@ -1,20 +1,27 @@
 import { cn } from "@superset/ui/utils";
 import "./cloud-glyph.css";
+import { buildCloudArcFrames, CLOUD_OUTLINE } from "./utils/cloudArcFrames";
 
-const CLOUD_OUTLINE =
-	"M4.5 12.5h7a3 3 0 0 0 .4-5.97A4 4 0 0 0 4.2 7.6A2.5 2.5 0 0 0 4.5 12.5Z";
+const ARC_FRAME_COUNT = 120;
+const ARC_FRAME_WIDTH = 16;
+const ARC_STRIP_WIDTH = ARC_FRAME_COUNT * ARC_FRAME_WIDTH;
+const CLOUD_ARC_FRAMES = buildCloudArcFrames({
+	frames: ARC_FRAME_COUNT,
+	frameWidth: ARC_FRAME_WIDTH,
+	dashFraction: 0.26,
+});
 
 export type CloudGlyphState = "on" | "asleep" | "connecting";
 
-function CloudOutline({
+/** The cloud mark for cloud workspaces, drawn on a 16px grid to sit with Lucide icons. */
+export function CloudGlyph({
 	className,
-	pathClassName,
-	state,
+	state = "on",
 }: {
 	className?: string;
-	pathClassName?: string;
 	state?: CloudGlyphState;
 }) {
+	const isConnecting = state === "connecting";
 	return (
 		<svg
 			viewBox="1.5 1.2 13.5 13.5"
@@ -27,46 +34,29 @@ function CloudOutline({
 			data-state={state}
 			className={className}
 		>
-			<path d={CLOUD_OUTLINE} className={pathClassName} />
-		</svg>
-	);
-}
-
-/** The cloud mark for cloud workspaces, drawn on a 16px grid to sit with Lucide icons. */
-export function CloudGlyph({
-	className,
-	state = "on",
-}: {
-	className?: string;
-	state?: CloudGlyphState;
-}) {
-	if (state !== "connecting") {
-		return (
-			<CloudOutline
-				className={className}
-				pathClassName={cn(
+			<path
+				d={CLOUD_OUTLINE}
+				className={cn(
 					"cloud-glyph-outline",
+					isConnecting && "opacity-35",
 					state === "asleep" && "cloud-glyph-asleep",
 				)}
-				state={state}
 			/>
-		);
-	}
-	return (
-		<span
-			aria-hidden="true"
-			data-state={state}
-			className={cn("relative block shrink-0", className)}
-		>
-			<CloudOutline
-				className="absolute inset-0 size-full"
-				pathClassName="cloud-glyph-outline opacity-35"
-			/>
-			<span className="cloud-glyph-arc">
-				<span className="cloud-glyph-arc-shape">
-					<CloudOutline className="size-full" />
-				</span>
-			</span>
-		</span>
+			{isConnecting && (
+				// Chromium runs a transform animation on the compositor only for an HTML box, not for an SVG element.
+				<foreignObject width={ARC_FRAME_WIDTH} height={ARC_FRAME_WIDTH}>
+					<div className="cloud-glyph-arc">
+						<svg
+							viewBox={`0 0 ${ARC_STRIP_WIDTH} ${ARC_FRAME_WIDTH}`}
+							width={ARC_STRIP_WIDTH}
+							height={ARC_FRAME_WIDTH}
+							aria-hidden="true"
+						>
+							<path d={CLOUD_ARC_FRAMES} />
+						</svg>
+					</div>
+				</foreignObject>
+			)}
+		</svg>
 	);
 }

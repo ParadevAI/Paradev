@@ -3,7 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { toast } from "@superset/ui/sonner";
-import { useMatchRoute, useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
@@ -73,14 +73,17 @@ export function useDashboardSidebarProjectSectionActions({
 	// Hiding or deleting the project you are inside would leave the view
 	// pointing at a workspace the sidebar no longer shows (or that no longer
 	// exists), so both land on the workspaces list first.
-	// Read at click time, so a navigation does not re-render every section.
-	const matchRoute = useMatchRoute();
+	const router = useRouter();
 	const { workspaces: hostWorkspaces } = useHostWorkspaces();
 	const leaveProjectIfActive = () => {
-		const match = matchRoute({ to: "/workspace/$workspaceId" });
-		if (!match) return;
+		const activeWorkspaceMatch = router.matchRoute({
+			to: "/workspace/$workspaceId",
+		} as Parameters<typeof router.matchRoute>[0]) as
+			| false
+			| { workspaceId: string };
+		if (!activeWorkspaceMatch) return;
 		const active = hostWorkspaces.find(
-			(workspace) => workspace.id === match.workspaceId,
+			(workspace) => workspace.id === activeWorkspaceMatch.workspaceId,
 		);
 		if (active?.projectId === project.id) {
 			navigate({ to: "/workspaces" });

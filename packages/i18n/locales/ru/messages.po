@@ -6475,9 +6475,6 @@ msgstr "Не удалось связаться с облаком для {0}: {1}
 msgid "Couldn't reach the model provider"
 msgstr "Не удалось связаться с поставщиком модели"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Не удалось подключиться к этому облачному рабочему пространству. Возможно, оно ещё запускается. Попробуйте снова."
-
 msgid "Couldn't reach workspace"
 msgstr "Не удалось подключиться к рабочей области"
 
@@ -16893,6 +16890,9 @@ msgstr "Перезапустите работающих агентов, чтоб
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Доступ через реле включён, подключаемся к реле…"
+
+msgid "Release"
+msgstr "Релиз"
 
 msgid "Release control"
 msgstr "Отпустить управление"

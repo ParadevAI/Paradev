@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { Link } from "@tanstack/react-router";
@@ -114,7 +115,8 @@ export function WorkspaceHostUnreachableState({
 						className="h-7 gap-1.5 px-2.5 text-[13px] font-medium"
 						onClick={onRetry}
 					>
-						<RefreshCw
+						<SpinningIcon
+							icon={RefreshCw}
 							className={cn("size-3.5", isReconnecting && "animate-spin")}
 							strokeWidth={2}
 							aria-hidden="true"

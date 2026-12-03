@@ -1,11 +1,9 @@
 import { Trans } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { provisioningSince } from "renderer/routes/_authenticated/_dashboard/utils/provisioningSince";
-import {
-	formatElapsed,
-	useElapsedSeconds,
-} from "renderer/routes/_authenticated/_dashboard/workspace/hooks/useElapsedSeconds";
+import { ElapsedTime } from "renderer/routes/_authenticated/_dashboard/workspace/components/ElapsedTime";
 import { cloudLaunchAgentLabel } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import type { PendingCloudLaunchPaneData } from "../../../../../../types";
 
@@ -17,7 +15,6 @@ export function PendingCloudTerminal({
 	workspaceId: string;
 }) {
 	const [since] = useState(() => provisioningSince(workspaceId));
-	const elapsed = useElapsedSeconds(since);
 	const agentLabel = cloudLaunchAgentLabel(data.agentId);
 	return (
 		<div className="flex h-full w-full items-center justify-center p-6">
@@ -25,7 +22,8 @@ export function PendingCloudTerminal({
 				className="flex w-full max-w-sm flex-col items-start gap-5"
 				aria-live="polite"
 			>
-				<Loader2
+				<SpinningIcon
+					icon={Loader2}
 					className="size-5 animate-spin text-muted-foreground"
 					strokeWidth={1.5}
 					aria-hidden="true"
@@ -45,9 +43,7 @@ export function PendingCloudTerminal({
 						</p>
 					)}
 				</div>
-				<span className="font-mono text-[11px] tabular-nums text-muted-foreground/80">
-					{formatElapsed(elapsed)}
-				</span>
+				<ElapsedTime since={since} />
 			</div>
 		</div>
 	);

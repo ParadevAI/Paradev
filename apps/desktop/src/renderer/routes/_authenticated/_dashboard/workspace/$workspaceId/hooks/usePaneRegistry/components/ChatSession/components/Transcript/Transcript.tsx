@@ -479,10 +479,10 @@ export function Transcript({
 				<div className="pointer-events-none absolute inset-x-0 bottom-9 flex justify-center">
 					<ScrollToBottomButton />
 				</div>
-				{replySelection.selection && onQuote && (
+				{replySelection.selection && onQuote && viewport && (
 					<ReplySelectionToolbar
 						anchor={replySelection.selection.anchor}
-						bounds={replySelection.selection.bounds}
+						boundary={viewport}
 						onAddToChat={() => replySelection.commit(onQuote)}
 						onCopied={replySelection.dismiss}
 						ref={replySelection.toolbarRef}

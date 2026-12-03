@@ -43,7 +43,7 @@ export interface TeardownDeps {
 	deleteEnvironmentRow: (id: string) => Promise<void>;
 	fileBatch: (organizationId: string, limit: number) => Promise<string[]>;
 	deleteFileRows: (ids: string[]) => Promise<void>;
-	deleteSandbox: (name: string) => Promise<void>;
+	deleteSandbox: (name: string) => Promise<unknown>;
 	deleteObjects: (keys: string[]) => Promise<void>;
 	providerCallsAllowed: () => boolean;
 	now: () => number;

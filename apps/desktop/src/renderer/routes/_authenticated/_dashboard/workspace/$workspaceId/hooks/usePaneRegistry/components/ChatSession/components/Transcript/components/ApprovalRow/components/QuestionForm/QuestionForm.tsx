@@ -113,7 +113,7 @@ export function QuestionForm({
 								<dt className="truncate text-muted-foreground">
 									{entry.field.title ?? entry.field.description ?? form.message}
 								</dt>
-								<dd className="flex min-w-0 items-start gap-1.5 break-words">
+								<dd className="flex min-w-0 items-start gap-1.5 wrap-anywhere">
 									<Check className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
 									{[
 										display(entry.field, answers[entry.field.id]),
@@ -255,7 +255,9 @@ export function QuestionForm({
 					values={values}
 				/>
 			) : (
-				<p className="text-[15px] font-medium leading-snug">{form.message}</p>
+				<p className="text-[15px] font-medium leading-snug wrap-anywhere">
+					{form.message}
+				</p>
 			)}
 			<div className="flex items-center gap-2 border-t border-border/60 pt-3">
 				<Button
