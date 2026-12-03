@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Review a pull request and post the result on GitHub the way a review bot does — inline comments on the reviewed commit, one summary comment with a confidence score out of 5, fixed findings resolved, and a check run other checks can gate on. Use when asked to review a PR, when an automation fires on a pull request being opened or pushed to, to replace Greptile or another review bot, or to re-review after new commits.
+description: Review a pull request and post the result on GitHub the way a review bot does — inline comments on the reviewed commit, one summary comment with a confidence score out of 5, fixed findings resolved, and a check run other checks can gate on. Use when asked to review a PR, when an automation fires on a pull request being opened or pushed to, in place of a review bot such as Greptile, or to re-review after new commits.
 argument-hint: PR URL or number
 allowed-tools: Bash Read Grep Glob Write
 ---
@@ -210,6 +210,8 @@ For each entry in `previous.openFindings`, check the code at `headSha`:
 - **Still there**: include it in `findings` again with its `threadId`. It is not posted a
   second time; the summary links to the original thread. Read the thread's `replies`
   first: if the author explained why it is intended and they are right, resolve it.
+- **A duplicate** of another open finding, or one that does not meet the bar in step 3:
+  resolve it. Carry one thread per problem.
 
 The script refuses to post until every open finding is one or the other. This is what
 makes a fixed finding disappear and keeps the score honest for the current commit.
