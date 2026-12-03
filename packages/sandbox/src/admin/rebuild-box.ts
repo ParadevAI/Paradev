@@ -343,7 +343,7 @@ PY`, "compare");
 async function taggedDigests(): Promise<Set<string>> {
 	const { loginToRegistry } = await import("../registry");
 	const repo = `${await loginToRegistry()}/${SANDBOX_IMAGE_NAME}`;
-	const host = repo.split("/")[0];
+	const host = repo.split("/")[0] ?? "";
 	const auth = JSON.parse(readFileSync(`${process.env.HOME}/.docker/config.json`, "utf8")).auths?.[host]?.auth ?? "";
 	const res = await fetch(`https://${host}/v2/${repo.slice(host.length + 1)}/tags/list?n=1000`, { headers: { authorization: `Basic ${auth}` } });
 	if (!res.ok) throw new Error(`registry tags: ${res.status}`);
@@ -560,7 +560,7 @@ async function registryProbe() {
 		const r = Bun.spawnSync(args, { stdout: "pipe", stderr: "pipe" });
 		return { code: r.exitCode, out: `${r.stdout}${r.stderr}`.trim() };
 	};
-	const host = repo.split("/")[0];
+	const host = repo.split("/")[0] ?? "";
 	const path = repo.slice(host.length + 1);
 	const auth = JSON.parse(readFileSync(`${process.env.HOME}/.docker/config.json`, "utf8")).auths?.[host]?.auth ?? "";
 	const tagsRes = await fetch(`https://${host}/v2/${path}/tags/list?n=1000`, { headers: { authorization: `Basic ${auth}` } });
