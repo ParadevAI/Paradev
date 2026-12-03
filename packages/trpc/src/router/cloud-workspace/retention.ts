@@ -119,23 +119,25 @@ async function driveVerdicts(
 	return drives.map((drive) => {
 		const agents = SANDBOX_AGENT_TOOLS_DRIVE_PATTERN.test(drive.name);
 		const age = now - drive.createdAt;
-		const keep = SANDBOX_WORKSPACE_DRIVE_PATTERN.test(drive.name)
-			? named.has(drive.name)
-				? "a workspace row names it"
-				: age < LEFTOVER_AGE_MS
-					? "made less than 7 days ago"
-					: undefined
-			: !agents
-				? "not a drive this job owns"
-				: !current
-					? "no current release recorded"
-					: of(current, drive.name)
-						? "the current release's"
-						: previousKept && previous && of(previous, drive.name)
-							? "the previous release's, kept 48 h after the current one"
-							: age < AGENTS_DRIVE_KEEP_MS
-								? "made less than 48 h ago"
-								: undefined;
+		const keep = drive.currentSandboxName
+			? "a box holds it"
+			: SANDBOX_WORKSPACE_DRIVE_PATTERN.test(drive.name)
+				? named.has(drive.name)
+					? "a workspace row names it"
+					: age < LEFTOVER_AGE_MS
+						? "made less than 7 days ago"
+						: undefined
+				: !agents
+					? "not a drive this job owns"
+					: !current
+						? "no current release recorded"
+						: of(current, drive.name)
+							? "the current release's"
+							: previousKept && previous && of(previous, drive.name)
+								? "the previous release's, kept 48 h after the current one"
+								: age < AGENTS_DRIVE_KEEP_MS
+									? "made less than 48 h ago"
+									: undefined;
 		return {
 			keep,
 			item: {

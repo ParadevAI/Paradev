@@ -1442,7 +1442,7 @@ export async function listProjectSandboxes(): Promise<ListedSandbox[]> {
 
 /** Every drive in the project; throws if a page fails. */
 export async function listProjectDrives(): Promise<
-	Array<{ name: string; createdAt: number }>
+	Array<{ name: string; createdAt: number; currentSandboxName?: string }>
 > {
 	const drives = await (
 		await Drive.list({ ...credentials(), limit: 50 })
@@ -1450,6 +1450,7 @@ export async function listProjectDrives(): Promise<
 	return drives.map((drive) => ({
 		name: drive.name,
 		createdAt: drive.createdAt.getTime(),
+		currentSandboxName: drive.currentSandboxName,
 	}));
 }
 
