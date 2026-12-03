@@ -445,9 +445,12 @@ function setCheck({
 		output: { title, summary: (summary ?? title).slice(0, 65000) },
 	};
 	try {
-		const existing = api(
-			`repos/${repo}/commits/${sha}/check-runs?check_name=${encodeURIComponent(name)}&filter=latest`,
-		).check_runs.at(0);
+		const runs = api(
+			`repos/${repo}/commits/${sha}/check-runs?check_name=${encodeURIComponent(name)}&filter=all`,
+		).check_runs;
+		const existing =
+			runs.find((run) => run.status !== "completed") ??
+			runs.sort((a, b) => b.id - a.id)[0];
 		if (existing) {
 			try {
 				const updated = send(
@@ -478,6 +481,53 @@ function setCheck({
 	}
 }
 
+const STALE_CLAIM_MS = 20 * 60 * 1000;
+
+/**
+ * Starts the in-progress check run, which doubles as the lock on the commit:
+ * two pushes close together start two runs, and by the time either asks, the
+ * pull request's head is the same commit for both. The run that finds another
+ * one already in progress stands down. When both create one before either
+ * looks, the older check run wins and the newer cancels its own.
+ */
+function claimCheck({ repo, sha, name, force }) {
+	const inProgress = () =>
+		api(
+			`repos/${repo}/commits/${sha}/check-runs?check_name=${encodeURIComponent(name)}&filter=all`,
+		).check_runs.filter((run) => run.status !== "completed");
+	const cancel = (run, title) =>
+		send("PATCH", `repos/${repo}/check-runs/${run.id}`, {
+			status: "completed",
+			conclusion: "cancelled",
+			output: { title, summary: title },
+		});
+	try {
+		for (const run of inProgress()) {
+			const stale = Date.now() - Date.parse(run.started_at) > STALE_CLAIM_MS;
+			if (!stale && !force) {
+				return { claimed: false, check: { name, url: run.html_url } };
+			}
+			cancel(run, stale ? "Review did not finish" : "Restarted");
+		}
+		const mine = send("POST", `repos/${repo}/check-runs`, {
+			name,
+			head_sha: sha,
+			status: "in_progress",
+			output: { title: "Review in progress", summary: "Review in progress" },
+		});
+		const oldest = inProgress().sort((a, b) => a.id - b.id)[0];
+		if (oldest && oldest.id !== mine.id) {
+			cancel(mine, "Another review of this commit is in progress");
+			return { claimed: false, check: { name, url: oldest.html_url } };
+		}
+		return { claimed: true, check: { name, url: mine.html_url } };
+	} catch (error) {
+		// No check, no lock: `post` still refuses to post a commit twice.
+		const reason = `${error.stderr ?? error.message}`.trim().split("\n")[0];
+		return { claimed: true, check: { name, url: null, error: reason } };
+	}
+}
+
 // ----------------------------------------------------------------- commands
 
 function context(flags) {
@@ -502,13 +552,14 @@ function context(flags) {
 	}
 	let check = null;
 	if (!skip && !pinned && !flags["no-check"]) {
-		check = setCheck({
+		const claim = claimCheck({
 			repo: target.repo,
 			sha: headSha,
 			name: flags["check-name"] ?? DEFAULT_CHECK,
-			status: "in_progress",
-			title: "Review in progress",
+			force: Boolean(flags.force),
 		});
+		check = claim.check;
+		if (!claim.claimed) skip = "review_in_progress";
 	}
 
 	const result = {
@@ -578,6 +629,14 @@ function post(flags) {
 		return EXIT.superseded;
 	}
 
+	const previous = summaryComment(target);
+	if (!dryRun && previous?.sha === sha && !flags.force) {
+		process.stderr.write(
+			`Superseded: another run already posted the review of ${sha}. Nothing posted.\n`,
+		);
+		return EXIT.superseded;
+	}
+
 	const open = findingThreads(target).filter((t) => !t.resolved);
 	const stray = unaccountedThreads(open, review);
 	if (stray.length) {
@@ -627,7 +686,6 @@ function post(flags) {
 	}
 
 	const score = scoreFor(findings);
-	const previous = summaryComment(target);
 	const reviews = (previous?.reviews ?? 0) + 1;
 	const commit = api(`repos/${target.repo}/commits/${sha}`);
 	const render = () =>

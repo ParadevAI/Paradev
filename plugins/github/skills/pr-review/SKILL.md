@@ -29,8 +29,9 @@ may be cut short, and the head commit in it may already be stale.
 The command prints JSON and starts an in-progress check run on the commit (not with
 `--head`, see the options in step 5). Read:
 
-- `skip`: if set (`draft`, `closed`, `bot_author`, `already_reviewed`), the command exits
-  4. Stop here, say why in one line, and post nothing.
+- `skip`: if set (`draft`, `closed`, `bot_author`, `already_reviewed`,
+  `review_in_progress`), the command exits 4. Stop here, say why in one line, and post
+  nothing. `review_in_progress` means another run is already reviewing this commit.
 - `headSha`: the commit you are reviewing. Every later step names it.
 - `git`: the commands that fetch that exact commit, check it out in a separate worktree
   (so the checkout you were started in is left alone), and show its diff against the
@@ -73,11 +74,15 @@ parent's changes. Review only what this PR adds.
 ### Make three passes
 
 Each pass asks different questions of every behavior on your list, and each needs
-reading outside the diff. Run them as three subagents in parallel when you can start
-subagents (give each the diff, the behavior list, its questions below, and the
-worktree path; ask for candidate findings with file, line, and the sequence of events
-that triggers each). Otherwise make the passes yourself, one after another. Do not
-merge them into one read: the second and third passes find what the first walks past.
+reading outside the diff. Do not merge them into one read: the second and third
+passes find what the first walks past.
+
+For a diff under about 150 changed lines, make the passes yourself, one after
+another. Above that, when you can start subagents, run the three as subagents in
+parallel: give each the diff, the behavior list, its questions below, and the worktree
+path, and ask for candidate findings with file, line, and the sequence of events that
+triggers each. Start them in the foreground and wait for all three in the same turn;
+do not end your turn while they run.
 
 **Pass 1: follow the code.** For each changed function, read its callers and what it
 calls.
@@ -140,10 +145,27 @@ arrived by merging the base branch.
 ### Verify, then keep what survives
 
 Confirm each candidate against the code at `headSha`: read the function it names, trace
-the path that reaches it, and check nothing upstream already prevents it. Drop a
-candidate only when you find the code that prevents it. "Unlikely", "minor", and "only
-a missing test" are not reasons to drop one: rate it `P2` and report it. Reviewers
-lose far more by staying silent about a real gap than by reporting a small one.
+the path that reaches it, and check nothing upstream already prevents it. Then keep it
+only if all three hold:
+
+- **This PR causes it.** The change introduces it, or makes an existing problem
+  reachable or worse. Behavior the PR did not touch is not a finding, however real.
+- **Ordinary use triggers it.** Someone using the product normally, or the system
+  running normally (two requests, a retry, a restart, a slow provider), gets there.
+  Input nobody has, such as a quote character in a home directory, does not count.
+- **You can state the consequence.** What the user sees or what state is left wrong.
+  "Could be more robust", "might be slow", and "should also handle" are not findings.
+
+A missing test counts when it is the test for what this PR is about: the new behavior
+or the bug being fixed can be reverted and the suite stays green. Report that as `P2`.
+Do not ask for tests of everything else nearby.
+
+Merge candidates that share a root cause into one finding, anchored where the fix
+goes; several symptoms of one missing check are one finding. Most PRs end with zero
+to three findings, and about half of all PRs deserve none. More than five usually
+means you are listing symptoms or reaching. A review that always finds something is
+ignored as surely as one that finds nothing, and a check that never reaches 5/5
+stops being a gate.
 
 Verify by reading. Run a test or a small script only when reading cannot settle it,
 and never build a harness to prove a point. The author is waiting and every push
@@ -248,9 +270,8 @@ Exit codes:
 
 - `0`: posted. Report the score and the summary link. If the output lists `unanchored`
   findings, their files are not in the diff: they appear in the summary only.
-- `3`: a newer commit was pushed while you were reviewing. Nothing was posted, and
-  nothing should be: another run owns the new commit. The old commit's check is marked
-  cancelled. Stop.
+- `3`: a newer commit was pushed while you were reviewing, or another run posted this
+  commit's review first. Nothing was posted, and nothing should be. Stop.
 - anything else: read the message, fix `review.json`, and run it again. If the review
   cannot be finished, run `node <skill-dir>/scripts/review.mjs fail --pr <…> --sha <headSha> --reason
   "<why>"` so the check does not sit in progress.
@@ -294,7 +315,8 @@ Make `Paradev Review` a required check in branch protection to gate merging on i
 
 - Posting with `gh pr review` or `gh pr comment`. Only the script posts.
 - Stopping after the first read of the diff, or after the first finding.
-- Leaving out a real gap because it is small. Small is what `P2` is for.
+- Padding the review with hardening ideas, hypothetical inputs, or problems the PR did
+  not cause.
 - Reporting a finding you did not trace through the code at `headSha`.
 - Re-reporting an open finding without its `threadId`, which posts it twice.
 - Lowering or raising severity to steer the score.
