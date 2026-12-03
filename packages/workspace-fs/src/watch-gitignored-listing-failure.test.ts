@@ -147,4 +147,72 @@ describe("a failed gitignored-dir listing", () => {
 		expect(attaches[2]).toContain("vendor/**");
 		expect(attaches[2]).not.toContain("**/node_modules/**");
 	});
+
+	it("ignores a refresh's listing when recovery re-attached meanwhile", async () => {
+		const rootPath = await fs.realpath(
+			await fs.mkdtemp(path.join(os.tmpdir(), "watch-listing-stale-")),
+		);
+		tempRoots.push(rootPath);
+		const attaches: string[][] = [];
+		let deleteRoot: () => void = () => {};
+		const backend: NativeWatchBackend = {
+			name: "fake",
+			subscribe: async (request) => {
+				attaches.push(request.ignore);
+				if (attaches.length === 1) {
+					deleteRoot = () =>
+						request.onEvents([{ type: "delete", path: rootPath }]);
+				} else {
+					const probe = path.join(rootPath, ".superset-watcher-probe-x");
+					setTimeout(() => request.onEvents([{ type: "create", path: probe }]));
+				}
+				return { unsubscribe: async () => {} };
+			},
+		};
+		let resolveStale: (dirs: string[]) => void = () => {};
+		const staleListing = new Promise<string[]>((resolve) => {
+			resolveStale = resolve;
+		});
+		const listings = [
+			async () => ["node_modules"],
+			() => staleListing,
+			async () => ["node_modules"],
+		];
+		let calls = 0;
+		const manager = new FsWatcherManager({
+			backend,
+			useDefaultIgnores: false,
+			debounceMs: 1,
+			recoveryPollMs: 1,
+			listGitIgnoredDirs: () => {
+				const listing = listings[Math.min(calls, listings.length - 1)];
+				calls += 1;
+				return (listing ?? failing)();
+			},
+			findNestedRepoRoots: async () => ({ roots: [], truncated: false }),
+		});
+		managers.push(manager);
+		let resolveRecovered: () => void = () => {};
+		const recovered = new Promise<void>((resolve) => {
+			resolveRecovered = resolve;
+		});
+		await manager.subscribe({ absolutePath: rootPath }, (batch) => {
+			for (const event of batch.events) {
+				if (event.kind === "create" && event.absolutePath === rootPath) {
+					resolveRecovered();
+				}
+			}
+		});
+
+		const refreshing = manager.refreshIgnores(rootPath);
+		deleteRoot();
+		await recovered;
+		resolveStale(["node_modules", "build"]);
+		await refreshing;
+
+		expect(
+			manager.isPathPruned(rootPath, path.join(rootPath, "build/a.js")),
+		).toBe(false);
+		expect(attaches).toHaveLength(2);
+	});
 });
