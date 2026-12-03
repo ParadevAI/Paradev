@@ -215,13 +215,17 @@ export function renderSummary({
 	return out.join("\n");
 }
 
-export function checkFor({ score, findings, passScore }) {
+export function checkFor({ score, findings, passScore, allowP2 = false }) {
 	const counts = SEVERITIES.map((severity) => {
 		const n = findings.filter((f) => f.severity === severity).length;
 		return n > 0 ? `${n} ${severity}` : null;
 	}).filter(Boolean);
 	return {
-		conclusion: score >= passScore ? "success" : "failure",
+		conclusion:
+			score >= passScore ||
+			(allowP2 && findings.every((f) => f.severity === "P2"))
+				? "success"
+				: "failure",
 		title: `${score}/5 · ${counts.length ? counts.join(", ") : "no findings"}`,
 	};
 }
@@ -482,6 +486,19 @@ function setCheck({
 }
 
 const STALE_CLAIM_MS = 20 * 60 * 1000;
+const IN_PROGRESS_NOTE =
+	"A review of this commit is running. If this still says in progress after 20 minutes, the run stopped before it could post: push a commit, or ask an agent to review the pull request again, and the check is replaced.";
+
+/** Whether a run holds the in-progress check on this commit. */
+function claimHeld({ repo, sha, name }) {
+	try {
+		return api(
+			`repos/${repo}/commits/${sha}/check-runs?check_name=${encodeURIComponent(name)}&filter=all`,
+		).check_runs.some((run) => run.status !== "completed");
+	} catch {
+		return false;
+	}
+}
 
 /**
  * Starts the in-progress check run, which doubles as the lock on the commit:
@@ -513,7 +530,7 @@ function claimCheck({ repo, sha, name, force }) {
 			name,
 			head_sha: sha,
 			status: "in_progress",
-			output: { title: "Review in progress", summary: "Review in progress" },
+			output: { title: "Review in progress", summary: IN_PROGRESS_NOTE },
 		});
 		const oldest = inProgress().sort((a, b) => a.id - b.id)[0];
 		if (oldest && oldest.id !== mine.id) {
@@ -630,7 +647,13 @@ function post(flags) {
 	}
 
 	const previous = summaryComment(target);
-	if (!dryRun && previous?.sha === sha && !flags.force) {
+	// A commit is posted once. The exception is a re-review someone asked for:
+	// `context --force` took the claim, and holding it is what allows this.
+	const rereview =
+		flags.force ||
+		(!flags["no-check"] &&
+			claimHeld({ repo: target.repo, sha, name: checkName }));
+	if (!dryRun && previous?.sha === sha && !rereview) {
 		process.stderr.write(
 			`Superseded: another run already posted the review of ${sha}. Nothing posted.\n`,
 		);
@@ -698,7 +721,12 @@ function post(flags) {
 			sha,
 			commitTitle: commit.commit.message.split("\n")[0],
 		});
-	const verdict = checkFor({ score, findings, passScore });
+	const verdict = checkFor({
+		score,
+		findings,
+		passScore,
+		allowP2: Boolean(flags["allow-p2"]),
+	});
 
 	if (dryRun) {
 		const out = flags.out ?? "review-out";

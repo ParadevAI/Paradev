@@ -281,8 +281,9 @@ Exit codes:
   "<why>"` so the check does not sit in progress.
 
 The check fails at 4/5 even when the verdict says the PR is safe to merge: 5/5 means
-nothing is left to fix, which is the bar a gate should hold. A team that wants `P2`-only
-reviews to pass sets `--pass-score 4`.
+nothing is left to fix, which is the bar a gate should hold. A team that wants reviews
+with nothing worse than `P2`s to pass sets `--allow-p2`. `--pass-score 4` is looser: a
+single `P1` also scores 4, so it lets one real bug through.
 
 Check runs need a GitHub App token, which is what a Paradev cloud workspace has. With a
 personal access token the comments still post and the output's `check.error` says why
@@ -291,10 +292,12 @@ the check is missing; mention that in your report rather than treating it as a f
 Options:
 
 - `--pass-score <n>`: pass the check at this score or higher (default 5).
+- `--allow-p2`: also pass the check when every finding is a `P2`.
 - `--check-name <name>`: rename the check (default `Paradev Review`).
 - `--no-check`: do not create a check run.
 - `--repo <owner/name>`: the repository, when `--pr` is a bare number outside a checkout.
-- `context --force`: review again a commit that already has a review.
+- `context --force`: review again a commit that already has a review. `post` then posts
+  it without further flags.
 - `context --include-bots`: review PRs opened by bots such as Dependabot.
 - `context --include-drafts`: review a draft PR, for when someone asks for a review of one.
 - `--dry-run --out <dir>`: write the summary and comments to files instead of posting, to
@@ -310,11 +313,15 @@ the same one, on the small machine size. The prompt:
 
 ```text
 Review the pull request in the trigger info above with the pr-review skill. Use its
-`url`. Follow the skill exactly and post with its script. When the script has exited,
-whatever its exit code, run `paradev workspaces sleep "$SUPERSET_WORKSPACE_ID"`.
+`url`. Follow the skill exactly and post with its script. If you cannot finish the
+review for any reason, run the script's `fail` command before you stop, so the check
+does not stay in progress. Last of all, whatever happened, run
+`paradev workspaces sleep "$SUPERSET_WORKSPACE_ID"`.
 ```
 
-Make `Paradev Review` a required check in branch protection to gate merging on it. A pull request opened as a draft is not reviewed until it is marked ready.
+Make `Paradev Review` a required check in branch protection to gate merging on it. If
+a run dies before it can post or fail, the check stays in progress and says so; a new
+push, or any agent asked to review the PR again, replaces it after 20 minutes. A pull request opened as a draft is not reviewed until it is marked ready.
 
 ## Anti-patterns
 

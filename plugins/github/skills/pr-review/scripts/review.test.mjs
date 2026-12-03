@@ -141,6 +141,14 @@ test("the check passes only at the pass score", () => {
 	expect(checkFor({ score: 4, findings, passScore: 4 }).conclusion).toBe(
 		"success",
 	);
+	const p2Only = [finding("P2"), finding("P2")];
+	expect(
+		checkFor({ score: 4, findings: p2Only, passScore: 5, allowP2: true })
+			.conclusion,
+	).toBe("success");
+	expect(
+		checkFor({ score: 4, findings, passScore: 5, allowP2: true }).conclusion,
+	).toBe("failure");
 	expect(checkFor({ score: 5, findings: [], passScore: 5 }).title).toBe(
 		"5/5 · no findings",
 	);
