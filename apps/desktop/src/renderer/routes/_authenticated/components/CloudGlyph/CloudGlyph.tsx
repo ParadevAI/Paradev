@@ -6,15 +6,15 @@ const CLOUD_OUTLINE =
 
 export type CloudGlyphState = "on" | "asleep" | "connecting";
 
-/** The cloud mark for cloud workspaces, drawn on a 16px grid to sit with Lucide icons. */
-export function CloudGlyph({
+function CloudOutline({
 	className,
-	state = "on",
+	pathClassName,
+	state,
 }: {
 	className?: string;
+	pathClassName?: string;
 	state?: CloudGlyphState;
 }) {
-	const isConnecting = state === "connecting";
 	return (
 		<svg
 			viewBox="1.5 1.2 13.5 13.5"
@@ -27,17 +27,46 @@ export function CloudGlyph({
 			data-state={state}
 			className={className}
 		>
-			<path
-				d={CLOUD_OUTLINE}
-				className={cn(
+			<path d={CLOUD_OUTLINE} className={pathClassName} />
+		</svg>
+	);
+}
+
+/** The cloud mark for cloud workspaces, drawn on a 16px grid to sit with Lucide icons. */
+export function CloudGlyph({
+	className,
+	state = "on",
+}: {
+	className?: string;
+	state?: CloudGlyphState;
+}) {
+	if (state !== "connecting") {
+		return (
+			<CloudOutline
+				className={className}
+				pathClassName={cn(
 					"cloud-glyph-outline",
-					isConnecting && "opacity-35",
 					state === "asleep" && "cloud-glyph-asleep",
 				)}
+				state={state}
 			/>
-			{isConnecting && (
-				<path d={CLOUD_OUTLINE} pathLength={100} className="cloud-glyph-arc" />
-			)}
-		</svg>
+		);
+	}
+	return (
+		<span
+			aria-hidden="true"
+			data-state={state}
+			className={cn("relative block shrink-0", className)}
+		>
+			<CloudOutline
+				className="absolute inset-0 size-full"
+				pathClassName="cloud-glyph-outline opacity-35"
+			/>
+			<span className="cloud-glyph-arc">
+				<span className="cloud-glyph-arc-shape">
+					<CloudOutline className="size-full" />
+				</span>
+			</span>
+		</span>
 	);
 }

@@ -120,7 +120,33 @@ describe("SidebarSlide", () => {
 		expect(node.dataset.visible).toBe("true");
 	});
 
-	test("a move that reverses another one starts from the width on screen", () => {
+	test("opening and closing slide the panel over the main area without resizing it", () => {
+		const ui = (mode: SidebarSlideMode) => (
+			<SidebarSlide mode={mode} width={300} durationMs={1000}>
+				{() => <Panel />}
+			</SidebarSlide>
+		);
+		const { container, rerender } = render(ui("closed"));
+		rerender(ui("open"));
+		const space = container.querySelector<HTMLElement>("[data-sidebar-slide]");
+		const layer = space?.firstElementChild as HTMLElement;
+		expect(space?.style.width).toBe("0px");
+		expect(layer.style.transform).toBe("translateX(300px)");
+		expect(layer.style.transitionProperty).toBe("transform");
+	});
+
+	test("closing gives the main area its full width at once, under the panel", () => {
+		const slide = renderSlide("open", true);
+		slide.setMode("closed");
+		const space = slide.panel()?.parentElement?.parentElement
+			?.parentElement as HTMLElement;
+		expect(space.style.width).toBe("0px");
+		expect(slide.panel()?.parentElement?.parentElement?.style.width).toBe(
+			"300px",
+		);
+	});
+
+	test("a slide that reverses another one starts from the offset on screen", () => {
 		const ui = (mode: SidebarSlideMode) => (
 			<SidebarSlide mode={mode} width={300} durationMs={1000}>
 				{() => <Panel />}
@@ -130,9 +156,12 @@ describe("SidebarSlide", () => {
 		rerender(ui("closed"));
 		const space = container.querySelector<HTMLElement>("[data-sidebar-slide]");
 		if (!space) throw new Error("slide not rendered");
-		space.getBoundingClientRect = () => ({ width: 120 }) as DOMRect;
+		const layer = space.firstElementChild as HTMLElement;
+		space.getBoundingClientRect = () =>
+			({ left: 1000, right: 1000 }) as DOMRect;
+		layer.getBoundingClientRect = () => ({ left: 820, right: 1120 }) as DOMRect;
 		rerender(ui("open"));
-		expect(space.style.width).toBe("120px");
+		expect(layer.style.transform).toBe("translateX(120px)");
 	});
 
 	test("a left-edge slide keeps its content pinned to the left while it moves", () => {

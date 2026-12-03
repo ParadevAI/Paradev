@@ -7,16 +7,30 @@
 	opacity: 0.5;
 }
 
+/* A turning wedge reveals the outline, and the outline turns back the other
+   way, so only transform and opacity animate. */
 .cloud-glyph-arc {
-	stroke-dasharray: 26 74;
+	position: absolute;
+	inset: -25%;
+	mask-image: conic-gradient(
+		transparent 0deg,
+		#000 20deg 70deg,
+		transparent 110deg 360deg
+	);
 	animation:
-		cloud-glyph-arc-travel 2s linear infinite,
+		cloud-glyph-turn 2s linear infinite,
 		cloud-glyph-arc-fade-in 300ms ease-out both;
 }
 
-@keyframes cloud-glyph-arc-travel {
+.cloud-glyph-arc-shape {
+	position: absolute;
+	inset: calc(100% / 6);
+	animation: cloud-glyph-turn 2s linear infinite reverse;
+}
+
+@keyframes cloud-glyph-turn {
 	to {
-		stroke-dashoffset: -100;
+		transform: rotate(360deg);
 	}
 }
 
@@ -29,5 +43,9 @@
 @media (prefers-reduced-motion: reduce) {
 	.cloud-glyph-arc {
 		animation: cloud-glyph-arc-fade-in 300ms ease-out both;
+	}
+
+	.cloud-glyph-arc-shape {
+		animation: none;
 	}
 }
