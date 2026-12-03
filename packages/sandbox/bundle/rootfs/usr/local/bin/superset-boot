@@ -70,6 +70,26 @@ stamp "boot.start pid=$$ bundle=$(cat "${SUPERSET_BUNDLE_ROOT}/current.bundle-ha
 rm -rf "$SUPERSET_RUN_DIR"
 install -d -m 0755 -o "$SUPERSET_USER" -g "$SUPERSET_USER" "$SUPERSET_RUN_DIR"
 stamp "run.cleared"
+
+# The user's data, bound from the drive before the overlay, which carries the
+# binds in. A drive without the marker was not made for this layout.
+bind_drive() {
+	[ "${SUPERSET_SANDBOX_DRIVE_LAYOUT:-}" = 1 ] || return 0
+	[ -e "$SUPERSET_WORKSPACE_DRIVE_LAYOUT" ] || refuse "drive layout and no ${SUPERSET_WORKSPACE_DRIVE_LAYOUT}"
+	local src dst
+	while read -r src dst; do
+		mountpoint -q "$dst" && continue
+		mkdir -p "$dst"
+		mount --bind "$src" "$dst" || refuse "cannot bind ${src} onto ${dst}"
+	done <<-EOF
+		$SUPERSET_DRIVE_WORKSPACE_DIR $SUPERSET_WORKSPACE_DIR
+		$SUPERSET_DRIVE_HOME_DIR $SUPERSET_USER_HOME
+		$SUPERSET_DRIVE_STATE_DIR $SUPERSET_STATE_DIR
+		$SUPERSET_DRIVE_DOCKER_DIR /var/lib/docker
+	EOF
+	stamp "drive.bound"
+}
+bind_drive
 fi
 
 # The bundle, rootfs and before-host passes run on the box's own disk; on an
@@ -198,8 +218,23 @@ prune_runtimes() {
 		rm -rf "$dir" && stamp "host.pruned ${dir##*/}"
 	done
 }
+# host.db on a drive outlives releases: before a bundle's first run on it, a
+# copy of the database it found, the last two kept.
+backup_host_db() {
+	local db="$SUPERSET_HOST_DB" now was f
+	now="$(cut -c1-12 "${SUPERSET_BUNDLE_ROOT}/current.bundle-hash")"
+	was="$(cat "${db}.bundle" 2>/dev/null)"
+	if [ -f "$db" ] && [ -n "$was" ] && [ "$was" != "$now" ]; then
+		mkdir -p "${db}.before-${now}"
+		for f in "$db" "${db}-wal" "${db}-shm"; do [ ! -f "$f" ] || cp -p "$f" "${db}.before-${now}/"; done
+		ls -1dt "${db}".before-* | tail -n +3 | xargs -r rm -rf
+		stamp "hostdb.backup ${now}"
+	fi
+	printf '%s\n' "$now" > "${db}.bundle"
+}
 start_host_service() {
 [ -f "${HOST}/host-service.js" ] || { stamp "host.missing no runtime at ${HOST}"; return 0; }
+[ "${SUPERSET_SANDBOX_DRIVE_LAYOUT:-}" != 1 ] || backup_host_db
 chown -R "$SUPERSET_USER:$SUPERSET_USER" "$SUPERSET_STATE_DIR" "$SUPERSET_LOG_DIR"
 if [ ! -f "$SUPERSET_HOST_DB" ] && [ -f "${HOST}/host.db.template" ]; then
 	install -m 0644 -o "$SUPERSET_USER" -g "$SUPERSET_USER" "${HOST}/host.db.template" "$SUPERSET_HOST_DB"

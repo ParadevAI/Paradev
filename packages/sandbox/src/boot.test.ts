@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import {
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	symlinkSync,
 	writeFileSync,
@@ -64,6 +65,91 @@ ${block}`,
 			status: 1,
 			stdout: expect.stringContaining("belongs to workspace ws-b"),
 		});
+	});
+
+	const fn = (name: string) => {
+		const start = boot.indexOf(`${name}() {`);
+		return boot.slice(start, boot.indexOf("\n}\n", start) + 3);
+	};
+	const runFn = (name: string, env: Record<string, string>, stubs = "") =>
+		spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -uo pipefail
+stamp() { echo "stamp $*"; }
+refuse() { echo "refused $*"; exit 1; }
+mountpoint() { return 1; }
+mount() { echo "mount $*"; }
+${stubs}
+${fn(name)}
+${name}`,
+			],
+			{ env: { PATH: process.env.PATH, ...env }, encoding: "utf8" },
+		);
+
+	test("a drive-layout boot refuses a drive without the layout marker, and binds the four directories of one with it", () => {
+		const drive = mkdtempSync(join(tmpdir(), "drive-layout-"));
+		const env = {
+			SUPERSET_SANDBOX_DRIVE_LAYOUT: "1",
+			SUPERSET_WORKSPACE_DRIVE_LAYOUT: join(drive, "layout"),
+			SUPERSET_DRIVE_WORKSPACE_DIR: "/d/workspace",
+			SUPERSET_DRIVE_HOME_DIR: "/d/home",
+			SUPERSET_DRIVE_STATE_DIR: "/d/state",
+			SUPERSET_DRIVE_DOCKER_DIR: "/d/docker",
+			SUPERSET_WORKSPACE_DIR: join(drive, "workspace"),
+			SUPERSET_USER_HOME: join(drive, "home"),
+			SUPERSET_STATE_DIR: join(drive, "state"),
+		};
+		expect(runFn("bind_drive", env, "mkdir() { :; }")).toMatchObject({
+			status: 1,
+		});
+		writeFileSync(join(drive, "layout"), "");
+		expect(
+			runFn("bind_drive", env, "mkdir() { :; }").stdout.split("\n"),
+		).toEqual([
+			`mount --bind /d/workspace ${env.SUPERSET_WORKSPACE_DIR}`,
+			`mount --bind /d/home ${env.SUPERSET_USER_HOME}`,
+			`mount --bind /d/state ${env.SUPERSET_STATE_DIR}`,
+			"mount --bind /d/docker /var/lib/docker",
+			"stamp drive.bound",
+			"",
+		]);
+	});
+
+	test("host.db on a drive is copied before each new bundle's first run, the last two kept", () => {
+		const dir = mkdtempSync(join(tmpdir(), "hostdb-"));
+		const db = join(dir, "host.db");
+		const bootOn = (bundle: string) => {
+			writeFileSync(join(dir, "current.bundle-hash"), `${bundle}\n`);
+			return runFn("backup_host_db", {
+				SUPERSET_HOST_DB: db,
+				SUPERSET_BUNDLE_ROOT: dir,
+			}).stdout;
+		};
+		writeFileSync(db, "v1");
+		writeFileSync(`${db}-wal`, "wal");
+		expect(bootOn("a".repeat(64))).toBe("");
+		expect(bootOn("a".repeat(64))).toBe("");
+		expect(bootOn("b".repeat(64))).toBe(
+			`stamp hostdb.backup ${"b".repeat(12)}\n`,
+		);
+		expect(
+			readFileSync(
+				join(`${db}.before-${"b".repeat(12)}`, "host.db-wal"),
+				"utf8",
+			),
+		).toBe("wal");
+		bootOn("c".repeat(64));
+		bootOn("d".repeat(64));
+		expect(
+			readdirSync(dir)
+				.filter((name) => name.includes(".before-"))
+				.sort(),
+		).toEqual([
+			`host.db.before-${"c".repeat(12)}`,
+			`host.db.before-${"d".repeat(12)}`,
+		]);
 	});
 
 	test("starts memguard after host-service, detached from the boot lock", () => {
@@ -265,16 +351,17 @@ after_host_passes`,
 		expect(verdict("")).toBe(false);
 	});
 
-	test("contract.sh sets every SUPERSET_ variable the overlay scripts read under set -u", () => {
+	test("contract.sh sets every SUPERSET_ variable the overlay script reads under set -u", () => {
 		const contract = renderContractShell();
-		for (const script of ["superset-overlay-root"]) {
-			const text = readFileSync(
-				join(import.meta.dir, `../bundle/rootfs/usr/local/bin/${script}`),
-				"utf8",
-			);
-			for (const [, name] of text.matchAll(/\$\{?(SUPERSET_[A-Z_]+)/g)) {
-				expect(contract).toMatch(new RegExp(`^${name}=`, "m"));
-			}
+		const text = readFileSync(
+			join(
+				import.meta.dir,
+				"../bundle/rootfs/usr/local/bin/superset-overlay-root",
+			),
+			"utf8",
+		);
+		for (const [, name] of text.matchAll(/\$\{?(SUPERSET_[A-Z_]+)/g)) {
+			expect(contract).toMatch(new RegExp(`^${name}=`, "m"));
 		}
 	});
 

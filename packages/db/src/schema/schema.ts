@@ -1067,7 +1067,6 @@ export const environmentBuilds = pgTable(
 		commitSha: text("commit_sha"),
 		goldenRef: text("golden_ref"),
 		goldenDeletedAt: timestamp("golden_deleted_at", { withTimezone: true }),
-		/** Written by the removed environment-image golden; nothing reads them. */
 		imageDigest: text("image_digest"),
 		goldenSnapshotId: text("golden_snapshot_id"),
 		bundleSha: text("bundle_sha"),

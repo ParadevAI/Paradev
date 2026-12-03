@@ -14,6 +14,7 @@ import {
 	agentToolsDrive,
 	applyClaimInPlace,
 	CloudWorkspaceNotStartedError,
+	claimFileWrites,
 	DriveStillAttachedError,
 	deleteDrive,
 	deleteSandbox,
@@ -298,6 +299,7 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
 				claim: {
+					identity: {},
 					networkPolicy: {},
 					managedEnv: {},
 					hostSecret: "s",
@@ -315,6 +317,7 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
 				claim: {
+					identity: {},
 					networkPolicy: {},
 					managedEnv: {},
 					hostSecret: "s",
@@ -340,6 +343,7 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
 				claim: {
+					identity: {},
 					networkPolicy: {},
 					files: [{ path: "/a", content: "" }],
 					managedEnv: {},
@@ -555,6 +559,7 @@ describe("wakeSandbox", () => {
 	let running: boolean;
 	let onResume: (sandbox: unknown) => Promise<void>;
 	const calls: string[] = [];
+	const written: unknown[] = [];
 	const box = {
 		get status() {
 			return running ? "running" : "stopped";
@@ -566,8 +571,9 @@ describe("wakeSandbox", () => {
 		update: async () => {
 			calls.push("update");
 		},
-		writeFiles: async () => {
+		writeFiles: async (files: unknown[]) => {
 			calls.push("writeFiles");
+			written.push(...files);
 		},
 		// The SDK's withResume: a call on a stopped session resumes it, then retries.
 		extendTimeout: async () => {
@@ -610,7 +616,12 @@ describe("wakeSandbox", () => {
 		const authorized: Resumed[] = [];
 		await wakeSandbox({
 			providerSandboxId: "ws-box",
-			claim: { vcpus: 4, identity, networkPolicy: {} } as never,
+			claim: {
+				vcpus: 4,
+				identity,
+				networkPolicy: {},
+				files: [{ path: "/home/ubuntu/.codex/auth.json", content: "{}" }],
+			} as never,
 			beforeResume: async (resumed) => {
 				authorized.push(resumed);
 				if (running) throw new Error("stop before settle");
@@ -632,9 +643,15 @@ describe("wakeSandbox", () => {
 		]);
 	});
 
-	test("a box read stopped runs beforeResume once, before its own resume", async () => {
+	test("a box read stopped runs beforeResume once, before its own resume, and gets the claim files at their own paths", async () => {
 		running = false;
+		written.length = 0;
 		expect(await wake()).toEqual([{ memoryMb: 8192, vcpus: 4 }]);
+		expect(written).toContainEqual({
+			path: "/home/ubuntu/.codex/auth.json",
+			content: "{}",
+			mode: 0o644,
+		});
 	});
 
 	test("a wake only for a running box leaves a box that stopped since the caller looked", async () => {
@@ -1071,4 +1088,23 @@ describe("a wake's provider calls", () => {
 			},
 		]);
 	});
+});
+
+test("in the drive layout a home claim file is written to the drive; other paths and other boxes keep their own", () => {
+	const files = [
+		{ path: "/home/ubuntu/.codex/auth.json", content: "a" },
+		{ path: "/etc/codex/config.toml", content: "b" },
+	];
+	expect(
+		claimFileWrites(files, { SUPERSET_SANDBOX_DRIVE_LAYOUT: "1" }).map(
+			(file) => file.path,
+		),
+	).toEqual([
+		"/mnt/superset-drive/home/.codex/auth.json",
+		"/etc/codex/config.toml",
+	]);
+	expect(claimFileWrites(files, {}).map((file) => file.path)).toEqual([
+		"/home/ubuntu/.codex/auth.json",
+		"/etc/codex/config.toml",
+	]);
 });
