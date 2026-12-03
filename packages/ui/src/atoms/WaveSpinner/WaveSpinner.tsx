@@ -1,3 +1,7 @@
+import {
+	followFramePhase,
+	snapStartedAnimationToStepGrid,
+} from "../../lib/step-grid";
 import { cn } from "../../lib/utils";
 
 const CELL_PX = 3;
@@ -56,6 +60,8 @@ export function WaveSpinner({ className, size = "default" }: WaveSpinnerProps) {
 				GRID[size].className,
 				className,
 			)}
+			onAnimationIteration={followFramePhase}
+			onAnimationStart={snapStartedAnimationToStepGrid}
 		>
 			<span
 				className="absolute inset-y-0 left-0 w-[2400%] animate-wave-frames bg-current"

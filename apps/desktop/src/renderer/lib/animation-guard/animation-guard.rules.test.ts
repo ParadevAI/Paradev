@@ -46,6 +46,16 @@ const cssUse = (animation: string, marker = ""): SourceText => ({
 	text: `.arc {\n${marker ? `\t/* ${marker} */\n` : ""}\tanimation: ${animation};\n}\n`,
 });
 
+const SWEEP_CSS: SourceText = {
+	path: "src/motion.css",
+	text: "@theme {\n\t--animate-sweep: sweep 1s linear infinite;\n\t--animate-sweep-stepped: sweep 1s steps(20) infinite;\n}\n@keyframes sweep {\n\tto {\n\t\ttransform: translateX(100%);\n\t}\n}\n",
+};
+
+const maskedSweep = (inner: string, marker = ""): SourceText => ({
+	path: "src/Sweep.tsx",
+	text: `export const Sweep = () => (\n\t<span className="[mask-image:linear-gradient(90deg,#0000,#000)]">\n${marker ? `\t\t{/* ${marker} */}\n` : ""}\t\t<span className="${inner}" />\n\t</span>\n);\n`,
+});
+
 const CASES: Case[] = [
 	{
 		rule: "looping-paint",
@@ -230,6 +240,19 @@ const CASES: Case[] = [
 		],
 	},
 	{
+		rule: "masked-animation",
+		bad: [SWEEP_CSS, maskedSweep("animate-sweep")],
+		good: [
+			SWEEP_CSS,
+			maskedSweep("animate-sweep-stepped"),
+			{
+				path: "src/Wave.tsx",
+				text: 'export const Wave = () => (\n\t<span className="animate-sweep" style={{ maskImage: STRIP }} />\n);\n',
+			},
+		],
+		bypassed: (marker) => [SWEEP_CSS, maskedSweep("animate-sweep", marker)],
+	},
+	{
 		rule: "fast-state-timer",
 		bad: [
 			{
@@ -383,5 +406,42 @@ describe("animation guard bypasses", () => {
 		expect(report).toContain("Why:");
 		expect(report).toContain("Fix:");
 		expect(report).toContain("animation-guard-allow looping-paint: <why");
+	});
+});
+
+describe("masked-animation", () => {
+	const masked = (mask: string, inner: string): SourceText => ({
+		path: "src/Sweep.tsx",
+		text: `export const Sweep = () => (\n\t<span ${mask}>\n\t\t<span ${inner} />\n\t</span>\n);\n`,
+	});
+	const CLASS_MASK =
+		'className="[mask-image:linear-gradient(90deg,#0000,#000)]"';
+
+	test("flags a full-rate loop under a style mask", () => {
+		expect(
+			rules([
+				SWEEP_CSS,
+				masked("style={{ maskImage: FADE }}", 'className="animate-sweep"'),
+			]).findings,
+		).toContain("masked-animation");
+	});
+
+	test("reads only class attributes", () => {
+		expect(
+			rules([SWEEP_CSS, masked(CLASS_MASK, 'data-testid="animate-sweep"')])
+				.findings,
+		).not.toContain("masked-animation");
+	});
+
+	test("checks each animation layer for steps", () => {
+		expect(
+			rules([
+				SWEEP_CSS,
+				masked(
+					CLASS_MASK,
+					'className="animate-[sweep_1s_steps(20)_infinite,sweep_2s_linear_infinite]"',
+				),
+			]).findings,
+		).toContain("masked-animation");
 	});
 });

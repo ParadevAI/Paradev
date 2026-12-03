@@ -1,8 +1,8 @@
 @theme inline {
-	--animate-shimmer-window: shimmer-window var(--shimmer-duration, 2s) linear
-		infinite;
-	--animate-shimmer-text: shimmer-text var(--shimmer-duration, 2s) linear
-		infinite;
+	--animate-shimmer-window: shimmer-window var(--shimmer-duration, 2s)
+		steps(var(--shimmer-steps, 120)) infinite;
+	--animate-shimmer-text: shimmer-text var(--shimmer-duration, 2s)
+		steps(var(--shimmer-steps, 120)) infinite;
 	--animate-spin-slow: spin-slow 3.6s linear infinite;
 	--animate-block-fade: block-fade 320ms ease-out both;
 	--animate-thinking-pulse: thinking-pulse 1.8s ease-in-out infinite;

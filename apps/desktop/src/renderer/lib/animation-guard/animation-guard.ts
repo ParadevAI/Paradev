@@ -35,6 +35,10 @@ export const RULES = {
 		why: "Chromium does not run a transform animation of an SVG element on the compositor, so a spinning icon or <svg> recalculates style on the main thread on every frame. All looping classes stay off svg so one rule covers them.",
 		fix: "Put the looping class on an HTML element around the svg: use SpinningIcon from @superset/ui/atoms/SpinningIcon.",
 	},
+	"masked-animation": {
+		why: "A looping animation inside a masked element makes the GPU redraw the mask offscreen on every display frame, 120 times a second on a ProMotion screen.",
+		fix: "Step the inner animation with steps() at 60 frames a second or less, or move the animated content out of the mask.",
+	},
 	"fast-state-timer": {
 		why: "A timer under 1000 ms that sets React state re-renders the component many times per second to look animated.",
 		fix: "Use a CSS animation, or tick at 1000 ms or slower, or update the DOM through a ref.",
@@ -236,6 +240,44 @@ function parseCss({ path, text }: SourceText): ParsedCss {
 		});
 	}
 	return { keyframes, declarations, tokens };
+}
+
+function isStepped(animation: string) {
+	return /(^|[\s,_])(steps\(|step-start|step-end)/.test(animation);
+}
+
+function isFullRateLoop(value: string, names: Set<string>) {
+	return splitTopLevel(value, ",").some(
+		(layer) =>
+			!isStepped(layer) &&
+			(parseAnimationValue(layer, names).some((entry) => entry.looping) ||
+				/(^|\s)infinite(\s|$)/.test(layer)),
+	);
+}
+
+const MASK_CLASS =
+	/(?<![\w-])(?:\[(?:-webkit-)?mask(?:-image)?:|mask-(?:\[|linear|radial|conic|[xytrbl]-))/;
+const CLASS_ATTRIBUTES = new Set(["className", "class"]);
+const MASK_STYLE = new Set([
+	"mask",
+	"maskImage",
+	"WebkitMask",
+	"WebkitMaskImage",
+]);
+
+function hasMask(attributes: ts.JsxAttributes) {
+	let found = false;
+	walk(attributes, (node) => {
+		if (found) return;
+		const text = stringText(node);
+		if (text !== undefined && MASK_CLASS.test(text)) found = true;
+		if (
+			ts.isPropertyAssignment(node) &&
+			MASK_STYLE.has(propertyName(node) ?? "")
+		)
+			found = true;
+	});
+	return found;
 }
 
 function parseTs({ path, text }: SourceText) {
@@ -485,12 +527,18 @@ export function scanAnimationCost(
 	};
 
 	const loopingTokens = new Map<string, boolean>();
+	const fullRateTokens = new Set<string>();
+	const steppedTokens = new Set<string>();
 	for (const parsed of [...parsedContext, ...parsedTargets])
-		for (const token of parsed.tokens)
+		for (const token of parsed.tokens) {
 			loopingTokens.set(
 				token.className,
 				parseAnimationValue(token.value, names).some((layer) => layer.looping),
 			);
+			(isFullRateLoop(token.value, names) ? fullRateTokens : steppedTokens).add(
+				token.className,
+			);
+		}
 
 	for (const parsed of parsedContext) {
 		for (const declaration of parsed.declarations)
@@ -624,7 +672,55 @@ export function scanAnimationCost(
 			return undefined;
 		};
 
+		const fullRateLoopIn = (text: string) => {
+			for (const match of text.matchAll(ARBITRARY_ANIMATE))
+				if (isFullRateLoop((match[1] ?? match[2]).replaceAll("_", " "), names))
+					return match[0];
+			for (const match of text.matchAll(ANIMATE_CLASS))
+				if (
+					(fullRateTokens.has(match[1]) && !steppedTokens.has(match[1])) ||
+					(!loopingTokens.has(match[1]) &&
+						BUILTIN_LOOPING_CLASSES.has(match[1]))
+				)
+					return match[0];
+			return undefined;
+		};
+
 		walk(source, (node) => {
+			if (ts.isJsxElement(node) && hasMask(node.openingElement.attributes)) {
+				const reported = new Set<ts.Node>();
+				for (const child of node.children)
+					walk(child, (inner) => {
+						const attributes = ts.isJsxElement(inner)
+							? inner.openingElement.attributes
+							: ts.isJsxSelfClosingElement(inner)
+								? inner.attributes
+								: undefined;
+						if (!attributes || reported.has(inner)) return;
+						for (const attribute of attributes.properties) {
+							if (
+								!ts.isJsxAttribute(attribute) ||
+								!attribute.initializer ||
+								!CLASS_ATTRIBUTES.has(attribute.name.getText(source))
+							)
+								continue;
+							walk(attribute.initializer, (part) => {
+								const text = stringText(part);
+								const looping =
+									text === undefined ? undefined : fullRateLoopIn(text);
+								if (!looping || reported.has(inner)) return;
+								reported.add(inner);
+								findings.push({
+									rule: "masked-animation",
+									path: file.path,
+									line: lineOf(part),
+									found: `"${looping}" runs at the display frame rate inside a masked element`,
+								});
+							});
+						}
+					});
+			}
+
 			const text = stringText(node);
 			if (text !== undefined) {
 				for (const match of text.matchAll(ARBITRARY_ANIMATE))
