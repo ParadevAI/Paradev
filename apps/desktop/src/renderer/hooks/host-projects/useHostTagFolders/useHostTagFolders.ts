@@ -3,6 +3,7 @@ import { useEffect, useMemo } from "react";
 import { env } from "renderer/env.renderer";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
+import { pickQueryState } from "renderer/hooks/utils/pickQueryState";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
@@ -85,6 +86,7 @@ export function useHostTagFolders(): UseHostTagFoldersResult {
 				return (await client.tagFolders.list.query()) as HostTagFolderSetting[];
 			}),
 		})),
+		combine: pickQueryState,
 	});
 
 	// Live updates: refetch the owning host on its own tag-folders:changed.

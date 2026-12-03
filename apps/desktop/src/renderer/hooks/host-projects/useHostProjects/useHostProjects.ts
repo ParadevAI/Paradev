@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { env } from "renderer/env.renderer";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
+import { pickQueryState } from "renderer/hooks/utils/pickQueryState";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
@@ -126,6 +127,7 @@ export function useHostProjects(): UseHostProjectsResult {
 				return rows;
 			}),
 		})),
+		combine: pickQueryState,
 	});
 
 	// Live updates: each reachable host's project:changed patches its own

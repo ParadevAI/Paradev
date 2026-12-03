@@ -1,12 +1,9 @@
-import {
-	type UseQueryResult,
-	useQueries,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
+import { pickQueryState } from "renderer/hooks/utils/pickQueryState";
 import { authClient } from "renderer/lib/auth-client";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
@@ -78,16 +75,6 @@ export interface UseHostWorkspacesResult {
 	 */
 	hostsSettled: boolean;
 	cache: HostWorkspacesCacheOps;
-}
-
-// Module-level so useQueries keeps these arrays stable across renders; a
-// new array would rebuild `workspaces` and re-render every consumer.
-function pickQueryState<TData>(results: UseQueryResult<TData>[]) {
-	return results.map(({ data, isError, isSuccess }) => ({
-		data,
-		isError,
-		isSuccess,
-	}));
 }
 
 /**
