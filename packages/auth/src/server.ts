@@ -176,7 +176,7 @@ export const auth = betterAuth({
 		// Without this, production better-auth sends OAuth failures to the API root, a 404.
 		errorURL: `${env.NEXT_PUBLIC_WEB_URL}/sign-in`,
 	},
-	disabledPaths: [],
+	disabledPaths: ["/organization/accept-invitation"],
 	database: drizzleAdapter(db, {
 		provider: "pg",
 		usePlural: true,

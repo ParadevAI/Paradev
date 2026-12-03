@@ -273,6 +273,15 @@ export const serverErrorMessages: Record<
 				message: "Only owners can manage billing",
 			}),
 		),
+	"serverError.billing.planSeatLimitExceeded": (params) => {
+		const limit = formatNumber(Number(params?.limit));
+		const members = formatNumber(Number(params?.members));
+		return i18n._(
+			msg({
+				message: `This plan allows up to ${limit} members and your organization has ${members}. Remove members or choose Team.`,
+			}),
+		);
+	},
 	"serverError.chat.chatSessionNotFound": () =>
 		i18n._(
 			msg({
@@ -888,6 +897,22 @@ export const serverErrorMessages: Record<
 				message: "Organization not found",
 			}),
 		),
+	"serverError.organization.scheduledSeatLimitReached": (params) => {
+		const limit = formatNumber(Number(params?.limit));
+		return i18n._(
+			msg({
+				message: `Your organization is switching to a plan that allows up to ${limit} members. Keep your current plan to add more.`,
+			}),
+		);
+	},
+	"serverError.organization.seatLimitReached": (params) => {
+		const limit = formatNumber(Number(params?.limit));
+		return i18n._(
+			msg({
+				message: `Your plan allows up to ${limit} members. Upgrade to Team to add more.`,
+			}),
+		);
+	},
 	"serverError.organization.slugTaken": () =>
 		i18n._(
 			msg({

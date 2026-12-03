@@ -21640,6 +21640,9 @@ msgstr "This path is a directory"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+
 msgid "This port is still in use"
 msgstr "This port is still in use"
 
@@ -24101,6 +24104,9 @@ msgstr "Your organization installs {plugin} for you, so it cannot be uninstalled
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Your organization installs this plugin for you. You can disable it, but not remove it."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+
 msgid "Your organization reached its environment limit."
 msgstr "Your organization reached its environment limit."
 
@@ -24115,6 +24121,9 @@ msgstr "Your Paradev session in this browser has expired. Sign in again to conti
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Your Paradev session in this browser has expired. Sign in again to continue."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Your plan allows up to {limit} members. Upgrade to Team to add more."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Your plan does not include cloud environments."

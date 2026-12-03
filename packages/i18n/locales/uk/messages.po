@@ -21634,6 +21634,9 @@ msgstr "Цей шлях — папка"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "Це назавжди видалить збережене середовище для всіх, хто має до нього доступ. Робочі простори, уже запущені з нього, залишаться доступними."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Максимум учасників у цьому тарифі: {limit}. Учасників у вашій організації: {members}. Видаліть учасників або виберіть Team."
+
 msgid "This port is still in use"
 msgstr "Цей порт досі використовується"
 
@@ -24095,6 +24098,9 @@ msgstr "Ваша організація встановлює {plugin} для в�
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Ваша організація встановлює цей плагін для вас. Ви можете його вимкнути, але не видалити."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Ваша організація переходить на тариф, де максимум учасників: {limit}. Щоб додати більше, залиште поточний тариф."
+
 msgid "Your organization reached its environment limit."
 msgstr "Ваша організація досягла ліміту середовищ."
 
@@ -24109,6 +24115,9 @@ msgstr "Ваш сеанс Paradev у цьому браузері заверши�
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Ваш сеанс Paradev у цьому браузері завершився. Увійдіть знову, щоб продовжити."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Максимум учасників у вашому тарифі: {limit}. Щоб додати більше, перейдіть на Team."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Ваш тариф не передбачає хмарних середовищ."

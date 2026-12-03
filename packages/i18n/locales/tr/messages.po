@@ -21640,6 +21640,9 @@ msgstr "Bu yol bir dizin"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "Bu işlem kayıtlı ortamı erişimi olan herkes için kalıcı olarak kaldırır. Bu ortamdan zaten çalışan çalışma alanları kullanılabilir kalır."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Bu plan en fazla {limit} üyeye izin veriyor ve kuruluşunuzda {members} üye var. Üye kaldırın veya Team'i seçin."
+
 msgid "This port is still in use"
 msgstr "Bu port hâlâ kullanımda"
 
@@ -24101,6 +24104,9 @@ msgstr "Kuruluşunuz {plugin} eklentisini sizin için yüklüyor, bu yüzden kal
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Kuruluşunuz bu eklentiyi sizin için yüklüyor. Devre dışı bırakabilirsiniz ama kaldıramazsınız."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Kuruluşunuz en fazla {limit} üyeye izin veren bir plana geçiyor. Daha fazla eklemek için mevcut planınızı koruyun."
+
 msgid "Your organization reached its environment limit."
 msgstr "Kuruluşunuz ortam sınırına ulaştı."
 
@@ -24115,6 +24121,9 @@ msgstr "Bu tarayıcıdaki Paradev oturumunuzun süresi doldu. {connectorName} il
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Bu tarayıcıdaki Paradev oturumunuzun süresi doldu. Devam etmek için yeniden oturum açın."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Planınız en fazla {limit} üyeye izin veriyor. Daha fazla eklemek için Team'e yükseltin."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Planınız bulut ortamlarını içermiyor."

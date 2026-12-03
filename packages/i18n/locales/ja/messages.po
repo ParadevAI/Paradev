@@ -21640,6 +21640,9 @@ msgstr "このパスはディレクトリです"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "保存された環境は、アクセスできるすべてのユーザーから完全に削除されます。この環境からすでに実行中のワークスペースは引き続き利用できます。"
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "このプランのメンバー上限は {limit} 人ですが、組織には {members} 人のメンバーがいます。メンバーを削除するか、Team を選択してください。"
+
 msgid "This port is still in use"
 msgstr "このポートはまだ使用中です"
 
@@ -24101,6 +24104,9 @@ msgstr "{plugin} は組織によってインストールされているため、
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "このプラグインは組織によってインストールされています。無効にはできますが、削除はできません。"
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "組織はメンバー上限が {limit} 人のプランに切り替わる予定です。さらに追加するには現在のプランを継続してください。"
+
 msgid "Your organization reached its environment limit."
 msgstr "組織が環境の上限に達しました。"
 
@@ -24115,6 +24121,9 @@ msgstr "このブラウザの Paradev セッションは期限切れです。も
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "このブラウザの Paradev セッションは期限切れです。続行するにはもう一度サインインしてください。"
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "現在のプランでは {limit} 人までメンバーを追加できます。さらに追加するには Team にアップグレードしてください。"
 
 msgid "Your plan does not include cloud environments."
 msgstr "ご利用のプランにはクラウド環境が含まれていません。"

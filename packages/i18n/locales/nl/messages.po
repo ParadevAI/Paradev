@@ -21640,6 +21640,9 @@ msgstr "Dit pad is een map"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "De opgeslagen omgeving wordt definitief verwijderd voor iedereen met toegang. Werkruimten die er al vanaf draaien, blijven beschikbaar."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Dit abonnement staat maximaal {limit} leden toe en je organisatie heeft er {members}. Verwijder leden of kies Team."
+
 msgid "This port is still in use"
 msgstr "Deze poort is nog in gebruik"
 
@@ -24101,6 +24104,9 @@ msgstr "Je organisatie installeert {plugin} voor je, dus het kan niet worden ver
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Je organisatie installeert deze plugin voor je. Je kunt hem uitschakelen, maar niet verwijderen."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Je organisatie stapt over op een abonnement met maximaal {limit} leden. Behoud je huidige abonnement om meer toe te voegen."
+
 msgid "Your organization reached its environment limit."
 msgstr "Je organisatie heeft de limiet voor omgevingen bereikt."
 
@@ -24115,6 +24121,9 @@ msgstr "Je Paradev-sessie in deze browser is verlopen. Meld je opnieuw aan om do
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Je Paradev-sessie in deze browser is verlopen. Meld je opnieuw aan om door te gaan."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Je abonnement staat maximaal {limit} leden toe. Upgrade naar Team om meer toe te voegen."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Je abonnement bevat geen cloudomgevingen."

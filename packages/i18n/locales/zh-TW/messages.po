@@ -21640,6 +21640,9 @@ msgstr "該路徑是一個目錄"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "這會為所有有權存取的人永久移除已儲存的環境。已從此環境執行的工作區仍可使用。"
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "此方案最多允許 {limit} 位成員，而你的組織有 {members} 位成員。請移除成員或選擇 Team。"
+
 msgid "This port is still in use"
 msgstr "此埠仍在使用中"
 
@@ -24101,6 +24104,9 @@ msgstr "你的組織為你安裝了 {plugin}，因此無法解除安裝。你可
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "你的組織為你安裝了此外掛。你可以停用它，但不能移除。"
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "你的組織即將切換到最多允許 {limit} 位成員的方案。保留目前的方案即可新增更多成員。"
+
 msgid "Your organization reached its environment limit."
 msgstr "您的組織已達到環境數量上限。"
 
@@ -24115,6 +24121,9 @@ msgstr "此瀏覽器中的 Paradev 工作階段已過期。請重新登入以繼
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "此瀏覽器中的 Paradev 工作階段已過期。請重新登入以繼續。"
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "你的方案最多允許 {limit} 位成員。升級到 Team 以新增更多成員。"
 
 msgid "Your plan does not include cloud environments."
 msgstr "你的方案不包含雲端環境。"

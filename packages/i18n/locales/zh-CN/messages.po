@@ -21640,6 +21640,9 @@ msgstr "该路径是一个目录"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "这会为所有有权访问的人永久移除已保存的环境。已从该环境运行的工作区仍然可用。"
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "此套餐最多允许 {limit} 名成员，而你的组织有 {members} 名成员。请移除成员或选择 Team。"
+
 msgid "This port is still in use"
 msgstr "此端口仍在使用中"
 
@@ -24101,6 +24104,9 @@ msgstr "你的组织为你安装了 {plugin}，因此无法卸载。你可以停
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "你的组织为你安装了此插件。你可以停用它，但不能移除。"
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "你的组织即将切换到最多允许 {limit} 名成员的套餐。保留当前套餐即可添加更多成员。"
+
 msgid "Your organization reached its environment limit."
 msgstr "您的组织已达到环境数量上限。"
 
@@ -24115,6 +24121,9 @@ msgstr "此浏览器中的 Paradev 会话已过期。请重新登录以继续前
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "此浏览器中的 Paradev 会话已过期。请重新登录以继续。"
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "你的套餐最多允许 {limit} 名成员。升级到 Team 以添加更多成员。"
 
 msgid "Your plan does not include cloud environments."
 msgstr "你的套餐不包含云端环境。"

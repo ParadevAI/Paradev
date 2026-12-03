@@ -21640,6 +21640,9 @@ msgstr "Đường dẫn này là một thư mục"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "Thao tác này xóa vĩnh viễn môi trường đã lưu đối với mọi người có quyền truy cập. Các workspace đang chạy từ môi trường này vẫn dùng được."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Gói này cho phép tối đa {limit} thành viên và tổ chức của bạn có {members} thành viên. Xóa bớt thành viên hoặc chọn Team."
+
 msgid "This port is still in use"
 msgstr "Cổng này vẫn đang được dùng"
 
@@ -24101,6 +24104,9 @@ msgstr "Tổ chức của bạn cài {plugin} cho bạn nên không thể gỡ c
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Tổ chức của bạn cài plugin này cho bạn. Bạn có thể tắt nhưng không thể gỡ nó."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Tổ chức của bạn đang chuyển sang gói cho phép tối đa {limit} thành viên. Giữ gói hiện tại để thêm nữa."
+
 msgid "Your organization reached its environment limit."
 msgstr "Tổ chức của bạn đã đạt giới hạn môi trường."
 
@@ -24115,6 +24121,9 @@ msgstr "Phiên Paradev của bạn trong trình duyệt này đã hết hạn. H
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Phiên Paradev của bạn trong trình duyệt này đã hết hạn. Hãy đăng nhập lại để tiếp tục."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Gói của bạn cho phép tối đa {limit} thành viên. Nâng cấp lên Team để thêm nữa."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Gói của bạn không bao gồm môi trường đám mây."

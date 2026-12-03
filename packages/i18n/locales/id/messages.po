@@ -21640,6 +21640,9 @@ msgstr "Path ini adalah direktori"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "Ini menghapus environment tersimpan secara permanen untuk semua orang yang memiliki akses. Workspace yang sudah berjalan darinya tetap tersedia."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Paket ini mengizinkan hingga {limit} anggota dan organisasi Anda memiliki {members} anggota. Hapus anggota atau pilih Team."
+
 msgid "This port is still in use"
 msgstr "Port ini masih dipakai"
 
@@ -24101,6 +24104,9 @@ msgstr "Organisasi Anda memasang {plugin} untuk Anda, jadi plugin ini tidak dapa
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Organisasi Anda memasang plugin ini untuk Anda. Anda dapat menonaktifkannya, tetapi tidak dapat menghapusnya."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Organisasi Anda akan beralih ke paket yang mengizinkan hingga {limit} anggota. Pertahankan paket Anda saat ini untuk menambah lebih banyak."
+
 msgid "Your organization reached its environment limit."
 msgstr "Organisasi Anda telah mencapai batas lingkungan."
 
@@ -24115,6 +24121,9 @@ msgstr "Sesi Paradev Anda di browser ini telah kedaluwarsa. Masuk lagi untuk mel
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Sesi Paradev Anda di browser ini telah kedaluwarsa. Masuk lagi untuk melanjutkan."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Paket Anda mengizinkan hingga {limit} anggota. Upgrade ke Team untuk menambah lebih banyak."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Paket Anda tidak mencakup lingkungan cloud."

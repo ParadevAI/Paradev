@@ -60,9 +60,9 @@ import {
 	getImageExtensionFromMimeType,
 	parseBase64DataUrl,
 } from "shared/file-types";
+import { useSeatCap } from "../../../hooks/useSeatCap";
 import { MemberActions } from "../../../members/components/MembersSettings/components/MemberActions";
 import { PendingInvitations } from "../../../members/components/PendingInvitations";
-import { useSeatCap } from "../../../members/hooks/useSeatCap";
 import type { TeamMember } from "../../../members/types";
 import {
 	isItemVisible,

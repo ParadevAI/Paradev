@@ -21640,6 +21640,9 @@ msgstr "Tato cesta je adresář"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "Uložené prostředí se trvale odebere pro všechny, kdo k němu mají přístup. Pracovní prostory, které z něj už běží, zůstanou dostupné."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Maximální počet členů v tomto tarifu: {limit}. Počet členů vaší organizace: {members}. Odeberte členy nebo zvolte Team."
+
 msgid "This port is still in use"
 msgstr "Tento port se stále používá"
 
@@ -24101,6 +24104,9 @@ msgstr "Vaše organizace pro vás instaluje {plugin}, proto jej nelze odinstalov
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Vaše organizace pro vás instaluje tento plugin. Můžete jej zakázat, ale ne odebrat."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Vaše organizace přechází na tarif s maximálním počtem členů {limit}. Chcete-li přidat další, ponechte si současný tarif."
+
 msgid "Your organization reached its environment limit."
 msgstr "Vaše organizace dosáhla limitu prostředí."
 
@@ -24115,6 +24121,9 @@ msgstr "Vaše relace Paradev v tomto prohlížeči vypršela. Přihlaste se znov
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Vaše relace Paradev v tomto prohlížeči vypršela. Pro pokračování se přihlaste znovu."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Maximální počet členů ve vašem tarifu: {limit}. Pro přidání dalších přejděte na Team."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Váš plán nezahrnuje cloudová prostředí."

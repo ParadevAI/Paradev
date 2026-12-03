@@ -1,7 +1,9 @@
 "use client";
 
+import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { authClient } from "@superset/auth/client";
+import { i18n } from "@superset/i18n";
 import {
 	formatCurrency,
 	formatDate,
@@ -9,6 +11,7 @@ import {
 } from "@superset/i18n/format";
 import {
 	familyForPlan,
+	finiteSeatLimit,
 	isPaymentFailingStatus,
 	offersYearlyDiscount,
 	PLAN_PRICE_CURRENCY,
@@ -29,6 +32,10 @@ import { CloudUsageCard } from "./components/CloudUsageCard";
 import { PlanChangeDialog } from "./components/PlanChangeDialog";
 import { useBillingActions } from "./hooks/useBillingActions";
 import { usePlanCatalog } from "./hooks/usePlanCatalog";
+
+const MEMBERS_UP_TO = msg({
+	message: "{count, plural, one {Up to # member} other {Up to # members}}",
+});
 
 interface BillingSettingsProps {
 	/**
@@ -340,6 +347,7 @@ export function BillingSettings({
 								const gbHours = family.advertisedGbHoursPerSeat
 									? formatNumber(family.advertisedGbHoursPerSeat)
 									: null;
+								const memberCap = finiteSeatLimit(family.maxSeats);
 								const isCurrent =
 									family.family === currentFamily?.family &&
 									(subscriptionInterval === null ||
@@ -367,6 +375,14 @@ export function BillingSettings({
 													<Trans>{price} per user/month</Trans>
 												)}
 											</div>
+											{memberCap !== null && (
+												<div className="text-sm text-muted-foreground">
+													{i18n._({
+														...MEMBERS_UP_TO,
+														values: { count: memberCap },
+													})}
+												</div>
+											)}
 										</div>
 										{isOwner && (
 											<Button

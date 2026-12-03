@@ -21640,6 +21640,9 @@ msgstr "이 경로는 디렉터리입니다"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "저장된 환경이 접근 권한이 있는 모든 사용자에게서 영구적으로 제거됩니다. 이 환경에서 이미 실행 중인 워크스페이스는 계속 사용할 수 있습니다."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "이 플랜은 멤버를 {limit}명까지 허용하지만 조직에는 멤버가 {members}명 있습니다. 멤버를 제거하거나 Team을 선택하세요."
+
 msgid "This port is still in use"
 msgstr "이 포트는 아직 사용 중입니다"
 
@@ -24101,6 +24104,9 @@ msgstr "조직에서 {plugin}을(를) 대신 설치하므로 제거할 수 없�
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "조직에서 이 플러그인을 대신 설치합니다. 비활성화할 수는 있지만 제거할 수는 없습니다."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "조직이 멤버를 {limit}명까지 허용하는 플랜으로 전환될 예정입니다. 더 추가하려면 현재 플랜을 유지하세요."
+
 msgid "Your organization reached its environment limit."
 msgstr "조직이 환경 한도에 도달했습니다."
 
@@ -24115,6 +24121,9 @@ msgstr "이 브라우저의 Paradev 세션이 만료되었습니다. 다시 로�
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "이 브라우저의 Paradev 세션이 만료되었습니다. 계속하려면 다시 로그인하세요."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "현재 플랜은 멤버를 {limit}명까지 허용합니다. 더 추가하려면 Team으로 업그레이드하세요."
 
 msgid "Your plan does not include cloud environments."
 msgstr "현재 플랜에는 클라우드 환경이 포함되어 있지 않습니다."

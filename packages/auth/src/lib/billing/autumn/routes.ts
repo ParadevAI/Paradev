@@ -48,7 +48,11 @@ import {
 	ROUTE_ROLES,
 	STRIPE_BILLED_ROUTES,
 } from "./routes-policy";
-import { planSeatRefusal } from "./seat-limit";
+import {
+	PLAN_SEAT_LIMIT_EXCEEDED,
+	planSeatRefusal,
+	seatRefusalError,
+} from "./seat-limit";
 import { yearlyChangeStart } from "./seat-policy";
 import { seatPurchase } from "./seats";
 
@@ -129,7 +133,9 @@ export async function refuseOversizedPlan(
 		),
 		memberCount,
 	);
-	if (refusal) throw new APIError("BAD_REQUEST", { message: refusal });
+	if (refusal) {
+		throw seatRefusalError("BAD_REQUEST", PLAN_SEAT_LIMIT_EXCEEDED, refusal);
+	}
 }
 
 async function subscribedPlanId(

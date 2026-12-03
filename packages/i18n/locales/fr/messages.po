@@ -21640,6 +21640,9 @@ msgstr "Ce chemin est un répertoire"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "L’environnement enregistré sera définitivement supprimé pour toutes les personnes qui y ont accès. Les espaces de travail déjà lancés à partir de celui-ci restent disponibles."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Ce forfait autorise jusqu'à {limit} membres et votre organisation en compte {members}. Retirez des membres ou choisissez Team."
+
 msgid "This port is still in use"
 msgstr "Ce port est toujours utilisé"
 
@@ -24101,6 +24104,9 @@ msgstr "Votre organisation installe {plugin} pour vous, il ne peut donc pas êtr
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Votre organisation installe ce plugin pour vous. Vous pouvez le désactiver, mais pas le supprimer."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Votre organisation passe à un forfait qui autorise jusqu'à {limit} membres. Conservez votre forfait actuel pour en ajouter d'autres."
+
 msgid "Your organization reached its environment limit."
 msgstr "Votre organisation a atteint sa limite d'environnements."
 
@@ -24115,6 +24121,9 @@ msgstr "Votre session Paradev dans ce navigateur a expiré. Reconnectez-vous pou
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Votre session Paradev dans ce navigateur a expiré. Reconnectez-vous pour continuer."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Votre forfait autorise jusqu'à {limit} membres. Passez à Team pour en ajouter d'autres."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Votre forfait n'inclut pas d'environnements cloud."

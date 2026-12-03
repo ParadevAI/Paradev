@@ -127,6 +127,19 @@ async function fetchBilling(
 	}
 }
 
+export function outageBilling(
+	lastKnown: OrganizationBilling | null,
+): OrganizationBilling {
+	if (!lastKnown) return FAIL_OPEN;
+	return {
+		...lastKnown,
+		gatedMachineSizes: [],
+		environmentLimit: null,
+		seatLimit: null,
+		scheduledSeatLimit: null,
+	};
+}
+
 export async function organizationBilling(
 	organizationId: string,
 ): Promise<OrganizationBilling> {
@@ -161,13 +174,7 @@ export async function organizationBilling(
 			`[billing/plan-state] Autumn unavailable for ${organizationId}; serving ${lastKnown ? "last known" : "fail-open"} state`,
 			error,
 		);
-		const fallback = lastKnown
-			? {
-					...lastKnown,
-					gatedMachineSizes: [],
-					environmentLimit: null,
-				}
-			: FAIL_OPEN;
+		const fallback = outageBilling(lastKnown);
 		memory.set(organizationId, {
 			value: fallback,
 			expiresAt: Date.now() + MEMORY_TTL_MS,

@@ -21640,6 +21640,9 @@ msgstr "Ta ścieżka jest katalogiem"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "Zapisane środowisko zostanie trwale usunięte dla wszystkich, którzy mają do niego dostęp. Obszary robocze już z niego uruchomione pozostaną dostępne."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Maksymalna liczba członków w tym planie: {limit}. Liczba członków Twojej organizacji: {members}. Usuń członków lub wybierz Team."
+
 msgid "This port is still in use"
 msgstr "Ten port jest nadal używany"
 
@@ -24101,6 +24104,9 @@ msgstr "Twoja organizacja instaluje dla Ciebie {plugin}, więc nie można go odi
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Twoja organizacja instaluje dla Ciebie tę wtyczkę. Możesz ją wyłączyć, ale nie usunąć."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Twoja organizacja przechodzi na plan z maksymalną liczbą członków: {limit}. Zachowaj obecny plan, aby dodać więcej."
+
 msgid "Your organization reached its environment limit."
 msgstr "Twoja organizacja osiągnęła limit środowisk."
 
@@ -24115,6 +24121,9 @@ msgstr "Twoja sesja Paradev w tej przeglądarce wygasła. Zaloguj się ponownie,
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Twoja sesja Paradev w tej przeglądarce wygasła. Zaloguj się ponownie, aby kontynuować."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Maksymalna liczba członków w Twoim planie: {limit}. Przejdź na Team, aby dodać więcej."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Twój plan nie obejmuje środowisk w chmurze."

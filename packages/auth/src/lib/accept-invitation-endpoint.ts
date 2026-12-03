@@ -29,7 +29,7 @@ function verificationMatchesInvitation({
 
 function getInvitationAcceptError(error: unknown) {
 	if (isAPIError(error) && error.body?.code === SEAT_LIMIT_REACHED) {
-		return { error: error.message, status: 409 };
+		return { error: error.message, status: 409, data: error.body.data };
 	}
 
 	if (!(error instanceof Error)) {
@@ -228,6 +228,7 @@ export const acceptInvitationEndpoint = {
 									ok: false as const,
 									error: acceptError.error,
 									status: acceptError.status,
+									data: acceptError.data,
 								};
 							}
 
@@ -248,7 +249,7 @@ export const acceptInvitationEndpoint = {
 
 				if (!acceptanceResult.ok) {
 					return ctx.json(
-						{ error: acceptanceResult.error },
+						{ error: acceptanceResult.error, data: acceptanceResult.data },
 						{ status: acceptanceResult.status },
 					);
 				}

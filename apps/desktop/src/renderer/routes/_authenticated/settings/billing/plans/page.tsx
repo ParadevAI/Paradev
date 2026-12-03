@@ -5,6 +5,7 @@ import { i18n } from "@superset/i18n";
 import { useFormat } from "@superset/i18n/react";
 import {
 	familyForPlan,
+	finiteSeatLimit,
 	gbHourPackPricePerGbHour,
 	offersYearlyDiscount,
 	PLAN_PRICE_CURRENCY,
@@ -77,6 +78,7 @@ type ComparisonRow = {
 	];
 	cloudGbHours?: boolean;
 	cloudPack?: boolean;
+	memberCap?: boolean;
 };
 
 type ComparisonSection = {
@@ -181,6 +183,7 @@ const COMPARISON_SECTIONS: ComparisonSection[] = [
 					message: "Team members",
 				}),
 				values: [VALUE_ONE, VALUE_UNLIMITED, VALUE_UNLIMITED],
+				memberCap: true,
 			},
 			{
 				label: msg({
@@ -438,6 +441,8 @@ function PlansPage() {
 		row: ComparisonRow,
 		plan: PlanCardData,
 	): ComparisonValue | string => {
+		const memberCap = finiteSeatLimit(plan.family?.maxSeats);
+		if (row.memberCap && memberCap !== null) return formatNumber(memberCap);
 		if (row.cloudGbHours && plan.family) {
 			const gbHours = plan.family.advertisedGbHoursPerSeat;
 			return gbHours ? formatNumber(gbHours) : null;

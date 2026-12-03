@@ -2,7 +2,7 @@
 
 import { useLingui } from "@lingui/react/macro";
 import { authClient } from "@superset/auth/client";
-import { rawErrorMessage } from "@superset/i18n/errors";
+import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
 import type { PlanTier } from "@superset/shared/billing";
 import { toast } from "@superset/ui/sonner";
 import { useMutation } from "@tanstack/react-query";
@@ -86,7 +86,12 @@ export function useBillingActions({
 			status,
 			error: rawErrorMessage(error),
 		});
-		toast.error(t({ message: "Could not start checkout. Please try again." }));
+		toast.error(
+			errorMessage(
+				error,
+				t({ message: "Could not start checkout. Please try again." }),
+			),
+		);
 	};
 
 	const attachConfirmed = async (options: UpgradeOptions) => {
