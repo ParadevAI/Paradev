@@ -10691,6 +10691,9 @@ msgstr "Plana dahil"
 msgid "Includes the Paradev-specific box variant"
 msgstr "Paradev'e özgü kutu varyantını içerir"
 
+msgid "including thread replies"
+msgstr "ileti dizisi yanıtları dahil"
+
 msgid "Incognito Operator"
 msgstr "Gizli Operatör"
 
@@ -22032,6 +22035,9 @@ msgstr "En çok kullanılan modeller"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "En üst katman. Geçilecek başka bir şey kalmadı."
+
+msgid "top-level only"
+msgstr "yalnızca üst düzey"
 
 msgid "Top-up amount"
 msgstr "Yükleme miktarı"

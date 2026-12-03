@@ -10691,6 +10691,9 @@ msgstr "Đã gồm trong gói"
 msgid "Includes the Paradev-specific box variant"
 msgstr "Bao gồm biến thể box riêng của Paradev"
 
+msgid "including thread replies"
+msgstr "bao gồm trả lời trong chuỗi"
+
 msgid "Incognito Operator"
 msgstr "Vận hành viên ẩn danh"
 
@@ -22032,6 +22035,9 @@ msgstr "Mô hình hàng đầu"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "Hạng cao nhất. Không còn gì để vượt qua."
+
+msgid "top-level only"
+msgstr "chỉ cấp cao nhất"
 
 msgid "Top-up amount"
 msgstr "Số lượng nạp"

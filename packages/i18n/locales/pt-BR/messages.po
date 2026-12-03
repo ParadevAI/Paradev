@@ -10691,6 +10691,9 @@ msgstr "Incluído no plano"
 msgid "Includes the Paradev-specific box variant"
 msgstr "Inclui a variante box específica do Paradev"
 
+msgid "including thread replies"
+msgstr "incluindo respostas em threads"
+
 msgid "Incognito Operator"
 msgstr "Operador Incógnito"
 
@@ -22032,6 +22035,9 @@ msgstr "Principais modelos"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "Nível máximo. Não sobrou nada a alcançar."
+
+msgid "top-level only"
+msgstr "apenas nível superior"
 
 msgid "Top-up amount"
 msgstr "Quantidade de recarga"

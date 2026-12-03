@@ -59,8 +59,8 @@ export const SLACK_SENTENCES: Record<SlackTriggerEvent, SentencePart[]> = {
 };
 
 export const THREAD_REPLY_OPTIONS = [
-	{ value: "top", label: "top-level only" },
-	{ value: "replies", label: "including thread replies" },
+	{ value: "top", label: msg({ message: "top-level only" }) },
+	{ value: "replies", label: msg({ message: "including thread replies" }) },
 ] as const;
 
 export const SLACK_MENU: TriggerMenuEntry<SlackConfig>[] = [

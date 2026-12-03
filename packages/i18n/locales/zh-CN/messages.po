@@ -10691,6 +10691,9 @@ msgstr "套餐包含"
 msgid "Includes the Paradev-specific box variant"
 msgstr "包含Paradev特有的box变体"
 
+msgid "including thread replies"
+msgstr "包括话题回复"
+
 msgid "Incognito Operator"
 msgstr "隐身操作员"
 
@@ -22032,6 +22035,9 @@ msgstr "模型排行"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "最高等级。没有更多可以达成的了。"
+
+msgid "top-level only"
+msgstr "仅顶层消息"
 
 msgid "Top-up amount"
 msgstr "充值数量"

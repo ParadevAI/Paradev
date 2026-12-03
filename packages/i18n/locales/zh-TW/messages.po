@@ -10691,6 +10691,9 @@ msgstr "方案包含"
 msgid "Includes the Paradev-specific box variant"
 msgstr "包含Paradev特有的box變體"
 
+msgid "including thread replies"
+msgstr "包括討論串回覆"
+
 msgid "Incognito Operator"
 msgstr "隱身操作員"
 
@@ -22032,6 +22035,9 @@ msgstr "模型排行"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "最高等級。沒有更多可以達成的了。"
+
+msgid "top-level only"
+msgstr "僅頂層訊息"
 
 msgid "Top-up amount"
 msgstr "加值數量"

@@ -1,3 +1,4 @@
+import { i18n } from "@superset/i18n";
 import { FaSlack } from "react-icons/fa";
 import { ScopeChip } from "../../TriggerSentence/components/ScopeChip";
 import { SelectChip } from "../../TriggerSentence/components/SelectChip";
@@ -117,7 +118,10 @@ function renderSlot(
 					key={index}
 					value={config.includeThreadReplies ? "replies" : "top"}
 					onChange={(v) => set({ includeThreadReplies: v === "replies" })}
-					options={THREAD_REPLY_OPTIONS}
+					options={THREAD_REPLY_OPTIONS.map((option) => ({
+						value: option.value,
+						label: i18n._(option.label),
+					}))}
 					disabled={disabled}
 				/>
 			);
