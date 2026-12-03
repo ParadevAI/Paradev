@@ -16,7 +16,7 @@ export function register(server: McpServer): void {
 			openWorldHint: true,
 		},
 		description:
-			"Send text to a terminal ALREADY running in a workspace — e.g. a follow-up prompt to a claude/codex agent — instead of spawning a new session. Targets the terminal by id (the value agents_create returned as `sessionId`, or terminals_create returned as `terminalId`). Use agents_create only to START an agent; use this for every message after. Multi-line text is delivered as a single paste, not separate submits.",
+			"Send text to a terminal that is already running in a workspace, e.g. a follow-up prompt to a claude/codex agent. Targets the terminal by id (the value agents_create returned as `sessionId`, or terminals_create returned as `terminalId`). agents_create starts a new agent; this tool sends text to one that is running. Multi-line text is delivered as a single paste, not separate submits.",
 		inputSchema: {
 			...workspaceLocationInput,
 			workspaceId: z

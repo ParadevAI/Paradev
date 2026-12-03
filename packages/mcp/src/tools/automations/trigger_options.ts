@@ -23,7 +23,7 @@ export function register(server: McpServer): void {
 			openWorldHint: true,
 		},
 		description:
-			"List the values an event trigger can filter on for one connected provider — Slack channels, GitHub repositories, Linear teams and projects, Sentry projects, Notion data sources, Gmail labels and people. Call this before writing a {mode:'list', ids:[...]} scope in automations_create or automations_update: those ids are provider ids, and a name will not match. Each list comes back keyed by name, and a list is empty both when the organization has not connected that provider and when the lookup failed (a revoked token, or the provider being down) — so treat empty as unknown and ask the user to check the connection rather than reporting it as not connected.",
+			"List the values an event trigger can filter on for one connected provider — Slack channels, GitHub repositories, Linear teams and projects, Sentry projects, Notion data sources, Gmail labels and people. A {mode:'list', ids:[...]} scope in automations_create or automations_update takes the provider ids this returns; a name will not match. Each list comes back keyed by name. A list is empty both when the organization has not connected that provider and when the lookup failed (a revoked token, or the provider being down), so an empty list does not show that the provider is not connected.",
 		inputSchema: {
 			group: z
 				.enum(OPTION_GROUPS)

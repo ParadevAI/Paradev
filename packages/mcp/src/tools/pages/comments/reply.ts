@@ -13,7 +13,7 @@ export function register(server: McpServer): void {
 			openWorldHint: false,
 		},
 		description:
-			"Post a reply into an existing comment thread on a published page. Answer only the threads you were asked to address, and say what you actually changed — the reply is what the person who left the comment reads next. Reply before calling pages_comments_resolve, so closing the thread is not silent.",
+			"Post a reply into an existing comment thread on a published page. The reply is what the person who left the comment reads next. Resolving a thread with pages_comments_resolve posts no message of its own.",
 		inputSchema: {
 			threadId: z
 				.string()

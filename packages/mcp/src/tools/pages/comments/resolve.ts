@@ -14,7 +14,7 @@ export function register(server: McpServer): void {
 			idempotentHint: true,
 		},
 		description:
-			"Mark a comment thread on a published page resolved, or reopen one. Call pages_comments_reply first so the thread records what changed before it closes. Anyone who can read the page may resolve a thread — that is a statement about the page, not about the comment.",
+			"Mark a comment thread on a published page resolved, or reopen one. Resolving posts no message; a reply comes from pages_comments_reply. Anyone who can read the page may resolve a thread — that is a statement about the page, not about the comment.",
 		inputSchema: {
 			threadId: z
 				.string()
