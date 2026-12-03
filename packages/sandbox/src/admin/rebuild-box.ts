@@ -52,8 +52,8 @@ const BACKUP_KIND = "rebuild-backup";
 /** Not "workspace" until the swap, so the meter's adoption (2 h look-back) never bills our own sessions on it. */
 const NEW_KIND = "rebuild-new";
 const ADOPT_LOOKBACK_MS = 2 * 60 * 60 * 1000;
-/** Live mounts on every box; their contents are never on the root disk. */
-const MOUNT_POINTS = ["/proc", "/sys", "/dev", "/run"];
+/** Live mounts on every box; their contents are never on the root disk. /run is on the root disk. */
+const MOUNT_POINTS = ["/proc", "/sys", "/dev"];
 /** Written by Vercel into every session and not writable by us; the copy keeps the new session's. */
 const PLATFORM_FILES = ["/usr/local/share/ca-certificates/vercel-proxy-ca.crt", "/etc/pki/ca-trust/source/anchors/vercel-proxy-ca.pem"];
 const KEEP_DAYS = 7;
