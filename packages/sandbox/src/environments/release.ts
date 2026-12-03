@@ -55,6 +55,7 @@ import {
 	SANDBOX_REGION_IDS,
 } from "@superset/shared/sandbox/regions";
 import { Sandbox } from "@vercel/sandbox";
+import { sameRepository } from "./utils/sameRepository";
 
 // The provisioning code imports the API env schema; an operator running this
 // should not need every API secret to exist locally.
@@ -345,8 +346,18 @@ for (const line of setup.logs
 if (setup.code !== 0)
 	fail(`setup hook exited ${setup.code}; ${golden} left for inspection`);
 
-const checks: Array<[label: string, command: string, expect: RegExp]> = [
-	["repo", `git -C ${REPO_DIR} remote get-url origin`, /paradevai\/paradev/],
+const checks: Array<
+	[
+		label: string,
+		command: string,
+		expect: RegExp | ((output: string) => boolean),
+	]
+> = [
+	[
+		"repo",
+		`git -C ${REPO_DIR} remote get-url origin`,
+		(origin) => sameRepository(origin, REPO_URL),
+	],
 	["dependencies", `test -d ${REPO_DIR}/node_modules && echo ok`, /ok/],
 	[
 		"turbo",
@@ -375,7 +386,7 @@ const checks: Array<[label: string, command: string, expect: RegExp]> = [
 let failed = 0;
 for (const [label, command, expect] of checks) {
 	const { logs } = await run(goldenBox, command);
-	const ok = expect.test(logs);
+	const ok = expect instanceof RegExp ? expect.test(logs) : expect(logs);
 	log(
 		`${ok ? "ok  " : "FAIL"} ${label}: ${logs.trim().split("\n").pop() ?? "(no output)"}`,
 	);
