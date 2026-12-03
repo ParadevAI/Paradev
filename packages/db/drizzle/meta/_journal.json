@@ -1492,6 +1492,13 @@
       "when": 1796418797654,
       "tag": "0212_drop_environment_build_image_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 213,
+      "version": "7",
+      "when": 1796420390408,
+      "tag": "0213_environment_builds_provider_sandbox_id",
+      "breakpoints": true
     }
   ]
 }

@@ -13,7 +13,7 @@ import { buildBoxNameFor } from "../src/lib/sandbox/environment-build/environmen
  * Writes the tags the product gives a new sandbox onto the ones made before
  * it: every cloud workspace's box, every box an environment build ran in or
  * kept as a golden, and every environment's current golden. Fills
- * `environment_builds.sandbox_name` on builds that started before the column.
+ * `environment_builds.provider_sandbox_id` on builds that started before the column.
  * Lists the sandboxes no row accounts for at the end.
  *
  * Reports what it would do unless `--apply` is passed. Safe to run again.
@@ -68,7 +68,7 @@ const buildRows = await db
 		trigger: environmentBuilds.trigger,
 		kind: environmentBuilds.kind,
 		goldenRef: environmentBuilds.goldenRef,
-		sandboxName: environmentBuilds.sandboxName,
+		providerSandboxId: environmentBuilds.providerSandboxId,
 		goldenDeletedAt: environmentBuilds.goldenDeletedAt,
 	})
 	.from(environmentBuilds);
@@ -76,7 +76,7 @@ const buildRows = await db
 /** A build's own box; a `promote` row records a golden saved from a workspace, not a box it made. */
 function boxOf(build: (typeof buildRows)[number]): string | null {
 	if (build.trigger === "promote") return null;
-	if (build.sandboxName) return build.sandboxName;
+	if (build.providerSandboxId) return build.providerSandboxId;
 	if (build.goldenRef) return build.goldenRef;
 	return build.trigger === "release" ? null : buildBoxNameFor(build);
 }
@@ -178,16 +178,18 @@ for (const [name, tags] of targets) {
 
 for (const build of buildRows) {
 	const box = boxOf(build);
-	if (build.sandboxName || !box) continue;
-	console.log(`sandbox_name ${build.id} (${build.trigger}): null -> ${box}`);
+	if (build.providerSandboxId || !box) continue;
+	console.log(
+		`provider_sandbox_id ${build.id} (${build.trigger}): null -> ${box}`,
+	);
 	if (apply) {
 		await db
 			.update(environmentBuilds)
-			.set({ sandboxName: box })
+			.set({ providerSandboxId: box })
 			.where(
 				and(
 					eq(environmentBuilds.id, build.id),
-					isNull(environmentBuilds.sandboxName),
+					isNull(environmentBuilds.providerSandboxId),
 				),
 			);
 	}
@@ -202,7 +204,7 @@ console.log(
 	`${apply ? "tagged" : "to tag"}: ${counts.tagged}, already tagged: ${counts.alreadyTagged}, row without a sandbox: ${counts.gone}`,
 );
 console.log(
-	`${apply ? "named" : "to name"} (environment_builds.sandbox_name): ${counts.named}`,
+	`${apply ? "named" : "to name"} (environment_builds.provider_sandbox_id): ${counts.named}`,
 );
 console.log(`sandboxes no row accounts for: ${unaccounted.length}`);
 for (const line of unaccounted) console.log(`  ${line}`);

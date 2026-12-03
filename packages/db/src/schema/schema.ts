@@ -1066,8 +1066,8 @@ export const environmentBuilds = pgTable(
 		primaryRepositoryId: uuid("primary_repository_id"),
 		commitSha: text("commit_sha"),
 		goldenRef: text("golden_ref"),
-		/** The box the build ran in, set before it is created; a restarted build names its last box. */
-		sandboxName: text("sandbox_name"),
+		/** Vercel's name for the box the build ran in, set before it is created; a restarted build names its last box. */
+		providerSandboxId: text("provider_sandbox_id"),
 		goldenDeletedAt: timestamp("golden_deleted_at", { withTimezone: true }),
 		templateDrive: text("template_drive"),
 		templateDeletedAt: timestamp("template_deleted_at", { withTimezone: true }),
