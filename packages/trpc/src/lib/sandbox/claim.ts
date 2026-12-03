@@ -94,8 +94,6 @@ export async function buildSandboxClaim(args: {
 			: false,
 	]);
 	if (!environment) throw new Error("Environment not found");
-	// A drive on the row is the one fact behind the layout: the drive mount, the
-	// identity that sends home files to it, and a box from the current release.
 	const workspaceDrive = args.row.workspaceDrive;
 	const source = workspaceDrive
 		? {

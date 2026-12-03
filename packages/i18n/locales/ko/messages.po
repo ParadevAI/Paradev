@@ -21787,6 +21787,9 @@ msgstr "스테이징된 변경 사항을 모두 스테이징 해제하고 되돌
 msgid "This workspace"
 msgstr "이 워크스페이스"
 
+msgid "This workspace cannot become an environment yet"
+msgstr "이 워크스페이스는 아직 환경으로 만들 수 없습니다"
+
 msgid "This workspace has no project to branch from"
 msgstr "이 워크스페이스에는 분기할 프로젝트가 없습니다"
 

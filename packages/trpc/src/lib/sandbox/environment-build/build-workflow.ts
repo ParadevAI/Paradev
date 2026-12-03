@@ -31,7 +31,9 @@ export type BuildOutcome = "succeeded" | "failed" | "skipped";
  * or checks it. A failure leaves the current golden in place; a success
  * deletes the goldens past `KEPT_GOLDENS`, last. A fork whose
  * disk holds agent CLIs is rebuilt from the image. Under the overlay flag a
- * template drive is built first; if it fails, only the template is dropped.
+ * template drive is built beside the golden; if it fails, only the template
+ * is dropped. The build is activated only after both end, so a template is
+ * never current before it is sealed.
  */
 export async function environmentBuildWorkflow(
 	buildId: string,
@@ -77,23 +79,27 @@ export async function environmentBuildWorkflow(
 		}
 	}
 
+	async function buildTemplate(): Promise<void> {
+		try {
+			if (!(await createTemplateBox(buildId))) return;
+			await enterLayout(buildId);
+			await checkoutAndInstall(true);
+			await sealBuildTemplate(buildId);
+			await stopBox(buildId, true);
+			await waitFor(() => templateDetached(buildId));
+		} catch (error) {
+			await dropTemplate(
+				buildId,
+				FatalError.is(error) ? error.message : String(error),
+			).catch(() => {});
+		}
+	}
+
+	let template: Promise<void> = Promise.resolve();
 	try {
 		const sourceRef = await beginBuild(buildId);
 		if (sourceRef === null) return "skipped";
-		if (await createTemplateBox(buildId)) {
-			try {
-				await enterLayout(buildId);
-				await checkoutAndInstall(true);
-				await sealBuildTemplate(buildId);
-				await stopBox(buildId, true);
-				await waitFor(() => templateDetached(buildId));
-			} catch (error) {
-				await dropTemplate(
-					buildId,
-					FatalError.is(error) ? error.message : String(error),
-				);
-			}
-		}
+		template = buildTemplate();
 		if ((await createBox(buildId, sourceRef, true)) === "root-disk-agents") {
 			await makeFresh(buildId);
 			await deleteFork(buildId);
@@ -103,10 +109,12 @@ export async function environmentBuildWorkflow(
 		const previousSnapshot = await boxSnapshotId(buildId);
 		await stopBox(buildId);
 		await waitFor(() => snapshotTaken(buildId, previousSnapshot));
+		await template;
 		if (!(await activateBuild(buildId, sourceRef))) {
 			throw new FatalError(BUILD_ERRORS.environmentChanged);
 		}
 	} catch (error) {
+		await template;
 		await failBuildAndCleanUp(
 			buildId,
 			FatalError.is(error) ? error.message : BUILD_ERRORS.stoppedUnexpectedly,

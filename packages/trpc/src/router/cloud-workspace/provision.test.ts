@@ -19,6 +19,7 @@ let claimError: unknown;
 let overlayRoot = false;
 let template: string | null = null;
 const forks: string[] = [];
+let forkError: Error | null = null;
 stub(environmentBuild, { currentTemplate: async () => template });
 const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
 stub(featureFlags, { organizationFlagEnabled: async () => overlayRoot });
@@ -45,6 +46,7 @@ stub(sandbox, {
 		return { sessionId: null };
 	},
 	forkWorkspaceDrive: async (from: string, name: string) => {
+		if (forkError) throw forkError;
 		forks.push(`${from}->${name}`);
 	},
 });
@@ -102,6 +104,20 @@ describe("a provision under the sandbox-overlay-root flag", () => {
 			expect(sets).not.toContainEqual({ workspaceDrive: "drive-ws-box" });
 			expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
 		}
+		overlayRoot = false;
+		template = null;
+	});
+
+	test("a fork that fails fails the row and builds no claim, so no box mounts a drive that is not a fork", async () => {
+		overlayRoot = true;
+		template = "tpl-1";
+		forkError = new Error("no template to fork drive-ws-box from");
+		const claims = claimedRows.length;
+		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
+			"failed",
+		);
+		expect(claimedRows).toHaveLength(claims);
+		forkError = null;
 		overlayRoot = false;
 		template = null;
 	});

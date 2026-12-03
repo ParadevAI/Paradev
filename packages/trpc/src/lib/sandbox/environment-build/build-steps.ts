@@ -200,7 +200,7 @@ export async function readCommand(
 		name: await runningBoxName(buildId, template),
 		key,
 	});
-	if (key === "checkout" && state.exitCode === 0) {
+	if (!template && key === "checkout" && state.exitCode === 0) {
 		const commitSha = state.tail.split("\n").at(-1) ?? "";
 		if (/^[0-9a-f]{40}$/.test(commitSha)) {
 			await recordBuildCommit(buildId, commitSha);
@@ -300,10 +300,10 @@ export async function dropTemplate(
 }
 
 async function deleteTemplate(buildId: string): Promise<void> {
-	await deleteSandbox(templateBoxName(buildId), { madeByCaller: true });
 	const templateDrive = (await loadBuild(buildId))?.build.templateDrive;
+	if (templateDrive) await markTemplateDeleted(buildId);
+	await deleteSandbox(templateBoxName(buildId), { madeByCaller: true });
 	if (!templateDrive) return;
-	await markTemplateDeleted(buildId);
 	try {
 		await waitForDriveDetached(templateDrive);
 	} catch (error) {

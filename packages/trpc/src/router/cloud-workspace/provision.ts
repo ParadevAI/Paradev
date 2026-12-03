@@ -110,7 +110,8 @@ export async function provisionCloudWorkspace(
  * so turning the flag off never strands a workspace. The drive is a fork of
  * the environment's current template; with none, the workspace starts as
  * today. The name is on the row before the fork exists, so the cleanup job
- * never takes it for a leftover.
+ * never takes it for a leftover. The row comes back with the drive only once
+ * the fork exists.
  */
 async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	row: T,
@@ -119,21 +120,20 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 		return row;
 	}
 	const template = await currentTemplate(row.environmentId);
-	if (row.workspaceDrive) {
-		if (template) await forkWorkspaceDrive(template, row.workspaceDrive);
-		return row;
+	if (!row.workspaceDrive && !template) return row;
+	const workspaceDrive =
+		row.workspaceDrive ?? sandboxWorkspaceDrive(row.providerSandboxId);
+	if (!row.workspaceDrive) {
+		await db
+			.update(cloudWorkspaces)
+			.set({ workspaceDrive })
+			.where(
+				and(
+					eq(cloudWorkspaces.id, row.id),
+					isNull(cloudWorkspaces.workspaceDrive),
+				),
+			);
 	}
-	if (!template) return row;
-	const workspaceDrive = sandboxWorkspaceDrive(row.providerSandboxId);
-	await db
-		.update(cloudWorkspaces)
-		.set({ workspaceDrive })
-		.where(
-			and(
-				eq(cloudWorkspaces.id, row.id),
-				isNull(cloudWorkspaces.workspaceDrive),
-			),
-		);
 	await forkWorkspaceDrive(template, workspaceDrive);
 	return { ...row, workspaceDrive };
 }
@@ -147,7 +147,7 @@ async function provision(
 	});
 	if (!found) return "skipped";
 	if (found.status !== "provisioning") return "skipped";
-	const row = await withDrive(found);
+	let row = found;
 
 	const providerSandboxId = row.providerSandboxId;
 	const naming =
@@ -165,6 +165,7 @@ async function provision(
 				);
 	let bootId: string | null = null;
 	try {
+		row = await withDrive(found);
 		const { claim, environment, agentCredentialDigest, rulesExpireAt } =
 			await Sentry.startSpan({ name: "claim", op: "sandbox" }, () =>
 				buildSandboxClaim({ row, launch: input.launch, withRepoHooks: true }),

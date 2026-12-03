@@ -173,7 +173,11 @@ async function addressSandbox(
 				: await wakeCloudWorkspace(row);
 		return { ...woken, running: true };
 	} catch (error) {
-		if (error instanceof CloudWorkspaceNotStartedError) {
+		if (
+			error instanceof CloudWorkspaceNotStartedError ||
+			// A drive-layout row's next wake makes its box again.
+			(row.workspaceDrive && error instanceof SandboxUnavailableError)
+		) {
 			throw userError({
 				code: "TIMEOUT",
 				message: error.message,
@@ -745,7 +749,10 @@ export const cloudWorkspaceRouter = {
 			const restarted = box.running;
 			if (restarted) {
 				await addressSandbox(resized, "restart");
-				box = await addressSandbox(resized, "address");
+				box = await addressSandbox(
+					await loadReadyWorkspace(ctx, input.id),
+					"address",
+				);
 			}
 			return {
 				id: row.id,
@@ -765,7 +772,9 @@ export const cloudWorkspaceRouter = {
 			const row = await loadReadyWorkspace(ctx, input.id);
 			const { running } = await addressSandbox(row, "address");
 			if (running) {
-				const stopped = await stopAndSnapshot(row.providerSandboxId);
+				const stopped = await stopAndSnapshot(row.providerSandboxId, {
+					waitForSnapshot: !row.workspaceDrive,
+				});
 				await recordBoxStopped(
 					{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
 					{

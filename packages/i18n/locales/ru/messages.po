@@ -21787,6 +21787,9 @@ msgstr "Это снимет индексацию и откатит все про
 msgid "This workspace"
 msgstr "Эта рабочая область"
 
+msgid "This workspace cannot become an environment yet"
+msgstr "Эту рабочую область пока нельзя сделать окружением"
+
 msgid "This workspace has no project to branch from"
 msgstr "В этом рабочем пространстве нет проекта для ответвления"
 

@@ -161,7 +161,6 @@ type NonResumingSandbox = Pick<
 	| "stop"
 	| "delete"
 	| "listSessions"
-	| "persistent"
 >;
 
 /** A handle whose calls resume a stopped session: for a wake or a create only. */
@@ -288,7 +287,7 @@ async function ensureWorkspaceDrive(
 
 /** A drive already there is a re-delivered provision's own fork. */
 export async function forkWorkspaceDrive(
-	template: string,
+	template: string | null,
 	workspaceDrive: string,
 ): Promise<void> {
 	const found = await Drive.get({ ...credentials(), name: workspaceDrive })
@@ -298,6 +297,7 @@ export async function forkWorkspaceDrive(
 			throw error;
 		});
 	if (found) return;
+	if (!template) throw new Error(`no template to fork ${workspaceDrive} from`);
 	const source = await Drive.get({ ...credentials(), name: template });
 	await source.fork({ name: workspaceDrive });
 }
@@ -310,20 +310,6 @@ export class DriveStillAttachedError extends Error {
 		super(`drive ${workspaceDrive} is still attached to ${sandboxName}`);
 		this.name = "DriveStillAttachedError";
 	}
-}
-
-/**
- * A box that crashed holds its drive for minutes; only a stop lets go. A
- * holder other than `previousBox` is a wake racing this one, and is left be.
- */
-async function freeDrive(
-	workspaceDrive: string,
-	previousBox: string,
-	clock: WakeClock,
-): Promise<void> {
-	const drive = await Drive.get({ ...credentials(), name: workspaceDrive });
-	if (drive.currentSandboxName === previousBox) await stopSandbox(previousBox);
-	await waitForDriveDetached(workspaceDrive, clock);
 }
 
 /** A session that stops keeps its drive attached while it flushes; a mount taken meanwhile reads a torn filesystem. */
@@ -469,9 +455,6 @@ export async function provisionSandbox(args: {
 		keepLastSnapshots: { count: 1 },
 		tags: sandboxTags(kind, args.claim.identity),
 	};
-	if (workspaceDrive) {
-		await ensureWorkspaceDrive(workspaceDrive, args.environment.region);
-	}
 	const mounts = {
 		...agentsMount(await agentToolsDrive(args.claim, args.environment.region)),
 		...(workspaceDrive ? workspaceDriveMount(workspaceDrive) : {}),
@@ -626,6 +609,46 @@ export async function settleSandbox(args: {
 		args.claim.managedEnv,
 	);
 	return answer;
+}
+
+/**
+ * A new box on the claim's drive, made by name so a retried wake finds its
+ * own. Any other holder of the drive is a box the row no longer names: a
+ * crashed one holds its drive until it is stopped.
+ */
+export async function provisionOnDrive(args: {
+	name: string;
+	environment: SandboxEnvironment;
+	claim: SandboxClaim & { workspaceDrive: string };
+	clock?: WakeClock;
+}): Promise<{
+	hostTarget: string;
+	answer: HostAnswer;
+	expiresAt: Date | null;
+	sessionId: string | null;
+}> {
+	const drive = await Drive.get({
+		...credentials(),
+		name: args.claim.workspaceDrive,
+	});
+	const holder = drive.currentSandboxName;
+	if (holder && holder !== args.name) {
+		await stopSandbox(holder);
+		await waitForDriveDetached(args.claim.workspaceDrive, args.clock).catch(
+			(error) => {
+				throw error instanceof DriveStillAttachedError
+					? new CloudWorkspaceNotStartedError(error)
+					: error;
+			},
+		);
+	}
+	const box = await provisionSandbox(args);
+	const answer = await settleSandbox({
+		providerSandboxId: args.name,
+		hostTarget: box.hostTarget,
+		claim: args.claim,
+	});
+	return { ...box, answer };
 }
 
 /**
@@ -784,13 +807,6 @@ async function recordSnapshot(snapshotId: string | undefined): Promise<void> {
 export async function wakeSandbox(args: {
 	providerSandboxId: string;
 	claim: SandboxClaim;
-	/** A box that is stopped or not serving is not resumed: this box replaces it, on the release image and the claim's drive. */
-	replacement?: {
-		name: string;
-		environment: SandboxEnvironment;
-		/** Before host-service answers: a row left on the old box would wait on a drive the new one holds. */
-		created: () => Promise<void>;
-	};
 	/** A stopped box is left stopped, and the wake answers null. */
 	onlyIfRunning?: boolean;
 	/**
@@ -805,7 +821,6 @@ export async function wakeSandbox(args: {
 	}) => Promise<void>;
 	clock?: WakeClock;
 }): Promise<{
-	providerSandboxId: string;
 	hostTarget: string;
 	/** The session was stopped, so every process on the box started from this claim. */
 	booted: boolean;
@@ -833,70 +848,6 @@ export async function wakeSandbox(args: {
 		wasRunning = sandbox.status === "running";
 		if (args.onlyIfRunning && !wasRunning) return null;
 		let vcpus = sandbox.vcpus ?? args.claim.vcpus;
-		const settle = (target: string) =>
-			Sentry.startSpan({ name: "settle", op: "sandbox" }, async () => {
-				const ready = await waitForHostService(
-					target,
-					startedAt + WAKE_READY_DEADLINE_MS,
-					clock,
-				);
-				if (!ready) {
-					Sentry.captureMessage("cloud workspace wake missed its deadline", {
-						level: "error",
-						tags: {
-							"sandbox.box": args.providerSandboxId,
-							"sandbox.region": sandbox.region,
-							"sandbox.vcpus": String(vcpus),
-						},
-						extra: { elapsedMs: clock.now() - startedAt },
-					});
-					throw new CloudWorkspaceNotStartedError();
-				}
-				await pushManagedEnv(
-					target,
-					args.claim.hostSecret,
-					args.claim.managedEnv,
-				);
-				return ready;
-			});
-		// A box that is already serving needs neither a fresh identity file nor
-		// another boot. The policy still goes out: a credential may have aged.
-		const serving =
-			wasRunning &&
-			(await providerStep("check host", () =>
-				hostServiceAnswers(
-					hostTarget,
-					probeSignal(startedAt + WAKE_READY_DEADLINE_MS, clock),
-				),
-			));
-		const workspaceDrive = args.claim.workspaceDrive;
-		// A crashed box reads running but answers every command with a 500.
-		if (!serving && args.replacement && workspaceDrive) {
-			await providerStep("free drive", () =>
-				freeDrive(workspaceDrive, args.providerSandboxId, clock),
-			).catch((error) => {
-				throw error instanceof DriveStillAttachedError
-					? new CloudWorkspaceNotStartedError(error)
-					: error;
-			});
-			vcpus = args.claim.vcpus;
-			await args.beforeResume?.({
-				memoryMb: vcpus * MEMORY_MB_PER_VCPU,
-				vcpus,
-			});
-			const box = await provisionSandbox({
-				name: args.replacement.name,
-				environment: args.replacement.environment,
-				claim: args.claim,
-			});
-			await args.replacement.created();
-			return {
-				...box,
-				booted: true,
-				rebooted: true,
-				answer: await settle(box.hostTarget),
-			};
-		}
 		if (!wasRunning && vcpus !== args.claim.vcpus) {
 			await Sentry.startSpan({ name: "resize", op: "sandbox.provider" }, () =>
 				sandbox
@@ -948,6 +899,16 @@ export async function wakeSandbox(args: {
 				).catch(() => {});
 			}
 		}
+		// A box that is already serving needs neither a fresh identity file nor
+		// another boot. The policy still goes out: a credential may have aged.
+		const serving =
+			wasRunning &&
+			(await providerStep("check host", () =>
+				hostServiceAnswers(
+					hostTarget,
+					probeSignal(startedAt + WAKE_READY_DEADLINE_MS, clock),
+				),
+			));
 		await Sentry.startSpan(
 			{ name: "apply claim", op: "sandbox.provider" },
 			() =>
@@ -979,14 +940,40 @@ export async function wakeSandbox(args: {
 				},
 			});
 		}
-		const answer = await settle(hostTarget);
+		const answer = await Sentry.startSpan(
+			{ name: "settle", op: "sandbox" },
+			async () => {
+				const ready = await waitForHostService(
+					hostTarget,
+					startedAt + WAKE_READY_DEADLINE_MS,
+					clock,
+				);
+				if (!ready) {
+					Sentry.captureMessage("cloud workspace wake missed its deadline", {
+						level: "error",
+						tags: {
+							"sandbox.box": args.providerSandboxId,
+							"sandbox.region": sandbox.region,
+							"sandbox.vcpus": String(vcpus),
+						},
+						extra: { elapsedMs: clock.now() - startedAt },
+					});
+					throw new CloudWorkspaceNotStartedError();
+				}
+				await pushManagedEnv(
+					hostTarget,
+					args.claim.hostSecret,
+					args.claim.managedEnv,
+				);
+				return ready;
+			},
+		);
 		await snapshot;
 		Sentry.getActiveSpan()?.setAttribute(
 			"sandbox.session_id",
 			sessionIdOf(sandbox) ?? "",
 		);
 		return {
-			providerSandboxId: args.providerSandboxId,
 			hostTarget,
 			booted: !wasRunning,
 			rebooted: !serving,
@@ -1040,13 +1027,14 @@ export async function stripWorkspaceIdentity(sandbox: Sandbox): Promise<void> {
 /** Returns the session it stopped. */
 export async function stopAndSnapshot(
 	name: string,
+	{ waitForSnapshot = true }: { waitForSnapshot?: boolean } = {},
 ): Promise<{ sessionId: string | null }> {
 	const sandbox = await getSandbox(name);
 	if (!sandbox) throw new SandboxUnavailableError(name);
 	const before = sandbox.currentSnapshotId;
 	const sessionId = sessionIdOf(sandbox);
 	await sandbox.stop();
-	if (sandbox.persistent) await waitForStopSnapshot(name, before);
+	if (waitForSnapshot) await waitForStopSnapshot(name, before);
 	return { sessionId };
 }
 

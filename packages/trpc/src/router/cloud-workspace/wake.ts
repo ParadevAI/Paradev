@@ -7,7 +7,7 @@ import {
 	CLOUD_WORKSPACE_WAKE_TRANSACTION,
 } from "@superset/shared/constants";
 import { waitUntil } from "@vercel/functions";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import {
 	type ControlScope,
 	controlTags,
@@ -18,8 +18,11 @@ import {
 	bootBeganSince,
 	bootPhases,
 	buildSandboxClaim,
+	CloudWorkspaceNotStartedError,
+	deleteSandbox,
 	describeSandbox,
-	type SandboxUnavailableError,
+	provisionOnDrive,
+	SandboxUnavailableError,
 	scheduleRulesRefresh,
 	stopAndSnapshot,
 	stopSandbox,
@@ -28,6 +31,7 @@ import {
 import {
 	attachBootSession,
 	authorizeBoot,
+	boxFor,
 	queueSettleWorkspace,
 	settleWorkspaceNow,
 } from "./meter";
@@ -110,57 +114,59 @@ async function wake(
 	let bootId: string | null = null;
 	let resumed: { sessionId: string | null; expiresAt: Date | null } | undefined;
 	const wakeStartedAt = Date.now();
-	const replacementName = nextSandboxNameFor(row.id);
-	let boxName = row.providerSandboxId;
-	const woken = await wakeSandbox({
-		providerSandboxId: row.providerSandboxId,
-		claim,
-		...(claim.workspaceDrive
-			? {
-					replacement: {
-						name: replacementName,
-						environment,
-						created: async () => {
-							await db
-								.update(cloudWorkspaces)
-								.set({ providerSandboxId: replacementName })
-								.where(
-									and(
-										eq(cloudWorkspaces.id, row.id),
-										eq(
-											cloudWorkspaces.providerSandboxId,
-											row.providerSandboxId,
-										),
-									),
-								);
-							boxName = replacementName;
-						},
-					},
-				}
-			: {}),
-		onlyIfRunning: adoptSignIns,
-		beforeResume: async ({ resumedSession, ...box }) => {
-			resumed = resumedSession;
-			// Settles the old box's ended session before the row stops naming it.
-			if (claim.workspaceDrive) await settleWorkspaceNow(row.id);
-			({ bootId } = await Sentry.startSpan(
-				{ name: "authorize boot", op: "billing" },
-				() =>
-					authorizeBoot({
-						organizationId: row.organizationId,
-						cloudWorkspaceId: row.id,
-						createdByUserId: row.createdByUserId,
-						...box,
-						origin: "wake",
-						traceId: span.spanContext().traceId,
-					}),
-			));
-			if (bootId) {
-				scope.bootId = bootId;
-				span.setAttribute("boot.id", bootId);
+	const { workspaceDrive } = claim;
+	let providerSandboxId = row.providerSandboxId;
+	let boxGone = false;
+	const authorize = async (box: { memoryMb: number; vcpus: number }) => {
+		({ bootId } = await Sentry.startSpan(
+			{ name: "authorize boot", op: "billing" },
+			() =>
+				authorizeBoot({
+					organizationId: row.organizationId,
+					cloudWorkspaceId: row.id,
+					createdByUserId: row.createdByUserId,
+					...box,
+					origin: "wake",
+					traceId: span.spanContext().traceId,
+				}),
+		));
+		if (bootId) {
+			scope.bootId = bootId;
+			span.setAttribute("boot.id", bootId);
+		}
+	};
+	const wakeOrReplace = async () => {
+		const running = await wakeSandbox({
+			providerSandboxId: row.providerSandboxId,
+			claim,
+			onlyIfRunning: adoptSignIns || Boolean(workspaceDrive),
+			beforeResume: async ({ resumedSession, ...box }) => {
+				resumed = resumedSession;
+				await authorize(box);
+			},
+		}).catch((error) => {
+			if (!workspaceDrive || !(error instanceof SandboxUnavailableError)) {
+				throw error;
 			}
-		},
-	}).catch(async (error) => {
+			boxGone = true;
+			return null;
+		});
+		if (running || adoptSignIns || !workspaceDrive) return running;
+		providerSandboxId = boxGone ? row.providerSandboxId : await nameNewBox(row);
+		await authorize(boxFor(claim.vcpus));
+		const box = await provisionOnDrive({
+			name: providerSandboxId,
+			environment,
+			claim: { ...claim, workspaceDrive },
+		});
+		if (!boxGone) {
+			await deleteSandbox(row.providerSandboxId).catch((error) =>
+				Sentry.captureException(error, { tags: controlTags(scope) }),
+			);
+		}
+		return { ...box, booted: true, rebooted: true };
+	};
+	const woken = await wakeOrReplace().catch(async (error) => {
 		if (!isCloudUsageRefusal(error)) {
 			logControl(
 				"wake.failed",
@@ -170,9 +176,7 @@ async function wake(
 			);
 		}
 		if (bootId) {
-			await attachBootSession({ bootId, providerSandboxId: boxName }).catch(
-				() => {},
-			);
+			await attachBootSession({ bootId, providerSandboxId }).catch(() => {});
 		}
 		// A call here resumed the box, and no boot meters that session.
 		if (resumed && isCloudUsageRefusal(error)) {
@@ -186,7 +190,7 @@ async function wake(
 						sessionId: resumed.sessionId,
 					});
 				}
-				const stopped = await stopSandbox(boxName);
+				const stopped = await stopSandbox(row.providerSandboxId);
 				await recordSandboxAsleep(row.id, {
 					sessionId: stopped.sessionId ?? resumed.sessionId,
 				});
@@ -200,10 +204,7 @@ async function wake(
 	if (!woken) return null;
 	const { hostTarget, booted, rebooted, answer, expiresAt, sessionId } = woken;
 	if (bootId) {
-		await attachBootSession({
-			bootId,
-			providerSandboxId: woken.providerSandboxId,
-		}).catch((error) =>
+		await attachBootSession({ bootId, providerSandboxId }).catch((error) =>
 			Sentry.captureException(error, { tags: controlTags(scope) }),
 		);
 	}
@@ -245,13 +246,41 @@ async function wake(
 	};
 }
 
+/**
+ * A drive-layout box is never resumed: a new box on the same drive replaces
+ * it. The row names the new box before it exists, so a wake that lost the
+ * race moves nothing, and a retry finds the box by that name.
+ */
+async function nameNewBox(row: CloudWorkspaceRow): Promise<string> {
+	await settleWorkspaceNow(row.id);
+	const name = nextSandboxNameFor(row.id);
+	const [moved] = await db
+		.update(cloudWorkspaces)
+		.set({ providerSandboxId: name })
+		.where(
+			and(
+				eq(cloudWorkspaces.id, row.id),
+				eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
+				inArray(cloudWorkspaces.status, ["awake", "asleep"]),
+			),
+		)
+		.returning({ id: cloudWorkspaces.id });
+	if (!moved) throw new CloudWorkspaceNotStartedError();
+	return name;
+}
+
 /** Ends every process on the box and boots it again from a fresh claim. */
 export async function restartCloudWorkspace(
 	row: CloudWorkspaceRow,
 ): Promise<WokenCloudWorkspace> {
 	const { running } = await describeSandbox(row.providerSandboxId);
 	if (!running) return wakeCloudWorkspace(row);
-	return wakeAfterStop(row, await stopAndSnapshot(row.providerSandboxId));
+	return wakeAfterStop(
+		row,
+		await stopAndSnapshot(row.providerSandboxId, {
+			waitForSnapshot: !row.workspaceDrive,
+		}),
+	);
 }
 
 /** Starts a box again after the caller ended its session, as a metered wake. */
