@@ -6,6 +6,7 @@ import {
 	setInterval,
 	setTimeout,
 } from "node:timers";
+import { setTimeout as delay } from "node:timers/promises";
 import { toErrorMessage } from "./error-message";
 import { findNestedRepoRoots } from "./find-nested-repos";
 import { normalizeAbsolutePath } from "./paths";
@@ -58,6 +59,7 @@ const OVERFLOW_RESCAN_INITIAL_MS = 5_000;
 const OVERFLOW_RESCAN_MAX_MS = 60_000;
 const OVERFLOW_BACKOFF_RESET_MS = 120_000;
 const IGNORE_GROWTH_REATTACH_MIN_MS = 30_000;
+const IGNORE_SHRINK_SETTLE_MS = 5_000;
 // A per-entry backend watches a new dir's children within milliseconds, so
 // ask git about new dirs at once, batched, before the walk goes deep.
 const NEW_DIR_IGNORE_CHECK_DELAY_MS = 10;
@@ -333,6 +335,7 @@ export interface FsWatcherManagerOptions {
 	overflowRescanMaxMs?: number;
 	overflowBackoffResetMs?: number;
 	growthReattachMinMs?: number;
+	shrinkSettleMs?: number;
 	/** Limit on native subscribe and unsubscribe during teardown. Test-only override. */
 	teardownTimeoutMs?: number;
 	now?: () => number;
@@ -361,6 +364,7 @@ export class FsWatcherManager {
 	private readonly overflowRescanMaxMs: number;
 	private readonly overflowBackoffResetMs: number;
 	private readonly growthReattachMinMs: number;
+	private readonly shrinkSettleMs: number;
 	private readonly teardownTimeoutMs: number;
 	private readonly now: () => number;
 	private readonly watchers = new Map<string, WatcherState>();
@@ -407,6 +411,7 @@ export class FsWatcherManager {
 			options.overflowBackoffResetMs ?? OVERFLOW_BACKOFF_RESET_MS;
 		this.growthReattachMinMs =
 			options.growthReattachMinMs ?? IGNORE_GROWTH_REATTACH_MIN_MS;
+		this.shrinkSettleMs = options.shrinkSettleMs ?? IGNORE_SHRINK_SETTLE_MS;
 		this.teardownTimeoutMs = options.teardownTimeoutMs ?? TEARDOWN_TIMEOUT_MS;
 		this.now = options.now ?? Date.now;
 	}
@@ -760,7 +765,10 @@ export class FsWatcherManager {
 		]);
 		state.controller.signal.throwIfAborted();
 		state.ignoreListingEpoch += 1;
-		state.prunedRelPrefixes = [...nestedRepoRelDirs, ...gitIgnoredRelDirs];
+		state.prunedRelPrefixes = [
+			...nestedRepoRelDirs,
+			...(gitIgnoredRelDirs ?? []),
+		];
 		state.nativePrunedRelPrefixes = state.prunedRelPrefixes;
 		this.setFilteredRelPrefixes(state, []);
 		// Root-relative escaped globs: parcel matches ignores relative to the
@@ -922,7 +930,7 @@ export class FsWatcherManager {
 	private async computeGitIgnoredRelDirs(
 		realPath: string,
 		signal: AbortSignal,
-	): Promise<string[]> {
+	): Promise<string[] | null> {
 		if (!this.listGitIgnoredDirs) {
 			return [];
 		}
@@ -935,7 +943,7 @@ export class FsWatcherManager {
 				absolutePath: realPath,
 				error: toErrorMessage(error),
 			});
-			return [];
+			return null;
 		}
 	}
 
@@ -953,6 +961,9 @@ export class FsWatcherManager {
 	 * are dropped by the generation guard once attach begins, so a short gap
 	 * is possible. Callers should follow up with a broad refresh of whatever
 	 * they derive from events; the search index is invalidated here.
+	 *
+	 * A shrink waits `shrinkSettleMs` and lists again before it swaps, and a
+	 * listing that failed changes nothing.
 	 *
 	 * Returns true when the subscription was actually swapped. No-swap cases:
 	 * nothing shrank and no growth swap is due, or the root is absent,
@@ -987,7 +998,10 @@ export class FsWatcherManager {
 		return run;
 	}
 
-	private async refreshIgnoresNow(state: WatcherState): Promise<boolean> {
+	private async refreshIgnoresNow(
+		state: WatcherState,
+		settled = false,
+	): Promise<boolean> {
 		if (!state.subscription || state.recoveryTimer) {
 			return false;
 		}
@@ -1003,6 +1017,9 @@ export class FsWatcherManager {
 			// State changed while the providers ran.
 			return false;
 		}
+		// A listing that failed (no .git mid-reclone, a timeout) is not an
+		// empty one: un-pruning on it re-crawls node_modules.
+		if (!gitIgnoredRelDirs) return false;
 		state.ignoreListingEpoch += 1;
 		const fresh = [...new Set([...nestedRepoRelDirs, ...gitIgnoredRelDirs])];
 		const freshSet = new Set(fresh);
@@ -1016,6 +1033,14 @@ export class FsWatcherManager {
 			this.backend.watchesEachEntry === true &&
 			state.filteredRelPrefixes.some((dir) => !freshSet.has(dir));
 		const added = fresh.filter((dir) => !native.has(dir));
+		if ((nativeShrunk || filteredShrunk) && !settled) {
+			// A reclone deletes .gitignore before the tree it ignores. Un-pruning
+			// at once re-crawls that tree while rm deletes it, so ask again later.
+			const waited = await delay(this.shrinkSettleMs, true, {
+				signal: state.controller.signal,
+			}).catch(() => false);
+			return waited && this.refreshIgnoresNow(state, true);
+		}
 		let reattach = nativeShrunk || filteredShrunk;
 		if (!reattach && added.length > 0 && this.backend.watchesEachEntry) {
 			const waitMs =

@@ -47,6 +47,7 @@ async function setup() {
 		debounceMs: 1,
 		useDefaultIgnores: false,
 		growthReattachMinMs: 30_000,
+		shrinkSettleMs: 0,
 		now: () => 1_000_000,
 		listGitIgnoredDirs: async (_root, _signal, under) => {
 			if (!under) {

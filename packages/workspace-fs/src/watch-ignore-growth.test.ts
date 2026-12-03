@@ -59,6 +59,7 @@ async function setup(watchesEachEntry: boolean, initialIgnored: string[]) {
 		debounceMs: 1,
 		useDefaultIgnores: false,
 		growthReattachMinMs: 30_000,
+		shrinkSettleMs: 0,
 		now: () => clock.now,
 		listGitIgnoredDirs: async () => ignored.dirs,
 		findNestedRepoRoots: async () => ({ roots: [], truncated: false }),
