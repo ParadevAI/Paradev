@@ -1,0 +1,17 @@
+{"step":"golden","at":"2026-12-03T03:30:28.792Z","scripts":"/usr/local/bin/superset-claim-files\n/usr/local/bin/superset-overlay-root\n163876480ae3fbc0447e6ad005c47bf348b1574acd660c084946838ff1dc6f08\n/opt/superset/bundle/163876480ae3fbc0447e6ad005c47bf348b1574acd660c084946838ff1dc6f08","clone":"cloned","golden":"snap_<test-golden>"}
+{"step":"create","at":"2026-12-03T03:30:39.253Z","persistent":false,"provisioned_ms":3901,"create_to_first_terminal_ms":6405,"check":"root=overlay commits=0 files=0 tmp=2 fsck=clean claim=claim-v1 df=63G"}
+{"step":"cycles","at":"2026-12-03T03:31:02.317Z","cycle":1,"stop_ms":5459,"wake_ms":4590,"wake_to_first_terminal_ms":5223,"booted":true,"snapshot":"golden","check":"root=overlay commits=1 files=1 tmp=0 fsck=clean claim=claim-v1 df=63G"}
+{"step":"cycles","at":"2026-12-03T03:31:13.352Z","cycle":2,"stop_ms":5392,"wake_ms":4658,"wake_to_first_terminal_ms":5318,"booted":true,"snapshot":"golden","check":"root=overlay commits=2 files=2 tmp=0 fsck=clean claim=claim-v1 df=63G"}
+{"step":"cycles","at":"2026-12-03T03:31:24.128Z","cycle":3,"stop_ms":5367,"wake_ms":4277,"wake_to_first_terminal_ms":4945,"booted":true,"snapshot":"golden","check":"root=overlay commits=3 files=3 tmp=0 fsck=clean claim=claim-v1 df=63G"}
+{"step":"cycles","at":"2026-12-03T03:31:35.338Z","cycle":4,"stop_ms":5369,"wake_ms":4737,"wake_to_first_terminal_ms":5373,"booted":true,"snapshot":"golden","check":"root=overlay commits=4 files=4 tmp=0 fsck=clean claim=claim-v1 df=63G"}
+{"step":"cycles","at":"2026-12-03T03:31:46.218Z","cycle":5,"stop_ms":5415,"wake_ms":4366,"wake_to_first_terminal_ms":5030,"booted":true,"snapshot":"golden","check":"root=overlay commits=5 files=5 tmp=0 fsck=clean claim=claim-v1 df=63G"}
+{"step":"cycles","at":"2026-12-03T03:31:56.997Z","cycle":6,"stop_ms":5552,"wake_ms":4133,"wake_to_first_terminal_ms":4774,"booted":true,"snapshot":"golden","check":"root=overlay commits=6 files=6 tmp=0 fsck=clean claim=claim-v1 df=63G"}
+{"step":"cycles","at":"2026-12-03T03:32:07.655Z","cycle":7,"stop_ms":5348,"wake_ms":4240,"wake_to_first_terminal_ms":4862,"booted":true,"snapshot":"golden","check":"root=overlay commits=7 files=7 tmp=0 fsck=clean claim=claim-v1 df=63G"}
+{"step":"cycles","at":"2026-12-03T03:32:19.834Z","cycle":8,"stop_ms":5565,"wake_ms":5269,"wake_to_first_terminal_ms":5915,"booted":true,"snapshot":"golden","check":"root=overlay commits=8 files=8 tmp=0 fsck=clean claim=claim-v1 df=63G"}
+{"step":"cycles","at":"2026-12-03T03:32:31.878Z","cycle":9,"stop_ms":5349,"wake_ms":5385,"wake_to_first_terminal_ms":6074,"booted":true,"snapshot":"golden","check":"root=overlay commits=9 files=9 tmp=0 fsck=clean claim=claim-v1 df=63G"}
+{"step":"cycles","at":"2026-12-03T03:32:42.845Z","cycle":10,"stop_ms":5339,"wake_ms":4318,"wake_to_first_terminal_ms":4993,"booted":true,"snapshot":"golden","check":"root=overlay commits=10 files=10 tmp=0 fsck=clean claim=claim-v1 df=63G"}
+{"step":"cycles","at":"2026-12-03T03:32:42.845Z","summary":{"cycles":10,"wake_to_first_terminal_ms":{"min":4774,"median":5223,"max":6074}}}
+{"step":"cleanup","at":"2026-12-03T03:32:52.304Z","deleted":"ovl-slice-w5"}
+{"step":"cleanup","at":"2026-12-03T03:32:52.582Z","deleted":"ovl-slice-g5"}
+{"step":"cleanup","at":"2026-12-03T03:32:52.766Z","deleted":"snap_<test-golden>"}
+{"step":"cleanup","at":"2026-12-03T03:32:58.476Z","deleted":"ovl-slice-d5"}
