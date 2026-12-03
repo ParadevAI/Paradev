@@ -87,6 +87,10 @@ export function refreshSandboxAccess(
 	]).then(() => undefined);
 }
 
+// Without an explicit list, useQueries tracks each prop read in `combine` on
+// every query's observer, so one combine over N queries costs N² calls.
+const COMBINED_ACCESS_PROPS: ("data" | "isFetched")[] = ["data", "isFetched"];
+
 // Module-level so useQueries keeps the combined result stable across renders:
 // the provider re-renders on every route change, and a new value would
 // re-render every consumer.
@@ -158,6 +162,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 					consecutiveFailures: failureStreak(query.queryHash, query.state),
 				}),
 			refetchIntervalInBackground: true,
+			notifyOnChangeProps: COMBINED_ACCESS_PROPS,
 		})),
 		combine: combineAccess,
 	});
