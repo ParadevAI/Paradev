@@ -65,6 +65,7 @@ import {
 	type ComposerHandle,
 	prependToDraft,
 } from "../Composer";
+import { EnvironmentSetupNotice } from "../EnvironmentSetupNotice";
 import { SessionHeader } from "../SessionHeader";
 import { SetupSessionHeader } from "../SetupSessionHeader";
 import { SubagentView } from "../SubagentView";
@@ -374,6 +375,10 @@ export function SessionView({
 	);
 
 	const focusComposer = useCallback(() => composerRef.current?.focus(), []);
+	const insertSetupPrompt = useCallback(
+		(prompt: string) => composerRef.current?.insertPrompt(prompt),
+		[],
+	);
 	const quoteInComposer = useCallback(
 		(text: string) => composerRef.current?.addQuote(text),
 		[],
@@ -864,6 +869,12 @@ export function SessionView({
 						runningTurnId={runningTurnId}
 						sessionId={client.sessionId}
 						terminalId={terminalId}
+					/>
+				)}
+				{subagent.target === undefined && (
+					<EnvironmentSetupNotice
+						workspaceId={workspaceId}
+						onSetUp={insertSetupPrompt}
 					/>
 				)}
 				<WorkDrawer
