@@ -364,6 +364,34 @@ async function cleanup() {
 	}
 }
 
+/** Behaviour, not just bytes: the test fixtures still work on a box. Test boxes only. */
+async function checkTest() {
+	const name = arg("--box") ?? "";
+	if (!name.startsWith("rebuild-")) throw new Error("check-test only takes rebuild-* boxes");
+	logFile = join(OUT, `${name}.log`);
+	const { box, ms } = await resumeTimed(name);
+	const out = await sh(box, `
+echo "apt: $(dpkg-query -W -f='\${Status}' sl 2>&1)"
+echo "db rows: $(sqlite3 /var/lib/rebuild-test/test.db 'select count(*) from t' 2>&1)"
+(dockerd >/tmp/dockerd-check.log 2>&1 &); for i in $(seq 1 30); do docker info >/dev/null 2>&1 && break; sleep 1; done
+echo "docker images: $(docker images --format '{{.Repository}}:{{.Tag}}' 2>&1 | sort | tr '\n' ' ')"
+echo "docker run: $(docker run --rm rebuild-test:keep echo alive 2>&1 | tail -1)"
+pkill dockerd
+R=$(git -c safe.directory='*' -C /workspace rev-parse --show-toplevel 2>/dev/null || echo /workspace)
+echo "stash: $(git -c safe.directory='*' -C "$R" stash list 2>&1 | head -2 | tr '\n' ' ')"
+echo "dirty: $(git -c safe.directory='*' -C "$R" status --porcelain 2>&1 | head -5 | tr '\n' ' ')"
+echo "sparse: apparent $(du --apparent-size -m /home/ubuntu/rebuild-sparse | cut -f1) MB, on disk $(du -m /home/ubuntu/rebuild-sparse | cut -f1) MB"
+echo "xattr: $(getfattr -n user.rebuild --only-values /home/ubuntu/rebuild-hl-a 2>&1)"
+echo "hardlink: $(stat -c '%h %i' /home/ubuntu/rebuild-hl-a) / $(stat -c '%h %i' /home/ubuntu/rebuild-hl-b)"
+echo "symlink: $(readlink /home/ubuntu/rebuild-symlink)"
+echo "setuid: $(stat -c '%A %U' /usr/local/bin/rebuild-setuid)"
+echo "owner: $(stat -c '%u:%g' /var/lib/rebuild-test)"
+echo "dotfile: $(cat /home/ubuntu/.rebuild-dotfile)"
+`, "check-test");
+	say(`CHECK ${name} (resumed in ${ms} ms):\n${out.out}`);
+	await stopAndSize(name);
+}
+
 async function deleteTest() {
 	const name = arg("--box") ?? "";
 	if (!name.startsWith("rebuild-")) throw new Error("delete only takes rebuild-* test resources");
@@ -416,7 +444,7 @@ df -B1G --output=used / | tail -1`, "fixtures");
 }
 
 async function main() {
-	if (["copy", "preswap", "finalize", "retag", "cleanup", "delete", "make-test-box"].includes(cmd ?? "") && !creds.token) throw new Error("Vercel credentials missing");
+	if (["copy", "preswap", "finalize", "check-test", "retag", "cleanup", "delete", "make-test-box"].includes(cmd ?? "") && !creds.token) throw new Error("Vercel credentials missing");
 	switch (cmd) {
 		case "copy": return copy();
 		case "preswap": return preswap();
@@ -424,6 +452,7 @@ async function main() {
 		case "retag": return retag();
 		case "cleanup": return cleanup();
 		case "delete": return deleteTest();
+		case "check-test": return checkTest();
 		case "make-test-box": return makeTestBox();
 		case "candidates": case "swap": case "rollback":
 			return (await import("./rebuild-db")).run(cmd, arg, has, say);
