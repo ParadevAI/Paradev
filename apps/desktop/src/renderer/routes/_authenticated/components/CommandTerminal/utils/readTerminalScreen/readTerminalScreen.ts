@@ -1,6 +1,5 @@
 import type { Terminal } from "@xterm/xterm";
 
-/** The text the terminal shows, with soft-wrapped rows joined back into one line. */
 export function readTerminalScreen(terminal: Pick<Terminal, "buffer">): string {
 	const buffer = terminal.buffer.active;
 	const lines: string[] = [];

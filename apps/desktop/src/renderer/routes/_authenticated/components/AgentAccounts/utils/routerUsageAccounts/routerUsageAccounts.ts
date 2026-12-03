@@ -10,11 +10,7 @@ export function routerAccountId(account: UsageAccount): string | null {
 		: null;
 }
 
-/**
- * Router accounts as rows of the accounts table, first in try order. While
- * the router has an account for the agent, it decides which account runs, so
- * the local default no longer applies.
- */
+// While the router has an account, it picks the account, so the local default does not apply.
 export function mergeRouterAccounts(
 	agent: ManagedAgent,
 	routerAccounts: RouterAccount[],

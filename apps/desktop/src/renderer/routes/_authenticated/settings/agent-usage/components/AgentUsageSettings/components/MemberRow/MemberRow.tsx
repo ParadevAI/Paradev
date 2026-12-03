@@ -71,10 +71,7 @@ export function MemberRow({
 					{formatCompactNumber(member.usage.requests)}
 				</div>
 				<ChevronRight
-					className={cn(
-						"size-4 text-muted-foreground transition-transform",
-						open && "rotate-90",
-					)}
+					className={cn("size-4 text-muted-foreground", open && "rotate-90")}
 				/>
 			</button>
 			{open && (

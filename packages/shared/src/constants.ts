@@ -20,7 +20,6 @@ export type AuthProvider = (typeof AUTH_PROVIDERS)[number];
 export const ORGANIZATION_HEADER = "x-superset-organization-id";
 export const TELEMETRY_HEADER = "x-superset-telemetry";
 
-/** Paradev's model router: pdev's gateway, and where Claude Code and Codex reach people's agent accounts. */
 export const AGENT_ROUTER_URL = "https://router.superset.sh";
 
 // Deep link protocol schemes (used for desktop OAuth callbacks)

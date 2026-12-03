@@ -15,7 +15,6 @@ import { readTerminalScreen } from "./utils/readTerminalScreen";
 
 interface CommandTerminalProps {
 	command: string;
-	/** `screen` is the text the terminal shows once the last output is drawn. */
 	onExit: (exitCode: number | null, screen: string) => void;
 	onOutput?: (data: string) => void;
 	/** Receives a writer for sending input to the pty (queued until it exists). */

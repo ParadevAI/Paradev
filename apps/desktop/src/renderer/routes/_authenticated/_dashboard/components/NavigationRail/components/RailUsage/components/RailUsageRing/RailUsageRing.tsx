@@ -96,10 +96,9 @@ export function RailUsageRing({
 											strokeLinecap="round"
 											pathLength={100}
 											strokeDasharray={`${used} 100`}
-											className={cn(
-												"transition-[stroke-dasharray,stroke] duration-500 motion-reduce:transition-none",
-												RING_STROKE_CLASS[quotaMeterTone(ring.usedPercent)],
-											)}
+											className={
+												RING_STROKE_CLASS[quotaMeterTone(ring.usedPercent)]
+											}
 										/>
 									)}
 								</g>

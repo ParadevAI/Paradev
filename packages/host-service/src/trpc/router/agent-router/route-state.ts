@@ -13,7 +13,6 @@ export function routeStatePath(
 	return join(home, "state", `agent-router-${agent}`);
 }
 
-/** Router first: an agent goes through the router while the person has an account there that can still sign in. */
 export function routedAgents(accounts: RouterAccount[]): Set<RoutedAgent> {
 	const routed = new Set<RoutedAgent>();
 	for (const account of accounts) {

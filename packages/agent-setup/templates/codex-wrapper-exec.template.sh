@@ -48,10 +48,7 @@ _superset_configure_project_trust() {
 
 _superset_configure_project_trust
 
-# Sends Codex through Paradev's router while the person has a router account
-# (host-service writes the URL to state/agent-router-codex). An OPENAI_BASE_URL
-# the user exported wins. The firewall in a box rewrites router headers, which
-# breaks WebSocket upgrades, so the provider stays on HTTP.
+# The box firewall rewrites headers and breaks WebSocket upgrades, so stay on HTTP.
 _superset_configure_router() {
   [ -n "${SUPERSET_HOME_DIR:-}" ] && [ -z "${SUPERSET_AGENT_ROUTER_OFF:-}" ] && [ -z "${OPENAI_BASE_URL:-}" ] || return 0
   local _superset_router_file="$SUPERSET_HOME_DIR/state/agent-router-codex"

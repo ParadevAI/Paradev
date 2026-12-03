@@ -61,11 +61,8 @@ export interface SwitchSignInTarget {
 
 const SETUP_TOKEN_COMMAND = "claude setup-token";
 
-/** Cloud workspaces' credential for this agent. A Claude setup token is
- * saved there too, so an added account works on this machine and in cloud. */
 export interface CloudAccountOption {
 	credential: ReturnType<typeof useAgentCredential>;
-	/** Opened to set up cloud workspaces, not to add a local account. */
 	only?: boolean;
 	onMoreOptions?: () => void;
 }
@@ -96,15 +93,6 @@ interface AddAccountDialogProps {
 	cloud?: CloudAccountOption | null;
 }
 
-/**
- * Two credential-free sign-in flows: adding another agent account as a
- * separate profile dir, or re-signing an existing login (a profile, or the
- * system default). Either way the user runs the agent's own login in a
- * terminal and we only watch local state for the result — Superset never
- * handles the credentials (see usage/default-account.ts). A new profile can
- * be a subscription (quota shows here) or API-billed (pay per token through
- * the provider's console; the key stays inside the CLI).
- */
 export function AddAccountDialog({
 	open,
 	onOpenChange,

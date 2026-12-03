@@ -118,8 +118,7 @@ export function createClaudeTokenQuotaReader(
 		{ token: string; at: number; quota: Promise<ClaudeTokenQuota> }
 	>();
 
-	/** Each probe spends one output token, so a profile is probed at most once
-	 * per interval unless its token changes or the user asks to refresh. */
+	// Each probe spends one output token.
 	return function readClaudeTokenQuota(
 		configDir: string,
 		token: string,

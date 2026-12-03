@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { formatOutput } from "@superset/cli-framework";
 import tokenCommand from "./command";
 
 function invoke(bearer: string) {
@@ -7,13 +8,15 @@ function invoke(bearer: string) {
 		args: {} as never,
 		options: {} as never,
 		signal: new AbortController().signal,
-	}) as Promise<{ data: { token: string }; message: string }>;
+	});
 }
 
 describe("auth token", () => {
-	test("prints only the bearer, so a key helper can read all of stdout", async () => {
+	test("prints only the bearer, even in agent JSON mode", async () => {
 		const result = await invoke("session-jwt");
-		expect(result.message).toBe("session-jwt");
+		expect(formatOutput(result, undefined, { json: true, quiet: false })).toBe(
+			"session-jwt",
+		);
 	});
 
 	test("fails when signed out instead of printing an empty token", async () => {

@@ -59,7 +59,6 @@ export interface ClaudeProfile {
 	credentialsPath: string;
 	/** Keychain service names to probe when the file has no token. */
 	keychainServices: string[];
-	/** Set when the dir holds a `claude setup-token` token instead of a login. */
 	token: { label: string | null } | null;
 }
 

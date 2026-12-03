@@ -219,13 +219,9 @@ fi
 `;
 }
 
-/** Holds a `claude setup-token` token inside a Claude profile dir. */
 export const CLAUDE_OAUTH_TOKEN_FILE = ".superset-oauth-token";
 
-/**
- * Shell block, run after the account resolver, that hands a token profile's
- * token to Claude Code. A token the user exported by hand wins.
- */
+// A token the user exported wins.
 export function buildClaudeTokenLoader(): string {
 	const tokenFile = `"$CLAUDE_CONFIG_DIR/${CLAUDE_OAUTH_TOKEN_FILE}"`;
 	return `if [ -n "$CLAUDE_CONFIG_DIR" ] && [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] \\
@@ -237,7 +233,6 @@ fi
 `;
 }
 
-/** `agent-router-<agent>` in the state dir: the router URL while the person has an account there, else empty. */
 export function agentRouterStateFile(agent: "claude" | "codex"): string {
 	return `"$SUPERSET_HOME_DIR/state/agent-router-${agent}"`;
 }
@@ -246,13 +241,7 @@ function shellSingleQuote(value: string): string {
 	return `'${value.replaceAll("'", `'\\''`)}'`;
 }
 
-/**
- * Shell block, run after the token loader, that sends Claude Code through
- * Paradev's router when the person has a router account. A base URL the user
- * exported by hand wins. On a machine someone owns the router token comes from
- * `superset auth token` via apiKeyHelper, so it refreshes during long sessions;
- * a box sends the placeholder and its firewall adds the box credential.
- */
+// A box sends the placeholder; its firewall adds the credential.
 export function buildClaudeRouterBlock(
 	supersetBin: string,
 	placeholder: string,

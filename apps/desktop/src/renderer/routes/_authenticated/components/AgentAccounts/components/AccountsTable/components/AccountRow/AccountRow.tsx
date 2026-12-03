@@ -23,7 +23,6 @@ import { QuotaMeter } from "./components/QuotaMeter";
 export interface AccountRowActions {
 	onMakeDefault: (() => void) | null;
 	onSwitchSignIn: (() => void) | null;
-	/** Null for the system-default login, which is never removable. */
 	onRemove: (() => void) | null;
 	onRefresh: () => void;
 	isSwitching: boolean;
@@ -54,8 +53,6 @@ export function AccountRow({
 	actions?: AccountRowActions;
 	focused: boolean;
 	focusRef?: Ref<HTMLDivElement>;
-	/** Marks logins that only run on this machine, next to added accounts
-	 * that also run in cloud workspaces. */
 	showLocalTag: boolean;
 }) {
 	const { t } = useLingui();
@@ -98,7 +95,7 @@ export function AccountRow({
 						<div className="flex items-center gap-1.5">
 							<span
 								className={cn(
-									"truncate text-xs font-medium transition-[filter]",
+									"truncate text-xs font-medium",
 									hideEmails && account.email && "select-none blur-[5px]",
 								)}
 							>
@@ -236,10 +233,7 @@ export function AccountRow({
 						onClick={onToggle}
 					>
 						<LuChevronDown
-							className={cn(
-								"size-3.5 transition-transform",
-								expanded && "rotate-180",
-							)}
+							className={cn("size-3.5", expanded && "rotate-180")}
 						/>
 					</Button>
 				</div>

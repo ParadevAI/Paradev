@@ -35,11 +35,7 @@ function routerError(status: number, message: string): TRPCError {
 	return new TRPCError({ code, message });
 }
 
-/**
- * Calls the router as the person this host signs in as: the host's own bearer
- * on a machine someone owns, nothing in a box (its firewall adds the box
- * credential for the router host).
- */
+// A box sends no bearer; its firewall adds the box credential.
 export async function callRouter<T>(
 	caller: RouterCaller,
 	path: string,

@@ -330,11 +330,6 @@ export const usageRouter = router({
 			return { success: true as const };
 		}),
 
-	/**
-	 * Adds a Claude account from a `claude setup-token` token: a new profile
-	 * dir that holds the token, which the agent wrapper passes to Claude Code
-	 * at launch. The same token can also be stored for cloud workspaces.
-	 */
 	addTokenAccount: protectedProcedure
 		.input(
 			z.object({

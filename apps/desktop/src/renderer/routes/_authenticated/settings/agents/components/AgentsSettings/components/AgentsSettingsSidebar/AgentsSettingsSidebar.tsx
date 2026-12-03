@@ -220,7 +220,7 @@ function AgentSidebarRow({ row, isActive, onSelect }: AgentSidebarRowProps) {
 				{cloudEnabled && isCloudAgentId(row.presetId) ? (
 					<Cloud
 						aria-label={t({ message: "Available in cloud workspaces" })}
-						className="size-3.5 shrink-0 text-muted-foreground transition-opacity group-hover/row:opacity-0"
+						className="size-3.5 shrink-0 text-muted-foreground group-hover/row:opacity-0"
 					/>
 				) : null}
 			</button>

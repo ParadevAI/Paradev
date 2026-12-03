@@ -78,7 +78,6 @@ interface WorkspaceCreateDefaultsState {
 	cloudChoices: Record<string, CloudCreateChoice>;
 	/** User closed the sample-prompt suggestions on the create surface. */
 	samplePromptsDismissed: boolean;
-	/** Cloud agent preset ids whose "set up for cloud" prompt the user declined. */
 	cloudSignInDeclined: string[];
 
 	setLastProjectId: (projectId: string | null) => void;

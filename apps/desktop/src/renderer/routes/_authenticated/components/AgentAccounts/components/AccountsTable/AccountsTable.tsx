@@ -37,7 +37,6 @@ export function AccountsTable({
 	accounts: UsageAccount[];
 	isPending?: boolean;
 	onAdd?: () => void;
-	/** Shown as a menu on the add button instead of onAdd. */
 	addOptions?: { label: string; onSelect: () => void }[];
 	addDisabled?: boolean;
 	hideEmails: boolean;

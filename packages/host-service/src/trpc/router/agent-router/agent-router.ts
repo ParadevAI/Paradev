@@ -15,7 +15,6 @@ function caller(ctx: {
 	return { apiAuth: ctx.apiAuth, organizationId: ctx.organizationId };
 }
 
-/** Lists the person's accounts and republishes which agents the wrappers send through the router. */
 export async function listAndSyncRouterAccounts(
 	target: RouterCaller,
 ): Promise<RouterAccount[]> {
@@ -37,11 +36,6 @@ async function changed<T>(
 	return result;
 }
 
-/**
- * The person's agent accounts in Paradev's router: one copy for every host
- * and cloud workspace. Claude Code and Codex reach them through the router;
- * see the agent wrappers in agent-setup.
- */
 export const agentRouterRouter = router({
 	accounts: queryProcedure
 		.meta({ timeoutMs: READ_TIMEOUT_MS })

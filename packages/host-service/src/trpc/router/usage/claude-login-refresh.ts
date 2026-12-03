@@ -39,9 +39,7 @@ export function createClaudeLoginRefresher(
 	const lastAttempt = new Map<string, number>();
 	const inFlight = new Map<string, Promise<boolean>>();
 
-	/** Lets Claude Code renew its own token. Renewing it from this process
-	 * could trip token-reuse protection and sign the CLI out. Resolves true
-	 * when a refresh ran, so the caller reads the credential again. */
+	// Refreshing from this process can trip token-reuse protection and sign the CLI out.
 	return function refreshClaudeLogin(
 		configDir: string | null,
 		now = Date.now(),

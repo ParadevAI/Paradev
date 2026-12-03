@@ -3,12 +3,9 @@
  * the Claude Code OAuth token already on this machine, sent to the
  * undocumented `api.anthropic.com/api/oauth/usage` endpoint.
  *
- * Hard rule: this process never refreshes a token — a second client
+ * Hard rule: this process never refreshes a token. A second client
  * refreshing it can trip Anthropic's token-reuse protection and sign the CLI
- * out. A `token_stale` login (refresh token still good) is renewed by running
- * Claude Code itself (claude-login-refresh.ts); `token_expired` needs a new
- * sign-in. Setup-token accounts read quota from rate-limit headers instead
- * (claude-token-quota.ts).
+ * out.
  */
 
 import { createHash } from "node:crypto";

@@ -24,8 +24,6 @@ async function writePrivateFile(path: string, content: string): Promise<void> {
 	await rename(temp, path);
 }
 
-/** Stores a `claude setup-token` token in a profile dir; the agent wrapper
- * hands it to Claude Code at launch. */
 export async function writeClaudeTokenProfile(
 	configDir: string,
 	token: string,
@@ -36,8 +34,7 @@ export async function writeClaudeTokenProfile(
 	await writeFile(join(configDir, LABEL_FILE), label);
 }
 
-/** The label of a token profile, or null when the dir holds no token. The
- * token itself is never read here. */
+// Never reads the token.
 export async function readClaudeTokenProfile(
 	configDir: string,
 ): Promise<{ label: string | null } | null> {

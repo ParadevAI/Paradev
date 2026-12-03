@@ -95,7 +95,7 @@ export function AccountDetails({ account }: { account: UsageAccount }) {
 					</span>
 					<button
 						type="button"
-						className="inline-flex max-w-full items-center gap-1 rounded bg-muted px-1 py-0.5 font-mono text-[10px] text-foreground transition-colors hover:bg-muted/70"
+						className="inline-flex max-w-full items-center gap-1 rounded bg-muted px-1 py-0.5 font-mono text-[10px] text-foreground hover:bg-muted/70"
 						title={expiredCommand}
 						onClick={() =>
 							copyToClipboard(expiredCommand).catch(() =>
