@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { Sandbox } from "@vercel/sandbox";
 
-// As in the release: the trpc modules read the API's environment at import.
+// As in the release: the trpc modules read the API's environment at import,
+// and the store opens a database client the stubs never use.
 process.env.SKIP_ENV_VALIDATION ??= "1";
+process.env.DATABASE_URL ??= "postgresql://test:test@localhost/test";
 const prune = await import(
 	"@superset/trpc/lib/sandbox/environment-build/prune"
 );
