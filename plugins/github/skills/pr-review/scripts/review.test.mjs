@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import {
 	anchorFor,
+	checkFor,
 	hunksOf,
 	parseFlags,
 	renderInlineComment,
 	renderSummary,
 	scoreFor,
-	statusFor,
 	unaccountedThreads,
 	validateReview,
 } from "./review.mjs";
@@ -131,14 +131,16 @@ describe("rendering", () => {
 	});
 });
 
-test("the status passes only at the pass score", () => {
+test("the check passes only at the pass score", () => {
 	const findings = [finding("P1"), finding("P2")];
-	expect(statusFor({ score: 4, findings, passScore: 5 })).toEqual({
-		state: "failure",
-		description: "4/5 · 1 P1, 1 P2",
+	expect(checkFor({ score: 4, findings, passScore: 5 })).toEqual({
+		conclusion: "failure",
+		title: "4/5 · 1 P1, 1 P2",
 	});
-	expect(statusFor({ score: 4, findings, passScore: 4 }).state).toBe("success");
-	expect(statusFor({ score: 5, findings: [], passScore: 5 }).description).toBe(
+	expect(checkFor({ score: 4, findings, passScore: 4 }).conclusion).toBe(
+		"success",
+	);
+	expect(checkFor({ score: 5, findings: [], passScore: 5 }).title).toBe(
 		"5/5 · no findings",
 	);
 });

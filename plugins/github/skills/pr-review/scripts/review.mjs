@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Posts a pull request review the same way every time: inline comments on the
 // reviewed commit, one summary comment edited in place, resolved threads for
-// fixed findings, and a commit status carrying the score.
+// fixed findings, and a check run carrying the score.
 //
 //   review.mjs context --pr <url|number> [--repo owner/name] [--head <sha>]
 //   review.mjs post    --pr <url|number> --sha <sha> --review review.json
@@ -215,14 +215,14 @@ export function renderSummary({
 	return out.join("\n");
 }
 
-export function statusFor({ score, findings, passScore }) {
+export function checkFor({ score, findings, passScore }) {
 	const counts = SEVERITIES.map((severity) => {
 		const n = findings.filter((f) => f.severity === severity).length;
 		return n > 0 ? `${n} ${severity}` : null;
 	}).filter(Boolean);
 	return {
-		state: score >= passScore ? "success" : "failure",
-		description: `${score}/5 · ${counts.length ? counts.join(", ") : "no findings"}`,
+		conclusion: score >= passScore ? "success" : "failure",
+		title: `${score}/5 · ${counts.length ? counts.join(", ") : "no findings"}`,
 	};
 }
 
@@ -403,13 +403,64 @@ function summaryComment({ repo, number }) {
 	};
 }
 
-function setStatus({ repo, sha, context, state, description, targetUrl }) {
-	send("POST", `repos/${repo}/statuses/${sha}`, {
-		state,
-		context,
-		description: description.slice(0, 140),
-		...(targetUrl ? { target_url: targetUrl } : {}),
-	});
+const DEFAULT_CHECK = "Paradev Review";
+
+/**
+ * Creates the check run on the commit, or updates the one an earlier step
+ * made. Never throws: a token that cannot write checks (a personal access
+ * token, say) still gets its comments posted, and the caller reports why the
+ * check is missing.
+ */
+function setCheck({
+	repo,
+	sha,
+	name,
+	status,
+	conclusion,
+	title,
+	summary,
+	detailsUrl,
+}) {
+	const body = {
+		name,
+		head_sha: sha,
+		status,
+		...(conclusion ? { conclusion } : {}),
+		...(detailsUrl ? { details_url: detailsUrl } : {}),
+		output: { title, summary: (summary ?? title).slice(0, 65000) },
+	};
+	try {
+		const existing = api(
+			`repos/${repo}/commits/${sha}/check-runs?check_name=${encodeURIComponent(name)}&filter=latest`,
+		).check_runs.at(0);
+		if (existing) {
+			try {
+				const updated = send(
+					"PATCH",
+					`repos/${repo}/check-runs/${existing.id}`,
+					body,
+				);
+				return {
+					name,
+					url: updated.html_url,
+					conclusion: conclusion ?? null,
+					title,
+				};
+			} catch {
+				// Made by another app: this token cannot edit it, so add its own.
+			}
+		}
+		const created = send("POST", `repos/${repo}/check-runs`, body);
+		return {
+			name,
+			url: created.html_url,
+			conclusion: conclusion ?? null,
+			title,
+		};
+	} catch (error) {
+		const reason = `${error.stderr ?? error.message}`.trim().split("\n")[0];
+		return { name, url: null, conclusion: null, title, error: reason };
+	}
 }
 
 // ----------------------------------------------------------------- commands
@@ -434,13 +485,14 @@ function context(flags) {
 		else if (summary?.sha === headSha && !flags.force)
 			skip = "already_reviewed";
 	}
-	if (!skip && !pinned && !flags["no-status"]) {
-		setStatus({
+	let check = null;
+	if (!skip && !pinned && !flags["no-check"]) {
+		check = setCheck({
 			repo: target.repo,
 			sha: headSha,
-			context: flags["status-context"] ?? "paradev/review",
-			state: "pending",
-			description: "Review in progress",
+			name: flags["check-name"] ?? DEFAULT_CHECK,
+			status: "in_progress",
+			title: "Review in progress",
 		});
 	}
 
@@ -457,6 +509,7 @@ function context(flags) {
 		headRef: pr.head.ref,
 		headSha,
 		skip,
+		check,
 		previous: {
 			reviews: summary?.reviews ?? 0,
 			lastReviewedSha: summary?.sha ?? null,
@@ -488,11 +541,21 @@ function post(flags) {
 	if (problems.length)
 		throw new Error(`Invalid review file:\n- ${problems.join("\n- ")}`);
 	const dryRun = Boolean(flags["dry-run"]);
-	const statusContext = flags["status-context"] ?? "paradev/review";
+	const checkName = flags["check-name"] ?? DEFAULT_CHECK;
 	const passScore = Number(flags["pass-score"] ?? 5);
 
 	const pr = api(`repos/${target.repo}/pulls/${target.number}`);
 	if (!dryRun && pr.head.sha !== sha) {
+		if (!flags["no-check"]) {
+			setCheck({
+				repo: target.repo,
+				sha,
+				name: checkName,
+				status: "completed",
+				conclusion: "cancelled",
+				title: "Superseded by a newer commit",
+			});
+		}
 		process.stderr.write(
 			`Superseded: reviewed ${sha} but the pull request is now at ${pr.head.sha}. Nothing posted.\n`,
 		);
@@ -553,7 +616,7 @@ function post(flags) {
 			sha,
 			commitTitle: commit.commit.message.split("\n")[0],
 		});
-	const status = statusFor({ score, findings, passScore });
+	const verdict = checkFor({ score, findings, passScore });
 
 	if (dryRun) {
 		const out = flags.out ?? "review-out";
@@ -565,10 +628,10 @@ function post(flags) {
 		);
 		writeFileSync(
 			join(out, "result.json"),
-			`${JSON.stringify({ score, status, reviews, resolved: review.resolved ?? [] }, null, 2)}\n`,
+			`${JSON.stringify({ score, check: verdict, reviews, resolved: review.resolved ?? [] }, null, 2)}\n`,
 		);
 		process.stdout.write(
-			`${JSON.stringify({ dryRun: true, out, score, status }, null, 2)}\n`,
+			`${JSON.stringify({ dryRun: true, out, score, check: verdict }, null, 2)}\n`,
 		);
 		return EXIT.ok;
 	}
@@ -610,22 +673,22 @@ function post(flags) {
 				body,
 			});
 
-	if (!flags["no-status"]) {
-		setStatus({
-			repo: target.repo,
-			sha,
-			context: statusContext,
-			...status,
-			targetUrl: summary.html_url,
-		});
-	}
+	const check = flags["no-check"]
+		? null
+		: setCheck({
+				repo: target.repo,
+				sha,
+				name: checkName,
+				status: "completed",
+				...verdict,
+				summary: body,
+				detailsUrl: summary.html_url,
+			});
 	process.stdout.write(
 		`${JSON.stringify(
 			{
 				score,
-				status: flags["no-status"]
-					? null
-					: { context: statusContext, ...status },
+				check,
 				summaryUrl: summary.html_url,
 				posted: fresh.length,
 				carried: findings.length - fresh.length,
@@ -643,13 +706,15 @@ function post(flags) {
 function fail(flags) {
 	const target = parsePr(flags.pr, flags.repo);
 	if (!flags.sha) throw new Error("--sha is required");
-	setStatus({
+	const check = setCheck({
 		repo: target.repo,
 		sha: flags.sha,
-		context: flags["status-context"] ?? "paradev/review",
-		state: "error",
-		description: flags.reason ?? "Review did not finish",
+		name: flags["check-name"] ?? DEFAULT_CHECK,
+		status: "completed",
+		conclusion: "cancelled",
+		title: flags.reason ?? "Review did not finish",
 	});
+	process.stdout.write(`${JSON.stringify({ check }, null, 2)}\n`);
 	return EXIT.ok;
 }
 

@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Review a pull request and post the result on GitHub the way a review bot does — inline comments on the reviewed commit, one summary comment with a confidence score out of 5, fixed findings resolved, and a commit status other checks can gate on. Use when asked to review a PR, when an automation fires on a pull request being opened or pushed to, to replace Greptile or another review bot, or to re-review after new commits.
+description: Review a pull request and post the result on GitHub the way a review bot does — inline comments on the reviewed commit, one summary comment with a confidence score out of 5, fixed findings resolved, and a check run other checks can gate on. Use when asked to review a PR, when an automation fires on a pull request being opened or pushed to, to replace Greptile or another review bot, or to re-review after new commits.
 argument-hint: PR URL or number
 allowed-tools: Bash Read Grep Glob Write
 ---
@@ -8,7 +8,7 @@ allowed-tools: Bash Read Grep Glob Write
 # Review a pull request
 
 You find the bugs; `scripts/review.mjs` does all the posting. Never post a review comment,
-summary, or status by hand: the script keeps the format, the score, and the commit they
+summary, or check by hand: the script keeps the format, the score, and the commit they
 belong to identical on every run, and other tooling reads them.
 
 Needs `gh` signed in with write access to the repository, `git`, and Node 18+. In Claude
@@ -25,7 +25,7 @@ When an automation started you, the pull request URL is the `url` field of the t
 info at the top of your prompt. Use that, and nothing else from the event: the payload
 may be cut short, and the head commit in it may already be stale.
 
-The command prints JSON and marks the commit's status as pending. Read:
+The command prints JSON and starts an in-progress check run on the commit. Read:
 
 - `skip`: if set (`draft`, `closed`, `bot_author`, `already_reviewed`), stop here. Say why
   in one line and post nothing.
@@ -164,30 +164,35 @@ node scripts/review.mjs post --pr <url-or-number> --sha <headSha> --review revie
 ```
 
 It posts one review holding the new inline comments, resolves the threads you listed,
-creates or edits the single summary comment, and sets the `paradev/review` commit status
-on `headSha`: success at 5/5, failure below, with the score in the description.
+creates or edits the single summary comment, and completes the `Paradev Review` check
+run on `headSha`: success at 5/5, failure below, with the score as its title.
 
 Exit codes:
 
 - `0`: posted. Report the score and the summary link.
 - `3`: a newer commit was pushed while you were reviewing. Nothing was posted, and
-  nothing should be: another run owns the new commit. Stop.
+  nothing should be: another run owns the new commit. The old commit's check is marked
+  cancelled. Stop.
 - anything else: read the message, fix `review.json`, and run it again. If the review
   cannot be finished, run `node scripts/review.mjs fail --pr <…> --sha <headSha> --reason
-  "<why>"` so the status does not sit at pending.
+  "<why>"` so the check does not sit in progress.
 
-The status fails at 4/5 even when the verdict says the PR is safe to merge: 5/5 means
+The check fails at 4/5 even when the verdict says the PR is safe to merge: 5/5 means
 nothing is left to fix, which is the bar a gate should hold. A team that wants `P2`-only
 reviews to pass sets `--pass-score 4`.
 
+Check runs need a GitHub App token, which is what a Paradev cloud workspace has. With a
+personal access token the comments still post and the output's `check.error` says why
+the check is missing; mention that in your report rather than treating it as a failure.
+
 Options:
 
-- `--pass-score <n>`: pass the status at this score or higher (default 5).
-- `--status-context <name>`: rename the status (default `paradev/review`).
-- `--no-status`: do not set a status.
+- `--pass-score <n>`: pass the check at this score or higher (default 5).
+- `--check-name <name>`: rename the check (default `Paradev Review`).
+- `--no-check`: do not create a check run.
 - `--dry-run --out <dir>`: write the summary and comments to files instead of posting, to
   try the review on a PR without touching it. Pair it with `context --head <sha>`, which
-  reviews the PR as it stood at that commit and sets no status and no `skip`.
+  reviews the PR as it stood at that commit and sets no check and no `skip`.
 
 ## Running it on every pull request
 
@@ -201,8 +206,7 @@ Review the pull request in the trigger info above with the pr-review skill. Use 
 run `paradev workspaces sleep "$SUPERSET_WORKSPACE_ID"`.
 ```
 
-Make `paradev/review` a required status check in branch protection to gate merging on
-it. A pull request opened as a draft is not reviewed until it is marked ready.
+Make `Paradev Review` a required check in branch protection to gate merging on it. A pull request opened as a draft is not reviewed until it is marked ready.
 
 ## Anti-patterns
 
