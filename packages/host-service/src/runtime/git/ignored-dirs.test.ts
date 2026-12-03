@@ -49,6 +49,34 @@ describe("listGitIgnoredDirs", () => {
 		await expect(listGitIgnoredDirs(dir)).rejects.toThrow();
 	});
 
+	test("never caps generated dirs, only the other ignored dirs", async () => {
+		const dir = await createRepo();
+		await writeFile(
+			path.join(dir, ".gitignore"),
+			"cache-*/\nbuild/\nnode_modules/\n",
+		);
+		const makeDir = async (relativeDir: string) => {
+			await mkdir(path.join(dir, relativeDir), { recursive: true });
+			await writeFile(path.join(dir, relativeDir, "entry"), "x");
+		};
+		const indexes = Array.from({ length: 205 }, (_, index) =>
+			String(index).padStart(3, "0"),
+		);
+		for (const index of indexes) {
+			await makeDir(`cache-${index}`);
+			await makeDir(`pkgs/p${index}/build`);
+		}
+		await makeDir("zz/node_modules");
+
+		const ignored = await listGitIgnoredDirs(dir);
+
+		const builds = ignored.filter((entry) => entry.endsWith("/build"));
+		const caches = ignored.filter((entry) => entry.startsWith("cache-"));
+		expect(builds).toHaveLength(205);
+		expect(ignored).toContain("zz/node_modules");
+		expect(caches).toHaveLength(200);
+	});
+
 	test("reports the on-disk casing when the .gitignore rule differs in case", async () => {
 		// macOS: core.ignorecase makes `buildout/` match an on-disk `Buildout`.
 		// What matters for the watcher is that the returned name is the ON-DISK
