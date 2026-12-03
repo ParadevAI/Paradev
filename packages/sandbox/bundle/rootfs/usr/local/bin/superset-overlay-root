@@ -61,7 +61,7 @@ platform_files() {
 # drop what in the upper would hide them (a copy, a whiteout, an opaque
 # parent); and /tmp starts empty on every boot.
 prepare_upper() {
-	{ printf '%s\n' /opt/superset /usr/local/share/superset /etc/superset /tmp; platform_files; } | python3 -I -c '
+	{ printf '%s\n' /opt/superset /usr/local/share/superset "$SUPERSET_OVERLAY_SHARED_DIR" /tmp; platform_files; } | python3 -I -c '
 import os, shutil, sys
 upper = sys.argv[1]
 for path in filter(None, sys.stdin.read().split("\n")):
