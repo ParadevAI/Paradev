@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
 import type { SidebarSlideMode } from "./SidebarSlide";
 
 (
@@ -17,10 +17,42 @@ function Panel() {
 	);
 }
 
-afterEach(cleanup);
+const realFrames = {
+	request: globalThis.requestAnimationFrame,
+	cancel: globalThis.cancelAnimationFrame,
+};
+let frames = new Map<number, FrameRequestCallback>();
+let nextFrameId = 1;
+
+beforeEach(() => {
+	jest.useFakeTimers();
+	frames = new Map();
+	globalThis.requestAnimationFrame = (callback) => {
+		frames.set(nextFrameId, callback);
+		return nextFrameId++;
+	};
+	globalThis.cancelAnimationFrame = (id) => void frames.delete(id);
+});
+
+afterEach(() => {
+	cleanup();
+	jest.useRealTimers();
+	globalThis.requestAnimationFrame = realFrames.request;
+	globalThis.cancelAnimationFrame = realFrames.cancel;
+});
+
+function runFrame() {
+	const due = [...frames];
+	frames.clear();
+	for (const [, callback] of due) callback(0);
+}
 
 const settle = () =>
-	act(() => new Promise<void>((resolve) => setTimeout(resolve, 40)));
+	act(() => {
+		runFrame();
+		runFrame();
+		jest.advanceTimersByTime(1);
+	});
 
 function renderSlide(mode: SidebarSlideMode, keepMounted = false) {
 	const fills: boolean[] = [];
