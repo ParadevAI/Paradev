@@ -180,11 +180,6 @@ export const competitorCopy = {
 			sourceHref: "/compare/superset-vs-conductor",
 			rows: [
 				{
-					label: "New users",
-					paradev: "Free download, free for one user",
-					competitor: "Closed to new sign-ups and downloads",
-				},
-				{
 					label: "Agents",
 					paradev:
 						"Any CLI agent: Claude Code, Codex, Cursor Agent, OpenCode, Gemini CLI, Amp and more",
@@ -199,11 +194,6 @@ export const competitorCopy = {
 					label: "Platforms",
 					paradev: "macOS, Linux",
 					competitor: "macOS",
-				},
-				{
-					label: "Cloud workspaces",
-					paradev: "On Team plans and up",
-					competitor: "Conductor Cloud has shut down",
 				},
 				{
 					label: "License",
