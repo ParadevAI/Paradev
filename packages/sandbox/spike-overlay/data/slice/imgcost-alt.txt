@@ -1,0 +1,7 @@
+big_default size=973840685860 mkfs_ms=27 alloc=1088929792 journal=1024M inodes=59441152 df= 892G 892G
+   e2fsck_ms=7
+big_journal128M size=973840685860 mkfs_ms=27 alloc=149372928 journal=128M inodes=59441152 df= 893G 893G
+   e2fsck_ms=6
+root_size_default size=68652367872 mkfs_ms=10 alloc=273354752 journal=256M inodes=4194304 df= 63G 63G
+   e2fsck_ms=5
+ 

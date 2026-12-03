@@ -72,7 +72,7 @@ const wsMounts = () => ({ "/opt/agents": { drive: AGENTS, mode: "snapshot" }, "/
 
 switch (process.argv[2]) {
 	case "golden": {
-		const box = await Sandbox.create({ ...creds, name: "ovl-slice-g4", image: "superset-hostsvc", region: "sfo1", persistent: true, snapshotExpiration: 3 * 86400_000, keepLastSnapshots: { count: 1 }, timeout: 20 * 60_000, resources: { vcpus: 8 }, ports: [4879], mounts: { "/opt/agents": { drive: AGENTS, mode: "snapshot" } }, tags: { spike: "ovl-slice" } });
+		const box = await Sandbox.create({ ...creds, name: "ovl-slice-g4", image: process.env.IMAGE ?? "superset-hostsvc", region: "sfo1", persistent: true, snapshotExpiration: 3 * 86400_000, keepLastSnapshots: { count: 1 }, timeout: 20 * 60_000, resources: { vcpus: 8 }, ports: [4879], mounts: { "/opt/agents": { drive: AGENTS, mode: "snapshot" } }, tags: { spike: "ovl-slice" } });
 		const tools = await sh(box, "for t in mkfs.ext4 e2fsck python3 unshare nsenter findmnt losetup mountpoint; do printf '%s=%s ' $t $(command -v $t || echo MISSING); done; cat /opt/superset/bundle/current.bundle-hash");
 		const inst = await install(box);
 		const clone = await sh(box, `install -d -o ubuntu -g ubuntu /workspace && runuser -u ubuntu -- git clone -q --depth 1 --branch ${REPO.baseBranch} ${REPO.url} /workspace/${REPO.path} && rm -rf /var/lib/superset/checkouts && echo cloned`);
@@ -83,6 +83,7 @@ switch (process.argv[2]) {
 		break;
 	}
 	case "create": {
+		if (!st.golden) throw new Error("no golden snapshot in state.json; run golden first");
 		const d = await Drive.getOrCreate({ ...creds, name: "ovl-slice-d4", region: "sfo1" });
 		const s = Date.now();
 		const box = await Sandbox.create({ ...creds, name: "ovl-slice-w4", source: { type: "snapshot", snapshotId: st.golden }, region: "sfo1", persistent: false, timeout: 30 * 60_000, resources: { vcpus: 8 }, ports: [4879], mounts: wsMounts(), tags: { spike: "ovl-slice" } });
