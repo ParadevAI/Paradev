@@ -13,7 +13,7 @@ import {
 	listProjectSandboxes,
 } from "../../lib/sandbox";
 import { isProductionDeployment } from "../../lib/sandbox/environment-build/deployment";
-import { publishCloudWorkspaceJobs } from "./jobs";
+import { publishCloudWorkspaceJobBatch } from "./jobs";
 import { namedDrives, namedSandboxes, teardownBox } from "./teardown";
 import {
 	DAY_MS,
@@ -80,21 +80,22 @@ const defaultRetentionDeps = {
 	teardownBox,
 	deleteDrive,
 	publish: (items: RetentionItem[]) =>
-		publishCloudWorkspaceJobs<RetentionItem>(
+		publishCloudWorkspaceJobBatch<RetentionItem>(
 			items.map((item) => ({
 				path: RETENTION_ITEM_JOB_PATH,
 				body: item,
 				deduplicationId: `cleanup-${item.rule}-${item.name}`,
+				runLocally: (body) => reapRetentionItem(body),
+			})),
+			{
 				// Vercel allows 20 deletes a second; a retire also settles billing.
 				flowControl: {
 					key: "cloud-workspace-cleanup",
 					parallelism: 4,
 					rate: 10,
 				},
-				// The next select is the retry.
 				retries: 0,
-				runLocally: (body) => reapRetentionItem(body),
-			})),
+			},
 		),
 	log: (line: string) => console.log(line),
 };
@@ -121,25 +122,23 @@ async function driveVerdicts(
 	return drives.map((drive) => {
 		const agents = SANDBOX_AGENT_TOOLS_DRIVE_PATTERN.test(drive.name);
 		const age = now - drive.createdAt;
-		const keep = drive.heldBy
-			? "a box holds it"
-			: SANDBOX_WORKSPACE_DRIVE_PATTERN.test(drive.name)
-				? named.has(drive.name)
-					? "a workspace row names it"
-					: age < LEFTOVER_AGE_MS
-						? "made less than 7 days ago"
-						: undefined
-				: !agents
-					? "not a drive this job owns"
-					: !current
-						? "no current release recorded"
-						: of(current, drive.name)
-							? "the current release's"
-							: previousKept && previous && of(previous, drive.name)
-								? "the previous release's, kept 48 h after the current one"
-								: age < AGENTS_DRIVE_KEEP_MS
-									? "made less than 48 h ago"
-									: undefined;
+		const keep = SANDBOX_WORKSPACE_DRIVE_PATTERN.test(drive.name)
+			? named.has(drive.name)
+				? "a workspace row names it"
+				: age < LEFTOVER_AGE_MS
+					? "made less than 7 days ago"
+					: undefined
+			: !agents
+				? "not a drive this job owns"
+				: !current
+					? "no current release recorded"
+					: of(current, drive.name)
+						? "the current release's"
+						: previousKept && previous && of(previous, drive.name)
+							? "the previous release's, kept 48 h after the current one"
+							: age < AGENTS_DRIVE_KEEP_MS
+								? "made less than 48 h ago"
+								: undefined;
 		return {
 			keep,
 			item: {
@@ -226,10 +225,6 @@ export async function selectCloudWorkspaceRetention({
 	return { counts };
 }
 
-/**
- * Checks one item again against the database now and deletes it. A failure
- * is logged and reported, and the next select queues the item again.
- */
 export async function reapRetentionItem(
 	item: RetentionItem,
 	{

@@ -296,14 +296,6 @@ describe("the cleanup job", () => {
 		expect(done).toEqual([]);
 	};
 
-	test("a drive a box holds is not published", async () => {
-		await agentsKeeps("agent-tools-sfo1-aaaaaaaaaaaa", {
-			listDrives: async () => [
-				{ ...drive("agent-tools-sfo1-aaaaaaaaaaaa"), heldBy: "ws-running" },
-			],
-		});
-	});
-
 	test("agents drive: the current release's is kept", async () => {
 		await agentsKeeps(agentsDrive(CURRENT));
 	});

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import {
 	RETENTION_ITEM_JOB_PATH,
 	type RetentionItem,
@@ -17,5 +18,7 @@ export async function POST(request: Request): Promise<Response> {
 	);
 	if (rejected) return rejected;
 	const outcome = await reapRetentionItem(JSON.parse(body) as RetentionItem);
+	// Turbopack builds do not wrap route handlers, so nothing else flushes a failed item's event.
+	await Sentry.flush(2_000).catch(() => false);
 	return Response.json({ ok: true, outcome });
 }
