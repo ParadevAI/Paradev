@@ -1,1 +1,0 @@
-export { isAccountInCloud } from "./cloudAccountState";

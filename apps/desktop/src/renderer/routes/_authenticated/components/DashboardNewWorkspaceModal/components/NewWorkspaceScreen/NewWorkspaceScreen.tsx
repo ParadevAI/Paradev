@@ -45,6 +45,7 @@ import { track } from "renderer/lib/analytics";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
+import { AddAccountDialog } from "renderer/routes/_authenticated/components/AgentAccounts/components/AddAccountDialog";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
 import {
 	type AgentSwitcher,
@@ -53,7 +54,6 @@ import {
 import { ModePicker } from "renderer/routes/_authenticated/components/AgentComposer/components/ModePicker";
 import { useGitHubMentionProviders } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useGitHubMentionProviders";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
-import { CloudAuthDialog } from "renderer/routes/_authenticated/components/CloudAuthDialog";
 import { CreateEnvironmentFlow } from "renderer/routes/_authenticated/components/CreateEnvironmentFlow";
 import { EnvironmentPickerPill } from "renderer/routes/_authenticated/components/EnvironmentPickerPill";
 import { SetUpEnvironmentButton } from "renderer/routes/_authenticated/components/SetUpEnvironmentButton";
@@ -1072,28 +1072,20 @@ export function NewWorkspaceScreen({
 					setCloudDialogOpen(true);
 				}}
 			/>
-			<CloudAuthDialog
-				accountLabel={cloudCredential.accountLabel}
-				chooseMethod={cloudCredential.chooseMethod}
-				disconnect={cloudCredential.disconnect}
-				label={cloudAgentLabel}
-				onOpenChange={(open) => {
-					setCloudDialogOpen(open);
-					if (!open) setPendingCloudCreate(false);
-				}}
-				open={cloudDialogOpen}
-				presetId={cloudPresetId}
-				save={(input) =>
-					cloudCredential.save({
-						...input,
-						accountLabel:
-							input.accountLabel ?? localCloudAgentAccount?.email ?? undefined,
-					})
-				}
-				setManual={cloudCredential.setManual}
-				signedIn={cloudCredential.signedIn}
-				state={cloudCredential.state}
-			/>
+			{(cloudPresetId === "claude" || cloudPresetId === "codex") && (
+				<AddAccountDialog
+					open={cloudDialogOpen}
+					onOpenChange={(open) => {
+						setCloudDialogOpen(open);
+						if (!open) setPendingCloudCreate(false);
+					}}
+					agent={cloudPresetId}
+					hostUrl={activeHostUrl}
+					onAccountAdded={() => {}}
+					onDefaultSwitched={() => {}}
+					cloud={{ credential: cloudCredential, only: true }}
+				/>
+			)}
 		</>
 	) : null;
 

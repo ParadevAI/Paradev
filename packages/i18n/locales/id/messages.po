@@ -100,6 +100,10 @@ msgstr "[prompt]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} dari # chat dipindahkan} other {{done} dari # chat dipindahkan}}"
 
+#. placeholder {0}: accounts.length
+msgid "{0, plural, one {# account} other {# accounts}}"
+msgstr "{0, plural, other {# akun}}"
+
 #. placeholder {0}: ports.length
 msgid "{0, plural, one {# active port: hide details} other {# active ports: hide details}}"
 msgstr "{0, plural, one {# port aktif: sembunyikan detail} other {# port aktif: sembunyikan detail}}"
@@ -426,6 +430,10 @@ msgstr "{0} → {1} tertunda"
 msgid "{0} actions"
 msgstr "Aksi {0}"
 
+#. placeholder {0}: account.provider
+msgid "{0} API key"
+msgstr "Kunci API {0}"
+
 #. placeholder {0}: formatTokens(belowGap > 0n ? belowGap : 0n)
 msgid "{0} behind you"
 msgstr "{0} di belakang Anda"
@@ -433,6 +441,10 @@ msgstr "{0} di belakang Anda"
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "cabang {0}"
+
+#. placeholder {0}: formatCompactNumber(member.usage.byAgent[key] ?? 0)
+msgid "{0} calls"
+msgstr "{0} panggilan"
 
 #. placeholder {0}: params?.agent
 msgid "{0} cannot be signed in this way yet."
@@ -554,6 +566,12 @@ msgstr "{0} dari {totalCount}"
 #. placeholder {0}: creator.name
 msgid "{0} on {created}"
 msgstr "{0} pada {created}"
+
+#. placeholder {0}: formatCompactNumber(payers.own)
+#. placeholder {1}: formatCompactNumber(payers.company)
+#. placeholder {2}: formatCompactNumber(payers.paradev)
+msgid "{0} on own accounts, {1} on company keys, {2} paid by Paradev"
+msgstr "{0} di akun sendiri, {1} di kunci perusahaan, {2} dibayar oleh Paradev"
 
 #. placeholder {0}: plugin.interface.displayName
 msgid "{0} options"
@@ -814,6 +832,12 @@ msgstr "{behindCount, plural, one {Tertinggal # commit dari main, perlu rebase} 
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} dari {totalBranches}"
 
+msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
+msgstr "{calls} panggilan · {tokens} token · perkiraan {cost} · {own} di akun Anda sendiri"
+
+msgid "{calls} calls in 30 days"
+msgstr "{calls} panggilan dalam 30 hari"
+
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Perubahan · # file} other {Perubahan · # file}}"
 
@@ -825,6 +849,9 @@ msgstr "{closedCount} tertutup"
 
 msgid "{commitCount, plural, one {# commit} other {# commits}}"
 msgstr "{commitCount, plural, one {# commit} other {# commit}}"
+
+msgid "{company} calls on company keys, {paradev} paid by Paradev"
+msgstr "{company} panggilan di kunci perusahaan, {paradev} dibayar oleh Paradev"
 
 msgid "{companyName} finds your Conductor worktrees and imports them in place, with uncommitted changes."
 msgstr "{companyName} menemukan worktree Conductor Anda dan mengimpornya di tempat, beserta perubahan yang belum di-commit."
@@ -1119,8 +1146,14 @@ msgstr "{label} kembali menjadi belum diatur. Tidak ada yang berubah di dalam wo
 msgid "{label} is set to manual"
 msgstr "{label} kini memakai login manual"
 
+msgid "{label} left"
+msgstr "Sisa {label}"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Kuota {label} terpakai: {summary}. Buka pengaturan penggunaan"
+
+msgid "{left}% left"
+msgstr "Sisa {left}%"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -1239,6 +1272,9 @@ msgstr "{othersCount, plural, one {Juga berubah di workspace ini: # file} other 
 msgid "{over} overage"
 msgstr "kelebihan {over}"
 
+msgid "{own} of {total} calls"
+msgstr "{own} dari {total} panggilan"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} dapat membaca dan mengubah data di akun {pluginLabel} Anda atas nama Anda, termasuk di versi halaman ini yang akan datang. Halaman ini dapat mengirim apa yang dibacanya ke situs web lain. Izinkan hanya halaman yang Anda percayai."
 
@@ -1272,6 +1308,9 @@ msgstr "{pending} dari {total} check berjalan"
 
 msgid "{percent} used"
 msgstr "{percent} terpakai"
+
+msgid "{period} days"
+msgstr "{period} hari"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Bergabung {joined}"
@@ -1493,6 +1532,10 @@ msgstr "{waiting} Menunggu"
 
 msgid "{windowLabel} limit {percent} used"
 msgstr "Batas {windowLabel}: {percent} terpakai"
+
+#. placeholder {0}: members.length
+msgid "{withAccounts} of {0}"
+msgstr "{withAccounts} dari {0}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: host tidak tersedia"
@@ -1984,6 +2027,9 @@ msgstr "Accordion"
 msgid "Account"
 msgstr "Akun"
 
+msgid "Account actions"
+msgstr "Tindakan akun"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
 msgstr "Instalasi ke akun hanya menangani manifes internal, jadi {plugin} dari {marketplace} belum dapat dipasang ke akun Anda. Plugin tetap terpasang di mesin ini."
@@ -2061,6 +2107,10 @@ msgstr "Tambah"
 msgid "Add {0} account"
 msgstr "Tambah akun {0}"
 
+#. placeholder {0}: AGENT_LABELS[agent]
+msgid "Add {0} account for cloud"
+msgstr "Tambahkan akun {0} untuk cloud"
+
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Tambahkan {0} ke workspace"
@@ -2076,6 +2126,9 @@ msgstr "Tambahkan {repositoryName} sebagai proyek di perangkat ini terlebih dahu
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "Tambahkan #{prNumber} ke antrean merge?"
+
+msgid "Add a {providerLabel} API key"
+msgstr "Tambah kunci API {providerLabel}"
 
 msgid "Add a comment…"
 msgstr "Tambahkan komentar…"
@@ -2179,6 +2232,9 @@ msgstr "Tambahkan instruksi"
 #. placeholder {0}: issue.issueNumber
 msgid "Add issue #{0} to workspace"
 msgstr "Tambahkan issue #{0} ke workspace"
+
+msgid "Add key"
+msgstr "Tambah kunci"
 
 msgid "Add label"
 msgstr "Tambah label"
@@ -2378,6 +2434,9 @@ msgstr "Terhadap Main"
 msgid "Agent"
 msgstr "Agen"
 
+msgid "Agent calls through Paradev's router, last 30 days"
+msgstr "Panggilan agen melalui router Paradev, 30 hari terakhir"
+
 msgid "Agent Configs"
 msgstr "Konfigurasi Agen"
 
@@ -2431,6 +2490,9 @@ msgstr "pengaturan agen"
 
 msgid "Agent settings"
 msgstr "Pengaturan agen"
+
+msgid "Agent usage"
+msgstr "Penggunaan agen"
 
 msgid "Agent usage rankings"
 msgstr "Peringkat penggunaan agen"
@@ -3278,6 +3340,9 @@ msgstr "Sekilas"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Setidaknya satu tim yang bisa kami sebut namanya, termasuk tim kami, melewati semua gerbang F4 selama satu kuartal penuh dan mempublikasikan angkanya."
 
+msgid "At limit"
+msgstr "Mencapai batas"
+
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "Paling banyak {AUTO_TOPUP_MONTHLY_LIMIT} kali isi ulang per bulan, jadi hingga {monthlyMax} per bulan."
 
@@ -3620,6 +3685,9 @@ msgstr "Jam yang ditagih"
 
 msgid "Billed monthly"
 msgstr "Ditagih bulanan"
+
+msgid "Billed per token"
+msgstr "Ditagih per token"
 
 msgid "Billed per token."
 msgstr "Ditagih per token."
@@ -4044,6 +4112,9 @@ msgstr "Tidak bisa membuka path workspace jarak jauh di editor eksternal"
 msgid "Can't open remote workspace paths in Finder"
 msgstr "Tidak bisa membuka path workspace jarak jauh di Finder"
 
+msgid "Can't reach Paradev's router. Agents use the accounts on this machine."
+msgstr "Tidak dapat menjangkau router Paradev. Agen menggunakan akun di mesin ini."
+
 msgid "Can't reach the host"
 msgstr "Tidak dapat menjangkau host"
 
@@ -4307,6 +4378,9 @@ msgstr "Sesi chat tidak ditemukan"
 msgid "Chat surfaces: messages, reasoning, suggestions"
 msgstr "Permukaan chat: pesan, penalaran, saran"
 
+msgid "ChatGPT account added."
+msgstr "Akun ChatGPT ditambahkan."
+
 msgid "Chats"
 msgstr "Obrolan"
 
@@ -4507,6 +4581,9 @@ msgstr "Perjelas ini"
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Sesi Claude Code, dengan claude --resume"
 
+msgid "Claude Code, Codex or pdev"
+msgstr "Claude Code, Codex, atau pdev"
+
 msgid "Claude Code, Codex, and OpenCode are the agents; Paradev is where you run many of them at once. Each task gets its own Git worktree and branch, so ten agents can work on ten branches simultaneously while you monitor, review, and merge from one place."
 msgstr "Claude Code, Codex, dan OpenCode adalah agennya; Paradev adalah tempat Anda menjalankan banyak agen sekaligus. Setiap tugas mendapat Git worktree dan branch sendiri, sehingga sepuluh agen dapat bekerja di sepuluh branch secara bersamaan sementara Anda memantau, meninjau, dan menggabungkan dari satu tempat."
 
@@ -4524,6 +4601,9 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, dan lainnya."
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude kini berjalan di workspace component-showcase."
+
+msgid "Claude subscription"
+msgstr "Langganan Claude"
 
 msgid "Clean up stale TODOs…"
 msgstr "Bereskan TODO yang basi…"
@@ -4914,6 +4994,12 @@ msgstr "Workspace cloud tidak diaktifkan untuk {account}. Workspace cloud tersed
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Ruang kerja cloud tidak termasuk dalam paket Anda."
+
+msgid "Cloud workspaces can't use it yet: {reason}"
+msgstr "Workspace cloud belum bisa menggunakannya: {reason}"
+
+msgid "Cloud workspaces can't use the sign-in on this machine, so they get their own."
+msgstr "Workspace cloud tidak bisa memakai login di perangkat ini, jadi mereka punya login sendiri."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Workspace cloud melakukan commit, push, dan membuka pull request atas nama Anda"
@@ -5611,6 +5697,9 @@ msgstr "Salin kode"
 
 msgid "Copy Code"
 msgstr "Salin Kode"
+
+msgid "Copy code and open"
+msgstr "Salin kode dan buka"
 
 msgid "Copy command"
 msgstr "Salin perintah"
@@ -6948,9 +7037,6 @@ msgstr "Branch default"
 msgid "Default effort"
 msgstr "Effort bawaan"
 
-msgid "Default for new agents"
-msgstr "Bawaan untuk agen baru"
-
 msgid "Default location for new worktree workspaces on this host."
 msgstr "Lokasi bawaan untuk workspace worktree baru di host ini."
 
@@ -8121,6 +8207,9 @@ msgstr "esc untuk menutup"
 msgid "esc to exit"
 msgstr "esc untuk keluar"
 
+msgid "estimated cost"
+msgstr "perkiraan biaya"
+
 msgid "Event"
 msgstr "Peristiwa"
 
@@ -8204,6 +8293,9 @@ msgstr "Semua orang tetap di v{sharedVersion} sampai Anda mengubahnya"
 
 msgid "Everyone with access to this organization."
 msgstr "Semua orang yang punya akses ke organisasi ini."
+
+msgid "Everyone's accounts are working"
+msgstr "Akun semua orang berfungsi"
 
 msgid "Everything carries over."
 msgstr "Semuanya tetap terbawa."
@@ -9527,6 +9619,9 @@ msgstr "Dapatkan aplikasi iPhone dan iPad"
 msgid "Gets an invite to join {organizationName}"
 msgstr "Akan menerima undangan untuk bergabung ke {organizationName}"
 
+msgid "Getting a code…"
+msgstr "Mendapatkan kode…"
+
 msgid "Getting the device ready"
 msgstr "Menyiapkan perangkat"
 
@@ -10700,6 +10795,9 @@ msgstr "Apakah Paradev open source?"
 msgid "Is Paradev SOC 2 compliant?"
 msgstr "Apakah Paradev patuh SOC 2?"
 
+msgid "is set up for cloud workspaces."
+msgstr "sudah disiapkan untuk workspace cloud."
+
 msgid "is signed in."
 msgstr "sudah masuk."
 
@@ -11679,9 +11777,6 @@ msgstr "Samakan ukuran semua panel"
 msgid "Make default"
 msgstr "Jadikan bawaan"
 
-msgid "Make default: launch new terminals and agents on this account."
-msgstr "Jadikan bawaan: jalankan terminal dan agen baru dengan akun ini."
-
 msgid "Make public"
 msgstr "Jadikan publik"
 
@@ -11708,6 +11803,9 @@ msgstr "Kelola"
 
 msgid "Manage {title}"
 msgstr "Kelola {title}"
+
+msgid "Manage accounts"
+msgstr "Kelola akun"
 
 msgid "Manage accounts…"
 msgstr "Kelola akun…"
@@ -12352,6 +12450,9 @@ msgctxt "sort order"
 msgid "Name"
 msgstr "Nama"
 
+msgid "Name (optional)"
+msgstr "Nama (opsional)"
+
 msgid "Name and a URL-friendly slug. Both can be changed later."
 msgstr "Nama dan slug yang ramah URL. Keduanya bisa diubah nanti."
 
@@ -12402,6 +12503,9 @@ msgstr "Menu Navigasi"
 
 msgid "Need app-level wiring (form state, chart data, app shell)"
 msgstr "Butuh perangkaian di level aplikasi (state form, data grafik, app shell)"
+
+msgid "need attention"
+msgstr "perlu perhatian"
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Butuh status chat/tool-call langsung (ToolUIPart, stream) atau app shell"
@@ -12686,6 +12790,9 @@ msgstr "Tidak ada login {0} di host ini. Masuk dan penggunaannya akan muncul di 
 
 msgid "No access to this host"
 msgstr "Tidak ada akses ke host ini"
+
+msgid "No account. Calls go to company keys or Paradev."
+msgstr "Tidak ada akun. Panggilan masuk ke kunci perusahaan atau Paradev."
 
 msgid "No active host"
 msgstr "Tidak ada host aktif"
@@ -13052,6 +13159,9 @@ msgstr "Tidak ada nama tersimpan"
 msgid "No one can post in it, and it leaves everyone's sidebar."
 msgstr "Tidak ada yang bisa memposting di sini, dan kanal ini hilang dari bilah sisi semua orang."
 
+msgid "No one has added an agent account or made an agent call yet."
+msgstr "Belum ada yang menambahkan akun agen atau melakukan panggilan agen."
+
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "Tidak ada yang cocok di {organizationName}. Ketik email lengkap untuk mengundang orang baru."
 
@@ -13078,6 +13188,9 @@ msgstr "Tidak ada obrolan lain di sini"
 
 msgid "No other device is set up for this account."
 msgstr "Tidak ada perangkat lain yang disiapkan untuk akun ini."
+
+msgid "No own accounts"
+msgstr "Tidak ada akun sendiri"
 
 msgid "No pages match"
 msgstr "Tidak ada halaman yang cocok"
@@ -13301,6 +13414,9 @@ msgstr "Belum ada utas atau tugas"
 
 msgid "No threads yet"
 msgstr "Belum ada utas"
+
+msgid "No token found. Try again."
+msgstr "Token tidak ditemukan. Coba lagi."
 
 msgid "No triggers"
 msgstr "Tanpa pemicu"
@@ -13608,6 +13724,9 @@ msgstr "dari {total} gerbang F3 dan F4"
 
 msgid "of all tokens"
 msgstr "dari semua token"
+
+msgid "of calls on people's own accounts"
+msgstr "panggilan di akun milik orang sendiri"
 
 msgid "Off"
 msgstr "Mati"
@@ -14322,6 +14441,9 @@ msgstr "Buka tampilan penggunaan sumber daya di command palette"
 msgid "Open the run's workspace"
 msgstr "Buka workspace run ini"
 
+msgid "Open the sign-in page and enter this code. Codex then uses this account on this machine and in cloud workspaces."
+msgstr "Buka halaman masuk dan masukkan kode ini. Codex lalu menggunakan akun ini di mesin ini dan di workspace cloud."
+
 msgid "open the task in a workspace"
 msgstr "membuka tugas di workspace"
 
@@ -14487,6 +14609,9 @@ msgstr "Host Lain"
 
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "Orang lain sedang menggunakan proyek ini. Ketik <0>{projectName}</0> untuk mengonfirmasi."
+
+msgid "Other providers…"
+msgstr "Penyedia lain…"
 
 msgid "Other Team Members"
 msgstr "Anggota Tim Lainnya"
@@ -14703,6 +14828,9 @@ msgstr "CPU Paradev"
 msgid "Paradev CPU · last 5 min"
 msgstr "CPU Paradev · 5 menit terakhir"
 
+msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
+msgstr "Paradev menghapus data masuk yang tersimpan. Agen di semua mesin dan di workspace cloud berhenti menggunakannya. Akunnya sendiri tidak terpengaruh."
+
 msgid "Paradev Design System"
 msgstr "Design System Paradev"
 
@@ -14771,6 +14899,9 @@ msgstr "Paradev adalah meja kerja untuk transisi dari F3 ke F4: agen paralel di 
 
 msgid "Paradev isn't on Windows yet"
 msgstr "Paradev baru tersedia untuk Mac"
+
+msgid "Paradev keeps the key encrypted and never shows it again."
+msgstr "Paradev menyimpan kunci dalam bentuk terenkripsi dan tidak pernah menampilkannya lagi."
 
 msgid "Paradev may sign you back in after restart. Please try signing out again."
 msgstr "Paradev mungkin memasukkan Anda lagi setelah mulai ulang. Silakan coba keluar sekali lagi."
@@ -14846,6 +14977,10 @@ msgstr "paradev.com"
 
 msgid "Paradev's mobile app lets me keep my agents moving and unblock them from anywhere, even when I'm nowhere near my computer."
 msgstr "Aplikasi seluler Paradev memungkinkan saya menjaga agen tetap bekerja dan mengatasi hambatannya dari mana saja, bahkan saat saya jauh dari komputer."
+
+#. placeholder {0}: errorMessage(error)
+msgid "Paradev's router could not save it, so it is added on this machine only: {0}"
+msgstr "Router Paradev tidak dapat menyimpannya, jadi hanya ditambahkan di mesin ini: {0}"
 
 msgid "Paragraph"
 msgstr "Paragraf"
@@ -14980,6 +15115,9 @@ msgstr "Undangan Tertunda"
 
 msgid "People"
 msgstr "Orang"
+
+msgid "people have their own accounts"
+msgstr "orang memiliki akun sendiri"
 
 msgid "People outside {organizationName} lose access, and the public link stops working."
 msgstr "Orang di luar {organizationName} kehilangan akses, dan tautan publik berhenti berfungsi."
@@ -16193,6 +16331,12 @@ msgstr "Segarkan pull request"
 msgid "Refresh pull requests"
 msgstr "Segarkan pull request"
 
+msgid "Refresh usage"
+msgstr "Muat ulang penggunaan"
+
+msgid "Refreshes on next run"
+msgstr "Diperbarui saat dijalankan berikutnya"
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Diperbarui saat Claude Code berikutnya dijalankan."
 
@@ -16709,6 +16853,9 @@ msgstr "Reset zoom"
 msgid "Reset Zoom"
 msgstr "Reset zoom"
 
+msgid "Resets"
+msgstr "Direset"
+
 msgid "Resets at {until}"
 msgstr "Direset pada {until}"
 
@@ -17083,6 +17230,9 @@ msgstr "Cabut kunci API"
 
 msgid "Revoke key"
 msgstr "Cabut kunci"
+
+msgid "Revoked"
+msgstr "Dicabut"
 
 msgid "Rewrote it and published version 2."
 msgstr "Sudah ditulis ulang dan versi 2 diterbitkan."
@@ -18598,6 +18748,9 @@ msgstr "Masuk dengan akun lain"
 msgid "Sign in with another account, or ask an admin of the organization to invite you."
 msgstr "Masuk dengan akun lain, atau minta admin organisasi untuk mengundang Anda."
 
+msgid "Sign in with ChatGPT"
+msgstr "Masuk dengan ChatGPT"
+
 msgid "Sign in with email"
 msgstr "Masuk dengan email"
 
@@ -18662,6 +18815,9 @@ msgstr "Langkah pendaftaran"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Masuk sebagai <0>{userName}</0>"
+
+msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
+msgstr "Hanya masuk di perangkat ini. Tambahkan akun untuk menggunakannya di workspace cloud."
 
 msgid "Signed in to ChatGPT"
 msgstr "Masuk ke ChatGPT"
@@ -19670,9 +19826,6 @@ msgstr "Sinkronkan Repositori"
 
 msgid "Sync started"
 msgstr "Sinkronisasi dimulai"
-
-msgid "Sync to cloud"
-msgstr "Sinkronkan ke cloud"
 
 msgid "Synced {syncedAgo}"
 msgstr "Disinkronkan {syncedAgo}"
@@ -20828,6 +20981,9 @@ msgstr "Ini menghapus proyek dan workspace-nya untuk semua orang di perangkat ya
 msgid "This removes the worktree from disk and closes the workspace."
 msgstr "Ini menghapus worktree dari disk dan menutup workspace."
 
+msgid "This replaces {replacesCloudLabel} in cloud workspaces."
+msgstr "Ini menggantikan {replacesCloudLabel} di workspace cloud."
+
 msgid "This replaces its label, command, arguments, prompt and resume settings, environment variables, and icon with the current bundled configuration."
 msgstr "Ini mengganti label, perintah, argumen, pengaturan prompt dan resume, variabel environment, serta ikonnya dengan konfigurasi bawaan yang berlaku sekarang."
 
@@ -21562,6 +21718,9 @@ msgstr "Host tidak diketahui"
 msgid "Unknown Host"
 msgstr "Host Tidak Diketahui"
 
+msgid "Unknown member"
+msgstr "Anggota tidak dikenal"
+
 msgid "Unknown pane"
 msgstr "Panel tidak dikenal"
 
@@ -21872,6 +22031,9 @@ msgstr "Bagian penggunaan"
 
 msgid "Usage settings"
 msgstr "Pengaturan penggunaan"
+
+msgid "Usage unavailable"
+msgstr "Penggunaan tidak tersedia"
 
 msgid "Usage unavailable."
 msgstr "Penggunaan tidak tersedia."
@@ -22240,6 +22402,9 @@ msgstr "Menunggu proses masuk…"
 msgid "Waiting for the subagent's first message…"
 msgstr "Menunggu pesan pertama dari subagen…"
 
+msgid "Waiting for you to finish in the browser…"
+msgstr "Menunggu Anda selesai di browser…"
+
 msgid "Waiting for your input"
 msgstr "Menunggu masukan Anda"
 
@@ -22583,6 +22748,9 @@ msgstr "Paket mana yang menyertakan otomatisasi?"
 msgid "Who can open it"
 msgstr "Siapa yang bisa membuka"
 
+msgid "Who uses Claude Code, Codex and pdev, on whose account, and who is blocked."
+msgstr "Siapa yang menggunakan Claude Code, Codex, dan pdev, dengan akun siapa, dan siapa yang diblokir."
+
 msgid "Whole Task"
 msgstr "Tugas utuh"
 
@@ -22625,6 +22793,9 @@ msgstr "Wordmark, hitam"
 
 msgid "Wordmark, white"
 msgstr "Wordmark, putih"
+
+msgid "Work"
+msgstr "Kerja"
 
 msgid "Work from tickets"
 msgstr "Bekerja dari tiket"
@@ -22675,6 +22846,9 @@ msgstr "Berfungsi di"
 
 msgid "Works in every agent"
 msgstr "Berfungsi di setiap agen"
+
+msgid "Works on this machine and in cloud workspaces."
+msgstr "Berfungsi di perangkat ini dan di workspace cloud."
 
 msgid "Works when environments are clean. Environments are rarely clean."
 msgstr "Berhasil kalau environment-nya bersih. Environment jarang bersih."

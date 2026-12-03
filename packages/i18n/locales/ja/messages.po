@@ -100,6 +100,10 @@ msgstr "[プロンプト]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done}/#件のチャットを移動しました} other {{done}/#件のチャットを移動しました}}"
 
+#. placeholder {0}: accounts.length
+msgid "{0, plural, one {# account} other {# accounts}}"
+msgstr "{0, plural, other {# 件のアカウント}}"
+
 #. placeholder {0}: ports.length
 msgid "{0, plural, one {# active port: hide details} other {# active ports: hide details}}"
 msgstr "{0, plural, one {#個のアクティブなポート：詳細を隠す} other {#個のアクティブなポート：詳細を隠す}}"
@@ -426,6 +430,10 @@ msgstr "{0} → {1} 保留中"
 msgid "{0} actions"
 msgstr "{0}の操作"
 
+#. placeholder {0}: account.provider
+msgid "{0} API key"
+msgstr "{0} APIキー"
+
 #. placeholder {0}: formatTokens(belowGap > 0n ? belowGap : 0n)
 msgid "{0} behind you"
 msgstr "{0}差で後続"
@@ -433,6 +441,10 @@ msgstr "{0}差で後続"
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "{0} の分岐"
+
+#. placeholder {0}: formatCompactNumber(member.usage.byAgent[key] ?? 0)
+msgid "{0} calls"
+msgstr "{0} 回の呼び出し"
 
 #. placeholder {0}: params?.agent
 msgid "{0} cannot be signed in this way yet."
@@ -554,6 +566,12 @@ msgstr "{totalCount}件中{0}件目"
 #. placeholder {0}: creator.name
 msgid "{0} on {created}"
 msgstr "{0}（{created}）"
+
+#. placeholder {0}: formatCompactNumber(payers.own)
+#. placeholder {1}: formatCompactNumber(payers.company)
+#. placeholder {2}: formatCompactNumber(payers.paradev)
+msgid "{0} on own accounts, {1} on company keys, {2} paid by Paradev"
+msgstr "自分のアカウントで {0}、会社のキーで {1}、Paradev 負担で {2}"
 
 #. placeholder {0}: plugin.interface.displayName
 msgid "{0} options"
@@ -814,6 +832,12 @@ msgstr "{behindCount, plural, one {mainより#コミット遅れています。�
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{totalBranches}件中{branchPosition}件目"
 
+msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
+msgstr "{calls} 回の呼び出し · {tokens} トークン · 推定 {cost} · 自分のアカウントで {own}"
+
+msgid "{calls} calls in 30 days"
+msgstr "30日間で {calls} 回の呼び出し"
+
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {変更 · #件のファイル} other {変更 · #件のファイル}}"
 
@@ -825,6 +849,9 @@ msgstr "{closedCount}件未通過"
 
 msgid "{commitCount, plural, one {# commit} other {# commits}}"
 msgstr "{commitCount, plural, one {#件のコミット} other {#件のコミット}}"
+
+msgid "{company} calls on company keys, {paradev} paid by Paradev"
+msgstr "会社のキーで {company} 回の呼び出し、Paradev 負担で {paradev}"
 
 msgid "{companyName} finds your Conductor worktrees and imports them in place, with uncommitted changes."
 msgstr "{companyName} が Conductor のワークツリーを見つけ、未コミットの変更ごとその場でインポートします。"
@@ -1119,8 +1146,14 @@ msgstr "{label} は未設定の状態に戻ります。ワークスペース内�
 msgid "{label} is set to manual"
 msgstr "{label} を手動サインインに設定しました"
 
+msgid "{label} left"
+msgstr "{label} 残り"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} の使用済みクォータ: {summary}。使用量の設定を開く"
+
+msgid "{left}% left"
+msgstr "残り {left}%"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -1239,6 +1272,9 @@ msgstr "{othersCount, plural, one {このワークスペースで他にも変更
 msgid "{over} overage"
 msgstr "超過 {over}"
 
+msgid "{own} of {total} calls"
+msgstr "{total} 回中 {own} 回の呼び出し"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} は、あなたとして {pluginLabel} アカウントのデータを読み取り、変更できます。このページの今後のバージョンも含みます。読み取った内容を他のウェブサイトに送信できます。信頼できるページだけを許可してください。"
 
@@ -1272,6 +1308,9 @@ msgstr "{total}件中{pending}件のチェックが実行中"
 
 msgid "{percent} used"
 msgstr "{percent} 使用済み"
+
+msgid "{period} days"
+msgstr "{period} 日間"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · {joined}に参加"
@@ -1493,6 +1532,10 @@ msgstr "{waiting}件待機中"
 
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} の上限: {percent} 使用済み"
+
+#. placeholder {0}: members.length
+msgid "{withAccounts} of {0}"
+msgstr "{0} 人中 {withAccounts} 人"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: ホストが利用できません"
@@ -1984,6 +2027,9 @@ msgstr "Accordion"
 msgid "Account"
 msgstr "アカウント"
 
+msgid "Account actions"
+msgstr "アカウントの操作"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
 msgstr "アカウントへのインストールはファーストパーティのマニフェストのみを解決するため、{marketplace} の {plugin} はまだアカウントにインストールできません。このマシンにはインストールされたままです。"
@@ -2061,6 +2107,10 @@ msgstr "追加"
 msgid "Add {0} account"
 msgstr "{0}アカウントを追加"
 
+#. placeholder {0}: AGENT_LABELS[agent]
+msgid "Add {0} account for cloud"
+msgstr "クラウド用の {0} アカウントを追加"
+
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "{0} をワークスペースに追加"
@@ -2076,6 +2126,9 @@ msgstr "まず {repositoryName} をこのデバイスのプロジェクトとし
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "#{prNumber} をマージキューに追加しますか?"
+
+msgid "Add a {providerLabel} API key"
+msgstr "{providerLabel} APIキーを追加"
 
 msgid "Add a comment…"
 msgstr "コメントを追加…"
@@ -2179,6 +2232,9 @@ msgstr "指示を追加"
 #. placeholder {0}: issue.issueNumber
 msgid "Add issue #{0} to workspace"
 msgstr "issue #{0}をワークスペースに追加"
+
+msgid "Add key"
+msgstr "キーを追加"
 
 msgid "Add label"
 msgstr "ラベルを追加"
@@ -2378,6 +2434,9 @@ msgstr "mainとの比較"
 msgid "Agent"
 msgstr "エージェント"
 
+msgid "Agent calls through Paradev's router, last 30 days"
+msgstr "Paradev のルーター経由のエージェント呼び出し（過去30日間）"
+
 msgid "Agent Configs"
 msgstr "エージェント設定"
 
@@ -2431,6 +2490,9 @@ msgstr "エージェント設定"
 
 msgid "Agent settings"
 msgstr "エージェント設定"
+
+msgid "Agent usage"
+msgstr "エージェントの使用量"
 
 msgid "Agent usage rankings"
 msgstr "エージェント使用量ランキング"
@@ -3278,6 +3340,9 @@ msgstr "概要"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "名前を挙げられるチームが少なくとも1つ、当社を含めて、四半期を通してF4のゲートをすべて通過し、その数値を公開する。"
 
+msgid "At limit"
+msgstr "上限到達"
+
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "チャージは月 {AUTO_TOPUP_MONTHLY_LIMIT} 回まで、つまり月に最大 {monthlyMax} です。"
 
@@ -3620,6 +3685,9 @@ msgstr "課金対象時間"
 
 msgid "Billed monthly"
 msgstr "月払い"
+
+msgid "Billed per token"
+msgstr "トークン単位で課金"
 
 msgid "Billed per token."
 msgstr "トークン単位で課金。"
@@ -4044,6 +4112,9 @@ msgstr "リモートワークスペースのパスは外部エディタで開け
 msgid "Can't open remote workspace paths in Finder"
 msgstr "リモートワークスペースのパスはFinderで開けません"
 
+msgid "Can't reach Paradev's router. Agents use the accounts on this machine."
+msgstr "Paradev のルーターに接続できません。エージェントはこのマシンのアカウントを使用します。"
+
 msgid "Can't reach the host"
 msgstr "ホストに接続できません"
 
@@ -4307,6 +4378,9 @@ msgstr "チャットセッションが見つかりません"
 msgid "Chat surfaces: messages, reasoning, suggestions"
 msgstr "チャットの構成要素: メッセージ、推論、提案"
 
+msgid "ChatGPT account added."
+msgstr "ChatGPT アカウントを追加しました。"
+
 msgid "Chats"
 msgstr "チャット"
 
@@ -4507,6 +4581,9 @@ msgstr "これを明確にして"
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code のセッション（claude --resume で再開）"
 
+msgid "Claude Code, Codex or pdev"
+msgstr "Claude Code、Codex、または pdev"
+
 msgid "Claude Code, Codex, and OpenCode are the agents; Paradev is where you run many of them at once. Each task gets its own Git worktree and branch, so ten agents can work on ten branches simultaneously while you monitor, review, and merge from one place."
 msgstr "Claude Code、Codex、OpenCodeはエージェントであり、Paradevはそれらを同時に何体も動かす場所です。タスクごとに専用のGitワークツリーとブランチが割り当てられるので、10体のエージェントが10本のブランチで同時に作業する間、1か所から監視・レビュー・マージができます。"
 
@@ -4524,6 +4601,9 @@ msgstr "Claude Code、Codex、Cursor、OpenCodeなど。"
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "ワークスペースcomponent-showcaseでClaudeが実行中です。"
+
+msgid "Claude subscription"
+msgstr "Claude サブスクリプション"
 
 msgid "Clean up stale TODOs…"
 msgstr "古いTODOを整理…"
@@ -4914,6 +4994,12 @@ msgstr "{account} ではクラウドワークスペースが有効になって�
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "クラウドワークスペースはご利用のプランに含まれていません。"
+
+msgid "Cloud workspaces can't use it yet: {reason}"
+msgstr "クラウドワークスペースではまだ使用できません: {reason}"
+
+msgid "Cloud workspaces can't use the sign-in on this machine, so they get their own."
+msgstr "クラウドワークスペースはこのマシンのサインインを使えないため、専用のサインインを使います。"
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "クラウドワークスペースがあなたとしてコミット、プッシュし、プルリクエストを作成します"
@@ -5611,6 +5697,9 @@ msgstr "コードをコピー"
 
 msgid "Copy Code"
 msgstr "コードをコピー"
+
+msgid "Copy code and open"
+msgstr "コードをコピーして開く"
 
 msgid "Copy command"
 msgstr "コマンドをコピー"
@@ -6948,9 +7037,6 @@ msgstr "デフォルトブランチ"
 msgid "Default effort"
 msgstr "デフォルトのエフォート"
 
-msgid "Default for new agents"
-msgstr "新規エージェントのデフォルト"
-
 msgid "Default location for new worktree workspaces on this host."
 msgstr "このホストの新規ワークツリーワークスペースの既定の場所。"
 
@@ -8121,6 +8207,9 @@ msgstr "escで閉じる"
 msgid "esc to exit"
 msgstr "escで終了"
 
+msgid "estimated cost"
+msgstr "推定コスト"
+
 msgid "Event"
 msgstr "イベント"
 
@@ -8204,6 +8293,9 @@ msgstr "変更するまで全員がv{sharedVersion}を見続けます"
 
 msgid "Everyone with access to this organization."
 msgstr "この組織にアクセスできる全員。"
+
+msgid "Everyone's accounts are working"
+msgstr "全員のアカウントが正常に動作しています"
 
 msgid "Everything carries over."
 msgstr "すべてそのまま引き継がれます。"
@@ -9527,6 +9619,9 @@ msgstr "iPhone・iPad アプリを入手"
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName}への招待が届きます"
 
+msgid "Getting a code…"
+msgstr "コードを取得中…"
+
 msgid "Getting the device ready"
 msgstr "デバイスを準備しています"
 
@@ -10700,6 +10795,9 @@ msgstr "Paradevはオープンソースですか?"
 msgid "Is Paradev SOC 2 compliant?"
 msgstr "ParadevはSOC 2に準拠していますか?"
 
+msgid "is set up for cloud workspaces."
+msgstr "はクラウドワークスペース用にセットアップされました。"
+
 msgid "is signed in."
 msgstr "がサインインしました。"
 
@@ -11679,9 +11777,6 @@ msgstr "すべてのペインを同じサイズにする"
 msgid "Make default"
 msgstr "デフォルトにする"
 
-msgid "Make default: launch new terminals and agents on this account."
-msgstr "デフォルトにする：新しいターミナルとエージェントをこのアカウントで起動します。"
-
 msgid "Make public"
 msgstr "公開する"
 
@@ -11708,6 +11803,9 @@ msgstr "管理"
 
 msgid "Manage {title}"
 msgstr "{title} を管理"
+
+msgid "Manage accounts"
+msgstr "アカウントを管理"
 
 msgid "Manage accounts…"
 msgstr "アカウントを管理…"
@@ -12352,6 +12450,9 @@ msgctxt "sort order"
 msgid "Name"
 msgstr "名前"
 
+msgid "Name (optional)"
+msgstr "名前（任意）"
+
 msgid "Name and a URL-friendly slug. Both can be changed later."
 msgstr "名前とURLフレンドリーなスラッグ。どちらも後で変更できます。"
 
@@ -12402,6 +12503,9 @@ msgstr "Navigation Menu"
 
 msgid "Need app-level wiring (form state, chart data, app shell)"
 msgstr "アプリ側の配線が必要です(フォームの状態、チャートのデータ、アプリシェル)"
+
+msgid "need attention"
+msgstr "件が要対応"
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "ライブのチャット/ツール呼び出し状態(ToolUIPart、ストリーム)またはアプリシェルが必要です"
@@ -12686,6 +12790,9 @@ msgstr "このホストに{0}のログインがありません。サインイン
 
 msgid "No access to this host"
 msgstr "このホストへのアクセス権がありません"
+
+msgid "No account. Calls go to company keys or Paradev."
+msgstr "アカウントなし。呼び出しは会社のキーまたは Paradev に送られます。"
 
 msgid "No active host"
 msgstr "アクティブなホストがありません"
@@ -13052,6 +13159,9 @@ msgstr "登録された名前はありません"
 msgid "No one can post in it, and it leaves everyone's sidebar."
 msgstr "誰も投稿できなくなり、全員のサイドバーから消えます。"
 
+msgid "No one has added an agent account or made an agent call yet."
+msgstr "まだ誰もエージェントアカウントを追加しておらず、エージェントの呼び出しもありません。"
+
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "{organizationName}に一致するユーザーはいません。新しいユーザーを招待するには、メールアドレスをすべて入力してください。"
 
@@ -13078,6 +13188,9 @@ msgstr "ほかのチャットはありません"
 
 msgid "No other device is set up for this account."
 msgstr "このアカウントには他のデバイスが設定されていません。"
+
+msgid "No own accounts"
+msgstr "自分のアカウントなし"
 
 msgid "No pages match"
 msgstr "一致するページがありません"
@@ -13301,6 +13414,9 @@ msgstr "スレッドやタスクはまだありません"
 
 msgid "No threads yet"
 msgstr "スレッドはまだありません"
+
+msgid "No token found. Try again."
+msgstr "トークンが見つかりません。もう一度お試しください。"
 
 msgid "No triggers"
 msgstr "トリガーなし"
@@ -13608,6 +13724,9 @@ msgstr "F3・F4の全{total}ゲート中"
 
 msgid "of all tokens"
 msgstr "全トークン中"
+
+msgid "of calls on people's own accounts"
+msgstr "の呼び出しが各自のアカウント"
 
 msgid "Off"
 msgstr "オフ"
@@ -14322,6 +14441,9 @@ msgstr "コマンドパレットでリソース使用状況ビューを開く"
 msgid "Open the run's workspace"
 msgstr "実行のワークスペースを開く"
 
+msgid "Open the sign-in page and enter this code. Codex then uses this account on this machine and in cloud workspaces."
+msgstr "サインインページを開いてこのコードを入力してください。その後、Codex はこのマシンとクラウドワークスペースでこのアカウントを使用します。"
+
 msgid "open the task in a workspace"
 msgstr "タスクをワークスペースで開く"
 
@@ -14487,6 +14609,9 @@ msgstr "その他のホスト"
 
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "他のユーザーがこのプロジェクトを使用しています。確認のため <0>{projectName}</0> と入力してください。"
+
+msgid "Other providers…"
+msgstr "その他のプロバイダー…"
 
 msgid "Other Team Members"
 msgstr "他のチームメンバー"
@@ -14703,6 +14828,9 @@ msgstr "Paradev CPU"
 msgid "Paradev CPU · last 5 min"
 msgstr "Paradev CPU · 直近5分"
 
+msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
+msgstr "Paradev は保存したサインイン情報を削除します。すべてのマシンとクラウドワークスペースのエージェントはこのアカウントの使用を停止します。アカウント自体には影響しません。"
+
 msgid "Paradev Design System"
 msgstr "Paradevデザインシステム"
 
@@ -14771,6 +14899,9 @@ msgstr "ParadevはF3からF4への移行のための作業台です。別々の�
 
 msgid "Paradev isn't on Windows yet"
 msgstr "ParadevはまだWindowsに対応していません"
+
+msgid "Paradev keeps the key encrypted and never shows it again."
+msgstr "Paradev はキーを暗号化して保管し、二度と表示しません。"
 
 msgid "Paradev may sign you back in after restart. Please try signing out again."
 msgstr "再起動後にParadevが再びサインインする場合があります。もう一度サインアウトをお試しください。"
@@ -14846,6 +14977,10 @@ msgstr "paradev.com"
 
 msgid "Paradev's mobile app lets me keep my agents moving and unblock them from anywhere, even when I'm nowhere near my computer."
 msgstr "Paradevのモバイルアプリなら、コンピューターから遠く離れていても、どこからでもエージェントの作業を進め、行き詰まりを解消できます。"
+
+#. placeholder {0}: errorMessage(error)
+msgid "Paradev's router could not save it, so it is added on this machine only: {0}"
+msgstr "Paradev のルーターに保存できなかったため、このマシンにのみ追加しました: {0}"
 
 msgid "Paragraph"
 msgstr "段落"
@@ -14980,6 +15115,9 @@ msgstr "保留中の招待"
 
 msgid "People"
 msgstr "メンバー"
+
+msgid "people have their own accounts"
+msgstr "人が自分のアカウントを所有"
 
 msgid "People outside {organizationName} lose access, and the public link stops working."
 msgstr "{organizationName}外のユーザーはアクセスできなくなり、公開リンクは無効になります。"
@@ -16193,6 +16331,12 @@ msgstr "プルリクエストを更新"
 msgid "Refresh pull requests"
 msgstr "プルリクエストを更新"
 
+msgid "Refresh usage"
+msgstr "使用量を更新"
+
+msgid "Refreshes on next run"
+msgstr "次回の実行時に更新"
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "次に Claude Code を実行すると更新されます。"
 
@@ -16709,6 +16853,9 @@ msgstr "ズームをリセット"
 msgid "Reset Zoom"
 msgstr "ズームをリセット"
 
+msgid "Resets"
+msgstr "リセット"
+
 msgid "Resets at {until}"
 msgstr "{until} にリセット"
 
@@ -17083,6 +17230,9 @@ msgstr "APIキーを取り消す"
 
 msgid "Revoke key"
 msgstr "キーを取り消す"
+
+msgid "Revoked"
+msgstr "取り消し済み"
 
 msgid "Rewrote it and published version 2."
 msgstr "書き直してバージョン2を公開しました。"
@@ -18598,6 +18748,9 @@ msgstr "別のアカウントでサインイン"
 msgid "Sign in with another account, or ask an admin of the organization to invite you."
 msgstr "別のアカウントでサインインするか、組織の管理者に招待を依頼してください。"
 
+msgid "Sign in with ChatGPT"
+msgstr "ChatGPT でサインイン"
+
 msgid "Sign in with email"
 msgstr "メールでサインイン"
 
@@ -18662,6 +18815,9 @@ msgstr "登録ステップ数"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "<0>{userName}</0>としてサインイン中"
+
+msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
+msgstr "このマシンでのみサインインしています。クラウドワークスペースで使うにはアカウントを追加してください。"
 
 msgid "Signed in to ChatGPT"
 msgstr "ChatGPT にサインインしました"
@@ -19670,9 +19826,6 @@ msgstr "リポジトリを同期"
 
 msgid "Sync started"
 msgstr "同期を開始しました"
-
-msgid "Sync to cloud"
-msgstr "クラウドに同期"
 
 msgid "Synced {syncedAgo}"
 msgstr "{syncedAgo}に同期"
@@ -20828,6 +20981,9 @@ msgstr "選択したデバイス上のすべてのユーザーからプロジェ
 msgid "This removes the worktree from disk and closes the workspace."
 msgstr "ワークツリーをディスクから削除し、ワークスペースを閉じます。"
 
+msgid "This replaces {replacesCloudLabel} in cloud workspaces."
+msgstr "クラウドワークスペースの {replacesCloudLabel} を置き換えます。"
+
 msgid "This replaces its label, command, arguments, prompt and resume settings, environment variables, and icon with the current bundled configuration."
 msgstr "ラベル、コマンド、引数、プロンプトと再開設定、環境変数、アイコンが現在のバンドル構成に置き換えられます。"
 
@@ -21562,6 +21718,9 @@ msgstr "不明なホスト"
 msgid "Unknown Host"
 msgstr "不明なホスト"
 
+msgid "Unknown member"
+msgstr "不明なメンバー"
+
 msgid "Unknown pane"
 msgstr "不明なペイン"
 
@@ -21872,6 +22031,9 @@ msgstr "使用量セクション"
 
 msgid "Usage settings"
 msgstr "使用量の設定"
+
+msgid "Usage unavailable"
+msgstr "使用状況を取得できません"
 
 msgid "Usage unavailable."
 msgstr "使用量を取得できません。"
@@ -22240,6 +22402,9 @@ msgstr "サインインを待機中…"
 msgid "Waiting for the subagent's first message…"
 msgstr "サブエージェントの最初のメッセージを待っています…"
 
+msgid "Waiting for you to finish in the browser…"
+msgstr "ブラウザでの操作の完了を待っています…"
+
 msgid "Waiting for your input"
 msgstr "入力を待っています"
 
@@ -22583,6 +22748,9 @@ msgstr "オートメーションはどのプランに含まれますか？"
 msgid "Who can open it"
 msgstr "開ける人"
 
+msgid "Who uses Claude Code, Codex and pdev, on whose account, and who is blocked."
+msgstr "誰が Claude Code、Codex、pdev を誰のアカウントで使っているか、誰がブロックされているか。"
+
 msgid "Whole Task"
 msgstr "タスク完遂"
 
@@ -22625,6 +22793,9 @@ msgstr "ワードマーク（黒）"
 
 msgid "Wordmark, white"
 msgstr "ワードマーク（白）"
+
+msgid "Work"
+msgstr "仕事"
 
 msgid "Work from tickets"
 msgstr "チケットから作業を始める"
@@ -22675,6 +22846,9 @@ msgstr "対応"
 
 msgid "Works in every agent"
 msgstr "すべてのエージェントで動作"
+
+msgid "Works on this machine and in cloud workspaces."
+msgstr "このマシンとクラウドワークスペースの両方で使えます。"
 
 msgid "Works when environments are clean. Environments are rarely clean."
 msgstr "環境がきれいなら動きます。環境がきれいなことは滅多にありません。"

@@ -100,6 +100,10 @@ msgstr "[промпт]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Перенесено {done} из # чата} few {Перенесено {done} из # чатов} many {Перенесено {done} из # чатов} other {Перенесено {done} из # чата}}"
 
+#. placeholder {0}: accounts.length
+msgid "{0, plural, one {# account} other {# accounts}}"
+msgstr "{0, plural, one {# аккаунт} few {# аккаунта} many {# аккаунтов} other {# аккаунта}}"
+
 #. placeholder {0}: ports.length
 msgid "{0, plural, one {# active port: hide details} other {# active ports: hide details}}"
 msgstr "{0, plural, one {# активный порт: скрыть детали} few {# активных порта: скрыть детали} many {# активных портов: скрыть детали} other {# активных портов: скрыть детали}}"
@@ -426,6 +430,10 @@ msgstr "{0} → {1} ожидается"
 msgid "{0} actions"
 msgstr "Действия {0}"
 
+#. placeholder {0}: account.provider
+msgid "{0} API key"
+msgstr "Ключ API {0}"
+
 #. placeholder {0}: formatTokens(belowGap > 0n ? belowGap : 0n)
 msgid "{0} behind you"
 msgstr "{0} позади вас"
@@ -433,6 +441,10 @@ msgstr "{0} позади вас"
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "ветвь {0}"
+
+#. placeholder {0}: formatCompactNumber(member.usage.byAgent[key] ?? 0)
+msgid "{0} calls"
+msgstr "Вызовов: {0}"
 
 #. placeholder {0}: params?.agent
 msgid "{0} cannot be signed in this way yet."
@@ -554,6 +566,12 @@ msgstr "{0} из {totalCount}"
 #. placeholder {0}: creator.name
 msgid "{0} on {created}"
 msgstr "{0}, {created}"
+
+#. placeholder {0}: formatCompactNumber(payers.own)
+#. placeholder {1}: formatCompactNumber(payers.company)
+#. placeholder {2}: formatCompactNumber(payers.paradev)
+msgid "{0} on own accounts, {1} on company keys, {2} paid by Paradev"
+msgstr "{0} — на собственных аккаунтах, {1} — на ключах компании, {2} оплачивает Paradev"
 
 #. placeholder {0}: plugin.interface.displayName
 msgid "{0} options"
@@ -814,6 +832,12 @@ msgstr "{behindCount, plural, one {Отстаёт от main на # коммит,
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} из {totalBranches}"
 
+msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
+msgstr "Вызовов: {calls} · токенов: {tokens} · оценка: {cost} · {own} на ваших собственных аккаунтах"
+
+msgid "{calls} calls in 30 days"
+msgstr "Вызовов за 30 дней: {calls}"
+
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Изменения · # файл} few {Изменения · # файла} many {Изменения · # файлов} other {Изменения · # файла}}"
 
@@ -825,6 +849,9 @@ msgstr "{closedCount} закрыто"
 
 msgid "{commitCount, plural, one {# commit} other {# commits}}"
 msgstr "{commitCount, plural, one {# коммит} few {# коммита} many {# коммитов} other {# коммита}}"
+
+msgid "{company} calls on company keys, {paradev} paid by Paradev"
+msgstr "{company} — на ключах компании, {paradev} оплачивает Paradev"
 
 msgid "{companyName} finds your Conductor worktrees and imports them in place, with uncommitted changes."
 msgstr "{companyName} находит ваши worktree из Conductor и импортирует их на месте, вместе с незакоммиченными изменениями."
@@ -1119,8 +1146,14 @@ msgstr "{label} снова станет ненастроенным. В рабо�
 msgid "{label} is set to manual"
 msgstr "Для {label} включён ручной вход"
 
+msgid "{label} left"
+msgstr "Осталось {label}"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Использовано лимита {label}: {summary}. Открыть настройки использования"
+
+msgid "{left}% left"
+msgstr "Осталось {left}%"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -1239,6 +1272,9 @@ msgstr "{othersCount, plural, one {Также изменён в этой раб�
 msgid "{over} overage"
 msgstr "{over} сверх лимита"
 
+msgid "{own} of {total} calls"
+msgstr "{own} из {total} вызовов"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} может от вашего имени читать и изменять данные в вашем аккаунте {pluginLabel}, в том числе в будущих версиях этой страницы. Прочитанное она может отправить на другие сайты. Разрешайте только страницам, которым доверяете."
 
@@ -1272,6 +1308,9 @@ msgstr "{pending} из {total} проверок выполняется"
 
 msgid "{percent} used"
 msgstr "Использовано {percent}"
+
+msgid "{period} days"
+msgstr "Дней: {period}"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · присоединился {joined}"
@@ -1493,6 +1532,10 @@ msgstr "Ожидают: {waiting}"
 
 msgid "{windowLabel} limit {percent} used"
 msgstr "Лимит «{windowLabel}»: использовано {percent}"
+
+#. placeholder {0}: members.length
+msgid "{withAccounts} of {0}"
+msgstr "{withAccounts} из {0}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: хост недоступен"
@@ -1984,6 +2027,9 @@ msgstr "Аккордеон"
 msgid "Account"
 msgstr "Аккаунт"
 
+msgid "Account actions"
+msgstr "Действия с аккаунтом"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
 msgstr "Установка в аккаунт работает только с собственными манифестами, поэтому {plugin} из {marketplace} пока нельзя установить в ваш аккаунт. Он остаётся установленным на этом компьютере."
@@ -2061,6 +2107,10 @@ msgstr "Добавить"
 msgid "Add {0} account"
 msgstr "Добавить аккаунт {0}"
 
+#. placeholder {0}: AGENT_LABELS[agent]
+msgid "Add {0} account for cloud"
+msgstr "Добавить аккаунт {0} для облака"
+
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Добавить {0} в рабочую область"
@@ -2076,6 +2126,9 @@ msgstr "Сначала добавьте {repositoryName} как проект н�
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "Добавить #{prNumber} в очередь объединения?"
+
+msgid "Add a {providerLabel} API key"
+msgstr "Добавить ключ API {providerLabel}"
 
 msgid "Add a comment…"
 msgstr "Добавьте комментарий…"
@@ -2179,6 +2232,9 @@ msgstr "Добавить инструкции"
 #. placeholder {0}: issue.issueNumber
 msgid "Add issue #{0} to workspace"
 msgstr "Добавить задачу #{0} в рабочую область"
+
+msgid "Add key"
+msgstr "Добавить ключ"
 
 msgid "Add label"
 msgstr "Добавить метку"
@@ -2378,6 +2434,9 @@ msgstr "Против main"
 msgid "Agent"
 msgstr "Агент"
 
+msgid "Agent calls through Paradev's router, last 30 days"
+msgstr "Вызовы агентов через роутер Paradev за последние 30 дней"
+
 msgid "Agent Configs"
 msgstr "Конфигурации агентов"
 
@@ -2431,6 +2490,9 @@ msgstr "настройки агента"
 
 msgid "Agent settings"
 msgstr "Настройки агентов"
+
+msgid "Agent usage"
+msgstr "Использование агентов"
 
 msgid "Agent usage rankings"
 msgstr "Рейтинги использования агентов"
@@ -3278,6 +3340,9 @@ msgstr "Коротко"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Хотя бы одна команда, которую мы можем назвать, включая нашу, проходит все шлюзы F4 в течение полного квартала и публикует цифры."
 
+msgid "At limit"
+msgstr "Лимит исчерпан"
+
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "Не более {AUTO_TOPUP_MONTHLY_LIMIT} пополнений в месяц, то есть до {monthlyMax} в месяц."
 
@@ -3620,6 +3685,9 @@ msgstr "Оплачиваемые часы"
 
 msgid "Billed monthly"
 msgstr "Оплата помесячно"
+
+msgid "Billed per token"
+msgstr "Оплата за токены"
 
 msgid "Billed per token."
 msgstr "Оплата за токены."
@@ -4044,6 +4112,9 @@ msgstr "Пути удалённых рабочих областей нельзя
 msgid "Can't open remote workspace paths in Finder"
 msgstr "Пути удалённых рабочих областей нельзя открыть в Finder"
 
+msgid "Can't reach Paradev's router. Agents use the accounts on this machine."
+msgstr "Не удаётся связаться с роутером Paradev. Агенты используют аккаунты на этом компьютере."
+
 msgid "Can't reach the host"
 msgstr "Не удаётся связаться с хостом"
 
@@ -4307,6 +4378,9 @@ msgstr "Сессия чата не найдена"
 msgid "Chat surfaces: messages, reasoning, suggestions"
 msgstr "Поверхности чата: сообщения, рассуждения, подсказки"
 
+msgid "ChatGPT account added."
+msgstr "Аккаунт ChatGPT добавлен."
+
 msgid "Chats"
 msgstr "Чаты"
 
@@ -4507,6 +4581,9 @@ msgstr "Уточнить это"
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Сессии Claude Code, через claude --resume"
 
+msgid "Claude Code, Codex or pdev"
+msgstr "Claude Code, Codex или pdev"
+
 msgid "Claude Code, Codex, and OpenCode are the agents; Paradev is where you run many of them at once. Each task gets its own Git worktree and branch, so ten agents can work on ten branches simultaneously while you monitor, review, and merge from one place."
 msgstr "Claude Code, Codex и OpenCode — это агенты; Paradev — место, где вы запускаете многих из них одновременно. Каждая задача получает собственный Git worktree и ветку, поэтому десять агентов могут одновременно работать в десяти ветках, пока вы следите, проверяете и сливаете изменения из одного места."
 
@@ -4524,6 +4601,9 @@ msgstr "Claude Code, Codex, Cursor, OpenCode и другие."
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude теперь работает в рабочей области component-showcase."
+
+msgid "Claude subscription"
+msgstr "Подписка Claude"
 
 msgid "Clean up stale TODOs…"
 msgstr "Разберись со старыми TODO…"
@@ -4914,6 +4994,12 @@ msgstr "Облачные рабочие пространства не включ
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Облачные рабочие пространства не входят в ваш тариф."
+
+msgid "Cloud workspaces can't use it yet: {reason}"
+msgstr "Облачные рабочие области пока не могут его использовать: {reason}"
+
+msgid "Cloud workspaces can't use the sign-in on this machine, so they get their own."
+msgstr "Облачные рабочие пространства не могут использовать вход на этом компьютере, поэтому у них свой."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Облачные рабочие области делают коммиты, пуши и открывают pull request от вашего имени"
@@ -5611,6 +5697,9 @@ msgstr "Копировать код"
 
 msgid "Copy Code"
 msgstr "Скопировать код"
+
+msgid "Copy code and open"
+msgstr "Скопировать код и открыть"
 
 msgid "Copy command"
 msgstr "Скопировать команду"
@@ -6948,9 +7037,6 @@ msgstr "Ветка по умолчанию"
 msgid "Default effort"
 msgstr "Уровень усилий по умолчанию"
 
-msgid "Default for new agents"
-msgstr "По умолчанию для новых агентов"
-
 msgid "Default location for new worktree workspaces on this host."
 msgstr "Расположение по умолчанию для новых рабочих областей с worktree на этом хосте."
 
@@ -8121,6 +8207,9 @@ msgstr "esc — закрыть"
 msgid "esc to exit"
 msgstr "esc — выход"
 
+msgid "estimated cost"
+msgstr "оценочная стоимость"
+
 msgid "Event"
 msgstr "Событие"
 
@@ -8204,6 +8293,9 @@ msgstr "Все остаются на v{sharedVersion}, пока вы это не
 
 msgid "Everyone with access to this organization."
 msgstr "Все, у кого есть доступ к этой организации."
+
+msgid "Everyone's accounts are working"
+msgstr "Аккаунты у всех работают"
 
 msgid "Everything carries over."
 msgstr "Всё остаётся на месте."
@@ -9527,6 +9619,9 @@ msgstr "Скачать приложение для iPhone и iPad"
 msgid "Gets an invite to join {organizationName}"
 msgstr "Получит приглашение в {organizationName}"
 
+msgid "Getting a code…"
+msgstr "Получение кода…"
+
 msgid "Getting the device ready"
 msgstr "Подготовка устройства"
 
@@ -10700,6 +10795,9 @@ msgstr "Paradev — open source?"
 msgid "Is Paradev SOC 2 compliant?"
 msgstr "Paradev соответствует SOC 2?"
 
+msgid "is set up for cloud workspaces."
+msgstr "настроен для облачных рабочих областей."
+
 msgid "is signed in."
 msgstr "вошёл в систему."
 
@@ -11679,9 +11777,6 @@ msgstr "Сделать все панели одинакового размера
 msgid "Make default"
 msgstr "Сделать основным"
 
-msgid "Make default: launch new terminals and agents on this account."
-msgstr "Сделать основным: запускать новые терминалы и агентов на этом аккаунте."
-
 msgid "Make public"
 msgstr "Сделать общедоступной"
 
@@ -11708,6 +11803,9 @@ msgstr "Управлять"
 
 msgid "Manage {title}"
 msgstr "Управление {title}"
+
+msgid "Manage accounts"
+msgstr "Управление аккаунтами"
 
 msgid "Manage accounts…"
 msgstr "Управление аккаунтами…"
@@ -12352,6 +12450,9 @@ msgctxt "sort order"
 msgid "Name"
 msgstr "Название"
 
+msgid "Name (optional)"
+msgstr "Название (необязательно)"
+
 msgid "Name and a URL-friendly slug. Both can be changed later."
 msgstr "Название и slug для URL. Оба можно изменить позже."
 
@@ -12402,6 +12503,9 @@ msgstr "Меню навигации"
 
 msgid "Need app-level wiring (form state, chart data, app shell)"
 msgstr "Нужна обвязка на уровне приложения (состояние формы, данные графика, оболочка приложения)"
+
+msgid "need attention"
+msgstr "требуют внимания"
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Нужно живое состояние чата или вызова инструмента (ToolUIPart, стримы) либо оболочка приложения"
@@ -12686,6 +12790,9 @@ msgstr "На этом хосте нет входов {0}. Войдите, и д�
 
 msgid "No access to this host"
 msgstr "Нет доступа к этому хосту"
+
+msgid "No account. Calls go to company keys or Paradev."
+msgstr "Нет аккаунта. Вызовы идут на ключи компании или Paradev."
 
 msgid "No active host"
 msgstr "Нет активного хоста"
@@ -13052,6 +13159,9 @@ msgstr "Имя не указано"
 msgid "No one can post in it, and it leaves everyone's sidebar."
 msgstr "Никто не сможет в нём писать, и он исчезнет из боковой панели у всех."
 
+msgid "No one has added an agent account or made an agent call yet."
+msgstr "Пока никто не добавил аккаунт агента и не сделал ни одного вызова агента."
+
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "В {organizationName} никто не найден. Введите полный email, чтобы пригласить нового человека."
 
@@ -13078,6 +13188,9 @@ msgstr "Других чатов здесь нет"
 
 msgid "No other device is set up for this account."
 msgstr "Для этого аккаунта не настроено другое устройство."
+
+msgid "No own accounts"
+msgstr "Нет собственных аккаунтов"
 
 msgid "No pages match"
 msgstr "Нет подходящих страниц"
@@ -13301,6 +13414,9 @@ msgstr "Пока нет веток и задач"
 
 msgid "No threads yet"
 msgstr "Веток пока нет"
+
+msgid "No token found. Try again."
+msgstr "Токен не найден. Попробуйте ещё раз."
 
 msgid "No triggers"
 msgstr "Нет триггеров"
@@ -13608,6 +13724,9 @@ msgstr "из {total} шлюзов F3 и F4"
 
 msgid "of all tokens"
 msgstr "от всех токенов"
+
+msgid "of calls on people's own accounts"
+msgstr "вызовов на собственных аккаунтах участников"
 
 msgid "Off"
 msgstr "Выкл."
@@ -14322,6 +14441,9 @@ msgstr "Открыть просмотр потребления ресурсов 
 msgid "Open the run's workspace"
 msgstr "Открыть рабочую область запуска"
 
+msgid "Open the sign-in page and enter this code. Codex then uses this account on this machine and in cloud workspaces."
+msgstr "Откройте страницу входа и введите этот код. После этого Codex будет использовать этот аккаунт на этом компьютере и в облачных рабочих областях."
+
 msgid "open the task in a workspace"
 msgstr "открыть задачу в рабочей области"
 
@@ -14487,6 +14609,9 @@ msgstr "Другие хосты"
 
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "Этим проектом пользуются другие люди. Введите <0>{projectName}</0> для подтверждения."
+
+msgid "Other providers…"
+msgstr "Другие провайдеры…"
 
 msgid "Other Team Members"
 msgstr "Другие участники команды"
@@ -14703,6 +14828,9 @@ msgstr "CPU Paradev"
 msgid "Paradev CPU · last 5 min"
 msgstr "CPU Paradev · последние 5 мин"
 
+msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
+msgstr "Paradev удалит сохранённые данные входа. Агенты на всех компьютерах и в облачных рабочих областях перестанут его использовать. Сам аккаунт не затрагивается."
+
 msgid "Paradev Design System"
 msgstr "Дизайн-система Paradev"
 
@@ -14771,6 +14899,9 @@ msgstr "Paradev — это верстак для перехода от F3 к F4:
 
 msgid "Paradev isn't on Windows yet"
 msgstr "Пока Paradev работает только на Mac"
+
+msgid "Paradev keeps the key encrypted and never shows it again."
+msgstr "Paradev хранит ключ в зашифрованном виде и больше никогда его не показывает."
 
 msgid "Paradev may sign you back in after restart. Please try signing out again."
 msgstr "Paradev может снова выполнить вход после перезапуска. Попробуйте выйти ещё раз."
@@ -14846,6 +14977,10 @@ msgstr "paradev.com"
 
 msgid "Paradev's mobile app lets me keep my agents moving and unblock them from anywhere, even when I'm nowhere near my computer."
 msgstr "Мобильное приложение Paradev позволяет мне поддерживать работу агентов и помогать им двигаться дальше откуда угодно, даже вдали от компьютера."
+
+#. placeholder {0}: errorMessage(error)
+msgid "Paradev's router could not save it, so it is added on this machine only: {0}"
+msgstr "Роутер Paradev не смог его сохранить, поэтому он добавлен только на этом компьютере: {0}"
 
 msgid "Paragraph"
 msgstr "Абзац"
@@ -14980,6 +15115,9 @@ msgstr "Ожидающие приглашения"
 
 msgid "People"
 msgstr "Люди"
+
+msgid "people have their own accounts"
+msgstr "участников имеют собственные аккаунты"
 
 msgid "People outside {organizationName} lose access, and the public link stops working."
 msgstr "Люди вне {organizationName} потеряют доступ, а публичная ссылка перестанет работать."
@@ -16193,6 +16331,12 @@ msgstr "Обновить пул-реквест"
 msgid "Refresh pull requests"
 msgstr "Обновить пул-реквесты"
 
+msgid "Refresh usage"
+msgstr "Обновить использование"
+
+msgid "Refreshes on next run"
+msgstr "Обновится при следующем запуске"
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Обновится при следующем запуске Claude Code."
 
@@ -16709,6 +16853,9 @@ msgstr "Сбросить масштаб"
 msgid "Reset Zoom"
 msgstr "Сбросить масштаб"
 
+msgid "Resets"
+msgstr "Сброс"
+
 msgid "Resets at {until}"
 msgstr "Сброс в {until}"
 
@@ -17083,6 +17230,9 @@ msgstr "Отозвать ключ API"
 
 msgid "Revoke key"
 msgstr "Отозвать ключ"
+
+msgid "Revoked"
+msgstr "Отозван"
 
 msgid "Rewrote it and published version 2."
 msgstr "Переписал и опубликовал версию 2."
@@ -18598,6 +18748,9 @@ msgstr "Войти с другой учётной записью"
 msgid "Sign in with another account, or ask an admin of the organization to invite you."
 msgstr "Войдите с другой учётной записью или попросите администратора организации пригласить вас."
 
+msgid "Sign in with ChatGPT"
+msgstr "Войти через ChatGPT"
+
 msgid "Sign in with email"
 msgstr "Войти по email"
 
@@ -18662,6 +18815,9 @@ msgstr "Шаги регистрации"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Вы вошли как <0>{userName}</0>"
+
+msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
+msgstr "Вход выполнен только на этом компьютере. Добавьте аккаунт, чтобы использовать его в облачных рабочих пространствах."
 
 msgid "Signed in to ChatGPT"
 msgstr "Вход в ChatGPT выполнен"
@@ -19670,9 +19826,6 @@ msgstr "Синхронизировать репозитории"
 
 msgid "Sync started"
 msgstr "Синхронизация запущена"
-
-msgid "Sync to cloud"
-msgstr "Синхронизировать с облаком"
 
 msgid "Synced {syncedAgo}"
 msgstr "Синхронизировано {syncedAgo}"
@@ -20828,6 +20981,9 @@ msgstr "Проект и его рабочие области будут удал
 msgid "This removes the worktree from disk and closes the workspace."
 msgstr "Worktree будет удалён с диска, а рабочая область закрыта."
 
+msgid "This replaces {replacesCloudLabel} in cloud workspaces."
+msgstr "Это заменит {replacesCloudLabel} в облачных рабочих пространствах."
+
 msgid "This replaces its label, command, arguments, prompt and resume settings, environment variables, and icon with the current bundled configuration."
 msgstr "Это заменит его название, команду, аргументы, настройки промпта и возобновления, переменные окружения и иконку текущей встроенной конфигурацией."
 
@@ -21562,6 +21718,9 @@ msgstr "Неизвестный хост"
 msgid "Unknown Host"
 msgstr "Неизвестный хост"
 
+msgid "Unknown member"
+msgstr "Неизвестный участник"
+
 msgid "Unknown pane"
 msgstr "Неизвестная панель"
 
@@ -21872,6 +22031,9 @@ msgstr "Разделы использования"
 
 msgid "Usage settings"
 msgstr "Настройки использования"
+
+msgid "Usage unavailable"
+msgstr "Использование недоступно"
 
 msgid "Usage unavailable."
 msgstr "Данные об использовании недоступны."
@@ -22240,6 +22402,9 @@ msgstr "Ожидание входа…"
 msgid "Waiting for the subagent's first message…"
 msgstr "Ожидание первого сообщения субагента…"
 
+msgid "Waiting for you to finish in the browser…"
+msgstr "Ожидаем, пока вы завершите в браузере…"
+
 msgid "Waiting for your input"
 msgstr "Ждёт вашего ответа"
 
@@ -22583,6 +22748,9 @@ msgstr "В какие планы входят автоматизации?"
 msgid "Who can open it"
 msgstr "Кто может открыть"
 
+msgid "Who uses Claude Code, Codex and pdev, on whose account, and who is blocked."
+msgstr "Кто использует Claude Code, Codex и pdev, на чьём аккаунте и кто заблокирован."
+
 msgid "Whole Task"
 msgstr "Задача целиком"
 
@@ -22625,6 +22793,9 @@ msgstr "Логотип-надпись, чёрный"
 
 msgid "Wordmark, white"
 msgstr "Логотип-надпись, белый"
+
+msgid "Work"
+msgstr "Работа"
 
 msgid "Work from tickets"
 msgstr "Работа из тикетов"
@@ -22675,6 +22846,9 @@ msgstr "Работает в"
 
 msgid "Works in every agent"
 msgstr "Работает в любом агенте"
+
+msgid "Works on this machine and in cloud workspaces."
+msgstr "Работает на этом компьютере и в облачных рабочих пространствах."
 
 msgid "Works when environments are clean. Environments are rarely clean."
 msgstr "Работает, когда окружения чистые. Чистые они редко."

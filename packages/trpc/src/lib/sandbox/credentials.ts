@@ -17,7 +17,10 @@ import {
 	agentCredentialToEnv,
 	CLOUD_WORKSPACE_IGNORED_ENV_NAMES,
 } from "@superset/shared/agent-credentials";
-import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
+import {
+	AGENT_ROUTER_URL,
+	SANDBOX_CREDENTIAL_PLACEHOLDER,
+} from "@superset/shared/constants";
 import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
 import {
 	SANDBOX_API_CREDENTIAL_HEADER,
@@ -101,7 +104,7 @@ export interface SandboxCredentials {
 	files: SandboxFile[];
 }
 
-const PDEV_ROUTER_HOST = "router.superset.sh";
+const PDEV_ROUTER_HOST = new URL(AGENT_ROUTER_URL).host;
 
 export const CODEX_AUTH_PATH = `${SANDBOX_PATHS.home}/.codex/auth.json`;
 /** Codex's system config layer: below the person's own `~/.codex/config.toml`. */

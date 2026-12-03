@@ -1,24 +1,23 @@
 import { Trans } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
-import { useFeatureFlagEnabled } from "posthog-js/react";
-import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { LuEye, LuEyeOff, LuRefreshCw } from "react-icons/lu";
 import {
 	getPresetIcon,
 	useIsDarkTheme,
 } from "renderer/assets/app-icons/preset-icons";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
-import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
-import { AgentAccounts } from "../../../components/AgentAccounts";
-import { AccountCard } from "../../../components/AgentAccounts/components/AccountCard";
-import { dedupeUsageAccounts } from "../../../components/AgentAccounts/utils/dedupeUsageAccounts";
+import { AccountsTable } from "renderer/routes/_authenticated/components/AgentAccounts/components/AccountsTable";
+import { dedupeUsageAccounts } from "renderer/routes/_authenticated/components/AgentAccounts/utils/dedupeUsageAccounts";
 import {
 	isManagedAgent,
 	visibleQuotaAgents,
-} from "../../../components/AgentAccounts/utils/visibleQuotaAgents";
+} from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
+import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { LeaderboardCard } from "../LeaderboardCard";
+import { RouterUsageCard } from "../RouterUsageCard";
 import { UsageHistorySection } from "../UsageHistorySection";
 
 export function UsageView({
@@ -30,33 +29,18 @@ export function UsageView({
 	focusedAccountKey?: string;
 	focusedAgent?: string;
 }) {
-	const focusRef = useRef<HTMLDivElement>(null);
-	const focusedOnce = useRef<string | null>(null);
-	const cloudEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const quotaQuery = useHostUsageQuota(hostUrl);
 	const isDark = useIsDarkTheme();
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	const [hideEmails, setHideEmails] = useState(false);
 
 	const accounts = dedupeUsageAccounts(quotaQuery.data ?? []);
-	useEffect(() => {
-		const key = `${hostUrl}:${focusedAgent}:${focusedAccountKey}`;
-		if (
-			accounts.length > 0 &&
-			focusedOnce.current !== key &&
-			focusRef.current
-		) {
-			focusRef.current.scrollIntoView({ block: "center" });
-			focusRef.current.focus({ preventScroll: true });
-			focusedOnce.current = key;
-		}
-	}, [hostUrl, focusedAgent, focusedAccountKey, accounts]);
 	const isBusy = quotaQuery.isFetching || isRefreshing;
 
 	return (
 		<div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-3 px-6 py-4">
 			<LeaderboardCard hostUrl={hostUrl} />
+			<RouterUsageCard hostUrl={hostUrl} />
 			<div className="flex items-center gap-2">
 				<span className="ml-auto text-[10px] text-muted-foreground">
 					<Trans>Official quota · refreshes every 5 min</Trans>
@@ -95,24 +79,29 @@ export function UsageView({
 
 			{visibleQuotaAgents(accounts).map((agent) => {
 				const icon = getPresetIcon(agent, isDark);
-				const heading = (
-					<div className="flex items-center gap-1.5">
-						{icon && <img src={icon} alt="" className="size-3.5" />}
-						<span className="text-xs font-medium">
-							{QUOTA_AGENT_LABELS[agent]}
-						</span>
-					</div>
+				const agentAccounts = accounts.filter(
+					(account) => account.agent === agent,
 				);
-				if (isManagedAgent(agent)) {
-					return (
-						<AgentAccounts
-							key={agent}
+				return (
+					<section key={agent} className="space-y-2">
+						<div className="flex items-center gap-1.5">
+							{icon && <img src={icon} alt="" className="size-3.5" />}
+							<span className="text-xs font-medium">
+								{QUOTA_AGENT_LABELS[agent]}
+							</span>
+							{isManagedAgent(agent) && (
+								<Link
+									to="/settings/agents/$agentId"
+									params={{ agentId: agent }}
+									className="ml-auto text-[11px] text-muted-foreground hover:text-foreground hover:underline"
+								>
+									<Trans>Manage accounts</Trans>
+								</Link>
+							)}
+						</div>
+						<AccountsTable
 							agent={agent}
-							label={QUOTA_AGENT_LABELS[agent]}
-							cloudEnabled={cloudEnabled}
-							hostUrl={hostUrl}
-							heading={heading}
-							description={null}
+							accounts={agentAccounts}
 							hideEmails={hideEmails}
 							focusedAccountKey={
 								!focusedAgent || focusedAgent === agent
@@ -120,42 +109,6 @@ export function UsageView({
 									: undefined
 							}
 						/>
-					);
-				}
-				const agentAccounts = accounts.filter(
-					(account) => account.agent === agent,
-				);
-				return (
-					<section key={agent} className="flex flex-col gap-1.5">
-						{heading}
-						{agentAccounts.map((account) => (
-							<div
-								key={account.accountKey}
-								ref={
-									account.accountKey === focusedAccountKey &&
-									(!focusedAgent || account.agent === focusedAgent)
-										? focusRef
-										: undefined
-								}
-								tabIndex={-1}
-								className={cn(
-									"rounded-lg outline-none md:w-1/2",
-									account.accountKey === focusedAccountKey &&
-										(!focusedAgent || account.agent === focusedAgent) &&
-										"ring-2 ring-ring ring-offset-2 ring-offset-background",
-								)}
-							>
-								<AccountCard
-									account={account}
-									onMakeDefault={null}
-									onSwitchSignIn={null}
-									onRemove={null}
-									isSwitching={false}
-									selectable={false}
-									hideEmails={hideEmails}
-								/>
-							</div>
-						))}
 					</section>
 				);
 			})}

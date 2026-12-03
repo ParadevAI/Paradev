@@ -3,17 +3,21 @@
  * the Claude Code OAuth token already on this machine, sent to the
  * undocumented `api.anthropic.com/api/oauth/usage` endpoint.
  *
- * Hard rule: tokens are read-only. If one is expired we report
- * `token_stale` (refresh token still good — the CLI refreshes on its next
- * run) or `token_expired` instead of refreshing — a second client
- * refreshing the token can trip Anthropic's token-reuse protection and sign
- * the CLI out.
+ * Hard rule: this process never refreshes a token — a second client
+ * refreshing it can trip Anthropic's token-reuse protection and sign the CLI
+ * out. A `token_stale` login (refresh token still good) is renewed by running
+ * Claude Code itself (claude-login-refresh.ts); `token_expired` needs a new
+ * sign-in. Setup-token accounts read quota from rate-limit headers instead
+ * (claude-token-quota.ts).
  */
 
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { refreshClaudeLogin } from "./claude-login-refresh";
+import { readClaudeToken } from "./claude-token-profile";
+import { readClaudeTokenQuota } from "./claude-token-quota";
 import {
 	discoverClaudeProfiles,
 	keychainServicesForConfigDir,
@@ -239,6 +243,7 @@ export async function readClaudeLoginFingerprint(
 					loginFingerprint: null,
 					credentialsPath: join(configDir, ".credentials.json"),
 					keychainServices: keychainServicesForConfigDir(configDir),
+					token: null,
 				});
 	return credential && classifyLapsedToken(credential) === "live"
 		? createHash("sha256").update(credential.accessToken).digest("hex")
@@ -261,6 +266,7 @@ async function discoverClaudeCredentials(): Promise<{
 	credentials: ClaudeOauthCredential[];
 	signedOutProfiles: Awaited<ReturnType<typeof discoverClaudeProfiles>>;
 	apiProfiles: Awaited<ReturnType<typeof discoverClaudeProfiles>>;
+	tokenProfiles: Awaited<ReturnType<typeof discoverClaudeProfiles>>;
 }> {
 	const home = homedir();
 	const defaultCandidates: Array<{ path: string; sourceLabel: string }> = [
@@ -291,8 +297,9 @@ async function discoverClaudeCredentials(): Promise<{
 	// API-billed profiles have no quota to fetch and their credentials stay
 	// unread; only subscription profiles go through the credential readers.
 	const allProfiles = await discoverClaudeProfiles();
+	const tokenProfiles = allProfiles.filter((profile) => profile.token);
 	const profiles = allProfiles.filter(
-		(profile) => profile.credentialKind === "subscription",
+		(profile) => profile.credentialKind === "subscription" && !profile.token,
 	);
 	const apiProfiles = allProfiles.filter(
 		(profile) => profile.credentialKind === "api_key",
@@ -331,7 +338,12 @@ async function discoverClaudeCredentials(): Promise<{
 	const signedOutProfiles = profiles.filter(
 		(_profile, index) => profiled[index] === null,
 	);
-	return { credentials: [...byToken.values()], signedOutProfiles, apiProfiles };
+	return {
+		credentials: [...byToken.values()],
+		signedOutProfiles,
+		apiProfiles,
+		tokenProfiles,
+	};
 }
 
 interface ClaudeUsageWindow {
@@ -549,9 +561,23 @@ async function fetchClaudeAccount(
 	return { ...base, ...quota, email: quota.email ?? credential.email ?? null };
 }
 
-export async function fetchClaudeAccounts(): Promise<UsageAccount[]> {
-	const { credentials, signedOutProfiles, apiProfiles } =
-		await discoverClaudeCredentials();
+export async function fetchClaudeAccounts({
+	forceRefresh = false,
+}: {
+	forceRefresh?: boolean;
+} = {}): Promise<UsageAccount[]> {
+	let discovered = await discoverClaudeCredentials();
+	const stale = discovered.credentials.filter(
+		(credential) => classifyLapsedToken(credential) === "token_stale",
+	);
+	if (stale.length > 0) {
+		const refreshed = await Promise.all(
+			stale.map((credential) => refreshClaudeLogin(credential.selection)),
+		);
+		if (refreshed.some(Boolean)) discovered = await discoverClaudeCredentials();
+	}
+	const { credentials, signedOutProfiles, apiProfiles, tokenProfiles } =
+		discovered;
 	const accounts = await Promise.all(credentials.map(fetchClaudeAccount));
 	for (const profile of apiProfiles) {
 		accounts.push({
@@ -572,6 +598,35 @@ export async function fetchClaudeAccounts(): Promise<UsageAccount[]> {
 			fetchedAt: new Date(),
 		});
 	}
+	const tokenAccounts = await Promise.all(
+		tokenProfiles.map(async (profile): Promise<UsageAccount> => {
+			const token = await readClaudeToken(profile.configDir);
+			const quota = token
+				? await readClaudeTokenQuota(profile.configDir, token, { forceRefresh })
+				: {
+						status: "signed_out" as const,
+						statusDetail: "Token file is missing or unreadable.",
+						windows: [],
+					};
+			return {
+				agent: "claude",
+				credentialKind: "subscription",
+				credentialSource: "token",
+				accountKey: profile.configDir,
+				sourceLabel: profile.sourceLabel,
+				label: profile.token?.label ?? null,
+				email: profile.email,
+				plan: null,
+				...quota,
+				creditsBalance: null,
+				extraUsage: null,
+				selection: profile.configDir,
+				isDefault: false,
+				fetchedAt: new Date(),
+			};
+		}),
+	);
+	accounts.push(...tokenAccounts);
 	for (const profile of signedOutProfiles) {
 		accounts.push({
 			agent: "claude",

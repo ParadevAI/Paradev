@@ -42,6 +42,37 @@ _superset_configure_project_trust() {
 
 _superset_configure_project_trust
 
+# Sends Codex through Paradev's router while the person has a router account
+# (host-service writes the URL to state/agent-router-codex). An OPENAI_BASE_URL
+# the user exported wins. The firewall in a box rewrites router headers, which
+# breaks WebSocket upgrades, so the provider stays on HTTP.
+_superset_configure_router() {
+  [ -n "${SUPERSET_HOME_DIR:-}" ] && [ -z "${SUPERSET_AGENT_ROUTER_OFF:-}" ] && [ -z "${OPENAI_BASE_URL:-}" ] || return 0
+  local _superset_router_file="$SUPERSET_HOME_DIR/state/agent-router-codex"
+  [ -f "$_superset_router_file" ] || return 0
+  local _superset_router_url
+  _superset_router_url="$(cat "$_superset_router_file" 2>/dev/null)"
+  [ -n "$_superset_router_url" ] || return 0
+
+  local _superset_router_headers=""
+  if [ -n "${SUPERSET_ORGANIZATION_ID:-}" ]; then
+    _superset_router_headers=",http_headers={\"x-superset-organization-id\"=\"$(_superset_toml_escape "$SUPERSET_ORGANIZATION_ID")\"}"
+  fi
+  local _superset_router_auth
+  if [ "${IS_SANDBOX:-}" = "1" ]; then
+    _superset_router_auth=",experimental_bearer_token=\"{{ROUTER_PLACEHOLDER}}\""
+  else
+    _superset_router_auth=",auth={command=\"$(_superset_toml_escape "{{SUPERSET_BIN}}")\",args=[\"auth\",\"token\"],refresh_interval_ms=600000}"
+  fi
+  _superset_codex_args+=(
+    "-c" "model_provider=\"paradev-router\""
+    "-c" "model_providers.paradev-router={name=\"Paradev router\",base_url=\"$(_superset_toml_escape "$_superset_router_url")/codex\",wire_api=\"responses\",supports_websockets=false,requires_openai_auth=false$_superset_router_headers$_superset_router_auth}"
+  )
+  _superset_debug "routing Codex through $_superset_router_url"
+}
+
+_superset_configure_router
+
 _superset_child_pids_for() {
   if command -v pgrep >/dev/null 2>&1; then
     pgrep -P "$1" 2>/dev/null || true

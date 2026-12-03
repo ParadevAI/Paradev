@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { cn } from "@superset/ui/utils";
 import type { UsageQuotaWindow } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useNow } from "renderer/hooks/useNow";
@@ -13,16 +14,22 @@ import {
 export function QuotaWindowRow({
 	window,
 	className,
+	showLeft = false,
 }: {
 	window: UsageQuotaWindow;
 	className?: string;
+	showLeft?: boolean;
 }) {
 	const now = useNow(60_000);
 	const percent = Math.min(window.usedPercent, 100);
+	const left = 100 - percent;
 	return (
 		<div
 			className={cn(
-				"grid grid-cols-[minmax(0,9rem)_1fr_2.5rem_5rem] items-center gap-2",
+				"grid items-center gap-2",
+				showLeft
+					? "grid-cols-[minmax(0,9rem)_1fr_4.5rem_5rem]"
+					: "grid-cols-[minmax(0,9rem)_1fr_2.5rem_5rem]",
 				className,
 			)}
 		>
@@ -35,11 +42,11 @@ export function QuotaWindowRow({
 						"h-full rounded-full",
 						QUOTA_METER_FILL_CLASS[quotaMeterTone(window.usedPercent)],
 					)}
-					style={{ width: `${Math.max(percent, 1)}%` }}
+					style={{ width: `${Math.max(showLeft ? left : percent, 1)}%` }}
 				/>
 			</div>
 			<span className="text-right text-[11px] tabular-nums">
-				{window.usedPercent}%
+				{showLeft ? <Trans>{left}% left</Trans> : `${window.usedPercent}%`}
 			</span>
 			<span
 				className="text-right text-[11px] text-muted-foreground tabular-nums"

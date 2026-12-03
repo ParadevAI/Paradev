@@ -28,6 +28,7 @@ import { configureSelfUpdater } from "./self-update";
 import { captureFatalStartupError, initSentry } from "./sentry";
 import { startTerminalBaseEnvResolution } from "./terminal/env";
 import { startTerminalReaper } from "./terminal/reaper";
+import { listAndSyncRouterAccounts } from "./trpc/router/agent-router/agent-router";
 import { connectRelay, type TunnelClient } from "./tunnel";
 
 async function main(): Promise<void> {
@@ -94,6 +95,15 @@ async function main(): Promise<void> {
 		env.SUPERSET_HOST_RUN_MODE === "sandbox"
 			? new SandboxApiAuthProvider()
 			: authProvider;
+	void listAndSyncRouterAccounts({
+		apiAuth: apiAuthProvider,
+		organizationId: env.ORGANIZATION_ID,
+	}).catch((error) =>
+		console.warn(
+			"[host-service] could not read agent accounts from the router:",
+			error instanceof Error ? error.message : error,
+		),
+	);
 
 	const {
 		app,

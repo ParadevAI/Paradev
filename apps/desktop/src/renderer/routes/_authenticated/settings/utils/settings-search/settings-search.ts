@@ -92,6 +92,7 @@ export const SETTING_ITEM_ID = {
 	BILLING_USAGE: "billing-usage",
 
 	CLOUD_USAGE: "cloud-usage",
+	AGENT_USAGE: "agent-usage",
 
 	PROJECT_NAME: "project-name",
 	PROJECT_PATH: "project-path",
@@ -1470,6 +1471,14 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		title: "Cloud usage",
 		description: "Cloud usage by day, person and workspace",
 		keywords: ["cloud", "usage", "gb-hours", "workspaces", "boots", "billing"],
+	},
+	{
+		id: SETTING_ITEM_ID.AGENT_USAGE,
+		section: "agentUsage",
+		title: "Agent usage",
+		description:
+			"Who uses Claude Code and Codex, on whose account, and who is blocked",
+		keywords: ["claude", "codex", "router", "accounts", "members", "quota"],
 	},
 	{
 		id: SETTING_ITEM_ID.PROJECT_NAME,

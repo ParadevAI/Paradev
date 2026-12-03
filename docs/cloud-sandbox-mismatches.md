@@ -321,6 +321,20 @@ requests for `router.superset.sh`, and the router passes it to `user.me` and
 organization. The box sets `PDEV_TOKEN` to the placeholder only so pdev skips
 the CLI; the router ignores a key without the `pdev_` prefix.
 
+**Claude Code and Codex go through the same router when the person has a router
+account.** Accounts added in the desktop live in the router, not on a machine, so one copy
+serves every laptop and box. Host-service lists them at boot and after each change and
+writes `$SUPERSET_HOME_DIR/state/agent-router-{claude,codex}` (the router URL, or empty).
+The `claude` and `codex` wrappers read that file: Claude gets
+`ANTHROPIC_BASE_URL=<router>/claude`, Codex gets a `paradev-router` model provider at
+`<router>/codex`. On a laptop the bearer comes from `superset auth token` (Claude's
+`apiKeyHelper`, Codex's `auth.command`). In a box the CLI has no token, so both send
+`SANDBOX_CREDENTIAL_PLACEHOLDER` and the router drops it in favour of the
+`x-superset-sandbox-credential` the firewall adds. The rewrite breaks WebSockets, so the
+Codex provider sets `supports_websockets=false`. With no router account the file is empty
+and the brokered sign-in above still applies. `SUPERSET_AGENT_ROUTER_OFF=1` turns routing
+off for one launch. Not yet verified on a real box.
+
 The same credential also names the box itself, which is what host-service's
 own calls about its workspace need: an automation's workspace has no creator,
 and a box keeps working after its creator leaves the organization. Those calls

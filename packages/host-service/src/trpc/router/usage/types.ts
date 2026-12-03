@@ -84,6 +84,11 @@ export interface UsageAccount {
 	quotaIdentity?: string | null;
 	/** Where the credential was found, for display ("~/.claude", "keychain"). */
 	sourceLabel: string;
+	/** "token" for a `claude setup-token` account Superset added; absent for a
+	 * login the agent CLI made. */
+	credentialSource?: "login" | "token";
+	/** Name the user gave an added account, when it has no email. */
+	label?: string | null;
 	email: string | null;
 	plan: string | null;
 	status: UsageAccountStatus;

@@ -21,6 +21,7 @@ export type SettingsSection =
 	| "plugins"
 	| "billing"
 	| "cloudUsage"
+	| "agentUsage"
 	| "apikeys"
 	| "permissions"
 	| "security"

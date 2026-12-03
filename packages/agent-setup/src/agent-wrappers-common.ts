@@ -177,6 +177,74 @@ fi
 `;
 }
 
+/** Holds a `claude setup-token` token inside a Claude profile dir. */
+export const CLAUDE_OAUTH_TOKEN_FILE = ".superset-oauth-token";
+
+/**
+ * Shell block, run after the account resolver, that hands a token profile's
+ * token to Claude Code. A token the user exported by hand wins.
+ */
+export function buildClaudeTokenLoader(): string {
+	const tokenFile = `"$CLAUDE_CONFIG_DIR/${CLAUDE_OAUTH_TOKEN_FILE}"`;
+	return `if [ -n "$CLAUDE_CONFIG_DIR" ] && [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] \\
+  && [ -f ${tokenFile} ]; then
+  CLAUDE_CODE_OAUTH_TOKEN="$(cat ${tokenFile} 2>/dev/null)"
+  export CLAUDE_CODE_OAUTH_TOKEN
+fi
+
+`;
+}
+
+/** `agent-router-<agent>` in the state dir: the router URL while the person has an account there, else empty. */
+export function agentRouterStateFile(agent: "claude" | "codex"): string {
+	return `"$SUPERSET_HOME_DIR/state/agent-router-${agent}"`;
+}
+
+function shellSingleQuote(value: string): string {
+	return `'${value.replaceAll("'", `'\\''`)}'`;
+}
+
+/**
+ * Shell block, run after the token loader, that sends Claude Code through
+ * Paradev's router when the person has a router account. A base URL the user
+ * exported by hand wins. On a machine someone owns the router token comes from
+ * `superset auth token` via apiKeyHelper, so it refreshes during long sessions;
+ * a box sends the placeholder and its firewall adds the box credential.
+ */
+export function buildClaudeRouterBlock(
+	supersetBin: string,
+	placeholder: string,
+): string {
+	const settings = shellSingleQuote(
+		JSON.stringify({
+			apiKeyHelper: `${shellSingleQuote(supersetBin)} auth token`,
+		}),
+	);
+	return `_superset_claude_args=()
+superset_router_url=""
+if [ -n "$SUPERSET_HOME_DIR" ] && [ -z "$SUPERSET_AGENT_ROUTER_OFF" ] && [ -f ${agentRouterStateFile("claude")} ]; then
+  superset_router_url="$(cat ${agentRouterStateFile("claude")} 2>/dev/null)"
+fi
+if [ -n "$superset_router_url" ] \\
+  && { [ -z "$ANTHROPIC_BASE_URL" ] || [ "$ANTHROPIC_BASE_URL" = "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ]; }; then
+  export ANTHROPIC_BASE_URL="$superset_router_url/claude"
+  export SUPERSET_ROUTED_ANTHROPIC_BASE_URL="$ANTHROPIC_BASE_URL"
+  unset CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY
+  if [ -n "$SUPERSET_ORGANIZATION_ID" ] && [ -z "$ANTHROPIC_CUSTOM_HEADERS" ]; then
+    export ANTHROPIC_CUSTOM_HEADERS="x-superset-organization-id: $SUPERSET_ORGANIZATION_ID"
+  fi
+  if [ "$IS_SANDBOX" = "1" ]; then
+    export ANTHROPIC_AUTH_TOKEN="${placeholder}"
+  else
+    unset ANTHROPIC_AUTH_TOKEN
+    export CLAUDE_CODE_API_KEY_HELPER_TTL_MS="\${CLAUDE_CODE_API_KEY_HELPER_TTL_MS:-600000}"
+    _superset_claude_args=(--settings ${settings})
+  fi
+fi
+
+`;
+}
+
 function getMissingBinaryMessage(name: string): string {
 	return `Paradev: ${name} not found in PATH. Install it and ensure it is on PATH, then retry.`;
 }

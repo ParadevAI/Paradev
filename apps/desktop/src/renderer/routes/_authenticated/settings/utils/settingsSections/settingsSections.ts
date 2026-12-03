@@ -50,6 +50,7 @@ export type SettingsRoute =
 	| "/settings/plugins"
 	| "/settings/billing"
 	| "/settings/cloud-usage"
+	| "/settings/agent-usage"
 	| "/settings/api-keys"
 	| "/settings/security"
 	| "/settings/permissions"
@@ -288,6 +289,17 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 					message: "Cloud usage",
 				}),
 				icon: HiOutlineCloud,
+			},
+			{
+				id: "/settings/agent-usage",
+				section: "agentUsage",
+				label: msg({
+					message: "Agent usage",
+				}),
+				icon: HiOutlineChartBar,
+				keywords: ["claude", "codex", "router", "accounts", "members"],
+				adminOnly: true,
+				fullWidth: true,
 			},
 			{
 				id: "/settings/api-keys",

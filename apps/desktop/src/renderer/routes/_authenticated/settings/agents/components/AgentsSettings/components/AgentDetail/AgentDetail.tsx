@@ -35,8 +35,8 @@ import { joinArgs, parseArgs } from "renderer/lib/argv";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
+import { AgentAccounts } from "renderer/routes/_authenticated/components/AgentAccounts";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { AgentAccounts } from "renderer/routes/_authenticated/settings/components/AgentAccounts";
 import {
 	AgentDetailHeader,
 	AgentLaunchFields,
