@@ -32,6 +32,9 @@ describe("proxy", () => {
 
 	test("routes only the landing URLs, in every locale, without taking the land handle", async () => {
 		for (const slug of [
+			"vibe-kanban-alternative",
+			"claude-squad-alternative",
+			"conductor-alternative",
 			"claude-code-parallel-sessions",
 			"claude-code-worktrees",
 			"codex-cli-worktrees",
