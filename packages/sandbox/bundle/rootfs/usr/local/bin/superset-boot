@@ -377,7 +377,6 @@ checkout() {
 	checkout_pid=$!
 	exec 8> /run/superset-steps.lock
 	flock 8
-	# An overlay box runs its golden's bundle, so inside it these find the golden's work done.
 	after_host_passes
 	exec 8>&-
 	as_user env "DISPLAY=${SUPERSET_DISPLAY}" "HOME=${SUPERSET_USER_HOME}" "USER=${SUPERSET_USER}" \
