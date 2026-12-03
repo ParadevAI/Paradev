@@ -45,6 +45,7 @@ export function useTranscriptWindow({
 	sessionId,
 	pinnedRowKeys,
 	observeRow,
+	awayFromEnd = false,
 	find,
 }: {
 	rows: readonly TranscriptRow[];
@@ -52,7 +53,9 @@ export function useTranscriptWindow({
 	sessionId: string;
 	pinnedRowKeys: readonly (string | null)[];
 	observeRow: RegisterRow;
-	find?: { isOpen: boolean; mountsAll: boolean; awayFromEnd: boolean };
+	/** The reader has scrolled up from the newest row. */
+	awayFromEnd?: boolean;
+	find?: { isOpen: boolean; mountsAll: boolean };
 }): TranscriptWindow {
 	const heights = useMemo(() => rowHeightsFor(sessionId), [sessionId]);
 	const [windowState, setWindowState] = useState<{
@@ -123,14 +126,14 @@ export function useTranscriptWindow({
 
 	const findIsOpen = find?.isOpen ?? false;
 	const findMountsAll = find?.mountsAll ?? false;
-	const awayFromEnd = find?.awayFromEnd ?? false;
-	const findWasOpen = useRef(false);
+	const unmountHistoryAtEnd = useCallback(() => {
+		const tail = Math.max(0, rowsRef.current.length - INITIAL_ROWS);
+		if (startIndexRef.current < tail) resetToTail();
+	}, [resetToTail]);
 	useEffect(() => {
-		if (findWasOpen.current && !findIsOpen && !findMountsAll && !awayFromEnd) {
-			resetToTail();
-		}
-		findWasOpen.current = findIsOpen || findMountsAll;
-	}, [findIsOpen, findMountsAll, awayFromEnd, resetToTail]);
+		if (awayFromEnd || findIsOpen || findMountsAll) return;
+		unmountHistoryAtEnd();
+	}, [findIsOpen, findMountsAll, awayFromEnd, unmountHistoryAtEnd]);
 
 	const cancelRevealHoldRef = useRef<(() => void) | null>(null);
 	useEffect(() => {

@@ -119,6 +119,7 @@ import { openSubagentPaneInStore } from "./utils/openSubagentPaneInStore";
 import type { WorkspaceUrlOpenTarget } from "./utils/openUrlInWorkspace";
 
 const QUICK_OPEN_SEARCH_LIMIT = 50;
+const CENTER_KEPT_TABS = 2;
 
 const relayoutBrowserPanes = () => browserRuntimeRegistry.relayout();
 
@@ -763,6 +764,7 @@ function WorkspaceContent() {
 										appearance={isParadevShell ? "cards" : "default"}
 										flush={isParadevShell}
 										isFocused={!isRightAreaFocused}
+										keepAliveTabs={CENTER_KEPT_TABS}
 										registry={paneRegistry}
 										paneActions={defaultPaneActions}
 										contextMenuActions={centerContextMenuActions}
