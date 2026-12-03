@@ -1074,6 +1074,7 @@ export class FsWatcherManager {
 			}
 			return false;
 		}
+		const generation = state.generation;
 		const [nestedRepoRelDirs, gitIgnoredRelDirs] = await Promise.all([
 			this.computeNestedRepoRelDirs(state.realPath, state.controller.signal),
 			this.computeGitIgnoredRelDirs(state.realPath, state.controller.signal),
@@ -1081,7 +1082,8 @@ export class FsWatcherManager {
 		if (
 			state.controller.signal.aborted ||
 			!state.subscription ||
-			state.recoveryTimer
+			state.recoveryTimer ||
+			state.generation !== generation
 		) {
 			// State changed while the providers ran.
 			return false;
