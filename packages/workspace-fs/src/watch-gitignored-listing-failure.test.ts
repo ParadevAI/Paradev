@@ -84,6 +84,13 @@ describe("a failed gitignored-dir listing", () => {
 		expect(run.isPruned("vendor/a.js")).toBe(true);
 	});
 
+	it("prunes only generated dirs, as isPathPruned reports", async () => {
+		const run = await setup([failing]);
+
+		expect(run.attaches[0]).not.toContain("**/*.tsbuildinfo");
+		expect(run.isPruned("tsconfig.tsbuildinfo")).toBe(false);
+	});
+
 	it("keeps retrying when a retry fires during root recovery", async () => {
 		const rootPath = await fs.realpath(
 			await fs.mkdtemp(path.join(os.tmpdir(), "watch-listing-recovery-")),

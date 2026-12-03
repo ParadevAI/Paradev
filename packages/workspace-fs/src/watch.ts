@@ -66,6 +66,9 @@ const NEW_DIR_IGNORE_CHECK_DELAY_MS = 10;
 const NEW_DIR_IGNORE_CHECK_MAX_DIRS = 64;
 const GIT_IGNORED_RETRY_INITIAL_MS = 5_000;
 const GIT_IGNORED_RETRY_MAX_MS = 5 * 60_000;
+const GENERATED_DIR_IGNORES = [...DEFAULT_IGNORE_DIR_NAMES].map(
+	(name) => `**/${name}/**`,
+);
 
 // Recovery liveness probe: a freshly attached FSEvents stream can be deaf for
 // a sub-second window after subscribe() resolves (observed on a busy Electron
@@ -805,7 +808,7 @@ export class FsWatcherManager {
 		const ignore = [
 			...new Set([
 				...this.ignore,
-				...(this.hasProvisionalPrune(state) ? DEFAULT_IGNORE_PATTERNS : []),
+				...(this.hasProvisionalPrune(state) ? GENERATED_DIR_IGNORES : []),
 				...prunedDirIgnores,
 			]),
 		];
