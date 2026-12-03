@@ -22,7 +22,9 @@ import {
 } from "renderer/lib/host-service-client";
 import superjson from "superjson";
 import { electronReactClient } from "../../lib/trpc-client";
+import { isPersistedCloudWorkspaceList } from "./utils/isPersistedCloudWorkspaceList";
 import { isRestorablePageCounts } from "./utils/isRestorablePageCounts";
+import { skipUnchangedPersist } from "./utils/skipUnchangedPersist";
 
 // In Electron, blurring the BrowserWindow keeps document.visibilityState
 // "visible", so React Query's default visibilitychange listener never fires.
@@ -75,7 +77,7 @@ for (const root of CLOUD_TRPC_ROUTER_ROOTS) {
 // IndexedDB-backed persister. localStorage is too small (~5MB) for the
 // volume of PR/issue rows we cache. idb-keyval uses a single object store
 // keyed by the persister's `key` below.
-const persister = createAsyncStoragePersister({
+const storagePersister = createAsyncStoragePersister({
 	storage: {
 		getItem: async (key) => (await get<string>(key)) ?? null,
 		setItem: async (key, value) => {
@@ -94,6 +96,9 @@ const persister = createAsyncStoragePersister({
 	serialize: superjson.stringify,
 	deserialize: (cached) => superjson.parse(cached),
 });
+const persister = skipUnchangedPersist(storagePersister, {
+	maxSkipMs: 60 * 60 * 1000,
+});
 
 // Whitelist of queryKey prefixes worth persisting — anything else (auth
 // tokens, ephemeral host state, transient mutations) is left in memory only.
@@ -105,7 +110,7 @@ const PERSIST_KEY_PREFIXES = new Set([
 ]);
 // tRPC queries persisted by procedure path: the host roster, so the sidebar
 // fans out to remote hosts on a cold or offline boot before the cloud answers,
-// and the cloud workspace list, so the Cloud section draws before it does.
+// and the active cloud workspace list, so the Cloud section draws before it does.
 // The page counts are persisted too, so the Pages tabs and filters do not wait
 // for them, but only the variant isRestorablePageCounts allows.
 const PERSIST_TRPC_PATHS = new Set(["host.roster", "cloudWorkspace.list"]);
@@ -149,6 +154,9 @@ export function ElectronTRPCProvider({
 										now: Date.now(),
 										maxAgeMs: PERSIST_MAX_AGE_MS,
 									});
+								}
+								if (path === "cloudWorkspace.list") {
+									return isPersistedCloudWorkspaceList(query.queryKey);
 								}
 								return PERSIST_TRPC_PATHS.has(path);
 							},
