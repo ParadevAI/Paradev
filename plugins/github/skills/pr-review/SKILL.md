@@ -2,7 +2,7 @@
 name: pr-review
 description: Review a pull request and post the result on GitHub the way a review bot does — inline comments on the reviewed commit, one summary comment with a confidence score out of 5, fixed findings resolved, and a commit status other checks can gate on. Use when asked to review a PR, when an automation fires on a pull request being opened or pushed to, to replace Greptile or another review bot, or to re-review after new commits.
 argument-hint: PR URL or number
-allowed-tools: Bash(gh:*) Bash(git:*) Bash(node ${CLAUDE_SKILL_DIR}/scripts/review.mjs *) Read Grep Glob Write
+allowed-tools: Bash Read Grep Glob Write
 ---
 
 # Review a pull request
@@ -122,20 +122,20 @@ Write `review.json`:
 ```json
 {
   "impact": "medium",
-  "headline": "The change affects the repository list returned to the desktop picker.",
-  "verdict": "The PR appears safe to merge, with a non-blocking gap in tests for repeated repositories.",
-  "summary": "Fetches GitHub repositories by `full_name` so pushes do not move entries between pages.",
-  "changes": ["The repository picker gets a complete list even when a push lands mid-walk."],
+  "headline": "The change affects how coupon codes are applied at checkout.",
+  "verdict": "Fix the double discount before merging; the expiry check is not blocking.",
+  "summary": "Lets a cart hold one coupon and applies it when the order total is computed.",
+  "changes": ["Checkout shows the discounted total before payment."],
   "diagram": null,
   "findings": [
     {
-      "severity": "P2",
+      "severity": "P1",
       "security": false,
-      "title": "Repeated repositories go untested",
-      "body": "The new test never returns the same `full_name` on two pages, so removing the new repeat-removal code could leave it passing.\n\nAdd a fixture with overlapping pages and assert the exact returned names.",
-      "path": "src/github-repositories.test.ts",
-      "startLine": 81,
-      "line": 82
+      "title": "Retried checkouts discount twice",
+      "body": "`applyCoupon` subtracts the discount from `cart.total` and saves it. When the payment step fails and the client retries, `applyCoupon` runs again on the already discounted total. A 20% coupon becomes 36% after one retry.\n\nCompute the discount from the undiscounted subtotal each time instead of updating `cart.total` in place.",
+      "path": "src/checkout/applyCoupon.ts",
+      "startLine": 41,
+      "line": 44
     }
   ],
   "resolved": []
@@ -151,8 +151,9 @@ Write `review.json`:
   sentence, then up to four bullets.
 - `diagram`: Mermaid source (usually a `sequenceDiagram`) when the PR adds or changes a
   flow between several parts; otherwise `null`.
-- `checked` (optional): for a clean review of a risky-looking change, bullets on what
-  you verified.
+- `checked` (optional): bullets on what you verified and found sound. Use it when the
+  change looks risky and the review is clean or nearly clean, so the reader knows the
+  risky part was looked at. Leave it out otherwise.
 - Order `findings` most severe first.
 
 You do not set the score. The script derives it from the findings: 5 with none, 4 with
@@ -175,9 +176,18 @@ Exit codes:
   cannot be finished, run `node scripts/review.mjs fail --pr <…> --sha <headSha> --reason
   "<why>"` so the status does not sit at pending.
 
-Options: `--pass-score <n>` passes the status at a lower score; `--status-context <name>`
-renames it; `--no-status` skips it; `--dry-run --out <dir>` writes the summary and
-comments to files instead of posting, for trying the review on a PR without touching it.
+The status fails at 4/5 even when the verdict says the PR is safe to merge: 5/5 means
+nothing is left to fix, which is the bar a gate should hold. A team that wants `P2`-only
+reviews to pass sets `--pass-score 4`.
+
+Options:
+
+- `--pass-score <n>`: pass the status at this score or higher (default 5).
+- `--status-context <name>`: rename the status (default `paradev/review`).
+- `--no-status`: do not set a status.
+- `--dry-run --out <dir>`: write the summary and comments to files instead of posting, to
+  try the review on a PR without touching it. Pair it with `context --head <sha>`, which
+  reviews the PR as it stood at that commit and sets no status and no `skip`.
 
 ## Running it on every pull request
 
