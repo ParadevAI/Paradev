@@ -24,7 +24,8 @@ export function SpinningIcon({
 					"size-full",
 					className?.includes("text-") && "text-current",
 				)}
-				strokeWidth={strokeWidth}
+				// react-icons drops its own stroke-width when it gets undefined.
+				{...(strokeWidth === undefined ? {} : { strokeWidth })}
 			/>
 		</span>
 	);
