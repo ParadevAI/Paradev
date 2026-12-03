@@ -182,7 +182,7 @@ import os, shutil
 fixed = []
 with open('/mnt/xfer/src.tsv') as f:
     for line in f:
-        cols = line.rstrip('\n').split('\t')
+        cols = line.rstrip('\\n').split('\\t')
         kind, path = cols[0], cols[-1]
         try:
             st = os.lstat(path)
