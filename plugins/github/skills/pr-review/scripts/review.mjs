@@ -544,7 +544,7 @@ function context(flags) {
 	let skip = null;
 	if (!pinned) {
 		if (pr.state !== "open") skip = "closed";
-		else if (pr.draft) skip = "draft";
+		else if (pr.draft && !flags["include-drafts"]) skip = "draft";
 		else if (pr.user.type === "Bot" && !flags["include-bots"])
 			skip = "bot_author";
 		else if (summary?.sha === headSha && !flags.force)

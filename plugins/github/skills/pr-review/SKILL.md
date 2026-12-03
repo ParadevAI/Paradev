@@ -296,6 +296,7 @@ Options:
 - `--repo <owner/name>`: the repository, when `--pr` is a bare number outside a checkout.
 - `context --force`: review again a commit that already has a review.
 - `context --include-bots`: review PRs opened by bots such as Dependabot.
+- `context --include-drafts`: review a draft PR, for when someone asks for a review of one.
 - `--dry-run --out <dir>`: write the summary and comments to files instead of posting, to
   try the review on a PR without touching it. Pair it with `context --head <sha>`, which
   reviews the PR as it stood at that commit and sets no check and no `skip`. A dry run
