@@ -36,6 +36,7 @@ export const SANDBOX_PATHS = {
 	steps: "/usr/local/share/superset/steps",
 	media: "/usr/local/share/superset/media",
 	desktopTemplates: "/usr/local/share/superset/desktop",
+	baseId: "/usr/local/share/superset/base-id",
 	backgrounds: "/usr/share/backgrounds/superset",
 	/** A read-only snapshot of the region's agent-tools drive, when one is mounted. */
 	agents: "/opt/agents",
