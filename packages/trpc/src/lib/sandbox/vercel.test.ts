@@ -1,6 +1,7 @@
 import {
 	afterAll,
 	beforeAll,
+	beforeEach,
 	describe,
 	expect,
 	setSystemTime,
@@ -742,7 +743,7 @@ test("a box that did not get ready names the boot phases it reached, with offset
 	);
 });
 
-describe("a wake past its deadline", () => {
+describe("a wake's readiness probes", () => {
 	const reports: unknown[] = [];
 	stub(Sentry, {
 		captureMessage: (message: string, context: unknown) => {
@@ -750,6 +751,8 @@ describe("a wake past its deadline", () => {
 			return "";
 		},
 	});
+	let now = 0;
+	let boots = 0;
 	stub(Sandbox, {
 		get: async () => ({
 			status: "running",
@@ -761,43 +764,80 @@ describe("a wake past its deadline", () => {
 			extendTimeout: async () => {},
 			update: async () => {},
 			writeFiles: async () => {},
-			runCommand: async () => ({ exitCode: 0 }),
+			runCommand: async () => {
+				boots += 1;
+				return { exitCode: 0 };
+			},
 		}),
 	});
-	stub(globalThis, { fetch: async () => new Response("", { status: 503 }) });
-
-	test("gives up when host-service has not answered, and reports the box once", async () => {
-		let now = 0;
-		const clock = {
-			now: () => now,
-			sleep: async (ms: number) => {
-				now += ms;
+	/** Each probe's answer: after this many ms, or 503 at once. */
+	let answers: Array<number | 503> = [];
+	let lastTimeout = 0;
+	const timeout = AbortSignal.timeout.bind(AbortSignal);
+	stub(AbortSignal, {
+		timeout: (ms: number) => {
+			lastTimeout = ms;
+			return timeout(ms);
+		},
+	});
+	stub(globalThis, {
+		fetch: async () => {
+			const answer = answers.length > 1 ? answers.shift() : answers[0];
+			if (answer === 503) return new Response("", { status: 503 });
+			const waited = Math.min(answer ?? Infinity, lastTimeout);
+			now += waited;
+			if (waited < (answer ?? Infinity)) throw new Error("probe timed out");
+			return new Response("{}");
+		},
+	});
+	const wake = () =>
+		wakeSandbox({
+			providerSandboxId: "ws-slow",
+			claim: {
+				vcpus: 8,
+				hostSecret: "s",
+				managedEnv: {},
+				networkPolicy: "allow-all",
+				identity: {
+					SUPERSET_SANDBOX_CONTRACT: "1",
+					SUPERSET_API_URL: "https://api.test",
+					SUPERSET_SANDBOX_WORKSPACE_ID: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+					SUPERSET_SANDBOX_ORGANIZATION_ID:
+						"1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+					SUPERSET_SANDBOX_REPOSITORIES: "[]",
+					SUPERSET_SANDBOX_IMAGE_TAG: "image",
+					SUPERSET_SANDBOX_PROVIDER: "vercel",
+					SUPERSET_BUNDLE_SHA: "a".repeat(64),
+				},
+			} as never,
+			clock: {
+				now: () => now,
+				sleep: async (ms: number) => {
+					now += ms;
+				},
 			},
-		};
-		await expect(
-			wakeSandbox({
-				providerSandboxId: "ws-slow",
-				claim: {
-					vcpus: 8,
-					hostSecret: "s",
-					managedEnv: {},
-					networkPolicy: "allow-all",
-					identity: {
-						SUPERSET_SANDBOX_CONTRACT: "1",
-						SUPERSET_API_URL: "https://api.test",
-						SUPERSET_SANDBOX_WORKSPACE_ID:
-							"2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
-						SUPERSET_SANDBOX_ORGANIZATION_ID:
-							"1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
-						SUPERSET_SANDBOX_REPOSITORIES: "[]",
-						SUPERSET_SANDBOX_IMAGE_TAG: "image",
-						SUPERSET_SANDBOX_PROVIDER: "vercel",
-						SUPERSET_BUNDLE_SHA: "a".repeat(64),
-					},
-				} as never,
-				clock,
-			}),
-		).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
+		});
+	beforeEach(() => {
+		now = 0;
+		boots = 0;
+		reports.length = 0;
+	});
+
+	test("a host that answers a probe after 4 s is ready", async () => {
+		answers = [503, 4_000];
+		await expect(wake()).resolves.toMatchObject({ rebooted: true });
+		expect(reports).toEqual([]);
+	});
+
+	test("a running box whose first check answers slowly does not get its boot re-run", async () => {
+		answers = [4_000];
+		await expect(wake()).resolves.toMatchObject({ rebooted: false });
+		expect(boots).toBe(0);
+	});
+
+	test("a host that never answers fails at the deadline, reported once", async () => {
+		answers = [Infinity];
+		await expect(wake()).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
 		expect(reports).toEqual([
 			[
 				"cloud workspace wake missed its deadline",
