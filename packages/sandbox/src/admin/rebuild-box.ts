@@ -175,8 +175,9 @@ async function copy() {
 		statusUpdatedAt?: Date; currentSnapshotId?: string; mounts?: Record<string, { drive: string; mode: string }>;
 		routes: { port: number }[]; networkPolicy?: unknown; snapshotExpiration?: number; keepLastSnapshots?: unknown; image?: string;
 	};
-	/** A box resumes only while a registry tag still names its pinned digest; `latest` moves, the old box's digest is kept. */
-	const image = meta.image ?? SANDBOX_IMAGE_NAME;
+		const pinned = meta.image?.split("@")[1];
+	if (!pinned) throw new Error("old box has no pinned image digest");
+	const image = `${SANDBOX_IMAGE_NAME}@${pinned}`;
 	const asleepMin = meta.statusUpdatedAt ? (Date.now() - +new Date(meta.statusUpdatedAt)) / 60000 : 0;
 	const snap = meta.currentSnapshotId ? await Snapshot.get({ ...creds, snapshotId: meta.currentSnapshotId } as never) : null;
 	const before = { status: meta.status, region: meta.region, vcpus: meta.vcpus, asleepMinutes: Math.round(asleepMin), snapshotBytes: snap?.sizeBytes ?? -1, lastSession: (await sessions(oldName))[0] };
@@ -189,6 +190,8 @@ async function copy() {
 	const srcName = `rebuild-src-${Date.now().toString(36)}`;
 	const agents = await agentsDrive(meta.region);
 	say(`plan: fork ${oldName} -> ${srcName}, tar its root to drive ${xferName}, create ${newName} from ${image} in ${meta.region} (${meta.vcpus} vCPU, agents ${agents}), extract, verify, boot-check`);
+	if (!(await taggedDigests()).has(pinned)) throw new Error(`old box digest ${pinned} is not named by any registry tag; the new box could not resume`);
+	say(`old box digest is named by a registry tag`);
 	if (dry) return;
 
 	const forkedAt = new Date().toISOString();
