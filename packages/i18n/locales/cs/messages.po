@@ -16894,6 +16894,9 @@ msgstr "Běžící agenty přepnete jejich novým spuštěním."
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Přístup přes relay povolen, připojuji se k relay…"
 
+msgid "Release"
+msgstr "Vydání"
+
 msgid "Release control"
 msgstr "Uvolnit ovládání"
 

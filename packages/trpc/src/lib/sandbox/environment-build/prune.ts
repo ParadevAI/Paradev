@@ -3,10 +3,14 @@ import { isProductionDeployment } from "./deployment";
 import { goldensToDelete } from "./policy";
 import { markGoldenDeleted, undeletedGoldens } from "./store";
 
-/** Deletes the goldens the environment no longer keeps for restore. */
+/**
+ * Deletes the goldens the environment no longer keeps. `sourceRef` is the
+ * active golden of the pool: the environment's own, or the newest from its image.
+ */
 export async function pruneGoldens(
 	environment: { id: string; sourceRef: string },
 	label: string,
+	fromImage = false,
 ): Promise<void> {
 	if (!isProductionDeployment()) {
 		console.log(
@@ -15,7 +19,7 @@ export async function pruneGoldens(
 		return;
 	}
 	const stale = goldensToDelete(
-		await undeletedGoldens(environment.id),
+		await undeletedGoldens(environment.id, fromImage),
 		environment.sourceRef,
 	);
 	for (const golden of stale) {

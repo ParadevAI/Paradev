@@ -16894,6 +16894,9 @@ msgstr "Uruchom ponownie działających agentów, aby ich przełączyć."
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Dostęp przez przekaźnik włączony, łączenie z przekaźnikiem…"
 
+msgid "Release"
+msgstr "Wydanie"
+
 msgid "Release control"
 msgstr "Zwolnij kontrolę"
 

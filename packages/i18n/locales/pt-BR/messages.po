@@ -16894,6 +16894,9 @@ msgstr "Reinicie os agentes em execução para trocar a conta deles."
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Acesso ao relay habilitado, conectando ao relay…"
 
+msgid "Release"
+msgstr "Lançamento"
+
 msgid "Release control"
 msgstr "Liberar o controle"
 

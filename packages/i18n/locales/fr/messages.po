@@ -16894,6 +16894,9 @@ msgstr "Relancez les agents en cours pour les basculer."
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Accès au relais activé, connexion au relais…"
 
+msgid "Release"
+msgstr "Version"
+
 msgid "Release control"
 msgstr "Rendre le contrôle"
 
