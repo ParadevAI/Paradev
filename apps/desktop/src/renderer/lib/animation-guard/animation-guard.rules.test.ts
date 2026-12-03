@@ -320,6 +320,7 @@ describe("animation guard svg targets", () => {
 		'export const A = ({ busy }) => (\n\t<svg className={cn("size-4", busy && "animate-pulse")} />\n);\n',
 		'import { VscLoading } from "react-icons/vsc";\nexport const A = () => <VscLoading className="animate-spin" />;\n',
 		'export const A = ({ Icon }) => <Icon className="size-3 animate-spin" />;\n',
+		'import { StatusIcon } from "./StatusIcon";\nexport const A = () => <StatusIcon className="animate-spin" />;\n',
 	])("looping-svg finds %p", (text) => {
 		expect(rules([{ path: "src/A.tsx", text }])).toEqual({
 			findings: ["looping-svg"],

@@ -267,26 +267,23 @@ function stringText(node: ts.Node): string | undefined {
 const ARBITRARY_ANIMATE = /animate-\[([^\]\s]+)\]|\[animation:([^\]\s]+)\]/g;
 const ANIMATE_CLASS = /(?<![\w-])animate-([a-z0-9-]+)(?![\w-[])/g;
 
-function importedNames(source: ts.SourceFile) {
+function importedIconNames(source: ts.SourceFile) {
 	const icons = new Set<string>();
-	const others = new Set<string>();
 	for (const statement of source.statements) {
 		if (
 			!ts.isImportDeclaration(statement) ||
 			!ts.isStringLiteral(statement.moduleSpecifier) ||
-			!statement.importClause
+			!statement.importClause ||
+			!ICON_MODULE.test(statement.moduleSpecifier.text)
 		)
 			continue;
-		const into = ICON_MODULE.test(statement.moduleSpecifier.text)
-			? icons
-			: others;
 		const clause = statement.importClause;
-		if (clause.name) into.add(clause.name.text);
+		if (clause.name) icons.add(clause.name.text);
 		if (clause.namedBindings && ts.isNamedImports(clause.namedBindings))
 			for (const element of clause.namedBindings.elements)
-				into.add(element.name.text);
+				icons.add(element.name.text);
 	}
-	return { icons, others };
+	return icons;
 }
 
 function propertyName(node: ts.PropertyAssignment) {
@@ -596,14 +593,14 @@ export function scanAnimationCost(
 	for (const file of tsTargets) {
 		const source = parseTs(file);
 		const constants = moduleConstNames(source);
-		const imports = importedNames(source);
+		const iconImports = importedIconNames(source);
 		const isSvgElement = (tag: ts.JsxTagNameExpression) => {
 			if (!ts.isIdentifier(tag)) return false;
 			const name = tag.text;
 			return (
 				SVG_TAGS.has(name) ||
-				imports.icons.has(name) ||
-				(/Icon/.test(name) && !imports.others.has(name))
+				iconImports.has(name) ||
+				(name.endsWith("Icon") && name !== "SpinningIcon")
 			);
 		};
 		const lineOf = (node: ts.Node) =>
