@@ -6475,9 +6475,6 @@ msgstr "Nepodařilo se spojit s cloudem pro {0}: {1}"
 msgid "Couldn't reach the model provider"
 msgstr "Nepodařilo se spojit s poskytovatelem modelu"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Nepodařilo se spojit s tímto cloudovým workspace. Možná se ještě probouzí. Zkuste to znovu."
-
 msgid "Couldn't reach workspace"
 msgstr "Nepodařilo se spojit s pracovním prostorem"
 

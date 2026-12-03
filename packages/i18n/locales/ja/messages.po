@@ -6475,9 +6475,6 @@ msgstr "{0}のクラウドに接続できませんでした: {1}"
 msgid "Couldn't reach the model provider"
 msgstr "モデルのプロバイダーに接続できませんでした"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "このクラウドワークスペースに接続できませんでした。まだ起動中の可能性があります。もう一度お試しください。"
-
 msgid "Couldn't reach workspace"
 msgstr "ワークスペースに接続できませんでした"
 

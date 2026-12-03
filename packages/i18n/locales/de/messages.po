@@ -6475,9 +6475,6 @@ msgstr "Cloud für {0} nicht erreichbar: {1}"
 msgid "Couldn't reach the model provider"
 msgstr "Modellanbieter nicht erreichbar"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Dieser Cloud-Workspace ist nicht erreichbar. Er wird möglicherweise noch aufgeweckt. Versuche es erneut."
-
 msgid "Couldn't reach workspace"
 msgstr "Arbeitsbereich nicht erreichbar"
 

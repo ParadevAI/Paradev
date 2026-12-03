@@ -15,29 +15,20 @@ export function ConnectionPill({
 	title,
 	dialing,
 	denied = false,
-	trailing,
 	actions,
 	onRetry,
-	className,
 }: {
 	label: string;
 	detail: string;
 	title?: string;
 	dialing: boolean;
 	denied?: boolean;
-	trailing?: ReactNode;
 	actions?: ReactNode;
 	onRetry: () => void;
-	className?: string;
 }) {
 	const { t } = useLingui();
 	return (
-		<div
-			className={cn(
-				"pointer-events-none absolute inset-x-0 z-20 flex justify-center px-4",
-				className ?? "top-32",
-			)}
-		>
+		<div className="pointer-events-none absolute inset-x-0 top-32 z-20 flex justify-center px-4">
 			<Tooltip>
 				<TooltipTrigger asChild>
 					<div
@@ -62,11 +53,6 @@ export function ConnectionPill({
 							{label}
 						</span>
 						<span className="sr-only">{detail}</span>
-						{trailing ? (
-							<span className="shrink-0 text-muted-foreground tabular-nums">
-								{trailing}
-							</span>
-						) : null}
 						<span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
 						{actions}
 						<button
