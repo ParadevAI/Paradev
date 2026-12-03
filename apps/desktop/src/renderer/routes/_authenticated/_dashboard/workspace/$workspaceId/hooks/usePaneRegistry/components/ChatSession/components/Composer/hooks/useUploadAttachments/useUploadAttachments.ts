@@ -70,13 +70,18 @@ export function useUploadAttachments(workspaceId: string) {
 
 	const attached = useRef<readonly File[]>([]);
 	const startUploads = useCallback(() => {
-		if (!route) return;
+		if (!route) {
+			uploads.sync(attached.current);
+			return;
+		}
 		const deps = createAttachmentDeps({ host, route, worktreePath });
 		uploads.sync(
 			asParts(attached.current).filter((file) => file.size <= partCap(route)),
-			route,
-			(file, index, signal) =>
-				uploadAttachmentPart({ deps, route, file, index, signal }),
+			{
+				route,
+				start: (file, index, signal) =>
+					uploadAttachmentPart({ deps, route, file, index, signal }),
+			},
 		);
 	}, [asParts, host, route, uploads, worktreePath]);
 	useEffect(startUploads, [startUploads]);

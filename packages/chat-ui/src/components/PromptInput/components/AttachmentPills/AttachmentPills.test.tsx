@@ -51,6 +51,6 @@ test("an attachment still uploading shows a spinner, and one that is done does n
 			onRemove={() => {}}
 		/>,
 	);
-	expect(view.getAllByRole("img", { name: "Uploading…" })).toHaveLength(1);
+	expect(view.container.querySelectorAll("[data-uploading]")).toHaveLength(1);
 	expect(view.container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
 });

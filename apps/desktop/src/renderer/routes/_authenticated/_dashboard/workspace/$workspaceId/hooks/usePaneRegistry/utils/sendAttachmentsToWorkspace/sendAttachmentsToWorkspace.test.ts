@@ -266,6 +266,21 @@ describe("sendAttachments", () => {
 });
 
 describe("uploadAttachmentPart", () => {
+	it("uploads a file again when its early upload fails during the send", async () => {
+		const { deps, recorded } = makeDeps();
+		const parts = await sendAttachments({
+			deps,
+			route: "cloud",
+			workspaceId: "cloud-ws",
+			files: [png("a.png")],
+			uploaded: () => Promise.reject(new Error("network")),
+		});
+		expect(parts.map((part) => part.fileId)).toEqual(["file-1"]);
+		expect(recorded.attached).toEqual([
+			{ id: "cloud-ws", fileIds: ["file-1"] },
+		]);
+	});
+
 	it("puts a cloud file in storage without anchoring it to the box", async () => {
 		const { deps, recorded } = makeDeps();
 		const part = await uploadAttachmentPart({

@@ -267,7 +267,7 @@ export function ComposerBody({
 	ref,
 	allowEmptySubmit,
 	disabled,
-	pending: submitPending,
+	pending,
 	uploading,
 	autoFocus,
 	history,
@@ -283,9 +283,9 @@ export function ComposerBody({
 	const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);
 	const attachmentsRef = useRef(attachments);
 	attachmentsRef.current = attachments;
-	const pending =
-		submitPending ||
-		attachments.some((attachment) => uploading?.has(attachment.file));
+	const awaitingUploads = attachments.some((attachment) =>
+		uploading?.has(attachment.file),
+	);
 	const [quotes, setQuotes] = useState<string[]>([]);
 	const quotesRef = useRef(quotes);
 	quotesRef.current = quotes;
@@ -397,6 +397,7 @@ export function ComposerBody({
 		allowEmptySubmit,
 		disabled,
 		pending,
+		awaitingUploads,
 		history,
 	});
 	stateRef.current = {
@@ -408,6 +409,7 @@ export function ComposerBody({
 		allowEmptySubmit,
 		disabled,
 		pending,
+		awaitingUploads,
 		history,
 	};
 	const historyNavigationRef = useRef<{
@@ -669,7 +671,12 @@ export function ComposerBody({
 	};
 
 	const submit = ({ steer = false }: { steer?: boolean } = {}) => {
-		if (stateRef.current.disabled || stateRef.current.pending) return;
+		if (
+			stateRef.current.disabled ||
+			stateRef.current.pending ||
+			stateRef.current.awaitingUploads
+		)
+			return;
 		const editorState = editor.getEditorState();
 		const { mentions, text } = editorState.read(() => ({
 			mentions: $collectChips(),
@@ -1102,6 +1109,7 @@ export function ComposerBody({
 
 	const hasCards = attachments.length > 0 || quotes.length > 0;
 	const canSend = allowEmptySubmit || !isEmpty || hasCards;
+	const sendBlocked = !canSend || disabled || pending || awaitingUploads;
 
 	useEffect(() => {
 		if (autoFocus) focusAtEnd();
@@ -1408,10 +1416,10 @@ export function ComposerBody({
 							? t({ message: "Queue; ⌘↩ to steer the running turn" })
 							: undefined
 					}
-					disabled={!canSend || disabled || pending}
+					disabled={sendBlocked}
 					onClick={() => submit()}
 					className={
-						!canSend || disabled || pending
+						sendBlocked
 							? buttons.inactiveSend
 							: inline && isEmpty && !hasCards
 								? buttons.filled
@@ -1569,6 +1577,9 @@ export function ComposerBody({
 						<Trans>Drop to attach</Trans>
 					</span>
 				</div>
+				<output className="sr-only">
+					{awaitingUploads ? t({ message: "Uploading…" }) : ""}
+				</output>
 				<AttachmentPills
 					attachments={attachments}
 					uploading={uploading}

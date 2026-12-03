@@ -384,11 +384,10 @@ export async function sendAttachments(options: {
 	assertWithinLimits(files, partCap(route));
 
 	const parts = await Promise.all(
-		files.map(
-			(file, index) =>
-				options.uploaded?.(file) ??
-				uploadAttachmentPart({ deps, route, file, index }),
-		),
+		files.map((file, index) => {
+			const upload = () => uploadAttachmentPart({ deps, route, file, index });
+			return options.uploaded?.(file)?.catch(upload) ?? upload();
+		}),
 	);
 	if (route === "cloud") {
 		await deps.attachFiles({

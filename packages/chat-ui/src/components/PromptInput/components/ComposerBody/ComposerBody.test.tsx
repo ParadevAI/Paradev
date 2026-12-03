@@ -211,11 +211,14 @@ test("send waits while an attached file is still uploading", () => {
 	const view = render(<PromptInput {...props} uploading={new Set([file])} />);
 	const send = () => view.getByRole("button", { name: "Send message" });
 	expect(send()).toHaveProperty("disabled", true);
+	expect(send().querySelector('[data-slot="spinning-icon"]')).toBeNull();
+	expect(view.getByRole("status").textContent).toBe("Uploading…");
 	fireEvent.click(send());
 	expect(onSubmit).not.toHaveBeenCalled();
 
 	view.rerender(<PromptInput {...props} uploading={new Set()} />);
 	expect(send()).toHaveProperty("disabled", false);
+	expect(view.getByRole("status").textContent).toBe("");
 	fireEvent.click(send());
 	expect(onSubmit).toHaveBeenCalledTimes(1);
 });
