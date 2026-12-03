@@ -586,10 +586,6 @@ msgstr "{0}, {created}"
 msgid "{0} options"
 msgstr "{0} seçenekleri"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "GB-saat başına {0}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} proje"
@@ -983,6 +979,9 @@ msgstr "{count, plural, one {# sohbet sürdürülsün mü?} other {# sohbet sür
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Bu sohbet, Paradev kapandığında bitmemişti} other {Bu sohbetler, Paradev kapandığında bitmemişti}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, one {En fazla # üye} other {En fazla # üye}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {# kaynak kullanıldı} other {# kaynak kullanıldı}}"
 
@@ -1161,6 +1160,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, one {Sonraki planınız # üyeye izin veriyor.} other {Sonraki planınız # üyeye izin veriyor.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, one {Planınız # üyeye izin veriyor.} other {Planınız # üyeye izin veriyor.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# satır} other {# satır}}"
 
@@ -1181,6 +1186,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Aynı anda en fazla # host}}"
 
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
+
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Konuşma kopyalanıyor (# mesaj)} other {Konuşma kopyalanıyor (# mesaj)}}"
 
@@ -1196,12 +1205,6 @@ msgstr "{minutes}dk"
 
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} dk {rest} sn"
-
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "Aylık faturalandırmada kullanıcı başına aylık {monthlyPrice} veya yıllık faturalandırmada {yearlyPrice}. Mobil, otomasyonlar, öncelikli destek."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "Kullanıcı başına aylık {monthlyPrice}. Mobil, otomasyonlar, öncelikli destek."
 
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Otomasyonlarınızdan {myFailedCount} tanesi son çalıştırmasında başarısız oldu"
@@ -1417,8 +1420,14 @@ msgstr "{remaining} token kaldı"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {# dosyadaki değişiklikler geri alındı.} other {# dosyadaki değişiklikler geri alındı.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, one {# üyeden {seatsUsed} tanesi} other {# üyeden {seatsUsed} tanesi}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {# koltukla dahil} other {# koltukla dahil}}"
+
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# bekleyen davet} other {# bekleyen davet}}"
 
 msgid "{seconds}s"
 msgstr "{seconds} sn"
@@ -1718,9 +1727,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Union Square Ventures liderliğinde 11,5 milyon $ tohum yatırım"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 çerez · bu siteyi unut"
@@ -2684,9 +2690,6 @@ msgstr "Açık tüm terminal oturumları sonlandırılacak ve çalışan host hi
 
 msgid "All pages"
 msgstr "Tüm sayfalar"
-
-msgid "All plans"
-msgstr "Tüm planlar"
 
 msgid "All plugins"
 msgstr "Tüm eklentiler"
@@ -6046,6 +6049,9 @@ msgstr "Ortamlar yüklenemedi."
 msgid "Could not load image"
 msgstr "Görsel yüklenemedi"
 
+msgid "Could not load members."
+msgstr "Üyeler yüklenemedi."
+
 msgid "Could not load plans."
 msgstr "Planlar yüklenemedi."
 
@@ -7871,12 +7877,6 @@ msgstr "Tamam — hazır ayarlar çubuğunun kullandığı çerçeveli çip stil
 msgid "Done (isShimmering=false)"
 msgstr "Bitti (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Ücretsiz plana düş"
-
-msgid "Downgrading..."
-msgstr "Düşürülüyor..."
-
 msgid "Download"
 msgstr "İndir"
 
@@ -8436,8 +8436,8 @@ msgstr "Tüm hedefler bir sonraki basamak için üzerine düşeni yapıyor. Son 
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "#{prNumber} dahil tüm açık pull request'ler sırayla {base} için birleştirme kuyruğuna girer. Sıraları geldiğinde ve kontrolleri geçtiğinde GitHub onları birleştirir."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Her ücretli plan Paradev Mobile, otomasyonlar ve öncelikli destek içerir. Bulut çalışma alanlı planlar ekibinize ortak bir GB-saat havuzu verir."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "Her ücretli plan Paradev Mobile ve otomasyonlar içerir. Bulut çalışma alanlı planlar ekibinize ortak bir GB-saat havuzu verir."
 
 msgid "Every publish is a version"
 msgstr "Her yayın bir sürümdür"
@@ -9856,9 +9856,6 @@ msgstr "GitHub bağlantısı kesildi"
 
 msgid "GitHub installation not found"
 msgstr "GitHub kurulumu bulunamadı"
-
-msgid "GitHub integration"
-msgstr "GitHub entegrasyonu"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub hâlâ birleştiriyor. Bittiğinde bu güncellenecek."
@@ -14255,6 +14252,9 @@ msgstr "Şu an çevrimiçi"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Yeni kişileri yalnızca {organizationName} yöneticileri davet edebilir"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Planı yalnızca kuruluş sahibi değiştirebilir."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Planı yalnızca kuruluş sahibi değiştirebilir. Yükseltme için sahibinize başvurun."
 
@@ -16807,9 +16807,6 @@ msgstr "Sansürlü Perçinci"
 msgid "Redirecting to desktop app..."
 msgstr "Masaüstü uygulamasına yönlendiriliyor..."
 
-msgid "Redirecting..."
-msgstr "Yönlendiriliyor..."
-
 msgid "Redo"
 msgstr "Yinele"
 
@@ -17326,9 +17323,6 @@ msgstr "Depo URL'si veya yolu"
 
 msgid "Request"
 msgstr "İste"
-
-msgid "Request a trial"
-msgstr "Deneme talep et"
 
 msgid "Request Body"
 msgstr "İstek gövdesi"
@@ -20051,7 +20045,7 @@ msgstr "Çalışma alanı başlatılıyor"
 msgid "Starting…"
 msgstr "Başlatılıyor…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "{0} tarihinde başlar"
 
@@ -21624,6 +21618,9 @@ msgstr "Bu yol bir dizin"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "Bu işlem kayıtlı ortamı erişimi olan herkes için kalıcı olarak kaldırır. Bu ortamdan zaten çalışan çalışma alanları kullanılabilir kalır."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Bu plan en fazla {limit} üyeye izin veriyor ve kuruluşunuzda {members} üye var. Üye kaldırın veya Team'i seçin."
+
 msgid "This port is still in use"
 msgstr "Bu port hâlâ kullanımda"
 
@@ -22431,6 +22428,9 @@ msgstr "Bilinmeyen çalışma alanı"
 msgid "Unlimited"
 msgstr "Sınırsız"
 
+msgid "Unlimited members"
+msgstr "Sınırsız üye"
+
 msgid "Unlink project"
 msgstr "Projenin bağlantısını kaldır"
 
@@ -22523,6 +22523,10 @@ msgstr "Sırada"
 
 msgid "Up Next"
 msgstr "Sırada"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "En fazla {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "En fazla {MAX_SAVED_VIEWS} kayıtlı görünüm"
@@ -22674,9 +22678,6 @@ msgstr "Yükselt"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Bir bağımlılığı yükselt ve bozulanları düzelt…"
-
-msgid "Upgrade to {planName}"
-msgstr "{planName} planına yükselt"
 
 msgid "Upgrade to Pro"
 msgstr "Pro'ya yükselt"
@@ -23833,9 +23834,6 @@ msgstr "Bu işlemi yapma yetkiniz yok."
 msgid "You are offline"
 msgstr "Çevrimdışısınız"
 
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "<0>{currentPlanLabel} planındasınız</0>. Sorularınız varsa veya planınızla ilgili destek isterseniz <1>bize ulaşın<2/></1>."
-
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "{email} olarak oturum açtınız. Bu hesap, bu bağlantının ait olduğu kuruluşun üyesi değil."
 
@@ -24081,6 +24079,9 @@ msgstr "Kuruluşunuz {plugin} eklentisini sizin için yüklüyor, bu yüzden kal
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Kuruluşunuz bu eklentiyi sizin için yüklüyor. Devre dışı bırakabilirsiniz ama kaldıramazsınız."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Kuruluşunuz en fazla {limit} üyeye izin veren bir plana geçiyor. Daha fazla eklemek için mevcut planınızı koruyun."
+
 msgid "Your organization reached its environment limit."
 msgstr "Kuruluşunuz ortam sınırına ulaştı."
 
@@ -24095,6 +24096,9 @@ msgstr "Bu tarayıcıdaki Paradev oturumunuzun süresi doldu. {connectorName} il
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Bu tarayıcıdaki Paradev oturumunuzun süresi doldu. Devam etmek için yeniden oturum açın."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Planınız en fazla {limit} üyeye izin veriyor. Daha fazla eklemek için Team'e yükseltin."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Planınız bulut ortamlarını içermiyor."

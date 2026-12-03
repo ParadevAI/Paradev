@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { apiKey } from "@better-auth/api-key";
-import { db } from "@superset/db/client";
+import { db, dbWs } from "@superset/db/client";
 import { TRPCError } from "@trpc/server";
 import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
@@ -13,6 +13,10 @@ stub(db.query.members, {
 	findMany: async () => memberRows,
 });
 stub(db.query.teams, { findFirst: async () => ({ id: "team" }) });
+stub(dbWs, {
+	transaction: async (run: (tx: unknown) => Promise<unknown>) =>
+		run({ execute: async () => ({ rows: [] }) }),
+});
 
 const { apiKeyRouter } = await import("../../router/api-key");
 const { organizationRouter } = await import("../../router/organization");

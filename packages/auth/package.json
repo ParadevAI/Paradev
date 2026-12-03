@@ -36,6 +36,10 @@
 			"types": "./src/lib/organization-cloud-teardown/index.ts",
 			"default": "./src/lib/organization-cloud-teardown/index.ts"
 		},
+		"./organization-members-lock": {
+			"types": "./src/lib/organization-members-lock/index.ts",
+			"default": "./src/lib/organization-members-lock/index.ts"
+		},
 		"./stripe": {
 			"types": "./src/stripe.ts",
 			"default": "./src/stripe.ts"

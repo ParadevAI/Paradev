@@ -586,10 +586,6 @@ msgstr "{0} il {created}"
 msgid "{0} options"
 msgstr "Opzioni di {0}"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "{0} per GB-ora"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} progetti"
@@ -983,6 +979,9 @@ msgstr "{count, plural, one {Riprendere # chat?} other {Riprendere # chat?}}"
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Questa chat non era finita quando Paradev si è chiuso} other {Queste chat non erano finite quando Paradev si è chiuso}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, one {Fino a # membro} other {Fino a # membri}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {Usata # fonte} other {Usate # fonti}}"
 
@@ -1161,6 +1160,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, one {Il tuo prossimo piano consente # membro.} other {Il tuo prossimo piano consente # membri.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, one {Il tuo piano consente # membro.} other {Il tuo piano consente # membri.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# riga} other {# righe}}"
 
@@ -1181,6 +1186,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Fino a # host alla volta}}"
 
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
+
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Copia della conversazione (# messaggio)} many {Copia della conversazione (# messaggi)} other {Copia della conversazione (# messaggi)}}"
 
@@ -1196,12 +1205,6 @@ msgstr "{minutes}m"
 
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} min {rest} s"
-
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "{monthlyPrice} per utente/mese con fatturazione mensile, o {yearlyPrice} con fatturazione annuale. Mobile, automazioni, supporto prioritario."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "{monthlyPrice} per utente/mese. Mobile, automazioni, supporto prioritario."
 
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Tue automazioni con l'ultima esecuzione non riuscita: {myFailedCount}"
@@ -1417,8 +1420,14 @@ msgstr "{remaining} token rimanenti"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Annullate le modifiche a # file.} other {Annullate le modifiche a # file.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, one {{seatsUsed} di # membro} other {{seatsUsed} di # membri}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Incluso con # posto} other {Incluso con # posti}}"
+
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# invito in sospeso} other {# inviti in sospeso}}"
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
@@ -1718,9 +1727,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Round seed da 11,5 M$ guidato da Union Square Ventures"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · dimentica questo sito"
@@ -2684,9 +2690,6 @@ msgstr "Tutte le sessioni del terminale aperte verranno terminate e i servizi ho
 
 msgid "All pages"
 msgstr "Tutte le pagine"
-
-msgid "All plans"
-msgstr "Tutti i piani"
 
 msgid "All plugins"
 msgstr "Tutti i plugin"
@@ -6046,6 +6049,9 @@ msgstr "Impossibile caricare gli ambienti."
 msgid "Could not load image"
 msgstr "Impossibile caricare l'immagine"
 
+msgid "Could not load members."
+msgstr "Impossibile caricare i membri."
+
 msgid "Could not load plans."
 msgstr "Impossibile caricare i piani."
 
@@ -7871,12 +7877,6 @@ msgstr "Fatto — lo stile chip con bordo usato dalla barra dei preset è ora il
 msgid "Done (isShimmering=false)"
 msgstr "Fatto (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Torna a Free"
-
-msgid "Downgrading..."
-msgstr "Passaggio in corso..."
-
 msgid "Download"
 msgstr "Download"
 
@@ -8436,8 +8436,8 @@ msgstr "Tutti gli obiettivi stanno facendo la loro parte per il gradino successi
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Ogni pull request aperta fino a #{prNumber} entra in ordine nella coda di unione di {base}. GitHub le unisce quando arriva il loro turno e i loro controlli passano."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Ogni piano a pagamento include Paradev Mobile, automazioni e supporto prioritario. I piani con workspace cloud danno al team un unico pool condiviso di GB-ore."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "Ogni piano a pagamento include Paradev Mobile e automazioni. I piani con workspace cloud danno al team un unico pool condiviso di GB-ore."
 
 msgid "Every publish is a version"
 msgstr "Ogni pubblicazione è una versione"
@@ -9856,9 +9856,6 @@ msgstr "GitHub disconnesso"
 
 msgid "GitHub installation not found"
 msgstr "Installazione GitHub non trovata"
-
-msgid "GitHub integration"
-msgstr "Integrazione GitHub"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub sta ancora unendo. Si aggiornerà al termine."
@@ -14255,6 +14252,9 @@ msgstr "Online ora"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Solo gli amministratori di {organizationName} possono invitare nuove persone"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Solo un proprietario dell'organizzazione può cambiare piano."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Solo un proprietario dell'organizzazione può cambiare piano. Chiedi al tuo di eseguire l'upgrade."
 
@@ -16807,9 +16807,6 @@ msgstr "Rivettatore Riservato"
 msgid "Redirecting to desktop app..."
 msgstr "Reindirizzamento all'app desktop..."
 
-msgid "Redirecting..."
-msgstr "Reindirizzamento..."
-
 msgid "Redo"
 msgstr "Ripeti"
 
@@ -17326,9 +17323,6 @@ msgstr "URL o percorso del repository"
 
 msgid "Request"
 msgstr "Richiedi"
-
-msgid "Request a trial"
-msgstr "Richiedi una prova"
 
 msgid "Request Body"
 msgstr "Corpo della richiesta"
@@ -20051,7 +20045,7 @@ msgstr "Avvio del workspace"
 msgid "Starting…"
 msgstr "Avvio…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "Inizia il {0}"
 
@@ -21624,6 +21618,9 @@ msgstr "Questo percorso è una directory"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "L’ambiente salvato verrà rimosso definitivamente per tutti coloro che vi hanno accesso. I workspace già in esecuzione da esso restano disponibili."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Questo piano consente fino a {limit} membri e la tua organizzazione ne ha {members}. Rimuovi dei membri o scegli Team."
+
 msgid "This port is still in use"
 msgstr "Questa porta è ancora in uso"
 
@@ -22431,6 +22428,9 @@ msgstr "Workspace sconosciuto"
 msgid "Unlimited"
 msgstr "Illimitati"
 
+msgid "Unlimited members"
+msgstr "Membri illimitati"
+
 msgid "Unlink project"
 msgstr "Scollega progetto"
 
@@ -22523,6 +22523,10 @@ msgstr "Prossime"
 
 msgid "Up Next"
 msgstr "Prossimamente"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "Fino a {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "Fino a {MAX_SAVED_VIEWS} viste salvate"
@@ -22674,9 +22678,6 @@ msgstr "Passa a Pro"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Aggiorna una dipendenza e correggi ciò che si rompe…"
-
-msgid "Upgrade to {planName}"
-msgstr "Passa a {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Passa a Pro"
@@ -23833,9 +23834,6 @@ msgstr "Non sei autorizzato a eseguire questa azione."
 msgid "You are offline"
 msgstr "Sei offline"
 
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "Sei sul <0>piano {currentPlanLabel}</0>. Se hai domande o vuoi ulteriore supporto sul tuo piano, <1>contattaci<2/></1>."
-
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Hai effettuato l’accesso come {email}. Questo account non è membro dell’organizzazione di questo link."
 
@@ -24081,6 +24079,9 @@ msgstr "La tua organizzazione installa {plugin} per te, quindi non può essere d
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "La tua organizzazione installa questo plugin per te. Puoi disattivarlo, ma non rimuoverlo."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "La tua organizzazione sta passando a un piano che consente fino a {limit} membri. Mantieni il piano attuale per aggiungerne altri."
+
 msgid "Your organization reached its environment limit."
 msgstr "La tua organizzazione ha raggiunto il limite di ambienti."
 
@@ -24095,6 +24096,9 @@ msgstr "La tua sessione Paradev in questo browser è scaduta. Accedi di nuovo pe
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "La tua sessione Paradev in questo browser è scaduta. Accedi di nuovo per continuare."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Il tuo piano consente fino a {limit} membri. Passa a Team per aggiungerne altri."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Il tuo piano non include ambienti cloud."
