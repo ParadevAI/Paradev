@@ -9,6 +9,7 @@
  *   retag --box <name> --kind workspace|rebuild-backup
  *   cleanup [--older-than-days 7] [--dry-run]    delete backups past their keep time
  *   make-test-box                                a rebuild-* test box with the test fixtures
+ *   discard --box <new name>                     a rebuild-new box that will not be swapped in
  *   delete --box rebuild-*                       test resources only
  * Database side (needs DATABASE_URL, a role that can write cloud_workspaces):
  *   candidates --sizes <inventory.json> [--min-gb 20] [--org <id>]
@@ -392,6 +393,17 @@ echo "dotfile: $(cat /home/ubuntu/.rebuild-dotfile)"
 	await stopAndSize(name);
 }
 
+/** A new box that will not be swapped in (the user woke the old one, or verification failed later). */
+async function discard() {
+	const name = arg("--box") ?? "";
+	const box = await getBox(name);
+	if (box.tags?.kind !== NEW_KIND) throw new Error(`${name} is tagged ${box.tags?.kind}, not ${NEW_KIND}; refusing`);
+	const snaps = await (await Snapshot.list({ ...creds, name, limit: 50 } as never)).toArray();
+	await box.delete();
+	for (const snap of snaps) await (await Snapshot.get({ ...creds, snapshotId: snap.id } as never)).delete().catch(() => {});
+	say(`discarded ${name} and ${snaps.length} snapshot(s)`);
+}
+
 async function deleteTest() {
 	const name = arg("--box") ?? "";
 	if (!name.startsWith("rebuild-")) throw new Error("delete only takes rebuild-* test resources");
@@ -448,7 +460,7 @@ df -B1G --output=used / | tail -1`, "fixtures");
 }
 
 async function main() {
-	if (["copy", "preswap", "finalize", "check-test", "retag", "cleanup", "delete", "make-test-box"].includes(cmd ?? "") && !creds.token) throw new Error("Vercel credentials missing");
+	if (["copy", "preswap", "finalize", "check-test", "discard", "retag", "cleanup", "delete", "make-test-box"].includes(cmd ?? "") && !creds.token) throw new Error("Vercel credentials missing");
 	switch (cmd) {
 		case "copy": return copy();
 		case "preswap": return preswap();
@@ -457,6 +469,7 @@ async function main() {
 		case "cleanup": return cleanup();
 		case "delete": return deleteTest();
 		case "check-test": return checkTest();
+		case "discard": return discard();
 		case "make-test-box": return makeTestBox();
 		case "candidates": case "swap": case "rollback":
 			return (await import("./rebuild-db")).run(cmd, arg, has, say);
