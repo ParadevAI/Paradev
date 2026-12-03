@@ -527,8 +527,34 @@ async function probe() {
 	for (const [img, count] of seen) say(`FLEET image ${img}: ${count} of ${n} workspace boxes`);
 }
 
+
+/** Which tags the registry holds and whether each pinned digest still resolves. Reads only. */
+async function registryProbe() {
+	const { loginToRegistry } = await import("../registry");
+	const repo = `${await loginToRegistry()}/${SANDBOX_IMAGE_NAME}`;
+	const run = (args: string[]) => {
+		const r = Bun.spawnSync(args, { stdout: "pipe", stderr: "pipe" });
+		return { code: r.exitCode, out: `${r.stdout}${r.stderr}`.trim() };
+	};
+	const host = repo.split("/")[0];
+	const path = repo.slice(host.length + 1);
+	const auth = JSON.parse(readFileSync(`${process.env.HOME}/.docker/config.json`, "utf8")).auths?.[host]?.auth ?? "";
+	const tagsRes = await fetch(`https://${host}/v2/${path}/tags/list?n=1000`, { headers: { authorization: `Basic ${auth}` } });
+	const tags = tagsRes.ok ? ((await tagsRes.json()) as { tags?: string[] }).tags ?? [] : [];
+	say(`REGISTRY tags (${tagsRes.status}): ${tags.length}`);
+	for (const tag of tags) {
+		const r = run(["docker", "buildx", "imagetools", "inspect", `${repo}:${tag}`, "--format", "{{json .Manifest}}"]);
+		const digest = r.out.match(/"digest":\s*"(sha256:[0-9a-f]+)"/)?.[1] ?? r.out.slice(0, 120);
+		say(`REGISTRY tag ${tag} -> ${digest}`);
+	}
+	for (const d of (arg("--digests") ?? "").split(",").filter(Boolean)) {
+		const r = run(["docker", "buildx", "imagetools", "inspect", `${repo}@sha256:${d}`]);
+		say(`REGISTRY digest ${d.slice(0, 12)} exit ${r.code}: ${r.out.split("\n").slice(0, 6).join(" | ").slice(0, 400)}`);
+	}
+}
+
 async function main() {
-	if (["copy", "preswap", "finalize", "check-test", "discard", "retag", "cleanup", "delete", "make-test-box", "probe"].includes(cmd ?? "") && !creds.token) throw new Error("Vercel credentials missing");
+	if (["copy", "preswap", "finalize", "check-test", "discard", "retag", "cleanup", "delete", "make-test-box", "probe", "registry"].includes(cmd ?? "") && !creds.token) throw new Error("Vercel credentials missing");
 	switch (cmd) {
 		case "copy": return copy();
 		case "preswap": return preswap();
@@ -540,6 +566,7 @@ async function main() {
 		case "discard": return discard();
 		case "make-test-box": return makeTestBox();
 		case "probe": return probe();
+		case "registry": return registryProbe();
 		case "candidates": case "swap": case "rollback":
 			return (await import("./rebuild-db")).run(cmd, arg, has, say);
 		default: throw new Error(`unknown command ${cmd}`);
