@@ -257,9 +257,10 @@ describe("the cleanup job", () => {
 		expect(done).toEqual(["ws-orphan", "env-of-archived-environment"]);
 	});
 
-	test("drives: a workspace drive a row names is kept, and an unnamed one goes once it is 7 days old", async () => {
+	test("drives: a workspace drive a row names or a box holds is kept, and an unnamed one goes once it is 7 days old", async () => {
 		const { deps, done } = fakeDeps({
 			listDrives: async () => [
+				{ ...drive("drive-ws-held"), currentSandboxName: "ws-box1" },
 				drive("drive-ws-named"),
 				drive("drive-ws-young", NOW - DAY),
 				drive("drive-ws-orphan"),
@@ -267,7 +268,7 @@ describe("the cleanup job", () => {
 			namedDrives: async () => new Set(["drive-ws-named"]),
 		});
 		expect((await counts(deps)).drives).toEqual({
-			kept: 2,
+			kept: 3,
 			published: 1,
 		});
 		expect(done).toEqual(["drive-ws-orphan"]);
