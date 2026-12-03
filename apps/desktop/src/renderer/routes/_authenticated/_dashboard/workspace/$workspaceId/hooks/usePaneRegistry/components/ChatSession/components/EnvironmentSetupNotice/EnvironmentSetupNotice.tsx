@@ -7,14 +7,13 @@ import {
 	ENVIRONMENT_SETUP_PROMPT,
 	withEnvironmentSetupSkill,
 } from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
+import { CHAT_COLUMN_CLASSNAME, CHAT_GUTTER_CLASSNAME } from "../../constants";
 
 /** Offered to an environment's creator until it has a build ("image" means it never had one). */
 export function EnvironmentSetupNotice({
-	className,
 	workspaceId,
 	onSetUp,
 }: {
-	className?: string;
 	workspaceId: string;
 	onSetUp: (prompt: string) => void;
 }) {
@@ -32,14 +31,19 @@ export function EnvironmentSetupNotice({
 		env.NEXT_PUBLIC_WEB_URL,
 	).toString();
 	return (
-		<div className={cn("mb-1.5 flex", className)}>
-			<SetUpEnvironmentButton
-				onClick={() =>
-					onSetUp(
-						withEnvironmentSetupSkill(ENVIRONMENT_SETUP_PROMPT, environmentUrl),
-					)
-				}
-			/>
+		<div className={cn(CHAT_GUTTER_CLASSNAME, "pt-1")}>
+			<div className={cn(CHAT_COLUMN_CLASSNAME, "mb-1 flex")}>
+				<SetUpEnvironmentButton
+					onClick={() =>
+						onSetUp(
+							withEnvironmentSetupSkill(
+								ENVIRONMENT_SETUP_PROMPT,
+								environmentUrl,
+							),
+						)
+					}
+				/>
+			</div>
 		</div>
 	);
 }
