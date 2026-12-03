@@ -133,7 +133,10 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen --ignore-scripts
 
-      - name: Boot a dev sandbox and check it
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
+
+      - name: ovl-slice PR 2 acceptance (environment image and golden)
         working-directory: packages/sandbox
         env:
           VERCEL_SANDBOX_TOKEN: ${{ secrets.VERCEL_SANDBOX_TOKEN }}
@@ -146,7 +149,7 @@ jobs:
           CDN_R2_ENDPOINT: ${{ secrets.CDN_R2_ENDPOINT }}
           CDN_R2_BUCKET: ${{ secrets.CDN_R2_BUCKET }}
           CDN_URL: ${{ secrets.CDN_URL }}
-        run: bun run src/real-sandbox.ts
+        run: bun ovl-slice/runner.ts
 
   inventory:
     name: Snapshot inventory
