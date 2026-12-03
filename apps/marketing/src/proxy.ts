@@ -11,6 +11,9 @@ import { canonicalPathname } from "@/lib/canonical-pathname";
 import { markdownRewritePath, markdownTwinHref } from "@/lib/markdown-twin";
 
 const LANDING_PAGES = new Set([
+	"vibe-kanban-alternative",
+	"claude-squad-alternative",
+	"conductor-alternative",
 	"claude-code-parallel-sessions",
 	"claude-code-worktrees",
 	"codex-cli-worktrees",

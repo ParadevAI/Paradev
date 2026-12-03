@@ -4,7 +4,10 @@ import { localeUrl, pageOpenGraph } from "@/app/[lang]/metadata";
 import { type LandingCopy, landingCopy } from "./copy";
 
 export function landingMetadata(slug: keyof typeof landingCopy): Metadata {
-	const copy: LandingCopy = landingCopy[slug];
+	return landingCopyMetadata(slug, landingCopy[slug]);
+}
+
+export function landingCopyMetadata(slug: string, copy: LandingCopy): Metadata {
 	const title = copy.title ?? `${copy.lead} ${copy.emphasis}`;
 	const description = copy.description ?? copy.feature?.description;
 	const url = localeUrl("en", `/land/${slug}`);
