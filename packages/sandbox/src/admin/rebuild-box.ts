@@ -170,8 +170,10 @@ async function copy() {
 	const meta = old as unknown as {
 		status: string; region: string; vcpus: number; tags?: Record<string, string>; timeout: number;
 		statusUpdatedAt?: Date; currentSnapshotId?: string; mounts?: Record<string, { drive: string; mode: string }>;
-		routes: { port: number }[]; networkPolicy?: unknown; snapshotExpiration?: number; keepLastSnapshots?: unknown;
+		routes: { port: number }[]; networkPolicy?: unknown; snapshotExpiration?: number; keepLastSnapshots?: unknown; image?: string;
 	};
+	/** A box resumes only while a registry tag still names its pinned digest; `latest` moves, the old box's digest is kept. */
+	const image = meta.image ?? SANDBOX_IMAGE_NAME;
 	const asleepMin = meta.statusUpdatedAt ? (Date.now() - +new Date(meta.statusUpdatedAt)) / 60000 : 0;
 	const snap = meta.currentSnapshotId ? await Snapshot.get({ ...creds, snapshotId: meta.currentSnapshotId } as never) : null;
 	const before = { status: meta.status, region: meta.region, vcpus: meta.vcpus, asleepMinutes: Math.round(asleepMin), snapshotBytes: snap?.sizeBytes ?? -1, lastSession: (await sessions(oldName))[0] };
@@ -183,7 +185,7 @@ async function copy() {
 	const xferName = `rebuild-xfer-${Date.now().toString(36)}`;
 	const srcName = `rebuild-src-${Date.now().toString(36)}`;
 	const agents = await agentsDrive(meta.region);
-	say(`plan: fork ${oldName} -> ${srcName}, tar its root to drive ${xferName}, create ${newName} from ${SANDBOX_IMAGE_NAME} in ${meta.region} (${meta.vcpus} vCPU, agents ${agents}), extract, verify, boot-check`);
+	say(`plan: fork ${oldName} -> ${srcName}, tar its root to drive ${xferName}, create ${newName} from ${image} in ${meta.region} (${meta.vcpus} vCPU, agents ${agents}), extract, verify, boot-check`);
 	if (dry) return;
 
 	const forkedAt = new Date().toISOString();
@@ -214,7 +216,7 @@ async function copy() {
 
 		t = Date.now();
 		const fresh = await imageRetry("create", () => Sandbox.create({
-			...creds, name: newName, image: SANDBOX_IMAGE_NAME, region: meta.region, resources: { vcpus: meta.vcpus },
+			...creds, name: newName, image, region: meta.region, resources: { vcpus: meta.vcpus },
 			ports: meta.routes.map((r) => r.port), timeout: 120 * 60_000, persistent: true, tags: { ...meta.tags, kind: NEW_KIND },
 			networkPolicy: meta.networkPolicy, snapshotExpiration: meta.snapshotExpiration, keepLastSnapshots: meta.keepLastSnapshots,
 			mounts: { "/mnt/xfer": { drive: xferName, mode: "snapshot" }, "/opt/agents": { drive: agents, mode: "snapshot" } },
@@ -336,6 +338,24 @@ PY`, "compare");
 }
 
 /** Before the swap: the old box untouched since the fork, the new box idle past the meter's look-back. */
+
+/** Digests some tag in the registry names; Vercel resumes a box only from one of these. */
+async function taggedDigests(): Promise<Set<string>> {
+	const { loginToRegistry } = await import("../registry");
+	const repo = `${await loginToRegistry()}/${SANDBOX_IMAGE_NAME}`;
+	const host = repo.split("/")[0];
+	const auth = JSON.parse(readFileSync(`${process.env.HOME}/.docker/config.json`, "utf8")).auths?.[host]?.auth ?? "";
+	const res = await fetch(`https://${host}/v2/${repo.slice(host.length + 1)}/tags/list?n=1000`, { headers: { authorization: `Basic ${auth}` } });
+	if (!res.ok) throw new Error(`registry tags: ${res.status}`);
+	const digests = new Set<string>();
+	for (const tag of ((await res.json()) as { tags?: string[] }).tags ?? []) {
+		const head = await fetch(`https://${host}/v2/${repo.slice(host.length + 1)}/manifests/${tag}`, { method: "HEAD", headers: { authorization: `Basic ${auth}`, accept: "application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json" } });
+		const d = head.headers.get("docker-content-digest");
+		if (d) digests.add(d);
+	}
+	return digests;
+}
+
 async function preswap() {
 	const oldName = arg("--old") ?? "";
 	const newName = arg("--new") ?? "";
@@ -346,7 +366,11 @@ async function preswap() {
 	const fresh = await getBox(newName);
 	const late = (await sessions(oldName)).filter((s) => s.requestedAt >= forkedAt);
 	const idle = Date.now() - +new Date((fresh as unknown as { statusUpdatedAt: Date }).statusUpdatedAt);
+	const pinned = (fresh as unknown as { image?: string }).image?.split("@")[1];
+	const tagged = pinned ? (await taggedDigests()).has(pinned) : false;
+	say(`new box image ${pinned ?? "(none)"} ${tagged ? "is named by a tag" : "is NOT named by any tag"}`);
 	const problems = [
+		!tagged && "new box image digest is not named by any registry tag, so it cannot resume",
 		old.status !== "stopped" && `old box is ${old.status}`,
 		late.length > 0 && `old box has ${late.length} session(s) since the fork`,
 		fresh.status !== "stopped" && `new box is ${fresh.status}`,
