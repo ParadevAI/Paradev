@@ -524,7 +524,7 @@ function context(flags) {
 		})),
 		git: [
 			`git fetch --no-tags origin ${headSha} ${compare.merge_base_commit.sha}`,
-			`git checkout --detach ${headSha}`,
+			`git worktree add --detach "\${TMPDIR:-/tmp}/pr-review-${headSha.slice(0, 12)}" ${headSha}`,
 			`git diff ${compare.merge_base_commit.sha}...${headSha}`,
 		],
 	};
@@ -564,7 +564,7 @@ function post(flags) {
 
 	const open = findingThreads(target).filter((t) => !t.resolved);
 	const stray = unaccountedThreads(open, review);
-	if (stray.length && !dryRun) {
+	if (stray.length) {
 		throw new Error(
 			`These findings from an earlier review are still open. Carry each one (give a finding its threadId) or list it in "resolved":\n${stray
 				.map((t) => `- ${t.threadId} ${t.path}:${t.line} ${t.title}`)
@@ -580,6 +580,10 @@ function post(flags) {
 	const findings = review.findings.map((finding) => ({ ...finding }));
 	const comments = [];
 	const fresh = [];
+	// Findings GitHub cannot attach where the review asked: off the diff
+	// entirely, or moved to the file or to a single line.
+	const unanchored = [];
+	const moved = [];
 	for (const finding of findings) {
 		const carried = finding.threadId && openById.get(finding.threadId);
 		if (carried) {
@@ -587,7 +591,11 @@ function post(flags) {
 			continue;
 		}
 		const anchor = anchorFor(finding, filesByPath);
-		if (anchor.kind === "none") continue;
+		if (anchor.kind === "none") {
+			unanchored.push(finding.title);
+			continue;
+		}
+		if (anchor.kind === "file") moved.push(finding.title);
 		const comment = { path: finding.path, body: renderInlineComment(finding) };
 		if (anchor.kind === "file") comment.subject_type = "file";
 		else {
@@ -631,7 +639,7 @@ function post(flags) {
 			`${JSON.stringify({ score, check: verdict, reviews, resolved: review.resolved ?? [] }, null, 2)}\n`,
 		);
 		process.stdout.write(
-			`${JSON.stringify({ dryRun: true, out, score, check: verdict }, null, 2)}\n`,
+			`${JSON.stringify({ dryRun: true, out, score, check: verdict, unanchored, movedToFile: moved }, null, 2)}\n`,
 		);
 		return EXIT.ok;
 	}
@@ -694,7 +702,8 @@ function post(flags) {
 				carried: findings.length - fresh.length,
 				resolved: (review.resolved ?? []).filter((id) => openById.has(id))
 					.length,
-				unanchored: findings.filter((f) => !f.url).map((f) => f.title),
+				unanchored,
+				movedToFile: moved,
 			},
 			null,
 			2,

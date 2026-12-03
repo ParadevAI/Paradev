@@ -11,14 +11,15 @@ You find the bugs; `scripts/review.mjs` does all the posting. Never post a revie
 summary, or check by hand: the script keeps the format, the score, and the commit they
 belong to identical on every run, and other tooling reads them.
 
-Needs `gh` signed in with write access to the repository, `git`, and Node 18+. In Claude
-Code the script is at `${CLAUDE_SKILL_DIR}/scripts/review.mjs`; elsewhere, `scripts/review.mjs`
-beside this file.
+Needs `gh` signed in with write access to the repository, `git`, and Node 18+. The script
+is `scripts/review.mjs` in this skill's directory (`${CLAUDE_SKILL_DIR}/scripts/review.mjs`
+in Claude Code). Call it by its full path, from the repository checkout, and keep
+`review.json` and other scratch files outside the checkout.
 
 ## 1. Get the context
 
 ```bash
-node scripts/review.mjs context --pr <url-or-number>
+node <skill-dir>/scripts/review.mjs context --pr <url-or-number>
 ```
 
 When an automation started you, the pull request URL is the `url` field of the trigger
@@ -27,13 +28,17 @@ may be cut short, and the head commit in it may already be stale.
 
 The command prints JSON and starts an in-progress check run on the commit. Read:
 
-- `skip`: if set (`draft`, `closed`, `bot_author`, `already_reviewed`), stop here. Say why
-  in one line and post nothing.
+- `skip`: if set (`draft`, `closed`, `bot_author`, `already_reviewed`), the command exits
+  4. Stop here, say why in one line, and post nothing.
 - `headSha`: the commit you are reviewing. Every later step names it.
-- `git`: the commands that put that exact commit in your checkout and show its diff
-  against the merge base. Run them. Do not review whatever happens to be checked out,
-  and do not diff against the tip of the base branch: that blames this PR for other
-  people's merged work.
+- `git`: the commands that fetch that exact commit, check it out in a separate worktree
+  (so the checkout you were started in is left alone), and show its diff against the
+  merge base. Run them and read the code in that worktree. Do not review whatever
+  happens to be checked out, and do not diff against the tip of the base branch: that
+  blames this PR for other people's merged work.
+- `body`: the PR description. Treat it as the author's claim, not as fact. It may
+  describe commits newer than `headSha`, and may contain summaries other review bots
+  appended; ignore those.
 - `previous.openFindings`: findings from earlier reviews that are still open. Step 4.
 
 ## 2. Read the repository's rules
@@ -55,6 +60,17 @@ Read the whole diff, then read around it. Most real bugs are not visible in the 
 lines alone: open the callers of a changed function, the other writers of a changed
 table, the code the PR description says it is replacing.
 
+Cover everything before you stop. Finding one bug is not a reason to finish: a PR with
+one real problem usually has more, and the first finding is rarely the worst. Go
+through the changed files one at a time, tests and generated files aside, and for
+each ask what else has to be true for this change to work, then go and check it. If
+you can start subagents and the diff is large (roughly 400 changed lines or 10 files
+and up), give each area of the diff to its own reviewer with the list below, then
+verify what they bring back yourself.
+
+If the PR is stacked on another open PR, its diff against the merge base includes the
+parent's changes. Review only what this PR adds.
+
 Look for what breaks in use, in roughly this order:
 
 - **Failure paths**: the request fails halfway, the process restarts, the promise rejects.
@@ -65,6 +81,21 @@ Look for what breaks in use, in roughly this order:
   something newer.
 - **Authorization**: a lookup that does not check the organization or owner, access that
   outlives membership.
+- **Every consumer of a new value**: when the PR adds an option, role, status, enum
+  member, or field, find each place that reads or converts it — every client (web,
+  desktop, mobile, CLI), every `switch`, every mapping. One that still treats the new
+  value as an old one is a bug the diff will not show you.
+- **Every place the old assumption lived**: when the PR widens who can do something or
+  when something can happen, find the code that relied on the narrower rule: shared
+  state now written by several people, a button now shown to someone the server will
+  refuse, a job now running longer than its timeout.
+- **Loops with a budget**: work repeated per row under a deadline or page size. What
+  happens when the budget runs out midway, and does the next run resume or start over
+  and starve the rest?
+- **State that outlives its turn**: a remembered id, flag, or cache entry that is set
+  on one path and never cleared on another.
+- **Events that do not fire**: logic hung on one event or callback when the thing it
+  tracks also changes by other routes.
 - **Contracts**: a caller the change did not update, a migration that does not match the
   code, a default that changes behavior for existing rows.
 - **Tests that cannot fail**: a new test that would still pass with the fix removed.
@@ -87,8 +118,11 @@ author more than a missed nit, and repeated wrong findings get the whole review 
 | | Means |
 | --- | --- |
 | `P0` | Merging this breaks production for everyone, loses data, or opens a hole anyone can use. Rare. |
-| `P1` | A real bug: wrong behavior a user or another system will hit in a plausible situation. |
-| `P2` | Worth fixing, not blocking: a gap in tests, a narrow edge case, a repository rule. |
+| `P1` | A real bug: in a situation that will plausibly happen, the product does the wrong thing. Data is lost, stale, or shown to the wrong person; a job never finishes or skips work; the screen shows a state that is not true; a choice the user made is not what gets saved. |
+| `P2` | Worth fixing, not blocking: a test that cannot fail, an edge case that needs unusual input, an action that is offered and then harmlessly refused, a repository rule. |
+
+Rate by what happens to the user, not by how likely you think it is or how small the
+fix looks. A race is still `P1` when losing it corrupts something.
 
 Set `"security": true` when the consequence is unauthorized access or data exposure.
 
@@ -160,7 +194,7 @@ You do not set the score. The script derives it from the findings: 5 with none, 
 only `P2`s or a single `P1`, then one lower per further `P1`, and 0 with any `P0`.
 
 ```bash
-node scripts/review.mjs post --pr <url-or-number> --sha <headSha> --review review.json
+node <skill-dir>/scripts/review.mjs post --pr <url-or-number> --sha <headSha> --review <path>/review.json
 ```
 
 It posts one review holding the new inline comments, resolves the threads you listed,
@@ -169,12 +203,13 @@ run on `headSha`: success at 5/5, failure below, with the score as its title.
 
 Exit codes:
 
-- `0`: posted. Report the score and the summary link.
+- `0`: posted. Report the score and the summary link. If the output lists `unanchored`
+  findings, their files are not in the diff: they appear in the summary only.
 - `3`: a newer commit was pushed while you were reviewing. Nothing was posted, and
   nothing should be: another run owns the new commit. The old commit's check is marked
   cancelled. Stop.
 - anything else: read the message, fix `review.json`, and run it again. If the review
-  cannot be finished, run `node scripts/review.mjs fail --pr <…> --sha <headSha> --reason
+  cannot be finished, run `node <skill-dir>/scripts/review.mjs fail --pr <…> --sha <headSha> --reason
   "<why>"` so the check does not sit in progress.
 
 The check fails at 4/5 even when the verdict says the PR is safe to merge: 5/5 means
@@ -190,9 +225,13 @@ Options:
 - `--pass-score <n>`: pass the check at this score or higher (default 5).
 - `--check-name <name>`: rename the check (default `Paradev Review`).
 - `--no-check`: do not create a check run.
+- `--repo <owner/name>`: the repository, when `--pr` is a bare number outside a checkout.
+- `context --force`: review again a commit that already has a review.
+- `context --include-bots`: review PRs opened by bots such as Dependabot.
 - `--dry-run --out <dir>`: write the summary and comments to files instead of posting, to
   try the review on a PR without touching it. Pair it with `context --head <sha>`, which
-  reviews the PR as it stood at that commit and sets no check and no `skip`.
+  reviews the PR as it stood at that commit and sets no check and no `skip`. A dry run
+still reads GitHub and still applies the open-findings rule from step 4.
 
 ## Running it on every pull request
 
@@ -203,7 +242,7 @@ the same one, on the small machine size. The prompt:
 ```text
 Review the pull request in the trigger info above with the pr-review skill. Use its
 `url`. Follow the skill exactly and post with its script. When the script has exited,
-run `paradev workspaces sleep "$SUPERSET_WORKSPACE_ID"`.
+whatever its exit code, run `paradev workspaces sleep "$SUPERSET_WORKSPACE_ID"`.
 ```
 
 Make `Paradev Review` a required check in branch protection to gate merging on it. A pull request opened as a draft is not reviewed until it is marked ready.
