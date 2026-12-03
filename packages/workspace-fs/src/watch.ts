@@ -1066,6 +1066,9 @@ export class FsWatcherManager {
 
 	private async refreshIgnoresNow(state: WatcherState): Promise<boolean> {
 		if (!state.subscription || state.recoveryTimer) {
+			if (state.recoveryTimer && state.gitIgnoredListingFailed) {
+				this.scheduleGitIgnoredRetry(state);
+			}
 			return false;
 		}
 		const [nestedRepoRelDirs, gitIgnoredRelDirs] = await Promise.all([
