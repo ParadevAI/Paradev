@@ -983,6 +983,9 @@ msgstr "{count, plural, other {채팅 #개를 재개할까요?}}"
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, other {Paradev가 종료될 때 끝나지 않은 채팅입니다}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, other {최대 #명의 멤버}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {출처 #개 사용} other {출처 #개 사용}}"
 
@@ -1180,6 +1183,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {한 번에 최대 #개 호스트}}"
+
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
 
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {대화를 복사하는 중 (메시지 #개)} other {대화를 복사하는 중 (메시지 #개)}}"
@@ -1419,6 +1426,9 @@ msgstr "{restoredCount, plural, one {파일 #개의 변경을 취소했습니다
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {좌석 #개에 포함}}"
+
+msgid "{seatsUsed} of {seatLimit} members"
+msgstr "멤버 {seatLimit}명 중 {seatsUsed}명"
 
 msgid "{seconds}s"
 msgstr "{seconds}초"
@@ -22431,6 +22441,9 @@ msgstr "알 수 없는 워크스페이스"
 msgid "Unlimited"
 msgstr "무제한"
 
+msgid "Unlimited members"
+msgstr "멤버 수 무제한"
+
 msgid "Unlink project"
 msgstr "프로젝트 연결 해제"
 
@@ -22523,6 +22536,10 @@ msgstr "다음 실행"
 
 msgid "Up Next"
 msgstr "다음 차례"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "최대 {count}명"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "저장된 뷰는 최대 {MAX_SAVED_VIEWS}개"
@@ -24092,6 +24109,9 @@ msgstr "이 브라우저의 Paradev 세션이 만료되었습니다. 다시 로�
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "이 브라우저의 Paradev 세션이 만료되었습니다. 계속하려면 다시 로그인하세요."
+
+msgid "Your plan allows {limit} members."
+msgstr "현재 플랜은 멤버를 {limit}명까지 허용합니다."
 
 msgid "Your plan does not include cloud environments."
 msgstr "현재 플랜에는 클라우드 환경이 포함되어 있지 않습니다."

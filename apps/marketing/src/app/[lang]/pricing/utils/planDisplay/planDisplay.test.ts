@@ -11,6 +11,7 @@ function family(
 	gbMinutesPerSeat: number | null,
 	advertisedGbHoursPerSeat: number | null,
 	environments: number | null,
+	maxSeats: number | null = null,
 ): PlanFamily {
 	return {
 		family: key,
@@ -24,6 +25,7 @@ function family(
 		overagePerGbHour: 0.06,
 		pack: null,
 		environments,
+		maxSeats,
 	};
 }
 
@@ -45,5 +47,27 @@ describe("comparisonValue", () => {
 		const custom = expect.objectContaining({ message: "Custom" });
 		expect(row("cloudEnvironments")).toEqual([null, null, "5", "10", custom]);
 		expect(row("cloudGbHours")).toEqual([null, null, "1,200", "4,000", custom]);
+	});
+
+	test("the members row reads each plan's cap, and falls back when a plan has none", () => {
+		const catalog = [
+			family("pro", 20, null, null, null, 5),
+			family("team", 60, 72000, 1200, 5, 2147483647),
+			family("ultra", 200, 240000, 4000, 10),
+		];
+		const values = planPriceValues(catalog, setupI18n({ locale: "en" }));
+		const tiers = pricingTiers(catalog);
+		const row = COMPARISON_SECTIONS.flatMap((section) => section.rows).find(
+			(candidate) => candidate.id === "teamMembers",
+		);
+		if (!row) throw new Error("missing teamMembers row");
+		const unlimited = expect.objectContaining({ message: "Unlimited" });
+		expect(tiers.map((tier) => comparisonValue(row, tier, values))).toEqual([
+			"1",
+			"Up to 5",
+			"Unlimited",
+			unlimited,
+			unlimited,
+		]);
 	});
 });

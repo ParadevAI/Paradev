@@ -983,6 +983,9 @@ msgstr "{count, plural, one {Lanjutkan # chat?} other {Lanjutkan # chat?}}"
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Chat ini belum selesai saat Paradev ditutup} other {Chat-chat ini belum selesai saat Paradev ditutup}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, other {Hingga # anggota}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {Memakai # sumber} other {Memakai # sumber}}"
 
@@ -1180,6 +1183,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Maksimal # host sekaligus}}"
+
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
 
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Menyalin percakapan (# pesan)} other {Menyalin percakapan (# pesan)}}"
@@ -1419,6 +1426,9 @@ msgstr "{restoredCount, plural, one {Perubahan pada # file dibatalkan.} other {P
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {Termasuk dengan # kursi}}"
+
+msgid "{seatsUsed} of {seatLimit} members"
+msgstr "{seatsUsed} dari {seatLimit} anggota"
 
 msgid "{seconds}s"
 msgstr "{seconds} dtk"
@@ -22431,6 +22441,9 @@ msgstr "Workspace tidak dikenal"
 msgid "Unlimited"
 msgstr "Tanpa batas"
 
+msgid "Unlimited members"
+msgstr "Anggota tanpa batas"
+
 msgid "Unlink project"
 msgstr "Lepaskan tautan proyek"
 
@@ -22523,6 +22536,10 @@ msgstr "Berikutnya"
 
 msgid "Up Next"
 msgstr "Berikutnya"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "Hingga {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "Maksimal {MAX_SAVED_VIEWS} tampilan tersimpan"
@@ -24092,6 +24109,9 @@ msgstr "Sesi Paradev Anda di browser ini telah kedaluwarsa. Masuk lagi untuk mel
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Sesi Paradev Anda di browser ini telah kedaluwarsa. Masuk lagi untuk melanjutkan."
+
+msgid "Your plan allows {limit} members."
+msgstr "Paket Anda mengizinkan {limit} anggota."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Paket Anda tidak mencakup lingkungan cloud."

@@ -983,6 +983,9 @@ msgstr "{count, plural, one {Tiếp tục # cuộc trò chuyện?} other {Tiếp
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Cuộc trò chuyện này chưa xong khi Paradev đóng} other {Các cuộc trò chuyện này chưa xong khi Paradev đóng}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, other {Tối đa # thành viên}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {Đã dùng # nguồn} other {Đã dùng # nguồn}}"
 
@@ -1180,6 +1183,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Tối đa # host cùng lúc}}"
+
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
 
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Đang sao chép cuộc trò chuyện (# tin nhắn)} other {Đang sao chép cuộc trò chuyện (# tin nhắn)}}"
@@ -1419,6 +1426,9 @@ msgstr "{restoredCount, plural, one {Đã hoàn tác thay đổi ở # tệp.} o
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {Gồm trong # chỗ}}"
+
+msgid "{seatsUsed} of {seatLimit} members"
+msgstr "{seatsUsed}/{seatLimit} thành viên"
 
 msgid "{seconds}s"
 msgstr "{seconds} giây"
@@ -22431,6 +22441,9 @@ msgstr "Workspace không xác định"
 msgid "Unlimited"
 msgstr "Không giới hạn"
 
+msgid "Unlimited members"
+msgstr "Không giới hạn thành viên"
+
 msgid "Unlink project"
 msgstr "Hủy liên kết dự án"
 
@@ -22523,6 +22536,10 @@ msgstr "Sắp tới"
 
 msgid "Up Next"
 msgstr "Sắp tới"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "Tối đa {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "Tối đa {MAX_SAVED_VIEWS} chế độ xem đã lưu"
@@ -24092,6 +24109,9 @@ msgstr "Phiên Paradev của bạn trong trình duyệt này đã hết hạn. H
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Phiên Paradev của bạn trong trình duyệt này đã hết hạn. Hãy đăng nhập lại để tiếp tục."
+
+msgid "Your plan allows {limit} members."
+msgstr "Gói của bạn cho phép {limit} thành viên."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Gói của bạn không bao gồm môi trường đám mây."

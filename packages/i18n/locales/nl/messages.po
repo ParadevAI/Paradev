@@ -983,6 +983,9 @@ msgstr "{count, plural, one {# chat hervatten?} other {# chats hervatten?}}"
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Deze chat was nog niet klaar toen Paradev werd gesloten} other {Deze chats waren nog niet klaar toen Paradev werd gesloten}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, one {Tot # lid} other {Tot # leden}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {# bron gebruikt} other {# bronnen gebruikt}}"
 
@@ -1180,6 +1183,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Maximaal # host tegelijk} other {Maximaal # hosts tegelijk}}"
+
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
 
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Gesprek kopiëren (# bericht)} other {Gesprek kopiëren (# berichten)}}"
@@ -1419,6 +1426,9 @@ msgstr "{restoredCount, plural, one {Wijzigingen in # bestand ongedaan gemaakt.}
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Inbegrepen bij # plek} other {Inbegrepen bij # plekken}}"
+
+msgid "{seatsUsed} of {seatLimit} members"
+msgstr "{seatsUsed} van {seatLimit} leden"
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
@@ -22431,6 +22441,9 @@ msgstr "Onbekende werkruimte"
 msgid "Unlimited"
 msgstr "Onbeperkt"
 
+msgid "Unlimited members"
+msgstr "Onbeperkt aantal leden"
+
 msgid "Unlink project"
 msgstr "Project ontkoppelen"
 
@@ -22523,6 +22536,10 @@ msgstr "Straks aan de beurt"
 
 msgid "Up Next"
 msgstr "Hierna"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "Tot {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "Maximaal {MAX_SAVED_VIEWS} opgeslagen weergaven"
@@ -24092,6 +24109,9 @@ msgstr "Je Paradev-sessie in deze browser is verlopen. Meld je opnieuw aan om do
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Je Paradev-sessie in deze browser is verlopen. Meld je opnieuw aan om door te gaan."
+
+msgid "Your plan allows {limit} members."
+msgstr "Je abonnement staat {limit} leden toe."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Je abonnement bevat geen cloudomgevingen."

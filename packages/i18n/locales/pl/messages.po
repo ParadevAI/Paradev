@@ -983,6 +983,9 @@ msgstr "{count, plural, one {Wznowić # czat?} few {Wznowić # czaty?} many {Wzn
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Ten czat nie był ukończony, gdy zamknięto Paradev} few {Te czaty nie były ukończone, gdy zamknięto Paradev} many {Te czaty nie były ukończone, gdy zamknięto Paradev} other {Te czaty nie były ukończone, gdy zamknięto Paradev}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, one {Do # członka} few {Do # członków} many {Do # członków} other {Do # członka}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {Użyto # źródła} few {Użyto # źródeł} many {Użyto # źródeł} other {Użyto # źródła}}"
 
@@ -1180,6 +1183,10 @@ msgstr "{matchCount, plural, one {{0}} few {{1}} many {{1}} other {{1}}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Maksymalnie # host naraz} few {Maksymalnie # hosty naraz} many {Maksymalnie # hostów naraz} other {Maksymalnie # hosta naraz}}"
+
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
 
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Kopiowanie rozmowy (# wiadomość)} few {Kopiowanie rozmowy (# wiadomości)} many {Kopiowanie rozmowy (# wiadomości)} other {Kopiowanie rozmowy (# wiadomości)}}"
@@ -1419,6 +1426,9 @@ msgstr "{restoredCount, plural, one {Cofnięto zmiany w # pliku.} few {Cofnięto
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {W cenie # miejsca} few {W cenie # miejsc} many {W cenie # miejsc} other {W cenie # miejsca}}"
+
+msgid "{seatsUsed} of {seatLimit} members"
+msgstr "{seatsUsed} z {seatLimit} członków"
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
@@ -22431,6 +22441,9 @@ msgstr "Nieznany obszar roboczy"
 msgid "Unlimited"
 msgstr "Bez limitu"
 
+msgid "Unlimited members"
+msgstr "Nieograniczona liczba członków"
+
 msgid "Unlink project"
 msgstr "Odłącz projekt"
 
@@ -22523,6 +22536,10 @@ msgstr "Następne"
 
 msgid "Up Next"
 msgstr "Następne"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "Do {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "Maksymalnie {MAX_SAVED_VIEWS} zapisanych widoków"
@@ -24092,6 +24109,9 @@ msgstr "Twoja sesja Paradev w tej przeglądarce wygasła. Zaloguj się ponownie,
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Twoja sesja Paradev w tej przeglądarce wygasła. Zaloguj się ponownie, aby kontynuować."
+
+msgid "Your plan allows {limit} members."
+msgstr "Twój plan pozwala na {limit} członków."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Twój plan nie obejmuje środowisk w chmurze."

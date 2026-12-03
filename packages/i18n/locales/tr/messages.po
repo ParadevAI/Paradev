@@ -983,6 +983,9 @@ msgstr "{count, plural, one {# sohbet sürdürülsün mü?} other {# sohbet sür
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Bu sohbet, Paradev kapandığında bitmemişti} other {Bu sohbetler, Paradev kapandığında bitmemişti}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, one {En fazla # üye} other {En fazla # üye}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {# kaynak kullanıldı} other {# kaynak kullanıldı}}"
 
@@ -1180,6 +1183,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Aynı anda en fazla # host}}"
+
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
 
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Konuşma kopyalanıyor (# mesaj)} other {Konuşma kopyalanıyor (# mesaj)}}"
@@ -1419,6 +1426,9 @@ msgstr "{restoredCount, plural, one {# dosyadaki değişiklikler geri alındı.}
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {# koltukla dahil} other {# koltukla dahil}}"
+
+msgid "{seatsUsed} of {seatLimit} members"
+msgstr "{seatLimit} üyeden {seatsUsed} tanesi"
 
 msgid "{seconds}s"
 msgstr "{seconds} sn"
@@ -22431,6 +22441,9 @@ msgstr "Bilinmeyen çalışma alanı"
 msgid "Unlimited"
 msgstr "Sınırsız"
 
+msgid "Unlimited members"
+msgstr "Sınırsız üye"
+
 msgid "Unlink project"
 msgstr "Projenin bağlantısını kaldır"
 
@@ -22523,6 +22536,10 @@ msgstr "Sırada"
 
 msgid "Up Next"
 msgstr "Sırada"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "En fazla {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "En fazla {MAX_SAVED_VIEWS} kayıtlı görünüm"
@@ -24092,6 +24109,9 @@ msgstr "Bu tarayıcıdaki Paradev oturumunuzun süresi doldu. {connectorName} il
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Bu tarayıcıdaki Paradev oturumunuzun süresi doldu. Devam etmek için yeniden oturum açın."
+
+msgid "Your plan allows {limit} members."
+msgstr "Planınız {limit} üyeye izin veriyor."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Planınız bulut ortamlarını içermiyor."

@@ -983,6 +983,9 @@ msgstr "{count, plural, one {Riprendere # chat?} other {Riprendere # chat?}}"
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Questa chat non era finita quando Paradev si è chiuso} other {Queste chat non erano finite quando Paradev si è chiuso}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, one {Fino a # membro} other {Fino a # membri}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {Usata # fonte} other {Usate # fonti}}"
 
@@ -1180,6 +1183,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Fino a # host alla volta}}"
+
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
 
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Copia della conversazione (# messaggio)} many {Copia della conversazione (# messaggi)} other {Copia della conversazione (# messaggi)}}"
@@ -1419,6 +1426,9 @@ msgstr "{restoredCount, plural, one {Annullate le modifiche a # file.} other {An
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Incluso con # posto} other {Incluso con # posti}}"
+
+msgid "{seatsUsed} of {seatLimit} members"
+msgstr "{seatsUsed} di {seatLimit} membri"
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
@@ -22431,6 +22441,9 @@ msgstr "Workspace sconosciuto"
 msgid "Unlimited"
 msgstr "Illimitati"
 
+msgid "Unlimited members"
+msgstr "Membri illimitati"
+
 msgid "Unlink project"
 msgstr "Scollega progetto"
 
@@ -22523,6 +22536,10 @@ msgstr "Prossime"
 
 msgid "Up Next"
 msgstr "Prossimamente"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "Fino a {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "Fino a {MAX_SAVED_VIEWS} viste salvate"
@@ -24092,6 +24109,9 @@ msgstr "La tua sessione Paradev in questo browser è scaduta. Accedi di nuovo pe
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "La tua sessione Paradev in questo browser è scaduta. Accedi di nuovo per continuare."
+
+msgid "Your plan allows {limit} members."
+msgstr "Il tuo piano consente {limit} membri."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Il tuo piano non include ambienti cloud."

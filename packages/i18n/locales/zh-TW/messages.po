@@ -983,6 +983,9 @@ msgstr "{count, plural, one {要繼續 # 個聊天嗎？} other {要繼續 # 個
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Paradev 關閉時這個聊天還沒完成} other {Paradev 關閉時這些聊天還沒完成}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, other {最多 # 位成員}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {使用了#個來源} other {使用了#個來源}}"
 
@@ -1180,6 +1183,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {一次最多 # 台主機}}"
+
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
 
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {正在複製對話（# 則訊息）} other {正在複製對話（# 則訊息）}}"
@@ -1419,6 +1426,9 @@ msgstr "{restoredCount, plural, one {已撤銷 # 個檔案的更改。} other {�
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {# 個席位包含}}"
+
+msgid "{seatsUsed} of {seatLimit} members"
+msgstr "已有 {seatsUsed}/{seatLimit} 位成員"
 
 msgid "{seconds}s"
 msgstr "{seconds} 秒"
@@ -22431,6 +22441,9 @@ msgstr "未知工作區"
 msgid "Unlimited"
 msgstr "無限"
 
+msgid "Unlimited members"
+msgstr "成員數量不限"
+
 msgid "Unlink project"
 msgstr "取消關聯專案"
 
@@ -22523,6 +22536,10 @@ msgstr "即將執行"
 
 msgid "Up Next"
 msgstr "即將開始"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "最多 {count} 位"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "最多儲存 {MAX_SAVED_VIEWS} 個檢視"
@@ -24092,6 +24109,9 @@ msgstr "此瀏覽器中的 Paradev 工作階段已過期。請重新登入以繼
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "此瀏覽器中的 Paradev 工作階段已過期。請重新登入以繼續。"
+
+msgid "Your plan allows {limit} members."
+msgstr "你的方案最多允許 {limit} 位成員。"
 
 msgid "Your plan does not include cloud environments."
 msgstr "你的方案不包含雲端環境。"

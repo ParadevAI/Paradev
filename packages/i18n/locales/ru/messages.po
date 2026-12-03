@@ -983,6 +983,9 @@ msgstr "{count, plural, one {Возобновить # чат?} few {Возобн
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Этот чат не был завершён, когда Paradev закрылся} few {Эти чаты не были завершены, когда Paradev закрылся} many {Эти чаты не были завершены, когда Paradev закрылся} other {Эти чаты не были завершены, когда Paradev закрылся}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, one {До # участника} few {До # участников} many {До # участников} other {До # участника}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {Использован # источник} few {Использовано # источника} many {Использовано # источников} other {Использовано # источника}}"
 
@@ -1180,6 +1183,10 @@ msgstr "{matchCount, plural, one {{0}} few {{1}} many {{1}} other {{1}}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Не больше # хоста одновременно} other {Не больше # хостов одновременно}}"
+
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
 
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Копирование разговора (# сообщение)} few {Копирование разговора (# сообщения)} many {Копирование разговора (# сообщений)} other {Копирование разговора (# сообщения)}}"
@@ -1419,6 +1426,9 @@ msgstr "{restoredCount, plural, one {Изменения в # файле отме
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Входит в # место} few {Входит в # места} many {Входит в # мест} other {Входит в # места}}"
+
+msgid "{seatsUsed} of {seatLimit} members"
+msgstr "{seatsUsed} из {seatLimit} участников"
 
 msgid "{seconds}s"
 msgstr "{seconds} с"
@@ -22431,6 +22441,9 @@ msgstr "Неизвестная рабочая область"
 msgid "Unlimited"
 msgstr "Без ограничений"
 
+msgid "Unlimited members"
+msgstr "Неограниченное число участников"
+
 msgid "Unlink project"
 msgstr "Отвязать проект"
 
@@ -22523,6 +22536,10 @@ msgstr "Далее"
 
 msgid "Up Next"
 msgstr "Далее"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "До {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "Не более {MAX_SAVED_VIEWS} сохранённых видов"
@@ -24092,6 +24109,9 @@ msgstr "Ваш сеанс Paradev в этом браузере истёк. Во�
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Ваш сеанс Paradev в этом браузере истёк. Войдите снова, чтобы продолжить."
+
+msgid "Your plan allows {limit} members."
+msgstr "Ваш тариф допускает {limit} участников."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Ваш тариф не включает облачные окружения."

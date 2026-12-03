@@ -62,6 +62,7 @@ import {
 } from "shared/file-types";
 import { MemberActions } from "../../../members/components/MembersSettings/components/MemberActions";
 import { PendingInvitations } from "../../../members/components/PendingInvitations";
+import { useSeatCap } from "../../../members/hooks/useSeatCap";
 import type { TeamMember } from "../../../members/types";
 import {
 	isItemVisible,
@@ -176,6 +177,7 @@ export function OrganizationSettings({
 
 	const { data: membersData, isPending: membersPending } =
 		cloudTrpc.organization.listMembers.useQuery({ includeDeactivated: true });
+	const { limit: seatLimit, used: seatsUsed } = useSeatCap();
 
 	const members: TeamMember[] = useMemo(() => {
 		if (!activeOrganizationId) return [];
@@ -623,14 +625,23 @@ export function OrganizationSettings({
 							{showMembersList && (
 								<div>
 									<div className="mb-3">
-										<h3 className="text-sm font-medium">
-											<HighlightText
-												text={t({
-													message: "Members",
-												})}
-												query={searchQuery}
-											/>
-										</h3>
+										<div className="flex items-baseline justify-between gap-4">
+											<h3 className="text-sm font-medium">
+												<HighlightText
+													text={t({
+														message: "Members",
+													})}
+													query={searchQuery}
+												/>
+											</h3>
+											{seatLimit !== null && (
+												<span className="text-xs text-muted-foreground">
+													<Trans>
+														{seatsUsed} of {seatLimit} members
+													</Trans>
+												</span>
+											)}
+										</div>
 										<p className="text-xs text-muted-foreground mt-0.5">
 											<Trans>Everyone with access to this organization.</Trans>
 										</p>

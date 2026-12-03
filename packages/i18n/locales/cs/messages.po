@@ -983,6 +983,9 @@ msgstr "{count, plural, one {Obnovit # chat?} few {Obnovit # chaty?} many {Obnov
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Tento chat nebyl dokončen, když se Paradev zavřel} few {Tyto chaty nebyly dokončeny, když se Paradev zavřel} many {Tyto chaty nebyly dokončeny, když se Paradev zavřel} other {Tyto chaty nebyly dokončeny, když se Paradev zavřel}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, one {Až # člen} few {Až # členové} many {Až # člena} other {Až # členů}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {Použit # zdroj} few {Použity # zdroje} many {Použito # zdroje} other {Použito # zdrojů}}"
 
@@ -1180,6 +1183,10 @@ msgstr "{matchCount, plural, one {{0}} few {{1}} many {{1}} other {{1}}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Najednou nejvýše # host} few {Najednou nejvýše # hosty} other {Najednou nejvýše # hostů}}"
+
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
 
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Kopírování konverzace (# zpráva)} few {Kopírování konverzace (# zprávy)} many {Kopírování konverzace (# zprávy)} other {Kopírování konverzace (# zpráv)}}"
@@ -1419,6 +1426,9 @@ msgstr "{restoredCount, plural, one {Změny v # souboru byly vráceny.} few {Zm�
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Zahrnuto s # místem} few {Zahrnuto se # místy} many {Zahrnuto s # místa} other {Zahrnuto s # místy}}"
+
+msgid "{seatsUsed} of {seatLimit} members"
+msgstr "{seatsUsed} z {seatLimit} členů"
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
@@ -22431,6 +22441,9 @@ msgstr "Neznámý pracovní prostor"
 msgid "Unlimited"
 msgstr "Neomezeně"
 
+msgid "Unlimited members"
+msgstr "Neomezený počet členů"
+
 msgid "Unlink project"
 msgstr "Zrušit propojení projektu"
 
@@ -22523,6 +22536,10 @@ msgstr "Další na řadě"
 
 msgid "Up Next"
 msgstr "Další na řadě"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "Až {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "Nejvýše {MAX_SAVED_VIEWS} uložených pohledů"
@@ -24092,6 +24109,9 @@ msgstr "Vaše relace Paradev v tomto prohlížeči vypršela. Přihlaste se znov
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Vaše relace Paradev v tomto prohlížeči vypršela. Pro pokračování se přihlaste znovu."
+
+msgid "Your plan allows {limit} members."
+msgstr "Váš tarif umožňuje {limit} členů."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Váš plán nezahrnuje cloudová prostředí."
