@@ -586,10 +586,6 @@ msgstr "{0} on {created}"
 msgid "{0} options"
 msgstr "{0} options"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "{0} per GB-hour"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} projects"
@@ -1210,12 +1206,6 @@ msgstr "{minutes}m"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes}m {rest}s"
 
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} of your automations failed their last run"
 
@@ -1734,9 +1724,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "$11.5M seed led by Union Square Ventures"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · Forget this site"
@@ -8452,8 +8439,8 @@ msgstr "Every objective is carrying its weight for the next rung. Measured over 
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
 
 msgid "Every publish is a version"
 msgstr "Every publish is a version"
@@ -9872,9 +9859,6 @@ msgstr "GitHub disconnected"
 
 msgid "GitHub installation not found"
 msgstr "GitHub installation not found"
-
-msgid "GitHub integration"
-msgstr "GitHub integration"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub is still merging. This updates when it finishes."
@@ -16823,9 +16807,6 @@ msgstr "Redacted Riveter"
 msgid "Redirecting to desktop app..."
 msgstr "Redirecting to desktop app..."
 
-msgid "Redirecting..."
-msgstr "Redirecting..."
-
 msgid "Redo"
 msgstr "Redo"
 
@@ -22700,9 +22681,6 @@ msgstr "Upgrade"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Upgrade a dependency and fix what breaks…"
-
-msgid "Upgrade to {planName}"
-msgstr "Upgrade to {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Upgrade to Pro"

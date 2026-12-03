@@ -17,20 +17,20 @@ import {
 	seatPricePerMonth,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
+import {
+	type FamilyComparisonValues,
+	familyComparisonValues,
+} from "@superset/shared/plan-comparison";
 
-export interface FamilyPriceSet {
+export interface FamilyPriceSet extends FamilyComparisonValues {
 	family: string;
 	name: string;
 	monthly: string;
 	yearly: string;
 	yearlyTotal: string | null;
 	hasYearlyDiscount: boolean;
-	gbHours: string | null;
 	hours: string | null;
-	environments: string | null;
-	members: string | null;
 	membersFeature: string | null;
-	pack: string | null;
 	previousName: string | null;
 }
 
@@ -53,9 +53,6 @@ const MONTHLY_PRICE_ITEM = msg({
 const ALLOWANCE_ITEM = msg({
 	message: "{name}: {hours} hours ({gbHours} GB-hours) per seat",
 });
-const PACK_ITEM = msg({ message: "{price} per GB-hour" });
-const MEMBERS_UP_TO = msg({ message: "Up to {count}", context: "members" });
-const MEMBERS_UNLIMITED = msg({ message: "Unlimited" });
 const MEMBERS_FEATURE_UP_TO = msg({
 	message: "{count, plural, one {Up to # member} other {Up to # members}}",
 });
@@ -77,8 +74,6 @@ export function planPriceValues(
 		formatNumber(value, { maximumFractionDigits: digits }, locale);
 	const standardBox = machineSpec(DEFAULT_MACHINE_SIZE);
 	const firstPack = catalog.find((family) => family.pack)?.pack;
-	const perGbHour = (value: number) =>
-		i18n._({ ...PACK_ITEM, values: { price: currency(value) } });
 	const families = catalog.map((family, index): FamilyPriceSet => {
 		const hasYearlyDiscount = offersYearlyDiscount(family);
 		const gbHoursPerSeat = family.advertisedGbHoursPerSeat;
@@ -94,28 +89,15 @@ export function planPriceValues(
 					? currency(family.yearly.seatPrice)
 					: null,
 			hasYearlyDiscount,
-			gbHours: gbHoursPerSeat ? number(gbHoursPerSeat, 0) : null,
+			...familyComparisonValues(family, i18n),
 			hours: gbHoursPerSeat
 				? number(gbHoursPerSeat / standardBox.memoryGb, 0)
 				: null,
-			environments: family.environments ? number(family.environments, 0) : null,
-			members: !declared
-				? null
-				: memberCap === null
-					? i18n._(MEMBERS_UNLIMITED)
-					: i18n._({
-							...MEMBERS_UP_TO,
-							values: { count: number(memberCap, 0) },
-						}),
 			membersFeature: !declared
 				? null
 				: memberCap === null
 					? i18n._(MEMBERS_FEATURE_UNLIMITED)
 					: i18n._({ ...MEMBERS_FEATURE_UP_TO, values: { count: memberCap } }),
-			pack:
-				gbHoursPerSeat && family.pack
-					? perGbHour(gbHourPackPricePerGbHour(family.pack))
-					: null,
 			previousName: catalog[index - 1]?.name ?? null,
 		};
 	});

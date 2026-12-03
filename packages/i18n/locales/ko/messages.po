@@ -586,10 +586,6 @@ msgstr "{0}, {created}"
 msgid "{0} options"
 msgstr "{0} 옵션"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "GB 시간당 {0}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "프로젝트 {0}개"
@@ -1210,12 +1206,6 @@ msgstr "{minutes}분"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes}분 {rest}초"
 
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "월간 결제 시 사용자당 월 {monthlyPrice}, 연간 결제 시 {yearlyPrice}. 모바일, 자동화, 우선 지원."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "사용자당 월 {monthlyPrice}. 모바일, 자동화, 우선 지원."
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "내 자동화 {myFailedCount}개가 마지막 실행에 실패했습니다"
 
@@ -1734,9 +1724,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Union Square Ventures가 주도한 1,150만 달러 시드 투자"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "쿠키 1개 · 이 사이트 잊기"
@@ -8452,8 +8439,8 @@ msgstr "모든 목표가 다음 단계를 향해 제 몫을 하고 있습니다.
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "#{prNumber}까지 열린 모든 풀 리퀘스트가 순서대로 {base}의 머지 대기열에 들어갑니다. 차례가 되고 검사를 통과하면 GitHub가 머지합니다."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "모든 유료 플랜에는 Paradev Mobile, 자동화, 우선 지원이 포함됩니다. 클라우드 워크스페이스가 있는 플랜은 팀이 함께 쓰는 GB 시간 풀을 제공합니다."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "모든 유료 플랜에는 Paradev Mobile과 자동화가 포함됩니다. 클라우드 워크스페이스가 있는 플랜은 팀이 함께 쓰는 GB 시간 풀을 제공합니다."
 
 msgid "Every publish is a version"
 msgstr "게시할 때마다 버전이 됩니다"
@@ -9872,9 +9859,6 @@ msgstr "GitHub 연결이 해제되었습니다"
 
 msgid "GitHub installation not found"
 msgstr "GitHub 설치를 찾을 수 없습니다"
-
-msgid "GitHub integration"
-msgstr "GitHub 연동"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub가 아직 머지 중입니다. 끝나면 업데이트됩니다."
@@ -16823,9 +16807,6 @@ msgstr "가려진 리벳공"
 msgid "Redirecting to desktop app..."
 msgstr "데스크톱 앱으로 이동 중..."
 
-msgid "Redirecting..."
-msgstr "이동하는 중..."
-
 msgid "Redo"
 msgstr "다시 실행"
 
@@ -22700,9 +22681,6 @@ msgstr "업그레이드"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "의존성을 업그레이드하고 깨진 부분 고치기…"
-
-msgid "Upgrade to {planName}"
-msgstr "{planName}(으)로 업그레이드"
 
 msgid "Upgrade to Pro"
 msgstr "Pro로 업그레이드"

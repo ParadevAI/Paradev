@@ -25,6 +25,7 @@ import {
 	resolveCurrentPlan,
 	seatPriceOf,
 	seatPricePerMonth,
+	subscriptionIsYearly,
 } from "./billing";
 import { LAUNCHED_TRIGGER_KINDS } from "./constants";
 
@@ -591,5 +592,29 @@ describe("gbHourRatesOf", () => {
 				undefined,
 			).boughtPerGbHour,
 		).toBeCloseTo(0.04);
+	});
+});
+
+describe("subscriptionIsYearly", () => {
+	test("reads the billing interval first", () => {
+		expect(subscriptionIsYearly({ billingInterval: "year" })).toBe(true);
+		expect(subscriptionIsYearly({ billingInterval: "month" })).toBe(false);
+	});
+
+	test("falls back to the period length for rows without an interval", () => {
+		const start = new Date("2026-01-01T00:00:00Z");
+		expect(
+			subscriptionIsYearly({
+				periodStart: start,
+				periodEnd: new Date("2027-01-01T00:00:00Z"),
+			}),
+		).toBe(true);
+		expect(
+			subscriptionIsYearly({
+				periodStart: start,
+				periodEnd: new Date("2026-02-01T00:00:00Z"),
+			}),
+		).toBe(false);
+		expect(subscriptionIsYearly({})).toBeNull();
 	});
 });

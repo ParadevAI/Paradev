@@ -586,10 +586,6 @@ msgstr "{0} op {created}"
 msgid "{0} options"
 msgstr "Opties voor {0}"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "{0} per GB-uur"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} projecten"
@@ -1210,12 +1206,6 @@ msgstr "{minutes}m"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} min {rest} s"
 
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "{monthlyPrice} per gebruiker/maand bij maandelijkse facturering, of {yearlyPrice} bij jaarlijkse facturering. Mobiel, automatiseringen, prioriteitsondersteuning."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "{monthlyPrice} per gebruiker/maand. Mobiel, automatiseringen, prioriteitsondersteuning."
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Bij {myFailedCount} van je automatiseringen is de laatste run mislukt"
 
@@ -1734,9 +1724,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Seedronde van $ 11,5 mln onder leiding van Union Square Ventures"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · deze site vergeten"
@@ -8452,8 +8439,8 @@ msgstr "Alle doelen dragen bij aan de volgende trede. Gemeten over de laatste 30
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Elke open pull request tot en met #{prNumber} komt op volgorde in de mergewachtrij voor {base}. GitHub merget ze als ze aan de beurt zijn en hun checks slagen."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Elk betaald abonnement bevat Paradev Mobile, automatiseringen en prioriteitsondersteuning. Abonnementen met cloudwerkruimtes geven je team één gedeelde pool GB-uren."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "Elk betaald abonnement bevat Paradev Mobile en automatiseringen. Abonnementen met cloudwerkruimtes geven je team één gedeelde pool GB-uren."
 
 msgid "Every publish is a version"
 msgstr "Elke publicatie is een versie"
@@ -9872,9 +9859,6 @@ msgstr "GitHub ontkoppeld"
 
 msgid "GitHub installation not found"
 msgstr "GitHub-installatie niet gevonden"
-
-msgid "GitHub integration"
-msgstr "GitHub-integratie"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub is nog aan het mergen. Dit wordt bijgewerkt zodra het klaar is."
@@ -16823,9 +16807,6 @@ msgstr "Gecensureerde Klinker"
 msgid "Redirecting to desktop app..."
 msgstr "Doorsturen naar de desktop-app..."
 
-msgid "Redirecting..."
-msgstr "Doorsturen..."
-
 msgid "Redo"
 msgstr "Opnieuw"
 
@@ -22700,9 +22681,6 @@ msgstr "Upgraden"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Werk een dependency bij en fix wat er stukgaat…"
-
-msgid "Upgrade to {planName}"
-msgstr "Upgraden naar {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Upgraden naar Pro"

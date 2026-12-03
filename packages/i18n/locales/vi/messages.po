@@ -586,10 +586,6 @@ msgstr "{0}, {created}"
 msgid "{0} options"
 msgstr "Tùy chọn {0}"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "{0} cho mỗi GB-giờ"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} dự án"
@@ -1210,12 +1206,6 @@ msgstr "{minutes} phút"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} phút {rest} giây"
 
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "{monthlyPrice} mỗi người dùng/tháng khi thanh toán theo tháng, hoặc {yearlyPrice} khi thanh toán theo năm. Di động, tự động hóa, hỗ trợ ưu tiên."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "{monthlyPrice} mỗi người dùng/tháng. Di động, tự động hóa, hỗ trợ ưu tiên."
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} tự động hóa của bạn thất bại ở lần chạy gần nhất"
 
@@ -1734,9 +1724,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Vòng hạt giống 11,5 triệu USD do Union Square Ventures dẫn dắt"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · quên trang này"
@@ -8452,8 +8439,8 @@ msgstr "Mọi mục tiêu đều đang đóng góp cho bậc kế tiếp. Đo tr
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Mọi pull request đang mở đến #{prNumber} sẽ lần lượt vào hàng đợi merge của {base}. GitHub sẽ merge chúng khi đến lượt và các kiểm tra đều qua."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Mọi gói trả phí đều có Paradev Mobile, tự động hóa và hỗ trợ ưu tiên. Các gói có không gian làm việc đám mây cho nhóm bạn một quỹ GB-giờ dùng chung."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "Mọi gói trả phí đều có Paradev Mobile và tự động hóa. Các gói có không gian làm việc đám mây cho nhóm bạn một quỹ GB-giờ dùng chung."
 
 msgid "Every publish is a version"
 msgstr "Mỗi lần xuất bản là một phiên bản"
@@ -9872,9 +9859,6 @@ msgstr "Đã ngắt kết nối GitHub"
 
 msgid "GitHub installation not found"
 msgstr "Không tìm thấy bản cài đặt GitHub"
-
-msgid "GitHub integration"
-msgstr "Tích hợp GitHub"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub vẫn đang merge. Mục này sẽ cập nhật khi xong."
@@ -16823,9 +16807,6 @@ msgstr "Thợ tán đinh giấu tên"
 msgid "Redirecting to desktop app..."
 msgstr "Đang chuyển hướng tới ứng dụng máy tính..."
 
-msgid "Redirecting..."
-msgstr "Đang chuyển hướng..."
-
 msgid "Redo"
 msgstr "Làm lại"
 
@@ -22700,9 +22681,6 @@ msgstr "Nâng cấp"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Nâng cấp một dependency và sửa những gì hỏng…"
-
-msgid "Upgrade to {planName}"
-msgstr "Nâng cấp lên {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Nâng cấp lên Pro"

@@ -586,10 +586,6 @@ msgstr "{0}, {created}"
 msgid "{0} options"
 msgstr "Možnosti {0}"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "{0} za GB-hodinu"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} projektů"
@@ -1210,12 +1206,6 @@ msgstr "{minutes} m"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} m {rest} s"
 
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "{monthlyPrice} za uživatele/měs. při měsíční fakturaci, nebo {yearlyPrice} při roční fakturaci. Mobilní aplikace, automatizace, prioritní podpora."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "{monthlyPrice} za uživatele/měs. Mobilní aplikace, automatizace, prioritní podpora."
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Vaše automatizace s neúspěšným posledním během: {myFailedCount}"
 
@@ -1734,9 +1724,6 @@ msgstr "0 $"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Seed kolo 11,5 mil. USD pod vedením Union Square Ventures"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · zapomenout tento web"
@@ -8452,8 +8439,8 @@ msgstr "Všechny cíle táhnou k dalšímu stupni. Měřeno za posledních 30 dn
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Všechny otevřené pull requesty až po #{prNumber} se v pořadí zařadí do fronty slučování pro {base}. GitHub je sloučí, až přijdou na řadu a projdou kontrolami."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Každý placený plán zahrnuje Paradev Mobile, automatizace a prioritní podporu. Plány s cloudovými pracovními prostory dávají týmu jeden sdílený fond GB-hodin."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "Každý placený plán zahrnuje Paradev Mobile a automatizace. Plány s cloudovými pracovními prostory dávají týmu jeden sdílený fond GB-hodin."
 
 msgid "Every publish is a version"
 msgstr "Každé zveřejnění je verze"
@@ -9872,9 +9859,6 @@ msgstr "GitHub odpojen"
 
 msgid "GitHub installation not found"
 msgstr "Instalace GitHubu nenalezena"
-
-msgid "GitHub integration"
-msgstr "Integrace s GitHubem"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub stále slučuje. Po dokončení se to aktualizuje."
@@ -16823,9 +16807,6 @@ msgstr "Utajený nýtař"
 msgid "Redirecting to desktop app..."
 msgstr "Přesměrování do desktopové aplikace..."
 
-msgid "Redirecting..."
-msgstr "Přesměrovávám..."
-
 msgid "Redo"
 msgstr "Znovu"
 
@@ -22700,9 +22681,6 @@ msgstr "Přejít výš"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Aktualizuj závislost a oprav, co se rozbije…"
-
-msgid "Upgrade to {planName}"
-msgstr "Přejít na {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Přejít na Pro"

@@ -586,10 +586,6 @@ msgstr "{0} le {created}"
 msgid "{0} options"
 msgstr "Options de {0}"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "{0} par Go-heure"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} projets"
@@ -1210,12 +1206,6 @@ msgstr "{minutes} min"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} min {rest} s"
 
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "{monthlyPrice} par utilisateur/mois en facturation mensuelle, ou {yearlyPrice} en facturation annuelle. Mobile, automatisations, support prioritaire."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "{monthlyPrice} par utilisateur/mois. Mobile, automatisations, support prioritaire."
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Vos automatisations en échec lors de leur dernière exécution : {myFailedCount}"
 
@@ -1734,9 +1724,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Levée d’amorçage de 11,5 M$ menée par Union Square Ventures"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · oublier ce site"
@@ -8452,8 +8439,8 @@ msgstr "Tous les objectifs contribuent au palier suivant. Mesuré sur les 30 der
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Chaque pull request ouverte jusqu'à #{prNumber} rejoint dans l'ordre la file de fusion de {base}. GitHub les fusionne quand leur tour vient et que leurs vérifications passent."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Chaque forfait payant inclut Paradev Mobile, les automatisations et le support prioritaire. Les forfaits avec espaces de travail cloud donnent à votre équipe une réserve commune de Go-heures."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "Chaque forfait payant inclut Paradev Mobile et les automatisations. Les forfaits avec espaces de travail cloud donnent à votre équipe une réserve commune de Go-heures."
 
 msgid "Every publish is a version"
 msgstr "Chaque publication est une version"
@@ -9872,9 +9859,6 @@ msgstr "GitHub déconnecté"
 
 msgid "GitHub installation not found"
 msgstr "Installation GitHub introuvable"
-
-msgid "GitHub integration"
-msgstr "Intégration GitHub"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub fusionne encore. Ceci se mettra à jour une fois terminé."
@@ -16823,9 +16807,6 @@ msgstr "Riveteur caviardé"
 msgid "Redirecting to desktop app..."
 msgstr "Redirection vers l'application de bureau..."
 
-msgid "Redirecting..."
-msgstr "Redirection..."
-
 msgid "Redo"
 msgstr "Rétablir"
 
@@ -22700,9 +22681,6 @@ msgstr "Passer à ce forfait"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Mets à jour une dépendance et corrige ce qui casse…"
-
-msgid "Upgrade to {planName}"
-msgstr "Passer à {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Passer à Pro"

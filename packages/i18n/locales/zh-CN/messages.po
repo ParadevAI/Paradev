@@ -586,10 +586,6 @@ msgstr "{0}，{created}"
 msgid "{0} options"
 msgstr "{0}选项"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "每 GB 小时 {0}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0}个项目"
@@ -1210,12 +1206,6 @@ msgstr "{minutes}分"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} 分 {rest} 秒"
 
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "按月计费每用户每月 {monthlyPrice}，或按年计费 {yearlyPrice}。移动端、自动化、优先支持。"
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "每用户每月 {monthlyPrice}。移动端、自动化、优先支持。"
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "你有{myFailedCount}个自动化上次运行失败"
 
@@ -1734,9 +1724,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "由 Union Square Ventures 领投的 1150 万美元种子轮"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1个cookie · 忘记此站点"
@@ -8452,8 +8439,8 @@ msgstr "所有目标都在为下一档位发力。按最近 30 天计算。"
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "直到 #{prNumber} 的所有打开的拉取请求会按顺序加入 {base} 的合并队列。轮到它们且检查通过时，GitHub 会合并它们。"
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "每个付费套餐都包含 Paradev Mobile、自动化和优先支持。带云端工作区的套餐为团队提供一个共享的 GB 小时额度池。"
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "每个付费套餐都包含 Paradev Mobile 和自动化。带云端工作区的套餐为团队提供一个共享的 GB 小时额度池。"
 
 msgid "Every publish is a version"
 msgstr "每次发布都是一个版本"
@@ -9872,9 +9859,6 @@ msgstr "已断开 GitHub"
 
 msgid "GitHub installation not found"
 msgstr "未找到GitHub安装"
-
-msgid "GitHub integration"
-msgstr "GitHub集成"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub 仍在合并。完成后此处会更新。"
@@ -16823,9 +16807,6 @@ msgstr "隐匿铆工"
 msgid "Redirecting to desktop app..."
 msgstr "正在跳转到桌面应用..."
 
-msgid "Redirecting..."
-msgstr "正在跳转..."
-
 msgid "Redo"
 msgstr "重做"
 
@@ -22700,9 +22681,6 @@ msgstr "升级"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "升级一个依赖，并修好被它弄坏的地方…"
-
-msgid "Upgrade to {planName}"
-msgstr "升级到 {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "升级到 Pro"

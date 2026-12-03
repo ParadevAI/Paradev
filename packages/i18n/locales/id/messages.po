@@ -586,10 +586,6 @@ msgstr "{0} pada {created}"
 msgid "{0} options"
 msgstr "Opsi {0}"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "{0} per GB-jam"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} proyek"
@@ -1210,12 +1206,6 @@ msgstr "{minutes}m"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} mnt {rest} dtk"
 
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "{monthlyPrice} per pengguna/bulan ditagih bulanan, atau {yearlyPrice} ditagih tahunan. Seluler, otomatisasi, dukungan prioritas."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "{monthlyPrice} per pengguna/bulan. Seluler, otomatisasi, dukungan prioritas."
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} otomatisasi Anda gagal pada run terakhirnya"
 
@@ -1734,9 +1724,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Pendanaan awal $11,5 juta yang dipimpin Union Square Ventures"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · lupakan situs ini"
@@ -8452,8 +8439,8 @@ msgstr "Semua sasaran sudah berkontribusi sesuai bobotnya untuk tingkat berikutn
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Setiap pull request terbuka sampai #{prNumber} masuk ke antrean merge untuk {base} secara berurutan. GitHub me-merge-nya saat gilirannya tiba dan check-nya lulus."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Setiap paket berbayar mencakup Paradev Mobile, otomatisasi, dan dukungan prioritas. Paket dengan ruang kerja cloud memberi tim Anda satu kumpulan GB-jam bersama."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "Setiap paket berbayar mencakup Paradev Mobile dan otomatisasi. Paket dengan ruang kerja cloud memberi tim Anda satu kumpulan GB-jam bersama."
 
 msgid "Every publish is a version"
 msgstr "Setiap publikasi adalah satu versi"
@@ -9872,9 +9859,6 @@ msgstr "GitHub terputus"
 
 msgid "GitHub installation not found"
 msgstr "Instalasi GitHub tidak ditemukan"
-
-msgid "GitHub integration"
-msgstr "Integrasi GitHub"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub masih me-merge. Ini akan diperbarui setelah selesai."
@@ -16823,9 +16807,6 @@ msgstr "Tukang Keling Tersensor"
 msgid "Redirecting to desktop app..."
 msgstr "Mengalihkan ke aplikasi desktop..."
 
-msgid "Redirecting..."
-msgstr "Mengalihkan..."
-
 msgid "Redo"
 msgstr "Redo"
 
@@ -22700,9 +22681,6 @@ msgstr "Upgrade"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Upgrade satu dependensi dan perbaiki yang rusak…"
-
-msgid "Upgrade to {planName}"
-msgstr "Tingkatkan ke {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Upgrade ke Pro"

@@ -3,11 +3,15 @@ import { useFormat } from "@superset/i18n/react";
 import {
 	familyForPlan,
 	isPaymentFailingStatus,
+	type PlanFamily,
 	planForInterval,
+	subscriptionIsYearly,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
+import { PlanList } from "@superset/ui/plan-list";
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { HiArrowRight } from "react-icons/hi2";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
@@ -29,7 +33,6 @@ import { CloudUsageCard } from "./components/CloudUsageCard";
 import { CurrentPlanCard } from "./components/CurrentPlanCard";
 import { PaymentFailedBanner } from "./components/PaymentFailedBanner";
 import { RecentInvoices } from "./components/RecentInvoices";
-import { UpgradeCard } from "./components/UpgradeCard";
 
 interface BillingOverviewProps {
 	visibleItems?: SettingItemId[] | null;
@@ -91,16 +94,31 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 		visibleItems,
 	);
 
-	const catalog = usePlanCatalog().data ?? [];
-	const upsellFamily = catalog[0];
+	const catalogQuery = usePlanCatalog();
+	const catalog = catalogQuery.data ?? [];
+	const cancelAt = activePlan?.cancelAt;
+	const currentFamily =
+		plan === "pro"
+			? (familyForPlan(catalog, activePlan?.autumnPlanId)?.family ?? null)
+			: null;
+	const subscribedYearly = activePlan ? subscriptionIsYearly(activePlan) : null;
+	const [manualYearly, setManualYearly] = useState<boolean | null>(null);
+	const isYearly = manualYearly ?? subscribedYearly ?? true;
+	const showPlanList =
+		members !== undefined &&
+		(plan === "free" ||
+			(plan === "pro" &&
+				activePlan?.billingProvider === "autumn" &&
+				!cancelAt)) &&
+		(catalog.length > 0 || catalogQuery.isError);
 
-	const handleUpgrade = async (annual = false) => {
-		if (memberCount === undefined) return;
-		const target = upsellFamily ? planForInterval(upsellFamily, annual) : null;
+	const handleUpgrade = async (family: PlanFamily) => {
+		const target = planForInterval(family, isYearly);
+		if (memberCount === undefined || !target) return;
 		await upgrade({
-			planId: target?.id ?? "",
-			planName: upsellFamily?.name ?? "",
-			annual: target ? target.interval === "year" : annual,
+			planId: target.id,
+			planName: family.name,
+			annual: target.interval === "year",
 			seats: memberCount,
 			source: "billing_overview",
 		});
@@ -156,14 +174,12 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 						<div className="divide-y divide-border">
 							<CurrentPlanCard
 								currentPlan={plan}
-								planName={
-									familyForPlan(catalog, activePlan?.autumnPlanId)?.family.name
-								}
+								planName={currentFamily?.name}
 								onCancel={handleCancel}
 								isCanceling={isCanceling}
 								onRestore={handleRestore}
 								isRestoring={isRestoring}
-								cancelAt={activePlan?.cancelAt}
+								cancelAt={cancelAt}
 								nextPlanName={
 									activePlan?.scheduledPlanId
 										? (familyForPlan(catalog, activePlan.scheduledPlanId)
@@ -174,15 +190,29 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 								periodEnd={activePlan?.periodEnd}
 								status={activePlan?.status}
 							/>
-							{plan === "free" && upsellFamily && (
-								<UpgradeCard
-									family={upsellFamily}
-									onUpgrade={() => handleUpgrade(false)}
-									isUpgrading={isUpgrading || memberCount === undefined}
-								/>
-							)}
 						</div>
 					</div>
+				)}
+				{showOverview && showPlanList && (
+					<PlanList
+						catalog={catalog}
+						onFreePlan={plan === "free"}
+						currentFamily={currentFamily?.family ?? null}
+						subscriptionInterval={
+							subscribedYearly === null
+								? null
+								: subscribedYearly
+									? "year"
+									: "month"
+						}
+						isYearly={isYearly}
+						onYearlyChange={setManualYearly}
+						canChangePlan={isOwner}
+						isBusy={isUpgrading || memberCount === undefined}
+						loadFailed={catalogQuery.isError}
+						onRetry={() => catalogQuery.refetch()}
+						onSelect={handleUpgrade}
+					/>
 				)}
 				{showOverview && (
 					<CloudUsageCard organizationId={activeOrgId} canBuy={isOwner} />

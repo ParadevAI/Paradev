@@ -1,24 +1,29 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
 import { useFormat } from "@superset/i18n/react";
 import {
 	familyForPlan,
-	finiteSeatLimit,
-	gbHourPackPricePerGbHour,
 	offersYearlyDiscount,
 	PLAN_PRICE_CURRENCY,
 	type PlanFamily,
 	planForInterval,
 	seatPricePerMonth,
+	subscriptionIsYearly,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
+import {
+	COMPARISON_SECTIONS,
+	type ComparisonValue,
+	comparisonValue,
+	familyComparisonValues,
+	type PlanColumn,
+} from "@superset/shared/plan-comparison";
 import { Button } from "@superset/ui/button";
 import { Switch } from "@superset/ui/switch";
 import { cn } from "@superset/ui/utils";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { differenceInDays, format } from "date-fns";
+import { format } from "date-fns";
 import { Fragment, useState } from "react";
 import { HiArrowLeft, HiArrowUpRight, HiCheck } from "react-icons/hi2";
 import { env } from "renderer/env.renderer";
@@ -62,28 +67,7 @@ type PlanCardData = {
 	price: PlanCardText | "seat";
 	priceNote?: PlanCardText;
 	billingText: PlanCardText;
-	showBillingToggle?: boolean;
 	actions: Array<PlanCardActionButton & { label: MessageDescriptor }>;
-};
-
-type ComparisonValue = MessageDescriptor | boolean | null;
-
-type ComparisonRow = {
-	label: MessageDescriptor;
-	href?: string;
-	values: [
-		free: ComparisonValue,
-		paid: ComparisonValue,
-		enterprise: ComparisonValue,
-	];
-	cloudGbHours?: boolean;
-	cloudPack?: boolean;
-	memberCap?: boolean;
-};
-
-type ComparisonSection = {
-	title: MessageDescriptor;
-	rows: ComparisonRow[];
 };
 
 const LABEL_COLUMN_WIDTH = 180;
@@ -154,7 +138,6 @@ function paidCard(family: PlanFamily): PlanCardData {
 			: msg({
 					message: "Billed monthly",
 				}),
-		showBillingToggle: yearly,
 		actions: [
 			{
 				label: msg({
@@ -167,206 +150,14 @@ function paidCard(family: PlanFamily): PlanCardData {
 	};
 }
 
-const VALUE_ONE = msg({
-	message: "1",
-});
-const VALUE_UNLIMITED = msg({
-	message: "Unlimited",
-});
-
-const COMPARISON_SECTIONS: ComparisonSection[] = [
-	{
-		title: msg({ message: "Usage" }),
-		rows: [
-			{
-				label: msg({
-					message: "Team members",
-				}),
-				values: [VALUE_ONE, VALUE_UNLIMITED, VALUE_UNLIMITED],
-				memberCap: true,
-			},
-			{
-				label: msg({
-					message: "Workspaces",
-				}),
-				values: [VALUE_UNLIMITED, VALUE_UNLIMITED, VALUE_UNLIMITED],
-			},
-			{
-				label: msg({
-					message: "Projects",
-				}),
-				values: [VALUE_UNLIMITED, VALUE_UNLIMITED, VALUE_UNLIMITED],
-			},
-			{
-				label: msg({
-					message: "Cloud GB-hours per seat each month",
-				}),
-				values: [null, null, msg({ message: "Custom" })],
-				cloudGbHours: true,
-			},
-			{
-				label: msg({
-					message: "Extra GB-hours, bought as needed",
-				}),
-				values: [null, null, msg({ message: "Custom" })],
-				cloudPack: true,
-			},
-		],
-	},
-	{
-		title: msg({
-			message: "Features",
-		}),
-		rows: [
-			{
-				label: msg({
-					message: "Desktop app",
-				}),
-				values: [true, true, true],
-			},
-			{
-				label: msg({
-					message: "Local workspaces",
-				}),
-				values: [true, true, true],
-			},
-			{
-				label: msg({
-					message: "GitHub integration",
-				}),
-				values: [true, true, true],
-			},
-			{
-				label: msg({
-					message: "Remote access",
-				}),
-				values: [null, true, true],
-			},
-			{
-				label: msg({
-					message: "Automations",
-				}),
-				values: [null, true, true],
-			},
-			{
-				label: msg({
-					message: "Mobile app",
-				}),
-				values: [null, true, true],
-				href: COMPANY.MOBILE_INSTALL_URL,
-			},
-			{
-				label: msg({
-					message: "Linear integration",
-				}),
-				values: [null, true, true],
-			},
-			{
-				label: msg({
-					message: "Slack integration",
-				}),
-				values: [null, true, true],
-			},
-			{
-				label: msg({
-					message: "Team collaboration",
-				}),
-				values: [null, true, true],
-			},
-		],
-	},
-	{
-		title: msg({
-			message: "Support",
-		}),
-		rows: [
-			{
-				label: msg({
-					message: "Priority support",
-				}),
-				values: [null, true, true],
-			},
-			{
-				label: msg({
-					message: "Uptime SLA",
-				}),
-				values: [null, null, true],
-			},
-			{
-				label: msg({
-					message: "Custom contracts",
-				}),
-				values: [null, null, true],
-			},
-		],
-	},
-	{
-		title: msg({
-			message: "Security",
-		}),
-		rows: [
-			{
-				label: msg({
-					message: "SSO/SAML",
-				}),
-				values: [null, null, true],
-			},
-			{
-				label: msg({
-					message: "IP restrictions",
-				}),
-				values: [null, null, true],
-			},
-			{
-				label: msg({
-					message: "SCIM provisioning",
-				}),
-				values: [null, null, true],
-			},
-			{
-				label: msg({
-					message: "Audit log",
-				}),
-				values: [null, null, true],
-			},
-		],
-	},
-];
-
-/**
- * Whether the subscription bills yearly, or null when there is nothing to read
- * it from — no subscription yet, or a row predating `billingInterval`, where
- * the period length is the only signal.
- */
-function resolveSubscriptionIsYearly(activePlan: {
-	billingInterval?: string | null;
-	periodStart?: Date | null;
-	periodEnd?: Date | null;
-}): boolean | null {
-	const interval = activePlan.billingInterval;
-	if (interval === "year" || interval === "yearly") return true;
-	if (interval === "month" || interval === "monthly") return false;
-
-	if (activePlan.periodStart && activePlan.periodEnd) {
-		return (
-			differenceInDays(
-				new Date(activePlan.periodEnd),
-				new Date(activePlan.periodStart),
-			) > 60
-		);
-	}
-
-	return null;
-}
-
 function PlansPage() {
 	// Seeded from the subscription, not hardcoded: showing Annual to a monthly
 	// subscriber turned the Pro column's "Current plan" into a live
 	// "Change to Annual" that bills a year up front. A manual toggle wins from
 	// then on, and Annual stays the default for free and enterprise, which have
 	// no interval to read.
-	const { t } = useLingui();
-	const { formatCurrency, formatNumber } = useFormat();
+	const { t, i18n } = useLingui();
+	const { formatCurrency } = useFormat();
 	const catalogQuery = usePlanCatalog();
 	const catalog = catalogQuery.data ?? [];
 	const [manualIsYearly, setManualIsYearly] = useState<boolean | null>(null);
@@ -397,10 +188,8 @@ function PlansPage() {
 			: currentPlan;
 	const planCards = [FREE_CARD, ...catalog.map(paidCard), ENTERPRISE_CARD];
 
-	const subscriptionIsYearly = activePlan
-		? resolveSubscriptionIsYearly(activePlan)
-		: null;
-	const isYearly = manualIsYearly ?? subscriptionIsYearly ?? true;
+	const subscribedYearly = activePlan ? subscriptionIsYearly(activePlan) : null;
+	const isYearly = manualIsYearly ?? subscribedYearly ?? true;
 	const setIsYearly = setManualIsYearly;
 
 	// Explicit, not defaulted: this list is what checkout bills, and it must be
@@ -437,30 +226,18 @@ function PlansPage() {
 		);
 	};
 
-	const comparisonValueFor = (
-		row: ComparisonRow,
-		plan: PlanCardData,
-	): ComparisonValue | string => {
-		const memberCap = finiteSeatLimit(plan.family?.maxSeats);
-		if (row.memberCap && memberCap !== null) return formatNumber(memberCap);
-		if (row.cloudGbHours && plan.family) {
-			const gbHours = plan.family.advertisedGbHoursPerSeat;
-			return gbHours ? formatNumber(gbHours) : null;
-		}
-		if (row.cloudPack && plan.family) {
-			const pack = plan.family.advertisedGbHoursPerSeat
-				? plan.family.pack
-				: null;
-			return pack
-				? t({
-						message: `${formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })} per GB-hour`,
-					})
-				: null;
-		}
-		if (plan.id === FREE_CARD.id) return row.values[0];
-		if (plan.id === ENTERPRISE_CARD.id) return row.values[2];
-		return row.values[1];
-	};
+	const familyValues = new Map(
+		catalog.map((family) => [
+			family.family,
+			familyComparisonValues(family, i18n),
+		]),
+	);
+	const columnFor = (plan: PlanCardData): PlanColumn =>
+		plan.id === FREE_CARD.id
+			? "free"
+			: plan.id === ENTERPRISE_CARD.id
+				? "enterprise"
+				: "paid";
 
 	const handlePlanAction = async (
 		action: PlanCardAction,
@@ -500,7 +277,7 @@ function PlansPage() {
 		});
 	};
 
-	const renderComparisonValue = (value: ComparisonValue | string) => {
+	const renderComparisonValue = (value: ComparisonValue | null) => {
 		if (value === null || value === false) {
 			return (
 				<span className="sr-only">
@@ -533,7 +310,7 @@ function PlansPage() {
 	};
 
 	return (
-		<div className="p-6 max-w-7xl w-full">
+		<div className="mx-auto w-full max-w-7xl p-6">
 			<div className="mb-6 space-y-4">
 				<Button variant="ghost" size="sm" asChild>
 					<Link to="/settings/billing">
@@ -582,6 +359,20 @@ function PlansPage() {
 					>
 						<Trans>Retry</Trans>
 					</Button>
+				</div>
+			)}
+			{catalog.some(offersYearlyDiscount) && (
+				<div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
+					<Switch
+						checked={isYearly}
+						onCheckedChange={setIsYearly}
+						aria-label={t({ message: "Billed yearly" })}
+					/>
+					{isYearly ? (
+						<Trans>Billed yearly</Trans>
+					) : (
+						<Trans>Billed monthly</Trans>
+					)}
 				</div>
 			)}
 			<div className="overflow-x-auto">
@@ -653,8 +444,8 @@ function PlansPage() {
 										// user can act on. Hold at "Current plan" until it lands — and
 										// equally when the row carries no readable interval.
 										const intervalMatches =
-											subscriptionIsYearly === null ||
-											yearlyFor(plan) === subscriptionIsYearly;
+											subscribedYearly === null ||
+											yearlyFor(plan) === subscribedYearly;
 										if (!planResolved || intervalMatches) {
 											planActions = [
 												{
@@ -771,15 +562,6 @@ function PlansPage() {
 												key={plan.id}
 												className="flex items-center gap-2 px-4 py-2.5 text-xs text-muted-foreground"
 											>
-												{plan.showBillingToggle && (
-													<Switch
-														checked={isYearly}
-														onCheckedChange={setIsYearly}
-														aria-label={t({
-															message: "Billed yearly",
-														})}
-													/>
-												)}
 												<span>{i18n._(getValue(plan.billingText))}</span>
 											</div>
 										);
@@ -828,7 +610,7 @@ function PlansPage() {
 						))}
 
 						{COMPARISON_SECTIONS.map((section, sectionIndex) => (
-							<Fragment key={section.title.id}>
+							<Fragment key={section.id}>
 								<div
 									className="pt-6 pb-3 px-2"
 									style={{ gridColumn: "1 / -1" }}
@@ -848,27 +630,23 @@ function PlansPage() {
 										rowIndex === section.rows.length - 1;
 
 									return (
-										<Fragment key={row.label.id}>
+										<Fragment key={row.id}>
 											<div className="flex items-center gap-1.5 px-2 py-2.5 text-xs text-muted-foreground">
-												{row.href ? (
-													<a
-														href={row.href}
-														target="_blank"
-														rel="noopener noreferrer"
-														className="underline underline-offset-4 hover:text-foreground"
-													>
-														{i18n._(row.label)}
-													</a>
-												) : (
-													i18n._(row.label)
-												)}
+												{i18n._(row.label)}
 											</div>
 											{planCards.map((plan) => (
 												<div
-													key={`${row.label.id}-${plan.id}`}
+													key={`${row.id}-${plan.id}`}
 													className="flex items-center justify-start gap-2 px-4 py-2.5"
 												>
-													{renderComparisonValue(comparisonValueFor(row, plan))}
+													{renderComparisonValue(
+														comparisonValue(
+															row,
+															columnFor(plan),
+															plan.family &&
+																familyValues.get(plan.family.family),
+														),
+													)}
 												</div>
 											))}
 											{!isLastRow && (

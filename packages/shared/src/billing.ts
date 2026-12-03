@@ -613,6 +613,29 @@ export function offersYearlyDiscount(family: PlanFamily): boolean {
 	);
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const LONGEST_MONTHLY_PERIOD_DAYS = 60;
+
+/**
+ * Whether a subscription bills yearly, or null with nothing to read it from.
+ * Rows from before `billingInterval` only have their period length.
+ */
+export function subscriptionIsYearly(subscription: {
+	billingInterval?: string | null;
+	periodStart?: Date | string | null;
+	periodEnd?: Date | string | null;
+}): boolean | null {
+	const interval = subscription.billingInterval;
+	if (interval === "year" || interval === "yearly") return true;
+	if (interval === "month" || interval === "monthly") return false;
+	if (!subscription.periodStart || !subscription.periodEnd) return null;
+	const days =
+		(new Date(subscription.periodEnd).getTime() -
+			new Date(subscription.periodStart).getTime()) /
+		DAY_MS;
+	return days > LONGEST_MONTHLY_PERIOD_DAYS;
+}
+
 export function planForInterval(
 	family: PlanFamily,
 	yearly: boolean,
