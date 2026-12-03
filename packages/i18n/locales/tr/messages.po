@@ -1426,6 +1426,9 @@ msgstr "{seatLimit, plural, one {# üyeden {seatsUsed} tanesi} other {# üyeden 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {# koltukla dahil} other {# koltukla dahil}}"
 
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# bekleyen davet} other {# bekleyen davet}}"
+
 msgid "{seconds}s"
 msgstr "{seconds} sn"
 
@@ -6045,6 +6048,9 @@ msgstr "Ortamlar yüklenemedi."
 
 msgid "Could not load image"
 msgstr "Görsel yüklenemedi"
+
+msgid "Could not load members."
+msgstr "Üyeler yüklenemedi."
 
 msgid "Could not load plans."
 msgstr "Planlar yüklenemedi."
@@ -14246,6 +14252,9 @@ msgstr "Şu an çevrimiçi"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Yeni kişileri yalnızca {organizationName} yöneticileri davet edebilir"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Planı yalnızca kuruluş sahibi değiştirebilir."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Planı yalnızca kuruluş sahibi değiştirebilir. Yükseltme için sahibinize başvurun."
 
@@ -20036,7 +20045,7 @@ msgstr "Çalışma alanı başlatılıyor"
 msgid "Starting…"
 msgstr "Başlatılıyor…"
 
-#. placeholder {0}: cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "{0} tarihinde başlar"
 

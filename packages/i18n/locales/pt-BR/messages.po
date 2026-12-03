@@ -1426,6 +1426,9 @@ msgstr "{seatLimit, plural, one {{seatsUsed} de # membro} other {{seatsUsed} de 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Incluído com # assento} other {Incluído com # assentos}}"
 
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# convite pendente} other {# convites pendentes}}"
+
 msgid "{seconds}s"
 msgstr "{seconds} s"
 
@@ -6045,6 +6048,9 @@ msgstr "Não foi possível carregar os ambientes."
 
 msgid "Could not load image"
 msgstr "Não foi possível carregar a imagem"
+
+msgid "Could not load members."
+msgstr "Não foi possível carregar os membros."
 
 msgid "Could not load plans."
 msgstr "Não foi possível carregar os planos."
@@ -14246,6 +14252,9 @@ msgstr "Online agora"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Somente administradores de {organizationName} podem convidar novas pessoas"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Só um proprietário da organização pode mudar o plano."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Só um proprietário da organização pode mudar o plano. Peça ao seu para fazer o upgrade."
 
@@ -20036,7 +20045,7 @@ msgstr "Iniciando a área de trabalho"
 msgid "Starting…"
 msgstr "Iniciando…"
 
-#. placeholder {0}: cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "Começa em {0}"
 

@@ -9,11 +9,11 @@ export {
 export { ENVIRONMENTS_FEATURE_ID, SEATS_FEATURE_ID } from "./autumn/features";
 export {
 	invalidateOrganizationBilling,
+	memberLimitsFromAutumn,
 	organizationBilling,
 	organizationEnvironmentLimitFromAutumn,
 	organizationGatedMachineSizesFromAutumn,
 	organizationPlanFromAutumn,
-	organizationSeatCapsFromAutumn,
 } from "./autumn/plan-state";
 export {
 	syncFromStripeEvent,

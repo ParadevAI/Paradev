@@ -1426,6 +1426,9 @@ msgstr "{seatLimit, plural, one {{seatsUsed} из # участника} few {{se
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Входит в # место} few {Входит в # места} many {Входит в # мест} other {Входит в # места}}"
 
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# ожидающее приглашение} few {# ожидающих приглашения} many {# ожидающих приглашений} other {# ожидающего приглашения}}"
+
 msgid "{seconds}s"
 msgstr "{seconds} с"
 
@@ -6045,6 +6048,9 @@ msgstr "Не удалось загрузить окружения."
 
 msgid "Could not load image"
 msgstr "Не удалось загрузить изображение"
+
+msgid "Could not load members."
+msgstr "Не удалось загрузить участников."
 
 msgid "Could not load plans."
 msgstr "Не удалось загрузить тарифы."
@@ -14246,6 +14252,9 @@ msgstr "Сейчас в сети"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Приглашать новых людей могут только администраторы {organizationName}"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Менять тариф может только владелец организации."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Менять тариф может только владелец организации. Попросите его перейти на Pro."
 
@@ -20036,7 +20045,7 @@ msgstr "Запуск рабочей области"
 msgid "Starting…"
 msgstr "Запуск…"
 
-#. placeholder {0}: cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "Начинается {0}"
 
@@ -24068,7 +24077,7 @@ msgid "Your organization installs this plugin for you. You can disable it, but n
 msgstr "Ваша организация устанавливает этот плагин для вас. Его можно отключить, но нельзя удалить."
 
 msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
-msgstr "Ваша организация переходит на тариф, где максимум участников: {limit}. Чтобы добавить больше, сохраните текущий тариф."
+msgstr "Ваша организация переходит на тариф с ограничением числа участников: {limit}. Чтобы добавить больше, сохраните текущий тариф."
 
 msgid "Your organization reached its environment limit."
 msgstr "Ваша организация достигла лимита окружений."

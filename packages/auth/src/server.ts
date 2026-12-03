@@ -37,7 +37,7 @@ import {
 	organization,
 } from "better-auth/plugins";
 import { jwt } from "better-auth/plugins/jwt";
-import { and, asc, count, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { billingUsesAutumn } from "./autumn";
 import { env } from "./env";
 import { acceptInvitationEndpoint } from "./lib/accept-invitation-endpoint";
@@ -46,8 +46,8 @@ import {
 	autumnBillingDeps,
 	autumnBillingRoutes,
 	handleStripeBillingEvent,
+	memberLimitsFromAutumn,
 	organizationPlanFromAutumn,
-	organizationSeatCapsFromAutumn,
 	seatItem,
 	setAutumnSeats,
 	withAutumnBilling,
@@ -77,6 +77,7 @@ import {
 import { stripeClient, syncCustomerName } from "./stripe";
 import {
 	countBillableSeats,
+	countInvitationsAhead,
 	countMembers,
 	formatPrice,
 	getOrganizationBillingRecipients,
@@ -129,22 +130,25 @@ async function refuseMemberOverLimit(
 	organizationId: string,
 	email: string,
 ): Promise<void> {
-	const paying = billingUsesAutumn
-		? (await organizationPlanFromAutumn(organizationId)) !== "free"
-		: !!(await db.query.subscriptions.findFirst({
-				where: and(
-					eq(subscriptions.referenceId, organizationId),
-					eq(subscriptions.status, "active"),
-				),
-			}));
-
-	if (paying) {
-		if (!billingUsesAutumn) return;
-		const [caps, memberCount] = await Promise.all([
-			organizationSeatCapsFromAutumn(organizationId),
-			countMembers(organizationId),
-		]);
-		assertSeatAvailable(caps, memberCount);
+	if (billingUsesAutumn) {
+		const limits = await memberLimitsFromAutumn(organizationId);
+		if (!limits) return;
+		if (limits.tier !== "free") {
+			const [memberCount, invitationsAhead] = await Promise.all([
+				countMembers(organizationId),
+				countInvitationsAhead(organizationId, email),
+			]);
+			assertSeatAvailable(limits, memberCount + invitationsAhead);
+			return;
+		}
+	} else if (
+		await db.query.subscriptions.findFirst({
+			where: and(
+				eq(subscriptions.referenceId, organizationId),
+				eq(subscriptions.status, "active"),
+			),
+		})
+	) {
 		return;
 	}
 
@@ -599,26 +603,15 @@ export const auth = betterAuth({
 						throw new Error("Cannot invite users with this role");
 					}
 
-					if (
-						billingUsesAutumn &&
-						(await organizationPlanFromAutumn(organizationId)) !== "free"
-					) {
-						const [caps, memberCount, [pending]] = await Promise.all([
-							organizationSeatCapsFromAutumn(organizationId),
+					const limits = billingUsesAutumn
+						? await memberLimitsFromAutumn(organizationId)
+						: null;
+					if (limits && limits.tier !== "free") {
+						const [memberCount, invitationsAhead] = await Promise.all([
 							countMembers(organizationId),
-							db
-								.select({ count: count() })
-								.from(authSchema.invitations)
-								.where(
-									and(
-										eq(authSchema.invitations.organizationId, organizationId),
-										eq(authSchema.invitations.status, "pending"),
-										gt(authSchema.invitations.expiresAt, new Date()),
-										ne(authSchema.invitations.email, data.invitation.email),
-									),
-								),
+							countInvitationsAhead(organizationId, data.invitation.email),
 						]);
-						assertSeatAvailable(caps, memberCount + (pending?.count ?? 0));
+						assertSeatAvailable(limits, memberCount + invitationsAhead);
 					}
 
 					if (!teamId) {

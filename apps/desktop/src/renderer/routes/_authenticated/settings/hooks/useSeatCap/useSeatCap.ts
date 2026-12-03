@@ -41,6 +41,7 @@ export function useSeatCap() {
 		limit,
 		scheduled,
 		used,
+		pending: expiries.length,
 		loaded,
 		atLimit: limit !== null && loaded && used + expiries.length >= limit,
 	};

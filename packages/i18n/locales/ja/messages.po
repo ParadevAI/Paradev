@@ -1426,6 +1426,9 @@ msgstr "{seatLimit, plural, other {# 人中 {seatsUsed} 人のメンバー}}"
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {# シート分に含まれる}}"
 
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {保留中の招待 #件} other {保留中の招待 #件}}"
+
 msgid "{seconds}s"
 msgstr "{seconds}秒"
 
@@ -6045,6 +6048,9 @@ msgstr "環境を読み込めませんでした。"
 
 msgid "Could not load image"
 msgstr "画像を読み込めませんでした"
+
+msgid "Could not load members."
+msgstr "メンバーを読み込めませんでした。"
 
 msgid "Could not load plans."
 msgstr "プランを読み込めませんでした。"
@@ -14246,6 +14252,9 @@ msgstr "現在オンライン"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "新しいユーザーを招待できるのは{organizationName}の管理者のみです"
 
+msgid "Only an organization owner can change the plan."
+msgstr "プランを変更できるのは組織のオーナーのみです。"
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "プランを変更できるのは組織のオーナーのみです。オーナーにアップグレードを依頼してください。"
 
@@ -20036,7 +20045,7 @@ msgstr "ワークスペースを開始中"
 msgid "Starting…"
 msgstr "起動中…"
 
-#. placeholder {0}: cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "{0}開始"
 

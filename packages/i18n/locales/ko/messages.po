@@ -1426,6 +1426,9 @@ msgstr "{seatLimit, plural, other {멤버 #명 중 {seatsUsed}명}}"
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {좌석 #개에 포함}}"
 
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {대기 중인 초대 #개} other {대기 중인 초대 #개}}"
+
 msgid "{seconds}s"
 msgstr "{seconds}초"
 
@@ -6045,6 +6048,9 @@ msgstr "환경을 불러오지 못했습니다."
 
 msgid "Could not load image"
 msgstr "이미지를 불러올 수 없음"
+
+msgid "Could not load members."
+msgstr "멤버를 불러올 수 없습니다."
 
 msgid "Could not load plans."
 msgstr "플랜을 불러올 수 없습니다."
@@ -14246,6 +14252,9 @@ msgstr "현재 접속 중"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "{organizationName} 관리자만 새 사람을 초대할 수 있습니다"
 
+msgid "Only an organization owner can change the plan."
+msgstr "플랜은 조직 소유자만 변경할 수 있습니다."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "플랜은 조직 소유자만 변경할 수 있습니다. 소유자에게 업그레이드를 요청하세요."
 
@@ -20036,7 +20045,7 @@ msgstr "워크스페이스 시작 중"
 msgid "Starting…"
 msgstr "시작하는 중…"
 
-#. placeholder {0}: cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "{0}에 시작"
 

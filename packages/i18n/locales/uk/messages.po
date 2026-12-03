@@ -1420,6 +1420,9 @@ msgstr "{seatLimit, plural, one {{seatsUsed} з # учасника} few {{seatsU
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Входить у # місце} few {Входить у # місця} many {Входить у # місць} other {Входить у # місця}}"
 
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# очікуване запрошення} few {# очікувані запрошення} many {# очікуваних запрошень} other {# очікуваного запрошення}}"
+
 msgid "{seconds}s"
 msgstr "{seconds} с"
 
@@ -6039,6 +6042,9 @@ msgstr "Не вдалося завантажити середовища."
 
 msgid "Could not load image"
 msgstr "Не вдалося завантажити зображення"
+
+msgid "Could not load members."
+msgstr "Не вдалося завантажити учасників."
 
 msgid "Could not load plans."
 msgstr "Не вдалося завантажити тарифи."
@@ -14240,6 +14246,9 @@ msgstr "Зараз онлайн"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Лише адміністратори {organizationName} можуть запрошувати нових людей"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Змінити тариф може лише власник організації."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Змінити тариф може лише власник організації. Попросіть свого власника перейти на вищий тариф."
 
@@ -20030,7 +20039,7 @@ msgstr "Запуск робочого простору"
 msgid "Starting…"
 msgstr "Запуск…"
 
-#. placeholder {0}: cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "Початок: {0}"
 

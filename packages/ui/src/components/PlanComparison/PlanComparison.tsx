@@ -3,7 +3,6 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatDate } from "@superset/i18n/format";
 import { useFormat } from "@superset/i18n/react";
 import {
 	offersYearlyDiscount,
@@ -25,7 +24,7 @@ import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 
-export type PlanCardAction = "current" | "upgrade" | "restore" | "contact";
+export type PlanCardAction = "current" | "upgrade" | "contact";
 
 type PlanCardText =
 	| { monthly: MessageDescriptor; yearly: MessageDescriptor }
@@ -127,9 +126,9 @@ interface PlanComparisonProps {
 	subscribedYearly: boolean | null;
 	isYearly: boolean;
 	onYearlyChange: (yearly: boolean) => void;
-	canChangePlan: boolean;
+	/** Null until membership loads. */
+	canChangePlan: boolean | null;
 	isUpgrading: boolean;
-	isRestoring: boolean;
 	highlightedFamily?: string | null;
 	onAction: (action: PlanCardAction, family: PlanFamily | undefined) => void;
 }
@@ -147,15 +146,14 @@ export function PlanComparison({
 	onYearlyChange,
 	canChangePlan,
 	isUpgrading,
-	isRestoring,
 	highlightedFamily,
 	onAction,
 }: PlanComparisonProps) {
 	const { t, i18n } = useLingui();
-	const { formatCurrency } = useFormat();
+	const { formatCurrency, formatDate } = useFormat();
 	const planCards = [FREE_CARD, ...catalog.map(paidCard), ENTERPRISE_CARD];
 	const isAllowed = ({ action }: { action: PlanCardAction }) =>
-		canChangePlan || action === "current" || action === "contact";
+		canChangePlan === true || action === "current" || action === "contact";
 
 	const cardName = (card: PlanCardData) =>
 		typeof card.name === "string" ? card.name : i18n._(card.name);
@@ -322,21 +320,7 @@ export function PlanComparison({
 												variant: "secondary" as const,
 											},
 										];
-									} else if (isCurrent && cancelAt) {
-										planActions = [
-											{
-												label: isRestoring
-													? t({
-															message: "Restoring...",
-														})
-													: t({
-															message: "Restore plan",
-														}),
-												action: "restore" as const,
-												variant: "default" as const,
-											},
-										];
-									} else if (isCurrent && plan.family) {
+									} else if (isCurrent && plan.family && !cancelAt) {
 										// Before the plan resolves the billing interval is unknown,
 										// so an interval-change action here would be a guess the
 										// user can act on. Hold at "Current plan" until it lands — and
@@ -387,7 +371,7 @@ export function PlanComparison({
 										planActions = [
 											{
 												label: t({
-													message: `Starts ${cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""}`,
+													message: `Starts ${formatDate(new Date(cancelAt), { dateStyle: "long" })}`,
 												}),
 												action: "current" as const,
 												variant: "outline" as const,
@@ -535,12 +519,16 @@ export function PlanComparison({
 					</div>
 				</div>
 			</div>
-			{!canChangePlan && (
+			{canChangePlan === false && (
 				<p className="mt-3 text-sm text-muted-foreground">
-					<Trans>
-						Only an organization owner can change the plan. Ask yours to
-						upgrade.
-					</Trans>
+					{currentPlan === "free" ? (
+						<Trans>
+							Only an organization owner can change the plan. Ask yours to
+							upgrade.
+						</Trans>
+					) : (
+						<Trans>Only an organization owner can change the plan.</Trans>
+					)}
 				</p>
 			)}
 		</div>

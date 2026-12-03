@@ -1426,6 +1426,9 @@ msgstr "{seatLimit, plural, one {{seatsUsed} van # lid} other {{seatsUsed} van #
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Inbegrepen bij # plek} other {Inbegrepen bij # plekken}}"
 
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# openstaande uitnodiging} other {# openstaande uitnodigingen}}"
+
 msgid "{seconds}s"
 msgstr "{seconds} s"
 
@@ -6045,6 +6048,9 @@ msgstr "Kon omgevingen niet laden."
 
 msgid "Could not load image"
 msgstr "Afbeelding kon niet worden geladen"
+
+msgid "Could not load members."
+msgstr "Leden konden niet worden geladen."
 
 msgid "Could not load plans."
 msgstr "Abonnementen konden niet worden geladen."
@@ -14246,6 +14252,9 @@ msgstr "Nu online"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Alleen beheerders van {organizationName} kunnen nieuwe personen uitnodigen"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Alleen een eigenaar van de organisatie kan het plan wijzigen."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Alleen een eigenaar van de organisatie kan het plan wijzigen. Vraag de jouwe om te upgraden."
 
@@ -20036,7 +20045,7 @@ msgstr "Werkruimte starten"
 msgid "Starting…"
 msgstr "Starten…"
 
-#. placeholder {0}: cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "Start {0}"
 

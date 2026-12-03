@@ -1426,6 +1426,9 @@ msgstr "{seatLimit, plural, other {{seatsUsed}/# thành viên}}"
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {Gồm trong # chỗ}}"
 
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# lời mời đang chờ} other {# lời mời đang chờ}}"
+
 msgid "{seconds}s"
 msgstr "{seconds} giây"
 
@@ -6045,6 +6048,9 @@ msgstr "Không thể tải environments."
 
 msgid "Could not load image"
 msgstr "Không thể tải ảnh"
+
+msgid "Could not load members."
+msgstr "Không thể tải danh sách thành viên."
 
 msgid "Could not load plans."
 msgstr "Không thể tải các gói."
@@ -14246,6 +14252,9 @@ msgstr "Đang trực tuyến"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Chỉ quản trị viên của {organizationName} mới có thể mời người mới"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Chỉ chủ sở hữu tổ chức mới đổi được gói."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Chỉ chủ sở hữu tổ chức mới đổi được gói. Hãy nhờ chủ sở hữu nâng cấp."
 
@@ -20036,7 +20045,7 @@ msgstr "Đang khởi động workspace"
 msgid "Starting…"
 msgstr "Đang khởi động…"
 
-#. placeholder {0}: cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "Bắt đầu {0}"
 

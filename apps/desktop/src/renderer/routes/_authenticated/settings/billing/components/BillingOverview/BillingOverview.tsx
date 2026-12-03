@@ -8,6 +8,7 @@ import {
 	subscriptionIsYearly,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
+import { Button } from "@superset/ui/button";
 import {
 	type PlanCardAction,
 	PlanComparison,
@@ -59,9 +60,10 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	// it would grant or withhold owner-only billing actions based on whatever
 	// org another window happens to be showing. This member list is scoped
 	// server-side by the organization header this window sends.
-	const { data: members } = cloudTrpc.organization.listMembers.useQuery({
+	const membersQuery = cloudTrpc.organization.listMembers.useQuery({
 		includeDeactivated: false,
 	});
+	const members = membersQuery.data;
 	const currentUserId = session?.user?.id;
 	const currentMember = members?.find((m) => m.userId === currentUserId);
 	const isOwner = currentMember?.role === "owner";
@@ -103,11 +105,15 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 			? (familyForPlan(catalog, activePlan?.autumnPlanId)?.family ?? null)
 			: null;
 	const subscribedYearly = activePlan ? subscriptionIsYearly(activePlan) : null;
-	const [manualYearly, setManualYearly] = useState<boolean | null>(null);
+	const [yearlyChoice, setYearlyChoice] = useState<{
+		organizationId: string | null;
+		yearly: boolean;
+	} | null>(null);
+	const manualYearly =
+		yearlyChoice?.organizationId === activeOrgId ? yearlyChoice.yearly : null;
 	const isYearly = manualYearly ?? subscribedYearly ?? true;
 	const showPlans =
 		showPlansItem &&
-		members !== undefined &&
 		plan !== "enterprise" &&
 		(catalog.length > 0 || catalogQuery.isError);
 
@@ -120,7 +126,6 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 			openUrl.mutate(COMPANY.MAIL_TO);
 			return;
 		}
-		if (action === "restore") return handleRestore();
 		if (action !== "upgrade" || !family || memberCount === undefined) return;
 		const target = planForInterval(family, isYearly);
 		if (!target) return;
@@ -192,6 +197,18 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 						<h3 className="text-sm font-medium mb-2">
 							<Trans>Plans</Trans>
 						</h3>
+						{membersQuery.isError && (
+							<div className="mb-4 flex items-center gap-3 text-sm text-muted-foreground">
+								<Trans>Could not load members.</Trans>
+								<Button
+									size="sm"
+									variant="outline"
+									onClick={() => membersQuery.refetch()}
+								>
+									<Trans>Retry</Trans>
+								</Button>
+							</div>
+						)}
 						<PlanComparison
 							catalog={catalog}
 							loadFailed={catalogQuery.isError}
@@ -204,10 +221,11 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 							cancelAt={cancelAt}
 							subscribedYearly={subscribedYearly}
 							isYearly={isYearly}
-							onYearlyChange={setManualYearly}
-							canChangePlan={isOwner}
+							onYearlyChange={(yearly) =>
+								setYearlyChoice({ organizationId: activeOrgId, yearly })
+							}
+							canChangePlan={members === undefined ? null : isOwner}
 							isUpgrading={isUpgrading}
-							isRestoring={isRestoring}
 							onAction={handlePlanAction}
 						/>
 					</div>

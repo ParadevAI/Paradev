@@ -1426,6 +1426,9 @@ msgstr "{seatLimit, plural, one {{seatsUsed} z # člena} few {{seatsUsed} z # č
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Zahrnuto s # místem} few {Zahrnuto se # místy} many {Zahrnuto s # místa} other {Zahrnuto s # místy}}"
 
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# čekající pozvánka} few {# čekající pozvánky} many {# čekající pozvánky} other {# čekajících pozvánek}}"
+
 msgid "{seconds}s"
 msgstr "{seconds} s"
 
@@ -6045,6 +6048,9 @@ msgstr "Nepodařilo se načíst prostředí."
 
 msgid "Could not load image"
 msgstr "Obrázek se nepodařilo načíst"
+
+msgid "Could not load members."
+msgstr "Členy se nepodařilo načíst."
 
 msgid "Could not load plans."
 msgstr "Plány se nepodařilo načíst."
@@ -14246,6 +14252,9 @@ msgstr "Právě online"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Nové lidi mohou zvát jen správci {organizationName}"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Tarif může změnit jen vlastník organizace."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Tarif může změnit jen vlastník organizace. Požádejte ho o přechod na Pro."
 
@@ -20036,7 +20045,7 @@ msgstr "Spouštím pracovní prostor"
 msgid "Starting…"
 msgstr "Spouštím…"
 
-#. placeholder {0}: cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "Začíná {0}"
 

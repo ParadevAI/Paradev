@@ -1426,6 +1426,9 @@ msgstr "{seatLimit, plural, other {已有 {seatsUsed}/# 位成員}}"
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {# 個席位包含}}"
 
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {#個待處理邀請} other {#個待處理邀請}}"
+
 msgid "{seconds}s"
 msgstr "{seconds} 秒"
 
@@ -6045,6 +6048,9 @@ msgstr "無法載入環境。"
 
 msgid "Could not load image"
 msgstr "無法載入圖片"
+
+msgid "Could not load members."
+msgstr "無法載入成員。"
 
 msgid "Could not load plans."
 msgstr "無法載入方案。"
@@ -14246,6 +14252,9 @@ msgstr "目前線上"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "只有 {organizationName} 的管理員可以邀請新成員"
 
+msgid "Only an organization owner can change the plan."
+msgstr "只有組織擁有者才能變更方案。"
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "只有組織擁有者才能變更方案，請聯絡擁有者升級。"
 
@@ -20036,7 +20045,7 @@ msgstr "正在啟動工作區"
 msgid "Starting…"
 msgstr "正在啟動…"
 
-#. placeholder {0}: cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "{0}開始"
 

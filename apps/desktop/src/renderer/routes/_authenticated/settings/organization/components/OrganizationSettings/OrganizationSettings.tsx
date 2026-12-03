@@ -180,6 +180,7 @@ export function OrganizationSettings({
 	const {
 		limit: seatLimit,
 		used: seatsUsed,
+		pending: seatsPending,
 		loaded: seatsLoaded,
 	} = useSeatCap();
 
@@ -645,6 +646,16 @@ export function OrganizationSettings({
 														one={`${seatsUsed} of # member`}
 														other={`${seatsUsed} of # members`}
 													/>
+													{seatsPending > 0 && (
+														<>
+															{" · "}
+															<Plural
+																value={seatsPending}
+																one="# invitation pending"
+																other="# invitations pending"
+															/>
+														</>
+													)}
 												</span>
 											)}
 										</div>

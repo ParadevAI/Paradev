@@ -32,7 +32,8 @@ interface PlanListProps {
 	isYearly: boolean;
 	onYearlyChange: (yearly: boolean) => void;
 	highlightedFamily?: string | null;
-	canChangePlan: boolean;
+	/** Null until membership loads. */
+	canChangePlan: boolean | null;
 	isBusy: boolean;
 	loadFailed: boolean;
 	onRetry: () => void;
@@ -109,126 +110,134 @@ export function PlanList({
 					)}
 				</div>
 			)}
-			{catalog.length > 0 && (
-				<div className="divide-y rounded-md border">
-					{catalog.map((family) => {
-						const price = formatCurrency(
-							seatPricePerMonth(family, isYearly),
-							PLAN_PRICE_CURRENCY,
-							{ minimumFractionDigits: 0 },
-						);
-						const gbHours = family.advertisedGbHoursPerSeat
-							? formatNumber(family.advertisedGbHoursPerSeat)
-							: null;
-						const memberCap = finiteSeatLimit(family.maxSeats);
-						const isCurrentFamily = family.family === currentFamily;
-						const isCurrent =
-							isCurrentFamily &&
-							(subscriptionInterval === null ||
-								planForInterval(family, isYearly)?.interval ===
-									subscriptionInterval);
-						const changesInterval = isCurrentFamily && !isCurrent;
-						return (
-							<div
-								key={family.family}
-								className={cn(
-									"flex items-center justify-between gap-4 p-4",
-									family.family === highlightedFamily &&
-										!isCurrent &&
-										"bg-accent/60 ring-2 ring-inset ring-primary",
-								)}
-							>
-								<div className="min-w-0">
-									<div className="text-sm font-medium">{family.name}</div>
-									<div className="mt-1 text-sm text-muted-foreground">
-										{gbHours ? (
-											<Trans>
-												{price} per user/month, {gbHours} cloud GB-hours per
-												seat each month
-											</Trans>
-										) : (
-											<Trans>{price} per user/month</Trans>
-										)}
-									</div>
-									{memberCap !== null && (
-										<div className="text-sm text-muted-foreground">
-											{i18n._({
-												...MEMBERS_UP_TO,
-												values: { count: memberCap },
-											})}
-										</div>
+			<div className="divide-y rounded-md border">
+				{catalog.map((family) => {
+					const price = formatCurrency(
+						seatPricePerMonth(family, isYearly),
+						PLAN_PRICE_CURRENCY,
+						{ minimumFractionDigits: 0 },
+					);
+					const gbHours = family.advertisedGbHoursPerSeat
+						? formatNumber(family.advertisedGbHoursPerSeat)
+						: null;
+					const memberCap = finiteSeatLimit(family.maxSeats);
+					const isCurrentFamily = family.family === currentFamily;
+					const isCurrent =
+						isCurrentFamily &&
+						(subscriptionInterval === null ||
+							planForInterval(family, isYearly)?.interval ===
+								subscriptionInterval);
+					const changesInterval = isCurrentFamily && !isCurrent;
+					return (
+						<div
+							key={family.family}
+							className={cn(
+								"flex items-center justify-between gap-4 p-4",
+								family.family === highlightedFamily &&
+									!isCurrent &&
+									"bg-accent/60 ring-2 ring-inset ring-primary",
+							)}
+						>
+							<div className="min-w-0">
+								<div className="text-sm font-medium">{family.name}</div>
+								<div className="mt-1 text-sm text-muted-foreground">
+									{gbHours ? (
+										<Trans>
+											{price} per user/month, {gbHours} cloud GB-hours per seat
+											each month
+										</Trans>
+									) : (
+										<Trans>{price} per user/month</Trans>
 									)}
 								</div>
-								{canChangePlan && (
-									<Button
-										size="sm"
-										className="min-w-32 shrink-0"
-										variant={
-											isCurrent
-												? "secondary"
-												: onFreePlan || changesInterval
-													? "default"
-													: "outline"
-										}
-										disabled={isCurrent || isBusy}
-										onClick={() => onSelect(family)}
-									>
-										{isCurrent ? (
-											<Trans>Current plan</Trans>
-										) : changesInterval ? (
-											isYearly ? (
-												<Trans>Change to Annual</Trans>
-											) : (
-												<Trans>Change to Monthly</Trans>
-											)
-										) : onFreePlan ? (
-											<Trans>Upgrade</Trans>
-										) : (
-											<Trans>Switch plan</Trans>
-										)}
-									</Button>
+								{memberCap !== null ? (
+									<div className="text-sm text-muted-foreground">
+										{i18n._({
+											...MEMBERS_UP_TO,
+											values: { count: memberCap },
+										})}
+									</div>
+								) : (
+									family.maxSeats !== null && (
+										<div className="text-sm text-muted-foreground">
+											<Trans>Unlimited members</Trans>
+										</div>
+									)
 								)}
 							</div>
-						);
-					})}
-					<div className="flex items-center justify-between gap-4 p-4">
-						<div className="min-w-0">
-							<div className="text-sm font-medium">
-								<Trans>Enterprise</Trans>
-							</div>
-							<div className="mt-1 text-sm text-muted-foreground">
-								<Trans>Custom pricing</Trans>
-							</div>
-							<div className="text-sm text-muted-foreground">
-								<Trans>SAML SSO & SCIM provisioning</Trans>
-							</div>
+							{canChangePlan === true && (
+								<Button
+									size="sm"
+									className="min-w-32 shrink-0"
+									variant={
+										isCurrent
+											? "secondary"
+											: onFreePlan || changesInterval
+												? "default"
+												: "outline"
+									}
+									disabled={isCurrent || isBusy}
+									onClick={() => onSelect(family)}
+								>
+									{isCurrent ? (
+										<Trans>Current plan</Trans>
+									) : changesInterval ? (
+										isYearly ? (
+											<Trans>Change to Annual</Trans>
+										) : (
+											<Trans>Change to Monthly</Trans>
+										)
+									) : onFreePlan ? (
+										<Trans>Upgrade</Trans>
+									) : (
+										<Trans>Switch plan</Trans>
+									)}
+								</Button>
+							)}
 						</div>
-						<Button
-							asChild
-							size="sm"
-							variant="outline"
-							className="min-w-32 shrink-0"
-						>
-							<a
-								href={COMPANY.MAIL_TO}
-								onClick={() =>
-									posthog.capture("enterprise_trial_requested", {
-										source: "billing_plans",
-									})
-								}
-							>
-								<Trans>Contact sales</Trans>
-							</a>
-						</Button>
+					);
+				})}
+				<div className="flex items-center justify-between gap-4 p-4">
+					<div className="min-w-0">
+						<div className="text-sm font-medium">
+							<Trans>Enterprise</Trans>
+						</div>
+						<div className="mt-1 text-sm text-muted-foreground">
+							<Trans>Custom pricing</Trans>
+						</div>
+						<div className="text-sm text-muted-foreground">
+							<Trans>SAML SSO & SCIM provisioning</Trans>
+						</div>
 					</div>
+					<Button
+						asChild
+						size="sm"
+						variant="outline"
+						className="min-w-32 shrink-0"
+					>
+						<a
+							href={COMPANY.MAIL_TO}
+							onClick={() =>
+								posthog.capture("enterprise_trial_requested", {
+									source: "billing_plans",
+								})
+							}
+						>
+							<Trans>Contact sales</Trans>
+						</a>
+					</Button>
 				</div>
-			)}
-			{!canChangePlan && (
+			</div>
+			{canChangePlan === false && (
 				<p className="text-sm text-muted-foreground">
-					<Trans>
-						Only an organization owner can change the plan. Ask yours to
-						upgrade.
-					</Trans>
+					{onFreePlan ? (
+						<Trans>
+							Only an organization owner can change the plan. Ask yours to
+							upgrade.
+						</Trans>
+					) : (
+						<Trans>Only an organization owner can change the plan.</Trans>
+					)}
 				</p>
 			)}
 		</div>

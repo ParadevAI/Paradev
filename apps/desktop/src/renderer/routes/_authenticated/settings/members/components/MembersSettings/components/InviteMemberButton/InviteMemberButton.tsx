@@ -3,11 +3,13 @@ import { Button } from "@superset/ui/button";
 import { Link } from "@tanstack/react-router";
 import { HiOutlinePlus } from "react-icons/hi2";
 import { useInviteMember } from "renderer/routes/_authenticated/hooks/useInviteMember";
+import { useSetSettingsSearchQuery } from "renderer/stores/settings-state";
 import { useSeatCap } from "../../../../../hooks/useSeatCap";
 
 export function InviteMemberButton() {
 	const invite = useInviteMember();
 	const { limit, scheduled, atLimit } = useSeatCap();
+	const setSearchQuery = useSetSettingsSearchQuery();
 
 	if (!invite) {
 		return null;
@@ -32,6 +34,7 @@ export function InviteMemberButton() {
 					)}{" "}
 					<Link
 						to="/settings/billing"
+						onClick={() => setSearchQuery("")}
 						className="font-medium text-foreground underline underline-offset-4"
 					>
 						{scheduled ? (

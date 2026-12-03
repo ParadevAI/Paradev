@@ -76,9 +76,10 @@ export function BillingSettings({
 	const { data: organizations } = useQuery(
 		trpc.user.myOrganizations.queryOptions(),
 	);
-	const { data: members } = useQuery(
+	const membersQuery = useQuery(
 		trpc.organization.listMembers.queryOptions({ includeDeactivated: false }),
 	);
+	const members = membersQuery.data;
 	const { data: activePlan } = useQuery(trpc.billing.activePlan.queryOptions());
 	const subscribedYearly = activePlan ? subscriptionIsYearly(activePlan) : null;
 	const isYearly = manualYearly ?? subscribedYearly ?? true;
@@ -167,7 +168,6 @@ export function BillingSettings({
 			window.location.assign(COMPANY.MAIL_TO);
 			return;
 		}
-		if (action === "restore") return handleRestore();
 		if (action === "upgrade" && family) await handleUpgrade(family);
 	};
 
@@ -296,10 +296,21 @@ export function BillingSettings({
 				showUsageLink={cloudUsageEnabled}
 			/>
 
-			{members !== undefined &&
-				(plan === "free" || (plan === "pro" && usesAutumn && !cancelAt)) &&
+			{(plan === "free" || (plan === "pro" && usesAutumn && !cancelAt)) &&
 				(catalog.length > 0 || catalogQuery.isError) && (
 					<div className="@container border-t pt-6">
+						{membersQuery.isError && (
+							<div className="mb-4 flex items-center gap-3 text-sm text-muted-foreground">
+								<Trans>Could not load members.</Trans>
+								<Button
+									size="sm"
+									variant="outline"
+									onClick={() => membersQuery.refetch()}
+								>
+									<Trans>Retry</Trans>
+								</Button>
+							</div>
+						)}
 						<div className="hidden @min-[820px]:block">
 							<h3 className="mb-2 text-sm font-medium">
 								<Trans>Plans</Trans>
@@ -317,9 +328,8 @@ export function BillingSettings({
 								subscribedYearly={subscribedYearly}
 								isYearly={isYearly}
 								onYearlyChange={setIsYearly}
-								canChangePlan={isOwner}
+								canChangePlan={members === undefined ? null : isOwner}
 								isUpgrading={isUpgrading}
-								isRestoring={isRestoring}
 								highlightedFamily={selectedPlan}
 								onAction={handlePlanAction}
 							/>
@@ -333,7 +343,7 @@ export function BillingSettings({
 								isYearly={isYearly}
 								onYearlyChange={setIsYearly}
 								highlightedFamily={selectedPlan}
-								canChangePlan={isOwner}
+								canChangePlan={members === undefined ? null : isOwner}
 								isBusy={isUpgrading || memberCount === undefined}
 								loadFailed={catalogQuery.isError}
 								onRetry={() => catalogQuery.refetch()}

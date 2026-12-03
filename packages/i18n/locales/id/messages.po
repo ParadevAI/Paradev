@@ -1426,6 +1426,9 @@ msgstr "{seatLimit, plural, other {{seatsUsed} dari # anggota}}"
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {Termasuk dengan # kursi}}"
 
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# undangan tertunda} other {# undangan tertunda}}"
+
 msgid "{seconds}s"
 msgstr "{seconds} dtk"
 
@@ -6045,6 +6048,9 @@ msgstr "Tidak dapat memuat environment."
 
 msgid "Could not load image"
 msgstr "Gambar tidak dapat dimuat"
+
+msgid "Could not load members."
+msgstr "Tidak dapat memuat anggota."
 
 msgid "Could not load plans."
 msgstr "Tidak dapat memuat paket."
@@ -14246,6 +14252,9 @@ msgstr "Online Sekarang"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Hanya admin {organizationName} yang dapat mengundang orang baru"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Hanya pemilik organisasi yang bisa mengubah paket."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Hanya pemilik organisasi yang bisa mengubah paket. Minta pemilik Anda untuk upgrade."
 
@@ -20036,7 +20045,7 @@ msgstr "Memulai workspace"
 msgid "Starting…"
 msgstr "Memulai…"
 
-#. placeholder {0}: cancelAt ? formatDate(new Date(cancelAt), { dateStyle: "long" }) : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "Mulai {0}"
 
