@@ -50,6 +50,11 @@ import {
 	type SandboxFile,
 } from "./credentials";
 import { isProductionDeployment } from "./environment-build/deployment";
+import {
+	IN_OVERLAY,
+	SEAL_TEMPLATE_SCRIPT,
+	TEMPLATE_LAYOUT_SCRIPT,
+} from "./template-drive";
 
 export const HOST_SERVICE_PORT = SANDBOX_PORTS.hostService;
 /**
@@ -1087,6 +1092,7 @@ export async function createBuildBox(args: {
 	networkPolicy: NetworkPolicy;
 	organizationId: string;
 	sessionTimeoutMs: number;
+	templateDrive?: string;
 }): Promise<void> {
 	const config = {
 		...credentials(),
@@ -1094,7 +1100,7 @@ export async function createBuildBox(args: {
 		timeout: args.sessionTimeoutMs,
 		env: {},
 		networkPolicy: args.networkPolicy,
-		persistent: true,
+		persistent: !args.templateDrive,
 		snapshotExpiration: 0,
 		keepLastSnapshots: { count: 1 },
 		tags: { kind: "environment", org: args.organizationId },
@@ -1105,10 +1111,16 @@ export async function createBuildBox(args: {
 		await Sandbox.fork({ ...config, sourceSandbox: args.source.golden });
 		return;
 	}
+	if (args.templateDrive) {
+		await ensureWorkspaceDrive(args.templateDrive, args.source.region);
+	}
 	await Sandbox.create({
 		...config,
 		image: SANDBOX_IMAGE_NAME,
 		region: args.source.region as SandboxRegion,
+		...(args.templateDrive
+			? { mounts: workspaceDriveMount(args.templateDrive) }
+			: {}),
 	});
 }
 
@@ -1129,6 +1141,7 @@ export async function startBuildCommand(args: {
 	env: Record<string, string>;
 	cwd?: string;
 	timeoutSeconds: number;
+	inOverlay?: boolean;
 }): Promise<void> {
 	const sandbox = await Sandbox.get({
 		...credentials(),
@@ -1141,12 +1154,16 @@ export async function startBuildCommand(args: {
 			"-c",
 			detachedCommandScript({
 				dir: buildCommandDir(args.key),
-				script: args.script,
+				script:
+					args.inOverlay && args.cwd
+						? `cd ${JSON.stringify(args.cwd)}\n${args.script}`
+						: args.script,
 				timeoutSeconds: args.timeoutSeconds,
+				...(args.inOverlay ? { runAs: IN_OVERLAY } : {}),
 			}),
 		],
 		env: args.env,
-		...(args.cwd ? { cwd: args.cwd } : {}),
+		...(args.cwd && !args.inOverlay ? { cwd: args.cwd } : {}),
 		detached: true,
 	});
 }
@@ -1199,6 +1216,30 @@ export async function stopBuildBox(name: string): Promise<void> {
 		sudo: true,
 	});
 	await sandbox.stop();
+}
+
+async function runAsRoot(name: string, script: string): Promise<string> {
+	const sandbox = await Sandbox.get({ ...credentials(), name, resume: false });
+	const run = await sandbox.runCommand({
+		cmd: "bash",
+		args: ["-c", script],
+		sudo: true,
+	});
+	if (run.exitCode !== 0) {
+		throw new Error(
+			`${name} exited ${run.exitCode}: ${(await run.stderr()).slice(-500)}`,
+		);
+	}
+	return run.stdout();
+}
+
+export async function enterTemplateLayout(name: string): Promise<void> {
+	await runAsRoot(name, TEMPLATE_LAYOUT_SCRIPT);
+}
+
+/** The sign-ins and keys left on the template drive, one per line; empty when it is clean. */
+export async function sealTemplate(name: string): Promise<string> {
+	return (await runAsRoot(name, SEAL_TEMPLATE_SCRIPT)).trim();
 }
 
 /** True once forks of the box start from the snapshot its stop took. */
@@ -1425,8 +1466,11 @@ function deleteAllowed(what: string, madeByCaller: boolean): boolean {
 }
 
 /** Throws while a box holds it; a drive already gone is the state we wanted. False when refused. */
-export async function deleteDrive(name: string): Promise<boolean> {
-	if (!deleteAllowed(`drive ${name}`, false)) return false;
+export async function deleteDrive(
+	name: string,
+	{ madeByCaller = false }: { madeByCaller?: boolean } = {},
+): Promise<boolean> {
+	if (!deleteAllowed(`drive ${name}`, madeByCaller)) return false;
 	const drive = await Drive.get({ ...credentials(), name }).catch((error) => {
 		if (isNotFound(error)) return null;
 		throw error;

@@ -58,6 +58,8 @@ export const SANDBOX_PATHS = {
 	driveDocker: "/mnt/superset-drive/docker",
 	/** On an overlay root, the directories of the box's own disk shared read-only into the overlay. */
 	overlayShared: ["/etc/superset", "/etc/codex"],
+	/** The upper's own filesystem, loop-mounted from `upper.img` on the drive. */
+	overlayUpperFs: "/var/lib/superset-overlay/upper",
 	overlayRootCommand: "/usr/local/bin/superset-overlay-root",
 } as const;
 
@@ -81,6 +83,18 @@ export function sandboxWorkspaceDrive(providerSandboxId: string): string {
 }
 
 export const SANDBOX_WORKSPACE_DRIVE_PATTERN = /^drive-ws-[0-9a-z]+$/;
+
+/** What an environment build leaves for new workspaces to fork, one per build. */
+export function sandboxTemplateDrive(
+	environmentId: string,
+	buildId: string,
+	region: string,
+): string {
+	return `tpl-${environmentId.slice(0, 8)}-${buildId.slice(0, 8)}-${region}`;
+}
+
+export const SANDBOX_TEMPLATE_DRIVE_PATTERN =
+	/^tpl-[0-9a-f]{8}-[0-9a-f]{8}-[a-z]+[0-9]+$/;
 
 /** Every port a workspace publishes, and the loopback ones behind them. */
 export const SANDBOX_PORTS = {
@@ -289,6 +303,7 @@ export function renderContractShell(): string {
 		SUPERSET_DOCKER_DIR: SANDBOX_PATHS.docker,
 		SUPERSET_OVERLAY_SHARED_DIRS: SANDBOX_PATHS.overlayShared.join(" "),
 		SUPERSET_OVERLAY_ROOT_COMMAND: SANDBOX_PATHS.overlayRootCommand,
+		SUPERSET_OVERLAY_UPPER_FS: SANDBOX_PATHS.overlayUpperFs,
 		SUPERSET_HOST_SERVICE_PORT: SANDBOX_PORTS.hostService,
 		SUPERSET_DESKTOP_PORT: SANDBOX_PORTS.desktop,
 		SUPERSET_VNC_PORT: SANDBOX_PORTS.vnc,

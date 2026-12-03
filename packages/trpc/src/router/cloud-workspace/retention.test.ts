@@ -274,6 +274,19 @@ describe("the cleanup job", () => {
 		expect(done).toEqual(["drive-ws-orphan"]);
 	});
 
+	test("drives: a template drive a build names is kept, and an unnamed one goes once it is 1 h old", async () => {
+		const { deps, done } = fakeDeps({
+			listDrives: async () => [
+				drive("tpl-0000000e-0000000b-iad1"),
+				drive("tpl-0000000e-0000000c-iad1", NOW - 30 * 60 * 1000),
+				drive("tpl-0000000e-0000000d-iad1", NOW - 2 * 60 * 60 * 1000),
+			],
+			namedDrives: async () => new Set(["tpl-0000000e-0000000b-iad1"]),
+		});
+		expect((await counts(deps)).drives).toEqual({ kept: 2, published: 1 });
+		expect(done).toEqual(["tpl-0000000e-0000000d-iad1"]);
+	});
+
 	test("drives: a drive that is not an agents drive is not this job's, however old", async () => {
 		const { deps, done } = fakeDeps({
 			listDrives: async () => [drive("drive-workspace-old")],

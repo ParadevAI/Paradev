@@ -13,7 +13,7 @@ set -euo pipefail
 DRIVE="$SUPERSET_WORKSPACE_DRIVE_DIR"
 STATE=/var/lib/superset-overlay
 IMAGE="${DRIVE}/upper.img"
-UPPER_FS="${STATE}/upper"
+UPPER_FS="$SUPERSET_OVERLAY_UPPER_FS"
 LOWER="${STATE}/lower"
 MERGED="${STATE}/root"
 # Kernel 6.18 hands out mount namespace ids out of order, so binding a

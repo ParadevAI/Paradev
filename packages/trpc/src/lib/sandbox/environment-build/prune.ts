@@ -1,6 +1,12 @@
-import { deleteSandbox } from "../vercel";
+import { deleteDrive, deleteSandbox } from "../vercel";
+import { KEPT_GOLDENS } from "./limits";
 import { goldensToDelete } from "./policy";
-import { markGoldenDeleted, undeletedGoldens } from "./store";
+import {
+	markGoldenDeleted,
+	markTemplateDeleted,
+	undeletedGoldens,
+	undeletedTemplates,
+} from "./store";
 
 /** Deletes the goldens the environment no longer keeps for restore. */
 export async function pruneGoldens(environment: {
@@ -19,6 +25,23 @@ export async function pruneGoldens(environment: {
 		} catch (error) {
 			console.error(
 				`[environment-build] could not delete old golden ${golden.goldenRef} of ${environment.id}`,
+				error,
+			);
+		}
+	}
+}
+
+/** Deletes the template drives past the newest `KEPT_GOLDENS`; a fork does not need its template. */
+export async function pruneTemplates(environmentId: string): Promise<void> {
+	const stale = (await undeletedTemplates(environmentId)).slice(KEPT_GOLDENS);
+	for (const template of stale) {
+		try {
+			if (await deleteDrive(template.templateDrive)) {
+				await markTemplateDeleted(template.id);
+			}
+		} catch (error) {
+			console.error(
+				`[environment-build] could not delete old template ${template.templateDrive} of ${environmentId}`,
 				error,
 			);
 		}

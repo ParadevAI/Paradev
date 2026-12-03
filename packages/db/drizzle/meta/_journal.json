@@ -1478,6 +1478,13 @@
       "when": 1796267284496,
       "tag": "0210_environment_image_golden",
       "breakpoints": true
+    },
+    {
+      "idx": 211,
+      "version": "7",
+      "when": 1796324358607,
+      "tag": "0211_environment_build_template_drive",
+      "breakpoints": true
     }
   ]
 }
