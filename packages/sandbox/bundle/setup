@@ -13,7 +13,7 @@
 #                                    a step re-fetches the archives it consumes, then discards them;
 #                                    before-host runs only the rows marked `host`, after-host the rest
 #   setup run-step <name>            one step, no sentinel (build time, or by hand)
-#   setup seed-home                  copy each home-seed file the sandbox user's home lacks
+#   setup seed-home                  copy each home-seed file once per home, where it has none
 #   setup status                     one line per step: name, version, marker, last outcome
 set -uo pipefail
 
@@ -264,14 +264,21 @@ status() {
 
 # --- the home: a few files it starts with, never one the person has -------
 seed_home() {
-	local rel dest
+	local rel dest seeded="${SUPERSET_STATE_DIR}/home-seeded"
 	# An earlier bundle installed .claude.json through apply-rootfs.
 	rm -f "${SUPERSET_USER_HOME}/.claude.json.hash"
+	install -d -m 0755 "$SUPERSET_STATE_DIR" && touch "$seeded"
+	# Once per home: a seed file the person deletes stays deleted.
 	while IFS= read -r -d '' rel; do
+		rel="${rel#./}"
+		grep -qxF "$rel" "$seeded" && continue
 		dest="${SUPERSET_USER_HOME}/${rel}"
-		{ [ -e "$dest" ] || [ -L "$dest" ]; } && continue
-		runuser -u "$SUPERSET_USER" -- install -D -m 0644 "${SUPERSET_HOME_SEED_DIR}/${rel}" "$dest" && log "seeded ${dest}"
-	done < <(cd "$SUPERSET_HOME_SEED_DIR" && find . -type f ! -name '*.hash' -printf '%P\0')
+		if ! { [ -e "$dest" ] || [ -L "$dest" ]; }; then
+			runuser -u "$SUPERSET_USER" -- install -D -m 0644 "${SUPERSET_HOME_SEED_DIR}/${rel}" "$dest" || continue
+			log "seeded ${dest}"
+		fi
+		printf '%s\n' "$rel" >> "$seeded"
+	done < <(cd "$SUPERSET_HOME_SEED_DIR" && find . -type f ! -name '*.hash' -print0)
 }
 
 case "${1:-}" in

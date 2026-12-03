@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Renders the desktop templates into /etc/xdg, the defaults XFCE reads under
-# a person's own ~/.config, compiles the dock's schema override, and points
+# Renders the desktop templates into our XDG defaults dir, read under a
+# person's own ~/.config and above /etc/xdg, compiles the dock's schema override, and points
 # Thunar's launcher at the workspace. Declares every template as an input, so
 # a changed number or file re-renders on the next wake.
 set -euo pipefail
@@ -15,16 +15,16 @@ render() { # template dest
 		-e "s|@TERMINAL_FONT@|JetBrainsMono Nerd Font 11|g" \
 		-e "s|@CURSOR_SIZE@|24|g" \
 		"$1" > "$2"
-	chmod 0644 "$2"
 }
 
-xml=/etc/xdg/xfce4/xfconf/xfce-perchannel-xml
-install -d -m 0755 "$xml" /etc/xdg/xfce4/terminal /etc/xdg/autostart
+xdg="$SUPERSET_XDG_DEFAULTS_DIR"
+xml="${xdg}/xfce4/xfconf/xfce-perchannel-xml"
+install -d -m 0755 "$xml" "${xdg}/xfce4/terminal" "${xdg}/autostart"
 render "$t/xfce4-panel.xml" "$xml/xfce4-panel.xml"
 render "$t/xfwm4.xml" "$xml/xfwm4.xml"
 render "$t/xsettings.xml" "$xml/xsettings.xml"
-render "$t/terminalrc" /etc/xdg/xfce4/terminal/terminalrc
-render "$t/autostart/plank.desktop" /etc/xdg/autostart/plank.desktop
+render "$t/terminalrc" "${xdg}/xfce4/terminal/terminalrc"
+render "$t/autostart/plank.desktop" "${xdg}/autostart/plank.desktop"
 
 glib-compile-schemas /usr/share/glib-2.0/schemas
 if [ -f /usr/share/applications/thunar.desktop ]; then

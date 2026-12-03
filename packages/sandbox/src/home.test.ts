@@ -8,6 +8,8 @@ import {
 	mkdtempSync,
 	readdirSync,
 	readFileSync,
+	rmSync,
+	unlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -38,12 +40,12 @@ describe("the sandbox user's home", () => {
 				join(BUNDLE, "steps", `${step.name}.sh`),
 				"utf8",
 			);
-			expect(script).not.toMatch(/SUPERSET_USER_HOME|\$HOME|\/home\//);
+			expect(script).not.toMatch(/SUPERSET_USER_HOME|\$\{?HOME\b|\/home\//);
 			expect(step.inputs.filter(inHome)).toEqual([]);
 		}
 	});
 
-	test("seed-home copies only the seed files a home lacks, and never a hash sidecar", () => {
+	test("seed-home copies each seed file once, only where the home has none, and never a hash sidecar", () => {
 		const dir = mkdtempSync(join(tmpdir(), "seed-home-"));
 		const bundle = join(dir, "bundle");
 		const seed = join(dir, "seed");
@@ -60,7 +62,7 @@ describe("the sandbox user's home", () => {
 		copyFileSync(join(BUNDLE, "setup"), join(bundle, "setup"));
 		writeFileSync(
 			join(bundle, "rootfs", "etc", "superset", "contract.sh"),
-			`SUPERSET_STEPS_DIR='${dir}'\nSUPERSET_USER='ubuntu'\nSUPERSET_USER_HOME='${home}'\nSUPERSET_HOME_SEED_DIR='${seed}'\n`,
+			`SUPERSET_STEPS_DIR='${dir}'\nSUPERSET_STATE_DIR='${join(dir, "state")}'\nSUPERSET_USER='ubuntu'\nSUPERSET_USER_HOME='${home}'\nSUPERSET_HOME_SEED_DIR='${seed}'\n`,
 		);
 		writeFileSync(join(bin, "runuser"), '#!/bin/sh\nshift 3\nexec "$@"\n');
 		chmodSync(join(bin, "runuser"), 0o755);
@@ -69,17 +71,27 @@ describe("the sandbox user's home", () => {
 		writeFileSync(join(seed, ".config", "app", "First Run"), "");
 		writeFileSync(join(home, ".claude.json"), "the person's\n");
 		writeFileSync(join(home, ".claude.json.hash"), "an earlier bundle's\n");
+		const seedHome = () =>
+			spawnSync("bash", [join(bundle, "setup"), "seed-home"], {
+				env: { PATH: `${bin}:${process.env.PATH}` },
+				encoding: "utf8",
+			}).status;
 
-		const run = spawnSync("bash", [join(bundle, "setup"), "seed-home"], {
-			env: { PATH: `${bin}:${process.env.PATH}` },
-			encoding: "utf8",
-		});
+		try {
+			expect(seedHome()).toBe(0);
+			expect(readFileSync(join(home, ".claude.json"), "utf8")).toBe(
+				"the person's\n",
+			);
+			expect(existsSync(join(home, ".config", "app", "First Run"))).toBe(true);
+			expect(readdirSync(home).sort()).toEqual([".claude.json", ".config"]);
 
-		expect(run.status).toBe(0);
-		expect(readFileSync(join(home, ".claude.json"), "utf8")).toBe(
-			"the person's\n",
-		);
-		expect(existsSync(join(home, ".config", "app", "First Run"))).toBe(true);
-		expect(readdirSync(home).sort()).toEqual([".claude.json", ".config"]);
+			unlinkSync(join(home, ".config", "app", "First Run"));
+			unlinkSync(join(home, ".claude.json"));
+			expect(seedHome()).toBe(0);
+			expect(readdirSync(join(home, ".config", "app"))).toEqual([]);
+			expect(existsSync(join(home, ".claude.json"))).toBe(false);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });
