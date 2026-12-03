@@ -22,7 +22,7 @@
  *      image, the internal organization's environment -> the new golden + the
  *      setup and start overrides; the previous golden deleted
  *   6. with the sandbox-overlay-root flag on for the internal organization:
- *      the environment image of this checkout and a golden made from it, as a
+ *      the environment image of this commit and its overlay golden, as a
  *      `release` build of the internal environment (it never fails the release)
  *
  *   SUPERSET_INTERNAL_ORGANIZATION_ID=… SUPERSET_INTERNAL_ENVIRONMENT_ID=… bun run release [--production] [--skip-image] [--keep-old]
@@ -125,8 +125,6 @@ if (PRODUCTION) {
 	const uri = (await uriResponse.json()) as { uri?: string };
 	if (!uri.uri) fail("could not resolve the production connection string");
 	process.env.DATABASE_URL = uri.uri;
-	// Only production deletes a golden a row names: pruneGoldens and the previous golden below.
-	process.env.VERCEL_ENV = "production";
 	process.env.DATABASE_URL_UNPOOLED = uri.uri;
 	log(`database: Neon branch ${main.name} (${main.id})`);
 } else if (!process.env.DATABASE_URL) {
@@ -207,13 +205,8 @@ if (SKIP_IMAGE) {
 // 3. golden
 // The modules, not the `lib/sandbox` barrel: it also builds the billing and
 // email clients, whose secrets this job does not have.
-const {
-	deleteSandbox,
-	provisionSandbox,
-	stopAndSnapshot,
-	stripWorkspaceIdentity,
-	wakeSandbox,
-} = await import("@superset/trpc/lib/sandbox/vercel");
+const { bootGolden, deleteSandbox, provisionSandbox, wakeSandbox } =
+	await import("@superset/trpc/lib/sandbox/vercel");
 const { deriveSandboxCredentials } = await import(
 	"@superset/trpc/lib/sandbox/credentials"
 );
@@ -246,55 +239,8 @@ function identityFor(workspaceId: string, sourceRef: string): SandboxIdentity {
 const golden = `env-internal-${Date.now().toString(36)}`;
 const goldenWorkspaceId = randomUUID();
 const goldenSecret = await sandboxHostSecretFor(goldenWorkspaceId);
-log(`golden: provisioning ${golden} from ${goldenImage}`);
-// A freshly pushed image sits in `Preparing` while the registry optimises it
-// for sandboxes, and create answers 409 until then.
-const deadline = Date.now() + 20 * 60_000;
-for (;;) {
-	try {
-		await provisionSandbox({
-			name: golden,
-			kind: "environment",
-			environment: {
-				sourceKind: "image",
-				sourceRef: goldenImage,
-				region: REGION,
-			},
-			claim: {
-				identity: identityFor(goldenWorkspaceId, goldenImage),
-				hostSecret: goldenSecret,
-				managedEnv: {},
-				networkPolicy: "allow-all",
-				vcpus: GOLDEN_BOX_VCPUS,
-			},
-		});
-		break;
-	} catch (error) {
-		const notReady =
-			String(error).includes("409") ||
-			String(error).includes("image_not_ready");
-		if (!notReady || Date.now() > deadline)
-			fail(
-				`golden ${golden} could not be created: ${String(error).slice(0, 200)}`,
-			);
-		log("golden: image still preparing in the registry, waiting");
-		await new Promise((resolve) => setTimeout(resolve, 15_000));
-	}
-}
-await wakeSandbox({
-	providerSandboxId: golden,
-	claim: {
-		identity: identityFor(goldenWorkspaceId, goldenImage),
-		hostSecret: goldenSecret,
-		managedEnv: {},
-		networkPolicy: "allow-all",
-		vcpus: GOLDEN_BOX_VCPUS,
-	},
-});
-log("golden: host-service up; waiting for the checkout");
-const goldenBox = await Sandbox.get({ ...credentials, name: golden });
 async function run(
-	target: Sandbox,
+	target: Pick<Sandbox, "runCommand">,
 	command: string,
 ): Promise<{ code: number; logs: string }> {
 	const result = await target.runCommand("bash", ["-lc", command]);
@@ -306,7 +252,7 @@ async function run(
 // Detached with a wait rather than one long request: the setup takes longer
 // than any single HTTP call should be held open for.
 async function runLong(
-	target: Sandbox,
+	target: Pick<Sandbox, "runCommand">,
 	command: string,
 	maxMs = 25 * 60_000,
 ): Promise<{ code: number; logs: string }> {
@@ -322,82 +268,85 @@ async function runLong(
 		logs: `${await result.stdout()}${await result.stderr()}`,
 	};
 }
-{
-	const checkout = await run(
-		goldenBox,
-		`for i in $(seq 1 600); do [ -f ${SANDBOX_PATHS.run}/checkout.ready ] && echo ready && exit 0; sleep 1; done; echo missing`,
-	);
-	if (!/ready/.test(checkout.logs))
-		fail(
-			`golden: the checkout never reported ready; ${golden} left for inspection`,
+const goldenClaim = {
+	identity: identityFor(goldenWorkspaceId, goldenImage),
+	hostSecret: goldenSecret,
+	managedEnv: {},
+	networkPolicy: "allow-all" as const,
+	vcpus: GOLDEN_BOX_VCPUS,
+};
+log(`golden: provisioning ${golden} from ${goldenImage}`);
+await bootGolden({
+	name: golden,
+	environment: { sourceKind: "image", sourceRef: goldenImage, region: REGION },
+	claim: goldenClaim,
+	prepare: async (box) => {
+		log(
+			"golden: running the setup hook (dependency install takes several minutes)",
 		);
-}
-log(
-	"golden: running the setup hook (dependency install takes several minutes)",
-);
-const setup = await runLong(
-	goldenBox,
-	`cd ${REPO_DIR} && ${setupHook.join(" && ")}`,
-);
-for (const line of setup.logs
-	.split("\n")
-	.filter((l) => l.includes("[satya-setup]")))
-	log(`  ${line.trim()}`);
-if (setup.code !== 0)
-	fail(`setup hook exited ${setup.code}; ${golden} left for inspection`);
+		const setup = await runLong(
+			box,
+			`cd ${REPO_DIR} && ${setupHook.join(" && ")}`,
+		);
+		for (const line of setup.logs
+			.split("\n")
+			.filter((l) => l.includes("[satya-setup]")))
+			log(`  ${line.trim()}`);
+		if (setup.code !== 0)
+			fail(`setup hook exited ${setup.code}; ${golden} left for inspection`);
 
-const checks: Array<
-	[
-		label: string,
-		command: string,
-		expect: RegExp | ((output: string) => boolean),
-	]
-> = [
-	[
-		"repo",
-		`git -C ${REPO_DIR} remote get-url origin`,
-		(origin) => sameRepository(origin, REPO_URL),
-	],
-	["dependencies", `test -d ${REPO_DIR}/node_modules && echo ok`, /ok/],
-	[
-		"turbo",
-		`cd ${REPO_DIR} && bun x turbo --version 2>/dev/null | tail -1`,
-		/^\d+\.\d+\.\d+/m,
-	],
-	[
-		"zsh config",
-		`grep -q code/config/zsh/config.zsh ~/.zshrc && zsh -ic 'type gt' 2>/dev/null`,
-		/gt is/,
-	],
-	[
-		"the repository's cloud setup and dev stack",
-		"test -x /workspace/.paradev/setup.cloud.sh && test -x /workspace/.paradev/dev-stack.cloud.sh && echo ok",
-		/ok/,
-	],
-	["neonctl", "neonctl --version", /^\d+\.\d+/m],
-	["vercel", "vercel --version", /\d+\.\d+\.\d+/],
-	["wrangler", "wrangler --version", /\d+\.\d+\.\d+/],
-	["eas-cli", "eas --version", /\d+\.\d+\.\d+/],
-	["psql", "psql --version", /\d+\.\d+/],
-	["ntn", "ntn --version", /\d+\.\d+\.\d+/],
-	["agent-device", "agent-device --version", /\d+\.\d+\.\d+/],
-	["stripe", "stripe --version", /\d+\.\d+\.\d+/],
-];
-let failed = 0;
-for (const [label, command, expect] of checks) {
-	const { logs } = await run(goldenBox, command);
-	const ok = expect instanceof RegExp ? expect.test(logs) : expect(logs);
-	log(
-		`${ok ? "ok  " : "FAIL"} ${label}: ${logs.trim().split("\n").pop() ?? "(no output)"}`,
-	);
-	if (!ok) failed++;
-}
-if (failed) fail(`${failed} check(s) failed; ${golden} left for inspection`);
-
-// A fork must not come up as the golden's workspace; and the stop is the
-// snapshot forks start from.
-await stripWorkspaceIdentity(goldenBox);
-await stopAndSnapshot(golden);
+		const checks: Array<
+			[
+				label: string,
+				command: string,
+				expect: RegExp | ((output: string) => boolean),
+			]
+		> = [
+			[
+				"repo",
+				`git -C ${REPO_DIR} remote get-url origin`,
+				(origin) => sameRepository(origin, REPO_URL),
+			],
+			["dependencies", `test -d ${REPO_DIR}/node_modules && echo ok`, /ok/],
+			[
+				"turbo",
+				`cd ${REPO_DIR} && bun x turbo --version 2>/dev/null | tail -1`,
+				/^\d+\.\d+\.\d+/m,
+			],
+			[
+				"zsh config",
+				`grep -q code/config/zsh/config.zsh ~/.zshrc && zsh -ic 'type gt' 2>/dev/null`,
+				/gt is/,
+			],
+			[
+				"the repository's cloud setup and dev stack",
+				"test -x /workspace/.paradev/setup.cloud.sh && test -x /workspace/.paradev/dev-stack.cloud.sh && echo ok",
+				/ok/,
+			],
+			["neonctl", "neonctl --version", /^\d+\.\d+/m],
+			["vercel", "vercel --version", /\d+\.\d+\.\d+/],
+			["wrangler", "wrangler --version", /\d+\.\d+\.\d+/],
+			["eas-cli", "eas --version", /\d+\.\d+\.\d+/],
+			["psql", "psql --version", /\d+\.\d+/],
+			["ntn", "ntn --version", /\d+\.\d+\.\d+/],
+			["agent-device", "agent-device --version", /\d+\.\d+\.\d+/],
+			["stripe", "stripe --version", /\d+\.\d+\.\d+/],
+		];
+		let failed = 0;
+		for (const [label, command, expect] of checks) {
+			const { logs } = await run(box, command);
+			const ok = expect instanceof RegExp ? expect.test(logs) : expect(logs);
+			log(
+				`${ok ? "ok  " : "FAIL"} ${label}: ${logs.trim().split("\n").pop() ?? "(no output)"}`,
+			);
+			if (!ok) failed++;
+		}
+		if (failed)
+			fail(`${failed} check(s) failed; ${golden} left for inspection`);
+	},
+}).catch((error) =>
+	fail(`golden ${golden}: ${String(error).slice(0, 300)}; left for inspection`),
+);
 log(`golden: ${golden} stripped, stopped and snapshotted`);
 
 // 4. probe, as a workspace
@@ -628,20 +577,22 @@ if (
 	if (KEEP_OLD) {
 		log(`previous golden ${previous.sourceRef} kept (--keep-old)`);
 	} else {
-		const deleted = await deleteSandbox(previous.sourceRef);
+		const deleted = await deleteSandbox(previous.sourceRef, {
+			madeByCaller: PRODUCTION,
+		});
 		log(
 			`previous golden ${previous.sourceRef} ${deleted ? "deleted" : "kept"}`,
 		);
 	}
 }
-// 6. the environment image and its golden
+// 6. the environment image and its overlay golden
 const { overlayRootEnabled } = await import(
 	"@superset/trpc/lib/sandbox/overlay-root"
 );
 if (await overlayRootEnabled(ORGANIZATION_ID as string)) {
-	const { releaseImageGolden } = await import("./image-golden");
+	const { releaseOverlayGolden } = await import("./overlay-golden");
 	const checkout = join(import.meta.dir, "..", "..", "..", "..");
-	await releaseImageGolden({
+	await releaseOverlayGolden({
 		environmentId: internal.id,
 		organizationId: ORGANIZATION_ID as string,
 		repositoryId: monorepo.id,
@@ -653,7 +604,7 @@ if (await overlayRootEnabled(ORGANIZATION_ID as string)) {
 		baseTag: SKIP_IMAGE ? "latest" : candidateTag,
 		tag: `environment-${candidateTag}`,
 		cacheTag: "environment-cache",
-		golden: `env-image-${Date.now().toString(36)}`,
+		golden: `overlay-golden-${Date.now().toString(36)}`,
 		region: REGION,
 		bundleSha: bundle.sha256,
 		claimFor: async (image) => {
@@ -666,10 +617,10 @@ if (await overlayRootEnabled(ORGANIZATION_ID as string)) {
 				vcpus: GOLDEN_BOX_VCPUS,
 			};
 		},
-		credentials,
+		deletesAllowed: PRODUCTION,
 		log,
 	}).catch((error) =>
-		console.log(`::warning::image golden: ${String(error).slice(0, 500)}`),
+		console.log(`::warning::overlay golden: ${String(error).slice(0, 500)}`),
 	);
 }
 log("release done");

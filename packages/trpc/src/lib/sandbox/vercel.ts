@@ -33,6 +33,7 @@ import {
 	Sandbox,
 	type SandboxMounts,
 	type SandboxRegion,
+	type Session,
 	Snapshot,
 } from "@vercel/sandbox";
 import { env } from "../../env";
@@ -1003,7 +1004,9 @@ const INHERITED_IDENTITY = [
 ];
 
 /** Removes what a box wrote for the workspace it was, so a fork starts clean. */
-export async function stripWorkspaceIdentity(sandbox: Sandbox): Promise<void> {
+export async function stripWorkspaceIdentity(
+	sandbox: Pick<Sandbox, "runCommand">,
+): Promise<void> {
 	await sandbox.runCommand({
 		cmd: "rm",
 		args: ["-rf", ...INHERITED_IDENTITY],
@@ -1013,19 +1016,89 @@ export async function stripWorkspaceIdentity(sandbox: Sandbox): Promise<void> {
 
 /**
  * Stops a sandbox and returns once the snapshot forks would start from is
- * current. What a release does to a golden it has finished building.
+ * current, with the session it stopped.
  */
-/** Returns the session it stopped. */
 export async function stopAndSnapshot(
 	name: string,
-): Promise<{ sessionId: string | null }> {
+): Promise<{ sessionId: string | null; snapshotId: string }> {
 	const sandbox = await getSandbox(name);
 	if (!sandbox) throw new SandboxUnavailableError(name);
 	const before = sandbox.currentSnapshotId;
 	const sessionId = sessionIdOf(sandbox);
 	await sandbox.stop();
-	await waitForStopSnapshot(name, before);
-	return { sessionId };
+	return { sessionId, snapshotId: await waitForStopSnapshot(name, before) };
+}
+
+const IMAGE_READY_WAIT_MS = 20 * 60_000;
+const IMAGE_READY_POLL_MS = 15_000;
+
+/** A pushed image answers 409 until the registry has prepared it; a failed optimization is final. */
+function imageStillPreparing(error: unknown): boolean {
+	return (
+		error instanceof APIError &&
+		error.response.status === 409 &&
+		!/optimization failed/i.test(error.message)
+	);
+}
+
+const START_HOOK_WAIT_MS = 15 * 60_000;
+const START_HOOK_POLL_MS = 5_000;
+
+/** A golden snapshotted mid-hook carries a half-built checkout: native builds without their marker. */
+export async function waitForStartHook(
+	box: Pick<Sandbox, "runCommand">,
+	clock: WakeClock,
+): Promise<void> {
+	const deadline = clock.now() + START_HOOK_WAIT_MS;
+	for (;;) {
+		const result = await box.runCommand("bash", [
+			"-c",
+			`[ -f ${SANDBOX_PATHS.run}/checkout.ready ] && grep -oE 'hook\\.(exited|failed|none|skipped|start\\.failed).*' ${SANDBOX_PATHS.bootLog} | tail -1`,
+		]);
+		const outcome = (await result.stdout()).trim();
+		if (/^hook\.(exited|none)\b/.test(outcome)) return;
+		if (outcome) throw new Error(`the start hook ended: ${outcome}`);
+		if (clock.now() > deadline)
+			throw new Error("the start hook did not finish in time");
+		await clock.sleep(START_HOOK_POLL_MS);
+	}
+}
+
+/**
+ * Provisions a golden from an image, boots it on `claim`, waits for the
+ * checkout and the start hook, runs `prepare`, strips its identity and stops it. Returns the
+ * snapshot forks start from.
+ */
+export async function bootGolden(args: {
+	name: string;
+	environment: SandboxEnvironment;
+	claim: SandboxClaim;
+	prepare?: (box: Session) => Promise<void>;
+	clock?: WakeClock;
+}): Promise<string> {
+	const clock = args.clock ?? systemClock;
+	const deadline = clock.now() + IMAGE_READY_WAIT_MS;
+	for (;;) {
+		try {
+			await provisionSandbox({
+				name: args.name,
+				environment: args.environment,
+				claim: args.claim,
+				kind: "environment",
+			});
+			break;
+		} catch (error) {
+			if (!imageStillPreparing(error) || clock.now() > deadline) throw error;
+			await clock.sleep(IMAGE_READY_POLL_MS);
+		}
+	}
+	await wakeSandbox({ providerSandboxId: args.name, claim: args.claim });
+	const box = (await getSandbox(args.name))?.currentSession();
+	if (!box) throw new SandboxUnavailableError(args.name);
+	await waitForStartHook(box, clock);
+	await args.prepare?.(box);
+	await stripWorkspaceIdentity(box);
+	return (await stopAndSnapshot(args.name)).snapshotId;
 }
 
 /**

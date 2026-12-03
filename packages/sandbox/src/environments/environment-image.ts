@@ -22,10 +22,7 @@ import { PARTS } from "./split-parts";
 export const MAX_LAYER_BYTES = 2e9;
 export const MAX_IMAGE_BYTES = 15e9;
 
-export function environmentDockerfile(
-	baseRef: string,
-	repoUrl: string,
-): string {
+export function environmentDockerfile(baseRef: string): string {
 	const { workspace, home } = SANDBOX_PATHS;
 	const owner = `--chown=${SANDBOX_USER}:${SANDBOX_USER}`;
 	const copies = Array.from({ length: PARTS }, (_, i) => [
@@ -44,7 +41,7 @@ RUN CI=1 bun install --frozen-lockfile --ignore-scripts && bun /tmp/split-parts.
 FROM ${baseRef}
 ${copies.join("\n")}
 COPY ${owner} src/ ${workspace}/
-RUN cd ${workspace} && git remote set-url origin ${repoUrl} && CI=1 bun run postinstall
+RUN cd ${workspace} && bun run postinstall && rm -rf ${home}/.cache/electron
 `;
 }
 
@@ -76,12 +73,13 @@ export function layerProblems(manifest: {
 }
 
 /**
- * Builds the image of `checkout` FROM the base `baseTag` names now, and pushes
- * it under `tag` in the base's repository, so the base layers are not
+ * Builds the image of `commitSha` FROM the base `baseTag` names now, and
+ * pushes it under `tag` in the base's repository, so the base layers are not
  * uploaded again. Throws when it is over the limits. Returns its digest.
  */
 export async function buildEnvironmentImage(args: {
 	checkout: string;
+	commitSha: string;
 	/** The origin the boot expects, so it fetches into this checkout instead of cloning again. */
 	repoUrl: string;
 	baseTag: string;
@@ -97,13 +95,14 @@ export async function buildEnvironmentImage(args: {
 	const context = mkdtempSync(join(tmpdir(), "environment-image-"));
 	const cache = `type=registry,ref=${repository}:${args.cacheTag}`;
 	try {
-		// src/: the commit's tracked files and .git; manifests/: only what `bun install` reads.
+		// src/: the commit alone, with a shallow .git; manifests/: only what `bun install` reads.
 		sh(
-			`mkdir -p "${context}/src" "${context}/manifests"
-git ls-files -z | tar --null -T - -cf - | tar -C "${context}/src" -xf -
-cp -a .git "${context}/src/.git"
-git ls-files -z -- package.json '*/package.json' bun.lock bunfig.toml 'patches/*' .npmrc .bun-version | tar --null -T - -cf - | tar -C "${context}/manifests" -xf -`,
-			args.checkout,
+			`git init -q src && cd src
+git fetch -q --depth 1 "file://${args.checkout}" ${args.commitSha}
+git checkout -q --detach FETCH_HEAD && rm .git/FETCH_HEAD && git remote add origin ${args.repoUrl}
+mkdir ../manifests
+git ls-files -z -- package.json '*/package.json' bun.lock bunfig.toml 'patches/*' .npmrc .bun-version | tar --null -T - -cf - | tar -C ../manifests -xf -`,
+			context,
 		);
 		copyFileSync(
 			join(import.meta.dir, "split-parts.ts"),
@@ -111,7 +110,7 @@ git ls-files -z -- package.json '*/package.json' bun.lock bunfig.toml 'patches/*
 		);
 		writeFileSync(
 			join(context, "Dockerfile"),
-			environmentDockerfile(`${repository}@sha256:${baseDigest}`, args.repoUrl),
+			environmentDockerfile(`${repository}@sha256:${baseDigest}`),
 		);
 		sh(
 			`docker buildx build --platform linux/amd64 --provenance=false --sbom=false \

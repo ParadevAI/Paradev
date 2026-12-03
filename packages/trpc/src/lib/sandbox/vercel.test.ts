@@ -14,6 +14,7 @@ import { stub } from "../../../test/stub";
 import {
 	agentToolsDrive,
 	applyClaimInPlace,
+	bootGolden,
 	CloudWorkspaceNotStartedError,
 	DriveStillAttachedError,
 	deleteDrive,
@@ -35,6 +36,7 @@ import {
 	topUpSandboxSession,
 	WAKE_READY_DEADLINE_MS,
 	waitForDriveDetached,
+	waitForStartHook,
 	wakeSandbox,
 	writeClaimFiles,
 } from "./vercel";
@@ -572,6 +574,87 @@ describe("provisionSandbox", () => {
 			drive: "drive-ws-new",
 			mode: "read-write",
 		});
+	});
+});
+
+describe("bootGolden", () => {
+	let creates: Array<APIError<unknown> | Error>;
+	stub(Sandbox, {
+		get: async () => {
+			throw new APIError(new Response(null, { status: 404 }));
+		},
+		create: async () => {
+			throw creates.shift() ?? new Error("created");
+		},
+	});
+	stub(Drive, { get: async () => ({}) });
+	const conflict = (message: string) =>
+		new APIError(new Response(null, { status: 409 }), { message });
+	const slept: number[] = [];
+	const boot = () =>
+		bootGolden({
+			name: "ovl-golden-409",
+			environment: { sourceKind: "image", sourceRef: "img", region: "iad1" },
+			claim: {
+				identity: { SUPERSET_BUNDLE_SHA: "a".repeat(64) },
+				hostSecret: "secret",
+				networkPolicy: "allow-all",
+				vcpus: 2,
+			} as unknown as SandboxClaim,
+			clock: {
+				now: () => slept.reduce((sum, ms) => sum + ms, 0),
+				sleep: async (ms) => {
+					slept.push(ms);
+				},
+			},
+		});
+
+	test("waits on the clock while the registry is still preparing the image", async () => {
+		slept.length = 0;
+		creates = [
+			conflict("Image is not ready."),
+			conflict("Image is not ready."),
+		];
+		await expect(boot()).rejects.toThrow("created");
+		expect(slept).toEqual([15_000, 15_000]);
+	});
+
+	test("a failed optimization, or another error that says 409, is final", async () => {
+		slept.length = 0;
+		creates = [conflict("Image optimization failed.")];
+		await expect(boot()).rejects.toThrow("optimization failed");
+		creates = [new Error("ovl-golden-409 is not ok")];
+		await expect(boot()).rejects.toThrow("ovl-golden-409");
+		expect(slept).toEqual([]);
+	});
+});
+
+describe("waitForStartHook", () => {
+	const wait = (outcomes: string[]) => {
+		const slept: number[] = [];
+		const box = {
+			runCommand: async () => ({ stdout: async () => outcomes.shift() ?? "" }),
+		} as never;
+		const clock = {
+			now: () => slept.reduce((sum, ms) => sum + ms, 0),
+			sleep: async (ms: number) => {
+				slept.push(ms);
+			},
+		};
+		return { slept, done: waitForStartHook(box, clock) };
+	};
+
+	test("waits until the hook exits, and fails on a hook that failed or never ran", async () => {
+		const exited = wait(["", "", "hook.exited exit=0 ms=52000"]);
+		await exited.done;
+		expect(exited.slept).toEqual([5_000, 5_000]);
+		await expect(wait(["hook.failed exit=1 ms=9"]).done).rejects.toThrow(
+			"hook.failed",
+		);
+		await expect(
+			wait(["hook.skipped no environment push within 120s"]).done,
+		).rejects.toThrow("hook.skipped");
+		await expect(wait([]).done).rejects.toThrow("did not finish");
 	});
 });
 

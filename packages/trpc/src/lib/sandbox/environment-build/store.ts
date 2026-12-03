@@ -155,7 +155,7 @@ export interface OverlayGolden {
 	region: string;
 }
 
-/** The newest succeeded build of the environment with a golden snapshot. */
+/** The newest succeeded, undeleted overlay golden of the environment. */
 export async function currentOverlayGolden(
 	environmentId: string,
 ): Promise<OverlayGolden | null> {
@@ -176,17 +176,17 @@ export async function currentOverlayGolden(
 		.where(
 			and(
 				eq(environmentBuilds.environmentId, environmentId),
+				eq(environmentBuilds.trigger, "release"),
 				eq(environmentBuilds.status, "succeeded"),
-				isNotNull(environmentBuilds.goldenSnapshotId),
-				isNotNull(environmentBuilds.goldenRef),
-				isNotNull(environmentBuilds.bundleSha),
-				isNotNull(environmentBuilds.imageDigest),
 				isNull(environmentBuilds.goldenDeletedAt),
 			),
 		)
 		.orderBy(desc(environmentBuilds.startedAt))
 		.limit(1);
-	return (row as OverlayGolden | undefined) ?? null;
+	if (!row) return null;
+	const { goldenRef, snapshotId, bundleSha, imageDigest } = row;
+	if (!goldenRef || !snapshotId || !bundleSha || !imageDigest) return null;
+	return { ...row, goldenRef, snapshotId, bundleSha, imageDigest };
 }
 
 export async function failBuild(buildId: string, error: string): Promise<void> {
@@ -326,11 +326,13 @@ export async function finishedBuilds(
 		.limit(limit);
 }
 
-/** Goldens of succeeded builds not deleted yet, newest first. */
-/** Goldens made from an environment image are a pool of their own: never restored, kept apart. */
+/**
+ * Goldens of succeeded builds not deleted yet, newest first. Overlay goldens,
+ * which only the release makes, are a pool of their own.
+ */
 export async function undeletedGoldens(
 	environmentId: string,
-	fromImage = false,
+	{ overlay = false }: { overlay?: boolean } = {},
 ): Promise<Array<{ id: string; goldenRef: string }>> {
 	const rows = await db
 		.select({
@@ -344,9 +346,9 @@ export async function undeletedGoldens(
 				eq(environmentBuilds.status, "succeeded"),
 				isNotNull(environmentBuilds.goldenRef),
 				isNull(environmentBuilds.goldenDeletedAt),
-				fromImage
-					? isNotNull(environmentBuilds.goldenSnapshotId)
-					: isNull(environmentBuilds.goldenSnapshotId),
+				overlay
+					? eq(environmentBuilds.trigger, "release")
+					: ne(environmentBuilds.trigger, "release"),
 			),
 		)
 		.orderBy(desc(environmentBuilds.startedAt));

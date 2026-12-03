@@ -4,19 +4,25 @@ import { markGoldenDeleted, undeletedGoldens } from "./store";
 
 /**
  * Deletes the goldens the environment no longer keeps. `sourceRef` is the
- * active golden of the pool: the environment's own, or the newest from its image.
+ * active golden of the pool: the environment's own, or the newest overlay
+ * golden. `deletesAllowed` deletes outside a production deployment.
  */
 export async function pruneGoldens(
 	environment: { id: string; sourceRef: string },
-	fromImage = false,
+	{
+		overlay = false,
+		deletesAllowed = false,
+	}: { overlay?: boolean; deletesAllowed?: boolean } = {},
 ): Promise<void> {
 	const stale = goldensToDelete(
-		await undeletedGoldens(environment.id, fromImage),
+		await undeletedGoldens(environment.id, { overlay }),
 		environment.sourceRef,
 	);
 	for (const golden of stale) {
 		try {
-			if (await deleteSandbox(golden.goldenRef)) {
+			if (
+				await deleteSandbox(golden.goldenRef, { madeByCaller: deletesAllowed })
+			) {
 				await markGoldenDeleted(golden.id);
 			}
 		} catch (error) {
