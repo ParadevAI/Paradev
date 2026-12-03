@@ -15,7 +15,7 @@ import {
 	type CloudAgentLaunch,
 	cloudAgentLaunchToEnv,
 } from "@superset/shared/cloud-agent-launch";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { FEATURE_FLAGS, SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
 	SANDBOX_CONTRACT_VERSION,
 	SANDBOX_PATHS,
@@ -26,6 +26,7 @@ import { eq } from "drizzle-orm";
 import { env } from "../../env";
 import { resolveAgentSignIns } from "../../router/agent-credential";
 import { accessTokenExpiresAt } from "../../router/agent-credential/utils/chatgpt";
+import { currentBundleSha } from "../../router/environment/current-bundle";
 import { resolveEnvironment } from "../../router/environment/resolve-environment";
 import { posthog } from "../analytics";
 import { resolveMachineSize } from "../billing/plan";
@@ -93,6 +94,16 @@ export async function buildSandboxClaim(args: {
 			: false,
 	]);
 	if (!environment) throw new Error("Environment not found");
+	// A drive on the row is the one fact behind the layout: the drive mount, the
+	// identity that sends home files to it, and a box from the current release.
+	const workspaceDrive = args.row.workspaceDrive;
+	const source = workspaceDrive
+		? {
+				sourceKind: "image" as const,
+				sourceRef: SANDBOX_IMAGE_NAME,
+				bundleSha: await currentBundleSha(),
+			}
+		: environment;
 	const checkouts = await workspaceRepositories({
 		cloudWorkspaceId: args.row.id,
 		primaryRepositoryId: environment.primaryRepositoryId,
@@ -146,9 +157,15 @@ export async function buildSandboxClaim(args: {
 		...(creator ? { SUPERSET_SANDBOX_CREATOR_USER_ID: creator } : {}),
 		SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify(repositories),
 		SUPERSET_SANDBOX_PLUGINS: JSON.stringify(plugins),
-		SUPERSET_SANDBOX_IMAGE_TAG: environment.sourceRef,
+		SUPERSET_SANDBOX_IMAGE_TAG: source.sourceRef,
 		SUPERSET_SANDBOX_PROVIDER: args.row.provider,
-		SUPERSET_BUNDLE_SHA: environment.bundleSha,
+		SUPERSET_BUNDLE_SHA: source.bundleSha,
+		...(workspaceDrive
+			? {
+					SUPERSET_SANDBOX_OVERLAY: "1" as const,
+					SUPERSET_SANDBOX_DRIVE_LAYOUT: "1" as const,
+				}
+			: {}),
 		...(env.SENTRY_DSN_SANDBOX
 			? {
 					HOST_SERVICE_SENTRY_DSN: env.SENTRY_DSN_SANDBOX,
@@ -191,10 +208,11 @@ export async function buildSandboxClaim(args: {
 			],
 			ports: repoHooks?.ports,
 			vcpus: await boxVcpus(args.row),
+			...(workspaceDrive ? { workspaceDrive } : {}),
 		},
 		environment: {
-			sourceKind: environment.sourceKind,
-			sourceRef: environment.sourceRef,
+			sourceKind: source.sourceKind,
+			sourceRef: source.sourceRef,
 			region: environment.region,
 		},
 		repositories,

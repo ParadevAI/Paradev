@@ -7,7 +7,7 @@ import {
 	CLOUD_WORKSPACE_WAKE_TRANSACTION,
 } from "@superset/shared/constants";
 import { waitUntil } from "@vercel/functions";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import {
 	type ControlScope,
 	controlTags,
@@ -29,7 +29,9 @@ import {
 	attachBootSession,
 	authorizeBoot,
 	queueSettleWorkspace,
+	settleWorkspaceNow,
 } from "./meter";
+import { nextSandboxNameFor } from "./provision";
 import { recordSandboxAwake } from "./sandbox-expiry";
 import {
 	recordBootTrace,
@@ -97,7 +99,7 @@ async function wake(
 ): Promise<
 	(WokenCloudWorkspace & { booted: boolean; rebooted: boolean }) | null
 > {
-	const { claim, agentCredentialDigest, rulesExpireAt } =
+	const { claim, environment, agentCredentialDigest, rulesExpireAt } =
 		await Sentry.startSpan({ name: "claim", op: "sandbox" }, () =>
 			buildSandboxClaim({ row }),
 		);
@@ -108,13 +110,39 @@ async function wake(
 	let bootId: string | null = null;
 	let resumed: { sessionId: string | null; expiresAt: Date | null } | undefined;
 	const wakeStartedAt = Date.now();
+	const replacementName = nextSandboxNameFor(row.id);
+	let boxName = row.providerSandboxId;
 	const woken = await wakeSandbox({
 		providerSandboxId: row.providerSandboxId,
 		claim,
-		workspaceDrive: row.workspaceDrive ?? undefined,
+		...(claim.workspaceDrive
+			? {
+					replacement: {
+						name: replacementName,
+						environment,
+						created: async () => {
+							await db
+								.update(cloudWorkspaces)
+								.set({ providerSandboxId: replacementName })
+								.where(
+									and(
+										eq(cloudWorkspaces.id, row.id),
+										eq(
+											cloudWorkspaces.providerSandboxId,
+											row.providerSandboxId,
+										),
+									),
+								);
+							boxName = replacementName;
+						},
+					},
+				}
+			: {}),
 		onlyIfRunning: adoptSignIns,
 		beforeResume: async ({ resumedSession, ...box }) => {
 			resumed = resumedSession;
+			// Settles the old box's ended session before the row stops naming it.
+			if (claim.workspaceDrive) await settleWorkspaceNow(row.id);
 			({ bootId } = await Sentry.startSpan(
 				{ name: "authorize boot", op: "billing" },
 				() =>
@@ -142,10 +170,9 @@ async function wake(
 			);
 		}
 		if (bootId) {
-			await attachBootSession({
-				bootId,
-				providerSandboxId: row.providerSandboxId,
-			}).catch(() => {});
+			await attachBootSession({ bootId, providerSandboxId: boxName }).catch(
+				() => {},
+			);
 		}
 		// A call here resumed the box, and no boot meters that session.
 		if (resumed && isCloudUsageRefusal(error)) {
@@ -159,7 +186,7 @@ async function wake(
 						sessionId: resumed.sessionId,
 					});
 				}
-				const stopped = await stopSandbox(row.providerSandboxId);
+				const stopped = await stopSandbox(boxName);
 				await recordSandboxAsleep(row.id, {
 					sessionId: stopped.sessionId ?? resumed.sessionId,
 				});
@@ -175,7 +202,7 @@ async function wake(
 	if (bootId) {
 		await attachBootSession({
 			bootId,
-			providerSandboxId: row.providerSandboxId,
+			providerSandboxId: woken.providerSandboxId,
 		}).catch((error) =>
 			Sentry.captureException(error, { tags: controlTags(scope) }),
 		);

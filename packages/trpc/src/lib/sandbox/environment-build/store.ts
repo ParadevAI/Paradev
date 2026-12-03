@@ -247,11 +247,14 @@ export async function finishedBuilds(
 /** Goldens of succeeded builds not deleted yet, newest first. */
 export async function undeletedGoldens(
 	environmentId: string,
-): Promise<Array<{ id: string; goldenRef: string }>> {
+): Promise<
+	Array<{ id: string; goldenRef: string; templateDrive: string | null }>
+> {
 	const rows = await db
 		.select({
 			id: environmentBuilds.id,
 			goldenRef: environmentBuilds.goldenRef,
+			templateDrive: environmentBuilds.templateDrive,
 		})
 		.from(environmentBuilds)
 		.where(
@@ -263,9 +266,37 @@ export async function undeletedGoldens(
 			),
 		)
 		.orderBy(desc(environmentBuilds.startedAt));
-	return rows.flatMap((row) =>
-		row.goldenRef ? [{ id: row.id, goldenRef: row.goldenRef }] : [],
+	return rows.flatMap(({ goldenRef, ...row }) =>
+		goldenRef ? [{ ...row, goldenRef }] : [],
 	);
+}
+
+/**
+ * The template of the build whose golden the environment uses, so a restore
+ * moves it and keeping that golden keeps it. Null when that build made none.
+ */
+export async function currentTemplate(
+	environmentId: string,
+): Promise<string | null> {
+	const [row] = await db
+		.select({ templateDrive: environmentBuilds.templateDrive })
+		.from(environmentBuilds)
+		.innerJoin(
+			environments,
+			and(
+				eq(environments.id, environmentBuilds.environmentId),
+				eq(environments.sourceRef, environmentBuilds.goldenRef),
+			),
+		)
+		.where(
+			and(
+				eq(environmentBuilds.environmentId, environmentId),
+				eq(environmentBuilds.status, "succeeded"),
+				isNull(environmentBuilds.templateDeletedAt),
+			),
+		)
+		.limit(1);
+	return row?.templateDrive ?? null;
 }
 
 export async function markGoldenDeleted(buildId: string): Promise<void> {
@@ -315,42 +346,6 @@ export async function claimBuildTemplate(
 				eq(environmentBuilds.status, "running"),
 			),
 		);
-}
-
-export async function succeedTemplateBuild(buildId: string): Promise<void> {
-	await db
-		.update(environmentBuilds)
-		.set({ status: "succeeded", finishedAt: new Date() })
-		.where(
-			and(
-				eq(environmentBuilds.id, buildId),
-				eq(environmentBuilds.status, "running"),
-			),
-		);
-}
-
-/** Template drives of succeeded builds not deleted yet, newest first. */
-export async function undeletedTemplates(
-	environmentId: string,
-): Promise<Array<{ id: string; templateDrive: string }>> {
-	const rows = await db
-		.select({
-			id: environmentBuilds.id,
-			templateDrive: environmentBuilds.templateDrive,
-		})
-		.from(environmentBuilds)
-		.where(
-			and(
-				eq(environmentBuilds.environmentId, environmentId),
-				eq(environmentBuilds.status, "succeeded"),
-				isNotNull(environmentBuilds.templateDrive),
-				isNull(environmentBuilds.templateDeletedAt),
-			),
-		)
-		.orderBy(desc(environmentBuilds.startedAt));
-	return rows.flatMap((row) =>
-		row.templateDrive ? [{ id: row.id, templateDrive: row.templateDrive }] : [],
-	);
 }
 
 export async function markTemplateDeleted(buildId: string): Promise<void> {

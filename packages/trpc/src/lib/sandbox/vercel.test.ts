@@ -403,7 +403,11 @@ describe("only production deletes, except a box the caller made", () => {
 
 describe("provisionSandbox", () => {
 	let created:
-		| { snapshotExpiration?: number; mounts?: Record<string, unknown> }
+		| {
+				snapshotExpiration?: number;
+				mounts?: Record<string, unknown>;
+				persistent?: boolean;
+		  }
 		| undefined;
 	const drives: unknown[] = [];
 	stub(Sandbox, {
@@ -438,7 +442,7 @@ describe("provisionSandbox", () => {
 		expect(created?.snapshotExpiration).toBe(0);
 	});
 
-	test("a workspace with a drive gets it made in its region and mounted read-write", async () => {
+	test("a workspace with a drive gets it made in its region and mounted read-write, on a box that keeps nothing", async () => {
 		const provision = provisionSandbox({
 			name: "ws-new",
 			environment: { sourceKind: "image", sourceRef: "img", region: "sfo1" },
@@ -447,10 +451,11 @@ describe("provisionSandbox", () => {
 				hostSecret: "secret",
 				networkPolicy: "allow-all",
 				vcpus: 2,
+				workspaceDrive: "drive-ws-new",
 			} as unknown as SandboxClaim,
-			workspaceDrive: "drive-ws-new",
 		});
 		await expect(provision).rejects.toThrow("created");
+		expect(created?.persistent).toBe(false);
 		expect(drives).toEqual([{ name: "drive-ws-new", region: "sfo1" }]);
 		expect(created?.mounts?.["/mnt/superset-drive"]).toEqual({
 			drive: "drive-ws-new",
@@ -655,14 +660,23 @@ describe("wakeSandbox", () => {
 		expect(woken).toBeNull();
 		expect(calls).toEqual([]);
 	});
-	test("a workspace drive that stays attached is a wake that could not start", async () => {
+	test("a drive held by a box other than the one it replaces is left be, and the wake could not start", async () => {
 		running = false;
 		attachedDrive = "drive-ws-box";
 		let now = 0;
 		const error = await wakeSandbox({
 			providerSandboxId: "ws-box",
-			claim: { vcpus: 4, identity, networkPolicy: {} } as never,
-			workspaceDrive: "drive-ws-box",
+			claim: {
+				vcpus: 4,
+				identity,
+				networkPolicy: {},
+				workspaceDrive: "drive-ws-box",
+			} as never,
+			replacement: {
+				name: "ws-next",
+				environment: { sourceKind: "image", sourceRef: "img", region: "iad1" },
+				created: async () => {},
+			},
 			clock: {
 				now: () => now,
 				sleep: async (ms) => {
@@ -997,21 +1011,36 @@ describe("a wake's provider calls", () => {
 			currentSandboxName:
 				name === "drive-ws-box" && attachedChecks-- > 0 ? "ws-box" : undefined,
 		}),
+		getOrCreate: async () => ({}),
+	});
+	stub(globalThis, {
+		fetch: async () => new Response(null, { status: 503 }),
 	});
 	const driveMount = { "/mnt/superset-drive": { drive: "drive-ws-box" } };
 	const mountUpdates: unknown[] = [];
 	stub(Sandbox, {
-		get: async () => ({
-			status: "stopped",
-			region: "iad1",
-			vcpus: 8,
-			timeout: 1,
-			mounts: driveMount,
-			currentSnapshotId: "snap_1",
-			domain: () => "https://box.example",
-			update: async (patch: { mounts?: unknown }) => {
-				if (patch.mounts) mountUpdates.push(patch.mounts);
-			},
+		get: async ({ name }: { name: string }) => {
+			if (name === "ws-next") {
+				throw new APIError(new Response(null, { status: 404 }));
+			}
+			return {
+				status: "stopped",
+				region: "iad1",
+				vcpus: 8,
+				timeout: 1,
+				mounts: driveMount,
+				currentSnapshotId: "snap_1",
+				domain: () => "https://box.example",
+				update: async (patch: { mounts?: unknown }) => {
+					if (patch.mounts) mountUpdates.push(patch.mounts);
+				},
+			};
+		},
+		create: async () => ({
+			domain: () => "https://next.example",
+			writeFiles: async () => {},
+			runCommand: async () => ({}),
+			currentSession: () => ({ sessionId: "sess_next" }),
 		}),
 	});
 
@@ -1034,46 +1063,77 @@ describe("a wake's provider calls", () => {
 		});
 	});
 
-	test("a stopped box with its own drive resumes only once the earlier session has let the drive go, and keeps it mounted", async () => {
+	const layoutClaim = {
+		vcpus: 8,
+		hostSecret: "secret",
+		managedEnv: {},
+		identity: {
+			SUPERSET_SANDBOX_CONTRACT: "1",
+			SUPERSET_API_URL: "https://api.test",
+			SUPERSET_SANDBOX_WORKSPACE_ID: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+			SUPERSET_SANDBOX_ORGANIZATION_ID: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+			SUPERSET_SANDBOX_REPOSITORIES: "[]",
+			SUPERSET_SANDBOX_IMAGE_TAG: "image",
+			SUPERSET_SANDBOX_PROVIDER: "vercel",
+			SUPERSET_BUNDLE_SHA: "ab".repeat(32),
+		},
+		workspaceDrive: "drive-ws-box",
+	} as unknown as SandboxClaim;
+	const clock = (slept: number[] = []) => {
+		let now = 0;
+		return {
+			now: () => now,
+			sleep: async (ms: number) => {
+				slept.push(ms);
+				now += ms;
+			},
+		};
+	};
+
+	test("a stopped box with its own drive is not resumed: a new box is made once the drive is free", async () => {
 		spans.length = 0;
 		mountUpdates.length = 0;
 		attachedChecks = 2;
 		const slept: number[] = [];
-		const clock = {
-			now: () => 0,
-			sleep: async (ms: number) => {
-				slept.push(ms);
-			},
-		};
-		const stop = new Error("stop before resume");
+		const stop = new Error("stop before the new box");
 		await expect(
 			wakeSandbox({
 				providerSandboxId: "ws-box",
-				claim: {
-					vcpus: 8,
-					identity: { SUPERSET_BUNDLE_SHA: "ab".repeat(32) },
-				} as unknown as SandboxClaim,
-				workspaceDrive: "drive-ws-box",
-				clock,
+				claim: layoutClaim,
+				replacement: {
+					name: "ws-next",
+					environment: {
+						sourceKind: "image",
+						sourceRef: "img",
+						region: "iad1",
+					},
+					created: async () => {},
+				},
+				clock: clock(slept),
 				beforeResume: () => Promise.reject(stop),
 			}),
 		).rejects.toBe(stop);
-		expect(slept).toHaveLength(2);
-		expect(spans).toEqual([
-			"get box",
-			"update timeout",
-			"wait for drive",
-			"update mounts",
-		]);
-		expect(mountUpdates).toEqual([
-			{
-				...driveMount,
-				"/opt/agents": {
-					drive: "agent-tools-iad1-abababababab",
-					mode: "snapshot",
+		expect(slept).toHaveLength(1);
+		expect(spans).toEqual(["get box", "free drive"]);
+		expect(mountUpdates).toEqual([]);
+	});
+
+	test("the row moves to the new box before its host answers, so a later wake does not wait on a drive the new box holds", async () => {
+		let moved = false;
+		const error = await wakeSandbox({
+			providerSandboxId: "ws-box",
+			claim: layoutClaim,
+			replacement: {
+				name: "ws-next",
+				environment: { sourceKind: "image", sourceRef: "img", region: "iad1" },
+				created: async () => {
+					moved = true;
 				},
 			},
-		]);
+			clock: clock(),
+		}).catch((caught: Error) => caught);
+		expect(moved).toBe(true);
+		expect(error).toBeInstanceOf(CloudWorkspaceNotStartedError);
 	});
 });
 

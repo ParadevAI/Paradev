@@ -64,6 +64,7 @@ export {
 	deleteSandbox,
 	describeSandbox,
 	findSandboxSession,
+	forkWorkspaceDrive,
 	HOST_SERVICE_PORT,
 	keepaliveWindowMs,
 	type ListedSandbox,

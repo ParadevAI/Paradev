@@ -83,12 +83,15 @@ let install: { durationMs: number; exitCode: number; output: string };
 let failNext: Partial<Record<string, number>>;
 let swapAllowed: boolean;
 let rootDiskAgents: string;
-let goldens: Array<{ id: string; goldenRef: string }>;
+let goldens: Array<{
+	id: string;
+	goldenRef: string;
+	templateDrive?: string;
+}>;
 let deleteFails: Set<string>;
 let deleteRefused: boolean;
 let goldensDeleted: string[];
 let overlayRoot: boolean;
-let templates: Array<{ id: string; templateDrive: string }>;
 let drivesDeleted: string[];
 
 function failOnce(name: string): void {
@@ -209,12 +212,6 @@ stub(store, {
 	claimBuildTemplate: async (_id: string, templateDrive: string) => {
 		build = { ...build, templateDrive };
 	},
-	succeedTemplateBuild: async () => {
-		if (build.status !== "running") return;
-		calls.push("publish");
-		build = { ...build, status: "succeeded" };
-	},
-	undeletedTemplates: async () => templates,
 	markTemplateDeleted: async () => {
 		build = { ...build, templateDeletedAt: new Date(now) };
 	},
@@ -299,7 +296,6 @@ beforeEach(() => {
 	deleteRefused = false;
 	goldensDeleted = [];
 	overlayRoot = false;
-	templates = [];
 	drivesDeleted = [];
 });
 
@@ -424,41 +420,49 @@ describe("environmentBuildWorkflow", () => {
 	});
 
 	describe("under the overlay flag", () => {
-		const TEMPLATE = "tpl-00000000-00000000-iad1";
+		const TEMPLATE = "tpl-00000000-00000000-sfo1";
 		beforeEach(() => {
 			overlayRoot = true;
+			environment = { ...environment, region: "sfo1" };
 		});
 
-		test("writes a template drive from the image, published only once the builder let go of it", async () => {
-			templates = ["t4", "t3", "t2", "t1"].map((id) => ({
-				id,
-				templateDrive: `tpl-${id}`,
-			}));
+		test("writes a template drive from the image, then refreshes the golden once the builder let go of the drive", async () => {
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(calls).toEqual([
-				`create:image:${BOX}`,
+				`create:image:${BOX}-tpl`,
 				"layout",
 				"start:checkout:overlay",
 				"start:install:overlay",
 				"seal",
 				"stop",
-				"publish",
+				"create",
+				"start:checkout",
+				"start:install",
+				"stop",
+				"activate",
 			]);
-			expect(now - (stoppedAt ?? now)).toBeGreaterThanOrEqual(STOP_MS);
 			expect(build).toMatchObject({
 				status: "succeeded",
 				templateDrive: TEMPLATE,
-				goldenRef: null,
+				templateDeletedAt: null,
+				goldenRef: BOX,
 			});
-			expect(drivesDeleted).toEqual(["tpl-t1"]);
 		});
 
-		test("a seal that keeps failing fails the build and deletes the drive", async () => {
+		test("a seal that keeps failing drops only the template; the golden still refreshes", async () => {
 			failNext = { seal: MAX_ATTEMPTS };
-			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("failed");
-			expect(calls).not.toContain("publish");
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(calls).toContain(`delete:${BOX}-tpl`);
 			expect(drivesDeleted).toEqual([TEMPLATE]);
 			expect(build.templateDeletedAt).not.toBeNull();
+			expect(build.goldenRef).toBe(BOX);
+		});
+
+		test("outside the overlay region no template is made", async () => {
+			environment = { ...environment, region: "iad1" };
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(calls).not.toContain("layout");
+			expect(build.templateDrive).toBeNull();
 		});
 	});
 
@@ -480,6 +484,15 @@ describe("environmentBuildWorkflow", () => {
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(goldensDeleted).toEqual(["b1"]);
 			expect(calls.slice(-2)).toEqual(["activate", "delete:env-oldest"]);
+		});
+
+		test("a deleted golden takes its template with it", async () => {
+			goldens = fourGoldens().map((golden) => ({
+				...golden,
+				templateDrive: `tpl-${golden.id}`,
+			}));
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(drivesDeleted).toEqual(["tpl-b1"]);
 		});
 
 		test("a failed delete is not marked and does not fail the build", async () => {
