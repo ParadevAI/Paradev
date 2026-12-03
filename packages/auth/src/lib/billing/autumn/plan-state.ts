@@ -153,6 +153,12 @@ export async function organizationBilling(
 		});
 		return shared;
 	}
+	return refreshOrganizationBilling(organizationId);
+}
+
+async function refreshOrganizationBilling(
+	organizationId: string,
+): Promise<OrganizationBilling> {
 	try {
 		const value = await fetchBilling(organizationId);
 		memory.set(organizationId, {
@@ -201,11 +207,12 @@ export async function organizationEnvironmentLimitFromAutumn(
 	return (await organizationBilling(organizationId)).environmentLimit ?? null;
 }
 
+/** Reads Autumn, not the cache: another API instance may have just scheduled a plan with a lower cap. */
 export async function organizationSeatCapsFromAutumn(
 	organizationId: string,
 ): Promise<SeatCaps> {
 	const { seatLimit, scheduledSeatLimit } =
-		await organizationBilling(organizationId);
+		await refreshOrganizationBilling(organizationId);
 	return { seatLimit, scheduledSeatLimit };
 }
 

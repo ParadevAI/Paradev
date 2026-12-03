@@ -21,6 +21,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { autumnClient, billingUsesAutumn } from "../../../autumn";
 import { countBillableSeats, countMembers } from "../../../utils/billing";
+import { withOrganizationMembersLock } from "../../organization-members-lock";
 import { isAwsMarketplaceOrganization } from "../aws-marketplace/organization";
 import {
 	currentPlanIdForLegacy,
@@ -281,36 +282,41 @@ export const autumnBillingRoutes = {
 								: "This organization's plan changed. Reload billing and try again.",
 					});
 				}
-				const seats = Math.max(
-					1,
-					await countBillableSeats(caller.organizationId),
-				);
-				await refuseOversizedPlan(caller.organizationId, planId);
-				const purchase = await seatPurchase(planId, seats);
-				const startsAt = await yearlyRenewalStart(
+				const result = await withOrganizationMembersLock(
 					caller.organizationId,
-					planId,
-					() =>
-						autumnClient.billing.previewAttach({
+					async () => {
+						const seats = Math.max(
+							1,
+							await countBillableSeats(caller.organizationId),
+						);
+						await refuseOversizedPlan(caller.organizationId, planId);
+						const purchase = await seatPurchase(planId, seats);
+						const startsAt = await yearlyRenewalStart(
+							caller.organizationId,
+							planId,
+							() =>
+								autumnClient.billing.previewAttach({
+									customerId: caller.organizationId,
+									planId,
+									...purchase.quantities,
+								}),
+						);
+						return autumnClient.billing.attach({
 							customerId: caller.organizationId,
 							planId,
 							...purchase.quantities,
-						}),
+							...(startsAt && { startsAt }),
+							successUrl: ctx.body.successUrl,
+							redirectMode: ctx.body.confirmed ? "if_required" : "always",
+							checkoutSessionParams: checkoutSessionParams({
+								yearly: purchase.yearly,
+								organizationId: caller.organizationId,
+								userId: caller.userId,
+								cancelUrl: ctx.body.cancelUrl,
+							}),
+						});
+					},
 				);
-				const result = await autumnClient.billing.attach({
-					customerId: caller.organizationId,
-					planId,
-					...purchase.quantities,
-					...(startsAt && { startsAt }),
-					successUrl: ctx.body.successUrl,
-					redirectMode: ctx.body.confirmed ? "if_required" : "always",
-					checkoutSessionParams: checkoutSessionParams({
-						yearly: purchase.yearly,
-						organizationId: caller.organizationId,
-						userId: caller.userId,
-						cancelUrl: ctx.body.cancelUrl,
-					}),
-				});
 				if (!result.paymentUrl) await afterPlanChange(caller.organizationId);
 				return ctx.json(result);
 			},
