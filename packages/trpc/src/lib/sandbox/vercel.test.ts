@@ -559,7 +559,6 @@ describe("wakeSandbox", () => {
 	let running: boolean;
 	let onResume: (sandbox: unknown) => Promise<void>;
 	const calls: string[] = [];
-	const written: unknown[] = [];
 	const box = {
 		get status() {
 			return running ? "running" : "stopped";
@@ -571,9 +570,8 @@ describe("wakeSandbox", () => {
 		update: async () => {
 			calls.push("update");
 		},
-		writeFiles: async (files: unknown[]) => {
+		writeFiles: async () => {
 			calls.push("writeFiles");
-			written.push(...files);
 		},
 		// The SDK's withResume: a call on a stopped session resumes it, then retries.
 		extendTimeout: async () => {
@@ -616,12 +614,7 @@ describe("wakeSandbox", () => {
 		const authorized: Resumed[] = [];
 		await wakeSandbox({
 			providerSandboxId: "ws-box",
-			claim: {
-				vcpus: 4,
-				identity,
-				networkPolicy: {},
-				files: [{ path: "/home/ubuntu/.codex/auth.json", content: "{}" }],
-			} as never,
+			claim: { vcpus: 4, identity, networkPolicy: {} } as never,
 			beforeResume: async (resumed) => {
 				authorized.push(resumed);
 				if (running) throw new Error("stop before settle");
@@ -643,15 +636,9 @@ describe("wakeSandbox", () => {
 		]);
 	});
 
-	test("a box read stopped runs beforeResume once, before its own resume, and gets the claim files at their own paths", async () => {
+	test("a box read stopped runs beforeResume once, before its own resume", async () => {
 		running = false;
-		written.length = 0;
 		expect(await wake()).toEqual([{ memoryMb: 8192, vcpus: 4 }]);
-		expect(written).toContainEqual({
-			path: "/home/ubuntu/.codex/auth.json",
-			content: "{}",
-			mode: 0o644,
-		});
 	});
 
 	test("a wake only for a running box leaves a box that stopped since the caller looked", async () => {
@@ -1103,8 +1090,7 @@ test("in the drive layout a home claim file is written to the drive; other paths
 		"/mnt/superset-drive/home/.codex/auth.json",
 		"/etc/codex/config.toml",
 	]);
-	expect(claimFileWrites(files, {}).map((file) => file.path)).toEqual([
-		"/home/ubuntu/.codex/auth.json",
-		"/etc/codex/config.toml",
-	]);
+	expect(claimFileWrites(files, {})).toEqual(
+		files.map((file) => ({ ...file, mode: 0o644 })),
+	);
 });

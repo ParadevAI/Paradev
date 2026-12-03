@@ -27,6 +27,7 @@ export const SANDBOX_PATHS = {
 	environmentConfig: "/etc/superset/environment.toml",
 	contract: "/etc/superset/contract.sh",
 	state: "/var/lib/superset",
+	docker: "/var/lib/docker",
 	hostDb: "/var/lib/superset/host.db",
 	/** One marker per repository path once its checkout is in place. */
 	checkouts: "/var/lib/superset/checkouts",
@@ -47,9 +48,10 @@ export const SANDBOX_PATHS = {
 	workspaceDrive: "/mnt/superset-drive",
 	/** One line on the workspace drive: the id of the workspace it belongs to. */
 	workspaceDriveOwner: "/mnt/superset-drive/owner",
-	/** Present on a drive in the drive layout; a layout boot refuses a drive without it. */
-	workspaceDriveLayout: "/mnt/superset-drive/layout",
-	/** In the drive layout, bound onto `workspace`, `home`, `state` and /var/lib/docker. */
+	/**
+	 * A drive with `driveWorkspace` is in the drive layout: the boot binds
+	 * these four onto `workspace`, `home`, `state` and `docker`.
+	 */
 	driveWorkspace: "/mnt/superset-drive/workspace",
 	driveHome: "/mnt/superset-drive/home",
 	driveState: "/mnt/superset-drive/state",
@@ -150,7 +152,7 @@ export const sandboxIdentitySchema = z.object({
 	SUPERSET_SANDBOX_BOX_LOGS: z.literal("1").optional(),
 	/** The root is an overlay whose upper is on the workspace drive. Absent is off. */
 	SUPERSET_SANDBOX_OVERLAY: z.literal("1").optional(),
-	/** With the overlay: user data lives on the drive, bound onto its real paths. Absent is off. */
+	/** The drive is in the drive layout: home claim files go to its home. Absent is off. */
 	SUPERSET_SANDBOX_DRIVE_LAYOUT: z.literal("1").optional(),
 	/** A built-in agent to run once on first boot; see cloud-agent-launch. */
 	SUPERSET_SANDBOX_AGENT: z.string().optional(),
@@ -280,11 +282,11 @@ export function renderContractShell(): string {
 		SUPERSET_AGENTS_DIR: SANDBOX_PATHS.agents,
 		SUPERSET_WORKSPACE_DRIVE_DIR: SANDBOX_PATHS.workspaceDrive,
 		SUPERSET_WORKSPACE_DRIVE_OWNER: SANDBOX_PATHS.workspaceDriveOwner,
-		SUPERSET_WORKSPACE_DRIVE_LAYOUT: SANDBOX_PATHS.workspaceDriveLayout,
 		SUPERSET_DRIVE_WORKSPACE_DIR: SANDBOX_PATHS.driveWorkspace,
 		SUPERSET_DRIVE_HOME_DIR: SANDBOX_PATHS.driveHome,
 		SUPERSET_DRIVE_STATE_DIR: SANDBOX_PATHS.driveState,
 		SUPERSET_DRIVE_DOCKER_DIR: SANDBOX_PATHS.driveDocker,
+		SUPERSET_DOCKER_DIR: SANDBOX_PATHS.docker,
 		SUPERSET_OVERLAY_SHARED_DIRS: SANDBOX_PATHS.overlayShared.join(" "),
 		SUPERSET_OVERLAY_ROOT_COMMAND: SANDBOX_PATHS.overlayRootCommand,
 		SUPERSET_HOST_SERVICE_PORT: SANDBOX_PORTS.hostService,

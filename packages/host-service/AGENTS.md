@@ -12,7 +12,3 @@ a host as old as `MIN_HOST_SERVICE_VERSION` (`packages/shared/src/host-version.t
 - Also raise `MIN_HOST_SERVICE_VERSION` when a change needs a newer host, with a note in that file
   on why. #6658 changed the client transport without raising it, and desktop 1.24.0 got a 405 on
   every query to older hosts.
-
-`host.db` migrations (`drizzle/`) are expand-only across one release: a cloud workspace's host.db
-lives on its drive and outlives releases, and a box may boot the previous bundle on it. Add
-columns and tables; drop or rename only one release after nothing reads the old shape.
