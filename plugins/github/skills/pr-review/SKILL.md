@@ -78,11 +78,13 @@ reading outside the diff. Do not merge them into one read: the second and third
 passes find what the first walks past.
 
 For a diff under about 150 changed lines, make the passes yourself, one after
-another. Above that, when you can start subagents, run the three as subagents in
-parallel: give each the diff, the behavior list, its questions below, and the worktree
-path, and ask for candidate findings with file, line, and the sequence of events that
-triggers each. Start them in the foreground and wait for all three in the same turn;
-do not end your turn while they run.
+another. Above that, when you can start subagents, you must run the three as
+subagents in parallel: a single reader of a diff that size misses most of what three
+find. Give each subagent the diff, the behavior list, its questions below, and the
+worktree path, and ask for candidate findings with file, line, and the sequence of
+events that triggers each. Start them in the foreground and wait for all three in the
+same turn; do not end your turn while they run. Without subagents, make the passes
+yourself and take the time they need.
 
 **Pass 1: follow the code.** For each changed function, read its callers and what it
 calls.
