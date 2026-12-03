@@ -395,8 +395,12 @@ echo "dotfile: $(cat /home/ubuntu/.rebuild-dotfile)"
 async function deleteTest() {
 	const name = arg("--box") ?? "";
 	if (!name.startsWith("rebuild-")) throw new Error("delete only takes rebuild-* test resources");
+	const snaps = await (await Snapshot.list({ ...creds, name, limit: 50 } as never)).toArray();
 	const box = await getBox(name).catch(() => null);
 	if (box) await box.delete();
+	for (const snap of snaps) await (await Snapshot.get({ ...creds, snapshotId: snap.id } as never)).delete().catch(() => {});
+	const left = (await (await Snapshot.list({ ...creds, name, limit: 50 } as never)).toArray()).filter((x) => x.status !== "deleted").length;
+	say(`snapshots of ${name}: ${snaps.length} deleted, ${left} left`);
 	const d = await Drive.get({ ...creds, name } as never).catch(() => null);
 	if (d) await d.delete();
 	say(`deleted ${name}: box ${box ? "yes" : "none"}, drive ${d ? "yes" : "none"}`);
