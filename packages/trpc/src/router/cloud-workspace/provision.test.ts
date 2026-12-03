@@ -30,7 +30,9 @@ stub(db.query.cloudWorkspaces, {
 		providerSandboxId: "ws-box",
 	}),
 });
+let boxExists = false;
 stub(sandbox, {
+	sandboxExists: async () => boxExists,
 	buildSandboxClaim: async (args: { row: ClaimedRow }) => {
 		claimedRows.push(args.row);
 		throw claimError;
@@ -59,14 +61,18 @@ stub(Sentry, {
 });
 
 /** The row update a failure makes; `moved` says whether the row was still in a `from` status. */
-function rowUpdate(moved: boolean, sets: unknown[] = []) {
+function rowUpdate(
+	moved: boolean,
+	sets: unknown[] = [],
+	returned: Record<string, unknown> = {},
+) {
 	return {
 		update: () => ({
 			set: (values: unknown) => {
 				sets.push(values);
 				return {
 					where: () => ({
-						returning: async () => (moved ? [{ id: "ws_1" }] : []),
+						returning: async () => (moved ? [{ id: "ws_1", ...returned }] : []),
 					}),
 				};
 			},
@@ -76,7 +82,13 @@ function rowUpdate(moved: boolean, sets: unknown[] = []) {
 
 describe("a provision under the sandbox-overlay-root flag", () => {
 	const sets: unknown[] = [];
-	stub(db, rowUpdate(true, sets));
+	stub(
+		db,
+		rowUpdate(true, sets, {
+			goldenRef: "env-image-1",
+			goldenSnapshotId: "snap_golden",
+		}),
+	);
 
 	test("with the flag on, the drive's name is on the row before the claim; with it off, there is no drive", async () => {
 		claimError = new Error("stop after the claim");
@@ -111,6 +123,25 @@ describe("a provision under the sandbox-overlay-root flag", () => {
 		golden = null;
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		expect(claimedRows.at(-1)?.goldenSnapshotId).toBeUndefined();
+		overlayRoot = false;
+	});
+
+	test("a repeated delivery that finds a box an earlier run made pins no golden on it", async () => {
+		claimError = new Error("stop after the claim");
+		overlayRoot = true;
+		boxExists = true;
+		golden = {
+			buildId: "build_1",
+			goldenRef: "env-image-1",
+			snapshotId: "snap_golden",
+			bundleSha: "b".repeat(64),
+			imageDigest: "sha256:image",
+			region: "sfo1",
+		};
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(claimedRows.at(-1)?.goldenSnapshotId).toBeUndefined();
+		boxExists = false;
+		golden = null;
 		overlayRoot = false;
 	});
 });

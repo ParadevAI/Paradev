@@ -151,7 +151,7 @@ export async function buildSandboxClaim(args: {
 		...(creator ? { SUPERSET_SANDBOX_CREATOR_USER_ID: creator } : {}),
 		SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify(repositories),
 		SUPERSET_SANDBOX_PLUGINS: JSON.stringify(plugins),
-		SUPERSET_SANDBOX_IMAGE_TAG: environment.sourceRef,
+		SUPERSET_SANDBOX_IMAGE_TAG: golden?.goldenRef ?? environment.sourceRef,
 		SUPERSET_SANDBOX_PROVIDER: args.row.provider,
 		SUPERSET_BUNDLE_SHA: bundleSha ?? environment.bundleSha,
 		...(golden ? { SUPERSET_SANDBOX_OVERLAY: "1" as const } : {}),

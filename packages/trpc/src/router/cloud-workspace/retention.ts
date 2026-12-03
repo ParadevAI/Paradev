@@ -13,6 +13,7 @@ import {
 	listProjectSandboxes,
 } from "../../lib/sandbox";
 import { isProductionDeployment } from "../../lib/sandbox/environment-build/deployment";
+import { undeletedGoldenBundles } from "../../lib/sandbox/environment-build/store";
 import { namedDrives, namedSandboxes, teardownBox } from "./teardown";
 import { BATCH, DAY_MS, findPastWait, retireWorkspace, WAIT } from "./wait";
 
@@ -66,6 +67,7 @@ const defaultRetentionDeps = {
 	namedSandboxes,
 	namedDrives,
 	recentReleases,
+	undeletedGoldenBundles,
 	teardownBox,
 	deleteDrive,
 	log: (line: string) => console.log(line),
@@ -131,6 +133,7 @@ const RULES: Array<{ name: string; select: (ctx: Ctx) => Promise<Verdict[]> }> =
 			name: "drives",
 			select: async (ctx) => {
 				const [current, previous] = await ctx.deps.recentReleases();
+				const goldenBundles = await ctx.deps.undeletedGoldenBundles();
 				const of = (release: { sha: string }, name: string) =>
 					name.endsWith(`-${release.sha.slice(0, 12)}`);
 				const previousKept =
@@ -158,9 +161,11 @@ const RULES: Array<{ name: string; select: (ctx: Ctx) => Promise<Verdict[]> }> =
 									? "the current release's"
 									: previousKept && previous && of(previous, drive.name)
 										? "the previous release's, kept 48 h after the current one"
-										: age < AGENTS_DRIVE_KEEP_MS
-											? "made less than 48 h ago"
-											: undefined;
+										: goldenBundles.some((sha) => of({ sha }, drive.name))
+											? "an image golden's bundle"
+											: age < AGENTS_DRIVE_KEEP_MS
+												? "made less than 48 h ago"
+												: undefined;
 					return {
 						name: drive.name,
 						keep,

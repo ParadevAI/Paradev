@@ -62,6 +62,7 @@ describe("buildSandboxClaim", () => {
 		expect(overlay.claim.identity).toMatchObject({
 			SUPERSET_SANDBOX_OVERLAY: "1",
 			SUPERSET_BUNDLE_SHA: GOLDEN_BUNDLE,
+			SUPERSET_SANDBOX_IMAGE_TAG: "env-image-1",
 		});
 		expect(overlay.environment).toEqual({
 			sourceKind: "snapshot",
@@ -72,6 +73,7 @@ describe("buildSandboxClaim", () => {
 		const today = await buildSandboxClaim({ row });
 		expect(today.claim.identity.SUPERSET_SANDBOX_OVERLAY).toBeUndefined();
 		expect(today.claim.identity.SUPERSET_BUNDLE_SHA).toBe(ENVIRONMENT_BUNDLE);
+		expect(today.claim.identity.SUPERSET_SANDBOX_IMAGE_TAG).toBe("env-golden");
 		expect(today.environment).toEqual({
 			sourceKind: "fork",
 			sourceRef: "env-golden",

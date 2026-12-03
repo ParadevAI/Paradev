@@ -7,7 +7,7 @@ import { cloudUsageRefusalKey } from "@superset/shared/billing";
 import type { CloudAgentLaunch } from "@superset/shared/cloud-agent-launch";
 import { CLOUD_WORKSPACE_PROVISION_TRANSACTION } from "@superset/shared/constants";
 import { sandboxWorkspaceDrive } from "@superset/shared/sandbox/contract";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { controlTags } from "../../lib/control-log";
 import { nudge } from "../../lib/realtime";
 import {
@@ -15,6 +15,7 @@ import {
 	buildSandboxClaim,
 	provisionSandbox,
 	SandboxNotReadyError,
+	sandboxExists,
 	scheduleRulesRefresh,
 	settleSandbox,
 	stopSandbox,
@@ -128,38 +129,25 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	return { ...row, workspaceDrive };
 }
 
-/**
- * A workspace with a drive starts from its environment's overlay golden when
- * there is one, and keeps that golden for good.
- * Without one it is a box like today's, with the drive mounted.
- */
+/** A new box with a drive starts from its environment's overlay golden, when there is one, for good. */
 async function withGolden<T extends typeof cloudWorkspaces.$inferSelect>(
 	row: T,
 ): Promise<T> {
 	if (!row.workspaceDrive || row.goldenSnapshotId) return row;
 	const golden = await currentOverlayGolden(row.environmentId);
-	if (!golden) return row;
-	const pinned = {
-		goldenRef: golden.goldenRef,
-		goldenSnapshotId: golden.snapshotId,
-	};
-	const [set] = await db
+	if (!golden || (await sandboxExists(row.providerSandboxId))) return row;
+	const [pinned] = await db
 		.update(cloudWorkspaces)
-		.set(pinned)
-		.where(
-			and(
-				eq(cloudWorkspaces.id, row.id),
-				isNull(cloudWorkspaces.goldenSnapshotId),
-			),
-		)
-		.returning({ id: cloudWorkspaces.id });
-	if (set) return { ...row, ...pinned };
-	// A concurrent run of this job recorded its golden first.
-	const current = await db.query.cloudWorkspaces.findFirst({
-		where: eq(cloudWorkspaces.id, row.id),
-		columns: { goldenRef: true, goldenSnapshotId: true },
-	});
-	return { ...row, ...current };
+		.set({
+			goldenRef: sql`coalesce(${cloudWorkspaces.goldenRef}, ${golden.goldenRef})`,
+			goldenSnapshotId: sql`coalesce(${cloudWorkspaces.goldenSnapshotId}, ${golden.snapshotId})`,
+		})
+		.where(eq(cloudWorkspaces.id, row.id))
+		.returning({
+			goldenRef: cloudWorkspaces.goldenRef,
+			goldenSnapshotId: cloudWorkspaces.goldenSnapshotId,
+		});
+	return { ...row, ...pinned };
 }
 
 async function provision(

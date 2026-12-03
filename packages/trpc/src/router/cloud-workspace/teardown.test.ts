@@ -9,6 +9,8 @@ import { anyOf, teardownBox } from "./teardown";
 let calls: string[] = [];
 let production = true;
 let named: string[] = [];
+/** Goldens workspace rows start from. */
+let pinned: string[] = [];
 /** Goldens environment_builds keeps, by whether their environment is archived. */
 let kept: Array<{ name: string; environmentArchived: boolean }> = [];
 const render = (where: Parameters<PgDialect["sqlToQuery"]>[0]) =>
@@ -31,7 +33,12 @@ stub(db, {
 							},
 						}),
 					}
-				: { where: async () => named.map((name) => ({ name })) },
+				: {
+						where: async (where: Parameters<PgDialect["sqlToQuery"]>[0]) =>
+							(render(where).includes('"golden_ref"') ? pinned : named).map(
+								(name) => ({ name }),
+							),
+					},
 	}),
 });
 stub(sandbox, {
@@ -56,6 +63,7 @@ stub(sandbox, {
 beforeEach(() => {
 	calls = [];
 	named = [];
+	pinned = [];
 	kept = [];
 });
 
@@ -86,6 +94,13 @@ describe("teardownBox", () => {
 		kept = [{ name: "envb-kept", environmentArchived: true }];
 		expect(await teardownBox("envb-kept")).toBe(true);
 		expect(calls).toEqual(["delete:envb-kept"]);
+	});
+
+	test("keeps a golden a workspace row starts from, even when its environment is archived", async () => {
+		kept = [{ name: "envb-image", environmentArchived: true }];
+		pinned = ["envb-image"];
+		expect(await teardownBox("envb-image")).toBe(false);
+		expect(calls).toEqual([]);
 	});
 
 	test("outside production it stops and deletes nothing, and reports nothing deleted", async () => {

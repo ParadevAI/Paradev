@@ -361,13 +361,18 @@ export async function goldenBundleSha(goldenRef: string): Promise<string> {
 	const [row] = await db
 		.select({ bundleSha: environmentBuilds.bundleSha })
 		.from(environmentBuilds)
-		.where(eq(environmentBuilds.goldenRef, goldenRef))
+		.where(
+			and(
+				eq(environmentBuilds.goldenRef, goldenRef),
+				isNotNull(environmentBuilds.goldenSnapshotId),
+			),
+		)
 		.limit(1);
 	if (!row?.bundleSha) throw new Error(`Golden ${goldenRef} has no bundle`);
 	return row.bundleSha;
 }
 
-/** Goldens an overlay workspace that is not archived starts from. */
+/** Goldens a workspace starts from, until it is retired. */
 export async function pinnedGoldenRefs(
 	environmentId: string,
 ): Promise<Set<string>> {
@@ -378,10 +383,23 @@ export async function pinnedGoldenRefs(
 			and(
 				eq(cloudWorkspaces.environmentId, environmentId),
 				isNotNull(cloudWorkspaces.goldenRef),
-				ne(cloudWorkspaces.status, "archived"),
 			),
 		);
 	return new Set(rows.flatMap((row) => (row.goldenRef ? [row.goldenRef] : [])));
+}
+
+/** The bundles of image goldens not deleted yet: their workspaces mount those agents drives. */
+export async function undeletedGoldenBundles(): Promise<string[]> {
+	const rows = await db
+		.selectDistinct({ bundleSha: environmentBuilds.bundleSha })
+		.from(environmentBuilds)
+		.where(
+			and(
+				isNotNull(environmentBuilds.goldenSnapshotId),
+				isNull(environmentBuilds.goldenDeletedAt),
+			),
+		);
+	return rows.flatMap((row) => (row.bundleSha ? [row.bundleSha] : []));
 }
 
 export async function markGoldenDeleted(buildId: string): Promise<void> {

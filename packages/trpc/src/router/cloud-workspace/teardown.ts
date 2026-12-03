@@ -19,18 +19,22 @@ export function anyOf(column: AnyColumn, names: readonly string[]): SQL {
 /**
  * The names among `names` that a workspace row, in any status, or an
  * unarchived environment names: its active golden, or an older golden its
- * builds keep. A retire clears the row's name in the write that commits to
+ * builds keep. A golden a workspace row starts from is named by that row. A retire clears the row's name in the write that commits to
  * it, so a name still on a row is that row's.
  */
 export async function namedSandboxes(
 	names: readonly string[],
 ): Promise<Set<string>> {
 	if (names.length === 0) return new Set();
-	const [workspaces, goldens, kept] = await Promise.all([
+	const [workspaces, pinned, goldens, kept] = await Promise.all([
 		db
 			.select({ name: cloudWorkspaces.providerSandboxId })
 			.from(cloudWorkspaces)
 			.where(anyOf(cloudWorkspaces.providerSandboxId, names)),
+		db
+			.select({ name: cloudWorkspaces.goldenRef })
+			.from(cloudWorkspaces)
+			.where(anyOf(cloudWorkspaces.goldenRef, names)),
 		db
 			.select({ name: environments.sourceRef })
 			.from(environments)
@@ -56,7 +60,7 @@ export async function namedSandboxes(
 			),
 	]);
 	return new Set(
-		[...workspaces, ...goldens, ...kept].flatMap((row) =>
+		[...workspaces, ...pinned, ...goldens, ...kept].flatMap((row) =>
 			row.name ? [row.name] : [],
 		),
 	);

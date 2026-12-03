@@ -180,7 +180,7 @@ const getSandbox: (name: string) => Promise<NonResumingSandbox | null> =
 	getSandboxToWake;
 
 export interface SandboxEnvironment {
-	/** `snapshot`: an overlay workspace's golden, which every boot starts from again. */
+	/** `snapshot`: an overlay workspace's golden. */
 	sourceKind: "image" | "fork" | "snapshot";
 	sourceRef: string;
 	region: string;

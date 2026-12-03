@@ -73,6 +73,7 @@ function fakeDeps(more: Partial<RetentionDeps> = {}, unnamed: string[] = []) {
 		namedSandboxes: async (names) =>
 			new Set(names.filter((name) => !unnamed.includes(name))),
 		recentReleases: async () => [CURRENT, PREVIOUS],
+		undeletedGoldenBundles: async () => [],
 		teardownBox: async (name) => {
 			done.push(name);
 			return true;
@@ -301,6 +302,15 @@ describe("the cleanup job", () => {
 		);
 	});
 
+	test("agents drive: an image golden's bundle's is kept, whatever release it was", async () => {
+		const golden = "0123456789ab".repeat(5).padEnd(64, "0");
+		expect(
+			await agentsKeeps(`agent-tools-sfo1-${golden.slice(0, 12)}`, {
+				undeletedGoldenBundles: async () => [golden],
+			}),
+		).toBe("an image golden's bundle");
+	});
+
 	test("agents drive: one under 48 h old is kept", async () => {
 		expect(
 			await agentsKeeps("agent-tools-sfo1-aaaaaaaaaaaa", {}, NOW - 1.5 * DAY),
@@ -430,7 +440,7 @@ describe("retireWorkspace", () => {
 		]);
 	});
 
-	test("a workspace's drive is taken off its row in the retire write, and deleted with its box", async () => {
+	test("a workspace's drive and golden are taken off its row in the retire write, and the drive is deleted with its box", async () => {
 		steps = [];
 		expect(
 			await retireWorkspace(
@@ -438,7 +448,11 @@ describe("retireWorkspace", () => {
 				NOW,
 			),
 		).toBe(true);
-		expect(written?.set).toMatchObject({ workspaceDrive: null });
+		expect(written?.set).toMatchObject({
+			workspaceDrive: null,
+			goldenRef: null,
+			goldenSnapshotId: null,
+		});
 		expect(steps.at(-1)).toBe("delete ws-box1 drive-ws-box1");
 	});
 

@@ -160,6 +160,8 @@ export async function retireWorkspace(
 			}),
 			providerSandboxId: nextSandboxNameFor(row.id),
 			workspaceDrive: null,
+			goldenRef: null,
+			goldenSnapshotId: null,
 		})
 		.where(
 			and(
