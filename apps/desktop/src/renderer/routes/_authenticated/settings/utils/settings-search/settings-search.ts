@@ -84,6 +84,7 @@ export const SETTING_ITEM_ID = {
 	EXPERIMENTAL_CHAT_TURN_SNAPSHOTS: "experimental-chat-turn-snapshots",
 	EXPERIMENTAL_WAIT_FOR_SETUP_BEFORE_AGENT:
 		"experimental-wait-for-setup-before-agent",
+	EXPERIMENTAL_CLOSE_SETUP_ON_SUCCESS: "experimental-close-setup-on-success",
 	EXPERIMENTAL_RESTART_ONBOARDING: "experimental-restart-onboarding",
 	EXPERIMENTAL_NEW_LAYOUT: "experimental-new-layout",
 	EXPERIMENTAL_NEW_WORKSPACE_PAGE: "experimental-new-workspace-page",
@@ -1426,6 +1427,26 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"pickers",
 			"toggle",
 			"switch",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.EXPERIMENTAL_CLOSE_SETUP_ON_SUCCESS,
+		section: "experimental",
+		title: "Close Workspace Setup tab when setup succeeds",
+		description:
+			"Close the tab when the setup commands finish without errors. When setup fails, the tab stays open so you can see the error",
+		keywords: [
+			"experimental",
+			"workspace",
+			"setup",
+			"script",
+			"terminal",
+			"tab",
+			"close",
+			"auto",
+			"success",
+			"finish",
+			"install",
 		],
 	},
 	{

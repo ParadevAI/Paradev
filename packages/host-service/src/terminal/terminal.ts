@@ -82,6 +82,10 @@ import {
 import { repaintNudgeIntermediateSize } from "./repaint-nudge.ts";
 import { listTerminalResourceSessions } from "./resource-sessions.ts";
 import {
+	appendSetupSucceededMarker,
+	createSetupSucceededScanner,
+} from "./setup-succeeded-marker.ts";
+import {
 	getShellReadyMarkerEvidence,
 	recordShellReadyMarkerEvidence,
 } from "./shell-ready-evidence.ts";
@@ -629,6 +633,8 @@ interface TerminalSession {
 	initialCommandQueued: boolean;
 	trackCommandCompletion: boolean;
 	commandCompletionArmed: boolean;
+	/** Watches for the marker that a successful setup command prints; cleared on match. */
+	setupSucceededScan: ((chunk: Uint8Array) => boolean) | null;
 	/**
 	 * Basename of the launch shell. Picks the source keyword when a long
 	 * initialCommand is staged as a script (fish 4 removed `.`; sh/ksh
@@ -2615,6 +2621,11 @@ const FISH_PROMPT_STAGE_FAILED_NOTICE = new TextEncoder().encode(
 function queueInitialCommand(
 	session: TerminalSession,
 	initialCommand: string,
+	/**
+	 * Stage a multi-line command as a script. A typed newline submits the
+	 * first line at once, so an echo retype would run it twice.
+	 */
+	stageMultiline = false,
 ): void {
 	if (session.initialCommandQueued || session.exited) return;
 	session.initialCommandQueued = true;
@@ -2666,7 +2677,8 @@ function queueInitialCommand(
 		let typedText = effectiveCommand;
 		if (
 			Buffer.byteLength(effectiveCommand, "utf8") >
-			MAX_TYPED_INITIAL_COMMAND_BYTES
+				MAX_TYPED_INITIAL_COMMAND_BYTES ||
+			(stageMultiline && effectiveCommand.includes("\n"))
 		) {
 			const staged = stageInitialCommandScript(session, effectiveCommand);
 			if (staged) {
@@ -3020,6 +3032,25 @@ interface CreateTerminalSessionOptions {
 	 * above a brand-new shell.
 	 */
 	restoredNotice?: boolean;
+	/**
+	 * Append the setup-succeeded marker to `initialCommand` and report it to
+	 * the handler from {@link setSetupSucceededHandler}. Stored with the
+	 * session, so an adopted session keeps watching after a host restart.
+	 */
+	closeOnSetupSuccess?: boolean;
+}
+
+type SetupSucceededHandler = (args: {
+	workspaceId: string;
+	terminalId: string;
+}) => void;
+
+let setupSucceededHandler: SetupSucceededHandler | null = null;
+
+export function setSetupSucceededHandler(
+	handler: SetupSucceededHandler | null,
+): void {
+	setupSucceededHandler = handler;
 }
 
 function resolveTerminalCwd(
@@ -3111,6 +3142,7 @@ async function createTerminalSessionUnlocked({
 	rows: requestedRows,
 	adoptOnly = false,
 	restoredNotice = false,
+	closeOnSetupSuccess = false,
 }: CreateTerminalSessionOptions): Promise<
 	TerminalSession | CreateSessionError
 > {
@@ -3335,6 +3367,7 @@ async function createTerminalSessionUnlocked({
 			originWorkspaceId: workspaceId,
 			status: "active",
 			createdAt,
+			...(closeOnSetupSuccess && { closeOnSetupSuccess: true }),
 		})
 		.onConflictDoUpdate({
 			target: terminalSessions.id,
@@ -3343,6 +3376,7 @@ async function createTerminalSessionUnlocked({
 				status: "active",
 				createdAt,
 				endedAt: null,
+				...(closeOnSetupSuccess && { closeOnSetupSuccess: true }),
 			},
 		})
 		.run();
@@ -3350,12 +3384,15 @@ async function createTerminalSessionUnlocked({
 	// Read back rather than default to null: relaunching into the same
 	// terminal id (adoption, an agent resume) must keep the name it was given,
 	// and the conflict update above deliberately leaves the column alone.
-	const customTitle =
-		db
-			.select({ customTitle: terminalSessions.customTitle })
-			.from(terminalSessions)
-			.where(eq(terminalSessions.id, terminalId))
-			.get()?.customTitle ?? null;
+	const persisted = db
+		.select({
+			customTitle: terminalSessions.customTitle,
+			closeOnSetupSuccess: terminalSessions.closeOnSetupSuccess,
+		})
+		.from(terminalSessions)
+		.where(eq(terminalSessions.id, terminalId))
+		.get();
+	const customTitle = persisted?.customTitle ?? null;
 
 	// Determine shell readiness support. Adopted sessions are already past
 	// shell startup, so treat them as immediately ready — the OSC 133;A
@@ -3441,6 +3478,9 @@ async function createTerminalSessionUnlocked({
 		initialCommandQueued: isAdopted,
 		trackCommandCompletion,
 		commandCompletionArmed: false,
+		setupSucceededScan: persisted?.closeOnSetupSuccess
+			? createSetupSucceededScanner()
+			: null,
 		launchShellName: basename(shell),
 		portHintDecoder: new StringDecoder("utf8"),
 		modeTracker,
@@ -3497,6 +3537,14 @@ async function createTerminalSessionUnlocked({
 				);
 				for (const title of titleUpdates.updates) {
 					setSessionTitle(session, title);
+				}
+				if (session.setupSucceededScan?.(chunk)) {
+					session.setupSucceededScan = null;
+					db.update(terminalSessions)
+						.set({ closeOnSetupSuccess: null })
+						.where(eq(terminalSessions.id, terminalId))
+						.run();
+					setupSucceededHandler?.({ workspaceId, terminalId });
 				}
 
 				let bytes: Uint8Array = chunk;
@@ -3615,7 +3663,15 @@ async function createTerminalSessionUnlocked({
 			: Promise.resolve();
 
 	if (initialCommand) {
-		queueInitialCommand(session, initialCommand);
+		if (closeOnSetupSuccess) {
+			queueInitialCommand(
+				session,
+				appendSetupSucceededMarker(initialCommand, session.launchShellName),
+				true,
+			);
+		} else {
+			queueInitialCommand(session, initialCommand);
+		}
 	}
 
 	return session;
