@@ -376,7 +376,7 @@ try {
 	expect(
 		"second boot: checkout marker respected",
 		/checkout\.(skipped|fetched|cloned)/.test(log2),
-		log2.match(/checkout\..*/)?.[0],
+		log2.match(/checkout\.(fetched|cloned|skipped|\S+\.failed).*/)?.[0],
 	);
 	console.log(`\nboot log (second boot):\n${log2}`);
 
@@ -386,6 +386,53 @@ try {
 			/drive-claude/.test(exec("claude", { check: false, user: "ubuntu" })) &&
 			/drive-pi/.test(exec("pi", { check: false, user: "ubuntu" })),
 		log2.match(/agents\..*/)?.[0],
+	);
+
+	// A fork inherits a checkout with no marker. Its origin names the same
+	// repository in another case: fetch into it and keep what the golden
+	// installed. Another repository: reclone.
+	const bootFromInherited = (n: number, origin: string) => {
+		exec(
+			`pkill -u ubuntu -TERM || true; sleep 1; pkill -u ubuntu -KILL || true; pkill -x Xvnc || true; rm -rf ${SANDBOX_PATHS.run} ${SANDBOX_PATHS.checkouts}/@root; : > ${SANDBOX_PATHS.bootLog}`,
+			{ check: false },
+		);
+		exec(
+			`git -C ${SANDBOX_PATHS.workspace} remote set-url origin ${origin} && mkdir -p ${SANDBOX_PATHS.workspace}/node_modules/.golden && touch ${SANDBOX_PATHS.workspace}/node_modules/.golden/kept`,
+			{ user: "ubuntu" },
+		);
+		boot(n);
+		exec(
+			`for i in $(seq 1 1200); do [ -f ${SANDBOX_PATHS.run}/checkout.ready ] && exit 0; sleep 0.1; done`,
+			{ check: false },
+		);
+		return {
+			checkout: exec(`cat ${SANDBOX_PATHS.bootLog}`).match(
+				/checkout\.(fetched|cloned|skipped|\S+\.failed).*/,
+			)?.[0],
+			kept: /kept/.test(
+				exec(`ls ${SANDBOX_PATHS.workspace}/node_modules/.golden`, {
+					check: false,
+				}),
+			),
+		};
+	};
+	const sameRepo = bootFromInherited(
+		3,
+		"https://GitHub.com/ParadevAI/Paradev/",
+	);
+	expect(
+		"inherited checkout of the same repository in another case: fetched, node_modules kept",
+		/^checkout\.fetched /.test(sameRepo.checkout ?? "") && sameRepo.kept,
+		`${sameRepo.checkout}; node_modules kept: ${sameRepo.kept}`,
+	);
+	const otherRepo = bootFromInherited(
+		4,
+		"https://github.com/paradevai/paradev-other.git",
+	);
+	expect(
+		"inherited checkout of another repository: recloned",
+		/^checkout\.cloned /.test(otherRepo.checkout ?? "") && !otherRepo.kept,
+		`${otherRepo.checkout}; node_modules kept: ${otherRepo.kept}`,
 	);
 
 	// Without the drive the box has no agents: the boot is refused before
