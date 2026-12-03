@@ -125,7 +125,10 @@ export function register(server: McpServer): void {
 					.refine((value) => value !== undefined, {
 						message: "value is required; pass null to store null",
 					})
-					.describe("Any JSON value. Required; null stores null."),
+					.meta({
+						type: ["string", "number", "boolean", "object", "array", "null"],
+						description: "Any JSON value. Required; null stores null.",
+					}),
 				scope: scopeField,
 			})
 			.refine(hasPageRef, PAGE_REF_MESSAGE),
