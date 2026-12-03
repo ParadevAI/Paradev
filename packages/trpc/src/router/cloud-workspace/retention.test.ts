@@ -41,6 +41,7 @@ const row = (n: number, status: WaitStatus = "asleep"): WaitingWorkspace => ({
 	id: `ws_${n}`,
 	organizationId: "org_1",
 	providerSandboxId: `ws-box${n}`,
+	driveName: null,
 	status,
 });
 const box = (name: string, more: Partial<ListedSandbox> = {}) => ({
@@ -68,6 +69,7 @@ function fakeDeps(more: Partial<RetentionDeps> = {}, unnamed: string[] = []) {
 			done.push(row.id);
 			return true;
 		},
+		namedDrives: async () => new Set<string>(),
 		namedSandboxes: async (names) =>
 			new Set(names.filter((name) => !unnamed.includes(name))),
 		recentReleases: async () => [CURRENT, PREVIOUS],
@@ -242,6 +244,22 @@ describe("the cleanup job", () => {
 		expect(done).toEqual(["ws_1"]);
 	});
 
+	test("rule 3: a workspace drive a row names is kept, and an unnamed one goes once it is 7 days old", async () => {
+		const { deps, done } = fakeDeps({
+			listDrives: async () => [
+				drive("drive-ws-named"),
+				drive("drive-ws-young", NOW - DAY),
+				drive("drive-ws-orphan"),
+			],
+			namedDrives: async () => new Set(["drive-ws-named"]),
+		});
+		expect((await counts(deps))["rule3 drives"]).toEqual({
+			kept: 2,
+			deleted: 1,
+		});
+		expect(done).toEqual(["drive-ws-orphan"]);
+	});
+
 	test("rule 3: a drive that is not an agents drive is not this job's, however old", async () => {
 		const { deps, done, decisions } = fakeDeps({
 			listDrives: async () => [drive("drive-workspace-old")],
@@ -359,8 +377,8 @@ describe("retireWorkspace", () => {
 		}),
 	});
 	stub(teardown, {
-		teardownBox: async (name: string) => {
-			steps.push(`delete ${name}`);
+		teardownBox: async (name: string, drive?: string | null) => {
+			steps.push(drive ? `delete ${name} ${drive}` : `delete ${name}`);
 			return true;
 		},
 	});
@@ -408,6 +426,18 @@ describe("retireWorkspace", () => {
 			"files",
 			"delete ws-box1",
 		]);
+	});
+
+	test("a workspace's drive is taken off its row in the retire write, and deleted with its box", async () => {
+		steps = [];
+		expect(
+			await retireWorkspace(
+				{ ...row(1, "asleep"), driveName: "drive-ws-box1" },
+				NOW,
+			),
+		).toBe(true);
+		expect(written?.set).toMatchObject({ driveName: null });
+		expect(steps.at(-1)).toBe("delete ws-box1 drive-ws-box1");
 	});
 
 	test("failed: 30 days after it failed, it is retired and stays failed", async () => {

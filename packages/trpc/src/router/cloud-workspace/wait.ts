@@ -104,6 +104,7 @@ export interface WaitingWorkspace {
 	id: string;
 	organizationId: string;
 	providerSandboxId: string;
+	driveName: string | null;
 	status: WaitStatus;
 }
 
@@ -116,6 +117,7 @@ export async function findPastWait(
 			id: cloudWorkspaces.id,
 			organizationId: cloudWorkspaces.organizationId,
 			providerSandboxId: cloudWorkspaces.providerSandboxId,
+			driveName: cloudWorkspaces.driveName,
 			status: cloudWorkspaces.status,
 		})
 		.from(cloudWorkspaces)
@@ -157,6 +159,7 @@ export async function retireWorkspace(
 				sandboxUrl: null,
 			}),
 			providerSandboxId: nextSandboxNameFor(row.id),
+			driveName: null,
 		})
 		.where(
 			and(
@@ -172,6 +175,6 @@ export async function retireWorkspace(
 		logControl("workspace.failed", scope, { "failure.reason": failAs }, "warn");
 		nudge(row.organizationId, "cloud_workspaces");
 	}
-	await teardownBox(row.providerSandboxId);
+	await teardownBox(row.providerSandboxId, row.driveName);
 	return true;
 }

@@ -5,9 +5,15 @@ import type { CloudWorkspaceFailureReason } from "@superset/db/enums";
 import { cloudWorkspaces } from "@superset/db/schema";
 import { cloudUsageRefusalKey } from "@superset/shared/billing";
 import type { CloudAgentLaunch } from "@superset/shared/cloud-agent-launch";
-import { CLOUD_WORKSPACE_PROVISION_TRANSACTION } from "@superset/shared/constants";
-import { eq } from "drizzle-orm";
+import {
+	CLOUD_WORKSPACE_PROVISION_TRANSACTION,
+	FEATURE_FLAGS,
+} from "@superset/shared/constants";
+import { sandboxWorkspaceDrive } from "@superset/shared/sandbox/contract";
+import { and, eq, isNull } from "drizzle-orm";
+import { posthog } from "../../lib/analytics";
 import { controlTags } from "../../lib/control-log";
+import { organizationFlagEnabled } from "../../lib/feature-flags";
 import { nudge } from "../../lib/realtime";
 import {
 	bootPhases,
@@ -101,15 +107,44 @@ export async function provisionCloudWorkspace(
 	return outcome;
 }
 
+/**
+ * The flag is read here only: a workspace has a drive when its row names one,
+ * so turning the flag off never strands a workspace. The name is on the row
+ * before the drive exists, so the cleanup job never takes it for a leftover.
+ */
+async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
+	row: T,
+): Promise<T> {
+	if (
+		row.driveName ||
+		!(await organizationFlagEnabled(
+			posthog,
+			FEATURE_FLAGS.SANDBOX_OVERLAY_ROOT,
+			row.organizationId,
+		))
+	) {
+		return row;
+	}
+	const driveName = sandboxWorkspaceDrive(row.providerSandboxId);
+	await db
+		.update(cloudWorkspaces)
+		.set({ driveName })
+		.where(
+			and(eq(cloudWorkspaces.id, row.id), isNull(cloudWorkspaces.driveName)),
+		);
+	return { ...row, driveName };
+}
+
 async function provision(
 	input: ProvisionCloudWorkspaceInput,
 	span: Sentry.Span,
 ): Promise<ProvisionCloudWorkspaceOutcome> {
-	const row = await db.query.cloudWorkspaces.findFirst({
+	const found = await db.query.cloudWorkspaces.findFirst({
 		where: eq(cloudWorkspaces.id, input.cloudWorkspaceId),
 	});
-	if (!row) return "skipped";
-	if (row.status !== "provisioning") return "skipped";
+	if (!found) return "skipped";
+	if (found.status !== "provisioning") return "skipped";
+	const row = await withDrive(found);
 
 	const providerSandboxId = row.providerSandboxId;
 	const naming =
@@ -146,7 +181,13 @@ async function provision(
 		if (bootId) span.setAttribute("boot.id", bootId);
 		const sandbox = await Sentry.startSpan(
 			{ name: "create", op: "sandbox" },
-			() => provisionSandbox({ name: providerSandboxId, environment, claim }),
+			() =>
+				provisionSandbox({
+					name: providerSandboxId,
+					environment,
+					claim,
+					workspaceDrive: row.driveName ?? undefined,
+				}),
 		);
 		const ready = await transitionCloudWorkspace({
 			id: row.id,

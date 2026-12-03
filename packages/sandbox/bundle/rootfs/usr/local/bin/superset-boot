@@ -40,6 +40,17 @@ set +a
 [ "${SUPERSET_SANDBOX_CONTRACT:-}" = "$SUPERSET_CONTRACT_VERSION" ] ||
 	refuse "sandbox.conf is contract ${SUPERSET_SANDBOX_CONTRACT:-none}; this bundle speaks ${SUPERSET_CONTRACT_VERSION}"
 [ -n "${HOST_SERVICE_SECRET:-}" ] || refuse "HOST_SERVICE_SECRET missing from the boot env"
+# The workspace drive holds one workspace's data: the first boot writes its
+# owner, and a drive another workspace owns stops the boot.
+check_workspace_drive() {
+	[ -n "${SUPERSET_WORKSPACE_DRIVE_DIR:-}" ] && mountpoint -q "$SUPERSET_WORKSPACE_DRIVE_DIR" || return 0
+	[ -s "$SUPERSET_WORKSPACE_DRIVE_OWNER" ] ||
+		printf '%s\n' "$SUPERSET_SANDBOX_WORKSPACE_ID" > "$SUPERSET_WORKSPACE_DRIVE_OWNER"
+	[ "$(cat "$SUPERSET_WORKSPACE_DRIVE_OWNER")" = "$SUPERSET_SANDBOX_WORKSPACE_ID" ] ||
+		refuse "the drive at ${SUPERSET_WORKSPACE_DRIVE_DIR} belongs to workspace $(head -c 64 "$SUPERSET_WORKSPACE_DRIVE_OWNER")"
+	stamp "drive.owned"
+}
+check_workspace_drive
 
 # A wake that races a wake, or a re-delivered provision, must not stack a
 # second host-service on a live one, nor on one still being booted: the pid

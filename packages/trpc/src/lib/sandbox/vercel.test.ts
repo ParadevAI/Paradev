@@ -32,6 +32,7 @@ import {
 	stopSandbox,
 	topUpSandboxSession,
 	WAKE_READY_DEADLINE_MS,
+	waitForDriveDetached,
 	wakeSandbox,
 } from "./vercel";
 
@@ -364,7 +365,10 @@ describe("only production deletes", () => {
 });
 
 describe("provisionSandbox", () => {
-	let created: { snapshotExpiration?: number } | undefined;
+	let created:
+		| { snapshotExpiration?: number; mounts?: Record<string, unknown> }
+		| undefined;
+	const drives: unknown[] = [];
 	stub(Sandbox, {
 		get: async () => {
 			throw new APIError(new Response(null, { status: 404 }));
@@ -374,7 +378,13 @@ describe("provisionSandbox", () => {
 			throw new Error("created");
 		},
 	});
-	stub(Drive, { get: async () => ({}) });
+	stub(Drive, {
+		get: async () => ({}),
+		getOrCreate: async (params: { name: string; region: string }) => {
+			drives.push({ name: params.name, region: params.region });
+			return {};
+		},
+	});
 
 	test("a workspace box's snapshots never expire on Vercel's clock", async () => {
 		const provision = provisionSandbox({
@@ -389,6 +399,56 @@ describe("provisionSandbox", () => {
 		});
 		await expect(provision).rejects.toThrow("created");
 		expect(created?.snapshotExpiration).toBe(0);
+	});
+
+	test("a workspace with a drive gets it made in its region and mounted read-write", async () => {
+		const provision = provisionSandbox({
+			name: "ws-new",
+			environment: { sourceKind: "image", sourceRef: "img", region: "sfo1" },
+			claim: {
+				identity: { SUPERSET_BUNDLE_SHA: "a".repeat(64) },
+				hostSecret: "secret",
+				networkPolicy: "allow-all",
+				vcpus: 2,
+			} as unknown as SandboxClaim,
+			workspaceDrive: "drive-ws-new",
+		});
+		await expect(provision).rejects.toThrow("created");
+		expect(drives).toEqual([{ name: "drive-ws-new", region: "sfo1" }]);
+		expect(created?.mounts?.["/mnt/superset-drive"]).toEqual({
+			drive: "drive-ws-new",
+			mode: "read-write",
+		});
+	});
+});
+
+describe("waitForDriveDetached", () => {
+	let attachedFor = 0;
+	let gone = false;
+	stub(Drive, {
+		get: async () => {
+			if (gone) throw new APIError(new Response(null, { status: 404 }));
+			return { currentSandboxName: attachedFor-- > 0 ? "ws-box" : undefined };
+		},
+	});
+
+	test("waits while the earlier session holds the drive, gives up at the deadline, and takes a missing drive as detached", async () => {
+		let now = 0;
+		const clock = {
+			now: () => now,
+			sleep: async (ms: number) => {
+				now += ms;
+			},
+		};
+		attachedFor = 2;
+		await waitForDriveDetached("drive-ws-box", clock);
+		expect(now).toBe(2_000);
+		attachedFor = Number.POSITIVE_INFINITY;
+		await expect(
+			waitForDriveDetached("drive-ws-box", clock),
+		).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
+		gone = true;
+		await waitForDriveDetached("drive-ws-box", clock);
 	});
 });
 

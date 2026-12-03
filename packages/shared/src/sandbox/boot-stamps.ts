@@ -15,6 +15,7 @@ export const BOOT_PHASE_FAMILIES = [
 	"bundle",
 	"checkout",
 	"desktop",
+	"drive",
 	"hook",
 	"host",
 	"hostdb",

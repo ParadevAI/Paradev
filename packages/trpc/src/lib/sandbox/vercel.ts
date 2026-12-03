@@ -257,6 +257,49 @@ function agentsMount(drive: string): SandboxMounts {
 	return { [SANDBOX_PATHS.agents]: { drive, mode: "snapshot" } };
 }
 
+export function workspaceDriveMount(name: string): SandboxMounts {
+	return {
+		[SANDBOX_PATHS.workspaceDrive]: { drive: name, mode: "read-write" },
+	};
+}
+
+export async function ensureWorkspaceDrive(
+	name: string,
+	region: string,
+): Promise<void> {
+	await Drive.getOrCreate({
+		...credentials(),
+		name,
+		region: region as SandboxRegion,
+	});
+}
+
+const DRIVE_DETACH_POLL_MS = 1_000;
+const DRIVE_DETACH_TIMEOUT_MS = 20_000;
+
+/** A session that stops keeps its drive attached while it flushes; a mount taken meanwhile reads a torn filesystem. */
+export async function waitForDriveDetached(
+	name: string,
+	clock: WakeClock = systemClock,
+): Promise<void> {
+	const deadline = clock.now() + DRIVE_DETACH_TIMEOUT_MS;
+	for (;;) {
+		const drive = await Drive.get({ ...credentials(), name }).catch((error) => {
+			if (isNotFound(error)) return null;
+			throw error;
+		});
+		if (!drive?.currentSandboxName) return;
+		if (clock.now() >= deadline) {
+			throw new CloudWorkspaceNotStartedError(
+				new Error(
+					`drive ${name} is still attached to ${drive.currentSandboxName}`,
+				),
+			);
+		}
+		await clock.sleep(DRIVE_DETACH_POLL_MS);
+	}
+}
+
 function agentToolsUnavailable(
 	drive: string,
 	cause: unknown,
@@ -331,6 +374,8 @@ export async function provisionSandbox(args: {
 	environment: SandboxEnvironment;
 	claim: SandboxClaim;
 	kind?: "workspace" | "environment";
+	/** The workspace's own drive, made if missing and mounted read-write. */
+	workspaceDrive?: string;
 }): Promise<{
 	providerSandboxId: string;
 	sandboxUrl: string;
@@ -352,9 +397,13 @@ export async function provisionSandbox(args: {
 		keepLastSnapshots: { count: 1 },
 		tags: sandboxTags(kind, args.claim.identity),
 	};
-	const mounts = agentsMount(
-		await agentToolsDrive(args.claim, args.environment.region),
-	);
+	if (args.workspaceDrive) {
+		await ensureWorkspaceDrive(args.workspaceDrive, args.environment.region);
+	}
+	const mounts = {
+		...agentsMount(await agentToolsDrive(args.claim, args.environment.region)),
+		...(args.workspaceDrive ? workspaceDriveMount(args.workspaceDrive) : {}),
+	};
 	const sandbox =
 		(await getSandboxToWake(args.name)) ??
 		(await Sentry.startSpan(
@@ -663,6 +712,8 @@ async function recordSnapshot(snapshotId: string | undefined): Promise<void> {
 export async function wakeSandbox(args: {
 	providerSandboxId: string;
 	claim: SandboxClaim;
+	/** Waited on until the earlier session lets go; its mount stays in the box's config. */
+	workspaceDrive?: string;
 	/** A stopped box is left stopped, and the wake answers null. */
 	onlyIfRunning?: boolean;
 	/**
@@ -734,6 +785,12 @@ export async function wakeSandbox(args: {
 		}
 		if (!wasRunning) {
 			const drive = await agentToolsDrive(args.claim, sandbox.region);
+			const own = args.workspaceDrive;
+			if (own) {
+				await providerStep("wait for drive", () =>
+					waitForDriveDetached(own, clock),
+				);
+			}
 			await providerStep("update mounts", () =>
 				sandbox.update({
 					mounts: { ...sandbox.mounts, ...agentsMount(drive) },
