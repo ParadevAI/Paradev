@@ -101,6 +101,30 @@ describe("superset-boot", () => {
 		expect(boot).toMatch(/\/sys\/fs\/cgroup\/memory\.max/);
 	});
 
+	test("an inherited checkout is the same repository only when GitHub would say so", () => {
+		const helper = /^same_repository\(\) \{[\s\S]*?^\}$/m.exec(boot)?.[0];
+		expect(helper).toBeDefined();
+		const requested = "https://github.com/ParadevAI/Paradev.git";
+		const verdict = (baked: string) =>
+			Bun.spawnSync([
+				"bash",
+				"-c",
+				`${helper}\nsame_repository "$1" "$2"`,
+				"-",
+				baked,
+				requested,
+			]).exitCode === 0;
+		expect(verdict("https://github.com/paradevai/paradev.git")).toBe(true);
+		expect(verdict("https://GitHub.com/ParadevAI/Paradev/")).toBe(true);
+		expect(verdict("https://github.com/paradevai/paradev")).toBe(true);
+		expect(verdict("https://github.com/paradevai/paradev-other.git")).toBe(
+			false,
+		);
+		expect(verdict("https://gitlab.com/paradevai/paradev.git")).toBe(false);
+		expect(verdict("https://github.com/someone/paradev.git")).toBe(false);
+		expect(verdict("")).toBe(false);
+	});
+
 	test.each([
 		...CLOUD_AGENT_LAUNCH_ENV_NAMES,
 	])("hands %s to host-service", (name) => {

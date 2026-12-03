@@ -267,6 +267,13 @@ start_hook() {
 # path is ".". A marker per path under the state directory says it is done;
 # a golden has the markers stripped so a fork fetches its branch into the
 # checkout it inherited.
+# GitHub matches host, owner and repository without case, and with or
+# without a trailing ".git" or "/": such a pair is one repository to fetch into.
+same_repository() {
+	local a="${1,,}" b="${2,,}"
+	a="${a%/}"; a="${a%.git}"; b="${b%/}"; b="${b%.git}"
+	[ -n "$a" ] && [ "$a" = "$b" ]
+}
 checkout_one() {
 	local url="$1" branch="$2" path="$3" base="$4"
 	[ -n "$base" ] || base="$branch"
@@ -275,7 +282,7 @@ checkout_one() {
 	if [ -f "$marker" ]; then stamp "checkout.skipped ${path} already done"; return 0; fi
 	local baked
 	baked="$(as_user git -C "$ws" remote get-url origin 2>/dev/null || true)"
-	if [ "$baked" = "$url" ] && [ -d "$ws/.git" ]; then
+	if same_repository "$baked" "$url" && [ -d "$ws/.git" ]; then
 		if as_user git -C "$ws" fetch -q --depth 1 origin "$base" && as_user git -C "$ws" checkout -q -B "$branch" FETCH_HEAD; then
 			touch "$marker"; stamp "checkout.fetched ${path} ${branch} from ${base}"; return 0
 		fi
