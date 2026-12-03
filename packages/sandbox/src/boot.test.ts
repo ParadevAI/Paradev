@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CLOUD_AGENT_LAUNCH_ENV_NAMES } from "@superset/shared/cloud-agent-launch";
@@ -119,7 +125,7 @@ ${block}`,
 		const hostSteps = boot.indexOf('"$BUNDLE/setup" run-steps before-host');
 		const link = boot.indexOf("\nlink_agents\n");
 		const host = boot.indexOf("\nstart_host_service\n");
-		const rest = boot.lastIndexOf("\tafter_host_passes\n");
+		const rest = boot.indexOf("\tafter_host_passes\n");
 		const desktop = boot.indexOf("/usr/local/bin/superset-desktop-init");
 		expect(hostSteps).toBeGreaterThan(0);
 		expect(link).toBeGreaterThan(hostSteps);
@@ -130,7 +136,7 @@ ${block}`,
 	});
 
 	test("marks the checkout ready only once the remaining steps are done", () => {
-		const rest = boot.lastIndexOf("\tafter_host_passes\n");
+		const rest = boot.indexOf("\tafter_host_passes\n");
 		const ready = boot.indexOf('/checkout.ready" && start_hook');
 		expect(ready).toBeGreaterThan(rest);
 		expect(boot.slice(rest, ready)).toMatch(/wait "\$checkout_pid"/);
@@ -147,11 +153,13 @@ ${block}`,
 			const bin = mkdtempSync(join(tmpdir(), "ovl-slice-boot-"));
 			const calls = join(bin, "calls");
 			writeFileSync(calls, "");
+			mkdirSync(join(bin, "bundle"));
+			symlinkSync(bin, join(bin, "bundle", "current"));
 			for (const [name, body] of Object.entries({
 				setup: 'echo "setup $*" >> "$CALLS"',
-				"superset-overlay-root":
+				overlay:
 					'[ "$1" = status ] && { echo "$NAMESPACE"; exit 0; }; echo "overlay $1" >> "$CALLS"',
-				"superset-claim-files": 'echo claim >> "$CALLS"; exit "$CLAIM_EXIT"',
+				claim: 'echo claim >> "$CALLS"; exit "$CLAIM_EXIT"',
 			})) {
 				writeFileSync(join(bin, name), `#!/usr/bin/env bash\n${body}\n`, {
 					mode: 0o755,
@@ -167,7 +175,8 @@ refuse() { echo refused >> "$CALLS"; exit 1; }
 mountpoint() { return 0; }
 findmnt() { echo overlay; }
 platform_passes() { echo platform_passes >> "$CALLS"; }
-${routing.replaceAll("/usr/local/bin/", `${bin}/`)}
+${routing}
+echo host-service >> "$CALLS"
 after_host_passes`,
 				],
 				{
@@ -178,6 +187,8 @@ after_host_passes`,
 						SUPERSET_BUNDLE_ROOT: join(bin, "bundle"),
 						SUPERSET_BOOT_LOG: "/dev/null",
 						SUPERSET_WORKSPACE_DRIVE_DIR: bin,
+						SUPERSET_OVERLAY_ROOT_COMMAND: join(bin, "overlay"),
+						SUPERSET_CLAIM_FILES_COMMAND: join(bin, "claim"),
 						NAMESPACE: "none",
 						CLAIM_EXIT: "0",
 						...env,
@@ -191,15 +202,17 @@ after_host_passes`,
 				.concat(`exit ${result.status}`);
 		};
 
-		test("the platform passes run once, on the lower, before the overlay is entered; a box without one is unchanged", () => {
-			const passes = [
-				"platform_passes",
-				"setup sync-assets",
-				"setup run-steps after-host",
-			];
-			expect(run({})).toEqual([...passes, "exit 0"]);
+		const afterHost = [
+			"host-service",
+			"setup sync-assets",
+			"setup run-steps after-host",
+			"exit 0",
+		];
+
+		test("the platform passes run on the lower before the overlay is entered, the rest once inside after host-service; a box without one is unchanged", () => {
+			expect(run({})).toEqual(["platform_passes", ...afterHost]);
 			expect(run({ SUPERSET_SANDBOX_OVERLAY: "1" })).toEqual([
-				...passes,
+				"platform_passes",
 				"stamp overlay.enter",
 				"overlay enter",
 				"exit 0",
@@ -210,7 +223,7 @@ after_host_passes`,
 				"stamp overlay.inside",
 				"claim",
 				"stamp overlay.claim",
-				"exit 0",
+				...afterHost,
 			]);
 		});
 
@@ -225,14 +238,19 @@ after_host_passes`,
 			);
 		});
 
-		test("claim files that do not reach the overlay stop the boot, as they fail a wake in place", () => {
+		test("claim files that do not reach the overlay are stamped as failed and the boot goes on", () => {
 			expect(
 				run({
 					SUPERSET_SANDBOX_OVERLAY: "1",
 					SUPERSET_OVERLAY_INNER: "1",
 					CLAIM_EXIT: "1",
 				}),
-			).toEqual(["stamp overlay.inside", "claim", "refused", "exit 1"]);
+			).toEqual([
+				"stamp overlay.inside",
+				"claim",
+				"stamp overlay.claim.failed",
+				...afterHost,
+			]);
 		});
 	});
 

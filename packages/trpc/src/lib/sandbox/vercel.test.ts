@@ -5,6 +5,7 @@ import {
 	describe,
 	expect,
 	setSystemTime,
+	spyOn,
 	test,
 } from "bun:test";
 import * as Sentry from "@sentry/core";
@@ -24,6 +25,7 @@ import {
 	listSandboxSessions,
 	promoteSandboxToEnvironment,
 	provisionSandbox,
+	reportBootClaim,
 	type SandboxClaim,
 	SandboxNotReadyError,
 	SandboxUnavailableError,
@@ -361,6 +363,7 @@ describe("claim files", () => {
 		{ path: "/etc/codex/config.toml", content: "" },
 		{ path: "/etc/superset/environment.toml", content: "x = 1" },
 	];
+	let copyExit = 0;
 	function recordingBox() {
 		const calls: { writes: unknown[]; commands: unknown[] } = {
 			writes: [],
@@ -372,7 +375,7 @@ describe("claim files", () => {
 			},
 			runCommand: async (command: unknown) => {
 				calls.commands.push(command);
-				return { exitCode: 0, stderr: async () => "" };
+				return { exitCode: copyExit, stderr: async () => "no space" };
 			},
 		} as unknown as Parameters<typeof writeClaimFiles>[0];
 		return { box, calls };
@@ -419,10 +422,46 @@ describe("claim files", () => {
 		);
 		expect(calls.commands).toEqual([
 			{
-				cmd: "superset-overlay-root",
+				cmd: "/usr/local/bin/superset-overlay-root",
 				args: ["run", "/usr/local/bin/superset-claim-files"],
 				sudo: true,
 			},
+		]);
+	});
+
+	test("claim files that do not reach the overlay, in place or at boot, are reported and never fail the wake", async () => {
+		const reported: string[] = [];
+		const capture = spyOn(Sentry, "captureMessage").mockImplementation(
+			(message: string) => {
+				reported.push(message);
+				return "";
+			},
+		);
+		const quiet = spyOn(console, "error").mockImplementation(() => {});
+		copyExit = 1;
+		const { box } = recordingBox();
+		await writeClaimFiles(
+			box,
+			{ identity: { SUPERSET_SANDBOX_OVERLAY: "1" }, files },
+			true,
+		);
+		copyExit = 0;
+		reportBootClaim({
+			stamps: [
+				{ phase: "overlay.inside", at: 1 },
+				{ phase: "overlay.claim.failed", at: 2 },
+			],
+			answeredAt: 3,
+		});
+		reportBootClaim({
+			stamps: [{ phase: "overlay.claim", at: 1 }],
+			answeredAt: 2,
+		});
+		capture.mockRestore();
+		quiet.mockRestore();
+		expect(reported).toEqual([
+			"overlay claim files did not reach the overlay",
+			"overlay claim files did not reach the overlay",
 		]);
 	});
 });
@@ -1070,16 +1109,20 @@ describe("a wake's provider calls", () => {
 				name === "drive-ws-box" && attachedChecks-- > 0 ? "ws-box" : undefined,
 		}),
 	});
+	const driveMount = { "/mnt/superset-drive": { drive: "drive-ws-box" } };
+	const mountUpdates: unknown[] = [];
 	stub(Sandbox, {
 		get: async () => ({
 			status: "stopped",
 			region: "iad1",
 			vcpus: 8,
 			timeout: 1,
-			mounts: {},
+			mounts: driveMount,
 			currentSnapshotId: "snap_1",
 			domain: () => "https://box.example",
-			update: async () => {},
+			update: async (patch: { mounts?: unknown }) => {
+				if (patch.mounts) mountUpdates.push(patch.mounts);
+			},
 		}),
 	});
 
@@ -1102,8 +1145,9 @@ describe("a wake's provider calls", () => {
 		});
 	});
 
-	test("a stopped box with its own drive resumes only once the earlier session has let the drive go", async () => {
+	test("a stopped box with its own drive resumes only once the earlier session has let the drive go, and keeps it mounted", async () => {
 		spans.length = 0;
+		mountUpdates.length = 0;
 		attachedChecks = 2;
 		const slept: number[] = [];
 		const clock = {
@@ -1131,6 +1175,15 @@ describe("a wake's provider calls", () => {
 			"update timeout",
 			"wait for drive",
 			"update mounts",
+		]);
+		expect(mountUpdates).toEqual([
+			{
+				...driveMount,
+				"/opt/agents": {
+					drive: "agent-tools-iad1-abababababab",
+					mode: "snapshot",
+				},
+			},
 		]);
 	});
 });

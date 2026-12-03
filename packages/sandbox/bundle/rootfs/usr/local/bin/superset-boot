@@ -159,10 +159,8 @@ link_agents() {
 link_agents
 }
 
-# The steps host-service can do without. Inside an overlay they would land
-# in the upper, which holds only the user's changes.
+# The steps host-service can do without; on an overlay root they run inside it.
 after_host_passes() {
-	[ -z "${SUPERSET_OVERLAY_INNER:-}" ] || return 0
 	stamp "assets.start"; "$BUNDLE/setup" sync-assets >> "$SUPERSET_BOOT_LOG" 2>&1 || stamp "assets.failed continuing"; stamp "assets.end"
 	stamp "steps.start"; "$BUNDLE/setup" run-steps after-host >> "$SUPERSET_BOOT_LOG" 2>&1; stamp "steps.end"
 }
@@ -170,20 +168,18 @@ after_host_passes() {
 if [ -n "${SUPERSET_OVERLAY_INNER:-}" ]; then
 	BUNDLE="${SUPERSET_BUNDLE_ROOT}/current"
 	stamp "overlay.inside root=$(findmnt -no FSTYPE /)"
-	/usr/local/bin/superset-claim-files >> "$SUPERSET_BOOT_LOG" 2>&1 || refuse "the claim files did not reach the overlay"
-	stamp "overlay.claim"
+	if "$SUPERSET_CLAIM_FILES_COMMAND" >> "$SUPERSET_BOOT_LOG" 2>&1; then stamp "overlay.claim"; else stamp "overlay.claim.failed"; fi
 elif [ "${SUPERSET_SANDBOX_OVERLAY:-}" = 1 ]; then
 	mountpoint -q "$SUPERSET_WORKSPACE_DRIVE_DIR" || refuse "overlay root and no workspace drive at ${SUPERSET_WORKSPACE_DRIVE_DIR}"
 	# A live namespace has this disk mounted as its lower, which must not
 	# change under it: the platform waits for the next cold boot.
-	if [ "$(/usr/local/bin/superset-overlay-root status)" = live ]; then
+	if [ "$("$SUPERSET_OVERLAY_ROOT_COMMAND" status)" = live ]; then
 		stamp "overlay.live platform passes wait for the next cold boot"
 	else
 		platform_passes "$@"
-		after_host_passes
 	fi
 	stamp "overlay.enter"
-	SUPERSET_OVERLAY_INNER=1 exec /usr/local/bin/superset-overlay-root enter "$0" "$@"
+	SUPERSET_OVERLAY_INNER=1 exec "$SUPERSET_OVERLAY_ROOT_COMMAND" enter "$0" "$@"
 else
 	platform_passes "$@"
 fi

@@ -362,20 +362,33 @@ export async function writeClaimFiles(
 	await sandbox.writeFiles(claimFileWrites(files, overlay));
 	if (!overlay || !serving) return;
 	const copied = await sandbox.runCommand({
-		cmd: "superset-overlay-root",
-		args: ["run", CLAIM_FILES_COMMAND],
+		cmd: SANDBOX_PATHS.overlayRootCommand,
+		args: ["run", SANDBOX_PATHS.claimFilesCommand],
 		sudo: true,
 	});
 	if (copied.exitCode !== 0) {
-		throw new Error(
-			`superset-claim-files exited ${copied.exitCode}: ${(await copied.stderr()).slice(0, 500)}`,
+		claimFilesNotCopied(
+			`exited ${copied.exitCode}: ${(await copied.stderr()).slice(0, 500)}`,
 		);
 	}
 }
 
+/** The box keeps serving on the sign-in files it had; a failed copy never fails a wake. */
+function claimFilesNotCopied(detail: string): void {
+	console.error(`[sandbox] claim files did not reach the overlay: ${detail}`);
+	Sentry.captureMessage("overlay claim files did not reach the overlay", {
+		level: "error",
+		extra: { detail },
+	});
+}
+
+export function reportBootClaim(answer: HostAnswer): void {
+	if (answer.stamps.some((stamp) => stamp.phase === "overlay.claim.failed")) {
+		claimFilesNotCopied("at boot");
+	}
+}
+
 type ClaimIdentity = Pick<SandboxIdentity, "SUPERSET_SANDBOX_OVERLAY">;
-const CLAIM_FILES_COMMAND = "/usr/local/bin/superset-claim-files";
-const OVERLAY_SHARED_DIR = "/etc/superset/";
 
 /**
  * Where each claim file is written. An overlay root shares `/etc/superset`
@@ -388,7 +401,7 @@ export function claimFileWrites(
 ): (SandboxFile & { mode: number })[] {
 	return files.map((file) => ({
 		...file,
-		...(overlay && !file.path.startsWith(OVERLAY_SHARED_DIR)
+		...(overlay && !file.path.startsWith(`${SANDBOX_PATHS.overlayShared}/`)
 			? { path: `${SANDBOX_PATHS.claimStaging}${file.path}` }
 			: {}),
 		mode: 0o644,
@@ -596,6 +609,7 @@ export async function settleSandbox(args: {
 			await readBoxBootStamps(args.providerSandboxId).catch(() => null),
 		);
 	}
+	reportBootClaim(answer);
 	await pushManagedEnv(
 		args.hostTarget,
 		args.claim.hostSecret,
@@ -925,6 +939,7 @@ export async function wakeSandbox(args: {
 					});
 					throw new CloudWorkspaceNotStartedError();
 				}
+				if (!serving) reportBootClaim(ready);
 				await pushManagedEnv(
 					hostTarget,
 					args.claim.hostSecret,
