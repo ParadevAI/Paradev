@@ -353,10 +353,32 @@ async function writeIdentity(
  */
 async function writeClaimFiles(
 	sandbox: Pick<Sandbox, "writeFiles">,
-	files: SandboxFile[] = [],
+	claim: Pick<SandboxClaim, "files"> & { identity: ClaimIdentity },
 ): Promise<void> {
+	const files = claim.files ?? [];
 	if (files.length === 0) return;
-	await sandbox.writeFiles(files.map((file) => ({ ...file, mode: 0o644 })));
+	await sandbox.writeFiles(claimFileWrites(files, claim.identity));
+}
+
+type ClaimIdentity = Pick<SandboxIdentity, "SUPERSET_SANDBOX_DRIVE_LAYOUT">;
+
+/**
+ * In the drive layout, home is bound from the drive only at boot, so a home
+ * file is written to the drive itself.
+ */
+export function claimFileWrites(
+	files: SandboxFile[],
+	identity: ClaimIdentity,
+): (SandboxFile & { mode: number })[] {
+	const home = `${SANDBOX_PATHS.home}/`;
+	return files.map((file) => ({
+		...file,
+		...(identity.SUPERSET_SANDBOX_DRIVE_LAYOUT === "1" &&
+		file.path.startsWith(home)
+			? { path: `${SANDBOX_PATHS.driveHome}/${file.path.slice(home.length)}` }
+			: {}),
+		mode: 0o644,
+	}));
 }
 
 /**
@@ -450,7 +472,7 @@ export async function provisionSandbox(args: {
 		));
 	await Sentry.startSpan({ name: "start boot", op: "sandbox" }, async () => {
 		await writeIdentity(sandbox, args.claim.identity);
-		await writeClaimFiles(sandbox, args.claim.files);
+		await writeClaimFiles(sandbox, args.claim);
 		await runBoot(sandbox, args.claim.hostSecret);
 	});
 	return {
@@ -601,13 +623,13 @@ export async function applyClaimInPlace(args: {
 	claim: Pick<
 		SandboxClaim,
 		"networkPolicy" | "files" | "managedEnv" | "hostSecret"
-	>;
+	> & { identity: ClaimIdentity };
 }): Promise<"applied" | "not-running"> {
 	const sandbox = await getSandbox(args.providerSandboxId);
 	if (sandbox?.status !== "running") return "not-running";
 	try {
 		await sandbox.update({ networkPolicy: args.claim.networkPolicy });
-		await writeClaimFiles(sandbox.currentSession(), args.claim.files);
+		await writeClaimFiles(sandbox.currentSession(), args.claim);
 		await pushManagedEnv(
 			sandbox.domain(HOST_SERVICE_PORT),
 			args.claim.hostSecret,
@@ -851,7 +873,7 @@ export async function wakeSandbox(args: {
 							),
 						),
 					serving ? null : writeIdentity(sandbox, args.claim.identity),
-					writeClaimFiles(sandbox, args.claim.files),
+					writeClaimFiles(sandbox, args.claim),
 				]),
 		);
 		if (!serving) {

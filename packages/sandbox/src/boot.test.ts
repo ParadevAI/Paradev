@@ -66,6 +66,48 @@ ${block}`,
 		});
 	});
 
+	test("bind_drive binds the four directories of a drive that has workspace/, skips mounted ones, and does nothing otherwise", () => {
+		const drive = mkdtempSync(join(tmpdir(), "drive-layout-"));
+		const start = boot.indexOf("bind_drive() {");
+		const run = (mounted: boolean) =>
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`stamp() { echo "stamp $*"; }
+mountpoint() { return ${mounted ? 0 : 1}; }
+mkdir() { :; }
+mount() { echo "mount $*"; }
+${boot.slice(start, boot.indexOf("\n}\n", start) + 3)}
+bind_drive`,
+				],
+				{
+					env: {
+						SUPERSET_DRIVE_WORKSPACE_DIR: join(drive, "workspace"),
+						SUPERSET_DRIVE_HOME_DIR: "/d/home",
+						SUPERSET_DRIVE_STATE_DIR: "/d/state",
+						SUPERSET_DRIVE_DOCKER_DIR: "/d/docker",
+						SUPERSET_WORKSPACE_DIR: "/workspace",
+						SUPERSET_USER_HOME: "/home/ubuntu",
+						SUPERSET_STATE_DIR: "/var/lib/superset",
+						SUPERSET_DOCKER_DIR: "/var/lib/docker",
+					},
+					encoding: "utf8",
+				},
+			);
+		expect(run(false)).toMatchObject({ status: 0, stdout: "" });
+		mkdirSync(join(drive, "workspace"));
+		expect(run(false).stdout).toBe(
+			`mount --bind ${drive}/workspace /workspace
+mount --bind /d/home /home/ubuntu
+mount --bind /d/state /var/lib/superset
+mount --bind /d/docker /var/lib/docker
+stamp drive.bound
+`,
+		);
+		expect(run(true).stdout).toBe("stamp drive.bound\n");
+	});
+
 	test("starts memguard after host-service, detached from the boot lock", () => {
 		const hostStart = boot.indexOf("start_host_service\n");
 		const memguardStart = boot.indexOf("/usr/local/bin/superset-memguard >>");
@@ -265,16 +307,17 @@ after_host_passes`,
 		expect(verdict("")).toBe(false);
 	});
 
-	test("contract.sh sets every SUPERSET_ variable the overlay scripts read under set -u", () => {
+	test("contract.sh sets every SUPERSET_ variable the overlay script reads under set -u", () => {
 		const contract = renderContractShell();
-		for (const script of ["superset-overlay-root"]) {
-			const text = readFileSync(
-				join(import.meta.dir, `../bundle/rootfs/usr/local/bin/${script}`),
-				"utf8",
-			);
-			for (const [, name] of text.matchAll(/\$\{?(SUPERSET_[A-Z_]+)/g)) {
-				expect(contract).toMatch(new RegExp(`^${name}=`, "m"));
-			}
+		const text = readFileSync(
+			join(
+				import.meta.dir,
+				"../bundle/rootfs/usr/local/bin/superset-overlay-root",
+			),
+			"utf8",
+		);
+		for (const [, name] of text.matchAll(/\$\{?(SUPERSET_[A-Z_]+)/g)) {
+			expect(contract).toMatch(new RegExp(`^${name}=`, "m"));
 		}
 	});
 

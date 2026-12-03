@@ -70,6 +70,23 @@ stamp "boot.start pid=$$ bundle=$(cat "${SUPERSET_BUNDLE_ROOT}/current.bundle-ha
 rm -rf "$SUPERSET_RUN_DIR"
 install -d -m 0755 -o "$SUPERSET_USER" -g "$SUPERSET_USER" "$SUPERSET_RUN_DIR"
 stamp "run.cleared"
+
+bind_drive() {
+	[ -d "$SUPERSET_DRIVE_WORKSPACE_DIR" ] || return 0
+	local src dst
+	while read -r src dst; do
+		mountpoint -q "$dst" && continue
+		mkdir -p "$dst"
+		mount --bind "$src" "$dst" || refuse "cannot bind ${src} onto ${dst}"
+	done <<-EOF
+		$SUPERSET_DRIVE_WORKSPACE_DIR $SUPERSET_WORKSPACE_DIR
+		$SUPERSET_DRIVE_HOME_DIR $SUPERSET_USER_HOME
+		$SUPERSET_DRIVE_STATE_DIR $SUPERSET_STATE_DIR
+		$SUPERSET_DRIVE_DOCKER_DIR $SUPERSET_DOCKER_DIR
+	EOF
+	stamp "drive.bound"
+}
+bind_drive
 fi
 
 # The bundle, rootfs and before-host passes run on the box's own disk; on an

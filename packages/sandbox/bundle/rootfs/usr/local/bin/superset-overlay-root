@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# The root of an overlay workspace: the box's own disk (the release image) is
-# the read-only lower, and the upper lives in an ext4 image on the workspace
-# drive. Each wake can bring a newer lower, so only the upper keeps the user's
-# system changes, and only the drive keeps the upper.
+# The root of an overlay workspace: the box's own disk is the read-only
+# lower, and the upper lives in an ext4 image on the workspace drive. Each
+# wake can bring a newer lower, so only the upper keeps the user's system
+# changes, and only the drive keeps the upper.
 #
 #   superset-overlay-root enter CMD...  as root, outside: mount, pivot, exec CMD inside
 #   superset-overlay-root run CMD...    as root, outside: run CMD in the live namespace
@@ -102,7 +102,7 @@ inner() {
 	mount --bind "$SUPERSET_LOG_DIR" "${MERGED}${SUPERSET_LOG_DIR}"
 	local shared
 	for shared in $SUPERSET_OVERLAY_SHARED_DIRS; do
-		install -d -m 0755 "$shared" "${MERGED}${shared}"
+		mkdir -p "$shared" "${MERGED}${shared}"
 		mount --bind "$shared" "${MERGED}${shared}"
 		mount -o remount,bind,ro "${MERGED}${shared}"
 	done

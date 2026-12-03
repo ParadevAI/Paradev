@@ -14,6 +14,7 @@ import {
 	agentToolsDrive,
 	applyClaimInPlace,
 	CloudWorkspaceNotStartedError,
+	claimFileWrites,
 	DriveStillAttachedError,
 	deleteDrive,
 	deleteSandbox,
@@ -298,6 +299,7 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
 				claim: {
+					identity: {},
 					networkPolicy: {},
 					managedEnv: {},
 					hostSecret: "s",
@@ -315,6 +317,7 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
 				claim: {
+					identity: {},
 					networkPolicy: {},
 					managedEnv: {},
 					hostSecret: "s",
@@ -340,6 +343,7 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
 				claim: {
+					identity: {},
 					networkPolicy: {},
 					files: [{ path: "/a", content: "" }],
 					managedEnv: {},
@@ -1071,4 +1075,22 @@ describe("a wake's provider calls", () => {
 			},
 		]);
 	});
+});
+
+test("in the drive layout a home claim file is written to the drive; other paths and other boxes keep their own", () => {
+	const files = [
+		{ path: "/home/ubuntu/.codex/auth.json", content: "a" },
+		{ path: "/etc/codex/config.toml", content: "b" },
+	];
+	expect(
+		claimFileWrites(files, { SUPERSET_SANDBOX_DRIVE_LAYOUT: "1" }).map(
+			(file) => file.path,
+		),
+	).toEqual([
+		"/mnt/superset-drive/home/.codex/auth.json",
+		"/etc/codex/config.toml",
+	]);
+	expect(claimFileWrites(files, {})).toEqual(
+		files.map((file) => ({ ...file, mode: 0o644 })),
+	);
 });
