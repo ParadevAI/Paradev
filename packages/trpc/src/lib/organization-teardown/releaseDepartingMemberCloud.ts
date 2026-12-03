@@ -3,7 +3,6 @@ import { cloudWorkspaces, environments } from "@superset/db/schema";
 import { and, eq, isNull } from "drizzle-orm";
 import { archiveCloudWorkspace } from "../../router/cloud-workspace/archive";
 import { createConcurrencyLimit } from "../../router/cloud-workspace/concurrency-limit";
-import { requeueReapDelete } from "../../router/cloud-workspace/reap";
 import { archiveEnvironment } from "../../router/environment/archive";
 import { isProductionDeployment } from "../sandbox/environment-build/deployment";
 
@@ -48,11 +47,6 @@ export async function releaseDepartingMemberCloud(
 						{ kind: "system" },
 						"account_purge",
 					);
-				} else if (workspace.provider === "vercel" && workspace.deletedAt) {
-					await requeueReapDelete({
-						cloudWorkspaceId: workspace.id,
-						archivedAt: workspace.deletedAt.toISOString(),
-					});
 				}
 			}),
 		),

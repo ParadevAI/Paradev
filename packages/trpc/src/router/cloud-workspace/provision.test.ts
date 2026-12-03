@@ -11,6 +11,7 @@ import * as meter from "./meter";
 import { provisionCloudWorkspace } from "./provision";
 
 const logged: unknown[] = [];
+const boxCalls: string[] = [];
 const captured: unknown[] = [];
 let claimError: unknown;
 stub(db.query.cloudWorkspaces, {
@@ -25,8 +26,13 @@ stub(sandbox, {
 	buildSandboxClaim: async () => {
 		throw claimError;
 	},
-	deleteSandbox: async () => {},
-	stopSandbox: async () => ({ sessionId: null }),
+	deleteSandbox: async (name: string) => {
+		boxCalls.push(`delete:${name}`);
+	},
+	stopSandbox: async (name: string) => {
+		boxCalls.push(`stop:${name}`);
+		return { sessionId: null };
+	},
 });
 stub(realtime, { nudge: () => {} });
 const failedInto: unknown[] = [];
@@ -61,6 +67,15 @@ function rowUpdate(moved: boolean, sets: unknown[] = []) {
 
 describe("a provision that Autumn refuses", () => {
 	stub(db, rowUpdate(true));
+
+	test("a failed create only stops its box and marks the row failed: the cleanup job deletes it later", async () => {
+		boxCalls.length = 0;
+		claimError = new Error("boom");
+		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
+			"failed",
+		);
+		expect(boxCalls).toEqual(["stop:ws-box"]);
+	});
 
 	test("fails the workspace with a warning and opens no Sentry issue", async () => {
 		logged.length = 0;
@@ -207,6 +222,7 @@ describe("a provision whose host answered", () => {
 
 describe("a provision whose row was deleted while the box was made", () => {
 	const deleted: string[] = [];
+	const stopped: string[] = [];
 	let reads = 0;
 	stub(db.query.cloudWorkspaces, {
 		findFirst: async () => {
@@ -234,6 +250,10 @@ describe("a provision whose row was deleted while the box was made", () => {
 		deleteSandbox: async (id: string) => {
 			deleted.push(id);
 		},
+		stopSandbox: async (id: string) => {
+			stopped.push(id);
+			return { sessionId: null };
+		},
 	});
 	stub(meter, {
 		authorizeBoot: async () => ({ bootId: "boot_1" }),
@@ -241,12 +261,13 @@ describe("a provision whose row was deleted while the box was made", () => {
 	});
 	stub(db, rowUpdate(false));
 
-	test("deletes the box it made, and fails the chat moves into it with the organization it had", async () => {
+	test("stops the box it made and leaves it to the cleanup job, and fails the chat moves into it with the organization it had", async () => {
 		failedInto.length = 0;
 		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
 			"skipped",
 		);
-		expect(deleted).toEqual(["ws-box"]);
+		expect(stopped).toEqual(["ws-box"]);
+		expect(deleted).toEqual([]);
 		expect(failedInto).toEqual([
 			expect.objectContaining({ id: "ws_1", organizationId: "org_1" }),
 		]);
