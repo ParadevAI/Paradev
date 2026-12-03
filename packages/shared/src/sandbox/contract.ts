@@ -36,6 +36,8 @@ export const SANDBOX_PATHS = {
 	steps: "/usr/local/share/superset/steps",
 	media: "/usr/local/share/superset/media",
 	desktopTemplates: "/usr/local/share/superset/desktop",
+	/** Files a home starts with, at their path under it; copied only where the home has none. */
+	homeSeed: "/usr/local/share/superset/home-seed",
 	backgrounds: "/usr/share/backgrounds/superset",
 	/** A read-only snapshot of the region's agent-tools drive, when one is mounted. */
 	agents: "/opt/agents",
@@ -264,6 +266,7 @@ export function renderContractShell(): string {
 		SUPERSET_STEPS_DIR: SANDBOX_PATHS.steps,
 		SUPERSET_MEDIA_DIR: SANDBOX_PATHS.media,
 		SUPERSET_DESKTOP_TEMPLATES: SANDBOX_PATHS.desktopTemplates,
+		SUPERSET_HOME_SEED_DIR: SANDBOX_PATHS.homeSeed,
 		SUPERSET_BACKGROUNDS_DIR: SANDBOX_PATHS.backgrounds,
 		SUPERSET_AGENTS_DIR: SANDBOX_PATHS.agents,
 		SUPERSET_WORKSPACE_DRIVE_DIR: SANDBOX_PATHS.workspaceDrive,

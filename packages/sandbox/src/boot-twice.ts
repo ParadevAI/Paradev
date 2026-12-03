@@ -333,6 +333,17 @@ try {
 		).trim(),
 	);
 
+	expect(
+		"first boot: the home is seeded with Claude's onboarding done, and the desktop config is in /etc/xdg",
+		exec(
+			`grep -q hasCompletedOnboarding ${SANDBOX_PATHS.home}/.claude.json && [ -f /etc/xdg/xfce4/terminal/terminalrc ] && [ ! -e ${SANDBOX_PATHS.home}/.config/xfce4/terminal/terminalrc ] && echo ok`,
+			{ check: false },
+		).trim() === "ok",
+	);
+	exec(
+		`echo '/* the person */' >> ${SANDBOX_PATHS.home}/.config/gtk-3.0/gtk.css`,
+	);
+
 	// Second boot: stop everything the way a wake would (no processes survive), then boot again.
 	exec(
 		`pkill -u ubuntu -TERM || true; sleep 1; pkill -u ubuntu -KILL || true; pkill -x Xvnc || true; rm -rf ${SANDBOX_PATHS.run}`,
@@ -353,6 +364,13 @@ try {
 	);
 	expect("second boot: nothing fetched", !/fetched \//.test(log2));
 	expect("second boot: every step skipped", !/step \S+ running/.test(log2));
+	expect(
+		"second boot: nothing seeded, and the person's edit is kept",
+		!/seeded \//.test(log2) &&
+			/the person/.test(
+				exec(`cat ${SANDBOX_PATHS.home}/.config/gtk-3.0/gtk.css`),
+			),
+	);
 	const binaries = exec("superset --version && echo binaries-ok", {
 		user: "ubuntu",
 		check: false,

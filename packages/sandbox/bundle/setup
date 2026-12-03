@@ -13,6 +13,7 @@
 #                                    a step re-fetches the archives it consumes, then discards them;
 #                                    before-host runs only the rows marked `host`, after-host the rest
 #   setup run-step <name>            one step, no sentinel (build time, or by hand)
+#   setup seed-home                  copy each home-seed file the sandbox user's home lacks
 #   setup status                     one line per step: name, version, marker, last outcome
 set -uo pipefail
 
@@ -261,11 +262,24 @@ status() {
 	done < "${BUNDLE_DIR}/steps.tsv"
 }
 
+# --- the home: a few files it starts with, never one the person has -------
+seed_home() {
+	local rel dest
+	# An earlier bundle installed .claude.json through apply-rootfs.
+	rm -f "${SUPERSET_USER_HOME}/.claude.json.hash"
+	while IFS= read -r -d '' rel; do
+		dest="${SUPERSET_USER_HOME}/${rel}"
+		{ [ -e "$dest" ] || [ -L "$dest" ]; } && continue
+		runuser -u "$SUPERSET_USER" -- install -D -m 0644 "${SUPERSET_HOME_SEED_DIR}/${rel}" "$dest" && log "seeded ${dest}"
+	done < <(cd "$SUPERSET_HOME_SEED_DIR" && find . -type f ! -name '*.hash' -printf '%P\0')
+}
+
 case "${1:-}" in
 	apply-rootfs) apply_rootfs ;;
 	sync-assets) sync_assets ;;
 	run-steps) run_steps "${2:-}" ;;
 	run-step) run_step "${2:?step name}" ;;
+	seed-home) seed_home ;;
 	status) status ;;
-	*) echo "usage: setup apply-rootfs | sync-assets | run-steps [before-host|after-host] | run-step <name> | status" >&2; exit 64 ;;
+	*) echo "usage: setup apply-rootfs | sync-assets | run-steps [before-host|after-host] | run-step <name> | seed-home | status" >&2; exit 64 ;;
 esac

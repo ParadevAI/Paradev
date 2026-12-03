@@ -133,6 +133,7 @@ if [ -z "${SUPERSET_BOOT_REEXEC:-}" ] && [ "$(self_hash)" != "$BOOT_HASH_BEFORE"
 	SUPERSET_BOOT_REEXEC=1 exec "$0" "$@"
 fi
 stamp "steps.host.start"; "$BUNDLE/setup" run-steps before-host >> "$SUPERSET_BOOT_LOG" 2>&1; stamp "steps.host.end"
+"$BUNDLE/setup" seed-home >> "$SUPERSET_BOOT_LOG" 2>&1
 
 # --- the agent CLIs, only from the region's agent-tools drive; a boot without
 # its manifest is refused. Mounts are per session, so a link into a mount this
