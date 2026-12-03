@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { provisioningSince } from "renderer/routes/_authenticated/_dashboard/utils/provisioningSince";
@@ -21,7 +22,8 @@ export function PendingCloudTerminal({
 				className="flex w-full max-w-sm flex-col items-start gap-5"
 				aria-live="polite"
 			>
-				<Loader2
+				<SpinningIcon
+					icon={Loader2}
 					className="size-5 animate-spin text-muted-foreground"
 					strokeWidth={1.5}
 					aria-hidden="true"

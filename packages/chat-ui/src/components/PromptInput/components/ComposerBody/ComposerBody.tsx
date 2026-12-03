@@ -16,6 +16,7 @@ import { LexicalTypeaheadMenuPlugin } from "@lexical/react/LexicalTypeaheadMenuP
 import { $getNearestNodeOfType, IS_APPLE } from "@lexical/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { isLargePaste, normalizePastedText } from "@superset/chat/core";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { getClipboardFiles } from "@superset/ui/lib/clipboard-files";
 import { cn } from "@superset/ui/utils";
 import {
@@ -1416,7 +1417,10 @@ export function ComposerBody({
 					}
 				>
 					{pending ? (
-						<LoaderCircleIcon className="size-4 animate-spin" />
+						<SpinningIcon
+							icon={LoaderCircleIcon}
+							className="size-4 animate-spin"
+						/>
 					) : (
 						<ArrowUpIcon className="size-4" />
 					)}

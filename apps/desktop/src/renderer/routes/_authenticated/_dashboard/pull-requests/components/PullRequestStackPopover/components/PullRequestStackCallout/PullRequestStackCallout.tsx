@@ -1,3 +1,4 @@
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { LoaderCircle } from "lucide-react";
@@ -34,7 +35,10 @@ export function PullRequestStackCallout({
 					onClick={action.run}
 				>
 					{action.isPending ? (
-						<LoaderCircle className="size-3 animate-spin motion-reduce:animate-none" />
+						<SpinningIcon
+							icon={LoaderCircle}
+							className="size-3 animate-spin motion-reduce:animate-none"
+						/>
 					) : null}
 					{action.label}
 				</Button>

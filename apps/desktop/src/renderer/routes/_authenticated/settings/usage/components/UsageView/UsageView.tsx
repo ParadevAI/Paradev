@@ -2,6 +2,7 @@ import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
 import { errorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	DropdownMenu,
@@ -510,7 +511,10 @@ export function UsageView({
 							.finally(() => setIsRefreshing(false));
 					}}
 				>
-					<LuRefreshCw className={cn("size-3", isBusy && "animate-spin")} />
+					<SpinningIcon
+						icon={LuRefreshCw}
+						className={cn("size-3", isBusy && "animate-spin")}
+					/>
 				</Button>
 			</div>
 
@@ -543,7 +547,10 @@ export function UsageView({
 						</div>
 						{quotaQuery.isPending ? (
 							<div className="flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-2 text-[11px] text-muted-foreground">
-								<LuRefreshCw className="size-3 animate-spin" />
+								<SpinningIcon
+									icon={LuRefreshCw}
+									className="size-3 animate-spin"
+								/>
 								<Trans>Reading usage…</Trans>
 							</div>
 						) : agentAccounts.length === 0 ? (

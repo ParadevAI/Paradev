@@ -209,6 +209,27 @@ const CASES: Case[] = [
 		],
 	},
 	{
+		rule: "looping-svg",
+		bad: [
+			{
+				path: "src/Busy.tsx",
+				text: 'import { Loader } from "lucide-react";\nexport const Busy = () => <Loader className="size-4 animate-spin" />;\n',
+			},
+		],
+		good: [
+			{
+				path: "src/Busy.tsx",
+				text: 'import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";\nimport { Loader } from "lucide-react";\nexport const Busy = () => (\n\t<SpinningIcon icon={Loader} className="size-4 animate-spin" />\n);\n',
+			},
+		],
+		bypassed: (marker) => [
+			{
+				path: "src/Busy.tsx",
+				text: `import { Loader } from "lucide-react";\nexport const Busy = () => (\n\t// ${marker}\n\t<Loader className="size-4 animate-spin" />\n);\n`,
+			},
+		],
+	},
+	{
 		rule: "fast-state-timer",
 		bad: [
 			{
@@ -291,6 +312,27 @@ describe("animation guard edge cases", () => {
 			findings: [],
 			bypassErrors: 0,
 		});
+	});
+});
+
+describe("animation guard svg targets", () => {
+	test.each([
+		'export const A = ({ busy }) => (\n\t<svg className={cn("size-4", busy && "animate-pulse")} />\n);\n',
+		'import { VscLoading } from "react-icons/vsc";\nexport const A = () => <VscLoading className="animate-spin" />;\n',
+		'export const A = ({ Icon }) => <Icon className="size-3 animate-spin" />;\n',
+	])("looping-svg finds %p", (text) => {
+		expect(rules([{ path: "src/A.tsx", text }])).toEqual({
+			findings: ["looping-svg"],
+			bypassErrors: 0,
+		});
+	});
+
+	test("looping-svg allows a looping wrapper around an svg", () => {
+		const wrapped: SourceText = {
+			path: "src/A.tsx",
+			text: 'import { Loader } from "lucide-react";\nexport const A = () => (\n\t<span className="animate-spin">\n\t\t<Loader className="size-full" />\n\t</span>\n);\n',
+		};
+		expect(rules([wrapped])).toEqual({ findings: [], bypassErrors: 0 });
 	});
 });
 

@@ -1,4 +1,5 @@
 import type { RouterOutputs } from "@superset/trpc";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	type ReactNode,
 	useCallback,
@@ -462,7 +463,9 @@ export function ChannelTimeline({
 						ref={sentinelRef}
 						className="flex justify-center py-3 text-muted-foreground"
 					>
-						{isFetchingNextPage && <LuLoader className="size-4 animate-spin" />}
+						{isFetchingNextPage && (
+							<SpinningIcon icon={LuLoader} className="size-4 animate-spin" />
+						)}
 					</div>
 				) : (
 					query.data &&

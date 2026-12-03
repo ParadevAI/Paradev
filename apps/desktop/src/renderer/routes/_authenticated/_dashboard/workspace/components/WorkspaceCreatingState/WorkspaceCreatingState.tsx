@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { Check, GitBranch, Loader2, RotateCw } from "lucide-react";
@@ -36,7 +37,8 @@ export function WorkspaceCreatingState({
 	return (
 		<div className="flex h-full w-full items-center justify-center p-6">
 			<div className="flex w-full max-w-sm flex-col items-start gap-5">
-				<Loader2
+				<SpinningIcon
+					icon={Loader2}
 					className="size-5 animate-spin text-muted-foreground motion-reduce:animate-none"
 					strokeWidth={1.5}
 					aria-hidden="true"
@@ -88,7 +90,8 @@ export function WorkspaceCreatingState({
 							{step.done ? (
 								<Check className="size-3.5" aria-hidden="true" />
 							) : step.active ? (
-								<Loader2
+								<SpinningIcon
+									icon={Loader2}
 									className="size-3.5 animate-spin motion-reduce:animate-none"
 									aria-hidden="true"
 								/>

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Toaster as Sonner, type ToasterProps, toast } from "sonner";
+import { SpinningIcon } from "../../atoms/SpinningIcon";
 
 const Toaster = ({ ...props }: ToasterProps) => {
 	const { theme = "system" } = useTheme();
@@ -23,7 +24,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
 				info: <InfoIcon className="size-4" />,
 				warning: <TriangleAlertIcon className="size-4" />,
 				error: <OctagonXIcon className="size-4" />,
-				loading: <Loader2Icon className="size-4 animate-spin" />,
+				loading: (
+					<SpinningIcon icon={Loader2Icon} className="size-4 animate-spin" />
+				),
 			}}
 			toastOptions={{
 				style: {
