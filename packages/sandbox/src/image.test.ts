@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
-import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
-import { baseId, dockerfile, formatImageReport } from "./image";
+import { dockerfile, formatImageReport } from "./image";
 
 const HISTORY = [
 	{ CreatedBy: "USER ubuntu", Size: "0" },
@@ -27,12 +26,10 @@ test("formatImageReport sums the layers and truncates long commands", () => {
 	expect(lines[4]).toBe("     512 B  ADD file:a in /");
 });
 
-test("the image's OS base is pinned and its base id is baked in", () => {
+test("the image's OS base is pinned", () => {
 	const text = dockerfile({ sha256: "a".repeat(64), steps: [] } as never);
 	expect(text).toMatch(/^FROM \S+@sha256:[0-9a-f]{64}\n/);
 	expect(text).toContain("http://snapshot.debian.org/archive/");
 	for (const name of ["docker-ce", "containerd.io", "gh"])
 		expect(text).toMatch(new RegExp(` ${name.replace(".", "\\.")}=\\S+`));
-	expect(text).toContain(`echo ${baseId()} > ${SANDBOX_PATHS.baseId}`);
-	expect(baseId()).toMatch(/^[0-9a-f]{64}$/);
 });

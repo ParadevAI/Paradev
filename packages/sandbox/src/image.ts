@@ -17,7 +17,6 @@
  * Needs Docker with Buildx and, for a push, VERCEL_SANDBOX_TOKEN,
  * VERCEL_SANDBOX_TEAM_ID and VERCEL_SANDBOX_PROJECT_ID: the push logs itself in.
  */
-import { createHash } from "node:crypto";
 import {
 	cpSync,
 	mkdtempSync,
@@ -54,32 +53,8 @@ const GO_SHA256 =
 const BASE_IMAGE =
 	"node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f";
 const DEBIAN_SNAPSHOT = "20261201T000000Z";
-const VENDOR_PACKAGES = [
-	"docker-ce=5:29.10.1-1~debian.12~bookworm",
-	"docker-ce-cli=5:29.10.1-1~debian.12~bookworm",
-	"containerd.io=2.4.2-4~debian.12~bookworm",
-	"docker-buildx-plugin=0.39.1-1~debian.12~bookworm",
-	"docker-compose-plugin=5.8.1-1~debian.12~bookworm",
-	"gh=2.106.0",
-];
-const APT_LISTS = ["base", "toolchain", "desktop"] as const;
 
-/** Changes only when the OS package set may change: a deliberate base bump. */
-export function baseId(): string {
-	return createHash("sha256")
-		.update(
-			JSON.stringify([
-				BASE_IMAGE,
-				DEBIAN_SNAPSHOT,
-				VENDOR_PACKAGES,
-				GO_SHA256,
-				APT_LISTS.map(aptList),
-			]),
-		)
-		.digest("hex");
-}
-
-function aptList(name: (typeof APT_LISTS)[number]): string {
+function aptList(name: string): string {
 	return readFileSync(
 		join(
 			PACKAGE_ROOT,
@@ -117,13 +92,13 @@ RUN install -m 0755 -d /etc/apt/keyrings \\
  && echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian bookworm stable" > /etc/apt/sources.list.d/docker.list \\
  && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \\
  && echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list \\
- && apt-get update && apt-get install -y --no-install-recommends ${VENDOR_PACKAGES.join(" ")} \\
- && rm -rf /var/lib/apt/lists/*
+ && apt-get update && apt-get install -y --no-install-recommends docker-ce=5:29.10.1-1~debian.12~bookworm docker-ce-cli=5:29.10.1-1~debian.12~bookworm containerd.io=2.4.2-4~debian.12~bookworm docker-buildx-plugin=0.39.1-1~debian.12~bookworm docker-compose-plugin=5.8.1-1~debian.12~bookworm gh=2.106.0 \\
+ && sed -i -E 's|^URIs: http://snapshot.debian.org/archive/([a-z-]+)/.*$|URIs: http://deb.debian.org/\\1|' /etc/apt/sources.list.d/debian.sources \\
+ && rm /etc/apt/apt.conf.d/99snapshot && rm -rf /var/lib/apt/lists/*
 RUN curl -fsSL -o /tmp/go.tgz https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz \\
  && echo "${GO_SHA256}  /tmp/go.tgz" | sha256sum -c - \\
  && tar -C /usr/local -xzf /tmp/go.tgz && rm /tmp/go.tgz
 RUN npm install -g bun@${BUN_VERSION} --no-audit --no-fund && bun --version
-RUN install -D -m 0644 /dev/null ${SANDBOX_PATHS.baseId} && echo ${baseId()} > ${SANDBOX_PATHS.baseId}
 # The sandbox user: the reference and the platform's own images run as one
 # with passwordless sudo; root is the boot runner only.
 # The base image ships a \`node\` user on uid 1000; ours takes that uid.
