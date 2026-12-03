@@ -7871,12 +7871,6 @@ msgstr "完了 — プリセットバーで使っていた枠線付きチップ�
 msgid "Done (isShimmering=false)"
 msgstr "完了(isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Freeにダウングレード"
-
-msgid "Downgrading..."
-msgstr "ダウングレード中..."
-
 msgid "Download"
 msgstr "ダウンロード"
 
@@ -17320,9 +17314,6 @@ msgstr "リポジトリのURLまたはパス"
 
 msgid "Request"
 msgstr "依頼"
-
-msgid "Request a trial"
-msgstr "トライアルを申し込む"
 
 msgid "Request Body"
 msgstr "リクエストボディ"

@@ -7871,12 +7871,6 @@ msgstr "Hotovo — orámovaný styl čipu z lišty přednastavení je teď vých
 msgid "Done (isShimmering=false)"
 msgstr "Hotovo (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Přejít na Free"
-
-msgid "Downgrading..."
-msgstr "Přecházím níž..."
-
 msgid "Download"
 msgstr "Stáhnout"
 
@@ -17320,9 +17314,6 @@ msgstr "URL nebo cesta repozitáře"
 
 msgid "Request"
 msgstr "Vyžádat"
-
-msgid "Request a trial"
-msgstr "Požádat o zkušební verzi"
 
 msgid "Request Body"
 msgstr "Tělo požadavku"

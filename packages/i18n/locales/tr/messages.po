@@ -7871,12 +7871,6 @@ msgstr "Tamam — hazır ayarlar çubuğunun kullandığı çerçeveli çip stil
 msgid "Done (isShimmering=false)"
 msgstr "Bitti (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Ücretsiz plana düş"
-
-msgid "Downgrading..."
-msgstr "Düşürülüyor..."
-
 msgid "Download"
 msgstr "İndir"
 
@@ -17320,9 +17314,6 @@ msgstr "Depo URL'si veya yolu"
 
 msgid "Request"
 msgstr "İste"
-
-msgid "Request a trial"
-msgstr "Deneme talep et"
 
 msgid "Request Body"
 msgstr "İstek gövdesi"

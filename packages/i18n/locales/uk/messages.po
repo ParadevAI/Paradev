@@ -7865,12 +7865,6 @@ msgstr "Готово — стиль чипа з рамкою, який вико�
 msgid "Done (isShimmering=false)"
 msgstr "Готово (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Перейти на тариф Free"
-
-msgid "Downgrading..."
-msgstr "Перехід на нижчий тариф..."
-
 msgid "Download"
 msgstr "Завантажити"
 
@@ -17314,9 +17308,6 @@ msgstr "URL або шлях до репозиторію"
 
 msgid "Request"
 msgstr "Запит"
-
-msgid "Request a trial"
-msgstr "Запросити пробний період"
 
 msgid "Request Body"
 msgstr "Тіло запиту"

@@ -7871,12 +7871,6 @@ msgstr "Klaar — de omkaderde chipstijl van de presetsbalk is nu de standaard v
 msgid "Done (isShimmering=false)"
 msgstr "Klaar (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Downgraden naar Free"
-
-msgid "Downgrading..."
-msgstr "Downgraden..."
-
 msgid "Download"
 msgstr "Download"
 
@@ -17320,9 +17314,6 @@ msgstr "Repository-URL of pad"
 
 msgid "Request"
 msgstr "Aanvragen"
-
-msgid "Request a trial"
-msgstr "Proefperiode aanvragen"
 
 msgid "Request Body"
 msgstr "Request body"

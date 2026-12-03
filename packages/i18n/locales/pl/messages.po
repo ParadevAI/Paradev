@@ -7871,12 +7871,6 @@ msgstr "Gotowe — obramowany styl chipa używany przez pasek presetów jest ter
 msgid "Done (isShimmering=false)"
 msgstr "Gotowe (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Przejdź na plan darmowy"
-
-msgid "Downgrading..."
-msgstr "Obniżanie planu..."
-
 msgid "Download"
 msgstr "Pobierz"
 
@@ -17320,9 +17314,6 @@ msgstr "URL repozytorium lub ścieżka"
 
 msgid "Request"
 msgstr "Poproś"
-
-msgid "Request a trial"
-msgstr "Poproś o wersję próbną"
 
 msgid "Request Body"
 msgstr "Treść żądania"

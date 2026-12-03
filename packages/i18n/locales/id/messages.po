@@ -7871,12 +7871,6 @@ msgstr "Selesai — gaya chip bergaris yang dipakai presets bar kini menjadi baw
 msgid "Done (isShimmering=false)"
 msgstr "Selesai (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Turunkan ke Gratis"
-
-msgid "Downgrading..."
-msgstr "Menurunkan..."
-
 msgid "Download"
 msgstr "Unduh"
 
@@ -17320,9 +17314,6 @@ msgstr "URL atau path repositori"
 
 msgid "Request"
 msgstr "Minta"
-
-msgid "Request a trial"
-msgstr "Minta uji coba"
 
 msgid "Request Body"
 msgstr "Body Permintaan"

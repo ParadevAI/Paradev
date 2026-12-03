@@ -21,14 +21,9 @@ import { Switch } from "@superset/ui/switch";
 import { cn } from "@superset/ui/utils";
 import { format } from "date-fns";
 import { Fragment } from "react";
-import { HiCheck } from "react-icons/hi2";
+import { HiCheck, HiMinus } from "react-icons/hi2";
 
-export type PlanCardAction =
-	| "current"
-	| "upgrade"
-	| "downgrade"
-	| "restore"
-	| "contact";
+export type PlanCardAction = "current" | "upgrade" | "restore" | "contact";
 
 type PlanCardText =
 	| { monthly: MessageDescriptor; yearly: MessageDescriptor }
@@ -48,12 +43,15 @@ type PlanCardData = {
 	family?: PlanFamily;
 	price: PlanCardText | "seat";
 	priceNote?: PlanCardText;
-	billingText: PlanCardText;
+	billingText?: PlanCardText;
 	actions: Array<PlanCardActionButton & { label: MessageDescriptor }>;
 };
 
 const LABEL_COLUMN_WIDTH = 140;
 const PLAN_COLUMN_MIN_WIDTH = 136;
+
+const BILLED_MONTHLY = msg({ message: "Billed monthly" });
+const BILLED_YEARLY = msg({ message: "Billed yearly" });
 
 const FREE_CARD: PlanCardData = {
 	id: "free",
@@ -61,9 +59,6 @@ const FREE_CARD: PlanCardData = {
 	price: msg({ message: "$0" }),
 	priceNote: msg({
 		message: "per user/month",
-	}),
-	billingText: msg({
-		message: "Free for everyone",
 	}),
 	actions: [
 		{
@@ -81,16 +76,12 @@ const ENTERPRISE_CARD: PlanCardData = {
 	name: msg({
 		message: "Enterprise",
 	}),
-	price: msg({
-		message: "Custom pricing",
-	}),
-	billingText: msg({
-		message: "Billed yearly",
-	}),
+	price: msg({ message: "Custom" }),
+	billingText: BILLED_YEARLY,
 	actions: [
 		{
 			label: msg({
-				message: "Request a trial",
+				message: "Contact sales",
 			}),
 			action: "contact",
 			variant: "outline",
@@ -109,17 +100,8 @@ function paidCard(family: PlanFamily): PlanCardData {
 			message: "per user/month",
 		}),
 		billingText: yearly
-			? {
-					monthly: msg({
-						message: "Billed monthly",
-					}),
-					yearly: msg({
-						message: "Billed yearly",
-					}),
-				}
-			: msg({
-					message: "Billed monthly",
-				}),
+			? { monthly: BILLED_MONTHLY, yearly: BILLED_YEARLY }
+			: BILLED_MONTHLY,
 		actions: [
 			{
 				label: msg({
@@ -145,7 +127,6 @@ interface PlanComparisonProps {
 	onYearlyChange: (yearly: boolean) => void;
 	canChangePlan: boolean;
 	isUpgrading: boolean;
-	isCanceling: boolean;
 	isRestoring: boolean;
 	onAction: (action: PlanCardAction, family: PlanFamily | undefined) => void;
 }
@@ -163,7 +144,6 @@ export function PlanComparison({
 	onYearlyChange,
 	canChangePlan,
 	isUpgrading,
-	isCanceling,
 	isRestoring,
 	onAction,
 }: PlanComparisonProps) {
@@ -196,6 +176,14 @@ export function PlanComparison({
 		);
 	};
 
+	const billingNote = (plan: PlanCardData): string | null => {
+		if (!plan.billingText) return null;
+		const billing = getValue(plan.billingText);
+		return billing === (isYearly ? BILLED_YEARLY : BILLED_MONTHLY)
+			? null
+			: i18n._(billing);
+	};
+
 	const familyValues = new Map(
 		catalog.map((family) => [
 			family.family,
@@ -212,23 +200,26 @@ export function PlanComparison({
 	const renderComparisonValue = (value: ComparisonValue | null) => {
 		if (value === null || value === false) {
 			return (
-				<span className="sr-only">
-					<Trans>Not included</Trans>
-				</span>
+				<HiMinus
+					className="size-4 text-muted-foreground"
+					aria-label={t({ message: "Not included" })}
+				/>
 			);
 		}
 
 		if (value === true) {
-			return <HiCheck className="h-3.5 w-3.5 text-muted-foreground" />;
+			return (
+				<HiCheck
+					className="size-4 text-foreground"
+					aria-label={t({ message: "Included" })}
+				/>
+			);
 		}
 
 		return (
-			<>
-				<HiCheck className="h-3.5 w-3.5 text-muted-foreground" />
-				<span className="text-sm">
-					{typeof value === "string" ? value : i18n._(value)}
-				</span>
-			</>
+			<span className="text-sm text-balance">
+				{typeof value === "string" ? value : i18n._(value)}
+			</span>
 		);
 	};
 
@@ -281,12 +272,12 @@ export function PlanComparison({
 							className="bg-accent/30 border border-border/60 rounded-lg"
 							style={{
 								gridColumn: `${highlightColumnStart} / ${highlightColumnStart + 1}`,
-								gridRow: "span 3",
+								gridRow: "span 2",
 							}}
 						/>
 					</div>
 					<div className="grid relative z-10 items-start" style={gridStyle}>
-						{(["plan", "billing", "cta"] as const).map((rowKey, rowIndex) => (
+						{(["plan", "cta"] as const).map((rowKey, rowIndex) => (
 							<Fragment key={rowKey}>
 								<div
 									className={cn("px-2", rowKey === "cta" ? "py-3" : "py-2.5")}
@@ -386,19 +377,7 @@ export function PlanComparison({
 											},
 										];
 									} else if (isDowngrade) {
-										planActions = [
-											{
-												label: isCanceling
-													? t({
-															message: "Downgrading...",
-														})
-													: t({
-															message: "Downgrade to Free",
-														}),
-												action: "downgrade" as const,
-												variant: "outline" as const,
-											},
-										];
+										planActions = [];
 									} else if (currentPlan === "pro" && plan.family) {
 										planActions = [
 											{
@@ -427,13 +406,7 @@ export function PlanComparison({
 													<div className="text-base font-medium">
 														{cardName(plan)}
 													</div>
-													<div
-														className={cn(
-															plan.priceNote
-																? "text-xl font-semibold leading-tight"
-																: "text-base font-medium text-muted-foreground",
-														)}
-													>
+													<div className="text-xl font-semibold leading-tight">
 														{getPriceLabel(plan)}
 													</div>
 													{plan.priceNote && (
@@ -441,32 +414,26 @@ export function PlanComparison({
 															{i18n._(getValue(plan.priceNote))}
 														</div>
 													)}
+													{billingNote(plan) && (
+														<div className="text-xs text-muted-foreground">
+															{billingNote(plan)}
+														</div>
+													)}
 												</div>
 											</div>
 										);
 									}
 
-									if (rowKey === "billing") {
-										return (
-											<div
-												key={plan.id}
-												className="flex items-center gap-2 px-3 py-2.5 text-xs text-muted-foreground"
-											>
-												<span>{i18n._(getValue(plan.billingText))}</span>
-											</div>
-										);
-									}
-
 									return (
-										<div key={plan.id} className="px-3 py-3">
-											<div className="flex flex-col gap-2">
+										<div key={plan.id} className="flex self-stretch px-3 py-3">
+											<div className="flex w-full flex-col gap-2">
 												{planActions.filter(isAllowed).map((action) => (
 													<Button
 														key={action.label}
 														variant={action.variant}
 														size={action.size ?? "sm"}
 														className={cn(
-															"h-auto min-h-8 whitespace-normal py-1",
+															"h-auto min-h-8 flex-1 whitespace-normal px-2 py-1",
 															action.fullWidth === false ? "w-fit" : "w-full",
 															action.align === "center" && "self-center",
 															action.align === "start" && "self-start",
@@ -485,7 +452,7 @@ export function PlanComparison({
 									);
 								})}
 
-								{rowIndex < 2 && (
+								{rowIndex === 0 && (
 									<>
 										<div />
 										<div

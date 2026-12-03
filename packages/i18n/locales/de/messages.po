@@ -7871,12 +7871,6 @@ msgstr "Fertig — der umrandete Chip-Stil aus der Presets-Leiste ist jetzt Stan
 msgid "Done (isShimmering=false)"
 msgstr "Fertig (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Auf Free herabstufen"
-
-msgid "Downgrading..."
-msgstr "Wird herabgestuft..."
-
 msgid "Download"
 msgstr "Download"
 
@@ -17320,9 +17314,6 @@ msgstr "Repository-URL oder -Pfad"
 
 msgid "Request"
 msgstr "Anfragen"
-
-msgid "Request a trial"
-msgstr "Testphase anfragen"
 
 msgid "Request Body"
 msgstr "Request-Body"

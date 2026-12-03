@@ -120,7 +120,6 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 			openUrl.mutate(COMPANY.MAIL_TO);
 			return;
 		}
-		if (action === "downgrade") return handleCancel();
 		if (action === "restore") return handleRestore();
 		if (action !== "upgrade" || !family || memberCount === undefined) return;
 		const target = planForInterval(family, isYearly);
@@ -208,7 +207,6 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 							onYearlyChange={setManualYearly}
 							canChangePlan={isOwner}
 							isUpgrading={isUpgrading}
-							isCanceling={isCanceling}
 							isRestoring={isRestoring}
 							onAction={handlePlanAction}
 						/>

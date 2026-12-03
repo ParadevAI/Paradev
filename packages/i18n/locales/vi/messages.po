@@ -7871,12 +7871,6 @@ msgstr "Xong — kiểu chip có viền mà thanh preset dùng giờ là mặc �
 msgid "Done (isShimmering=false)"
 msgstr "Xong (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Chuyển xuống Free"
-
-msgid "Downgrading..."
-msgstr "Đang chuyển xuống..."
-
 msgid "Download"
 msgstr "Tải xuống"
 
@@ -17320,9 +17314,6 @@ msgstr "URL hoặc đường dẫn repository"
 
 msgid "Request"
 msgstr "Yêu cầu"
-
-msgid "Request a trial"
-msgstr "Yêu cầu dùng thử"
 
 msgid "Request Body"
 msgstr "Thân yêu cầu"

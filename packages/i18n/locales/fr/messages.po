@@ -7871,12 +7871,6 @@ msgstr "Terminé — le style chip bordé utilisé par la barre de préréglages
 msgid "Done (isShimmering=false)"
 msgstr "Terminé (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Revenir au forfait Free"
-
-msgid "Downgrading..."
-msgstr "Rétrogradation..."
-
 msgid "Download"
 msgstr "Télécharger"
 
@@ -17320,9 +17314,6 @@ msgstr "URL ou chemin du dépôt"
 
 msgid "Request"
 msgstr "Demander"
-
-msgid "Request a trial"
-msgstr "Demander un essai"
 
 msgid "Request Body"
 msgstr "Corps de la requête"

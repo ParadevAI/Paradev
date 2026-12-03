@@ -7871,12 +7871,6 @@ msgstr "Pronto — o estilo de chip com borda usado na barra de presets agora é
 msgid "Done (isShimmering=false)"
 msgstr "Pronto (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Voltar para o gratuito"
-
-msgid "Downgrading..."
-msgstr "Alterando o plano..."
-
 msgid "Download"
 msgstr "Download"
 
@@ -17320,9 +17314,6 @@ msgstr "URL ou caminho do repositório"
 
 msgid "Request"
 msgstr "Solicitar"
-
-msgid "Request a trial"
-msgstr "Solicitar um teste"
 
 msgid "Request Body"
 msgstr "Corpo da requisição"

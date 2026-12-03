@@ -7871,12 +7871,6 @@ msgstr "完成——预设栏使用的带边框chip样式现在是所有tooltip�
 msgid "Done (isShimmering=false)"
 msgstr "完成（isShimmering=false）"
 
-msgid "Downgrade to Free"
-msgstr "降级为免费版"
-
-msgid "Downgrading..."
-msgstr "正在降级..."
-
 msgid "Download"
 msgstr "下载"
 
@@ -17320,9 +17314,6 @@ msgstr "仓库URL或路径"
 
 msgid "Request"
 msgstr "请求"
-
-msgid "Request a trial"
-msgstr "申请试用"
 
 msgid "Request Body"
 msgstr "请求体"

@@ -7871,12 +7871,6 @@ msgstr "완료 — 프리셋 바에서 쓰던 테두리 칩 스타일이 이제 
 msgid "Done (isShimmering=false)"
 msgstr "완료 (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "무료로 다운그레이드"
-
-msgid "Downgrading..."
-msgstr "다운그레이드하는 중..."
-
 msgid "Download"
 msgstr "다운로드"
 
@@ -17320,9 +17314,6 @@ msgstr "리포지토리 URL 또는 경로"
 
 msgid "Request"
 msgstr "요청"
-
-msgid "Request a trial"
-msgstr "체험판 요청"
 
 msgid "Request Body"
 msgstr "요청 본문"
