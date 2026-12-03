@@ -146,7 +146,7 @@ jobs:
           CDN_R2_ENDPOINT: ${{ secrets.CDN_R2_ENDPOINT }}
           CDN_R2_BUCKET: ${{ secrets.CDN_R2_BUCKET }}
           CDN_URL: ${{ secrets.CDN_URL }}
-        run: bun run src/real-sandbox.ts
+        run: bun run src/ovl-slice-acceptance.ts
 
   inventory:
     name: Snapshot inventory
