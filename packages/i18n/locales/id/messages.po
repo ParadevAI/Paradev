@@ -6475,9 +6475,6 @@ msgstr "Tidak bisa menjangkau cloud untuk {0}: {1}"
 msgid "Couldn't reach the model provider"
 msgstr "Tidak dapat menghubungi penyedia model"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Tidak bisa menjangkau workspace cloud ini. Mungkin masih dibangunkan. Coba lagi."
-
 msgid "Couldn't reach workspace"
 msgstr "Tidak bisa menjangkau workspace"
 

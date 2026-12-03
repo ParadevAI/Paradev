@@ -6475,9 +6475,6 @@ msgstr "{0} için buluta erişilemedi: {1}"
 msgid "Couldn't reach the model provider"
 msgstr "Model sağlayıcısına ulaşılamadı"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Bu bulut çalışma alanına ulaşılamadı. Hâlâ uyandırılıyor olabilir. Tekrar deneyin."
-
 msgid "Couldn't reach workspace"
 msgstr "Çalışma alanına ulaşılamadı"
 

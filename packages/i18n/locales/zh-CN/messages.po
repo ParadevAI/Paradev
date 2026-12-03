@@ -6475,9 +6475,6 @@ msgstr "无法为{0}连接云端：{1}"
 msgid "Couldn't reach the model provider"
 msgstr "无法连接到模型提供商"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "无法连接到此云工作区。它可能仍在唤醒中。请重试。"
-
 msgid "Couldn't reach workspace"
 msgstr "无法连接到工作区"
 

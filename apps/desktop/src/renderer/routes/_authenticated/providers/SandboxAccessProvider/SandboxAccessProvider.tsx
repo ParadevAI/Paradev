@@ -63,7 +63,7 @@ export const SandboxAccessContext = createContext<SandboxAccessValue | null>(
 );
 
 /** Invalidating it wakes the open workspace's box again. */
-export function sandboxWakeQueryKey(workspaceId: string | undefined) {
+function sandboxWakeQueryKey(workspaceId: string | undefined) {
 	return ["cloud-workspace", "wake", workspaceId] as const;
 }
 
