@@ -5,7 +5,7 @@ import {
 	SANDBOX_AGENT_TOOLS_DRIVE_PATTERN,
 	SANDBOX_WORKSPACE_DRIVE_PATTERN,
 } from "@superset/shared/sandbox/contract";
-import { send } from "@vercel/queue";
+import { sendBatch } from "@vercel/queue";
 import { and, desc, eq, gt } from "drizzle-orm";
 import {
 	deleteDrive,
@@ -24,6 +24,8 @@ import {
 } from "./wait";
 
 const RETENTION_TOPIC = "cloud-workspace-cleanup";
+const MESSAGE_RETENTION_SECONDS = 600;
+const BATCH_SIZE = 100;
 
 /** What nothing in production names goes this long after it was made. */
 export const LEFTOVER_AGE_MS = 7 * DAY_MS;
@@ -78,13 +80,19 @@ const defaultRetentionDeps = {
 	teardownBox,
 	deleteDrive,
 	publish: async (items: RetentionItem[]) => {
-		for (const item of items) {
-			await send(RETENTION_TOPIC, item, {
-				idempotencyKey: `cleanup-${item.rule}-${item.name}`,
-				// The key holds for the message's retention, so it must end before the next select.
-				retentionSeconds: 600,
-			});
+		let failed = 0;
+		for (let start = 0; start < items.length; start += BATCH_SIZE) {
+			const results = await sendBatch(
+				RETENTION_TOPIC,
+				items.slice(start, start + BATCH_SIZE).map((item) => ({
+					payload: item,
+					idempotencyKey: `cleanup-${item.rule}-${item.name}`,
+					retentionSeconds: MESSAGE_RETENTION_SECONDS,
+				})),
+			);
+			failed += results.filter((result) => result.status === "failed").length;
 		}
+		return failed;
 	},
 	log: (line: string) => console.log(line),
 };
@@ -142,7 +150,6 @@ async function driveVerdicts(
 	});
 }
 
-/** Queues one item job per due item; queues nothing if the listing is incomplete. */
 export async function selectCloudWorkspaceRetention({
 	deps = defaultRetentionDeps,
 	clock = Date.now,
@@ -209,9 +216,11 @@ export async function selectCloudWorkspaceRetention({
 			published: ruleDue.length,
 		};
 	}
-	await deps.publish(due);
-	deps.log(`[cleanup] selected ${JSON.stringify(counts)}`);
-	return { counts };
+	const failed = await deps.publish(due);
+	deps.log(
+		`[cleanup] selected ${JSON.stringify(counts)}, not queued ${failed}`,
+	);
+	return { counts, failed };
 }
 
 export async function reapRetentionItem(
@@ -236,7 +245,7 @@ export async function reapRetentionItem(
 				? await deps.retireWorkspace(item.row, now)
 				: item.rule === "box"
 					? await deps.teardownBox(item.name)
-					: !(await driveVerdicts(deps, [item], now))[0]?.keep &&
+					: (await driveVerdicts(deps, [item], now)).some((v) => !v.keep) &&
 						(await deps.deleteDrive(item.name));
 		if (deleted) {
 			log("delete", item.reason);
