@@ -40,7 +40,9 @@ export const SANDBOX_PATHS = {
 	/** A read-only snapshot of the region's agent-tools drive, when one is mounted. */
 	agents: "/opt/agents",
 	/** The workspace's own read-write drive, when it has one. */
-	drive: "/mnt/superset-drive",
+	workspaceDrive: "/mnt/superset-drive",
+	/** One line on the workspace drive: the id of the workspace it belongs to. */
+	workspaceDriveOwner: "/mnt/superset-drive/owner",
 } as const;
 
 /**
@@ -56,6 +58,13 @@ export function sandboxAgentToolsDrive(
 
 export const SANDBOX_AGENT_TOOLS_DRIVE_PATTERN =
 	/^agent-tools-[a-z]+[0-9]+-[0-9a-f]{12}$/;
+
+/** A workspace's own read-write drive, named after its box. */
+export function sandboxWorkspaceDrive(providerSandboxId: string): string {
+	return `drive-${providerSandboxId}`;
+}
+
+export const SANDBOX_WORKSPACE_DRIVE_PATTERN = /^drive-ws-[0-9a-z]+$/;
 
 /** Every port a workspace publishes, and the loopback ones behind them. */
 export const SANDBOX_PORTS = {
@@ -249,7 +258,8 @@ export function renderContractShell(): string {
 		SUPERSET_DESKTOP_TEMPLATES: SANDBOX_PATHS.desktopTemplates,
 		SUPERSET_BACKGROUNDS_DIR: SANDBOX_PATHS.backgrounds,
 		SUPERSET_AGENTS_DIR: SANDBOX_PATHS.agents,
-		SUPERSET_DRIVE_DIR: SANDBOX_PATHS.drive,
+		SUPERSET_WORKSPACE_DRIVE_DIR: SANDBOX_PATHS.workspaceDrive,
+		SUPERSET_WORKSPACE_DRIVE_OWNER: SANDBOX_PATHS.workspaceDriveOwner,
 		SUPERSET_HOST_SERVICE_PORT: SANDBOX_PORTS.hostService,
 		SUPERSET_DESKTOP_PORT: SANDBOX_PORTS.desktop,
 		SUPERSET_VNC_PORT: SANDBOX_PORTS.vnc,

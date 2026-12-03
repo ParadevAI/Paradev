@@ -111,6 +111,7 @@ async function wake(
 	const woken = await wakeSandbox({
 		providerSandboxId: row.providerSandboxId,
 		claim,
+		workspaceDrive: row.driveName ?? undefined,
 		onlyIfRunning: adoptSignIns,
 		beforeResume: async ({ resumedSession, ...box }) => {
 			resumed = resumedSession;

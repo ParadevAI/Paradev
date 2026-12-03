@@ -89,11 +89,8 @@ export async function teardownBox(
 	await stopSandbox(name);
 	await deleteSandbox(name);
 	if (driveName) {
-		await waitForDriveDetached(driveName, Date.now() + DRIVE_RELEASE_MS);
+		await waitForDriveDetached(driveName);
 		await deleteDrive(driveName);
 	}
 	return true;
 }
-
-/** A deleted box lets go of its drive within seconds; a drive still held is a leftover for the next run. */
-const DRIVE_RELEASE_MS = 20_000;

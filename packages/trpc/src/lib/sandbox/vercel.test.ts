@@ -410,8 +410,8 @@ describe("provisionSandbox", () => {
 				hostSecret: "secret",
 				networkPolicy: "allow-all",
 				vcpus: 2,
-				driveName: "drive-ws-new",
 			} as unknown as SandboxClaim,
+			workspaceDrive: "drive-ws-new",
 		});
 		await expect(provision).rejects.toThrow("created");
 		expect(drives).toEqual([{ name: "drive-ws-new", region: "sfo1" }]);
@@ -441,14 +441,14 @@ describe("waitForDriveDetached", () => {
 			},
 		};
 		attachedFor = 2;
-		await waitForDriveDetached("drive-ws-box", 10_000, clock);
+		await waitForDriveDetached("drive-ws-box", clock);
 		expect(now).toBe(2_000);
 		attachedFor = Number.POSITIVE_INFINITY;
 		await expect(
-			waitForDriveDetached("drive-ws-box", 10_000, clock),
+			waitForDriveDetached("drive-ws-box", clock),
 		).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
 		gone = true;
-		await waitForDriveDetached("drive-ws-box", 0, clock);
+		await waitForDriveDetached("drive-ws-box", clock);
 	});
 });
 

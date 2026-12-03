@@ -1,7 +1,10 @@
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { cloudWorkspaces, sandboxBundles } from "@superset/db/schema";
-import { SANDBOX_AGENT_TOOLS_DRIVE_PATTERN } from "@superset/shared/sandbox/contract";
+import {
+	SANDBOX_AGENT_TOOLS_DRIVE_PATTERN,
+	SANDBOX_WORKSPACE_DRIVE_PATTERN,
+} from "@superset/shared/sandbox/contract";
 import { and, desc, eq, gt } from "drizzle-orm";
 import {
 	deleteDrive,
@@ -9,7 +12,6 @@ import {
 	listProjectDrives,
 	listProjectSandboxes,
 	sandboxDeletesAllowed,
-	WORKSPACE_DRIVE_PATTERN,
 } from "../../lib/sandbox";
 import { namedDrives, namedSandboxes, teardownBox } from "./teardown";
 import { BATCH, DAY_MS, findPastWait, retireWorkspace, WAIT } from "./wait";
@@ -139,12 +141,12 @@ const RULES: Array<{ name: string; select: (ctx: Ctx) => Promise<Verdict[]> }> =
 				const named = await ctx.deps.namedDrives(
 					ctx.drives
 						.map((drive) => drive.name)
-						.filter((name) => WORKSPACE_DRIVE_PATTERN.test(name)),
+						.filter((name) => SANDBOX_WORKSPACE_DRIVE_PATTERN.test(name)),
 				);
 				return ctx.drives.map((drive) => {
 					const agents = SANDBOX_AGENT_TOOLS_DRIVE_PATTERN.test(drive.name);
 					const age = ctx.now - drive.createdAt;
-					const keep = WORKSPACE_DRIVE_PATTERN.test(drive.name)
+					const keep = SANDBOX_WORKSPACE_DRIVE_PATTERN.test(drive.name)
 						? named.has(drive.name)
 							? "a workspace row names it"
 							: age < LEFTOVER_AGE_MS

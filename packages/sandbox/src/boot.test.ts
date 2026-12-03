@@ -19,8 +19,11 @@ const memguard = readFileSync(
 
 describe("superset-boot", () => {
 	test("a workspace drive gets its owner at the first boot, and a drive another workspace owns stops the boot", () => {
-		const start = boot.indexOf("# --- the workspace drive");
-		const block = boot.slice(start, boot.indexOf("\nfi\n", start) + 4);
+		const start = boot.indexOf("check_workspace_drive() {");
+		const block = boot.slice(
+			start,
+			boot.indexOf("\ncheck_workspace_drive\n", start) + 23,
+		);
 		const drive = mkdtempSync(join(tmpdir(), "ovl-slice-drive-"));
 		const run = (workspace: string) =>
 			spawnSync(
@@ -36,7 +39,8 @@ ${block}`,
 				{
 					env: {
 						PATH: process.env.PATH,
-						SUPERSET_DRIVE_DIR: drive,
+						SUPERSET_WORKSPACE_DRIVE_DIR: drive,
+						SUPERSET_WORKSPACE_DRIVE_OWNER: join(drive, "owner"),
 						SUPERSET_SANDBOX_WORKSPACE_ID: workspace,
 					},
 					encoding: "utf8",
@@ -46,9 +50,9 @@ ${block}`,
 			status: 0,
 			stdout: "stamp drive.owned\n",
 		});
-		expect(readFileSync(join(drive, ".superset-owner"), "utf8")).toBe("ws-a\n");
+		expect(readFileSync(join(drive, "owner"), "utf8")).toBe("ws-a\n");
 		expect(run("ws-a").status).toBe(0);
-		writeFileSync(join(drive, ".superset-owner"), "ws-b\n");
+		writeFileSync(join(drive, "owner"), "ws-b\n");
 		expect(run("ws-a")).toMatchObject({
 			status: 1,
 			stdout: expect.stringContaining("belongs to workspace ws-b"),

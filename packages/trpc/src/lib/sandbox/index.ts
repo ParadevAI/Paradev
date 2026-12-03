@@ -64,6 +64,7 @@ export {
 	deleteDrive,
 	deleteSandbox,
 	describeSandbox,
+	ensureWorkspaceDrive,
 	findSandboxSession,
 	HOST_SERVICE_PORT,
 	keepaliveWindowMs,
@@ -87,9 +88,8 @@ export {
 	stopSandbox,
 	stripWorkspaceIdentity,
 	topUpSandboxSession,
-	WORKSPACE_DRIVE_PATTERN,
 	waitForDriveDetached,
 	waitForStopSnapshot,
 	wakeSandbox,
-	workspaceDriveNameFor,
+	workspaceDriveMount,
 } from "./vercel";

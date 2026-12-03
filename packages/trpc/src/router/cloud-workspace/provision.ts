@@ -9,6 +9,7 @@ import {
 	CLOUD_WORKSPACE_PROVISION_TRANSACTION,
 	FEATURE_FLAGS,
 } from "@superset/shared/constants";
+import { sandboxWorkspaceDrive } from "@superset/shared/sandbox/contract";
 import { and, eq, isNull } from "drizzle-orm";
 import { posthog } from "../../lib/analytics";
 import { controlTags } from "../../lib/control-log";
@@ -22,7 +23,6 @@ import {
 	scheduleRulesRefresh,
 	settleSandbox,
 	stopSandbox,
-	workspaceDriveNameFor,
 } from "../../lib/sandbox";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
@@ -125,7 +125,7 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	) {
 		return row;
 	}
-	const driveName = workspaceDriveNameFor(row.providerSandboxId);
+	const driveName = sandboxWorkspaceDrive(row.providerSandboxId);
 	await db
 		.update(cloudWorkspaces)
 		.set({ driveName })
@@ -181,7 +181,13 @@ async function provision(
 		if (bootId) span.setAttribute("boot.id", bootId);
 		const sandbox = await Sentry.startSpan(
 			{ name: "create", op: "sandbox" },
-			() => provisionSandbox({ name: providerSandboxId, environment, claim }),
+			() =>
+				provisionSandbox({
+					name: providerSandboxId,
+					environment,
+					claim,
+					workspaceDrive: row.driveName ?? undefined,
+				}),
 		);
 		const ready = await transitionCloudWorkspace({
 			id: row.id,
