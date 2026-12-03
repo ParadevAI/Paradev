@@ -1,5 +1,8 @@
+export * from "./model-catalog";
+
+import type { CatalogEffort } from "./model-catalog";
 /**
- * Curated per-agent model, effort, and launch-mode catalogs for the
+ * Bundled per-agent model, effort, and launch-mode fallbacks for the
  * workspace-create pickers.
  *
  * Entries are keyed by terminal-agent presetId (see
@@ -10,8 +13,8 @@
  * The virtual `omp` preset is resolved from the configured executable so OMP
  * options never leak onto the legacy `pi` CLI.
  *
- * The lists are hand-maintained and expected to drift with CLI releases —
- * update them here when a tool adds or retires models.
+ * Live model discovery takes precedence where the harness supports it.
+ * These lists keep older hosts and offline pickers usable.
  */
 
 export interface AgentModelOption {
@@ -187,9 +190,11 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 		models: [
 			// Family ids; `--effort` picks the level. The catalog is
 			// account-dependent and agy rejects ids the account lacks. Verified
-			// against `agy models` (agy 1.4.10, 2026-10-29) except Gemini 4 Argon,
-			// whose family and level ids ship in the binary but need a plan that
-			// includes it.
+			// against `agy models` (agy 1.4.10, 2026-10-29) except the Gemini 4
+			// models, whose family and level ids ship in the binary (Carbon and
+			// Hydrogen since agy 1.4.11) but need a plan that includes them.
+			{ id: "gemini-4-carbon", label: "Gemini 4 Carbon" },
+			{ id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen" },
 			{ id: "gemini-4-argon", label: "Gemini 4 Argon" },
 			{ id: "gemini-3.8-flash", label: "Gemini 3.8 Flash" },
 			{ id: "claude-sonnet-4-6", label: "Claude Sonnet 4.6" },
@@ -591,7 +596,12 @@ const CURSOR_EFFORT_VARIANTS: Readonly<
 	"glm-5.2-high": cursorEffortVariants("glm-5.2", ["high", "max"]),
 };
 
-const AGY_EFFORT_MODELS = ["gemini-4-argon", "gemini-3.8-flash"] as const;
+const AGY_EFFORT_MODELS = [
+	"gemini-4-carbon",
+	"gemini-4-hydrogen",
+	"gemini-4-argon",
+	"gemini-3.8-flash",
+] as const;
 
 const PI_THINKING_LEVELS: AgentModelOption[] = [
 	{ id: "off", label: "Off" },
@@ -696,6 +706,7 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 			{ id: "low", label: "Low", models: AGY_EFFORT_MODELS },
 			{ id: "medium", label: "Medium", models: AGY_EFFORT_MODELS },
 			{ id: "high", label: "High", models: AGY_EFFORT_MODELS },
+			{ id: "xhigh", label: "xHigh", models: ["gemini-4-hydrogen"] },
 		],
 	},
 	{
@@ -776,14 +787,17 @@ export function getAgentModeSupport(
  * curated catalog, which `buildAgentModelArgs` drops so the launch runs the
  * agent's own default) keeps the full list. Presets whose effort is a sibling
  * model id (`modelVariants`) offer only that model's ladder, and nothing when
- * the model is unset or has no ladder.
+ * the model is unset or has no ladder. `reported` (the levels the agent listed
+ * for this model itself) replaces the bundled table when present.
  */
 export function getAgentEfforts(
 	presetId: string,
 	model?: string,
+	reported?: readonly CatalogEffort[],
 ): AgentEffortOption[] {
 	const support = getAgentEffortSupport(presetId);
 	if (!support) return [];
+	if (reported?.length) return reported.map(({ id, label }) => ({ id, label }));
 	const selected = getAgentModelSupport(presetId)?.models.some(
 		(option) => option.id === model,
 	)
@@ -812,11 +826,13 @@ export function buildAgentEffortArgs(
 	presetId: string,
 	effort: string | undefined,
 	model?: string,
+	reported?: readonly CatalogEffort[],
 ): string[] {
 	if (!effort) return [];
 	const support = getAgentEffortSupport(presetId);
 	if (!support?.effortFlag) return [];
-	const efforts = getAgentEfforts(presetId, model);
+	if (reported?.find((option) => option.id === effort)?.model) return [];
+	const efforts = getAgentEfforts(presetId, model, reported);
 	if (!efforts.some((option) => option.id === effort)) return [];
 	return [support.effortFlag, `${support.effortValuePrefix ?? ""}${effort}`];
 }
@@ -853,6 +869,52 @@ export function isCuratedAgentModel(presetId: string, model: string): boolean {
 	);
 }
 
+export type AgentModelListing =
+	| { via: "cli"; args: readonly string[] }
+	| { via: "acp"; args: readonly string[] }
+	| { via: "codex-app-server" };
+
+/** Agents that list their own models, and how a host asks each one. */
+export const AGENT_MODEL_LISTINGS = {
+	codex: { via: "codex-app-server" },
+	opencode: { via: "acp", args: ["acp"] },
+	"cursor-agent": { via: "cli", args: ["--list-models"] },
+	agy: { via: "cli", args: ["models"] },
+} as const satisfies Record<string, AgentModelListing>;
+
+type ListingPresetId = keyof typeof AGENT_MODEL_LISTINGS;
+
+export type CliModelListingPresetId = {
+	[K in ListingPresetId]: (typeof AGENT_MODEL_LISTINGS)[K] extends {
+		via: "cli";
+	}
+		? K
+		: never;
+}[ListingPresetId];
+
+export function getAgentModelListing(
+	presetId: string,
+): AgentModelListing | undefined {
+	return Object.hasOwn(AGENT_MODEL_LISTINGS, presetId)
+		? AGENT_MODEL_LISTINGS[presetId as ListingPresetId]
+		: undefined;
+}
+
+/**
+ * True for a bundled model, and for any well-formed id on an agent that lists
+ * its own models: the CLI decides whether that id exists.
+ */
+export function isLaunchableAgentModel(
+	presetId: string,
+	model: string,
+): boolean {
+	return (
+		isCuratedAgentModel(presetId, model) ||
+		(getAgentModelListing(presetId) !== undefined &&
+			/^[^\s\p{Cc}]{1,200}$/u.test(model))
+	);
+}
+
 /**
  * Argv tokens that select `model` for the given preset, e.g.
  * `["--model", "sonnet"]`. Returns `[]` for unknown presets, presets without
@@ -867,14 +929,17 @@ export function buildAgentModelArgs(
 	presetId: string,
 	model: string | undefined,
 	effort?: string,
+	reported?: readonly CatalogEffort[],
 ): string[] {
 	if (!model) return [];
 	const support = getAgentModelSupport(presetId);
 	if (!support?.modelFlag) return [];
-	if (!isCuratedAgentModel(presetId, model)) return [];
-	const variant = effort
-		? getAgentEffortSupport(presetId)?.modelVariants?.[model]?.[effort]
-		: undefined;
+	if (!isLaunchableAgentModel(presetId, model)) return [];
+	const variant = !effort
+		? undefined
+		: reported?.length
+			? reported.find((option) => option.id === effort)?.model
+			: getAgentEffortSupport(presetId)?.modelVariants?.[model]?.[effort];
 	return [support.modelFlag, variant ?? model];
 }
 

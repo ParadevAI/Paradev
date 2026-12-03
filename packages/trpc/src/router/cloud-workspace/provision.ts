@@ -6,22 +6,22 @@ import { cloudWorkspaces } from "@superset/db/schema";
 import { cloudUsageRefusalKey } from "@superset/shared/billing";
 import type { CloudAgentLaunch } from "@superset/shared/cloud-agent-launch";
 import { CLOUD_WORKSPACE_PROVISION_TRANSACTION } from "@superset/shared/constants";
-import { eq } from "drizzle-orm";
+import { sandboxWorkspaceDrive } from "@superset/shared/sandbox/contract";
+import { and, eq, isNull } from "drizzle-orm";
 import { controlTags } from "../../lib/control-log";
 import { nudge } from "../../lib/realtime";
 import {
 	bootPhases,
 	buildSandboxClaim,
-	deleteSandbox,
 	provisionSandbox,
 	SandboxNotReadyError,
+	scheduleRulesRefresh,
 	settleSandbox,
 	stopSandbox,
 } from "../../lib/sandbox";
-import {
-	failChatMovesTo,
-	queueChatMovesTo,
-} from "../chat-move/utils/queueChatMove";
+import { overlayRootEnabled } from "../../lib/sandbox/overlay-root";
+import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
+import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
 import { generateCloudWorkspaceName } from "./generate-name";
 import { attachBootSession, authorizeBoot, boxFor, releaseBoot } from "./meter";
 import { recordSandboxAwake } from "./sandbox-expiry";
@@ -103,15 +103,40 @@ export async function provisionCloudWorkspace(
 	return outcome;
 }
 
+/**
+ * The flag is read here only: a workspace has a drive when its row names one,
+ * so turning the flag off never strands a workspace. The name is on the row
+ * before the drive exists, so the cleanup job never takes it for a leftover.
+ */
+async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
+	row: T,
+): Promise<T> {
+	if (row.workspaceDrive || !(await overlayRootEnabled(row.organizationId))) {
+		return row;
+	}
+	const workspaceDrive = sandboxWorkspaceDrive(row.providerSandboxId);
+	await db
+		.update(cloudWorkspaces)
+		.set({ workspaceDrive })
+		.where(
+			and(
+				eq(cloudWorkspaces.id, row.id),
+				isNull(cloudWorkspaces.workspaceDrive),
+			),
+		);
+	return { ...row, workspaceDrive };
+}
+
 async function provision(
 	input: ProvisionCloudWorkspaceInput,
 	span: Sentry.Span,
 ): Promise<ProvisionCloudWorkspaceOutcome> {
-	const row = await db.query.cloudWorkspaces.findFirst({
+	const found = await db.query.cloudWorkspaces.findFirst({
 		where: eq(cloudWorkspaces.id, input.cloudWorkspaceId),
 	});
-	if (!row) return "skipped";
-	if (row.status !== "provisioning") return "skipped";
+	if (!found) return "skipped";
+	if (found.status !== "provisioning") return "skipped";
+	const row = await withDrive(found);
 
 	const providerSandboxId = row.providerSandboxId;
 	const naming =
@@ -129,7 +154,7 @@ async function provision(
 				);
 	let bootId: string | null = null;
 	try {
-		const { claim, environment, agentCredentialDigest } =
+		const { claim, environment, agentCredentialDigest, rulesExpireAt } =
 			await Sentry.startSpan({ name: "claim", op: "sandbox" }, () =>
 				buildSandboxClaim({ row, launch: input.launch, withRepoHooks: true }),
 			);
@@ -148,7 +173,13 @@ async function provision(
 		if (bootId) span.setAttribute("boot.id", bootId);
 		const sandbox = await Sentry.startSpan(
 			{ name: "create", op: "sandbox" },
-			() => provisionSandbox({ name: providerSandboxId, environment, claim }),
+			() =>
+				provisionSandbox({
+					name: providerSandboxId,
+					environment,
+					claim,
+					workspaceDrive: row.workspaceDrive ?? undefined,
+				}),
 		);
 		const ready = await transitionCloudWorkspace({
 			id: row.id,
@@ -161,29 +192,30 @@ async function provision(
 			},
 		});
 		if (!ready) {
-			// Deleted while the box was being made: the delete won the row, so
-			// the box it never knew about goes with it. A duplicate delivery of
-			// this job loses the row to the first one and must leave the box be:
-			// the name is per workspace, so it is the same box.
+			// Archived while the box was being made, or the row was removed with
+			// its organization: the box is stopped and left to the cleanup job. A
+			// duplicate delivery of this job loses the row to the first one and
+			// must leave the box be: the name is per workspace, so it is the same box.
 			const current = await db.query.cloudWorkspaces.findFirst({
 				where: eq(cloudWorkspaces.id, row.id),
 				columns: { status: true },
 			});
-			if (current?.status === "archived") {
-				await failChatMovesTo(row.id, "The cloud workspace was deleted").catch(
+			if (!current || current.status === "archived") {
+				await failChatMovesTo(row, "The cloud workspace was deleted").catch(
 					(error) =>
 						console.error(
 							`[cloud-workspace] could not fail the chat moves into ${row.id}`,
 							error,
 						),
 				);
-				await deleteSandbox(providerSandboxId);
+				await stopSandbox(providerSandboxId);
 				if (bootId) await releaseBoot(bootId, "provision_abandoned");
 			}
 			await naming.catch(() => {});
 			return "skipped";
 		}
 		nudge(row.organizationId, "cloud_workspaces");
+		await scheduleRulesRefresh(row.id, rulesExpireAt);
 		if (sandbox.expiresAt) {
 			await recordSandboxAwake(row.id, {
 				expiresAt: sandbox.expiresAt,
@@ -238,18 +270,13 @@ async function provision(
 				),
 			);
 		}
-		// A box that booted but whose host-service never answered is kept for
-		// diagnosis, stopped: its boot log, desktop and shell are a resume
-		// away, it costs storage rather than compute meanwhile, and a delete
-		// from the sidebar still removes it. Any other failure must not leak
-		// a box, since billing started at provision.
-		const keepForDiagnosis = error instanceof SandboxNotReadyError;
-		await (keepForDiagnosis ? stopSandbox : deleteSandbox)(
-			providerSandboxId,
-		).catch((teardownError) => {
+		// A failed create only stops the box: it costs storage, not compute,
+		// its boot log is a resume away, and the cleanup job deletes it 30
+		// days after the failure (rule 1).
+		await stopSandbox(providerSandboxId).catch((stopError) => {
 			console.error(
-				`[cloud-workspace] ${keepForDiagnosis ? "could not stop" : "leaked"} sandbox ${providerSandboxId}`,
-				teardownError,
+				`[cloud-workspace] could not stop sandbox ${providerSandboxId}`,
+				stopError,
 			);
 		});
 		await failCloudWorkspace({
@@ -259,11 +286,11 @@ async function provision(
 				bootId,
 			},
 			from: ["provisioning", "awake", "asleep"],
-			set: keepForDiagnosis ? { providerSandboxId } : {},
+			set: { providerSandboxId },
 			reason: provisionFailureReason(error),
 			error,
 		});
-		await failChatMovesTo(row.id, "The cloud workspace could not start").catch(
+		await failChatMovesTo(row, "The cloud workspace could not start").catch(
 			(moveError) =>
 				console.error(
 					`[cloud-workspace] could not fail the chat moves into ${row.id}`,

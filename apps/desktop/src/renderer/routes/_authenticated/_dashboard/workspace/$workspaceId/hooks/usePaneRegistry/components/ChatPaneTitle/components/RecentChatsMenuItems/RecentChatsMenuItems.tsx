@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { formatCompactRelativeTime } from "@superset/i18n/format";
 import type { WorkspaceStore } from "@superset/panes";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	DropdownMenuItem,
 	DropdownMenuLabel,
@@ -48,7 +49,8 @@ export function RecentChatsMenuItems({
 			<DropdownMenuLabel className="flex items-center gap-2 font-normal text-muted-foreground text-xs">
 				<Trans>Recent chats</Trans>
 				{saved.isPending && (
-					<LoaderCircle
+					<SpinningIcon
+						icon={LoaderCircle}
 						className="size-3 animate-spin"
 						aria-label={t({ message: "Loading" })}
 					/>

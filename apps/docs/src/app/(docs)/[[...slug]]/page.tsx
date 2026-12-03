@@ -83,6 +83,9 @@ export async function generateMetadata(
 		description: page.data.description,
 		alternates: {
 			canonical: page.url,
+			types: {
+				"text/markdown": page.url === "/" ? "/index.md" : `${page.url}.md`,
+			},
 		},
 		openGraph: {
 			title: page.data.title,

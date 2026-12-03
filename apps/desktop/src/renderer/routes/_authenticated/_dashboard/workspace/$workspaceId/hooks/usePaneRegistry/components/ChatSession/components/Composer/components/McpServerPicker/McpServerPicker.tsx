@@ -4,6 +4,7 @@ import type {
 	McpServerEntry,
 	McpServerScope,
 } from "@superset/shared/mcp-servers";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	Command,
 	CommandInput,
@@ -42,6 +43,7 @@ const AGENT_LABELS: Record<string, string> = {
 type McpServerPickerProps = {
 	workspaceId: string;
 	presetId: string;
+	sessionId: string | undefined;
 	/** Plugins installed from this picker before this machine's config caught up. */
 	installedHere: ReadonlySet<string>;
 	onPick: (chip: ComposerChip) => void;
@@ -53,6 +55,7 @@ type McpServerPickerProps = {
 export function McpServerPicker({
 	workspaceId,
 	presetId,
+	sessionId,
 	installedHere,
 	onPick,
 	onAction,
@@ -69,7 +72,7 @@ export function McpServerPicker({
 		const frame = requestAnimationFrame(() => searchRef.current?.focus());
 		return () => cancelAnimationFrame(frame);
 	}, []);
-	const input = { workspaceId, agent: presetId };
+	const input = { workspaceId, agent: presetId, sessionId };
 	const utils = workspaceTrpc.useUtils();
 	const list = workspaceTrpc.agentTooling.listMcpServers.useQuery(input, {
 		staleTime: 30_000,
@@ -166,7 +169,8 @@ export function McpServerPicker({
 					disabled={isRefreshing}
 					className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-default"
 				>
-					<RefreshCwIcon
+					<SpinningIcon
+						icon={RefreshCwIcon}
 						className={cn(
 							"size-3.5",
 							isRefreshing && "animate-spin motion-reduce:animate-none",

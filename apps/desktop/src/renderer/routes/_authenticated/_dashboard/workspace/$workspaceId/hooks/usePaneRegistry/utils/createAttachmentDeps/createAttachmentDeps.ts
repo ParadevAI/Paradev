@@ -19,15 +19,21 @@ export function createAttachmentDeps({
 	worktreePath: string | undefined;
 }): SendAttachmentsDeps {
 	return {
-		createUpload: (input) =>
-			apiTrpcClient.attachment.createUpload.mutate(input),
-		putObject: (target, file) =>
-			fetch(target.url, { method: "PUT", headers: target.headers, body: file }),
+		createUpload: (input, signal) =>
+			apiTrpcClient.attachment.createUpload.mutate(input, { signal }),
+		putObject: (target, file, signal) =>
+			fetch(target.url, {
+				method: "PUT",
+				headers: target.headers,
+				body: file,
+				signal,
+			}),
 		attachFiles: (input) =>
 			apiTrpcClient.cloudWorkspace.attachFiles.mutate(input),
 		materialize: (input) =>
 			host.attachments.materializeIntoWorkspace.mutate(input),
-		hostUpload: (input) => host.attachments.upload.mutate(input),
+		hostUpload: (input, signal) =>
+			host.attachments.upload.mutate(input, { signal }),
 		worktreePath: async (workspaceId) => {
 			const workspace = await host.workspace.get.query({ id: workspaceId });
 			if (!workspace?.worktreePath) throw new Error("Workspace path not found");

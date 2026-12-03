@@ -1,4 +1,6 @@
+export { renewChatgptSignIns } from "../../router/agent-credential";
 export { mintSandboxGateAccess, sandboxHostSecretFor } from "./access";
+export { agentsToRestart } from "./agent-sign-in-kinds";
 export {
 	type ReportSandboxAgentStatusOutcome,
 	reportSandboxAgentStatus,
@@ -32,14 +34,12 @@ export {
 	type RemoteBranchPage,
 } from "./list-branches";
 export {
-	REAPPLY_GITHUB_TOKEN_JOB_PATH,
-	reapplyGithubTokenOnBoxes,
-} from "./reapply-github-token";
-export {
-	type RefreshSandboxCredentialsOutcome,
-	refreshSandboxCredentials,
-} from "./refresh-credentials";
-export { renewChatgptSignInsAndBoxes } from "./renew-chatgpt-sign-ins";
+	queueRulesReapply,
+	REAPPLY_RULES_JOB_PATH,
+	type RulesScope,
+	reapplyRulesFor,
+	scheduleRulesRefresh,
+} from "./reapply-rules";
 export { readRepoHooks } from "./repo-hooks";
 export {
 	cloneUrl,
@@ -59,12 +59,17 @@ export {
 export {
 	type ActiveWorkspaceSandbox,
 	type BoxSession,
+	CloudWorkspaceNotStartedError,
+	deleteDrive,
 	deleteSandbox,
 	describeSandbox,
 	findSandboxSession,
 	HOST_SERVICE_PORT,
 	keepaliveWindowMs,
+	type ListedSandbox,
 	listActiveWorkspaceSandboxes,
+	listProjectDrives,
+	listProjectSandboxes,
 	listSandboxSessions,
 	MEMORY_MB_PER_VCPU,
 	promoteSandboxToEnvironment,
@@ -81,6 +86,6 @@ export {
 	stopSandbox,
 	stripWorkspaceIdentity,
 	topUpSandboxSession,
-	waitForStopSnapshot,
+	waitForDriveDetached,
 	wakeSandbox,
 } from "./vercel";

@@ -89,7 +89,9 @@ export function getClaudeGlobalSettingsJsonPath(): string {
 // StopFailure is the API-error hook; it fires while the session stays alive,
 // unlike Stop. SubagentStart/SubagentStop feed the per-terminal subagent
 // roster; the notify script routes them by their agent_id, never as the
-// terminal's own lifecycle.
+// terminal's own lifecycle. An MCP elicitation dialog (form or URL) fires no
+// PermissionRequest. Elicitation fires when it opens; the Notification subtype
+// follows seconds later and is all that older Claude Code versions send.
 const CLAUDE_MANAGED_EVENTS: Record<string, { matcher?: string }> = {
 	SessionStart: {},
 	SessionEnd: {},
@@ -101,6 +103,9 @@ const CLAUDE_MANAGED_EVENTS: Record<string, { matcher?: string }> = {
 	PostToolUse: { matcher: "*" },
 	PostToolUseFailure: { matcher: "*" },
 	PermissionRequest: { matcher: "*" },
+	Elicitation: {},
+	ElicitationResult: {},
+	Notification: { matcher: "elicitation_dialog|elicitation_url_dialog" },
 };
 
 function claudeHooksSpec(
@@ -202,6 +207,8 @@ const CODEX_MANAGED_EVENTS: Record<string, { matcher?: string }> = {
 	// A planning question blocks on user input; resume working after its answer.
 	// Match only this tool so ordinary tool calls never signal a waiting state.
 	PreToolUse: { matcher: "^request_user_input$" },
+	// Command, patch and MCP tool approvals; the TUI session log records none of them.
+	PermissionRequest: { matcher: "*" },
 	// Reassert working state after any tool call so a cleared or missed Start
 	// self-heals during a turn, matching Claude's lifecycle behavior.
 	PostToolUse: { matcher: "*" },
@@ -326,6 +333,7 @@ export function createClaudeWrapper(): void {
 			beforeLaunch: `${buildDefaultAccountResolver(
 				"CLAUDE_CONFIG_DIR",
 				"default-claude-config-dir",
+				"SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR",
 			)}${buildClaudeTokenLoader()}${buildClaudeRouterBlock(
 				supersetBinPath(),
 				SANDBOX_CREDENTIAL_PLACEHOLDER,
@@ -383,7 +391,7 @@ export function createOpenCodePlugin(): void {
 	const notifyPath = getNotifyScriptPath();
 	const content = getOpenCodePluginContent(notifyPath);
 	const changed = writeFileIfChanged(pluginPath, content, 0o644);
-	console.log(
+	(changed ? console.log : console.debug)(
 		`[agent-setup] ${changed ? "Updated" : "Verified"} OpenCode plugin`,
 	);
 }
@@ -396,7 +404,7 @@ export function createOpenCodeTuiPlugin(): void {
 		content,
 		0o644,
 	);
-	console.log(
+	(changed ? console.log : console.debug)(
 		`[agent-setup] ${changed ? "Updated" : "Verified"} OpenCode TUI plugin`,
 	);
 }

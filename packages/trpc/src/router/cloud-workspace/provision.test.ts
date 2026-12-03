@@ -3,15 +3,21 @@ import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { stub } from "../../../test/stub";
 import { userError } from "../../i18n-error";
+import * as featureFlags from "../../lib/feature-flags";
 import * as realtime from "../../lib/realtime";
 import * as sandbox from "../../lib/sandbox";
+import * as failedMoves from "../chat-move/utils/failChatMovesTo";
 import * as chatMoves from "../chat-move/utils/queueChatMove";
 import * as meter from "./meter";
 import { provisionCloudWorkspace } from "./provision";
 
 const logged: unknown[] = [];
+const boxCalls: string[] = [];
 const captured: unknown[] = [];
 let claimError: unknown;
+let overlayRoot = false;
+const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
+stub(featureFlags, { organizationFlagEnabled: async () => overlayRoot });
 stub(db.query.cloudWorkspaces, {
 	findFirst: async () => ({
 		id: "ws_1",
@@ -21,14 +27,27 @@ stub(db.query.cloudWorkspaces, {
 	}),
 });
 stub(sandbox, {
-	buildSandboxClaim: async () => {
+	buildSandboxClaim: async (args: {
+		row: { workspaceDrive?: string | null };
+	}) => {
+		claimedRows.push(args.row);
 		throw claimError;
 	},
-	deleteSandbox: async () => {},
-	stopSandbox: async () => ({ sessionId: null }),
+	deleteSandbox: async (name: string) => {
+		boxCalls.push(`delete:${name}`);
+	},
+	stopSandbox: async (name: string) => {
+		boxCalls.push(`stop:${name}`);
+		return { sessionId: null };
+	},
 });
 stub(realtime, { nudge: () => {} });
-stub(chatMoves, { failChatMovesTo: async () => {} });
+const failedInto: unknown[] = [];
+stub(failedMoves, {
+	failChatMovesTo: async (workspace: unknown) => {
+		failedInto.push(workspace);
+	},
+});
 stub(Sentry.logger, {
 	warn: (...args: unknown[]) => logged.push(["warn", ...args]),
 	error: (...args: unknown[]) => logged.push(["error", ...args]),
@@ -53,8 +72,35 @@ function rowUpdate(moved: boolean, sets: unknown[] = []) {
 	};
 }
 
+describe("a provision under the sandbox-overlay-root flag", () => {
+	const sets: unknown[] = [];
+	stub(db, rowUpdate(true, sets));
+
+	test("with the flag on, the drive's name is on the row before the claim; with it off, there is no drive", async () => {
+		claimError = new Error("stop after the claim");
+		overlayRoot = true;
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(sets[0]).toEqual({ workspaceDrive: "drive-ws-box" });
+		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
+		sets.length = 0;
+		overlayRoot = false;
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(sets).not.toContainEqual({ workspaceDrive: "drive-ws-box" });
+		expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
+	});
+});
+
 describe("a provision that Autumn refuses", () => {
 	stub(db, rowUpdate(true));
+
+	test("a failed create only stops its box and marks the row failed: the cleanup job deletes it later", async () => {
+		boxCalls.length = 0;
+		claimError = new Error("boom");
+		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
+			"failed",
+		);
+		expect(boxCalls).toEqual(["stop:ws-box"]);
+	});
 
 	test("fails the workspace with a warning and opens no Sentry issue", async () => {
 		logged.length = 0;
@@ -195,6 +241,60 @@ describe("a provision whose host answered", () => {
 					{ name: "host.ready", source: "box", at: at + 700, ms: 50 },
 				],
 			},
+		]);
+	});
+});
+
+describe("a provision whose row was deleted while the box was made", () => {
+	const deleted: string[] = [];
+	const stopped: string[] = [];
+	let reads = 0;
+	stub(db.query.cloudWorkspaces, {
+		findFirst: async () => {
+			reads += 1;
+			return reads === 1
+				? {
+						id: "ws_1",
+						organizationId: "org_1",
+						status: "provisioning",
+						providerSandboxId: "ws-box",
+					}
+				: undefined;
+		},
+	});
+	stub(sandbox, {
+		buildSandboxClaim: async () => ({
+			claim: { vcpus: 4 },
+			environment: {},
+			agentCredentialDigest: "digest",
+		}),
+		provisionSandbox: async () => ({
+			providerSandboxId: "ws-box",
+			sandboxUrl: "https://box.test",
+		}),
+		deleteSandbox: async (id: string) => {
+			deleted.push(id);
+		},
+		stopSandbox: async (id: string) => {
+			stopped.push(id);
+			return { sessionId: null };
+		},
+	});
+	stub(meter, {
+		authorizeBoot: async () => ({ bootId: "boot_1" }),
+		releaseBoot: async () => {},
+	});
+	stub(db, rowUpdate(false));
+
+	test("stops the box it made and leaves it to the cleanup job, and fails the chat moves into it with the organization it had", async () => {
+		failedInto.length = 0;
+		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
+			"skipped",
+		);
+		expect(stopped).toEqual(["ws-box"]);
+		expect(deleted).toEqual([]);
+		expect(failedInto).toEqual([
+			expect.objectContaining({ id: "ws_1", organizationId: "org_1" }),
 		]);
 	});
 });

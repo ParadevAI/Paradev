@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
 	AGENT_EFFORT_SUPPORT,
 	AGENT_MODE_SUPPORT,
+	AGENT_MODEL_LISTINGS,
 	AGENT_MODEL_SUPPORT,
 	buildAgentEffortArgs,
 	buildAgentModeArgs,
@@ -107,7 +108,7 @@ describe("buildAgentModelArgs", () => {
 
 	it("returns [] for model ids outside the preset's curated list", () => {
 		expect(buildAgentModelArgs("claude", "bad-model")).toEqual([]);
-		expect(buildAgentModelArgs("codex", "sonnet")).toEqual([]);
+		expect(buildAgentModelArgs("gemini", "sonnet")).toEqual([]);
 	});
 
 	it("returns [] for superset (model travels via chat metadata)", () => {
@@ -149,9 +150,13 @@ describe("buildAgentModelArgs", () => {
 		expect(models.find((model) => model.id === "opus")?.label).toBe("Opus");
 	});
 
-	it("drops codex models that left the live catalog", () => {
-		for (const model of ["gpt-5.5", "gpt-5.4", "gpt-5.3-codex"]) {
-			expect(buildAgentModelArgs("codex", model)).toEqual([]);
+	it("passes an unlisted id to an agent that lists its own models", () => {
+		for (const presetId of Object.keys(AGENT_MODEL_LISTINGS)) {
+			expect(buildAgentModelArgs(presetId, "vendor/new-model")).toEqual([
+				"--model",
+				"vendor/new-model",
+			]);
+			expect(buildAgentModelArgs(presetId, "bad id")).toEqual([]);
 		}
 	});
 
@@ -478,6 +483,45 @@ describe("getAgentEfforts", () => {
 		);
 	});
 
+	it("takes the levels an agent reported for a model over the bundled table", () => {
+		const agy = [{ id: "medium", label: "Medium" }];
+		expect(getAgentEfforts("agy", "gpt-oss-120b")).toEqual([]);
+		expect(buildAgentEffortArgs("agy", "medium", "gpt-oss-120b", agy)).toEqual([
+			"--effort",
+			"medium",
+		]);
+		expect(buildAgentEffortArgs("agy", "high", "gpt-oss-120b", agy)).toEqual(
+			[],
+		);
+		const cursor = [{ id: "high", label: "High", model: "gemini-4-neon-high" }];
+		expect(
+			buildAgentModelArgs("cursor-agent", "gemini-4-neon-low", "high", cursor),
+		).toEqual(["--model", "gemini-4-neon-high"]);
+	});
+
+	it("offers Gemini 4 Carbon and Hydrogen in agy, with xhigh only on Hydrogen", () => {
+		const agyModels = getAgentModelSupport("agy")?.models.map((m) => m.id);
+		expect(agyModels).toContain("gemini-4-carbon");
+		expect(agyModels).toContain("gemini-4-hydrogen");
+		expect(getAgentEfforts("agy", "gemini-4-carbon").map((e) => e.id)).toEqual([
+			"low",
+			"medium",
+			"high",
+		]);
+		expect(
+			getAgentEfforts("agy", "gemini-4-hydrogen").map((e) => e.id),
+		).toEqual(["low", "medium", "high", "xhigh"]);
+		expect(buildAgentModelArgs("agy", "gemini-4-hydrogen")).toEqual([
+			"--model",
+			"gemini-4-hydrogen",
+		]);
+		expect(buildAgentEffortArgs("agy", "xhigh", "gemini-4-hydrogen")).toEqual([
+			"--effort",
+			"xhigh",
+		]);
+		expect(buildAgentEffortArgs("agy", "xhigh", "gemini-4-carbon")).toEqual([]);
+	});
+
 	it("offers codex's top efforts only alongside the models that take them", () => {
 		expect(getAgentEfforts("codex", "gpt-5.6-sol").map((e) => e.id)).toEqual([
 			"low",
@@ -627,9 +671,6 @@ describe("buildAgentModelArgs with effort", () => {
 			"--model",
 			"claude-opus-4-8-low",
 		]);
-		expect(
-			buildAgentModelArgs("cursor-agent", "claude-opus-4-8-bogus"),
-		).toEqual([]);
 		expect(isCuratedAgentModel("cursor-agent", "gpt-5.5-extra-high")).toBe(
 			true,
 		);

@@ -11,7 +11,6 @@ import * as repoHooks from "../repo-hooks";
 import * as repositories from "../repositories";
 import * as vercel from "../vercel";
 import * as steps from "./build-steps";
-import * as deployment from "./deployment";
 import { BUILD_LIMIT_MESSAGE, BUILD_LIMIT_MS } from "./limits";
 import * as store from "./store";
 
@@ -40,6 +39,10 @@ function makeBuild(
 		error: null,
 		startedAt: new Date(0),
 		finishedAt: null,
+		goldenDeletedAt: null,
+		imageDigest: null,
+		goldenSnapshotId: null,
+		bundleSha: null,
 		...overrides,
 	};
 }
@@ -77,9 +80,9 @@ let install: { durationMs: number; exitCode: number; output: string };
 let failNext: Partial<Record<string, number>>;
 let swapAllowed: boolean;
 let rootDiskAgents: string;
-let production: boolean;
 let goldens: Array<{ id: string; goldenRef: string }>;
 let deleteFails: Set<string>;
+let deleteRefused: boolean;
 let goldensDeleted: string[];
 
 function failOnce(name: string): void {
@@ -149,9 +152,10 @@ stub(vercel, {
 		stoppedAt !== null && now - stoppedAt >= STOP_MS,
 	deleteSandbox: async (name: string) => {
 		if (deleteFails.has(name)) throw new Error(`could not delete ${name}`);
-		if (!boxes.has(name)) return;
+		if (deleteRefused) return false;
+		if (!boxes.has(name)) return true;
 		calls.push(`delete:${name}`);
-		boxes.delete(name);
+		return boxes.delete(name);
 	},
 });
 
@@ -195,7 +199,7 @@ stub(repositories, {
 	installationTokenFor: async () => null,
 });
 stub(repoHooks, {
-	readRepoHooks: async () => ({ install: { commands: ["bun install"] } }),
+	environmentHooks: async () => ({ install: { commands: ["bun install"] } }),
 });
 stub(resolveEnvironmentModule, { resolveEnvironment: async () => null });
 stub(credentials, {
@@ -205,8 +209,6 @@ stub(credentials, {
 		files: [],
 	}),
 });
-
-stub(deployment, { isProductionDeployment: () => production });
 
 stub(workflow, {
 	sleep: async (ms: number) => {
@@ -253,9 +255,9 @@ beforeEach(() => {
 	failNext = {};
 	swapAllowed = true;
 	rootDiskAgents = "";
-	production = true;
 	goldens = [];
 	deleteFails = new Set();
+	deleteRefused = false;
 	goldensDeleted = [];
 });
 
@@ -406,11 +408,11 @@ describe("environmentBuildWorkflow", () => {
 			expect(build.status).toBe("succeeded");
 		});
 
-		test("a non-production build deletes nothing", async () => {
-			production = false;
+		test("a refused delete leaves the golden unmarked", async () => {
+			deleteRefused = true;
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(goldensDeleted).toEqual([]);
-			expect(calls.some((call) => call === "delete:env-oldest")).toBe(false);
+			expect(boxes.has("env-oldest")).toBe(true);
 		});
 	});
 });

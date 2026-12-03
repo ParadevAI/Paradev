@@ -1,4 +1,5 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Checkbox } from "@superset/ui/checkbox";
 import { useNavigate } from "@tanstack/react-router";
@@ -253,7 +254,8 @@ export function GitHubIssuesContent({
 					disabled={isFetching}
 					onClick={() => refetch()}
 				>
-					<LuRefreshCw
+					<SpinningIcon
+						icon={LuRefreshCw}
 						className={
 							isFetching
 								? "size-3.5 animate-spin motion-reduce:animate-none"
@@ -292,7 +294,10 @@ export function GitHubIssuesContent({
 					</div>
 				) : isInitialLoad ? (
 					<div className="flex h-full items-center justify-center gap-2 p-8 text-muted-foreground">
-						<LuRefreshCw className="size-4 animate-spin motion-reduce:animate-none" />
+						<SpinningIcon
+							icon={LuRefreshCw}
+							className="size-4 animate-spin motion-reduce:animate-none"
+						/>
 						<span className="text-sm">
 							<Trans>Loading issues…</Trans>
 						</span>

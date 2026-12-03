@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	Dialog,
@@ -340,7 +341,10 @@ export function AddAccountDialog({
 				terminalRunning ||
 				(commandSucceeded && !usesSetupToken)) && (
 				<span className="flex items-center gap-2">
-					<LuLoaderCircle className="size-3.5 shrink-0 animate-spin" />
+					<SpinningIcon
+						icon={LuLoaderCircle}
+						className="size-3.5 shrink-0 animate-spin"
+					/>
 					<Trans>Waiting for sign-in…</Trans>
 				</span>
 			)}
@@ -350,7 +354,10 @@ export function AddAccountDialog({
 				!cloudError && <Trans>Sign-in failed</Trans>}
 			{cloudSaving && (
 				<span className="flex items-center gap-2">
-					<LuLoaderCircle className="size-3.5 shrink-0 animate-spin" />
+					<SpinningIcon
+						icon={LuLoaderCircle}
+						className="size-3.5 shrink-0 animate-spin"
+					/>
 					<Trans>Saving…</Trans>
 				</span>
 			)}

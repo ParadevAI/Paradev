@@ -10,6 +10,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@superset/ui/alert-dialog";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { toast } from "@superset/ui/sonner";
@@ -21,6 +22,8 @@ import {
 	type TerminalLogEntry,
 	terminalRuntimeRegistry,
 } from "renderer/lib/terminal/terminal-runtime-registry";
+import { useHostReachability } from "renderer/routes/_authenticated/_dashboard/workspace/hooks/useHostReachability";
+import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 
 interface TerminalConnectionIndicatorProps {
 	terminalId: string;
@@ -116,6 +119,8 @@ export function TerminalConnectionIndicator({
 	const sessionEnded = useSyncExternalStore(subscribe, () =>
 		terminalRuntimeRegistry.isSessionEnded(terminalId, terminalInstanceId),
 	);
+	const { hostUrl } = useWorkspace();
+	const host = useHostReachability(hostUrl);
 	const [creatingShell, setCreatingShell] = useState(false);
 	const newShell = async () => {
 		if (creatingShell) return;
@@ -201,6 +206,9 @@ export function TerminalConnectionIndicator({
 			: gaveUp
 				? "disconnected"
 				: "reconnecting";
+	if (mode === "reconnecting" && (host.isReconnecting || host.isDegraded)) {
+		return null;
+	}
 	const reconnecting = connectionState === "connecting";
 	const label =
 		mode === "ended"
@@ -251,7 +259,8 @@ export function TerminalConnectionIndicator({
 			>
 				<div className="flex flex-col gap-3 p-4">
 					<div className="flex items-center gap-2.5">
-						<StatusIcon
+						<SpinningIcon
+							icon={StatusIcon}
 							className={cn(
 								"size-4 shrink-0",
 								accentClass,
@@ -285,7 +294,10 @@ export function TerminalConnectionIndicator({
 							>
 								{reconnecting ? (
 									<>
-										<Loader2 className="animate-spin" />
+										<SpinningIcon
+											icon={Loader2}
+											className="size-4 animate-spin"
+										/>
 										<Trans>Reconnecting…</Trans>
 									</>
 								) : (

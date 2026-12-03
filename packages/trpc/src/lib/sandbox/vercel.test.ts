@@ -1,16 +1,22 @@
 import {
 	afterAll,
 	beforeAll,
+	beforeEach,
 	describe,
 	expect,
 	setSystemTime,
 	test,
 } from "bun:test";
-import { APIError, Drive, Sandbox } from "@vercel/sandbox";
+import * as Sentry from "@sentry/core";
+import { APIError, Drive, Sandbox, Snapshot } from "@vercel/sandbox";
 import { stub } from "../../../test/stub";
 import {
-	agentToolsMounts,
-	applySandboxPolicy,
+	agentToolsDrive,
+	applyClaimInPlace,
+	CloudWorkspaceNotStartedError,
+	claimFileWrites,
+	DriveStillAttachedError,
+	deleteDrive,
 	deleteSandbox,
 	describeSandbox,
 	findSandboxSession,
@@ -18,6 +24,7 @@ import {
 	listActiveWorkspaceSandboxes,
 	listSandboxSessions,
 	promoteSandboxToEnvironment,
+	provisionSandbox,
 	type SandboxClaim,
 	SandboxNotReadyError,
 	SandboxUnavailableError,
@@ -25,6 +32,8 @@ import {
 	sandboxExists,
 	stopSandbox,
 	topUpSandboxSession,
+	WAKE_READY_DEADLINE_MS,
+	waitForDriveDetached,
 	wakeSandbox,
 } from "./vercel";
 
@@ -84,8 +93,8 @@ stub(Sandbox, {
 		const ordered = options.tags
 			? sandboxes
 					.filter((sandbox) => sandbox.tags?.kind === "workspace")
-					.toSorted((a, b) => b.createdAt - a.createdAt)
-			: sandboxes.toSorted((a, b) => b.statusUpdatedAt - a.statusUpdatedAt);
+					.sort((a, b) => b.createdAt - a.createdAt)
+			: [...sandboxes].sort((a, b) => b.statusUpdatedAt - a.statusUpdatedAt);
 		return (async function* () {
 			yield* ordered;
 		})();
@@ -124,6 +133,7 @@ describe("findSandboxSession", () => {
 				activeCpuMs: null,
 				egressBytes: 2_048,
 				crashed: false,
+				timedOut: false,
 			},
 		});
 	});
@@ -194,16 +204,19 @@ describe("listSandboxSessions", () => {
  * it first, which `resumes` records.
  */
 function fakeBox(read: "running" | "stopped") {
-	const box = {
-		live: read,
-		snapshotId: "snap_stop_0",
-		resumes: [] as string[],
-	};
+	const box: {
+		live: typeof read;
+		snapshotId: string | undefined;
+		resumes: string[];
+	} = { live: read, snapshotId: "snap_stop_0", resumes: [] };
 	const stoppedError = () => new APIError(new Response(null, { status: 410 }));
 	const session = {
 		sessionId: "sess_A",
 		vcpus: 4,
 		update: async () => {
+			if (box.live !== "running") throw stoppedError();
+		},
+		writeFiles: async () => {
 			if (box.live !== "running") throw stoppedError();
 		},
 		extendTimeout: async () => {
@@ -275,7 +288,7 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 	let fake = fakeBox("stopped");
 	stub(Sandbox, { get: async () => fake.get() });
 
-	test("reads, stops, deletes, session lists, policy and top-up", async () => {
+	test("reads, stops, deletes, session lists, claim and top-up", async () => {
 		fake = fakeBox("stopped");
 		await describeSandbox("ws-box");
 		await sandboxExists("ws-box");
@@ -283,9 +296,14 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 		await listSandboxSessions("ws-box", NOW - HOUR);
 		await findSandboxSession("ws-box", null);
 		expect(
-			await applySandboxPolicy({
+			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
-				networkPolicy: {},
+				claim: {
+					identity: {},
+					networkPolicy: {},
+					managedEnv: {},
+					hostSecret: "s",
+				},
 			}),
 		).toBe("not-running");
 		expect(await topUpSandboxSession("ws-box")).toBeNull();
@@ -293,12 +311,17 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 		expect(fake.box).toMatchObject({ live: "stopped", resumes: [] });
 	});
 
-	test("policy and top-up find the box stopped since they read it running", async () => {
+	test("claim and top-up find the box stopped since they read it running", async () => {
 		fake = stopsAfterRead(fakeBox("running"));
 		expect(
-			await applySandboxPolicy({
+			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
-				networkPolicy: {},
+				claim: {
+					identity: {},
+					networkPolicy: {},
+					managedEnv: {},
+					hostSecret: "s",
+				},
 			}),
 		).toBe("not-running");
 		expect(fake.box).toMatchObject({ live: "stopped", resumes: [] });
@@ -306,6 +329,163 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 		fake = stopsAfterRead(fakeBox("running"));
 		expect(await topUpSandboxSession("ws-box", HOUR)).toBeNull();
 		expect(fake.box).toMatchObject({ live: "stopped", resumes: [] });
+	});
+
+	test("a box that stops between the policy and its files is left stopped", async () => {
+		fake = fakeBox("running");
+		const session = (await fake.get()).currentSession();
+		const update = session.update;
+		session.update = async () => {
+			await update();
+			fake.stopNow();
+		};
+		expect(
+			await applyClaimInPlace({
+				providerSandboxId: "ws-box",
+				claim: {
+					identity: {},
+					networkPolicy: {},
+					files: [{ path: "/a", content: "" }],
+					managedEnv: {},
+					hostSecret: "s",
+				},
+			}),
+		).toBe("not-running");
+		expect(fake.box).toMatchObject({ live: "stopped", resumes: [] });
+	});
+});
+
+describe("only production deletes, except a box the caller made", () => {
+	const deleted: string[] = [];
+	stub(Drive, {
+		get: async () => {
+			throw new Error("reached Vercel");
+		},
+	});
+	stub(Sandbox, {
+		get: async ({ name }: { name: string }) => ({
+			delete: async () => {
+				deleted.push(name);
+			},
+		}),
+	});
+	const inEnv = async <T>(vercelEnv: string, run: () => Promise<T>) => {
+		const before = process.env.VERCEL_ENV;
+		process.env.VERCEL_ENV = vercelEnv;
+		try {
+			return await run();
+		} finally {
+			process.env.VERCEL_ENV = before;
+		}
+	};
+
+	test("outside production a box or drive delete reaches nothing", async () => {
+		deleted.length = 0;
+		expect(await inEnv("preview", () => deleteSandbox("ws-box"))).toBe(false);
+		await inEnv("preview", () => deleteDrive("drive-ws-box"));
+		expect(deleted).toEqual([]);
+	});
+
+	test("outside production a box the caller made is deleted", async () => {
+		deleted.length = 0;
+		await inEnv("preview", () =>
+			deleteSandbox("ws-real-check", { madeByCaller: true }),
+		);
+		expect(deleted).toEqual(["ws-real-check"]);
+	});
+
+	test("production deletes a box it did not make", async () => {
+		deleted.length = 0;
+		expect(await inEnv("production", () => deleteSandbox("ws-box"))).toBe(true);
+		expect(deleted).toEqual(["ws-box"]);
+	});
+});
+
+describe("provisionSandbox", () => {
+	let created:
+		| { snapshotExpiration?: number; mounts?: Record<string, unknown> }
+		| undefined;
+	const drives: unknown[] = [];
+	stub(Sandbox, {
+		get: async () => {
+			throw new APIError(new Response(null, { status: 404 }));
+		},
+		create: async (params: { snapshotExpiration?: number }) => {
+			created = params;
+			throw new Error("created");
+		},
+	});
+	stub(Drive, {
+		get: async () => ({}),
+		getOrCreate: async (params: { name: string; region: string }) => {
+			drives.push({ name: params.name, region: params.region });
+			return {};
+		},
+	});
+
+	test("a workspace box's snapshots never expire on Vercel's clock", async () => {
+		const provision = provisionSandbox({
+			name: "ws-new",
+			environment: { sourceKind: "image", sourceRef: "img", region: "iad1" },
+			claim: {
+				identity: { SUPERSET_BUNDLE_SHA: "a".repeat(64) },
+				hostSecret: "secret",
+				networkPolicy: "allow-all",
+				vcpus: 2,
+			} as unknown as SandboxClaim,
+		});
+		await expect(provision).rejects.toThrow("created");
+		expect(created?.snapshotExpiration).toBe(0);
+	});
+
+	test("a workspace with a drive gets it made in its region and mounted read-write", async () => {
+		const provision = provisionSandbox({
+			name: "ws-new",
+			environment: { sourceKind: "image", sourceRef: "img", region: "sfo1" },
+			claim: {
+				identity: { SUPERSET_BUNDLE_SHA: "a".repeat(64) },
+				hostSecret: "secret",
+				networkPolicy: "allow-all",
+				vcpus: 2,
+			} as unknown as SandboxClaim,
+			workspaceDrive: "drive-ws-new",
+		});
+		await expect(provision).rejects.toThrow("created");
+		expect(drives).toEqual([{ name: "drive-ws-new", region: "sfo1" }]);
+		expect(created?.mounts?.["/mnt/superset-drive"]).toEqual({
+			drive: "drive-ws-new",
+			mode: "read-write",
+		});
+	});
+});
+
+describe("waitForDriveDetached", () => {
+	let attachedFor = 0;
+	let gone = false;
+	stub(Drive, {
+		get: async () => {
+			if (gone) throw new APIError(new Response(null, { status: 404 }));
+			return { currentSandboxName: attachedFor-- > 0 ? "ws-box" : undefined };
+		},
+	});
+
+	test("waits while the earlier session holds the drive, gives up at the deadline, and takes a missing drive as detached", async () => {
+		let now = 0;
+		const clock = {
+			now: () => now,
+			sleep: async (ms: number) => {
+				now += ms;
+			},
+		};
+		attachedFor = 2;
+		await waitForDriveDetached("drive-ws-box", clock);
+		expect(now).toBe(2_000);
+		attachedFor = Number.POSITIVE_INFINITY;
+		await expect(
+			waitForDriveDetached("drive-ws-box", clock),
+		).rejects.toBeInstanceOf(DriveStillAttachedError);
+		gone = true;
+		await waitForDriveDetached("drive-ws-box", clock);
 	});
 });
 
@@ -376,7 +556,6 @@ describe("promoteSandboxToEnvironment", () => {
 });
 
 describe("wakeSandbox", () => {
-	type Box = { memoryMb: number; vcpus: number };
 	let running: boolean;
 	let onResume: (sandbox: unknown) => Promise<void>;
 	const calls: string[] = [];
@@ -412,6 +591,12 @@ describe("wakeSandbox", () => {
 		},
 	});
 	stub(globalThis, { fetch: async () => new Response("{}") });
+	let attachedDrive = "";
+	stub(Drive, {
+		get: async ({ name }: { name: string }) => ({
+			currentSandboxName: name === attachedDrive ? "ws-other" : undefined,
+		}),
+	});
 	const identity = {
 		SUPERSET_SANDBOX_CONTRACT: "1",
 		SUPERSET_API_URL: "https://api.test",
@@ -422,8 +607,11 @@ describe("wakeSandbox", () => {
 		SUPERSET_SANDBOX_PROVIDER: "vercel",
 		SUPERSET_BUNDLE_SHA: "a".repeat(64),
 	};
-	async function wake(): Promise<Box[]> {
-		const authorized: Box[] = [];
+	type Resumed = Parameters<
+		NonNullable<Parameters<typeof wakeSandbox>[0]["beforeResume"]>
+	>[0];
+	async function wake(): Promise<Resumed[]> {
+		const authorized: Resumed[] = [];
 		await wakeSandbox({
 			providerSandboxId: "ws-box",
 			claim: { vcpus: 4, identity, networkPolicy: {} } as never,
@@ -466,6 +654,25 @@ describe("wakeSandbox", () => {
 		});
 		expect(woken).toBeNull();
 		expect(calls).toEqual([]);
+	});
+	test("a workspace drive that stays attached is a wake that could not start", async () => {
+		running = false;
+		attachedDrive = "drive-ws-box";
+		let now = 0;
+		const error = await wakeSandbox({
+			providerSandboxId: "ws-box",
+			claim: { vcpus: 4, identity, networkPolicy: {} } as never,
+			workspaceDrive: "drive-ws-box",
+			clock: {
+				now: () => now,
+				sleep: async (ms) => {
+					now += ms;
+				},
+			},
+		}).catch((caught: Error) => caught);
+		attachedDrive = "";
+		expect(error).toBeInstanceOf(CloudWorkspaceNotStartedError);
+		expect((error as Error).cause).toBeInstanceOf(DriveStillAttachedError);
 	});
 });
 
@@ -525,58 +732,52 @@ describe("keepaliveWindowMs", () => {
 	});
 });
 
-describe("agentToolsMounts", () => {
-	const detached = () => Promise.resolve({ currentSandboxName: undefined });
-
-	test("mounts nothing without a drive name", async () => {
-		let asked = 0;
-		const getDrive = () => {
-			asked++;
-			return detached();
-		};
-		expect(await agentToolsMounts(null, getDrive)).toBeUndefined();
-		expect(asked).toBe(0);
+describe("agentToolsDrive", () => {
+	const claim = (bundle: string) =>
+		({
+			identity: { SUPERSET_BUNDLE_SHA: bundle.repeat(64 / bundle.length) },
+		}) as unknown as SandboxClaim;
+	const reported: unknown[] = [];
+	stub(Sentry, {
+		captureException: (_: unknown, context: unknown) => {
+			reported.push(context);
+			return "";
+		},
 	});
 
-	test("mounts a detached drive read-only, and asks only once", async () => {
+	test("names the drive by region and bundle, and asks once while it stays usable", async () => {
 		let asked = 0;
-		const getDrive = () => {
+		const getDrive = async () => {
 			asked++;
-			return detached();
+			return { currentSandboxName: undefined };
 		};
-		const want = {
-			"/opt/agents": {
-				drive: "agent-tools-iad1-0123456789ab",
-				mode: "snapshot",
-			},
-		};
-		expect(
-			await agentToolsMounts("agent-tools-iad1-0123456789ab", getDrive),
-		).toEqual(want);
-		expect(
-			await agentToolsMounts("agent-tools-iad1-0123456789ab", getDrive),
-		).toEqual(want);
+		expect(await agentToolsDrive(claim("ab"), "iad1", getDrive)).toBe(
+			"agent-tools-iad1-abababababab",
+		);
+		await agentToolsDrive(claim("ab"), "iad1", getDrive);
 		expect(asked).toBe(1);
 	});
 
-	test("skips a missing drive, or one a writer still holds", async () => {
-		expect(
-			await agentToolsMounts("agent-tools-sfo1-aaaaaaaaaaaa", () =>
+	test("a missing or attached drive is the generic could-not-start, reported with the drive", async () => {
+		reported.length = 0;
+		await expect(
+			agentToolsDrive(claim("cd"), "sfo1", () =>
 				Promise.reject(new Error("404")),
 			),
-		).toBeUndefined();
-		let asked = 0;
-		const attached = () => {
-			asked++;
-			return Promise.resolve({ currentSandboxName: "builder" });
-		};
-		expect(
-			await agentToolsMounts("agent-tools-sfo1-bbbbbbbbbbbb", attached),
-		).toBeUndefined();
-		expect(
-			await agentToolsMounts("agent-tools-sfo1-bbbbbbbbbbbb", attached),
-		).toBeUndefined();
-		expect(asked).toBe(2);
+		).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
+		await expect(
+			agentToolsDrive(claim("ef"), "sfo1", async () => ({
+				currentSandboxName: "builder",
+			})),
+		).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
+		expect(reported).toEqual([
+			{
+				tags: { "sandbox.agent_tools_drive": "agent-tools-sfo1-cdcdcdcdcdcd" },
+			},
+			{
+				tags: { "sandbox.agent_tools_drive": "agent-tools-sfo1-efefefefefef" },
+			},
+		]);
 	});
 });
 
@@ -584,6 +785,7 @@ describe("wakeSandbox", () => {
 	const asked: string[] = [];
 	const updates: unknown[] = [];
 	let savedTimeout = SESSION_TIMEOUT_MS;
+	let mountRefused = false;
 	stub(Sandbox, {
 		get: async () => ({
 			status: "stopped",
@@ -592,8 +794,9 @@ describe("wakeSandbox", () => {
 			timeout: savedTimeout,
 			mounts: {},
 			domain: () => "https://host.example",
-			update: async (patch: unknown) => {
+			update: async (patch: { mounts?: unknown }) => {
 				updates.push(patch);
+				if (patch.mounts && mountRefused) throw new Error("502");
 			},
 		}),
 	});
@@ -603,20 +806,22 @@ describe("wakeSandbox", () => {
 			return { currentSandboxName: undefined };
 		},
 	});
+	const stop = new Error("stop before resume");
+	/** Rejects with `stop` once the box would resume. */
+	const wakeUntilResume = () => {
+		updates.length = 0;
+		return wakeSandbox({
+			providerSandboxId: "sbx",
+			claim: {
+				vcpus: 2,
+				identity: { SUPERSET_BUNDLE_SHA: "abcdef012345".repeat(5) },
+			} as unknown as SandboxClaim,
+			beforeResume: () => Promise.reject(stop),
+		});
+	};
 
 	test("mounts the drive of the box's own region, not its environment's", async () => {
-		const stop = new Error("stop before resume");
-		await expect(
-			wakeSandbox({
-				providerSandboxId: "sbx",
-				claim: {
-					vcpus: 2,
-					agentTools: true,
-					identity: { SUPERSET_BUNDLE_SHA: "abcdef012345".repeat(5) },
-				} as unknown as SandboxClaim,
-				beforeResume: () => Promise.reject(stop),
-			}),
-		).rejects.toBe(stop);
+		await expect(wakeUntilResume()).rejects.toBe(stop);
 		expect(asked).toEqual(["agent-tools-iad1-abcdef012345"]);
 		expect(updates).toEqual([
 			{
@@ -632,16 +837,17 @@ describe("wakeSandbox", () => {
 
 	test("gives a box created with an older timeout the current one before it resumes", async () => {
 		savedTimeout = HOUR;
-		updates.length = 0;
-		const stop = new Error("stop before resume");
-		await expect(
-			wakeSandbox({
-				providerSandboxId: "sbx",
-				claim: { vcpus: 2, identity: {} } as unknown as SandboxClaim,
-				beforeResume: () => Promise.reject(stop),
-			}),
-		).rejects.toBe(stop);
-		expect(updates).toEqual([{ timeout: SESSION_TIMEOUT_MS }]);
+		await expect(wakeUntilResume()).rejects.toBe(stop);
+		expect(updates[0]).toEqual({ timeout: SESSION_TIMEOUT_MS });
+		savedTimeout = SESSION_TIMEOUT_MS;
+	});
+
+	test("a refused mounts update fails the wake as could-not-start before the box resumes", async () => {
+		mountRefused = true;
+		await expect(wakeUntilResume()).rejects.toBeInstanceOf(
+			CloudWorkspaceNotStartedError,
+		);
+		mountRefused = false;
 	});
 });
 
@@ -655,5 +861,236 @@ test("a box that did not get ready names the boot phases it reached, with offset
 	);
 	expect(new SandboxNotReadyError("ws-box", null).message).toEndWith(
 		"the boot reached an unreadable boot log",
+	);
+});
+
+describe("a wake's readiness probes", () => {
+	const reports: unknown[] = [];
+	stub(Sentry, {
+		captureMessage: (message: string, context: unknown) => {
+			reports.push([message, context]);
+			return "";
+		},
+	});
+	let now = 0;
+	let boots = 0;
+	stub(Sandbox, {
+		get: async () => ({
+			status: "running",
+			region: "iad1",
+			vcpus: 8,
+			timeout: SESSION_TIMEOUT_MS,
+			expiresAt: new Date(Date.now() + SESSION_TIMEOUT_MS),
+			domain: () => "https://slow.example",
+			extendTimeout: async () => {},
+			update: async () => {},
+			writeFiles: async () => {},
+			runCommand: async () => {
+				boots += 1;
+				return { exitCode: 0 };
+			},
+		}),
+	});
+	/** Each probe's answer: after this many ms, or 503 at once. */
+	let answers: Array<number | 503> = [];
+	let lastTimeout = 0;
+	const timeout = AbortSignal.timeout.bind(AbortSignal);
+	stub(AbortSignal, {
+		timeout: (ms: number) => {
+			lastTimeout = ms;
+			return timeout(ms);
+		},
+	});
+	stub(globalThis, {
+		fetch: async () => {
+			const answer = answers.length > 1 ? answers.shift() : answers[0];
+			if (answer === 503) return new Response("", { status: 503 });
+			const waited = Math.min(answer ?? Infinity, lastTimeout);
+			now += waited;
+			if (waited < (answer ?? Infinity)) throw new Error("probe timed out");
+			return new Response("{}");
+		},
+	});
+	const wake = () =>
+		wakeSandbox({
+			providerSandboxId: "ws-slow",
+			claim: {
+				vcpus: 8,
+				hostSecret: "s",
+				managedEnv: {},
+				networkPolicy: "allow-all",
+				identity: {
+					SUPERSET_SANDBOX_CONTRACT: "1",
+					SUPERSET_API_URL: "https://api.test",
+					SUPERSET_SANDBOX_WORKSPACE_ID: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+					SUPERSET_SANDBOX_ORGANIZATION_ID:
+						"1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+					SUPERSET_SANDBOX_REPOSITORIES: "[]",
+					SUPERSET_SANDBOX_IMAGE_TAG: "image",
+					SUPERSET_SANDBOX_PROVIDER: "vercel",
+					SUPERSET_BUNDLE_SHA: "a".repeat(64),
+				},
+			} as never,
+			clock: {
+				now: () => now,
+				sleep: async (ms: number) => {
+					now += ms;
+				},
+			},
+		});
+	beforeEach(() => {
+		now = 0;
+		boots = 0;
+		reports.length = 0;
+	});
+
+	test("a host that answers a probe after 4 s is ready", async () => {
+		answers = [503, 4_000];
+		await expect(wake()).resolves.toMatchObject({ rebooted: true });
+		expect(reports).toEqual([]);
+	});
+
+	test("a running box whose first check answers slowly does not get its boot re-run", async () => {
+		answers = [4_000];
+		await expect(wake()).resolves.toMatchObject({ rebooted: false });
+		expect(boots).toBe(0);
+	});
+
+	test("a host that never answers fails at the deadline, reported once", async () => {
+		answers = [Infinity];
+		await expect(wake()).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
+		expect(reports).toEqual([
+			[
+				"cloud workspace wake missed its deadline",
+				{
+					level: "error",
+					tags: {
+						"sandbox.box": "ws-slow",
+						"sandbox.region": "iad1",
+						"sandbox.vcpus": "8",
+					},
+					extra: { elapsedMs: WAKE_READY_DEADLINE_MS },
+				},
+			],
+		]);
+	});
+});
+
+describe("a wake's provider calls", () => {
+	const spans: string[] = [];
+	const attributes: Record<string, unknown> = {};
+	stub(Sentry, {
+		startSpan: (options: { name: string }, run: () => unknown) => {
+			spans.push(options.name);
+			return run();
+		},
+		getActiveSpan: () => ({
+			setAttribute: (key: string, value: unknown) => {
+				attributes[key] = value;
+			},
+		}),
+	});
+	stub(Snapshot, { get: async () => ({ sizeBytes: 6_200_000_000 }) });
+	let attachedChecks = 0;
+	stub(Drive, {
+		get: async ({ name }: { name: string }) => ({
+			currentSandboxName:
+				name === "drive-ws-box" && attachedChecks-- > 0 ? "ws-box" : undefined,
+		}),
+	});
+	const driveMount = { "/mnt/superset-drive": { drive: "drive-ws-box" } };
+	const mountUpdates: unknown[] = [];
+	stub(Sandbox, {
+		get: async () => ({
+			status: "stopped",
+			region: "iad1",
+			vcpus: 8,
+			timeout: 1,
+			mounts: driveMount,
+			currentSnapshotId: "snap_1",
+			domain: () => "https://box.example",
+			update: async (patch: { mounts?: unknown }) => {
+				if (patch.mounts) mountUpdates.push(patch.mounts);
+			},
+		}),
+	});
+
+	test("are spans up to the resume, and the wake records the snapshot it resumes from", async () => {
+		const stop = new Error("stop before resume");
+		await expect(
+			wakeSandbox({
+				providerSandboxId: "ws-box",
+				claim: {
+					vcpus: 8,
+					identity: { SUPERSET_BUNDLE_SHA: "ab".repeat(32) },
+				} as unknown as SandboxClaim,
+				beforeResume: () => Promise.reject(stop),
+			}),
+		).rejects.toBe(stop);
+		expect(spans).toEqual(["get box", "update timeout", "update mounts"]);
+		expect(attributes).toEqual({
+			"sandbox.snapshot_id": "snap_1",
+			"sandbox.snapshot_bytes": 6_200_000_000,
+		});
+	});
+
+	test("a stopped box with its own drive resumes only once the earlier session has let the drive go, and keeps it mounted", async () => {
+		spans.length = 0;
+		mountUpdates.length = 0;
+		attachedChecks = 2;
+		const slept: number[] = [];
+		const clock = {
+			now: () => 0,
+			sleep: async (ms: number) => {
+				slept.push(ms);
+			},
+		};
+		const stop = new Error("stop before resume");
+		await expect(
+			wakeSandbox({
+				providerSandboxId: "ws-box",
+				claim: {
+					vcpus: 8,
+					identity: { SUPERSET_BUNDLE_SHA: "ab".repeat(32) },
+				} as unknown as SandboxClaim,
+				workspaceDrive: "drive-ws-box",
+				clock,
+				beforeResume: () => Promise.reject(stop),
+			}),
+		).rejects.toBe(stop);
+		expect(slept).toHaveLength(2);
+		expect(spans).toEqual([
+			"get box",
+			"update timeout",
+			"wait for drive",
+			"update mounts",
+		]);
+		expect(mountUpdates).toEqual([
+			{
+				...driveMount,
+				"/opt/agents": {
+					drive: "agent-tools-iad1-abababababab",
+					mode: "snapshot",
+				},
+			},
+		]);
+	});
+});
+
+test("in the drive layout a home claim file is written to the drive; other paths and other boxes keep their own", () => {
+	const files = [
+		{ path: "/home/ubuntu/.codex/auth.json", content: "a" },
+		{ path: "/etc/codex/config.toml", content: "b" },
+	];
+	expect(
+		claimFileWrites(files, { SUPERSET_SANDBOX_DRIVE_LAYOUT: "1" }).map(
+			(file) => file.path,
+		),
+	).toEqual([
+		"/mnt/superset-drive/home/.codex/auth.json",
+		"/etc/codex/config.toml",
+	]);
+	expect(claimFileWrites(files, {})).toEqual(
+		files.map((file) => ({ ...file, mode: 0o644 })),
 	);
 });

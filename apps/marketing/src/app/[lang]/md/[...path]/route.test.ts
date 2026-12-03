@@ -1,4 +1,5 @@
 import { expect, mock, test } from "bun:test";
+import { COMPANY } from "@superset/shared/constants";
 import { getBlogPosts } from "@/lib/blog";
 
 mock.module("server-only", () => ({}));
@@ -9,6 +10,7 @@ function family(
 	key: string,
 	seatPrice: number,
 	gbMinutesPerSeat: number | null,
+	advertisedGbHoursPerSeat: number | null,
 	environments: number | null,
 ) {
 	return {
@@ -19,6 +21,7 @@ function family(
 		yearly: null,
 		legacy: [],
 		gbMinutesPerSeat,
+		advertisedGbHoursPerSeat,
 		overagePerGbHour: 0.06,
 		pack: gbMinutesPerSeat ? { gbMinutes: 1000, price: 1 } : null,
 		environments,
@@ -26,9 +29,9 @@ function family(
 }
 mock.module("@/app/[lang]/pricing/utils/fetchPlanCatalog", () => ({
 	fetchPlanCatalog: async () => [
-		family("pro", 20, null, null),
-		family("team", 60, 72000, 5),
-		family("ultra", 200, 240000, 10),
+		family("pro", 20, null, null, null),
+		family("team", 60, 72000, 1200, 5),
+		family("ultra", 200, 240000, 4000, 10),
 	],
 }));
 const { GET } = await import("./route");
@@ -75,9 +78,31 @@ test("pricing Markdown compares the cloud rows from the catalog", async () => {
 	);
 });
 
-test("Markdown leaves out MDX comments", async () => {
-	const { stripMdxSyntax } = await import("@/lib/llms");
-	expect(stripMdxSyntax("Before\n\n{/* TODO\n<video>\n*/}\n\nAfter")).toBe(
-		"Before\n\nAfter",
+test("an untranslated article in another locale names its English URL", async () => {
+	const [post] = getBlogPosts();
+	if (!post) throw new Error("Expected a blog article");
+	const response = await GET(
+		new Request(`https://superset.sh/nl/md/blog/${post.slug}`),
+		{ params: Promise.resolve({ lang: "nl", path: ["blog", post.slug] }) },
 	);
+	const body = await response.text();
+	expect(response.headers.get("x-robots-tag")).toBe("noindex");
+	expect(response.headers.get("vary")).toBe("Accept");
+	expect(body).toContain(`\n# ${post.title}\n`);
+	expect(body).toContain(`\nURL: ${COMPANY.MARKETING_URL}/blog/${post.slug}\n`);
+});
+
+test("a translated article names its own URL and a missing one is a 404", async () => {
+	const slug = "superset-vs-conductor";
+	const response = await GET(
+		new Request(`https://superset.sh/nl/md/compare/${slug}`),
+		{ params: Promise.resolve({ lang: "nl", path: ["compare", slug] }) },
+	);
+	expect(await response.text()).toContain(
+		`\nURL: ${COMPANY.MARKETING_URL}/nl/compare/${slug}\n`,
+	);
+	const missing = await GET(new Request("https://superset.sh/md/compare/x"), {
+		params: Promise.resolve({ lang: "en", path: ["compare", "no-such-page"] }),
+	});
+	expect(missing.status).toBe(404);
 });

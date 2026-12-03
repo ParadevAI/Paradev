@@ -16,6 +16,26 @@ Everything else links to those:
 | `.cursor/commands` | `../.agents/commands` |
 | `.codex/commands`, `.codex/prompts` | `../.agents/commands` |
 
+## Skill names after the Paradev rename
+
+Paradev was called Superset. Skill text says Paradev, and a description says
+"Paradev (formerly Superset)" so that agents and search connect the two names. Names that agents
+and released builds look up keep `superset`:
+
+- The CLI command `superset` (`paradev` is the same binary) and the `SUPERSET_*` variables.
+- Repo skill `superset-settings` (`/superset-settings`, `$superset-settings`).
+- Managed skill markers: `<!-- superset-managed-skill v1 -->` and `.superset-managed`.
+- Disabled-skill keys (`superset/<skill>`) in saved settings.
+
+Do not rename these. Agents have no skill alias: if a skill has two names, it shows two times
+in the list. If it has only the new name, saved prompts and old habits that use the old name stop
+working.
+
+The managed skills themselves have only the new name: `~/.claude/skills/paradev/`
+(`paradev:<skill>`), `~/.agents/skills/paradev-<skill>` and `~/.agents/commands/paradev/`.
+Paradev's menus show `superset:<skill>` as an alias of `paradev:<skill>`. Details:
+`docs/plugins.md`.
+
 ## Per-tool notes
 
 - **Codex** layers trusted repo settings from `.codex/config.toml`; launch it normally from the repo
@@ -161,7 +181,8 @@ oldest page.
 
 A chat session ID identifies the host's journal. A provider session ID identifies the conversation
 inside Claude, Codex, or another ACP agent. `sessions resume --session` accepts the former and
-returns the live chat session ID, which is a new one when the chat had stopped. `sessions import
+returns the live chat session ID. A stopped chat starts again under the same ID; it gets a new one
+only when its agent config is gone or another chat already runs the conversation. `sessions import
 --native-session` accepts the latter, with `--agent`, and adopts that conversation into a new chat.
 `sessions create` always starts a new chat. `sessions send` resumes a stopped chat first and returns
 the session ID the prompt went to. `sessions list` lists Paradev-saved sessions for the workspace;
@@ -208,7 +229,7 @@ to the user’s attention by switching to its workspace. `--target new-tab` cont
 where the pane is created; it does not imply `--show`.
 
 To test in-development *skills* in Claude Code, run `bun run dev:skills`: it
-mirrors this worktree's `plugins/superset` into `~/.claude/skills/superset-dev`
+mirrors this worktree's `plugins/paradev` into `~/.claude/skills/superset-dev`
 (a renamed copy so it doesn't collide with the installed prod `superset` plugin),
 exposing them as `/superset-dev:<skill>`. Re-run after editing a skill, then
 `/reload-plugins`. In production the skills ship inside the real `superset`

@@ -23,6 +23,8 @@ const router = {
 		pathname: `/workspace/${params.workspaceId}`,
 	}),
 	history: { subscribe: () => () => {} },
+	matchRoute: () =>
+		currentWorkspaceId ? { workspaceId: currentWorkspaceId } : false,
 	get state() {
 		return {
 			isLoading: false,
@@ -42,8 +44,6 @@ mock.module("renderer/hotkeys", () => ({
 mock.module("@tanstack/react-router", () => ({
 	useRouter: () => router,
 	useRouterState: () => "",
-	useMatchRoute: () => () =>
-		currentWorkspaceId ? { workspaceId: currentWorkspaceId } : false,
 }));
 mock.module(
 	"renderer/routes/_authenticated/hooks/useDashboardSidebarState",

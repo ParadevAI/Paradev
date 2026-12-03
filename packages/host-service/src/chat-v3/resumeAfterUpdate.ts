@@ -5,14 +5,15 @@ import {
 	unlinkSync,
 	writeFileSync,
 } from "node:fs";
-import { CONTINUE_PROMPT } from "@superset/chat/core";
+import {
+	CONTINUE_AFTER_UPDATE_PROMPT,
+	withoutWaitingContinues,
+} from "@superset/chat/core";
 import { userContentSchema } from "@superset/chat/protocol";
 import type { ChatRuntime } from "@superset/chat-runtime";
 import { z } from "zod";
 
 export const RESUME_MARKER_MAX_AGE_MS = 30 * 60_000;
-
-export const CONTINUE_AFTER_UPDATE_PROMPT = `Paradev restarted to install an update, which stopped your work before it finished, including any commands running in the background. ${CONTINUE_PROMPT}`;
 
 const sessionSchema = z.object({
 	scopeId: z.string().min(1),
@@ -22,6 +23,7 @@ const sessionSchema = z.object({
 	modeId: z.string().optional(),
 	modelId: z.string().optional(),
 	effortId: z.string().optional(),
+	fast: z.string().optional(),
 	interrupted: z.boolean(),
 	prompts: z.array(z.array(userContentSchema).min(1)),
 	pausedPrompts: z.array(z.array(userContentSchema).min(1)).default([]),
@@ -120,13 +122,16 @@ const closedChatSchema = sessionSchema
 		terminalId: true,
 		modeId: true,
 		modelId: true,
+		effortId: true,
+		fast: true,
 		pausedPrompts: true,
 	})
 	.extend({
 		sessionId: z.string().min(1),
 		interrupted: z.boolean().default(true),
 		prompts: z.array(z.array(userContentSchema).min(1)).default([]),
-	});
+	})
+	.transform(withoutWaitingContinues);
 
 export type ClosedChat = z.infer<typeof closedChatSchema>;
 
@@ -140,6 +145,8 @@ export function closedChatsOf(runtime: ChatRuntime): ClosedChat[] {
 		terminalId: session.terminalId,
 		modeId: session.modeId,
 		modelId: session.modelId,
+		effortId: session.effortId,
+		fast: session.fast,
 		interrupted: session.interrupted,
 		prompts: session.prompts,
 		pausedPrompts: session.pausedPrompts,

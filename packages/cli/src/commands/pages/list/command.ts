@@ -1,4 +1,5 @@
-import { number, string, table } from "@superset/cli-framework";
+import { boolean, number, string, table } from "@superset/cli-framework";
+import { readPublicEnv } from "@superset/shared/public-env";
 import { PAGE_LIST_MAX_LIMIT } from "@superset/trpc/page-schema";
 import { type CliContext, command } from "../../../lib/command";
 import { listWorkspacesOnHost } from "../../../lib/host-workspaces";
@@ -96,12 +97,11 @@ export default command({
 				`Return one batch of this many pages (1-${PAGE_LIST_MAX_LIMIT}) plus a cursor, instead of every page`,
 			),
 		cursor: string().desc("Continue from a previous run's nextCursor"),
+		archived: boolean().desc("List archived pages instead of active ones"),
 	},
 	run: async ({ ctx, options }) => {
 		const asked = options.workspace !== undefined;
-		const workspace = asked
-			? options.workspace
-			: process.env.SUPERSET_WORKSPACE_ID;
+		const workspace = asked ? options.workspace : readPublicEnv("WORKSPACE_ID");
 		const workspaceId = workspace
 			? await resolveWorkspaceId({
 					value: workspace,
@@ -114,6 +114,7 @@ export default command({
 		const query = {
 			...(workspaceId ? { workspaceId } : {}),
 			...(options.search ? { search: options.search } : {}),
+			...(options.archived ? { archived: true } : {}),
 			...(options.limit !== undefined ? { limit: options.limit } : {}),
 		};
 

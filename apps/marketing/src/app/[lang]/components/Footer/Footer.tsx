@@ -21,14 +21,18 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { FaApple } from "react-icons/fa";
+import { FaApple, FaGooglePlay } from "react-icons/fa";
 import { track } from "@/lib/analytics";
 import { Soc2Badge } from "../Soc2Badge";
 import { SocialLinks } from "../SocialLinks";
+import { CookieSettingsButton } from "./components/CookieSettingsButton";
 import { FooterBackdrop } from "./components/FooterBackdrop";
 
 const CTASection = dynamic(() =>
 	import("./components/CTASection").then((mod) => mod.CTASection),
+);
+const BlackFridayCTA = dynamic(() =>
+	import("./components/BlackFridayCTA").then((mod) => mod.BlackFridayCTA),
 );
 
 function SupersetLogo() {
@@ -201,12 +205,20 @@ export function Footer({
 }) {
 	const pathname = usePathname();
 	if (pathname === "/download") return null;
+	const [, firstSegment = "", ...restSegments] = pathname.split("/");
+	const barePath = isSupportedLocale(firstSegment)
+		? `/${restSegments.join("/")}`
+		: pathname;
 
 	return (
 		<footer className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden border-t border-border bg-background">
 			<FooterBackdrop />
 			<div className="flex flex-1 items-center">
-				<CTASection />
+				{barePath === "/land/black-friday" ? (
+					<BlackFridayCTA />
+				) : (
+					<CTASection />
+				)}
 			</div>
 			<m.div
 				initial={{ opacity: 0 }}
@@ -239,6 +251,21 @@ export function Footer({
 								}
 							>
 								<FaApple aria-hidden="true" className="size-5" />
+							</a>
+							<a
+								href={COMPANY.PLAY_STORE_URL}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label="Google Play"
+								className="text-muted-foreground hover:text-foreground transition-colors p-1 sm:p-2"
+								onClick={() =>
+									track("mobile_store_clicked", {
+										store: "google_play",
+										source: "footer",
+									})
+								}
+							>
+								<FaGooglePlay aria-hidden="true" className="size-4" />
 							</a>
 						</div>
 						<a
@@ -276,6 +303,9 @@ export function Footer({
 								<FooterLinkItem link={link} />
 							</li>
 						))}
+						<li>
+							<CookieSettingsButton />
+						</li>
 					</ul>
 				</div>
 			</m.div>

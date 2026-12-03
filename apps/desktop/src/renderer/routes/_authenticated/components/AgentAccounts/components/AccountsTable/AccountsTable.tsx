@@ -1,5 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	DropdownMenu,
@@ -125,7 +126,7 @@ export function AccountsTable({
 
 			{isPending ? (
 				<div className="flex items-center gap-1.5 px-3 py-2.5 text-[11px] text-muted-foreground">
-					<LuRefreshCw className="size-3 animate-spin" />
+					<SpinningIcon icon={LuRefreshCw} className="size-3 animate-spin" />
 					<Trans>Reading usage…</Trans>
 				</div>
 			) : accounts.length === 0 ? (

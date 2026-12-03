@@ -1,8 +1,9 @@
 {
 	"name": "@superset/desktop",
-	"productName": "Superset",
+	"productName": "Paradev",
+	"desktopName": "superset.desktop",
 	"description": "The last developer tool you'll ever need",
-	"version": "2.0.10",
+	"version": "2.0.13",
 	"main": "./dist/main/index.js",
 	"resources": "src/resources",
 	"repository": {
@@ -139,7 +140,6 @@
 		"@t3-oss/env-core": "0.13.11",
 		"@tailwindcss/vite": "4.2.2",
 		"@tanstack/db": "0.6.17",
-		"@tanstack/query-async-storage-persister": "5.101.4",
 		"@tanstack/react-db": "0.1.95",
 		"@tanstack/react-query": "5.101.4",
 		"@tanstack/react-query-persist-client": "5.101.4",

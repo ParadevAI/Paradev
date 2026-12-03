@@ -15,10 +15,14 @@ export type AcpHarness = {
 	upgrade?: string;
 	/** The agent's own id for its unrestricted mode; chats start in it. */
 	fullAccessModeId?: string;
+	/** Plan mode entered from this mode is entered again from Ask (see `AcpAdapterOptions`). */
+	replanFromModeId?: string;
 	clientApprovalModes?: boolean;
 	/** Forks a session up to a given message (JetBrains AIR fork point), so a rewind keeps the agent's own history. */
 	forkAtMessage?: boolean;
 	protocolVersion?: number;
+	/** Agent env the user's own environment can still override. */
+	envDefaults?: Record<string, string>;
 	note: string;
 } & AcpTranslator;
 
@@ -35,9 +39,12 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		// The adapter serves ACP v2 since 0.95, where steering is not yet
 		// supported and turns end differently. Chat is built and tested on v1.
 		adapterEnv: { CLAUDE_AGENT_ACP_PROTOCOL: "v1" },
+		// Claude Code withholds its Artifact tools from SDK sessions unless this is set.
+		envDefaults: { CLAUDE_CODE_ARTIFACT: "1" },
 		protocolVersion: 1,
 		upgrade: "npm i -g @anthropic-ai/claude-code@latest",
 		fullAccessModeId: "bypassPermissions",
+		replanFromModeId: "bypassPermissions",
 		forkAtMessage: true,
 		note: "2.1.226 verified against adapter 0.85.0: session/new returns the same modes and configOptions as 2.1.286. Adapter 0.107.0 verified with 2.1.226 and 2.1.311: a background subagent ends the turn at its reply, the follow-up arrives as a `turn` async task, and steering is advertised.",
 	},

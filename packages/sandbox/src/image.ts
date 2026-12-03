@@ -50,6 +50,10 @@ const GO_VERSION = "1.27.1";
 const GO_SHA256 =
 	"63d339f0da5ab53635a56f2490a7984dfe12dfcff22ad749f63edaf590168445";
 
+const BASE_IMAGE =
+	"node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f";
+const DEBIAN_SNAPSHOT = "20261201T000000Z";
+
 function aptList(name: string): string {
 	return readFileSync(
 		join(
@@ -72,8 +76,11 @@ function aptList(name: string): string {
 
 export function dockerfile(bundle: BuiltBundle): string {
 	const bundleDir = `${SANDBOX_PATHS.bundleRoot}/${bundle.sha256}`;
-	return `FROM node:24-bookworm-slim
+	return `FROM ${BASE_IMAGE}
 ENV DEBIAN_FRONTEND=noninteractive
+RUN sed -i -E 's|^URIs: http://deb.debian.org/(debian(-security)?)$|URIs: http://snapshot.debian.org/archive/\\1/${DEBIAN_SNAPSHOT}|' /etc/apt/sources.list.d/debian.sources \\
+ && [ "$(grep -c '^URIs: http://snapshot.debian.org/' /etc/apt/sources.list.d/debian.sources)" = 2 ] \\
+ && printf 'Acquire::Check-Valid-Until "false";\\nAcquire::Retries "5";\\n' > /etc/apt/apt.conf.d/99snapshot
 RUN apt-get update && apt-get install -y --no-install-recommends ${aptList("base")} \\
  && apt-get install -y --no-install-recommends ${aptList("toolchain")} \\
  && apt-get install -y ${aptList("desktop")} \\
@@ -85,8 +92,9 @@ RUN install -m 0755 -d /etc/apt/keyrings \\
  && echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian bookworm stable" > /etc/apt/sources.list.d/docker.list \\
  && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \\
  && echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list \\
- && apt-get update && apt-get install -y --no-install-recommends docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin gh \\
- && rm -rf /var/lib/apt/lists/*
+ && apt-get update && apt-get install -y --no-install-recommends docker-ce=5:29.10.1-1~debian.12~bookworm docker-ce-cli=5:29.10.1-1~debian.12~bookworm containerd.io=2.4.2-4~debian.12~bookworm docker-buildx-plugin=0.39.1-1~debian.12~bookworm docker-compose-plugin=5.8.1-1~debian.12~bookworm gh=2.106.0 \\
+ && sed -i -E 's|^URIs: http://snapshot.debian.org/archive/([a-z-]+)/.*$|URIs: http://deb.debian.org/\\1|' /etc/apt/sources.list.d/debian.sources \\
+ && rm /etc/apt/apt.conf.d/99snapshot && rm -rf /var/lib/apt/lists/*
 RUN curl -fsSL -o /tmp/go.tgz https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz \\
  && echo "${GO_SHA256}  /tmp/go.tgz" | sha256sum -c - \\
  && tar -C /usr/local -xzf /tmp/go.tgz && rm /tmp/go.tgz

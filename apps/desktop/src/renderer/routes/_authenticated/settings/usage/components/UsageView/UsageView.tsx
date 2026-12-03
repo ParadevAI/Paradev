@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { Link } from "@tanstack/react-router";
@@ -73,7 +74,10 @@ export function UsageView({
 							.finally(() => setIsRefreshing(false));
 					}}
 				>
-					<LuRefreshCw className={cn("size-3", isBusy && "animate-spin")} />
+					<SpinningIcon
+						icon={LuRefreshCw}
+						className={cn("size-3", isBusy && "animate-spin")}
+					/>
 				</Button>
 			</div>
 
