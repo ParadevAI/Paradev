@@ -1,18 +1,37 @@
 import {
+	type Expand,
+	type RegisteredRouter,
+	type ResolveRoute,
+	type UseMatchRouteOptions,
 	useRouter,
-	type useMatchRoute as useRouterMatchRoute,
 	useRouterState,
 } from "@tanstack/react-router";
 import { useMemo } from "react";
 
-type MatchRoute = ReturnType<typeof useRouterMatchRoute>;
+type MatchRoute = <
+	const TFrom extends string = string,
+	const TTo extends string | undefined = undefined,
+	const TMaskFrom extends string = TFrom,
+	const TMaskTo extends string = "",
+>(
+	opts: UseMatchRouteOptions<
+		RegisteredRouter,
+		TFrom,
+		TTo,
+		TMaskFrom,
+		TMaskTo
+	> & { pending?: never },
+) =>
+	| false
+	| Expand<ResolveRoute<RegisteredRouter, TFrom, TTo>["types"]["allParams"]>;
 
 /**
  * The router's `useMatchRoute` re-renders its caller on every step of a
  * navigation, and returns one stable function, so React Compiler caches
  * `matchRoute(...)` results and never recomputes them. This one re-renders
  * and returns a new function only when the location that `matchRoute` reads
- * changes: once per navigation.
+ * changes: once per navigation. It does not track the pending location, so
+ * `pending` is not accepted.
  */
 export function useMatchRoute(): MatchRoute {
 	"use no memo";
@@ -27,9 +46,8 @@ export function useMatchRoute(): MatchRoute {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: matchedHref changes the function identity on navigation
 	return useMemo(
 		() =>
-			(({ pending, caseSensitive, fuzzy, includeSearch, ...location }) =>
+			(({ caseSensitive, fuzzy, includeSearch, ...location }) =>
 				router.matchRoute(location as Parameters<typeof router.matchRoute>[0], {
-					pending,
 					caseSensitive,
 					fuzzy,
 					includeSearch,

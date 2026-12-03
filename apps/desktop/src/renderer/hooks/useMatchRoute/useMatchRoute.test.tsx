@@ -69,4 +69,11 @@ describe("useMatchRoute", () => {
 			expect(seen.slice(before)).toEqual([id]);
 		}
 	});
+
+	test("does not accept `pending`, which it does not track", () => {
+		const matchPending = (matchRoute: ReturnType<typeof useMatchRoute>) =>
+			// @ts-expect-error
+			matchRoute({ to: "/", pending: true });
+		expect(matchPending).toBeFunction();
+	});
 });
