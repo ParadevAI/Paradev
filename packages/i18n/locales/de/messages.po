@@ -22699,6 +22699,9 @@ msgstr "Dateien hochladen"
 msgid "Upload image…"
 msgstr "Bild hochladen…"
 
+msgid "Uploading…"
+msgstr "Wird hochgeladen…"
+
 msgid "Uptime"
 msgstr "Laufzeit"
 

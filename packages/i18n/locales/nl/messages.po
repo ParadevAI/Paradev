@@ -22699,6 +22699,9 @@ msgstr "Bestanden uploaden"
 msgid "Upload image…"
 msgstr "Afbeelding uploaden…"
 
+msgid "Uploading…"
+msgstr "Bezig met uploaden…"
+
 msgid "Uptime"
 msgstr "Uptime"
 

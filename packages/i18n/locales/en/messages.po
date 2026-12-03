@@ -22699,6 +22699,9 @@ msgstr "Upload files"
 msgid "Upload image…"
 msgstr "Upload image…"
 
+msgid "Uploading…"
+msgstr "Uploading…"
+
 msgid "Uptime"
 msgstr "Uptime"
 

@@ -22699,6 +22699,9 @@ msgstr "Dosya yükle"
 msgid "Upload image…"
 msgstr "Görsel yükle…"
 
+msgid "Uploading…"
+msgstr "Yükleniyor…"
+
 msgid "Uptime"
 msgstr "Çalışma süresi"
 

@@ -22699,6 +22699,9 @@ msgstr "上传文件"
 msgid "Upload image…"
 msgstr "上传图片…"
 
+msgid "Uploading…"
+msgstr "正在上传…"
+
 msgid "Uptime"
 msgstr "运行时间"
 

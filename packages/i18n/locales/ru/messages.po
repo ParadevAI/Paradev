@@ -22699,6 +22699,9 @@ msgstr "Загрузить файлы"
 msgid "Upload image…"
 msgstr "Загрузить изображение…"
 
+msgid "Uploading…"
+msgstr "Загрузка…"
+
 msgid "Uptime"
 msgstr "Время работы"
 

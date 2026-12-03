@@ -22699,6 +22699,9 @@ msgstr "Prześlij pliki"
 msgid "Upload image…"
 msgstr "Prześlij obraz…"
 
+msgid "Uploading…"
+msgstr "Przesyłanie…"
+
 msgid "Uptime"
 msgstr "Czas działania"
 

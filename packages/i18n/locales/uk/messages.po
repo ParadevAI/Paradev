@@ -22693,6 +22693,9 @@ msgstr "Завантажити файли"
 msgid "Upload image…"
 msgstr "Завантажити зображення…"
 
+msgid "Uploading…"
+msgstr "Завантаження…"
+
 msgid "Uptime"
 msgstr "Доступність"
 
