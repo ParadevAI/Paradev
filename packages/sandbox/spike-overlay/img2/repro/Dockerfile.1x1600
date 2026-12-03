@@ -1,0 +1,3 @@
+# syntax=docker/dockerfile:1.7
+FROM public.ecr.aws/docker/library/ubuntu:24.04
+RUN mkdir -p /data && head -c 1600M /dev/urandom > /data/1.bin

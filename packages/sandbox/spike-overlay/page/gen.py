@@ -259,6 +259,10 @@ if __name__ == "__main__":
         "WAKE_TABLE": __import__("wake_stats").html_table(),
         "IMG_CREATE_TABLE": __import__("create_stats").table([("img sfo1", "create-I-sfo1.txt"), ("snap sfo1", "create-S-sfo1.txt"), ("golden fork sfo1", "create-G-sfo1.txt"), ("img iad1", "create-I-iad1.txt"), ("snap iad1", "create-S-iad1.txt")], html=True),
         "IMG_OVERLAY_TABLE": __import__("create_stats").table([("image + drive, overlay (sfo1)", "overlay-image.txt"), ("image, no drive (sfo1)", "create-I-sfo1.txt")], html=True),
+        "R6_PHASES": __import__("phase_stats").table([("environment image (5.08 GB)", "p5-env-seq.jsonl"), ("environment image, 5 parallel", "p5-env-par.jsonl"), ("base image (1.95 GB)", "p5-base-seq.jsonl"), ("base image, 5 parallel", "p5-base-par.jsonl"), ("Vercel managed image", "p5-managed-seq.jsonl"), ("Vercel managed, 5 parallel", "p5-managed-par.jsonl"), ("fork of a golden snapshot", "p5-goldenfork-seq.jsonl"), ("fork, 5 parallel", "p5-goldenfork-par.jsonl"), ("environment image, SDK 4.0.0", "p4-env-seq.jsonl")], html=True),
+        "R6_REPRO": __import__("probe_stats").html_repro(),
+        "R6_POOL": __import__("probe_stats").html_series(),
+        "R6_CLOCKS": __import__("probe_stats").html_clocks(),
         "BIG_TABLE": __import__("wake_stats").html_table([("A, 36.9 GB snapshot", "big-A.txt"), ("C, 30 GB on the drive", "big-C.txt"), ("A, 4.9 GB (above)", "wake-A.txt"), ("C index=off (above)", "wake-C-noindex.txt")]),
     }
     tpl = (Path(__file__).parent / "template.html").read_text()
@@ -266,7 +270,8 @@ if __name__ == "__main__":
     r3 = (Path(__file__).parent / "round3.html").read_text()
     r4 = (Path(__file__).parent / "round4.html").read_text()
     r5 = (Path(__file__).parent / "round5.html").read_text()
-    tpl = tpl.replace("<h2>What has to change to adopt it</h2>", r2 + "\n" + r3 + "\n" + r4 + "\n" + r5 + "\n<h2>What has to change to adopt it</h2>")
+    r6 = (Path(__file__).parent / "round6.html").read_text()
+    tpl = tpl.replace("<h2>What has to change to adopt it</h2>", r2 + "\n" + r3 + "\n" + r4 + "\n" + r5 + "\n" + r6 + "\n<h2>What has to change to adopt it</h2>")
     status = json.loads((Path(__file__).parent / "status.json").read_text())
     for k, v in status.items():
         tpl = tpl.replace("{{" + k + "}}", v)

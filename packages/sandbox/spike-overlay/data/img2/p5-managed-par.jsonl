@@ -1,0 +1,5 @@
+{"source":"default","par":5,"i":1,"region":"sfo1","create_ms":438,"first_cmd_ms":303,"total_ms":741,"api_accept_ms":116,"queue_to_vm_ms":109,"vm_to_return_ms":213,"guest_boot_before_cmd_ms":5590,"guest_boot_vs_vm_start_ms":-5155}
+{"source":"default","par":5,"i":2,"region":"sfo1","create_ms":432,"first_cmd_ms":334,"total_ms":766,"api_accept_ms":116,"queue_to_vm_ms":93,"vm_to_return_ms":223,"guest_boot_before_cmd_ms":80900,"guest_boot_vs_vm_start_ms":-80439}
+{"source":"default","par":5,"i":3,"region":"sfo1","create_ms":439,"first_cmd_ms":283,"total_ms":722,"api_accept_ms":119,"queue_to_vm_ms":83,"vm_to_return_ms":237,"guest_boot_before_cmd_ms":39500,"guest_boot_vs_vm_start_ms":-39054}
+{"source":"default","par":5,"i":4,"region":"sfo1","create_ms":416,"first_cmd_ms":302,"total_ms":718,"api_accept_ms":101,"queue_to_vm_ms":93,"vm_to_return_ms":222,"guest_boot_before_cmd_ms":24480,"guest_boot_vs_vm_start_ms":-24033}
+{"source":"default","par":5,"i":5,"region":"sfo1","create_ms":434,"first_cmd_ms":300,"total_ms":734,"api_accept_ms":116,"queue_to_vm_ms":98,"vm_to_return_ms":220,"guest_boot_before_cmd_ms":6420,"guest_boot_vs_vm_start_ms":-5980}

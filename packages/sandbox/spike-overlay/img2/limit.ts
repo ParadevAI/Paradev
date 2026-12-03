@@ -10,12 +10,20 @@ const c = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
 const base = `https://vcr.vercel.com/v2/${c.owner}/${c.project}/${repo}`;
 const auth = { authorization: `Basic ${Buffer.from(`oidc:${token}`).toString("base64")}` };
 const abs = (l: string) => (l.startsWith("http") ? l : `https://vcr.vercel.com${l}`);
-const size = Math.round(Number(gbArg) * 1024 ** 3), CHUNK = 256 * 1024 * 1024;
+const size = Math.round(Number(gbArg) * 1024 ** 3), CHUNK = process.argv[4] === "single" ? size : 256 * 1024 * 1024;
 const hash = createHash("sha256");
 const s = await fetch(`${base}/blobs/uploads/`, { method: "POST", headers: auth });
 console.log("start", s.status);
 let url = abs(s.headers.get("location")!);
-for (let off = 0; off < size; off += CHUNK) {
+if (process.argv[4] === "single") {
+	const f = Bun.file(process.argv[5]);
+	for await (const ch of f.stream()) hash.update(ch);
+	const t = Date.now();
+	const r = await fetch(url, { method: "PATCH", body: f, headers: { ...auth, "content-type": "application/octet-stream" } }).catch((e) => ({ status: 0, text: async () => String(e) }) as any);
+	console.log(`single PATCH of ${(f.size / 1024 ** 3).toFixed(2)} GiB: HTTP ${r.status} after ${Date.now() - t} ms ${(await r.text()).slice(0, 300)}`);
+	if (r.status !== 202) process.exit(0);
+	url = abs(r.headers.get("location")!);
+} else for (let off = 0; off < size; off += CHUNK) {
 	const part = randomBytes(Math.min(CHUNK, size - off)); hash.update(part);
 	const r = await fetch(url, { method: "PATCH", body: part, headers: { ...auth, "content-type": "application/octet-stream", "content-range": `${off}-${off + part.length - 1}` } });
 	if (r.status !== 202) { console.log(`patch at ${(off / 1024 ** 3).toFixed(2)} GiB: HTTP ${r.status} ${(await r.text()).slice(0, 400)}`); process.exit(0); }

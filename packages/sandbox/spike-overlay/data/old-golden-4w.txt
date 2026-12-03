@@ -1,5 +1,5 @@
-old golden snapshot snap_nnhRBgFfHZ9w35qDha1ACEVmJLV1
-{"name":"ovl-spike-old-a1c208","createMs":1809,"firstCommandMs":2128,"exit":0,"snapshot":"snap_nnhRBgFfHZ9w35qDha1ACEVmJLV1"}
+old golden snapshot snap_REDACTED
+{"name":"ovl-spike-old-a1c208","createMs":1809,"firstCommandMs":2128,"exit":0,"snapshot":"snap_REDACTED"}
 === release-a1c2085e5979 session 1
 image bundle before boot: a1c2085e5979
     0.0s boot.start pid=802 bundle=a1c2085e5979
@@ -79,5 +79,5 @@ image bundle before boot: a1c2085e5979
    32.1s steps.end
 @@ exit=0 ms=33376
 deleted box ovl-spike-old-a1c208
-deleted snapshot snap_nnhRBgFfHZ9w35qDha1ACEVmJLV1 2243797314
+deleted snapshot snap_REDACTED 2243797314
 deleted box ovl-spike-og-a1c208

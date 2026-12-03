@@ -136,7 +136,7 @@ async function main() {
 					snapshotExpiration: Number(flag("expire-ms", String(2 * 86400_000))), keepLastSnapshots: { count: 1 }, ports: [4879], resources: { vcpus: Number(flag("vcpus", "8")) },
 					...(mounts ? { mounts } : {}), tags: { spike: "overlay-root" }, ...(keyPolicy() ? { networkPolicy: keyPolicy() } : {}),
 				} as any) : await Sandbox.create({
-					...creds, name, region: flag("region", "sfo1"), source: { type: "snapshot", snapshotId: flag("snapshot", "snap_GOHUP7OzoEKe6IhFA81vVcSCCmsp")! },
+					...creds, name, region: flag("region", "sfo1"), source: { type: "snapshot", snapshotId: flag("snapshot")! },
 					timeout: 45 * 60_000, persistent: flag("persistent", "false") === "true", snapshotExpiration: Number(flag("expire-ms", String(2 * 86400_000))),
 					keepLastSnapshots: { count: 1 }, ports: [4879], resources: { vcpus: Number(flag("vcpus", "8")) },
 					...(mounts ? { mounts } : {}), tags: { spike: "overlay-root" }, ...(keyPolicy() ? { networkPolicy: keyPolicy() } : {}),
@@ -305,7 +305,7 @@ async function main() {
 			const items = r.snapshots ?? (await r.toArray?.()) ?? [];
 			const { Snapshot } = await import("@vercel/sandbox");
 			for (const x of items) {
-				if (x.id === "snap_GOHUP7OzoEKe6IhFA81vVcSCCmsp") throw new Error("refusing the golden's snapshot");
+				if (x.id === process.env.OVL_GOLDEN_SNAPSHOT) throw new Error("refusing the golden's snapshot");
 				try {
 					const snap: any = await (Snapshot as any).get({ ...creds, snapshotId: x.id });
 					if (snap.status === "deleted") continue;
