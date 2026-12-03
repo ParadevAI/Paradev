@@ -1063,7 +1063,13 @@ describe("a wake's provider calls", () => {
 		}),
 	});
 	stub(Snapshot, { get: async () => ({ sizeBytes: 6_200_000_000 }) });
-	stub(Drive, { get: async () => ({ currentSandboxName: undefined }) });
+	let attachedChecks = 0;
+	stub(Drive, {
+		get: async ({ name }: { name: string }) => ({
+			currentSandboxName:
+				name === "drive-ws-box" && attachedChecks-- > 0 ? "ws-box" : undefined,
+		}),
+	});
 	stub(Sandbox, {
 		get: async () => ({
 			status: "stopped",
@@ -1094,5 +1100,37 @@ describe("a wake's provider calls", () => {
 			"sandbox.snapshot_id": "snap_1",
 			"sandbox.snapshot_bytes": 6_200_000_000,
 		});
+	});
+
+	test("a stopped box with its own drive resumes only once the earlier session has let the drive go", async () => {
+		spans.length = 0;
+		attachedChecks = 2;
+		const slept: number[] = [];
+		const clock = {
+			now: () => 0,
+			sleep: async (ms: number) => {
+				slept.push(ms);
+			},
+		};
+		const stop = new Error("stop before resume");
+		await expect(
+			wakeSandbox({
+				providerSandboxId: "ws-box",
+				claim: {
+					vcpus: 8,
+					identity: { SUPERSET_BUNDLE_SHA: "ab".repeat(32) },
+				} as unknown as SandboxClaim,
+				workspaceDrive: "drive-ws-box",
+				clock,
+				beforeResume: () => Promise.reject(stop),
+			}),
+		).rejects.toBe(stop);
+		expect(slept).toHaveLength(2);
+		expect(spans).toEqual([
+			"get box",
+			"update timeout",
+			"wait for drive",
+			"update mounts",
+		]);
 	});
 });

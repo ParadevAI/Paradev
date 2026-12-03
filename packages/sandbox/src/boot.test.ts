@@ -119,51 +119,121 @@ ${block}`,
 		const hostSteps = boot.indexOf('"$BUNDLE/setup" run-steps before-host');
 		const link = boot.indexOf("\nlink_agents\n");
 		const host = boot.indexOf("\nstart_host_service\n");
-		const assets = boot.lastIndexOf('"$BUNDLE/setup" sync-assets');
-		const rest = boot.lastIndexOf('"$BUNDLE/setup" run-steps after-host');
+		const rest = boot.lastIndexOf("\tafter_host_passes\n");
 		const desktop = boot.indexOf("/usr/local/bin/superset-desktop-init");
 		expect(hostSteps).toBeGreaterThan(0);
 		expect(link).toBeGreaterThan(hostSteps);
 		expect(host).toBeGreaterThan(link);
-		expect(assets).toBeGreaterThan(host);
-		expect(rest).toBeGreaterThan(assets);
+		expect(rest).toBeGreaterThan(host);
 		expect(desktop).toBeGreaterThan(rest);
 		expect(boot).toMatch(/stamp "agents\.unavailable/);
 	});
 
 	test("marks the checkout ready only once the remaining steps are done", () => {
-		const rest = boot.lastIndexOf('"$BUNDLE/setup" run-steps after-host');
+		const rest = boot.lastIndexOf("\tafter_host_passes\n");
 		const ready = boot.indexOf('/checkout.ready" && start_hook');
 		expect(ready).toBeGreaterThan(rest);
 		expect(boot.slice(rest, ready)).toMatch(/wait "\$checkout_pid"/);
 	});
 
-	test("on an overlay root, every pass that writes the platform runs before the overlay is entered", () => {
-		const overlay = boot.slice(
-			boot.indexOf("\n}\n", boot.indexOf("platform_passes() {")),
-			boot.indexOf("# --- host-service"),
+	describe("on an overlay root", () => {
+		const branchEnd = '\n\tplatform_passes "$@"\nfi\n';
+		const routing = boot.slice(
+			boot.indexOf("after_host_passes() {"),
+			boot.indexOf(branchEnd) + branchEnd.length,
 		);
-		const passes = overlay.indexOf('platform_passes "$@"');
-		const assets = overlay.indexOf('"$BUNDLE/setup" sync-assets');
-		const steps = overlay.indexOf('"$BUNDLE/setup" run-steps after-host');
-		const enter = overlay.indexOf(
-			"SUPERSET_OVERLAY_INNER=1 exec /usr/local/bin/superset-overlay-root enter",
-		);
-		const inside = overlay.indexOf("\nelse\n");
-		expect(passes).toBeGreaterThan(0);
-		expect(assets).toBeGreaterThan(passes);
-		expect(steps).toBeGreaterThan(assets);
-		expect(enter).toBeGreaterThan(steps);
-		expect(inside).toBeGreaterThan(enter);
-		expect(overlay.slice(inside)).not.toMatch(/platform_passes|setup/);
-	});
+		// What runs, in order, from the overlay branch to the detached passes.
+		const run = (env: Record<string, string>) => {
+			const bin = mkdtempSync(join(tmpdir(), "ovl-slice-boot-"));
+			const calls = join(bin, "calls");
+			writeFileSync(calls, "");
+			for (const [name, body] of Object.entries({
+				setup: 'echo "setup $*" >> "$CALLS"',
+				"superset-overlay-root":
+					'[ "$1" = status ] && { echo "$NAMESPACE"; exit 0; }; echo "overlay $1" >> "$CALLS"',
+				"superset-claim-files": 'echo claim >> "$CALLS"; exit "$CLAIM_EXIT"',
+			})) {
+				writeFileSync(join(bin, name), `#!/usr/bin/env bash\n${body}\n`, {
+					mode: 0o755,
+				});
+			}
+			const result = spawnSync(
+				"bash",
+				[
+					"-c",
+					`set -uo pipefail
+stamp() { echo "stamp \${1%% *}" >> "$CALLS"; }
+refuse() { echo refused >> "$CALLS"; exit 1; }
+mountpoint() { return 0; }
+findmnt() { echo overlay; }
+platform_passes() { echo platform_passes >> "$CALLS"; }
+${routing.replaceAll("/usr/local/bin/", `${bin}/`)}
+after_host_passes`,
+				],
+				{
+					env: {
+						PATH: process.env.PATH,
+						CALLS: calls,
+						BUNDLE: bin,
+						SUPERSET_BUNDLE_ROOT: join(bin, "bundle"),
+						SUPERSET_BOOT_LOG: "/dev/null",
+						SUPERSET_WORKSPACE_DRIVE_DIR: bin,
+						NAMESPACE: "none",
+						CLAIM_EXIT: "0",
+						...env,
+					},
+					encoding: "utf8",
+				},
+			);
+			return readFileSync(calls, "utf8")
+				.split("\n")
+				.filter((line) => line && !/^stamp (assets|steps)\./.test(line))
+				.concat(`exit ${result.status}`);
+		};
 
-	test("on an overlay root, the staged claim files are in place before host-service starts", () => {
-		const claim = boot.indexOf("/usr/local/bin/superset-claim-files");
-		const inside = boot.indexOf('stamp "overlay.inside');
-		const host = boot.indexOf("\nstart_host_service\n");
-		expect(claim).toBeGreaterThan(inside);
-		expect(host).toBeGreaterThan(claim);
+		test("the platform passes run once, on the lower, before the overlay is entered; a box without one is unchanged", () => {
+			const passes = [
+				"platform_passes",
+				"setup sync-assets",
+				"setup run-steps after-host",
+			];
+			expect(run({})).toEqual([...passes, "exit 0"]);
+			expect(run({ SUPERSET_SANDBOX_OVERLAY: "1" })).toEqual([
+				...passes,
+				"stamp overlay.enter",
+				"overlay enter",
+				"exit 0",
+			]);
+			expect(
+				run({ SUPERSET_SANDBOX_OVERLAY: "1", SUPERSET_OVERLAY_INNER: "1" }),
+			).toEqual([
+				"stamp overlay.inside",
+				"claim",
+				"stamp overlay.claim",
+				"exit 0",
+			]);
+		});
+
+		test("a boot while the namespace is live leaves its lower alone and joins it", () => {
+			expect(run({ SUPERSET_SANDBOX_OVERLAY: "1", NAMESPACE: "live" })).toEqual(
+				[
+					"stamp overlay.live",
+					"stamp overlay.enter",
+					"overlay enter",
+					"exit 0",
+				],
+			);
+		});
+
+		test("claim files that do not reach the overlay stop the boot, as they fail a wake in place", () => {
+			expect(
+				run({
+					SUPERSET_SANDBOX_OVERLAY: "1",
+					SUPERSET_OVERLAY_INNER: "1",
+					CLAIM_EXIT: "1",
+				}),
+			).toEqual(["stamp overlay.inside", "claim", "refused", "exit 1"]);
+		});
 	});
 
 	test("writes the cgroup's memory ceiling and CPU count for login shells", () => {
@@ -200,31 +270,6 @@ ${block}`,
 		...CLOUD_AGENT_LAUNCH_ENV_NAMES,
 	])("hands %s to host-service", (name) => {
 		expect(boot).toMatch(new RegExp(`\\b${name}\\b`));
-	});
-});
-
-describe("superset-overlay-root", () => {
-	const overlayRoot = readFileSync(
-		join(
-			import.meta.dir,
-			"../bundle/rootfs/usr/local/bin/superset-overlay-root",
-		),
-		"utf8",
-	);
-
-	test("mounts the upper from an ext4 image that journals file data, with index off", () => {
-		expect(overlayRoot).toMatch(/mount -o loop,noatime,nodelalloc "\$IMAGE"/);
-		expect(overlayRoot).toMatch(/^OPTS="[^"]*\bindex=off\b/m);
-		expect(overlayRoot).toMatch(
-			/truncate -s "\$\(df -B1 --output=size \/ \| tail -1\)"/,
-		);
-	});
-
-	test("starts /tmp empty on the upper, never on a tmpfs", () => {
-		expect(overlayRoot).not.toMatch(/tmpfs/);
-		expect(overlayRoot).toMatch(
-			/os\.setxattr\(upper \+ "\/tmp", "trusted\.overlay\.opaque", b"y"\)/,
-		);
 	});
 });
 

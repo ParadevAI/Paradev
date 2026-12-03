@@ -974,6 +974,7 @@ const INHERITED_IDENTITY = [
 	`${SANDBOX_PATHS.workspace}/.env`,
 	CODEX_AUTH_PATH,
 	CODEX_SYSTEM_CONFIG_PATH,
+	SANDBOX_PATHS.claimStaging,
 ];
 
 /** Removes what a box wrote for the workspace it was, so a fork starts clean. */
