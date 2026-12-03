@@ -1044,10 +1044,7 @@ function imageStillPreparing(error: unknown): boolean {
 const START_HOOK_WAIT_MS = 5 * 60_000;
 const START_HOOK_POLL_MS = 5_000;
 
-/**
- * The start hook's end stamp, or why there is none. A golden snapshotted
- * mid-hook carries native builds without their marker, so forks rebuild them.
- */
+/** A golden snapshotted mid-hook has native builds without their marker, so forks rebuild them. */
 export async function waitForStartHook(
 	box: Pick<Sandbox, "runCommand">,
 	clock: WakeClock,
@@ -1065,11 +1062,7 @@ export async function waitForStartHook(
 	}
 }
 
-/**
- * Provisions a golden from an image, boots it on `claim`, waits for the
- * checkout and the start hook, runs `prepare`, strips its identity and stops it. Returns the
- * snapshot forks start from.
- */
+/** Boots a golden from an image after the start hook, runs `prepare`, strips and stops it; returns its snapshot. */
 export async function bootGolden(args: {
 	name: string;
 	environment: SandboxEnvironment;
