@@ -11,8 +11,8 @@ import { recordBootEnd } from "./sandbox-sleep";
 import { anyOf, teardownBox } from "./teardown";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
-/** Per rule and run. Every 6 hours, so 800 retires a day against a peak of 725 new workspaces. */
-export const BATCH = 200;
+/** Acts per run, all rules together: a line each, two more for a failed retire, under Vercel's 256 per request. */
+export const BATCH = 80;
 
 const at = (cutoff: Date) => sql`${cutoff.toISOString()}::timestamptz`;
 const noBootAfter = (cutoff: Date, open: boolean) =>

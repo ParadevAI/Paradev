@@ -222,23 +222,19 @@ export async function reapCloudWorkspaceRetention({
 		return { skipped: "listing incomplete", reason };
 	}
 	const counts: Record<string, { kept: number; deleted: number }> = {};
+	let budget = BATCH;
 	for (const rule of RULES) {
 		const count = { kept: 0, deleted: 0 };
 		counts[rule.name] = count;
-		const log = (v: Verdict, action: string, reason?: string) =>
+		const log = (v: Verdict, action: string, reason: string) =>
 			deps.log(
 				`[cleanup] ${JSON.stringify({ rule: rule.name, name: v.name, action, reason })}`,
 			);
-		const due: Verdict[] = [];
-		for (const v of await rule.select(ctx)) {
-			if (!v.keep) {
-				due.push(v);
-			} else {
-				count.kept++;
-				log(v, "keep", v.keep);
-			}
-		}
-		const work = due.slice(0, BATCH);
+		const selected = await rule.select(ctx);
+		const due = selected.filter((v) => !v.keep);
+		count.kept += selected.length - due.length;
+		const work = due.slice(0, budget);
+		budget -= work.length;
 		for (let i = 0; i < work.length; i += CONCURRENCY) {
 			if (clock() - now > RUN_BUDGET_MS) break;
 			await Promise.all(
@@ -249,7 +245,6 @@ export async function reapCloudWorkspaceRetention({
 							log(v, "delete", v.reason);
 						} else {
 							count.kept++;
-							log(v, "keep", "changed since it was read");
 						}
 					} catch (error) {
 						log(v, "failed", String(error).slice(0, 200));

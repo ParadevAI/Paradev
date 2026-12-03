@@ -15,6 +15,7 @@ import {
 import * as sandboxSleep from "./sandbox-sleep";
 import * as teardown from "./teardown";
 import {
+	BATCH,
 	retireWorkspace,
 	WAIT,
 	type WaitingWorkspace,
@@ -195,6 +196,21 @@ describe("the cleanup job", () => {
 		expect(done).toHaveLength(4);
 	});
 
+	test("acts on at most BATCH across all rules, with one line each and the run line", async () => {
+		const old = Array.from({ length: BATCH }, (_, i) => `ws-old${i}`);
+		const lines: string[] = [];
+		const { deps, done } = fakeDeps(
+			{
+				findPastWait: async () => old.map((_, i) => row(i)),
+				listSandboxes: async () => old.map((name) => box(name)),
+				log: (line) => lines.push(line),
+			},
+			old,
+		);
+		await run(deps);
+		expect([done.length, lines.length]).toEqual([BATCH, BATCH + 1]);
+	});
+
 	test("a delete that fails is reported and the rest go on; the next run retries it", async () => {
 		reported.length = 0;
 		const { deps, done } = fakeDeps(
@@ -262,7 +278,7 @@ describe("the cleanup job", () => {
 	});
 
 	test("drives: a drive that is not an agents drive is not this job's, however old", async () => {
-		const { deps, done, decisions } = fakeDeps({
+		const { deps, done } = fakeDeps({
 			listDrives: async () => [drive("drive-workspace-old")],
 		});
 		expect((await counts(deps)).drives).toEqual({
@@ -270,9 +286,6 @@ describe("the cleanup job", () => {
 			deleted: 0,
 		});
 		expect(done).toEqual([]);
-		expect(
-			decisions().find((d) => d.name === "drive-workspace-old")?.reason,
-		).toBe("not a drive this job owns");
 	});
 
 	const agentsKeeps = async (
@@ -280,39 +293,30 @@ describe("the cleanup job", () => {
 		more: Partial<RetentionDeps> = {},
 		createdAt?: number,
 	) => {
-		const { deps, done, decisions } = fakeDeps({
+		const { deps, done } = fakeDeps({
 			listDrives: async () => [drive(name, createdAt)],
 			...more,
 		});
-		await run(deps);
+		expect((await counts(deps)).drives).toEqual({ kept: 1, deleted: 0 });
 		expect(done).toEqual([]);
-		return decisions().find((d) => d.name === name)?.reason;
 	};
 
 	test("agents drive: the current release's is kept", async () => {
-		expect(await agentsKeeps(agentsDrive(CURRENT))).toBe(
-			"the current release's",
-		);
+		await agentsKeeps(agentsDrive(CURRENT));
 	});
 
 	test("agents drive: the previous release's is kept while the current one is under 48 h old", async () => {
-		expect(await agentsKeeps(agentsDrive(PREVIOUS))).toBe(
-			"the previous release's, kept 48 h after the current one",
-		);
+		await agentsKeeps(agentsDrive(PREVIOUS));
 	});
 
 	test("agents drive: one under 48 h old is kept", async () => {
-		expect(
-			await agentsKeeps("agent-tools-sfo1-aaaaaaaaaaaa", {}, NOW - 1.5 * DAY),
-		).toBe("made less than 48 h ago");
+		await agentsKeeps("agent-tools-sfo1-aaaaaaaaaaaa", {}, NOW - 1.5 * DAY);
 	});
 
 	test("agents drive: with no release recorded, none is deleted", async () => {
-		expect(
-			await agentsKeeps("agent-tools-sfo1-aaaaaaaaaaaa", {
-				recentReleases: async () => [],
-			}),
-		).toBe("no current release recorded");
+		await agentsKeeps("agent-tools-sfo1-aaaaaaaaaaaa", {
+			recentReleases: async () => [],
+		});
 	});
 
 	test("agents drive: an older release's goes, and the previous release's once the current one is 48 h old", async () => {
