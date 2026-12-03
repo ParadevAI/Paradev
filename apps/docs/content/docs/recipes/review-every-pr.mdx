@@ -34,7 +34,7 @@ Last of all, whatever happened, run `paradev workspaces sleep "$SUPERSET_WORKSPA
 ```
 
 6. Open a pull request. The check shows as in progress once the run has started, and the review follows a few minutes later.
-7. To gate merging, make `Paradev Review` a required check in the repository's branch protection.
+7. To gate merging, make `Paradev Review` a required check in the repository's branch protection. Pull requests from forks never get the check, because GitHub triggers skip them: if the repository takes outside contributions, leave the check optional, or have a maintainer bypass it after asking an agent to review the pull request.
 
 ## Teach It Your Rules
 

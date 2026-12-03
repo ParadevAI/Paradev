@@ -771,7 +771,15 @@ function post(flags) {
 		return EXIT.ok;
 	}
 
-	if (comments.length > 0) {
+	// A review takes only comments on lines. A finding moved to its file goes
+	// through the single-comment endpoint, which is the one that accepts it.
+	const onLines = [];
+	const onFiles = [];
+	comments.forEach((comment, index) => {
+		const entry = { comment, finding: fresh[index] };
+		(comment.subject_type === "file" ? onFiles : onLines).push(entry);
+	});
+	if (onLines.length > 0) {
 		const created = send(
 			"POST",
 			`repos/${target.repo}/pulls/${target.number}/reviews`,
@@ -779,16 +787,29 @@ function post(flags) {
 				commit_id: sha,
 				event: "COMMENT",
 				body: "",
-				comments,
+				comments: onLines.map((entry) => entry.comment),
 			},
 		);
 		const posted = apiAll(
 			`repos/${target.repo}/pulls/${target.number}/reviews/${created.id}/comments?per_page=100`,
 		);
 		// GitHub returns a review's comments in the order they were sent.
-		fresh.forEach((finding, index) => {
-			finding.url = posted[index]?.html_url;
+		onLines.forEach((entry, index) => {
+			entry.finding.url = posted[index]?.html_url;
 		});
+	}
+	for (const { comment, finding } of onFiles) {
+		try {
+			finding.url = send(
+				"POST",
+				`repos/${target.repo}/pulls/${target.number}/comments`,
+				{ commit_id: sha, ...comment },
+			).html_url;
+		} catch {
+			// Not a file GitHub will take a comment on: the summary still lists it.
+			moved.splice(moved.indexOf(finding.title), 1);
+			unanchored.push(finding.title);
+		}
 	}
 
 	for (const threadId of review.resolved ?? []) {
