@@ -16888,6 +16888,9 @@ msgstr "Перезапустіть запущених агентів, щоб п�
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Доступ через релей увімкнено, підключення до релея…"
 
+msgid "Release"
+msgstr "Реліз"
+
 msgid "Release control"
 msgstr "Віддати керування"
 

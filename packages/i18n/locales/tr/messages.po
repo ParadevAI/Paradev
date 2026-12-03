@@ -16894,6 +16894,9 @@ msgstr "Değiştirmek için çalışan ajanları yeniden başlatın."
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Röle erişimi etkinleştirildi, röleye bağlanılıyor…"
 
+msgid "Release"
+msgstr "Sürüm"
+
 msgid "Release control"
 msgstr "Kontrolü bırak"
 

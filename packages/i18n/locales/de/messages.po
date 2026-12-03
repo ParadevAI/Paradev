@@ -16894,6 +16894,9 @@ msgstr "Starte laufende Agenten neu, um sie umzustellen."
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Relay-Zugriff aktiviert, Verbindung zum Relay wird hergestellt…"
 
+msgid "Release"
+msgstr "Release"
+
 msgid "Release control"
 msgstr "Steuerung freigeben"
 
