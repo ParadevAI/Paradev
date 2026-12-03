@@ -73,8 +73,9 @@ configs, and set the sync commit to the commit that holds the change.
   check.
 - The holder of a drive that `provisionOnDrive` stops: a box no row names any more (an old box
   still flushing, or one that crashed). It writes no status.
-- A crashed box that still reads `running`. Vercel reports it running and every command on it
-  hangs for minutes, so the model's `Crash` (the box stops) is not that case.
+- A crashed box that still reads `running` until something stops it. On a row with a drive,
+  `wakeSandbox` tells it from a booting box by a command probe and throws `SandboxCrashedError`;
+  `wake.ts` stops it and then moves the row. That is the model's `Crash` followed by `WakeMove`.
 - The legacy output mapper (`client-status.ts`), which renames statuses on the way out to old
   clients and writes nothing.
 - Unarchive inside the grace period.

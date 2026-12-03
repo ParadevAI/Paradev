@@ -764,6 +764,29 @@ export async function topUpSandboxSession(
 		: null;
 }
 
+/**
+ * A crashed box still reads running, and every command on it hangs for
+ * minutes before a 500. A booting one answers at once.
+ */
+async function answersCommands(
+	sandbox: Sandbox,
+	signal: AbortSignal,
+): Promise<boolean> {
+	try {
+		await sandbox.runCommand({ cmd: "true", signal });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+export class SandboxCrashedError extends Error {
+	constructor(readonly providerSandboxId: string) {
+		super(`Sandbox ${providerSandboxId} reads running but answers no command`);
+		this.name = "SandboxCrashedError";
+	}
+}
+
 /** Whether host-service is already serving, so a wake can skip the boot. */
 async function hostServiceAnswers(
 	hostTarget: string,
@@ -909,6 +932,19 @@ export async function wakeSandbox(args: {
 					probeSignal(startedAt + WAKE_READY_DEADLINE_MS, clock),
 				),
 			));
+		if (
+			wasRunning &&
+			!serving &&
+			args.claim.workspaceDrive &&
+			!(await providerStep("check commands", () =>
+				answersCommands(
+					sandbox,
+					probeSignal(startedAt + WAKE_READY_DEADLINE_MS, clock),
+				),
+			))
+		) {
+			throw new SandboxCrashedError(args.providerSandboxId);
+		}
 		await Sentry.startSpan(
 			{ name: "apply claim", op: "sandbox.provider" },
 			() =>

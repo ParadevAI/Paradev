@@ -446,7 +446,7 @@ describe("markSandboxUnavailable", () => {
 describe("a drive-layout wake", () => {
 	const calls: string[] = [];
 	let onlyIfRunning: boolean | undefined;
-	let box: "running" | "stopped" | "gone" = "stopped";
+	let box: "running" | "stopped" | "gone" | "crashed" = "stopped";
 	let moveWins = true;
 	let moveWhere = { sql: "", params: [] as unknown[] };
 	stub(sandbox, {
@@ -458,6 +458,7 @@ describe("a drive-layout wake", () => {
 		wakeSandbox: async (args: { onlyIfRunning?: boolean }) => {
 			onlyIfRunning = args.onlyIfRunning;
 			if (box === "gone") throw new sandbox.SandboxUnavailableError("ws-box");
+			if (box === "crashed") throw new sandbox.SandboxCrashedError("ws-box");
 			if (box === "stopped") return null;
 			calls.push("boot ws-box again");
 			return {
@@ -549,6 +550,20 @@ describe("a drive-layout wake", () => {
 		box = "running";
 		await wakeCloudWorkspace({ ...ROW, status: "awake" });
 		expect(calls).toEqual(["boot ws-box again"]);
+	});
+
+	test("a box that crashed is stopped first, then replaced like a stopped one", async () => {
+		box = "crashed";
+		await wakeCloudWorkspace({ ...ROW, status: "awake" });
+		expect(calls).toEqual([
+			"stop ws-box",
+			"settle",
+			"move",
+			"authorize",
+			"create a new box",
+			"delete ws-box",
+			"write sandboxUrl,bootAgentCredentialDigest",
+		]);
 	});
 
 	test("a box that is gone is made again by the row's own name, so a wake that failed after the move is retried", async () => {

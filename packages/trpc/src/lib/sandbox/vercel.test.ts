@@ -28,6 +28,7 @@ import {
 	provisionOnDrive,
 	provisionSandbox,
 	type SandboxClaim,
+	SandboxCrashedError,
 	SandboxNotReadyError,
 	SandboxUnavailableError,
 	SESSION_TIMEOUT_MS,
@@ -765,6 +766,74 @@ describe("wakeSandbox", () => {
 		});
 		expect(woken).toBeNull();
 		expect(calls).toEqual([]);
+	});
+});
+
+describe("a running drive-layout box whose host does not answer", () => {
+	let commandsWork = true;
+	const calls: string[] = [];
+	stub(Sandbox, {
+		get: async () => ({
+			status: "running",
+			expiresAt: new Date(Date.now() + 3_600_000),
+			domain: () => "https://box.test",
+			currentSession: () => ({ vcpus: 4, sessionId: "sess_1" }),
+			update: async () => {},
+			extendTimeout: async () => {},
+			stop: async () => {
+				calls.push("stop");
+			},
+			writeFiles: async () => {
+				calls.push("writeFiles");
+			},
+			runCommand: async (params: { cmd: string }) => {
+				calls.push(`run ${params.cmd}`);
+				if (!commandsWork)
+					throw new APIError(new Response(null, { status: 500 }));
+				if (params.cmd !== "true") throw new Error("stop after the boot");
+			},
+		}),
+	});
+	stub(globalThis, {
+		fetch: async () => {
+			throw new Error("not serving");
+		},
+	});
+	const wake = () =>
+		wakeSandbox({
+			providerSandboxId: "ws-box",
+			claim: {
+				vcpus: 4,
+				identity: {
+					SUPERSET_SANDBOX_CONTRACT: "1",
+					SUPERSET_API_URL: "https://api.test",
+					SUPERSET_SANDBOX_WORKSPACE_ID: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+					SUPERSET_SANDBOX_ORGANIZATION_ID:
+						"1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+					SUPERSET_SANDBOX_REPOSITORIES: "[]",
+					SUPERSET_SANDBOX_IMAGE_TAG: "image",
+					SUPERSET_SANDBOX_PROVIDER: "vercel",
+					SUPERSET_BUNDLE_SHA: "a".repeat(64),
+				},
+				networkPolicy: {},
+				workspaceDrive: "drive-ws",
+			} as never,
+			onlyIfRunning: true,
+		});
+
+	test("one that answers commands is booting: the boot runs again and nothing stops it", async () => {
+		commandsWork = true;
+		calls.length = 0;
+		await expect(wake()).rejects.toThrow("stop after the boot");
+		expect(calls).toContain("run sudo");
+		expect(calls).not.toContain("stop");
+	});
+
+	test("one that answers no command has crashed: the wake says so before it writes anything", async () => {
+		commandsWork = false;
+		calls.length = 0;
+		await expect(wake()).rejects.toBeInstanceOf(SandboxCrashedError);
+		expect(calls).toEqual(["run true"]);
 	});
 });
 

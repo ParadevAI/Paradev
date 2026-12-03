@@ -78,6 +78,7 @@ export {
 	provisionSandbox,
 	pushManagedEnv,
 	type SandboxClaim,
+	SandboxCrashedError,
 	type SandboxEnvironment,
 	SandboxNotReadyError,
 	SandboxUnavailableError,

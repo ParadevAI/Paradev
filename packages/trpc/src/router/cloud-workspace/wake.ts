@@ -22,6 +22,7 @@ import {
 	deleteSandbox,
 	describeSandbox,
 	provisionOnDrive,
+	SandboxCrashedError,
 	SandboxUnavailableError,
 	scheduleRulesRefresh,
 	stopAndSnapshot,
@@ -144,10 +145,13 @@ async function wake(
 				resumed = resumedSession;
 				await authorize(box);
 			},
-		}).catch((error) => {
-			if (!workspaceDrive || !(error instanceof SandboxUnavailableError)) {
-				throw error;
+		}).catch(async (error) => {
+			if (!workspaceDrive) throw error;
+			if (error instanceof SandboxCrashedError && !adoptSignIns) {
+				await stopSandbox(row.providerSandboxId);
+				return null;
 			}
+			if (!(error instanceof SandboxUnavailableError)) throw error;
 			boxGone = true;
 			return null;
 		});
