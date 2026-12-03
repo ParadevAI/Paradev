@@ -183,6 +183,7 @@ describe("superset-overlay-root", () => {
 	test("mounts the upper from an ext4 image that journals file data, with index off", () => {
 		expect(overlayRoot).toMatch(/mount -o loop,noatime,nodelalloc "\$IMAGE"/);
 		expect(overlayRoot).toMatch(/^OPTS="[^"]*\bindex=off\b/m);
+		expect(overlayRoot).toMatch(/truncate -s "\$\(df -B1 --output=size \/ \| tail -1\)"/);
 	});
 
 	test("starts /tmp empty on the upper, never on a tmpfs", () => {

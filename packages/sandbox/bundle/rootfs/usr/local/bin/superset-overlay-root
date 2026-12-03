@@ -31,13 +31,12 @@ holder() {
 }
 
 # The upper's own filesystem, so that its journal covers file data: a rename
-# over a file must not survive a crash with an empty file under it.
+# over a file must not survive a crash with an empty file under it. It is as
+# large as the box's own root disk, so a user sees the size they see today.
 mount_upper_fs() {
 	mountpoint -q "$UPPER_FS" && return 0
 	if [ ! -f "$IMAGE" ]; then
-		local avail
-		avail="$(df -B1 --output=avail "$DRIVE" | tail -1)"
-		truncate -s "$((avail / 100 * 95))" "${IMAGE}.new"
+		truncate -s "$(df -B1 --output=size / | tail -1)" "${IMAGE}.new"
 		mkfs.ext4 -q -F -m 0 "${IMAGE}.new"
 		mv -T "${IMAGE}.new" "$IMAGE"
 	fi
