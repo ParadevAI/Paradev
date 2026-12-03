@@ -88,7 +88,6 @@ let deleteFails: Set<string>;
 let deleteRefused: boolean;
 let goldensDeleted: string[];
 let overlayRoot: boolean;
-let sealFinds: string;
 let templates: Array<{ id: string; templateDrive: string }>;
 let drivesDeleted: string[];
 
@@ -159,7 +158,7 @@ stub(vercel, {
 	},
 	sealTemplate: async () => {
 		calls.push("seal");
-		return sealFinds;
+		failOnce("seal");
 	},
 	waitForDriveDetached: async () => {
 		if (stoppedAt !== null && now - stoppedAt < STOP_MS) {
@@ -208,14 +207,12 @@ stub(store, {
 		goldensDeleted.push(id);
 	},
 	claimBuildTemplate: async (_id: string, templateDrive: string) => {
-		build = { ...build, templateDrive: build.templateDrive ?? templateDrive };
-		return build.templateDrive;
+		build = { ...build, templateDrive };
 	},
 	succeedTemplateBuild: async () => {
-		if (build.status !== "running") return false;
+		if (build.status !== "running") return;
 		calls.push("publish");
 		build = { ...build, status: "succeeded" };
-		return true;
 	},
 	undeletedTemplates: async () => templates,
 	markTemplateDeleted: async () => {
@@ -302,7 +299,6 @@ beforeEach(() => {
 	deleteRefused = false;
 	goldensDeleted = [];
 	overlayRoot = false;
-	sealFinds = "";
 	templates = [];
 	drivesDeleted = [];
 });
@@ -447,7 +443,6 @@ describe("environmentBuildWorkflow", () => {
 				"seal",
 				"stop",
 				"publish",
-				`delete:${BOX}`,
 			]);
 			expect(now - (stoppedAt ?? now)).toBeGreaterThanOrEqual(STOP_MS);
 			expect(build).toMatchObject({
@@ -458,10 +453,9 @@ describe("environmentBuildWorkflow", () => {
 			expect(drivesDeleted).toEqual(["tpl-t1"]);
 		});
 
-		test("a sign-in left on the template fails the build and deletes the drive", async () => {
-			sealFinds = "/mnt/superset-drive/home/.codex/auth.json";
+		test("a seal that keeps failing fails the build and deletes the drive", async () => {
+			failNext = { seal: MAX_ATTEMPTS };
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("failed");
-			expect(build.error).toContain(".codex/auth.json");
 			expect(calls).not.toContain("publish");
 			expect(drivesDeleted).toEqual([TEMPLATE]);
 			expect(build.templateDeletedAt).not.toBeNull();

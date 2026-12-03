@@ -1219,7 +1219,7 @@ export async function stopBuildBox(name: string): Promise<void> {
 	await sandbox.stop();
 }
 
-async function runAsRoot(name: string, script: string): Promise<string> {
+async function runAsRoot(name: string, script: string): Promise<void> {
 	const sandbox = await Sandbox.get({ ...credentials(), name, resume: false });
 	const run = await sandbox.runCommand({
 		cmd: "bash",
@@ -1231,16 +1231,14 @@ async function runAsRoot(name: string, script: string): Promise<string> {
 			`${name} exited ${run.exitCode}: ${(await run.stderr()).slice(-500)}`,
 		);
 	}
-	return run.stdout();
 }
 
 export async function enterTemplateLayout(name: string): Promise<void> {
 	await runAsRoot(name, TEMPLATE_LAYOUT_SCRIPT);
 }
 
-/** The sign-ins and keys left on the template drive, one per line; empty when it is clean. */
-export async function sealTemplate(name: string): Promise<string> {
-	return (await runAsRoot(name, SEAL_TEMPLATE_SCRIPT)).trim();
+export async function sealTemplate(name: string): Promise<void> {
+	await runAsRoot(name, SEAL_TEMPLATE_SCRIPT);
 }
 
 /** True once forks of the box start from the snapshot its stop took. */

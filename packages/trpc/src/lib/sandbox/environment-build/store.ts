@@ -302,11 +302,10 @@ export async function markBuildFresh(buildId: string): Promise<boolean> {
 	return rows.length > 0;
 }
 
-/** Records the build's template drive once; the first writer wins, so a retry keeps the name. */
 export async function claimBuildTemplate(
 	buildId: string,
 	templateDrive: string,
-): Promise<string | null> {
+): Promise<void> {
 	await db
 		.update(environmentBuilds)
 		.set({ templateDrive })
@@ -314,15 +313,12 @@ export async function claimBuildTemplate(
 			and(
 				eq(environmentBuilds.id, buildId),
 				eq(environmentBuilds.status, "running"),
-				isNull(environmentBuilds.templateDrive),
 			),
 		);
-	return (await loadBuild(buildId))?.build.templateDrive ?? null;
 }
 
-/** False when the build is no longer running. */
-export async function succeedTemplateBuild(buildId: string): Promise<boolean> {
-	const rows = await db
+export async function succeedTemplateBuild(buildId: string): Promise<void> {
+	await db
 		.update(environmentBuilds)
 		.set({ status: "succeeded", finishedAt: new Date() })
 		.where(
@@ -330,9 +326,7 @@ export async function succeedTemplateBuild(buildId: string): Promise<boolean> {
 				eq(environmentBuilds.id, buildId),
 				eq(environmentBuilds.status, "running"),
 			),
-		)
-		.returning({ id: environmentBuilds.id });
-	return rows.length > 0;
+		);
 }
 
 /** Template drives of succeeded builds not deleted yet, newest first. */

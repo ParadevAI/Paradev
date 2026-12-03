@@ -26,11 +26,14 @@ END
 
 /**
  * Ends every process in the overlay, so the upper is still; drops from the
- * upper and home what a build leaves behind; unmounts the upper. Prints each
- * sign-in or key a workspace would inherit, one per line.
+ * upper what a build leaves behind, host keys included, and unmounts it.
+ * `stopBuildBox` then scrubs home and the checkout through the binds, as for
+ * a golden.
  */
 export const SEAL_TEMPLATE_SCRIPT = `set -euo pipefail
 . ${SANDBOX_PATHS.contract}
+upper_fs=/var/lib/superset-overlay/upper
+mountpoint -q "$upper_fs" || { echo "the upper is not mounted: a seal already ran, so there is nothing left to strip" >&2; exit 1; }
 if ns="$("$SUPERSET_OVERLAY_ROOT_COMMAND" run readlink /proc/self/ns/mnt 2>/dev/null)"; then
 	for _ in $(seq 1 100); do
 		pids="$(for p in /proc/[0-9]*; do [ "$(readlink "$p/ns/mnt" 2>/dev/null)" = "$ns" ] && echo "\${p#/proc/}"; done || true)"
@@ -40,23 +43,7 @@ if ns="$("$SUPERSET_OVERLAY_ROOT_COMMAND" run readlink /proc/self/ns/mnt 2>/dev/
 	done
 	[ -z "$pids" ] || { echo "still in the overlay: $pids" >&2; exit 1; }
 fi
-upper="$SUPERSET_OVERLAY_UPPER_FS/upper" home="$SUPERSET_DRIVE_HOME_DIR"
-rm -rf "$upper"/var/cache/apt "$upper"/var/lib/apt/lists "$upper"/var/log "$upper"/root \\
-	"$home"/.bash_history "$home"/.npm/_cacache "$home"/.bun/install/cache "$home"/.cache/pip "$home"/.cache/yarn
-for f in "$home"/.codex/auth.json "$home"/.claude/.credentials.json "$home"/.config/gh/hosts.yml \\
-	"$home"/.git-credentials "$upper"/etc/ssh/ssh_host_*; do
-	[ ! -e "$f" ] || echo "$f"
-done
-for f in "$home"/.ssh "$home"/.npmrc; do
-	[ ! -e "$f" ] || grep -rlIE 'PRIVATE KEY|_(auth|authToken|password)[[:space:]]*=[[:space:]]*[^$[:space:]]' "$f" || [ $? -eq 1 ]
-done
-configs="$(mktemp)"
-for f in "$home"/.gitconfig "$home"/.config/git/config "$upper"/etc/gitconfig; do
-	[ ! -f "$f" ] || printf '%s\\0' "$f"
-done > "$configs"
-find "$SUPERSET_DRIVE_WORKSPACE_DIR" -maxdepth 4 -path '*/.git/config' -type f -print0 >> "$configs"
-while IFS= read -r -d '' f; do
-	git config -f "$f" --get-regexp '^(credential\\..*|http\\..*extraheader)$' > /dev/null && echo "$f" || [ $? -eq 1 ]
-done < "$configs"
-mountpoint -q "$SUPERSET_OVERLAY_UPPER_FS" && umount "$SUPERSET_OVERLAY_UPPER_FS"
+rm -rf "$upper_fs"/upper/var/cache/apt "$upper_fs"/upper/var/lib/apt/lists "$upper_fs"/upper/var/log \\
+	"$upper_fs"/upper/root "$upper_fs"/upper/etc/ssh/ssh_host_*
+umount "$upper_fs"
 sync`;

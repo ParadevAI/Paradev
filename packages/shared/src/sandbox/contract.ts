@@ -58,8 +58,6 @@ export const SANDBOX_PATHS = {
 	driveDocker: "/mnt/superset-drive/docker",
 	/** On an overlay root, the directories of the box's own disk shared read-only into the overlay. */
 	overlayShared: ["/etc/superset", "/etc/codex"],
-	/** The upper's own filesystem, loop-mounted from `upper.img` on the drive. */
-	overlayUpperFs: "/var/lib/superset-overlay/upper",
 	overlayRootCommand: "/usr/local/bin/superset-overlay-root",
 } as const;
 
@@ -303,7 +301,6 @@ export function renderContractShell(): string {
 		SUPERSET_DOCKER_DIR: SANDBOX_PATHS.docker,
 		SUPERSET_OVERLAY_SHARED_DIRS: SANDBOX_PATHS.overlayShared.join(" "),
 		SUPERSET_OVERLAY_ROOT_COMMAND: SANDBOX_PATHS.overlayRootCommand,
-		SUPERSET_OVERLAY_UPPER_FS: SANDBOX_PATHS.overlayUpperFs,
 		SUPERSET_HOST_SERVICE_PORT: SANDBOX_PORTS.hostService,
 		SUPERSET_DESKTOP_PORT: SANDBOX_PORTS.desktop,
 		SUPERSET_VNC_PORT: SANDBOX_PORTS.vnc,

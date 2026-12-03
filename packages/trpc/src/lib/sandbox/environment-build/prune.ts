@@ -31,7 +31,7 @@ export async function pruneGoldens(environment: {
 	}
 }
 
-/** Deletes the template drives past the newest `KEPT_GOLDENS`; a fork does not need its template. */
+/** Deletes the template drives past the newest `KEPT_GOLDENS`. */
 export async function pruneTemplates(environmentId: string): Promise<void> {
 	const stale = (await undeletedTemplates(environmentId)).slice(KEPT_GOLDENS);
 	for (const template of stale) {

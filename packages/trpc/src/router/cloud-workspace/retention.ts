@@ -35,8 +35,6 @@ export const LEFTOVER_AGE_MS = 7 * DAY_MS;
  * records), and so is the previous release's until the current one is this old.
  */
 const AGENTS_DRIVE_KEEP_MS = 2 * DAY_MS;
-/** A build names its template drive within a minute of making it. */
-const TEMPLATE_LEFTOVER_AGE_MS = 60 * 60 * 1000;
 
 /** A few boxes running now: a listing without them is not the whole project. */
 async function boxesRunningNow(now: number): Promise<string[]> {
@@ -101,6 +99,11 @@ const defaultRetentionDeps = {
 };
 export type RetentionDeps = typeof defaultRetentionDeps;
 
+/** A workspace's drive, or a build's template: the database says whether it is still wanted. */
+const rowOwned = (name: string) =>
+	SANDBOX_WORKSPACE_DRIVE_PATTERN.test(name) ||
+	SANDBOX_TEMPLATE_DRIVE_PATTERN.test(name);
+
 type Drive = Awaited<ReturnType<RetentionDeps["listDrives"]>>[number];
 type Verdict = { item: RetentionItem; keep?: string };
 
@@ -115,43 +118,30 @@ async function driveVerdicts(
 	const previousKept =
 		current && now - current.releasedAt.getTime() < AGENTS_DRIVE_KEEP_MS;
 	const named = await deps.namedDrives(
-		drives
-			.map((drive) => drive.name)
-			.filter(
-				(name) =>
-					SANDBOX_WORKSPACE_DRIVE_PATTERN.test(name) ||
-					SANDBOX_TEMPLATE_DRIVE_PATTERN.test(name),
-			),
+		drives.map((drive) => drive.name).filter(rowOwned),
 	);
 	return drives.map((drive) => {
 		const agents = SANDBOX_AGENT_TOOLS_DRIVE_PATTERN.test(drive.name);
-		const template = SANDBOX_TEMPLATE_DRIVE_PATTERN.test(drive.name);
 		const age = now - drive.createdAt;
 		const keep = drive.currentSandboxName
 			? "a box holds it"
-			: SANDBOX_WORKSPACE_DRIVE_PATTERN.test(drive.name)
+			: rowOwned(drive.name)
 				? named.has(drive.name)
-					? "a workspace row names it"
+					? "a workspace row or build names it"
 					: age < LEFTOVER_AGE_MS
 						? "made less than 7 days ago"
 						: undefined
-				: template
-					? named.has(drive.name)
-						? "a build names it"
-						: age < TEMPLATE_LEFTOVER_AGE_MS
-							? "made less than 1 h ago"
-							: undefined
-					: !agents
-						? "not a drive this job owns"
-						: !current
-							? "no current release recorded"
-							: of(current, drive.name)
-								? "the current release's"
-								: previousKept && previous && of(previous, drive.name)
-									? "the previous release's, kept 48 h after the current one"
-									: age < AGENTS_DRIVE_KEEP_MS
-										? "made less than 48 h ago"
-										: undefined;
+				: !agents
+					? "not a drive this job owns"
+					: !current
+						? "no current release recorded"
+						: of(current, drive.name)
+							? "the current release's"
+							: previousKept && previous && of(previous, drive.name)
+								? "the previous release's, kept 48 h after the current one"
+								: age < AGENTS_DRIVE_KEEP_MS
+									? "made less than 48 h ago"
+									: undefined;
 		return {
 			keep,
 			item: {
@@ -160,9 +150,7 @@ async function driveVerdicts(
 				createdAt: drive.createdAt,
 				reason: agents
 					? "not the current release's, nor the previous one's within 48 h"
-					: template
-						? "no build names it, made more than 1 h ago"
-						: "no workspace row names it, made more than 7 days ago",
+					: "no workspace row or build names it, made more than 7 days ago",
 			},
 		};
 	});
