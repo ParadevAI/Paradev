@@ -174,16 +174,34 @@ export type RetentionRun =
  * first and deletes nothing if it cannot; each rule then keeps or acts on
  * what it selects. A delete that fails is tried again on the next run.
  */
+/** Every dependency that writes a row or deletes in Vercel; a dry run replaces each one. */
+export const MUTATING_DEPS = [
+	"retireWorkspace",
+	"teardownBox",
+	"deleteDrive",
+] as const satisfies readonly (keyof RetentionDeps)[];
+
 export async function reapCloudWorkspaceRetention({
 	now = Date.now(),
-	deps = defaultRetentionDeps,
+	deps: given = defaultRetentionDeps,
 	clock = Date.now,
+	dryRun = false,
 }: {
 	now?: number;
 	deps?: RetentionDeps;
 	clock?: () => number;
+	/** Reads everything, writes and deletes nothing, logs "would delete". */
+	dryRun?: boolean;
 } = {}): Promise<RetentionRun> {
-	if (!sandboxDeletesAllowed("anything: the cleanup job")) {
+	const deps: RetentionDeps = dryRun
+		? {
+				...given,
+				retireWorkspace: async () => true,
+				teardownBox: async () => true,
+				deleteDrive: async () => {},
+			}
+		: given;
+	if (!dryRun && !sandboxDeletesAllowed("anything: the cleanup job")) {
 		return { skipped: "not production" };
 	}
 	const startedAt = clock();
@@ -237,7 +255,7 @@ export async function reapCloudWorkspaceRetention({
 					try {
 						if (await v.act?.()) {
 							count.deleted++;
-							log(v, "delete", v.reason);
+							log(v, dryRun ? "would delete" : "delete", v.reason);
 						} else {
 							count.kept++;
 							log(v, "keep", "changed since it was read");

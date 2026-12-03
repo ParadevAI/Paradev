@@ -8,6 +8,7 @@ import * as meter from "./meter";
 import * as reap from "./reap";
 import {
 	LEFTOVER_AGE_MS,
+	MUTATING_DEPS,
 	type RetentionDeps,
 	RUN_BUDGET_MS,
 	reapCloudWorkspaceRetention,
@@ -107,6 +108,42 @@ stub(Sentry, {
 });
 
 describe("the cleanup job", () => {
+	test("a dry run reads everything, reaches no write or delete, and logs what it would delete", async () => {
+		const reached = () => {
+			throw new Error("a dry run reached a write or a delete");
+		};
+		const { deps, decisions } = fakeDeps(
+			{
+				listSandboxes: async () => [box("ws-orphan")],
+				findPastWait: async () => [row(1)],
+				listDrives: async () => [drive("agent-tools-sfo1-aaaaaaaaaaaa")],
+			},
+			["ws-orphan"],
+		);
+		const trapped = {
+			...deps,
+			...Object.fromEntries(MUTATING_DEPS.map((key) => [key, reached])),
+		} as RetentionDeps;
+		process.env.VERCEL_ENV = "preview";
+		try {
+			const result = await reapCloudWorkspaceRetention({
+				now: NOW,
+				deps: trapped,
+				dryRun: true,
+			});
+			expect(result).toMatchObject({
+				counts: {
+					"rule1 workspaces": { deleted: 1 },
+					"rule3 boxes": { deleted: 1 },
+					"rule3 drives": { deleted: 1 },
+				},
+			});
+		} finally {
+			process.env.VERCEL_ENV = "production";
+		}
+		expect(decisions().some((d) => d.action === "delete")).toBe(false);
+	});
+
 	test("runs only in production", async () => {
 		const { deps, done } = fakeDeps({ findPastWait: async () => [row(1)] });
 		process.env.VERCEL_ENV = "preview";
