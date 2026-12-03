@@ -182,7 +182,7 @@ export type EnvironmentBuildStatus =
 	(typeof environmentBuildStatusValues)[number];
 
 /** `promote` records a golden saved from a workspace that a build replaced, so retention can delete it. */
-/** `release` is the sandbox release's build of an environment image and its golden. */
+/** `release` was the sandbox release's build of an environment image; nothing writes it now. */
 export const environmentBuildTriggerValues = [
 	"manual",
 	"daily",

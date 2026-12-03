@@ -2,16 +2,13 @@ import { deleteSandbox } from "../vercel";
 import { goldensToDelete } from "./policy";
 import { markGoldenDeleted, undeletedGoldens } from "./store";
 
-/**
- * Deletes the goldens the environment no longer keeps. `sourceRef` is the
- * active golden of the pool: the environment's own, or the newest from its image.
- */
-export async function pruneGoldens(
-	environment: { id: string; sourceRef: string },
-	fromImage = false,
-): Promise<void> {
+/** Deletes the goldens the environment no longer keeps for restore. */
+export async function pruneGoldens(environment: {
+	id: string;
+	sourceRef: string;
+}): Promise<void> {
 	const stale = goldensToDelete(
-		await undeletedGoldens(environment.id, fromImage),
+		await undeletedGoldens(environment.id),
 		environment.sourceRef,
 	);
 	for (const golden of stale) {

@@ -164,7 +164,6 @@ ${block}`,
 				setup: 'echo "setup $*" >> "$CALLS"',
 				overlay:
 					'[ "$1" = status ] && { echo "$NAMESPACE"; exit 0; }; echo "overlay $1" >> "$CALLS"',
-				claim: 'echo claim >> "$CALLS"; exit "$CLAIM_EXIT"',
 			})) {
 				writeFileSync(join(bin, name), `#!/usr/bin/env bash\n${body}\n`, {
 					mode: 0o755,
@@ -192,9 +191,7 @@ after_host_passes`,
 						SUPERSET_BOOT_LOG: "/dev/null",
 						SUPERSET_WORKSPACE_DRIVE_DIR: bin,
 						SUPERSET_OVERLAY_ROOT_COMMAND: join(bin, "overlay"),
-						SUPERSET_CLAIM_FILES_COMMAND: join(bin, "claim"),
 						NAMESPACE: "none",
-						CLAIM_EXIT: "0",
 						...env,
 					},
 					encoding: "utf8",
@@ -223,12 +220,7 @@ after_host_passes`,
 			]);
 			expect(
 				run({ SUPERSET_SANDBOX_OVERLAY: "1", SUPERSET_OVERLAY_INNER: "1" }),
-			).toEqual([
-				"stamp overlay.inside",
-				"claim",
-				"stamp overlay.claim",
-				...afterHost,
-			]);
+			).toEqual(["stamp overlay.inside", ...afterHost]);
 		});
 
 		test("a boot while the namespace is live leaves its lower alone and joins it", () => {
@@ -240,21 +232,6 @@ after_host_passes`,
 					"exit 0",
 				],
 			);
-		});
-
-		test("claim files that do not reach the overlay are stamped as failed and the boot goes on", () => {
-			expect(
-				run({
-					SUPERSET_SANDBOX_OVERLAY: "1",
-					SUPERSET_OVERLAY_INNER: "1",
-					CLAIM_EXIT: "1",
-				}),
-			).toEqual([
-				"stamp overlay.inside",
-				"claim",
-				"stamp overlay.claim.failed",
-				...afterHost,
-			]);
 		});
 	});
 
@@ -290,7 +267,7 @@ after_host_passes`,
 
 	test("contract.sh sets every SUPERSET_ variable the overlay scripts read under set -u", () => {
 		const contract = renderContractShell();
-		for (const script of ["superset-overlay-root", "superset-claim-files"]) {
+		for (const script of ["superset-overlay-root"]) {
 			const text = readFileSync(
 				join(import.meta.dir, `../bundle/rootfs/usr/local/bin/${script}`),
 				"utf8",

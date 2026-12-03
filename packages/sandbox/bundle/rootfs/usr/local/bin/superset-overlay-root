@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# The root of an overlay workspace: the box's own disk (the golden) is the
-# read-only lower, and the upper lives in an ext4 image on the workspace drive.
-# A wake restores the disk from the golden, so only the upper keeps the user's
-# changes, and only the drive keeps the upper.
+# The root of an overlay workspace: the box's own disk (the release image) is
+# the read-only lower, and the upper lives in an ext4 image on the workspace
+# drive. Each wake can bring a newer lower, so only the upper keeps the user's
+# system changes, and only the drive keeps the upper.
 #
 #   superset-overlay-root enter CMD...  as root, outside: mount, pivot, exec CMD inside
 #   superset-overlay-root run CMD...    as root, outside: run CMD in the live namespace
@@ -19,8 +19,8 @@ MERGED="${STATE}/root"
 # Kernel 6.18 hands out mount namespace ids out of order, so binding a
 # namespace to a file is refused at random; a process is the handle.
 HOLDER=/run/superset-overlay.pid
-# No metacopy: a metadata-only copy reads its lower file by path, at its own size.
-OPTS="redirect_dir=on,index=off,metacopy=off,xino=auto"
+# The kernel allows a lower changed between mounts only with all four off.
+OPTS="redirect_dir=off,index=off,metacopy=off,xino=off"
 
 refuse() { echo "superset-overlay-root: $*" >&2; exit 1; }
 
@@ -61,7 +61,7 @@ platform_files() {
 # drop what in the upper would hide them (a copy, a whiteout, an opaque
 # parent); and /tmp starts empty on every boot.
 prepare_upper() {
-	{ printf '%s\n' /opt/superset /opt/google/chrome /usr/local/share/superset "$SUPERSET_OVERLAY_SHARED_DIR" /tmp; platform_files; } | python3 -I -c '
+	{ printf '%s\n' /opt/superset /opt/google/chrome /usr/local/share/superset $SUPERSET_OVERLAY_SHARED_DIRS /tmp; platform_files; } | python3 -I -c '
 import os, shutil, sys
 upper = sys.argv[1]
 for path in filter(None, sys.stdin.read().split("\n")):
@@ -97,11 +97,15 @@ inner() {
 	done < <(findmnt -rn -o TARGET | sort -u | awk '{print length, $0}' | sort -n | cut -d' ' -f2-)
 
 	# Shared with outside: this boot's state, the logs the control plane reads,
-	# and the identity it rewrites while the box serves.
+	# and the identity and Codex config it rewrites while the box serves.
 	mount --rbind /run "${MERGED}/run"
 	mount --bind "$SUPERSET_LOG_DIR" "${MERGED}${SUPERSET_LOG_DIR}"
-	mount --bind "$SUPERSET_OVERLAY_SHARED_DIR" "${MERGED}${SUPERSET_OVERLAY_SHARED_DIR}"
-	mount -o remount,bind,ro "${MERGED}${SUPERSET_OVERLAY_SHARED_DIR}"
+	local shared
+	for shared in $SUPERSET_OVERLAY_SHARED_DIRS; do
+		install -d -m 0755 "$shared" "${MERGED}${shared}"
+		mount --bind "$shared" "${MERGED}${shared}"
+		mount -o remount,bind,ro "${MERGED}${shared}"
+	done
 
 	mkdir "${MERGED}/tmp/.oldroot"
 	cd "$MERGED"

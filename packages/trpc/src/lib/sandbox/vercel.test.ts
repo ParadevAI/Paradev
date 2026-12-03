@@ -5,7 +5,6 @@ import {
 	describe,
 	expect,
 	setSystemTime,
-	spyOn,
 	test,
 } from "bun:test";
 import * as Sentry from "@sentry/core";
@@ -25,7 +24,6 @@ import {
 	listSandboxSessions,
 	promoteSandboxToEnvironment,
 	provisionSandbox,
-	reportBootClaim,
 	type SandboxClaim,
 	SandboxNotReadyError,
 	SandboxUnavailableError,
@@ -36,7 +34,6 @@ import {
 	WAKE_READY_DEADLINE_MS,
 	waitForDriveDetached,
 	wakeSandbox,
-	writeClaimFiles,
 } from "./vercel";
 
 type ListOptions = NonNullable<Parameters<typeof Sandbox.list>[0]>;
@@ -301,7 +298,6 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
 				claim: {
-					identity: {},
 					networkPolicy: {},
 					managedEnv: {},
 					hostSecret: "s",
@@ -319,7 +315,6 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
 				claim: {
-					identity: {},
 					networkPolicy: {},
 					managedEnv: {},
 					hostSecret: "s",
@@ -345,7 +340,6 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
 				claim: {
-					identity: {},
 					networkPolicy: {},
 					files: [{ path: "/a", content: "" }],
 					managedEnv: {},
@@ -354,120 +348,6 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			}),
 		).toBe("not-running");
 		expect(fake.box).toMatchObject({ live: "stopped", resumes: [] });
-	});
-});
-
-describe("claim files", () => {
-	const files = [
-		{ path: "/home/ubuntu/.codex/auth.json", content: "{}" },
-		{ path: "/etc/codex/config.toml", content: "" },
-		{ path: "/etc/superset/environment.toml", content: "x = 1" },
-	];
-	let copyExit = 0;
-	function recordingBox() {
-		const calls: { writes: unknown[]; commands: unknown[] } = {
-			writes: [],
-			commands: [],
-		};
-		const box = {
-			writeFiles: async (written: unknown[]) => {
-				calls.writes.push(...written);
-			},
-			runCommand: async (command: unknown) => {
-				calls.commands.push(command);
-				return { exitCode: copyExit, stderr: async () => "no space" };
-			},
-		} as unknown as Parameters<typeof writeClaimFiles>[0];
-		return { box, calls };
-	}
-
-	test("a box without an overlay root gets every file at its own path, as before", async () => {
-		const { box, calls } = recordingBox();
-		await writeClaimFiles(box, { identity: {}, files }, true, "ws-box");
-		expect(calls.writes).toEqual(
-			files.map((file) => ({ ...file, mode: 0o644 })),
-		);
-		expect(calls.commands).toEqual([]);
-	});
-
-	test("before boot, an overlay box gets its files staged and no copy: the boot copies them in", async () => {
-		const { box, calls } = recordingBox();
-		await writeClaimFiles(
-			box,
-			{ identity: { SUPERSET_SANDBOX_OVERLAY: "1" }, files },
-			false,
-			"ws-box",
-		);
-		expect(calls.writes).toEqual([
-			{
-				path: "/etc/superset/claim/home/ubuntu/.codex/auth.json",
-				content: "{}",
-				mode: 0o644,
-			},
-			{
-				path: "/etc/superset/claim/etc/codex/config.toml",
-				content: "",
-				mode: 0o644,
-			},
-			{ path: "/etc/superset/environment.toml", content: "x = 1", mode: 0o644 },
-		]);
-		expect(calls.commands).toEqual([]);
-	});
-
-	test("a claim re-applied to a serving overlay box is copied into the overlay", async () => {
-		const { box, calls } = recordingBox();
-		await writeClaimFiles(
-			box,
-			{ identity: { SUPERSET_SANDBOX_OVERLAY: "1" }, files },
-			true,
-			"ws-box",
-		);
-		expect(calls.commands).toEqual([
-			{
-				cmd: "/usr/local/bin/superset-overlay-root",
-				args: ["run", "/usr/local/bin/superset-claim-files"],
-				sudo: true,
-			},
-		]);
-	});
-
-	test("claim files that do not reach the overlay, in place or at boot, are reported with the box and never fail the wake", async () => {
-		const reported: unknown[] = [];
-		const capture = spyOn(Sentry, "captureMessage").mockImplementation(
-			(message: string, context: unknown) => {
-				reported.push([message, context]);
-				return "";
-			},
-		);
-		try {
-			copyExit = 1;
-			const { box } = recordingBox();
-			await writeClaimFiles(
-				box,
-				{ identity: { SUPERSET_SANDBOX_OVERLAY: "1" }, files },
-				true,
-				"ws-box",
-			);
-			reportBootClaim("ws-box", {
-				stamps: [
-					{ phase: "overlay.inside", at: 1 },
-					{ phase: "overlay.claim.failed", at: 2 },
-				],
-				answeredAt: 3,
-			});
-			reportBootClaim("ws-box", {
-				stamps: [{ phase: "overlay.claim", at: 1 }],
-				answeredAt: 2,
-			});
-		} finally {
-			copyExit = 0;
-			capture.mockRestore();
-		}
-		const report = (detail: string) => [
-			"overlay claim files did not reach the overlay",
-			{ level: "error", tags: { "sandbox.box": "ws-box" }, extra: { detail } },
-		];
-		expect(reported).toEqual([report("exited 1: no space"), report("at boot")]);
 	});
 });
 
