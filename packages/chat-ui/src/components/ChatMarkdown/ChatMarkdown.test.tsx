@@ -40,3 +40,22 @@ describe("the code fence gate", () => {
 		expect(seen).toEqual([true, false]);
 	});
 });
+
+describe("text direction", () => {
+	test("lets every block pick its own direction", () => {
+		const html = render("مرحبا بالعالم\n\n- بند\n\n> اقتباس");
+		expect(html).toContain('<p dir="auto"');
+		expect(html).toContain('<li dir="auto"');
+	});
+
+	test("orients quotes and lists by the text inside them", () => {
+		expect(render("> اقتباس")).toContain('<blockquote dir="rtl"');
+		expect(render("- بند\n- آخر")).toContain('<ul dir="rtl"');
+		expect(render("1. **item**")).toContain('<ol dir="ltr"');
+		expect(render("> 123")).toContain('<blockquote dir="auto"');
+	});
+
+	test("leaves inline code to the paragraph around it", () => {
+		expect(render("run `ls` now")).not.toContain('<code dir="auto"');
+	});
+});

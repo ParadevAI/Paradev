@@ -1,4 +1,5 @@
 import { EditorView } from "@codemirror/view";
+import { withArabicFallback } from "renderer/lib/arabic-font";
 import {
 	resolveEditorLineHeight,
 	resolveFontVariantLigatures,
@@ -36,7 +37,9 @@ export function createCodeMirrorTheme(
 				height: fillHeight ? "100%" : "auto",
 				backgroundColor: editorTheme.colors.background,
 				color: editorTheme.colors.foreground,
-				fontFamily: fontSettings.fontFamily ?? DEFAULT_CODE_EDITOR_FONT_FAMILY,
+				fontFamily: withArabicFallback(
+					fontSettings.fontFamily ?? DEFAULT_CODE_EDITOR_FONT_FAMILY,
+				),
 				fontSize: `${fontSize}px`,
 				fontWeight: fontSettings.fontWeight ?? null,
 			},

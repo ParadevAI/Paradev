@@ -1,4 +1,5 @@
 import type { FontWeight, ITheme } from "@xterm/xterm";
+import { ARABIC_FONT_FAMILY } from "renderer/lib/arabic-font";
 import { toXtermTheme } from "renderer/stores/theme/utils";
 import {
 	builtInThemes,
@@ -91,6 +92,7 @@ export const NERD_FONT_FALLBACK_FAMILIES = [
 const DEFAULT_TERMINAL_FONT_FAMILIES = [
 	"JetBrains Mono",
 	...NERD_FONT_FALLBACK_FAMILIES,
+	ARABIC_FONT_FAMILY,
 	"Menlo",
 	"Monaco",
 	"Courier New",
@@ -233,6 +235,8 @@ export function sanitizeTerminalFontFamily(
  * is missing — without them, picking any font dropped the default stack's
  * Nerd Font tail and PUA icons went tofu. `installedIconFonts` extends the
  * well-known names with Nerd Fonts actually installed on this machine.
+ * The bundled Arabic face rides along the same way, covering only Arabic,
+ * so Arabic agent output gets real letterforms in any chosen font.
  *
  * Generic tail: keeps an uninstalled primary from falling back to a
  * proportional default (mirrors VS Code's terminalConfigurationService).
@@ -243,7 +247,11 @@ function buildIconCapableStack(
 ): string {
 	const seen = new Set(families.map((f) => f.toLowerCase()));
 	const fallbacks: string[] = [];
-	for (const f of [...NERD_FONT_FALLBACK_FAMILIES, ...installedIconFonts]) {
+	for (const f of [
+		...NERD_FONT_FALLBACK_FAMILIES,
+		ARABIC_FONT_FAMILY,
+		...installedIconFonts,
+	]) {
 		const key = f.toLowerCase();
 		if (seen.has(key)) continue;
 		seen.add(key);

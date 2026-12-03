@@ -24,16 +24,70 @@ function ownClassName(className: unknown): string | null {
 	return typeof className === "string" ? className : null;
 }
 
+type Direction = "auto" | "ltr" | "rtl";
+
 function styled(
 	tag: keyof JSX.IntrinsicElements,
 	classes: string,
+	direction?: (node: RendererProps["node"]) => Direction,
 ): MarkdownRenderer {
-	return function StyledMarkdownElement({ node: _node, className, ...rest }) {
+	return function StyledMarkdownElement({ node, className, ...rest }) {
 		return createElement(tag, {
+			...(direction && { dir: direction(node) }),
 			...rest,
 			className: cn(classes, ownClassName(className)),
 		});
 	};
+}
+
+type MarkdownNode = { value?: unknown; children?: readonly MarkdownNode[] };
+
+const STRONG_LETTER = /\p{L}/u;
+const RTL_LETTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+
+/** The first letter in the node's text, depth first, or null if it has none. */
+function firstLetter(node: MarkdownNode | undefined): string | null {
+	if (!node) return null;
+	if (typeof node.value === "string") {
+		return node.value.match(STRONG_LETTER)?.[0] ?? null;
+	}
+	for (const child of node.children ?? []) {
+		const letter = firstLetter(child);
+		if (letter) return letter;
+	}
+	return null;
+}
+
+/**
+ * Direction for a container whose text sits in child blocks. `dir="auto"`
+ * can't work there: the browser skips descendants that carry their own
+ * `dir`, finds no text, and settles on left to right — so the quote border
+ * or list marker would stay on the left of Arabic content.
+ */
+function textDirection(node: RendererProps["node"]): Direction {
+	const letter = firstLetter(node);
+	if (!letter) return "auto";
+	return RTL_LETTER.test(letter) ? "rtl" : "ltr";
+}
+
+/**
+ * A block that takes its direction from its own first strong character, so
+ * an Arabic paragraph runs right to left while the English one beside it
+ * stays left to right. Spacing uses logical sides to follow the direction.
+ */
+function block(
+	tag: keyof JSX.IntrinsicElements,
+	classes: string,
+): MarkdownRenderer {
+	return styled(tag, classes, () => "auto");
+}
+
+/** A block that holds other blocks, oriented by the text inside them. */
+function container(
+	tag: keyof JSX.IntrinsicElements,
+	classes: string,
+): MarkdownRenderer {
+	return styled(tag, classes, textDirection);
 }
 
 function Link({
@@ -87,36 +141,33 @@ function Rule() {
  * reset leaves alone.
  */
 export const chatMarkdownComponents = {
-	p: styled("p", "mb-2 last:mb-0"),
-	h1: styled("h1", "mb-2 pt-2 font-semibold text-lg"),
-	h2: styled("h2", "mb-2 pt-2 font-semibold text-base"),
-	h3: styled("h3", "mb-2 pt-1 font-semibold"),
-	h4: styled("h4", "mb-1 pt-1 font-medium"),
-	h5: styled("h5", "mb-1 font-semibold text-muted-foreground uppercase"),
-	h6: styled(
-		"h6",
-		"mb-1 font-semibold text-muted-foreground text-xs uppercase",
-	),
-	ul: styled("ul", "mb-2 list-disc pl-5"),
-	ol: styled("ol", "mb-2 list-decimal pl-5"),
+	p: block("p", "mb-2 last:mb-0"),
+	h1: block("h1", "mb-2 pt-2 font-semibold text-lg"),
+	h2: block("h2", "mb-2 pt-2 font-semibold text-base"),
+	h3: block("h3", "mb-2 pt-1 font-semibold"),
+	h4: block("h4", "mb-1 pt-1 font-medium"),
+	h5: block("h5", "mb-1 font-semibold text-muted-foreground uppercase"),
+	h6: block("h6", "mb-1 font-semibold text-muted-foreground text-xs uppercase"),
+	ul: container("ul", "mb-2 list-disc ps-5"),
+	ol: container("ol", "mb-2 list-decimal ps-5"),
 	// A task item wears its checkbox where the marker would be.
-	li: styled(
+	li: block(
 		"li",
-		"mb-1 [&.task-list-item]:list-none [&.task-list-item_input]:-ml-5 [&.task-list-item_input]:mr-[7px] [&.task-list-item_input]:accent-foreground",
+		"mb-1 [&.task-list-item]:list-none [&.task-list-item_input]:-ms-5 [&.task-list-item_input]:me-[7px] [&.task-list-item_input]:accent-foreground",
 	),
 	a: Link,
 	inlineCode: styled(
 		"code",
 		"rounded bg-foreground/[0.06] px-1.5 py-0.5 font-mono text-xs",
 	),
-	blockquote: styled(
+	blockquote: container(
 		"blockquote",
-		"mb-2 border-border border-l-2 pl-3 text-muted-foreground",
+		"mb-2 border-border border-s-2 ps-3 text-muted-foreground",
 	),
 	table: Table,
 	thead: styled("thead", "bg-foreground/[0.04]"),
-	th: styled("th", "border border-border px-2 py-1 text-left font-medium"),
-	td: styled("td", "border border-border px-2 py-1"),
+	th: block("th", "border border-border px-2 py-1 text-start font-medium"),
+	td: block("td", "border border-border px-2 py-1"),
 	hr: Rule,
 } satisfies Components;
 
