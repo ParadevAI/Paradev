@@ -253,7 +253,7 @@ describe("the cleanup job", () => {
 			],
 			namedDrives: async () => new Set(["drive-ws-named"]),
 		});
-		expect((await counts(deps))["drives"]).toEqual({
+		expect((await counts(deps)).drives).toEqual({
 			kept: 2,
 			deleted: 1,
 		});
@@ -264,7 +264,7 @@ describe("the cleanup job", () => {
 		const { deps, done, decisions } = fakeDeps({
 			listDrives: async () => [drive("drive-workspace-old")],
 		});
-		expect((await counts(deps))["drives"]).toEqual({
+		expect((await counts(deps)).drives).toEqual({
 			kept: 1,
 			deleted: 0,
 		});
@@ -326,7 +326,7 @@ describe("the cleanup job", () => {
 				drive("agent-tools-sfo1-aaaaaaaaaaaa"),
 			],
 		});
-		expect((await counts(deps))["drives"]).toEqual({
+		expect((await counts(deps)).drives).toEqual({
 			kept: 1,
 			deleted: 2,
 		});
@@ -348,7 +348,7 @@ describe("the cleanup job", () => {
 				done.push(name);
 			},
 		});
-		expect((await counts(deps))["drives"]).toEqual({
+		expect((await counts(deps)).drives).toEqual({
 			kept: 0,
 			deleted: 1,
 		});
