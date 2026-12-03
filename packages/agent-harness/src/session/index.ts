@@ -4,6 +4,7 @@ export {
 	type AgentSessionArgs,
 	interruptSignal,
 	MAX_PROMPT_CHARS,
+	MAX_REPLY_CHARS,
 	type SessionState,
 	type StartTurnInput,
 	type StartTurnResult,
