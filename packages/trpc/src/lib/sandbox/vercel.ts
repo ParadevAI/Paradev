@@ -42,6 +42,7 @@ import {
 	buildCommandDir,
 	detachedCommandScript,
 	parseCommandState,
+	quote,
 	readCommandScript,
 } from "./build-command";
 import {
@@ -1156,7 +1157,7 @@ export async function startBuildCommand(args: {
 				dir: buildCommandDir(args.key),
 				script:
 					args.inOverlay && args.cwd
-						? `cd ${JSON.stringify(args.cwd)}\n${args.script}`
+						? `cd ${quote(args.cwd)} || exit 1\n${args.script}`
 						: args.script,
 				timeoutSeconds: args.timeoutSeconds,
 				...(args.inOverlay ? { runAs: IN_OVERLAY } : {}),

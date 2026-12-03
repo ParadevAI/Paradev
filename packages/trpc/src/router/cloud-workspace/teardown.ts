@@ -70,7 +70,7 @@ export async function namedSandboxes(
 	);
 }
 
-/** The drives among `names` that a workspace row, in any status, or a build that did not fail names. */
+/** The drives among `names` that a workspace row, in any status, or a build that did not fail in a live environment names. */
 export async function namedDrives(
 	names: readonly string[],
 ): Promise<Set<string>> {
@@ -83,11 +83,16 @@ export async function namedDrives(
 		db
 			.select({ name: environmentBuilds.templateDrive })
 			.from(environmentBuilds)
+			.innerJoin(
+				environments,
+				eq(environmentBuilds.environmentId, environments.id),
+			)
 			.where(
 				and(
 					anyOf(environmentBuilds.templateDrive, names),
 					ne(environmentBuilds.status, "failed"),
 					isNull(environmentBuilds.templateDeletedAt),
+					isNull(environments.archivedAt),
 				),
 			),
 	]);

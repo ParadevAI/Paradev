@@ -224,9 +224,15 @@ export async function publishTemplate(buildId: string): Promise<void> {
 	) {
 		throw new FatalError(NOT_RUNNING);
 	}
-	if (loaded) {
-		await deleteSandbox(buildBoxNameFor(loaded.build), { madeByCaller: true });
-	}
+	if (!loaded) return;
+	await deleteSandbox(buildBoxNameFor(loaded.build), {
+		madeByCaller: true,
+	}).catch((error) => {
+		console.error(
+			`[environment-build] ${buildId}: builder not deleted; its session ends on its own`,
+			error,
+		);
+	});
 }
 
 export async function boxSnapshotId(buildId: string): Promise<string | null> {

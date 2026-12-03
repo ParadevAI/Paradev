@@ -126,11 +126,13 @@ stub(vercel, {
 	startBuildCommand: async ({
 		key,
 		timeoutSeconds,
+		inOverlay,
 	}: {
 		key: string;
 		timeoutSeconds: number;
+		inOverlay?: boolean;
 	}) => {
-		calls.push(`start:${key}`);
+		calls.push(`start:${key}${inOverlay ? ":overlay" : ""}`);
 		if (commands.has(key)) return;
 		const spec =
 			key === "checkout"
@@ -440,8 +442,8 @@ describe("environmentBuildWorkflow", () => {
 			expect(calls).toEqual([
 				`create:image:${BOX}`,
 				"layout",
-				"start:checkout",
-				"start:install",
+				"start:checkout:overlay",
+				"start:install:overlay",
 				"seal",
 				"stop",
 				"publish",

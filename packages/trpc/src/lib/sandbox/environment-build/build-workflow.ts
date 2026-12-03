@@ -63,11 +63,11 @@ export async function environmentBuildWorkflow(
 	try {
 		const sourceRef = await beginBuild(buildId);
 		if (sourceRef === null) return "skipped";
-		const created = await createBox(buildId, sourceRef, true);
+		let created = await createBox(buildId, sourceRef, true);
 		if (created === "root-disk-agents") {
 			await makeFresh(buildId);
 			await deleteFork(buildId);
-			await createBox(buildId, sourceRef, false);
+			created = await createBox(buildId, sourceRef, false);
 		}
 		if (created === "template") await enterLayout(buildId);
 

@@ -38,17 +38,25 @@ if ns="$("$SUPERSET_OVERLAY_ROOT_COMMAND" run readlink /proc/self/ns/mnt 2>/dev/
 		kill -9 $pids 2>/dev/null || true
 		sleep 0.1
 	done
+	[ -z "$pids" ] || { echo "still in the overlay: $pids" >&2; exit 1; }
 fi
 upper="$SUPERSET_OVERLAY_UPPER_FS/upper" home="$SUPERSET_DRIVE_HOME_DIR"
 rm -rf "$upper"/var/cache/apt "$upper"/var/lib/apt/lists "$upper"/var/log "$upper"/root \\
 	"$home"/.bash_history "$home"/.npm/_cacache "$home"/.bun/install/cache "$home"/.cache/pip "$home"/.cache/yarn
-{
-	ls -d "$home"/.codex/auth.json "$home"/.claude/.credentials.json "$home"/.config/gh/hosts.yml \\
-		"$home"/.git-credentials "$home"/.ssh/id_* "$upper"/etc/ssh/ssh_host_* 2>/dev/null
-	for f in "$home"/.gitconfig "$home"/.config/git/config "$upper"/etc/gitconfig \\
-		$(find "$SUPERSET_DRIVE_WORKSPACE_DIR" -maxdepth 4 -path '*/.git/config'); do
-		[ -f "$f" ] && git config -f "$f" --get-regexp '^(credential\\..*|http\\..*extraheader)$' > /dev/null && echo "$f"
-	done
-} || true
+for f in "$home"/.codex/auth.json "$home"/.claude/.credentials.json "$home"/.config/gh/hosts.yml \\
+	"$home"/.git-credentials "$upper"/etc/ssh/ssh_host_*; do
+	[ ! -e "$f" ] || echo "$f"
+done
+for f in "$home"/.ssh "$home"/.npmrc; do
+	[ ! -e "$f" ] || grep -rlIE 'PRIVATE KEY|_(auth|authToken|password)[[:space:]]*=[[:space:]]*[^$[:space:]]' "$f" || [ $? -eq 1 ]
+done
+configs="$(mktemp)"
+for f in "$home"/.gitconfig "$home"/.config/git/config "$upper"/etc/gitconfig; do
+	[ ! -f "$f" ] || printf '%s\\0' "$f"
+done > "$configs"
+find "$SUPERSET_DRIVE_WORKSPACE_DIR" -maxdepth 4 -path '*/.git/config' -type f -print0 >> "$configs"
+while IFS= read -r -d '' f; do
+	git config -f "$f" --get-regexp '^(credential\\..*|http\\..*extraheader)$' > /dev/null && echo "$f" || [ $? -eq 1 ]
+done < "$configs"
 mountpoint -q "$SUPERSET_OVERLAY_UPPER_FS" && umount "$SUPERSET_OVERLAY_UPPER_FS"
 sync`;

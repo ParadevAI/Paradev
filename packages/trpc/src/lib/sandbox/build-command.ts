@@ -4,7 +4,7 @@ export const TIMED_OUT_EXIT_CODE = 124;
 const TAIL_LINES = 40;
 const RUNNING = "running";
 
-function quote(value: string): string {
+export function quote(value: string): string {
 	return `'${value.replaceAll("'", `'\\''`)}'`;
 }
 
