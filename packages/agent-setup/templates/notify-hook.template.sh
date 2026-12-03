@@ -70,8 +70,13 @@ json_field() {
     [ -n "$VALUE" ] && { printf '%s' "$VALUE"; return; }
   done
 }
-SUBAGENT_ID=$(json_field agent_id agentId)
-SUBAGENT_TYPE=$(json_field agent_type agentType)
+# A tool's own input or result can name an agent too: Claude's Agent tool
+# result carries the child's agentId. Claude writes the hook's own fields
+# before tool_input, so its markers are read from there.
+HOOK_FIELDS="$INPUT"
+[ "$AGENT_ID" = "claude" ] && HOOK_FIELDS=${INPUT%%'"tool_input"'*}
+SUBAGENT_ID=$(INPUT=$HOOK_FIELDS json_field agent_id agentId)
+SUBAGENT_TYPE=$(INPUT=$HOOK_FIELDS json_field agent_type agentType)
 # transcript_path is the file the hook ran against (Claude: the parent
 # session; Codex: the child's own rollout); agent_transcript_path is the
 # child's transcript on SubagentStop. The host derives the child's file from

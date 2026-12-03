@@ -122,7 +122,7 @@ function writeHookManifest(home: string, orgId: string, endpoint: string) {
 
 describe("getNotifyScriptContent", () => {
 	it("bumps the notify hook marker when hook semantics change", () => {
-		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v22");
+		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v23");
 	});
 
 	it("forwards the main session's transcript path with its identity", async () => {
@@ -302,6 +302,88 @@ describe("getNotifyScriptContent", () => {
 				transcriptPath: "/tmp/sessions/parent.jsonl",
 				agentTranscriptPath: "/tmp/sessions/parent/subagents/agent-a1.jsonl",
 			});
+		} finally {
+			host.stop();
+		}
+	});
+
+	it("keeps a main-loop event whose tool names an agent as the terminal's own", async () => {
+		// Claude puts the hook's own fields before tool_input and tool_response.
+		const host = fakeHostService(false);
+		const claude = {
+			SUPERSET_AGENT_ID: "claude",
+			SUPERSET_HOOK_HARNESS: "claude",
+			SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
+		};
+		try {
+			await runNotifyHookAsync(
+				{
+					session_id: "parent-session",
+					permission_mode: "default",
+					hook_event_name: "PostToolUse",
+					tool_name: "Agent",
+					tool_input: { prompt: "p", subagent_type: "Explore" },
+					tool_response: { agentId: "a3bbfbc28f7738e6c", agentType: "Explore" },
+				},
+				claude,
+			);
+			await runNotifyHookAsync(
+				{
+					session_id: "parent-session",
+					hook_event_name: "PermissionRequest",
+					tool_name: "mcp__support__open_ticket",
+					tool_input: { agent_id: "support-bot" },
+				},
+				claude,
+			);
+
+			expect(
+				host.requests.map(({ json }) => [json.eventType, json.subagent]),
+			).toEqual([
+				["PostToolUse", undefined],
+				["PermissionRequest", undefined],
+			]);
+		} finally {
+			host.stop();
+		}
+	});
+
+	it("still finds a subagent's agent_id beside a tool input that names one", async () => {
+		const host = fakeHostService(false);
+		const hookUrl = `${host.url}/trpc/notifications.hook`;
+		try {
+			await runNotifyHookAsync(
+				{
+					session_id: "parent-session",
+					agent_id: "claude-child",
+					hook_event_name: "PostToolUse",
+					tool_input: { agent_id: "support-bot" },
+				},
+				{
+					SUPERSET_AGENT_ID: "claude",
+					SUPERSET_HOOK_HARNESS: "claude",
+					SUPERSET_HOST_AGENT_HOOK_URL: hookUrl,
+				},
+			);
+			// No other harness is known to write its own fields first.
+			await runNotifyHookAsync(
+				{
+					session_id: "parent-session",
+					hook_event_name: "PostToolUse",
+					tool_input: { command: "ls" },
+					agent_id: "codex-child",
+				},
+				{
+					SUPERSET_AGENT_ID: "codex",
+					SUPERSET_HOOK_HARNESS: "codex",
+					SUPERSET_HOST_AGENT_HOOK_URL: hookUrl,
+				},
+			);
+
+			expect(host.requests.map(({ json }) => json.subagent)).toEqual([
+				expect.objectContaining({ id: "claude-child" }),
+				expect.objectContaining({ id: "codex-child" }),
+			]);
 		} finally {
 			host.stop();
 		}
