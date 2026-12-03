@@ -67,7 +67,6 @@ const KEEPALIVE_MARGIN_MS = 5 * 60 * 1000;
 export const MEMORY_MB_PER_VCPU = 2048;
 const GOLDEN_SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 const BOOT_COMMAND = "/usr/local/bin/superset-boot";
-const HOST_PROBE_TIMEOUT_MS = 1_500;
 
 /** How long an agent keepalive keeps a session running: past the box's next ping. */
 export function keepaliveWindowMs(pingsEveryMs?: number): number {
@@ -404,6 +403,8 @@ export async function provisionSandbox(args: {
 
 const HOST_READY_TIMEOUT_MS = 60_000;
 const HOST_READY_POLL_MS = 100;
+/** One probe's wait: host-service on a busy box answers late, not never. */
+const HOST_PROBE_PATIENCE_MS = 10_000;
 /** A wake not ready by then is our failure; past it users count the box as broken. */
 export const WAKE_READY_DEADLINE_MS = 30_000;
 
@@ -449,6 +450,12 @@ async function readBoxBootStamps(name: string): Promise<BootStamp[] | null> {
 	return log ? parseBootStamps(log.toString("utf8")) : null;
 }
 
+function probeSignal(deadline: number, clock: WakeClock): AbortSignal {
+	return AbortSignal.timeout(
+		Math.max(1, Math.min(HOST_PROBE_PATIENCE_MS, deadline - clock.now())),
+	);
+}
+
 /** Null once `deadline` passes without an answer. */
 async function waitForHostService(
 	target: string,
@@ -457,7 +464,7 @@ async function waitForHostService(
 ): Promise<HostAnswer | null> {
 	while (clock.now() < deadline) {
 		const body: unknown = await fetch(`${target}/trpc/health.check`, {
-			signal: AbortSignal.timeout(HOST_READY_POLL_MS * 6),
+			signal: probeSignal(deadline, clock),
 		})
 			.then((response) =>
 				response.ok ? response.json().catch(() => ({})) : null,
@@ -466,7 +473,7 @@ async function waitForHostService(
 		if (body !== null) {
 			return { stamps: bootStampsFrom(body), answeredAt: clock.now() };
 		}
-		await clock.sleep(HOST_READY_POLL_MS);
+		if (clock.now() < deadline) await clock.sleep(HOST_READY_POLL_MS);
 	}
 	return null;
 }
@@ -614,10 +621,13 @@ export async function topUpSandboxSession(
 }
 
 /** Whether host-service is already serving, so a wake can skip the boot. */
-async function hostServiceAnswers(hostTarget: string): Promise<boolean> {
+async function hostServiceAnswers(
+	hostTarget: string,
+	signal: AbortSignal,
+): Promise<boolean> {
 	try {
 		const response = await fetch(`${hostTarget}/trpc/health.check`, {
-			signal: AbortSignal.timeout(HOST_PROBE_TIMEOUT_MS),
+			signal,
 		});
 		return response.ok;
 	} catch {
@@ -749,7 +759,12 @@ export async function wakeSandbox(args: {
 		// another boot. The policy still goes out: a credential may have aged.
 		const serving =
 			wasRunning &&
-			(await providerStep("check host", () => hostServiceAnswers(hostTarget)));
+			(await providerStep("check host", () =>
+				hostServiceAnswers(
+					hostTarget,
+					probeSignal(startedAt + WAKE_READY_DEADLINE_MS, clock),
+				),
+			));
 		await Sentry.startSpan(
 			{ name: "apply claim", op: "sandbox.provider" },
 			() =>
