@@ -169,6 +169,8 @@ if [ -z "${SUPERSET_OVERLAY_INNER:-}" ]; then
 else
 	BUNDLE="${SUPERSET_BUNDLE_ROOT}/current"
 	stamp "overlay.inside root=$(findmnt -no FSTYPE /)"
+	/usr/local/bin/superset-claim-files >> "$SUPERSET_BOOT_LOG" 2>&1 || stamp "overlay.claim.failed"
+	stamp "overlay.claim"
 fi
 
 # --- host-service, as the sandbox user, first. A runtime that cannot start

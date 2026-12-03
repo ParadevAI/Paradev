@@ -158,6 +158,14 @@ ${block}`,
 		expect(overlay.slice(inside)).not.toMatch(/platform_passes|setup/);
 	});
 
+	test("on an overlay root, the staged claim files are in place before host-service starts", () => {
+		const claim = boot.indexOf("/usr/local/bin/superset-claim-files");
+		const inside = boot.indexOf('stamp "overlay.inside');
+		const host = boot.indexOf("\nstart_host_service\n");
+		expect(claim).toBeGreaterThan(inside);
+		expect(host).toBeGreaterThan(claim);
+	});
+
 	test("writes the cgroup's memory ceiling and CPU count for login shells", () => {
 		expect(boot).toMatch(/SUPERSET_SANDBOX_MEMORY_MB/);
 		expect(boot).toMatch(/SUPERSET_SANDBOX_VCPUS/);

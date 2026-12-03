@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Inside an overlay root, as root: puts each claim file the control plane
+# staged on the lower at its real path. A file is replaced only when its
+# content differs, and nothing outside the staged set is touched.
+set -euo pipefail
+. /etc/superset/contract.sh
+
+[ -d "$SUPERSET_CLAIM_STAGING_DIR" ] || exit 0
+find "$SUPERSET_CLAIM_STAGING_DIR" -type f -print0 | while IFS= read -r -d '' staged; do
+	dest="${staged#"$SUPERSET_CLAIM_STAGING_DIR"}"
+	cmp -s "$staged" "$dest" && continue
+	as=()
+	case "$dest" in "$SUPERSET_USER_HOME"/*) as=(runuser -u "$SUPERSET_USER" --) ;; esac
+	"${as[@]}" install -D -m 0644 "$staged" "${dest}.claim-new"
+	"${as[@]}" mv -fT "${dest}.claim-new" "$dest"
+	echo "claim-files: wrote ${dest}"
+done
