@@ -343,11 +343,8 @@ export function Transcript({
 			carriedRowKey,
 		],
 		observeRow,
-		find: {
-			isOpen: find.isOpen,
-			mountsAll: findMountsAll,
-			awayFromEnd: scrollable.end,
-		},
+		awayFromEnd: scrollable.end,
+		find: { isOpen: find.isOpen, mountsAll: findMountsAll },
 	});
 	const { holdRevealUntilScrollEnds } = transcriptWindow;
 
