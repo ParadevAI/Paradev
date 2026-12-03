@@ -22699,6 +22699,9 @@ msgstr "Nahrát soubory"
 msgid "Upload image…"
 msgstr "Nahrát obrázek…"
 
+msgid "Uploading…"
+msgstr "Nahrávání…"
+
 msgid "Uptime"
 msgstr "Doba běhu"
 

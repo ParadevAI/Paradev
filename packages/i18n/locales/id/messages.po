@@ -22699,6 +22699,9 @@ msgstr "Unggah file"
 msgid "Upload image…"
 msgstr "Unggah gambar…"
 
+msgid "Uploading…"
+msgstr "Mengunggah…"
+
 msgid "Uptime"
 msgstr "Waktu aktif"
 

@@ -22699,6 +22699,9 @@ msgstr "Tải tệp lên"
 msgid "Upload image…"
 msgstr "Tải ảnh lên…"
 
+msgid "Uploading…"
+msgstr "Đang tải lên…"
+
 msgid "Uptime"
 msgstr "Thời gian hoạt động"
 

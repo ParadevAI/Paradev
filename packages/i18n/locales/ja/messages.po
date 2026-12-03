@@ -22699,6 +22699,9 @@ msgstr "ファイルをアップロード"
 msgid "Upload image…"
 msgstr "画像をアップロード…"
 
+msgid "Uploading…"
+msgstr "アップロード中…"
+
 msgid "Uptime"
 msgstr "稼働時間"
 

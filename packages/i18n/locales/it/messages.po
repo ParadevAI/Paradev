@@ -22699,6 +22699,9 @@ msgstr "Carica file"
 msgid "Upload image…"
 msgstr "Carica un'immagine…"
 
+msgid "Uploading…"
+msgstr "Caricamento…"
+
 msgid "Uptime"
 msgstr "Tempo di attività"
 

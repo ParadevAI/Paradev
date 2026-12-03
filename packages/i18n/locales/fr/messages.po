@@ -22699,6 +22699,9 @@ msgstr "Envoyer des fichiers"
 msgid "Upload image…"
 msgstr "Envoyer une image…"
 
+msgid "Uploading…"
+msgstr "Envoi en cours…"
+
 msgid "Uptime"
 msgstr "Temps de fonctionnement"
 

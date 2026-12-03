@@ -204,6 +204,7 @@ export type ComposerBodyProps = Required<
 		| "allowEmptySubmit"
 		| "disabled"
 		| "pending"
+		| "uploading"
 		| "autoFocus"
 		| "history"
 	>;
@@ -266,7 +267,8 @@ export function ComposerBody({
 	ref,
 	allowEmptySubmit,
 	disabled,
-	pending,
+	pending: submitPending,
+	uploading,
 	autoFocus,
 	history,
 }: ComposerBodyProps) {
@@ -281,6 +283,9 @@ export function ComposerBody({
 	const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);
 	const attachmentsRef = useRef(attachments);
 	attachmentsRef.current = attachments;
+	const pending =
+		submitPending ||
+		attachments.some((attachment) => uploading?.has(attachment.file));
 	const [quotes, setQuotes] = useState<string[]>([]);
 	const quotesRef = useRef(quotes);
 	quotesRef.current = quotes;
@@ -1566,6 +1571,7 @@ export function ComposerBody({
 				</div>
 				<AttachmentPills
 					attachments={attachments}
+					uploading={uploading}
 					quotes={quotes}
 					onRemoveQuote={(quote) =>
 						setQuotes((previous) => previous.filter((entry) => entry !== quote))

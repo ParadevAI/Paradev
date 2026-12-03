@@ -22699,6 +22699,9 @@ msgstr "파일 업로드"
 msgid "Upload image…"
 msgstr "이미지 업로드…"
 
+msgid "Uploading…"
+msgstr "업로드 중…"
+
 msgid "Uptime"
 msgstr "가동 시간"
 
