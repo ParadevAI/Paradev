@@ -770,14 +770,21 @@ export async function topUpSandboxSession(
  */
 async function answersCommands(
 	sandbox: Sandbox,
-	signal: AbortSignal,
+	clock: WakeClock,
 ): Promise<boolean> {
-	try {
-		await sandbox.runCommand({ cmd: "true", signal });
-		return true;
-	} catch {
-		return false;
+	const probe = new AbortController();
+	const answer = sandbox
+		.runCommand({ cmd: "true", signal: probe.signal })
+		.then(() => true);
+	const answered = await Promise.race([
+		answer,
+		clock.sleep(HOST_PROBE_PATIENCE_MS).then(() => false),
+	]);
+	if (!answered) {
+		probe.abort();
+		answer.catch(() => {});
 	}
+	return answered;
 }
 
 export class SandboxCrashedError extends Error {
@@ -937,10 +944,7 @@ export async function wakeSandbox(args: {
 			!serving &&
 			args.claim.workspaceDrive &&
 			!(await providerStep("check commands", () =>
-				answersCommands(
-					sandbox,
-					probeSignal(startedAt + WAKE_READY_DEADLINE_MS, clock),
-				),
+				answersCommands(sandbox, clock),
 			))
 		) {
 			throw new SandboxCrashedError(args.providerSandboxId);

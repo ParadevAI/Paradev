@@ -770,7 +770,7 @@ describe("wakeSandbox", () => {
 });
 
 describe("a running drive-layout box whose host does not answer", () => {
-	let commandsWork = true;
+	let commands: "answer" | "hang" | "fail" = "answer";
 	const calls: string[] = [];
 	stub(Sandbox, {
 		get: async () => ({
@@ -788,8 +788,9 @@ describe("a running drive-layout box whose host does not answer", () => {
 			},
 			runCommand: async (params: { cmd: string }) => {
 				calls.push(`run ${params.cmd}`);
-				if (!commandsWork)
-					throw new APIError(new Response(null, { status: 500 }));
+				if (commands === "hang") await new Promise(() => {});
+				if (commands === "fail")
+					throw new APIError(new Response(null, { status: 502 }));
 				if (params.cmd !== "true") throw new Error("stop after the boot");
 			},
 		}),
@@ -819,20 +820,31 @@ describe("a running drive-layout box whose host does not answer", () => {
 				workspaceDrive: "drive-ws",
 			} as never,
 			onlyIfRunning: true,
+			clock: {
+				now: () => Date.now(),
+				sleep: () => new Promise((resolve) => setTimeout(resolve, 0)),
+			},
 		});
 
 	test("one that answers commands is booting: the boot runs again and nothing stops it", async () => {
-		commandsWork = true;
+		commands = "answer";
 		calls.length = 0;
 		await expect(wake()).rejects.toThrow("stop after the boot");
 		expect(calls).toContain("run sudo");
 		expect(calls).not.toContain("stop");
 	});
 
-	test("one that answers no command has crashed: the wake says so before it writes anything", async () => {
-		commandsWork = false;
+	test("one whose commands hang has crashed: the wake says so before it writes anything", async () => {
+		commands = "hang";
 		calls.length = 0;
 		await expect(wake()).rejects.toBeInstanceOf(SandboxCrashedError);
+		expect(calls).toEqual(["run true"]);
+	});
+
+	test("a command that fails at once is not a crash: the wake fails as it is", async () => {
+		commands = "fail";
+		calls.length = 0;
+		await expect(wake()).rejects.toBeInstanceOf(APIError);
 		expect(calls).toEqual(["run true"]);
 	});
 });
