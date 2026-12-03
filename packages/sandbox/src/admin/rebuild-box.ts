@@ -499,8 +499,36 @@ df -B1G --output=used / | tail -1`, "fixtures");
 	say(`TESTBOX ${name} stopped, snapshot ${gb(size)}`);
 }
 
+
+/** Reads only, plus one no-op update on rebuild-new boxes: the image each box is pinned to, and whether a call on it answers. */
+async function probe() {
+	const names = (arg("--boxes") ?? "").split(",").filter(Boolean);
+	for (const name of names) {
+		const box = await getBox(name);
+		const b = box as unknown as { image?: string; status: string; tags?: Record<string, string>; createdAt?: number; currentSnapshotId?: string };
+		say(`PROBE ${name} status ${b.status} kind ${b.tags?.kind} image ${b.image ?? "(none)"} snapshot ${b.currentSnapshotId ?? "-"}`);
+		if (b.tags?.kind === NEW_KIND) {
+			try {
+				await box.update({ timeout: box.timeout } as never);
+				say(`PROBE ${name} update ok`);
+			} catch (error) {
+				say(`PROBE ${name} update failed: ${String(error).slice(0, 200)}`);
+			}
+		}
+	}
+	let n = 0;
+	const seen = new Map<string, number>();
+	for await (const b of await Sandbox.list({ ...creds, tags: { kind: "workspace" }, limit: 50 } as never)) {
+		const name = (b as unknown as { name: string }).name;
+		const img = ((await getBox(name)) as unknown as { image?: string }).image ?? "(none)";
+		seen.set(img, (seen.get(img) ?? 0) + 1);
+		if (++n >= 40) break;
+	}
+	for (const [img, count] of seen) say(`FLEET image ${img}: ${count} of ${n} workspace boxes`);
+}
+
 async function main() {
-	if (["copy", "preswap", "finalize", "check-test", "discard", "retag", "cleanup", "delete", "make-test-box"].includes(cmd ?? "") && !creds.token) throw new Error("Vercel credentials missing");
+	if (["copy", "preswap", "finalize", "check-test", "discard", "retag", "cleanup", "delete", "make-test-box", "probe"].includes(cmd ?? "") && !creds.token) throw new Error("Vercel credentials missing");
 	switch (cmd) {
 		case "copy": return copy();
 		case "preswap": return preswap();
@@ -511,6 +539,7 @@ async function main() {
 		case "check-test": return checkTest();
 		case "discard": return discard();
 		case "make-test-box": return makeTestBox();
+		case "probe": return probe();
 		case "candidates": case "swap": case "rollback":
 			return (await import("./rebuild-db")).run(cmd, arg, has, say);
 		default: throw new Error(`unknown command ${cmd}`);
