@@ -134,6 +134,8 @@ export const sandboxIdentitySchema = z.object({
 	HOST_SERVICE_SENTRY_ENVIRONMENT: z.string().optional(),
 	/** host-service sends its box events to Sentry Logs. Absent is off. */
 	SUPERSET_SANDBOX_BOX_LOGS: z.literal("1").optional(),
+	/** The root is an overlay whose upper is on the workspace drive. Absent is off. */
+	SUPERSET_SANDBOX_OVERLAY: z.literal("1").optional(),
 	/** A built-in agent to run once on first boot; see cloud-agent-launch. */
 	SUPERSET_SANDBOX_AGENT: z.string().optional(),
 	SUPERSET_SANDBOX_AGENT_PROMPT: z.string().optional(),

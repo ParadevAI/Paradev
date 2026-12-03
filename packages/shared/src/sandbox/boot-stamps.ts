@@ -20,6 +20,7 @@ export const BOOT_PHASE_FAMILIES = [
 	"host",
 	"hostdb",
 	"memguard",
+	"overlay",
 	"resources",
 	"rootfs",
 	"run",
