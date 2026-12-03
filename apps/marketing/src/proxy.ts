@@ -15,6 +15,14 @@ const LANDING_PAGES = new Set([
 	"claude-code-worktrees",
 	"codex-cli-worktrees",
 	"black-friday",
+	"claude-code-gui",
+	"codex-gui",
+	"opencode-desktop",
+	"claude-code-linux",
+	"codex-linux",
+	"claude-code-mobile",
+	"codex-mobile",
+	"open-source-coding-agents",
 ]);
 
 export function proxy(request: NextRequest) {

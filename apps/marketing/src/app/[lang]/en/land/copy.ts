@@ -1,7 +1,13 @@
 export interface FeatureOverlay {
-	id: "agent-independence" | "parallel-execution" | "cli-sdk";
+	id:
+		| "agent-independence"
+		| "parallel-execution"
+		| "cli-sdk"
+		| "linux"
+		| "mobile";
 	title: string;
 	description: string;
+	note?: string;
 }
 export interface LandingCopy {
 	lead: string;
@@ -66,6 +72,125 @@ export const landingCopy = {
 		badge: {
 			label: "Black Friday & Cyber Monday offer",
 			href: "#black-friday",
+		},
+	},
+	"claude-code-gui": {
+		lead: "A Desktop App",
+		emphasis: "for Claude Code",
+		description:
+			"Run Claude Code sessions side by side, each in its own Git worktree. Review the diff and merge in one window. Open source (MIT), for macOS and Linux.",
+		subheadline:
+			"Run Claude Code sessions side by side, each in its own Git worktree. Review the diff and merge in one window. Open source (MIT).",
+		feature: {
+			id: "parallel-execution",
+			title: "Every Claude Code session in one window",
+			description:
+				"Each task gets its own worktree, branch and terminal. The sidebar shows which session needs you. Review the diff and PR checks, then merge without leaving the app.",
+		},
+	},
+	"codex-gui": {
+		lead: "A Desktop App",
+		emphasis: "for Codex CLI",
+		description:
+			"Run Codex CLI tasks side by side, each in its own Git worktree. Review the diff and merge in one window. Open source (MIT), for macOS and Linux.",
+		subheadline:
+			"Run Codex CLI tasks side by side, each in its own Git worktree. Review the diff and merge in one window. Open source (MIT).",
+		feature: {
+			id: "parallel-execution",
+			title: "Every Codex task in one window",
+			description:
+				"Each task gets its own worktree, branch and terminal. See what’s running, open the diff for a task that’s ready, check the PR and merge without leaving the app.",
+		},
+	},
+	"opencode-desktop": {
+		lead: "A Desktop App",
+		emphasis: "for OpenCode",
+		description:
+			"Run OpenCode sessions side by side, each in its own Git worktree. Review the diff and merge in one window. Open source (MIT), for macOS and Linux.",
+		subheadline:
+			"Run OpenCode sessions side by side, each in its own Git worktree. Review the diff and merge in one window. Open source (MIT), for macOS and Linux.",
+		feature: {
+			id: "parallel-execution",
+			title: "Every OpenCode session in one window",
+			description:
+				"Each task gets its own worktree, branch and terminal. See what’s running, open the diff for a task that’s ready, check the PR and merge without leaving the app.",
+		},
+	},
+	"claude-code-linux": {
+		lead: "Claude Code on Linux,",
+		emphasis: "in One Desktop App",
+		title: "Claude Code on Linux in One Desktop App",
+		description:
+			"Run Claude Code sessions side by side on Linux, each in its own Git worktree. Review the diff and merge in one window. Open source (MIT). AppImage and .deb.",
+		subheadline:
+			"Run Claude Code sessions side by side on Linux, each in its own Git worktree. Review the diff and merge in one window. Open source (MIT).",
+		feature: {
+			id: "linux",
+			title: "Runs on your Linux machine",
+			description:
+				"Install the AppImage or the .deb. Each Claude Code task gets its own worktree, branch and terminal, and you review the diff and PR checks, then merge, in the app.",
+			note: "Linux x64 · AppImage · .deb",
+		},
+	},
+	"codex-linux": {
+		lead: "Codex on Linux,",
+		emphasis: "in One Desktop App",
+		title: "Codex on Linux in One Desktop App",
+		description:
+			"Run Codex CLI tasks side by side on Linux, each in its own Git worktree. Review the diff and merge in one window. Open source (MIT). AppImage and .deb.",
+		subheadline:
+			"Run Codex CLI tasks side by side on Linux, each in its own Git worktree. Review the diff and merge in one window. Open source (MIT).",
+		feature: {
+			id: "linux",
+			title: "Runs on your Linux machine",
+			description:
+				"Install the AppImage or the .deb. Each Codex task gets its own worktree, branch and terminal, and you review the diff and PR checks, then merge, in the app.",
+			note: "Linux x64 · AppImage · .deb",
+		},
+	},
+	"claude-code-mobile": {
+		lead: "Run Claude Code",
+		emphasis: "From Your Phone",
+		description:
+			"Start Claude Code in the Paradev desktop app, then follow the session, answer it and review the diff from iPhone or Android. Mobile is included with Pro.",
+		subheadline:
+			"Start Claude Code in the desktop app, then follow the session, answer it and review the diff from iPhone or Android. Mobile is included with Pro ($20/user/mo).",
+		feature: {
+			id: "mobile",
+			title: "Answer Claude Code from anywhere",
+			description:
+				"Start agents, follow sessions live, answer them and review the diff. You can merge the PR from your phone too. For workspaces on your computer, turn on Remote Access and keep it online.",
+			note: "iOS and Android · Included with Pro, $20/user/mo",
+		},
+	},
+	"codex-mobile": {
+		lead: "Run Codex",
+		emphasis: "From Your Phone",
+		description:
+			"Start Codex in the Paradev desktop app, then follow the task, answer it and review the diff from iPhone or Android. Mobile is included with Pro.",
+		subheadline:
+			"Start Codex in the desktop app, then follow the task, answer it and review the diff from iPhone or Android. Mobile is included with Pro ($20/user/mo).",
+		feature: {
+			id: "mobile",
+			title: "Answer Codex from anywhere",
+			description:
+				"Start agents, follow sessions live, answer them and review the diff. You can merge the PR from your phone too. For workspaces on your computer, turn on Remote Access and keep it online.",
+			note: "iOS and Android · Included with Pro, $20/user/mo",
+		},
+	},
+	"open-source-coding-agents": {
+		lead: "Run Any Coding Agent,",
+		emphasis: "Side by Side",
+		title: "Run Any Coding Agent Side by Side",
+		description:
+			"Paradev is an open-source (MIT) workspace for running Claude Code, Codex, OpenCode, Gemini CLI and more in parallel, each in its own Git worktree.",
+		subheadline:
+			"The open-source (MIT) workspace for Claude Code, Codex, OpenCode, Gemini CLI and any CLI agent. Each task gets its own worktree. Bring your own subscriptions.",
+		feature: {
+			id: "agent-independence",
+			title: "Switch agents without switching tools",
+			description:
+				"Use the best agents as soon as they come out, with your own subscriptions. Your artifacts, branches, and plugins work across all of them.",
 		},
 	},
 } satisfies Record<string, LandingCopy>;
