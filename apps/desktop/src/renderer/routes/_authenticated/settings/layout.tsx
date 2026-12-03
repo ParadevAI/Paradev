@@ -27,8 +27,6 @@ export const Route = createFileRoute("/_authenticated/settings")({
 	component: SettingsLayout,
 });
 
-const FULL_WIDTH_SUBPAGE_PATHS = ["/settings/billing/plans"];
-
 const SECTION_ORDER: SettingsSection[] = [
 	"account",
 	"connections",
@@ -187,10 +185,9 @@ function SettingsLayout() {
 		[navigate, location.pathname, originRoute],
 	);
 
-	const usesFullWidthContent = [
-		...FULL_WIDTH_SECTION_PATHS,
-		...FULL_WIDTH_SUBPAGE_PATHS,
-	].some((path) => location.pathname.startsWith(path));
+	const usesFullWidthContent = FULL_WIDTH_SECTION_PATHS.some((path) =>
+		location.pathname.startsWith(path),
+	);
 
 	return (
 		<div className="flex h-screen w-screen bg-background">

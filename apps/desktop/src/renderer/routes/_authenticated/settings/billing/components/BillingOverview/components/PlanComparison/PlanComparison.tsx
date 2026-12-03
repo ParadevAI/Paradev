@@ -3,15 +3,12 @@ import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import {
-	familyForPlan,
 	offersYearlyDiscount,
 	PLAN_PRICE_CURRENCY,
 	type PlanFamily,
-	planForInterval,
+	type PlanTier,
 	seatPricePerMonth,
-	subscriptionIsYearly,
 } from "@superset/shared/billing";
-import { COMPANY } from "@superset/shared/constants";
 import {
 	COMPARISON_SECTIONS,
 	type ComparisonValue,
@@ -22,26 +19,11 @@ import {
 import { Button } from "@superset/ui/button";
 import { Switch } from "@superset/ui/switch";
 import { cn } from "@superset/ui/utils";
-import { createFileRoute, Link } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { Fragment, useState } from "react";
-import { HiArrowLeft, HiArrowUpRight, HiCheck } from "react-icons/hi2";
-import { env } from "renderer/env.renderer";
-import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
-import { usePlanCatalog } from "renderer/hooks/usePlanCatalog";
-import { track } from "renderer/lib/analytics";
-import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { electronTrpc } from "renderer/lib/electron-trpc";
-import { PlanChangeDialog } from "../components/PlanChangeDialog";
-import { useBillingActions } from "../hooks/useBillingActions";
+import { Fragment } from "react";
+import { HiCheck } from "react-icons/hi2";
 
-export const Route = createFileRoute("/_authenticated/settings/billing/plans/")(
-	{
-		component: PlansPage,
-	},
-);
-
-type PlanCardAction =
+export type PlanCardAction =
 	| "current"
 	| "upgrade"
 	| "downgrade"
@@ -70,8 +52,8 @@ type PlanCardData = {
 	actions: Array<PlanCardActionButton & { label: MessageDescriptor }>;
 };
 
-const LABEL_COLUMN_WIDTH = 180;
-const PLAN_COLUMN_MIN_WIDTH = 144;
+const LABEL_COLUMN_WIDTH = 140;
+const PLAN_COLUMN_MIN_WIDTH = 136;
 
 const FREE_CARD: PlanCardData = {
 	id: "free",
@@ -150,61 +132,49 @@ function paidCard(family: PlanFamily): PlanCardData {
 	};
 }
 
-function PlansPage() {
-	// Seeded from the subscription, not hardcoded: showing Annual to a monthly
-	// subscriber turned the Pro column's "Current plan" into a live
-	// "Change to Annual" that bills a year up front. A manual toggle wins from
-	// then on, and Annual stays the default for free and enterprise, which have
-	// no interval to read.
+interface PlanComparisonProps {
+	catalog: PlanFamily[];
+	loadFailed: boolean;
+	onRetry: () => void;
+	currentPlan: PlanTier;
+	currentColumn: string;
+	planResolved: boolean;
+	cancelAt: Date | null | undefined;
+	subscribedYearly: boolean | null;
+	isYearly: boolean;
+	onYearlyChange: (yearly: boolean) => void;
+	canChangePlan: boolean;
+	isUpgrading: boolean;
+	isCanceling: boolean;
+	isRestoring: boolean;
+	onAction: (action: PlanCardAction, family: PlanFamily | undefined) => void;
+}
+
+export function PlanComparison({
+	catalog,
+	loadFailed,
+	onRetry,
+	currentPlan,
+	currentColumn,
+	planResolved,
+	cancelAt,
+	subscribedYearly,
+	isYearly,
+	onYearlyChange,
+	canChangePlan,
+	isUpgrading,
+	isCanceling,
+	isRestoring,
+	onAction,
+}: PlanComparisonProps) {
 	const { t, i18n } = useLingui();
 	const { formatCurrency } = useFormat();
-	const catalogQuery = usePlanCatalog();
-	const catalog = catalogQuery.data ?? [];
-	const [manualIsYearly, setManualIsYearly] = useState<boolean | null>(null);
-	const {
-		upgrade,
-		cancel,
-		restore,
-		isUpgrading,
-		isCanceling,
-		isRestoring,
-		pendingChange,
-		confirmChange,
-		dismissChange,
-		isConfirming,
-	} = useBillingActions();
-	const openUrl = electronTrpc.external.openUrl.useMutation();
-
-	const {
-		plan: currentPlan,
-		isReady: planResolved,
-		activePlan,
-	} = useCurrentPlan();
-	const cancelAt = activePlan?.cancelAt;
-	const currentColumn =
-		currentPlan === "pro"
-			? (familyForPlan(catalog, activePlan?.autumnPlanId)?.family.family ??
-				"pro")
-			: currentPlan;
 	const planCards = [FREE_CARD, ...catalog.map(paidCard), ENTERPRISE_CARD];
-
-	const subscribedYearly = activePlan ? subscriptionIsYearly(activePlan) : null;
-	const isYearly = manualIsYearly ?? subscribedYearly ?? true;
-	const setIsYearly = setManualIsYearly;
-
-	// Explicit, not defaulted: this list is what checkout bills, and it must be
-	// the same definition of a seat the subscription hooks use.
-	const { data: membersData } = cloudTrpc.organization.listMembers.useQuery({
-		includeDeactivated: false,
-	});
-	// Seats are billed from this — never derive it from an unresolved query.
-	const memberCount =
-		membersData && membersData.length > 0 ? membersData.length : undefined;
+	const isAllowed = ({ action }: { action: PlanCardAction }) =>
+		canChangePlan || action === "current" || action === "contact";
 
 	const cardName = (card: PlanCardData) =>
 		typeof card.name === "string" ? card.name : i18n._(card.name);
-	const currentPlanCard = planCards.find((card) => card.id === currentColumn);
-	const currentPlanLabel = currentPlanCard ? cardName(currentPlanCard) : "";
 
 	const getValue = <T,>(value: T | { monthly: T; yearly: T }): T => {
 		if (typeof value === "object" && value !== null && "monthly" in value) {
@@ -239,44 +209,6 @@ function PlansPage() {
 				? "enterprise"
 				: "paid";
 
-	const handlePlanAction = async (
-		action: PlanCardAction,
-		plan: PlanCardData,
-	) => {
-		if (action === "current") {
-			return;
-		}
-
-		if (action === "contact") {
-			track("enterprise_trial_requested", { source: "billing_plans" });
-			openUrl.mutate(COMPANY.MAIL_TO);
-			return;
-		}
-
-		if (action === "downgrade") {
-			await cancel();
-			return;
-		}
-
-		if (action === "restore") {
-			await restore();
-			return;
-		}
-
-		if (memberCount === undefined) return;
-
-		const target = plan.family ? planForInterval(plan.family, isYearly) : null;
-		if (!target) return;
-		await upgrade({
-			planId: target.id,
-			planName: plan.family?.name ?? target.name,
-			annual: target.interval === "year",
-			seats: memberCount,
-			source: "billing_plans",
-			returnUrl: env.NEXT_PUBLIC_WEB_URL,
-		});
-	};
-
 	const renderComparisonValue = (value: ComparisonValue | null) => {
 		if (value === null || value === false) {
 			return (
@@ -310,53 +242,11 @@ function PlansPage() {
 	};
 
 	return (
-		<div className="mx-auto w-full max-w-7xl p-6">
-			<div className="mb-6 space-y-4">
-				<Button variant="ghost" size="sm" asChild>
-					<Link to="/settings/billing">
-						<HiArrowLeft className="h-4 w-4" />
-						<Trans>Billing</Trans>
-					</Link>
-				</Button>
-				<div>
-					<h2 className="text-xl font-semibold">
-						<Trans>Plans</Trans>
-					</h2>
-					<p className="text-sm text-muted-foreground mt-1">
-						<Trans>
-							You are on the{" "}
-							<span className="text-foreground font-medium">
-								{currentPlanLabel} plan
-							</span>
-							. If you have any questions or would like further support with
-							your plan,{" "}
-							<button
-								type="button"
-								onClick={() => {
-									track("billing_support_contacted", {
-										source: "billing_plans_inline",
-									});
-									openUrl.mutate(COMPANY.MAIL_TO);
-								}}
-								className="inline-flex items-center gap-1 text-primary hover:underline"
-							>
-								contact us
-								<HiArrowUpRight className="h-3 w-3" />
-							</button>
-							.
-						</Trans>
-					</p>
-				</div>
-			</div>
-
-			{catalogQuery.isError && (
+		<div>
+			{loadFailed && (
 				<div className="mb-4 flex items-center gap-3 text-sm text-muted-foreground">
 					<Trans>Could not load plans.</Trans>
-					<Button
-						size="sm"
-						variant="outline"
-						onClick={() => catalogQuery.refetch()}
-					>
+					<Button size="sm" variant="outline" onClick={onRetry}>
 						<Trans>Retry</Trans>
 					</Button>
 				</div>
@@ -365,7 +255,7 @@ function PlansPage() {
 				<div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
 					<Switch
 						checked={isYearly}
-						onCheckedChange={setIsYearly}
+						onCheckedChange={onYearlyChange}
 						aria-label={t({ message: "Billed yearly" })}
 					/>
 					{isYearly ? (
@@ -532,7 +422,7 @@ function PlansPage() {
 
 									if (rowKey === "plan") {
 										return (
-											<div key={plan.id} className="px-4 py-2.5">
+											<div key={plan.id} className="px-3 py-2.5">
 												<div className="space-y-0.5">
 													<div className="text-base font-medium">
 														{cardName(plan)}
@@ -560,7 +450,7 @@ function PlansPage() {
 										return (
 											<div
 												key={plan.id}
-												className="flex items-center gap-2 px-4 py-2.5 text-xs text-muted-foreground"
+												className="flex items-center gap-2 px-3 py-2.5 text-xs text-muted-foreground"
 											>
 												<span>{i18n._(getValue(plan.billingText))}</span>
 											</div>
@@ -568,9 +458,9 @@ function PlansPage() {
 									}
 
 									return (
-										<div key={plan.id} className="px-4 py-3">
+										<div key={plan.id} className="px-3 py-3">
 											<div className="flex flex-col gap-2">
-												{planActions.map((action) => (
+												{planActions.filter(isAllowed).map((action) => (
 													<Button
 														key={action.label}
 														variant={action.variant}
@@ -585,9 +475,7 @@ function PlansPage() {
 															action.action === "current" ||
 															(action.action === "upgrade" && isUpgrading)
 														}
-														onClick={() =>
-															handlePlanAction(action.action, plan)
-														}
+														onClick={() => onAction(action.action, plan.family)}
 													>
 														{action.label}
 													</Button>
@@ -637,7 +525,7 @@ function PlansPage() {
 											{planCards.map((plan) => (
 												<div
 													key={`${row.id}-${plan.id}`}
-													className="flex items-center justify-start gap-2 px-4 py-2.5"
+													className="flex items-center justify-start gap-2 px-3 py-2.5"
 												>
 													{renderComparisonValue(
 														comparisonValue(
@@ -663,12 +551,14 @@ function PlansPage() {
 					</div>
 				</div>
 			</div>
-			<PlanChangeDialog
-				change={pendingChange}
-				isConfirming={isConfirming}
-				onConfirm={confirmChange}
-				onDismiss={dismissChange}
-			/>
+			{!canChangePlan && (
+				<p className="mt-3 text-sm text-muted-foreground">
+					<Trans>
+						Only an organization owner can change the plan. Ask yours to
+						upgrade.
+					</Trans>
+				</p>
+			)}
 		</div>
 	);
 }

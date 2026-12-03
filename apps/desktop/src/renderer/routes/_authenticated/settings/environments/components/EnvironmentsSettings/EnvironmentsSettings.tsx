@@ -91,7 +91,7 @@ export function EnvironmentsSettings({
 						<span className="text-xs text-muted-foreground">
 							<Trans>Your plan does not include cloud environments.</Trans>{" "}
 							<Link
-								to="/settings/billing/plans"
+								to="/settings/billing"
 								className="font-medium text-foreground underline underline-offset-4"
 							>
 								<Trans>Upgrade</Trans>

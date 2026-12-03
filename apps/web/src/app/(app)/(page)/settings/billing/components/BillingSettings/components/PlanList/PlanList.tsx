@@ -11,9 +11,9 @@ import {
 	planForInterval,
 	seatPricePerMonth,
 } from "@superset/shared/billing";
-import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
-import { Switch } from "../ui/switch";
+import { Button } from "@superset/ui/button";
+import { Switch } from "@superset/ui/switch";
+import { cn } from "@superset/ui/utils";
 
 const MEMBERS_UP_TO = msg({
 	message: "{count, plural, one {Up to # member} other {Up to # members}}",

@@ -117,7 +117,7 @@ export const Paywall = () => {
 			time_spent_ms: timeSpent,
 		});
 		setIsOpen(false);
-		navigate({ to: "/settings/billing/plans" });
+		navigate({ to: "/settings/billing" });
 	};
 
 	return (

@@ -2688,9 +2688,6 @@ msgstr "Semua sesi terminal yang terbuka akan dimatikan dan host-service yang be
 msgid "All pages"
 msgstr "Semua halaman"
 
-msgid "All plans"
-msgstr "Semua paket"
-
 msgid "All plugins"
 msgstr "Semua plugin"
 
@@ -23833,9 +23830,6 @@ msgstr "Anda tidak berwenang melakukan tindakan ini."
 
 msgid "You are offline"
 msgstr "Anda sedang offline"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "Anda memakai <0>paket {currentPlanLabel}</0>. Kalau ada pertanyaan atau butuh bantuan lebih lanjut soal paket Anda, <1>hubungi kami<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Anda masuk sebagai {email}. Akun ini bukan anggota organisasi untuk tautan ini."

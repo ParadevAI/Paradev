@@ -2688,9 +2688,6 @@ msgstr "Alle offenen Terminal-Sitzungen werden beendet und laufende Host-Dienste
 msgid "All pages"
 msgstr "Alle Seiten"
 
-msgid "All plans"
-msgstr "Alle Tarife"
-
 msgid "All plugins"
 msgstr "Alle Plugins"
 
@@ -23833,9 +23830,6 @@ msgstr "Du bist für diese Aktion nicht berechtigt."
 
 msgid "You are offline"
 msgstr "Du bist offline"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "Du nutzt den <0>Tarif {currentPlanLabel}</0>. Wenn du Fragen hast oder weitere Unterstützung zu deinem Tarif möchtest, <1>melde dich bei uns<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Du bist als {email} angemeldet. Dieses Konto ist kein Mitglied der Organisation dieses Links."

@@ -2682,9 +2682,6 @@ msgstr "Усі відкриті сеанси термінала буде зав�
 msgid "All pages"
 msgstr "Усі сторінки"
 
-msgid "All plans"
-msgstr "Усі тарифи"
-
 msgid "All plugins"
 msgstr "Усі плагіни"
 
@@ -23827,9 +23824,6 @@ msgstr "Ви не маєте дозволу на виконання цієї д�
 
 msgid "You are offline"
 msgstr "Ви офлайн"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "Ви на <0>тарифі {currentPlanLabel}</0>. Якщо у вас є запитання або вам потрібна додаткова допомога з тарифом, <1>зв'яжіться з нами<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Ви ввійшли як {email}. Цей обліковий запис не є учасником організації, до якої належить це посилання."

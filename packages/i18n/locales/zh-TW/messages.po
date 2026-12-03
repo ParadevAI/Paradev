@@ -2688,9 +2688,6 @@ msgstr "所有開啟的終端會話都會被結束，正在執行的主機服務
 msgid "All pages"
 msgstr "所有頁面"
 
-msgid "All plans"
-msgstr "全部方案"
-
 msgid "All plugins"
 msgstr "所有外掛"
 
@@ -23833,9 +23830,6 @@ msgstr "你沒有執行此操作的權限。"
 
 msgid "You are offline"
 msgstr "你已離線"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "你目前使用的是<0>{currentPlanLabel}方案</0>。如有任何疑問，或希望就方案獲得進一步支援，請<1>聯絡我們<2/></1>。"
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "你目前以 {email} 登入。此帳號不是此連結所屬組織的成員。"

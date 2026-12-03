@@ -2688,9 +2688,6 @@ msgstr "Se cerrarán todas las sesiones de terminal abiertas y se detendrán los
 msgid "All pages"
 msgstr "Todas las páginas"
 
-msgid "All plans"
-msgstr "Todos los planes"
-
 msgid "All plugins"
 msgstr "Todos los plugins"
 
@@ -23833,9 +23830,6 @@ msgstr "No tienes autorización para realizar esta acción."
 
 msgid "You are offline"
 msgstr "Estás sin conexión"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "Tienes el <0>plan {currentPlanLabel}</0>. Si tienes alguna duda o necesitas más ayuda con tu plan, <1>contáctanos<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Has iniciado sesión como {email}. Esta cuenta no es miembro de la organización de este enlace."

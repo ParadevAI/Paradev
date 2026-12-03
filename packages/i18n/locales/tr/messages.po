@@ -2688,9 +2688,6 @@ msgstr "Açık tüm terminal oturumları sonlandırılacak ve çalışan host hi
 msgid "All pages"
 msgstr "Tüm sayfalar"
 
-msgid "All plans"
-msgstr "Tüm planlar"
-
 msgid "All plugins"
 msgstr "Tüm eklentiler"
 
@@ -23833,9 +23830,6 @@ msgstr "Bu işlemi yapma yetkiniz yok."
 
 msgid "You are offline"
 msgstr "Çevrimdışısınız"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "<0>{currentPlanLabel} planındasınız</0>. Sorularınız varsa veya planınızla ilgili destek isterseniz <1>bize ulaşın<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "{email} olarak oturum açtınız. Bu hesap, bu bağlantının ait olduğu kuruluşun üyesi değil."

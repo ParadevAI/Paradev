@@ -2688,9 +2688,6 @@ msgstr "所有打开的终端会话都会被结束，正在运行的主机服务
 msgid "All pages"
 msgstr "所有页面"
 
-msgid "All plans"
-msgstr "全部方案"
-
 msgid "All plugins"
 msgstr "所有插件"
 
@@ -23833,9 +23830,6 @@ msgstr "你没有执行此操作的权限。"
 
 msgid "You are offline"
 msgstr "你已离线"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "你当前使用的是<0>{currentPlanLabel}方案</0>。如有任何疑问，或希望就方案获得进一步支持，请<1>联系我们<2/></1>。"
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "你当前以 {email} 登录。此账号不是该链接所属组织的成员。"

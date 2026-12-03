@@ -2688,9 +2688,6 @@ msgstr "Mọi phiên terminal đang mở sẽ bị kết thúc và các host-ser
 msgid "All pages"
 msgstr "Tất cả các trang"
 
-msgid "All plans"
-msgstr "Tất cả các gói"
-
 msgid "All plugins"
 msgstr "Tất cả plugin"
 
@@ -23833,9 +23830,6 @@ msgstr "Bạn không được phép thực hiện thao tác này."
 
 msgid "You are offline"
 msgstr "Bạn đang ngoại tuyến"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "Bạn đang dùng <0>gói {currentPlanLabel}</0>. Nếu có thắc mắc hoặc cần hỗ trợ thêm về gói của mình, hãy <1>liên hệ với chúng tôi<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Bạn đang đăng nhập với {email}. Tài khoản này không phải là thành viên của tổ chức mà liên kết này thuộc về."

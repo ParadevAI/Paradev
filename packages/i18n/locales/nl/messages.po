@@ -2688,9 +2688,6 @@ msgstr "Alle open terminalsessies worden beëindigd en draaiende hostservices wo
 msgid "All pages"
 msgstr "Alle pagina's"
 
-msgid "All plans"
-msgstr "Alle plannen"
-
 msgid "All plugins"
 msgstr "Alle plugins"
 
@@ -23833,9 +23830,6 @@ msgstr "Je bent niet bevoegd om deze actie uit te voeren."
 
 msgid "You are offline"
 msgstr "Je bent offline"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "Je zit op het <0>{currentPlanLabel}-plan</0>. Heb je vragen of wil je meer hulp bij je plan, <1>neem dan contact op<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Je bent aangemeld als {email}. Dit account is geen lid van de organisatie van deze link."

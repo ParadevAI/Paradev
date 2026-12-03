@@ -2688,9 +2688,6 @@ msgstr "Все открытые сессии терминала будут за�
 msgid "All pages"
 msgstr "Все страницы"
 
-msgid "All plans"
-msgstr "Все тарифы"
-
 msgid "All plugins"
 msgstr "Все плагины"
 
@@ -23833,9 +23830,6 @@ msgstr "У вас нет прав на это действие."
 
 msgid "You are offline"
 msgstr "Нет подключения"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "У вас <0>тариф {currentPlanLabel}</0>. Если есть вопросы или нужна помощь с тарифом, <1>напишите нам<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Вы вошли как {email}. Эта учётная запись не входит в организацию, к которой относится эта ссылка."

@@ -2688,9 +2688,6 @@ msgstr "Všechny otevřené relace terminálu budou ukončeny a všechny běží
 msgid "All pages"
 msgstr "Všechny stránky"
 
-msgid "All plans"
-msgstr "Všechny tarify"
-
 msgid "All plugins"
 msgstr "Všechny pluginy"
 
@@ -23833,9 +23830,6 @@ msgstr "K této akci nemáte oprávnění."
 
 msgid "You are offline"
 msgstr "Jste offline"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "Máte <0>tarif {currentPlanLabel}</0>. Pokud máte dotazy nebo potřebujete s tarifem pomoct, <1>ozvěte se nám<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Jste přihlášeni jako {email}. Tento účet není členem organizace, pro kterou je tento odkaz."

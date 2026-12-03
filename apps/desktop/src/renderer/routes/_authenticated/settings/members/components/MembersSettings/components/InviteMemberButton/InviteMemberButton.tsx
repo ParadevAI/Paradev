@@ -31,7 +31,7 @@ export function InviteMemberButton() {
 						/>
 					)}{" "}
 					<Link
-						to={scheduled ? "/settings/billing" : "/settings/billing/plans"}
+						to="/settings/billing"
 						className="font-medium text-foreground underline underline-offset-4"
 					>
 						{scheduled ? (

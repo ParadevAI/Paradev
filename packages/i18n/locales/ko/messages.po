@@ -2688,9 +2688,6 @@ msgstr "열려 있는 모든 터미널 세션이 종료되고 실행 중인 호�
 msgid "All pages"
 msgstr "모든 페이지"
 
-msgid "All plans"
-msgstr "전체 플랜"
-
 msgid "All plugins"
 msgstr "모든 플러그인"
 
@@ -23833,9 +23830,6 @@ msgstr "이 동작을 수행할 권한이 없습니다."
 
 msgid "You are offline"
 msgstr "오프라인 상태입니다"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "현재 <0>{currentPlanLabel} 플랜</0>을 사용 중입니다. 플랜에 대해 궁금한 점이 있거나 도움이 필요하면 <1>문의해 주세요<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "{email}(으)로 로그인되어 있습니다. 이 계정은 이 링크의 조직 구성원이 아닙니다."

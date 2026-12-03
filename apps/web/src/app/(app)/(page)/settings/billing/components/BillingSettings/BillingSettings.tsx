@@ -13,13 +13,13 @@ import {
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
-import { PlanList } from "@superset/ui/plan-list";
 import { toast } from "@superset/ui/sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTRPC } from "@/trpc/react";
 import { CloudUsageCard } from "./components/CloudUsageCard";
 import { PlanChangeDialog } from "./components/PlanChangeDialog";
+import { PlanList } from "./components/PlanList";
 import { useBillingActions } from "./hooks/useBillingActions";
 import { usePlanCatalog } from "./hooks/usePlanCatalog";
 
