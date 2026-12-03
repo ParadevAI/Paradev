@@ -16894,6 +16894,9 @@ msgstr "실행 중인 에이전트는 다시 실행해야 바뀝니다."
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "릴레이 접근이 활성화되었습니다. 릴레이에 연결하는 중…"
 
+msgid "Release"
+msgstr "릴리스"
+
 msgid "Release control"
 msgstr "제어 해제"
 

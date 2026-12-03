@@ -16894,6 +16894,9 @@ msgstr "Jalankan ulang agen yang sedang berjalan untuk menggantinya."
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Akses relay aktif, menghubungkan ke relay…"
 
+msgid "Release"
+msgstr "Rilis"
+
 msgid "Release control"
 msgstr "Lepaskan kendali"
 

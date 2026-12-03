@@ -16894,6 +16894,9 @@ msgstr "Hãy khởi chạy lại các agent đang chạy để đổi sang tài 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Đã bật truy cập relay, đang kết nối tới relay…"
 
+msgid "Release"
+msgstr "Bản phát hành"
+
 msgid "Release control"
 msgstr "Ngừng điều khiển"
 

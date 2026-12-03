@@ -16894,6 +16894,9 @@ msgstr "Vuelve a lanzar los agentes en marcha para cambiarlos."
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Acceso por relay habilitado, conectando al relay…"
 
+msgid "Release"
+msgstr "Versión"
+
 msgid "Release control"
 msgstr "Liberar el control"
 

@@ -21,6 +21,9 @@
  *      every environment that has a bundle -> the new bundle, `Default` ->
  *      image, the internal organization's environment -> the new golden + the
  *      setup and start overrides; the previous golden deleted
+ *   6. with the sandbox-overlay-root flag on for the internal organization:
+ *      the environment image of this checkout and a golden made from it, as a
+ *      `release` build of the internal environment (it never fails the release)
  *
  *   SUPERSET_INTERNAL_ORGANIZATION_ID=… SUPERSET_INTERNAL_ENVIRONMENT_ID=… bun run release [--production] [--skip-image] [--keep-old]
  *
@@ -121,6 +124,8 @@ if (PRODUCTION) {
 	const uri = (await uriResponse.json()) as { uri?: string };
 	if (!uri.uri) fail("could not resolve the production connection string");
 	process.env.DATABASE_URL = uri.uri;
+	// Goldens are deleted only by a production deployment (pruneGoldens).
+	process.env.VERCEL_ENV = "production";
 	process.env.DATABASE_URL_UNPOOLED = uri.uri;
 	log(`database: Neon branch ${main.name} (${main.id})`);
 } else if (!process.env.DATABASE_URL) {
@@ -615,6 +620,31 @@ if (
 		await deleteSandbox(previous.sourceRef);
 		log(`previous golden ${previous.sourceRef} deleted`);
 	}
+}
+// 6. the environment image and its golden
+const { overlayRootEnabled } = await import(
+	"@superset/trpc/lib/sandbox/overlay-root"
+);
+if (await overlayRootEnabled(ORGANIZATION_ID as string)) {
+	const { releaseImageGolden } = await import("./image-golden");
+	const checkout = join(import.meta.dir, "..", "..", "..", "..");
+	await releaseImageGolden({
+		environmentId: internal.id,
+		organizationId: ORGANIZATION_ID as string,
+		repositoryId: monorepo.id,
+		checkout,
+		commitSha: Bun.spawnSync(["git", "-C", checkout, "rev-parse", "HEAD"])
+			.stdout.toString()
+			.trim(),
+		baseTag: SKIP_IMAGE ? "latest" : candidateTag,
+		tag: `environment-${candidateTag}`,
+		cacheTag: "environment-cache",
+		golden: `env-image-${Date.now().toString(36)}`,
+		credentials,
+		log,
+	}).catch((error) =>
+		console.log(`::warning::image golden: ${String(error).slice(0, 500)}`),
+	);
 }
 log("release done");
 process.exit(0);

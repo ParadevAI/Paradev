@@ -16894,6 +16894,9 @@ msgstr "Перезапустите работающих агентов, чтоб
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Доступ через реле включён, подключаемся к реле…"
 
+msgid "Release"
+msgstr "Релиз"
+
 msgid "Release control"
 msgstr "Отпустить управление"
 

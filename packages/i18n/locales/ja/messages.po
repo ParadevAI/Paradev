@@ -16894,6 +16894,9 @@ msgstr "実行中のエージェントを切り替えるには再起動してく
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "リレーアクセスを有効にしました。リレーに接続中…"
 
+msgid "Release"
+msgstr "リリース"
+
 msgid "Release control"
 msgstr "操作を終了"
 

@@ -16894,6 +16894,9 @@ msgstr "Herstart draaiende agents om ze te wisselen."
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Relaytoegang ingeschakeld, verbinden met de relay…"
 
+msgid "Release"
+msgstr "Release"
+
 msgid "Release control"
 msgstr "Besturing loslaten"
 
