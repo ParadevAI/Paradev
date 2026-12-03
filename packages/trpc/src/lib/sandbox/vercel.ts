@@ -838,7 +838,9 @@ export async function wakeSandbox(args: {
 				await providerStep("wait for drive", () =>
 					waitForDriveDetached(workspaceDrive, clock),
 				).catch((error) => {
-					throw new CloudWorkspaceNotStartedError(error);
+					throw error instanceof DriveStillAttachedError
+						? new CloudWorkspaceNotStartedError(error)
+						: error;
 				});
 			}
 			await providerStep("update mounts", () =>
@@ -1435,17 +1437,15 @@ function deleteAllowed(what: string, madeByCaller: boolean): boolean {
 	return false;
 }
 
-/** Throws while a box holds it; a drive already gone is the state we wanted. */
-export async function deleteDrive(workspaceDrive: string): Promise<void> {
-	if (!deleteAllowed(`drive ${workspaceDrive}`, false)) return;
-	const drive = await Drive.get({
-		...credentials(),
-		name: workspaceDrive,
-	}).catch((error) => {
+/** Throws while a box holds it; a drive already gone is the state we wanted. False when refused. */
+export async function deleteDrive(name: string): Promise<boolean> {
+	if (!deleteAllowed(`drive ${name}`, false)) return false;
+	const drive = await Drive.get({ ...credentials(), name }).catch((error) => {
 		if (isNotFound(error)) return null;
 		throw error;
 	});
 	await drive?.delete();
+	return true;
 }
 
 /**

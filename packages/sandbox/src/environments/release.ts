@@ -125,7 +125,7 @@ if (PRODUCTION) {
 	const uri = (await uriResponse.json()) as { uri?: string };
 	if (!uri.uri) fail("could not resolve the production connection string");
 	process.env.DATABASE_URL = uri.uri;
-	// Goldens are deleted only by a production deployment (pruneGoldens).
+	// Only production deletes a golden a row names: pruneGoldens and the previous golden below.
 	process.env.VERCEL_ENV = "production";
 	process.env.DATABASE_URL_UNPOOLED = uri.uri;
 	log(`database: Neon branch ${main.name} (${main.id})`);

@@ -79,6 +79,7 @@ function fakeDeps(more: Partial<RetentionDeps> = {}, unnamed: string[] = []) {
 		},
 		deleteDrive: async (name) => {
 			done.push(name);
+			return true;
 		},
 		log: (line) => {
 			lines.push(line);
@@ -346,6 +347,7 @@ describe("the cleanup job", () => {
 			deleteDrive: async (name) => {
 				if (name.includes("sfo1")) throw new Error("drive is attached");
 				done.push(name);
+				return true;
 			},
 		});
 		expect((await counts(deps)).drives).toEqual({

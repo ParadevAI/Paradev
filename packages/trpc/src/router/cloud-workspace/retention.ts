@@ -167,10 +167,7 @@ const RULES: Array<{ name: string; select: (ctx: Ctx) => Promise<Verdict[]> }> =
 						reason: agents
 							? "not the current release's, nor the previous one's within 48 h"
 							: "no workspace row names it, made more than 7 days ago",
-						act: async () => {
-							await ctx.deps.deleteDrive(drive.name);
-							return true;
-						},
+						act: () => ctx.deps.deleteDrive(drive.name),
 					};
 				});
 			},
@@ -186,8 +183,8 @@ export type RetentionRun =
  * The cleanup job, every 6 hours, production only: the one place that
  * deletes for age or for being unused. It reads the whole Vercel listing
  * first and deletes nothing if it cannot; each rule then keeps or acts on
- * what it selects. What a failed delete leaves, no row names: the first
- * run after it is 7 days old deletes it.
+ * what it selects. What a failed delete leaves, no row names: a later run
+ * deletes it once its rule's age is reached.
  */
 export async function reapCloudWorkspaceRetention({
 	deps = defaultRetentionDeps,

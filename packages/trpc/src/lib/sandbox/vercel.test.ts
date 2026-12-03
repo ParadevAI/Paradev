@@ -663,7 +663,12 @@ describe("wakeSandbox", () => {
 		},
 	});
 	stub(globalThis, { fetch: async () => new Response("{}") });
-	stub(Drive, { get: async () => ({ currentSandboxName: undefined }) });
+	let attachedDrive = "";
+	stub(Drive, {
+		get: async ({ name }: { name: string }) => ({
+			currentSandboxName: name === attachedDrive ? "ws-other" : undefined,
+		}),
+	});
 	const identity = {
 		SUPERSET_SANDBOX_CONTRACT: "1",
 		SUPERSET_API_URL: "https://api.test",
@@ -721,6 +726,25 @@ describe("wakeSandbox", () => {
 		});
 		expect(woken).toBeNull();
 		expect(calls).toEqual([]);
+	});
+	test("a workspace drive that stays attached is a wake that could not start", async () => {
+		running = false;
+		attachedDrive = "drive-ws-box";
+		let now = 0;
+		const error = await wakeSandbox({
+			providerSandboxId: "ws-box",
+			claim: { vcpus: 4, identity, networkPolicy: {} } as never,
+			workspaceDrive: "drive-ws-box",
+			clock: {
+				now: () => now,
+				sleep: async (ms) => {
+					now += ms;
+				},
+			},
+		}).catch((caught: Error) => caught);
+		attachedDrive = "";
+		expect(error).toBeInstanceOf(CloudWorkspaceNotStartedError);
+		expect((error as Error).cause).toBeInstanceOf(DriveStillAttachedError);
 	});
 });
 

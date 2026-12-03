@@ -82,6 +82,7 @@ let swapAllowed: boolean;
 let rootDiskAgents: string;
 let goldens: Array<{ id: string; goldenRef: string }>;
 let deleteFails: Set<string>;
+let deleteRefused: boolean;
 let goldensDeleted: string[];
 
 function failOnce(name: string): void {
@@ -151,6 +152,7 @@ stub(vercel, {
 		stoppedAt !== null && now - stoppedAt >= STOP_MS,
 	deleteSandbox: async (name: string) => {
 		if (deleteFails.has(name)) throw new Error(`could not delete ${name}`);
+		if (deleteRefused) return false;
 		if (!boxes.has(name)) return true;
 		calls.push(`delete:${name}`);
 		return boxes.delete(name);
@@ -255,6 +257,7 @@ beforeEach(() => {
 	rootDiskAgents = "";
 	goldens = [];
 	deleteFails = new Set();
+	deleteRefused = false;
 	goldensDeleted = [];
 });
 
@@ -403,6 +406,13 @@ describe("environmentBuildWorkflow", () => {
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(goldensDeleted).toEqual([]);
 			expect(build.status).toBe("succeeded");
+		});
+
+		test("a refused delete leaves the golden unmarked", async () => {
+			deleteRefused = true;
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(goldensDeleted).toEqual([]);
+			expect(boxes.has("env-oldest")).toBe(true);
 		});
 	});
 });

@@ -8,7 +8,6 @@ import { type AnyColumn, and, eq, isNull, type SQL, sql } from "drizzle-orm";
 import {
 	deleteDrive,
 	deleteSandbox,
-	stopSandbox,
 	waitForDriveDetached,
 } from "../../lib/sandbox";
 
@@ -77,16 +76,15 @@ export async function namedDrives(
 
 /**
  * Deletes a box, with its snapshots, then its drive, unless a row names the
- * box; false when one does. No row names what a failed delete leaves, so
- * the cleanup job deletes it on its first run after it is 7 days old.
+ * box; false when one does or the delete is refused. No row names what a
+ * failed delete leaves, so the cleanup job deletes it once it is 7 days old.
  */
 export async function teardownBox(
 	name: string,
 	workspaceDrive?: string | null,
 ): Promise<boolean> {
 	if ((await namedSandboxes([name])).has(name)) return false;
-	await stopSandbox(name);
-	await deleteSandbox(name);
+	if (!(await deleteSandbox(name))) return false;
 	if (workspaceDrive) {
 		await waitForDriveDetached(workspaceDrive);
 		await deleteDrive(workspaceDrive);
