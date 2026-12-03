@@ -55,6 +55,7 @@ import {
 	SANDBOX_REGION_IDS,
 } from "@superset/shared/sandbox/regions";
 import { Sandbox } from "@vercel/sandbox";
+import { waitForStartHook } from "./start-hook";
 import { sameRepository } from "./utils/sameRepository";
 
 // The provisioning code imports the API env schema; an operator running this
@@ -125,8 +126,6 @@ if (PRODUCTION) {
 	const uri = (await uriResponse.json()) as { uri?: string };
 	if (!uri.uri) fail("could not resolve the production connection string");
 	process.env.DATABASE_URL = uri.uri;
-	// Only production deletes a golden a row names: pruneGoldens and the previous golden below.
-	process.env.VERCEL_ENV = "production";
 	process.env.DATABASE_URL_UNPOOLED = uri.uri;
 	log(`database: Neon branch ${main.name} (${main.id})`);
 } else if (!process.env.DATABASE_URL) {
@@ -332,6 +331,7 @@ async function runLong(
 			`golden: the checkout never reported ready; ${golden} left for inspection`,
 		);
 }
+log(`golden: start hook ${await waitForStartHook(goldenBox)}`);
 log(
 	"golden: running the setup hook (dependency install takes several minutes)",
 );
@@ -628,7 +628,9 @@ if (
 	if (KEEP_OLD) {
 		log(`previous golden ${previous.sourceRef} kept (--keep-old)`);
 	} else {
-		const deleted = await deleteSandbox(previous.sourceRef);
+		const deleted = await deleteSandbox(previous.sourceRef, {
+			madeByCaller: PRODUCTION,
+		});
 		log(
 			`previous golden ${previous.sourceRef} ${deleted ? "deleted" : "kept"}`,
 		);
