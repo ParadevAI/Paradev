@@ -244,9 +244,20 @@ export const Composer = memo(function Composer({
 			[workspace?.projectId, hostUrl],
 		),
 	);
-	const uploadAttachments = useUploadAttachments(workspaceId);
+	const {
+		send: uploadAttachments,
+		trackAttached,
+		uploading,
+	} = useUploadAttachments(workspaceId);
 	const { storedDraft, onDraftChange, clearDraft, takeDraft } =
 		useComposerDraft(draftKey, draftPersisted);
+	const changeDraft = useCallback(
+		(draft: ComposerDraft) => {
+			onDraftChange(draft);
+			trackAttached(draft.attachments.map((attachment) => attachment.file));
+		},
+		[onDraftChange, trackAttached],
+	);
 	const [editorResets, setEditorResets] = useState(0);
 	const blockedDraftSink = useRef(onDraftBlocked);
 	useLayoutEffect(() => {
@@ -714,7 +725,7 @@ export const Composer = memo(function Composer({
 					history={history}
 					key={`${draftKey}#${editorResets}`}
 					mentionProviders={mentionProviders}
-					onDraftChange={onDraftChange}
+					onDraftChange={changeDraft}
 					onStop={stop}
 					onSubmit={handleSubmit}
 					ref={promptInputRef}
@@ -738,6 +749,7 @@ export const Composer = memo(function Composer({
 								: "ready"
 					}
 					stopOnEscape={!escapeGoesBack}
+					uploading={uploading}
 					toolbar={
 						target ? (
 							<span className="flex h-6 min-w-0 max-w-48 items-center rounded-md border border-border/60 px-2 font-sans text-foreground/70 text-xs">
