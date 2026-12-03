@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
 	anchorFor,
+	authorBody,
 	checkFor,
 	hunksOf,
 	parseFlags,
@@ -176,4 +177,21 @@ test("parseFlags reads values and switches", () => {
 		"dry-run": true,
 		out: "dir",
 	});
+});
+
+test("authorBody drops what review bots appended", () => {
+	const body = [
+		"Fixes paging.",
+		"",
+		"<!-- This is an auto-generated description by cubic. -->",
+		"## Summary by cubic",
+		"Bot text.",
+		"<!-- End of auto-generated description by cubic. -->",
+		"",
+		"Tested by hand.",
+		"<!-- This is an auto-generated comment: release notes by coderabbit.ai -->",
+		"More bot text.",
+	].join("\n");
+	expect(authorBody(body)).toBe("Fixes paging.\n\nTested by hand.");
+	expect(authorBody(null)).toBe("");
 });

@@ -226,6 +226,21 @@ export function checkFor({ score, findings, passScore }) {
 	};
 }
 
+/**
+ * The description as the author wrote it. Review bots append their own
+ * summaries between marker comments, and a reviewer that reads those is no
+ * longer reviewing independently.
+ */
+export function authorBody(body) {
+	return (body ?? "")
+		.replace(
+			/<!--\s*This is an auto-generated[\s\S]*?(?:<!--\s*end of auto-generated[^>]*-->|$)/gi,
+			"",
+		)
+		.replace(/\n{3,}/g, "\n\n")
+		.trim();
+}
+
 export function validateReview(review) {
 	const problems = [];
 	const need = (ok, message) => ok || problems.push(message);
@@ -501,7 +516,7 @@ function context(flags) {
 		number: target.number,
 		url: pr.html_url,
 		title: pr.title,
-		body: pr.body ?? "",
+		body: authorBody(pr.body),
 		author: pr.user.login,
 		baseRef: pr.base.ref,
 		baseSha: pr.base.sha,
@@ -527,6 +542,7 @@ function context(flags) {
 			`git worktree add --detach "\${TMPDIR:-/tmp}/pr-review-${headSha.slice(0, 12)}" ${headSha}`,
 			`git diff ${compare.merge_base_commit.sha}...${headSha}`,
 		],
+		cleanup: `git worktree remove --force "\${TMPDIR:-/tmp}/pr-review-${headSha.slice(0, 12)}"`,
 	};
 	process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 	return skip ? EXIT.skipped : EXIT.ok;

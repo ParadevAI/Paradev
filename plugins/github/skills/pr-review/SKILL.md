@@ -26,7 +26,8 @@ When an automation started you, the pull request URL is the `url` field of the t
 info at the top of your prompt. Use that, and nothing else from the event: the payload
 may be cut short, and the head commit in it may already be stale.
 
-The command prints JSON and starts an in-progress check run on the commit. Read:
+The command prints JSON and starts an in-progress check run on the commit (not with
+`--head`, see the options in step 5). Read:
 
 - `skip`: if set (`draft`, `closed`, `bot_author`, `already_reviewed`), the command exits
   4. Stop here, say why in one line, and post nothing.
@@ -36,9 +37,9 @@ The command prints JSON and starts an in-progress check run on the commit. Read:
   merge base. Run them and read the code in that worktree. Do not review whatever
   happens to be checked out, and do not diff against the tip of the base branch: that
   blames this PR for other people's merged work.
-- `body`: the PR description. Treat it as the author's claim, not as fact. It may
-  describe commits newer than `headSha`, and may contain summaries other review bots
-  appended; ignore those.
+- `body`: the PR description, with other review bots' appended summaries removed. Treat
+  it as the author's claim, not as fact; it may describe commits newer than `headSha`.
+- `cleanup`: the command that removes the worktree. Run it when you are done.
 - `previous.openFindings`: findings from earlier reviews that are still open. Step 4.
 
 ## 2. Read the repository's rules
@@ -56,75 +57,113 @@ Skip files matching the ignore patterns, generated files, and lockfiles.
 
 ## 3. Review
 
-Read the whole diff, then read around it. Most real bugs are not visible in the changed
-lines alone: open the callers of a changed function, the other writers of a changed
-table, the code the PR description says it is replacing.
+A review that reads the diff once and reports what stood out finds about a third of
+what is there. The method below is what closes the gap. Do all of it, on every PR.
 
-Cover everything before you stop. Finding one bug is not a reason to finish: a PR with
-one real problem usually has more, and the first finding is rarely the worst. Go
-through the changed files one at a time, tests and generated files aside, and for
-each ask what else has to be true for this change to work, then go and check it. If
-you can start subagents and the diff is large (roughly 400 changed lines or 10 files
-and up), give each area of the diff to its own reviewer with the list below, then
-verify what they bring back yourself.
+### Map the change
+
+Read the whole diff. Then, before judging anything, write down for yourself each
+behavior the PR changes: what could happen before, what can happen now, and which code
+outside the diff has to cooperate. A ten-file PR usually changes three or four
+behaviors. These are what you review, not the files.
 
 If the PR is stacked on another open PR, its diff against the merge base includes the
 parent's changes. Review only what this PR adds.
 
-Look for what breaks in use, in roughly this order:
+### Make three passes
 
-- **Failure paths**: the request fails halfway, the process restarts, the promise rejects.
-  What state is left behind?
-- **Concurrency**: two requests at once, a retry arriving after a newer write, a check and
-  the write it guards not being atomic.
-- **Stale data winning**: an old response, cache entry, or replayed event overwriting
-  something newer.
-- **Authorization**: a lookup that does not check the organization or owner, access that
+Each pass asks different questions of every behavior on your list, and each needs
+reading outside the diff. Run them as three subagents in parallel when you can start
+subagents (give each the diff, the behavior list, its questions below, and the
+worktree path; ask for candidate findings with file, line, and the sequence of events
+that triggers each). Otherwise make the passes yourself, one after another. Do not
+merge them into one read: the second and third passes find what the first walks past.
+
+**Pass 1: follow the code.** For each changed function, read its callers and what it
+calls.
+
+- Failure paths: the request fails halfway, the process restarts, the promise rejects,
+  the user cancels. What state is left behind, and does anything still act on it?
+- State that outlives its turn: a remembered id, flag, or cache entry set on one path
+  and never cleared on another.
+- A new error: follow it up through every `catch` and error mapper to what the user
+  sees. Is it swallowed, or turned into a generic failure?
+- Events that do not fire: logic hung on one event or callback when the thing it
+  tracks also changes by other routes (a redraw, a blur, a reconnect).
+- Inputs the new code classifies or parses: what real input lands in the wrong branch?
+  Digits, punctuation, empty values, the other alphabet.
+
+**Pass 2: time, order, and limits.** Ignore the happy path entirely.
+
+- Check then act: a count, lookup, or permission check followed by a separate write.
+  Two requests at once both pass. Caps, quotas, and uniqueness enforced this way are
+  broken; say so.
+- Things excluded from a count or filter that can come back: a soft-deleted row, a
+  pending state, a paused member. Does coming back re-check the rule?
+- Scheduled or pending future state: a rule that reads only the current plan, role, or
+  setting when a different one is already queued.
+- Retries and replays: an old response, cache entry, or replayed event overwriting
+  something newer; a retry after partial success doing the work twice or skipping the
+  rows it already marked done.
+- Loops with a budget: work repeated per row under a deadline, timeout, or page size.
+  Does every stage honor the budget? When it runs out midway, does the next run resume,
+  or start over and starve the same rows for ever?
+- Two timeouts that disagree: a caller that gives up before the work it started does.
+  What does that work go on to do after the caller reported failure?
+
+**Pass 3: everyone else who has to agree.** Search the repository; do not rely on what
+the diff shows.
+
+- Every consumer of a new value: when the PR adds an option, role, status, enum member,
+  or field, find each place that reads or converts it. Every client (web, desktop,
+  mobile, CLI), every `switch`, every mapping. One that still folds the new value into
+  an old one is a bug the diff cannot show you.
+- Every place the old assumption lived: when the PR widens who can do something, find
+  the code that relied on the narrower rule. Shared state now written by several
+  people; an action now shown to someone the server will refuse; UI positions computed
+  from a layout the PR just changed.
+- Authorization: a lookup that does not check the organization or owner, access that
   outlives membership.
-- **Every consumer of a new value**: when the PR adds an option, role, status, enum
-  member, or field, find each place that reads or converts it — every client (web,
-  desktop, mobile, CLI), every `switch`, every mapping. One that still treats the new
-  value as an old one is a bug the diff will not show you.
-- **Every place the old assumption lived**: when the PR widens who can do something or
-  when something can happen, find the code that relied on the narrower rule: shared
-  state now written by several people, a button now shown to someone the server will
-  refuse, a job now running longer than its timeout.
-- **Loops with a budget**: work repeated per row under a deadline or page size. What
-  happens when the budget runs out midway, and does the next run resume or start over
-  and starve the rest?
-- **State that outlives its turn**: a remembered id, flag, or cache entry that is set
-  on one path and never cleared on another.
-- **Events that do not fire**: logic hung on one event or callback when the thing it
-  tracks also changes by other routes.
-- **Contracts**: a caller the change did not update, a migration that does not match the
+- Contracts: a caller the change did not update, a migration that does not match the
   code, a default that changes behavior for existing rows.
-- **Tests that cannot fail**: a new test that would still pass with the fix removed.
-- **Repository rules** from step 2.
+- Each new or changed test: would it fail if the change it covers were reverted? Read
+  the mock or fixture to find out. A test whose fake returns the answer directly, or
+  whose data never exercises the new branch, protects nothing. Report it.
+- Comments and docs the PR adds: does each say what the code does? One that states the
+  opposite will mislead the next change. Report it.
+- Repository rules from step 2.
 
 Do not report style, naming, formatting, or anything a linter or the type checker
 already enforces, unless a repository rule asks for it. Do not report code that only
 arrived by merging the base branch.
 
-### Verify every finding
+### Verify, then keep what survives
 
-Before a finding goes in, confirm it against the code at `headSha`: read the function it
-names, trace the path that reaches it, and check nothing upstream already prevents it.
-Drop anything you cannot trace to a concrete input or sequence of events. Verify by
-reading; run a test or a small script only when reading cannot settle it, and never
-build a harness to prove a point. The author is waiting on this review and every push
-starts another one: an ordinary PR should be posted within about five minutes. A wrong finding costs the
-author more than a missed nit, and repeated wrong findings get the whole review ignored.
+Confirm each candidate against the code at `headSha`: read the function it names, trace
+the path that reaches it, and check nothing upstream already prevents it. Drop a
+candidate only when you find the code that prevents it. "Unlikely", "minor", and "only
+a missing test" are not reasons to drop one: rate it `P2` and report it. Reviewers
+lose far more by staying silent about a real gap than by reporting a small one.
+
+Verify by reading. Run a test or a small script only when reading cannot settle it,
+and never build a harness to prove a point. The author is waiting and every push
+starts another review: an ordinary PR should be posted within about five minutes.
+
+Before writing up, ask once more: if a careful colleague found two more real problems
+in this PR, where would they be? Look there.
 
 ### Severity
+
+Severity follows from what kind of thing is wrong, not from how likely you judge it:
 
 | | Means |
 | --- | --- |
 | `P0` | Merging this breaks production for everyone, loses data, or opens a hole anyone can use. Rare. |
-| `P1` | A real bug: in a situation that will plausibly happen, the product does the wrong thing. Data is lost, stale, or shown to the wrong person; a job never finishes or skips work; the screen shows a state that is not true; a choice the user made is not what gets saved. |
-| `P2` | Worth fixing, not blocking: a test that cannot fail, an edge case that needs unusual input, an action that is offered and then harmlessly refused, a repository rule. |
+| `P1` | Product code does the wrong thing in a situation that can happen. Data is lost, stale, duplicated, or shown to the wrong person; a limit can be exceeded; a job skips or never finishes work; the screen shows a state that is not true; what the user chose is not what gets saved; an action lands on the wrong target. Races and timing bugs are `P1` when losing them leaves any of these behind. |
+| `P2` | The product still behaves correctly, or fails safely: a test that cannot fail, a comment that contradicts the code, an action that is offered and then cleanly refused, an error shown with the wrong wording, input handled wrongly only at an unusual edge, a repository rule. |
 
-Rate by what happens to the user, not by how likely you think it is or how small the
-fix looks. A race is still `P1` when losing it corrupts something.
+When unsure between `P1` and `P2`, ask whether anything wrong persists or reaches a
+user after the moment passes. If yes, `P1`.
 
 Set `"security": true` when the consequence is unauthorized access or data exposure.
 
@@ -137,7 +176,9 @@ Set `"security": true` when the consequence is unauthorized access or data expos
   functions and fields in backticks. No preamble, no praise, no hedging.
 - **Lines**: `path` and `line` in the new version of the file, on lines the diff adds or
   shows as context. Use `startLine` when the problem spans a few lines. Anchor on the
-  code that is wrong, not on the function signature above it.
+  changed code that causes the problem. When the code that is wrong sits outside the
+  diff (a consumer the PR forgot), anchor on the changed line that it disagrees with
+  and name the other file in the body.
 
 ## 4. Account for earlier findings
 
@@ -252,6 +293,8 @@ Make `Paradev Review` a required check in branch protection to gate merging on i
 ## Anti-patterns
 
 - Posting with `gh pr review` or `gh pr comment`. Only the script posts.
+- Stopping after the first read of the diff, or after the first finding.
+- Leaving out a real gap because it is small. Small is what `P2` is for.
 - Reporting a finding you did not trace through the code at `headSha`.
 - Re-reporting an open finding without its `threadId`, which posts it twice.
 - Lowering or raising severity to steer the score.
