@@ -76,4 +76,21 @@ describe("createIdbQueryPersister", () => {
 		expect(data[0]?.createdAt).toBeInstanceOf(Date);
 		expect(data[0]?.createdAt.getTime()).toBe(createdAt.getTime());
 	});
+
+	test("removes the legacy keys on restore", async () => {
+		const { storage } = memoryStorage();
+		await storage.set("old", {
+			buster: "",
+			timestamp: 0,
+			clientState: { queries: [], mutations: [] },
+		});
+		const persister = createIdbQueryPersister({
+			key: "cache",
+			legacyKeys: ["old"],
+			storage,
+			throttleMs: 0,
+		});
+		await persister.restoreClient();
+		expect(await storage.get("old")).toBeUndefined();
+	});
 });

@@ -71,11 +71,9 @@ for (const root of CLOUD_TRPC_ROUTER_ROOTS) {
 	});
 }
 
-// The v2 cache: one superjson string, up to 12 MB on real profiles, read by nothing now.
-void del("superset-rq-cache");
-
 const persister = createIdbQueryPersister({
 	key: "superset-rq-cache-v3",
+	legacyKeys: ["superset-rq-cache"],
 	storage: { get, set, del },
 	throttleMs: 10_000,
 });

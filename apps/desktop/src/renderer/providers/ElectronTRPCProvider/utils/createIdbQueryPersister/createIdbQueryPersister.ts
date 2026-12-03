@@ -27,10 +27,13 @@ function signatureOf({ queries, mutations }: DehydratedState): string {
  */
 export function createIdbQueryPersister({
 	key,
+	legacyKeys = [],
 	storage,
 	throttleMs,
 }: {
 	key: string;
+	/** Keys earlier persisters wrote; removed on restore so they leave the disk. */
+	legacyKeys?: string[];
 	storage: PersistedClientStorage;
 	throttleMs: number;
 }): Persister {
@@ -61,7 +64,10 @@ export function createIdbQueryPersister({
 				Math.max(0, lastSaveAt + throttleMs - Date.now()),
 			);
 		},
-		restoreClient: () => storage.get(key),
+		restoreClient: async () => {
+			await Promise.all(legacyKeys.map((legacyKey) => storage.del(legacyKey)));
+			return storage.get(key);
+		},
 		removeClient: async () => {
 			savedSignature = undefined;
 			next = undefined;
