@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { toast } from "@superset/ui/sonner";
 import { Textarea } from "@superset/ui/textarea";
@@ -84,7 +85,12 @@ export function ReviewThreadReplyComposer({
 					disabled={!body || isPending}
 					onClick={submit}
 				>
-					{isPending && <LuLoaderCircle className="size-3 animate-spin" />}
+					{isPending && (
+						<SpinningIcon
+							icon={LuLoaderCircle}
+							className="size-3 animate-spin"
+						/>
+					)}
 					<Trans>Reply</Trans>
 				</Button>
 			</div>

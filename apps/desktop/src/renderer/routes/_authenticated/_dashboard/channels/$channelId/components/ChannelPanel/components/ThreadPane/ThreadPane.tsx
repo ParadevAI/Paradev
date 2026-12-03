@@ -1,5 +1,6 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { toast } from "@superset/ui/sonner";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LuLoader } from "react-icons/lu";
@@ -130,7 +131,7 @@ export function ThreadPane({
 	if (isPending) {
 		return (
 			<div className="flex flex-1 items-center justify-center text-muted-foreground">
-				<LuLoader className="size-4 animate-spin" />
+				<SpinningIcon icon={LuLoader} className="size-4 animate-spin" />
 			</div>
 		);
 	}

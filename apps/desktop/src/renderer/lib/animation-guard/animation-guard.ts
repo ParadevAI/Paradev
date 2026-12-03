@@ -31,6 +31,10 @@ export const RULES = {
 		why: "One indicator built from many separately animated elements multiplies the animation cost by the element count.",
 		fix: "Animate one element (for example a mask, gradient or transform on the parent) instead of one per item.",
 	},
+	"looping-svg": {
+		why: "Chromium does not run a transform animation of an SVG element on the compositor, so a spinning icon or <svg> recalculates style on the main thread on every frame. All looping classes stay off svg so one rule covers them.",
+		fix: "Put the looping class on an HTML element around the svg: use SpinningIcon from @superset/ui/atoms/SpinningIcon.",
+	},
 	"fast-state-timer": {
 		why: "A timer under 1000 ms that sets React state re-renders the component many times per second to look animated.",
 		fix: "Use a CSS animation, or tick at 1000 ms or slower, or update the DOM through a ref.",
@@ -69,6 +73,21 @@ const KEYFRAME_META_PROPERTIES = new Set([
 ]);
 // Tailwind's own keyframes live outside the scanned sources.
 const BUILTIN_LOOPING_CLASSES = new Set(["spin", "ping", "pulse", "bounce"]);
+const SVG_TAGS = new Set([
+	"svg",
+	"g",
+	"path",
+	"circle",
+	"ellipse",
+	"line",
+	"polygon",
+	"polyline",
+	"rect",
+	"text",
+	"use",
+]);
+const ICON_MODULE =
+	/^(lucide-react|react-icons(\/.*)?|@tabler\/icons-react|@radix-ui\/react-icons|@heroicons\/react(\/.*)?)$/;
 const TIMER_APIS = new Set(["setTimeout", "setInterval", "setImmediate"]);
 
 const MARKER =
@@ -247,6 +266,25 @@ function stringText(node: ts.Node): string | undefined {
 
 const ARBITRARY_ANIMATE = /animate-\[([^\]\s]+)\]|\[animation:([^\]\s]+)\]/g;
 const ANIMATE_CLASS = /(?<![\w-])animate-([a-z0-9-]+)(?![\w-[])/g;
+
+function importedIconNames(source: ts.SourceFile) {
+	const icons = new Set<string>();
+	for (const statement of source.statements) {
+		if (
+			!ts.isImportDeclaration(statement) ||
+			!ts.isStringLiteral(statement.moduleSpecifier) ||
+			!statement.importClause ||
+			!ICON_MODULE.test(statement.moduleSpecifier.text)
+		)
+			continue;
+		const clause = statement.importClause;
+		if (clause.name) icons.add(clause.name.text);
+		if (clause.namedBindings && ts.isNamedImports(clause.namedBindings))
+			for (const element of clause.namedBindings.elements)
+				icons.add(element.name.text);
+	}
+	return icons;
+}
 
 function propertyName(node: ts.PropertyAssignment) {
 	return ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)
@@ -555,6 +593,16 @@ export function scanAnimationCost(
 	for (const file of tsTargets) {
 		const source = parseTs(file);
 		const constants = moduleConstNames(source);
+		const iconImports = importedIconNames(source);
+		const isSvgElement = (tag: ts.JsxTagNameExpression) => {
+			if (!ts.isIdentifier(tag)) return false;
+			const name = tag.text;
+			return (
+				SVG_TAGS.has(name) ||
+				iconImports.has(name) ||
+				(name.endsWith("Icon") && name !== "SpinningIcon")
+			);
+		};
 		const lineOf = (node: ts.Node) =>
 			source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
 		const loopingClassIn = (text: string) => {
@@ -609,6 +657,32 @@ export function scanAnimationCost(
 					for (const layer of parseAnimationValue(text, names))
 						if (layer.looping || loopingCount)
 							reportLoop(layer.name, file.path, lineOf(node));
+				}
+			}
+
+			if (
+				(ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+				isSvgElement(node.tagName)
+			) {
+				for (const attribute of node.attributes.properties) {
+					if (
+						!ts.isJsxAttribute(attribute) ||
+						attribute.name.getText(source) !== "className" ||
+						!attribute.initializer
+					)
+						continue;
+					walk(attribute.initializer, (child) => {
+						const text = stringText(child);
+						const looping =
+							text === undefined ? undefined : loopingClassIn(text);
+						if (looping)
+							findings.push({
+								rule: "looping-svg",
+								path: file.path,
+								line: lineOf(child),
+								found: `"${looping}" on the svg element <${node.tagName.getText(source)}>`,
+							});
+					});
 				}
 			}
 

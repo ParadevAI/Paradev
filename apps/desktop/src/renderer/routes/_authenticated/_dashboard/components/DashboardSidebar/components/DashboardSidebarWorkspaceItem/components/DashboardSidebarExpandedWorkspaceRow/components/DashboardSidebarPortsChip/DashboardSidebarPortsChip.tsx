@@ -1,5 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	HoverCard,
 	HoverCardContent,
@@ -97,7 +98,8 @@ export function DashboardSidebarPortsChip({
 					className="flex size-[18px] items-center justify-center rounded text-muted-foreground hover:bg-foreground/10 hover:text-foreground disabled:opacity-70"
 				>
 					{isPending ? (
-						<LuLoaderCircle
+						<SpinningIcon
+							icon={LuLoaderCircle}
 							className="size-3 animate-spin"
 							strokeWidth={STROKE_WIDTH}
 						/>
