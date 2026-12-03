@@ -6,6 +6,7 @@ import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
+import { pickQueryState } from "renderer/lib/pickQueryState";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { MOCK_ORG_ID } from "shared/constants";
 import {
@@ -126,6 +127,7 @@ export function useHostProjects(): UseHostProjectsResult {
 				return rows;
 			}),
 		})),
+		combine: pickQueryState,
 	});
 
 	// Live updates: each reachable host's project:changed patches its own

@@ -6,6 +6,7 @@ import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
+import { pickQueryState } from "renderer/lib/pickQueryState";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { MOCK_ORG_ID } from "shared/constants";
 import { deriveHostProjectsQueryTargets } from "../useHostProjects/useHostProjects.utils";
@@ -85,6 +86,7 @@ export function useHostTagFolders(): UseHostTagFoldersResult {
 				return (await client.tagFolders.list.query()) as HostTagFolderSetting[];
 			}),
 		})),
+		combine: pickQueryState,
 	});
 
 	// Live updates: refetch the owning host on its own tag-folders:changed.
