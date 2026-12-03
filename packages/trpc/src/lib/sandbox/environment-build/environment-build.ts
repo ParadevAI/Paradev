@@ -31,6 +31,14 @@ export function templateBoxName(buildId: string): string {
 	return `${buildBoxName(buildId)}-tpl`;
 }
 
+export function buildBoxNames(buildId: string): string[] {
+	return [
+		buildBoxName(buildId),
+		freshBuildBoxName(buildId),
+		templateBoxName(buildId),
+	];
+}
+
 export function buildBoxNameFor(build: {
 	id: string;
 	kind: SelectEnvironmentBuild["kind"];

@@ -13,10 +13,7 @@ import { transitionCloudWorkspace } from "../../router/cloud-workspace/transitio
 import { deleteObjects } from "../r2";
 import { deleteSandbox } from "../sandbox";
 import { isProductionDeployment } from "../sandbox/environment-build/deployment";
-import {
-	buildBoxName,
-	freshBuildBoxName,
-} from "../sandbox/environment-build/environment-build";
+import { buildBoxNames } from "../sandbox/environment-build/environment-build";
 
 const CONCURRENCY = 10;
 const FILE_BATCH = 500;
@@ -49,19 +46,16 @@ export interface TeardownDeps {
 	now: () => number;
 }
 
-/** An environment's fork golden, kept build goldens and running build boxes; an image source is shared and never listed. */
+/** An environment's fork golden and every box its running or kept builds may hold; an image source is shared and never listed. */
 export function environmentBoxes(
 	environment: { sourceKind: string; sourceRef: string },
-	builds: Array<{ id: string; status: string; goldenRef: string | null }>,
+	builds: Array<{ id: string; goldenRef: string | null }>,
 ): string[] {
 	const names = new Set<string>();
 	if (environment.sourceKind === "fork") names.add(environment.sourceRef);
 	for (const build of builds) {
 		if (build.goldenRef) names.add(build.goldenRef);
-		if (build.status === "running") {
-			names.add(buildBoxName(build.id));
-			names.add(freshBuildBoxName(build.id));
-		}
+		for (const name of buildBoxNames(build.id)) names.add(name);
 	}
 	return [...names];
 }
@@ -102,7 +96,6 @@ const defaultDeps: TeardownDeps = {
 			.select({
 				id: environmentBuilds.id,
 				environmentId: environmentBuilds.environmentId,
-				status: environmentBuilds.status,
 				goldenRef: environmentBuilds.goldenRef,
 			})
 			.from(environmentBuilds)
