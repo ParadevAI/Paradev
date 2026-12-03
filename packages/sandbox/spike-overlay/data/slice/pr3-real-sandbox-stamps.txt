@@ -1,0 +1,17 @@
+create (pr3 after its reexec): synchronous phases identical: False
+--- main
++++ pr3
+@@ -1,6 +1,6 @@
+ boot.start
+ run.cleared
+-bundle.installed
++bundle.current
+ rootfs.start
+ rootfs.end
+ steps.host.start
+  pr3 : boot.start=0 run.cleared=2 bundle.current=5 rootfs.start=6 setup=101 rootfs.end=102 steps.host.start=103 setup=117 setup=716 setup=717 steps.host.end=720 agents.linked=945 hostdb.seeded=949 host.exec=953 resources.written=957 memguard.start=958 boot.done=959 checkout.start=959 assets.start=960 setup=968 setup=973 host.process.start=957 host.listening=1427 host.ready=1495 host.pruned=1695 setup=5097 assets.end=5097 steps.start=5098 setup=5108 checkout.cloned=11147 checkout.end=11148 setup=15976 setup=15978 setup=15984 setup=16002 setup=16007 setup=16017 setup=16024 setup=16062 setup=16070 setup=16082 setup=16091 steps.end=16096 desktop.start=16097 hook.none=16126
+  main: boot.start=0 run.cleared=2 bundle.fetching=6 bundle.installed=279 rootfs.start=280 setup=380 rootfs.end=381 steps.host.start=383 setup=396 setup=1624 setup=1626 steps.host.end=1628 agents.linked=1795 hostdb.seeded=1799 host.exec=1802 resources.written=1806 memguard.start=1807 boot.done=1808 checkout.start=1808 assets.start=1809 setup=1816 setup=1822 host.process.start=1807 host.listening=2319 host.ready=2369 host.pruned=2585 setup=4149 assets.end=4150 steps.start=4151 setup=4163 checkout.cloned=12207 checkout.end=12208 setup=16381 setup=16383 setup=16392 setup=16415 setup=16423 setup=16437 setup=16446 setup=16459 setup=16479 setup=16490 steps.end=16498 desktop.start=16500 hook.none=16538
+wake: synchronous phases identical: True
+  pr3 : boot.start=0 run.cleared=3 bundle.current=6 rootfs.start=6 setup=94 rootfs.end=95 steps.host.start=97 setup=108 steps.host.end=113 agents.linked=328 host.exec=334 resources.written=337 memguard.start=338 boot.done=339 checkout.start=339 assets.start=340 checkout.skipped=363 checkout.end=364 setup=372 assets.end=373 steps.start=374 setup=382 setup=390 setup=397 setup=407 setup=414 setup=425 steps.end=438 desktop.start=439 host.process.start=362 host.listening=926 host.ready=1030 hook.none=1291
+  main: boot.start=0 run.cleared=3 bundle.current=7 rootfs.start=7 setup=111 rootfs.end=112 steps.host.start=115 setup=130 steps.host.end=135 agents.linked=330 host.exec=336 resources.written=340 memguard.start=341 boot.done=343 checkout.start=343 assets.start=344 checkout.skipped=367 checkout.end=370 setup=382 assets.end=383 steps.start=384 setup=394 setup=404 setup=412 setup=424 setup=433 setup=445 steps.end=458 desktop.start=460 host.process.start=371 host.listening=968 host.ready=1047 hook.none=1315
+pr3 boot 0 (image's runner, installs the bundle, reexecs): boot.start=0 run.cleared=3 bundle.fetching=8 bundle.installed=622 rootfs.start=623 setup=736 rootfs.end=737 boot.reexec=739
