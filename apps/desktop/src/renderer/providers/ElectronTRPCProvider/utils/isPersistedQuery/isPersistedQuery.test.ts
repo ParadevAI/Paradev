@@ -23,6 +23,11 @@ describe("isPersistedQuery", () => {
 		).toBe(true);
 		expect(persisted(trpc("page.counts", { pinnedIds: [] }))).toBe(true);
 		expect(persisted(["tasks", "list"])).toBe(true);
+		expect(persisted(["pull-request-detail", "pr-1"])).toBe(true);
+		expect(persisted(["issue-detail", "issue-1"])).toBe(true);
+		expect(persisted(["dashboard-sidebar", "pull-requests", "o", "m"])).toBe(
+			true,
+		);
 		expect(persisted(["anything"], { persist: true })).toBe(true);
 	});
 
@@ -31,6 +36,12 @@ describe("isPersistedQuery", () => {
 			persisted(
 				trpc("cloudWorkspace.list", { organizationId: "o", archived: true }),
 			),
+		).toBe(false);
+	});
+
+	test("leaves filtered page counts in memory", () => {
+		expect(
+			persisted(trpc("page.counts", { pinnedIds: [], search: "report" })),
 		).toBe(false);
 	});
 

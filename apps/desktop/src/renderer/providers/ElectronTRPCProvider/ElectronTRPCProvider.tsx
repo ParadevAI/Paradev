@@ -19,6 +19,7 @@ import {
 	hostServiceQueryRetry,
 	hostServiceQueryRetryDelay,
 } from "renderer/lib/host-service-client";
+import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { electronReactClient } from "../../lib/trpc-client";
 import { createIdbQueryPersister } from "./utils/createIdbQueryPersister";
 import { isPersistedQuery } from "./utils/isPersistedQuery";
@@ -76,6 +77,7 @@ const persister = createIdbQueryPersister({
 	legacyKeys: ["superset-rq-cache"],
 	storage: { get, set, del },
 	throttleMs: 10_000,
+	onError: reportRendererError,
 });
 
 // A restored query with no observer is collected after the default five
