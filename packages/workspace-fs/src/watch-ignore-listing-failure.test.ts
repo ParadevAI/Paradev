@@ -1,5 +1,4 @@
 import { afterEach, expect, it } from "bun:test";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -18,19 +17,14 @@ afterEach(async () => {
 	);
 });
 
-it("keeps node_modules pruned across a reclone that deletes .gitignore, then .git, then node_modules", async () => {
+it.each([
+	["fails", new Error("fatal: not a git repository")],
+	["times out", Object.assign(new Error("Command failed"), { killed: true })],
+])("keeps node_modules pruned when the ignored-dir listing %s", async (_, failure) => {
 	const rootPath = await fs.realpath(
-		await fs.mkdtemp(path.join(os.tmpdir(), "watch-reclone-")),
+		await fs.mkdtemp(path.join(os.tmpdir(), "watch-listing-failure-")),
 	);
 	tempRoots.push(rootPath);
-	const at = (name: string) => path.join(rootPath, name);
-	const fill = () => {
-		writeFileSync(at(".gitignore"), "node_modules/\n");
-		mkdirSync(at(".git"));
-		mkdirSync(at("node_modules"));
-	};
-	fill();
-
 	const attaches: string[][] = [];
 	const backend: NativeWatchBackend = {
 		name: "fake-chokidar",
@@ -40,35 +34,24 @@ it("keeps node_modules pruned across a reclone that deletes .gitignore, then .gi
 			return { unsubscribe: async () => {} };
 		},
 	};
+	let listing: Promise<string[]> = Promise.resolve(["node_modules"]);
 	const manager = new FsWatcherManager({
 		backend,
 		debounceMs: 1,
 		useDefaultIgnores: false,
-		shrinkSettleMs: 0,
-		listGitIgnoredDirs: async (root) => {
-			if (!existsSync(path.join(root, ".git"))) {
-				throw new Error("fatal: not a git repository");
-			}
-			return existsSync(path.join(root, ".gitignore")) &&
-				existsSync(path.join(root, "node_modules"))
-				? ["node_modules"]
-				: [];
-		},
+		listGitIgnoredDirs: () => listing,
 		findNestedRepoRoots: async () => ({ roots: [], truncated: false }),
 	});
 	managers.push(manager);
 	await manager.subscribe({ absolutePath: rootPath }, () => {});
 
-	rmSync(at(".gitignore"));
-	const refreshWithoutRules = manager.refreshIgnores(rootPath);
-	rmSync(at(".git"), { recursive: true });
-	rmSync(at("node_modules"), { recursive: true });
-	await refreshWithoutRules;
-	fill();
+	listing = Promise.reject(failure);
 	await manager.refreshIgnores(rootPath);
 
 	expect(attaches.map((ignore) => ignore.includes("node_modules/**"))).toEqual([
 		true,
 	]);
-	expect(manager.isPathPruned(rootPath, at("node_modules/a.js"))).toBe(true);
+	expect(
+		manager.isPathPruned(rootPath, path.join(rootPath, "node_modules/a.js")),
+	).toBe(true);
 });
