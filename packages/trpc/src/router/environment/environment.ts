@@ -774,17 +774,18 @@ export const environmentRouter = {
 					return saved;
 				})
 				.catch(async (error: unknown) => {
-					await deleteSandbox(goldenName).catch((cleanup: unknown) =>
-						console.error(
-							`[environment/promote] could not delete unused golden ${goldenName}`,
-							cleanup,
-						),
+					await deleteSandbox(goldenName, { madeByCaller: true }).catch(
+						(cleanup: unknown) =>
+							console.error(
+								`[environment/promote] could not delete unused golden ${goldenName}`,
+								cleanup,
+							),
 					);
 					await restart();
 					throw error;
 				});
 			if (target) {
-				await pruneGoldens(row, `promote ${row.id}`).catch((error: unknown) =>
+				await pruneGoldens(row).catch((error: unknown) =>
 					console.error(
 						`[environment/promote] ${row.id} saved; could not prune its old goldens`,
 						error,

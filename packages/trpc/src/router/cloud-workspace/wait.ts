@@ -20,7 +20,7 @@ const noBootAfter = (cutoff: Date, open: boolean) =>
 const notArchived = isNull(cloudWorkspaces.deletedAt);
 
 /**
- * Rule 1's wait table: how long a workspace not in use keeps its box, and
+ * The wait table: how long a workspace not in use keeps its box, and
  * what the retire write makes it. A row whose status stays (`failAs` null) is
  * selected only while its box is listed, which a retired name never is.
  */
@@ -80,7 +80,7 @@ export type WaitStatus = keyof typeof WAIT;
 const WAIT_STATUSES = Object.keys(WAIT) as WaitStatus[];
 
 /** Still in `status` and still past its wait: the condition of the one retire write. */
-export function pastWait(status: WaitStatus, now: number): SQL {
+function pastWait(status: WaitStatus, now: number): SQL {
 	return and(
 		eq(cloudWorkspaces.provider, "vercel"),
 		eq(cloudWorkspaces.status, status),
@@ -88,7 +88,7 @@ export function pastWait(status: WaitStatus, now: number): SQL {
 	) as SQL;
 }
 
-/** Rule 1 as one select. */
+/** Every workspace past its wait, as one select. */
 export function waitOverWhere(now: number, listed: readonly string[]): SQL {
 	const isListed = anyOf(cloudWorkspaces.providerSandboxId, listed);
 	return or(
@@ -104,7 +104,7 @@ export interface WaitingWorkspace {
 	id: string;
 	organizationId: string;
 	providerSandboxId: string;
-	driveName: string | null;
+	workspaceDrive: string | null;
 	status: WaitStatus;
 }
 
@@ -117,7 +117,7 @@ export async function findPastWait(
 			id: cloudWorkspaces.id,
 			organizationId: cloudWorkspaces.organizationId,
 			providerSandboxId: cloudWorkspaces.providerSandboxId,
-			driveName: cloudWorkspaces.driveName,
+			workspaceDrive: cloudWorkspaces.workspaceDrive,
 			status: cloudWorkspaces.status,
 		})
 		.from(cloudWorkspaces)
@@ -159,7 +159,7 @@ export async function retireWorkspace(
 				sandboxUrl: null,
 			}),
 			providerSandboxId: nextSandboxNameFor(row.id),
-			driveName: null,
+			workspaceDrive: null,
 		})
 		.where(
 			and(
@@ -175,6 +175,6 @@ export async function retireWorkspace(
 		logControl("workspace.failed", scope, { "failure.reason": failAs }, "warn");
 		nudge(row.organizationId, "cloud_workspaces");
 	}
-	await teardownBox(row.providerSandboxId, row.driveName);
+	await teardownBox(row.providerSandboxId, row.workspaceDrive);
 	return true;
 }

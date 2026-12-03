@@ -194,6 +194,6 @@ if (failed) {
 	console.error(`${failed} check(s) failed; ${name} left for inspection`);
 	process.exit(1);
 }
-await deleteSandbox(name);
+await deleteSandbox(name, { madeByCaller: true });
 log(`${name} deleted; all checks passed`);
 process.exit(0);

@@ -99,7 +99,7 @@ export async function createBox(
 /** Deletes the fork of a build that will start again. */
 export async function deleteFork(buildId: string): Promise<void> {
 	"use step";
-	await deleteSandbox(buildBoxName(buildId));
+	await deleteSandbox(buildBoxName(buildId), { madeByCaller: true });
 }
 
 export async function makeFresh(buildId: string): Promise<void> {
@@ -209,7 +209,7 @@ export async function activateBuild(
 export async function pruneOldGoldens(buildId: string): Promise<void> {
 	"use step";
 	const loaded = await loadBuild(buildId);
-	if (loaded) await pruneGoldens(loaded.environment, buildId);
+	if (loaded) await pruneGoldens(loaded.environment);
 }
 
 /**
@@ -224,6 +224,6 @@ export async function failBuildAndCleanUp(
 	await failBuild(buildId, reason);
 	const loaded = await loadBuild(buildId);
 	if (loaded?.build.status === "succeeded") return;
-	await deleteSandbox(buildBoxName(buildId));
-	await deleteSandbox(freshBuildBoxName(buildId));
+	await deleteSandbox(buildBoxName(buildId), { madeByCaller: true });
+	await deleteSandbox(freshBuildBoxName(buildId), { madeByCaller: true });
 }

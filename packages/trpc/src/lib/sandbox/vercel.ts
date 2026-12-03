@@ -49,7 +49,7 @@ import {
 	CODEX_SYSTEM_CONFIG_PATH,
 	type SandboxFile,
 } from "./credentials";
-import { sandboxDeletesAllowed } from "./deletes";
+import { isProductionDeployment } from "./environment-build/deployment";
 
 export const HOST_SERVICE_PORT = SANDBOX_PORTS.hostService;
 /**
@@ -253,23 +253,26 @@ export async function agentToolsDrive(
 	return drive;
 }
 
-function agentsMount(drive: string): SandboxMounts {
-	return { [SANDBOX_PATHS.agents]: { drive, mode: "snapshot" } };
+function agentsMount(agentsDrive: string): SandboxMounts {
+	return { [SANDBOX_PATHS.agents]: { drive: agentsDrive, mode: "snapshot" } };
 }
 
-export function workspaceDriveMount(name: string): SandboxMounts {
+function workspaceDriveMount(workspaceDrive: string): SandboxMounts {
 	return {
-		[SANDBOX_PATHS.workspaceDrive]: { drive: name, mode: "read-write" },
+		[SANDBOX_PATHS.workspaceDrive]: {
+			drive: workspaceDrive,
+			mode: "read-write",
+		},
 	};
 }
 
-export async function ensureWorkspaceDrive(
-	name: string,
+async function ensureWorkspaceDrive(
+	workspaceDrive: string,
 	region: string,
 ): Promise<void> {
 	await Drive.getOrCreate({
 		...credentials(),
-		name,
+		name: workspaceDrive,
 		region: region as SandboxRegion,
 	});
 }
@@ -277,23 +280,32 @@ export async function ensureWorkspaceDrive(
 const DRIVE_DETACH_POLL_MS = 1_000;
 const DRIVE_DETACH_TIMEOUT_MS = 20_000;
 
+export class DriveStillAttachedError extends Error {
+	constructor(workspaceDrive: string, sandboxName: string) {
+		super(`drive ${workspaceDrive} is still attached to ${sandboxName}`);
+		this.name = "DriveStillAttachedError";
+	}
+}
+
 /** A session that stops keeps its drive attached while it flushes; a mount taken meanwhile reads a torn filesystem. */
 export async function waitForDriveDetached(
-	name: string,
+	workspaceDrive: string,
 	clock: WakeClock = systemClock,
 ): Promise<void> {
 	const deadline = clock.now() + DRIVE_DETACH_TIMEOUT_MS;
 	for (;;) {
-		const drive = await Drive.get({ ...credentials(), name }).catch((error) => {
+		const drive = await Drive.get({
+			...credentials(),
+			name: workspaceDrive,
+		}).catch((error) => {
 			if (isNotFound(error)) return null;
 			throw error;
 		});
 		if (!drive?.currentSandboxName) return;
 		if (clock.now() >= deadline) {
-			throw new CloudWorkspaceNotStartedError(
-				new Error(
-					`drive ${name} is still attached to ${drive.currentSandboxName}`,
-				),
+			throw new DriveStillAttachedError(
+				workspaceDrive,
+				drive.currentSandboxName,
 			);
 		}
 		await clock.sleep(DRIVE_DETACH_POLL_MS);
@@ -820,19 +832,23 @@ export async function wakeSandbox(args: {
 			}
 		}
 		if (!wasRunning) {
-			const drive = await agentToolsDrive(args.claim, sandbox.region);
-			const own = args.workspaceDrive;
-			if (own) {
+			const agentsDrive = await agentToolsDrive(args.claim, sandbox.region);
+			const workspaceDrive = args.workspaceDrive;
+			if (workspaceDrive) {
 				await providerStep("wait for drive", () =>
-					waitForDriveDetached(own, clock),
-				);
+					waitForDriveDetached(workspaceDrive, clock),
+				).catch((error) => {
+					throw error instanceof DriveStillAttachedError
+						? new CloudWorkspaceNotStartedError(error)
+						: error;
+				});
 			}
 			await providerStep("update mounts", () =>
 				sandbox.update({
-					mounts: { ...sandbox.mounts, ...agentsMount(drive) },
+					mounts: { ...sandbox.mounts, ...agentsMount(agentsDrive) },
 				}),
 			).catch((error) => {
-				throw agentToolsUnavailable(drive, error);
+				throw agentToolsUnavailable(agentsDrive, error);
 			});
 		}
 		if (!wasRunning && args.beforeResume) {
@@ -1052,7 +1068,7 @@ async function snapshotNow(source: NonResumingSandbox): Promise<string> {
  * stop() returns while the sandbox is still `stopping`; a fork taken before
  * the stop's snapshot is current boots from whatever was current before.
  */
-export async function waitForStopSnapshot(
+async function waitForStopSnapshot(
 	name: string,
 	previous: string | undefined,
 ): Promise<string> {
@@ -1411,20 +1427,39 @@ export async function listProjectDrives(): Promise<
 	}));
 }
 
-/** Throws while a box holds it; a drive already gone is the state we wanted. */
-export async function deleteDrive(name: string): Promise<void> {
-	if (!sandboxDeletesAllowed(`drive ${name}`)) return;
+/**
+ * Previews and local dev use production's Vercel project with rows copied
+ * from its database, so outside production only what the caller made goes.
+ */
+function deleteAllowed(what: string, madeByCaller: boolean): boolean {
+	if (madeByCaller || isProductionDeployment()) return true;
+	console.log(`[sandbox] would delete ${what}: not a production deployment`);
+	return false;
+}
+
+/** Throws while a box holds it; a drive already gone is the state we wanted. False when refused. */
+export async function deleteDrive(name: string): Promise<boolean> {
+	if (!deleteAllowed(`drive ${name}`, false)) return false;
 	const drive = await Drive.get({ ...credentials(), name }).catch((error) => {
 		if (isNotFound(error)) return null;
 		throw error;
 	});
 	await drive?.delete();
+	return true;
 }
 
-/** Best-effort: a sandbox already gone is the state we wanted. */
-export async function deleteSandbox(providerSandboxId: string): Promise<void> {
+/**
+ * Best-effort: a sandbox already gone is the state we wanted. False when
+ * refused. `madeByCaller`: this process or workflow made the box.
+ */
+export async function deleteSandbox(
+	providerSandboxId: string,
+	{ madeByCaller = false }: { madeByCaller?: boolean } = {},
+): Promise<boolean> {
+	if (!deleteAllowed(`box ${providerSandboxId}`, madeByCaller)) return false;
 	const sandbox = await getSandbox(providerSandboxId);
-	if (!sandbox) return;
+	if (!sandbox) return true;
 	// Snapshots outlive a sandbox by default and keep billing storage.
 	await sandbox.delete({ deleteOrphanSnapshots: true });
+	return true;
 }

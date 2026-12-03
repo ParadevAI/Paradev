@@ -1,11 +1,4 @@
-import {
-	afterAll,
-	beforeAll,
-	beforeEach,
-	describe,
-	expect,
-	test,
-} from "bun:test";
+import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
 import { cloudWorkspaces, environmentBuilds } from "@superset/db/schema";
 import { PgDialect } from "drizzle-orm/pg-core";
@@ -13,15 +6,8 @@ import { stub } from "../../../test/stub";
 import * as sandbox from "../../lib/sandbox";
 import { anyOf, teardownBox } from "./teardown";
 
-const vercelEnv = process.env.VERCEL_ENV;
-beforeAll(() => {
-	process.env.VERCEL_ENV = "production";
-});
-afterAll(() => {
-	process.env.VERCEL_ENV = vercelEnv;
-});
-
 let calls: string[] = [];
+let production = true;
 let named: string[] = [];
 /** Goldens environment_builds keeps, by whether their environment is archived. */
 let kept: Array<{ name: string; environmentArchived: boolean }> = [];
@@ -54,13 +40,16 @@ stub(sandbox, {
 		return { sessionId: null };
 	},
 	deleteSandbox: async (name: string) => {
+		if (!production) return false;
 		calls.push(`delete:${name}`);
+		return true;
 	},
 	waitForDriveDetached: async (name: string) => {
 		calls.push(`detached:${name}`);
 	},
 	deleteDrive: async (name: string) => {
 		calls.push(`delete:${name}`);
+		return true;
 	},
 });
 
@@ -71,15 +60,14 @@ beforeEach(() => {
 });
 
 describe("teardownBox", () => {
-	test("stops, then deletes a box no row names", async () => {
+	test("deletes a box no row names", async () => {
 		expect(await teardownBox("ws-old")).toBe(true);
-		expect(calls).toEqual(["stop:ws-old", "delete:ws-old"]);
+		expect(calls).toEqual(["delete:ws-old"]);
 	});
 
 	test("deletes a workspace's drive after its box, once the box has let go of it", async () => {
 		expect(await teardownBox("ws-old", "drive-ws-old")).toBe(true);
 		expect(calls).toEqual([
-			"stop:ws-old",
 			"delete:ws-old",
 			"detached:drive-ws-old",
 			"delete:drive-ws-old",
@@ -97,15 +85,15 @@ describe("teardownBox", () => {
 		expect(await teardownBox("envb-kept")).toBe(false);
 		kept = [{ name: "envb-kept", environmentArchived: true }];
 		expect(await teardownBox("envb-kept")).toBe(true);
-		expect(calls).toEqual(["stop:envb-kept", "delete:envb-kept"]);
+		expect(calls).toEqual(["delete:envb-kept"]);
 	});
 
-	test("outside production it stops and deletes nothing", async () => {
-		process.env.VERCEL_ENV = "preview";
+	test("outside production it stops and deletes nothing, and reports nothing deleted", async () => {
+		production = false;
 		try {
-			expect(await teardownBox("ws-old")).toBe(false);
+			expect(await teardownBox("ws-old", "drive-ws-old")).toBe(false);
 		} finally {
-			process.env.VERCEL_ENV = "production";
+			production = true;
 		}
 		expect(calls).toEqual([]);
 	});

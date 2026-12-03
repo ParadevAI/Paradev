@@ -17,7 +17,6 @@ import {
 } from "../repositories";
 import { deleteSandbox } from "../vercel";
 import { environmentBuildWorkflow } from "./build-workflow";
-import { isProductionDeployment } from "./deployment";
 import { buildBoxName, freshBuildBoxName } from "./environment-build";
 import {
 	MANUAL_BUILD_WINDOW_MS,
@@ -73,10 +72,6 @@ export async function expireStaleBuilds(environmentId: string): Promise<void> {
 	await deleteStaleBuildBoxes(expired.map((build) => build.id));
 }
 
-/**
- * Only production deletes: in a preview a stale row can be a copy of a
- * production build whose box is by now production's golden.
- */
 export async function deleteStaleBuildBoxes(
 	buildIds: readonly string[],
 ): Promise<void> {
@@ -84,13 +79,6 @@ export async function deleteStaleBuildBoxes(
 		buildBoxName(id),
 		freshBuildBoxName(id),
 	]);
-	if (names.length === 0) return;
-	if (!isProductionDeployment()) {
-		console.log(
-			`[environment-build] not a production deployment: would delete ${names.join(", ")}`,
-		);
-		return;
-	}
 	for (const name of names) {
 		await deleteSandbox(name).catch((error: unknown) =>
 			console.error(`[environment-build] could not delete box ${name}`, error),
