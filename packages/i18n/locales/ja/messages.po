@@ -21787,6 +21787,9 @@ msgstr "ステージ済みの変更をすべてステージ解除して元に戻
 msgid "This workspace"
 msgstr "このワークスペース"
 
+msgid "This workspace cannot become an environment yet"
+msgstr "このワークスペースはまだ環境にできません"
+
 msgid "This workspace has no project to branch from"
 msgstr "このワークスペースには分岐元のプロジェクトがありません"
 

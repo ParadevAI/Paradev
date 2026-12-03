@@ -310,6 +310,14 @@ async function loadPromotable(
 			i18nKey: "serverError.environment.workspaceNotReady",
 		});
 	}
+	// Its files are on its drive; a golden of its disk would hold none of them.
+	if (workspace.workspaceDrive) {
+		throw userError({
+			code: "PRECONDITION_FAILED",
+			message: "This workspace cannot become an environment yet",
+			i18nKey: "serverError.environment.workspaceOnDrive",
+		});
+	}
 	const source = await db.query.environments.findFirst({
 		where: eq(environments.id, workspace.environmentId),
 	});

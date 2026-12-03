@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { APIError } from "@vercel/sandbox";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import { userError } from "../../i18n-error";
 import * as realtime from "../../lib/realtime";
@@ -438,5 +440,145 @@ describe("markSandboxUnavailable", () => {
 			);
 			expect(captured).toEqual([]);
 		});
+	});
+});
+
+describe("a drive-layout wake", () => {
+	const calls: string[] = [];
+	let onlyIfRunning: boolean | undefined;
+	let box: "running" | "stopped" | "gone" | "crashed" = "stopped";
+	let moveWins = true;
+	let moveWhere = { sql: "", params: [] as unknown[] };
+	stub(sandbox, {
+		buildSandboxClaim: async () => ({
+			claim: { vcpus: 4, workspaceDrive: "drive-ws" },
+			environment: { sourceKind: "image", sourceRef: "img", region: "sfo1" },
+			agentCredentialDigest: "digest",
+		}),
+		wakeSandbox: async (args: { onlyIfRunning?: boolean }) => {
+			onlyIfRunning = args.onlyIfRunning;
+			if (box === "gone") throw new sandbox.SandboxUnavailableError("ws-box");
+			if (box === "crashed") throw new sandbox.SandboxCrashedError("ws-box");
+			if (box === "stopped") return null;
+			calls.push("boot ws-box again");
+			return {
+				hostTarget: "https://box.test",
+				booted: false,
+				rebooted: true,
+				answer: { stamps: [] },
+				expiresAt: null,
+				sessionId: "sess_1",
+			};
+		},
+		provisionOnDrive: async ({ name }: { name: string }) => {
+			calls.push(`create ${name === "ws-box" ? "ws-box" : "a new box"}`);
+			return {
+				hostTarget: "https://new.test",
+				answer: { stamps: [] },
+				expiresAt: null,
+				sessionId: "sess_2",
+			};
+		},
+		deleteSandbox: async (name: string) => {
+			calls.push(`delete ${name}`);
+			return true;
+		},
+		stopSandbox: async (name: string) => {
+			calls.push(`stop ${name}`);
+			return { sessionId: null };
+		},
+	});
+	stub(meter, {
+		settleWorkspaceNow: async () => {
+			calls.push("settle");
+		},
+		authorizeBoot: async () => {
+			calls.push("authorize");
+			return { bootId: null };
+		},
+	});
+	stub(sandboxExpiry, { recordSandboxAwake: async () => {} });
+	stub(db, {
+		update: () => ({
+			set: (values: Record<string, unknown>) => ({
+				where: (where: SQL) => ({
+					returning: async () => {
+						calls.push("move");
+						moveWhere = new PgDialect().sqlToQuery(where);
+						return moveWins ? [{ id: ROW.id }] : [];
+					},
+					// biome-ignore lint/suspicious/noThenProperty: the builder is awaited directly too
+					then: (resolve: (rows: unknown[]) => void) => {
+						calls.push(`write ${Object.keys(values).join(",")}`);
+						resolve([]);
+					},
+				}),
+			}),
+		}),
+	});
+	beforeEach(() => {
+		calls.length = 0;
+		moveWins = true;
+	});
+
+	test("a stopped box is never resumed: the boots settle, the row moves to a new name, that box is made, and the old one goes", async () => {
+		box = "stopped";
+		const woken = await wakeCloudWorkspace({ ...ROW, status: "asleep" });
+		expect(onlyIfRunning).toBe(true);
+		expect(woken?.hostTarget).toBe("https://new.test");
+		expect(calls).toEqual([
+			"settle",
+			"move",
+			"authorize",
+			"create a new box",
+			"delete ws-box",
+			"write sandboxUrl,bootAgentCredentialDigest",
+		]);
+	});
+
+	test("the move is conditional on the old name and a live status, and a wake that lost it makes no box", async () => {
+		box = "stopped";
+		moveWins = false;
+		await expect(wakeCloudWorkspace(ROW)).rejects.toBeInstanceOf(
+			sandbox.CloudWorkspaceNotStartedError,
+		);
+		expect(calls).toEqual(["settle", "move"]);
+		expect(moveWhere.params).toEqual([ROW.id, "ws-box", "awake", "asleep"]);
+	});
+
+	test("a wake during provision boots the running box again and never stops or replaces it", async () => {
+		box = "running";
+		await wakeCloudWorkspace({ ...ROW, status: "awake" });
+		expect(calls).toEqual(["boot ws-box again"]);
+	});
+
+	test("a box that crashed is stopped first, then replaced like a stopped one", async () => {
+		box = "crashed";
+		await wakeCloudWorkspace({ ...ROW, status: "awake" });
+		expect(calls).toEqual([
+			"stop ws-box",
+			"settle",
+			"move",
+			"authorize",
+			"create a new box",
+			"delete ws-box",
+			"write sandboxUrl,bootAgentCredentialDigest",
+		]);
+	});
+
+	test("a box that is gone is made again by the row's own name, so a wake that failed after the move is retried", async () => {
+		box = "gone";
+		await wakeCloudWorkspace(ROW);
+		expect(calls).toEqual([
+			"authorize",
+			"create ws-box",
+			"write sandboxUrl,bootAgentCredentialDigest",
+		]);
+	});
+
+	test("handing sign-ins to a stopped box makes no box", async () => {
+		box = "stopped";
+		expect(await wakeCloudWorkspace(ROW, { adoptSignIns: true })).toBeNull();
+		expect(calls).toEqual([]);
 	});
 });

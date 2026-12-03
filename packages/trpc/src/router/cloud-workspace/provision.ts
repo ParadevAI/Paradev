@@ -13,12 +13,14 @@ import { nudge } from "../../lib/realtime";
 import {
 	bootPhases,
 	buildSandboxClaim,
+	forkWorkspaceDrive,
 	provisionSandbox,
 	SandboxNotReadyError,
 	scheduleRulesRefresh,
 	settleSandbox,
 	stopSandbox,
 } from "../../lib/sandbox";
+import { currentTemplate } from "../../lib/sandbox/environment-build";
 import { overlayRootEnabled } from "../../lib/sandbox/overlay-root";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
@@ -105,25 +107,34 @@ export async function provisionCloudWorkspace(
 
 /**
  * The flag is read here only: a workspace has a drive when its row names one,
- * so turning the flag off never strands a workspace. The name is on the row
- * before the drive exists, so the cleanup job never takes it for a leftover.
+ * so turning the flag off never strands a workspace. The drive is a fork of
+ * the environment's current template; with none, the workspace starts as
+ * today. The name is on the row before the fork exists, so the cleanup job
+ * never takes it for a leftover. The row comes back with the drive only once
+ * the fork exists.
  */
 async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	row: T,
 ): Promise<T> {
-	if (row.workspaceDrive || !(await overlayRootEnabled(row.organizationId))) {
+	if (!row.workspaceDrive && !(await overlayRootEnabled(row.organizationId))) {
 		return row;
 	}
-	const workspaceDrive = sandboxWorkspaceDrive(row.providerSandboxId);
-	await db
-		.update(cloudWorkspaces)
-		.set({ workspaceDrive })
-		.where(
-			and(
-				eq(cloudWorkspaces.id, row.id),
-				isNull(cloudWorkspaces.workspaceDrive),
-			),
-		);
+	const template = await currentTemplate(row.environmentId);
+	if (!row.workspaceDrive && !template) return row;
+	const workspaceDrive =
+		row.workspaceDrive ?? sandboxWorkspaceDrive(row.providerSandboxId);
+	if (!row.workspaceDrive) {
+		await db
+			.update(cloudWorkspaces)
+			.set({ workspaceDrive })
+			.where(
+				and(
+					eq(cloudWorkspaces.id, row.id),
+					isNull(cloudWorkspaces.workspaceDrive),
+				),
+			);
+	}
+	await forkWorkspaceDrive(template, workspaceDrive);
 	return { ...row, workspaceDrive };
 }
 
@@ -136,7 +147,7 @@ async function provision(
 	});
 	if (!found) return "skipped";
 	if (found.status !== "provisioning") return "skipped";
-	const row = await withDrive(found);
+	let row = found;
 
 	const providerSandboxId = row.providerSandboxId;
 	const naming =
@@ -154,6 +165,7 @@ async function provision(
 				);
 	let bootId: string | null = null;
 	try {
+		row = await withDrive(found);
 		const { claim, environment, agentCredentialDigest, rulesExpireAt } =
 			await Sentry.startSpan({ name: "claim", op: "sandbox" }, () =>
 				buildSandboxClaim({ row, launch: input.launch, withRepoHooks: true }),
@@ -178,7 +190,6 @@ async function provision(
 					name: providerSandboxId,
 					environment,
 					claim,
-					workspaceDrive: row.workspaceDrive ?? undefined,
 				}),
 		);
 		const ready = await transitionCloudWorkspace({

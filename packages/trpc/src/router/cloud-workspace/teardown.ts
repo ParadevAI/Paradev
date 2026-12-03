@@ -70,7 +70,7 @@ export async function namedSandboxes(
 	);
 }
 
-/** The drives among `names` that a workspace row, in any status, or a build that did not fail in a live environment names. */
+/** The drives among `names` that a workspace row, in any status, or a build that did not fail and still keeps its golden, in a live environment, names. */
 export async function namedDrives(
 	names: readonly string[],
 ): Promise<Set<string>> {
@@ -91,6 +91,7 @@ export async function namedDrives(
 				and(
 					anyOf(environmentBuilds.templateDrive, names),
 					ne(environmentBuilds.status, "failed"),
+					isNull(environmentBuilds.goldenDeletedAt),
 					isNull(environmentBuilds.templateDeletedAt),
 					isNull(environments.archivedAt),
 				),
