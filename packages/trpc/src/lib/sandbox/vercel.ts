@@ -351,66 +351,12 @@ async function writeIdentity(
  * the last boot has to reach the next agent or terminal started there. The
  * login files hold placeholders only.
  */
-export async function writeClaimFiles(
-	sandbox: Pick<Sandbox, "writeFiles" | "runCommand">,
-	claim: Pick<SandboxClaim, "files"> & { identity: ClaimIdentity },
-	serving: boolean,
-	providerSandboxId: string,
+async function writeClaimFiles(
+	sandbox: Pick<Sandbox, "writeFiles">,
+	files: SandboxFile[] = [],
 ): Promise<void> {
-	const files = claim.files ?? [];
 	if (files.length === 0) return;
-	const overlay = claim.identity.SUPERSET_SANDBOX_OVERLAY === "1";
-	await sandbox.writeFiles(claimFileWrites(files, overlay));
-	if (!overlay || !serving) return;
-	const copied = await sandbox.runCommand({
-		cmd: SANDBOX_PATHS.overlayRootCommand,
-		args: ["run", SANDBOX_PATHS.claimFilesCommand],
-		sudo: true,
-	});
-	if (copied.exitCode !== 0) {
-		claimFilesNotCopied(
-			providerSandboxId,
-			`exited ${copied.exitCode}: ${(await copied.stderr()).slice(0, 500)}`,
-		);
-	}
-}
-
-/** The box keeps serving on the sign-in files it had; a failed copy never fails a wake. */
-function claimFilesNotCopied(providerSandboxId: string, detail: string): void {
-	Sentry.captureMessage("overlay claim files did not reach the overlay", {
-		level: "error",
-		tags: { "sandbox.box": providerSandboxId },
-		extra: { detail },
-	});
-}
-
-export function reportBootClaim(
-	providerSandboxId: string,
-	answer: HostAnswer,
-): void {
-	if (answer.stamps.some((stamp) => stamp.phase === "overlay.claim.failed")) {
-		claimFilesNotCopied(providerSandboxId, "at boot");
-	}
-}
-
-type ClaimIdentity = Pick<SandboxIdentity, "SUPERSET_SANDBOX_OVERLAY">;
-
-/**
- * Where each claim file is written. An overlay root shares `/etc/superset`
- * with the box's own disk; any other file is staged there, and the box
- * copies it into the overlay, where the upper would otherwise hide it.
- */
-export function claimFileWrites(
-	files: SandboxFile[],
-	overlay: boolean,
-): (SandboxFile & { mode: number })[] {
-	return files.map((file) => ({
-		...file,
-		...(overlay && !file.path.startsWith(`${SANDBOX_PATHS.overlayShared}/`)
-			? { path: `${SANDBOX_PATHS.claimStaging}${file.path}` }
-			: {}),
-		mode: 0o644,
-	}));
+	await sandbox.writeFiles(files.map((file) => ({ ...file, mode: 0o644 })));
 }
 
 /**
@@ -504,7 +450,7 @@ export async function provisionSandbox(args: {
 		));
 	await Sentry.startSpan({ name: "start boot", op: "sandbox" }, async () => {
 		await writeIdentity(sandbox, args.claim.identity);
-		await writeClaimFiles(sandbox, args.claim, false, args.name);
+		await writeClaimFiles(sandbox, args.claim.files);
 		await runBoot(sandbox, args.claim.hostSecret);
 	});
 	return {
@@ -614,7 +560,6 @@ export async function settleSandbox(args: {
 			await readBoxBootStamps(args.providerSandboxId).catch(() => null),
 		);
 	}
-	reportBootClaim(args.providerSandboxId, answer);
 	await pushManagedEnv(
 		args.hostTarget,
 		args.claim.hostSecret,
@@ -656,18 +601,13 @@ export async function applyClaimInPlace(args: {
 	claim: Pick<
 		SandboxClaim,
 		"networkPolicy" | "files" | "managedEnv" | "hostSecret"
-	> & { identity: ClaimIdentity };
+	>;
 }): Promise<"applied" | "not-running"> {
 	const sandbox = await getSandbox(args.providerSandboxId);
 	if (sandbox?.status !== "running") return "not-running";
 	try {
 		await sandbox.update({ networkPolicy: args.claim.networkPolicy });
-		await writeClaimFiles(
-			sandbox.currentSession(),
-			args.claim,
-			true,
-			args.providerSandboxId,
-		);
+		await writeClaimFiles(sandbox.currentSession(), args.claim.files);
 		await pushManagedEnv(
 			sandbox.domain(HOST_SERVICE_PORT),
 			args.claim.hostSecret,
@@ -911,7 +851,7 @@ export async function wakeSandbox(args: {
 							),
 						),
 					serving ? null : writeIdentity(sandbox, args.claim.identity),
-					writeClaimFiles(sandbox, args.claim, serving, args.providerSandboxId),
+					writeClaimFiles(sandbox, args.claim.files),
 				]),
 		);
 		if (!serving) {
@@ -949,7 +889,6 @@ export async function wakeSandbox(args: {
 					});
 					throw new CloudWorkspaceNotStartedError();
 				}
-				if (!serving) reportBootClaim(args.providerSandboxId, ready);
 				await pushManagedEnv(
 					hostTarget,
 					args.claim.hostSecret,
@@ -999,7 +938,6 @@ const INHERITED_IDENTITY = [
 	`${SANDBOX_PATHS.workspace}/.env`,
 	CODEX_AUTH_PATH,
 	CODEX_SYSTEM_CONFIG_PATH,
-	SANDBOX_PATHS.claimStaging,
 ];
 
 /** Removes what a box wrote for the workspace it was, so a fork starts clean. */

@@ -169,7 +169,6 @@ after_host_passes() {
 if [ -n "${SUPERSET_OVERLAY_INNER:-}" ]; then
 	BUNDLE="${SUPERSET_BUNDLE_ROOT}/current"
 	stamp "overlay.inside root=$(findmnt -no FSTYPE /)"
-	if "$SUPERSET_CLAIM_FILES_COMMAND" >> "$SUPERSET_BOOT_LOG" 2>&1; then stamp "overlay.claim"; else stamp "overlay.claim.failed"; fi
 elif [ "${SUPERSET_SANDBOX_OVERLAY:-}" = 1 ]; then
 	mountpoint -q "$SUPERSET_WORKSPACE_DRIVE_DIR" || refuse "overlay root and no workspace drive at ${SUPERSET_WORKSPACE_DRIVE_DIR}"
 	# A live namespace has this disk mounted as its lower, which must not

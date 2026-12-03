@@ -107,88 +107,6 @@ export async function recordBuildCommit(
 		.where(eq(environmentBuilds.id, buildId));
 }
 
-/** The release's running build of an environment image; the one-running-build index refuses a second. */
-export async function startImageBuild(args: {
-	environmentId: string;
-	organizationId: string;
-	repositoryId: string;
-	commitSha: string;
-}): Promise<string> {
-	const [row] = await db
-		.insert(environmentBuilds)
-		.values({
-			environmentId: args.environmentId,
-			organizationId: args.organizationId,
-			trigger: "release",
-			kind: "fresh",
-			repositoryIds: [args.repositoryId],
-			primaryRepositoryId: args.repositoryId,
-			commitSha: args.commitSha,
-		})
-		.returning({ id: environmentBuilds.id });
-	if (!row) throw new Error("Could not record the build");
-	return row.id;
-}
-
-export async function succeedImageBuild(
-	buildId: string,
-	golden: {
-		goldenRef: string;
-		imageDigest: string;
-		goldenSnapshotId: string;
-		bundleSha: string;
-	},
-): Promise<void> {
-	await db
-		.update(environmentBuilds)
-		.set({ ...golden, status: "succeeded", finishedAt: new Date() })
-		.where(eq(environmentBuilds.id, buildId));
-}
-
-/** A golden made from an environment image: what an overlay workspace starts from. */
-export interface OverlayGolden {
-	buildId: string;
-	goldenRef: string;
-	snapshotId: string;
-	bundleSha: string;
-	imageDigest: string;
-	region: string;
-}
-
-/** The newest succeeded build of the environment with a golden snapshot. */
-export async function currentOverlayGolden(
-	environmentId: string,
-): Promise<OverlayGolden | null> {
-	const [row] = await db
-		.select({
-			buildId: environmentBuilds.id,
-			goldenRef: environmentBuilds.goldenRef,
-			snapshotId: environmentBuilds.goldenSnapshotId,
-			bundleSha: environmentBuilds.bundleSha,
-			imageDigest: environmentBuilds.imageDigest,
-			region: environments.region,
-		})
-		.from(environmentBuilds)
-		.innerJoin(
-			environments,
-			eq(environments.id, environmentBuilds.environmentId),
-		)
-		.where(
-			and(
-				eq(environmentBuilds.environmentId, environmentId),
-				eq(environmentBuilds.status, "succeeded"),
-				isNotNull(environmentBuilds.goldenSnapshotId),
-				isNotNull(environmentBuilds.goldenRef),
-				isNotNull(environmentBuilds.bundleSha),
-				isNotNull(environmentBuilds.imageDigest),
-				isNull(environmentBuilds.goldenDeletedAt),
-			),
-		)
-		.orderBy(desc(environmentBuilds.startedAt))
-		.limit(1);
-	return (row as OverlayGolden | undefined) ?? null;
-}
-
 export async function failBuild(buildId: string, error: string): Promise<void> {
 	await db
 		.update(environmentBuilds)
@@ -327,10 +245,8 @@ export async function finishedBuilds(
 }
 
 /** Goldens of succeeded builds not deleted yet, newest first. */
-/** Goldens made from an environment image are a pool of their own: never restored, kept apart. */
 export async function undeletedGoldens(
 	environmentId: string,
-	fromImage = false,
 ): Promise<Array<{ id: string; goldenRef: string }>> {
 	const rows = await db
 		.select({
@@ -344,9 +260,6 @@ export async function undeletedGoldens(
 				eq(environmentBuilds.status, "succeeded"),
 				isNotNull(environmentBuilds.goldenRef),
 				isNull(environmentBuilds.goldenDeletedAt),
-				fromImage
-					? isNotNull(environmentBuilds.goldenSnapshotId)
-					: isNull(environmentBuilds.goldenSnapshotId),
 			),
 		)
 		.orderBy(desc(environmentBuilds.startedAt));
