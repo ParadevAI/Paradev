@@ -43,10 +43,33 @@ const log = (line: string) => {
 	const stamped = `${new Date().toISOString()} ${line}`;
 	appendFileSync(logFile, `${stamped}\n`);
 };
+/** REBUILD_QUIET=1 keeps box names, workspace ids and URLs out of stdout (CI logs are public); the log file keeps them. */
+const QUIET = process.env.REBUILD_QUIET === "1";
+const redact = (line: string) =>
+	line
+		.replace(/\bws-[0-9a-f]{8,}\b/g, "ws-<redacted>")
+		.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g, "<id>")
+		.replace(/\b[0-9a-f]{16,}\b/g, "<hex>")
+		.replace(/https:\/\/sb-[a-z0-9]+\.vercel\.run/g, "<url>")
+		.replace(/\bsbx_[A-Za-z0-9]+\b/g, "sbx_<redacted>");
 const say = (line: string) => {
 	log(line);
-	console.log(`${((Date.now() - started) / 1000).toFixed(0).padStart(5)}s ${line}`);
+	console.log(`${((Date.now() - started) / 1000).toFixed(0).padStart(5)}s ${QUIET ? redact(line) : line}`);
 };
+
+/** --box <name>, or --box-sha256 <hex> so a customer's box name never appears in a public run's inputs. */
+async function boxArg(): Promise<string> {
+	const name = arg("--box");
+	if (name) return name;
+	const want = arg("--box-sha256");
+	if (!want) throw new Error("--box or --box-sha256 is required");
+	const { createHash } = await import("node:crypto");
+	for await (const b of await Sandbox.list({ ...creds, limit: 50 } as never)) {
+		const n = (b as unknown as { name: string }).name;
+		if (createHash("sha256").update(n).digest("hex") === want) return n;
+	}
+	throw new Error("no sandbox has that name hash");
+}
 const MANIFEST_PY = readFileSync(join(import.meta.dir, "box-manifest.py"));
 const HOST_PORT = SANDBOX_PORTS.hostService;
 const BACKUP_KIND = "rebuild-backup";
@@ -118,9 +141,8 @@ const gb = (b: number) => `${(b / 1e9).toFixed(2)} GB`;
 
 /** Copy: never touches the old box; reads its snapshot through a fork. */
 async function copy() {
-	const oldName = arg("--box");
-	if (!oldName) throw new Error("--box is required");
-	logFile = join(OUT, `${oldName}.log`);
+	const oldName = await boxArg();
+	logFile = join(OUT, `${QUIET ? "box" : oldName}.log`);
 	const minAsleep = Number(arg("--min-asleep-minutes", "30"));
 	const dry = has("--dry-run");
 	const inflight = (await (await Sandbox.list({ ...creds, sortBy: "name", namePrefix: "rebuild-src-", limit: 5 } as never)).toArray()).length;
@@ -290,7 +312,7 @@ PY`, "compare");
 			await drive.delete().then(() => say(`deleted drive ${xferName}`), (e) => say(`could not delete drive ${xferName}: ${e}`));
 		}
 		summary.totalMs = Date.now() - started;
-		writeFileSync(join(OUT, `${oldName}.json`), JSON.stringify(summary, null, 1));
+		writeFileSync(join(OUT, `${QUIET ? "box" : oldName}.json`), JSON.stringify(summary, null, 1));
 		say(`SUMMARY ${JSON.stringify(summary)}`);
 	}
 }
@@ -343,9 +365,9 @@ async function finalize() {
 }
 
 async function retag() {
-	const name = arg("--box") ?? "";
+	const name = await boxArg();
 	const kind = arg("--kind") ?? "";
-	if (!["workspace", BACKUP_KIND].includes(kind)) throw new Error("--kind workspace|rebuild-backup");
+	if (!["workspace", BACKUP_KIND, NEW_KIND].includes(kind)) throw new Error("--kind workspace|rebuild-backup|rebuild-new");
 	const box = await getBox(name);
 	const { rebuiltAt: _drop, ...rest } = box.tags ?? {};
 	const tags = kind === BACKUP_KIND ? { ...rest, kind, rebuiltAt: String(Date.now()) } : { ...rest, kind };
