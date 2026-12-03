@@ -33,7 +33,7 @@ them.
 
 ## Coverage record
 
-Synced with commit `82cd0a94`. Paths are under `packages/trpc/src/`.
+Synced with commit `4fc27464`. Paths are under `packages/trpc/src/`.
 
 | Action | Code |
 | --- | --- |
