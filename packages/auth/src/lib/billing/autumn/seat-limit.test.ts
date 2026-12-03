@@ -1,15 +1,48 @@
 import { describe, expect, test } from "bun:test";
-import { planSeatRefusal, seatLimitRefusal } from "./seat-limit";
+import { isAPIError } from "better-auth/api";
+import {
+	assertSeatAvailable,
+	planSeatRefusal,
+	SEAT_LIMIT_REACHED,
+	seatLimitRefusal,
+} from "./seat-limit";
+
+const caps = (
+	seatLimit: number | null,
+	scheduledSeatLimit: number | null = null,
+) => ({
+	seatLimit,
+	scheduledSeatLimit,
+});
 
 describe("seatLimitRefusal", () => {
-	test("refuses when the cap is unknown", () => {
-		expect(seatLimitRefusal(null, 0)).toContain("could not confirm");
+	test("a plan without a cap admits anyone", () => {
+		expect(seatLimitRefusal(caps(null), 500)).toBeNull();
 	});
 
 	test("allows the last seat and refuses the one after", () => {
-		expect(seatLimitRefusal(5, 4)).toBeNull();
-		expect(seatLimitRefusal(5, 5)).toContain("up to 5 members");
+		expect(seatLimitRefusal(caps(5), 4)).toBeNull();
+		expect(seatLimitRefusal(caps(5), 5)).toContain("up to 5 members");
 	});
+
+	test("a scheduled switch to a lower cap holds the organization to it", () => {
+		expect(seatLimitRefusal(caps(null, 5), 4)).toBeNull();
+		expect(seatLimitRefusal(caps(null, 5), 5)).toContain("switching to a plan");
+		expect(seatLimitRefusal(caps(20, 5), 5)).toContain("switching to a plan");
+	});
+
+	test("a scheduled switch to a higher cap leaves the current cap in force", () => {
+		expect(seatLimitRefusal(caps(5, 10), 5)).toContain("Upgrade to Team");
+	});
+});
+
+test("a refusal carries a code clients can match", () => {
+	try {
+		assertSeatAvailable(caps(5), 5);
+		throw new Error("expected a refusal");
+	} catch (error) {
+		expect(isAPIError(error) && error.body?.code).toBe(SEAT_LIMIT_REACHED);
+	}
 });
 
 describe("planSeatRefusal", () => {
@@ -21,7 +54,7 @@ describe("planSeatRefusal", () => {
 		expect(planSeatRefusal(5, 6)).toContain("has 6");
 	});
 
-	test("refuses a plan with no declared cap", () => {
-		expect(planSeatRefusal(null, 1)).toContain("could not confirm");
+	test("allows any size onto a plan without a cap", () => {
+		expect(planSeatRefusal(null, 50)).toBeNull();
 	});
 });

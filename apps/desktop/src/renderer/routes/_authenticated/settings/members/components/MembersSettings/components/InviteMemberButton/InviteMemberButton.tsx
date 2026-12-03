@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 import { Link } from "@tanstack/react-router";
 import { HiOutlinePlus } from "react-icons/hi2";
@@ -7,7 +7,7 @@ import { useSeatCap } from "../../../../hooks/useSeatCap";
 
 export function InviteMemberButton() {
 	const invite = useInviteMember();
-	const { limit, atLimit } = useSeatCap();
+	const { limit, scheduled, atLimit } = useSeatCap();
 
 	if (!invite) {
 		return null;
@@ -15,14 +15,30 @@ export function InviteMemberButton() {
 
 	return (
 		<div className="flex items-center gap-3">
-			{atLimit && (
+			{atLimit && limit !== null && (
 				<span className="text-xs text-muted-foreground">
-					<Trans>Your plan allows {limit} members.</Trans>{" "}
+					{scheduled ? (
+						<Plural
+							value={limit}
+							one="Your next plan allows # member."
+							other="Your next plan allows # members."
+						/>
+					) : (
+						<Plural
+							value={limit}
+							one="Your plan allows # member."
+							other="Your plan allows # members."
+						/>
+					)}{" "}
 					<Link
-						to="/settings/billing/plans"
+						to={scheduled ? "/settings/billing" : "/settings/billing/plans"}
 						className="font-medium text-foreground underline underline-offset-4"
 					>
-						<Trans>Upgrade to Team</Trans>
+						{scheduled ? (
+							<Trans>Manage plan</Trans>
+						) : (
+							<Trans>Upgrade to Team</Trans>
+						)}
 					</Link>
 				</span>
 			)}

@@ -18,7 +18,7 @@ import {
 	syncFromStripeEvent,
 	syncOrganizationSubscription,
 } from "../autumn/projection";
-import { yearlyRenewalStart } from "../autumn/routes";
+import { refuseOversizedPlan, yearlyRenewalStart } from "../autumn/routes";
 import { seatPurchase } from "../autumn/seats";
 import { handleStripeBillingEvent } from "../stripe-billing-events";
 import { currentPlanIdForLegacy, isProFamilyPlan } from "./plan-ids";
@@ -49,6 +49,7 @@ export function autumnBillingDeps(): AutumnBillingDeps {
 				params.planId,
 				await catalogAutumnPlans(),
 			);
+			await refuseOversizedPlan(params.customerId, planId);
 			const { quantities } = await seatPurchase(planId, quantity);
 			const startsAt = await yearlyRenewalStart(params.customerId, planId, () =>
 				autumn.billing.previewAttach({

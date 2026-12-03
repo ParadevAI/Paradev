@@ -13,6 +13,7 @@ import {
 	lineupRatePerGbHour,
 	machineSpec,
 	maxYearlyDiscount,
+	memberCapOf,
 	offeredMachineSizes,
 	offersYearlyDiscount,
 	planAllowsAutomations,
@@ -278,6 +279,22 @@ describe("planCatalogFromAutumn", () => {
 		expect(finiteSeatLimit(pro?.maxSeats)).toBe(5);
 		expect(finiteSeatLimit(ultra?.maxSeats)).toBeNull();
 		expect(finiteSeatLimit(null)).toBeNull();
+	});
+
+	test("a customer's max_seats raises the plan's cap but never lowers or adds one", () => {
+		const pro = { max_seats: 5 };
+		const team = { max_seats: 2147483647 };
+		expect(memberCapOf(pro, null)).toBe(5);
+		expect(memberCapOf(pro, { max_seats: 25 })).toBe(25);
+		expect(memberCapOf(pro, { max_seats: 3 })).toBe(5);
+		expect(memberCapOf(team, { max_seats: 25 })).toBeNull();
+		expect(memberCapOf({}, { max_seats: 25 })).toBeNull();
+	});
+
+	test("a cap is a whole number of members; anything else declares none", () => {
+		expect(memberCapOf({ max_seats: 5.5 }, null)).toBe(5);
+		expect(memberCapOf({ max_seats: "5" }, null)).toBeNull();
+		expect(memberCapOf({ max_seats: 0 }, null)).toBeNull();
 	});
 
 	test("a GB-hour purchase rounds up to whole pack units, never past the maximum", () => {

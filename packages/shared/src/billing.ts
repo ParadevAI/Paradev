@@ -310,11 +310,12 @@ function positiveNumber(value: unknown): number | null {
 		: null;
 }
 
-/** Members an organization may hold, from plan or customer metadata; null is unlimited. */
+/** The whole number of members `max_seats` declares, or null when it declares none. */
 export function seatLimitFrom(
 	metadata: Record<string, unknown> | null | undefined,
 ): number | null {
-	return positiveNumber(metadata?.[PLAN_METADATA.maxSeats]);
+	const value = metadata?.[PLAN_METADATA.maxSeats];
+	return typeof value === "number" && value >= 1 ? Math.floor(value) : null;
 }
 
 /** At or above this, `max_seats` means unlimited rather than a real cap. */
@@ -325,6 +326,19 @@ export function finiteSeatLimit(
 	limit: number | null | undefined,
 ): number | null {
 	return limit != null && limit < UNLIMITED_SEATS ? limit : null;
+}
+
+/**
+ * The members a plan lets an organization hold, or null for no cap. The
+ * customer's own `max_seats` only raises the plan's cap; it never adds one.
+ */
+export function memberCapOf(
+	planMetadata: Record<string, unknown> | null | undefined,
+	customerMetadata: Record<string, unknown> | null | undefined,
+): number | null {
+	const plan = finiteSeatLimit(seatLimitFrom(planMetadata));
+	if (plan === null) return null;
+	return finiteSeatLimit(Math.max(plan, seatLimitFrom(customerMetadata) ?? 0));
 }
 
 /** The seat price a plan bills, whether seats are licenses or a feature quantity. */

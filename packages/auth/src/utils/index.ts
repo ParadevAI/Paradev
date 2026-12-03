@@ -1,5 +1,6 @@
 export {
 	countBillableSeats,
+	countMembers,
 	formatPrice,
 	getOrganizationBillingRecipients,
 	getOrganizationOwners,

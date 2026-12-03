@@ -1164,6 +1164,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}：{statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, other {你的下一个套餐最多允许 # 名成员。}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, other {你的套餐最多允许 # 名成员。}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# 行}}"
 
@@ -1424,11 +1430,11 @@ msgstr "剩余 {remaining} 个 token"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤销 # 个文件的更改。} other {已撤销 # 个文件的更改。}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, other {已有 {seatsUsed}/# 名成员}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {# 个席位包含}}"
-
-msgid "{seatsUsed} of {seatLimit} members"
-msgstr "已有 {seatsUsed}/{seatLimit} 名成员"
 
 msgid "{seconds}s"
 msgstr "{seconds} 秒"
@@ -24109,9 +24115,6 @@ msgstr "此浏览器中的 Paradev 会话已过期。请重新登录以继续前
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "此浏览器中的 Paradev 会话已过期。请重新登录以继续。"
-
-msgid "Your plan allows {limit} members."
-msgstr "你的套餐最多允许 {limit} 名成员。"
 
 msgid "Your plan does not include cloud environments."
 msgstr "你的套餐不包含云端环境。"

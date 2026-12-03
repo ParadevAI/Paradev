@@ -6,6 +6,7 @@ import { getAutumnCustomer } from "./customer";
 import { paidPlanIdFromFlags } from "./entitlements";
 import type { EnvironmentLimit } from "./environment-limit";
 import { billingRedis } from "./redis";
+import type { SeatCaps } from "./seat-limit";
 
 const MEMORY_TTL_MS = 10_000;
 const SHARED_TTL_SECONDS = 60;
@@ -30,6 +31,7 @@ const FREE: OrganizationBilling = {
 	gatedMachineSizes: [],
 	environmentLimit: 0,
 	seatLimit: null,
+	scheduledSeatLimit: null,
 };
 
 const FAIL_OPEN: OrganizationBilling = {
@@ -50,6 +52,7 @@ const FAIL_OPEN: OrganizationBilling = {
 	gatedMachineSizes: [],
 	environmentLimit: null,
 	seatLimit: null,
+	scheduledSeatLimit: null,
 };
 
 const memory = new Map<
@@ -69,12 +72,13 @@ async function readShared(key: string): Promise<OrganizationBilling | null> {
 	try {
 		const value = await billingRedis.get<OrganizationBilling>(key);
 		if (!value) return value;
-		if (value.seatLimit === undefined && value.tier !== "free") return null;
 		return {
 			...value,
 			planTier: value.planTier ?? value.tier,
 			scheduledPlanId: value.scheduledPlanId ?? null,
 			scheduledAt: value.scheduledAt ?? null,
+			seatLimit: value.seatLimit ?? null,
+			scheduledSeatLimit: value.scheduledSeatLimit ?? null,
 			cloudUsage: value.cloudUsage && {
 				...value.cloudUsage,
 				overagePerGbHour: value.cloudUsage.overagePerGbHour ?? null,
@@ -190,11 +194,12 @@ export async function organizationEnvironmentLimitFromAutumn(
 	return (await organizationBilling(organizationId)).environmentLimit ?? null;
 }
 
-/** Members a paid organization may hold, or null when the cap is unknown. */
-export async function organizationSeatLimitFromAutumn(
+export async function organizationSeatCapsFromAutumn(
 	organizationId: string,
-): Promise<number | null> {
-	return (await organizationBilling(organizationId)).seatLimit ?? null;
+): Promise<SeatCaps> {
+	const { seatLimit, scheduledSeatLimit } =
+		await organizationBilling(organizationId);
+	return { seatLimit, scheduledSeatLimit };
 }
 
 export async function invalidateOrganizationBilling(

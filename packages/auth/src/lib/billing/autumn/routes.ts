@@ -7,7 +7,7 @@ import {
 	GB_HOUR_PURCHASE,
 	gbHourPack,
 	gbHourPurchase,
-	seatLimitFrom,
+	memberCapOf,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import type { BetterAuthPlugin } from "better-auth";
@@ -20,7 +20,7 @@ import {
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { autumnClient, billingUsesAutumn } from "../../../autumn";
-import { countBillableSeats } from "../../../utils/billing";
+import { countBillableSeats, countMembers } from "../../../utils/billing";
 import { isAwsMarketplaceOrganization } from "../aws-marketplace/organization";
 import {
 	currentPlanIdForLegacy,
@@ -113,19 +113,21 @@ async function refuseEnterprise(planId: string): Promise<void> {
 }
 
 /** Refuses a plan whose member cap the organization is already over. */
-async function refuseOversizedPlan(
+export async function refuseOversizedPlan(
 	organizationId: string,
 	planId: string,
-	seats: number,
 ): Promise<void> {
-	const [customer, plans] = await Promise.all([
+	const [customer, plans, memberCount] = await Promise.all([
 		ensureAutumnCustomer(organizationId),
 		catalogAutumnPlans(),
+		countMembers(organizationId),
 	]);
 	const refusal = planSeatRefusal(
-		seatLimitFrom(customer.metadata) ??
-			seatLimitFrom(plans.find((plan) => plan.id === planId)?.metadata),
-		seats,
+		memberCapOf(
+			plans.find((plan) => plan.id === planId)?.metadata,
+			customer.metadata,
+		),
+		memberCount,
 	);
 	if (refusal) throw new APIError("BAD_REQUEST", { message: refusal });
 }
@@ -277,7 +279,7 @@ export const autumnBillingRoutes = {
 					1,
 					await countBillableSeats(caller.organizationId),
 				);
-				await refuseOversizedPlan(caller.organizationId, planId, seats);
+				await refuseOversizedPlan(caller.organizationId, planId);
 				const purchase = await seatPurchase(planId, seats);
 				const startsAt = await yearlyRenewalStart(
 					caller.organizationId,
@@ -392,11 +394,7 @@ export const autumnBillingRoutes = {
 					1,
 					await countBillableSeats(caller.organizationId),
 				);
-				await refuseOversizedPlan(
-					caller.organizationId,
-					ctx.body.planId,
-					seats,
-				);
+				await refuseOversizedPlan(caller.organizationId, ctx.body.planId);
 				const { quantities } = await seatPurchase(ctx.body.planId, seats);
 				const params = {
 					customerId: caller.organizationId,

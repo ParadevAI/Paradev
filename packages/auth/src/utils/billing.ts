@@ -78,6 +78,15 @@ export async function countBillableSeats(
 	return row?.count ?? 0;
 }
 
+/** Every membership, including members pending deletion: they can come back, so the member cap counts them. */
+export async function countMembers(organizationId: string): Promise<number> {
+	const [row] = await db
+		.select({ count: count() })
+		.from(members)
+		.where(eq(members.organizationId, organizationId));
+	return row?.count ?? 0;
+}
+
 export function formatPrice(amountInCents: number, currency: string): string {
 	return new Intl.NumberFormat("en-US", {
 		style: "currency",

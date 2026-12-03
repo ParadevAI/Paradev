@@ -1164,6 +1164,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, one {Je volgende abonnement staat # lid toe.} other {Je volgende abonnement staat # leden toe.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, one {Je abonnement staat # lid toe.} other {Je abonnement staat # leden toe.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# regel} other {# regels}}"
 
@@ -1424,11 +1430,11 @@ msgstr "Nog {remaining} tokens over"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Wijzigingen in # bestand ongedaan gemaakt.} other {Wijzigingen in # bestanden ongedaan gemaakt.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, one {{seatsUsed} van # lid} other {{seatsUsed} van # leden}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Inbegrepen bij # plek} other {Inbegrepen bij # plekken}}"
-
-msgid "{seatsUsed} of {seatLimit} members"
-msgstr "{seatsUsed} van {seatLimit} leden"
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
@@ -24109,9 +24115,6 @@ msgstr "Je Paradev-sessie in deze browser is verlopen. Meld je opnieuw aan om do
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Je Paradev-sessie in deze browser is verlopen. Meld je opnieuw aan om door te gaan."
-
-msgid "Your plan allows {limit} members."
-msgstr "Je abonnement staat {limit} leden toe."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Je abonnement bevat geen cloudomgevingen."

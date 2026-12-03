@@ -1164,6 +1164,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, one {Dein nächster Plan erlaubt # Mitglied.} other {Dein nächster Plan erlaubt # Mitglieder.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, one {Dein Plan erlaubt # Mitglied.} other {Dein Plan erlaubt # Mitglieder.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# Zeile} other {# Zeilen}}"
 
@@ -1424,11 +1430,11 @@ msgstr "Noch {remaining} Tokens frei"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Änderungen an # Datei rückgängig gemacht.} other {Änderungen an # Dateien rückgängig gemacht.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, one {{seatsUsed} von # Mitglied} other {{seatsUsed} von # Mitgliedern}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Enthalten mit # Platz} other {Enthalten mit # Plätzen}}"
-
-msgid "{seatsUsed} of {seatLimit} members"
-msgstr "{seatsUsed} von {seatLimit} Mitgliedern"
 
 msgid "{seconds}s"
 msgstr "{seconds} Sek."
@@ -24109,9 +24115,6 @@ msgstr "Deine Paradev-Sitzung in diesem Browser ist abgelaufen. Melde dich erneu
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Deine Paradev-Sitzung in diesem Browser ist abgelaufen. Melde dich erneut an, um fortzufahren."
-
-msgid "Your plan allows {limit} members."
-msgstr "Ihr Plan erlaubt {limit} Mitglieder."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Dein Plan enthält keine Cloud-Umgebungen."

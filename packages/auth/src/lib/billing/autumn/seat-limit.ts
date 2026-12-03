@@ -1,24 +1,42 @@
-const UNKNOWN_LIMIT = `We could not confirm your plan's member limit. Try again in a few minutes, or contact support.`;
+import { APIError } from "better-auth/api";
 
-/**
- * Why one more member or invitation is refused, or null when the plan has room.
- * A null limit means the cap is unknown, so the add is refused.
- */
-export function seatLimitRefusal(
-	limit: number | null,
-	occupied: number,
-): string | null {
-	if (limit === null) return UNKNOWN_LIMIT;
-	if (occupied < limit) return null;
-	return `Your plan allows up to ${limit} members. Upgrade to Team to add more.`;
+export const SEAT_LIMIT_REACHED = "SEAT_LIMIT_REACHED";
+
+export interface SeatCaps {
+	seatLimit: number | null;
+	scheduledSeatLimit: number | null;
 }
 
-/** Why a plan cannot be bought by an organization this size, or null when it fits. */
+export function seatLimitRefusal(
+	{ seatLimit, scheduledSeatLimit }: SeatCaps,
+	occupied: number,
+): string | null {
+	if (
+		scheduledSeatLimit !== null &&
+		(seatLimit === null || scheduledSeatLimit < seatLimit)
+	) {
+		return occupied < scheduledSeatLimit
+			? null
+			: `Your organization is switching to a plan that allows up to ${scheduledSeatLimit} members. Keep your current plan to add more.`;
+	}
+	if (seatLimit === null || occupied < seatLimit) return null;
+	return `Your plan allows up to ${seatLimit} members. Upgrade to Team to add more.`;
+}
+
+export function assertSeatAvailable(caps: SeatCaps, occupied: number): void {
+	const refusal = seatLimitRefusal(caps, occupied);
+	if (refusal) {
+		throw new APIError("FORBIDDEN", {
+			message: refusal,
+			code: SEAT_LIMIT_REACHED,
+		});
+	}
+}
+
 export function planSeatRefusal(
 	limit: number | null,
 	members: number,
 ): string | null {
-	if (limit === null) return UNKNOWN_LIMIT;
-	if (members <= limit) return null;
+	if (limit === null || members <= limit) return null;
 	return `This plan allows up to ${limit} members and your organization has ${members}. Remove members or choose Team.`;
 }

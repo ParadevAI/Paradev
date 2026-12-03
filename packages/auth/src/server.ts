@@ -42,13 +42,13 @@ import { billingUsesAutumn } from "./autumn";
 import { env } from "./env";
 import { acceptInvitationEndpoint } from "./lib/accept-invitation-endpoint";
 import {
+	assertSeatAvailable,
 	autumnBillingDeps,
 	autumnBillingRoutes,
 	handleStripeBillingEvent,
 	organizationPlanFromAutumn,
-	organizationSeatLimitFromAutumn,
+	organizationSeatCapsFromAutumn,
 	seatItem,
-	seatLimitRefusal,
 	setAutumnSeats,
 	withAutumnBilling,
 } from "./lib/billing";
@@ -61,6 +61,7 @@ import { jwksAdapter } from "./lib/cached-jwks";
 import { generateMagicTokenForInvite } from "./lib/generate-magic-token";
 import { loadCustomSessionData } from "./lib/load-custom-session-data";
 import { deleteOrganizationCloudOrRefuse } from "./lib/organization-cloud-teardown";
+import { withOrganizationMembersLock } from "./lib/organization-members-lock";
 import {
 	convertPendingShares,
 	removeInvitationShares,
@@ -76,6 +77,7 @@ import {
 import { stripeClient, syncCustomerName } from "./stripe";
 import {
 	countBillableSeats,
+	countMembers,
 	formatPrice,
 	getOrganizationBillingRecipients,
 } from "./utils";
@@ -122,6 +124,50 @@ const desktopDevOrigins =
 const adminMcpUrl = getConnector("paradev_admin_mcp")?.methods.find(
 	(method) => method.type === "oauth2",
 )?.authorization_url;
+
+async function refuseMemberOverLimit(
+	organizationId: string,
+	email: string,
+): Promise<void> {
+	const paying = billingUsesAutumn
+		? (await organizationPlanFromAutumn(organizationId)) !== "free"
+		: !!(await db.query.subscriptions.findFirst({
+				where: and(
+					eq(subscriptions.referenceId, organizationId),
+					eq(subscriptions.status, "active"),
+				),
+			}));
+
+	if (paying) {
+		if (!billingUsesAutumn) return;
+		const [caps, memberCount] = await Promise.all([
+			organizationSeatCapsFromAutumn(organizationId),
+			countMembers(organizationId),
+		]);
+		assertSeatAvailable(caps, memberCount);
+		return;
+	}
+
+	// Domain-allowlisted users bypass the free-plan member limit.
+	// If an admin put the user's domain in allowedDomains, they've
+	// already explicitly opted in to letting those users join.
+	const userDomain = email.split("@")[1]?.toLowerCase();
+	if (userDomain) {
+		const orgRow = await db.query.organizations.findFirst({
+			where: eq(authSchema.organizations.id, organizationId),
+			columns: { allowedDomains: true },
+		});
+		if (orgRow?.allowedDomains?.includes(userDomain)) {
+			return;
+		}
+	}
+
+	if ((await countMembers(organizationId)) >= 1) {
+		throw new Error(
+			"Free plan is limited to 1 user. Upgrade to add more members.",
+		);
+	}
+}
 
 export const auth = betterAuth({
 	baseURL: getBrowserApiUrl(env),
@@ -280,13 +326,15 @@ export const auth = betterAuth({
 
 						for (const org of matchingOrgs) {
 							try {
-								await auth.api.addMember({
-									body: {
-										organizationId: org.id,
-										userId: user.id,
-										role: "member",
-									},
-								});
+								await withOrganizationMembersLock(org.id, () =>
+									auth.api.addMember({
+										body: {
+											organizationId: org.id,
+											userId: user.id,
+											role: "member",
+										},
+									}),
+								);
 								if (!enrolledOrgId) {
 									enrolledOrgId = org.id;
 								}
@@ -555,9 +603,9 @@ export const auth = betterAuth({
 						billingUsesAutumn &&
 						(await organizationPlanFromAutumn(organizationId)) !== "free"
 					) {
-						const [seatLimit, seats, [pending]] = await Promise.all([
-							organizationSeatLimitFromAutumn(organizationId),
-							countBillableSeats(organizationId),
+						const [caps, memberCount, [pending]] = await Promise.all([
+							organizationSeatCapsFromAutumn(organizationId),
+							countMembers(organizationId),
 							db
 								.select({ count: count() })
 								.from(authSchema.invitations)
@@ -570,11 +618,7 @@ export const auth = betterAuth({
 									),
 								),
 						]);
-						const refusal = seatLimitRefusal(
-							seatLimit,
-							seats + (pending?.count ?? 0),
-						);
-						if (refusal) throw new APIError("FORBIDDEN", { message: refusal });
+						assertSeatAvailable(caps, memberCount + (pending?.count ?? 0));
 					}
 
 					if (!teamId) {
@@ -743,58 +787,12 @@ export const auth = betterAuth({
 					});
 				},
 
-				beforeAddMember: async ({ organization, user }) => {
-					const paying = billingUsesAutumn
-						? (await organizationPlanFromAutumn(organization.id)) !== "free"
-						: !!(await db.query.subscriptions.findFirst({
-								where: and(
-									eq(subscriptions.referenceId, organization.id),
-									eq(subscriptions.status, "active"),
-								),
-							}));
+				beforeAddMember: ({ organization, user }) =>
+					refuseMemberOverLimit(organization.id, user.email),
 
-					if (paying) {
-						if (!billingUsesAutumn) return;
-						const refusal = seatLimitRefusal(
-							await organizationSeatLimitFromAutumn(organization.id),
-							await countBillableSeats(organization.id),
-						);
-						if (refusal) throw new APIError("FORBIDDEN", { message: refusal });
-						return;
-					}
-
-					// Domain-allowlisted users bypass the free-plan member limit.
-					// If an admin put the user's domain in allowedDomains, they've
-					// already explicitly opted in to letting those users join.
-					// (allowedDomains isn't on the hook's organization arg because
-					// it isn't declared as a better-auth additionalField — fetch it.)
-					const userDomain = user.email.split("@")[1]?.toLowerCase();
-					if (userDomain) {
-						const orgRow = await db.query.organizations.findFirst({
-							where: eq(authSchema.organizations.id, organization.id),
-							columns: { allowedDomains: true },
-						});
-						if (orgRow?.allowedDomains?.includes(userDomain)) {
-							return;
-						}
-					}
-
-					// Not countBillableSeats: the free-plan limit is about how many
-					// people are in the organization, not how many seats we bill,
-					// so a member pending deletion still occupies the one slot.
-					const memberCount = await db
-						.select({ count: count() })
-						.from(members)
-						.where(eq(members.organizationId, organization.id));
-
-					const currentCount = memberCount[0]?.count ?? 0;
-
-					if (currentCount >= 1) {
-						throw new Error(
-							"Free plan is limited to 1 user. Upgrade to add more members.",
-						);
-					}
-				},
+				// better-auth's own accept route skips beforeAddMember.
+				beforeAcceptInvitation: ({ organization, user }) =>
+					refuseMemberOverLimit(organization.id, user.email),
 
 				afterAddMember: async ({ member, user, organization }) => {
 					try {

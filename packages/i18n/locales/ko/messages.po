@@ -1164,6 +1164,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, other {다음 플랜은 멤버를 #명까지 허용합니다.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, other {현재 플랜은 멤버를 #명까지 허용합니다.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {#줄}}"
 
@@ -1424,11 +1430,11 @@ msgstr "{remaining} 토큰 남음"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {파일 #개의 변경을 취소했습니다.} other {파일 #개의 변경을 취소했습니다.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, other {멤버 #명 중 {seatsUsed}명}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {좌석 #개에 포함}}"
-
-msgid "{seatsUsed} of {seatLimit} members"
-msgstr "멤버 {seatLimit}명 중 {seatsUsed}명"
 
 msgid "{seconds}s"
 msgstr "{seconds}초"
@@ -24109,9 +24115,6 @@ msgstr "이 브라우저의 Paradev 세션이 만료되었습니다. 다시 로�
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "이 브라우저의 Paradev 세션이 만료되었습니다. 계속하려면 다시 로그인하세요."
-
-msgid "Your plan allows {limit} members."
-msgstr "현재 플랜은 멤버를 {limit}명까지 허용합니다."
 
 msgid "Your plan does not include cloud environments."
 msgstr "현재 플랜에는 클라우드 환경이 포함되어 있지 않습니다."

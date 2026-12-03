@@ -1158,6 +1158,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, one {Ваш наступний тариф дозволяє до # учасника.} few {Ваш наступний тариф дозволяє до # учасників.} many {Ваш наступний тариф дозволяє до # учасників.} other {Ваш наступний тариф дозволяє до # учасника.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, one {Ваш тариф дозволяє до # учасника.} few {Ваш тариф дозволяє до # учасників.} many {Ваш тариф дозволяє до # учасників.} other {Ваш тариф дозволяє до # учасника.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# рядок} few {# рядки} many {# рядків} other {# рядка}}"
 
@@ -1418,11 +1424,11 @@ msgstr "Залишилося токенів: {remaining}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Скасовано зміни в # файлі.} few {Скасовано зміни в # файлах.} many {Скасовано зміни в # файлах.} other {Скасовано зміни в # файла.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, one {{seatsUsed} з # учасника} few {{seatsUsed} з # учасників} many {{seatsUsed} з # учасників} other {{seatsUsed} з # учасника}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Входить у # місце} few {Входить у # місця} many {Входить у # місць} other {Входить у # місця}}"
-
-msgid "{seatsUsed} of {seatLimit} members"
-msgstr "{seatsUsed} з {seatLimit} учасників"
 
 msgid "{seconds}s"
 msgstr "{seconds} с"
@@ -24103,9 +24109,6 @@ msgstr "Ваш сеанс Paradev у цьому браузері заверши�
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Ваш сеанс Paradev у цьому браузері завершився. Увійдіть знову, щоб продовжити."
-
-msgid "Your plan allows {limit} members."
-msgstr "Ваш тариф дозволяє {limit} учасників."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Ваш тариф не передбачає хмарних середовищ."

@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type { TaskTracker } from "@superset/db/enums";
 import { errorMessage } from "@superset/i18n/errors";
 import { useFormat } from "@superset/i18n/react";
@@ -177,7 +177,11 @@ export function OrganizationSettings({
 
 	const { data: membersData, isPending: membersPending } =
 		cloudTrpc.organization.listMembers.useQuery({ includeDeactivated: true });
-	const { limit: seatLimit, used: seatsUsed } = useSeatCap();
+	const {
+		limit: seatLimit,
+		used: seatsUsed,
+		loaded: seatsLoaded,
+	} = useSeatCap();
 
 	const members: TeamMember[] = useMemo(() => {
 		if (!activeOrganizationId) return [];
@@ -634,11 +638,13 @@ export function OrganizationSettings({
 													query={searchQuery}
 												/>
 											</h3>
-											{seatLimit !== null && (
+											{seatLimit !== null && seatsLoaded && (
 												<span className="text-xs text-muted-foreground">
-													<Trans>
-														{seatsUsed} of {seatLimit} members
-													</Trans>
+													<Plural
+														value={seatLimit}
+														one={`${seatsUsed} of # member`}
+														other={`${seatsUsed} of # members`}
+													/>
 												</span>
 											)}
 										</div>

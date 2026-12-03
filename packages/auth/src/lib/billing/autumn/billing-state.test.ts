@@ -87,6 +87,7 @@ describe("activePlan read from Autumn keeps the shape released clients read", ()
 			gatedMachineSizes: [],
 			environmentLimit: null,
 			seatLimit: null,
+			scheduledSeatLimit: null,
 		});
 	});
 
@@ -354,7 +355,7 @@ describe("seat limit", () => {
 		).toBe(5);
 	});
 
-	test("a customer override replaces the plan's cap", () => {
+	test("a customer override raises the plan's cap", () => {
 		expect(
 			billingFromCustomer(
 				{
@@ -366,7 +367,7 @@ describe("seat limit", () => {
 		).toBe(20);
 	});
 
-	test("a paid plan without a declared cap reads as unknown", () => {
+	test("a paid plan without a declared cap has no cap", () => {
 		expect(
 			billingFromCustomer(customer({ flags: pro, subscription: {} }), NOW)
 				.seatLimit,
@@ -378,5 +379,29 @@ describe("seat limit", () => {
 			billingFromCustomer({ ...customer({}), metadata: { max_seats: 20 } }, NOW)
 				.seatLimit,
 		).toBeNull();
+	});
+
+	test("a scheduled switch reads the next plan's cap", () => {
+		const source = customer({
+			flags: { pro_access: { planId: "team" } } as never,
+			subscription: {
+				planId: "team",
+				plan: {
+					...seatPricedPlan("month"),
+					metadata: { family: "team", max_seats: 2147483647 },
+				},
+			} as never,
+		});
+		source.subscriptions.push({
+			...source.subscriptions[0],
+			id: "sub_b",
+			planId: "pro",
+			status: "scheduled",
+			startedAt: NOW + 20 * DAY,
+			plan: capped,
+		} as never);
+		const billing = billingFromCustomer(source, NOW);
+		expect(billing.seatLimit).toBeNull();
+		expect(billing.scheduledSeatLimit).toBe(5);
 	});
 });

@@ -1164,6 +1164,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, one {Ваш следующий тариф допускает до # участника.} few {Ваш следующий тариф допускает до # участников.} many {Ваш следующий тариф допускает до # участников.} other {Ваш следующий тариф допускает до # участника.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, one {Ваш тариф допускает до # участника.} few {Ваш тариф допускает до # участников.} many {Ваш тариф допускает до # участников.} other {Ваш тариф допускает до # участника.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# строка} few {# строки} many {# строк} other {# строки}}"
 
@@ -1424,11 +1430,11 @@ msgstr "Осталось токенов: {remaining}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Изменения в # файле отменены.} few {Изменения в # файлах отменены.} many {Изменения в # файлах отменены.} other {Изменения в # файла отменены.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, one {{seatsUsed} из # участника} few {{seatsUsed} из # участников} many {{seatsUsed} из # участников} other {{seatsUsed} из # участника}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Входит в # место} few {Входит в # места} many {Входит в # мест} other {Входит в # места}}"
-
-msgid "{seatsUsed} of {seatLimit} members"
-msgstr "{seatsUsed} из {seatLimit} участников"
 
 msgid "{seconds}s"
 msgstr "{seconds} с"
@@ -24109,9 +24115,6 @@ msgstr "Ваш сеанс Paradev в этом браузере истёк. Во�
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Ваш сеанс Paradev в этом браузере истёк. Войдите снова, чтобы продолжить."
-
-msgid "Your plan allows {limit} members."
-msgstr "Ваш тариф допускает {limit} участников."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Ваш тариф не включает облачные окружения."

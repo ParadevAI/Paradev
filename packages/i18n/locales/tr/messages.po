@@ -1164,6 +1164,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, one {Sonraki planınız # üyeye izin veriyor.} other {Sonraki planınız # üyeye izin veriyor.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, one {Planınız # üyeye izin veriyor.} other {Planınız # üyeye izin veriyor.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# satır} other {# satır}}"
 
@@ -1424,11 +1430,11 @@ msgstr "{remaining} token kaldı"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {# dosyadaki değişiklikler geri alındı.} other {# dosyadaki değişiklikler geri alındı.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, one {# üyeden {seatsUsed} tanesi} other {# üyeden {seatsUsed} tanesi}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {# koltukla dahil} other {# koltukla dahil}}"
-
-msgid "{seatsUsed} of {seatLimit} members"
-msgstr "{seatLimit} üyeden {seatsUsed} tanesi"
 
 msgid "{seconds}s"
 msgstr "{seconds} sn"
@@ -24109,9 +24115,6 @@ msgstr "Bu tarayıcıdaki Paradev oturumunuzun süresi doldu. {connectorName} il
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Bu tarayıcıdaki Paradev oturumunuzun süresi doldu. Devam etmek için yeniden oturum açın."
-
-msgid "Your plan allows {limit} members."
-msgstr "Planınız {limit} üyeye izin veriyor."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Planınız bulut ortamlarını içermiyor."

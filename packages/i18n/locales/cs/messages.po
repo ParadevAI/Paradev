@@ -1164,6 +1164,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, one {Váš další tarif umožňuje # člena.} few {Váš další tarif umožňuje # členy.} many {Váš další tarif umožňuje # člena.} other {Váš další tarif umožňuje # členů.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, one {Váš tarif umožňuje # člena.} few {Váš tarif umožňuje # členy.} many {Váš tarif umožňuje # člena.} other {Váš tarif umožňuje # členů.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# řádek} few {# řádky} many {# řádku} other {# řádků}}"
 
@@ -1424,11 +1430,11 @@ msgstr "Zbývající tokeny: {remaining}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Změny v # souboru byly vráceny.} few {Změny v # souborech byly vráceny.} many {Změny v # souboru byly vráceny.} other {Změny v # souborech byly vráceny.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, one {{seatsUsed} z # člena} few {{seatsUsed} z # členů} many {{seatsUsed} z # člena} other {{seatsUsed} z # členů}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Zahrnuto s # místem} few {Zahrnuto se # místy} many {Zahrnuto s # místa} other {Zahrnuto s # místy}}"
-
-msgid "{seatsUsed} of {seatLimit} members"
-msgstr "{seatsUsed} z {seatLimit} členů"
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
@@ -24109,9 +24115,6 @@ msgstr "Vaše relace Paradev v tomto prohlížeči vypršela. Přihlaste se znov
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Vaše relace Paradev v tomto prohlížeči vypršela. Pro pokračování se přihlaste znovu."
-
-msgid "Your plan allows {limit} members."
-msgstr "Váš tarif umožňuje {limit} členů."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Váš plán nezahrnuje cloudová prostředí."

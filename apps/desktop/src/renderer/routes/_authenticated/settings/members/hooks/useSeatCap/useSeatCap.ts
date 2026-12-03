@@ -1,10 +1,12 @@
 import { finiteSeatLimit } from "@superset/shared/billing";
+import { useEffect, useState } from "react";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 
 /**
- * The plan's member cap and how much of it is taken. Pending invitations
- * count, as they do on the server, so a full organization cannot invite.
+ * The member cap and how much of it is taken. Like the server, it counts every
+ * membership and pending invitation, and holds to a lower cap the organization
+ * is switching to.
  */
 export function useSeatCap() {
 	const { activePlan } = useCurrentPlan();
@@ -13,20 +15,33 @@ export function useSeatCap() {
 	});
 	const { data: invitations } =
 		cloudTrpc.organization.listInvitations.useQuery(undefined);
+	const [now, setNow] = useState(Date.now);
 
-	const limit = finiteSeatLimit(activePlan?.seatLimit);
-	const used = (members ?? []).filter(
-		(member) => !member.user.deletionRequestedAt,
-	).length;
-	const now = Date.now();
-	const pending = (invitations ?? []).filter(
-		(invitation) => new Date(invitation.expiresAt).getTime() > now,
-	).length;
+	const expiries = (invitations ?? [])
+		.map((invitation) => new Date(invitation.expiresAt).getTime())
+		.filter((expiresAt) => expiresAt > now);
+	const nextExpiry = expiries.length > 0 ? Math.min(...expiries) : null;
+	useEffect(() => {
+		if (nextExpiry === null) return;
+		const timer = setTimeout(
+			() => setNow(Math.max(Date.now(), nextExpiry)),
+			nextExpiry - Date.now(),
+		);
+		return () => clearTimeout(timer);
+	}, [nextExpiry]);
+
+	const current = finiteSeatLimit(activePlan?.seatLimit);
+	const next = finiteSeatLimit(activePlan?.scheduledSeatLimit);
+	const scheduled = next !== null && (current === null || next < current);
+	const limit = scheduled ? next : current;
+	const used = members?.length ?? 0;
 	const loaded = members !== undefined && invitations !== undefined;
 
 	return {
 		limit,
+		scheduled,
 		used,
-		atLimit: limit !== null && loaded && used + pending >= limit,
+		loaded,
+		atLimit: limit !== null && loaded && used + expiries.length >= limit,
 	};
 }
