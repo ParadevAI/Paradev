@@ -85,6 +85,7 @@ function fakeDeps(more: Partial<RetentionDeps> = {}, unnamed: string[] = []) {
 		},
 		publish: async (items) => {
 			done.push(...items.map((item) => item.name));
+			return 0;
 		},
 		log: (line) => {
 			lines.push(line);
@@ -214,7 +215,7 @@ describe("the cleanup job", () => {
 		expect(decisions().map((d) => d.action)).toEqual(["keep", "keep", "keep"]);
 	});
 
-	test("a failed item logs failed and is reported, and its message ends: the next select queues it again", async () => {
+	test("a failed item logs failed and is reported once", async () => {
 		reported.length = 0;
 		const { deps, decisions } = fakeDeps({
 			deleteDrive: async () => {
