@@ -10691,6 +10691,9 @@ msgstr "プランに含まれる分"
 msgid "Includes the Paradev-specific box variant"
 msgstr "Paradev独自のboxバリアントを含みます"
 
+msgid "including thread replies"
+msgstr "スレッドの返信を含む"
+
 msgid "Incognito Operator"
 msgstr "覆面オペレーター"
 
@@ -22032,6 +22035,9 @@ msgstr "上位のモデル"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "最上位ティア。クリアすべきものはもうありません。"
+
+msgid "top-level only"
+msgstr "トップレベルのみ"
 
 msgid "Top-up amount"
 msgstr "チャージ量"

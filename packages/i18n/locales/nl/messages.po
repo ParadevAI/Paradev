@@ -10691,6 +10691,9 @@ msgstr "Inbegrepen in het abonnement"
 msgid "Includes the Paradev-specific box variant"
 msgstr "Inclusief de Paradev-specifieke box-variant"
 
+msgid "including thread replies"
+msgstr "inclusief antwoorden in threads"
+
 msgid "Incognito Operator"
 msgstr "Incognito Operator"
 
@@ -22032,6 +22035,9 @@ msgstr "Topmodellen"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "Hoogste niveau. Er valt niets meer te halen."
+
+msgid "top-level only"
+msgstr "alleen hoofdniveau"
 
 msgid "Top-up amount"
 msgstr "Bijkoopaantal"

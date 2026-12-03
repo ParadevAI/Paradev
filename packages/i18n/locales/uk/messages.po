@@ -10685,6 +10685,9 @@ msgstr "Входить у тариф"
 msgid "Includes the Paradev-specific box variant"
 msgstr "Містить варіант box для Paradev"
 
+msgid "including thread replies"
+msgstr "включно з відповідями в тредах"
+
 msgid "Incognito Operator"
 msgstr "Оператор інкогніто"
 
@@ -22026,6 +22029,9 @@ msgstr "Найпопулярніші моделі"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "Найвищий рівень. Попереду більше нічого немає."
+
+msgid "top-level only"
+msgstr "лише верхній рівень"
 
 msgid "Top-up amount"
 msgstr "Сума поповнення"

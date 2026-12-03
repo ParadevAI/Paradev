@@ -10691,6 +10691,9 @@ msgstr "요금제에 포함"
 msgid "Includes the Paradev-specific box variant"
 msgstr "Paradev 전용 box 변형 포함"
 
+msgid "including thread replies"
+msgstr "스레드 답글 포함"
+
 msgid "Incognito Operator"
 msgstr "정체불명의 오퍼레이터"
 
@@ -22032,6 +22035,9 @@ msgstr "상위 모델"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "최고 등급입니다. 더 달성할 것이 없습니다."
+
+msgid "top-level only"
+msgstr "최상위 메시지만"
 
 msgid "Top-up amount"
 msgstr "충전량"

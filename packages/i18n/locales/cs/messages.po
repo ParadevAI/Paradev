@@ -10691,6 +10691,9 @@ msgstr "Zahrnuto v plánu"
 msgid "Includes the Paradev-specific box variant"
 msgstr "Obsahuje variantu box specifickou pro Paradev"
 
+msgid "including thread replies"
+msgstr "včetně odpovědí ve vláknech"
+
 msgid "Incognito Operator"
 msgstr "Operátor v utajení"
 
@@ -22032,6 +22035,9 @@ msgstr "Nejlepší modely"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "Nejvyšší úroveň. Není už co pokořit."
+
+msgid "top-level only"
+msgstr "jen hlavní zprávy"
 
 msgid "Top-up amount"
 msgstr "Množství dobití"

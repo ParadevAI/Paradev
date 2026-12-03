@@ -10691,6 +10691,9 @@ msgstr "Termasuk dalam paket"
 msgid "Includes the Paradev-specific box variant"
 msgstr "Termasuk varian box khusus Paradev"
 
+msgid "including thread replies"
+msgstr "termasuk balasan utas"
+
 msgid "Incognito Operator"
 msgstr "Operator Samaran"
 
@@ -22032,6 +22035,9 @@ msgstr "Model teratas"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "Tingkat tertinggi. Tidak ada lagi yang perlu dicapai."
+
+msgid "top-level only"
+msgstr "hanya tingkat atas"
 
 msgid "Top-up amount"
 msgstr "Jumlah isi ulang"
