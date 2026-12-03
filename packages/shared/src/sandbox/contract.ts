@@ -82,6 +82,18 @@ export function sandboxWorkspaceDrive(providerSandboxId: string): string {
 
 export const SANDBOX_WORKSPACE_DRIVE_PATTERN = /^drive-ws-[0-9a-z]+$/;
 
+/** What an environment build leaves for new workspaces to fork, one per build. */
+export function sandboxTemplateDrive(
+	environmentId: string,
+	buildId: string,
+	region: string,
+): string {
+	return `tpl-${environmentId.slice(0, 8)}-${buildId.slice(0, 8)}-${region}`;
+}
+
+export const SANDBOX_TEMPLATE_DRIVE_PATTERN =
+	/^tpl-[0-9a-f]{8}-[0-9a-f]{8}-[a-z]+[0-9]+$/;
+
 /** Every port a workspace publishes, and the loopback ones behind them. */
 export const SANDBOX_PORTS = {
 	hostService: 4879,

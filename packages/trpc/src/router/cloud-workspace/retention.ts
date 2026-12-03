@@ -3,6 +3,7 @@ import { db } from "@superset/db/client";
 import { cloudWorkspaces, sandboxBundles } from "@superset/db/schema";
 import {
 	SANDBOX_AGENT_TOOLS_DRIVE_PATTERN,
+	SANDBOX_TEMPLATE_DRIVE_PATTERN,
 	SANDBOX_WORKSPACE_DRIVE_PATTERN,
 } from "@superset/shared/sandbox/contract";
 import { sendBatch } from "@vercel/queue";
@@ -98,6 +99,11 @@ const defaultRetentionDeps = {
 };
 export type RetentionDeps = typeof defaultRetentionDeps;
 
+/** A workspace's drive, or a build's template: the database says whether it is still wanted. */
+const rowOwned = (name: string) =>
+	SANDBOX_WORKSPACE_DRIVE_PATTERN.test(name) ||
+	SANDBOX_TEMPLATE_DRIVE_PATTERN.test(name);
+
 type Drive = Awaited<ReturnType<RetentionDeps["listDrives"]>>[number];
 type Verdict = { item: RetentionItem; keep?: string };
 
@@ -112,18 +118,16 @@ async function driveVerdicts(
 	const previousKept =
 		current && now - current.releasedAt.getTime() < AGENTS_DRIVE_KEEP_MS;
 	const named = await deps.namedDrives(
-		drives
-			.map((drive) => drive.name)
-			.filter((name) => SANDBOX_WORKSPACE_DRIVE_PATTERN.test(name)),
+		drives.map((drive) => drive.name).filter(rowOwned),
 	);
 	return drives.map((drive) => {
 		const agents = SANDBOX_AGENT_TOOLS_DRIVE_PATTERN.test(drive.name);
 		const age = now - drive.createdAt;
 		const keep = drive.currentSandboxName
 			? "a box holds it"
-			: SANDBOX_WORKSPACE_DRIVE_PATTERN.test(drive.name)
+			: rowOwned(drive.name)
 				? named.has(drive.name)
-					? "a workspace row names it"
+					? "a workspace row or build names it"
 					: age < LEFTOVER_AGE_MS
 						? "made less than 7 days ago"
 						: undefined
@@ -146,7 +150,7 @@ async function driveVerdicts(
 				createdAt: drive.createdAt,
 				reason: agents
 					? "not the current release's, nor the previous one's within 48 h"
-					: "no workspace row names it, made more than 7 days ago",
+					: "no workspace row or build names it, made more than 7 days ago",
 			},
 		};
 	});

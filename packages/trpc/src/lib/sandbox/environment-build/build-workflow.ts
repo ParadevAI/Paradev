@@ -8,13 +8,17 @@ import {
 	boxSnapshotId,
 	createBox,
 	deleteFork,
+	enterLayout,
 	failBuildAndCleanUp,
 	makeFresh,
 	pruneOldGoldens,
+	publishTemplate,
 	readCommand,
+	sealBuildTemplate,
 	snapshotTaken,
 	startCommand,
 	stopBox,
+	templateDetached,
 } from "./build-steps";
 import { BUILD_LIMIT_MESSAGE, BUILD_LIMIT_MS, BUILD_POLL_MS } from "./limits";
 
@@ -59,11 +63,13 @@ export async function environmentBuildWorkflow(
 	try {
 		const sourceRef = await beginBuild(buildId);
 		if (sourceRef === null) return "skipped";
-		if ((await createBox(buildId, sourceRef, true)) === "root-disk-agents") {
+		let created = await createBox(buildId, sourceRef, true);
+		if (created === "root-disk-agents") {
 			await makeFresh(buildId);
 			await deleteFork(buildId);
-			await createBox(buildId, sourceRef, false);
+			created = await createBox(buildId, sourceRef, false);
 		}
+		if (created === "template") await enterLayout(buildId);
 
 		const checkout = await runOnBox("checkout");
 		if (checkout.exitCode !== 0) {
@@ -78,11 +84,18 @@ export async function environmentBuildWorkflow(
 			);
 		}
 
-		const previousSnapshot = await boxSnapshotId(buildId);
-		await stopBox(buildId);
-		await waitFor(() => snapshotTaken(buildId, previousSnapshot));
-		if (!(await activateBuild(buildId, sourceRef))) {
-			throw new FatalError(BUILD_ERRORS.environmentChanged);
+		if (created === "template") {
+			await sealBuildTemplate(buildId);
+			await stopBox(buildId);
+			await waitFor(() => templateDetached(buildId));
+			await publishTemplate(buildId);
+		} else {
+			const previousSnapshot = await boxSnapshotId(buildId);
+			await stopBox(buildId);
+			await waitFor(() => snapshotTaken(buildId, previousSnapshot));
+			if (!(await activateBuild(buildId, sourceRef))) {
+				throw new FatalError(BUILD_ERRORS.environmentChanged);
+			}
 		}
 	} catch (error) {
 		await failBuildAndCleanUp(

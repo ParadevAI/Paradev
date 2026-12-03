@@ -2,8 +2,10 @@ import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
 import {
 	SANDBOX_PATHS,
 	sandboxCheckoutDir,
+	sandboxTemplateDrive,
 } from "@superset/shared/sandbox/contract";
 import { FatalError } from "workflow";
+import { overlayRootEnabled } from "../overlay-root";
 import {
 	type BuildBoxSource,
 	type BuildCommandState,
@@ -11,10 +13,15 @@ import {
 	buildBoxSnapshotId,
 	buildBoxSnapshotTaken,
 	createBuildBox,
+	DriveStillAttachedError,
+	deleteDrive,
 	deleteSandbox,
+	enterTemplateLayout,
 	readBuildCommand,
+	sealTemplate,
 	startBuildCommand,
 	stopBuildBox,
+	waitForDriveDetached,
 } from "../vercel";
 import {
 	BOX_READY_MS,
@@ -27,13 +34,16 @@ import {
 } from "./environment-build";
 import { BUILD_LIMIT_MS } from "./limits";
 import { checkoutScript } from "./policy";
-import { pruneGoldens } from "./prune";
+import { pruneGoldens, pruneTemplates } from "./prune";
 import {
+	claimBuildTemplate,
 	failBuild,
 	loadBuild,
 	markBuildFresh,
+	markTemplateDeleted,
 	recordBuildCommit,
 	succeedBuild,
+	succeedTemplateBuild,
 } from "./store";
 
 export type BuildCommandKey = "checkout" | "install";
@@ -54,31 +64,43 @@ async function runningBoxName(buildId: string): Promise<string> {
 
 /**
  * The golden the build starts from, which is also what its swap is guarded
- * on; null for a build that already finished.
+ * on; null for a build that already finished. Under the overlay flag the
+ * build writes a template drive instead, decided here once.
  */
 export async function beginBuild(buildId: string): Promise<string | null> {
 	"use step";
 	const loaded = await loadBuild(buildId);
 	if (!loaded || loaded.build.status !== "running") return null;
-	return loaded.environment.sourceRef;
+	const { build, environment } = loaded;
+	if (await overlayRootEnabled(build.organizationId)) {
+		await claimBuildTemplate(
+			buildId,
+			sandboxTemplateDrive(environment.id, buildId, environment.region),
+		);
+	}
+	return environment.sourceRef;
 }
 
 /**
  * Creates the box once: a retry finds the box by its name. An incremental
- * build forks the golden; a fresh one starts from the image. With
- * `checkRootDisk`, a fork whose disk holds agent CLIs reports it.
+ * build forks the golden; a fresh one, or one writing a template drive,
+ * starts from the image. With `checkRootDisk`, a fork whose disk holds agent
+ * CLIs reports it.
  */
 export async function createBox(
 	buildId: string,
 	sourceRef: string,
 	checkRootDisk: boolean,
-): Promise<"ready" | "root-disk-agents"> {
+): Promise<"ready" | "root-disk-agents" | "template"> {
 	"use step";
 	const { build, environment } = await runningBuild(buildId);
 	const inputs = await prepareBuild(build);
 	const name = buildBoxNameFor(build);
+	const templateDrive = build.templateDrive;
 	const source: BuildBoxSource =
-		build.kind === "incremental" && environment.sourceKind === "fork"
+		build.kind === "incremental" &&
+		environment.sourceKind === "fork" &&
+		!templateDrive
 			? { kind: "fork", golden: sourceRef }
 			: { kind: "image", region: environment.region };
 	await within(
@@ -88,10 +110,12 @@ export async function createBox(
 			networkPolicy: inputs.networkPolicy,
 			organizationId: build.organizationId,
 			sessionTimeoutMs: BUILD_LIMIT_MS,
+			...(templateDrive ? { templateDrive } : {}),
 		}),
 		BOX_READY_MS,
 		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,
 	);
+	if (templateDrive) return "template";
 	if (!checkRootDisk || source.kind !== "fork") return "ready";
 	return (await buildBoxRootDiskAgents(name)) ? "root-disk-agents" : "ready";
 }
@@ -138,6 +162,7 @@ export async function startCommand(
 			? { cwd: install?.cwd ? `${primaryDir}/${install.cwd}` : primaryDir }
 			: {}),
 		timeoutSeconds,
+		inOverlay: Boolean(build.templateDrive),
 	});
 }
 
@@ -158,6 +183,43 @@ export async function readCommand(
 		}
 	}
 	return state;
+}
+
+export async function enterLayout(buildId: string): Promise<void> {
+	"use step";
+	await enterTemplateLayout(await runningBoxName(buildId));
+}
+
+export async function sealBuildTemplate(buildId: string): Promise<void> {
+	"use step";
+	await sealTemplate(await runningBoxName(buildId));
+}
+
+/** A fork of a drive a box still holds is torn. */
+export async function templateDetached(buildId: string): Promise<boolean> {
+	"use step";
+	const { build, environment } = await runningBuild(buildId);
+	try {
+		await waitForDriveDetached(
+			sandboxTemplateDrive(environment.id, build.id, environment.region),
+		);
+		return true;
+	} catch (error) {
+		if (error instanceof DriveStillAttachedError) return false;
+		throw error;
+	}
+}
+
+/**
+ * Makes the template current; a retry after it committed finds the build
+ * succeeded. The stopped builder holds nothing; the cleanup job deletes it.
+ */
+export async function publishTemplate(buildId: string): Promise<void> {
+	"use step";
+	await succeedTemplateBuild(buildId);
+	if ((await loadBuild(buildId))?.build.status !== "succeeded") {
+		throw new FatalError(NOT_RUNNING);
+	}
 }
 
 export async function boxSnapshotId(buildId: string): Promise<string | null> {
@@ -209,7 +271,8 @@ export async function activateBuild(
 export async function pruneOldGoldens(buildId: string): Promise<void> {
 	"use step";
 	const loaded = await loadBuild(buildId);
-	if (loaded) await pruneGoldens(loaded.environment);
+	if (loaded?.build.templateDrive) await pruneTemplates(loaded.environment.id);
+	else if (loaded) await pruneGoldens(loaded.environment);
 }
 
 /**
@@ -226,4 +289,17 @@ export async function failBuildAndCleanUp(
 	if (loaded?.build.status === "succeeded") return;
 	await deleteSandbox(buildBoxName(buildId), { madeByCaller: true });
 	await deleteSandbox(freshBuildBoxName(buildId), { madeByCaller: true });
+	const templateDrive = loaded?.build.templateDrive;
+	if (!templateDrive || loaded.build.templateDeletedAt) return;
+	try {
+		await waitForDriveDetached(templateDrive);
+	} catch (error) {
+		if (!(error instanceof DriveStillAttachedError)) throw error;
+		console.error(
+			`[environment-build] ${buildId}: ${error.message}; the cleanup job deletes it`,
+		);
+		return;
+	}
+	await deleteDrive(templateDrive, { madeByCaller: true });
+	await markTemplateDeleted(buildId);
 }

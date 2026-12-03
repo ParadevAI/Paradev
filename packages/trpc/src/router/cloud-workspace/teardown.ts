@@ -4,7 +4,15 @@ import {
 	environmentBuilds,
 	environments,
 } from "@superset/db/schema";
-import { type AnyColumn, and, eq, isNull, type SQL, sql } from "drizzle-orm";
+import {
+	type AnyColumn,
+	and,
+	eq,
+	isNull,
+	ne,
+	type SQL,
+	sql,
+} from "drizzle-orm";
 import {
 	deleteDrive,
 	deleteSandbox,
@@ -62,16 +70,37 @@ export async function namedSandboxes(
 	);
 }
 
-/** The drives among `names` that a workspace row, in any status, names. */
+/** The drives among `names` that a workspace row, in any status, or a build that did not fail in a live environment names. */
 export async function namedDrives(
 	names: readonly string[],
 ): Promise<Set<string>> {
 	if (names.length === 0) return new Set();
-	const rows = await db
-		.select({ name: cloudWorkspaces.workspaceDrive })
-		.from(cloudWorkspaces)
-		.where(anyOf(cloudWorkspaces.workspaceDrive, names));
-	return new Set(rows.flatMap((row) => (row.name ? [row.name] : [])));
+	const [workspaces, templates] = await Promise.all([
+		db
+			.select({ name: cloudWorkspaces.workspaceDrive })
+			.from(cloudWorkspaces)
+			.where(anyOf(cloudWorkspaces.workspaceDrive, names)),
+		db
+			.select({ name: environmentBuilds.templateDrive })
+			.from(environmentBuilds)
+			.innerJoin(
+				environments,
+				eq(environmentBuilds.environmentId, environments.id),
+			)
+			.where(
+				and(
+					anyOf(environmentBuilds.templateDrive, names),
+					ne(environmentBuilds.status, "failed"),
+					isNull(environmentBuilds.templateDeletedAt),
+					isNull(environments.archivedAt),
+				),
+			),
+	]);
+	return new Set(
+		[...workspaces, ...templates].flatMap((row) =>
+			row.name ? [row.name] : [],
+		),
+	);
 }
 
 /**

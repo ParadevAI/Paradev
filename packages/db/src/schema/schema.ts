@@ -1067,6 +1067,8 @@ export const environmentBuilds = pgTable(
 		commitSha: text("commit_sha"),
 		goldenRef: text("golden_ref"),
 		goldenDeletedAt: timestamp("golden_deleted_at", { withTimezone: true }),
+		templateDrive: text("template_drive"),
+		templateDeletedAt: timestamp("template_deleted_at", { withTimezone: true }),
 		imageDigest: text("image_digest"),
 		goldenSnapshotId: text("golden_snapshot_id"),
 		bundleSha: text("bundle_sha"),

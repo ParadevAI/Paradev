@@ -301,3 +301,61 @@ export async function markBuildFresh(buildId: string): Promise<boolean> {
 		.returning({ id: environmentBuilds.id });
 	return rows.length > 0;
 }
+
+export async function claimBuildTemplate(
+	buildId: string,
+	templateDrive: string,
+): Promise<void> {
+	await db
+		.update(environmentBuilds)
+		.set({ templateDrive })
+		.where(
+			and(
+				eq(environmentBuilds.id, buildId),
+				eq(environmentBuilds.status, "running"),
+			),
+		);
+}
+
+export async function succeedTemplateBuild(buildId: string): Promise<void> {
+	await db
+		.update(environmentBuilds)
+		.set({ status: "succeeded", finishedAt: new Date() })
+		.where(
+			and(
+				eq(environmentBuilds.id, buildId),
+				eq(environmentBuilds.status, "running"),
+			),
+		);
+}
+
+/** Template drives of succeeded builds not deleted yet, newest first. */
+export async function undeletedTemplates(
+	environmentId: string,
+): Promise<Array<{ id: string; templateDrive: string }>> {
+	const rows = await db
+		.select({
+			id: environmentBuilds.id,
+			templateDrive: environmentBuilds.templateDrive,
+		})
+		.from(environmentBuilds)
+		.where(
+			and(
+				eq(environmentBuilds.environmentId, environmentId),
+				eq(environmentBuilds.status, "succeeded"),
+				isNotNull(environmentBuilds.templateDrive),
+				isNull(environmentBuilds.templateDeletedAt),
+			),
+		)
+		.orderBy(desc(environmentBuilds.startedAt));
+	return rows.flatMap((row) =>
+		row.templateDrive ? [{ id: row.id, templateDrive: row.templateDrive }] : [],
+	);
+}
+
+export async function markTemplateDeleted(buildId: string): Promise<void> {
+	await db
+		.update(environmentBuilds)
+		.set({ templateDeletedAt: new Date() })
+		.where(eq(environmentBuilds.id, buildId));
+}
