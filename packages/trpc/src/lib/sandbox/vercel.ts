@@ -1442,7 +1442,7 @@ export async function listProjectSandboxes(): Promise<ListedSandbox[]> {
 
 /** Every drive in the project; throws if a page fails. */
 export async function listProjectDrives(): Promise<
-	Array<{ name: string; createdAt: number }>
+	Array<{ name: string; createdAt: number; heldBy?: string }>
 > {
 	const drives = await (
 		await Drive.list({ ...credentials(), limit: 50 })
@@ -1450,6 +1450,7 @@ export async function listProjectDrives(): Promise<
 	return drives.map((drive) => ({
 		name: drive.name,
 		createdAt: drive.createdAt.getTime(),
+		heldBy: drive.currentSandboxName,
 	}));
 }
 
@@ -1463,16 +1464,13 @@ function deleteAllowed(what: string, madeByCaller: boolean): boolean {
 	return false;
 }
 
-/** Throws DriveStillAttachedError while a box holds it; a drive already gone is the state we wanted. False when refused. */
+/** Throws while a box holds it; a drive already gone is the state we wanted. False when refused. */
 export async function deleteDrive(name: string): Promise<boolean> {
 	if (!deleteAllowed(`drive ${name}`, false)) return false;
 	const drive = await Drive.get({ ...credentials(), name }).catch((error) => {
 		if (isNotFound(error)) return null;
 		throw error;
 	});
-	if (drive?.currentSandboxName) {
-		throw new DriveStillAttachedError(name, drive.currentSandboxName);
-	}
 	await drive?.delete();
 	return true;
 }

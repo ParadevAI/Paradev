@@ -24,48 +24,43 @@ type Job<Body> = {
 	runLocally: (body: Body) => Promise<unknown>;
 };
 
-function runLocally<Body>(job: Job<Body>): void {
-	setTimeout(
-		() => {
-			job.runLocally(job.body).catch((error) => {
-				console.error(`[cloud-workspace] job ${job.path} threw`, error);
-			});
-		},
-		(job.delaySeconds ?? 0) * 1000,
-	);
-}
-
-function toMessage<Body>(job: Job<Body>) {
-	return {
-		url: `${env.NEXT_PUBLIC_API_URL}${job.path}`,
-		body: job.body,
-		headers: traceHeaders(),
-		retries: job.retries ?? 2,
-		...(job.delaySeconds ? { delay: job.delaySeconds } : {}),
-		...(job.deduplicationId ? { deduplicationId: job.deduplicationId } : {}),
-		...(job.flowControl ? { flowControl: job.flowControl } : {}),
-	};
-}
-
 /**
  * Queued rather than fired off after the response: this runs on Vercel, where
  * the function is frozen the moment it replies, and an unawaited promise dies
  * with it. QStash also retries a delivery the function never finished.
  */
-export async function publishCloudWorkspaceJob<Body>(
-	job: Job<Body>,
-): Promise<void> {
-	if (isLocalApi) return runLocally(job);
-	await qstash.publishJSON(toMessage(job));
-}
-
-/** Many jobs in one QStash request. */
 export async function publishCloudWorkspaceJobs<Body>(
 	jobs: Job<Body>[],
 ): Promise<void> {
-	if (isLocalApi) return jobs.forEach(runLocally);
-	if (jobs.length) await qstash.batchJSON(jobs.map(toMessage));
+	if (isLocalApi) {
+		for (const job of jobs) {
+			setTimeout(
+				() => {
+					job.runLocally(job.body).catch((error) => {
+						console.error(`[cloud-workspace] job ${job.path} threw`, error);
+					});
+				},
+				(job.delaySeconds ?? 0) * 1000,
+			);
+		}
+		return;
+	}
+	if (jobs.length === 0) return;
+	await qstash.batchJSON(
+		jobs.map((job) => ({
+			url: `${env.NEXT_PUBLIC_API_URL}${job.path}`,
+			body: job.body,
+			headers: traceHeaders(),
+			retries: job.retries ?? 2,
+			...(job.delaySeconds ? { delay: job.delaySeconds } : {}),
+			...(job.deduplicationId ? { deduplicationId: job.deduplicationId } : {}),
+			...(job.flowControl ? { flowControl: job.flowControl } : {}),
+		})),
+	);
 }
+
+export const publishCloudWorkspaceJob = <Body>(job: Job<Body>) =>
+	publishCloudWorkspaceJobs([job]);
 
 /** The queuing span's `sentry-trace` and `baggage`, which QStash forwards so the job can continue its trace. */
 function traceHeaders(): Record<string, string> {

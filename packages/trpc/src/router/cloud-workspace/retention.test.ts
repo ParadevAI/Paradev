@@ -3,7 +3,7 @@ import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
-import { DriveStillAttachedError, type ListedSandbox } from "../../lib/sandbox";
+import type { ListedSandbox } from "../../lib/sandbox";
 import * as meter from "./meter";
 import * as reap from "./reap";
 import {
@@ -103,7 +103,7 @@ const reapItem = (item: RetentionItem, deps: RetentionDeps) =>
 	reapRetentionItem(item, { deps, clock: () => NOW });
 const counts = async (deps: RetentionDeps) => {
 	const result = await run(deps);
-	if (!("counts" in result)) throw new Error(JSON.stringify(result));
+	if (!result.counts) throw new Error(JSON.stringify(result));
 	return result.counts;
 };
 
@@ -214,13 +214,6 @@ describe("the cleanup job", () => {
 		expect(decisions().map((d) => d.action)).toEqual(["keep", "keep", "keep"]);
 	});
 
-	const oldAgentsDrive: RetentionItem = {
-		rule: "drive",
-		name: "agent-tools-sfo1-aaaaaaaaaaaa",
-		createdAt: 0,
-		reason: "",
-	};
-
 	test("a failed item logs failed and is reported, and its message ends: the next select queues it again", async () => {
 		reported.length = 0;
 		const { deps, decisions } = fakeDeps({
@@ -228,21 +221,19 @@ describe("the cleanup job", () => {
 				throw new Error("Vercel answered 500");
 			},
 		});
-		expect(await reapItem(oldAgentsDrive, deps)).toBe("failed");
+		expect(
+			await reapItem(
+				{
+					rule: "drive",
+					name: "agent-tools-sfo1-aaaaaaaaaaaa",
+					createdAt: 0,
+					reason: "",
+				},
+				deps,
+			),
+		).toBe("failed");
 		expect(decisions().map((d) => d.action)).toEqual(["failed"]);
 		expect(reported).toHaveLength(1);
-	});
-
-	test("a drive a box still holds is kept and not reported", async () => {
-		reported.length = 0;
-		const { deps, decisions } = fakeDeps({
-			deleteDrive: async (name) => {
-				throw new DriveStillAttachedError(name, "ws-running");
-			},
-		});
-		expect(await reapItem(oldAgentsDrive, deps)).toBe("kept");
-		expect(decisions().map((d) => d.action)).toEqual(["keep"]);
-		expect(reported).toEqual([]);
 	});
 
 	test("boxes: a box no live row names goes once it is 7 days old, an archived environment's golden included", async () => {
@@ -304,6 +295,14 @@ describe("the cleanup job", () => {
 		expect((await counts(deps)).drives).toEqual({ kept: 1, published: 0 });
 		expect(done).toEqual([]);
 	};
+
+	test("a drive a box holds is not published", async () => {
+		await agentsKeeps("agent-tools-sfo1-aaaaaaaaaaaa", {
+			listDrives: async () => [
+				{ ...drive("agent-tools-sfo1-aaaaaaaaaaaa"), heldBy: "ws-running" },
+			],
+		});
+	});
 
 	test("agents drive: the current release's is kept", async () => {
 		await agentsKeeps(agentsDrive(CURRENT));

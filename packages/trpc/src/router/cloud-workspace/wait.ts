@@ -144,7 +144,6 @@ export async function retireWorkspace(
 		pastWait(row.status, now),
 	);
 	if (row.status === "archived") {
-		// The settle finds the box by the name the retire write replaces, so it runs first.
 		const [still] = await db
 			.select({ id: cloudWorkspaces.id })
 			.from(cloudWorkspaces)

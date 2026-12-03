@@ -7,7 +7,6 @@ import {
 } from "@superset/shared/sandbox/contract";
 import { and, desc, eq, gt } from "drizzle-orm";
 import {
-	DriveStillAttachedError,
 	deleteDrive,
 	type ListedSandbox,
 	listProjectDrives,
@@ -102,13 +101,6 @@ const defaultRetentionDeps = {
 export type RetentionDeps = typeof defaultRetentionDeps;
 
 type Drive = Awaited<ReturnType<RetentionDeps["listDrives"]>>[number];
-type Ctx = {
-	now: number;
-	deps: RetentionDeps;
-	boxes: ListedSandbox[];
-	drives: Drive[];
-};
-
 type Verdict = { item: RetentionItem; keep?: string };
 
 async function driveVerdicts(
@@ -129,23 +121,25 @@ async function driveVerdicts(
 	return drives.map((drive) => {
 		const agents = SANDBOX_AGENT_TOOLS_DRIVE_PATTERN.test(drive.name);
 		const age = now - drive.createdAt;
-		const keep = SANDBOX_WORKSPACE_DRIVE_PATTERN.test(drive.name)
-			? named.has(drive.name)
-				? "a workspace row names it"
-				: age < LEFTOVER_AGE_MS
-					? "made less than 7 days ago"
-					: undefined
-			: !agents
-				? "not a drive this job owns"
-				: !current
-					? "no current release recorded"
-					: of(current, drive.name)
-						? "the current release's"
-						: previousKept && previous && of(previous, drive.name)
-							? "the previous release's, kept 48 h after the current one"
-							: age < AGENTS_DRIVE_KEEP_MS
-								? "made less than 48 h ago"
-								: undefined;
+		const keep = drive.heldBy
+			? "a box holds it"
+			: SANDBOX_WORKSPACE_DRIVE_PATTERN.test(drive.name)
+				? named.has(drive.name)
+					? "a workspace row names it"
+					: age < LEFTOVER_AGE_MS
+						? "made less than 7 days ago"
+						: undefined
+				: !agents
+					? "not a drive this job owns"
+					: !current
+						? "no current release recorded"
+						: of(current, drive.name)
+							? "the current release's"
+							: previousKept && previous && of(previous, drive.name)
+								? "the previous release's, kept 48 h after the current one"
+								: age < AGENTS_DRIVE_KEEP_MS
+									? "made less than 48 h ago"
+									: undefined;
 		return {
 			keep,
 			item: {
@@ -160,56 +154,6 @@ async function driveVerdicts(
 	});
 }
 
-const RULES: Array<{ name: string; select: (ctx: Ctx) => Promise<Verdict[]> }> =
-	[
-		{
-			name: "workspaces past their wait",
-			select: async (ctx) =>
-				(
-					await ctx.deps.findPastWait(
-						ctx.now,
-						ctx.boxes.map((box) => box.name),
-					)
-				).map((row) => ({
-					item: {
-						rule: "workspace",
-						name: row.id,
-						row,
-						reason: `${row.status} for more than ${WAIT[row.status].ms / DAY_MS} days`,
-					},
-				})),
-		},
-		{
-			name: "boxes no live row names",
-			select: async (ctx) => {
-				const named = await ctx.deps.namedSandboxes(
-					ctx.boxes.map((box) => box.name),
-				);
-				return ctx.boxes.map((box) => ({
-					keep: named.has(box.name)
-						? "a production row names it"
-						: ctx.now - box.createdAt < LEFTOVER_AGE_MS
-							? "made less than 7 days ago"
-							: undefined,
-					item: {
-						rule: "box",
-						name: box.name,
-						reason: "no production row names it, made more than 7 days ago",
-					},
-				}));
-			},
-		},
-		{
-			name: "drives",
-			select: (ctx) => driveVerdicts(ctx.deps, ctx.drives, ctx.now),
-		},
-	];
-
-export type RetentionRun =
-	| { skipped: "not production" }
-	| { skipped: "listing incomplete"; reason: string }
-	| { counts: Record<string, { kept: number; published: number }> };
-
 /** Queues one item job per due item; queues nothing if the listing is incomplete. */
 export async function selectCloudWorkspaceRetention({
 	deps = defaultRetentionDeps,
@@ -217,19 +161,20 @@ export async function selectCloudWorkspaceRetention({
 }: {
 	deps?: RetentionDeps;
 	clock?: () => number;
-} = {}): Promise<RetentionRun> {
+} = {}) {
 	if (!isProductionDeployment()) return { skipped: "not production" };
 	const now = clock();
-	let ctx: Ctx;
+	let boxes: ListedSandbox[];
+	let drives: Drive[];
 	try {
 		const expected = await deps.boxesRunningNow(now);
-		const boxes = await deps.listSandboxes();
+		boxes = await deps.listSandboxes();
 		const names = new Set(boxes.map((box) => box.name));
 		const missing = expected.filter((name) => !names.has(name));
 		if (!boxes.length || missing.length) {
 			throw new Error(`listing is empty or lacks ${missing.join(", ")}`);
 		}
-		ctx = { now, deps, boxes, drives: await deps.listDrives() };
+		drives = await deps.listDrives();
 	} catch (error) {
 		const reason = String(error).slice(0, 300);
 		deps.log(`[cleanup] listing incomplete, queued nothing: ${reason}`);
@@ -239,14 +184,40 @@ export async function selectCloudWorkspaceRetention({
 		});
 		return { skipped: "listing incomplete", reason };
 	}
+	const boxNames = boxes.map((box) => box.name);
+	const named = await deps.namedSandboxes(boxNames);
+	const rules: Record<string, Verdict[]> = {
+		"workspaces past their wait": (await deps.findPastWait(now, boxNames)).map(
+			(row) => ({
+				item: {
+					rule: "workspace",
+					name: row.id,
+					row,
+					reason: `${row.status} for more than ${WAIT[row.status].ms / DAY_MS} days`,
+				},
+			}),
+		),
+		"boxes no live row names": boxes.map((box) => ({
+			keep: named.has(box.name)
+				? "a production row names it"
+				: now - box.createdAt < LEFTOVER_AGE_MS
+					? "made less than 7 days ago"
+					: undefined,
+			item: {
+				rule: "box",
+				name: box.name,
+				reason: "no production row names it, made more than 7 days ago",
+			},
+		})),
+		drives: await driveVerdicts(deps, drives, now),
+	};
 	const counts: Record<string, { kept: number; published: number }> = {};
 	const due: RetentionItem[] = [];
-	for (const rule of RULES) {
-		const selected = await rule.select(ctx);
-		const ruleDue = selected.flatMap((v) => (v.keep ? [] : [v.item]));
+	for (const [rule, verdicts] of Object.entries(rules)) {
+		const ruleDue = verdicts.flatMap((v) => (v.keep ? [] : [v.item]));
 		due.push(...ruleDue);
-		counts[rule.name] = {
-			kept: selected.length - ruleDue.length,
+		counts[rule] = {
+			kept: verdicts.length - ruleDue.length,
 			published: ruleDue.length,
 		};
 	}
@@ -265,7 +236,7 @@ export async function reapRetentionItem(
 		deps = defaultRetentionDeps,
 		clock = Date.now,
 	}: { deps?: RetentionDeps; clock?: () => number } = {},
-): Promise<"deleted" | "kept" | "failed" | "not production"> {
+) {
 	if (!isProductionDeployment()) return "not production";
 	const now = clock();
 	const log = (action: string, reason: string) =>
@@ -287,10 +258,6 @@ export async function reapRetentionItem(
 		log("keep", "not due any more: done already or changed since selected");
 		return "kept";
 	} catch (error) {
-		if (item.rule === "drive" && error instanceof DriveStillAttachedError) {
-			log("keep", error.message);
-			return "kept";
-		}
 		log("failed", String(error).slice(0, 200));
 		Sentry.captureException(error, {
 			extra: { rule: item.rule, name: item.name },

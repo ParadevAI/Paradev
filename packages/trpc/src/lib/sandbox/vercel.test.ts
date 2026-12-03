@@ -605,32 +605,6 @@ describe("waitForDriveDetached", () => {
 	});
 });
 
-describe("deleteDrive", () => {
-	const deletes: string[] = [];
-	stub(Drive, {
-		get: async ({ name }: { name: string }) => ({
-			currentSandboxName: name === "drive-held" ? "ws-box" : undefined,
-			delete: async () => {
-				deletes.push(name);
-			},
-		}),
-	});
-
-	test("a drive a box holds throws DriveStillAttachedError and is not deleted", async () => {
-		const before = process.env.VERCEL_ENV;
-		process.env.VERCEL_ENV = "production";
-		try {
-			await expect(deleteDrive("drive-held")).rejects.toBeInstanceOf(
-				DriveStillAttachedError,
-			);
-			expect(await deleteDrive("drive-free")).toBe(true);
-		} finally {
-			process.env.VERCEL_ENV = before;
-		}
-		expect(deletes).toEqual(["drive-free"]);
-	});
-});
-
 describe("promoteSandboxToEnvironment", () => {
 	let fake = fakeBox("running");
 	let sourceSnapshot: string | undefined;
