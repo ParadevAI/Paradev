@@ -144,10 +144,14 @@ ${block}`,
 
 	describe("on an overlay root", () => {
 		const branchEnd = '\n\tplatform_passes "$@"\nfi\n';
-		const routing = boot.slice(
-			boot.indexOf("after_host_passes() {"),
-			boot.indexOf(branchEnd) + branchEnd.length,
-		);
+		const from = boot.indexOf("after_host_passes() {");
+		const to = boot.indexOf(branchEnd);
+		const routing = boot.slice(from, to + branchEnd.length);
+
+		test("the overlay branch is where the tests below cut it", () => {
+			expect(from).toBeGreaterThan(0);
+			expect(to).toBeGreaterThan(from);
+		});
 		// What runs, in order, from the overlay branch to the detached passes.
 		const run = (env: Record<string, string>) => {
 			const bin = mkdtempSync(join(tmpdir(), "ovl-slice-boot-"));
@@ -174,7 +178,7 @@ stamp() { echo "stamp \${1%% *}" >> "$CALLS"; }
 refuse() { echo refused >> "$CALLS"; exit 1; }
 mountpoint() { return 0; }
 findmnt() { echo overlay; }
-platform_passes() { echo platform_passes >> "$CALLS"; }
+platform_passes() { echo platform_passes >> "$CALLS"; BUNDLE="\${SUPERSET_BUNDLE_ROOT}/current"; }
 ${routing}
 echo host-service >> "$CALLS"
 after_host_passes`,
@@ -183,7 +187,6 @@ after_host_passes`,
 					env: {
 						PATH: process.env.PATH,
 						CALLS: calls,
-						BUNDLE: bin,
 						SUPERSET_BUNDLE_ROOT: join(bin, "bundle"),
 						SUPERSET_BOOT_LOG: "/dev/null",
 						SUPERSET_WORKSPACE_DRIVE_DIR: bin,
