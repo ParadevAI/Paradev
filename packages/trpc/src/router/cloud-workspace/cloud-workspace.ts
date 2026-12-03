@@ -175,7 +175,6 @@ async function addressSandbox(
 	} catch (error) {
 		if (
 			error instanceof CloudWorkspaceNotStartedError ||
-			// A drive-layout row's next wake makes its box again.
 			(row.workspaceDrive && error instanceof SandboxUnavailableError)
 		) {
 			throw userError({
@@ -906,9 +905,6 @@ export const cloudWorkspaceRouter = {
 				row.status === "archived" &&
 				row.provider === "vercel" &&
 				(await sandboxExists(row.providerSandboxId));
-			// Inside the grace period the box is still there, running for the
-			// first minute and stopped after, and wakes with its disk; after it, the row gets a fresh box from its
-			// environment and nothing on the old disk comes back.
 			const revived = await transitionCloudWorkspace(
 				resumable
 					? {

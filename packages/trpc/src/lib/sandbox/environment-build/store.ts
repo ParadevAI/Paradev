@@ -271,10 +271,6 @@ export async function undeletedGoldens(
 	);
 }
 
-/**
- * The template of the build whose golden the environment uses, so a restore
- * moves it and keeping that golden keeps it. Null when that build made none.
- */
 export async function currentTemplate(
 	environmentId: string,
 ): Promise<string | null> {

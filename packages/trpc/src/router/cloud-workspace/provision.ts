@@ -105,14 +105,6 @@ export async function provisionCloudWorkspace(
 	return outcome;
 }
 
-/**
- * The flag is read here only: a workspace has a drive when its row names one,
- * so turning the flag off never strands a workspace. The drive is a fork of
- * the environment's current template; with none, the workspace starts as
- * today. The name is on the row before the fork exists, so the cleanup job
- * never takes it for a leftover. The row comes back with the drive only once
- * the fork exists.
- */
 async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	row: T,
 ): Promise<T> {
@@ -297,7 +289,7 @@ async function provision(
 				bootId,
 			},
 			from: ["provisioning", "awake", "asleep"],
-			set: { providerSandboxId },
+			box: providerSandboxId,
 			reason: provisionFailureReason(error),
 			error,
 		});

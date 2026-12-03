@@ -448,7 +448,10 @@ describe("a drive-layout wake", () => {
 	let onlyIfRunning: boolean | undefined;
 	let box: "running" | "stopped" | "gone" | "crashed" = "stopped";
 	let moveWins = true;
+	let refused = false;
 	let moveWhere = { sql: "", params: [] as unknown[] };
+	let writeWhere = { sql: "", params: [] as unknown[] };
+	let movedTo: unknown;
 	stub(sandbox, {
 		buildSandboxClaim: async () => ({
 			claim: { vcpus: 4, workspaceDrive: "drive-ws" },
@@ -494,6 +497,7 @@ describe("a drive-layout wake", () => {
 		},
 		authorizeBoot: async () => {
 			calls.push("authorize");
+			if (refused) throw new Error("usage refused");
 			return { bootId: null };
 		},
 	});
@@ -504,12 +508,14 @@ describe("a drive-layout wake", () => {
 				where: (where: SQL) => ({
 					returning: async () => {
 						calls.push("move");
+						movedTo = values.providerSandboxId;
 						moveWhere = new PgDialect().sqlToQuery(where);
 						return moveWins ? [{ id: ROW.id }] : [];
 					},
 					// biome-ignore lint/suspicious/noThenProperty: the builder is awaited directly too
 					then: (resolve: (rows: unknown[]) => void) => {
 						calls.push(`write ${Object.keys(values).join(",")}`);
+						writeWhere = new PgDialect().sqlToQuery(where);
 						resolve([]);
 					},
 				}),
@@ -519,6 +525,7 @@ describe("a drive-layout wake", () => {
 	beforeEach(() => {
 		calls.length = 0;
 		moveWins = true;
+		refused = false;
 	});
 
 	test("a stopped box is never resumed: the boots settle, the row moves to a new name, that box is made, and the old one goes", async () => {
@@ -527,13 +534,22 @@ describe("a drive-layout wake", () => {
 		expect(onlyIfRunning).toBe(true);
 		expect(woken?.hostTarget).toBe("https://new.test");
 		expect(calls).toEqual([
+			"authorize",
 			"settle",
 			"move",
-			"authorize",
 			"create a new box",
 			"delete ws-box",
 			"write sandboxUrl,bootAgentCredentialDigest",
 		]);
+		expect(writeWhere.params).toEqual([ROW.id, movedTo]);
+		expect(movedTo).not.toBe("ws-box");
+	});
+
+	test("a usage refusal moves nothing: the row keeps naming its box", async () => {
+		box = "stopped";
+		refused = true;
+		await expect(wakeCloudWorkspace(ROW)).rejects.toThrow("usage refused");
+		expect(calls).toEqual(["authorize"]);
 	});
 
 	test("the move is conditional on the old name and a live status, and a wake that lost it makes no box", async () => {
@@ -542,7 +558,7 @@ describe("a drive-layout wake", () => {
 		await expect(wakeCloudWorkspace(ROW)).rejects.toBeInstanceOf(
 			sandbox.CloudWorkspaceNotStartedError,
 		);
-		expect(calls).toEqual(["settle", "move"]);
+		expect(calls).toEqual(["authorize", "settle", "move"]);
 		expect(moveWhere.params).toEqual([ROW.id, "ws-box", "awake", "asleep"]);
 	});
 
@@ -557,23 +573,42 @@ describe("a drive-layout wake", () => {
 		await wakeCloudWorkspace({ ...ROW, status: "awake" });
 		expect(calls).toEqual([
 			"stop ws-box",
+			"authorize",
 			"settle",
 			"move",
-			"authorize",
 			"create a new box",
 			"delete ws-box",
 			"write sandboxUrl,bootAgentCredentialDigest",
 		]);
 	});
 
-	test("a box that is gone is made again by the row's own name, so a wake that failed after the move is retried", async () => {
+	test("a box that is gone is made again by the row's own name once the row is seen to still name it", async () => {
 		box = "gone";
 		await wakeCloudWorkspace(ROW);
 		expect(calls).toEqual([
 			"authorize",
+			"settle",
+			"move",
 			"create ws-box",
 			"write sandboxUrl,bootAgentCredentialDigest",
 		]);
+		expect(moveWhere.params).toEqual([ROW.id, "ws-box", "awake", "asleep"]);
+		expect(writeWhere.params).toEqual([ROW.id, "ws-box"]);
+	});
+
+	test("a stale row whose box is gone because another wake replaced it makes nothing and stops nothing", async () => {
+		box = "gone";
+		moveWins = false;
+		await expect(wakeCloudWorkspace(ROW)).rejects.toBeInstanceOf(
+			sandbox.CloudWorkspaceNotStartedError,
+		);
+		expect(calls).toEqual(["authorize", "settle", "move"]);
+	});
+
+	test("handing sign-ins to a crashed box neither stops nor replaces it", async () => {
+		box = "crashed";
+		expect(await wakeCloudWorkspace(ROW, { adoptSignIns: true })).toBeNull();
+		expect(calls).toEqual([]);
 	});
 
 	test("handing sign-ins to a stopped box makes no box", async () => {

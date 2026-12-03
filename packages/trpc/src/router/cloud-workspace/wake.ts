@@ -117,7 +117,7 @@ async function wake(
 	const wakeStartedAt = Date.now();
 	const { workspaceDrive } = claim;
 	let providerSandboxId = row.providerSandboxId;
-	let boxGone = false;
+	let name = nextSandboxNameFor(row.id);
 	const authorize = async (box: { memoryMb: number; vcpus: number }) => {
 		({ bootId } = await Sentry.startSpan(
 			{ name: "authorize boot", op: "billing" },
@@ -147,23 +147,23 @@ async function wake(
 			},
 		}).catch(async (error) => {
 			if (!workspaceDrive) throw error;
-			if (error instanceof SandboxCrashedError && !adoptSignIns) {
-				await stopSandbox(row.providerSandboxId);
+			if (error instanceof SandboxUnavailableError) {
+				name = row.providerSandboxId;
 				return null;
 			}
-			if (!(error instanceof SandboxUnavailableError)) throw error;
-			boxGone = true;
+			if (!(error instanceof SandboxCrashedError)) throw error;
+			if (!adoptSignIns) await stopSandbox(row.providerSandboxId);
 			return null;
 		});
 		if (running || adoptSignIns || !workspaceDrive) return running;
-		providerSandboxId = boxGone ? row.providerSandboxId : await nameNewBox(row);
 		await authorize(boxFor(claim.vcpus));
+		providerSandboxId = await nameBox(row, name);
 		const box = await provisionOnDrive({
 			name: providerSandboxId,
 			environment,
 			claim: { ...claim, workspaceDrive },
 		});
-		if (!boxGone) {
+		if (providerSandboxId !== row.providerSandboxId) {
 			await deleteSandbox(row.providerSandboxId).catch((error) =>
 				Sentry.captureException(error, { tags: controlTags(scope) }),
 			);
@@ -227,7 +227,12 @@ async function wake(
 		await db
 			.update(cloudWorkspaces)
 			.set(set)
-			.where(eq(cloudWorkspaces.id, row.id));
+			.where(
+				and(
+					eq(cloudWorkspaces.id, row.id),
+					eq(cloudWorkspaces.providerSandboxId, providerSandboxId),
+				),
+			);
 	}
 	if (expiresAt) await recordSandboxAwake(row.id, { expiresAt, sessionId });
 	await scheduleRulesRefresh(row.id, rulesExpireAt);
@@ -250,14 +255,8 @@ async function wake(
 	};
 }
 
-/**
- * A drive-layout box is never resumed: a new box on the same drive replaces
- * it. The row names the new box before it exists, so a wake that lost the
- * race moves nothing, and a retry finds the box by that name.
- */
-async function nameNewBox(row: CloudWorkspaceRow): Promise<string> {
+async function nameBox(row: CloudWorkspaceRow, name: string): Promise<string> {
 	await settleWorkspaceNow(row.id);
-	const name = nextSandboxNameFor(row.id);
 	const [moved] = await db
 		.update(cloudWorkspaces)
 		.set({ providerSandboxId: name })

@@ -611,11 +611,6 @@ export async function settleSandbox(args: {
 	return answer;
 }
 
-/**
- * A new box on the claim's drive, made by name so a retried wake finds its
- * own. Any other holder of the drive is a box the row no longer names: a
- * crashed one holds its drive until it is stopped.
- */
 export async function provisionOnDrive(args: {
 	name: string;
 	environment: SandboxEnvironment;
@@ -642,7 +637,11 @@ export async function provisionOnDrive(args: {
 			},
 		);
 	}
-	const box = await provisionSandbox(args);
+	const box = await provisionSandbox(args).catch(async (error) => {
+		throw (await getSandbox(args.name).catch(() => null))
+			? new CloudWorkspaceNotStartedError(error)
+			: error;
+	});
 	const answer = await settleSandbox({
 		providerSandboxId: args.name,
 		hostTarget: box.hostTarget,
@@ -765,17 +764,22 @@ export async function topUpSandboxSession(
 }
 
 /**
- * A crashed box still reads running, and every command on it hangs for
- * minutes before a 500. A booting one answers at once.
+ * A crashed box still reads running, and every command on it ends in a 500,
+ * after seconds or after minutes. A booting one answers at once.
  */
 async function answersCommands(
 	sandbox: Sandbox,
 	clock: WakeClock,
 ): Promise<boolean> {
 	const probe = new AbortController();
-	const answer = sandbox
-		.runCommand({ cmd: "true", signal: probe.signal })
-		.then(() => true);
+	const answer = sandbox.runCommand({ cmd: "true", signal: probe.signal }).then(
+		() => true,
+		(error) => {
+			if (error instanceof APIError && error.response.status >= 500)
+				return false;
+			throw error;
+		},
+	);
 	const answered = await Promise.race([
 		answer,
 		clock.sleep(HOST_PROBE_PATIENCE_MS).then(() => false),
@@ -788,7 +792,7 @@ async function answersCommands(
 }
 
 export class SandboxCrashedError extends Error {
-	constructor(readonly providerSandboxId: string) {
+	constructor(providerSandboxId: string) {
 		super(`Sandbox ${providerSandboxId} reads running but answers no command`);
 		this.name = "SandboxCrashedError";
 	}
@@ -943,8 +947,11 @@ export async function wakeSandbox(args: {
 			wasRunning &&
 			!serving &&
 			args.claim.workspaceDrive &&
-			!(await providerStep("check commands", () =>
-				answersCommands(sandbox, clock),
+			!(await providerStep(
+				"check commands",
+				async () =>
+					(await answersCommands(sandbox, clock)) ||
+					answersCommands(sandbox, clock),
 			))
 		) {
 			throw new SandboxCrashedError(args.providerSandboxId);

@@ -523,6 +523,7 @@ describe("forkWorkspaceDrive", () => {
 
 describe("provisionOnDrive", () => {
 	let holder: string | undefined;
+	let createRaced = false;
 	const calls: string[] = [];
 	stub(Drive, {
 		get: async ({ name }: { name: string }) => {
@@ -550,6 +551,7 @@ describe("provisionOnDrive", () => {
 		},
 		create: async () => {
 			calls.push("create ws-new");
+			if (createRaced) holder = "ws-new";
 			throw new Error("created");
 		},
 	});
@@ -601,8 +603,20 @@ describe("provisionOnDrive", () => {
 	test("a retry whose own box holds the drive finds that box by name and stops nothing", async () => {
 		calls.length = 0;
 		holder = "ws-new";
-		await expect(provisionOnDrive(args)).rejects.toThrow("found its own box");
+		await expect(provisionOnDrive(args)).rejects.toBeInstanceOf(
+			CloudWorkspaceNotStartedError,
+		);
 		expect(calls).toEqual(["drive held by ws-new"]);
+	});
+
+	test("a create that another wake's create of the same name beat is not started, not a raw error", async () => {
+		calls.length = 0;
+		holder = undefined;
+		createRaced = true;
+		await expect(provisionOnDrive(args)).rejects.toBeInstanceOf(
+			CloudWorkspaceNotStartedError,
+		);
+		createRaced = false;
 	});
 });
 
@@ -770,7 +784,7 @@ describe("wakeSandbox", () => {
 });
 
 describe("a running drive-layout box whose host does not answer", () => {
-	let commands: "answer" | "hang" | "fail" = "answer";
+	let commands: "answer" | "hang" | "500" | "500 once" | "429" = "answer";
 	const calls: string[] = [];
 	stub(Sandbox, {
 		get: async () => ({
@@ -789,8 +803,13 @@ describe("a running drive-layout box whose host does not answer", () => {
 			runCommand: async (params: { cmd: string }) => {
 				calls.push(`run ${params.cmd}`);
 				if (commands === "hang") await new Promise(() => {});
-				if (commands === "fail")
-					throw new APIError(new Response(null, { status: 502 }));
+				if (commands === "500 once") {
+					commands = "answer";
+					throw new APIError(new Response(null, { status: 500 }));
+				}
+				if (commands === "500" || commands === "429") {
+					throw new APIError(new Response(null, { status: Number(commands) }));
+				}
 				if (params.cmd !== "true") throw new Error("stop after the boot");
 			},
 		}),
@@ -834,15 +853,25 @@ describe("a running drive-layout box whose host does not answer", () => {
 		expect(calls).not.toContain("stop");
 	});
 
-	test("one whose commands hang has crashed: the wake says so before it writes anything", async () => {
-		commands = "hang";
+	test.each([
+		"hang",
+		"500",
+	] as const)("one whose command fails twice (%s) has crashed: the wake says so before it writes anything", async (failure) => {
+		commands = failure;
 		calls.length = 0;
 		await expect(wake()).rejects.toBeInstanceOf(SandboxCrashedError);
-		expect(calls).toEqual(["run true"]);
+		expect(calls).toEqual(["run true", "run true"]);
 	});
 
-	test("a command that fails at once is not a crash: the wake fails as it is", async () => {
-		commands = "fail";
+	test("one failed probe is not a crash: a second that answers keeps the boot path", async () => {
+		commands = "500 once";
+		calls.length = 0;
+		await expect(wake()).rejects.toThrow("stop after the boot");
+		expect(calls).not.toContain("stop");
+	});
+
+	test("a command refused for another reason is not a crash: the wake fails as it is", async () => {
+		commands = "429";
 		calls.length = 0;
 		await expect(wake()).rejects.toBeInstanceOf(APIError);
 		expect(calls).toEqual(["run true"]);

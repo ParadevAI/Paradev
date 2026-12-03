@@ -72,6 +72,22 @@ interface Command {
 }
 
 let now: number;
+let layoutHangs = false;
+const timers: { until: number; resolve: () => void }[] = [];
+let ticking = false;
+function fireEarliest() {
+	if (ticking) return;
+	ticking = true;
+	setImmediate(() => {
+		ticking = false;
+		timers.sort((a, b) => a.until - b.until);
+		const timer = timers.shift();
+		if (!timer) return;
+		now = Math.max(now, timer.until);
+		timer.resolve();
+		fireEarliest();
+	});
+}
 let environment: Environment;
 let build: SelectEnvironmentBuild;
 let calls: string[];
@@ -165,6 +181,7 @@ stub(vercel, {
 	buildBoxRootDiskAgents: async () => rootDiskAgents,
 	enterTemplateLayout: async () => {
 		calls.push("layout");
+		if (layoutHangs) await new Promise(() => {});
 	},
 	sealTemplate: async () => {
 		calls.push("seal");
@@ -256,12 +273,12 @@ stub(credentials, {
 });
 
 stub(workflow, {
-	// Two phases poll at once: each sleep ends at its own time, not after the other's.
-	sleep: async (ms: number) => {
-		const until = now + ms;
-		await null;
-		now = Math.max(now, until);
-	},
+	// Sleeps end in time order, each once nothing else can run.
+	sleep: (ms: number) =>
+		new Promise<void>((resolve) => {
+			timers.push({ until: now + ms, resolve });
+			fireEarliest();
+		}),
 });
 
 // The runtime retries a step that throws anything but a FatalError.
@@ -291,6 +308,8 @@ const { environmentBuildWorkflow } = await import("./build-workflow");
 
 beforeEach(() => {
 	now = 1_000_000;
+	timers.length = 0;
+	layoutHangs = false;
 	spyOn(Date, "now").mockImplementation(() => now);
 	environment = makeEnvironment("fork");
 	build = makeBuild();
@@ -485,6 +504,14 @@ describe("environmentBuildWorkflow", () => {
 				expect(build.templateDeletedAt).not.toBeNull();
 				expect(build.goldenRef).toBe(BOX);
 			}
+		});
+
+		test("a template that hangs is dropped at the build limit and the golden still activates", async () => {
+			layoutHangs = true;
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(build.templateDeletedAt).not.toBeNull();
+			expect(build.goldenRef).toBe(BOX);
+			expect(activatedAt).toBeLessThanOrEqual(1_000_000 + BUILD_LIMIT_MS);
 		});
 
 		test("outside the overlay region no template is made", async () => {
