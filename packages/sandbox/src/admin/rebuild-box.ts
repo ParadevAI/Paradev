@@ -52,6 +52,10 @@ const BACKUP_KIND = "rebuild-backup";
 /** Not "workspace" until the swap, so the meter's adoption (2 h look-back) never bills our own sessions on it. */
 const NEW_KIND = "rebuild-new";
 const ADOPT_LOOKBACK_MS = 2 * 60 * 60 * 1000;
+/** Live mounts on every box; their contents are never on the root disk. */
+const MOUNT_POINTS = ["/proc", "/sys", "/dev", "/run"];
+/** Written by Vercel into every session and not writable by us; the copy keeps the new session's. */
+const PLATFORM_FILES = ["/usr/local/share/ca-certificates/vercel-proxy-ca.crt", "/etc/pki/ca-trust/source/anchors/vercel-proxy-ca.pem"];
 const KEEP_DAYS = 7;
 
 async function sh(box: Sandbox, script: string, label: string): Promise<{ code: number; out: string }> {
@@ -198,7 +202,7 @@ print(len(fixed))
 for p in fixed[:100]: print(p)
 PY`, "new type conflicts");
 		say(`cleared ${conflicts.split("\n")[0]} paths whose type differs from the old root`);
-		await must(fresh, "cd / && tar --extract --file=/mnt/xfer/root.tar --sparse --xattrs --xattrs-include='*' --acls --numeric-owner --same-permissions --same-owner -C /", "new extract");
+		await must(fresh, `cd / && tar --extract --file=/mnt/xfer/root.tar --sparse --xattrs --xattrs-include='*' --acls --numeric-owner --same-permissions --same-owner ${[...MOUNT_POINTS, ...PLATFORM_FILES].map((p) => `--exclude=.${p}`).join(" ")} -C /`, "new extract");
 		summary.extractMs = Date.now() - t;
 		say(`extracted in ${summary.extractMs} ms`);
 		await fresh.writeFiles([{ path: "/dev/shm/box-manifest.py", content: MANIFEST_PY }]);
@@ -236,7 +240,7 @@ def rows(p):
         return {l.rstrip('\\n').rsplit('\\t', 1)[-1]: l.rstrip('\\n') for l in f}
 a, b = rows('/mnt/xfer/src.tsv'), rows('/dev/shm/new.tsv')
 only_a = sorted(set(a) - set(b)); only_b = sorted(set(b) - set(a))
-changed = sorted(p for p in set(a) & set(b) if a[p] != b[p])
+changed = sorted(p for p in set(a) & set(b) if a[p] != b[p] and p not in ${JSON.stringify(PLATFORM_FILES)})
 ga = json.load(open('/mnt/xfer/src.git.json')); gb = json.load(open('/dev/shm/new.git.json'))
 print(json.dumps({"missing": len(only_a), "extra": len(only_b), "changed": len(changed), "git_equal": ga == gb,
   "samples": {"missing": only_a[:20], "extra": only_b[:20], "changed": [[a[p], b[p]] for p in changed[:20]]}}))
