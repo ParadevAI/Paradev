@@ -57,7 +57,7 @@ const check = (what: string, ok: boolean, detail = "") => {
 	log(`${ok ? "PASS" : "FAIL"} ${what}${detail ? `: ${detail}` : ""}`);
 };
 
-async function claimFor(workspaceId: string, driveName?: string) {
+async function claimFor(workspaceId: string) {
 	const identity: SandboxIdentity = {
 		SUPERSET_SANDBOX_CONTRACT: String(SANDBOX_CONTRACT_VERSION) as "1",
 		SUPERSET_BUNDLE_SHA: bundle.sha256,
@@ -74,7 +74,6 @@ async function claimFor(workspaceId: string, driveName?: string) {
 		managedEnv: {},
 		networkPolicy: "allow-all" as const,
 		vcpus: GOLDEN_BOX_VCPUS,
-		...(driveName ? { driveName } : {}),
 	};
 }
 const environment = {
@@ -103,12 +102,24 @@ const phaseMs = (log: string, phase: string) =>
 
 try {
 	const workspaceA = randomUUID();
-	const claimA = await claimFor(workspaceA, driveA);
-	await lib.provisionSandbox({ name: names.a, environment, claim: claimA });
-	await lib.wakeSandbox({ providerSandboxId: names.a, claim: claimA });
-	const mount = await sh(names.a, `findmnt -no OPTIONS ${SANDBOX_PATHS.drive}`);
+	const claimA = await claimFor(workspaceA);
+	await lib.provisionSandbox({
+		name: names.a,
+		environment,
+		claim: claimA,
+		workspaceDrive: driveA,
+	});
+	await lib.wakeSandbox({
+		providerSandboxId: names.a,
+		claim: claimA,
+		workspaceDrive: driveA,
+	});
+	const mount = await sh(
+		names.a,
+		`findmnt -no OPTIONS ${SANDBOX_PATHS.workspaceDrive}`,
+	);
 	check("drive mounted read-write", /(^|,)rw(,|$)/.test(mount), mount);
-	const owner = await sh(names.a, `cat ${SANDBOX_PATHS.drive}/.superset-owner`);
+	const owner = await sh(names.a, `cat ${SANDBOX_PATHS.workspaceDriveOwner}`);
 	check("owner file holds the workspace id", owner === workspaceA, owner);
 	const logA = await bootLog(names.a);
 	check("boot stamped drive.owned", logA.includes(" drive.owned"));
@@ -116,7 +127,7 @@ try {
 
 	await sh(
 		names.a,
-		`echo ovl-slice-${tag} > ${SANDBOX_PATHS.drive}/probe.txt && sync`,
+		`echo ovl-slice-${tag} > ${SANDBOX_PATHS.workspaceDrive}/probe.txt && sync`,
 	);
 	const wakes: number[] = [];
 	for (let cycle = 1; cycle <= 3; cycle++) {
@@ -124,9 +135,16 @@ try {
 			await Sandbox.get({ ...credentials, name: names.a, resume: false })
 		).stop();
 		const at = Date.now();
-		await lib.wakeSandbox({ providerSandboxId: names.a, claim: claimA });
+		await lib.wakeSandbox({
+			providerSandboxId: names.a,
+			claim: claimA,
+			workspaceDrive: driveA,
+		});
 		wakes.push(Date.now() - at);
-		const probe = await sh(names.a, `cat ${SANDBOX_PATHS.drive}/probe.txt`);
+		const probe = await sh(
+			names.a,
+			`cat ${SANDBOX_PATHS.workspaceDrive}/probe.txt`,
+		);
 		check(
 			`file survives stop/wake ${cycle}`,
 			probe === `ovl-slice-${tag}`,
@@ -137,7 +155,7 @@ try {
 
 	// Archive on the box is the reap's stop stage and no delete: the 7-day grace keeps the box and its drive.
 	await lib.stopSandbox(names.a);
-	await lib.waitForDriveDetached(driveA, Date.now() + 120_000);
+	await lib.waitForDriveDetached(driveA);
 	const kept = await Drive.get({ ...credentials, name: driveA }).then(
 		() => true,
 		() => false,
@@ -151,8 +169,15 @@ try {
 		() => false,
 	);
 	check("after archive the box and its drive still exist", kept && boxKept);
-	await lib.wakeSandbox({ providerSandboxId: names.a, claim: claimA });
-	const unarchived = await sh(names.a, `cat ${SANDBOX_PATHS.drive}/probe.txt`);
+	await lib.wakeSandbox({
+		providerSandboxId: names.a,
+		claim: claimA,
+		workspaceDrive: driveA,
+	});
+	const unarchived = await sh(
+		names.a,
+		`cat ${SANDBOX_PATHS.workspaceDrive}/probe.txt`,
+	);
 	check(
 		"an unarchive within the grace wakes with the file intact",
 		unarchived === `ovl-slice-${tag}`,
@@ -162,9 +187,14 @@ try {
 	await (
 		await Sandbox.get({ ...credentials, name: names.a, resume: false })
 	).stop();
-	await lib.waitForDriveDetached(driveA, Date.now() + 120_000);
-	const claimB = await claimFor(randomUUID(), driveA);
-	await lib.provisionSandbox({ name: names.b, environment, claim: claimB });
+	await lib.waitForDriveDetached(driveA);
+	const claimB = await claimFor(randomUUID());
+	await lib.provisionSandbox({
+		name: names.b,
+		environment,
+		claim: claimB,
+		workspaceDrive: driveA,
+	});
 	let refused = "";
 	for (let i = 0; i < 60 && !refused; i++) {
 		refused =
@@ -189,7 +219,7 @@ try {
 		!logC.includes("drive.owned") &&
 			(await sh(
 				names.c,
-				`mountpoint -q ${SANDBOX_PATHS.drive} && echo yes || echo no`,
+				`mountpoint -q ${SANDBOX_PATHS.workspaceDrive} && echo yes || echo no`,
 			)) === "no",
 	);
 	const bootC = phaseMs(logC, "host.ready") - phaseMs(logC, "boot.start");
@@ -200,7 +230,7 @@ try {
 	// teardownBox's drive half, without its database check: delete the box, wait for the drive, delete it.
 	process.env.VERCEL_ENV = "production";
 	await lib.deleteSandbox(names.a);
-	await lib.waitForDriveDetached(driveA, Date.now() + 120_000);
+	await lib.waitForDriveDetached(driveA);
 	await lib.deleteDrive(driveA);
 	const gone = await Drive.get({ ...credentials, name: driveA }).then(
 		() => false,
@@ -215,7 +245,7 @@ try {
 			.then((box) => box.delete())
 			.catch(() => {});
 	}
-	await lib.waitForDriveDetached(driveA, Date.now() + 120_000).catch(() => {});
+	await lib.waitForDriveDetached(driveA).catch(() => {});
 	await Drive.get({ ...credentials, name: driveA })
 		.then((drive) => drive.delete())
 		.catch(() => {});
