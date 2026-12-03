@@ -5,10 +5,10 @@ import {
 	type TaskActivity,
 } from "@superset/chats-core";
 import { formatCompactRelativeTime } from "@superset/i18n/format";
-import { Avatar } from "@superset/ui/atoms/Avatar";
 import { cn } from "@superset/ui/utils";
 import { LuBell, LuCircleAlert } from "react-icons/lu";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
+import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/components/PersonFace";
 
 interface TaskActivityItemProps {
 	state: ChatState;
@@ -33,7 +33,7 @@ export function TaskActivityItem({ state, entry, now }: TaskActivityItemProps) {
 		who.kind === "dev" ? (
 			<DevFace devId={who.id} size={18} />
 		) : (
-			<Avatar size="xs" fullName={who.name} image={null} />
+			<PersonFace personId={who.id} name={who.name} size="xs" />
 		)
 	) : (
 		<span className="flex size-[18px] shrink-0 items-center justify-center rounded-md bg-fill-selected text-muted-foreground">

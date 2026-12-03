@@ -5,11 +5,11 @@ import {
 	taskCardInfo,
 	taskWhen,
 } from "@superset/chats-core";
-import { Avatar } from "@superset/ui/atoms/Avatar";
 import { cn } from "@superset/ui/utils";
 import { LuBell } from "react-icons/lu";
 import { useNow } from "renderer/hooks/useNow";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
+import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/components/PersonFace";
 import { TaskStatusRing } from "renderer/routes/_authenticated/_dashboard/chats/components/TaskStatusRing";
 
 const NOW_TICK_MS = 60_000;
@@ -74,7 +74,11 @@ export function TaskCard({ state, task, onOpen, onToggle }: TaskCardProps) {
 							{assignee.kind === "dev" ? (
 								<DevFace devId={assignee.id} size={14} />
 							) : (
-								<Avatar size="xs" fullName={assignee.name} image={null} />
+								<PersonFace
+									personId={assignee.id}
+									name={assignee.name}
+									size="xs"
+								/>
 							)}
 							<span className="truncate">{assignee.name}</span>
 						</span>

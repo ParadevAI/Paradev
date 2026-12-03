@@ -14,6 +14,7 @@ import { useState } from "react";
 import { LuPencil, LuPlus, LuX } from "react-icons/lu";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
+import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/components/PersonFace";
 import { useOrganizationPeople } from "renderer/routes/_authenticated/_dashboard/hooks/useOrganizationPeople";
 import { ChatFace } from "../../../components/ChatFace";
 import { DevPluginIcons } from "../../../components/DevPluginIcons";
@@ -325,7 +326,7 @@ export function ChatDetailsPanel({
 							key={person.id}
 							className="flex items-center gap-2.5 rounded-lg px-1 py-1"
 						>
-							<Avatar size="sm" fullName={person.name} image={null} />
+							<PersonFace personId={person.id} name={person.name} size="sm" />
 							<span className="min-w-0 flex-1 truncate text-sm">
 								{person.name}
 							</span>

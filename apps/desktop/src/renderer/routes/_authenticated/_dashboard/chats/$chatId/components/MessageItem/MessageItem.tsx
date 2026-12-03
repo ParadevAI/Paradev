@@ -10,7 +10,6 @@ import {
 	type SharedFile,
 } from "@superset/chats-core";
 import { formatClockTime, formatDateTime } from "@superset/i18n/format";
-import { Avatar } from "@superset/ui/atoms/Avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { memo } from "react";
@@ -23,6 +22,7 @@ import {
 	LuTrash2,
 } from "react-icons/lu";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
+import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/components/PersonFace";
 import { MessageFile } from "./components/MessageFile";
 import { MessageLink } from "./components/MessageLink";
 import { QuestionCard } from "./components/QuestionCard";
@@ -151,7 +151,7 @@ export const MessageItem = memo(function MessageItem({
 						(agent ? (
 							<DevFace devId={agent.id} size={24} />
 						) : (
-							<Avatar size="sm" fullName={author} image={null} />
+							<PersonFace personId={message.authorId} name={author} size="sm" />
 						))}
 				</div>
 			)}

@@ -11,9 +11,9 @@ import {
 	mentionToken,
 	splitMentions,
 } from "@superset/chats-core";
-import { Avatar } from "@superset/ui/atoms/Avatar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuPencil, LuReply, LuSquareCheck, LuX } from "react-icons/lu";
+import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/components/PersonFace";
 import { FaceAvatar } from "renderer/routes/_authenticated/_dashboard/components/FaceAvatar";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
 import { useChatGitHubProviders } from "../../../hooks/useChatGitHubProviders";
@@ -132,7 +132,11 @@ export function ChatComposer({
 								candidate.kind === "dev" ? (
 									<FaceAvatar seed={candidate.id} size={16} />
 								) : (
-									<Avatar size="xs" fullName={candidate.name} image={null} />
+									<PersonFace
+										personId={candidate.id}
+										name={candidate.name}
+										size="xs"
+									/>
 								),
 							select: (ctx) => ctx.insertChip(chipFor(candidate)),
 						})),

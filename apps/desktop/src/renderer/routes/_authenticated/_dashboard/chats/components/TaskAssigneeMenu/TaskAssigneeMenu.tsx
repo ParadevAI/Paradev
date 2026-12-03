@@ -1,6 +1,5 @@
 import { Trans } from "@lingui/react/macro";
 import { mentionToken, type TaskAssignee } from "@superset/chats-core";
-import { Avatar } from "@superset/ui/atoms/Avatar";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -10,13 +9,14 @@ import {
 } from "@superset/ui/dropdown-menu";
 import { LuUser } from "react-icons/lu";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
+import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/components/PersonFace";
 import { TASK_CHIP } from "../TaskStatusMenu";
 
 function Face({ assignee }: { assignee: TaskAssignee }) {
 	return assignee.kind === "dev" ? (
 		<DevFace devId={assignee.id} size={16} />
 	) : (
-		<Avatar size="xs" fullName={assignee.name} image={null} />
+		<PersonFace personId={assignee.id} name={assignee.name} size="xs" />
 	);
 }
 
