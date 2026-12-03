@@ -178,7 +178,7 @@ jobs:
           ARGS: ${{ inputs.args }}
           REBUILD_OUT: ${{ runner.temp }}/rebuild-out
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           mkdir -p "$REBUILD_OUT"
           if [ "${ARGS:-}" = "inventory" ]; then bun run inventory --json > "$REBUILD_OUT/inventory.json"; echo "inventory rows: $(grep -c snapshotId "$REBUILD_OUT/inventory.json")"; else eval "bun run src/admin/rebuild-box.ts $ARGS"; fi
           status=$?

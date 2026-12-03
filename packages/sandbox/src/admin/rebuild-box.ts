@@ -177,7 +177,28 @@ async function copy() {
 		cleanupNames.push(newName);
 		say(`new box ${newName} up in ${Date.now() - t} ms`);
 		t = Date.now();
-		await must(fresh, "cd / && tar --extract --file=/mnt/xfer/root.tar --unlink-first --sparse --xattrs --xattrs-include='*' --acls --numeric-owner --same-permissions --same-owner -C /", "new extract");
+		const conflicts = await must(fresh, `python3 - <<'PY'
+import os, shutil
+fixed = []
+with open('/mnt/xfer/src.tsv') as f:
+    for line in f:
+        cols = line.rstrip('\n').split('\t')
+        kind, path = cols[0], cols[-1]
+        try:
+            st = os.lstat(path)
+        except FileNotFoundError:
+            continue
+        if st.st_dev != os.lstat('/').st_dev:
+            continue
+        here_dir = os.path.isdir(path) and not os.path.islink(path)
+        if here_dir != (kind == 'd'):
+            shutil.rmtree(path) if here_dir else os.unlink(path)
+            fixed.append(path)
+print(len(fixed))
+for p in fixed[:100]: print(p)
+PY`, "new type conflicts");
+		say(`cleared ${conflicts.split("\n")[0]} paths whose type differs from the old root`);
+		await must(fresh, "cd / && tar --extract --file=/mnt/xfer/root.tar --sparse --xattrs --xattrs-include='*' --acls --numeric-owner --same-permissions --same-owner -C /", "new extract");
 		summary.extractMs = Date.now() - t;
 		say(`extracted in ${summary.extractMs} ms`);
 		await fresh.writeFiles([{ path: "/dev/shm/box-manifest.py", content: MANIFEST_PY }]);
