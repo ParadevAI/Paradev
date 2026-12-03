@@ -120,7 +120,7 @@ function AccountCard({
 	return (
 		<div
 			className={cn(
-				"group rounded-lg border bg-card/40 p-2.5",
+				"group h-full rounded-lg border bg-card/40 p-2.5",
 				selectable &&
 					account.isDefault &&
 					"border-primary/60 bg-primary/[0.04] ring-1 ring-primary/40",
