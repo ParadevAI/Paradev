@@ -591,35 +591,51 @@ const { overlayRootEnabled } = await import(
 );
 if (await overlayRootEnabled(ORGANIZATION_ID as string)) {
 	const { releaseOverlayGolden } = await import("./overlay-golden");
+	const { buildEnvironmentImage } = await import("./environment-image");
+	const { pruneGoldens } = await import(
+		"@superset/trpc/lib/sandbox/environment-build/prune"
+	);
+	const store = await import(
+		"@superset/trpc/lib/sandbox/environment-build/store"
+	);
 	const checkout = join(import.meta.dir, "..", "..", "..", "..");
-	await releaseOverlayGolden({
-		environmentId: internal.id,
-		organizationId: ORGANIZATION_ID as string,
-		repositoryId: monorepo.id,
-		checkout,
-		commitSha: Bun.spawnSync(["git", "-C", checkout, "rev-parse", "HEAD"])
-			.stdout.toString()
-			.trim(),
-		repoUrl: REPO_URL,
-		baseTag: SKIP_IMAGE ? "latest" : candidateTag,
-		tag: `environment-${candidateTag}`,
-		cacheTag: "environment-cache",
-		golden: `overlay-golden-${Date.now().toString(36)}`,
-		region: REGION,
-		bundleSha: bundle.sha256,
-		claimFor: async (image) => {
-			const workspaceId = randomUUID();
-			return {
-				identity: identityFor(workspaceId, image),
-				hostSecret: await sandboxHostSecretFor(workspaceId),
-				managedEnv: {},
-				networkPolicy: "allow-all",
-				vcpus: GOLDEN_BOX_VCPUS,
-			};
+	await releaseOverlayGolden(
+		{
+			environmentId: internal.id,
+			organizationId: ORGANIZATION_ID as string,
+			repositoryId: monorepo.id,
+			checkout,
+			commitSha: Bun.spawnSync(["git", "-C", checkout, "rev-parse", "HEAD"])
+				.stdout.toString()
+				.trim(),
+			repoUrl: REPO_URL,
+			baseTag: SKIP_IMAGE ? "latest" : candidateTag,
+			tag: `environment-${candidateTag}`,
+			cacheTag: "environment-cache",
+			golden: `overlay-golden-${Date.now().toString(36)}`,
+			region: REGION,
+			bundleSha: bundle.sha256,
+			claimFor: async (image) => {
+				const workspaceId = randomUUID();
+				return {
+					identity: identityFor(workspaceId, image),
+					hostSecret: await sandboxHostSecretFor(workspaceId),
+					managedEnv: {},
+					networkPolicy: "allow-all",
+					vcpus: GOLDEN_BOX_VCPUS,
+				};
+			},
+			deletesAllowed: PRODUCTION,
+			log,
 		},
-		deletesAllowed: PRODUCTION,
-		log,
-	}).catch((error) =>
+		{
+			...store,
+			pruneGoldens,
+			bootGolden,
+			deleteSandbox,
+			buildEnvironmentImage,
+		},
+	).catch((error) =>
 		console.log(`::warning::overlay golden: ${String(error).slice(0, 500)}`),
 	);
 }

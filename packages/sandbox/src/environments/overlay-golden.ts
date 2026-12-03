@@ -5,18 +5,20 @@
  * release keeps 3 of them apart from the environment's own goldens.
  */
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
-import { pruneGoldens } from "@superset/trpc/lib/sandbox/environment-build/prune";
-import {
-	failBuild,
-	startImageBuild,
-	succeedImageBuild,
-} from "@superset/trpc/lib/sandbox/environment-build/store";
-import {
-	bootGolden,
-	deleteSandbox,
-	type SandboxClaim,
-} from "@superset/trpc/lib/sandbox/vercel";
-import { buildEnvironmentImage } from "./environment-image";
+import type { pruneGoldens } from "@superset/trpc/lib/sandbox/environment-build/prune";
+import type * as store from "@superset/trpc/lib/sandbox/environment-build/store";
+import type * as vercel from "@superset/trpc/lib/sandbox/vercel";
+import type { buildEnvironmentImage } from "./environment-image";
+
+/** Passed in, so this module loads neither the API's environment nor the database. */
+export type OverlayGoldenSteps = Pick<
+	typeof store,
+	"startImageBuild" | "succeedImageBuild" | "failBuild"
+> &
+	Pick<typeof vercel, "bootGolden" | "deleteSandbox"> & {
+		pruneGoldens: typeof pruneGoldens;
+		buildEnvironmentImage: typeof buildEnvironmentImage;
+	};
 
 /**
  * Builds the environment image, boots its overlay golden and records both on
@@ -24,15 +26,24 @@ import { buildEnvironmentImage } from "./environment-image";
  * the environment's own golden is never touched.
  */
 export async function releaseOverlayGolden(
-	args: Parameters<typeof startImageBuild>[0] &
+	args: Parameters<typeof store.startImageBuild>[0] &
 		Parameters<typeof buildEnvironmentImage>[0] & {
 			golden: string;
 			region: string;
 			bundleSha: string;
-			claimFor: (image: string) => Promise<SandboxClaim>;
+			claimFor: (image: string) => Promise<vercel.SandboxClaim>;
 			deletesAllowed: boolean;
 			log: (line: string) => void;
 		},
+	{
+		startImageBuild,
+		succeedImageBuild,
+		failBuild,
+		bootGolden,
+		deleteSandbox,
+		pruneGoldens,
+		buildEnvironmentImage,
+	}: OverlayGoldenSteps,
 ): Promise<void> {
 	const buildId = await startImageBuild(args);
 	try {
