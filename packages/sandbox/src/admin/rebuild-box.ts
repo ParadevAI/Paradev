@@ -97,6 +97,21 @@ async function must(box: Sandbox, script: string, label: string): Promise<string
 	return r.out;
 }
 
+/** A release re-pushes the image; until it is prepared, calls answer 409 "No image ..." for a while. */
+async function imageRetry<T>(label: string, run: () => Promise<T>): Promise<T> {
+	const deadline = Date.now() + 20 * 60_000;
+	for (;;) {
+		try {
+			return await run();
+		} catch (error) {
+			const text = String(error);
+			if (!/409|No image|image_not_ready/.test(text) || Date.now() > deadline) throw error;
+			say(`${label}: image not ready (${text.slice(0, 120)}); retrying in 15 s`);
+			await new Promise((r) => setTimeout(r, 15_000));
+		}
+	}
+}
+
 async function getBox(name: string): Promise<Sandbox> {
 	return Sandbox.get({ ...creds, name, resume: false } as never);
 }
@@ -104,7 +119,7 @@ async function getBox(name: string): Promise<Sandbox> {
 async function stopAndSize(name: string): Promise<{ ms: number; bytes: number }> {
 	const t = Date.now();
 	const box = await getBox(name);
-	const res = (await box.stop()) as { snapshot?: { sizeBytes: number } };
+	const res = (await imageRetry(`stop ${name}`, () => box.stop())) as { snapshot?: { sizeBytes: number } };
 	let bytes = res.snapshot?.sizeBytes;
 	if (bytes === undefined) {
 		const snaps = await (await Snapshot.list({ ...creds, name, limit: 5 } as never)).toArray();
@@ -115,8 +130,11 @@ async function stopAndSize(name: string): Promise<{ ms: number; bytes: number }>
 
 async function resumeTimed(name: string): Promise<{ box: Sandbox; ms: number }> {
 	const t = Date.now();
-	const box = await Sandbox.get({ ...creds, name, resume: true } as never);
-	await box.runCommand({ cmd: "true" });
+	const box = await imageRetry(`resume ${name}`, async () => {
+		const b = await Sandbox.get({ ...creds, name, resume: true } as never);
+		await b.runCommand({ cmd: "true" });
+		return b;
+	});
 	return { box, ms: Date.now() - t };
 }
 
@@ -195,12 +213,12 @@ async function copy() {
 		await stopAndSize(srcName);
 
 		t = Date.now();
-		const fresh = await Sandbox.create({
+		const fresh = await imageRetry("create", () => Sandbox.create({
 			...creds, name: newName, image: SANDBOX_IMAGE_NAME, region: meta.region, resources: { vcpus: meta.vcpus },
 			ports: meta.routes.map((r) => r.port), timeout: 120 * 60_000, persistent: true, tags: { ...meta.tags, kind: NEW_KIND },
 			networkPolicy: meta.networkPolicy, snapshotExpiration: meta.snapshotExpiration, keepLastSnapshots: meta.keepLastSnapshots,
 			mounts: { "/mnt/xfer": { drive: xferName, mode: "snapshot" }, "/opt/agents": { drive: agents, mode: "snapshot" } },
-		} as never);
+		} as never));
 		cleanupNames.push(newName);
 		say(`new box ${newName} up in ${Date.now() - t} ms`);
 		t = Date.now();
@@ -276,7 +294,7 @@ PY`, "compare");
 		const srcGit = await fresh.readFileToBuffer({ path: "/mnt/xfer/src.git.json" });
 		if (!srcGit) throw new Error("src.git.json missing");
 
-		await fresh.update({ mounts: { "/opt/agents": { drive: agents, mode: "snapshot" } }, timeout: meta.timeout } as never);
+		await imageRetry("update mounts", () => fresh.update({ mounts: { "/opt/agents": { drive: agents, mode: "snapshot" } }, timeout: meta.timeout } as never));
 		const first = await stopAndSize(newName);
 		const resumed = await resumeTimed(newName);
 		summary.wakeAfterMs = resumed.ms;
