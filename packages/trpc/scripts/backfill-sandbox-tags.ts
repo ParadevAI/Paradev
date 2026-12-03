@@ -4,11 +4,8 @@ import {
 	environmentBuilds,
 	environments,
 } from "@superset/db/schema";
-import {
-	SANDBOX_KINDS,
-	SANDBOX_TAG_KEYS,
-} from "@superset/shared/sandbox/contract";
-import { Sandbox } from "@vercel/sandbox";
+import { SANDBOX_KINDS, sandboxTags } from "@superset/shared/sandbox/contract";
+import { APIError, Sandbox } from "@vercel/sandbox";
 import { and, eq, isNull } from "drizzle-orm";
 import { buildBoxNameFor } from "../src/lib/sandbox/environment-build/environment-build";
 
@@ -31,7 +28,7 @@ const apply = process.argv.includes("--apply");
 const token = process.env.VERCEL_SANDBOX_TOKEN;
 const teamId = process.env.VERCEL_SANDBOX_TEAM_ID;
 const projectId = process.env.VERCEL_SANDBOX_PROJECT_ID;
-// The environment the release builds: its goldens are platform cost.
+// The environment the release builds: the golden it forks now is platform cost.
 const internalEnvironmentId = process.env.SUPERSET_INTERNAL_ENVIRONMENT_ID;
 if (!token || !teamId || !projectId || !internalEnvironmentId) {
 	console.error(
@@ -40,7 +37,6 @@ if (!token || !teamId || !projectId || !internalEnvironmentId) {
 	process.exit(64);
 }
 const credentials = { token, teamId, projectId };
-const { kind: KIND, organizationId: ORG } = SANDBOX_TAG_KEYS;
 
 const workspaceRows = await db
 	.select({
@@ -85,22 +81,24 @@ function boxOf(build: (typeof buildRows)[number]): string | null {
 	return build.trigger === "release" ? null : buildBoxNameFor(build);
 }
 
-const goldenTags = (
-	environmentId: string,
-	organizationId: string,
-): Record<string, string> =>
-	environmentId === internalEnvironmentId
-		? { [KIND]: SANDBOX_KINDS.internal, [ORG]: organizationId }
-		: {
-				[KIND]: SANDBOX_KINDS.environmentGolden,
-				[ORG]: organizationId,
-				[SANDBOX_TAG_KEYS.environmentId]: environmentId,
-			};
+const internalTags = (organizationId: string) =>
+	sandboxTags({ kind: SANDBOX_KINDS.internal, organizationId });
+const goldenTags = (environmentId: string, organizationId: string) =>
+	sandboxTags({
+		kind: SANDBOX_KINDS.environmentGolden,
+		organizationId,
+		environmentId,
+	});
 
 // Later sources win: a build's box stays `environment_build` after it becomes the golden.
 const targets = new Map<string, Record<string, string>>();
 for (const row of environmentRows) {
-	targets.set(row.sourceRef, goldenTags(row.id, row.organizationId));
+	targets.set(
+		row.sourceRef,
+		row.id === internalEnvironmentId
+			? internalTags(row.organizationId)
+			: goldenTags(row.id, row.organizationId),
+	);
 }
 for (const build of buildRows) {
 	if (build.goldenDeletedAt) continue;
@@ -115,24 +113,25 @@ for (const build of buildRows) {
 	targets.set(
 		box,
 		build.trigger === "release"
-			? goldenTags(build.environmentId, build.organizationId)
-			: {
-					[KIND]: SANDBOX_KINDS.environmentBuild,
-					[ORG]: build.organizationId,
-					[SANDBOX_TAG_KEYS.environmentId]: build.environmentId,
-					[SANDBOX_TAG_KEYS.buildId]: build.id,
-				},
+			? internalTags(build.organizationId)
+			: sandboxTags({
+					kind: SANDBOX_KINDS.environmentBuild,
+					organizationId: build.organizationId,
+					environmentId: build.environmentId,
+					buildId: build.id,
+				}),
 	);
 }
 for (const row of workspaceRows) {
-	targets.set(row.providerSandboxId, {
-		[KIND]: SANDBOX_KINDS.workspace,
-		[ORG]: row.organizationId,
-		[SANDBOX_TAG_KEYS.workspaceId]: row.id,
-		...(row.createdByUserId
-			? { [SANDBOX_TAG_KEYS.userId]: row.createdByUserId }
-			: {}),
-	});
+	targets.set(
+		row.providerSandboxId,
+		sandboxTags({
+			kind: SANDBOX_KINDS.workspace,
+			organizationId: row.organizationId,
+			workspaceId: row.id,
+			userId: row.createdByUserId,
+		}),
+	);
 }
 
 const sameTags = (a: Record<string, string>, b: Record<string, string>) =>
@@ -159,8 +158,20 @@ for (const [name, tags] of targets) {
 		`tags ${name}: ${JSON.stringify(current)} -> ${JSON.stringify(tags)}`,
 	);
 	if (apply) {
-		const sandbox = await Sandbox.get({ ...credentials, name, resume: false });
-		await sandbox.update({ tags });
+		try {
+			const sandbox = await Sandbox.get({
+				...credentials,
+				name,
+				resume: false,
+			});
+			await sandbox.update({ tags });
+		} catch (error) {
+			if (!(error instanceof APIError && error.response.status === 404)) {
+				throw error;
+			}
+			counts.gone++;
+			continue;
+		}
 	}
 	counts.tagged++;
 }

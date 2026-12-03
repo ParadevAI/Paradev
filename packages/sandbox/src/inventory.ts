@@ -7,7 +7,10 @@
  *
  * Needs VERCEL_SANDBOX_TOKEN, VERCEL_SANDBOX_TEAM_ID and VERCEL_SANDBOX_PROJECT_ID.
  */
-import { SANDBOX_TAG_KEYS } from "@superset/shared/sandbox/contract";
+import {
+	SANDBOX_TAG_KEYS,
+	type SandboxKind,
+} from "@superset/shared/sandbox/contract";
 import { Sandbox, Snapshot } from "@vercel/sandbox";
 
 export type SnapshotInput = {
@@ -26,8 +29,8 @@ export type SandboxInput = {
 export type InventoryRow = {
 	snapshotId: string;
 	name: string | null;
-	/** The box's `kind` tag; "untagged" when it has none or no box holds the snapshot. */
-	kind: string;
+	/** The box's `kind` tag: "environment" on boxes the tag backfill has not reached, "untagged" when no box or no tag. */
+	kind: SandboxKind | "environment" | "untagged";
 	region: string;
 	sizeBytes: number;
 	lastUsedAt: number | null;
@@ -78,7 +81,9 @@ export function summarizeInventory(
 			return {
 				snapshotId: snapshot.id,
 				name: sandbox?.name ?? null,
-				kind: sandbox?.tags?.[SANDBOX_TAG_KEYS.kind] ?? "untagged",
+				kind:
+					(sandbox?.tags?.[SANDBOX_TAG_KEYS.kind] as InventoryRow["kind"]) ??
+					"untagged",
 				region: snapshot.region,
 				sizeBytes: snapshot.sizeBytes,
 				lastUsedAt: snapshot.lastUsedAt ?? null,
