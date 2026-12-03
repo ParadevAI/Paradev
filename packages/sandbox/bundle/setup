@@ -267,7 +267,7 @@ seed_home() {
 	local rel dest seeded="${SUPERSET_STATE_DIR}/home-seeded"
 	# An earlier bundle installed .claude.json through apply-rootfs.
 	rm -f "${SUPERSET_USER_HOME}/.claude.json.hash"
-	install -d -m 0755 "$SUPERSET_STATE_DIR" && touch "$seeded"
+	install -d -m 0755 "$SUPERSET_STATE_DIR" && touch "$seeded" || return 1
 	# Once per home: a seed file the person deletes stays deleted.
 	while IFS= read -r -d '' rel; do
 		rel="${rel#./}"
