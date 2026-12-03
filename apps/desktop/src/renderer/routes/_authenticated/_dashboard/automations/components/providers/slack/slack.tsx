@@ -1,5 +1,6 @@
 import { FaSlack } from "react-icons/fa";
 import { ScopeChip } from "../../TriggerSentence/components/ScopeChip";
+import { SelectChip } from "../../TriggerSentence/components/SelectChip";
 import { TextFilterChip } from "../../TriggerSentence/components/TextFilterChip";
 import { AccountSlot } from "../components/AccountSlot";
 import { Sentence } from "../components/Sentence";
@@ -10,6 +11,7 @@ import {
 	SLACK_SENTENCES,
 	type SlackConfig,
 	type Slot,
+	THREAD_REPLY_OPTIONS,
 } from "./grammar";
 
 /**
@@ -107,6 +109,18 @@ function renderSlot(
 				/>
 			);
 		}
+		case "threadReplies":
+			// A row saved before this field existed has no key; the schema
+			// defaults it to top-level only, and so does the chip.
+			return (
+				<SelectChip
+					key={index}
+					value={config.includeThreadReplies ? "replies" : "top"}
+					onChange={(v) => set({ includeThreadReplies: v === "replies" })}
+					options={THREAD_REPLY_OPTIONS}
+					disabled={disabled}
+				/>
+			);
 		case "completionReaction": {
 			// A row saved before this field existed has no key at all; the schema
 			// defaults it on save, so the chip must show the same default rather
