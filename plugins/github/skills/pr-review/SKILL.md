@@ -109,8 +109,10 @@ arrived by merging the base branch.
 
 Before a finding goes in, confirm it against the code at `headSha`: read the function it
 names, trace the path that reaches it, and check nothing upstream already prevents it.
-Drop anything you cannot trace to a concrete input or sequence of events. Run a test or
-a small script when that settles it faster than reading. A wrong finding costs the
+Drop anything you cannot trace to a concrete input or sequence of events. Verify by
+reading; run a test or a small script only when reading cannot settle it, and never
+build a harness to prove a point. The author is waiting on this review and every push
+starts another one: an ordinary PR should be posted within about five minutes. A wrong finding costs the
 author more than a missed nit, and repeated wrong findings get the whole review ignored.
 
 ### Severity
