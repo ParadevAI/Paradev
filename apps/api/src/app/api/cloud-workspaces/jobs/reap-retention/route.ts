@@ -8,11 +8,7 @@ import { verifyQstashRequest } from "@/lib/verifyQstash";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-/**
- * Run by a QStash schedule every 15 minutes. That schedule lives in the
- * Upstash console, not in this repo. It only selects and queues: the item
- * route deletes.
- */
+/** Run every 15 minutes by a QStash schedule in the Upstash console; it only selects and queues. */
 export async function POST(request: Request): Promise<Response> {
 	const body = await request.text();
 	const rejected = await verifyQstashRequest(request, body, RETENTION_JOB_PATH);

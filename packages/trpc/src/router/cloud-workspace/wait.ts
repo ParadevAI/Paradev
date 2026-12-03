@@ -1,7 +1,7 @@
 import { db } from "@superset/db/client";
 import type { CloudWorkspaceFailureReason } from "@superset/db/enums";
 import { cloudWorkspaceBoots, cloudWorkspaces } from "@superset/db/schema";
-import { and, asc, eq, isNull, lt, or, type SQL, sql } from "drizzle-orm";
+import { and, eq, isNull, lt, or, type SQL, sql } from "drizzle-orm";
 import { logControl } from "../../lib/control-log";
 import { nudge } from "../../lib/realtime";
 import { settleWorkspaceNow } from "./meter";
@@ -119,8 +119,7 @@ export async function findPastWait(
 			status: cloudWorkspaces.status,
 		})
 		.from(cloudWorkspaces)
-		.where(waitOverWhere(now, listed))
-		.orderBy(asc(cloudWorkspaces.createdAt));
+		.where(waitOverWhere(now, listed));
 	return rows.filter((row): row is WaitingWorkspace => row.status in WAIT);
 }
 
@@ -139,7 +138,18 @@ export async function retireWorkspace(
 		cloudWorkspaceId: row.id,
 		organizationId: row.organizationId,
 	};
+	const due = and(
+		eq(cloudWorkspaces.id, row.id),
+		eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
+		pastWait(row.status, now),
+	);
 	if (row.status === "archived") {
+		// The settle finds the box by the name the retire write replaces, so it runs first.
+		const [still] = await db
+			.select({ id: cloudWorkspaces.id })
+			.from(cloudWorkspaces)
+			.where(due);
+		if (!still) return false;
 		await recordBootEnd(scope, { sessionId: null, reason: "archived" });
 		await settleWorkspaceNow(row.id).catch((error) =>
 			console.error(`[cloud-workspace] ${row.id} final settle failed`, error),
@@ -158,13 +168,7 @@ export async function retireWorkspace(
 			providerSandboxId: nextSandboxNameFor(row.id),
 			workspaceDrive: null,
 		})
-		.where(
-			and(
-				eq(cloudWorkspaces.id, row.id),
-				eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
-				pastWait(row.status, now),
-			),
-		)
+		.where(due)
 		.returning({ id: cloudWorkspaces.id });
 	if (!retired) return false;
 	if (row.status === "archived") await reapWorkspaceFiles(row.id);

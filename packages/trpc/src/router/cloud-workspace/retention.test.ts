@@ -3,7 +3,7 @@ import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
-import type { ListedSandbox } from "../../lib/sandbox";
+import { DriveStillAttachedError, type ListedSandbox } from "../../lib/sandbox";
 import * as meter from "./meter";
 import * as reap from "./reap";
 import {
@@ -83,8 +83,8 @@ function fakeDeps(more: Partial<RetentionDeps> = {}, unnamed: string[] = []) {
 			deleted.push(name);
 			return true;
 		},
-		publish: async (item) => {
-			done.push(item.name);
+		publish: async (items) => {
+			done.push(...items.map((item) => item.name));
 		},
 		log: (line) => {
 			lines.push(line);
@@ -191,9 +191,10 @@ describe("the cleanup job", () => {
 		]);
 	});
 
-	test("an item that changed since the select is kept: a wake won the row, or a row names the drive now", async () => {
+	test("an item that changed since the select is kept: a wake won the row, or a row names the box or drive now", async () => {
 		const { deps, deleted, decisions } = fakeDeps({
 			retireWorkspace: async () => false,
+			teardownBox: async () => false,
 			namedDrives: async () => new Set(["drive-ws-1"]),
 		});
 		const item = { name: "ws_1", reason: "asleep for more than 30 days" };
@@ -206,30 +207,42 @@ describe("the cleanup job", () => {
 				deps,
 			),
 		).toBe("kept");
+		expect(
+			await reapItem({ rule: "box", name: "ws-box1", reason: "" }, deps),
+		).toBe("kept");
 		expect(deleted).toEqual([]);
-		expect(decisions().map((d) => d.action)).toEqual(["keep", "keep"]);
+		expect(decisions().map((d) => d.action)).toEqual(["keep", "keep", "keep"]);
 	});
 
-	test("a failed item logs failed, is reported, and throws so QStash retries it", async () => {
+	const oldAgentsDrive: RetentionItem = {
+		rule: "drive",
+		name: "agent-tools-sfo1-aaaaaaaaaaaa",
+		createdAt: 0,
+		reason: "",
+	};
+
+	test("a failed item logs failed and is reported, and its message ends: the next select queues it again", async () => {
 		reported.length = 0;
 		const { deps, decisions } = fakeDeps({
 			deleteDrive: async () => {
-				throw new Error("drive is attached");
+				throw new Error("Vercel answered 500");
 			},
 		});
-		await expect(
-			reapItem(
-				{
-					rule: "drive",
-					name: "agent-tools-sfo1-aaaaaaaaaaaa",
-					createdAt: 0,
-					reason: "",
-				},
-				deps,
-			),
-		).rejects.toThrow("drive is attached");
+		expect(await reapItem(oldAgentsDrive, deps)).toBe("failed");
 		expect(decisions().map((d) => d.action)).toEqual(["failed"]);
 		expect(reported).toHaveLength(1);
+	});
+
+	test("a drive a box still holds is kept and not reported", async () => {
+		reported.length = 0;
+		const { deps, decisions } = fakeDeps({
+			deleteDrive: async (name) => {
+				throw new DriveStillAttachedError(name, "ws-running");
+			},
+		});
+		expect(await reapItem(oldAgentsDrive, deps)).toBe("kept");
+		expect(decisions().map((d) => d.action)).toEqual(["keep"]);
+		expect(reported).toEqual([]);
 	});
 
 	test("boxes: a box no live row names goes once it is 7 days old, an archived environment's golden included", async () => {
@@ -339,7 +352,9 @@ describe("retireWorkspace", () => {
 	const step = (name: string) => async () => {
 		steps.push(name);
 	};
+	let stillDue = [{ id: "ws_1" }];
 	stub(db, {
+		select: () => ({ from: () => ({ where: async () => stillDue }) }),
 		update: () => ({
 			set: (set: Record<string, unknown>) => ({
 				where: (where: unknown) => ({
@@ -402,6 +417,17 @@ describe("retireWorkspace", () => {
 			"files",
 			"delete ws-box1",
 		]);
+	});
+
+	test("archived: a row woken since it was selected keeps its boots, its billing and its box", async () => {
+		steps = [];
+		stillDue = [];
+		try {
+			expect(await retireWorkspace(row(1, "archived"), NOW)).toBe(false);
+		} finally {
+			stillDue = [{ id: "ws_1" }];
+		}
+		expect(steps).toEqual([]);
 	});
 
 	test("a workspace's drive is taken off its row in the retire write, and deleted with its box", async () => {

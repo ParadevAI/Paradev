@@ -60,6 +60,7 @@ export {
 	type ActiveWorkspaceSandbox,
 	type BoxSession,
 	CloudWorkspaceNotStartedError,
+	DriveStillAttachedError,
 	deleteDrive,
 	deleteSandbox,
 	describeSandbox,

@@ -1463,13 +1463,16 @@ function deleteAllowed(what: string, madeByCaller: boolean): boolean {
 	return false;
 }
 
-/** Throws while a box holds it; a drive already gone is the state we wanted. False when refused. */
+/** Throws DriveStillAttachedError while a box holds it; a drive already gone is the state we wanted. False when refused. */
 export async function deleteDrive(name: string): Promise<boolean> {
 	if (!deleteAllowed(`drive ${name}`, false)) return false;
 	const drive = await Drive.get({ ...credentials(), name }).catch((error) => {
 		if (isNotFound(error)) return null;
 		throw error;
 	});
+	if (drive?.currentSandboxName) {
+		throw new DriveStillAttachedError(name, drive.currentSandboxName);
+	}
 	await drive?.delete();
 	return true;
 }

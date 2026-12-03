@@ -7,13 +7,14 @@ import {
 } from "@superset/shared/sandbox/contract";
 import { and, desc, eq, gt } from "drizzle-orm";
 import {
+	DriveStillAttachedError,
 	deleteDrive,
 	type ListedSandbox,
 	listProjectDrives,
 	listProjectSandboxes,
 } from "../../lib/sandbox";
 import { isProductionDeployment } from "../../lib/sandbox/environment-build/deployment";
-import { publishCloudWorkspaceJob } from "./jobs";
+import { publishCloudWorkspaceJobs } from "./jobs";
 import { namedDrives, namedSandboxes, teardownBox } from "./teardown";
 import {
 	DAY_MS,
@@ -62,18 +63,11 @@ async function recentReleases(): Promise<
 		.limit(2);
 }
 
-/** One thing a select found due. The item job checks it again before it deletes. */
 export type RetentionItem = { name: string; reason: string } & (
 	| { rule: "workspace"; row: WaitingWorkspace }
 	| { rule: "box" }
 	| { rule: "drive"; createdAt: number }
 );
-
-/**
- * Four deletes at once, at most ten started a second: Vercel allows 20
- * deletions a second, and a retire also settles billing.
- */
-const ITEM_FLOW = { key: "cloud-workspace-cleanup", parallelism: 4, rate: 10 };
 
 const defaultRetentionDeps = {
 	boxesRunningNow,
@@ -86,15 +80,23 @@ const defaultRetentionDeps = {
 	recentReleases,
 	teardownBox,
 	deleteDrive,
-	publish: (item: RetentionItem) =>
-		publishCloudWorkspaceJob({
-			path: RETENTION_ITEM_JOB_PATH,
-			body: item,
-			// QStash keeps an id for 10 minutes: one tick queues an item once.
-			deduplicationId: `cleanup-${item.rule}-${item.name}`,
-			flowControl: ITEM_FLOW,
-			runLocally: (body) => reapRetentionItem(body),
-		}),
+	publish: (items: RetentionItem[]) =>
+		publishCloudWorkspaceJobs<RetentionItem>(
+			items.map((item) => ({
+				path: RETENTION_ITEM_JOB_PATH,
+				body: item,
+				deduplicationId: `cleanup-${item.rule}-${item.name}`,
+				// Vercel allows 20 deletes a second; a retire also settles billing.
+				flowControl: {
+					key: "cloud-workspace-cleanup",
+					parallelism: 4,
+					rate: 10,
+				},
+				// The next select is the retry.
+				retries: 0,
+				runLocally: (body) => reapRetentionItem(body),
+			})),
+		),
 	log: (line: string) => console.log(line),
 };
 export type RetentionDeps = typeof defaultRetentionDeps;
@@ -107,7 +109,6 @@ type Ctx = {
 	drives: Drive[];
 };
 
-/** One item a rule looked at: kept with a reason, or due. */
 type Verdict = { item: RetentionItem; keep?: string };
 
 async function driveVerdicts(
@@ -179,7 +180,6 @@ const RULES: Array<{ name: string; select: (ctx: Ctx) => Promise<Verdict[]> }> =
 				})),
 		},
 		{
-			// A box whose row is past its wait is still named here: its retire deletes it.
 			name: "boxes no live row names",
 			select: async (ctx) => {
 				const named = await ctx.deps.namedSandboxes(
@@ -210,12 +210,7 @@ export type RetentionRun =
 	| { skipped: "listing incomplete"; reason: string }
 	| { counts: Record<string, { kept: number; published: number }> };
 
-/**
- * The cleanup job's select, every 15 minutes, production only: the one place
- * that finds what to delete for age or for being unused. It reads the whole
- * Vercel listing first and queues nothing if it cannot; then it queues one
- * item job per due item and deletes nothing itself.
- */
+/** Queues one item job per due item; queues nothing if the listing is incomplete. */
 export async function selectCloudWorkspaceRetention({
 	deps = defaultRetentionDeps,
 	clock = Date.now,
@@ -223,7 +218,6 @@ export async function selectCloudWorkspaceRetention({
 	deps?: RetentionDeps;
 	clock?: () => number;
 } = {}): Promise<RetentionRun> {
-	// Its items also settle billing and reap files, not only delete.
 	if (!isProductionDeployment()) return { skipped: "not production" };
 	const now = clock();
 	let ctx: Ctx;
@@ -246,35 +240,24 @@ export async function selectCloudWorkspaceRetention({
 		return { skipped: "listing incomplete", reason };
 	}
 	const counts: Record<string, { kept: number; published: number }> = {};
+	const due: RetentionItem[] = [];
 	for (const rule of RULES) {
 		const selected = await rule.select(ctx);
-		const due = selected.filter((v) => !v.keep);
-		for (const v of due) await deps.publish(v.item);
+		const ruleDue = selected.flatMap((v) => (v.keep ? [] : [v.item]));
+		due.push(...ruleDue);
 		counts[rule.name] = {
-			kept: selected.length - due.length,
-			published: due.length,
+			kept: selected.length - ruleDue.length,
+			published: ruleDue.length,
 		};
 	}
+	await deps.publish(due);
 	deps.log(`[cleanup] selected ${JSON.stringify(counts)}`);
 	return { counts };
 }
 
-async function act(
-	item: RetentionItem,
-	deps: RetentionDeps,
-	now: number,
-): Promise<boolean> {
-	if (item.rule === "workspace") return deps.retireWorkspace(item.row, now);
-	if (item.rule === "box") return deps.teardownBox(item.name);
-	const [verdict] = await driveVerdicts(deps, [item], now);
-	return !verdict?.keep && deps.deleteDrive(item.name);
-}
-
 /**
- * One item the select queued, checked again and deleted. Safe twice and safe
- * after a change: the retire write, the row check before a box delete and
- * the drive rule all read the database now. A throw is retried by QStash;
- * what a failed delete leaves, the next select queues again.
+ * Checks one item again against the database now and deletes it. A failure
+ * is logged and reported, and the next select queues the item again.
  */
 export async function reapRetentionItem(
 	item: RetentionItem,
@@ -282,24 +265,36 @@ export async function reapRetentionItem(
 		deps = defaultRetentionDeps,
 		clock = Date.now,
 	}: { deps?: RetentionDeps; clock?: () => number } = {},
-): Promise<"deleted" | "kept" | "not production"> {
+): Promise<"deleted" | "kept" | "failed" | "not production"> {
 	if (!isProductionDeployment()) return "not production";
+	const now = clock();
 	const log = (action: string, reason: string) =>
 		deps.log(
 			`[cleanup] ${JSON.stringify({ rule: item.rule, name: item.name, action, reason })}`,
 		);
 	try {
-		if (await act(item, deps, clock())) {
+		const deleted =
+			item.rule === "workspace"
+				? await deps.retireWorkspace(item.row, now)
+				: item.rule === "box"
+					? await deps.teardownBox(item.name)
+					: !(await driveVerdicts(deps, [item], now))[0]?.keep &&
+						(await deps.deleteDrive(item.name));
+		if (deleted) {
 			log("delete", item.reason);
 			return "deleted";
 		}
-		log("keep", "changed since it was selected");
+		log("keep", "not due any more: done already or changed since selected");
 		return "kept";
 	} catch (error) {
+		if (item.rule === "drive" && error instanceof DriveStillAttachedError) {
+			log("keep", error.message);
+			return "kept";
+		}
 		log("failed", String(error).slice(0, 200));
 		Sentry.captureException(error, {
 			extra: { rule: item.rule, name: item.name },
 		});
-		throw error;
+		return "failed";
 	}
 }

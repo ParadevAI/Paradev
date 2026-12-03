@@ -13,41 +13,58 @@ const isLocalApi = /^https?:\/\/(localhost|127\.0\.0\.1)/.test(
 	env.NEXT_PUBLIC_API_URL,
 );
 
-/**
- * Queued rather than fired off after the response: this runs on Vercel, where
- * the function is frozen the moment it replies, and an unawaited promise dies
- * with it. QStash also retries a delivery the function never finished.
- */
-export async function publishCloudWorkspaceJob<Body>(args: {
+type Job<Body> = {
 	path: string;
 	body: Body;
 	delaySeconds?: number;
 	/** QStash drops a second message with the same id; local runs do not dedupe. */
 	deduplicationId?: string;
-	/** QStash holds a message back while its key is at this limit; local runs ignore it. */
 	flowControl?: FlowControl;
+	retries?: number;
 	runLocally: (body: Body) => Promise<unknown>;
-}): Promise<void> {
-	if (isLocalApi) {
-		setTimeout(
-			() => {
-				args.runLocally(args.body).catch((error) => {
-					console.error(`[cloud-workspace] job ${args.path} threw`, error);
-				});
-			},
-			(args.delaySeconds ?? 0) * 1000,
-		);
-		return;
-	}
-	await qstash.publishJSON({
-		url: `${env.NEXT_PUBLIC_API_URL}${args.path}`,
-		body: args.body,
+};
+
+function runLocally<Body>(job: Job<Body>): void {
+	setTimeout(
+		() => {
+			job.runLocally(job.body).catch((error) => {
+				console.error(`[cloud-workspace] job ${job.path} threw`, error);
+			});
+		},
+		(job.delaySeconds ?? 0) * 1000,
+	);
+}
+
+function toMessage<Body>(job: Job<Body>) {
+	return {
+		url: `${env.NEXT_PUBLIC_API_URL}${job.path}`,
+		body: job.body,
 		headers: traceHeaders(),
-		retries: 2,
-		...(args.delaySeconds ? { delay: args.delaySeconds } : {}),
-		...(args.deduplicationId ? { deduplicationId: args.deduplicationId } : {}),
-		...(args.flowControl ? { flowControl: args.flowControl } : {}),
-	});
+		retries: job.retries ?? 2,
+		...(job.delaySeconds ? { delay: job.delaySeconds } : {}),
+		...(job.deduplicationId ? { deduplicationId: job.deduplicationId } : {}),
+		...(job.flowControl ? { flowControl: job.flowControl } : {}),
+	};
+}
+
+/**
+ * Queued rather than fired off after the response: this runs on Vercel, where
+ * the function is frozen the moment it replies, and an unawaited promise dies
+ * with it. QStash also retries a delivery the function never finished.
+ */
+export async function publishCloudWorkspaceJob<Body>(
+	job: Job<Body>,
+): Promise<void> {
+	if (isLocalApi) return runLocally(job);
+	await qstash.publishJSON(toMessage(job));
+}
+
+/** Many jobs in one QStash request. */
+export async function publishCloudWorkspaceJobs<Body>(
+	jobs: Job<Body>[],
+): Promise<void> {
+	if (isLocalApi) return jobs.forEach(runLocally);
+	if (jobs.length) await qstash.batchJSON(jobs.map(toMessage));
 }
 
 /** The queuing span's `sentry-trace` and `baggage`, which QStash forwards so the job can continue its trace. */
