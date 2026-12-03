@@ -175,7 +175,7 @@ async function copy() {
 		statusUpdatedAt?: Date; currentSnapshotId?: string; mounts?: Record<string, { drive: string; mode: string }>;
 		routes: { port: number }[]; networkPolicy?: unknown; snapshotExpiration?: number; keepLastSnapshots?: unknown; image?: string;
 	};
-		const pinned = meta.image?.split("@")[1];
+	const pinned = meta.image?.split("@")[1];
 	if (!pinned) throw new Error("old box has no pinned image digest");
 	const image = `${SANDBOX_IMAGE_NAME}@${pinned}`;
 	const asleepMin = meta.statusUpdatedAt ? (Date.now() - +new Date(meta.statusUpdatedAt)) / 60000 : 0;
