@@ -129,7 +129,7 @@ export function defineTool<Input extends ToolInput, Output extends ZodRawShape>(
 		{
 			title: def.title,
 			description: def.description,
-			annotations: { title: def.title, ...def.annotations },
+			annotations: { ...def.annotations, title: def.title },
 			inputSchema: (def.inputSchema ?? {}) as ZodRawShape,
 			...(def.outputSchema ? { outputSchema: def.outputSchema } : {}),
 			...(def._meta ? { _meta: def._meta } : {}),
