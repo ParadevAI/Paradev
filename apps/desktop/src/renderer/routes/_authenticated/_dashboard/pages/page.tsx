@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { isTrueSearchParam } from "renderer/routes/_authenticated/_dashboard/utils/isTrueSearchParam";
 import { PagesView } from "./components/PagesView";
 import { isPageScope, type PageScope } from "./utils/pageScope";
 
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/_dashboard/pages/")({
 			typeof search.project === "string" && search.project
 				? search.project
 				: undefined,
-		archived: search.archived === true ? true : undefined,
+		archived: isTrueSearchParam(search.archived) ? true : undefined,
 	}),
 });
 

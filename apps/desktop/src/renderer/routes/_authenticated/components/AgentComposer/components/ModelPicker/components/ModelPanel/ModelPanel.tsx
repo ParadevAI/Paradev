@@ -5,6 +5,7 @@ import {
 	filterModelCatalog,
 	type ModelMetadata,
 } from "@superset/shared/agent-models";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
 import { OverflowFadeContainer } from "@superset/ui/overflow-fade-container";
 import { cn } from "@superset/ui/utils";
@@ -473,7 +474,7 @@ export function ModelPanel({
 			</div>
 			{tabAgent?.loading && !runtimeModels ? (
 				<div className="flex h-7 shrink-0 items-center gap-1.5 px-2.5 text-[11px] text-muted-foreground/70">
-					<LuLoaderCircle className="size-3 animate-spin" />
+					<SpinningIcon icon={LuLoaderCircle} className="size-3 animate-spin" />
 					{t({ message: "Loading..." })}
 				</div>
 			) : null}

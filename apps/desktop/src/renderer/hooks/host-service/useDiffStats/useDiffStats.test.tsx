@@ -4,6 +4,10 @@ import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { initTRPC } from "@trpc/server";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import type { ContextType, ReactNode } from "react";
+import {
+	removeHostServiceSecret,
+	setHostServiceSecret,
+} from "renderer/lib/host-service-auth";
 import { HostWorkspacesContext } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { LocalHostServiceContext } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { SandboxAccessContext } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
@@ -71,7 +75,12 @@ function startHost() {
 			},
 		},
 	});
-	stopHost = () => void server.stop(true);
+	const url = `http://127.0.0.1:${server.port}`;
+	setHostServiceSecret(url, "host-secret");
+	stopHost = () => {
+		removeHostServiceSecret(url);
+		void server.stop(true);
+	};
 	const watched = () =>
 		commands
 			.filter((command) => command.type === "git:watch")
@@ -79,7 +88,7 @@ function startHost() {
 	return {
 		watched,
 		statusReads: () => statusReads,
-		url: `http://127.0.0.1:${server.port}`,
+		url,
 	};
 }
 

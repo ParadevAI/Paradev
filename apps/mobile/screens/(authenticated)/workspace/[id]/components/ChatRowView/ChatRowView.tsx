@@ -35,10 +35,12 @@ interface ChatRowViewProps {
 	text: string;
 	harness: string | undefined;
 	hostUrl?: string;
-	onRespond: (approvalId: string, decision: Decision) => Promise<void>;
+	/** Absent in read-only views, which draw approvals without their buttons. */
+	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 	onRetryPrompt: (clientId: string) => void;
 	onDiscardPrompt: (clientId: string) => void;
-	onLongPressMessage: (itemId: string) => void;
+	/** Absent in read-only views, which offer no branching. */
+	onLongPressMessage?: (itemId: string) => void;
 	onOpenActivity: (key: string) => void;
 }
 
@@ -140,7 +142,9 @@ export const ChatRowView = memo(
 			case "agent_message":
 				return (
 					<AgentMessage
-						onBranch={() => onLongPressMessage(item.id)}
+						onBranch={
+							onLongPressMessage ? () => onLongPressMessage(item.id) : undefined
+						}
 						showActions={isLastReply && item.completedAtMs !== undefined}
 						text={text}
 					/>

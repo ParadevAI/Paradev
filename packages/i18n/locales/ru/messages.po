@@ -586,10 +586,6 @@ msgstr "{0}, {created}"
 msgid "{0} options"
 msgstr "Параметры {0}"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "{0} за ГБ-час"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} проектов"
@@ -983,6 +979,9 @@ msgstr "{count, plural, one {Возобновить # чат?} few {Возобн
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Этот чат не был завершён, когда Paradev закрылся} few {Эти чаты не были завершены, когда Paradev закрылся} many {Эти чаты не были завершены, когда Paradev закрылся} other {Эти чаты не были завершены, когда Paradev закрылся}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, one {До # участника} few {До # участников} many {До # участников} other {До # участника}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {Использован # источник} few {Использовано # источника} many {Использовано # источников} other {Использовано # источника}}"
 
@@ -1161,6 +1160,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, one {Ваш следующий тариф допускает до # участника.} few {Ваш следующий тариф допускает до # участников.} many {Ваш следующий тариф допускает до # участников.} other {Ваш следующий тариф допускает до # участника.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, one {Ваш тариф допускает до # участника.} few {Ваш тариф допускает до # участников.} many {Ваш тариф допускает до # участников.} other {Ваш тариф допускает до # участника.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# строка} few {# строки} many {# строк} other {# строки}}"
 
@@ -1181,6 +1186,10 @@ msgstr "{matchCount, plural, one {{0}} few {{1}} many {{1}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Не больше # хоста одновременно} other {Не больше # хостов одновременно}}"
 
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
+
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Копирование разговора (# сообщение)} few {Копирование разговора (# сообщения)} many {Копирование разговора (# сообщений)} other {Копирование разговора (# сообщения)}}"
 
@@ -1196,12 +1205,6 @@ msgstr "{minutes} мин."
 
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} мин {rest} с"
-
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "{monthlyPrice} за пользователя в месяц при помесячной оплате или {yearlyPrice} при оплате за год. Мобильное приложение, автоматизации, приоритетная поддержка."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "{monthlyPrice} за пользователя в месяц. Мобильное приложение, автоматизации, приоритетная поддержка."
 
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Ваши автоматизации с ошибкой при последнем запуске: {myFailedCount}"
@@ -1417,8 +1420,14 @@ msgstr "Осталось токенов: {remaining}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Изменения в # файле отменены.} few {Изменения в # файлах отменены.} many {Изменения в # файлах отменены.} other {Изменения в # файла отменены.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, one {{seatsUsed} из # участника} few {{seatsUsed} из # участников} many {{seatsUsed} из # участников} other {{seatsUsed} из # участника}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Входит в # место} few {Входит в # места} many {Входит в # мест} other {Входит в # места}}"
+
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# ожидающее приглашение} few {# ожидающих приглашения} many {# ожидающих приглашений} other {# ожидающего приглашения}}"
 
 msgid "{seconds}s"
 msgstr "{seconds} с"
@@ -1718,9 +1727,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Посевной раунд на 11,5 млн $ под руководством Union Square Ventures"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · забыть этот сайт"
@@ -2684,9 +2690,6 @@ msgstr "Все открытые сессии терминала будут за�
 
 msgid "All pages"
 msgstr "Все страницы"
-
-msgid "All plans"
-msgstr "Все тарифы"
 
 msgid "All plugins"
 msgstr "Все плагины"
@@ -6046,6 +6049,9 @@ msgstr "Не удалось загрузить окружения."
 msgid "Could not load image"
 msgstr "Не удалось загрузить изображение"
 
+msgid "Could not load members."
+msgstr "Не удалось загрузить участников."
+
 msgid "Could not load plans."
 msgstr "Не удалось загрузить тарифы."
 
@@ -6474,9 +6480,6 @@ msgstr "Не удалось связаться с облаком для {0}: {1}
 
 msgid "Couldn't reach the model provider"
 msgstr "Не удалось связаться с поставщиком модели"
-
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Не удалось подключиться к этому облачному рабочему пространству. Возможно, оно ещё запускается. Попробуйте снова."
 
 msgid "Couldn't reach workspace"
 msgstr "Не удалось подключиться к рабочей области"
@@ -7820,6 +7823,9 @@ msgstr "Нужны ли мне собственные подписки на ко
 msgid "Do nothing"
 msgstr "Ничего не делать"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "Есть ли у вас соглашение об обработке данных (DPA)?"
+
 msgid "Do you proxy my model calls?"
 msgstr "Вы проксируете мои запросы к моделям?"
 
@@ -7873,12 +7879,6 @@ msgstr "Готово — стиль чипа с рамкой, который и�
 
 msgid "Done (isShimmering=false)"
 msgstr "Готово (isShimmering=false)"
-
-msgid "Downgrade to Free"
-msgstr "Перейти на бесплатный"
-
-msgid "Downgrading..."
-msgstr "Переход..."
 
 msgid "Download"
 msgstr "Скачать"
@@ -7964,6 +7964,9 @@ msgstr "Загрузка..."
 
 msgid "Downloads"
 msgstr "Загрузки"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "Черновик"
@@ -8439,8 +8442,8 @@ msgstr "Все цели работают на следующую ступень.
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Все открытые пул-реквесты до #{prNumber} по порядку попадут в очередь объединения для {base}. GitHub объединит их, когда подойдёт их очередь и пройдут проверки."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Каждый платный тариф включает Paradev Mobile, автоматизации и приоритетную поддержку. Тарифы с облачными рабочими пространствами дают команде общий пул ГБ-часов."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "Каждый платный тариф включает Paradev Mobile и автоматизации. Тарифы с облачными рабочими пространствами дают команде общий пул ГБ-часов."
 
 msgid "Every publish is a version"
 msgstr "Каждая публикация становится версией"
@@ -9860,9 +9863,6 @@ msgstr "GitHub отключён"
 msgid "GitHub installation not found"
 msgstr "Установка GitHub не найдена"
 
-msgid "GitHub integration"
-msgstr "Интеграция с GitHub"
-
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub ещё объединяет. Это обновится, когда он закончит."
 
@@ -10696,6 +10696,9 @@ msgstr "Входит в тариф"
 
 msgid "Includes the Paradev-specific box variant"
 msgstr "Включает специфичный для Paradev вариант box"
+
+msgid "including thread replies"
+msgstr "включая ответы в тредах"
 
 msgid "Incognito Operator"
 msgstr "Оператор инкогнито"
@@ -14258,6 +14261,9 @@ msgstr "Сейчас в сети"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Приглашать новых людей могут только администраторы {organizationName}"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Менять тариф может только владелец организации."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Менять тариф может только владелец организации. Попросите его перейти на Pro."
 
@@ -16614,6 +16620,9 @@ msgstr "Читать changelog ↗"
 msgid "Read the docs"
 msgstr "Читать документацию"
 
+msgid "Read the DPA"
+msgstr "Читать DPA"
+
 msgid "Read the guide"
 msgstr "Читать руководство"
 
@@ -16810,9 +16819,6 @@ msgstr "Засекреченный клепальщик"
 msgid "Redirecting to desktop app..."
 msgstr "Переход в десктопное приложение..."
 
-msgid "Redirecting..."
-msgstr "Перенаправление..."
-
 msgid "Redo"
 msgstr "Повторить"
 
@@ -16893,6 +16899,9 @@ msgstr "Перезапустите работающих агентов, чтоб
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Доступ через реле включён, подключаемся к реле…"
+
+msgid "Release"
+msgstr "Релиз"
 
 msgid "Release control"
 msgstr "Отпустить управление"
@@ -17326,9 +17335,6 @@ msgstr "URL или путь репозитория"
 
 msgid "Request"
 msgstr "Запросить"
-
-msgid "Request a trial"
-msgstr "Запросить пробный период"
 
 msgid "Request Body"
 msgstr "Тело запроса"
@@ -20051,7 +20057,7 @@ msgstr "Запуск рабочей области"
 msgid "Starting…"
 msgstr "Запуск…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
+#. placeholder {0}: nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))
 msgid "Starts {0}"
 msgstr "Начинается {0}"
 
@@ -21624,6 +21630,9 @@ msgstr "Этот путь — папка"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "Сохранённое окружение будет навсегда удалено для всех, у кого есть к нему доступ. Рабочие области, которые уже запущены из него, останутся доступными."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Максимум участников в этом тарифе: {limit}. Участников в вашей организации: {members}. Удалите участников или выберите Team."
+
 msgid "This port is still in use"
 msgstr "Этот порт ещё используется"
 
@@ -21786,6 +21795,9 @@ msgstr "Это снимет индексацию и откатит все про
 
 msgid "This workspace"
 msgstr "Эта рабочая область"
+
+msgid "This workspace cannot become an environment yet"
+msgstr "Эту рабочую область пока нельзя сделать окружением"
 
 msgid "This workspace has no project to branch from"
 msgstr "В этом рабочем пространстве нет проекта для ответвления"
@@ -22035,6 +22047,9 @@ msgstr "Топ моделей"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "Высший уровень. Больше нечего брать."
+
+msgid "top-level only"
+msgstr "только верхний уровень"
 
 msgid "Top-up amount"
 msgstr "Объём пополнения"
@@ -22431,6 +22446,9 @@ msgstr "Неизвестная рабочая область"
 msgid "Unlimited"
 msgstr "Без ограничений"
 
+msgid "Unlimited members"
+msgstr "Неограниченное число участников"
+
 msgid "Unlink project"
 msgstr "Отвязать проект"
 
@@ -22523,6 +22541,10 @@ msgstr "Далее"
 
 msgid "Up Next"
 msgstr "Далее"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "До {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "Не более {MAX_SAVED_VIEWS} сохранённых видов"
@@ -22675,9 +22697,6 @@ msgstr "Перейти"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Обнови зависимость и почини то, что сломается…"
 
-msgid "Upgrade to {planName}"
-msgstr "Перейти на {planName}"
-
 msgid "Upgrade to Pro"
 msgstr "Перейти на Pro"
 
@@ -22698,6 +22717,9 @@ msgstr "Загрузить файлы"
 
 msgid "Upload image…"
 msgstr "Загрузить изображение…"
+
+msgid "Uploading…"
+msgstr "Загрузка…"
 
 msgid "Uptime"
 msgstr "Время работы"
@@ -23781,6 +23803,9 @@ msgstr "Да. Импортированные worktree остаются на св
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "Да. В планах с облачными рабочими пространствами владельцы могут купить любое количество дополнительных ГБ-часов по цене {packPrice} за ГБ-час в разделе Настройки, Оплата. Купленные ГБ-часы расходуются после месячного пула и не сгорают, а автопополнение может докупить их, когда они заканчиваются."
 
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "Да. Наше DPA действует для каждой организации на платном тарифе Paradev. Paradev уже подписал его, поэтому вам ничего подписывать не нужно. Оно включает стандартные договорные условия ЕС и британское дополнение."
+
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "Да. Paradev прошёл аудит SOC 2 Type II у независимого аудитора, охватывающий работу наших мер безопасности во времени. Запросите отчёт и посмотрите документацию по безопасности на {trustHost}."
 
@@ -23829,9 +23854,6 @@ msgstr "У вас нет прав на это действие."
 
 msgid "You are offline"
 msgstr "Нет подключения"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "У вас <0>тариф {currentPlanLabel}</0>. Если есть вопросы или нужна помощь с тарифом, <1>напишите нам<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Вы вошли как {email}. Эта учётная запись не входит в организацию, к которой относится эта ссылка."
@@ -24078,6 +24100,9 @@ msgstr "Ваша организация устанавливает {plugin} дл
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Ваша организация устанавливает этот плагин для вас. Его можно отключить, но нельзя удалить."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Ваша организация переходит на тариф с ограничением числа участников: {limit}. Чтобы добавить больше, сохраните текущий тариф."
+
 msgid "Your organization reached its environment limit."
 msgstr "Ваша организация достигла лимита окружений."
 
@@ -24092,6 +24117,9 @@ msgstr "Ваш сеанс Paradev в этом браузере истёк. Во�
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Ваш сеанс Paradev в этом браузере истёк. Войдите снова, чтобы продолжить."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Максимум участников в вашем тарифе: {limit}. Чтобы добавить больше, перейдите на Team."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Ваш тариф не включает облачные окружения."

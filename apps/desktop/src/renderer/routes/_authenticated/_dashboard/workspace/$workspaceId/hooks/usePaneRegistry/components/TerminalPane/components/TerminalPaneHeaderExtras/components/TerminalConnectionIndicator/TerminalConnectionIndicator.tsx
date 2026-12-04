@@ -10,6 +10,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@superset/ui/alert-dialog";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { toast } from "@superset/ui/sonner";
@@ -258,7 +259,8 @@ export function TerminalConnectionIndicator({
 			>
 				<div className="flex flex-col gap-3 p-4">
 					<div className="flex items-center gap-2.5">
-						<StatusIcon
+						<SpinningIcon
+							icon={StatusIcon}
 							className={cn(
 								"size-4 shrink-0",
 								accentClass,
@@ -292,7 +294,10 @@ export function TerminalConnectionIndicator({
 							>
 								{reconnecting ? (
 									<>
-										<Loader2 className="animate-spin" />
+										<SpinningIcon
+											icon={Loader2}
+											className="size-4 animate-spin"
+										/>
 										<Trans>Reconnecting…</Trans>
 									</>
 								) : (

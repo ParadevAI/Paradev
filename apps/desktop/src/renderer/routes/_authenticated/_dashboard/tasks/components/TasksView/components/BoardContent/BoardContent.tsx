@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { HiCheckCircle } from "react-icons/hi2";
 import { LuRefreshCw } from "react-icons/lu";
 import { useAutoLoadEmptyPages } from "../../hooks/useAutoLoadEmptyPages";
@@ -70,7 +71,10 @@ export function BoardContent({
 			/>
 			{isFetchingNextTasksPage && (
 				<div className="flex items-center justify-center gap-2 py-2 text-xs text-muted-foreground">
-					<LuRefreshCw className="size-3.5 animate-spin motion-reduce:animate-none" />
+					<SpinningIcon
+						icon={LuRefreshCw}
+						className="size-3.5 animate-spin motion-reduce:animate-none"
+					/>
 					<span>
 						<Trans>Loading more…</Trans>
 					</span>

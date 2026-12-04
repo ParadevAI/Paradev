@@ -10,6 +10,7 @@ export {
 export {
 	type CurrentGolden,
 	currentGolden,
+	currentTemplate,
 	markGoldenDeleted,
 	recordReplacedGolden,
 	restoreGolden,

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { formatImageReport } from "./image";
+import { dockerfile, formatImageReport } from "./image";
 
 const HISTORY = [
 	{ CreatedBy: "USER ubuntu", Size: "0" },
@@ -24,4 +24,15 @@ test("formatImageReport sums the layers and truncates long commands", () => {
 	expect(lines[2]?.endsWith("…")).toBe(true);
 	expect(lines[3]).toBe("   45.6 MB  COPY bundle/ /opt/superset/bundle/abc/");
 	expect(lines[4]).toBe("     512 B  ADD file:a in /");
+});
+
+test("the image's OS base is pinned", () => {
+	const text = dockerfile({ sha256: "a".repeat(64), steps: [] } as never);
+	expect(text).toMatch(/^FROM \S+@sha256:[0-9a-f]{64}\n/);
+	expect(text).toContain("http://snapshot.debian.org/archive/");
+	for (const name of ["docker-ce", "containerd.io"])
+		expect(text).toMatch(new RegExp(` ${name.replace(".", "\\.")}=\\S+`));
+	expect(text).toMatch(
+		/releases\/download\/v[\d.]+\/gh_[\d.]+_linux_amd64\.deb/,
+	);
 });

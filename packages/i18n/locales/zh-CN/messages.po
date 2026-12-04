@@ -586,10 +586,6 @@ msgstr "{0}，{created}"
 msgid "{0} options"
 msgstr "{0}选项"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "每 GB 小时 {0}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0}个项目"
@@ -983,6 +979,9 @@ msgstr "{count, plural, one {要继续 # 个聊天吗？} other {要继续 # 个
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Paradev 关闭时这个聊天还没完成} other {Paradev 关闭时这些聊天还没完成}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, other {最多 # 名成员}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {使用了#个来源} other {使用了#个来源}}"
 
@@ -1161,6 +1160,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}：{statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, other {你的下一个套餐最多允许 # 名成员。}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, other {你的套餐最多允许 # 名成员。}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# 行}}"
 
@@ -1181,6 +1186,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {一次最多 # 台主机}}"
 
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
+
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {正在复制对话（# 条消息）} other {正在复制对话（# 条消息）}}"
 
@@ -1196,12 +1205,6 @@ msgstr "{minutes}分"
 
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} 分 {rest} 秒"
-
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "按月计费每用户每月 {monthlyPrice}，或按年计费 {yearlyPrice}。移动端、自动化、优先支持。"
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "每用户每月 {monthlyPrice}。移动端、自动化、优先支持。"
 
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "你有{myFailedCount}个自动化上次运行失败"
@@ -1417,8 +1420,14 @@ msgstr "剩余 {remaining} 个 token"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤销 # 个文件的更改。} other {已撤销 # 个文件的更改。}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, other {已有 {seatsUsed}/# 名成员}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {# 个席位包含}}"
+
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {#个待处理邀请} other {#个待处理邀请}}"
 
 msgid "{seconds}s"
 msgstr "{seconds} 秒"
@@ -1718,9 +1727,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "由 Union Square Ventures 领投的 1150 万美元种子轮"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1个cookie · 忘记此站点"
@@ -2684,9 +2690,6 @@ msgstr "所有打开的终端会话都会被结束，正在运行的主机服务
 
 msgid "All pages"
 msgstr "所有页面"
-
-msgid "All plans"
-msgstr "全部方案"
 
 msgid "All plugins"
 msgstr "所有插件"
@@ -6046,6 +6049,9 @@ msgstr "无法加载环境。"
 msgid "Could not load image"
 msgstr "无法加载图片"
 
+msgid "Could not load members."
+msgstr "无法加载成员。"
+
 msgid "Could not load plans."
 msgstr "无法加载套餐。"
 
@@ -6474,9 +6480,6 @@ msgstr "无法为{0}连接云端：{1}"
 
 msgid "Couldn't reach the model provider"
 msgstr "无法连接到模型提供商"
-
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "无法连接到此云工作区。它可能仍在唤醒中。请重试。"
 
 msgid "Couldn't reach workspace"
 msgstr "无法连接到工作区"
@@ -7820,6 +7823,9 @@ msgstr "我需要自备编码智能体的订阅吗？"
 msgid "Do nothing"
 msgstr "不执行任何操作"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "你们提供数据处理协议（DPA）吗？"
+
 msgid "Do you proxy my model calls?"
 msgstr "你们会代理我的模型调用吗？"
 
@@ -7873,12 +7879,6 @@ msgstr "完成——预设栏使用的带边框chip样式现在是所有tooltip�
 
 msgid "Done (isShimmering=false)"
 msgstr "完成（isShimmering=false）"
-
-msgid "Downgrade to Free"
-msgstr "降级为免费版"
-
-msgid "Downgrading..."
-msgstr "正在降级..."
 
 msgid "Download"
 msgstr "下载"
@@ -7964,6 +7964,9 @@ msgstr "正在下载..."
 
 msgid "Downloads"
 msgstr "下载"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "草稿"
@@ -8439,8 +8442,8 @@ msgstr "所有目标都在为下一档位发力。按最近 30 天计算。"
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "直到 #{prNumber} 的所有打开的拉取请求会按顺序加入 {base} 的合并队列。轮到它们且检查通过时，GitHub 会合并它们。"
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "每个付费套餐都包含 Paradev Mobile、自动化和优先支持。带云端工作区的套餐为团队提供一个共享的 GB 小时额度池。"
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "每个付费套餐都包含 Paradev Mobile 和自动化。带云端工作区的套餐为团队提供一个共享的 GB 小时额度池。"
 
 msgid "Every publish is a version"
 msgstr "每次发布都是一个版本"
@@ -9860,9 +9863,6 @@ msgstr "已断开 GitHub"
 msgid "GitHub installation not found"
 msgstr "未找到GitHub安装"
 
-msgid "GitHub integration"
-msgstr "GitHub集成"
-
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub 仍在合并。完成后此处会更新。"
 
@@ -10696,6 +10696,9 @@ msgstr "套餐包含"
 
 msgid "Includes the Paradev-specific box variant"
 msgstr "包含Paradev特有的box变体"
+
+msgid "including thread replies"
+msgstr "包括话题回复"
 
 msgid "Incognito Operator"
 msgstr "隐身操作员"
@@ -14258,6 +14261,9 @@ msgstr "当前在线"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "只有 {organizationName} 的管理员可以邀请新成员"
 
+msgid "Only an organization owner can change the plan."
+msgstr "只有组织所有者才能更改方案。"
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "只有组织所有者才能更改方案，请联系所有者升级。"
 
@@ -16614,6 +16620,9 @@ msgstr "阅读更新日志 ↗"
 msgid "Read the docs"
 msgstr "阅读文档"
 
+msgid "Read the DPA"
+msgstr "阅读 DPA"
+
 msgid "Read the guide"
 msgstr "阅读指南"
 
@@ -16810,9 +16819,6 @@ msgstr "隐匿铆工"
 msgid "Redirecting to desktop app..."
 msgstr "正在跳转到桌面应用..."
 
-msgid "Redirecting..."
-msgstr "正在跳转..."
-
 msgid "Redo"
 msgstr "重做"
 
@@ -16893,6 +16899,9 @@ msgstr "重新启动运行中的智能体才能切换。"
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "已启用中继访问，正在连接中继…"
+
+msgid "Release"
+msgstr "发布"
 
 msgid "Release control"
 msgstr "释放控制"
@@ -17326,9 +17335,6 @@ msgstr "仓库URL或路径"
 
 msgid "Request"
 msgstr "请求"
-
-msgid "Request a trial"
-msgstr "申请试用"
 
 msgid "Request Body"
 msgstr "请求体"
@@ -20051,7 +20057,7 @@ msgstr "正在启动工作区"
 msgid "Starting…"
 msgstr "正在启动…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
+#. placeholder {0}: nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))
 msgid "Starts {0}"
 msgstr "{0}开始"
 
@@ -21624,6 +21630,9 @@ msgstr "该路径是一个目录"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "这会为所有有权访问的人永久移除已保存的环境。已从该环境运行的工作区仍然可用。"
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "此套餐最多允许 {limit} 名成员，而你的组织有 {members} 名成员。请移除成员或选择 Team。"
+
 msgid "This port is still in use"
 msgstr "此端口仍在使用中"
 
@@ -21786,6 +21795,9 @@ msgstr "这将取消暂存并还原所有已暂存的更改。已暂存的新文
 
 msgid "This workspace"
 msgstr "此工作区"
+
+msgid "This workspace cannot become an environment yet"
+msgstr "此工作区暂时无法成为环境"
 
 msgid "This workspace has no project to branch from"
 msgstr "此工作区没有可供分叉的项目"
@@ -22035,6 +22047,9 @@ msgstr "模型排行"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "最高等级。没有更多可以达成的了。"
+
+msgid "top-level only"
+msgstr "仅顶层消息"
 
 msgid "Top-up amount"
 msgstr "充值数量"
@@ -22431,6 +22446,9 @@ msgstr "未知工作区"
 msgid "Unlimited"
 msgstr "无限"
 
+msgid "Unlimited members"
+msgstr "成员数量不限"
+
 msgid "Unlink project"
 msgstr "取消关联项目"
 
@@ -22523,6 +22541,10 @@ msgstr "即将运行"
 
 msgid "Up Next"
 msgstr "即将开始"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "最多 {count} 名"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "最多保存 {MAX_SAVED_VIEWS} 个视图"
@@ -22675,9 +22697,6 @@ msgstr "升级"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "升级一个依赖，并修好被它弄坏的地方…"
 
-msgid "Upgrade to {planName}"
-msgstr "升级到 {planName}"
-
 msgid "Upgrade to Pro"
 msgstr "升级到 Pro"
 
@@ -22698,6 +22717,9 @@ msgstr "上传文件"
 
 msgid "Upload image…"
 msgstr "上传图片…"
+
+msgid "Uploading…"
+msgstr "正在上传…"
 
 msgid "Uptime"
 msgstr "运行时间"
@@ -23781,6 +23803,9 @@ msgstr "可以。导入的 worktree 留在原位置，所以两个应用都能�
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "可以。在包含云工作区的方案中，所有者可以在设置的账单中按每 GB 小时 {packPrice} 的价格购买任意数量的额外 GB 小时。购买的 GB 小时在每月额度池之后使用，永不过期，余量不足时自动充值可以继续购买。"
 
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "提供。我们的 DPA 适用于所有使用 Paradev 付费方案的组织。Paradev 已经签署，您无需再签署任何文件。其中包含欧盟标准合同条款和英国附录。"
+
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "是的。Paradev已通过独立审计机构的SOC 2 Type II审计，覆盖我们的安全控制在一段时间内的实际运行情况。可在{trustHost}索取报告并查阅我们的安全文档。"
 
@@ -23829,9 +23854,6 @@ msgstr "你没有执行此操作的权限。"
 
 msgid "You are offline"
 msgstr "你已离线"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "你当前使用的是<0>{currentPlanLabel}方案</0>。如有任何疑问，或希望就方案获得进一步支持，请<1>联系我们<2/></1>。"
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "你当前以 {email} 登录。此账号不是该链接所属组织的成员。"
@@ -24078,6 +24100,9 @@ msgstr "你的组织为你安装了 {plugin}，因此无法卸载。你可以停
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "你的组织为你安装了此插件。你可以停用它，但不能移除。"
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "你的组织即将切换到最多允许 {limit} 名成员的套餐。保留当前套餐即可添加更多成员。"
+
 msgid "Your organization reached its environment limit."
 msgstr "您的组织已达到环境数量上限。"
 
@@ -24092,6 +24117,9 @@ msgstr "此浏览器中的 Paradev 会话已过期。请重新登录以继续前
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "此浏览器中的 Paradev 会话已过期。请重新登录以继续。"
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "你的套餐最多允许 {limit} 名成员。升级到 Team 以添加更多成员。"
 
 msgid "Your plan does not include cloud environments."
 msgstr "你的套餐不包含云端环境。"

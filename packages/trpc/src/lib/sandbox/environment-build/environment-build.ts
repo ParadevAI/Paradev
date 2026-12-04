@@ -26,6 +26,19 @@ export function freshBuildBoxName(buildId: string): string {
 	return `${buildBoxName(buildId)}-fresh`;
 }
 
+/** The template drive's builder, beside the golden's own box. */
+export function templateBoxName(buildId: string): string {
+	return `${buildBoxName(buildId)}-tpl`;
+}
+
+export function buildBoxNames(buildId: string): string[] {
+	return [
+		buildBoxName(buildId),
+		freshBuildBoxName(buildId),
+		templateBoxName(buildId),
+	];
+}
+
 export function buildBoxNameFor(build: {
 	id: string;
 	kind: SelectEnvironmentBuild["kind"];

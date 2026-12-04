@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type { ToolCall } from "@superset/chat/protocol";
 import { ShimmerLabel } from "@superset/ui/ai-elements/shimmer-label";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	Collapsible,
 	CollapsibleContent,
@@ -110,7 +111,8 @@ export function ToolCallRow({ item }: { item: ToolCall }) {
 				/>
 				<div className="pointer-events-none relative z-[1] flex min-w-0 flex-1 items-center gap-1.5">
 					{running ? (
-						<CircleDashed
+						<SpinningIcon
+							icon={CircleDashed}
 							className="size-3.5 shrink-0 animate-spin-slow text-foreground/40 motion-reduce:animate-none"
 							strokeWidth={1.75}
 						/>

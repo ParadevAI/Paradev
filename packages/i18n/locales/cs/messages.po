@@ -586,10 +586,6 @@ msgstr "{0}, {created}"
 msgid "{0} options"
 msgstr "Možnosti {0}"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "{0} za GB-hodinu"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} projektů"
@@ -983,6 +979,9 @@ msgstr "{count, plural, one {Obnovit # chat?} few {Obnovit # chaty?} many {Obnov
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Tento chat nebyl dokončen, když se Paradev zavřel} few {Tyto chaty nebyly dokončeny, když se Paradev zavřel} many {Tyto chaty nebyly dokončeny, když se Paradev zavřel} other {Tyto chaty nebyly dokončeny, když se Paradev zavřel}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, one {Až # člen} few {Až # členové} many {Až # člena} other {Až # členů}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {Použit # zdroj} few {Použity # zdroje} many {Použito # zdroje} other {Použito # zdrojů}}"
 
@@ -1161,6 +1160,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, one {Váš další tarif umožňuje # člena.} few {Váš další tarif umožňuje # členy.} many {Váš další tarif umožňuje # člena.} other {Váš další tarif umožňuje # členů.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, one {Váš tarif umožňuje # člena.} few {Váš tarif umožňuje # členy.} many {Váš tarif umožňuje # člena.} other {Váš tarif umožňuje # členů.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# řádek} few {# řádky} many {# řádku} other {# řádků}}"
 
@@ -1181,6 +1186,10 @@ msgstr "{matchCount, plural, one {{0}} few {{1}} many {{1}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Najednou nejvýše # host} few {Najednou nejvýše # hosty} other {Najednou nejvýše # hostů}}"
 
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
+
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Kopírování konverzace (# zpráva)} few {Kopírování konverzace (# zprávy)} many {Kopírování konverzace (# zprávy)} other {Kopírování konverzace (# zpráv)}}"
 
@@ -1196,12 +1205,6 @@ msgstr "{minutes} m"
 
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} m {rest} s"
-
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "{monthlyPrice} za uživatele/měs. při měsíční fakturaci, nebo {yearlyPrice} při roční fakturaci. Mobilní aplikace, automatizace, prioritní podpora."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "{monthlyPrice} za uživatele/měs. Mobilní aplikace, automatizace, prioritní podpora."
 
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Vaše automatizace s neúspěšným posledním během: {myFailedCount}"
@@ -1417,8 +1420,14 @@ msgstr "Zbývající tokeny: {remaining}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Změny v # souboru byly vráceny.} few {Změny v # souborech byly vráceny.} many {Změny v # souboru byly vráceny.} other {Změny v # souborech byly vráceny.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, one {{seatsUsed} z # člena} few {{seatsUsed} z # členů} many {{seatsUsed} z # člena} other {{seatsUsed} z # členů}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Zahrnuto s # místem} few {Zahrnuto se # místy} many {Zahrnuto s # místa} other {Zahrnuto s # místy}}"
+
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# čekající pozvánka} few {# čekající pozvánky} many {# čekající pozvánky} other {# čekajících pozvánek}}"
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
@@ -1718,9 +1727,6 @@ msgstr "0 $"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Seed kolo 11,5 mil. USD pod vedením Union Square Ventures"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · zapomenout tento web"
@@ -2684,9 +2690,6 @@ msgstr "Všechny otevřené relace terminálu budou ukončeny a všechny běží
 
 msgid "All pages"
 msgstr "Všechny stránky"
-
-msgid "All plans"
-msgstr "Všechny tarify"
 
 msgid "All plugins"
 msgstr "Všechny pluginy"
@@ -6046,6 +6049,9 @@ msgstr "Nepodařilo se načíst prostředí."
 msgid "Could not load image"
 msgstr "Obrázek se nepodařilo načíst"
 
+msgid "Could not load members."
+msgstr "Členy se nepodařilo načíst."
+
 msgid "Could not load plans."
 msgstr "Plány se nepodařilo načíst."
 
@@ -6474,9 +6480,6 @@ msgstr "Nepodařilo se spojit s cloudem pro {0}: {1}"
 
 msgid "Couldn't reach the model provider"
 msgstr "Nepodařilo se spojit s poskytovatelem modelu"
-
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Nepodařilo se spojit s tímto cloudovým workspace. Možná se ještě probouzí. Zkuste to znovu."
 
 msgid "Couldn't reach workspace"
 msgstr "Nepodařilo se spojit s pracovním prostorem"
@@ -7820,6 +7823,9 @@ msgstr "Potřebuji vlastní předplatné kódovacích agentů?"
 msgid "Do nothing"
 msgstr "Nedělat nic"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "Nabízíte smlouvu o zpracování osobních údajů (DPA)?"
+
 msgid "Do you proxy my model calls?"
 msgstr "Posíláte moje volání modelů přes proxy?"
 
@@ -7873,12 +7879,6 @@ msgstr "Hotovo — orámovaný styl čipu z lišty přednastavení je teď vých
 
 msgid "Done (isShimmering=false)"
 msgstr "Hotovo (isShimmering=false)"
-
-msgid "Downgrade to Free"
-msgstr "Přejít na Free"
-
-msgid "Downgrading..."
-msgstr "Přecházím níž..."
 
 msgid "Download"
 msgstr "Stáhnout"
@@ -7964,6 +7964,9 @@ msgstr "Stahuji..."
 
 msgid "Downloads"
 msgstr "Stahování"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "Koncept"
@@ -8439,8 +8442,8 @@ msgstr "Všechny cíle táhnou k dalšímu stupni. Měřeno za posledních 30 dn
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Všechny otevřené pull requesty až po #{prNumber} se v pořadí zařadí do fronty slučování pro {base}. GitHub je sloučí, až přijdou na řadu a projdou kontrolami."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Každý placený plán zahrnuje Paradev Mobile, automatizace a prioritní podporu. Plány s cloudovými pracovními prostory dávají týmu jeden sdílený fond GB-hodin."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "Každý placený plán zahrnuje Paradev Mobile a automatizace. Plány s cloudovými pracovními prostory dávají týmu jeden sdílený fond GB-hodin."
 
 msgid "Every publish is a version"
 msgstr "Každé zveřejnění je verze"
@@ -9860,9 +9863,6 @@ msgstr "GitHub odpojen"
 msgid "GitHub installation not found"
 msgstr "Instalace GitHubu nenalezena"
 
-msgid "GitHub integration"
-msgstr "Integrace s GitHubem"
-
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub stále slučuje. Po dokončení se to aktualizuje."
 
@@ -10696,6 +10696,9 @@ msgstr "Zahrnuto v plánu"
 
 msgid "Includes the Paradev-specific box variant"
 msgstr "Obsahuje variantu box specifickou pro Paradev"
+
+msgid "including thread replies"
+msgstr "včetně odpovědí ve vláknech"
 
 msgid "Incognito Operator"
 msgstr "Operátor v utajení"
@@ -14258,6 +14261,9 @@ msgstr "Právě online"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Nové lidi mohou zvát jen správci {organizationName}"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Tarif může změnit jen vlastník organizace."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Tarif může změnit jen vlastník organizace. Požádejte ho o přechod na Pro."
 
@@ -16614,6 +16620,9 @@ msgstr "Přečíst changelog ↗"
 msgid "Read the docs"
 msgstr "Přečtěte si dokumentaci"
 
+msgid "Read the DPA"
+msgstr "Přečíst DPA"
+
 msgid "Read the guide"
 msgstr "Přečíst průvodce"
 
@@ -16810,9 +16819,6 @@ msgstr "Utajený nýtař"
 msgid "Redirecting to desktop app..."
 msgstr "Přesměrování do desktopové aplikace..."
 
-msgid "Redirecting..."
-msgstr "Přesměrovávám..."
-
 msgid "Redo"
 msgstr "Znovu"
 
@@ -16893,6 +16899,9 @@ msgstr "Běžící agenty přepnete jejich novým spuštěním."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Přístup přes relay povolen, připojuji se k relay…"
+
+msgid "Release"
+msgstr "Vydání"
 
 msgid "Release control"
 msgstr "Uvolnit ovládání"
@@ -17326,9 +17335,6 @@ msgstr "URL nebo cesta repozitáře"
 
 msgid "Request"
 msgstr "Vyžádat"
-
-msgid "Request a trial"
-msgstr "Požádat o zkušební verzi"
 
 msgid "Request Body"
 msgstr "Tělo požadavku"
@@ -20051,7 +20057,7 @@ msgstr "Spouštím pracovní prostor"
 msgid "Starting…"
 msgstr "Spouštím…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
+#. placeholder {0}: nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))
 msgid "Starts {0}"
 msgstr "Začíná {0}"
 
@@ -21624,6 +21630,9 @@ msgstr "Tato cesta je adresář"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "Uložené prostředí se trvale odebere pro všechny, kdo k němu mají přístup. Pracovní prostory, které z něj už běží, zůstanou dostupné."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Maximální počet členů v tomto tarifu: {limit}. Počet členů vaší organizace: {members}. Odeberte členy nebo zvolte Team."
+
 msgid "This port is still in use"
 msgstr "Tento port se stále používá"
 
@@ -21786,6 +21795,9 @@ msgstr "Tímto zrušíte přípravu a vrátíte všechny připravené změny. P�
 
 msgid "This workspace"
 msgstr "Tento pracovní prostor"
+
+msgid "This workspace cannot become an environment yet"
+msgstr "Tento pracovní prostor zatím nemůže být prostředím"
 
 msgid "This workspace has no project to branch from"
 msgstr "Tento pracovní prostor nemá projekt, ze kterého by šlo větvit"
@@ -22035,6 +22047,9 @@ msgstr "Nejlepší modely"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "Nejvyšší úroveň. Není už co pokořit."
+
+msgid "top-level only"
+msgstr "jen hlavní zprávy"
 
 msgid "Top-up amount"
 msgstr "Množství dobití"
@@ -22431,6 +22446,9 @@ msgstr "Neznámý pracovní prostor"
 msgid "Unlimited"
 msgstr "Neomezeně"
 
+msgid "Unlimited members"
+msgstr "Neomezený počet členů"
+
 msgid "Unlink project"
 msgstr "Zrušit propojení projektu"
 
@@ -22523,6 +22541,10 @@ msgstr "Další na řadě"
 
 msgid "Up Next"
 msgstr "Další na řadě"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "Až {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "Nejvýše {MAX_SAVED_VIEWS} uložených pohledů"
@@ -22675,9 +22697,6 @@ msgstr "Přejít výš"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Aktualizuj závislost a oprav, co se rozbije…"
 
-msgid "Upgrade to {planName}"
-msgstr "Přejít na {planName}"
-
 msgid "Upgrade to Pro"
 msgstr "Přejít na Pro"
 
@@ -22698,6 +22717,9 @@ msgstr "Nahrát soubory"
 
 msgid "Upload image…"
 msgstr "Nahrát obrázek…"
+
+msgid "Uploading…"
+msgstr "Nahrávání…"
 
 msgid "Uptime"
 msgstr "Doba běhu"
@@ -23781,6 +23803,9 @@ msgstr "Ano. Importované worktree zůstávají tam, kde jsou, takže je mohou o
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "Ano. U plánů s cloudovými pracovními prostory mohou vlastníci v Nastavení, Fakturace koupit libovolné množství dalších GB-hodin za {packPrice} za GB-hodinu. Koupené GB-hodiny se čerpají po měsíčním fondu a nikdy nevyprší, a automatické dobití může koupit další, když docházejí."
 
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "Ano. Naše DPA platí pro každou organizaci s placeným tarifem Paradev. Paradev ji už podepsal, takže nemusíte nic podepisovat. Obsahuje standardní smluvní doložky EU a dodatek pro Spojené království."
+
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "Ano. Paradev prošel auditem SOC 2 Type II u nezávislého auditora, který pokrývá naše bezpečnostní kontroly v provozu v čase. Vyžádejte si zprávu a projděte si dokumentaci k bezpečnosti na {trustHost}."
 
@@ -23829,9 +23854,6 @@ msgstr "K této akci nemáte oprávnění."
 
 msgid "You are offline"
 msgstr "Jste offline"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "Máte <0>tarif {currentPlanLabel}</0>. Pokud máte dotazy nebo potřebujete s tarifem pomoct, <1>ozvěte se nám<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Jste přihlášeni jako {email}. Tento účet není členem organizace, pro kterou je tento odkaz."
@@ -24078,6 +24100,9 @@ msgstr "Vaše organizace pro vás instaluje {plugin}, proto jej nelze odinstalov
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Vaše organizace pro vás instaluje tento plugin. Můžete jej zakázat, ale ne odebrat."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Vaše organizace přechází na tarif s maximálním počtem členů {limit}. Chcete-li přidat další, ponechte si současný tarif."
+
 msgid "Your organization reached its environment limit."
 msgstr "Vaše organizace dosáhla limitu prostředí."
 
@@ -24092,6 +24117,9 @@ msgstr "Vaše relace Paradev v tomto prohlížeči vypršela. Přihlaste se znov
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Vaše relace Paradev v tomto prohlížeči vypršela. Pro pokračování se přihlaste znovu."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Maximální počet členů ve vašem tarifu: {limit}. Pro přidání dalších přejděte na Team."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Váš plán nezahrnuje cloudová prostředí."

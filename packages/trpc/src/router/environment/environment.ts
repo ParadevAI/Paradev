@@ -310,6 +310,13 @@ async function loadPromotable(
 			i18nKey: "serverError.environment.workspaceNotReady",
 		});
 	}
+	if (workspace.workspaceDrive) {
+		throw userError({
+			code: "PRECONDITION_FAILED",
+			message: "This workspace cannot become an environment yet",
+			i18nKey: "serverError.environment.workspaceOnDrive",
+		});
+	}
 	const source = await db.query.environments.findFirst({
 		where: eq(environments.id, workspace.environmentId),
 	});
@@ -774,17 +781,18 @@ export const environmentRouter = {
 					return saved;
 				})
 				.catch(async (error: unknown) => {
-					await deleteSandbox(goldenName).catch((cleanup: unknown) =>
-						console.error(
-							`[environment/promote] could not delete unused golden ${goldenName}`,
-							cleanup,
-						),
+					await deleteSandbox(goldenName, { madeByCaller: true }).catch(
+						(cleanup: unknown) =>
+							console.error(
+								`[environment/promote] could not delete unused golden ${goldenName}`,
+								cleanup,
+							),
 					);
 					await restart();
 					throw error;
 				});
 			if (target) {
-				await pruneGoldens(row, `promote ${row.id}`).catch((error: unknown) =>
+				await pruneGoldens(row).catch((error: unknown) =>
 					console.error(
 						`[environment/promote] ${row.id} saved; could not prune its old goldens`,
 						error,

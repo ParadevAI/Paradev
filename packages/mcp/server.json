@@ -1,6 +1,6 @@
 {
 	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-	"name": "io.github.superset-sh/superset",
+	"name": "io.github.ParadevAI/paradev",
 	"title": "Paradev",
 	"description": "Run parallel coding agents: Git-worktree workspaces, agent sessions, automations, tasks.",
 	"repository": {
@@ -13,7 +13,7 @@
 	"remotes": [
 		{
 			"type": "streamable-http",
-			"url": "https://api.superset.sh/mcp"
+			"url": "https://api.paradev.com/mcp"
 		}
 	]
 }

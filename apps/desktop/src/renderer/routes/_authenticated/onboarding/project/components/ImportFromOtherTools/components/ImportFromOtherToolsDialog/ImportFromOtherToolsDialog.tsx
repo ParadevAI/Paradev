@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Checkbox } from "@superset/ui/checkbox";
 import {
@@ -215,7 +216,10 @@ export function ImportFromOtherToolsDialog({
 																	<LuCircle className="size-3.5 text-muted-foreground/50" />
 																)}
 																{item.state === "importing" && (
-																	<LuLoaderCircle className="size-4 animate-spin text-muted-foreground" />
+																	<SpinningIcon
+																		icon={LuLoaderCircle}
+																		className="size-4 animate-spin text-muted-foreground"
+																	/>
 																)}
 																{item.state === "done" && (
 																	<LuCircleCheck className="size-4 text-emerald-500" />

@@ -80,8 +80,8 @@ name. Those tools exist only where the plugin's MCP server was written into this
 config, which installing through the CLI does not do, and which today happens for Claude Code
 and Codex only. On every other agent the tool list will not have them.
 
-That is this skill's job. When the tools a plugin's skill assumes are missing, do not stop and
-do not tell the user the integration is unavailable. The same operations sit on the connected
+That is this skill's job. When the tools a plugin's skill assumes are missing, do not stop: the
+integration is still available. The same operations sit on the connected
 account, one command away:
 
 ```bash

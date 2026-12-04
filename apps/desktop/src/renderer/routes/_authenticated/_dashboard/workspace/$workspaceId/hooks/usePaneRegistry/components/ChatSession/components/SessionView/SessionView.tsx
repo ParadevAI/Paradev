@@ -21,6 +21,8 @@ import { notRunningSessionId } from "@superset/chat/protocol";
 import {
 	useApprovals,
 	useChatSession,
+	usePendingPrompts,
+	useStoredHistory,
 	useTimeline,
 } from "@superset/chat/react";
 import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
@@ -63,6 +65,7 @@ import {
 	type ComposerHandle,
 	prependToDraft,
 } from "../Composer";
+import { EnvironmentSetupNotice } from "../EnvironmentSetupNotice";
 import { SessionHeader } from "../SessionHeader";
 import { SetupSessionHeader } from "../SetupSessionHeader";
 import { SubagentView } from "../SubagentView";
@@ -90,9 +93,7 @@ import { useFailureRecovery } from "./hooks/useFailureRecovery";
 import { useLaunchPromptDelivered } from "./hooks/useLaunchPromptDelivered";
 import { useMainSend } from "./hooks/useMainSend";
 import { useMoveToBackground } from "./hooks/useMoveToBackground";
-import { usePendingPrompts } from "./hooks/usePendingPrompts";
 import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
-import { useStoredHistory } from "./hooks/useStoredHistory";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
 import { contentDraft } from "./utils/contentDraft";
@@ -374,6 +375,10 @@ export function SessionView({
 	);
 
 	const focusComposer = useCallback(() => composerRef.current?.focus(), []);
+	const insertSetupPrompt = useCallback(
+		(prompt: string) => composerRef.current?.insertPrompt(prompt),
+		[],
+	);
 	const quoteInComposer = useCallback(
 		(text: string) => composerRef.current?.addQuote(text),
 		[],
@@ -394,17 +399,22 @@ export function SessionView({
 	timelineRef.current = timeline;
 	const snapshotRef = useRef(session.snapshot);
 	snapshotRef.current = session.snapshot;
+	const onForkRef = useRef(onFork);
+	onForkRef.current = onFork;
+	const agentLabelRef = useRef(agentLabel);
+	agentLabelRef.current = agentLabel;
+	// Every transcript row receives this, so a new identity re-renders them all.
 	const forkWithTranscript = useCallback(
 		(target: ChatForkTarget) =>
-			onFork?.(
+			onForkRef.current?.(
 				target,
 				buildChatHandoffTranscript(
 					timelineRef.current,
 					snapshotRef.current,
-					agentLabel ?? "Agent",
+					agentLabelRef.current ?? "Agent",
 				),
 			),
-		[onFork, agentLabel],
+		[],
 	);
 	const agentSwitcher = useMemo<AgentSwitcher | undefined>(
 		() =>
@@ -864,6 +874,12 @@ export function SessionView({
 						runningTurnId={runningTurnId}
 						sessionId={client.sessionId}
 						terminalId={terminalId}
+					/>
+				)}
+				{subagent.target === undefined && (
+					<EnvironmentSetupNotice
+						workspaceId={workspaceId}
+						onSetUp={insertSetupPrompt}
 					/>
 				)}
 				<WorkDrawer

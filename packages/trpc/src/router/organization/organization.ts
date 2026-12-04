@@ -1,3 +1,4 @@
+import { withOrganizationMembersLock } from "@superset/auth/organization-members-lock";
 import { auth } from "@superset/auth/server";
 import { syncCustomerName } from "@superset/auth/stripe";
 import { db } from "@superset/db/client";
@@ -561,14 +562,16 @@ export const organizationRouter = {
 		.mutation(async ({ ctx, input }) => {
 			await verifyOrgAdmin(ctx.session.user.id, input.organizationId);
 			return withAuthUserErrors(
-				ctx.auth.api.addMember({
-					body: {
-						organizationId: input.organizationId,
-						userId: input.userId,
-						role: "member",
-					},
-					headers: ctx.headers,
-				}),
+				withOrganizationMembersLock(input.organizationId, () =>
+					ctx.auth.api.addMember({
+						body: {
+							organizationId: input.organizationId,
+							userId: input.userId,
+							role: "member",
+						},
+						headers: ctx.headers,
+					}),
+				),
 			);
 		}),
 

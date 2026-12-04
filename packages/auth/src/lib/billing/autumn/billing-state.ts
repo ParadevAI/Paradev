@@ -1,5 +1,6 @@
 import {
 	type MachineSize,
+	memberCapOf,
 	PLAN_METADATA,
 	type PlanTier,
 } from "@superset/shared/billing";
@@ -45,6 +46,10 @@ export interface OrganizationBilling {
 	planTier: string;
 	gatedMachineSizes: MachineSize[];
 	environmentLimit: EnvironmentLimit;
+	/** Members the current plan allows; null for no cap. */
+	seatLimit: number | null;
+	/** Members the plan the organization is switching to allows; null for none or no cap. */
+	scheduledSeatLimit: number | null;
 }
 
 type AutumnCustomer = Awaited<ReturnType<typeof getAutumnCustomer>>;
@@ -86,7 +91,7 @@ export function billingFromCustomer(
 		| "balances"
 		| "billingControls"
 		| "licenses"
-	>,
+	> & { metadata?: Record<string, unknown> | null },
 	now: number,
 	seatInterval: string | null = null,
 ): OrganizationBilling {
@@ -166,5 +171,12 @@ export function billingFromCustomer(
 		environmentLimit:
 			environmentLimitFromBalances(customer.balances) ??
 			(tier === "free" ? 0 : null),
+		seatLimit: paid
+			? memberCapOf(paid.plan?.metadata, customer.metadata)
+			: null,
+		scheduledSeatLimit:
+			next && next.planId !== paidPlanId
+				? memberCapOf(next.plan?.metadata, customer.metadata)
+				: null,
 	};
 }

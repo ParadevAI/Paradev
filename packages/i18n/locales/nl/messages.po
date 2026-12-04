@@ -586,10 +586,6 @@ msgstr "{0} op {created}"
 msgid "{0} options"
 msgstr "Opties voor {0}"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "{0} per GB-uur"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} projecten"
@@ -983,6 +979,9 @@ msgstr "{count, plural, one {# chat hervatten?} other {# chats hervatten?}}"
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Deze chat was nog niet klaar toen Paradev werd gesloten} other {Deze chats waren nog niet klaar toen Paradev werd gesloten}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, one {Tot # lid} other {Tot # leden}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {# bron gebruikt} other {# bronnen gebruikt}}"
 
@@ -1161,6 +1160,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, one {Je volgende abonnement staat # lid toe.} other {Je volgende abonnement staat # leden toe.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, one {Je abonnement staat # lid toe.} other {Je abonnement staat # leden toe.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# regel} other {# regels}}"
 
@@ -1181,6 +1186,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Maximaal # host tegelijk} other {Maximaal # hosts tegelijk}}"
 
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
+
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Gesprek kopiëren (# bericht)} other {Gesprek kopiëren (# berichten)}}"
 
@@ -1196,12 +1205,6 @@ msgstr "{minutes}m"
 
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} min {rest} s"
-
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "{monthlyPrice} per gebruiker/maand bij maandelijkse facturering, of {yearlyPrice} bij jaarlijkse facturering. Mobiel, automatiseringen, prioriteitsondersteuning."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "{monthlyPrice} per gebruiker/maand. Mobiel, automatiseringen, prioriteitsondersteuning."
 
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Bij {myFailedCount} van je automatiseringen is de laatste run mislukt"
@@ -1417,8 +1420,14 @@ msgstr "Nog {remaining} tokens over"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Wijzigingen in # bestand ongedaan gemaakt.} other {Wijzigingen in # bestanden ongedaan gemaakt.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, one {{seatsUsed} van # lid} other {{seatsUsed} van # leden}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Inbegrepen bij # plek} other {Inbegrepen bij # plekken}}"
+
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# openstaande uitnodiging} other {# openstaande uitnodigingen}}"
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
@@ -1718,9 +1727,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Seedronde van $ 11,5 mln onder leiding van Union Square Ventures"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · deze site vergeten"
@@ -2684,9 +2690,6 @@ msgstr "Alle open terminalsessies worden beëindigd en draaiende hostservices wo
 
 msgid "All pages"
 msgstr "Alle pagina's"
-
-msgid "All plans"
-msgstr "Alle plannen"
 
 msgid "All plugins"
 msgstr "Alle plugins"
@@ -6046,6 +6049,9 @@ msgstr "Kon omgevingen niet laden."
 msgid "Could not load image"
 msgstr "Afbeelding kon niet worden geladen"
 
+msgid "Could not load members."
+msgstr "Leden konden niet worden geladen."
+
 msgid "Could not load plans."
 msgstr "Abonnementen konden niet worden geladen."
 
@@ -6474,9 +6480,6 @@ msgstr "Kan de cloud niet bereiken voor {0}: {1}"
 
 msgid "Couldn't reach the model provider"
 msgstr "Kon de modelprovider niet bereiken"
-
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Kan deze cloudwerkruimte niet bereiken. Mogelijk wordt deze nog gewekt. Probeer het opnieuw."
 
 msgid "Couldn't reach workspace"
 msgstr "Kan werkruimte niet bereiken"
@@ -7820,6 +7823,9 @@ msgstr "Heb ik eigen abonnementen op coding agents nodig?"
 msgid "Do nothing"
 msgstr "Niets doen"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "Bieden jullie een verwerkersovereenkomst (DPA) aan?"
+
 msgid "Do you proxy my model calls?"
 msgstr "Lopen mijn modelaanroepen via jullie proxy?"
 
@@ -7873,12 +7879,6 @@ msgstr "Klaar — de omkaderde chipstijl van de presetsbalk is nu de standaard v
 
 msgid "Done (isShimmering=false)"
 msgstr "Klaar (isShimmering=false)"
-
-msgid "Downgrade to Free"
-msgstr "Downgraden naar Free"
-
-msgid "Downgrading..."
-msgstr "Downgraden..."
 
 msgid "Download"
 msgstr "Download"
@@ -7964,6 +7964,9 @@ msgstr "Downloaden..."
 
 msgid "Downloads"
 msgstr "Downloads"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "Draft"
@@ -8439,8 +8442,8 @@ msgstr "Alle doelen dragen bij aan de volgende trede. Gemeten over de laatste 30
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Elke open pull request tot en met #{prNumber} komt op volgorde in de mergewachtrij voor {base}. GitHub merget ze als ze aan de beurt zijn en hun checks slagen."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Elk betaald abonnement bevat Paradev Mobile, automatiseringen en prioriteitsondersteuning. Abonnementen met cloudwerkruimtes geven je team één gedeelde pool GB-uren."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "Elk betaald abonnement bevat Paradev Mobile en automatiseringen. Abonnementen met cloudwerkruimtes geven je team één gedeelde pool GB-uren."
 
 msgid "Every publish is a version"
 msgstr "Elke publicatie is een versie"
@@ -9860,9 +9863,6 @@ msgstr "GitHub ontkoppeld"
 msgid "GitHub installation not found"
 msgstr "GitHub-installatie niet gevonden"
 
-msgid "GitHub integration"
-msgstr "GitHub-integratie"
-
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub is nog aan het mergen. Dit wordt bijgewerkt zodra het klaar is."
 
@@ -10696,6 +10696,9 @@ msgstr "Inbegrepen in het abonnement"
 
 msgid "Includes the Paradev-specific box variant"
 msgstr "Inclusief de Paradev-specifieke box-variant"
+
+msgid "including thread replies"
+msgstr "inclusief antwoorden in threads"
 
 msgid "Incognito Operator"
 msgstr "Incognito Operator"
@@ -14258,6 +14261,9 @@ msgstr "Nu online"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Alleen beheerders van {organizationName} kunnen nieuwe personen uitnodigen"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Alleen een eigenaar van de organisatie kan het plan wijzigen."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Alleen een eigenaar van de organisatie kan het plan wijzigen. Vraag de jouwe om te upgraden."
 
@@ -16614,6 +16620,9 @@ msgstr "Lees de changelog ↗"
 msgid "Read the docs"
 msgstr "Lees de documentatie"
 
+msgid "Read the DPA"
+msgstr "Lees de DPA"
+
 msgid "Read the guide"
 msgstr "Lees de gids"
 
@@ -16810,9 +16819,6 @@ msgstr "Gecensureerde Klinker"
 msgid "Redirecting to desktop app..."
 msgstr "Doorsturen naar de desktop-app..."
 
-msgid "Redirecting..."
-msgstr "Doorsturen..."
-
 msgid "Redo"
 msgstr "Opnieuw"
 
@@ -16893,6 +16899,9 @@ msgstr "Herstart draaiende agents om ze te wisselen."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Relaytoegang ingeschakeld, verbinden met de relay…"
+
+msgid "Release"
+msgstr "Release"
 
 msgid "Release control"
 msgstr "Besturing loslaten"
@@ -17326,9 +17335,6 @@ msgstr "Repository-URL of pad"
 
 msgid "Request"
 msgstr "Aanvragen"
-
-msgid "Request a trial"
-msgstr "Proefperiode aanvragen"
 
 msgid "Request Body"
 msgstr "Request body"
@@ -20051,7 +20057,7 @@ msgstr "Werkruimte starten"
 msgid "Starting…"
 msgstr "Starten…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
+#. placeholder {0}: nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))
 msgid "Starts {0}"
 msgstr "Start {0}"
 
@@ -21624,6 +21630,9 @@ msgstr "Dit pad is een map"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "De opgeslagen omgeving wordt definitief verwijderd voor iedereen met toegang. Werkruimten die er al vanaf draaien, blijven beschikbaar."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Dit abonnement staat maximaal {limit} leden toe en je organisatie heeft er {members}. Verwijder leden of kies Team."
+
 msgid "This port is still in use"
 msgstr "Deze poort is nog in gebruik"
 
@@ -21786,6 +21795,9 @@ msgstr "Hiermee worden alle gestagede wijzigingen ge-unstaged en teruggedraaid. 
 
 msgid "This workspace"
 msgstr "Deze werkruimte"
+
+msgid "This workspace cannot become an environment yet"
+msgstr "Deze werkruimte kan nog geen omgeving worden"
 
 msgid "This workspace has no project to branch from"
 msgstr "Deze workspace heeft geen project om vanaf af te splitsen"
@@ -22035,6 +22047,9 @@ msgstr "Topmodellen"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "Hoogste niveau. Er valt niets meer te halen."
+
+msgid "top-level only"
+msgstr "alleen hoofdniveau"
 
 msgid "Top-up amount"
 msgstr "Bijkoopaantal"
@@ -22431,6 +22446,9 @@ msgstr "Onbekende werkruimte"
 msgid "Unlimited"
 msgstr "Onbeperkt"
 
+msgid "Unlimited members"
+msgstr "Onbeperkt aantal leden"
+
 msgid "Unlink project"
 msgstr "Project ontkoppelen"
 
@@ -22523,6 +22541,10 @@ msgstr "Straks aan de beurt"
 
 msgid "Up Next"
 msgstr "Hierna"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "Tot {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "Maximaal {MAX_SAVED_VIEWS} opgeslagen weergaven"
@@ -22675,9 +22697,6 @@ msgstr "Upgraden"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Werk een dependency bij en fix wat er stukgaat…"
 
-msgid "Upgrade to {planName}"
-msgstr "Upgraden naar {planName}"
-
 msgid "Upgrade to Pro"
 msgstr "Upgraden naar Pro"
 
@@ -22698,6 +22717,9 @@ msgstr "Bestanden uploaden"
 
 msgid "Upload image…"
 msgstr "Afbeelding uploaden…"
+
+msgid "Uploading…"
+msgstr "Bezig met uploaden…"
 
 msgid "Uptime"
 msgstr "Uptime"
@@ -23781,6 +23803,9 @@ msgstr "Ja. Geïmporteerde worktrees blijven waar ze zijn, dus beide apps kunnen
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "Ja. Bij abonnementen met cloudwerkruimtes kunnen eigenaren in Instellingen, Facturering elk gewenst aantal extra GB-uren kopen voor {packPrice} per GB-uur. Gekochte GB-uren worden na de maandelijkse pool gebruikt en verlopen nooit, en automatisch bijkopen kan meer kopen wanneer ze opraken."
 
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "Ja. Onze DPA geldt voor elke organisatie met een betaald Paradev-abonnement. Paradev heeft de DPA al ondertekend, dus je hoeft niets te ondertekenen. De DPA bevat de standaardcontractbepalingen van de EU en het Britse addendum."
+
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "Ja. Paradev heeft een SOC 2 Type II-audit door een onafhankelijke auditor afgerond, over de werking van onze securitycontroles in de tijd. Vraag het rapport aan en bekijk onze securitydocumentatie op {trustHost}."
 
@@ -23829,9 +23854,6 @@ msgstr "Je bent niet bevoegd om deze actie uit te voeren."
 
 msgid "You are offline"
 msgstr "Je bent offline"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "Je zit op het <0>{currentPlanLabel}-plan</0>. Heb je vragen of wil je meer hulp bij je plan, <1>neem dan contact op<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Je bent aangemeld als {email}. Dit account is geen lid van de organisatie van deze link."
@@ -24078,6 +24100,9 @@ msgstr "Je organisatie installeert {plugin} voor je, dus het kan niet worden ver
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Je organisatie installeert deze plugin voor je. Je kunt hem uitschakelen, maar niet verwijderen."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Je organisatie stapt over op een abonnement met maximaal {limit} leden. Behoud je huidige abonnement om meer toe te voegen."
+
 msgid "Your organization reached its environment limit."
 msgstr "Je organisatie heeft de limiet voor omgevingen bereikt."
 
@@ -24092,6 +24117,9 @@ msgstr "Je Paradev-sessie in deze browser is verlopen. Meld je opnieuw aan om do
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Je Paradev-sessie in deze browser is verlopen. Meld je opnieuw aan om door te gaan."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Je abonnement staat maximaal {limit} leden toe. Upgrade naar Team om meer toe te voegen."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Je abonnement bevat geen cloudomgevingen."

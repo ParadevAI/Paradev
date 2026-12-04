@@ -31,7 +31,7 @@ export function QuestionForm({
 	approval: ApprovalRequest;
 	form: NonNullable<ApprovalRequest["form"]>;
 	asker?: string | undefined;
-	onRespond: (approvalId: string, decision: Decision) => Promise<void>;
+	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 }) {
 	const { t } = useLingui();
 	const pages = useMemo(() => questionPages(form.fields), [form.fields]);
@@ -46,6 +46,7 @@ export function QuestionForm({
 	const several = pages.length > 1;
 
 	const respond = (decision: Decision) => {
+		if (!onRespond) return;
 		setSending(true);
 		void onRespond(approval.id, decision).finally(() => setSending(false));
 	};
@@ -156,7 +157,7 @@ export function QuestionForm({
 			{page ? (
 				<QuestionPage
 					choices={choicesFor(page.field)}
-					disabled={sending}
+					disabled={sending || !onRespond}
 					key={page.field.id}
 					onEnter={next}
 					onPick={pick}
@@ -172,49 +173,51 @@ export function QuestionForm({
 					{form.message}
 				</Text>
 			)}
-			<View className="flex-row items-center gap-2 border-t border-white/10 pt-3">
-				<Pressable
-					accessibilityRole="button"
-					className={cn(
-						"rounded-md px-3 py-1.5 active:opacity-70",
-						sending && "opacity-50",
-					)}
-					disabled={sending}
-					onPress={() => respond({ type: "decline" })}
-				>
-					<Text className="text-muted-foreground text-[13px] font-medium">
-						<Trans>Skip</Trans>
-					</Text>
-				</Pressable>
-				<View className="ml-auto flex-row items-center gap-2">
-					{index > 0 ? (
-						<Pressable
-							accessibilityRole="button"
-							className="rounded-md bg-white/10 px-3 py-1.5 active:opacity-70"
-							disabled={sending}
-							onPress={() => setPageIndex(index - 1)}
-						>
-							<Text className="text-foreground text-[13px] font-medium">
-								<Trans>Back</Trans>
-							</Text>
-						</Pressable>
-					) : null}
+			{onRespond ? (
+				<View className="flex-row items-center gap-2 border-t border-white/10 pt-3">
 					<Pressable
 						accessibilityRole="button"
-						accessibilityState={{ disabled: sending || (last && blocked) }}
 						className={cn(
-							"rounded-md bg-white px-3 py-1.5 active:opacity-70",
-							(sending || (last && blocked)) && "opacity-50",
+							"rounded-md px-3 py-1.5 active:opacity-70",
+							sending && "opacity-50",
 						)}
-						disabled={sending || (last && blocked)}
-						onPress={next}
+						disabled={sending}
+						onPress={() => respond({ type: "decline" })}
 					>
-						<Text className="text-[13px] font-medium text-black">
-							{last ? <Trans>Submit</Trans> : <Trans>Next</Trans>}
+						<Text className="text-muted-foreground text-[13px] font-medium">
+							<Trans>Skip</Trans>
 						</Text>
 					</Pressable>
+					<View className="ml-auto flex-row items-center gap-2">
+						{index > 0 ? (
+							<Pressable
+								accessibilityRole="button"
+								className="rounded-md bg-white/10 px-3 py-1.5 active:opacity-70"
+								disabled={sending}
+								onPress={() => setPageIndex(index - 1)}
+							>
+								<Text className="text-foreground text-[13px] font-medium">
+									<Trans>Back</Trans>
+								</Text>
+							</Pressable>
+						) : null}
+						<Pressable
+							accessibilityRole="button"
+							accessibilityState={{ disabled: sending || (last && blocked) }}
+							className={cn(
+								"rounded-md bg-white px-3 py-1.5 active:opacity-70",
+								(sending || (last && blocked)) && "opacity-50",
+							)}
+							disabled={sending || (last && blocked)}
+							onPress={next}
+						>
+							<Text className="text-[13px] font-medium text-black">
+								{last ? <Trans>Submit</Trans> : <Trans>Next</Trans>}
+							</Text>
+						</Pressable>
+					</View>
 				</View>
-			</View>
+			) : null}
 		</View>
 	);
 }
