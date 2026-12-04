@@ -35,6 +35,7 @@ export function runPresetOnce(
 export async function waitForPresetTerminalCreations(
 	creations: readonly Promise<string>[],
 	showTerminals: (ids: [string, ...string[]]) => void,
+	target?: { isOpen: () => boolean; close: (id: string) => Promise<unknown> },
 ): Promise<void> {
 	let firstFailure: { error: unknown } | undefined;
 	const results = await Promise.allSettled(
@@ -49,7 +50,18 @@ export async function waitForPresetTerminalCreations(
 		result.status === "fulfilled" ? [result.value] : [],
 	);
 	const [first, ...rest] = ids;
-	if (first !== undefined) showTerminals([first, ...rest]);
+	if (first !== undefined) {
+		if (!target || target.isOpen()) {
+			showTerminals([first, ...rest]);
+		} else {
+			// No pane will mount for a closed target, so release the sessions here.
+			const closures = await Promise.allSettled(
+				ids.map((id) => target.close(id)),
+			);
+			const failure = closures.find((closure) => closure.status === "rejected");
+			if (failure) throw failure.reason;
+		}
+	}
 	if (firstFailure) throw firstFailure.error;
 }
 
