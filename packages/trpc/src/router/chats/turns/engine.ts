@@ -1083,7 +1083,10 @@ async function turnChat(turn: TurnRow): Promise<TurnStart["chat"]> {
 			);
 			return {
 				line: `- ${who}: ${said.length > LINE_MAX ? `${said.slice(0, LINE_MAX - 1)}…` : said}`,
-				seen: seenBefore !== null && message.createdAt < seenBefore,
+				// What the Dev itself posted, it has seen: its session wrote it.
+				seen:
+					message.authorAgentId === turn.agentId ||
+					(seenBefore !== null && message.createdAt < seenBefore),
 			};
 		}),
 	};
@@ -1125,23 +1128,30 @@ export async function startTurn(
 			.update(chatsTurns)
 			.set({ userId: prompt.userId })
 			.where(eq(chatsTurns.id, turnId));
+		const [checkReply, ownerOneToOne, devAsk, apps, chat] = await Promise.all([
+			turn.parentTurnId || turn.taskId ? false : checksReply(turn),
+			isOwnerOneToOne(turn),
+			isDevAsk(turn),
+			appsFor(turn.agentId),
+			turnChat(turn),
+		]);
+		// Before the box has the turn, so the Dev's first look at its task finds it in progress.
+		if (turn.taskId) await markTaskStarted(turn.taskId, turn.agentId);
 		await deps.runner.start(box, {
 			turnId,
 			agentId: turn.agentId,
 			groupId: turn.groupId,
 			sessionId: turn.groupId,
 			text: prompt.text,
-			checkReply:
-				turn.parentTurnId || turn.taskId ? false : await checksReply(turn),
-			ownerOneToOne: await isOwnerOneToOne(turn),
-			devAsk: await isDevAsk(turn),
-			apps: await appsFor(turn.agentId),
-			chat: await turnChat(turn),
+			checkReply,
+			ownerOneToOne,
+			devAsk,
+			apps,
+			chat,
 		});
 		await markAgentRead(turn.agentId, turn.groupId).catch((error: unknown) =>
 			console.error(`[chats] turn ${turnId}: the read was not stored:`, error),
 		);
-		if (turn.taskId) await markTaskStarted(turn.taskId, turn.agentId);
 		return true;
 	} catch (error) {
 		console.error(`[chats] turn ${turnId} did not start:`, error);

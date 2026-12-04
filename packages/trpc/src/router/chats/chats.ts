@@ -159,7 +159,8 @@ async function startTasks(groupIds: string[], messages: ApiMessage[]) {
 			(found) =>
 				found.status !== "done" ||
 				carried.has(found.task.id) ||
-				(found.task.completedAt?.getTime() ?? Date.now()) > since,
+				// Paradev's own task screens finish a task without a completion time: its last change stands in.
+				(found.task.completedAt ?? found.task.updatedAt).getTime() > since,
 		)
 		.map(taskView);
 }
@@ -478,7 +479,7 @@ async function unreadCounts(userId: string, groupIds: string[]) {
 		.where(
 			and(
 				inArray(chatsMessages.groupId, groupIds),
-				sql`(${chatsReads.lastReadMessageAt} is null or (${chatsMessages.createdAt}, ${chatsMessages.id}) > (${chatsReads.lastReadMessageAt}, ${chatsReads.lastReadMessageId}))`,
+				sql`(${chatsReads.lastReadMessageAt} is null or (date_trunc('milliseconds', ${chatsMessages.createdAt}), ${chatsMessages.id}) > (${chatsReads.lastReadMessageAt}, ${chatsReads.lastReadMessageId}))`,
 				sql`${chatsMessages.authorId} is distinct from ${userId}`,
 				or(
 					isNotNull(chatsMessages.authorId),
