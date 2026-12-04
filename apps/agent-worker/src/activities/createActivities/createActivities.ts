@@ -1,7 +1,10 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type AcpUpdate, acp } from "@superset/agent-harness";
-import type { SteerInput } from "@superset/agent-harness/session/definitions";
+import {
+	MAX_REPLY_CHARS,
+	type SteerInput,
+} from "@superset/agent-harness/session/definitions";
 import { Context as ActivityContext } from "@temporalio/activity";
 import { ApplicationFailure, CancelledFailure } from "@temporalio/common";
 import type {
@@ -78,7 +81,6 @@ export interface TurnPrompt {
 }
 
 const CREDENTIALS_TTL_MS = 5 * 60_000;
-const MAX_REPLY_CHARS = 32 * 1024;
 const TURN_START = "turn_start";
 const RUN_START = "run_start";
 /** pdev's own echo of what this worker already wrote to the session. */
