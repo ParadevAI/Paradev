@@ -52,6 +52,34 @@ process.stdin.on("data", (d) => (input += d)).on("end", () => {
   }
 });`;
 
+/**
+ * Removes paths under `/agent` from a throwaway container. `*` matches within
+ * one name, and a path that leaves the folder is refused.
+ */
+const REMOVE_FILES_SCRIPT = `
+const fs = require("node:fs"), path = require("node:path");
+let input = "";
+process.stdin.on("data", (d) => (input += d)).on("end", () => {
+  for (const rel of JSON.parse(input)) {
+    const full = path.join("/agent", rel);
+    if (!full.startsWith("/agent/")) throw new Error("path escapes /agent: " + rel);
+    const dir = path.dirname(full), name = path.basename(full);
+    if (!name.includes("*")) { fs.rmSync(full, { force: true }); continue; }
+    if (!fs.existsSync(dir)) continue;
+    const parts = name.split("*");
+    const fits = (entry) => {
+      let at = 0;
+      for (const [i, part] of parts.entries()) {
+        const found = i === 0 ? (entry.startsWith(part) ? 0 : -1) : entry.indexOf(part, at);
+        if (found < 0) return false;
+        at = found + part.length;
+      }
+      return entry.endsWith(parts[parts.length - 1]);
+    };
+    for (const entry of fs.readdirSync(dir)) if (fits(entry)) fs.rmSync(path.join(dir, entry), { force: true });
+  }
+});`;
+
 /** One docker CLI call. Tests stand in for it. */
 export type DockerCli = (
 	args: string[],
@@ -146,6 +174,29 @@ export function dockerBoxes(opts: {
 		boxApiUrl: `http://127.0.0.1:${PROXY_PORT}`,
 		status,
 		stop,
+		async destroy(agentId) {
+			await stop(agentId);
+			await docker(["volume", "rm", "-f", volume(agentId)]);
+		},
+		async removeFiles(agentId, paths) {
+			if (paths.length === 0) return;
+			await must(
+				[
+					"run",
+					"--rm",
+					"-i",
+					"-v",
+					`${volume(agentId)}:/agent`,
+					"--entrypoint",
+					"node",
+					opts.image,
+					"-e",
+					REMOVE_FILES_SCRIPT,
+				],
+				undefined,
+				JSON.stringify(paths),
+			);
+		},
 		async wake(agentId, { boxId, credential, env, files }) {
 			const running = await status(agentId);
 			if (running) return running;

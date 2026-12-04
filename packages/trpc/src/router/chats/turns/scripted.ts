@@ -15,6 +15,10 @@ export function memoryBoxes(): BoxProvider {
 		async stop(agentId) {
 			running.delete(agentId);
 		},
+		async destroy(agentId) {
+			running.delete(agentId);
+		},
+		async removeFiles() {},
 	};
 }
 

@@ -51,6 +51,7 @@ import {
 	inArray,
 	isNotNull,
 	lte,
+	ne,
 	or,
 	type SQL,
 	sql,
@@ -92,6 +93,7 @@ import {
 	triggerTurns,
 	watchTicket,
 } from "./turns";
+import { destroyDevs, devsAtWorkIn, releaseChat } from "./turns/cleanup";
 import { enqueueInstalledTurn } from "./turns/engine";
 import { answerQuestion, answerSchema, QuestionError } from "./turns/questions";
 import {
@@ -213,7 +215,7 @@ async function assertMember(userId: string, groupId: string) {
 }
 
 /**
- * An agent the person may change: their own, or the own agent of a group they are in. Someone who can see it but not
+ * An agent the person may change: their own, or one that belongs to a group they are in (its own, or one added to it). Someone who can see it but not
  * change it is refused; anyone else hears "not found".
  */
 async function editableAgent(userId: string, agentId: string) {
@@ -222,7 +224,7 @@ async function editableAgent(userId: string, agentId: string) {
 		.from(chatsAgents)
 		.where(eq(chatsAgents.id, agentId));
 	if (!agent) throw notFound("Dev not found");
-	if (agent.kind === "group" && agent.groupId) {
+	if ((agent.kind === "group" || agent.kind === "added") && agent.groupId) {
 		await assertMember(userId, agent.groupId);
 		return agent;
 	}
@@ -1311,9 +1313,32 @@ export const chatsRouter = {
 				.select({ userId: chatsGroupMembers.userId })
 				.from(chatsGroupMembers)
 				.where(eq(chatsGroupMembers.groupId, input.groupId));
+			const [devs, atWork] = await Promise.all([
+				db
+					.select({ id: chatsAgents.id, groupId: chatsAgents.groupId })
+					.from(chatsGroupAgents)
+					.innerJoin(chatsAgents, eq(chatsAgents.id, chatsGroupAgents.agentId))
+					.where(eq(chatsGroupAgents.groupId, input.groupId)),
+				devsAtWorkIn(input.groupId),
+			]);
 			const reap = await releaseFiles(eq(chatsMessages.groupId, input.groupId));
 			await db.delete(chatsGroups).where(eq(chatsGroups.id, input.groupId));
 			await reap();
+			const runtime = chatsTurnRuntime();
+			const ofGroup = (dev: { groupId: string | null }) =>
+				dev.groupId === input.groupId;
+			await Promise.all([
+				destroyDevs(
+					runtime,
+					devs.filter(ofGroup).map((dev) => dev.id),
+				),
+				releaseChat(
+					runtime,
+					input.groupId,
+					devs.filter((dev) => !ofGroup(dev)).map((dev) => dev.id),
+					atWork,
+				),
+			]);
 			for (const member of members) {
 				publishChats(chatsUserChannel(member.userId), {
 					type: "group.deleted",
@@ -1384,8 +1409,22 @@ export const chatsRouter = {
 			if (group?.kind !== "group") {
 				throw invalid("A 1:1 is you and one Dev");
 			}
-			if (leaving && role === "owner") {
-				throw invalid("The owner cannot leave a group. Delete it instead.");
+			const [heir] =
+				leaving && role === "owner"
+					? await db
+							.select({ userId: chatsGroupMembers.userId })
+							.from(chatsGroupMembers)
+							.where(
+								and(
+									eq(chatsGroupMembers.groupId, input.groupId),
+									ne(chatsGroupMembers.userId, input.userId),
+								),
+							)
+							.orderBy(asc(chatsGroupMembers.joinedAt))
+							.limit(1)
+					: [];
+			if (leaving && role === "owner" && !heir) {
+				throw invalid("You are the only one here. Delete the group instead.");
 			}
 			if (!leaving && role !== "owner") {
 				throw forbidden("Only the group's owner can remove people");
@@ -1428,6 +1467,17 @@ export const chatsRouter = {
 							eq(chatsReads.userId, input.userId),
 						),
 					);
+				if (heir) {
+					await tx
+						.update(chatsGroupMembers)
+						.set({ role: "owner" })
+						.where(
+							and(
+								eq(chatsGroupMembers.groupId, input.groupId),
+								eq(chatsGroupMembers.userId, heir.userId),
+							),
+						);
+				}
 				if (theirDevs.length > 0) {
 					await tx.delete(chatsGroupAgents).where(
 						and(
@@ -1451,6 +1501,14 @@ export const chatsRouter = {
 					.returning();
 				return row;
 			});
+			await releaseChat(
+				chatsTurnRuntime(),
+				input.groupId,
+				theirDevs.map((dev) => dev.id),
+			);
+			if (heir) {
+				publishChats(chatsUserChannel(heir.userId), { type: "groups.changed" });
+			}
 			const channel = chatsGroupChannel(input.groupId);
 			for (const dev of theirDevs) {
 				publishChats(channel, {
@@ -1869,6 +1927,7 @@ export const chatsRouter = {
 				await tx.delete(chatsAgents).where(eq(chatsAgents.id, input.devId));
 			});
 			await reap?.();
+			await destroyDevs(chatsTurnRuntime(), [input.devId]);
 			const event = { type: "dev.deleted", devId: input.devId } as const;
 			for (const link of links) {
 				if (link.kind === "group") {
@@ -1970,6 +2029,7 @@ export const chatsRouter = {
 					);
 				}
 				await db.delete(chatsAgents).where(eq(chatsAgents.id, input.devId));
+				await destroyDevs(chatsTurnRuntime(), [input.devId]);
 				publishChats(chatsGroupChannel(input.groupId), {
 					type: "group_dev.removed",
 					groupId: input.groupId,
@@ -1980,6 +2040,13 @@ export const chatsRouter = {
 			if (agent.ownerUserId !== userId) {
 				throw forbidden("You can only add or remove your own Devs");
 			}
+			const [group] = await db
+				.select({ kind: chatsGroups.kind })
+				.from(chatsGroups)
+				.where(eq(chatsGroups.id, input.groupId));
+			if (group?.kind !== "group") {
+				throw invalid("Delete the Dev to delete its chat");
+			}
 			await db
 				.delete(chatsGroupAgents)
 				.where(
@@ -1988,6 +2055,7 @@ export const chatsRouter = {
 						eq(chatsGroupAgents.agentId, input.devId),
 					),
 				);
+			await releaseChat(chatsTurnRuntime(), input.groupId, [input.devId]);
 			publishChats(chatsGroupChannel(input.groupId), {
 				type: "group_dev.removed",
 				groupId: input.groupId,

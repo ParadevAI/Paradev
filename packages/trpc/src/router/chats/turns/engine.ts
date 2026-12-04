@@ -369,9 +369,15 @@ async function ensureBox(
 	});
 	// Written once: from here the files are the Dev's own to change.
 	if (seeds.length > 0) {
-		await db
-			.delete(chatsAgentSeedFiles)
-			.where(eq(chatsAgentSeedFiles.agentId, agentId));
+		await db.delete(chatsAgentSeedFiles).where(
+			and(
+				eq(chatsAgentSeedFiles.agentId, agentId),
+				inArray(
+					chatsAgentSeedFiles.path,
+					seeds.map((seed) => seed.path),
+				),
+			),
+		);
 	}
 	return box;
 }

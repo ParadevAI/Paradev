@@ -161,9 +161,6 @@ test("the owner removes people and others leave; their Devs go with them", async
 	expect(
 		await code(member.chats.removeMember({ groupId: group.id, userId: OWNER })),
 	).toBe("FORBIDDEN");
-	expect(
-		await code(owner.chats.removeMember({ groupId: group.id, userId: OWNER })),
-	).toBe("BAD_REQUEST");
 	expect(await code(member.chats.removeMember(target))).toBe("OK");
 	const after = await owner.chats.bootstrap({ organizationId: ORG });
 	const left = after.groups.find((entry) => entry.id === group.id);
@@ -176,6 +173,24 @@ test("the owner removes people and others leave; their Devs go with them", async
 	expect(
 		await code(member.chats.sendMessage({ groupId: group.id, text: "hi" })),
 	).toBe("NOT_FOUND");
+	expect(
+		await code(owner.chats.removeMember({ groupId: group.id, userId: OWNER })),
+	).toBe("BAD_REQUEST");
+});
+
+test("an owner who leaves hands the group to the longest-standing member", async () => {
+	const { group } = await sharedGroup();
+	expect(
+		await code(owner.chats.removeMember({ groupId: group.id, userId: OWNER })),
+	).toBe("OK");
+	const after = await member.chats.bootstrap({ organizationId: ORG });
+	const kept = after.groups.find((entry) => entry.id === group.id);
+	expect(kept?.members).toEqual([
+		expect.objectContaining({ id: MEMBER, role: "owner" }),
+	]);
+	expect(await code(member.chats.deleteGroup({ groupId: group.id }))).toBe(
+		"OK",
+	);
 });
 
 test("a Dev is changed by its owner; a member who shares a group with it is refused, anyone else hears not found", async () => {

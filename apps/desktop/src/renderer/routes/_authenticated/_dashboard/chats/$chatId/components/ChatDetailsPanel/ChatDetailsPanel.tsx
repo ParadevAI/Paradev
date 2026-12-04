@@ -369,7 +369,7 @@ export function ChatDetailsPanel({
 						))}
 					</section>
 				)}
-				{isGroup && !isOwner && (
+				{isGroup && (!isOwner || people.length > 1) && (
 					<Button
 						variant="ghost"
 						className="justify-start text-destructive hover:text-destructive"

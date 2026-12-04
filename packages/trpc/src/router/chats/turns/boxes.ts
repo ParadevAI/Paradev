@@ -23,6 +23,13 @@ export interface BoxProvider {
 	/** The Dev's running box, or null when it has none. */
 	status(agentId: string): Promise<Box | null>;
 	stop(agentId: string): Promise<void>;
+	/** Stops the Dev's box and removes its folder for good: the Dev is gone. */
+	destroy(agentId: string): Promise<void>;
+	/**
+	 * Removes files from the Dev's folder, by path there; `*` matches within a
+	 * name. The box may be running or stopped.
+	 */
+	removeFiles(agentId: string, paths: string[]): Promise<void>;
 }
 
 export interface TurnStart {

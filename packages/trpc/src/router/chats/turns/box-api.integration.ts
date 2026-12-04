@@ -140,6 +140,10 @@ beforeEach(() => {
 			stop: async (agentId) => {
 				boxes.delete(agentId);
 			},
+			destroy: async (agentId) => {
+				boxes.delete(agentId);
+			},
+			removeFiles: async () => {},
 		},
 		runner: {
 			start: async (_box, turn) => {
