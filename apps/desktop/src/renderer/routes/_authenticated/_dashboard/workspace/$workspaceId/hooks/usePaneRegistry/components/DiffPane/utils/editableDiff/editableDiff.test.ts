@@ -38,10 +38,17 @@ describe("createNewFileEditDiff", () => {
 		expect(needsNewFileContentsToEdit(newFilePatch)).toBe(true);
 
 		const complete = createNewFileEditDiff(newFilePatch, "one\ntwo\n");
+		if (!complete) throw new Error("contents should match the patch");
 		expect(complete.isPartial).toBe(false);
 		expect(complete.type).toBe("new");
 		expect(complete.name).toBe("new.ts");
 		expect(complete.additionLines).toEqual(["one\n", "two\n"]);
 		expect(needsNewFileContentsToEdit(complete)).toBe(false);
+	});
+
+	test("contents that moved on since the patch give no diff", () => {
+		expect(createNewFileEditDiff(newFilePatch, "one\nchanged\n")).toBeNull();
+		expect(createNewFileEditDiff(newFilePatch, "one\ntwo\nthree\n")).toBeNull();
+		expect(createNewFileEditDiff(newFilePatch, "")).toBeNull();
 	});
 });

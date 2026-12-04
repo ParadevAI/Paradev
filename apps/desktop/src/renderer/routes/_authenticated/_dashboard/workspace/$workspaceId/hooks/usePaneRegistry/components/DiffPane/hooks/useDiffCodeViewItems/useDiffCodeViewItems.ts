@@ -60,12 +60,18 @@ interface UseDiffCodeViewItemsOptions {
 	loadNewFileEditDiff?: (
 		itemId: string,
 		fileDiff: FileDiffMetadata,
+		signal: AbortSignal,
 	) => Promise<FileDiffMetadata>;
 }
 
 interface NewFileEditDiff {
 	source: FileDiffMetadata;
 	diff: FileDiffMetadata;
+}
+
+interface PendingNewFileEditDiff {
+	source: FileDiffMetadata;
+	controller: AbortController;
 }
 
 interface UseDiffCodeViewItemsResult {
@@ -588,7 +594,7 @@ export function useDiffCodeViewItems({
 	const loadNewFileEditDiffRef = useRef(loadNewFileEditDiff);
 	loadNewFileEditDiffRef.current = loadNewFileEditDiff;
 	const pendingNewFileEditDiffsRef = useRef(
-		new Map<string, FileDiffMetadata>(),
+		new Map<string, PendingNewFileEditDiff>(),
 	);
 	useEffect(() => {
 		const editingIds = new Set<string>();
@@ -596,8 +602,10 @@ export function useDiffCodeViewItems({
 			if (editingSet.has(getChangesetFileKey(file))) editingIds.add(itemId);
 		}
 		const pending = pendingNewFileEditDiffsRef.current;
-		for (const itemId of pending.keys()) {
-			if (!editingIds.has(itemId)) pending.delete(itemId);
+		for (const [itemId, entry] of pending) {
+			if (editingIds.has(itemId)) continue;
+			entry.controller.abort();
+			pending.delete(itemId);
 		}
 		if ([...newFileEditDiffs.keys()].some((id) => !editingIds.has(id))) {
 			setNewFileEditDiffs(
@@ -610,11 +618,13 @@ export function useDiffCodeViewItems({
 			if (item.type !== "diff" || !editingIds.has(item.id)) continue;
 			const source = item.fileDiff;
 			if (!needsNewFileContentsToEdit(source)) continue;
-			if (pending.get(item.id) === source) continue;
-			pending.set(item.id, source);
-			load(item.id, source).then(
+			if (pending.get(item.id)?.source === source) continue;
+			pending.get(item.id)?.controller.abort();
+			const entry = { source, controller: new AbortController() };
+			pending.set(item.id, entry);
+			load(item.id, source, entry.controller.signal).then(
 				(diff) => {
-					if (pending.get(item.id) !== source) return;
+					if (pending.get(item.id) !== entry) return;
 					pending.delete(item.id);
 					setNewFileEditDiffs((current) =>
 						new Map(current).set(item.id, { source, diff }),

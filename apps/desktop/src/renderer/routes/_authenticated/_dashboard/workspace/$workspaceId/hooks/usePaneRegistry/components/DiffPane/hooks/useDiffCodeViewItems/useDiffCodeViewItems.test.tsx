@@ -424,15 +424,14 @@ describe("useDiffCodeViewItems", () => {
 		patchByCategory.set("unstaged", NEW_FILE);
 		let finishLoad: () => void = () => {};
 		const loadNewFileEditDiff = mock(
-			(_itemId: string, fileDiff: FileDiffMetadata) =>
-				new Promise<FileDiffMetadata>((resolve) => {
+			(_itemId: string, fileDiff: FileDiffMetadata, _signal: AbortSignal) =>
+				new Promise<FileDiffMetadata>((resolve, reject) => {
+					const complete = createNewFileEditDiff(
+						fileDiff,
+						"const one = 1;\nconst two = 2;\n",
+					);
 					finishLoad = () =>
-						resolve(
-							createNewFileEditDiff(
-								fileDiff,
-								"const one = 1;\nconst two = 2;\n",
-							),
-						);
+						complete ? resolve(complete) : reject(new Error("stale"));
 				}),
 		);
 		const file = unstagedFile("new.ts", "untracked");
@@ -458,5 +457,45 @@ describe("useDiffCodeViewItems", () => {
 			false,
 		);
 		expect(loadNewFileEditDiff).toHaveBeenCalledTimes(1);
+	});
+
+	test("leaving edit mode aborts a new file's load and ignores its result", async () => {
+		patchByCategory.set("unstaged", NEW_FILE);
+		const finishes: (() => void)[] = [];
+		const signals: AbortSignal[] = [];
+		const loadNewFileEditDiff = mock(
+			(_itemId: string, fileDiff: FileDiffMetadata, signal: AbortSignal) =>
+				new Promise<FileDiffMetadata>((resolve) => {
+					signals.push(signal);
+					const complete = createNewFileEditDiff(
+						fileDiff,
+						"const one = 1;\nconst two = 2;\n",
+					);
+					if (complete) finishes.push(() => resolve(complete));
+				}),
+		);
+		const file = unstagedFile("new.ts", "untracked");
+		const { result, rerender } = renderItems([file]);
+		await waitFor(() => diffItem(result.current.items, "new.ts"));
+		const editing = {
+			...options([file]),
+			editingSet: new Set(["unstaged:new.ts"]),
+			loadNewFileEditDiff,
+		};
+		rerender(editing);
+		await waitFor(() => expect(loadNewFileEditDiff).toHaveBeenCalledTimes(1));
+
+		rerender({ ...options([file]), loadNewFileEditDiff });
+		await waitFor(() => expect(signals[0]?.aborted).toBe(true));
+		rerender(editing);
+		await waitFor(() => expect(loadNewFileEditDiff).toHaveBeenCalledTimes(2));
+		expect(signals[1]?.aborted).toBe(false);
+
+		await act(async () => finishes[0]?.());
+		expect(diffItem(result.current.items, "new.ts").edit).toBe(false);
+		await act(async () => finishes[1]?.());
+		await waitFor(() =>
+			expect(diffItem(result.current.items, "new.ts").edit).toBe(true),
+		);
 	});
 });

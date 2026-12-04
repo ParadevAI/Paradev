@@ -23,15 +23,27 @@ export function canPrepareDiffForEditing(fileDiff: FileDiffMetadata): boolean {
 	);
 }
 
+/** Null when `contents` no longer match the patch's lines: the file changed
+ * after its patch was fetched, and the `git:changed` refetch will follow. */
 export function createNewFileEditDiff(
 	fileDiff: FileDiffMetadata,
 	contents: string,
-): FileDiffMetadata {
-	return parseDiffFromFile(null, {
+): FileDiffMetadata | null {
+	const complete = parseDiffFromFile(null, {
 		name: fileDiff.name,
 		contents,
 		lang: fileDiff.lang,
-		cacheKey:
-			fileDiff.cacheKey != null ? `${fileDiff.cacheKey}:complete` : undefined,
 	});
+	const patchLines = fileDiff.additionLines;
+	const fileLines = complete.additionLines;
+	if (patchLines.length !== fileLines.length) return null;
+	const matches = patchLines.every(
+		(line, index) =>
+			withoutNewline(line) === withoutNewline(fileLines[index] ?? ""),
+	);
+	return matches ? complete : null;
+}
+
+function withoutNewline(line: string): string {
+	return line.endsWith("\n") ? line.slice(0, -1) : line;
 }

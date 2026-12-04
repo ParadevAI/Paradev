@@ -351,7 +351,7 @@ export function DiffPane({
 	);
 
 	const loadNewFileEditDiff = useCallback(
-		async (itemId: string, fileDiff: FileDiffMetadata) => {
+		async (itemId: string, fileDiff: FileDiffMetadata, signal: AbortSignal) => {
 			const file = fileByItemIdRef.current.get(itemId);
 			let contents: string;
 			try {
@@ -361,21 +361,29 @@ export function DiffPane({
 				);
 				contents = newFile.contents;
 			} catch (error) {
-				leaveEditing(itemId);
-				toast.error(
-					t({
-						message: "Couldn't open the file for editing",
-					}),
-					{ description: errorMessage(error) },
-				);
+				if (!signal.aborted) {
+					leaveEditing(itemId);
+					toast.error(
+						t({
+							message: "Couldn't open the file for editing",
+						}),
+						{ description: errorMessage(error) },
+					);
+				}
 				throw error;
 			}
+			signal.throwIfAborted();
 			if (isDiffContentTooLarge("", contents)) {
 				markTooLarge(itemId, fileDiff);
 				leaveEditing(itemId);
 				throw new Error(`${file.path} is too large to edit`);
 			}
-			return createNewFileEditDiff(fileDiff, contents);
+			const editDiff = createNewFileEditDiff(fileDiff, contents);
+			if (!editDiff) {
+				leaveEditing(itemId);
+				throw new Error(`${file.path} no longer matches its diff`);
+			}
+			return editDiff;
 		},
 		[trpcClient, workspaceId, markTooLarge, leaveEditing, t],
 	);
@@ -874,7 +882,10 @@ export function DiffPane({
 		[],
 	);
 
-	const activeEditingItemId = items.find((item) => item.edit)?.id;
+	const activeEditingItemId = items.find((item) => {
+		const file = fileByItemId.get(item.id);
+		return file != null && editingSet.has(getChangesetFileKey(file));
+	})?.id;
 	const handleEditorKeyDownCapture = useCallback(
 		(event: React.KeyboardEvent<HTMLDivElement>) => {
 			releaseScroll();
