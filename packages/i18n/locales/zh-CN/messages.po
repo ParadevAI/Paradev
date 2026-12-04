@@ -12712,6 +12712,9 @@ msgstr "超过一半的合并变更由智能体撰写，且无任何人工修改
 msgid "serverError.plugins.ambiguousConnection"
 msgstr "匹配到多个 {connector} 连接；请断开你不需要的那个。"
 
+msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
+msgstr "已连接多个Linear账号。请断开Linear连接，然后连接你想要的账号。"
+
 msgid "most developers"
 msgstr "多数开发者"
 

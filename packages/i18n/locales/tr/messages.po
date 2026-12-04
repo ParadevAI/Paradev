@@ -12712,6 +12712,9 @@ msgstr "Birleştirilen değişikliklerin yarısından fazlası, hiç insan düze
 msgid "serverError.plugins.ambiguousConnection"
 msgstr "Birden fazla {connector} bağlantısı eşleşiyor; istemediğinizi kaldırın."
 
+msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
+msgstr "Birden fazla Linear hesabı bağlı. Linear bağlantısını kesin, ardından istediğiniz hesabı bağlayın."
+
 msgid "most developers"
 msgstr "çoğu geliştirici"
 

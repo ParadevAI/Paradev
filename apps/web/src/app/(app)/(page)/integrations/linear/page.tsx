@@ -17,6 +17,7 @@ import { api } from "@/trpc/server";
 import { IntegrationErrorHandler } from "../components/IntegrationErrorHandler";
 import { ConnectionControls } from "./components/ConnectionControls";
 import { TeamSelector } from "./components/TeamSelector";
+import { loadLinearConnection } from "./utils/loadLinearConnection";
 
 export default async function LinearIntegrationPage({
 	searchParams,
@@ -102,14 +103,20 @@ export default async function LinearIntegrationPage({
 		redirect("/integrations?pro=linear");
 	}
 
-	const connection = await trpc.integration.linear.getConnection.query({
-		organizationId: organization.id,
-	});
-	const isConnected = !!connection;
-	const needsReconnect = !!connection?.needsReconnect;
+	const { connection, hasConflict } = await loadLinearConnection(() =>
+		trpc.integration.linear.getConnection.query({
+			organizationId: organization.id,
+		}),
+	);
+	const isConnected = !!connection || hasConflict;
+	const needsReconnect = !!connection?.needsReconnect || hasConflict;
 
 	const { taskTracker } = await searchParams;
-	if (taskTracker === "linear" && (!isConnected || needsReconnect)) {
+	if (
+		taskTracker === "linear" &&
+		!hasConflict &&
+		(!isConnected || needsReconnect)
+	) {
 		redirect(
 			`${env.NEXT_PUBLIC_API_URL}/api/integrations/linear/connect?organizationId=${organization.id}&taskTracker=linear`,
 		);
@@ -204,6 +211,7 @@ export default async function LinearIntegrationPage({
 						organizationId={organization.id}
 						isConnected={isConnected}
 						needsReconnect={needsReconnect}
+						hasConflict={hasConflict}
 					/>
 				</CardContent>
 			</Card>

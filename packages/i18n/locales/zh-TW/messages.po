@@ -12712,6 +12712,9 @@ msgstr "超過一半的合併變更由代理程式撰寫，且無任何人工修
 msgid "serverError.plugins.ambiguousConnection"
 msgstr "符合多個 {connector} 連接；請中斷你不需要的那個。"
 
+msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
+msgstr "已連線多個Linear帳號。請斷開Linear連線，然後連線你想要的帳號。"
+
 msgid "most developers"
 msgstr "多數開發者"
 

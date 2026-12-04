@@ -12712,6 +12712,9 @@ msgstr "Lebih dari separuh perubahan yang di-merge ditulis agen tanpa suntingan 
 msgid "serverError.plugins.ambiguousConnection"
 msgstr "Lebih dari satu koneksi {connector} cocok; putuskan yang tidak Anda inginkan."
 
+msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
+msgstr "Lebih dari satu akun Linear terhubung. Putuskan Linear, lalu hubungkan akun yang kamu inginkan."
+
 msgid "most developers"
 msgstr "sebagian besar developer"
 

@@ -12712,6 +12712,9 @@ msgstr "머지된 변경의 절반 이상을 사람의 수정 없이 에이전�
 msgid "serverError.plugins.ambiguousConnection"
 msgstr "{connector} 연결이 두 개 이상 일치합니다. 원하지 않는 연결을 해제하세요."
 
+msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
+msgstr "Linear 계정이 두 개 이상 연결되어 있습니다. Linear 연결을 해제한 다음 원하는 계정을 연결하세요."
+
 msgid "most developers"
 msgstr "대부분의 개발자"
 
