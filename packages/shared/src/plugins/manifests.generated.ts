@@ -1189,7 +1189,20 @@ export const FIRST_PARTY_MANIFESTS = {
 				}
 			}
 		},
-		"skills": []
+		"skills": [
+			{
+				"name": "debug-with-traceroot",
+				"description": "Find out why an agent run failed, looped, hallucinated, or was slow or expensive from its TraceRoot trace. Use when the user pastes a trace id or link, says their agent gave a wrong answer or broke, or asks what happened in a run or session."
+			},
+			{
+				"name": "query-traceroot-metrics",
+				"description": "Answer how many, how much, p95 latency, cost by model, error rate, or what a dashboard shows. Use when the user asks for numbers about their agent's traffic, cost, or errors."
+			},
+			{
+				"name": "triage-traceroot-findings",
+				"description": "Work through what TraceRoot's detectors flagged: rank it, group findings that one fix would remove, and tie each to code. Use when the user asks what's broken in their agent, what to fix first, or what the detectors or alerts caught this week."
+			}
+		]
 	} as const,
 } as const;
 
