@@ -21692,7 +21692,7 @@ msgid "This invitation link is invalid or has expired."
 msgstr "Ten link z zaproszeniem jest nieprawidłowy lub wygasł."
 
 msgid "This is taking longer than expected."
-msgstr "Trwa to dłużej niż zwykle."
+msgstr "Trwa to dłużej, niż oczekiwano."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Trwa to dłużej niż zwykle. Piaskownica może wciąż pobierać obraz. Działa dalej niezależnie od tego, czy to okno jest otwarte."
@@ -24071,7 +24071,7 @@ msgid "You can see how we work before you talk to us."
 msgstr "Możesz zobaczyć, jak pracujemy, zanim z nami porozmawiasz."
 
 msgid "You can still clone public repos. Private repos and pull requests need GitHub connected. You can connect it later in Settings → Git & Worktrees."
-msgstr "Nadal możesz klonować publiczne repozytoria. Prywatne repozytoria i pull requesty wymagają połączenia z GitHub. Możesz je skonfigurować później w sekcji Ustawienia → Git i worktree."
+msgstr "Nadal możesz klonować publiczne repozytoria. Prywatne repozytoria i pull requesty wymagają połączenia z GitHub. Możesz połączyć GitHub później w sekcji Ustawienia → Git i worktree."
 
 msgid "You can view this page but not change it"
 msgstr "Możesz wyświetlać tę stronę, ale nie możesz jej zmieniać"

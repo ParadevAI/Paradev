@@ -202,7 +202,7 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 			</header>
 
 			<section>
-				<GitHubCliRow />
+				{!isRemoteTarget && <GitHubCliRow />}
 				<SettingsRow
 					label={t({
 						message: "Branch prefix",

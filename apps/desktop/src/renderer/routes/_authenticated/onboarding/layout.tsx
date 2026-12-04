@@ -81,7 +81,7 @@ function OnboardingFlowLayout() {
 		electronTrpc.system.detectGit.useQuery();
 	const ghReady =
 		ghStatus?.installed === true && ghStatus.authenticated === true;
-	const gitMissing = gitStatus?.installed === false;
+	const gitMissing = platform === "darwin" && gitStatus?.installed === false;
 
 	// Finishing flips onboardedAt while this layout is mounted. The project
 	// step navigates on its own then; a redirect here would race it.
