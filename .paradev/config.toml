@@ -2,6 +2,10 @@
 # Reference: apps/docs/content/docs/setup-teardown-scripts.mdx
 # config.json stays until every sandbox runs a host-service that reads this file.
 
+# Cloud only: a local workspace runs [install] before [setup] on every create.
+[install.cloud]
+run = ["./.paradev/install.cloud.sh"]
+
 [setup]
 run = ["./.paradev/setup.sh"]
 
