@@ -5289,6 +5289,9 @@ msgstr "比較"
 msgid "complete"
 msgstr "終了"
 
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "完了した週のみ、公開リーダーボードの開発者のデータです。ある週の開発者が{minDevelopers}人未満のモデルは、その週は個別に表示されません。"
+
 msgid "Completed"
 msgstr "完了"
 
@@ -12607,6 +12610,9 @@ msgstr "モデルのコンテキスト使用量"
 msgid "Model picker scoped to the selected agent"
 msgstr "選択中のエージェントに絞ったモデルピッカー"
 
+msgid "Model trends"
+msgstr "モデルの推移"
+
 msgid "Model volume"
 msgstr "モデル別ボリューム"
 
@@ -13925,6 +13931,9 @@ msgstr "ここではデモしていません"
 
 msgid "Not detected in the workspace right now"
 msgstr "現在ワークスペースで検出されていません"
+
+msgid "Not enough data yet"
+msgstr "まだ十分なデータがありません"
 
 msgid "Not found"
 msgstr "見つかりません"
@@ -19031,8 +19040,14 @@ msgstr "共有"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "デザインやレポートを共有しましょう。フィードバックへの対応はエージェントに任せられます。"
 
+msgid "Share of developers"
+msgstr "開発者の割合"
+
 msgid "Share of listed models"
 msgstr "表示モデルに占める割合"
+
+msgid "Share of tokens"
+msgstr "トークンの割合"
 
 msgid "Share page"
 msgstr "ページを共有"

@@ -5289,6 +5289,9 @@ msgstr "比較"
 msgid "complete"
 msgstr "已結束"
 
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "僅統計完整的週，資料來自公開排行榜上的開發者。某週開發者少於 {minDevelopers} 人的模型，該週不會單獨顯示。"
+
 msgid "Completed"
 msgstr "完成時間"
 
@@ -12607,6 +12610,9 @@ msgstr "模型上下文用量"
 msgid "Model picker scoped to the selected agent"
 msgstr "限定在所選代理程式範圍內的模型選擇器"
 
+msgid "Model trends"
+msgstr "模型趨勢"
+
 msgid "Model volume"
 msgstr "模型用量"
 
@@ -13925,6 +13931,9 @@ msgstr "此處未做演示"
 
 msgid "Not detected in the workspace right now"
 msgstr "目前未在工作區中偵測到"
+
+msgid "Not enough data yet"
+msgstr "資料尚不足"
 
 msgid "Not found"
 msgstr "未找到"
@@ -19031,8 +19040,14 @@ msgstr "分享"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "分享設計和報告，讓你的代理程式處理回饋。"
 
+msgid "Share of developers"
+msgstr "開發者佔比"
+
 msgid "Share of listed models"
 msgstr "所列模型的佔比"
+
+msgid "Share of tokens"
+msgstr "Token 佔比"
 
 msgid "Share page"
 msgstr "分享頁面"

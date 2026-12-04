@@ -5289,6 +5289,9 @@ msgstr "Perbandingan"
 msgid "complete"
 msgstr "selesai"
 
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "Hanya minggu yang sudah lengkap, dari developer di papan peringkat publik. Model yang dipakai kurang dari {minDevelopers} developer dalam seminggu tidak ditampilkan tersendiri untuk minggu itu."
+
 msgid "Completed"
 msgstr "Selesai"
 
@@ -12607,6 +12610,9 @@ msgstr "Penggunaan konteks model"
 msgid "Model picker scoped to the selected agent"
 msgstr "Pemilih model yang dibatasi pada agen yang dipilih"
 
+msgid "Model trends"
+msgstr "Tren model"
+
 msgid "Model volume"
 msgstr "Volume model"
 
@@ -13925,6 +13931,9 @@ msgstr "Tidak didemokan di sini"
 
 msgid "Not detected in the workspace right now"
 msgstr "Saat ini tidak terdeteksi di workspace"
+
+msgid "Not enough data yet"
+msgstr "Data belum cukup"
 
 msgid "Not found"
 msgstr "Tidak ditemukan"
@@ -19031,8 +19040,14 @@ msgstr "Bagikan"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Bagikan desain dan laporan. Biarkan agen Anda menangani masukan."
 
+msgid "Share of developers"
+msgstr "Porsi developer"
+
 msgid "Share of listed models"
 msgstr "Proporsi model yang ditampilkan"
+
+msgid "Share of tokens"
+msgstr "Porsi token"
 
 msgid "Share page"
 msgstr "Bagikan halaman"

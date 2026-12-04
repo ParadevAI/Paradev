@@ -5289,6 +5289,9 @@ msgstr "Сравнение"
 msgid "complete"
 msgstr "завершён"
 
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "Только полные недели, по данным разработчиков из публичного рейтинга. Модель, которой за неделю пользовались меньше {minDevelopers} разработчиков, не показывается отдельно за эту неделю."
+
 msgid "Completed"
 msgstr "Завершено"
 
@@ -12607,6 +12610,9 @@ msgstr "Использование контекста модели"
 msgid "Model picker scoped to the selected agent"
 msgstr "Выбор модели в рамках выбранного агента"
 
+msgid "Model trends"
+msgstr "Динамика моделей"
+
 msgid "Model volume"
 msgstr "Объём по моделям"
 
@@ -13925,6 +13931,9 @@ msgstr "Здесь не показано"
 
 msgid "Not detected in the workspace right now"
 msgstr "Сейчас не обнаружен в рабочем пространстве"
+
+msgid "Not enough data yet"
+msgstr "Пока недостаточно данных"
 
 msgid "Not found"
 msgstr "Не найдено"
@@ -19031,8 +19040,14 @@ msgstr "Поделиться"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Делитесь дизайнами и отчётами. Пусть ваш агент обработает отзывы."
 
+msgid "Share of developers"
+msgstr "Доля разработчиков"
+
 msgid "Share of listed models"
 msgstr "Доля перечисленных моделей"
+
+msgid "Share of tokens"
+msgstr "Доля токенов"
 
 msgid "Share page"
 msgstr "Поделиться страницей"

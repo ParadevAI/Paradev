@@ -5289,6 +5289,9 @@ msgstr "Srovnání"
 msgid "complete"
 msgstr "dokončeno"
 
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "Pouze celé týdny, od vývojářů ve veřejném žebříčku. Model, který v daném týdnu používalo méně než {minDevelopers} vývojářů, se za ten týden nezobrazuje samostatně."
+
 msgid "Completed"
 msgstr "Dokončeno"
 
@@ -12607,6 +12610,9 @@ msgstr "Využití kontextu modelu"
 msgid "Model picker scoped to the selected agent"
 msgstr "Výběr modelu omezený na vybraného agenta"
 
+msgid "Model trends"
+msgstr "Vývoj modelů"
+
 msgid "Model volume"
 msgstr "Objem modelů"
 
@@ -13925,6 +13931,9 @@ msgstr "Tady se neukazuje"
 
 msgid "Not detected in the workspace right now"
 msgstr "V pracovním prostoru teď není vidět"
+
+msgid "Not enough data yet"
+msgstr "Zatím nedostatek dat"
 
 msgid "Not found"
 msgstr "Nenalezeno"
@@ -19031,8 +19040,14 @@ msgstr "Sdílet"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Sdílejte návrhy a zprávy. Zpětnou vazbu nechte na svém agentovi."
 
+msgid "Share of developers"
+msgstr "Podíl vývojářů"
+
 msgid "Share of listed models"
 msgstr "Podíl uvedených modelů"
+
+msgid "Share of tokens"
+msgstr "Podíl tokenů"
 
 msgid "Share page"
 msgstr "Sdílet stránku"

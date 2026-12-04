@@ -5289,6 +5289,9 @@ msgstr "Vergelijking"
 msgid "complete"
 msgstr "afgerond"
 
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "Alleen volledige weken, van ontwikkelaars op de openbare ranglijst. Een model met minder dan {minDevelopers} ontwikkelaars in een week wordt die week niet apart getoond."
+
 msgid "Completed"
 msgstr "Afgerond"
 
@@ -12607,6 +12610,9 @@ msgstr "Contextgebruik van model"
 msgid "Model picker scoped to the selected agent"
 msgstr "Modelkiezer beperkt tot de gekozen agent"
 
+msgid "Model trends"
+msgstr "Modeltrends"
+
 msgid "Model volume"
 msgstr "Modelvolume"
 
@@ -13925,6 +13931,9 @@ msgstr "Hier niet gedemonstreerd"
 
 msgid "Not detected in the workspace right now"
 msgstr "Momenteel niet gedetecteerd in de workspace"
+
+msgid "Not enough data yet"
+msgstr "Nog niet genoeg gegevens"
 
 msgid "Not found"
 msgstr "Niet gevonden"
@@ -19031,8 +19040,14 @@ msgstr "Delen"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Deel ontwerpen en rapporten. Laat je agent de feedback verwerken."
 
+msgid "Share of developers"
+msgstr "Aandeel ontwikkelaars"
+
 msgid "Share of listed models"
 msgstr "Aandeel van de getoonde modellen"
+
+msgid "Share of tokens"
+msgstr "Aandeel tokens"
 
 msgid "Share page"
 msgstr "Pagina delen"

@@ -5289,6 +5289,9 @@ msgstr "비교"
 msgid "complete"
 msgstr "종료"
 
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "완료된 주만 포함하며, 공개 리더보드에 있는 개발자의 데이터입니다. 한 주에 개발자가 {minDevelopers}명 미만인 모델은 해당 주에 따로 표시되지 않습니다."
+
 msgid "Completed"
 msgstr "완료"
 
@@ -12607,6 +12610,9 @@ msgstr "모델 컨텍스트 사용량"
 msgid "Model picker scoped to the selected agent"
 msgstr "선택한 에이전트로 범위가 한정된 모델 선택기"
 
+msgid "Model trends"
+msgstr "모델 추이"
+
 msgid "Model volume"
 msgstr "모델 사용량"
 
@@ -13925,6 +13931,9 @@ msgstr "여기서는 시연하지 않음"
 
 msgid "Not detected in the workspace right now"
 msgstr "지금은 워크스페이스에서 감지되지 않음"
+
+msgid "Not enough data yet"
+msgstr "아직 데이터가 충분하지 않습니다"
 
 msgid "Not found"
 msgstr "찾을 수 없습니다"
@@ -19031,8 +19040,14 @@ msgstr "공유"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "디자인과 보고서를 공유하세요. 피드백 처리는 에이전트에게 맡기세요."
 
+msgid "Share of developers"
+msgstr "개발자 비중"
+
 msgid "Share of listed models"
 msgstr "표시된 모델의 비율"
+
+msgid "Share of tokens"
+msgstr "토큰 비중"
 
 msgid "Share page"
 msgstr "페이지 공유"

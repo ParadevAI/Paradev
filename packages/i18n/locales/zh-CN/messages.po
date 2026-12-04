@@ -5289,6 +5289,9 @@ msgstr "对比"
 msgid "complete"
 msgstr "已结束"
 
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "仅统计完整的周，数据来自公开排行榜上的开发者。某周开发者少于 {minDevelopers} 人的模型，该周不会单独显示。"
+
 msgid "Completed"
 msgstr "完成时间"
 
@@ -12607,6 +12610,9 @@ msgstr "模型上下文用量"
 msgid "Model picker scoped to the selected agent"
 msgstr "限定在所选智能体范围内的模型选择器"
 
+msgid "Model trends"
+msgstr "模型趋势"
+
 msgid "Model volume"
 msgstr "模型用量"
 
@@ -13925,6 +13931,9 @@ msgstr "此处未做演示"
 
 msgid "Not detected in the workspace right now"
 msgstr "目前未在工作区中检测到"
+
+msgid "Not enough data yet"
+msgstr "数据尚不足"
 
 msgid "Not found"
 msgstr "未找到"
@@ -19031,8 +19040,14 @@ msgstr "分享"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "分享设计和报告，让你的智能体处理反馈。"
 
+msgid "Share of developers"
+msgstr "开发者占比"
+
 msgid "Share of listed models"
 msgstr "所列模型的占比"
+
+msgid "Share of tokens"
+msgstr "Token 占比"
 
 msgid "Share page"
 msgstr "分享页面"

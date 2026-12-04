@@ -5289,6 +5289,9 @@ msgstr "Karşılaştırma"
 msgid "complete"
 msgstr "tamamlandı"
 
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "Yalnızca tamamlanmış haftalar; herkese açık lider tablosundaki geliştiricilerden. Bir haftada {minDevelopers} geliştiriciden azının kullandığı bir model o hafta ayrı gösterilmez."
+
 msgid "Completed"
 msgstr "Tamamlandı"
 
@@ -12607,6 +12610,9 @@ msgstr "Model bağlam kullanımı"
 msgid "Model picker scoped to the selected agent"
 msgstr "Seçili ajanla sınırlı model seçici"
 
+msgid "Model trends"
+msgstr "Model eğilimleri"
+
 msgid "Model volume"
 msgstr "Model hacmi"
 
@@ -13925,6 +13931,9 @@ msgstr "Burada gösterilmiyor"
 
 msgid "Not detected in the workspace right now"
 msgstr "Şu anda çalışma alanında algılanmıyor"
+
+msgid "Not enough data yet"
+msgstr "Henüz yeterli veri yok"
 
 msgid "Not found"
 msgstr "Bulunamadı"
@@ -19031,8 +19040,14 @@ msgstr "Paylaş"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Tasarımları ve raporları paylaşın. Geri bildirimleri ajanınız ele alsın."
 
+msgid "Share of developers"
+msgstr "Geliştirici payı"
+
 msgid "Share of listed models"
 msgstr "Listelenen modellerin payı"
+
+msgid "Share of tokens"
+msgstr "Token payı"
 
 msgid "Share page"
 msgstr "Sayfayı paylaş"

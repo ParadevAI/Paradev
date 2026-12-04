@@ -7,11 +7,18 @@ import {
 } from "@superset/db/schema";
 import { escapeLikePattern } from "@superset/db/utils";
 import { and, desc, eq, gt, gte, isNull, lte, sql } from "drizzle-orm";
+import {
+	buildModelTrends,
+	MODEL_FAMILY_PATTERNS,
+	trendRange,
+	trendWeeks,
+} from "./model-trends";
 import { type LeaderboardPeriod, resolveWindow } from "./periods";
 import { type Tier, tierProgress } from "./tier";
 import type {
 	LeaderboardMetric,
 	LeaderboardStats,
+	ModelTrends,
 	ParticipantProfile,
 	StandingRow,
 	StandingsResult,
@@ -637,6 +644,73 @@ export async function getStats(opts: WindowOpts): Promise<LeaderboardStats> {
 		},
 		tiers,
 	};
+}
+
+const modelFamilySql = MODEL_FAMILY_PATTERNS.reduce(
+	(expression, pattern) =>
+		sql`regexp_replace(${expression}, ${sql.raw(`'${pattern}'`)}, '')`,
+	sql`lower(${leaderboardDaily.model})`,
+);
+
+const weekSql = sql`date_trunc('week', ${leaderboardDaily.day})::date::text`;
+
+export async function getModelTrends(
+	now: Date = new Date(),
+): Promise<ModelTrends> {
+	const weeks = trendWeeks(now);
+	const range = trendRange(weeks);
+	const window = and(
+		gte(leaderboardDaily.day, range.from),
+		lte(leaderboardDaily.day, range.to),
+		onTheBoard,
+		isNull(users.deletedAt),
+	);
+
+	const cells = await db
+		.select({
+			week: sql<string>`${weekSql}`,
+			model: sql<string>`${modelFamilySql}`,
+			tokens: sql<string>`sum(${leaderboardDaily.tokens})::bigint`,
+			developers: sql<number>`count(distinct ${leaderboardDaily.userId})::int`,
+		})
+		.from(leaderboardDaily)
+		.innerJoin(
+			publicProfiles,
+			eq(publicProfiles.userId, leaderboardDaily.userId),
+		)
+		.innerJoin(users, eq(users.id, publicProfiles.userId))
+		.where(window)
+		.groupBy(weekSql, modelFamilySql);
+
+	const totals = await db
+		.select({
+			week: sql<string>`${weekSql}`,
+			tokens: sql<string>`sum(${leaderboardDaily.tokens})::bigint`,
+			developers: sql<number>`count(distinct ${leaderboardDaily.userId})::int`,
+		})
+		.from(leaderboardDaily)
+		.innerJoin(
+			publicProfiles,
+			eq(publicProfiles.userId, leaderboardDaily.userId),
+		)
+		.innerJoin(users, eq(users.id, publicProfiles.userId))
+		.where(window)
+		.groupBy(weekSql);
+
+	return buildModelTrends({
+		weeks,
+		cells: cells.map((cell) => ({
+			week: cell.week,
+			model: cell.model,
+			tokens: Number(cell.tokens),
+			developers: Number(cell.developers),
+		})),
+		totals: totals.map((total) => ({
+			week: total.week,
+			tokens: Number(total.tokens),
+			developers: Number(total.developers),
+		})),
+	});
 }
 
 const PROFILE_TOP_MODELS = 8;
