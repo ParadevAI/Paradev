@@ -40,7 +40,12 @@ import { type BoxKeys, signBoxCredential } from "./box-tokens";
 import type { Box, BoxProvider, RunnerClient, TurnStart } from "./boxes";
 import { textWithFile } from "./dev-files";
 import { type Claim, TURN_MAX_MS, type TurnOutcome } from "./flow";
-import { loadRoster, mentionableDevs, resolveMentions } from "./roster";
+import {
+	loadRoster,
+	mentionableDevs,
+	resolveMentions,
+	writeMentionTokens,
+} from "./roster";
 import { formatTime, turnHeader } from "./turn-header";
 
 /** A request to run a Dev in a group because of a message. */
@@ -1183,15 +1188,25 @@ export async function postDevMessage(
 		return false;
 	}
 	if (turn.taskId && input.endsTurn) return "task";
+	const [devs, people] = await Promise.all([
+		loadRoster(turn.groupId),
+		db
+			.select({ user: users })
+			.from(chatsGroupMembers)
+			.innerJoin(users, eq(users.id, chatsGroupMembers.userId))
+			.where(eq(chatsGroupMembers.groupId, turn.groupId)),
+	]);
+	const text = writeMentionTokens(input.text, {
+		devs,
+		people: people.map(({ user }) => ({
+			id: user.id,
+			name: toUser(user).displayName,
+		})),
+	});
 	const [repeat] = await db
 		.select({ id: chatsMessages.id })
 		.from(chatsMessages)
-		.where(
-			and(
-				eq(chatsMessages.turnId, turn.id),
-				eq(chatsMessages.text, input.text),
-			),
-		)
+		.where(and(eq(chatsMessages.turnId, turn.id), eq(chatsMessages.text, text)))
 		.limit(1);
 	if (repeat) return true;
 	const [message] = await db
@@ -1200,7 +1215,7 @@ export async function postDevMessage(
 			groupId: turn.groupId,
 			authorAgentId: turn.agentId,
 			turnId: turn.id,
-			text: input.text,
+			text,
 		})
 		.returning();
 	if (!message) return false;

@@ -1,4 +1,6 @@
 import {
+	type MentionRef,
+	mentionToken,
 	ownedByGroup,
 	parseMentionTokens,
 	splitMentions,
@@ -109,4 +111,45 @@ export function resolveMentions(
 		rest = rest.replace(atName(key), " ");
 	}
 	return { ids: [...new Set(ids)], ambiguous };
+}
+
+/**
+ * A Dev's `@Name` as mention tokens, by the rule people's messages follow: a
+ * name becomes a token only when one person or Dev in the chat has it, whatever
+ * its case. Ambiguous and unknown names stay text; so do tokens already
+ * written, and an @ inside a word (an email address).
+ */
+export function writeMentionTokens(
+	text: string,
+	chat: {
+		people: { id: string; name: string }[];
+		devs: { id: string; name: string }[];
+	},
+): string {
+	const byName = new Map<string, MentionRef[]>();
+	const add = (name: string, ref: MentionRef) => {
+		const key = name.toLowerCase();
+		byName.set(key, [...(byName.get(key) ?? []), ref]);
+	};
+	for (const person of chat.people)
+		add(person.name, { kind: "user", id: person.id });
+	for (const dev of chat.devs) add(dev.name, { kind: "dev", id: dev.id });
+	const unique = [...byName]
+		.filter(([name, refs]) => name !== "" && refs.length === 1)
+		.map(([name]) => name)
+		.sort((a, b) => b.length - a.length);
+	if (unique.length === 0) return text;
+	const pattern = new RegExp(
+		`(?<![\\p{L}\\p{N}_])@(${unique.map(escaped).join("|")})(?![\\p{L}\\p{N}_])`,
+		"giu",
+	);
+	return splitMentions(text)
+		.map((segment) => {
+			if (segment.type !== "text") return mentionToken(segment);
+			return segment.text.replace(pattern, (whole, name: string) => {
+				const [ref] = byName.get(name.toLowerCase()) ?? [];
+				return ref ? mentionToken(ref) : whole;
+			});
+		})
+		.join("");
 }
