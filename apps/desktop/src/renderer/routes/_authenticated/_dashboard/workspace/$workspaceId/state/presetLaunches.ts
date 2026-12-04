@@ -34,13 +34,23 @@ export function runPresetOnce(
 
 export async function waitForPresetTerminalCreations(
 	creations: readonly Promise<string>[],
-): Promise<string[]> {
-	try {
-		return await Promise.all(creations);
-	} catch (error) {
-		await Promise.allSettled(creations);
-		throw error;
-	}
+	showTerminals: (ids: [string, ...string[]]) => void,
+): Promise<void> {
+	let firstFailure: { error: unknown } | undefined;
+	const results = await Promise.allSettled(
+		creations.map((creation) =>
+			creation.catch((error: unknown) => {
+				firstFailure ??= { error };
+				throw error;
+			}),
+		),
+	);
+	const ids = results.flatMap((result) =>
+		result.status === "fulfilled" ? [result.value] : [],
+	);
+	const [first, ...rest] = ids;
+	if (first !== undefined) showTerminals([first, ...rest]);
+	if (firstFailure) throw firstFailure.error;
 }
 
 export function usePresetStarting(workspaceId: string, presetId: string) {
