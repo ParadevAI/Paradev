@@ -22,7 +22,7 @@ import type {
 import { billingDate } from "./utils/billingDay";
 import { hasUsage } from "./utils/hasUsage";
 import { periodParam } from "./utils/periodParam";
-import { priced, pricedQuery } from "./utils/priced";
+import { priced } from "./utils/priced";
 
 interface CloudUsagePageProps {
 	Link: CloudUsageLink;
@@ -42,17 +42,13 @@ export function CloudUsagePage({
 	isAdmin,
 	periods,
 	period,
-	byDay: unpricedByDay,
-	byPerson: unpricedByPerson,
-	workspaces: unpricedWorkspaces,
+	byDay,
+	byPerson,
+	workspaces,
 	today = billingDate(new Date()),
 }: CloudUsagePageProps) {
 	const param = periodParam(periods.data?.items, period);
-	const byDay = pricedQuery(unpricedByDay);
-	const byPerson = pricedQuery(unpricedByPerson);
-	const workspaces = pricedQuery(unpricedWorkspaces);
 	const allowance = period?.allowance ? priced(period.allowance) : null;
-	const unpriced = Boolean(period?.allowance) && allowance === null;
 	const workspaceCount = workspaces.data?.total.workspaces ?? null;
 
 	return (
@@ -73,9 +69,9 @@ export function CloudUsagePage({
 					)
 				}
 			/>
-			{!periods.data || !byDay.data || unpriced ? (
+			{!periods.data || !byDay.data ? (
 				<QueryStatus
-					isError={periods.isError || byDay.isError || unpriced}
+					isError={periods.isError || byDay.isError}
 					onRetry={() => {
 						periods.refetch();
 						byDay.refetch();

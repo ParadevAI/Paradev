@@ -4,20 +4,20 @@ import { Plural, Trans } from "@lingui/react/macro";
 import { Card, CardHeader, CardTitle } from "../../../ui/card";
 import { BOX } from "../../constants";
 import { useUsageFormat } from "../../hooks/useUsageFormat";
-import type { PricedMetrics } from "../../utils/priced";
+import type { CloudMetrics } from "../../types";
 
 export function MemberSummary({
 	total,
 	workspaces: count,
 	isPeriod,
 }: {
-	total: PricedMetrics;
+	total: CloudMetrics;
 	/** Null until the workspaces are counted. */
 	workspaces: number | null;
 	isPeriod: boolean;
 }) {
-	const { dollars } = useUsageFormat();
-	const used = dollars(total.usageUsd);
+	const { amount } = useUsageFormat();
+	const used = amount({ usd: total.usageUsd, gbHours: total.gbHours });
 
 	return (
 		<Card className={BOX}>

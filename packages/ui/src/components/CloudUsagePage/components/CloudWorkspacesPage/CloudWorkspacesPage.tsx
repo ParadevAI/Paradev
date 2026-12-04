@@ -13,7 +13,6 @@ import type {
 	WorkspacesTarget,
 } from "../../types";
 import { periodParam } from "../../utils/periodParam";
-import { pricedPages } from "../../utils/priced";
 import { ROWS_PER_PAGE } from "../../utils/workspacesFilters";
 import { PageHeader } from "../PageHeader";
 import { PeriodStepper } from "../PeriodStepper";
@@ -42,11 +41,10 @@ export function CloudWorkspacesPage({
 	isAdmin,
 	periods,
 	period,
-	workspaces: unpriced,
+	workspaces,
 	filters,
 	byPerson,
 }: CloudWorkspacesPageProps) {
-	const workspaces = pricedPages(unpriced);
 	const param = periodParam(periods.data?.items, period);
 	/** Any change but the page itself goes back to the first page. */
 	const to = (next: WorkspacesFilters): WorkspacesTarget => ({

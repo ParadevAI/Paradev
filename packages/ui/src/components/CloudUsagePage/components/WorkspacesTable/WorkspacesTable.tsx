@@ -18,17 +18,17 @@ import {
 import { useUsageFormat } from "../../hooks/useUsageFormat";
 import type {
 	CloudUsageLink,
+	CloudUsageRow,
 	CloudUsageTarget,
 	WorkspacesSort,
 } from "../../types";
-import type { PricedRow } from "../../utils/priced";
 import { workspaceOf } from "../../utils/workspaceOf";
 import { Person } from "../Person";
 import { StatusBadge } from "../StatusBadge";
 
 interface WorkspacesTableProps {
 	Link: CloudUsageLink;
-	rows: PricedRow[];
+	rows: CloudUsageRow[];
 	isAdmin: boolean;
 	period: string | undefined;
 	/** Makes the headers sort links, on the Workspaces page. */

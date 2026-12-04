@@ -9,8 +9,7 @@ import { Progress } from "../../../ui/progress";
 import { Table, TableBody, TableCell, TableRow } from "../../../ui/table";
 import { CHART_BAR } from "../../constants";
 import { useUsageFormat } from "../../hooks/useUsageFormat";
-import type { CloudQuery, CloudUsageLink } from "../../types";
-import type { PricedUsage } from "../../utils/priced";
+import type { CloudQuery, CloudUsage, CloudUsageLink } from "../../types";
 import { Person } from "../Person";
 import { QueryStatus } from "../QueryStatus";
 import { Section } from "../Section";
@@ -18,7 +17,7 @@ import { utcDays } from "./utils/utcDays";
 
 interface UsageByPersonProps {
 	Link: CloudUsageLink;
-	byPerson: CloudQuery<PricedUsage>;
+	byPerson: CloudQuery<CloudUsage>;
 	period: string | undefined;
 }
 
@@ -27,7 +26,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 	const { formatNumber } = useFormat();
 	const { dollars, formatGbHours } = useUsageFormat();
 	const items = byPerson.data?.items ?? [];
-	const total = byPerson.data?.total.usageUsd ?? 0;
+	const total = byPerson.data?.total.gbHours ?? 0;
 	const days = byPerson.data ? utcDays(byPerson.data.range) : [];
 	const config = {
 		value: { label: t({ message: "Usage" }), color: CHART_BAR.color },
@@ -44,11 +43,11 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 				<Table>
 					<TableBody>
 						{items.map((item) => {
-							const share = total > 0 ? item.usageUsd / total : 0;
+							const share = total > 0 ? item.gbHours / total : 0;
 							const person =
 								item.ref && !("status" in item.ref) ? item.ref : null;
-							const usdOn = new Map(
-								(item.days ?? []).map((day) => [day.day, day.usageUsd]),
+							const gbHoursOn = new Map(
+								(item.days ?? []).map((day) => [day.day, day.gbHours]),
 							);
 							const gbHours = (
 								<Trans>{formatGbHours(item.gbHours)} GB-hours</Trans>
@@ -73,7 +72,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 										</div>
 									</TableCell>
 									<TableCell className="hidden w-16 @md:table-cell @3xl:w-28">
-										{usdOn.size > 0 && (
+										{gbHoursOn.size > 0 && (
 											<ChartContainer
 												config={config}
 												className={cn(
@@ -84,7 +83,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 												<AreaChart
 													data={days.map((day) => ({
 														day,
-														value: usdOn.get(day) ?? 0,
+														value: gbHoursOn.get(day) ?? 0,
 													}))}
 													margin={{ top: 1, bottom: 1, left: 0, right: 0 }}
 												>
