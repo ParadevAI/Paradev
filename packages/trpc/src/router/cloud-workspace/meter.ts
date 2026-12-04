@@ -356,6 +356,7 @@ export async function attachBootSession(args: {
 			and(
 				eq(cloudWorkspaceBoots.id, args.bootId),
 				isNull(cloudWorkspaceBoots.vercelSessionId),
+				isNull(cloudWorkspaceBoots.stoppedAt),
 				sql`not exists (select 1 from ${cloudWorkspaceBoots} other where other.vercel_session_id = ${session.id})`,
 				sql`not exists (select 1 from ${cloudUsageEvents} where ${cloudUsageEvents.bootId} = ${args.bootId})`,
 			),
