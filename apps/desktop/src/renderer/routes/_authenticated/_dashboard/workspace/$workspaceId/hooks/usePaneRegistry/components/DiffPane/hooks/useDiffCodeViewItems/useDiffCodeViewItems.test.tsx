@@ -498,4 +498,28 @@ describe("useDiffCodeViewItems", () => {
 			expect(diffItem(result.current.items, "new.ts").edit).toBe(true),
 		);
 	});
+
+	test("unmounting aborts a pending new-file load", async () => {
+		patchByCategory.set("unstaged", NEW_FILE);
+		const signals: AbortSignal[] = [];
+		const loadNewFileEditDiff = mock(
+			(_itemId: string, _fileDiff: FileDiffMetadata, signal: AbortSignal) => {
+				signals.push(signal);
+				return new Promise<FileDiffMetadata>(() => {});
+			},
+		);
+		const file = unstagedFile("new.ts", "untracked");
+		const { result, rerender, unmount } = renderItems([file]);
+		await waitFor(() => diffItem(result.current.items, "new.ts"));
+		rerender({
+			...options([file]),
+			editingSet: new Set(["unstaged:new.ts"]),
+			loadNewFileEditDiff,
+		});
+		await waitFor(() => expect(signals).toHaveLength(1));
+
+		unmount();
+
+		expect(signals[0]?.aborted).toBe(true);
+	});
 });

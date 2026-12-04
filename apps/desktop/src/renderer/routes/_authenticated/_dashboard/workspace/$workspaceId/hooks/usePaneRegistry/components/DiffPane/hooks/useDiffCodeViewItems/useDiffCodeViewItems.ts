@@ -597,6 +597,13 @@ export function useDiffCodeViewItems({
 		new Map<string, PendingNewFileEditDiff>(),
 	);
 	useEffect(() => {
+		const pending = pendingNewFileEditDiffsRef.current;
+		return () => {
+			for (const entry of pending.values()) entry.controller.abort();
+			pending.clear();
+		};
+	}, []);
+	useEffect(() => {
 		const editingIds = new Set<string>();
 		for (const [itemId, file] of fileByItemId) {
 			if (editingSet.has(getChangesetFileKey(file))) editingIds.add(itemId);

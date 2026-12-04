@@ -352,15 +352,7 @@ export function DiffPane({
 
 	const loadNewFileEditDiff = useCallback(
 		async (itemId: string, fileDiff: FileDiffMetadata, signal: AbortSignal) => {
-			const file = fileByItemIdRef.current.get(itemId);
-			let contents: string;
-			try {
-				if (!file) throw new Error(`no changeset file for ${fileDiff.name}`);
-				const { newFile } = await trpcClient.git.getDiff.query(
-					createGetDiffInput(workspaceId, file),
-				);
-				contents = newFile.contents;
-			} catch (error) {
+			const failToOpen = (error: unknown) => {
 				if (!signal.aborted) {
 					leaveEditing(itemId);
 					toast.error(
@@ -370,7 +362,18 @@ export function DiffPane({
 						{ description: errorMessage(error) },
 					);
 				}
-				throw error;
+				return error;
+			};
+			const file = fileByItemIdRef.current.get(itemId);
+			let contents: string;
+			try {
+				if (!file) throw new Error(`no changeset file for ${fileDiff.name}`);
+				const { newFile } = await trpcClient.git.getDiff.query(
+					createGetDiffInput(workspaceId, file),
+				);
+				contents = newFile.contents;
+			} catch (error) {
+				throw failToOpen(error);
 			}
 			signal.throwIfAborted();
 			if (isDiffContentTooLarge("", contents)) {
@@ -380,8 +383,7 @@ export function DiffPane({
 			}
 			const editDiff = createNewFileEditDiff(fileDiff, contents);
 			if (!editDiff) {
-				leaveEditing(itemId);
-				throw new Error(`${file.path} no longer matches its diff`);
+				throw failToOpen(new Error(`${file.path} no longer matches its diff`));
 			}
 			return editDiff;
 		},

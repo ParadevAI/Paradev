@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { type FileDiffMetadata, parsePatchFiles } from "@pierre/diffs";
+import {
+	type FileDiffMetadata,
+	hydratePartialDiff,
+	parsePatchFiles,
+} from "@pierre/diffs";
 import {
 	canPrepareDiffForEditing,
 	createNewFileEditDiff,
@@ -30,6 +34,19 @@ describe("canPrepareDiffForEditing", () => {
 
 	test("rejects a partial diff that can't be hydrated", () => {
 		expect(canPrepareDiffForEditing(deletedPatch)).toBe(false);
+	});
+});
+
+describe("canPrepareDiffForEditing matches @pierre/diffs", () => {
+	test("Pierre hydrates a partial change but not a new or deleted file", () => {
+		const hydrate = (fileDiff: FileDiffMetadata) => () =>
+			hydratePartialDiff("clone", fileDiff, {
+				oldFile: { name: fileDiff.name, contents: "old\n" },
+				newFile: { name: fileDiff.name, contents: "new\n" },
+			});
+		expect(hydrate(changePatch)).not.toThrow();
+		expect(hydrate(newFilePatch)).toThrow("cannot be hydrated");
+		expect(hydrate(deletedPatch)).toThrow("cannot be hydrated");
 	});
 });
 
