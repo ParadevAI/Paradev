@@ -1,9 +1,11 @@
 import { boolean, CLIError, number, string } from "@superset/cli-framework";
+import { readChatTerminal } from "../../../lib/chat-terminal";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 
 export default command({
-	description: "Read a terminal's current screen back as text",
+	description:
+		"Read a terminal's current screen back as text; for a chat agent, its recent messages",
 	options: {
 		workspace: string().required().desc("Workspace ID"),
 		host: string().desc(
@@ -11,7 +13,7 @@ export default command({
 		),
 		local: boolean().desc("The workspace is on this machine"),
 		terminal: string().required().desc("Terminal ID to read"),
-		maxLines: number().int().desc("Cap returned rows from the bottom"),
+		maxLines: number().int().min(1).desc("Cap returned rows from the bottom"),
 	},
 	run: async ({ ctx, options }) => {
 		const organizationId = ctx.config.organizationId;
@@ -30,11 +32,18 @@ export default command({
 			options.workspace,
 		);
 
-		const result = await target.client.terminal.snapshot.query({
+		const ref = {
 			terminalId: options.terminal,
 			workspaceId: options.workspace,
-			maxLines: options.maxLines ?? undefined,
-		});
+		};
+		const maxLines = options.maxLines ?? undefined;
+		const result = await target.client.terminal.snapshot
+			.query({ ...ref, maxLines })
+			.catch(async (error: unknown) => {
+				const chat = await readChatTerminal(target.client, ref, maxLines);
+				if (!chat) throw error;
+				return chat;
+			});
 
 		return {
 			data: result,

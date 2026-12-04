@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { agentSurfaceInput, resolveAgentSurface } from "../../agent-surface";
 import { defineTool } from "../../define-tool";
 import {
 	workspaceLocationInput,
@@ -16,7 +17,7 @@ export function register(server: McpServer): void {
 			openWorldHint: true,
 		},
 		description:
-			"Create (launch) an agent session inside an existing workspace on its host: runs the named agent preset (or HostAgentConfig instance) with the given prompt in a fresh terminal session. Omit hostId for a cloud workspace; for a host workspace, use hosts_list / workspaces_list to find the hostId. Use this to start a second agent in a workspace that already exists; for create-and-spawn in a single call, pass `agents` to workspaces_create instead.",
+			"Create (launch) an agent session inside an existing workspace on its host: runs the named agent preset (or HostAgentConfig instance) with the given prompt in a new chat or terminal session (see `surface`). Omit hostId for a cloud workspace; for a host workspace, use hosts_list / workspaces_list to find the hostId. Use this to start a second agent in a workspace that already exists; for create-and-spawn in a single call, pass `agents` to workspaces_create instead.",
 		inputSchema: {
 			...workspaceLocationInput,
 			workspaceId: z
@@ -62,12 +63,14 @@ export function register(server: McpServer): void {
 				.describe(
 					"Host-scoped attachment UUIDs. The host resolves these to absolute paths and appends them to the prompt.",
 				),
+			surface: agentSurfaceInput,
 		},
 		handler: async (input, ctx) => {
 			return workspaceServiceCall<{
 				kind: "terminal";
 				sessionId: string;
 				label: string;
+				chatSessionId?: string;
 			}>(input, ctx, "agents.run", "mutation", {
 				workspaceId: input.workspaceId,
 				agent: input.agent,
@@ -76,6 +79,7 @@ export function register(server: McpServer): void {
 				effort: input.effort,
 				resumeSessionId: input.resumeSessionId,
 				attachmentIds: input.attachmentIds,
+				surface: await resolveAgentSurface(ctx, input),
 			});
 		},
 	});
