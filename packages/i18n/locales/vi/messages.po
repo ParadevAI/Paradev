@@ -7823,6 +7823,9 @@ msgstr "Tôi có cần gói đăng ký coding agent riêng không?"
 msgid "Do nothing"
 msgstr "Không làm gì"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "Các bạn có Thỏa thuận xử lý dữ liệu (DPA) không?"
+
 msgid "Do you proxy my model calls?"
 msgstr "Các lệnh gọi model của tôi có đi qua proxy của bạn không?"
 
@@ -7961,6 +7964,9 @@ msgstr "Đang tải xuống..."
 
 msgid "Downloads"
 msgstr "Tải xuống"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "Nháp"
@@ -16611,6 +16617,9 @@ msgstr "Đọc changelog ↗"
 msgid "Read the docs"
 msgstr "Đọc tài liệu"
 
+msgid "Read the DPA"
+msgstr "Đọc DPA"
+
 msgid "Read the guide"
 msgstr "Đọc hướng dẫn"
 
@@ -23784,6 +23793,9 @@ msgstr "Có. Các worktree đã nhập vẫn ở nguyên chỗ cũ, nên cả ha
 
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "Có. Với các gói có không gian làm việc trên đám mây, chủ sở hữu có thể mua thêm GB-giờ với số lượng bất kỳ, giá {packPrice} cho mỗi GB-giờ, trong Cài đặt, Thanh toán. GB-giờ đã mua được dùng sau quỹ hằng tháng và không bao giờ hết hạn, và tự động nạp thêm có thể mua thêm khi sắp hết."
+
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "Có. DPA của chúng tôi áp dụng cho mọi tổ chức dùng gói Paradev trả phí. Paradev đã ký sẵn, nên bạn không cần ký gì thêm. DPA bao gồm Điều khoản hợp đồng tiêu chuẩn của EU và Phụ lục của Vương quốc Anh."
 
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "Có. Paradev đã hoàn tất kiểm toán SOC 2 Type II với một đơn vị kiểm toán độc lập, bao quát các biện pháp bảo mật vận hành theo thời gian. Hãy yêu cầu báo cáo và xem tài liệu bảo mật tại {trustHost}."

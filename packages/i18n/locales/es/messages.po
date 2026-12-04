@@ -7823,6 +7823,9 @@ msgstr "¿Necesito mis propias suscripciones a agentes de código?"
 msgid "Do nothing"
 msgstr "No hacer nada"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "¿Ofrecen un acuerdo de tratamiento de datos (DPA)?"
+
 msgid "Do you proxy my model calls?"
 msgstr "¿Mis llamadas a los modelos pasan por un proxy?"
 
@@ -7961,6 +7964,9 @@ msgstr "Descargando..."
 
 msgid "Downloads"
 msgstr "Descargas"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "Borrador"
@@ -16611,6 +16617,9 @@ msgstr "Leer el registro de cambios ↗"
 msgid "Read the docs"
 msgstr "Leer la documentación"
 
+msgid "Read the DPA"
+msgstr "Leer el DPA"
+
 msgid "Read the guide"
 msgstr "Leer la guía"
 
@@ -23784,6 +23793,9 @@ msgstr "Sí. Los worktrees importados se quedan donde están, así que ambas app
 
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "Sí. En los planes con espacios de trabajo en la nube, los propietarios pueden comprar cualquier cantidad de GB-horas extra a {packPrice} por GB-hora en Configuración, Facturación. Las GB-horas compradas se usan después del fondo mensual y nunca caducan, y la recarga automática puede comprar más cuando se agotan."
+
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "Sí. Nuestro DPA se aplica a todas las organizaciones con un plan de pago de Paradev. Paradev ya lo ha firmado, así que no tienes que firmar nada. Incluye las cláusulas contractuales tipo de la UE y el Addendum del Reino Unido."
 
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "Sí. Paradev ha superado una auditoría SOC 2 Type II con un auditor independiente, que cubre nuestros controles de seguridad en funcionamiento a lo largo del tiempo. Solicita el informe y consulta nuestra documentación de seguridad en {trustHost}."

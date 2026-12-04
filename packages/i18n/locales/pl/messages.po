@@ -7823,6 +7823,9 @@ msgstr "Czy potrzebuję własnych subskrypcji agentów kodujących?"
 msgid "Do nothing"
 msgstr "Nic nie rób"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "Czy oferujecie umowę powierzenia przetwarzania danych (DPA)?"
+
 msgid "Do you proxy my model calls?"
 msgstr "Czy pośredniczycie w wywołaniach moich modeli?"
 
@@ -7961,6 +7964,9 @@ msgstr "Pobieranie..."
 
 msgid "Downloads"
 msgstr "Pobrane"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "Szkic"
@@ -16611,6 +16617,9 @@ msgstr "Przeczytaj changelog ↗"
 msgid "Read the docs"
 msgstr "Przeczytaj dokumentację"
 
+msgid "Read the DPA"
+msgstr "Przeczytaj DPA"
+
 msgid "Read the guide"
 msgstr "Przeczytaj przewodnik"
 
@@ -23784,6 +23793,9 @@ msgstr "Tak. Zaimportowane worktree zostają tam, gdzie są, więc obie aplikacj
 
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "Tak. W planach z chmurowymi przestrzeniami roboczymi właściciele mogą kupić dowolną liczbę dodatkowych GB-godzin w cenie {packPrice} za GB-godzinę w Ustawieniach, Rozliczenia. Kupione GB-godziny są używane po miesięcznej puli i nigdy nie wygasają, a automatyczne doładowanie może kupić więcej, gdy się kończą."
+
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "Tak. Nasza DPA obowiązuje każdą organizację z płatnym planem Paradev. Paradev już ją podpisał, więc nie musisz niczego podpisywać. Zawiera standardowe klauzule umowne UE oraz brytyjski aneks."
 
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "Tak. Paradev przeszedł audyt SOC 2 Type II u niezależnego audytora, obejmujący działanie naszych zabezpieczeń w czasie. Poproś o raport i zapoznaj się z dokumentacją bezpieczeństwa na {trustHost}."

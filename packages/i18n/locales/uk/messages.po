@@ -7817,6 +7817,9 @@ msgstr "Чи потрібні мені власні підписки на код
 msgid "Do nothing"
 msgstr "Нічого не робити"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "Чи є у вас угода про обробку даних (DPA)?"
+
 msgid "Do you proxy my model calls?"
 msgstr "Чи проксіюєте ви мої запити до моделей?"
 
@@ -7955,6 +7958,9 @@ msgstr "Завантаження..."
 
 msgid "Downloads"
 msgstr "Завантаження"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "Чернетка"
@@ -16605,6 +16611,9 @@ msgstr "Прочитати журнал змін ↗"
 msgid "Read the docs"
 msgstr "Читати документацію"
 
+msgid "Read the DPA"
+msgstr "Читати DPA"
+
 msgid "Read the guide"
 msgstr "Прочитати посібник"
 
@@ -23778,6 +23787,9 @@ msgstr "Так. Імпортовані worktree залишаються на св
 
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "Так. На тарифах із хмарними робочими просторами власники можуть купити будь-яку кількість додаткових ГБ-годин за ціною {packPrice} за ГБ-годину в розділі «Налаштування», «Оплата». Куплені ГБ-години використовуються після щомісячного пулу й ніколи не згоряють, а автопоповнення може докуповувати їх, коли вони закінчуються."
+
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "Так. Наша DPA діє для кожної організації на платному тарифі Paradev. Paradev уже підписав її, тож вам нічого підписувати не потрібно. Вона містить стандартні договірні положення ЄС і британський додаток."
 
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "Так. Paradev пройшов аудит SOC 2 Type II у незалежного аудитора, який охоплює роботу наших засобів безпеки протягом певного часу. Запросіть звіт і перегляньте нашу документацію з безпеки на {trustHost}."

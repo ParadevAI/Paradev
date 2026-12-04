@@ -7823,6 +7823,9 @@ msgstr "我需要自備編碼代理程式的訂閱嗎？"
 msgid "Do nothing"
 msgstr "不執行任何操作"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "你們提供資料處理協議（DPA）嗎？"
+
 msgid "Do you proxy my model calls?"
 msgstr "你們會代理我的模型呼叫嗎？"
 
@@ -7961,6 +7964,9 @@ msgstr "正在下載..."
 
 msgid "Downloads"
 msgstr "下載"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "草稿"
@@ -16611,6 +16617,9 @@ msgstr "閱讀更新日誌 ↗"
 msgid "Read the docs"
 msgstr "閱讀文件"
 
+msgid "Read the DPA"
+msgstr "閱讀 DPA"
+
 msgid "Read the guide"
 msgstr "閱讀指南"
 
@@ -23784,6 +23793,9 @@ msgstr "可以。匯入的 worktree 留在原位置，所以兩個應用程式�
 
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "可以。在包含雲端工作區的方案中，擁有者可以在設定的帳單中以每 GB 小時 {packPrice} 的價格購買任意數量的額外 GB 小時。購買的 GB 小時在每月額度池之後使用，永不過期，餘量不足時自動加值可以繼續購買。"
+
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "有。我們的 DPA 適用於所有使用 Paradev 付費方案的組織。Paradev 已經簽署，您不需要再簽署任何文件。其中包含歐盟標準契約條款和英國附錄。"
 
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "是的。Paradev已通過獨立審計機構的SOC 2 Type II審計，覆蓋我們的安全控制在一段時間內的實際執行情況。可在{trustHost}索取報告並查閱我們的安全文件。"
