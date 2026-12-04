@@ -26,6 +26,32 @@ import { type TrendView, toChartData } from "./utils/toChartData";
 
 const STACK_TICKS = [0, 0.25, 0.5, 0.75, 1];
 
+interface LineDotProps {
+	index: number;
+	cx?: number;
+	cy?: number;
+	stroke?: string;
+	points: Array<{ value?: unknown }>;
+}
+
+// With connectNulls off, a week between two hidden weeks has no segment to draw.
+function isolatedDot({ index, cx, cy, stroke, points }: LineDotProps) {
+	const isolated =
+		points[index]?.value != null &&
+		points[index - 1]?.value == null &&
+		points[index + 1]?.value == null;
+	return (
+		<circle
+			key={index}
+			cx={cx}
+			cy={cy}
+			r={isolated ? 3 : 0}
+			fill={stroke}
+			stroke="none"
+		/>
+	);
+}
+
 export function ModelTrends({ trends }: { trends: ModelTrendsData }) {
 	const { t, i18n } = useLingui();
 	const [view, setView] = useState<TrendView>("tokens");
@@ -172,7 +198,7 @@ export function ModelTrends({ trends }: { trends: ModelTrendsData }) {
 									type="linear"
 									stroke={series.color}
 									strokeWidth={2}
-									dot={false}
+									dot={isolatedDot}
 									connectNulls={false}
 									isAnimationActive={false}
 								/>

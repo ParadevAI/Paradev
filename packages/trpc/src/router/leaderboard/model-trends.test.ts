@@ -146,6 +146,7 @@ describe("buildModelTrends", () => {
 				cell(W1, "popular-model", 100, 90),
 			],
 			totals: [{ week: W1, tokens: 1_000, developers: 100 }],
+			limit: 1,
 		});
 		const models = (series: { model: string }[]) =>
 			series.map((entry) => entry.model);
