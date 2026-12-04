@@ -200,6 +200,11 @@ const LEGAL_LINKS: FooterLink[] = [
 	},
 ];
 
+const AD_LANDING_PATHS = new Set([
+	"/land/claude-code-gui",
+	"/land/conductor-alternative",
+]);
+
 export function Footer({
 	locale,
 	year,
@@ -213,17 +218,23 @@ export function Footer({
 	const barePath = isSupportedLocale(firstSegment)
 		? `/${restSegments.join("/")}`
 		: pathname;
+	// Ad landing pages end with their own CTA, so the footer skips its own.
+	const isAdLanding = AD_LANDING_PATHS.has(barePath);
 
 	return (
-		<footer className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden border-t border-border bg-background">
+		<footer
+			className={`relative isolate flex flex-col overflow-hidden border-t border-border bg-background ${isAdLanding ? "pt-16" : "min-h-[calc(100svh-4rem)]"}`}
+		>
 			<FooterBackdrop />
-			<div className="flex flex-1 items-center">
-				{barePath === "/land/black-friday" ? (
-					<BlackFridayCTA />
-				) : (
-					<CTASection />
-				)}
-			</div>
+			{!isAdLanding && (
+				<div className="flex flex-1 items-center">
+					{barePath === "/land/black-friday" ? (
+						<BlackFridayCTA />
+					) : (
+						<CTASection />
+					)}
+				</div>
+			)}
 			<m.div
 				initial={{ opacity: 0 }}
 				whileInView={{ opacity: 1 }}

@@ -193,11 +193,6 @@ export const adLandingCopy = {
 					competitor: yes(),
 				},
 				{
-					label: "Cloud workspaces",
-					paradev: yes("Team plan"),
-					competitor: yes(),
-				},
-				{
 					label: "Linux",
 					paradev: yes("macOS and Linux"),
 					competitor: no("macOS"),
