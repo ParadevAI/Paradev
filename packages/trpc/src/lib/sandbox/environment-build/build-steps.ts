@@ -67,21 +67,20 @@ async function runningBoxName(buildId: string): Promise<string> {
  * on; null for a build that already finished. Under the overlay flag the
  * build also writes a template drive, decided here once.
  */
-export async function beginBuild(buildId: string): Promise<string | null> {
+export async function beginBuild(
+	buildId: string,
+): Promise<{ sourceRef: string; templateDrive: string | null } | null> {
 	"use step";
 	const loaded = await loadBuild(buildId);
 	if (!loaded || loaded.build.status !== "running") return null;
 	const { build, environment } = loaded;
-	if (
+	const templateDrive =
 		environment.region === OVERLAY_ROOT_REGION &&
 		(await overlayRootEnabled(build.organizationId))
-	) {
-		await claimBuildTemplate(
-			buildId,
-			sandboxTemplateDrive(environment.id, buildId, environment.region),
-		);
-	}
-	return environment.sourceRef;
+			? sandboxTemplateDrive(environment.id, buildId, environment.region)
+			: null;
+	if (templateDrive) await claimBuildTemplate(buildId, templateDrive);
+	return { sourceRef: environment.sourceRef, templateDrive };
 }
 
 /**
@@ -119,10 +118,10 @@ export async function createBox(
 
 export async function createTemplateBox(
 	buildId: string,
-): Promise<string | null> {
+	templateDrive: string,
+): Promise<string> {
 	"use step";
 	const { build, environment } = await runningBuild(buildId);
-	if (!build.templateDrive) return null;
 	const inputs = await prepareBuild(build);
 	await within(
 		createBuildBox({
@@ -131,7 +130,7 @@ export async function createTemplateBox(
 			networkPolicy: inputs.networkPolicy,
 			organizationId: build.organizationId,
 			sessionTimeoutMs: BUILD_LIMIT_MS,
-			templateDrive: build.templateDrive,
+			templateDrive,
 		}),
 		BOX_READY_MS,
 		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,

@@ -191,7 +191,7 @@ stub(vercel, {
 	waitForDriveDetached: async () => {
 		const stopped = stoppedAt.get(`${BOX}-tpl`);
 		if (stopped !== undefined && now - stopped < STOP_MS) {
-			throw new vercel.DriveStillAttachedError("drive", `${BOX}-tpl`);
+			await workflow.sleep(stopped + STOP_MS - now);
 		}
 	},
 	deleteDrive: async (name: string) => {
@@ -373,8 +373,9 @@ describe("environmentBuildWorkflow", () => {
 		expect(now - started).toBeGreaterThan(8 * 60_000);
 	});
 
-	test("an [install] that fails keeps the golden and deletes the box", async () => {
+	test("an [install] that fails keeps the golden, deletes the box and touches no template box", async () => {
 		install = { durationMs: 5_000, exitCode: 2, output: "boom" };
+		deleteFails.add(`${BOX}-tpl`);
 		expect(await environmentBuildWorkflow(BUILD_ID)).toBe("failed");
 		expect(build.error).toBe("[install] exited with 2:\nboom");
 		expect(calls).not.toContain("stop");
@@ -526,15 +527,9 @@ describe("environmentBuildWorkflow", () => {
 			expect(build.templateDeletedAt).not.toBeNull();
 		});
 
-		test("a hung template whose drop fails still lets the golden activate", async () => {
+		test("a template that hangs is dropped at the build limit and the golden still activates, even when the drop fails", async () => {
 			layoutHangs = true;
 			deleteFails.add(`${BOX}-tpl`);
-			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
-			expect(build.goldenRef).toBe(BOX);
-		});
-
-		test("a template that hangs is dropped at the build limit and the golden still activates", async () => {
-			layoutHangs = true;
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(build.templateDeletedAt).not.toBeNull();
 			expect(build.goldenRef).toBe(BOX);
