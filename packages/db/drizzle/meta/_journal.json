@@ -1485,6 +1485,13 @@
       "when": 1796324358607,
       "tag": "0211_environment_build_template_drive",
       "breakpoints": true
+    },
+    {
+      "idx": 212,
+      "version": "7",
+      "when": 1796418797654,
+      "tag": "0212_drop_environment_build_image_columns",
+      "breakpoints": true
     }
   ]
 }
