@@ -1,0 +1,24 @@
+{
+	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"functions": {
+		"src/app/api/cloud-workspaces/jobs/reap-retention/route.ts": {
+			"experimentalTriggers": [{ "type": "schedule/v1beta" }]
+		},
+		"src/app/api/cloud-workspaces/jobs/reap-retention-item/route.ts": {
+			"experimentalTriggers": [
+				{
+					"type": "queue/v2beta",
+					"topic": "cloud-workspace-cleanup",
+					"maxConcurrency": 4,
+					"maxDeliveries": 1
+				}
+			]
+		}
+	},
+	"schedules": {
+		"cloud-workspace-cleanup": {
+			"schedule": "*/15 * * * *",
+			"function": "api/cloud-workspaces/jobs/reap-retention"
+		}
+	}
+}

@@ -1,3 +1,4 @@
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { cn } from "@superset/ui/utils";
 import { useState } from "react";
 import { LuLoader } from "react-icons/lu";
@@ -51,7 +52,10 @@ export function TemplateCard({
 				)}
 				{cloning && (
 					<div className="absolute inset-0 flex items-center justify-center bg-black/40">
-						<LuLoader className="size-6 animate-spin text-white" />
+						<SpinningIcon
+							icon={LuLoader}
+							className="size-6 animate-spin text-white"
+						/>
 					</div>
 				)}
 			</div>

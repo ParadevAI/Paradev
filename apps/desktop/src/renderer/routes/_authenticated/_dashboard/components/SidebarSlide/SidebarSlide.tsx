@@ -1,6 +1,6 @@
 import { TabVisibilityContext } from "@superset/panes";
 import { cn } from "@superset/ui/utils";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export type SidebarSlideMode = "closed" | "open" | "expanded";
 
@@ -31,11 +31,14 @@ export function SidebarSlide({
 		to: SidebarSlideMode;
 		/** Where a move that reverses another one starts: the width on screen. */
 		fromWidth: number | undefined;
+		/** Where a slide that reverses another one starts: the offset on screen. */
+		fromOffset: number | undefined;
 	} | null>(null);
 	const [armed, setArmed] = useState(false);
 	const [hasOpened, setHasOpened] = useState(mode !== "closed");
 	const headingRef = useRef(mode);
 	const slideRef = useRef<HTMLDivElement>(null);
+	const layerRef = useRef<HTMLDivElement>(null);
 	const movingRef = useRef(false);
 	const onLayoutFrameRef = useRef(onLayoutFrame);
 	onLayoutFrameRef.current = onLayoutFrame;
@@ -47,9 +50,12 @@ export function SidebarSlide({
 		const fromWidth = movingRef.current
 			? slideRef.current?.getBoundingClientRect().width
 			: undefined;
+		const fromOffset = movingRef.current
+			? measureOffset(slideRef.current, layerRef.current, edge)
+			: undefined;
 		movingRef.current = true;
 		if (mode !== "closed") setHasOpened(true);
-		setMove({ from, to: mode, fromWidth });
+		setMove({ from, to: mode, fromWidth, fromOffset });
 		setArmed(false);
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		let frame = requestAnimationFrame(() => {
@@ -72,11 +78,16 @@ export function SidebarSlide({
 			cancelAnimationFrame(layoutFrame);
 			clearTimeout(timer);
 		};
-	}, [mode, durationMs]);
+	}, [mode, durationMs, edge]);
 
 	useEffect(() => {
 		if (!move) onLayoutFrameRef.current?.();
 	}, [move]);
+
+	const fill = move
+		? move.from === "expanded" || move.to === "expanded"
+		: settled === "expanded";
+	const content = useMemo(() => children(fill), [children, fill]);
 
 	if (!alwaysMounted && !hasOpened) return null;
 	if (!alwaysMounted && !keepMounted && !move && settled === "closed")
@@ -87,36 +98,63 @@ export function SidebarSlide({
 	// switching never remounts the panes.
 	const inFlow = !move && settled === "open";
 	const hidden = !move && settled === "closed";
+	const slides =
+		move !== null && move.from !== "expanded" && move.to !== "expanded";
 	const widthOf = (m: SidebarSlideMode) =>
 		m === "closed" ? 0 : m === "open" ? width : "100%";
-	const fill = move
-		? move.from === "expanded" || move.to === "expanded"
-		: settled === "expanded";
-	const panelWidth = move
+	const offsetOf = (m: SidebarSlideMode) => (m === "closed" ? width : 0);
+	const panelWidth = slides
+		? 0
+		: move
+			? armed
+				? widthOf(move.to)
+				: (move.fromWidth ?? widthOf(move.from))
+			: widthOf(settled);
+	const offset = move
 		? armed
-			? widthOf(move.to)
-			: (move.fromWidth ?? widthOf(move.from))
-		: widthOf(settled);
+			? offsetOf(move.to)
+			: (move.fromOffset ?? offsetOf(move.from))
+		: 0;
 	const contentWidth = fill ? "100%" : width;
-	const transition = {
-		transitionProperty: "width",
-		transitionDuration: move && armed ? `${durationMs}ms` : "0ms",
-		willChange: move ? "width" : undefined,
-	};
+	const duration = move && armed ? `${durationMs}ms` : "0ms";
 
 	return (
 		<div
 			ref={slideRef}
 			data-sidebar-slide=""
 			className="relative flex h-full shrink-0 ease-[ease] motion-reduce:transition-none"
-			style={{ width: inFlow ? undefined : panelWidth, ...transition }}
+			style={{
+				width: inFlow ? undefined : panelWidth,
+				transitionProperty: "width",
+				transitionDuration: slides ? "0ms" : duration,
+				willChange: move && !slides ? "width" : undefined,
+			}}
 		>
 			<div
+				ref={layerRef}
 				data-browser-layer={inFlow ? undefined : "raised"}
 				className={cn(
 					"overflow-hidden",
-					inFlow ? "flex h-full" : "absolute inset-0 z-30",
+					inFlow
+						? "flex h-full"
+						: slides
+							? cn(
+									"absolute inset-y-0 z-30 ease-[ease] motion-reduce:transition-none",
+									edge === "left" ? "left-0" : "right-0",
+								)
+							: "absolute inset-0 z-30",
 				)}
+				style={
+					slides
+						? {
+								width,
+								transform: `translateX(${edge === "left" ? -offset : offset}px)`,
+								transitionProperty: "transform",
+								transitionDuration: duration,
+								willChange: "transform",
+							}
+						: undefined
+				}
 			>
 				<div
 					inert={hidden}
@@ -136,10 +174,21 @@ export function SidebarSlide({
 					}}
 				>
 					<TabVisibilityContext.Provider value={!hidden}>
-						{children(fill)}
+						{content}
 					</TabVisibilityContext.Provider>
 				</div>
 			</div>
 		</div>
 	);
+}
+
+function measureOffset(
+	slide: HTMLElement | null,
+	layer: HTMLElement | null,
+	edge: "left" | "right",
+): number | undefined {
+	if (!slide || !layer) return undefined;
+	const box = slide.getBoundingClientRect();
+	const shown = layer.getBoundingClientRect();
+	return edge === "left" ? box.left - shown.left : shown.right - box.right;
 }

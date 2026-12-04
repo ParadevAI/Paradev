@@ -925,6 +925,8 @@ export const environments = pgTable(
 		scope: environmentScope().notNull().default("organization"),
 		/** The size a workspace boots at when its create names none; null means the organization's default. */
 		machineSize: text("machine_size"),
+		/** The `config.toml` its builds and boxes run; null falls back to the primary repository's own file. */
+		config: text(),
 		createdByUserId: uuid("created_by_user_id").references(() => users.id, {
 			onDelete: "set null",
 		}),
@@ -1045,7 +1047,8 @@ export const environmentSecrets = pgTable(
 /**
  * One build of an environment's golden from `[install]`. The running row is
  * the lock: at most one per environment. A build keeps the newest goldens
- * and deletes older ones, setting `golden_deleted_at`.
+ * and deletes older ones, setting `golden_deleted_at`; a kept one can be
+ * restored.
  */
 export const environmentBuilds = pgTable(
 	"environment_builds",
@@ -1064,6 +1067,11 @@ export const environmentBuilds = pgTable(
 		commitSha: text("commit_sha"),
 		goldenRef: text("golden_ref"),
 		goldenDeletedAt: timestamp("golden_deleted_at", { withTimezone: true }),
+		templateDrive: text("template_drive"),
+		templateDeletedAt: timestamp("template_deleted_at", { withTimezone: true }),
+		imageDigest: text("image_digest"),
+		goldenSnapshotId: text("golden_snapshot_id"),
+		bundleSha: text("bundle_sha"),
 		error: text(),
 		startedAt: timestamp("started_at", { withTimezone: true })
 			.notNull()
@@ -1134,6 +1142,8 @@ export const cloudWorkspaces = pgTable(
 		}),
 		failureReason: cloudWorkspaceFailureReason("failure_reason"),
 		failedAt: timestamp("failed_at", { withTimezone: true }),
+		/** The workspace's own read-write drive; null on a workspace without one. */
+		workspaceDrive: text("drive_name"),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),
@@ -2388,6 +2398,7 @@ export const pages = pgTable(
 		watchedByAgent: text("watched_by_agent"),
 		watchState: jsonb("watch_state").$type<PageWatchOwnership>(),
 		watchHeartbeatAt: timestamp("watch_heartbeat_at", { withTimezone: true }),
+		archivedAt: timestamp("archived_at", { withTimezone: true }),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),

@@ -8,10 +8,11 @@ for (const browserUrl of [
 	"https://api.paradev.com",
 	"http://localhost:3001",
 ]) {
-	test(`OAuth browser URLs preserve token identity with BROWSER_API_URL=${browserUrl}`, () => {
+	test(`OAuth browser URLs and token issuer with BROWSER_API_URL=${browserUrl}`, () => {
 		const env = {
 			...process.env,
 			NEXT_PUBLIC_API_URL: identityUrl,
+			NEXT_PUBLIC_ROOT_DOMAIN: "paradev.com",
 			BROWSER_API_URL: browserUrl,
 			SKIP_ENV_VALIDATION: "1",
 		};
@@ -29,6 +30,11 @@ for (const browserUrl of [
 			const clientDocument = await (await clientMetadata(new Request("https://metadata.test"), { params: Promise.resolve({ connector: "google" }) })).json();
 			const { GET: protectedMetadata } = await import("./src/app/.well-known/oauth-protected-resource/[...path]/route.ts");
  const protectedDocument = await (await protectedMetadata(new Request("https://api.paradev.com/.well-known/oauth-protected-resource/mcp"), { params: Promise.resolve({ path: ["mcp"] }) })).json();
+ const { GET: rootProtectedMetadata } = await import("./src/app/.well-known/oauth-protected-resource/route.ts");
+ const canonicalProtectedDocuments = [
+  await (await rootProtectedMetadata(new Request("https://api.superset.sh/.well-known/oauth-protected-resource"))).text(),
+  ...(await Promise.all([["mcp"], ["mcp", "plugins", "superset", "linear"]].map(async (path) => (await protectedMetadata(new Request("https://api.superset.sh/.well-known/oauth-protected-resource/" + path.join("/")), { params: Promise.resolve({ path }) })).text()))),
+ ];
  const dbUtils = await import("@superset/db/utils");
  const { spyOn } = await import("bun:test");
  spyOn(dbUtils, "findOrgMembership").mockImplementation(async () => ({ role: "member" }));
@@ -52,6 +58,7 @@ for (const browserUrl of [
 				baseURL: auth.options.baseURL,
 				clientDocument,
 				protectedDocument,
+				canonicalProtectedDocuments,
 				authorizationRedirect: authorization.searchParams.get("redirect_uri"),
 				exchangeRedirect,
 				metadata: await auth.api.getOAuthServerConfig(),
@@ -72,14 +79,23 @@ for (const browserUrl of [
 		expect(result.exitCode, result.stderr.toString()).toBe(0);
 		const config = JSON.parse(result.stdout.toString().trim());
 		const expectedUrl = browserUrl || identityUrl;
+		const expectedIssuer =
+			browserUrl === "https://api.paradev.com" ? browserUrl : identityUrl;
 		expect(config.baseURL).toBe(expectedUrl);
 		expect(config.authorizationRedirect).toBe(
 			`${expectedUrl}/api/integrations/google/callback`,
 		);
 		expect(config.exchangeRedirect).toBe(config.authorizationRedirect);
-		expect(config.protectedDocument.resource).toBe(`${identityUrl}/mcp`);
+		expect(config.protectedDocument.resource).toBe(
+			"https://api.paradev.com/mcp",
+		);
+		expect(config.canonicalProtectedDocuments).toEqual(
+			Array(3).fill(
+				`{"resource":"https://api.superset.sh/mcp","authorization_servers":["${expectedIssuer}"],"scopes_supported":["openid","profile","email","offline_access"],"resource_name":"Paradev MCP Server","resource_documentation":"https://paradev.com/auth.md"}`,
+			),
+		);
 		expect(config.protectedDocument.authorization_servers).toEqual([
-			identityUrl,
+			expectedIssuer,
 		]);
 		expect(config.clientDocument.client_id).toBe(
 			`${expectedUrl}/api/connectors/google/client-metadata`,
@@ -87,9 +103,9 @@ for (const browserUrl of [
 		expect(config.clientDocument.redirect_uris).toEqual([
 			`${expectedUrl}/api/connectors/callback/google`,
 		]);
-		expect(config.issuer).toBe(identityUrl);
+		expect(config.issuer).toBe(expectedIssuer);
 		for (const metadata of [config.metadata, config.openid]) {
-			expect(metadata.issuer).toBe(identityUrl);
+			expect(metadata.issuer).toBe(expectedIssuer);
 			for (const [key, path] of Object.entries({
 				token_endpoint: "oauth2/token",
 				jwks_uri: "jwks",
@@ -115,6 +131,10 @@ for (const browserUrl of [
 			`${identityUrl}/`,
 			`${identityUrl}/api/v2/agent/mcp`,
 			`${identityUrl}/mcp`,
+			"https://api.paradev.com",
+			"https://api.paradev.com/",
+			"https://api.paradev.com/api/v2/agent/mcp",
+			"https://api.paradev.com/mcp",
 			"https://admin.paradev.com/api/mcp/cloud",
 		]);
 		expect(config.connectorRedirect).toBe(

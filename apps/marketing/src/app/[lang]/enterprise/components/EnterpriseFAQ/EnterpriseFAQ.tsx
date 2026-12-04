@@ -2,6 +2,7 @@
 
 import { Trans, useLingui } from "@lingui/react/macro";
 import { AnimatePresence, m } from "framer-motion";
+import Link from "next/link";
 import { useState } from "react";
 import { HiPlus } from "react-icons/hi2";
 import { ENTERPRISE_FAQ_ITEMS, type EnterpriseFAQItem } from "./constants";
@@ -54,6 +55,17 @@ function FAQAccordionItem({
 					>
 						<p className="pb-5 text-sm text-muted-foreground leading-relaxed pr-8">
 							{t(item.answer)}
+							{item.link && (
+								<>
+									{" "}
+									<Link
+										href={item.link.href}
+										className="text-foreground underline underline-offset-4"
+									>
+										{t(item.link.label)}
+									</Link>
+								</>
+							)}
 						</p>
 					</m.div>
 				)}

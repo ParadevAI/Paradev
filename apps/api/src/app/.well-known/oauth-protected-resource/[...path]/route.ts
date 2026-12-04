@@ -4,6 +4,7 @@ import { env } from "@/env";
 import {
 	buildProtectedResourceMetadata,
 	MCP_RESOURCE_PATH,
+	mcpResourceOrigin,
 } from "@/lib/oauth-metadata";
 
 interface RouteContext {
@@ -24,7 +25,7 @@ export async function GET(
 
 	return Response.json(
 		buildProtectedResourceMetadata(request, resourcePath, {
-			resourceUrl: `${env.NEXT_PUBLIC_API_URL}${MCP_RESOURCE_PATH}`,
+			resourceUrl: `${mcpResourceOrigin(request, env.NEXT_PUBLIC_API_URL)}${MCP_RESOURCE_PATH}`,
 			authorizationServerUrl:
 				typeof authServerMetadata.issuer === "string"
 					? authServerMetadata.issuer

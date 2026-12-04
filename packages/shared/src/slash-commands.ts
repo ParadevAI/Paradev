@@ -120,3 +120,55 @@ export function sortSlashCommandMatches<
 		})
 		.map((item) => item.command);
 }
+
+/** Old and new prefixes: Claude plugin entries, then `$` skills (Codex). */
+const RENAMED_PREFIXES = [
+	["superset:", "paradev:"],
+	["superset-", "paradev-"],
+] as const;
+
+/** Bundled plugin entries whose `paradev:` name differs from the old one. */
+export const RENAMED_PLUGIN_ENTRIES: Readonly<Record<string, string>> = {
+	"superset-automation": "paradev-automation",
+};
+
+const LEGACY_PLUGIN_ENTRIES: Readonly<Record<string, string>> =
+	Object.fromEntries(
+		Object.entries(RENAMED_PLUGIN_ENTRIES).map(([legacy, current]) => [
+			current,
+			legacy,
+		]),
+	);
+
+function legacyNameOf(name: string): string | null {
+	for (const [legacyPrefix, currentPrefix] of RENAMED_PREFIXES) {
+		if (!name.startsWith(currentPrefix)) continue;
+		const entry = name.slice(currentPrefix.length);
+		if (currentPrefix === "paradev-" && entry.includes(":")) continue;
+		return `${legacyPrefix}${LEGACY_PLUGIN_ENTRIES[entry] ?? entry}`;
+	}
+	return null;
+}
+
+/**
+ * Each bundled `paradev:<x>` (or `$paradev-<x>`) entry answers to its old
+ * `superset:` name too, so typing the old name still finds it. A `superset:`
+ * entry with a new twin (from an older build) is folded into the twin; one
+ * with no twin (a host from before the rename) stays as it is.
+ */
+export function foldLegacyPluginCommands<T extends { name: string }>(
+	commands: T[],
+): Array<{ command: T; legacyAliases: string[] }> {
+	const legacyOf = new Map<string, string>();
+	for (const { name } of commands) {
+		const legacy = legacyNameOf(name);
+		if (legacy) legacyOf.set(name, legacy);
+	}
+	const folded = new Set(legacyOf.values());
+	return commands
+		.filter((command) => !folded.has(command.name))
+		.map((command) => {
+			const legacy = legacyOf.get(command.name);
+			return { command, legacyAliases: legacy ? [legacy] : [] };
+		});
+}

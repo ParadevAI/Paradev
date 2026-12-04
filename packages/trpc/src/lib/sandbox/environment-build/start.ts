@@ -5,10 +5,11 @@ import {
 	environments,
 	type SelectEnvironmentBuild,
 } from "@superset/db/schema";
+import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
 import { and, eq, gt, isNull, lt } from "drizzle-orm";
 import { start } from "workflow/api";
 import { organizationPlan } from "../../billing/plan";
-import { readRepoHooks } from "../repo-hooks";
+import { environmentHooks } from "../repo-hooks";
 import {
 	environmentRepositoryRows,
 	installationTokenFor,
@@ -16,8 +17,7 @@ import {
 } from "../repositories";
 import { deleteSandbox } from "../vercel";
 import { environmentBuildWorkflow } from "./build-workflow";
-import { isProductionDeployment } from "./deployment";
-import { buildBoxName, freshBuildBoxName } from "./environment-build";
+import { buildBoxNames } from "./environment-build";
 import {
 	MANUAL_BUILD_WINDOW_MS,
 	MANUAL_BUILDS_PER_HOUR,
@@ -58,7 +58,7 @@ export async function expireStaleBuilds(environmentId: string): Promise<void> {
 		.update(environmentBuilds)
 		.set({
 			status: "failed",
-			error: "The build stopped unexpectedly",
+			error: BUILD_ERRORS.stoppedUnexpectedly,
 			finishedAt: new Date(now),
 		})
 		.where(
@@ -72,26 +72,12 @@ export async function expireStaleBuilds(environmentId: string): Promise<void> {
 	await deleteStaleBuildBoxes(expired.map((build) => build.id));
 }
 
-/**
- * Only production deletes: in a preview a stale row can be a copy of a
- * production build whose box is by now production's golden.
- */
 export async function deleteStaleBuildBoxes(
 	buildIds: readonly string[],
+	remove: (name: string) => Promise<unknown> = deleteSandbox,
 ): Promise<void> {
-	const names = buildIds.flatMap((id) => [
-		buildBoxName(id),
-		freshBuildBoxName(id),
-	]);
-	if (names.length === 0) return;
-	if (!isProductionDeployment()) {
-		console.log(
-			`[environment-build] not a production deployment: would delete ${names.join(", ")}`,
-		);
-		return;
-	}
-	for (const name of names) {
-		await deleteSandbox(name).catch((error: unknown) =>
+	for (const name of buildIds.flatMap(buildBoxNames)) {
+		await remove(name).catch((error: unknown) =>
 			console.error(`[environment-build] could not delete box ${name}`, error),
 		);
 	}
@@ -164,7 +150,8 @@ export async function startEnvironmentBuild(args: {
 			"This environment has no repositories to build",
 		);
 	}
-	const hooks = await readRepoHooks({
+	const hooks = await environmentHooks({
+		config: environment.config,
 		repo: primary,
 		branch: primary.defaultBranch,
 		token: (await installationTokenFor(repositories))?.token ?? null,
@@ -172,7 +159,9 @@ export async function startEnvironmentBuild(args: {
 	if (!hooks?.install) {
 		throw new BuildRefused(
 			"no-install",
-			`This environment has no [install] to build: add one to .paradev/config.toml on ${primary.fullName}@${primary.defaultBranch}`,
+			environment.config?.trim()
+				? "This environment has no [install] to build: add one to its config"
+				: `This environment has no [install] to build: add one to its config, or to .paradev/config.toml on ${primary.fullName}@${primary.defaultBranch}`,
 		);
 	}
 

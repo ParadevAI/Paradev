@@ -7,6 +7,7 @@ import {
 	buildAgentModeArgs,
 	buildAgentModelArgs,
 	buildAgentModelEnv,
+	type CatalogEffort,
 	getAgentEffortSupport,
 	getAgentEfforts,
 	getAgentModelSupport,
@@ -32,8 +33,12 @@ import { trackAgentLaunched } from "../../../agent-launch-analytics";
 import { acpHarnessForPreset } from "../../../chat-v3/acpCatalogue";
 import type { HostDb } from "../../../db";
 import { workspaces } from "../../../db/schema";
-import { discoverAgentModels } from "../../../model-catalog/catalog";
+import {
+	discoverAgentModels,
+	primeLaunchCatalog,
+} from "../../../model-catalog/catalog";
 import { refreshModelMetadata } from "../../../model-catalog/metadata";
+import { reportedEfforts } from "../../../model-catalog/reported";
 import { sessionModelCatalog } from "../../../model-catalog/session";
 import { createTerminalSessionInternal } from "../../../terminal/terminal";
 import type {
@@ -56,7 +61,7 @@ import {
 } from "../attachments/storage";
 import { createChatSession } from "../sessions/create-chat-session";
 import { toTerminalSessionError } from "../terminal/errors";
-import { seedAgentFolderTrust } from "../workspace-creation/shared/seed-agent-trust";
+import { seedWorkspaceAgentTrust } from "../workspace-creation/shared/seed-agent-trust";
 
 /**
  * Build a shell command string that runs the resolved agent config with the
@@ -218,6 +223,7 @@ export function validateAgentEffortSelection(
 	label: string,
 	effort: string | undefined,
 	model?: string,
+	reported?: readonly CatalogEffort[],
 ): void {
 	if (!effort) return;
 
@@ -232,7 +238,7 @@ export function validateAgentEffortSelection(
 	// Some efforts only exist on some of the agent's models (Codex's Luna
 	// models stop at max; cursor-agent only has a ladder for some models),
 	// so the accepted set follows the selected model.
-	const efforts = getAgentEfforts(presetId, model);
+	const efforts = getAgentEfforts(presetId, model, reported);
 	if (efforts.length === 0) {
 		throw new TRPCError({
 			code: "BAD_REQUEST",
@@ -397,6 +403,7 @@ export function validateAgentLaunchOptions(
 			config.label,
 			input.effort,
 			input.model,
+			reportedEfforts(db, config.id, input.model),
 		);
 	validateAgentModeSelection(
 		launchPresetId,
@@ -430,12 +437,14 @@ export function buildTerminalAgentLaunch(
 		config.presetId,
 		config.command,
 	);
+	const reported = reportedEfforts(db, config.id, input.model);
 	validateAgentModelSelection(launchPresetId, config.label, input.model);
 	validateAgentEffortSelection(
 		launchPresetId,
 		config.label,
 		input.effort,
 		input.model,
+		reported,
 	);
 	validateAgentModeSelection(launchPresetId, config.label, input.mode);
 	// Ahead of the per-field validators: passing both is its own mistake, and
@@ -470,11 +479,13 @@ export function buildTerminalAgentLaunch(
 		launchPresetId,
 		input.model,
 		input.effort,
+		reported,
 	);
 	const effortArgs = buildAgentEffortArgs(
 		launchPresetId,
 		input.effort,
 		input.model,
+		reported,
 	);
 	const modeArgs = buildAgentModeArgs(launchPresetId, input.mode);
 	const command = buildAgentCommandString(
@@ -876,21 +887,13 @@ export async function runAgentInWorkspace(
 			message: `Workspace ${input.workspaceId} not found on this host — it may have been deleted.`,
 		});
 	}
+	await primeLaunchCatalog(ctx.db, input);
 	// Ahead of the launch path: continuing costs no pty and no trust seeding.
 	const continued = await continueAgent(ctx, input);
 	if (continued) return continued;
 
-	// Session workspaces are standalone repos the host itself scaffolded, so
-	// agent CLIs can't inherit folder trust from anywhere — pre-trust the
-	// folder in the launching agent's own trust store so its first
-	// interactive boot skips the trust dialog. Worktree workspaces inherit
-	// trust from the main checkout and need nothing.
-	if (workspace.projectId === null) {
-		const config = resolveHostAgentConfig(ctx.db, input.agent);
-		if (config) {
-			await seedAgentFolderTrust(ctx.db, workspace.worktreePath, config);
-		}
-	}
+	const config = resolveHostAgentConfig(ctx.db, input.agent);
+	if (config) await seedWorkspaceAgentTrust(ctx.db, workspace, config);
 	return (
 		launchChatAgent(ctx, input, workspace.worktreePath, launch.terminalId) ??
 		runTerminalAgent(ctx, input, launch.terminalId)

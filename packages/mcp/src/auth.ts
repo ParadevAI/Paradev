@@ -4,7 +4,7 @@ import { members, users } from "@superset/db/schema";
 import { ORGANIZATION_HEADER } from "@superset/shared/constants";
 import { SANDBOX_API_CREDENTIAL_HEADER } from "@superset/shared/sandbox/gate";
 import {
-	productAudiences,
+	acceptedAudiences,
 	verifyUserBearer,
 } from "@superset/shared/verify-jwt";
 import {
@@ -23,6 +23,8 @@ export interface McpContext {
 	organizationId: string;
 	organizationIds: string[];
 	source: "api-key" | "oauth" | "sandbox";
+	/** The cloud workspace a sandbox credential belongs to; absent for every other source. */
+	sandboxWorkspaceId?: string;
 	clientLabel: string | null;
 	requestId: string;
 	bearerToken: string;
@@ -145,7 +147,7 @@ async function resolveOAuth(
 	const payload = await verifyUserBearer(
 		token,
 		apiUrl,
-		productAudiences(apiUrl),
+		acceptedAudiences(apiUrl),
 	);
 	if (!payload) throw new McpUnauthorizedError("Invalid OAuth token");
 	let organizationId: string;
@@ -187,6 +189,7 @@ async function sandboxContext(
 		organizationId: caller.organizationId,
 		organizationIds,
 		source: "sandbox",
+		sandboxWorkspaceId: caller.workspaceId,
 		clientLabel: `cloud-workspace:${caller.workspaceId}`,
 		requestId: crypto.randomUUID(),
 		bearerToken: "",

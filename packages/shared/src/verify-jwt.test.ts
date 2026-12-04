@@ -1,6 +1,11 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { verifyJWT, verifyUserBearer } from "./verify-jwt";
+import {
+	acceptedAudiences,
+	tokenIssuer,
+	verifyJWT,
+	verifyUserBearer,
+} from "./verify-jwt";
 
 const { publicKey, privateKey } = await generateKeyPair("RS256");
 const jwk = { ...(await exportJWK(publicKey)), kid: "k1", alg: "RS256" };
@@ -11,10 +16,14 @@ const server = Bun.serve({
 afterAll(() => server.stop(true));
 const authUrl = server.url.origin;
 
-function sign(claims: Record<string, unknown>, audience = authUrl) {
+function sign(
+	claims: Record<string, unknown>,
+	audience = authUrl,
+	issuer = authUrl,
+) {
 	return new SignJWT(claims)
 		.setProtectedHeader({ alg: "RS256", kid: "k1" })
-		.setIssuer(authUrl)
+		.setIssuer(issuer)
 		.setAudience(audience)
 		.setExpirationTime("1h")
 		.sign(privateKey);
@@ -55,4 +64,49 @@ describe("verifyJWT", () => {
 	test("refuses a token that names no organizations", async () => {
 		expect(await verifyJWT(await sign({ sub: "user-1" }), authUrl)).toBeNull();
 	});
+});
+
+describe("on the production API", () => {
+	const apiUrl = "https://api.superset.sh";
+	let fetchSpy: ReturnType<typeof spyOn<typeof globalThis, "fetch">>;
+	beforeAll(() => {
+		fetchSpy = spyOn(globalThis, "fetch").mockImplementation((async () =>
+			Response.json({ keys: [jwk] })) as unknown as typeof fetch);
+	});
+	afterAll(() => fetchSpy.mockRestore());
+
+	const verify = (audience: string, issuer = apiUrl) =>
+		sign({ sub: "user-1" }, audience, issuer).then((token) =>
+			verifyUserBearer(token, apiUrl, acceptedAudiences(apiUrl)),
+		);
+
+	test("accepts the twin audience", async () => {
+		expect(await verify("https://api.paradev.com/mcp")).not.toBeNull();
+	});
+
+	test("rejects a foreign audience", async () => {
+		expect(await verify("https://evil.example/mcp")).toBeNull();
+	});
+
+	test("accepts the twin issuer", async () => {
+		expect(
+			await verify(`${apiUrl}/mcp`, "https://api.paradev.com"),
+		).not.toBeNull();
+	});
+
+	test("rejects a stage or foreign issuer", async () => {
+		expect(
+			await verify(`${apiUrl}/mcp`, "https://api.stage.paradev.com"),
+		).toBeNull();
+		expect(await verify(`${apiUrl}/mcp`, "https://evil.example")).toBeNull();
+	});
+});
+
+test("only a browser host every verifier accepts becomes the issuer", () => {
+	const apiUrl = "https://api.superset.sh";
+	expect(tokenIssuer(apiUrl, "https://api.paradev.com")).toBe(
+		"https://api.paradev.com",
+	);
+	expect(tokenIssuer(apiUrl, "https://api.stage.paradev.com")).toBe(apiUrl);
+	expect(tokenIssuer(apiUrl, apiUrl)).toBe(apiUrl);
 });

@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { rememberTab, type SessionTabKind } from "./utils/rememberTab";
 
 /**
  * Same bound as desktop's v2 pane selection: past any number of workspaces a
@@ -19,37 +20,42 @@ const MAX_REMEMBERED_WORKSPACES = 100;
  */
 interface LastSessionTabStore {
 	tabByWorkspace: Record<string, string>;
+	/** Kind of the remembered tab, once this device has learned it from the row or the stored chat. */
+	kindByWorkspace: Record<string, SessionTabKind>;
 	/** False until AsyncStorage answers — the first tab would win the race. */
 	hasHydrated: boolean;
-	setLastSessionTab: (workspaceId: string, terminalId: string) => void;
+	setLastSessionTab: (
+		workspaceId: string,
+		terminalId: string,
+		kind: SessionTabKind | null,
+	) => void;
 }
 
 export const useLastSessionTabStore = create<LastSessionTabStore>()(
 	persist(
 		(set) => ({
 			tabByWorkspace: {},
+			kindByWorkspace: {},
 			hasHydrated: false,
-			setLastSessionTab: (workspaceId, terminalId) => {
-				set((state) => {
-					// Re-inserted rather than assigned in place, so key order stays
-					// least-recently-opened first (JSON round-trips it) and the
-					// eviction below drops a workspace this device stopped opening
-					// rather than whichever one it happens to reach.
-					const { [workspaceId]: _previous, ...rest } = state.tabByWorkspace;
-					const tabByWorkspace = { ...rest, [workspaceId]: terminalId };
-					const overflow = Object.keys(tabByWorkspace).slice(
-						0,
-						-MAX_REMEMBERED_WORKSPACES,
-					);
-					for (const stale of overflow) delete tabByWorkspace[stale];
-					return { tabByWorkspace };
-				});
+			setLastSessionTab: (workspaceId, terminalId, kind) => {
+				set((state) =>
+					rememberTab(
+						state,
+						workspaceId,
+						terminalId,
+						kind,
+						MAX_REMEMBERED_WORKSPACES,
+					),
+				);
 			},
 		}),
 		{
 			name: "last-session-tab-v1",
 			storage: createJSONStorage(() => AsyncStorage),
-			partialize: ({ tabByWorkspace }) => ({ tabByWorkspace }),
+			partialize: ({ tabByWorkspace, kindByWorkspace }) => ({
+				tabByWorkspace,
+				kindByWorkspace,
+			}),
 			// Flips on storage errors too, so a failed read falls back to the
 			// first tab rather than leaving the screen on its spinner.
 			onRehydrateStorage: () => () =>
