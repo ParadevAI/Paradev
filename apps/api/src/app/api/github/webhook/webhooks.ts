@@ -11,7 +11,7 @@ import {
 } from "@superset/db/schema";
 import { queueRulesReapply } from "@superset/trpc/lib/sandbox";
 import { nudge } from "@superset/trpc/realtime";
-import { and, eq, lte } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { env } from "@/env";
 import { mergeCheckRun, type StoredCheck } from "./utils/mergeCheckRun";
@@ -282,40 +282,16 @@ webhooks.on(
 			`${repository.full_name}#${pr.number}`,
 		);
 
-		const upstreamUpdatedAt = new Date(pr.updated_at);
-		const result = await db
+		await upsertPullRequestQuery(db, repo, pr);
+		await db
 			.update(githubPullRequests)
-			.set({
-				reviewDecision,
-				lastSyncedAt: new Date(),
-				updatedAt: upstreamUpdatedAt,
-			})
+			.set({ reviewDecision, lastSyncedAt: new Date() })
 			.where(
 				and(
 					eq(githubPullRequests.repositoryId, repo.id),
 					eq(githubPullRequests.prNumber, pr.number),
-					lte(githubPullRequests.updatedAt, upstreamUpdatedAt),
 				),
-			)
-			.returning({ id: githubPullRequests.id });
-
-		if (result.length === 0) {
-			console.log(
-				`[github/webhook] PR not found for review, upserting:`,
-				`${repository.full_name}#${pr.number}`,
 			);
-			await upsertPullRequest(repo, pr);
-			await db
-				.update(githubPullRequests)
-				.set({ reviewDecision })
-				.where(
-					and(
-						eq(githubPullRequests.repositoryId, repo.id),
-						eq(githubPullRequests.prNumber, pr.number),
-						lte(githubPullRequests.updatedAt, upstreamUpdatedAt),
-					),
-				);
-		}
 		await nudgeCloudWorkspacesShowing(repo, {
 			number: pr.number,
 			headBranch: pr.head.ref,
