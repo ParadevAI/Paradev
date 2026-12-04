@@ -129,6 +129,10 @@ export const chatsAgents = chatsSchema.table(
 			.on(t.groupId)
 			.where(sql`${t.kind} = 'group'`),
 		index("agents_owner_idx").on(t.ownerUserId),
+		index("agents_organization_idx").on(t.organizationId),
+		index("agents_group_idx")
+			.on(t.groupId)
+			.where(sql`${t.groupId} is not null`),
 		check(
 			"agents_kind_owner_check",
 			sql`(${t.kind} in ('group', 'added') and ${t.groupId} is not null and ${t.ownerUserId} is null) or (${t.kind} not in ('group', 'added') and ${t.groupId} is null and ${t.ownerUserId} is not null)`,
@@ -204,6 +208,12 @@ export const chatsMessages = chatsSchema.table(
 		index("messages_file_idx").on(t.fileId).where(sql`${t.fileId} is not null`),
 		index("messages_turn_idx").on(t.turnId).where(sql`${t.turnId} is not null`),
 		index("messages_task_idx").on(t.taskId).where(sql`${t.taskId} is not null`),
+		index("messages_author_agent_idx")
+			.on(t.authorAgentId)
+			.where(sql`${t.authorAgentId} is not null`),
+		index("messages_question_idx")
+			.on(t.questionId)
+			.where(sql`${t.questionId} is not null`),
 		index("messages_reply_to_idx")
 			.on(t.replyToId)
 			.where(sql`${t.replyToId} is not null`),
@@ -294,6 +304,9 @@ export const chatsQuestions = chatsSchema.table(
 	(t) => [
 		index("questions_turn_status_idx").on(t.turnId, t.status),
 		index("questions_group_idx").on(t.groupId),
+		index("questions_task_idx")
+			.on(t.taskId)
+			.where(sql`${t.taskId} is not null`),
 	],
 );
 
@@ -359,6 +372,10 @@ export const chatsTurns = chatsSchema.table(
 			t.createdAt,
 		),
 		index("turns_task_idx").on(t.taskId).where(sql`${t.taskId} is not null`),
+		index("turns_group_idx").on(t.groupId),
+		index("turns_parent_idx")
+			.on(t.parentTurnId)
+			.where(sql`${t.parentTurnId} is not null`),
 		index("turns_message_idx")
 			.on(t.messageId)
 			.where(sql`${t.messageId} is not null`),

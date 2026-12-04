@@ -1492,6 +1492,13 @@
       "when": 1796358976868,
       "tag": "0212_chats_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 213,
+      "version": "7",
+      "when": 1796386648677,
+      "tag": "0213_chats_indexes",
+      "breakpoints": true
     }
   ]
 }
