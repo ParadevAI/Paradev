@@ -25,7 +25,6 @@ import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-section
 import { syncPersistedStoreAcrossWindows } from "renderer/stores/syncPersistedStoreAcrossWindows";
 import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-state";
 import { ContentBoundary } from "../components/ContentBoundary";
-import { ChatsStoreBridge } from "./chats/components/ChatsStoreBridge";
 import { AddRepositoryModals } from "./components/AddRepositoryModals";
 import { ContentCard } from "./components/ContentCard";
 import { NavigationRail } from "./components/NavigationRail";
@@ -183,7 +182,6 @@ function DashboardLayout() {
 		>
 			<PortForwardsProvider>
 				<RemotePortForwarder />
-				<ChatsStoreBridge />
 				{isParadevShell ? (
 					<>
 						<CommandPaletteHost />

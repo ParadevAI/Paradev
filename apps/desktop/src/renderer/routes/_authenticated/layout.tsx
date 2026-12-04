@@ -53,6 +53,7 @@ import { useForwardedHotkeys } from "renderer/routes/_authenticated/hooks/useFor
 import { useZoomHotkeys } from "renderer/routes/_authenticated/hooks/useZoomHotkeys";
 import { useSettingsStore } from "renderer/stores/settings-state";
 import { MOCK_ORG_ID, NOTIFICATION_EVENTS } from "shared/constants";
+import { ChatsStoreBridge } from "./_dashboard/chats/components/ChatsStoreBridge";
 import { AgentHooks } from "./components/AgentHooks";
 import { DockBadgeController } from "./components/DockBadgeController";
 import { FileAutoSave } from "./components/FileAutoSave";
@@ -299,6 +300,7 @@ function AuthenticatedLayout() {
 									<AgentHooks />
 									<FileMenuListener />
 									<NotificationController />
+									<ChatsStoreBridge />
 									<DockBadgeController />
 									<StarNagObserver />
 									<LeaderboardAutoPublish />
