@@ -31,6 +31,7 @@ describe("parseEnvOutput", () => {
 					"FOO_TOKEN=abc=def",
 					"export BAR='quoted value'",
 					"TRAILING=keep  ",
+					"NUL_BYTE=a\0b",
 					'BAZ=""',
 					"# comment",
 					"not an assignment",
