@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { formatCompactRelativeTime } from "@superset/i18n/format";
 import type { RouterOutputs } from "@superset/trpc";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { useNavigate } from "@tanstack/react-router";
 import { LuLoader } from "react-icons/lu";
 import { useNow } from "renderer/hooks/useNow";
@@ -55,7 +56,7 @@ export function DevActivityTab({ devId, onOpenChat }: DevActivityTabProps) {
 	if (query.isPending) {
 		return (
 			<div className="flex flex-1 justify-center py-10 text-muted-foreground">
-				<LuLoader className="size-4 animate-spin" />
+				<SpinningIcon icon={LuLoader} className="size-4 animate-spin" />
 			</div>
 		);
 	}

@@ -37,6 +37,7 @@ import {
 	useState,
 	useSyncExternalStore,
 } from "react";
+import { SpinningIcon } from "../../atoms/SpinningIcon";
 import {
 	type AttachmentConstraintError,
 	type AttachmentConstraints,
@@ -588,7 +589,10 @@ export function PromptInputAttachment({
 							/>
 							{loading && (
 								<div className="absolute inset-0 flex items-center justify-center">
-									<Loader2Icon className="size-6 animate-spin text-muted-foreground" />
+									<SpinningIcon
+										icon={Loader2Icon}
+										className="size-6 animate-spin text-muted-foreground"
+									/>
 								</div>
 							)}
 						</div>
@@ -1316,7 +1320,7 @@ export const PromptInputSubmit = ({
 	let Icon = <CornerDownLeftIcon className="size-4" />;
 
 	if (status === "submitted") {
-		Icon = <Loader2Icon className="size-4 animate-spin" />;
+		Icon = <SpinningIcon icon={Loader2Icon} className="size-4 animate-spin" />;
 	} else if (status === "streaming") {
 		Icon = <SquareIcon className="size-4" />;
 	} else if (status === "error") {

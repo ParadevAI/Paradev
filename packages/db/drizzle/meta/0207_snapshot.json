@@ -1,5 +1,5 @@
 {
-  "id": "909cd272-9af7-4984-b3ae-a27e4fc07ee9",
+  "id": "4a458e23-ffce-4d90-8750-b02f27d0c8b6",
   "prevId": "61c16765-54c5-45bc-bdec-34214029d49c",
   "version": "7",
   "dialect": "postgresql",
@@ -12297,6 +12297,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "config": {
+          "name": "config",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_by_user_id": {
           "name": "created_by_user_id",
           "type": "uuid",
@@ -17921,12 +17927,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
-        },
-        "naming_instructions": {
-          "name": "naming_instructions",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "updated_at": {
           "name": "updated_at",

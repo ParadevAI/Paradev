@@ -5,6 +5,7 @@ import { getInitials } from "@superset/shared/names";
 import { commentAuthor, isOptimisticId } from "@superset/shared/page-comments";
 import { Bot, Check, Loader2, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { SpinningIcon } from "../../../../atoms/SpinningIcon";
 import { useNow } from "../../../../hooks/use-now";
 import { cn } from "../../../../lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "../../../ui/avatar";
@@ -130,7 +131,10 @@ export function CommentList({
 											disabled={threadBusy}
 										>
 											{threadBusy ? (
-												<Loader2 className="size-3.5 animate-spin" />
+												<SpinningIcon
+													icon={Loader2}
+													className="size-3.5 animate-spin"
+												/>
 											) : (
 												<Trash2 className="size-3.5" />
 											)}
@@ -156,7 +160,10 @@ export function CommentList({
 										>
 											{submitting ? (
 												<>
-													<Loader2 className="size-3.5 animate-spin" />
+													<SpinningIcon
+														icon={Loader2}
+														className="size-3.5 animate-spin"
+													/>
 													<Trans>Saving…</Trans>
 												</>
 											) : (

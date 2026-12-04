@@ -2,15 +2,14 @@
 
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { PlanFamily } from "@superset/shared/billing";
-import { cn } from "@superset/ui/utils";
-import { Check, Minus } from "lucide-react";
-import { useState } from "react";
 import {
 	COMPARISON_SECTIONS,
 	type ComparisonRow,
-	type PricingTier,
-	pricingTiers,
-} from "../../constants";
+} from "@superset/shared/plan-comparison";
+import { cn } from "@superset/ui/utils";
+import { Check, Minus } from "lucide-react";
+import { useState } from "react";
+import { type PricingTier, pricingTiers } from "../../constants";
 import { comparisonValue, seatPrice } from "../../utils/planDisplay";
 import {
 	type PlanPriceValues,

@@ -5,6 +5,7 @@ import {
 	buildFrontmatter,
 	buildWhenToUseSection,
 	MARKDOWN_HEADERS,
+	MCP_RESOURCE_METADATA_URL,
 	MCP_SERVER_URL,
 } from "@/lib/llms";
 
@@ -37,7 +38,7 @@ export async function GET() {
 		"",
 		"## Endpoints",
 		"",
-		`- MCP server (Streamable HTTP): \`${MCP_SERVER_URL}\` (alias: \`${API_URL}/mcp\`)`,
+		`- MCP server (Streamable HTTP): \`${MCP_SERVER_URL}\``,
 		`- Docs MCP server (no auth): \`${docsUrl}/mcp\``,
 		`- MCP server card: \`${baseUrl}/.well-known/mcp/server-card.json\``,
 		`- OpenAPI spec: \`${API_URL}/openapi.json\``,
@@ -48,7 +49,7 @@ export async function GET() {
 		"",
 		`Full walkthrough: [auth.md](${baseUrl}/auth.md).`,
 		"",
-		`- Unauthenticated requests to the MCP endpoint return \`401\` with \`WWW-Authenticate: Bearer resource_metadata="${API_URL}/.well-known/oauth-protected-resource"\`.`,
+		`- Unauthenticated requests to the MCP endpoint return \`401\` with \`WWW-Authenticate: Bearer resource_metadata="${MCP_RESOURCE_METADATA_URL}"\`.`,
 		"- OAuth 2.1 authorization code + PKCE, with RFC 7591 dynamic client registration, so no manual app setup is needed.",
 		`- Alternatively, a user-issued ${BRAND.NAME} API key can be sent as a Bearer token.`,
 		"",

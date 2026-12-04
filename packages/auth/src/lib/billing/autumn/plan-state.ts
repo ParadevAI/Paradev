@@ -6,6 +6,7 @@ import { getAutumnCustomer } from "./customer";
 import { paidPlanIdFromFlags } from "./entitlements";
 import type { EnvironmentLimit } from "./environment-limit";
 import { billingRedis } from "./redis";
+import type { SeatCaps } from "./seat-limit";
 
 const MEMORY_TTL_MS = 10_000;
 const SHARED_TTL_SECONDS = 60;
@@ -29,6 +30,8 @@ const FREE: OrganizationBilling = {
 	planTier: "free",
 	gatedMachineSizes: [],
 	environmentLimit: 0,
+	seatLimit: null,
+	scheduledSeatLimit: null,
 };
 
 const FAIL_OPEN: OrganizationBilling = {
@@ -48,6 +51,8 @@ const FAIL_OPEN: OrganizationBilling = {
 	planTier: "pro",
 	gatedMachineSizes: [],
 	environmentLimit: null,
+	seatLimit: null,
+	scheduledSeatLimit: null,
 };
 
 const memory = new Map<
@@ -72,9 +77,12 @@ async function readShared(key: string): Promise<OrganizationBilling | null> {
 			planTier: value.planTier ?? value.tier,
 			scheduledPlanId: value.scheduledPlanId ?? null,
 			scheduledAt: value.scheduledAt ?? null,
+			seatLimit: value.seatLimit ?? null,
+			scheduledSeatLimit: value.scheduledSeatLimit ?? null,
 			cloudUsage: value.cloudUsage && {
 				...value.cloudUsage,
 				overagePerGbHour: value.cloudUsage.overagePerGbHour ?? null,
+				boughtPerGbHour: value.cloudUsage.boughtPerGbHour ?? null,
 				bought: value.cloudUsage.bought ?? null,
 				freeCredits: value.cloudUsage.freeCredits ?? null,
 				seats: value.cloudUsage.seats ?? null,
@@ -119,6 +127,19 @@ async function fetchBilling(
 	}
 }
 
+export function outageBilling(
+	lastKnown: OrganizationBilling | null,
+): OrganizationBilling {
+	if (!lastKnown) return FAIL_OPEN;
+	return {
+		...lastKnown,
+		gatedMachineSizes: [],
+		environmentLimit: null,
+		seatLimit: null,
+		scheduledSeatLimit: null,
+	};
+}
+
 export async function organizationBilling(
 	organizationId: string,
 ): Promise<OrganizationBilling> {
@@ -132,30 +153,40 @@ export async function organizationBilling(
 		});
 		return shared;
 	}
+	return refreshOrganizationBilling(organizationId);
+}
+
+async function fetchAndStoreBilling(
+	organizationId: string,
+): Promise<OrganizationBilling> {
+	const value = await fetchBilling(organizationId);
+	memory.set(organizationId, {
+		value,
+		expiresAt: Date.now() + MEMORY_TTL_MS,
+	});
+	await billingRedis
+		.pipeline()
+		.set(sharedKey(organizationId), value, { ex: SHARED_TTL_SECONDS })
+		.set(lastKnownKey(organizationId), value, { ex: LAST_KNOWN_TTL_SECONDS })
+		.exec()
+		.catch((error) =>
+			console.error("[billing/plan-state] cache write failed", error),
+		);
+	return value;
+}
+
+async function refreshOrganizationBilling(
+	organizationId: string,
+): Promise<OrganizationBilling> {
 	try {
-		const value = await fetchBilling(organizationId);
-		memory.set(organizationId, {
-			value,
-			expiresAt: Date.now() + MEMORY_TTL_MS,
-		});
-		await billingRedis
-			.pipeline()
-			.set(sharedKey(organizationId), value, { ex: SHARED_TTL_SECONDS })
-			.set(lastKnownKey(organizationId), value, { ex: LAST_KNOWN_TTL_SECONDS })
-			.exec()
-			.catch((error) =>
-				console.error("[billing/plan-state] cache write failed", error),
-			);
-		return value;
+		return await fetchAndStoreBilling(organizationId);
 	} catch (error) {
 		const lastKnown = await readShared(lastKnownKey(organizationId));
 		console.error(
 			`[billing/plan-state] Autumn unavailable for ${organizationId}; serving ${lastKnown ? "last known" : "fail-open"} state`,
 			error,
 		);
-		const fallback = lastKnown
-			? { ...lastKnown, gatedMachineSizes: [], environmentLimit: null }
-			: FAIL_OPEN;
+		const fallback = outageBilling(lastKnown);
 		memory.set(organizationId, {
 			value: fallback,
 			expiresAt: Date.now() + MEMORY_TTL_MS,
@@ -180,6 +211,31 @@ export async function organizationEnvironmentLimitFromAutumn(
 	organizationId: string,
 ): Promise<EnvironmentLimit> {
 	return (await organizationBilling(organizationId)).environmentLimit ?? null;
+}
+
+export interface MemberLimits extends SeatCaps {
+	tier: PlanTier;
+}
+
+/**
+ * Reads Autumn, not the cache: another API instance may have just scheduled a
+ * plan with a lower cap. Null while Autumn is unavailable, which lifts every
+ * member limit: a last-known free plan may be one the organization has left.
+ */
+export async function memberLimitsFromAutumn(
+	organizationId: string,
+): Promise<MemberLimits | null> {
+	try {
+		const { tier, seatLimit, scheduledSeatLimit } =
+			await fetchAndStoreBilling(organizationId);
+		return { tier, seatLimit, scheduledSeatLimit };
+	} catch (error) {
+		console.error(
+			`[billing/plan-state] Autumn unavailable for ${organizationId}; member limits lifted`,
+			error,
+		);
+		return null;
+	}
 }
 
 export async function invalidateOrganizationBilling(

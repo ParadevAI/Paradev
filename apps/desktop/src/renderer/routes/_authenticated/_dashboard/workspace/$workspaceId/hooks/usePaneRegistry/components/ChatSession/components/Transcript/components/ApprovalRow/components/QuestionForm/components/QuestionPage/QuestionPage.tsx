@@ -45,7 +45,7 @@ export function QuestionPage({
 	return (
 		<div className="flex flex-col gap-3">
 			<div className="flex flex-col gap-1">
-				<p className="text-[15px] font-medium leading-snug text-foreground">
+				<p className="text-[15px] font-medium leading-snug text-foreground wrap-anywhere">
 					{question}
 				</p>
 				{multi && (
@@ -82,7 +82,7 @@ export function QuestionPage({
 							>
 								{picked && <Check className="size-3" strokeWidth={3} />}
 							</span>
-							<span className="flex min-w-0 flex-1 flex-col">
+							<span className="flex min-w-0 flex-1 flex-col wrap-anywhere">
 								<span className="font-medium leading-5">{option.label}</span>
 								{option.description && (
 									<span className="text-muted-foreground text-xs leading-relaxed">

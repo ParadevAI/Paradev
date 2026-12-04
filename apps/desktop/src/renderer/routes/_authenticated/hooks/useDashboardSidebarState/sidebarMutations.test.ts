@@ -191,6 +191,36 @@ describe("ensureSidebarProjectRecord", () => {
 		expect(collections.sidebarProjects.get("proj-1")).toEqual(row);
 	});
 
+	it("expands a re-added project that was collapsed before it was hidden", () => {
+		const collections = makeCollections();
+		collections.sidebarProjects.insert(
+			projectRow("proj-1", { isHidden: true, isCollapsed: true, tabOrder: 7 }),
+		);
+
+		ensureSidebarProjectRecord(asProjectArg(collections), "proj-1", {
+			expand: true,
+		});
+
+		expect(collections.sidebarProjects.get("proj-1")).toMatchObject({
+			isHidden: false,
+			isCollapsed: false,
+			tabOrder: 7,
+		});
+	});
+
+	it("does not expand a project that stays hidden", () => {
+		const collections = makeCollections();
+		const row = projectRow("proj-1", { isHidden: true, isCollapsed: true });
+		collections.sidebarProjects.insert(row);
+
+		ensureSidebarProjectRecord(asProjectArg(collections), "proj-1", {
+			reveal: false,
+			expand: true,
+		});
+
+		expect(collections.sidebarProjects.get("proj-1")).toEqual(row);
+	});
+
 	it("inserts a visible row ahead of existing projects when none exists", () => {
 		const collections = makeCollections();
 		collections.sidebarProjects.insert(projectRow("proj-1", { tabOrder: 1 }));

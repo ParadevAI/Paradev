@@ -174,6 +174,7 @@ export const PLAN_METADATA = {
 	selfServe: "self_serve",
 	family: "family",
 	displayOrder: "display_order",
+	maxSeats: "max_seats",
 } as const;
 
 export interface CatalogPrice {
@@ -259,6 +260,7 @@ export interface PlanFamily {
 	overagePerGbHour: number | null;
 	pack: GbHourPack | null;
 	environments: number | null;
+	maxSeats: number | null;
 }
 
 /** A one-off purchase of cloud GB-minutes that never expires. */
@@ -308,6 +310,37 @@ function positiveNumber(value: unknown): number | null {
 		: null;
 }
 
+/** The whole number of members `max_seats` declares, or null when it declares none. */
+export function seatLimitFrom(
+	metadata: Record<string, unknown> | null | undefined,
+): number | null {
+	const value = metadata?.[PLAN_METADATA.maxSeats];
+	return typeof value === "number" && value >= 1 ? Math.floor(value) : null;
+}
+
+/** At or above this, `max_seats` means unlimited rather than a real cap. */
+export const UNLIMITED_SEATS = 1_000_000;
+
+/** The cap worth showing a person, or null when there is none to show. */
+export function finiteSeatLimit(
+	limit: number | null | undefined,
+): number | null {
+	return limit != null && limit < UNLIMITED_SEATS ? limit : null;
+}
+
+/**
+ * The members a plan lets an organization hold, or null for no cap. The
+ * customer's own `max_seats` only raises the plan's cap; it never adds one.
+ */
+export function memberCapOf(
+	planMetadata: Record<string, unknown> | null | undefined,
+	customerMetadata: Record<string, unknown> | null | undefined,
+): number | null {
+	const plan = finiteSeatLimit(seatLimitFrom(planMetadata));
+	if (plan === null) return null;
+	return finiteSeatLimit(Math.max(plan, seatLimitFrom(customerMetadata) ?? 0));
+}
+
 /** The seat price a plan bills, whether seats are licenses or a feature quantity. */
 export function seatPriceOf(
 	plan: AutumnCatalogPlan,
@@ -352,15 +385,27 @@ function environmentLimit(plan: AutumnCatalogPlan): number | null {
 	);
 }
 
-/** The plan's monthly price for a GB-hour beyond the allowance, when it sells overage. */
-export function overagePerGbHour(plan: AutumnCatalogPlan): number | null {
-	const price = plan.items.find(
-		(item) =>
-			item.featureId === BOX_GB_MINUTES_FEATURE_ID &&
-			item.price?.interval === "month",
-	)?.price;
+function perGbHour(
+	price:
+		| { amount?: number | null; billingUnits?: number | null }
+		| null
+		| undefined,
+): number | null {
 	if (price?.amount == null) return null;
-	return (price.amount * 60) / (price.billingUnits ?? 1);
+	return gbHourPackPricePerGbHour({
+		price: price.amount,
+		gbMinutes: price.billingUnits ?? 1,
+	});
+}
+
+function overagePerGbHour(plan: AutumnCatalogPlan): number | null {
+	return perGbHour(
+		plan.items.find(
+			(item) =>
+				item.featureId === BOX_GB_MINUTES_FEATURE_ID &&
+				item.price?.interval === "month",
+		)?.price,
+	);
 }
 
 /** The plan's one-off GB-minute purchase, when it sells one. */
@@ -373,6 +418,66 @@ export function gbHourPack(plan: AutumnCatalogPlan): GbHourPack | null {
 	const gbMinutes = positiveNumber(price?.billingUnits);
 	const amount = positiveNumber(price?.amount);
 	return gbMinutes && amount ? { gbMinutes, price: amount } : null;
+}
+
+/** The fields of an Autumn GB-minute balance row that price it. */
+export interface GbMinuteBalanceRow {
+	includedGrant: number;
+	prepaidGrant: number;
+	reset: { interval: string } | null;
+	price: {
+		amount?: number | null;
+		billingUnits: number;
+		billingMethod: string;
+	} | null;
+}
+
+export interface GbHourRates {
+	/** The price of a GB-hour past the allowance. */
+	overagePerGbHour: number | null;
+	/** What the credit bought so far cost per GB-hour; null with none bought or a tiered price. */
+	boughtPerGbHour: number | null;
+	/** What the next purchase costs: Autumn charges the one-off item of the plan the customer holds. */
+	pack: GbHourPack | null;
+}
+
+export function isRecurringGbMinuteRow(row: GbMinuteBalanceRow): boolean {
+	return row.reset?.interval !== "one_off";
+}
+
+export function isBoughtGbMinuteRow(row: GbMinuteBalanceRow): boolean {
+	return !isRecurringGbMinuteRow(row) && row.price?.billingMethod === "prepaid";
+}
+
+function paidPerGbHour(rows: GbMinuteBalanceRow[]): number | null {
+	let gbMinutes = 0;
+	let usd = 0;
+	for (const row of rows) {
+		const granted = row.includedGrant + row.prepaidGrant;
+		if (granted === 0) continue;
+		if (row.price?.amount == null) return null;
+		gbMinutes += granted;
+		usd += (granted * row.price.amount) / row.price.billingUnits;
+	}
+	return gbMinutes > 0 ? (usd * 60) / gbMinutes : null;
+}
+
+/** The customer's own GB-hour prices: its balance rows first, then the plan version it holds, never the catalog. */
+export function gbHourRatesOf(
+	balance: { breakdown?: GbMinuteBalanceRow[] } | null | undefined,
+	plan: AutumnCatalogPlan | null | undefined,
+): GbHourRates {
+	const rows = balance?.breakdown ?? [];
+	const usageBased = rows.find(
+		(row) =>
+			isRecurringGbMinuteRow(row) && row.price?.billingMethod === "usage_based",
+	);
+	return {
+		overagePerGbHour:
+			perGbHour(usageBased?.price) ?? (plan ? overagePerGbHour(plan) : null),
+		boughtPerGbHour: paidPerGbHour(rows.filter(isBoughtGbMinuteRow)),
+		pack: plan ? gbHourPack(plan) : null,
+	};
 }
 
 export const GB_HOUR_PURCHASE = { min: 100, max: 30_000 };
@@ -450,6 +555,7 @@ export function planCatalogFromAutumn(
 			overagePerGbHour: null,
 			pack: null,
 			environments: null,
+			maxSeats: null,
 		};
 		if (priced.interval === "month") {
 			family.monthly = priced;
@@ -471,6 +577,7 @@ export function planCatalogFromAutumn(
 		family.overagePerGbHour ??= overagePerGbHour(plan);
 		family.pack ??= gbHourPack(plan);
 		family.environments ??= environmentLimit(plan);
+		family.maxSeats ??= seatLimitFrom(plan.metadata);
 		families.set(key, family);
 	}
 	for (const plan of plans) {
@@ -504,6 +611,29 @@ export function offersYearlyDiscount(family: PlanFamily): boolean {
 			family.yearly &&
 			family.yearly.seatPrice < family.monthly.seatPrice * 12,
 	);
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const LONGEST_MONTHLY_PERIOD_DAYS = 60;
+
+/**
+ * Whether a subscription bills yearly, or null with nothing to read it from.
+ * Rows from before `billingInterval` only have their period length.
+ */
+export function subscriptionIsYearly(subscription: {
+	billingInterval?: string | null;
+	periodStart?: Date | string | null;
+	periodEnd?: Date | string | null;
+}): boolean | null {
+	const interval = subscription.billingInterval;
+	if (interval === "year" || interval === "yearly") return true;
+	if (interval === "month" || interval === "monthly") return false;
+	if (!subscription.periodStart || !subscription.periodEnd) return null;
+	const days =
+		(new Date(subscription.periodEnd).getTime() -
+			new Date(subscription.periodStart).getTime()) /
+		DAY_MS;
+	return days > LONGEST_MONTHLY_PERIOD_DAYS;
 }
 
 export function planForInterval(

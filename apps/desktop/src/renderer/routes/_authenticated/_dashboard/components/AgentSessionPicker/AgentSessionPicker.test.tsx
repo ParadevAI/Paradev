@@ -5,6 +5,10 @@ import { initTRPC } from "@trpc/server";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import type { ContextType } from "react";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
+import {
+	removeHostServiceSecret,
+	setHostServiceSecret,
+} from "renderer/lib/host-service-auth";
 import { HostWorkspacesContext } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { LocalHostServiceContext } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { SandboxAccessContext } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
@@ -54,8 +58,13 @@ function startHost() {
 				allowMethodOverride: true,
 			}),
 	});
-	stopHost = () => void server.stop(true);
-	return { listed, url: `http://127.0.0.1:${server.port}` };
+	const url = `http://127.0.0.1:${server.port}`;
+	setHostServiceSecret(url, "host-secret");
+	stopHost = () => {
+		removeHostServiceSecret(url);
+		void server.stop(true);
+	};
+	return { listed, url };
 }
 
 test("names an existing session by the title its host reports", async () => {

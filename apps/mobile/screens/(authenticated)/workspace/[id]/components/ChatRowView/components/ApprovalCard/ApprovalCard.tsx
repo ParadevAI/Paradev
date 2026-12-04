@@ -2,7 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import { ShieldQuestion } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
@@ -49,13 +49,15 @@ function choices(
 }
 
 export function ApprovalCard({
+	sessionId,
 	approval,
 	asker,
 	onRespond,
 }: {
+	sessionId?: string | undefined;
 	approval: ApprovalRequest;
 	asker?: string | undefined;
-	onRespond: (approvalId: string, decision: Decision) => Promise<void>;
+	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 }) {
 	const [sending, setSending] = useState(false);
 	const [expanded, setExpanded] = useState(false);
@@ -78,6 +80,7 @@ export function ApprovalCard({
 		return (
 			<QuestionForm
 				approval={approval}
+				sessionId={sessionId}
 				asker={asker}
 				form={approval.form}
 				onRespond={onRespond}
@@ -87,9 +90,19 @@ export function ApprovalCard({
 
 	const detail = detailText(approval);
 	const long = detail.length > DETAIL_CHARS;
+	const link = approval.link?.url;
+	const openable = link ? /^https?:\/\//i.test(link) : false;
 	const respond = (decision: Decision) => {
+		if (!onRespond) return;
 		setSending(true);
-		void onRespond(approval.id, decision).finally(() => setSending(false));
+		const opened =
+			link && decision.type === "accept"
+				? Linking.openURL(link)
+				: Promise.resolve();
+		void opened
+			.then(() => onRespond(approval.id, decision))
+			.catch(() => {})
+			.finally(() => setSending(false));
 	};
 
 	return (
@@ -120,31 +133,43 @@ export function ApprovalCard({
 					) : null}
 				</View>
 			) : null}
-			<View className="flex-row flex-wrap justify-end gap-2">
-				{choices(approval).map((choice) => (
-					<Pressable
-						accessibilityRole="button"
-						className={cn(
-							"rounded-md px-3 py-1.5 active:opacity-70",
-							choice.deny ? "bg-white/10" : "bg-white",
-							sending && "opacity-50",
-						)}
-						disabled={sending}
-						key={choice.key}
-						onPress={() => respond(choice.decision)}
-					>
-						<Text
+			{onRespond ? (
+				<View className="flex-row flex-wrap justify-end gap-2">
+					{choices(approval).map((choice) => (
+						<Pressable
+							accessibilityRole="button"
 							className={cn(
-								"text-[13px] font-medium",
-								choice.deny ? "text-foreground" : "text-black",
+								"rounded-md px-3 py-1.5 active:opacity-70",
+								choice.deny ? "bg-white/10" : "bg-white",
+								sending && "opacity-50",
 							)}
+							disabled={sending || (Boolean(link) && !choice.deny && !openable)}
+							key={choice.key}
+							onPress={() => respond(choice.decision)}
 						>
-							{choice.label ??
-								(choice.deny ? <Trans>Deny</Trans> : <Trans>Allow</Trans>)}
-						</Text>
-					</Pressable>
-				))}
-			</View>
+							<Text
+								className={cn(
+									"text-[13px] font-medium",
+									choice.deny ? "text-foreground" : "text-black",
+								)}
+							>
+								{choice.label ??
+									(link ? (
+										choice.deny ? (
+											<Trans>Decline</Trans>
+										) : (
+											<Trans>Open link</Trans>
+										)
+									) : choice.deny ? (
+										<Trans>Deny</Trans>
+									) : (
+										<Trans>Allow</Trans>
+									))}
+							</Text>
+						</Pressable>
+					))}
+				</View>
+			) : null}
 		</View>
 	);
 }

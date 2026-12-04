@@ -1,5 +1,6 @@
 import type { EnvironmentBuildStatus } from "@superset/db/schema";
 import { sandboxCheckoutDir } from "@superset/shared/sandbox/contract";
+import { quote } from "../build-command";
 import {
 	KEPT_GOLDENS,
 	MANUAL_BUILD_WINDOW_MS,
@@ -33,6 +34,22 @@ export function goldensToDelete<T extends { goldenRef: string }>(
 		.slice(KEPT_GOLDENS - 1);
 }
 
+/** The goldens retention keeps, the active one included; the complement of `goldensToDelete`. */
+export function keptGoldenRefs(
+	goldens: readonly { goldenRef: string }[],
+	activeRef: string,
+): Set<string> {
+	const deleted = new Set(
+		goldensToDelete(goldens, activeRef).map((golden) => golden.goldenRef),
+	);
+	return new Set([
+		activeRef,
+		...goldens
+			.map((golden) => golden.goldenRef)
+			.filter((ref) => !deleted.has(ref)),
+	]);
+}
+
 /**
  * When the next manual build may start, or null for now. Takes the start
  * times of the environment's manual builds in the last hour.
@@ -56,10 +73,6 @@ export function dailyBuildsPaused(
 		recent.length === DAILY_PAUSE_AFTER_FAILURES &&
 		recent.every((build) => build.status === "failed")
 	);
-}
-
-function quote(value: string): string {
-	return `'${value.replaceAll("'", `'\\''`)}'`;
 }
 
 export interface BuildCheckout {

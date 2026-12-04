@@ -11,6 +11,7 @@ type PublicLeaderboard = RouterOutputs["leaderboard"]["public"];
 export type Standings = PublicLeaderboard["standings"];
 export type StandingRow = Standings["rows"][number];
 export type LeaderboardStats = PublicLeaderboard["stats"];
+export type ModelTrends = PublicLeaderboard["modelTrends"];
 export type ParticipantProfile = PublicLeaderboard["participant"];
 
 export interface RangeQuery {
@@ -52,6 +53,25 @@ export async function fetchStats(
 		});
 	} catch (error) {
 		console.error("[marketing/leaderboard] stats error:", error);
+		return null;
+	}
+}
+
+export async function fetchModelTrends(
+	signal?: AbortSignal,
+): Promise<ModelTrends | null> {
+	try {
+		return await leaderboardClient.leaderboard.public.modelTrends.query(
+			undefined,
+			{ signal },
+		);
+	} catch (error) {
+		// An API deploy without the procedure yet answers NOT_FOUND; the panel just stays hidden.
+		if (
+			!(error instanceof TRPCClientError && error.data?.code === "NOT_FOUND")
+		) {
+			console.error("[marketing/leaderboard] model trends error:", error);
+		}
 		return null;
 	}
 }

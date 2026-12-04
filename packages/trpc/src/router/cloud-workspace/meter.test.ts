@@ -274,6 +274,7 @@ beforeEach(() => {
 		activeCpuMs: null,
 		egressBytes: null,
 		crashed: false,
+		timedOut: false,
 	};
 	renewalAllowed = true;
 	finalizeError = null;
@@ -472,7 +473,19 @@ describe("settleBoot", () => {
 		session = { ...(session as BoxSession), endedAt: NOW - MINUTE };
 		await settleBoot("boot_1");
 		expect(endReasonOf(writes.at(-1))).toBe(
-			'coalesce("cloud_workspace_boots"."end_reason", \'unknown\') []',
+			'coalesce("cloud_workspace_boots"."end_reason", $1) ["unknown"]',
+		);
+	});
+
+	test("a session Vercel ended at its timeout closes as idle, unless its stop site wrote a reason", async () => {
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			timedOut: true,
+		};
+		await settleBoot("boot_1");
+		expect(endReasonOf(writes.at(-1))).toBe(
+			'coalesce("cloud_workspace_boots"."end_reason", $1) ["idle"]',
 		);
 	});
 
@@ -481,6 +494,7 @@ describe("settleBoot", () => {
 			...(session as BoxSession),
 			endedAt: NOW - MINUTE,
 			crashed: true,
+			timedOut: false,
 		};
 		await settleBoot("boot_1");
 		expect(writes.at(-1)).toMatchObject({ endReason: "crashed" });
@@ -751,6 +765,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		activeCpuMs: null,
 		egressBytes: null,
 		crashed: false,
+		timedOut: false,
 	});
 	const timedOut: BoxSession = {
 		id: "sess_1",
@@ -761,6 +776,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		activeCpuMs: null,
 		egressBytes: null,
 		crashed: false,
+		timedOut: false,
 	};
 	const reconcile = () =>
 		reconcileCloudWorkspaceUsage({ active: [box], billingEnabled: true });
