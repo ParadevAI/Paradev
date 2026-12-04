@@ -86,7 +86,7 @@ export const compactionReserve = (
 
 /** What the closing session is asked; its answer starts the next one. */
 export const HANDOVER_REQUEST = `[Dev: handover] Your context in this chat is nearly full, so after this you continue in a fresh session that starts with only your system prompt, the note you write now, and the chat's latest messages.
-Write that note for yourself, under 300 words, plain text: who's who here and what they want, what's open (questions, promises, follow-ups), tasks and sketches in progress with their ids, decisions and preferences people stated that aren't in this chat's rules yet, and anything else you'd need to pick the conversation up.
+Write that note for yourself, under 300 words, plain text: who's who here and what they want, what's open (questions, promises, follow-ups), tasks and pages in progress with their ids, decisions and preferences people stated that aren't in this chat's rules yet, and anything else you'd need to pick the conversation up.
 Don't run any commands or tools, and don't post in the chat: reply with the note only.`;
 
 /** Where a chat's handover note waits for the new session's first turn, so a box stopped in between still has it. */

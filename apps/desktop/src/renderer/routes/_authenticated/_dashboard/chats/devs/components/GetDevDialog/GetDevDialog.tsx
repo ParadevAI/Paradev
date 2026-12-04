@@ -93,9 +93,11 @@ export function GetDevDialog({
 			name.trim(),
 			choice.target.kind === "you" && paradevAccess,
 			choice.target.kind === "you"
-				? plugins.filter((plugin) =>
-						installed?.some((entry) => entry.name === plugin),
-					)
+				? installed
+					? plugins.filter((plugin) =>
+							installed.some((entry) => entry.name === plugin),
+						)
+					: plugins
 				: [],
 		);
 		setBusy(false);

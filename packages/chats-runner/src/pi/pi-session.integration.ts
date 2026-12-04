@@ -97,8 +97,10 @@ describe("a chat's session", () => {
 		expect(systemPrompt).toContain("never a wall of text");
 		expect(systemPrompt).toContain("Your box reaches the internet");
 		expect(systemPrompt).toContain("## Asking another Dev");
-		expect(systemPrompt).toContain("Not available yet: tasks and reminders");
-		for (const gone of ["dev task", "dev trigger", "dev sketch", "Composio"])
+		expect(systemPrompt).toContain(
+			"Not available yet: repeating tasks, sketches and a browser",
+		);
+		for (const gone of ["dev trigger", "dev sketch", "Composio"])
 			expect(systemPrompt).not.toContain(gone);
 
 		// The chat's first turn gets who's here; the second runs in the same session, which has that already.
