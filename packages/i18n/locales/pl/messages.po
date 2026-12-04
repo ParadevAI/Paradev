@@ -1551,6 +1551,9 @@ msgstr "{user} ponownie dołączył(a)."
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
+msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
+msgstr "{vendor} ogranicza teraz pobieranie. Odczekaj minutę i spróbuj ponownie."
+
 msgid "{waiting} Waiting"
 msgstr "{waiting} oczekuje"
 
@@ -3119,6 +3122,9 @@ msgstr "Wygląd"
 msgid "Apple logo"
 msgstr "Logo Apple"
 
+msgid "Apple says the tools are installed, but Paradev can't find Git."
+msgstr "Apple podaje, że narzędzia są zainstalowane, ale Paradev nie może znaleźć Git."
+
 msgid "Apple's installer closed before Git was installed."
 msgstr "Instalator Apple zamknął się, zanim Git został zainstalowany."
 
@@ -4497,6 +4503,9 @@ msgstr "Sprawdzanie agentów…"
 msgid "Checking environments…"
 msgstr "Sprawdzanie środowisk…"
 
+msgid "Checking GitHub CLI…"
+msgstr "Sprawdzam GitHub CLI…"
+
 msgid "Checking host…"
 msgstr "Sprawdzanie hosta…"
 
@@ -4508,6 +4517,9 @@ msgstr "Pobranie PR wymaga projektu"
 
 msgid "Checking pull requests in {what}"
 msgstr "Sprawdzam pull requesty w {what}"
+
+msgid "Checking the download…"
+msgstr "Sprawdzam pobrany plik…"
 
 msgid "Checking with the provider."
 msgstr "Sprawdzanie u dostawcy."
@@ -5152,6 +5164,9 @@ msgstr "Łącz sekwencje takie jak => i !==."
 msgid "Come build it with us."
 msgstr "Dołącz do nas."
 
+msgid "Comes with Apple's Command Line Tools."
+msgstr "Jest częścią Command Line Tools od Apple."
+
 msgid "Comes with you"
 msgstr "Przenosi się"
 
@@ -5522,6 +5537,9 @@ msgstr "Połączono z"
 
 msgid "Connected to {connectedOrgName}"
 msgstr "Połączono z {connectedOrgName}"
+
+msgid "Connected to GitHub"
+msgstr "Połączono z GitHub"
 
 msgid "Connected to GitHub as {accountLogin}"
 msgstr "Połączono z GitHubem jako {accountLogin}"
@@ -6473,6 +6491,9 @@ msgstr "Nie udało się opublikować komentarza"
 msgid "Couldn't post reply"
 msgstr "Nie udało się opublikować odpowiedzi"
 
+msgid "Couldn't reach {vendor}. Check your internet connection and try again."
+msgstr "Nie można połączyć się z {vendor}. Sprawdź połączenie z internetem i spróbuj ponownie."
+
 #. placeholder {0}: first.url
 #. placeholder {1}: first.message
 msgid "Couldn't reach cloud for {0}: {1}"
@@ -6562,6 +6583,9 @@ msgstr "Nie udało się wysłać do agenta"
 
 msgid "Couldn't send your message. It's back in the composer."
 msgstr "Nie udało się wysłać wiadomości. Wróciła do pola wpisywania."
+
+msgid "Couldn't set up {name} on this computer."
+msgstr "Nie udało się skonfigurować {name} na tym komputerze."
 
 msgid "Couldn't stage changes"
 msgstr "Nie udało się dodać zmian do indeksu"
@@ -7918,6 +7942,12 @@ msgstr "Pobierz na Maca"
 msgid "Download for macOS"
 msgstr "Pobierz na macOS"
 
+msgid "Download from Apple"
+msgstr "Pobierz od Apple"
+
+msgid "Download from GitHub"
+msgstr "Pobierz z GitHub"
+
 msgid "Download image"
 msgstr "Pobierz obraz"
 
@@ -7951,6 +7981,12 @@ msgstr "Pobrano stronę"
 
 msgid "Downloading"
 msgstr "Pobieranie"
+
+msgid "Downloading {name}…"
+msgstr "Pobieranie {name}…"
+
+msgid "Downloading from Apple needs an Apple ID. The install can need about 20 GB of free space."
+msgstr "Pobieranie od Apple wymaga Apple ID. Instalacja może potrzebować około 20 GB wolnego miejsca."
 
 msgctxt "Paradev tool"
 msgid "Downloading page"
@@ -9803,6 +9839,9 @@ msgstr "Pobierz aplikację mobilną"
 msgid "Gets an invite to join {organizationName}"
 msgstr "Otrzyma zaproszenie do {organizationName}"
 
+msgid "Getting a sign-in code from GitHub…"
+msgstr "Pobieram kod logowania z GitHub…"
+
 msgid "Getting the device ready"
 msgstr "Przygotowywanie urządzenia"
 
@@ -9833,6 +9872,9 @@ msgstr "Git nie zadziała, dopóki nie zaakceptujesz licencji Xcode. Uruchom sud
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git nie jest jeszcze zainstalowany na tym Macu. Zainstaluj Command Line Tools od Apple, a następnie spróbuj ponownie."
 
+msgid "Git still isn't installed."
+msgstr "Git nadal nie jest zainstalowany."
+
 msgid "Git-ignored files in Cloud, like .env. Copy them out"
 msgstr "Pliki ignorowane przez Git w chmurze, np. .env. Skopiuj je"
 
@@ -9847,6 +9889,9 @@ msgstr "Aplikacja GitHub zainstalowana!"
 
 msgid "GitHub cannot merge this stack in one step here."
 msgstr "GitHub nie może tutaj scalić tego stosu w jednym kroku."
+
+msgid "GitHub CLI"
+msgstr "GitHub CLI"
 
 msgid "GitHub connected, but initial sync failed to start. Please try reconnecting."
 msgstr "GitHub połączony, ale nie udało się uruchomić pierwszej synchronizacji. Spróbuj połączyć ponownie."
@@ -10821,12 +10866,18 @@ msgstr "Instaluj, autoryzuj i ograniczaj zakres serwerów MCP we wszystkich obsz
 msgid "Install."
 msgstr "Zainstaluj."
 
+msgid "Installed"
+msgstr "Zainstalowano"
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "Zainstalowana"
 
 msgid "Installed by your organization"
 msgstr "Zainstalowana przez Twoją organizację"
+
+msgid "Installed it another way? Click Check again."
+msgstr "Zainstalowano w inny sposób? Kliknij Sprawdź ponownie."
 
 msgid "Installed on {appAccountLogin}"
 msgstr "Zainstalowano w {appAccountLogin}"
@@ -10840,6 +10891,9 @@ msgstr "Zainstalowano przez"
 
 msgid "Installing..."
 msgstr "Instalowanie..."
+
+msgid "Installing…"
+msgstr "Instalowanie…"
 
 msgid "Installs Paradev on a machine you can reach with ssh, signs Paradev in to your account, and keeps it running as a service."
 msgstr "Instaluje Paradev na maszynie dostępnej przez ssh, loguje Paradev na Twoje konto i utrzymuje Paradev uruchomiony jako usługę."
@@ -13935,8 +13989,8 @@ msgstr "Poza pakietem"
 msgid "Not included in your plan"
 msgstr "Nie wchodzi w skład Twojego planu"
 
-msgid "Not installed"
-msgstr "Nie zainstalowano"
+msgid "Not installed · needed for private repos and pull requests"
+msgstr "Nie zainstalowano · potrzebne do prywatnych repozytoriów i pull requestów"
 
 msgid "Not loaded"
 msgstr "Niewczytana"
@@ -13978,8 +14032,8 @@ msgstr "Nieskonfigurowany na {hostName}"
 msgid "Not set up on this host"
 msgstr "Nieskonfigurowany na tym hoście"
 
-msgid "Not signed in"
-msgstr "Nie zalogowano"
+msgid "Not signed in · needed for private repos and pull requests"
+msgstr "Nie zalogowano · potrzebne do prywatnych repozytoriów i pull requestów"
 
 msgid "not sorted"
 msgstr "bez sortowania"
@@ -14570,6 +14624,12 @@ msgstr "Otwórz z folderu"
 
 msgid "Open full screen"
 msgstr "Otwórz na pełnym ekranie"
+
+msgid "Open GitHub"
+msgstr "Otwórz GitHub"
+
+msgid "Open GitHub and enter this code."
+msgstr "Otwórz GitHub i wpisz ten kod."
 
 msgid "Open host"
 msgstr "Otwórz host"
@@ -15233,6 +15293,9 @@ msgstr "Aplikacja Paradev"
 msgid "Paradev Automations"
 msgstr "Paradev Automatyzacje"
 
+msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
+msgstr "Paradev może zainstalować {name} tylko na Macu. Zainstaluj go samodzielnie, a potem kliknij Sprawdź ponownie."
+
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
@@ -15386,14 +15449,17 @@ msgstr "Umiejętności Paradev"
 msgid "Paradev started as a hackathon project in November 2025. It was a simple desktop app for managing worktrees."
 msgstr "Paradev zaczął się jako projekt hackathonowy w listopadzie 2025. Była to prosta aplikacja desktopowa do zarządzania worktree."
 
+msgid "Paradev still can't find {name}."
+msgstr "Paradev nadal nie może znaleźć {name}."
+
 msgid "Paradev Teams"
 msgstr "Paradev Zespoły"
 
 msgid "Paradev UI"
 msgstr "Paradev UI"
 
-msgid "Paradev uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
-msgstr "Paradev używa GitHub CLI do klonowania repozytoriów i otwierania pull requestów. Możesz to zrobić także później."
+msgid "Paradev uses Git and the GitHub CLI to clone repos and open pull requests. You can also do this later."
+msgstr "Paradev używa Git i GitHub CLI do klonowania repozytoriów i otwierania pull requestów. Możesz to zrobić także później."
 
 msgid "Paradev vs the Alternatives"
 msgstr "Paradev a alternatywy"
@@ -18937,6 +19003,9 @@ msgstr "Skonfiguruj automatyzację"
 msgid "Set up Environment"
 msgstr "Skonfiguruj środowisko"
 
+msgid "Set up Git and GitHub"
+msgstr "Skonfiguruj Git i GitHub"
+
 msgid "Set up once"
 msgstr "Skonfiguruj raz"
 
@@ -19414,6 +19483,9 @@ msgstr "Zarejestruj się przez Google"
 msgid "Sign-in didn't finish"
 msgstr "Logowanie nie zostało ukończone"
 
+msgid "Sign-in didn't finish."
+msgstr "Logowanie nie zostało dokończone."
+
 msgid "Sign-in expired"
 msgstr "Logowanie wygasło"
 
@@ -19431,6 +19503,9 @@ msgstr "Odsetek ukończonych rejestracji"
 
 msgid "Sign-up steps"
 msgstr "Kroki rejestracji"
+
+msgid "Signed in · clones private repos and opens pull requests"
+msgstr "Zalogowano · klonuje prywatne repozytoria i otwiera pull requesty"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Zalogowano jako <0>{userName}</0>"
@@ -19545,6 +19620,15 @@ msgstr "Pomiń i zapisz"
 
 msgid "Skip All"
 msgstr "Pomiń wszystkie"
+
+msgid "Skip for now"
+msgstr "Pomiń na razie"
+
+msgid "Skip Git for now?"
+msgstr "Pominąć teraz Git?"
+
+msgid "Skip GitHub for now?"
+msgstr "Pominąć na razie GitHub?"
 
 msgid "Skipped"
 msgstr "Pominięte"
@@ -20945,6 +21029,15 @@ msgstr "Różnice są nadal aktualne. Nie udało się wczytać tylko komentarzy.
 msgid "The dispatcher appears"
 msgstr "Pojawia się dyspozytor"
 
+msgid "The download didn't finish. Try again."
+msgstr "Pobieranie nie zostało ukończone. Spróbuj ponownie."
+
+msgid "The download isn't signed by {vendor}, so Paradev didn't install it."
+msgstr "Pobrany plik nie jest podpisany przez {vendor}, więc Paradev go nie zainstalował."
+
+msgid "The download looked wrong, so Paradev didn't install it. Try again."
+msgstr "Pobrany plik wyglądał na nieprawidłowy, więc Paradev go nie zainstalował. Spróbuj ponownie."
+
 msgid "The endpoint must use https."
 msgstr "Punkt końcowy musi używać https."
 
@@ -21041,6 +21134,9 @@ msgstr "Człowiek czyta każdą linię przed scaleniem."
 
 msgid "The image upload expired — attach it again"
 msgstr "Przesyłanie obrazu wygasło — załącz go ponownie"
+
+msgid "The install stopped responding."
+msgstr "Instalacja przestała odpowiadać."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "Zakres obowiązków się przesuwa. Inżynierowie przestają być maszynistkami z gustem, a stają się dyspozytorami z gustem: dzielą pracę, kierują ją do flot, rozstrzygają konflikty między agentami, którzy dotknęli tego samego modułu."
@@ -21306,6 +21402,9 @@ msgstr "Theme Preview Card"
 msgid "Themes"
 msgstr "Motywy"
 
+msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
+msgstr "Za mało wolnego miejsca na dysku, aby zainstalować {name}. Zwolnij trochę miejsca i spróbuj ponownie."
+
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Są połączone gałęzią bazową, więc każdy jest scalany z tym poniżej. Stack na GitHubie scala je w jednym kroku."
 
@@ -21506,6 +21605,9 @@ msgstr "To zaproszenie zostało już przyjęte."
 
 msgid "This invitation link is invalid or has expired."
 msgstr "Ten link z zaproszeniem jest nieprawidłowy lub wygasł."
+
+msgid "This is taking longer than expected."
+msgstr "Trwa to dłużej niż zwykle."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Trwa to dłużej niż zwykle. Piaskownica może wciąż pobierać obraz. Działa dalej niezależnie od tego, czy to okno jest otwarte."
@@ -23121,6 +23223,9 @@ msgstr "Oczekiwanie na zatwierdzenie…"
 msgid "Waiting for Checks"
 msgstr "Oczekiwanie na kontrole"
 
+msgid "Waiting for GitHub…"
+msgstr "Czekam na GitHub…"
+
 msgid "Waiting for it to connect…"
 msgstr "Oczekiwanie na połączenie…"
 
@@ -23880,11 +23985,17 @@ msgstr "Możesz go przywrócić w Ustawienia → Projekty przez 30 dni. Folder r
 msgid "You can see how we work before you talk to us."
 msgstr "Możesz zobaczyć, jak pracujemy, zanim z nami porozmawiasz."
 
+msgid "You can still clone public repos. Private repos and pull requests need GitHub connected. You can connect it later in Settings → Git & Worktrees."
+msgstr "Nadal możesz klonować publiczne repozytoria. Prywatne repozytoria i pull requesty wymagają połączenia z GitHub. Możesz je skonfigurować później w sekcji Ustawienia → Git i worktree."
+
 msgid "You can view this page but not change it"
 msgstr "Możesz wyświetlać tę stronę, ale nie możesz jej zmieniać"
 
 msgid "You can view this page but not comment on it"
 msgstr "Możesz wyświetlać tę stronę, ale nie możesz jej komentować"
+
+msgid "You can't add a project until Git is installed. The next screens will offer it again."
+msgstr "Nie możesz dodać projektu, dopóki Git nie zostanie zainstalowany. Następne ekrany zaproponują to ponownie."
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "Nie możesz opuścić organizacji, ponieważ jesteś jej jedynym właścicielem"
