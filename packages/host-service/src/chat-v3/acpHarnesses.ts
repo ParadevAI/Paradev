@@ -27,6 +27,9 @@ export function acpHarnessFactory(
 			...(entry.fullAccessModeId
 				? { defaultModeId: entry.fullAccessModeId }
 				: {}),
+			...(entry.replanFromModeId
+				? { replanFromModeId: entry.replanFromModeId }
+				: {}),
 			...(entry.clientApprovalModes ? { clientApprovalModes: true } : {}),
 			...(entry.forkAtMessage ? { forkAtMessage: true } : {}),
 			...(entry.protocolVersion

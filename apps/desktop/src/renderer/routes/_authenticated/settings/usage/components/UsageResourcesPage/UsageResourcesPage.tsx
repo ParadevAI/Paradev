@@ -2,6 +2,7 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	DropdownMenu,
@@ -353,7 +354,10 @@ export function UsageResourcesPage() {
 						message: "Refresh metrics",
 					})}
 				>
-					<LuRefreshCw className={cn("size-3", isFetching && "animate-spin")} />
+					<SpinningIcon
+						icon={LuRefreshCw}
+						className={cn("size-3", isFetching && "animate-spin")}
+					/>
 				</Button>
 			</div>
 

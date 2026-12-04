@@ -1,5 +1,9 @@
 import { COMPANY } from "@superset/shared/constants";
-import { API_URL, MCP_SERVER_URL } from "@/lib/llms";
+import {
+	MCP_AUTH_URL,
+	MCP_RESOURCE_METADATA_URL,
+	MCP_SERVER_URL,
+} from "@/lib/llms";
 
 const FALLBACK_CARD = {
 	name: "superset",
@@ -13,7 +17,7 @@ const FALLBACK_CARD = {
 	documentationUrl: `${COMPANY.DOCS_URL}/mcp-server`,
 	authentication: {
 		type: "oauth2",
-		resourceMetadataUrl: `${API_URL}/.well-known/oauth-protected-resource`,
+		resourceMetadataUrl: MCP_RESOURCE_METADATA_URL,
 	},
 	tools: [] as unknown[],
 };
@@ -22,7 +26,7 @@ export async function GET() {
 	let card: unknown = FALLBACK_CARD;
 	try {
 		const response = await fetch(
-			`${API_URL}/.well-known/mcp/server-card.json`,
+			`${MCP_AUTH_URL}/.well-known/mcp/server-card.json`,
 			{ next: { revalidate: 3600 } },
 		);
 		if (response.ok) {

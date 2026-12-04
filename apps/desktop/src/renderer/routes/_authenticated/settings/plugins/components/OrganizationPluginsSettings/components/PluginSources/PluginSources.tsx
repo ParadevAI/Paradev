@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { useFormat } from "@superset/i18n/react";
 import { alert } from "@superset/ui/atoms/Alert";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Skeleton } from "@superset/ui/skeleton";
 import { toast } from "@superset/ui/sonner";
@@ -184,7 +185,8 @@ export function PluginSources() {
 										disabled={pendingSyncs.isPending(source.id)}
 										onClick={() => syncMutation.mutate({ id: source.id })}
 									>
-										<LuRefreshCw
+										<SpinningIcon
+											icon={LuRefreshCw}
 											className={
 												pendingSyncs.isPending(source.id)
 													? "size-3.5 animate-spin"

@@ -1,8 +1,8 @@
 {
+  "id": "e3ba33aa-97a9-499d-8028-fae075d2bf83",
+  "prevId": "b482bc32-9f2b-47ab-99b6-78b75a60e5a1",
   "version": "6",
   "dialect": "sqlite",
-  "id": "9332874c-93ea-4d49-9d8d-f9e4544e7e56",
-  "prevId": "b482bc32-9f2b-47ab-99b6-78b75a60e5a1",
   "tables": {
     "host_agent_configs": {
       "name": "host_agent_configs",
@@ -215,15 +215,15 @@
         "mobile_last_devices_workspace_id_workspaces_id_fk": {
           "name": "mobile_last_devices_workspace_id_workspaces_id_fk",
           "tableFrom": "mobile_last_devices",
-          "tableTo": "workspaces",
           "columnsFrom": [
             "workspace_id"
           ],
+          "tableTo": "workspaces",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -369,14 +369,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "ignore_global_naming_instructions": {
-          "name": "ignore_global_naming_instructions",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
         },
         "name": {
           "name": "name",
@@ -610,15 +602,15 @@
         "pull_requests_project_id_projects_id_fk": {
           "name": "pull_requests_project_id_projects_id_fk",
           "tableFrom": "pull_requests",
-          "tableTo": "projects",
           "columnsFrom": [
             "project_id"
           ],
+          "tableTo": "projects",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -795,15 +787,15 @@
         "terminal_agent_bindings_terminal_id_terminal_sessions_id_fk": {
           "name": "terminal_agent_bindings_terminal_id_terminal_sessions_id_fk",
           "tableFrom": "terminal_agent_bindings",
-          "tableTo": "terminal_sessions",
           "columnsFrom": [
             "terminal_id"
           ],
+          "tableTo": "terminal_sessions",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -891,15 +883,15 @@
         "terminal_sessions_origin_workspace_id_workspaces_id_fk": {
           "name": "terminal_sessions_origin_workspace_id_workspaces_id_fk",
           "tableFrom": "terminal_sessions",
-          "tableTo": "workspaces",
           "columnsFrom": [
             "origin_workspace_id"
           ],
+          "tableTo": "workspaces",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
@@ -944,28 +936,28 @@
         "workspace_pull_requests_workspace_id_workspaces_id_fk": {
           "name": "workspace_pull_requests_workspace_id_workspaces_id_fk",
           "tableFrom": "workspace_pull_requests",
-          "tableTo": "workspaces",
           "columnsFrom": [
             "workspace_id"
           ],
+          "tableTo": "workspaces",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "workspace_pull_requests_pull_request_id_pull_requests_id_fk": {
           "name": "workspace_pull_requests_pull_request_id_pull_requests_id_fk",
           "tableFrom": "workspace_pull_requests",
-          "tableTo": "pull_requests",
           "columnsFrom": [
             "pull_request_id"
           ],
+          "tableTo": "pull_requests",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -1026,15 +1018,15 @@
         "workspace_tags_workspace_id_workspaces_id_fk": {
           "name": "workspace_tags_workspace_id_workspaces_id_fk",
           "tableFrom": "workspace_tags",
-          "tableTo": "workspaces",
           "columnsFrom": [
             "workspace_id"
           ],
+          "tableTo": "workspaces",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -1226,41 +1218,41 @@
         "workspaces_project_id_projects_id_fk": {
           "name": "workspaces_project_id_projects_id_fk",
           "tableFrom": "workspaces",
-          "tableTo": "projects",
           "columnsFrom": [
             "project_id"
           ],
+          "tableTo": "projects",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "workspaces_pull_request_id_pull_requests_id_fk": {
           "name": "workspaces_pull_request_id_pull_requests_id_fk",
           "tableFrom": "workspaces",
-          "tableTo": "pull_requests",
           "columnsFrom": [
             "pull_request_id"
           ],
+          "tableTo": "pull_requests",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         },
         "workspaces_suppressed_pull_request_id_pull_requests_id_fk": {
           "name": "workspaces_suppressed_pull_request_id_pull_requests_id_fk",
           "tableFrom": "workspaces",
-          "tableTo": "pull_requests",
           "columnsFrom": [
             "suppressed_pull_request_id"
           ],
+          "tableTo": "pull_requests",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
@@ -1271,9 +1263,9 @@
   "views": {},
   "enums": {},
   "_meta": {
+    "columns": {},
     "schemas": {},
-    "tables": {},
-    "columns": {}
+    "tables": {}
   },
   "internal": {
     "indexes": {}

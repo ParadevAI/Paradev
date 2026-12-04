@@ -1,5 +1,6 @@
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
 import {
 	type QueryClient,
 	type UseQueryResult,
@@ -52,6 +53,8 @@ interface SandboxAccessValue {
 	/** The open workspace's agents whose sign-in kind changed since its box booted. */
 	agentsToRestart: { workspaceId: string; agents: string[] } | null;
 	usageRefusal: { workspaceId: string; error: unknown } | null;
+	/** The open workspace's wake missed its deadline: the box will not start. */
+	notStarted?: { workspaceId: string; error: unknown } | null;
 	wakeOpenWorkspace: () => Promise<void>;
 }
 
@@ -60,7 +63,7 @@ export const SandboxAccessContext = createContext<SandboxAccessValue | null>(
 );
 
 /** Invalidating it wakes the open workspace's box again. */
-export function sandboxWakeQueryKey(workspaceId: string | undefined) {
+function sandboxWakeQueryKey(workspaceId: string | undefined) {
 	return ["cloud-workspace", "wake", workspaceId] as const;
 }
 
@@ -83,6 +86,10 @@ export function refreshSandboxAccess(
 		}),
 	]).then(() => undefined);
 }
+
+// Without an explicit list, useQueries tracks each prop read in `combine` on
+// every query's observer, so one combine over N queries costs N² calls.
+const COMBINED_ACCESS_PROPS: ("data" | "isFetched")[] = ["data", "isFetched"];
 
 // Module-level so useQueries keeps the combined result stable across renders:
 // the provider re-renders on every route change, and a new value would
@@ -145,6 +152,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 				state: {
 					data?: SandboxAccess;
 					error: unknown;
+					status: string;
 					errorUpdateCount: number;
 				};
 			}): number =>
@@ -154,6 +162,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 					consecutiveFailures: failureStreak(query.queryHash, query.state),
 				}),
 			refetchIntervalInBackground: true,
+			notifyOnChangeProps: COMBINED_ACCESS_PROPS,
 		})),
 		combine: combineAccess,
 	});
@@ -223,6 +232,12 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 					: null,
 			usageRefusal:
 				openWorkspace && isCloudUsageRefusal(wake.error)
+					? { workspaceId: openWorkspace.id, error: wake.error }
+					: null,
+			notStarted:
+				openWorkspace &&
+				(wake.error as { data?: { i18nKey?: unknown } } | null)?.data
+					?.i18nKey === CLOUD_WORKSPACE_NOT_STARTED_KEY
 					? { workspaceId: openWorkspace.id, error: wake.error }
 					: null,
 			wakeOpenWorkspace,

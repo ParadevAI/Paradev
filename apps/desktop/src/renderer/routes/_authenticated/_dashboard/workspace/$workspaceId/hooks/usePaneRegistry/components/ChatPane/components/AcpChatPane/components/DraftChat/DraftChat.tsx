@@ -5,6 +5,7 @@ import {
 	Composer,
 	type ComposerHandle,
 } from "../../../../../ChatSession/components/Composer";
+import { EnvironmentSetupNotice } from "../../../../../ChatSession/components/EnvironmentSetupNotice";
 import { PendingPromptsView } from "../../../../../ChatSession/components/PendingPromptsView";
 import {
 	WorkDrawer,
@@ -64,6 +65,10 @@ export function DraftChat({
 					) : (
 						<div className="min-h-0 flex-1" />
 					))}
+				<EnvironmentSetupNotice
+					workspaceId={workspaceId}
+					onSetUp={(prompt) => composerRef.current?.insertPrompt(prompt)}
+				/>
 				<WorkDrawer
 					onExit={(exit) =>
 						composerRef.current?.returnFocus(exit === "history")

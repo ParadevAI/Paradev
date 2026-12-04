@@ -448,6 +448,23 @@ describe("binding end marking and resume candidates", () => {
 			persistence.listLiveByWorkspace("ws-1").map((b) => b.agentSessionId),
 		).toEqual(["sess-new"]);
 	});
+
+	it("Clear Status keeps the resume candidate of a binding ended outside the store", () => {
+		const db = createTestDb();
+		seedWithSessionId(db, "t-dead");
+		seedWithSessionId(db, "t-live");
+		const persistence = new SqliteTerminalAgentBindingPersistence(db);
+		const store = new TerminalAgentStore(persistence);
+		markTerminalAgentBindingEnded(db, "t-dead", "terminal-exited", 42);
+
+		store.clearWorkspaceStatuses("ws-1");
+
+		expect(findResumeCandidateBinding(db, "ws-1", "t-dead")?.endedAt).toBe(42);
+		expect(store.get("t-dead")).toBeUndefined();
+		expect(
+			persistence.listLiveByWorkspace("ws-1").map((b) => b.lastEventType),
+		).toEqual(["Stop"]);
+	});
 });
 
 describe("seedEndedTerminalAgentBinding (v1 pane migration)", () => {

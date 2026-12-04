@@ -2,6 +2,7 @@ import {
 	emptySnapshot,
 	reduceMany,
 	type SessionSnapshot,
+	storedEnvelopes,
 } from "@superset/chat/core";
 import type { Envelope } from "@superset/chat/protocol";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
@@ -44,15 +45,7 @@ export async function loadStoredChatSnapshot(
 		});
 		const epoch = result.epoch;
 		if (!epoch) return null;
-		pages.unshift(
-			result.events.map(({ seq, event }) => ({
-				v: 1,
-				sessionId: chatSessionId,
-				ts: 0,
-				cursor: { epoch, seq },
-				event,
-			})),
-		);
+		pages.unshift(storedEnvelopes(chatSessionId, epoch, result.events));
 		if (result.nextBeforeSeq === null) {
 			more = false;
 			break;

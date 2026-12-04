@@ -186,6 +186,7 @@ export const environmentBuildTriggerValues = [
 	"manual",
 	"daily",
 	"promote",
+	"release",
 ] as const;
 export type EnvironmentBuildTrigger =
 	(typeof environmentBuildTriggerValues)[number];

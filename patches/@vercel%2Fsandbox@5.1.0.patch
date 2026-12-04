@@ -1,0 +1,26 @@
+diff --git a/dist/api-client/base-client.cjs b/dist/api-client/base-client.cjs
+index aa7ea06919da716803ff4ea3fbc568a66fe8f73c..8d3335d3b6744ed5a4cb4858fc063c670bfb85f3 100644
+--- a/dist/api-client/base-client.cjs
++++ b/dist/api-client/base-client.cjs
+@@ -4,7 +4,7 @@ const require_array = require('../utils/array.cjs');
+ const require_with_retry = require('./with-retry.cjs');
+ const require_auth_headers = require('./auth-headers.cjs');
+ let zod = require("zod");
+-let undici = require("undici");
++let undici = require("undici/index.js");
+ 
+ //#region src/api-client/base-client.ts
+ const DEFAULT_AGENT = new undici.Agent({ bodyTimeout: 0 });
+diff --git a/dist/api-client/base-client.js b/dist/api-client/base-client.js
+index c118a0a34fc152bf4ac0527a031116a2eb466d05..cb295a61252154b3fd9e07387fbed201e24cc2b8 100644
+--- a/dist/api-client/base-client.js
++++ b/dist/api-client/base-client.js
+@@ -3,7 +3,7 @@ import { array } from "../utils/array.js";
+ import { withRetry } from "./with-retry.js";
+ import { withAuthHeaders } from "./auth-headers.js";
+ import { z } from "zod";
+-import { Agent, Dispatcher1Wrapper, fetch } from "undici";
++import { Agent, Dispatcher1Wrapper, fetch } from "undici/index.js";
+ 
+ //#region src/api-client/base-client.ts
+ const DEFAULT_AGENT = new Agent({ bodyTimeout: 0 });
