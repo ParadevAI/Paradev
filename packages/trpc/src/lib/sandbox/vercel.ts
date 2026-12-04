@@ -489,8 +489,7 @@ export class CloudWorkspaceNotStartedError extends Error {
 
 const systemClock = {
 	now: () => Date.now(),
-	sleep: (ms: number, signal?: AbortSignal) =>
-		delay(ms, undefined, { signal }).catch(() => {}),
+	sleep: (ms: number) => delay(ms),
 };
 export type WakeClock = typeof systemClock;
 
@@ -583,7 +582,6 @@ export async function provisionOnDrive(args: {
 	environment: SandboxEnvironment;
 	claim: SandboxClaim & { workspaceDrive: string };
 	clock?: WakeClock;
-	confirmOwner?: () => Promise<unknown>;
 }): Promise<{
 	hostTarget: string;
 	answer: HostAnswer;
@@ -592,13 +590,8 @@ export async function provisionOnDrive(args: {
 }> {
 	const clock = args.clock ?? systemClock;
 	const drive = args.claim.workspaceDrive;
-	const holder = (await findDrive(drive))?.currentSandboxName;
-	if (holder && holder !== args.name) {
-		await args.confirmOwner?.();
-		await stopSandbox(holder);
-		if (!(await waitForDriveDetached(drive, clock, args.name))) {
-			throw new CloudWorkspaceNotStartedError(`${drive} is still attached`);
-		}
+	if (!(await waitForDriveDetached(drive, clock, args.name))) {
+		throw new CloudWorkspaceNotStartedError(`${drive} is still attached`);
 	}
 	const box = await provisionSandbox(args).catch(async (error) => {
 		const beingMade =
@@ -734,16 +727,15 @@ export async function topUpSandboxSession(
 		: null;
 }
 
-/** A command on a crashed box ends in a 500 after 4.5 to 6.4 s, or never. */
+/** A command on a crashed box ends in a 500 after 4.5 to 6.7 s, or never. */
 const CRASHED_COMMAND_MIN_MS = 2_000;
 
 async function answersCommands(
 	sandbox: Sandbox,
 	clock: WakeClock,
-	signal: AbortSignal,
 ): Promise<boolean> {
 	const sentAt = clock.now();
-	const answer = sandbox.runCommand({ cmd: "true", signal }).then(
+	const answer = sandbox.runCommand({ cmd: "true" }).then(
 		() => true,
 		(error) => {
 			const crashed =
@@ -757,7 +749,7 @@ async function answersCommands(
 	answer.catch(() => {});
 	return Promise.race([
 		answer,
-		clock.sleep(HOST_PROBE_PATIENCE_MS, signal).then(() => false),
+		clock.sleep(HOST_PROBE_PATIENCE_MS).then(() => false),
 	]);
 }
 
@@ -899,17 +891,6 @@ export async function wakeSandbox(args: {
 				).catch(() => {});
 			}
 		}
-		const probe = new AbortController();
-		const answers =
-			wasRunning && args.claim.workspaceDrive
-				? providerStep(
-						"check commands",
-						async () =>
-							(await answersCommands(sandbox, clock, probe.signal)) ||
-							answersCommands(sandbox, clock, probe.signal),
-					)
-				: null;
-		answers?.catch(() => {});
 		const host = wasRunning
 			? await providerStep("check host", () =>
 					hostServiceAnswer(
@@ -919,8 +900,12 @@ export async function wakeSandbox(args: {
 				)
 			: null;
 		const serving = host === "serving";
-		const crashed = host === "not listening" && answers && !(await answers);
-		probe.abort();
+		const crashed =
+			host === "not listening" &&
+			args.claim.workspaceDrive &&
+			!(await providerStep("check commands", () =>
+				answersCommands(sandbox, clock),
+			));
 		if (crashed) throw new SandboxCrashedError(args.providerSandboxId);
 		// A box that is already serving needs neither a fresh identity file nor
 		// another boot. The policy still goes out: a credential may have aged.

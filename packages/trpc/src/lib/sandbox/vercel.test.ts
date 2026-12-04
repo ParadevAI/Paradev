@@ -516,14 +516,15 @@ describe("forkWorkspaceDrive", () => {
 });
 
 describe("provisionOnDrive", () => {
-	let holder: string | undefined;
+	/** The drive's holder at each read; the last one stays. */
+	let holders: (string | undefined)[] = [];
 	let nameTaken = false;
 	let visible = false;
-	let stopLetsOtherWakeAttach = false;
 	const calls: string[] = [];
 	stub(Drive, {
 		get: async ({ name }: { name: string }) => {
 			if (name !== "drive-ws") return {};
+			const holder = holders.length > 1 ? holders.shift() : holders[0];
 			calls.push(`drive held by ${holder ?? "none"}`);
 			return { currentSandboxName: holder };
 		},
@@ -536,10 +537,6 @@ describe("provisionOnDrive", () => {
 			return {
 				status: "running",
 				currentSession: () => ({ sessionId: "sess_old" }),
-				stop: async () => {
-					calls.push(`stop ${name}`);
-					holder = stopLetsOtherWakeAttach ? "ws-new" : undefined;
-				},
 				writeFiles: async () => {
 					throw new Error("found its own box");
 				},
@@ -548,6 +545,7 @@ describe("provisionOnDrive", () => {
 		create: async () => {
 			calls.push("create ws-new");
 			if (nameTaken) {
+				const holder = holders[0];
 				const message =
 					holder === "ws-new"
 						? "Drive `drive-ws` is already attached as read-write to sandbox ws-new"
@@ -593,40 +591,24 @@ describe("provisionOnDrive", () => {
 		clock,
 	};
 
-	test("a box the row no longer names, crashed or stopping, is stopped and lets the drive go before the new box is made", async () => {
+	test("waits while the old box lets the drive go, then makes the new box", async () => {
 		calls.length = 0;
-		holder = "ws-old";
+		holders = ["ws-old", undefined];
 		await expect(provisionOnDrive(args)).rejects.toThrow("created");
 		expect(calls).toEqual([
 			"drive held by ws-old",
-			"stop ws-old",
 			"drive held by none",
 			"create ws-new",
 		]);
 	});
 
-	test("a retry whose own box holds the drive finds that box by name and stops nothing", async () => {
+	test("a retry whose own box holds the drive finds that box by name", async () => {
 		calls.length = 0;
-		holder = "ws-new";
+		holders = ["ws-new"];
 		visible = true;
 		await expect(provisionOnDrive(args)).rejects.toThrow("found its own box");
 		visible = false;
 		expect(calls).toEqual(["drive held by ws-new"]);
-	});
-
-	test("a holder is stopped only once the caller confirms it still owns the row; a refusal stops nothing", async () => {
-		calls.length = 0;
-		holder = "ws-other";
-		const refusal = new CloudWorkspaceNotStartedError();
-		await expect(
-			provisionOnDrive({
-				...args,
-				confirmOwner: async () => {
-					throw refusal;
-				},
-			}),
-		).rejects.toBe(refusal);
-		expect(calls).toEqual(["drive held by ws-other"]);
 	});
 
 	test.each([
@@ -634,7 +616,7 @@ describe("provisionOnDrive", () => {
 		["the drive, under its name", "ws-new"],
 	])("a create that another wake's create of the same box beat on %s waits for that box and boots it", async (_, held) => {
 		calls.length = 0;
-		holder = held;
+		holders = [held];
 		nameTaken = true;
 		await expect(provisionOnDrive(args)).rejects.toThrow("found its own box");
 		nameTaken = false;
@@ -642,24 +624,21 @@ describe("provisionOnDrive", () => {
 		expect(calls).toContain("create ws-new");
 	});
 
-	test("a drive another wake's create attaches under this name while the old holder stops is not waited out: the create finds that box and boots it", async () => {
+	test("a drive another wake's create attaches under this name while the old box lets go is not waited out", async () => {
 		calls.length = 0;
 		now = 0;
-		holder = "ws-old";
-		stopLetsOtherWakeAttach = true;
+		holders = ["ws-old", "ws-new"];
 		nameTaken = true;
 		await expect(provisionOnDrive(args)).rejects.toThrow("found its own box");
-		stopLetsOtherWakeAttach = false;
 		nameTaken = false;
 		visible = false;
 		expect(calls).toEqual([
 			"drive held by ws-old",
-			"stop ws-old",
 			"drive held by ws-new",
 			"create ws-new",
 			"drive held by ws-new",
 		]);
-		expect(now).toBe(0);
+		expect(now).toBe(1_000);
 	});
 });
 
@@ -827,17 +806,10 @@ describe("wakeSandbox", () => {
 });
 
 describe("a running drive-layout box whose host does not answer", () => {
-	let commands:
-		| "answer"
-		| "hang"
-		| "500"
-		| "500 once"
-		| "fast 502"
-		| "slow 504"
-		| "429" = "answer";
+	let commands: "answer" | "hang" | "500" | "fast 502" | "slow 504" | "429" =
+		"answer";
 	let elapsed = 0;
 	let edge: "not listening" | "down" = "not listening";
-	let probeAborted = false;
 	const calls: string[] = [];
 	stub(Sandbox, {
 		get: async () => ({
@@ -853,17 +825,9 @@ describe("a running drive-layout box whose host does not answer", () => {
 			writeFiles: async () => {
 				calls.push("writeFiles");
 			},
-			runCommand: async (params: { cmd: string; signal?: AbortSignal }) => {
+			runCommand: async (params: { cmd: string }) => {
 				calls.push(`run ${params.cmd}`);
-				params.signal?.addEventListener("abort", () => {
-					probeAborted = true;
-				});
 				if (commands === "hang") await new Promise(() => {});
-				if (commands === "500 once") {
-					commands = "answer";
-					elapsed += 5_000;
-					throw new APIError(new Response(null, { status: 500 }));
-				}
 				if (commands === "500" || commands === "slow 504") elapsed += 5_000;
 				if (["500", "fast 502", "slow 504", "429"].includes(commands)) {
 					const status = Number(commands.replace(/fast |slow /, ""));
@@ -919,34 +883,20 @@ describe("a running drive-layout box whose host does not answer", () => {
 	test.each([
 		"hang",
 		"500",
-	] as const)("one whose command fails twice (%s) has crashed: the wake says so before it writes anything", async (failure) => {
+	] as const)("one whose command fails (%s) has crashed: the wake says so before it writes anything", async (failure) => {
 		commands = failure;
 		calls.length = 0;
 		await expect(wake()).rejects.toBeInstanceOf(SandboxCrashedError);
-		expect(calls).toEqual(["run true", "run true"]);
+		expect(calls).toEqual(["run true"]);
 	});
 
-	test.each([
-		"hang",
-		"500",
-	] as const)("one whose command fails (%s) while Vercel's edge gives no answer is an incident, not a crash: the boot runs and the probe is ended", async (failure) => {
-		commands = failure;
+	test("while Vercel's edge gives no answer, no command probe runs: the boot runs again", async () => {
+		commands = "answer";
 		edge = "down";
-		probeAborted = false;
-		calls.length = 0;
-		const woken = wake();
-		woken.catch(() => {});
-		await new Promise((resolve) => setTimeout(resolve, 20));
-		edge = "not listening";
-		expect(calls).toContain("run sudo");
-		expect(calls).not.toContain("stop");
-		expect(probeAborted).toBe(true);
-	});
-
-	test("one failed probe is not a crash: a second that answers keeps the boot path", async () => {
-		commands = "500 once";
 		calls.length = 0;
 		await expect(wake()).rejects.toThrow("stop after the boot");
+		edge = "not listening";
+		expect(calls).not.toContain("run true");
 		expect(calls).not.toContain("stop");
 	});
 
