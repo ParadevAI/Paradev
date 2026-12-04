@@ -14,6 +14,13 @@ export async function resolveAgentSurface(
 ): Promise<AgentSurface> {
 	if (launch.surface) return launch.surface;
 	if (launch.model || launch.effort) return "terminal";
-	const settings = await api.userSettings.get.query().catch(() => null);
-	return settings?.experimentalChat ? "chat" : "terminal";
+	try {
+		const settings = await api.userSettings.get.query();
+		return settings.experimentalChat ? "chat" : "terminal";
+	} catch (error) {
+		process.stderr.write(
+			`Could not read your chat setting, so the agent opens as a terminal (pass --surface to choose): ${error instanceof Error ? error.message : String(error)}\n`,
+		);
+		return "terminal";
+	}
 }

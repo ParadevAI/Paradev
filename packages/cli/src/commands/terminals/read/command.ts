@@ -13,7 +13,7 @@ export default command({
 		),
 		local: boolean().desc("The workspace is on this machine"),
 		terminal: string().required().desc("Terminal ID to read"),
-		maxLines: number().int().desc("Cap returned rows from the bottom"),
+		maxLines: number().int().min(1).desc("Cap returned rows from the bottom"),
 	},
 	run: async ({ ctx, options }) => {
 		const organizationId = ctx.config.organizationId;

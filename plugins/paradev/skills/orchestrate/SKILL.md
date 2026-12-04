@@ -18,7 +18,7 @@ Use the Paradev MCP tools when they are in your tool list, else the CLI:
 | Hosts, agents, workspaces | `hosts_list`, `agents_list` (`hostId`), `workspaces_list` | `hosts list`, `agents list`, `workspaces list` |
 | Workspace on a host | `workspaces_create` with `hostId`, `projectId`, `name`, `branch` | `workspaces create --host` / `--local` |
 | Cloud workspace | `workspaces_create` with `environment`, `name`, `branch` | `workspaces create --environment` |
-| Dispatch | `agents_create` with `workspaceId`, `agent`, `prompt`, `surface: "terminal"` (and `hostId`) | `agents create --surface terminal` |
+| Dispatch | `agents_create` with `workspaceId`, `agent`, `prompt`, `surface: "terminal"` (and `hostId`) | `agents create --surface terminal` (host workspaces) |
 | Read, send, close | `terminals_read`, `terminals_send`, `terminals_close` | `terminals read/send/close` |
 | Run summary | `pages_publish` | `pages publish` |
 
@@ -68,8 +68,8 @@ The envelope is only text on the screen. A missing or malformed one means: read 
 
 All commands below take `--workspace <id>` plus `--host <id>` or `--local`, and `--json`.
 
-- Launch: `paradev agents create --agent <id> --surface terminal --prompt "<prompt>"` (optional `--effort`, `--attachment`). `<id>` is the `presetId` from `agents list`, such as `claude`. Keep `sessionId` as the terminal ID. `ws create --agent <id> --surface terminal --prompt "<prompt>"` makes the workspace and launches in one step; the terminal ID is `agents[].sessionId`. Launch every ready task before monitoring.
-- Surface: pass `--surface terminal` (MCP: `surface: "terminal"`) on every launch. Without it, a launch opens as a chat when the user's chat setting is on, and a chat cannot be approved or interrupted with `--keys`, attached, or closed with `terminals close`. If a result still has a `chatSessionId`, `agents wait`, `terminals read` and `terminals send` work on its terminal ID; use `paradev sessions close` to end it. A CLI that rejects `--surface` predates chat launches and always opens a terminal; drop the flag there.
+- Launch: `paradev agents create --agent <id> --surface terminal --prompt "<prompt>"` (optional `--effort`, `--attachment`). `<id>` is the `presetId` from `agents list`, such as `claude`. Keep `sessionId` as the terminal ID. `ws create --agent <id> --surface terminal --prompt "<prompt>"` (no `--surface` in the cloud) makes the workspace and launches in one step; the terminal ID is `agents[].sessionId`. Launch every ready task before monitoring.
+- Surface: on a host, pass `--surface terminal` on every launch (MCP: `surface: "terminal"` on `agents_create`, and on each entry of `workspaces_create`'s `agents`). Without it, a launch opens as a chat when the user's chat setting is on, and a chat cannot be approved or interrupted with `--keys`, attached, or closed with `terminals close`. A cloud workspace rejects `--surface` and follows the setting. A result with a `chatSessionId` is a chat: `agents wait`, `terminals read` and `terminals send` work on its terminal ID, and `paradev sessions close` ends it. A CLI that rejects `--surface` predates chat launches and always opens a terminal; drop the flag there.
 - Wait: `paradev agents wait --terminal <id> --until settled --timeout 120`. `state` is `idle` or `blocked`; exit 1 on timeout. Wait on each worker in turn with short timeouts.
 - Read: `paradev terminals read --terminal <id> --max-lines 240`; the screen is the JSON `text` field. Check the envelope and that the output backs it up. Terminal presence or title never means done.
 - Follow up: `paradev terminals send --terminal <id> --text "<text>"` (`--wait` waits for the turn). `--keys enter` approves a prompt, `--keys esc` interrupts; avoid `ctrl+c`. Read the screen first.

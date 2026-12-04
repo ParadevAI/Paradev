@@ -83,7 +83,8 @@ function readChatTerminal(
 			}),
 		readSession: (sessionId, limit) =>
 			workspaceServiceCall<
-				{ ok: true; envelopes: ChatSessionEnvelope[] } | { ok: false }
+				| { ok: true; envelopes: ChatSessionEnvelope[] }
+				| { ok: false; reset: string }
 			>(input, ctx, "sessions.read", "query", {
 				workspaceId: input.workspaceId,
 				sessionId,

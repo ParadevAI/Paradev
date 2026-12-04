@@ -98,25 +98,33 @@ export async function readChatTerminalText({
 		chatSessionId: string,
 		limit: number,
 	) => Promise<
-		{ ok: true; envelopes: readonly ChatSessionEnvelope[] } | { ok: false }
+		| { ok: true; envelopes: readonly ChatSessionEnvelope[] }
+		| { ok: false; reset: string }
 	>;
 }): Promise<{
 	terminalId: string;
 	chatSessionId: string;
 	text: string;
 } | null> {
-	const bindings = await listBindings().catch(() => []);
+	const bindings = await listBindings();
 	const chatSessionId = bindings.find(
 		(binding) => binding.terminalId === terminalId,
 	)?.chatSessionId;
 	if (!chatSessionId) return null;
 	const page = await readSession(chatSessionId, CHAT_READ_EVENTS);
-	const lines = page.ok
-		? chatSessionLines(page.envelopes).flatMap((line) => line.split("\n"))
-		: [];
+	if (!page.ok) {
+		throw new Error(
+			`Chat session ${chatSessionId} cannot be read: ${page.reset}`,
+		);
+	}
+	const lines = chatSessionLines(page.envelopes).flatMap((line) =>
+		line.split("\n"),
+	);
 	return {
 		terminalId,
 		chatSessionId,
-		text: (maxLines ? lines.slice(-maxLines) : lines).join("\n"),
+		text: (maxLines && maxLines > 0 ? lines.slice(-maxLines) : lines).join(
+			"\n",
+		),
 	};
 }
