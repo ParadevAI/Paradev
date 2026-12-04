@@ -9,7 +9,12 @@ import {
 export function register(server: McpServer): void {
 	defineTool(server, {
 		name: "sessions_create",
-		annotations: { destructiveHint: false },
+		title: "Create chat session",
+		annotations: {
+			readOnlyHint: false,
+			destructiveHint: false,
+			openWorldHint: true,
+		},
 		description:
 			"Create a chat agent session inside an existing workspace on its host: a conversation with the named chat-capable agent (e.g. `claude`, `codex`) that people can read and reply to in the app, as opposed to `agents_create`, which runs an agent in a terminal. Omit hostId for a cloud workspace; for a host workspace pass its hostId. Returns the chat `sessionId`; follow up with `sessions_send` and read it with `sessions_read`.",
 		inputSchema: {

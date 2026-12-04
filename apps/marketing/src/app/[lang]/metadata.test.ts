@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { SUPPORTED_LOCALES } from "@superset/i18n";
 import { COMPANY } from "@superset/shared/constants";
-import { hasLocalizedContent, localizedAlternates } from "./metadata";
+import {
+	hasLocalizedContent,
+	localizedAlternates,
+	pageOpenGraph,
+} from "./metadata";
 
 describe("indexable locale variants", () => {
 	test.each([
@@ -17,9 +21,9 @@ describe("indexable locale variants", () => {
 		"/the-production-run",
 	])("consolidates untranslated content at %s", (path) => {
 		for (const locale of SUPPORTED_LOCALES) {
-			expect(localizedAlternates(locale, path)).toEqual({
-				canonical: `${COMPANY.MARKETING_URL}${path}`,
-			});
+			const alternates = localizedAlternates(locale, path);
+			expect(alternates.canonical).toBe(`${COMPANY.MARKETING_URL}${path}`);
+			expect(alternates.languages).toBeUndefined();
 		}
 		expect(hasLocalizedContent(path)).toBe(false);
 	});
@@ -41,4 +45,29 @@ describe("indexable locale variants", () => {
 		);
 		expect(hasLocalizedContent(path)).toBe(true);
 	});
+
+	test("names the Markdown twin only for a page that has one", () => {
+		expect(
+			localizedAlternates("en", "/compare/superset-vs-warp").types,
+		).toEqual({
+			"text/markdown": `${COMPANY.MARKETING_URL}/compare/superset-vs-warp.md`,
+		});
+		expect(localizedAlternates("nl", "/pricing").types).toEqual({
+			"text/markdown": `${COMPANY.MARKETING_URL}/nl/pricing.md`,
+		});
+		expect(localizedAlternates("nl", "/").types).toEqual({
+			"text/markdown": `${COMPANY.MARKETING_URL}/index.md`,
+		});
+		expect(localizedAlternates("en", "/leaderboard").types).toBeUndefined();
+	});
+});
+
+test("a page's Open Graph data always has a type and an image", () => {
+	expect(pageOpenGraph({ title: "Blog", url: "/blog" })).toMatchObject({
+		type: "website",
+		images: ["/og-image.png"],
+	});
+	expect(
+		pageOpenGraph({ type: "article", images: ["/hero.png"] }),
+	).toMatchObject({ type: "article", images: ["/hero.png"] });
 });

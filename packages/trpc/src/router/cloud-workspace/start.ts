@@ -30,7 +30,7 @@ import {
 } from "../../lib/sandbox";
 import { pushWorkspaceAccess } from "../../lib/workspace-access";
 import { userError } from "../../trpc";
-import { failChatMovesTo } from "../chat-move/utils/queueChatMove";
+import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { recordCloudWorkspaceActivity } from "./activity";
 import { publishCloudWorkspaceJob } from "./jobs";
 import { assertMayBoot } from "./meter";
@@ -321,7 +321,7 @@ export async function queueProvision(
 			error,
 		});
 		await failChatMovesTo(
-			job.cloudWorkspaceId,
+			{ id: job.cloudWorkspaceId, organizationId },
 			"The cloud workspace could not start",
 		).catch((moveError) =>
 			console.error(

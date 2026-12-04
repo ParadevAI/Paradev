@@ -25,10 +25,14 @@ import { FaApple, FaGooglePlay } from "react-icons/fa";
 import { track } from "@/lib/analytics";
 import { Soc2Badge } from "../Soc2Badge";
 import { SocialLinks } from "../SocialLinks";
+import { CookieSettingsButton } from "./components/CookieSettingsButton";
 import { FooterBackdrop } from "./components/FooterBackdrop";
 
 const CTASection = dynamic(() =>
 	import("./components/CTASection").then((mod) => mod.CTASection),
+);
+const BlackFridayCTA = dynamic(() =>
+	import("./components/BlackFridayCTA").then((mod) => mod.BlackFridayCTA),
 );
 
 function SupersetLogo() {
@@ -201,12 +205,20 @@ export function Footer({
 }) {
 	const pathname = usePathname();
 	if (pathname === "/download") return null;
+	const [, firstSegment = "", ...restSegments] = pathname.split("/");
+	const barePath = isSupportedLocale(firstSegment)
+		? `/${restSegments.join("/")}`
+		: pathname;
 
 	return (
 		<footer className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden border-t border-border bg-background">
 			<FooterBackdrop />
 			<div className="flex flex-1 items-center">
-				<CTASection />
+				{barePath === "/land/black-friday" ? (
+					<BlackFridayCTA />
+				) : (
+					<CTASection />
+				)}
 			</div>
 			<m.div
 				initial={{ opacity: 0 }}
@@ -291,6 +303,9 @@ export function Footer({
 								<FooterLinkItem link={link} />
 							</li>
 						))}
+						<li>
+							<CookieSettingsButton />
+						</li>
 					</ul>
 				</div>
 			</m.div>

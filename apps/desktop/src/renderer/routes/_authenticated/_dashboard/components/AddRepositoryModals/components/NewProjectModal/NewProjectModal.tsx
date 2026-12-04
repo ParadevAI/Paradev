@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	Dialog,
@@ -287,7 +288,10 @@ export function NewProjectModal({
 					<Button onClick={() => void createFromClone()} disabled={working}>
 						{working ? (
 							<>
-								<LuLoaderCircle className="size-4 animate-spin" />
+								<SpinningIcon
+									icon={LuLoaderCircle}
+									className="size-4 animate-spin"
+								/>
 								<Trans>Cloning…</Trans>
 							</>
 						) : (

@@ -9,7 +9,12 @@ import {
 export function register(server: McpServer): void {
 	defineTool(server, {
 		name: "sessions_read",
-		annotations: { readOnlyHint: true },
+		title: "Read chat session",
+		annotations: {
+			readOnlyHint: true,
+			destructiveHint: false,
+			openWorldHint: false,
+		},
 		description:
 			"Read the latest items of a chat agent session in a workspace: what was asked and what the agent said and did. Use it to see how a session started with `sessions_create` is going.",
 		inputSchema: {

@@ -1461,8 +1461,36 @@
     {
       "idx": 208,
       "version": "7",
-      "when": 1795559404878,
-      "tag": "0208_chats_schema",
+      "when": 1795848179463,
+      "tag": "0208_pages_archived_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 209,
+      "version": "7",
+      "when": 1796262435801,
+      "tag": "0209_cloud_workspace_drive_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 210,
+      "version": "7",
+      "when": 1796267284496,
+      "tag": "0210_environment_image_golden",
+      "breakpoints": true
+    },
+    {
+      "idx": 211,
+      "version": "7",
+      "when": 1796324358607,
+      "tag": "0211_environment_build_template_drive",
+      "breakpoints": true
+    },
+    {
+      "idx": 212,
+      "version": "7",
+      "when": 1796358976868,
+      "tag": "0212_chats_schema",
       "breakpoints": true
     }
   ]

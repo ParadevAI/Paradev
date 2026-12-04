@@ -1,5 +1,6 @@
 import { getI18nInstance } from "@superset/i18n/server";
 import dynamic from "next/dynamic";
+import type { ReactNode } from "react";
 import { FAQ_ITEMS } from "@/app/[lang]/components/FAQSection";
 import { WebMcpTools } from "@/app/[lang]/components/WebMcpTools";
 import { FAQPageJsonLd, ServiceJsonLd } from "@/components/JsonLd";
@@ -34,7 +35,13 @@ const FAQSection = dynamic(() =>
 	import("@/app/[lang]/components/FAQSection").then((mod) => mod.FAQSection),
 );
 
-export function LandingPage({ copy }: { copy: LandingCopy }) {
+export function LandingPage({
+	copy,
+	children,
+}: {
+	copy: LandingCopy;
+	children?: ReactNode;
+}) {
 	const i18n = getI18nInstance("en");
 
 	return (
@@ -47,7 +54,14 @@ export function LandingPage({ copy }: { copy: LandingCopy }) {
 			/>
 			<ServiceJsonLd />
 			<WebMcpTools />
-			<LandingHero lead={copy.lead} emphasis={copy.emphasis} />
+			<LandingHero
+				lead={copy.lead}
+				emphasis={copy.emphasis}
+				subheadline={copy.subheadline}
+				promoCode={copy.promoCode}
+				badge={copy.badge}
+			/>
+			{children}
 			<MobileSection />
 			<TrustedBySection />
 			<LandingFeatures overlay={copy.feature} />

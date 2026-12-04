@@ -19,7 +19,10 @@ import type {
 	PaneViewerData,
 	TerminalPaneData,
 } from "../../types";
-import { focusOrAddTerminalPane } from "../../utils/focusTerminalPane";
+import {
+	focusOrAddTerminalPane,
+	focusTerminalPane,
+} from "../../utils/focusTerminalPane";
 import { readLastChatAgent } from "../../utils/lastChatAgent";
 
 export interface CreateNewAgentSessionInput {
@@ -82,11 +85,13 @@ export function useAgentSessionLauncher({
 			const label = config?.label;
 			const pane = {
 				kind: "chat-v3" as const,
-				...(label ? { titleOverride: label } : {}),
 				data: {
 					terminalId,
 					sessionId: null,
 					agent: { id: presetId },
+					// The agent's label is only the starting name; the session's
+					// generated title replaces it. titleOverride is for user renames.
+					...(label ? { chatTitle: label } : {}),
 					...(input.prompt ? { pendingPrompt: input.prompt } : {}),
 					...(input.attachments?.length
 						? { pendingAttachments: input.attachments }
@@ -166,6 +171,7 @@ export function useAgentSessionLauncher({
 					return null;
 				}
 				const terminalId = result.sessionId;
+				if (focusTerminalPane(store, terminalId)) return { terminalId };
 				const state = store.getState();
 				const pane = {
 					kind: "terminal" as const,

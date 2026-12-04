@@ -63,7 +63,7 @@ export const SandboxAccessContext = createContext<SandboxAccessValue | null>(
 );
 
 /** Invalidating it wakes the open workspace's box again. */
-export function sandboxWakeQueryKey(workspaceId: string | undefined) {
+function sandboxWakeQueryKey(workspaceId: string | undefined) {
 	return ["cloud-workspace", "wake", workspaceId] as const;
 }
 
@@ -86,6 +86,10 @@ export function refreshSandboxAccess(
 		}),
 	]).then(() => undefined);
 }
+
+// Without an explicit list, useQueries tracks each prop read in `combine` on
+// every query's observer, so one combine over N queries costs N² calls.
+const COMBINED_ACCESS_PROPS: ("data" | "isFetched")[] = ["data", "isFetched"];
 
 // Module-level so useQueries keeps the combined result stable across renders:
 // the provider re-renders on every route change, and a new value would
@@ -148,6 +152,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 				state: {
 					data?: SandboxAccess;
 					error: unknown;
+					status: string;
 					errorUpdateCount: number;
 				};
 			}): number =>
@@ -157,6 +162,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 					consecutiveFailures: failureStreak(query.queryHash, query.state),
 				}),
 			refetchIntervalInBackground: true,
+			notifyOnChangeProps: COMBINED_ACCESS_PROPS,
 		})),
 		combine: combineAccess,
 	});

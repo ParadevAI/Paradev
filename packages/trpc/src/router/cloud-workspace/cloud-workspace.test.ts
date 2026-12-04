@@ -10,7 +10,7 @@ import * as realtime from "../../lib/realtime";
 import * as sandbox from "../../lib/sandbox";
 import * as userSettings from "../../lib/user-settings";
 import * as workspaceAccess from "../../lib/workspace-access";
-import * as chatMoves from "../chat-move/utils/queueChatMove";
+import * as chatMoves from "../chat-move/utils/failChatMovesTo";
 import * as access from "./access";
 import * as activity from "./activity";
 import * as jobs from "./jobs";
@@ -357,13 +357,12 @@ describe("an address read that finds the box stopped", () => {
 });
 
 describe("cloudWorkspace.delete when the reap cannot be queued", () => {
-	test("ends every open boot as archived before the final settle", async () => {
+	test("archive only sets a status: it ends no boot and deletes nothing", async () => {
+		endedBoots = [];
 		expect(await caller.cloudWorkspace.delete({ id: WORKSPACE_ID })).toEqual({
 			deleted: true,
 		});
-		expect(endedBoots).toEqual([
-			[WORKSPACE_ID, { sessionId: null, reason: "archived" }],
-		]);
+		expect(endedBoots).toEqual([]);
 	});
 });
 

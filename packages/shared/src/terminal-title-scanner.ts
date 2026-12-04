@@ -24,6 +24,8 @@ const sharedTitleTextDecoder = /* @__PURE__ */ new TextDecoder("utf-8", {
 export interface TerminalTitleScanState {
 	/** Held bytes spanning a chunk boundary while an OSC sequence is mid-flight. */
 	buffer: Uint8Array;
+	/** The byte that came before `buffer`, or before the next chunk when it is empty. */
+	previousByte?: number;
 }
 
 export interface TerminalTitleScanResult {
@@ -54,6 +56,8 @@ export function normalizeTerminalTitle(title: string): string | null {
 			// in place they freeze on the last frame in the tab title once the
 			// spinner stops.
 			if (codePoint >= 0x2800 && codePoint <= 0x28ff) return false;
+			// Strip U+2733, the mark Claude Code puts in front of its idle title.
+			if (codePoint === 0x2733) return false;
 			return true;
 		})
 		.join("")
@@ -65,13 +69,32 @@ export function normalizeTerminalTitle(title: string): string | null {
 	return chars.slice(0, MAX_TERMINAL_TITLE_LENGTH).join("");
 }
 
+// 0x9D and 0x9C are also UTF-8 continuation bytes (the prompt glyph U+276F is
+// E2 9D AF). A continuation byte always follows a byte >= 0x80, so a C1
+// control counts only after an ASCII byte.
+function followsAscii(
+	input: Uint8Array,
+	index: number,
+	previousByte: number,
+): boolean {
+	const before = index > 0 ? (input[index - 1] ?? 0) : previousByte;
+	return before < 0x80;
+}
+
 function findOscStart(
 	input: Uint8Array,
 	from: number,
+	previousByte: number,
+	afterTerminator: number,
 ): { index: number; length: number } | null {
 	for (let i = from; i < input.length; i++) {
 		const b = input[i];
-		if (b === C1_OSC_BYTE) return { index: i, length: 1 };
+		if (
+			b === C1_OSC_BYTE &&
+			(i === afterTerminator || followsAscii(input, i, previousByte))
+		) {
+			return { index: i, length: 1 };
+		}
 		if (
 			b === ESC_BYTE &&
 			i + 1 < input.length &&
@@ -90,7 +113,9 @@ function findOscTerminator(
 	for (let i = from; i < input.length; i++) {
 		const b = input[i];
 		if (b === BEL_BYTE) return { index: i, length: 1 };
-		if (b === C1_ST_BYTE) return { index: i, length: 1 };
+		if (b === C1_ST_BYTE && followsAscii(input, i, 0)) {
+			return { index: i, length: 1 };
+		}
 		if (
 			b === ESC_BYTE &&
 			i + 1 < input.length &&
@@ -163,17 +188,28 @@ export function scanForTerminalTitle(
 	const input =
 		state.buffer.length === 0 ? chunk : concatBytes(state.buffer, chunk);
 	const updates: Array<string | null> = [];
+	const previousByte = state.previousByte ?? 0;
+	const byteBefore = (index: number) =>
+		index > 0 ? (input[index - 1] ?? 0) : previousByte;
 	let searchIndex = 0;
+	let afterTerminator = -1;
 
 	while (searchIndex < input.length) {
-		const oscStart = findOscStart(input, searchIndex);
+		const oscStart = findOscStart(
+			input,
+			searchIndex,
+			previousByte,
+			afterTerminator,
+		);
 		if (!oscStart) {
 			// Hold a trailing ESC so a `]` arriving in the next chunk still
 			// resolves to an OSC start.
-			state.buffer =
-				input.length > 0 && input[input.length - 1] === ESC_BYTE
-					? copySlice(input, input.length - 1)
-					: new Uint8Array(0);
+			const held =
+				input.length > 0 && input[input.length - 1] === ESC_BYTE ? 1 : 0;
+			state.buffer = held
+				? copySlice(input, input.length - 1)
+				: new Uint8Array(0);
+			state.previousByte = byteBefore(input.length - held);
 			return { updates };
 		}
 
@@ -181,10 +217,11 @@ export function scanForTerminalTitle(
 		const terminator = findOscTerminator(input, payloadStart);
 		if (!terminator) {
 			const sequenceLen = input.length - oscStart.index;
-			state.buffer =
-				sequenceLen <= MAX_OSC_SEQUENCE_BYTES
-					? copySlice(input, oscStart.index)
-					: new Uint8Array(0);
+			const held = sequenceLen <= MAX_OSC_SEQUENCE_BYTES;
+			state.buffer = held
+				? copySlice(input, oscStart.index)
+				: new Uint8Array(0);
+			state.previousByte = held ? 0 : byteBefore(input.length);
 			return { updates };
 		}
 
@@ -196,8 +233,10 @@ export function scanForTerminalTitle(
 		}
 
 		searchIndex = terminator.index + terminator.length;
+		afterTerminator = searchIndex;
 	}
 
 	state.buffer = new Uint8Array(0);
+	state.previousByte = afterTerminator === input.length ? 0 : previousByte;
 	return { updates };
 }

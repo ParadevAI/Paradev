@@ -9,7 +9,12 @@ import {
 export function register(server: McpServer): void {
 	defineTool(server, {
 		name: "sessions_send",
-		annotations: { destructiveHint: false },
+		title: "Send to chat session",
+		annotations: {
+			readOnlyHint: false,
+			destructiveHint: false,
+			openWorldHint: true,
+		},
 		description:
 			"Send a prompt to a running chat agent session in a workspace (a `sessionId` from `sessions_create`). Fails when the session is stopped.",
 		inputSchema: {

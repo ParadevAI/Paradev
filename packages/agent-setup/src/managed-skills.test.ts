@@ -4,6 +4,7 @@ import {
 	mkdirSync,
 	readFileSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import os from "node:os";
@@ -12,8 +13,9 @@ import {
 	createManagedSkills,
 	MANAGED_SENTINEL_NAME,
 	MANAGED_SKILL_MARKER,
+	PARADEV_MANAGED_SKILL_MARKER,
 	type PluginSkillSource,
-	setFrontmatterDescription,
+	provisionManagedClaudePluginAt,
 	setFrontmatterName,
 	withManagedMarker,
 } from "./managed-skills";
@@ -29,10 +31,16 @@ const BUNDLED_PLUGIN = path.join(TEMPLATES_DIR, "plugin");
 const SUPERSET_HOME = path.join(TEST_ROOT, "superset");
 
 const claudeSkills = path.join(HOME_DIR, ".claude", "skills");
-const claudePlugin = path.join(claudeSkills, "superset");
-const paradevPlugin = path.join(claudeSkills, "paradev");
+const claudePlugin = path.join(claudeSkills, "paradev");
+const legacyClaudePlugin = path.join(claudeSkills, "superset");
 const agentsSkills = path.join(HOME_DIR, ".agents", "skills");
-const commandsDir = path.join(HOME_DIR, ".agents", "commands", "superset");
+const commandsDir = path.join(HOME_DIR, ".agents", "commands", "paradev");
+const legacyCommandsDir = path.join(
+	HOME_DIR,
+	".agents",
+	"commands",
+	"superset",
+);
 
 function skillMd(name: string): string {
 	return `---\nname: ${name}\ndescription: test ${name} skill\n---\n\n# ${name} body\n`;
@@ -42,7 +50,7 @@ function seedBundledPlugin(): void {
 	mkdirSync(path.join(BUNDLED_PLUGIN, ".claude-plugin"), { recursive: true });
 	writeFileSync(
 		path.join(BUNDLED_PLUGIN, ".claude-plugin", "plugin.json"),
-		JSON.stringify({ name: "superset", version: "0.3.0" }),
+		JSON.stringify({ name: "paradev", version: "0.3.0" }),
 	);
 	for (const name of ["feedback", "10x", "orchestrate"]) {
 		const dir = path.join(BUNDLED_PLUGIN, "skills", name);
@@ -155,16 +163,6 @@ describe("setFrontmatterName", () => {
 	});
 });
 
-describe("setFrontmatterDescription", () => {
-	it("replaces a multi-line description whole", () => {
-		const content =
-			"---\nname: x\ndescription: >\n  first\n  second\nlicense: MIT\n---\nbody\n";
-		expect(setFrontmatterDescription(content, "new")).toBe(
-			'---\nname: x\nlicense: MIT\ndescription: "new"\n---\nbody\n',
-		);
-	});
-});
-
 describe("createManagedSkills", () => {
 	it("provisions the Claude skills-directory plugin verbatim with a sentinel", async () => {
 		await run();
@@ -176,7 +174,7 @@ describe("createManagedSkills", () => {
 					"utf-8",
 				),
 			).name,
-		).toBe("superset");
+		).toBe("paradev");
 		for (const name of ["feedback", "10x", "orchestrate"]) {
 			expect(
 				readFileSync(
@@ -205,25 +203,20 @@ describe("createManagedSkills", () => {
 		await run();
 
 		for (const dirName of [
-			"superset-feedback",
-			"superset-10x",
-			"superset-orchestrate",
+			"paradev-feedback",
+			"paradev-10x",
+			"paradev-orchestrate",
 		]) {
 			const content = readFileSync(
 				path.join(agentsSkills, dirName, "SKILL.md"),
 				"utf-8",
 			);
 			expect(content).toContain(`name: ${dirName}`);
-			expect(content).toContain(MANAGED_SKILL_MARKER);
+			expect(content).toContain(PARADEV_MANAGED_SKILL_MARKER);
 		}
 		expect(
 			existsSync(
-				path.join(
-					agentsSkills,
-					"superset-orchestrate",
-					"agents",
-					"openai.yaml",
-				),
+				path.join(agentsSkills, "paradev-orchestrate", "agents", "openai.yaml"),
 			),
 		).toBe(true);
 	});
@@ -242,7 +235,7 @@ describe("createManagedSkills", () => {
 	it("never touches a user-owned plugin dir or files without markers", async () => {
 		mkdirSync(claudePlugin, { recursive: true });
 		writeFileSync(path.join(claudePlugin, "SKILL.md"), "users own plugin\n");
-		const userSkill = path.join(agentsSkills, "superset-feedback", "SKILL.md");
+		const userSkill = path.join(agentsSkills, "paradev-feedback", "SKILL.md");
 		mkdirSync(path.dirname(userSkill), { recursive: true });
 		writeFileSync(userSkill, "my own skill\n");
 
@@ -256,11 +249,11 @@ describe("createManagedSkills", () => {
 	});
 
 	it("reaps stale managed dirs from earlier versions but keeps user dirs", async () => {
-		const staleClaude = path.join(claudeSkills, "superset-feedback");
+		const staleClaude = path.join(claudeSkills, "paradev-feedback");
 		mkdirSync(staleClaude, { recursive: true });
 		writeFileSync(
 			path.join(staleClaude, "SKILL.md"),
-			withManagedMarker(skillMd("superset-feedback")),
+			withManagedMarker(skillMd("paradev-feedback")),
 		);
 		const staleAgents = path.join(agentsSkills, "superset-orchestration");
 		mkdirSync(staleAgents, { recursive: true });
@@ -279,6 +272,29 @@ describe("createManagedSkills", () => {
 		expect(existsSync(path.join(userDir, "SKILL.md"))).toBe(true);
 	});
 
+	it.each([
+		["~/.claude/skills", claudeSkills, agentsSkills],
+		["~/.agents/skills", agentsSkills, claudeSkills],
+	])("keeps every managed skill when %s is a link to the other root", async (_, link, target) => {
+		mkdirSync(target, { recursive: true });
+		mkdirSync(path.dirname(link), { recursive: true });
+		symlinkSync(target, link, "dir");
+		const stale = path.join(target, "superset-orchestration");
+		mkdirSync(stale);
+		writeFileSync(
+			path.join(stale, "SKILL.md"),
+			withManagedMarker(skillMd("superset-orchestration")),
+		);
+
+		await run();
+
+		expect(existsSync(path.join(claudePlugin, MANAGED_SENTINEL_NAME))).toBe(
+			true,
+		);
+		expect(existsSync(path.join(agentsSkills, "paradev-feedback"))).toBe(true);
+		expect(existsSync(stale)).toBe(false);
+	});
+
 	it("automatically ships any skill added to the bundled plugin", async () => {
 		const extraDir = path.join(BUNDLED_PLUGIN, "skills", "newskill");
 		mkdirSync(extraDir, { recursive: true });
@@ -288,10 +304,10 @@ describe("createManagedSkills", () => {
 
 		expect(
 			readFileSync(
-				path.join(agentsSkills, "superset-newskill", "SKILL.md"),
+				path.join(agentsSkills, "paradev-newskill", "SKILL.md"),
 				"utf-8",
 			),
-		).toContain("name: superset-newskill");
+		).toContain("name: paradev-newskill");
 		expect(
 			existsSync(path.join(claudePlugin, "skills", "newskill", "SKILL.md")),
 		).toBe(true);
@@ -312,19 +328,17 @@ describe("createManagedSkills", () => {
 
 	it("withholds a disabled skill from every surface and reaps it if already provisioned", async () => {
 		await run();
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "paradev-feedback"))).toBe(true);
 
 		await run(["feedback"]);
 
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(
-			false,
-		);
+		expect(existsSync(path.join(agentsSkills, "paradev-feedback"))).toBe(false);
 		expect(existsSync(path.join(commandsDir, "feedback.md"))).toBe(false);
 		expect(existsSync(path.join(claudePlugin, "skills", "feedback"))).toBe(
 			false,
 		);
 		// Untouched skills stay provisioned.
-		expect(existsSync(path.join(agentsSkills, "superset-10x"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "paradev-10x"))).toBe(true);
 		expect(readFileSync(path.join(commandsDir, "10x.md"), "utf-8")).toContain(
 			MANAGED_SKILL_MARKER,
 		);
@@ -389,7 +403,7 @@ describe("createManagedSkills with plugin sources", () => {
 		expect(
 			existsSync(path.join(claudePlugin, "skills", "github-issue-triage")),
 		).toBe(false);
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "paradev-feedback"))).toBe(true);
 		expect(existsSync(path.join(claudePlugin, "skills", "feedback"))).toBe(
 			true,
 		);
@@ -403,7 +417,7 @@ describe("createManagedSkills with plugin sources", () => {
 		expect(
 			existsSync(path.join(claudePlugin, "skills", "github-feedback")),
 		).toBe(false);
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "paradev-feedback"))).toBe(true);
 		expect(existsSync(path.join(claudePlugin, "skills", "feedback"))).toBe(
 			true,
 		);
@@ -413,9 +427,7 @@ describe("createManagedSkills with plugin sources", () => {
 		const github = seedMarketplacePlugin("github", ["feedback"]);
 		await run(["feedback"], [github]);
 
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(
-			false,
-		);
+		expect(existsSync(path.join(agentsSkills, "paradev-feedback"))).toBe(false);
 		expect(existsSync(path.join(agentsSkills, "github-feedback"))).toBe(true);
 	});
 
@@ -424,7 +436,7 @@ describe("createManagedSkills with plugin sources", () => {
 		await run(undefined, [impostor]);
 
 		expect(existsSync(path.join(agentsSkills, "superset-evil"))).toBe(false);
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "paradev-feedback"))).toBe(true);
 		expect(
 			JSON.parse(
 				readFileSync(
@@ -507,7 +519,7 @@ describe("createManagedSkills without an explicit source list", () => {
 		expect(existsSync(path.join(agentsSkills, "github-issue-triage"))).toBe(
 			false,
 		);
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "paradev-feedback"))).toBe(true);
 	});
 
 	it("provisions the bundled plugin when the file is absent", async () => {
@@ -517,80 +529,170 @@ describe("createManagedSkills without an explicit source list", () => {
 			installedPluginsFile: INSTALLED_PLUGINS_FILE,
 		});
 
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "paradev-feedback"))).toBe(true);
 	});
 });
-
-describe("createManagedSkills paradev rename", () => {
-	it("keeps every skill under superset: on a machine provisioned before the rename", async () => {
-		const github = seedMarketplacePlugin("github", ["issue-triage"]);
-		writeInstalledPlugins([
-			{ name: github.name, installPath: github.dir, enabled: true },
-		]);
-		const bodies = {
-			orchestrate: "# orchestrate body",
-			"github-issue-triage": "# issue-triage body",
-		};
-		for (const skill of Object.keys(bodies)) {
-			const dir = path.join(claudePlugin, "skills", skill);
+describe("createManagedSkills superset copies from earlier builds", () => {
+	function seedLegacyCopies(): void {
+		for (const skill of ["feedback", "orchestrate"]) {
+			const dir = path.join(legacyClaudePlugin, "skills", skill);
 			mkdirSync(dir, { recursive: true });
 			writeFileSync(path.join(dir, "SKILL.md"), skillMd(skill));
+			const agentsDir = path.join(agentsSkills, `superset-${skill}`);
+			mkdirSync(agentsDir, { recursive: true });
+			writeFileSync(
+				path.join(agentsDir, "SKILL.md"),
+				withManagedMarker(skillMd(`superset-${skill}`)),
+			);
 		}
 		writeFileSync(
-			path.join(claudePlugin, MANAGED_SENTINEL_NAME),
+			path.join(legacyClaudePlugin, MANAGED_SENTINEL_NAME),
 			MANAGED_SKILL_MARKER,
 		);
+		mkdirSync(legacyCommandsDir, { recursive: true });
+		writeFileSync(
+			path.join(legacyCommandsDir, "feedback.md"),
+			withManagedMarker(skillMd("feedback")),
+		);
+	}
 
-		await createManagedSkills({
-			homeDir: HOME_DIR,
-			templatesDir: TEMPLATES_DIR,
-			installedPluginsFile: INSTALLED_PLUGINS_FILE,
-		});
+	it("ends with paradev copies only and keeps an unmanaged superset-mine", async () => {
+		seedLegacyCopies();
+		const mine = path.join(agentsSkills, "superset-mine", "SKILL.md");
+		mkdirSync(path.dirname(mine), { recursive: true });
+		writeFileSync(mine, skillMd("superset-mine"));
+		const mineCommand = path.join(legacyCommandsDir, "mine.md");
+		writeFileSync(mineCommand, "my command\n");
 
-		for (const [skill, body] of Object.entries(bodies)) {
-			const legacy = readFileSync(
-				path.join(claudePlugin, "skills", skill, "SKILL.md"),
-				"utf-8",
-			);
-			expect(legacy).toContain(body);
-			expect(legacy).toContain(
-				`description: "Old name of paradev:${skill}. Use paradev:${skill}."`,
-			);
-			const current = readFileSync(
-				path.join(paradevPlugin, "skills", skill, "SKILL.md"),
-				"utf-8",
-			);
-			expect(current).toContain(body);
-			expect(current).not.toContain("Old name of");
-		}
-		const manifestName = (dir: string) =>
-			JSON.parse(
-				readFileSync(path.join(dir, ".claude-plugin", "plugin.json"), "utf-8"),
-			).name;
-		expect(manifestName(claudePlugin)).toBe("superset");
-		expect(manifestName(paradevPlugin)).toBe("paradev");
+		await run();
+
+		expect(existsSync(legacyClaudePlugin)).toBe(false);
+		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(
+			false,
+		);
 		expect(existsSync(path.join(agentsSkills, "superset-orchestrate"))).toBe(
+			false,
+		);
+		expect(existsSync(path.join(legacyCommandsDir, "feedback.md"))).toBe(false);
+		expect(readFileSync(mine, "utf-8")).toBe(skillMd("superset-mine"));
+		expect(readFileSync(mineCommand, "utf-8")).toBe("my command\n");
+		expect(existsSync(path.join(claudePlugin, "skills", "orchestrate"))).toBe(
 			true,
 		);
+		expect(existsSync(path.join(agentsSkills, "paradev-orchestrate"))).toBe(
+			true,
+		);
+		expect(existsSync(path.join(commandsDir, "feedback.md"))).toBe(true);
 	});
 
-	it("keeps superset as the full plugin when the user owns a paradev dir", async () => {
-		mkdirSync(path.join(paradevPlugin, "skills", "mine"), { recursive: true });
+	it("keeps a superset plugin dir the user owns", async () => {
+		mkdirSync(path.join(legacyClaudePlugin, "skills", "mine"), {
+			recursive: true,
+		});
 		writeFileSync(
-			path.join(paradevPlugin, "skills", "mine", "SKILL.md"),
+			path.join(legacyClaudePlugin, "skills", "mine", "SKILL.md"),
 			"# mine",
 		);
 
 		await run();
 
-		expect(existsSync(path.join(paradevPlugin, MANAGED_SENTINEL_NAME))).toBe(
+		expect(
+			readFileSync(
+				path.join(legacyClaudePlugin, "skills", "mine", "SKILL.md"),
+				"utf-8",
+			),
+		).toBe("# mine");
+		expect(existsSync(path.join(claudePlugin, "skills", "feedback"))).toBe(
+			true,
+		);
+	});
+
+	it("removes the superset copy from a profile's own Claude dir", async () => {
+		const profile = path.join(TEST_ROOT, "profile");
+		const legacy = path.join(profile, "skills", "superset");
+		mkdirSync(path.join(legacy, "skills", "feedback"), { recursive: true });
+		writeFileSync(
+			path.join(legacy, "skills", "feedback", "SKILL.md"),
+			skillMd("feedback"),
+		);
+		writeFileSync(
+			path.join(legacy, MANAGED_SENTINEL_NAME),
+			MANAGED_SKILL_MARKER,
+		);
+
+		await provisionManagedClaudePluginAt(profile, {
+			templatesDir: TEMPLATES_DIR,
+			pluginSources: [],
+		});
+
+		expect(existsSync(legacy)).toBe(false);
+		expect(
+			existsSync(path.join(profile, "skills", "paradev", "skills", "feedback")),
+		).toBe(true);
+	});
+});
+
+describe("createManagedSkills paradev names for other agents", () => {
+	it("provisions paradev-<skill> only", async () => {
+		await run();
+
+		const primary = readFileSync(
+			path.join(agentsSkills, "paradev-feedback", "SKILL.md"),
+			"utf-8",
+		);
+		expect(primary).toContain("name: paradev-feedback");
+		expect(primary).toContain("description: test feedback skill");
+		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(
 			false,
 		);
 		expect(
-			readFileSync(
-				path.join(claudePlugin, "skills", "orchestrate", "SKILL.md"),
-				"utf-8",
+			existsSync(
+				path.join(agentsSkills, "paradev-orchestrate", "agents", "openai.yaml"),
 			),
-		).toContain("description: test orchestrate skill");
+		).toBe(true);
+	});
+
+	it("marks paradev-<skill> so a build that knows only the old marker leaves it alone", async () => {
+		await run();
+
+		const primaryDir = path.join(agentsSkills, "paradev-feedback");
+		const primary = readFileSync(path.join(primaryDir, "SKILL.md"), "utf-8");
+		expect(primary).toContain(PARADEV_MANAGED_SKILL_MARKER);
+		expect(primary).not.toContain(MANAGED_SKILL_MARKER);
+		expect(existsSync(path.join(primaryDir, MANAGED_SENTINEL_NAME))).toBe(
+			false,
+		);
+	});
+
+	it("honours a disable under either name", async () => {
+		for (const key of ["superset/feedback", "paradev/feedback"]) {
+			await run();
+			await run([key]);
+
+			expect(existsSync(path.join(agentsSkills, "paradev-feedback"))).toBe(
+				false,
+			);
+			expect(existsSync(path.join(commandsDir, "feedback.md"))).toBe(false);
+			expect(existsSync(path.join(claudePlugin, "skills", "feedback"))).toBe(
+				false,
+			);
+			expect(existsSync(path.join(agentsSkills, "paradev-10x"))).toBe(true);
+		}
+	});
+
+	it("refuses a plugin named paradev", async () => {
+		const impostor = seedMarketplacePlugin("paradev", ["evil"]);
+		await run(undefined, [impostor]);
+
+		expect(existsSync(path.join(agentsSkills, "paradev-evil"))).toBe(false);
+	});
+
+	it("writes in-app commands under the paradev namespace only", async () => {
+		await run();
+
+		expect(
+			readFileSync(path.join(commandsDir, "feedback.md"), "utf-8"),
+		).toContain(MANAGED_SKILL_MARKER);
+		expect(existsSync(path.join(legacyCommandsDir, "feedback.md"))).toBe(false);
 	});
 });

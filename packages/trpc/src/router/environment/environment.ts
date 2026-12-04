@@ -56,6 +56,7 @@ import { isLiveStatus } from "../cloud-workspace/live";
 import { assertMachineSizeOffered } from "../cloud-workspace/start";
 import { wakeAfterStop } from "../cloud-workspace/wake";
 import { verifyOrgAdmin } from "../integration/utils";
+import { archiveEnvironment } from "./archive";
 import { currentBundleSha } from "./current-bundle";
 import {
 	assertEnvironmentCapacity,
@@ -307,6 +308,13 @@ async function loadPromotable(
 			code: "PRECONDITION_FAILED",
 			message: "Only a ready workspace can become an environment",
 			i18nKey: "serverError.environment.workspaceNotReady",
+		});
+	}
+	if (workspace.workspaceDrive) {
+		throw userError({
+			code: "PRECONDITION_FAILED",
+			message: "This workspace cannot become an environment yet",
+			i18nKey: "serverError.environment.workspaceOnDrive",
 		});
 	}
 	const source = await db.query.environments.findFirst({
@@ -773,17 +781,18 @@ export const environmentRouter = {
 					return saved;
 				})
 				.catch(async (error: unknown) => {
-					await deleteSandbox(goldenName).catch((cleanup: unknown) =>
-						console.error(
-							`[environment/promote] could not delete unused golden ${goldenName}`,
-							cleanup,
-						),
+					await deleteSandbox(goldenName, { madeByCaller: true }).catch(
+						(cleanup: unknown) =>
+							console.error(
+								`[environment/promote] could not delete unused golden ${goldenName}`,
+								cleanup,
+							),
 					);
 					await restart();
 					throw error;
 				});
 			if (target) {
-				await pruneGoldens(row, `promote ${row.id}`).catch((error: unknown) =>
+				await pruneGoldens(row).catch((error: unknown) =>
 					console.error(
 						`[environment/promote] ${row.id} saved; could not prune its old goldens`,
 						error,
@@ -1008,19 +1017,7 @@ export const environmentRouter = {
 		.mutation(async ({ ctx, input }) => {
 			const environment = await loadEnvironment(input.id, ctx);
 			await assertCloudAccess(ctx, environment.organizationId);
-			const [archived] = await db
-				.update(environments)
-				.set({ archivedAt: new Date() })
-				.where(eq(environments.id, environment.id))
-				.returning({
-					sourceKind: environments.sourceKind,
-					sourceRef: environments.sourceRef,
-				});
-			// A golden is one environment's alone, and an archived environment
-			// never forks from it again; without this it bills storage forever.
-			if (archived?.sourceKind === "fork") {
-				await deleteSandbox(archived.sourceRef);
-			}
+			await archiveEnvironment(environment.id);
 			return { archived: true };
 		}),
 } satisfies TRPCRouterRecord;

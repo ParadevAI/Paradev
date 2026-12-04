@@ -569,10 +569,6 @@ msgstr "{0}/{totalCount}"
 msgid "{0} options"
 msgstr "{0}選項"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "每 GB 小時 {0}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0}個專案"
@@ -840,6 +836,12 @@ msgstr "{commitCount, plural, one {#個提交} other {#個提交}}"
 msgid "{companyName} finds your Conductor worktrees and imports them in place, with uncommitted changes."
 msgstr "{companyName} 會找到你的 Conductor worktree，並在原位置匯入，包括未提交的變更。"
 
+msgid "{companyName} finds your Orca worktrees and imports them in place, with uncommitted changes."
+msgstr "{companyName} 會找到你的 Orca worktree，並在原位置匯入，包括未提交的變更。"
+
+msgid "{companyName} finds your T3 Code worktrees and imports them in place, with uncommitted changes."
+msgstr "{companyName} 會找到你的 T3 Code worktree，並在原位置匯入，包括未提交的變更。"
+
 msgid "{companyName} makes {productName}."
 msgstr "{productName} 由 {companyName} 開發。"
 
@@ -960,6 +962,9 @@ msgstr "{count, plural, one {要繼續 # 個聊天嗎？} other {要繼續 # 個
 
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Paradev 關閉時這個聊天還沒完成} other {Paradev 關閉時這些聊天還沒完成}}"
+
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, other {最多 # 位成員}}"
 
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {使用了#個來源} other {使用了#個來源}}"
@@ -1142,8 +1147,17 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}：{statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, other {你的下一個方案最多允許 # 位成員。}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, other {你的方案最多允許 # 位成員。}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# 行}}"
+
+msgid "{lines, plural, one {Quote} other {Quote · # lines}}"
+msgstr "{lines, plural, =1 {引用} other {引用 · # 行}}"
 
 msgid "{localHostName} (this device)"
 msgstr "{localHostName}（此裝置）"
@@ -1158,6 +1172,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {一次最多 # 台主機}}"
+
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
 
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {正在複製對話（# 則訊息）} other {正在複製對話（# 則訊息）}}"
@@ -1174,12 +1192,6 @@ msgstr "{minutes}分"
 
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} 分 {rest} 秒"
-
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "按月計費每位使用者每月 {monthlyPrice}，或按年計費 {yearlyPrice}。行動裝置、自動化、優先支援。"
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "每位使用者每月 {monthlyPrice}。行動裝置、自動化、優先支援。"
 
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "你有{myFailedCount}個自動化上次執行失敗"
@@ -1410,8 +1422,14 @@ msgstr "剩餘 {remaining} 個 token"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤銷 # 個檔案的更改。} other {已撤銷 # 個檔案的更改。}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, other {已有 {seatsUsed}/# 位成員}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {# 個席位包含}}"
+
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {#個待處理邀請} other {#個待處理邀請}}"
 
 msgid "{seconds}s"
 msgstr "{seconds} 秒"
@@ -1544,6 +1562,9 @@ msgstr "/{name} 不接受參數"
 
 msgid "/{name} doesn't take attachments"
 msgstr "/{name} 不接受附件"
+
+msgid "/{name} doesn't take quotes"
+msgstr "/{name} 不接受引用"
 
 #. placeholder {0}: detail.pullRequest.number
 #. placeholder {1}: detail.pullRequest.title
@@ -1681,9 +1702,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "由 Union Square Ventures 領投的 1,150 萬美元種子輪"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1個cookie · 忘記此站點"
@@ -1887,6 +1905,9 @@ msgstr "一個提示詞、幾個觸發器，每次執行一個工作區"
 
 msgid "A pull request always gets its own worktree"
 msgstr "拉取請求總是使用自己的 worktree"
+
+msgid "A quote can be up to {limit} characters"
+msgstr "引用最多 {limit} 個字元"
 
 msgid "A rebuilt chat surface for driving agents: richer tool output, smoother steering, faster everything."
 msgstr "重建的代理程式驅動聊天介面：更豐富的工具輸出、更順手的引導，一切都更快。"
@@ -2260,6 +2281,9 @@ msgstr "新增到 {0}"
 msgid "Add to a group"
 msgstr "新增到群組"
 
+msgid "Add to chat"
+msgstr "加入聊天"
+
 msgid "Add to Dictionary"
 msgstr "新增到詞典"
 
@@ -2437,6 +2461,9 @@ msgstr "由代理程式驅動的預覽"
 msgid "Agents"
 msgstr "代理程式"
 
+msgid "Agents and workspaces"
+msgstr "代理程式與工作區"
+
 #. placeholder {0}: displayName(name)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "代理程式無法存取 {0} 的工具"
@@ -2464,6 +2491,12 @@ msgstr "依排程或觸發器執行的代理程式"
 
 msgid "Agents on your phone"
 msgstr "手機上的代理程式"
+
+msgid "Agents open as a chat or as their CLI in a terminal. Switch the same session between the two at any time."
+msgstr "代理程式以聊天方式開啟，或以其 CLI 在終端機中開啟。可隨時在兩者之間切換同一個工作階段。"
+
+msgid "Agents open as a chat, like a T3 Code thread. Switch the same session to its CLI in a terminal at any time."
+msgstr "代理程式以聊天形式開啟，就像 T3 Code 的對話串一樣。可隨時把同一個工作階段切換到終端機裡的 CLI。"
 
 msgid "Agents remember what they learn about your codebase, so every new session starts warm."
 msgstr "代理程式會記住它們對你程式碼庫的了解，讓每個新會話一開始就有脈絡。"
@@ -2620,9 +2653,6 @@ msgstr "所有開啟的終端會話都會被結束，正在執行的主機服務
 
 msgid "All pages"
 msgstr "所有頁面"
-
-msgid "All plans"
-msgstr "全部方案"
 
 msgid "All plugins"
 msgstr "所有外掛"
@@ -2874,6 +2904,9 @@ msgstr "你在 Paradev 中設定的任何代理程式，例如 Claude Code 或 C
 msgid "Any channel"
 msgstr "任意頻道"
 
+msgid "Any CLI agent"
+msgstr "任何 CLI 代理程式"
+
 msgid "Any conclusion"
 msgstr "任意結論"
 
@@ -2997,6 +3030,9 @@ msgstr "按API價折算"
 
 msgid "API-equivalent cost"
 msgstr "API 等價費用"
+
+msgid "App"
+msgstr "應用程式"
 
 msgctxt "log scope"
 msgid "App"
@@ -3135,8 +3171,16 @@ msgstr "「{0}」已歸檔"
 msgid "Archived {0}"
 msgstr "已封存 {0}"
 
+msgctxt "Paradev tool"
+msgid "Archived automation"
+msgstr "已歸檔自動化"
+
 msgid "Archived shown"
 msgstr "已顯示歸檔"
+
+msgctxt "Paradev tool"
+msgid "Archiving automation"
+msgstr "正在歸檔自動化"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "確定要刪除此檔案嗎？此操作無法復原。"
@@ -3452,6 +3496,9 @@ msgstr "自動化需要Pro方案。"
 
 msgid "Automations, {myFailedCount} failing"
 msgstr "自動化，{myFailedCount}個失敗"
+
+msgid "Automations. Create them again in {companyName}"
+msgstr "自動化。請在 {companyName} 中重新建立"
 
 msgid "Autonomous"
 msgstr "自主"
@@ -4015,6 +4062,12 @@ msgstr "可以購買更多雲端 GB 小時嗎？"
 msgid "Can I create automations from a script?"
 msgstr "我可以用指令碼建立自動化嗎？"
 
+msgid "Can I keep using Orca?"
+msgstr "我還能繼續使用 Orca 嗎？"
+
+msgid "Can I keep using T3 Code?"
+msgstr "我還能繼續使用 T3 Code 嗎？"
+
 msgid "Can I switch plans or cancel anytime?"
 msgstr "可以隨時切換方案或取消嗎？"
 
@@ -4056,9 +4109,6 @@ msgstr "無法在Finder中開啟遠端工作區路徑"
 
 msgid "Can't reach the host"
 msgstr "無法連線至主機"
-
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "無法連線到此工作區的主機。正在重試…"
 
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "此工作區中有聊天正在工作，無法撤銷。"
@@ -4305,11 +4355,27 @@ msgstr "聊天名稱"
 msgid "Chat not found"
 msgstr "找不到聊天"
 
+msgid "Chat or terminal"
+msgstr "聊天或終端機"
+
 msgid "Chat session not found"
 msgstr "未找到聊天會話"
 
 msgid "Chat surfaces: messages, reasoning, suggestions"
 msgstr "聊天介面：訊息、推理、建議"
+
+msgid "Chat threads, with a built-in terminal"
+msgstr "聊天對話串，內建終端機"
+
+msgid "Chat UI or terminal for each agent"
+msgstr "每個代理程式可選聊天介面或終端機"
+
+#. placeholder {0}: BRAND.NAME
+msgid "Chat with your agents in {0} the way you're used to, in the worktrees you already have. Review, cloud and mobile are built in."
+msgstr "在你已有的 worktree 裡，用你習慣的方式在 {0} 中與代理程式聊天。審查、雲端和行動裝置都已內建。"
+
+msgid "Chat, or the agent's own CLI in a terminal"
+msgstr "聊天，或在終端機中使用代理程式自己的 CLI"
 
 msgid "Chats"
 msgstr "聊天"
@@ -4525,6 +4591,9 @@ msgstr "Claude Code、Codex、Cursor、OpenCode 等。無需為每個代理程�
 msgid "Claude Code, Codex, Cursor, OpenCode, and more."
 msgstr "Claude Code、Codex、Cursor、OpenCode等。"
 
+msgid "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and ACP agents"
+msgstr "Claude Code、Codex、Cursor、OpenCode、Grok Build、Antigravity、Kiro、Pi、Muse Code、fx 以及 ACP 代理程式"
+
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude已在工作區component-showcase中執行。"
 
@@ -4615,6 +4684,12 @@ msgstr "CLI文件"
 
 msgid "CLI reference"
 msgstr "CLI 參考文件"
+
+msgid "CLI, SDK and MCP"
+msgstr "CLI、SDK 和 MCP"
+
+msgid "CLI, TypeScript SDK, and MCP server"
+msgstr "CLI、TypeScript SDK 和 MCP 伺服器"
 
 msgid "click"
 msgstr "點選"
@@ -4813,6 +4888,14 @@ msgstr "已關閉"
 msgctxt "pull request or issue state"
 msgid "Closed"
 msgstr "已關閉"
+
+msgctxt "Paradev tool"
+msgid "Closed terminal"
+msgstr "已關閉終端"
+
+msgctxt "Paradev tool"
+msgid "Closing terminal"
+msgstr "正在關閉終端"
 
 msgid "Closing these ports will end the processes using them."
 msgstr "關閉這些埠會結束正在使用它們的處理程序。"
@@ -5547,6 +5630,9 @@ msgstr "貢獻"
 msgid "Control how your local machine is reachable from elsewhere"
 msgstr "控制這台機器如何從外部存取"
 
+msgid "Control workspaces and agents from scripts with the CLI, the TypeScript SDK, or the MCP server."
+msgstr "透過 CLI、TypeScript SDK 或 MCP 伺服器，用指令碼控制工作區和代理程式。"
+
 msgid "Controls when manually edited files are saved"
 msgstr "控制手動編輯的檔案何時儲存"
 
@@ -5562,8 +5648,17 @@ msgstr "轉換為 config.toml"
 msgid "Convert to draft"
 msgstr "轉為草稿"
 
+msgid "Convert your actions"
+msgstr "轉換你的動作"
+
+msgid "Convert your scripts"
+msgstr "轉換你的指令碼"
+
 msgid "Converting to draft…"
 msgstr "正在轉為草稿…"
+
+msgid "Cookie settings"
+msgstr "Cookie 設定"
 
 msgid "cookies and site data"
 msgstr "Cookie和站點資料"
@@ -5771,6 +5866,9 @@ msgstr "無法新增儲存庫"
 msgid "Could not answer the agent"
 msgstr "無法回覆代理程式"
 
+msgid "Could not archive this page"
+msgstr "無法封存此頁面"
+
 msgid "Could not attach files"
 msgstr "無法新增附件"
 
@@ -5876,6 +5974,9 @@ msgstr "無法載入環境。"
 
 msgid "Could not load image"
 msgstr "無法載入圖片"
+
+msgid "Could not load members."
+msgstr "無法載入成員。"
 
 msgid "Could not load plans."
 msgstr "無法載入方案。"
@@ -6071,6 +6172,9 @@ msgstr "無法同步"
 
 msgid "Could not take a screenshot"
 msgstr "無法截圖"
+
+msgid "Could not unarchive this page"
+msgstr "無法取消封存此頁面"
 
 msgid "Could not undo"
 msgstr "無法撤銷"
@@ -6318,9 +6422,6 @@ msgstr "無法為{0}連線雲端：{1}"
 msgid "Couldn't reach the model provider"
 msgstr "無法連線到模型供應商"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "無法連線到此雲端工作區。它可能仍在喚醒中。請重試。"
-
 msgid "Couldn't reach this workspace's chat."
 msgstr "無法連線到此工作區的聊天。"
 
@@ -6439,6 +6540,9 @@ msgstr "無法停止聊天"
 msgid "Couldn't switch to #{number}"
 msgstr "無法切換到 #{number}"
 
+msgid "Couldn't sync the tab name to other devices"
+msgstr "無法將分頁名稱同步到其他裝置"
+
 msgid "Couldn't take a screenshot"
 msgstr "無法擷取螢幕畫面"
 
@@ -6462,6 +6566,9 @@ msgstr "無法更新聊天設定"
 
 msgid "Couldn't update the queue"
 msgstr "無法更新佇列"
+
+msgid "Couldn't update the usage data setting"
+msgstr "無法更新使用資料設定"
 
 msgid "Couldn't update thread"
 msgstr "無法更新討論"
@@ -6686,6 +6793,10 @@ msgstr "已在{where}建立{createdDirs}個資料夾"
 msgid "Created 1 folder in {where}"
 msgstr "已在{where}建立1個資料夾"
 
+msgctxt "Paradev tool"
+msgid "Created automation"
+msgstr "已建立自動化"
+
 msgid "Created by"
 msgstr "建立者"
 
@@ -6698,8 +6809,16 @@ msgstr "我建立的"
 msgid "Created ENG-142 Login fails on Safari"
 msgstr "已建立 ENG-142 Safari 上登入失敗"
 
+msgctxt "Paradev tool"
+msgid "Created task"
+msgstr "已建立任務"
+
 msgid "Created team \"{trimmedName}\""
 msgstr "已建立團隊「{trimmedName}」"
+
+msgctxt "Paradev tool"
+msgid "Created workspace"
+msgstr "已建立工作區"
 
 msgid "creating"
 msgstr "建立中"
@@ -6717,6 +6836,10 @@ msgstr "正在建立任務"
 msgid "Creating a workspace"
 msgstr "正在建立工作區"
 
+msgctxt "Paradev tool"
+msgid "Creating automation"
+msgstr "正在建立自動化"
+
 msgid "Creating PR..."
 msgstr "正在建立PR…"
 
@@ -6729,9 +6852,17 @@ msgstr "正在建立會話"
 msgid "Creating session: {name}"
 msgstr "正在建立會話：{name}"
 
+msgctxt "Paradev tool"
+msgid "Creating task"
+msgstr "正在建立任務"
+
 msgid "Creating the sandbox"
 msgstr "正在建立沙箱"
 
+msgid "Creating workspace"
+msgstr "正在建立工作區"
+
+msgctxt "Paradev tool"
 msgid "Creating workspace"
 msgstr "正在建立工作區"
 
@@ -6934,6 +7065,12 @@ msgstr "除錯失敗的執行並重新執行函式"
 
 msgid "Debug with production stack traces"
 msgstr "用正式環境堆疊追蹤除錯"
+
+msgid "Decline"
+msgstr "拒絕"
+
+msgid "Declined"
+msgstr "已拒絕"
 
 msgid "default"
 msgstr "預設"
@@ -7166,11 +7303,18 @@ msgstr "已從 {1} 台裝置中的 {0} 台刪除「{projectName}」。其他裝�
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "已刪除「{projectName}」。你可以在 30 天內從「設定 → 專案」還原。"
 
+msgid "Deleted {completed} of {total}…"
+msgstr "已刪除 {completed} 個，共 {total} 個…"
+
 msgid "Deleted {deletedWhen} · {deviceNames}"
 msgstr "{deletedWhen}刪除 · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "已刪除{name}"
+
+msgctxt "Paradev tool"
+msgid "Deleted automation"
+msgstr "已刪除自動化"
 
 msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "{deletedBy} {deletedWhen}刪除 · {deviceNames}"
@@ -7184,11 +7328,19 @@ msgstr "已刪除或不可用，請另選一個"
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "已刪除的專案可在 30 天內還原，連同一起刪除的工作區。之後將被移除；儲存庫資料夾和有未提交變更的工作樹會保留在磁碟上。"
 
+msgctxt "Paradev tool"
+msgid "Deleted task"
+msgstr "已刪除任務"
+
 msgid "Deleted user"
 msgstr "已刪除的使用者"
 
 msgid "Deleted workspace"
 msgstr "已刪除的工作區"
+
+msgctxt "Paradev tool"
+msgid "Deleted workspace"
+msgstr "已刪除工作區"
 
 msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
 msgstr "工作區已刪除，但側邊欄沒能更新完"
@@ -7208,16 +7360,23 @@ msgctxt "file change"
 msgid "Deleting"
 msgstr "刪除中"
 
-#. placeholder {0}: Math.min(completed + 1, total)
-#. placeholder {1}: targets.length
-msgid "Deleting {0} of {1}…"
-msgstr "正在刪除第{0}個，共{1}個…"
-
 msgid "Deleting {name}..."
 msgstr "正在刪除{name}..."
 
+msgctxt "Paradev tool"
+msgid "Deleting automation"
+msgstr "正在刪除自動化"
+
 msgid "Deleting organization..."
 msgstr "正在刪除組織..."
+
+msgctxt "Paradev tool"
+msgid "Deleting task"
+msgstr "正在刪除任務"
+
+msgctxt "Paradev tool"
+msgid "Deleting workspace"
+msgstr "正在刪除工作區"
 
 msgid "Deleting..."
 msgstr "正在刪除..."
@@ -7529,6 +7688,9 @@ msgstr "Discord 與 GitHub"
 msgid "Discover and connect to development servers on your network."
 msgstr "發現並連線你網路中的開發伺服器。"
 
+msgid "Discovery index"
+msgstr "探索索引"
+
 msgid "Disk version"
 msgstr "磁碟版本"
 
@@ -7641,12 +7803,6 @@ msgstr "完成——預設欄使用的帶邊框chip樣式現在是所有tooltip�
 msgid "Done (isShimmering=false)"
 msgstr "完成（isShimmering=false）"
 
-msgid "Downgrade to Free"
-msgstr "降級為免費版"
-
-msgid "Downgrading..."
-msgstr "正在降級..."
-
 msgid "Download"
 msgstr "下載"
 
@@ -7715,8 +7871,16 @@ msgstr "下載主題檔案"
 msgid "downloaded"
 msgstr "已下載"
 
+msgctxt "Paradev tool"
+msgid "Downloaded page"
+msgstr "已下載頁面"
+
 msgid "Downloading"
 msgstr "下載中"
+
+msgctxt "Paradev tool"
+msgid "Downloading page"
+msgstr "正在下載頁面"
 
 msgid "Downloading..."
 msgstr "正在下載..."
@@ -7840,6 +8004,9 @@ msgstr "每個席位會把其方案的時數加入整個團隊共用的一個時
 
 msgid "Each session resumes where it left off."
 msgstr "每個會話都會從中斷處繼續。"
+
+msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
+msgstr "每個技能都是一個 SKILL.md 檔案，編碼代理會在任務需要時載入它。代理可以在探索索引中找到全部技能。"
 
 msgid "Each successful build saves a snapshot. New workspaces start from the current one, and you can restore an earlier one."
 msgstr "每次建置成功都會儲存一個快照。新工作區從目前的快照啟動，你也可以恢復到較早的快照。"
@@ -8181,8 +8348,8 @@ msgstr "所有目標都在為下一階發力。以最近 30 天計算。"
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "直到 #{prNumber} 的所有開啟中的拉取請求會依序加入 {base} 的合併佇列。輪到它們且檢查通過時，GitHub 會合併它們。"
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "每個付費方案都包含 Paradev Mobile、自動化和優先支援。附雲端工作區的方案會為團隊提供一個共用的 GB 小時額度池。"
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "每個付費方案都包含 Paradev Mobile 和自動化。附雲端工作區的方案會為團隊提供一個共用的 GB 小時額度池。"
 
 msgid "Every publish is a version"
 msgstr "每次發佈都是一個版本"
@@ -8326,6 +8493,9 @@ msgstr "展開工作區"
 
 msgid "Experimental"
 msgstr "實驗功能"
+
+msgid "Experimental cloud VMs on your own provider"
+msgstr "在你自己的雲端供應商上執行的實驗性雲端虛擬機"
 
 msgid "Expired"
 msgstr "已過期"
@@ -8902,9 +9072,6 @@ msgstr "圖1 · 一次合併變更背後人類投入的佔比"
 msgid "Fig. 2 · Merged changes written by agents, zero human edits"
 msgstr "圖2 · 由代理程式撰寫、無人工修改的合併變更"
 
-msgid "file"
-msgstr "檔案"
-
 msgid "File"
 msgstr "檔案"
 
@@ -8982,6 +9149,9 @@ msgstr "按@{normalizedSearch}篩選"
 
 msgid "Filter by author: {label}"
 msgstr "依作者篩選：{label}"
+
+msgid "Filter by project: {label}"
+msgstr "依專案篩選：{label}"
 
 msgid "Filter by reviews"
 msgstr "按審查篩選"
@@ -9226,8 +9396,11 @@ msgstr "適用於群組或你"
 msgid "For individuals getting started"
 msgstr "面向剛上手的個人使用者"
 
-msgid "For macOS on Apple Silicon and Intel. Linux AppImage is experimental."
-msgstr "適用於 Apple Silicon 與 Intel 的 macOS。Linux AppImage 為實驗版本。"
+msgid "For macOS on Apple Silicon and Intel, and Linux (AppImage)."
+msgstr "適用於 Apple Silicon 與 Intel 的 macOS，以及 Linux（AppImage）。"
+
+msgid "For Orca users"
+msgstr "適用於 Orca 使用者"
 
 msgid "For organizations with advanced needs"
 msgstr "面向有進階需求的組織"
@@ -9240,6 +9413,9 @@ msgstr "媒體詢問與採訪邀約，請寄信給我們。"
 
 msgid "For questions about billing, <0>contact us</0>."
 msgstr "如有帳單相關問題，請<0>聯絡我們</0>。"
+
+msgid "For T3 Code users"
+msgstr "適用於 T3 Code 使用者"
 
 msgid "For teams that need more power"
 msgstr "面向需要更多能力的團隊"
@@ -9347,8 +9523,8 @@ msgstr "免費額度"
 msgid "Free for everyone"
 msgstr "對所有人免費"
 
-msgid "Free for one user. macOS, with an experimental Linux build."
-msgstr "單一使用者免費。支援 macOS，另有實驗性 Linux 版本。"
+msgid "Free for one user. macOS and Linux."
+msgstr "單一使用者免費。支援 macOS 與 Linux。"
 
 msgid "Free for one user. Open source under MIT."
 msgstr "單一使用者免費。以 MIT 授權開源。"
@@ -9576,9 +9752,6 @@ msgstr "已中斷 GitHub 連結"
 
 msgid "GitHub installation not found"
 msgstr "未找到GitHub安裝"
-
-msgid "GitHub integration"
-msgstr "GitHub整合"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub 仍在合併。完成後此處會更新。"
@@ -9822,6 +9995,9 @@ msgstr "幫助"
 
 msgid "Help & Docs"
 msgstr "幫助與文件"
+
+msgid "Help improve Paradev by sending usage data and crash reports. <0>Learn more<1/></0>"
+msgstr "傳送使用資料與當機報告，協助改善 Paradev。<0>瞭解更多<1/></0>"
 
 msgid "Henry Ford"
 msgstr "Henry Ford"
@@ -10096,6 +10272,9 @@ msgstr "我們的工作方式"
 
 msgid "How you run agents"
 msgstr "執行代理程式的方式"
+
+msgid "How you work"
+msgstr "工作方式"
 
 msgid "How your agents sign in inside cloud workspaces. Other people connect their own subscriptions or API keys; on this machine each agent keeps using the login already on it."
 msgstr "你的代理程式在雲端工作區中如何登入。其他人連接各自的訂閱或API金鑰；在這台機器上，每個代理程式繼續使用它上面已有的登入。"
@@ -10409,6 +10588,9 @@ msgstr "方案包含"
 msgid "Includes the Paradev-specific box variant"
 msgstr "包含Paradev特有的box變體"
 
+msgid "including thread replies"
+msgstr "包括討論串回覆"
+
 msgid "Incognito Operator"
 msgstr "隱身操作員"
 
@@ -10530,6 +10712,9 @@ msgstr "安裝桌面應用程式"
 
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "在每個你想連接其儲存庫的 GitHub 組織或帳號上安裝 Paradev GitHub App。"
+
+msgid "Install them in any coding agent:"
+msgstr "在任何程式設計代理程式中安裝："
 
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "在一處為所有工作區安裝、授權並劃定MCP伺服器的權限範圍，OAuth集中管理。"
@@ -10671,8 +10856,14 @@ msgstr "邀請人"
 msgid "Invoices and payment method"
 msgstr "發票與支付方式"
 
+msgid "iOS and Android"
+msgstr "iOS 和 Android"
+
 msgid "iOS app"
 msgstr "iOS應用"
+
+msgid "iOS app and an Android APK, both in beta"
+msgstr "iOS 應用程式和 Android APK，皆為測試版"
 
 msgid "iOS app; cloud and experimental local Mac remote control"
 msgstr "iOS App；支援雲端與實驗性的本機 Mac 遠端控制"
@@ -10781,6 +10972,12 @@ msgstr "它可能已被刪除，或屬於另一個組織。"
 
 msgid "It must join again and pass its checks to merge."
 msgstr "要合併，它必須重新加入佇列並通過檢查。"
+
+msgid "It takes a few minutes, and you can keep Orca installed while you try it."
+msgstr "只需幾分鐘，試用期間可以保留已安裝的 Orca。"
+
+msgid "It takes a few minutes, and you can keep T3 Code installed while you try it."
+msgstr "只需幾分鐘，試用期間可以保留已安裝的 T3 Code。"
 
 msgid "It takes a few minutes. On Conductor Cloud? Start with the <0>cloud guide</0>."
 msgstr "只需幾分鐘。在用 Conductor Cloud？請先看<0>雲端指南</0>。"
@@ -10928,6 +11125,9 @@ msgstr "繼續編輯"
 
 msgid "Keep paused"
 msgstr "保持暫停"
+
+msgid "Keep the worktrees you already have, and run your agents as a chat or in a terminal. Review, cloud and mobile are built in."
+msgstr "保留你已有的 worktree，以聊天方式或在終端機中執行代理程式。審查、雲端和行動裝置都已內建。"
 
 msgid "Keep typing an email to invite"
 msgstr "繼續輸入電子郵件以邀請"
@@ -11102,6 +11302,14 @@ msgstr "每當開啟新的終端分頁時啟動此終端指令碼。"
 
 msgid "Launch watch"
 msgstr "發佈監控"
+
+msgctxt "Paradev tool"
+msgid "Launched agent"
+msgstr "已啟動代理程式"
+
+msgctxt "Paradev tool"
+msgid "Launching agent"
+msgstr "正在啟動代理程式"
 
 msgid "Layout"
 msgstr "佈局"
@@ -11364,6 +11572,62 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "已列出"
 
+msgctxt "Paradev tool"
+msgid "Listed agents"
+msgstr "已列出代理程式"
+
+msgctxt "Paradev tool"
+msgid "Listed automation runs"
+msgstr "已列出自動化執行紀錄"
+
+msgctxt "Paradev tool"
+msgid "Listed automations"
+msgstr "已列出自動化"
+
+msgctxt "Paradev tool"
+msgid "Listed hosts"
+msgstr "已列出主機"
+
+msgctxt "Paradev tool"
+msgid "Listed members"
+msgstr "已列出成員"
+
+msgctxt "Paradev tool"
+msgid "Listed page comments"
+msgstr "已列出頁面評論"
+
+msgctxt "Paradev tool"
+msgid "Listed page versions"
+msgstr "已列出頁面版本"
+
+msgctxt "Paradev tool"
+msgid "Listed pages"
+msgstr "已列出頁面"
+
+msgctxt "Paradev tool"
+msgid "Listed projects"
+msgstr "已列出專案"
+
+msgctxt "Paradev tool"
+msgid "Listed task statuses"
+msgstr "已列出任務狀態"
+
+msgctxt "Paradev tool"
+msgid "Listed tasks"
+msgstr "已列出任務"
+
+msgctxt "Paradev tool"
+msgid "Listed terminals"
+msgstr "已列出終端"
+
+msgctxt "Paradev tool"
+msgid "Listed trigger options"
+msgstr "已列出觸發器選項"
+
+msgctxt "Paradev tool"
+msgid "Listed workspaces"
+msgstr "已列出工作區"
+
 msgid "Listening"
 msgstr "正在聆聽"
 
@@ -11380,8 +11644,64 @@ msgctxt "shell intent"
 msgid "Listing"
 msgstr "列出中"
 
+msgctxt "Paradev tool"
+msgid "Listing agents"
+msgstr "正在列出代理程式"
+
+msgctxt "Paradev tool"
+msgid "Listing automation runs"
+msgstr "正在列出自動化執行紀錄"
+
+msgctxt "Paradev tool"
+msgid "Listing automations"
+msgstr "正在列出自動化"
+
+msgctxt "Paradev tool"
+msgid "Listing hosts"
+msgstr "正在列出主機"
+
+msgctxt "Paradev tool"
+msgid "Listing members"
+msgstr "正在列出成員"
+
+msgctxt "Paradev tool"
+msgid "Listing page comments"
+msgstr "正在列出頁面評論"
+
+msgctxt "Paradev tool"
+msgid "Listing page versions"
+msgstr "正在列出頁面版本"
+
+msgctxt "Paradev tool"
+msgid "Listing pages"
+msgstr "正在列出頁面"
+
+msgctxt "Paradev tool"
+msgid "Listing projects"
+msgstr "正在列出專案"
+
 msgid "Listing sessions in {what}"
 msgstr "正在列出 {what} 的會話"
+
+msgctxt "Paradev tool"
+msgid "Listing task statuses"
+msgstr "正在列出任務狀態"
+
+msgctxt "Paradev tool"
+msgid "Listing tasks"
+msgstr "正在列出任務"
+
+msgctxt "Paradev tool"
+msgid "Listing terminals"
+msgstr "正在列出終端"
+
+msgctxt "Paradev tool"
+msgid "Listing trigger options"
+msgstr "正在列出觸發器選項"
+
+msgctxt "Paradev tool"
+msgid "Listing workspaces"
+msgstr "正在列出工作區"
 
 msgid "live"
 msgstr "即時"
@@ -11635,8 +11955,11 @@ msgstr "不繫結機器的雲端工作區，幾秒即可啟動，還能分享給
 msgid "macOS"
 msgstr "macOS"
 
-msgid "macOS, Linux (experimental)"
-msgstr "macOS、Linux（實驗性）"
+msgid "macOS, Linux"
+msgstr "macOS、Linux"
+
+msgid "macOS, Windows, Linux"
+msgstr "macOS、Windows、Linux"
 
 msgid "Magenta"
 msgstr "品紅"
@@ -11736,6 +12059,9 @@ msgstr "管理組織的品牌形象和成員。"
 
 msgid "Managed"
 msgstr "託管"
+
+msgid "Managed agent accounts in Orca. Sign in to each agent again"
+msgstr "Orca 中的受管理代理程式帳號。請重新登入每個代理程式"
 
 msgid "Managed by your organization admin."
 msgstr "由你所在組織的管理員管理。"
@@ -12198,6 +12524,9 @@ msgstr "{name} 的更多選項"
 msgid "More pages"
 msgstr "更多頁面"
 
+msgid "More than 25 named agents"
+msgstr "超過 25 個具名代理程式"
+
 msgid "More than half of merged changes are written by agents with zero human edits."
 msgstr "超過一半的合併變更由代理程式撰寫，且無任何人工修改。"
 
@@ -12228,6 +12557,12 @@ msgstr "在主要分頁與右側邊欄之間移動焦點，若側邊欄已關閉
 
 msgid "Move Settings into a modal so people don't leave their workspace. Keep the search filtering, and make ⌘, open it from anywhere."
 msgstr "把設定改成強制回應視窗，這樣大家不必離開工作區。保留搜尋篩選，並讓 ⌘, 在任何地方都能開啟它。"
+
+msgid "Move the actions in t3.json to .paradev/config.json, or ask an agent to do it for you."
+msgstr "把 t3.json 中的動作移到 .paradev/config.json，或者請代理程式替你完成。"
+
+msgid "Move the scripts in orca.yaml to .paradev/config.json, or ask an agent to do it for you."
+msgstr "把 orca.yaml 中的指令碼移到 .paradev/config.json，或者請代理程式替你完成。"
 
 msgid "Move this workspace to {computerName}?"
 msgstr "要將此工作區移至 {computerName} 嗎？"
@@ -12261,6 +12596,12 @@ msgstr "移動到分頁"
 
 msgid "Move your agents."
 msgstr "遷移你的代理程式。"
+
+msgid "Move your Orca worktrees and agents to {companyName} in a few minutes. Free and open source."
+msgstr "幾分鐘即可把你的 Orca worktree 和代理程式遷移到 {companyName}。免費且開源。"
+
+msgid "Move your T3 Code worktrees and agents to {companyName} in a few minutes. Free and open source."
+msgstr "幾分鐘即可把你的 T3 Code worktree 和代理程式遷移到 {companyName}。免費且開源。"
 
 msgid "Move your worktrees and agents to {companyName} in a few minutes. Free and open source."
 msgstr "幾分鐘即可把你的 worktree 和代理程式遷移到 {companyName}。免費且開源。"
@@ -12708,6 +13049,9 @@ msgstr "暫無API金鑰。"
 
 msgid "No archived automations"
 msgstr "沒有已歸檔的自動化"
+
+msgid "No archived pages"
+msgstr "沒有已封存的頁面"
 
 msgid "No archived workspaces"
 msgstr "沒有已封存的工作區"
@@ -13330,6 +13674,9 @@ msgstr "沒有工作區。"
 msgid "No. {companyName} never proxies model calls. Agents use your own subscriptions and keys."
 msgstr "不會。{companyName} 從不代理模型呼叫。代理程式使用你自己的訂閱和金鑰。"
 
+msgid "No. Runs on machines you own"
+msgstr "否。在你自己的機器上執行"
+
 msgid "No. Your agents stay independent; Paradev is the orchestration layer around them. Each task gets its own Git worktree and branch, persistent sessions, diff review, and automations that run on events or a schedule, without tying the workflow to one provider."
 msgstr "不是。你的代理保持獨立；Paradev 是圍繞它們的編排層。每個任務都有自己的 Git worktree 和分支、持久工作階段、差異審查，以及依事件或排程執行的自動化，而不會把工作流程綁定在單一供應商。"
 
@@ -13473,8 +13820,8 @@ msgctxt "agent status"
 msgid "Not updating"
 msgstr "未更新"
 
-msgid "Not yet. It runs on macOS, with an experimental Linux build. Windows users can join the waitlist from the download button."
-msgstr "暫不支援。目前支援 macOS，另有實驗性 Linux 版本。Windows 使用者可以透過下載按鈕加入候補名單。"
+msgid "Not yet. It runs on macOS and Linux. Windows users can join the waitlist from the download button."
+msgstr "暫不支援。目前支援 macOS 與 Linux。Windows 使用者可以透過下載按鈕加入候補名單。"
 
 msgid "Note"
 msgstr "注意"
@@ -13586,6 +13933,9 @@ msgstr "關閉"
 msgctxt "auto top-up"
 msgid "Off"
 msgstr "關閉"
+
+msgid "Off because DO_NOT_TRACK is set in your environment."
+msgstr "已關閉，因為你的環境中設定了 DO_NOT_TRACK。"
 
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "Official documentation for {0}, the app for running 100+ coding agents in parallel."
@@ -13718,6 +14068,9 @@ msgstr "目前線上"
 
 msgid "Only {organizationName} admins can invite new people"
 msgstr "只有 {organizationName} 的管理員可以邀請新成員"
+
+msgid "Only an organization owner can change the plan."
+msgstr "只有組織擁有者才能變更方案。"
 
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "只有組織擁有者才能變更方案，請聯絡擁有者升級。"
@@ -13936,6 +14289,9 @@ msgstr "仍然開啟"
 msgid "Open as comment pane"
 msgstr "作為評論面板開啟"
 
+msgid "Open automation"
+msgstr "開啟自動化"
+
 msgid "Open billing"
 msgstr "開啟帳單"
 
@@ -14013,6 +14369,9 @@ msgstr "開啟檔案"
 
 msgid "Open File in New Tab"
 msgstr "在新分頁中開啟檔案"
+
+msgid "Open folder in editor"
+msgstr "在編輯器中開啟資料夾"
 
 msgid "Open from folder"
 msgstr "從資料夾開啟"
@@ -14139,6 +14498,9 @@ msgstr "在Linear中開啟議題"
 msgid "Open leaderboard"
 msgstr "開啟排行榜"
 
+msgid "Open link"
+msgstr "開啟連結"
+
 msgid "Open Link as New Split"
 msgstr "在新拆分中開啟連結"
 
@@ -14225,6 +14587,9 @@ msgstr "開啟發布選項"
 msgid "Open Source"
 msgstr "開源"
 
+msgid "Open source (MIT)"
+msgstr "開源 (MIT)"
+
 msgid "Open source under MIT. Use any agent on your own subscriptions and keys."
 msgstr "以 MIT 授權開源。用你自己的訂閱和金鑰使用任何代理程式。"
 
@@ -14303,6 +14668,9 @@ msgstr "在工作區中開啟任務"
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "在「開啟方式」選單中選定的應用（VS Code、Cursor等）中開啟工作區"
 
+msgid "Open this link?"
+msgstr "開啟此連結？"
+
 msgid "Open this run's workspace"
 msgstr "開啟此次執行的工作區"
 
@@ -14321,6 +14689,10 @@ msgstr "OpenAI拒絕了此API金鑰。"
 msgid "Opened"
 msgstr "已建立"
 
+msgctxt "Paradev tool"
+msgid "Opened terminal"
+msgstr "已開啟終端"
+
 msgid "Opening {appName}…"
 msgstr "正在開啟 {appName}…"
 
@@ -14338,6 +14710,10 @@ msgstr "正在聊天介面中開啟…"
 
 msgid "Opening pages"
 msgstr "開啟頁面"
+
+msgctxt "Paradev tool"
+msgid "Opening terminal"
+msgstr "正在開啟終端"
 
 msgid "Operator"
 msgstr "操作員"
@@ -14371,6 +14747,17 @@ msgstr "或將 .env 內容貼到鍵輸入欄"
 
 msgid "Orange"
 msgstr "橙色"
+
+msgid "Orca details are from its public docs and repository. See the <0>full comparison</0>."
+msgstr "Orca 的資訊來自其公開文件和程式碼儲存庫。查看<0>完整比較</0>。"
+
+#. placeholder {0}: BRAND.NAME
+msgid "Orca is a trademark of its owner. {0} is not affiliated with or endorsed by it."
+msgstr "Orca 是其擁有者的商標。{0} 與其無關聯，也未獲得其認可。"
+
+#. placeholder {0}: BRAND.NAME
+msgid "Orca worktrees are plain Git worktrees. {0} uses them where they are."
+msgstr "Orca 的 worktree 就是普通的 Git worktree。{0} 會在原位置直接使用它們。"
 
 msgid "Orchestrate Parallel Agents"
 msgstr "編排並行代理程式"
@@ -14555,6 +14942,9 @@ msgstr "頁面"
 msgid "Page actions"
 msgstr "頁面操作"
 
+msgid "Page archived"
+msgstr "頁面已封存"
+
 msgid "Page by you"
 msgstr "你建立的頁面"
 
@@ -14588,6 +14978,9 @@ msgstr "未設定頁面檢舉的速率限制"
 msgid "Page title"
 msgstr "頁面標題"
 
+msgid "Page unarchived"
+msgstr "頁面已取消封存"
+
 msgid "Pages"
 msgstr "頁面"
 
@@ -14602,6 +14995,9 @@ msgstr "能保存答案的頁面"
 
 msgid "Pages this agent is watching for comments"
 msgstr "此代理程式正在關注這些頁面的評論"
+
+msgid "Pages you archive are kept here."
+msgstr "你封存的頁面會保留在這裡。"
 
 msgid "pagination"
 msgstr "分頁"
@@ -14798,6 +15194,9 @@ msgstr "此名稱由 Paradev 保留，工作區不會收到它。請刪除它，
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev在你的開發者機器上本地執行。我們不儲存你的程式碼或AI對話，並且Paradev已通過獨立審計機構的SOC 2 Type II審計。可在{trustHost}索取報告並查閱我們的安全文件。"
 
+msgid "Paradev Skills"
+msgstr "Paradev 技能"
+
 msgid "Paradev started as a hackathon project in November 2025. It was a simple desktop app for managing worktrees."
 msgstr "Paradev起初是2025年11月的一個駭客松專案，一個用來管理worktree的簡單桌面應用程式。"
 
@@ -14916,8 +15315,16 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "已暫停"
 
+msgctxt "Paradev tool"
+msgid "Paused automation"
+msgstr "已暫停自動化"
+
 msgid "Paused when Paradev closed"
 msgstr "Paradev 關閉時已暫停"
+
+msgctxt "Paradev tool"
+msgid "Pausing automation"
+msgstr "正在暫停自動化"
 
 msgid "Pay {total}"
 msgstr "支付 {total}"
@@ -15512,6 +15919,9 @@ msgstr "產品"
 msgid "Profile name"
 msgstr "配置檔名稱"
 
+msgid "Programmatic control"
+msgstr "程式化控制"
+
 msgid "Progress"
 msgstr "進度"
 
@@ -15581,6 +15991,9 @@ msgstr "專案已設定在{0}"
 
 msgid "Project Settings"
 msgstr "專案設定"
+
+msgid "Project settings in T3 Code, like worktree cleanup rules"
+msgstr "T3 Code 中的專案設定，例如 worktree 清理規則"
 
 msgid "Project worktree location reset"
 msgstr "已重置專案worktree位置"
@@ -15678,6 +16091,10 @@ msgctxt "github release action"
 msgid "Published"
 msgstr "已發佈"
 
+msgctxt "Paradev tool"
+msgid "Published page"
+msgstr "已發佈頁面"
+
 msgid "Published version 1."
 msgstr "已發布第 1 版。"
 
@@ -15686,6 +16103,10 @@ msgstr "會公開你的token數量和模型名稱，絕不會公開儲存庫名�
 
 msgid "Publishing as <0>{handle}</0>. Token counts and model names only, no repo names, file paths or prompts."
 msgstr "以<0>{handle}</0>的身份釋出。僅包含token數量和模型名稱，不含儲存庫名、檔案路徑或提示詞。"
+
+msgctxt "Paradev tool"
+msgid "Publishing page"
+msgstr "正在發佈頁面"
 
 msgid "Pull request"
 msgstr "拉取請求"
@@ -15870,6 +16291,10 @@ msgstr "Radix Tooltip文件"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "已執行 <0>bun test settings</0> · 14 個通過 · 1 個失敗"
 
+msgctxt "Paradev tool"
+msgid "Ran automation"
+msgstr "已執行自動化"
+
 msgid "Random icon"
 msgstr "隨機圖示"
 
@@ -15949,6 +16374,14 @@ msgstr "讀取和傳送郵件"
 msgid "Read announcement"
 msgstr "閱讀公告"
 
+msgctxt "Paradev tool"
+msgid "Read automation"
+msgstr "已讀取自動化"
+
+msgctxt "Paradev tool"
+msgid "Read automation prompt"
+msgstr "已讀取自動化提示詞"
+
 msgid "Read data you copy and paste"
 msgstr "讀取你複製及貼上的資料"
 
@@ -15960,6 +16393,22 @@ msgstr "在手機上閱讀"
 
 msgid "Read MCP servers again"
 msgstr "重新讀取MCP伺服器"
+
+msgctxt "Paradev tool"
+msgid "Read page"
+msgstr "已讀取頁面"
+
+msgctxt "Paradev tool"
+msgid "Read page storage"
+msgstr "已讀取頁面儲存空間"
+
+msgctxt "Paradev tool"
+msgid "Read task"
+msgstr "已讀取任務"
+
+msgctxt "Paradev tool"
+msgid "Read terminal"
+msgstr "已讀取終端"
 
 msgid "Read the changelog"
 msgstr "檢視更新日誌"
@@ -16006,6 +16455,30 @@ msgstr "讀取中"
 
 msgid "Reading {what}"
 msgstr "正在讀取 {what}"
+
+msgctxt "Paradev tool"
+msgid "Reading automation"
+msgstr "正在讀取自動化"
+
+msgctxt "Paradev tool"
+msgid "Reading automation prompt"
+msgstr "正在讀取自動化提示詞"
+
+msgctxt "Paradev tool"
+msgid "Reading page"
+msgstr "正在讀取頁面"
+
+msgctxt "Paradev tool"
+msgid "Reading page storage"
+msgstr "正在讀取頁面儲存空間"
+
+msgctxt "Paradev tool"
+msgid "Reading task"
+msgstr "正在讀取任務"
+
+msgctxt "Paradev tool"
+msgid "Reading terminal"
+msgstr "正在讀取終端"
 
 msgid "Reading the page"
 msgstr "正在讀取頁面"
@@ -16139,9 +16612,6 @@ msgstr "保密鉚接工"
 msgid "Redirecting to desktop app..."
 msgstr "正在跳轉到桌面應用程式..."
 
-msgid "Redirecting..."
-msgstr "正在跳轉..."
-
 msgid "Redo"
 msgstr "重做"
 
@@ -16210,6 +16680,9 @@ msgstr "重新啟動執行中的代理程式才能切換。"
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "已啟用中繼存取，正在連線中繼…"
+
+msgid "Release"
+msgstr "發布"
 
 msgid "Release control"
 msgstr "釋放控制"
@@ -16370,6 +16843,9 @@ msgstr "移除PR連結"
 msgid "Remove queued message"
 msgstr "移除佇列中的訊息"
 
+msgid "Remove quote"
+msgstr "移除引用"
+
 msgid "Remove repository"
 msgstr "移除儲存庫"
 
@@ -16421,11 +16897,19 @@ msgstr "已移除{removedLabel}。"
 msgid "Removed from the merge queue"
 msgstr "已移出合併佇列"
 
+msgctxt "Paradev tool"
+msgid "Removed page storage"
+msgstr "已從頁面儲存空間移除"
+
 msgid "Removes this agent from this device only."
 msgstr "僅從此裝置上移除該代理程式。"
 
 msgid "Removing member..."
 msgstr "正在移除成員..."
+
+msgctxt "Paradev tool"
+msgid "Removing page storage"
+msgstr "正在從頁面儲存空間移除"
 
 msgid "Removing terminal..."
 msgstr "正在移除終端..."
@@ -16535,6 +17019,10 @@ msgstr "已替換{where}中的{replaced}個檔案"
 msgid "Replaced 1 file in {where}"
 msgstr "已替換{where}中的1個檔案"
 
+msgctxt "Paradev tool"
+msgid "Replied to comment"
+msgstr "已回覆評論"
+
 msgid "Reply"
 msgstr "回覆"
 
@@ -16550,6 +17038,10 @@ msgstr "正在回覆 {0}"
 
 msgid "Replying to {replyingTo}"
 msgstr "回覆 {replyingTo}"
+
+msgctxt "Paradev tool"
+msgid "Replying to comment"
+msgstr "正在回覆評論"
 
 msgid "repo"
 msgstr "儲存庫"
@@ -16607,9 +17099,6 @@ msgstr "儲存庫URL或路徑"
 
 msgid "Request"
 msgstr "要求"
-
-msgid "Request a trial"
-msgstr "申請試用"
 
 msgid "Request Body"
 msgstr "請求體"
@@ -16720,6 +17209,14 @@ msgstr "解決討論串"
 msgid "Resolved"
 msgstr "已解決"
 
+msgctxt "Paradev tool"
+msgid "Resolved comment"
+msgstr "已解決評論"
+
+msgctxt "Paradev tool"
+msgid "Resolving comment"
+msgstr "正在解決評論"
+
 msgid "Resource monitor"
 msgstr "資源監視器"
 
@@ -16755,6 +17252,9 @@ msgstr "立即重新啟動即可移至{accountLabel}；每個會話都會從中�
 
 msgid "Restart onboarding"
 msgstr "重新開始導覽"
+
+msgid "Restart Paradev to apply"
+msgstr "重新啟動 Paradev 以套用"
 
 msgid "Restart running {providerLabel} agents?"
 msgstr "要重新啟動執行中的{providerLabel}代理程式嗎？"
@@ -16855,8 +17355,16 @@ msgstr "已還原「{projectName}」"
 msgid "Restored \"{workspaceName}\""
 msgstr "已還原「{workspaceName}」"
 
+msgctxt "Paradev tool"
+msgid "Restored automation"
+msgstr "已還原自動化"
+
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "正在還原「{workspaceName}」…"
+
+msgctxt "Paradev tool"
+msgid "Restoring automation"
+msgstr "正在還原自動化"
 
 msgid "Restoring Claude's session"
 msgstr "正在還原 Claude 的工作階段"
@@ -16895,12 +17403,20 @@ msgstr "重設後繼續"
 msgid "Resume automation"
 msgstr "恢復自動化"
 
+msgctxt "Paradev tool"
+msgid "Resumed automation"
+msgstr "已恢復自動化"
+
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "正在恢復{0}…"
 
 msgid "Resuming at reset"
 msgstr "將在重設後繼續"
+
+msgctxt "Paradev tool"
+msgid "Resuming automation"
+msgstr "正在恢復自動化"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} 秒後繼續"
@@ -17146,6 +17662,9 @@ msgstr "調動一支程式代理程式大軍"
 msgid "Run an iOS simulator in a workspace pane so you and your agents can test mobile apps."
 msgstr "在工作區窗格中執行 iOS 模擬器，讓你和你的代理程式測試行動應用程式。"
 
+msgid "Run any agent that has a CLI, on your own subscriptions and keys."
+msgstr "用你自己的訂閱和金鑰，執行任何具備 CLI 的代理程式。"
+
 msgid "Run automations on data source and comment activity."
 msgstr "在資料來源和評論活動上執行自動化。"
 
@@ -17251,6 +17770,10 @@ msgstr "正在立即執行「{name}」"
 
 msgid "Running agents on this profile lose access."
 msgstr "使用此配置檔案執行中的代理程式將失去存取權限。"
+
+msgctxt "Paradev tool"
+msgid "Running automation"
+msgstr "正在執行自動化"
 
 msgid "Running bun test…"
 msgstr "正在執行bun test…"
@@ -17382,6 +17905,10 @@ msgstr "已儲存 {name}，但其設定工作區無法啟動：{reason}"
 msgid "Saved from a workspace"
 msgstr "從工作區儲存"
 
+msgctxt "Paradev tool"
+msgid "Saved page storage"
+msgstr "已儲存至頁面儲存空間"
+
 msgid "Saved to Downloads"
 msgstr "已儲存到「下載」資料夾"
 
@@ -17399,6 +17926,10 @@ msgstr "正在儲存為環境..."
 
 msgid "Saving its work and its chats…"
 msgstr "正在儲存它的工作和聊天…"
+
+msgctxt "Paradev tool"
+msgid "Saving page storage"
+msgstr "正在儲存至頁面儲存空間"
 
 msgid "Saving..."
 msgstr "正在儲存..."
@@ -17429,6 +17960,15 @@ msgstr "安排會議"
 
 msgid "Scheduled and event-triggered agents (cron, GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, webhooks) with ready-made templates."
 msgstr "定時和事件觸發的代理程式（cron、GitHub、Slack、Linear、Sentry、Notion、Microsoft Teams、webhook），並提供現成模板。"
+
+msgid "Scheduled automations"
+msgstr "排程自動化"
+
+msgid "Scheduled tasks and workflows. Create them again as automations"
+msgstr "排程工作和工作流程。請以自動化的形式重新建立"
+
+msgid "Scheduled tasks, webhook tasks, and workflows"
+msgstr "排程工作、Webhook 工作和工作流程"
 
 msgid "Schedules repeat — remove COUNT or UNTIL."
 msgstr "計劃會重複 — 請移除COUNT或UNTIL。"
@@ -17721,6 +18261,9 @@ msgstr "檢視全部資料 →"
 msgid "See Changes"
 msgstr "檢視改動"
 
+msgid "See CI checks and review threads next to the diff, and send comments back to the agent."
+msgstr "在 diff 旁查看 CI 檢查和審查對話串，並把留言傳回給代理程式。"
+
 msgid "See Conductor for current plans and account access"
 msgstr "目前方案與帳號存取資訊請參閱 Conductor"
 
@@ -17932,6 +18475,9 @@ msgstr "選中工作區的操作"
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "在終端中選取文字後立即複製到剪貼簿，並移除結尾空白"
 
+msgid "Selection actions"
+msgstr "選取內容操作"
+
 msgid "Self-hosted"
 msgstr "自行託管"
 
@@ -17998,6 +18544,10 @@ msgstr "正在傳送"
 msgid "Sending a message to {what}"
 msgstr "正在傳送訊息至 {what}"
 
+msgctxt "Paradev tool"
+msgid "Sending to terminal"
+msgstr "正在傳送至終端"
+
 msgid "Sending..."
 msgstr "正在傳送..."
 
@@ -18032,6 +18582,10 @@ msgstr "已再次向 {0} 傳送邀請"
 
 msgid "Sent to agent"
 msgstr "已傳送給代理程式"
+
+msgctxt "Paradev tool"
+msgid "Sent to terminal"
+msgstr "已傳送至終端"
 
 msgid "Sent to the pull request's workspace"
 msgstr "已傳送至拉取請求的工作區"
@@ -18098,6 +18652,10 @@ msgstr "會話"
 msgid "Sessions · top {0} by cost"
 msgstr "會話 · 按費用排名前{0}"
 
+msgctxt "Paradev tool"
+msgid "Set automation prompt"
+msgstr "已設定自動化提示詞"
+
 #. placeholder {0}: color.name
 msgid "Set color to {0}"
 msgstr "將顏色設為{0}"
@@ -18155,6 +18713,10 @@ msgstr "設定你的組織即可開始"
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "把已安裝的外掛改回「可用」後，每個人的副本仍會保留，之後可以自行移除。改為「不可用」會將其移除。"
 
+msgctxt "Paradev tool"
+msgid "Setting automation prompt"
+msgstr "正在設定自動化提示詞"
+
 msgid "Setting saved"
 msgstr "設定已儲存"
 
@@ -18188,6 +18750,12 @@ msgstr "初始化"
 msgid "Setup scripts, once you convert conductor.json"
 msgstr "設定指令碼（轉換 conductor.json 之後）"
 
+msgid "Setup scripts, once you convert orca.yaml"
+msgstr "設定指令碼（轉換 orca.yaml 之後）"
+
+msgid "Setup scripts, once you convert t3.json"
+msgstr "設定指令碼（轉換 t3.json 之後）"
+
 msgid "Setup stopped. The reason is in the output below."
 msgstr "設定已停止。原因請見下方輸出。"
 
@@ -18220,6 +18788,9 @@ msgstr "分享頁面（公開）"
 
 msgid "Share plugins from a GitHub repo. Pin releases with git tags."
 msgstr "從 GitHub 儲存庫分享外掛，用 git 標籤固定版本。"
+
+msgid "Share usage data"
+msgstr "分享使用資料"
 
 msgid "Share via…"
 msgstr "分享方式…"
@@ -18714,6 +19285,9 @@ msgstr "為你的代理程式提供技能和 MCP 工具。提交你自己的外�
 
 msgid "Skills ship with the Paradev plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "技能隨Paradev外掛一起提供，並會在你使用的每個代理程式中自動保持最新。點選一個即可預覽。"
+
+msgid "Skills that teach agents to use Paradev."
+msgstr "教代理使用 Paradev 的技能。"
 
 msgid "Skip"
 msgstr "跳過"
@@ -19226,7 +19800,7 @@ msgstr "正在啟動工作區"
 msgid "Starting…"
 msgstr "正在啟動…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
+#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
 msgid "Starts {0}"
 msgstr "{0}開始"
 
@@ -19487,6 +20061,12 @@ msgstr "持續性 · 30 天內的活躍天數"
 msgid "Switch account"
 msgstr "切換帳號"
 
+msgid "Switch from Orca to {companyName}"
+msgstr "從 Orca 切換到 {companyName}"
+
+msgid "Switch from T3 Code to {companyName}"
+msgstr "從 T3 Code 切換到 {companyName}"
+
 msgid "Switch host"
 msgstr "切換主機"
 
@@ -19641,6 +20221,20 @@ msgstr "系統RAM佔比"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Paradev {0}, other apps {1}, free {2}"
 msgstr "系統RAM：Paradev {0}，其他應用程式{1}，空閒{2}"
+
+msgid "T3 Code details are from its public docs and repository. See the <0>full comparison</0>."
+msgstr "T3 Code 的資訊來自其公開文件和程式碼儲存庫。查看<0>完整比較</0>。"
+
+#. placeholder {0}: BRAND.NAME
+msgid "T3 Code is a trademark of T3 Tools, Inc. {0} is not affiliated with or endorsed by T3 Tools."
+msgstr "T3 Code 是 T3 Tools, Inc. 的商標。{0} 與 T3 Tools 無關聯，也未獲得其認可。"
+
+msgid "T3 Code threads. They stay in T3 Code, which you can keep installed"
+msgstr "T3 Code 對話串。它們保留在 T3 Code 中，你可以繼續保留該應用程式"
+
+#. placeholder {0}: BRAND.NAME
+msgid "T3 Code worktrees are plain Git worktrees. {0} uses them where they are."
+msgstr "T3 Code 的 worktree 就是普通的 Git worktree。{0} 會在原位置直接使用它們。"
 
 msgid "Tab"
 msgstr "分頁"
@@ -20773,6 +21367,9 @@ msgstr "該路徑是一個目錄"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "這會為所有有權存取的人永久移除已儲存的環境。已從此環境執行的工作區仍可使用。"
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "此方案最多允許 {limit} 位成員，而你的組織有 {members} 位成員。請移除成員或選擇 Team。"
+
 msgid "This port is still in use"
 msgstr "此埠仍在使用中"
 
@@ -20932,6 +21529,9 @@ msgstr "這將取消暫存並還原所有已暫存的更改。已暫存的新檔
 
 msgid "This workspace"
 msgstr "此工作區"
+
+msgid "This workspace cannot become an environment yet"
+msgstr "此工作區暫時無法成為環境"
 
 msgid "This workspace has no chat yet. Open the workspace to see its terminals."
 msgstr "此工作區還沒有聊天。開啟工作區可查看其終端機。"
@@ -21182,6 +21782,9 @@ msgstr "模型排行"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "最高等級。沒有更多可以達成的了。"
+
+msgid "top-level only"
+msgstr "僅頂層訊息"
 
 msgid "Top-up amount"
 msgstr "加值數量"
@@ -21578,6 +22181,9 @@ msgstr "未知工作區"
 msgid "Unlimited"
 msgstr "無限"
 
+msgid "Unlimited members"
+msgstr "成員數量不限"
+
 msgid "Unlink project"
 msgstr "取消關聯專案"
 
@@ -21661,6 +22267,10 @@ msgstr "即將執行"
 
 msgid "Up Next"
 msgstr "即將開始"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "最多 {count} 位"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "最多儲存 {MAX_SAVED_VIEWS} 個檢視"
@@ -21769,16 +22379,40 @@ msgstr "已更新 {key}"
 msgid "Updated {updatedRelative}"
 msgstr "更新於{updatedRelative}"
 
+msgctxt "Paradev tool"
+msgid "Updated automation"
+msgstr "已更新自動化"
+
 #. placeholder {0}: previousVersion ?? "?"
 msgid "Updated just now from {0}."
 msgstr "剛剛從 {0} 更新。"
 
+msgctxt "Paradev tool"
+msgid "Updated task"
+msgstr "已更新任務"
+
+msgctxt "Paradev tool"
+msgid "Updated workspace"
+msgstr "已更新工作區"
+
 msgid "Updates"
 msgstr "更新"
+
+msgctxt "Paradev tool"
+msgid "Updating automation"
+msgstr "正在更新自動化"
+
+msgctxt "Paradev tool"
+msgid "Updating task"
+msgstr "正在更新任務"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
 msgstr "正在更新至 {0}"
+
+msgctxt "Paradev tool"
+msgid "Updating workspace"
+msgstr "正在更新工作區"
 
 msgid "Updating…"
 msgstr "正在更新…"
@@ -21788,9 +22422,6 @@ msgstr "升級"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "升級一個相依性，並修好被它弄壞的地方…"
-
-msgid "Upgrade to {planName}"
-msgstr "升級至 {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "升級至 Pro"
@@ -21812,6 +22443,9 @@ msgstr "上傳檔案"
 
 msgid "Upload image…"
 msgstr "上傳圖片…"
+
+msgid "Uploading…"
+msgstr "正在上傳…"
 
 msgid "Uptime"
 msgstr "運作時間"
@@ -22300,9 +22934,6 @@ msgstr "我們不預測2026或2027年實現完全自動駕駛。誠實地講，�
 msgid "We found {hostName}. Turn on Remote Access there to finish."
 msgstr "已找到{hostName}。在那台電腦上開啟遠端存取即可完成。"
 
-msgid "We only collect analytics cookies so we can improve your experience."
-msgstr "我們只收集分析類cookie，用於改進你的使用體驗。"
-
 msgid "We raised an {amount} seed round to help you run an army of coding agents."
 msgstr "我們完成了 {amount} 種子輪募資，幫你調動一支程式代理程式大軍。"
 
@@ -22703,6 +23334,9 @@ msgstr "工作區操作"
 msgid "Workspace activity"
 msgstr "工作區活動"
 
+msgid "Workspace activity actions"
+msgstr "工作區活動操作"
+
 msgid "Workspace agents"
 msgstr "工作區代理程式"
 
@@ -22717,6 +23351,9 @@ msgstr "工作區已建立"
 
 msgid "Workspace details"
 msgstr "工作區詳細資料"
+
+msgid "Workspace details in Orca, like pins, comments and linked issues"
+msgstr "Orca 中的工作區資訊，例如釘選、留言和連結的 issue"
 
 msgid "Workspace ID copied"
 msgstr "已複製工作區ID"
@@ -22871,6 +23508,9 @@ msgstr "是，降低我的角色"
 msgid "Yes, on paid plans."
 msgstr "可以，付費方案支援。"
 
+msgid "Yes, or the current checkout"
+msgstr "是，或目前的 checkout"
+
 msgid "Yes, resumes Claude Code sessions"
 msgstr "支援，可恢復 Claude Code 工作階段"
 
@@ -22882,6 +23522,12 @@ msgstr "可以。應徵最適合的職位，並告訴我們你想做什麼。附
 
 msgid "Yes. Free covers individuals with 1 user, local workspaces, the desktop app, and the CLI. No credit card required."
 msgstr "有。免費版面向個人，包含1個使用者、本地工作區、桌面應用程式和CLI。無需信用卡。"
+
+msgid "Yes. Imported worktrees stay where they are, so both apps can open them. Do not delete an imported workspace in Orca, because that removes its folder."
+msgstr "可以。匯入的 worktree 留在原位置，所以兩個應用程式都能開啟它們。請不要在 Orca 中刪除已匯入的工作區，因為這會刪除它的資料夾。"
+
+msgid "Yes. Imported worktrees stay where they are, so both apps can open them. Keep worktree cleanup off in T3 Code so it does not remove them."
+msgstr "可以。匯入的 worktree 留在原位置，所以兩個應用程式都能開啟它們。請保持 T3 Code 的 worktree 清理功能關閉，以免它將其刪除。"
 
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "可以。在包含雲端工作區的方案中，擁有者可以在設定的帳單中以每 GB 小時 {packPrice} 的價格購買任意數量的額外 GB 小時。購買的 GB 小時在每月額度池之後使用，永不過期，餘量不足時自動加值可以繼續購買。"
@@ -22934,9 +23580,6 @@ msgstr "你沒有執行此操作的權限。"
 msgid "You are offline"
 msgstr "你已離線"
 
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "你目前使用的是<0>{currentPlanLabel}方案</0>。如有任何疑問，或希望就方案獲得進一步支援，請<1>聯絡我們<2/></1>。"
-
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "你目前以 {email} 登入。此帳號不是此連結所屬組織的成員。"
 
@@ -22988,6 +23631,9 @@ msgstr "你是唯一的擁有者，無法退出組織"
 
 msgid "You control the access"
 msgstr "存取權限由你掌控"
+
+msgid "You decide on cookies and ad measurement; anonymous usage statistics without cookies continue either way."
+msgstr "Cookie 與廣告成效衡量由您決定；不使用 Cookie 的匿名使用統計無論如何都會繼續。"
 
 msgid "You declined the {plugin} authorization request."
 msgstr "你拒絕了 {plugin} 的授權請求。"
@@ -23176,6 +23822,9 @@ msgstr "你的組織為你安裝了 {plugin}，因此無法解除安裝。你可
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "你的組織為你安裝了此外掛。你可以停用它，但不能移除。"
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "你的組織即將切換到最多允許 {limit} 位成員的方案。保留目前的方案即可新增更多成員。"
+
 msgid "Your organization reached its environment limit."
 msgstr "您的組織已達到環境數量上限。"
 
@@ -23193,6 +23842,9 @@ msgstr "此瀏覽器中的 Paradev 工作階段已過期。請重新登入以繼
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "此瀏覽器中的 Paradev 工作階段已過期。請重新登入以繼續。"
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "你的方案最多允許 {limit} 位成員。升級到 Team 以新增更多成員。"
 
 msgid "Your plan does not include cloud environments."
 msgstr "你的方案不包含雲端環境。"
