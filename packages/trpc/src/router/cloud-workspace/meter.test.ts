@@ -59,6 +59,7 @@ type UsageEvent = {
 };
 let usageEvents: UsageEvent[] | null;
 let reservations: Map<string, UsageEvent>;
+let wheres: SQL[];
 
 function chain(rows: () => unknown[], onFrom?: (table: unknown) => void) {
 	const link = {
@@ -71,11 +72,13 @@ function chain(rows: () => unknown[], onFrom?: (table: unknown) => void) {
 			return link;
 		},
 		leftJoin: () => link,
-		where: () =>
-			Object.assign(Promise.resolve().then(rows), {
+		where: (where: SQL) => {
+			wheres.push(where);
+			return Object.assign(Promise.resolve().then(rows), {
 				returning: async () => rows(),
 				limit: async () => rows(),
-			}),
+			});
+		},
 	};
 	return link;
 }
@@ -299,9 +302,17 @@ beforeEach(() => {
 	listed = [];
 	usageEvents = null;
 	reservations = new Map();
+	wheres = [];
 });
 
 describe("attachBootSession", () => {
+	test("a closed boot never takes a session", async () => {
+		await attachBootSession({ bootId: "boot_1", providerSandboxId: "ws-box" });
+		expect(dialect.sqlToQuery(wheres[0] as SQL).sql).toContain(
+			'"cloud_workspace_boots"."stopped_at" is null',
+		);
+	});
+
 	test("a boot another caller already attached to this session stays open", async () => {
 		updateMatches = false;
 		await attachBootSession({ bootId: "boot_1", providerSandboxId: "ws-box" });
