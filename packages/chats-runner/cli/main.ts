@@ -79,10 +79,24 @@ function taskFields(args: string[]) {
 	};
 }
 
-/** The words before the first flag. */
+const VALUE_FLAGS = new Set([
+	"--title",
+	"--description",
+	"--status",
+	"--assignee",
+	"--due",
+	"--repeat",
+]);
+
+/** The words that are neither a flag nor a flag's value, wherever the flags are. */
 const leading = (args: string[]) => {
-	const end = args.findIndex((arg) => arg.startsWith("--"));
-	return (end < 0 ? args : args.slice(0, end)).join(" ").trim();
+	const words: string[] = [];
+	for (let i = 0; i < args.length; i++) {
+		const arg = args[i] ?? "";
+		if (VALUE_FLAGS.has(arg)) i++;
+		else if (!arg.startsWith("--")) words.push(arg);
+	}
+	return words.join(" ").trim();
 };
 
 async function taskCommand([action, ...args]: string[]) {
@@ -273,11 +287,36 @@ try {
 		await taskCommand(rest);
 	} else if (command === "members") {
 		const { people, devs } = (await call("/cli/members")) as {
-			people: { name: string; role: string }[];
-			devs: { name: string; kind: string }[];
+			people: { id: string; name: string; role: string }[];
+			devs: {
+				id: string;
+				name: string;
+				kind: string;
+				ownerUserId: string | null;
+				paradevAccess?: boolean;
+				plugins?: string[] | null;
+			}[];
 		};
-		for (const person of people) console.log(`${person.name} (${person.role})`);
-		for (const dev of devs) console.log(`${dev.name} (${dev.kind} Dev)`);
+		console.log("People:");
+		for (const person of people) {
+			console.log(`- ${person.name} (${person.role}) <@user:${person.id}>`);
+		}
+		console.log("Devs:");
+		for (const dev of devs) {
+			const owner = people.find((person) => person.id === dev.ownerUserId);
+			const whose = dev.ownerUserId
+				? `${owner?.name ?? "a member"}'s ${dev.kind} Dev`
+				: dev.kind === "group"
+					? "this group's own Dev"
+					: "added to this group from the directory";
+			const can = [
+				...(dev.paradevAccess ? ["can act in Paradev"] : []),
+				...(dev.plugins?.length ? [`apps: ${dev.plugins.join(", ")}`] : []),
+			];
+			console.log(
+				`- ${dev.name}: ${[whose, ...can].join("; ")} <@dev:${dev.id}>`,
+			);
+		}
 	} else if (command) {
 		console.error(
 			`\`dev ${[command, ...rest].join(" ")}\` is not available in Paradev yet.\n${USAGE}`,

@@ -102,6 +102,7 @@ beforeEach(() => {
 		boxKeys: () => keys,
 		boxApiUrl: "http://api.test",
 		fauxModel: true,
+		greets: false,
 		idleTimeoutMs: 60_000,
 	};
 	setChatsTurnRuntime(deps);

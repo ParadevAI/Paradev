@@ -131,6 +131,7 @@ beforeEach(() => {
 		boxKeys: () => keys,
 		boxApiUrl: "http://api.test",
 		fauxModel: true,
+		greets: false,
 		idleTimeoutMs: 60_000,
 	};
 	setChatsTurnRuntime(deps);
@@ -301,4 +302,27 @@ test("a turn that fails leaves a note saying why", async () => {
 	]);
 	const after = await owner.chats.bootstrap({ organizationId: ORG });
 	expect(after.devs.find((d) => d.id === dev.id)?.status).toBe("idle");
+});
+
+test("a new Dev opens its 1:1 by asking what it is for", async () => {
+	deps.greets = true;
+	try {
+		const { group } = await owner.chats.createDev({
+			organizationId: ORG,
+			name: "Scribe",
+			color: COLOR,
+			description: "Keeps the minutes",
+		});
+		const turn = await startedTurn(1);
+		expect(turn.text).toContain("just made you");
+		expect(turn.text).toContain("Scribe: Keeps the minutes");
+		expect(turn.ownerOneToOne).toBe(true);
+		await reply(turn, "Hi! What should I keep minutes of?");
+		await runs.idle();
+		expect(await thread(group.id)).toEqual([
+			"dev: Hi! What should I keep minutes of?",
+		]);
+	} finally {
+		deps.greets = false;
+	}
 });

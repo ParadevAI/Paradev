@@ -86,6 +86,8 @@ export interface TurnDeps {
 	}) => Promise<string | null>;
 	/** No model key: boxes run the scripted model, so the loop still works end to end. */
 	fauxModel: boolean;
+	/** New Devs and new groups' Devs open their chats with a hello. */
+	greets: boolean;
 	idleTimeoutMs: number;
 	now?: () => Date;
 }
@@ -748,6 +750,59 @@ export async function enqueueInstalledTurn(
 	const said = input.groupTitle
 		? `${input.byName} just added you to this group from the Dev directory, and this is your first message here. Your instructions are in your AGENTS.md: follow them. Say hello to everyone as ${input.devName} in a line or two: what you'll do for the group, and how to ask you (mention you, like "@${input.devName} ${input.example ?? "help"}"). Warm and short.`
 		: `${input.byName} just got you from the Dev directory, and this is your first message to them. Your instructions are in your AGENTS.md: follow them. Say hello as ${input.devName} in a line or two: what you'll do for them, and one thing to try (like "${input.example ?? "ask me anything"}"). Warm and short, not a list of features.`;
+	const [turn] = await db
+		.insert(chatsTurns)
+		.values({
+			agentId: input.agentId,
+			groupId: input.groupId,
+			userId: input.userId,
+			prompt: `${header}\n\n${said}`,
+		})
+		.returning({ id: chatsTurns.id });
+	if (!turn) throw new Error("The first turn was not stored");
+	await deps.turnRuns.start(turn.id);
+	return turn.id;
+}
+
+/**
+ * A new Dev's or a new group's first turn: the Dev opens the chat. In a 1:1
+ * it asks what its owner wants it for, and their answer is what it keeps as
+ * its instructions. `groupTitle` is set for a new group's own Dev.
+ */
+export async function enqueueHelloTurn(
+	deps: TurnDeps,
+	input: {
+		agentId: string;
+		groupId: string;
+		userId: string;
+		byName: string;
+		devName: string;
+		description: string;
+		groupTitle: string | null;
+	},
+): Promise<string> {
+	const time: [string, string] = ["Time", formatTime(nowOf(deps))];
+	const header = `${
+		input.groupTitle
+			? turnHeader("New group", [
+					["Chat", `the group "${input.groupTitle}"`],
+					["Made by", input.byName],
+					time,
+				])
+			: turnHeader("New Dev", [
+					["Chat", `your 1:1 with ${input.byName}`],
+					[
+						"You are",
+						input.description
+							? `${input.devName}: ${input.description}`
+							: input.devName,
+					],
+					time,
+				])
+	}\n${REPLY_HINT}`;
+	const said = input.groupTitle
+		? `${input.byName} just made this group, and you're its own Dev: this is its first message, yours. Say hello to the group as yourself: in a line or two, who you are, what you'll do for a group like this (read it from "${input.groupTitle}"), and how to ask you (mention you, like "@${input.devName} …"). People may still be joining. Warm and short, not a list of features; no question yet.`
+		: `${input.byName} just made you, and this is the chat's first message: yours. Say hello as yourself: greet ${input.byName} by name, say in a line who you are and how you'll help, then ask one question about what they'd like first. Two or three short sentences, not a list of what you can do. Use the \`question\` tool only if offering a few choices really helps; otherwise just reply. When they answer, keep what they want in your AGENTS.md and confirm briefly.`;
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({

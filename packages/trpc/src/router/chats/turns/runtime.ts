@@ -76,6 +76,7 @@ function scriptedRuntime(): TurnDeps {
 		boxKeys: processBoxKeys,
 		boxApiUrl: "",
 		fauxModel: true,
+		greets: true,
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
 	};
 	return deps;
@@ -106,6 +107,7 @@ function dockerRuntime(): TurnDeps {
 		speakUp: env.VERCEL_AI_GATEWAY_KEY
 			? gatewaySpeakUp(env.VERCEL_AI_GATEWAY_KEY)
 			: undefined,
+		greets: true,
 		idleTimeoutMs: IDLE_TIMEOUT_MS,
 	};
 	return deps;

@@ -94,7 +94,7 @@ import {
 	watchTicket,
 } from "./turns";
 import { destroyDevs, devsAtWorkIn, releaseChat } from "./turns/cleanup";
-import { enqueueInstalledTurn } from "./turns/engine";
+import { enqueueHelloTurn, enqueueInstalledTurn } from "./turns/engine";
 import { answerQuestion, answerSchema, QuestionError } from "./turns/questions";
 import {
 	agentView,
@@ -243,6 +243,35 @@ async function editableAgent(userId: string, agentId: string) {
 		.limit(1);
 	if (shared) throw forbidden("Only its owner can change this Dev");
 	throw notFound("Dev not found");
+}
+
+/** A new Dev opens its chat. Where no turns run, or the turn cannot start, the chat simply starts silent. */
+async function sayHello(input: {
+	userId: string;
+	agent: { id: string; name: string; description: string };
+	groupId: string;
+	groupTitle: string | null;
+}) {
+	const runtime = chatsTurnRuntime();
+	if (!runtime?.greets) return;
+	try {
+		const [person] = await db
+			.select()
+			.from(users)
+			.where(eq(users.id, input.userId));
+		if (!person) return;
+		await enqueueHelloTurn(runtime, {
+			agentId: input.agent.id,
+			groupId: input.groupId,
+			userId: input.userId,
+			byName: toUser(person).displayName,
+			devName: input.agent.name,
+			description: input.agent.description,
+			groupTitle: input.groupTitle,
+		});
+	} catch (error) {
+		console.error("[chats] a new Dev's first turn didn't start:", error);
+	}
 }
 
 async function groupIdsOf(userId: string, organizationId: string) {
@@ -1242,6 +1271,12 @@ export const chatsRouter = {
 				return { groupId: group.id, agent, link };
 			});
 			publishChats(chatsUserChannel(userId), { type: "groups.changed" });
+			await sayHello({
+				userId,
+				agent: created.agent,
+				groupId: created.groupId,
+				groupTitle: input.title,
+			});
 			return {
 				group: await loadGroup(created.groupId),
 				dev: agentView(created.agent, { owner: false }),
@@ -1572,6 +1607,12 @@ export const chatsRouter = {
 				});
 			}
 			publishChats(chatsUserChannel(userId), { type: "groups.changed" });
+			await sayHello({
+				userId,
+				agent: created.agent,
+				groupId: created.groupId,
+				groupTitle: null,
+			});
 			return {
 				dev: agentView(created.agent, { owner: true }),
 				group: await loadGroup(created.groupId),
@@ -1613,6 +1654,12 @@ export const chatsRouter = {
 				return { agent, ...direct };
 			});
 			publishChats(chatsUserChannel(userId), { type: "groups.changed" });
+			await sayHello({
+				userId,
+				agent: created.agent,
+				groupId: created.groupId,
+				groupTitle: null,
+			});
 			return {
 				dev: agentView(created.agent, { owner: true }),
 				group: await loadGroup(created.groupId),
