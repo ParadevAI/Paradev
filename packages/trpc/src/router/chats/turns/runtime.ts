@@ -5,6 +5,7 @@ import { env } from "../../../env";
 import { rearmTasks } from "../tasks/chat-tasks";
 import { CHATS_BOX_API_PATH } from "./box-path";
 import { type BoxKeys, generateBoxKeys, loadBoxKeys } from "./box-tokens";
+import { recoverAfterRestart } from "./cleanup";
 import { dockerBoxes } from "./docker-boxes";
 import { postDevMessage, settleTurn, type TurnDeps } from "./engine";
 import { httpRunner } from "./http-runner";
@@ -126,6 +127,11 @@ export function chatsTurnRuntime(): TurnDeps | null {
 				: process.env.CHATS_BOX_DRIVER === "docker"
 					? dockerRuntime()
 					: scriptedRuntime();
+		if (state.runtime) {
+			void recoverAfterRestart(state.runtime).catch((error: unknown) =>
+				console.error("[chats] turns were not recovered:", error),
+			);
+		}
 	}
 	return state.runtime;
 }

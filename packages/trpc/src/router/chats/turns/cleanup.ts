@@ -1,6 +1,8 @@
 import { db } from "@superset/db/client";
 import { chatsAgents, chatsTurns } from "@superset/db/schema";
+import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import { and, eq, inArray } from "drizzle-orm";
+import { publishChats } from "../publish";
 import type { TurnDeps } from "./engine";
 
 /**
@@ -72,4 +74,51 @@ export async function releaseChat(
 				.catch(logged(`chat ${groupId} not removed from Dev ${agentId}`));
 		}),
 	);
+}
+
+/**
+ * Once per process, where turns run inside it: a restart loses the runs, so
+ * every open turn ends saying why, and each Dev left waking or working takes
+ * the state of its box (still up: idle, with its idle stop; gone: stopped).
+ */
+export async function recoverAfterRestart(deps: TurnDeps): Promise<number> {
+	const lost = await db
+		.update(chatsTurns)
+		.set({
+			status: "ended",
+			error: "the server restarted",
+			endedAt: new Date(),
+		})
+		.where(inArray(chatsTurns.status, ["queued", "running"]))
+		.returning({
+			id: chatsTurns.id,
+			agentId: chatsTurns.agentId,
+			groupId: chatsTurns.groupId,
+		});
+	for (const turn of lost) {
+		publishChats(chatsGroupChannel(turn.groupId), {
+			type: "turn.ended",
+			devId: turn.agentId,
+			groupId: turn.groupId,
+			turnId: turn.id,
+			error: "the server restarted",
+		});
+	}
+	const stuck = await db
+		.select({ id: chatsAgents.id })
+		.from(chatsAgents)
+		.where(inArray(chatsAgents.status, ["waking", "running"]));
+	for (const { id } of stuck) {
+		const box = await deps.boxes.status(id).catch(() => null);
+		await db
+			.update(chatsAgents)
+			.set(
+				box
+					? { status: "idle", boxId: box.id, lastActiveAt: new Date() }
+					: { status: "stopped", boxId: null },
+			)
+			.where(eq(chatsAgents.id, id));
+		if (box) await deps.turnRuns.idleStop(id);
+	}
+	return lost.length + stuck.length;
 }

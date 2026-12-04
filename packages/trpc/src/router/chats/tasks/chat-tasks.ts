@@ -793,8 +793,14 @@ export async function commentOnChatTask(
 }
 
 export async function chatTaskDetail(actor: TaskActor, taskId: string) {
-	const { found } = await actingOn(actor, taskId);
-	return { task: taskView(found), activity: await taskNotes(taskId) };
+	// The notes are read beside the task, and handed over only once the actor is known to be in its chat.
+	const [found, activity] = await Promise.all([
+		findChatTask(taskId),
+		taskNotes(taskId),
+	]);
+	if (!found) throw new TaskError(404, "not_found", "Task not found");
+	assertActorIn(actor, await loadChat(found.chat.groupId));
+	return { task: taskView(found), activity };
 }
 
 /** Deletes the task and the messages that only carried its card. */

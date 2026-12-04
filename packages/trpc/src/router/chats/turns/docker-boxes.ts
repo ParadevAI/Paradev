@@ -267,6 +267,8 @@ export function dockerBoxes(opts: {
 				await new Promise((resolve) => setTimeout(resolve, POLL_MS));
 			}
 			const logs = await docker(["logs", "--tail", "20", container(agentId)]);
+			// Left up, the next turn would find it "running" and be refused by it.
+			await stop(agentId);
 			throw new Error(
 				`the box did not become healthy: ${logs.stdout} ${logs.stderr}`,
 			);
