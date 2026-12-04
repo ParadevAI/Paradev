@@ -160,7 +160,7 @@ export const useWorkspaceCreateDefaultsStore =
 				}),
 				{
 					name: "v2-workspace-create-defaults",
-					version: 4,
+					version: 5,
 					migrate: (state, fromVersion) => {
 						let next = state as Record<string, unknown>;
 						if (fromVersion < 2 && next && typeof next === "object") {
@@ -205,6 +205,10 @@ export const useWorkspaceCreateDefaultsStore =
 									}),
 								),
 							};
+						}
+						if (fromVersion < 5 && next && typeof next === "object") {
+							const { cloudSignInDeclined: _omit, ...rest } = next;
+							next = rest;
 						}
 						return next as unknown as WorkspaceCreateDefaultsState;
 					},

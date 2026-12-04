@@ -1,15 +1,15 @@
+import "./stubElectronTrpc";
 import { I18nProvider } from "@lingui/react";
 import type { Preview } from "@storybook/react-vite";
 import { i18n, initI18n } from "@superset/i18n";
 import { TooltipProvider } from "@superset/ui/tooltip";
+import {
+	type CloudTrpcMocks,
+	MockCloudTrpcProvider,
+} from "./MockCloudTrpcProvider";
 import "./storybook.css";
 
 initI18n("en");
-
-// Stories have no Electron preload; calls to the main process never answer.
-Object.assign(globalThis, {
-	electronTRPC: { sendMessage: () => {}, onMessage: () => {} },
-});
 
 const preview: Preview = {
 	globalTypes: {
@@ -29,13 +29,22 @@ const preview: Preview = {
 	decorators: [
 		(Story, context) => {
 			const isDark = context.globals.theme !== "light";
+			const cloudTrpcMocks = context.parameters.cloudTrpcMocks as
+				| CloudTrpcMocks
+				| undefined;
 			document.documentElement.classList.toggle("dark", isDark);
 			document.documentElement.classList.toggle("light", !isDark);
 			return (
 				<I18nProvider i18n={i18n}>
 					<TooltipProvider>
 						<div className="min-h-screen bg-background p-6 text-foreground">
-							<Story />
+							{cloudTrpcMocks ? (
+								<MockCloudTrpcProvider mocks={cloudTrpcMocks}>
+									<Story />
+								</MockCloudTrpcProvider>
+							) : (
+								<Story />
+							)}
 						</div>
 					</TooltipProvider>
 				</I18nProvider>

@@ -6,6 +6,7 @@ import { Badge } from "../../../ui/badge";
 import type { ProFeature } from "../../constants";
 import { PRO_FEATURES } from "../../constants";
 import { AutomationsDemo } from "./components/AutomationsDemo";
+import { CloudWorkspacesDemo } from "./components/CloudWorkspacesDemo";
 import { DitheredBackground } from "./components/DitheredBackground";
 import { MobileAppDemo } from "./components/MobileAppDemo";
 import { RemoteAccessDemo } from "./components/RemoteAccessDemo";
@@ -15,6 +16,7 @@ import { TeamCollaborationDemo } from "./components/TeamCollaborationDemo";
 
 const DEMO_COMPONENTS: Record<string, ComponentType> = {
 	automations: AutomationsDemo,
+	"cloud-workspaces": CloudWorkspacesDemo,
 	"team-collaboration": TeamCollaborationDemo,
 	tasks: TasksDemo,
 	"slack-integration": SlackIntegrationDemo,
@@ -61,7 +63,11 @@ export function FeaturePreview({ selectedFeature }: FeaturePreviewProps) {
 						{i18n._(selectedFeature.title)}
 					</span>
 					<Badge variant="default">
-						<Trans>PRO</Trans>
+						{selectedFeature.plan === "team" ? (
+							<Trans>TEAM</Trans>
+						) : (
+							<Trans>PRO</Trans>
+						)}
 					</Badge>
 					{selectedFeature.comingSoon && (
 						<Badge variant="secondary" className="text-[10px]">

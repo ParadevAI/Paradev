@@ -26,6 +26,7 @@ import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuGitPullRequest } from "react-icons/lu";
 import { GitHubStarPill } from "renderer/components/GitHubStarPill";
+import { GATED_FEATURES, paywall } from "renderer/components/Paywall";
 import { env } from "renderer/env.renderer";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { useHostServiceInfo } from "renderer/hooks/host-service/useHostServiceInfo";
@@ -92,10 +93,12 @@ import {
 	MODEL_STORAGE_KEY,
 	type WorkspaceCreateAgent,
 } from "../DashboardNewWorkspaceForm/PromptGroup/types";
+import { CloudOnboardingModal } from "./components/CloudOnboardingModal";
 import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
 import { SupersetIcon } from "./components/SupersetIcon";
 import { useBaseBranchReset } from "./hooks/useBaseBranchReset";
+import { useCloudOnboardingGate } from "./hooks/useCloudOnboardingGate";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
 import { useCreateProjectEnvironment } from "./hooks/useCreateProjectEnvironment";
 import { useGitHubRepositoryProjects } from "./hooks/useGitHubRepositoryProjects";
@@ -390,6 +393,24 @@ export function NewWorkspaceScreen({
 		],
 	);
 	const resolvedEnvironment = cloudSelection.environment ?? undefined;
+	const cloudNotOnPlan = environmentsQuery.error?.data?.code === "FORBIDDEN";
+	const onboarding = useCloudOnboardingGate({
+		enabled:
+			isCloudHost &&
+			cloudEnabled !== false &&
+			!cloudNotOnPlan &&
+			!!activeOrganizationId,
+		organizationId: activeOrganizationId,
+		hasStartableEnvironment: environmentsQuery.isError
+			? false
+			: environmentsQuery.data
+				? startableCloudEnvironments(environmentsQuery.data).length > 0
+				: undefined,
+	});
+	// Set when onboarding finishes; the send waits for an environment made there to list.
+	const [sendAfterOnboarding, setSendAfterOnboarding] = useState<{
+		environmentId: string | null;
+	} | null>(null);
 	const isCloudTargetLoading =
 		environmentsQuery.isLoading || github.isLoading || !areProjectsReady;
 	const [isCreatingEnvironment, setIsCreatingEnvironment] = useState(false);
@@ -613,6 +634,7 @@ export function NewWorkspaceScreen({
 		projectId: isCloudHost ? undefined : (projectId ?? undefined),
 		storageKey: MODEL_STORAGE_KEY,
 	});
+
 	const effortSupport = selectedPresetId
 		? getAgentEffortSupport(selectedPresetId)
 		: undefined;
@@ -824,11 +846,6 @@ export function NewWorkspaceScreen({
 		// A cloud workspace is provisioned by the API from its environment: no
 		// host readiness to wait on, and the project only narrows the list.
 		if (isCloudHost) {
-			if (cloudEnabled === false)
-				return t({
-					message:
-						"Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one.",
-				});
 			if (isCloudTargetLoading) return t({ message: "Loading environments…" });
 			if (environmentsQuery.isError)
 				return t({ message: "Could not load environments" });
@@ -855,7 +872,6 @@ export function NewWorkspaceScreen({
 		return null;
 	}, [
 		isCloudHost,
-		cloudEnabled,
 		isProjectPending,
 		selectedProject,
 		isSession,
@@ -983,6 +999,18 @@ export function NewWorkspaceScreen({
 			handleGoToSetup();
 			return;
 		}
+		if (isCloudHost) {
+			if (cloudEnabled === false || cloudNotOnPlan) {
+				paywall(GATED_FEATURES.CLOUD_WORKSPACES);
+				return;
+			}
+			const next = onboarding.check();
+			if (next === "wait") {
+				toast(t({ message: "Checking your cloud setup…" }));
+				return;
+			}
+			if (next === "stop") return;
+		}
 		if (submitBlocker) {
 			if (hostId === machineId && !activeHostUrl) {
 				showHostServiceUnavailableToast(hostService, {
@@ -1003,6 +1031,10 @@ export function NewWorkspaceScreen({
 		void createWorkspace();
 	}, [
 		activeHostUrl,
+		isCloudHost,
+		cloudEnabled,
+		cloudNotOnPlan,
+		onboarding.check,
 		createWorkspace,
 		isStarting,
 		setupPlan,
@@ -1013,7 +1045,47 @@ export function NewWorkspaceScreen({
 		machineId,
 		needsSetup,
 		submitBlocker,
+		t,
 	]);
+
+	useEffect(() => {
+		if (!sendAfterOnboarding || isCloudTargetLoading) return;
+		const { environmentId } = sendAfterOnboarding;
+		if (
+			environmentId &&
+			!environmentsQuery.data?.some(
+				(environment) => environment.id === environmentId,
+			)
+		) {
+			return;
+		}
+		setSendAfterOnboarding(null);
+		handleSubmit();
+	}, [
+		sendAfterOnboarding,
+		environmentsQuery.data,
+		isCloudTargetLoading,
+		handleSubmit,
+	]);
+
+	const onboardingModal =
+		onboarding.steps && activeOrganizationId ? (
+			<CloudOnboardingModal
+				onCancel={onboarding.cancel}
+				onFinished={(environmentId) => {
+					if (environmentId) setCloudChoice(cloudChoiceKey, { environmentId });
+					onboarding.finish();
+					setSendAfterOnboarding({ environmentId });
+				}}
+				organizationId={activeOrganizationId}
+				project={
+					isSession || !projectId
+						? null
+						: { id: projectId, repositoryFullName: projectRepositoryFullName }
+				}
+				steps={onboarding.steps}
+			/>
+		) : null;
 
 	useEffect(() => {
 		if (!isOpen) return;
@@ -1221,6 +1293,7 @@ export function NewWorkspaceScreen({
 				data-theme-surface="new-workspace"
 				className="absolute inset-0 z-40 flex flex-col overflow-y-auto bg-background"
 			>
+				{onboardingModal}
 				{isParadevShell ? (
 					<div className="absolute top-2 right-2 z-10 flex items-center gap-0.5">
 						{headerActions}
@@ -1327,6 +1400,7 @@ export function NewWorkspaceScreen({
 			data-theme-surface="new-workspace"
 			className="absolute inset-0 z-40 flex flex-col items-center overflow-y-auto bg-background"
 		>
+			{onboardingModal}
 			<PageHeader
 				className="sticky top-0 z-10 w-full bg-background"
 				end={<div className="flex items-center gap-0.5">{headerActions}</div>}

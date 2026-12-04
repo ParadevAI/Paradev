@@ -11,10 +11,11 @@ import {
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { createCommandSession } from "./utils/createCommandSession";
 import { installCommandTerminalLinks } from "./utils/installCommandTerminalLinks";
+import { readTerminalScreen } from "./utils/readTerminalScreen";
 
 interface CommandTerminalProps {
 	command: string;
-	onExit: (exitCode: number | null) => void;
+	onExit: (exitCode: number | null, screen: string) => void;
 	onOutput?: (data: string) => void;
 	/** Receives a writer for sending input to the pty (queued until it exists). */
 	onWriterReady?: (write: (data: string) => void) => void;
@@ -75,7 +76,10 @@ export function CommandTerminal({
 				runtime.terminal.write(data);
 				latest.current.onOutput?.(data);
 			},
-			onExit: (code) => latest.current.onExit(code),
+			onExit: (code) =>
+				runtime.terminal.write("", () =>
+					latest.current.onExit(code, readTerminalScreen(runtime.terminal)),
+				),
 			onError: (error) => toast.error(errorMessage(error)),
 		});
 		const input = runtime.terminal.onData(session.write);

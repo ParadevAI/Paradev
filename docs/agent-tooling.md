@@ -74,6 +74,15 @@ re-read those at every launch (`buildDefaultAccountResolver` in agent-setup), so
 existing terminals the next time the agent starts; a value the user exported by hand always wins.
 Paradev never touches the credential stores; the provider CLIs own every login end to end.
 
+Accounts in Paradev's router come first. They are stored once per person in the router
+(`AGENT_ROUTER_URL`), not on a machine, and host-service's `agentRouter` procedures manage them.
+When the person has a working router account for an agent, host-service writes the router URL to
+`$SUPERSET_HOME_DIR/state/agent-router-<agent>` and the wrapper sends that agent's calls to the
+router, which tries the person's accounts in order. The local profiles below are the fallback when
+there is no router account. Set `SUPERSET_AGENT_ROUTER_OFF=1` to skip the router for one launch,
+or export your own `ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`, which always wins. Claude Code shows
+a notice that claude.ai connectors are off while it uses an API key helper.
+
 Because those CLIs read *everything* from their active config dir, a second dir would otherwise
 mean a second, empty setup. `packages/agent-setup/src/provider-profiles.ts` provisions each
 non-default profile from the default account (`~/.claude`, `~/.codex`):

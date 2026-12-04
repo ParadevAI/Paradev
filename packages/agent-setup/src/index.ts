@@ -75,7 +75,10 @@ export {
 
 export { getCommandShellArgs, getShellArgs, getShellEnv };
 
-export { getWrapperPath } from "./agent-wrappers-common";
+export {
+	CLAUDE_OAUTH_TOKEN_FILE,
+	getWrapperPath,
+} from "./agent-wrappers-common";
 export {
 	getAgentSetupTemplatesDir,
 	getBundledMarketplaceDir,

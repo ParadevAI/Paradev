@@ -28,6 +28,7 @@ import { homedir, platform, userInfo } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { resolveAmbientCodexHome } from "@superset/agent-setup";
+import { readClaudeTokenProfile } from "./claude-token-profile";
 
 const execFileAsync = promisify(execFile);
 
@@ -58,6 +59,7 @@ export interface ClaudeProfile {
 	credentialsPath: string;
 	/** Keychain service names to probe when the file has no token. */
 	keychainServices: string[];
+	token: { label: string | null } | null;
 }
 
 export interface CodexHome {
@@ -171,11 +173,12 @@ export async function discoverClaudeProfiles(
 	for (const candidate of candidates ?? (await candidateDirectories())) {
 		if (Date.now() - started > SCAN_TIME_BUDGET_MS) break;
 		if (excluded.has(candidate)) continue;
-		const [identity, apiFingerprint] = await Promise.all([
+		const [identity, apiFingerprint, token] = await Promise.all([
 			readClaudeIdentity(candidate),
 			readApiBillingFingerprint(candidate, "claude"),
+			readClaudeTokenProfile(candidate),
 		]);
-		if (!identity && !apiFingerprint) continue;
+		if (!identity && !apiFingerprint && !token) continue;
 		profiles.push({
 			configDir: candidate,
 			sourceLabel: tildeLabel(candidate),
@@ -184,6 +187,7 @@ export async function discoverClaudeProfiles(
 			loginFingerprint: apiFingerprint,
 			credentialsPath: join(candidate, ".credentials.json"),
 			keychainServices: keychainServicesForConfigDir(candidate),
+			token,
 		});
 	}
 	return profiles;

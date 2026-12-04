@@ -14,7 +14,12 @@ export const userSettingsRouter = {
 	),
 
 	update: personProcedure
-		.input(z.object({ experimentalChat: z.boolean().optional() }))
+		.input(
+			z.object({
+				experimentalChat: z.boolean().optional(),
+				cloudOnboarded: z.boolean().optional(),
+			}),
+		)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
 			const set = Object.fromEntries(

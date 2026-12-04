@@ -84,6 +84,8 @@ export interface UsageAccount {
 	quotaIdentity?: string | null;
 	/** Where the credential was found, for display ("~/.claude", "keychain"). */
 	sourceLabel: string;
+	credentialSource?: "login" | "token";
+	label?: string | null;
 	email: string | null;
 	plan: string | null;
 	status: UsageAccountStatus;

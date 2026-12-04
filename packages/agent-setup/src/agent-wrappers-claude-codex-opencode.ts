@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
+import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
 import {
+	buildClaudeRouterBlock,
+	buildClaudeTokenLoader,
 	buildDefaultAccountResolver,
 	buildWrapperScript,
 	createWrapper,
@@ -23,6 +26,7 @@ import {
 } from "./managed-json-hooks";
 import { getNotifyScriptPath } from "./notify-hook";
 import {
+	getBinDir,
 	getOpenCodeConfigDir,
 	getOpenCodePluginDir,
 	getOpenCodeTuiPluginDir,
@@ -321,14 +325,21 @@ export function getOpenCodeTuiPluginContent(notifyPath: string): string {
  * in ~/.claude/settings.json (createClaudeSettingsJson).
  */
 export function createClaudeWrapper(): void {
-	const script = buildWrapperScript("claude", `exec "$REAL_BIN" "$@"`, {
-		agentId: "claude",
-		beforeLaunch: buildDefaultAccountResolver(
-			"CLAUDE_CONFIG_DIR",
-			"default-claude-config-dir",
-			"SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR",
-		),
-	});
+	const script = buildWrapperScript(
+		"claude",
+		`exec "$REAL_BIN" "\${_superset_claude_args[@]}" "$@"`,
+		{
+			agentId: "claude",
+			beforeLaunch: `${buildDefaultAccountResolver(
+				"CLAUDE_CONFIG_DIR",
+				"default-claude-config-dir",
+				"SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR",
+			)}${buildClaudeTokenLoader()}${buildClaudeRouterBlock(
+				supersetBinPath(),
+				SANDBOX_CREDENTIAL_PLACEHOLDER,
+			)}`,
+		},
+	);
 	createWrapper("claude", script);
 }
 
@@ -356,12 +367,19 @@ export function createCodexWrapper(): void {
 /**
  * Builds the Codex wrapper exec block from the shell template.
  */
+function supersetBinPath(): string {
+	return path.join(getBinDir(), "superset");
+}
+
 export function buildCodexWrapperExecLine(notifyPath: string): string {
 	const template = fs.readFileSync(
 		getTemplatePath("codex-wrapper-exec.template.sh"),
 		"utf-8",
 	);
-	return template.replaceAll("{{NOTIFY_PATH}}", notifyPath);
+	return template
+		.replaceAll("{{NOTIFY_PATH}}", notifyPath)
+		.replaceAll("{{SUPERSET_BIN}}", supersetBinPath())
+		.replaceAll("{{ROUTER_PLACEHOLDER}}", SANDBOX_CREDENTIAL_PLACEHOLDER);
 }
 
 /**
