@@ -2,31 +2,29 @@
 
 import { Trans, useLingui } from "@lingui/react/macro";
 import { authClient } from "@superset/auth/client";
-import {
-	formatCurrency,
-	formatDate,
-	formatNumber,
-} from "@superset/i18n/format";
+import { formatDate } from "@superset/i18n/format";
 import {
 	familyForPlan,
 	isPaymentFailingStatus,
-	offersYearlyDiscount,
-	PLAN_PRICE_CURRENCY,
 	type PlanFamily,
 	planForInterval,
 	resolveCurrentPlan,
-	seatPricePerMonth,
+	subscriptionIsYearly,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
+import {
+	type PlanCardAction,
+	PlanComparison,
+} from "@superset/ui/plan-comparison";
 import { toast } from "@superset/ui/sonner";
-import { Switch } from "@superset/ui/switch";
-import { cn } from "@superset/ui/utils";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import posthog from "posthog-js";
 import { useEffect, useState } from "react";
 import { useTRPC } from "@/trpc/react";
 import { CloudUsageCard } from "./components/CloudUsageCard";
 import { PlanChangeDialog } from "./components/PlanChangeDialog";
+import { PlanList } from "./components/PlanList";
 import { useBillingActions } from "./hooks/useBillingActions";
 import { usePlanCatalog } from "./hooks/usePlanCatalog";
 
@@ -78,11 +76,13 @@ export function BillingSettings({
 	const { data: organizations } = useQuery(
 		trpc.user.myOrganizations.queryOptions(),
 	);
-	const { data: members } = useQuery(
+	const membersQuery = useQuery(
 		trpc.organization.listMembers.queryOptions({ includeDeactivated: false }),
 	);
+	const members = membersQuery.data;
 	const { data: activePlan } = useQuery(trpc.billing.activePlan.queryOptions());
-	const isYearly = manualYearly ?? activePlan?.billingInterval !== "month";
+	const subscribedYearly = activePlan ? subscriptionIsYearly(activePlan) : null;
+	const isYearly = manualYearly ?? subscribedYearly ?? true;
 
 	const organization = organizations?.find(
 		(candidate) => candidate.id === activeOrganizationId,
@@ -117,10 +117,7 @@ export function BillingSettings({
 			? (familyForPlan(catalog, activePlan?.autumnPlanId)?.family ?? null)
 			: null;
 	const subscriptionInterval =
-		activePlan?.billingInterval === "year" ||
-		activePlan?.billingInterval === "month"
-			? activePlan.billingInterval
-			: null;
+		subscribedYearly === null ? null : subscribedYearly ? "year" : "month";
 	const periodEnd = activePlan?.periodEnd;
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
 
@@ -158,6 +155,20 @@ export function BillingSettings({
 			annual: target.interval === "year",
 			seats: memberCount,
 		});
+	};
+
+	const handlePlanAction = async (
+		action: PlanCardAction,
+		family: PlanFamily | undefined,
+	) => {
+		if (action === "contact") {
+			posthog.capture("enterprise_trial_requested", {
+				source: "billing_plans",
+			});
+			window.location.assign(COMPANY.MAIL_TO);
+			return;
+		}
+		if (action === "upgrade" && family) await handleUpgrade(family);
 	};
 
 	if (sessionPending || switchingOrganization || activePlan === undefined) {
@@ -198,7 +209,7 @@ export function BillingSettings({
 			: null;
 
 	return (
-		<div className="mx-auto max-w-2xl space-y-8">
+		<div className="mx-auto max-w-4xl space-y-8">
 			<div>
 				<h2 className="text-xl font-medium">
 					<Trans>Billing</Trans>
@@ -287,118 +298,58 @@ export function BillingSettings({
 
 			{(plan === "free" || (plan === "pro" && usesAutumn && !cancelAt)) &&
 				(catalog.length > 0 || catalogQuery.isError) && (
-					<div className="space-y-4 border-t pt-6">
-						<div>
-							<div className="text-sm font-medium">
-								{plan === "free" ? (
-									<Trans>Upgrade your plan</Trans>
-								) : (
-									<Trans>Change plan</Trans>
-								)}
-							</div>
-							<div className="mt-1 text-sm text-muted-foreground">
-								<Trans>
-									Every paid plan includes Paradev Mobile, automations, and
-									priority support. Plans with cloud workspaces give your team
-									one shared pool of GB-hours.
-								</Trans>
-							</div>
-						</div>
-						{catalogQuery.isError && (
-							<div className="flex items-center gap-3 text-sm text-muted-foreground">
-								<Trans>Could not load plans.</Trans>
+					<div className="@container border-t pt-6">
+						{membersQuery.isError && (
+							<div className="mb-4 flex items-center gap-3 text-sm text-muted-foreground">
+								<Trans>Could not load members.</Trans>
 								<Button
 									size="sm"
 									variant="outline"
-									onClick={() => catalogQuery.refetch()}
+									onClick={() => membersQuery.refetch()}
 								>
 									<Trans>Retry</Trans>
 								</Button>
 							</div>
 						)}
-						{catalog.some(offersYearlyDiscount) && (
-							<div className="flex items-center gap-2 text-sm text-muted-foreground">
-								<Switch
-									checked={isYearly}
-									onCheckedChange={setIsYearly}
-									aria-label={t({ message: "Billed yearly" })}
-								/>
-								{isYearly ? (
-									<Trans>Billed yearly</Trans>
-								) : (
-									<Trans>Billed monthly</Trans>
-								)}
-							</div>
-						)}
-						<div className="divide-y rounded-md border">
-							{catalog.map((family) => {
-								const price = formatCurrency(
-									seatPricePerMonth(family, isYearly),
-									PLAN_PRICE_CURRENCY,
-									{ minimumFractionDigits: 0 },
-								);
-								const gbHours = family.advertisedGbHoursPerSeat
-									? formatNumber(family.advertisedGbHoursPerSeat)
-									: null;
-								const isCurrent =
-									family.family === currentFamily?.family &&
-									(subscriptionInterval === null ||
-										planForInterval(family, isYearly)?.interval ===
-											subscriptionInterval);
-								return (
-									<div
-										key={family.family}
-										className={cn(
-											"flex items-center justify-between gap-4 p-4",
-											family.family === selectedPlan &&
-												!isCurrent &&
-												"bg-accent/60 ring-2 ring-inset ring-primary",
-										)}
-									>
-										<div className="min-w-0">
-											<div className="text-sm font-medium">{family.name}</div>
-											<div className="mt-1 text-sm text-muted-foreground">
-												{gbHours ? (
-													<Trans>
-														{price} per user/month, {gbHours} cloud GB-hours per
-														seat each month
-													</Trans>
-												) : (
-													<Trans>{price} per user/month</Trans>
-												)}
-											</div>
-										</div>
-										{isOwner && (
-											<Button
-												size="sm"
-												className="shrink-0"
-												variant={isCurrent ? "secondary" : "default"}
-												disabled={
-													isCurrent || isUpgrading || memberCount === undefined
-												}
-												onClick={() => handleUpgrade(family)}
-											>
-												{isCurrent ? (
-													<Trans>Current plan</Trans>
-												) : plan === "free" ? (
-													<Trans>Upgrade</Trans>
-												) : (
-													<Trans>Switch plan</Trans>
-												)}
-											</Button>
-										)}
-									</div>
-								);
-							})}
+						<div className="hidden @min-[820px]:block">
+							<h3 className="mb-2 text-sm font-medium">
+								<Trans>Plans</Trans>
+							</h3>
+							<PlanComparison
+								catalog={catalog}
+								loadFailed={catalogQuery.isError}
+								onRetry={() => catalogQuery.refetch()}
+								currentPlan={plan}
+								currentColumn={
+									plan === "pro" ? (currentFamily?.family ?? "pro") : plan
+								}
+								planResolved={activePlan !== undefined}
+								cancelAt={cancelAt}
+								subscribedYearly={subscribedYearly}
+								isYearly={isYearly}
+								onYearlyChange={setIsYearly}
+								canChangePlan={members === undefined ? null : isOwner}
+								isUpgrading={isUpgrading}
+								highlightedFamily={selectedPlan}
+								onAction={handlePlanAction}
+							/>
 						</div>
-						{!isOwner && (
-							<p className="text-sm text-muted-foreground">
-								<Trans>
-									Only an organization owner can change the plan. Ask yours to
-									upgrade.
-								</Trans>
-							</p>
-						)}
+						<div className="@min-[820px]:hidden">
+							<PlanList
+								catalog={catalog}
+								onFreePlan={plan === "free"}
+								currentFamily={currentFamily?.family ?? null}
+								subscriptionInterval={subscriptionInterval}
+								isYearly={isYearly}
+								onYearlyChange={setIsYearly}
+								highlightedFamily={selectedPlan}
+								canChangePlan={members === undefined ? null : isOwner}
+								isBusy={isUpgrading || memberCount === undefined}
+								loadFailed={catalogQuery.isError}
+								onRetry={() => catalogQuery.refetch()}
+								onSelect={handleUpgrade}
+							/>
+						</div>
 					</div>
 				)}
 

@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { forgetQuestionDrafts } from "@superset/chat/react";
 import type { Pane, Tab, WorkspaceStore } from "@superset/panes";
 import { toast } from "@superset/ui/sonner";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -157,6 +158,7 @@ export function useUndoableChatClose({
 				const { terminalId } = chat.pane.data as ChatPaneData;
 				stopSession(chat.sessionId, chat.showAgain);
 				useChatSubagentStore.getState().forget(terminalId);
+				forgetQuestionDrafts(chat.sessionId);
 			},
 		});
 		return { closed, stopSession };

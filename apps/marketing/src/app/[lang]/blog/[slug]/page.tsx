@@ -4,7 +4,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import {
 	ArticleJsonLd,
@@ -120,7 +124,7 @@ export async function generateMetadata({
 		...(post.keywords &&
 			post.keywords.length > 0 && { keywords: post.keywords }),
 		alternates: localizedAlternates(lang, `/blog/${slug}`),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: post.title,
 			description: post.description,
 			type: "article",
@@ -130,7 +134,7 @@ export async function generateMetadata({
 			modifiedTime: post.lastUpdated ?? post.date,
 			authors: [post.author.name],
 			...(post.image && { images: [post.image] }),
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: post.title,

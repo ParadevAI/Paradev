@@ -10,7 +10,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import type { BrowserExtension } from "main/lib/browser/extension-host/browser-extensions";
 import { useEffect, useRef, useState } from "react";
 import { TbPlus, TbPuzzle } from "react-icons/tb";
-import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
+import {
+	pointerPassthrough,
+	popoverSource,
+} from "renderer/lib/pointer-passthrough";
 import { useActivateBrowserExtension } from "../../hooks/useActivateBrowserExtension";
 import { useReinstallBrowserExtension } from "../../hooks/useReinstallBrowserExtension";
 import { useSetBrowserExtensionPinned } from "../../hooks/useSetBrowserExtensionPinned";
@@ -60,7 +63,7 @@ export function ExtensionsMenu({
 
 	// The webview swallows clicks, so a click on the page passes through to dismiss the menu.
 	useEffect(() => {
-		const source = `extensions-menu:${paneId}`;
+		const source = popoverSource(`extensions-menu:${paneId}`);
 		pointerPassthrough.set(source, isOpen);
 		return () => pointerPassthrough.set(source, false);
 	}, [paneId, isOpen]);

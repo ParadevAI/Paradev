@@ -8,25 +8,9 @@ import {
 import { COMPANY } from "@superset/shared/constants";
 import { slugify } from "./blog-utils";
 import { markdownHeadings, stripInlineMarkdown } from "./content-utils";
+import { articleSource, type MdxFamily } from "./markdown-twin";
 
-export type MdxFamily = "compare" | "category" | "blog" | "changelog" | "legal";
-const CATEGORY_SLUGS = new Set([
-	"agent-orchestration",
-	"multiplayer-coding-agents",
-	"parallel-coding-agents",
-]);
-const LEGAL_SLUGS = new Set(["privacy", "security", "subprocessors", "terms"]);
-
-export function articleSource(
-	pathname: string,
-): { family: MdxFamily; slug: string } | undefined {
-	const match = /^\/(compare|blog|changelog)\/([^/]+)$/.exec(pathname);
-	if (match?.[1] && match[2])
-		return { family: match[1] as MdxFamily, slug: match[2] };
-	const slug = pathname.slice(1);
-	if (CATEGORY_SLUGS.has(slug)) return { family: "category", slug };
-	if (LEGAL_SLUGS.has(slug)) return { family: "legal", slug };
-}
+export { articleSource, type MdxFamily };
 
 export function localizedMdxFile(
 	family: MdxFamily,

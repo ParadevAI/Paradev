@@ -1,19 +1,11 @@
-import { useLingui } from "@lingui/react/macro";
-import {
-	keepPreviousData,
-	useQuery,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { type ReactNode, useEffect } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronQueryClient } from "renderer/providers/ElectronTRPCProvider";
-import { sandboxWakeQueryKey } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
-import { useCountdown } from "../../hooks/useCountdown";
 import {
 	loadStoredChatSnapshot,
 	storedChatSnapshotKey,
 } from "../../utils/loadStoredChatSnapshot";
-import { ConnectionPill, WAKE_UP_ESTIMATE_SECONDS } from "../ConnectionPill";
 import { StoredChatTranscript } from "../StoredChatTranscript";
 
 /** The tab bar, agent row and pane header above a chat pane's transcript, so these rows sit where the pane's will. */
@@ -36,9 +28,6 @@ export function StoredCloudChat({
 	fallback: ReactNode;
 	workspaceId: string;
 }) {
-	const { t } = useLingui();
-	const queryClient = useQueryClient();
-	const secondsLeft = useCountdown(WAKE_UP_ESTIMATE_SECONDS);
 	const chats = cloudTrpc.chatHistory.ofWorkspace.useQuery({ workspaceId });
 	const chatId = chats.data?.[0]?.id ?? null;
 	const stored = useQuery(
@@ -67,25 +56,6 @@ export function StoredCloudChat({
 			className="relative flex h-full w-full flex-col"
 			style={{ paddingTop: PANE_CHROME_PX }}
 		>
-			<ConnectionPill
-				className="top-6"
-				label={
-					secondsLeft > 0
-						? t({ message: "Waking up workspace" })
-						: t({ message: "Still waking up…" })
-				}
-				detail={t({
-					message:
-						"This cloud workspace is waking up, which can take up to 30 seconds after it has been idle.",
-				})}
-				dialing
-				trailing={secondsLeft > 0 ? t({ message: `~${secondsLeft}s` }) : null}
-				onRetry={() =>
-					void queryClient.invalidateQueries({
-						queryKey: sandboxWakeQueryKey(workspaceId),
-					})
-				}
-			/>
 			<StoredChatTranscript
 				chatId={chatId}
 				pending={NO_PROMPTS}

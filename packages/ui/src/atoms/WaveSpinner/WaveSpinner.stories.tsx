@@ -17,6 +17,10 @@ export const Creating: Story = {
 	args: { className: "text-muted-foreground" },
 };
 
+export const Compact: Story = {
+	args: { className: "text-foreground/80", size: "compact" },
+};
+
 export const Enlarged: Story = {
 	args: { className: "text-amber-500" },
 	render: (args) => (

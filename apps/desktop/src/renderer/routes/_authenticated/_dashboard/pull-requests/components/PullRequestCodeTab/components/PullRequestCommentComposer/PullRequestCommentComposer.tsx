@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -157,7 +158,12 @@ export function PullRequestCommentComposer({
 						disabled={!canSubmit}
 						className="h-7 gap-1.5 px-2.5 text-[11px] font-medium disabled:opacity-40"
 					>
-						{submitting && <LuLoaderCircle className="size-3 animate-spin" />}
+						{submitting && (
+							<SpinningIcon
+								icon={LuLoaderCircle}
+								className="size-3 animate-spin"
+							/>
+						)}
 						<span>
 							{submitting ? <Trans>Sending…</Trans> : <Trans>Comment</Trans>}
 						</span>

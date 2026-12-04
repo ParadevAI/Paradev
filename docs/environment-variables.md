@@ -112,9 +112,13 @@ back to `NEXT_PUBLIC_API_URL`, including when a deploy passes an empty secret.
 Leave it unset in the existing stack and local development. It selects auth's
 base URL, integration OAuth redirect URIs, state-cookie transport, and browser
 account-link URLs. OAuth token exchanges must send that same redirect URI.
-`NEXT_PUBLIC_API_URL` remains the JWT issuer/audience, MCP resource identity, and
-server job/callback origin. It is also the origin of connector client
-metadata, so a connector's client ID and its callback are on one host.
+`NEXT_PUBLIC_API_URL` remains the JWT audience, canonical MCP resource, JWKS
+origin for verifiers, and server job/callback origin. It is also the JWT issuer,
+except when `BROWSER_API_URL` is its own-domain twin: then that deployment
+signs session JWTs and OAuth tokens as `BROWSER_API_URL`, because every
+verifier accepts both twins. Any other value, such as a stage or preview host,
+keeps `NEXT_PUBLIC_API_URL` as the issuer. Connector client metadata is on the
+browser base URL, so a connector's client ID and its callback are on one host.
 
 The API and web preview workflows pass the optional setting through. Production
 workflow wiring is deferred to the separate-deployment change, so this preparation
@@ -122,11 +126,13 @@ does not trigger infrastructure redeploys through workflow path filters. No secr
 or local `.env` change is needed for the existing stack. The web client's public API URL remains its own
 `NEXT_PUBLIC_API_URL`; `BROWSER_API_URL` is not bundled into browser code.
 
-OAuth/OIDC discovery keeps the explicit canonical issuer but advertises protocol
+OAuth/OIDC discovery advertises that issuer, and protocol
 endpoints (authorize, token, JWKS, registration, introspection, revocation,
 userinfo, logout) on the deployment's browser base URL. With no override these
-are unchanged. The MCP resource is always `${NEXT_PUBLIC_API_URL}/mcp`, including
-root and plugin discovery, while discovery URLs can use the request host.
+are unchanged. The MCP resource, in root and plugin discovery, is `/mcp` on the
+request host when that host is `NEXT_PUBLIC_API_URL` or its own-domain twin (the
+audiences the OAuth server mints), and `${NEXT_PUBLIC_API_URL}/mcp` for any other
+host. Discovery URLs use the request host.
 Connector client metadata lists only the callback on its own origin: Firecrawl
 and Resend reject a document whose redirect URIs are on another host than its
 client ID. Grants issued to the client ID on the other own domain keep
@@ -149,9 +155,7 @@ surface has its own PostHog flag, so they roll out separately: desktop sign-in
 reads `web-domain-move` and old-app pages read `web-pages-domain-move`. A
 missing `web-pages-domain-move` flag retains the old pages. No secret is set
 by merging the wiring. Stage and final artifact preparation explicitly pass
-`false`. See
-[the cutover handoff](paradev-staging.md#inert-domain-cutover-preparation) before
-any future activation, including its merge/deployment warning.
+`false`.
 
 ## Marketing destination override
 
@@ -178,3 +182,23 @@ build again.
 
 Do not change the shared secrets to move desktop: the legacy API uses
 `NEXT_PUBLIC_API_URL` as its token issuer and audience.
+
+## Not this: variables a terminal sees
+
+This page is for deploy and server variables. The variables the app sets in
+terminals, agents and hooks (`SUPERSET_TERMINAL_ID`, `SUPERSET_WORKSPACE_ID`,
+`SUPERSET_HOME_DIR`, …) are listed in `PUBLIC_ENV_NAMES`
+(`packages/shared/src/public-env.ts`). Each is set under both `SUPERSET_` and
+`PARADEV_` with the same value. Read one with `readPublicEnv`: the `SUPERSET_`
+value wins when it is set and not empty, and `PARADEV_` is used only when it is
+not. Existing scripts and profiles override the old name, so it must keep
+winning. For the same reason, code that clears one of these variables must
+unset both names. Never remove the `SUPERSET_` name: released CLIs and the
+hook scripts on users' machines read only that one.
+
+For cloud environment variables (`packages/shared/src/environment-secrets.ts`),
+the whole `SUPERSET_` prefix is reserved, but only the exact `PARADEV_` names
+in `IDENTITY_ENV_NAMES` are. Customers saved other `PARADEV_*` variables (for
+example `PARADEV_API_KEY`) before the rename, and those still reach their
+boxes. In a cloud workspace the CLI reads only `SUPERSET_API_KEY` and
+`SUPERSET_API_URL`, so such a saved variable does not change how it signs in.

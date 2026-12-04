@@ -2,6 +2,8 @@ import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { cn } from "@superset/ui/utils";
 import { lazy, type ReactNode, Suspense } from "react";
+import { GithubAttachmentProvider } from "renderer/components/MarkdownRenderer/providers/GithubAttachmentProvider";
+import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
 import { WorkItemDetailState } from "../../../components/WorkItemDetailState";
 import type { PullRequestDetail } from "../../hooks/usePullRequestDetail";
@@ -57,6 +59,7 @@ export function PullRequestDetailContent({
 	preview?: PullRequestPreview | null;
 }) {
 	const { t } = useLingui();
+	const organizationId = useActiveOrganizationId();
 	if (prNumber === null || (!repoFullName && !projectId && !detail.isLoading)) {
 		return (
 			<WorkItemDetailState
@@ -97,7 +100,10 @@ export function PullRequestDetailContent({
 		/>
 	);
 	return (
-		<>
+		<GithubAttachmentProvider
+			repoFullName={repoFullName}
+			organizationId={organizationId}
+		>
 			{detail.data ? (
 				<div
 					className={cn(
@@ -130,6 +136,6 @@ export function PullRequestDetailContent({
 					</Suspense>
 				</div>
 			)}
-		</>
+		</GithubAttachmentProvider>
 	);
 }

@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { cn } from "@superset/ui/utils";
 import { LuContainer, LuLoaderCircle } from "react-icons/lu";
 
@@ -24,7 +25,10 @@ export function SetUpEnvironmentButton({
 			)}
 		>
 			{pending ? (
-				<LuLoaderCircle className="size-4 shrink-0 animate-spin" />
+				<SpinningIcon
+					icon={LuLoaderCircle}
+					className="size-4 shrink-0 animate-spin"
+				/>
 			) : (
 				<LuContainer className="size-4 shrink-0" />
 			)}

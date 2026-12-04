@@ -203,7 +203,7 @@ export function CreateEnvironmentFlow({
 						}}
 						onUpgrade={() => {
 							handleOpenChange(false);
-							void navigate({ to: "/settings/billing/plans" });
+							void navigate({ to: "/settings/billing" });
 						}}
 						onCancel={() => handleOpenChange(false)}
 						onContinue={(repositories) => {

@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	Command,
@@ -177,7 +178,8 @@ export function PickRepositoriesStep({
 						onClick={() => resync.mutate({ organizationId })}
 						type="button"
 					>
-						<LuRefreshCw
+						<SpinningIcon
+							icon={LuRefreshCw}
 							className={resync.isPending ? "size-3 animate-spin" : "size-3"}
 						/>
 						<Trans>Refresh</Trans>

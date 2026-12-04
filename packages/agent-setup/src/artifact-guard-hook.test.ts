@@ -69,7 +69,7 @@ describe("artifact guard hook", () => {
 				hookSpecificOutput: { permissionDecisionReason: string };
 			}
 		).hookSpecificOutput.permissionDecisionReason;
-		expect(reason).toContain("superset:page");
+		expect(reason).toContain("paradev:page");
 		expect(reason).toContain("call Artifact again");
 	});
 

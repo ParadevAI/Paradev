@@ -19,7 +19,7 @@ type Move = {
 };
 
 async function moveCloudWorkspace(
-	args: Move & { to: CloudWorkspaceStatus },
+	args: Move & { to: CloudWorkspaceStatus; box?: string },
 ): Promise<boolean> {
 	const moved = await db
 		.update(cloudWorkspaces)
@@ -28,6 +28,7 @@ async function moveCloudWorkspace(
 			and(
 				eq(cloudWorkspaces.id, args.id),
 				inArray(cloudWorkspaces.status, [...args.from]),
+				args.box ? eq(cloudWorkspaces.providerSandboxId, args.box) : undefined,
 			),
 		)
 		.returning({ id: cloudWorkspaces.id });
@@ -58,6 +59,7 @@ export async function failCloudWorkspace(args: {
 	scope: ControlScope;
 	from: readonly CloudWorkspaceStatus[];
 	set?: Partial<typeof cloudWorkspaces.$inferInsert>;
+	box?: string;
 	reason: CloudWorkspaceFailureReason;
 	error: unknown;
 }): Promise<void> {
@@ -66,6 +68,7 @@ export async function failCloudWorkspace(args: {
 		id: scope.cloudWorkspaceId,
 		from: args.from,
 		to: "failed",
+		box: args.box,
 		set: { ...args.set, failureReason: args.reason, failedAt: new Date() },
 	});
 	nudge(scope.organizationId, "cloud_workspaces");

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { cliFloor } from "./acpCatalogue";
 import { agentCliUnsupported } from "./agentCli";
 
 describe("agentCliUnsupported", () => {
@@ -33,5 +34,23 @@ describe("agentCliUnsupported", () => {
 				found: "1.0.0",
 			}),
 		).not.toContain("Upgrade with");
+	});
+});
+
+describe("claude hints", () => {
+	const claude = { binary: "claude", ...cliFloor("claude-acp") };
+
+	it("installs a missing claude without npm", () => {
+		const message = agentCliUnsupported({ ...claude, found: null });
+		expect(message).toContain("Install with: ");
+		expect(message).toContain("claude.ai/install");
+		expect(message).not.toContain("npm");
+	});
+
+	it("still upgrades an old claude the way it was installed", () => {
+		const message = agentCliUnsupported({ ...claude, found: "2.0.0" });
+		expect(message).toContain(
+			"Upgrade with: npm i -g @anthropic-ai/claude-code@latest",
+		);
 	});
 });

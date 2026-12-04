@@ -15,6 +15,10 @@ import {
 	type PendingCloudLaunchPaneData,
 	type TerminalPaneData,
 } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
+import {
+	agentPaneClaims,
+	isClaimed,
+} from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/utils/agentPaneClaims";
 import type { AppCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider/collections";
 import { writeWorkspacePaneLayout } from "../writeWorkspacePaneLayout";
 
@@ -47,6 +51,7 @@ export function pendingLaunchSurface(
 export interface PendingCloudLaunchContext {
 	prompt?: string;
 	modelId?: string | null;
+	effortId?: string | null;
 	modeId?: string | null;
 }
 
@@ -55,20 +60,6 @@ const EMPTY_LAYOUT: WorkspaceState<PaneViewerData> = {
 	tabs: [],
 	activeTabId: null,
 };
-
-/** Whether any pane in these tabs, from any of the workspace's pane areas, holds the terminal. */
-function isTerminalClaimed(
-	tabs: readonly WorkspaceState<PaneViewerData>["tabs"][number][],
-	terminalId: string,
-): boolean {
-	return tabs.some((tab) =>
-		Object.values(tab.panes).some(
-			(pane) =>
-				(pane.data as { terminalId?: unknown } | undefined)?.terminalId ===
-				terminalId,
-		),
-	);
-}
 
 /**
  * The one rule for opening a launch's waiting pane, whoever learned of the
@@ -79,13 +70,18 @@ function isTerminalClaimed(
 export function withPendingCloudLaunch(
 	layout: WorkspaceState<PaneViewerData>,
 	launch: CloudAgentLaunchDescriptor | null | undefined,
-	{ prompt, modelId, modeId }: PendingCloudLaunchContext = {},
+	{ prompt, modelId, effortId, modeId }: PendingCloudLaunchContext = {},
 	otherLayouts: readonly WorkspaceState<PaneViewerData>[] = [],
 ): WorkspaceState<PaneViewerData> | null {
 	const terminalId = launch?.terminalId;
 	if (!launch || !terminalId) return null;
-	const workspaceTabs = [layout, ...otherLayouts].flatMap((each) => each.tabs);
-	if (isTerminalClaimed(workspaceTabs, terminalId)) return null;
+	if (
+		isClaimed(agentPaneClaims([layout, ...otherLayouts]), {
+			terminalIds: [terminalId],
+		})
+	) {
+		return null;
+	}
 	const store = createWorkspaceStore<PaneViewerData>({ initialState: layout });
 	store.getState().addTab({
 		panes: [
@@ -99,6 +95,7 @@ export function withPendingCloudLaunch(
 					terminalId,
 					...(prompt ? { launchPrompt: prompt } : {}),
 					...(modelId ? { chatModelId: modelId } : {}),
+					...(effortId ? { chatEffortId: effortId } : {}),
 					...(modeId ? { chatModeId: modeId } : {}),
 				} satisfies PendingCloudLaunchPaneData,
 			},
@@ -174,6 +171,7 @@ function carriedOver(data: PendingCloudLaunchPaneData) {
 		draftId: data.draftId,
 		...(data.queuedPrompts ? { queuedPrompts: data.queuedPrompts } : {}),
 		...(data.chatModelId ? { chatModelId: data.chatModelId } : {}),
+		...(data.chatEffortId ? { chatEffortId: data.chatEffortId } : {}),
 		...(data.chatModeId ? { chatModeId: data.chatModeId } : {}),
 	};
 }
