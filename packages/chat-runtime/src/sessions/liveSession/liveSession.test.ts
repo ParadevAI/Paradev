@@ -1165,6 +1165,90 @@ describe("LiveSession", () => {
 		await runtime.dispose();
 	});
 
+	function queueHintedPrompt() {
+		const quick = (id: string, completedAtMs: number) => [
+			{ kind: "turn" as const, turn: turn(id) },
+			{
+				kind: "turn" as const,
+				turn: turn(id, { status: "completed", completedAtMs }),
+				delayMs: 30,
+			},
+			{ kind: "session" as const, session: { status: "idle" as const } },
+		];
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			turns: [quick("t1", 2), quick("t2", 4)],
+		});
+		sendPrompt(runtime, sessionId, "first");
+		const second = runtime.commands.prompt({
+			commandId: randomUUID(),
+			sessionId,
+			clientId: "client-hint",
+			content: [{ type: "text", text: "second" }, hint],
+		});
+		return { runtime, sessionId, adapters, itemId: second.itemId };
+	}
+
+	const hint = { type: "text", text: "MCP context", hidden: true } as const;
+	const revised = { type: "text", text: "second, revised" } as const;
+
+	test("updateQueuedPrompt with the shown parts keeps the hidden parts and updates fullContent", async () => {
+		const { runtime, sessionId, adapters, itemId } = queueHintedPrompt();
+
+		runtime.commands.updateQueuedPrompt({
+			commandId: randomUUID(),
+			sessionId,
+			itemId,
+			content: [revised],
+		});
+
+		const [queued] = runtime.live.require(sessionId).queueState.prompts;
+		expect(queued?.content).toEqual([revised]);
+		expect(queued?.fullContent).toEqual([revised, hint]);
+		await waitFor(
+			() =>
+				snapshotOf(runtime, sessionId).turns.get("t2")?.status === "completed",
+		);
+		expect(adapters[0]?.prompted[1]).toEqual([
+			revised,
+			{ type: "text", text: wrapHiddenText("MCP context") },
+		]);
+		expect(
+			snapshotOf(runtime, sessionId).items.get(itemId)?.item,
+		).toMatchObject({
+			content: [revised],
+		});
+		await runtime.dispose();
+	});
+
+	test("updateQueuedPrompt with its own hidden part replaces the old one and keeps it off the user message", async () => {
+		const { runtime, sessionId, adapters, itemId } = queueHintedPrompt();
+		const newHint = {
+			type: "text",
+			text: "new context",
+			hidden: true,
+		} as const;
+
+		runtime.commands.updateQueuedPrompt({
+			commandId: randomUUID(),
+			sessionId,
+			itemId,
+			content: [revised, newHint],
+		});
+
+		const [queued] = runtime.live.require(sessionId).queueState.prompts;
+		expect(queued?.content).toEqual([revised]);
+		expect(queued?.fullContent).toEqual([revised, newHint]);
+		await waitFor(
+			() =>
+				snapshotOf(runtime, sessionId).turns.get("t2")?.status === "completed",
+		);
+		expect(adapters[0]?.prompted[1]).toEqual([
+			revised,
+			{ type: "text", text: wrapHiddenText("new context") },
+		]);
+		await runtime.dispose();
+	});
+
 	test("steerQueuedPrompt interrupts the turn and delivers that prompt next", async () => {
 		const { runtime, sessionId } = startSession(GATED_THEN_QUICK);
 		sendPrompt(runtime, sessionId, "first");
