@@ -649,6 +649,10 @@ msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Zkuste nabídku Paradev v liště > Host Service > Restart."
 
 #. placeholder {0}: agent.name
+msgid "{0}'s memory"
+msgstr "Paměť: {0}"
+
+#. placeholder {0}: agent.name
 msgid "{0}'s plugins"
 msgstr "Pluginy pro {0}"
 
@@ -1267,6 +1271,9 @@ msgstr "{name} se zastavil a nemůže přijímat zprávy."
 
 msgid "{name} wants more access"
 msgstr "{name} chce rozšířený přístup"
+
+msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
+msgstr "{name} si tyto poznámky píše samo podle toho, co se dozví. Chcete-li některou změnit, řekněte mu to v chatu."
 
 msgid "{name}: {hours} hours ({gbHours} GB-hours) per seat"
 msgstr "{name}: {hours} hodin ({gbHours} GB-hodin) na místo"
@@ -1963,6 +1970,9 @@ msgstr "O Paradev"
 
 msgid "About three weeks from first call to offer, ending with a paid work trial. Every step is with a founder, and you hear back within 48 hours."
 msgstr "Zhruba tři týdny od prvního hovoru po nabídku, na konci placená zkušební spolupráce. Každý krok probíhá se zakladatelem a odpověď dostanete do 48 hodin."
+
+msgid "About you"
+msgstr "O vás"
 
 msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
 msgstr "Rozhodně. Paradev nepřeposílá žádná API volání. Vlastní API klíče používáte přímo u poskytovatelů AI, které si zvolíte. Máte tak plnou kontrolu nad náklady i využitím."
@@ -6431,6 +6441,9 @@ msgstr "Chat tohoto pracovního prostoru se nepodařilo načíst."
 msgid "Couldn't reach workspace"
 msgstr "Nepodařilo se spojit s pracovním prostorem"
 
+msgid "Couldn't read its notes. Try again in a moment."
+msgstr "Poznámky se nepodařilo načíst. Zkuste to za chvíli znovu."
+
 msgid "Couldn't read this terminal's context."
 msgstr "Kontext tohoto terminálu se nepodařilo načíst."
 
@@ -10256,6 +10269,9 @@ msgstr "Jak se příkaz otevře."
 msgid "How the prompt is delivered to the process."
 msgstr "Jak se prompt doručí procesu."
 
+msgid "How this chat wants things done."
+msgstr "Jak se má v tomto chatu postupovat."
+
 msgid "How tiers work →"
 msgstr "Jak fungují úrovně →"
 
@@ -11018,6 +11034,9 @@ msgstr "Jeho pokyny"
 
 msgid "Its machine no longer exists."
 msgstr "Jeho stroj už neexistuje."
+
+msgid "Its notes can't be read here yet."
+msgstr "Jeho poznámky zde zatím nelze číst."
 
 msgid "Its own branch and copy of the files"
 msgstr "Vlastní větev a vlastní kopie souborů"
@@ -13875,6 +13894,9 @@ msgstr "Zatím není co otevřít. Nejdřív pošlete zprávu."
 msgid "Nothing was missed"
 msgstr "Nic nebylo zmeškáno"
 
+msgid "Nothing yet."
+msgstr "Zatím nic."
+
 msgid "Notice"
 msgstr "Upozornění"
 
@@ -15889,6 +15911,9 @@ msgstr "Zásady ochrany soukromí"
 
 msgid "Private"
 msgstr "Soukromý"
+
+msgid "Private. It reads this only in your chat with it."
+msgstr "Soukromé. Čte to jen ve vašem chatu s ním."
 
 msgid "Pro"
 msgstr "Pro"
@@ -21199,6 +21224,9 @@ msgstr "Tento chat se zastavil, protože konverzace pokračovala v terminálu."
 msgid "This chat was stopped."
 msgstr "Tento chat byl zastaven."
 
+msgid "This chat's rules"
+msgstr "Pravidla tohoto chatu"
+
 msgid "This closes every terminal session for your organization{runningCountSuffix} and starts a fresh daemon."
 msgstr "Tímto se zavře každá relace terminálu vaší organizace{runningCountSuffix} a spustí se čerstvý démon."
 
@@ -23087,6 +23115,9 @@ msgstr "Co je {0}, kdo ho staví a pro koho je. Sanfranciský tým vedený třem
 msgid "What {name} did"
 msgstr "Co {name} udělal"
 
+msgid "What {name} remembers"
+msgstr "Co si {name} pamatuje"
+
 msgid "What are the benefits?"
 msgstr "Jaké jsou benefity?"
 
@@ -23137,6 +23168,12 @@ msgstr "Co dělá"
 
 msgid "What it does, and how you want it to work"
 msgstr "Co dělá a jak chcete, aby pracoval"
+
+msgid "What it has written down to remember."
+msgstr "Co si zapsalo, aby si to pamatovalo."
+
+msgid "What it is for and how to work. It follows these in every chat."
+msgstr "K čemu slouží a jak má pracovat. Řídí se tím v každém chatu."
 
 msgid "What needs doing"
 msgstr "Co je potřeba udělat"

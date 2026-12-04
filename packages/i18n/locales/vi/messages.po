@@ -649,6 +649,10 @@ msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Hãy thử menu khay Paradev > Dịch vụ host > Khởi động lại."
 
 #. placeholder {0}: agent.name
+msgid "{0}'s memory"
+msgstr "Bộ nhớ của {0}"
+
+#. placeholder {0}: agent.name
 msgid "{0}'s plugins"
 msgstr "Plugin của {0}"
 
@@ -1267,6 +1271,9 @@ msgstr "{name} đã dừng và không thể nhận tin nhắn."
 
 msgid "{name} wants more access"
 msgstr "{name} muốn có thêm quyền truy cập"
+
+msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
+msgstr "{name} tự viết các ghi chú này từ những gì được cho biết. Để thay đổi, hãy nói với nó trong cuộc trò chuyện."
 
 msgid "{name}: {hours} hours ({gbHours} GB-hours) per seat"
 msgstr "{name}: {hours} giờ ({gbHours} GB-giờ) mỗi người dùng"
@@ -1963,6 +1970,9 @@ msgstr "Về Paradev"
 
 msgid "About three weeks from first call to offer, ending with a paid work trial. Every step is with a founder, and you hear back within 48 hours."
 msgstr "Khoảng ba tuần từ cuộc gọi đầu tiên đến khi nhận offer, kết thúc bằng một đợt làm thử có trả lương. Mọi bước đều có nhà sáng lập tham gia, và bạn sẽ nhận phản hồi trong vòng 48 giờ."
+
+msgid "About you"
+msgstr "Về bạn"
 
 msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
 msgstr "Hoàn toàn được. Paradev không proxy bất kỳ lệnh gọi API nào. Bạn dùng khóa API của chính mình trực tiếp với nhà cung cấp AI bạn chọn. Nghĩa là bạn hoàn toàn kiểm soát chi phí và mức sử dụng."
@@ -6431,6 +6441,9 @@ msgstr "Không kết nối được với cuộc trò chuyện của workspace n
 msgid "Couldn't reach workspace"
 msgstr "Không kết nối được workspace"
 
+msgid "Couldn't read its notes. Try again in a moment."
+msgstr "Không đọc được ghi chú. Hãy thử lại sau giây lát."
+
 msgid "Couldn't read this terminal's context."
 msgstr "Không đọc được ngữ cảnh của terminal này."
 
@@ -10256,6 +10269,9 @@ msgstr "Cách mở lệnh."
 msgid "How the prompt is delivered to the process."
 msgstr "Cách prompt được đưa tới tiến trình."
 
+msgid "How this chat wants things done."
+msgstr "Cách cuộc trò chuyện này muốn mọi việc được thực hiện."
+
 msgid "How tiers work →"
 msgstr "Cách tính hạng →"
 
@@ -11018,6 +11034,9 @@ msgstr "Hướng dẫn của nó"
 
 msgid "Its machine no longer exists."
 msgstr "Máy của nó không còn tồn tại."
+
+msgid "Its notes can't be read here yet."
+msgstr "Chưa thể đọc ghi chú của nó ở đây."
 
 msgid "Its own branch and copy of the files"
 msgstr "Nhánh riêng và bản sao tệp riêng"
@@ -13875,6 +13894,9 @@ msgstr "Chưa có gì để mở. Hãy gửi tin nhắn trước."
 msgid "Nothing was missed"
 msgstr "Không có lần chạy nào bị bỏ lỡ"
 
+msgid "Nothing yet."
+msgstr "Chưa có gì."
+
 msgid "Notice"
 msgstr "Thông báo"
 
@@ -15889,6 +15911,9 @@ msgstr "Chính sách quyền riêng tư"
 
 msgid "Private"
 msgstr "Riêng tư"
+
+msgid "Private. It reads this only in your chat with it."
+msgstr "Riêng tư. Nó chỉ đọc nội dung này trong cuộc trò chuyện của bạn với nó."
 
 msgid "Pro"
 msgstr "Pro"
@@ -21199,6 +21224,9 @@ msgstr "Cuộc trò chuyện này đã dừng vì nó được tiếp tục tron
 msgid "This chat was stopped."
 msgstr "Cuộc trò chuyện này đã bị dừng."
 
+msgid "This chat's rules"
+msgstr "Quy tắc của cuộc trò chuyện này"
+
 msgid "This closes every terminal session for your organization{runningCountSuffix} and starts a fresh daemon."
 msgstr "Thao tác này đóng mọi phiên terminal của tổ chức bạn{runningCountSuffix} và khởi động một daemon mới."
 
@@ -23087,6 +23115,9 @@ msgstr "{0} là gì, ai xây dựng nó và dành cho ai. Một đội ngũ tạ
 msgid "What {name} did"
 msgstr "Những gì {name} đã làm"
 
+msgid "What {name} remembers"
+msgstr "Những gì {name} ghi nhớ"
+
 msgid "What are the benefits?"
 msgstr "Phúc lợi gồm những gì?"
 
@@ -23137,6 +23168,12 @@ msgstr "Nhiệm vụ"
 
 msgid "What it does, and how you want it to work"
 msgstr "Nó làm gì và bạn muốn nó làm việc ra sao"
+
+msgid "What it has written down to remember."
+msgstr "Những gì nó đã ghi lại để nhớ."
+
+msgid "What it is for and how to work. It follows these in every chat."
+msgstr "Nó dùng để làm gì và cách làm việc. Nó tuân theo điều này trong mọi cuộc trò chuyện."
 
 msgid "What needs doing"
 msgstr "Việc cần làm"

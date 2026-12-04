@@ -80,6 +80,30 @@ process.stdin.on("data", (d) => (input += d)).on("end", () => {
   }
 });`;
 
+/**
+ * Prints the text of files under `/agent` as JSON, each cut at a size, null
+ * for one that is missing. A link is never followed: the Dev has a shell and
+ * could point one out of its folder.
+ */
+const READ_FILES_SCRIPT = `
+const fs = require("node:fs"), path = require("node:path");
+let input = "";
+process.stdin.on("data", (d) => (input += d)).on("end", () => {
+  const { paths, maxBytes } = JSON.parse(input), out = {};
+  for (const rel of paths) {
+    const full = path.join("/agent", rel);
+    out[rel] = null;
+    if (!full.startsWith("/agent/")) continue;
+    try {
+      if (!fs.lstatSync(full).isFile()) continue;
+      const fd = fs.openSync(full, "r"), buffer = Buffer.alloc(maxBytes);
+      out[rel] = buffer.subarray(0, fs.readSync(fd, buffer, 0, maxBytes, 0)).toString("utf8");
+      fs.closeSync(fd);
+    } catch {}
+  }
+  process.stdout.write(JSON.stringify(out));
+});`;
+
 /** One docker CLI call. Tests stand in for it. */
 export type DockerCli = (
 	args: string[],
@@ -177,6 +201,25 @@ export function dockerBoxes(opts: {
 		async destroy(agentId) {
 			await stop(agentId);
 			await docker(["volume", "rm", "-f", volume(agentId)]);
+		},
+		async readFiles(agentId, paths, maxBytes) {
+			const out = await must(
+				[
+					"run",
+					"--rm",
+					"-i",
+					"-v",
+					`${volume(agentId)}:/agent:ro`,
+					"--entrypoint",
+					"node",
+					opts.image,
+					"-e",
+					READ_FILES_SCRIPT,
+				],
+				undefined,
+				JSON.stringify({ paths, maxBytes }),
+			);
+			return JSON.parse(out) as Record<string, string | null>;
 		},
 		async removeFiles(agentId, paths) {
 			if (paths.length === 0) return;

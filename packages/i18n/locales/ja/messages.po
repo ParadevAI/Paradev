@@ -649,6 +649,10 @@ msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}。Paradevのトレイメニュー > ホストサービス > 再起動をお試しください。"
 
 #. placeholder {0}: agent.name
+msgid "{0}'s memory"
+msgstr "{0} の記憶"
+
+#. placeholder {0}: agent.name
 msgid "{0}'s plugins"
 msgstr "{0} のプラグイン"
 
@@ -1267,6 +1271,9 @@ msgstr "{name} は停止したため、メッセージを受け取れません�
 
 msgid "{name} wants more access"
 msgstr "{name} がより多くのアクセスを求めています"
+
+msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
+msgstr "{name} は伝えられた内容からこれらのメモを自分で書きます。変更するには、チャットで伝えてください。"
 
 msgid "{name}: {hours} hours ({gbHours} GB-hours) per seat"
 msgstr "{name}: 1席あたり {hours} 時間（{gbHours} GB 時間）"
@@ -1963,6 +1970,9 @@ msgstr "Paradevについて"
 
 msgid "About three weeks from first call to offer, ending with a paid work trial. Every step is with a founder, and you hear back within 48 hours."
 msgstr "最初の面談からオファーまで約3週間で、最後は有給のワークトライアルです。すべてのステップを創業者が担当し、48時間以内にご連絡します。"
+
+msgid "About you"
+msgstr "あなたについて"
 
 msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
 msgstr "もちろんです。ParadevはAPI呼び出しを一切中継しません。選んだAIプロバイダーに対して、ご自身のAPIキーを直接使います。つまり、コストと使用量は完全に自分で管理できます。"
@@ -6431,6 +6441,9 @@ msgstr "このワークスペースのチャットに接続できませんでし
 msgid "Couldn't reach workspace"
 msgstr "ワークスペースに接続できませんでした"
 
+msgid "Couldn't read its notes. Try again in a moment."
+msgstr "メモを読み込めませんでした。しばらくしてからもう一度お試しください。"
+
 msgid "Couldn't read this terminal's context."
 msgstr "このターミナルのコンテキストを読み取れませんでした。"
 
@@ -10256,6 +10269,9 @@ msgstr "コマンドの開き方。"
 msgid "How the prompt is delivered to the process."
 msgstr "プロンプトをプロセスに渡す方法。"
 
+msgid "How this chat wants things done."
+msgstr "このチャットでの進め方。"
+
 msgid "How tiers work →"
 msgstr "ティアの仕組み →"
 
@@ -11018,6 +11034,9 @@ msgstr "この Dev への指示"
 
 msgid "Its machine no longer exists."
 msgstr "そのマシンはもう存在しません。"
+
+msgid "Its notes can't be read here yet."
+msgstr "そのメモはまだここでは読めません。"
 
 msgid "Its own branch and copy of the files"
 msgstr "独自のブランチとファイルのコピー"
@@ -13875,6 +13894,9 @@ msgstr "まだ開く内容がありません。先にメッセージを送信し
 msgid "Nothing was missed"
 msgstr "未実行はありません"
 
+msgid "Nothing yet."
+msgstr "まだ何もありません。"
+
 msgid "Notice"
 msgstr "お知らせ"
 
@@ -15889,6 +15911,9 @@ msgstr "プライバシーポリシー"
 
 msgid "Private"
 msgstr "プライベート"
+
+msgid "Private. It reads this only in your chat with it."
+msgstr "非公開。あなたとのチャットでのみ読み込まれます。"
 
 msgid "Pro"
 msgstr "Pro"
@@ -21199,6 +21224,9 @@ msgstr "会話がターミナルで続行されたため、このチャットは
 msgid "This chat was stopped."
 msgstr "このチャットは停止されました。"
 
+msgid "This chat's rules"
+msgstr "このチャットのルール"
+
 msgid "This closes every terminal session for your organization{runningCountSuffix} and starts a fresh daemon."
 msgstr "組織のすべてのターミナルセッション{runningCountSuffix}を閉じ、新しいデーモンを起動します。"
 
@@ -23087,6 +23115,9 @@ msgstr "{0}とは何か、誰が作っていて、誰のためのものか。並
 msgid "What {name} did"
 msgstr "{name} が行ったこと"
 
+msgid "What {name} remembers"
+msgstr "{name} が覚えていること"
+
 msgid "What are the benefits?"
 msgstr "福利厚生は?"
 
@@ -23137,6 +23168,12 @@ msgstr "役割"
 
 msgid "What it does, and how you want it to work"
 msgstr "何をするか、どのように動いてほしいか"
+
+msgid "What it has written down to remember."
+msgstr "覚えておくために書き留めた内容。"
+
+msgid "What it is for and how to work. It follows these in every chat."
+msgstr "役割と作業の進め方。すべてのチャットでこれに従います。"
 
 msgid "What needs doing"
 msgstr "やること"

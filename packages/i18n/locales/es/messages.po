@@ -649,6 +649,10 @@ msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}: prueba con el menú de la bandeja de Paradev > Servicio de host > Reiniciar."
 
 #. placeholder {0}: agent.name
+msgid "{0}'s memory"
+msgstr "Memoria de {0}"
+
+#. placeholder {0}: agent.name
 msgid "{0}'s plugins"
 msgstr "Plugins de {0}"
 
@@ -1267,6 +1271,9 @@ msgstr "{name} se detuvo y no puede recibir mensajes."
 
 msgid "{name} wants more access"
 msgstr "{name} quiere más acceso"
+
+msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
+msgstr "{name} escribe estas notas por sí mismo, a partir de lo que se le dice. Para cambiar una, díselo en el chat."
 
 msgid "{name}: {hours} hours ({gbHours} GB-hours) per seat"
 msgstr "{name}: {hours} horas ({gbHours} GB-horas) por puesto"
@@ -1963,6 +1970,9 @@ msgstr "Acerca de Paradev"
 
 msgid "About three weeks from first call to offer, ending with a paid work trial. Every step is with a founder, and you hear back within 48 hours."
 msgstr "Unas tres semanas desde la primera llamada hasta la oferta, con una prueba de trabajo remunerada al final. Cada paso es con un fundador, y recibes respuesta en un plazo de 48 horas."
+
+msgid "About you"
+msgstr "Sobre ti"
 
 msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
 msgstr "Por supuesto. Paradev no hace de proxy de ninguna llamada a la API. Usas tus propias claves de API directamente con los proveedores de IA que elijas. Así tienes control total sobre los costes y el uso."
@@ -6431,6 +6441,9 @@ msgstr "No se pudo acceder al chat de este espacio de trabajo."
 msgid "Couldn't reach workspace"
 msgstr "No se pudo conectar con el espacio de trabajo"
 
+msgid "Couldn't read its notes. Try again in a moment."
+msgstr "No se pudieron leer sus notas. Inténtalo de nuevo en un momento."
+
 msgid "Couldn't read this terminal's context."
 msgstr "No se pudo leer el contexto de este terminal."
 
@@ -10256,6 +10269,9 @@ msgstr "Cómo se abre el comando."
 msgid "How the prompt is delivered to the process."
 msgstr "Cómo se entrega el prompt al proceso."
 
+msgid "How this chat wants things done."
+msgstr "Cómo quiere este chat que se hagan las cosas."
+
 msgid "How tiers work →"
 msgstr "Cómo funcionan los niveles →"
 
@@ -11018,6 +11034,9 @@ msgstr "Sus instrucciones"
 
 msgid "Its machine no longer exists."
 msgstr "Su máquina ya no existe."
+
+msgid "Its notes can't be read here yet."
+msgstr "Sus notas aún no se pueden leer aquí."
 
 msgid "Its own branch and copy of the files"
 msgstr "Su propia rama y su propia copia de los archivos"
@@ -13875,6 +13894,9 @@ msgstr "Aún no hay nada que abrir. Envía un mensaje primero."
 msgid "Nothing was missed"
 msgstr "No se perdió nada"
 
+msgid "Nothing yet."
+msgstr "Nada todavía."
+
 msgid "Notice"
 msgstr "Aviso"
 
@@ -15889,6 +15911,9 @@ msgstr "Política de privacidad"
 
 msgid "Private"
 msgstr "Privado"
+
+msgid "Private. It reads this only in your chat with it."
+msgstr "Privado. Solo lo lee en tu chat con él."
 
 msgid "Pro"
 msgstr "Pro"
@@ -21199,6 +21224,9 @@ msgstr "Este chat se detuvo porque la conversación continuó en una terminal."
 msgid "This chat was stopped."
 msgstr "Este chat se detuvo."
 
+msgid "This chat's rules"
+msgstr "Reglas de este chat"
+
 msgid "This closes every terminal session for your organization{runningCountSuffix} and starts a fresh daemon."
 msgstr "Esto cierra todas las sesiones de terminal de tu organización{runningCountSuffix} e inicia un daemon nuevo."
 
@@ -23087,6 +23115,9 @@ msgstr "Qué es {0}, quién lo construye y para quién es. Un equipo de San Fran
 msgid "What {name} did"
 msgstr "Lo que hizo {name}"
 
+msgid "What {name} remembers"
+msgstr "Lo que {name} recuerda"
+
 msgid "What are the benefits?"
 msgstr "¿Cuáles son los beneficios?"
 
@@ -23137,6 +23168,12 @@ msgstr "Qué hace"
 
 msgid "What it does, and how you want it to work"
 msgstr "Qué hace y cómo quieres que trabaje"
+
+msgid "What it has written down to remember."
+msgstr "Lo que ha anotado para recordar."
+
+msgid "What it is for and how to work. It follows these in every chat."
+msgstr "Para qué sirve y cómo trabajar. Lo sigue en todos los chats."
 
 msgid "What needs doing"
 msgstr "Qué hay que hacer"

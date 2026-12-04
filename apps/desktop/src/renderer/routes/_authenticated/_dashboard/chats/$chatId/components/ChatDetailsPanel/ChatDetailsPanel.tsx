@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	type Chat,
 	type ChatState,
+	canOpenFolder,
 	myDevs,
 	tasksOf,
 } from "@superset/chats-core";
@@ -21,6 +22,7 @@ import { DevPluginIcons } from "../../../components/DevPluginIcons";
 import { DevPluginsDialog } from "../../../components/DevPluginsDialog";
 import { TaskStatusRing } from "../../../components/TaskStatusRing";
 import { useChats } from "../../../hooks/useChats";
+import { DevMemoryDialog } from "./components/DevMemoryDialog";
 import { EditDevDialog } from "./components/EditDevDialog";
 import { GroupSettings } from "./components/GroupSettings";
 
@@ -55,10 +57,12 @@ export function ChatDetailsPanel({
 	const [addingId, setAddingId] = useState<string | null>(null);
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [pluginsOfId, setPluginsOfId] = useState<string | null>(null);
+	const [memoryOfId, setMemoryOfId] = useState<string | null>(null);
 	const chats = useChats();
 	const navigate = useNavigate();
 	const editing = editingId ? state.devs[editingId] : undefined;
 	const pluginsOf = pluginsOfId ? state.devs[pluginsOfId] : undefined;
+	const memoryOf = memoryOfId ? state.devs[memoryOfId] : undefined;
 	const isGroup = chat.kind === "group";
 	const tasks = tasksOf(state, chat.id);
 	const addableDevs = isGroup
@@ -284,6 +288,30 @@ export function ChatDetailsPanel({
 							</section>
 						);
 					})}
+				{agents
+					.filter((agent) => canOpenFolder(agent, state.meId))
+					.map((agent) => (
+						<section key={agent.id} className="flex flex-col gap-1">
+							<h3 className="px-1 pb-1 font-medium text-muted-foreground text-xs">
+								{isGroup ? (
+									<Trans>{agent.name}'s memory</Trans>
+								) : (
+									<Trans>Memory</Trans>
+								)}
+							</h3>
+							<p className="px-1 pb-1 text-muted-foreground text-xs">
+								<Trans>What it has written down to remember.</Trans>
+							</p>
+							<Button
+								size="xs"
+								variant="outline"
+								className="ml-1 self-start"
+								onClick={() => setMemoryOfId(agent.id)}
+							>
+								<Trans>View</Trans>
+							</Button>
+						</section>
+					))}
 				{addableDevs.length > 0 && (
 					<section className="flex flex-col gap-1">
 						<h3 className="px-1 pb-1 text-xs font-medium text-muted-foreground">
@@ -392,6 +420,16 @@ export function ChatDetailsPanel({
 					/>
 				)}
 			</div>
+			{memoryOf && (
+				<DevMemoryDialog
+					key={memoryOf.id}
+					dev={memoryOf}
+					chatId={chat.id}
+					onOpenChange={(open) => {
+						if (!open) setMemoryOfId(null);
+					}}
+				/>
+			)}
 			{pluginsOf && chats && (
 				<DevPluginsDialog
 					key={pluginsOf.id}

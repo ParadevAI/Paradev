@@ -144,6 +144,8 @@ beforeEach(() => {
 				boxes.delete(agentId);
 			},
 			removeFiles: async () => {},
+			readFiles: async (_agentId, paths) =>
+				Object.fromEntries(paths.map((path) => [path, null])),
 		},
 		runner: {
 			start: async (_box, turn) => {

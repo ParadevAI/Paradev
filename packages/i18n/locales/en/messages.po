@@ -649,6 +649,10 @@ msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Try the Paradev tray menu > Host Service > Restart."
 
 #. placeholder {0}: agent.name
+msgid "{0}'s memory"
+msgstr "{0}'s memory"
+
+#. placeholder {0}: agent.name
 msgid "{0}'s plugins"
 msgstr "{0}'s plugins"
 
@@ -1267,6 +1271,9 @@ msgstr "{name} stopped and can't take messages."
 
 msgid "{name} wants more access"
 msgstr "{name} wants more access"
+
+msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
+msgstr "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 
 msgid "{name}: {hours} hours ({gbHours} GB-hours) per seat"
 msgstr "{name}: {hours} hours ({gbHours} GB-hours) per seat"
@@ -1963,6 +1970,9 @@ msgstr "About Paradev"
 
 msgid "About three weeks from first call to offer, ending with a paid work trial. Every step is with a founder, and you hear back within 48 hours."
 msgstr "About three weeks from first call to offer, ending with a paid work trial. Every step is with a founder, and you hear back within 48 hours."
+
+msgid "About you"
+msgstr "About you"
 
 msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
 msgstr "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
@@ -6431,6 +6441,9 @@ msgstr "Couldn't reach this workspace's chat."
 msgid "Couldn't reach workspace"
 msgstr "Couldn't reach workspace"
 
+msgid "Couldn't read its notes. Try again in a moment."
+msgstr "Couldn't read its notes. Try again in a moment."
+
 msgid "Couldn't read this terminal's context."
 msgstr "Couldn't read this terminal's context."
 
@@ -10256,6 +10269,9 @@ msgstr "How the command opens."
 msgid "How the prompt is delivered to the process."
 msgstr "How the prompt is delivered to the process."
 
+msgid "How this chat wants things done."
+msgstr "How this chat wants things done."
+
 msgid "How tiers work →"
 msgstr "How tiers work →"
 
@@ -11018,6 +11034,9 @@ msgstr "Its instructions"
 
 msgid "Its machine no longer exists."
 msgstr "Its machine no longer exists."
+
+msgid "Its notes can't be read here yet."
+msgstr "Its notes can't be read here yet."
 
 msgid "Its own branch and copy of the files"
 msgstr "Its own branch and copy of the files"
@@ -13875,6 +13894,9 @@ msgstr "Nothing to open yet. Send a message first."
 msgid "Nothing was missed"
 msgstr "Nothing was missed"
 
+msgid "Nothing yet."
+msgstr "Nothing yet."
+
 msgid "Notice"
 msgstr "Notice"
 
@@ -15889,6 +15911,9 @@ msgstr "Privacy Policy"
 
 msgid "Private"
 msgstr "Private"
+
+msgid "Private. It reads this only in your chat with it."
+msgstr "Private. It reads this only in your chat with it."
 
 msgid "Pro"
 msgstr "Pro"
@@ -21199,6 +21224,9 @@ msgstr "This chat stopped because the conversation continued in a terminal."
 msgid "This chat was stopped."
 msgstr "This chat was stopped."
 
+msgid "This chat's rules"
+msgstr "This chat's rules"
+
 msgid "This closes every terminal session for your organization{runningCountSuffix} and starts a fresh daemon."
 msgstr "This closes every terminal session for your organization{runningCountSuffix} and starts a fresh daemon."
 
@@ -23087,6 +23115,9 @@ msgstr "What {0} is, who builds it, and who it's for. A San Francisco team, led 
 msgid "What {name} did"
 msgstr "What {name} did"
 
+msgid "What {name} remembers"
+msgstr "What {name} remembers"
+
 msgid "What are the benefits?"
 msgstr "What are the benefits?"
 
@@ -23137,6 +23168,12 @@ msgstr "What it does"
 
 msgid "What it does, and how you want it to work"
 msgstr "What it does, and how you want it to work"
+
+msgid "What it has written down to remember."
+msgstr "What it has written down to remember."
+
+msgid "What it is for and how to work. It follows these in every chat."
+msgstr "What it is for and how to work. It follows these in every chat."
 
 msgid "What needs doing"
 msgstr "What needs doing"

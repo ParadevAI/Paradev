@@ -649,6 +649,10 @@ msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Paradev tepsi menüsünde Host hizmeti > Yeniden başlat yolunu deneyin."
 
 #. placeholder {0}: agent.name
+msgid "{0}'s memory"
+msgstr "{0} belleği"
+
+#. placeholder {0}: agent.name
 msgid "{0}'s plugins"
 msgstr "{0} eklentileri"
 
@@ -1267,6 +1271,9 @@ msgstr "{name} durdu ve mesaj alamıyor."
 
 msgid "{name} wants more access"
 msgstr "{name} daha fazla erişim istiyor"
+
+msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
+msgstr "{name} bu notları kendisine söylenenlerden kendisi yazar. Birini değiştirmek için sohbette söyleyin."
 
 msgid "{name}: {hours} hours ({gbHours} GB-hours) per seat"
 msgstr "{name}: koltuk başına {hours} saat ({gbHours} GB-saat)"
@@ -1963,6 +1970,9 @@ msgstr "Paradev hakkında"
 
 msgid "About three weeks from first call to offer, ending with a paid work trial. Every step is with a founder, and you hear back within 48 hours."
 msgstr "İlk görüşmeden teklife yaklaşık üç hafta sürer ve ücretli bir deneme çalışmasıyla biter. Her adımda bir kurucuyla görüşürsünüz ve 48 saat içinde yanıt alırsınız."
+
+msgid "About you"
+msgstr "Hakkınızda"
 
 msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
 msgstr "Kesinlikle. Paradev hiçbir API çağrısını vekil olarak iletmez. Seçtiğiniz AI sağlayıcılarıyla doğrudan kendi API anahtarlarınızı kullanırsınız. Böylece maliyet ve kullanım üzerinde tam denetime sahip olursunuz."
@@ -6431,6 +6441,9 @@ msgstr "Bu çalışma alanının sohbetine ulaşılamadı."
 msgid "Couldn't reach workspace"
 msgstr "Çalışma alanına ulaşılamadı"
 
+msgid "Couldn't read its notes. Try again in a moment."
+msgstr "Notları okunamadı. Birazdan tekrar deneyin."
+
 msgid "Couldn't read this terminal's context."
 msgstr "Bu terminalin bağlamı okunamadı."
 
@@ -10256,6 +10269,9 @@ msgstr "Komutun nasıl açılacağı."
 msgid "How the prompt is delivered to the process."
 msgstr "İstemin sürece nasıl iletileceği."
 
+msgid "How this chat wants things done."
+msgstr "Bu sohbetin işlerin nasıl yapılmasını istediği."
+
 msgid "How tiers work →"
 msgstr "Katmanlar nasıl işler →"
 
@@ -11018,6 +11034,9 @@ msgstr "Talimatları"
 
 msgid "Its machine no longer exists."
 msgstr "Makinesi artık yok."
+
+msgid "Its notes can't be read here yet."
+msgstr "Notları burada henüz okunamıyor."
 
 msgid "Its own branch and copy of the files"
 msgstr "Kendi dalı ve dosyaların kendi kopyası"
@@ -13875,6 +13894,9 @@ msgstr "Henüz açılacak bir şey yok. Önce bir mesaj gönderin."
 msgid "Nothing was missed"
 msgstr "Hiçbir şey kaçırılmadı"
 
+msgid "Nothing yet."
+msgstr "Henüz bir şey yok."
+
 msgid "Notice"
 msgstr "Bildirim"
 
@@ -15889,6 +15911,9 @@ msgstr "Gizlilik Politikası"
 
 msgid "Private"
 msgstr "Özel"
+
+msgid "Private. It reads this only in your chat with it."
+msgstr "Özel. Bunu yalnızca sizinle olan sohbetinde okur."
 
 msgid "Pro"
 msgstr "Pro"
@@ -21199,6 +21224,9 @@ msgstr "Konuşma bir terminalde devam ettiği için bu sohbet durdu."
 msgid "This chat was stopped."
 msgstr "Bu sohbet durduruldu."
 
+msgid "This chat's rules"
+msgstr "Bu sohbetin kuralları"
+
 msgid "This closes every terminal session for your organization{runningCountSuffix} and starts a fresh daemon."
 msgstr "Bu işlem kuruluşunuzdaki her terminal oturumunu kapatır{runningCountSuffix} ve yeni bir daemon başlatır."
 
@@ -23087,6 +23115,9 @@ msgstr "{0} nedir, kimler geliştiriyor ve kimler için. Paralel kodlama ajanlar
 msgid "What {name} did"
 msgstr "{name} ne yaptı"
 
+msgid "What {name} remembers"
+msgstr "{name} neleri hatırlıyor"
+
 msgid "What are the benefits?"
 msgstr "Yan haklar neler?"
 
@@ -23137,6 +23168,12 @@ msgstr "Ne yapar"
 
 msgid "What it does, and how you want it to work"
 msgstr "Ne yaptığı ve nasıl çalışmasını istediğiniz"
+
+msgid "What it has written down to remember."
+msgstr "Hatırlamak için yazdıkları."
+
+msgid "What it is for and how to work. It follows these in every chat."
+msgstr "Ne için olduğu ve nasıl çalışacağı. Her sohbette bunlara uyar."
 
 msgid "What needs doing"
 msgstr "Ne yapılması gerekiyor"

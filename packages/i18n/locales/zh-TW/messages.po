@@ -649,6 +649,10 @@ msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}。請嘗試Paradev托盤選單 > 主機服務 > 重啟。"
 
 #. placeholder {0}: agent.name
+msgid "{0}'s memory"
+msgstr "{0} 的記憶"
+
+#. placeholder {0}: agent.name
 msgid "{0}'s plugins"
 msgstr "{0} 的外掛"
 
@@ -1267,6 +1271,9 @@ msgstr "{name} 已停止，無法接收訊息。"
 
 msgid "{name} wants more access"
 msgstr "{name} 要求更多存取權限"
+
+msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
+msgstr "{name} 會根據別人告訴它的內容自行寫下這些筆記。若要修改某一則,請在聊天中告訴它。"
 
 msgid "{name}: {hours} hours ({gbHours} GB-hours) per seat"
 msgstr "{name}：每席位 {hours} 小時（{gbHours} GB 小時）"
@@ -1963,6 +1970,9 @@ msgstr "關於Paradev"
 
 msgid "About three weeks from first call to offer, ending with a paid work trial. Every step is with a founder, and you hear back within 48 hours."
 msgstr "從第一次通話到發出 offer 大約三週，最後是一次有薪工作試用。每一步都由創辦人參與，48 小時內給你回覆。"
+
+msgid "About you"
+msgstr "關於你"
 
 msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
 msgstr "當然可以。Paradev不代理任何API呼叫。你直接用自己的API金鑰對接所選的AI提供商，成本和用量完全由你掌控。"
@@ -6431,6 +6441,9 @@ msgstr "無法連線到此工作區的聊天。"
 msgid "Couldn't reach workspace"
 msgstr "無法連線到工作區"
 
+msgid "Couldn't read its notes. Try again in a moment."
+msgstr "無法讀取它的筆記。請稍後再試。"
+
 msgid "Couldn't read this terminal's context."
 msgstr "無法讀取這個終端的上下文。"
 
@@ -10256,6 +10269,9 @@ msgstr "命令的開啟方式。"
 msgid "How the prompt is delivered to the process."
 msgstr "提示詞如何傳遞給處理程序。"
 
+msgid "How this chat wants things done."
+msgstr "這個聊天希望的做事方式。"
+
 msgid "How tiers work →"
 msgstr "等級如何計算 →"
 
@@ -11018,6 +11034,9 @@ msgstr "它的指示"
 
 msgid "Its machine no longer exists."
 msgstr "其機器已不存在。"
+
+msgid "Its notes can't be read here yet."
+msgstr "暫時無法在此讀取它的筆記。"
 
 msgid "Its own branch and copy of the files"
 msgstr "獨立的分支和檔案副本"
@@ -13875,6 +13894,9 @@ msgstr "目前沒有可開啟的內容。請先傳送一則訊息。"
 msgid "Nothing was missed"
 msgstr "沒有錯過的執行"
 
+msgid "Nothing yet."
+msgstr "尚無內容。"
+
 msgid "Notice"
 msgstr "提示"
 
@@ -15889,6 +15911,9 @@ msgstr "隱私政策"
 
 msgid "Private"
 msgstr "私有"
+
+msgid "Private. It reads this only in your chat with it."
+msgstr "私密。它只在與你的聊天中讀取這些內容。"
 
 msgid "Pro"
 msgstr "專業版"
@@ -21199,6 +21224,9 @@ msgstr "由於對話已在終端機中繼續，此聊天已停止。"
 msgid "This chat was stopped."
 msgstr "此聊天已停止。"
 
+msgid "This chat's rules"
+msgstr "這個聊天的規則"
+
 msgid "This closes every terminal session for your organization{runningCountSuffix} and starts a fresh daemon."
 msgstr "這會關閉你組織的所有終端會話{runningCountSuffix}並啟動全新的守護程式。"
 
@@ -23087,6 +23115,9 @@ msgstr "{0} 是什麼、由誰打造、為誰而做。一支由三位前 YC CTO 
 msgid "What {name} did"
 msgstr "{name} 做了什麼"
 
+msgid "What {name} remembers"
+msgstr "{name} 記住的內容"
+
 msgid "What are the benefits?"
 msgstr "有哪些福利？"
 
@@ -23137,6 +23168,12 @@ msgstr "它做什麼"
 
 msgid "What it does, and how you want it to work"
 msgstr "它做什麼，以及你希望它如何工作"
+
+msgid "What it has written down to remember."
+msgstr "它為了記住而寫下的內容。"
+
+msgid "What it is for and how to work. It follows these in every chat."
+msgstr "它的用途與工作方式。它在每個聊天中都遵循這些。"
 
 msgid "What needs doing"
 msgstr "需要做什麼"

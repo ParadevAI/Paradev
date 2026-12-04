@@ -649,6 +649,10 @@ msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Попробуйте меню Paradev в трее > Host Service > Restart."
 
 #. placeholder {0}: agent.name
+msgid "{0}'s memory"
+msgstr "Память {0}"
+
+#. placeholder {0}: agent.name
 msgid "{0}'s plugins"
 msgstr "Плагины {0}"
 
@@ -1267,6 +1271,9 @@ msgstr "{name} остановлен и не может получать сооб
 
 msgid "{name} wants more access"
 msgstr "{name} запрашивает больше доступа"
+
+msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
+msgstr "{name} сам пишет эти заметки на основе того, что ему говорят. Чтобы изменить заметку, скажите ему об этом в чате."
 
 msgid "{name}: {hours} hours ({gbHours} GB-hours) per seat"
 msgstr "{name}: {hours} часов ({gbHours} ГБ-часов) на место"
@@ -1963,6 +1970,9 @@ msgstr "О Paradev"
 
 msgid "About three weeks from first call to offer, ending with a paid work trial. Every step is with a founder, and you hear back within 48 hours."
 msgstr "Около трёх недель от первого звонка до оффера, в конце оплачиваемый пробный период. На каждом этапе вы общаетесь с основателем, и ответ приходит в течение 48 часов."
+
+msgid "About you"
+msgstr "О вас"
 
 msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
 msgstr "Конечно. Paradev не проксирует вызовы API. Вы используете свои собственные ключи API напрямую с любыми AI-провайдерами. Это значит полный контроль над расходами и потреблением."
@@ -6431,6 +6441,9 @@ msgstr "Не удалось подключиться к чату этого ра
 msgid "Couldn't reach workspace"
 msgstr "Не удалось подключиться к рабочей области"
 
+msgid "Couldn't read its notes. Try again in a moment."
+msgstr "Не удалось прочитать заметки. Повторите попытку чуть позже."
+
 msgid "Couldn't read this terminal's context."
 msgstr "Не удалось прочитать контекст этого терминала."
 
@@ -10256,6 +10269,9 @@ msgstr "Как открывается команда."
 msgid "How the prompt is delivered to the process."
 msgstr "Как промпт передаётся процессу."
 
+msgid "How this chat wants things done."
+msgstr "Как в этом чате принято делать дела."
+
 msgid "How tiers work →"
 msgstr "Как устроены уровни →"
 
@@ -11018,6 +11034,9 @@ msgstr "Его инструкции"
 
 msgid "Its machine no longer exists."
 msgstr "Его машина больше не существует."
+
+msgid "Its notes can't be read here yet."
+msgstr "Его заметки пока нельзя прочитать здесь."
 
 msgid "Its own branch and copy of the files"
 msgstr "Собственная ветка и собственная копия файлов"
@@ -13875,6 +13894,9 @@ msgstr "Пока нечего открывать. Сначала отправь�
 msgid "Nothing was missed"
 msgstr "Ничего не пропущено"
 
+msgid "Nothing yet."
+msgstr "Пока ничего."
+
 msgid "Notice"
 msgstr "Уведомление"
 
@@ -15889,6 +15911,9 @@ msgstr "Политика конфиденциальности"
 
 msgid "Private"
 msgstr "Приватный"
+
+msgid "Private. It reads this only in your chat with it."
+msgstr "Личное. Он читает это только в вашем чате с ним."
 
 msgid "Pro"
 msgstr "Pro"
@@ -21199,6 +21224,9 @@ msgstr "Этот чат остановлен, потому что разгово
 msgid "This chat was stopped."
 msgstr "Этот чат остановлен."
 
+msgid "This chat's rules"
+msgstr "Правила этого чата"
+
 msgid "This closes every terminal session for your organization{runningCountSuffix} and starts a fresh daemon."
 msgstr "Это закроет все сессии терминала вашей организации{runningCountSuffix} и запустит новый демон."
 
@@ -23087,6 +23115,9 @@ msgstr "Что такое {0}, кто его создаёт и для кого �
 msgid "What {name} did"
 msgstr "Что сделал {name}"
 
+msgid "What {name} remembers"
+msgstr "Что помнит {name}"
+
 msgid "What are the benefits?"
 msgstr "Какие у вас льготы?"
 
@@ -23137,6 +23168,12 @@ msgstr "Чем занимается"
 
 msgid "What it does, and how you want it to work"
 msgstr "Что он делает и как должен работать"
+
+msgid "What it has written down to remember."
+msgstr "Что он записал, чтобы помнить."
+
+msgid "What it is for and how to work. It follows these in every chat."
+msgstr "Для чего он нужен и как работать. Он следует этому в каждом чате."
 
 msgid "What needs doing"
 msgstr "Что нужно сделать"

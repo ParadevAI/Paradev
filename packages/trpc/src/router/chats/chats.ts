@@ -109,6 +109,8 @@ import {
 
 const RECENT_MESSAGES = 200;
 const TITLE_MAX = 60;
+/** As much of one of a Dev's memory files as the app shows. */
+const DEV_MEMORY_MAX_BYTES = 64 * 1024;
 /** As many Devs from the directory as a group holds. */
 const MAX_ADDED_PER_GROUP = 5;
 const TEXT_MAX = 10_000;
@@ -1985,6 +1987,51 @@ export const chatsRouter = {
 			publishChats(chatsUserChannel(userId), event);
 			publishChats(chatsUserChannel(userId), { type: "groups.changed" });
 			return { devId: input.devId };
+		}),
+
+	/**
+	 * What a Dev keeps in its folder for one chat: its instructions, that chat's
+	 * rules, and, for its owner only, what it knows about them. A member's own
+	 * Dev shows this to its owner alone; a group's Dev to the group's members.
+	 */
+	devMemory: personProcedure
+		.input(groupInput.extend({ devId: z.string().uuid() }))
+		.query(async ({ ctx, input }) => {
+			const userId = ctx.session.user.id;
+			await assertMember(userId, input.groupId);
+			const [agent] = await db
+				.select({
+					ownerUserId: chatsAgents.ownerUserId,
+					groupId: chatsAgents.groupId,
+				})
+				.from(chatsGroupAgents)
+				.innerJoin(chatsAgents, eq(chatsAgents.id, chatsGroupAgents.agentId))
+				.where(
+					and(
+						eq(chatsGroupAgents.groupId, input.groupId),
+						eq(chatsGroupAgents.agentId, input.devId),
+					),
+				);
+			if (!agent) throw notFound("Dev not found");
+			const isOwner = agent.ownerUserId === userId;
+			if (!isOwner && agent.ownerUserId !== null) {
+				throw forbidden("Only its owner can see what this Dev keeps");
+			}
+			const runtime = chatsTurnRuntime();
+			if (!runtime) return { available: false as const };
+			const rules = `rules/${input.groupId}.md`;
+			const about = "memory/you.md";
+			const files = await runtime.boxes.readFiles(
+				input.devId,
+				["AGENTS.md", rules, ...(isOwner ? [about] : [])],
+				DEV_MEMORY_MAX_BYTES,
+			);
+			return {
+				available: true as const,
+				instructions: files["AGENTS.md"] ?? null,
+				rules: files[rules] ?? null,
+				about: isOwner ? (files[about] ?? null) : undefined,
+			};
 		}),
 
 	/** Lets one of the person's own agents into a group they are in. */

@@ -19,6 +19,9 @@ export function memoryBoxes(): BoxProvider {
 			running.delete(agentId);
 		},
 		async removeFiles() {},
+		async readFiles(_agentId, paths) {
+			return Object.fromEntries(paths.map((path) => [path, null]));
+		},
 	};
 }
 

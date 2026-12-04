@@ -30,6 +30,15 @@ export interface BoxProvider {
 	 * name. The box may be running or stopped.
 	 */
 	removeFiles(agentId: string, paths: string[]): Promise<void>;
+	/**
+	 * Text files from the Dev's folder, by path there: the text, cut at
+	 * `maxBytes`, or null for one that is not there. The box may be running or stopped.
+	 */
+	readFiles(
+		agentId: string,
+		paths: string[],
+		maxBytes: number,
+	): Promise<Record<string, string | null>>;
 }
 
 export interface TurnStart {

@@ -649,6 +649,10 @@ msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Coba menu tray Paradev > Host Service > Restart."
 
 #. placeholder {0}: agent.name
+msgid "{0}'s memory"
+msgstr "Memori {0}"
+
+#. placeholder {0}: agent.name
 msgid "{0}'s plugins"
 msgstr "Plugin {0}"
 
@@ -1267,6 +1271,9 @@ msgstr "{name} berhenti dan tidak dapat menerima pesan."
 
 msgid "{name} wants more access"
 msgstr "{name} meminta akses lebih"
+
+msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
+msgstr "{name} menulis catatan ini sendiri, dari apa yang diberitahukan kepadanya. Untuk mengubahnya, beri tahu di chat."
 
 msgid "{name}: {hours} hours ({gbHours} GB-hours) per seat"
 msgstr "{name}: {hours} jam ({gbHours} GB-jam) per kursi"
@@ -1963,6 +1970,9 @@ msgstr "Tentang Paradev"
 
 msgid "About three weeks from first call to offer, ending with a paid work trial. Every step is with a founder, and you hear back within 48 hours."
 msgstr "Sekitar tiga minggu dari panggilan pertama hingga penawaran, diakhiri dengan uji coba kerja berbayar. Setiap tahap bersama pendiri, dan Anda mendapat kabar dalam 48 jam."
+
+msgid "About you"
+msgstr "Tentang Anda"
 
 msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
 msgstr "Tentu. Paradev tidak mem-proxy panggilan API apa pun. Anda memakai kunci API Anda sendiri langsung dengan penyedia AI mana pun yang Anda pilih. Artinya Anda punya kendali penuh atas biaya dan penggunaan."
@@ -6431,6 +6441,9 @@ msgstr "Tidak dapat menjangkau chat workspace ini."
 msgid "Couldn't reach workspace"
 msgstr "Tidak bisa menjangkau workspace"
 
+msgid "Couldn't read its notes. Try again in a moment."
+msgstr "Tidak dapat membaca catatannya. Coba lagi sebentar lagi."
+
 msgid "Couldn't read this terminal's context."
 msgstr "Konteks terminal ini tidak bisa dibaca."
 
@@ -10256,6 +10269,9 @@ msgstr "Bagaimana perintahnya dibuka."
 msgid "How the prompt is delivered to the process."
 msgstr "Cara prompt dikirimkan ke prosesnya."
 
+msgid "How this chat wants things done."
+msgstr "Cara chat ini ingin hal-hal dikerjakan."
+
 msgid "How tiers work →"
 msgstr "Cara kerja tingkat →"
 
@@ -11018,6 +11034,9 @@ msgstr "Instruksinya"
 
 msgid "Its machine no longer exists."
 msgstr "Mesinnya sudah tidak ada."
+
+msgid "Its notes can't be read here yet."
+msgstr "Catatannya belum dapat dibaca di sini."
 
 msgid "Its own branch and copy of the files"
 msgstr "Branch dan salinan file tersendiri"
@@ -13875,6 +13894,9 @@ msgstr "Belum ada yang bisa dibuka. Kirim pesan dulu."
 msgid "Nothing was missed"
 msgstr "Tidak ada yang terlewat"
 
+msgid "Nothing yet."
+msgstr "Belum ada."
+
 msgid "Notice"
 msgstr "Pemberitahuan"
 
@@ -15889,6 +15911,9 @@ msgstr "Kebijakan Privasi"
 
 msgid "Private"
 msgstr "Privat"
+
+msgid "Private. It reads this only in your chat with it."
+msgstr "Pribadi. Ia hanya membacanya di chat Anda dengannya."
 
 msgid "Pro"
 msgstr "Pro"
@@ -21199,6 +21224,9 @@ msgstr "Chat ini berhenti karena percakapan dilanjutkan di terminal."
 msgid "This chat was stopped."
 msgstr "Chat ini telah dihentikan."
 
+msgid "This chat's rules"
+msgstr "Aturan chat ini"
+
 msgid "This closes every terminal session for your organization{runningCountSuffix} and starts a fresh daemon."
 msgstr "Ini menutup setiap sesi terminal untuk organisasi Anda{runningCountSuffix} dan menjalankan daemon yang baru."
 
@@ -23087,6 +23115,9 @@ msgstr "Apa itu {0}, siapa yang membangunnya, dan untuk siapa. Tim San Francisco
 msgid "What {name} did"
 msgstr "Yang dilakukan {name}"
 
+msgid "What {name} remembers"
+msgstr "Yang diingat {name}"
+
 msgid "What are the benefits?"
 msgstr "Apa saja tunjangannya?"
 
@@ -23137,6 +23168,12 @@ msgstr "Apa yang dikerjakan"
 
 msgid "What it does, and how you want it to work"
 msgstr "Apa yang dilakukannya dan bagaimana Anda ingin ia bekerja"
+
+msgid "What it has written down to remember."
+msgstr "Apa yang telah dicatatnya untuk diingat."
+
+msgid "What it is for and how to work. It follows these in every chat."
+msgstr "Untuk apa ia ada dan cara bekerja. Ia mengikutinya di setiap chat."
 
 msgid "What needs doing"
 msgstr "Apa yang perlu dikerjakan"

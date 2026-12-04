@@ -649,6 +649,10 @@ msgid "{0}. Try the Paradev tray menu > Host Service > Restart."
 msgstr "{0}. Probeer het Paradev-menu in de menubalk > Hostservice > Opnieuw starten."
 
 #. placeholder {0}: agent.name
+msgid "{0}'s memory"
+msgstr "Geheugen van {0}"
+
+#. placeholder {0}: agent.name
 msgid "{0}'s plugins"
 msgstr "Plugins van {0}"
 
@@ -1267,6 +1271,9 @@ msgstr "{name} is gestopt en kan geen berichten ontvangen."
 
 msgid "{name} wants more access"
 msgstr "{name} wil meer toegang"
+
+msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
+msgstr "{name} schrijft deze notities zelf, op basis van wat het te horen krijgt. Zeg het in de chat om er een te wijzigen."
 
 msgid "{name}: {hours} hours ({gbHours} GB-hours) per seat"
 msgstr "{name}: {hours} uur ({gbHours} GB-uren) per gebruiker"
@@ -1963,6 +1970,9 @@ msgstr "Over Paradev"
 
 msgid "About three weeks from first call to offer, ending with a paid work trial. Every step is with a founder, and you hear back within 48 hours."
 msgstr "Ongeveer drie weken van eerste gesprek tot aanbod, afgesloten met een betaalde proefweek. Elke stap is met een oprichter, en je hoort binnen 48 uur van ons."
+
+msgid "About you"
+msgstr "Over jou"
 
 msgid "Absolutely. Paradev doesn't proxy any API calls. You use your own API keys directly with whatever AI providers you choose. This means you have full control over costs and usage."
 msgstr "Zeker. Paradev proxyt geen API-aanroepen. Je gebruikt je eigen API-sleutels rechtstreeks bij de AI-providers die je kiest. Zo houd je volledige controle over kosten en gebruik."
@@ -6431,6 +6441,9 @@ msgstr "De chat van deze workspace is niet bereikbaar."
 msgid "Couldn't reach workspace"
 msgstr "Kan werkruimte niet bereiken"
 
+msgid "Couldn't read its notes. Try again in a moment."
+msgstr "De notities konden niet worden gelezen. Probeer het zo opnieuw."
+
 msgid "Couldn't read this terminal's context."
 msgstr "De context van deze terminal kon niet worden gelezen."
 
@@ -10256,6 +10269,9 @@ msgstr "Hoe het commando opent."
 msgid "How the prompt is delivered to the process."
 msgstr "Hoe de prompt bij het proces wordt afgeleverd."
 
+msgid "How this chat wants things done."
+msgstr "Hoe deze chat dingen gedaan wil hebben."
+
 msgid "How tiers work →"
 msgstr "Hoe de niveaus werken →"
 
@@ -11018,6 +11034,9 @@ msgstr "Zijn instructies"
 
 msgid "Its machine no longer exists."
 msgstr "De machine bestaat niet meer."
+
+msgid "Its notes can't be read here yet."
+msgstr "De notities kunnen hier nog niet worden gelezen."
 
 msgid "Its own branch and copy of the files"
 msgstr "Een eigen branch en een eigen kopie van de bestanden"
@@ -13875,6 +13894,9 @@ msgstr "Nog niets om te openen. Stuur eerst een bericht."
 msgid "Nothing was missed"
 msgstr "Er is niets gemist"
 
+msgid "Nothing yet."
+msgstr "Nog niets."
+
 msgid "Notice"
 msgstr "Mededeling"
 
@@ -15889,6 +15911,9 @@ msgstr "Privacybeleid"
 
 msgid "Private"
 msgstr "Privé"
+
+msgid "Private. It reads this only in your chat with it."
+msgstr "Privé. Het leest dit alleen in jouw chat ermee."
 
 msgid "Pro"
 msgstr "Pro"
@@ -21199,6 +21224,9 @@ msgstr "Deze chat is gestopt omdat het gesprek in een terminal verderging."
 msgid "This chat was stopped."
 msgstr "Deze chat is gestopt."
 
+msgid "This chat's rules"
+msgstr "Regels van deze chat"
+
 msgid "This closes every terminal session for your organization{runningCountSuffix} and starts a fresh daemon."
 msgstr "Hiermee wordt elke terminalsessie van je organisatie{runningCountSuffix} gesloten en start een verse daemon."
 
@@ -23087,6 +23115,9 @@ msgstr "Wat {0} is, wie het bouwt en voor wie het bedoeld is. Een team uit San F
 msgid "What {name} did"
 msgstr "Wat {name} deed"
 
+msgid "What {name} remembers"
+msgstr "Wat {name} onthoudt"
+
 msgid "What are the benefits?"
 msgstr "Wat zijn de voordelen?"
 
@@ -23137,6 +23168,12 @@ msgstr "Wat hij doet"
 
 msgid "What it does, and how you want it to work"
 msgstr "Wat hij doet en hoe je wilt dat hij werkt"
+
+msgid "What it has written down to remember."
+msgstr "Wat het heeft opgeschreven om te onthouden."
+
+msgid "What it is for and how to work. It follows these in every chat."
+msgstr "Waarvoor het dient en hoe het moet werken. Het volgt dit in elke chat."
 
 msgid "What needs doing"
 msgstr "Wat er moet gebeuren"
