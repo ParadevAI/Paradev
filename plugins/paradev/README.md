@@ -77,18 +77,17 @@ browser. In Claude Code, you can also run `/mcp`.
 
 The skills run the `paradev` CLI when your agent has no Paradev MCP tools, and for the steps that
 the server does not cover, such as browser panes and pane layouts. The desktop app includes the
-CLI. To install it on its own and sign in:
+CLI. To install it on its own, follow
+[Install the CLI](https://docs.paradev.com/cli/getting-started), then sign in:
 
 ```bash
-curl -fsSL https://paradev.com/cli/install.sh | sh
 paradev auth login      # opens your browser to sign in
 paradev auth whoami     # confirms the account and organization
 ```
 
 `superset` is an alias for the same binary. For CI or a headless machine, pass an API key with
 `--api-key` or set `PARADEV_API_KEY`. Create the key in the desktop app, under **Settings → API
-Keys**. For Homebrew and other options, see
-[Install the CLI](https://docs.paradev.com/cli/getting-started).
+Keys**.
 
 ### 4. Ask your agent
 
@@ -235,8 +234,8 @@ plugin connects your agent to that server and adds skills that teach the agent h
 
 Not for most skills. They need the `paradev` CLI or the Paradev MCP tools, and a Paradev account.
 To run agents, you also need a Paradev host: the desktop app, a machine that runs `paradev start`,
-or a cloud workspace (paid plans). The `panes` and `browser` skills need the desktop app, because
-panes live there.
+or a cloud workspace (paid plans). The `panes` skill and browser panes need the desktop app,
+because panes live there. Without the app, the `browser` skill can use Browser Use instead.
 
 </details>
 
