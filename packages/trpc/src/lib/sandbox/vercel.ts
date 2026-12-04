@@ -10,6 +10,7 @@
  * ticket-checking gate in front of every port (`access.ts`).
  */
 
+import { setTimeout as delay } from "node:timers/promises";
 import * as Sentry from "@sentry/core";
 import { GOLDEN_BOX_VCPUS } from "@superset/shared/billing";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
@@ -513,12 +514,12 @@ export class CloudWorkspaceNotStartedError extends Error {
 	}
 }
 
-export type WakeClock = { now(): number; sleep(ms: number): Promise<void> };
-
-const systemClock: WakeClock = {
+const systemClock = {
 	now: () => Date.now(),
-	sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+	sleep: (ms: number, signal?: AbortSignal) =>
+		delay(ms, undefined, { signal }).catch(() => {}),
 };
+export type WakeClock = typeof systemClock;
 
 /** The boot's phases only: the lines between the stamps are step output. */
 export class SandboxNotReadyError extends Error {
@@ -762,16 +763,16 @@ export async function topUpSandboxSession(
 		: null;
 }
 
-/** A command on a crashed box ends in a 500 after 4.5 to 6.5 s, or never. */
+/** A command on a crashed box ends in a 500 after 4.5 to 6.4 s, or never. */
 const CRASHED_COMMAND_MIN_MS = 2_000;
 
 async function answersCommands(
 	sandbox: Sandbox,
 	clock: WakeClock,
+	signal: AbortSignal,
 ): Promise<boolean> {
-	const probe = new AbortController();
 	const sentAt = clock.now();
-	const answer = sandbox.runCommand({ cmd: "true", signal: probe.signal }).then(
+	const answer = sandbox.runCommand({ cmd: "true", signal }).then(
 		() => true,
 		(error) => {
 			const crashed =
@@ -782,15 +783,11 @@ async function answersCommands(
 			throw error;
 		},
 	);
-	const answered = await Promise.race([
+	answer.catch(() => {});
+	return Promise.race([
 		answer,
-		clock.sleep(HOST_PROBE_PATIENCE_MS).then(() => false),
+		clock.sleep(HOST_PROBE_PATIENCE_MS, signal).then(() => false),
 	]);
-	if (!answered) {
-		probe.abort();
-		answer.catch(() => {});
-	}
-	return answered;
 }
 
 export class SandboxCrashedError extends Error {
@@ -800,30 +797,19 @@ export class SandboxCrashedError extends Error {
 	}
 }
 
-/** Whether host-service is already serving, so a wake can skip the boot. */
-async function hostServiceAnswers(
+/** Null when the answer says nothing: no answer, or an error from Vercel's edge. */
+async function hostServiceAnswer(
 	hostTarget: string,
 	signal: AbortSignal,
-): Promise<boolean> {
-	try {
-		const response = await fetch(`${hostTarget}/trpc/health.check`, {
-			signal,
-		});
-		return response.ok;
-	} catch {
-		return false;
-	}
+): Promise<"serving" | "not listening" | null> {
+	const response = await fetch(`${hostTarget}/trpc/health.check`, {
+		signal,
+	}).catch(() => null);
+	if (response?.ok) return "serving";
+	const edgeError = response?.headers.get("x-vercel-error");
+	return edgeError === "SANDBOX_NOT_LISTENING" ? "not listening" : null;
 }
 
-/**
- * Brings a workspace's box to serving and returns once host-service answers.
- *
- * A stopped session is resumed by the boot command itself (runCommand resumes
- * before it runs); a running one is extended so an open workspace never hits
- * the idle stop. Either way the identity is rewritten (a bundle pin may have
- * moved), the credential rules are re-applied (a token may have aged), and
- * the managed environment is pushed again (a fresh session holds none).
- */
 /** A step that may resume the box: the first call on a stopped session does. */
 function providerStep<T>(name: string, run: () => Promise<T>): Promise<T> {
 	return Sentry.startSpan({ name, op: "sandbox.provider" }, run);
@@ -840,6 +826,15 @@ async function recordSnapshot(snapshotId: string | undefined): Promise<void> {
 	if (snapshot) span.setAttribute("sandbox.snapshot_bytes", snapshot.sizeBytes);
 }
 
+/**
+ * Brings a workspace's box to serving and returns once host-service answers.
+ *
+ * A stopped session is resumed by the boot command itself (runCommand resumes
+ * before it runs); a running one is extended so an open workspace never hits
+ * the idle stop. Either way the identity is rewritten (a bundle pin may have
+ * moved), the credential rules are re-applied (a token may have aged), and
+ * the managed environment is pushed again (a fresh session holds none).
+ */
 export async function wakeSandbox(args: {
 	providerSandboxId: string;
 	claim: SandboxClaim;
@@ -901,16 +896,14 @@ export async function wakeSandbox(args: {
 		}
 		if (!wasRunning && sandbox.timeout !== SESSION_TIMEOUT_MS) {
 			// A resume reuses the timeout saved at create, so older boxes keep theirs.
-			try {
-				await providerStep("update timeout", () =>
-					sandbox.update({ timeout: SESSION_TIMEOUT_MS }),
-				);
-			} catch (error) {
+			await providerStep("update timeout", () =>
+				sandbox.update({ timeout: SESSION_TIMEOUT_MS }),
+			).catch((error) =>
 				console.warn(
 					`[sandbox] timeout update failed for ${args.providerSandboxId}`,
 					error,
-				);
-			}
+				),
+			);
 		}
 		if (!wasRunning) {
 			const agentsDrive = await agentToolsDrive(args.claim, sandbox.region);
@@ -935,29 +928,31 @@ export async function wakeSandbox(args: {
 				).catch(() => {});
 			}
 		}
-		// A box that is already serving needs neither a fresh identity file nor
-		// another boot. The policy still goes out: a credential may have aged.
+		const probe = new AbortController();
 		const answers =
 			wasRunning && args.claim.workspaceDrive
 				? providerStep(
 						"check commands",
 						async () =>
-							(await answersCommands(sandbox, clock)) ||
-							answersCommands(sandbox, clock),
+							(await answersCommands(sandbox, clock, probe.signal)) ||
+							answersCommands(sandbox, clock, probe.signal),
 					)
 				: null;
 		answers?.catch(() => {});
-		const serving =
-			wasRunning &&
-			(await providerStep("check host", () =>
-				hostServiceAnswers(
-					hostTarget,
-					probeSignal(startedAt + WAKE_READY_DEADLINE_MS, clock),
-				),
-			));
-		if (answers && !serving && !(await answers)) {
-			throw new SandboxCrashedError(args.providerSandboxId);
-		}
+		const host = wasRunning
+			? await providerStep("check host", () =>
+					hostServiceAnswer(
+						hostTarget,
+						probeSignal(startedAt + WAKE_READY_DEADLINE_MS, clock),
+					),
+				)
+			: null;
+		const serving = host === "serving";
+		const crashed = host === "not listening" && answers && !(await answers);
+		probe.abort();
+		if (crashed) throw new SandboxCrashedError(args.providerSandboxId);
+		// A box that is already serving needs neither a fresh identity file nor
+		// another boot. The policy still goes out: a credential may have aged.
 		await Sentry.startSpan(
 			{ name: "apply claim", op: "sandbox.provider" },
 			() =>
@@ -1165,7 +1160,7 @@ async function waitForStopSnapshot(
 		if (sandbox.status === "stopped" && current && current !== previous) {
 			return current;
 		}
-		await new Promise((resolve) => setTimeout(resolve, 2000));
+		await delay(2000);
 	}
 	throw new Error(`${name} did not snapshot in time`);
 }

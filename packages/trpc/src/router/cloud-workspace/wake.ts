@@ -281,8 +281,10 @@ async function nameBox(row: CloudWorkspaceRow, name: string): Promise<string> {
 export async function restartCloudWorkspace(
 	row: CloudWorkspaceRow,
 ): Promise<WokenCloudWorkspace> {
-	const { running } = await describeSandbox(row.providerSandboxId);
-	if (!running) return wakeCloudWorkspace(row);
+	const box = await describeSandbox(row.providerSandboxId).catch((error) =>
+		error instanceof SandboxUnavailableError ? null : Promise.reject(error),
+	);
+	if (!box?.running) return wakeCloudWorkspace(row);
 	return wakeAfterStop(
 		row,
 		await stopAndSnapshot(row.providerSandboxId, {

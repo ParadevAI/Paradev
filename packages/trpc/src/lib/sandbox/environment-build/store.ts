@@ -5,7 +5,7 @@ import {
 	environments,
 	type SelectEnvironmentBuild,
 } from "@superset/db/schema";
-import { and, desc, eq, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, ne, sql } from "drizzle-orm";
 
 type EnvironmentRow = typeof environments.$inferSelect;
 type Transaction = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
@@ -173,7 +173,9 @@ export async function succeedBuild(args: {
 				status: "succeeded",
 				goldenRef: args.goldenRef,
 				finishedAt: new Date(),
-				templateDeletedAt: args.templateSealed ? undefined : new Date(),
+				templateDeletedAt: args.templateSealed
+					? undefined
+					: sql`case when ${environmentBuilds.templateDrive} is not null then now() end`,
 			})
 			.where(eq(environmentBuilds.id, args.build.id));
 		return true;

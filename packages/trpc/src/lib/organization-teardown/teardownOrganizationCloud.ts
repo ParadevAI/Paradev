@@ -46,7 +46,7 @@ export interface TeardownDeps {
 	now: () => number;
 }
 
-/** An environment's fork golden and every box its running or kept builds may hold; an image source is shared and never listed. */
+/** An image source is shared, so it is never listed. */
 export function environmentBoxes(
 	environment: { sourceKind: string; sourceRef: string },
 	builds: Array<{ id: string; goldenRef: string | null }>,
