@@ -84,6 +84,10 @@ bind_drive() {
 		$SUPERSET_DRIVE_STATE_DIR $SUPERSET_STATE_DIR
 		$SUPERSET_DRIVE_DOCKER_DIR $SUPERSET_DOCKER_DIR
 	EOF
+	# Vercel mounts the drive with delalloc: a file's data can reach it 30 s
+	# after its name does, so git's objects must be fsynced to survive a crash.
+	sysctl -qw vm.dirty_expire_centisecs=500 vm.dirty_writeback_centisecs=100
+	git config --system core.fsync objects
 	stamp "drive.bound"
 }
 bind_drive

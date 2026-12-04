@@ -19,6 +19,11 @@ const boot = readFileSync(
 	"utf8",
 );
 
+const overlayRoot = readFileSync(
+	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-overlay-root"),
+	"utf8",
+);
+
 const memguard = readFileSync(
 	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-memguard"),
 	"utf8",
@@ -66,7 +71,7 @@ ${block}`,
 		});
 	});
 
-	test("bind_drive binds the four directories of a drive that has workspace/, skips mounted ones, and does nothing otherwise", () => {
+	test("bind_drive binds the four directories of a drive that has workspace/, skips mounted ones, writes back within 5 s, fsyncs git's objects, and does nothing otherwise", () => {
 		const drive = mkdtempSync(join(tmpdir(), "drive-layout-"));
 		const start = boot.indexOf("bind_drive() {");
 		const run = (mounted: boolean) =>
@@ -78,6 +83,8 @@ ${block}`,
 mountpoint() { return ${mounted ? 0 : 1}; }
 mkdir() { :; }
 mount() { echo "mount $*"; }
+sysctl() { echo "sysctl $*"; }
+git() { echo "git $*"; }
 ${boot.slice(start, boot.indexOf("\n}\n", start) + 3)}
 bind_drive`,
 				],
@@ -102,10 +109,50 @@ bind_drive`,
 mount --bind /d/home /home/ubuntu
 mount --bind /d/state /var/lib/superset
 mount --bind /d/docker /var/lib/docker
+sysctl -qw vm.dirty_expire_centisecs=500 vm.dirty_writeback_centisecs=100
+git config --system core.fsync objects
 stamp drive.bound
 `,
 		);
-		expect(run(true).stdout).toBe("stamp drive.bound\n");
+		expect(run(true).stdout).toBe(
+			`sysctl -qw vm.dirty_expire_centisecs=500 vm.dirty_writeback_centisecs=100
+git config --system core.fsync objects
+stamp drive.bound
+`,
+		);
+	});
+
+	test("the overlay's upper image is mounted through a direct-I/O loop device", () => {
+		const start = overlayRoot.indexOf("mount_upper_fs() {");
+		const image = join(
+			mkdtempSync(join(tmpdir(), "ovl-slice-upper-")),
+			"upper.img",
+		);
+		writeFileSync(image, "");
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -euo pipefail
+mountpoint() { return 1; }
+mkdir() { :; }
+e2fsck() { :; }
+losetup() { echo "losetup $*" >&2; echo /dev/loop7; }
+mount() { echo "mount $*" >&2; }
+${overlayRoot.slice(start, overlayRoot.indexOf("\n}\n", start) + 3)}
+mount_upper_fs`,
+			],
+			{
+				env: { PATH: process.env.PATH, IMAGE: image, UPPER_FS: "/upper" },
+				encoding: "utf8",
+			},
+		);
+		expect(result).toMatchObject({
+			status: 0,
+			stderr: `losetup --direct-io=on --find --show ${image}
+mount -o noatime,nodelalloc /dev/loop7 /upper
+`,
+		});
 	});
 
 	test("starts memguard after host-service, detached from the boot lock", () => {

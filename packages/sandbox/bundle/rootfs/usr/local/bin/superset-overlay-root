@@ -45,7 +45,7 @@ mount_upper_fs() {
 	e2fsck -p "$IMAGE" > /dev/null || rc=$?
 	[ "$rc" -lt 4 ] || refuse "e2fsck of ${IMAGE} exited ${rc}"
 	mkdir -p "$UPPER_FS"
-	mount -o loop,noatime,nodelalloc "$IMAGE" "$UPPER_FS"
+	mount -o noatime,nodelalloc "$(losetup --direct-io=on --find --show "$IMAGE")" "$UPPER_FS"
 }
 
 platform_files() {
