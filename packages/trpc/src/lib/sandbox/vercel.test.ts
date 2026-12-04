@@ -842,6 +842,8 @@ describe("a running drive-layout box whose host does not answer", () => {
 		| "slow 504"
 		| "429" = "answer";
 	let elapsed = 0;
+	let edge: "not listening" | "down" = "not listening";
+	let probeAborted = false;
 	const calls: string[] = [];
 	stub(Sandbox, {
 		get: async () => ({
@@ -857,8 +859,11 @@ describe("a running drive-layout box whose host does not answer", () => {
 			writeFiles: async () => {
 				calls.push("writeFiles");
 			},
-			runCommand: async (params: { cmd: string }) => {
+			runCommand: async (params: { cmd: string; signal?: AbortSignal }) => {
 				calls.push(`run ${params.cmd}`);
+				params.signal?.addEventListener("abort", () => {
+					probeAborted = true;
+				});
 				if (commands === "hang") await new Promise(() => {});
 				if (commands === "500 once") {
 					commands = "answer";
@@ -876,7 +881,11 @@ describe("a running drive-layout box whose host does not answer", () => {
 	});
 	stub(globalThis, {
 		fetch: async () => {
-			throw new Error("not serving");
+			if (edge === "down") throw new Error("edge down");
+			return new Response("This sandbox isn’t listening", {
+				status: 502,
+				headers: { "x-vercel-error": "SANDBOX_NOT_LISTENING" },
+			});
 		},
 	});
 	const wake = () =>
@@ -921,6 +930,23 @@ describe("a running drive-layout box whose host does not answer", () => {
 		calls.length = 0;
 		await expect(wake()).rejects.toBeInstanceOf(SandboxCrashedError);
 		expect(calls).toEqual(["run true", "run true"]);
+	});
+
+	test.each([
+		"hang",
+		"500",
+	] as const)("one whose command fails (%s) while Vercel's edge gives no answer is an incident, not a crash: the boot runs and the probe is ended", async (failure) => {
+		commands = failure;
+		edge = "down";
+		probeAborted = false;
+		calls.length = 0;
+		const woken = wake();
+		woken.catch(() => {});
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		edge = "not listening";
+		expect(calls).toContain("run sudo");
+		expect(calls).not.toContain("stop");
+		expect(probeAborted).toBe(true);
 	});
 
 	test("one failed probe is not a crash: a second that answers keeps the boot path", async () => {

@@ -32,8 +32,12 @@ const ROW = {
 
 describe("restartCloudWorkspace", () => {
 	const recordedAsleep: Array<[string, { sessionId: string | null }]> = [];
+	let gone = false;
 	stub(sandbox, {
-		describeSandbox: async () => ({ running: true }),
+		describeSandbox: async () => {
+			if (gone) throw new sandbox.SandboxUnavailableError("ws-box");
+			return { running: true };
+		},
 		stopAndSnapshot: async () => ({ sessionId: "session_1" }),
 		buildSandboxClaim: async () => {
 			throw new Error("wake not under test");
@@ -58,6 +62,19 @@ describe("restartCloudWorkspace", () => {
 			} as Parameters<typeof restartCloudWorkspace>[0]),
 		).rejects.toThrow("wake not under test");
 		expect(recordedAsleep).toEqual([["ws_1", { sessionId: "session_1" }]]);
+	});
+
+	test("a box that is gone is not stopped: the restart is a wake, which makes it again", async () => {
+		recordedAsleep.length = 0;
+		gone = true;
+		await expect(
+			restartCloudWorkspace({
+				id: "ws_1",
+				providerSandboxId: "ws-box",
+			} as Parameters<typeof restartCloudWorkspace>[0]),
+		).rejects.toThrow("wake not under test");
+		gone = false;
+		expect(recordedAsleep).toEqual([]);
 	});
 });
 
