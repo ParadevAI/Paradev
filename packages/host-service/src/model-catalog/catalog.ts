@@ -121,7 +121,7 @@ export function withoutDefaultAlias(models: CatalogModel[]): CatalogModel[] {
 
 type Discovered = Pick<
 	AgentModelCatalog,
-	"models" | "defaultModel" | "defaultEffort"
+	"models" | "defaultModel" | "defaultEffort" | "defaultEfforts"
 >;
 type Context = Awaited<ReturnType<typeof context>>;
 
@@ -132,16 +132,28 @@ function bundledCatalog(presetId: string): AgentModelCatalog {
 	};
 }
 
-function fromConfigOptions(options: SessionConfigOption[]): Discovered {
+export function fromConfigOptions(options: SessionConfigOption[]): Discovered {
 	const model = options.find((entry) => entry.category === "model");
 	const effort = options.find((entry) => entry.category === "thought_level");
 	if (!model) throw new NoModelListing();
+	const defaultEfforts = effort?.options.length
+		? effort.options.map(({ id, label }) => ({ id, label }))
+		: undefined;
+	const models =
+		defaultEfforts && model.currentValue
+			? model.options.map((entry) =>
+					entry.id === model.currentValue
+						? { ...entry, efforts: entry.efforts ?? defaultEfforts }
+						: entry,
+				)
+			: model.options;
 	return {
-		models: model.options,
+		models,
 		defaultModel: runtimeDefaultOption(model.options, model.currentValue),
 		defaultEffort: effort
 			? runtimeDefaultOption(effort.options, effort.currentValue)
 			: undefined,
+		...(defaultEfforts ? { defaultEfforts } : {}),
 	};
 }
 

@@ -6,7 +6,6 @@ import { errorMessage } from "@superset/i18n/errors";
 import {
 	findModelLevel,
 	getAgentEffortSupport,
-	getAgentEfforts,
 	getAgentModelSupport,
 	getAgentModeSupport,
 } from "@superset/shared/agent-models";
@@ -599,7 +598,7 @@ export function NewWorkspaceScreen({
 	const acpChatEnabled = useAcpChatEnabled();
 	const {
 		catalogs,
-		catalogEfforts,
+		effortOptions,
 		defaultEffortLabel,
 		modelSupport,
 		selectedModel,
@@ -618,8 +617,8 @@ export function NewWorkspaceScreen({
 		: undefined;
 	const { selectedEffort, setSelectedEffort } = useAgentEffortPreference(
 		EFFORT_STORAGE_KEY,
-		effortSupport || catalogEfforts?.length ? selectedPresetId : null,
-		catalogEfforts?.map((effort) => effort.id),
+		effortSupport || effortOptions.length > 0 ? selectedPresetId : null,
+		effortOptions.map((effort) => effort.id),
 	);
 	const catalogModels = catalogs[selectedAgent]?.models;
 	useEffect(() => {
@@ -629,24 +628,6 @@ export function NewWorkspaceScreen({
 		setSelectedModel(level.model.id);
 		setSelectedEffort(level.effort.id);
 	}, [catalogModels, selectedModel, setSelectedModel, setSelectedEffort]);
-	// Codex's top effort is missing on its Luna models and cursor-agent
-	// has a ladder for only some models, so the offered list follows the model
-	// picker and the control disappears when there is nothing to offer. A
-	// remembered effort the current model rejects stays stored but shows (and
-	// launches) as the agent default.
-	const effortOptions = useMemo(
-		() =>
-			catalogEfforts?.length
-				? catalogEfforts
-				: selectedPresetId &&
-						(!selectedModel ||
-							getAgentModelSupport(selectedPresetId)?.models.some(
-								(entry) => entry.id === selectedModel,
-							))
-					? getAgentEfforts(selectedPresetId, selectedModel ?? undefined)
-					: [],
-		[catalogEfforts, selectedPresetId, selectedModel],
-	);
 	const launchedEffort = effortOptions.find(
 		(option) => option.id === selectedEffort,
 	);
