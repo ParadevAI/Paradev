@@ -5539,7 +5539,7 @@ msgid "Connected to {connectedOrgName}"
 msgstr "Collegato a {connectedOrgName}"
 
 msgid "Connected to GitHub"
-msgstr "Connesso a GitHub"
+msgstr "Collegato a GitHub"
 
 msgid "Connected to GitHub as {accountLogin}"
 msgstr "Collegato a GitHub come {accountLogin}"

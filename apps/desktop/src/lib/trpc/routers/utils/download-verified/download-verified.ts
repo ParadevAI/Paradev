@@ -11,7 +11,8 @@ export type InstallFailure =
 	| "checksum"
 	| "signature"
 	| "disk-full"
-	| "install";
+	| "install"
+	| "stalled";
 
 export class InstallError extends Error {
 	constructor(readonly reason: InstallFailure) {

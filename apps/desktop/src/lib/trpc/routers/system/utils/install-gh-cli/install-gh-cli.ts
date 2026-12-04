@@ -121,6 +121,7 @@ export async function installGhCli(
 	const emit = (event: GhInstallEvent) => options.onProgress?.(event);
 	const arch = options.arch === "arm64" ? "arm64" : "amd64";
 	let workDir: string | null = null;
+	let staged: string | null = null;
 	let downloadUrl: string | null = null;
 
 	try {
@@ -164,9 +165,10 @@ export async function installGhCli(
 			throw new InstallError("signature");
 		}
 
+		options.signal?.throwIfAborted();
 		emit({ stage: "installing" });
 		const target = path.join(options.binDir, "gh");
-		const staged = `${target}.${process.pid}.tmp`;
+		staged = `${target}.${process.pid}.tmp`;
 		await fs.mkdir(options.binDir, { recursive: true });
 		await fs.copyFile(extractedBinary, staged);
 		await fs.chmod(staged, 0o755);
@@ -176,6 +178,7 @@ export async function installGhCli(
 			(await readVersion(target)).match(/gh version (\S+)/)?.[1] ?? version;
 		return { stage: "done", version: installedVersion };
 	} catch (error) {
+		if (staged) await fs.rm(staged, { force: true }).catch(() => {});
 		return { stage: "failed", reason: installFailureOf(error), downloadUrl };
 	} finally {
 		if (workDir) {

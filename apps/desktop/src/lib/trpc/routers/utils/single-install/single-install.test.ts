@@ -121,3 +121,62 @@ describe("createSingleInstall", () => {
 		expect(events).toEqual(["downloading", "cancelled"]);
 	});
 });
+
+describe("createSingleInstall stall", () => {
+	test("stops an install that reports nothing, so Try again starts a new one", async () => {
+		const installs = createSingleInstall({
+			cancelled: "cancelled",
+			stall: { event: "stalled", afterMs: 5 },
+		});
+		let starts = 0;
+		let firstAborted = false;
+		const hang = async (emit: (event: string) => void, signal: AbortSignal) => {
+			starts++;
+			emit("downloading");
+			await new Promise<void>((resolve) =>
+				signal.addEventListener("abort", () => {
+					firstAborted = true;
+					resolve();
+				}),
+			);
+			return "failed";
+		};
+		const seen: string[] = [];
+		installs.join("gh", hang, (event) => seen.push(event));
+		await new Promise((r) => setTimeout(r, 20));
+		expect(seen).toEqual(["downloading", "stalled"]);
+		expect(firstAborted).toBe(true);
+
+		const retry: string[] = [];
+		installs.join(
+			"gh",
+			async () => "done",
+			(event) => retry.push(event),
+		);
+		await new Promise((r) => setTimeout(r, 5));
+		expect(starts).toBe(1);
+		expect(retry).toEqual(["done"]);
+	});
+
+	test("leaves a step that prints no progress alone", async () => {
+		const installs = createSingleInstall({
+			cancelled: "cancelled",
+			stall: { event: "stalled", afterMs: 5, isQuiet: (e) => e === "brew" },
+		});
+		const gate = deferred();
+		const seen: string[] = [];
+		installs.join(
+			"gh",
+			async (emit) => {
+				emit("brew");
+				await gate.promise;
+				return "done";
+			},
+			(event) => seen.push(event),
+		);
+		await new Promise((r) => setTimeout(r, 20));
+		gate.resolve();
+		await settle();
+		expect(seen).toEqual(["brew", "done"]);
+	});
+});

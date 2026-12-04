@@ -11,7 +11,10 @@ interface StepErrorProps {
 
 export function StepError({ message, onRetry, fallback }: StepErrorProps) {
 	return (
-		<div className="flex flex-col gap-3 rounded-md border bg-muted/40 px-3.5 py-3 text-sm">
+		<div
+			role="alert"
+			className="flex flex-col gap-3 rounded-md border bg-muted/40 px-3.5 py-3 text-sm"
+		>
 			<div className="flex items-start gap-2.5">
 				<LuTriangleAlert className="mt-0.5 size-3.5 shrink-0 text-destructive" />
 				<span className="select-text cursor-text text-foreground">

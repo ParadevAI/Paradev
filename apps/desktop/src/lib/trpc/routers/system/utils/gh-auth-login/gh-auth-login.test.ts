@@ -97,6 +97,17 @@ describe("gh sign-in", () => {
 		expect(state.pending).toBe(false);
 	});
 
+	test("a failed setup-git after sign-in is tried again later", async () => {
+		const { deps, state } = fakeDeps(true);
+		deps.runGh = async () => {
+			throw new Error("gh auth setup-git failed");
+		};
+		const events = await signIn(deps);
+
+		expect(events.map((event) => event.type)).toEqual(["code", "done"]);
+		expect(state.pending).toBe(true);
+	});
+
 	test("sets up git credentials for an earlier sign-in once git works", async () => {
 		const { deps, ghCalls } = fakeDeps(false);
 		expect(await setUpGitCredentials(deps)).toBe(false);

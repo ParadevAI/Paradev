@@ -15,13 +15,14 @@ import { net } from "electron";
 import { publicProcedure, router } from "../..";
 import { macArch } from "../utils/mac-arch";
 import {
-	createSingleInstall,
-	installSubscription,
-} from "../utils/single-install";
-import {
 	execWithShellEnv,
 	getProcessEnvWithShellEnv,
 } from "../utils/shell-env";
+import {
+	createSingleInstall,
+	INSTALL_STALL_MS,
+	installSubscription,
+} from "../utils/single-install";
 import {
 	createGhCliDeps,
 	finishPendingGhGitSetup,
@@ -160,9 +161,12 @@ async function installCommandLineToolsOnMac() {
 	return result;
 }
 
-async function installGhWithBrew(): Promise<GhInstallEvent> {
+async function installGhWithBrew(signal: AbortSignal): Promise<GhInstallEvent> {
 	try {
-		await execWithShellEnv("brew", ["install", "gh"], { timeout: 600_000 });
+		await execWithShellEnv("brew", ["install", "gh"], {
+			timeout: 600_000,
+			signal,
+		});
 		const { version } = await detectGhCli();
 		return { stage: "done", version: version ?? "" };
 	} catch {
@@ -176,7 +180,7 @@ async function installGh(
 ): Promise<GhInstallEvent> {
 	if (process.platform !== "darwin") {
 		emit({ stage: "installing", untimed: true });
-		return installGhWithBrew();
+		return installGhWithBrew(signal);
 	}
 	return installGhCli({
 		binDir: getToolsBinDir(),
@@ -191,6 +195,11 @@ type GhInstallUpdate = GhInstallEvent | { stage: "cancelled" };
 
 const ghInstalls = createSingleInstall<GhInstallUpdate>({
 	cancelled: { stage: "cancelled" },
+	stall: {
+		event: { stage: "failed", reason: "stalled", downloadUrl: null },
+		afterMs: INSTALL_STALL_MS,
+		isQuiet: (event) => event.stage === "installing" && event.untimed === true,
+	},
 });
 
 export const createSystemRouter = () => {

@@ -80,7 +80,10 @@ export function runGhAuthLogin(
 			return;
 		}
 		if (gitUsable) {
-			await deps.runGh(SETUP_GIT_ARGS).catch(() => {});
+			await deps
+				.runGh(SETUP_GIT_ARGS)
+				.catch(() => deps.setGitSetupPending(true))
+				.catch(() => {});
 		} else {
 			await deps
 				.runGh(["config", "set", "-h", "github.com", "git_protocol", "https"])

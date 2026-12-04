@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useStallTimeout } from "renderer/routes/_authenticated/hooks/useStallTimeout";
 
 export type ToolInstallFailure =
 	| "unsupported"
@@ -36,8 +35,6 @@ export type ToolInstallState =
 			downloadUrl: string | null;
 	  };
 
-const INSTALL_STALL_TIMEOUT_MS = 60_000;
-
 export function isInstallRunning(event: ToolInstallEvent): boolean {
 	return (
 		event.stage === "downloading" ||
@@ -71,31 +68,16 @@ export function nextToolInstallState(
 	}
 }
 
-/**
- * The state of one install subscription, failed as "stalled" after a minute
- * with no progress, except during a step that prints none (brew).
- */
+/** The state of one install subscription. The main process fails a stalled install. */
 export function useToolInstallState({
 	onInstalled,
 	onCancelled,
-	timeoutMs = INSTALL_STALL_TIMEOUT_MS,
 }: {
 	onInstalled: () => void;
 	/** Someone pressed Cancel, here or on another screen. */
 	onCancelled: () => void;
-	timeoutMs?: number;
 }) {
 	const [state, setState] = useState<ToolInstallState>({ stage: "starting" });
-
-	useStallTimeout({
-		active:
-			state.stage !== "failed" &&
-			!(state.stage === "installing" && state.untimed),
-		resetKey: state.stage === "downloading" ? state.receivedBytes : state.stage,
-		timeoutMs,
-		onTimeout: () =>
-			setState({ stage: "failed", reason: "stalled", downloadUrl: null }),
-	});
 
 	return {
 		state,

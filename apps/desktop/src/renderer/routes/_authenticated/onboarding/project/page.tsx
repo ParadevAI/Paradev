@@ -96,6 +96,7 @@ function OnboardingProjectPage() {
 	const [busy, setBusy] = useState(false);
 	const [cloneError, setCloneError] = useState<CloneError | null>(null);
 	const [ghAuthOpen, setGhAuthOpen] = useState(false);
+	const { data: ghStatus } = electronTrpc.system.detectGhCli.useQuery();
 	const [emptyProjectOpen, setEmptyProjectOpen] = useState(false);
 	const [templateOpen, setTemplateOpen] = useState(false);
 	const [cloneOpen, setCloneOpen] = useState(false);
@@ -371,7 +372,7 @@ function OnboardingProjectPage() {
 			/>
 			<GitHubCliDialog
 				open={ghAuthOpen}
-				startWith="auth"
+				startWith={ghStatus?.installed === false ? "install" : "auth"}
 				onOpenChange={setGhAuthOpen}
 			/>
 			{importOffer.dialog}

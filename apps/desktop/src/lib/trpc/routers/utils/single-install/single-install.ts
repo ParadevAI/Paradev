@@ -19,15 +19,34 @@ export type StartInstall<E> = (
  * (onboarding, a chat card, Settings, Try again) joins the running install
  * and gets its latest event, so no two installs touch the same files. A
  * screen that closes only stops listening; only `cancel` stops the install,
- * and an install that comes after it waits for it to stop.
+ * and an install that comes after it waits for it to stop. An install that
+ * reports nothing for `stall.afterMs` is stopped the same way and ends with
+ * `stall.event`, so Try again starts a new one instead of joining it.
  */
-export function createSingleInstall<E>({ cancelled }: { cancelled: E }) {
+export function createSingleInstall<E>({
+	cancelled,
+	stall,
+}: {
+	cancelled: E;
+	stall?: {
+		event: E;
+		afterMs: number;
+		/** A step that prints no progress, e.g. brew. */
+		isQuiet?: (event: E) => boolean;
+	};
+}) {
 	const runs = new Map<string, Run<E>>();
 	const watchers = new Map<string, Set<Listener<E>>>();
 
 	const running = (key: string): Run<E> | undefined => {
 		const run = runs.get(key);
 		return run && !run.controller.signal.aborted ? run : undefined;
+	};
+
+	const stop = (run: Run<E>, last: E) => {
+		run.controller.abort();
+		for (const each of run.listeners) each(last);
+		run.listeners.clear();
 	};
 
 	const listen = (run: Run<E>, listener: Listener<E>) => {
@@ -51,19 +70,27 @@ export function createSingleInstall<E>({ cancelled }: { cancelled: E }) {
 				controller: new AbortController(),
 				finished: Promise.resolve(),
 			};
+			let stallTimer: ReturnType<typeof setTimeout> | undefined;
+			const watchForStall = () => {
+				clearTimeout(stallTimer);
+				if (!stall || (run.last && stall.isQuiet?.(run.last))) return;
+				stallTimer = setTimeout(() => stop(run, stall.event), stall.afterMs);
+			};
 			const emit = (event: E) => {
 				if (run.controller.signal.aborted) return;
 				run.last = event;
+				watchForStall();
 				for (const each of run.listeners) each(event);
 			};
 			run.finished = previous
-				.then(() =>
-					run.controller.signal.aborted
-						? undefined
-						: start(emit, run.controller.signal).then(emit),
-				)
+				.then(() => {
+					if (run.controller.signal.aborted) return;
+					watchForStall();
+					return start(emit, run.controller.signal).then(emit);
+				})
 				.catch(() => {})
 				.finally(() => {
+					clearTimeout(stallTimer);
 					if (runs.get(key) === run) runs.delete(key);
 				});
 			runs.set(key, run);
@@ -90,10 +117,7 @@ export function createSingleInstall<E>({ cancelled }: { cancelled: E }) {
 
 		cancel(key: string) {
 			const current = running(key);
-			if (!current) return;
-			current.controller.abort();
-			for (const each of current.listeners) each(cancelled);
-			current.listeners.clear();
+			if (current) stop(current, cancelled);
 		},
 	};
 }
@@ -120,3 +144,6 @@ export function installSubscription<E extends { stage: string }>(
 		}),
 	);
 }
+
+/** No progress for this long fails an install as "stalled". */
+export const INSTALL_STALL_MS = 60_000;
