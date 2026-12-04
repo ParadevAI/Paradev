@@ -215,6 +215,7 @@ export const hostAgentConfigs = sqliteTable(
 		// Args that fork a previous session into a new provider session id.
 		forkArgsJson: text("fork_args_json").notNull().default("[]"),
 		envJson: text("env_json").notNull().default("{}"),
+		envCommand: text("env_command"),
 		displayOrder: integer("display_order").notNull(),
 		createdAt: integer("created_at")
 			.notNull()

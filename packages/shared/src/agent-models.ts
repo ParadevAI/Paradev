@@ -763,6 +763,25 @@ export function resolveAgentLaunchPresetId(
 	return executable === "omp" || executable === "omp.exe" ? "omp" : presetId;
 }
 
+/**
+ * The preset a chat launches for an agent config. A custom agent whose command
+ * runs `claude` or `codex` chats as that CLI.
+ */
+export function resolveChatLaunchPresetId(
+	presetId: string,
+	command: string,
+): string {
+	const launchPresetId = resolveAgentLaunchPresetId(presetId, command);
+	if (!presetId.startsWith("custom")) return launchPresetId;
+	const [commandToken = ""] = command.trim().split(/\s+/);
+	const executable = (commandToken.split(/[\\/]/).pop() ?? "")
+		.toLowerCase()
+		.replace(/\.exe$/, "");
+	return executable === "claude" || executable === "codex"
+		? executable
+		: launchPresetId;
+}
+
 export function getAgentModelSupport(
 	presetId: string,
 ): AgentModelSupport | undefined {

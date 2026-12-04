@@ -8367,6 +8367,9 @@ msgstr "환경"
 msgid "Environment archived"
 msgstr "환경을 보관했습니다"
 
+msgid "Environment command"
+msgstr "환경 명령"
+
 msgid "Environment history"
 msgstr "환경 기록"
 
@@ -18049,6 +18052,9 @@ msgstr "에이전트가 시작되기 전에 새 클라우드 워크스페이스�
 
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "환경을 빌드할 때 bash 스크립트로 실행됩니다. 새 워크스페이스는 그 결과에서 시작합니다."
+
+msgid "Runs before each new chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "이 에이전트와의 새 채팅 세션을 시작하기 전마다 실행됩니다. 출력하는 각 <0>KEY=value</0> 줄이 에이전트 환경에 추가됩니다(예: 비밀번호 관리자의 시크릿). 실패하면 채팅은 해당 값 없이 시작됩니다."
 
 msgid "Runs in"
 msgstr "실행 위치"

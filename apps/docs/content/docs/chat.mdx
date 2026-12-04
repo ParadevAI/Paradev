@@ -5,7 +5,9 @@ description: Run a coding agent as a chat instead of a terminal, and which agent
 
 The chat interface shows an agent session as a chat instead of a terminal. The agent's messages, tool calls, and file edits appear as a transcript, and you approve or decline actions with a click.
 
-The agent is the CLI you already installed, which Paradev runs over the [Agent Client Protocol](https://agentclientprotocol.com), so a chat uses the same login, settings, and MCP servers as the CLI in a terminal. A session can move between chat and terminal without starting over.
+The agent is the CLI you already installed, which Paradev runs over the [Agent Client Protocol](https://agentclientprotocol.com), so a chat uses the same login and MCP servers as the CLI in a terminal. A session can move between chat and terminal without starting over.
+
+A chat does not run the agent's launch command, and it does not read the `env` block in `~/.claude/settings.json`. If a wrapper command loads environment variables for the agent in a terminal, give them to a chat with an [environment command](#load-environment-variables-from-a-command).
 
 ## Open a Chat
 
@@ -25,6 +27,18 @@ The toggle appears for running sessions of supported agents.
 | Other agents | No | None | None |
 
 If your CLI is older than the minimum, Paradev tells you and shows the upgrade command. Agents without chat support still run in a Paradev terminal.
+
+## Load Environment Variables from a Command
+
+Some MCP servers need secrets, such as an API token, that you keep in a password manager. In a terminal, a wrapper launch command can load them and then start the agent. A chat needs an environment command instead.
+
+1. Open **Settings → Agents** and select the agent.
+2. In **Chat → Environment command**, enter a shell command that prints one `KEY=value` line for each variable. Lines that start with `export` also work.
+3. Start a new chat with that agent.
+
+Paradev runs the command before each new chat session starts, in the workspace folder, with `/bin/sh` on macOS and Linux or `cmd.exe` on Windows. A chat forked from another session, or a terminal session switched to chat, does not run it. It adds the variables to the agent's environment, and they replace variables with the same name. For example, with 1Password, put `FOO_TOKEN=op://Work/Foo/token` in a template file and use `op inject -i ~/.config/claude/env.tpl` as the command.
+
+If the command fails or runs for more than 30 seconds, the chat starts without the variables. Paradev does not save or log the command's output.
 
 ## Quote a Reply
 

@@ -1,4 +1,4 @@
-import { resolveAgentLaunchPresetId } from "@superset/shared/agent-models";
+import { resolveChatLaunchPresetId } from "@superset/shared/agent-models";
 import { asc, eq } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { hostAgentConfigs } from "../db/schema";
@@ -15,6 +15,7 @@ export interface ResolvedHostAgentConfig {
 	resumeArgs: string[];
 	forkArgs: string[];
 	env: Record<string, string>;
+	envCommand?: string | null;
 }
 
 function parseArgv(value: string): string[] {
@@ -63,6 +64,7 @@ function rowToConfig(
 		resumeArgs: parseArgv(row.resumeArgsJson),
 		forkArgs: parseArgv(row.forkArgsJson),
 		env: parseEnv(row.envJson),
+		envCommand: row.envCommand?.trim() || null,
 	};
 }
 
@@ -109,16 +111,5 @@ export function agentLaunchEnv(
 export function chatLaunchPresetId(
 	config: Pick<ResolvedHostAgentConfig, "presetId" | "command">,
 ): string {
-	const launchPresetId = resolveAgentLaunchPresetId(
-		config.presetId,
-		config.command,
-	);
-	if (!config.presetId.startsWith("custom")) return launchPresetId;
-	const [commandToken = ""] = config.command.trim().split(/\s+/);
-	const executable = (commandToken.split(/[\\/]/).pop() ?? "")
-		.toLowerCase()
-		.replace(/\.exe$/, "");
-	return executable === "claude" || executable === "codex"
-		? executable
-		: launchPresetId;
+	return resolveChatLaunchPresetId(config.presetId, config.command);
 }

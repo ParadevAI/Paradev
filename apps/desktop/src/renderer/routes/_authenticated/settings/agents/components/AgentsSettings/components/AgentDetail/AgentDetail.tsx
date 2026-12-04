@@ -1,7 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { acpHarnessForPreset } from "@superset/chat/core";
 import type { HostAgentConfig } from "@superset/host-service/settings";
 import { errorMessage } from "@superset/i18n/errors";
 import { AGENT_TYPES } from "@superset/shared/agent-command";
+import { resolveChatLaunchPresetId } from "@superset/shared/agent-models";
 import type { PromptTransport } from "@superset/shared/agent-prompt-launch";
 import { getPresetById } from "@superset/shared/host-agent-presets";
 import {
@@ -37,6 +39,7 @@ import {
 	AgentDetailHeader,
 	AgentLaunchFields,
 	Section,
+	StackedField,
 } from "../AgentFormControls";
 import { AgentIconPicker } from "../AgentIconPicker";
 
@@ -98,6 +101,12 @@ export function AgentDetail({
 	const [promptTransport, setPromptTransport] = useState<PromptTransport>(
 		config.promptTransport,
 	);
+	const [envCommandText, setEnvCommandText] = useState(config.envCommand ?? "");
+	const supportsEnvCommand =
+		config.envCommand !== undefined &&
+		acpHarnessForPreset(
+			resolveChatLaunchPresetId(config.presetId, config.command),
+		) !== undefined;
 
 	useEffect(() => {
 		setLabel(config.label);
@@ -122,6 +131,10 @@ export function AgentDetail({
 		config.forkArgs,
 		config.promptTransport,
 	]);
+
+	useEffect(() => {
+		setEnvCommandText(config.envCommand ?? "");
+	}, [config.envCommand]);
 
 	const updateMutation = useMutation({
 		mutationFn: (
@@ -259,6 +272,13 @@ export function AgentDetail({
 		if (changed) updateMutation.mutate({ forkArgs: args });
 	};
 
+	const handleEnvCommandBlur = () => {
+		const envCommand = envCommandText.trim() || null;
+		if (envCommand !== (config.envCommand ?? null)) {
+			updateMutation.mutate({ envCommand });
+		}
+	};
+
 	const handleTransportChange = (next: PromptTransport) => {
 		if (next === promptTransport) return;
 		const prev = promptTransport;
@@ -323,6 +343,34 @@ export function AgentDetail({
 					promptTransport={promptTransport}
 					onPromptTransportChange={handleTransportChange}
 				/>
+
+				{supportsEnvCommand ? (
+					<Section title={t({ message: "Chat" })}>
+						<StackedField
+							label={t({
+								message: "Environment command",
+							})}
+							hint={
+								<Trans>
+									Runs before each new chat session with this agent. Each{" "}
+									<code>KEY=value</code> line it prints is added to the agent's
+									environment, for example secrets from a password manager. If
+									it fails, the chat starts without them.
+								</Trans>
+							}
+							htmlFor={`${config.id}-env-command`}
+						>
+							<Input
+								id={`${config.id}-env-command`}
+								className="font-mono text-xs"
+								value={envCommandText}
+								onChange={(e) => setEnvCommandText(e.target.value)}
+								onBlur={handleEnvCommandBlur}
+								placeholder="op inject -i ~/.config/claude/env.tpl"
+							/>
+						</StackedField>
+					</Section>
+				) : null}
 
 				{isHooksSetupTarget ? (
 					<div className="pt-2">
