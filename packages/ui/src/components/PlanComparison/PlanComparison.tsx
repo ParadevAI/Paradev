@@ -30,14 +30,6 @@ type PlanCardText =
 	| { monthly: MessageDescriptor; yearly: MessageDescriptor }
 	| MessageDescriptor;
 
-type PlanCardActionButton = {
-	action: PlanCardAction;
-	variant: "default" | "secondary" | "outline";
-	size?: "default" | "sm";
-	fullWidth?: boolean;
-	align?: "center" | "start";
-};
-
 type PlanCardData = {
 	id: string;
 	name: MessageDescriptor | string;
@@ -45,11 +37,21 @@ type PlanCardData = {
 	price: PlanCardText | "seat";
 	priceNote?: PlanCardText;
 	billingText?: PlanCardText;
-	actions: Array<PlanCardActionButton & { label: MessageDescriptor }>;
 };
+
+type PlanCell =
+	| { kind: "status"; label: string; current?: boolean }
+	| {
+			kind: "action";
+			action: "upgrade" | "contact";
+			variant: "default" | "outline";
+			label: string;
+	  };
 
 const LABEL_COLUMN_WIDTH = 140;
 const PLAN_COLUMN_MIN_WIDTH = 136;
+
+const nonBreaking = (text: string) => text.replaceAll(" ", "\u00a0");
 
 const BILLED_MONTHLY = msg({ message: "Billed monthly" });
 const BILLED_YEARLY = msg({ message: "Billed yearly" });
@@ -61,15 +63,6 @@ const FREE_CARD: PlanCardData = {
 	priceNote: msg({
 		message: "per user/month",
 	}),
-	actions: [
-		{
-			label: msg({
-				message: "Current plan",
-			}),
-			action: "current",
-			variant: "secondary",
-		},
-	],
 };
 
 const ENTERPRISE_CARD: PlanCardData = {
@@ -79,15 +72,6 @@ const ENTERPRISE_CARD: PlanCardData = {
 	}),
 	price: msg({ message: "Custom" }),
 	billingText: BILLED_YEARLY,
-	actions: [
-		{
-			label: msg({
-				message: "Contact sales",
-			}),
-			action: "contact",
-			variant: "outline",
-		},
-	],
 };
 
 function paidCard(family: PlanFamily): PlanCardData {
@@ -103,15 +87,6 @@ function paidCard(family: PlanFamily): PlanCardData {
 		billingText: yearly
 			? { monthly: BILLED_MONTHLY, yearly: BILLED_YEARLY }
 			: BILLED_MONTHLY,
-		actions: [
-			{
-				label: msg({
-					message: "Upgrade",
-				}),
-				action: "upgrade",
-				variant: "default",
-			},
-		],
 	};
 }
 
@@ -152,8 +127,6 @@ export function PlanComparison({
 	const { t, i18n } = useLingui();
 	const { formatCurrency, formatDate } = useFormat();
 	const planCards = [FREE_CARD, ...catalog.map(paidCard), ENTERPRISE_CARD];
-	const isAllowed = ({ action }: { action: PlanCardAction }) =>
-		canChangePlan === true || action === "current" || action === "contact";
 
 	const cardName = (card: PlanCardData) =>
 		typeof card.name === "string" ? card.name : i18n._(card.name);
@@ -233,6 +206,71 @@ export function PlanComparison({
 	const selectedColumnIndex = highlightedFamily
 		? planCards.findIndex((card) => card.id === highlightedFamily)
 		: -1;
+	const currentCard = planCards.find(
+		(card) => card.id === currentColumn && card.family,
+	);
+	// The billing interval is unknown until the plan resolves, so an interval
+	// change offered before that would be a guess the user can act on.
+	const intervalChangeTo =
+		currentCard &&
+		canChangePlan === true &&
+		!cancelAt &&
+		planResolved &&
+		subscribedYearly !== null &&
+		yearlyFor(currentCard) !== subscribedYearly
+			? yearlyFor(currentCard)
+				? t({ message: "Change to Annual" })
+				: t({ message: "Change to Monthly" })
+			: null;
+
+	const cellFor = (plan: PlanCardData): PlanCell | null => {
+		if (plan.id === currentColumn) {
+			return {
+				kind: "status",
+				label: t({ message: "Current plan" }),
+				current: true,
+			};
+		}
+		if (currentPlan === "enterprise") {
+			return {
+				kind: "status",
+				label: t({ message: "Included in Enterprise" }),
+			};
+		}
+		if (plan.id === FREE_CARD.id) {
+			return cancelAt
+				? {
+						kind: "status",
+						label: t({
+							message: `Starts ${nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))}`,
+						}),
+					}
+				: null;
+		}
+		if (!plan.family) {
+			return {
+				kind: "action",
+				action: "contact",
+				variant: "outline",
+				label: t({ message: "Contact sales" }),
+			};
+		}
+		if (canChangePlan !== true) return null;
+		return currentPlan === "pro"
+			? {
+					kind: "action",
+					action: "upgrade",
+					variant: "outline",
+					label: t({ message: "Switch plan" }),
+				}
+			: {
+					kind: "action",
+					action: "upgrade",
+					variant: "default",
+					label: t({ message: "Upgrade" }),
+				};
+	};
+
 	const gridStyle = {
 		gridTemplateColumns: `${LABEL_COLUMN_WIDTH}px repeat(${planCards.length}, minmax(0, 1fr))`,
 	};
@@ -247,17 +285,31 @@ export function PlanComparison({
 					</Button>
 				</div>
 			)}
-			{catalog.some(offersYearlyDiscount) && (
-				<div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-					<Switch
-						checked={isYearly}
-						onCheckedChange={onYearlyChange}
-						aria-label={t({ message: "Billed yearly" })}
-					/>
-					{isYearly ? (
-						<Trans>Billed yearly</Trans>
-					) : (
-						<Trans>Billed monthly</Trans>
+			{(catalog.some(offersYearlyDiscount) || intervalChangeTo) && (
+				<div className="mb-4 flex min-h-8 flex-wrap items-center gap-2 text-sm text-muted-foreground">
+					{catalog.some(offersYearlyDiscount) && (
+						<>
+							<Switch
+								checked={isYearly}
+								onCheckedChange={onYearlyChange}
+								aria-label={t({ message: "Billed yearly" })}
+							/>
+							{isYearly ? (
+								<Trans>Billed yearly</Trans>
+							) : (
+								<Trans>Billed monthly</Trans>
+							)}
+						</>
+					)}
+					{intervalChangeTo && currentCard && (
+						<Button
+							size="sm"
+							className="ml-2"
+							disabled={isUpgrading}
+							onClick={() => onAction("upgrade", currentCard.family)}
+						>
+							{isUpgrading ? t({ message: "Changing..." }) : intervalChangeTo}
+						</Button>
 					)}
 				</div>
 			)}
@@ -298,108 +350,6 @@ export function PlanComparison({
 									className={cn("px-2", rowKey === "cta" ? "py-3" : "py-2.5")}
 								/>
 								{planCards.map((plan) => {
-									const isCurrent = currentColumn === plan.id;
-									const isDowngrade =
-										plan.id === "free" && currentPlan !== "free";
-									const isOnEnterprise = currentPlan === "enterprise";
-
-									let planActions: Array<
-										PlanCardActionButton & { label: string }
-									>;
-									if (isOnEnterprise) {
-										planActions = [
-											{
-												label: isCurrent
-													? t({
-															message: "Current plan",
-														})
-													: t({
-															message: "Included in Enterprise",
-														}),
-												action: "current" as const,
-												variant: "secondary" as const,
-											},
-										];
-									} else if (isCurrent && plan.family && !cancelAt) {
-										// Before the plan resolves the billing interval is unknown,
-										// so an interval-change action here would be a guess the
-										// user can act on. Hold at "Current plan" until it lands — and
-										// equally when the row carries no readable interval.
-										const intervalMatches =
-											subscribedYearly === null ||
-											yearlyFor(plan) === subscribedYearly;
-										if (!planResolved || intervalMatches) {
-											planActions = [
-												{
-													label: t({
-														message: "Current plan",
-													}),
-													action: "current" as const,
-													variant: "secondary" as const,
-												},
-											];
-										} else {
-											planActions = [
-												{
-													label: isUpgrading
-														? t({
-																message: "Changing...",
-															})
-														: yearlyFor(plan)
-															? t({
-																	message: "Change to Annual",
-																})
-															: t({
-																	message: "Change to Monthly",
-																}),
-													action: "upgrade" as const,
-													variant: "default" as const,
-												},
-											];
-										}
-									} else if (isCurrent) {
-										planActions = [
-											{
-												label: t({
-													message: "Current plan",
-												}),
-												action: "current" as const,
-												variant: "secondary" as const,
-											},
-										];
-									} else if (isDowngrade && cancelAt) {
-										planActions = [
-											{
-												label: t({
-													message: `Starts ${formatDate(new Date(cancelAt), { dateStyle: "long" })}`,
-												}),
-												action: "current" as const,
-												variant: "outline" as const,
-											},
-										];
-									} else if (isDowngrade) {
-										planActions = [];
-									} else if (currentPlan === "pro" && plan.family) {
-										planActions = [
-											{
-												label: isUpgrading
-													? t({
-															message: "Changing...",
-														})
-													: t({
-															message: "Switch plan",
-														}),
-												action: "upgrade" as const,
-												variant: "outline" as const,
-											},
-										];
-									} else {
-										planActions = plan.actions.map((action) => ({
-											...action,
-											label: i18n._(action.label),
-										}));
-									}
-
 									if (rowKey === "plan") {
 										return (
 											<div key={plan.id} className="px-3 py-2.5">
@@ -425,30 +375,39 @@ export function PlanComparison({
 										);
 									}
 
+									const cell = cellFor(plan);
 									return (
-										<div key={plan.id} className="flex self-stretch px-3 py-3">
-											<div className="flex w-full flex-col gap-2">
-												{planActions.filter(isAllowed).map((action) => (
-													<Button
-														key={action.label}
-														variant={action.variant}
-														size={action.size ?? "sm"}
-														className={cn(
-															"h-auto min-h-8 flex-1 whitespace-normal px-2 py-1",
-															action.fullWidth === false ? "w-fit" : "w-full",
-															action.align === "center" && "self-center",
-															action.align === "start" && "self-start",
-														)}
-														disabled={
-															action.action === "current" ||
-															(action.action === "upgrade" && isUpgrading)
-														}
-														onClick={() => onAction(action.action, plan.family)}
-													>
-														{action.label}
-													</Button>
-												))}
-											</div>
+										<div key={plan.id} className="flex min-w-0 px-3 py-3">
+											{cell?.kind === "status" && (
+												<div
+													className={cn(
+														"flex min-h-8 w-full items-center justify-center gap-1 text-center text-xs",
+														cell.current
+															? "font-medium text-foreground"
+															: "text-muted-foreground",
+													)}
+												>
+													{cell.current && (
+														<HiCheck
+															className="size-3.5 shrink-0"
+															aria-hidden
+														/>
+													)}
+													{cell.label}
+												</div>
+											)}
+											{cell?.kind === "action" && (
+												<Button
+													variant={cell.variant}
+													size="sm"
+													title={cell.label}
+													className="w-full min-w-0 px-1.5"
+													disabled={cell.action === "upgrade" && isUpgrading}
+													onClick={() => onAction(cell.action, plan.family)}
+												>
+													<span className="min-w-0 truncate">{cell.label}</span>
+												</Button>
+											)}
 										</div>
 									);
 								})}

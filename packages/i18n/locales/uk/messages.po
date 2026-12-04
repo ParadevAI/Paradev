@@ -20042,7 +20042,7 @@ msgstr "Запуск робочого простору"
 msgid "Starting…"
 msgstr "Запуск…"
 
-#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
+#. placeholder {0}: nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))
 msgid "Starts {0}"
 msgstr "Початок: {0}"
 

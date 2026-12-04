@@ -20048,7 +20048,7 @@ msgstr "正在啟動工作區"
 msgid "Starting…"
 msgstr "正在啟動…"
 
-#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
+#. placeholder {0}: nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))
 msgid "Starts {0}"
 msgstr "{0}開始"
 

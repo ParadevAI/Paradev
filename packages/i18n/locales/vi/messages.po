@@ -20048,7 +20048,7 @@ msgstr "Đang khởi động workspace"
 msgid "Starting…"
 msgstr "Đang khởi động…"
 
-#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
+#. placeholder {0}: nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))
 msgid "Starts {0}"
 msgstr "Bắt đầu {0}"
 
