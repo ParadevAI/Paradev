@@ -918,7 +918,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				const live = options.live.require(parsed.sessionId);
 				const order = pickOrder();
 				void live.setMode(parsed.modeId).then((accepted) => {
-					if (accepted) rememberTaken(live, "mode", parsed.modeId, order);
+					if (!accepted) return;
+					rememberTaken(live, "mode", parsed.modeId, order);
+					options.live.selectionChanged(live, "mode", parsed.modeId);
 				});
 			});
 		},
@@ -936,7 +938,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				if (category) {
 					const order = pickOrder();
 					void taken.then((accepted) => {
-						if (accepted) rememberTaken(live, category, parsed.value, order);
+						if (!accepted) return;
+						rememberTaken(live, category, parsed.value, order);
+						options.live.selectionChanged(live, category, parsed.value);
 					});
 				}
 				if (!parsed.confirm) return;

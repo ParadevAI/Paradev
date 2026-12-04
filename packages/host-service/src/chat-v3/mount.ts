@@ -25,7 +25,10 @@ import {
 } from "@superset/chat-runtime";
 import { HOST_CHAT_RESUME_MARKER_FILE } from "@superset/shared/host-version";
 import type { Hono, MiddlewareHandler } from "hono";
-import { trackChatAgentLaunched } from "../agent-launch-analytics";
+import {
+	trackChatAgentLaunched,
+	trackChatSelectionChanged,
+} from "../agent-launch-analytics";
 import type { HostDb } from "../db";
 import { reportAttachmentResolveFailure } from "../sentry";
 import { storedChatConfig } from "../trpc/router/agents/agents";
@@ -201,6 +204,15 @@ export function createChatV3Mount(options: {
 			if (event.type !== "item" || event.item.kind === "user_message") {
 				recordSoon();
 			}
+		},
+		selectionChanged: (session, category, value) => {
+			trackChatSelectionChanged(
+				options.api,
+				options.db,
+				session,
+				category,
+				value,
+			);
 		},
 		stopped: (sessionId) => {
 			options.agents?.stopped(sessionId);

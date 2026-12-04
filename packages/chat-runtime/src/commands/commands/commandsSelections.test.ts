@@ -113,11 +113,20 @@ function selectionRuntime() {
 				],
 			],
 		});
+	const changes: string[] = [];
 	const runtime = createTestRuntime({
 		harnesses: new Map([
 			[FAKE_HARNESS, harness],
 			[OTHER_HARNESS, harness],
 		]),
+		observer: {
+			started: () => {},
+			published: () => {},
+			stopped: () => {},
+			selectionChanged: (_session, category, value) => {
+				changes.push(`${category}=${value}`);
+			},
+		},
 	});
 	const create = (
 		harness: string,
@@ -187,10 +196,31 @@ function selectionRuntime() {
 		});
 		await settled();
 	};
-	return { runtime, starts, create, idle, pick, settled, held, hold };
+	return {
+		runtime,
+		starts,
+		create,
+		idle,
+		pick,
+		settled,
+		held,
+		hold,
+		changes,
+	};
 }
 
 describe("chat selections", () => {
+	test("the observer hears each setting the agent took, and not a refused one", async () => {
+		const { create, pick, changes } = selectionRuntime();
+		await pick(create(FAKE_HARNESS).sessionId);
+		expect(changes).toEqual([
+			"model=deepseek-v4.1-flash",
+			"thought_level=high",
+			"mode=acceptEdits",
+			"mode=plan",
+		]);
+	});
+
 	test("a new chat starts on what was last picked for its agent, and an explicit pick still wins", async () => {
 		const { runtime, starts, create, pick } = selectionRuntime();
 		await pick(create(FAKE_HARNESS).sessionId);

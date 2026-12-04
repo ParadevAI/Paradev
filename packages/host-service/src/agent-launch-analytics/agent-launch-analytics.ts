@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { delimiter } from "node:path";
 import { getBinDir } from "@superset/agent-setup";
 import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
+import type { SelectionCategory } from "@superset/chat/core";
 import hostServicePackageJson from "@superset/host-service/package.json" with {
 	type: "json",
 };
@@ -23,6 +24,7 @@ import {
 import type { ApiClient } from "../types";
 
 export const AGENT_LAUNCHED_EVENT = "agent_launched";
+export const AGENT_SELECTION_CHANGED_EVENT = "agent_selection_changed";
 
 export type AgentSessionKind = "chat" | "terminal";
 
@@ -32,6 +34,9 @@ export interface AgentLaunch {
 	command: string;
 	kind: AgentSessionKind;
 	resumed: boolean;
+	/** Omitted when the agent starts on its own default. */
+	model?: string;
+	effort?: string;
 }
 
 export interface AgentLaunchProperties {
@@ -41,10 +46,23 @@ export interface AgentLaunchProperties {
 	host_kind: "local" | "cloud";
 	command_found: boolean;
 	resumed: boolean;
+	model: string | null;
+	effort: string | null;
 	command_name?: string | null;
 }
 
 const SAFE_COMMAND_NAME = /^[a-z0-9][a-z0-9._+-]{0,63}$/;
+
+// Model ids such as `claude-opus-5-5[1m]` or `openrouter/anthropic/claude-x`.
+// A custom agent's value can be anything, so a path or free text is replaced.
+const SAFE_SELECTION_ID = /^[A-Za-z0-9][A-Za-z0-9._:/@+[\]-]{0,127}$/;
+
+export function selectionIdForAnalytics(
+	value: string | undefined,
+): string | null {
+	if (!value) return null;
+	return SAFE_SELECTION_ID.test(value) ? value : "other";
+}
 
 const launchSourceStorage = new AsyncLocalStorage<LaunchSource>();
 
@@ -155,6 +173,8 @@ export function agentLaunchProperties(
 		host_kind: facts.runMode === "sandbox" ? "cloud" : "local",
 		command_found: facts.commandFound,
 		resumed: launch.resumed,
+		model: selectionIdForAnalytics(launch.model),
+		effort: selectionIdForAnalytics(launch.effort),
 		...(builtin ? {} : { command_name: commandBaseName(launch.command) }),
 	};
 }
@@ -217,6 +237,8 @@ export function trackChatAgentLaunched(
 		scopeId: string;
 		agentConfigId?: string;
 		resume?: unknown;
+		modelId?: string;
+		effortId?: string;
 	},
 ): void {
 	try {
@@ -232,8 +254,55 @@ export function trackChatAgentLaunched(
 			kind: "chat",
 			resumed: Boolean(session.resume),
 			workspaceId: session.scopeId,
+			model: session.modelId,
+			effort: session.effortId,
 		});
 	} catch (error) {
 		console.warn("[agent-launch] could not report the chat launch", error);
+	}
+}
+
+const SELECTION_CATEGORY_NAMES: Record<SelectionCategory, string> = {
+	model: "model",
+	thought_level: "effort",
+	mode: "mode",
+	fast: "fast",
+};
+
+/** Never throws: telemetry must not fail a selection. */
+export function trackChatSelectionChanged(
+	api: ApiClient | undefined,
+	db: HostDb,
+	session: { harness: string; scopeId: string; agentConfigId?: string },
+	category: SelectionCategory,
+	value: string,
+): void {
+	if (!api || !isTelemetryEnabled()) return;
+	try {
+		const presetId = session.agentConfigId
+			? resolveHostAgentConfig(db, session.agentConfigId)?.presetId
+			: undefined;
+		const agentId = presetId ?? harnessBinary(session.harness);
+		void api.analytics.captureEvent
+			.mutate({
+				source: "host_service",
+				event: AGENT_SELECTION_CHANGED_EVENT,
+				properties: {
+					agent_id: isBuiltinAgentId(agentId) ? agentId : "custom",
+					session_kind: "chat",
+					category: SELECTION_CATEGORY_NAMES[category],
+					value: selectionIdForAnalytics(value),
+					host_kind:
+						process.env.SUPERSET_HOST_RUN_MODE === "sandbox"
+							? "cloud"
+							: "local",
+					workspace_id: session.scopeId,
+					host_id: getHostId(),
+					host_service_version: hostServicePackageJson.version,
+				},
+			})
+			.catch(() => {});
+	} catch (error) {
+		console.warn("[agent-launch] could not report the selection", error);
 	}
 }

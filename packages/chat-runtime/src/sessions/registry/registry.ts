@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { ChatSelections } from "@superset/chat/core";
+import type { ChatSelections, SelectionCategory } from "@superset/chat/core";
 import type {
 	DiscoverSessionsResult,
 	Envelope,
@@ -35,6 +35,11 @@ export type LiveSessionObserver = {
 	started(options: HarnessFactoryOptions): void;
 	published(envelope: Envelope, session: LiveSession): void;
 	stopped(sessionId: string): void;
+	selectionChanged?(
+		session: LiveSession,
+		category: SelectionCategory,
+		value: string,
+	): void;
 };
 
 export type LiveSessionRegistryOptions = {
@@ -191,6 +196,16 @@ export class LiveSessionRegistry {
 			throw error;
 		}
 		return session;
+	}
+
+	selectionChanged(
+		session: LiveSession,
+		category: SelectionCategory,
+		value: string,
+	): void {
+		this.observe(() =>
+			this.options.observer?.selectionChanged?.(session, category, value),
+		);
 	}
 
 	private observe(notify: () => void): void {
