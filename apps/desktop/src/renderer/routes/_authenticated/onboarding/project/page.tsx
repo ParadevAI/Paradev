@@ -21,6 +21,7 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useFinalizeProjectSetup } from "renderer/react-query/projects";
 import { useFolderFirstImport } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useFolderFirstImport";
 import { EmptyProjectModal } from "renderer/routes/_authenticated/components/EmptyProjectModal";
+import { GitHubCliDialog } from "renderer/routes/_authenticated/components/GitHubCliDialog";
 import { TemplateGalleryModal } from "renderer/routes/_authenticated/components/TemplateGalleryModal";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useOnboardingRestartStore } from "renderer/routes/_authenticated/stores/onboardingRestartStore";
@@ -28,8 +29,8 @@ import {
 	gitEnvironmentReasonOf,
 	type ProjectCreateError,
 } from "renderer/routes/_authenticated/utils/projectCreateError";
-import { GhAuthDialog } from "../components/GhAuthDialog";
 import { OnboardingTile } from "../components/OnboardingTile";
+import { gitDetectionPolling } from "../utils/gitDetectionPolling";
 import { AcquisitionSourceRow } from "./components/AcquisitionSourceRow";
 import { GitMissingNotice } from "./components/GitMissingNotice";
 import {
@@ -42,7 +43,6 @@ import {
 	buildAcquisitionSourceProperties,
 	EMPTY_ACQUISITION_SOURCE_ANSWER,
 } from "./utils/acquisitionSource";
-import { gitDetectionPolling } from "./utils/gitDetectionPolling";
 import { isGitToolsMissingError } from "./utils/isGitToolsMissingError";
 
 export const Route = createFileRoute("/_authenticated/onboarding/project/")({
@@ -96,6 +96,7 @@ function OnboardingProjectPage() {
 	const [busy, setBusy] = useState(false);
 	const [cloneError, setCloneError] = useState<CloneError | null>(null);
 	const [ghAuthOpen, setGhAuthOpen] = useState(false);
+	const { data: ghStatus } = electronTrpc.system.detectGhCli.useQuery();
 	const [emptyProjectOpen, setEmptyProjectOpen] = useState(false);
 	const [templateOpen, setTemplateOpen] = useState(false);
 	const [cloneOpen, setCloneOpen] = useState(false);
@@ -369,11 +370,10 @@ function OnboardingProjectPage() {
 					finish(result.projectId);
 				}}
 			/>
-			<GhAuthDialog
+			<GitHubCliDialog
 				open={ghAuthOpen}
-				mode="auth"
+				startWith={ghStatus?.installed === false ? "install" : "auth"}
 				onOpenChange={setGhAuthOpen}
-				onExit={() => setGhAuthOpen(false)}
 			/>
 			{importOffer.dialog}
 		</div>

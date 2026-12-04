@@ -168,3 +168,18 @@ describe("settings search - visibility", () => {
 		).toBe(1);
 	});
 });
+
+describe("settings search - GitHub CLI", () => {
+	it.each([
+		"github",
+		"gh",
+		"github cli",
+	])('"%s" finds the GitHub CLI row in Git & Worktrees', (query) => {
+		expect(getIds(searchSettings(query))).toContain(
+			SETTING_ITEM_ID.GIT_GITHUB_CLI,
+		);
+		expect(
+			getVisibleItemsForSection({ section: "git", searchQuery: query }),
+		).toContain(SETTING_ITEM_ID.GIT_GITHUB_CLI);
+	});
+});
