@@ -362,6 +362,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 						</div>
 					)}
 					<ChatComposer
+						chatId={chatId}
 						placeholder={
 							groupDevName
 								? t({

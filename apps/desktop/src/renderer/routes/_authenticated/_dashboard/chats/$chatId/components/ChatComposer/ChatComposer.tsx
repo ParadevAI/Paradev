@@ -17,6 +17,7 @@ import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/comp
 import { FaceAvatar } from "renderer/routes/_authenticated/_dashboard/components/FaceAvatar";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
 import { useChatGitHubProviders } from "../../../hooks/useChatGitHubProviders";
+import { chatDraft, keepChatDraft } from "../../../utils/chatDrafts";
 
 const MENTION_PRIORITY = -1;
 
@@ -42,6 +43,8 @@ function draftOf(text: string, candidates: MentionCandidate[]): ComposerDraft {
 }
 
 interface ChatComposerProps {
+	/** The chat, whose unsent words are kept while it is not on screen. */
+	chatId: string;
 	placeholder: string;
 	/** Who an @ can name in this chat. */
 	candidates: MentionCandidate[];
@@ -61,6 +64,7 @@ interface ChatComposerProps {
 
 /** The app's composer, in a chat: @ names its people and Devs, and a strip says what a send answers or changes. */
 export function ChatComposer({
+	chatId,
 	placeholder,
 	candidates,
 	replyingTo,
@@ -76,15 +80,32 @@ export function ChatComposer({
 	const candidatesRef = useRef(candidates);
 	candidatesRef.current = candidates;
 
+	// The composer has no way to empty itself, so dropping an edit mounts a new one.
+	const [draftEpoch, setDraftEpoch] = useState(0);
 	const editingText = editing?.text;
+	const wasEditing = useRef(false);
 	useEffect(() => {
 		if (editingText !== undefined) {
+			wasEditing.current = true;
 			composer.current?.restoreDraft(
 				draftOf(editingText, candidatesRef.current),
 			);
+		} else if (wasEditing.current) {
+			// The edit ended some other way (a reply began, it was sent): its words must not stay to be sent as new.
+			wasEditing.current = false;
+			setDraftEpoch((epoch) => epoch + 1);
 		}
 		composer.current?.focus();
 	}, [editingText]);
+
+	const isEditing = editing !== null;
+	const isEditingRef = useRef(isEditing);
+	isEditingRef.current = isEditing;
+	// Read before the composer mounts: it reports its empty start, which would clear what was kept.
+	const [kept] = useState(() => chatDraft(chatId));
+	useEffect(() => {
+		if (kept && !isEditingRef.current) composer.current?.restoreDraft(kept);
+	}, [kept]);
 
 	const githubProviders = useChatGitHubProviders();
 	const newTaskRef = useRef(onNewTask);
@@ -176,8 +197,6 @@ export function ChatComposer({
 		[githubProviders, mentionProviders],
 	);
 
-	// The composer has no way to empty itself, so dropping an edit mounts a new one.
-	const [draftEpoch, setDraftEpoch] = useState(0);
 	const cancel = () => {
 		if (editing) setDraftEpoch((epoch) => epoch + 1);
 		onCancel();
@@ -235,10 +254,17 @@ export function ChatComposer({
 				mentionProviders={allProviders}
 				commands={commands}
 				autoFocus
-				onDraftChange={(draft) => onTextChange(draftText(draft.segments))}
+				onDraftChange={(draft) => {
+					const text = draftText(draft.segments);
+					if (!isEditingRef.current) {
+						keepChatDraft(chatId, text.trim() === "" ? null : draft);
+					}
+					onTextChange(text);
+				}}
 				onSubmit={(payload) => {
 					const text = payload.text.trim();
 					if (text === "" && payload.files.length === 0) return false;
+					if (!isEditingRef.current) keepChatDraft(chatId, null);
 					onSend(text, payload.files);
 				}}
 			/>
