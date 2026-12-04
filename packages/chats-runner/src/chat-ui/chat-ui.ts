@@ -166,6 +166,8 @@ export function createChatUi(opts: {
 		opts.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
 	/** What was typed for a select's "Other…", for the `input` call that follows it. */
 	let typed: string | null = null;
+	/** The last note about apps that did not open, so the same one is not posted again. */
+	let appNote: string | null = null;
 
 	async function ask(
 		card: QuestionCard,
@@ -299,8 +301,14 @@ export function createChatUi(opts: {
 				: undefined;
 		},
 		notify(message) {
+			const note = chatNote(message);
+			// The harness repeats its warning about apps on every turn; the chat hears it once per box.
+			if (message.startsWith(APP_PROBLEMS)) {
+				if (note === appNote) return;
+				appNote = note;
+			}
 			void opts.api
-				.notify(chatNote(message))
+				.notify(note)
 				.catch((err: unknown) =>
 					console.error("dev-runner: couldn't post a note:", err),
 				);

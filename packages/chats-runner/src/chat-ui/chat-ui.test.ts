@@ -245,3 +245,18 @@ test("a harness warning about apps that did not open is put in plain words", () 
 		"Couldn't reach the booking site",
 	);
 });
+
+test("the same warning about apps is posted once, and again when the apps change", async () => {
+	const fake = fakeApi();
+	const { ui } = chatUi(fake);
+	const linear =
+		"MCP servers need attention:\n  plugin-linear: failed\nRun /mcp to fix.";
+	ui.notify(linear, "warning");
+	ui.notify(linear, "warning");
+	ui.notify(linear.replace("linear", "github"), "warning");
+	await new Promise((r) => setTimeout(r, 0));
+	expect(fake.notes).toEqual([
+		"Linear couldn't be opened. Reconnect it in Plugins, then ask again.",
+		"Github couldn't be opened. Reconnect it in Plugins, then ask again.",
+	]);
+});
