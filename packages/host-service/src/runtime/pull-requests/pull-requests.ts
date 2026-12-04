@@ -1608,7 +1608,9 @@ export class PullRequestRuntimeManager {
 				.then(
 					(found) => {
 						chunk.forEach((entry, index) => {
-							entry.resolve(found[index] ?? null);
+							const result = found[index] ?? null;
+							if (result instanceof Error) entry.reject(result);
+							else entry.resolve(result);
 						});
 					},
 					(error: unknown) => {
@@ -1876,7 +1878,9 @@ export class PullRequestRuntimeManager {
 					const found = await batched.get(key);
 					if (found) {
 						latestByKey.set(key, found.node);
-						detailsByNumber.set(found.node.number, found);
+						if (!found.checksTruncated) {
+							detailsByNumber.set(found.node.number, found);
+						}
 					}
 					return;
 				} catch (error) {

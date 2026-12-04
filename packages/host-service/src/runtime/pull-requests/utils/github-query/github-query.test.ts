@@ -650,14 +650,16 @@ describe("batched GraphQL pull request lookup", () => {
 			heads,
 		);
 		const [found, missing] = parseBatchedPullRequests(data, heads);
+		if (!found || found instanceof Error) throw new Error("no PR for feature");
 
 		expect(calls).toHaveLength(1);
 		expect(calls[0]?.args).toContain("h0=feature");
 		expect(calls[0]?.args).toContain("h1=no-pr");
-		expect(found?.node.number).toBe(7);
-		expect(found?.reviewDecision).toBe("APPROVED");
-		expect(found?.isInMergeQueue).toBe(true);
-		expect(found?.checks).toEqual([
+		expect(found.node.number).toBe(7);
+		expect(found.reviewDecision).toBe("APPROVED");
+		expect(found.isInMergeQueue).toBe(true);
+		expect(found.checksTruncated).toBe(false);
+		expect(found.checks).toEqual([
 			{
 				__typename: "CheckRun",
 				name: "build",
@@ -677,6 +679,99 @@ describe("batched GraphQL pull request lookup", () => {
 			},
 		]);
 		expect(missing).toBeNull();
+	});
+
+	const feature = [{ owner: "base", repo: "repo", branch: "feature" }];
+	const forkNode = (number: number) =>
+		batchedNode({
+			number,
+			headRepositoryOwner: { login: `fork-${number}` },
+			headRepository: { name: "repo" },
+		});
+
+	test("a full page of fork PRs on the same branch name is not read as no PR", () => {
+		const nodes = Array.from({ length: 10 }, (_, index) => forkNode(index));
+		const [full] = parseBatchedPullRequests(
+			{ repository: { h0: { pageInfo: { hasNextPage: true }, nodes } } },
+			feature,
+		);
+		const [complete] = parseBatchedPullRequests(
+			{ repository: { h0: { pageInfo: { hasNextPage: false }, nodes } } },
+			feature,
+		);
+
+		expect(full).toBeInstanceOf(Error);
+		expect(complete).toBeNull();
+	});
+
+	test("a closed PR on a full page does not stand in for an open one beyond it", () => {
+		const closed = batchedNode({ number: 3, state: "CLOSED" });
+		const [beyondPage] = parseBatchedPullRequests(
+			{
+				repository: {
+					h0: { pageInfo: { hasNextPage: true }, nodes: [closed] },
+				},
+			},
+			feature,
+		);
+		const [onlyClosed] = parseBatchedPullRequests(
+			{ repository: { h0: { nodes: [closed] } } },
+			feature,
+		);
+
+		expect(beyondPage).toBeInstanceOf(Error);
+		expect(onlyClosed).toMatchObject({ node: { number: 3 } });
+	});
+
+	test("a PR node that cannot be read is not read as no PR", () => {
+		const [found] = parseBatchedPullRequests(
+			{ repository: { h0: { nodes: [{ number: 7 }] } } },
+			feature,
+		);
+
+		const [deletedFork] = parseBatchedPullRequests(
+			{
+				repository: {
+					h0: { nodes: [batchedNode({ headRepositoryOwner: null })] },
+				},
+			},
+			feature,
+		);
+
+		expect(found).toBeInstanceOf(Error);
+		expect(deletedFork).toBeNull();
+	});
+
+	test("flags checks cut off at one page", () => {
+		const [found] = parseBatchedPullRequests(
+			{
+				repository: {
+					h0: {
+						nodes: [
+							batchedNode({
+								commits: {
+									nodes: [
+										{
+											commit: {
+												statusCheckRollup: {
+													contexts: {
+														pageInfo: { hasNextPage: true },
+														nodes: [],
+													},
+												},
+											},
+										},
+									],
+								},
+							}),
+						],
+					},
+				},
+			},
+			feature,
+		);
+
+		expect(found).toMatchObject({ checksTruncated: true });
 	});
 
 	test("rejects an answer without a requested head instead of reading it as no PR", () => {

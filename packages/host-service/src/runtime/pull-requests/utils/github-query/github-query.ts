@@ -552,6 +552,8 @@ export interface BatchedPullRequest {
 	checks: GitHubCheckContextNode[];
 	/** Null when the PR cannot be queued (closed, draft). */
 	isInMergeQueue: boolean | null;
+	/** The head has more checks than one page holds; `checks` is partial. */
+	checksTruncated: boolean;
 }
 
 // Heads per query. Each one asks for up to 10 PRs with their head commit's
@@ -563,7 +565,7 @@ number title url state isDraft headRefName headRefOid isCrossRepository updatedA
 headRepositoryOwner { login } headRepository { name }
 mergeQueueEntry { id }
 reviews(last: 100) { nodes { state submittedAt author { login } } }
-commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100) { nodes {
+commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100) { pageInfo { hasNextPage } nodes {
 __typename
 ... on CheckRun { name conclusion detailsUrl status startedAt completedAt }
 ... on StatusContext { context state targetUrl createdAt }
@@ -578,7 +580,7 @@ function batchedPullRequestsQuery(headCount: number): string {
 	const aliases = Array.from(
 		{ length: headCount },
 		(_, index) =>
-			`h${index}: pullRequests(headRefName: $h${index}, first: 10, orderBy: {field: UPDATED_AT, direction: DESC}) { nodes { ...BatchedPullRequest } }`,
+			`h${index}: pullRequests(headRefName: $h${index}, first: 10, orderBy: {field: UPDATED_AT, direction: DESC}) { pageInfo { hasNextPage } nodes { ...BatchedPullRequest } }`,
 	).join("\n");
 	return `query($owner:String!,$name:String!,${variables}){repository(owner:$owner,name:$name){\n${aliases}\n}}\n${BATCHED_PULL_REQUEST_FIELDS}`;
 }
@@ -615,6 +617,12 @@ function normalizeGraphqlCheckContext(raw: unknown): GitHubCheckContextNode {
 		};
 	}
 	return null;
+}
+
+function hasNextPage(connection: Record<string, unknown>): boolean {
+	return (
+		isRecord(connection.pageInfo) && connection.pageInfo.hasNextPage === true
+	);
 }
 
 function normalizeBatchedPullRequest(raw: unknown): BatchedPullRequest | null {
@@ -681,18 +689,24 @@ function normalizeBatchedPullRequest(raw: unknown): BatchedPullRequest | null {
 			node.state === "OPEN" && !node.isDraft
 				? isRecord(raw.mergeQueueEntry)
 				: null,
+		checksTruncated:
+			rollup !== null &&
+			isRecord(rollup.contexts) &&
+			hasNextPage(rollup.contexts),
 	};
 }
 
 /**
- * Maps one batched response back to the requested heads, in order. Throws
- * when an alias is missing so a partial or foreign answer is never read as
- * "no pull request on this branch".
+ * Maps one batched response back to the requested heads, in order. A head the
+ * response cannot answer is an `Error`, never "no pull request on this
+ * branch": the branch name is shared with every fork, so a full page without
+ * the requested head, or a node that cannot be read, proves nothing. Throws
+ * when the response is not for these heads at all.
  */
 export function parseBatchedPullRequests(
 	data: unknown,
 	heads: GitHubPullRequestHeadRef[],
-): (BatchedPullRequest | null)[] {
+): (BatchedPullRequest | null | Error)[] {
 	const repository =
 		isRecord(data) && isRecord(data.repository) ? data.repository : null;
 	if (!repository) {
@@ -705,23 +719,36 @@ export function parseBatchedPullRequests(
 				`Batched pull request lookup returned no result for ${head.branch}`,
 			);
 		}
+		const nodes: unknown[] = connection.nodes;
 		const requestedKey = headKey(head.owner, head.repo, head.branch);
-		const candidates = connection.nodes
-			.map(normalizeBatchedPullRequest)
-			.filter(
-				(candidate): candidate is BatchedPullRequest =>
-					candidate !== null &&
-					headKey(
-						candidate.node.headRepositoryOwner?.login,
-						candidate.node.headRepository?.name,
-						candidate.node.headRefName,
-					) === requestedKey,
-			);
-		return (
-			candidates.find((candidate) => candidate.node.state === "OPEN") ??
-			candidates[0] ??
-			null
+		const normalized = nodes.map(normalizeBatchedPullRequest);
+		const candidates = normalized.filter(
+			(candidate): candidate is BatchedPullRequest =>
+				candidate !== null &&
+				headKey(
+					candidate.node.headRepositoryOwner?.login,
+					candidate.node.headRepository?.name,
+					candidate.node.headRefName,
+				) === requestedKey,
 		);
+		const open = candidates.find(
+			(candidate) => candidate.node.state === "OPEN",
+		);
+		if (open) return open;
+		// A PR from a deleted fork has no head owner and cannot be the request.
+		const unreadable = normalized.some((candidate, nodeIndex) => {
+			const raw = nodes[nodeIndex];
+			return (
+				candidate === null &&
+				!(isRecord(raw) && raw.headRepositoryOwner === null)
+			);
+		});
+		if (unreadable || hasNextPage(connection)) {
+			return new Error(
+				`Batched pull request lookup is incomplete for ${head.branch}`,
+			);
+		}
+		return candidates[0] ?? null;
 	});
 }
 
