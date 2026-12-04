@@ -1,4 +1,11 @@
-import { beforeAll, describe, expect, mock, test } from "bun:test";
+import {
+	beforeAll,
+	describe,
+	expect,
+	mock,
+	setSystemTime,
+	test,
+} from "bun:test";
 import type { CloudUsage } from "@superset/auth/billing";
 import {
 	ADA,
@@ -724,28 +731,33 @@ test("an organization billed on the 31st sees its period start on the 31st", asy
 	).resolves.toBeDefined();
 });
 
-test("an enterprise plan with no billing period and no GB-hour price still gets its usage, unpriced", async () => {
-	const owner = caller(MAYA, {
-		tier: "enterprise",
-		startedAt: "2026-11-22T23:40:49.885Z",
-		readCloudUsage: async () => ({
-			...CLOUD_USAGE,
-			includedGbMinutes: null,
-			usedGbMinutes: 2040,
-			overageGbMinutes: 0,
-			limitReached: false,
-			overagePerGbHour: null,
-			resetsAt: null,
-		}),
-	});
-	const periods = await owner.periods.list({});
-	expect(periods).toMatchObject({ items: [], ratePerGbHour: null });
-	const byDay = await owner.usage.query({
-		range: { from: NOVEMBER.from, to: NOVEMBER.to },
-		groupBy: "billingDay",
-	});
-	expect(byDay.total).toMatchObject({ gbHours: 34, usageUsd: null });
-	await expect(
-		owner.usage.query({ range: { period: "current" } }),
-	).rejects.toMatchObject({ code: "BAD_REQUEST" });
+test("on the first day of a period, an enterprise plan with no GB-hour price still gets its usage, unpriced", async () => {
+	setSystemTime(new Date("2026-12-04T17:22:00.000Z"));
+	try {
+		const owner = caller(MAYA, {
+			tier: "enterprise",
+			startedAt: "2026-11-22T23:40:49.885Z",
+			readCloudUsage: async () => ({
+				...CLOUD_USAGE,
+				includedGbMinutes: null,
+				overageGbMinutes: 0,
+				overagePerGbHour: null,
+				resetsAt: "2027-01-04T09:00:00.000Z",
+			}),
+		});
+		const periods = await owner.periods.list({});
+		expect(periods.ratePerGbHour).toBeNull();
+		expect(periods.items[0]).toMatchObject({
+			id: "2026-12-04",
+			closed: false,
+		});
+		const usage = await owner.usage.query({
+			range: { period: "current" },
+			groupBy: "billingDay",
+		});
+		expect(usage.range.from).toEqual(new Date("2026-12-04T09:00:00.000Z"));
+		expect(usage.total).toMatchObject({ gbHours: 0, usageUsd: null });
+	} finally {
+		setSystemTime();
+	}
 });
