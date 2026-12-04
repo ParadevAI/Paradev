@@ -113,6 +113,7 @@ let deleteRefused: boolean;
 let goldensDeleted: string[];
 let overlayRoot: boolean;
 let drivesDeleted: string[];
+let driveStaysAttached: boolean;
 
 function failOnce(name: string): void {
 	const left = failNext[name] ?? 0;
@@ -195,7 +196,7 @@ stub(vercel, {
 		if (stopped !== undefined && now - stopped < STOP_MS) {
 			await workflow.sleep(stopped + STOP_MS - now);
 		}
-		return true;
+		return !driveStaysAttached;
 	},
 	deleteDrive: async (name: string) => {
 		drivesDeleted.push(name);
@@ -206,6 +207,8 @@ stub(vercel, {
 		calls.push("stop");
 		if (!stoppedAt.has(name)) stoppedAt.set(name, now);
 	},
+	buildBoxStopped: async (name: string) =>
+		now - (stoppedAt.get(name) ?? now) >= STOP_MS && stoppedAt.has(name),
 	buildBoxSnapshotTaken: async (name: string) =>
 		now - (stoppedAt.get(name) ?? now) >= STOP_MS && stoppedAt.has(name),
 	deleteSandbox: async (name: string) => {
@@ -346,6 +349,7 @@ beforeEach(() => {
 	goldensDeleted = [];
 	overlayRoot = false;
 	drivesDeleted = [];
+	driveStaysAttached = false;
 });
 
 afterEach(() => {
@@ -528,6 +532,14 @@ describe("environmentBuildWorkflow", () => {
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(build.goldenRef).toBe(BOX);
 			expect(build.templateDeletedAt).not.toBeNull();
+		});
+
+		test("a template whose drive is still attached after its builder stopped is dropped; the golden still activates", async () => {
+			driveStaysAttached = true;
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(boxes.has(`${BOX}-tpl`)).toBe(false);
+			expect(build.templateDeletedAt).not.toBeNull();
+			expect(build.goldenRef).toBe(BOX);
 		});
 
 		test("a template that hangs is dropped at the build limit and the golden still activates, even when the drop fails", async () => {

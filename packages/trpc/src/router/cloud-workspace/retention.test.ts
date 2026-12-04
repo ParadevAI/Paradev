@@ -215,6 +215,21 @@ describe("the cleanup job", () => {
 		expect(decisions().map((d) => d.action)).toEqual(["keep", "keep", "keep"]);
 	});
 
+	test("a retired workspace whose box or drive was left logs left and reports nothing", async () => {
+		reported.length = 0;
+		const { deps, decisions } = fakeDeps({
+			retireWorkspace: async () => "left",
+		});
+		expect(
+			await reapItem(
+				{ rule: "workspace", name: "ws_1", reason: "", row: row(1) },
+				deps,
+			),
+		).toBe("left");
+		expect(decisions().map((d) => d.action)).toEqual(["left"]);
+		expect(reported).toEqual([]);
+	});
+
 	test("a failed item logs failed and is reported once", async () => {
 		reported.length = 0;
 		const { deps, decisions } = fakeDeps({

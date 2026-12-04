@@ -1292,6 +1292,11 @@ export async function runAsRoot(name: string, script: string): Promise<void> {
 	}
 }
 
+export async function buildBoxStopped(name: string): Promise<boolean> {
+	const sandbox = await Sandbox.get({ ...credentials(), name, resume: false });
+	return sandbox.status === "stopped";
+}
+
 /** True once forks of the box start from the snapshot its stop took. */
 export async function buildBoxSnapshotTaken(
 	name: string,

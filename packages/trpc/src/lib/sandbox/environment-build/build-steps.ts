@@ -16,6 +16,7 @@ import {
 	buildBoxRootDiskAgents,
 	buildBoxSnapshotId,
 	buildBoxSnapshotTaken,
+	buildBoxStopped,
 	createBuildBox,
 	deleteDrive,
 	deleteSandbox,
@@ -218,10 +219,16 @@ export async function sealBuildTemplate(box: string): Promise<void> {
 }
 
 /** A fork of a drive a box still holds is torn. */
-export async function templateDetached(buildId: string): Promise<boolean> {
+export async function templateDetached(
+	templateDrive: string,
+): Promise<boolean> {
 	"use step";
-	const { build } = await runningBuild(buildId);
-	return build.templateDrive ? waitForDriveDetached(build.templateDrive) : true;
+	return waitForDriveDetached(templateDrive);
+}
+
+export async function boxStopped(box: string): Promise<boolean> {
+	"use step";
+	return buildBoxStopped(box);
 }
 
 export async function boxSnapshotId(buildId: string): Promise<string | null> {

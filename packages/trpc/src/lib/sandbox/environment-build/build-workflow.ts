@@ -6,6 +6,7 @@ import {
 	type BuildCommandKey,
 	beginBuild,
 	boxSnapshotId,
+	boxStopped,
 	createBox,
 	createTemplateBox,
 	deleteFork,
@@ -83,7 +84,9 @@ export async function environmentBuildWorkflow(
 			await checkoutAndInstall(box);
 			await sealBuildTemplate(box);
 			await stopBox(buildId, box);
-			return await templateDetached(buildId);
+			await waitFor(() => boxStopped(box));
+			if (await templateDetached(templateDrive)) return true;
+			throw new Error(`${templateDrive} is still attached`);
 		} catch (error) {
 			console.error(`[environment-build] ${buildId}: template dropped`, error);
 			await dropTemplate(buildId).catch(() => {});
@@ -99,7 +102,7 @@ export async function environmentBuildWorkflow(
 		if (templateDrive) {
 			template = Promise.race([
 				buildTemplate(templateDrive),
-				sleep(deadline - Date.now()).then(() => null),
+				sleep(Math.max(1, deadline - Date.now())).then(() => null),
 			]);
 		}
 		if ((await createBox(buildId, sourceRef, true)) === "root-disk-agents") {

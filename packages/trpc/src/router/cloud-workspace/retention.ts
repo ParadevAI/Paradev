@@ -253,6 +253,10 @@ export async function reapRetentionItem(
 					? await deps.teardownBox(item.name)
 					: (await driveVerdicts(deps, [item], now)).some((v) => !v.keep) &&
 						(await deps.deleteDrive(item.name));
+		if (deleted === "left") {
+			log("left", "for the leftover rule");
+			return "left";
+		}
 		if (deleted) {
 			log("delete", item.reason);
 			return "deleted";
