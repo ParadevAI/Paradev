@@ -277,27 +277,32 @@ export function usePresetExecution({
 					}
 
 					case "new-tab-multi-pane": {
-						const ids = await waitForPresetTerminalCreations(
+						await waitForPresetTerminalCreations(
 							launchCommands.length > 0
 								? launchCommands.map((command) => createTerminal(command))
 								: [createTerminal()],
+							([first, ...rest]) =>
+								state.addTab({
+									panes: [
+										makeTerminalPane(first, title),
+										...rest.map((id) => makeTerminalPane(id, title)),
+									],
+								}),
 						);
-						state.addTab({
-							panes: ids.map((id) => makeTerminalPane(id, title)) as [
-								CreatePaneInput<PaneViewerData>,
-								...CreatePaneInput<PaneViewerData>[],
-							],
-						});
 						break;
 					}
 
 					case "new-tab-per-command": {
-						const ids = await waitForPresetTerminalCreations(
+						await waitForPresetTerminalCreations(
 							launchCommands.map((command) => createTerminal(command)),
+							(ids) => {
+								for (const terminalId of ids) {
+									state.addTab({
+										panes: [makeTerminalPane(terminalId, title)],
+									});
+								}
+							},
 						);
-						for (const terminalId of ids) {
-							state.addTab({ panes: [makeTerminalPane(terminalId, title)] });
-						}
 						break;
 					}
 
@@ -314,24 +319,24 @@ export function usePresetExecution({
 					}
 
 					case "active-tab-multi-pane": {
-						const ids = await waitForPresetTerminalCreations(
+						await waitForPresetTerminalCreations(
 							launchCommands.length > 0
 								? launchCommands.map((command) => createTerminal(command))
 								: [createTerminal()],
+							([first, ...rest]) => {
+								const pane = makeTerminalPane(first, title);
+								const otherPanes = rest.map((id) =>
+									makeTerminalPane(id, title),
+								);
+								if (!activeTabId) {
+									state.addTab({ panes: [pane, ...otherPanes] });
+								} else {
+									for (const candidate of [pane, ...otherPanes]) {
+										state.addPane({ tabId: activeTabId, pane: candidate });
+									}
+								}
+							},
 						);
-						const panes = ids.map((id) => makeTerminalPane(id, title));
-						if (!activeTabId) {
-							state.addTab({
-								panes: panes as [
-									CreatePaneInput<PaneViewerData>,
-									...CreatePaneInput<PaneViewerData>[],
-								],
-							});
-							break;
-						}
-						for (const pane of panes) {
-							state.addPane({ tabId: activeTabId, pane });
-						}
 						break;
 					}
 				}

@@ -43,10 +43,10 @@ describe("preset launches", () => {
 		const retry = mock(async () => {});
 		const initial = runPresetOnce("workspace", "multi-pane", async () => {
 			try {
-				await waitForPresetTerminalCreations([
-					remaining.promise,
-					failing.promise,
-				]);
+				await waitForPresetTerminalCreations(
+					[remaining.promise, failing.promise],
+					() => {},
+				);
 			} catch (error) {
 				reportError(error);
 			}
@@ -78,4 +78,19 @@ describe("preset launches", () => {
 		await create;
 		expect(dispose).toHaveBeenCalledTimes(1);
 	});
+});
+
+it("shows created terminals before reporting a partial launch failure", async () => {
+	const shown: string[][] = [];
+	await expect(
+		waitForPresetTerminalCreations(
+			[
+				Promise.resolve("one"),
+				Promise.reject(new Error("broken")),
+				Promise.resolve("three"),
+			],
+			(ids) => shown.push(ids),
+		),
+	).rejects.toThrow("broken");
+	expect(shown).toEqual([["one", "three"]]);
 });
