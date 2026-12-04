@@ -1209,6 +1209,9 @@ msgstr "{minutes} mnt {rest} dtk"
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} otomatisasi Anda gagal pada run terakhirnya"
 
+msgid "{name} {version} is too old for chat"
+msgstr "{name} {version} terlalu lama untuk chat"
+
 msgid "{name} accounts"
 msgstr "Akun {name}"
 
@@ -1244,6 +1247,9 @@ msgstr "{name} bawaan dan tidak dapat dihapus"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} bawaan dan tidak dapat diganti"
 
+msgid "{name} is installed"
+msgstr "{name} sudah terpasang"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} belum ditambahkan"
@@ -1253,6 +1259,9 @@ msgstr "{name} tidak berubah. Jika ada agen yang sedang bekerja, agen itu mungki
 
 msgid "{name} is unchanged. If an agent was working, it was stopped."
 msgstr "{name} tidak berubah. Jika ada agen yang sedang bekerja, agen itu telah dihentikan."
+
+msgid "{name} isn't installed yet"
+msgstr "{name} belum terpasang"
 
 msgid "{name} plugin"
 msgstr "Plugin {name}"
@@ -1481,6 +1490,9 @@ msgstr "{title} (salinan)"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} dihentikan"
+
+msgid "{tools} aren't set up yet. You can set them up later in Settings."
+msgstr "{tools} belum diatur. Anda bisa mengaturnya nanti di Pengaturan."
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {Semua # check lulus} other {Semua # check lulus}}"
@@ -4420,6 +4432,12 @@ msgstr "Antarmuka chat"
 msgid "Chat name"
 msgstr "Nama obrolan"
 
+msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
+msgstr "Chat memerlukan {minVersion} atau yang lebih baru. Paradev dapat memperbaruinya untuk Anda."
+
+msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
+msgstr "Chat memerlukan {minVersion} atau yang lebih baru. Perbarui {name} Anda, lalu klik Coba lagi."
+
 msgid "Chat or terminal"
 msgstr "Chat atau terminal"
 
@@ -4444,6 +4462,9 @@ msgstr "Chat, atau CLI milik agen di terminal"
 
 msgid "Chats"
 msgstr "Obrolan"
+
+msgid "Chats and tasks need {agents}. You can install it later in Settings → Agents, or when you start your first chat."
+msgstr "Chat dan tugas membutuhkan {agents}. Anda bisa memasangnya nanti di Pengaturan → Agen, atau saat memulai chat pertama Anda."
 
 msgid "Check again"
 msgstr "Periksa lagi"
@@ -10833,6 +10854,9 @@ msgstr "Pasang GitHub App"
 msgid "Install GitHub CLI"
 msgstr "Pasang GitHub CLI"
 
+msgid "Install it yourself"
+msgstr "Pasang sendiri"
+
 msgid "Install on your phone"
 msgstr "Instal di ponsel Anda"
 
@@ -10866,12 +10890,24 @@ msgstr "Pasang, otorisasi, dan atur cakupan server MCP di semua workspace Anda d
 msgid "Install."
 msgstr "Instal."
 
+msgid "Installation"
+msgstr "Pemasangan"
+
 msgid "Installed"
 msgstr "Terpasang"
 
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "Terpasang"
+
+msgid "Installed · {version}"
+msgstr "Terpasang · {version}"
+
+msgid "Installed · sign in with your ChatGPT account"
+msgstr "Terpasang · masuk dengan akun ChatGPT Anda"
+
+msgid "Installed · sign in with your Claude account"
+msgstr "Terpasang · masuk dengan akun Claude Anda"
 
 msgid "Installed by your organization"
 msgstr "Dipasang oleh organisasi Anda"
@@ -10894,6 +10930,9 @@ msgstr "Memasang..."
 
 msgid "Installing…"
 msgstr "Memasang…"
+
+msgid "Installing… Nothing else on your Mac changes."
+msgstr "Memasang… Tidak ada lagi yang berubah di Mac Anda."
 
 msgid "Installs Paradev on a machine you can reach with ssh, signs Paradev in to your account, and keeps it running as a service."
 msgstr "Memasang Paradev di mesin yang bisa Anda jangkau dengan ssh, menghubungkan Paradev ke akun Anda, dan menjaga Paradev tetap berjalan sebagai layanan."
@@ -13989,8 +14028,14 @@ msgstr "Tidak termasuk"
 msgid "Not included in your plan"
 msgstr "Tidak termasuk dalam paket Anda"
 
+msgid "Not installed"
+msgstr "Belum terpasang"
+
 msgid "Not installed · needed for private repos and pull requests"
 msgstr "Belum terpasang · diperlukan untuk repositori pribadi dan pull request"
+
+msgid "Not installed · runs your chats and tasks"
+msgstr "Belum terpasang · menjalankan chat dan tugas Anda"
 
 msgid "Not loaded"
 msgstr "Belum dimuat"
@@ -14031,6 +14076,9 @@ msgstr "Belum disiapkan di {hostName}"
 
 msgid "Not set up on this host"
 msgstr "Belum disiapkan di host ini"
+
+msgid "not signed in"
+msgstr "belum masuk"
 
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "Belum masuk · diperlukan untuk repositori pribadi dan pull request"
@@ -15458,8 +15506,8 @@ msgstr "Tim Paradev"
 msgid "Paradev UI"
 msgstr "Paradev UI"
 
-msgid "Paradev uses Git and the GitHub CLI to clone repos and open pull requests. You can also do this later."
-msgstr "Paradev menggunakan Git dan GitHub CLI untuk mengkloning repo dan membuka pull request. Anda juga dapat melakukannya nanti."
+msgid "Paradev uses these to clone repos, open pull requests and run your tasks. You can also do this later."
+msgstr "Paradev memakai alat-alat ini untuk meng-clone repo, membuka pull request, dan menjalankan tugas Anda. Anda juga bisa melakukannya nanti."
 
 msgid "Paradev vs the Alternatives"
 msgstr "Paradev vs Alternatifnya"
@@ -19003,9 +19051,6 @@ msgstr "Siapkan otomatisasi"
 msgid "Set up Environment"
 msgstr "Siapkan lingkungan"
 
-msgid "Set up Git and GitHub"
-msgstr "Siapkan Git dan GitHub"
-
 msgid "Set up once"
 msgstr "Atur sekali"
 
@@ -19020,6 +19065,9 @@ msgstr "Siapkan proyek ini untuk Paradev"
 
 msgid "Set up your organization to get started"
 msgstr "Siapkan organisasi Anda untuk memulai"
+
+msgid "Set up your tools"
+msgstr "Atur alat Anda"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Mengembalikan plugin terpasang ke Tersedia membuat semua orang tetap memiliki salinannya; mereka lalu bisa menghapusnya. Tidak tersedia akan menghapusnya."
@@ -19406,6 +19454,9 @@ msgstr "Masuk ke {0}"
 msgid "Sign in to {label}"
 msgstr "Masuk ke {label}"
 
+msgid "Sign in to {name} below. Your browser opens to finish."
+msgstr "Masuk ke {name} di bawah. Browser Anda akan terbuka untuk menyelesaikannya."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Masuk untuk mengubah plugin organisasi Anda."
 
@@ -19504,8 +19555,20 @@ msgstr "Penyelesaian pendaftaran"
 msgid "Sign-up steps"
 msgstr "Langkah pendaftaran"
 
+msgid "signed in"
+msgstr "sudah masuk"
+
+msgid "Signed in"
+msgstr "Sudah masuk"
+
 msgid "Signed in · clones private repos and opens pull requests"
 msgstr "Sudah masuk · mengklon repositori pribadi dan membuka pull request"
+
+msgid "signed in as {account}"
+msgstr "masuk sebagai {account}"
+
+msgid "Signed in as {account}"
+msgstr "Masuk sebagai {account}"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Masuk sebagai <0>{userName}</0>"
@@ -19629,6 +19692,12 @@ msgstr "Lewati Git untuk sekarang?"
 
 msgid "Skip GitHub for now?"
 msgstr "Lewati GitHub untuk sekarang?"
+
+msgid "Skip setup for now?"
+msgstr "Lewati pengaturan dulu?"
+
+msgid "Skip the coding agent for now?"
+msgstr "Lewati agen coding dulu?"
 
 msgid "Skipped"
 msgstr "Dilewati"
@@ -21508,6 +21577,9 @@ msgstr "Chat ini panjang, jadi hanya bagian terbarunya yang ditampilkan. Semuany
 msgid "This chat may have been removed or you may not have access."
 msgstr "Obrolan ini mungkin telah dihapus atau Anda tidak memiliki akses."
 
+msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
+msgstr "Chat ini membutuhkan {name}. Paradev bisa memasangnya untuk Anda. Butuh sekitar satu menit, dan tidak ada lagi yang berubah di Mac Anda."
+
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "Chat ini berhenti karena percakapan dilanjutkan di terminal."
 
@@ -22255,6 +22327,9 @@ msgstr "Coba kata kunci lain atau tempat lain."
 msgid "Try again"
 msgstr "Coba lagi"
 
+msgid "Try again to start this chat."
+msgstr "Coba lagi untuk memulai chat ini."
+
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "Coba lagi, atau tutup ini dan tekan Lanjutkan di obrolan."
 
@@ -22874,6 +22949,9 @@ msgstr "Gunakan akun lain untuk menghubungkan {connectorName}"
 
 msgid "Use another account to continue"
 msgstr "Gunakan akun lain untuk melanjutkan"
+
+msgid "Use another agent"
+msgstr "Gunakan agen lain"
 
 msgid "Use another port"
 msgstr "Gunakan port lain"
@@ -24207,6 +24285,9 @@ msgstr "Organisasi Anda telah mencapai batas lingkungan."
 
 msgid "Your own accounts. Your organization's integrations let Paradev reach its tools; connecting yours makes the work Paradev does for you show up as you."
 msgstr "Akun milik Anda sendiri. Integrasi organisasi memungkinkan Paradev menjangkau alat-alatnya; menghubungkan akun Anda membuat pekerjaan yang dilakukan Paradev untuk Anda tampil atas nama Anda."
+
+msgid "your own install"
+msgstr "pemasangan Anda sendiri"
 
 msgid "Your Paradev download is starting."
 msgstr "Unduhan Paradev Anda sedang dimulai."

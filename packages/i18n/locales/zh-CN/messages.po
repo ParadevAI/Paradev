@@ -1209,6 +1209,9 @@ msgstr "{minutes} 分 {rest} 秒"
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "你有{myFailedCount}个自动化上次运行失败"
 
+msgid "{name} {version} is too old for chat"
+msgstr "{name} {version} 版本太旧，无法用于聊天"
+
 msgid "{name} accounts"
 msgstr "{name} 账号"
 
@@ -1244,6 +1247,9 @@ msgstr "{name} 是内置的，无法移除"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} 是内置的，无法替换"
 
+msgid "{name} is installed"
+msgstr "{name} 已安装"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} 尚未添加"
@@ -1253,6 +1259,9 @@ msgstr "{name} 未改变。如果智能体正在工作，它可能已被停止�
 
 msgid "{name} is unchanged. If an agent was working, it was stopped."
 msgstr "{name} 未改变。如果智能体正在工作，它已被停止。"
+
+msgid "{name} isn't installed yet"
+msgstr "{name} 尚未安装"
 
 msgid "{name} plugin"
 msgstr "{name} 插件"
@@ -1481,6 +1490,9 @@ msgstr "{title}（副本）"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName}已中断"
+
+msgid "{tools} aren't set up yet. You can set them up later in Settings."
+msgstr "{tools} 尚未设置。你可以稍后在设置中设置。"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {#项检查全部通过} other {#项检查全部通过}}"
@@ -4420,6 +4432,12 @@ msgstr "聊天界面"
 msgid "Chat name"
 msgstr "聊天名称"
 
+msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
+msgstr "聊天需要 {minVersion} 或更高版本。Paradev 可以为你更新。"
+
+msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
+msgstr "聊天需要 {minVersion} 或更高版本。请更新你的 {name}，然后点击“重试”。"
+
 msgid "Chat or terminal"
 msgstr "聊天或终端"
 
@@ -4444,6 +4462,9 @@ msgstr "聊天，或在终端中使用智能体自己的 CLI"
 
 msgid "Chats"
 msgstr "聊天"
+
+msgid "Chats and tasks need {agents}. You can install it later in Settings → Agents, or when you start your first chat."
+msgstr "聊天和任务需要 {agents}。你可以稍后在 设置 → 智能体 中安装，或在开始第一个聊天时安装。"
 
 msgid "Check again"
 msgstr "重新检查"
@@ -10833,6 +10854,9 @@ msgstr "安装GitHub App"
 msgid "Install GitHub CLI"
 msgstr "安装 GitHub CLI"
 
+msgid "Install it yourself"
+msgstr "自行安装"
+
 msgid "Install on your phone"
 msgstr "在手机上安装"
 
@@ -10866,12 +10890,24 @@ msgstr "在一处为所有工作区安装、授权并划定MCP服务器的权限
 msgid "Install."
 msgstr "安装。"
 
+msgid "Installation"
+msgstr "安装"
+
 msgid "Installed"
 msgstr "已安装"
 
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "已安装"
+
+msgid "Installed · {version}"
+msgstr "已安装 · {version}"
+
+msgid "Installed · sign in with your ChatGPT account"
+msgstr "已安装 · 使用你的 ChatGPT 账号登录"
+
+msgid "Installed · sign in with your Claude account"
+msgstr "已安装 · 使用你的 Claude 账号登录"
 
 msgid "Installed by your organization"
 msgstr "由你的组织安装"
@@ -10894,6 +10930,9 @@ msgstr "正在安装..."
 
 msgid "Installing…"
 msgstr "正在安装…"
+
+msgid "Installing… Nothing else on your Mac changes."
+msgstr "正在安装… Mac 上的其他内容不会改变。"
 
 msgid "Installs Paradev on a machine you can reach with ssh, signs Paradev in to your account, and keeps it running as a service."
 msgstr "在可通过 ssh 访问的机器上安装 Paradev，将 Paradev 登录到你的账户，并让它作为服务持续运行。"
@@ -13989,8 +14028,14 @@ msgstr "不包含"
 msgid "Not included in your plan"
 msgstr "您的方案不包含此功能"
 
+msgid "Not installed"
+msgstr "未安装"
+
 msgid "Not installed · needed for private repos and pull requests"
 msgstr "未安装 · 私有仓库和拉取请求需要它"
+
+msgid "Not installed · runs your chats and tasks"
+msgstr "未安装 · 用于运行你的聊天和任务"
 
 msgid "Not loaded"
 msgstr "未加载"
@@ -14031,6 +14076,9 @@ msgstr "尚未在{hostName}上设置"
 
 msgid "Not set up on this host"
 msgstr "尚未在此主机上配置"
+
+msgid "not signed in"
+msgstr "未登录"
 
 msgid "Not signed in · needed for private repos and pull requests"
 msgstr "未登录 · 私有仓库和拉取请求需要它"
@@ -15458,8 +15506,8 @@ msgstr "Paradev 团队"
 msgid "Paradev UI"
 msgstr "Paradev UI"
 
-msgid "Paradev uses Git and the GitHub CLI to clone repos and open pull requests. You can also do this later."
-msgstr "Paradev 使用 Git 和 GitHub CLI 克隆仓库并创建拉取请求。你也可以稍后再做。"
+msgid "Paradev uses these to clone repos, open pull requests and run your tasks. You can also do this later."
+msgstr "Paradev 用这些工具克隆仓库、创建拉取请求并运行你的任务。你也可以稍后再设置。"
 
 msgid "Paradev vs the Alternatives"
 msgstr "Paradev与同类方案对比"
@@ -19003,9 +19051,6 @@ msgstr "设置自动化"
 msgid "Set up Environment"
 msgstr "设置环境"
 
-msgid "Set up Git and GitHub"
-msgstr "设置 Git 和 GitHub"
-
 msgid "Set up once"
 msgstr "只需设置一次"
 
@@ -19020,6 +19065,9 @@ msgstr "为Paradev配置这个项目"
 
 msgid "Set up your organization to get started"
 msgstr "设置你的组织即可开始"
+
+msgid "Set up your tools"
+msgstr "设置你的工具"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "把已安装的插件改回“可用”后，每个人的副本仍会保留，之后可以自行移除。改为“不可用”会将其移除。"
@@ -19406,6 +19454,9 @@ msgstr "登录{0}"
 msgid "Sign in to {label}"
 msgstr "登录 {label}"
 
+msgid "Sign in to {name} below. Your browser opens to finish."
+msgstr "请在下方登录 {name}。浏览器会打开以完成登录。"
+
 msgid "Sign in to change your organization's plugins."
 msgstr "登录后才能更改组织的插件。"
 
@@ -19504,8 +19555,20 @@ msgstr "注册完成率"
 msgid "Sign-up steps"
 msgstr "注册步骤"
 
+msgid "signed in"
+msgstr "已登录"
+
+msgid "Signed in"
+msgstr "已登录"
+
 msgid "Signed in · clones private repos and opens pull requests"
 msgstr "已登录 · 用于克隆私有仓库和创建拉取请求"
+
+msgid "signed in as {account}"
+msgstr "已登录为 {account}"
+
+msgid "Signed in as {account}"
+msgstr "已登录为 {account}"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "已登录为<0>{userName}</0>"
@@ -19629,6 +19692,12 @@ msgstr "暂时跳过 Git？"
 
 msgid "Skip GitHub for now?"
 msgstr "暂时跳过 GitHub？"
+
+msgid "Skip setup for now?"
+msgstr "暂时跳过设置？"
+
+msgid "Skip the coding agent for now?"
+msgstr "暂时跳过编程智能体？"
 
 msgid "Skipped"
 msgstr "已跳过"
@@ -21508,6 +21577,9 @@ msgstr "此聊天较长，因此只显示最新部分。工作区启动后会完
 msgid "This chat may have been removed or you may not have access."
 msgstr "此聊天可能已被删除，或你没有访问权限。"
 
+msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
+msgstr "此聊天需要 {name}。Paradev 可以为你安装，大约需要一分钟，Mac 上的其他内容不会改变。"
+
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "由于对话已在终端中继续，此聊天已停止。"
 
@@ -22255,6 +22327,9 @@ msgstr "试试其他搜索词或其他位置。"
 msgid "Try again"
 msgstr "重试"
 
+msgid "Try again to start this chat."
+msgstr "请重试以开始此聊天。"
+
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "请重试，或关闭此窗口并在聊天中点击“继续”。"
 
@@ -22874,6 +22949,9 @@ msgstr "使用其他账号连接 {connectorName}"
 
 msgid "Use another account to continue"
 msgstr "使用其他账号继续"
+
+msgid "Use another agent"
+msgstr "使用其他智能体"
 
 msgid "Use another port"
 msgstr "使用其他端口"
@@ -24207,6 +24285,9 @@ msgstr "您的组织已达到环境数量上限。"
 
 msgid "Your own accounts. Your organization's integrations let Paradev reach its tools; connecting yours makes the work Paradev does for you show up as you."
 msgstr "你自己的账户。组织的集成让 Paradev 访问其工具；连接你自己的账户后，Paradev 为你完成的工作会以你的名义显示。"
+
+msgid "your own install"
+msgstr "你自己安装的版本"
 
 msgid "Your Paradev download is starting."
 msgstr "Paradev 下载即将开始。"
