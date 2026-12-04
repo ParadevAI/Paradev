@@ -229,10 +229,10 @@ stub(store, {
 	},
 	succeedBuild: async ({
 		goldenRef,
-		templateSealed,
+		templateDrive,
 	}: {
 		goldenRef: string;
-		templateSealed: boolean;
+		templateDrive: string | null;
 	}) => {
 		if (!swapAllowed) return false;
 		calls.push("activate");
@@ -241,7 +241,7 @@ stub(store, {
 			...build,
 			status: "succeeded",
 			goldenRef,
-			...(templateSealed ? {} : { templateDeletedAt: new Date(now) }),
+			templateDrive,
 		};
 		failOnce("activate");
 		return true;
@@ -250,11 +250,7 @@ stub(store, {
 	markGoldenDeleted: async (id: string) => {
 		goldensDeleted.push(id);
 	},
-	claimBuildTemplate: async (_id: string, templateDrive: string) => {
-		build = { ...build, templateDrive };
-	},
 	markTemplateDeleted: async () => {
-		failOnce("markTemplateDeleted");
 		build = { ...build, templateDeletedAt: new Date(now) };
 	},
 	markBuildFresh: async () => {
@@ -499,7 +495,6 @@ describe("environmentBuildWorkflow", () => {
 			expect(build).toMatchObject({
 				status: "succeeded",
 				templateDrive: TEMPLATE,
-				templateDeletedAt: null,
 				goldenRef: BOX,
 			});
 		});
@@ -507,7 +502,7 @@ describe("environmentBuildWorkflow", () => {
 		test("a template and a golden that each take most of the build limit both finish", async () => {
 			install = { ...install, durationMs: BUILD_LIMIT_MS * 0.6 };
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
-			expect(build).toMatchObject({ templateDeletedAt: null, goldenRef: BOX });
+			expect(build).toMatchObject({ templateDrive: TEMPLATE, goldenRef: BOX });
 		});
 
 		test("a template builder that cannot be made, or a seal that keeps failing, drops only the template; the golden still refreshes", async () => {
@@ -519,23 +514,16 @@ describe("environmentBuildWorkflow", () => {
 				expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 				expect(boxes.has(`${BOX}-tpl`)).toBe(false);
 				expect(drivesDeleted).toEqual([TEMPLATE]);
-				expect(build.templateDeletedAt).not.toBeNull();
+				expect(build.templateDrive).toBeNull();
 				expect(build.goldenRef).toBe(BOX);
 			}
-		});
-
-		test("a template whose drop cannot mark it deleted is marked by the activation, so it never becomes current", async () => {
-			failNext = { seal: MAX_ATTEMPTS, markTemplateDeleted: 2 * MAX_ATTEMPTS };
-			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
-			expect(build.goldenRef).toBe(BOX);
-			expect(build.templateDeletedAt).not.toBeNull();
 		});
 
 		test("a template whose drive is still attached after its builder stopped is dropped; the golden still activates", async () => {
 			driveStaysAttached = true;
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(boxes.has(`${BOX}-tpl`)).toBe(false);
-			expect(build.templateDeletedAt).not.toBeNull();
+			expect(build.templateDrive).toBeNull();
 			expect(build.goldenRef).toBe(BOX);
 		});
 
@@ -543,7 +531,7 @@ describe("environmentBuildWorkflow", () => {
 			layoutHangs = true;
 			deleteFails.add(`${BOX}-tpl`);
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
-			expect(build.templateDeletedAt).not.toBeNull();
+			expect(build.templateDrive).toBeNull();
 			expect(build.goldenRef).toBe(BOX);
 			expect(activatedAt).toBeLessThanOrEqual(1_000_000 + BUILD_LIMIT_MS);
 		});

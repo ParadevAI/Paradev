@@ -89,16 +89,18 @@ export async function environmentBuildWorkflow(
 			throw new Error(`${templateDrive} is still attached`);
 		} catch (error) {
 			console.error(`[environment-build] ${buildId}: template dropped`, error);
-			await dropTemplate(buildId).catch(() => {});
+			await dropTemplate(buildId, templateDrive).catch(() => {});
 			return false;
 		}
 	}
 
 	let template: Promise<boolean | null> | null = null;
+	let templateDrive: string | null = null;
 	try {
 		const begun = await beginBuild(buildId);
 		if (begun === null) return "skipped";
-		const { sourceRef, templateDrive } = begun;
+		const { sourceRef } = begun;
+		templateDrive = begun.templateDrive;
 		if (templateDrive) {
 			template = Promise.race([
 				buildTemplate(templateDrive),
@@ -115,8 +117,11 @@ export async function environmentBuildWorkflow(
 		await stopBox(buildId);
 		await waitFor(() => snapshotTaken(buildId, previousSnapshot));
 		const sealed = await (template ?? false);
-		if (sealed === null) await dropTemplate(buildId).catch(() => {});
-		if (!(await activateBuild(buildId, sourceRef, sealed === true))) {
+		if (sealed === null && templateDrive) {
+			await dropTemplate(buildId, templateDrive).catch(() => {});
+		}
+		const kept = sealed === true ? templateDrive : null;
+		if (!(await activateBuild(buildId, sourceRef, kept))) {
 			throw new FatalError(BUILD_ERRORS.environmentChanged);
 		}
 	} catch (error) {
@@ -125,7 +130,9 @@ export async function environmentBuildWorkflow(
 			buildId,
 			FatalError.is(error) ? error.message : BUILD_ERRORS.stoppedUnexpectedly,
 		);
-		if (template) await dropTemplate(buildId).catch(() => {});
+		if (templateDrive) {
+			await dropTemplate(buildId, templateDrive).catch(() => {});
+		}
 		return "failed";
 	}
 	try {

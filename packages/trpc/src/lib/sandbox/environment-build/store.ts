@@ -5,7 +5,7 @@ import {
 	environments,
 	type SelectEnvironmentBuild,
 } from "@superset/db/schema";
-import { and, desc, eq, isNotNull, isNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, ne } from "drizzle-orm";
 
 type EnvironmentRow = typeof environments.$inferSelect;
 type Transaction = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
@@ -130,7 +130,7 @@ export async function succeedBuild(args: {
 	build: SelectEnvironmentBuild;
 	previousSourceRef: string;
 	goldenRef: string;
-	templateSealed: boolean;
+	templateDrive: string | null;
 }): Promise<boolean> {
 	return dbWs.transaction(async (tx) => {
 		const replaced = await currentGolden(tx, args.build.environmentId);
@@ -173,9 +173,7 @@ export async function succeedBuild(args: {
 				status: "succeeded",
 				goldenRef: args.goldenRef,
 				finishedAt: new Date(),
-				templateDeletedAt: args.templateSealed
-					? undefined
-					: sql`case when ${environmentBuilds.templateDrive} is not null then now() end`,
+				templateDrive: args.templateDrive,
 			})
 			.where(eq(environmentBuilds.id, args.build.id));
 		return true;
@@ -331,16 +329,6 @@ export async function markBuildFresh(buildId: string): Promise<boolean> {
 		)
 		.returning({ id: environmentBuilds.id });
 	return rows.length > 0;
-}
-
-export async function claimBuildTemplate(
-	buildId: string,
-	templateDrive: string,
-): Promise<void> {
-	await db
-		.update(environmentBuilds)
-		.set({ templateDrive })
-		.where(eq(environmentBuilds.id, buildId));
 }
 
 export async function markTemplateDeleted(buildId: string): Promise<void> {

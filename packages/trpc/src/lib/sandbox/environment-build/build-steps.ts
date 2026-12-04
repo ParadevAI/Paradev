@@ -40,11 +40,9 @@ import { BUILD_LIMIT_MS } from "./limits";
 import { checkoutScript } from "./policy";
 import { pruneGoldens } from "./prune";
 import {
-	claimBuildTemplate,
 	failBuild,
 	loadBuild,
 	markBuildFresh,
-	markTemplateDeleted,
 	recordBuildCommit,
 	succeedBuild,
 } from "./store";
@@ -82,7 +80,6 @@ export async function beginBuild(
 		(await overlayRootEnabled(build.organizationId))
 			? sandboxTemplateDrive(environment.id, buildId, environment.region)
 			: null;
-	if (templateDrive) await claimBuildTemplate(buildId, templateDrive);
 	return { sourceRef: environment.sourceRef, templateDrive };
 }
 
@@ -256,7 +253,7 @@ export async function snapshotTaken(
 export async function activateBuild(
 	buildId: string,
 	previousSourceRef: string,
-	templateSealed: boolean,
+	templateDrive: string | null,
 ): Promise<boolean> {
 	"use step";
 	const loaded = await loadBuild(buildId);
@@ -270,7 +267,7 @@ export async function activateBuild(
 		build: loaded.build,
 		previousSourceRef,
 		goldenRef: name,
-		templateSealed,
+		templateDrive,
 	});
 }
 
@@ -285,14 +282,13 @@ export async function pruneOldGoldens(buildId: string): Promise<void> {
 	if (loaded) await pruneGoldens(loaded.environment);
 }
 
-export async function dropTemplate(buildId: string): Promise<void> {
+export async function dropTemplate(
+	buildId: string,
+	templateDrive: string,
+): Promise<void> {
 	"use step";
-	const build = (await loadBuild(buildId))?.build;
-	if (build?.status === "succeeded") return;
-	const templateDrive = build?.templateDrive;
-	if (templateDrive) await markTemplateDeleted(buildId);
+	if ((await loadBuild(buildId))?.build.status === "succeeded") return;
 	await deleteSandbox(templateBoxName(buildId), { madeByCaller: true });
-	if (!templateDrive) return;
 	if (!(await waitForDriveDetached(templateDrive))) {
 		console.error(
 			`[environment-build] ${buildId}: ${templateDrive} is still attached; the cleanup job deletes it`,

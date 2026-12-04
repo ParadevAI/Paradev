@@ -33,7 +33,7 @@ stub(db, {
 									return templates
 										.filter(
 											(row) =>
-												!(row.failed && sql.includes('"status" <> $')) &&
+												!(row.failed && sql.includes('"status" = $')) &&
 												!(
 													row.deleted &&
 													sql.includes('"template_deleted_at" is null')
@@ -84,7 +84,7 @@ beforeEach(() => {
 	templates = [];
 });
 
-test("namedDrives: a template drive is named only by a build that did not fail, is not deleted, in a live environment", async () => {
+test("namedDrives: a template drive is named only by a build that succeeded, has not deleted it, in a live environment", async () => {
 	templates = [
 		{ name: "tpl-live" },
 		{ name: "tpl-failed", failed: true },
