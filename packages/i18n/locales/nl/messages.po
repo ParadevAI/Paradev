@@ -8368,7 +8368,7 @@ msgid "Environment archived"
 msgstr "Omgeving gearchiveerd"
 
 msgid "Environment command"
-msgstr "Omgevingsopdracht"
+msgstr "Omgevingscommando"
 
 msgid "Environment history"
 msgstr "Omgevingsgeschiedenis"
@@ -18053,8 +18053,8 @@ msgstr "Wordt als bash-script uitgevoerd in elke nieuwe cloudwerkruimte voordat 
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "Wordt als bash-script uitgevoerd wanneer de omgeving wordt gebouwd. Nieuwe werkruimtes starten vanuit het resultaat."
 
-msgid "Runs before each chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
-msgstr "Wordt uitgevoerd vóór elke chatsessie met deze agent. Elke regel <0>KEY=value</0> die de opdracht afdrukt, wordt toegevoegd aan de omgeving van de agent, bijvoorbeeld geheimen uit een wachtwoordbeheerder. Als de opdracht mislukt, start de chat zonder deze."
+msgid "Runs before each new chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "Wordt uitgevoerd vóór elke nieuwe chatsessie met deze agent. Elke regel <0>KEY=value</0> die het commando afdrukt, wordt toegevoegd aan de omgeving van de agent, bijvoorbeeld geheimen uit een wachtwoordbeheerder. Als het commando mislukt, start de chat zonder deze."
 
 msgid "Runs in"
 msgstr "Draait in"

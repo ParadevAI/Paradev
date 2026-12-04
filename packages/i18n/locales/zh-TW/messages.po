@@ -18053,8 +18053,8 @@ msgstr "在每個新的雲端工作區中、代理程式啟動之前，以bash�
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "在建置環境時以bash指令碼執行。新工作區從建置結果開始。"
 
-msgid "Runs before each chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
-msgstr "在與此代理程式的每個聊天工作階段之前執行。它輸出的每一行 <0>KEY=value</0> 都會加入代理程式的環境，例如來自密碼管理器的密鑰。如果執行失敗，聊天會在沒有這些變數的情況下開始。"
+msgid "Runs before each new chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "在與此代理程式的每個新聊天工作階段之前執行。它輸出的每一行 <0>KEY=value</0> 都會加入代理程式的環境，例如來自密碼管理器的密鑰。如果執行失敗，聊天會在沒有這些變數的情況下開始。"
 
 msgid "Runs in"
 msgstr "執行位置"

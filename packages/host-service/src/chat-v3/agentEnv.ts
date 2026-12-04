@@ -81,6 +81,20 @@ function withoutReplacedKeys(
 	return rest;
 }
 
+/** Windows env names ignore case, so a printed `PATH` must replace `Path`. */
+function withoutCaseVariants(
+	env: Record<string, string>,
+	overlay: Record<string, string>,
+): Record<string, string> {
+	if (process.platform !== "win32") return env;
+	const replaced = new Set(
+		Object.keys(overlay).map((key) => key.toUpperCase()),
+	);
+	return Object.fromEntries(
+		Object.entries(env).filter(([key]) => !replaced.has(key.toUpperCase())),
+	);
+}
+
 function withReplacedKeys(
 	env: Record<string, string>,
 	overlay: Record<string, string>,
@@ -151,5 +165,7 @@ export async function buildChatAgentEnv(options: {
 		);
 		return env;
 	}
-	return withSupersetBinFirst(withReplacedKeys(env, loaded.env));
+	return withSupersetBinFirst(
+		withReplacedKeys(withoutCaseVariants(env, loaded.env), loaded.env),
+	);
 }

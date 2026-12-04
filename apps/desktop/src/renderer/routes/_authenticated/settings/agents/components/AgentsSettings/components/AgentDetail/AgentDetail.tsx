@@ -1,7 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { acpHarnessForPreset } from "@superset/chat/core";
 import type { HostAgentConfig } from "@superset/host-service/settings";
 import { errorMessage } from "@superset/i18n/errors";
 import { AGENT_TYPES } from "@superset/shared/agent-command";
+import { resolveChatLaunchPresetId } from "@superset/shared/agent-models";
 import type { PromptTransport } from "@superset/shared/agent-prompt-launch";
 import { getPresetById } from "@superset/shared/host-agent-presets";
 import {
@@ -100,7 +102,11 @@ export function AgentDetail({
 		config.promptTransport,
 	);
 	const [envCommandText, setEnvCommandText] = useState(config.envCommand ?? "");
-	const supportsEnvCommand = config.envCommand !== undefined;
+	const supportsEnvCommand =
+		config.envCommand !== undefined &&
+		acpHarnessForPreset(
+			resolveChatLaunchPresetId(config.presetId, config.command),
+		) !== undefined;
 
 	useEffect(() => {
 		setLabel(config.label);
@@ -115,7 +121,6 @@ export function AgentDetail({
 		setResumeArgsText(joinArgs(config.resumeArgs ?? []));
 		setForkArgsText(joinArgs(config.forkArgs ?? []));
 		setPromptTransport(config.promptTransport);
-		setEnvCommandText(config.envCommand ?? "");
 	}, [
 		config.label,
 		config.command,
@@ -125,8 +130,11 @@ export function AgentDetail({
 		config.resumeArgs,
 		config.forkArgs,
 		config.promptTransport,
-		config.envCommand,
 	]);
+
+	useEffect(() => {
+		setEnvCommandText(config.envCommand ?? "");
+	}, [config.envCommand]);
 
 	const updateMutation = useMutation({
 		mutationFn: (
@@ -344,7 +352,7 @@ export function AgentDetail({
 							})}
 							hint={
 								<Trans>
-									Runs before each chat session with this agent. Each{" "}
+									Runs before each new chat session with this agent. Each{" "}
 									<code>KEY=value</code> line it prints is added to the agent's
 									environment, for example secrets from a password manager. If
 									it fails, the chat starts without them.

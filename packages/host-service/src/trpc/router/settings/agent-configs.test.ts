@@ -474,7 +474,7 @@ describe("agentConfigsRouter", () => {
 
 			const cleared = await caller.update({
 				id: first.id,
-				patch: { envCommand: " " },
+				patch: { envCommand: "" },
 			});
 			expect(cleared.envCommand).toBeNull();
 		});

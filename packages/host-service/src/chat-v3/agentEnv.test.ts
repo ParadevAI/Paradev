@@ -138,24 +138,30 @@ describe("buildChatAgentEnv", () => {
 			.run();
 	}
 
-	it("adds what the config's environment command prints", async () => {
-		const db = createTestDb();
-		seed(db);
-		setEnvCommand(
-			db,
-			'echo FOO_TOKEN=from-command; echo "ANTHROPIC_API_KEY=sk-$CLAUDE_CONFIG_DIR"',
-		);
-		const env = await build(db, PERSONAL);
-		expect(env.FOO_TOKEN).toBe("from-command");
-		expect(env.ANTHROPIC_API_KEY).toBe("sk-/profiles/personal");
-	});
+	it.skipIf(process.platform === "win32")(
+		"adds what the config's environment command prints",
+		async () => {
+			const db = createTestDb();
+			seed(db);
+			setEnvCommand(
+				db,
+				'echo FOO_TOKEN=from-command; echo "ANTHROPIC_API_KEY=sk-$CLAUDE_CONFIG_DIR"',
+			);
+			const env = await build(db, PERSONAL);
+			expect(env.FOO_TOKEN).toBe("from-command");
+			expect(env.ANTHROPIC_API_KEY).toBe("sk-/profiles/personal");
+		},
+	);
 
-	it("starts without the command's env when it fails", async () => {
-		const db = createTestDb();
-		seed(db);
-		setEnvCommand(db, "echo FOO_TOKEN=partial; exit 1");
-		const env = await build(db, PERSONAL);
-		expect(env.FOO_TOKEN).toBeUndefined();
-		expect(env.ANTHROPIC_API_KEY).toBe("sk-own");
-	});
+	it.skipIf(process.platform === "win32")(
+		"starts without the command's env when it fails",
+		async () => {
+			const db = createTestDb();
+			seed(db);
+			setEnvCommand(db, "echo FOO_TOKEN=partial; exit 1");
+			const env = await build(db, PERSONAL);
+			expect(env.FOO_TOKEN).toBeUndefined();
+			expect(env.ANTHROPIC_API_KEY).toBe("sk-own");
+		},
+	);
 });

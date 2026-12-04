@@ -36,7 +36,7 @@ Some MCP servers need secrets, such as an API token, that you keep in a password
 2. In **Chat → Environment command**, enter a shell command that prints one `KEY=value` line for each variable. Lines that start with `export` also work.
 3. Start a new chat with that agent.
 
-Paradev runs the command before each chat session starts, in the workspace folder, with `/bin/sh`. It adds the variables to the agent's environment, and they replace variables with the same name. For example, with 1Password, put `FOO_TOKEN=op://Work/Foo/token` in a template file and use `op inject -i ~/.config/claude/env.tpl` as the command.
+Paradev runs the command before each new chat session starts, in the workspace folder, with `/bin/sh` on macOS and Linux or `cmd.exe` on Windows. A chat forked from another session, or a terminal session switched to chat, does not run it. It adds the variables to the agent's environment, and they replace variables with the same name. For example, with 1Password, put `FOO_TOKEN=op://Work/Foo/token` in a template file and use `op inject -i ~/.config/claude/env.tpl` as the command.
 
 If the command fails or runs for more than 30 seconds, the chat starts without the variables. Paradev does not save or log the command's output.
 

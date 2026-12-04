@@ -18053,8 +18053,8 @@ msgstr "Chạy dưới dạng script bash trong mỗi workspace cloud mới trư
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "Chạy dưới dạng script bash khi build môi trường. Workspace mới bắt đầu từ kết quả đó."
 
-msgid "Runs before each chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
-msgstr "Chạy trước mỗi phiên chat với tác tử này. Mỗi dòng <0>KEY=value</0> mà lệnh in ra được thêm vào môi trường của tác tử, ví dụ bí mật từ trình quản lý mật khẩu. Nếu lệnh thất bại, phiên chat sẽ bắt đầu mà không có chúng."
+msgid "Runs before each new chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "Chạy trước mỗi phiên chat mới với tác tử này. Mỗi dòng <0>KEY=value</0> mà lệnh in ra được thêm vào môi trường của tác tử, ví dụ bí mật từ trình quản lý mật khẩu. Nếu lệnh thất bại, phiên chat sẽ bắt đầu mà không có chúng."
 
 msgid "Runs in"
 msgstr "Chạy trong"
