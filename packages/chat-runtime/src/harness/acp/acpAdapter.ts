@@ -668,7 +668,13 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	cancelTurn(): void {
-		if (!this.client || !this.sessionId) return;
+		if (!this.client || !this.sessionId) {
+			if (this.queuedPrompts.shift()) {
+				this.emitDroppedTurn();
+				this.emitSession({ status: "starting" });
+			}
+			return;
+		}
 		if (this.currentTurn?.status !== "running") return;
 		if (this.heldTurnId === this.currentTurn.id) {
 			this.heldTurnId = null;
@@ -689,6 +695,19 @@ export class AcpAdapter implements HarnessAdapter {
 		if (this.cancelPendingApprovals(turnId)) {
 			this.emitSession({ status: this.statusAfterApprovals() });
 		}
+	}
+
+	private emitDroppedTurn(): void {
+		const turn: Turn = {
+			id: this.mintId(),
+			status: "running",
+			startedAtMs: this.nextStartMs(),
+		};
+		this.queue.push({ kind: "turn", turn });
+		this.queue.push({
+			kind: "turn",
+			turn: { ...turn, status: "interrupted", completedAtMs: this.now() },
+		});
 	}
 
 	/** `session/cancel` would also stop the session's background workflows. */
@@ -1355,6 +1374,15 @@ export class AcpAdapter implements HarnessAdapter {
 			this.heldTurnId = null;
 			return;
 		}
+		let prompt: unknown[];
+		try {
+			prompt = await this.toAcpPrompt(content);
+		} catch (error) {
+			if (this.heldTurnId !== turnId) return;
+			this.heldTurnId = null;
+			this.failRefusedTurn(turnId, this.turnError(error));
+			return;
+		}
 		if (this.heldTurnId !== turnId) return;
 		this.heldTurnId = null;
 		const client = this.client;
@@ -1365,7 +1393,7 @@ export class AcpAdapter implements HarnessAdapter {
 		try {
 			const response = await client.request("session/prompt", {
 				sessionId: this.sessionId,
-				prompt: await this.toAcpPrompt(content),
+				prompt,
 			});
 			const parsed = acpPromptResponseSchema.safeParse(response).data;
 			if (
