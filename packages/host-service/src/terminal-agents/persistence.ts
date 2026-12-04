@@ -32,6 +32,7 @@ const bindingColumns = {
 	startedAt: terminalAgentBindings.startedAt,
 	lastEventAt: terminalAgentBindings.lastEventAt,
 	lastEventType: terminalAgentBindings.lastEventType,
+	launchId: terminalAgentBindings.launchId,
 	endedAt: terminalAgentBindings.endedAt,
 	endReason: terminalAgentBindings.endReason,
 };
@@ -45,6 +46,7 @@ interface BindingRow {
 	startedAt: number;
 	lastEventAt: number;
 	lastEventType: string;
+	launchId: string | null;
 	endedAt: number | null;
 	endReason: string | null;
 }
@@ -59,6 +61,7 @@ function rowToBinding(row: BindingRow): TerminalAgentBinding {
 		startedAt: row.startedAt,
 		lastEventAt: row.lastEventAt,
 		lastEventType: row.lastEventType,
+		...(row.launchId ? { launchId: row.launchId } : {}),
 		...(row.endedAt !== null ? { endedAt: row.endedAt } : {}),
 		...(row.endReason !== null
 			? { endReason: row.endReason as TerminalAgentEndReason }
@@ -652,6 +655,7 @@ export class SqliteTerminalAgentBindingPersistence
 				startedAt: binding.startedAt,
 				lastEventAt: binding.lastEventAt,
 				lastEventType: binding.lastEventType,
+				launchId: binding.launchId ?? null,
 				endedAt: null,
 				endReason: null,
 			})
@@ -665,6 +669,7 @@ export class SqliteTerminalAgentBindingPersistence
 					startedAt: binding.startedAt,
 					lastEventAt: binding.lastEventAt,
 					lastEventType: binding.lastEventType,
+					launchId: binding.launchId ?? null,
 					endedAt: null,
 					endReason: null,
 					// A reported transcript belongs to the session that reported
