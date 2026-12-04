@@ -310,7 +310,6 @@ async function loadPromotable(
 			i18nKey: "serverError.environment.workspaceNotReady",
 		});
 	}
-	// Its files are on its drive; a golden of its disk would hold none of them.
 	if (workspace.workspaceDrive) {
 		throw userError({
 			code: "PRECONDITION_FAILED",

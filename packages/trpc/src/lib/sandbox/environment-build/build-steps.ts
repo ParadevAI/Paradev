@@ -58,12 +58,8 @@ async function runningBuild(buildId: string) {
 	return loaded;
 }
 
-async function runningBoxName(
-	buildId: string,
-	template = false,
-): Promise<string> {
-	const { build } = await runningBuild(buildId);
-	return template ? templateBoxName(build.id) : buildBoxNameFor(build);
+async function runningBoxName(buildId: string): Promise<string> {
+	return buildBoxNameFor((await runningBuild(buildId)).build);
 }
 
 /**
@@ -121,11 +117,12 @@ export async function createBox(
 	return (await buildBoxRootDiskAgents(name)) ? "root-disk-agents" : "ready";
 }
 
-/** False when the build writes no template. */
-export async function createTemplateBox(buildId: string): Promise<boolean> {
+export async function createTemplateBox(
+	buildId: string,
+): Promise<string | null> {
 	"use step";
 	const { build, environment } = await runningBuild(buildId);
-	if (!build.templateDrive) return false;
+	if (!build.templateDrive) return null;
 	const inputs = await prepareBuild(build);
 	await within(
 		createBuildBox({
@@ -139,7 +136,7 @@ export async function createTemplateBox(buildId: string): Promise<boolean> {
 		BOX_READY_MS,
 		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,
 	);
-	return true;
+	return templateBoxName(build.id);
 }
 
 /** Deletes the fork of a build that will start again. */
@@ -157,7 +154,7 @@ export async function startCommand(
 	buildId: string,
 	key: BuildCommandKey,
 	timeoutSeconds: number,
-	template = false,
+	box?: string,
 ): Promise<void> {
 	"use step";
 	const { build } = await runningBuild(buildId);
@@ -171,7 +168,7 @@ export async function startCommand(
 		inputs.checkouts[0]?.path ?? ".",
 	);
 	await startBuildCommand({
-		name: template ? templateBoxName(build.id) : buildBoxNameFor(build),
+		name: box ?? buildBoxNameFor(build),
 		key,
 		script:
 			key === "checkout" || !install
@@ -185,7 +182,7 @@ export async function startCommand(
 			? { cwd: install?.cwd ? `${primaryDir}/${install.cwd}` : primaryDir }
 			: {}),
 		timeoutSeconds,
-		inOverlay: template,
+		inOverlay: box !== undefined,
 	});
 }
 
@@ -193,14 +190,14 @@ export async function startCommand(
 export async function readCommand(
 	buildId: string,
 	key: BuildCommandKey,
-	template = false,
+	box?: string,
 ): Promise<BuildCommandState> {
 	"use step";
 	const state = await readBuildCommand({
-		name: await runningBoxName(buildId, template),
+		name: box ?? (await runningBoxName(buildId)),
 		key,
 	});
-	if (!template && key === "checkout" && state.exitCode === 0) {
+	if (!box && key === "checkout" && state.exitCode === 0) {
 		const commitSha = state.tail.split("\n").at(-1) ?? "";
 		if (/^[0-9a-f]{40}$/.test(commitSha)) {
 			await recordBuildCommit(buildId, commitSha);
@@ -209,14 +206,14 @@ export async function readCommand(
 	return state;
 }
 
-export async function enterLayout(buildId: string): Promise<void> {
+export async function enterLayout(box: string): Promise<void> {
 	"use step";
-	await enterTemplateLayout(await runningBoxName(buildId, true));
+	await enterTemplateLayout(box);
 }
 
-export async function sealBuildTemplate(buildId: string): Promise<void> {
+export async function sealBuildTemplate(box: string): Promise<void> {
 	"use step";
-	await sealTemplate(await runningBoxName(buildId, true));
+	await sealTemplate(box);
 }
 
 /** A fork of a drive a box still holds is torn. */
@@ -239,12 +236,9 @@ export async function boxSnapshotId(buildId: string): Promise<string | null> {
 	return buildBoxSnapshotId(await runningBoxName(buildId));
 }
 
-export async function stopBox(
-	buildId: string,
-	template = false,
-): Promise<void> {
+export async function stopBox(buildId: string, box?: string): Promise<void> {
 	"use step";
-	await stopBuildBox(await runningBoxName(buildId, template));
+	await stopBuildBox(box ?? (await runningBoxName(buildId)));
 }
 
 export async function snapshotTaken(
@@ -289,18 +283,11 @@ export async function pruneOldGoldens(buildId: string): Promise<void> {
 	if (loaded) await pruneGoldens(loaded.environment);
 }
 
-/** A failed template leaves the golden to finish; new workspaces then start as today. */
-export async function dropTemplate(
-	buildId: string,
-	reason: string,
-): Promise<void> {
+export async function dropTemplate(buildId: string): Promise<void> {
 	"use step";
-	console.error(`[environment-build] ${buildId}: template dropped: ${reason}`);
-	await deleteTemplate(buildId);
-}
-
-async function deleteTemplate(buildId: string): Promise<void> {
-	const templateDrive = (await loadBuild(buildId))?.build.templateDrive;
+	const build = (await loadBuild(buildId))?.build;
+	if (build?.status === "succeeded") return;
+	const templateDrive = build?.templateDrive;
 	if (templateDrive) await markTemplateDeleted(buildId);
 	await deleteSandbox(templateBoxName(buildId), { madeByCaller: true });
 	if (!templateDrive) return;
@@ -330,5 +317,4 @@ export async function failBuildAndCleanUp(
 	if (loaded?.build.status === "succeeded") return;
 	await deleteSandbox(buildBoxName(buildId), { madeByCaller: true });
 	await deleteSandbox(freshBuildBoxName(buildId), { madeByCaller: true });
-	await deleteTemplate(buildId);
 }

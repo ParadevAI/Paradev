@@ -30,10 +30,7 @@ export type BuildOutcome = "succeeded" | "failed" | "skipped";
  * workspaces start from. The box does the long work; each step only starts
  * or checks it. A failure leaves the current golden in place; a success
  * deletes the goldens past `KEPT_GOLDENS`, last. A fork whose
- * disk holds agent CLIs is rebuilt from the image. Under the overlay flag a
- * template drive is built beside the golden; if it fails, only the template
- * is dropped. The build is activated only after both end, so a template is
- * never current before it is sealed.
+ * disk holds agent CLIs is rebuilt from the image.
  */
 export async function environmentBuildWorkflow(
 	buildId: string,
@@ -48,14 +45,14 @@ export async function environmentBuildWorkflow(
 		}
 	}
 
-	async function runOnBox(key: BuildCommandKey, template: boolean) {
+	async function runOnBox(key: BuildCommandKey, box?: string) {
 		const secondsLeft = Math.floor((deadline - Date.now()) / 1000);
 		if (secondsLeft <= 0) throw new FatalError(BUILD_LIMIT_MESSAGE);
-		await startCommand(buildId, key, secondsLeft, template);
-		let state = await readCommand(buildId, key, template);
+		await startCommand(buildId, key, secondsLeft, box);
+		let state = await readCommand(buildId, key, box);
 		await waitFor(async () => {
 			if (state.exitCode !== null) return true;
-			state = await readCommand(buildId, key, template);
+			state = await readCommand(buildId, key, box);
 			return state.exitCode !== null;
 		});
 		if (state.exitCode === TIMED_OUT_EXIT_CODE) {
@@ -64,14 +61,14 @@ export async function environmentBuildWorkflow(
 		return { exitCode: state.exitCode ?? -1, tail: state.tail };
 	}
 
-	async function checkoutAndInstall(template = false) {
-		const checkout = await runOnBox("checkout", template);
+	async function checkoutAndInstall(box?: string) {
+		const checkout = await runOnBox("checkout", box);
 		if (checkout.exitCode !== 0) {
 			throw new FatalError(
 				`Could not fetch the repositories:\n${checkout.tail}`,
 			);
 		}
-		const install = await runOnBox("install", template);
+		const install = await runOnBox("install", box);
 		if (install.exitCode !== 0) {
 			throw new FatalError(
 				`[install] exited with ${install.exitCode}:\n${install.tail}`,
@@ -81,21 +78,26 @@ export async function environmentBuildWorkflow(
 
 	async function buildTemplate(): Promise<void> {
 		try {
-			if (!(await createTemplateBox(buildId))) return;
-			await enterLayout(buildId);
-			await checkoutAndInstall(true);
-			await sealBuildTemplate(buildId);
-			await stopBox(buildId, true);
+			const box = await createTemplateBox(buildId);
+			if (!box) return;
+			await enterLayout(box);
+			await checkoutAndInstall(box);
+			await sealBuildTemplate(box);
+			await stopBox(buildId, box);
 			await waitFor(() => templateDetached(buildId));
 		} catch (error) {
-			await dropTemplate(
-				buildId,
-				FatalError.is(error) ? error.message : String(error),
-			).catch(() => {});
+			console.error(`[environment-build] ${buildId}: template dropped`, error);
+			await dropTemplate(buildId).catch(() => {});
 		}
 	}
 
 	let template: Promise<void> = Promise.resolve();
+	const templateEnded = () =>
+		Promise.race([
+			template.then(() => true),
+			sleep(Math.max(1, deadline - Date.now())).then(() => false),
+		]);
+
 	try {
 		const sourceRef = await beginBuild(buildId);
 		if (sourceRef === null) return "skipped";
@@ -109,16 +111,17 @@ export async function environmentBuildWorkflow(
 		const previousSnapshot = await boxSnapshotId(buildId);
 		await stopBox(buildId);
 		await waitFor(() => snapshotTaken(buildId, previousSnapshot));
-		await template;
+		if (!(await templateEnded())) await dropTemplate(buildId).catch(() => {});
 		if (!(await activateBuild(buildId, sourceRef))) {
 			throw new FatalError(BUILD_ERRORS.environmentChanged);
 		}
 	} catch (error) {
-		await template;
+		await templateEnded();
 		await failBuildAndCleanUp(
 			buildId,
 			FatalError.is(error) ? error.message : BUILD_ERRORS.stoppedUnexpectedly,
 		);
+		await dropTemplate(buildId);
 		return "failed";
 	}
 	try {

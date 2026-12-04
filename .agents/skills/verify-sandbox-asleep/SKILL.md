@@ -33,15 +33,15 @@ them.
 
 ## Coverage record
 
-Synced with commit `82cd0a94`. Paths are under `packages/trpc/src/`.
+Synced with commit `df0fcf6a`. Paths are under `packages/trpc/src/`.
 
 | Action | Code |
 | --- | --- |
 | `ProvisionDone` | `provisionCloudWorkspace` in `router/cloud-workspace/provision.ts`: `provisionSandbox`, the transition to `awake`, then `recordSandboxAwake` |
 | `WakeResume` / `WakeRecord` | `wakeCloudWorkspace` in `router/cloud-workspace/wake.ts`: `wakeSandbox` in `lib/sandbox/vercel.ts`, then `recordSandboxAwake` in `router/cloud-workspace/sandbox-expiry.ts`. A wake that read the box running and resumed it after a timeout stop is the same `WakeResume`: the box was stopped when the call resumed it. A row with a drive never resumes: its wake passes `onlyIfRunning` |
-| `WakeMove` / `WakeCreate` / `WakeRecord` | a row with a drive whose box is stopped: `nameNewBox` in `wake.ts` (`settleWorkspaceNow`, then the row moves to `nextSandboxNameFor` where it still names the old box and is `awake` or `asleep`), then `provisionOnDrive` in `vercel.ts` makes that box, then `recordSandboxAwake`. The old box is deleted after; no row names it, so the model drops it |
-| `WakeFindGone` | a row with a drive whose box `wakeSandbox` finds gone (`SandboxUnavailableError`): `provisionOnDrive` makes the box by the row's own name, without a move |
-| `WakeAbandon` | any failure between the move and the create: a refused `authorizeBoot`, a drive that stays attached, a failed create |
+| `WakeMove` / `WakeCreate` / `WakeRecord` | a row with a drive whose box is stopped: `settleWorkspaceNow`, then `authorizeBoot`, then `nameBox` in `wake.ts` (the row moves to `nextSandboxNameFor` where it still names the old box and is `awake` or `asleep`), then `provisionOnDrive` in `vercel.ts` makes that box, then `recordSandboxAwake`. The old box is deleted after; no row names it, so the model drops it |
+| `WakeFindGone` | a row with a drive whose box `wakeSandbox` finds gone (`SandboxUnavailableError`): the same settle and authorize, then `nameBox` with the row's own name, a write that changes nothing but is refused when the row no longer names that box, then `provisionOnDrive` makes the box by that name. A box another wake is still creating reads gone too; its name is taken, so the create waits for that box and boots it |
+| `WakeAbandon` | any failure between the move and the create: a drive that stays attached, a failed create. A refused `authorizeBoot` comes before the move and writes nothing. |
 | `TopUpExtend` / `TopUpRecord` | `sandbox.keepalive` in `router/sandbox/sandbox.ts`: `topUpSandboxSession`, then `recordSandboxAwake` |
 | `StopBox` / `StopRecord` | `stopAndSnapshot` or `stopSandbox`, then `recordSandboxAsleep` in `router/cloud-workspace/sandbox-sleep.ts` (most sites call it through `recordBoxStopped`, which first writes the boot's end reason, a write the model leaves out), from `cloudWorkspace.sleep` (`cloud-workspace.ts`), `restartCloudWorkspace` and `wakeAfterStop` (`wake.ts`; `environment.promote` calls `wakeAfterStop` after the snapshot in `promoteSandboxToEnvironment` stopped the source, so `StopBox` there is the snapshot), a refused `wakeCloudWorkspace` whose own call resumed the box (it records that session awake first, a `WakeRecord`, then stops it; a refusal for a box another wake resumed stops nothing), and the spend-cap stops in `meter.ts` (`settleBoot`, `settleOrganizationNow`, the refused adopt in `adoptRunningBoxes`) |
 | `WatchFire` | `watchSandboxExpiry` in `sandbox-expiry.ts`, queued by `queueWatch` through `publishCloudWorkspaceJob` (`jobs.ts`), served by `apps/api/src/app/api/cloud-workspaces/sandbox-expiry/route.ts` |
@@ -73,8 +73,13 @@ configs, and set the sync commit to the commit that holds the change.
   check.
 - The holder of a drive that `provisionOnDrive` stops: a box no row names any more (an old box
   still flushing, or one that crashed). It writes no status.
+- A second wake in flight. The model has one wake flag and one box, so it cannot hold a wake that
+  read the row before another wake moved it, or a wake inside another's create. Those are covered
+  by tests only: the conditional writes of `nameBox` and of the `sandboxUrl` write, and the
+  owner check before `provisionOnDrive` stops a drive holder, in `wake.test.ts` and
+  `vercel.test.ts`.
 - A crashed box that still reads `running` until something stops it. On a row with a drive,
-  `wakeSandbox` tells it from a booting box by a command probe and throws `SandboxCrashedError`;
+  `wakeSandbox` tells it from a booting box by two command probes, each a hang or a 500 after 2 s, and throws `SandboxCrashedError`;
   `wake.ts` stops it and then moves the row. That is the model's `Crash` followed by `WakeMove`.
 - The legacy output mapper (`client-status.ts`), which renames statuses on the way out to old
   clients and writes nothing.

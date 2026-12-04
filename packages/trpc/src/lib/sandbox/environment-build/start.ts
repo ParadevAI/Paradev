@@ -17,7 +17,11 @@ import {
 } from "../repositories";
 import { deleteSandbox } from "../vercel";
 import { environmentBuildWorkflow } from "./build-workflow";
-import { buildBoxName, freshBuildBoxName } from "./environment-build";
+import {
+	buildBoxName,
+	freshBuildBoxName,
+	templateBoxName,
+} from "./environment-build";
 import {
 	MANUAL_BUILD_WINDOW_MS,
 	MANUAL_BUILDS_PER_HOUR,
@@ -78,6 +82,7 @@ export async function deleteStaleBuildBoxes(
 	const names = buildIds.flatMap((id) => [
 		buildBoxName(id),
 		freshBuildBoxName(id),
+		templateBoxName(id),
 	]);
 	for (const name of names) {
 		await deleteSandbox(name).catch((error: unknown) =>

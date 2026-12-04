@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import { userError } from "../../i18n-error";
 import * as featureFlags from "../../lib/feature-flags";
@@ -66,14 +68,21 @@ stub(Sentry, {
 });
 
 /** The row update a failure makes; `moved` says whether the row was still in a `from` status. */
-function rowUpdate(moved: boolean, sets: unknown[] = []) {
+function rowUpdate(
+	moved: boolean,
+	sets: unknown[] = [],
+	wheres: unknown[][] = [],
+) {
 	return {
 		update: () => ({
 			set: (values: unknown) => {
 				sets.push(values);
 				return {
-					where: () => ({
-						returning: async () => (moved ? [{ id: "ws_1" }] : []),
+					where: (where: SQL) => ({
+						returning: async () => {
+							wheres.push(new PgDialect().sqlToQuery(where).params);
+							return moved ? [{ id: "ws_1" }] : [];
+						},
 					}),
 				};
 			},
@@ -195,7 +204,20 @@ describe("a failed provision records why", () => {
 });
 
 describe("a provision whose row another write already moved", () => {
-	stub(db, rowUpdate(false));
+	const wheres: unknown[][] = [];
+	stub(db, rowUpdate(false, [], wheres));
+
+	test("fails the row only while it still names the provision's box, so a wake that moved it keeps its live box", async () => {
+		claimError = new Error("create failed");
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(wheres.at(-1)).toEqual([
+			"ws_1",
+			"provisioning",
+			"awake",
+			"asleep",
+			"ws-box",
+		]);
+	});
 
 	test("writes no workspace.failed and opens no Sentry issue", async () => {
 		logged.length = 0;
