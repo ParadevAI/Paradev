@@ -13,10 +13,11 @@ problems, each with a count, traces you actually read, and the code to change.
 
 ## 1. Fix the window and say it
 
-Turn the user's period into explicit `start_after`/`end_before` ("this week"
-is the last seven days, in UTC) and state it in the answer. `list_findings`
+Turn the user's period into `start_after`/`end_before` in UTC and state them. If
+the period is ambiguous ("this week": calendar week or last seven days), pick
+one and say which; ask only if it changes the answer materially. `list_findings`
 stops at `limit` with no next page; if you hit it, split the window by day or
-filter by `detector` instead of reporting the capped number as the total.
+filter by `detector` rather than report the capped count as the total.
 
 ## 2. Know what each detector looks for
 

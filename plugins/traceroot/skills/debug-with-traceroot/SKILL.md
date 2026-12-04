@@ -2,7 +2,7 @@
 name: debug-with-traceroot
 description: Find out why an agent run failed, looped, hallucinated, or was slow or expensive from its TraceRoot trace. Use when the user pastes a trace id or link, says their agent gave a wrong answer or broke, or asks what happened in a run or session.
 argument-hint: a trace id or TraceRoot link, a session id, or a description of the bad run
-allowed-tools: mcp__traceroot__list_traces, mcp__traceroot__get_trace, mcp__traceroot__list_sessions, mcp__traceroot__get_session, mcp__traceroot__get_finding_by_trace, mcp__traceroot__get_finding
+allowed-tools: mcp__traceroot__list_traces, mcp__traceroot__get_trace, mcp__traceroot__list_sessions, mcp__traceroot__get_session, mcp__traceroot__get_finding_by_trace, mcp__traceroot__get_finding, Bash(git show:*), Bash(git log:*), Bash(git symbolic-ref:*), Bash(git rev-parse:*)
 ---
 
 # Find the first span that went wrong
@@ -65,22 +65,22 @@ and none may look for this kind of problem.
 ## 5. Open the code that ran
 
 A trace may carry `git_repo` and `git_ref`, and spans `git_source_file`,
-`git_source_line` and `git_source_function`. Find that repository in the
-user's local checkout and read the file at the recorded ref (`git show
-<ref>:<file>`), not the working tree: line numbers belong to the code that
-ran. Then `git log <ref>..origin/main -- <file>`: if the default branch
-already changed it, the fix may be a deploy. If every span names the same
-`git_source_file` and line, that is the tracing wrapper, not the caller. Then,
-or with no git fields, find the caller by span or tool name and say the
-location is inferred.
+`git_source_line` and `git_source_function`. In the user's checkout, read the
+file at that ref (`git show <ref>:<file>`), not the working tree: line numbers
+belong to the code that ran. Then run `git log <ref>..<branch> -- <file>` for
+the default branch (`git symbolic-ref refs/remotes/origin/HEAD`, else `main` or
+`master` if `git rev-parse --verify` finds it; if none, say you couldn't
+compare): new commits may mean a deploy fixes it. One file and line on every
+span suggests a tracing wrapper or shared helper: read that line, then find the
+caller by span or tool name before setting it aside. Do the same with no git
+fields. Say when a location is inferred.
 
 ## 6. Report
 
 One sentence of cause, then the span id where it started, the evidence (what
-went in, what came out), the code location, and the change to make. Every
-number comes from a tool result; don't estimate cost from tokens. Link only
-URLs a tool returned, such as a trace's `trace_url`; never build one from an
-id.
+went in, what came out), the code location, and the change to make. Every number
+comes from a tool result; don't estimate cost from tokens. Link only URLs a tool
+returned, such as a trace's `trace_url`; never build one from an id.
 
 ## Anti-patterns
 
