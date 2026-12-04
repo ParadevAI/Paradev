@@ -11,6 +11,7 @@ type Input = {
 	branch?: string;
 	pr?: number;
 	baseBranch?: string;
+	agents?: Array<{ agent: string; prompt: string; surface?: string }>;
 };
 let definition: {
 	inputSchema: z.ZodRawShape;
@@ -108,4 +109,19 @@ test("rejects session with projectId", async () => {
 		definition.handler({ ...input, checkout: undefined, session: true }, {}),
 	).rejects.toThrow("cannot be combined");
 	expect(request).toBeUndefined();
+});
+test("forwards an agent's surface, and falls back to terminal when the chat setting cannot be read", async () => {
+	await definition.handler(
+		{
+			...input,
+			agents: [
+				{ agent: "claude", prompt: "a", surface: "chat" },
+				{ agent: "codex", prompt: "b" },
+			],
+		},
+		{},
+	);
+	expect(request?.input).toMatchObject({
+		agents: [{ surface: "chat" }, { surface: "terminal" }],
+	});
 });

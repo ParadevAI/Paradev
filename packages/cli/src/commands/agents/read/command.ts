@@ -1,4 +1,5 @@
 import { boolean, CLIError, string } from "@superset/cli-framework";
+import { readChatTerminal } from "../../../lib/chat-terminal";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 
@@ -34,10 +35,13 @@ export default command({
 			options.workspace,
 		);
 
-		const transcript = await target.client.terminalAgents.transcript.query({
+		const ref = {
 			workspaceId: options.workspace,
 			terminalId: options.terminal,
-		});
+		};
+		const transcript =
+			(await target.client.terminalAgents.transcript.query(ref)) ??
+			(await readChatTerminal(target.client, ref));
 
 		if (!transcript) {
 			throw new CLIError(

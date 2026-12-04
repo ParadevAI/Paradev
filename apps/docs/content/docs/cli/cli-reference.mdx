@@ -802,6 +802,7 @@ project id when the host does not know the project's name.
 		{ flag: "--machine-size <size>", description: "Machine size of a cloud workspace: `small`, `medium` (default), `large`, or `xlarge` and `2xlarge` where your organization has them. See [machine sizes](/cloud-workspaces#machine-sizes)." },
 		{ flag: "--agent <preset|uuid|superset>", description: "Agent to spawn after creation." },
 		{ flag: "--prompt <text>", description: "Initial prompt. Required when `--agent` is set." },
+		{ flag: "--surface <chat|terminal>", description: "Open the spawned agent as a chat or a terminal, on a host. Default: chat when your chat setting is on. A cloud workspace always follows the setting." },
 		{ flag: "--model <id>", description: "Model for the spawned agent. Supported values depend on the agent; omit to use its default." },
 		{ flag: "--effort <level>", description: "Reasoning effort for the spawned agent. Omit to use the agent default." },
 		{ flag: "--command <cmd>", description: "Shell command to run in the new workspace after creation." },
@@ -1442,6 +1443,7 @@ paradev agents list --host host_…
 		{ flag: "--fork-session <id>", description: "Agent session id to clone into a new session of the same agent. The source session stays unchanged. Fails for agents without a fork command, or when the agent no longer has that session." },
 		{ flag: "--from-terminal <terminalId>", description: "Terminal whose recent output seeds the new session, so a different agent can continue the work. Paradev builds the prompt." },
 		{ flag: "--context-chars <n>", description: "With `--from-terminal`, cap the handed-over context at 1-36000 characters. Default 36000 (roughly 9-12k tokens)." },
+		{ flag: "--surface <chat|terminal>", description: "Open the agent as a chat or a terminal. Default: chat when your chat setting is on. The host opens a terminal for an agent it cannot chat with, and for `--resume-session` or `--fork-session`." },
 		{ flag: "--model <id>", description: "Model for this launch. Supported values depend on the agent; omit to use its default." },
 		{ flag: "--effort <level>", description: "Reasoning effort for this launch. Omit to use the agent default." },
 		{ flag: "--attachment-id <uuid>", description: "Pre-uploaded attachment UUID; pass repeatedly for multiple attachments." },
@@ -1451,10 +1453,12 @@ paradev agents list --host host_…
   kind: "terminal" | "chat";
   sessionId: string;
   label: string;
+  chatSessionId?: string;
 }`}
 >
 Create an agent session in an existing workspace: starts the named preset (or
-HostAgentConfig instance) in a fresh terminal session on its host.
+HostAgentConfig instance) as a chat or a terminal session on its host.
+`sessionId` is always a terminal ID; a chat also returns `chatSessionId`.
 
 ```bash
 paradev agents create --workspace ws_… --agent claude --model sonnet --effort high --prompt "Audit the login flow"
@@ -1656,6 +1660,8 @@ PTY exists, not that an agent inside it is working or idle.
 }`}
 >
 Read a terminal's current screen back as text without mutating the session.
+For an agent that runs as a chat, returns its recent messages and
+`chatSessionId` instead of a screen.
 
 ```bash
 paradev terminals read --workspace ws_… --terminal term_… --max-lines 240

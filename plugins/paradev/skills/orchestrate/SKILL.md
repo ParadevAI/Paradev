@@ -68,7 +68,8 @@ The envelope is only text on the screen. A missing or malformed one means: read 
 
 All commands below take `--workspace <id>` plus `--host <id>` or `--local`, and `--json`.
 
-- Launch: `paradev agents create --agent <id> --prompt "<prompt>"` (optional `--effort`, `--attachment`). `<id>` is the `presetId` from `agents list`, such as `claude`. Require `kind: terminal` and keep `sessionId` as the terminal ID. `ws create --agent <id> --prompt "<prompt>"` makes the workspace and launches in one step; the terminal ID is `agents[].sessionId`. Launch every ready task before monitoring.
+- Launch: `paradev agents create --agent <id> --prompt "<prompt>"` (optional `--effort`, `--attachment`). `<id>` is the `presetId` from `agents list`, such as `claude`. Keep `sessionId` as the terminal ID. `ws create --agent <id> --prompt "<prompt>"` makes the workspace and launches in one step; the terminal ID is `agents[].sessionId`. Launch every ready task before monitoring.
+- Surface: a launch opens as a chat when the user's chat setting is on; the result then has a `chatSessionId`. `agents wait`, `terminals read` and `terminals send` take the chat's terminal ID too (MCP: `terminals_read`, `terminals_send`); `terminals send --keys`, `terminals wait` and `terminals attach` do not. Pass `--surface terminal` (MCP: `surface: "terminal"`) only when you need those.
 - Wait: `paradev agents wait --terminal <id> --until settled --timeout 120`. `state` is `idle` or `blocked`; exit 1 on timeout. Wait on each worker in turn with short timeouts.
 - Read: `paradev terminals read --terminal <id> --max-lines 240`; the screen is the JSON `text` field. Check the envelope and that the output backs it up. Terminal presence or title never means done.
 - Follow up: `paradev terminals send --terminal <id> --text "<text>"` (`--wait` waits for the turn). `--keys enter` approves a prompt, `--keys esc` interrupts; avoid `ctrl+c`. Read the screen first.

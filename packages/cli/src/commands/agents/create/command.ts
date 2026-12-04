@@ -1,5 +1,9 @@
 import { boolean, CLIError, number, string } from "@superset/cli-framework";
 import { TERMINAL_HANDOFF_MAX_CHARS } from "@superset/shared/session-handoff";
+import {
+	AGENT_SURFACES,
+	resolveAgentSurface,
+} from "../../../lib/agent-surface";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 import { buildHandoffPromptFromTerminal } from "../../../lib/terminal-handoff";
@@ -36,6 +40,11 @@ export default command({
 			.max(TERMINAL_HANDOFF_MAX_CHARS)
 			.desc(
 				`Cap the handed-over context, 1-${TERMINAL_HANDOFF_MAX_CHARS} characters (default ${TERMINAL_HANDOFF_MAX_CHARS}, roughly 9-12k tokens)`,
+			),
+		surface: string()
+			.enum(...AGENT_SURFACES)
+			.desc(
+				"`chat` or `terminal` (default: chat when your chat setting is on). The host opens a terminal for an agent it cannot chat with, and for --resume-session or --fork-session",
 			),
 		model: string().desc(
 			"Model for this launch (agent-specific; omit to use the agent default)",
@@ -117,10 +126,12 @@ export default command({
 			: [];
 		const attachmentIds = [...(options.attachmentId ?? []), ...uploadedIds];
 
+		const surface = await resolveAgentSurface(ctx.api, options.surface);
 		const result = await target.client.agents.run.mutate({
 			workspaceId: options.workspace,
 			agent: options.agent,
 			prompt,
+			surface,
 			resumeSessionId: options.resumeSession,
 			forkSessionId: options.forkSession,
 			model: options.model,
@@ -128,11 +139,14 @@ export default command({
 			attachmentIds: attachmentIds.length > 0 ? attachmentIds : undefined,
 		});
 
+		const session = result.chatSessionId
+			? `chat ${result.chatSessionId}, terminal ${result.sessionId}`
+			: `terminal ${result.sessionId}`;
 		return {
 			data: result,
 			message: options.fromTerminal
-				? `Handed ${options.fromTerminal} off to ${result.label} with ${prompt.length} characters of context (terminal ${result.sessionId})`
-				: `Launched ${result.label} (terminal ${result.sessionId}) in workspace ${options.workspace}`,
+				? `Handed ${options.fromTerminal} off to ${result.label} with ${prompt.length} characters of context (${session})`
+				: `Launched ${result.label} (${session}) in workspace ${options.workspace}`,
 		};
 	},
 });
