@@ -8367,6 +8367,9 @@ msgstr "环境"
 msgid "Environment archived"
 msgstr "环境已归档"
 
+msgid "Environment command"
+msgstr "环境命令"
+
 msgid "Environment history"
 msgstr "环境历史"
 
@@ -18049,6 +18052,9 @@ msgstr "在每个新的云端工作区中、智能体启动之前，作为bash�
 
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "在构建环境时作为bash脚本运行。新工作区从构建结果开始。"
+
+msgid "Runs before each chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "在与此智能体的每次聊天会话之前运行。它输出的每一行 <0>KEY=value</0> 都会添加到智能体的环境中，例如来自密码管理器的密钥。如果运行失败，聊天将在没有这些变量的情况下启动。"
 
 msgid "Runs in"
 msgstr "运行位置"

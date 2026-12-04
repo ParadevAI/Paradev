@@ -8367,6 +8367,9 @@ msgstr "Entorno"
 msgid "Environment archived"
 msgstr "Entorno archivado"
 
+msgid "Environment command"
+msgstr "Comando de entorno"
+
 msgid "Environment history"
 msgstr "Historial del entorno"
 
@@ -18049,6 +18052,9 @@ msgstr "Se ejecuta como script de bash en cada nuevo espacio de trabajo en la nu
 
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "Se ejecuta como script de bash cuando se compila el entorno. Los nuevos espacios de trabajo parten del resultado."
+
+msgid "Runs before each chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "Se ejecuta antes de cada sesión de chat con este agente. Cada línea <0>KEY=value</0> que imprime se añade al entorno del agente, por ejemplo secretos de un gestor de contraseñas. Si falla, el chat se inicia sin ellos."
 
 msgid "Runs in"
 msgstr "Se ejecuta en"

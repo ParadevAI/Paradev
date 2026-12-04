@@ -461,6 +461,24 @@ describe("agentConfigsRouter", () => {
 			expect(cleared.iconId).toBeNull();
 		});
 
+		it("sets an environment command and clears it with an empty one", async () => {
+			const caller = createCaller();
+			const first = await listFirst(caller);
+			expect(first.envCommand).toBeNull();
+
+			const set = await caller.update({
+				id: first.id,
+				patch: { envCommand: "  op-env work  " },
+			});
+			expect(set.envCommand).toBe("op-env work");
+
+			const cleared = await caller.update({
+				id: first.id,
+				patch: { envCommand: " " },
+			});
+			expect(cleared.envCommand).toBeNull();
+		});
+
 		it("rejects invalid promptTransport", async () => {
 			const caller = createCaller();
 			const first = await listFirst(caller);

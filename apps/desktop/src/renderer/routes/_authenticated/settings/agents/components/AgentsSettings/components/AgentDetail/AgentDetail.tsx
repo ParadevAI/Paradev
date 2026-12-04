@@ -37,6 +37,7 @@ import {
 	AgentDetailHeader,
 	AgentLaunchFields,
 	Section,
+	StackedField,
 } from "../AgentFormControls";
 import { AgentIconPicker } from "../AgentIconPicker";
 
@@ -98,6 +99,8 @@ export function AgentDetail({
 	const [promptTransport, setPromptTransport] = useState<PromptTransport>(
 		config.promptTransport,
 	);
+	const [envCommandText, setEnvCommandText] = useState(config.envCommand ?? "");
+	const supportsEnvCommand = config.envCommand !== undefined;
 
 	useEffect(() => {
 		setLabel(config.label);
@@ -112,6 +115,7 @@ export function AgentDetail({
 		setResumeArgsText(joinArgs(config.resumeArgs ?? []));
 		setForkArgsText(joinArgs(config.forkArgs ?? []));
 		setPromptTransport(config.promptTransport);
+		setEnvCommandText(config.envCommand ?? "");
 	}, [
 		config.label,
 		config.command,
@@ -121,6 +125,7 @@ export function AgentDetail({
 		config.resumeArgs,
 		config.forkArgs,
 		config.promptTransport,
+		config.envCommand,
 	]);
 
 	const updateMutation = useMutation({
@@ -259,6 +264,13 @@ export function AgentDetail({
 		if (changed) updateMutation.mutate({ forkArgs: args });
 	};
 
+	const handleEnvCommandBlur = () => {
+		const envCommand = envCommandText.trim() || null;
+		if (envCommand !== (config.envCommand ?? null)) {
+			updateMutation.mutate({ envCommand });
+		}
+	};
+
 	const handleTransportChange = (next: PromptTransport) => {
 		if (next === promptTransport) return;
 		const prev = promptTransport;
@@ -323,6 +335,34 @@ export function AgentDetail({
 					promptTransport={promptTransport}
 					onPromptTransportChange={handleTransportChange}
 				/>
+
+				{supportsEnvCommand ? (
+					<Section title={t({ message: "Chat" })}>
+						<StackedField
+							label={t({
+								message: "Environment command",
+							})}
+							hint={
+								<Trans>
+									Runs before each chat session with this agent. Each{" "}
+									<code>KEY=value</code> line it prints is added to the agent's
+									environment, for example secrets from a password manager. If
+									it fails, the chat starts without them.
+								</Trans>
+							}
+							htmlFor={`${config.id}-env-command`}
+						>
+							<Input
+								id={`${config.id}-env-command`}
+								className="font-mono text-xs"
+								value={envCommandText}
+								onChange={(e) => setEnvCommandText(e.target.value)}
+								onBlur={handleEnvCommandBlur}
+								placeholder="op inject -i ~/.config/claude/env.tpl"
+							/>
+						</StackedField>
+					</Section>
+				) : null}
 
 				{isHooksSetupTarget ? (
 					<div className="pt-2">

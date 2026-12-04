@@ -8361,6 +8361,9 @@ msgstr "Середовище"
 msgid "Environment archived"
 msgstr "Середовище архівовано"
 
+msgid "Environment command"
+msgstr "Команда середовища"
+
 msgid "Environment history"
 msgstr "Історія середовища"
 
@@ -18043,6 +18046,9 @@ msgstr "Запускається як bash-скрипт у кожному нов
 
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "Запускається як bash-скрипт під час збирання середовища. Нові робочі простори починаються з його результату."
+
+msgid "Runs before each chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "Виконується перед кожним сеансом чату з цим агентом. Кожен виведений рядок <0>KEY=value</0> додається до середовища агента, наприклад секрети з менеджера паролів. Якщо команда завершиться помилкою, чат запуститься без них."
 
 msgid "Runs in"
 msgstr "Запускається в"

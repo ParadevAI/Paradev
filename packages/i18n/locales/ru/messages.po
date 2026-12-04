@@ -8367,6 +8367,9 @@ msgstr "Окружение"
 msgid "Environment archived"
 msgstr "Окружение архивировано"
 
+msgid "Environment command"
+msgstr "Команда окружения"
+
 msgid "Environment history"
 msgstr "История окружения"
 
@@ -18049,6 +18052,9 @@ msgstr "Запускается как bash-скрипт в каждом ново
 
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "Запускается как bash-скрипт при сборке окружения. Новые рабочие пространства начинаются с её результата."
+
+msgid "Runs before each chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "Выполняется перед каждым сеансом чата с этим агентом. Каждая выведенная строка <0>KEY=value</0> добавляется в окружение агента, например секреты из менеджера паролей. Если команда завершится ошибкой, чат запустится без них."
 
 msgid "Runs in"
 msgstr "Где работает"

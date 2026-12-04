@@ -8367,6 +8367,9 @@ msgstr "Prostředí"
 msgid "Environment archived"
 msgstr "Prostředí archivováno"
 
+msgid "Environment command"
+msgstr "Příkaz prostředí"
+
 msgid "Environment history"
 msgstr "Historie prostředí"
 
@@ -18049,6 +18052,9 @@ msgstr "Spustí se jako bash skript v každém novém cloudovém pracovním pros
 
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "Spustí se jako bash skript při sestavení prostředí. Nové pracovní prostory začínají z jeho výsledku."
+
+msgid "Runs before each chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "Spustí se před každou relací chatu s tímto agentem. Každý řádek <0>KEY=value</0>, který vypíše, se přidá do prostředí agenta, například tajné klíče ze správce hesel. Pokud selže, chat se spustí bez nich."
 
 msgid "Runs in"
 msgstr "Běží v"
