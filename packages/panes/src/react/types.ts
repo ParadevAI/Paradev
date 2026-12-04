@@ -162,6 +162,8 @@ export interface WorkspaceProps<TData> {
 	renderBelowTabBar?: () => ReactNode;
 	/** Classes for the tab bar row, merged over its defaults. */
 	tabBarClassName?: string;
+	/** Keeps a window-drag gap after the tabs, for a bar in a window title bar. */
+	tabBarDragGutter?: boolean;
 	/**
 	 * Places the tab bar: gets the bar and returns what to render in its place,
 	 * such as a portal into a window title bar. Unset, the bar sits above the tabs.
