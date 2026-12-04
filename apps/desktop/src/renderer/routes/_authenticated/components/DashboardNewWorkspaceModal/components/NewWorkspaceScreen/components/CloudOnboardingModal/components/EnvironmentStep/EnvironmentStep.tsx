@@ -77,7 +77,7 @@ export function EnvironmentStep({
 			}}
 			onUpgrade={() => {
 				onLeave();
-				void navigate({ to: "/settings/billing/plans" });
+				void navigate({ to: "/settings/billing" });
 			}}
 			organizationId={organizationId}
 			reachedLimit={reachedLimit}

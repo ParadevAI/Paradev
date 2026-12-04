@@ -206,7 +206,6 @@ export const useWorkspaceCreateDefaultsStore =
 								),
 							};
 						}
-						// Cloud onboarding replaced the per-agent sign-in prompt.
 						if (fromVersion < 5 && next && typeof next === "object") {
 							const { cloudSignInDeclined: _omit, ...rest } = next;
 							next = rest;
