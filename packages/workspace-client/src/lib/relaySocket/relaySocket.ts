@@ -20,6 +20,8 @@ export interface RelaySocketOptions {
 	 * Re-probe at this cadence after a 503 (host not connected to the relay)
 	 * instead of partysocket's seconds-scale backoff: an offline host stays
 	 * offline for minutes or days, and the probe is what says when it is back.
+	 * For this long after the socket was last open, a 503 keeps the normal
+	 * backoff instead: a host whose tunnel just dropped is back in seconds.
 	 */
 	hostOfflineRetryMs?: number;
 	/**
@@ -95,6 +97,9 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 			: 0;
 
 	let unprobedDialPending = false;
+	let isOpen = false;
+	let lastOpenAt = Number.NEGATIVE_INFINITY;
+	const wasOpenWithin = (ms: number) => performance.now() - lastOpenAt < ms;
 
 	const provider = async (): Promise<string> => {
 		const retryCount = socket?.retryCount ?? 0;
@@ -123,7 +128,9 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 			throw new Error("relay access denied");
 		}
 		if (probe?.status === 503 && opts.hostOfflineRetryMs != null) {
-			await waitBeforeRetry(opts.hostOfflineRetryMs);
+			if (!wasOpenWithin(opts.hostOfflineRetryMs)) {
+				await waitBeforeRetry(opts.hostOfflineRetryMs);
+			}
 			throw new Error("relay host offline");
 		}
 		return url;
@@ -145,6 +152,12 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 	// promptly and the native retry loop can honor the user's action.
 	socket.addEventListener("open", () => {
 		unprobedDialPending = false;
+		isOpen = true;
+		lastOpenAt = performance.now();
+	});
+	socket.addEventListener("close", () => {
+		if (isOpen) lastOpenAt = performance.now();
+		isOpen = false;
 	});
 
 	const reconnect = socket.reconnect.bind(socket);

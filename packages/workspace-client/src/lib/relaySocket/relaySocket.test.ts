@@ -161,3 +161,39 @@ describe("createRelaySocket", () => {
 		server.stop(true);
 	});
 });
+
+describe("createRelaySocket host offline cadence", () => {
+	it("waits hostOfflineRetryMs before re-probing a host that was never reached", async () => {
+		const { server, probes, port } = makeServer(() => 503);
+		socket = createRelaySocket({
+			buildUrl: () => `ws://localhost:${port}${HOST_PATH}`,
+			getToken: () => "tok",
+			hostOfflineRetryMs: 60_000,
+			minReconnectionDelay: 10,
+			maxReconnectionDelay: 20,
+		});
+		await waitFor(() => probes.count === 1);
+		await Bun.sleep(300);
+		expect(probes.count).toBe(1);
+		server.stop(true);
+	});
+
+	it("reconnects on the normal backoff when a host that was just open drops and returns", async () => {
+		let status = 200;
+		const { server, opened, probes, sockets, port } = makeServer(() => status);
+		socket = createRelaySocket({
+			buildUrl: () => `ws://localhost:${port}${HOST_PATH}`,
+			getToken: () => "tok",
+			hostOfflineRetryMs: 60_000,
+			minReconnectionDelay: 10,
+			maxReconnectionDelay: 20,
+		});
+		await waitFor(() => opened.count === 1);
+		status = 503;
+		for (const ws of sockets) ws.close();
+		await waitFor(() => probes.count >= 1);
+		status = 200;
+		await waitFor(() => opened.count === 2, 1_000);
+		server.stop(true);
+	});
+});
