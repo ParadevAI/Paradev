@@ -169,9 +169,6 @@ export function AcpChatPane({
 		undefined,
 		sessionId && agent ? { id: sessionId, presetId: agent.id } : undefined,
 	);
-	const agentLabel = agentConfigs?.find(
-		(config) => config.id === agent?.id,
-	)?.label;
 	const harness = acpHarnessForPreset(agent?.id);
 	const [failure, setFailure] = useState<string | null>(null);
 	const [switchingAccount, setSwitchingAccount] = useState(false);
@@ -191,6 +188,15 @@ export function AcpChatPane({
 		sessionId,
 		transport: wiring.transport,
 	});
+	const activeAgentConfigId = stored?.session?.agentConfigId;
+	const activeAgentConfig = agentConfigs?.find(
+		(config) =>
+			config.id === activeAgentConfigId && config.presetId === agent?.id,
+	);
+	const agentLabel =
+		activeAgentConfig?.label ??
+		agentConfigs?.find((config) => config.id === agent?.id)?.label ??
+		agentConfigs?.find((config) => config.presetId === agent?.id)?.label;
 	const queryClient = useQueryClient();
 	const checkSession = useCallback(() => {
 		void queryClient.invalidateQueries({
@@ -402,13 +408,19 @@ export function AcpChatPane({
 		if (!presetIds.includes(agent.id)) return undefined;
 		return {
 			currentPresetId: agent.id,
+			activeProfileLabel: activeAgentConfig?.label,
 			agents: presetIds.map((presetId) => {
-				const config = agentConfigs?.find(
-					(entry) => entry.presetId === presetId,
-				);
+				const config =
+					presetId === agent.id && activeAgentConfig
+						? activeAgentConfig
+						: agentConfigs?.find((entry) => entry.presetId === presetId);
 				const catalog = modelCatalogs[config?.id ?? ""];
 				return {
 					presetId,
+					iconId:
+						presetId === agent.id
+							? (activeAgentConfig?.iconId ?? undefined)
+							: undefined,
 					runtimeModels: true,
 					loading: catalog?.loading,
 					onLoad: catalog?.load,
@@ -428,9 +440,7 @@ export function AcpChatPane({
 				const label =
 					agentConfigs?.find((config) => config.presetId === presetId)?.label ??
 					presetId;
-				const currentLabel =
-					agentConfigs?.find((config) => config.presetId === agent.id)?.label ??
-					agent.id;
+				const currentLabel = agentLabel ?? agent.id;
 				const target: AgentSwitchTarget = {
 					presetId,
 					label,
@@ -484,8 +494,10 @@ export function AcpChatPane({
 			},
 		};
 	}, [
+		activeAgentConfig,
 		agent,
 		agentConfigs,
+		agentLabel,
 		modelCatalogs,
 		onSwitchAgent,
 		onOpenAgentChat,
