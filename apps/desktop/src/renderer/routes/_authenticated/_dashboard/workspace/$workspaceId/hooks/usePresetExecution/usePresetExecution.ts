@@ -26,9 +26,14 @@ import { filterMatchingPresetsForProject } from "shared/preset-project-targeting
 import { getPresetsForTriggerField } from "shared/preset-trigger-selection";
 import { quote } from "shell-quote";
 import type { StoreApi } from "zustand/vanilla";
+import {
+	runPresetOnce,
+	waitForPresetTerminalCreations,
+} from "../../state/presetLaunches";
 import type { PaneViewerData, TerminalPaneData } from "../../types";
 import type { OpenAgentChat } from "../useAgentSessionLauncher";
 import type { TerminalLauncher } from "../useTerminalLauncher";
+import { launchPresetTab } from "./utils/launchPresetTab";
 import { isLinkedPresetLaunchable } from "./utils/linkedPresetGating";
 
 function makeTerminalPane(
@@ -90,12 +95,14 @@ function buildFocusedTerminalCommand({
 
 interface UseV2PresetExecutionArgs {
 	store: StoreApi<WorkspaceStore<PaneViewerData>>;
+	linkedStores: StoreApi<WorkspaceStore<PaneViewerData>>[];
 	launcher: TerminalLauncher;
 	openAgentChat: OpenAgentChat;
 }
 
 export function usePresetExecution({
 	store,
+	linkedStores,
 	launcher,
 	openAgentChat,
 }: UseV2PresetExecutionArgs) {
@@ -111,6 +118,7 @@ export function usePresetExecution({
 		},
 	);
 	const sendToTerminal = workspaceTrpc.terminal.send.useMutation();
+	const workspaceClient = workspaceTrpc.useUtils().client;
 
 	const { data: storedPresets = [] } = useLiveQuery(
 		(query) =>
@@ -163,7 +171,7 @@ export function usePresetExecution({
 		[agents],
 	);
 
-	const executePreset = useCallback(
+	const launchPreset = useCallback(
 		async (
 			preset: TerminalPresetRow,
 			options?: { target?: "new-tab" | "active-tab" },
@@ -198,6 +206,28 @@ export function usePresetExecution({
 			const createTerminal = (command?: string) =>
 				launcher.create({ command, cwd });
 
+			const terminalTarget = activeTabId
+				? {
+						isOpen: () => store.getState().getTab(activeTabId) !== null,
+						close: (terminalId: string) =>
+							workspaceClient.terminal.killSession.mutate({
+								terminalId,
+								workspaceId,
+							}),
+					}
+				: undefined;
+			const showInActiveTab = ([first, ...rest]: [string, ...string[]]) => {
+				const pane = makeTerminalPane(first, title);
+				const otherPanes = rest.map((id) => makeTerminalPane(id, title));
+				if (!activeTabId) {
+					store.getState().addTab({ panes: [pane, ...otherPanes] });
+				} else {
+					for (const candidate of [pane, ...otherPanes]) {
+						store.getState().addPane({ tabId: activeTabId, pane: candidate });
+					}
+				}
+			};
+
 			const plan = getPresetLaunchPlan({
 				mode: preset.executionMode,
 				target,
@@ -207,20 +237,21 @@ export function usePresetExecution({
 			});
 
 			const linkedAgent = findLinkedAgent(agents, preset.agentId);
-			if (
-				linkedAgent &&
-				acpHarnessForPreset(linkedAgent.presetId) &&
-				(plan === "new-tab-single" || plan === "active-tab-single")
-			) {
-				const chat = await openAgentChat({
-					configId: linkedAgent.id,
-					presetId: linkedAgent.presetId,
-					placement: plan === "active-tab-single" ? "split-pane" : "new-tab",
-				});
-				if (chat) return;
-			}
+			const tryChat =
+				linkedAgent && acpHarnessForPreset(linkedAgent.presetId)
+					? (place?: Parameters<OpenAgentChat>[1]) =>
+							openAgentChat(
+								{
+									configId: linkedAgent.id,
+									presetId: linkedAgent.presetId,
+									placement:
+										plan === "active-tab-single" ? "split-pane" : "new-tab",
+								},
+								place,
+							)
+					: undefined;
 
-			// Sessions for every pane this plan creates are spun up in parallel
+			// Multi-pane plans start every session in parallel
 			// before any of them land in the store, so background tabs (e.g.
 			// new-tab-per-command, where each addTab flips activeTabId and only
 			// the last tab ever mounts) still get their PTY + initial command —
@@ -256,66 +287,66 @@ export function usePresetExecution({
 					}
 
 					case "new-tab-single": {
-						const terminalId = await createTerminal(launchCommands[0]);
-						state.addTab({ panes: [makeTerminalPane(terminalId, title)] });
-						break;
-					}
-
-					case "new-tab-multi-pane": {
-						const ids = await Promise.all(
-							launchCommands.length > 0
-								? launchCommands.map((command) => createTerminal(command))
-								: [createTerminal()],
-						);
-						state.addTab({
-							panes: ids.map((id) => makeTerminalPane(id, title)) as [
-								CreatePaneInput<PaneViewerData>,
-								...CreatePaneInput<PaneViewerData>[],
-							],
+						await launchPresetTab({
+							store,
+							linkedStores,
+							launcher,
+							command: launchCommands[0],
+							cwd,
+							title,
+							tryChat,
 						});
 						break;
 					}
 
-					case "new-tab-per-command": {
-						const ids = await Promise.all(
-							launchCommands.map((command) => createTerminal(command)),
+					case "new-tab-multi-pane": {
+						await waitForPresetTerminalCreations(
+							launchCommands.length > 0
+								? launchCommands.map((command) => createTerminal(command))
+								: [createTerminal()],
+							([first, ...rest]) =>
+								state.addTab({
+									panes: [
+										makeTerminalPane(first, title),
+										...rest.map((id) => makeTerminalPane(id, title)),
+									],
+								}),
 						);
-						for (const terminalId of ids) {
-							state.addTab({ panes: [makeTerminalPane(terminalId, title)] });
-						}
+						break;
+					}
+
+					case "new-tab-per-command": {
+						await waitForPresetTerminalCreations(
+							launchCommands.map((command) => createTerminal(command)),
+							(ids) => {
+								for (const terminalId of ids) {
+									state.addTab({
+										panes: [makeTerminalPane(terminalId, title)],
+									});
+								}
+							},
+						);
 						break;
 					}
 
 					case "active-tab-single": {
-						const terminalId = await createTerminal(launchCommands[0]);
-						const pane = makeTerminalPane(terminalId, title);
-						if (!activeTabId) {
-							state.addTab({ panes: [pane] });
-							break;
-						}
-						state.addPane({ tabId: activeTabId, pane });
+						if (await tryChat?.()) break;
+						await waitForPresetTerminalCreations(
+							[createTerminal(launchCommands[0])],
+							showInActiveTab,
+							terminalTarget,
+						);
 						break;
 					}
 
 					case "active-tab-multi-pane": {
-						const ids = await Promise.all(
+						await waitForPresetTerminalCreations(
 							launchCommands.length > 0
 								? launchCommands.map((command) => createTerminal(command))
 								: [createTerminal()],
+							showInActiveTab,
+							terminalTarget,
 						);
-						const panes = ids.map((id) => makeTerminalPane(id, title));
-						if (!activeTabId) {
-							state.addTab({
-								panes: panes as [
-									CreatePaneInput<PaneViewerData>,
-									...CreatePaneInput<PaneViewerData>[],
-								],
-							});
-							break;
-						}
-						for (const pane of panes) {
-							state.addPane({ tabId: activeTabId, pane });
-						}
 						break;
 					}
 				}
@@ -338,17 +369,30 @@ export function usePresetExecution({
 		},
 		[
 			store,
+			linkedStores,
 			launcher,
 			resolvePresetCommands,
 			t,
 			workspaceId,
 			workspaceQuery.data?.worktreePath,
 			sendToTerminal,
+			workspaceClient,
 			agents,
 			unfilteredAgents,
 			isAgentPresetEnabled,
 			openAgentChat,
 		],
+	);
+
+	const executePreset = useCallback(
+		(
+			preset: TerminalPresetRow,
+			options?: { target?: "new-tab" | "active-tab" },
+		) =>
+			runPresetOnce(workspaceId, preset.id, () =>
+				launchPreset(preset, options),
+			),
+		[workspaceId, launchPreset],
 	);
 
 	return {
