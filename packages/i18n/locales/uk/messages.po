@@ -1229,6 +1229,9 @@ msgstr "{name} вбудовано, тому його не можна замін�
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} не додано"
 
+msgid "{name} is over the {MAX_ATTACHMENT_MB} MB limit"
+msgstr "{name} перевищує ліміт {MAX_ATTACHMENT_MB} МБ"
+
 msgid "{name} is still working on this turn."
 msgstr "{name} ще працює над цим ходом."
 
@@ -14150,6 +14153,9 @@ msgstr "Лише автор може змінити коментар"
 
 msgid "Only the author can edit a comment"
 msgstr "Лише автор може редагувати коментар"
+
+msgid "Only the first {MAX_ATTACHMENTS} files were sent"
+msgstr "Надіслано лише перші {MAX_ATTACHMENTS} файлів"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Дозволити хмарним робочим просторам доступ до хоста може лише його власник"

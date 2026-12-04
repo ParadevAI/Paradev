@@ -12,6 +12,10 @@ import {
 	typingLabel,
 } from "@superset/chats-core";
 import { chatTurns } from "@superset/chats-sync";
+import {
+	MAX_ATTACHMENT_BYTES,
+	MAX_ATTACHMENTS,
+} from "@superset/shared/attachment-limits";
 import { toast } from "@superset/ui/sonner";
 import {
 	useCallback,
@@ -56,6 +60,7 @@ type Panel =
 const NOW_TICK_MS = 30_000;
 const HIGHLIGHT_MS = 1600;
 const TASK_TITLE_MAX = 120;
+const MAX_ATTACHMENT_MB = MAX_ATTACHMENT_BYTES / (1024 * 1024);
 
 /** One chat: its header pill, the conversation, the composer, and the details beside it. */
 interface ChatScreenProps {
@@ -209,7 +214,25 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 	}
 
 	/** Each file goes as its own message; the text is the first one's caption. */
-	const sendFiles = (text: string, files: File[]) => {
+	const sendFiles = (text: string, dropped: File[]) => {
+		const files = dropped
+			.filter((file) => file.size <= MAX_ATTACHMENT_BYTES)
+			.slice(0, MAX_ATTACHMENTS);
+		for (const file of dropped) {
+			if (file.size <= MAX_ATTACHMENT_BYTES) continue;
+			const name = file.name;
+			toast.error(
+				t({ message: `${name} is over the ${MAX_ATTACHMENT_MB} MB limit` }),
+			);
+		}
+		if (
+			dropped.filter((file) => file.size <= MAX_ATTACHMENT_BYTES).length >
+			MAX_ATTACHMENTS
+		) {
+			toast.error(
+				t({ message: `Only the first ${MAX_ATTACHMENTS} files were sent` }),
+			);
+		}
 		files.forEach((file, index) => {
 			const localUri = file.type.startsWith("image/")
 				? URL.createObjectURL(file)

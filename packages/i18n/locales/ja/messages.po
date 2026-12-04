@@ -1235,6 +1235,9 @@ msgstr "{name} は組み込みのため置き換えられません"
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} は追加されていません"
 
+msgid "{name} is over the {MAX_ATTACHMENT_MB} MB limit"
+msgstr "{name} は上限の {MAX_ATTACHMENT_MB} MB を超えています"
+
 msgid "{name} is still working on this turn."
 msgstr "{name} はこのターンをまだ処理中です。"
 
@@ -14156,6 +14159,9 @@ msgstr "コメントを変更できるのは作成者だけです"
 
 msgid "Only the author can edit a comment"
 msgstr "コメントを編集できるのは投稿者のみです"
+
+msgid "Only the first {MAX_ATTACHMENTS} files were sent"
+msgstr "最初の {MAX_ATTACHMENTS} 件のファイルのみ送信されました"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "クラウドワークスペースからのアクセスを許可できるのはホストのオーナーだけです"

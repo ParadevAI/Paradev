@@ -1235,6 +1235,9 @@ msgstr "{name} est intégré et ne peut pas être remplacé"
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} n'est pas ajouté"
 
+msgid "{name} is over the {MAX_ATTACHMENT_MB} MB limit"
+msgstr "{name} dépasse la limite de {MAX_ATTACHMENT_MB} Mo"
+
 msgid "{name} is still working on this turn."
 msgstr "{name} travaille encore sur ce tour."
 
@@ -14156,6 +14159,9 @@ msgstr "Seul l’auteur peut modifier un commentaire"
 
 msgid "Only the author can edit a comment"
 msgstr "Seul l'auteur peut modifier un commentaire"
+
+msgid "Only the first {MAX_ATTACHMENTS} files were sent"
+msgstr "Seuls les {MAX_ATTACHMENTS} premiers fichiers ont été envoyés"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Seul le propriétaire de l'hôte peut autoriser les espaces de travail cloud à y accéder"

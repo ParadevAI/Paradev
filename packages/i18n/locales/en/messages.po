@@ -1235,6 +1235,9 @@ msgstr "{name} is built in and cannot be replaced"
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} is not added"
 
+msgid "{name} is over the {MAX_ATTACHMENT_MB} MB limit"
+msgstr "{name} is over the {MAX_ATTACHMENT_MB} MB limit"
+
 msgid "{name} is still working on this turn."
 msgstr "{name} is still working on this turn."
 
@@ -14156,6 +14159,9 @@ msgstr "Only the author can change a comment"
 
 msgid "Only the author can edit a comment"
 msgstr "Only the author can edit a comment"
+
+msgid "Only the first {MAX_ATTACHMENTS} files were sent"
+msgstr "Only the first {MAX_ATTACHMENTS} files were sent"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Only the host owner can let cloud workspaces reach it"

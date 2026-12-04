@@ -1235,6 +1235,9 @@ msgstr "{name} bawaan dan tidak dapat diganti"
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} belum ditambahkan"
 
+msgid "{name} is over the {MAX_ATTACHMENT_MB} MB limit"
+msgstr "{name} melebihi batas {MAX_ATTACHMENT_MB} MB"
+
 msgid "{name} is still working on this turn."
 msgstr "{name} masih mengerjakan giliran ini."
 
@@ -14156,6 +14159,9 @@ msgstr "Hanya penulis yang bisa mengubah komentar"
 
 msgid "Only the author can edit a comment"
 msgstr "Hanya penulis yang bisa mengedit komentar"
+
+msgid "Only the first {MAX_ATTACHMENTS} files were sent"
+msgstr "Hanya {MAX_ATTACHMENTS} file pertama yang dikirim"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Hanya pemilik host yang bisa mengizinkan workspace cloud menjangkaunya"

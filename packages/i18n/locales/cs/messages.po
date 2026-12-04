@@ -1235,6 +1235,9 @@ msgstr "{name} je vestavěný a nelze jej nahradit"
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} není přidán"
 
+msgid "{name} is over the {MAX_ATTACHMENT_MB} MB limit"
+msgstr "{name} překračuje limit {MAX_ATTACHMENT_MB} MB"
+
 msgid "{name} is still working on this turn."
 msgstr "{name} na tomto tahu stále pracuje."
 
@@ -14156,6 +14159,9 @@ msgstr "Komentář může upravit jen jeho autor"
 
 msgid "Only the author can edit a comment"
 msgstr "Komentář může upravit jen jeho autor"
+
+msgid "Only the first {MAX_ATTACHMENTS} files were sent"
+msgstr "Odesláno bylo jen prvních {MAX_ATTACHMENTS} souborů"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Cloudovým pracovním prostorům může přístup povolit jen vlastník hosta"

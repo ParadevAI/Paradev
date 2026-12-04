@@ -1235,6 +1235,9 @@ msgstr "{name} yerleşiktir ve değiştirilemez"
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} eklenmedi"
 
+msgid "{name} is over the {MAX_ATTACHMENT_MB} MB limit"
+msgstr "{name}, {MAX_ATTACHMENT_MB} MB sınırını aşıyor"
+
 msgid "{name} is still working on this turn."
 msgstr "{name} bu tur üzerinde hâlâ çalışıyor."
 
@@ -14156,6 +14159,9 @@ msgstr "Yorumu yalnızca yazarı değiştirebilir"
 
 msgid "Only the author can edit a comment"
 msgstr "Bir yorumu yalnızca yazarı düzenleyebilir"
+
+msgid "Only the first {MAX_ATTACHMENTS} files were sent"
+msgstr "Yalnızca ilk {MAX_ATTACHMENTS} dosya gönderildi"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Bulut çalışma alanlarının erişimine yalnızca host'un sahibi izin verebilir"

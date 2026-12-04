@@ -1235,6 +1235,9 @@ msgstr "{name} là tích hợp sẵn nên không thể thay thế"
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} chưa được thêm"
 
+msgid "{name} is over the {MAX_ATTACHMENT_MB} MB limit"
+msgstr "{name} vượt quá giới hạn {MAX_ATTACHMENT_MB} MB"
+
 msgid "{name} is still working on this turn."
 msgstr "{name} vẫn đang xử lý lượt này."
 
@@ -14156,6 +14159,9 @@ msgstr "Chỉ tác giả mới có thể sửa bình luận"
 
 msgid "Only the author can edit a comment"
 msgstr "Chỉ tác giả mới sửa được bình luận"
+
+msgid "Only the first {MAX_ATTACHMENTS} files were sent"
+msgstr "Chỉ {MAX_ATTACHMENTS} tệp đầu tiên được gửi"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Chỉ chủ sở hữu host mới có thể cho phép workspace cloud truy cập"

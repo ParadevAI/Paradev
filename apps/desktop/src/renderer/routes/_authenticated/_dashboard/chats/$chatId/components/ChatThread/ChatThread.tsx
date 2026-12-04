@@ -92,6 +92,18 @@ export function ChatThread({
 			: null;
 	}, [firstId, lastId, working.length, streamed]);
 
+	// Content that grows after it is drawn (a picture that loads) must not push the newest message out of view.
+	useEffect(() => {
+		const scroller = scrollerRef.current;
+		const content = scroller?.firstElementChild;
+		if (!scroller || !content) return;
+		const observer = new ResizeObserver(() => {
+			if (nearBottom.current) scroller.scrollTop = scroller.scrollHeight;
+		});
+		observer.observe(content);
+		return () => observer.disconnect();
+	}, []);
+
 	useEffect(() => {
 		const sentinel = sentinelRef.current;
 		const scroller = scrollerRef.current;

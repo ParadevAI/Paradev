@@ -1235,6 +1235,9 @@ msgstr "{name} 是内置的，无法替换"
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} 尚未添加"
 
+msgid "{name} is over the {MAX_ATTACHMENT_MB} MB limit"
+msgstr "{name} 超过了 {MAX_ATTACHMENT_MB} MB 的限制"
+
 msgid "{name} is still working on this turn."
 msgstr "{name} 仍在处理这一轮。"
 
@@ -14156,6 +14159,9 @@ msgstr "只有作者可以修改评论"
 
 msgid "Only the author can edit a comment"
 msgstr "只有作者才能编辑评论"
+
+msgid "Only the first {MAX_ATTACHMENTS} files were sent"
+msgstr "仅发送了前 {MAX_ATTACHMENTS} 个文件"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "只有主机所有者可以允许云端工作区访问它"
