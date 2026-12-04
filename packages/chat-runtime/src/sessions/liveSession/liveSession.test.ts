@@ -1246,6 +1246,11 @@ describe("LiveSession", () => {
 			revised,
 			{ type: "text", text: wrapHiddenText("new context") },
 		]);
+		expect(
+			snapshotOf(runtime, sessionId).items.get(itemId)?.item,
+		).toMatchObject({
+			content: [revised],
+		});
 		await runtime.dispose();
 	});
 
