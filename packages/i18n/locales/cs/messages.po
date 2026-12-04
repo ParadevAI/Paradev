@@ -6458,6 +6458,9 @@ msgstr "Nepodařilo se automaticky pojmenovat „{name}“"
 msgid "Couldn't open in Chat Interface"
 msgstr "Nepodařilo se otevřít v rozhraní chatu"
 
+msgid "Couldn't open the file for editing"
+msgstr "Soubor se nepodařilo otevřít k úpravám"
+
 msgid "Couldn't open the screenshot"
 msgstr "Snímek obrazovky se nepodařilo otevřít"
 

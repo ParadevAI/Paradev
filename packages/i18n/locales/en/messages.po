@@ -6458,6 +6458,9 @@ msgstr "Couldn't name \"{name}\" automatically"
 msgid "Couldn't open in Chat Interface"
 msgstr "Couldn't open in Chat Interface"
 
+msgid "Couldn't open the file for editing"
+msgstr "Couldn't open the file for editing"
+
 msgid "Couldn't open the screenshot"
 msgstr "Couldn't open the screenshot"
 

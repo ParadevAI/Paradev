@@ -6458,6 +6458,9 @@ msgstr "无法自动命名“{name}”"
 msgid "Couldn't open in Chat Interface"
 msgstr "无法在聊天界面中打开"
 
+msgid "Couldn't open the file for editing"
+msgstr "无法打开文件进行编辑"
+
 msgid "Couldn't open the screenshot"
 msgstr "无法打开截图"
 
