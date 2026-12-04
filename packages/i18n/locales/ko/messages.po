@@ -20048,7 +20048,7 @@ msgstr "워크스페이스 시작 중"
 msgid "Starting…"
 msgstr "시작하는 중…"
 
-#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
+#. placeholder {0}: nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))
 msgid "Starts {0}"
 msgstr "{0}에 시작"
 

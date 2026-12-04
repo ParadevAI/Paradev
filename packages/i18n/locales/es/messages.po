@@ -20048,7 +20048,7 @@ msgstr "Iniciando el espacio de trabajo"
 msgid "Starting…"
 msgstr "Iniciando…"
 
-#. placeholder {0}: formatDate(new Date(cancelAt), { dateStyle: "long" })
+#. placeholder {0}: nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))
 msgid "Starts {0}"
 msgstr "Empieza el {0}"
 
