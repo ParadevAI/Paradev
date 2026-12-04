@@ -759,7 +759,7 @@ async function answersCommands(
 export class SandboxCrashedError extends Error {
 	constructor(
 		providerSandboxId: string,
-		readonly verdict: { edgeMs: number; probeMs: number },
+		readonly verdict: { edge: string; edgeMs: number; probeMs: number },
 	) {
 		super(`Sandbox ${providerSandboxId} reads running but answers no command`);
 		this.name = "SandboxCrashedError";
@@ -916,6 +916,7 @@ export async function wakeSandbox(args: {
 			));
 		if (crashed) {
 			throw new SandboxCrashedError(args.providerSandboxId, {
+				edge: host,
 				edgeMs: probeAt - edgeAt,
 				probeMs: clock.now() - probeAt,
 			});

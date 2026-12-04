@@ -480,6 +480,7 @@ describe("a drive-layout wake", () => {
 			if (box === "gone") throw new sandbox.SandboxUnavailableError("ws-box");
 			if (box === "crashed")
 				throw new sandbox.SandboxCrashedError("ws-box", {
+					edge: "not listening",
 					edgeMs: 0,
 					probeMs: 0,
 				});

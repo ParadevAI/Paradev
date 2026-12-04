@@ -152,12 +152,7 @@ async function wake(
 				return null;
 			}
 			if (!(error instanceof SandboxCrashedError)) throw error;
-			logControl(
-				"wake.crash_verdict",
-				scope,
-				{ edge: "SANDBOX_NOT_LISTENING", ...error.verdict },
-				"warn",
-			);
+			logControl("wake.crash_verdict", scope, error.verdict, "warn");
 			if (!adoptSignIns) await stopSandbox(row.providerSandboxId);
 			return null;
 		});
