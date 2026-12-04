@@ -1,7 +1,7 @@
 import { db } from "@superset/db/client";
 import { connections, type LinearConfig } from "@superset/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import {
 	grantSharedWithAnotherConnection,
@@ -63,15 +63,7 @@ export const linearRouter = {
 					);
 				} catch {}
 			}
-			await db
-				.delete(connections)
-				.where(
-					and(
-						eq(connections.organizationId, input.organizationId),
-						eq(connections.connector, "linear"),
-						eq(connections.connectedByUserId, ctx.session.user.id),
-					),
-				);
+			await db.delete(connections).where(inArray(connections.id, leaving));
 			await trackTasksInSupersetWithoutLinear(input.organizationId);
 			return { success: true };
 		}),
