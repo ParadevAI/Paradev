@@ -1,0 +1,19 @@
+---
+title: TraceRoot
+description: Debug AI agents with production traces from TraceRoot
+---
+
+Debug AI agents with production traces: search traces and sessions, read spans, run SQL over trace data, and review findings, detectors and alerts in TraceRoot.
+
+## MCP Server
+
+Tools come from TraceRoot's own MCP server at `https://mcp.traceroot.ai/mcp`. Paradev proxies each call and adds your credentials. TraceRoot decides which tools the server offers, and they are all read-only; see [TraceRoot's MCP docs](https://traceroot.ai/docs/mcp/get-started) for the current list.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to TraceRoot in your browser and pick one project on the consent screen. Each connection covers that one project; connect again to reach another. TraceRoot reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+| API key | Paste a key (`tr-…`) from **Settings → API keys** inside a TraceRoot project. Use it when you cannot sign in through a browser. A key belongs to one project, so the agent reads that project only. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. You can revoke an OAuth connection in TraceRoot under **Account settings → Connected assistants**, or delete the API key.

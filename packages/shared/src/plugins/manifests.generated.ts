@@ -1148,6 +1148,49 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"traceroot": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "traceroot",
+		"version": "1.0.0",
+		"description": "Debug AI agents with production traces: search traces and sessions, read spans, run SQL over trace data, and review findings, detectors and alerts in TraceRoot.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"traceroot",
+			"tracing",
+			"observability",
+			"llm",
+			"agents",
+			"debugging"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "TraceRoot",
+					"category": "Developer tools",
+					"icon": "traceroot"
+				},
+				"connector": {
+					"slug": "traceroot_mcp"
+				},
+				"bind": {
+					"headers": {
+						"Authorization": "Bearer ${config.access_token}"
+					}
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.traceroot.ai/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

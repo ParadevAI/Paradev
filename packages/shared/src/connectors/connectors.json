@@ -1239,6 +1239,76 @@
 				}
 			]
 		},
+		"traceroot_mcp": {
+			"displayName": "TraceRoot",
+			"icon": "traceroot",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.traceroot.ai/mcp",
+					"scopes": ["mcp:read", "offline_access"],
+					"identity": {
+						"url": "https://app.traceroot.ai/api/v1/public/whoami/check",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.project_id",
+							"label": "$.project_id"
+						},
+						"user": {
+							"id": "$.project_id",
+							"label": "$.project_id"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "API key",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "TraceRoot API key",
+							"placeholder": "tr-…",
+							"description": "TraceRoot → Settings → API keys → Create new API key, inside the project the agent should read. Each key covers one project.",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"url": "https://app.traceroot.ai/api/v1/public/whoami",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.project_id",
+							"label": "$.project_name"
+						},
+						"user": {
+							"id": "$.project_id",
+							"label": "$.key_name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"wispr_mcp": {
 			"displayName": "Wispr Flow",
 			"icon": "wispr",
