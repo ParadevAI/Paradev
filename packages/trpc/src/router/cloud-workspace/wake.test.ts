@@ -478,7 +478,11 @@ describe("a drive-layout wake", () => {
 		wakeSandbox: async (args: { onlyIfRunning?: boolean }) => {
 			onlyIfRunning = args.onlyIfRunning;
 			if (box === "gone") throw new sandbox.SandboxUnavailableError("ws-box");
-			if (box === "crashed") throw new sandbox.SandboxCrashedError("ws-box");
+			if (box === "crashed")
+				throw new sandbox.SandboxCrashedError("ws-box", {
+					edgeMs: 0,
+					probeMs: 0,
+				});
 			if (box === "stopped") return null;
 			calls.push("boot ws-box again");
 			return {

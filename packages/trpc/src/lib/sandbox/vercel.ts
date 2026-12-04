@@ -591,13 +591,16 @@ export async function provisionOnDrive(args: {
 	const clock = args.clock ?? systemClock;
 	const drive = args.claim.workspaceDrive;
 	if (!(await waitForDriveDetached(drive, clock, args.name))) {
-		throw new CloudWorkspaceNotStartedError(`${drive} is still attached`);
+		const holder = (await findDrive(drive))?.currentSandboxName;
+		const status = holder && ((await getSandbox(holder))?.status ?? "gone");
+		throw new CloudWorkspaceNotStartedError(
+			`${drive} is still attached to ${holder} (${status})`,
+		);
 	}
 	const box = await provisionSandbox(args).catch(async (error) => {
 		const beingMade =
 			error instanceof APIError &&
-			(/already exists/.test(error.message) ||
-				(await findDrive(drive))?.currentSandboxName === args.name);
+			(await findDrive(drive))?.currentSandboxName === args.name;
 		if (!beingMade) throw error;
 		const end = clock.now() + WAKE_READY_DEADLINE_MS;
 		while (!(await getSandbox(args.name))) {
@@ -754,7 +757,10 @@ async function answersCommands(
 }
 
 export class SandboxCrashedError extends Error {
-	constructor(providerSandboxId: string) {
+	constructor(
+		providerSandboxId: string,
+		readonly verdict: { edgeMs: number; probeMs: number },
+	) {
 		super(`Sandbox ${providerSandboxId} reads running but answers no command`);
 		this.name = "SandboxCrashedError";
 	}
@@ -891,6 +897,7 @@ export async function wakeSandbox(args: {
 				).catch(() => {});
 			}
 		}
+		const edgeAt = clock.now();
 		const host = wasRunning
 			? await providerStep("check host", () =>
 					hostServiceAnswer(
@@ -900,13 +907,19 @@ export async function wakeSandbox(args: {
 				)
 			: null;
 		const serving = host === "serving";
+		const probeAt = clock.now();
 		const crashed =
 			host === "not listening" &&
 			args.claim.workspaceDrive &&
 			!(await providerStep("check commands", () =>
 				answersCommands(sandbox, clock),
 			));
-		if (crashed) throw new SandboxCrashedError(args.providerSandboxId);
+		if (crashed) {
+			throw new SandboxCrashedError(args.providerSandboxId, {
+				edgeMs: probeAt - edgeAt,
+				probeMs: clock.now() - probeAt,
+			});
+		}
 		// A box that is already serving needs neither a fresh identity file nor
 		// another boot. The policy still goes out: a credential may have aged.
 		await Sentry.startSpan(

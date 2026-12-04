@@ -71,9 +71,11 @@ configs, and set the sync commit to the commit that holds the change.
 - The organization teardown (`teardownOrganizationCloud` in `lib/organization-teardown/`). It
   moves the row to `archived`, deletes the box, then deletes the row, so no state is left to
   check.
-- The holder of a drive that `provisionOnDrive` waits out: an old box still stopping, which no
-  row names any more. A stopped box never resumes, and `wake.ts` stops a crashed box before the
-  move, so nothing else can hold the drive. It writes no status.
+- The holder of a drive that `provisionOnDrive` waits out. The model assumes it is an old box
+  that no row names and that is still stopping. That is true only if a stopped box never
+  resumes, `wake.ts` stops a crashed box before the move, and no other code attaches the drive.
+  The model does not check this. A box that breaks it keeps the drive, and every wake fails with
+  "still attached to <box> (<status>)". It writes no status.
 - A second wake in flight. The model has one wake flag and one box, so it cannot hold a wake that
   read the row before another wake moved it, or a wake inside another's create. Those are covered
   by tests only (the conditional writes of `nameBox` and of the `sandboxUrl` write, in

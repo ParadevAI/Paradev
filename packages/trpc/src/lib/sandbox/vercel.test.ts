@@ -545,15 +545,8 @@ describe("provisionOnDrive", () => {
 		create: async () => {
 			calls.push("create ws-new");
 			if (nameTaken) {
-				const holder = holders[0];
-				const message =
-					holder === "ws-new"
-						? "Drive `drive-ws` is already attached as read-write to sandbox ws-new"
-						: "A sandbox with the name ws-new already exists";
 				visible = true;
-				throw new APIError(new Response(null, { status: holder ? 409 : 400 }), {
-					message,
-				});
+				throw new APIError(new Response(null, { status: 409 }));
 			}
 			throw new Error("created");
 		},
@@ -611,17 +604,13 @@ describe("provisionOnDrive", () => {
 		expect(calls).toEqual(["drive held by ws-new"]);
 	});
 
-	test.each([
-		["its name", undefined],
-		["the drive, under its name", "ws-new"],
-	])("a create that another wake's create of the same box beat on %s waits for that box and boots it", async (_, held) => {
+	test("a drive another box keeps past the wait is never created on, and the error names that box", async () => {
 		calls.length = 0;
-		holders = [held];
-		nameTaken = true;
-		await expect(provisionOnDrive(args)).rejects.toThrow("found its own box");
-		nameTaken = false;
-		visible = false;
-		expect(calls).toContain("create ws-new");
+		holders = ["ws-other"];
+		await expect(provisionOnDrive(args)).rejects.toMatchObject({
+			cause: "drive-ws is still attached to ws-other (running)",
+		});
+		expect(calls).not.toContain("create ws-new");
 	});
 
 	test("a drive another wake's create attaches under this name while the old box lets go is not waited out", async () => {
@@ -806,8 +795,14 @@ describe("wakeSandbox", () => {
 });
 
 describe("a running drive-layout box whose host does not answer", () => {
-	let commands: "answer" | "hang" | "500" | "fast 502" | "slow 504" | "429" =
-		"answer";
+	let commands:
+		| "answer"
+		| "hang"
+		| "500"
+		| "fast 500"
+		| "fast 502"
+		| "slow 504"
+		| "429" = "answer";
 	let elapsed = 0;
 	let edge: "not listening" | "down" = "not listening";
 	const calls: string[] = [];
@@ -829,7 +824,7 @@ describe("a running drive-layout box whose host does not answer", () => {
 				calls.push(`run ${params.cmd}`);
 				if (commands === "hang") await new Promise(() => {});
 				if (commands === "500" || commands === "slow 504") elapsed += 5_000;
-				if (["500", "fast 502", "slow 504", "429"].includes(commands)) {
+				if (commands !== "answer") {
 					const status = Number(commands.replace(/fast |slow /, ""));
 					throw new APIError(new Response(null, { status }));
 				}
@@ -846,7 +841,7 @@ describe("a running drive-layout box whose host does not answer", () => {
 			});
 		},
 	});
-	const wake = () =>
+	const wake = (withDrive = true) =>
 		wakeSandbox({
 			providerSandboxId: "ws-box",
 			claim: {
@@ -863,7 +858,7 @@ describe("a running drive-layout box whose host does not answer", () => {
 					SUPERSET_BUNDLE_SHA: "a".repeat(64),
 				},
 				networkPolicy: {},
-				workspaceDrive: "drive-ws",
+				workspaceDrive: withDrive ? "drive-ws" : undefined,
 			} as never,
 			onlyIfRunning: true,
 			clock: {
@@ -900,7 +895,17 @@ describe("a running drive-layout box whose host does not answer", () => {
 		expect(calls).not.toContain("stop");
 	});
 
+	test("a box without a drive is never probed: its failed boot is not a crash", async () => {
+		commands = "500";
+		calls.length = 0;
+		const error = await wake(false).catch((caught) => caught);
+		expect(error).not.toBeInstanceOf(SandboxCrashedError);
+		expect(calls).not.toContain("run true");
+		expect(calls).not.toContain("stop");
+	});
+
 	test.each([
+		"fast 500",
 		"fast 502",
 		"slow 504",
 		"429",

@@ -12,6 +12,7 @@ export type ControlEvent =
 	| "workspace.awake"
 	| "wake.failed"
 	| "wake.completed"
+	| "wake.crash_verdict"
 	| "workspace.archived"
 	| "archive.stopped"
 	| "archive.deleted";
