@@ -38,7 +38,10 @@ const STRIP_PREFIXES = [
 	"HOST_",
 ];
 
-const SUPERSET_KEEP_KEYS = new Set(["SUPERSET_HOME_DIR"]);
+const SUPERSET_KEEP_KEYS = new Set([
+	"SUPERSET_HOME_DIR",
+	"SUPERSET_DISABLED_AGENT_HOOKS",
+]);
 
 /**
  * Auth secrets that must never leak from host-service into spawned PTYs.

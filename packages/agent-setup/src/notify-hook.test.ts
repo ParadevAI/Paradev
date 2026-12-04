@@ -923,6 +923,33 @@ describe("agent identity precedence", () => {
 			).toEqual([]);
 		}
 	});
+
+	it("drops every event from an agent whose hooks the user disabled", async () => {
+		// Codex's wrapper watcher still reports Start after teardown removed
+		// the Stop hook; letting it through pins the terminal at "working".
+		const home = mkdtempSync(path.join(tmpdir(), "notify-hook-disabled-"));
+		writeFileSync(
+			path.join(home, "agent-hooks.json"),
+			JSON.stringify({ disabledAgentIds: ["codex"] }),
+		);
+		const start = { hook_event_name: "Start" };
+		const codex = { SUPERSET_AGENT_ID: "codex" };
+		expect(
+			await dispatched({ ...codex, SUPERSET_HOME_DIR: home }, start),
+		).toEqual([]);
+		expect(
+			await dispatched(
+				{ ...codex, SUPERSET_DISABLED_AGENT_HOOKS: "claude, codex" },
+				start,
+			),
+		).toEqual([]);
+		expect(
+			await dispatched(
+				{ SUPERSET_AGENT_ID: "claude", SUPERSET_HOME_DIR: home },
+				start,
+			),
+		).toHaveLength(1);
+	});
 });
 
 describe("cursor-hook.template.sh identity", () => {
