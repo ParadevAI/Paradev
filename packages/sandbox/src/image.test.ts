@@ -30,6 +30,9 @@ test("the image's OS base is pinned", () => {
 	const text = dockerfile({ sha256: "a".repeat(64), steps: [] } as never);
 	expect(text).toMatch(/^FROM \S+@sha256:[0-9a-f]{64}\n/);
 	expect(text).toContain("http://snapshot.debian.org/archive/");
-	for (const name of ["docker-ce", "containerd.io", "gh"])
+	for (const name of ["docker-ce", "containerd.io"])
 		expect(text).toMatch(new RegExp(` ${name.replace(".", "\\.")}=\\S+`));
+	expect(text).toMatch(
+		/releases\/download\/v[\d.]+\/gh_[\d.]+_linux_amd64\.deb/,
+	);
 });
