@@ -115,18 +115,28 @@ describe("TerminalLinkManager", () => {
 			onUrlClick,
 		});
 		screen.classList.add("xterm-cursor-pointer");
+		const range = { start: { x: 1, y: 1 }, end: { x: 20, y: 1 } };
+		const release = new MouseEvent("mouseup");
 
 		screen.dispatchEvent(
 			new MouseEvent("mousedown", { bubbles: true, metaKey: true }),
 		);
 		expect(reportedToProgram).not.toHaveBeenCalled();
-
 		terminal.options.linkHandler?.activate(
-			{} as MouseEvent,
+			release,
 			"https://example.com",
-			{ start: { x: 1, y: 1 }, end: { x: 20, y: 1 } },
+			range,
 		);
-		expect(onUrlClick).not.toHaveBeenCalled();
+		expect(onUrlClick).toHaveBeenCalledTimes(1);
+
+		screen.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+		expect(reportedToProgram).toHaveBeenCalledTimes(1);
+		terminal.options.linkHandler?.activate(
+			release,
+			"https://example.com",
+			range,
+		);
+		expect(onUrlClick).toHaveBeenCalledTimes(1);
 	});
 
 	it("clears only the OSC link handler it installed", () => {

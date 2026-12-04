@@ -147,12 +147,12 @@ export class TerminalLinkManager {
 			});
 		const programReadsMouse = () =>
 			this._terminal.modes.mouseTrackingMode !== "none";
-		const isModifierClick = (event: MouseEvent) =>
-			event.metaKey || event.ctrlKey || event.shiftKey;
+		let linkClickKeptFromProgram = false;
 		const onUrlClick =
 			handlers.onUrlClick &&
 			((event: MouseEvent, url: string) => {
-				if (programReadsMouse() && !isModifierClick(event)) return;
+				if (programReadsMouse() && !linkClickKeptFromProgram && !event.shiftKey)
+					return;
 				if (isClick(event)) handlers.onUrlClick?.(event, url);
 			});
 
@@ -161,9 +161,11 @@ export class TerminalLinkManager {
 		const screen =
 			this._terminal.element?.querySelector<HTMLElement>(".xterm-screen");
 		const keepLinkClickFromProgram = (event: MouseEvent) => {
+			linkClickKeptFromProgram = false;
 			if (!event.metaKey && !event.ctrlKey) return;
 			if (!programReadsMouse()) return;
 			if (!screen?.classList.contains("xterm-cursor-pointer")) return;
+			linkClickKeptFromProgram = true;
 			event.preventDefault();
 			event.stopPropagation();
 			this._terminal.focus();
