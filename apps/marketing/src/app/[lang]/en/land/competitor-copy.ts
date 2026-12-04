@@ -1,4 +1,3 @@
-import { COMPANY } from "@superset/shared/constants";
 import type { LandingCopy } from "./copy";
 
 export interface ComparisonRow {
@@ -165,58 +164,6 @@ export const competitorCopy = {
 						"Paradev creates the worktree and branch, and opens a terminal for Claude Code, Codex or any CLI agent.",
 				},
 			],
-		},
-	},
-	"conductor-alternative": {
-		lead: "A Conductor Alternative",
-		emphasis: "for Any CLI Agent",
-		title: "Conductor Alternative for Any CLI Agent",
-		description:
-			"Run Claude Code, Codex, Cursor Agent, OpenCode or any CLI agent in parallel Git worktrees on macOS and Linux. Import your Conductor worktrees. Open source (MIT).",
-		subheadline:
-			"Run Claude Code, Codex, Cursor Agent, OpenCode or any CLI agent in parallel Git worktrees, on macOS and Linux. Paradev imports your Conductor worktrees in place.",
-		comparison: {
-			competitor: "Conductor",
-			sourceHref: "/compare/superset-vs-conductor",
-			rows: [
-				{
-					label: "Agents",
-					paradev:
-						"Any CLI agent: Claude Code, Codex, Cursor Agent, OpenCode, Gemini CLI, Amp and more",
-					competitor: "Claude Code, Codex, Cursor, OpenCode",
-				},
-				{
-					label: "Worktree per task",
-					paradev: WORKTREE,
-					competitor: "Yes",
-				},
-				{
-					label: "Platforms",
-					paradev: "macOS, Linux",
-					competitor: "macOS",
-				},
-				{
-					label: "License",
-					paradev: "Open source (MIT)",
-					competitor: "Proprietary",
-				},
-			],
-			steps: [
-				DOWNLOAD_STEP,
-				{
-					title: "Add your repos",
-					detail:
-						"Paradev finds your Conductor worktrees and imports them in place, with uncommitted changes.",
-				},
-				{
-					title: "Pick your agents",
-					detail: "They run on the subscriptions and keys you already have.",
-				},
-			],
-			guide: {
-				label: "Migration guide",
-				href: `${COMPANY.DOCS_URL}/migrate-from-conductor`,
-			},
 		},
 	},
 } satisfies Record<string, CompetitorLandingCopy>;

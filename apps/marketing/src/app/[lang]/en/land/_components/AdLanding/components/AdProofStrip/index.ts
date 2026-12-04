@@ -1,0 +1,1 @@
+export { AdProofStrip } from "./AdProofStrip";

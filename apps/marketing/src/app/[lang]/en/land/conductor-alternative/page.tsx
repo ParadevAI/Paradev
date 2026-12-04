@@ -1,17 +1,12 @@
 import { initServerI18n } from "@/app/i18n-server";
-import { CompetitorComparison } from "../_components/CompetitorComparison";
-import { LandingPage } from "../_components/LandingPage";
-import { competitorCopy } from "../competitor-copy";
+import { AdLanding } from "../_components/AdLanding";
+import { adLandingCopy } from "../ad-copy";
 import { landingCopyMetadata } from "../metadata";
 
 const slug = "conductor-alternative";
-const copy = competitorCopy[slug];
+const copy = adLandingCopy[slug];
 export const metadata = landingCopyMetadata(slug, copy);
 export default async function Page() {
 	await initServerI18n();
-	return (
-		<LandingPage copy={copy}>
-			<CompetitorComparison comparison={copy.comparison} />
-		</LandingPage>
-	);
+	return <AdLanding copy={copy} />;
 }
