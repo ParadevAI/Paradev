@@ -14,7 +14,6 @@ let named: string[] = [];
 let kept: Array<{ name: string; environmentArchived: boolean }> = [];
 let templates: Array<{
 	name: string;
-	failed?: boolean;
 	deleted?: boolean;
 	environmentArchived?: boolean;
 }> = [];
@@ -33,7 +32,6 @@ stub(db, {
 									return templates
 										.filter(
 											(row) =>
-												!(row.failed && sql.includes('"status" <> $')) &&
 												!(
 													row.deleted &&
 													sql.includes('"template_deleted_at" is null')
@@ -84,10 +82,9 @@ beforeEach(() => {
 	templates = [];
 });
 
-test("namedDrives: a template drive is named only by a build that did not fail, is not deleted, in a live environment", async () => {
+test("namedDrives: a template drive is named only by a build that has not deleted it, in a live environment", async () => {
 	templates = [
 		{ name: "tpl-live" },
-		{ name: "tpl-failed", failed: true },
 		{ name: "tpl-deleted", deleted: true },
 		{ name: "tpl-archived", environmentArchived: true },
 	];

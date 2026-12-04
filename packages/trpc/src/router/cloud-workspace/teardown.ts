@@ -4,15 +4,7 @@ import {
 	environmentBuilds,
 	environments,
 } from "@superset/db/schema";
-import {
-	type AnyColumn,
-	and,
-	eq,
-	isNull,
-	ne,
-	type SQL,
-	sql,
-} from "drizzle-orm";
+import { type AnyColumn, and, eq, isNull, type SQL, sql } from "drizzle-orm";
 import {
 	deleteDrive,
 	deleteSandbox,
@@ -89,7 +81,6 @@ export async function namedDrives(
 			.where(
 				and(
 					anyOf(environmentBuilds.templateDrive, names),
-					ne(environmentBuilds.status, "failed"),
 					isNull(environmentBuilds.goldenDeletedAt),
 					isNull(environmentBuilds.templateDeletedAt),
 					isNull(environments.archivedAt),

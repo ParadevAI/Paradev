@@ -40,11 +40,9 @@ import { BUILD_LIMIT_MS } from "./limits";
 import { checkoutScript } from "./policy";
 import { pruneGoldens } from "./prune";
 import {
-	claimBuildTemplate,
 	failBuild,
 	loadBuild,
 	markBuildFresh,
-	markTemplateDeleted,
 	recordBuildCommit,
 	succeedBuild,
 } from "./store";
@@ -82,7 +80,6 @@ export async function beginBuild(
 		(await overlayRootEnabled(build.organizationId))
 			? sandboxTemplateDrive(environment.id, buildId, environment.region)
 			: null;
-	if (templateDrive) await claimBuildTemplate(buildId, templateDrive);
 	return { sourceRef: environment.sourceRef, templateDrive };
 }
 
@@ -261,6 +258,7 @@ export async function activateBuild(
 	"use step";
 	const loaded = await loadBuild(buildId);
 	if (!loaded) throw new FatalError(NOT_RUNNING);
+	const { environment } = loaded;
 	const name = buildBoxNameFor(loaded.build);
 	if (loaded.build.status === "succeeded" && loaded.build.goldenRef === name) {
 		return true;
@@ -270,7 +268,9 @@ export async function activateBuild(
 		build: loaded.build,
 		previousSourceRef,
 		goldenRef: name,
-		templateSealed,
+		templateDrive: templateSealed
+			? sandboxTemplateDrive(environment.id, buildId, environment.region)
+			: null,
 	});
 }
 
@@ -287,12 +287,15 @@ export async function pruneOldGoldens(buildId: string): Promise<void> {
 
 export async function dropTemplate(buildId: string): Promise<void> {
 	"use step";
-	const build = (await loadBuild(buildId))?.build;
-	if (build?.status === "succeeded") return;
-	const templateDrive = build?.templateDrive;
-	if (templateDrive) await markTemplateDeleted(buildId);
+	const loaded = await loadBuild(buildId);
+	if (!loaded || loaded.build.status === "succeeded") return;
+	const { environment } = loaded;
+	const templateDrive = sandboxTemplateDrive(
+		environment.id,
+		buildId,
+		environment.region,
+	);
 	await deleteSandbox(templateBoxName(buildId), { madeByCaller: true });
-	if (!templateDrive) return;
 	if (!(await waitForDriveDetached(templateDrive))) {
 		console.error(
 			`[environment-build] ${buildId}: ${templateDrive} is still attached; the cleanup job deletes it`,
