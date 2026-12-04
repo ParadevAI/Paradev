@@ -56,7 +56,17 @@ export async function waitForPresetTerminalCreations(
 		} else {
 			// No pane will mount for a closed target, so release the sessions here.
 			const closures = await Promise.allSettled(
-				ids.map((id) => target.close(id)),
+				ids.map(async (terminalId) => {
+					try {
+						await target.close(terminalId);
+					} catch (error) {
+						console.warn("Failed to kill terminal for closed preset tab", {
+							terminalId,
+							error,
+						});
+						throw error;
+					}
+				}),
 			);
 			const failure = closures.find((closure) => closure.status === "rejected");
 			if (failure && !firstFailure) throw failure.reason;

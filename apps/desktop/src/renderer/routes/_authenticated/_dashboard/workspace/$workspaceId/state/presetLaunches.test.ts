@@ -1,4 +1,4 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it, mock, spyOn } from "bun:test";
 import {
 	afterPresetTerminalStart,
 	runPresetOnce,
@@ -120,17 +120,27 @@ it.each([
 	expect(close.mock.calls).toEqual(partial ? [["one"]] : [["one"], ["two"]]);
 });
 
-it("reports the creation failure when cleanup also fails", async () => {
+it("preserves the creation error and logs the failed cleanup", async () => {
 	const creationFailure = new Error("create failed");
+	const cleanupFailure = new Error("cleanup failed");
 	const close = mock(async () => {
-		throw new Error("cleanup failed");
+		throw cleanupFailure;
 	});
-	await expect(
-		waitForPresetTerminalCreations(
-			[Promise.resolve("one"), Promise.reject(creationFailure)],
-			mock(() => {}),
-			{ isOpen: () => false, close },
-		),
-	).rejects.toBe(creationFailure);
-	expect(close).toHaveBeenCalledWith("one");
+	const warn = spyOn(console, "warn").mockImplementation(() => {});
+	try {
+		await expect(
+			waitForPresetTerminalCreations(
+				[Promise.resolve("one"), Promise.reject(creationFailure)],
+				mock(() => {}),
+				{ isOpen: () => false, close },
+			),
+		).rejects.toBe(creationFailure);
+		expect(close).toHaveBeenCalledWith("one");
+		expect(warn).toHaveBeenCalledWith(
+			"Failed to kill terminal for closed preset tab",
+			{ terminalId: "one", error: cleanupFailure },
+		);
+	} finally {
+		warn.mockRestore();
+	}
 });
