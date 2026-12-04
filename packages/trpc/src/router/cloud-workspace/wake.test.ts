@@ -651,9 +651,15 @@ describe("a drive-layout replace wake, metered for real", () => {
 			.sqlToQuery(where)
 			.params.find((param) => String(param).startsWith("boot_"));
 	const authorizeBoot = meter.authorizeBoot;
+	let settleAfterAuthorize = false;
 	stub(meter, {
-		authorizeBoot: (args: Parameters<typeof authorizeBoot>[0]) =>
-			authorizeBoot(args, { billingEnabled: true }),
+		authorizeBoot: async (args: Parameters<typeof authorizeBoot>[0]) => {
+			const authorized = await authorizeBoot(args, { billingEnabled: true });
+			if (settleAfterAuthorize && authorized.bootId) {
+				await meter.settleBoot(authorized.bootId);
+			}
+			return authorized;
+		},
 	});
 	stub(billing, { ensureAutumnCustomer: async () => ({ id: "org_1" }) });
 	stub(autumnClient, {
@@ -711,11 +717,15 @@ describe("a drive-layout replace wake, metered for real", () => {
 			set: (values: Partial<BootRow>) => ({
 				where: (where: SQL) => {
 					const boot = boots.find((row) => row.id === bootIn(where));
+					const onlyOpen = new PgDialect()
+						.sqlToQuery(where)
+						.sql.includes('"stopped_at" is null');
 					const matched =
 						table === cloudWorkspaces ||
 						(boot &&
 							("vercelSessionId" in values
 								? boot.vercelSessionId === null &&
+									(!onlyOpen || boot.stoppedAt === null) &&
 									!boots.some(
 										(other) => other.vercelSessionId === values.vercelSessionId,
 									)
@@ -741,5 +751,20 @@ describe("a drive-layout replace wake, metered for real", () => {
 			vercelSessionId: "sess_new",
 			stoppedAt: null,
 		});
+	});
+
+	test("a settle that closes the new boot before the move leaves the new session to no boot, so the reconcile adopts and bills it", async () => {
+		boots.length = 0;
+		boots.push({
+			id: "boot_previous",
+			vercelSessionId: "sess_old",
+			stoppedAt: new Date(),
+		});
+		settleAfterAuthorize = true;
+		await wakeCloudWorkspace({ ...ROW, status: "asleep" });
+		settleAfterAuthorize = false;
+		const [, boot] = boots;
+		expect(boot?.stoppedAt).not.toBeNull();
+		expect(boots.some((row) => row.vercelSessionId === "sess_new")).toBe(false);
 	});
 });
