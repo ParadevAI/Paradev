@@ -10,6 +10,7 @@ export const userSettings = pgTable("user_settings", {
 		.primaryKey()
 		.references(() => users.id, { onDelete: "cascade" }),
 	experimentalChat: boolean("experimental_chat").notNull().default(false),
+	cloudOnboarded: boolean("cloud_onboarded").notNull().default(false),
 	updatedAt: timestamp("updated_at", { withTimezone: true })
 		.notNull()
 		.defaultNow()
