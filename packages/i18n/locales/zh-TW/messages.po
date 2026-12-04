@@ -14749,6 +14749,9 @@ msgstr "建立 PR"
 msgid "Open PR #{0}"
 msgstr "開啟PR #{0}"
 
+msgid "Open preview"
+msgstr "開啟預覽"
+
 msgid "Open Preview"
 msgstr "開啟預覽"
 
@@ -18139,6 +18142,9 @@ msgstr "儲存代理程式"
 
 msgid "save the agent command"
 msgstr "儲存代理程式命令"
+
+msgid "Save to Downloads"
+msgstr "儲存到「下載」資料夾"
 
 msgid "Save to get URL"
 msgstr "儲存以獲取URL"

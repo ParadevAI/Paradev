@@ -14749,6 +14749,9 @@ msgstr "创建 PR"
 msgid "Open PR #{0}"
 msgstr "打开PR #{0}"
 
+msgid "Open preview"
+msgstr "打开预览"
+
 msgid "Open Preview"
 msgstr "打开预览"
 
@@ -18139,6 +18142,9 @@ msgstr "保存智能体"
 
 msgid "save the agent command"
 msgstr "保存智能体命令"
+
+msgid "Save to Downloads"
+msgstr "保存到“下载”文件夹"
 
 msgid "Save to get URL"
 msgstr "保存以获取URL"

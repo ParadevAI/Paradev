@@ -14749,6 +14749,9 @@ msgstr "PR öffnen"
 msgid "Open PR #{0}"
 msgstr "PR #{0} öffnen"
 
+msgid "Open preview"
+msgstr "Vorschau öffnen"
+
 msgid "Open Preview"
 msgstr "Vorschau öffnen"
 
@@ -18139,6 +18142,9 @@ msgstr "den Agenten speichern"
 
 msgid "save the agent command"
 msgstr "den Agenten-Befehl speichern"
+
+msgid "Save to Downloads"
+msgstr "In Downloads speichern"
 
 msgid "Save to get URL"
 msgstr "Speichern für URL"
