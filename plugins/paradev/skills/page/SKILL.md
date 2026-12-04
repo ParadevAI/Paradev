@@ -45,40 +45,6 @@ from the viewer's connected plugins (see `references/storage-and-tools.md`).
 If you're unsure, ask. Publishing is cheap and reversible, but a page the user
 didn't want is noise in their org's list.
 
-### Offer one before you are asked
-
-Most people never go looking for this feature, so the offer is the onboarding.
-When you finish something that has a reader and wants a link, say so and offer
-to publish it. Don't wait to be asked, and don't publish silently either: a
-page the user didn't want still lands in their org's list.
-
-Offer when the thing you just produced is one of these:
-
-- a walkthrough of a change, a PR, or a migration you just made
-- a comparison: options side by side, before and after, two designs, two
-  benchmark runs
-- a report or digest someone outside the session will read: a standup, a
-  status roundup, a feature scorecard
-- an investigation or incident writeup with a timeline
-- verification evidence: screenshots from a browser, desktop, or simulator run
-- anything you were about to paste as a long wall of terminal output that a
-  teammate is supposed to read
-
-One line is the whole offer, and it names what the page would be:
-
-> This reads better as a page your team can open and comment on. Want me to
-> publish it?
-
-Then stop and let them answer. Publish on a yes, drop it on a no, and don't
-raise it again for the same piece of work.
-
-Stay quiet the rest of the time. An ordinary answer, a quick fix, a question
-you just answered in two sentences, a file you edited: none of those want a
-link, and an offer attached to every reply is noise that trains people to
-ignore the one that matters. If you already offered in this session and were
-turned down, take that as the user's standing preference unless they say
-otherwise. When the user asked for a page outright, skip the offer and build it.
-
 ### A page, not a Claude artifact
 
 Claude Code carries an `Artifact` tool that also publishes a self-contained
@@ -89,8 +55,8 @@ against, and its comments reach whoever happens to still have the session
 open. A page is the org's surface: listed, versioned on every publish, and
 wired so a pinned comment comes back to an agent that can act on it.
 
-So when the user asks for a page, or for anything a teammate will open, this
-skill is the one that runs. Reach for `Artifact` only when the user names it,
+So when the user asks for a page or a shareable link, this skill is the one
+that runs. Reach for `Artifact` only when the user names it,
 or when there is no Paradev workspace to publish into. Inside a Paradev
 terminal a first `Artifact` publish is denied by a hook that points back here;
 that denial is the reminder, not an error to work around. Someone who wants it
