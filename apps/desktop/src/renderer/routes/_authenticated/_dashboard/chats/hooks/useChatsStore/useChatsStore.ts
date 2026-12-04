@@ -41,6 +41,7 @@ const applyAll = (state: LiveTurns, actions: LiveAction[]) =>
 	actions.reduce(liveTurnsReducer, state);
 
 const REALTIME_URL = `${env.REALTIME_URL.replace(/^http/, "ws")}${CHATS_REALTIME_PATH}`;
+const UNAUTHORIZED_RETRY_MS = 15_000;
 
 /** A clock that never repeats a millisecond, so files sent together keep the order they were picked in. */
 function increasingNow(): () => Date {
@@ -165,7 +166,10 @@ export function useChatsStore(organizationId: string) {
 	}, []);
 
 	const session = useRef<ReturnType<typeof startSync> | null>(null);
+	const [restarts, setRestarts] = useState(0);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `restarts` starts the sync again
 	useEffect(() => {
+		let restartTimer: ReturnType<typeof setTimeout> | undefined;
 		const sync = startSync({
 			api,
 			realtimeUrl: REALTIME_URL,
@@ -181,7 +185,16 @@ export function useChatsStore(organizationId: string) {
 			signal,
 			onConnection: setConnection,
 			onStatus: setSyncStatus,
-			onUnauthorized: () => setStatus({ kind: "error", message: "" }),
+			// The sync stops for good on a refused sign-in, which here may only be a token being renewed: start it again shortly.
+			onUnauthorized: () => {
+				setStatus((current) =>
+					current.kind === "ready" ? current : { kind: "error", message: "" },
+				);
+				restartTimer = setTimeout(
+					() => setRestarts((count) => count + 1),
+					UNAUTHORIZED_RETRY_MS,
+				);
+			},
 		});
 		session.current = sync;
 		const resume = () => {
@@ -192,10 +205,11 @@ export function useChatsStore(organizationId: string) {
 		return () => {
 			window.removeEventListener("focus", resume);
 			document.removeEventListener("visibilitychange", resume);
+			clearTimeout(restartTimer);
 			sync.stop();
 			session.current = null;
 		};
-	}, [api, update, signal]);
+	}, [api, update, signal, restarts]);
 
 	const actions = useMemo(
 		() =>
