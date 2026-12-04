@@ -1,9 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { formatClockTime, formatDate } from "@superset/i18n/format";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-const startOfDay = (date: Date) =>
-	new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+import { daysAgo as daysBetween } from "renderer/routes/_authenticated/_dashboard/chats/utils/listTime";
 
 /** The centred line where a day opens ("Today 9:41") or the talk resumes after an hour ("14:10"). */
 export function ThreadTime({
@@ -17,7 +14,7 @@ export function ThreadTime({
 }) {
 	const { t } = useLingui();
 	const date = new Date(at);
-	const daysAgo = Math.round((startOfDay(now) - startOfDay(date)) / DAY_MS);
+	const daysAgo = daysBetween(date, now);
 	const day =
 		daysAgo === 0
 			? t({ message: "Today" })

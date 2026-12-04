@@ -74,7 +74,6 @@ export function TaskStatusRing({
 					? t({ message: `Reopen ${title}` })
 					: t({ message: `Complete ${title}` })
 			}
-			aria-pressed={done}
 			className={cn(
 				"flex shrink-0 rounded-full transition-transform hover:scale-110",
 				className,

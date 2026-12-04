@@ -23,7 +23,7 @@ export function WorkspaceChat({ workspaceId }: { workspaceId: string }) {
 	const sessions = useQuery({
 		queryKey: ["chat-v3", hostUrl, "preview-sessions", workspaceId],
 		queryFn: () => transport.listSessions({ workspaceId, limit: 20 }),
-		refetchInterval: (query) => (query.state.data?.length ? false : REFRESH_MS),
+		refetchInterval: REFRESH_MS,
 		refetchOnWindowFocus: false,
 	});
 	const latest =

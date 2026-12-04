@@ -70,6 +70,7 @@ function messageNotification(
 			: null,
 		questionTitle: message.question?.title,
 		fileName: message.file ? fileTitle(message.file) : null,
+		voiceMs: message.voice?.durationMs ?? null,
 	});
 	const group = chatNotificationGroup(chat.id);
 	return {

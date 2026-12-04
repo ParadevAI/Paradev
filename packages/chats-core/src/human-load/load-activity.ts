@@ -25,15 +25,17 @@ export function activityBetween(
 		);
 	const before = mine(prev);
 	for (const [chatId, until] of mine(next)) {
-		const from = before.get(chatId);
-		if (from === undefined || until <= from) continue;
+		if (prev.reads === undefined) continue;
+		const from = before.get(chatId) ?? "";
+		if (until <= from) continue;
 		const words = next.messages
 			.filter(
 				(m) =>
 					m.chatId === chatId &&
 					m.at > from &&
 					m.at <= until &&
-					m.authorId !== me,
+					m.authorId !== me &&
+					(m.authorId !== null || !!m.authorDevId),
 			)
 			.reduce((n, m) => n + wordsIn(m.text), 0);
 		const events = (next.triggerBatches ?? [])

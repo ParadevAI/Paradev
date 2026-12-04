@@ -18,7 +18,11 @@ interface PagePanelProps {
 export function PagePanel({ slug, onClose }: PagePanelProps) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
-	const [title, setTitle] = useState<string | null>(null);
+	const [resolved, setResolved] = useState<{
+		slug: string;
+		title: string | null;
+	} | null>(null);
+	const title = resolved?.slug === slug ? resolved.title : null;
 	return (
 		<aside className="flex h-full w-[520px] shrink-0 flex-col border-border border-l">
 			<div className="flex h-12 shrink-0 items-center gap-1 pr-3 pl-4">
@@ -57,7 +61,7 @@ export function PagePanel({ slug, onClose }: PagePanelProps) {
 					slug={slug}
 					commentsEnabled={false}
 					onCommentsEnabledChange={ignore}
-					onResolved={(page) => setTitle(page.title)}
+					onResolved={(page) => setResolved({ slug, title: page.title })}
 				/>
 			</div>
 		</aside>

@@ -18,6 +18,11 @@ export function GroupSettings({
 }: GroupSettingsProps) {
 	const { t } = useLingui();
 	const [name, setName] = useState(title);
+	const [shownTitle, setShownTitle] = useState(title);
+	if (title !== shownTitle) {
+		setShownTitle(title);
+		setName(title);
+	}
 	const [isConfirming, setConfirming] = useState(false);
 	const [isDeleting, setDeleting] = useState(false);
 	const renamed = name.trim();

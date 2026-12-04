@@ -8581,6 +8581,10 @@ msgctxt "cloud workspace status"
 msgid "Failed"
 msgstr "Thất bại"
 
+msgctxt "tool call status"
+msgid "Failed"
+msgstr "Thất bại"
+
 msgid "Failed runs <0>· 7d</0>"
 msgstr "Lần chạy thất bại <0>· 7 ngày</0>"
 
@@ -17770,6 +17774,10 @@ msgid "Running"
 msgstr "Đang chạy"
 
 msgctxt "cloud workspace boot"
+msgid "Running"
+msgstr "Đang chạy"
+
+msgctxt "tool call status"
 msgid "Running"
 msgstr "Đang chạy"
 

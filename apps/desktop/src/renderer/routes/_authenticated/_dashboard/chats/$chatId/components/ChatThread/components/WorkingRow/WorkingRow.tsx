@@ -31,7 +31,9 @@ export function WorkingRow({ state, live, turn, isGroup }: WorkingRowProps) {
 		turn.phase === "running" &&
 		(!last || (last.kind === "tool" && !toolRunning(last)));
 	return (
-		<output
+		// biome-ignore lint/a11y/useSemanticElements: a named group that is not a live region or a form
+		<div
+			role="group"
 			aria-label={t({ message: `${name} is working` })}
 			className="flex justify-start px-4 pt-2.5"
 		>
@@ -65,6 +67,6 @@ export function WorkingRow({ state, live, turn, isGroup }: WorkingRowProps) {
 					)}
 				</div>
 			</div>
-		</output>
+		</div>
 	);
 }

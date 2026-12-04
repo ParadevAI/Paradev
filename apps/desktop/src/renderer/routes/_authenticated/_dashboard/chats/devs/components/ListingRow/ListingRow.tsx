@@ -56,7 +56,11 @@ export function ListingRow({
 					className="shrink-0 px-3 font-semibold"
 					onClick={() => onGet(card)}
 				>
-					<Trans context="get a ready-made Dev">Get</Trans>
+					{card.for.includes("you") ? (
+						<Trans context="get a ready-made Dev">Get</Trans>
+					) : (
+						<Trans>Add to a group</Trans>
+					)}
 				</Button>
 			)}
 		</li>

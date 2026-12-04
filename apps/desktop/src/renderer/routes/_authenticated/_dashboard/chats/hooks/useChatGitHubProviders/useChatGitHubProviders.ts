@@ -5,7 +5,11 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 
 const MAX_PROJECTS = 8;
 
-/** GitHub issues and pull requests for an @ in a chat, which has no project: those of this machine's projects. */
+/**
+ * GitHub issues and pull requests for an @ in a chat, which has no project:
+ * those of this machine's projects, the first eight by id so each keystroke
+ * makes a bounded number of host calls.
+ */
 export function useChatGitHubProviders() {
 	const { activeHostUrl } = useLocalHostService();
 	const projectIds = useHostProjectIds(activeHostUrl);
@@ -14,6 +18,7 @@ export function useChatGitHubProviders() {
 			() =>
 				activeHostUrl && projectIds
 					? [...projectIds]
+							.sort()
 							.slice(0, MAX_PROJECTS)
 							.map((projectId) => ({ projectId, hostUrl: activeHostUrl }))
 					: null,

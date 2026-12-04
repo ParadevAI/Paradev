@@ -49,3 +49,9 @@ test("shuffle never returns the current colour", () => {
 		shuffleColor("#F2B23E", () => 0.999) as (typeof DEV_COLORS)[number],
 	);
 });
+
+test("a lowercase palette colour is still found", () => {
+	expect(nextColor("#f2b23e")).toBe(DEV_COLORS[1]);
+	for (let i = 0; i < 50; i++)
+		expect(shuffleColor("#f2b23e")).not.toBe("#F2B23E");
+});

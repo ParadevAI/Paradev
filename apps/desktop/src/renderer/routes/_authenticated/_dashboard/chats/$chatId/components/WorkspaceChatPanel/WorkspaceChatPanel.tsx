@@ -1,7 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
-import { LuMaximize2, LuX } from "react-icons/lu";
+import { LuLoaderCircle, LuMaximize2, LuX } from "react-icons/lu";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { WorkspaceProvider } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
@@ -25,7 +26,7 @@ export function WorkspaceChatPanel({
 }: WorkspaceChatPanelProps) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
-	const { workspaces } = useHostWorkspaces();
+	const { workspaces, isReady } = useHostWorkspaces();
 	const workspace = workspaces.find((row) => row.id === workspaceId);
 	const open = () => void navigateToWorkspace(workspaceId, navigate);
 	return (
@@ -70,6 +71,13 @@ export function WorkspaceChatPanel({
 					<WorkspaceProvider workspace={workspace}>
 						<WorkspaceChat workspaceId={workspaceId} />
 					</WorkspaceProvider>
+				) : !isReady ? (
+					<div className="flex h-full items-center justify-center text-muted-foreground">
+						<SpinningIcon
+							icon={LuLoaderCircle}
+							className="size-5 animate-spin"
+						/>
+					</div>
 				) : (
 					<div className="flex h-full items-center justify-center px-6 text-center text-muted-foreground text-sm">
 						<Trans>This workspace isn't on a host this app can reach.</Trans>

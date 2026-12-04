@@ -30,19 +30,21 @@ export function MessageFile({
 	const isPicture = fileKind(file) === "image";
 	const isSent = !upload;
 	const [source, setSource] = useState(localUri);
+	const [hasLocalFailed, setLocalFailed] = useState(false);
 	useEffect(() => {
-		if (!isPicture || localUri || !isSent) return;
+		if (!isPicture || (localUri && !hasLocalFailed) || !isSent) return;
 		let live = true;
 		link(file.id).then(
 			(url) => {
 				if (live) setSource(url);
 			},
-			() => {},
+			(error: unknown) =>
+				console.warn("[chats] no link for file", file.id, error),
 		);
 		return () => {
 			live = false;
 		};
-	}, [isPicture, localUri, isSent, link, file.id]);
+	}, [isPicture, localUri, hasLocalFailed, isSent, link, file.id]);
 
 	const progress = upload && upload.error === undefined && (
 		<div className="mt-1.5 h-0.5 w-full overflow-hidden rounded-full bg-foreground/15">
@@ -64,6 +66,9 @@ export function MessageFile({
 				>
 					<img
 						src={source}
+						onError={() => {
+							if (source === localUri) setLocalFailed(true);
+						}}
 						alt={fileTitle(file)}
 						className="max-h-72 max-w-full object-contain"
 					/>

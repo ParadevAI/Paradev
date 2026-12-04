@@ -9,6 +9,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@superset/ui/alert-dialog";
+import { useState } from "react";
 
 interface DeleteChatDialogProps {
 	/** The chat to delete, or null when the dialog is closed. */
@@ -23,7 +24,9 @@ export function DeleteChatDialog({
 	onCancel,
 	onConfirm,
 }: DeleteChatDialogProps) {
-	const title = chat?.title ?? "";
+	const [shown, setShown] = useState(chat);
+	if (chat && chat !== shown) setShown(chat);
+	const title = shown?.title ?? "";
 	return (
 		<AlertDialog
 			open={chat !== null}
@@ -37,7 +40,7 @@ export function DeleteChatDialog({
 						<Trans>Delete {title}?</Trans>
 					</AlertDialogTitle>
 					<AlertDialogDescription>
-						{chat?.kind === "group" ? (
+						{shown?.kind === "group" ? (
 							<Trans>
 								This deletes the group and its messages for everyone in it. It
 								cannot be undone.

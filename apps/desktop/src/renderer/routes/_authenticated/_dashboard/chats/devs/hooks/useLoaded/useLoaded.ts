@@ -19,7 +19,11 @@ export function useLoaded<T>(load: () => Promise<T>): Loaded<T> {
 		setHasFailed(false);
 		load().then(
 			(value) => isCurrent && setData(value),
-			() => isCurrent && setHasFailed(true),
+			(error: unknown) => {
+				if (!isCurrent) return;
+				console.warn("[chats] load failed", error);
+				setHasFailed(true);
+			},
 		);
 		return () => {
 			isCurrent = false;

@@ -8,6 +8,7 @@ import {
 	PluginTargetError,
 	resolveTarget,
 } from "@superset/trpc/plugins-proxy";
+import { after } from "next/server";
 import { env } from "@/env";
 
 interface RouteParams {
@@ -32,12 +33,43 @@ async function calledTool(request: Request): Promise<string | null> {
 		: null;
 }
 
+const PARADEV_APP = "paradev";
+
+/** Whether an MCP answer, JSON or event stream, carries a failed tool result. */
+async function toolFailed(response: Response): Promise<boolean> {
+	if (!response.ok) return true;
+	const body = await response
+		.clone()
+		.text()
+		.catch(() => "");
+	const frames = body.trimStart().startsWith("{")
+		? [body]
+		: body
+				.split("\n")
+				.filter((line) => line.startsWith("data:"))
+				.map((line) => line.slice(5));
+	return frames.some((frame) => {
+		try {
+			const message = JSON.parse(frame) as {
+				error?: unknown;
+				result?: { isError?: unknown };
+			};
+			return message.error !== undefined || message.result?.isError === true;
+		} catch {
+			return false;
+		}
+	});
+}
+
 /** One of the owner's Paradev plugins for a Dev's box, run with the owner's connection. */
 async function handle(
 	request: Request,
 	{ params }: RouteParams,
 ): Promise<Response> {
 	const { plugin } = await params;
+	if (plugin === PARADEV_APP) {
+		return refused("plugin_unavailable", "No such plugin", 404);
+	}
 	const caller = await chatsBoxAppCaller(request, plugin);
 	if (caller instanceof Response) return caller;
 	const tool = await calledTool(request);
@@ -64,18 +96,28 @@ async function handle(
 		console.error(`[chats] a Dev's ${plugin} plugin did not open:`, error);
 		return refused(
 			"plugin_unavailable",
-			"This plugin couldn't be opened with its owner's connection; the owner may need to reconnect it in Plugins",
+			"This plugin couldn't be opened just now",
 			502,
 		);
 	}
 
-	const context = await mcpContextForUser({
-		userId: caller.ownerUserId,
-		organizationId: caller.organizationId,
-		clientLabel: "dev",
-		relayUrl: env.RELAY_URL,
-		realtimeUrl: env.REALTIME_URL,
-	});
+	let context: Awaited<ReturnType<typeof mcpContextForUser>>;
+	try {
+		context = await mcpContextForUser({
+			userId: caller.ownerUserId,
+			organizationId: caller.organizationId,
+			clientLabel: "dev",
+			relayUrl: env.RELAY_URL,
+			realtimeUrl: env.REALTIME_URL,
+		});
+	} catch (error) {
+		console.error("[chats] a Dev's owner could not be used:", error);
+		return refused(
+			"forbidden",
+			"This Dev's owner can't be used in this organization",
+			403,
+		);
+	}
 	const transport = new WebStandardStreamableHTTPServerTransport();
 	await server.connect(transport);
 	const response = await transport.handleRequest(request, {
@@ -87,9 +129,12 @@ async function handle(
 		},
 	});
 	if (tool) {
-		void recordAppCall(caller, { tool, ok: response.ok }).catch(
-			(error: unknown) =>
-				console.error("[chats] a Dev's plugin call was not recorded:", error),
+		after(() =>
+			toolFailed(response)
+				.then((failed) => recordAppCall(caller, { tool, ok: !failed }))
+				.catch((error: unknown) =>
+					console.error("[chats] a Dev's plugin call was not recorded:", error),
+				),
 		);
 	}
 	return response;

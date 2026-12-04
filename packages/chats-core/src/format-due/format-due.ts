@@ -28,6 +28,7 @@ export function formatDue(
 		label: date.toLocaleDateString(undefined, {
 			day: "numeric",
 			month: "short",
+			...(date.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
 		}),
 		overdue,
 	};

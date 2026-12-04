@@ -46,7 +46,9 @@ function luminance(hex: string) {
 
 /** The palette colour after `color`, wrapping around; a colour outside the palette restarts the cycle. */
 export function nextColor(color: string): string {
-	const index = DEV_COLORS.indexOf(color as (typeof DEV_COLORS)[number]);
+	const index = DEV_COLORS.indexOf(
+		color.toUpperCase() as (typeof DEV_COLORS)[number],
+	);
 	return DEV_COLORS[(index + 1) % DEV_COLORS.length]!;
 }
 
@@ -55,6 +57,6 @@ export function shuffleColor(
 	current: string,
 	random: () => number = Math.random,
 ): string {
-	const others = DEV_COLORS.filter((c) => c !== current);
+	const others = DEV_COLORS.filter((c) => c !== current.toUpperCase());
 	return others[Math.floor(random() * others.length)]!;
 }

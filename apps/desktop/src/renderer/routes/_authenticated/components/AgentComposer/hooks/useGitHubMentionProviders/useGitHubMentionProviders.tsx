@@ -41,15 +41,24 @@ function prState(pr: LinkedPR) {
 
 const REPO_OF_URL = /github\.com\/[^/]+\/([^/]+)\//;
 
-/** Runs a search in every repository and joins what the reachable ones return. */
+/** Runs a search in every repository and takes rows from the reachable ones in turn, so each one shows. */
 async function inEachRepo<T>(
 	repos: readonly GitHubRepo[],
 	search: (repo: GitHubRepo) => Promise<T[]>,
 ): Promise<T[]> {
 	const found = await Promise.allSettled(repos.map(search));
-	return found
-		.flatMap((result) => (result.status === "fulfilled" ? result.value : []))
-		.slice(0, MAX_RESULTS);
+	const lists = found.flatMap((result) =>
+		result.status === "fulfilled" ? [result.value] : [],
+	);
+	const rows: T[] = [];
+	for (let index = 0; rows.length < MAX_RESULTS; index++) {
+		const round = lists.flatMap((list) =>
+			index < list.length ? [list[index] as T] : [],
+		);
+		if (round.length === 0) break;
+		rows.push(...round);
+	}
+	return rows.slice(0, MAX_RESULTS);
 }
 
 /**

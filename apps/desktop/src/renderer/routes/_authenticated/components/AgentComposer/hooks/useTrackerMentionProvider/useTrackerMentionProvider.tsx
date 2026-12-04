@@ -82,9 +82,12 @@ export function useTrackerMentionProvider(): ComposerMentionProvider | null {
 									description: errorMessage(error),
 									icon: <PluginIcon className="size-4" pluginName="linear" />,
 									select: () => {
-										void electronTrpcClient.external.openUrl.mutate(
-											`${env.NEXT_PUBLIC_WEB_URL}/integrations/linear`,
-										);
+										const url = `${env.NEXT_PUBLIC_WEB_URL}/integrations/linear`;
+										electronTrpcClient.external.openUrl
+											.mutate(url)
+											.catch((error: unknown) =>
+												console.warn("[mentions] could not open", url, error),
+											);
 									},
 								},
 							];

@@ -36,7 +36,10 @@ export function TaskCard({ state, task, onOpen, onToggle }: TaskCardProps) {
 			role="button"
 			tabIndex={0}
 			onClick={onOpen}
-			onKeyDown={(event) => event.key === "Enter" && onOpen()}
+			onKeyDown={(event) => {
+				if (event.target === event.currentTarget && event.key === "Enter")
+					onOpen();
+			}}
 			className="flex w-72 max-w-full cursor-pointer items-start gap-2.5 py-0.5 text-left"
 		>
 			<TaskStatusRing

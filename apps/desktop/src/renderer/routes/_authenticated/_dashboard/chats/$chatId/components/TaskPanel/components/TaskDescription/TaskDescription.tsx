@@ -17,9 +17,19 @@ export function TaskDescription({ value, onSave }: TaskDescriptionProps) {
 	const [draft, setDraft] = useState<string | null>(null);
 	if (draft === null) {
 		return (
-			<button
-				type="button"
-				onClick={() => setDraft(value)}
+			// biome-ignore lint/a11y/useSemanticElements: the description holds links and block markdown
+			<div
+				role="button"
+				tabIndex={0}
+				onClick={(event) => {
+					if (!(event.target as HTMLElement).closest("a")) setDraft(value);
+				}}
+				onKeyDown={(event) => {
+					if (event.target === event.currentTarget && event.key === "Enter") {
+						event.preventDefault();
+						setDraft(value);
+					}
+				}}
 				className="block w-full cursor-text rounded-md text-left text-sm [&_p]:my-1"
 			>
 				{value ? (
@@ -29,7 +39,7 @@ export function TaskDescription({ value, onSave }: TaskDescriptionProps) {
 						{t({ message: "Add a description…" })}
 					</span>
 				)}
-			</button>
+			</div>
 		);
 	}
 	return (

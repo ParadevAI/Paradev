@@ -42,9 +42,10 @@ export function DevPluginsDialog({
 	);
 	const [plugins, setPlugins] = useState(dev.plugins ?? []);
 	const [isBusy, setBusy] = useState(false);
-	const list = cloudTrpc.plugins.list.useQuery(undefined, {
-		staleTime: 60_000,
-	});
+	const list = cloudTrpc.plugins.list.useQuery(
+		{ includeOrganization: true },
+		{ staleTime: 60_000 },
+	);
 	const installed = list.data?.filter(
 		(plugin) =>
 			plugin.installed && plugin.enabled && plugin.name !== "superset",

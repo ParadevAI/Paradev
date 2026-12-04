@@ -77,8 +77,12 @@ export class ChatsChannel extends DurableObject<RealtimeEnv> {
 		const now = Date.now() / 1000;
 		for (const socket of this.ctx.getWebSockets()) {
 			const { exp } = socket.deserializeAttachment() as Attachment;
-			if (exp <= now) socket.close(TICKET_EXPIRED, "ticket expired");
-			else socket.send(text);
+			try {
+				if (exp <= now) socket.close(TICKET_EXPIRED, "ticket expired");
+				else socket.send(text);
+			} catch {
+				// A socket already closing must not stop the others from getting this event.
+			}
 		}
 	}
 

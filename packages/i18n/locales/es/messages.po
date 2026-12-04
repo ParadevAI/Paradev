@@ -8581,6 +8581,10 @@ msgctxt "cloud workspace status"
 msgid "Failed"
 msgstr "Con errores"
 
+msgctxt "tool call status"
+msgid "Failed"
+msgstr "Falló"
+
 msgid "Failed runs <0>· 7d</0>"
 msgstr "Ejecuciones fallidas <0>· 7 d</0>"
 
@@ -17770,6 +17774,10 @@ msgid "Running"
 msgstr "En ejecución"
 
 msgctxt "cloud workspace boot"
+msgid "Running"
+msgstr "En ejecución"
+
+msgctxt "tool call status"
 msgid "Running"
 msgstr "En ejecución"
 

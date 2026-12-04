@@ -82,17 +82,22 @@ export function glanceStory(state: ChatState, glance: ChatGlance): GlanceStory {
 		lines.push(
 			`${name(working[0]!.assigneeDevId)} is working on ${quote(working[0]!.title)}.`,
 		);
-	else if (working.length > 1)
+	else if (working.length > 1) {
+		const assignees = new Set(working.map((t) => t.assigneeDevId));
 		lines.push(
-			`${name(working[0]!.assigneeDevId)} is working on ${working.length} things.`,
+			assignees.size === 1
+				? `${name(working[0]!.assigneeDevId)} is working on ${working.length} things.`
+				: `${assignees.size} Devs are working on ${working.length} things.`,
 		);
+	}
 
 	const fresh = news?.messages.length ?? 0;
-	lines.push(
-		fresh
-			? `${plural(fresh, "new message")} since you were last here.`
-			: "Nothing new since you were last here.",
-	);
+	const done = news?.finished.length ?? 0;
+	if (fresh)
+		lines.push(`${plural(fresh, "new message")} since you were last here.`);
+	if (done)
+		lines.push(`${plural(done, "task")} finished since you were last here.`);
+	if (!fresh && !done) lines.push("Nothing new since you were last here.");
 
 	const levelLine =
 		level === "full"

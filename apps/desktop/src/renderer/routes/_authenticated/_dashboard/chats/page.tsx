@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { chatRows } from "@superset/chats-core";
+import { chatRows, myDev } from "@superset/chats-core";
 import { createFileRoute } from "@tanstack/react-router";
 import { Redirect } from "renderer/components/Redirect";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
@@ -25,7 +25,7 @@ function ChatsHome() {
 		);
 	}
 	const [first] = chatRows(chats.state, "all");
-	if (first) {
+	if (first && myDev(chats.state)) {
 		return (
 			<Redirect
 				to="/chats/$chatId"

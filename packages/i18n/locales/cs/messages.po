@@ -8581,6 +8581,10 @@ msgctxt "cloud workspace status"
 msgid "Failed"
 msgstr "Selhalo"
 
+msgctxt "tool call status"
+msgid "Failed"
+msgstr "Selhalo"
+
 msgid "Failed runs <0>· 7d</0>"
 msgstr "Neúspěšná spuštění <0>· 7 d</0>"
 
@@ -17770,6 +17774,10 @@ msgid "Running"
 msgstr "Běží"
 
 msgctxt "cloud workspace boot"
+msgid "Running"
+msgstr "Běží"
+
+msgctxt "tool call status"
 msgid "Running"
 msgstr "Běží"
 

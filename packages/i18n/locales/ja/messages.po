@@ -8581,6 +8581,10 @@ msgctxt "cloud workspace status"
 msgid "Failed"
 msgstr "失敗"
 
+msgctxt "tool call status"
+msgid "Failed"
+msgstr "失敗"
+
 msgid "Failed runs <0>· 7d</0>"
 msgstr "失敗した実行 <0>· 7日</0>"
 
@@ -17770,6 +17774,10 @@ msgid "Running"
 msgstr "実行中"
 
 msgctxt "cloud workspace boot"
+msgid "Running"
+msgstr "実行中"
+
+msgctxt "tool call status"
 msgid "Running"
 msgstr "実行中"
 

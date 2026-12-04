@@ -85,6 +85,7 @@ export function QuestionAnswerForm({
 					<Input
 						autoFocus={question.kind !== "input"}
 						value={text}
+						maxLength={10_000}
 						onChange={(event) => setText(event.target.value)}
 						placeholder={question.placeholder || t({ message: "Your answer" })}
 						aria-label={t({ message: "Your answer" })}

@@ -1,27 +1,45 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { createMcpServer, mcpContextForUser } from "@superset/mcp";
 import { chatsBoxParadevCaller, recordAppCall } from "@superset/trpc/chats-box";
+import { after } from "next/server";
 import { env } from "@/env";
 
 /** Paradev's own tools for a Dev's box, run as the Dev's owner. */
 async function handle(request: Request): Promise<Response> {
 	const caller = await chatsBoxParadevCaller(request);
 	if (caller instanceof Response) return caller;
-	const context = await mcpContextForUser({
-		userId: caller.ownerUserId,
-		organizationId: caller.organizationId,
-		clientLabel: "dev",
-		relayUrl: env.RELAY_URL,
-		realtimeUrl: env.REALTIME_URL,
-	});
+	let context: Awaited<ReturnType<typeof mcpContextForUser>>;
+	try {
+		context = await mcpContextForUser({
+			userId: caller.ownerUserId,
+			organizationId: caller.organizationId,
+			clientLabel: "dev",
+			relayUrl: env.RELAY_URL,
+			realtimeUrl: env.REALTIME_URL,
+		});
+	} catch (error) {
+		console.error("[chats] a Dev's owner could not be used:", error);
+		return Response.json(
+			{
+				code: "forbidden",
+				message: "This Dev's owner can't be used in this organization",
+			},
+			{ status: 403 },
+		);
+	}
 	const server = createMcpServer({
 		onToolCall: (event) => {
-			void recordAppCall(caller, {
-				tool: event.toolName,
-				ok: event.success,
-				result: event.result,
-			}).catch((error: unknown) =>
-				console.error("[chats] a Dev's Paradev call was not recorded:", error),
+			after(() =>
+				recordAppCall(caller, {
+					tool: event.toolName,
+					ok: event.success,
+					result: event.result,
+				}).catch((error: unknown) =>
+					console.error(
+						"[chats] a Dev's Paradev call was not recorded:",
+						error,
+					),
+				),
 			);
 		},
 	});
