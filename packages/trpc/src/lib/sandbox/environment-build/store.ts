@@ -279,20 +279,15 @@ export async function currentTemplate(
 	const [row] = await db
 		.select({ templateDrive: environmentBuilds.templateDrive })
 		.from(environmentBuilds)
-		.innerJoin(
-			environments,
-			and(
-				eq(environments.id, environmentBuilds.environmentId),
-				eq(environments.sourceRef, environmentBuilds.goldenRef),
-			),
-		)
 		.where(
 			and(
 				eq(environmentBuilds.environmentId, environmentId),
 				eq(environmentBuilds.status, "succeeded"),
+				isNotNull(environmentBuilds.templateDrive),
 				isNull(environmentBuilds.templateDeletedAt),
 			),
 		)
+		.orderBy(desc(environmentBuilds.startedAt))
 		.limit(1);
 	return row?.templateDrive ?? null;
 }
