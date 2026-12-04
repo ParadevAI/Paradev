@@ -463,7 +463,7 @@ describe("markSandboxUnavailable", () => {
 describe("a drive-layout wake", () => {
 	const calls: string[] = [];
 	let onlyIfRunning: boolean | undefined;
-	let box: "stopped" | "gone" | "crashed" = "stopped";
+	let box: "running" | "stopped" | "gone" | "crashed" = "stopped";
 	let moveWins = true;
 	let driveHeldByAnother = false;
 	let refused = false;
@@ -480,7 +480,16 @@ describe("a drive-layout wake", () => {
 			onlyIfRunning = args.onlyIfRunning;
 			if (box === "gone") throw new sandbox.SandboxUnavailableError("ws-box");
 			if (box === "crashed") throw new sandbox.SandboxCrashedError("ws-box");
-			return null;
+			if (box === "stopped") return null;
+			calls.push("boot ws-box again");
+			return {
+				hostTarget: "https://box.test",
+				booted: false,
+				rebooted: true,
+				answer: { stamps: [] },
+				expiresAt: null,
+				sessionId: "sess_1",
+			};
 		},
 		provisionOnDrive: async ({
 			name,
@@ -616,6 +625,12 @@ describe("a drive-layout wake", () => {
 		expect(calls.filter((call) => call === "move")).toHaveLength(1);
 		expect(calls).toContain("confirm");
 		expect(moveWhere.params).toEqual([ROW.id, movedTo, "awake", "asleep"]);
+	});
+
+	test("a wake during provision boots the running box again and never stops or replaces it", async () => {
+		box = "running";
+		await wakeCloudWorkspace({ ...ROW, status: "awake" });
+		expect(calls).toEqual(["boot ws-box again"]);
 	});
 
 	test("a box that crashed is stopped first, then replaced like a stopped one", async () => {
