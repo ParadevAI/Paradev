@@ -5283,6 +5283,9 @@ msgstr "Порівняння"
 msgid "complete"
 msgstr "завершено"
 
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "Лише повні тижні, за даними розробників із публічної таблиці лідерів. Модель, якою за тиждень користувалися менше ніж {minDevelopers} розробників, не показується окремо за цей тиждень."
+
 msgid "Completed"
 msgstr "Завершено"
 
@@ -12601,6 +12604,9 @@ msgstr "Використання контексту моделі"
 msgid "Model picker scoped to the selected agent"
 msgstr "Вибір моделі в межах вибраного агента"
 
+msgid "Model trends"
+msgstr "Динаміка моделей"
+
 msgid "Model volume"
 msgstr "Обсяг за моделями"
 
@@ -13919,6 +13925,9 @@ msgstr "Тут не демонструється"
 
 msgid "Not detected in the workspace right now"
 msgstr "Зараз не виявлено в робочому просторі"
+
+msgid "Not enough data yet"
+msgstr "Поки що недостатньо даних"
 
 msgid "Not found"
 msgstr "Не знайдено"
@@ -19025,8 +19034,14 @@ msgstr "Поділитися"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Діліться дизайнами та звітами. Нехай ваш агент опрацює відгуки."
 
+msgid "Share of developers"
+msgstr "Частка розробників"
+
 msgid "Share of listed models"
 msgstr "Частка перелічених моделей"
+
+msgid "Share of tokens"
+msgstr "Частка токенів"
 
 msgid "Share page"
 msgstr "Поділитися сторінкою"

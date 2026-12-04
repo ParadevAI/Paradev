@@ -5289,6 +5289,9 @@ msgstr "Comparison"
 msgid "complete"
 msgstr "complete"
 
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+
 msgid "Completed"
 msgstr "Completed"
 
@@ -12607,6 +12610,9 @@ msgstr "Model context usage"
 msgid "Model picker scoped to the selected agent"
 msgstr "Model picker scoped to the selected agent"
 
+msgid "Model trends"
+msgstr "Model trends"
+
 msgid "Model volume"
 msgstr "Model volume"
 
@@ -13925,6 +13931,9 @@ msgstr "Not demoed here"
 
 msgid "Not detected in the workspace right now"
 msgstr "Not detected in the workspace right now"
+
+msgid "Not enough data yet"
+msgstr "Not enough data yet"
 
 msgid "Not found"
 msgstr "Not found"
@@ -19031,8 +19040,14 @@ msgstr "Share"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Share designs and reports. Let your agent handle the feedback."
 
+msgid "Share of developers"
+msgstr "Share of developers"
+
 msgid "Share of listed models"
 msgstr "Share of listed models"
+
+msgid "Share of tokens"
+msgstr "Share of tokens"
 
 msgid "Share page"
 msgstr "Share page"

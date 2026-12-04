@@ -5289,6 +5289,9 @@ msgstr "Comparatif"
 msgid "complete"
 msgstr "terminée"
 
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "Semaines complètes uniquement, d'après les développeurs du classement public. Un modèle utilisé par moins de {minDevelopers} développeurs au cours d'une semaine n'est pas affiché séparément pour cette semaine."
+
 msgid "Completed"
 msgstr "Terminée"
 
@@ -12607,6 +12610,9 @@ msgstr "Utilisation du contexte du modèle"
 msgid "Model picker scoped to the selected agent"
 msgstr "Sélecteur de modèle limité à l'agent sélectionné"
 
+msgid "Model trends"
+msgstr "Tendances des modèles"
+
 msgid "Model volume"
 msgstr "Volume par modèle"
 
@@ -13925,6 +13931,9 @@ msgstr "Non démontré ici"
 
 msgid "Not detected in the workspace right now"
 msgstr "Non détecté dans l’espace de travail pour le moment"
+
+msgid "Not enough data yet"
+msgstr "Pas encore assez de données"
 
 msgid "Not found"
 msgstr "Introuvable"
@@ -19031,8 +19040,14 @@ msgstr "Partager"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Partagez des maquettes et des rapports. Laissez votre agent traiter les retours."
 
+msgid "Share of developers"
+msgstr "Part des développeurs"
+
 msgid "Share of listed models"
 msgstr "Part des modèles affichés"
+
+msgid "Share of tokens"
+msgstr "Part des tokens"
 
 msgid "Share page"
 msgstr "Partager la page"

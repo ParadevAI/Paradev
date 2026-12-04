@@ -5289,6 +5289,9 @@ msgstr "So sánh"
 msgid "complete"
 msgstr "đã kết thúc"
 
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "Chỉ tính các tuần đã kết thúc, từ lập trình viên trên bảng xếp hạng công khai. Mô hình có ít hơn {minDevelopers} lập trình viên trong một tuần sẽ không được hiển thị riêng cho tuần đó."
+
 msgid "Completed"
 msgstr "Hoàn tất"
 
@@ -12607,6 +12610,9 @@ msgstr "Mức dùng ngữ cảnh của mô hình"
 msgid "Model picker scoped to the selected agent"
 msgstr "Bộ chọn mô hình giới hạn theo agent đang chọn"
 
+msgid "Model trends"
+msgstr "Xu hướng mô hình"
+
 msgid "Model volume"
 msgstr "Lưu lượng theo mô hình"
 
@@ -13925,6 +13931,9 @@ msgstr "Không demo ở đây"
 
 msgid "Not detected in the workspace right now"
 msgstr "Hiện không phát hiện trong workspace"
+
+msgid "Not enough data yet"
+msgstr "Chưa đủ dữ liệu"
 
 msgid "Not found"
 msgstr "Không tìm thấy"
@@ -19031,8 +19040,14 @@ msgstr "Chia sẻ"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Chia sẻ thiết kế và báo cáo. Hãy để agent của bạn xử lý phản hồi."
 
+msgid "Share of developers"
+msgstr "Tỷ lệ lập trình viên"
+
 msgid "Share of listed models"
 msgstr "Tỷ lệ của các mô hình được liệt kê"
+
+msgid "Share of tokens"
+msgstr "Tỷ lệ token"
 
 msgid "Share page"
 msgstr "Chia sẻ trang"
