@@ -1,4 +1,5 @@
 import { deleteDrive, deleteSandbox } from "../vercel";
+import { templateBoxName } from "./environment-build";
 import { goldensToDelete } from "./policy";
 import {
 	markGoldenDeleted,
@@ -19,7 +20,9 @@ export async function pruneGoldens(environment: {
 		try {
 			if (!(await deleteSandbox(golden.goldenRef))) continue;
 			await markGoldenDeleted(golden.id);
-			if (golden.templateDrive && (await deleteDrive(golden.templateDrive))) {
+			if (!golden.templateDrive) continue;
+			await deleteSandbox(templateBoxName(golden.id));
+			if (await deleteDrive(golden.templateDrive)) {
 				await markTemplateDeleted(golden.id);
 			}
 		} catch (error) {

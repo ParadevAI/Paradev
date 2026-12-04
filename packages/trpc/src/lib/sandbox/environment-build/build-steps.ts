@@ -256,6 +256,7 @@ export async function snapshotTaken(
 export async function activateBuild(
 	buildId: string,
 	previousSourceRef: string,
+	templateSealed: boolean,
 ): Promise<boolean> {
 	"use step";
 	const loaded = await loadBuild(buildId);
@@ -269,6 +270,7 @@ export async function activateBuild(
 		build: loaded.build,
 		previousSourceRef,
 		goldenRef: name,
+		templateSealed,
 	});
 }
 

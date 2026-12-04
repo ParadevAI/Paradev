@@ -12,6 +12,7 @@ import * as repoHooks from "../repo-hooks";
 import * as repositories from "../repositories";
 import * as vercel from "../vercel";
 import * as steps from "./build-steps";
+import { templateBoxName } from "./environment-build";
 import { BUILD_LIMIT_MESSAGE, BUILD_LIMIT_MS } from "./limits";
 import * as store from "./store";
 
@@ -223,11 +224,22 @@ stub(store, {
 			build = { ...build, status: "failed", error };
 		}
 	},
-	succeedBuild: async ({ goldenRef }: { goldenRef: string }) => {
+	succeedBuild: async ({
+		goldenRef,
+		templateSealed,
+	}: {
+		goldenRef: string;
+		templateSealed: boolean;
+	}) => {
 		if (!swapAllowed) return false;
 		calls.push("activate");
 		activatedAt = now;
-		build = { ...build, status: "succeeded", goldenRef };
+		build = {
+			...build,
+			status: "succeeded",
+			goldenRef,
+			...(templateSealed ? {} : { templateDeletedAt: new Date(now) }),
+		};
 		failOnce("activate");
 		return true;
 	},
@@ -239,6 +251,7 @@ stub(store, {
 		build = { ...build, templateDrive };
 	},
 	markTemplateDeleted: async () => {
+		failOnce("markTemplateDeleted");
 		build = { ...build, templateDeletedAt: new Date(now) };
 	},
 	markBuildFresh: async () => {
@@ -506,6 +519,13 @@ describe("environmentBuildWorkflow", () => {
 			}
 		});
 
+		test("a template whose drop cannot mark it deleted is marked by the activation, so it never becomes current", async () => {
+			failNext = { seal: MAX_ATTEMPTS, markTemplateDeleted: 2 * MAX_ATTEMPTS };
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(build.goldenRef).toBe(BOX);
+			expect(build.templateDeletedAt).not.toBeNull();
+		});
+
 		test("a hung template whose drop fails still lets the golden activate", async () => {
 			layoutHangs = true;
 			deleteFails.add(`${BOX}-tpl`);
@@ -549,12 +569,14 @@ describe("environmentBuildWorkflow", () => {
 			expect(calls.slice(-2)).toEqual(["activate", "delete:env-oldest"]);
 		});
 
-		test("a deleted golden takes its template with it", async () => {
+		test("a deleted golden takes its template box and drive with it", async () => {
 			goldens = fourGoldens().map((golden) => ({
 				...golden,
 				templateDrive: `tpl-${golden.id}`,
 			}));
+			boxes.add(templateBoxName("b1"));
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(boxes.has(templateBoxName("b1"))).toBe(false);
 			expect(drivesDeleted).toEqual(["tpl-b1"]);
 		});
 

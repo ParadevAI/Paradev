@@ -117,7 +117,7 @@ async function wake(
 	const wakeStartedAt = Date.now();
 	const { workspaceDrive } = claim;
 	let providerSandboxId = row.providerSandboxId;
-	let name = nextSandboxNameFor(row.id);
+	let goneName: string | undefined;
 	const authorize = async (box: { memoryMb: number; vcpus: number }) => {
 		({ bootId } = await Sentry.startSpan(
 			{ name: "authorize boot", op: "billing" },
@@ -148,7 +148,7 @@ async function wake(
 		}).catch(async (error) => {
 			if (!workspaceDrive) throw error;
 			if (error instanceof SandboxUnavailableError) {
-				name = row.providerSandboxId;
+				goneName = row.providerSandboxId;
 				return null;
 			}
 			if (!(error instanceof SandboxCrashedError)) throw error;
@@ -156,6 +156,7 @@ async function wake(
 			return null;
 		});
 		if (running || adoptSignIns || !workspaceDrive) return running;
+		const name = goneName ?? nextSandboxNameFor(row.id);
 		await settleWorkspaceNow(row.id);
 		await authorize(boxFor(claim.vcpus));
 		providerSandboxId = await nameBox(row, name);
@@ -258,17 +259,20 @@ async function wake(
 }
 
 async function nameBox(row: CloudWorkspaceRow, name: string): Promise<string> {
-	const [moved] = await db
-		.update(cloudWorkspaces)
-		.set({ providerSandboxId: name })
-		.where(
-			and(
-				eq(cloudWorkspaces.id, row.id),
-				eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
-				inArray(cloudWorkspaces.status, ["awake", "asleep"]),
-			),
-		)
-		.returning({ id: cloudWorkspaces.id });
+	const owned = and(
+		eq(cloudWorkspaces.id, row.id),
+		eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
+		inArray(cloudWorkspaces.status, ["awake", "asleep"]),
+	);
+	const id = { id: cloudWorkspaces.id };
+	const [moved] =
+		name === row.providerSandboxId
+			? await db.select(id).from(cloudWorkspaces).where(owned)
+			: await db
+					.update(cloudWorkspaces)
+					.set({ providerSandboxId: name })
+					.where(owned)
+					.returning(id);
 	if (!moved) throw new CloudWorkspaceNotStartedError();
 	return name;
 }

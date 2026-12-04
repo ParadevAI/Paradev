@@ -525,6 +525,7 @@ describe("provisionOnDrive", () => {
 	let holder: string | undefined;
 	let nameTaken = false;
 	let visible = false;
+	let stopLetsOtherWakeAttach = false;
 	const calls: string[] = [];
 	stub(Drive, {
 		get: async ({ name }: { name: string }) => {
@@ -543,7 +544,7 @@ describe("provisionOnDrive", () => {
 				currentSession: () => ({ sessionId: "sess_old" }),
 				stop: async () => {
 					calls.push(`stop ${name}`);
-					holder = undefined;
+					holder = stopLetsOtherWakeAttach ? "ws-new" : undefined;
 				},
 				writeFiles: async () => {
 					throw new Error("found its own box");
@@ -645,6 +646,26 @@ describe("provisionOnDrive", () => {
 		nameTaken = false;
 		visible = false;
 		expect(calls).toContain("create ws-new");
+	});
+
+	test("a drive another wake's create attaches under this name while the old holder stops is not waited out: the create finds that box and boots it", async () => {
+		calls.length = 0;
+		now = 0;
+		holder = "ws-old";
+		stopLetsOtherWakeAttach = true;
+		nameTaken = true;
+		await expect(provisionOnDrive(args)).rejects.toThrow("found its own box");
+		stopLetsOtherWakeAttach = false;
+		nameTaken = false;
+		visible = false;
+		expect(calls).toEqual([
+			"drive held by ws-old",
+			"stop ws-old",
+			"drive held by ws-new",
+			"create ws-new",
+			"drive held by ws-new",
+		]);
+		expect(now).toBe(0);
 	});
 });
 
@@ -812,8 +833,14 @@ describe("wakeSandbox", () => {
 });
 
 describe("a running drive-layout box whose host does not answer", () => {
-	let commands: "answer" | "hang" | "500" | "500 once" | "fast 502" | "429" =
-		"answer";
+	let commands:
+		| "answer"
+		| "hang"
+		| "500"
+		| "500 once"
+		| "fast 502"
+		| "slow 504"
+		| "429" = "answer";
 	let elapsed = 0;
 	const calls: string[] = [];
 	stub(Sandbox, {
@@ -838,9 +865,9 @@ describe("a running drive-layout box whose host does not answer", () => {
 					elapsed += 5_000;
 					throw new APIError(new Response(null, { status: 500 }));
 				}
-				if (commands === "500") elapsed += 5_000;
-				if (["500", "fast 502", "429"].includes(commands)) {
-					const status = Number(commands.replace("fast ", ""));
+				if (commands === "500" || commands === "slow 504") elapsed += 5_000;
+				if (["500", "fast 502", "slow 504", "429"].includes(commands)) {
+					const status = Number(commands.replace(/fast |slow /, ""));
 					throw new APIError(new Response(null, { status }));
 				}
 				if (params.cmd !== "true") throw new Error("stop after the boot");
@@ -905,8 +932,9 @@ describe("a running drive-layout box whose host does not answer", () => {
 
 	test.each([
 		"fast 502",
+		"slow 504",
 		"429",
-	] as const)("a command refused at once (%s) is Vercel's, not a crash: the wake fails as it is and stops nothing", async (refusal) => {
+	] as const)("a command refused (%s) with anything but a slow 500 is Vercel's, not a crash: the wake fails as it is and stops nothing", async (refusal) => {
 		commands = refusal;
 		calls.length = 0;
 		await expect(wake()).rejects.toBeInstanceOf(APIError);

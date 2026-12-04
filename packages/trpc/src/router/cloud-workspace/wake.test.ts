@@ -514,6 +514,15 @@ describe("a drive-layout wake", () => {
 	});
 	stub(sandboxExpiry, { recordSandboxAwake: async () => {} });
 	stub(db, {
+		select: () => ({
+			from: () => ({
+				where: async (where: SQL) => {
+					calls.push("confirm");
+					moveWhere = new PgDialect().sqlToQuery(where);
+					return moveWins ? [{ id: ROW.id }] : [];
+				},
+			}),
+		}),
 		update: () => ({
 			set: (values: Record<string, unknown>) => ({
 				where: (where: SQL) => ({
@@ -573,17 +582,21 @@ describe("a drive-layout wake", () => {
 		await expect(wakeCloudWorkspace(ROW)).rejects.toBeInstanceOf(
 			sandbox.CloudWorkspaceNotStartedError,
 		);
-		expect(calls).toEqual(["settle", "authorize", "move"]);
+		expect(calls).toEqual([
+			"settle",
+			"authorize",
+			state === "gone" ? "confirm" : "move",
+		]);
 		expect(moveWhere.params).toEqual([ROW.id, "ws-box", "awake", "asleep"]);
 	});
 
-	test("a box that is gone is made again by the row's own name once the row is seen to still name it", async () => {
+	test("a box that is gone is made again by the row's own name once a read sees the row still name it", async () => {
 		box = "gone";
 		await wakeCloudWorkspace(ROW);
 		expect(calls).toEqual([
 			"settle",
 			"authorize",
-			"move",
+			"confirm",
 			"create ws-box",
 			"write sandboxUrl,bootAgentCredentialDigest",
 		]);
@@ -591,11 +604,12 @@ describe("a drive-layout wake", () => {
 		expect(writeWhere.params).toEqual([ROW.id, "ws-box"]);
 	});
 
-	test("before a drive holder is stopped, the row is seen to still name the wake's box", async () => {
+	test("before a drive holder is stopped, a read sees the row still name the wake's box", async () => {
 		box = "stopped";
 		driveHeldByAnother = true;
 		await wakeCloudWorkspace(ROW);
-		expect(calls.filter((call) => call === "move")).toHaveLength(2);
+		expect(calls.filter((call) => call === "move")).toHaveLength(1);
+		expect(calls).toContain("confirm");
 		expect(moveWhere.params).toEqual([ROW.id, movedTo, "awake", "asleep"]);
 	});
 
