@@ -1069,9 +1069,6 @@ export const environmentBuilds = pgTable(
 		goldenDeletedAt: timestamp("golden_deleted_at", { withTimezone: true }),
 		templateDrive: text("template_drive"),
 		templateDeletedAt: timestamp("template_deleted_at", { withTimezone: true }),
-		imageDigest: text("image_digest"),
-		goldenSnapshotId: text("golden_snapshot_id"),
-		bundleSha: text("bundle_sha"),
 		error: text(),
 		startedAt: timestamp("started_at", { withTimezone: true })
 			.notNull()

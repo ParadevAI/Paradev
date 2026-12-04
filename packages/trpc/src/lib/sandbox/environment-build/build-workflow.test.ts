@@ -45,9 +45,6 @@ function makeBuild(
 		goldenDeletedAt: null,
 		templateDrive: null,
 		templateDeletedAt: null,
-		imageDigest: null,
-		goldenSnapshotId: null,
-		bundleSha: null,
 		...overrides,
 	};
 }
