@@ -366,6 +366,30 @@ describe("createManagedSkills with plugin sources", () => {
 		expect(shared).toContain(MANAGED_SKILL_MARKER);
 	});
 
+	it("copies binary files byte for byte and still renames SKILL.md", async () => {
+		const github = seedMarketplacePlugin("github", ["report"]);
+		const bytes = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0xff, 0xfe, 0x00, 0x80]);
+		mkdirSync(path.join(BUNDLED_PLUGIN, "assets"), { recursive: true });
+		writeFileSync(path.join(BUNDLED_PLUGIN, "assets", "icon.png"), bytes);
+		mkdirSync(path.join(github.dir, "skills", "report", "assets"));
+		writeFileSync(
+			path.join(github.dir, "skills", "report", "assets", "template.xlsx"),
+			bytes,
+		);
+		await run(undefined, [github]);
+
+		const skillDir = path.join(claudePlugin, "skills", "github-report");
+		expect(readFileSync(path.join(claudePlugin, "assets", "icon.png"))).toEqual(
+			bytes,
+		);
+		expect(
+			readFileSync(path.join(skillDir, "assets", "template.xlsx")),
+		).toEqual(bytes);
+		expect(readFileSync(path.join(skillDir, "SKILL.md"), "utf-8")).toContain(
+			"name: github-report",
+		);
+	});
+
 	it("an overlapping older run does not reap what a newer one wrote", async () => {
 		const github = seedMarketplacePlugin("github", ["issue-triage"]);
 		const older = run(undefined, []);
