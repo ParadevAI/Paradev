@@ -19,6 +19,18 @@ export interface IncomingCheckRun {
 	completed_at: string | null;
 }
 
+function isStale(stored: StoredCheck, incoming: StoredCheck): boolean {
+	if (
+		stored.checkRunId === incoming.checkRunId &&
+		stored.status === "completed" &&
+		incoming.status !== "completed"
+	) {
+		return true;
+	}
+	if (!stored.updatedAt || !incoming.updatedAt) return false;
+	return Date.parse(stored.updatedAt) > Date.parse(incoming.updatedAt);
+}
+
 export function checksStatusOf(checks: StoredCheck[]): ChecksStatus {
 	const hasFailure = checks.some(
 		(c) =>
@@ -44,6 +56,15 @@ export function mergeCheckRun(
 		updatedAt: checkRun.completed_at ?? checkRun.started_at ?? undefined,
 	};
 	const index = current.findIndex((c) => c.name === checkRun.name);
+	const stored = index >= 0 ? current[index] : undefined;
+
+	if (stored && isStale(stored, incoming)) {
+		return {
+			checks: current,
+			checksStatus: checksStatusOf(current),
+			changed: false,
+		};
+	}
 
 	const checks =
 		index >= 0

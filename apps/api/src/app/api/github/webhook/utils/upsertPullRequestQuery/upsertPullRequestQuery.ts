@@ -1,5 +1,6 @@
 import type { db } from "@superset/db/client";
 import { githubPullRequests } from "@superset/db/schema";
+import { lte } from "drizzle-orm";
 
 export interface WebhookPullRequest {
 	number: number;
@@ -67,5 +68,6 @@ export function upsertPullRequestQuery(
 				lastSyncedAt: new Date(),
 				updatedAt: upstreamUpdatedAt,
 			},
+			setWhere: lte(githubPullRequests.updatedAt, upstreamUpdatedAt),
 		});
 }
