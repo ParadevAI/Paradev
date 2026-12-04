@@ -1,7 +1,7 @@
 import { db } from "@superset/db/client";
 import { connections } from "@superset/db/schema";
 import { refreshLinearToken } from "@superset/trpc/integrations/linear";
-import { organizationSyncs } from "@superset/trpc/sync-policy";
+import { syncingOrganizationIds } from "@superset/trpc/sync-policy";
 import { and, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 
@@ -14,9 +14,8 @@ export async function POST(request: Request) {
 	);
 	if (rejected) return rejected;
 
-	// A connection whose deliveries the webhook drops has nothing to keep fresh.
-	const stale = await db
-		.select({ id: connections.id })
+	const expiring = await db
+		.select({ id: connections.id, organizationId: connections.organizationId })
 		.from(connections)
 		.where(
 			and(
@@ -24,9 +23,15 @@ export async function POST(request: Request) {
 				isNull(connections.disconnectedAt),
 				isNotNull(connections.refreshToken),
 				lt(connections.tokenExpiresAt, sql`now() + interval '90 minutes'`),
-				organizationSyncs(connections.organizationId),
 			),
 		);
+	// A connection whose deliveries the webhook drops has nothing to keep fresh.
+	const syncing = await syncingOrganizationIds(
+		expiring.map((connection) => connection.organizationId),
+	);
+	const stale = expiring.filter((connection) =>
+		syncing.has(connection.organizationId),
+	);
 
 	const results = await Promise.allSettled(
 		stale.map(async (connection) => {
