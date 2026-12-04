@@ -201,18 +201,6 @@ export async function organizationPlanFromAutumn(
 	return (await organizationBilling(organizationId)).tier;
 }
 
-/**
- * Null while Autumn is unavailable with no last known state, where
- * `organizationPlanFromAutumn` fails open to Pro. For bulk decisions that must
- * not readmit every organization during an outage.
- */
-export async function knownOrganizationPlanFromAutumn(
-	organizationId: string,
-): Promise<PlanTier | null> {
-	const billing = await organizationBilling(organizationId);
-	return billing === FAIL_OPEN ? null : billing.tier;
-}
-
 export async function organizationGatedMachineSizesFromAutumn(
 	organizationId: string,
 ): Promise<MachineSize[]> {

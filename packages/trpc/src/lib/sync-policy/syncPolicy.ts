@@ -1,8 +1,5 @@
 import { billingUsesAutumn } from "@superset/auth/autumn";
-import {
-	knownOrganizationPlanFromAutumn,
-	organizationPlanFromAutumn,
-} from "@superset/auth/billing";
+import { organizationPlanFromAutumn } from "@superset/auth/billing";
 import { db } from "@superset/db/client";
 import { subscriptions } from "@superset/db/schema";
 import { organizations } from "@superset/db/schema/auth";
@@ -69,11 +66,6 @@ export function organizationSyncs(organizationId: SQLWrapper): SQL {
 export type PlanReader = (organizationId: string) => Promise<PlanTier | null>;
 
 const AUTUMN_READ_CONCURRENCY = 10;
-
-/** For bulk readmits: during an Autumn outage with nothing known, an organization does not sync. */
-export const failClosedPlanReader: PlanReader | null = billingUsesAutumn
-	? knownOrganizationPlanFromAutumn
-	: null;
 
 /**
  * The organizations among `organizationIds` whose integrations sync. Autumn is

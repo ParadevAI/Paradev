@@ -2,10 +2,8 @@ import { db } from "@superset/db/client";
 import { connections, githubInstallations } from "@superset/db/schema";
 import { revokeLinearConnection } from "@superset/trpc/integrations/linear";
 import {
-	failClosedPlanReader,
 	organizationSyncs,
 	organizationSyncsNow,
-	syncingOrganizationIds,
 } from "@superset/trpc/sync-policy";
 import { Client } from "@upstash/qstash";
 import { and, eq, isNull, not } from "drizzle-orm";
@@ -68,7 +66,7 @@ async function githubPass(deadline: number) {
 		organizationId: githubInstallations.organizationId,
 	};
 
-	const [toSuspend, suspended] = await Promise.all([
+	const [toSuspend, toResume] = await Promise.all([
 		db
 			.select(columns)
 			.from(githubInstallations)
@@ -81,15 +79,13 @@ async function githubPass(deadline: number) {
 		db
 			.select(columns)
 			.from(githubInstallations)
-			.where(eq(githubInstallations.suspended, true)),
+			.where(
+				and(
+					eq(githubInstallations.suspended, true),
+					organizationSyncs(githubInstallations.organizationId),
+				),
+			),
 	]);
-	const readmitted = await syncingOrganizationIds(
-		suspended.map((installation) => installation.organizationId),
-		failClosedPlanReader,
-	);
-	const toResume = suspended.filter((installation) =>
-		readmitted.has(installation.organizationId),
-	);
 
 	const outcomes = { suspended: 0, gone: 0, rate_limited: 0, failed: 0 };
 	let processed = 0;
