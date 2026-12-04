@@ -173,7 +173,10 @@ async function addressSandbox(
 				: await wakeCloudWorkspace(row);
 		return { ...woken, running: true };
 	} catch (error) {
-		if (error instanceof CloudWorkspaceNotStartedError) {
+		if (
+			error instanceof CloudWorkspaceNotStartedError ||
+			(row.workspaceDrive && error instanceof SandboxUnavailableError)
+		) {
 			throw userError({
 				code: "TIMEOUT",
 				message: error.message,
@@ -745,7 +748,10 @@ export const cloudWorkspaceRouter = {
 			const restarted = box.running;
 			if (restarted) {
 				await addressSandbox(resized, "restart");
-				box = await addressSandbox(resized, "address");
+				box = await addressSandbox(
+					await loadReadyWorkspace(ctx, input.id),
+					"address",
+				);
 			}
 			return {
 				id: row.id,
@@ -765,7 +771,9 @@ export const cloudWorkspaceRouter = {
 			const row = await loadReadyWorkspace(ctx, input.id);
 			const { running } = await addressSandbox(row, "address");
 			if (running) {
-				const stopped = await stopAndSnapshot(row.providerSandboxId);
+				const stopped = await stopAndSnapshot(row.providerSandboxId, {
+					waitForSnapshot: !row.workspaceDrive,
+				});
 				await recordBoxStopped(
 					{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
 					{
@@ -897,9 +905,6 @@ export const cloudWorkspaceRouter = {
 				row.status === "archived" &&
 				row.provider === "vercel" &&
 				(await sandboxExists(row.providerSandboxId));
-			// Inside the grace period the box is still there, running for the
-			// first minute and stopped after, and wakes with its disk; after it, the row gets a fresh box from its
-			// environment and nothing on the old disk comes back.
 			const revived = await transitionCloudWorkspace(
 				resumable
 					? {

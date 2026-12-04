@@ -604,10 +604,6 @@ msgstr "自分のアカウントで {0}、会社のキーで {1}、Paradev 負�
 msgid "{0} options"
 msgstr "{0}のオプション"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "GB 時間あたり {0}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0}件のプロジェクト"
@@ -1013,6 +1009,9 @@ msgstr "{count, plural, other {# 件のチャットを再開しますか?}}"
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, other {Paradev の終了時に完了していなかったチャットです}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, other {最大 # 人のメンバー}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {#件のソースを使用} other {#件のソースを使用}}"
 
@@ -1197,6 +1196,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, other {次のプランでは # 人までメンバーを追加できます。}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, other {現在のプランでは # 人までメンバーを追加できます。}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# 行}}"
 
@@ -1217,6 +1222,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {一度に選べるホストは#台まで}}"
 
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
+
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {会話をコピーしています（#件のメッセージ）} other {会話をコピーしています（#件のメッセージ）}}"
 
@@ -1232,12 +1241,6 @@ msgstr "{minutes}分"
 
 msgid "{minutes}m {rest}s"
 msgstr "{minutes}分{rest}秒"
-
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "月払いで1ユーザーあたり月額 {monthlyPrice}、または年払いで {yearlyPrice}。モバイル、オートメーション、優先サポート。"
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "1ユーザーあたり月額 {monthlyPrice}。モバイル、オートメーション、優先サポート。"
 
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "自分のオートメーションのうち{myFailedCount}件が前回の実行に失敗しました"
@@ -1459,8 +1462,14 @@ msgstr "残り {remaining} トークン"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {#件のファイルの変更を取り消しました。} other {#件のファイルの変更を取り消しました。}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, other {# 人中 {seatsUsed} 人のメンバー}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {# シート分に含まれる}}"
+
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {保留中の招待 #件} other {保留中の招待 #件}}"
 
 msgid "{seconds}s"
 msgstr "{seconds}秒"
@@ -1764,9 +1773,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Union Square Ventures がリードしたシードラウンドで 1,150 万ドル"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1件のCookie · このサイトを削除"
@@ -2764,9 +2770,6 @@ msgstr "開いているターミナルセッションはすべて終了し、実
 
 msgid "All pages"
 msgstr "すべてのページ"
-
-msgid "All plans"
-msgstr "すべてのプラン"
 
 msgid "All plugins"
 msgstr "すべてのプラグイン"
@@ -6166,6 +6169,9 @@ msgstr "環境を読み込めませんでした。"
 msgid "Could not load image"
 msgstr "画像を読み込めませんでした"
 
+msgid "Could not load members."
+msgstr "メンバーを読み込めませんでした。"
+
 msgid "Could not load plans."
 msgstr "プランを読み込めませんでした。"
 
@@ -7991,12 +7997,6 @@ msgstr "完了 — プリセットバーで使っていた枠線付きチップ�
 msgid "Done (isShimmering=false)"
 msgstr "完了(isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Freeにダウングレード"
-
-msgid "Downgrading..."
-msgstr "ダウングレード中..."
-
 msgid "Download"
 msgstr "ダウンロード"
 
@@ -8562,8 +8562,8 @@ msgstr "すべての目標が次の段に向けて力を発揮しています。
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "#{prNumber} までのすべてのオープンなプルリクエストが、順番に {base} のマージキューに入ります。順番が来てチェックが通ると GitHub がマージします。"
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "すべての有料プランに Paradev Mobile、オートメーション、優先サポートが含まれます。クラウドワークスペース付きのプランでは、チームで共有する GB 時間のプールが付きます。"
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "すべての有料プランに Paradev Mobile とオートメーションが含まれます。クラウドワークスペース付きのプランでは、チームで共有する GB 時間のプールが付きます。"
 
 msgid "Every publish is a version"
 msgstr "公開するたびにバージョンが残る"
@@ -10001,9 +10001,6 @@ msgstr "GitHub の接続を解除しました"
 msgid "GitHub installation not found"
 msgstr "GitHubのインストールが見つかりません"
 
-msgid "GitHub integration"
-msgstr "GitHub連携"
-
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub がまだマージしています。完了すると更新されます。"
 
@@ -10837,6 +10834,9 @@ msgstr "プランに含まれる分"
 
 msgid "Includes the Paradev-specific box variant"
 msgstr "Paradev独自のboxバリアントを含みます"
+
+msgid "including thread replies"
+msgstr "スレッドの返信を含む"
 
 msgid "Incognito Operator"
 msgstr "覆面オペレーター"
@@ -14423,6 +14423,9 @@ msgstr "現在オンライン"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "新しいユーザーを招待できるのは{organizationName}の管理者のみです"
 
+msgid "Only an organization owner can change the plan."
+msgstr "プランを変更できるのは組織のオーナーのみです。"
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "プランを変更できるのは組織のオーナーのみです。オーナーにアップグレードを依頼してください。"
 
@@ -17015,9 +17018,6 @@ msgstr "秘匿のリベット工"
 msgid "Redirecting to desktop app..."
 msgstr "デスクトップアプリにリダイレクト中..."
 
-msgid "Redirecting..."
-msgstr "リダイレクト中..."
-
 msgid "Redo"
 msgstr "やり直す"
 
@@ -17540,9 +17540,6 @@ msgstr "リポジトリのURLまたはパス"
 
 msgid "Request"
 msgstr "依頼"
-
-msgid "Request a trial"
-msgstr "トライアルを申し込む"
 
 msgid "Request Body"
 msgstr "リクエストボディ"
@@ -20286,7 +20283,7 @@ msgstr "ワークスペースを開始中"
 msgid "Starting…"
 msgstr "起動中…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
+#. placeholder {0}: nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))
 msgid "Starts {0}"
 msgstr "{0}開始"
 
@@ -21865,6 +21862,9 @@ msgstr "このパスはディレクトリです"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "保存された環境は、アクセスできるすべてのユーザーから完全に削除されます。この環境からすでに実行中のワークスペースは引き続き利用できます。"
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "このプランのメンバー上限は {limit} 人ですが、組織には {members} 人のメンバーがいます。メンバーを削除するか、Team を選択してください。"
+
 msgid "This port is still in use"
 msgstr "このポートはまだ使用中です"
 
@@ -22030,6 +22030,9 @@ msgstr "ステージ済みの変更をすべてステージ解除して元に戻
 
 msgid "This workspace"
 msgstr "このワークスペース"
+
+msgid "This workspace cannot become an environment yet"
+msgstr "このワークスペースはまだ環境にできません"
 
 msgid "This workspace has no project to branch from"
 msgstr "このワークスペースには分岐元のプロジェクトがありません"
@@ -22279,6 +22282,9 @@ msgstr "上位のモデル"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "最上位ティア。クリアすべきものはもうありません。"
+
+msgid "top-level only"
+msgstr "トップレベルのみ"
 
 msgid "Top-up amount"
 msgstr "チャージ量"
@@ -22678,6 +22684,9 @@ msgstr "不明なワークスペース"
 msgid "Unlimited"
 msgstr "無制限"
 
+msgid "Unlimited members"
+msgstr "メンバー数無制限"
+
 msgid "Unlink project"
 msgstr "プロジェクトのリンクを解除"
 
@@ -22770,6 +22779,10 @@ msgstr "次の実行"
 
 msgid "Up Next"
 msgstr "次に着手"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "最大 {count} 人"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "保存できるビューは {MAX_SAVED_VIEWS} 個まで"
@@ -22924,9 +22937,6 @@ msgstr "アップグレード"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "依存関係を更新して壊れた箇所を直す…"
-
-msgid "Upgrade to {planName}"
-msgstr "{planName} にアップグレード"
 
 msgid "Upgrade to Pro"
 msgstr "Pro にアップグレード"
@@ -24107,9 +24117,6 @@ msgstr "この操作を行う権限がありません。"
 msgid "You are offline"
 msgstr "オフラインです"
 
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "現在<0>{currentPlanLabel}プラン</0>をご利用中です。プランについてご質問やサポートが必要な場合は、<1>お問い合わせ<2/></1>ください。"
-
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "{email} としてサインインしています。このアカウントは、このリンクの組織のメンバーではありません。"
 
@@ -24355,6 +24362,9 @@ msgstr "{plugin} は組織によってインストールされているため、
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "このプラグインは組織によってインストールされています。無効にはできますが、削除はできません。"
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "組織はメンバー上限が {limit} 人のプランに切り替わる予定です。さらに追加するには現在のプランを継続してください。"
+
 msgid "Your organization reached its environment limit."
 msgstr "組織が環境の上限に達しました。"
 
@@ -24369,6 +24379,9 @@ msgstr "このブラウザの Paradev セッションは期限切れです。も
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "このブラウザの Paradev セッションは期限切れです。続行するにはもう一度サインインしてください。"
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "現在のプランでは {limit} 人までメンバーを追加できます。さらに追加するには Team にアップグレードしてください。"
 
 msgid "Your plan does not include cloud environments."
 msgstr "ご利用のプランにはクラウド環境が含まれていません。"

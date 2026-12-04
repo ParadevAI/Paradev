@@ -604,10 +604,6 @@ msgstr "{0} trên tài khoản riêng, {1} trên khóa công ty, {2} do Paradev 
 msgid "{0} options"
 msgstr "Tùy chọn {0}"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "{0} cho mỗi GB-giờ"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} dự án"
@@ -1013,6 +1009,9 @@ msgstr "{count, plural, one {Tiếp tục # cuộc trò chuyện?} other {Tiếp
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Cuộc trò chuyện này chưa xong khi Paradev đóng} other {Các cuộc trò chuyện này chưa xong khi Paradev đóng}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, other {Tối đa # thành viên}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {Đã dùng # nguồn} other {Đã dùng # nguồn}}"
 
@@ -1197,6 +1196,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, other {Gói tiếp theo của bạn cho phép # thành viên.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, other {Gói của bạn cho phép # thành viên.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# dòng}}"
 
@@ -1217,6 +1222,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Tối đa # host cùng lúc}}"
 
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
+
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Đang sao chép cuộc trò chuyện (# tin nhắn)} other {Đang sao chép cuộc trò chuyện (# tin nhắn)}}"
 
@@ -1232,12 +1241,6 @@ msgstr "{minutes} phút"
 
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} phút {rest} giây"
-
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "{monthlyPrice} mỗi người dùng/tháng khi thanh toán theo tháng, hoặc {yearlyPrice} khi thanh toán theo năm. Di động, tự động hóa, hỗ trợ ưu tiên."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "{monthlyPrice} mỗi người dùng/tháng. Di động, tự động hóa, hỗ trợ ưu tiên."
 
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} tự động hóa của bạn thất bại ở lần chạy gần nhất"
@@ -1459,8 +1462,14 @@ msgstr "Còn {remaining} token"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Đã hoàn tác thay đổi ở # tệp.} other {Đã hoàn tác thay đổi ở # tệp.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, other {{seatsUsed}/# thành viên}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {Gồm trong # chỗ}}"
+
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# lời mời đang chờ} other {# lời mời đang chờ}}"
 
 msgid "{seconds}s"
 msgstr "{seconds} giây"
@@ -1764,9 +1773,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Vòng hạt giống 11,5 triệu USD do Union Square Ventures dẫn dắt"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 cookie · quên trang này"
@@ -2764,9 +2770,6 @@ msgstr "Mọi phiên terminal đang mở sẽ bị kết thúc và các host-ser
 
 msgid "All pages"
 msgstr "Tất cả các trang"
-
-msgid "All plans"
-msgstr "Tất cả các gói"
 
 msgid "All plugins"
 msgstr "Tất cả plugin"
@@ -6166,6 +6169,9 @@ msgstr "Không thể tải environments."
 msgid "Could not load image"
 msgstr "Không thể tải ảnh"
 
+msgid "Could not load members."
+msgstr "Không thể tải danh sách thành viên."
+
 msgid "Could not load plans."
 msgstr "Không thể tải các gói."
 
@@ -7991,12 +7997,6 @@ msgstr "Xong — kiểu chip có viền mà thanh preset dùng giờ là mặc �
 msgid "Done (isShimmering=false)"
 msgstr "Xong (isShimmering=false)"
 
-msgid "Downgrade to Free"
-msgstr "Chuyển xuống Free"
-
-msgid "Downgrading..."
-msgstr "Đang chuyển xuống..."
-
 msgid "Download"
 msgstr "Tải xuống"
 
@@ -8562,8 +8562,8 @@ msgstr "Mọi mục tiêu đều đang đóng góp cho bậc kế tiếp. Đo tr
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "Mọi pull request đang mở đến #{prNumber} sẽ lần lượt vào hàng đợi merge của {base}. GitHub sẽ merge chúng khi đến lượt và các kiểm tra đều qua."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Mọi gói trả phí đều có Paradev Mobile, tự động hóa và hỗ trợ ưu tiên. Các gói có không gian làm việc đám mây cho nhóm bạn một quỹ GB-giờ dùng chung."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "Mọi gói trả phí đều có Paradev Mobile và tự động hóa. Các gói có không gian làm việc đám mây cho nhóm bạn một quỹ GB-giờ dùng chung."
 
 msgid "Every publish is a version"
 msgstr "Mỗi lần xuất bản là một phiên bản"
@@ -10001,9 +10001,6 @@ msgstr "Đã ngắt kết nối GitHub"
 msgid "GitHub installation not found"
 msgstr "Không tìm thấy bản cài đặt GitHub"
 
-msgid "GitHub integration"
-msgstr "Tích hợp GitHub"
-
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub vẫn đang merge. Mục này sẽ cập nhật khi xong."
 
@@ -10837,6 +10834,9 @@ msgstr "Đã gồm trong gói"
 
 msgid "Includes the Paradev-specific box variant"
 msgstr "Bao gồm biến thể box riêng của Paradev"
+
+msgid "including thread replies"
+msgstr "bao gồm trả lời trong chuỗi"
 
 msgid "Incognito Operator"
 msgstr "Vận hành viên ẩn danh"
@@ -14423,6 +14423,9 @@ msgstr "Đang trực tuyến"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Chỉ quản trị viên của {organizationName} mới có thể mời người mới"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Chỉ chủ sở hữu tổ chức mới đổi được gói."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Chỉ chủ sở hữu tổ chức mới đổi được gói. Hãy nhờ chủ sở hữu nâng cấp."
 
@@ -17015,9 +17018,6 @@ msgstr "Thợ tán đinh giấu tên"
 msgid "Redirecting to desktop app..."
 msgstr "Đang chuyển hướng tới ứng dụng máy tính..."
 
-msgid "Redirecting..."
-msgstr "Đang chuyển hướng..."
-
 msgid "Redo"
 msgstr "Làm lại"
 
@@ -17540,9 +17540,6 @@ msgstr "URL hoặc đường dẫn repository"
 
 msgid "Request"
 msgstr "Yêu cầu"
-
-msgid "Request a trial"
-msgstr "Yêu cầu dùng thử"
 
 msgid "Request Body"
 msgstr "Thân yêu cầu"
@@ -20286,7 +20283,7 @@ msgstr "Đang khởi động workspace"
 msgid "Starting…"
 msgstr "Đang khởi động…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
+#. placeholder {0}: nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))
 msgid "Starts {0}"
 msgstr "Bắt đầu {0}"
 
@@ -21865,6 +21862,9 @@ msgstr "Đường dẫn này là một thư mục"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "Thao tác này xóa vĩnh viễn môi trường đã lưu đối với mọi người có quyền truy cập. Các workspace đang chạy từ môi trường này vẫn dùng được."
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Gói này cho phép tối đa {limit} thành viên và tổ chức của bạn có {members} thành viên. Xóa bớt thành viên hoặc chọn Team."
+
 msgid "This port is still in use"
 msgstr "Cổng này vẫn đang được dùng"
 
@@ -22030,6 +22030,9 @@ msgstr "Thao tác này sẽ bỏ stage và hoàn nguyên toàn bộ thay đổi 
 
 msgid "This workspace"
 msgstr "Workspace này"
+
+msgid "This workspace cannot become an environment yet"
+msgstr "Workspace này chưa thể trở thành environment"
 
 msgid "This workspace has no project to branch from"
 msgstr "Workspace này không có dự án để tạo nhánh"
@@ -22279,6 +22282,9 @@ msgstr "Mô hình hàng đầu"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "Hạng cao nhất. Không còn gì để vượt qua."
+
+msgid "top-level only"
+msgstr "chỉ cấp cao nhất"
 
 msgid "Top-up amount"
 msgstr "Số lượng nạp"
@@ -22678,6 +22684,9 @@ msgstr "Workspace không xác định"
 msgid "Unlimited"
 msgstr "Không giới hạn"
 
+msgid "Unlimited members"
+msgstr "Không giới hạn thành viên"
+
 msgid "Unlink project"
 msgstr "Hủy liên kết dự án"
 
@@ -22770,6 +22779,10 @@ msgstr "Sắp tới"
 
 msgid "Up Next"
 msgstr "Sắp tới"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "Tối đa {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "Tối đa {MAX_SAVED_VIEWS} chế độ xem đã lưu"
@@ -22924,9 +22937,6 @@ msgstr "Nâng cấp"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Nâng cấp một dependency và sửa những gì hỏng…"
-
-msgid "Upgrade to {planName}"
-msgstr "Nâng cấp lên {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Nâng cấp lên Pro"
@@ -24107,9 +24117,6 @@ msgstr "Bạn không được phép thực hiện thao tác này."
 msgid "You are offline"
 msgstr "Bạn đang ngoại tuyến"
 
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "Bạn đang dùng <0>gói {currentPlanLabel}</0>. Nếu có thắc mắc hoặc cần hỗ trợ thêm về gói của mình, hãy <1>liên hệ với chúng tôi<2/></1>."
-
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Bạn đang đăng nhập với {email}. Tài khoản này không phải là thành viên của tổ chức mà liên kết này thuộc về."
 
@@ -24355,6 +24362,9 @@ msgstr "Tổ chức của bạn cài {plugin} cho bạn nên không thể gỡ c
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Tổ chức của bạn cài plugin này cho bạn. Bạn có thể tắt nhưng không thể gỡ nó."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Tổ chức của bạn đang chuyển sang gói cho phép tối đa {limit} thành viên. Giữ gói hiện tại để thêm nữa."
+
 msgid "Your organization reached its environment limit."
 msgstr "Tổ chức của bạn đã đạt giới hạn môi trường."
 
@@ -24369,6 +24379,9 @@ msgstr "Phiên Paradev của bạn trong trình duyệt này đã hết hạn. H
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Phiên Paradev của bạn trong trình duyệt này đã hết hạn. Hãy đăng nhập lại để tiếp tục."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Gói của bạn cho phép tối đa {limit} thành viên. Nâng cấp lên Team để thêm nữa."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Gói của bạn không bao gồm môi trường đám mây."

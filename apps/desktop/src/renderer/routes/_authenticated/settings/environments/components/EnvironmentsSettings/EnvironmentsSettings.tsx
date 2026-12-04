@@ -14,6 +14,7 @@ import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId"
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { ArchiveEnvironmentDialog } from "renderer/routes/_authenticated/components/ArchiveEnvironmentDialog";
 import { CreateEnvironmentFlow } from "renderer/routes/_authenticated/components/CreateEnvironmentFlow";
+import { useSetSettingsSearchQuery } from "renderer/stores/settings-state";
 import {
 	isItemVisible,
 	SETTING_ITEM_ID,
@@ -31,6 +32,7 @@ export function EnvironmentsSettings({
 	const organizationId = useActiveOrganizationId();
 	const utils = cloudTrpc.useUtils();
 	const navigate = useNavigate();
+	const setSearchQuery = useSetSettingsSearchQuery();
 	const [isCreating, setIsCreating] = useState(false);
 	const [archiving, setArchiving] = useState<{
 		id: string;
@@ -91,7 +93,8 @@ export function EnvironmentsSettings({
 						<span className="text-xs text-muted-foreground">
 							<Trans>Your plan does not include cloud environments.</Trans>{" "}
 							<Link
-								to="/settings/billing/plans"
+								to="/settings/billing"
+								onClick={() => setSearchQuery("")}
 								className="font-medium text-foreground underline underline-offset-4"
 							>
 								<Trans>Upgrade</Trans>

@@ -1,5 +1,5 @@
 {
-  "id": "c89d2080-af92-46b2-a935-9d043f1cb2f7",
+  "id": "7a935e01-a401-42d8-a48f-48d9bea75bbf",
   "prevId": "4139ccd9-0457-4fad-855b-eb6c596cc41d",
   "version": "7",
   "dialect": "postgresql",
@@ -11812,6 +11812,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "template_drive": {
+          "name": "template_drive",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "template_deleted_at": {
+          "name": "template_deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "image_digest": {
           "name": "image_digest",
           "type": "text",
@@ -17953,13 +17965,6 @@
         },
         "experimental_chat": {
           "name": "experimental_chat",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "cloud_onboarded": {
-          "name": "cloud_onboarded",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,

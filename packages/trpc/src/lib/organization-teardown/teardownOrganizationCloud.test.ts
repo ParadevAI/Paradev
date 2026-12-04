@@ -203,13 +203,20 @@ describe("teardownOrganizationCloud", () => {
 });
 
 describe("environmentBoxes", () => {
-	test("lists the fork golden, undeleted build goldens once, and both boxes a running build may hold", () => {
+	test("lists the fork golden once and every box each build may hold, its template box too", () => {
 		expect(
 			environmentBoxes({ sourceKind: "fork", sourceRef: "envb-aaa" }, [
-				{ id: "aaa", status: "succeeded", goldenRef: "envb-aaa" },
-				{ id: "bbb", status: "running", goldenRef: null },
+				{ id: "aaa", goldenRef: "envb-aaa" },
+				{ id: "bbb", goldenRef: null },
 			]),
-		).toEqual(["envb-aaa", "envb-bbb", "envb-bbb-fresh"]);
+		).toEqual([
+			"envb-aaa",
+			"envb-aaa-fresh",
+			"envb-aaa-tpl",
+			"envb-bbb",
+			"envb-bbb-fresh",
+			"envb-bbb-tpl",
+		]);
 	});
 
 	test("never lists a shared image source", () => {

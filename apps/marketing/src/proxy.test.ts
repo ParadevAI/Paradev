@@ -32,10 +32,21 @@ describe("proxy", () => {
 
 	test("routes only the landing URLs, in every locale, without taking the land handle", async () => {
 		for (const slug of [
+			"vibe-kanban-alternative",
+			"claude-squad-alternative",
+			"conductor-alternative",
 			"claude-code-parallel-sessions",
 			"claude-code-worktrees",
 			"codex-cli-worktrees",
 			"black-friday",
+			"claude-code-gui",
+			"codex-gui",
+			"opencode-desktop",
+			"claude-code-linux",
+			"codex-linux",
+			"claude-code-mobile",
+			"codex-mobile",
+			"open-source-coding-agents",
 		]) {
 			const path = `/land/${slug}`;
 			const query = "?utm_source=test&utm_campaign=landing&gclid=a%2Bb";

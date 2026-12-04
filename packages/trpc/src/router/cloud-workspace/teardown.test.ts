@@ -4,13 +4,19 @@ import { cloudWorkspaces, environmentBuilds } from "@superset/db/schema";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import * as sandbox from "../../lib/sandbox";
-import { anyOf, teardownBox } from "./teardown";
+import { anyOf, namedDrives, teardownBox } from "./teardown";
 
 let calls: string[] = [];
 let production = true;
 let named: string[] = [];
 /** Goldens environment_builds keeps, by whether their environment is archived. */
 let kept: Array<{ name: string; environmentArchived: boolean }> = [];
+let templates: Array<{
+	name: string;
+	failed?: boolean;
+	deleted?: boolean;
+	environmentArchived?: boolean;
+}> = [];
 const render = (where: Parameters<PgDialect["sqlToQuery"]>[0]) =>
 	new PgDialect().sqlToQuery(where).sql;
 
@@ -22,6 +28,22 @@ stub(db, {
 						innerJoin: () => ({
 							where: async (where: Parameters<PgDialect["sqlToQuery"]>[0]) => {
 								const sql = render(where);
+								if (sql.includes('"template_drive"')) {
+									return templates
+										.filter(
+											(row) =>
+												!(row.failed && sql.includes('"status" <> $')) &&
+												!(
+													row.deleted &&
+													sql.includes('"template_deleted_at" is null')
+												) &&
+												!(
+													row.environmentArchived &&
+													sql.includes('"archived_at" is null')
+												),
+										)
+										.map(({ name }) => ({ name }));
+								}
 								const live =
 									sql.includes('"golden_deleted_at" is null') &&
 									sql.includes('"archived_at" is null');
@@ -57,6 +79,19 @@ beforeEach(() => {
 	calls = [];
 	named = [];
 	kept = [];
+	templates = [];
+});
+
+test("namedDrives: a template drive is named only by a build that did not fail, is not deleted, in a live environment", async () => {
+	templates = [
+		{ name: "tpl-live" },
+		{ name: "tpl-failed", failed: true },
+		{ name: "tpl-deleted", deleted: true },
+		{ name: "tpl-archived", environmentArchived: true },
+	];
+	expect(await namedDrives(templates.map((row) => row.name))).toEqual(
+		new Set(["tpl-live"]),
+	);
 });
 
 describe("teardownBox", () => {

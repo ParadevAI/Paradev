@@ -604,10 +604,6 @@ msgstr "自有帳戶 {0}，公司金鑰 {1}，Paradev 支付 {2}"
 msgid "{0} options"
 msgstr "{0}選項"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "每 GB 小時 {0}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0}個專案"
@@ -1013,6 +1009,9 @@ msgstr "{count, plural, one {要繼續 # 個聊天嗎？} other {要繼續 # 個
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Paradev 關閉時這個聊天還沒完成} other {Paradev 關閉時這些聊天還沒完成}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, other {最多 # 位成員}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {使用了#個來源} other {使用了#個來源}}"
 
@@ -1197,6 +1196,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}：{statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, other {你的下一個方案最多允許 # 位成員。}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, other {你的方案最多允許 # 位成員。}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# 行}}"
 
@@ -1217,6 +1222,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {一次最多 # 台主機}}"
 
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
+
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {正在複製對話（# 則訊息）} other {正在複製對話（# 則訊息）}}"
 
@@ -1232,12 +1241,6 @@ msgstr "{minutes}分"
 
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} 分 {rest} 秒"
-
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "按月計費每位使用者每月 {monthlyPrice}，或按年計費 {yearlyPrice}。行動裝置、自動化、優先支援。"
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "每位使用者每月 {monthlyPrice}。行動裝置、自動化、優先支援。"
 
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "你有{myFailedCount}個自動化上次執行失敗"
@@ -1459,8 +1462,14 @@ msgstr "剩餘 {remaining} 個 token"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤銷 # 個檔案的更改。} other {已撤銷 # 個檔案的更改。}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, other {已有 {seatsUsed}/# 位成員}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {# 個席位包含}}"
+
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {#個待處理邀請} other {#個待處理邀請}}"
 
 msgid "{seconds}s"
 msgstr "{seconds} 秒"
@@ -1764,9 +1773,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "由 Union Square Ventures 領投的 1,150 萬美元種子輪"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1個cookie · 忘記此站點"
@@ -2764,9 +2770,6 @@ msgstr "所有開啟的終端會話都會被結束，正在執行的主機服務
 
 msgid "All pages"
 msgstr "所有頁面"
-
-msgid "All plans"
-msgstr "全部方案"
 
 msgid "All plugins"
 msgstr "所有外掛"
@@ -6166,6 +6169,9 @@ msgstr "無法載入環境。"
 msgid "Could not load image"
 msgstr "無法載入圖片"
 
+msgid "Could not load members."
+msgstr "無法載入成員。"
+
 msgid "Could not load plans."
 msgstr "無法載入方案。"
 
@@ -7991,12 +7997,6 @@ msgstr "完成——預設欄使用的帶邊框chip樣式現在是所有tooltip�
 msgid "Done (isShimmering=false)"
 msgstr "完成（isShimmering=false）"
 
-msgid "Downgrade to Free"
-msgstr "降級為免費版"
-
-msgid "Downgrading..."
-msgstr "正在降級..."
-
 msgid "Download"
 msgstr "下載"
 
@@ -8562,8 +8562,8 @@ msgstr "所有目標都在為下一階發力。以最近 30 天計算。"
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "直到 #{prNumber} 的所有開啟中的拉取請求會依序加入 {base} 的合併佇列。輪到它們且檢查通過時，GitHub 會合併它們。"
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "每個付費方案都包含 Paradev Mobile、自動化和優先支援。附雲端工作區的方案會為團隊提供一個共用的 GB 小時額度池。"
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "每個付費方案都包含 Paradev Mobile 和自動化。附雲端工作區的方案會為團隊提供一個共用的 GB 小時額度池。"
 
 msgid "Every publish is a version"
 msgstr "每次發佈都是一個版本"
@@ -10001,9 +10001,6 @@ msgstr "已中斷 GitHub 連結"
 msgid "GitHub installation not found"
 msgstr "未找到GitHub安裝"
 
-msgid "GitHub integration"
-msgstr "GitHub整合"
-
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub 仍在合併。完成後此處會更新。"
 
@@ -10837,6 +10834,9 @@ msgstr "方案包含"
 
 msgid "Includes the Paradev-specific box variant"
 msgstr "包含Paradev特有的box變體"
+
+msgid "including thread replies"
+msgstr "包括討論串回覆"
 
 msgid "Incognito Operator"
 msgstr "隱身操作員"
@@ -14423,6 +14423,9 @@ msgstr "目前線上"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "只有 {organizationName} 的管理員可以邀請新成員"
 
+msgid "Only an organization owner can change the plan."
+msgstr "只有組織擁有者才能變更方案。"
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "只有組織擁有者才能變更方案，請聯絡擁有者升級。"
 
@@ -17015,9 +17018,6 @@ msgstr "保密鉚接工"
 msgid "Redirecting to desktop app..."
 msgstr "正在跳轉到桌面應用程式..."
 
-msgid "Redirecting..."
-msgstr "正在跳轉..."
-
 msgid "Redo"
 msgstr "重做"
 
@@ -17540,9 +17540,6 @@ msgstr "儲存庫URL或路徑"
 
 msgid "Request"
 msgstr "要求"
-
-msgid "Request a trial"
-msgstr "申請試用"
 
 msgid "Request Body"
 msgstr "請求體"
@@ -20286,7 +20283,7 @@ msgstr "正在啟動工作區"
 msgid "Starting…"
 msgstr "正在啟動…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
+#. placeholder {0}: nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))
 msgid "Starts {0}"
 msgstr "{0}開始"
 
@@ -21865,6 +21862,9 @@ msgstr "該路徑是一個目錄"
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "這會為所有有權存取的人永久移除已儲存的環境。已從此環境執行的工作區仍可使用。"
 
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "此方案最多允許 {limit} 位成員，而你的組織有 {members} 位成員。請移除成員或選擇 Team。"
+
 msgid "This port is still in use"
 msgstr "此埠仍在使用中"
 
@@ -22030,6 +22030,9 @@ msgstr "這將取消暫存並還原所有已暫存的更改。已暫存的新檔
 
 msgid "This workspace"
 msgstr "此工作區"
+
+msgid "This workspace cannot become an environment yet"
+msgstr "此工作區暫時無法成為環境"
 
 msgid "This workspace has no project to branch from"
 msgstr "此工作區沒有可供分叉的專案"
@@ -22279,6 +22282,9 @@ msgstr "模型排行"
 
 msgid "Top tier. Nothing left to clear."
 msgstr "最高等級。沒有更多可以達成的了。"
+
+msgid "top-level only"
+msgstr "僅頂層訊息"
 
 msgid "Top-up amount"
 msgstr "加值數量"
@@ -22678,6 +22684,9 @@ msgstr "未知工作區"
 msgid "Unlimited"
 msgstr "無限"
 
+msgid "Unlimited members"
+msgstr "成員數量不限"
+
 msgid "Unlink project"
 msgstr "取消關聯專案"
 
@@ -22770,6 +22779,10 @@ msgstr "即將執行"
 
 msgid "Up Next"
 msgstr "即將開始"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "最多 {count} 位"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "最多儲存 {MAX_SAVED_VIEWS} 個檢視"
@@ -22924,9 +22937,6 @@ msgstr "升級"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "升級一個相依性，並修好被它弄壞的地方…"
-
-msgid "Upgrade to {planName}"
-msgstr "升級至 {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "升級至 Pro"
@@ -24107,9 +24117,6 @@ msgstr "你沒有執行此操作的權限。"
 msgid "You are offline"
 msgstr "你已離線"
 
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "你目前使用的是<0>{currentPlanLabel}方案</0>。如有任何疑問，或希望就方案獲得進一步支援，請<1>聯絡我們<2/></1>。"
-
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "你目前以 {email} 登入。此帳號不是此連結所屬組織的成員。"
 
@@ -24355,6 +24362,9 @@ msgstr "你的組織為你安裝了 {plugin}，因此無法解除安裝。你可
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "你的組織為你安裝了此外掛。你可以停用它，但不能移除。"
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "你的組織即將切換到最多允許 {limit} 位成員的方案。保留目前的方案即可新增更多成員。"
+
 msgid "Your organization reached its environment limit."
 msgstr "您的組織已達到環境數量上限。"
 
@@ -24369,6 +24379,9 @@ msgstr "此瀏覽器中的 Paradev 工作階段已過期。請重新登入以繼
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "此瀏覽器中的 Paradev 工作階段已過期。請重新登入以繼續。"
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "你的方案最多允許 {limit} 位成員。升級到 Team 以新增更多成員。"
 
 msgid "Your plan does not include cloud environments."
 msgstr "你的方案不包含雲端環境。"

@@ -1,11 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import { userError } from "../../i18n-error";
 import * as featureFlags from "../../lib/feature-flags";
 import * as realtime from "../../lib/realtime";
 import * as sandbox from "../../lib/sandbox";
+import * as environmentBuild from "../../lib/sandbox/environment-build";
 import * as failedMoves from "../chat-move/utils/failChatMovesTo";
 import * as chatMoves from "../chat-move/utils/queueChatMove";
 import * as meter from "./meter";
@@ -16,6 +19,10 @@ const boxCalls: string[] = [];
 const captured: unknown[] = [];
 let claimError: unknown;
 let overlayRoot = false;
+let template: string | null = null;
+const forks: string[] = [];
+let forkError: Error | null = null;
+stub(environmentBuild, { currentTemplate: async () => template });
 const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
 stub(featureFlags, { organizationFlagEnabled: async () => overlayRoot });
 stub(db.query.cloudWorkspaces, {
@@ -40,6 +47,10 @@ stub(sandbox, {
 		boxCalls.push(`stop:${name}`);
 		return { sessionId: null };
 	},
+	forkWorkspaceDrive: async (from: string, name: string) => {
+		if (forkError) throw forkError;
+		forks.push(`${from}->${name}`);
+	},
 });
 stub(realtime, { nudge: () => {} });
 const failedInto: unknown[] = [];
@@ -57,14 +68,21 @@ stub(Sentry, {
 });
 
 /** The row update a failure makes; `moved` says whether the row was still in a `from` status. */
-function rowUpdate(moved: boolean, sets: unknown[] = []) {
+function rowUpdate(
+	moved: boolean,
+	sets: unknown[] = [],
+	wheres: unknown[][] = [],
+) {
 	return {
 		update: () => ({
 			set: (values: unknown) => {
 				sets.push(values);
 				return {
-					where: () => ({
-						returning: async () => (moved ? [{ id: "ws_1" }] : []),
+					where: (where: SQL) => ({
+						returning: async () => {
+							wheres.push(new PgDialect().sqlToQuery(where).params);
+							return moved ? [{ id: "ws_1" }] : [];
+						},
 					}),
 				};
 			},
@@ -76,17 +94,41 @@ describe("a provision under the sandbox-overlay-root flag", () => {
 	const sets: unknown[] = [];
 	stub(db, rowUpdate(true, sets));
 
-	test("with the flag on, the drive's name is on the row before the claim; with it off, there is no drive", async () => {
+	test("with the flag on and a current template, the drive's name is on the row and the template forked before the claim; with no template or the flag off, there is no drive", async () => {
 		claimError = new Error("stop after the claim");
 		overlayRoot = true;
+		template = "tpl-1";
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		expect(sets[0]).toEqual({ workspaceDrive: "drive-ws-box" });
+		expect(forks).toEqual(["tpl-1->drive-ws-box"]);
 		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
-		sets.length = 0;
+		for (const [flag, current] of [
+			[true, null],
+			[false, "tpl-1"],
+		] as const) {
+			sets.length = 0;
+			overlayRoot = flag;
+			template = current;
+			await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+			expect(sets).not.toContainEqual({ workspaceDrive: "drive-ws-box" });
+			expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
+		}
 		overlayRoot = false;
-		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-		expect(sets).not.toContainEqual({ workspaceDrive: "drive-ws-box" });
-		expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
+		template = null;
+	});
+
+	test("a fork that fails fails the row and builds no claim, so no box mounts a drive that is not a fork", async () => {
+		overlayRoot = true;
+		template = "tpl-1";
+		forkError = new Error("no template to fork drive-ws-box from");
+		const claims = claimedRows.length;
+		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
+			"failed",
+		);
+		expect(claimedRows).toHaveLength(claims);
+		forkError = null;
+		overlayRoot = false;
+		template = null;
 	});
 });
 
@@ -162,7 +204,20 @@ describe("a failed provision records why", () => {
 });
 
 describe("a provision whose row another write already moved", () => {
-	stub(db, rowUpdate(false));
+	const wheres: unknown[][] = [];
+	stub(db, rowUpdate(false, [], wheres));
+
+	test("fails the row only while it still names the provision's box, so a wake that moved it keeps its live box", async () => {
+		claimError = new Error("create failed");
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(wheres.at(-1)).toEqual([
+			"ws_1",
+			"provisioning",
+			"awake",
+			"asleep",
+			"ws-box",
+		]);
+	});
 
 	test("writes no workspace.failed and opens no Sentry issue", async () => {
 		logged.length = 0;

@@ -17,7 +17,7 @@ import {
 } from "../repositories";
 import { deleteSandbox } from "../vercel";
 import { environmentBuildWorkflow } from "./build-workflow";
-import { buildBoxName, freshBuildBoxName } from "./environment-build";
+import { buildBoxNames } from "./environment-build";
 import {
 	MANUAL_BUILD_WINDOW_MS,
 	MANUAL_BUILDS_PER_HOUR,
@@ -74,13 +74,10 @@ export async function expireStaleBuilds(environmentId: string): Promise<void> {
 
 export async function deleteStaleBuildBoxes(
 	buildIds: readonly string[],
+	remove: (name: string) => Promise<unknown> = deleteSandbox,
 ): Promise<void> {
-	const names = buildIds.flatMap((id) => [
-		buildBoxName(id),
-		freshBuildBoxName(id),
-	]);
-	for (const name of names) {
-		await deleteSandbox(name).catch((error: unknown) =>
+	for (const name of buildIds.flatMap(buildBoxNames)) {
+		await remove(name).catch((error: unknown) =>
 			console.error(`[environment-build] could not delete box ${name}`, error),
 		);
 	}

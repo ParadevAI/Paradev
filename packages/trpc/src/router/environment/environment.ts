@@ -310,6 +310,13 @@ async function loadPromotable(
 			i18nKey: "serverError.environment.workspaceNotReady",
 		});
 	}
+	if (workspace.workspaceDrive) {
+		throw userError({
+			code: "PRECONDITION_FAILED",
+			message: "This workspace cannot become an environment yet",
+			i18nKey: "serverError.environment.workspaceOnDrive",
+		});
+	}
 	const source = await db.query.environments.findFirst({
 		where: eq(environments.id, workspace.environmentId),
 	});

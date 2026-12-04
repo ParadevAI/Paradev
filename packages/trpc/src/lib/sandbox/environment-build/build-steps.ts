@@ -2,8 +2,10 @@ import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
 import {
 	SANDBOX_PATHS,
 	sandboxCheckoutDir,
+	sandboxTemplateDrive,
 } from "@superset/shared/sandbox/contract";
 import { FatalError } from "workflow";
+import { OVERLAY_ROOT_REGION, overlayRootEnabled } from "../overlay-root";
 import {
 	type BuildBoxSource,
 	type BuildCommandState,
@@ -11,10 +13,15 @@ import {
 	buildBoxSnapshotId,
 	buildBoxSnapshotTaken,
 	createBuildBox,
+	DriveStillAttachedError,
+	deleteDrive,
 	deleteSandbox,
+	enterTemplateLayout,
 	readBuildCommand,
+	sealTemplate,
 	startBuildCommand,
 	stopBuildBox,
+	waitForDriveDetached,
 } from "../vercel";
 import {
 	BOX_READY_MS,
@@ -23,15 +30,18 @@ import {
 	buildBoxNameFor,
 	freshBuildBoxName,
 	prepareBuild,
+	templateBoxName,
 	within,
 } from "./environment-build";
 import { BUILD_LIMIT_MS } from "./limits";
 import { checkoutScript } from "./policy";
 import { pruneGoldens } from "./prune";
 import {
+	claimBuildTemplate,
 	failBuild,
 	loadBuild,
 	markBuildFresh,
+	markTemplateDeleted,
 	recordBuildCommit,
 	succeedBuild,
 } from "./store";
@@ -54,13 +64,24 @@ async function runningBoxName(buildId: string): Promise<string> {
 
 /**
  * The golden the build starts from, which is also what its swap is guarded
- * on; null for a build that already finished.
+ * on; null for a build that already finished. Under the overlay flag the
+ * build also writes a template drive, decided here once.
  */
 export async function beginBuild(buildId: string): Promise<string | null> {
 	"use step";
 	const loaded = await loadBuild(buildId);
 	if (!loaded || loaded.build.status !== "running") return null;
-	return loaded.environment.sourceRef;
+	const { build, environment } = loaded;
+	if (
+		environment.region === OVERLAY_ROOT_REGION &&
+		(await overlayRootEnabled(build.organizationId))
+	) {
+		await claimBuildTemplate(
+			buildId,
+			sandboxTemplateDrive(environment.id, buildId, environment.region),
+		);
+	}
+	return environment.sourceRef;
 }
 
 /**
@@ -96,6 +117,28 @@ export async function createBox(
 	return (await buildBoxRootDiskAgents(name)) ? "root-disk-agents" : "ready";
 }
 
+export async function createTemplateBox(
+	buildId: string,
+): Promise<string | null> {
+	"use step";
+	const { build, environment } = await runningBuild(buildId);
+	if (!build.templateDrive) return null;
+	const inputs = await prepareBuild(build);
+	await within(
+		createBuildBox({
+			name: templateBoxName(build.id),
+			source: { kind: "image", region: environment.region },
+			networkPolicy: inputs.networkPolicy,
+			organizationId: build.organizationId,
+			sessionTimeoutMs: BUILD_LIMIT_MS,
+			templateDrive: build.templateDrive,
+		}),
+		BOX_READY_MS,
+		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,
+	);
+	return templateBoxName(build.id);
+}
+
 /** Deletes the fork of a build that will start again. */
 export async function deleteFork(buildId: string): Promise<void> {
 	"use step";
@@ -111,6 +154,7 @@ export async function startCommand(
 	buildId: string,
 	key: BuildCommandKey,
 	timeoutSeconds: number,
+	box?: string,
 ): Promise<void> {
 	"use step";
 	const { build } = await runningBuild(buildId);
@@ -124,7 +168,7 @@ export async function startCommand(
 		inputs.checkouts[0]?.path ?? ".",
 	);
 	await startBuildCommand({
-		name: buildBoxNameFor(build),
+		name: box ?? buildBoxNameFor(build),
 		key,
 		script:
 			key === "checkout" || !install
@@ -138,6 +182,7 @@ export async function startCommand(
 			? { cwd: install?.cwd ? `${primaryDir}/${install.cwd}` : primaryDir }
 			: {}),
 		timeoutSeconds,
+		inOverlay: box !== undefined,
 	});
 }
 
@@ -145,13 +190,14 @@ export async function startCommand(
 export async function readCommand(
 	buildId: string,
 	key: BuildCommandKey,
+	box?: string,
 ): Promise<BuildCommandState> {
 	"use step";
 	const state = await readBuildCommand({
-		name: await runningBoxName(buildId),
+		name: box ?? (await runningBoxName(buildId)),
 		key,
 	});
-	if (key === "checkout" && state.exitCode === 0) {
+	if (!box && key === "checkout" && state.exitCode === 0) {
 		const commitSha = state.tail.split("\n").at(-1) ?? "";
 		if (/^[0-9a-f]{40}$/.test(commitSha)) {
 			await recordBuildCommit(buildId, commitSha);
@@ -160,14 +206,39 @@ export async function readCommand(
 	return state;
 }
 
+export async function enterLayout(box: string): Promise<void> {
+	"use step";
+	await enterTemplateLayout(box);
+}
+
+export async function sealBuildTemplate(box: string): Promise<void> {
+	"use step";
+	await sealTemplate(box);
+}
+
+/** A fork of a drive a box still holds is torn. */
+export async function templateDetached(buildId: string): Promise<boolean> {
+	"use step";
+	const { build, environment } = await runningBuild(buildId);
+	try {
+		await waitForDriveDetached(
+			sandboxTemplateDrive(environment.id, build.id, environment.region),
+		);
+		return true;
+	} catch (error) {
+		if (error instanceof DriveStillAttachedError) return false;
+		throw error;
+	}
+}
+
 export async function boxSnapshotId(buildId: string): Promise<string | null> {
 	"use step";
 	return buildBoxSnapshotId(await runningBoxName(buildId));
 }
 
-export async function stopBox(buildId: string): Promise<void> {
+export async function stopBox(buildId: string, box?: string): Promise<void> {
 	"use step";
-	await stopBuildBox(await runningBoxName(buildId));
+	await stopBuildBox(box ?? (await runningBoxName(buildId)));
 }
 
 export async function snapshotTaken(
@@ -185,6 +256,7 @@ export async function snapshotTaken(
 export async function activateBuild(
 	buildId: string,
 	previousSourceRef: string,
+	templateSealed: boolean,
 ): Promise<boolean> {
 	"use step";
 	const loaded = await loadBuild(buildId);
@@ -198,6 +270,7 @@ export async function activateBuild(
 		build: loaded.build,
 		previousSourceRef,
 		goldenRef: name,
+		templateSealed,
 	});
 }
 
@@ -210,6 +283,26 @@ export async function pruneOldGoldens(buildId: string): Promise<void> {
 	"use step";
 	const loaded = await loadBuild(buildId);
 	if (loaded) await pruneGoldens(loaded.environment);
+}
+
+export async function dropTemplate(buildId: string): Promise<void> {
+	"use step";
+	const build = (await loadBuild(buildId))?.build;
+	if (build?.status === "succeeded") return;
+	const templateDrive = build?.templateDrive;
+	if (templateDrive) await markTemplateDeleted(buildId);
+	await deleteSandbox(templateBoxName(buildId), { madeByCaller: true });
+	if (!templateDrive) return;
+	try {
+		await waitForDriveDetached(templateDrive);
+	} catch (error) {
+		if (!(error instanceof DriveStillAttachedError)) throw error;
+		console.error(
+			`[environment-build] ${buildId}: ${error.message}; the cleanup job deletes it`,
+		);
+		return;
+	}
+	await deleteDrive(templateDrive, { madeByCaller: true });
 }
 
 /**

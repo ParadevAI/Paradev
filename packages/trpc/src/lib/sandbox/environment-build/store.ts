@@ -130,6 +130,7 @@ export async function succeedBuild(args: {
 	build: SelectEnvironmentBuild;
 	previousSourceRef: string;
 	goldenRef: string;
+	templateSealed: boolean;
 }): Promise<boolean> {
 	return dbWs.transaction(async (tx) => {
 		const replaced = await currentGolden(tx, args.build.environmentId);
@@ -172,6 +173,7 @@ export async function succeedBuild(args: {
 				status: "succeeded",
 				goldenRef: args.goldenRef,
 				finishedAt: new Date(),
+				templateDeletedAt: args.templateSealed ? undefined : new Date(),
 			})
 			.where(eq(environmentBuilds.id, args.build.id));
 		return true;
@@ -247,11 +249,14 @@ export async function finishedBuilds(
 /** Goldens of succeeded builds not deleted yet, newest first. */
 export async function undeletedGoldens(
 	environmentId: string,
-): Promise<Array<{ id: string; goldenRef: string }>> {
+): Promise<
+	Array<{ id: string; goldenRef: string; templateDrive: string | null }>
+> {
 	const rows = await db
 		.select({
 			id: environmentBuilds.id,
 			goldenRef: environmentBuilds.goldenRef,
+			templateDrive: environmentBuilds.templateDrive,
 		})
 		.from(environmentBuilds)
 		.where(
@@ -263,9 +268,33 @@ export async function undeletedGoldens(
 			),
 		)
 		.orderBy(desc(environmentBuilds.startedAt));
-	return rows.flatMap((row) =>
-		row.goldenRef ? [{ id: row.id, goldenRef: row.goldenRef }] : [],
+	return rows.flatMap(({ goldenRef, ...row }) =>
+		goldenRef ? [{ ...row, goldenRef }] : [],
 	);
+}
+
+export async function currentTemplate(
+	environmentId: string,
+): Promise<string | null> {
+	const [row] = await db
+		.select({ templateDrive: environmentBuilds.templateDrive })
+		.from(environmentBuilds)
+		.innerJoin(
+			environments,
+			and(
+				eq(environments.id, environmentBuilds.environmentId),
+				eq(environments.sourceRef, environmentBuilds.goldenRef),
+			),
+		)
+		.where(
+			and(
+				eq(environmentBuilds.environmentId, environmentId),
+				eq(environmentBuilds.status, "succeeded"),
+				isNull(environmentBuilds.templateDeletedAt),
+			),
+		)
+		.limit(1);
+	return row?.templateDrive ?? null;
 }
 
 export async function markGoldenDeleted(buildId: string): Promise<void> {
@@ -300,4 +329,26 @@ export async function markBuildFresh(buildId: string): Promise<boolean> {
 		)
 		.returning({ id: environmentBuilds.id });
 	return rows.length > 0;
+}
+
+export async function claimBuildTemplate(
+	buildId: string,
+	templateDrive: string,
+): Promise<void> {
+	await db
+		.update(environmentBuilds)
+		.set({ templateDrive })
+		.where(
+			and(
+				eq(environmentBuilds.id, buildId),
+				eq(environmentBuilds.status, "running"),
+			),
+		);
+}
+
+export async function markTemplateDeleted(buildId: string): Promise<void> {
+	await db
+		.update(environmentBuilds)
+		.set({ templateDeletedAt: new Date() })
+		.where(eq(environmentBuilds.id, buildId));
 }

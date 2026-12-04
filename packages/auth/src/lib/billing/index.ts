@@ -9,6 +9,7 @@ export {
 export { ENVIRONMENTS_FEATURE_ID, SEATS_FEATURE_ID } from "./autumn/features";
 export {
 	invalidateOrganizationBilling,
+	memberLimitsFromAutumn,
 	organizationBilling,
 	organizationEnvironmentLimitFromAutumn,
 	organizationGatedMachineSizesFromAutumn,
@@ -19,6 +20,7 @@ export {
 	syncOrganizationSubscription,
 } from "./autumn/projection";
 export { autumnBillingRoutes } from "./autumn/routes";
+export { assertSeatAvailable } from "./autumn/seat-limit";
 export { setAutumnSeats } from "./autumn/seats";
 export { seatItem } from "./autumn/subscription-row";
 export { withAutumnBilling } from "./legacy/stripe-routes-shim";
