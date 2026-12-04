@@ -13,7 +13,7 @@ describe.each(Object.entries(competitorCopy))("%s", (_slug, copy) => {
 	});
 
 	test("points every image at a file in public/", () => {
-		const media = [copy.hero, ...copy.proofPoints.map((point) => point.media)];
+		const media = copy.proofPoints.map((point) => point.media);
 		for (const item of media) {
 			expect(existsSync(join(PUBLIC_DIR, item.src))).toBe(true);
 		}

@@ -53,22 +53,12 @@ export interface CompetitorLandingCopy
 		"lead" | "emphasis" | "title" | "description" | "indexable"
 	> {
 	subheadline: string;
-	hero: LandingMedia;
 	comparison: Comparison;
 	proofPoints: [ProofPoint, ProofPoint, ProofPoint];
 	testimonialIds: [string, string, string];
 	faq: FaqItem[];
 	cta: string;
 }
-
-const SESSION_AND_DIFF: LandingMedia = {
-	src: "/changelog/2026-11-01-right-pane-hero.png",
-	width: 2200,
-	height: 1272,
-	alt: "Paradev with a Claude Code session on the left and the diff it made on the right",
-	focus: "20% 35%",
-	zoom: 1.4,
-};
 
 const WORKSPACES: LandingMedia = {
 	src: "/changelog/2026-08-16-workspaces-hero.png",
@@ -156,7 +146,6 @@ export const competitorCopy = {
 			"Run Claude Code, Codex, Cursor Agent, OpenCode or any CLI agent in parallel Git worktrees on macOS and Linux. Import your Conductor worktrees. Open source (MIT).",
 		subheadline:
 			"Run Claude Code, Codex, Cursor Agent, OpenCode or any CLI agent in parallel Git worktrees, on macOS and Linux. Paradev imports your Conductor worktrees in place.",
-		hero: SESSION_AND_DIFF,
 		comparison: {
 			competitor: "Conductor",
 			sourceHref: "/compare/superset-vs-conductor",
@@ -248,7 +237,6 @@ export const competitorCopy = {
 			"Paradev runs every agent Vibe Kanban supports, each in its own Git worktree. Import your worktrees, review diffs and merge in one app. Open source (MIT).",
 		subheadline:
 			"Run Claude Code, Codex, OpenCode and every agent Vibe Kanban supports, each in its own Git worktree. Import your worktrees and keep going.",
-		hero: WORKSPACES,
 		comparison: {
 			competitor: "Vibe Kanban",
 			sourceHref: "/compare/superset-vs-vibe-kanban",
@@ -347,7 +335,6 @@ export const competitorCopy = {
 			"Run Claude Code, Codex and any CLI agent in parallel Git worktrees. Review diffs and PR checks, and merge, in one desktop app. Open source (MIT).",
 		subheadline:
 			"Run Claude Code, Codex and any CLI agent in parallel, each in its own Git worktree. Review diffs and PR checks, and merge, in the same window.",
-		hero: SESSION_AND_DIFF,
 		comparison: {
 			competitor: "Claude Squad",
 			sourceHref: "/compare/superset-vs-claude-squad",
