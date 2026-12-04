@@ -118,6 +118,7 @@ export function usePresetExecution({
 		},
 	);
 	const sendToTerminal = workspaceTrpc.terminal.send.useMutation();
+	const workspaceClient = workspaceTrpc.useUtils().client;
 
 	const { data: storedPresets = [] } = useLiveQuery(
 		(query) =>
@@ -204,6 +205,28 @@ export function usePresetExecution({
 			const cwd = normalizePresetCwd(preset.cwd);
 			const createTerminal = (command?: string) =>
 				launcher.create({ command, cwd });
+
+			const terminalTarget = activeTabId
+				? {
+						isOpen: () => store.getState().getTab(activeTabId) !== null,
+						close: (terminalId: string) =>
+							workspaceClient.terminal.killSession.mutate({
+								terminalId,
+								workspaceId,
+							}),
+					}
+				: undefined;
+			const showInActiveTab = ([first, ...rest]: [string, ...string[]]) => {
+				const pane = makeTerminalPane(first, title);
+				const otherPanes = rest.map((id) => makeTerminalPane(id, title));
+				if (!activeTabId) {
+					store.getState().addTab({ panes: [pane, ...otherPanes] });
+				} else {
+					for (const candidate of [pane, ...otherPanes]) {
+						store.getState().addPane({ tabId: activeTabId, pane: candidate });
+					}
+				}
+			};
 
 			const plan = getPresetLaunchPlan({
 				mode: preset.executionMode,
@@ -308,13 +331,11 @@ export function usePresetExecution({
 
 					case "active-tab-single": {
 						if (await tryChat?.()) break;
-						const terminalId = await createTerminal(launchCommands[0]);
-						const pane = makeTerminalPane(terminalId, title);
-						if (!activeTabId) {
-							state.addTab({ panes: [pane] });
-							break;
-						}
-						state.addPane({ tabId: activeTabId, pane });
+						await waitForPresetTerminalCreations(
+							[createTerminal(launchCommands[0])],
+							showInActiveTab,
+							terminalTarget,
+						);
 						break;
 					}
 
@@ -323,19 +344,8 @@ export function usePresetExecution({
 							launchCommands.length > 0
 								? launchCommands.map((command) => createTerminal(command))
 								: [createTerminal()],
-							([first, ...rest]) => {
-								const pane = makeTerminalPane(first, title);
-								const otherPanes = rest.map((id) =>
-									makeTerminalPane(id, title),
-								);
-								if (!activeTabId) {
-									state.addTab({ panes: [pane, ...otherPanes] });
-								} else {
-									for (const candidate of [pane, ...otherPanes]) {
-										state.addPane({ tabId: activeTabId, pane: candidate });
-									}
-								}
-							},
+							showInActiveTab,
+							terminalTarget,
 						);
 						break;
 					}
@@ -366,6 +376,7 @@ export function usePresetExecution({
 			workspaceId,
 			workspaceQuery.data?.worktreePath,
 			sendToTerminal,
+			workspaceClient,
 			agents,
 			unfilteredAgents,
 			isAgentPresetEnabled,

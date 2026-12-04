@@ -94,3 +94,28 @@ it("shows created terminals before reporting a partial launch failure", async ()
 	).rejects.toThrow("broken");
 	expect(shown).toEqual([["one", "three"]]);
 });
+
+it.each([
+	false,
+	true,
+])("closes successful terminal sessions when the destination tab closes (partial: %s)", async (partial) => {
+	const pending = Promise.withResolvers<string>();
+	const shown = mock(() => {});
+	const close = mock(async (_id: string) => {});
+	let tabOpen = true;
+	const creationError = new Error("create failed");
+	const launch = waitForPresetTerminalCreations(
+		[
+			pending.promise,
+			partial ? Promise.reject(creationError) : Promise.resolve("two"),
+		],
+		shown,
+		{ isOpen: () => tabOpen, close },
+	);
+	tabOpen = false;
+	pending.resolve("one");
+	if (partial) await expect(launch).rejects.toThrow("create failed");
+	else await launch;
+	expect(shown).not.toHaveBeenCalled();
+	expect(close.mock.calls).toEqual(partial ? [["one"]] : [["one"], ["two"]]);
+});
