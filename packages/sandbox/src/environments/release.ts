@@ -53,6 +53,7 @@ import {
 } from "@superset/shared/sandbox/regions";
 import { Sandbox } from "@vercel/sandbox";
 import { waitForStartHook } from "./start-hook";
+import { previousGoldenToDelete } from "./utils/previousGoldenToDelete";
 import { sameRepository } from "./utils/sameRepository";
 
 // The provisioning code imports the API env schema; an operator running this
@@ -528,9 +529,8 @@ if (!SKIP_IMAGE) {
 
 // 5. rows
 const { db, dbWs } = await import("@superset/db/client");
-const { environments, environmentRepositories } = await import(
-	"@superset/db/schema"
-);
+const { environmentBuilds, environments, environmentRepositories } =
+	await import("@superset/db/schema");
 const { eq } = await import("drizzle-orm");
 const { releaseRepositoryWhere } = await import(
 	"./utils/releaseRepositoryWhere"
@@ -617,20 +617,23 @@ if (!previous)
 
 // Old agents drives are deleted by the API's cleanup job.
 
-if (
-	previous &&
-	previous.sourceKind === "fork" &&
-	previous.sourceRef !== golden
-) {
+const buildGoldens = previous
+	? await db
+			.select({ goldenRef: environmentBuilds.goldenRef })
+			.from(environmentBuilds)
+			.where(eq(environmentBuilds.environmentId, previous.id))
+	: [];
+const stale = previousGoldenToDelete(
+	previous,
+	golden,
+	new Set(buildGoldens.map((build) => build.goldenRef)),
+);
+if (stale) {
 	if (KEEP_OLD) {
-		log(`previous golden ${previous.sourceRef} kept (--keep-old)`);
+		log(`previous golden ${stale} kept (--keep-old)`);
 	} else {
-		const deleted = await deleteSandbox(previous.sourceRef, {
-			madeByCaller: PRODUCTION,
-		});
-		log(
-			`previous golden ${previous.sourceRef} ${deleted ? "deleted" : "kept"}`,
-		);
+		const deleted = await deleteSandbox(stale, { madeByCaller: PRODUCTION });
+		log(`previous golden ${stale} ${deleted ? "deleted" : "kept"}`);
 	}
 }
 log("release done");
