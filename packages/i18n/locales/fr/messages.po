@@ -16382,6 +16382,10 @@ msgctxt "Paradev tool"
 msgid "Read automation prompt"
 msgstr "Prompt de l'automatisation lu"
 
+msgctxt "Paradev tool"
+msgid "Read chat session"
+msgstr "Session de chat lue"
+
 msgid "Read data you copy and paste"
 msgstr "Lire les données que vous copiez et collez"
 
@@ -16463,6 +16467,10 @@ msgstr "Lecture de l'automatisation"
 msgctxt "Paradev tool"
 msgid "Reading automation prompt"
 msgstr "Lecture du prompt de l'automatisation"
+
+msgctxt "Paradev tool"
+msgid "Reading chat session"
+msgstr "Lecture de la session de chat"
 
 msgctxt "Paradev tool"
 msgid "Reading page"
@@ -18545,6 +18553,10 @@ msgid "Sending a message to {what}"
 msgstr "Envoi d’un message à {what}"
 
 msgctxt "Paradev tool"
+msgid "Sending to chat session"
+msgstr "Envoi à la session de chat"
+
+msgctxt "Paradev tool"
 msgid "Sending to terminal"
 msgstr "Envoi au terminal"
 
@@ -18582,6 +18594,10 @@ msgstr "Invitation renvoyée à {0}"
 
 msgid "Sent to agent"
 msgstr "Envoyé à l'agent"
+
+msgctxt "Paradev tool"
+msgid "Sent to chat session"
+msgstr "Envoyé à la session de chat"
 
 msgctxt "Paradev tool"
 msgid "Sent to terminal"
@@ -19758,6 +19774,10 @@ msgstr "Lancez votre premier espace de travail cloud."
 msgid "Started"
 msgstr "Démarrée"
 
+msgctxt "Paradev tool"
+msgid "Started chat session"
+msgstr "Session de chat démarrée"
+
 msgid "starting"
 msgstr "démarrage"
 
@@ -19775,6 +19795,10 @@ msgstr "Démarrage d'un espace de travail sur cette pull request"
 
 msgid "Starting an agent in {what}"
 msgstr "Démarrage d’un agent dans {what}"
+
+msgctxt "Paradev tool"
+msgid "Starting chat session"
+msgstr "Démarrage de la session de chat"
 
 msgid "Starting cloud workspace"
 msgstr "Démarrage de l'espace de travail cloud"

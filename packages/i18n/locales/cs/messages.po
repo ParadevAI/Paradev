@@ -16382,6 +16382,10 @@ msgctxt "Paradev tool"
 msgid "Read automation prompt"
 msgstr "Prompt automatizace přečten"
 
+msgctxt "Paradev tool"
+msgid "Read chat session"
+msgstr "Chatová relace přečtena"
+
 msgid "Read data you copy and paste"
 msgstr "Číst data, která kopírujete a vkládáte"
 
@@ -16463,6 +16467,10 @@ msgstr "Čtu automatizaci"
 msgctxt "Paradev tool"
 msgid "Reading automation prompt"
 msgstr "Čtu prompt automatizace"
+
+msgctxt "Paradev tool"
+msgid "Reading chat session"
+msgstr "Čtu chatovou relaci"
 
 msgctxt "Paradev tool"
 msgid "Reading page"
@@ -18545,6 +18553,10 @@ msgid "Sending a message to {what}"
 msgstr "Odesílá se zpráva do {what}"
 
 msgctxt "Paradev tool"
+msgid "Sending to chat session"
+msgstr "Odesílám do chatové relace"
+
+msgctxt "Paradev tool"
 msgid "Sending to terminal"
 msgstr "Odesílám do terminálu"
 
@@ -18582,6 +18594,10 @@ msgstr "Pozvánka byla znovu odeslána na {0}"
 
 msgid "Sent to agent"
 msgstr "Odesláno agentovi"
+
+msgctxt "Paradev tool"
+msgid "Sent to chat session"
+msgstr "Odesláno do chatové relace"
 
 msgctxt "Paradev tool"
 msgid "Sent to terminal"
@@ -19758,6 +19774,10 @@ msgstr "Spusťte svůj první cloudový pracovní prostor."
 msgid "Started"
 msgstr "Zahájeno"
 
+msgctxt "Paradev tool"
+msgid "Started chat session"
+msgstr "Chatová relace spuštěna"
+
 msgid "starting"
 msgstr "spouští se"
 
@@ -19775,6 +19795,10 @@ msgstr "Spouští se pracovní prostor pro tento pull request"
 
 msgid "Starting an agent in {what}"
 msgstr "Spouští se agent v {what}"
+
+msgctxt "Paradev tool"
+msgid "Starting chat session"
+msgstr "Spouštím chatovou relaci"
 
 msgid "Starting cloud workspace"
 msgstr "Spouštím cloudový pracovní prostor"

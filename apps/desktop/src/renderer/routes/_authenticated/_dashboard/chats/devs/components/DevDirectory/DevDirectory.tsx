@@ -7,6 +7,7 @@ import {
 	type RegistryCard,
 	type RegistryShelf,
 } from "@superset/chats-core";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Input } from "@superset/ui/input";
 import { cn } from "@superset/ui/utils";
@@ -138,7 +139,10 @@ export function DevDirectory({ groupId }: DevDirectoryProps) {
 									</Button>
 								</>
 							) : (
-								<LuLoaderCircle className="size-5 animate-spin" />
+								<SpinningIcon
+									icon={LuLoaderCircle}
+									className="size-5 animate-spin"
+								/>
 							)}
 						</output>
 					) : (

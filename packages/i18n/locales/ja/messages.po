@@ -16382,6 +16382,10 @@ msgctxt "Paradev tool"
 msgid "Read automation prompt"
 msgstr "オートメーションのプロンプトを読み取りました"
 
+msgctxt "Paradev tool"
+msgid "Read chat session"
+msgstr "チャットセッションを読み取りました"
+
 msgid "Read data you copy and paste"
 msgstr "コピーして貼り付けたデータの読み取り"
 
@@ -16463,6 +16467,10 @@ msgstr "オートメーションを読み取り中"
 msgctxt "Paradev tool"
 msgid "Reading automation prompt"
 msgstr "オートメーションのプロンプトを読み取り中"
+
+msgctxt "Paradev tool"
+msgid "Reading chat session"
+msgstr "チャットセッションを読み取り中"
 
 msgctxt "Paradev tool"
 msgid "Reading page"
@@ -18545,6 +18553,10 @@ msgid "Sending a message to {what}"
 msgstr "{what} にメッセージを送信中"
 
 msgctxt "Paradev tool"
+msgid "Sending to chat session"
+msgstr "チャットセッションに送信中"
+
+msgctxt "Paradev tool"
 msgid "Sending to terminal"
 msgstr "ターミナルに送信中"
 
@@ -18582,6 +18594,10 @@ msgstr "{0}に招待を再送信しました"
 
 msgid "Sent to agent"
 msgstr "エージェントに送信しました"
+
+msgctxt "Paradev tool"
+msgid "Sent to chat session"
+msgstr "チャットセッションに送信しました"
 
 msgctxt "Paradev tool"
 msgid "Sent to terminal"
@@ -19758,6 +19774,10 @@ msgstr "最初のクラウドワークスペースを起動しましょう。"
 msgid "Started"
 msgstr "開始"
 
+msgctxt "Paradev tool"
+msgid "Started chat session"
+msgstr "チャットセッションを開始しました"
+
 msgid "starting"
 msgstr "起動中"
 
@@ -19775,6 +19795,10 @@ msgstr "このプルリクエストでワークスペースを開始していま
 
 msgid "Starting an agent in {what}"
 msgstr "{what} でエージェントを起動中"
+
+msgctxt "Paradev tool"
+msgid "Starting chat session"
+msgstr "チャットセッションを開始中"
 
 msgid "Starting cloud workspace"
 msgstr "クラウドワークスペースを開始中"

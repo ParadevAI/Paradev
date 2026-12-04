@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { Dev } from "@superset/chats-core";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	Dialog,
@@ -138,7 +139,10 @@ export function DevPluginsDialog({
 								</>
 							) : (
 								<>
-									<LuLoader className="size-4 animate-spin" />
+									<SpinningIcon
+										icon={LuLoader}
+										className="size-4 animate-spin"
+									/>
 									<Trans>Loading…</Trans>
 								</>
 							)}

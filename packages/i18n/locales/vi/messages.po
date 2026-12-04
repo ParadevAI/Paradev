@@ -16382,6 +16382,10 @@ msgctxt "Paradev tool"
 msgid "Read automation prompt"
 msgstr "Đã đọc prompt tự động hóa"
 
+msgctxt "Paradev tool"
+msgid "Read chat session"
+msgstr "Đã đọc phiên trò chuyện"
+
 msgid "Read data you copy and paste"
 msgstr "Đọc dữ liệu bạn sao chép và dán"
 
@@ -16463,6 +16467,10 @@ msgstr "Đang đọc tự động hóa"
 msgctxt "Paradev tool"
 msgid "Reading automation prompt"
 msgstr "Đang đọc prompt tự động hóa"
+
+msgctxt "Paradev tool"
+msgid "Reading chat session"
+msgstr "Đang đọc phiên trò chuyện"
 
 msgctxt "Paradev tool"
 msgid "Reading page"
@@ -18545,6 +18553,10 @@ msgid "Sending a message to {what}"
 msgstr "Đang gửi tin nhắn tới {what}"
 
 msgctxt "Paradev tool"
+msgid "Sending to chat session"
+msgstr "Đang gửi đến phiên trò chuyện"
+
+msgctxt "Paradev tool"
 msgid "Sending to terminal"
 msgstr "Đang gửi tới terminal"
 
@@ -18582,6 +18594,10 @@ msgstr "Đã gửi lại lời mời đến {0}"
 
 msgid "Sent to agent"
 msgstr "Đã gửi cho agent"
+
+msgctxt "Paradev tool"
+msgid "Sent to chat session"
+msgstr "Đã gửi đến phiên trò chuyện"
 
 msgctxt "Paradev tool"
 msgid "Sent to terminal"
@@ -19758,6 +19774,10 @@ msgstr "Khởi tạo không gian làm việc đám mây đầu tiên của bạn
 msgid "Started"
 msgstr "Bắt đầu"
 
+msgctxt "Paradev tool"
+msgid "Started chat session"
+msgstr "Đã bắt đầu phiên trò chuyện"
+
 msgid "starting"
 msgstr "đang khởi động"
 
@@ -19775,6 +19795,10 @@ msgstr "Đang khởi động workspace cho pull request này"
 
 msgid "Starting an agent in {what}"
 msgstr "Đang khởi động tác nhân trong {what}"
+
+msgctxt "Paradev tool"
+msgid "Starting chat session"
+msgstr "Đang bắt đầu phiên trò chuyện"
 
 msgid "Starting cloud workspace"
 msgstr "Đang khởi động workspace trên cloud"

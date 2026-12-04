@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Input } from "@superset/ui/input";
 import { useState } from "react";
 import { LuLoader } from "react-icons/lu";
@@ -41,7 +42,7 @@ export function ExistingTaskPicker({
 			<div className="-mx-1 flex h-64 flex-col overflow-y-auto">
 				{!rows && !list.isError && (
 					<p className="flex items-center gap-2 px-2 py-1.5 text-muted-foreground text-sm">
-						<LuLoader className="size-4 animate-spin" />
+						<SpinningIcon icon={LuLoader} className="size-4 animate-spin" />
 						<Trans>Loading…</Trans>
 					</p>
 				)}

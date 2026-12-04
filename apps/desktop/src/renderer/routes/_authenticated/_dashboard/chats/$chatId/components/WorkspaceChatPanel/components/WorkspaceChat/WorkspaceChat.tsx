@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { useWorkspaceClient } from "@superset/workspace-client";
 import { useQuery } from "@tanstack/react-query";
 import { LuLoaderCircle } from "react-icons/lu";
@@ -46,7 +47,7 @@ export function WorkspaceChat({ workspaceId }: { workspaceId: string }) {
 	return (
 		<div className="flex h-full items-center justify-center px-6 text-center text-muted-foreground text-sm">
 			{sessions.isPending ? (
-				<LuLoaderCircle className="size-5 animate-spin" />
+				<SpinningIcon icon={LuLoaderCircle} className="size-5 animate-spin" />
 			) : sessions.isError ? (
 				<Trans>Couldn't reach this workspace's chat.</Trans>
 			) : (

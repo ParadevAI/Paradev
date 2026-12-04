@@ -5,6 +5,7 @@ import {
 } from "@superset/chats-core";
 import type { LiveTurn, LiveTurns } from "@superset/chats-sync";
 import { olderMessagesOf } from "@superset/chats-sync";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	type ReactNode,
 	useEffect,
@@ -121,7 +122,12 @@ export function ChatThread({
 						ref={sentinelRef}
 						className="flex justify-center py-3 text-muted-foreground"
 					>
-						{older.loading && <LuLoader className="size-4 animate-spin" />}
+						{older.loading && (
+							<SpinningIcon
+								icon={LuLoader}
+								className="size-4 animate-[spin_1s_steps(60)_infinite]"
+							/>
+						)}
 					</div>
 				) : (
 					intro

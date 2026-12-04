@@ -16382,6 +16382,10 @@ msgctxt "Paradev tool"
 msgid "Read automation prompt"
 msgstr "Automatiseringsprompt gelezen"
 
+msgctxt "Paradev tool"
+msgid "Read chat session"
+msgstr "Chatsessie gelezen"
+
 msgid "Read data you copy and paste"
 msgstr "Gegevens lezen die je kopieert en plakt"
 
@@ -16463,6 +16467,10 @@ msgstr "Automatisering lezen"
 msgctxt "Paradev tool"
 msgid "Reading automation prompt"
 msgstr "Automatiseringsprompt lezen"
+
+msgctxt "Paradev tool"
+msgid "Reading chat session"
+msgstr "Chatsessie lezen"
 
 msgctxt "Paradev tool"
 msgid "Reading page"
@@ -18545,6 +18553,10 @@ msgid "Sending a message to {what}"
 msgstr "Bericht wordt verzonden naar {what}"
 
 msgctxt "Paradev tool"
+msgid "Sending to chat session"
+msgstr "Naar chatsessie verzenden"
+
+msgctxt "Paradev tool"
 msgid "Sending to terminal"
 msgstr "Naar terminal sturen"
 
@@ -18582,6 +18594,10 @@ msgstr "Uitnodiging opnieuw verstuurd naar {0}"
 
 msgid "Sent to agent"
 msgstr "Naar agent gestuurd"
+
+msgctxt "Paradev tool"
+msgid "Sent to chat session"
+msgstr "Naar chatsessie verzonden"
 
 msgctxt "Paradev tool"
 msgid "Sent to terminal"
@@ -19758,6 +19774,10 @@ msgstr "Start je eerste cloudwerkruimte."
 msgid "Started"
 msgstr "Gestart"
 
+msgctxt "Paradev tool"
+msgid "Started chat session"
+msgstr "Chatsessie gestart"
+
 msgid "starting"
 msgstr "starten"
 
@@ -19775,6 +19795,10 @@ msgstr "Werkruimte op deze pull request wordt gestart"
 
 msgid "Starting an agent in {what}"
 msgstr "Agent wordt gestart in {what}"
+
+msgctxt "Paradev tool"
+msgid "Starting chat session"
+msgstr "Chatsessie starten"
 
 msgid "Starting cloud workspace"
 msgstr "Cloudwerkruimte starten"

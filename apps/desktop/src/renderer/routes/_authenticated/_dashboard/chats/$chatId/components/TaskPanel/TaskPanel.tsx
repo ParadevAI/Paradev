@@ -13,6 +13,7 @@ import {
 	type TaskPatch,
 	workingOnTask,
 } from "@superset/chats-sync";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -213,7 +214,10 @@ export function TaskPanel({
 						</ul>
 					) : (
 						<div className="flex justify-center py-3">
-							<LuLoaderCircle className="size-4 animate-spin text-muted-foreground" />
+							<SpinningIcon
+								icon={LuLoaderCircle}
+								className="size-4 animate-spin text-muted-foreground"
+							/>
 						</div>
 					)}
 				</section>

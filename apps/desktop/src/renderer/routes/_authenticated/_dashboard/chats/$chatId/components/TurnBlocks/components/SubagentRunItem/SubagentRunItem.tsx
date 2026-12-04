@@ -7,6 +7,7 @@ import {
 	runMetaText,
 	type SubagentRun,
 } from "@superset/chats-sync";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	Collapsible,
 	CollapsibleContent,
@@ -53,7 +54,10 @@ export function SubagentRunItem({
 					{run.step ? `${run.step}. ${run.agent}` : run.agent}
 				</span>
 				{runActive(run) ? (
-					<LuLoaderCircle className="size-3 shrink-0 animate-spin text-muted-foreground" />
+					<SpinningIcon
+						icon={LuLoaderCircle}
+						className="size-3 shrink-0 animate-[spin_1s_steps(60)_infinite] text-muted-foreground"
+					/>
 				) : run.status === "completed" ? (
 					<LuCheck className="size-3 shrink-0 text-muted-foreground" />
 				) : run.status === "failed" ? (

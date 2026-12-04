@@ -16382,6 +16382,10 @@ msgctxt "Paradev tool"
 msgid "Read automation prompt"
 msgstr "已讀取自動化提示詞"
 
+msgctxt "Paradev tool"
+msgid "Read chat session"
+msgstr "已讀取聊天工作階段"
+
 msgid "Read data you copy and paste"
 msgstr "讀取你複製及貼上的資料"
 
@@ -16463,6 +16467,10 @@ msgstr "正在讀取自動化"
 msgctxt "Paradev tool"
 msgid "Reading automation prompt"
 msgstr "正在讀取自動化提示詞"
+
+msgctxt "Paradev tool"
+msgid "Reading chat session"
+msgstr "正在讀取聊天工作階段"
 
 msgctxt "Paradev tool"
 msgid "Reading page"
@@ -18545,6 +18553,10 @@ msgid "Sending a message to {what}"
 msgstr "正在傳送訊息至 {what}"
 
 msgctxt "Paradev tool"
+msgid "Sending to chat session"
+msgstr "正在傳送至聊天工作階段"
+
+msgctxt "Paradev tool"
 msgid "Sending to terminal"
 msgstr "正在傳送至終端"
 
@@ -18582,6 +18594,10 @@ msgstr "已再次向 {0} 傳送邀請"
 
 msgid "Sent to agent"
 msgstr "已傳送給代理程式"
+
+msgctxt "Paradev tool"
+msgid "Sent to chat session"
+msgstr "已傳送至聊天工作階段"
 
 msgctxt "Paradev tool"
 msgid "Sent to terminal"
@@ -19758,6 +19774,10 @@ msgstr "啟動你的第一個雲端工作區。"
 msgid "Started"
 msgstr "開始時間"
 
+msgctxt "Paradev tool"
+msgid "Started chat session"
+msgstr "已啟動聊天工作階段"
+
 msgid "starting"
 msgstr "啟動中"
 
@@ -19775,6 +19795,10 @@ msgstr "正在為此拉取請求啟動工作區"
 
 msgid "Starting an agent in {what}"
 msgstr "正在 {what} 中啟動代理程式"
+
+msgctxt "Paradev tool"
+msgid "Starting chat session"
+msgstr "正在啟動聊天工作階段"
 
 msgid "Starting cloud workspace"
 msgstr "正在啟動雲端工作區"

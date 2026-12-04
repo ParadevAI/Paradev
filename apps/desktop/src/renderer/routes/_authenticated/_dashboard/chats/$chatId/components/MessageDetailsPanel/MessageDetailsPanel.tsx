@@ -8,6 +8,7 @@ import {
 	turnDuration,
 } from "@superset/chats-sync";
 import { formatDateTime } from "@superset/i18n/format";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { type ReactNode, useEffect, useState } from "react";
 import { LuLoaderCircle, LuX } from "react-icons/lu";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
@@ -131,7 +132,10 @@ export function MessageDetailsPanel({
 							</p>
 						) : !details ? (
 							<p className="flex items-center gap-2 text-muted-foreground">
-								<LuLoaderCircle className="size-3.5 animate-spin" />
+								<SpinningIcon
+									icon={LuLoaderCircle}
+									className="size-3.5 animate-spin"
+								/>
 								<Trans>Loading…</Trans>
 							</p>
 						) : traced ? (

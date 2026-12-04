@@ -6,6 +6,7 @@ import {
 	type RegistryListing,
 	unwrapSoftBreaks,
 } from "@superset/chats-core";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
@@ -121,7 +122,10 @@ export function ListingScreen({ slug, groupId }: ListingScreenProps) {
 								</Button>
 							</>
 						) : (
-							<LuLoaderCircle className="size-5 animate-spin" />
+							<SpinningIcon
+								icon={LuLoaderCircle}
+								className="size-5 animate-spin"
+							/>
 						)}
 					</output>
 				) : (

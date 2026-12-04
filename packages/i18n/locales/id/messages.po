@@ -16382,6 +16382,10 @@ msgctxt "Paradev tool"
 msgid "Read automation prompt"
 msgstr "Prompt otomatisasi dibaca"
 
+msgctxt "Paradev tool"
+msgid "Read chat session"
+msgstr "Sesi chat dibaca"
+
 msgid "Read data you copy and paste"
 msgstr "Membaca data yang Anda salin dan tempel"
 
@@ -16463,6 +16467,10 @@ msgstr "Sedang membaca otomatisasi"
 msgctxt "Paradev tool"
 msgid "Reading automation prompt"
 msgstr "Sedang membaca prompt otomatisasi"
+
+msgctxt "Paradev tool"
+msgid "Reading chat session"
+msgstr "Sedang membaca sesi chat"
 
 msgctxt "Paradev tool"
 msgid "Reading page"
@@ -18545,6 +18553,10 @@ msgid "Sending a message to {what}"
 msgstr "Mengirim pesan ke {what}"
 
 msgctxt "Paradev tool"
+msgid "Sending to chat session"
+msgstr "Sedang mengirim ke sesi chat"
+
+msgctxt "Paradev tool"
 msgid "Sending to terminal"
 msgstr "Sedang mengirim ke terminal"
 
@@ -18582,6 +18594,10 @@ msgstr "Undangan dikirim ulang ke {0}"
 
 msgid "Sent to agent"
 msgstr "Dikirim ke agen"
+
+msgctxt "Paradev tool"
+msgid "Sent to chat session"
+msgstr "Terkirim ke sesi chat"
 
 msgctxt "Paradev tool"
 msgid "Sent to terminal"
@@ -19758,6 +19774,10 @@ msgstr "Mulai workspace cloud pertama Anda."
 msgid "Started"
 msgstr "Dimulai"
 
+msgctxt "Paradev tool"
+msgid "Started chat session"
+msgstr "Sesi chat dimulai"
+
 msgid "starting"
 msgstr "memulai"
 
@@ -19775,6 +19795,10 @@ msgstr "Memulai workspace untuk pull request ini"
 
 msgid "Starting an agent in {what}"
 msgstr "Memulai agen di {what}"
+
+msgctxt "Paradev tool"
+msgid "Starting chat session"
+msgstr "Sedang memulai sesi chat"
 
 msgid "Starting cloud workspace"
 msgstr "Memulai workspace cloud"

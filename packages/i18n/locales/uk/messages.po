@@ -16376,6 +16376,10 @@ msgctxt "Paradev tool"
 msgid "Read automation prompt"
 msgstr "Прочитано промпт автоматизації"
 
+msgctxt "Paradev tool"
+msgid "Read chat session"
+msgstr "Прочитано сеанс чату"
+
 msgid "Read data you copy and paste"
 msgstr "Читати дані, які ви копіюєте та вставляєте"
 
@@ -16457,6 +16461,10 @@ msgstr "Читання автоматизації"
 msgctxt "Paradev tool"
 msgid "Reading automation prompt"
 msgstr "Читання промпту автоматизації"
+
+msgctxt "Paradev tool"
+msgid "Reading chat session"
+msgstr "Читання сеансу чату"
 
 msgctxt "Paradev tool"
 msgid "Reading page"
@@ -18539,6 +18547,10 @@ msgid "Sending a message to {what}"
 msgstr "Надсилання повідомлення: {what}"
 
 msgctxt "Paradev tool"
+msgid "Sending to chat session"
+msgstr "Надсилання до сеансу чату"
+
+msgctxt "Paradev tool"
 msgid "Sending to terminal"
 msgstr "Надсилання в термінал"
 
@@ -18576,6 +18588,10 @@ msgstr "Запрошення повторно надіслано на {0}"
 
 msgid "Sent to agent"
 msgstr "Надіслано агенту"
+
+msgctxt "Paradev tool"
+msgid "Sent to chat session"
+msgstr "Надіслано до сеансу чату"
 
 msgctxt "Paradev tool"
 msgid "Sent to terminal"
@@ -19752,6 +19768,10 @@ msgstr "Запустіть свій перший хмарний робочий �
 msgid "Started"
 msgstr "Розпочато"
 
+msgctxt "Paradev tool"
+msgid "Started chat session"
+msgstr "Запущено сеанс чату"
+
 msgid "starting"
 msgstr "запускається"
 
@@ -19769,6 +19789,10 @@ msgstr "Запуск робочого простору для цього пул-
 
 msgid "Starting an agent in {what}"
 msgstr "Запускаємо агента в {what}"
+
+msgctxt "Paradev tool"
+msgid "Starting chat session"
+msgstr "Запуск сеансу чату"
 
 msgid "Starting cloud workspace"
 msgstr "Запуск хмарного робочого простору"
