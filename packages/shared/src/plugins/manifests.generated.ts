@@ -1178,11 +1178,6 @@ export const FIRST_PARTY_MANIFESTS = {
 				"connector": {
 					"slug": "traceroot_mcp"
 				},
-				"bind": {
-					"headers": {
-						"Authorization": "Bearer ${config.access_token}"
-					}
-				},
 				"mcp": {
 					"type": "streamable-http",
 					"url": "https://mcp.traceroot.ai/mcp"
@@ -1200,7 +1195,7 @@ export const FIRST_PARTY_MANIFESTS = {
 			},
 			{
 				"name": "triage-traceroot-findings",
-				"description": "Work through what TraceRoot's detectors flagged: rank it, group findings that one fix would remove, and tie each to code. Use when the user asks what's broken in their agent, what to fix first, or what the detectors or alerts caught this week."
+				"description": "Work through what TraceRoot's detectors flagged. Rank it, group findings that one fix would remove, and tie each to code. Use when the user asks what's broken in their agent, what to fix first, or what the detectors or alerts caught this week."
 			}
 		]
 	} as const,

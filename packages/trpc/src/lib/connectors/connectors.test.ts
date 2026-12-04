@@ -534,8 +534,19 @@ describe("probeIdentity", () => {
 		});
 	});
 
-	test("traceroot_mcp reads the one project an OAuth grant covers", async () => {
-		const calls = respond({ kind: "oauth", project_id: "p_123" });
+	test("traceroot_mcp names an OAuth grant's project and person from /whoami/check", async () => {
+		const calls = respond({
+			kind: "oauth",
+			project_id: "p_123",
+			project_name: "Checkout agent",
+			project_url: "https://app.traceroot.ai/projects/p_123/home",
+			identity: {
+				user_id: "u_123",
+				name: "Hana",
+				email: "h@paradev.com",
+				api_key_name: null,
+			},
+		});
 
 		const identity = await probeIdentity(
 			"traceroot_mcp",
@@ -550,19 +561,22 @@ describe("probeIdentity", () => {
 				auth: "Bearer oauth-test",
 			},
 		]);
-		expect(identity.account).toEqual({ id: "p_123", label: "p_123" });
-		expect(identity.user).toEqual({ id: "p_123", label: "p_123" });
+		expect(identity.account).toEqual({ id: "p_123", label: "Checkout agent" });
+		expect(identity.user).toEqual({ id: "u_123", label: "h@paradev.com" });
 	});
 
-	test("traceroot_mcp reads an API key's project from /whoami", async () => {
+	test("traceroot_mcp names an API key's project and key from /whoami/check", async () => {
 		const calls = respond({
+			kind: "api_key",
 			project_id: "p_123",
 			project_name: "Checkout agent",
-			workspace_id: "w_123",
-			workspace_name: "Tegon",
-			key_name: "paradev",
-			key_hint: "tr-d0a3-57e3",
-			key_scope: "admin",
+			project_url: "https://app.traceroot.ai/projects/p_123/home",
+			identity: {
+				user_id: null,
+				name: null,
+				email: null,
+				api_key_name: "paradev",
+			},
 		});
 
 		const identity = await probeIdentity(
@@ -573,7 +587,7 @@ describe("probeIdentity", () => {
 
 		expect(calls).toEqual([
 			{
-				url: "https://app.traceroot.ai/api/v1/public/whoami",
+				url: "https://app.traceroot.ai/api/v1/public/whoami/check",
 				method: "GET",
 				auth: "Bearer tr-test",
 			},

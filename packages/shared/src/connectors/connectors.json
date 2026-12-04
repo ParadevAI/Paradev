@@ -1259,11 +1259,11 @@
 						},
 						"account": {
 							"id": "$.project_id",
-							"label": "$.project_id"
+							"label": "$.project_name"
 						},
 						"user": {
-							"id": "$.project_id",
-							"label": "$.project_id"
+							"id": "$.identity.user_id",
+							"label": "$.identity.email"
 						}
 					},
 					"bind": {
@@ -1287,7 +1287,7 @@
 						}
 					],
 					"identity": {
-						"url": "https://app.traceroot.ai/api/v1/public/whoami",
+						"url": "https://app.traceroot.ai/api/v1/public/whoami/check",
 						"method": "GET",
 						"headers": {
 							"Authorization": "Bearer ${config.access_token}"
@@ -1298,7 +1298,7 @@
 						},
 						"user": {
 							"id": "$.project_id",
-							"label": "$.key_name"
+							"label": "$.identity.api_key_name"
 						}
 					},
 					"bind": {

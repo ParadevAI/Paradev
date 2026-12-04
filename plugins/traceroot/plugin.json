@@ -28,11 +28,6 @@
 			"connector": {
 				"slug": "traceroot_mcp"
 			},
-			"bind": {
-				"headers": {
-					"Authorization": "Bearer ${config.access_token}"
-				}
-			},
 			"mcp": {
 				"type": "streamable-http",
 				"url": "https://mcp.traceroot.ai/mcp"
