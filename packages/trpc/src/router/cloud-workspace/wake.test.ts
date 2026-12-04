@@ -765,8 +765,6 @@ describe("a drive-layout replace wake, metered for real", () => {
 		settleAfterAuthorize = false;
 		const [, boot] = boots;
 		expect(boot?.stoppedAt).not.toBeNull();
-		expect(boots.some((row) => row.vercelSessionId === "sess_new")).toBe(
-			false,
-		);
+		expect(boots.some((row) => row.vercelSessionId === "sess_new")).toBe(false);
 	});
 });
