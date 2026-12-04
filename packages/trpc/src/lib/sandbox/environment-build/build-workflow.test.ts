@@ -10,6 +10,7 @@ import { TIMED_OUT_EXIT_CODE } from "../build-command";
 import * as credentials from "../credentials";
 import * as repoHooks from "../repo-hooks";
 import * as repositories from "../repositories";
+import { TEMPLATE_LAYOUT_SCRIPT } from "../template-drive";
 import * as vercel from "../vercel";
 import * as steps from "./build-steps";
 import { templateBoxName } from "./environment-build";
@@ -112,6 +113,7 @@ let deleteRefused: boolean;
 let goldensDeleted: string[];
 let overlayRoot: boolean;
 let drivesDeleted: string[];
+let driveStaysAttached: boolean;
 
 function failOnce(name: string): void {
 	const left = failNext[name] ?? 0;
@@ -180,11 +182,12 @@ stub(vercel, {
 		return { exitCode: done ? command.exitCode : null, tail: command.output };
 	},
 	buildBoxRootDiskAgents: async () => rootDiskAgents,
-	enterTemplateLayout: async () => {
-		calls.push("layout");
-		if (layoutHangs) await new Promise(() => {});
-	},
-	sealTemplate: async () => {
+	runAsRoot: async (_name: string, script: string) => {
+		if (script === TEMPLATE_LAYOUT_SCRIPT) {
+			calls.push("layout");
+			if (layoutHangs) await new Promise(() => {});
+			return;
+		}
 		calls.push("seal");
 		failOnce("seal");
 	},
@@ -193,6 +196,7 @@ stub(vercel, {
 		if (stopped !== undefined && now - stopped < STOP_MS) {
 			await workflow.sleep(stopped + STOP_MS - now);
 		}
+		return !driveStaysAttached;
 	},
 	deleteDrive: async (name: string) => {
 		drivesDeleted.push(name);
@@ -203,6 +207,8 @@ stub(vercel, {
 		calls.push("stop");
 		if (!stoppedAt.has(name)) stoppedAt.set(name, now);
 	},
+	buildBoxStopped: async (name: string) =>
+		now - (stoppedAt.get(name) ?? now) >= STOP_MS && stoppedAt.has(name),
 	buildBoxSnapshotTaken: async (name: string) =>
 		now - (stoppedAt.get(name) ?? now) >= STOP_MS && stoppedAt.has(name),
 	deleteSandbox: async (name: string) => {
@@ -343,6 +349,7 @@ beforeEach(() => {
 	goldensDeleted = [];
 	overlayRoot = false;
 	drivesDeleted = [];
+	driveStaysAttached = false;
 });
 
 afterEach(() => {
@@ -525,6 +532,14 @@ describe("environmentBuildWorkflow", () => {
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(build.goldenRef).toBe(BOX);
 			expect(build.templateDeletedAt).not.toBeNull();
+		});
+
+		test("a template whose drive is still attached after its builder stopped is dropped; the golden still activates", async () => {
+			driveStaysAttached = true;
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(boxes.has(`${BOX}-tpl`)).toBe(false);
+			expect(build.templateDeletedAt).not.toBeNull();
+			expect(build.goldenRef).toBe(BOX);
 		});
 
 		test("a template that hangs is dropped at the build limit and the golden still activates, even when the drop fails", async () => {

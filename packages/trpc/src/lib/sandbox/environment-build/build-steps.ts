@@ -7,18 +7,21 @@ import {
 import { FatalError } from "workflow";
 import { OVERLAY_ROOT_REGION, overlayRootEnabled } from "../overlay-root";
 import {
+	SEAL_TEMPLATE_SCRIPT,
+	TEMPLATE_LAYOUT_SCRIPT,
+} from "../template-drive";
+import {
 	type BuildBoxSource,
 	type BuildCommandState,
 	buildBoxRootDiskAgents,
 	buildBoxSnapshotId,
 	buildBoxSnapshotTaken,
+	buildBoxStopped,
 	createBuildBox,
-	DriveStillAttachedError,
 	deleteDrive,
 	deleteSandbox,
-	enterTemplateLayout,
 	readBuildCommand,
-	sealTemplate,
+	runAsRoot,
 	startBuildCommand,
 	stopBuildBox,
 	waitForDriveDetached,
@@ -207,27 +210,25 @@ export async function readCommand(
 
 export async function enterLayout(box: string): Promise<void> {
 	"use step";
-	await enterTemplateLayout(box);
+	await runAsRoot(box, TEMPLATE_LAYOUT_SCRIPT);
 }
 
 export async function sealBuildTemplate(box: string): Promise<void> {
 	"use step";
-	await sealTemplate(box);
+	await runAsRoot(box, SEAL_TEMPLATE_SCRIPT);
 }
 
 /** A fork of a drive a box still holds is torn. */
-export async function templateDetached(buildId: string): Promise<boolean> {
+export async function templateDetached(
+	templateDrive: string,
+): Promise<boolean> {
 	"use step";
-	const { build, environment } = await runningBuild(buildId);
-	try {
-		await waitForDriveDetached(
-			sandboxTemplateDrive(environment.id, build.id, environment.region),
-		);
-		return true;
-	} catch (error) {
-		if (error instanceof DriveStillAttachedError) return false;
-		throw error;
-	}
+	return waitForDriveDetached(templateDrive);
+}
+
+export async function boxStopped(box: string): Promise<boolean> {
+	"use step";
+	return buildBoxStopped(box);
 }
 
 export async function boxSnapshotId(buildId: string): Promise<string | null> {
@@ -292,12 +293,9 @@ export async function dropTemplate(buildId: string): Promise<void> {
 	if (templateDrive) await markTemplateDeleted(buildId);
 	await deleteSandbox(templateBoxName(buildId), { madeByCaller: true });
 	if (!templateDrive) return;
-	try {
-		await waitForDriveDetached(templateDrive);
-	} catch (error) {
-		if (!(error instanceof DriveStillAttachedError)) throw error;
+	if (!(await waitForDriveDetached(templateDrive))) {
 		console.error(
-			`[environment-build] ${buildId}: ${error.message}; the cleanup job deletes it`,
+			`[environment-build] ${buildId}: ${templateDrive} is still attached; the cleanup job deletes it`,
 		);
 		return;
 	}

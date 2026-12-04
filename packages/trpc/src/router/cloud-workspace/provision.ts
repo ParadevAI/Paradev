@@ -7,7 +7,7 @@ import { cloudUsageRefusalKey } from "@superset/shared/billing";
 import type { CloudAgentLaunch } from "@superset/shared/cloud-agent-launch";
 import { CLOUD_WORKSPACE_PROVISION_TRANSACTION } from "@superset/shared/constants";
 import { sandboxWorkspaceDrive } from "@superset/shared/sandbox/contract";
-import { and, eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { controlTags } from "../../lib/control-log";
 import { nudge } from "../../lib/realtime";
 import {
@@ -119,12 +119,7 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 		await db
 			.update(cloudWorkspaces)
 			.set({ workspaceDrive })
-			.where(
-				and(
-					eq(cloudWorkspaces.id, row.id),
-					isNull(cloudWorkspaces.workspaceDrive),
-				),
-			);
+			.where(eq(cloudWorkspaces.id, row.id));
 	}
 	await forkWorkspaceDrive(template, workspaceDrive);
 	return { ...row, workspaceDrive };

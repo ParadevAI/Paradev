@@ -340,12 +340,7 @@ export async function claimBuildTemplate(
 	await db
 		.update(environmentBuilds)
 		.set({ templateDrive })
-		.where(
-			and(
-				eq(environmentBuilds.id, buildId),
-				eq(environmentBuilds.status, "running"),
-			),
-		);
+		.where(eq(environmentBuilds.id, buildId));
 }
 
 export async function markTemplateDeleted(buildId: string): Promise<void> {

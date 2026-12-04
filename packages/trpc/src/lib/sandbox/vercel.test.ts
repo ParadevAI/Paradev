@@ -15,7 +15,6 @@ import {
 	applyClaimInPlace,
 	CloudWorkspaceNotStartedError,
 	claimFileWrites,
-	DriveStillAttachedError,
 	deleteDrive,
 	deleteSandbox,
 	describeSandbox,
@@ -302,7 +301,6 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
 				claim: {
-					identity: {},
 					networkPolicy: {},
 					managedEnv: {},
 					hostSecret: "s",
@@ -320,7 +318,6 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
 				claim: {
-					identity: {},
 					networkPolicy: {},
 					managedEnv: {},
 					hostSecret: "s",
@@ -346,7 +343,6 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 			await applyClaimInPlace({
 				providerSandboxId: "ws-box",
 				claim: {
-					identity: {},
 					networkPolicy: {},
 					files: [{ path: "/a", content: "" }],
 					managedEnv: {},
@@ -486,14 +482,12 @@ describe("waitForDriveDetached", () => {
 			},
 		};
 		attachedFor = 2;
-		await waitForDriveDetached("drive-ws-box", clock);
+		expect(await waitForDriveDetached("drive-ws-box", clock)).toBe(true);
 		expect(now).toBe(2_000);
 		attachedFor = Number.POSITIVE_INFINITY;
-		await expect(
-			waitForDriveDetached("drive-ws-box", clock),
-		).rejects.toBeInstanceOf(DriveStillAttachedError);
+		expect(await waitForDriveDetached("drive-ws-box", clock)).toBe(false);
 		gone = true;
-		await waitForDriveDetached("drive-ws-box", clock);
+		expect(await waitForDriveDetached("drive-ws-box", clock)).toBe(true);
 	});
 });
 
@@ -1321,14 +1315,12 @@ test("in the drive layout a home claim file is written to the drive; other paths
 		{ path: "/etc/codex/config.toml", content: "b" },
 	];
 	expect(
-		claimFileWrites(files, { SUPERSET_SANDBOX_DRIVE_LAYOUT: "1" }).map(
-			(file) => file.path,
-		),
+		claimFileWrites(files, "drive-ws-box").map((file) => file.path),
 	).toEqual([
 		"/mnt/superset-drive/home/.codex/auth.json",
 		"/etc/codex/config.toml",
 	]);
-	expect(claimFileWrites(files, {})).toEqual(
+	expect(claimFileWrites(files, undefined)).toEqual(
 		files.map((file) => ({ ...file, mode: 0o644 })),
 	);
 });

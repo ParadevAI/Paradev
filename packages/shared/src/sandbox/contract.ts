@@ -82,7 +82,6 @@ export function sandboxWorkspaceDrive(providerSandboxId: string): string {
 
 export const SANDBOX_WORKSPACE_DRIVE_PATTERN = /^drive-ws-[0-9a-z]+$/;
 
-/** What an environment build leaves for new workspaces to fork, one per build. */
 export function sandboxTemplateDrive(
 	environmentId: string,
 	buildId: string,
@@ -164,8 +163,6 @@ export const sandboxIdentitySchema = z.object({
 	SUPERSET_SANDBOX_BOX_LOGS: z.literal("1").optional(),
 	/** The root is an overlay whose upper is on the workspace drive. Absent is off. */
 	SUPERSET_SANDBOX_OVERLAY: z.literal("1").optional(),
-	/** The drive is in the drive layout: home claim files go to its home. Absent is off. */
-	SUPERSET_SANDBOX_DRIVE_LAYOUT: z.literal("1").optional(),
 	/** A built-in agent to run once on first boot; see cloud-agent-launch. */
 	SUPERSET_SANDBOX_AGENT: z.string().optional(),
 	SUPERSET_SANDBOX_AGENT_PROMPT: z.string().optional(),

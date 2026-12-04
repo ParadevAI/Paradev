@@ -127,13 +127,14 @@ export async function findPastWait(
  * teardown(row): one conditional write takes the box name off the row, and
  * its status with it, while it is still in its status and past its wait;
  * then the box is deleted. A wake that lands first wins and this returns
- * false. An archived row ends its boots and settles first, and its files go
+ * false; "left" when the box or its drive stays for the leftover rule. An
+ * archived row ends its boots and settles first, and its files go
  * with the box.
  */
 export async function retireWorkspace(
 	row: WaitingWorkspace,
 	now: number,
-): Promise<boolean> {
+): Promise<boolean | "left"> {
 	const scope = {
 		cloudWorkspaceId: row.id,
 		organizationId: row.organizationId,
@@ -175,6 +176,7 @@ export async function retireWorkspace(
 		logControl("workspace.failed", scope, { "failure.reason": failAs }, "warn");
 		nudge(row.organizationId, "cloud_workspaces");
 	}
-	await teardownBox(row.providerSandboxId, row.workspaceDrive);
-	return true;
+	return (
+		(await teardownBox(row.providerSandboxId, row.workspaceDrive)) || "left"
+	);
 }

@@ -70,7 +70,6 @@ export async function namedSandboxes(
 	);
 }
 
-/** The drives among `names` that a workspace row, in any status, or a build that did not fail and still keeps its golden, in a live environment, names. */
 export async function namedDrives(
 	names: readonly string[],
 ): Promise<Set<string>> {
@@ -106,8 +105,9 @@ export async function namedDrives(
 
 /**
  * Deletes a box, with its snapshots, then its drive, unless a row names the
- * box; false when one does or the delete is refused. No row names what a
- * failed delete leaves, so the cleanup job deletes it once it is 7 days old.
+ * box; false when one does, a delete is refused, or the drive stays attached.
+ * No row names what a failed delete leaves, so the cleanup job deletes it once
+ * it is 7 days old.
  */
 export async function teardownBox(
 	name: string,
@@ -115,9 +115,8 @@ export async function teardownBox(
 ): Promise<boolean> {
 	if ((await namedSandboxes([name])).has(name)) return false;
 	if (!(await deleteSandbox(name))) return false;
-	if (workspaceDrive) {
-		await waitForDriveDetached(workspaceDrive);
-		await deleteDrive(workspaceDrive);
-	}
-	return true;
+	if (!workspaceDrive) return true;
+	return (
+		(await waitForDriveDetached(workspaceDrive)) && deleteDrive(workspaceDrive)
+	);
 }
