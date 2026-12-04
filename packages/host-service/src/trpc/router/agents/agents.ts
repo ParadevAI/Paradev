@@ -537,7 +537,10 @@ export function bindResumedSession(
 export function trackTerminalAgentLaunched(
 	ctx: Pick<HostServiceContext, "api" | "db">,
 	config: ResolvedHostAgentConfig,
-	input: Pick<AgentRunInput, "workspaceId" | "resumeSessionId">,
+	input: Pick<
+		AgentRunInput,
+		"workspaceId" | "resumeSessionId" | "model" | "effort"
+	>,
 ): void {
 	try {
 		trackAgentLaunched(ctx.api, {
@@ -548,6 +551,8 @@ export function trackTerminalAgentLaunched(
 			kind: "terminal",
 			resumed: Boolean(input.resumeSessionId),
 			workspaceId: input.workspaceId,
+			model: input.model,
+			effort: input.effort,
 		});
 	} catch (error) {
 		console.warn("[agent-launch] could not report the terminal launch", error);

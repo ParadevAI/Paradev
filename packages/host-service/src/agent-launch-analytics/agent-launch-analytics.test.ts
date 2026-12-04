@@ -14,6 +14,7 @@ import {
 	commandBaseName,
 	isCommandOnBox,
 	parseLaunchSource,
+	selectionIdForAnalytics,
 	trackAgentLaunched,
 	withLaunchSource,
 } from "./agent-launch-analytics";
@@ -37,7 +38,25 @@ describe("agentLaunchProperties", () => {
 			host_kind: "local",
 			command_found: true,
 			resumed: false,
+			model: null,
+			effort: null,
 		});
+	});
+
+	test("reports the model and effort the agent launched with", () => {
+		expect(
+			agentLaunchProperties(
+				{
+					presetId: "claude",
+					command: "claude",
+					kind: "terminal",
+					resumed: false,
+					model: "claude-opus-5-5[1m]",
+					effort: "high",
+				},
+				LOCAL,
+			),
+		).toMatchObject({ model: "claude-opus-5-5[1m]", effort: "high" });
 	});
 
 	test("a custom agent reports only the base name of its command", () => {
@@ -105,6 +124,17 @@ describe("commandBaseName", () => {
 		expect(commandBaseName("TOKEN=abc")).toBeNull();
 		expect(commandBaseName(`/bin/${"x".repeat(80)}`)).toBeNull();
 	});
+});
+
+test("selectionIdForAnalytics keeps model ids and replaces anything else", () => {
+	expect(selectionIdForAnalytics("gpt-5.5-codex")).toBe("gpt-5.5-codex");
+	expect(selectionIdForAnalytics("openrouter/anthropic/claude-x")).toBe(
+		"openrouter/anthropic/claude-x",
+	);
+	expect(selectionIdForAnalytics(undefined)).toBeNull();
+	expect(selectionIdForAnalytics("/home/me/models/local.gguf")).toBe("other");
+	expect(selectionIdForAnalytics("my secret model")).toBe("other");
+	expect(selectionIdForAnalytics("x".repeat(200))).toBe("other");
 });
 
 test("parseLaunchSource accepts only known callers", () => {
