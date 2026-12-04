@@ -133,6 +133,8 @@ export async function createTemplateBox(
 			source: { kind: "image", region: environment.region },
 			networkPolicy: inputs.networkPolicy,
 			organizationId: build.organizationId,
+			environmentId: build.environmentId,
+			buildId: build.id,
 			sessionTimeoutMs: BUILD_LIMIT_MS,
 			templateDrive,
 		}),
