@@ -21814,9 +21814,6 @@ msgstr "Isso remove do stage e reverte todas as alterações no stage. Arquivos 
 msgid "This workspace"
 msgstr "Esta área de trabalho"
 
-msgid "This workspace cannot become an environment yet"
-msgstr "Este espaço de trabalho ainda não pode se tornar um ambiente"
-
 msgid "This workspace has no project to branch from"
 msgstr "Este workspace não tem projeto do qual ramificar"
 

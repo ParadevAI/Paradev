@@ -21808,9 +21808,6 @@ msgstr "Це зніме з індексу та відкотить усі про�
 msgid "This workspace"
 msgstr "Цей робочий простір"
 
-msgid "This workspace cannot become an environment yet"
-msgstr "Цей робочий простір поки не можна зробити середовищем"
-
 msgid "This workspace has no project to branch from"
 msgstr "У цього робочого простору немає проєкту, від якого можна створити гілку"
 

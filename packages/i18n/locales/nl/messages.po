@@ -21814,9 +21814,6 @@ msgstr "Hiermee worden alle gestagede wijzigingen ge-unstaged en teruggedraaid. 
 msgid "This workspace"
 msgstr "Deze werkruimte"
 
-msgid "This workspace cannot become an environment yet"
-msgstr "Deze werkruimte kan nog geen omgeving worden"
-
 msgid "This workspace has no project to branch from"
 msgstr "Deze workspace heeft geen project om vanaf af te splitsen"
 

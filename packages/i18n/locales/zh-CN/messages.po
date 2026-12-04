@@ -21814,9 +21814,6 @@ msgstr "这将取消暂存并还原所有已暂存的更改。已暂存的新文
 msgid "This workspace"
 msgstr "此工作区"
 
-msgid "This workspace cannot become an environment yet"
-msgstr "此工作区暂时无法成为环境"
-
 msgid "This workspace has no project to branch from"
 msgstr "此工作区没有可供分叉的项目"
 

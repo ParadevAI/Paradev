@@ -21814,9 +21814,6 @@ msgstr "Tímto zrušíte přípravu a vrátíte všechny připravené změny. P�
 msgid "This workspace"
 msgstr "Tento pracovní prostor"
 
-msgid "This workspace cannot become an environment yet"
-msgstr "Tento pracovní prostor zatím nemůže být prostředím"
-
 msgid "This workspace has no project to branch from"
 msgstr "Tento pracovní prostor nemá projekt, ze kterého by šlo větvit"
 

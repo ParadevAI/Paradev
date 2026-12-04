@@ -24,6 +24,7 @@ let written: Record<string, unknown>[] = [];
 let runningBuilds: Record<string, unknown>[] = [];
 let configMatches = true;
 let reapplied: unknown[] = [];
+let workspaceDrive: string | null = null;
 
 stub(db.query.environments, { findFirst: async () => environment });
 stub(db.query.environmentBuilds, {
@@ -67,6 +68,7 @@ stub(access, {
 		status: "awake",
 		baseBranch: "main",
 		branch: "main",
+		workspaceDrive,
 	}),
 });
 stub(sandbox, {
@@ -117,6 +119,7 @@ beforeEach(() => {
 	runningBuilds = [];
 	configMatches = true;
 	reapplied = [];
+	workspaceDrive = null;
 });
 
 describe("environment.update machineSize", () => {
@@ -278,6 +281,20 @@ describe("environment.promote of a running workspace", () => {
 		deleteSandbox: async (name: string) => {
 			deleted.push(name);
 		},
+		stopForDriveFork: async () => {
+			order.push("stop");
+			return { sessionId: "sess_A" };
+		},
+		forkDetachedDrive: async (
+			_drive: string,
+			forkName: (region: string) => string,
+		) => {
+			order.push("fork");
+			return { templateDrive: forkName("sfo1"), region: "sfo1" };
+		},
+		scrubTemplateDrive: async () => {
+			order.push("scrub");
+		},
 	});
 	stub(environmentBuild, {
 		pruneGoldens: async (row: { id: string }) => {
@@ -385,5 +402,32 @@ describe("environment.promote of a running workspace", () => {
 		);
 		expect(deleted).toEqual([]);
 		expect(pruned).toEqual([ENVIRONMENT_ID]);
+	});
+
+	test("a drive workspace is saved as a fork of its drive: the source starts again before the scrub, and the row records the fork with no golden", async () => {
+		workspaceDrive = "drive-ws-a";
+		order.length = 0;
+		inserted.length = 0;
+		await caller.environment.promote({
+			cloudWorkspaceId: WORKSPACE_ID,
+			name: "Saved",
+		});
+		expect(order).toEqual(["stop", "fork", "restart", "scrub", "save"]);
+		expect(inserted).toContainEqual(
+			expect.objectContaining({
+				name: "Saved",
+				sourceKind: "image",
+				region: "sfo1",
+			}),
+		);
+		expect(inserted).toContainEqual(
+			expect.objectContaining({
+				trigger: "promote",
+				goldenRef: null,
+				templateDrive: expect.stringMatching(
+					/^tpl-[0-9a-f]{8}-[0-9a-f]{8}-sfo1$/,
+				),
+			}),
+		);
 	});
 });

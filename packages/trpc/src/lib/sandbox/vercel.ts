@@ -1032,6 +1032,87 @@ export async function stripWorkspaceIdentity(sandbox: Sandbox): Promise<void> {
 	});
 }
 
+const DRIVE_BINDS = [
+	[SANDBOX_PATHS.state, SANDBOX_PATHS.driveState],
+	[SANDBOX_PATHS.home, SANDBOX_PATHS.driveHome],
+	[SANDBOX_PATHS.workspace, SANDBOX_PATHS.driveWorkspace],
+] as const;
+
+/** `INHERITED_IDENTITY` as a drive keeps it; the rest is on the box's own disk, which a fork does not get. */
+export const DRIVE_INHERITED_IDENTITY = [
+	...INHERITED_IDENTITY.flatMap((path) =>
+		DRIVE_BINDS.flatMap(([boxPath, drivePath]) =>
+			path === boxPath || path.startsWith(`${boxPath}/`)
+				? [drivePath + path.slice(boxPath.length)]
+				: [],
+		),
+	),
+	SANDBOX_PATHS.workspaceDriveOwner,
+];
+
+/** A fork of a drive that a box holds is empty or stale, also after sync or fsfreeze. */
+export async function stopForDriveFork(
+	name: string,
+): Promise<{ sessionId: string | null } | null> {
+	const source = await getSandbox(name);
+	if (!source) throw new SandboxUnavailableError(name);
+	if (source.status !== "running") return null;
+	const stopped = { sessionId: sessionIdOf(source) };
+	await source.stop();
+	return stopped;
+}
+
+export async function forkDetachedDrive(
+	workspaceDrive: string,
+	forkName: (region: string) => string,
+): Promise<{ templateDrive: string; region: string }> {
+	if (!(await waitForDriveDetached(workspaceDrive))) {
+		throw new Error(`${workspaceDrive} is still attached`);
+	}
+	const drive = await Drive.get({ ...credentials(), name: workspaceDrive });
+	const templateDrive = forkName(drive.region);
+	await drive.fork({ name: templateDrive });
+	return { templateDrive, region: drive.region };
+}
+
+/** Removes the source workspace's identity from a drive fork, in an image box that never boots. */
+export async function scrubTemplateDrive(args: {
+	box: string;
+	templateDrive: string;
+	region: string;
+	organizationId: string;
+	environmentId: string;
+	buildId: string;
+}): Promise<void> {
+	try {
+		await createBuildBox({
+			name: args.box,
+			source: { kind: "image", region: args.region },
+			networkPolicy: "deny-all",
+			organizationId: args.organizationId,
+			environmentId: args.environmentId,
+			buildId: args.buildId,
+			sessionTimeoutMs: 5 * 60 * 1000,
+			templateDrive: args.templateDrive,
+		});
+		await runAsRoot(
+			args.box,
+			`rm -rf -- ${DRIVE_INHERITED_IDENTITY.join(" ")}`,
+		);
+	} finally {
+		await deleteSandbox(args.box, { madeByCaller: true });
+	}
+	if (!(await waitForDriveDetached(args.templateDrive))) {
+		throw new Error(`${args.templateDrive} is still attached`);
+	}
+}
+
+/** False while a box still holds it. */
+export async function deleteOwnDrive(name: string): Promise<boolean> {
+	if (!(await waitForDriveDetached(name))) return false;
+	return deleteDrive(name, { madeByCaller: true });
+}
+
 /** Returns the session it stopped. */
 export async function stopAndSnapshot(
 	name: string,

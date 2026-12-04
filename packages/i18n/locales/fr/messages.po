@@ -21814,9 +21814,6 @@ msgstr "Cette action désindexera et annulera toutes les modifications indexées
 msgid "This workspace"
 msgstr "Cet espace de travail"
 
-msgid "This workspace cannot become an environment yet"
-msgstr "Cet espace de travail ne peut pas encore devenir un environnement"
-
 msgid "This workspace has no project to branch from"
 msgstr "Cet espace de travail n'a aucun projet depuis lequel dupliquer"
 

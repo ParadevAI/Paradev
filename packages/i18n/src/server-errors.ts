@@ -497,12 +497,6 @@ export const serverErrorMessages: Record<
 					"Your plan does not include cloud environments. Upgrade in Settings, Billing to create one.",
 			}),
 		),
-	"serverError.environment.workspaceOnDrive": () =>
-		i18n._(
-			msg({
-				message: "This workspace cannot become an environment yet",
-			}),
-		),
 	"serverError.githubUser.notConfigured": () =>
 		i18n._(
 			msg({

@@ -21814,9 +21814,6 @@ msgstr "Damit werden alle gestageden √Ñnderungen aus dem Index genommen und zur√
 msgid "This workspace"
 msgstr "Dieser Arbeitsbereich"
 
-msgid "This workspace cannot become an environment yet"
-msgstr "Dieser Workspace kann noch keine Umgebung werden"
-
 msgid "This workspace has no project to branch from"
 msgstr "Dieser Workspace hat kein Projekt, von dem aus verzweigt werden kann"
 

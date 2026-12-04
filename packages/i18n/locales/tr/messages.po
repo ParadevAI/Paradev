@@ -21814,9 +21814,6 @@ msgstr "Bu işlem, hazırlanmış tüm değişiklikleri hazırlıktan çıkarır
 msgid "This workspace"
 msgstr "Bu çalışma alanı"
 
-msgid "This workspace cannot become an environment yet"
-msgstr "Bu çalışma alanı henüz bir ortama dönüştürülemez"
-
 msgid "This workspace has no project to branch from"
 msgstr "Bu çalışma alanının çatallanacak bir projesi yok"
 

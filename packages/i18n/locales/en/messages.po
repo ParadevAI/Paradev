@@ -21814,9 +21814,6 @@ msgstr "This will unstage and revert all staged changes. Staged new files will b
 msgid "This workspace"
 msgstr "This workspace"
 
-msgid "This workspace cannot become an environment yet"
-msgstr "This workspace cannot become an environment yet"
-
 msgid "This workspace has no project to branch from"
 msgstr "This workspace has no project to branch from"
 

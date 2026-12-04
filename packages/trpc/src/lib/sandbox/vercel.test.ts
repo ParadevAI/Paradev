@@ -15,6 +15,7 @@ import {
 	applyClaimInPlace,
 	CloudWorkspaceNotStartedError,
 	claimFileWrites,
+	DRIVE_INHERITED_IDENTITY,
 	deleteDrive,
 	deleteSandbox,
 	describeSandbox,
@@ -629,6 +630,23 @@ describe("provisionOnDrive", () => {
 		]);
 		expect(now).toBe(1_000);
 	});
+});
+
+test("a drive fork loses the identity a golden loses, at its drive path, and its owner", () => {
+	expect(DRIVE_INHERITED_IDENTITY).toEqual([
+		"/mnt/superset-drive/state/host.db",
+		"/mnt/superset-drive/state/host.db-wal",
+		"/mnt/superset-drive/state/host.db-shm",
+		"/mnt/superset-drive/state/checkouts",
+		"/mnt/superset-drive/state/agent-launched",
+		"/mnt/superset-drive/state/db-branch",
+		"/mnt/superset-drive/home/.paradev/host",
+		"/mnt/superset-drive/home/.superset/host",
+		"/mnt/superset-drive/home/.gitconfig",
+		"/mnt/superset-drive/workspace/.env",
+		"/mnt/superset-drive/home/.codex/auth.json",
+		"/mnt/superset-drive/owner",
+	]);
 });
 
 describe("promoteSandboxToEnvironment", () => {
