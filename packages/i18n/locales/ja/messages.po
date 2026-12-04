@@ -12712,6 +12712,9 @@ msgstr "マージされた変更の半数超が、人間の編集なしにエー
 msgid "serverError.plugins.ambiguousConnection"
 msgstr "{connector} の接続が複数一致します。不要なほうの接続を解除してください。"
 
+msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
+msgstr "複数のLinearアカウントが接続されています。Linearの接続を解除してから、使いたいアカウントを接続してください。"
+
 msgid "most developers"
 msgstr "大半の開発者"
 

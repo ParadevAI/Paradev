@@ -5,10 +5,6 @@ import {
 	userConnections,
 } from "../../../lib/connectors";
 
-/**
- * The caller's one live Linear connection, or the newest disconnected one so
- * the reconnect prompt still shows. More than one live connection is ambiguous.
- */
 export async function resolveLinearConnection(
 	organizationId: string,
 	userId: string,

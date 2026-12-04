@@ -12706,6 +12706,9 @@ msgstr "Більше половини злитих змін агенти пиш�
 msgid "serverError.plugins.ambiguousConnection"
 msgstr "Підходить кілька підключень {connector}; від'єднайте зайве."
 
+msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
+msgstr "Підключено кілька облікових записів Linear. Від'єднайте Linear, а потім підключіть потрібний обліковий запис."
+
 msgid "most developers"
 msgstr "більшість розробників"
 

@@ -12712,6 +12712,9 @@ msgstr "Hơn một nửa thay đổi được merge do agent viết mà không c
 msgid "serverError.plugins.ambiguousConnection"
 msgstr "Có nhiều hơn một kết nối {connector} khớp; hãy ngắt kết nối cái bạn không muốn."
 
+msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
+msgstr "Có nhiều hơn một tài khoản Linear được kết nối. Hãy ngắt kết nối Linear, rồi kết nối tài khoản bạn muốn."
+
 msgid "most developers"
 msgstr "phần lớn lập trình viên"
 
