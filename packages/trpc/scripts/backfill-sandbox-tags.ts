@@ -13,7 +13,8 @@ import { buildBoxNameFor } from "../src/lib/sandbox/environment-build/environmen
  * Adds the tags the product gives a new sandbox to the ones made before it:
  * every cloud workspace's box, every box an environment build ran in or
  * kept as a golden, and every environment's current golden. A tag a box
- * already has is kept; a value the rows disagree with is listed. Fills
+ * already has is kept and a value the rows disagree with is listed, except
+ * that kind environment becomes internal where the rows say internal. Fills
  * `environment_builds.provider_sandbox_id` on builds that started before the column.
  * Lists the sandboxes no row accounts for at the end.
  *
@@ -140,7 +141,13 @@ for await (const sandbox of await Sandbox.list({ ...credentials, limit: 50 })) {
 	listed.set(sandbox.name, sandbox.tags ?? {});
 }
 
-const counts = { tagged: 0, alreadyTagged: 0, gone: 0, named: 0 };
+const counts = {
+	tagged: 0,
+	alreadyTagged: 0,
+	gone: 0,
+	named: 0,
+	madeInternal: 0,
+};
 const disagreements: string[] = [];
 for (const [name, wanted] of targets) {
 	const current = listed.get(name);
@@ -148,20 +155,35 @@ for (const [name, wanted] of targets) {
 		counts.gone++;
 		continue;
 	}
+	const makeInternal =
+		current.kind === SANDBOX_KINDS.environment &&
+		wanted.kind === SANDBOX_KINDS.internal;
 	const missing = Object.entries(wanted).filter(([key]) => !(key in current));
 	for (const [key, value] of Object.entries(wanted)) {
+		if (key === "kind" && makeInternal) continue;
 		if (key in current && current[key] !== value) {
 			disagreements.push(`${name} ${key}=${current[key]}, rows say ${value}`);
 		}
 	}
-	if (missing.length === 0) {
+	if (missing.length === 0 && !makeInternal) {
 		counts.alreadyTagged++;
 		continue;
 	}
-	const tags = { ...Object.fromEntries(missing), ...current };
-	console.log(
-		`tags ${name} (kind=${current.kind ?? "none"}): add ${missing.map(([key, value]) => `${key}=${value}`).join(", ")}`,
-	);
+	const tags = {
+		...Object.fromEntries(missing),
+		...current,
+		...(makeInternal ? { kind: SANDBOX_KINDS.internal } : {}),
+	};
+	if (makeInternal) {
+		console.log(
+			`kind ${name}: ${SANDBOX_KINDS.environment} -> ${SANDBOX_KINDS.internal}`,
+		);
+	}
+	if (missing.length > 0) {
+		console.log(
+			`tags ${name} (kind=${current.kind ?? "none"}): add ${missing.map(([key, value]) => `${key}=${value}`).join(", ")}`,
+		);
+	}
 	if (apply) {
 		try {
 			const sandbox = await Sandbox.get({
@@ -179,6 +201,7 @@ for (const [name, wanted] of targets) {
 		}
 	}
 	counts.tagged++;
+	if (makeInternal) counts.madeInternal++;
 }
 
 for (const build of buildRows) {
@@ -206,7 +229,7 @@ const unaccounted = [...listed]
 	.map(([name, tags]) => `${name} ${JSON.stringify(tags)}`);
 
 console.log(
-	`${apply ? "tagged" : "to tag"}: ${counts.tagged}, already tagged: ${counts.alreadyTagged}, row without a sandbox: ${counts.gone}`,
+	`${apply ? "tagged" : "to tag"}: ${counts.tagged} (kind environment -> internal: ${counts.madeInternal}), already tagged: ${counts.alreadyTagged}, row without a sandbox: ${counts.gone}`,
 );
 console.log(
 	`${apply ? "named" : "to name"} (environment_builds.provider_sandbox_id): ${counts.named}`,
