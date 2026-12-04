@@ -82,7 +82,6 @@ export function chatSessionLines(
 
 const CHAT_READ_EVENTS = 200;
 
-/** Null when the terminal is not a chat's. */
 export async function readChatTerminalText({
 	terminalId,
 	maxLines,
