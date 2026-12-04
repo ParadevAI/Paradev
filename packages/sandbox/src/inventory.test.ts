@@ -24,7 +24,7 @@ test("summarizeInventory joins names and groups snapshots by the kind tag", () =
 			{
 				name: "envb-1",
 				currentSnapshotId: "snap_env",
-				tags: { kind: "environment_build" },
+				tags: { kind: "environment" },
 			},
 			{
 				name: "ws-a",
@@ -45,7 +45,7 @@ test("summarizeInventory joins names and groups snapshots by the kind tag", () =
 		],
 	);
 	expect(inventory.byKind).toEqual({
-		environment_build: {
+		environment: {
 			count: 1,
 			medianBytes: 8 * GB,
 			p90Bytes: 8 * GB,
@@ -72,7 +72,7 @@ test("summarizeInventory joins names and groups snapshots by the kind tag", () =
 		"ws-b",
 		"ws-a",
 	]);
-	expect(inventory.rows[0]?.kind).toBe("environment_build");
+	expect(inventory.rows[0]?.kind).toBe("environment");
 });
 
 test("missingCredentials flags absent and placeholder values", () => {

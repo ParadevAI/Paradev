@@ -1081,7 +1081,7 @@ export async function promoteSandboxToEnvironment(args: {
 		snapshotExpiration: 0,
 		keepLastSnapshots: { count: 1 },
 		tags: sandboxTags({
-			kind: SANDBOX_KINDS.environmentGolden,
+			kind: SANDBOX_KINDS.environment,
 			organizationId: args.organizationId,
 			environmentId: args.environmentId,
 		}),
@@ -1164,7 +1164,7 @@ export async function createBuildBox(args: {
 		snapshotExpiration: 0,
 		keepLastSnapshots: { count: 1 },
 		tags: sandboxTags({
-			kind: SANDBOX_KINDS.environmentBuild,
+			kind: SANDBOX_KINDS.environment,
 			organizationId: args.organizationId,
 			environmentId: args.environmentId,
 			buildId: args.buildId,

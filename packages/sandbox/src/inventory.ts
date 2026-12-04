@@ -29,8 +29,8 @@ export type SandboxInput = {
 export type InventoryRow = {
 	snapshotId: string;
 	name: string | null;
-	/** The box's `kind` tag: "environment" on boxes the tag backfill has not reached, "untagged" when no box or no tag. */
-	kind: SandboxKind | "environment" | "untagged";
+	/** The box's `kind` tag; "untagged" when no box holds the snapshot or the box has no tag. */
+	kind: SandboxKind | "untagged";
 	region: string;
 	sizeBytes: number;
 	lastUsedAt: number | null;

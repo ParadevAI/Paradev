@@ -144,10 +144,8 @@ export const SANDBOX_TAG_KEYS = {
 /** The values of the `kind` tag. */
 export const SANDBOX_KINDS = {
 	workspace: "workspace",
-	/** A golden saved from a workspace. */
-	environmentGolden: "environment_golden",
-	/** The box of one environment build; it keeps this kind after it becomes the golden. */
-	environmentBuild: "environment_build",
+	/** A box that belongs to an environment: a build's box, a build's template box, or a golden. */
+	environment: "environment",
 	/** Release goldens, probes and checks: platform cost, never a customer's. */
 	internal: "internal",
 } as const;

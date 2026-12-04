@@ -10,9 +10,10 @@ import { and, eq, isNull } from "drizzle-orm";
 import { buildBoxNameFor } from "../src/lib/sandbox/environment-build/environment-build";
 
 /**
- * Writes the tags the product gives a new sandbox onto the ones made before
- * it: every cloud workspace's box, every box an environment build ran in or
- * kept as a golden, and every environment's current golden. Fills
+ * Adds the tags the product gives a new sandbox to the ones made before it:
+ * every cloud workspace's box, every box an environment build ran in or
+ * kept as a golden, and every environment's current golden. A tag a box
+ * already has is kept; a value the rows disagree with is listed. Fills
  * `environment_builds.provider_sandbox_id` on builds that started before the column.
  * Lists the sandboxes no row accounts for at the end.
  *
@@ -85,12 +86,12 @@ const internalTags = (organizationId: string) =>
 	sandboxTags({ kind: SANDBOX_KINDS.internal, organizationId });
 const goldenTags = (environmentId: string, organizationId: string) =>
 	sandboxTags({
-		kind: SANDBOX_KINDS.environmentGolden,
+		kind: SANDBOX_KINDS.environment,
 		organizationId,
 		environmentId,
 	});
 
-// Later sources win: a build's box stays `environment_build` after it becomes the golden.
+// Later sources win: a build row adds its build id to the golden it made.
 const targets = new Map<string, Record<string, string>>();
 for (const row of environmentRows) {
 	targets.set(
@@ -115,7 +116,7 @@ for (const build of buildRows) {
 		build.trigger === "release"
 			? internalTags(build.organizationId)
 			: sandboxTags({
-					kind: SANDBOX_KINDS.environmentBuild,
+					kind: SANDBOX_KINDS.environment,
 					organizationId: build.organizationId,
 					environmentId: build.environmentId,
 					buildId: build.id,
@@ -134,28 +135,32 @@ for (const row of workspaceRows) {
 	);
 }
 
-const sameTags = (a: Record<string, string>, b: Record<string, string>) =>
-	JSON.stringify(Object.entries(a).sort()) ===
-	JSON.stringify(Object.entries(b).sort());
-
 const listed = new Map<string, Record<string, string>>();
 for await (const sandbox of await Sandbox.list({ ...credentials, limit: 50 })) {
 	listed.set(sandbox.name, sandbox.tags ?? {});
 }
 
 const counts = { tagged: 0, alreadyTagged: 0, gone: 0, named: 0 };
-for (const [name, tags] of targets) {
+const disagreements: string[] = [];
+for (const [name, wanted] of targets) {
 	const current = listed.get(name);
 	if (!current) {
 		counts.gone++;
 		continue;
 	}
-	if (sameTags(current, tags)) {
+	const missing = Object.entries(wanted).filter(([key]) => !(key in current));
+	for (const [key, value] of Object.entries(wanted)) {
+		if (key in current && current[key] !== value) {
+			disagreements.push(`${name} ${key}=${current[key]}, rows say ${value}`);
+		}
+	}
+	if (missing.length === 0) {
 		counts.alreadyTagged++;
 		continue;
 	}
+	const tags = { ...Object.fromEntries(missing), ...current };
 	console.log(
-		`tags ${name}: ${JSON.stringify(current)} -> ${JSON.stringify(tags)}`,
+		`tags ${name} (kind=${current.kind ?? "none"}): add ${missing.map(([key, value]) => `${key}=${value}`).join(", ")}`,
 	);
 	if (apply) {
 		try {
@@ -206,5 +211,7 @@ console.log(
 console.log(
 	`${apply ? "named" : "to name"} (environment_builds.provider_sandbox_id): ${counts.named}`,
 );
+console.log(`tags kept although the rows disagree: ${disagreements.length}`);
+for (const line of disagreements) console.log(`  ${line}`);
 console.log(`sandboxes no row accounts for: ${unaccounted.length}`);
 for (const line of unaccounted) console.log(`  ${line}`);

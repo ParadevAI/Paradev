@@ -671,7 +671,7 @@ describe("promoteSandboxToEnvironment", () => {
 		});
 		expect(sourceSnapshot).toBe("snap_now");
 		expect(createTags).toEqual({
-			kind: "environment_golden",
+			kind: "environment",
 			org: "org_1",
 			environment: "env_1",
 		});
