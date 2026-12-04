@@ -253,12 +253,11 @@ export async function snapshotTaken(
 export async function activateBuild(
 	buildId: string,
 	previousSourceRef: string,
-	templateSealed: boolean,
+	templateDrive: string | null,
 ): Promise<boolean> {
 	"use step";
 	const loaded = await loadBuild(buildId);
 	if (!loaded) throw new FatalError(NOT_RUNNING);
-	const { environment } = loaded;
 	const name = buildBoxNameFor(loaded.build);
 	if (loaded.build.status === "succeeded" && loaded.build.goldenRef === name) {
 		return true;
@@ -268,9 +267,7 @@ export async function activateBuild(
 		build: loaded.build,
 		previousSourceRef,
 		goldenRef: name,
-		templateDrive: templateSealed
-			? sandboxTemplateDrive(environment.id, buildId, environment.region)
-			: null,
+		templateDrive,
 	});
 }
 
@@ -285,16 +282,12 @@ export async function pruneOldGoldens(buildId: string): Promise<void> {
 	if (loaded) await pruneGoldens(loaded.environment);
 }
 
-export async function dropTemplate(buildId: string): Promise<void> {
+export async function dropTemplate(
+	buildId: string,
+	templateDrive: string,
+): Promise<void> {
 	"use step";
-	const loaded = await loadBuild(buildId);
-	if (!loaded || loaded.build.status === "succeeded") return;
-	const { environment } = loaded;
-	const templateDrive = sandboxTemplateDrive(
-		environment.id,
-		buildId,
-		environment.region,
-	);
+	if ((await loadBuild(buildId))?.build.status === "succeeded") return;
 	await deleteSandbox(templateBoxName(buildId), { madeByCaller: true });
 	if (!(await waitForDriveDetached(templateDrive))) {
 		console.error(

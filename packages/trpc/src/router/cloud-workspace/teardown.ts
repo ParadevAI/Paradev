@@ -81,6 +81,7 @@ export async function namedDrives(
 			.where(
 				and(
 					anyOf(environmentBuilds.templateDrive, names),
+					eq(environmentBuilds.status, "succeeded"),
 					isNull(environmentBuilds.goldenDeletedAt),
 					isNull(environmentBuilds.templateDeletedAt),
 					isNull(environments.archivedAt),
