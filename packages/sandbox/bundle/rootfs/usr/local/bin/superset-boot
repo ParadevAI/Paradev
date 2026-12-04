@@ -72,15 +72,7 @@ install -d -m 0755 -o "$SUPERSET_USER" -g "$SUPERSET_USER" "$SUPERSET_RUN_DIR"
 stamp "run.cleared"
 
 bind_drive() {
-	if [ ! -d "$SUPERSET_DRIVE_WORKSPACE_DIR" ]; then
-		[ "${SUPERSET_SANDBOX_OVERLAY:-}" = 1 ] && mountpoint -q "$SUPERSET_WORKSPACE_DRIVE_DIR" || return 0
-		install -d -o "$SUPERSET_USER" -g "$SUPERSET_USER" "$SUPERSET_DRIVE_HOME_DIR"
-		install -d "$SUPERSET_DRIVE_STATE_DIR" "$SUPERSET_DRIVE_DOCKER_DIR"
-		cp -a "$SUPERSET_USER_HOME"/. "$SUPERSET_DRIVE_HOME_DIR"/
-		# Made last: a boot that stops before this copies the home again.
-		install -d -o "$SUPERSET_USER" -g "$SUPERSET_USER" "$SUPERSET_DRIVE_WORKSPACE_DIR"
-		stamp "drive.laid_out"
-	fi
+	[ -d "$SUPERSET_DRIVE_WORKSPACE_DIR" ] || return 0
 	local src dst
 	while read -r src dst; do
 		mountpoint -q "$dst" && continue
