@@ -13,7 +13,8 @@ import {
 	type LaunchSource,
 } from "@superset/shared/host-routing";
 import { harnessBinary } from "../chat-v3/acpCatalogue";
-import { findOnPath, isExecutableFile } from "../chat-v3/agentCli";
+import { isExecutableFile } from "@superset/agent-setup/agent-binary";
+import { findOnPath } from "../chat-v3/agentCli";
 import type { HostDb } from "../db";
 import { getTerminalBaseEnv } from "../terminal/env";
 import {
