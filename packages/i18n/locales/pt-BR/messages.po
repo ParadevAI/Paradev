@@ -21306,6 +21306,9 @@ msgstr "A área de trabalho ainda não está pronta. Tente de novo."
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "A área de trabalho pode ter sido criada mesmo assim. Esta tela a abre se ela aparecer."
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "A área de trabalho foi iniciada enquanto era salva. Tente novamente."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "A área de trabalho fixada para esta automação não existe mais no host correspondente. Fixe outra nas configurações da automação."
 

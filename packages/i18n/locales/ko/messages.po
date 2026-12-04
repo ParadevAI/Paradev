@@ -21306,6 +21306,9 @@ msgstr "워크스페이스가 아직 준비되지 않았습니다. 다시 시도
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "워크스페이스가 생성되었을 수도 있습니다. 나타나면 이 화면에서 열립니다."
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "저장하는 동안 워크스페이스가 시작되었습니다. 다시 시도하세요."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "이 자동화가 고정된 워크스페이스가 해당 호스트에 더 이상 존재하지 않습니다. 자동화 설정에서 다른 워크스페이스를 고정하세요."
 

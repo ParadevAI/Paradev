@@ -21306,6 +21306,9 @@ msgstr "The workspace is not ready yet. Try again."
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "The workspace may still have been created. This screen opens it if it appears."
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "The workspace started while it was being saved. Try again."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 

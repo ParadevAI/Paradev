@@ -20,6 +20,7 @@ import {
 	deleteSandbox,
 	describeSandbox,
 	findSandboxSession,
+	forkDetachedDrive,
 	forkWorkspaceDrive,
 	keepaliveWindowMs,
 	listActiveWorkspaceSandboxes,
@@ -647,6 +648,29 @@ test("a drive fork loses the identity a golden loses, at its drive path, and its
 		"/mnt/superset-drive/home/.codex/auth.json",
 		"/mnt/superset-drive/owner",
 	]);
+});
+
+describe("forkDetachedDrive", () => {
+	const deleted: string[] = [];
+	let forked = false;
+	stub(Drive, {
+		get: async ({ name }: { name: string }) => ({
+			region: "sfo1",
+			currentSandboxName:
+				name === "drive-ws" && forked ? "woken-box" : undefined,
+			fork: async () => {
+				forked = true;
+			},
+			delete: async () => {
+				deleted.push(name);
+			},
+		}),
+	});
+
+	test("a box that took the drive during the fork makes the fork void: it is deleted and nothing is returned", async () => {
+		expect(await forkDetachedDrive("drive-ws", () => "tpl-1")).toBeNull();
+		expect(deleted).toEqual(["tpl-1"]);
+	});
 });
 
 describe("promoteSandboxToEnvironment", () => {

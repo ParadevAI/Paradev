@@ -21306,6 +21306,9 @@ msgstr "Workspace chưa sẵn sàng. Hãy thử lại."
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Workspace vẫn có thể đã được tạo. Màn hình này sẽ mở nó nếu xuất hiện."
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "Workspace đã khởi động trong khi đang được lưu. Hãy thử lại."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Workspace mà tự động hóa này ghim vào không còn tồn tại trên host của nó. Hãy ghim workspace khác trong cài đặt của tự động hóa."
 

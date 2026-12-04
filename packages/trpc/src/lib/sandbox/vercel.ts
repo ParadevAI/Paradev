@@ -1055,23 +1055,27 @@ export async function stopForDriveFork(
 	name: string,
 ): Promise<{ sessionId: string | null } | null> {
 	const source = await getSandbox(name);
-	if (!source) throw new SandboxUnavailableError(name);
-	if (source.status !== "running") return null;
+	if (source?.status !== "running") return null;
 	const stopped = { sessionId: sessionIdOf(source) };
 	await source.stop();
 	return stopped;
 }
 
+/** Null when a box took the drive while it was forked: a wake does not wait for a save. */
 export async function forkDetachedDrive(
 	workspaceDrive: string,
 	forkName: (region: string) => string,
-): Promise<{ templateDrive: string; region: string }> {
+): Promise<{ templateDrive: string; region: string } | null> {
 	if (!(await waitForDriveDetached(workspaceDrive))) {
 		throw new Error(`${workspaceDrive} is still attached`);
 	}
 	const drive = await Drive.get({ ...credentials(), name: workspaceDrive });
 	const templateDrive = forkName(drive.region);
 	await drive.fork({ name: templateDrive });
+	if ((await findDrive(workspaceDrive))?.currentSandboxName) {
+		await deleteOwnDrive(templateDrive);
+		return null;
+	}
 	return { templateDrive, region: drive.region };
 }
 
@@ -1097,8 +1101,14 @@ export async function scrubTemplateDrive(args: {
 		});
 		await runAsRoot(
 			args.box,
-			`rm -rf -- ${DRIVE_INHERITED_IDENTITY.join(" ")}`,
+			`rm -rf -- ${DRIVE_INHERITED_IDENTITY.join(" ")} && sync`,
 		);
+		await stopBuildBox(args.box);
+		const deadline = Date.now() + 60_000;
+		while (!(await buildBoxStopped(args.box))) {
+			if (Date.now() > deadline) throw new Error(`${args.box} did not stop`);
+			await delay(1000);
+		}
 	} finally {
 		await deleteSandbox(args.box, { madeByCaller: true });
 	}

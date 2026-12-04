@@ -672,6 +672,14 @@ export const environmentRouter = {
 				const fork = await forkDetachedDrive(workspaceDrive, (region) =>
 					sandboxTemplateDrive(environmentId, buildId, region),
 				).finally(() => restart(stopped));
+				if (!fork) {
+					throw userError({
+						code: "CONFLICT",
+						message:
+							"The workspace started while it was being saved. Try again.",
+						i18nKey: "serverError.environment.workspaceStartedDuringPromote",
+					});
+				}
 				await scrubTemplateDrive({
 					box: templateBoxName(buildId),
 					...fork,
