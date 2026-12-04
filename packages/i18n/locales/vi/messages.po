@@ -18343,6 +18343,9 @@ msgstr "Tìm trong tài liệu..."
 msgid "Search environments..."
 msgstr "Tìm environment..."
 
+msgid "Search file contents across the workspace"
+msgstr "Tìm nội dung tệp trong toàn bộ workspace"
+
 msgid "Search files"
 msgstr "Tìm tệp"
 
@@ -18369,6 +18372,15 @@ msgstr "Tìm trong lịch sử"
 
 msgid "Search in {frameTitle}…"
 msgstr "Tìm trong {frameTitle}…"
+
+msgid "Search in files..."
+msgstr "Tìm trong tệp..."
+
+msgid "Search in workspace"
+msgstr "Tìm trong workspace"
+
+msgid "Search in Workspace"
+msgstr "Tìm trong Workspace"
 
 msgid "Search issues…"
 msgstr "Tìm issue…"

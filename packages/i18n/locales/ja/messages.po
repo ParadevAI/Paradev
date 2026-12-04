@@ -18343,6 +18343,9 @@ msgstr "ドキュメントを検索..."
 msgid "Search environments..."
 msgstr "環境を検索..."
 
+msgid "Search file contents across the workspace"
+msgstr "ワークスペース全体のファイル内容を検索する"
+
 msgid "Search files"
 msgstr "ファイルを検索"
 
@@ -18369,6 +18372,15 @@ msgstr "履歴を検索"
 
 msgid "Search in {frameTitle}…"
 msgstr "{frameTitle}内を検索…"
+
+msgid "Search in files..."
+msgstr "ファイル内を検索..."
+
+msgid "Search in workspace"
+msgstr "ワークスペース内を検索"
+
+msgid "Search in Workspace"
+msgstr "ワークスペース内を検索"
 
 msgid "Search issues…"
 msgstr "Issueを検索…"

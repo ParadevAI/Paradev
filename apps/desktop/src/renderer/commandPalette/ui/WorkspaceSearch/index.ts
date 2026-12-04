@@ -1,0 +1,1 @@
+export { WorkspaceSearchFrame } from "./WorkspaceSearchFrame";

@@ -18337,6 +18337,9 @@ msgstr "Пошук у документації..."
 msgid "Search environments..."
 msgstr "Пошук середовищ..."
 
+msgid "Search file contents across the workspace"
+msgstr "Пошук за вмістом файлів у всьому робочому просторі"
+
 msgid "Search files"
 msgstr "Пошук файлів"
 
@@ -18363,6 +18366,15 @@ msgstr "Пошук в історії"
 
 msgid "Search in {frameTitle}…"
 msgstr "Пошук у {frameTitle}…"
+
+msgid "Search in files..."
+msgstr "Пошук у файлах..."
+
+msgid "Search in workspace"
+msgstr "Пошук у робочому просторі"
+
+msgid "Search in Workspace"
+msgstr "Пошук у робочому просторі"
 
 msgid "Search issues…"
 msgstr "Пошук issues…"

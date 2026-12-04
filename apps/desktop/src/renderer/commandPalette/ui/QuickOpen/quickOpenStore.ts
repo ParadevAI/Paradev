@@ -1,10 +1,19 @@
 import type { RecentFile } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/useRecentlyViewedFiles";
+import type { OpenFile } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import { create } from "zustand";
 
 export interface QuickOpenFileMatch {
 	absolutePath: string;
 	name: string;
 	relativePath: string;
+}
+
+export interface QuickOpenContentMatch {
+	absolutePath: string;
+	relativePath: string;
+	line: number;
+	column: number;
+	preview: string;
 }
 
 export interface QuickOpenProvider {
@@ -14,7 +23,9 @@ export interface QuickOpenProvider {
 	/** False until the workspace page can reach its host. */
 	canSearch: boolean;
 	searchFiles: (query: string) => Promise<QuickOpenFileMatch[]>;
+	searchContent: (query: string) => Promise<QuickOpenContentMatch[]>;
 	onSelectFile: (filePath: string) => void;
+	onSelectMatch: OpenFile;
 }
 
 interface QuickOpenState {

@@ -18343,6 +18343,9 @@ msgstr "Doku durchsuchen..."
 msgid "Search environments..."
 msgstr "Umgebungen suchen..."
 
+msgid "Search file contents across the workspace"
+msgstr "Dateiinhalte im gesamten Arbeitsbereich durchsuchen"
+
 msgid "Search files"
 msgstr "Dateien suchen"
 
@@ -18369,6 +18372,15 @@ msgstr "Verlauf durchsuchen"
 
 msgid "Search in {frameTitle}…"
 msgstr "In {frameTitle} suchen…"
+
+msgid "Search in files..."
+msgstr "In Dateien suchen..."
+
+msgid "Search in workspace"
+msgstr "Im Arbeitsbereich suchen"
+
+msgid "Search in Workspace"
+msgstr "Im Arbeitsbereich suchen"
 
 msgid "Search issues…"
 msgstr "Issues suchen…"

@@ -12,4 +12,7 @@ export type {
 	SectionId,
 } from "./core/types";
 export { toggleWorkspaceList } from "./modules/navigation/commands";
-export { openQuickOpen } from "./modules/workspace/commands";
+export {
+	openQuickOpen,
+	openSearchInWorkspace,
+} from "./modules/workspace/commands";

@@ -8,7 +8,7 @@ import {
 import { createFileRoute } from "@tanstack/react-router";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { openQuickOpen } from "renderer/commandPalette";
+import { openQuickOpen, openSearchInWorkspace } from "renderer/commandPalette";
 import { useQuickOpenStore } from "renderer/commandPalette/ui/QuickOpen";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useParadevShell } from "renderer/hooks/useParadevShell";
@@ -382,6 +382,7 @@ function WorkspaceContent() {
 	});
 
 	const {
+		openFilePane,
 		openFilePaneFromTreeClick,
 		openPinnedFilePane,
 		revealPath,
@@ -449,6 +450,19 @@ function WorkspaceContent() {
 		},
 		[workspaceClient, workspaceId],
 	);
+	const searchContent = useCallback(
+		async (query: string) => {
+			if (!workspaceClient) return [];
+			const { matches } =
+				await workspaceClient.trpcClient.filesystem.searchContent.query({
+					workspaceId,
+					query,
+					limit: QUICK_OPEN_SEARCH_LIMIT,
+				});
+			return matches;
+		},
+		[workspaceClient, workspaceId],
+	);
 	const canSearchFiles = workspaceClient !== null;
 	useEffect(() => {
 		registerQuickOpen({
@@ -457,7 +471,9 @@ function WorkspaceContent() {
 			openFilePaths,
 			canSearch: canSearchFiles,
 			searchFiles,
+			searchContent,
 			onSelectFile: handleQuickOpenSelectFile,
+			onSelectMatch: openFilePane,
 		});
 		return () => unregisterQuickOpen(workspaceId);
 	}, [
@@ -468,7 +484,9 @@ function WorkspaceContent() {
 		recentFiles,
 		openFilePaths,
 		searchFiles,
+		searchContent,
 		handleQuickOpenSelectFile,
+		openFilePane,
 	]);
 	const paneRegistry = usePaneRegistry({
 		onOpenDiff: openDiffPane,
@@ -619,6 +637,7 @@ function WorkspaceContent() {
 		activeAreaRef,
 	});
 	useHotkey("QUICK_OPEN", handleQuickOpen);
+	useHotkey("SEARCH_IN_WORKSPACE", openSearchInWorkspace);
 	useHotkey("NEW_CHAT", addChatTab);
 	useHotkey("RUN_WORKSPACE_COMMAND", () => {
 		void workspaceRun.toggleWorkspaceRun();

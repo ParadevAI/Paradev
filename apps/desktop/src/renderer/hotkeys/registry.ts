@@ -84,6 +84,19 @@ export const HOTKEYS_REGISTRY = {
 			message: "Search and open files in the current workspace",
 		}),
 	},
+	SEARCH_IN_WORKSPACE: {
+		key: {
+			mac: L("meta+shift+f"),
+			// ctrl+shift+f is already the per-pane "Find in ..." chord here.
+			windows: L("ctrl+shift+alt+f"),
+			linux: L("ctrl+shift+alt+f"),
+		},
+		label: msg({ message: "Search in Workspace" }),
+		category: "Navigation",
+		description: msg({
+			message: "Search file contents across the workspace",
+		}),
+	},
 
 	// Workspace switching
 	JUMP_TO_WORKSPACE_1: {

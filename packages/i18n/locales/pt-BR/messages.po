@@ -18343,6 +18343,9 @@ msgstr "Buscar na documentação..."
 msgid "Search environments..."
 msgstr "Buscar ambientes..."
 
+msgid "Search file contents across the workspace"
+msgstr "Buscar o conteúdo dos arquivos em toda a área de trabalho"
+
 msgid "Search files"
 msgstr "Buscar arquivos"
 
@@ -18369,6 +18372,15 @@ msgstr "Buscar no histórico"
 
 msgid "Search in {frameTitle}…"
 msgstr "Buscar em {frameTitle}…"
+
+msgid "Search in files..."
+msgstr "Buscar em arquivos..."
+
+msgid "Search in workspace"
+msgstr "Buscar na área de trabalho"
+
+msgid "Search in Workspace"
+msgstr "Buscar na área de trabalho"
 
 msgid "Search issues…"
 msgstr "Buscar issues…"

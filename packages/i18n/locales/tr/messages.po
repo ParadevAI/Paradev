@@ -18343,6 +18343,9 @@ msgstr "Belgelerde ara..."
 msgid "Search environments..."
 msgstr "Ortamlarda ara..."
 
+msgid "Search file contents across the workspace"
+msgstr "Çalışma alanının tamamında dosya içeriklerinde ara"
+
 msgid "Search files"
 msgstr "Dosyalarda ara"
 
@@ -18369,6 +18372,15 @@ msgstr "Geçmişte ara"
 
 msgid "Search in {frameTitle}…"
 msgstr "Şurada ara: {frameTitle}…"
+
+msgid "Search in files..."
+msgstr "Dosyalarda ara..."
+
+msgid "Search in workspace"
+msgstr "Çalışma alanında ara"
+
+msgid "Search in Workspace"
+msgstr "Çalışma Alanında Ara"
 
 msgid "Search issues…"
 msgstr "Issue ara…"

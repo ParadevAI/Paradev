@@ -18343,6 +18343,9 @@ msgstr "搜尋文件..."
 msgid "Search environments..."
 msgstr "搜尋環境..."
 
+msgid "Search file contents across the workspace"
+msgstr "在整個工作區中搜尋檔案內容"
+
 msgid "Search files"
 msgstr "搜尋檔案"
 
@@ -18369,6 +18372,15 @@ msgstr "搜尋歷史"
 
 msgid "Search in {frameTitle}…"
 msgstr "在{frameTitle}中搜尋…"
+
+msgid "Search in files..."
+msgstr "在檔案中搜尋..."
+
+msgid "Search in workspace"
+msgstr "在工作區中搜尋"
+
+msgid "Search in Workspace"
+msgstr "在工作區中搜尋"
 
 msgid "Search issues…"
 msgstr "搜尋議題…"
