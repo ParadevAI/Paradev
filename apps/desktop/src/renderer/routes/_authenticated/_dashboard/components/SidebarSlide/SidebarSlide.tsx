@@ -1,13 +1,41 @@
 import { TabVisibilityContext } from "@superset/panes";
 import { cn } from "@superset/ui/utils";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+	type MutableRefObject,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
+import {
+	type Follower,
+	holdFollowers,
+	locateFollowers,
+	moveFollowers,
+	planFollowers,
+	releaseFollowers,
+} from "./utils/followers";
 
 export type SidebarSlideMode = "closed" | "open" | "expanded";
+
+export interface SidebarSlideMove {
+	/** The layer that moves, or null while it is not rendered. */
+	panel: HTMLElement | null;
+	/** The screen area the panel moves through. */
+	path: { top: number; left: number; width: number; height: number };
+}
+
+const MAX_HOLD_MS = 300;
+const SETTLE_SLACK_MS = 100;
 
 interface SidebarSlideProps {
 	mode: SidebarSlideMode;
 	width: number;
-	onLayoutFrame?: () => void;
+	/** Runs before each move. The move waits for it, up to MAX_HOLD_MS. */
+	onMoveStart?: (move: SidebarSlideMove) => Promise<void> | undefined;
+	/** Runs once the panel is at rest after the moves that onMoveStart saw. */
+	onMoveEnd?: () => void;
 	keepMounted?: boolean;
 	alwaysMounted?: boolean;
 	durationMs?: number;
@@ -18,7 +46,8 @@ interface SidebarSlideProps {
 export function SidebarSlide({
 	mode,
 	width,
-	onLayoutFrame,
+	onMoveStart,
+	onMoveEnd,
 	keepMounted = false,
 	alwaysMounted = false,
 	durationMs = 300,
@@ -40,49 +69,117 @@ export function SidebarSlide({
 	const slideRef = useRef<HTMLDivElement>(null);
 	const layerRef = useRef<HTMLDivElement>(null);
 	const movingRef = useRef(false);
-	const onLayoutFrameRef = useRef(onLayoutFrame);
-	onLayoutFrameRef.current = onLayoutFrame;
+	const holdingRef = useRef(false);
+	const widthRef = useRef(width);
+	widthRef.current = width;
+	const onMoveStartRef = useRef(onMoveStart);
+	onMoveStartRef.current = onMoveStart;
+	const onMoveEndRef = useRef(onMoveEnd);
+	onMoveEndRef.current = onMoveEnd;
+	const settleRef = useRef<(() => void) | null>(null);
+	const startLeftsRef = useRef(new Map<HTMLElement, number>());
+	const followersRef = useRef<Follower[]>([]);
 
 	useEffect(() => {
 		const from = headingRef.current;
-		if (from === mode) return;
-		headingRef.current = mode;
-		const fromWidth = movingRef.current
-			? slideRef.current?.getBoundingClientRect().width
-			: undefined;
-		const fromOffset = movingRef.current
-			? measureOffset(slideRef.current, layerRef.current, edge)
-			: undefined;
-		movingRef.current = true;
-		if (mode !== "closed") setHasOpened(true);
-		setMove({ from, to: mode, fromWidth, fromOffset });
-		setArmed(false);
+		if (from === mode && !movingRef.current) {
+			// A move that waited on its hold was called off before it started.
+			endHold(holdingRef, onMoveEndRef);
+			return;
+		}
+		let cancelled = false;
+		let frame = 0;
 		let timer: ReturnType<typeof setTimeout> | undefined;
-		let frame = requestAnimationFrame(() => {
+		const start = () => {
+			if (cancelled) return;
+			headingRef.current = mode;
+			const fromWidth = movingRef.current
+				? slideRef.current?.getBoundingClientRect().width
+				: undefined;
+			const fromOffset = movingRef.current
+				? measureOffset(slideRef.current, layerRef.current, edge)
+				: undefined;
+			movingRef.current = true;
+			startLeftsRef.current =
+				from === "expanded" || mode === "expanded"
+					? new Map()
+					: locateFollowers(slideRef.current);
+			if (mode !== "closed") setHasOpened(true);
+			setMove({ from, to: mode, fromWidth, fromOffset });
+			setArmed(false);
 			frame = requestAnimationFrame(() => {
-				setArmed(true);
-				timer = setTimeout(() => {
-					cancelAnimationFrame(layoutFrame);
-					movingRef.current = false;
-					setSettled(mode);
-					setMove(null);
-				}, durationMs);
+				frame = requestAnimationFrame(() => {
+					setArmed(true);
+					const settle = () => {
+						if (settleRef.current !== settle) return;
+						settleRef.current = null;
+						clearTimeout(timer);
+						movingRef.current = false;
+						setSettled(mode);
+						setMove(null);
+					};
+					settleRef.current = settle;
+					timer = setTimeout(settle, durationMs + SETTLE_SLACK_MS);
+				});
 			});
+		};
+		holdingRef.current = true;
+		const hold = onMoveStartRef.current?.({
+			panel: layerRef.current,
+			path: movePath(
+				slideRef.current,
+				widthRef.current,
+				edge,
+				from === "expanded" || mode === "expanded",
+			),
 		});
-		let layoutFrame = requestAnimationFrame(function follow() {
-			onLayoutFrameRef.current?.();
-			layoutFrame = requestAnimationFrame(follow);
-		});
+		if (hold) {
+			void Promise.race([
+				hold.catch(() => {}),
+				new Promise((resolve) => setTimeout(resolve, MAX_HOLD_MS)),
+			]).then(start);
+		} else {
+			start();
+		}
 		return () => {
+			cancelled = true;
+			settleRef.current = null;
 			cancelAnimationFrame(frame);
-			cancelAnimationFrame(layoutFrame);
 			clearTimeout(timer);
 		};
 	}, [mode, durationMs, edge]);
 
 	useEffect(() => {
-		if (!move) onLayoutFrameRef.current?.();
+		if (move === null && !movingRef.current) endHold(holdingRef, onMoveEndRef);
 	}, [move]);
+
+	useEffect(() => () => endHold(holdingRef, onMoveEndRef), []);
+
+	useLayoutEffect(() => {
+		const slide = slideRef.current;
+		const to = move?.to;
+		const next =
+			slide && (to === "open" || to === "closed")
+				? planFollowers(slide, startLeftsRef.current, widthRef.current, to)
+				: [];
+		releaseFollowers(
+			followersRef.current.filter(
+				({ element }) => !next.some((follower) => follower.element === element),
+			),
+		);
+		followersRef.current = next;
+		holdFollowers(next);
+	}, [move]);
+
+	useLayoutEffect(() => {
+		if (armed) moveFollowers(followersRef.current, durationMs);
+	}, [armed, durationMs]);
+
+	useLayoutEffect(() => () => releaseFollowers(followersRef.current), []);
+
+	const onTransitionEnd = (event: React.TransitionEvent) => {
+		if (event.target === event.currentTarget) settleRef.current?.();
+	};
 
 	const fill = move
 		? move.from === "expanded" || move.to === "expanded"
@@ -122,6 +219,7 @@ export function SidebarSlide({
 		<div
 			ref={slideRef}
 			data-sidebar-slide=""
+			onTransitionEnd={onTransitionEnd}
 			className="relative flex h-full shrink-0 ease-[ease] motion-reduce:transition-none"
 			style={{
 				width: inFlow ? undefined : panelWidth,
@@ -133,6 +231,7 @@ export function SidebarSlide({
 			<div
 				ref={layerRef}
 				data-browser-layer={inFlow ? undefined : "raised"}
+				onTransitionEnd={onTransitionEnd}
 				className={cn(
 					"overflow-hidden",
 					inFlow
@@ -180,6 +279,38 @@ export function SidebarSlide({
 			</div>
 		</div>
 	);
+}
+
+function endHold(
+	holdingRef: MutableRefObject<boolean>,
+	onMoveEndRef: MutableRefObject<(() => void) | undefined>,
+): void {
+	if (!holdingRef.current) return;
+	holdingRef.current = false;
+	onMoveEndRef.current?.();
+}
+
+function movePath(
+	slide: HTMLElement | null,
+	width: number,
+	edge: "left" | "right",
+	expands: boolean,
+): SidebarSlideMove["path"] {
+	const box = (expands ? slide?.parentElement : slide)?.getBoundingClientRect();
+	if (!box) return { top: 0, left: 0, width: 0, height: 0 };
+	if (expands)
+		return {
+			top: box.top,
+			left: box.left,
+			width: box.width,
+			height: box.height,
+		};
+	return {
+		top: box.top,
+		left: edge === "left" ? box.left : box.right - width,
+		width,
+		height: box.height,
+	};
 }
 
 function measureOffset(

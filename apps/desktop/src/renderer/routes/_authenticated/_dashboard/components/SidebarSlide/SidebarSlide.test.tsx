@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
 import type { SidebarSlideMode } from "./SidebarSlide";
+import { SLIDE_FOLLOWER_CLASSNAME } from "./utils/followers";
 
 (
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -51,7 +52,7 @@ const settle = () =>
 	act(() => {
 		runFrame();
 		runFrame();
-		jest.advanceTimersByTime(1);
+		jest.advanceTimersByTime(1000);
 	});
 
 function renderSlide(mode: SidebarSlideMode, keepMounted = false) {
@@ -205,6 +206,89 @@ describe("SidebarSlide", () => {
 		const { rerender, getByTestId } = render(ui("open"));
 		rerender(ui("closed"));
 		expect(getByTestId("panel").parentElement?.className).toContain("left-0");
+	});
+
+	test("a move waits for its hold, and releases it once, with the panel back in flow", async () => {
+		let letGo = () => {};
+		let moves = 0;
+		const releasedAtWidth: string[] = [];
+		const ui = (mode: SidebarSlideMode) => (
+			<SidebarSlide
+				mode={mode}
+				width={300}
+				alwaysMounted
+				durationMs={1}
+				onMoveStart={() => {
+					moves++;
+					return new Promise<void>((resolve) => {
+						letGo = resolve;
+					});
+				}}
+				onMoveEnd={() => releasedAtWidth.push(space.style.width)}
+			>
+				{() => <Panel />}
+			</SidebarSlide>
+		);
+		const { container, rerender } = render(ui("closed"));
+		const space = container.querySelector(
+			"[data-sidebar-slide]",
+		) as HTMLElement;
+		const layer = space.firstElementChild as HTMLElement;
+		rerender(ui("open"));
+		expect(moves).toBe(1);
+		expect(layer.style.transform).toBe("");
+		await act(async () => letGo());
+		expect(layer.style.transform).toBe("translateX(300px)");
+		expect(releasedAtWidth).toEqual([]);
+		await settle();
+		expect(releasedAtWidth).toEqual([""]);
+	});
+
+	test("a move settles when its transition ends, before the fallback timer", async () => {
+		const slide = renderSlide("open", true);
+		slide.setMode("closed");
+		const content = slide.panel()?.parentElement as HTMLElement;
+		const layer = content.parentElement as HTMLElement;
+		await act(() => {
+			runFrame();
+			runFrame();
+		});
+		await act(() => {
+			content.dispatchEvent(new Event("transitionend", { bubbles: true }));
+		});
+		expect(content.hasAttribute("inert")).toBe(false);
+		await act(() => {
+			layer.dispatchEvent(new Event("transitionend", { bubbles: true }));
+		});
+		expect(content.hasAttribute("inert")).toBe(true);
+	});
+
+	test("a centered column beside the panel glides from where it was with the panel, and rests with it", async () => {
+		const ui = (mode: SidebarSlideMode) => (
+			<div>
+				<div data-testid="column" className={SLIDE_FOLLOWER_CLASSNAME} />
+				<SidebarSlide mode={mode} width={300} keepMounted durationMs={1}>
+					{() => <Panel />}
+				</SidebarSlide>
+			</div>
+		);
+		const { container, getByTestId, rerender } = render(ui("open"));
+		const column = getByTestId("column");
+		const space = container.querySelector(
+			"[data-sidebar-slide]",
+		) as HTMLElement;
+		column.getBoundingClientRect = () =>
+			({ left: space.style.width === "0px" ? 500 : 350 }) as DOMRect;
+		rerender(ui("closed"));
+		expect(column.style.translate).toBe("-150px");
+		await act(() => {
+			runFrame();
+			runFrame();
+		});
+		expect(column.style.translate).toBe("0px");
+		expect(column.style.transition).toBe("translate 1ms ease");
+		await settle();
+		expect(column.style.translate).toBe("");
 	});
 
 	test("settles on the last mode when toggled mid-move", async () => {
