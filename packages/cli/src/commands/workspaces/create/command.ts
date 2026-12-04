@@ -61,7 +61,7 @@ export default command({
 		surface: string()
 			.enum(...AGENT_SURFACES)
 			.desc(
-				"Open the spawned agent as a `chat` or a `terminal`, on a host (default: chat when your chat setting is on). The host opens a terminal for an agent it cannot chat with",
+				"Open the spawned agent as a `chat` or a `terminal`, on a host (default: chat when your chat setting is on, terminal with --model or --effort). The host opens a terminal for an agent it cannot chat with",
 			),
 		model: string().desc(
 			"Model for the spawned agent (agent-specific; omit to use the agent default)",
@@ -256,7 +256,7 @@ export default command({
 						{
 							agent: options.agent,
 							prompt: options.prompt,
-							surface: await resolveAgentSurface(ctx.api, options.surface),
+							surface: await resolveAgentSurface(ctx.api, options),
 							model: options.model,
 							effort: options.effort,
 							...(attachmentIds.length > 0 ? { attachmentIds } : {}),

@@ -92,6 +92,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	experimentalChat = false;
 	for (const [key, value] of savedWorkspaceEnv) {
 		if (value === undefined) delete process.env[key];
 		else process.env[key] = value;
@@ -201,19 +202,18 @@ describe("workspaces create", () => {
 
 	test("launches the agent as a chat when the user's chat setting is on", async () => {
 		experimentalChat = true;
-		try {
-			await invoke({ agent: "claude", prompt: "Implement the feature" });
-			expect(createInput).toMatchObject({ agents: [{ surface: "chat" }] });
+		await invoke({ agent: "claude", prompt: "Implement the feature" });
+		expect(createInput).toMatchObject({ agents: [{ surface: "chat" }] });
+	});
 
-			await invoke({
-				agent: "claude",
-				prompt: "Implement the feature",
-				surface: "terminal",
-			});
-			expect(createInput).toMatchObject({ agents: [{ surface: "terminal" }] });
-		} finally {
-			experimentalChat = false;
-		}
+	test("an explicit --surface wins over the chat setting", async () => {
+		experimentalChat = true;
+		await invoke({
+			agent: "claude",
+			prompt: "Implement the feature",
+			surface: "terminal",
+		});
+		expect(createInput).toMatchObject({ agents: [{ surface: "terminal" }] });
 	});
 
 	test("forwards effort to the agent launched with the workspace", async () => {

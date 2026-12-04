@@ -110,18 +110,17 @@ test("rejects session with projectId", async () => {
 	).rejects.toThrow("cannot be combined");
 	expect(request).toBeUndefined();
 });
-test("forwards an agent's surface, and falls back to terminal when the chat setting cannot be read", async () => {
+test("forwards an agent's explicit surface to the host", async () => {
 	await definition.handler(
-		{
-			...input,
-			agents: [
-				{ agent: "claude", prompt: "a", surface: "chat" },
-				{ agent: "codex", prompt: "b" },
-			],
-		},
+		{ ...input, agents: [{ agent: "claude", prompt: "a", surface: "chat" }] },
 		{},
 	);
-	expect(request?.input).toMatchObject({
-		agents: [{ surface: "chat" }, { surface: "terminal" }],
-	});
+	expect(request?.input).toMatchObject({ agents: [{ surface: "chat" }] });
+});
+test("launches a terminal when the chat setting cannot be read", async () => {
+	await definition.handler(
+		{ ...input, agents: [{ agent: "codex", prompt: "b" }] },
+		{},
+	);
+	expect(request?.input).toMatchObject({ agents: [{ surface: "terminal" }] });
 });

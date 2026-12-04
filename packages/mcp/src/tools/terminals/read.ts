@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
 	type ChatSessionEnvelope,
-	chatSessionLines,
+	readChatTerminalText,
 } from "@superset/shared/chat-session-text";
 import { z } from "zod";
 import type { McpContext } from "../../auth";
@@ -10,8 +10,6 @@ import {
 	workspaceLocationInput,
 	workspaceServiceCall,
 } from "../../workspace-service-target";
-
-const CHAT_READ_EVENTS = 200;
 
 export function register(server: McpServer): void {
 	defineTool(server, {
@@ -65,8 +63,7 @@ export function register(server: McpServer): void {
 	});
 }
 
-/** A chat agent has a terminal id but no screen; its journal stands in. */
-async function readChatTerminal(
+function readChatTerminal(
 	input: {
 		hostId?: string;
 		workspaceId: string;
@@ -74,28 +71,23 @@ async function readChatTerminal(
 		maxLines?: number;
 	},
 	ctx: McpContext,
-): Promise<{ terminalId: string; chatSessionId: string; text: string } | null> {
-	const bindings = await workspaceServiceCall<
-		Array<{ terminalId: string; chatSessionId?: string }>
-	>(input, ctx, "terminalAgents.listByWorkspace", "query", {
-		workspaceId: input.workspaceId,
-	}).catch(() => []);
-	const chatSessionId = bindings.find(
-		(binding) => binding.terminalId === input.terminalId,
-	)?.chatSessionId;
-	if (!chatSessionId) return null;
-
-	const page = await workspaceServiceCall<
-		{ ok: true; envelopes: ChatSessionEnvelope[] } | { ok: false }
-	>(input, ctx, "sessions.read", "query", {
-		workspaceId: input.workspaceId,
-		sessionId: chatSessionId,
-		limit: CHAT_READ_EVENTS,
-	});
-	const lines = page.ok ? chatSessionLines(page.envelopes) : [];
-	return {
+) {
+	return readChatTerminalText({
 		terminalId: input.terminalId,
-		chatSessionId,
-		text: (input.maxLines ? lines.slice(-input.maxLines) : lines).join("\n"),
-	};
+		maxLines: input.maxLines,
+		listBindings: () =>
+			workspaceServiceCall<
+				Array<{ terminalId: string; chatSessionId?: string }>
+			>(input, ctx, "terminalAgents.listByWorkspace", "query", {
+				workspaceId: input.workspaceId,
+			}),
+		readSession: (sessionId, limit) =>
+			workspaceServiceCall<
+				{ ok: true; envelopes: ChatSessionEnvelope[] } | { ok: false }
+			>(input, ctx, "sessions.read", "query", {
+				workspaceId: input.workspaceId,
+				sessionId,
+				limit,
+			}),
+	});
 }

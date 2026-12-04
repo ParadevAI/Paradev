@@ -79,7 +79,7 @@ export function register(server: McpServer): void {
 				effort: input.effort,
 				resumeSessionId: input.resumeSessionId,
 				attachmentIds: input.attachmentIds,
-				surface: await resolveAgentSurface(ctx, input.surface),
+				surface: await resolveAgentSurface(ctx, input),
 			});
 		},
 	});

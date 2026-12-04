@@ -46,11 +46,7 @@ function envelopeLine(envelope: ChatSessionEnvelope): string | null {
 	return `[item:${item.kind ?? "unknown"}]`;
 }
 
-/**
- * One line per chat item, session state change or turn state, oldest first.
- * A streamed item is journaled once per update; its latest version stands at
- * the place of its first.
- */
+/** A streamed item is journaled once per update; its last version takes its first place. */
 export function chatSessionLines(
 	envelopes: readonly ChatSessionEnvelope[],
 ): string[] {
@@ -82,4 +78,45 @@ export function chatSessionLines(
 		lines.push(line);
 	}
 	return lines;
+}
+
+const CHAT_READ_EVENTS = 200;
+
+/** Null when the terminal is not a chat's. */
+export async function readChatTerminalText({
+	terminalId,
+	maxLines,
+	listBindings,
+	readSession,
+}: {
+	terminalId: string;
+	maxLines?: number;
+	listBindings: () => Promise<
+		ReadonlyArray<{ terminalId: string; chatSessionId?: string | null }>
+	>;
+	readSession: (
+		chatSessionId: string,
+		limit: number,
+	) => Promise<
+		{ ok: true; envelopes: readonly ChatSessionEnvelope[] } | { ok: false }
+	>;
+}): Promise<{
+	terminalId: string;
+	chatSessionId: string;
+	text: string;
+} | null> {
+	const bindings = await listBindings().catch(() => []);
+	const chatSessionId = bindings.find(
+		(binding) => binding.terminalId === terminalId,
+	)?.chatSessionId;
+	if (!chatSessionId) return null;
+	const page = await readSession(chatSessionId, CHAT_READ_EVENTS);
+	const lines = page.ok
+		? chatSessionLines(page.envelopes).flatMap((line) => line.split("\n"))
+		: [];
+	return {
+		terminalId,
+		chatSessionId,
+		text: (maxLines ? lines.slice(-maxLines) : lines).join("\n"),
+	};
 }

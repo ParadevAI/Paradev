@@ -170,6 +170,14 @@ describe("agents create", () => {
 		expect(runInput?.surface).toBe("terminal");
 	});
 
+	test("keeps a launch with a pinned model in a terminal, where the host checks it", async () => {
+		experimentalChat = true;
+
+		await invoke(undefined, { prompt: "Review this diff", model: "sonnet" });
+
+		expect(runInput?.surface).toBe("terminal");
+	});
+
 	test("rejects combining resume and fork", async () => {
 		await expect(
 			invoke(undefined, {

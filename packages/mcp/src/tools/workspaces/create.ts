@@ -42,7 +42,7 @@ const agentLaunchSchema = z.object({
 			"Host-scoped attachment UUIDs. The host resolves these to absolute paths and appends them to the prompt.",
 		),
 	surface: agentSurfaceInput.describe(
-		"Host only: open the agent as a `chat` or a `terminal`. Omit to follow the user's chat setting, as the desktop app does; a cloud workspace always follows it. The host opens a terminal for an agent it cannot chat with.",
+		"Host only: open the agent as a `chat` or a `terminal`. Omit to follow the user's chat setting, as the desktop app does (`terminal` when `model` or `effort` is set); a cloud workspace always follows it. The host opens a terminal for an agent it cannot chat with.",
 	),
 });
 
@@ -267,18 +267,18 @@ export function register(server: McpServer): void {
 	});
 }
 
-async function withAgentSurfaces(
+function withAgentSurfaces(
 	ctx: McpContext,
 	agents: Array<z.infer<typeof agentLaunchSchema>> | undefined,
 ) {
-	if (!agents?.length) return agents;
-	const fallback = agents.every((agent) => agent.surface)
-		? undefined
-		: await resolveAgentSurface(ctx, undefined);
-	return agents.map((agent) => ({
-		...agent,
-		surface: agent.surface ?? fallback,
-	}));
+	return agents
+		? Promise.all(
+				agents.map(async (agent) => ({
+					...agent,
+					surface: await resolveAgentSurface(ctx, agent),
+				})),
+			)
+		: undefined;
 }
 
 async function createInCloud(

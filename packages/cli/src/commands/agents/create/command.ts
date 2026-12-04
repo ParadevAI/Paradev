@@ -44,7 +44,7 @@ export default command({
 		surface: string()
 			.enum(...AGENT_SURFACES)
 			.desc(
-				"`chat` or `terminal` (default: chat when your chat setting is on). The host opens a terminal for an agent it cannot chat with, and for --resume-session or --fork-session",
+				"`chat` or `terminal` (default: chat when your chat setting is on, terminal with --model or --effort). The host opens a terminal for an agent it cannot chat with, and for --resume-session or --fork-session",
 			),
 		model: string().desc(
 			"Model for this launch (agent-specific; omit to use the agent default)",
@@ -126,7 +126,7 @@ export default command({
 			: [];
 		const attachmentIds = [...(options.attachmentId ?? []), ...uploadedIds];
 
-		const surface = await resolveAgentSurface(ctx.api, options.surface);
+		const surface = await resolveAgentSurface(ctx.api, options);
 		const result = await target.client.agents.run.mutate({
 			workspaceId: options.workspace,
 			agent: options.agent,
