@@ -7823,6 +7823,9 @@ msgstr "Apakah saya perlu langganan agen coding sendiri?"
 msgid "Do nothing"
 msgstr "Tidak melakukan apa pun"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "Apakah Anda menyediakan Perjanjian Pemrosesan Data (DPA)?"
+
 msgid "Do you proxy my model calls?"
 msgstr "Apakah Anda mem-proxy panggilan model saya?"
 
@@ -7961,6 +7964,9 @@ msgstr "Mengunduh..."
 
 msgid "Downloads"
 msgstr "Unduhan"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "Draf"
@@ -16614,6 +16620,9 @@ msgstr "Baca changelog ↗"
 msgid "Read the docs"
 msgstr "Baca dokumentasi"
 
+msgid "Read the DPA"
+msgstr "Baca DPA"
+
 msgid "Read the guide"
 msgstr "Baca panduan"
 
@@ -23793,6 +23802,9 @@ msgstr "Ya. Worktree yang diimpor tetap di tempatnya, jadi kedua aplikasi bisa m
 
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "Ya. Pada paket dengan workspace cloud, pemilik dapat membeli GB-jam tambahan berapa pun seharga {packPrice} per GB-jam di Pengaturan, Penagihan. GB-jam yang dibeli dipakai setelah kumpulan bulanan dan tidak pernah kedaluwarsa, dan isi ulang otomatis dapat membeli lagi saat hampir habis."
+
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "Ya. DPA kami berlaku untuk setiap organisasi dengan paket Paradev berbayar. Paradev sudah menandatanganinya, jadi Anda tidak perlu menandatangani apa pun. DPA ini mencakup Klausul Kontrak Standar Uni Eropa dan Adendum Inggris."
 
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "Ya. Paradev telah menyelesaikan audit SOC 2 Type II dengan auditor independen, yang mencakup kontrol keamanan kami saat beroperasi dari waktu ke waktu. Minta laporannya dan tinjau dokumentasi keamanan kami di {trustHost}."

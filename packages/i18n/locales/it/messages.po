@@ -7823,6 +7823,9 @@ msgstr "Mi servono abbonamenti miei agli agenti di programmazione?"
 msgid "Do nothing"
 msgstr "Non fare nulla"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "Offrite un accordo sul trattamento dei dati (DPA)?"
+
 msgid "Do you proxy my model calls?"
 msgstr "Le mie chiamate ai modelli passano da un proxy?"
 
@@ -7961,6 +7964,9 @@ msgstr "Download..."
 
 msgid "Downloads"
 msgstr "Download"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "Bozza"
@@ -16614,6 +16620,9 @@ msgstr "Leggi il changelog ↗"
 msgid "Read the docs"
 msgstr "Leggi la documentazione"
 
+msgid "Read the DPA"
+msgstr "Leggi il DPA"
+
 msgid "Read the guide"
 msgstr "Leggi la guida"
 
@@ -23793,6 +23802,9 @@ msgstr "Sì. I worktree importati restano dove sono, quindi entrambe le app poss
 
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "Sì. Nei piani con workspace cloud, gli owner possono acquistare qualsiasi quantità di GB-ore extra a {packPrice} per GB-ora in Impostazioni, Fatturazione. Le GB-ore acquistate sono usate dopo il pool mensile e non scadono mai, e la ricarica automatica può acquistarne altre quando stanno per finire."
+
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "Sì. Il nostro DPA si applica a ogni organizzazione con un piano Paradev a pagamento. Paradev lo ha già firmato, quindi non devi firmare nulla. Include le clausole contrattuali standard dell'UE e l'Addendum del Regno Unito."
 
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "Sì. Paradev ha completato un audit SOC 2 Type II con un revisore indipendente, che copre i nostri controlli di sicurezza nel tempo. Richiedi il report e consulta la nostra documentazione sulla sicurezza su {trustHost}."

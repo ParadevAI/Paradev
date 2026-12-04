@@ -190,6 +190,10 @@ const LEGAL_LINKS: FooterLink[] = [
 		label: <Trans>Privacy</Trans>,
 	},
 	{
+		href: "/dpa",
+		label: <Trans>DPA</Trans>,
+	},
+	{
 		href: `${COMPANY.GITHUB_URL}/blob/main/LICENSE.md`,
 		label: <Trans>MIT License</Trans>,
 		external: true,

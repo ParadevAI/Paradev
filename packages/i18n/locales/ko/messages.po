@@ -7823,6 +7823,9 @@ msgstr "코딩 에이전트 구독이 따로 필요한가요?"
 msgid "Do nothing"
 msgstr "아무 동작 안 함"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "데이터 처리 계약(DPA)을 제공하나요?"
+
 msgid "Do you proxy my model calls?"
 msgstr "모델 호출을 프록시하나요?"
 
@@ -7961,6 +7964,9 @@ msgstr "다운로드 중..."
 
 msgid "Downloads"
 msgstr "다운로드"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "초안"
@@ -16614,6 +16620,9 @@ msgstr "변경 로그 읽기 ↗"
 msgid "Read the docs"
 msgstr "문서 읽기"
 
+msgid "Read the DPA"
+msgstr "DPA 읽기"
+
 msgid "Read the guide"
 msgstr "가이드 읽기"
 
@@ -23793,6 +23802,9 @@ msgstr "예. 가져온 worktree는 원래 위치에 그대로 있으므로 두 �
 
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "네. 클라우드 워크스페이스가 있는 플랜에서는 소유자가 설정의 결제에서 GB 시간당 {packPrice}에 추가 GB 시간을 원하는 만큼 구매할 수 있습니다. 구매한 GB 시간은 월간 풀 다음에 사용되며 만료되지 않고, 부족해지면 자동 충전으로 더 구매할 수 있습니다."
+
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "네. DPA는 Paradev 유료 플랜을 사용하는 모든 조직에 적용됩니다. Paradev가 이미 서명했으므로 따로 서명하실 필요가 없습니다. EU 표준 계약 조항과 영국 부속서가 포함되어 있습니다."
 
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "네. Paradev는 독립 감사인과 함께 SOC 2 Type II 감사를 완료했으며, 이는 일정 기간 운영된 보안 통제를 다룹니다. {trustHost}에서 보고서를 요청하고 보안 문서를 확인하세요."

@@ -7823,6 +7823,9 @@ msgstr "Heb ik eigen abonnementen op coding agents nodig?"
 msgid "Do nothing"
 msgstr "Niets doen"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "Bieden jullie een verwerkersovereenkomst (DPA) aan?"
+
 msgid "Do you proxy my model calls?"
 msgstr "Lopen mijn modelaanroepen via jullie proxy?"
 
@@ -7961,6 +7964,9 @@ msgstr "Downloaden..."
 
 msgid "Downloads"
 msgstr "Downloads"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "Draft"
@@ -16614,6 +16620,9 @@ msgstr "Lees de changelog ↗"
 msgid "Read the docs"
 msgstr "Lees de documentatie"
 
+msgid "Read the DPA"
+msgstr "Lees de DPA"
+
 msgid "Read the guide"
 msgstr "Lees de gids"
 
@@ -23793,6 +23802,9 @@ msgstr "Ja. Geïmporteerde worktrees blijven waar ze zijn, dus beide apps kunnen
 
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "Ja. Bij abonnementen met cloudwerkruimtes kunnen eigenaren in Instellingen, Facturering elk gewenst aantal extra GB-uren kopen voor {packPrice} per GB-uur. Gekochte GB-uren worden na de maandelijkse pool gebruikt en verlopen nooit, en automatisch bijkopen kan meer kopen wanneer ze opraken."
+
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "Ja. Onze DPA geldt voor elke organisatie met een betaald Paradev-abonnement. Paradev heeft de DPA al ondertekend, dus je hoeft niets te ondertekenen. De DPA bevat de standaardcontractbepalingen van de EU en het Britse addendum."
 
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "Ja. Paradev heeft een SOC 2 Type II-audit door een onafhankelijke auditor afgerond, over de werking van onze securitycontroles in de tijd. Vraag het rapport aan en bekijk onze securitydocumentatie op {trustHost}."
