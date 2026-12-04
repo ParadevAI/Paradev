@@ -29,6 +29,7 @@ import {
 	chatsReads,
 	chatsTurns,
 	files,
+	members,
 	users,
 } from "@superset/db/schema";
 import { findOrgMembership } from "@superset/db/utils";
@@ -185,11 +186,22 @@ async function assertOrgMember(userId: string, organizationId: string) {
 	if (!membership) throw notFound("Organization not found");
 }
 
-/** Answers "not found" to a non-member, so a group's existence does not leak. Returns the member's role. */
+/**
+ * Answers "not found" to a non-member, so a group's existence does not leak. Someone who left the group's
+ * organization is no longer a member of its chats. Returns the member's role.
+ */
 async function assertMember(userId: string, groupId: string) {
 	const [row] = await db
 		.select({ role: chatsGroupMembers.role })
 		.from(chatsGroupMembers)
+		.innerJoin(chatsGroups, eq(chatsGroups.id, chatsGroupMembers.groupId))
+		.innerJoin(
+			members,
+			and(
+				eq(members.organizationId, chatsGroups.organizationId),
+				eq(members.userId, chatsGroupMembers.userId),
+			),
+		)
 		.where(
 			and(
 				eq(chatsGroupMembers.groupId, groupId),
@@ -1708,6 +1720,9 @@ export const chatsRouter = {
 				if (group?.kind !== "group") {
 					throw invalid("Devs can only be added to groups");
 				}
+				if (group.organizationId !== input.organizationId) {
+					throw invalid("That group belongs to another organization");
+				}
 				const present = await tx
 					.select({ slug: chatsAgents.listingSlug })
 					.from(chatsAgents)
@@ -1873,7 +1888,10 @@ export const chatsRouter = {
 			await assertMember(user.id, input.groupId);
 			const [[group], [agent]] = await Promise.all([
 				db
-					.select({ kind: chatsGroups.kind })
+					.select({
+						kind: chatsGroups.kind,
+						organizationId: chatsGroups.organizationId,
+					})
 					.from(chatsGroups)
 					.where(eq(chatsGroups.id, input.groupId)),
 				db.select().from(chatsAgents).where(eq(chatsAgents.id, input.devId)),
@@ -1884,6 +1902,9 @@ export const chatsRouter = {
 			if (!agent) throw notFound("Dev not found");
 			if (agent.ownerUserId !== user.id) {
 				throw forbidden("You can only add or remove your own Devs");
+			}
+			if (agent.organizationId !== group.organizationId) {
+				throw invalid("That Dev belongs to another organization");
 			}
 			await db
 				.insert(chatsGroupAgents)

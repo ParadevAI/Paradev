@@ -1,5 +1,5 @@
 import { db } from "@superset/db/client";
-import { chatsAgents, chatsTurns } from "@superset/db/schema";
+import { chatsAgents, chatsGroupAgents, chatsTurns } from "@superset/db/schema";
 import { and, desc, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import { type BoxKeys, verifyBoxCredential } from "./box-tokens";
@@ -67,6 +67,22 @@ export async function boxAgent(
 			400,
 			"invalid",
 			`Say which chat with the ${CHAT_HEADER} header`,
+		);
+	}
+	const [link] = await db
+		.select({ agentId: chatsGroupAgents.agentId })
+		.from(chatsGroupAgents)
+		.where(
+			and(
+				eq(chatsGroupAgents.groupId, chat.data),
+				eq(chatsGroupAgents.agentId, box.agentId),
+			),
+		);
+	if (!link) {
+		throw new BoxRequestError(
+			403,
+			"forbidden",
+			"This Dev is no longer in that chat",
 		);
 	}
 	return { agentId: box.agentId, groupId: chat.data };

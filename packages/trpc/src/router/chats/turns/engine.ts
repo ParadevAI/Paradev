@@ -607,9 +607,19 @@ async function isOwnerOneToOne(turn: TurnRow): Promise<boolean> {
 	return row?.kind === "direct";
 }
 
-/** Whether another Dev asks this one something in a chat its owner is in. */
+/**
+ * Whether another Dev asks this one something in a chat its owner is in. Not
+ * when the asker was added from the directory: its instructions are someone
+ * else's, not the group's or a member's, so it gets no owner's notes.
+ */
 async function isDevAsk(turn: TurnRow): Promise<boolean> {
 	if (!turn.parentTurnId) return false;
+	const [asker] = await db
+		.select({ kind: chatsAgents.kind })
+		.from(chatsTurns)
+		.innerJoin(chatsAgents, eq(chatsAgents.id, chatsTurns.agentId))
+		.where(eq(chatsTurns.id, turn.parentTurnId));
+	if (asker?.kind === "added") return false;
 	const [row] = await db
 		.select({ id: chatsAgents.id })
 		.from(chatsAgents)

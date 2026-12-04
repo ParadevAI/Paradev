@@ -417,9 +417,7 @@ const taskComment = z.object({ text: z.string().trim().min(1).max(10_000) });
 
 /** `dev task`: a Dev's work on the tasks of its turn's chat. */
 async function tasks(deps: BoxApiDeps, request: Request, path: string) {
-	const claims = await boxTurn(deps.keys, request.headers, {
-		background: true,
-	});
+	const claims = await boxTurn(deps.keys, request.headers);
 	const actor = await devActor(claims);
 	const now = new Date();
 	if (path === "/cli/tasks") {

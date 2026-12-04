@@ -17,6 +17,7 @@ import {
 	chatsTaskNotes,
 	chatsTasks,
 	chatsTurns,
+	members,
 	tasks,
 	users,
 } from "@superset/db/schema";
@@ -103,6 +104,14 @@ async function loadChat(groupId: string): Promise<Chat> {
 			.select({ user: users })
 			.from(chatsGroupMembers)
 			.innerJoin(users, eq(users.id, chatsGroupMembers.userId))
+			.innerJoin(chatsGroups, eq(chatsGroups.id, chatsGroupMembers.groupId))
+			.innerJoin(
+				members,
+				and(
+					eq(members.organizationId, chatsGroups.organizationId),
+					eq(members.userId, chatsGroupMembers.userId),
+				),
+			)
 			.where(eq(chatsGroupMembers.groupId, groupId)),
 	]);
 	if (!group) throw new TaskError(404, "not_found", "Chat not found");
@@ -733,6 +742,20 @@ async function wakeForComment(
 ) {
 	const agentId = found.chat.assigneeAgentId ?? found.chat.createdByAgentId;
 	if (!agentId) return;
+	const [dev] = await db
+		.select({ kind: chatsAgents.kind, ownerUserId: chatsAgents.ownerUserId })
+		.from(chatsGroupAgents)
+		.innerJoin(chatsAgents, eq(chatsAgents.id, chatsGroupAgents.agentId))
+		.where(
+			and(
+				eq(chatsGroupAgents.groupId, found.chat.groupId),
+				eq(chatsGroupAgents.agentId, agentId),
+			),
+		);
+	if (!dev) return;
+	// A member's Dev that only made the task acts with its owner's access: only its owner's comment wakes it.
+	const isAssignee = found.chat.assigneeAgentId === agentId;
+	if (!isAssignee && dev.ownerUserId && dev.ownerUserId !== by.id) return;
 	const header = turnHeader("Task comment", [
 		["Task", `${found.task.id} "${found.task.title}"`],
 		["From", by.name],
