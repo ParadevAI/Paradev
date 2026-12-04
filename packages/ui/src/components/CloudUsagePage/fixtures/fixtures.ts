@@ -292,13 +292,6 @@ function usage(
 	return { range, items, total: total(rows), rowCount, nextCursor: null };
 }
 
-/** Removes dollars, as the router does with no rate. */
-export const withoutRate = (page: Usage): CloudUsage => ({
-	...page,
-	items: page.items.map((item) => ({ ...item, usageUsd: null })),
-	total: { ...page.total, usageUsd: null },
-});
-
 /** One row per billing day of the range up to today, as the router groups by `billingDay`: no workspaces count. */
 function byDay({ rows, boots }: Fleet, range: Range): Usage {
 	const days = new Map<string, Boot[]>();

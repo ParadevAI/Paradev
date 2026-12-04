@@ -2,7 +2,6 @@
 
 import { Trans } from "@lingui/react/macro";
 import {
-	type Amount,
 	type CloudAllowance,
 	cloudUsageDisplay,
 } from "@superset/shared/cloud-usage-display";
@@ -21,8 +20,8 @@ import { AllowanceLines } from "./components/AllowanceLines";
 import { SEGMENT_COLORS } from "./constants";
 
 interface AllowanceCardProps {
-	/** Our own count of the range's usage, shown when billing gives no breakdown. */
-	metered: Amount;
+	/** Our own count of the range's usage, shown when billing gives no breakdown; `usd` is null with no price. */
+	metered: { gbHours: number; usd: number | null };
 	/** The organization's price of one GB-hour, from `cloud.periods.list`. */
 	ratePerGbHour: number | null;
 	/** Null for a past period. */
@@ -44,10 +43,10 @@ export function AllowanceCard({
 	billing,
 	seats,
 }: AllowanceCardProps) {
-	const { dollarsFor } = useUsageFormat();
+	const { amount, dollarsFor } = useUsageFormat();
 	const shown = cloudUsageDisplay(
 		unavailable.some((item) => item.reason === "not_read") ? null : allowance,
-		metered,
+		{ gbHours: metered.gbHours, usd: metered.usd ?? 0 },
 		ratePerGbHour,
 	);
 	const dollars = dollarsFor([
@@ -56,7 +55,10 @@ export function AllowanceCard({
 		...(shown.over ? [shown.over.usd] : []),
 		...shown.lines.flatMap((line) => [line.used.usd, line.total.usd]),
 	]);
-	const used = dollars(shown.used.usd);
+	const used =
+		metered.usd === null
+			? amount({ usd: null, gbHours: shown.used.gbHours })
+			: dollars(shown.used.usd);
 	const held = shown.held && dollars(shown.held.usd);
 	const over = shown.over && dollars(shown.over.usd);
 	const segments = [

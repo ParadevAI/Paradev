@@ -20,7 +20,6 @@ import type {
 	CloudUsageLink,
 } from "../../types";
 import { periodParam } from "../../utils/periodParam";
-import { pricedPages, pricedQuery } from "../../utils/priced";
 import { workspaceOf } from "../../utils/workspaceOf";
 import { PageHeader } from "../PageHeader";
 import { PeriodStepper } from "../PeriodStepper";
@@ -49,13 +48,11 @@ export function CloudWorkspacePage({
 	workspaceId,
 	periods,
 	period,
-	workspace: unpriced,
+	workspace: query,
 	allTime,
-	boots: unpricedBoots,
+	boots,
 	openWorkspace,
 }: CloudWorkspacePageProps) {
-	const query = pricedQuery(unpriced);
-	const boots = pricedPages(unpricedBoots);
 	const { i18n } = useLingui();
 	const { formatNumber } = useFormat();
 	const { dollars, formatGbHours } = useUsageFormat();

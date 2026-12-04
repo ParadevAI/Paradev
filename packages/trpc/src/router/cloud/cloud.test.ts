@@ -723,3 +723,29 @@ test("an organization billed on the 31st sees its period start on the 31st", asy
 		owner.usage.query({ range: { period: "2026-10-31" } }),
 	).resolves.toBeDefined();
 });
+
+test("an enterprise plan with no billing period and no GB-hour price still gets its usage, unpriced", async () => {
+	const owner = caller(MAYA, {
+		tier: "enterprise",
+		startedAt: "2026-11-22T23:40:49.885Z",
+		readCloudUsage: async () => ({
+			...CLOUD_USAGE,
+			includedGbMinutes: null,
+			usedGbMinutes: 2040,
+			overageGbMinutes: 0,
+			limitReached: false,
+			overagePerGbHour: null,
+			resetsAt: null,
+		}),
+	});
+	const periods = await owner.periods.list({});
+	expect(periods).toMatchObject({ items: [], ratePerGbHour: null });
+	const byDay = await owner.usage.query({
+		range: { from: NOVEMBER.from, to: NOVEMBER.to },
+		groupBy: "billingDay",
+	});
+	expect(byDay.total).toMatchObject({ gbHours: 34, usageUsd: null });
+	await expect(
+		owner.usage.query({ range: { period: "current" } }),
+	).rejects.toMatchObject({ code: "BAD_REQUEST" });
+});
