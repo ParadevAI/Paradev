@@ -618,7 +618,7 @@ describe("browserRuntimeRegistry page events", () => {
 		return { persisted, placeholder };
 	};
 
-	test("shows a pending address until the navigation commits", async () => {
+	test("shows a pending address until the requested load completes", async () => {
 		const paneId = "pending-address";
 		const { placeholder } = open(paneId);
 		const pending = Promise.withResolvers<{ success: boolean }>();
@@ -637,6 +637,8 @@ describe("browserRuntimeRegistry page events", () => {
 				type: "did-navigate",
 				url: "http://localhost:4000/redirected",
 			});
+			pending.resolve({ success: true });
+			await settle();
 			expect(browserRuntimeRegistry.getState(paneId)).toMatchObject({
 				currentUrl: "http://localhost:4000/redirected",
 				pendingUrl: null,
@@ -677,6 +679,52 @@ describe("browserRuntimeRegistry page events", () => {
 			second.resolve({ success: true });
 			await Promise.allSettled([first.promise, second.promise]);
 			log.mockRestore();
+			browserRuntimeRegistry.destroy(paneId);
+			placeholder.remove();
+		}
+	});
+
+	test("late native events do not hide a newer pending address", async () => {
+		const paneId = "pending-replacement";
+		const { placeholder } = open(paneId);
+		const first = Promise.withResolvers<{ success: boolean }>();
+		const second = Promise.withResolvers<{ success: boolean }>();
+		navigate
+			.mockImplementationOnce(() => first.promise)
+			.mockImplementationOnce(() => second.promise);
+		try {
+			browserRuntimeRegistry.navigate(paneId, "localhost:4000/old");
+			browserRuntimeRegistry.navigate(paneId, "localhost:4000/new");
+			viewEvent(paneId, {
+				type: "did-navigate",
+				url: "http://localhost:4000/old",
+			});
+			expect(browserRuntimeRegistry.getState(paneId).pendingUrl).toBe(
+				"http://localhost:4000/new",
+			);
+			viewEvent(paneId, {
+				type: "did-fail-load",
+				errorCode: -105,
+				errorDescription: "failed",
+				validatedURL: "http://localhost:4000/old",
+			});
+			expect(browserRuntimeRegistry.getState(paneId).pendingUrl).toBe(
+				"http://localhost:4000/new",
+			);
+			viewEvent(paneId, {
+				type: "did-navigate",
+				url: "http://localhost:4000/final",
+			});
+			second.resolve({ success: true });
+			await settle();
+			expect(browserRuntimeRegistry.getState(paneId)).toMatchObject({
+				currentUrl: "http://localhost:4000/final",
+				pendingUrl: null,
+			});
+		} finally {
+			first.resolve({ success: true });
+			second.resolve({ success: true });
+			await Promise.allSettled([first.promise, second.promise]);
 			browserRuntimeRegistry.destroy(paneId);
 			placeholder.remove();
 		}

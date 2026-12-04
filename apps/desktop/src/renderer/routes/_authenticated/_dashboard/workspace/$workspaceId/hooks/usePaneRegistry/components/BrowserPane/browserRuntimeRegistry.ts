@@ -799,7 +799,6 @@ export class BrowserRuntimeRegistryImpl {
 			case "did-navigate":
 				this.setState(paneId, {
 					currentUrl: event.url,
-					pendingUrl: null,
 					hasCommittedPage: !!event.url && event.url !== "about:blank",
 					pageTitle: "",
 					faviconUrl: null,
@@ -828,7 +827,6 @@ export class BrowserRuntimeRegistryImpl {
 				this.setState(paneId, {
 					isLoading: false,
 					currentUrl: event.validatedURL,
-					pendingUrl: null,
 					pageTitle: "",
 					faviconUrl: null,
 					error: {
@@ -1045,6 +1043,8 @@ export class BrowserRuntimeRegistryImpl {
 		const entry = this.entries.get(paneId);
 		if (!entry) return;
 		const target = sanitizeUrl(url);
+		// Native events do not identify the request. Only its load result may clear
+		// the displayed address, even if a previous navigation's event arrives now.
 		const pending = this.ipc.browser.navigate.mutate({ paneId, url: target });
 		entry.pendingNavigation = pending;
 		this.setState(paneId, { pendingUrl: target });
