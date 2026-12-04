@@ -25,7 +25,7 @@ export function parseEnvOutput(stdout: string): Record<string, string> {
 	const env: Record<string, string> = {};
 	for (const line of stdout.split(/\r?\n/)) {
 		const match = ENV_LINE.exec(line.trimStart());
-		if (match?.[1] && match[2] !== undefined) {
+		if (match?.[1] && match[2] !== undefined && !match[2].includes("\0")) {
 			env[match[1]] = unquote(match[2]);
 		}
 	}
@@ -101,6 +101,7 @@ export function runEnvCommand(options: {
 		const chunks: Buffer[] = [];
 		let bytes = 0;
 		child.stdout?.on("data", (chunk: Buffer) => {
+			if (settled) return;
 			bytes += chunk.length;
 			if (bytes > MAX_OUTPUT_BYTES) {
 				killTree(child.pid);
