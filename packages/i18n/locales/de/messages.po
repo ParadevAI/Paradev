@@ -829,14 +829,11 @@ msgstr "{actor} hat die Verknüpfung mit dem Arbeitsbereich {workspace} aufgehob
 msgid "{actual} so far · ~{projected} projected"
 msgstr "{actual} bisher · ~{projected} erwartet"
 
+msgid "{addedCount} added"
+msgstr "{addedCount} hinzugefügt"
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} lässt dich seinen Subagents keine Nachrichten senden."
-
-msgid "{agentLabel} is not signed in for cloud workspaces yet. Sign in once so agents start ready."
-msgstr "{agentLabel} ist in Cloud-Arbeitsbereichen noch nicht angemeldet. Melde dich einmal an, damit Agenten sofort einsatzbereit starten."
-
-msgid "{agentLabel} is signed in on this machine as {localAccountLabel}, but not in cloud workspaces. Sign in once for cloud so agents start ready."
-msgstr "{agentLabel} ist auf diesem Rechner als {localAccountLabel} angemeldet, aber nicht in Cloud-Arbeitsbereichen. Melde dich einmal für die Cloud an, damit Agenten sofort einsatzbereit starten."
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "{agents}-Sitzungen werden fortgesetzt, wenn du ihren Workspace öffnest."
@@ -2178,6 +2175,9 @@ msgstr "Füge {repositoryName} zuerst als Projekt auf diesem Gerät hinzu"
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "#{prNumber} zur Merge-Warteschlange hinzufügen?"
 
+msgid "Add a {agentLabel} account"
+msgstr "{agentLabel}-Konto hinzufügen"
+
 msgid "Add a {providerLabel} API key"
 msgstr "{providerLabel}-API-Schlüssel hinzufügen"
 
@@ -2208,6 +2208,9 @@ msgstr "Kurze Zusammenfassung hinzufügen…"
 msgid "Add account"
 msgstr "Konto hinzufügen"
 
+msgid "Add accounts"
+msgstr "Konten hinzufügen"
+
 msgid "Add address or domain…"
 msgstr "Adresse oder Domain hinzufügen…"
 
@@ -2234,6 +2237,9 @@ msgstr "Weitere hinzufügen"
 
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Verbinde ein weiteres Konto oder trenne eines, das du nicht mehr brauchst."
+
+msgid "Add at least one agent to continue."
+msgstr "Füge mindestens einen Agenten hinzu, um fortzufahren."
 
 msgid "Add attachment"
 msgstr "Anhang hinzufügen"
@@ -2329,6 +2335,9 @@ msgstr "Projekt aus Ordner hinzufügen..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "Prompt hinzufügen, z. B. in $sentry nach Abstürzen suchen"
 
+msgid "Add rate limits to the public API"
+msgstr "Füge der öffentlichen API Rate-Limits hinzu"
+
 msgid "Add reaction…"
 msgstr "Reaktion hinzufügen…"
 
@@ -2403,6 +2412,9 @@ msgstr "Variablen hinzufügen"
 
 msgid "Add what it does"
 msgstr "Beschreiben, was er macht"
+
+msgid "Add your agent accounts"
+msgstr "Füge deine Agentenkonten hinzu"
 
 msgid "Add your first project"
 msgstr "Füge dein erstes Projekt hinzu"
@@ -3682,6 +3694,9 @@ msgstr "Zurück zu {parentTitle}"
 msgid "Back to About"
 msgstr "Zurück zu Über uns"
 
+msgid "Back to agents"
+msgstr "Zurück zu den Agenten"
+
 msgid "Back to automations"
 msgstr "Zurück zu Automatisierungen"
 
@@ -4595,6 +4610,9 @@ msgstr "Wird beim Anbieter geprüft."
 msgid "Checking workspaces"
 msgstr "Arbeitsbereiche werden geprüft"
 
+msgid "Checking your cloud setup…"
+msgstr "Deine Cloud-Einrichtung wird geprüft…"
+
 msgid "Checking..."
 msgstr "Wird geprüft..."
 
@@ -5173,6 +5191,12 @@ msgstr "Cloud-Workspaces brauchen den Team- oder Ultra-Plan. Upgraden Sie in Ein
 
 msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
 msgstr "Cloud-Arbeitsbereiche öffnen sich darauf, und seine Paradev-Konfiguration führt die Einrichtung aus. Die anderen werden daneben ausgecheckt."
+
+msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
+msgstr "Cloud-Arbeitsbereiche führen jeden Agenten mit seinem eigenen Konto aus. Füge die Agenten hinzu, die du nutzt. Weitere kannst du später unter Einstellungen → Agenten hinzufügen."
+
+msgid "Cloud workspaces use this account when they run {agentLabel}."
+msgstr "Cloud-Arbeitsbereiche verwenden dieses Konto, wenn sie {agentLabel} ausführen."
 
 msgid "Cloud workspaces will stop running {agentLabel} with it."
 msgstr "Cloud-Workspaces führen {agentLabel} damit nicht mehr aus."
@@ -7951,6 +7975,9 @@ msgstr "Noch kein Konto? <0>Registrieren</0>"
 msgid "Don't Save"
 msgstr "Nicht speichern"
 
+msgid "done"
+msgstr "fertig"
+
 msgid "Done"
 msgstr "Erledigt"
 
@@ -8429,6 +8456,9 @@ msgstr "Neuen Wert eingeben"
 
 msgid "Enter this code on the page we opened:"
 msgstr "Gib diesen Code auf der geöffneten Seite ein:"
+
+msgid "Enter this code when it asks for one:"
+msgstr "Gib diesen Code ein, wenn du danach gefragt wirst:"
 
 msgid "Enter this code when OpenAI asks for it:"
 msgstr "Gib diesen Code ein, wenn OpenAI danach fragt:"
@@ -9433,6 +9463,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Review abschließen"
 
+msgid "Finish signing in to {agentLabel} in your browser"
+msgstr "Schließe die Anmeldung bei {agentLabel} im Browser ab"
+
 msgid "Finished"
 msgstr "Abgeschlossen"
 
@@ -9477,6 +9510,9 @@ msgstr "Behebe neue Fehler in web. Reproduziere jeden in einem Test und öffne e
 
 msgid "Fix production bugs"
 msgstr "Produktionsfehler beheben"
+
+msgid "Fix the typo in the page title"
+msgstr "Behebe den Tippfehler im Seitentitel"
 
 msgid "fix-auth-redirect"
 msgstr "fix-auth-redirect"
@@ -9890,6 +9926,9 @@ msgstr "Paradev Pro holen"
 msgid "Get started"
 msgstr "Loslegen"
 
+msgid "Get started with cloud"
+msgstr "Mit der Cloud loslegen"
+
 msgid "Get support"
 msgstr "Support erhalten"
 
@@ -9898,6 +9937,9 @@ msgstr "Pro optimal nutzen"
 
 msgid "Get the mobile app"
 msgstr "Mobile App holen"
+
+msgid "Get the Team plan"
+msgstr "Team-Tarif holen"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "Erhält eine Einladung zu {organizationName}"
@@ -10551,6 +10593,9 @@ msgstr "Inaktiv"
 
 msgid "Idle · branch pushed"
 msgstr "Inaktiv · Branch gepusht"
+
+msgid "If the browser does not open, use the link in the terminal below."
+msgstr "Wenn sich der Browser nicht öffnet, nutze den Link im Terminal unten."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Wenn du wechseln möchtest, sichere deine Branches und exportiere die gewünschten Daten. Exporte importieren keine Conductor-Chats in {companyName}."
@@ -11667,9 +11712,6 @@ msgstr "Lass den Agenten steuern."
 
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Deinen Cloud-Arbeitsbereichen Zugriff auf diesen Host erlauben?"
-
-msgid "Lets your organization list and clone repositories"
-msgstr "Erlaubt deiner Organisation, Repositories aufzulisten und zu klonen"
 
 msgid "Letter spacing (px)"
 msgstr "Zeichenabstand (px)"
@@ -14318,6 +14360,9 @@ msgstr "Onboarding-Redesign"
 msgid "Once"
 msgstr "Einmal"
 
+msgid "Once per organization, to list and clone repositories"
+msgstr "Einmal pro Organisation, um Repositories aufzulisten und zu klonen"
+
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "Ein Chat, der eine Aufgabe plant, parallele Agenten über Worktrees verteilt und die Ergebnisse wieder zusammenführt."
 
@@ -14896,6 +14941,9 @@ msgstr "Sheet öffnen"
 msgid "Open ship options"
 msgstr "Versandoptionen öffnen"
 
+msgid "Open sign-in page"
+msgstr "Anmeldeseite öffnen"
+
 msgid "Open Source"
 msgstr "Open Source"
 
@@ -14946,6 +14994,9 @@ msgstr "Terminals öffnen und Agenten Prompts geben"
 
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Öffnet den Änderungen-Bereich in einem neuen Tab oder fokussiert den bestehenden"
+
+msgid "Open the ChatGPT sign-in page."
+msgstr "Öffne die Anmeldeseite von ChatGPT."
 
 msgid "Open the disk image from your <0>Downloads</0> folder"
 msgstr "Öffne das Disk-Image aus deinem Ordner <0>Downloads</0>"
@@ -15026,6 +15077,9 @@ msgstr "Seiten öffnen"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Terminal wird geöffnet"
+
+msgid "Opens your browser. Uses your Claude plan."
+msgstr "Öffnet deinen Browser. Nutzt deinen Claude-Tarif."
 
 msgid "Operator"
 msgstr "Operator"
@@ -15594,6 +15648,9 @@ msgstr "Einfügen"
 msgid "Paste a link"
 msgstr "Link einfügen"
 
+msgid "Paste a setup token"
+msgstr "Setup-Token einfügen"
+
 msgid "Paste an API key instead"
 msgstr "Stattdessen einen API-Schlüssel einfügen"
 
@@ -15660,6 +15717,12 @@ msgstr "{total} zahlen"
 
 msgid "Pay now"
 msgstr "Jetzt bezahlen"
+
+msgid "Pay per token with your {providerName} API key."
+msgstr "Zahle pro Token mit deinem {providerName}-API-Schlüssel."
+
+msgid "Pay per token with your API key."
+msgstr "Zahle pro Token mit deinem API-Schlüssel."
 
 msgid "Payment failed."
 msgstr "Zahlung fehlgeschlagen."
@@ -15784,6 +15847,9 @@ msgstr "Wähle einen Projekt-Speicherort"
 
 msgid "Pick a reason"
 msgstr "Grund auswählen"
+
+msgid "Pick a repository"
+msgstr "Repository auswählen"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Wählen Sie ein Repository mit einer Plugin-Marketplace-Datei. Paradev synchronisiert seine Plugins jetzt und bei jeder weiteren Synchronisierung."
@@ -18027,6 +18093,9 @@ msgstr "{0} jetzt ausführen"
 msgid "Run <0>{tokenCommand}</0><1><2/></1> in a terminal and paste the token you get back here."
 msgstr "Führe <0>{tokenCommand}</0><1><2/></1> in einem Terminal aus und füge den Token, den du erhältst, hier ein."
 
+msgid "Run <0>claude setup-token</0> in a terminal and paste the token."
+msgstr "Führe <0>claude setup-token</0> in einem Terminal aus und füge das Token ein."
+
 msgid "Run 01"
 msgstr "Run 01"
 
@@ -19085,9 +19154,6 @@ msgstr "Einrichten"
 msgid "Set up {0}"
 msgstr "{0} einrichten"
 
-msgid "Set up {agentLabel} for cloud workspaces?"
-msgstr "{agentLabel} für Cloud-Arbeitsbereiche einrichten?"
-
 msgid "Set up a host over SSH"
 msgstr "Host über SSH einrichten"
 
@@ -19532,6 +19598,9 @@ msgstr "Melde dich mit einem anderen Konto an oder bitte einen Admin der Organis
 
 msgid "Sign in with ChatGPT"
 msgstr "Mit ChatGPT anmelden"
+
+msgid "Sign in with Claude"
+msgstr "Mit Claude anmelden"
 
 msgid "Sign in with email"
 msgstr "Mit E-Mail anmelden"
@@ -20111,6 +20180,9 @@ msgstr "Agent starten"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Starte Agenten automatisch: durch einen Sentry-Fehler, ein Linear-Issue, einen GitHub-Pull-Request oder einen Zeitplan, den der Agent selbst festlegt."
+
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
+msgstr "Starte Agenten in Cloud-Arbeitsbereichen, die weiterlaufen, wenn dein Laptop zugeklappt ist. In den Tarifen Team und Ultra enthalten."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Starte einen Agenten nach Zeitplan, bei einem Ereignis in deinen Tools oder per Webhook. Jede Ausführung öffnet einen Arbeitsbereich, den du prüfen kannst."
@@ -20783,6 +20855,9 @@ msgstr "Team"
 msgid "Team"
 msgstr "Team"
 
+msgid "TEAM"
+msgstr "TEAM"
+
 msgid "Team activity feed"
 msgstr "Team-Aktivitätsfeed"
 
@@ -20791,6 +20866,9 @@ msgstr "Team-Zusammenarbeit"
 
 msgid "Team Collaboration"
 msgstr "Team-Zusammenarbeit"
+
+msgid "Team Features"
+msgstr "Team-Funktionen"
 
 msgid "Team members"
 msgstr "Teammitglieder"
@@ -22769,6 +22847,9 @@ msgstr "Aktualisiere den Host-Dienst auf beiden Computern und versuche es erneut
 msgid "Update the host service on this device and try again."
 msgstr "Aktualisiere den Host-Dienst auf diesem Gerät und versuche es erneut."
 
+msgid "Update the setup guide"
+msgstr "Aktualisiere die Einrichtungsanleitung"
+
 msgid "Update the value for <0>{key}</0>"
 msgstr "Wert für <0>{key}</0> aktualisieren"
 
@@ -22929,6 +23010,9 @@ msgstr "“{0}” verwenden"
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Nutze einen Pfad relativ zum Arbeitsbereich oder einen absoluten Ordner."
 
+msgid "Use an API key"
+msgstr "API-Schlüssel verwenden"
+
 msgid "Use another account to connect {connectorName}"
 msgstr "Verwende ein anderes Konto, um {connectorName} zu verbinden"
 
@@ -23061,6 +23145,9 @@ msgstr "user@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host, ssh://user@host:2222 oder ein Alias aus der ssh-Konfiguration"
+
+msgid "Uses your ChatGPT plan. You approve a short code."
+msgstr "Nutzt deinen ChatGPT-Tarif. Du bestätigst einen kurzen Code."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId passt nicht zum Projekt des Arbeitsbereichs"
@@ -23294,6 +23381,9 @@ msgstr "Warte auf die Anmeldung …"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Warten auf die erste Nachricht des Subagenten …"
+
+msgid "Waiting for you to approve. Keep this window open."
+msgstr "Warte auf deine Freigabe. Lass dieses Fenster geöffnet."
 
 msgid "Waiting for you to finish in the browser…"
 msgstr "Warte, bis du im Browser fertig bist…"

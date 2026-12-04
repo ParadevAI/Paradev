@@ -829,14 +829,11 @@ msgstr "{actor} 取消关联工作区 {workspace}"
 msgid "{actual} so far · ~{projected} projected"
 msgstr "目前{actual} · 预计约{projected}"
 
+msgid "{addedCount} added"
+msgstr "已添加 {addedCount} 个"
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} 不允许你向其子智能体发送消息。"
-
-msgid "{agentLabel} is not signed in for cloud workspaces yet. Sign in once so agents start ready."
-msgstr "{agentLabel} 尚未在云工作区中登录。登录一次，智能体启动后即可直接使用。"
-
-msgid "{agentLabel} is signed in on this machine as {localAccountLabel}, but not in cloud workspaces. Sign in once for cloud so agents start ready."
-msgstr "{agentLabel} 已在本机以 {localAccountLabel} 登录，但尚未在云工作区中登录。为云端登录一次，智能体启动后即可直接使用。"
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "打开对应工作区时，{agents} 会话会恢复。"
@@ -2178,6 +2175,9 @@ msgstr "请先将 {repositoryName} 添加为本设备上的项目"
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "将 #{prNumber} 加入合并队列?"
 
+msgid "Add a {agentLabel} account"
+msgstr "添加 {agentLabel} 账号"
+
 msgid "Add a {providerLabel} API key"
 msgstr "添加 {providerLabel} API密钥"
 
@@ -2208,6 +2208,9 @@ msgstr "添加简短摘要…"
 msgid "Add account"
 msgstr "添加账户"
 
+msgid "Add accounts"
+msgstr "添加账号"
+
 msgid "Add address or domain…"
 msgstr "添加地址或域名…"
 
@@ -2234,6 +2237,9 @@ msgstr "再添加一个"
 
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "连接其他账号，或断开不再使用的账号。"
+
+msgid "Add at least one agent to continue."
+msgstr "至少添加一个代理才能继续。"
 
 msgid "Add attachment"
 msgstr "添加附件"
@@ -2329,6 +2335,9 @@ msgstr "从文件夹添加项目..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "添加提示词，例如：在$sentry中查找崩溃"
 
+msgid "Add rate limits to the public API"
+msgstr "为公共 API 添加速率限制"
+
 msgid "Add reaction…"
 msgstr "添加回应…"
 
@@ -2403,6 +2412,9 @@ msgstr "添加变量"
 
 msgid "Add what it does"
 msgstr "添加它的用途"
+
+msgid "Add your agent accounts"
+msgstr "添加你的代理账号"
 
 msgid "Add your first project"
 msgstr "添加你的第一个项目"
@@ -3682,6 +3694,9 @@ msgstr "返回 {parentTitle}"
 msgid "Back to About"
 msgstr "返回关于页"
 
+msgid "Back to agents"
+msgstr "返回代理列表"
+
 msgid "Back to automations"
 msgstr "返回自动化"
 
@@ -4595,6 +4610,9 @@ msgstr "正在向提供商核验。"
 msgid "Checking workspaces"
 msgstr "正在检查工作区"
 
+msgid "Checking your cloud setup…"
+msgstr "正在检查你的云设置…"
+
 msgid "Checking..."
 msgstr "正在检查..."
 
@@ -5173,6 +5191,12 @@ msgstr "云工作区需要 Team 或 Ultra 方案。请在设置的账单中升�
 
 msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
 msgstr "云工作区会在其上打开，并由它的 Paradev 配置运行设置。其他仓库会检出在旁边。"
+
+msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
+msgstr "云工作区使用每个代理自己的账号运行它。添加你使用的代理。你也可以稍后在 设置 → 代理 中添加更多。"
+
+msgid "Cloud workspaces use this account when they run {agentLabel}."
+msgstr "云工作区运行 {agentLabel} 时会使用此账号。"
 
 msgid "Cloud workspaces will stop running {agentLabel} with it."
 msgstr "云工作区将不再用它运行{agentLabel}。"
@@ -7951,6 +7975,9 @@ msgstr "还没有账户？<0>注册</0>"
 msgid "Don't Save"
 msgstr "不保存"
 
+msgid "done"
+msgstr "已完成"
+
 msgid "Done"
 msgstr "完成"
 
@@ -8429,6 +8456,9 @@ msgstr "输入新值"
 
 msgid "Enter this code on the page we opened:"
 msgstr "在我们打开的页面上输入此代码："
+
+msgid "Enter this code when it asks for one:"
+msgstr "当系统要求输入代码时，请输入此代码："
 
 msgid "Enter this code when OpenAI asks for it:"
 msgstr "OpenAI 要求时输入此代码："
@@ -9433,6 +9463,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "完成审查"
 
+msgid "Finish signing in to {agentLabel} in your browser"
+msgstr "请在浏览器中完成 {agentLabel} 登录"
+
 msgid "Finished"
 msgstr "已完成"
 
@@ -9477,6 +9510,9 @@ msgstr "修复 web 中的新错误。每个错误都用测试复现，并开一�
 
 msgid "Fix production bugs"
 msgstr "修复生产环境的缺陷"
+
+msgid "Fix the typo in the page title"
+msgstr "修复页面标题中的拼写错误"
 
 msgid "fix-auth-redirect"
 msgstr "fix-auth-redirect"
@@ -9890,6 +9926,9 @@ msgstr "获取Paradev Pro"
 msgid "Get started"
 msgstr "开始使用"
 
+msgid "Get started with cloud"
+msgstr "开始使用云"
+
 msgid "Get support"
 msgstr "获取支持"
 
@@ -9898,6 +9937,9 @@ msgstr "充分利用 Pro"
 
 msgid "Get the mobile app"
 msgstr "获取移动应用"
+
+msgid "Get the Team plan"
+msgstr "获取 Team 套餐"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "将收到加入 {organizationName} 的邀请"
@@ -10551,6 +10593,9 @@ msgstr "空闲"
 
 msgid "Idle · branch pushed"
 msgstr "空闲 · 分支已推送"
+
+msgid "If the browser does not open, use the link in the terminal below."
+msgstr "如果浏览器没有打开，请使用下方终端中的链接。"
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "如果你决定迁移，请保存分支并导出要保留的数据。导出文件不能将 Conductor 聊天导入 {companyName}。"
@@ -11667,9 +11712,6 @@ msgstr "让智能体来操作。"
 
 msgid "Let your cloud workspaces reach this host?"
 msgstr "允许你的云端工作区访问此主机？"
-
-msgid "Lets your organization list and clone repositories"
-msgstr "允许你的组织列出并克隆仓库"
 
 msgid "Letter spacing (px)"
 msgstr "字间距（px）"
@@ -14318,6 +14360,9 @@ msgstr "新手引导改版"
 msgid "Once"
 msgstr "一次"
 
+msgid "Once per organization, to list and clone repositories"
+msgstr "每个组织一次，用于列出和克隆仓库"
+
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "一个聊天窗口规划任务，把并行智能体分派到各个worktree，再把结果汇总回来。"
 
@@ -14896,6 +14941,9 @@ msgstr "打开侧边面板"
 msgid "Open ship options"
 msgstr "打开发布选项"
 
+msgid "Open sign-in page"
+msgstr "打开登录页面"
+
 msgid "Open Source"
 msgstr "开源"
 
@@ -14946,6 +14994,9 @@ msgstr "打开终端并向智能体发出指令"
 
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "在新标签页中打开更改面板，或聚焦现有面板"
+
+msgid "Open the ChatGPT sign-in page."
+msgstr "打开 ChatGPT 登录页面。"
 
 msgid "Open the disk image from your <0>Downloads</0> folder"
 msgstr "从<0>下载</0>文件夹打开磁盘映像"
@@ -15026,6 +15077,9 @@ msgstr "打开页面"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "正在打开终端"
+
+msgid "Opens your browser. Uses your Claude plan."
+msgstr "将打开浏览器。使用你的 Claude 套餐。"
 
 msgid "Operator"
 msgstr "操作员"
@@ -15594,6 +15648,9 @@ msgstr "粘贴"
 msgid "Paste a link"
 msgstr "粘贴链接"
 
+msgid "Paste a setup token"
+msgstr "粘贴设置令牌"
+
 msgid "Paste an API key instead"
 msgstr "改为粘贴 API 密钥"
 
@@ -15660,6 +15717,12 @@ msgstr "支付 {total}"
 
 msgid "Pay now"
 msgstr "立即支付"
+
+msgid "Pay per token with your {providerName} API key."
+msgstr "使用你的 {providerName} API 密钥按 token 付费。"
+
+msgid "Pay per token with your API key."
+msgstr "使用你的 API 密钥按 token 付费。"
 
 msgid "Payment failed."
 msgstr "支付失败。"
@@ -15784,6 +15847,9 @@ msgstr "请选择项目位置"
 
 msgid "Pick a reason"
 msgstr "选择原因"
+
+msgid "Pick a repository"
+msgstr "选择仓库"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "选择一个包含插件市场文件的仓库。Paradev 会立即同步其插件，并在你每次重新同步时再次同步。"
@@ -18027,6 +18093,9 @@ msgstr "立即运行{0}"
 msgid "Run <0>{tokenCommand}</0><1><2/></1> in a terminal and paste the token you get back here."
 msgstr "在终端中运行<0>{tokenCommand}</0><1><2/></1>，然后把得到的令牌粘贴到这里。"
 
+msgid "Run <0>claude setup-token</0> in a terminal and paste the token."
+msgstr "在终端中运行 <0>claude setup-token</0>，然后粘贴令牌。"
+
 msgid "Run 01"
 msgstr "Run 01"
 
@@ -19085,9 +19154,6 @@ msgstr "设置"
 msgid "Set up {0}"
 msgstr "设置 {0}"
 
-msgid "Set up {agentLabel} for cloud workspaces?"
-msgstr "要为云工作区设置 {agentLabel} 吗？"
-
 msgid "Set up a host over SSH"
 msgstr "通过 SSH 设置主机"
 
@@ -19532,6 +19598,9 @@ msgstr "请使用其他账号登录，或请该组织的管理员邀请你。"
 
 msgid "Sign in with ChatGPT"
 msgstr "使用 ChatGPT 登录"
+
+msgid "Sign in with Claude"
+msgstr "使用 Claude 登录"
 
 msgid "Sign in with email"
 msgstr "使用邮箱登录"
@@ -20111,6 +20180,9 @@ msgstr "启动代理"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "自动启动智能体：由 Sentry 错误、Linear 问题、GitHub 拉取请求触发，或按智能体自己设定的计划运行。"
+
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
+msgstr "在云工作区中启动代理，即使合上笔记本电脑也会继续运行。包含在 Team 和 Ultra 套餐中。"
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "按计划、根据你所用工具中的事件，或通过 webhook 启动智能体。每次运行都会打开一个可供你查看的工作区。"
@@ -20783,6 +20855,9 @@ msgstr "团队"
 msgid "Team"
 msgstr "团队"
 
+msgid "TEAM"
+msgstr "TEAM"
+
 msgid "Team activity feed"
 msgstr "团队动态"
 
@@ -20791,6 +20866,9 @@ msgstr "团队协作"
 
 msgid "Team Collaboration"
 msgstr "团队协作"
+
+msgid "Team Features"
+msgstr "Team功能"
 
 msgid "Team members"
 msgstr "团队成员"
@@ -22769,6 +22847,9 @@ msgstr "请更新两台电脑上的主机服务，然后重试。"
 msgid "Update the host service on this device and try again."
 msgstr "请更新此设备上的主机服务，然后重试。"
 
+msgid "Update the setup guide"
+msgstr "更新设置指南"
+
 msgid "Update the value for <0>{key}</0>"
 msgstr "更新 <0>{key}</0> 的值"
 
@@ -22929,6 +23010,9 @@ msgstr "使用“{0}”"
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "使用相对于工作区的路径或绝对路径文件夹。"
 
+msgid "Use an API key"
+msgstr "使用 API 密钥"
+
 msgid "Use another account to connect {connectorName}"
 msgstr "使用其他账号连接 {connectorName}"
 
@@ -23061,6 +23145,9 @@ msgstr "user@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host、ssh://user@host:2222 或 ssh 配置中的别名"
+
+msgid "Uses your ChatGPT plan. You approve a short code."
+msgstr "使用你的 ChatGPT 套餐。你只需批准一个短代码。"
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId与该工作区的项目不匹配"
@@ -23294,6 +23381,9 @@ msgstr "等待登录…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "正在等待子智能体的第一条消息…"
+
+msgid "Waiting for you to approve. Keep this window open."
+msgstr "正在等待你批准。请保持此窗口打开。"
 
 msgid "Waiting for you to finish in the browser…"
 msgstr "等待你在浏览器中完成…"

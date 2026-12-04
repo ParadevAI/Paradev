@@ -1,1 +1,0 @@
-export { extractSetupToken } from "./extractSetupToken";

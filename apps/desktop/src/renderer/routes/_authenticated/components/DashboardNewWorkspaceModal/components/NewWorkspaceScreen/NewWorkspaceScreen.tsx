@@ -11,7 +11,6 @@ import {
 	getAgentModeSupport,
 } from "@superset/shared/agent-models";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
-import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
@@ -27,11 +26,11 @@ import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuGitPullRequest } from "react-icons/lu";
 import { GitHubStarPill } from "renderer/components/GitHubStarPill";
+import { GATED_FEATURES, paywall } from "renderer/components/Paywall";
 import { env } from "renderer/env.renderer";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { useHostServiceInfo } from "renderer/hooks/host-service/useHostServiceInfo";
 import { resolveHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
-import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useAgentChoices } from "renderer/hooks/useAgentChoices";
@@ -46,7 +45,6 @@ import { track } from "renderer/lib/analytics";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
-import { AddAccountDialog } from "renderer/routes/_authenticated/components/AgentAccounts/components/AddAccountDialog";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
 import {
 	type AgentSwitcher,
@@ -58,10 +56,6 @@ import { draftLinkedContext } from "renderer/routes/_authenticated/components/Ag
 import { CreateEnvironmentFlow } from "renderer/routes/_authenticated/components/CreateEnvironmentFlow";
 import { EnvironmentPickerPill } from "renderer/routes/_authenticated/components/EnvironmentPickerPill";
 import { SetUpEnvironmentButton } from "renderer/routes/_authenticated/components/SetUpEnvironmentButton";
-import {
-	isConfigured,
-	useAgentCredential,
-} from "renderer/routes/_authenticated/hooks/useAgentCredential";
 import { useDefaultCloudAgent } from "renderer/routes/_authenticated/hooks/useDefaultCloudAgent";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
@@ -99,11 +93,12 @@ import {
 	MODEL_STORAGE_KEY,
 	type WorkspaceCreateAgent,
 } from "../DashboardNewWorkspaceForm/PromptGroup/types";
-import { CloudSignInPrompt } from "./components/CloudSignInPrompt";
+import { CloudOnboardingModal } from "./components/CloudOnboardingModal";
 import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
 import { SupersetIcon } from "./components/SupersetIcon";
 import { useBaseBranchReset } from "./hooks/useBaseBranchReset";
+import { useCloudOnboardingGate } from "./hooks/useCloudOnboardingGate";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
 import { useCreateProjectEnvironment } from "./hooks/useCreateProjectEnvironment";
 import { useGitHubRepositoryProjects } from "./hooks/useGitHubRepositoryProjects";
@@ -129,7 +124,6 @@ import {
 	resolveLaunchProject,
 	toLaunchProject,
 } from "./utils/resolveLaunchProject";
-import { shouldOfferCloudSignIn } from "./utils/shouldOfferCloudSignIn";
 
 const NO_HIDDEN_MODES: ReadonlySet<string> = new Set();
 
@@ -399,6 +393,24 @@ export function NewWorkspaceScreen({
 		],
 	);
 	const resolvedEnvironment = cloudSelection.environment ?? undefined;
+	const cloudNotOnPlan = environmentsQuery.error?.data?.code === "FORBIDDEN";
+	const onboarding = useCloudOnboardingGate({
+		enabled:
+			isCloudHost &&
+			cloudEnabled !== false &&
+			!cloudNotOnPlan &&
+			!!activeOrganizationId,
+		organizationId: activeOrganizationId,
+		hasStartableEnvironment: environmentsQuery.isError
+			? false
+			: environmentsQuery.data
+				? startableCloudEnvironments(environmentsQuery.data).length > 0
+				: undefined,
+	});
+	// Set when onboarding finishes; the send waits for an environment made there to list.
+	const [sendAfterOnboarding, setSendAfterOnboarding] = useState<{
+		environmentId: string | null;
+	} | null>(null);
 	const isCloudTargetLoading =
 		environmentsQuery.isLoading || github.isLoading || !areProjectsReady;
 	const [isCreatingEnvironment, setIsCreatingEnvironment] = useState(false);
@@ -623,38 +635,6 @@ export function NewWorkspaceScreen({
 		storageKey: MODEL_STORAGE_KEY,
 	});
 
-	const cloudPresetId =
-		isCloudHost &&
-		cloudEnabled === true &&
-		selectedPresetId &&
-		selectedPresetId !== "pdev" &&
-		isCloudAgentId(selectedPresetId)
-			? selectedPresetId
-			: null;
-	const cloudCredential = useAgentCredential(cloudPresetId ?? "", {
-		enabled: cloudPresetId !== null,
-	});
-	const cloudConfigured = isConfigured(cloudCredential.state);
-	const cloudSignInDeclined = useWorkspaceCreateDefaultsStore(
-		(state) => state.cloudSignInDeclined,
-	);
-	const declineCloudSignIn = useWorkspaceCreateDefaultsStore(
-		(state) => state.declineCloudSignIn,
-	);
-	const localQuota = useHostUsageQuota(cloudPresetId ? activeHostUrl : null);
-	const localCloudAgentAccount = useMemo(() => {
-		const accounts = (localQuota.data ?? []).filter(
-			(account) => account.agent === cloudPresetId && account.email,
-		);
-		return accounts.find((account) => account.isDefault) ?? accounts[0] ?? null;
-	}, [localQuota.data, cloudPresetId]);
-	const cloudAgentLabel =
-		agentConfigs.find((agent) => agent.id === selectedAgent)?.label ??
-		cloudPresetId ??
-		"";
-	const [cloudPromptOpen, setCloudPromptOpen] = useState(false);
-	const [cloudDialogOpen, setCloudDialogOpen] = useState(false);
-	const [pendingCloudCreate, setPendingCloudCreate] = useState(false);
 	const effortSupport = selectedPresetId
 		? getAgentEffortSupport(selectedPresetId)
 		: undefined;
@@ -866,11 +846,6 @@ export function NewWorkspaceScreen({
 		// A cloud workspace is provisioned by the API from its environment: no
 		// host readiness to wait on, and the project only narrows the list.
 		if (isCloudHost) {
-			if (cloudEnabled === false)
-				return t({
-					message:
-						"Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one.",
-				});
 			if (isCloudTargetLoading) return t({ message: "Loading environments…" });
 			if (environmentsQuery.isError)
 				return t({ message: "Could not load environments" });
@@ -897,7 +872,6 @@ export function NewWorkspaceScreen({
 		return null;
 	}, [
 		isCloudHost,
-		cloudEnabled,
 		isProjectPending,
 		selectedProject,
 		isSession,
@@ -1019,104 +993,99 @@ export function NewWorkspaceScreen({
 	);
 
 	const isStarting = isCreating || isCreatingProjectEnvironment;
-	const handleSubmit = useCallback(
-		({ skipCloudSignIn = false }: { skipCloudSignIn?: boolean } = {}) => {
-			if (isStarting) return;
-			if (needsSetup) {
-				handleGoToSetup();
+	const handleSubmit = useCallback(() => {
+		if (isStarting) return;
+		if (needsSetup) {
+			handleGoToSetup();
+			return;
+		}
+		if (isCloudHost) {
+			if (cloudEnabled === false || cloudNotOnPlan) {
+				paywall(GATED_FEATURES.CLOUD_WORKSPACES);
 				return;
 			}
-			if (submitBlocker) {
-				if (hostId === machineId && !activeHostUrl) {
-					showHostServiceUnavailableToast(hostService, {
-						action: "createWorkspace",
-					});
-				} else {
-					toast.error(submitBlocker);
-				}
+			const next = onboarding.check();
+			if (next === "wait") {
+				toast(t({ message: "Checking your cloud setup…" }));
 				return;
 			}
-			if (
-				!skipCloudSignIn &&
-				shouldOfferCloudSignIn({
-					cloudPresetId,
-					credentialsLoaded: !cloudCredential.isLoading,
-					configured: cloudConfigured,
-					declined: cloudSignInDeclined,
-				})
-			) {
-				setCloudPromptOpen(true);
-				return;
-			}
-			if (setupPlan) {
-				void runEnvironmentSetup({
-					cloudPrompt: withEnvironmentSetupSkill,
-					ignoreDraft: false,
+			if (next === "stop") return;
+		}
+		if (submitBlocker) {
+			if (hostId === machineId && !activeHostUrl) {
+				showHostServiceUnavailableToast(hostService, {
+					action: "createWorkspace",
 				});
-				return;
+			} else {
+				toast.error(submitBlocker);
 			}
-			void createWorkspace();
-		},
-		[
-			activeHostUrl,
-			cloudPresetId,
-			cloudCredential.isLoading,
-			cloudConfigured,
-			cloudSignInDeclined,
-			createWorkspace,
-			isStarting,
-			setupPlan,
-			runEnvironmentSetup,
-			hostId,
-			handleGoToSetup,
-			hostService,
-			machineId,
-			needsSetup,
-			submitBlocker,
-		],
-	);
+			return;
+		}
+		if (setupPlan) {
+			void runEnvironmentSetup({
+				cloudPrompt: withEnvironmentSetupSkill,
+				ignoreDraft: false,
+			});
+			return;
+		}
+		void createWorkspace();
+	}, [
+		activeHostUrl,
+		isCloudHost,
+		cloudEnabled,
+		cloudNotOnPlan,
+		onboarding.check,
+		createWorkspace,
+		isStarting,
+		setupPlan,
+		runEnvironmentSetup,
+		hostId,
+		handleGoToSetup,
+		hostService,
+		machineId,
+		needsSetup,
+		submitBlocker,
+		t,
+	]);
 
 	useEffect(() => {
-		if (!pendingCloudCreate || !cloudConfigured) return;
-		setPendingCloudCreate(false);
-		setCloudDialogOpen(false);
+		if (!sendAfterOnboarding || isCloudTargetLoading) return;
+		const { environmentId } = sendAfterOnboarding;
+		if (
+			environmentId &&
+			!environmentsQuery.data?.some(
+				(environment) => environment.id === environmentId,
+			)
+		) {
+			return;
+		}
+		setSendAfterOnboarding(null);
 		handleSubmit();
-	}, [pendingCloudCreate, cloudConfigured, handleSubmit]);
+	}, [
+		sendAfterOnboarding,
+		environmentsQuery.data,
+		isCloudTargetLoading,
+		handleSubmit,
+	]);
 
-	const cloudSignInDialogs = cloudPresetId ? (
-		<>
-			<CloudSignInPrompt
-				open={cloudPromptOpen}
-				agentLabel={cloudAgentLabel}
-				localAccountLabel={localCloudAgentAccount?.email ?? null}
-				onOpenChange={setCloudPromptOpen}
-				onNotNow={() => {
-					setCloudPromptOpen(false);
-					declineCloudSignIn(cloudPresetId);
-					handleSubmit({ skipCloudSignIn: true });
+	const onboardingModal =
+		onboarding.steps && activeOrganizationId ? (
+			<CloudOnboardingModal
+				onCancel={onboarding.cancel}
+				onFinished={(environmentId) => {
+					if (environmentId) setCloudChoice(cloudChoiceKey, { environmentId });
+					onboarding.finish();
+					setSendAfterOnboarding({ environmentId });
 				}}
-				onSetUp={() => {
-					setCloudPromptOpen(false);
-					setPendingCloudCreate(true);
-					setCloudDialogOpen(true);
-				}}
+				organizationId={activeOrganizationId}
+				project={
+					isSession || !projectId
+						? null
+						: { id: projectId, repositoryFullName: projectRepositoryFullName }
+				}
+				steps={onboarding.steps}
 			/>
-			{(cloudPresetId === "claude" || cloudPresetId === "codex") && (
-				<AddAccountDialog
-					open={cloudDialogOpen}
-					onOpenChange={(open) => {
-						setCloudDialogOpen(open);
-						if (!open) setPendingCloudCreate(false);
-					}}
-					agent={cloudPresetId}
-					hostUrl={activeHostUrl}
-					onAccountAdded={() => {}}
-					onDefaultSwitched={() => {}}
-					cloud={{ credential: cloudCredential, only: true }}
-				/>
-			)}
-		</>
-	) : null;
+		) : null;
 
 	useEffect(() => {
 		if (!isOpen) return;
@@ -1324,7 +1293,7 @@ export function NewWorkspaceScreen({
 				data-theme-surface="new-workspace"
 				className="absolute inset-0 z-40 flex flex-col overflow-y-auto bg-background"
 			>
-				{cloudSignInDialogs}
+				{onboardingModal}
 				{isParadevShell ? (
 					<div className="absolute top-2 right-2 z-10 flex items-center gap-0.5">
 						{headerActions}
@@ -1431,7 +1400,7 @@ export function NewWorkspaceScreen({
 			data-theme-surface="new-workspace"
 			className="absolute inset-0 z-40 flex flex-col items-center overflow-y-auto bg-background"
 		>
-			{cloudSignInDialogs}
+			{onboardingModal}
 			<PageHeader
 				className="sticky top-0 z-10 w-full bg-background"
 				end={<div className="flex items-center gap-0.5">{headerActions}</div>}

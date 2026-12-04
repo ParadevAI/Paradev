@@ -829,14 +829,11 @@ msgstr "{actor} 님이 워크스페이스 {workspace}의 연결을 해제했습�
 msgid "{actual} so far · ~{projected} projected"
 msgstr "현재 {actual} · 예상 ~{projected}"
 
+msgid "{addedCount} added"
+msgstr "{addedCount}개 추가됨"
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel}에서는 서브 에이전트에게 메시지를 보낼 수 없습니다."
-
-msgid "{agentLabel} is not signed in for cloud workspaces yet. Sign in once so agents start ready."
-msgstr "{agentLabel}은(는) 아직 클라우드 워크스페이스에 로그인되어 있지 않습니다. 한 번 로그인하면 에이전트가 바로 사용할 수 있는 상태로 시작됩니다."
-
-msgid "{agentLabel} is signed in on this machine as {localAccountLabel}, but not in cloud workspaces. Sign in once for cloud so agents start ready."
-msgstr "{agentLabel}은(는) 이 컴퓨터에서 {localAccountLabel}(으)로 로그인되어 있지만 클라우드 워크스페이스에는 로그인되어 있지 않습니다. 클라우드용으로 한 번 로그인하면 에이전트가 바로 사용할 수 있는 상태로 시작됩니다."
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "{agents} 세션은 해당 워크스페이스를 열면 재개됩니다."
@@ -2178,6 +2175,9 @@ msgstr "먼저 {repositoryName}을(를) 이 기기의 프로젝트로 추가하�
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "#{prNumber}을(를) 머지 대기열에 추가할까요?"
 
+msgid "Add a {agentLabel} account"
+msgstr "{agentLabel} 계정 추가"
+
 msgid "Add a {providerLabel} API key"
 msgstr "{providerLabel} API 키 추가"
 
@@ -2208,6 +2208,9 @@ msgstr "짧은 요약 추가…"
 msgid "Add account"
 msgstr "계정 추가"
 
+msgid "Add accounts"
+msgstr "계정 추가"
+
 msgid "Add address or domain…"
 msgstr "주소 또는 도메인 추가…"
 
@@ -2234,6 +2237,9 @@ msgstr "하나 더 추가"
 
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "다른 계정을 연결하거나 더 이상 쓰지 않는 계정을 해제하세요."
+
+msgid "Add at least one agent to continue."
+msgstr "계속하려면 에이전트를 하나 이상 추가하세요."
 
 msgid "Add attachment"
 msgstr "첨부 추가"
@@ -2329,6 +2335,9 @@ msgstr "폴더에서 프로젝트 추가..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "프롬프트를 추가하세요. 예: $sentry에서 크래시 찾기"
 
+msgid "Add rate limits to the public API"
+msgstr "공개 API에 속도 제한 추가"
+
 msgid "Add reaction…"
 msgstr "반응 추가…"
 
@@ -2403,6 +2412,9 @@ msgstr "변수 추가"
 
 msgid "Add what it does"
 msgstr "하는 일 추가"
+
+msgid "Add your agent accounts"
+msgstr "에이전트 계정 추가"
 
 msgid "Add your first project"
 msgstr "첫 프로젝트 추가"
@@ -3682,6 +3694,9 @@ msgstr "{parentTitle}(으)로 돌아가기"
 msgid "Back to About"
 msgstr "소개로 돌아가기"
 
+msgid "Back to agents"
+msgstr "에이전트로 돌아가기"
+
 msgid "Back to automations"
 msgstr "자동화로 돌아가기"
 
@@ -4595,6 +4610,9 @@ msgstr "제공업체에서 확인하는 중입니다."
 msgid "Checking workspaces"
 msgstr "워크스페이스 확인 중"
 
+msgid "Checking your cloud setup…"
+msgstr "클라우드 설정을 확인하는 중…"
+
 msgid "Checking..."
 msgstr "확인하는 중..."
 
@@ -5173,6 +5191,12 @@ msgstr "클라우드 워크스페이스에는 Team 또는 Ultra 플랜이 필요
 
 msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
 msgstr "클라우드 워크스페이스는 이 리포지토리에서 열리며, 해당 Paradev 구성이 셋업을 실행합니다. 나머지는 옆에 체크아웃됩니다."
+
+msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
+msgstr "클라우드 워크스페이스는 각 에이전트를 해당 에이전트의 계정으로 실행합니다. 사용하는 에이전트를 추가하세요. 나중에 설정 → 에이전트에서 더 추가할 수 있습니다."
+
+msgid "Cloud workspaces use this account when they run {agentLabel}."
+msgstr "클라우드 워크스페이스는 {agentLabel}을(를) 실행할 때 이 계정을 사용합니다."
 
 msgid "Cloud workspaces will stop running {agentLabel} with it."
 msgstr "클라우드 워크스페이스에서 더 이상 이것으로 {agentLabel}을(를) 실행하지 않습니다."
@@ -7951,6 +7975,9 @@ msgstr "계정이 없으신가요? <0>가입하기</0>"
 msgid "Don't Save"
 msgstr "저장 안 함"
 
+msgid "done"
+msgstr "완료"
+
 msgid "Done"
 msgstr "완료"
 
@@ -8429,6 +8456,9 @@ msgstr "새 값 입력"
 
 msgid "Enter this code on the page we opened:"
 msgstr "열린 페이지에 이 코드를 입력하세요:"
+
+msgid "Enter this code when it asks for one:"
+msgstr "코드를 요청하면 이 코드를 입력하세요:"
 
 msgid "Enter this code when OpenAI asks for it:"
 msgstr "OpenAI가 요청하면 이 코드를 입력하세요:"
@@ -9433,6 +9463,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "리뷰 마치기"
 
+msgid "Finish signing in to {agentLabel} in your browser"
+msgstr "브라우저에서 {agentLabel} 로그인을 완료하세요"
+
 msgid "Finished"
 msgstr "완료"
 
@@ -9477,6 +9510,9 @@ msgstr "web의 새 오류를 고쳐 줘. 각각 테스트로 재현하고 초안
 
 msgid "Fix production bugs"
 msgstr "프로덕션 버그 수정"
+
+msgid "Fix the typo in the page title"
+msgstr "페이지 제목의 오타 수정"
 
 msgid "fix-auth-redirect"
 msgstr "fix-auth-redirect"
@@ -9890,6 +9926,9 @@ msgstr "Paradev Pro 시작하기"
 msgid "Get started"
 msgstr "시작하기"
 
+msgid "Get started with cloud"
+msgstr "클라우드 시작하기"
+
 msgid "Get support"
 msgstr "지원 받기"
 
@@ -9898,6 +9937,9 @@ msgstr "Pro를 최대한 활용하기"
 
 msgid "Get the mobile app"
 msgstr "모바일 앱 받기"
+
+msgid "Get the Team plan"
+msgstr "Team 요금제 시작하기"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName} 가입 초대를 받습니다"
@@ -10551,6 +10593,9 @@ msgstr "유휴"
 
 msgid "Idle · branch pushed"
 msgstr "유휴 · 브랜치 푸시됨"
+
+msgid "If the browser does not open, use the link in the terminal below."
+msgstr "브라우저가 열리지 않으면 아래 터미널의 링크를 사용하세요."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "이전하기로 결정하면 브랜치를 저장하고 보관할 데이터를 내보내세요. 내보내기 파일로 Conductor 채팅을 {companyName}에 가져올 수는 없습니다."
@@ -11667,9 +11712,6 @@ msgstr "에이전트가 조작하게 하세요."
 
 msgid "Let your cloud workspaces reach this host?"
 msgstr "클라우드 워크스페이스가 이 호스트에 접근하도록 허용할까요?"
-
-msgid "Lets your organization list and clone repositories"
-msgstr "조직이 리포지토리를 나열하고 복제할 수 있게 합니다"
 
 msgid "Letter spacing (px)"
 msgstr "자간(px)"
@@ -14318,6 +14360,9 @@ msgstr "온보딩 리디자인"
 msgid "Once"
 msgstr "한 번"
 
+msgid "Once per organization, to list and clone repositories"
+msgstr "조직당 한 번, 저장소 목록 확인 및 복제용"
+
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "하나의 채팅이 작업을 계획하고, worktree 전반에 에이전트를 병렬로 펼치고, 결과를 다시 모읍니다."
 
@@ -14896,6 +14941,9 @@ msgstr "시트 열기"
 msgid "Open ship options"
 msgstr "배포 옵션 열기"
 
+msgid "Open sign-in page"
+msgstr "로그인 페이지 열기"
+
 msgid "Open Source"
 msgstr "오픈 소스"
 
@@ -14946,6 +14994,9 @@ msgstr "터미널을 열고 에이전트에 지시"
 
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "변경 패널을 새 탭에서 열거나 기존 패널에 포커스합니다"
+
+msgid "Open the ChatGPT sign-in page."
+msgstr "ChatGPT 로그인 페이지를 여세요."
 
 msgid "Open the disk image from your <0>Downloads</0> folder"
 msgstr "<0>다운로드</0> 폴더에서 디스크 이미지를 여세요"
@@ -15026,6 +15077,9 @@ msgstr "페이지 열기"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "터미널 여는 중"
+
+msgid "Opens your browser. Uses your Claude plan."
+msgstr "브라우저가 열립니다. Claude 요금제를 사용합니다."
 
 msgid "Operator"
 msgstr "작업자"
@@ -15594,6 +15648,9 @@ msgstr "붙여넣기"
 msgid "Paste a link"
 msgstr "링크 붙여넣기"
 
+msgid "Paste a setup token"
+msgstr "설정 토큰 붙여넣기"
+
 msgid "Paste an API key instead"
 msgstr "대신 API 키 붙여 넣기"
 
@@ -15660,6 +15717,12 @@ msgstr "{total} 결제"
 
 msgid "Pay now"
 msgstr "지금 결제"
+
+msgid "Pay per token with your {providerName} API key."
+msgstr "{providerName} API 키로 토큰당 요금을 냅니다."
+
+msgid "Pay per token with your API key."
+msgstr "API 키로 토큰당 요금을 냅니다."
 
 msgid "Payment failed."
 msgstr "결제에 실패했습니다."
@@ -15784,6 +15847,9 @@ msgstr "프로젝트 위치를 선택하세요"
 
 msgid "Pick a reason"
 msgstr "사유를 선택하세요"
+
+msgid "Pick a repository"
+msgstr "저장소 선택"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "플러그인 마켓플레이스 파일이 있는 리포지토리를 선택하세요. Paradev가 지금 그리고 다시 동기화할 때마다 플러그인을 동기화합니다."
@@ -18027,6 +18093,9 @@ msgstr "{0} 지금 실행"
 msgid "Run <0>{tokenCommand}</0><1><2/></1> in a terminal and paste the token you get back here."
 msgstr "터미널에서 <0>{tokenCommand}</0><1><2/></1>을 실행하고 받은 토큰을 여기에 붙여넣으세요."
 
+msgid "Run <0>claude setup-token</0> in a terminal and paste the token."
+msgstr "터미널에서 <0>claude setup-token</0>을 실행하고 토큰을 붙여넣으세요."
+
 msgid "Run 01"
 msgstr "Run 01"
 
@@ -19085,9 +19154,6 @@ msgstr "설정"
 msgid "Set up {0}"
 msgstr "{0} 설정"
 
-msgid "Set up {agentLabel} for cloud workspaces?"
-msgstr "클라우드 워크스페이스용 {agentLabel}을(를) 설정할까요?"
-
 msgid "Set up a host over SSH"
 msgstr "SSH로 호스트 설정"
 
@@ -19532,6 +19598,9 @@ msgstr "다른 계정으로 로그인하거나 조직 관리자에게 초대를 
 
 msgid "Sign in with ChatGPT"
 msgstr "ChatGPT로 로그인"
+
+msgid "Sign in with Claude"
+msgstr "Claude로 로그인"
 
 msgid "Sign in with email"
 msgstr "이메일로 로그인"
@@ -20111,6 +20180,9 @@ msgstr "에이전트 시작"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "에이전트를 자동으로 시작하세요: Sentry 오류, Linear 이슈, GitHub 풀 리퀘스트, 또는 에이전트가 스스로 정한 일정에 따라."
+
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
+msgstr "노트북을 닫아도 계속 실행되는 클라우드 워크스페이스에서 에이전트를 시작하세요. Team 및 Ultra 요금제에 포함됩니다."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "일정, 도구의 이벤트, 또는 웹훅으로 에이전트를 시작하세요. 실행마다 검토할 수 있는 워크스페이스가 열립니다."
@@ -20783,6 +20855,9 @@ msgstr "팀"
 msgid "Team"
 msgstr "팀"
 
+msgid "TEAM"
+msgstr "TEAM"
+
 msgid "Team activity feed"
 msgstr "팀 활동 피드"
 
@@ -20791,6 +20866,9 @@ msgstr "팀 협업"
 
 msgid "Team Collaboration"
 msgstr "팀 협업"
+
+msgid "Team Features"
+msgstr "Team 기능"
 
 msgid "Team members"
 msgstr "팀 멤버"
@@ -22769,6 +22847,9 @@ msgstr "두 컴퓨터의 호스트 서비스를 업데이트한 후 다시 시�
 msgid "Update the host service on this device and try again."
 msgstr "이 기기의 호스트 서비스를 업데이트한 후 다시 시도하세요."
 
+msgid "Update the setup guide"
+msgstr "설정 가이드 업데이트"
+
 msgid "Update the value for <0>{key}</0>"
 msgstr "<0>{key}</0>의 값 업데이트"
 
@@ -22929,6 +23010,9 @@ msgstr "“{0}” 사용"
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "워크스페이스 기준 상대 경로나 절대 경로 폴더를 사용하세요."
 
+msgid "Use an API key"
+msgstr "API 키 사용"
+
 msgid "Use another account to connect {connectorName}"
 msgstr "다른 계정으로 {connectorName} 연결"
 
@@ -23061,6 +23145,9 @@ msgstr "user@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host, ssh://user@host:2222 또는 ssh 설정 별칭"
+
+msgid "Uses your ChatGPT plan. You approve a short code."
+msgstr "ChatGPT 요금제를 사용합니다. 짧은 코드를 승인하면 됩니다."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId가 워크스페이스의 프로젝트와 일치하지 않습니다"
@@ -23294,6 +23381,9 @@ msgstr "로그인 대기 중…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "서브 에이전트의 첫 메시지를 기다리는 중…"
+
+msgid "Waiting for you to approve. Keep this window open."
+msgstr "승인을 기다리는 중입니다. 이 창을 열어 두세요."
 
 msgid "Waiting for you to finish in the browser…"
 msgstr "브라우저에서 완료하기를 기다리는 중…"

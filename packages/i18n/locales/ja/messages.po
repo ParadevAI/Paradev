@@ -829,14 +829,11 @@ msgstr "{actor}がワークスペース {workspace} のリンクを解除しま�
 msgid "{actual} so far · ~{projected} projected"
 msgstr "現時点で{actual} · 予測は約{projected}"
 
+msgid "{addedCount} added"
+msgstr "{addedCount} 件追加済み"
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} では、サブエージェントにメッセージを送れません。"
-
-msgid "{agentLabel} is not signed in for cloud workspaces yet. Sign in once so agents start ready."
-msgstr "{agentLabel} はまだクラウドワークスペースでサインインしていません。一度サインインすると、エージェントがすぐに使える状態で起動します。"
-
-msgid "{agentLabel} is signed in on this machine as {localAccountLabel}, but not in cloud workspaces. Sign in once for cloud so agents start ready."
-msgstr "{agentLabel} はこのマシンで {localAccountLabel} としてサインインしていますが、クラウドワークスペースではサインインしていません。クラウド用に一度サインインすると、エージェントがすぐに使える状態で起動します。"
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "{agents} のセッションは、そのワークスペースを開くと再開されます。"
@@ -2178,6 +2175,9 @@ msgstr "まず {repositoryName} をこのデバイスのプロジェクトとし
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "#{prNumber} をマージキューに追加しますか?"
 
+msgid "Add a {agentLabel} account"
+msgstr "{agentLabel} のアカウントを追加"
+
 msgid "Add a {providerLabel} API key"
 msgstr "{providerLabel} APIキーを追加"
 
@@ -2208,6 +2208,9 @@ msgstr "短い概要を追加…"
 msgid "Add account"
 msgstr "アカウントを追加"
 
+msgid "Add accounts"
+msgstr "アカウントを追加"
+
 msgid "Add address or domain…"
 msgstr "アドレスまたはドメインを追加…"
 
@@ -2234,6 +2237,9 @@ msgstr "さらに追加"
 
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "別のアカウントを接続するか、使わなくなったものを解除します。"
+
+msgid "Add at least one agent to continue."
+msgstr "続行するには、エージェントを 1 つ以上追加してください。"
 
 msgid "Add attachment"
 msgstr "添付ファイルを追加"
@@ -2329,6 +2335,9 @@ msgstr "フォルダからプロジェクトを追加..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "プロンプトを追加 例: $sentryでクラッシュを探す"
 
+msgid "Add rate limits to the public API"
+msgstr "公開 API にレート制限を追加"
+
 msgid "Add reaction…"
 msgstr "リアクションを追加…"
 
@@ -2403,6 +2412,9 @@ msgstr "変数を追加"
 
 msgid "Add what it does"
 msgstr "役割を追加"
+
+msgid "Add your agent accounts"
+msgstr "エージェントのアカウントを追加"
 
 msgid "Add your first project"
 msgstr "最初のプロジェクトを追加"
@@ -3682,6 +3694,9 @@ msgstr "{parentTitle} に戻る"
 msgid "Back to About"
 msgstr "会社概要に戻る"
 
+msgid "Back to agents"
+msgstr "エージェント一覧に戻る"
+
 msgid "Back to automations"
 msgstr "オートメーションに戻る"
 
@@ -4595,6 +4610,9 @@ msgstr "プロバイダーで確認しています。"
 msgid "Checking workspaces"
 msgstr "ワークスペースを確認中"
 
+msgid "Checking your cloud setup…"
+msgstr "クラウドの設定を確認しています…"
+
 msgid "Checking..."
 msgstr "確認中..."
 
@@ -5173,6 +5191,12 @@ msgstr "クラウドワークスペースには Team または Ultra プラン�
 
 msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
 msgstr "クラウドワークスペースはこのリポジトリで開き、その Paradev 設定がセットアップを実行します。ほかのリポジトリは横にチェックアウトされます。"
+
+msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
+msgstr "クラウドワークスペースでは、各エージェントがそれぞれのアカウントで動作します。使用するエージェントを追加してください。後から 設定 → エージェント で追加することもできます。"
+
+msgid "Cloud workspaces use this account when they run {agentLabel}."
+msgstr "クラウドワークスペースは {agentLabel} を実行するときにこのアカウントを使用します。"
 
 msgid "Cloud workspaces will stop running {agentLabel} with it."
 msgstr "クラウドワークスペースはこれを使って{agentLabel}を実行しなくなります。"
@@ -7951,6 +7975,9 @@ msgstr "アカウントをお持ちでない場合は<0>サインアップ</0>"
 msgid "Don't Save"
 msgstr "保存しない"
 
+msgid "done"
+msgstr "完了"
+
 msgid "Done"
 msgstr "完了"
 
@@ -8429,6 +8456,9 @@ msgstr "新しい値を入力"
 
 msgid "Enter this code on the page we opened:"
 msgstr "開いたページでこのコードを入力してください："
+
+msgid "Enter this code when it asks for one:"
+msgstr "コードを求められたら、次のコードを入力してください:"
 
 msgid "Enter this code when OpenAI asks for it:"
 msgstr "OpenAI に求められたら、このコードを入力してください:"
@@ -9433,6 +9463,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "レビューを完了"
 
+msgid "Finish signing in to {agentLabel} in your browser"
+msgstr "ブラウザで {agentLabel} へのサインインを完了してください"
+
 msgid "Finished"
 msgstr "完了"
 
@@ -9477,6 +9510,9 @@ msgstr "webの新しいエラーを修正してください。それぞれをテ
 
 msgid "Fix production bugs"
 msgstr "本番環境のバグを修正"
+
+msgid "Fix the typo in the page title"
+msgstr "ページタイトルのタイプミスを修正"
 
 msgid "fix-auth-redirect"
 msgstr "fix-auth-redirect"
@@ -9890,6 +9926,9 @@ msgstr "Paradev Proを入手"
 msgid "Get started"
 msgstr "始める"
 
+msgid "Get started with cloud"
+msgstr "クラウドを使い始める"
+
 msgid "Get support"
 msgstr "サポートを受ける"
 
@@ -9898,6 +9937,9 @@ msgstr "Proを最大限に活用する"
 
 msgid "Get the mobile app"
 msgstr "モバイルアプリを入手"
+
+msgid "Get the Team plan"
+msgstr "Team プランを入手"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName}への招待が届きます"
@@ -10551,6 +10593,9 @@ msgstr "アイドル"
 
 msgid "Idle · branch pushed"
 msgstr "アイドル · ブランチをプッシュ済み"
+
+msgid "If the browser does not open, use the link in the terminal below."
+msgstr "ブラウザが開かない場合は、下のターミナルに表示されたリンクを使用してください。"
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "移行する場合は、ブランチを保存し、残したいデータをエクスポートしてください。エクスポートではConductorのチャットを{companyName}にインポートできません。"
@@ -11667,9 +11712,6 @@ msgstr "エージェントに操作させる。"
 
 msgid "Let your cloud workspaces reach this host?"
 msgstr "クラウドワークスペースからこのホストへのアクセスを許可しますか？"
-
-msgid "Lets your organization list and clone repositories"
-msgstr "組織がリポジトリを一覧表示してクローンできるようにします"
 
 msgid "Letter spacing (px)"
 msgstr "字間 (px)"
@@ -14318,6 +14360,9 @@ msgstr "オンボーディングの再設計"
 msgid "Once"
 msgstr "1回"
 
+msgid "Once per organization, to list and clone repositories"
+msgstr "組織ごとに 1 回、リポジトリの一覧表示とクローンに使用します"
+
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "1つのチャットがタスクを計画し、ワークツリーをまたいで並列エージェントに展開し、結果をまとめて返します。"
 
@@ -14896,6 +14941,9 @@ msgstr "シートを開く"
 msgid "Open ship options"
 msgstr "送信オプションを開く"
 
+msgid "Open sign-in page"
+msgstr "サインインページを開く"
+
 msgid "Open Source"
 msgstr "オープンソース"
 
@@ -14946,6 +14994,9 @@ msgstr "ターミナルを開いてエージェントに指示"
 
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "変更ペインを新しいタブで開くか、既存のペインにフォーカスします"
+
+msgid "Open the ChatGPT sign-in page."
+msgstr "ChatGPT のサインインページを開きます。"
 
 msgid "Open the disk image from your <0>Downloads</0> folder"
 msgstr "<0>ダウンロード</0>フォルダからディスクイメージを開く"
@@ -15026,6 +15077,9 @@ msgstr "ページを開く"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "ターミナルを起動中"
+
+msgid "Opens your browser. Uses your Claude plan."
+msgstr "ブラウザが開きます。Claude のプランを使用します。"
 
 msgid "Operator"
 msgstr "オペレーター"
@@ -15594,6 +15648,9 @@ msgstr "貼り付け"
 msgid "Paste a link"
 msgstr "リンクを貼り付け"
 
+msgid "Paste a setup token"
+msgstr "セットアップトークンを貼り付ける"
+
 msgid "Paste an API key instead"
 msgstr "代わりにAPIキーを貼り付ける"
 
@@ -15660,6 +15717,12 @@ msgstr "{total} を支払う"
 
 msgid "Pay now"
 msgstr "今すぐ支払う"
+
+msgid "Pay per token with your {providerName} API key."
+msgstr "{providerName} の API キーで、トークン単位で支払います。"
+
+msgid "Pay per token with your API key."
+msgstr "API キーで、トークン単位で支払います。"
 
 msgid "Payment failed."
 msgstr "支払いに失敗しました。"
@@ -15784,6 +15847,9 @@ msgstr "プロジェクトの場所を選択してください"
 
 msgid "Pick a reason"
 msgstr "理由を選択"
+
+msgid "Pick a repository"
+msgstr "リポジトリを選択"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "プラグインのマーケットプレイスファイルを含むリポジトリを選んでください。Paradev は今すぐ、そして再同期するたびにプラグインを同期します。"
@@ -18027,6 +18093,9 @@ msgstr "{0}を今すぐ実行"
 msgid "Run <0>{tokenCommand}</0><1><2/></1> in a terminal and paste the token you get back here."
 msgstr "ターミナルで<0>{tokenCommand}</0><1><2/></1>を実行し、表示されたトークンをここに貼り付けてください。"
 
+msgid "Run <0>claude setup-token</0> in a terminal and paste the token."
+msgstr "ターミナルで <0>claude setup-token</0> を実行し、トークンを貼り付けてください。"
+
 msgid "Run 01"
 msgstr "Run 01"
 
@@ -19085,9 +19154,6 @@ msgstr "設定する"
 msgid "Set up {0}"
 msgstr "{0} をセットアップ"
 
-msgid "Set up {agentLabel} for cloud workspaces?"
-msgstr "クラウドワークスペース用に {agentLabel} をセットアップしますか？"
-
 msgid "Set up a host over SSH"
 msgstr "SSH でホストを設定"
 
@@ -19532,6 +19598,9 @@ msgstr "別のアカウントでサインインするか、組織の管理者に
 
 msgid "Sign in with ChatGPT"
 msgstr "ChatGPT でサインイン"
+
+msgid "Sign in with Claude"
+msgstr "Claude でサインイン"
 
 msgid "Sign in with email"
 msgstr "メールでサインイン"
@@ -20111,6 +20180,9 @@ msgstr "エージェントを開始"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "エージェントを自動で起動: Sentry のエラー、Linear の課題、GitHub のプルリクエスト、またはエージェント自身が設定するスケジュールをきっかけに。"
+
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
+msgstr "ノートパソコンを閉じても動き続けるクラウドワークスペースでエージェントを起動できます。Team プランと Ultra プランに含まれます。"
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "スケジュール、ツールのイベント、またはWebhookでエージェントを起動します。実行ごとに、確認できるワークスペースが開きます。"
@@ -20783,6 +20855,9 @@ msgstr "チーム"
 msgid "Team"
 msgstr "チーム"
 
+msgid "TEAM"
+msgstr "TEAM"
+
 msgid "Team activity feed"
 msgstr "チームのアクティビティフィード"
 
@@ -20791,6 +20866,9 @@ msgstr "チームでのコラボレーション"
 
 msgid "Team Collaboration"
 msgstr "チームコラボレーション"
+
+msgid "Team Features"
+msgstr "Team機能"
 
 msgid "Team members"
 msgstr "チームメンバー"
@@ -22769,6 +22847,9 @@ msgstr "両方のコンピューターでホストサービスを更新してか
 msgid "Update the host service on this device and try again."
 msgstr "このデバイスのホストサービスを更新してから、もう一度お試しください。"
 
+msgid "Update the setup guide"
+msgstr "セットアップガイドを更新"
+
 msgid "Update the value for <0>{key}</0>"
 msgstr "<0>{key}</0> の値を更新"
 
@@ -22929,6 +23010,9 @@ msgstr "「{0}」を使用"
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "ワークスペースからの相対パスか絶対パスのフォルダを指定します。"
 
+msgid "Use an API key"
+msgstr "API キーを使用"
+
 msgid "Use another account to connect {connectorName}"
 msgstr "別のアカウントで {connectorName} に接続"
 
@@ -23061,6 +23145,9 @@ msgstr "user@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host、ssh://user@host:2222、または ssh config のエイリアス"
+
+msgid "Uses your ChatGPT plan. You approve a short code."
+msgstr "ChatGPT のプランを使用します。短いコードを承認します。"
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectIdがワークスペースのプロジェクトと一致しません"
@@ -23294,6 +23381,9 @@ msgstr "サインインを待機中…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "サブエージェントの最初のメッセージを待っています…"
+
+msgid "Waiting for you to approve. Keep this window open."
+msgstr "承認を待っています。このウィンドウは開いたままにしてください。"
 
 msgid "Waiting for you to finish in the browser…"
 msgstr "ブラウザでの操作の完了を待っています…"

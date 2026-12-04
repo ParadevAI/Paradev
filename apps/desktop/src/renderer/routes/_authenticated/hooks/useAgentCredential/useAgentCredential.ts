@@ -39,6 +39,24 @@ function methodOf(credential: {
 	return credential.provider ? "custom" : "api_key";
 }
 
+/** A row of `agentCredential.list` as the state the dialog renders. */
+export function cloudAuthStateOf(
+	credential: {
+		kind: "subscription" | "api_key";
+		provider: string | null;
+	} | null,
+): CloudAuthState {
+	const stored = credential ? methodOf(credential) : null;
+	return {
+		method: stored ?? "subscription",
+		subscriptionConnected: stored === "subscription",
+		apiKeySaved: stored === "api_key",
+		customProvider: credential?.provider === "gateway" ? "gateway" : null,
+		customSaved: stored === "custom",
+		manualOn: stored === "manual",
+	};
+}
+
 export function useAgentCredential(
 	presetId: string,
 	{ enabled = true }: { enabled?: boolean } = {},
@@ -70,14 +88,7 @@ export function useAgentCredential(
 		},
 	});
 
-	const state: CloudAuthState = {
-		method,
-		subscriptionConnected: stored === "subscription",
-		apiKeySaved: stored === "api_key",
-		customProvider: credential?.provider === "gateway" ? "gateway" : null,
-		customSaved: stored === "custom",
-		manualOn: stored === "manual",
-	};
+	const state: CloudAuthState = { ...cloudAuthStateOf(credential), method };
 
 	return {
 		state,

@@ -29,12 +29,15 @@ import {
 	type useAgentCredential,
 } from "renderer/routes/_authenticated/hooks/useAgentCredential";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
+import {
+	extractSetupToken,
+	SETUP_TOKEN_COMMAND,
+} from "renderer/routes/_authenticated/utils/extractSetupToken";
 import type { UsageLogins } from "../../hooks/useHostUsageLogins";
 import { useHostUsageLogins } from "../../hooks/useHostUsageLogins";
 import { useSetDefaultUsageAccount } from "../../hooks/useSetDefaultUsageAccount";
 import { addAccountCommand } from "../../utils/addAccountCommand";
 import type { AccountCredentialKind } from "../../utils/apiBilling";
-import { extractSetupToken } from "../../utils/extractSetupToken";
 import {
 	type FoundLogin,
 	findCompletedLogin,
@@ -58,8 +61,6 @@ export interface SwitchSignInTarget {
 	/** Display name for the dialog copy ("~/.claude-2", an email, …). */
 	label: string;
 }
-
-const SETUP_TOKEN_COMMAND = "claude setup-token";
 
 export interface CloudAccountOption {
 	credential: ReturnType<typeof useAgentCredential>;

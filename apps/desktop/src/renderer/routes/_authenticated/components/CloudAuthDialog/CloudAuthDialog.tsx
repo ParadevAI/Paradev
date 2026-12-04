@@ -30,6 +30,7 @@ import type {
 	CustomProvider,
 	SaveCredentialInput,
 } from "renderer/routes/_authenticated/hooks/useAgentCredential";
+import { SETUP_TOKEN_COMMAND } from "renderer/routes/_authenticated/utils/extractSetupToken";
 import { ChatgptSignIn } from "./components/ChatgptSignIn";
 import { CopyStateIcon } from "./components/CopyStateIcon";
 import { DisconnectMenu } from "./components/DisconnectMenu";
@@ -154,7 +155,7 @@ export function CloudAuthDialog({
 		? t({ message: "Manual" })
 		: providers.find((provider) => provider.id === state.customProvider)?.label;
 	const customSet = state.customSaved || state.manualOn;
-	const tokenCommand = "claude setup-token";
+	const tokenCommand = SETUP_TOKEN_COMMAND;
 
 	const optionClass = "overflow-hidden rounded-lg border border-border text-sm";
 	const optionRowClass =

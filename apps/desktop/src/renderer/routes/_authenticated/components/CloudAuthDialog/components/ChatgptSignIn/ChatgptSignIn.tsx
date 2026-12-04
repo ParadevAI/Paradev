@@ -3,24 +3,16 @@ import { Button } from "@superset/ui/button";
 import { Spinner } from "@superset/ui/spinner";
 import { cn } from "@superset/ui/utils";
 import { ArrowUpRight, RotateCcw } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
-import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import {
+	CHATGPT_SECURITY_SETTINGS,
+	useChatgptDeviceSignIn,
+} from "renderer/routes/_authenticated/hooks/useChatgptDeviceSignIn";
 import { FOCUS_RING } from "../../constants";
 import { CopyStateIcon } from "../CopyStateIcon";
 
-const CHATGPT_SECURITY_SETTINGS = "https://chatgpt.com/settings/security";
 const CHATGPT_ADMIN_PERMISSIONS = "https://chatgpt.com/admin/permissions";
 const CODE_PLACEHOLDER = "XXXX-XXXXX";
-const DEVICE_CODE_LIFETIME_MS = 15 * 60 * 1000;
-
-interface DeviceCode {
-	handle: string;
-	userCode: string;
-	verificationUrl: string;
-	intervalSeconds: number;
-	expiresAt: number;
-}
 
 /**
  * Codex's device-code sign-in: OpenAI shows the person a page to approve
@@ -35,59 +27,9 @@ export function ChatgptSignIn({
 }) {
 	const { t } = useLingui();
 	const { copyToClipboard, copied } = useCopyToClipboard();
-	const [code, setCode] = useState<DeviceCode | null>(null);
-	const [failure, setFailure] = useState<string | null>(null);
-	const start = cloudTrpc.agentCredential.startChatgptSignIn.useMutation();
-	const poll = cloudTrpc.agentCredential.pollChatgptSignIn.useMutation();
-	const startMutate = start.mutateAsync;
-	const pollMutate = poll.mutateAsync;
-	const onConnectedRef = useRef(onConnected);
-	onConnectedRef.current = onConnected;
-
-	const restart = useCallback(async () => {
-		setFailure(null);
-		setCode(null);
-		try {
-			const next = await startMutate();
-			setCode({ ...next, expiresAt: Date.now() + DEVICE_CODE_LIFETIME_MS });
-		} catch (error) {
-			setFailure(error instanceof Error ? error.message : String(error));
-		}
-	}, [startMutate]);
-
-	useEffect(() => {
-		void restart();
-	}, [restart]);
-
-	useEffect(() => {
-		if (!code) return;
-		let cancelled = false;
-		let timer: ReturnType<typeof setTimeout>;
-		const check = async () => {
-			if (Date.now() > code.expiresAt) {
-				setFailure(t({ message: "The code expired. Start again." }));
-				return;
-			}
-			try {
-				const result = await pollMutate({ handle: code.handle });
-				if (cancelled) return;
-				if (result.status === "connected") {
-					onConnectedRef.current(result.accountLabel);
-					return;
-				}
-				timer = setTimeout(check, code.intervalSeconds * 1000);
-			} catch (error) {
-				if (!cancelled) {
-					setFailure(error instanceof Error ? error.message : String(error));
-				}
-			}
-		};
-		timer = setTimeout(check, code.intervalSeconds * 1000);
-		return () => {
-			cancelled = true;
-			clearTimeout(timer);
-		};
-	}, [code, pollMutate, t]);
+	const { code, failure, restart, isStarting } = useChatgptDeviceSignIn({
+		onConnected,
+	});
 
 	const stepClass = "flex gap-2";
 	const stepNumberClass = "w-4 shrink-0 text-muted-foreground tabular-nums";
@@ -185,7 +127,7 @@ export function ChatgptSignIn({
 				)}
 				<Button
 					className="gap-1.5"
-					disabled={start.isPending}
+					disabled={isStarting}
 					onClick={() => void restart()}
 					size="sm"
 					variant="ghost"

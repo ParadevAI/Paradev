@@ -78,7 +78,6 @@ interface WorkspaceCreateDefaultsState {
 	cloudChoices: Record<string, CloudCreateChoice>;
 	/** User closed the sample-prompt suggestions on the create surface. */
 	samplePromptsDismissed: boolean;
-	cloudSignInDeclined: string[];
 
 	setLastProjectId: (projectId: string | null) => void;
 	setLastProjectChoice: (
@@ -98,7 +97,6 @@ interface WorkspaceCreateDefaultsState {
 		patch: Partial<Omit<CloudCreateChoice, "usedAt">>,
 	) => void;
 	setSamplePromptsDismissed: (dismissed: boolean) => void;
-	declineCloudSignIn: (presetId: string) => void;
 }
 
 export const useWorkspaceCreateDefaultsStore =
@@ -113,7 +111,6 @@ export const useWorkspaceCreateDefaultsStore =
 					checkout: "worktree",
 					cloudChoices: {},
 					samplePromptsDismissed: false,
-					cloudSignInDeclined: [],
 
 					setLastProjectId: (projectId) => set({ lastProjectId: projectId }),
 
@@ -160,22 +157,10 @@ export const useWorkspaceCreateDefaultsStore =
 
 					setSamplePromptsDismissed: (dismissed) =>
 						set({ samplePromptsDismissed: dismissed }),
-
-					declineCloudSignIn: (presetId) =>
-						set((state) =>
-							state.cloudSignInDeclined.includes(presetId)
-								? state
-								: {
-										cloudSignInDeclined: [
-											...state.cloudSignInDeclined,
-											presetId,
-										],
-									},
-						),
 				}),
 				{
 					name: "v2-workspace-create-defaults",
-					version: 4,
+					version: 5,
 					migrate: (state, fromVersion) => {
 						let next = state as Record<string, unknown>;
 						if (fromVersion < 2 && next && typeof next === "object") {
@@ -220,6 +205,11 @@ export const useWorkspaceCreateDefaultsStore =
 									}),
 								),
 							};
+						}
+						// Cloud onboarding replaced the per-agent sign-in prompt.
+						if (fromVersion < 5 && next && typeof next === "object") {
+							const { cloudSignInDeclined: _omit, ...rest } = next;
+							next = rest;
 						}
 						return next as unknown as WorkspaceCreateDefaultsState;
 					},
