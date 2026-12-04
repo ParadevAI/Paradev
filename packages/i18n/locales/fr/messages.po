@@ -8682,6 +8682,9 @@ msgstr "Environnement"
 msgid "Environment archived"
 msgstr "Environnement archivé"
 
+msgid "Environment command"
+msgstr "Commande d'environnement"
+
 msgid "Environment history"
 msgstr "Historique de l'environnement"
 
@@ -18758,6 +18761,12 @@ msgstr "S'exécute comme script bash dans chaque nouvel espace de travail cloud,
 
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "S'exécute comme script bash lors de la compilation de l'environnement. Les nouveaux espaces de travail partent du résultat."
+
+msgid "Runs before each chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "S'exécute avant chaque session de chat avec cet agent. Chaque ligne <0>KEY=value</0> qu'elle affiche est ajoutée à l'environnement de l'agent, par exemple des secrets issus d'un gestionnaire de mots de passe. En cas d'échec, le chat démarre sans eux."
+
+msgid "Runs in"
+msgstr "S'exécute dans"
 
 msgid "Runs inside the Paradev app on that device, so updating it means updating the app there."
 msgstr "S'exécute dans l'application Paradev de cet appareil ; le mettre à jour revient à mettre à jour l'application là-bas."

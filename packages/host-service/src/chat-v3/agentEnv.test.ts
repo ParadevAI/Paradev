@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import type { HostDb } from "../db";
@@ -127,6 +128,34 @@ describe("buildChatAgentEnv", () => {
 		expect((await build(db)).ANTHROPIC_AUTH_TOKEN).toBe("sandbox-token");
 		const env = await build(db, PERSONAL);
 		expect(env.ANTHROPIC_AUTH_TOKEN).toBeUndefined();
+		expect(env.ANTHROPIC_API_KEY).toBe("sk-own");
+	});
+
+	function setEnvCommand(db: HostDb, envCommand: string) {
+		db.update(schema.hostAgentConfigs)
+			.set({ envCommand })
+			.where(eq(schema.hostAgentConfigs.id, PERSONAL))
+			.run();
+	}
+
+	it("adds what the config's environment command prints", async () => {
+		const db = createTestDb();
+		seed(db);
+		setEnvCommand(
+			db,
+			'echo FOO_TOKEN=from-command; echo "ANTHROPIC_API_KEY=sk-$CLAUDE_CONFIG_DIR"',
+		);
+		const env = await build(db, PERSONAL);
+		expect(env.FOO_TOKEN).toBe("from-command");
+		expect(env.ANTHROPIC_API_KEY).toBe("sk-/profiles/personal");
+	});
+
+	it("starts without the command's env when it fails", async () => {
+		const db = createTestDb();
+		seed(db);
+		setEnvCommand(db, "echo FOO_TOKEN=partial; exit 1");
+		const env = await build(db, PERSONAL);
+		expect(env.FOO_TOKEN).toBeUndefined();
 		expect(env.ANTHROPIC_API_KEY).toBe("sk-own");
 	});
 });

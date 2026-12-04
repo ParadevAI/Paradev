@@ -101,6 +101,7 @@ export const agentToolingRouter = router({
 					workspaceId: input.workspaceId,
 					agentConfigId: chatAgentConfigId(ctx, input, config?.id),
 					presetId,
+					skipEnvCommand: true,
 				});
 				const claudeDir = env.CLAUDE_CONFIG_DIR?.trim();
 				const codexHome = env.CODEX_HOME?.trim();

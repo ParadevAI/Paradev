@@ -8682,6 +8682,9 @@ msgstr "Lingkungan"
 msgid "Environment archived"
 msgstr "Environment diarsipkan"
 
+msgid "Environment command"
+msgstr "Perintah lingkungan"
+
 msgid "Environment history"
 msgstr "Riwayat environment"
 
@@ -18758,6 +18761,12 @@ msgstr "Berjalan sebagai skrip bash di setiap workspace cloud baru sebelum agen 
 
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "Berjalan sebagai skrip bash saat lingkungan di-build. Workspace baru dimulai dari hasilnya."
+
+msgid "Runs before each chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "Dijalankan sebelum setiap sesi chat dengan agen ini. Setiap baris <0>KEY=value</0> yang dicetaknya ditambahkan ke lingkungan agen, misalnya rahasia dari pengelola kata sandi. Jika gagal, chat dimulai tanpa variabel tersebut."
+
+msgid "Runs in"
+msgstr "Berjalan di"
 
 msgid "Runs inside the Paradev app on that device, so updating it means updating the app there."
 msgstr "Berjalan di dalam aplikasi Paradev di perangkat itu, jadi memperbaruinya berarti memperbarui aplikasi di sana."

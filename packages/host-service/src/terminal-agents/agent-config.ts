@@ -15,6 +15,7 @@ export interface ResolvedHostAgentConfig {
 	resumeArgs: string[];
 	forkArgs: string[];
 	env: Record<string, string>;
+	envCommand?: string | null;
 }
 
 function parseArgv(value: string): string[] {
@@ -63,6 +64,7 @@ function rowToConfig(
 		resumeArgs: parseArgv(row.resumeArgsJson),
 		forkArgs: parseArgv(row.forkArgsJson),
 		env: parseEnv(row.envJson),
+		envCommand: row.envCommand?.trim() || null,
 	};
 }
 
