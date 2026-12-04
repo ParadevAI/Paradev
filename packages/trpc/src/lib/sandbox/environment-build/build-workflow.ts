@@ -76,26 +76,28 @@ export async function environmentBuildWorkflow(
 		}
 	}
 
-	async function buildTemplate(): Promise<void> {
+	async function buildTemplate(): Promise<boolean> {
 		try {
 			const box = await createTemplateBox(buildId);
-			if (!box) return;
+			if (!box) return false;
 			await enterLayout(box);
 			await checkoutAndInstall(box);
 			await sealBuildTemplate(box);
 			await stopBox(buildId, box);
 			await waitFor(() => templateDetached(buildId));
+			return true;
 		} catch (error) {
 			console.error(`[environment-build] ${buildId}: template dropped`, error);
 			await dropTemplate(buildId).catch(() => {});
+			return false;
 		}
 	}
 
-	let template: Promise<void> = Promise.resolve();
+	let template = Promise.resolve(false);
 	const templateEnded = () =>
 		Promise.race([
-			template.then(() => true),
-			sleep(Math.max(1, deadline - Date.now())).then(() => false),
+			template,
+			sleep(Math.max(1, deadline - Date.now())).then(() => null),
 		]);
 
 	try {
@@ -111,8 +113,9 @@ export async function environmentBuildWorkflow(
 		const previousSnapshot = await boxSnapshotId(buildId);
 		await stopBox(buildId);
 		await waitFor(() => snapshotTaken(buildId, previousSnapshot));
-		if (!(await templateEnded())) await dropTemplate(buildId).catch(() => {});
-		if (!(await activateBuild(buildId, sourceRef))) {
+		const sealed = await templateEnded();
+		if (sealed === null) await dropTemplate(buildId).catch(() => {});
+		if (!(await activateBuild(buildId, sourceRef, sealed === true))) {
 			throw new FatalError(BUILD_ERRORS.environmentChanged);
 		}
 	} catch (error) {

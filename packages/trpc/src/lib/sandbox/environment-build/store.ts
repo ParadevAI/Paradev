@@ -130,6 +130,7 @@ export async function succeedBuild(args: {
 	build: SelectEnvironmentBuild;
 	previousSourceRef: string;
 	goldenRef: string;
+	templateSealed: boolean;
 }): Promise<boolean> {
 	return dbWs.transaction(async (tx) => {
 		const replaced = await currentGolden(tx, args.build.environmentId);
@@ -172,6 +173,7 @@ export async function succeedBuild(args: {
 				status: "succeeded",
 				goldenRef: args.goldenRef,
 				finishedAt: new Date(),
+				templateDeletedAt: args.templateSealed ? undefined : new Date(),
 			})
 			.where(eq(environmentBuilds.id, args.build.id));
 		return true;

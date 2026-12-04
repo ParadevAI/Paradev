@@ -290,13 +290,7 @@ export async function forkWorkspaceDrive(
 	template: string | null,
 	workspaceDrive: string,
 ): Promise<void> {
-	const found = await Drive.get({ ...credentials(), name: workspaceDrive })
-		.then(() => true)
-		.catch((error) => {
-			if (isNotFound(error)) return false;
-			throw error;
-		});
-	if (found) return;
+	if (await findDrive(workspaceDrive)) return;
 	if (!template) throw new Error(`no template to fork ${workspaceDrive} from`);
 	const source = await Drive.get({ ...credentials(), name: template });
 	await source.fork({ name: workspaceDrive });
@@ -316,25 +310,24 @@ export class DriveStillAttachedError extends Error {
 export async function waitForDriveDetached(
 	workspaceDrive: string,
 	clock: WakeClock = systemClock,
+	ownName?: string,
 ): Promise<void> {
 	const deadline = clock.now() + DRIVE_DETACH_TIMEOUT_MS;
 	for (;;) {
-		const drive = await Drive.get({
-			...credentials(),
-			name: workspaceDrive,
-		}).catch((error) => {
-			if (isNotFound(error)) return null;
-			throw error;
-		});
-		if (!drive?.currentSandboxName) return;
+		const holder = (await findDrive(workspaceDrive))?.currentSandboxName;
+		if (!holder || holder === ownName) return;
 		if (clock.now() >= deadline) {
-			throw new DriveStillAttachedError(
-				workspaceDrive,
-				drive.currentSandboxName,
-			);
+			throw new DriveStillAttachedError(workspaceDrive, holder);
 		}
 		await clock.sleep(DRIVE_DETACH_POLL_MS);
 	}
+}
+
+function findDrive(name: string): Promise<Drive | null> {
+	return Drive.get({ ...credentials(), name }).catch((error) => {
+		if (isNotFound(error)) return null;
+		throw error;
+	});
 }
 
 function agentToolsUnavailable(
@@ -623,30 +616,28 @@ export async function provisionOnDrive(args: {
 	expiresAt: Date | null;
 	sessionId: string | null;
 }> {
-	const drive = await Drive.get({
-		...credentials(),
-		name: args.claim.workspaceDrive,
-	});
-	const holder = drive.currentSandboxName;
+	const clock = args.clock ?? systemClock;
+	const drive = args.claim.workspaceDrive;
+	const holder = (await findDrive(drive))?.currentSandboxName;
 	if (holder && holder !== args.name) {
 		await args.confirmOwner?.();
 		await stopSandbox(holder);
-		await waitForDriveDetached(args.claim.workspaceDrive, args.clock).catch(
-			(error) => {
-				throw error instanceof DriveStillAttachedError
-					? new CloudWorkspaceNotStartedError(error)
-					: error;
-			},
-		);
+		await waitForDriveDetached(drive, clock, args.name).catch((error) => {
+			throw error instanceof DriveStillAttachedError
+				? new CloudWorkspaceNotStartedError(error)
+				: error;
+		});
 	}
 	const box = await provisionSandbox(args).catch(async (error) => {
 		const beingMade =
 			error instanceof APIError &&
-			(holder === args.name || /already exists/.test(error.message));
+			(/already exists/.test(error.message) ||
+				(await findDrive(drive))?.currentSandboxName === args.name);
 		if (!beingMade) throw error;
-		for (let tries = 0; !(await getSandbox(args.name)); tries++) {
-			if (tries === 30) throw new CloudWorkspaceNotStartedError(error);
-			await (args.clock ?? systemClock).sleep(1_000);
+		const end = clock.now() + WAKE_READY_DEADLINE_MS;
+		while (!(await getSandbox(args.name))) {
+			if (clock.now() >= end) throw new CloudWorkspaceNotStartedError(error);
+			await clock.sleep(DRIVE_DETACH_POLL_MS);
 		}
 		return provisionSandbox(args);
 	});
@@ -771,10 +762,9 @@ export async function topUpSandboxSession(
 		: null;
 }
 
-/**
- * A crashed box still reads running, and every command on it ends in a 500
- * after seconds, or never. A booting box, or Vercel itself, answers at once.
- */
+/** A command on a crashed box ends in a 500 after 4.5 to 6.5 s, or never. */
+const CRASHED_COMMAND_MIN_MS = 2_000;
+
 async function answersCommands(
 	sandbox: Sandbox,
 	clock: WakeClock,
@@ -784,12 +774,11 @@ async function answersCommands(
 	const answer = sandbox.runCommand({ cmd: "true", signal: probe.signal }).then(
 		() => true,
 		(error) => {
-			if (
+			const crashed =
 				error instanceof APIError &&
-				error.response.status >= 500 &&
-				clock.now() - sentAt >= 2_000
-			)
-				return false;
+				error.response.status === 500 &&
+				clock.now() - sentAt >= CRASHED_COMMAND_MIN_MS;
+			if (crashed) return false;
 			throw error;
 		},
 	);
@@ -948,6 +937,16 @@ export async function wakeSandbox(args: {
 		}
 		// A box that is already serving needs neither a fresh identity file nor
 		// another boot. The policy still goes out: a credential may have aged.
+		const answers =
+			wasRunning && args.claim.workspaceDrive
+				? providerStep(
+						"check commands",
+						async () =>
+							(await answersCommands(sandbox, clock)) ||
+							answersCommands(sandbox, clock),
+					)
+				: null;
+		answers?.catch(() => {});
 		const serving =
 			wasRunning &&
 			(await providerStep("check host", () =>
@@ -956,17 +955,7 @@ export async function wakeSandbox(args: {
 					probeSignal(startedAt + WAKE_READY_DEADLINE_MS, clock),
 				),
 			));
-		if (
-			wasRunning &&
-			!serving &&
-			args.claim.workspaceDrive &&
-			!(await providerStep(
-				"check commands",
-				async () =>
-					(await answersCommands(sandbox, clock)) ||
-					answersCommands(sandbox, clock),
-			))
-		) {
+		if (answers && !serving && !(await answers)) {
 			throw new SandboxCrashedError(args.providerSandboxId);
 		}
 		await Sentry.startSpan(
@@ -1574,11 +1563,7 @@ export async function deleteDrive(
 	{ madeByCaller = false }: { madeByCaller?: boolean } = {},
 ): Promise<boolean> {
 	if (!deleteAllowed(`drive ${name}`, madeByCaller)) return false;
-	const drive = await Drive.get({ ...credentials(), name }).catch((error) => {
-		if (isNotFound(error)) return null;
-		throw error;
-	});
-	await drive?.delete();
+	await (await findDrive(name))?.delete();
 	return true;
 }
 
