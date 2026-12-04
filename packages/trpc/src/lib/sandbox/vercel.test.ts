@@ -504,14 +504,15 @@ describe("forkWorkspaceDrive", () => {
 				},
 			};
 		},
+		getOrCreate: async ({ name, region }: { name: string; region: string }) => {
+			forked.push(`empty->${name} in ${region}`);
+		},
 	});
 
-	test("a missing drive is only ever a fork: with no template it is an error, never an empty drive", async () => {
-		await expect(forkWorkspaceDrive(null, "drive-ws")).rejects.toThrow(
-			"no template",
-		);
-		await forkWorkspaceDrive("tpl-1", "drive-ws");
-		expect(forked).toEqual(["tpl-1->drive-ws"]);
+	test("a missing drive is a fork of the template, or empty in the environment's region when there is none", async () => {
+		await forkWorkspaceDrive("tpl-1", "drive-ws", "sfo1");
+		await forkWorkspaceDrive(null, "drive-ws", "sfo1");
+		expect(forked).toEqual(["tpl-1->drive-ws", "empty->drive-ws in sfo1"]);
 	});
 });
 

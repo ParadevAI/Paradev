@@ -22,7 +22,9 @@ let overlayRoot = false;
 let template: string | null = null;
 const forks: string[] = [];
 let forkError: Error | null = null;
+let environment = { region: "sfo1", sourceKind: "image" };
 stub(environmentBuild, { currentTemplate: async () => template });
+stub(db.query.environments, { findFirst: async () => environment });
 const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
 stub(featureFlags, { organizationFlagEnabled: async () => overlayRoot });
 stub(db.query.cloudWorkspaces, {
@@ -94,7 +96,7 @@ describe("a provision under the sandbox-overlay-root flag", () => {
 	const sets: unknown[] = [];
 	stub(db, rowUpdate(true, sets));
 
-	test("with the flag on and a current template, the drive's name is on the row and the template forked before the claim; with no template or the flag off, there is no drive", async () => {
+	test("with the flag on and a current template, the drive's name is on the row and the template forked before the claim; with the flag off, there is no drive", async () => {
 		claimError = new Error("stop after the claim");
 		overlayRoot = true;
 		template = "tpl-1";
@@ -102,19 +104,32 @@ describe("a provision under the sandbox-overlay-root flag", () => {
 		expect(sets[0]).toEqual({ workspaceDrive: "drive-ws-box" });
 		expect(forks).toEqual(["tpl-1->drive-ws-box"]);
 		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
-		for (const [flag, current] of [
-			[true, null],
-			[false, "tpl-1"],
-		] as const) {
-			sets.length = 0;
-			overlayRoot = flag;
-			template = current;
+		sets.length = 0;
+		overlayRoot = false;
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(sets).not.toContainEqual({ workspaceDrive: "drive-ws-box" });
+		expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
+		template = null;
+	});
+
+	test("with no template, an image environment in the overlay region gets an empty drive; a fork environment or another region keeps the old layout", async () => {
+		claimError = new Error("stop after the claim");
+		overlayRoot = true;
+		forks.length = 0;
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(forks).toEqual(["null->drive-ws-box"]);
+		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
+		for (const other of [
+			{ region: "sfo1", sourceKind: "fork" },
+			{ region: "iad1", sourceKind: "image" },
+		]) {
+			environment = other;
 			await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-			expect(sets).not.toContainEqual({ workspaceDrive: "drive-ws-box" });
 			expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
 		}
+		expect(forks).toHaveLength(1);
+		environment = { region: "sfo1", sourceKind: "image" };
 		overlayRoot = false;
-		template = null;
 	});
 
 	test("a fork that fails fails the row and builds no claim, so no box mounts a drive that is not a fork", async () => {
