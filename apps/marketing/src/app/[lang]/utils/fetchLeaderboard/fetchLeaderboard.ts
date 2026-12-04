@@ -66,7 +66,12 @@ export async function fetchModelTrends(
 			{ signal },
 		);
 	} catch (error) {
-		console.error("[marketing/leaderboard] model trends error:", error);
+		// An API deploy without the procedure yet answers NOT_FOUND; the panel just stays hidden.
+		if (
+			!(error instanceof TRPCClientError && error.data?.code === "NOT_FOUND")
+		) {
+			console.error("[marketing/leaderboard] model trends error:", error);
+		}
 		return null;
 	}
 }

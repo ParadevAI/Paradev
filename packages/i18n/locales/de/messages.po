@@ -5290,7 +5290,7 @@ msgid "complete"
 msgstr "abgeschlossen"
 
 msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
-msgstr "Nur vollständige Wochen, von Entwicklern im öffentlichen Leaderboard. Ein Modell mit weniger als {minDevelopers} Entwicklern in einer Woche wird für diese Woche nicht einzeln angezeigt."
+msgstr "Nur vollständige Wochen, mit Daten von Entwicklern im öffentlichen Leaderboard. Ein Modell mit weniger als {minDevelopers} Entwicklern in einer Woche wird für diese Woche nicht einzeln angezeigt."
 
 msgid "Completed"
 msgstr "Abgeschlossen"
@@ -19041,13 +19041,13 @@ msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Teile Entwürfe und Berichte. Lass deinen Agenten das Feedback bearbeiten."
 
 msgid "Share of developers"
-msgstr "Anteil an Entwicklern"
+msgstr "Anteil der Entwickler"
 
 msgid "Share of listed models"
 msgstr "Anteil der aufgeführten Modelle"
 
 msgid "Share of tokens"
-msgstr "Anteil an Tokens"
+msgstr "Anteil der Tokens"
 
 msgid "Share page"
 msgstr "Seite teilen"

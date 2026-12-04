@@ -5290,7 +5290,7 @@ msgid "complete"
 msgstr "concluída"
 
 msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
-msgstr "Apenas semanas completas, de pessoas desenvolvedoras no ranking público. Um modelo usado por menos de {minDevelopers} pessoas desenvolvedoras em uma semana não aparece separado nessa semana."
+msgstr "Apenas semanas completas, com dados de pessoas desenvolvedoras do ranking público. Um modelo usado por menos de {minDevelopers} pessoas desenvolvedoras em uma semana não aparece separado nessa semana."
 
 msgid "Completed"
 msgstr "Concluída"

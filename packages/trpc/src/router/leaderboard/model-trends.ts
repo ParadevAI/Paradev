@@ -71,25 +71,7 @@ export interface TrendWeekTotal {
 }
 
 function share(part: number, whole: number): number {
-	return Math.round((part / whole) * 10_000) / 10_000;
-}
-
-function topModels(
-	cells: TrendCell[],
-	minDevelopers: number,
-	weigh: (cell: TrendCell) => number,
-	limit: number,
-): string[] {
-	const totals = new Map<string, number>();
-	for (const cell of cells) {
-		if (UNATTRIBUTED_MODELS.has(cell.model)) continue;
-		if (cell.developers < minDevelopers) continue;
-		totals.set(cell.model, (totals.get(cell.model) ?? 0) + weigh(cell));
-	}
-	return [...totals.entries()]
-		.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-		.slice(0, limit)
-		.map(([model]) => model);
+	return Math.min(1, Math.round((part / whole) * 10_000) / 10_000);
 }
 
 export function buildModelTrends(input: {
@@ -116,13 +98,25 @@ export function buildModelTrends(input: {
 		return cell && cell.developers >= minDevelopers ? cell : null;
 	};
 
-	const tokenModels = topModels(
-		input.cells,
-		minDevelopers,
-		(cell) => cell.tokens,
-		limit,
-	);
-	const tokenSeries: ModelTrendSeries[] = tokenModels.map((model) => ({
+	// Peak weekly share, not a sum over the window, so a model that took off
+	// recently outranks one that was small for a long time.
+	const peaks = new Map<string, number>();
+	for (const cell of input.cells) {
+		const total = usable(cell.week);
+		if (!total || UNATTRIBUTED_MODELS.has(cell.model)) continue;
+		if (!shown(cell.week, cell.model)) continue;
+		const peak = Math.max(
+			cell.tokens / total.tokens,
+			cell.developers / total.developers,
+		);
+		peaks.set(cell.model, Math.max(peaks.get(cell.model) ?? 0, peak));
+	}
+	const models = [...peaks.entries()]
+		.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+		.slice(0, limit)
+		.map(([model]) => model);
+
+	const tokenSeries: ModelTrendSeries[] = models.map((model) => ({
 		model,
 		values: input.weeks.map((week) => {
 			const total = usable(week);
@@ -139,13 +133,7 @@ export function buildModelTrends(input: {
 		return Math.max(0, Math.round((1 - named) * 10_000) / 10_000);
 	});
 
-	const developerModels = topModels(
-		input.cells,
-		minDevelopers,
-		(cell) => cell.developers,
-		limit,
-	);
-	const developerSeries: ModelTrendSeries[] = developerModels.map((model) => ({
+	const developerSeries: ModelTrendSeries[] = models.map((model) => ({
 		model,
 		values: input.weeks.map((week) => {
 			const total = usable(week);

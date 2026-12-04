@@ -134,7 +134,11 @@ export interface ParticipantProfile {
 
 export interface ModelTrendSeries {
 	model: string;
-	/** Share of the week, 0 to 1. Null when the week or the model is too small to show. */
+	/**
+	 * Share of the week, 0 to 1. Null when the week is too small to show. A model
+	 * below the developer floor that week is 0 in the token series (its tokens
+	 * count as other) and null in the developer series.
+	 */
 	values: Array<number | null>;
 }
 

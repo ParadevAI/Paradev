@@ -666,10 +666,11 @@ export async function getModelTrends(
 		isNull(users.deletedAt),
 	);
 
-	const cells = await db
+	const rows = await db
 		.select({
 			week: sql<string>`${weekSql}`,
-			model: sql<string>`${modelFamilySql}`,
+			model: sql<string | null>`${modelFamilySql}`,
+			isTotal: sql<boolean>`grouping(${modelFamilySql}) = 1`,
 			tokens: sql<string>`sum(${leaderboardDaily.tokens})::bigint`,
 			developers: sql<number>`count(distinct ${leaderboardDaily.userId})::int`,
 		})
@@ -680,36 +681,21 @@ export async function getModelTrends(
 		)
 		.innerJoin(users, eq(users.id, publicProfiles.userId))
 		.where(window)
-		.groupBy(weekSql, modelFamilySql);
+		.groupBy(
+			sql`grouping sets ((${weekSql}, ${modelFamilySql}), (${weekSql}))`,
+		);
 
-	const totals = await db
-		.select({
-			week: sql<string>`${weekSql}`,
-			tokens: sql<string>`sum(${leaderboardDaily.tokens})::bigint`,
-			developers: sql<number>`count(distinct ${leaderboardDaily.userId})::int`,
-		})
-		.from(leaderboardDaily)
-		.innerJoin(
-			publicProfiles,
-			eq(publicProfiles.userId, leaderboardDaily.userId),
-		)
-		.innerJoin(users, eq(users.id, publicProfiles.userId))
-		.where(window)
-		.groupBy(weekSql);
-
+	const counts = (row: (typeof rows)[number]) => ({
+		week: row.week,
+		tokens: Number(row.tokens),
+		developers: Number(row.developers),
+	});
 	return buildModelTrends({
 		weeks,
-		cells: cells.map((cell) => ({
-			week: cell.week,
-			model: cell.model,
-			tokens: Number(cell.tokens),
-			developers: Number(cell.developers),
-		})),
-		totals: totals.map((total) => ({
-			week: total.week,
-			tokens: Number(total.tokens),
-			developers: Number(total.developers),
-		})),
+		cells: rows
+			.filter((row) => !row.isTotal)
+			.map((row) => ({ ...counts(row), model: row.model ?? "unknown" })),
+		totals: rows.filter((row) => row.isTotal).map(counts),
 	});
 }
 

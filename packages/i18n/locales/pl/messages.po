@@ -13933,7 +13933,7 @@ msgid "Not detected in the workspace right now"
 msgstr "Obecnie niewykryty w obszarze roboczym"
 
 msgid "Not enough data yet"
-msgstr "Za mało danych"
+msgstr "Na razie za mało danych"
 
 msgid "Not found"
 msgstr "Nie znaleziono"
@@ -19047,7 +19047,7 @@ msgid "Share of listed models"
 msgstr "Udział wymienionych modeli"
 
 msgid "Share of tokens"
-msgstr "Udział w tokenach"
+msgstr "Udział tokenów"
 
 msgid "Share page"
 msgstr "Udostępnij stronę"

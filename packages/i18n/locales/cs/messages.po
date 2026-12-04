@@ -5290,7 +5290,7 @@ msgid "complete"
 msgstr "dokončeno"
 
 msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
-msgstr "Pouze celé týdny, od vývojářů ve veřejném žebříčku. Model, který v daném týdnu používalo méně než {minDevelopers} vývojářů, se za ten týden nezobrazuje samostatně."
+msgstr "Pouze celé týdny, s daty vývojářů ve veřejném žebříčku. Model, který v daném týdnu používalo méně než {minDevelopers} vývojářů, se za ten týden nezobrazuje samostatně."
 
 msgid "Completed"
 msgstr "Dokončeno"
@@ -12611,7 +12611,7 @@ msgid "Model picker scoped to the selected agent"
 msgstr "Výběr modelu omezený na vybraného agenta"
 
 msgid "Model trends"
-msgstr "Vývoj modelů"
+msgstr "Trendy modelů"
 
 msgid "Model volume"
 msgstr "Objem modelů"
@@ -13933,7 +13933,7 @@ msgid "Not detected in the workspace right now"
 msgstr "V pracovním prostoru teď není vidět"
 
 msgid "Not enough data yet"
-msgstr "Zatím nedostatek dat"
+msgstr "Zatím není dostatek dat"
 
 msgid "Not found"
 msgstr "Nenalezeno"

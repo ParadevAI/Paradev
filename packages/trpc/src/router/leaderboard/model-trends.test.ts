@@ -122,6 +122,38 @@ describe("buildModelTrends", () => {
 		expect(trends.tokens.other).toEqual([null, 0]);
 	});
 
+	test("a model that took off recently outranks one that was small for long", () => {
+		const weeks = Array.from({ length: 26 }, (_, i) => `w${i}`);
+		const trends = buildModelTrends({
+			weeks,
+			cells: weeks.flatMap((week, i) => [
+				cell(week, "legacy-model", 30, 6),
+				...(i >= 24 ? [cell(week, "new-model", 300, 30)] : []),
+			]),
+			totals: weeks.map((week) => ({ week, tokens: 1_000, developers: 100 })),
+			limit: 1,
+		});
+		expect(trends.tokens.series.map((series) => series.model)).toEqual([
+			"new-model",
+		]);
+	});
+
+	test("both views show the same models, so each keeps one colour", () => {
+		const trends = buildModelTrends({
+			weeks: [W1],
+			cells: [
+				cell(W1, "heavy-model", 800, 10),
+				cell(W1, "popular-model", 100, 90),
+			],
+			totals: [{ week: W1, tokens: 1_000, developers: 100 }],
+		});
+		const models = (series: { model: string }[]) =>
+			series.map((entry) => entry.model);
+		expect(models(trends.tokens.series)).toEqual(
+			models(trends.developers.series),
+		);
+	});
+
 	test("unknown models only ever count towards other", () => {
 		const trends = buildModelTrends({
 			weeks: [W1],
