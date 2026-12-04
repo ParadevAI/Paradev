@@ -465,7 +465,6 @@ describe("a drive-layout wake", () => {
 	let onlyIfRunning: boolean | undefined;
 	let box: "running" | "stopped" | "gone" | "crashed" = "stopped";
 	let moveWins = true;
-	let driveHeldByAnother = false;
 	let refused = false;
 	let moveWhere = { sql: "", params: [] as unknown[] };
 	let writeWhere = { sql: "", params: [] as unknown[] };
@@ -479,7 +478,12 @@ describe("a drive-layout wake", () => {
 		wakeSandbox: async (args: { onlyIfRunning?: boolean }) => {
 			onlyIfRunning = args.onlyIfRunning;
 			if (box === "gone") throw new sandbox.SandboxUnavailableError("ws-box");
-			if (box === "crashed") throw new sandbox.SandboxCrashedError("ws-box");
+			if (box === "crashed")
+				throw new sandbox.SandboxCrashedError("ws-box", {
+					edge: "not listening",
+					edgeMs: 0,
+					probeMs: 0,
+				});
 			if (box === "stopped") return null;
 			calls.push("boot ws-box again");
 			return {
@@ -491,14 +495,7 @@ describe("a drive-layout wake", () => {
 				sessionId: "sess_1",
 			};
 		},
-		provisionOnDrive: async ({
-			name,
-			confirmOwner,
-		}: {
-			name: string;
-			confirmOwner: () => Promise<unknown>;
-		}) => {
-			if (driveHeldByAnother) await confirmOwner();
+		provisionOnDrive: async ({ name }: { name: string }) => {
 			calls.push(`create ${name === "ws-box" ? "ws-box" : "a new box"}`);
 			return {
 				hostTarget: "https://new.test",
@@ -528,15 +525,6 @@ describe("a drive-layout wake", () => {
 	});
 	stub(sandboxExpiry, { recordSandboxAwake: async () => {} });
 	stub(db, {
-		select: () => ({
-			from: () => ({
-				where: async (where: SQL) => {
-					calls.push("confirm");
-					moveWhere = new PgDialect().sqlToQuery(where);
-					return moveWins ? [{ id: ROW.id }] : [];
-				},
-			}),
-		}),
 		update: () => ({
 			set: (values: Record<string, unknown>) => ({
 				where: (where: SQL) => ({
@@ -559,7 +547,6 @@ describe("a drive-layout wake", () => {
 	beforeEach(() => {
 		calls.length = 0;
 		moveWins = true;
-		driveHeldByAnother = false;
 		refused = false;
 	});
 
@@ -596,35 +583,22 @@ describe("a drive-layout wake", () => {
 		await expect(wakeCloudWorkspace(ROW)).rejects.toBeInstanceOf(
 			sandbox.CloudWorkspaceNotStartedError,
 		);
-		expect(calls).toEqual([
-			"settle",
-			"authorize",
-			state === "gone" ? "confirm" : "move",
-		]);
+		expect(calls).toEqual(["settle", "authorize", "move"]);
 		expect(moveWhere.params).toEqual([ROW.id, "ws-box", "awake", "asleep"]);
 	});
 
-	test("a box that is gone is made again by the row's own name once a read sees the row still name it", async () => {
+	test("a box that is gone is made again by the row's own name once the row still names it", async () => {
 		box = "gone";
 		await wakeCloudWorkspace(ROW);
 		expect(calls).toEqual([
 			"settle",
 			"authorize",
-			"confirm",
+			"move",
 			"create ws-box",
 			"write sandboxUrl,bootAgentCredentialDigest",
 		]);
 		expect(moveWhere.params).toEqual([ROW.id, "ws-box", "awake", "asleep"]);
 		expect(writeWhere.params).toEqual([ROW.id, "ws-box"]);
-	});
-
-	test("before a drive holder is stopped, a read sees the row still name the wake's box", async () => {
-		box = "stopped";
-		driveHeldByAnother = true;
-		await wakeCloudWorkspace(ROW);
-		expect(calls.filter((call) => call === "move")).toHaveLength(1);
-		expect(calls).toContain("confirm");
-		expect(moveWhere.params).toEqual([ROW.id, movedTo, "awake", "asleep"]);
 	});
 
 	test("a wake during provision boots the running box again and never stops or replaces it", async () => {

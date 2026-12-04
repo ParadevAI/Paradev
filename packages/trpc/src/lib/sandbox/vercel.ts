@@ -489,8 +489,7 @@ export class CloudWorkspaceNotStartedError extends Error {
 
 const systemClock = {
 	now: () => Date.now(),
-	sleep: (ms: number, signal?: AbortSignal) =>
-		delay(ms, undefined, { signal }).catch(() => {}),
+	sleep: (ms: number) => delay(ms),
 };
 export type WakeClock = typeof systemClock;
 
@@ -583,7 +582,6 @@ export async function provisionOnDrive(args: {
 	environment: SandboxEnvironment;
 	claim: SandboxClaim & { workspaceDrive: string };
 	clock?: WakeClock;
-	confirmOwner?: () => Promise<unknown>;
 }): Promise<{
 	hostTarget: string;
 	answer: HostAnswer;
@@ -592,19 +590,17 @@ export async function provisionOnDrive(args: {
 }> {
 	const clock = args.clock ?? systemClock;
 	const drive = args.claim.workspaceDrive;
-	const holder = (await findDrive(drive))?.currentSandboxName;
-	if (holder && holder !== args.name) {
-		await args.confirmOwner?.();
-		await stopSandbox(holder);
-		if (!(await waitForDriveDetached(drive, clock, args.name))) {
-			throw new CloudWorkspaceNotStartedError(`${drive} is still attached`);
-		}
+	if (!(await waitForDriveDetached(drive, clock, args.name))) {
+		const holder = (await findDrive(drive))?.currentSandboxName;
+		const status = holder && ((await getSandbox(holder))?.status ?? "gone");
+		throw new CloudWorkspaceNotStartedError(
+			`${drive} is still attached to ${holder} (${status})`,
+		);
 	}
 	const box = await provisionSandbox(args).catch(async (error) => {
 		const beingMade =
 			error instanceof APIError &&
-			(/already exists/.test(error.message) ||
-				(await findDrive(drive))?.currentSandboxName === args.name);
+			(await findDrive(drive))?.currentSandboxName === args.name;
 		if (!beingMade) throw error;
 		const end = clock.now() + WAKE_READY_DEADLINE_MS;
 		while (!(await getSandbox(args.name))) {
@@ -734,16 +730,15 @@ export async function topUpSandboxSession(
 		: null;
 }
 
-/** A command on a crashed box ends in a 500 after 4.5 to 6.4 s, or never. */
+/** A command on a crashed box ends in a 500 after 4.5 to 6.7 s, or never. */
 const CRASHED_COMMAND_MIN_MS = 2_000;
 
 async function answersCommands(
 	sandbox: Sandbox,
 	clock: WakeClock,
-	signal: AbortSignal,
 ): Promise<boolean> {
 	const sentAt = clock.now();
-	const answer = sandbox.runCommand({ cmd: "true", signal }).then(
+	const answer = sandbox.runCommand({ cmd: "true" }).then(
 		() => true,
 		(error) => {
 			const crashed =
@@ -757,12 +752,15 @@ async function answersCommands(
 	answer.catch(() => {});
 	return Promise.race([
 		answer,
-		clock.sleep(HOST_PROBE_PATIENCE_MS, signal).then(() => false),
+		clock.sleep(HOST_PROBE_PATIENCE_MS).then(() => false),
 	]);
 }
 
 export class SandboxCrashedError extends Error {
-	constructor(providerSandboxId: string) {
+	constructor(
+		providerSandboxId: string,
+		readonly verdict: { edge: string; edgeMs: number; probeMs: number },
+	) {
 		super(`Sandbox ${providerSandboxId} reads running but answers no command`);
 		this.name = "SandboxCrashedError";
 	}
@@ -899,17 +897,7 @@ export async function wakeSandbox(args: {
 				).catch(() => {});
 			}
 		}
-		const probe = new AbortController();
-		const answers =
-			wasRunning && args.claim.workspaceDrive
-				? providerStep(
-						"check commands",
-						async () =>
-							(await answersCommands(sandbox, clock, probe.signal)) ||
-							answersCommands(sandbox, clock, probe.signal),
-					)
-				: null;
-		answers?.catch(() => {});
+		const edgeAt = clock.now();
 		const host = wasRunning
 			? await providerStep("check host", () =>
 					hostServiceAnswer(
@@ -919,9 +907,20 @@ export async function wakeSandbox(args: {
 				)
 			: null;
 		const serving = host === "serving";
-		const crashed = host === "not listening" && answers && !(await answers);
-		probe.abort();
-		if (crashed) throw new SandboxCrashedError(args.providerSandboxId);
+		const probeAt = clock.now();
+		const crashed =
+			host === "not listening" &&
+			args.claim.workspaceDrive &&
+			!(await providerStep("check commands", () =>
+				answersCommands(sandbox, clock),
+			));
+		if (crashed) {
+			throw new SandboxCrashedError(args.providerSandboxId, {
+				edge: host,
+				edgeMs: probeAt - edgeAt,
+				probeMs: clock.now() - probeAt,
+			});
+		}
 		// A box that is already serving needs neither a fresh identity file nor
 		// another boot. The policy still goes out: a credential may have aged.
 		await Sentry.startSpan(
