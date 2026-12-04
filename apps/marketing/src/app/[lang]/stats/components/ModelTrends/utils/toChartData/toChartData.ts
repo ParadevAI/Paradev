@@ -7,7 +7,6 @@ export const OTHER_KEY = "other";
 
 export interface TrendSeries {
 	key: string;
-	/** Null for the Other band. */
 	model: string | null;
 	color: string;
 }

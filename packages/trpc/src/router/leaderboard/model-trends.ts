@@ -8,7 +8,7 @@ export const TREND_TOP_MODELS = 8;
 // A public page must not let one developer's usage be read off a single cell.
 export const TREND_MIN_DEVELOPERS = 5;
 
-const UNATTRIBUTED_MODELS = new Set(["unknown", "other"]);
+const UNATTRIBUTED_MODELS = new Set(["", "unknown", "other"]);
 
 // Postgres AREs and JS RegExps read these patterns the same way. The query
 // embeds them as literals so GROUP BY matches the selected expression exactly.
@@ -40,7 +40,6 @@ function mondayOf(now: Date): number {
 	return today - ((now.getUTCDay() + 6) % 7) * DAY_MS;
 }
 
-/** The last TREND_WEEKS complete Monday-to-Sunday weeks before `now`. */
 export function trendWeeks(now: Date = new Date()): string[] {
 	const thisMonday = mondayOf(now);
 	return Array.from({ length: TREND_WEEKS }, (_, index) =>

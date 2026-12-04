@@ -157,7 +157,11 @@ describe("buildModelTrends", () => {
 	test("unknown models only ever count towards other", () => {
 		const trends = buildModelTrends({
 			weeks: [W1],
-			cells: [cell(W1, "unknown", 900, 90), cell(W1, "gpt-6.1-sol", 100, 10)],
+			cells: [
+				cell(W1, "unknown", 800, 80),
+				cell(W1, modelFamily("vendor/"), 100, 10),
+				cell(W1, "gpt-6.1-sol", 100, 10),
+			],
 			totals: [{ week: W1, tokens: 1_000, developers: 100 }],
 		});
 		expect(trends.tokens.series.map((series) => series.model)).toEqual([
