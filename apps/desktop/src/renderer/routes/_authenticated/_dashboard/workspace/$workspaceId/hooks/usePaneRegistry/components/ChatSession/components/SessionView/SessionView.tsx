@@ -59,8 +59,8 @@ import { modelDisplayName } from "../../utils/modelDisplayName";
 import { promptHistory } from "../../utils/promptHistory";
 import { railMessages } from "../../utils/railMessages";
 import { splitOutbox } from "../../utils/splitOutbox";
-import { unrunPrompt } from "../../utils/unrunPrompt";
 import { type StartFailure, startFailure } from "../../utils/startFailure";
+import { unrunPrompt } from "../../utils/unrunPrompt";
 import {
 	type AgentChoice,
 	type AgentSwitcher,

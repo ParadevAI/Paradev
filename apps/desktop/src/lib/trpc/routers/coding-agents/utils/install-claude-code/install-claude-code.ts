@@ -8,11 +8,10 @@ import {
 	InstallError,
 } from "../../../utils/download-verified";
 import { type AgentInstallEvent, toFailedEvent } from "../agent-install-event";
+import { isReleaseVersion } from "../release-version";
 
 export const CLAUDE_RELEASES_URL =
 	"https://downloads.claude.ai/claude-code-releases";
-
-const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 export interface InstallClaudeCodeOptions {
 	fetch: Fetcher;
@@ -67,7 +66,7 @@ export async function installClaudeCode(
 				})
 			).text()
 		).trim();
-		if (!VERSION_PATTERN.test(version)) throw new InstallError("download");
+		if (!isReleaseVersion(version)) throw new InstallError("download");
 
 		const manifest = await (
 			await fetchOk(

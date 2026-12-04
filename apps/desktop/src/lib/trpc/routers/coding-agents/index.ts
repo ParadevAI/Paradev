@@ -9,11 +9,12 @@ import { z } from "zod";
 import { publicProcedure, router } from "../..";
 import { isSignedByTeam, TEAM_IDS } from "../utils/code-signature";
 import { macArch } from "../utils/mac-arch";
+import { getProcessEnvWithShellEnv } from "../utils/shell-env";
 import {
 	createSingleInstall,
+	INSTALL_STALL_MS,
 	installSubscription,
 } from "../utils/single-install";
-import { getProcessEnvWithShellEnv } from "../utils/shell-env";
 import type { AgentInstallEvent } from "./utils/agent-install-event";
 import {
 	type CodingAgentStatus,
@@ -97,6 +98,10 @@ type AgentInstallUpdate = AgentInstallEvent | { stage: "cancelled" };
 
 const agentInstalls = createSingleInstall<AgentInstallUpdate>({
 	cancelled: { stage: "cancelled" },
+	stall: {
+		event: { stage: "failed", reason: "stalled" },
+		afterMs: INSTALL_STALL_MS,
+	},
 });
 
 export const createCodingAgentsRouter = () => {

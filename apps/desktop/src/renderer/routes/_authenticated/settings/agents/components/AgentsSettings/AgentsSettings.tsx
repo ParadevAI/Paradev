@@ -23,10 +23,15 @@ import {
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
+import { isCodingAgentId } from "renderer/routes/_authenticated/components/CodingAgentSetup";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useScrollReset } from "renderer/routes/_authenticated/settings/hooks/useScrollReset";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
+import {
+	getVisibleItemsForSection,
+	SETTING_ITEM_ID,
+} from "../../../utils/settings-search";
 import { AgentDetail } from "./components/AgentDetail";
 import { AgentsSettingsSidebar } from "./components/AgentsSettingsSidebar";
 import {
@@ -327,7 +332,13 @@ export function AgentsSettings({ initialAgentId }: AgentsSettingsProps = {}) {
 		}
 		if (searchQuery && consumedSearchRef.current !== searchQuery) {
 			consumedSearchRef.current = searchQuery;
-			const named = agentNamedBy(configs, searchQuery);
+			const named =
+				agentNamedBy(configs, searchQuery) ??
+				(getVisibleItemsForSection({ section: "agents", searchQuery }).includes(
+					SETTING_ITEM_ID.AGENTS_INSTALL,
+				)
+					? configs.find((config) => isCodingAgentId(config.presetId))
+					: null);
 			if (named) {
 				setSelectedAgentId(named.id);
 				return;

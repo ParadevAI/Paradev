@@ -81,7 +81,8 @@ async function probeVersion(
 		version = null;
 	}
 	// A miss is not kept: the app can install the agent a moment later.
-	if (version && !signal?.aborted) cache.set(command, { at: Date.now(), version });
+	if (version && !signal?.aborted)
+		cache.set(command, { at: Date.now(), version });
 	return version;
 }
 

@@ -10,6 +10,7 @@ import {
 	parseIntegrity,
 } from "../../../utils/download-verified";
 import { type AgentInstallEvent, toFailedEvent } from "../agent-install-event";
+import { isReleaseVersion } from "../release-version";
 
 const STAGING_PREFIX = ".staging-";
 
@@ -77,9 +78,7 @@ export async function installCodex(
 			options.signal,
 		);
 		const version = latest.version;
-		if (typeof version !== "string" || !/^\d+\.\d+\.\d+/.test(version)) {
-			throw new InstallError("download");
-		}
+		if (!isReleaseVersion(version)) throw new InstallError("download");
 		const platformPackage = await readJson(
 			options.fetch,
 			`${CODEX_REGISTRY_URL}/${version}-${npmSuffix}`,

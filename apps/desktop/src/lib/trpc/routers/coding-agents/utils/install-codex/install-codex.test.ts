@@ -23,10 +23,13 @@ function tempDir(): string {
 	return dir;
 }
 
-function fakeRegistry(dist: { tarball?: string; integrity?: string } = {}) {
+function fakeRegistry(
+	dist: { tarball?: string; integrity?: string } = {},
+	latest = "9.9.9",
+) {
 	return async (url: string) => {
 		if (url === `${CODEX_REGISTRY_URL}/latest`) {
-			return Response.json({ version: "9.9.9" });
+			return Response.json({ version: latest });
 		}
 		if (url === `${CODEX_REGISTRY_URL}/9.9.9-darwin-arm64`) {
 			return Response.json({
@@ -117,6 +120,12 @@ describe("installCodex", () => {
 			fakeRegistry({ tarball: "https://example.com/codex.tgz" }),
 		);
 		expect(await result).toEqual({ stage: "failed", reason: "checksum" });
+	});
+
+	test("refuses a version that is not a plain release number", async () => {
+		const { result, rootDir } = run(fakeRegistry({}, "9.9.9/../../evil"));
+		expect(await result).toEqual({ stage: "failed", reason: "download" });
+		expect(fs.readdirSync(rootDir)).toEqual(["1.0.0"]);
 	});
 
 	test("installs nothing OpenAI did not sign", async () => {

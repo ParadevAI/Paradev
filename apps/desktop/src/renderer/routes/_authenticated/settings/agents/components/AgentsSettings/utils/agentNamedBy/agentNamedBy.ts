@@ -4,6 +4,8 @@ interface NamedAgent {
 	label: string;
 }
 
+const OTHER_NAMES: Record<string, string> = { codex: "chatgpt openai" };
+
 /** The agent a settings search names, as in "codex" or "claude code". */
 export function agentNamedBy<Agent extends NamedAgent>(
 	agents: readonly Agent[],
@@ -14,7 +16,8 @@ export function agentNamedBy<Agent extends NamedAgent>(
 	let best: Agent | null = null;
 	let bestScore = 0;
 	for (const agent of agents) {
-		const name = `${agent.label} ${agent.presetId}`.toLowerCase();
+		const name =
+			`${agent.label} ${agent.presetId} ${OTHER_NAMES[agent.presetId] ?? ""}`.toLowerCase();
 		const score = words.filter(
 			(word) => word.length >= 3 && name.includes(word),
 		).length;

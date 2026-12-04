@@ -12,6 +12,7 @@ describe("agentNamedBy", () => {
 		expect(agentNamedBy(agents, "codex")?.id).toBe("3");
 		expect(agentNamedBy(agents, "Install Codex")?.id).toBe("3");
 		expect(agentNamedBy(agents, "claude code")?.id).toBe("1");
+		expect(agentNamedBy(agents, "chatgpt")?.id).toBe("3");
 	});
 
 	it("names no agent for a search about something else", () => {
