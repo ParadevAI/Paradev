@@ -506,6 +506,13 @@ describe("environmentBuildWorkflow", () => {
 			}
 		});
 
+		test("a hung template whose drop fails still lets the golden activate", async () => {
+			layoutHangs = true;
+			deleteFails.add(`${BOX}-tpl`);
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(build.goldenRef).toBe(BOX);
+		});
+
 		test("a template that hangs is dropped at the build limit and the golden still activates", async () => {
 			layoutHangs = true;
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");

@@ -16,11 +16,10 @@ type Move = {
 	id: string;
 	from: readonly CloudWorkspaceStatus[];
 	set?: Partial<typeof cloudWorkspaces.$inferInsert>;
-	box?: string;
 };
 
 async function moveCloudWorkspace(
-	args: Move & { to: CloudWorkspaceStatus },
+	args: Move & { to: CloudWorkspaceStatus; box?: string },
 ): Promise<boolean> {
 	const moved = await db
 		.update(cloudWorkspaces)

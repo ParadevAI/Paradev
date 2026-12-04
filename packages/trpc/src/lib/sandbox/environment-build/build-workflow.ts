@@ -91,13 +91,13 @@ export async function environmentBuildWorkflow(
 		}
 	}
 
-	const templateEnded = (template: Promise<void>) =>
+	let template: Promise<void> = Promise.resolve();
+	const templateEnded = () =>
 		Promise.race([
 			template.then(() => true),
 			sleep(Math.max(1, deadline - Date.now())).then(() => false),
 		]);
 
-	let template: Promise<void> = Promise.resolve();
 	try {
 		const sourceRef = await beginBuild(buildId);
 		if (sourceRef === null) return "skipped";
@@ -111,12 +111,12 @@ export async function environmentBuildWorkflow(
 		const previousSnapshot = await boxSnapshotId(buildId);
 		await stopBox(buildId);
 		await waitFor(() => snapshotTaken(buildId, previousSnapshot));
-		if (!(await templateEnded(template))) await dropTemplate(buildId);
+		if (!(await templateEnded())) await dropTemplate(buildId).catch(() => {});
 		if (!(await activateBuild(buildId, sourceRef))) {
 			throw new FatalError(BUILD_ERRORS.environmentChanged);
 		}
 	} catch (error) {
-		await templateEnded(template);
+		await templateEnded();
 		await failBuildAndCleanUp(
 			buildId,
 			FatalError.is(error) ? error.message : BUILD_ERRORS.stoppedUnexpectedly,

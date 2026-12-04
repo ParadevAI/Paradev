@@ -156,14 +156,16 @@ async function wake(
 			return null;
 		});
 		if (running || adoptSignIns || !workspaceDrive) return running;
+		await settleWorkspaceNow(row.id);
 		await authorize(boxFor(claim.vcpus));
 		providerSandboxId = await nameBox(row, name);
 		const box = await provisionOnDrive({
-			name: providerSandboxId,
+			name,
 			environment,
 			claim: { ...claim, workspaceDrive },
+			confirmOwner: () => nameBox({ ...row, providerSandboxId: name }, name),
 		});
-		if (providerSandboxId !== row.providerSandboxId) {
+		if (name !== row.providerSandboxId) {
 			await deleteSandbox(row.providerSandboxId).catch((error) =>
 				Sentry.captureException(error, { tags: controlTags(scope) }),
 			);
@@ -256,7 +258,6 @@ async function wake(
 }
 
 async function nameBox(row: CloudWorkspaceRow, name: string): Promise<string> {
-	await settleWorkspaceNow(row.id);
 	const [moved] = await db
 		.update(cloudWorkspaces)
 		.set({ providerSandboxId: name })

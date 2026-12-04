@@ -616,6 +616,7 @@ export async function provisionOnDrive(args: {
 	environment: SandboxEnvironment;
 	claim: SandboxClaim & { workspaceDrive: string };
 	clock?: WakeClock;
+	confirmOwner?: () => Promise<unknown>;
 }): Promise<{
 	hostTarget: string;
 	answer: HostAnswer;
@@ -628,6 +629,7 @@ export async function provisionOnDrive(args: {
 	});
 	const holder = drive.currentSandboxName;
 	if (holder && holder !== args.name) {
+		await args.confirmOwner?.();
 		await stopSandbox(holder);
 		await waitForDriveDetached(args.claim.workspaceDrive, args.clock).catch(
 			(error) => {
@@ -638,9 +640,15 @@ export async function provisionOnDrive(args: {
 		);
 	}
 	const box = await provisionSandbox(args).catch(async (error) => {
-		throw (await getSandbox(args.name).catch(() => null))
-			? new CloudWorkspaceNotStartedError(error)
-			: error;
+		const beingMade =
+			error instanceof APIError &&
+			(holder === args.name || /already exists/.test(error.message));
+		if (!beingMade) throw error;
+		for (let tries = 0; !(await getSandbox(args.name)); tries++) {
+			if (tries === 30) throw new CloudWorkspaceNotStartedError(error);
+			await (args.clock ?? systemClock).sleep(1_000);
+		}
+		return provisionSandbox(args);
 	});
 	const answer = await settleSandbox({
 		providerSandboxId: args.name,
@@ -764,18 +772,23 @@ export async function topUpSandboxSession(
 }
 
 /**
- * A crashed box still reads running, and every command on it ends in a 500,
- * after seconds or after minutes. A booting one answers at once.
+ * A crashed box still reads running, and every command on it ends in a 500
+ * after seconds, or never. A booting box, or Vercel itself, answers at once.
  */
 async function answersCommands(
 	sandbox: Sandbox,
 	clock: WakeClock,
 ): Promise<boolean> {
 	const probe = new AbortController();
+	const sentAt = clock.now();
 	const answer = sandbox.runCommand({ cmd: "true", signal: probe.signal }).then(
 		() => true,
 		(error) => {
-			if (error instanceof APIError && error.response.status >= 500)
+			if (
+				error instanceof APIError &&
+				error.response.status >= 500 &&
+				clock.now() - sentAt >= 2_000
+			)
 				return false;
 			throw error;
 		},

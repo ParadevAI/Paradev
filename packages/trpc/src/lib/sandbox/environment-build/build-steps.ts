@@ -117,7 +117,6 @@ export async function createBox(
 	return (await buildBoxRootDiskAgents(name)) ? "root-disk-agents" : "ready";
 }
 
-/** Null when the build writes no template. */
 export async function createTemplateBox(
 	buildId: string,
 ): Promise<string | null> {

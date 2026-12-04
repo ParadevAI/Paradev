@@ -523,7 +523,8 @@ describe("forkWorkspaceDrive", () => {
 
 describe("provisionOnDrive", () => {
 	let holder: string | undefined;
-	let createRaced = false;
+	let nameTaken = false;
+	let visible = false;
 	const calls: string[] = [];
 	stub(Drive, {
 		get: async ({ name }: { name: string }) => {
@@ -534,7 +535,7 @@ describe("provisionOnDrive", () => {
 	});
 	stub(Sandbox, {
 		get: async ({ name }: { name: string }) => {
-			if (name === "ws-new" && holder !== "ws-new") {
+			if (name === "ws-new" && !visible) {
 				throw new APIError(new Response(null, { status: 404 }));
 			}
 			return {
@@ -551,7 +552,16 @@ describe("provisionOnDrive", () => {
 		},
 		create: async () => {
 			calls.push("create ws-new");
-			if (createRaced) holder = "ws-new";
+			if (nameTaken) {
+				const message =
+					holder === "ws-new"
+						? "Drive `drive-ws` is already attached as read-write to sandbox ws-new"
+						: "A sandbox with the name ws-new already exists";
+				visible = true;
+				throw new APIError(new Response(null, { status: holder ? 409 : 400 }), {
+					message,
+				});
+			}
 			throw new Error("created");
 		},
 	});
@@ -603,20 +613,38 @@ describe("provisionOnDrive", () => {
 	test("a retry whose own box holds the drive finds that box by name and stops nothing", async () => {
 		calls.length = 0;
 		holder = "ws-new";
-		await expect(provisionOnDrive(args)).rejects.toBeInstanceOf(
-			CloudWorkspaceNotStartedError,
-		);
+		visible = true;
+		await expect(provisionOnDrive(args)).rejects.toThrow("found its own box");
+		visible = false;
 		expect(calls).toEqual(["drive held by ws-new"]);
 	});
 
-	test("a create that another wake's create of the same name beat is not started, not a raw error", async () => {
+	test("a holder is stopped only once the caller confirms it still owns the row; a refusal stops nothing", async () => {
 		calls.length = 0;
-		holder = undefined;
-		createRaced = true;
-		await expect(provisionOnDrive(args)).rejects.toBeInstanceOf(
-			CloudWorkspaceNotStartedError,
-		);
-		createRaced = false;
+		holder = "ws-other";
+		const refusal = new CloudWorkspaceNotStartedError();
+		await expect(
+			provisionOnDrive({
+				...args,
+				confirmOwner: async () => {
+					throw refusal;
+				},
+			}),
+		).rejects.toBe(refusal);
+		expect(calls).toEqual(["drive held by ws-other"]);
+	});
+
+	test.each([
+		["its name", undefined],
+		["the drive, under its name", "ws-new"],
+	])("a create that another wake's create of the same box beat on %s waits for that box and boots it", async (_, held) => {
+		calls.length = 0;
+		holder = held;
+		nameTaken = true;
+		await expect(provisionOnDrive(args)).rejects.toThrow("found its own box");
+		nameTaken = false;
+		visible = false;
+		expect(calls).toContain("create ws-new");
 	});
 });
 
@@ -784,7 +812,9 @@ describe("wakeSandbox", () => {
 });
 
 describe("a running drive-layout box whose host does not answer", () => {
-	let commands: "answer" | "hang" | "500" | "500 once" | "429" = "answer";
+	let commands: "answer" | "hang" | "500" | "500 once" | "fast 502" | "429" =
+		"answer";
+	let elapsed = 0;
 	const calls: string[] = [];
 	stub(Sandbox, {
 		get: async () => ({
@@ -805,10 +835,13 @@ describe("a running drive-layout box whose host does not answer", () => {
 				if (commands === "hang") await new Promise(() => {});
 				if (commands === "500 once") {
 					commands = "answer";
+					elapsed += 5_000;
 					throw new APIError(new Response(null, { status: 500 }));
 				}
-				if (commands === "500" || commands === "429") {
-					throw new APIError(new Response(null, { status: Number(commands) }));
+				if (commands === "500") elapsed += 5_000;
+				if (["500", "fast 502", "429"].includes(commands)) {
+					const status = Number(commands.replace("fast ", ""));
+					throw new APIError(new Response(null, { status }));
 				}
 				if (params.cmd !== "true") throw new Error("stop after the boot");
 			},
@@ -840,7 +873,7 @@ describe("a running drive-layout box whose host does not answer", () => {
 			} as never,
 			onlyIfRunning: true,
 			clock: {
-				now: () => Date.now(),
+				now: () => Date.now() + elapsed,
 				sleep: () => new Promise((resolve) => setTimeout(resolve, 0)),
 			},
 		});
@@ -870,8 +903,11 @@ describe("a running drive-layout box whose host does not answer", () => {
 		expect(calls).not.toContain("stop");
 	});
 
-	test("a command refused for another reason is not a crash: the wake fails as it is", async () => {
-		commands = "429";
+	test.each([
+		"fast 502",
+		"429",
+	] as const)("a command refused at once (%s) is Vercel's, not a crash: the wake fails as it is and stops nothing", async (refusal) => {
+		commands = refusal;
 		calls.length = 0;
 		await expect(wake()).rejects.toBeInstanceOf(APIError);
 		expect(calls).toEqual(["run true"]);
