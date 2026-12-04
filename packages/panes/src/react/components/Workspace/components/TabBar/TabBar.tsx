@@ -353,7 +353,10 @@ export function TabBar<TData>({
 			>
 				<div
 					ref={tabsTrackRef}
-					className="no-drag relative flex h-full flex-1 items-stretch"
+					// Not `no-drag`: the window-drag map ignores scroll clipping, so the
+					// scrolled-away part of a `no-drag` track cancels drag regions
+					// that come before the bar.
+					className="relative flex h-full flex-1 items-stretch [-webkit-app-region:initial]"
 				>
 					{tabs.map((tab, i) => (
 						<div

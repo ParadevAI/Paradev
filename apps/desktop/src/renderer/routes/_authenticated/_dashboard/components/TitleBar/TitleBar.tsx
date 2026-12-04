@@ -32,8 +32,8 @@ import { shellFrameColor } from "./utils/shellFrameColor";
 /** macOS draws the window buttons in the first 80 physical pixels, whatever the page zoom. */
 const TRAFFIC_LIGHTS_WIDTH = 80;
 const ROW_HEIGHT = 44;
-/** Shorter than the 8px gap above the row's controls, so it covers none of them. */
-const TOP_EDGE_DRAG_HEIGHT = 6;
+/** Shorter than the 8px gaps above and below the row's controls, so it covers none of them. */
+const EDGE_DRAG_HEIGHT = 6;
 
 /**
  * The window's top row: window controls and history, then the open screen's
@@ -172,9 +172,11 @@ export function TitleBar() {
 			{/* Last, so it wins over the no-drag controls it crosses. */}
 			<div
 				className="drag absolute inset-x-0 top-0 z-10"
-				style={{
-					height: TOP_EDGE_DRAG_HEIGHT / (isMac ? zoomFactor : 1),
-				}}
+				style={{ height: EDGE_DRAG_HEIGHT / (isMac ? zoomFactor : 1) }}
+			/>
+			<div
+				className="drag absolute inset-x-0 bottom-0 z-10"
+				style={{ height: EDGE_DRAG_HEIGHT / (isMac ? zoomFactor : 1) }}
 			/>
 		</div>
 	);
