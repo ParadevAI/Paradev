@@ -6455,6 +6455,9 @@ msgstr "Không thể tự động đặt tên cho \"{name}\""
 msgid "Couldn't open in Chat Interface"
 msgstr "Không thể mở trong giao diện chat"
 
+msgid "Couldn't open the file for editing"
+msgstr "Không thể mở tệp để chỉnh sửa"
+
 msgid "Couldn't open the screenshot"
 msgstr "Không thể mở ảnh chụp màn hình"
 

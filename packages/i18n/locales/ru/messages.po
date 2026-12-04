@@ -6455,6 +6455,9 @@ msgstr "Не удалось автоматически назвать «{name}»
 msgid "Couldn't open in Chat Interface"
 msgstr "Не удалось открыть в интерфейсе чата"
 
+msgid "Couldn't open the file for editing"
+msgstr "Не удалось открыть файл для редактирования"
+
 msgid "Couldn't open the screenshot"
 msgstr "Не удалось открыть снимок экрана"
 

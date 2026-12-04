@@ -6455,6 +6455,9 @@ msgstr "\"{name}\" otomatik olarak adlandırılamadı"
 msgid "Couldn't open in Chat Interface"
 msgstr "Sohbet arayüzünde açılamadı"
 
+msgid "Couldn't open the file for editing"
+msgstr "Dosya düzenleme için açılamadı"
+
 msgid "Couldn't open the screenshot"
 msgstr "Ekran görüntüsü açılamadı"
 

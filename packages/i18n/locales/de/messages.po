@@ -6455,6 +6455,9 @@ msgstr "„{name}“ konnte nicht automatisch benannt werden"
 msgid "Couldn't open in Chat Interface"
 msgstr "Konnte nicht in der Chat-Oberfläche geöffnet werden"
 
+msgid "Couldn't open the file for editing"
+msgstr "Datei konnte nicht zum Bearbeiten geöffnet werden"
+
 msgid "Couldn't open the screenshot"
 msgstr "Screenshot konnte nicht geöffnet werden"
 

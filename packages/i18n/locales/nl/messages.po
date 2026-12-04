@@ -6455,6 +6455,9 @@ msgstr "Kon \"{name}\" niet automatisch een naam geven"
 msgid "Couldn't open in Chat Interface"
 msgstr "Kan niet openen in chatinterface"
 
+msgid "Couldn't open the file for editing"
+msgstr "Kan het bestand niet openen om te bewerken"
+
 msgid "Couldn't open the screenshot"
 msgstr "Kan de screenshot niet openen"
 

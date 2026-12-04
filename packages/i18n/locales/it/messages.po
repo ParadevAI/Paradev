@@ -6455,6 +6455,9 @@ msgstr "Impossibile assegnare automaticamente un nome a \"{name}\""
 msgid "Couldn't open in Chat Interface"
 msgstr "Impossibile aprire nell’interfaccia chat"
 
+msgid "Couldn't open the file for editing"
+msgstr "Impossibile aprire il file per la modifica"
+
 msgid "Couldn't open the screenshot"
 msgstr "Impossibile aprire lo screenshot"
 

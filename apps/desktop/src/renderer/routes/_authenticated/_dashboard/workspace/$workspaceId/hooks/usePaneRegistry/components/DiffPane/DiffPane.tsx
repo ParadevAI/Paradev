@@ -89,6 +89,10 @@ import {
 	isDiffContentStale,
 	isDiffContentTooLarge,
 } from "./utils/diffLoadingGuards";
+import {
+	canPrepareDiffForEditing,
+	createNewFileEditDiff,
+} from "./utils/editableDiff";
 import { fileListLayout } from "./utils/fileListLayout";
 import { getCharacterOffsetAtPoint } from "./utils/getCharacterOffsetAtPoint";
 import {
@@ -119,12 +123,15 @@ interface DiffPaneProps {
 
 function canEditDiffFile(
 	file: ChangesetFile | undefined,
+	item: CodeViewItem<DiffAnnotationMetadata>,
 ): file is ChangesetFile {
 	return (
 		file != null &&
 		!file.isBinary &&
 		file.status !== "deleted" &&
-		(file.source.kind === "staged" || file.source.kind === "unstaged")
+		(file.source.kind === "staged" || file.source.kind === "unstaged") &&
+		item.type === "diff" &&
+		canPrepareDiffForEditing(item.fileDiff)
 	);
 }
 
@@ -324,6 +331,55 @@ export function DiffPane({
 		onCreateNewAgentSession,
 	});
 
+	const itemsRef = useRef<CodeViewItem<DiffAnnotationMetadata>[]>([]);
+	const leaveEditing = useCallback((itemId: string) => {
+		const file = fileByItemIdRef.current.get(itemId);
+		if (file && editingSetRef.current.has(getChangesetFileKey(file))) {
+			pendingEditorFocusRef.current = null;
+			setEditingSet(new Set());
+		}
+	}, []);
+	// A file past the load cap can't expand or enter edit mode. Mark it, and
+	// leave the edit mode the click may have started.
+	const markTooLarge = useCallback(
+		(itemId: string, fileDiff: FileDiffMetadata) => {
+			if (findItemIdForDiff(itemsRef.current, fileDiff) !== itemId) return;
+			setTooLargeMarks((current) => new Map(current).set(itemId, fileDiff));
+			leaveEditing(itemId);
+		},
+		[leaveEditing],
+	);
+
+	const loadNewFileEditDiff = useCallback(
+		async (itemId: string, fileDiff: FileDiffMetadata) => {
+			const file = fileByItemIdRef.current.get(itemId);
+			let contents: string;
+			try {
+				if (!file) throw new Error(`no changeset file for ${fileDiff.name}`);
+				const { newFile } = await trpcClient.git.getDiff.query(
+					createGetDiffInput(workspaceId, file),
+				);
+				contents = newFile.contents;
+			} catch (error) {
+				leaveEditing(itemId);
+				toast.error(
+					t({
+						message: "Couldn't open the file for editing",
+					}),
+					{ description: errorMessage(error) },
+				);
+				throw error;
+			}
+			if (isDiffContentTooLarge("", contents)) {
+				markTooLarge(itemId, fileDiff);
+				leaveEditing(itemId);
+				throw new Error(`${file.path} is too large to edit`);
+			}
+			return createNewFileEditDiff(fileDiff, contents);
+		},
+		[trpcClient, workspaceId, markTooLarge, leaveEditing, t],
+	);
+
 	const { items, fileByItemId, requestDiff } = useDiffCodeViewItems({
 		workspaceId,
 		enabled: isTabVisible,
@@ -332,9 +388,9 @@ export function DiffPane({
 		editingSet,
 		annotationsByPath: threadAnnotationsByPath,
 		extraAnnotationsByItemId: composerAnnotationsByItemId,
+		loadNewFileEditDiff,
 	});
 	fileByItemIdRef.current = fileByItemId;
-	const itemsRef = useRef(items);
 	itemsRef.current = items;
 	useEffect(() => {
 		setTooLargeMarks((current) => pruneTooLargeMarks(current, items));
@@ -590,21 +646,6 @@ export function DiffPane({
 	);
 	const { options, style } = useDiffCardCodeViewTheme();
 
-	// A file past the load cap can't expand or enter edit mode. Mark it, and
-	// leave the edit mode the click may have started.
-	const markTooLarge = useCallback(
-		(itemId: string, fileDiff: FileDiffMetadata) => {
-			if (findItemIdForDiff(itemsRef.current, fileDiff) !== itemId) return;
-			setTooLargeMarks((current) => new Map(current).set(itemId, fileDiff));
-			const file = fileByItemIdRef.current.get(itemId);
-			if (file && editingSetRef.current.has(getChangesetFileKey(file))) {
-				pendingEditorFocusRef.current = null;
-				setEditingSet(new Set());
-			}
-		},
-		[],
-	);
-
 	// Patches carry hunks with three lines of context; @pierre/diffs calls this
 	// when it needs the rest of a file — expanding context, or entering edit
 	// mode — so whole files only cross the wire for files somebody opens.
@@ -674,7 +715,7 @@ export function DiffPane({
 				)
 					return;
 				const file = getFile(itemContext.item.id);
-				if (!canEditDiffFile(file)) return;
+				if (!canEditDiffFile(file, itemContext.item)) return;
 				if (tooLargeMarksRef.current.has(itemContext.item.id)) return;
 				pendingEditorFocusRef.current = {
 					itemId: itemContext.item.id,
@@ -700,7 +741,7 @@ export function DiffPane({
 					!line.numberColumn &&
 					(line.annotationSide == null ||
 						line.annotationSide === "additions") &&
-					canEditDiffFile(file) &&
+					canEditDiffFile(file, itemContext.item) &&
 					!tooLargeMarksRef.current.has(itemContext.item.id)
 				) {
 					line.lineElement.style.cursor = "text";
