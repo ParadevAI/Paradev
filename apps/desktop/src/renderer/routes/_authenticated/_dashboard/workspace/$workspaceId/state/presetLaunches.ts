@@ -59,7 +59,7 @@ export async function waitForPresetTerminalCreations(
 				ids.map((id) => target.close(id)),
 			);
 			const failure = closures.find((closure) => closure.status === "rejected");
-			if (failure) throw failure.reason;
+			if (failure && !firstFailure) throw failure.reason;
 		}
 	}
 	if (firstFailure) throw firstFailure.error;

@@ -119,3 +119,18 @@ it.each([
 	expect(shown).not.toHaveBeenCalled();
 	expect(close.mock.calls).toEqual(partial ? [["one"]] : [["one"], ["two"]]);
 });
+
+it("reports the creation failure when cleanup also fails", async () => {
+	const creationFailure = new Error("create failed");
+	const close = mock(async () => {
+		throw new Error("cleanup failed");
+	});
+	await expect(
+		waitForPresetTerminalCreations(
+			[Promise.resolve("one"), Promise.reject(creationFailure)],
+			mock(() => {}),
+			{ isOpen: () => false, close },
+		),
+	).rejects.toBe(creationFailure);
+	expect(close).toHaveBeenCalledWith("one");
+});
