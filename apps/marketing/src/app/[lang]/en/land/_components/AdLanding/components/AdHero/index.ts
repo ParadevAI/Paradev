@@ -1,1 +1,0 @@
-export { AdHero } from "./AdHero";

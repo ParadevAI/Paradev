@@ -1,1 +1,0 @@
-export { AdProofPoints } from "./AdProofPoints";

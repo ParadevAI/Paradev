@@ -201,8 +201,9 @@ const LEGAL_LINKS: FooterLink[] = [
 ];
 
 const AD_LANDING_PATHS = new Set([
-	"/land/claude-code-gui",
+	"/land/claude-squad-alternative",
 	"/land/conductor-alternative",
+	"/land/vibe-kanban-alternative",
 ]);
 
 export function Footer({

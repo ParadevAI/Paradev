@@ -1,1 +1,0 @@
-export { AdFaq } from "./AdFaq";

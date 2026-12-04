@@ -74,6 +74,20 @@ export const landingCopy = {
 			href: "#black-friday",
 		},
 	},
+	"claude-code-gui": {
+		lead: "A Desktop App",
+		emphasis: "for Claude Code",
+		description:
+			"Run Claude Code sessions side by side, each in its own Git worktree. Review the diff and merge in one window. Open source (MIT), for macOS and Linux.",
+		subheadline:
+			"Run Claude Code sessions side by side, each in its own Git worktree. Review the diff and merge in one window. Open source (MIT).",
+		feature: {
+			id: "parallel-execution",
+			title: "Every Claude Code session in one window",
+			description:
+				"Each task gets its own worktree, branch and terminal. The sidebar shows which session needs you. Review the diff and PR checks, then merge without leaving the app.",
+		},
+	},
 	"codex-gui": {
 		lead: "A Desktop App",
 		emphasis: "for Codex CLI",

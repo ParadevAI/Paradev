@@ -1,12 +1,12 @@
 import { initServerI18n } from "@/app/i18n-server";
-import { AdLanding } from "../_components/AdLanding";
-import { adLandingCopy } from "../ad-copy";
+import { CompetitorLanding } from "../_components/CompetitorLanding";
+import { competitorCopy } from "../competitor-copy";
 import { landingCopyMetadata } from "../metadata";
 
 const slug = "conductor-alternative";
-const copy = adLandingCopy[slug];
+const copy = competitorCopy[slug];
 export const metadata = landingCopyMetadata(slug, copy);
 export default async function Page() {
 	await initServerI18n();
-	return <AdLanding copy={copy} />;
+	return <CompetitorLanding copy={copy} />;
 }
