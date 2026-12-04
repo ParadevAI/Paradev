@@ -39,7 +39,9 @@ const captures: string[] = [];
 let nextWebContentsId = 100;
 let sendViewEvent: (event: Record<string, unknown>) => void = () => {};
 let setAgentActive: (paneIds: string[]) => void = () => {};
-const navigate = mock(async (_input: { paneId: string; url: string }) => ({ success: true }));
+const navigate = mock(async (_input: { paneId: string; url: string }) => ({
+	success: true,
+}));
 const ok = async () => ({ success: true });
 let mainZoomFactor = 1;
 
@@ -496,12 +498,18 @@ describe("browserRuntimeRegistry page events", () => {
 		navigate.mockImplementationOnce(() => pending.promise);
 		try {
 			browserRuntimeRegistry.navigate(paneId, "localhost:4000/slow");
-			expect(navigate).toHaveBeenCalledWith({ paneId, url: "http://localhost:4000/slow" });
+			expect(navigate).toHaveBeenCalledWith({
+				paneId,
+				url: "http://localhost:4000/slow",
+			});
 			expect(browserRuntimeRegistry.getState(paneId)).toMatchObject({
 				currentUrl: "http://localhost:3000",
 				pendingUrl: "http://localhost:4000/slow",
 			});
-			viewEvent(paneId, { type: "did-navigate", url: "http://localhost:4000/redirected" });
+			viewEvent(paneId, {
+				type: "did-navigate",
+				url: "http://localhost:4000/redirected",
+			});
 			expect(browserRuntimeRegistry.getState(paneId)).toMatchObject({
 				currentUrl: "http://localhost:4000/redirected",
 				pendingUrl: null,
@@ -519,14 +527,18 @@ describe("browserRuntimeRegistry page events", () => {
 		const { placeholder } = open(paneId);
 		const first = Promise.withResolvers<{ success: boolean }>();
 		const second = Promise.withResolvers<{ success: boolean }>();
-		navigate.mockImplementationOnce(() => first.promise).mockImplementationOnce(() => second.promise);
+		navigate
+			.mockImplementationOnce(() => first.promise)
+			.mockImplementationOnce(() => second.promise);
 		const log = spyOn(console, "error").mockImplementation(() => {});
 		try {
 			browserRuntimeRegistry.navigate(paneId, "localhost:4000/slow");
 			browserRuntimeRegistry.navigate(paneId, "localhost:4000/slow");
 			first.reject(new Error("ERR_ABORTED"));
 			await settle();
-			expect(browserRuntimeRegistry.getState(paneId).pendingUrl).toBe("http://localhost:4000/slow");
+			expect(browserRuntimeRegistry.getState(paneId).pendingUrl).toBe(
+				"http://localhost:4000/slow",
+			);
 			second.reject(new Error("ERR_ABORTED"));
 			await settle();
 			expect(browserRuntimeRegistry.getState(paneId)).toMatchObject({

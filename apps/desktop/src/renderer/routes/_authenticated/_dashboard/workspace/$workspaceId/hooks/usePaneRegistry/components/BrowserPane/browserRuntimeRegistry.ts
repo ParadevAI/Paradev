@@ -856,7 +856,10 @@ export class BrowserRuntimeRegistryImpl {
 				console.error("[browserRuntimeRegistry] navigate failed:", err);
 			})
 			.finally(() => {
-				if (this.entries.get(paneId) !== entry || entry.pendingNavigation !== pending)
+				if (
+					this.entries.get(paneId) !== entry ||
+					entry.pendingNavigation !== pending
+				)
 					return;
 				entry.pendingNavigation = null;
 				this.setState(paneId, { pendingUrl: null });
