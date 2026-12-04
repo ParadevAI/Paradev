@@ -128,6 +128,43 @@ export const SANDBOX_TELEMETRY_KEYS = {
 	organizationId: "organization.id",
 } as const;
 
+/**
+ * The Vercel tag keys on every sandbox the control plane and the release make:
+ * what the box is and whose. Vercel allows 5 tags per sandbox.
+ */
+export const SANDBOX_TAG_KEYS = {
+	kind: "kind",
+	organizationId: "org",
+	workspaceId: "workspace",
+	environmentId: "environment",
+	buildId: "build",
+	userId: "user",
+} as const;
+
+/** The values of the `kind` tag. */
+export const SANDBOX_KINDS = {
+	workspace: "workspace",
+	/** A box that belongs to an environment: a build's box, a build's template box, or a golden. */
+	environment: "environment",
+	/** Release goldens, probes and checks: platform cost, never a customer's. */
+	internal: "internal",
+} as const;
+
+export type SandboxKind = (typeof SANDBOX_KINDS)[keyof typeof SANDBOX_KINDS];
+
+type SandboxTagValues = { kind: SandboxKind } & Partial<
+	Record<Exclude<keyof typeof SANDBOX_TAG_KEYS, "kind">, string | null>
+>;
+
+/** The Vercel tags of one box; empty values are left out. */
+export function sandboxTags(values: SandboxTagValues): Record<string, string> {
+	const tags: Record<string, string> = {};
+	for (const [field, value] of Object.entries(values)) {
+		if (value) tags[SANDBOX_TAG_KEYS[field as keyof SandboxTagValues]] = value;
+	}
+	return tags;
+}
+
 /** Where `sync-assets` fetches by hash: `<base>/<sha256><suffix>`. */
 export const SANDBOX_ASSET_BASE_URL = "https://cdn.superset.sh/sandbox";
 

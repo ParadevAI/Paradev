@@ -44,6 +44,7 @@ import {
 	loadBuild,
 	markBuildFresh,
 	recordBuildCommit,
+	recordBuildSandbox,
 	succeedBuild,
 } from "./store";
 
@@ -97,6 +98,7 @@ export async function createBox(
 	const { build, environment } = await runningBuild(buildId);
 	const inputs = await prepareBuild(build);
 	const name = buildBoxNameFor(build);
+	await recordBuildSandbox(build.id, name);
 	const source: BuildBoxSource =
 		build.kind === "incremental" && environment.sourceKind === "fork"
 			? { kind: "fork", golden: sourceRef }
@@ -107,6 +109,8 @@ export async function createBox(
 			source,
 			networkPolicy: inputs.networkPolicy,
 			organizationId: build.organizationId,
+			environmentId: build.environmentId,
+			buildId: build.id,
 			sessionTimeoutMs: BUILD_LIMIT_MS,
 		}),
 		BOX_READY_MS,
@@ -129,6 +133,8 @@ export async function createTemplateBox(
 			source: { kind: "image", region: environment.region },
 			networkPolicy: inputs.networkPolicy,
 			organizationId: build.organizationId,
+			environmentId: build.environmentId,
+			buildId: build.id,
 			sessionTimeoutMs: BUILD_LIMIT_MS,
 			templateDrive,
 		}),
