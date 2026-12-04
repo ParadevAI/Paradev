@@ -70,7 +70,6 @@ export async function namedSandboxes(
 	);
 }
 
-/** The drives among `names` that a workspace row, in any status, or a build that did not fail and still keeps its golden, in a live environment, names. */
 export async function namedDrives(
 	names: readonly string[],
 ): Promise<Set<string>> {
@@ -116,8 +115,9 @@ export async function teardownBox(
 	if ((await namedSandboxes([name])).has(name)) return false;
 	if (!(await deleteSandbox(name))) return false;
 	if (workspaceDrive) {
-		await waitForDriveDetached(workspaceDrive);
-		await deleteDrive(workspaceDrive);
+		if (await waitForDriveDetached(workspaceDrive)) {
+			await deleteDrive(workspaceDrive);
+		}
 	}
 	return true;
 }

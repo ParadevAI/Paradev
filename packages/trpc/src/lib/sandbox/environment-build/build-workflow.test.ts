@@ -10,6 +10,7 @@ import { TIMED_OUT_EXIT_CODE } from "../build-command";
 import * as credentials from "../credentials";
 import * as repoHooks from "../repo-hooks";
 import * as repositories from "../repositories";
+import { TEMPLATE_LAYOUT_SCRIPT } from "../template-drive";
 import * as vercel from "../vercel";
 import * as steps from "./build-steps";
 import { templateBoxName } from "./environment-build";
@@ -180,11 +181,12 @@ stub(vercel, {
 		return { exitCode: done ? command.exitCode : null, tail: command.output };
 	},
 	buildBoxRootDiskAgents: async () => rootDiskAgents,
-	enterTemplateLayout: async () => {
-		calls.push("layout");
-		if (layoutHangs) await new Promise(() => {});
-	},
-	sealTemplate: async () => {
+	runAsRoot: async (_name: string, script: string) => {
+		if (script === TEMPLATE_LAYOUT_SCRIPT) {
+			calls.push("layout");
+			if (layoutHangs) await new Promise(() => {});
+			return;
+		}
 		calls.push("seal");
 		failOnce("seal");
 	},
@@ -193,6 +195,7 @@ stub(vercel, {
 		if (stopped !== undefined && now - stopped < STOP_MS) {
 			await workflow.sleep(stopped + STOP_MS - now);
 		}
+		return true;
 	},
 	deleteDrive: async (name: string) => {
 		drivesDeleted.push(name);

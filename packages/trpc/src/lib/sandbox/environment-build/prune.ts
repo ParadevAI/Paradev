@@ -7,7 +7,6 @@ import {
 	undeletedGoldens,
 } from "./store";
 
-/** Deletes the goldens the environment no longer keeps for restore, and their templates. */
 export async function pruneGoldens(environment: {
 	id: string;
 	sourceRef: string;

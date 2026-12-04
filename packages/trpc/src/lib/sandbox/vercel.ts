@@ -52,11 +52,7 @@ import {
 	type SandboxFile,
 } from "./credentials";
 import { isProductionDeployment } from "./environment-build/deployment";
-import {
-	IN_OVERLAY,
-	SEAL_TEMPLATE_SCRIPT,
-	TEMPLATE_LAYOUT_SCRIPT,
-} from "./template-drive";
+import { IN_OVERLAY } from "./template-drive";
 
 export const HOST_SERVICE_PORT = SANDBOX_PORTS.hostService;
 /**
@@ -275,17 +271,6 @@ function workspaceDriveMount(workspaceDrive: string): SandboxMounts {
 	};
 }
 
-async function ensureWorkspaceDrive(
-	workspaceDrive: string,
-	region: string,
-): Promise<void> {
-	await Drive.getOrCreate({
-		...credentials(),
-		name: workspaceDrive,
-		region: region as SandboxRegion,
-	});
-}
-
 /** A drive already there is a re-delivered provision's own fork. */
 export async function forkWorkspaceDrive(
 	template: string | null,
@@ -300,26 +285,17 @@ export async function forkWorkspaceDrive(
 const DRIVE_DETACH_POLL_MS = 1_000;
 const DRIVE_DETACH_TIMEOUT_MS = 20_000;
 
-export class DriveStillAttachedError extends Error {
-	constructor(workspaceDrive: string, sandboxName: string) {
-		super(`drive ${workspaceDrive} is still attached to ${sandboxName}`);
-		this.name = "DriveStillAttachedError";
-	}
-}
-
 /** A session that stops keeps its drive attached while it flushes; a mount taken meanwhile reads a torn filesystem. */
 export async function waitForDriveDetached(
 	workspaceDrive: string,
 	clock: WakeClock = systemClock,
 	ownName?: string,
-): Promise<void> {
+): Promise<boolean> {
 	const deadline = clock.now() + DRIVE_DETACH_TIMEOUT_MS;
 	for (;;) {
 		const holder = (await findDrive(workspaceDrive))?.currentSandboxName;
-		if (!holder || holder === ownName) return;
-		if (clock.now() >= deadline) {
-			throw new DriveStillAttachedError(workspaceDrive, holder);
-		}
+		if (!holder || holder === ownName) return true;
+		if (clock.now() >= deadline) return false;
 		await clock.sleep(DRIVE_DETACH_POLL_MS);
 	}
 }
@@ -372,14 +348,12 @@ async function writeIdentity(
  */
 async function writeClaimFiles(
 	sandbox: Pick<Sandbox, "writeFiles">,
-	claim: Pick<SandboxClaim, "files"> & { identity: ClaimIdentity },
+	claim: Pick<SandboxClaim, "files" | "workspaceDrive">,
 ): Promise<void> {
 	const files = claim.files ?? [];
 	if (files.length === 0) return;
-	await sandbox.writeFiles(claimFileWrites(files, claim.identity));
+	await sandbox.writeFiles(claimFileWrites(files, claim.workspaceDrive));
 }
-
-type ClaimIdentity = Pick<SandboxIdentity, "SUPERSET_SANDBOX_DRIVE_LAYOUT">;
 
 /**
  * In the drive layout, home is bound from the drive only at boot, so a home
@@ -387,13 +361,12 @@ type ClaimIdentity = Pick<SandboxIdentity, "SUPERSET_SANDBOX_DRIVE_LAYOUT">;
  */
 export function claimFileWrites(
 	files: SandboxFile[],
-	identity: ClaimIdentity,
+	workspaceDrive: string | undefined,
 ): (SandboxFile & { mode: number })[] {
 	const home = `${SANDBOX_PATHS.home}/`;
 	return files.map((file) => ({
 		...file,
-		...(identity.SUPERSET_SANDBOX_DRIVE_LAYOUT === "1" &&
-		file.path.startsWith(home)
+		...(workspaceDrive && file.path.startsWith(home)
 			? { path: `${SANDBOX_PATHS.driveHome}/${file.path.slice(home.length)}` }
 			: {}),
 		mode: 0o644,
@@ -623,11 +596,9 @@ export async function provisionOnDrive(args: {
 	if (holder && holder !== args.name) {
 		await args.confirmOwner?.();
 		await stopSandbox(holder);
-		await waitForDriveDetached(drive, clock, args.name).catch((error) => {
-			throw error instanceof DriveStillAttachedError
-				? new CloudWorkspaceNotStartedError(error)
-				: error;
-		});
+		if (!(await waitForDriveDetached(drive, clock, args.name))) {
+			throw new CloudWorkspaceNotStartedError(`${drive} is still attached`);
+		}
 	}
 	const box = await provisionSandbox(args).catch(async (error) => {
 		const beingMade =
@@ -682,8 +653,8 @@ export async function applyClaimInPlace(args: {
 	providerSandboxId: string;
 	claim: Pick<
 		SandboxClaim,
-		"networkPolicy" | "files" | "managedEnv" | "hostSecret"
-	> & { identity: ClaimIdentity };
+		"networkPolicy" | "files" | "managedEnv" | "hostSecret" | "workspaceDrive"
+	>;
 }): Promise<"applied" | "not-running"> {
 	const sandbox = await getSandbox(args.providerSandboxId);
 	if (sandbox?.status !== "running") return "not-running";
@@ -1064,10 +1035,6 @@ export async function stripWorkspaceIdentity(sandbox: Sandbox): Promise<void> {
 	});
 }
 
-/**
- * Stops a sandbox and returns once the snapshot forks would start from is
- * current. What a release does to a golden it has finished building.
- */
 /** Returns the session it stopped. */
 export async function stopAndSnapshot(
 	name: string,
@@ -1201,7 +1168,11 @@ export async function createBuildBox(args: {
 		return;
 	}
 	if (args.templateDrive) {
-		await ensureWorkspaceDrive(args.templateDrive, args.source.region);
+		await Drive.getOrCreate({
+			...credentials(),
+			name: args.templateDrive,
+			region: args.source.region as SandboxRegion,
+		});
 	}
 	await Sandbox.create({
 		...config,
@@ -1307,7 +1278,7 @@ export async function stopBuildBox(name: string): Promise<void> {
 	await sandbox.stop();
 }
 
-async function runAsRoot(name: string, script: string): Promise<void> {
+export async function runAsRoot(name: string, script: string): Promise<void> {
 	const sandbox = await Sandbox.get({ ...credentials(), name, resume: false });
 	const run = await sandbox.runCommand({
 		cmd: "bash",
@@ -1319,14 +1290,6 @@ async function runAsRoot(name: string, script: string): Promise<void> {
 			`${name} exited ${run.exitCode}: ${(await run.stderr()).slice(-500)}`,
 		);
 	}
-}
-
-export async function enterTemplateLayout(name: string): Promise<void> {
-	await runAsRoot(name, TEMPLATE_LAYOUT_SCRIPT);
-}
-
-export async function sealTemplate(name: string): Promise<void> {
-	await runAsRoot(name, SEAL_TEMPLATE_SCRIPT);
 }
 
 /** True once forks of the box start from the snapshot its stop took. */
@@ -1341,11 +1304,6 @@ export async function buildBoxSnapshotTaken(
 	);
 }
 
-/**
- * Ends the session without waiting for its snapshot: what a failed create
- * does to the box it keeps, so it costs storage rather than compute until
- * someone resumes it to look or deletes it.
- */
 export async function sandboxExists(
 	providerSandboxId: string,
 ): Promise<boolean> {

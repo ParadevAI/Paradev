@@ -68,6 +68,7 @@ stub(sandbox, {
 	},
 	waitForDriveDetached: async (name: string) => {
 		calls.push(`detached:${name}`);
+		return true;
 	},
 	deleteDrive: async (name: string) => {
 		calls.push(`delete:${name}`);

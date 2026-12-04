@@ -158,12 +158,7 @@ export async function buildSandboxClaim(args: {
 		SUPERSET_SANDBOX_IMAGE_TAG: source.sourceRef,
 		SUPERSET_SANDBOX_PROVIDER: args.row.provider,
 		SUPERSET_BUNDLE_SHA: source.bundleSha,
-		...(workspaceDrive
-			? {
-					SUPERSET_SANDBOX_OVERLAY: "1" as const,
-					SUPERSET_SANDBOX_DRIVE_LAYOUT: "1" as const,
-				}
-			: {}),
+		...(workspaceDrive ? { SUPERSET_SANDBOX_OVERLAY: "1" as const } : {}),
 		...(env.SENTRY_DSN_SANDBOX
 			? {
 					HOST_SERVICE_SENTRY_DSN: env.SENTRY_DSN_SANDBOX,
