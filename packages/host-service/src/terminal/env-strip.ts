@@ -52,6 +52,14 @@ const SENSITIVE_AUTH_KEYS = new Set([
 	"SUPERSET_REFRESH_TOKEN",
 ]);
 
+/**
+ * What a terminal can show is this surface's property, not the launcher's.
+ * `env.ts` sets TERM and COLORTERM for the same reason. A desktop started
+ * from a shell that exports either of these would otherwise send it to every
+ * terminal, and a desktop started from the Dock or the Start menu would not.
+ */
+const COLOR_OVERRIDE_KEYS = new Set(["NO_COLOR", "FORCE_COLOR"]);
+
 export function stripTerminalRuntimeEnv(
 	baseEnv: Record<string, string>,
 ): Record<string, string> {
@@ -59,6 +67,7 @@ export function stripTerminalRuntimeEnv(
 
 	for (const [key, value] of Object.entries(baseEnv)) {
 		if (SENSITIVE_AUTH_KEYS.has(key)) continue;
+		if (COLOR_OVERRIDE_KEYS.has(key)) continue;
 		if (HOST_SERVICE_RUNTIME_KEYS.has(key)) continue;
 		if (NODE_APP_KEYS.has(key)) continue;
 		if (STRIP_PREFIXES.some((prefix) => key.startsWith(prefix))) continue;

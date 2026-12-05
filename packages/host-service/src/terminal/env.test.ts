@@ -205,6 +205,19 @@ describe("stripTerminalRuntimeEnv", () => {
 		expect(result.TURBO_TEAM).toBeUndefined();
 	});
 
+	test("an inherited colour override is stripped", () => {
+		const result = stripTerminalRuntimeEnv({
+			NO_COLOR: "1",
+			FORCE_COLOR: "0",
+			TERM: "xterm-256color",
+			HOME: "/Users/test",
+		});
+		expect(result.NO_COLOR).toBeUndefined();
+		expect(result.FORCE_COLOR).toBeUndefined();
+		expect(result.TERM).toBe("xterm-256color");
+		expect(result.HOME).toBe("/Users/test");
+	});
+
 	test("removed legacy vars do not reach PTY env", () => {
 		const result = stripTerminalRuntimeEnv(secretsEnv);
 		expect(result.SUPERSET_PANE_ID).toBeUndefined();
