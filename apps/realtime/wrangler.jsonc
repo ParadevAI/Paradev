@@ -54,5 +54,8 @@
 		{ "tag": "v5", "new_sqlite_classes": ["AgentSessionHub"] },
 		{ "tag": "v6", "new_sqlite_classes": ["MoveHub"] }
 	],
-	"observability": { "enabled": true }
+	"observability": {
+		"enabled": true,
+		"logs": { "enabled": true, "destinations": ["sazabi-logs"] }
+	}
 }
