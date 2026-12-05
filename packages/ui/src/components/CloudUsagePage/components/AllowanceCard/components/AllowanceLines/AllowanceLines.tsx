@@ -18,8 +18,6 @@ interface AllowanceLinesProps {
 	seats: number | null;
 	format: (usd: number) => string;
 	over: string | null;
-	/** The spend limit on overage; null without one. */
-	limit: string | null;
 }
 
 export function AllowanceLines({
@@ -27,7 +25,6 @@ export function AllowanceLines({
 	seats,
 	format,
 	over,
-	limit,
 }: AllowanceLinesProps) {
 	const label = (line: HeldLine): ReactNode => {
 		switch (line.kind) {
@@ -83,15 +80,7 @@ export function AllowanceLines({
 							<Trans>Overage</Trans>
 						</ItemTitle>
 					</ItemContent>
-					<ItemActions className="tabular-nums">
-						{limit ? (
-							<Trans>
-								{over} of {limit} limit
-							</Trans>
-						) : (
-							over
-						)}
-					</ItemActions>
+					<ItemActions className="tabular-nums">{over}</ItemActions>
 				</Item>
 			)}
 		</ItemGroup>

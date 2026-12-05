@@ -58,11 +58,6 @@ export function AllowanceCard({
 	const used = dollars(shown.used.usd);
 	const held = shown.held && dollars(shown.held.usd);
 	const over = shown.over && dollars(shown.over.usd);
-	const limitGbHours = allowance?.extraUsageLimit?.gbHours;
-	const limit =
-		over && limitGbHours && ratePerGbHour !== null
-			? dollars(limitGbHours * ratePerGbHour)
-			: null;
 	const segments = [
 		...shown.lines.map((line) => ({ kind: line.kind, usd: line.used.usd })),
 		...(shown.over ? [{ kind: "over" as const, usd: shown.over.usd }] : []),
@@ -120,7 +115,6 @@ export function AllowanceCard({
 							seats={seats}
 							format={dollars}
 							over={over}
-							limit={limit}
 						/>
 					)}
 				</CardContent>
