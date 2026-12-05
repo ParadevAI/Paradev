@@ -142,7 +142,22 @@ stub(Sandbox, {
 	},
 });
 
-stub(Drive, { getOrCreate: async () => ({}) });
+let currentTpl: string | null = null;
+const drives: string[] = [];
+stub(Drive, {
+	getOrCreate: async ({ name }: { name: string }) => {
+		drives.push(`empty:${name}`);
+		return {};
+	},
+	get: async ({ name }: { name: string }) => {
+		if (name !== currentTpl) throw notFound();
+		return {
+			fork: async ({ name: into }: { name: string }) => {
+				drives.push(`fork:${name}->${into}`);
+			},
+		};
+	},
+});
 
 stub(vercel, {
 	startBuildCommand: async ({
@@ -219,6 +234,7 @@ stub(vercel, {
 });
 
 stub(store, {
+	currentTemplate: async () => currentTpl,
 	loadBuild: async () => ({ build, environment }),
 	recordBuildSandbox: async (_id: string, providerSandboxId: string) => {
 		build = { ...build, providerSandboxId };
@@ -345,6 +361,8 @@ beforeEach(() => {
 	deleteRefused = false;
 	goldensDeleted = [];
 	overlayRoot = false;
+	currentTpl = null;
+	drives.length = 0;
 	drivesDeleted = [];
 	driveStaysAttached = false;
 });
@@ -502,6 +520,17 @@ describe("environmentBuildWorkflow", () => {
 				templateDrive: TEMPLATE,
 				goldenRef: BOX,
 			});
+		});
+
+		test("an incremental build's template forks the current one, so what was saved stays; a fresh build starts it empty", async () => {
+			currentTpl = "tpl-saved000-00000000-sfo1";
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(drives).toEqual([`fork:${currentTpl}->${TEMPLATE}`]);
+			drives.length = 0;
+			boxes.clear();
+			build = makeBuild({ kind: "fresh" });
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(drives).toEqual([`empty:${TEMPLATE}`]);
 		});
 
 		test("a template and a golden that each take most of the build limit both finish", async () => {

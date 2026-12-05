@@ -1253,6 +1253,8 @@ export async function createBuildBox(args: {
 	buildId: string;
 	sessionTimeoutMs: number;
 	templateDrive?: string;
+	/** The template the new one forks; with none it starts empty. */
+	templateFrom?: string | null;
 }): Promise<void> {
 	const config = {
 		...credentials(),
@@ -1277,11 +1279,11 @@ export async function createBuildBox(args: {
 		return;
 	}
 	if (args.templateDrive) {
-		await Drive.getOrCreate({
-			...credentials(),
-			name: args.templateDrive,
-			region: args.source.region as SandboxRegion,
-		});
+		await forkWorkspaceDrive(
+			args.templateFrom ?? null,
+			args.templateDrive,
+			args.source.region,
+		);
 	}
 	await Sandbox.create({
 		...config,
