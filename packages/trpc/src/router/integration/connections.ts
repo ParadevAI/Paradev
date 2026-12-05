@@ -3,7 +3,7 @@ import { connections, type SelectConnection } from "@superset/db/schema";
 import { getConnector } from "@superset/shared/connectors";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { orgConnection, userConnection } from "../../lib/connectors";
+import { orgConnection, userConnections } from "../../lib/connectors";
 import { personProcedure } from "../../trpc";
 import { verifyOrgAdmin, verifyOrgMembership } from "./utils";
 
@@ -17,11 +17,13 @@ export function getConnectionProcedure<R>(
 			await verifyOrgMembership(ctx.session.user.id, input.organizationId);
 			const connection =
 				getConnector(connector)?.scope === "user"
-					? await userConnection(
-							input.organizationId,
-							connector,
-							ctx.session.user.id,
-						)
+					? (
+							await userConnections(
+								input.organizationId,
+								connector,
+								ctx.session.user.id,
+							)
+						)[0]
 					: await orgConnection(input.organizationId, connector);
 			return connection ? present(connection) : null;
 		});
