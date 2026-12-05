@@ -9,6 +9,7 @@ import { useHotkey } from "renderer/hotkeys";
 import { DashboardSidebar } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar";
 import { DashboardSidebarPortsProvider } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/DashboardSidebarPortsProvider";
 import { PortForwardsProvider } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/PortForwardsProvider";
+import type { SidebarSlideMove } from "renderer/routes/_authenticated/_dashboard/components/SidebarSlide";
 import { WorkspaceSidebarPanel } from "renderer/routes/_authenticated/_dashboard/components/WorkspaceSidebarPanel";
 import { useHistoryNavigationShortcuts } from "renderer/routes/_authenticated/_dashboard/hooks/useHistoryNavigationShortcuts";
 import { useOpenNewWorkspaceInViewedProject } from "renderer/routes/_authenticated/_dashboard/hooks/useOpenNewWorkspaceInViewedProject";
@@ -41,7 +42,9 @@ export const Route = createFileRoute("/_authenticated/_dashboard")({
 	component: DashboardLayout,
 });
 
-const relayoutBrowserPanes = () => browserRuntimeRegistry.relayout();
+const holdBrowserPanes = (move: SidebarSlideMove) =>
+	browserRuntimeRegistry.hold(move);
+const releaseBrowserPanes = () => browserRuntimeRegistry.release();
 
 function DashboardLayout() {
 	const navigate = useNavigate();
@@ -198,7 +201,8 @@ function DashboardLayout() {
 									<WorkspaceSidebarPanel
 										collapsedWidth={0}
 										slides
-										onLayoutFrame={relayoutBrowserPanes}
+										onMoveStart={holdBrowserPanes}
+										onMoveEnd={releaseBrowserPanes}
 										className="mb-1.5 h-auto self-stretch rounded-l-[10px] border-y border-l border-r-0 bg-sidebar [--sidebar:var(--shell-sidebar)]"
 									>
 										<DashboardSidebar />
