@@ -105,12 +105,7 @@ const event = () =>
 	createEnvelope<Envelope>({}, [[{ type: "event" }, { message: "boom" }]]);
 
 describe("withSazabiCopy", () => {
-	test("without a Sazabi DSN the transport is unchanged", () => {
-		const { make } = recordingTransport();
-		expect(withSazabiCopy(make, SENTRY_DSN, undefined)).toBe(make);
-	});
-
-	test("with a Sazabi DSN every envelope goes to both DSNs", async () => {
+	test("every envelope goes to both DSNs", async () => {
 		const { sent, make } = recordingTransport();
 		const transport = withSazabiCopy(
 			make,

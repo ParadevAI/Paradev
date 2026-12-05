@@ -25,7 +25,7 @@ export const env = createEnv({
 		NEXT_PUBLIC_POSTHOG_KEY: z.string().optional(),
 		NEXT_PUBLIC_POSTHOG_HOST: z.string().default("https://us.i.posthog.com"),
 		SENTRY_DSN_DESKTOP: z.string().optional(),
-		SAZABI_SENTRY_DSN_DESKTOP: z.string().optional(),
+		SAZABI_SENTRY_DSN_DESKTOP: z.url(),
 		SENTRY_DSN_HOST_SERVICE: z.string().optional(),
 		SAZABI_SENTRY_DSN_HOST_SERVICE: z.url(),
 		STREAMS_URL: z.url().default("https://superset-stream.fly.dev"),

@@ -43,10 +43,9 @@ export function withSazabiCopy<
 >(
 	makeTransport: (options: Options) => T,
 	sentryDsn: string,
-	sazabiDsn: string | undefined,
+	sazabiDsn: string,
 ): (options: Options) => T {
-	const sazabi = sazabiDsn ? dsnFromString(sazabiDsn) : undefined;
-	if (!sazabiDsn || !sazabi) return makeTransport;
+	const sazabi = dsnFromString(sazabiDsn);
 
 	// @sentry/electron pins an older @sentry/core: its envelope types differ, its transports do not.
 	const makeCoreTransport = makeTransport as unknown as (
@@ -56,8 +55,9 @@ export function withSazabiCopy<
 		(options: Options) => {
 			const transport = makeCoreTransport(options);
 			const isSazabi =
+				sazabi !== undefined &&
 				options.url ===
-				getEnvelopeEndpointWithUrlEncodedAuth(sazabi, options.tunnel);
+					getEnvelopeEndpointWithUrlEncodedAuth(sazabi, options.tunnel);
 			return isSazabi ? detached(transport) : transport;
 		},
 		() => [sentryDsn, sazabiDsn],
