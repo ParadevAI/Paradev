@@ -8,9 +8,7 @@ import {
 } from "@/lib/oauth-metadata";
 
 export async function GET(request: Request): Promise<Response> {
-	const authServerMetadata = await auth.api.getOAuthServerConfig({
-		headers: request.headers,
-	});
+	const authServerMetadata = await auth.api.getOAuthServerConfig();
 
 	return Response.json(
 		buildProtectedResourceMetadata(request, "/", {
