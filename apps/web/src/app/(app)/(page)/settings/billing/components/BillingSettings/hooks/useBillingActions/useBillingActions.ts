@@ -86,11 +86,11 @@ export function useBillingActions({
 			status,
 			error: rawErrorMessage(error),
 		});
+		const fallback = t({
+			message: "Could not start checkout. Please try again.",
+		});
 		toast.error(
-			errorMessage(
-				error,
-				t({ message: "Could not start checkout. Please try again." }),
-			),
+			status === undefined ? fallback : errorMessage(error, fallback),
 		);
 	};
 
@@ -128,6 +128,8 @@ export function useBillingActions({
 		try {
 			await attachConfirmed(pendingChange.options);
 			setPendingChange(null);
+		} catch (error) {
+			onCheckoutFailed(pendingChange.options, undefined, error);
 		} finally {
 			setIsConfirming(false);
 			await invalidatePlan();
@@ -186,6 +188,8 @@ export function useBillingActions({
 						onCheckoutFailed(options, ctx.response?.status, ctx.error),
 				},
 			);
+		} catch (error) {
+			onCheckoutFailed(options, undefined, error);
 		} finally {
 			setIsUpgrading(false);
 			await invalidatePlan();
