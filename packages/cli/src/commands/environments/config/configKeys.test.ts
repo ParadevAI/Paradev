@@ -18,6 +18,12 @@ describe("configKeys", () => {
 		expect(keyValue(stored, "mcp.allow")).toEqual(["linear@superset"]);
 	});
 
+	test("refuses a key no config can have", () => {
+		expect(() => keyValue(stored, "constructor.__proto__")).toThrow(
+			"not a config key",
+		);
+	});
+
 	test("sets a nested key and keeps the others", () => {
 		const config = configOf(withKey(stored, "terminals.dev.run", ["bun dev"]));
 		expect(config.terminals?.dev?.run).toBe("bun dev");
@@ -46,7 +52,7 @@ describe("configKeys", () => {
 		).toBeNull();
 	});
 
-	test("saves against the stored text so a concurrent edit is refused", async () => {
+	test("sends the stored text as expectedConfig", async () => {
 		const id = "00000000-0000-4000-8000-000000000001";
 		const text = '[install]\nrun = "bun install" # kept as typed\n';
 		const sent: unknown[] = [];

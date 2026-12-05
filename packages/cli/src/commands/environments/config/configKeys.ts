@@ -1,5 +1,6 @@
 import { CLIError } from "@superset/cli-framework";
 import {
+	CONFIG_NAME_PATTERN,
 	type ProjectConfig,
 	parseProjectConfig,
 	toTomlText,
@@ -20,13 +21,19 @@ export function storedConfig(text: string | null): ProjectConfig {
 	return parsed.config;
 }
 
+function keyPath(key: string): string[] {
+	const path = key.split(".");
+	if (!path.every((part) => CONFIG_NAME_PATTERN.test(part))) {
+		throw new CLIError(`${key} is not a config key`);
+	}
+	return path;
+}
+
 export function keyValue(config: ProjectConfig, key: string): unknown {
-	return key
-		.split(".")
-		.reduce<unknown>(
-			(value, part) => (isTable(value) ? value[part] : undefined),
-			config,
-		);
+	return keyPath(key).reduce<unknown>(
+		(value, part) => (isTable(value) ? value[part] : undefined),
+		config,
+	);
 }
 
 function withPath(table: Table, path: string[], value: unknown): Table {
@@ -51,7 +58,7 @@ export function withKey(
 ): string | null {
 	let firstError: string | undefined;
 	for (const value of values) {
-		const next = withPath(config, key.split("."), value);
+		const next = withPath(config, keyPath(key), value);
 		if (!Object.keys(next).length) return null;
 		const text = toTomlText(next as ProjectConfig);
 		const parsed = parseProjectConfig(text);
