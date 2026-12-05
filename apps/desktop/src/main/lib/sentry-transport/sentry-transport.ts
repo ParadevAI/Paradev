@@ -34,17 +34,27 @@ export function telemetryGatedOfflineTransport<
 	return makeOfflineTransport(telemetryGatedTransport(makeBaseTransport));
 }
 
-export function withSazabiCopy<Options extends BaseTransportOptions>(
-	makeTransport: (options: Options) => Transport,
+export function withSazabiCopy<
+	Options extends BaseTransportOptions,
+	T extends {
+		send(envelope: never): PromiseLike<unknown>;
+		flush(timeout?: number): PromiseLike<boolean>;
+	},
+>(
+	makeTransport: (options: Options) => T,
 	sentryDsn: string,
 	sazabiDsn: string | undefined,
-): (options: Options) => Transport {
+): (options: Options) => T {
 	const sazabi = sazabiDsn ? dsnFromString(sazabiDsn) : undefined;
 	if (!sazabiDsn || !sazabi) return makeTransport;
 
-	return makeMultiplexedTransport(
+	// @sentry/electron pins an older @sentry/core: its envelope types differ, its transports do not.
+	const makeCoreTransport = makeTransport as unknown as (
+		options: Options,
+	) => Transport;
+	const multiplexed = makeMultiplexedTransport(
 		(options: Options) => {
-			const transport = makeTransport(options);
+			const transport = makeCoreTransport(options);
 			const isSazabi =
 				options.url ===
 				getEnvelopeEndpointWithUrlEncodedAuth(sazabi, options.tunnel);
@@ -52,6 +62,7 @@ export function withSazabiCopy<Options extends BaseTransportOptions>(
 		},
 		() => [sentryDsn, sazabiDsn],
 	);
+	return multiplexed as unknown as (options: Options) => T;
 }
 
 // The multiplexer awaits every destination, so a Sazabi failure would make the
