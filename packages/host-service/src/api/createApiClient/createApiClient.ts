@@ -5,6 +5,9 @@ import { observable } from "@trpc/server/observable";
 import SuperJSON from "superjson";
 import type { ApiAuthProvider } from "../../providers/auth";
 import type { ApiClient } from "../../types";
+import { fetchCloudApi } from "../fetchCloudApi";
+
+type LinkFetch = NonNullable<Parameters<typeof httpBatchLink>[0]["fetch"]>;
 
 function isUnauthorizedError(err: unknown): boolean {
 	if (!err || typeof err !== "object") return false;
@@ -62,6 +65,7 @@ export function createApiClient(
 			httpBatchLink({
 				url: `${baseUrl}/api/trpc`,
 				transformer: SuperJSON,
+				fetch: fetchCloudApi as LinkFetch,
 				async headers() {
 					// Pin every host→cloud request to this host's bound org. The
 					// host's session-exchanged JWT (better-auth jwt plugin) only
