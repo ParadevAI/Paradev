@@ -113,6 +113,17 @@ function isSkillDisabled(
 	);
 }
 
+export function isBundledSkillDisabled(
+	disabledSkillIds: readonly string[],
+	skillName: string,
+): boolean {
+	return isSkillDisabled(
+		new Set(disabledSkillIds),
+		BUNDLED_SOURCE_NAME,
+		skillName,
+	);
+}
+
 function resolvePluginSources(
 	pluginSources: readonly PluginSkillSource[] = [],
 ): ResolvedSource[] {
