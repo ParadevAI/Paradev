@@ -15,9 +15,10 @@ const SENTRY_DSN = `http://key@127.0.0.1:${server.port}/1`;
 const SAZABI_DSN = `http://sazabi@127.0.0.1:${server.port}/0`;
 
 function send(sazabiDsn: string) {
-	const makeTransport = sazabiWorkerTransport(SENTRY_DSN, sazabiDsn);
-	if (!makeTransport) throw new Error("expected a transport");
-	const transport = makeTransport({
+	const transport = sazabiWorkerTransport(
+		SENTRY_DSN,
+		sazabiDsn,
+	)({
 		url: "http://127.0.0.1:1/unused",
 		recordDroppedEvent: () => {},
 	});
@@ -27,12 +28,6 @@ function send(sazabiDsn: string) {
 	] as unknown as Parameters<typeof transport.send>[0];
 	return transport.send(envelope).then(() => transport.flush(1000));
 }
-
-test("keeps the SDK's own transport when either DSN is unset", () => {
-	expect(sazabiWorkerTransport(SENTRY_DSN, undefined)).toBeUndefined();
-	expect(sazabiWorkerTransport(SENTRY_DSN, "")).toBeUndefined();
-	expect(sazabiWorkerTransport(undefined, SAZABI_DSN)).toBeUndefined();
-});
 
 test("sends each envelope to the Sentry DSN and the Sazabi DSN", async () => {
 	received.length = 0;

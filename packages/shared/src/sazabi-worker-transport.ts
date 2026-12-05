@@ -64,15 +64,13 @@ function makeWorkerTransport(options: BaseTransportOptions): Transport {
 	return createTransport(options, makeRequest, makeDeferredBuffer());
 }
 
-/** Sends every envelope to both DSNs; undefined keeps the SDK's own transport. */
+/** Sends every envelope to the Sentry DSN and the Sazabi DSN. */
 export function sazabiWorkerTransport(
 	sentryDsn: string | undefined,
-	sazabiDsn: string | undefined,
-): CloudflareOptions["transport"] {
-	if (!sentryDsn || !sazabiDsn) return undefined;
+	sazabiDsn: string,
+): NonNullable<CloudflareOptions["transport"]> {
 	// @sentry/core 10.75.2 here and 10.68.0 in the SDK: same transport code, distinct types.
-	return makeMultiplexedTransport(makeWorkerTransport, () => [
-		sentryDsn,
-		sazabiDsn,
-	]) as unknown as CloudflareOptions["transport"];
+	return makeMultiplexedTransport(makeWorkerTransport, () =>
+		sentryDsn ? [sentryDsn, sazabiDsn] : [],
+	) as unknown as NonNullable<CloudflareOptions["transport"]>;
 }

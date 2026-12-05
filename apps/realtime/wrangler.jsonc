@@ -14,6 +14,9 @@
 		"NEXT_PUBLIC_API_URL": "https://api.superset.sh",
 		"USERCONTENT_URL": "https://frame.supersetusercontent.com"
 	},
+	"secrets": {
+		"required": ["NUDGE_SECRET", "AGENT_SESSION_SECRET", "SAZABI_SENTRY_DSN"]
+	},
 	// NUDGE_SECRET is a secret (`wrangler secret put NUDGE_SECRET`); the API
 	// sends it on every emit. AGENT_SESSION_SECRET is a secret too, shared with
 	// the API.

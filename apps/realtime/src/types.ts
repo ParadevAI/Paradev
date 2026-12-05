@@ -12,8 +12,7 @@ export interface RealtimeEnv {
 	AGENT_SESSION_SECRET: string;
 	/** Optional; Sentry capture is a no-op until the secret is set. */
 	SENTRY_DSN?: string;
-	/** Optional; when set, Sentry events also go to this Sazabi DSN. */
-	SAZABI_SENTRY_DSN?: string;
+	SAZABI_SENTRY_DSN: string;
 	USERCONTENT_URL: string;
 	OrgHub: DurableObjectNamespace<OrgHub>;
 	PageHub: DurableObjectNamespace<PageHub>;

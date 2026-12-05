@@ -39,6 +39,7 @@
 	// own domain and never passes through here.
 	"r2_buckets": [{ "binding": "PRIVATE", "bucket_name": "superset-private" }],
 	"observability": { "enabled": true },
+	"secrets": { "required": ["SAZABI_SENTRY_DSN"] },
 	"dev": { "port": 8787 },
 	"env": {
 		// `wrangler dev --env dev` via `bun run dev`: no routes, so the

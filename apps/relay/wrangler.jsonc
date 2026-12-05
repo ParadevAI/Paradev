@@ -20,6 +20,7 @@
 		// every connection. Same value as the Fly relay's NEXT_PUBLIC_API_URL.
 		"NEXT_PUBLIC_API_URL": "https://api.superset.sh"
 	},
+	"secrets": { "required": ["SAZABI_SENTRY_DSN"] },
 	"durable_objects": {
 		"bindings": [{ "name": "HostTunnel", "class_name": "HostTunnel" }]
 	},

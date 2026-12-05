@@ -23,8 +23,7 @@ const envSchema = z.object({
 	USERCONTENT_TOKEN_SECRET_PREVIOUS: z.string().min(32).optional(),
 	/** Optional; Sentry capture is a no-op until the secret is set. */
 	SENTRY_DSN: z.string().url().optional(),
-	/** Optional; when set, Sentry events also go to this Sazabi DSN. */
-	SAZABI_SENTRY_DSN: z.string().url().optional(),
+	SAZABI_SENTRY_DSN: z.string().url(),
 });
 
 export type UsercontentEnv = z.infer<typeof envSchema> & {

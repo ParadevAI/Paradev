@@ -619,6 +619,7 @@ jobs:
               - 'packages/shared/src/tunnel-protocol.ts'
               - 'packages/shared/src/host-routing.ts'
               - 'packages/shared/src/sandbox/gate.ts'
+              - 'packages/shared/src/sazabi-worker-transport.ts'
               - 'packages/shared/src/verify-jwt.ts'
               - 'packages/shared/src/own-domains.ts'
               - 'patches/**'
@@ -662,7 +663,13 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: bunx wrangler deploy
+          SAZABI_SENTRY_DSN: ${{ secrets.SAZABI_SENTRY_DSN }}
+        run: |
+          set -euo pipefail
+          secrets="$(mktemp)"
+          trap 'rm -f "$secrets"' EXIT
+          jq -n '{SAZABI_SENTRY_DSN: env.SAZABI_SENTRY_DSN} | with_entries(select(.value != null and .value != ""))' > "$secrets"
+          bunx wrangler deploy --secrets-file "$secrets"
 
   agent-worker-changes:
     name: Detect Agent Worker Changes
@@ -773,6 +780,7 @@ jobs:
             realtime:
               - 'apps/realtime/**'
               - 'packages/shared/src/realtime.ts'
+              - 'packages/shared/src/sazabi-worker-transport.ts'
               - 'packages/shared/src/channels.ts'
               - 'packages/shared/src/move-book/**'
               - '!packages/shared/src/move-book/**/*.test.ts'
@@ -825,7 +833,13 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: bunx wrangler deploy
+          SAZABI_SENTRY_DSN: ${{ secrets.SAZABI_SENTRY_DSN }}
+        run: |
+          set -euo pipefail
+          secrets="$(mktemp)"
+          trap 'rm -f "$secrets"' EXIT
+          jq -n '{SAZABI_SENTRY_DSN: env.SAZABI_SENTRY_DSN} | with_entries(select(.value != null and .value != ""))' > "$secrets"
+          bunx wrangler deploy --secrets-file "$secrets"
 
   # The storage runtime served here needs the realtime hub from the same
   # commit: never deploy it over a failed realtime deploy.
@@ -865,7 +879,13 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: bunx wrangler deploy
+          SAZABI_SENTRY_DSN: ${{ secrets.SAZABI_SENTRY_DSN }}
+        run: |
+          set -euo pipefail
+          secrets="$(mktemp)"
+          trap 'rm -f "$secrets"' EXIT
+          jq -n '{SAZABI_SENTRY_DSN: env.SAZABI_SENTRY_DSN} | with_entries(select(.value != null and .value != ""))' > "$secrets"
+          bunx wrangler deploy --secrets-file "$secrets"
 
   deploy-sandbox-gate:
     name: Deploy Gate Worker to Cloudflare

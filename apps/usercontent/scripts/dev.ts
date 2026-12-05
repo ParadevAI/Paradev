@@ -43,6 +43,7 @@ const generated = [
 	`APP_URL=http://localhost:${webPort}`,
 	"FRAME_ANCESTORS=http://localhost:* file:",
 	`REALTIME_URL=${process.env.REALTIME_URL ?? rootEnv.REALTIME_URL ?? "http://127.0.0.1:8798"}`,
+	`SAZABI_SENTRY_DSN=${process.env.SAZABI_SENTRY_DSN ?? secrets.SAZABI_SENTRY_DSN ?? rootEnv.SAZABI_SENTRY_DSN ?? ""}`,
 	"",
 ].join("\n");
 writeFileSync(join(appDir, ".dev.vars.dev"), generated);

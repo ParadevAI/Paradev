@@ -176,7 +176,15 @@ async function main() {
 			"--env-file",
 			".dev.vars.integration",
 		],
-		{ cwd: join(import.meta.dir, ".."), stdio: ["ignore", "pipe", "pipe"] },
+		{
+			cwd: join(import.meta.dir, ".."),
+			env: {
+				...process.env,
+				NEXT_PUBLIC_API_URL: issuer,
+				USERCONTENT_URL: USERCONTENT,
+			},
+			stdio: ["ignore", "pipe", "pipe"],
+		},
 	);
 	let shuttingDown = false;
 	const shutdown = () => {
