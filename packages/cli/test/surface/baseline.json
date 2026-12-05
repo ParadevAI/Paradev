@@ -1240,7 +1240,6 @@
 		},
 		"environments replace": {
 			"runnable": true,
-			"sandbox": false,
 			"options": [
 				{
 					"name": "scope",
@@ -1277,7 +1276,6 @@
 		},
 		"environments restore": {
 			"runnable": true,
-			"sandbox": false,
 			"options": [],
 			"args": [
 				{
@@ -1292,7 +1290,6 @@
 		},
 		"environments save": {
 			"runnable": true,
-			"sandbox": false,
 			"options": [
 				{
 					"name": "name",
@@ -1389,7 +1386,6 @@
 		},
 		"environments update": {
 			"runnable": true,
-			"sandbox": false,
 			"options": [
 				{
 					"name": "clear-config",
