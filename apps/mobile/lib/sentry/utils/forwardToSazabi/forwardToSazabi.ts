@@ -14,11 +14,11 @@ type CreateTransport = (options: {
 
 export function forwardToSazabi(
 	client: Pick<Client, "on">,
-	dsn: string | undefined,
+	dsn: string,
 	createTransport: CreateTransport = makeFetchTransport,
 ): void {
-	const parsedDsn = dsn ? dsnFromString(dsn) : undefined;
-	if (!dsn || !parsedDsn) return;
+	const parsedDsn = dsnFromString(dsn);
+	if (!parsedDsn) return;
 	const transport = createTransport({
 		url: getEnvelopeEndpointWithUrlEncodedAuth(parsedDsn),
 		recordDroppedEvent: () => {},

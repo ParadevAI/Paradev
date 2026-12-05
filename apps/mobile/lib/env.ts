@@ -11,7 +11,7 @@ const envSchema = z.object({
 	EXPO_PUBLIC_POSTHOG_KEY: z.string(),
 	EXPO_PUBLIC_POSTHOG_HOST: z.url().default("https://us.i.posthog.com"),
 	EXPO_PUBLIC_SENTRY_DSN_MOBILE: z.url().optional(),
-	EXPO_PUBLIC_SAZABI_SENTRY_DSN_MOBILE: z.url().optional(),
+	EXPO_PUBLIC_SAZABI_SENTRY_DSN_MOBILE: z.url(),
 	EXPO_PUBLIC_SENTRY_ENVIRONMENT: z.string().default("production"),
 	EXPO_PUBLIC_E2E: z.string().optional(),
 	/** The API's Google web client (`GOOGLE_CLIENT_ID`). Android asks Credential

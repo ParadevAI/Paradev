@@ -41,22 +41,6 @@ function makeClient(sent: { url: string; envelope: Envelope }[]) {
 }
 
 describe("forwardToSazabi", () => {
-	test("sends only to Sentry when the Sazabi DSN is unset", async () => {
-		const sent: { url: string; envelope: Envelope }[] = [];
-		const client = makeClient(sent);
-		let created = false;
-		forwardToSazabi(client, undefined, () => {
-			created = true;
-			return captureTransport(sent)({ url: "" });
-		});
-
-		client.captureException(new Error("boom"));
-		await client.flush(1000);
-
-		expect(created).toBe(false);
-		expect(sent.map((s) => new URL(s.url).host)).toEqual(["sentry.example"]);
-	});
-
 	test("sends every envelope to Sentry and to the Sazabi DSN", async () => {
 		const sentry: { url: string; envelope: Envelope }[] = [];
 		const sazabi: { url: string; envelope: Envelope }[] = [];
