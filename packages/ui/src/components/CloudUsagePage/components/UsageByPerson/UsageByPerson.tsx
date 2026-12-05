@@ -30,7 +30,7 @@ interface UsageByPersonProps {
 export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 	const { t } = useLingui();
 	const { formatNumber } = useFormat();
-	const { dollars, formatGbHours } = useUsageFormat();
+	const { dollars } = useUsageFormat();
 	const items = byPerson.data?.items ?? [];
 	const total = byPerson.data?.total.usageUsd ?? 0;
 	const days = byPerson.data ? utcDays(byPerson.data.range) : [];
@@ -55,9 +55,6 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 							<TableHead className="hidden w-16 @md:table-cell @3xl:w-28">
 								<Trans>Trend</Trans>
 							</TableHead>
-							<TableHead className="hidden w-28 text-right @2xl:table-cell">
-								<Trans>GB-hours</Trans>
-							</TableHead>
 							<TableHead className="w-14 text-right @md:w-24 @3xl:w-40">
 								<Trans context="part of the total usage">Share</Trans>
 							</TableHead>
@@ -74,11 +71,6 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 							const usdOn = new Map(
 								(item.days ?? []).map((day) => [day.day, day.usageUsd]),
 							);
-							const narrowGbHours = (
-								<span className="text-xs font-normal text-muted-foreground tabular-nums @2xl:hidden">
-									<Trans>{formatGbHours(item.gbHours)} GB-hours</Trans>
-								</span>
-							);
 							return (
 								<TableRow key={item.key ?? ""} className="relative">
 									<TableCell>
@@ -90,14 +82,12 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 												<Person
 													name={person.name}
 													image={person.image}
-													description={narrowGbHours}
 													className="font-medium"
 												/>
 											</Link>
 										) : (
-											<span className="flex flex-col text-muted-foreground">
+											<span className="text-muted-foreground">
 												<Trans>No person recorded</Trans>
-												{narrowGbHours}
 											</span>
 										)}
 									</TableCell>
@@ -126,9 +116,6 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 												</AreaChart>
 											</ChartContainer>
 										)}
-									</TableCell>
-									<TableCell className="hidden text-right text-muted-foreground tabular-nums @2xl:table-cell">
-										{formatGbHours(item.gbHours)}
 									</TableCell>
 									<TableCell>
 										<span className="flex items-center justify-end gap-2">

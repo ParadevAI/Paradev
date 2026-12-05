@@ -35,10 +35,9 @@ interface WorkspacesTableProps {
 	sort?: { by: WorkspacesSort; to: (sort: WorkspacesSort) => CloudUsageTarget };
 }
 
-/** Folding, by the table's own width: owner and hours go first, then size, then GB-hours. */
+/** Folding, by the table's own width: owner and hours go first, then size. */
 const WIDE = "hidden @3xl:table-cell";
 const MEDIUM = "hidden @xl:table-cell";
-const NARROW = "hidden @md:table-cell";
 
 export function WorkspacesTable({
 	Link,
@@ -49,12 +48,12 @@ export function WorkspacesTable({
 }: WorkspacesTableProps) {
 	const { i18n } = useLingui();
 	const { formatNumber } = useFormat();
-	const { dollars, formatGbHours } = useUsageFormat();
-	const head = (by: WorkspacesSort, label: ReactNode, marked = true) =>
+	const { dollars } = useUsageFormat();
+	const head = (by: WorkspacesSort, label: ReactNode) =>
 		sort ? (
 			<Link to={sort.to(by)} className="hover:text-foreground">
 				{label}
-				{marked && sort.by === by && (
+				{sort.by === by && (
 					<LuArrowDown aria-hidden className="ml-1 inline size-3.5" />
 				)}
 			</Link>
@@ -81,9 +80,6 @@ export function WorkspacesTable({
 						</TableHead>
 						<TableHead className={cn(WIDE, "w-28 text-right")}>
 							{head("hours", <Trans>Billed hours</Trans>)}
-						</TableHead>
-						<TableHead className={cn(NARROW, "w-28 text-right")}>
-							{head("gbHours", <Trans>GB-hours</Trans>, false)}
 						</TableHead>
 						<TableHead className="w-20 text-right @xl:w-28">
 							{head("gbHours", <Trans>Usage</Trans>)}
@@ -158,9 +154,6 @@ export function WorkspacesTable({
 								<TableCell className={MEDIUM}>{size}</TableCell>
 								<TableCell className={cn(WIDE, "text-right tabular-nums")}>
 									{formatNumber(row.hours, { maximumFractionDigits: 0 })}
-								</TableCell>
-								<TableCell className={cn("text-right tabular-nums", NARROW)}>
-									{formatGbHours(row.gbHours)}
 								</TableCell>
 								<TableCell className="text-right tabular-nums">
 									{dollars(row.usageUsd)}

@@ -26,12 +26,11 @@ interface BootsTableProps {
 }
 
 const MEDIUM = "hidden @xl:table-cell";
-const NARROW = "hidden @md:table-cell";
 
 export function BootsTable({ pages }: BootsTableProps) {
 	const { i18n } = useLingui();
 	const { formatDateTime, formatList, formatNumber } = useFormat();
-	const { dollars, formatGbHours } = useUsageFormat();
+	const { dollars } = useUsageFormat();
 	const boots = pages.data?.pages.flatMap((page) => page.items) ?? [];
 	const unit = (value: number, name: "hour" | "minute" | "second") =>
 		formatNumber(value, { style: "unit", unit: name, unitDisplay: "narrow" });
@@ -69,9 +68,6 @@ export function BootsTable({ pages }: BootsTableProps) {
 						</TableHead>
 						<TableHead className="w-24 @xl:w-28">
 							<Trans>Ended</Trans>
-						</TableHead>
-						<TableHead className={cn(NARROW, "w-28 text-right")}>
-							<Trans>GB-hours</Trans>
 						</TableHead>
 						<TableHead className="w-20 text-right @xl:w-28">
 							<Trans>Usage</Trans>
@@ -120,14 +116,6 @@ export function BootsTable({ pages }: BootsTableProps) {
 											<Trans context="boot end">Not recorded</Trans>
 										</span>
 									)}
-								</TableCell>
-								<TableCell className={cn("text-right tabular-nums", NARROW)}>
-									{boot.gbHours < 100
-										? formatNumber(boot.gbHours, {
-												minimumFractionDigits: 1,
-												maximumFractionDigits: 1,
-											})
-										: formatGbHours(boot.gbHours)}
 								</TableCell>
 								<TableCell className="text-right tabular-nums">
 									{dollars(boot.usageUsd)}

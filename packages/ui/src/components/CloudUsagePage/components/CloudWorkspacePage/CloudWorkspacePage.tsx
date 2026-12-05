@@ -63,7 +63,7 @@ export function CloudWorkspacePage({
 	const boots = pricedPages(unpricedBoots);
 	const { i18n } = useLingui();
 	const { formatNumber } = useFormat();
-	const { dollars, formatGbHours } = useUsageFormat();
+	const { dollars } = useUsageFormat();
 	const param = periodParam(periods.data?.items, period);
 	const row = query.data?.items[0];
 	const workspace = row ? workspaceOf(row) : null;
@@ -139,11 +139,6 @@ export function CloudWorkspacePage({
 			value: dollars(row.usageUsd),
 		},
 		{
-			key: "gbHours",
-			label: <Trans>GB-hours</Trans>,
-			value: formatGbHours(row.gbHours),
-		},
-		{
 			key: "hours",
 			label: <Trans>Billed hours</Trans>,
 			value: formatNumber(row.hours, { maximumFractionDigits: 0 }),
@@ -188,7 +183,7 @@ export function CloudWorkspacePage({
 					</AlertDescription>
 				</Alert>
 			)}
-			<dl className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
+			<dl className="grid grid-cols-3 gap-3">
 				{tiles.map((tile) => (
 					<div key={tile.key} className="space-y-1">
 						<dt className="text-sm text-muted-foreground">{tile.label}</dt>
