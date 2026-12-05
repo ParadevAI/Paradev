@@ -57,18 +57,30 @@ function quoteShellArg(value: string): string {
 /** The shell the command text is typed into. */
 export type ShellQuoting = "posix" | "cmd";
 
+/** What cmd itself acts on while it reads a line, quote included. */
+const CMD_METACHARACTERS = /[()%!^"<>&|]/g;
+
 /**
  * One argument for cmd.exe. A single quote means nothing to cmd, so the POSIX
  * form arrives at the program split on its spaces.
  *
- * Inside double quotes cmd leaves `& | < > ^` alone, and the CRT that parses
- * the command line into argv reads a backslash as literal unless it runs into
- * a quote. `%NAME%` still expands: cmd has no escape for it at an interactive
- * prompt, and a newline still ends the command.
+ * Two readers see this text, in order. cmd scans the line first and counts
+ * every `"` as a change of quote state, knowing nothing of the backslash; the
+ * CRT that turns the line into `argv` then reads a backslash as literal unless
+ * it runs into a quote. Escaping for the CRT alone leaves `"` visible to cmd,
+ * which ends the quoted run early and reads what follows as its own: a prompt
+ * holding `a" & echo x & "b` runs `echo x`.
+ *
+ * So the CRT's escaping goes on first, and then every character cmd acts on,
+ * the surrounding quotes included, is prefixed with `^`. cmd strips the `^`,
+ * never enters a quoted run, and hands the CRT exactly the text it needs.
+ *
+ * A newline still ends the command: cmd has no line continuation inside an
+ * argument.
  */
 export function quoteCmdArg(value: string): string {
-	const escaped = value.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1");
-	return `"${escaped}"`;
+	const forCrt = value.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1");
+	return `"${forCrt}"`.replace(CMD_METACHARACTERS, "^$&");
 }
 
 function quoteCmdArgIfNeeded(value: string): string {
@@ -85,13 +97,16 @@ export function buildArgvCommand(
 
 const SAFE_SHELL_TOKEN = /^[A-Za-z0-9_@%+=:,./~-]+$/;
 
+/** `%` is left out: cmd expands `%NAME%` in a bare token. */
+const SAFE_CMD_TOKEN = /^[A-Za-z0-9_@+=:,./~-]+$/;
+
 export function quoteShellToken(
 	value: string,
 	quoting: ShellQuoting = "posix",
 ): string {
 	if (quoting === "cmd") {
 		if (value === "") return '""';
-		return SAFE_SHELL_TOKEN.test(value) ? value : quoteCmdArg(value);
+		return SAFE_CMD_TOKEN.test(value) ? value : quoteCmdArg(value);
 	}
 	if (value === "") return "''";
 	if (SAFE_SHELL_TOKEN.test(value)) return value;

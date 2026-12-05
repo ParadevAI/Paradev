@@ -3,15 +3,9 @@ import type { ShellQuoting } from "@superset/shared/agent-prompt-launch";
 
 type ShellEnvSource = Record<string, string | undefined>;
 
-/**
- * How to quote a command that is typed into a terminal's shell. It lives
- * beside `resolveConfiguredShell` so the two stay in step: a Windows terminal
- * runs COMSPEC, which is cmd.
- */
-export function defaultShellQuoting(
-	platform: NodeJS.Platform = process.platform,
-): ShellQuoting {
-	return platform === "win32" ? "cmd" : "posix";
+/** How a command typed into this shell has to be quoted. */
+export function quotingForShell(shell: string): ShellQuoting {
+	return /(?:^|[\\/])cmd(?:\.exe)?$/i.test(shell.trim()) ? "cmd" : "posix";
 }
 
 export interface ResolveConfiguredShellOptions {
@@ -75,4 +69,16 @@ export function resolveConfiguredShell(
 			: normalizeShellPath(options.accountShell);
 
 	return accountShell ?? normalizeShellPath(env.SHELL) ?? "/bin/sh";
+}
+
+/**
+ * How to quote a command typed into the shell a terminal will actually run.
+ * It reads that shell rather than the platform, so it cannot drift from
+ * `resolveConfiguredShell`.
+ */
+export function defaultShellQuoting(
+	env: ShellEnvSource = process.env,
+	options: ResolveConfiguredShellOptions = {},
+): ShellQuoting {
+	return quotingForShell(resolveConfiguredShell(env, options));
 }
