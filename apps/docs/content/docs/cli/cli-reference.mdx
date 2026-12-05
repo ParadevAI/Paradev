@@ -1263,6 +1263,18 @@ Create an environment for cloud workspaces to start from.
 Rename an environment, change who can use it, or set the config.toml its builds and cloud workspaces run.
 </Command>
 
+<Command name="paradev environments config get <environment> [key]">
+Print the environment's stored config.toml, or one dotted key of it, such as `mcp.allow`. A text value prints as is; anything else prints as JSON.
+</Command>
+
+<Command name="paradev environments config set <environment> <key> <value>">
+Set one key of the stored config.toml and keep the rest. The value is read as JSON when the key takes it (`'["linear@superset"]'`, `false`, `3000`), else as text (`"bun dev"`). `@path` reads the value from a file, such as `install.run @install.sh`. The save is refused if someone changed the config since it was read. The config is written again in a standard format, so comments in it are not kept.
+</Command>
+
+<Command name="paradev environments config unset <environment> <key>">
+Remove one key, such as `mcp.allow` or `terminals.dev`. Tables left empty are removed; an empty config is cleared, so the cloud reads the primary repository's `.paradev/config.toml` again.
+</Command>
+
 <Command
 	name="paradev environments rebuild <environment>"
 	options={[
