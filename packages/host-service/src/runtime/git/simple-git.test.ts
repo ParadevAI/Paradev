@@ -8,7 +8,26 @@ import {
 	USER_GIT_ENV_SIMPLE_GIT_OPTIONS,
 } from "@superset/shared/simple-git-options";
 import { type SimpleGit, simpleGit } from "simple-git";
-import { createUserSimpleGit } from "./simple-git";
+import { createUserSimpleGit, resolveGitTimeout } from "./simple-git";
+
+// Pure, so these run on every platform.
+describe("resolveGitTimeout", () => {
+	test("imposes no bound away from Windows", () => {
+		expect(resolveGitTimeout(undefined, "darwin")).toBeUndefined();
+		expect(resolveGitTimeout({ block: 50 }, "linux")).toEqual({ block: 50 });
+	});
+
+	test("bounds a git child on Windows", () => {
+		expect(resolveGitTimeout(undefined, "win32")?.block).toBeGreaterThan(0);
+	});
+
+	test("lets a caller's own timeout win on Windows", () => {
+		expect(resolveGitTimeout({ block: 1234, stdOut: false }, "win32")).toEqual({
+			block: 1234,
+			stdOut: false,
+		});
+	});
+});
 
 function makeBlockedGitEnv(workRoot: string): Record<string, string> {
 	const globalConfig = join(workRoot, "global.gitconfig");
