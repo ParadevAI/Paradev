@@ -117,6 +117,24 @@ describe("rethrowCloudUnreachable", () => {
 		expect(capture(TRPCClientError.from(error as Error))).toBeNull();
 	});
 
+	test("an invalid API URL still reports", async () => {
+		const error = await cloudCall(async () => {
+			throw new TypeError("Failed to parse URL from /api/trpc", {
+				cause: codedError("Invalid URL", "ERR_INVALID_URL"),
+			});
+		});
+		expect(capture(error)).toBeNull();
+	});
+
+	test("an invalid header value still reports", async () => {
+		const error = await cloudCall(async () => {
+			throw new TypeError(
+				'Headers.append: "Bearer a\nb" is an invalid header value.',
+			);
+		});
+		expect(capture(error)).toBeNull();
+	});
+
 	test("an expired certificate still reports", async () => {
 		const expired = codedError("certificate has expired", "CERT_HAS_EXPIRED");
 		expect(capture(await cloudCall(rejectWith(expired)))).toBeNull();

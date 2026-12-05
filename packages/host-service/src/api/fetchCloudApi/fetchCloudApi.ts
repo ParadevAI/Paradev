@@ -23,17 +23,25 @@ function hasCertificateDateCause(error: unknown): boolean {
 	return false;
 }
 
-function callerCancelled(signal: AbortSignal | null | undefined): boolean {
+/**
+ * Node's fetch (undici) rejects every network failure as `TypeError("fetch
+ * failed")` with the cause attached, and a deadline signal as `TimeoutError`.
+ * An invalid URL or header value, or a cancel by the caller, has another shape
+ * and is a fault in our code, not the network.
+ */
+function isNetworkFailure(error: unknown): boolean {
+	if (!(error instanceof Error)) return false;
+	if (error.name === "TimeoutError") return true;
 	return (
-		signal?.aborted === true &&
-		(signal.reason as { name?: unknown } | undefined)?.name !== "TimeoutError"
+		error instanceof TypeError &&
+		error.message === "fetch failed" &&
+		error.cause !== undefined
 	);
 }
 
 /**
- * `fetch` to our cloud API. A rejected `fetch` never got an HTTP response, so
- * it throws a `CloudApiUnreachableError` instead of the raw transport error,
- * whatever errno or library error the network produced.
+ * `fetch` to our cloud API. A network failure throws a
+ * `CloudApiUnreachableError`, whatever errno or library error caused it.
  */
 export async function fetchCloudApi(
 	input: string | URL | Request,
@@ -42,8 +50,7 @@ export async function fetchCloudApi(
 	try {
 		return await fetch(input, init);
 	} catch (error) {
-		if (callerCancelled(init?.signal) || hasCertificateDateCause(error))
-			throw error;
+		if (!isNetworkFailure(error) || hasCertificateDateCause(error)) throw error;
 		const unreachable = new Error("Could not reach the Paradev cloud API", {
 			cause: error,
 		});
