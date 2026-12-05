@@ -370,6 +370,21 @@ export function resolvePath(filePath: string, cwd?: string): string {
 	return resolved;
 }
 
+// Electron's whole answer when macOS declines to open a URL or path: no reason
+// comes with it, so a 500 report could never be acted on.
+const SHELL_OPEN_REFUSALS = new Map<string, TRPCError["code"]>([
+	["Invalid URL", "BAD_REQUEST"],
+	["Failed to open URL", "PRECONDITION_FAILED"],
+	["Failed to open path", "PRECONDITION_FAILED"],
+]);
+
+export function shellOpenError(message: string): TRPCError {
+	return new TRPCError({
+		code: SHELL_OPEN_REFUSALS.get(message) ?? "INTERNAL_SERVER_ERROR",
+		message,
+	});
+}
+
 /**
  * Whether `filePath` has no directory entry for an app to open.
  *
