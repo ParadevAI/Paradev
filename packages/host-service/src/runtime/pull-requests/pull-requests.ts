@@ -317,11 +317,7 @@ export class PullRequestRuntimeManager {
 	>();
 	private readonly batchedPullRequestCache = new Map<
 		string,
-		{
-			promise: Promise<BatchedPullRequest | null>;
-			fetchedAt: number;
-			consecutiveFailures: number;
-		}
+		CachedGitHubRequest<BatchedPullRequest | null>
 	>();
 	private readonly openPullRequestsCache = new Map<
 		string,

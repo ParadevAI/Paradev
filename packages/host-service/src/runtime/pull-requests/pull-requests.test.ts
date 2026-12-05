@@ -349,7 +349,7 @@ describe("PullRequestRuntimeManager direct checkout PR linking", () => {
 });
 
 describe("PullRequestRuntimeManager synthetic PR refs", () => {
-	function setup() {
+	function setup({ batchBranchLookup = false } = {}) {
 		const db = createRealDb();
 		seedProject(db);
 		seedWorkspace(db, {
@@ -369,6 +369,7 @@ describe("PullRequestRuntimeManager synthetic PR refs", () => {
 			beforeRefs: undefined as (() => Promise<void>) | undefined,
 			overrideBranch: null as string | null,
 			branchHeadSha: null as string | null,
+			batchBranchCalls: 0,
 		};
 		const manager = createManager(db, {
 			readWorkspaceRefs: async (worktreePath) => {
@@ -398,6 +399,36 @@ describe("PullRequestRuntimeManager synthetic PR refs", () => {
 				}
 				const path = args.find((arg) => arg.startsWith("repos/")) ?? "";
 				paths.push(path);
+				if (batchBranchLookup && args.includes("h0=deleted-feature")) {
+					network.batchBranchCalls++;
+					return {
+						data: {
+							repository: {
+								h0: {
+									nodes: [
+										{
+											number: 42,
+											title: "PR 42",
+											url: `https://github.com/${REPO.owner}/${REPO.name}/pull/42`,
+											state: "OPEN",
+											isDraft: false,
+											headRefName: "deleted-feature",
+											headRefOid: network.branchHeadSha,
+											isCrossRepository: false,
+											updatedAt: "2026-05-08T12:00:00Z",
+											mergedAt: null,
+											headRepositoryOwner: { login: REPO.owner },
+											headRepository: { name: REPO.name },
+											mergeQueueEntry: null,
+											reviews: { nodes: [] },
+											commits: { nodes: [] },
+										},
+									],
+								},
+							},
+						},
+					};
+				}
 				if (path === `repos/${REPO.owner}/${REPO.name}/pulls/42`) {
 					await network.beforeLookup?.();
 					return makePrNode({
@@ -595,8 +626,11 @@ describe("PullRequestRuntimeManager synthetic PR refs", () => {
 		expect(getWorkspace(db, "ws")?.pullRequestId).toBe(prId);
 	});
 
-	test("uses the newer numbered result when another ref has the old PR head cached", async () => {
-		const { db, manager, network } = setup();
+	test.each([
+		false,
+		true,
+	])("uses the newer numbered result when another ref has the old PR head cached (batch: %s)", async (batchBranchLookup) => {
+		const { db, manager, network } = setup({ batchBranchLookup });
 		seedWorkspace(db, {
 			id: "branch",
 			branch: "deleted-feature",
@@ -621,6 +655,7 @@ describe("PullRequestRuntimeManager synthetic PR refs", () => {
 		expect(getPrById(db, prId as string)?.headSha).toBe("def456");
 		expect(getWorkspace(db, "matching")?.pullRequestId).toBe(prId);
 		expect(getWorkspace(db, "ws")?.pullRequestId).toBeNull();
+		expect(network.batchBranchCalls).toBe(batchBranchLookup ? 1 : 0);
 	});
 
 	test("does not replace a newer PR head when older checks finish later", async () => {
