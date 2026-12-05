@@ -1218,9 +1218,10 @@ export class HostServiceCoordinator extends EventEmitter {
 
 		const cause =
 			signal != null ? `signal ${signal}` : `exit code ${code ?? "unknown"}`;
-		// The child exits 0 only from its SIGTERM/SIGINT shutdown. This
-		// coordinator marks its own stops "stopped" first, so another process
-		// (the CLI's `stop`, a user's kill, an OS logout) asked for this one.
+		// The child exits 0 only from its shutdown handler (SIGTERM, SIGINT, or
+		// this parent gone). This coordinator marks its own stops "stopped"
+		// first, so another process (the CLI's `stop`, a kill, an OS logout)
+		// asked for this one.
 		if (code === 0 && signal == null) {
 			log.warn(
 				`[host-service:${organizationId}] stopped by a request from outside the app; respawning`,
