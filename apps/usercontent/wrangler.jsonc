@@ -38,10 +38,7 @@
 	// The public bucket (avatars, logos, icons) is served by the CDN under its
 	// own domain and never passes through here.
 	"r2_buckets": [{ "binding": "PRIVATE", "bucket_name": "superset-private" }],
-	"observability": {
-		"enabled": true,
-		"logs": { "enabled": true, "destinations": ["sazabi-logs"] }
-	},
+	"observability": { "enabled": true },
 	"dev": { "port": 8787 },
 	"env": {
 		// `wrangler dev --env dev` via `bun run dev`: no routes, so the
