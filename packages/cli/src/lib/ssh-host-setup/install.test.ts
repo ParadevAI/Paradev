@@ -17,12 +17,12 @@ afterEach(() => {
 
 async function runInstaller({
 	status,
-	fallback = true,
+	invocation = "hosts-add",
 	latestStatus = 200,
 	version = "9.9.9",
 }: {
 	status: number;
-	fallback?: boolean;
+	invocation?: "hosts-add" | "legacy-hosts-add" | "manual";
 	latestStatus?: number;
 	version?: string | null;
 }) {
@@ -77,13 +77,16 @@ async function runInstaller({
 		{ mode: 0o755 },
 	);
 	try {
-		const command = fallback
-			? installCliScript({
-					installerUrl: `${server.url}install.sh`,
-					installDir,
-					version,
-				})
-			: `sh ${shellQuote(installer)} --no-next-steps`;
+		const legacyFlag =
+			invocation === "legacy-hosts-add" ? " --no-next-steps" : "";
+		const command =
+			invocation === "hosts-add"
+				? installCliScript({
+						installerUrl: `${server.url}install.sh`,
+						installDir,
+						version,
+					})
+				: `sh ${shellQuote(installer)}${legacyFlag}`;
 		const child = Bun.spawn(["sh", "-c", command], {
 			env: {
 				PATH: `${bin}:${join(installDir, "bin")}:${process.env.PATH ?? "/usr/bin:/bin"}`,
@@ -105,8 +108,11 @@ async function runInstaller({
 	}
 }
 
-test("hosts add installs cli-latest when its pinned release is missing", async () => {
-	const result = await runInstaller({ status: 404 });
+test.each([
+	"hosts-add",
+	"legacy-hosts-add",
+] as const)("%s installs cli-latest when its pinned release is missing", async (invocation) => {
+	const result = await runInstaller({ status: 404, invocation });
 	expect(result.exitCode).toBe(0);
 	expect(result.requested.map((path) => path.split("/").at(-2))).toEqual([
 		"cli-v9.9.9",
@@ -129,9 +135,14 @@ test("keeps a published pinned release without a fallback request", async () => 
 });
 
 test.each([
-	{ name: "an explicit pin", status: 404, fallback: false, latestStatus: 200 },
-	{ name: "a server error", status: 500, fallback: true, latestStatus: 200 },
-])("does not retry $name as cli-latest", async (options) => {
+	{ name: "a manual pin", status: 404, invocation: "manual" },
+	{ name: "a server error", status: 500, invocation: "hosts-add" },
+	{
+		name: "a legacy server error",
+		status: 500,
+		invocation: "legacy-hosts-add",
+	},
+] as const)("does not retry $name as cli-latest", async (options) => {
 	const result = await runInstaller(options);
 	expect(result.exitCode).not.toBe(0);
 	expect(result.requested).toHaveLength(1);
