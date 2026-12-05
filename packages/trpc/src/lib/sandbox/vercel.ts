@@ -661,6 +661,7 @@ export async function applyClaimInPlace(args: {
 			args.claim.managedEnv,
 		);
 	} catch (error) {
+		if (isSessionStopped(error)) return "not-running";
 		const now = await getSandbox(args.providerSandboxId);
 		if (now?.status !== "running") return "not-running";
 		throw error;

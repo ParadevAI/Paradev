@@ -354,6 +354,37 @@ describe("a caller that is not a wake leaves a stopped box stopped", () => {
 	});
 });
 
+describe("a claim apply that a session call refuses", () => {
+	let fake = fakeBox("running");
+	stub(Sandbox, { get: async () => fake.get() });
+	const apply = () =>
+		applyClaimInPlace({
+			providerSandboxId: "ws-box",
+			claim: {
+				networkPolicy: {},
+				files: [{ path: "/a", content: "" }],
+				managedEnv: {},
+				hostSecret: "s",
+			},
+		});
+
+	test("is not-running when the session stopped, though the box still reads running", async () => {
+		fake = fakeBox("running");
+		(await fake.get()).currentSession().writeFiles = async () => {
+			throw new APIError(new Response(null, { status: 410 }));
+		};
+		expect(await apply()).toBe("not-running");
+	});
+
+	test("throws any other failure on a running box", async () => {
+		fake = fakeBox("running");
+		(await fake.get()).currentSession().writeFiles = async () => {
+			throw new APIError(new Response(null, { status: 500 }));
+		};
+		await expect(apply()).rejects.toBeInstanceOf(APIError);
+	});
+});
+
 describe("only production deletes, except a box the caller made", () => {
 	const deleted: string[] = [];
 	stub(Drive, {
