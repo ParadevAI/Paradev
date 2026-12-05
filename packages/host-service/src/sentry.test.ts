@@ -2,6 +2,11 @@ import { describe, expect, it } from "bun:test";
 import { hostSentryOptions } from "./sentry";
 
 const DSN = "https://public@o0.ingest.sentry.io/0";
+const SAZABI_DSN = "https://sazabi@intake.sazabi.invalid/0";
+const DSNS = {
+	HOST_SERVICE_SENTRY_DSN: DSN,
+	HOST_SERVICE_SAZABI_SENTRY_DSN: SAZABI_DSN,
+};
 
 function sendsLines(env: NodeJS.ProcessEnv): boolean {
 	const options = hostSentryOptions(env, "org");
@@ -13,7 +18,7 @@ function sendsLines(env: NodeJS.ProcessEnv): boolean {
 	return Boolean(options.enableLogs || options.beforeSendLog || consoleLogs);
 }
 
-async function receiversOf(env: NodeJS.ProcessEnv): Promise<string[]> {
+async function receivers(): Promise<string[]> {
 	const received: string[] = [];
 	const listen = (name: string) =>
 		Bun.serve({
@@ -28,13 +33,8 @@ async function receiversOf(env: NodeJS.ProcessEnv): Promise<string[]> {
 	try {
 		const options = hostSentryOptions(
 			{
-				...env,
 				HOST_SERVICE_SENTRY_DSN: `http://public@127.0.0.1:${sentry.port}/1`,
-				...(env.HOST_SERVICE_SAZABI_SENTRY_DSN
-					? {
-							HOST_SERVICE_SAZABI_SENTRY_DSN: `http://sazabi@127.0.0.1:${sazabi.port}/0`,
-						}
-					: {}),
+				HOST_SERVICE_SAZABI_SENTRY_DSN: `http://sazabi@127.0.0.1:${sazabi.port}/0`,
 			},
 			"org",
 		);
@@ -55,22 +55,20 @@ async function receiversOf(env: NodeJS.ProcessEnv): Promise<string[]> {
 }
 
 describe("hostSentryOptions", () => {
-	it("sends only to Sentry without a Sazabi DSN", async () => {
-		expect(await receiversOf({})).toEqual(["sentry"]);
+	it("sends every envelope to Sentry and Sazabi", async () => {
+		expect(await receivers()).toEqual(["sazabi", "sentry"]);
 	});
 
-	it("sends every envelope to Sentry and Sazabi with a Sazabi DSN", async () => {
-		expect(
-			await receiversOf({ HOST_SERVICE_SAZABI_SENTRY_DSN: "set" }),
-		).toEqual(["sazabi", "sentry"]);
+	it("refuses a Sentry DSN without a Sazabi DSN", () => {
+		expect(() =>
+			hostSentryOptions({ HOST_SERVICE_SENTRY_DSN: DSN }, "org"),
+		).toThrow();
 	});
 
 	it("withholds a box line that carries the Sazabi DSN", () => {
-		const sazabiDsn = "https://sazabi@intake.example.test/0";
 		const options = hostSentryOptions(
 			{
-				HOST_SERVICE_SENTRY_DSN: DSN,
-				HOST_SERVICE_SAZABI_SENTRY_DSN: sazabiDsn,
+				...DSNS,
 				SUPERSET_HOST_RUN_MODE: "sandbox",
 				SUPERSET_SANDBOX_BOX_LOGS: "1",
 			},
@@ -79,11 +77,11 @@ describe("hostSentryOptions", () => {
 		expect(
 			options?.beforeSendLog?.({
 				level: "info",
-				message: `[sandbox] dsn: ${sazabiDsn}`,
+				message: `[sandbox] dsn: ${SAZABI_DSN}`,
 				attributes: {
 					"sentry.origin": "auto.log.console",
 					"sentry.message.template": "[sandbox] dsn: {}",
-					"sentry.message.parameter.0": sazabiDsn,
+					"sentry.message.parameter.0": SAZABI_DSN,
 				},
 			}),
 		).toEqual({
@@ -105,6 +103,7 @@ describe("hostSentryOptions", () => {
 		try {
 			const env: NodeJS.ProcessEnv = {
 				HOST_SERVICE_SENTRY_DSN: `http://public@127.0.0.1:${server.port}/1`,
+				HOST_SERVICE_SAZABI_SENTRY_DSN: `http://sazabi@127.0.0.1:${server.port}/0`,
 			};
 			const options = hostSentryOptions(env, "org");
 			if (!options?.beforeSend || typeof options.transport !== "function") {
@@ -122,41 +121,34 @@ describe("hostSentryOptions", () => {
 
 			expect(options.beforeSend(event, {})).toBe(event);
 			await transport.send(session);
-			expect(received).toBe(1);
+			expect(received).toBe(2);
 
 			env.DO_NOT_TRACK = "1";
 			expect(options.beforeSend(event, {})).toBe(null);
 			await transport.send(session);
-			expect(received).toBe(1);
+			expect(received).toBe(2);
 		} finally {
 			server.stop(true);
 		}
 	});
 
 	it("does not set up Sentry when DO_NOT_TRACK is set", () => {
-		expect(hostSentryOptions({ HOST_SERVICE_SENTRY_DSN: DSN }, "org")).not.toBe(
-			null,
-		);
-		expect(
-			hostSentryOptions(
-				{ HOST_SERVICE_SENTRY_DSN: DSN, DO_NOT_TRACK: "1" },
-				"org",
-			),
-		).toBe(null);
+		expect(hostSentryOptions(DSNS, "org")).not.toBe(null);
+		expect(hostSentryOptions({ ...DSNS, DO_NOT_TRACK: "1" }, "org")).toBe(null);
 	});
 
 	it("never sends log lines from a desktop user's own host-service, flag or not", () => {
-		expect(sendsLines({ HOST_SERVICE_SENTRY_DSN: DSN })).toBe(false);
+		expect(sendsLines(DSNS)).toBe(false);
 		expect(
 			sendsLines({
-				HOST_SERVICE_SENTRY_DSN: DSN,
+				...DSNS,
 				SUPERSET_HOST_RUN_MODE: "local",
 				SUPERSET_SANDBOX_BOX_LOGS: "1",
 			}),
 		).toBe(false);
 		expect(
 			sendsLines({
-				HOST_SERVICE_SENTRY_DSN: DSN,
+				...DSNS,
 				SUPERSET_SANDBOX_BOX_LOGS: "1",
 			}),
 		).toBe(false);
@@ -165,7 +157,7 @@ describe("hostSentryOptions", () => {
 	it("sends nothing from a box whose organization does not have the flag", () => {
 		expect(
 			sendsLines({
-				HOST_SERVICE_SENTRY_DSN: DSN,
+				...DSNS,
 				SUPERSET_HOST_RUN_MODE: "sandbox",
 			}),
 		).toBe(false);
@@ -173,7 +165,7 @@ describe("hostSentryOptions", () => {
 
 	it("names the workspace and organization as the control plane and the readers do", () => {
 		const options = hostSentryOptions(
-			{ HOST_SERVICE_SENTRY_DSN: DSN, SUPERSET_SANDBOX_WORKSPACE_ID: "ws-1" },
+			{ ...DSNS, SUPERSET_SANDBOX_WORKSPACE_ID: "ws-1" },
 			"org-1",
 		);
 		const scope = options?.initialScope as {
@@ -187,7 +179,7 @@ describe("hostSentryOptions", () => {
 
 	it("sends a flagged box's lines through the filter", () => {
 		const env = {
-			HOST_SERVICE_SENTRY_DSN: DSN,
+			...DSNS,
 			SUPERSET_HOST_RUN_MODE: "sandbox",
 			SUPERSET_SANDBOX_BOX_LOGS: "1",
 			HOST_SERVICE_SECRET: "hs_6c1f0b9e2d8a4f7e93b5c0d1a2e3f4b5",

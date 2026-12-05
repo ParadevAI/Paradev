@@ -1135,12 +1135,8 @@ export class HostServiceCoordinator extends EventEmitter {
 			...(app.isPackaged && mainEnv.SENTRY_DSN_HOST_SERVICE
 				? {
 						HOST_SERVICE_SENTRY_DSN: mainEnv.SENTRY_DSN_HOST_SERVICE,
-						...(mainEnv.SAZABI_SENTRY_DSN_HOST_SERVICE
-							? {
-									HOST_SERVICE_SAZABI_SENTRY_DSN:
-										mainEnv.SAZABI_SENTRY_DSN_HOST_SERVICE,
-								}
-							: {}),
+						HOST_SERVICE_SAZABI_SENTRY_DSN:
+							mainEnv.SAZABI_SENTRY_DSN_HOST_SERVICE,
 						HOST_SERVICE_SENTRY_RELEASE: app.getVersion(),
 						HOST_SERVICE_SENTRY_ENVIRONMENT: "production",
 					}

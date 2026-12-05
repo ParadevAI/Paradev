@@ -32,6 +32,8 @@ export const nativeWebGlobals = {
 
 process.env.NODE_ENV = "test";
 process.env.SKIP_ENV_VALIDATION = "1";
+process.env.SAZABI_SENTRY_DSN_HOST_SERVICE ??=
+	"https://sazabi@intake.sazabi.invalid/0";
 
 const testTmpDir = join(tmpdir(), "superset-test");
 
