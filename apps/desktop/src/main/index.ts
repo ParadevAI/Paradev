@@ -13,6 +13,7 @@ import {
 } from "@superset/agent-setup";
 import { i18n, initI18nAsync } from "@superset/i18n";
 import { browserHistory, settings, workspaces } from "@superset/local-db";
+import { ignoreClosedStdio } from "@superset/shared/closed-stdio";
 import {
 	devAppProfileDirName,
 	isDevAppProfileDirName,
@@ -442,6 +443,8 @@ async function teardownTerminalHost(): Promise<void> {
 	}
 	disposeTerminalHostClient();
 }
+
+ignoreClosedStdio();
 
 process.on("uncaughtException", (error) => {
 	if (isQuitting) return;
