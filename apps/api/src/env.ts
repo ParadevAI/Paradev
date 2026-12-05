@@ -9,6 +9,7 @@ export const env = createEnv({
 			.default("development"),
 	},
 	server: {
+		SAZABI_SENTRY_DSN: z.string().optional(),
 		DOMAIN_MOVE_ENABLED: z.string().optional(),
 		BROWSER_API_URL: z.string().url().optional(),
 		DATABASE_URL: z.string(),

@@ -6,11 +6,17 @@ import {
 	CLOUD_WORKSPACE_START_TRANSACTION,
 	CLOUD_WORKSPACE_WAKE_TRANSACTION,
 } from "@superset/shared/constants";
+import { sazabiSentryTransport } from "@superset/shared/sazabi-sentry-transport";
 
 import { env } from "@/env";
 
 Sentry.init({
 	dsn: env.NEXT_PUBLIC_SENTRY_DSN_API,
+	...sazabiSentryTransport(
+		Sentry.makeNodeTransport,
+		env.NEXT_PUBLIC_SENTRY_DSN_API,
+		env.SAZABI_SENTRY_DSN,
+	),
 	environment: env.NEXT_PUBLIC_SENTRY_ENVIRONMENT,
 	enabled: env.NEXT_PUBLIC_SENTRY_ENVIRONMENT === "production",
 	// Tracing is off for requests: a flat 5% sampler once stored ~19M spans a
