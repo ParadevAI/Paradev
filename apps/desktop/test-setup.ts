@@ -267,6 +267,7 @@ const localDbMock = () => ({
 	organizationMembers: mockTable("organization_members"),
 	tasks: mockTable("tasks"),
 	workspaceSections: mockTable("workspace_sections"),
+	screenshots: mockTable("screenshots"),
 	agentPresetOverrideSchema,
 	agentPresetOverrideEnvelopeSchema,
 	agentCustomDefinitionSchema,
