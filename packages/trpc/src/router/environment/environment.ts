@@ -385,7 +385,7 @@ function toBuildView(
 		error: stale ? BUILD_ERRORS.stoppedUnexpectedly : build.error,
 		startedAt: build.startedAt,
 		finishedAt: build.finishedAt,
-		active: build.goldenRef !== null && build.goldenRef === activeRef,
+		active: (build.goldenRef ?? build.templateDrive) === activeRef,
 		restorable:
 			build.status === "succeeded" &&
 			build.goldenRef !== null &&
@@ -663,6 +663,7 @@ export const environmentRouter = {
 			const { workspaceDrive } = workspace;
 			let copy: {
 				region: string;
+				sourceRef: string;
 				goldenRef: string | null;
 				templateDrive: string | null;
 				stopped: { sessionId: string | null } | null;
@@ -690,7 +691,12 @@ export const environmentRouter = {
 					await deleteOwnDrive(fork.templateDrive);
 					throw error;
 				});
-				copy = { ...fork, goldenRef: null, stopped: null };
+				copy = {
+					...fork,
+					sourceRef: fork.templateDrive,
+					goldenRef: null,
+					stopped: null,
+				};
 			} else {
 				const golden = await promoteSandboxToEnvironment({
 					sourceSandbox: workspace.providerSandboxId,
@@ -698,13 +704,18 @@ export const environmentRouter = {
 					organizationId: workspace.organizationId,
 					environmentId,
 				});
-				copy = { ...golden, goldenRef: goldenName, templateDrive: null };
+				copy = {
+					...golden,
+					sourceRef: goldenName,
+					goldenRef: goldenName,
+					templateDrive: null,
+				};
 			}
 			const primaryRepositoryId = checkouts[0]?.repository.id ?? null;
 			const fromGolden = {
 				provider: workspace.provider,
-				sourceKind: copy.goldenRef ? ("fork" as const) : ("image" as const),
-				sourceRef: copy.goldenRef ?? SANDBOX_IMAGE_NAME,
+				sourceKind: "fork" as const,
+				sourceRef: copy.sourceRef,
 				region: copy.region,
 				bundleSha: await currentBundleSha(),
 				primaryRepositoryId,

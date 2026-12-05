@@ -1,6 +1,7 @@
 import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
 import {
 	SANDBOX_PATHS,
+	SANDBOX_TEMPLATE_DRIVE_PATTERN,
 	sandboxCheckoutDir,
 	sandboxTemplateDrive,
 } from "@superset/shared/sandbox/contract";
@@ -100,7 +101,9 @@ export async function createBox(
 	const name = buildBoxNameFor(build);
 	await recordBuildSandbox(build.id, name);
 	const source: BuildBoxSource =
-		build.kind === "incremental" && environment.sourceKind === "fork"
+		build.kind === "incremental" &&
+		environment.sourceKind === "fork" &&
+		!SANDBOX_TEMPLATE_DRIVE_PATTERN.test(sourceRef)
 			? { kind: "fork", golden: sourceRef }
 			: { kind: "image", region: environment.region };
 	await within(

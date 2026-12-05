@@ -63,7 +63,10 @@ export async function recordReplacedGolden(
 		.where(
 			and(
 				eq(environmentBuilds.environmentId, args.environmentId),
-				eq(environmentBuilds.goldenRef, replaced.sourceRef),
+				or(
+					eq(environmentBuilds.goldenRef, replaced.sourceRef),
+					eq(environmentBuilds.templateDrive, replaced.sourceRef),
+				),
 			),
 		)
 		.limit(1);

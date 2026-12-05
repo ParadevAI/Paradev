@@ -33,11 +33,7 @@ stub(store, {
 });
 
 test("a build saved from a drive has no golden, so retention keeps the newest template drives and deletes the rest", async () => {
-	await pruneGoldens({
-		id: "env",
-		sourceKind: "image",
-		sourceRef: "superset-sandbox",
-	});
+	await pruneGoldens({ id: "env", sourceRef: "tpl-d" });
 	expect(deleted).toEqual(["drive tpl-a"]);
 	expect(marked).toEqual(["tpl-a"]);
 });

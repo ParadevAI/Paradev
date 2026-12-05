@@ -9,15 +9,12 @@ import {
 
 export async function pruneGoldens(environment: {
 	id: string;
-	sourceKind: string;
 	sourceRef: string;
 }): Promise<void> {
-	const goldens = await undeletedGoldens(environment.id);
-	const active =
-		environment.sourceKind === "fork"
-			? environment.sourceRef
-			: (goldens[0]?.goldenRef ?? environment.sourceRef);
-	const stale = goldensToDelete(goldens, active);
+	const stale = goldensToDelete(
+		await undeletedGoldens(environment.id),
+		environment.sourceRef,
+	);
 	for (const golden of stale) {
 		try {
 			if (golden.templateOnly) {

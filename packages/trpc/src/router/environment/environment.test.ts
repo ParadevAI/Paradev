@@ -416,7 +416,8 @@ describe("environment.promote of a running workspace", () => {
 		expect(inserted).toContainEqual(
 			expect.objectContaining({
 				name: "Saved",
-				sourceKind: "image",
+				sourceKind: "fork",
+				sourceRef: expect.stringMatching(/^tpl-[0-9a-f]{8}-[0-9a-f]{8}-sfo1$/),
 				region: "sfo1",
 			}),
 		);
