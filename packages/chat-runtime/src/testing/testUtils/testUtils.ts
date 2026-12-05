@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, realpathSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { DurableEnvelope, Envelope } from "@superset/chat/protocol";
 import type { FakeHarnessScript } from "../../harness/fake";
 import { FakeHarness } from "../../harness/fake";
@@ -92,4 +95,13 @@ export async function waitFor(
 		if (Date.now() > deadline) throw new Error("waitFor timed out");
 		await new Promise((resolve) => setTimeout(resolve, 1));
 	}
+}
+
+export function workspaceBehindSymlink(): { link: string; real: string } {
+	const root = realpathSync(mkdtempSync(join(tmpdir(), "chat-cwd-")));
+	const real = join(root, "real");
+	const link = join(root, "link");
+	mkdirSync(real);
+	symlinkSync(real, link);
+	return { link, real };
 }
