@@ -88,6 +88,24 @@ describe("selectRailUsage", () => {
 		]);
 	});
 
+	it("keeps the two tightest Google windows in host order when there are more", () => {
+		const [agy] = selectRailUsage([
+			account({
+				agent: "agy",
+				windows: [
+					quotaWindow("gemini-5h", 70),
+					quotaWindow("gemini-daily", 10),
+					quotaWindow("gemini-weekly", 30),
+					quotaWindow("3p-5h", 95),
+				],
+			}),
+		]);
+		expect(agy?.rings.map((ring) => ring.id)).toEqual([
+			"gemini-5h",
+			"gemini-weekly",
+		]);
+	});
+
 	it("omits the Google meter when only third-party quota is available", () => {
 		expect(
 			selectRailUsage([
