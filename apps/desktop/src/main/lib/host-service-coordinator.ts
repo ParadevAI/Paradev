@@ -1218,6 +1218,17 @@ export class HostServiceCoordinator extends EventEmitter {
 
 		const cause =
 			signal != null ? `signal ${signal}` : `exit code ${code ?? "unknown"}`;
+		// The child exits 0 only from its shutdown handler (SIGTERM, SIGINT, or
+		// this parent gone). This coordinator marks its own stops "stopped"
+		// first, so another process (the CLI's `stop`, a kill, an OS logout)
+		// asked for this one.
+		if (code === 0 && signal == null) {
+			log.warn(
+				`[host-service:${organizationId}] stopped by a request from outside the app; respawning`,
+			);
+			this.scheduleRespawn(organizationId, cause);
+			return;
+		}
 		log.error(`[host-service:${organizationId}] crashed (${cause})`);
 		// The child cannot report its own death for hard kills (SIGSEGV, OOM),
 		// so the supervisor is the only place these are observable. Imported
