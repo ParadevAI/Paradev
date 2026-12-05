@@ -105,6 +105,13 @@
 					"required": false
 				},
 				{
+					"name": "surface",
+					"aliases": [],
+					"type": "string",
+					"required": false,
+					"enum": ["chat", "terminal"]
+				},
+				{
 					"name": "workspace",
 					"aliases": [],
 					"type": "string",
@@ -4629,6 +4636,13 @@
 					"aliases": [],
 					"type": "boolean",
 					"required": false
+				},
+				{
+					"name": "surface",
+					"aliases": [],
+					"type": "string",
+					"required": false,
+					"enum": ["chat", "terminal"]
 				},
 				{
 					"name": "tag",

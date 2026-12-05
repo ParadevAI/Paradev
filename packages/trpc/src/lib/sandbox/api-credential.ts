@@ -111,6 +111,7 @@ export const SANDBOX_ALLOWED_PROCEDURES: ReadonlySet<string> = new Set([
 	"user.me",
 	"user.myOrganization",
 	"user.myOrganizations",
+	"userSettings.get",
 ]);
 
 export const sandboxMayCall = (path: string): boolean =>

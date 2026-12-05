@@ -26,6 +26,7 @@ export interface CloudCreateOptions {
 	tag?: string[];
 	attachment?: string[];
 	command?: string;
+	surface?: string;
 }
 
 /**
@@ -57,6 +58,13 @@ export async function createCloudWorkspace(args: {
 				"Your account creates workspaces in the cloud by default. Pass --local to create on this machine, or --host <id> for another host",
 			);
 		}
+	}
+
+	if (options.surface !== undefined) {
+		throw new CLIError(
+			"--surface does not apply to a cloud workspace",
+			"A cloud workspace's agent opens as a chat when your chat setting is on. Pass --local or --host <id> to choose",
+		);
 	}
 
 	if (options.branch !== undefined) {

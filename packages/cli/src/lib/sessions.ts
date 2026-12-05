@@ -13,10 +13,6 @@ type SessionsClient = Pick<
 export type SessionPageResult = Awaited<
 	ReturnType<SessionsClient["read"]["query"]>
 >;
-export type SessionDurableEnvelope = Extract<
-	SessionPageResult,
-	{ ok: true }
->["envelopes"][number];
 
 export const sessionWorkspaceOptions = {
 	workspace: string().required().desc("Workspace ID"),

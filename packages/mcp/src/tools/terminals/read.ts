@@ -1,5 +1,10 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import {
+	type ChatSessionEnvelope,
+	readChatTerminalText,
+} from "@superset/shared/chat-session-text";
 import { z } from "zod";
+import type { McpContext } from "../../auth";
 import { defineTool } from "../../define-tool";
 import {
 	workspaceLocationInput,
@@ -16,7 +21,7 @@ export function register(server: McpServer): void {
 			openWorldHint: false,
 		},
 		description:
-			"Read a terminal's current screen back as plain text — for a claude/codex agent this is the agent's rendered output, so use it to see the reply after terminals_send. Returns what is on screen now (plus recent scrollback), not a full transcript.",
+			"Read a terminal's current screen back as plain text — for a claude/codex agent this is the agent's rendered output, so use it to see the reply after terminals_send. Returns what is on screen now (plus recent scrollback), not a full transcript. For an agent launched as a chat, returns its recent messages and `chatSessionId`.",
 		inputSchema: {
 			...workspaceLocationInput,
 			workspaceId: z
@@ -38,16 +43,52 @@ export function register(server: McpServer): void {
 				),
 		},
 		handler: async (input, ctx) => {
-			return workspaceServiceCall<{
-				terminalId: string;
-				cols: number;
-				rows: number;
-				text: string;
-			}>(input, ctx, "terminal.snapshot", "query", {
-				terminalId: input.terminalId,
-				workspaceId: input.workspaceId,
-				maxLines: input.maxLines,
-			});
+			try {
+				return await workspaceServiceCall<{
+					terminalId: string;
+					cols: number;
+					rows: number;
+					text: string;
+				}>(input, ctx, "terminal.snapshot", "query", {
+					terminalId: input.terminalId,
+					workspaceId: input.workspaceId,
+					maxLines: input.maxLines,
+				});
+			} catch (error) {
+				const chat = await readChatTerminal(input, ctx);
+				if (!chat) throw error;
+				return chat;
+			}
 		},
+	});
+}
+
+function readChatTerminal(
+	input: {
+		hostId?: string;
+		workspaceId: string;
+		terminalId: string;
+		maxLines?: number;
+	},
+	ctx: McpContext,
+) {
+	return readChatTerminalText({
+		terminalId: input.terminalId,
+		maxLines: input.maxLines,
+		listBindings: () =>
+			workspaceServiceCall<
+				Array<{ terminalId: string; chatSessionId?: string }>
+			>(input, ctx, "terminalAgents.listByWorkspace", "query", {
+				workspaceId: input.workspaceId,
+			}),
+		readSession: (sessionId, limit) =>
+			workspaceServiceCall<
+				| { ok: true; envelopes: ChatSessionEnvelope[] }
+				| { ok: false; reset: string }
+			>(input, ctx, "sessions.read", "query", {
+				workspaceId: input.workspaceId,
+				sessionId,
+				limit,
+			}),
 	});
 }
