@@ -102,8 +102,14 @@ export const createBrowserRouter = () => {
 			.mutation(async ({ input }) => {
 				const wc = browserManager.getWebContents(input.paneId);
 				if (!wc) return { dataUrl: null };
-				const image = await wc.capturePage();
-				if (image.isEmpty()) return { dataUrl: null };
+				// Chromium reports a view that presented no frame this way, or as an empty image.
+				const image = await wc.capturePage().catch((error: unknown) => {
+					if (error instanceof Error && error.message === "UnknownVizError") {
+						return null;
+					}
+					throw error;
+				});
+				if (!image || image.isEmpty()) return { dataUrl: null };
 				return {
 					dataUrl: `data:image/jpeg;base64,${image.toJPEG(85).toString("base64")}`,
 				};
