@@ -5,7 +5,10 @@ import { createSentryEventThrottle } from "@superset/shared/sentry-throttle";
 import { session } from "electron";
 import { APP_PARTITION } from "shared/constants";
 import { env } from "../env.main";
-import { telemetryGatedOfflineTransport } from "./sentry-transport";
+import {
+	telemetryGatedOfflineTransport,
+	withSazabiCopy,
+} from "./sentry-transport";
 
 let sentryInitialized = false;
 
@@ -22,6 +25,11 @@ export function initSentry(): void {
 	if (!isTelemetryEnabled()) return;
 
 	try {
+		const makeTransport = withSazabiCopy(
+			Sentry.makeElectronTransport,
+			env.SENTRY_DSN_DESKTOP,
+			env.SAZABI_SENTRY_DSN_DESKTOP,
+		);
 		Sentry.init({
 			dsn: env.SENTRY_DSN_DESKTOP,
 			environment: env.NODE_ENV,
@@ -32,7 +40,7 @@ export function initSentry(): void {
 				isTelemetryEnabled() ? throttleRepeats(event) : null,
 			transport: telemetryGatedOfflineTransport(
 				Sentry.makeElectronOfflineTransport,
-				Sentry.makeElectronTransport,
+				makeTransport,
 			),
 			ipcMode: IPCMode.Classic,
 			getSessions: () => [
