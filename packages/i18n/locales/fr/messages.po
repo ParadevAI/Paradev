@@ -952,12 +952,6 @@ msgstr "{count, plural, one {# page récupérée} other {# pages récupérées}}
 msgid "{count, plural, one {Import # worktree} other {Import # worktrees}}"
 msgstr "{count, plural, one {Importer # worktree} other {Importer # worktrees}}"
 
-msgid "{count, plural, one {in # workspace in the last 30 days} other {in # workspaces in the last 30 days}}"
-msgstr "{count, plural, one {dans # espace de travail au cours des 30 derniers jours} other {dans # espaces de travail au cours des 30 derniers jours}}"
-
-msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
-msgstr "{count, plural, one {dans # espace de travail sur cette période} other {dans # espaces de travail sur cette période}}"
-
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {Fusionner # pull request ?} other {Fusionner # pull requests ?}}"
 
@@ -987,6 +981,9 @@ msgstr "{count, plural, one {# source utilisée} other {# sources utilisées}}"
 
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {# outil utilisé} other {# outils utilisés}}"
+
+msgid "{count, plural, one {Used by you in # workspace} other {Used by you in # workspaces}}"
+msgstr "{count, plural, one {Utilisé par vous dans # espace de travail} other {Utilisé par vous dans # espaces de travail}}"
 
 msgid "{count} files are over {limit} and were not added"
 msgstr "{count} fichiers dépassent {limit} et n’ont pas été ajoutés"
@@ -1293,9 +1290,6 @@ msgstr "{openCount} ouvertes"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Aussi modifié dans cet espace de travail : # fichier} other {Aussi modifiés dans cet espace de travail : # fichiers}}"
 
-msgid "{over} overage"
-msgstr "{over} de dépassement"
-
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} peut lire et modifier les données de votre compte {pluginLabel} en votre nom, y compris dans les futures versions de cette page. Elle peut envoyer ce qu’elle lit à d’autres sites web. N’autorisez que les pages de confiance."
 
@@ -1520,9 +1514,6 @@ msgstr "{used} sur {total}"
 
 msgid "{used} used"
 msgstr "{used} utilisés"
-
-msgid "{used} used by you"
-msgstr "{used} utilisés par vous"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} et {others} ont rejoint puis quitté le canal."
@@ -10649,9 +10640,6 @@ msgstr "En révision"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "Dans l'application de bureau {appName}, ouvrez Paramètres → Accès distant et activez « Autoriser l'accès distant à cet appareil via le relais »."
 
-msgid "in the last 30 days"
-msgstr "au cours des 30 derniers jours"
-
 msgid "In the merge queue"
 msgstr "Dans la file de fusion"
 
@@ -10660,9 +10648,6 @@ msgstr "Dans la file de fusion. GitHub la fusionne quand son tour vient."
 
 msgid "In the Paradev desktop app, open <0>Settings → Appearance → Theme</0>."
 msgstr "Dans l'application de bureau Paradev, ouvrez <0>Paramètres → Apparence → Thème</0>."
-
-msgid "in this period"
-msgstr "sur cette période"
 
 msgid "In under a year, more than 145,000 developers across 180 countries have run {productName} and created over 1.85 million agent workspaces."
 msgstr "En moins d’un an, plus de 145 000 développeurs dans 180 pays ont utilisé {productName} et créé plus de 1,85 million d’espaces de travail d’agents."
@@ -14113,9 +14098,6 @@ msgstr "Objets"
 msgid "of {0}"
 msgstr "sur {0}"
 
-msgid "of {held}"
-msgstr "sur {held}"
-
 msgid "of {total}"
 msgstr "sur {total}"
 
@@ -15102,6 +15084,9 @@ msgstr "Sortie tronquée"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "En dehors de ces horaires, les canaux ne vous notifient pas."
+
+msgid "Overage"
+msgstr "Dépassement"
 
 msgid "Overflow Fade"
 msgstr "Fondu de débordement"
@@ -22886,6 +22871,9 @@ msgstr "Utilisez votre abonnement ChatGPT."
 
 msgid "Used"
 msgstr "Utilisé"
+
+msgid "Used by you"
+msgstr "Utilisé par vous"
 
 msgid "Used in URLs and APIs."
 msgstr "Utilisé dans les URL et les API."

@@ -952,12 +952,6 @@ msgstr "{count, plural, one {페이지 #개 가져옴} other {페이지 #개 가
 msgid "{count, plural, one {Import # worktree} other {Import # worktrees}}"
 msgstr "{count, plural, one {worktree #개 가져오기} other {worktree #개 가져오기}}"
 
-msgid "{count, plural, one {in # workspace in the last 30 days} other {in # workspaces in the last 30 days}}"
-msgstr "{count, plural, other {최근 30일 동안 워크스페이스 #개에서}}"
-
-msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
-msgstr "{count, plural, other {이번 기간 동안 워크스페이스 #개에서}}"
-
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {풀 리퀘스트 #개를 머지할까요?}}"
 
@@ -987,6 +981,9 @@ msgstr "{count, plural, one {출처 #개 사용} other {출처 #개 사용}}"
 
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {도구 #개 사용} other {도구 #개 사용}}"
+
+msgid "{count, plural, one {Used by you in # workspace} other {Used by you in # workspaces}}"
+msgstr "{count, plural, other {워크스페이스 #개에서의 내 사용량}}"
 
 msgid "{count} files are over {limit} and were not added"
 msgstr "파일 {count}개가 {limit}를 넘어 추가되지 않았습니다"
@@ -1293,9 +1290,6 @@ msgstr "{openCount}개 열림"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {이 워크스페이스에서 함께 변경됨: 파일 #개} other {이 워크스페이스에서 함께 변경됨: 파일 #개}}"
 
-msgid "{over} overage"
-msgstr "초과 {over}"
-
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle}은(는) 사용자 본인으로서 {pluginLabel} 계정의 데이터를 읽고 변경할 수 있으며, 이 페이지의 향후 버전에도 적용됩니다. 읽은 내용을 다른 웹사이트로 보낼 수 있습니다. 신뢰하는 페이지만 허용하세요."
 
@@ -1520,9 +1514,6 @@ msgstr "{used} / {total}"
 
 msgid "{used} used"
 msgstr "{used} 사용됨"
-
-msgid "{used} used by you"
-msgstr "내가 사용한 금액 {used}"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user}님과 {others} 모두 참여했다가 나갔습니다."
@@ -10649,9 +10640,6 @@ msgstr "리뷰 중"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "{appName} 데스크톱 앱에서 설정 → 원격 액세스을 열고 “릴레이를 통해 이 기기에 원격 액세스 허용”을 켜세요."
 
-msgid "in the last 30 days"
-msgstr "최근 30일 동안"
-
 msgid "In the merge queue"
 msgstr "머지 대기열에 있음"
 
@@ -10660,9 +10648,6 @@ msgstr "머지 대기열에 있습니다. 차례가 되면 GitHub가 머지합�
 
 msgid "In the Paradev desktop app, open <0>Settings → Appearance → Theme</0>."
 msgstr "Paradev 데스크톱 앱에서 <0>설정 → 모양 → 테마</0>를 여세요."
-
-msgid "in this period"
-msgstr "이번 기간"
 
 msgid "In under a year, more than 145,000 developers across 180 countries have run {productName} and created over 1.85 million agent workspaces."
 msgstr "1년이 채 되지 않아 180개국의 145,000명 이상의 개발자가 {productName}에서 185만 개 이상의 에이전트 워크스페이스를 만들었습니다."
@@ -14113,9 +14098,6 @@ msgstr "사물"
 msgid "of {0}"
 msgstr "{0} 중"
 
-msgid "of {held}"
-msgstr "/ {held}"
-
 msgid "of {total}"
 msgstr "{total}명 중"
 
@@ -15102,6 +15084,9 @@ msgstr "출력이 잘렸습니다"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "이 시간 외에는 채널 알림을 받지 않습니다."
+
+msgid "Overage"
+msgstr "초과"
 
 msgid "Overflow Fade"
 msgstr "오버플로 페이드"
@@ -22886,6 +22871,9 @@ msgstr "ChatGPT 요금제를 사용합니다."
 
 msgid "Used"
 msgstr "사용됨"
+
+msgid "Used by you"
+msgstr "내 사용량"
 
 msgid "Used in URLs and APIs."
 msgstr "URL과 API에서 사용됩니다."

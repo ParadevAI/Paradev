@@ -952,12 +952,6 @@ msgstr "{count, plural, one {擷取了 # 個頁面} other {擷取了 # 個頁面
 msgid "{count, plural, one {Import # worktree} other {Import # worktrees}}"
 msgstr "{count, plural, one {匯入#個worktree} other {匯入#個worktree}}"
 
-msgid "{count, plural, one {in # workspace in the last 30 days} other {in # workspaces in the last 30 days}}"
-msgstr "{count, plural, other {過去 30 天內在 # 個工作區中}}"
-
-msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
-msgstr "{count, plural, other {本期在 # 個工作區中}}"
-
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {合併 # 個拉取請求?}}"
 
@@ -987,6 +981,9 @@ msgstr "{count, plural, one {使用了#個來源} other {使用了#個來源}}"
 
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {使用了 # 個工具} other {使用了 # 個工具}}"
+
+msgid "{count, plural, one {Used by you in # workspace} other {Used by you in # workspaces}}"
+msgstr "{count, plural, other {你在 # 個工作區中已使用}}"
 
 msgid "{count} files are over {limit} and were not added"
 msgstr "{count} 個檔案超過 {limit}，未新增"
@@ -1293,9 +1290,6 @@ msgstr "{openCount}項已開啟"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {此工作區中還有更改：# 個檔案} other {此工作區中還有更改：# 個檔案}}"
 
-msgid "{over} overage"
-msgstr "超額 {over}"
-
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} 可以以你的身分讀取和變更你的 {pluginLabel} 帳戶中的資料，包括此頁面的未來版本。它可以把讀取的內容傳送到其他網站。只允許你信任的頁面。"
 
@@ -1520,9 +1514,6 @@ msgstr "{used} / {total}"
 
 msgid "{used} used"
 msgstr "已使用 {used}"
-
-msgid "{used} used by you"
-msgstr "你已使用 {used}"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} 和 {others} 加入後又離開了。"
@@ -10649,9 +10640,6 @@ msgstr "審查中"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "在{appName}桌面應用程式中開啟「設定 → 遠端存取」，開啟「允許遠端工作區通過中繼存取此裝置」。"
 
-msgid "in the last 30 days"
-msgstr "過去 30 天內"
-
 msgid "In the merge queue"
 msgstr "在合併佇列中"
 
@@ -10660,9 +10648,6 @@ msgstr "在合併佇列中。輪到它時 GitHub 會合併它。"
 
 msgid "In the Paradev desktop app, open <0>Settings → Appearance → Theme</0>."
 msgstr "在Paradev桌面應用程式中開啟<0>設定 → 外觀 → 主題</0>。"
-
-msgid "in this period"
-msgstr "本期"
 
 msgid "In under a year, more than 145,000 developers across 180 countries have run {productName} and created over 1.85 million agent workspaces."
 msgstr "不到一年，來自 180 個國家、超過 145,000 名開發者執行過 {productName}，並建立了超過 185 萬個 agent 工作區。"
@@ -14113,9 +14098,6 @@ msgstr "物品"
 msgid "of {0}"
 msgstr "／共 {0} 人"
 
-msgid "of {held}"
-msgstr "／{held}"
-
 msgid "of {total}"
 msgstr "共{total}名"
 
@@ -15102,6 +15084,9 @@ msgstr "輸出已截斷"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "在這些時段以外，頻道不會通知你。"
+
+msgid "Overage"
+msgstr "超額"
 
 msgid "Overflow Fade"
 msgstr "溢位漸隱"
@@ -22886,6 +22871,9 @@ msgstr "使用你的 ChatGPT 方案。"
 
 msgid "Used"
 msgstr "已使用"
+
+msgid "Used by you"
+msgstr "你已使用"
 
 msgid "Used in URLs and APIs."
 msgstr "用於URL和API。"

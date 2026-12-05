@@ -952,12 +952,6 @@ msgstr "{count, plural, one {mengambil # halaman} other {mengambil # halaman}}"
 msgid "{count, plural, one {Import # worktree} other {Import # worktrees}}"
 msgstr "{count, plural, one {Impor # worktree} other {Impor # worktree}}"
 
-msgid "{count, plural, one {in # workspace in the last 30 days} other {in # workspaces in the last 30 days}}"
-msgstr "{count, plural, other {di # workspace dalam 30 hari terakhir}}"
-
-msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
-msgstr "{count, plural, other {di # workspace pada periode ini}}"
-
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {Merge # pull request?}}"
 
@@ -987,6 +981,9 @@ msgstr "{count, plural, one {Memakai # sumber} other {Memakai # sumber}}"
 
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {menggunakan # alat} other {menggunakan # alat}}"
+
+msgid "{count, plural, one {Used by you in # workspace} other {Used by you in # workspaces}}"
+msgstr "{count, plural, other {Digunakan oleh Anda di # workspace}}"
 
 msgid "{count} files are over {limit} and were not added"
 msgstr "{count} file melebihi {limit} dan tidak ditambahkan"
@@ -1293,9 +1290,6 @@ msgstr "{openCount} terbuka"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Juga berubah di workspace ini: # file} other {Juga berubah di workspace ini: # file}}"
 
-msgid "{over} overage"
-msgstr "kelebihan {over}"
-
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} dapat membaca dan mengubah data di akun {pluginLabel} Anda atas nama Anda, termasuk di versi halaman ini yang akan datang. Halaman ini dapat mengirim apa yang dibacanya ke situs web lain. Izinkan hanya halaman yang Anda percayai."
 
@@ -1520,9 +1514,6 @@ msgstr "{used} dari {total}"
 
 msgid "{used} used"
 msgstr "{used} terpakai"
-
-msgid "{used} used by you"
-msgstr "{used} digunakan oleh Anda"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} dan {others} bergabung lalu keluar."
@@ -10649,9 +10640,6 @@ msgstr "Dalam review"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "Di aplikasi desktop {appName}, buka Pengaturan → Akses Jarak Jauh dan aktifkan “Izinkan akses jarak jauh ke perangkat ini melalui relay”."
 
-msgid "in the last 30 days"
-msgstr "dalam 30 hari terakhir"
-
 msgid "In the merge queue"
 msgstr "Di antrean merge"
 
@@ -10660,9 +10648,6 @@ msgstr "Di antrean merge. GitHub me-merge-nya saat gilirannya tiba."
 
 msgid "In the Paradev desktop app, open <0>Settings → Appearance → Theme</0>."
 msgstr "Di aplikasi desktop Paradev, buka <0>Pengaturan → Tampilan → Tema</0>."
-
-msgid "in this period"
-msgstr "pada periode ini"
 
 msgid "In under a year, more than 145,000 developers across 180 countries have run {productName} and created over 1.85 million agent workspaces."
 msgstr "Dalam waktu kurang dari setahun, lebih dari 145.000 developer di 180 negara telah menjalankan {productName} dan membuat lebih dari 1,85 juta workspace agen."
@@ -14113,9 +14098,6 @@ msgstr "Objek"
 msgid "of {0}"
 msgstr "dari {0}"
 
-msgid "of {held}"
-msgstr "dari {held}"
-
 msgid "of {total}"
 msgstr "dari {total}"
 
@@ -15102,6 +15084,9 @@ msgstr "Output dipotong"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Di luar jam ini, kanal tidak memberi Anda notifikasi."
+
+msgid "Overage"
+msgstr "Kelebihan"
 
 msgid "Overflow Fade"
 msgstr "Overflow Fade"
@@ -22886,6 +22871,9 @@ msgstr "Gunakan paket ChatGPT Anda."
 
 msgid "Used"
 msgstr "Terpakai"
+
+msgid "Used by you"
+msgstr "Digunakan oleh Anda"
 
 msgid "Used in URLs and APIs."
 msgstr "Dipakai di URL dan API."

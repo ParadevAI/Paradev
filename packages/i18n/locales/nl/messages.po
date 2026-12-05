@@ -952,12 +952,6 @@ msgstr "{count, plural, one {# pagina opgehaald} other {# pagina's opgehaald}}"
 msgid "{count, plural, one {Import # worktree} other {Import # worktrees}}"
 msgstr "{count, plural, one {# worktree importeren} other {# worktrees importeren}}"
 
-msgid "{count, plural, one {in # workspace in the last 30 days} other {in # workspaces in the last 30 days}}"
-msgstr "{count, plural, one {in # werkruimte in de afgelopen 30 dagen} other {in # werkruimtes in de afgelopen 30 dagen}}"
-
-msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
-msgstr "{count, plural, one {in # werkruimte in deze periode} other {in # werkruimtes in deze periode}}"
-
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {# pull request mergen?} other {# pull requests mergen?}}"
 
@@ -987,6 +981,9 @@ msgstr "{count, plural, one {# bron gebruikt} other {# bronnen gebruikt}}"
 
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {# tool gebruikt} other {# tools gebruikt}}"
+
+msgid "{count, plural, one {Used by you in # workspace} other {Used by you in # workspaces}}"
+msgstr "{count, plural, one {Door jou gebruikt in # werkruimte} other {Door jou gebruikt in # werkruimtes}}"
 
 msgid "{count} files are over {limit} and were not added"
 msgstr "{count} bestanden zijn groter dan {limit} en zijn niet toegevoegd"
@@ -1293,9 +1290,6 @@ msgstr "{openCount} open"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Ook gewijzigd in deze werkruimte: # bestand} other {Ook gewijzigd in deze werkruimte: # bestanden}}"
 
-msgid "{over} overage"
-msgstr "{over} overschrijding"
-
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} kan namens jou gegevens in je {pluginLabel}-account lezen en wijzigen, ook in toekomstige versies van deze pagina. Wat de pagina leest, kan ze naar andere websites sturen. Sta alleen pagina’s toe die je vertrouwt."
 
@@ -1520,9 +1514,6 @@ msgstr "{used} van {total}"
 
 msgid "{used} used"
 msgstr "{used} gebruikt"
-
-msgid "{used} used by you"
-msgstr "{used} door jou gebruikt"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} en {others} zijn erbij gekomen en weer vertrokken."
@@ -10649,9 +10640,6 @@ msgstr "In review"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "Open in de {appName}-desktopapp Instellingen → Externe toegang en zet “Externe toegang tot dit apparaat via de relay toestaan” aan."
 
-msgid "in the last 30 days"
-msgstr "in de afgelopen 30 dagen"
-
 msgid "In the merge queue"
 msgstr "In de mergewachtrij"
 
@@ -10660,9 +10648,6 @@ msgstr "In de mergewachtrij. GitHub merget hem als hij aan de beurt is."
 
 msgid "In the Paradev desktop app, open <0>Settings → Appearance → Theme</0>."
 msgstr "Open in de Paradev-desktopapp <0>Instellingen → Uiterlijk → Thema</0>."
-
-msgid "in this period"
-msgstr "in deze periode"
 
 msgid "In under a year, more than 145,000 developers across 180 countries have run {productName} and created over 1.85 million agent workspaces."
 msgstr "In minder dan een jaar hebben meer dan 145.000 ontwikkelaars in 180 landen {productName} gebruikt en meer dan 1,85 miljoen agent-werkruimtes aangemaakt."
@@ -14113,9 +14098,6 @@ msgstr "Objecten"
 msgid "of {0}"
 msgstr "van {0}"
 
-msgid "of {held}"
-msgstr "van {held}"
-
 msgid "of {total}"
 msgstr "van {total}"
 
@@ -15102,6 +15084,9 @@ msgstr "Uitvoer afgekapt"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Buiten deze uren krijg je geen meldingen van kanalen."
+
+msgid "Overage"
+msgstr "Overschrijding"
 
 msgid "Overflow Fade"
 msgstr "Overflow Fade"
@@ -22886,6 +22871,9 @@ msgstr "Gebruik je ChatGPT-abonnement."
 
 msgid "Used"
 msgstr "Gebruikt"
+
+msgid "Used by you"
+msgstr "Door jou gebruikt"
 
 msgid "Used in URLs and APIs."
 msgstr "Wordt gebruikt in URL's en API's."

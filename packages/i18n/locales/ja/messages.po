@@ -952,12 +952,6 @@ msgstr "{count, plural, one {#件のページを取得} other {#件のページ�
 msgid "{count, plural, one {Import # worktree} other {Import # worktrees}}"
 msgstr "{count, plural, one {#件のワークツリーをインポート} other {#件のワークツリーをインポート}}"
 
-msgid "{count, plural, one {in # workspace in the last 30 days} other {in # workspaces in the last 30 days}}"
-msgstr "{count, plural, other {過去 30 日間に # 件のワークスペースで}}"
-
-msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
-msgstr "{count, plural, other {この期間に # 件のワークスペースで}}"
-
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {# 件のプルリクエストをマージしますか?}}"
 
@@ -987,6 +981,9 @@ msgstr "{count, plural, one {#件のソースを使用} other {#件のソース�
 
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {#件のツールを使用} other {#件のツールを使用}}"
+
+msgid "{count, plural, one {Used by you in # workspace} other {Used by you in # workspaces}}"
+msgstr "{count, plural, other {# 件のワークスペースでのあなたの使用量}}"
 
 msgid "{count} files are over {limit} and were not added"
 msgstr "{count} 件のファイルが {limit} を超えているため追加されませんでした"
@@ -1293,9 +1290,6 @@ msgstr "{openCount}件通過"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {このワークスペースで他にも変更: #件のファイル} other {このワークスペースで他にも変更: #件のファイル}}"
 
-msgid "{over} overage"
-msgstr "超過 {over}"
-
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} は、あなたとして {pluginLabel} アカウントのデータを読み取り、変更できます。このページの今後のバージョンも含みます。読み取った内容を他のウェブサイトに送信できます。信頼できるページだけを許可してください。"
 
@@ -1520,9 +1514,6 @@ msgstr "{used} / {total}"
 
 msgid "{used} used"
 msgstr "{used} 使用済み"
-
-msgid "{used} used by you"
-msgstr "あなたの使用量: {used}"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} と {others} が参加して退出しました。"
@@ -10649,9 +10640,6 @@ msgstr "レビュー中"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "{appName}デスクトップアプリで設定 → リモートアクセスを開き、「リレー経由でこのデバイスへのリモートアクセスを許可」をオンにしてください。"
 
-msgid "in the last 30 days"
-msgstr "過去 30 日間"
-
 msgid "In the merge queue"
 msgstr "マージキュー内"
 
@@ -10660,9 +10648,6 @@ msgstr "マージキュー内です。順番が来ると GitHub がマージし�
 
 msgid "In the Paradev desktop app, open <0>Settings → Appearance → Theme</0>."
 msgstr "Paradevデスクトップアプリで<0>設定 → 外観 → テーマ</0>を開きます。"
-
-msgid "in this period"
-msgstr "この期間"
 
 msgid "In under a year, more than 145,000 developers across 180 countries have run {productName} and created over 1.85 million agent workspaces."
 msgstr "公開から 1 年足らずで、180 か国の 14 万 5,000 人以上の開発者が {productName} を使い、185 万以上のエージェントワークスペースが作成されました。"
@@ -14113,9 +14098,6 @@ msgstr "物"
 msgid "of {0}"
 msgstr "{0}人中"
 
-msgid "of {held}"
-msgstr "／{held}"
-
 msgid "of {total}"
 msgstr "{total}人中"
 
@@ -15102,6 +15084,9 @@ msgstr "出力は省略されました"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "この時間外はチャンネルから通知されません。"
+
+msgid "Overage"
+msgstr "超過"
 
 msgid "Overflow Fade"
 msgstr "Overflow Fade"
@@ -22886,6 +22871,9 @@ msgstr "ChatGPTのプランを使用します。"
 
 msgid "Used"
 msgstr "使用済み"
+
+msgid "Used by you"
+msgstr "あなたの使用量"
 
 msgid "Used in URLs and APIs."
 msgstr "URLとAPIで使用されます。"

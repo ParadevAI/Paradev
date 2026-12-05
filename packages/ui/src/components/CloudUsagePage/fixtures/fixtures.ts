@@ -777,7 +777,6 @@ export function cardArgs(state: BillingState, back = 0) {
 		ratePerGbHour: RATE,
 		allowance,
 		unavailable: args.period?.unavailable ?? [],
-		isPeriod: true,
 		seats: allowance?.seats ?? null,
 	};
 }
@@ -807,7 +806,6 @@ export function lastThirtyDaysCardArgs() {
 		ratePerGbHour: RATE,
 		allowance: null,
 		unavailable: [],
-		isPeriod: false,
 		seats: null,
 	};
 }

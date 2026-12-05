@@ -952,12 +952,6 @@ msgstr "{count, plural, one {pobrano # stronę} few {pobrano # strony} many {pob
 msgid "{count, plural, one {Import # worktree} other {Import # worktrees}}"
 msgstr "{count, plural, one {Importuj # worktree} few {Importuj # worktree} many {Importuj # worktree} other {Importuj # worktree}}"
 
-msgid "{count, plural, one {in # workspace in the last 30 days} other {in # workspaces in the last 30 days}}"
-msgstr "{count, plural, one {w # obszarze roboczym w ostatnich 30 dniach} few {w # obszarach roboczych w ostatnich 30 dniach} many {w # obszarach roboczych w ostatnich 30 dniach} other {w # obszaru roboczego w ostatnich 30 dniach}}"
-
-msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
-msgstr "{count, plural, one {w # obszarze roboczym w tym okresie} few {w # obszarach roboczych w tym okresie} many {w # obszarach roboczych w tym okresie} other {w # obszaru roboczego w tym okresie}}"
-
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {Scalić # pull request?} few {Scalić # pull requesty?} many {Scalić # pull requestów?} other {Scalić # pull requesta?}}"
 
@@ -987,6 +981,9 @@ msgstr "{count, plural, one {Użyto # źródła} few {Użyto # źródeł} many {
 
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {użyto # narzędzia} few {użyto # narzędzi} many {użyto # narzędzi} other {użyto # narzędzia}}"
+
+msgid "{count, plural, one {Used by you in # workspace} other {Used by you in # workspaces}}"
+msgstr "{count, plural, one {Twoje zużycie w # obszarze roboczym} few {Twoje zużycie w # obszarach roboczych} many {Twoje zużycie w # obszarach roboczych} other {Twoje zużycie w # obszaru roboczego}}"
 
 msgid "{count} files are over {limit} and were not added"
 msgstr "Pliki większe niż {limit} nie zostały dodane: {count}"
@@ -1293,9 +1290,6 @@ msgstr "{openCount} otwartych"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Zmieniono też w tym obszarze roboczym: # plik} few {Zmieniono też w tym obszarze roboczym: # pliki} many {Zmieniono też w tym obszarze roboczym: # plików} other {Zmieniono też w tym obszarze roboczym: # pliku}}"
 
-msgid "{over} overage"
-msgstr "{over} ponad limit"
-
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} może w Twoim imieniu odczytywać i zmieniać dane na Twoim koncie {pluginLabel}, także w przyszłych wersjach tej strony. To, co odczyta, może wysłać do innych witryn. Zezwalaj tylko stronom, którym ufasz."
 
@@ -1520,9 +1514,6 @@ msgstr "{used} z {total}"
 
 msgid "{used} used"
 msgstr "Wykorzystano {used}"
-
-msgid "{used} used by you"
-msgstr "Twoje zużycie: {used}"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} i {others} dołączyli i wyszli."
@@ -10649,9 +10640,6 @@ msgstr "W recenzji"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "W aplikacji {appName} na komputerze otwórz Ustawienia → Dostęp zdalny i włącz „Zezwól na zdalny dostęp do tego urządzenia przez przekaźnik”."
 
-msgid "in the last 30 days"
-msgstr "w ostatnich 30 dniach"
-
 msgid "In the merge queue"
 msgstr "W kolejce scalania"
 
@@ -10660,9 +10648,6 @@ msgstr "W kolejce scalania. GitHub scali go, gdy nadejdzie jego kolej."
 
 msgid "In the Paradev desktop app, open <0>Settings → Appearance → Theme</0>."
 msgstr "W aplikacji Paradev otwórz <0>Ustawienia → Wygląd → Motyw</0>."
-
-msgid "in this period"
-msgstr "w tym okresie"
 
 msgid "In under a year, more than 145,000 developers across 180 countries have run {productName} and created over 1.85 million agent workspaces."
 msgstr "W niecały rok ponad 145 000 programistów ze 180 krajów uruchomiło {productName} i utworzyło ponad 1,85 mln obszarów roboczych agentów."
@@ -14113,9 +14098,6 @@ msgstr "Obiekty"
 msgid "of {0}"
 msgstr "z {0}"
 
-msgid "of {held}"
-msgstr "z {held}"
-
 msgid "of {total}"
 msgstr "z {total}"
 
@@ -15102,6 +15084,9 @@ msgstr "Wyjście skrócone"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Poza tymi godzinami kanały nie wysyłają ci powiadomień."
+
+msgid "Overage"
+msgstr "Ponad limit"
 
 msgid "Overflow Fade"
 msgstr "Overflow Fade"
@@ -22886,6 +22871,9 @@ msgstr "Użyj swojego planu ChatGPT."
 
 msgid "Used"
 msgstr "Wykorzystano"
+
+msgid "Used by you"
+msgstr "Twoje zużycie"
 
 msgid "Used in URLs and APIs."
 msgstr "Używany w adresach URL i API."

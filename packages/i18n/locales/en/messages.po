@@ -952,12 +952,6 @@ msgstr "{count, plural, one {fetched # page} other {fetched # pages}}"
 msgid "{count, plural, one {Import # worktree} other {Import # worktrees}}"
 msgstr "{count, plural, one {Import # worktree} other {Import # worktrees}}"
 
-msgid "{count, plural, one {in # workspace in the last 30 days} other {in # workspaces in the last 30 days}}"
-msgstr "{count, plural, one {in # workspace in the last 30 days} other {in # workspaces in the last 30 days}}"
-
-msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
-msgstr "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
-
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 
@@ -987,6 +981,9 @@ msgstr "{count, plural, one {Used # source} other {Used # sources}}"
 
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {used # tool} other {used # tools}}"
+
+msgid "{count, plural, one {Used by you in # workspace} other {Used by you in # workspaces}}"
+msgstr "{count, plural, one {Used by you in # workspace} other {Used by you in # workspaces}}"
 
 msgid "{count} files are over {limit} and were not added"
 msgstr "{count} files are over {limit} and were not added"
@@ -1293,9 +1290,6 @@ msgstr "{openCount} open"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 
-msgid "{over} overage"
-msgstr "{over} overage"
-
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 
@@ -1520,9 +1514,6 @@ msgstr "{used} of {total}"
 
 msgid "{used} used"
 msgstr "{used} used"
-
-msgid "{used} used by you"
-msgstr "{used} used by you"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} and {others} joined and left."
@@ -10649,9 +10640,6 @@ msgstr "In review"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 
-msgid "in the last 30 days"
-msgstr "in the last 30 days"
-
 msgid "In the merge queue"
 msgstr "In the merge queue"
 
@@ -10660,9 +10648,6 @@ msgstr "In the merge queue. GitHub merges it when its turn comes."
 
 msgid "In the Paradev desktop app, open <0>Settings → Appearance → Theme</0>."
 msgstr "In the Paradev desktop app, open <0>Settings → Appearance → Theme</0>."
-
-msgid "in this period"
-msgstr "in this period"
 
 msgid "In under a year, more than 145,000 developers across 180 countries have run {productName} and created over 1.85 million agent workspaces."
 msgstr "In under a year, more than 145,000 developers across 180 countries have run {productName} and created over 1.85 million agent workspaces."
@@ -14113,9 +14098,6 @@ msgstr "Objects"
 msgid "of {0}"
 msgstr "of {0}"
 
-msgid "of {held}"
-msgstr "of {held}"
-
 msgid "of {total}"
 msgstr "of {total}"
 
@@ -15102,6 +15084,9 @@ msgstr "Output truncated"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Outside these hours, channels do not notify you."
+
+msgid "Overage"
+msgstr "Overage"
 
 msgid "Overflow Fade"
 msgstr "Overflow Fade"
@@ -22886,6 +22871,9 @@ msgstr "Use your ChatGPT plan."
 
 msgid "Used"
 msgstr "Used"
+
+msgid "Used by you"
+msgstr "Used by you"
 
 msgid "Used in URLs and APIs."
 msgstr "Used in URLs and APIs."

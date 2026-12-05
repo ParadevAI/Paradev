@@ -952,12 +952,6 @@ msgstr "{count, plural, one {# sayfa alındı} other {# sayfa alındı}}"
 msgid "{count, plural, one {Import # worktree} other {Import # worktrees}}"
 msgstr "{count, plural, one {# worktree'yi içe aktar} other {# worktree'yi içe aktar}}"
 
-msgid "{count, plural, one {in # workspace in the last 30 days} other {in # workspaces in the last 30 days}}"
-msgstr "{count, plural, one {son 30 günde # çalışma alanında} other {son 30 günde # çalışma alanında}}"
-
-msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
-msgstr "{count, plural, one {bu dönemde # çalışma alanında} other {bu dönemde # çalışma alanında}}"
-
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {# pull request birleştirilsin mi?} other {# pull request birleştirilsin mi?}}"
 
@@ -987,6 +981,9 @@ msgstr "{count, plural, one {# kaynak kullanıldı} other {# kaynak kullanıldı
 
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {# araç kullanıldı} other {# araç kullanıldı}}"
+
+msgid "{count, plural, one {Used by you in # workspace} other {Used by you in # workspaces}}"
+msgstr "{count, plural, one {# çalışma alanında sizin kullanımınız} other {# çalışma alanında sizin kullanımınız}}"
 
 msgid "{count} files are over {limit} and were not added"
 msgstr "{count} dosya {limit} sınırını aştığı için eklenmedi"
@@ -1293,9 +1290,6 @@ msgstr "{openCount} açık"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Bu çalışma alanında ayrıca değişen: # dosya} other {Bu çalışma alanında ayrıca değişen: # dosya}}"
 
-msgid "{over} overage"
-msgstr "{over} aşım"
-
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle}, sizin adınıza {pluginLabel} hesabınızdaki verileri okuyabilir ve değiştirebilir; bu, sayfanın gelecek sürümlerini de kapsar. Okuduklarını başka web sitelerine gönderebilir. Yalnızca güvendiğiniz sayfalara izin verin."
 
@@ -1520,9 +1514,6 @@ msgstr "{used} / {total}"
 
 msgid "{used} used"
 msgstr "{used} kullanıldı"
-
-msgid "{used} used by you"
-msgstr "Sizin kullanımınız: {used}"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} ve {others} katıldı ve ayrıldı."
@@ -10649,9 +10640,6 @@ msgstr "İncelemede"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "{appName} masaüstü uygulamasında Ayarlar → Uzaktan erişim bölümünü açın ve “Bu cihaza röle üzerinden uzaktan erişime izin ver” seçeneğini açın."
 
-msgid "in the last 30 days"
-msgstr "son 30 günde"
-
 msgid "In the merge queue"
 msgstr "Birleştirme kuyruğunda"
 
@@ -10660,9 +10648,6 @@ msgstr "Birleştirme kuyruğunda. Sırası geldiğinde GitHub onu birleştirir."
 
 msgid "In the Paradev desktop app, open <0>Settings → Appearance → Theme</0>."
 msgstr "Paradev masaüstü uygulamasında <0>Ayarlar → Görünüm → Tema</0> bölümünü açın."
-
-msgid "in this period"
-msgstr "bu dönemde"
 
 msgid "In under a year, more than 145,000 developers across 180 countries have run {productName} and created over 1.85 million agent workspaces."
 msgstr "Bir yıldan kısa sürede 180 ülkeden 145.000'den fazla geliştirici {productName}'i çalıştırdı ve 1,85 milyondan fazla ajan çalışma alanı oluşturdu."
@@ -14113,9 +14098,6 @@ msgstr "Nesneler"
 msgid "of {0}"
 msgstr "{0} içinde"
 
-msgid "of {held}"
-msgstr "/ {held}"
-
 msgid "of {total}"
 msgstr "{total} içinde"
 
@@ -15102,6 +15084,9 @@ msgstr "Çıktı kısaltıldı"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Bu saatlerin dışında kanallar sana bildirim göndermez."
+
+msgid "Overage"
+msgstr "Aşım"
 
 msgid "Overflow Fade"
 msgstr "Taşma solması"
@@ -22886,6 +22871,9 @@ msgstr "ChatGPT planınızı kullanın."
 
 msgid "Used"
 msgstr "Kullanılan"
+
+msgid "Used by you"
+msgstr "Sizin kullanımınız"
 
 msgid "Used in URLs and APIs."
 msgstr "URL'lerde ve API'lerde kullanılır."

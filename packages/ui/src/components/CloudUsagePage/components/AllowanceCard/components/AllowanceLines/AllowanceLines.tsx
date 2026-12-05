@@ -4,22 +4,28 @@ import { Plural, Trans } from "@lingui/react/macro";
 import type { HeldLine } from "@superset/shared/cloud-usage-display";
 import type { ReactNode } from "react";
 import { cn } from "../../../../../../lib/utils";
-import {
-	Item,
-	ItemActions,
-	ItemContent,
-	ItemGroup,
-	ItemTitle,
-} from "../../../../../ui/item";
 import { SEGMENT_COLORS } from "../../constants";
 
 interface AllowanceLinesProps {
 	lines: HeldLine[];
 	seats: number | null;
 	format: (usd: number) => string;
+	usedTotal: string;
+	/** Null without an allowance. */
+	held: string | null;
+	over: string | null;
+	usedLabel?: ReactNode;
 }
 
-export function AllowanceLines({ lines, seats, format }: AllowanceLinesProps) {
+export function AllowanceLines({
+	lines,
+	seats,
+	format,
+	usedTotal,
+	held,
+	over,
+	usedLabel,
+}: AllowanceLinesProps) {
 	const label = (line: HeldLine): ReactNode => {
 		switch (line.kind) {
 			case "included":
@@ -38,27 +44,41 @@ export function AllowanceLines({ lines, seats, format }: AllowanceLinesProps) {
 				return <Trans>Bought credits</Trans>;
 		}
 	};
-	const row = (line: HeldLine) => {
-		const used = format(line.used.usd);
-		const total = format(line.total.usd);
-		return (
-			<Item key={line.kind} role="listitem" size="sm" className="px-0">
-				<ItemContent>
-					<ItemTitle className="font-normal">
-						<span
-							aria-hidden
-							className={cn("size-2 rounded-[2px]", SEGMENT_COLORS[line.kind])}
-						/>
+	const ofTotal = (used: string, total: string) => (
+		<Trans>
+			{used} of {total}
+		</Trans>
+	);
+	const swatch = (kind: keyof typeof SEGMENT_COLORS) => (
+		<span
+			aria-hidden
+			className={cn("size-2 rounded-sm", SEGMENT_COLORS[kind])}
+		/>
+	);
+	return (
+		<dl className="text-sm tabular-nums">
+			{lines.map((line) => (
+				<div key={line.kind} className="flex justify-between gap-4 py-1">
+					<dt className="flex items-center gap-2">
+						{swatch(line.kind)}
 						{label(line)}
-					</ItemTitle>
-				</ItemContent>
-				<ItemActions className="tabular-nums">
-					<Trans>
-						{used} of {total}
-					</Trans>
-				</ItemActions>
-			</Item>
-		);
-	};
-	return <ItemGroup>{lines.map(row)}</ItemGroup>;
+					</dt>
+					<dd>{ofTotal(format(line.used.usd), format(line.total.usd))}</dd>
+				</div>
+			))}
+			{over && (
+				<div className="flex justify-between gap-4 py-1 text-warning">
+					<dt className="flex items-center gap-2">
+						{swatch("over")}
+						<Trans>Overage</Trans>
+					</dt>
+					<dd>{over}</dd>
+				</div>
+			)}
+			<div className="flex justify-between gap-4 py-1 font-medium">
+				<dt>{usedLabel ?? <Trans>Used</Trans>}</dt>
+				<dd>{held ? ofTotal(usedTotal, held) : usedTotal}</dd>
+			</div>
+		</dl>
+	);
 }

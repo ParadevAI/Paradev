@@ -952,12 +952,6 @@ msgstr "{count, plural, one {загружена # страница} few {заг�
 msgid "{count, plural, one {Import # worktree} other {Import # worktrees}}"
 msgstr "{count, plural, one {Импортировать # worktree} few {Импортировать # worktree} many {Импортировать # worktree} other {Импортировать # worktree}}"
 
-msgid "{count, plural, one {in # workspace in the last 30 days} other {in # workspaces in the last 30 days}}"
-msgstr "{count, plural, one {в # рабочей области за последние 30 дней} few {в # рабочих областях за последние 30 дней} many {в # рабочих областях за последние 30 дней} other {в # рабочей области за последние 30 дней}}"
-
-msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
-msgstr "{count, plural, one {в # рабочей области за этот период} few {в # рабочих областях за этот период} many {в # рабочих областях за этот период} other {в # рабочей области за этот период}}"
-
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {Объединить # пул-реквест?} few {Объединить # пул-реквеста?} many {Объединить # пул-реквестов?} other {Объединить # пул-реквеста?}}"
 
@@ -987,6 +981,9 @@ msgstr "{count, plural, one {Использован # источник} few {И�
 
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {использован # инструмент} few {использовано # инструмента} many {использовано # инструментов} other {использовано # инструмента}}"
+
+msgid "{count, plural, one {Used by you in # workspace} other {Used by you in # workspaces}}"
+msgstr "{count, plural, one {Вы использовали в # рабочей области} few {Вы использовали в # рабочих областях} many {Вы использовали в # рабочих областях} other {Вы использовали в # рабочей области}}"
 
 msgid "{count} files are over {limit} and were not added"
 msgstr "Файлы больше {limit} не добавлены: {count}"
@@ -1293,9 +1290,6 @@ msgstr "{openCount} открыто"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Также изменён в этой рабочей области: # файл} few {Также изменены в этой рабочей области: # файла} many {Также изменены в этой рабочей области: # файлов} other {Также изменены в этой рабочей области: # файла}}"
 
-msgid "{over} overage"
-msgstr "{over} сверх лимита"
-
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} может от вашего имени читать и изменять данные в вашем аккаунте {pluginLabel}, в том числе в будущих версиях этой страницы. Прочитанное она может отправить на другие сайты. Разрешайте только страницам, которым доверяете."
 
@@ -1520,9 +1514,6 @@ msgstr "{used} из {total}"
 
 msgid "{used} used"
 msgstr "Использовано {used}"
-
-msgid "{used} used by you"
-msgstr "Вы использовали {used}"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} и {others} присоединились и вышли."
@@ -10649,9 +10640,6 @@ msgstr "На ревью"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "В десктопном приложении {appName} откройте Настройки → Удалённый доступ и включите «Разрешить удалённый доступ к этому устройству через реле»."
 
-msgid "in the last 30 days"
-msgstr "за последние 30 дней"
-
 msgid "In the merge queue"
 msgstr "В очереди объединения"
 
@@ -10660,9 +10648,6 @@ msgstr "В очереди объединения. GitHub объединит ег
 
 msgid "In the Paradev desktop app, open <0>Settings → Appearance → Theme</0>."
 msgstr "В приложении Paradev откройте <0>Настройки → Внешний вид → Тема</0>."
-
-msgid "in this period"
-msgstr "за этот период"
 
 msgid "In under a year, more than 145,000 developers across 180 countries have run {productName} and created over 1.85 million agent workspaces."
 msgstr "Меньше чем за год более 145 000 разработчиков из 180 стран запускали {productName} и создали более 1,85 млн рабочих областей агентов."
@@ -14113,9 +14098,6 @@ msgstr "Предметы"
 msgid "of {0}"
 msgstr "из {0}"
 
-msgid "of {held}"
-msgstr "из {held}"
-
 msgid "of {total}"
 msgstr "из {total}"
 
@@ -15102,6 +15084,9 @@ msgstr "Вывод обрезан"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Вне этих часов каналы вас не уведомляют."
+
+msgid "Overage"
+msgstr "Сверх лимита"
 
 msgid "Overflow Fade"
 msgstr "Затухание переполнения"
@@ -22886,6 +22871,9 @@ msgstr "Используйте свой план ChatGPT."
 
 msgid "Used"
 msgstr "Использовано"
+
+msgid "Used by you"
+msgstr "Вы использовали"
 
 msgid "Used in URLs and APIs."
 msgstr "Используется в URL и API."

@@ -11,10 +11,10 @@ describe("AllowanceCard", () => {
 	it("shows usage under a cent as <$0.01, not $0.00", () => {
 		const html = renderToStaticMarkup(
 			<I18nProvider i18n={i18n}>
-				<AllowanceCard {...tinyUsageCardArgs()} billing={null} />
+				<AllowanceCard {...tinyUsageCardArgs()} />
 			</I18nProvider>,
 		);
-		expect(html).toContain("&lt;$0.01 used");
+		expect(html).toContain("&lt;$0.01 of");
 		expect(html).not.toContain("$0.00");
 	});
 });

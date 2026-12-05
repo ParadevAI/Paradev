@@ -15,8 +15,7 @@ describe("BillingUsageCard", () => {
 				<BillingUsageCard period={period} ratePerGbHour={0.06} link={false} />
 			</I18nProvider>,
 		);
-		expect(html).toContain("used");
 		expect(html).toContain("Included with");
-		expect(html).not.toContain("Cloud usage");
+		expect(html).not.toContain("<a");
 	});
 });

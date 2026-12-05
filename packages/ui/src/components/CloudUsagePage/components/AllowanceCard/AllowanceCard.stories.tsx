@@ -1,10 +1,7 @@
-import { Trans } from "@lingui/react/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { PageLink } from "../../../PageLink";
 import {
 	cardArgs,
 	lastThirtyDaysCardArgs,
-	StoryLink,
 	tinyUsageCardArgs,
 	withSettingsShell,
 } from "../../fixtures";
@@ -14,16 +11,7 @@ const meta = {
 	title: "Cloud usage/Allowance card",
 	component: AllowanceCard,
 	decorators: [withSettingsShell],
-	args: {
-		...cardArgs("northwind"),
-		billing: (
-			<PageLink>
-				<StoryLink to={{ view: "billing" }}>
-					<Trans>Billing</Trans>
-				</StoryLink>
-			</PageLink>
-		),
-	},
+	args: cardArgs("northwind"),
 } satisfies Meta<typeof AllowanceCard>;
 
 export default meta;

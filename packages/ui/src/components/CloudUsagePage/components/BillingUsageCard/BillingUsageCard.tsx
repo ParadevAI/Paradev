@@ -1,9 +1,11 @@
 "use client";
 
+import { Trans } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 import type { CloudPeriod } from "../../types";
 import { priced } from "../../utils/priced";
 import { AllowanceCard } from "../AllowanceCard";
+import { Section } from "../Section";
 
 interface BillingUsageCardProps {
 	/** The open period from `cloud.periods.list`; it has no allowance for a member. */
@@ -23,17 +25,17 @@ export function BillingUsageCard({
 	const allowance = priced(period?.allowance ?? null);
 	if (!period || !allowance || period.metrics.usageUsd === null) return null;
 	return (
-		<AllowanceCard
-			metered={{
-				gbHours: period.metrics.gbHours,
-				usd: period.metrics.usageUsd,
-			}}
-			ratePerGbHour={ratePerGbHour}
-			allowance={allowance}
-			unavailable={period.unavailable}
-			isPeriod
-			seats={allowance.seats}
-			billing={link}
-		/>
+		<Section title={<Trans>Cloud usage</Trans>} action={link}>
+			<AllowanceCard
+				metered={{
+					gbHours: period.metrics.gbHours,
+					usd: period.metrics.usageUsd,
+				}}
+				ratePerGbHour={ratePerGbHour}
+				allowance={allowance}
+				unavailable={period.unavailable}
+				seats={allowance.seats}
+			/>
+		</Section>
 	);
 }

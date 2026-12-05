@@ -952,12 +952,6 @@ msgstr "{count, plural, one {načtena # stránka} few {načteny # stránky} many
 msgid "{count, plural, one {Import # worktree} other {Import # worktrees}}"
 msgstr "{count, plural, one {Importovat # worktree} few {Importovat # worktree} many {Importovat # worktree} other {Importovat # worktree}}"
 
-msgid "{count, plural, one {in # workspace in the last 30 days} other {in # workspaces in the last 30 days}}"
-msgstr "{count, plural, one {v # pracovním prostoru za posledních 30 dní} few {ve # pracovních prostorech za posledních 30 dní} many {v # pracovního prostoru za posledních 30 dní} other {v # pracovních prostorech za posledních 30 dní}}"
-
-msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
-msgstr "{count, plural, one {v # pracovním prostoru v tomto období} few {ve # pracovních prostorech v tomto období} many {v # pracovního prostoru v tomto období} other {v # pracovních prostorech v tomto období}}"
-
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {Sloučit # pull request?} few {Sloučit # pull requesty?} many {Sloučit # pull requestu?} other {Sloučit # pull requestů?}}"
 
@@ -987,6 +981,9 @@ msgstr "{count, plural, one {Použit # zdroj} few {Použity # zdroje} many {Pou�
 
 msgid "{count, plural, one {used # tool} other {used # tools}}"
 msgstr "{count, plural, one {použit # nástroj} few {použity # nástroje} many {použito # nástroje} other {použito # nástrojů}}"
+
+msgid "{count, plural, one {Used by you in # workspace} other {Used by you in # workspaces}}"
+msgstr "{count, plural, one {Vaše využití v # pracovním prostoru} few {Vaše využití ve # pracovních prostorech} many {Vaše využití v # pracovního prostoru} other {Vaše využití v # pracovních prostorech}}"
 
 msgid "{count} files are over {limit} and were not added"
 msgstr "Soubory nad {limit} nebyly přidány: {count}"
@@ -1293,9 +1290,6 @@ msgstr "{openCount} otevřených"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {V tomto pracovním prostoru se změnil i # soubor} few {V tomto pracovním prostoru se změnily i # soubory} many {V tomto pracovním prostoru se změnilo i # souboru} other {V tomto pracovním prostoru se změnilo i # souborů}}"
 
-msgid "{over} overage"
-msgstr "{over} nad limit"
-
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} může vaším jménem číst a měnit data ve vašem účtu {pluginLabel}, a to i v budoucích verzích této stránky. Co načte, může odeslat na jiné weby. Povolte jen stránky, kterým důvěřujete."
 
@@ -1520,9 +1514,6 @@ msgstr "{used} z {total}"
 
 msgid "{used} used"
 msgstr "Využito {used}"
-
-msgid "{used} used by you"
-msgstr "Vaše využití: {used}"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} a {others} se připojili a zase kanál opustili."
@@ -10649,9 +10640,6 @@ msgstr "V revizi"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "V desktopové aplikaci {appName} otevřete Nastavení → Vzdálený přístup a zapněte „Povolit vzdálený přístup k tomuto zařízení přes relay“."
 
-msgid "in the last 30 days"
-msgstr "za posledních 30 dní"
-
 msgid "In the merge queue"
 msgstr "Ve frontě slučování"
 
@@ -10660,9 +10648,6 @@ msgstr "Ve frontě slučování. GitHub ho sloučí, až přijde na řadu."
 
 msgid "In the Paradev desktop app, open <0>Settings → Appearance → Theme</0>."
 msgstr "V desktopové aplikaci Paradev otevřete <0>Nastavení → Vzhled → Motiv</0>."
-
-msgid "in this period"
-msgstr "v tomto období"
 
 msgid "In under a year, more than 145,000 developers across 180 countries have run {productName} and created over 1.85 million agent workspaces."
 msgstr "Za méně než rok spustilo {productName} více než 145 000 vývojářů ze 180 zemí a vytvořilo přes 1,85 milionu pracovních prostorů agentů."
@@ -14113,9 +14098,6 @@ msgstr "Předměty"
 msgid "of {0}"
 msgstr "z {0}"
 
-msgid "of {held}"
-msgstr "z {held}"
-
 msgid "of {total}"
 msgstr "z {total}"
 
@@ -15102,6 +15084,9 @@ msgstr "Výstup zkrácen"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Mimo tyto hodiny vás kanály neupozorňují."
+
+msgid "Overage"
+msgstr "Nad limit"
 
 msgid "Overflow Fade"
 msgstr "Overflow Fade"
@@ -22886,6 +22871,9 @@ msgstr "Použijte svůj plán ChatGPT."
 
 msgid "Used"
 msgstr "Využito"
+
+msgid "Used by you"
+msgstr "Vaše využití"
 
 msgid "Used in URLs and APIs."
 msgstr "Používá se v URL a API."

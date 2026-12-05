@@ -62,6 +62,15 @@ export function CloudUsagePage({
 				title={
 					isAdmin ? <Trans>Cloud usage</Trans> : <Trans>Your cloud usage</Trans>
 				}
+				actions={
+					isAdmin && (
+						<PageLink>
+							<Link to={{ view: "billing" }}>
+								<Trans>Billing</Trans>
+							</Link>
+						</PageLink>
+					)
+				}
 				period={
 					periods.data && (
 						<PeriodStepper
@@ -102,21 +111,12 @@ export function CloudUsagePage({
 							ratePerGbHour={periods.data.ratePerGbHour}
 							allowance={allowance}
 							unavailable={period?.unavailable ?? []}
-							isPeriod={period !== undefined}
 							seats={allowance?.seats ?? null}
-							billing={
-								<PageLink>
-									<Link to={{ view: "billing" }}>
-										<Trans>Billing</Trans>
-									</Link>
-								</PageLink>
-							}
 						/>
 					) : (
 						<MemberSummary
 							total={byDay.data.total}
 							workspaces={workspaceCount}
-							isPeriod={period !== undefined}
 						/>
 					)}
 					{hasUsage({ ...byDay.data.total, workspaces: workspaceCount }) && (

@@ -18,14 +18,14 @@ const total = {
 const html = (workspaces: number | null) =>
 	renderToStaticMarkup(
 		<I18nProvider i18n={i18n}>
-			<MemberSummary total={total} workspaces={workspaces} isPeriod />
+			<MemberSummary total={total} workspaces={workspaces} />
 		</I18nProvider>,
 	);
 
 describe("MemberSummary", () => {
 	it("counts the workspaces it is given, not the by-day total's, and leaves the count out until it is known", () => {
-		expect(html(2)).toContain("in 2 workspaces this period");
+		expect(html(2)).toContain("Used by you in 2 workspaces");
 		expect(html(null)).not.toContain("workspace");
-		expect(html(null)).toContain("used by you");
+		expect(html(null)).toContain("Used by you");
 	});
 });
