@@ -22,6 +22,8 @@ export type AcpHarness = {
 	clientApprovalModes?: boolean;
 	/** Forks a session up to a given message (JetBrains AIR fork point), so a rewind keeps the agent's own history. */
 	forkAtMessage?: boolean;
+	/** The agent's sandbox refuses a workspace path that has a symlink in it. */
+	realCwd?: boolean;
 	protocolVersion?: number;
 	/** Agent env the user's own environment can still override. */
 	envDefaults?: Record<string, string>;
@@ -64,6 +66,7 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		upgrade: "npm i -g @openai/codex@latest",
 		fullAccessModeId: "agent-full-access",
 		forkAtMessage: true,
+		realCwd: true,
 		note: "Conservative: the adapter drives `codex app-server`, and the release that introduced it is not pinned. The native codex adapter's MIN_CODEX_VERSION is 0.143.0, so this floor is probably lowerable once app-server is verified against an older build.",
 	},
 	"gemini-acp": {
