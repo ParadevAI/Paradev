@@ -685,11 +685,17 @@ test("a drive fork loses the identity a golden loses, at its drive path, and its
 describe("forkDetachedDrive", () => {
 	const deleted: string[] = [];
 	let forked = false;
+	let held = false;
+	beforeEach(() => {
+		forked = false;
+		held = false;
+		deleted.length = 0;
+	});
 	stub(Drive, {
 		get: async ({ name }: { name: string }) => ({
 			region: "sfo1",
 			currentSandboxName:
-				name === "drive-ws" && forked ? "woken-box" : undefined,
+				name === "drive-ws" && (forked || held) ? "woken-box" : undefined,
 			fork: async () => {
 				forked = true;
 			},
@@ -702,6 +708,22 @@ describe("forkDetachedDrive", () => {
 	test("a box that took the drive during the fork makes the fork void: it is deleted and nothing is returned", async () => {
 		expect(await forkDetachedDrive("drive-ws", () => "tpl-1")).toBeNull();
 		expect(deleted).toEqual(["tpl-1"]);
+	});
+
+	test("a box that took the drive before the fork makes the save void too, with nothing forked", async () => {
+		held = true;
+		let now = 0;
+		const clock = {
+			now: () => now,
+			sleep: async (ms: number) => {
+				now += ms;
+			},
+		};
+		expect(
+			await forkDetachedDrive("drive-ws", () => "tpl-2", clock),
+		).toBeNull();
+		expect(forked).toBe(false);
+		expect(deleted).toEqual([]);
 	});
 });
 

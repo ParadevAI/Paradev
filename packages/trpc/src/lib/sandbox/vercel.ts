@@ -1070,14 +1070,13 @@ export async function stopForDriveFork(
 	return stopped;
 }
 
-/** Null when a box took the drive while it was forked: a wake does not wait for a save. */
+/** Null when a box took the drive before or during the fork: a wake does not wait for a save. */
 export async function forkDetachedDrive(
 	workspaceDrive: string,
 	forkName: (region: string) => string,
+	clock: WakeClock = systemClock,
 ): Promise<{ templateDrive: string; region: string } | null> {
-	if (!(await waitForDriveDetached(workspaceDrive))) {
-		throw new Error(`${workspaceDrive} is still attached`);
-	}
+	if (!(await waitForDriveDetached(workspaceDrive, clock))) return null;
 	const drive = await Drive.get({ ...credentials(), name: workspaceDrive });
 	const templateDrive = forkName(drive.region);
 	await drive.fork({ name: templateDrive });
