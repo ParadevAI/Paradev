@@ -646,12 +646,16 @@ export const environmentRouter = {
 				: await assertEnvironmentCapacity(workspace.organizationId);
 			const restart = async (stopped: { sessionId: string | null } | null) => {
 				if (!stopped) return;
-				const [current] = await db
-					.select({ providerSandboxId: cloudWorkspaces.providerSandboxId })
-					.from(cloudWorkspaces)
-					.where(eq(cloudWorkspaces.id, workspace.id));
-				if (current?.providerSandboxId !== workspace.providerSandboxId) return;
-				await wakeAfterStop(workspace, stopped).catch((error) => {
+				const wakeUnlessMoved = async () => {
+					const [current] = await db
+						.select({ providerSandboxId: cloudWorkspaces.providerSandboxId })
+						.from(cloudWorkspaces)
+						.where(eq(cloudWorkspaces.id, workspace.id));
+					if (current?.providerSandboxId !== workspace.providerSandboxId)
+						return;
+					await wakeAfterStop(workspace, stopped);
+				};
+				await wakeUnlessMoved().catch((error) => {
 					console.error(
 						`[environment/promote] could not restart ${workspace.id} after its snapshot`,
 						error,

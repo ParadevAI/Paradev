@@ -262,6 +262,9 @@ describe("environment.promote of a running workspace", () => {
 	const pruned: string[] = [];
 	let selected: unknown[][] = [];
 	let wokenDuringSave = false;
+	beforeEach(() => {
+		wokenDuringSave = false;
+	});
 	const query = (rows: unknown[]) => {
 		type Query = Promise<unknown[]> & {
 			from: () => Query;
@@ -455,7 +458,6 @@ describe("environment.promote of a running workspace", () => {
 				name: "Saved",
 			}),
 		).rejects.toMatchObject({ code: "CONFLICT" });
-		wokenDuringSave = false;
 		expect(order).toEqual(["stop", "fork"]);
 		expect(restarted).toEqual([]);
 		expect(inserted).toEqual([]);

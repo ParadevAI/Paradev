@@ -686,6 +686,11 @@ describe("forkDetachedDrive", () => {
 	const deleted: string[] = [];
 	let forked = false;
 	let held = false;
+	beforeEach(() => {
+		forked = false;
+		held = false;
+		deleted.length = 0;
+	});
 	stub(Drive, {
 		get: async ({ name }: { name: string }) => ({
 			region: "sfo1",
@@ -706,9 +711,7 @@ describe("forkDetachedDrive", () => {
 	});
 
 	test("a box that took the drive before the fork makes the save void too, with nothing forked", async () => {
-		forked = false;
 		held = true;
-		deleted.length = 0;
 		let now = 0;
 		const clock = {
 			now: () => now,
