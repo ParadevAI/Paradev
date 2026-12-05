@@ -19055,6 +19055,10 @@ msgstr "Bentuk"
 msgid "Share"
 msgstr "Bagikan"
 
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Porsi"
+
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Bagikan desain dan laporan. Biarkan agen Anda menangani masukan."
 
@@ -22149,6 +22153,9 @@ msgstr "Perjalanan & Tempat"
 
 msgid "Tree view"
 msgstr "Tampilan pohon"
+
+msgid "Trend"
+msgstr "Tren"
 
 msgid "Triage issues and failing CI"
 msgstr "Triase issue dan CI yang gagal"

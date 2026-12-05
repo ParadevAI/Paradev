@@ -19055,6 +19055,10 @@ msgstr "形"
 msgid "Share"
 msgstr "共有"
 
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "割合"
+
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "デザインやレポートを共有しましょう。フィードバックへの対応はエージェントに任せられます。"
 
@@ -22149,6 +22153,9 @@ msgstr "旅行と場所"
 
 msgid "Tree view"
 msgstr "ツリー表示"
+
+msgid "Trend"
+msgstr "推移"
 
 msgid "Triage issues and failing CI"
 msgstr "Issueと失敗したCIの仕分け"

@@ -19055,6 +19055,10 @@ msgstr "Şekil"
 msgid "Share"
 msgstr "Paylaş"
 
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Pay"
+
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Tasarımları ve raporları paylaşın. Geri bildirimleri ajanınız ele alsın."
 
@@ -22149,6 +22153,9 @@ msgstr "Seyahat ve Yerler"
 
 msgid "Tree view"
 msgstr "Ağaç görünümü"
+
+msgid "Trend"
+msgstr "Eğilim"
 
 msgid "Triage issues and failing CI"
 msgstr "Issue'ları ve başarısız CI'ı ayıklayın"

@@ -19055,6 +19055,10 @@ msgstr "Vorm"
 msgid "Share"
 msgstr "Delen"
 
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Aandeel"
+
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Deel ontwerpen en rapporten. Laat je agent de feedback verwerken."
 
@@ -22149,6 +22153,9 @@ msgstr "Reizen en plaatsen"
 
 msgid "Tree view"
 msgstr "Boomweergave"
+
+msgid "Trend"
+msgstr "Verloop"
 
 msgid "Triage issues and failing CI"
 msgstr "Triageer issues en falende CI"

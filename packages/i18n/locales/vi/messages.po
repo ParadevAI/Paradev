@@ -19055,6 +19055,10 @@ msgstr "Hình dạng"
 msgid "Share"
 msgstr "Chia sẻ"
 
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Tỷ lệ"
+
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Chia sẻ thiết kế và báo cáo. Hãy để agent của bạn xử lý phản hồi."
 
@@ -22149,6 +22153,9 @@ msgstr "Du lịch & Địa điểm"
 
 msgid "Tree view"
 msgstr "Xem dạng cây"
+
+msgid "Trend"
+msgstr "Xu hướng"
 
 msgid "Triage issues and failing CI"
 msgstr "Phân loại issue và CI bị lỗi"

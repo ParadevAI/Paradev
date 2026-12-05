@@ -64,26 +64,28 @@ export function WorkspacesTable({
 
 	return (
 		<div className="@container">
-			<Table>
+			<Table className="table-fixed">
 				<TableHeader>
 					<TableRow className="hover:bg-transparent">
 						<TableHead>{head("name", <Trans>Workspace</Trans>)}</TableHead>
 						{isAdmin && (
-							<TableHead className={WIDE}>
+							<TableHead className={cn(WIDE, "w-48")}>
 								<Trans>Owner</Trans>
 							</TableHead>
 						)}
-						<TableHead>{head("status", <Trans>Status</Trans>)}</TableHead>
-						<TableHead className={MEDIUM}>
+						<TableHead className="w-24 @xl:w-28">
+							{head("status", <Trans>Status</Trans>)}
+						</TableHead>
+						<TableHead className={cn(MEDIUM, "w-24")}>
 							<Trans>Size</Trans>
 						</TableHead>
-						<TableHead className={cn(WIDE, "text-right")}>
+						<TableHead className={cn(WIDE, "w-28 text-right")}>
 							{head("hours", <Trans>Billed hours</Trans>)}
 						</TableHead>
-						<TableHead className={cn("text-right", NARROW)}>
+						<TableHead className={cn(NARROW, "w-28 text-right")}>
 							{head("gbHours", <Trans>GB-hours</Trans>, false)}
 						</TableHead>
-						<TableHead className={"text-right"}>
+						<TableHead className="w-20 text-right @xl:w-28">
 							{head("gbHours", <Trans>Usage</Trans>)}
 						</TableHead>
 					</TableRow>
@@ -107,7 +109,7 @@ export function WorkspacesTable({
 							workspace && i18n._(MACHINE_SIZE_NAMES[workspace.size]);
 						return (
 							<TableRow key={row.key ?? ""} className="relative">
-								<TableCell className="w-full min-w-28 max-w-0 py-2.5 whitespace-normal @xl:min-w-40">
+								<TableCell className="whitespace-normal">
 									{workspace ? (
 										<Link
 											to={{
@@ -115,7 +117,7 @@ export function WorkspacesTable({
 												workspaceId: workspace.id,
 												period,
 											}}
-											className="font-semibold break-words after:absolute after:inset-0"
+											className="font-medium break-words after:absolute after:inset-0"
 										>
 											{workspace.name}
 										</Link>
@@ -136,9 +138,7 @@ export function WorkspacesTable({
 									</div>
 								</TableCell>
 								{isAdmin && (
-									<TableCell
-										className={cn(WIDE, "min-w-40 max-w-56 whitespace-normal")}
-									>
+									<TableCell className={WIDE}>
 										{owner && <Person name={owner} image={ownerImage} />}
 									</TableCell>
 								)}

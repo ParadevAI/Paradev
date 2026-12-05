@@ -19055,6 +19055,10 @@ msgstr "Tvar"
 msgid "Share"
 msgstr "Sdílet"
 
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Podíl"
+
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Sdílejte návrhy a zprávy. Zpětnou vazbu nechte na svém agentovi."
 
@@ -22149,6 +22153,9 @@ msgstr "Cestování a místa"
 
 msgid "Tree view"
 msgstr "Stromové zobrazení"
+
+msgid "Trend"
+msgstr "Trend"
 
 msgid "Triage issues and failing CI"
 msgstr "Třídění issues a padající CI"

@@ -19055,6 +19055,10 @@ msgstr "모양"
 msgid "Share"
 msgstr "공유"
 
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "비율"
+
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "디자인과 보고서를 공유하세요. 피드백 처리는 에이전트에게 맡기세요."
 
@@ -22149,6 +22153,9 @@ msgstr "여행 및 장소"
 
 msgid "Tree view"
 msgstr "트리 보기"
+
+msgid "Trend"
+msgstr "추이"
 
 msgid "Triage issues and failing CI"
 msgstr "이슈와 실패한 CI 분류"

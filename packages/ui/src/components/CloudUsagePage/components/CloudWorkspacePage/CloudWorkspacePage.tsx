@@ -191,9 +191,7 @@ export function CloudWorkspacePage({
 			<dl className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
 				{tiles.map((tile) => (
 					<div key={tile.key} className="space-y-1">
-						<dt className="text-xs tracking-wide text-muted-foreground uppercase">
-							{tile.label}
-						</dt>
+						<dt className="text-sm text-muted-foreground">{tile.label}</dt>
 						<dd className="text-2xl font-semibold tabular-nums">
 							{tile.value}
 						</dd>

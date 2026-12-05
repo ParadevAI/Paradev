@@ -19055,6 +19055,10 @@ msgstr "Forma"
 msgid "Share"
 msgstr "Condividi"
 
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Quota"
+
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Condividi design e report. Lascia che il tuo agente gestisca il feedback."
 
@@ -22149,6 +22153,9 @@ msgstr "Viaggi e luoghi"
 
 msgid "Tree view"
 msgstr "Vista ad albero"
+
+msgid "Trend"
+msgstr "Andamento"
 
 msgid "Triage issues and failing CI"
 msgstr "Smista issue e CI in errore"

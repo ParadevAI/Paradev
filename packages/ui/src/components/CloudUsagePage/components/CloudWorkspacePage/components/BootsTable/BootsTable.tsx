@@ -55,25 +55,25 @@ export function BootsTable({ pages }: BootsTableProps) {
 	}
 	return (
 		<div className="space-y-3">
-			<Table>
+			<Table className="table-fixed">
 				<TableHeader>
 					<TableRow className="hover:bg-transparent">
 						<TableHead>
 							<Trans>Started</Trans>
 						</TableHead>
-						<TableHead className={MEDIUM}>
+						<TableHead className={cn(MEDIUM, "w-28 text-right")}>
 							<Trans>Run time</Trans>
 						</TableHead>
-						<TableHead className={MEDIUM}>
+						<TableHead className={cn(MEDIUM, "w-24")}>
 							<Trans>Size</Trans>
 						</TableHead>
-						<TableHead>
+						<TableHead className="w-24 @xl:w-28">
 							<Trans>Ended</Trans>
 						</TableHead>
-						<TableHead className={cn("text-right", NARROW)}>
+						<TableHead className={cn(NARROW, "w-28 text-right")}>
 							<Trans>GB-hours</Trans>
 						</TableHead>
-						<TableHead className="text-right">
+						<TableHead className="w-20 text-right @xl:w-28">
 							<Trans>Usage</Trans>
 						</TableHead>
 					</TableRow>
@@ -95,7 +95,7 @@ export function BootsTable({ pages }: BootsTableProps) {
 						const length = end === "running" ? "—" : duration(boot.minutes);
 						return (
 							<TableRow key={boot.id}>
-								<TableCell className="py-2.5 whitespace-normal">
+								<TableCell className="whitespace-normal tabular-nums">
 									{formatDateTime(boot.startedAt, {
 										month: "short",
 										day: "numeric",
@@ -106,7 +106,7 @@ export function BootsTable({ pages }: BootsTableProps) {
 										{length}
 									</div>
 								</TableCell>
-								<TableCell className={cn(MEDIUM, "tabular-nums")}>
+								<TableCell className={cn(MEDIUM, "text-right tabular-nums")}>
 									{length}
 								</TableCell>
 								<TableCell className={MEDIUM}>
