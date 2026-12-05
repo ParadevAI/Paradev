@@ -1,5 +1,4 @@
 import * as Sentry from "@sentry/node";
-import { isStorageFull } from "@superset/shared/storage-full";
 import { isI18nErrorCause } from "@superset/trpc/i18n-error";
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
@@ -142,10 +141,22 @@ const permissionDeniedMiddleware = t.middleware(async ({ next }) => {
 	return result;
 });
 
+const STORAGE_FULL_CODES = new Set(["ENOSPC", "SQLITE_FULL"]);
+
+function isStorageFull(error: unknown): boolean {
+	if (!error || typeof error !== "object") return false;
+	const { code, syscall } = error as { code?: unknown; syscall?: unknown };
+	// Linux reports the inotify watch limit as ENOSPC on the "watch" syscall.
+	if (syscall === "watch") return false;
+	return typeof code === "string" && STORAGE_FULL_CODES.has(code);
+}
+
+// A sandbox's disk is ours to size, so a full one there stays a reported 500.
 const storageFullMiddleware = t.middleware(async ({ next }) => {
 	const result = await next();
 	if (
 		!result.ok &&
+		process.env.SUPERSET_HOST_RUN_MODE !== "sandbox" &&
 		result.error.code === "INTERNAL_SERVER_ERROR" &&
 		isStorageFull(result.error.cause)
 	) {

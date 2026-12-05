@@ -623,10 +623,6 @@
 		"./automation-group": {
 			"types": "./src/automation-group.ts",
 			"default": "./src/automation-group.ts"
-		},
-		"./storage-full": {
-			"types": "./src/storage-full.ts",
-			"default": "./src/storage-full.ts"
 		}
 	},
 	"scripts": {
