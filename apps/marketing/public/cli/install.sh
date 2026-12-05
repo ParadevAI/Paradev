@@ -144,7 +144,11 @@ main() {
     for arg in "$@"; do
         case "$arg" in
             --fallback-latest) fallback_latest=true ;;
-            --no-next-steps) no_next_steps=true ;;
+            --no-next-steps)
+                no_next_steps=true
+                # Released hosts add clients pass only this option.
+                fallback_latest=true
+                ;;
         esac
     done
 
