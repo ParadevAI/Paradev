@@ -1178,6 +1178,57 @@
 				}
 			]
 		},
+		"environments config": {
+			"runnable": false,
+			"options": [],
+			"args": []
+		},
+		"environments config get": {
+			"runnable": true,
+			"options": [],
+			"args": [
+				{
+					"name": "environment",
+					"required": true
+				},
+				{
+					"name": "key",
+					"required": false
+				}
+			]
+		},
+		"environments config set": {
+			"runnable": true,
+			"options": [],
+			"args": [
+				{
+					"name": "environment",
+					"required": true
+				},
+				{
+					"name": "key",
+					"required": true
+				},
+				{
+					"name": "value",
+					"required": true
+				}
+			]
+		},
+		"environments config unset": {
+			"runnable": true,
+			"options": [],
+			"args": [
+				{
+					"name": "environment",
+					"required": true
+				},
+				{
+					"name": "key",
+					"required": true
+				}
+			]
+		},
 		"environments create": {
 			"runnable": true,
 			"options": [
