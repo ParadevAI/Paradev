@@ -1,3 +1,4 @@
+import { MAX_PROMPT_CHARS } from "@superset/agent-harness/session";
 import { db, dbWs } from "@superset/db/client";
 import {
 	type AgentTaskRole,
@@ -172,6 +173,14 @@ const environmentRequired = () =>
 			"Choose an environment for this task: call list_environments and pass its id",
 		i18nKey: "serverError.agent.taskEnvironmentRequired",
 	});
+
+const CUT_NOTE = "\n\n[Cut here: the rest does not fit in one prompt.]";
+
+/** Cuts the end of a prompt that the session would refuse as too long. */
+export function fitPrompt(text: string): string {
+	if (text.length <= MAX_PROMPT_CHARS) return text;
+	return text.slice(0, MAX_PROMPT_CHARS - CUT_NOTE.length) + CUT_NOTE;
+}
 
 /** What a task session reads first: the task, and for a reviewer, the work to review. */
 async function brief(session: SelectAgentSession): Promise<string> {
@@ -381,7 +390,7 @@ async function launchTask(session: SelectAgentSession) {
 			start === 0
 				? `task-start:${session.id}`
 				: `task-start:${session.id}:${start + 1}`,
-		text: (await brief(session)) || "Start the task.",
+		text: fitPrompt((await brief(session)) || "Start the task."),
 		reason: "task_start",
 	});
 }
