@@ -79,10 +79,11 @@ export function hostSentryOptions(
 			isTelemetryEnabled({ env }) ? throttleRepeats(event) : null,
 		transport: gateSentryTransport(
 			sazabiDsn
-				? makeMultiplexedTransport(Sentry.makeNodeTransport, () => [
+				? // @sentry/core is the workspace's 10.75.2; @sentry/node 10.68 types its own copy.
+					(makeMultiplexedTransport(Sentry.makeNodeTransport as never, () => [
 						dsn,
 						sazabiDsn,
-					])
+					]) as unknown as typeof Sentry.makeNodeTransport)
 				: Sentry.makeNodeTransport,
 			() => isTelemetryEnabled({ env }),
 		),
