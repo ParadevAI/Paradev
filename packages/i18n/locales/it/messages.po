@@ -21306,6 +21306,9 @@ msgstr "Il workspace non è ancora pronto. Riprova."
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Il workspace potrebbe essere stato creato comunque. Questa schermata lo apre se compare."
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "Il workspace si è avviato durante il salvataggio. Riprova."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Il workspace a cui è fissata questa automazione non esiste più sul suo host. Fissa un altro workspace nelle impostazioni dell'automazione."
 
@@ -21813,9 +21816,6 @@ msgstr "Questo toglierà dallo stage e annullerà tutte le modifiche in stage. I
 
 msgid "This workspace"
 msgstr "Questo workspace"
-
-msgid "This workspace cannot become an environment yet"
-msgstr "Questo workspace non può ancora diventare un ambiente"
 
 msgid "This workspace has no project to branch from"
 msgstr "Questo workspace non ha un progetto da cui diramare"

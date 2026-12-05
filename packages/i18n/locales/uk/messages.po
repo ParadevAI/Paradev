@@ -21300,6 +21300,9 @@ msgstr "Робочий простір ще не готовий. Спробуйт
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Можливо, робочий простір усе ж створено. Цей екран відкриє його, щойно він з'явиться."
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "Робочий простір запустився під час збереження. Спробуйте ще раз."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Робочого простору, до якого закріплено цю автоматизацію, більше немає на його хості. Закріпіть інший у налаштуваннях автоматизації."
 
@@ -21807,9 +21810,6 @@ msgstr "Це зніме з індексу та відкотить усі про�
 
 msgid "This workspace"
 msgstr "Цей робочий простір"
-
-msgid "This workspace cannot become an environment yet"
-msgstr "Цей робочий простір поки не можна зробити середовищем"
 
 msgid "This workspace has no project to branch from"
 msgstr "У цього робочого простору немає проєкту, від якого можна створити гілку"

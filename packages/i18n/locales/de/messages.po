@@ -21306,6 +21306,9 @@ msgstr "Der Arbeitsbereich ist noch nicht bereit. Versuche es erneut."
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Der Arbeitsbereich wurde möglicherweise trotzdem erstellt. Dieser Bildschirm öffnet ihn, sobald er erscheint."
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "Der Arbeitsbereich wurde während des Speicherns gestartet. Versuche es erneut."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Der Workspace, an den diese Automatisierung angeheftet ist, existiert auf ihrem Host nicht mehr. Hefte in den Einstellungen der Automatisierung einen anderen an."
 
@@ -21813,9 +21816,6 @@ msgstr "Damit werden alle gestageden Änderungen aus dem Index genommen und zur�
 
 msgid "This workspace"
 msgstr "Dieser Arbeitsbereich"
-
-msgid "This workspace cannot become an environment yet"
-msgstr "Dieser Workspace kann noch keine Umgebung werden"
 
 msgid "This workspace has no project to branch from"
 msgstr "Dieser Workspace hat kein Projekt, von dem aus verzweigt werden kann"

@@ -19,6 +19,7 @@ import { FEATURE_FLAGS, SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
 	SANDBOX_CONTRACT_VERSION,
 	SANDBOX_PATHS,
+	SANDBOX_TEMPLATE_DRIVE_PATTERN,
 	type SandboxIdentity,
 	type SandboxRepository,
 } from "@superset/shared/sandbox/contract";
@@ -95,13 +96,14 @@ export async function buildSandboxClaim(args: {
 	]);
 	if (!environment) throw new Error("Environment not found");
 	const workspaceDrive = args.row.workspaceDrive;
-	const source = workspaceDrive
-		? {
-				sourceKind: "image" as const,
-				sourceRef: SANDBOX_IMAGE_NAME,
-				bundleSha: await currentBundleSha(),
-			}
-		: environment;
+	const source =
+		workspaceDrive || SANDBOX_TEMPLATE_DRIVE_PATTERN.test(environment.sourceRef)
+			? {
+					sourceKind: "image" as const,
+					sourceRef: SANDBOX_IMAGE_NAME,
+					bundleSha: await currentBundleSha(),
+				}
+			: environment;
 	const checkouts = await workspaceRepositories({
 		cloudWorkspaceId: args.row.id,
 		primaryRepositoryId: environment.primaryRepositoryId,

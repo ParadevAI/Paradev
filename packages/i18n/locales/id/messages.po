@@ -21306,6 +21306,9 @@ msgstr "Workspace belum siap. Coba lagi."
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Workspace mungkin tetap dibuat. Layar ini akan membukanya jika muncul."
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "Workspace dimulai saat sedang disimpan. Coba lagi."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Ruang kerja yang disematkan untuk otomatisasi ini sudah tidak ada di host-nya. Sematkan ruang kerja lain di pengaturan otomatisasi."
 
@@ -21813,9 +21816,6 @@ msgstr "Ini akan meng-unstage dan mengembalikan semua perubahan yang di-stage. F
 
 msgid "This workspace"
 msgstr "Workspace ini"
-
-msgid "This workspace cannot become an environment yet"
-msgstr "Workspace ini belum bisa dijadikan environment"
 
 msgid "This workspace has no project to branch from"
 msgstr "Ruang kerja ini tidak memiliki proyek untuk dicabangkan"

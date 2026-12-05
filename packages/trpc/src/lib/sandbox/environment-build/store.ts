@@ -5,7 +5,7 @@ import {
 	environments,
 	type SelectEnvironmentBuild,
 } from "@superset/db/schema";
-import { and, desc, eq, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, ne, or } from "drizzle-orm";
 
 type EnvironmentRow = typeof environments.$inferSelect;
 type Transaction = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
@@ -63,7 +63,10 @@ export async function recordReplacedGolden(
 		.where(
 			and(
 				eq(environmentBuilds.environmentId, args.environmentId),
-				eq(environmentBuilds.goldenRef, replaced.sourceRef),
+				or(
+					eq(environmentBuilds.goldenRef, replaced.sourceRef),
+					eq(environmentBuilds.templateDrive, replaced.sourceRef),
+				),
 			),
 		)
 		.limit(1);
@@ -257,11 +260,17 @@ export async function finishedBuilds(
 		.limit(limit);
 }
 
-/** Goldens of succeeded builds not deleted yet, newest first. */
-export async function undeletedGoldens(
-	environmentId: string,
-): Promise<
-	Array<{ id: string; goldenRef: string; templateDrive: string | null }>
+/**
+ * Goldens of succeeded builds not deleted yet, newest first. A build saved
+ * from a drive has only a template drive, which is then its `goldenRef`.
+ */
+export async function undeletedGoldens(environmentId: string): Promise<
+	Array<{
+		id: string;
+		goldenRef: string;
+		templateDrive: string | null;
+		templateOnly: boolean;
+	}>
 > {
 	const rows = await db
 		.select({
@@ -274,14 +283,23 @@ export async function undeletedGoldens(
 			and(
 				eq(environmentBuilds.environmentId, environmentId),
 				eq(environmentBuilds.status, "succeeded"),
-				isNotNull(environmentBuilds.goldenRef),
-				isNull(environmentBuilds.goldenDeletedAt),
+				or(
+					and(
+						isNotNull(environmentBuilds.goldenRef),
+						isNull(environmentBuilds.goldenDeletedAt),
+					),
+					and(
+						isNull(environmentBuilds.goldenRef),
+						isNull(environmentBuilds.templateDeletedAt),
+					),
+				),
 			),
 		)
 		.orderBy(desc(environmentBuilds.startedAt));
-	return rows.flatMap(({ goldenRef, ...row }) =>
-		goldenRef ? [{ ...row, goldenRef }] : [],
-	);
+	return rows.flatMap(({ goldenRef, ...row }) => {
+		const ref = goldenRef ?? row.templateDrive;
+		return ref ? [{ ...row, goldenRef: ref, templateOnly: !goldenRef }] : [];
+	});
 }
 
 export async function currentTemplate(

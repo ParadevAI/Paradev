@@ -21306,6 +21306,9 @@ msgstr "Çalışma alanı henüz hazır değil. Yeniden deneyin."
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Çalışma alanı yine de oluşturulmuş olabilir. Göründüğünde bu ekran onu açar."
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "Çalışma alanı kaydedilirken başlatıldı. Tekrar deneyin."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Bu otomasyonun sabitlendiği çalışma alanı artık ana makinesinde yok. Otomasyonun ayarlarından başka bir tanesini sabitleyin."
 
@@ -21813,9 +21816,6 @@ msgstr "Bu işlem, hazırlanmış tüm değişiklikleri hazırlıktan çıkarır
 
 msgid "This workspace"
 msgstr "Bu çalışma alanı"
-
-msgid "This workspace cannot become an environment yet"
-msgstr "Bu çalışma alanı henüz bir ortama dönüştürülemez"
 
 msgid "This workspace has no project to branch from"
 msgstr "Bu çalışma alanının çatallanacak bir projesi yok"

@@ -21306,6 +21306,9 @@ msgstr "De werkruimte is nog niet klaar. Probeer het opnieuw."
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "De werkruimte is mogelijk toch aangemaakt. Dit scherm opent hem zodra hij verschijnt."
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "De werkruimte is gestart terwijl hij werd opgeslagen. Probeer het opnieuw."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "De workspace waaraan deze automatisering is vastgezet, bestaat niet meer op de host. Zet een andere vast in de instellingen van de automatisering."
 
@@ -21813,9 +21816,6 @@ msgstr "Hiermee worden alle gestagede wijzigingen ge-unstaged en teruggedraaid. 
 
 msgid "This workspace"
 msgstr "Deze werkruimte"
-
-msgid "This workspace cannot become an environment yet"
-msgstr "Deze werkruimte kan nog geen omgeving worden"
 
 msgid "This workspace has no project to branch from"
 msgstr "Deze workspace heeft geen project om vanaf af te splitsen"

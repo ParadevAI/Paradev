@@ -21306,6 +21306,9 @@ msgstr "ワークスペースの準備がまだできていません。もう一
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "ワークスペースは作成されている可能性があります。表示された場合、この画面で開きます。"
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "保存中にワークスペースが起動しました。もう一度お試しください。"
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "このオートメーションがピン留めされているワークスペースは、ホスト上に存在しなくなりました。オートメーションの設定で別のワークスペースをピン留めしてください。"
 
@@ -21813,9 +21816,6 @@ msgstr "ステージ済みの変更をすべてステージ解除して元に戻
 
 msgid "This workspace"
 msgstr "このワークスペース"
-
-msgid "This workspace cannot become an environment yet"
-msgstr "このワークスペースはまだ環境にできません"
 
 msgid "This workspace has no project to branch from"
 msgstr "このワークスペースには分岐元のプロジェクトがありません"

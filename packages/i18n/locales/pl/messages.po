@@ -21306,6 +21306,9 @@ msgstr "Obszar roboczy nie jest jeszcze gotowy. Spróbuj ponownie."
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Obszar roboczy mógł mimo to zostać utworzony. Ten ekran otworzy go, gdy się pojawi."
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "Obszar roboczy uruchomił się podczas zapisywania. Spróbuj ponownie."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Obszar roboczy przypięty do tej automatyzacji nie istnieje już na hoście tego obszaru roboczego. Przypnij inny w ustawieniach automatyzacji."
 
@@ -21813,9 +21816,6 @@ msgstr "Usunie to z indeksu i cofnie wszystkie zaindeksowane zmiany. Zaindeksowa
 
 msgid "This workspace"
 msgstr "Ten obszar roboczy"
-
-msgid "This workspace cannot become an environment yet"
-msgstr "Ten obszar roboczy nie może jeszcze stać się środowiskiem"
 
 msgid "This workspace has no project to branch from"
 msgstr "Ten obszar roboczy nie ma projektu, z którego można się rozgałęzić"

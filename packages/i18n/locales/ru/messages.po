@@ -21306,6 +21306,9 @@ msgstr "Рабочая область ещё не готова. Повторит
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Рабочая область всё же могла быть создана. Этот экран откроет её, когда она появится."
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "Рабочая область запустилась во время сохранения. Попробуйте ещё раз."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Рабочее пространство, к которому закреплена эта автоматизация, больше не существует на её хосте. Закрепите другое в настройках автоматизации."
 
@@ -21813,9 +21816,6 @@ msgstr "Это снимет индексацию и откатит все про
 
 msgid "This workspace"
 msgstr "Эта рабочая область"
-
-msgid "This workspace cannot become an environment yet"
-msgstr "Эту рабочую область пока нельзя сделать окружением"
 
 msgid "This workspace has no project to branch from"
 msgstr "В этом рабочем пространстве нет проекта для ответвления"
