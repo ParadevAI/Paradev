@@ -5,9 +5,10 @@ export const IN_OVERLAY = `sudo --preserve-env ${SANDBOX_PATHS.overlayRootComman
 
 export const TEMPLATE_LAYOUT_SCRIPT = `set -euo pipefail
 . ${SANDBOX_PATHS.contract}
-install -d -o "$SUPERSET_USER" -g "$SUPERSET_USER" "$SUPERSET_DRIVE_WORKSPACE_DIR" "$SUPERSET_DRIVE_HOME_DIR"
+install -d -o "$SUPERSET_USER" -g "$SUPERSET_USER" "$SUPERSET_DRIVE_HOME_DIR"
 install -d "$SUPERSET_DRIVE_STATE_DIR" "$SUPERSET_DRIVE_DOCKER_DIR"
-mountpoint -q "$SUPERSET_USER_HOME" || cp -a "$SUPERSET_USER_HOME"/. "$SUPERSET_DRIVE_HOME_DIR"/
+[ -d "$SUPERSET_DRIVE_WORKSPACE_DIR" ] || cp -a "$SUPERSET_USER_HOME"/. "$SUPERSET_DRIVE_HOME_DIR"/
+install -d -o "$SUPERSET_USER" -g "$SUPERSET_USER" "$SUPERSET_DRIVE_WORKSPACE_DIR"
 while read -r src dst; do
 	mkdir -p "$dst"
 	mountpoint -q "$dst" || mount --bind "$src" "$dst"

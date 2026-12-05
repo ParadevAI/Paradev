@@ -41,6 +41,7 @@ import { BUILD_LIMIT_MS } from "./limits";
 import { checkoutScript } from "./policy";
 import { pruneGoldens } from "./prune";
 import {
+	currentTemplate,
 	failBuild,
 	loadBuild,
 	markBuildFresh,
@@ -140,6 +141,10 @@ export async function createTemplateBox(
 			buildId: build.id,
 			sessionTimeoutMs: BUILD_LIMIT_MS,
 			templateDrive,
+			templateFrom:
+				build.kind === "incremental"
+					? await currentTemplate(environment.id)
+					: null,
 		}),
 		BOX_READY_MS,
 		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,
