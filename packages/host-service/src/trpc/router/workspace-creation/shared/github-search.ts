@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import type { GitCredentialProvider } from "../../../../runtime/git/types";
 import { isGitHubUnreachableError } from "../../../../runtime/pull-requests/utils/github-availability";
 import {
+	isGithubAccessRefusedError,
 	isGithubAuthError,
 	isGithubRateLimitError,
 	parseRateLimitReset,
@@ -199,6 +200,13 @@ export function githubRequestError(
 		return new TRPCError({
 			code: "UNAUTHORIZED",
 			message: credentials.credentialRemedy("github.com", "rejected"),
+			cause: error,
+		});
+	}
+	if (isGithubAccessRefusedError(error)) {
+		return new TRPCError({
+			code: "FORBIDDEN",
+			message: error instanceof Error ? error.message : String(error),
 			cause: error,
 		});
 	}
