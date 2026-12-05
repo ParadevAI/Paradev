@@ -20,6 +20,7 @@ import {
 	isRealtimeNudgeKind,
 	isRealtimeUpdate,
 } from "@superset/shared/realtime";
+import { sazabiWorkerTransport } from "@superset/shared/sazabi-worker-transport";
 import {
 	signPageConnectTicket,
 	verifyAgentSessionTicket,
@@ -696,6 +697,7 @@ function isPeerGone(message: string): boolean {
 
 const sentryOptions = (env: RealtimeEnv): Sentry.CloudflareOptions => ({
 	dsn: env.SENTRY_DSN,
+	transport: sazabiWorkerTransport(env.SENTRY_DSN, env.SAZABI_SENTRY_DSN),
 	sendDefaultPii: false,
 	integrations: (defaults) =>
 		defaults.filter((integration) => integration.name !== "Console"),

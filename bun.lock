@@ -1246,6 +1246,8 @@
       "dependencies": {
         "@date-fns/tz": "1.4.1",
         "@lingui/core": "6.12.0",
+        "@sentry/cloudflare": "10.68.0",
+        "@sentry/core": "10.75.2",
         "@superset/i18n": "workspace:*",
         "culori": "4.0.2",
         "drizzle-orm": "0.45.2",

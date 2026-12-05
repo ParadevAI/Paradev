@@ -3,6 +3,7 @@ import { withOwnDomainTwins } from "@superset/shared/own-domains";
 import { PAGE_COMMENTS_RUNTIME_SOURCE } from "@superset/shared/page-comments-runtime";
 import { PAGE_STORAGE_RUNTIME_SOURCE } from "@superset/shared/page-storage-runtime";
 import { PAGE_TOOLS_RUNTIME_SOURCE } from "@superset/shared/page-tools-runtime";
+import { sazabiWorkerTransport } from "@superset/shared/sazabi-worker-transport";
 import {
 	contentRevision,
 	documentEtag,
@@ -594,6 +595,7 @@ app.notFound(() => notFound());
 // Exceptions only; no-op until SENTRY_DSN is set.
 const sentryOptions = (env: UsercontentEnv): Sentry.CloudflareOptions => ({
 	dsn: env.SENTRY_DSN,
+	transport: sazabiWorkerTransport(env.SENTRY_DSN, env.SAZABI_SENTRY_DSN),
 	sendDefaultPii: false,
 	integrations: (defaults) =>
 		defaults.filter((integration) => integration.name !== "Console"),

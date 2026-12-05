@@ -4,6 +4,7 @@ import {
 	parseHostRoutingKey,
 } from "@superset/shared/host-routing";
 import { SANDBOX_API_CREDENTIAL_HEADER } from "@superset/shared/sandbox/gate";
+import { sazabiWorkerTransport } from "@superset/shared/sazabi-worker-transport";
 import { RELAY_CLOSE } from "@superset/shared/tunnel-protocol";
 import { type AuthContext, verifyJWT } from "@superset/shared/verify-jwt";
 import type { Context, MiddlewareHandler } from "hono";
@@ -459,6 +460,7 @@ function isPeerGone(message: string): boolean {
 // sampling decision, which stored 165k /presence spans a day from api traces.
 const sentryOptions = (env: RelayEnv): Sentry.CloudflareOptions => ({
 	dsn: env.SENTRY_DSN,
+	transport: sazabiWorkerTransport(env.SENTRY_DSN, env.SAZABI_SENTRY_DSN),
 	sendDefaultPii: false,
 	integrations: (defaults) =>
 		defaults.filter((integration) => integration.name !== "Console"),
