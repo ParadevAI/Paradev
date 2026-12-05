@@ -269,13 +269,21 @@ function workspaceDriveMount(workspaceDrive: string): SandboxMounts {
 	};
 }
 
-/** A drive already there is a re-delivered provision's own fork. */
+/** A drive already there is a re-delivered provision's own. With no template the drive starts empty. */
 export async function forkWorkspaceDrive(
 	template: string | null,
 	workspaceDrive: string,
+	region: string,
 ): Promise<void> {
 	if (await findDrive(workspaceDrive)) return;
-	if (!template) throw new Error(`no template to fork ${workspaceDrive} from`);
+	if (!template) {
+		await Drive.getOrCreate({
+			...credentials(),
+			name: workspaceDrive,
+			region: region as SandboxRegion,
+		});
+		return;
+	}
 	const source = await Drive.get({ ...credentials(), name: template });
 	await source.fork({ name: workspaceDrive });
 }

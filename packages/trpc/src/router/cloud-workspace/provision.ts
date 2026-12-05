@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import type { CloudWorkspaceFailureReason } from "@superset/db/enums";
-import { cloudWorkspaces } from "@superset/db/schema";
+import { cloudWorkspaces, environments } from "@superset/db/schema";
 import { cloudUsageRefusalKey } from "@superset/shared/billing";
 import type { CloudAgentLaunch } from "@superset/shared/cloud-agent-launch";
 import { CLOUD_WORKSPACE_PROVISION_TRANSACTION } from "@superset/shared/constants";
@@ -21,7 +21,10 @@ import {
 	stopSandbox,
 } from "../../lib/sandbox";
 import { currentTemplate } from "../../lib/sandbox/environment-build";
-import { overlayRootEnabled } from "../../lib/sandbox/overlay-root";
+import {
+	OVERLAY_ROOT_REGION,
+	overlayRootEnabled,
+} from "../../lib/sandbox/overlay-root";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
 import { generateCloudWorkspaceName } from "./generate-name";
@@ -111,8 +114,22 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	if (!row.workspaceDrive && !(await overlayRootEnabled(row.organizationId))) {
 		return row;
 	}
-	const template = await currentTemplate(row.environmentId);
-	if (!row.workspaceDrive && !template) return row;
+	const [template, environment] = await Promise.all([
+		currentTemplate(row.environmentId),
+		db.query.environments.findFirst({
+			columns: { region: true, sourceKind: true },
+			where: eq(environments.id, row.environmentId),
+		}),
+	]);
+	if (!environment) return row;
+	// An empty drive would drop what a fork environment's golden installed.
+	if (
+		!row.workspaceDrive &&
+		(environment.region !== OVERLAY_ROOT_REGION ||
+			(!template && environment.sourceKind === "fork"))
+	) {
+		return row;
+	}
 	const workspaceDrive =
 		row.workspaceDrive ?? sandboxWorkspaceDrive(row.providerSandboxId);
 	if (!row.workspaceDrive) {
@@ -121,7 +138,7 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 			.set({ workspaceDrive })
 			.where(eq(cloudWorkspaces.id, row.id));
 	}
-	await forkWorkspaceDrive(template, workspaceDrive);
+	await forkWorkspaceDrive(template, workspaceDrive, environment.region);
 	return { ...row, workspaceDrive };
 }
 
