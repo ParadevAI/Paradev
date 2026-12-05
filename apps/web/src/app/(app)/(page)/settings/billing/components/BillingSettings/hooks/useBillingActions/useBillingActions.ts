@@ -186,6 +186,8 @@ export function useBillingActions({
 						onCheckoutFailed(options, ctx.response?.status, ctx.error),
 				},
 			);
+		} catch (error) {
+			onCheckoutFailed(options, undefined, error);
 		} finally {
 			setIsUpgrading(false);
 			await invalidatePlan();
