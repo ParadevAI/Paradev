@@ -106,9 +106,7 @@ export function isGithubAccessRefusedError(error: unknown): boolean {
 	const text = githubErrorText(error);
 	switch (statusOf(error)) {
 		case 403:
-			return /SAML enforcement|enforced SAML SSO|OAuth App access restrictions/i.test(
-				text,
-			);
+			return /SAML enforcement|OAuth App access restrictions/i.test(text);
 		case 422:
 			return /cannot be searched/i.test(text);
 		default:
