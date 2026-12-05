@@ -13,7 +13,86 @@ function sendsLines(env: NodeJS.ProcessEnv): boolean {
 	return Boolean(options.enableLogs || options.beforeSendLog || consoleLogs);
 }
 
+async function receiversOf(env: NodeJS.ProcessEnv): Promise<string[]> {
+	const received: string[] = [];
+	const listen = (name: string) =>
+		Bun.serve({
+			port: 0,
+			fetch: () => {
+				received.push(name);
+				return new Response("{}");
+			},
+		});
+	const sentry = listen("sentry");
+	const sazabi = listen("sazabi");
+	try {
+		const options = hostSentryOptions(
+			{
+				...env,
+				HOST_SERVICE_SENTRY_DSN: `http://public@127.0.0.1:${sentry.port}/1`,
+				...(env.HOST_SERVICE_SAZABI_SENTRY_DSN
+					? {
+							HOST_SERVICE_SAZABI_SENTRY_DSN: `http://sazabi@127.0.0.1:${sazabi.port}/0`,
+						}
+					: {}),
+			},
+			"org",
+		);
+		if (typeof options?.transport !== "function") {
+			throw new Error("expected a transport");
+		}
+		await options
+			.transport({
+				url: `http://127.0.0.1:${sentry.port}/api/1/envelope/`,
+				recordDroppedEvent: () => {},
+			})
+			.send([{}, [[{ type: "session" }, { status: "exited" }]]] as never);
+		return received.sort();
+	} finally {
+		sentry.stop(true);
+		sazabi.stop(true);
+	}
+}
+
 describe("hostSentryOptions", () => {
+	it("sends only to Sentry without a Sazabi DSN", async () => {
+		expect(await receiversOf({})).toEqual(["sentry"]);
+	});
+
+	it("sends every envelope to Sentry and Sazabi with a Sazabi DSN", async () => {
+		expect(
+			await receiversOf({ HOST_SERVICE_SAZABI_SENTRY_DSN: "set" }),
+		).toEqual(["sazabi", "sentry"]);
+	});
+
+	it("withholds a box line that carries the Sazabi DSN", () => {
+		const sazabiDsn = "https://sazabi@intake.example.test/0";
+		const options = hostSentryOptions(
+			{
+				HOST_SERVICE_SENTRY_DSN: DSN,
+				HOST_SERVICE_SAZABI_SENTRY_DSN: sazabiDsn,
+				SUPERSET_HOST_RUN_MODE: "sandbox",
+				SUPERSET_SANDBOX_BOX_LOGS: "1",
+			},
+			"org",
+		);
+		expect(
+			options?.beforeSendLog?.({
+				level: "info",
+				message: `[sandbox] dsn: ${sazabiDsn}`,
+				attributes: {
+					"sentry.origin": "auto.log.console",
+					"sentry.message.template": "[sandbox] dsn: {}",
+					"sentry.message.parameter.0": sazabiDsn,
+				},
+			}),
+		).toEqual({
+			level: "info",
+			message: "box.logs.withheld",
+			attributes: { "sentry.origin": "auto.log.console" },
+		});
+	});
+
 	it("drops events and envelopes once telemetry is turned off while running", async () => {
 		let received = 0;
 		const server = Bun.serve({

@@ -195,6 +195,7 @@ export const sandboxIdentitySchema = z.object({
 	SUPERSET_SANDBOX_IMAGE_TAG: z.string().min(1),
 	SUPERSET_SANDBOX_PROVIDER: z.string().min(1),
 	HOST_SERVICE_SENTRY_DSN: z.string().optional(),
+	HOST_SERVICE_SAZABI_SENTRY_DSN: z.string().optional(),
 	HOST_SERVICE_SENTRY_ENVIRONMENT: z.string().optional(),
 	/** host-service sends its box events to Sentry Logs. Absent is off. */
 	SUPERSET_SANDBOX_BOX_LOGS: z.literal("1").optional(),

@@ -164,6 +164,9 @@ export async function buildSandboxClaim(args: {
 		...(env.SENTRY_DSN_SANDBOX
 			? {
 					HOST_SERVICE_SENTRY_DSN: env.SENTRY_DSN_SANDBOX,
+					...(env.SAZABI_SENTRY_DSN_SANDBOX
+						? { HOST_SERVICE_SAZABI_SENTRY_DSN: env.SAZABI_SENTRY_DSN_SANDBOX }
+						: {}),
 					HOST_SERVICE_SENTRY_ENVIRONMENT:
 						env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ?? "development",
 				}

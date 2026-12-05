@@ -1,3 +1,4 @@
+import { makeMultiplexedTransport } from "@sentry/core";
 import * as Sentry from "@sentry/node";
 import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
 import type { BuiltinAgentId } from "@superset/shared/agent-catalog";
@@ -36,6 +37,7 @@ export function hostSentryOptions(
 ): Sentry.NodeOptions | null {
 	const dsn = env.HOST_SERVICE_SENTRY_DSN;
 	if (!dsn || !isTelemetryEnabled({ env })) return null;
+	const sazabiDsn = env.HOST_SERVICE_SAZABI_SENTRY_DSN;
 	const tags = {
 		service: "host-service",
 		[SANDBOX_TELEMETRY_KEYS.organizationId]: organizationId,
@@ -56,6 +58,7 @@ export function hostSentryOptions(
 						...Object.values(getManagedEnv()),
 						env.HOST_SERVICE_SECRET ?? "",
 						dsn,
+						sazabiDsn ?? "",
 					],
 					reportDropped: (dropped, windowStartedAt) =>
 						logBoxEvent(
@@ -74,8 +77,14 @@ export function hostSentryOptions(
 		// sent 135k copies of one `spawn EBADF` from seven machines last month.
 		beforeSend: (event) =>
 			isTelemetryEnabled({ env }) ? throttleRepeats(event) : null,
-		transport: gateSentryTransport(Sentry.makeNodeTransport, () =>
-			isTelemetryEnabled({ env }),
+		transport: gateSentryTransport(
+			sazabiDsn
+				? makeMultiplexedTransport(Sentry.makeNodeTransport, () => [
+						dsn,
+						sazabiDsn,
+					])
+				: Sentry.makeNodeTransport,
+			() => isTelemetryEnabled({ env }),
 		),
 		// safety.ts keeps the process alive through uncaught exceptions; Sentry
 		// must capture them without re-introducing the exit.
