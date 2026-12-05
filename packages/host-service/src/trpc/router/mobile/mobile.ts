@@ -26,6 +26,7 @@ import {
 	easSimulatorConfigured,
 	listEasSimulatorSessions,
 } from "./eas-simulator";
+import { hubResponseError } from "./hub-response";
 
 const run = promisify(execFile);
 
@@ -286,12 +287,8 @@ async function hubRequest(path: string, body?: unknown): Promise<unknown> {
 	} catch {
 		// an error page; the status says what happened
 	}
-	if (!response.ok || result.ok === false) {
-		throw new TRPCError({
-			code: "INTERNAL_SERVER_ERROR",
-			message: result.error ?? `Device hub answered ${response.status}`,
-		});
-	}
+	const error = hubResponseError(response.status, result);
+	if (error) throw error;
 	return result;
 }
 
