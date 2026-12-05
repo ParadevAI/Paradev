@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { db, dbWs } from "@superset/db/client";
+import { cloudWorkspaces } from "@superset/db/schema";
 import { stub } from "../../../test/stub";
 import * as plan from "../../lib/billing/plan";
 import * as guards from "../../lib/cloud-guards";
@@ -68,6 +69,7 @@ stub(access, {
 		status: "awake",
 		baseBranch: "main",
 		branch: "main",
+		providerSandboxId: "ws-a",
 		workspaceDrive,
 	}),
 });
@@ -259,6 +261,7 @@ describe("environment.promote of a running workspace", () => {
 	const deleted: string[] = [];
 	const pruned: string[] = [];
 	let selected: unknown[][] = [];
+	let wokenDuringSave = false;
 	const query = (rows: unknown[]) => {
 		type Query = Promise<unknown[]> & {
 			from: () => Query;
@@ -290,6 +293,7 @@ describe("environment.promote of a running workspace", () => {
 			forkName: (region: string) => string,
 		) => {
 			order.push("fork");
+			if (wokenDuringSave) return null;
 			return { templateDrive: forkName("sfo1"), region: "sfo1" };
 		},
 		scrubTemplateDrive: async () => {
@@ -316,7 +320,14 @@ describe("environment.promote of a running workspace", () => {
 		},
 	});
 	stub(db, {
-		select: () => ({ from: () => ({ where: async () => [] }) }),
+		select: () => ({
+			from: (table: unknown) => ({
+				where: async () =>
+					table === cloudWorkspaces
+						? [{ providerSandboxId: wokenDuringSave ? "ws-b" : "ws-a" }]
+						: [],
+			}),
+		}),
 	});
 	stub(limit, { assertEnvironmentCapacity: async () => null });
 	stub(currentBundle, { currentBundleSha: async () => "sha" });
@@ -430,5 +441,23 @@ describe("environment.promote of a running workspace", () => {
 				),
 			}),
 		);
+	});
+
+	test("a drive workspace that a wake moved to a new box during the save is refused, and not woken again from the old box", async () => {
+		workspaceDrive = "drive-ws-a";
+		wokenDuringSave = true;
+		order.length = 0;
+		restarted.length = 0;
+		inserted.length = 0;
+		await expect(
+			caller.environment.promote({
+				cloudWorkspaceId: WORKSPACE_ID,
+				name: "Saved",
+			}),
+		).rejects.toMatchObject({ code: "CONFLICT" });
+		wokenDuringSave = false;
+		expect(order).toEqual(["stop", "fork"]);
+		expect(restarted).toEqual([]);
+		expect(inserted).toEqual([]);
 	});
 });
