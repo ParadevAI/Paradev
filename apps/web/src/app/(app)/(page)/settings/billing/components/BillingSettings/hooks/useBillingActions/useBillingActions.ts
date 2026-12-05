@@ -187,7 +187,13 @@ export function useBillingActions({
 				},
 			);
 		} catch (error) {
-			onCheckoutFailed(options, undefined, error);
+			posthog.capture("checkout_failed", {
+				...checkoutProperties,
+				error: rawErrorMessage(error),
+			});
+			toast.error(
+				t({ message: "Could not start checkout. Please try again." }),
+			);
 		} finally {
 			setIsUpgrading(false);
 			await invalidatePlan();
