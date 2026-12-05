@@ -14,7 +14,10 @@ import { MemberAddedEmail } from "@superset/email/emails/team/member-added";
 import { MemberRemovedEmail } from "@superset/email/emails/team/member-removed";
 import { NOREPLY_FROM } from "@superset/email/sender";
 import { canInvite, type OrganizationRole } from "@superset/shared/auth";
-import { ACTIVE_SUBSCRIPTION_STATUSES } from "@superset/shared/billing";
+import {
+	ACTIVE_SUBSCRIPTION_STATUSES,
+	isActiveSubscriptionStatus,
+} from "@superset/shared/billing";
 import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
 import { getConnector } from "@superset/shared/connectors";
 import { COMPANY } from "@superset/shared/constants";
@@ -759,9 +762,9 @@ export const auth = betterAuth({
 
 					const subs = await stripeClient.subscriptions.list({
 						customer: organization.stripeCustomerId,
-						status: "active",
 					});
 					for (const sub of subs.data) {
+						if (!isActiveSubscriptionStatus(sub.status)) continue;
 						await stripeClient.subscriptions.cancel(sub.id);
 					}
 				},

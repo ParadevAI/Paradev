@@ -26,6 +26,7 @@ import {
 	v2Clients,
 	v2UsersHosts,
 } from "@superset/db/schema";
+import { isActiveSubscriptionStatus } from "@superset/shared/billing";
 import { and, count, eq, ne } from "drizzle-orm";
 
 import {
@@ -146,11 +147,11 @@ export async function purgeAccount(userId: string): Promise<void> {
 			});
 		}
 		if (organization?.stripeCustomerId) {
-			const activeSubscriptions = await stripeClient.subscriptions.list({
+			const stripeSubscriptions = await stripeClient.subscriptions.list({
 				customer: organization.stripeCustomerId,
-				status: "active",
 			});
-			for (const subscription of activeSubscriptions.data) {
+			for (const subscription of stripeSubscriptions.data) {
+				if (!isActiveSubscriptionStatus(subscription.status)) continue;
 				await stripeClient.subscriptions.cancel(subscription.id, {
 					invoice_now: true,
 					prorate: true,

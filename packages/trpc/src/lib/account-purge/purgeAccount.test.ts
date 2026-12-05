@@ -139,6 +139,7 @@ stub(stripeClient.subscriptions, {
 	list: async ({ customer }: { customer: string }) => ({
 		data: customerById(customer).activeSubscriptionIds.map((id) => ({
 			id,
+			status: "active",
 		})),
 	}),
 	cancel: async (id: string) => {
