@@ -1091,8 +1091,11 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{held} allowance + {over} overage"
+msgstr "{held} đã gồm + dùng thêm {over}"
+
 msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} hạn mức + <0>vượt {over}</0>"
+msgstr "{held} đã gồm + <0>dùng thêm {over}</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# dòng ẩn} other {# dòng ẩn}}"
@@ -15104,7 +15107,7 @@ msgid "Outside these hours, channels do not notify you."
 msgstr "Ngoài khung giờ này, các kênh sẽ không thông báo cho bạn."
 
 msgid "Overage"
-msgstr "Vượt mức"
+msgstr "Dùng thêm"
 
 msgid "Overflow Fade"
 msgstr "Overflow Fade"

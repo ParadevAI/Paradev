@@ -1091,6 +1091,9 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}：{statusLabel}"
 
+msgid "{held} allowance + {over} overage"
+msgstr "{held} 額度 + 超額 {over}"
+
 msgid "{held} allowance + <0>{over} overage</0>"
 msgstr "{held} 額度 + <0>超額 {over}</0>"
 

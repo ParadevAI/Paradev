@@ -1091,8 +1091,11 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{held} allowance + {over} overage"
+msgstr "{held} inbegrepen + {over} extra gebruik"
+
 msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} tegoed + <0>{over} overschrijding</0>"
+msgstr "{held} inbegrepen + <0>{over} extra gebruik</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# verborgen regel} other {# verborgen regels}}"
@@ -15104,7 +15107,7 @@ msgid "Outside these hours, channels do not notify you."
 msgstr "Buiten deze uren krijg je geen meldingen van kanalen."
 
 msgid "Overage"
-msgstr "Overschrijding"
+msgstr "Extra gebruik"
 
 msgid "Overflow Fade"
 msgstr "Overflow Fade"

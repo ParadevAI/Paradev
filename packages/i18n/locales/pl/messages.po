@@ -1091,8 +1091,11 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{held} allowance + {over} overage"
+msgstr "{held} w cenie + nadwyżka {over}"
+
 msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} w cenie + <0>{over} ponad limit</0>"
+msgstr "{held} w cenie + <0>nadwyżka {over}</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# ukryty wiersz} few {# ukryte wiersze} many {# ukrytych wierszy} other {# ukrytego wiersza}}"
@@ -15104,7 +15107,7 @@ msgid "Outside these hours, channels do not notify you."
 msgstr "Poza tymi godzinami kanały nie wysyłają ci powiadomień."
 
 msgid "Overage"
-msgstr "Ponad limit"
+msgstr "Nadwyżka"
 
 msgid "Overflow Fade"
 msgstr "Overflow Fade"

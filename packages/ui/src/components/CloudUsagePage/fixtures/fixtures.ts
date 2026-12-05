@@ -800,41 +800,59 @@ export function tinyUsageCardArgs() {
 	};
 }
 
-/** The northwind allowance ($420 included, $120 free credits) at `gbHours` used; past it is overage up to the spend limit. */
-export function overageCardArgs(gbHours: number, limitGbHours = 54000) {
-	const args = cardArgs("northwind");
-	if (!args.allowance) throw new Error("the northwind state has an allowance");
-	const { includedGbHours, freeCredits } = args.allowance;
-	if (includedGbHours === null || !freeCredits)
-		throw new Error("the northwind state has included hours and free credits");
-	const creditGbHours = Math.min(
-		freeCredits.totalGbHours,
-		Math.max(0, gbHours - includedGbHours),
-	);
-	const overageGbHours = Math.min(
-		limitGbHours,
-		Math.max(0, gbHours - includedGbHours - freeCredits.totalGbHours),
-	);
-	const billed = Math.min(gbHours, includedGbHours) + overageGbHours;
+/** The northwind allowance ($420 included, $120 free credits, both used up) with `over` past it. */
+function northwindOverArgs(
+	eventsGbHours: number,
+	over: Pick<
+		NonNullable<CloudPeriod["allowance"]>,
+		| "usedGbHours"
+		| "usedUsd"
+		| "overageGbHours"
+		| "overageUsd"
+		| "extraUsageLimit"
+		| "limitReached"
+	>,
+) {
+	const allowance = priced({ ...STATES.northwind.allowance, ...over });
 	return {
-		...args,
-		metered: { gbHours, usd: gbHours * RATE },
-		allowance: {
-			...args.allowance,
-			usedGbHours: billed,
-			usedUsd: billed * RATE,
-			overageGbHours,
-			overageUsd: overageGbHours * RATE,
-			freeCredits: {
-				...freeCredits,
-				usedGbHours: creditGbHours,
-				usedUsd: creditGbHours * RATE,
-			},
-			extraUsageLimit: { gbHours: limitGbHours, usd: limitGbHours * RATE },
-			limitReached: overageGbHours >= limitGbHours,
-		},
+		metered: { gbHours: eventsGbHours, usd: eventsGbHours * RATE },
+		ratePerGbHour: RATE,
+		allowance,
+		unavailable: [],
+		isPeriod: true,
+		seats: allowance?.seats ?? null,
 	};
 }
+
+/** $18 over the $540 allowance. */
+export const smallOverageCardArgs = northwindOverArgs(9300, {
+	usedGbHours: 7300,
+	usedUsd: 438,
+	overageGbHours: 300,
+	overageUsd: 18,
+	extraUsageLimit: { gbHours: 27000, usd: 1620 },
+	limitReached: false,
+});
+
+/** $1,800 over the $540 allowance. */
+export const largeOverageCardArgs = northwindOverArgs(39000, {
+	usedGbHours: 37000,
+	usedUsd: 2220,
+	overageGbHours: 30000,
+	overageUsd: 1800,
+	extraUsageLimit: { gbHours: 54000, usd: 3240 },
+	limitReached: false,
+});
+
+/** $1,620 over the $540 allowance, where billing stopped it. */
+export const stoppedOverageCardArgs = northwindOverArgs(36000, {
+	usedGbHours: 34000,
+	usedUsd: 2040,
+	overageGbHours: 27000,
+	overageUsd: 1620,
+	extraUsageLimit: { gbHours: 27000, usd: 1620 },
+	limitReached: true,
+});
 
 export function lastThirtyDaysCardArgs() {
 	const { total } = noPeriodsArgs().byDay.data as Usage;

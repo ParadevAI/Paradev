@@ -1,6 +1,6 @@
 "use client";
 
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	type Amount,
 	type CloudAllowance,
@@ -43,6 +43,7 @@ export function AllowanceCard({
 	billing,
 	seats,
 }: AllowanceCardProps) {
+	const { t } = useLingui();
 	const { dollarsFor } = useUsageFormat();
 	const shown = cloudUsageDisplay(
 		unavailable.some((item) => item.reason === "not_read") ? null : allowance,
@@ -98,7 +99,11 @@ export function AllowanceCard({
 				<CardContent className="space-y-3">
 					<div
 						role="img"
-						aria-label={`${used} / ${held}`}
+						aria-label={
+							over
+								? t`${held} allowance + ${over} overage`
+								: `${used} / ${held}`
+						}
 						className="flex h-2.5 overflow-hidden rounded-full bg-foreground/15"
 					>
 						{segments.map((segment) => (
