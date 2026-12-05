@@ -14,12 +14,7 @@ export function ToneBadge({
 	if (tone === "warn") return <Badge variant="warning">{children}</Badge>;
 	if (tone === "bad") return <Badge variant="destructive">{children}</Badge>;
 	return (
-		<span
-			className={cn(
-				"whitespace-nowrap",
-				tone === "idle" && "text-muted-foreground",
-			)}
-		>
+		<span className={cn("text-sm", tone === "idle" && "text-muted-foreground")}>
 			{children}
 		</span>
 	);

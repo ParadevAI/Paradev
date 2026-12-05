@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PageLink } from "../../../PageLink";
 import {
 	emptyUsage,
+	everyBootEndArgs,
 	pagesQuery,
 	query,
 	rangeArgs,
@@ -43,6 +44,7 @@ export const Web: Story = {};
 export const CustomRange: Story = { args: rangeArgs.workspace };
 export const Failed: Story = { args: workspaceArgs("failed") };
 export const Running: Story = { args: workspaceArgs("awake") };
+export const EveryBootEnd: Story = { args: everyBootEndArgs() };
 /** No usage in the period: the name comes from the workspace's usage over all time. */
 export const NoUsage: Story = {
 	args: {

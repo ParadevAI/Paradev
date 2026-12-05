@@ -54,7 +54,7 @@ export function BootsTable({ pages }: BootsTableProps) {
 	}
 	return (
 		<div className="space-y-3">
-			<Table className="table-fixed">
+			<Table>
 				<TableHeader>
 					<TableRow className="hover:bg-transparent">
 						<TableHead>
@@ -63,10 +63,10 @@ export function BootsTable({ pages }: BootsTableProps) {
 						<TableHead className={cn(MEDIUM, "w-28 text-right")}>
 							<Trans>Run time</Trans>
 						</TableHead>
-						<TableHead className={cn(MEDIUM, "w-24")}>
+						<TableHead className={MEDIUM}>
 							<Trans>Size</Trans>
 						</TableHead>
-						<TableHead className="w-24 @xl:w-28">
+						<TableHead>
 							<Trans>Ended</Trans>
 						</TableHead>
 						<TableHead className="w-20 text-right @xl:w-28">
@@ -108,7 +108,7 @@ export function BootsTable({ pages }: BootsTableProps) {
 								<TableCell className={MEDIUM}>
 									{boot.size && i18n._(MACHINE_SIZE_NAMES[boot.size])}
 								</TableCell>
-								<TableCell>
+								<TableCell className="whitespace-normal">
 									{pill ? (
 										<ToneBadge tone={pill.tone}>{i18n._(pill.label)}</ToneBadge>
 									) : (

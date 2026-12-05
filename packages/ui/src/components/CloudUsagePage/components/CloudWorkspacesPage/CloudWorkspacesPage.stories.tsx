@@ -67,6 +67,9 @@ export const Member: Story = {
 		workspaces: pagesQuery(workspacePages(rowsFixtures.member)),
 	},
 };
+export const Exceptions: Story = {
+	args: { workspaces: pagesQuery(workspacePages(rowsFixtures.exceptions)) },
+};
 export const LongNames: Story = {
 	args: { workspaces: pagesQuery(workspacePages(rowsFixtures.long)) },
 };

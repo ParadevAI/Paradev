@@ -1,4 +1,5 @@
 import { type MachineSize, machineSpec } from "@superset/shared/billing";
+import { cloudWorkspaceBootEndReasonValues } from "@superset/shared/cloud-workspace-status";
 import type {
 	CloudBoot,
 	CloudPages,
@@ -896,8 +897,27 @@ export function workspacePages(
 const hasStatus = (status: WorkspaceRef["status"]) => (row: Row) =>
 	workspaceRef(row)?.status === status;
 
+/** The statuses that read differently from asleep and awake, the usage limit included. */
+const EXCEPTIONS: Pick<WorkspaceRef, "status" | "lastBoot">[] = [
+	{ status: "provisioning", lastBoot: null },
+	{ status: "failed", lastBoot: null },
+	{
+		status: "asleep",
+		lastBoot: { endReason: "usage_limit", stoppedAt: STORY_NOW },
+	},
+	{ status: "awake", lastBoot: null },
+	{ status: "archived", lastBoot: null },
+];
+
 export const rowsFixtures = {
 	all: NOW.rows,
+	exceptions: EXCEPTIONS.map((status, i) => {
+		const row = NOW.rows[i] as Row;
+		return {
+			...row,
+			ref: { ...(workspaceRef(row) as WorkspaceRef), ...status },
+		};
+	}),
 	member: NOW.rows.filter(isMember),
 	long: LONG_NOW.rows,
 	asleepByName: NOW.rows
@@ -925,6 +945,33 @@ export function workspaceArgs(which: WorkspaceRef["status"] | "long") {
 			{
 				range: CURRENT,
 				items: source.boots.filter((boot) => boot.workspace?.id === row.key),
+				nextCursor: null,
+			},
+		]),
+	};
+}
+
+/** The asleep workspace with one boot for each way a boot can end, running and not recorded included. */
+export function everyBootEndArgs() {
+	const args = workspaceArgs("asleep");
+	const boots = NOW.boots.filter(
+		(boot) => boot.workspace?.id === args.workspaceId,
+	);
+	const ends = [null, ...cloudWorkspaceBootEndReasonValues];
+	return {
+		...args,
+		boots: pagesQuery([
+			{
+				range: CURRENT,
+				items: ends.map((endReason, i) => {
+					const boot = boots[i % boots.length] as Boot;
+					return {
+						...boot,
+						id: `${boot.id}-end-${i}`,
+						endReason,
+						stoppedAt: endReason === null ? null : boot.stoppedAt,
+					};
+				}),
 				nextCursor: null,
 			},
 		]),

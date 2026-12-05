@@ -63,19 +63,17 @@ export function WorkspacesTable({
 
 	return (
 		<div className="@container">
-			<Table className="table-fixed">
+			<Table>
 				<TableHeader>
 					<TableRow className="hover:bg-transparent">
 						<TableHead>{head("name", <Trans>Workspace</Trans>)}</TableHead>
 						{isAdmin && (
-							<TableHead className={cn(WIDE, "w-48")}>
+							<TableHead className={WIDE}>
 								<Trans>Owner</Trans>
 							</TableHead>
 						)}
-						<TableHead className="w-24 @xl:w-28">
-							{head("status", <Trans>Status</Trans>)}
-						</TableHead>
-						<TableHead className={cn(MEDIUM, "w-24")}>
+						<TableHead>{head("status", <Trans>Status</Trans>)}</TableHead>
+						<TableHead className={MEDIUM}>
 							<Trans>Size</Trans>
 						</TableHead>
 						<TableHead className={cn(WIDE, "w-28 text-right")}>
@@ -134,11 +132,11 @@ export function WorkspacesTable({
 									</div>
 								</TableCell>
 								{isAdmin && (
-									<TableCell className={WIDE}>
+									<TableCell className={cn(WIDE, "whitespace-normal")}>
 										{owner && <Person name={owner} image={ownerImage} />}
 									</TableCell>
 								)}
-								<TableCell>
+								<TableCell className="whitespace-normal">
 									{workspace && (
 										<span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
 											<StatusBadge workspace={workspace} />

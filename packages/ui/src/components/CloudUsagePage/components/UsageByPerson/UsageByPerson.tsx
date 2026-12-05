@@ -46,7 +46,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 					onRetry={() => byPerson.refetch()}
 				/>
 			) : (
-				<Table className="table-fixed">
+				<Table>
 					<TableHeader>
 						<TableRow className="hover:bg-transparent">
 							<TableHead>
@@ -73,7 +73,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 							);
 							return (
 								<TableRow key={item.key ?? ""} className="relative">
-									<TableCell>
+									<TableCell className="whitespace-normal">
 										{person ? (
 											<Link
 												to={{ view: "workspaces", period, user: person.id }}

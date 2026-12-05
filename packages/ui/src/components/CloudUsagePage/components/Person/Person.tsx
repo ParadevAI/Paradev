@@ -19,7 +19,7 @@ export function Person({
 			)}
 		>
 			<Avatar size="sm" fullName={name} image={image} className="shrink-0" />
-			<span className="truncate">{name}</span>
+			<span className="break-words">{name}</span>
 		</span>
 	);
 }
