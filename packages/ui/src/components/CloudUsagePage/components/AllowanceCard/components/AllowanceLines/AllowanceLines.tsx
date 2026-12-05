@@ -17,9 +17,18 @@ interface AllowanceLinesProps {
 	lines: HeldLine[];
 	seats: number | null;
 	format: (usd: number) => string;
+	over: string | null;
+	/** The spend limit on overage; null without one. */
+	limit: string | null;
 }
 
-export function AllowanceLines({ lines, seats, format }: AllowanceLinesProps) {
+export function AllowanceLines({
+	lines,
+	seats,
+	format,
+	over,
+	limit,
+}: AllowanceLinesProps) {
 	const label = (line: HeldLine): ReactNode => {
 		switch (line.kind) {
 			case "included":
@@ -60,5 +69,31 @@ export function AllowanceLines({ lines, seats, format }: AllowanceLinesProps) {
 			</Item>
 		);
 	};
-	return <ItemGroup>{lines.map(row)}</ItemGroup>;
+	return (
+		<ItemGroup>
+			{lines.map(row)}
+			{over && (
+				<Item role="listitem" size="sm" className="px-0 text-warning">
+					<ItemContent>
+						<ItemTitle className="font-normal">
+							<span
+								aria-hidden
+								className={cn("size-2 rounded-[2px]", SEGMENT_COLORS.over)}
+							/>
+							<Trans>Overage</Trans>
+						</ItemTitle>
+					</ItemContent>
+					<ItemActions className="tabular-nums">
+						{limit ? (
+							<Trans>
+								{over} of {limit} limit
+							</Trans>
+						) : (
+							over
+						)}
+					</ItemActions>
+				</Item>
+			)}
+		</ItemGroup>
+	);
 }

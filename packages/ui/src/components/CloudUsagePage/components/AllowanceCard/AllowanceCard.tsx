@@ -7,7 +7,6 @@ import {
 	cloudUsageDisplay,
 } from "@superset/shared/cloud-usage-display";
 import type { ReactNode } from "react";
-import { Badge } from "../../../ui/badge";
 import {
 	Card,
 	CardAction,
@@ -59,6 +58,11 @@ export function AllowanceCard({
 	const used = dollars(shown.used.usd);
 	const held = shown.held && dollars(shown.held.usd);
 	const over = shown.over && dollars(shown.over.usd);
+	const limitGbHours = allowance?.extraUsageLimit?.gbHours;
+	const limit =
+		over && limitGbHours && ratePerGbHour !== null
+			? dollars(limitGbHours * ratePerGbHour)
+			: null;
 	const segments = [
 		...shown.lines.map((line) => ({ kind: line.kind, usd: line.used.usd })),
 		...(shown.over ? [{ kind: "over" as const, usd: shown.over.usd }] : []),
@@ -77,7 +81,14 @@ export function AllowanceCard({
 						<Trans>{used} used</Trans>
 					</span>
 					<span className="text-muted-foreground">
-						{held ? (
+						{over ? (
+							<Trans>
+								{held} allowance +{" "}
+								<span className="whitespace-nowrap text-warning">
+									{over} overage
+								</span>
+							</Trans>
+						) : held ? (
 							<Trans>of {held}</Trans>
 						) : isPeriod ? (
 							<Trans>in this period</Trans>
@@ -85,11 +96,6 @@ export function AllowanceCard({
 							<Trans>in the last 30 days</Trans>
 						)}
 					</span>
-					{over && (
-						<Badge variant="warning" className="self-center">
-							<Trans>{over} overage</Trans>
-						</Badge>
-					)}
 				</CardTitle>
 				<CardAction>{billing}</CardAction>
 			</CardHeader>
@@ -108,11 +114,13 @@ export function AllowanceCard({
 							/>
 						))}
 					</div>
-					{shown.lines.length > 1 && (
+					{(shown.lines.length > 1 || over) && (
 						<AllowanceLines
 							lines={shown.lines}
 							seats={seats}
 							format={dollars}
+							over={over}
+							limit={limit}
 						/>
 					)}
 				</CardContent>

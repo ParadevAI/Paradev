@@ -1091,6 +1091,9 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{held} allowance + <0>{over} overage</0>"
+msgstr "{held} allowance + <0>{over} overage</0>"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 
@@ -1293,8 +1296,8 @@ msgstr "{openCount} open"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 
-msgid "{over} overage"
-msgstr "{over} overage"
+msgid "{over} of {limit} limit"
+msgstr "{over} of {limit} limit"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
@@ -15102,6 +15105,9 @@ msgstr "Output truncated"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Outside these hours, channels do not notify you."
+
+msgid "Overage"
+msgstr "Overage"
 
 msgid "Overflow Fade"
 msgstr "Overflow Fade"

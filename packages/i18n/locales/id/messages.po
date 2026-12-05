@@ -1091,6 +1091,9 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{held} allowance + <0>{over} overage</0>"
+msgstr "{held} jatah + <0>kelebihan {over}</0>"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# baris tersembunyi} other {# baris tersembunyi}}"
 
@@ -1293,8 +1296,8 @@ msgstr "{openCount} terbuka"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Juga berubah di workspace ini: # file} other {Juga berubah di workspace ini: # file}}"
 
-msgid "{over} overage"
-msgstr "kelebihan {over}"
+msgid "{over} of {limit} limit"
+msgstr "{over} dari batas {limit}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} dapat membaca dan mengubah data di akun {pluginLabel} Anda atas nama Anda, termasuk di versi halaman ini yang akan datang. Halaman ini dapat mengirim apa yang dibacanya ke situs web lain. Izinkan hanya halaman yang Anda percayai."
@@ -15102,6 +15105,9 @@ msgstr "Output dipotong"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Di luar jam ini, kanal tidak memberi Anda notifikasi."
+
+msgid "Overage"
+msgstr "Kelebihan"
 
 msgid "Overflow Fade"
 msgstr "Overflow Fade"

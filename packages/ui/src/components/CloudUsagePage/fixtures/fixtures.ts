@@ -800,6 +800,42 @@ export function tinyUsageCardArgs() {
 	};
 }
 
+/** The northwind allowance ($420 included, $120 free credits) at `gbHours` used; past it is overage up to the spend limit. */
+export function overageCardArgs(gbHours: number, limitGbHours = 54000) {
+	const args = cardArgs("northwind");
+	if (!args.allowance) throw new Error("the northwind state has an allowance");
+	const { includedGbHours, freeCredits } = args.allowance;
+	if (includedGbHours === null || !freeCredits)
+		throw new Error("the northwind state has included hours and free credits");
+	const creditGbHours = Math.min(
+		freeCredits.totalGbHours,
+		Math.max(0, gbHours - includedGbHours),
+	);
+	const overageGbHours = Math.min(
+		limitGbHours,
+		Math.max(0, gbHours - includedGbHours - freeCredits.totalGbHours),
+	);
+	const billed = Math.min(gbHours, includedGbHours) + overageGbHours;
+	return {
+		...args,
+		metered: { gbHours, usd: gbHours * RATE },
+		allowance: {
+			...args.allowance,
+			usedGbHours: billed,
+			usedUsd: billed * RATE,
+			overageGbHours,
+			overageUsd: overageGbHours * RATE,
+			freeCredits: {
+				...freeCredits,
+				usedGbHours: creditGbHours,
+				usedUsd: creditGbHours * RATE,
+			},
+			extraUsageLimit: { gbHours: limitGbHours, usd: limitGbHours * RATE },
+			limitReached: overageGbHours >= limitGbHours,
+		},
+	};
+}
+
 export function lastThirtyDaysCardArgs() {
 	const { total } = noPeriodsArgs().byDay.data as Usage;
 	return {
