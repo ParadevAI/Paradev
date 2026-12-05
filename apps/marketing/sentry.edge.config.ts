@@ -6,7 +6,7 @@ import { env } from "@/env";
 
 Sentry.init({
 	dsn: env.NEXT_PUBLIC_SENTRY_DSN_MARKETING,
-	...sazabiSentryTransport(
+	transport: sazabiSentryTransport(
 		makeFetchTransport,
 		env.NEXT_PUBLIC_SENTRY_DSN_MARKETING,
 		env.SAZABI_SENTRY_DSN,

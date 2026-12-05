@@ -11,7 +11,7 @@ export const env = createEnv({
 	},
 
 	server: {
-		SAZABI_SENTRY_DSN: z.string().optional(),
+		SAZABI_SENTRY_DSN: z.string().url(),
 		SENTRY_AUTH_TOKEN: z.string().optional(),
 	},
 

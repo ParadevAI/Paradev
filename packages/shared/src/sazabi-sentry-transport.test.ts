@@ -23,17 +23,9 @@ function recordingTransport() {
 }
 
 describe("sazabiSentryTransport", () => {
-	test("adds no transport option while the Sazabi DSN is unset", () => {
-		const { makeTransport } = recordingTransport();
-		expect(sazabiSentryTransport(makeTransport, SENTRY_DSN, undefined)).toEqual(
-			{},
-		);
-		expect(sazabiSentryTransport(makeTransport, SENTRY_DSN, "")).toEqual({});
-	});
-
 	test("sends every envelope to the Sentry DSN and the Sazabi DSN", async () => {
 		const { urls, makeTransport } = recordingTransport();
-		const { transport } = sazabiSentryTransport(
+		const transport = sazabiSentryTransport(
 			makeTransport,
 			SENTRY_DSN,
 			SAZABI_DSN,
@@ -41,7 +33,7 @@ describe("sazabiSentryTransport", () => {
 		const envelope: Envelope = createEnvelope({ event_id: "e" }, [
 			[{ type: "event" }, { event_id: "e" }],
 		]);
-		await transport?.({
+		await transport({
 			url: "unused",
 			recordDroppedEvent: () => {},
 		}).send(envelope);

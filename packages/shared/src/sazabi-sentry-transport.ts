@@ -7,13 +7,8 @@ import {
 export function sazabiSentryTransport<TO extends BaseTransportOptions>(
 	makeTransport: (options: TO) => Transport,
 	sentryDsn: string | undefined,
-	sazabiDsn: string | undefined,
-): { transport?: (options: TO) => Transport } {
-	if (!sentryDsn || !sazabiDsn) return {};
-	return {
-		transport: makeMultiplexedTransport(makeTransport, () => [
-			sentryDsn,
-			sazabiDsn,
-		]),
-	};
+	sazabiDsn: string,
+): (options: TO) => Transport {
+	const dsns = sentryDsn ? [sentryDsn, sazabiDsn] : [sazabiDsn];
+	return makeMultiplexedTransport(makeTransport, () => dsns);
 }

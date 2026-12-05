@@ -12,7 +12,7 @@ import { env } from "@/env";
 
 Sentry.init({
 	dsn: env.NEXT_PUBLIC_SENTRY_DSN_API,
-	...sazabiSentryTransport(
+	transport: sazabiSentryTransport(
 		Sentry.makeNodeTransport,
 		env.NEXT_PUBLIC_SENTRY_DSN_API,
 		env.SAZABI_SENTRY_DSN,
