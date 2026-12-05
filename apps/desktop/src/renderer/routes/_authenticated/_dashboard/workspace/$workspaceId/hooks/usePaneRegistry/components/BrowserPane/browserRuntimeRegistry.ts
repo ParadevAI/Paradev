@@ -17,6 +17,7 @@ const RAISED_OVERLAY_Z = "32";
 
 export interface BrowserRuntimeState {
 	currentUrl: string;
+	pendingUrl: string | null;
 	hasCommittedPage: boolean;
 	pageTitle: string;
 	faviconUrl: string | null;
@@ -58,6 +59,7 @@ interface RegistryEntry {
 	 */
 	overlay: HTMLDivElement;
 	state: BrowserRuntimeState;
+	pendingNavigation: Promise<unknown> | null;
 	onPersist: ((state: PersistableBrowserState) => void) | null;
 	/** Asks the pane to close itself; fired when the guest closes itself. */
 	onClose: (() => void) | null;
@@ -83,6 +85,7 @@ const UNLOAD_INFO_TIMEOUT_MS = 5_000;
 
 const EMPTY_STATE: BrowserRuntimeState = Object.freeze({
 	currentUrl: "about:blank",
+	pendingUrl: null,
 	hasCommittedPage: false,
 	pageTitle: "",
 	faviconUrl: null,
@@ -487,6 +490,7 @@ export class BrowserRuntimeRegistryImpl {
 			lastPlacement: "",
 			overlay,
 			state: { ...EMPTY_STATE, currentUrl: initialUrl },
+			pendingNavigation: null,
 			onPersist: null,
 			onClose: null,
 			workspaceId,
@@ -839,9 +843,27 @@ export class BrowserRuntimeRegistryImpl {
 	}
 
 	navigate(paneId: string, url: string): void {
-		this.call(paneId, () =>
-			this.ipc.browser.navigate.mutate({ paneId, url: sanitizeUrl(url) }),
-		);
+		const entry = this.entries.get(paneId);
+		if (!entry) return;
+		const target = sanitizeUrl(url);
+		// Native events do not identify the request. Only its load result may clear
+		// the displayed address, even if a previous navigation's event arrives now.
+		const pending = this.ipc.browser.navigate.mutate({ paneId, url: target });
+		entry.pendingNavigation = pending;
+		this.setState(paneId, { pendingUrl: target });
+		pending
+			.catch((err) => {
+				console.error("[browserRuntimeRegistry] navigate failed:", err);
+			})
+			.finally(() => {
+				if (
+					this.entries.get(paneId) !== entry ||
+					entry.pendingNavigation !== pending
+				)
+					return;
+				entry.pendingNavigation = null;
+				this.setState(paneId, { pendingUrl: null });
+			});
 	}
 
 	goBack(paneId: string): void {
