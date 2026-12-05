@@ -57,6 +57,8 @@
 		"@rn-primitives/toggle": "1.4.0",
 		"@rn-primitives/toggle-group": "1.4.0",
 		"@rn-primitives/tooltip": "1.4.0",
+		"@sentry/core": "10.75.2",
+		"@sentry/react": "10.75.2",
 		"@sentry/react-native": "8.28.0",
 		"@shikijs/core": "4.2.0",
 		"@shikijs/engine-javascript": "4.2.0",

@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/react-native";
 import { env } from "../env";
 import { isTransportError } from "../errors";
+import { forwardToSazabi } from "./utils/forwardToSazabi";
 
 export function initSentry() {
 	if (!env.EXPO_PUBLIC_SENTRY_DSN_MOBILE || env.NODE_ENV !== "production") {
@@ -20,4 +21,6 @@ export function initSentry() {
 		beforeSend: (event, hint) =>
 			isTransportError(hint?.originalException) ? null : event,
 	});
+	const client = Sentry.getClient();
+	if (client) forwardToSazabi(client, env.EXPO_PUBLIC_SAZABI_SENTRY_DSN_MOBILE);
 }

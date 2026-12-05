@@ -572,6 +572,7 @@ jobs:
           EXPO_PUBLIC_REALTIME_URL: ${{ secrets.REALTIME_URL }}
           EXPO_PUBLIC_POSTHOG_KEY: ${{ secrets.NEXT_PUBLIC_POSTHOG_KEY }}
           EXPO_PUBLIC_SENTRY_DSN_MOBILE: ${{ secrets.EXPO_PUBLIC_SENTRY_DSN_MOBILE }}
+          EXPO_PUBLIC_SAZABI_SENTRY_DSN_MOBILE: ${{ secrets.EXPO_PUBLIC_SAZABI_SENTRY_DSN_MOBILE }}
           EXPO_PUBLIC_SENTRY_ENVIRONMENT: ${{ secrets.NEXT_PUBLIC_SENTRY_ENVIRONMENT }}
         run: |
           bun scripts/build-web.ts

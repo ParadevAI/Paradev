@@ -1,0 +1,1 @@
+export { forwardToSazabi } from "./forwardToSazabi";
