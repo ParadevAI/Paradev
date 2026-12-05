@@ -54,13 +54,45 @@ function quoteShellArg(value: string): string {
 	return SAFE_SHELL_ARG.test(value) ? value : quoteSingleShell(value);
 }
 
-export function buildArgvCommand(argv: string[]): string {
-	return argv.map(quoteShellArg).join(" ");
+/** The shell the command text is typed into. */
+export type ShellQuoting = "posix" | "cmd";
+
+/**
+ * One argument for cmd.exe. A single quote means nothing to cmd, so the POSIX
+ * form arrives at the program split on its spaces.
+ *
+ * Inside double quotes cmd leaves `& | < > ^` alone, and the CRT that parses
+ * the command line into argv reads a backslash as literal unless it runs into
+ * a quote. `%NAME%` still expands: cmd has no escape for it at an interactive
+ * prompt, and a newline still ends the command.
+ */
+export function quoteCmdArg(value: string): string {
+	const escaped = value.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1");
+	return `"${escaped}"`;
+}
+
+function quoteCmdArgIfNeeded(value: string): string {
+	return SAFE_SHELL_ARG.test(value) ? value : quoteCmdArg(value);
+}
+
+export function buildArgvCommand(
+	argv: string[],
+	quoting: ShellQuoting = "posix",
+): string {
+	const quote = quoting === "cmd" ? quoteCmdArgIfNeeded : quoteShellArg;
+	return argv.map(quote).join(" ");
 }
 
 const SAFE_SHELL_TOKEN = /^[A-Za-z0-9_@%+=:,./~-]+$/;
 
-export function quoteShellToken(value: string): string {
+export function quoteShellToken(
+	value: string,
+	quoting: ShellQuoting = "posix",
+): string {
+	if (quoting === "cmd") {
+		if (value === "") return '""';
+		return SAFE_SHELL_TOKEN.test(value) ? value : quoteCmdArg(value);
+	}
 	if (value === "") return "''";
 	if (SAFE_SHELL_TOKEN.test(value)) return value;
 	return quoteSingleShell(value);
@@ -72,9 +104,15 @@ export function hasShellSyntax(commandText: string): boolean {
 
 // The agent settings store a command with shell syntax whole, with no args,
 // as shell code to run as written.
-export function agentCommandText(command: string, args: string[]): string {
+export function agentCommandText(
+	command: string,
+	args: string[],
+	quoting: ShellQuoting = "posix",
+): string {
 	if (args.length === 0 && hasShellSyntax(command)) return command;
-	return [command, ...args].map(quoteShellToken).join(" ");
+	return [command, ...args]
+		.map((token) => quoteShellToken(token, quoting))
+		.join(" ");
 }
 
 export function envOverlayPrefix(env: Record<string, string>): string {

@@ -187,6 +187,19 @@ describe("buildArgvCommand", () => {
 			"claude --model=opus '' '~/x' '=ls' '%self' 'a b' '$(id)' '`id`' 'a;id'",
 		);
 	});
+
+	it("quotes for cmd, which reads a single quote as an ordinary character", () => {
+		expect(buildArgvCommand(["claude", "salut ca va ?"], "cmd")).toBe(
+			'claude "salut ca va ?"',
+		);
+		expect(buildArgvCommand(['il a dit "ok"'], "cmd")).toBe(
+			'"il a dit \\"ok\\""',
+		);
+		expect(buildArgvCommand(["a & b", "c | d"], "cmd")).toBe('"a & b" "c | d"');
+		expect(buildArgvCommand(["C:\\tmp\\x"], "cmd")).toBe('"C:\\tmp\\x"');
+		// A trailing backslash would otherwise escape the closing quote.
+		expect(buildArgvCommand(["C:\\tmp\\"], "cmd")).toBe('"C:\\tmp\\\\"');
+	});
 });
 
 describe("agentCommandText", () => {

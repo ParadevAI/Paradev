@@ -1,6 +1,18 @@
 import os from "node:os";
+import type { ShellQuoting } from "@superset/shared/agent-prompt-launch";
 
 type ShellEnvSource = Record<string, string | undefined>;
+
+/**
+ * How to quote a command that is typed into a terminal's shell. It lives
+ * beside `resolveConfiguredShell` so the two stay in step: a Windows terminal
+ * runs COMSPEC, which is cmd.
+ */
+export function defaultShellQuoting(
+	platform: NodeJS.Platform = process.platform,
+): ShellQuoting {
+	return platform === "win32" ? "cmd" : "posix";
+}
 
 export interface ResolveConfiguredShellOptions {
 	platform?: NodeJS.Platform;

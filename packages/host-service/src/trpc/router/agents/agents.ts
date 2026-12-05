@@ -20,6 +20,7 @@ import {
 	buildArgvCommand,
 	buildPromptCommandString,
 	envOverlayPrefix,
+	type ShellQuoting,
 	sanitizePromptForPty,
 } from "@superset/shared/agent-prompt-launch";
 import {
@@ -41,6 +42,7 @@ import { refreshModelMetadata } from "../../../model-catalog/metadata";
 import { reportedEfforts } from "../../../model-catalog/reported";
 import { sessionModelCatalog } from "../../../model-catalog/session";
 import { createTerminalSessionInternal } from "../../../terminal/terminal";
+import { defaultShellQuoting } from "../../../terminal/user-shell";
 import type {
 	TerminalAgentBinding,
 	TerminalAgentStore,
@@ -86,8 +88,10 @@ export function buildAgentCommandString(
 		resumeSessionId?: string;
 		forkSessionId?: string;
 		randomId?: string;
+		quoting?: ShellQuoting;
 	} = {},
 ): string {
+	const quoting = options.quoting ?? "posix";
 	const randomId = options.randomId ?? crypto.randomUUID();
 	const prompt = sanitizePromptForPty(rawPrompt);
 	const resumeArgv = options.resumeSessionId
@@ -98,7 +102,10 @@ export function buildAgentCommandString(
 		: [];
 	const baseArgv = [...modelArgs, ...resumeArgv, ...forkArgv];
 	const withCommand = (argv: string[]) =>
-		[agentCommandText(config.command, config.args), buildArgvCommand(argv)]
+		[
+			agentCommandText(config.command, config.args, quoting),
+			buildArgvCommand(argv, quoting),
+		]
 			.filter(Boolean)
 			.join(" ");
 
@@ -422,6 +429,7 @@ export function validateAgentLaunchOptions(
 export function buildTerminalAgentLaunch(
 	db: HostDb,
 	input: AgentRunInput,
+	quoting: ShellQuoting = "posix",
 ): { fullCommand: string; label: string; config: ResolvedHostAgentConfig } {
 	const config = resolveHostAgentConfig(db, input.agent);
 	if (!config) {
@@ -495,6 +503,7 @@ export function buildTerminalAgentLaunch(
 		{
 			resumeSessionId: input.resumeSessionId,
 			forkSessionId: input.forkSessionId,
+			quoting,
 		},
 	);
 	const modelEnv = buildAgentModelEnv(launchPresetId, input.model);
@@ -565,6 +574,7 @@ async function runTerminalAgent(
 	const { fullCommand, label, config } = buildTerminalAgentLaunch(
 		ctx.db,
 		input,
+		defaultShellQuoting(),
 	);
 
 	const result = await createTerminalSessionInternal({
