@@ -11,6 +11,7 @@ import {
 import {
 	SidebarSlide,
 	type SidebarSlideMode,
+	type SidebarSlideMove,
 } from "renderer/routes/_authenticated/_dashboard/components/SidebarSlide";
 import { ResizablePanel } from "renderer/screens/main/components/ResizablePanel";
 import { clampSideWidth } from "./utils/clampSideWidth";
@@ -34,7 +35,8 @@ interface WorkspaceSplitLayoutProps {
 	defaultWidth: (containerWidth: number) => number;
 	onWidthChange: (width: number) => void;
 	onResizingChange: (isResizing: boolean) => void;
-	onLayoutFrame?: () => void;
+	onMoveStart?: (move: SidebarSlideMove) => Promise<void> | undefined;
+	onMoveEnd?: () => void;
 	keepMounted: boolean;
 	durationMs?: number;
 	sidePanelClassName?: string;
@@ -52,7 +54,8 @@ export function WorkspaceSplitLayout({
 	defaultWidth,
 	onWidthChange,
 	onResizingChange,
-	onLayoutFrame,
+	onMoveStart,
+	onMoveEnd,
 	keepMounted,
 	durationMs,
 	sidePanelClassName,
@@ -115,7 +118,8 @@ export function WorkspaceSplitLayout({
 			<SidebarSlide
 				mode={mode}
 				width={clamped.width}
-				onLayoutFrame={onLayoutFrame}
+				onMoveStart={onMoveStart}
+				onMoveEnd={onMoveEnd}
 				keepMounted={keepMounted}
 				durationMs={durationMs}
 			>
