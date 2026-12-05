@@ -6,16 +6,15 @@ import { getKey } from "main/lib/window-registry/window-registry";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";
 
-// Full disks and permission walls on the user's state file are their
-// environment, not bugs.
+// Permission walls on the user's state file are their environment, not bugs.
 async function writeAppState(): Promise<void> {
 	try {
 		await appState.write();
 	} catch (error) {
 		const errno = (error as NodeJS.ErrnoException | null)?.code;
-		if (errno === "ENOSPC" || errno === "EACCES" || errno === "EPERM") {
+		if (errno === "EACCES" || errno === "EPERM") {
 			throw new TRPCError({
-				code: errno === "ENOSPC" ? "PRECONDITION_FAILED" : "FORBIDDEN",
+				code: "FORBIDDEN",
 				message: error instanceof Error ? error.message : String(error),
 			});
 		}

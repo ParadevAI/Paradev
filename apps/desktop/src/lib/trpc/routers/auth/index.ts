@@ -19,7 +19,6 @@ import {
 	saveToken,
 	stateStore,
 } from "./utils/auth-functions";
-import { writeAuth } from "./utils/write-auth";
 
 export const createAuthRouter = () => {
 	return router({
@@ -38,7 +37,7 @@ export const createAuthRouter = () => {
 				}),
 			)
 			.mutation(async ({ input }) => {
-				await writeAuth(() => saveToken(input));
+				await saveToken(input);
 				return { success: true };
 			}),
 
@@ -51,7 +50,7 @@ export const createAuthRouter = () => {
 				}),
 			)
 			.mutation(async ({ input }) => {
-				return await writeAuth(() => saveOrganizationIds(input));
+				return await saveOrganizationIds(input);
 			}),
 
 		/**
@@ -126,7 +125,7 @@ export const createAuthRouter = () => {
 		signOut: publicProcedure.mutation(async () => {
 			getHostServiceCoordinator().stopAll();
 			endForwardingSession();
-			await writeAuth(() => clearToken());
+			await clearToken();
 			const pluginsRemoved = await forgetOrganizationPlugins().then(
 				() => true,
 				() => false,

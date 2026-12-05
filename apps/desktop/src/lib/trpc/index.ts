@@ -1,4 +1,5 @@
-import { initTRPC } from "@trpc/server";
+import { isStorageFull } from "@superset/shared/storage-full";
+import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { TrpcContext } from "./context";
 
@@ -73,4 +74,22 @@ const sentryMiddleware = t.middleware(async ({ next, path, type }) => {
 });
 
 export const router = t.router;
-export const publicProcedure = t.procedure.use(sentryMiddleware);
+const storageFullMiddleware = t.middleware(async ({ next }) => {
+	const result = await next();
+	if (
+		!result.ok &&
+		result.error.code === "INTERNAL_SERVER_ERROR" &&
+		isStorageFull(result.error.cause)
+	) {
+		throw new TRPCError({
+			code: "PRECONDITION_FAILED",
+			message: result.error.message,
+			cause: result.error.cause,
+		});
+	}
+	return result;
+});
+
+export const publicProcedure = t.procedure
+	.use(sentryMiddleware)
+	.use(storageFullMiddleware);

@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/node";
+import { isStorageFull } from "@superset/shared/storage-full";
 import { isI18nErrorCause } from "@superset/trpc/i18n-error";
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
@@ -141,9 +142,26 @@ const permissionDeniedMiddleware = t.middleware(async ({ next }) => {
 	return result;
 });
 
+const storageFullMiddleware = t.middleware(async ({ next }) => {
+	const result = await next();
+	if (
+		!result.ok &&
+		result.error.code === "INTERNAL_SERVER_ERROR" &&
+		isStorageFull(result.error.cause)
+	) {
+		throw new TRPCError({
+			code: "PRECONDITION_FAILED",
+			message: result.error.message,
+			cause: result.error.cause,
+		});
+	}
+	return result;
+});
+
 const baseProcedure = t.procedure
 	.use(sentryMiddleware)
-	.use(permissionDeniedMiddleware);
+	.use(permissionDeniedMiddleware)
+	.use(storageFullMiddleware);
 
 export const router = t.router;
 export const createCallerFactory = t.createCallerFactory;
