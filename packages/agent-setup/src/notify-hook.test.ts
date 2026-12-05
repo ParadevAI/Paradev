@@ -1,10 +1,11 @@
-import { describe, expect, it } from "bun:test";
+import { afterAll, describe, expect, it } from "bun:test";
 import {
 	accessSync,
 	constants,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
+	rmSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -62,6 +63,10 @@ function scriptFile(script: string): string {
 	writeFileSync(file, script);
 	return file;
 }
+
+afterAll(() => {
+	rmSync(scriptFileDir, { recursive: true, force: true });
+});
 
 function runNotifyHook(
 	input: Record<string, unknown>,
