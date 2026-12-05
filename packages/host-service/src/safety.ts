@@ -16,6 +16,7 @@
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import * as Sentry from "@sentry/node";
+import { ignoreClosedStdio } from "@superset/shared/closed-stdio";
 import { caught } from "./runtime/box-log-filter";
 
 let safetyNetInstalled = false;
@@ -54,6 +55,7 @@ export function installUpgradeSocketGuard(server: {
 export function installProcessSafetyNet(): void {
 	if (safetyNetInstalled) return;
 	safetyNetInstalled = true;
+	ignoreClosedStdio();
 
 	process.on("uncaughtException", (error, origin) => {
 		console.error("[host-service] uncaughtException — staying up", {
