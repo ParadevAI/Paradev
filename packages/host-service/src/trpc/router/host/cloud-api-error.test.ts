@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { TRPCClientError } from "@trpc/client";
 import { TRPCError } from "@trpc/server";
 import { createApiClient } from "../../../api";
+import { fetchCloudApi } from "../../../api/fetchCloudApi";
 import { JwtApiAuthProvider } from "../../../providers/auth/JwtAuthProvider";
 import {
 	rethrowCloudUnreachable,
@@ -17,135 +18,142 @@ function capture(error: unknown): TRPCError | null {
 	}
 }
 
-/**
- * The shape a tRPC client produces when fetch never completes: the client
- * error's message is always the useless "fetch failed", the undici TypeError
- * carries no code, and the real signal sits one more level down.
- */
-function transportFailure(cause: Error): unknown {
-	return TRPCClientError.from(new TypeError("fetch failed", { cause }));
-}
-
 function codedError(message: string, code: string): Error {
 	return Object.assign(new Error(message), { code });
 }
 
+const originalFetch = globalThis.fetch;
+afterEach(() => {
+	globalThis.fetch = originalFetch;
+});
+
+function apiClient() {
+	return createApiClient(
+		"https://api.superset.test",
+		{ getHeaders: async () => ({}), invalidateCache: () => {} } as never,
+		"00000000-0000-0000-0000-000000000001",
+	);
+}
+
+async function cloudCall(
+	fetchImpl: (init?: RequestInit) => Promise<Response>,
+): Promise<unknown> {
+	globalThis.fetch = ((_: unknown, init?: RequestInit) =>
+		fetchImpl(init)) as unknown as typeof fetch;
+	return apiClient()
+		.organization.getByIdFromJwt.query({
+			id: "00000000-0000-0000-0000-000000000001",
+		})
+		.then(() => null)
+		.catch((error: unknown) => error);
+}
+
+function rejectWith(cause: unknown) {
+	return async () => {
+		throw new TypeError("fetch failed", { cause });
+	};
+}
+
 describe("rethrowCloudUnreachable", () => {
-	test("read timeout on an established socket (HOST-SERVICE-1B)", () => {
-		const thrown = capture(
-			transportFailure(codedError("read ETIMEDOUT", "ETIMEDOUT")),
+	test("a refused connect on every address (DESKTOP-21Y)", async () => {
+		const refused = Object.assign(
+			new AggregateError([
+				codedError("connect EBADF 192.0.2.1:443", "EBADF"),
+				codedError("connect EBADF 192.0.2.2:443", "EBADF"),
+			]),
+			{ code: "EBADF" },
 		);
+		const thrown = capture(await cloudCall(rejectWith(refused)));
 		expect(thrown?.code).toBe("SERVICE_UNAVAILABLE");
-		expect(thrown?.message).toContain("read ETIMEDOUT");
+		expect(thrown?.message).toContain("EBADF");
 	});
 
-	test("undici headers timeout (HOST-SERVICE-43)", () => {
-		const headersTimeout = codedError(
-			"Headers Timeout Error",
-			"UND_ERR_HEADERS_TIMEOUT",
-		);
-		headersTimeout.name = "HeadersTimeoutError";
-		const thrown = capture(transportFailure(headersTimeout));
+	test("the other side closes the socket (HOST-SERVICE-DK)", async () => {
+		const closed = codedError("other side closed", "UND_ERR_SOCKET");
+		const thrown = capture(await cloudCall(rejectWith(closed)));
 		expect(thrown?.code).toBe("SERVICE_UNAVAILABLE");
-		expect(thrown?.message).toContain("Headers Timeout Error");
+		expect(thrown?.message).toContain("other side closed");
 	});
 
-	test("captive portal presents its own certificate (HOST-SERVICE-46)", () => {
-		const thrown = capture(
-			transportFailure(
-				codedError(
-					"Hostname/IP does not match certificate's altnames: Host: api.example.invalid. is not in the cert's altnames: DNS:portal.captive.invalid",
-					"ERR_TLS_CERT_ALTNAME_INVALID",
-				),
+	test("a TLS alert with no code (HOST-SERVICE-F0)", async () => {
+		const alert = new Error("SSL routines:TLSV1_ALERT_INTERNAL_ERROR");
+		const thrown = capture(await cloudCall(rejectWith(alert)));
+		expect(thrown?.code).toBe("SERVICE_UNAVAILABLE");
+	});
+
+	test("the request deadline fires (DESKTOP-1XK)", async () => {
+		const deadline = AbortSignal.abort(
+			new DOMException(
+				"The operation was aborted due to timeout",
+				"TimeoutError",
 			),
 		);
+		const error = await fetchCloudApi("https://api.superset.test", {
+			signal: deadline,
+		}).catch((caught: unknown) => caught);
+		const thrown = capture(TRPCClientError.from(error as Error));
 		expect(thrown?.code).toBe("SERVICE_UNAVAILABLE");
-		expect(thrown?.message).toContain("does not match certificate's altnames");
+		expect(thrown?.message).toContain("aborted due to timeout");
 	});
 
-	const unreachableCodes = [
-		["ECONNREFUSED", "connect ECONNREFUSED 10.0.0.1:443"],
-		["ECONNRESET", "read ECONNRESET"],
-		["ENOTCONN", "read ENOTCONN"],
-		["EADDRNOTAVAIL", "read EADDRNOTAVAIL"],
-		["ENOTFOUND", "getaddrinfo ENOTFOUND api.example.invalid"],
-		["EAI_AGAIN", "getaddrinfo EAI_AGAIN api.example.invalid"],
-		["EHOSTUNREACH", "connect EHOSTUNREACH 10.0.0.1:443"],
-		["ENETUNREACH", "connect ENETUNREACH 10.0.0.1:443"],
-		["UND_ERR_CONNECT_TIMEOUT", "Connect Timeout Error"],
-		[
-			"UNABLE_TO_VERIFY_LEAF_SIGNATURE",
-			"unable to verify the first certificate",
-		],
-		["UNABLE_TO_GET_ISSUER_CERT", "unable to get issuer certificate"],
-		[
-			"UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
-			"unable to get local issuer certificate",
-		],
-		[
-			"SELF_SIGNED_CERT_IN_CHAIN",
-			"self-signed certificate in certificate chain",
-		],
-		["DEPTH_ZERO_SELF_SIGNED_CERT", "self-signed certificate"],
-	] as const;
-
-	for (const [code, message] of unreachableCodes) {
-		test(`${code} is the cloud being unreachable`, () => {
-			const thrown = capture(transportFailure(codedError(message, code)));
-			expect(thrown?.code).toBe("SERVICE_UNAVAILABLE");
-			expect(thrown?.message).toContain(message);
-		});
-	}
-
-	test("an HTML body where JSON was expected still reports (HOST-SERVICE-41)", () => {
+	test("a transport error that did not come from a cloud fetch still reports", () => {
 		const thrown = capture(
 			TRPCClientError.from(
-				new SyntaxError(
-					"Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+				new TypeError("fetch failed", {
+					cause: codedError("read ECONNRESET", "ECONNRESET"),
+				}),
+			),
+		);
+		expect(thrown).toBeNull();
+	});
+
+	test("a request the caller cancelled still reports", async () => {
+		const controller = new AbortController();
+		controller.abort();
+		const error = await fetchCloudApi("https://api.superset.test", {
+			signal: controller.signal,
+		}).catch((caught: unknown) => caught);
+		expect((error as Error).name).toBe("AbortError");
+		expect(capture(TRPCClientError.from(error as Error))).toBeNull();
+	});
+
+	test("an expired certificate still reports", async () => {
+		const expired = codedError("certificate has expired", "CERT_HAS_EXPIRED");
+		expect(capture(await cloudCall(rejectWith(expired)))).toBeNull();
+	});
+
+	test("an HTML body where JSON was expected still reports (HOST-SERVICE-EK)", async () => {
+		const error = await cloudCall(
+			async () =>
+				new Response("<!DOCTYPE html><html></html>", {
+					status: 403,
+					headers: { "content-type": "text/html" },
+				}),
+		);
+		expect(error).not.toBeNull();
+		expect(capture(error)).toBeNull();
+	});
+
+	test("an application error from the cloud API still reports", async () => {
+		const error = await cloudCall(
+			async () =>
+				new Response(
+					JSON.stringify([
+						{
+							error: {
+								json: {
+									code: -32004,
+									message: "Organization not found",
+									data: { code: "NOT_FOUND", httpStatus: 404 },
+								},
+							},
+						},
+					]),
+					{ status: 404, headers: { "content-type": "application/json" } },
 				),
-			),
 		);
-		expect(thrown).toBeNull();
-	});
-
-	test("an application error from the cloud API still reports", () => {
-		const thrown = capture(
-			TRPCClientError.from({
-				error: {
-					code: -32001,
-					message: "UNAUTHORIZED",
-					data: { code: "UNAUTHORIZED", httpStatus: 401 },
-				},
-			}),
-		);
-		expect(thrown).toBeNull();
-	});
-
-	test("a not-found from the cloud API still reports", () => {
-		const thrown = capture(
-			TRPCClientError.from({
-				error: {
-					code: -32004,
-					message: "Organization not found",
-					data: { code: "NOT_FOUND", httpStatus: 404 },
-				},
-			}),
-		);
-		expect(thrown).toBeNull();
-	});
-
-	test("an error with no cause chain still reports", () => {
-		expect(capture(new Error("fetch failed"))).toBeNull();
-		expect(capture(new TypeError("fetch failed"))).toBeNull();
-	});
-
-	test("an expired certificate still reports", () => {
-		const thrown = capture(
-			transportFailure(
-				codedError("certificate has expired", "CERT_HAS_EXPIRED"),
-			),
-		);
-		expect(thrown).toBeNull();
+		expect(error).toBeInstanceOf(TRPCClientError);
+		expect(capture(error)).toBeNull();
 	});
 
 	test("our own typed error passes through untouched", () => {
@@ -160,11 +168,6 @@ describe("rethrowCloudUnreachable", () => {
 });
 
 describe("rethrowSessionRejected", () => {
-	const originalFetch = globalThis.fetch;
-	afterEach(() => {
-		globalThis.fetch = originalFetch;
-	});
-
 	async function cloudCallWithMintStatus(status: number): Promise<unknown> {
 		globalThis.fetch = (async () =>
 			new Response("{}", { status })) as unknown as typeof fetch;
