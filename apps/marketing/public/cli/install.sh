@@ -61,17 +61,19 @@ download_tarball() {
 
     info "Downloading $url"
     tmp="$(mktemp -t superset-install.XXXXXX)"
-    if ! curl -fsSL -o "$tmp" "$url"; then
-        # Some desktop versions have no CLI release, and `hosts add` asks for its own version.
-        if [ "$url" = "$latest_url" ]; then
+    if ! http_status=$(curl -fsSL -w '%{http_code}' -o "$tmp" "$url"); then
+        if [ "$fallback_latest" = true ] && [ "$http_status" = "404" ] \
+            && [ "$url" != "$latest_url" ]; then
+            warn "Release $TAG has no CLI archive for $target; falling back to cli-latest"
+            url="$latest_url"
+            info "Downloading $url"
+            if ! curl -fsSL -o "$tmp" "$url"; then
+                rm -f "$tmp"
+                error "Failed to download $url"
+            fi
+        else
             rm -f "$tmp"
             error "Failed to download $url"
-        fi
-        warn "No CLI release ${TAG} for ${target}. Installing the latest release."
-        info "Downloading $latest_url"
-        if ! curl -fsSL -o "$tmp" "$latest_url"; then
-            rm -f "$tmp"
-            error "Failed to download $latest_url"
         fi
     fi
     echo "$tmp"
@@ -137,6 +139,19 @@ update_path() {
 }
 
 main() {
+    fallback_latest=false
+    no_next_steps=false
+    for arg in "$@"; do
+        case "$arg" in
+            --fallback-latest) fallback_latest=true ;;
+            --no-next-steps)
+                no_next_steps=true
+                # Released hosts add clients pass only this option.
+                fallback_latest=true
+                ;;
+        esac
+    done
+
     printf "${BOLD}Installing Paradev CLI${RESET}\n\n"
 
     target="$(detect_target)"
@@ -160,7 +175,7 @@ main() {
 
     printf "\n${GREEN}${BOLD}Installed!${RESET}\n"
     # `paradev hosts add` signs the machine in itself, so it skips this advice.
-    if [ "${1:-}" = "--no-next-steps" ]; then
+    if [ "$no_next_steps" = true ]; then
         return
     fi
     printf "Run ${BOLD}exec \$SHELL${RESET} (or open a new terminal) to load the updated PATH.\n"
