@@ -15072,6 +15072,9 @@ msgstr "Naši investoři"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Náš pohled k srpnu 2026, na základě vlastního týmu a týmů, které sledujeme zblízka. F3 je z větší části otevřená. F4 je z větší části zavřená. Ta mezera je práce, která nás čeká."
 
+msgid "Out of credits"
+msgstr "Došly kredity"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Nedostatek paměti"
@@ -22780,9 +22783,6 @@ msgstr "Využití"
 
 msgid "Usage is out of date"
 msgstr "Údaje o využití jsou zastaralé"
-
-msgid "Usage limit"
-msgstr "Limit využití"
 
 msgid "Usage limit reached"
 msgstr "Dosažen limit využití"
