@@ -13,6 +13,7 @@ import { desiredPluginMcpServers } from "@superset/shared/plugins";
 import { createApiClient } from "../api/createApiClient";
 import { env } from "../env";
 import { SandboxApiAuthProvider } from "../providers/auth";
+import { setAgentIntegrationsReady } from "./agent-integrations-ready";
 import { caught } from "./box-log-filter";
 import { seedSandboxPlugins } from "./sandbox-plugins";
 
@@ -127,25 +128,21 @@ async function provisionAgentIntegrations({
 	}
 }
 
-let agentIntegrationsReady: Promise<unknown> | null = null;
+let started = false;
 
 /**
  * Starts provisioning without holding up listen(). Agent launches await
- * `waitForAgentIntegrations()`. An organization plugin tree already on the
+ * `waitForAgentIntegrations()` (./agent-integrations-ready). An organization plugin tree already on the
  * drive is used as it is, and downloaded again after that.
  */
 export function startAgentIntegrationsProvisioning(): void {
-	if (agentIntegrationsReady) return;
+	if (started) return;
+	started = true;
 	const ready = provisionAgentIntegrations({ preferCache: true });
-	agentIntegrationsReady = ready;
+	setAgentIntegrationsReady(ready);
 	void ready.then(({ servedFromCache }) =>
 		servedFromCache
 			? provisionAgentIntegrations({ preferCache: false })
 			: undefined,
 	);
-}
-
-/** Resolves at once when provisioning never started (desktop-spawned hosts, tests). */
-export async function waitForAgentIntegrations(): Promise<void> {
-	await agentIntegrationsReady;
 }

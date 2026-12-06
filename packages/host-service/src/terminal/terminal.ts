@@ -45,7 +45,7 @@ import { terminalSessions, workspaces } from "../db/schema.ts";
 import type { EventBus } from "../events/index.ts";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager.ts";
 import { getProjectIncludingDeleted } from "../projects/local-project-store.ts";
-import { waitForAgentIntegrations } from "../runtime/agent-provisioning.ts";
+import { waitForAgentIntegrations } from "../runtime/agent-integrations-ready.ts";
 import {
 	getPathState,
 	inaccessiblePathMessage,
