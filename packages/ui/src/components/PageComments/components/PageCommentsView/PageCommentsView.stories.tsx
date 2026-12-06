@@ -340,7 +340,7 @@ export const FindInPage: Story = {
 	},
 };
 
-/** A comment started at the top while the update notice shows: the notice never covers the composer. */
+/** A comment started at the top of the page while the update notice shows: the composer opens below the notice. */
 export const ComposingUnderUpdateNotice: Story = {
 	render: NewVersionAvailable.render,
 	play: async ({ canvasElement }) => {
@@ -352,18 +352,9 @@ export const ComposingUnderUpdateNotice: Story = {
 		const card = (
 			await canvas.findByPlaceholderText("Write a comment…")
 		).closest("[data-comment-ui]");
-		const banner = canvas.getByRole("status").getBoundingClientRect();
-		const box = card?.getBoundingClientRect();
-		if (!box) throw new Error("The composer has no card");
-		const left = Math.max(box.left, banner.left);
-		const right = Math.min(box.right, banner.right);
-		const top = Math.max(box.top, banner.top);
-		const bottom = Math.min(box.bottom, banner.bottom);
-		if (right <= left || bottom <= top) return;
-		const onTop = document.elementFromPoint(
-			(left + right) / 2,
-			(top + bottom) / 2,
+		const notice = canvas.getByRole("status").getBoundingClientRect();
+		await expect(card?.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+			notice.bottom,
 		);
-		await expect(card?.contains(onTop)).toBe(true);
 	},
 };
