@@ -87,7 +87,9 @@ export function withPendingCloudLaunch(
 		panes: [
 			{
 				kind: PENDING_CLOUD_LAUNCH_PANE_KIND,
-				titleOverride: cloudLaunchAgentLabel(launch.agent),
+				...(launch.surface === "terminal"
+					? { titleOverride: cloudLaunchAgentLabel(launch.agent) }
+					: {}),
 				data: {
 					draftId: crypto.randomUUID(),
 					agentId: launch.agent,

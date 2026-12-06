@@ -1,11 +1,18 @@
+import { Trans, useLingui } from "@lingui/react/macro";
 import type { RendererContext } from "@superset/panes";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { provisioningSince } from "renderer/routes/_authenticated/_dashboard/utils/provisioningSince";
+import {
+	CLOUD_START_STUCK_AFTER_SECONDS,
+	useElapsedAtLeast,
+} from "renderer/routes/_authenticated/_dashboard/workspace/hooks/useElapsedSeconds";
 import type {
 	PaneViewerData,
 	PendingCloudLaunchPaneData,
 } from "../../../../../../types";
 import { chatDraftKey } from "../../../../utils/chatDraftKey";
 import { DraftChat } from "../../../ChatPane/components/AcpChatPane/components/DraftChat";
+import { WorkingFor } from "../../../ChatSession/components/Transcript/components/TurnGroupSection/components/WorkingFor";
 
 export function PendingCloudChat({
 	ctx,
@@ -14,7 +21,10 @@ export function PendingCloudChat({
 	ctx: RendererContext<PaneViewerData>;
 	workspaceId: string;
 }) {
+	const { t } = useLingui();
 	const data = ctx.pane.data as PendingCloudLaunchPaneData;
+	const [since] = useState(() => provisioningSince(workspaceId));
+	const slow = useElapsedAtLeast(since, CLOUD_START_STUCK_AFTER_SECONDS);
 	const launched = useMemo(
 		() =>
 			data.launchPrompt
@@ -42,6 +52,23 @@ export function PendingCloudChat({
 				});
 			}}
 			queued={queued}
+			status={
+				<>
+					<WorkingFor
+						label={t({ message: "Starting cloud workspace" })}
+						startedAtMs={since}
+					/>
+					{slow && (
+						<p className="text-muted-foreground text-xs">
+							<Trans>
+								This is taking longer than usual. The sandbox may still be
+								pulling its image. It keeps going whether this window is open or
+								not.
+							</Trans>
+						</p>
+					)}
+				</>
+			}
 			workspaceId={workspaceId}
 		/>
 	);
