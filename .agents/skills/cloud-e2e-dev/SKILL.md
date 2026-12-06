@@ -48,6 +48,7 @@ reason on the first failed check:
 | `DATABASE_URL` and `DATABASE_URL_UNPOOLED` are not on Neon's default branch | the dev API writing to the production database |
 | the production gate answers 401 to a ticket signed with the local `SANDBOX_GATE_SECRET` | tickets and box credentials that production accepts |
 | `VERCEL_SANDBOX_PROJECT_ID` is not production's `sandboxes` project | the dev API creating, stopping or deleting boxes in production |
+| Vercel returns that project for `VERCEL_SANDBOX_TOKEN` and `VERCEL_SANDBOX_TEAM_ID` | a session that fails only at the first create, on a token that is not real (a value pasted from the wrong clipboard is not one of the template fakes) |
 | through the tunnel, a request with a junk box credential gets 403 | a public URL onto a dev API that signs in with known credentials |
 
 Quick tunnels are rate limited (`429` from `trycloudflare.com`). Wait a few

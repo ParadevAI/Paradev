@@ -118,6 +118,21 @@ async function refuseProductionGateSecret() {
 	step("production gate refuses local tickets");
 }
 
+/** Stops: a whole session of setup before the first create fails on Vercel auth. */
+async function refuseUnusableSandboxToken() {
+	const project = env.VERCEL_SANDBOX_PROJECT_ID ?? "";
+	const status = await fetch(
+		`https://api.vercel.com/v9/projects/${project}?teamId=${env.VERCEL_SANDBOX_TEAM_ID}`,
+		{ headers: { authorization: `Bearer ${env.VERCEL_SANDBOX_TOKEN}` } },
+	).then(
+		(response) => response.status,
+		() => "no answer",
+	);
+	if (status !== 200)
+		fail(`Vercel gave ${status} for ${project} with VERCEL_SANDBOX_TOKEN`);
+	step(`VERCEL_SANDBOX_TOKEN reads ${project}`);
+}
+
 /** Its own process group, so closing kills it and everything it started. */
 function spawnGroup(command: string, args: string[], cwd: string) {
 	const stderr = command === "cloudflared" ? "pipe" : "ignore";
@@ -225,6 +240,7 @@ await refuseProductionGateSecret();
 if (env.VERCEL_SANDBOX_PROJECT_ID === PRODUCTION_SANDBOX_PROJECT_ID) {
 	fail("VERCEL_SANDBOX_PROJECT_ID is production's sandboxes project");
 }
+await refuseUnusableSandboxToken();
 process.on("exit", closeEverything);
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
 	process.on(signal, () => process.exit(1));
