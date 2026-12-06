@@ -10,7 +10,7 @@ import { queueProvision, startCloudWorkspace } from "./start";
 const published: { delaySeconds?: number }[] = [];
 const provisioned: unknown[] = [];
 stub(jobs, {
-	publishCloudWorkspaceJob: async (args: { delaySeconds?: number }) => {
+	queueCloudWorkspaceJob: async (args: { delaySeconds?: number }) => {
 		published.push(args);
 	},
 });

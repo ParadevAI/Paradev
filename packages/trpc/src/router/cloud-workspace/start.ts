@@ -31,7 +31,7 @@ import {
 import { pushWorkspaceAccess } from "../../lib/workspace-access";
 import { userError } from "../../trpc";
 import { recordCloudWorkspaceActivity } from "./activity";
-import { publishCloudWorkspaceJob } from "./jobs";
+import { queueCloudWorkspaceJob } from "./jobs";
 import { assertMayBoot } from "./meter";
 import {
 	FALLBACK_NAME,
@@ -319,7 +319,7 @@ const PROVISION_BACKSTOP_DELAY_SECONDS = 15 * 60;
 /** Provisions in this request, with a delayed job that retries a run whose instance died. */
 export function queueProvision(job: ProvisionCloudWorkspaceInput): void {
 	waitUntil(
-		publishCloudWorkspaceJob({
+		queueCloudWorkspaceJob({
 			path: "/api/cloud-workspaces/provision",
 			body: job,
 			delaySeconds: PROVISION_BACKSTOP_DELAY_SECONDS,

@@ -78,10 +78,12 @@ stub(attachments, { anchorAttachments: async () => {} });
 stub(activity, { recordCloudWorkspaceActivity: async () => {} });
 stub(workspaceAccess, { pushWorkspaceAccess: () => {} });
 stub(userSettings, { acpChatEnabled: async () => true });
+const queueJob = async (job: { body: (typeof queuedJobs)[0] }) => {
+	queuedJobs.push(job.body);
+};
 stub(jobs, {
-	publishCloudWorkspaceJob: async (job: { body: (typeof queuedJobs)[0] }) => {
-		queuedJobs.push(job.body);
-	},
+	queueCloudWorkspaceJob: queueJob,
+	publishCloudWorkspaceJob: queueJob,
 });
 stub(guards, {
 	assertMember: async () => {},

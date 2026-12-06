@@ -182,7 +182,7 @@ stub(sandboxSleep, {
 	},
 });
 stub(jobs, {
-	publishCloudWorkspaceJob: async (job: {
+	queueCloudWorkspaceJob: async (job: {
 		delaySeconds?: number;
 		body: { bootId: string };
 	}) => {

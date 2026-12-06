@@ -10,7 +10,7 @@ import {
 	sandboxHostSecretFor,
 	stopSandbox,
 } from "../../lib/sandbox";
-import { publishCloudWorkspaceJob } from "./jobs";
+import { queueCloudWorkspaceJob } from "./jobs";
 import { queueSettleWorkspace } from "./meter";
 import { recordBoxStopped } from "./sandbox-sleep";
 
@@ -130,7 +130,7 @@ function queueReapStage(
 	input: ReapArchivedCloudWorkspaceInput,
 	delaySeconds: number,
 ): Promise<void> {
-	return publishCloudWorkspaceJob({
+	return queueCloudWorkspaceJob({
 		path: "/api/cloud-workspaces/reap",
 		body: input,
 		delaySeconds,

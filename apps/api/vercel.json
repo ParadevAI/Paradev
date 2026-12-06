@@ -4,6 +4,15 @@
 		"src/app/api/cloud-workspaces/jobs/reap-retention/route.ts": {
 			"experimentalTriggers": [{ "type": "schedule/v1beta" }]
 		},
+		"src/app/api/cloud-workspaces/jobs/run/route.ts": {
+			"experimentalTriggers": [
+				{
+					"type": "queue/v2beta",
+					"topic": "cloud-workspace-jobs",
+					"maxDeliveries": 3
+				}
+			]
+		},
 		"src/app/api/cloud-workspaces/jobs/reap-retention-item/route.ts": {
 			"experimentalTriggers": [
 				{

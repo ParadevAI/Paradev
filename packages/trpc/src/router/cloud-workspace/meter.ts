@@ -52,7 +52,7 @@ import {
 	MEMORY_MB_PER_VCPU,
 	stopSandbox,
 } from "../../lib/sandbox";
-import { publishCloudWorkspaceJob } from "./jobs";
+import { queueCloudWorkspaceJob } from "./jobs";
 import { recordBoxStopped } from "./sandbox-sleep";
 
 const LOCK_WINDOW_MS = 30 * 60 * 1000;
@@ -798,7 +798,7 @@ async function setUsageStopAt(boot: Boot, at: Date | null): Promise<void> {
 }
 
 function queueSettle(bootId: string, delaySeconds?: number): Promise<void> {
-	return publishCloudWorkspaceJob({
+	return queueCloudWorkspaceJob({
 		path: "/api/cloud-workspaces/meter",
 		body: { bootId },
 		...(delaySeconds ? { delaySeconds } : {}),

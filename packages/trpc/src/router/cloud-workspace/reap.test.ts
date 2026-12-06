@@ -64,13 +64,13 @@ stub(sandbox, {
 	},
 });
 stub(jobs, {
-	publishCloudWorkspaceJob: (job: {
+	queueCloudWorkspaceJob: (job: {
 		path: string;
 		body: { stage: Stage };
 		delaySeconds?: number;
 	}) => {
 		if (job.body.stage === failingStage) {
-			return Promise.reject(new Error("qstash down"));
+			return Promise.reject(new Error("queue down"));
 		}
 		queued.push({
 			path: job.path,
