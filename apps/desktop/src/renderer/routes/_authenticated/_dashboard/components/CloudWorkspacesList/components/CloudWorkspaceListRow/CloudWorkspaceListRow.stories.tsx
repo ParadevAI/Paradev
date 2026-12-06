@@ -165,51 +165,88 @@ export const LongName: Story = {
 };
 
 const MIN_NAME_WIDTH = 64;
+const LONG_REPO = "superset-sh/cloud-workspace-sandbox-golden-images";
+
+function chipsOf(canvasElement: HTMLElement) {
+	const canvas = within(canvasElement);
+	return {
+		canvas,
+		repo: canvas.getByText(/cloud-workspace-sandbox/).closest("button"),
+		pullRequest: canvas.getByText(/#7866/).closest("button"),
+	};
+}
+
+function expectInside(inner: Element | null, outer: Element | null) {
+	const a = inner?.getBoundingClientRect();
+	const b = outer?.getBoundingClientRect();
+	expect(a && b).toBeTruthy();
+	if (!a || !b) return;
+	expect(a.left).toBeGreaterThanOrEqual(b.left - 0.5);
+	expect(a.right).toBeLessThanOrEqual(b.right + 0.5);
+	expect(a.top).toBeGreaterThanOrEqual(b.top - 0.5);
+	expect(a.bottom).toBeLessThanOrEqual(b.bottom + 0.5);
+}
 
 const narrowPlay: Story["play"] = async ({ canvasElement }) => {
-	const canvas = within(canvasElement);
+	const { canvas, repo, pullRequest } = chipsOf(canvasElement);
 	const cell = canvasElement.querySelector("td");
 	const name = canvas.getByRole("button", { name: "Cloud presence" });
-	const chip = canvas.getByRole("button", { name: /cloud-workspace-sandbox/ });
-	const group = chip.parentElement;
-	await expect(cell).not.toBeNull();
-	await expect(group).not.toBeNull();
+	const group = pullRequest?.parentElement ?? null;
 	await expect(name.getBoundingClientRect().width).toBeGreaterThanOrEqual(
 		MIN_NAME_WIDTH,
 	);
-	await expect(group?.getBoundingClientRect().right).toBeLessThanOrEqual(
-		cell?.getBoundingClientRect().right ?? 0,
+	await expect(repo).toBeVisible();
+	await expect(pullRequest).toBeVisible();
+	expectInside(group, cell);
+	expectInside(repo, group);
+	expectInside(pullRequest, group);
+	const label = within(repo as HTMLElement).getByText(
+		/cloud-workspace-sandbox/,
 	);
-	await expect(chip.getBoundingClientRect().right).toBeLessThanOrEqual(
-		group?.getBoundingClientRect().right ?? 0,
-	);
-	const label = within(chip).getByText(/cloud-workspace-sandbox/);
 	await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
 	await expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
 };
 
 export const NarrowWithLongRepo: Story = {
-	parameters: { frameWidth: 420 },
-	args: {
-		item: {
-			...meta.args.item,
-			repos: ["superset-sh/cloud-workspace-sandbox-golden-images"],
-		},
-	},
+	parameters: { frameWidth: 600 },
+	args: { item: { ...meta.args.item, repos: [LONG_REPO] } },
 	play: narrowPlay,
 };
 
 export const NarrowWithLongRepoAndNoCreator: Story = {
-	parameters: { frameWidth: 420 },
+	parameters: { frameWidth: 600 },
 	args: {
 		showCreator: true,
 		item: {
 			...meta.args.item,
 			workspace: { ...meta.args.item.workspace, createdBy: null },
-			repos: ["superset-sh/cloud-workspace-sandbox-golden-images"],
+			repos: [LONG_REPO],
 		},
 	},
 	play: narrowPlay,
+};
+
+export const NarrowShowsPullRequestOnly: Story = {
+	parameters: { frameWidth: 520 },
+	args: { item: { ...meta.args.item, repos: [LONG_REPO] } },
+	play: async ({ canvasElement }) => {
+		const { repo, pullRequest } = chipsOf(canvasElement);
+		await expect(repo).not.toBeVisible();
+		await expect(pullRequest).toBeVisible();
+		expectInside(pullRequest, pullRequest?.parentElement ?? null);
+	},
+};
+
+export const TooNarrowForChips: Story = {
+	parameters: { frameWidth: 420 },
+	args: { item: { ...meta.args.item, repos: [LONG_REPO] } },
+	play: async ({ canvasElement }) => {
+		const { canvas, repo, pullRequest } = chipsOf(canvasElement);
+		await expect(repo).not.toBeVisible();
+		await expect(pullRequest).not.toBeVisible();
+		const name = canvas.getByRole("button", { name: "Cloud presence" });
+		await expect(name.scrollWidth).toBe(name.clientWidth);
+	},
 };
 
 export const Unread: Story = {

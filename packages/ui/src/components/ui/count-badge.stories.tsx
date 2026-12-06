@@ -36,12 +36,13 @@ const ICON_OVERLAP = 8;
 export const Overflow: Story = {
 	args: { children: "99+" },
 	play: async ({ canvasElement }) => {
-		const icon = canvasElement.querySelector("svg")?.getBoundingClientRect();
-		const badge = canvasElement
-			.querySelector("[data-slot=count-badge]")
-			?.getBoundingClientRect();
-		await expect(badge?.left).toBeGreaterThanOrEqual(
-			(icon?.right ?? 0) - ICON_OVERLAP,
+		const icon = canvasElement.querySelector("svg");
+		const badge = canvasElement.querySelector("[data-slot=count-badge]");
+		await expect(icon).not.toBeNull();
+		await expect(badge).not.toBeNull();
+		await expect(badge?.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+			(icon?.getBoundingClientRect().right ?? Number.POSITIVE_INFINITY) -
+				ICON_OVERLAP,
 		);
 	},
 };

@@ -86,7 +86,7 @@ export const Stack: Story = {
 		<div className="flex -space-x-1">
 			<Avatar className="ring-background ring-2">
 				<AvatarImage src={PHOTO} alt="Dana Whitfield" />
-				<AvatarFallback>DW</AvatarFallback>
+				<AvatarFallback className="text-xs">DW</AvatarFallback>
 			</Avatar>
 			{["PR", "MK", "+4"].map((initials) => (
 				<Avatar key={initials} className="ring-background ring-2">

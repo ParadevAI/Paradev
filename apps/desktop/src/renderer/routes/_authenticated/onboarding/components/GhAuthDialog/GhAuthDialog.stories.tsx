@@ -67,23 +67,47 @@ export const Install: Story = {
 	},
 };
 
+function cssColor(color: string | undefined) {
+	const probe = document.createElement("div");
+	probe.style.backgroundColor = color ?? "";
+	document.body.append(probe);
+	const computed = getComputedStyle(probe).backgroundColor;
+	probe.remove();
+	return computed;
+}
+
+async function expectTerminalBackground(dialog: HTMLElement, color: string) {
+	await waitFor(() => {
+		const xterm = dialog.querySelector<HTMLElement>(".xterm");
+		const box = xterm?.closest<HTMLElement>(".border");
+		expect(xterm).toBeTruthy();
+		expect(box).toBeTruthy();
+		expect(getComputedStyle(box as HTMLElement).backgroundColor).toBe(color);
+		expect(getComputedStyle(xterm as HTMLElement).backgroundColor).toBe(color);
+	});
+}
+
 export const LightTerminal: Story = {
 	globals: { theme: "light" },
 	play: async () => {
 		const dialog = await within(document.body).findByRole("dialog");
-		const probe = document.createElement("div");
-		probe.style.backgroundColor = terminalThemeFor("light").background ?? "";
-		document.body.append(probe);
-		const expected = getComputedStyle(probe).backgroundColor;
-		probe.remove();
-		await waitFor(() => {
-			const box = dialog
-				.querySelector<HTMLElement>(".xterm")
-				?.closest(".border");
-			expect(box).toBeTruthy();
-			expect(getComputedStyle(box as HTMLElement).backgroundColor).toBe(
-				expected,
-			);
-		});
+		await expectTerminalBackground(
+			dialog,
+			cssColor(terminalThemeFor("light").background),
+		);
+	},
+};
+
+export const ThemeChangeWhileOpen: Story = {
+	globals: { theme: "light" },
+	play: async () => {
+		const dialog = await within(document.body).findByRole("dialog");
+		const dark = terminalThemeFor("dark");
+		await expectTerminalBackground(
+			dialog,
+			cssColor(terminalThemeFor("light").background),
+		);
+		useThemeStore.setState({ terminalTheme: dark });
+		await expectTerminalBackground(dialog, cssColor(dark.background));
 	},
 };

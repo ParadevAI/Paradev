@@ -4,6 +4,7 @@ import {
 	HoverCardContent,
 	HoverCardTrigger,
 } from "@superset/ui/hover-card";
+import { cn } from "@superset/ui/utils";
 import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import { CloudRepositoryRow } from "renderer/routes/_authenticated/_dashboard/components/CloudRepositoryRow";
 import { CloudSection } from "renderer/routes/_authenticated/_dashboard/components/CloudSection";
@@ -12,11 +13,13 @@ import { CloudWorkspaceRowChip } from "../CloudWorkspaceRowChip";
 interface CloudWorkspaceReposBadgeProps {
 	repos: string[];
 	onOpenRepo: (fullName: string) => void;
+	className?: string;
 }
 
 export function CloudWorkspaceReposBadge({
 	repos,
 	onOpenRepo,
+	className,
 }: CloudWorkspaceReposBadgeProps) {
 	const [first] = repos;
 	if (!first) return null;
@@ -25,6 +28,7 @@ export function CloudWorkspaceReposBadge({
 		<HoverCard openDelay={150} closeDelay={100}>
 			<HoverCardTrigger asChild>
 				<CloudWorkspaceRowChip
+					className={cn("overflow-hidden", className)}
 					onClick={(event) => {
 						event.stopPropagation();
 						if (repos.length === 1) onOpenRepo(first);
