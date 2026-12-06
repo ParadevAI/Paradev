@@ -150,13 +150,13 @@ stub(Drive, {
 		drives.push(`empty:${name}`);
 		return {};
 	},
-	get: async ({ name }: { name: string }) => {
-		if (name !== currentTpl) throw notFound();
-		return {
-			fork: async ({ name: into }: { name: string }) => {
-				drives.push(`fork:${name}->${into}`);
-			},
-		};
+});
+stub(globalThis, {
+	fetch: async (url: string, init: RequestInit) => {
+		const name = new URL(url).pathname.split("/")[3];
+		if (name !== currentTpl) return new Response(null, { status: 404 });
+		drives.push(`fork:${name}->${JSON.parse(String(init.body)).name}`);
+		return new Response("{}");
 	},
 });
 

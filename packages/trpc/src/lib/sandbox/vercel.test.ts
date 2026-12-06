@@ -599,16 +599,21 @@ describe("waitForDriveDetached", () => {
 describe("forkWorkspaceDrive", () => {
 	const forked: string[] = [];
 	stub(Drive, {
-		get: async ({ name }: { name: string }) => ({
-			fork: async ({ name: into }: { name: string }) => {
-				if (forked.includes(`${name}->${into}`)) {
-					throw new APIError(new Response(null, { status: 409 }));
-				}
-				forked.push(`${name}->${into}`);
-			},
-		}),
+		get: async () => {
+			throw new Error("a fork does not read the template first");
+		},
 		getOrCreate: async ({ name, region }: { name: string; region: string }) => {
 			forked.push(`empty->${name} in ${region}`);
+		},
+	});
+	stub(globalThis, {
+		fetch: async (url: string, init: RequestInit) => {
+			const name = new URL(url).pathname.split("/")[3];
+			if (name === "tpl-missing") return new Response(null, { status: 404 });
+			const fork = `${name}->${JSON.parse(String(init.body)).name}`;
+			if (forked.includes(fork)) return new Response(null, { status: 409 });
+			forked.push(fork);
+			return new Response("{}");
 		},
 	});
 
@@ -617,6 +622,12 @@ describe("forkWorkspaceDrive", () => {
 		await forkWorkspaceDrive("tpl-1", "drive-ws", "sfo1");
 		await forkWorkspaceDrive(null, "drive-ws", "sfo1");
 		expect(forked).toEqual(["tpl-1->drive-ws", "empty->drive-ws in sfo1"]);
+	});
+
+	test("a fork the API refuses fails the provision", async () => {
+		await expect(
+			forkWorkspaceDrive("tpl-missing", "drive-ws-2", "sfo1"),
+		).rejects.toBeInstanceOf(APIError);
 	});
 });
 

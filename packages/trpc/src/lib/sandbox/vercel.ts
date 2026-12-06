@@ -283,12 +283,25 @@ export async function forkWorkspaceDrive(
 		});
 		return;
 	}
-	const source = await Drive.get({ ...credentials(), name: template });
-	await source.fork({ name: workspaceDrive }).catch((error) => {
-		if (!(error instanceof APIError && error.response.status === 409)) {
-			throw error;
-		}
-	});
+	// The SDK forks only from a handle that a GET of the template returns.
+	const { token, teamId, projectId } = credentials();
+	const response = await fetch(
+		`https://api.vercel.com/v1/drives/${encodeURIComponent(template)}/fork?${new URLSearchParams({ teamId, projectId })}`,
+		{
+			method: "POST",
+			headers: {
+				authorization: `Bearer ${token}`,
+				"content-type": "application/json",
+			},
+			body: JSON.stringify({ name: workspaceDrive }),
+		},
+	);
+	if (!response.ok && response.status !== 409) {
+		throw new APIError(response, {
+			message: `forking ${template} answered ${response.status}`,
+			text: await response.text(),
+		});
+	}
 }
 
 const DRIVE_DETACH_POLL_MS = 200;
