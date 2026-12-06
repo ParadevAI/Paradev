@@ -122,6 +122,7 @@ export function CloudWorkspaceListRow({
 							<Trans>Remove from sidebar</Trans>
 						</Button>
 						<Button
+							variant="secondary"
 							size="xs"
 							onClick={(event) => {
 								event.stopPropagation();
