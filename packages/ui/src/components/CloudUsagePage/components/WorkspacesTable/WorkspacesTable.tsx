@@ -149,7 +149,7 @@ export function WorkspacesTable({
 											{workspace.status === "asleep" &&
 												workspace.lastBoot?.endReason === "usage_limit" && (
 													<Badge variant="warning">
-														<Trans>Usage limit</Trans>
+														<Trans>Out of credits</Trans>
 													</Badge>
 												)}
 										</span>
