@@ -51,6 +51,15 @@ API, gate and desktop changes. A host-service change needs a published bundle.
   });
   await Bun.write(".env", lines.join("\n"));'
   ```
+- The dev project holds the agent-tools drive of the bundle the seeded
+  environment boots, `agent-tools-<region>-<bundle sha 12>`. Only a release
+  publishes it (`packages/sandbox/src/agent-tools.ts`), into the project it
+  releases to, so after a new bundle the dev project has none until someone
+  who runs releases publishes it there. Without it every create fails with
+  `Drive not found`. Do not publish it from an e2e session.
+- The database branch is a copy of production's schema, and setup does not
+  migrate it. After a rebase brings new migrations, run `bun run db:migrate`;
+  the first check below proves the branch is not production's.
 - The dev stack runs in tmux window `paradev:stack` (`.paradev/dev-stack.cloud.sh`),
   because the script restarts the API there.
 - The desktop signs in as the dev account, never as a person. Setup copies the
@@ -76,6 +85,7 @@ reason on the first failed check:
 | the production gate answers 401 to a ticket signed with the local `SANDBOX_GATE_SECRET` | tickets and box credentials that production accepts |
 | `VERCEL_SANDBOX_PROJECT_ID` is not production's `sandboxes` project | the dev API creating, stopping or deleting boxes in production |
 | Vercel returns that project for `VERCEL_SANDBOX_TOKEN` and `VERCEL_SANDBOX_TEAM_ID` | a session that fails only at the first create, on a token that is not real (a value pasted from the wrong clipboard is not one of the template fakes) |
+| the dev project has the seeded environment's agent-tools drive | a session whose every create fails with `Drive not found` |
 | through the tunnel, a request with a junk box credential gets 403 | a public URL onto a dev API that signs in with known credentials |
 
 After the checks, and before the gate starts, the script gives the dev account

@@ -11,12 +11,16 @@ import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { Drive } from "@vercel/sandbox";
 import { SQL } from "bun";
 import {
 	DEV_EMAIL,
 	DEV_PASSWORD,
 } from "../packages/shared/src/dev-credentials";
-import { SANDBOX_PORTS } from "../packages/shared/src/sandbox/contract";
+import {
+	SANDBOX_PORTS,
+	sandboxAgentToolsDrive,
+} from "../packages/shared/src/sandbox/contract";
 import {
 	SANDBOX_API_CREDENTIAL_HEADER,
 	sandboxApiCredential,
@@ -222,6 +226,32 @@ async function seedDevEnvironment() {
 	step(
 		`${E2E_ENVIRONMENT_NAME} on ${owner}/${name} in organization ${organizationId}`,
 	);
+	return organizationId as string;
+}
+
+/**
+ * Stops: every create failing with "Drive not found". A box mounts its
+ * bundle's agent-tools drive, which only a release publishes, per project.
+ */
+async function refuseMissingAgentToolsDrive(organizationId: string) {
+	const sql = new SQL(env.DATABASE_URL_UNPOOLED ?? "");
+	const [environment] = await sql`
+		select region, coalesce(bundle_sha, (select sha from sandbox_bundles order by released_at desc limit 1)) as bundle_sha
+		from environments where organization_id = ${organizationId} and name = ${E2E_ENVIRONMENT_NAME}`;
+	await sql.close();
+	const drive = sandboxAgentToolsDrive(
+		environment.region,
+		environment.bundle_sha,
+	);
+	const found = await Drive.get({
+		token: env.VERCEL_SANDBOX_TOKEN,
+		teamId: env.VERCEL_SANDBOX_TEAM_ID,
+		projectId: env.VERCEL_SANDBOX_PROJECT_ID,
+		name: drive,
+	}).catch(() => null);
+	if (!found)
+		fail(`${drive} is not in ${env.VERCEL_SANDBOX_PROJECT_ID}; see the skill`);
+	step(`${drive} is in ${env.VERCEL_SANDBOX_PROJECT_ID}`);
 }
 
 /** Its own process group, so closing kills it and everything it started. */
@@ -332,7 +362,7 @@ if (env.VERCEL_SANDBOX_PROJECT_ID === PRODUCTION_SANDBOX_PROJECT_ID) {
 	fail("VERCEL_SANDBOX_PROJECT_ID is production's sandboxes project");
 }
 await refuseUnusableSandboxToken();
-await seedDevEnvironment();
+await refuseMissingAgentToolsDrive(await seedDevEnvironment());
 process.on("exit", closeEverything);
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
 	process.on(signal, () => process.exit(1));
