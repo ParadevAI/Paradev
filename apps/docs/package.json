@@ -18,6 +18,7 @@
 		"@modelcontextprotocol/sdk": "1.32.0",
 		"@radix-ui/react-collapsible": "1.1.12",
 		"@radix-ui/react-scroll-area": "1.2.10",
+		"@sentry/browser": "10.75.2",
 		"@sentry/nextjs": "10.75.2",
 		"@superset/i18n": "workspace:*",
 		"@superset/shared": "workspace:*",

@@ -20,6 +20,7 @@
 		"@paper-design/shaders-react": "0.0.77",
 		"@pixabots/core": "0.5.0",
 		"@pixabots/react": "0.4.0",
+		"@sentry/browser": "10.75.2",
 		"@sentry/nextjs": "10.75.2",
 		"@superset/auth": "workspace:*",
 		"@superset/email": "workspace:*",
