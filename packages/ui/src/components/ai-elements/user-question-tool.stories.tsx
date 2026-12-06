@@ -71,6 +71,13 @@ export const SeveralQuestions: Story = {
 		await expect(
 			canvas.getByRole("button", { name: /Continue/ }),
 		).toBeDisabled();
+		await expect(
+			canvas.getByRole("button", { name: "Previous question" }),
+		).toBeDisabled();
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Next question" }),
+		);
+		await expect(canvas.getByText("2 / 3")).toBeVisible();
 	},
 };
 

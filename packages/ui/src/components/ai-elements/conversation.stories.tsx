@@ -96,7 +96,11 @@ export const ScrolledUp: Story = {
 		}
 		await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(0));
 		scroller.scrollTop = 0;
-		await waitFor(() => expect(canvas.getByRole("button")).toBeVisible());
+		await waitFor(() =>
+			expect(
+				canvas.getByRole("button", { name: "Scroll to bottom" }),
+			).toBeVisible(),
+		);
 	},
 };
 

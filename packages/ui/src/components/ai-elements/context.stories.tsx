@@ -95,7 +95,15 @@ export const Empty: Story = {
 		usedTokens: 0,
 		usage: undefined,
 	},
-	play: cardIsOpen,
+	play: async (context) => {
+		await cardIsOpen(context);
+		const card = document.querySelector("[data-slot=hover-card-content]");
+		for (const section of card?.children ?? []) {
+			if (getComputedStyle(section).display !== "none") {
+				await expect(section.textContent).not.toBe("");
+			}
+		}
+	},
 };
 
 export const UnknownModel: Story = {
@@ -103,7 +111,12 @@ export const UnknownModel: Story = {
 		open: true,
 		modelId: undefined,
 	},
-	play: cardIsOpen,
+	play: async (context) => {
+		await cardIsOpen(context);
+		const card = within(document.body);
+		await expect(card.getByText("—")).toBeVisible();
+		await expect(card.queryByText(/\$/)).toBeNull();
+	},
 };
 
 export const LargeWindow: Story = {

@@ -13132,6 +13132,9 @@ msgstr "Next match"
 msgid "Next page"
 msgstr "Next page"
 
+msgid "Next question"
+msgstr "Next question"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Next Right Sidebar Tab"
 
@@ -16026,6 +16029,9 @@ msgstr "Previous page"
 
 msgid "Previous prompts"
 msgstr "Previous prompts"
+
+msgid "Previous question"
+msgstr "Previous question"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Previous Right Sidebar Tab"

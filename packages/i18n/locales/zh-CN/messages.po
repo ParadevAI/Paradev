@@ -13132,6 +13132,9 @@ msgstr "下一个匹配"
 msgid "Next page"
 msgstr "下一页"
 
+msgid "Next question"
+msgstr "下一个问题"
+
 msgid "Next Right Sidebar Tab"
 msgstr "右侧边栏下一个标签页"
 
@@ -16026,6 +16029,9 @@ msgstr "上一页"
 
 msgid "Previous prompts"
 msgstr "历史提示词"
+
+msgid "Previous question"
+msgstr "上一个问题"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "右侧边栏上一个标签页"

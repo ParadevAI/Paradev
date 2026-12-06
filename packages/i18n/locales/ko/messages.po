@@ -13132,6 +13132,9 @@ msgstr "다음 일치 항목"
 msgid "Next page"
 msgstr "다음 페이지"
 
+msgid "Next question"
+msgstr "다음 질문"
+
 msgid "Next Right Sidebar Tab"
 msgstr "오른쪽 사이드바 다음 탭"
 
@@ -16026,6 +16029,9 @@ msgstr "이전 페이지"
 
 msgid "Previous prompts"
 msgstr "이전 프롬프트"
+
+msgid "Previous question"
+msgstr "이전 질문"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "오른쪽 사이드바 이전 탭"

@@ -13132,6 +13132,9 @@ msgstr "Kết quả kế tiếp"
 msgid "Next page"
 msgstr "Trang sau"
 
+msgid "Next question"
+msgstr "Câu hỏi tiếp theo"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Tab kế tiếp của thanh bên phải"
 
@@ -16026,6 +16029,9 @@ msgstr "Trang trước"
 
 msgid "Previous prompts"
 msgstr "Prompt trước đó"
+
+msgid "Previous question"
+msgstr "Câu hỏi trước"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Tab trước của thanh bên phải"

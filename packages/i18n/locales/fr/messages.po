@@ -13132,6 +13132,9 @@ msgstr "Résultat suivant"
 msgid "Next page"
 msgstr "Page suivante"
 
+msgid "Next question"
+msgstr "Question suivante"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Onglet suivant de la barre latérale droite"
 
@@ -16026,6 +16029,9 @@ msgstr "Page précédente"
 
 msgid "Previous prompts"
 msgstr "Prompts précédents"
+
+msgid "Previous question"
+msgstr "Question précédente"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Onglet précédent de la barre latérale droite"

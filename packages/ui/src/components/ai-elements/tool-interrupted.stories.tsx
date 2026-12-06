@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 import { ToolInterrupted } from "./tool-interrupted";
 
 const meta = {
@@ -38,4 +39,12 @@ export const LongSubtitle: Story = {
 			</div>
 		),
 	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const title = canvas.getByText("Edit interrupted");
+		const subtitle = canvas.getByText(/WorkspaceSidebar\.tsx$/);
+		await expect(title.getBoundingClientRect().height).toBe(
+			subtitle.getBoundingClientRect().height,
+		);
+	},
 };

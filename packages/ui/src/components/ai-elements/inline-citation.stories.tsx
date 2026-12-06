@@ -158,6 +158,12 @@ export const SourceIsNotAUrl: Story = {
 			},
 		],
 	},
+	play: async ({ canvasElement }) => {
+		const label = within(canvasElement).getByText(
+			"docs/storybook.md, section Interactions",
+		);
+		await expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
+	},
 };
 
 export const NoSources: Story = {

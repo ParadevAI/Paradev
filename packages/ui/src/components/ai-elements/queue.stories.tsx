@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ListTodoIcon, MessageSquareIcon, Trash2Icon } from "lucide-react";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	Queue,
 	QueueItem,
@@ -190,6 +190,20 @@ export const QueuedMessagesWithAttachments: Story = {
 			</QueueSection>
 		</Queue>
 	),
+};
+
+export const ActionShownOnKeyboardFocus: Story = {
+	render: QueuedMessagesWithAttachments.render,
+	play: async ({ canvasElement }) => {
+		const remove = within(canvasElement).getAllByRole("button", {
+			name: "Remove queued message",
+		})[0] as HTMLElement;
+		for (let i = 0; i < 20 && document.activeElement !== remove; i++) {
+			await userEvent.tab();
+		}
+		await expect(remove).toHaveFocus();
+		await waitFor(() => expect(getComputedStyle(remove).opacity).toBe("1"));
+	},
 };
 
 export const Collapsed: Story = {

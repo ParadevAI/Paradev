@@ -13132,6 +13132,9 @@ msgstr "Coincidencia siguiente"
 msgid "Next page"
 msgstr "Página siguiente"
 
+msgid "Next question"
+msgstr "Siguiente pregunta"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Pestaña siguiente de la barra lateral derecha"
 
@@ -16026,6 +16029,9 @@ msgstr "Página anterior"
 
 msgid "Previous prompts"
 msgstr "Prompts anteriores"
+
+msgid "Previous question"
+msgstr "Pregunta anterior"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Pestaña anterior de la barra lateral derecha"

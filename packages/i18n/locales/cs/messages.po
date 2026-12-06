@@ -13132,6 +13132,9 @@ msgstr "Další shoda"
 msgid "Next page"
 msgstr "Další stránka"
 
+msgid "Next question"
+msgstr "Další otázka"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Další karta pravého postranního panelu"
 
@@ -16026,6 +16029,9 @@ msgstr "Předchozí stránka"
 
 msgid "Previous prompts"
 msgstr "Předchozí prompty"
+
+msgid "Previous question"
+msgstr "Předchozí otázka"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Předchozí karta pravého postranního panelu"

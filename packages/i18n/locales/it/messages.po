@@ -13132,6 +13132,9 @@ msgstr "Corrispondenza successiva"
 msgid "Next page"
 msgstr "Pagina successiva"
 
+msgid "Next question"
+msgstr "Domanda successiva"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Scheda successiva della barra laterale destra"
 
@@ -16026,6 +16029,9 @@ msgstr "Pagina precedente"
 
 msgid "Previous prompts"
 msgstr "Prompt precedenti"
+
+msgid "Previous question"
+msgstr "Domanda precedente"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Scheda precedente della barra laterale destra"

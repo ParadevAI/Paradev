@@ -90,11 +90,11 @@ export const ExploringGroup = ({
 
 	return (
 		<div className={className}>
-			{/* Header - clickable to toggle */}
-			{/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: interactive group header */}
-			<div
-				className="group flex cursor-pointer items-start gap-1.5 py-0.5"
+			<button
+				aria-expanded={isExpanded}
+				className="group flex w-full cursor-pointer items-start gap-1.5 rounded-sm py-0.5 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 				onClick={() => setIsExpanded(!isExpanded)}
+				type="button"
 			>
 				<div className="min-w-0 flex flex-1 items-center gap-1">
 					<div className="flex min-w-0 items-center gap-1.5 text-xs">
@@ -108,12 +108,13 @@ export const ExploringGroup = ({
 							className={cn(
 								"h-3.5 w-3.5 text-muted-foreground/60 transition-transform duration-200 ease-out",
 								isExpanded && "rotate-90",
-								!isExpanded && "opacity-0 group-hover:opacity-100",
+								!isExpanded &&
+									"opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
 							)}
 						/>
 					</div>
 				</div>
-			</div>
+			</button>
 
 			{/* Tools list */}
 			{isExpanded && (

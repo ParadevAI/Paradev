@@ -13132,6 +13132,9 @@ msgstr "次の一致"
 msgid "Next page"
 msgstr "次のページ"
 
+msgid "Next question"
+msgstr "次の質問"
+
 msgid "Next Right Sidebar Tab"
 msgstr "右サイドバーの次のタブ"
 
@@ -16026,6 +16029,9 @@ msgstr "前のページ"
 
 msgid "Previous prompts"
 msgstr "以前のプロンプト"
+
+msgid "Previous question"
+msgstr "前の質問"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "右サイドバーの前のタブ"
