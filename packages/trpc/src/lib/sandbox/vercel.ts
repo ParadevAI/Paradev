@@ -503,7 +503,7 @@ export async function provisionSandbox(args: {
 }
 
 const HOST_READY_TIMEOUT_MS = 60_000;
-const HOST_READY_POLL_MS = 100;
+const HOST_READY_POLL_MS = 25;
 /** One probe's wait: host-service on a busy box answers late, not never. */
 const HOST_PROBE_PATIENCE_MS = 10_000;
 /** A wake not ready by then is our failure; past it users count the box as broken. */
