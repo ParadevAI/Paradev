@@ -51,6 +51,18 @@ Open a sleeping cloud workspace on your phone and the chat you were on shows at 
 - On desktop, a message that waits to send shows a **Sending** label and a light sweep, so the app does not look frozen <PRBadge url="https://github.com/superset-sh/superset/pull/10379" />
 - A wake that is not ready in 30 seconds shows **Try again** <PRBadge url="https://github.com/superset-sh/superset/pull/10190" />
 
+## See Which Tab Is Working <PRBadge url="https://github.com/superset-sh/superset/pull/10299" />
+
+A tab and a pane header show a small wave while the agent works, the same one as in the sidebar. A working tab and a tab that needs your input no longer look the same.
+
+<Video src="/changelog/2026-12-06-working-wave.mp4" title="A chat tab shows a wave while the agent writes its reply" />
+
+## Model Trends on the Stats Page <PRBadge url="https://github.com/superset-sh/superset/pull/10476" />
+
+[paradev.com/stats](https://paradev.com/stats) has a **Model trends** panel for the last 26 weeks. **Share of tokens** shows each model's part of the week's tokens, and **Share of developers** shows how many active developers used each model.
+
+![The Model trends panel on the stats page, with weekly share of tokens per model](/changelog/2026-12-06-model-trends.png)
+
 ## A Smoother App <PRBadge url="https://github.com/superset-sh/superset/pull/10450" />
 
 - Side panels slide without dropped frames over a long chat
@@ -64,6 +76,7 @@ Open a sleeping cloud workspace on your phone and the chat you were on shows at 
 - **Share usage data** - one switch in **Settings → Behavior** controls analytics, error reports and session recordings for the app and the CLI. `DO_NOT_TRACK` is respected <PRBadge url="https://github.com/superset-sh/superset/pull/10230" />
 - **Slack thread replies in automations** - a **Message in channel** trigger can include thread replies. Click the chip after the channel <PRBadge url="https://github.com/superset-sh/superset/pull/10456" />
 - **TraceRoot plugin** - agents can read production traces of the agent they work on, contributed by [@lqiu03](https://github.com/lqiu03). Install it from **Plugins** <PRBadge url="https://github.com/superset-sh/superset/pull/10471" />
+- **Plain labels for Paradev tool calls** - a call to a Paradev tool reads as "Listing tasks" and then "Listed tasks", not as a raw tool name. A call that makes a task, a workspace or a page shows its name in a chip <PRBadge url="https://github.com/superset-sh/superset/pull/10271" />
 - **Workspace links in chat** - a `paradev://` workspace link in a message opens that workspace in the app. Links the app and CLI print now start with `paradev://`, and `superset://` links keep working <PRBadge url="https://github.com/superset-sh/superset/pull/10217" /> <PRBadge url="https://github.com/superset-sh/superset/pull/10262" />
 - **Workspace board in Claude and ChatGPT** - ask the Paradev MCP server for your workspaces and the host shows them as a board in the conversation <PRBadge url="https://github.com/superset-sh/superset/pull/10269" />
 - **Install the skills from the site** - `npx skills add https://paradev.com` <PRBadge url="https://github.com/superset-sh/superset/pull/10326" />
