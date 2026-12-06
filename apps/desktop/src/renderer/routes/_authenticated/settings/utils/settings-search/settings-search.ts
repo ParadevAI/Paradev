@@ -62,6 +62,7 @@ export const SETTING_ITEM_ID = {
 	GIT_BRANCH_PREFIX: "git-branch-prefix",
 	GIT_WORKTREE_LOCATION: "git-worktree-location",
 
+	AGENTS_INSTALL: "agents-install",
 	AGENTS_ENABLED: "agents-enabled",
 	AGENTS_COMMANDS: "agents-commands",
 	AGENTS_TASK_PROMPTS: "agents-task-prompts",
@@ -954,6 +955,24 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"arc",
 			"chromium",
 			"migrate",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.AGENTS_INSTALL,
+		section: "agents",
+		title: "Install Claude Code and Codex",
+		description: "Install, update, and sign in to Claude Code and Codex",
+		keywords: [
+			"claude",
+			"claude code",
+			"codex",
+			"chatgpt",
+			"install",
+			"update",
+			"sign in",
+			"login",
+			"version",
+			"agent",
 		],
 	},
 	{

@@ -6,6 +6,7 @@ import { createAuthRouter } from "./auth";
 import { createAutoUpdateRouter } from "./auto-update";
 import { createBrowserRouter } from "./browser/browser";
 import { createBrowserHistoryRouter } from "./browser-history";
+import { createCodingAgentsRouter } from "./coding-agents";
 import { createDeviceRouter } from "./device";
 import { createDictationRouter } from "./dictation";
 import { createDownloadsRouter } from "./downloads";
@@ -44,6 +45,7 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		window: createWindowRouter(),
 		viewerGithub: createViewerGithubRouter(),
 		terminal: createTerminalRouter(),
+		codingAgents: createCodingAgentsRouter(),
 		notifications: createNotificationsRouter(getWindow),
 		paneLayout: createPaneLayoutRouter(),
 		permissions: createPermissionsRouter(),
