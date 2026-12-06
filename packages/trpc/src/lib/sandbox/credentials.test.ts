@@ -169,6 +169,32 @@ describe("deriveSandboxCredentials", () => {
 		}
 	});
 
+	test("a local relay with a port gets no rule", async () => {
+		const saved = {
+			api: process.env.NEXT_PUBLIC_API_URL,
+			relay: process.env.RELAY_URL,
+		};
+		process.env.NEXT_PUBLIC_API_URL = "https://api.example.com";
+		process.env.RELAY_URL = "http://localhost:3013";
+		try {
+			const { networkPolicy } = await deriveSandboxCredentials({
+				workspaceId: WORKSPACE_ID,
+				environmentEnv: {},
+				userAgentEnv: {},
+				githubToken: null,
+				gitAuthor: author,
+			});
+			const allow = rules(networkPolicy);
+			expect(allow["api.example.com"]).toBeDefined();
+			expect(
+				Object.keys(allow).filter((host) => host.includes("localhost")),
+			).toEqual([]);
+		} finally {
+			restore("NEXT_PUBLIC_API_URL", saved.api);
+			restore("RELAY_URL", saved.relay);
+		}
+	});
+
 	test("SANDBOX_API_URL moves the box's API and its credential off NEXT_PUBLIC_API_URL", async () => {
 		const saved = {
 			api: process.env.NEXT_PUBLIC_API_URL,

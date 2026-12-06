@@ -45,9 +45,11 @@ export interface SandboxCredentialInputs {
 	gitAuthor: GitAuthor;
 }
 
+/** The firewall takes a domain, not a port: a relay with a port is a local one no box reaches. */
 function relayHost(): string | null {
 	try {
-		return new URL(env.RELAY_URL).host;
+		const { hostname, port } = new URL(env.RELAY_URL);
+		return port ? null : hostname;
 	} catch {
 		return null;
 	}

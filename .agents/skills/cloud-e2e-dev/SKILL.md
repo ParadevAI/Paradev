@@ -51,12 +51,38 @@ API, gate and desktop changes. A host-service change needs a published bundle.
   });
   await Bun.write(".env", lines.join("\n"));'
   ```
-- The dev project holds the agent-tools drive of the bundle the seeded
-  environment boots, `agent-tools-<region>-<bundle sha 12>`. Only a release
-  publishes it (`packages/sandbox/src/agent-tools.ts`), into the project it
-  releases to, so after a new bundle the dev project has none until someone
-  who runs releases publishes it there. Without it every create fails with
-  `Drive not found`. Do not publish it from an e2e session.
+- A box needs two things in the dev project that a release puts only into
+  production's: the bundle's agent-tools drive `agent-tools-<region>-<sha 12>`
+  (else `Drive not found`) and the image `superset-hostsvc` in the project's
+  registry (else `Image not found`). Both are kept between sessions. To boot a
+  newer released bundle (the sandbox workflow's "Production release" log prints
+  `bundle: <sha> published`), from the repository root with `.env` sourced:
+
+  ```bash
+  bun run --cwd packages/sandbox record-bundle <sha>
+  psql "$DATABASE_URL_UNPOOLED" -c "update environments set bundle_sha = '<sha>' where name = 'e2e-dev-env'"
+  bun run --cwd packages/sandbox dev-agent-tools <sha>
+  ```
+
+  The first two write this workspace's database branch only; the first check
+  below proves it is not production's. `dev-agent-tools` takes the agents from
+  the bundle on the CDN, not from this checkout's `assets.json`, which can pin
+  others. It refuses production's project.
+
+  A box installs the bundle its claim names at boot, so the image needs a
+  rebuild only when the Dockerfile in `packages/sandbox/src/image.ts` changes.
+  To rebuild it, build `dockerfile()` on the bundle from the CDN
+  (`<sha>.tar.gz` unpacked to `bundle/` in the context, step names from its
+  `steps.tsv`). Then push it with the `docker buildx build` of `buildImage` to
+  `<loginToRegistry()>/superset-hostsvc:latest`, after you check that the
+  prefix ends in `sandboxes-development`. In a cloud box, run Docker first
+  (`sudo dockerd > /tmp/dockerd.log 2>&1 &`, then
+  `sudo chmod 666 /var/run/docker.sock`). The box's firewall terminates TLS to
+  github.com with `/usr/local/share/ca-certificates/vercel-proxy-ca.crt`, so
+  give that file to the one sha-pinned `gh` download as `--cacert`. Do not add
+  it to the image's trust store. It takes 5 to 10 minutes in a cloud box and
+  pushes about 1.7 GB. For a few minutes after the push, a create fails with
+  `Image is not ready`.
 - The database branch is a copy of production's schema, and setup does not
   migrate it. After a rebase brings new migrations, run `bun run db:migrate`;
   the first check below proves the branch is not production's.
