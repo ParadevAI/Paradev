@@ -2,93 +2,10 @@ import { describe, expect, it } from "bun:test";
 import {
 	getListeningPortsForPids,
 	getProcessTreesForPids,
+	parseLsofOutput,
 	parseProcessTable,
+	parseProcessTableWithIdentity,
 } from "./scanner.ts";
-
-/**
- * Tests for lsof output parsing logic.
- *
- * The lsof output format is:
- * COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME
- * Example: node 12345 user 23u IPv4 0x1234 0t0 TCP *:3000 (LISTEN)
- *
- * The NAME column (e.g., "*:3000") is the second-to-last column,
- * with "(LISTEN)" being the last column.
- */
-
-interface PortInfo {
-	port: number;
-	pid: number;
-	address: string;
-	processName: string;
-}
-
-/**
- * Parse lsof output to extract port information.
- * Extracted from getListeningPortsLsof for testability.
- *
- * @param output - Raw lsof output
- * @param allowedPids - Set of PIDs to filter by. If provided, only ports from these PIDs are returned.
- *                      This is critical because lsof ignores -p filter when PIDs don't exist,
- *                      returning ALL listening ports instead.
- */
-function parseLsofOutput(
-	output: string,
-	allowedPids?: Set<number>,
-): PortInfo[] {
-	if (!output.trim()) return [];
-
-	const ports: PortInfo[] = [];
-	const lines = output.trim().split("\n").slice(1); // Skip header
-
-	for (const line of lines) {
-		if (!line.trim()) continue;
-
-		// Format: COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME (LISTEN)
-		// Example: node 12345 user 23u IPv4 0x1234 0t0 TCP *:3000 (LISTEN)
-		const columns = line.split(/\s+/);
-		if (columns.length < 10) continue;
-
-		const processName = columns[0];
-		const pidStr = columns[1];
-		const name = columns[columns.length - 2]; // NAME column (e.g., *:3000), before (LISTEN)
-		if (
-			processName === undefined ||
-			pidStr === undefined ||
-			name === undefined
-		) {
-			continue;
-		}
-
-		const pid = Number.parseInt(pidStr, 10);
-
-		// Filter by allowed PIDs if provided
-		// This guards against lsof returning all ports when -p filter is ignored
-		if (allowedPids && !allowedPids.has(pid)) continue;
-
-		// Parse address:port from NAME column
-		// Formats: *:3000, 127.0.0.1:3000, [::1]:3000, [::]:3000
-		const match = name.match(/^(?:\[([^\]]+)\]|([^:]+)):(\d+)$/);
-		if (match) {
-			const address = match[1] || match[2] || "*";
-			const portStr = match[3];
-			if (portStr === undefined) continue;
-			const port = Number.parseInt(portStr, 10);
-
-			// Skip invalid ports
-			if (port < 1 || port > 65535) continue;
-
-			ports.push({
-				port,
-				pid,
-				address: address === "*" ? "0.0.0.0" : address,
-				processName,
-			});
-		}
-	}
-
-	return ports;
-}
 
 describe("getProcessTreesForPids (real process table)", () => {
 	it("returns an empty map for no roots", async () => {
@@ -143,6 +60,22 @@ describe("getListeningPortsForPids (real sockets)", () => {
 
 describe("port-scanner", () => {
 	describe("parseLsofOutput", () => {
+		it("reads fileport listeners with an annotation after the TCP state", () => {
+			const output = [
+				"COMMAND     PID   USER   FD   TYPE  DEVICE SIZE/OFF NODE NAME",
+				"fileport- 45078   user fp.u   IPv4  0x1234      0t0  TCP 127.0.0.1:49498 (LISTEN) (fileport=0x1c03)",
+			].join("\n");
+			expect(parseLsofOutput(output, null, true)).toEqual([
+				{
+					port: 49498,
+					pid: 45078,
+					address: "127.0.0.1",
+					processName: "fileport-",
+					socketId: "0x1234",
+				},
+			]);
+		});
+
 		it("should parse standard lsof output with (LISTEN) suffix", () => {
 			const output = `COMMAND     PID   USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
 node      12345   user   23u  IPv4 0x1234567890ab      0t0  TCP *:3000 (LISTEN)`;
@@ -385,6 +318,17 @@ describe("parseProcessTable", () => {
 		expect(parseProcessTable(output)).toEqual([
 			{ pid: 1, ppid: 0 },
 			{ pid: 430, ppid: 1 },
+			{ pid: 7166, ppid: 430 },
+		]);
+	});
+
+	it("only supplies a cache identity after the process start second has elapsed", () => {
+		const output =
+			"  430     1 Wed Dec  2 19:24:59 2026 501 node\n" +
+			" 7166   430 Wed Dec  2 19:25:00 2026 501 node\n";
+		const observedAt = Date.parse("2026-12-02T19:25:00.500Z");
+		expect(parseProcessTableWithIdentity(output, observedAt)).toEqual([
+			{ pid: 430, ppid: 1, identity: expect.any(String) },
 			{ pid: 7166, ppid: 430 },
 		]);
 	});

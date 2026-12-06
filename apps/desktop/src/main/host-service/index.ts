@@ -25,6 +25,7 @@ import {
 	resolveTerminalBaseEnv,
 } from "@superset/host-service/terminal-env";
 import { connectRelay } from "@superset/host-service/tunnel";
+import { getPortSnapshot } from "@superset/macos-process-metrics";
 import { loadToken } from "lib/trpc/routers/auth/utils/auth-functions";
 import {
 	type HostServiceManifest,
@@ -110,6 +111,7 @@ async function main(): Promise<void> {
 
 	const { app, injectWebSocket, api, db, dispose, recordUnfinishedChats } =
 		createApp({
+			readNativePortSnapshot: getPortSnapshot,
 			config: {
 				organizationId: env.ORGANIZATION_ID,
 				dbPath: env.HOST_DB_PATH,
