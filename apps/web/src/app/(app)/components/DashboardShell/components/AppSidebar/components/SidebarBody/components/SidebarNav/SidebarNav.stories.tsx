@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { messages as frenchMessages } from "@superset/i18n/messages/fr";
+import { I18nProvider } from "@superset/i18n/react";
 import { expect, within } from "storybook/test";
 import { webParameters } from "@/lib/storybook/story-context";
 import { withCloudUsageFlag } from "../../../../fixtures";
@@ -52,6 +54,25 @@ export const CloudUsageFlagOff: Story = {
 		await expect(canvas.getByRole("link", { name: "Billing" })).toBeVisible();
 		await expect(
 			canvas.queryByRole("link", { name: "Cloud usage" }),
+		).not.toBeInTheDocument();
+	},
+};
+
+export const French: Story = {
+	decorators: [
+		(Story) => (
+			<I18nProvider locale="fr" initialMessages={frenchMessages}>
+				<Story />
+			</I18nProvider>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("link", { name: "Intégrations" }),
+		).toBeVisible();
+		await expect(
+			canvas.queryByRole("link", { name: "Integrations" }),
 		).not.toBeInTheDocument();
 	},
 };
