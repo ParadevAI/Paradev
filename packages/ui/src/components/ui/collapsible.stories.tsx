@@ -35,7 +35,7 @@ const meta = {
 					{CHANGED_FILES.length} files changed
 				</h4>
 				<CollapsibleTrigger asChild>
-					<Button variant="ghost" size="icon-sm" aria-label="Show all files">
+					<Button variant="ghost" size="icon-sm" aria-label="Toggle files">
 						<ChevronsUpDownIcon />
 					</Button>
 				</CollapsibleTrigger>

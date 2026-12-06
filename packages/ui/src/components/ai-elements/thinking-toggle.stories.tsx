@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ThinkingToggle } from "./thinking-toggle";
 
@@ -38,6 +39,26 @@ export const MenuOpen: Story = {
 
 export const SelectsLevel: Story = {
 	args: { level: "low" },
+	decorators: [
+		(Story) => (
+			<div className="px-24 pt-12">
+				<Story />
+			</div>
+		),
+	],
+	render: function SelectsLevelStory(args) {
+		const [level, setLevel] = useState(args.level);
+		return (
+			<ThinkingToggle
+				{...args}
+				level={level}
+				onLevelChange={(next) => {
+					setLevel(next);
+					args.onLevelChange(next);
+				}}
+			/>
+		);
+	},
 	play: async ({ args, canvasElement }) => {
 		await userEvent.click(within(canvasElement).getByRole("button"));
 		const menu = await within(document.body).findByRole("menu");
@@ -47,6 +68,9 @@ export const SelectsLevel: Story = {
 		await expect(args.onLevelChange).toHaveBeenCalledWith("high");
 		await waitFor(() =>
 			expect(within(document.body).queryByRole("menu")).toBeNull(),
+		);
+		await expect(within(canvasElement).getByRole("button")).toHaveTextContent(
+			"High",
 		);
 	},
 };

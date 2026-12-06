@@ -958,6 +958,9 @@ msgstr "{count, plural, other {trong # workspace trong 30 ngày qua}}"
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {trong # workspace trong kỳ này}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {trong # workspace}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {Merge # pull request?}}"
 
@@ -3366,9 +3369,6 @@ msgstr "Tổng quan"
 
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Ít nhất một đội mà chúng tôi có thể nêu tên, kể cả đội của chúng tôi, vượt mọi cổng F4 trong trọn một quý và công bố số liệu."
-
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Tối đa {AUTO_TOPUP_MONTHLY_LIMIT} lần nạp mỗi tháng, tức là tối đa {monthlyMax} mỗi tháng."
 
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Tối đa {MAX_PREVIEW_PORTS} cổng có thể có bản xem trước."
@@ -6989,6 +6989,9 @@ msgstr "Mức hiện tại"
 msgid "Current pace"
 msgstr "Tốc độ hiện tại"
 
+msgid "Current period"
+msgstr "Kỳ hiện tại"
+
 msgid "Current plan"
 msgstr "Gói hiện tại"
 
@@ -8102,9 +8105,6 @@ msgstr "Mỗi bề mặt có kiểu chữ riêng. Thay đổi hiện ra ngay tro
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Mỗi không gian làm việc có một máy đám mây riêng và vẫn làm việc khi laptop của bạn đã gập. Theo dõi từ máy tính hoặc điện thoại."
-
-msgid "Earlier period"
-msgstr "Kỳ trước"
 
 msgid "Early 2024"
 msgstr "Đầu 2024"
@@ -11360,6 +11360,12 @@ msgstr "4 tuần qua"
 msgid "Last 6 months"
 msgstr "6 tháng qua"
 
+msgid "Last 7 days"
+msgstr "7 ngày qua"
+
+msgid "Last 90 days"
+msgstr "90 ngày qua"
+
 msgid "Last active"
 msgstr "Hoạt động gần nhất"
 
@@ -11427,9 +11433,6 @@ msgstr "Độ trễ"
 
 msgid "Later messages are removed."
 msgstr "Các tin nhắn sau sẽ bị xóa."
-
-msgid "Later period"
-msgstr "Kỳ sau"
 
 msgid "Latest"
 msgstr "Mới nhất"
@@ -15072,6 +15075,9 @@ msgstr "Nhà đầu tư của chúng tôi"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Nhận định của chúng tôi tính đến tháng 8 năm 2026, dựa trên đội của chính chúng tôi và những đội chúng tôi theo dõi sát. F3 phần lớn đã mở. F4 phần lớn còn đóng. Khoảng cách đó chính là phần việc phải làm."
 
+msgid "Out of credits"
+msgstr "Hết tín dụng"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Hết bộ nhớ"
@@ -16023,6 +16029,9 @@ msgstr "Kết quả trước"
 
 msgid "Previous page"
 msgstr "Trang trước"
+
+msgid "Previous period"
+msgstr "Kỳ trước"
 
 msgid "Previous prompts"
 msgstr "Prompt trước đó"
@@ -22780,9 +22789,6 @@ msgstr "Mức sử dụng"
 
 msgid "Usage is out of date"
 msgstr "Dữ liệu sử dụng đã cũ"
-
-msgid "Usage limit"
-msgstr "Giới hạn sử dụng"
 
 msgid "Usage limit reached"
 msgstr "Đã đạt giới hạn sử dụng"

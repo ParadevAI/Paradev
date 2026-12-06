@@ -16,7 +16,7 @@ const meta = {
 	title: "Cloud usage/Member summary",
 	component: MemberSummary,
 	decorators: [withSettingsShell],
-	args: { total, workspaces: 3, isPeriod: true },
+	args: { total, workspaces: 3, span: "period" },
 } satisfies Meta<typeof MemberSummary>;
 
 export default meta;
@@ -27,7 +27,7 @@ export const ThisPeriod: Story = {};
 export const OneWorkspace: Story = { args: { workspaces: 1 } };
 
 /** An organization with no billing periods counts the last 30 days. */
-export const LastThirtyDays: Story = { args: { isPeriod: false } };
+export const LastThirtyDays: Story = { args: { span: "lastDays" } };
 
 /** Until the workspaces are counted, the card says only what was used. */
 export const WorkspacesNotCounted: Story = { args: { workspaces: null } };

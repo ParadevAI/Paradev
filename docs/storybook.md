@@ -13,7 +13,8 @@ Run these from the repository root.
 | `bun run test:stories` | Renders every story in headless Chromium and runs its `play` function. |
 | `bun run build:storybook` | Writes the static site to `apps/storybook/storybook-static`. |
 
-Run one file or one story from `apps/storybook`:
+Run one file or one story from `apps/storybook`. These commands skip the generate step, so run
+`bun run generate` there first on a clean checkout:
 
 ```bash
 bunx vitest run --project=storybook DateRangePicker
@@ -143,8 +144,9 @@ Stories have no main process, no cloud API and no database. The providers in
 
 - an Electron tRPC client and a cloud tRPC client whose calls never answer, so a query stays in
   its loading state;
-- a collections context in which every collection is empty;
-- `process.platform` set to `"darwin"`.
+- a collections context in which every collection is empty.
+
+`apps/storybook/.storybook/main.ts` sets `process.platform` to `"darwin"` for every story.
 
 So a component that reads data renders its loading or empty state. To show real states, split the
 component: a container that reads data, and a view that takes props. Write the story for the view.
@@ -164,7 +166,7 @@ Most desktop stories already work this way.
 ## Tests and CI
 
 - Every story is a test. A story with no `play` function passes when it renders without an error.
-- CI job **Stories** runs `bun run test:stories` on every push.
+- CI job **Stories** runs `bun run test:stories` on every pull request commit and on every push to `main`.
 - A flaky story test is a broken test. Find the cause: a missing wait, a clock, an animation.
   Do not add a retry or a delay.
 - Accessibility checks run in the Accessibility panel and report only

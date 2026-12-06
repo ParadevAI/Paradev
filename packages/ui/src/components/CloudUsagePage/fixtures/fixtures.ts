@@ -5,12 +5,18 @@ import type {
 	CloudPeriod,
 	CloudPeriods,
 	CloudQuery,
+	CloudRange,
 	CloudUsage,
 	CloudUsageRow,
 	PersonRef,
 	WorkspaceRef,
 } from "../types";
-import { billingDate, billingDays } from "../utils/billingDay";
+import {
+	addDays,
+	billingDate,
+	billingDayStart,
+	billingDays,
+} from "../utils/billingDay";
 import { type Priced, priced } from "../utils/priced";
 import { usageRange } from "../utils/usageRange";
 
@@ -777,7 +783,7 @@ export function cardArgs(state: BillingState, back = 0) {
 		ratePerGbHour: RATE,
 		allowance,
 		unavailable: args.period?.unavailable ?? [],
-		isPeriod: true,
+		span: "period" as const,
 		seats: allowance?.seats ?? null,
 	};
 }
@@ -819,7 +825,7 @@ function northwindOverArgs(
 		ratePerGbHour: RATE,
 		allowance,
 		unavailable: [],
-		isPeriod: true,
+		span: "period" as const,
 		seats: allowance?.seats ?? null,
 	};
 }
@@ -861,7 +867,7 @@ export function lastThirtyDaysCardArgs() {
 		ratePerGbHour: RATE,
 		allowance: null,
 		unavailable: [],
-		isPeriod: false,
+		span: "lastDays" as const,
 		seats: null,
 	};
 }
@@ -871,11 +877,15 @@ const LONG_NOW = fleetIn("northwind", 0, LONG_SEEDS);
 export const workspacesPeriods = periodList("northwind");
 
 /** The Workspaces page's cursor pages, `perPage` at a time. */
-export function workspacePages(rows: Row[] = NOW.rows, perPage = 15): Usage[] {
+export function workspacePages(
+	rows: Row[] = NOW.rows,
+	perPage = 15,
+	range: Range = CURRENT,
+): Usage[] {
 	const pages: Usage[] = [];
 	for (let start = 0; start === 0 || start < rows.length; start += perPage) {
 		pages.push({
-			...usage(rows.slice(start, start + perPage), rows, CURRENT, rows.length),
+			...usage(rows.slice(start, start + perPage), rows, range, rows.length),
 			nextCursor:
 				start + perPage < rows.length ? `cursor-${start + perPage}` : null,
 		});
@@ -907,9 +917,9 @@ export function workspaceArgs(which: WorkspaceRef["status"] | "long") {
 	) as Row;
 	const one = query(usage([row], [row], CURRENT));
 	return {
-		workspaceId: row.key ?? "",
 		periods: query(workspacesPeriods),
 		period: workspacesPeriods.items[0],
+		workspaceId: row.key ?? "",
 		workspace: one,
 		allTime: one,
 		boots: pagesQuery([
@@ -923,3 +933,56 @@ export function workspaceArgs(which: WorkspaceRef["status"] | "long") {
 }
 
 export const emptyUsage = usage([], [], CURRENT);
+
+const rangeOf = (from: string, to: string): CloudRange => ({
+	kind: "range",
+	id: `${from}..${to}`,
+	start: billingDayStart(from),
+	end: billingDayStart(addDays(to, 1)),
+});
+
+/** Three billing days in the open period, as a custom range: its own usage and no allowance. */
+const RANGE = rangeOf("2026-11-10", "2026-11-12");
+const RANGE_DAYS: Range = { from: RANGE.start, to: RANGE.end };
+const IN_RANGE = fleet(NORTHWIND_SEEDS, 1500, RANGE_DAYS);
+
+const ONE_DAY = rangeOf("2026-11-11", "2026-11-11");
+const ONE_DAY_DAYS: Range = { from: ONE_DAY.start, to: ONE_DAY.end };
+
+/** The overview for one billing day. */
+export const oneDayArgs = {
+	periods: query(workspacesPeriods),
+	period: ONE_DAY,
+	...overviewQueries(fleet(NORTHWIND_SEEDS, 500, ONE_DAY_DAYS), ONE_DAY_DAYS),
+};
+const rangeRow = IN_RANGE.rows.find(hasStatus("asleep")) as Row;
+const rangeOne = query(usage([rangeRow], [rangeRow], RANGE_DAYS));
+
+/** Each page's arguments for the custom range. */
+export const rangeArgs = {
+	overview: {
+		periods: query(workspacesPeriods),
+		period: RANGE,
+		...overviewQueries(IN_RANGE, RANGE_DAYS),
+	},
+	workspaces: {
+		period: RANGE,
+		workspaces: pagesQuery(workspacePages(IN_RANGE.rows, 15, RANGE_DAYS)),
+		byPerson: query(byPerson(IN_RANGE, RANGE_DAYS)),
+	},
+	workspace: {
+		period: RANGE,
+		workspaceId: rangeRow.key ?? "",
+		workspace: rangeOne,
+		allTime: rangeOne,
+		boots: pagesQuery([
+			{
+				range: RANGE_DAYS,
+				items: IN_RANGE.boots.filter(
+					(boot) => boot.workspace?.id === rangeRow.key,
+				),
+				nextCursor: null,
+			},
+		]),
+	},
+};

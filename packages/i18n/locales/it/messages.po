@@ -958,6 +958,9 @@ msgstr "{count, plural, one {in # workspace negli ultimi 30 giorni} other {in # 
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {in # workspace in questo periodo} other {in # workspace in questo periodo}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {in # workspace} other {in # workspace}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {Unire # pull request?} other {Unire # pull request?}}"
 
@@ -3366,9 +3369,6 @@ msgstr "In breve"
 
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Almeno un team di cui possiamo fare il nome, incluso il nostro, supera tutti i gate F4 per un intero trimestre e pubblica i numeri."
-
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Al massimo {AUTO_TOPUP_MONTHLY_LIMIT} ricariche al mese, quindi fino a {monthlyMax} al mese."
 
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Al massimo {MAX_PREVIEW_PORTS} porte possono avere un'anteprima."
@@ -6989,6 +6989,9 @@ msgstr "Livello attuale"
 msgid "Current pace"
 msgstr "Ritmo attuale"
 
+msgid "Current period"
+msgstr "Periodo corrente"
+
 msgid "Current plan"
 msgstr "Piano attuale"
 
@@ -8102,9 +8105,6 @@ msgstr "Ogni superficie ha la sua tipografia. Le modifiche compaiono subito nell
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Ogni spazio di lavoro ha la sua macchina cloud e continua a lavorare anche a portatile chiuso. Controllalo da desktop o telefono."
-
-msgid "Earlier period"
-msgstr "Periodo precedente"
 
 msgid "Early 2024"
 msgstr "Inizio 2024"
@@ -11360,6 +11360,12 @@ msgstr "Ultime 4 settimane"
 msgid "Last 6 months"
 msgstr "Ultimi 6 mesi"
 
+msgid "Last 7 days"
+msgstr "Ultimi 7 giorni"
+
+msgid "Last 90 days"
+msgstr "Ultimi 90 giorni"
+
 msgid "Last active"
 msgstr "Ultima attività"
 
@@ -11427,9 +11433,6 @@ msgstr "Latenza"
 
 msgid "Later messages are removed."
 msgstr "I messaggi successivi verranno rimossi."
-
-msgid "Later period"
-msgstr "Periodo successivo"
 
 msgid "Latest"
 msgstr "Ultima"
@@ -15072,6 +15075,9 @@ msgstr "I nostri investitori"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "La nostra lettura ad agosto 2026, basata sul nostro team e sui team che seguiamo da vicino. F3 è quasi tutto aperto. F4 è quasi tutto chiuso. Quel divario è il lavoro da fare."
 
+msgid "Out of credits"
+msgstr "Crediti esauriti"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Memoria esaurita"
@@ -16023,6 +16029,9 @@ msgstr "Corrispondenza precedente"
 
 msgid "Previous page"
 msgstr "Pagina precedente"
+
+msgid "Previous period"
+msgstr "Periodo precedente"
 
 msgid "Previous prompts"
 msgstr "Prompt precedenti"
@@ -22780,9 +22789,6 @@ msgstr "Utilizzo"
 
 msgid "Usage is out of date"
 msgstr "I dati di utilizzo non sono aggiornati"
-
-msgid "Usage limit"
-msgstr "Limite di utilizzo"
 
 msgid "Usage limit reached"
 msgstr "Limite di utilizzo raggiunto"

@@ -958,6 +958,9 @@ msgstr "{count, plural, one {в # рабочей области за после�
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {в # рабочей области за этот период} few {в # рабочих областях за этот период} many {в # рабочих областях за этот период} other {в # рабочей области за этот период}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {в # рабочей области} few {в # рабочих областях} many {в # рабочих областях} other {в # рабочей области}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {Объединить # пул-реквест?} few {Объединить # пул-реквеста?} many {Объединить # пул-реквестов?} other {Объединить # пул-реквеста?}}"
 
@@ -3366,9 +3369,6 @@ msgstr "Коротко"
 
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Хотя бы одна команда, которую мы можем назвать, включая нашу, проходит все шлюзы F4 в течение полного квартала и публикует цифры."
-
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Не более {AUTO_TOPUP_MONTHLY_LIMIT} пополнений в месяц, то есть до {monthlyMax} в месяц."
 
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Предпросмотр может быть не более чем у {MAX_PREVIEW_PORTS} портов."
@@ -6989,6 +6989,9 @@ msgstr "Текущий уровень"
 msgid "Current pace"
 msgstr "Текущий темп"
 
+msgid "Current period"
+msgstr "Текущий период"
+
 msgid "Current plan"
 msgstr "Текущий тариф"
 
@@ -8102,9 +8105,6 @@ msgstr "У каждой поверхности своя типографика. 
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Каждая рабочая область получает свою облачную машину и продолжает работать, когда ноутбук закрыт. Следите за ней с компьютера или телефона."
-
-msgid "Earlier period"
-msgstr "Предыдущий период"
 
 msgid "Early 2024"
 msgstr "Начало 2024"
@@ -11360,6 +11360,12 @@ msgstr "Последние 4 недели"
 msgid "Last 6 months"
 msgstr "Последние 6 месяцев"
 
+msgid "Last 7 days"
+msgstr "Последние 7 дней"
+
+msgid "Last 90 days"
+msgstr "Последние 90 дней"
+
 msgid "Last active"
 msgstr "Последней активности"
 
@@ -11427,9 +11433,6 @@ msgstr "Задержка"
 
 msgid "Later messages are removed."
 msgstr "Последующие сообщения будут удалены."
-
-msgid "Later period"
-msgstr "Следующий период"
 
 msgid "Latest"
 msgstr "Последняя"
@@ -15072,6 +15075,9 @@ msgstr "Наши инвесторы"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Наша оценка на август 2026 года по нашей команде и командам, за которыми мы внимательно следим. F3 в основном открыт. F4 в основном закрыт. Этот разрыв и есть работа."
 
+msgid "Out of credits"
+msgstr "Кредиты закончились"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Нехватка памяти"
@@ -16023,6 +16029,9 @@ msgstr "Предыдущее совпадение"
 
 msgid "Previous page"
 msgstr "Предыдущая страница"
+
+msgid "Previous period"
+msgstr "Предыдущий период"
 
 msgid "Previous prompts"
 msgstr "Предыдущие промпты"
@@ -22780,9 +22789,6 @@ msgstr "Использование"
 
 msgid "Usage is out of date"
 msgstr "Данные об использовании устарели"
-
-msgid "Usage limit"
-msgstr "Лимит использования"
 
 msgid "Usage limit reached"
 msgstr "Достигнут лимит использования"

@@ -15,7 +15,7 @@ const meta = {
 	component: Table,
 	decorators: [
 		(Story) => (
-			<div className="max-w-3xl bg-background p-8 text-foreground">
+			<div className="max-w-5xl bg-background p-8 text-foreground">
 				<Story />
 			</div>
 		),

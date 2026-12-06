@@ -16,6 +16,7 @@ import {
 } from "../../../ui/card";
 import { BOX } from "../../constants";
 import { useUsageFormat } from "../../hooks/useUsageFormat";
+import type { UsageSpan } from "../../types";
 import { AllowanceLines } from "./components/AllowanceLines";
 import { SEGMENT_COLORS } from "./constants";
 
@@ -28,8 +29,7 @@ interface AllowanceCardProps {
 	allowance: CloudAllowance | null;
 	/** What billing could not give; a `not_read` entry means no breakdown yet. */
 	unavailable: readonly { reason: string }[];
-	/** False for the last 30 days of an organization with no billing periods. */
-	isPeriod: boolean;
+	span: UsageSpan;
 	billing: ReactNode;
 	seats: number | null;
 }
@@ -39,7 +39,7 @@ export function AllowanceCard({
 	ratePerGbHour,
 	allowance,
 	unavailable,
-	isPeriod,
+	span,
 	billing,
 	seats,
 }: AllowanceCardProps) {
@@ -76,22 +76,24 @@ export function AllowanceCard({
 					<span className="font-semibold">
 						<Trans>{used} used</Trans>
 					</span>
-					<span className="text-muted-foreground">
-						{over ? (
-							<Trans>
-								{held} allowance +{" "}
-								<span className="whitespace-nowrap text-warning">
-									{over} overage
-								</span>
-							</Trans>
-						) : held ? (
-							<Trans>of {held}</Trans>
-						) : isPeriod ? (
-							<Trans>in this period</Trans>
-						) : (
-							<Trans>in the last 30 days</Trans>
-						)}
-					</span>
+					{span !== "range" && (
+						<span className="text-muted-foreground">
+							{over ? (
+								<Trans>
+									{held} allowance +{" "}
+									<span className="whitespace-nowrap text-warning">
+										{over} overage
+									</span>
+								</Trans>
+							) : held ? (
+								<Trans>of {held}</Trans>
+							) : span === "period" ? (
+								<Trans>in this period</Trans>
+							) : (
+								<Trans>in the last 30 days</Trans>
+							)}
+						</span>
+					)}
 				</CardTitle>
 				<CardAction>{billing}</CardAction>
 			</CardHeader>

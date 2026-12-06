@@ -11,6 +11,7 @@
 		"prebuild-storybook": "bun run generate",
 		"build-storybook": "storybook build",
 		"pretest:stories": "bun run generate",
+		"test": "bun test",
 		"test:stories": "vitest run --project=storybook",
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
 	},

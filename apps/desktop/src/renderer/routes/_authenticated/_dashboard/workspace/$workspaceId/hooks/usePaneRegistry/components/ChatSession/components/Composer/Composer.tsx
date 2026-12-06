@@ -80,6 +80,7 @@ import { useLinkChips } from "./hooks/useLinkChips";
 import { useMcpServerPicker } from "./hooks/useMcpServerPicker";
 import { useStatusDialog } from "./hooks/useStatusDialog";
 import { useUploadAttachments } from "./hooks/useUploadAttachments";
+import { isUnclaimedEscape } from "./utils/isUnclaimedEscape";
 
 export type SubagentBlock = "agent" | "ended" | "stopped" | "failed" | "host";
 
@@ -366,6 +367,11 @@ export const Composer = memo(function Composer({
 	useEffect(() => {
 		if (!isActive || readOnly) return;
 		const onKeyDown = (event: KeyboardEvent) => {
+			if (isUnclaimedEscape(event)) {
+				event.preventDefault();
+				promptInputRef.current?.focus();
+				return;
+			}
 			if (event.key !== "/" || event.defaultPrevented) return;
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
 			if (event.isComposing || event.getModifierState("AltGraph")) return;
