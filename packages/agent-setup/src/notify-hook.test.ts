@@ -1,10 +1,11 @@
-import { describe, expect, it } from "bun:test";
+import { afterAll, describe, expect, it } from "bun:test";
 import {
 	accessSync,
 	constants,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
+	rmSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -48,12 +49,31 @@ function hookEnv(envOverrides: Record<string, string>) {
 	};
 }
 
+const scriptFileDir = mkdtempSync(path.join(tmpdir(), "notify-hook-script-"));
+let scriptFileSeq = 0;
+
+/**
+ * The script runs from a file, never as a `bash -c` argument. An argument this
+ * size does not survive a spawn on Windows: 8186 of 13957 characters arrive,
+ * argc still 1, so the suite would exercise half a script and assert on
+ * whatever the cut left behind.
+ */
+function scriptFile(script: string): string {
+	const file = path.join(scriptFileDir, `notify-${scriptFileSeq++}.sh`);
+	writeFileSync(file, script);
+	return file;
+}
+
+afterAll(() => {
+	rmSync(scriptFileDir, { recursive: true, force: true });
+});
+
 function runNotifyHook(
 	input: Record<string, unknown>,
 	envOverrides: Record<string, string> = {},
 ) {
 	return Bun.spawnSync({
-		cmd: ["bash", "-c", renderNotifyHookScript()],
+		cmd: ["bash", scriptFile(renderNotifyHookScript())],
 		env: hookEnv(envOverrides),
 		stdin: Buffer.from(JSON.stringify(input)),
 		stdout: "pipe",
@@ -72,7 +92,7 @@ async function runNotifyHookAsync(
 	script = renderNotifyHookScript(),
 ) {
 	const proc = Bun.spawn({
-		cmd: ["bash", "-c", script],
+		cmd: ["bash", scriptFile(script)],
 		env: hookEnv(envOverrides),
 		stdin: Buffer.from(JSON.stringify(input)),
 		stdout: "pipe",
