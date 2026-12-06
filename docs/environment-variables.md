@@ -140,6 +140,15 @@ refreshing as it. Existing dynamic-client grants look up their original client
 across those callback twins, scoped to the same issuer and connector; new grants
 still select registrations for the current callback only.
 
+## Sandbox callback origin
+
+`SANDBOX_API_URL` is optional in tRPC and falls back to `NEXT_PUBLIC_API_URL`.
+It is the API origin a cloud workspace's box calls, and the host its firewall
+adds the box credential for. Deployments leave it unset, so it is in no deploy
+workflow. A dev API on `localhost` cannot be reached from a box, so
+`scripts/cloud-e2e-dev.ts` sets it to a tunnel while it runs and removes it on
+exit; do not set it by hand.
+
 ## Domain move opt-in
 
 `DOMAIN_MOVE_ENABLED` is optional in API and web, and only literal `true` enables
