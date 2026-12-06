@@ -58,6 +58,7 @@ import { usePullRequestActions } from "../../hooks/usePullRequestActions";
 import { useShipActions } from "../../hooks/useShipActions";
 import { useRightPaneLinkTarget } from "../../providers/RightPaneLinkTargetProvider";
 import { useWorkspaceGitStatus } from "../../providers/WorkspaceGitStatusProvider";
+import { useShipFormIntent } from "../../state/shipFormIntent";
 import type { PagePaneData, PaneViewerData } from "../../types";
 import {
 	BACKGROUND_TERMINAL_ATTACHMENT_DEBOUNCE_MS,
@@ -575,6 +576,29 @@ export function WorkspaceActivityMenu({
 		if (fits) setHidden(true);
 		else setFloating(false);
 	};
+
+	const pendingShipForm = useShipFormIntent((state) => state.intent);
+	const canCommit = shipMenu.canCommit;
+	const canCreatePr = shipActions.canCreatePr;
+	useEffect(() => {
+		if (!paneAreaStyle || pendingShipForm?.workspaceId !== workspaceId) return;
+		const requested = useShipFormIntent.getState().consume(workspaceId);
+		if (!requested) return;
+		if (requested === "commit" ? !canCommit : !canCreatePr) return;
+		setComposing(false);
+		if (fits) setHidden(false);
+		else setFloatingOpen(workspaceId, true);
+		setShipView(requested);
+	}, [
+		paneAreaStyle,
+		pendingShipForm,
+		workspaceId,
+		canCommit,
+		canCreatePr,
+		fits,
+		setHidden,
+		setFloatingOpen,
+	]);
 
 	const handleOpenPage = (page: MenuPage, event: MouseEvent) => {
 		const action = pagePolicy.getAction(event) ?? "pane";
