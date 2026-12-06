@@ -121,6 +121,16 @@ export async function recordBuildSandbox(
 		.where(eq(environmentBuilds.id, buildId));
 }
 
+export async function recordBuildWorkflowRun(
+	buildId: string,
+	workflowRunId: string,
+): Promise<void> {
+	await db
+		.update(environmentBuilds)
+		.set({ workflowRunId })
+		.where(eq(environmentBuilds.id, buildId));
+}
+
 export async function failBuild(buildId: string, error: string): Promise<void> {
 	await db
 		.update(environmentBuilds)
