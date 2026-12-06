@@ -21090,8 +21090,8 @@ msgstr "Фонды и бизнес-ангелы, которые поддержи
 msgid "The future home for reusable Paradev agent configs, prompts, and setup guides."
 msgstr "Будущий дом для переиспользуемых конфигураций агентов, промптов и руководств по настройке Paradev."
 
-msgid "The GitHub App cannot reach a repository in this environment. Give it access on GitHub, then build again."
-msgstr "GitHub App не может получить доступ к репозиторию в этом окружении. Предоставьте ему доступ на GitHub, затем запустите сборку снова."
+msgid "The GitHub App cannot reach a repository in this environment. Check that it still exists and that the App has access to it, then build again."
+msgstr "GitHub App не может получить доступ к репозиторию в этом окружении. Проверьте, что он всё ещё существует и у App есть к нему доступ, затем запустите сборку снова."
 
 #. placeholder {0}: info.version
 msgid "The host came back on {0}, not {targetVersion}."

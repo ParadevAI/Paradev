@@ -107,7 +107,7 @@ async function buildToken(
 		if (isRepositoryOutOfInstallationReach(error)) {
 			throw new BuildRefused(
 				"repositories-out-of-reach",
-				"The GitHub App cannot reach a repository in this environment. Give it access on GitHub, then build again.",
+				"The GitHub App cannot reach a repository in this environment. Check that it still exists and that the App has access to it, then build again.",
 			);
 		}
 		throw error;

@@ -21090,8 +21090,8 @@ msgstr "Các quỹ và nhà đầu tư thiên thần đồng hành cùng đội 
 msgid "The future home for reusable Paradev agent configs, prompts, and setup guides."
 msgstr "Nơi sẽ chứa các cấu hình agent, prompt và hướng dẫn thiết lập Paradev có thể tái sử dụng."
 
-msgid "The GitHub App cannot reach a repository in this environment. Give it access on GitHub, then build again."
-msgstr "GitHub App không thể truy cập một kho lưu trữ trong môi trường này. Hãy cấp quyền truy cập trên GitHub, rồi build lại."
+msgid "The GitHub App cannot reach a repository in this environment. Check that it still exists and that the App has access to it, then build again."
+msgstr "GitHub App không thể truy cập một kho lưu trữ trong môi trường này. Hãy kiểm tra kho đó vẫn tồn tại và App có quyền truy cập, rồi build lại."
 
 #. placeholder {0}: info.version
 msgid "The host came back on {0}, not {targetVersion}."

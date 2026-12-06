@@ -553,7 +553,7 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message:
-					"The GitHub App cannot reach a repository in this environment. Give it access on GitHub, then build again.",
+					"The GitHub App cannot reach a repository in this environment. Check that it still exists and that the App has access to it, then build again.",
 			}),
 		),
 	"serverError.environment.manualBuildsRateLimited": (params) =>
