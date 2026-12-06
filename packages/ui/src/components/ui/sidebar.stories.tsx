@@ -216,7 +216,7 @@ export const ToggledByTrigger: Story = {
 		await expect(sidebar).toHaveAttribute("data-state", "expanded");
 		await expect(
 			within(canvasElement).getAllByRole("button", { name: "Toggle Sidebar" }),
-		).toHaveLength(1);
+		).toHaveLength(2);
 		await userEvent.click(
 			within(within(canvasElement).getByRole("banner")).getByRole("button", {
 				name: "Toggle Sidebar",

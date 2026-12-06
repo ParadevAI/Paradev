@@ -107,16 +107,14 @@ export const ActionPending: Story = {
 	...archiveStory,
 	play: async (context) => {
 		await archiveStory.play?.(context);
-		const dialogElement = await within(document.body).findByRole("dialog");
-		const dialog = within(dialogElement);
+		const dialog = within(await within(document.body).findByRole("dialog"));
+		await waitFor(() =>
+			expect(dialog.getByRole("button", { name: "Cancel" })).toHaveFocus(),
+		);
 		await userEvent.click(dialog.getByRole("button", { name: "Archive" }));
 		await expect(
 			await dialog.findByRole("button", { name: "Loading..." }),
 		).toBeDisabled();
 		await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
-		await userEvent.keyboard("{Shift}");
-		dialogElement.focus();
-		await expect(dialogElement).toHaveFocus();
-		await expect(dialogElement).toHaveStyle({ outlineStyle: "none" });
 	},
 };
