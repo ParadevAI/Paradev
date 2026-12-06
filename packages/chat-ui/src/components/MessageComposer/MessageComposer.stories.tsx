@@ -241,11 +241,18 @@ export const LinkPopover: Story = {
 
 export const MentionMenu: Story = {
 	play: async ({ canvasElement }) => {
-		await typeInEditor(canvasElement, "Can you review this, @");
+		const editor = await typeInEditor(canvasElement, "Can you review this, @");
 		const menu = await within(canvasElement).findByRole("listbox");
 		await expect(within(menu).getByText("People")).toBeVisible();
 		await expect(within(menu).getByText("Avi Peltz")).toBeVisible();
 		await expect(within(menu).getByText("Codex")).toBeVisible();
+		const [first, second] = within(menu).getAllByRole("option");
+		await waitFor(() => expect(first).toHaveAttribute("aria-selected", "true"));
+		await userEvent.keyboard("{ArrowDown}");
+		await waitFor(() =>
+			expect(second).toHaveAttribute("aria-selected", "true"),
+		);
+		await expect(editor).toHaveAttribute("aria-activedescendant", second?.id);
 	},
 };
 
@@ -371,7 +378,9 @@ export const EditingSentMessage: Story = {
 		await expect(
 			within(editor).getByRole("link", { name: "deploy workflows" }),
 		).toBeVisible();
-		await expect(canvas.getByRole("button", { name: "Save" })).toBeVisible();
+		const save = canvas.getByRole("button", { name: "Save" });
+		await expect(save).toBeVisible();
+		await waitFor(() => expect(save).toBeEnabled());
 		await expect(
 			canvas.queryByRole("button", { name: "Send message" }),
 		).toBeNull();

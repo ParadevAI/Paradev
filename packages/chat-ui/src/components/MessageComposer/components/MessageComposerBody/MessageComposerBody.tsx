@@ -142,11 +142,7 @@ export function MessageComposerBody({
 }: MessageComposerBodyProps) {
 	const { t } = useLingui();
 	const [editor] = useLexicalComposerContext();
-	const [isEmpty, setIsEmpty] = useState(() =>
-		editor
-			.getEditorState()
-			.read(() => $getRoot().getTextContent().trim().length === 0),
-	);
+	const [isEmpty, setIsEmpty] = useState(true);
 	const [mentionQuery, setMentionQuery] = useState<string | null>(null);
 	const [menuSlot, setMenuSlot] = useState<HTMLDivElement | null>(null);
 	const [browseOpen, setBrowseOpen] = useState(false);
@@ -309,6 +305,9 @@ export function MessageComposerBody({
 			setIsEmpty(text.trim().length === 0);
 			setBrowseOpen(false);
 		});
+		setIsEmpty(
+			editor.read(() => $getRoot().getTextContent().trim().length === 0),
+		);
 		const unregisterEnter = editor.registerCommand<KeyboardEvent | null>(
 			KEY_ENTER_COMMAND,
 			(event) => {
@@ -541,6 +540,7 @@ export function MessageComposerBody({
 						anchorElementRef.current && menuSlot
 							? createPortal(
 									<MentionMenu
+										activeDescendantOwner={editor.getRootElement()}
 										sections={sections}
 										selectedIndex={selectedIndex}
 										onHighlight={setHighlightedIndex}

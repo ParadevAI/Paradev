@@ -4824,6 +4824,9 @@ msgstr "Tutup {displayName}"
 msgid "Close {label} tab"
 msgstr "Tutup tab {label}"
 
+msgid "Close {title}"
+msgstr "Tutup {title}"
+
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
 msgstr "Tutup #{0}?"
@@ -18375,6 +18378,9 @@ msgstr "Cari dokumentasi..."
 
 msgid "Search environments..."
 msgstr "Cari environment..."
+
+msgid "Search failed"
+msgstr "Pencarian gagal"
 
 msgid "Search files"
 msgstr "Cari file"

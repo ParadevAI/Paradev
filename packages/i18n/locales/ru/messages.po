@@ -4824,6 +4824,9 @@ msgstr "Закрыть {displayName}"
 msgid "Close {label} tab"
 msgstr "Закрыть вкладку {label}"
 
+msgid "Close {title}"
+msgstr "Закрыть {title}"
+
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
 msgstr "Закрыть #{0}?"
@@ -18375,6 +18378,9 @@ msgstr "Поиск по документации..."
 
 msgid "Search environments..."
 msgstr "Поиск окружений..."
+
+msgid "Search failed"
+msgstr "Не удалось выполнить поиск"
 
 msgid "Search files"
 msgstr "Поиск по файлам"

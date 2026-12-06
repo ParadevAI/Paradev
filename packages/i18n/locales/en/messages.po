@@ -4824,6 +4824,9 @@ msgstr "Close {displayName}"
 msgid "Close {label} tab"
 msgstr "Close {label} tab"
 
+msgid "Close {title}"
+msgstr "Close {title}"
+
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
 msgstr "Close #{0}?"
@@ -18375,6 +18378,9 @@ msgstr "Search docs..."
 
 msgid "Search environments..."
 msgstr "Search environments..."
+
+msgid "Search failed"
+msgstr "Search failed"
 
 msgid "Search files"
 msgstr "Search files"
