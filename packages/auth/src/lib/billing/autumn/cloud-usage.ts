@@ -35,7 +35,7 @@ interface CloudCredit {
 }
 
 interface CloudBoughtCredit extends CloudCredit {
-	/** What the credit left cost, each row at its own price; null when a row has no price. Missing on a value cached before it. */
+	/** What the bought credit left cost, each row at its own price; null when a row has no price. Missing on a value cached before it. Not comparable with the auto top-up threshold, which Autumn checks against the whole balance. */
 	remainingUsd?: number | null;
 }
 
@@ -45,6 +45,8 @@ export interface CloudUsage extends GbHourRates {
 	usedGbMinutes: number;
 	overageGbMinutes: number;
 	prepaidGbMinutes: number;
+	/** Autumn's whole remaining balance of the feature: plan allowance, free credits and bought credits. Null when unlimited; missing on a value cached before it. */
+	remainingGbMinutes?: number | null;
 	/** One-off rows sold at a prepaid price, with credit carried from an earlier pack. */
 	bought: CloudBoughtCredit | null;
 	/** One-off rows with no prepaid price: a grant. */
@@ -122,6 +124,7 @@ export function cloudUsageFromBalances(
 					)
 				: Math.max(0, balance.usage - balance.granted),
 		prepaidGbMinutes: Math.max(0, sum(prepaid.map((item) => item.remaining))),
+		remainingGbMinutes: balance.unlimited ? null : balance.remaining,
 		bought: {
 			...credit(bought),
 			remainingUsd: bought.reduce<number | null>(
@@ -224,6 +227,8 @@ export function allowanceOf(
 
 /** `billing.cloudUsage`'s `creditsUsd`: the purchase options and auto top-up in dollars, at the plan's pack price. Null when the plan sells no credits. */
 export type CreditsUsd = {
+	/** The whole remaining balance (plan allowance, free credits and bought credits) at the pack price. Auto top-up fires when this falls below `autoTopup.thresholdUsd`. Null when unlimited or not read. */
+	allowanceAndCreditsRemainingUsd: number | null;
 	/** What each preset amount in the Buy credits dialog charges. */
 	purchasePresetsUsd: number[];
 	/** What the smallest purchase charges. */
@@ -233,7 +238,7 @@ export type CreditsUsd = {
 	/** Null when auto top-up was never set. */
 	autoTopup: {
 		enabled: boolean;
-		/** The threshold in dollars at the pack price. */
+		/** The threshold in dollars at the pack price, compared with `allowanceAndCreditsRemainingUsd`. */
 		thresholdUsd: number;
 		/** What each top-up charges. */
 		amountUsd: number;
@@ -244,7 +249,10 @@ export function creditsUsdOf(cloudUsage: CloudUsage): CreditsUsd {
 	const pack = cloudUsage.pack ?? null;
 	if (!pack) return null;
 	const topup = cloudUsage.autoTopup;
+	const remaining = cloudUsage.remainingGbMinutes ?? null;
 	return {
+		allowanceAndCreditsRemainingUsd:
+			remaining === null ? null : (remaining / pack.gbMinutes) * pack.price,
 		purchasePresetsUsd: GB_HOUR_PURCHASE_PRESETS.map(
 			(gbHours) => gbHourPurchase(pack, gbHours).price,
 		),

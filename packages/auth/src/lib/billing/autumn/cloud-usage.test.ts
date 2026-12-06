@@ -51,6 +51,7 @@ describe("cloudUsageFromBalances", () => {
 			usedGbMinutes: 2400,
 			overageGbMinutes: 0,
 			prepaidGbMinutes: 0,
+			remainingGbMinutes: 7200,
 			bought: { grantedGbMinutes: 0, remainingGbMinutes: 0, remainingUsd: 0 },
 			freeCredits: { grantedGbMinutes: 0, remainingGbMinutes: 0 },
 			seats: null,
@@ -80,6 +81,7 @@ describe("cloudUsageFromBalances", () => {
 			usedGbMinutes: 50000,
 			overageGbMinutes: 0,
 			prepaidGbMinutes: 0,
+			remainingGbMinutes: null,
 			bought: { grantedGbMinutes: 0, remainingGbMinutes: 0, remainingUsd: 0 },
 			freeCredits: { grantedGbMinutes: 0, remainingGbMinutes: 0 },
 			seats: null,
@@ -167,6 +169,7 @@ describe("cloudUsageFromBalances", () => {
 			usedGbMinutes: 360000,
 			overageGbMinutes: 0,
 			prepaidGbMinutes: 54000,
+			remainingGbMinutes: 54000,
 			bought: {
 				grantedGbMinutes: 80000,
 				remainingGbMinutes: 50000,
@@ -321,6 +324,7 @@ describe("bought credits at different prices", () => {
 describe("creditsUsdOf", () => {
 	const usage = {
 		pack: { gbMinutes: 60, price: 0.06 },
+		remainingGbMinutes: 303_990,
 		autoTopup: {
 			enabled: true,
 			thresholdGbMinutes: 6000,
@@ -330,6 +334,7 @@ describe("creditsUsdOf", () => {
 
 	test("prices the purchase options and the top-up at the pack price", () => {
 		const credits = creditsUsdOf(usage);
+		expect(credits?.allowanceAndCreditsRemainingUsd).toBeCloseTo(303.99);
 		expect(credits?.purchasePresetsUsd).toEqual([30, 60, 150, 300]);
 		expect(credits?.purchaseMinUsd).toBeCloseTo(6);
 		expect(credits?.purchaseMaxUsd).toBeCloseTo(1800);
