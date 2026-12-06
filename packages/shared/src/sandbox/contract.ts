@@ -41,6 +41,9 @@ export const SANDBOX_PATHS = {
 	homeSeed: "/usr/local/share/superset/home-seed",
 	/** Desktop defaults, an XDG config dir above /etc/xdg; a person's own ~/.config overrides them. */
 	xdgDefaults: "/usr/local/share/superset/xdg",
+	/** Preloaded into host-service; turns on the V8 compile cache the image build fills beside it. */
+	compileCacheImport: "/usr/local/share/superset/compile-cache.mjs",
+	compileCache: "/usr/local/share/superset/compile-cache",
 	backgrounds: "/usr/share/backgrounds/superset",
 	/** A read-only snapshot of the region's agent-tools drive, when one is mounted. */
 	agents: "/opt/agents",
@@ -325,6 +328,7 @@ export function renderContractShell(): string {
 		SUPERSET_DESKTOP_TEMPLATES: SANDBOX_PATHS.desktopTemplates,
 		SUPERSET_HOME_SEED_DIR: SANDBOX_PATHS.homeSeed,
 		SUPERSET_XDG_DEFAULTS_DIR: SANDBOX_PATHS.xdgDefaults,
+		SUPERSET_COMPILE_CACHE_IMPORT: SANDBOX_PATHS.compileCacheImport,
 		SUPERSET_BACKGROUNDS_DIR: SANDBOX_PATHS.backgrounds,
 		SUPERSET_AGENTS_DIR: SANDBOX_PATHS.agents,
 		SUPERSET_WORKSPACE_DRIVE_DIR: SANDBOX_PATHS.workspaceDrive,
