@@ -541,6 +541,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "axiom",
+		version: "1.0.0",
+		description: "Query production logs, traces and metrics",
+		interface: { displayName: "Axiom", category: "Developer tools" },
+		mcpServers: {
+			axiom: { type: "http", url: "https://mcp.axiom.co/mcp" },
+		},
+	},
+	{
 		name: "traceroot",
 		version: "1.0.0",
 		description: "Debug AI agents with production traces",
