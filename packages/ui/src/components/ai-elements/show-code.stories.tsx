@@ -92,6 +92,9 @@ export const ExpandedLongCode: Story = {
 		await expect(
 			await canvas.findByRole("button", { name: "Show less" }),
 		).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "Collapse" }),
+		).toBeVisible();
 	},
 };
 

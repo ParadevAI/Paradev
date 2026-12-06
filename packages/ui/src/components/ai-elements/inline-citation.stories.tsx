@@ -143,6 +143,7 @@ export const SecondSource: Story = {
 	play: async (context) => {
 		await cardIsOpen(context);
 		const body = within(document.body);
+		await waitFor(() => expect(body.getByText("1/3")).toBeVisible());
 		await userEvent.click(body.getByRole("button", { name: "Next" }));
 		await waitFor(() => expect(body.getByText("2/3")).toBeVisible());
 	},
@@ -161,6 +162,12 @@ export const SourceIsNotAUrl: Story = {
 				description: "Wait for a result with findBy or waitFor.",
 			},
 		],
+	},
+	play: async ({ canvasElement }) => {
+		const label = within(canvasElement).getByText(
+			"docs/storybook.md, section Interactions",
+		);
+		await expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
 	},
 };
 

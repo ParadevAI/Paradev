@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Columns2Icon, ListIcon, Rows2Icon } from "lucide-react";
+import { expect, userEvent, within } from "storybook/test";
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group";
 
 const meta = {
@@ -45,6 +46,10 @@ export const Single: Story = {
 export const Outline: Story = {
 	args: { variant: "outline" },
 	render: Single.render,
+	play: async ({ canvasElement }) => {
+		const group = within(canvasElement).getByRole("group");
+		await expect(getComputedStyle(group).boxShadow).not.toBe("none");
+	},
 };
 
 export const OutlineSmall: Story = {
@@ -94,4 +99,14 @@ export const DisabledItem: Story = {
 			</ToggleGroupItem>
 		</ToggleGroup>
 	),
+};
+
+export const SelectAnother: Story = {
+	args: { variant: "outline" },
+	render: Single.render,
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("radio", { name: "Unified diff" }),
+		);
+	},
 };

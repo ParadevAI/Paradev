@@ -75,6 +75,9 @@ export const ErrorResult: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: /Read/ }));
+		await expect(await canvas.findByText(/^ENOENT: no such file/)).toHaveClass(
+			"text-destructive",
+		);
 	},
 };
 

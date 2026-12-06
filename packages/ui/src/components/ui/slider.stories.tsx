@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { Slider } from "./slider";
 
 const meta = {
@@ -92,3 +92,13 @@ export const Vertical: Story = {
 };
 
 export const Disabled: Story = { args: { disabled: true } };
+
+export const Keyboard: Story = {
+	play: async ({ canvasElement, args }) => {
+		const thumb = within(canvasElement).getByRole("slider");
+		thumb.focus();
+		await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+		await expect(thumb).toHaveAttribute("aria-valuenow", "16");
+		await expect(args.onValueChange).toHaveBeenLastCalledWith([16]);
+	},
+};

@@ -87,7 +87,17 @@ export const ErrorWithoutExitCode: Story = {
 		stdout: undefined,
 		stderr: "Command timed out after 120000 ms",
 	},
-	play: expand,
+	play: async (context) => {
+		await expect(
+			context.canvasElement.querySelector("svg.text-red-500"),
+		).not.toBeNull();
+		await expand(context);
+		await expect(
+			within(context.canvasElement).getByText(
+				"Command timed out after 120000 ms",
+			),
+		).toHaveClass("text-rose-500");
+	},
 };
 
 export const WarningOnStderr: Story = {

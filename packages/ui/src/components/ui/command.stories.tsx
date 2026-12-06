@@ -95,16 +95,18 @@ export const Filtered: Story = {
 
 export const MatchedByKeyword: Story = {
 	play: async ({ canvasElement }) => {
-		await userEvent.type(within(canvasElement).getByRole("combobox"), "theme");
+		const canvas = within(canvasElement);
+		await userEvent.type(canvas.getByRole("combobox"), "theme");
+		await waitFor(() => expect(canvas.getAllByRole("option")).toHaveLength(1));
+		await expect(canvas.getByText("Open settings")).toBeVisible();
 	},
 };
 
 export const Empty: Story = {
 	play: async ({ canvasElement }) => {
-		await userEvent.type(
-			within(canvasElement).getByRole("combobox"),
-			"deploy to production",
-		);
+		const canvas = within(canvasElement);
+		await userEvent.type(canvas.getByRole("combobox"), "deploy to production");
+		await expect(await canvas.findByText("No commands found.")).toBeVisible();
 	},
 };
 

@@ -57,6 +57,7 @@ export const Searching: Story = {
 		await expect(id).toBeTruthy();
 		const option = document.getElementById(id ?? "");
 		await expect(option).toHaveAttribute("role", "option");
+		await expect(option).toHaveClass("bg-accent");
 	},
 };
 

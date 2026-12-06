@@ -25,6 +25,9 @@ export const On: Story = {
 	play: async ({ canvasElement }) => {
 		const button = within(canvasElement).getByRole("button");
 		await expect(button).toHaveAttribute("aria-pressed", "true");
+		await expect(getComputedStyle(button).backgroundColor).not.toBe(
+			"rgba(0, 0, 0, 0)",
+		);
 	},
 };
 

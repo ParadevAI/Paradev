@@ -151,6 +151,8 @@ export const Reading: Story = {
 export const NoComments: Story = {
 	parameters: scene({ threads: [] }),
 	play: async ({ canvasElement }) => {
+		const frame = await within(canvasElement).findByTitle(PAGE_TITLE);
+		await waitFor(() => expect(frame).toHaveClass("opacity-100"), LOADED);
 		await expect(
 			within(canvasElement).queryByRole("button", {
 				name: "Show all comments",
@@ -174,6 +176,9 @@ export const CommentMode: Story = {
 		const page = await enterCommentMode(canvasElement);
 		const target = pick(page, "ul li:nth-of-type(3)");
 		fireEvent.mouseMove(target, at(target));
+		await waitFor(() =>
+			expect(canvasElement.querySelector(".ring-blue-500\\/70")).toBeVisible(),
+		);
 	},
 };
 
@@ -211,9 +216,11 @@ export const CommentPosted: Story = {
 export const AllComments: Story = {
 	play: async ({ canvasElement }) => {
 		await pin(canvasElement, "5 comments");
+		const canvas = within(canvasElement);
 		await userEvent.click(
-			within(canvasElement).getByRole("button", { name: "Show all comments" }),
+			canvas.getByRole("button", { name: "Show all comments" }),
 		);
+		await expect(await canvas.findByText("Not on this version")).toBeVisible();
 	},
 };
 
@@ -328,10 +335,14 @@ export const NoticeAppearsAndGoes: Story = {
 			canvasElement.querySelector("iframe")?.getBoundingClientRect().top ?? 0;
 		const before = pinsOnPage(canvasElement);
 		const topBefore = frameTop();
+		const reducedMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)",
+		).matches;
 
 		/** Holds the strip's transition halfway, checks the page there, then lets it finish. */
 		const halfway = async (strip: Element, from: number, to: number) => {
 			const transitions = strip.getAnimations();
+			await expect(transitions.length > 0).toBe(!reducedMotion);
 			for (const transition of transitions) {
 				transition.pause();
 				transition.currentTime = 100;
@@ -355,6 +366,7 @@ export const NoticeAppearsAndGoes: Story = {
 
 		fireEvent.click(canvas.getByRole("button", { name: "View" }));
 		await halfway(strip, topBefore + 36, topBefore);
+		await expect(canvas.queryByRole("status")).toBeNull();
 		await waitFor(() => expect(frameTop()).toBe(topBefore));
 		await waitFor(() => expect(pinsOnPage(canvasElement)).toEqual(before));
 	},

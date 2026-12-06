@@ -66,6 +66,9 @@ export const SelectsLevel: Story = {
 			within(menu).getByRole("menuitem", { name: /Thorough reasoning effort/ }),
 		);
 		await expect(args.onLevelChange).toHaveBeenCalledWith("high");
+		await waitFor(() =>
+			expect(within(document.body).queryByRole("menu")).toBeNull(),
+		);
 		await expect(within(canvasElement).getByRole("button")).toHaveTextContent(
 			"High",
 		);

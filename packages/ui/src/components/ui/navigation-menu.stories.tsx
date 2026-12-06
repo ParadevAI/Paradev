@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import {
 	NavigationMenu,
 	NavigationMenuContent,
@@ -110,14 +110,26 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const contentIsOpen =
+	(linkName: RegExp): Story["play"] =>
+	async ({ canvasElement }) => {
+		await waitFor(() =>
+			expect(
+				within(canvasElement).getByRole("link", { name: linkName }),
+			).toBeVisible(),
+		);
+	};
+
 export const Closed: Story = {};
 
 export const Open: Story = {
 	args: { defaultValue: "product" },
+	play: contentIsOpen(/Workspaces/),
 };
 
 export const OpenWithoutViewport: Story = {
 	args: { defaultValue: "resources", viewport: false },
+	play: contentIsOpen(/Changelog/),
 };
 
 export const OpenWithIndicator: Story = {
@@ -132,6 +144,7 @@ export const OpenWithIndicator: Story = {
 			</NavigationMenuList>
 		</NavigationMenu>
 	),
+	play: contentIsOpen(/Workspaces/),
 };
 
 export const ActiveLink: Story = {
