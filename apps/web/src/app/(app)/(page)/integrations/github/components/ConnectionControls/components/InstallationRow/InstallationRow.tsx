@@ -59,7 +59,7 @@ export function InstallationRow({
 				<FaGithub className="size-5 shrink-0" />
 				<div className="min-w-0">
 					<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-						<p className="break-words font-medium">{accountLogin}</p>
+						<p className="min-w-0 break-words font-medium">{accountLogin}</p>
 						{installation.suspended && (
 							<Badge variant="destructive">
 								<Trans>Suspended</Trans>

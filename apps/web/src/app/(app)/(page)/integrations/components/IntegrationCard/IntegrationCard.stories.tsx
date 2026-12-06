@@ -88,10 +88,12 @@ export const LongDescription: Story = {
 		const description = within(canvasElement).getByText(
 			/close issues when the pull request/,
 		);
-		await expect(description).toHaveAttribute(
-			"title",
-			expect.stringContaining("close issues when the pull request merges."),
+		const card = description.parentElement?.getBoundingClientRect();
+		await expect(
+			description.getBoundingClientRect().bottom,
+		).toBeLessThanOrEqual(card?.bottom ?? 0);
+		await expect(description.scrollHeight).toBeLessThanOrEqual(
+			description.clientHeight,
 		);
-		await expect(getComputedStyle(description).webkitLineClamp).toBe("2");
 	},
 };

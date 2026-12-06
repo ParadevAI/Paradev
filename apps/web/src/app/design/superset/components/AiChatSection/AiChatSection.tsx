@@ -1,8 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	Conversation,
 	ConversationContent,
@@ -24,6 +23,7 @@ const REASONING_TEXT = msg({
 });
 
 export function AiChatSection() {
+	const { i18n } = useLingui();
 	return (
 		<ShowcaseSection
 			id="ai-chat"

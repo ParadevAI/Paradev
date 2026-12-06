@@ -182,6 +182,9 @@ export const SeveralAccountsNarrow: Story = {
 			text.top < button.bottom &&
 			button.top < text.bottom;
 		await expect(overlaps).toBe(false);
+		await expect(button.right).toBeLessThanOrEqual(
+			canvasElement.getBoundingClientRect().right,
+		);
 	},
 };
 

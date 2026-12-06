@@ -1,8 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
 import { Alerter, alert } from "@superset/ui/atoms/Alert";
 import { Avatar } from "@superset/ui/atoms/Avatar";
@@ -36,6 +35,7 @@ const REFERENCED_ONLY = [
 ];
 
 export function SupersetSection() {
+	const { i18n } = useLingui();
 	return (
 		<ShowcaseSection
 			id="superset"

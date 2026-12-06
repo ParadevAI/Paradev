@@ -13013,7 +13013,7 @@ msgid "New Chat"
 msgstr "Neuer Chat"
 
 msgid "New comments on this page are sent to the agent as you leave them."
-msgstr "Neue Kommentare auf dieser Seite werden an den Agenten gesendet, sobald Sie sie hinterlassen."
+msgstr "Neue Kommentare auf dieser Seite werden an den Agenten gesendet, sobald du sie hinterlässt."
 
 msgid "New environment"
 msgstr "Neue Umgebung"

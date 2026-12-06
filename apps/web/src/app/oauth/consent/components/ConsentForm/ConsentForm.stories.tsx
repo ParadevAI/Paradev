@@ -111,6 +111,9 @@ export const ExternalApplicationNarrow: Story = {
 		await expect(host.getClientRects()[0]?.left).toBe(
 			sentence?.getBoundingClientRect().left,
 		);
+		await expect(host.getBoundingClientRect().right).toBeLessThanOrEqual(
+			sentence?.getBoundingClientRect().right ?? 0,
+		);
 	},
 };
 
