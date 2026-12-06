@@ -133,6 +133,23 @@ export const CancelScheduled: Story = {
 	},
 };
 
+/** A non-owner while the plan is set to cancel: the page passes no action, so the mark stays. */
+export const MemberSetToCancel: Story = {
+	args: {
+		...CancelScheduled.args,
+		canChangePlan: false,
+		currentPlanAction: false,
+	},
+	parameters: { surface: "desktop" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Current plan")).toBeVisible();
+		await expect(
+			canvas.queryByRole("button", { name: /Restore|Cancel plan/ }),
+		).not.toBeInTheDocument();
+	},
+};
+
 export const HighlightedPlan: Story = { args: { highlightedFamily: "team" } };
 
 export const MemberOnFree: Story = { args: { canChangePlan: false } };

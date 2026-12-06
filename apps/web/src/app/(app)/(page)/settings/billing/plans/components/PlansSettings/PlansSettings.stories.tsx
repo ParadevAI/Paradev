@@ -11,7 +11,7 @@ import {
 	ORGANIZATIONS,
 	OWNER_MEMBERS,
 	TEAM_PLAN,
-} from "../../../components/BillingSettings/fixtures";
+} from "../../../fixtures";
 import { PlansSettings } from "./PlansSettings";
 
 const answers = (activePlan: ActivePlan, more: Record<string, unknown> = {}) =>

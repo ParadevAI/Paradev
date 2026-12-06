@@ -3,7 +3,7 @@ import { expect, within } from "storybook/test";
 import { STORY_ORGANIZATION_ID } from "@/lib/storybook/fixtures";
 import { webParameters } from "@/lib/storybook/story-context";
 import { CLOUD_PERIODS } from "../../../../../fixtures";
-import { BILLING_CLOUD_USAGE } from "../../fixtures";
+import { BILLING_CLOUD_USAGE } from "../../../../fixtures";
 import { CloudUsageCard } from "./CloudUsageCard";
 
 const meta = {

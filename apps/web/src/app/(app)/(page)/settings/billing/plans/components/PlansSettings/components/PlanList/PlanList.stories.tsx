@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, within } from "storybook/test";
-import { CATALOG } from "../../../../../components/BillingSettings/fixtures";
+import { CATALOG } from "../../../../../fixtures";
 import { PlanList } from "./PlanList";
 
 const meta = {

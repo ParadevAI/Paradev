@@ -19,10 +19,10 @@ import {
 	type SettingItemId,
 } from "../../../utils/settings-search";
 import { useBillingActions } from "../../hooks/useBillingActions";
-import { CurrentPlanCard } from "../CurrentPlanCard";
 import { RestorePlanButton } from "../RestorePlanButton";
 import { BillingDetails } from "./components/BillingDetails";
 import { CloudUsageCard } from "./components/CloudUsageCard";
+import { CurrentPlanCard } from "./components/CurrentPlanCard";
 import { PaymentFailedBanner } from "./components/PaymentFailedBanner";
 import { RecentInvoices } from "./components/RecentInvoices";
 
@@ -122,27 +122,27 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 								periodEnd={activePlan?.periodEnd}
 								status={activePlan?.status}
 							>
-								{plan === "pro" && (cancelAt || isSwitching) ? (
-									<RestorePlanButton
-										keepPlanName={
-											isSwitching ? (currentFamily?.name ?? null) : null
-										}
-										isRestoring={isRestoring}
-										onRestore={handleRestore}
-									/>
-								) : (
-									plan !== "enterprise" && (
-										<Button
-											variant="outline"
-											size="sm"
-											onClick={() =>
-												navigate({ to: "/settings/billing/plans" })
-											}
-										>
-											<Trans>Change plan</Trans>
-										</Button>
-									)
-								)}
+								{plan === "pro" && (cancelAt || isSwitching)
+									? isOwner && (
+											<RestorePlanButton
+												keepPlanName={
+													isSwitching ? (currentFamily?.name ?? null) : null
+												}
+												isRestoring={isRestoring}
+												onRestore={handleRestore}
+											/>
+										)
+									: plan !== "enterprise" && (
+											<Button
+												variant="outline"
+												size="sm"
+												onClick={() =>
+													navigate({ to: "/settings/billing/plans" })
+												}
+											>
+												<Trans>Change plan</Trans>
+											</Button>
+										)}
 							</CurrentPlanCard>
 						</div>
 					</div>

@@ -3,7 +3,6 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { webParameters } from "@/lib/storybook/story-context";
 import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
 import { CLOUD_PERIODS } from "../../../fixtures";
-import { BillingSettings } from "./BillingSettings";
 import {
 	type ActivePlan,
 	answerAutumn,
@@ -16,7 +15,8 @@ import {
 	ORGANIZATIONS,
 	OWNER_MEMBERS,
 	TEAM_PLAN,
-} from "./fixtures";
+} from "../../fixtures";
+import { BillingSettings } from "./BillingSettings";
 
 const answers = (activePlan: ActivePlan, more: Record<string, unknown> = {}) =>
 	webParameters({

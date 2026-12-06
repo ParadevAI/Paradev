@@ -50,9 +50,10 @@ export function useBillingPlan(organizationId: string | undefined) {
 	const { data: organizations } = useQuery(
 		trpc.user.myOrganizations.queryOptions(),
 	);
-	const { data: members } = useQuery(
+	const membersQuery = useQuery(
 		trpc.organization.listMembers.queryOptions({ includeDeactivated: false }),
 	);
+	const members = membersQuery.data;
 	const { data: activePlan } = useQuery(trpc.billing.activePlan.queryOptions());
 
 	const organization = organizations?.find(
@@ -69,10 +70,11 @@ export function useBillingPlan(organizationId: string | undefined) {
 		subscriptionsLoaded: activePlan !== undefined,
 	});
 	const cancelAt = activePlan?.cancelAt;
-	const { data: catalog = [] } = usePlanCatalog({
+	const catalogQuery = usePlanCatalog({
 		organizationId: activeOrganizationId,
 		enabled: activePlan?.billingProvider === "autumn",
 	});
+	const catalog = catalogQuery.data ?? [];
 	const scheduledAt = activePlan?.scheduledAt;
 	const nextPlanName = activePlan?.scheduledPlanId
 		? (familyForPlan(catalog, activePlan.scheduledPlanId)?.family.name ?? null)
@@ -120,8 +122,12 @@ export function useBillingPlan(organizationId: string | undefined) {
 		activeOrganizationId,
 		organization,
 		isOwner,
+		membersQuery,
 		activePlan,
 		plan,
+		catalogQuery,
+		currentFamily,
+		cancelAt,
 		isSwitching,
 		planLabel,
 		planHint,

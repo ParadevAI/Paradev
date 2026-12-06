@@ -2,7 +2,6 @@
 
 import { Trans } from "@lingui/react/macro";
 import {
-	familyForPlan,
 	type PlanFamily,
 	planForInterval,
 	subscriptionIsYearly,
@@ -13,14 +12,11 @@ import {
 	type PlanCardAction,
 	PlanComparison,
 } from "@superset/ui/plan-comparison";
-import { useQuery } from "@tanstack/react-query";
 import posthog from "posthog-js";
 import { useState } from "react";
-import { useTRPC } from "@/trpc/react";
 import { RestorePlanButton } from "../../../components/RestorePlanButton";
 import { useBillingActions } from "../../../hooks/useBillingActions";
 import { useBillingPlan } from "../../../hooks/useBillingPlan";
-import { usePlanCatalog } from "../../../hooks/usePlanCatalog";
 import { PlanChangeDialog } from "./components/PlanChangeDialog";
 import { PlanList } from "./components/PlanList";
 
@@ -36,15 +32,18 @@ export function PlansSettings({
 	selectedPlan,
 	yearly,
 }: PlansSettingsProps) {
-	const trpc = useTRPC();
 	const [manualYearly, setIsYearly] = useState(yearly);
 	const {
 		isLoading,
 		activeOrganizationId,
 		organization,
 		isOwner,
+		membersQuery,
 		activePlan,
 		plan,
+		catalogQuery,
+		currentFamily,
+		cancelAt,
 		isSwitching,
 		planLabel,
 	} = useBillingPlan(organizationId);
@@ -60,22 +59,10 @@ export function PlansSettings({
 		dismissChange,
 		isConfirming,
 	} = useBillingActions({ activeOrganizationId, activePlan, plan });
-	const membersQuery = useQuery(
-		trpc.organization.listMembers.queryOptions({ includeDeactivated: false }),
-	);
 	const members = membersQuery.data;
 	const memberCount = members?.length || undefined;
 	const usesAutumn = activePlan?.billingProvider === "autumn";
-	const catalogQuery = usePlanCatalog({
-		organizationId: activeOrganizationId,
-		enabled: usesAutumn,
-	});
 	const catalog = catalogQuery.data ?? [];
-	const cancelAt = activePlan?.cancelAt;
-	const currentFamily =
-		plan === "pro"
-			? (familyForPlan(catalog, activePlan?.autumnPlanId)?.family ?? null)
-			: null;
 	const subscribedYearly = activePlan ? subscriptionIsYearly(activePlan) : null;
 	const offersPlans =
 		(plan === "free" || (plan === "pro" && usesAutumn)) &&
@@ -100,6 +87,8 @@ export function PlansSettings({
 				{isCanceling ? <Trans>Canceling...</Trans> : <Trans>Cancel plan</Trans>}
 			</Button>
 		));
+	const tableHasCurrentPlan =
+		offersPlans && catalog.length > 0 && (plan !== "pro" || !!currentFamily);
 	const isYearly = manualYearly ?? subscribedYearly ?? true;
 	const subscriptionInterval =
 		subscribedYearly === null ? null : subscribedYearly ? "year" : "month";
@@ -205,11 +194,9 @@ export function PlansSettings({
 				</div>
 			)}
 
-			{!(offersPlans && catalog.length > 0) &&
-				!catalogQuery.isLoading &&
-				currentPlanAction && (
-					<div className="inline-flex">{currentPlanAction}</div>
-				)}
+			{!tableHasCurrentPlan && !catalogQuery.isLoading && currentPlanAction && (
+				<div className="inline-flex">{currentPlanAction}</div>
+			)}
 
 			<PlanChangeDialog
 				change={pendingChange}

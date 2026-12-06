@@ -3,7 +3,7 @@ import { i18n } from "@superset/i18n";
 import { isPaymentFailingStatus } from "@superset/shared/billing";
 import { format } from "date-fns";
 import type { ReactNode } from "react";
-import { PLANS, type PlanTier } from "../../constants";
+import { PLANS, type PlanTier } from "../../../../constants";
 
 interface CurrentPlanCardProps {
 	currentPlan: PlanTier;

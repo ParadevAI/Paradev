@@ -75,30 +75,27 @@ export function PlansOverview() {
 		plan !== "enterprise" && (catalog.length > 0 || catalogQuery.isError);
 
 	const currentPlanAction =
-		plan === "pro" && (cancelAt || isSwitching) ? (
+		plan === "pro" &&
+		isOwner &&
+		(cancelAt || isSwitching ? (
 			<RestorePlanButton
 				keepPlanName={isSwitching ? (currentFamily?.name ?? null) : null}
 				isRestoring={isRestoring}
 				onRestore={handleRestore}
 			/>
 		) : (
-			plan === "pro" &&
-			isOwner && (
-				<Button
-					variant="ghost"
-					size="sm"
-					onClick={handleCancel}
-					disabled={isCanceling}
-					className="w-full text-muted-foreground hover:text-destructive"
-				>
-					{isCanceling ? (
-						<Trans>Canceling...</Trans>
-					) : (
-						<Trans>Cancel plan</Trans>
-					)}
-				</Button>
-			)
-		);
+			<Button
+				variant="ghost"
+				size="sm"
+				onClick={handleCancel}
+				disabled={isCanceling}
+				className="w-full text-muted-foreground hover:text-destructive"
+			>
+				{isCanceling ? <Trans>Canceling...</Trans> : <Trans>Cancel plan</Trans>}
+			</Button>
+		));
+	const tableHasCurrentPlan =
+		showPlans && catalog.length > 0 && (plan !== "pro" || !!currentFamily);
 
 	const handlePlanAction = async (
 		action: PlanCardAction,
@@ -167,7 +164,7 @@ export function PlansOverview() {
 						/>
 					</div>
 				)}
-				{!(showPlans && catalog.length > 0) &&
+				{!tableHasCurrentPlan &&
 					!catalogQuery.isLoading &&
 					currentPlanAction && (
 						<div className="inline-flex">{currentPlanAction}</div>

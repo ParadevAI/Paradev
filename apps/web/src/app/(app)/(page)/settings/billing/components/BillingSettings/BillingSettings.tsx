@@ -7,7 +7,6 @@ import { Button } from "@superset/ui/button";
 import Link from "next/link";
 import { useBillingActions } from "../../hooks/useBillingActions";
 import { useBillingPlan } from "../../hooks/useBillingPlan";
-import { PlanRow } from "../PlanRow";
 import { RestorePlanButton } from "../RestorePlanButton";
 import { BillingDetails } from "./components/BillingDetails";
 import { CloudUsageCard } from "./components/CloudUsageCard";
@@ -91,23 +90,36 @@ export function BillingSettings({
 				</div>
 			)}
 
-			<PlanRow planLabel={planLabel} planHint={planHint} seatHint={seatHint}>
-				{isSetToCancel
-					? isOwner && (
-							<RestorePlanButton
-								keepPlanLabel={isSwitching ? planLabel : null}
-								isRestoring={isRestoring}
-								onRestore={handleRestore}
-							/>
-						)
-					: plan !== "enterprise" && (
-							<Button variant="outline" size="sm" asChild>
-								<Link href="/settings/billing/plans">
-									<Trans>Change plan</Trans>
-								</Link>
-							</Button>
-						)}
-			</PlanRow>
+			<div className="flex items-center justify-between gap-8 border-t pt-6">
+				<div className="min-w-0">
+					<div className="text-sm font-medium">
+						<Trans>{planLabel} plan</Trans>
+					</div>
+					{planHint && (
+						<div className="mt-1 text-sm text-muted-foreground">{planHint}</div>
+					)}
+					{seatHint && (
+						<div className="mt-1 text-sm text-muted-foreground">{seatHint}</div>
+					)}
+				</div>
+				<div className="shrink-0">
+					{isSetToCancel
+						? isOwner && (
+								<RestorePlanButton
+									keepPlanLabel={isSwitching ? planLabel : null}
+									isRestoring={isRestoring}
+									onRestore={handleRestore}
+								/>
+							)
+						: plan !== "enterprise" && (
+								<Button variant="outline" size="sm" asChild>
+									<Link href="/settings/billing/plans">
+										<Trans>Change plan</Trans>
+									</Link>
+								</Button>
+							)}
+				</div>
+			</div>
 
 			<CloudUsageCard
 				organizationId={activeOrganizationId ?? null}
