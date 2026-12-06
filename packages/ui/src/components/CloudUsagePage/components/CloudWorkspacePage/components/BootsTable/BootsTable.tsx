@@ -13,21 +13,20 @@ import {
 	TableRow,
 } from "../../../../../ui/table";
 import { useUsageFormat } from "../../../../hooks/useUsageFormat";
-import type { CloudPages } from "../../../../types";
-import type { PricedBoots } from "../../../../utils/priced";
+import type { CloudBoots, CloudPages } from "../../../../types";
 import { QueryStatus } from "../../../QueryStatus";
 import { ToneBadge } from "../../../ToneBadge";
 import { END_BADGES } from "./constants";
 import { bootEnd } from "./utils/bootEnd";
 
 interface BootsTableProps {
-	pages: CloudPages<PricedBoots>;
+	pages: CloudPages<CloudBoots>;
 }
 
 export function BootsTable({ pages }: BootsTableProps) {
 	const { i18n } = useLingui();
 	const { formatDateTime, formatList, formatNumber } = useFormat();
-	const { dollars } = useUsageFormat();
+	const { amount } = useUsageFormat();
 	const boots = pages.data?.pages.flatMap((page) => page.items) ?? [];
 	const unit = (value: number, name: "hour" | "minute" | "second") =>
 		formatNumber(value, { style: "unit", unit: name, unitDisplay: "narrow" });
@@ -112,7 +111,7 @@ export function BootsTable({ pages }: BootsTableProps) {
 									)}
 								</TableCell>
 								<TableCell className="text-right tabular-nums">
-									{dollars(boot.usageUsd)}
+									{amount({ usd: boot.usageUsd, gbHours: boot.gbHours })}
 								</TableCell>
 							</TableRow>
 						);

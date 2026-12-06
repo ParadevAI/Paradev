@@ -698,6 +698,7 @@ function periodList(state: BillingState, member = false): CloudPeriods {
 		nextCursor: null,
 		ratePerGbHour: RATE,
 		boughtPerGbHour: RATE,
+		unlimited: false,
 	};
 }
 
@@ -765,12 +766,48 @@ export function noPeriodsArgs() {
 			nextCursor: null,
 			ratePerGbHour: RATE,
 			boughtPerGbHour: null,
+			unlimited: false,
 		}),
 		period: undefined,
 		...overviewQueries(
 			fleet(NORTHWIND_SEEDS, 3100, LAST_30_DAYS),
 			LAST_30_DAYS,
 		),
+	};
+}
+
+function withoutPrices<T>(value: T): T {
+	if (Array.isArray(value)) return value.map(withoutPrices) as T;
+	if (value === null || typeof value !== "object" || value instanceof Date)
+		return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([key, item]) => [
+			key,
+			key === "usd" || key.endsWith("Usd") || key.endsWith("PerGbHour")
+				? null
+				: withoutPrices(item),
+		]),
+	) as T;
+}
+
+/** The overview with no rate, as the router returns it: an unlimited plan, or (a billing fault) any other. */
+export function unpricedArgs(unlimited: boolean) {
+	const { periods, period, byDay, byPerson, workspaces } =
+		overviewArgs("northwind");
+	const list = withoutPrices(periods.data as CloudPeriods);
+	list.unlimited = unlimited;
+	if (unlimited) {
+		for (const item of list.items) {
+			if (!item.closed)
+				Object.assign(item, { allowance: null, unavailable: [] });
+		}
+	}
+	return {
+		periods: query(list),
+		period: list.items[periods.data?.items.indexOf(period as never) ?? 0],
+		byDay: query(withoutPrices(byDay.data as CloudUsage)),
+		byPerson: query(withoutPrices(byPerson.data as CloudUsage)),
+		workspaces: query(withoutPrices(workspaces.data as CloudUsage)),
 	};
 }
 

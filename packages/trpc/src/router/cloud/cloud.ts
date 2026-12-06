@@ -130,6 +130,14 @@ function writeCursor(input: Partial<CloudListFilters>, keyset: object): string {
 	return encodeCursor({ filters: filtersOf(input), keyset });
 }
 
+/** An unlimited plan's one-off item has no reset date: its periods run monthly from the subscription's start. */
+function unlimitedAnchor(startedAt: Date, now: Date): CloudBillingAnchor {
+	const fromStart = cloudBillingAnchor(startedAt, startedAt);
+	let index = -1;
+	while (cloudBillingPeriod(fromStart, index).to <= now) index--;
+	return cloudBillingAnchor(cloudBillingPeriod(fromStart, index).to, startedAt);
+}
+
 function windowFor(range: CloudRange, anchor: CloudBillingAnchor | null) {
 	if (typeof range === "string") {
 		const to = new Date();
@@ -190,7 +198,13 @@ export function cloudRouterWith(deps: CloudDeps) {
 			const rate =
 				cloudUsage?.overagePerGbHour ??
 				(billing?.tier === "free" ? await deps.listRatePerGbHour() : null);
-			if (rate === null && cloudUsage && billing?.tier !== "free") {
+			const unlimited = cloudUsage?.includedGbMinutes === null;
+			if (
+				rate === null &&
+				cloudUsage &&
+				!unlimited &&
+				billing?.tier !== "free"
+			) {
 				console.warn(
 					`[cloud] ${organizationId} has a paid plan but no GB-hour rate; usage has no price`,
 				);
@@ -198,13 +212,15 @@ export function cloudRouterWith(deps: CloudDeps) {
 			const scope: CloudUsageScope = isAdmin
 				? { organizationId }
 				: { organizationId, userId: ctx.session.user.id };
+			const startedAt = billing?.startedAt ? new Date(billing.startedAt) : null;
 			const anchor = cloudUsage?.resetsAt
-				? cloudBillingAnchor(
-						new Date(cloudUsage.resetsAt),
-						billing?.startedAt ? new Date(billing.startedAt) : null,
-					)
-				: null;
-			return next({ ctx: { scope, isAdmin, cloudUsage, rate, anchor } });
+				? cloudBillingAnchor(new Date(cloudUsage.resetsAt), startedAt)
+				: unlimited && startedAt
+					? unlimitedAnchor(startedAt, new Date())
+					: null;
+			return next({
+				ctx: { scope, isAdmin, cloudUsage, rate, anchor, unlimited },
+			});
 		});
 	const pageProcedure = scopedProcedure(true);
 
@@ -333,6 +349,7 @@ export function cloudRouterWith(deps: CloudDeps) {
 							nextCursor: null,
 							ratePerGbHour: ctx.rate,
 							boughtPerGbHour: cloudUsage?.boughtPerGbHour ?? null,
+							unlimited: ctx.unlimited,
 						};
 					}
 					const first = input.cursor
@@ -364,7 +381,9 @@ export function cloudRouterWith(deps: CloudDeps) {
 									? noAllowance("closed_period")
 									: !ctx.isAdmin
 										? noAllowance("owners_and_admins_only")
-										: allowanceOf(cloudUsage, to, ctx.rate)),
+										: ctx.unlimited
+											? { allowance: null, unavailable: [] }
+											: allowanceOf(cloudUsage, to, ctx.rate)),
 								metrics,
 							};
 						}),
@@ -372,6 +391,7 @@ export function cloudRouterWith(deps: CloudDeps) {
 							periods.length > input.limit && last ? periodId(last.from) : null,
 						ratePerGbHour: ctx.rate,
 						boughtPerGbHour: cloudUsage.boughtPerGbHour,
+						unlimited: ctx.unlimited,
 					};
 				}),
 		},
