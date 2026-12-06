@@ -66,6 +66,9 @@ export const AboveTheComposer: Story = {
 		await expect(title.getBoundingClientRect().bottom).toBeLessThan(
 			composer.getBoundingClientRect().top,
 		);
+		await expect(
+			canvas.getByRole("button", { name: "Close Context usage" }),
+		).toBeVisible();
 	},
 };
 

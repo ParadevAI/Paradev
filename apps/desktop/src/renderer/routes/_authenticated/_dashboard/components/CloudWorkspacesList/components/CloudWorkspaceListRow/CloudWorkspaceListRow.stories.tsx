@@ -160,6 +160,8 @@ export const LongName: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
+		const name = canvas.getByRole("button", { name: /^Migrate every sandbox/ });
+		await expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
 		const chip = canvas.getByRole("button", { name: /superset/ });
 		await expect(chip.scrollWidth).toBe(chip.clientWidth);
 	},
@@ -208,6 +210,7 @@ const fitStep = async (
 	const target = Math.round((lowest + highest) / 2);
 	const available = row.clientWidth - reserved;
 	frame.style.width = `${frame.offsetWidth + target - available}px`;
+	await expect(row.clientWidth - reserved).toBe(target);
 };
 
 /** At the middle of its widths, the chips of one width step are shown whole, inside the row, with no text cut. */

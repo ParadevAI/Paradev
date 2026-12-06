@@ -105,7 +105,10 @@ type Story = StoryObj<typeof meta>;
 
 export const FirstRowSelected: Story = {
 	play: async ({ canvasElement }) => {
-		await expect(within(canvasElement).getAllByRole("option")).toHaveLength(4);
+		const options = within(canvasElement).getAllByRole("option");
+		await expect(options).toHaveLength(4);
+		await expect(options[0]).toHaveAttribute("aria-selected", "true");
+		await expect(options[1]).toHaveAttribute("aria-selected", "false");
 	},
 };
 

@@ -51,6 +51,11 @@ const connectedStatus = (
 
 export const Connected: Story = {
 	args: { icon: <SiGithub />, label: "GitHub CLI", status: connectedStatus },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button", { name: /GitHub CLI/ }),
+		).toHaveTextContent("Connected");
+	},
 };
 
 export const NotSignedIn: Story = {
@@ -63,6 +68,12 @@ export const NotSignedIn: Story = {
 				Not signed in
 			</>
 		),
+	},
+	play: async ({ canvasElement }) => {
+		const tile = within(canvasElement).getByRole("button", {
+			name: /Sign in to GitHub/,
+		});
+		await expect(tile).toHaveTextContent("Not signed in");
 	},
 };
 

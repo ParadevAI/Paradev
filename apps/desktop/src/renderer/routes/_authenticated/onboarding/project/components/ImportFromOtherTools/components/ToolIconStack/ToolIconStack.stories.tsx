@@ -32,7 +32,10 @@ export const OneTool: Story = {
 export const ThreeTools: Story = {
 	args: { sources: ["conductor", "t3code", "orca"] },
 	play: async ({ canvasElement }) => {
-		await expect(iconsIn(canvasElement)).toHaveLength(3);
+		const icons = iconsIn(canvasElement);
+		await expect(icons).toHaveLength(3);
+		const [first, second] = icons.map((icon) => icon.getBoundingClientRect());
+		await expect(second?.left).toBeLessThan(first?.right ?? 0);
 	},
 };
 
@@ -45,4 +48,11 @@ export const MoreThanThreeTools: Story = {
 
 export const Small: Story = {
 	args: { sources: ["conductor", "claude-squad", "cursor"], size: "sm" },
+	play: async ({ canvasElement }) => {
+		const icons = iconsIn(canvasElement);
+		await expect(icons).toHaveLength(3);
+		for (const icon of icons) {
+			await expect(icon.getBoundingClientRect().height).toBe(16);
+		}
+	},
 };

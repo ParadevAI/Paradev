@@ -51,4 +51,11 @@ export const Narrow: Story = {
 
 export const Disabled: Story = {
 	args: { disabled: true },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button", {
+				name: "Import from Conductor",
+			}),
+		).toBeDisabled();
+	},
 };

@@ -35,10 +35,10 @@ type Story = StoryObj<typeof meta>;
 
 export const SingleLine: Story = {
 	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Quote")).toBeVisible();
 		await expect(
-			within(canvasElement).getByText(
-				"Rollback is one click in the deploy dashboard.",
-			),
+			canvas.getByText("Rollback is one click in the deploy dashboard."),
 		).toBeVisible();
 	},
 };
@@ -63,9 +63,9 @@ export const LongFirstLineTruncated: Story = {
 export const LeadingBlankLinesSkipped: Story = {
 	args: { text: "\n\n   bun run test:stories\nbun run build:storybook" },
 	play: async ({ canvasElement }) => {
-		await expect(
-			within(canvasElement).getByText("bun run test:stories"),
-		).toBeVisible();
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("bun run test:stories")).toBeVisible();
+		await expect(canvas.getByText("Quote · 2 lines")).toBeVisible();
 	},
 };
 
@@ -96,6 +96,13 @@ export const FullTextTooltipOnFocus: Story = {
 
 export const LongQuoteTooltipClamped: Story = {
 	args: { text: LONG_QUOTE },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Quote · 18 lines")).toBeVisible();
+		await userEvent.hover(canvas.getByText("Quote · 18 lines"));
+		const tooltip = await within(document.body).findByRole("tooltip");
+		await waitFor(() => expect(tooltip).toBeVisible());
+	},
 };
 
 export const Removed: Story = {

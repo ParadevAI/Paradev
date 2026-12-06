@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { MessageScroller } from "../MessageScroller";
 import { ScrollToBottomButton } from "./ScrollToBottomButton";
 
@@ -117,4 +117,13 @@ export const HiddenWhenTranscriptFits: Story = {
 
 export const ScrollsToBottomOnClick: Story = {
 	render: (args) => <Transcript {...args} position="start" />,
+	play: async ({ canvasElement }) => {
+		const button = await findButton(canvasElement);
+		await waitFor(() => expect(button).toHaveAttribute("data-active", "true"));
+		await userEvent.click(button);
+		await waitFor(() => expect(button).toHaveAttribute("data-active", "false"));
+		await expect(
+			within(canvasElement).getByText(/Opened #10561/),
+		).toBeVisible();
+	},
 };

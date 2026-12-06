@@ -81,19 +81,31 @@ type Story = StoryObj<typeof meta>;
 
 async function rightClickPane(canvasElement: HTMLElement) {
 	const pane = await within(canvasElement).findByText(PANE_TEXT);
-	fireEvent.contextMenu(pane);
+	const rect = pane.getBoundingClientRect();
+	const point = {
+		clientX: Math.round(rect.left + (rect.width * 2) / 3),
+		clientY: Math.round(rect.top + rect.height / 4),
+	};
+	fireEvent.contextMenu(pane, point);
+	return point;
 }
 
 async function openMenu(canvasElement: HTMLElement): Promise<HTMLElement> {
-	await rightClickPane(canvasElement);
+	const point = await rightClickPane(canvasElement);
 	const menu = await within(document.body).findByRole("menu");
-	await waitFor(() => expect(menu).toBeVisible());
+	await waitFor(() => {
+		expect(menu).toBeVisible();
+		const rect = menu.getBoundingClientRect();
+		expect(Math.abs(rect.left - point.clientX)).toBeLessThan(16);
+		expect(Math.abs(rect.top - point.clientY)).toBeLessThan(16);
+	});
 	return menu;
 }
 
 export const Open: Story = {
 	play: async ({ canvasElement }) => {
 		const menu = within(await openMenu(canvasElement));
+		await expect(menu.getByText("⇧⌘D")).toBeVisible();
 		await expect(menu.queryByText("Open link")).not.toBeInTheDocument();
 		await expect(
 			menu.getByRole("menuitem", { name: "Equalize splits" }),

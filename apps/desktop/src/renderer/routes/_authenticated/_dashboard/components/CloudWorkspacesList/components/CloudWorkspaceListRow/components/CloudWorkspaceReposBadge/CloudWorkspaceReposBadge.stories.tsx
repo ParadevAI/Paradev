@@ -37,6 +37,7 @@ export const NoOwner: Story = {
 	play: async ({ canvasElement }) => {
 		const chip = within(canvasElement).getByRole("button");
 		await expect(chip.querySelector("img")).toBeNull();
+		await expect(chip).toHaveTextContent("superset");
 	},
 };
 

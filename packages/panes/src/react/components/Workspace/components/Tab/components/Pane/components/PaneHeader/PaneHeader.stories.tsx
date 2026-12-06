@@ -62,6 +62,11 @@ export const ActiveInUnfocusedArea: Story = {
 
 export const LongTitle: Story = {
 	args: { title: PANES.longTitle.data.title },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const title = await canvas.findByTitle(PANES.longTitle.data.title);
+		await expect(title.scrollWidth).toBeGreaterThan(title.clientWidth);
+	},
 };
 
 export const HeaderExtras: Story = {

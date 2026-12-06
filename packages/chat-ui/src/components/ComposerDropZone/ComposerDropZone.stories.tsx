@@ -157,6 +157,7 @@ export const FilesDropped: Story = {
 			.dispatchEvent(dragEvent("drop", filesTransfer()));
 		const list = await canvas.findByRole("list", { name: "Attached files" });
 		await expect(within(list).getByText("relay.config.ts")).toBeVisible();
+		await expect(within(list).getByText("relay.log")).toBeVisible();
 		await expect(
 			overlayOf(canvasElement, "Drop files to attach"),
 		).toHaveAttribute("aria-hidden", "true");

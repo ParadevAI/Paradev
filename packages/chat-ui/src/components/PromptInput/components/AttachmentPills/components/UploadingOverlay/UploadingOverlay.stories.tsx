@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, within } from "storybook/test";
 import { AttachmentFileCard } from "../../../../../AttachmentFileCard";
 import { PastedTextCard } from "../../../../../PastedTextCard";
 import { UploadingOverlay } from "./UploadingOverlay";
@@ -81,4 +81,7 @@ export const OverPastedTextCard: Story = {
 			</div>
 		),
 	],
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText("3 lines")).toBeVisible();
+	},
 };

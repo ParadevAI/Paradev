@@ -276,6 +276,9 @@ export const MentionPicked: Story = {
 		await userEvent.keyboard("{Enter}");
 		await waitFor(() => expect(editor).toHaveTextContent("@Satya Patel"));
 		await expect(args.onSubmit).not.toHaveBeenCalled();
+		await expect(editor.querySelector("[data-mention-chip]")).toHaveTextContent(
+			"@Satya Patel",
+		);
 	},
 };
 
@@ -296,6 +299,7 @@ export const EmojiSuggestions: Story = {
 	play: async ({ canvasElement }) => {
 		await typeInEditor(canvasElement, "Shipped :ro");
 		const menu = await within(canvasElement).findByRole("listbox");
+		await expect(within(menu).getAllByRole("option")).toHaveLength(3);
 		await expect(within(menu).getByText(":rocket:")).toBeVisible();
 	},
 };
@@ -326,6 +330,7 @@ export const WithAttachments: Story = {
 			await canvas.findByRole("img", { name: "sidebar-regression.svg" }),
 		).toBeVisible();
 		await expect(canvas.getByTitle("bun.lock")).toBeVisible();
+		await expect(canvas.getByTitle("relay.log")).toBeVisible();
 		await expect(
 			canvas.getByRole("button", { name: "Send message" }),
 		).toBeEnabled();

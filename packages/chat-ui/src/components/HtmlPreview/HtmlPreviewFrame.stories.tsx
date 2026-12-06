@@ -177,6 +177,7 @@ export const ZoomMenuOpen: Story = {
 		await expect(
 			within(menu).getByRole("menuitemradio", { name: "Fit" }),
 		).toBeChecked();
+		await expect(within(menu).getAllByRole("menuitemradio")).toHaveLength(5);
 	},
 };
 

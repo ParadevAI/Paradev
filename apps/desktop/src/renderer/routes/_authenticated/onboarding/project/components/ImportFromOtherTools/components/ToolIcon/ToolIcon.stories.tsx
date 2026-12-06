@@ -28,6 +28,10 @@ export const LetterFallback: Story = {
 
 export const Small: Story = {
 	args: { source: "cursor", className: "size-4 rounded-[4px] text-[8px]" },
+	play: async ({ canvasElement }) => {
+		const logo = canvasElement.querySelector("img") as HTMLImageElement;
+		await expect(logo.getBoundingClientRect().width).toBe(16);
+	},
 };
 
 const ALL_SOURCES = Object.keys(SOURCE_NAMES) as ExternalWorktreeSource[];

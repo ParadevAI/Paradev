@@ -146,6 +146,11 @@ export const EmptyWithCustomState: Story = {
 
 export const LongPaneTitle: Story = {
 	args: { initialState: longTitleState },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const header = await canvas.findByTitle(PANES.longTitle.data.title);
+		await expect(header.scrollWidth).toBeGreaterThan(header.clientWidth);
+	},
 };
 
 export const Unfocused: Story = {

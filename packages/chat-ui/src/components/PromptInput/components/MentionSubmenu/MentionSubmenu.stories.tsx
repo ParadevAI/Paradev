@@ -174,6 +174,9 @@ export const SearchFailed: Story = {
 		await waitFor(() =>
 			expect(canvas.getByRole("status")).toHaveTextContent("Search failed"),
 		);
+		await expect(
+			within(canvas.getByRole("listbox")).getByText("Search failed"),
+		).toBeVisible();
 		await expect(canvas.queryByText("No matching issues")).toBeNull();
 	},
 };

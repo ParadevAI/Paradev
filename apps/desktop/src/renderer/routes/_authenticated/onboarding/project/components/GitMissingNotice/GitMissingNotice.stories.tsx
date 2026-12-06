@@ -49,7 +49,11 @@ export const DetectionError: Story = {
 			"git --version failed: spawn /usr/local/bin/git EACCES. Check that Git can run from a terminal.",
 	},
 	play: async ({ canvasElement }) => {
-		await expect(within(canvasElement).queryByRole("button")).toBeNull();
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByText(/spawn \/usr\/local\/bin\/git EACCES/),
+		).toBeVisible();
+		await expect(canvas.queryByRole("button")).toBeNull();
 	},
 };
 
