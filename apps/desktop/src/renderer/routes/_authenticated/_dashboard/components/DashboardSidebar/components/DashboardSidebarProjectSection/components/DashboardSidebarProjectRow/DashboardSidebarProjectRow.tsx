@@ -55,7 +55,6 @@ export const DashboardSidebarProjectRow = forwardRef<
 				ref={ref}
 				role={isRenaming ? undefined : "button"}
 				tabIndex={isRenaming ? undefined : 0}
-				data-active={isActive || undefined}
 				onClick={isRenaming ? undefined : onToggleCollapse}
 				onDoubleClick={isRenaming ? undefined : onStartRename}
 				onKeyDown={

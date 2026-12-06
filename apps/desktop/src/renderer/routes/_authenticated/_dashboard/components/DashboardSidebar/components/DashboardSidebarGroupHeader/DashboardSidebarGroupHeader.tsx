@@ -48,7 +48,6 @@ export const DashboardSidebarGroupHeader = forwardRef<
 			ref={ref}
 			role={isEditing ? undefined : "button"}
 			tabIndex={isEditing ? undefined : 0}
-			data-active={isActive || undefined}
 			onClick={isEditing ? undefined : onToggleCollapse}
 			onKeyDown={
 				isEditing

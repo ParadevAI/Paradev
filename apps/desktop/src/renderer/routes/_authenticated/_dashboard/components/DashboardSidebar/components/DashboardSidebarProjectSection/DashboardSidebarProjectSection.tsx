@@ -124,6 +124,7 @@ export function DashboardSidebarProjectSection({
 						iconUrl={project.iconUrl}
 						projectColor={project.color}
 						isCollapsed={project.isCollapsed}
+						isActive={hidesActiveWorkspace}
 						totalWorkspaceCount={totalWorkspaceCount}
 						workspaceShortcutLabels={workspaceShortcutLabels}
 						onWorkspaceHover={onWorkspaceHover}
