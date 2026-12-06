@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { workspaces } from "../db/schema";
 import { getProjectIncludingDeleted } from "../projects/local-project-store";
+import { waitForAgentIntegrations } from "../runtime/agent-integrations-ready";
 import { waitForSandboxManagedEnv } from "../runtime/sandbox-managed-env";
 import { buildHostLaunchEnv, waitForTerminalBaseEnv } from "../terminal/env";
 import {
@@ -99,7 +100,11 @@ export async function buildChatAgentEnv(options: {
 	/** The CLI the chat runs (`claude`, `codex`, …); a config applies only to its own. */
 	presetId?: string;
 }): Promise<Record<string, string>> {
-	await Promise.all([waitForTerminalBaseEnv(), waitForSandboxManagedEnv()]);
+	await Promise.all([
+		waitForTerminalBaseEnv(),
+		waitForSandboxManagedEnv(),
+		waitForAgentIntegrations(),
+	]);
 	const paths = workspacePaths(
 		options.db,
 		options.workspaceId,

@@ -93,7 +93,10 @@ function NewWorkspaceForm({
 									{...field}
 								/>
 							</FormControl>
-							<FormMessage>Optional. You can send it later.</FormMessage>
+							<FormDescription>
+								Optional. You can send it later.
+							</FormDescription>
+							<FormMessage />
 						</FormItem>
 					)}
 				/>
