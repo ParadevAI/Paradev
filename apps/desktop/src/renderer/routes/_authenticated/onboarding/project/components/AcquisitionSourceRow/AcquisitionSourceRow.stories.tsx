@@ -65,6 +65,9 @@ export const Answered: Story = {
 			source: null,
 			otherText: "",
 		});
+		await expect(
+			canvas.getByRole("combobox", { name: QUESTION }),
+		).toHaveFocus();
 	},
 };
 

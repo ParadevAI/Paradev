@@ -1,9 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
+import type { Ref } from "react";
 import { SiGithub } from "react-icons/si";
 import { SetupRow } from "../SetupRow";
 
 interface GitHubSetupRowProps {
+	ref?: Ref<HTMLDivElement>;
 	gh: { installed: boolean; authenticated: boolean } | undefined;
 	/** An install is running, maybe started on another screen. */
 	installing: boolean;
@@ -14,6 +16,7 @@ interface GitHubSetupRowProps {
 }
 
 export function GitHubSetupRow({
+	ref,
 	gh,
 	installing,
 	onInstall,
@@ -26,6 +29,7 @@ export function GitHubSetupRow({
 
 	return (
 		<SetupRow
+			ref={ref}
 			icon={<SiGithub />}
 			title="GitHub CLI"
 			detail={
