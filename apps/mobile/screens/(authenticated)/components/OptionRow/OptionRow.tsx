@@ -1,6 +1,10 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, View } from "react-native";
-import Animated, { FadeOut, ZoomIn } from "react-native-reanimated";
+import Animated, {
+	FadeOut,
+	LayoutAnimationConfig,
+	ZoomIn,
+} from "react-native-reanimated";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -44,14 +48,16 @@ export function OptionRow({
 					</Text>
 				) : null}
 			</View>
-			{isSelected ? (
-				<Animated.View
-					entering={ZoomIn.duration(160)}
-					exiting={FadeOut.duration(120)}
-				>
-					<Ionicons name="checkmark-circle" size={18} color={theme.primary} />
-				</Animated.View>
-			) : null}
+			<LayoutAnimationConfig skipEntering>
+				{isSelected ? (
+					<Animated.View
+						entering={ZoomIn.duration(160)}
+						exiting={FadeOut.duration(120)}
+					>
+						<Ionicons name="checkmark-circle" size={18} color={theme.primary} />
+					</Animated.View>
+				) : null}
+			</LayoutAnimationConfig>
 		</Pressable>
 	);
 }

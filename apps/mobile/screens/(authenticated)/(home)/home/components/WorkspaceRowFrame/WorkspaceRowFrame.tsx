@@ -46,11 +46,11 @@ export function WorkspaceRowFrame({
 	const enlargedText = useEnlargedText();
 	const inGroup = !card && grouped;
 	return (
-		// Colour only: the system context-menu lift owns the hold animation, and
-		// a scale or opacity change fights it.
+		// Default press behavior on purpose: the system context-menu lift owns
+		// the hold animation, and custom press feedback fights it.
 		<Pressable
 			className={cn(
-				"bg-background active:bg-accent/60 web:hover:bg-accent/60 min-h-16 flex-row items-center gap-3 rounded-xl py-2",
+				"bg-background web:hover:bg-accent/60 min-h-16 flex-row items-center gap-3 rounded-xl py-2",
 				card
 					? "px-3"
 					: inGroup

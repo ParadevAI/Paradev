@@ -14,7 +14,10 @@ import { useQuestionDraft } from "@superset/chat/react";
 import { MessageCircleQuestion } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
+import Animated, {
+	FadeIn,
+	LayoutAnimationConfig,
+} from "react-native-reanimated";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
@@ -162,29 +165,31 @@ export function QuestionForm({
 					</Text>
 				) : null}
 			</View>
-			{page ? (
-				<Animated.View
-					entering={several ? FadeIn.duration(160) : undefined}
-					key={page.field.id}
-				>
-					<QuestionPage
-						choices={choicesFor(page.field)}
-						disabled={sending || !onRespond}
-						onEnter={next}
-						onPick={pick}
-						onType={(fieldId, text) =>
-							setValues((current) => ({ ...current, [fieldId]: text }))
-						}
-						page={page}
-						question={page.field.description ?? form.message}
-						values={values}
-					/>
-				</Animated.View>
-			) : (
-				<Text className="text-foreground text-[15px] font-medium leading-snug">
-					{form.message}
-				</Text>
-			)}
+			<LayoutAnimationConfig skipEntering>
+				{page ? (
+					<Animated.View
+						entering={several ? FadeIn.duration(160) : undefined}
+						key={page.field.id}
+					>
+						<QuestionPage
+							choices={choicesFor(page.field)}
+							disabled={sending || !onRespond}
+							onEnter={next}
+							onPick={pick}
+							onType={(fieldId, text) =>
+								setValues((current) => ({ ...current, [fieldId]: text }))
+							}
+							page={page}
+							question={page.field.description ?? form.message}
+							values={values}
+						/>
+					</Animated.View>
+				) : (
+					<Text className="text-foreground text-[15px] font-medium leading-snug">
+						{form.message}
+					</Text>
+				)}
+			</LayoutAnimationConfig>
 			{onRespond ? (
 				<View className="flex-row items-center gap-2 border-t border-white/10 pt-3">
 					<Pressable
