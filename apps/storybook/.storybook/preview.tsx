@@ -56,7 +56,7 @@ const preview: Preview = {
 		async ({ globals }) => {
 			const locale = isSupportedLocale(globals.locale) ? globals.locale : "en";
 			await initI18nAsync(locale);
-			document.documentElement.lang = locale;
+			document.documentElement.lang = i18n.locale;
 			return {};
 		},
 	],
