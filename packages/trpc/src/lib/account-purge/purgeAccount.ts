@@ -28,6 +28,7 @@ import {
 } from "@superset/db/schema";
 import { and, count, eq, ne } from "drizzle-orm";
 
+import { disconnectGoogleConnections } from "../connectors/disconnect";
 import {
 	deleteOrganizationCloud,
 	releaseDepartingMemberCloud,
@@ -71,6 +72,10 @@ async function deleteCustomerIfNeverCharged(customerId: string) {
 export async function purgeAccount(userId: string): Promise<void> {
 	await deletePostHogPerson(userId);
 	await purgePageStorageForUser(userId);
+	await disconnectGoogleConnections([
+		eq(connections.connectedByUserId, userId),
+		eq(connections.ownerKind, "user"),
+	]);
 
 	const memberships = await db.query.members.findMany({
 		where: eq(members.userId, userId),

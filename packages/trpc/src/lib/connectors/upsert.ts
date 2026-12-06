@@ -128,6 +128,19 @@ export async function upsertConnection(input: {
 	// then the new row is in `previousConnectionIds` and the transition it
 	// keys on has already happened.
 	return dbWs.transaction(async (tx) => {
+		if (slug === "google" && ownerKind === "user") {
+			const [user] = await tx
+				.select({
+					deletionRequestedAt: users.deletionRequestedAt,
+					deletedAt: users.deletedAt,
+				})
+				.from(users)
+				.where(eq(users.id, userId))
+				.for("update");
+			if (!user || user.deletionRequestedAt || user.deletedAt) {
+				throw new Error("Cannot connect Google for a deleted account");
+			}
+		}
 		const previousConnectionIds =
 			ownerKind === "user"
 				? await liveConnectionIds(organizationId, slug, userId, tx)

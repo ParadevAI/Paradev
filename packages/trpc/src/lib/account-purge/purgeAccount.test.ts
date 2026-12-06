@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { stripeClient } from "@superset/auth/stripe";
 import { db, dbWs } from "@superset/db/client";
-import { getTableName, type SQL, type Table } from "drizzle-orm";
+import { and, getTableName, type SQL, type Table } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { setTestEnv } from "../../../test/env";
 import { stub } from "../../../test/stub";
+import * as disconnect from "../connectors/disconnect";
 import * as organizationTeardown from "../organization-teardown";
 import * as pageStore from "../page-store";
 
@@ -120,6 +121,20 @@ stub(dbWs, {
 	},
 });
 
+stub(disconnect, {
+	disconnectGoogleConnections: async (conditions: SQL[]) => {
+		const where = and(...conditions);
+		if (!where) throw new Error("Missing connection selection");
+		const query = dialect.sqlToQuery(where);
+		expect(query.params).toEqual([USER_ID, "user"]);
+		expect(query.sql).toContain('"connections"."connected_by_user_id"');
+		expect(query.sql).toContain('"connections"."owner_kind"');
+		expect(query.sql).not.toContain("disconnected_at");
+		log.push(`google-connections.delete ${USER_ID}`);
+		return [];
+	},
+});
+
 stub(pageStore, {
 	purgePageStorageForUser: async (userId: string) => {
 		log.push(`page-storage.purge ${userId}`);
@@ -227,6 +242,7 @@ describe("purgeAccount", () => {
 		expect(log).toEqual([
 			"posthog.delete",
 			`page-storage.purge ${USER_ID}`,
+			`google-connections.delete ${USER_ID}`,
 			"cloud.delete org-solo",
 			"subscription.cancel sub_solo",
 			"charges.list cus_solo",
@@ -281,6 +297,7 @@ describe("purgeAccount", () => {
 		expect(log).toEqual([
 			"posthog.delete",
 			`page-storage.purge ${USER_ID}`,
+			`google-connections.delete ${USER_ID}`,
 			"cloud.delete org-paid",
 			"charges.list cus_paid",
 			"organization.delete org-paid",
@@ -288,7 +305,7 @@ describe("purgeAccount", () => {
 		]);
 	});
 
-	test("archives the person's cloud in a shared organization, leaves its customer alone and lowers its seats", async () => {
+	test("removes personal Google connections and archives the person's cloud in a shared organization, leaves its customer alone and lowers its seats", async () => {
 		organizations = [
 			{
 				id: "org-shared",
@@ -303,6 +320,7 @@ describe("purgeAccount", () => {
 		expect(log).toEqual([
 			"posthog.delete",
 			`page-storage.purge ${USER_ID}`,
+			`google-connections.delete ${USER_ID}`,
 			`cloud.release org-shared ${USER_ID}`,
 			"subscription.update sub_shared 1",
 			"tombstone",
@@ -328,6 +346,7 @@ describe("purgeAccount", () => {
 		expect(log).toEqual([
 			"posthog.delete",
 			`page-storage.purge ${USER_ID}`,
+			`google-connections.delete ${USER_ID}`,
 			"cloud.delete org-solo",
 			"charges.list cus_gone",
 			"organization.delete org-solo",
@@ -383,6 +402,7 @@ describe("purgeAccount", () => {
 		expect(log).toEqual([
 			"posthog.delete",
 			`page-storage.purge ${USER_ID}`,
+			`google-connections.delete ${USER_ID}`,
 			"cloud.delete org-solo",
 			"charges.list cus_solo",
 		]);
@@ -403,6 +423,7 @@ describe("purgeAccount", () => {
 		expect(log).toEqual([
 			"posthog.delete",
 			`page-storage.purge ${USER_ID}`,
+			`google-connections.delete ${USER_ID}`,
 			"cloud.delete org-solo",
 		]);
 	});
