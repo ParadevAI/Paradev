@@ -150,6 +150,33 @@ export const LeadingAndTrailing: Story = {
 	},
 };
 
+export const NarrowDragGutter: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 180 },
+	args: {
+		dragGutter: true,
+		renderTabBarTrailing: () => (
+			<button
+				type="button"
+				aria-label="Toggle the right pane"
+				className="rounded p-1.5 text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+			>
+				<PanelRightIcon className="size-4" />
+			</button>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const trailing = within(canvasElement).getByRole("button", {
+			name: "Toggle the right pane",
+		});
+		const frame = canvasElement.querySelector<HTMLElement>(".overflow-hidden");
+		await waitFor(() =>
+			expect(trailing.getBoundingClientRect().right).toBeLessThanOrEqual(
+				frame?.getBoundingClientRect().right ?? 0,
+			),
+		);
+	},
+};
+
 export const AddTabMenu: Story = {
 	args: {
 		onAddTab: undefined,

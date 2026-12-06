@@ -452,7 +452,7 @@ export function TabBar<TData>({
 			{dragGutter && (
 				<div
 					className={cn(
-						"drag h-full w-10 shrink-0",
+						"drag h-full w-10 min-w-2 shrink",
 						!isCards && "border-b border-border",
 					)}
 				/>
