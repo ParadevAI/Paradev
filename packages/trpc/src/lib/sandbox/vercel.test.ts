@@ -598,6 +598,9 @@ describe("waitForDriveDetached", () => {
 
 describe("forkWorkspaceDrive", () => {
 	const forked: string[] = [];
+	/** What each next fork attempt meets before the API answers for real. */
+	let failures: ("network" | number)[] = [];
+	let attempts = 0;
 	stub(Drive, {
 		get: async () => {
 			throw new Error("a fork does not read the template first");
@@ -608,13 +611,33 @@ describe("forkWorkspaceDrive", () => {
 	});
 	stub(globalThis, {
 		fetch: async (url: string, init: RequestInit) => {
-			const name = new URL(url).pathname.split("/")[3];
+			attempts += 1;
+			const { pathname, searchParams } = new URL(url);
+			expect(init.method).toBe("POST");
+			expect(searchParams.get("teamId")).toBe(
+				process.env.VERCEL_SANDBOX_TEAM_ID as string,
+			);
+			expect(searchParams.get("projectId")).toBe(
+				process.env.VERCEL_SANDBOX_PROJECT_ID as string,
+			);
+			expect(new Headers(init.headers).get("authorization")).toStartWith(
+				"Bearer ",
+			);
+			const failure = failures.shift();
+			if (failure === "network") throw new TypeError("fetch failed");
+			if (failure) return new Response(null, { status: failure });
+			const name = pathname.split("/")[3];
 			if (name === "tpl-missing") return new Response(null, { status: 404 });
 			const fork = `${name}->${JSON.parse(String(init.body)).name}`;
 			if (forked.includes(fork)) return new Response(null, { status: 409 });
 			forked.push(fork);
 			return new Response("{}");
 		},
+	});
+	beforeEach(() => {
+		forked.length = 0;
+		failures = [];
+		attempts = 0;
 	});
 
 	test("a drive is a fork of the template, or empty in the environment's region when there is none; a re-delivered fork keeps the drive it made", async () => {
@@ -624,10 +647,19 @@ describe("forkWorkspaceDrive", () => {
 		expect(forked).toEqual(["tpl-1->drive-ws", "empty->drive-ws in sfo1"]);
 	});
 
-	test("a fork the API refuses fails the provision", async () => {
+	test("a lost connection, a 429 or a 5xx is retried twice; a refusal or a third failure fails the provision", async () => {
+		failures = ["network", 502];
+		await forkWorkspaceDrive("tpl-1", "drive-ws", "sfo1", [0, 0]);
+		expect(forked).toEqual(["tpl-1->drive-ws"]);
+		failures = [429, 503, 500];
 		await expect(
-			forkWorkspaceDrive("tpl-missing", "drive-ws-2", "sfo1"),
+			forkWorkspaceDrive("tpl-1", "drive-ws-2", "sfo1", [0, 0]),
 		).rejects.toBeInstanceOf(APIError);
+		attempts = 0;
+		await expect(
+			forkWorkspaceDrive("tpl-missing", "drive-ws-2", "sfo1", [0, 0]),
+		).rejects.toBeInstanceOf(APIError);
+		expect(attempts).toBe(1);
 	});
 });
 

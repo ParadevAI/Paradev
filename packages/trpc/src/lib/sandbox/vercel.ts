@@ -269,11 +269,14 @@ function workspaceDriveMount(workspaceDrive: string): SandboxMounts {
 	};
 }
 
+const FORK_RETRY_DELAYS_MS = [400, 800];
+
 /** A drive already there is a re-delivered provision's own. With no template the drive starts empty. */
 export async function forkWorkspaceDrive(
 	template: string | null,
 	workspaceDrive: string,
 	region: string,
+	retryDelaysMs: readonly number[] = FORK_RETRY_DELAYS_MS,
 ): Promise<void> {
 	if (!template) {
 		await Drive.getOrCreate({
@@ -285,22 +288,35 @@ export async function forkWorkspaceDrive(
 	}
 	// The SDK forks only from a handle that a GET of the template returns.
 	const { token, teamId, projectId } = credentials();
-	const response = await fetch(
-		`https://api.vercel.com/v1/drives/${encodeURIComponent(template)}/fork?${new URLSearchParams({ teamId, projectId })}`,
-		{
-			method: "POST",
-			headers: {
-				authorization: `Bearer ${token}`,
-				"content-type": "application/json",
+	for (let attempt = 0; ; attempt++) {
+		const lastAttempt = attempt >= retryDelaysMs.length;
+		const response = await fetch(
+			`https://api.vercel.com/v1/drives/${encodeURIComponent(template)}/fork?${new URLSearchParams({ teamId, projectId })}`,
+			{
+				method: "POST",
+				headers: {
+					authorization: `Bearer ${token}`,
+					"content-type": "application/json",
+				},
+				body: JSON.stringify({ name: workspaceDrive }),
 			},
-			body: JSON.stringify({ name: workspaceDrive }),
-		},
-	);
-	if (!response.ok && response.status !== 409) {
-		throw new APIError(response, {
-			message: `forking ${template} answered ${response.status}`,
-			text: await response.text(),
+		).catch((error: unknown) => {
+			if (lastAttempt) throw error;
+			return null;
 		});
+		if (response?.ok || response?.status === 409) {
+			await response.body?.cancel();
+			return;
+		}
+		const transient =
+			!response || response.status === 429 || response.status >= 500;
+		if (response && (!transient || lastAttempt)) {
+			throw new APIError(response, {
+				message: `forking ${template} answered ${response.status}`,
+				text: await response.text(),
+			});
+		}
+		await delay(retryDelaysMs[attempt]);
 	}
 }
 
