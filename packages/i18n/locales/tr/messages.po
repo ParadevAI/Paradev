@@ -4600,6 +4600,9 @@ msgstr "Kontroller kullanılamıyor"
 msgid "Choose a {pluginLabel} account"
 msgstr "Bir {pluginLabel} hesabı seçin"
 
+msgid "Choose a date"
+msgstr "Bir tarih seçin"
+
 msgid "Choose a device"
 msgstr "Cihaz seçin"
 
@@ -8370,6 +8373,9 @@ msgstr "E-posta desteği"
 
 msgid "Embedded browser improvements"
 msgstr "Gömülü tarayıcı iyileştirmeleri"
+
+msgid "Emoji"
+msgstr "Emoji"
 
 msgid "Empty"
 msgstr "Boş"
@@ -18753,6 +18759,9 @@ msgstr "İkincil"
 msgid "Secret Shift Lead"
 msgstr "Gizli Vardiya Amiri"
 
+msgid "Section name"
+msgstr "Bölüm adı"
+
 msgid "Sections"
 msgstr "Bölümler"
 
@@ -23296,6 +23305,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway bu anahtarı reddetti."
+
+msgid "Verification code"
+msgstr "Doğrulama kodu"
 
 msgid "Verified and saved"
 msgstr "Doğrulandı ve kaydedildi"

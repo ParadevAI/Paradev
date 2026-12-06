@@ -88,7 +88,7 @@ export const Overflow: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.click(
 			within(canvasElement).getByRole("button", {
-				name: "Show everyone who opened this workspace",
+				name: "+2 Show everyone who opened this workspace",
 			}),
 		);
 		const hidden = await within(document.body).findByText("Ines Duarte");

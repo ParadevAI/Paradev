@@ -77,7 +77,7 @@ export const Owner: Story = {
 			canvas.getByRole("button", { name: PAGE_TITLE }),
 		).toBeVisible();
 		await expect(
-			canvas.getByRole("button", { name: "Comment on this page" }),
+			canvas.getByRole("button", { name: /^Comment on this page/ }),
 		).toBeVisible();
 		await expect(
 			canvas.getByRole("link", { name: "Open in Paradev" }),
@@ -104,7 +104,7 @@ export const ViewOnly: Story = {
 	play: async ({ canvasElement }) => {
 		await expect(
 			within(canvasElement).queryByRole("button", {
-				name: "Comment on this page",
+				name: /^Comment on this page/,
 			}),
 		).toBeNull();
 	},

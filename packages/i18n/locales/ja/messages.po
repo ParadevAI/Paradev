@@ -4600,6 +4600,9 @@ msgstr "チェックを取得できません"
 msgid "Choose a {pluginLabel} account"
 msgstr "{pluginLabel} アカウントを選択"
 
+msgid "Choose a date"
+msgstr "日付を選択"
+
 msgid "Choose a device"
 msgstr "デバイスを選択"
 
@@ -8370,6 +8373,9 @@ msgstr "メールサポート"
 
 msgid "Embedded browser improvements"
 msgstr "内蔵ブラウザの改善"
+
+msgid "Emoji"
+msgstr "絵文字"
 
 msgid "Empty"
 msgstr "Empty"
@@ -18753,6 +18759,9 @@ msgstr "Secondary"
 msgid "Secret Shift Lead"
 msgstr "秘密のシフトリーダー"
 
+msgid "Section name"
+msgstr "セクション名"
+
 msgid "Sections"
 msgstr "セクション"
 
@@ -23296,6 +23305,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway はこのキーを拒否しました。"
+
+msgid "Verification code"
+msgstr "確認コード"
 
 msgid "Verified and saved"
 msgstr "検証して保存しました"

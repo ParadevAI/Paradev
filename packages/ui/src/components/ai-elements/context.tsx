@@ -171,7 +171,11 @@ export const ContextContentHeader = ({
 						</p>
 					</div>
 					<div className="space-y-2">
-						<Progress className="bg-muted" value={usedPercent * PERCENT_MAX} />
+						<Progress
+							className="bg-muted"
+							value={usedPercent * PERCENT_MAX}
+							aria-label={i18n._(msg({ message: "Context window" }))}
+						/>
 					</div>
 				</>
 			)}

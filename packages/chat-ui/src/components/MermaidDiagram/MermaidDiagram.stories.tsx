@@ -196,8 +196,8 @@ export const Lightbox: Story = {
 		const dialog = await openLightbox(canvasElement);
 		await expect(args.onExpand).toHaveBeenCalledTimes(1);
 		await expect(
-			within(dialog).getByRole("button", { name: "Reset zoom" }),
-		).toHaveTextContent(/^\d+%$/);
+			within(dialog).getByRole("button", { name: /^Reset zoom/ }),
+		).toHaveAccessibleName(/^Reset zoom \d+%$/);
 	},
 };
 
@@ -211,7 +211,7 @@ export const LightboxZoomedToTheLimit: Story = {
 		}
 		await waitFor(() => expect(zoomIn).toBeDisabled());
 		await expect(
-			dialog.getByRole("button", { name: "Reset zoom" }),
+			dialog.getByRole("button", { name: /^Reset zoom/ }),
 		).toHaveTextContent("400%");
 	},
 };

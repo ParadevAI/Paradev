@@ -4600,6 +4600,9 @@ msgstr "Checks niet beschikbaar"
 msgid "Choose a {pluginLabel} account"
 msgstr "Kies een {pluginLabel}-account"
 
+msgid "Choose a date"
+msgstr "Kies een datum"
+
 msgid "Choose a device"
 msgstr "Kies een apparaat"
 
@@ -8370,6 +8373,9 @@ msgstr "Support e-mailen"
 
 msgid "Embedded browser improvements"
 msgstr "Verbeteringen aan de ingebouwde browser"
+
+msgid "Emoji"
+msgstr "Emoji"
 
 msgid "Empty"
 msgstr "Leeg"
@@ -18753,6 +18759,9 @@ msgstr "Secundair"
 msgid "Secret Shift Lead"
 msgstr "Geheime Ploegleider"
 
+msgid "Section name"
+msgstr "Sectienaam"
+
 msgid "Sections"
 msgstr "Secties"
 
@@ -23296,6 +23305,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway heeft deze sleutel geweigerd."
+
+msgid "Verification code"
+msgstr "Verificatiecode"
 
 msgid "Verified and saved"
 msgstr "Geverifieerd en opgeslagen"

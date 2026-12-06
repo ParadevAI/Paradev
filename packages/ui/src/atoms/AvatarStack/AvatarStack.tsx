@@ -49,6 +49,7 @@ export function AvatarStack({
 						<Avatar
 							fullName={firstName(person.name)}
 							image={person.image}
+							alt={person.name}
 							className={cn(
 								"size-full [&_[data-slot=avatar-fallback]]:text-[length:inherit]",
 								!isActive && "opacity-75",

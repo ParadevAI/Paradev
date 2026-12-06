@@ -136,23 +136,31 @@ export const ChoiceCards: Story = {
 				<FieldLabel htmlFor="field-run-local">
 					<Field orientation="horizontal">
 						<FieldContent>
-							<FieldTitle>This machine</FieldTitle>
+							<FieldTitle id="field-run-local-title">This machine</FieldTitle>
 							<FieldDescription>
 								A git worktree next to your checkout.
 							</FieldDescription>
 						</FieldContent>
-						<RadioGroupItem value="local" id="field-run-local" />
+						<RadioGroupItem
+							value="local"
+							id="field-run-local"
+							aria-labelledby="field-run-local-title"
+						/>
 					</Field>
 				</FieldLabel>
 				<FieldLabel htmlFor="field-run-cloud">
 					<Field orientation="horizontal">
 						<FieldContent>
-							<FieldTitle>Cloud</FieldTitle>
+							<FieldTitle id="field-run-cloud-title">Cloud</FieldTitle>
 							<FieldDescription>
 								A sandbox that keeps running when your laptop sleeps.
 							</FieldDescription>
 						</FieldContent>
-						<RadioGroupItem value="cloud" id="field-run-cloud" />
+						<RadioGroupItem
+							value="cloud"
+							id="field-run-cloud"
+							aria-labelledby="field-run-cloud-title"
+						/>
 					</Field>
 				</FieldLabel>
 			</RadioGroup>

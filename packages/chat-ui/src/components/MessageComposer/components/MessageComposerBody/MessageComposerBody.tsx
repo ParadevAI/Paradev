@@ -509,6 +509,7 @@ export function MessageComposerBody({
 					contentEditable={
 						<ContentEditable
 							className="prompt-input-editor ph-no-capture"
+							aria-label={placeholder}
 							spellCheck
 						/>
 					}

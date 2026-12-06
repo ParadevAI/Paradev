@@ -34,9 +34,14 @@ export const Icon: Story = {
 
 export const TextLabel: Story = {
 	args: {
-		"aria-label": "Reset zoom",
+		"aria-label": undefined,
 		className: "px-3 text-xs tabular-nums",
-		children: "125%",
+		children: (
+			<>
+				<span className="sr-only">Reset zoom </span>
+				125%
+			</>
+		),
 	},
 };
 
@@ -60,10 +65,10 @@ export const ZoomControls: Story = {
 				<Minus className="size-4" />
 			</OverlayButton>
 			<OverlayButton
-				aria-label="Reset zoom"
 				className="px-3 text-xs tabular-nums"
 				onClick={args.onClick}
 			>
+				<span className="sr-only">Reset zoom </span>
 				25%
 			</OverlayButton>
 			<OverlayButton aria-label="Zoom in" onClick={args.onClick}>

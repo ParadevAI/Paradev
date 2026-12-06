@@ -38,9 +38,11 @@ function BranchDetails() {
 }
 
 const dialogIsOpen: Story["play"] = async () => {
-	await waitFor(() =>
-		expect(within(document.body).getByRole("dialog")).toBeVisible(),
-	);
+	await waitFor(() => {
+		const dialog = within(document.body).getByRole("dialog");
+		expect(dialog).toBeVisible();
+		expect(dialog).toHaveAccessibleName();
+	});
 };
 
 export const Open: Story = {
@@ -50,7 +52,7 @@ export const Open: Story = {
 			<PopoverTrigger asChild>
 				<Button variant="outline">Branch details</Button>
 			</PopoverTrigger>
-			<PopoverContent>
+			<PopoverContent aria-label="Branch details">
 				<BranchDetails />
 			</PopoverContent>
 		</Popover>
@@ -78,7 +80,12 @@ export const AlignedToStartOnTop: Story = {
 			<PopoverTrigger asChild>
 				<Button variant="outline">Branch details</Button>
 			</PopoverTrigger>
-			<PopoverContent side="top" align="start" sideOffset={12}>
+			<PopoverContent
+				side="top"
+				align="start"
+				sideOffset={12}
+				aria-label="Branch details"
+			>
 				<BranchDetails />
 			</PopoverContent>
 		</Popover>
@@ -93,7 +100,11 @@ export const WithForm: Story = {
 			<PopoverTrigger asChild>
 				<Button variant="outline">Rename workspace</Button>
 			</PopoverTrigger>
-			<PopoverContent className="w-80" align="start">
+			<PopoverContent
+				className="w-80"
+				align="start"
+				aria-label="Rename workspace"
+			>
 				<form className="grid gap-3">
 					<div className="grid gap-1.5">
 						<Label htmlFor="workspace-name">Workspace name</Label>
@@ -130,7 +141,7 @@ export const AnchoredToAnotherElement: Story = {
 					</div>
 				</PopoverAnchor>
 			</div>
-			<PopoverContent align="start">
+			<PopoverContent align="start" aria-label="Checks">
 				<ul className="grid gap-1 text-sm">
 					<li>Lint passed</li>
 					<li>Typecheck passed</li>

@@ -242,11 +242,14 @@ export function OverlaysSection() {
 							<Trans>Preferences</Trans>
 						</Button>
 					</PopoverTrigger>
-					<PopoverContent className="w-64 space-y-2">
-						<p className="text-sm font-medium">
+					<PopoverContent
+						className="w-64 space-y-2"
+						aria-label={i18n._(msg({ message: "Preferences" }))}
+					>
+						<Label htmlFor="dsg-font-size">
 							<Trans>Terminal font size</Trans>
-						</p>
-						<Input type="number" defaultValue={13} />
+						</Label>
+						<Input id="dsg-font-size" type="number" defaultValue={13} />
 					</PopoverContent>
 				</Popover>
 			</ComponentCard>

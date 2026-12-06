@@ -4594,6 +4594,9 @@ msgstr "Перевірки недоступні"
 msgid "Choose a {pluginLabel} account"
 msgstr "Виберіть обліковий запис {pluginLabel}"
 
+msgid "Choose a date"
+msgstr "Виберіть дату"
+
 msgid "Choose a device"
 msgstr "Виберіть пристрій"
 
@@ -8364,6 +8367,9 @@ msgstr "Написати в підтримку"
 
 msgid "Embedded browser improvements"
 msgstr "Покращення вбудованого браузера"
+
+msgid "Emoji"
+msgstr "Емодзі"
 
 msgid "Empty"
 msgstr "Порожньо"
@@ -18747,6 +18753,9 @@ msgstr "Другорядний"
 msgid "Secret Shift Lead"
 msgstr "Таємний начальник зміни"
 
+msgid "Section name"
+msgstr "Назва розділу"
+
 msgid "Sections"
 msgstr "Розділи"
 
@@ -23290,6 +23299,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway відхилив цей ключ."
+
+msgid "Verification code"
+msgstr "Код підтвердження"
 
 msgid "Verified and saved"
 msgstr "Перевірено й збережено"
