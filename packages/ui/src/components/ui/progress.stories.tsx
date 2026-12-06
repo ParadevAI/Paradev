@@ -1,5 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import { Progress } from "./progress";
+
+function indicator(canvasElement: HTMLElement) {
+	return canvasElement.querySelector<HTMLElement>(
+		'[data-slot="progress-indicator"]',
+	);
+}
 
 const meta = {
 	title: "UI/Progress",
@@ -25,10 +32,24 @@ export const Complete: Story = { args: { value: 100 } };
 
 export const NoValue: Story = {
 	args: { value: null },
+	play: async ({ canvasElement }) => {
+		await expect(indicator(canvasElement)).toHaveAttribute(
+			"data-state",
+			"indeterminate",
+		);
+		await expect(indicator(canvasElement)?.style.transform).toBe(
+			"translateX(0%)",
+		);
+	},
 };
 
 export const CustomMax: Story = {
 	args: { "aria-label": "Setup steps done", value: 3, max: 8 },
+	play: async ({ canvasElement }) => {
+		await expect(indicator(canvasElement)?.style.transform).toBe(
+			"translateX(-62.5%)",
+		);
+	},
 };
 
 export const Thin: Story = { args: { className: "h-1" } };

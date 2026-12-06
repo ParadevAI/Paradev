@@ -105,8 +105,13 @@ export const SelectAnother: Story = {
 	args: { variant: "outline" },
 	render: Single.render,
 	play: async ({ canvasElement }) => {
-		await userEvent.click(
-			within(canvasElement).getByRole("radio", { name: "Unified diff" }),
-		);
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("radio", { name: "Unified diff" }));
+		await expect(
+			canvas.getByRole("radio", { name: "Unified diff" }),
+		).toBeChecked();
+		await expect(
+			canvas.getByRole("radio", { name: "Split diff" }),
+		).not.toBeChecked();
 	},
 };
