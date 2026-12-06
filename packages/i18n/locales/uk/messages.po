@@ -952,6 +952,9 @@ msgstr "{count, plural, one {у # робочому просторі за ост�
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {у # робочому просторі за цей період} few {у # робочих просторах за цей період} many {у # робочих просторах за цей період} other {у # робочого простору за цей період}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {у # робочому просторі} few {у # робочих просторах} many {у # робочих просторах} other {у # робочого простору}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {Злити # пул-реквест?} few {Злити # пул-реквести?} many {Злити # пул-реквестів?} other {Злити # пул-реквесту?}}"
 
@@ -6980,6 +6983,9 @@ msgstr "Поточний рівень"
 msgid "Current pace"
 msgstr "Поточний темп"
 
+msgid "Current period"
+msgstr "Поточний період"
+
 msgid "Current plan"
 msgstr "Поточний тариф"
 
@@ -8093,9 +8099,6 @@ msgstr "Кожна поверхня має власну типографіку. 
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Кожен робочий простір отримує власну хмарну машину і працює далі, коли ноутбук закрито. Стежте за ним з комп'ютера або телефона."
-
-msgid "Earlier period"
-msgstr "Попередній період"
 
 msgid "Early 2024"
 msgstr "Початок 2024"
@@ -11351,6 +11354,12 @@ msgstr "Останні 4 тижні"
 msgid "Last 6 months"
 msgstr "Останні 6 місяців"
 
+msgid "Last 7 days"
+msgstr "Останні 7 днів"
+
+msgid "Last 90 days"
+msgstr "Останні 90 днів"
+
 msgid "Last active"
 msgstr "Остання активність"
 
@@ -11418,9 +11427,6 @@ msgstr "Затримка"
 
 msgid "Later messages are removed."
 msgstr "Пізніші повідомлення буде видалено."
-
-msgid "Later period"
-msgstr "Наступний період"
 
 msgid "Latest"
 msgstr "Остання"
@@ -16017,6 +16023,9 @@ msgstr "Попередній збіг"
 
 msgid "Previous page"
 msgstr "Попередня сторінка"
+
+msgid "Previous period"
+msgstr "Попередній період"
 
 msgid "Previous prompts"
 msgstr "Попередні промпти"

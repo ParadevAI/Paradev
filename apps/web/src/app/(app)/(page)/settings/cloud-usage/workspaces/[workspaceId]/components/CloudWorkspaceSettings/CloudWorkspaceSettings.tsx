@@ -5,9 +5,11 @@ import {
 	cloudUsageQueries,
 } from "@superset/ui/cloud-usage-page";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useTRPC } from "@/trpc/react";
 import { CloudUsageLink } from "../../../../components/CloudUsageLink";
 import { useCloudUsagePeriod } from "../../../../hooks/useCloudUsagePeriod";
+import { cloudUsageHref } from "../../../../utils/cloudUsageHref";
 
 export function CloudWorkspaceSettings({
 	workspaceId,
@@ -15,6 +17,7 @@ export function CloudWorkspaceSettings({
 	workspaceId: string;
 }) {
 	const trpc = useTRPC();
+	const router = useRouter();
 	const { periods, period, range } = useCloudUsagePeriod();
 	const queries = cloudUsageQueries({
 		range,
@@ -41,9 +44,13 @@ export function CloudWorkspaceSettings({
 		<div className="mx-auto max-w-5xl">
 			<CloudWorkspacePage
 				Link={CloudUsageLink}
-				workspaceId={workspaceId}
 				periods={periods}
 				period={period}
+				onPeriodChange={(id) =>
+					router.push(
+						cloudUsageHref({ view: "workspace", workspaceId, period: id }),
+					)
+				}
 				workspace={workspace}
 				allTime={allTime}
 				boots={boots}

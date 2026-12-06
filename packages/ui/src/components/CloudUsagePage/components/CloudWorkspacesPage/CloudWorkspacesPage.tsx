@@ -7,6 +7,7 @@ import type {
 	CloudPeriod,
 	CloudPeriods,
 	CloudQuery,
+	CloudRange,
 	CloudUsage,
 	CloudUsageLink,
 	WorkspacesFilters,
@@ -16,7 +17,7 @@ import { periodParam } from "../../utils/periodParam";
 import { pricedPages } from "../../utils/priced";
 import { ROWS_PER_PAGE } from "../../utils/workspacesFilters";
 import { PageHeader } from "../PageHeader";
-import { PeriodStepper } from "../PeriodStepper";
+import { PeriodPicker } from "../PeriodPicker";
 import { QueryStatus } from "../QueryStatus";
 import { WorkspacesTable } from "../WorkspacesTable";
 import { Pager } from "./components/Pager";
@@ -29,11 +30,13 @@ interface CloudWorkspacesPageProps {
 	navigate: (to: WorkspacesTarget) => void;
 	isAdmin: boolean;
 	periods: CloudQuery<CloudPeriods>;
-	period: CloudPeriod | undefined;
+	period: CloudPeriod | CloudRange | undefined;
 	workspaces: CloudPages<CloudUsage>;
 	filters: WorkspacesFilters;
 	/** The people to filter by; owners and admins only. */
 	byPerson: CloudQuery<CloudUsage>;
+	/** The billing day (Pacific) the picker counts as today; the current one by default. */
+	today?: string;
 }
 
 export function CloudWorkspacesPage({
@@ -45,6 +48,7 @@ export function CloudWorkspacesPage({
 	workspaces: unpriced,
 	filters,
 	byPerson,
+	today,
 }: CloudWorkspacesPageProps) {
 	const workspaces = pricedPages(unpriced);
 	const param = periodParam(periods.data?.items, period);
@@ -92,11 +96,11 @@ export function CloudWorkspacesPage({
 				}
 				period={
 					periods.data && (
-						<PeriodStepper
-							Link={Link}
+						<PeriodPicker
 							periods={periods.data.items}
 							period={period}
-							to={(id) => ({ ...to(filters), period: id })}
+							today={today}
+							onChange={(id) => navigate({ ...to(filters), period: id })}
 						/>
 					)
 				}

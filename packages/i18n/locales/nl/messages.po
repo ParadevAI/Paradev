@@ -958,6 +958,9 @@ msgstr "{count, plural, one {in # werkruimte in de afgelopen 30 dagen} other {in
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {in # werkruimte in deze periode} other {in # werkruimtes in deze periode}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {in # werkruimte} other {in # werkruimtes}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {# pull request mergen?} other {# pull requests mergen?}}"
 
@@ -6986,6 +6989,9 @@ msgstr "Huidig niveau"
 msgid "Current pace"
 msgstr "Huidig tempo"
 
+msgid "Current period"
+msgstr "Huidige periode"
+
 msgid "Current plan"
 msgstr "Huidig plan"
 
@@ -8099,9 +8105,6 @@ msgstr "Elk oppervlak heeft zijn eigen typografie. Wijzigingen zie je meteen in 
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Elke werkruimte krijgt een eigen cloudmachine en werkt door als je laptop dicht is. Kijk mee op je desktop of telefoon."
-
-msgid "Earlier period"
-msgstr "Vorige periode"
 
 msgid "Early 2024"
 msgstr "Begin 2024"
@@ -11357,6 +11360,12 @@ msgstr "Laatste 4 weken"
 msgid "Last 6 months"
 msgstr "Laatste 6 maanden"
 
+msgid "Last 7 days"
+msgstr "Afgelopen 7 dagen"
+
+msgid "Last 90 days"
+msgstr "Afgelopen 90 dagen"
+
 msgid "Last active"
 msgstr "Laatst actief"
 
@@ -11424,9 +11433,6 @@ msgstr "Latentie"
 
 msgid "Later messages are removed."
 msgstr "Latere berichten worden verwijderd."
-
-msgid "Later period"
-msgstr "Volgende periode"
 
 msgid "Latest"
 msgstr "Nieuwste"
@@ -16023,6 +16029,9 @@ msgstr "Vorige overeenkomst"
 
 msgid "Previous page"
 msgstr "Vorige pagina"
+
+msgid "Previous period"
+msgstr "Vorige periode"
 
 msgid "Previous prompts"
 msgstr "Eerdere prompts"

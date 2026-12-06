@@ -958,6 +958,9 @@ msgstr "{count, plural, other {過去 30 日間に # 件のワークスペース
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {この期間に # 件のワークスペースで}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {# 件のワークスペースで}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {# 件のプルリクエストをマージしますか?}}"
 
@@ -6986,6 +6989,9 @@ msgstr "現在のレベル"
 msgid "Current pace"
 msgstr "現在のペース"
 
+msgid "Current period"
+msgstr "現在の期間"
+
 msgid "Current plan"
 msgstr "現在のプラン"
 
@@ -8099,9 +8105,6 @@ msgstr "サーフェスごとに独自のタイポグラフィがあります。
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "ワークスペースごとに専用のクラウドマシンが割り当てられ、ノートパソコンを閉じても動き続けます。デスクトップやスマートフォンから様子を確認できます。"
-
-msgid "Earlier period"
-msgstr "前の期間"
 
 msgid "Early 2024"
 msgstr "2024年前半"
@@ -11357,6 +11360,12 @@ msgstr "直近4週間"
 msgid "Last 6 months"
 msgstr "直近6か月"
 
+msgid "Last 7 days"
+msgstr "過去 7 日間"
+
+msgid "Last 90 days"
+msgstr "過去 90 日間"
+
 msgid "Last active"
 msgstr "最終アクティブ"
 
@@ -11424,9 +11433,6 @@ msgstr "レイテンシ"
 
 msgid "Later messages are removed."
 msgstr "以降のメッセージは削除されます。"
-
-msgid "Later period"
-msgstr "次の期間"
 
 msgid "Latest"
 msgstr "最新"
@@ -16023,6 +16029,9 @@ msgstr "前の一致"
 
 msgid "Previous page"
 msgstr "前のページ"
+
+msgid "Previous period"
+msgstr "前の期間"
 
 msgid "Previous prompts"
 msgstr "以前のプロンプト"
