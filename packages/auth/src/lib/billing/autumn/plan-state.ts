@@ -5,13 +5,16 @@ import { seatLicenseFor } from "./catalog";
 import { getAutumnCustomer } from "./customer";
 import { paidPlanIdFromFlags } from "./entitlements";
 import type { EnvironmentLimit } from "./environment-limit";
-import { billingRedis } from "./redis";
+import { billingRedis, cacheReadRedis } from "./redis";
 import type { SeatCaps } from "./seat-limit";
 
 const MEMORY_TTL_MS = 10_000;
 const SHARED_TTL_SECONDS = 60;
 const LAST_KNOWN_TTL_SECONDS = 24 * 60 * 60;
 const AUTUMN_READ_TIMEOUT_MS = 2_000;
+const CACHE_READ_TIMEOUT_MS = 500;
+
+const cacheReads = cacheReadRedis(CACHE_READ_TIMEOUT_MS);
 
 const FREE: OrganizationBilling = {
 	tier: "free",
@@ -70,7 +73,7 @@ function lastKnownKey(organizationId: string): string {
 
 async function readShared(key: string): Promise<OrganizationBilling | null> {
 	try {
-		const value = await billingRedis.get<OrganizationBilling>(key);
+		const value = await cacheReads.get<OrganizationBilling>(key);
 		if (!value) return value;
 		return {
 			...value,
