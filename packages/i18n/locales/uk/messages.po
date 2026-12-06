@@ -4503,6 +4503,9 @@ msgstr "Перевірка MCP-серверів…"
 msgid "Checking out a PR requires a project"
 msgstr "Щоб переключитися на PR, потрібен проєкт"
 
+msgid "Checking pull requests"
+msgstr "Перевірка пул-реквестів"
+
 msgid "Checking pull requests in {what}"
 msgstr "Перевірка пул-реквестів у {what}"
 
@@ -11848,6 +11851,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Отримання списку проєктів"
 
+msgid "Listing sessions"
+msgstr "Отримуємо список сеансів"
+
 msgid "Listing sessions in {what}"
 msgstr "Отримуємо список сеансів у {what}"
 
@@ -14927,6 +14933,12 @@ msgstr "Відкриття {appName}…"
 msgid "Opening {what}"
 msgstr "Відкриття {what}"
 
+msgid "Opening a page"
+msgstr "Відкриття сторінки"
+
+msgid "Opening a screen"
+msgstr "Відкриття екрана"
+
 msgid "Opening files"
 msgstr "Відкриття файлів"
 
@@ -16702,6 +16714,9 @@ msgstr "Читання"
 msgid "Reading {what}"
 msgstr "Читання {what}"
 
+msgid "Reading a session"
+msgstr "Читання сеансу"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Читання автоматизації"
@@ -17572,6 +17587,9 @@ msgstr "Перезапуск {label}…"
 
 msgid "Restarting {what}"
 msgstr "Перезапуск: {what}"
+
+msgid "Restarting a workspace"
+msgstr "Перезапуск робочого простору"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Перезапускаємо агентів на {accountLabel}."
@@ -18837,6 +18855,9 @@ msgstr "Надіслати в чат ({draftCount})"
 msgid "Sending"
 msgstr "Надсилання"
 
+msgid "Sending a message"
+msgstr "Надсилання повідомлення"
+
 msgid "Sending a message to {what}"
 msgstr "Надсилання повідомлення: {what}"
 
@@ -20091,6 +20112,9 @@ msgstr "Починаємо новий чат…"
 msgid "Starting a workspace on this pull request"
 msgstr "Запуск робочого простору для цього пул-реквесту"
 
+msgid "Starting an agent"
+msgstr "Запускаємо агента"
+
 msgid "Starting an agent in {what}"
 msgstr "Запускаємо агента в {what}"
 
@@ -20239,6 +20263,9 @@ msgstr "Зупинено через ліміт використання"
 
 msgid "Stopped moving {name}"
 msgstr "Перенесення {name} зупинено"
+
+msgid "Stopping an agent"
+msgstr "Зупинка агента"
 
 msgid "Stopping the agent in {what}"
 msgstr "Зупинка агента в {what}"

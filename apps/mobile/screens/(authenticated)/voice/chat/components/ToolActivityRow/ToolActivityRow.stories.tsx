@@ -28,6 +28,11 @@ export const NoSubject: Story = {
 	args: { name: "list_workspaces", subject: null, status: "done" },
 };
 
+/** A tool that names a subject, called without one. */
+export const MissingSubject: Story = {
+	args: { name: "read_session", subject: null, status: "done" },
+};
+
 /** A tool the app has no words for shows its raw name. */
 export const UnknownTool: Story = {
 	args: { name: "search_linear_issues", subject: null, status: "done" },

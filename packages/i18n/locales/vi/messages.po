@@ -4509,6 +4509,9 @@ msgstr "Đang kiểm tra server MCP…"
 msgid "Checking out a PR requires a project"
 msgstr "Checkout một PR cần có dự án"
 
+msgid "Checking pull requests"
+msgstr "Đang kiểm tra pull request"
+
 msgid "Checking pull requests in {what}"
 msgstr "Đang kiểm tra pull request trong {what}"
 
@@ -11854,6 +11857,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Đang liệt kê dự án"
 
+msgid "Listing sessions"
+msgstr "Đang liệt kê các phiên"
+
 msgid "Listing sessions in {what}"
 msgstr "Đang liệt kê các phiên trong {what}"
 
@@ -14933,6 +14939,12 @@ msgstr "Đang mở {appName}…"
 msgid "Opening {what}"
 msgstr "Đang mở {what}"
 
+msgid "Opening a page"
+msgstr "Đang mở trang"
+
+msgid "Opening a screen"
+msgstr "Đang mở màn hình"
+
 msgid "Opening files"
 msgstr "Mở tệp"
 
@@ -16708,6 +16720,9 @@ msgstr "Đang đọc"
 msgid "Reading {what}"
 msgstr "Đang đọc {what}"
 
+msgid "Reading a session"
+msgstr "Đang đọc phiên"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Đang đọc tự động hóa"
@@ -17578,6 +17593,9 @@ msgstr "Đang khởi động lại {label}…"
 
 msgid "Restarting {what}"
 msgstr "Đang khởi động lại {what}"
+
+msgid "Restarting a workspace"
+msgstr "Đang khởi động lại workspace"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Đang khởi động lại các agent trên {accountLabel}."
@@ -18843,6 +18861,9 @@ msgstr "Gửi vào chat ({draftCount})"
 msgid "Sending"
 msgstr "Đang gửi"
 
+msgid "Sending a message"
+msgstr "Đang gửi tin nhắn"
+
 msgid "Sending a message to {what}"
 msgstr "Đang gửi tin nhắn tới {what}"
 
@@ -20097,6 +20118,9 @@ msgstr "Đang bắt đầu trò chuyện mới…"
 msgid "Starting a workspace on this pull request"
 msgstr "Đang khởi động workspace cho pull request này"
 
+msgid "Starting an agent"
+msgstr "Đang khởi động tác nhân"
+
 msgid "Starting an agent in {what}"
 msgstr "Đang khởi động tác nhân trong {what}"
 
@@ -20245,6 +20269,9 @@ msgstr "Đã dừng do giới hạn sử dụng"
 
 msgid "Stopped moving {name}"
 msgstr "Đã dừng chuyển {name}"
+
+msgid "Stopping an agent"
+msgstr "Đang dừng tác nhân"
 
 msgid "Stopping the agent in {what}"
 msgstr "Đang dừng tác nhân trong {what}"

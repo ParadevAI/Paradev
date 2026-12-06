@@ -4509,6 +4509,9 @@ msgstr "MCPサーバーを確認中…"
 msgid "Checking out a PR requires a project"
 msgstr "PRのチェックアウトにはプロジェクトが必要です"
 
+msgid "Checking pull requests"
+msgstr "プルリクエストを確認中"
+
 msgid "Checking pull requests in {what}"
 msgstr "{what} のプルリクエストを確認中"
 
@@ -11854,6 +11857,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "プロジェクトを一覧表示中"
 
+msgid "Listing sessions"
+msgstr "セッションを一覧中"
+
 msgid "Listing sessions in {what}"
 msgstr "{what} のセッションを一覧中"
 
@@ -14933,6 +14939,12 @@ msgstr "{appName} を開いています…"
 msgid "Opening {what}"
 msgstr "{what} を開いています"
 
+msgid "Opening a page"
+msgstr "ページを開いています"
+
+msgid "Opening a screen"
+msgstr "画面を開いています"
+
 msgid "Opening files"
 msgstr "ファイルを開く"
 
@@ -16708,6 +16720,9 @@ msgstr "読み取り中"
 msgid "Reading {what}"
 msgstr "{what} を読み取り中"
 
+msgid "Reading a session"
+msgstr "セッションを読み取り中"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "オートメーションを読み取り中"
@@ -17578,6 +17593,9 @@ msgstr "{label}を再起動しています…"
 
 msgid "Restarting {what}"
 msgstr "{what} を再起動中"
+
+msgid "Restarting a workspace"
+msgstr "ワークスペースを再起動中"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "{accountLabel}でエージェントを再起動しています。"
@@ -18843,6 +18861,9 @@ msgstr "チャットに送る({draftCount})"
 msgid "Sending"
 msgstr "送信中"
 
+msgid "Sending a message"
+msgstr "メッセージを送信中"
+
 msgid "Sending a message to {what}"
 msgstr "{what} にメッセージを送信中"
 
@@ -20097,6 +20118,9 @@ msgstr "新しいチャットを開始しています…"
 msgid "Starting a workspace on this pull request"
 msgstr "このプルリクエストでワークスペースを開始しています"
 
+msgid "Starting an agent"
+msgstr "エージェントを起動中"
+
 msgid "Starting an agent in {what}"
 msgstr "{what} でエージェントを起動中"
 
@@ -20245,6 +20269,9 @@ msgstr "使用量の上限により停止"
 
 msgid "Stopped moving {name}"
 msgstr "{name} の移動を停止しました"
+
+msgid "Stopping an agent"
+msgstr "エージェントを停止中"
 
 msgid "Stopping the agent in {what}"
 msgstr "{what} のエージェントを停止中"

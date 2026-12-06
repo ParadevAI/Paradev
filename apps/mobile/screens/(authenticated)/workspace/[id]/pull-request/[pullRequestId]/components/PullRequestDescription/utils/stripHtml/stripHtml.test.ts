@@ -1,0 +1,26 @@
+import { describe, expect, test } from "bun:test";
+import { stripHtml } from "./stripHtml";
+
+describe("stripHtml", () => {
+	test("block tags keep the words on each side apart", () => {
+		expect(
+			stripHtml(
+				"<details><summary>Screenshots</summary>Taken on an iPhone.</details>",
+			),
+		).toBe("Screenshots\nTaken on an iPhone.");
+		expect(stripHtml("<p>One</p><p>Two</p>")).toBe("One\n\nTwo");
+	});
+
+	test("inline tags leave the text joined", () => {
+		expect(stripHtml("Only on <b>stable</b>builds")).toBe(
+			"Only on stablebuilds",
+		);
+		expect(stripHtml('See <a href="https://x.dev">docs</a>.')).toBe(
+			"See docs.",
+		);
+	});
+
+	test("code keeps its tags", () => {
+		expect(stripHtml("`<div>`")).toBe("`<div>`");
+	});
+});

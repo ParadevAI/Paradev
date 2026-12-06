@@ -4509,6 +4509,9 @@ msgstr "正在檢查MCP伺服器…"
 msgid "Checking out a PR requires a project"
 msgstr "檢出PR需要一個專案"
 
+msgid "Checking pull requests"
+msgstr "正在檢查拉取請求"
+
 msgid "Checking pull requests in {what}"
 msgstr "正在檢查 {what} 的拉取請求"
 
@@ -11854,6 +11857,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "正在列出專案"
 
+msgid "Listing sessions"
+msgstr "正在列出會話"
+
 msgid "Listing sessions in {what}"
 msgstr "正在列出 {what} 的會話"
 
@@ -14933,6 +14939,12 @@ msgstr "正在開啟 {appName}…"
 msgid "Opening {what}"
 msgstr "正在開啟 {what}"
 
+msgid "Opening a page"
+msgstr "正在開啟頁面"
+
+msgid "Opening a screen"
+msgstr "正在開啟畫面"
+
 msgid "Opening files"
 msgstr "開啟檔案"
 
@@ -16708,6 +16720,9 @@ msgstr "讀取中"
 msgid "Reading {what}"
 msgstr "正在讀取 {what}"
 
+msgid "Reading a session"
+msgstr "正在讀取會話"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "正在讀取自動化"
@@ -17578,6 +17593,9 @@ msgstr "正在重新啟動 {label}…"
 
 msgid "Restarting {what}"
 msgstr "正在重新啟動 {what}"
+
+msgid "Restarting a workspace"
+msgstr "正在重新啟動工作區"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "正在{accountLabel}上重新啟動代理程式。"
@@ -18843,6 +18861,9 @@ msgstr "傳送到聊天（{draftCount}）"
 msgid "Sending"
 msgstr "正在傳送"
 
+msgid "Sending a message"
+msgstr "正在傳送訊息"
+
 msgid "Sending a message to {what}"
 msgstr "正在傳送訊息至 {what}"
 
@@ -20097,6 +20118,9 @@ msgstr "正在開始新的聊天…"
 msgid "Starting a workspace on this pull request"
 msgstr "正在為此拉取請求啟動工作區"
 
+msgid "Starting an agent"
+msgstr "正在啟動代理程式"
+
 msgid "Starting an agent in {what}"
 msgstr "正在 {what} 中啟動代理程式"
 
@@ -20245,6 +20269,9 @@ msgstr "因使用上限而停止"
 
 msgid "Stopped moving {name}"
 msgstr "已停止移動 {name}"
+
+msgid "Stopping an agent"
+msgstr "正在停止代理程式"
 
 msgid "Stopping the agent in {what}"
 msgstr "正在停止 {what} 中的代理程式"

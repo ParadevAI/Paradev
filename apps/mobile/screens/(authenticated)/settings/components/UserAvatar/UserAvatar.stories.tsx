@@ -22,6 +22,12 @@ export const Photo: Story = {
 /** Only the first two names count. */
 export const ThreeNames: Story = { args: { name: "Maria José Fernández" } };
 
+/** Extra spaces around and between the names. */
+export const ExtraSpaces: Story = { args: { name: "  Satya   Patel " } };
+
+/** No name yet. */
+export const EmptyName: Story = { args: { name: "" } };
+
 /** The profile header size. */
 export const Large: Story = {
 	args: { className: "size-20", textClassName: "text-xl" },

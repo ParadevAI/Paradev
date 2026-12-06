@@ -4509,6 +4509,9 @@ msgstr "Controllo dei server MCP…"
 msgid "Checking out a PR requires a project"
 msgstr "Il checkout di una PR richiede un progetto"
 
+msgid "Checking pull requests"
+msgstr "Controllo delle pull request"
+
 msgid "Checking pull requests in {what}"
 msgstr "Controllo delle pull request di {what}"
 
@@ -11854,6 +11857,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Elenco dei progetti"
 
+msgid "Listing sessions"
+msgstr "Elenco delle sessioni"
+
 msgid "Listing sessions in {what}"
 msgstr "Elenco delle sessioni di {what}"
 
@@ -14933,6 +14939,12 @@ msgstr "Apertura di {appName}…"
 msgid "Opening {what}"
 msgstr "Apertura di {what}"
 
+msgid "Opening a page"
+msgstr "Apertura di una pagina"
+
+msgid "Opening a screen"
+msgstr "Apertura di una schermata"
+
 msgid "Opening files"
 msgstr "Apertura dei file"
 
@@ -16708,6 +16720,9 @@ msgstr "Leggendo"
 msgid "Reading {what}"
 msgstr "Lettura di {what}"
 
+msgid "Reading a session"
+msgstr "Lettura di una sessione"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Lettura dell'automazione"
@@ -17578,6 +17593,9 @@ msgstr "Riavvio di {label}…"
 
 msgid "Restarting {what}"
 msgstr "Riavvio di {what}"
+
+msgid "Restarting a workspace"
+msgstr "Riavvio di un workspace"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Riavvio degli agenti su {accountLabel}."
@@ -18843,6 +18861,9 @@ msgstr "Invia alla chat ({draftCount})"
 msgid "Sending"
 msgstr "Invio"
 
+msgid "Sending a message"
+msgstr "Invio di un messaggio"
+
 msgid "Sending a message to {what}"
 msgstr "Invio di un messaggio a {what}"
 
@@ -20097,6 +20118,9 @@ msgstr "Avvio di una nuova chat…"
 msgid "Starting a workspace on this pull request"
 msgstr "Avvio di un workspace su questa pull request"
 
+msgid "Starting an agent"
+msgstr "Avvio di un agente"
+
 msgid "Starting an agent in {what}"
 msgstr "Avvio di un agente in {what}"
 
@@ -20245,6 +20269,9 @@ msgstr "Fermato dal limite di utilizzo"
 
 msgid "Stopped moving {name}"
 msgstr "Spostamento di {name} interrotto"
+
+msgid "Stopping an agent"
+msgstr "Arresto di un agente"
 
 msgid "Stopping the agent in {what}"
 msgstr "Arresto dell’agente in {what}"
