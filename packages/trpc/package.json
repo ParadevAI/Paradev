@@ -12,6 +12,10 @@
 			"types": "./src/i18n-error.ts",
 			"default": "./src/i18n-error.ts"
 		},
+		"./api-timings": {
+			"types": "./src/lib/api-timings/index.ts",
+			"default": "./src/lib/api-timings/index.ts"
+		},
 		"./billing": {
 			"types": "./src/lib/billing/plan.ts",
 			"default": "./src/lib/billing/plan.ts"

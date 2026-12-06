@@ -3,6 +3,10 @@ import type {
 	CallToolResult,
 	ToolAnnotations,
 } from "@modelcontextprotocol/sdk/types.js";
+import {
+	outcomeOfToolError,
+	recordApiTiming,
+} from "@superset/trpc/api-timings";
 import type { ZodRawShape, z } from "zod";
 import { isMcpUnauthorized, type McpContext } from "./auth";
 import { getMcpContextFromExtra, type McpRequestExtra } from "./context-utils";
@@ -149,6 +153,12 @@ export function defineTool<Input extends ToolInput, Output extends ZodRawShape>(
 			const startedAt = Date.now();
 			try {
 				const result = await def.handler(args, ctx);
+				recordApiTiming({
+					kind: "mcp",
+					path: def.name,
+					outcome: "ok",
+					durationMs: Date.now() - startedAt,
+				});
 				emitToolCall(server, {
 					toolName: def.name,
 					userId: ctx.userId,
@@ -161,6 +171,12 @@ export function defineTool<Input extends ToolInput, Output extends ZodRawShape>(
 				return successResult(result);
 			} catch (e) {
 				const errorMessage = describeError(e);
+				recordApiTiming({
+					kind: "mcp",
+					path: def.name,
+					outcome: outcomeOfToolError(e),
+					durationMs: Date.now() - startedAt,
+				});
 				emitToolCall(server, {
 					toolName: def.name,
 					userId: ctx.userId,

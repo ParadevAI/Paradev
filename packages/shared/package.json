@@ -4,6 +4,10 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./api-timings": {
+			"types": "./src/api-timings/index.ts",
+			"default": "./src/api-timings/index.ts"
+		},
 		"./legacy-integration-connect": "./src/legacy-integration-connect/index.ts",
 		"./domain-move": "./src/domain-move/index.ts",
 		"./oauth-resource": "./src/oauth-resource/index.ts",

@@ -24,6 +24,7 @@ import {
 	verifyTurnToken,
 } from "./lib/agent-turn/turn-token";
 import { posthog } from "./lib/analytics";
+import { recordApiTiming, timeCall } from "./lib/api-timings";
 import {
 	type SandboxCaller,
 	sandboxMayCall,
@@ -125,6 +126,10 @@ const t = initTRPC.context<TRPCContext>().create({
 	},
 });
 
+const timedProcedure = t.procedure.use(({ path, type, next }) =>
+	timeCall({ kind: type, path, run: next }, recordApiTiming),
+);
+
 const organizationInput = z.object({ organizationId: z.string() });
 
 /**
@@ -187,7 +192,7 @@ const clientTelemetry = t.middleware(async ({ ctx, path, next }) => {
 	return next();
 });
 
-export const publicProcedure = t.procedure.use(clientTelemetry);
+export const publicProcedure = timedProcedure.use(clientTelemetry);
 
 const personPrincipal = (
 	userId: string,
@@ -206,7 +211,7 @@ const PENDING_DELETION_ALLOWED_PROCEDURES = new Set([
  * box keeps running until the reap stops it. Anything running in the box can
  * call these, so each must be safe for an agent to call on its own workspace.
  */
-export const sandboxProcedure = t.procedure.use(async ({ ctx, next }) => {
+export const sandboxProcedure = timedProcedure.use(async ({ ctx, next }) => {
 	const workspace = ctx.sandboxWorkspaceId
 		? await db.query.cloudWorkspaces.findFirst({
 				where: and(
@@ -331,7 +336,7 @@ async function devFromTurnToken(
  * Anyone who may call: a Dev with a turn token, or a signed-in person.
  * Procedures on it check access with `ctx.principal`, never the session.
  */
-export const actorProcedure = t.procedure
+export const actorProcedure = timedProcedure
 	.use(sandboxScope)
 	.use(async ({ ctx, path, next }) => {
 		const dev = await devFromTurnToken(ctx.headers);
@@ -422,7 +427,7 @@ export const adminProcedure = personProcedure.use(async ({ ctx, next }) => {
 export const AGENT_WORKER_SECRET_HEADER = "x-agent-worker-secret";
 
 /** Our agent worker, which may only pick up turns the API created. */
-export const workerProcedure = t.procedure.use(async ({ ctx, next }) => {
+export const workerProcedure = timedProcedure.use(async ({ ctx, next }) => {
 	const expected = Buffer.from(env.AGENT_WORKER_SECRET);
 	const given = Buffer.from(ctx.headers.get(AGENT_WORKER_SECRET_HEADER) ?? "");
 	if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
