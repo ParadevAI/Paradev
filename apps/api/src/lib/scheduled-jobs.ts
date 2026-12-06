@@ -13,8 +13,8 @@ import { purgeExpiredDeletions } from "./jobs/purgeExpiredDeletions";
 import { refreshLinearTokens } from "./jobs/refreshLinearTokens";
 import { renewTeamsSubscriptions } from "./jobs/renewTeamsSubscriptions";
 import { suspendIcedIntegrations } from "./jobs/suspendIcedIntegrations";
-import { sweepFiles } from "./jobs/sweepFiles";
 import { sweepAbandonedLinearDeliveries } from "./jobs/sweepAbandonedLinearDeliveries/sweepAbandonedLinearDeliveries";
+import { sweepFiles } from "./jobs/sweepFiles";
 
 const RENEW_BUDGET_MS = 60_000;
 
