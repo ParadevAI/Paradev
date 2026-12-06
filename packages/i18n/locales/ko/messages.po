@@ -3367,9 +3367,6 @@ msgstr "한눈에 보기"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "우리를 포함해 이름을 댈 수 있는 팀 중 최소 한 곳이 한 분기 내내 모든 F4 관문을 통과하고 그 수치를 공개합니다."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "한 달에 최대 {AUTO_TOPUP_MONTHLY_LIMIT}회, 즉 월 최대 {monthlyMax}입니다."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "미리 보기를 사용할 수 있는 포트는 최대 {MAX_PREVIEW_PORTS}개입니다."
 

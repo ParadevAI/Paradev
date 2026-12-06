@@ -3367,9 +3367,6 @@ msgstr "Tổng quan"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Ít nhất một đội mà chúng tôi có thể nêu tên, kể cả đội của chúng tôi, vượt mọi cổng F4 trong trọn một quý và công bố số liệu."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Tối đa {AUTO_TOPUP_MONTHLY_LIMIT} lần nạp mỗi tháng, tức là tối đa {monthlyMax} mỗi tháng."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Tối đa {MAX_PREVIEW_PORTS} cổng có thể có bản xem trước."
 

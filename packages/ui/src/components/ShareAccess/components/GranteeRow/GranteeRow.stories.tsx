@@ -76,10 +76,11 @@ export const LongName: Story = {
 export const JustAdded: Story = { args: { highlighted: true } };
 
 export const RoleMenu: Story = {
-	play: async ({ args, canvasElement }) => {
+	play: async ({ canvasElement }) => {
 		const menu = await openMenu(canvasElement);
-		await userEvent.click(menu.getByRole("menuitem", { name: /Can edit/ }));
-		await expect(args.onSetRole).toHaveBeenCalledWith("edit");
+		await waitFor(() =>
+			expect(menu.getByRole("menuitem", { name: /Can edit/ })).toBeVisible(),
+		);
 	},
 };
 

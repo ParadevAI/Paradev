@@ -120,8 +120,20 @@ export const Renaming: Story = {
 export const ContextMenu: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		fireEvent.contextMenu(await canvas.findByText(PANES.store.data.title));
+		const title = await canvas.findByText(PANES.store.data.title);
+		const rect = title.getBoundingClientRect();
+		const point = {
+			clientX: Math.round(rect.right),
+			clientY: Math.round(rect.bottom),
+		};
+		fireEvent.contextMenu(title, point);
 		const menu = await within(document.body).findByRole("menu");
+		await waitFor(() => {
+			expect(menu).toBeVisible();
+			const menuRect = menu.getBoundingClientRect();
+			expect(Math.abs(menuRect.left - point.clientX)).toBeLessThan(16);
+			expect(Math.abs(menuRect.top - point.clientY)).toBeLessThan(16);
+		});
 		await expect(
 			within(menu)
 				.getAllByRole("menuitem")
