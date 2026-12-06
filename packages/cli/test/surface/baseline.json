@@ -1145,7 +1145,6 @@
 		},
 		"environments archive": {
 			"runnable": true,
-			"sandbox": false,
 			"options": [
 				{
 					"name": "yes",
