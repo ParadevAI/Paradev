@@ -32,6 +32,7 @@ export function CloudWorkspacePullRequestsBadge({
 		<HoverCard openDelay={150} closeDelay={100}>
 			<HoverCardTrigger asChild>
 				<CloudWorkspaceRowChip
+					className="shrink-0"
 					onClick={(event) => {
 						event.stopPropagation();
 						if (pullRequests.length === 1) onOpenPullRequest(first.url);
