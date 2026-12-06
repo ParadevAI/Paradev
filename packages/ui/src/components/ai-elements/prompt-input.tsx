@@ -1278,7 +1278,9 @@ export const PromptInputActionMenuTrigger = ({
 	return (
 		<DropdownMenuTrigger asChild>
 			<PromptInputButton
-				aria-label={children ? undefined : t({ message: "More actions" })}
+				aria-label={
+					children == null ? t({ message: "More actions" }) : undefined
+				}
 				className={className}
 				{...props}
 			>

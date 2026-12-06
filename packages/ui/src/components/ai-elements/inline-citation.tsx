@@ -80,7 +80,7 @@ export const InlineCitationCardTrigger = ({
 							}
 						})()}
 					</span>
-					{sources.length > 1 && `+${sources.length - 1}`}
+					{sources.length > 1 && ` +${sources.length - 1}`}
 				</>
 			) : (
 				"unknown"

@@ -48,3 +48,25 @@ export const LongSubtitle: Story = {
 		);
 	},
 };
+
+export const LongToolName: Story = {
+	args: {
+		toolName: "mcp__plugin_paradev_paradev__workspaces_create_with_agent",
+		subtitle: "bun run --cwd apps/desktop dev",
+	},
+	decorators: [
+		(Story) => (
+			<div className="w-48">
+				<Story />
+			</div>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const title = within(canvasElement).getByText(/interrupted$/);
+		const row = title.parentElement as HTMLElement;
+		await expect(title.getBoundingClientRect().right).toBeLessThanOrEqual(
+			row.getBoundingClientRect().right,
+		);
+		await expect(getComputedStyle(title).textOverflow).toBe("ellipsis");
+	},
+};

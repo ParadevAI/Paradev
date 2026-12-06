@@ -120,7 +120,13 @@ const cardIsOpen: Story["play"] = async () => {
 	);
 };
 
-export const Closed: Story = {};
+export const Closed: Story = {
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText(/\+2$/).textContent).toBe(
+			"react.dev +2",
+		);
+	},
+};
 
 export const Open: Story = {
 	args: { defaultOpen: true },
