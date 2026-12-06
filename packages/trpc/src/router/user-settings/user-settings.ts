@@ -1,5 +1,5 @@
 import { db } from "@superset/db/client";
-import { userSettings } from "@superset/db/schema";
+import { CHAT_SEND_MODES, userSettings } from "@superset/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { z } from "zod";
 import {
@@ -14,7 +14,12 @@ export const userSettingsRouter = {
 	),
 
 	update: personProcedure
-		.input(z.object({ experimentalChat: z.boolean().optional() }))
+		.input(
+			z.object({
+				experimentalChat: z.boolean().optional(),
+				chatSendMode: z.enum(CHAT_SEND_MODES).optional(),
+			}),
+		)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
 			const set = Object.fromEntries(
