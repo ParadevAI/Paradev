@@ -25,7 +25,11 @@ export function CommandMenu({
 	const { t } = useLingui();
 	const listboxId = useId();
 	const listRef = useRef<HTMLDivElement>(null);
-	useActiveDescendant(activeDescendantOwner, listboxId, selectedIndex);
+	useActiveDescendant(
+		commands.length > 0 ? activeDescendantOwner : null,
+		listboxId,
+		selectedIndex,
+	);
 	useEffect(() => {
 		if (selectedIndex == null) return;
 		listRef.current

@@ -184,7 +184,12 @@ export const SearchFailed: Story = {
 	args: { provider: LINEAR_SEARCH_FAILS },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(await canvas.findByText("Search failed")).toBeVisible();
+		await waitFor(() =>
+			expect(canvas.getByRole("status")).toHaveTextContent("Search failed"),
+		);
+		await expect(
+			within(canvas.getByRole("listbox")).getByText("Search failed"),
+		).toBeVisible();
 		await expect(canvas.queryByText("No matching issues")).toBeNull();
 	},
 };

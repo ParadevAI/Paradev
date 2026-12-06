@@ -246,14 +246,13 @@ export const MentionMenu: Story = {
 		await expect(within(menu).getByText("People")).toBeVisible();
 		await expect(within(menu).getByText("Avi Peltz")).toBeVisible();
 		await expect(within(menu).getByText("Codex")).toBeVisible();
+		const [first, second] = within(menu).getAllByRole("option");
+		await waitFor(() => expect(first).toHaveAttribute("aria-selected", "true"));
 		await userEvent.keyboard("{ArrowDown}");
-		await waitFor(() => {
-			const selected = within(menu)
-				.getAllByRole("option")
-				.find((option) => option.getAttribute("aria-selected") === "true");
-			expect(selected).toBeDefined();
-			expect(editor).toHaveAttribute("aria-activedescendant", selected?.id);
-		});
+		await waitFor(() =>
+			expect(second).toHaveAttribute("aria-selected", "true"),
+		);
+		await expect(editor).toHaveAttribute("aria-activedescendant", second?.id);
 	},
 };
 

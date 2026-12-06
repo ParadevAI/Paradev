@@ -8,7 +8,7 @@ if (!alreadyRegistered) GlobalRegistrator.register();
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-const { act, cleanup, fireEvent, render } = await import(
+const { act, cleanup, fireEvent, render, within } = await import(
 	"@testing-library/react"
 );
 const { MentionSubmenu } = await import("./MentionSubmenu");
@@ -116,6 +116,9 @@ test("a failed search shows an error, not the empty text", async () => {
 		/>,
 	);
 	await settle();
-	expect(view.getByText("Search failed")).toBeTruthy();
+	expect(
+		within(view.getByRole("listbox")).getByText("Search failed"),
+	).toBeTruthy();
+	expect(view.getByRole("status").textContent).toBe("Search failed");
 	expect(view.queryByText("No matching issues")).toBeNull();
 });

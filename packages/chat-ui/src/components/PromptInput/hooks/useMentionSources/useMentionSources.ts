@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useEffect, useMemo, useState } from "react";
 import type {
 	ComposerMentionEntry,
@@ -37,9 +38,11 @@ export function useMentionSources(
 	const [searchEntries, setSearchEntries] = useState<
 		Record<string, ComposerMentionEntry[]>
 	>({});
+	const { t } = useLingui();
 	const [searchPending, setSearchPending] = useState<Record<string, boolean>>(
 		{},
 	);
+	const [searchFailed, setSearchFailed] = useState<Record<string, boolean>>({});
 
 	// Load static sources at mount, each time the menu opens, and whenever the
 	// providers change while it is open; cached entries stay visible while
@@ -77,6 +80,10 @@ export function useMentionSources(
 						...previous,
 						[provider.id]: entries,
 					}));
+					setSearchFailed((previous) => ({
+						...previous,
+						[provider.id]: false,
+					}));
 					setSearchPending((previous) => ({
 						...previous,
 						[provider.id]: false,
@@ -87,6 +94,10 @@ export function useMentionSources(
 					setSearchEntries((previous) => ({
 						...previous,
 						[provider.id]: [],
+					}));
+					setSearchFailed((previous) => ({
+						...previous,
+						[provider.id]: true,
 					}));
 					setSearchPending((previous) => ({
 						...previous,
@@ -116,18 +127,28 @@ export function useMentionSources(
 			} else {
 				const entries = searchEntries[provider.id] ?? [];
 				const isLoading = searchPending[provider.id] === true;
-				if (entries.length > 0 || query === "" || isLoading) {
+				const failed = searchFailed[provider.id] === true;
+				if (entries.length > 0 || query === "" || isLoading || failed) {
 					sections.push({
 						providerId: provider.id,
 						title: provider.title,
 						entries,
 						emptyState: query === "" ? provider.source.emptyState : undefined,
 						loadingState: provider.source.loadingState,
+						error: failed ? t({ message: "Search failed" }) : undefined,
 						isLoading,
 					});
 				}
 			}
 		}
 		return sections;
-	}, [providers, staticEntries, searchEntries, searchPending, query]);
+	}, [
+		providers,
+		staticEntries,
+		searchEntries,
+		searchPending,
+		searchFailed,
+		query,
+		t,
+	]);
 }

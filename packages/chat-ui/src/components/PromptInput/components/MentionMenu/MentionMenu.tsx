@@ -21,8 +21,16 @@ export function MentionMenu({
 }: MentionMenuProps) {
 	const { t } = useLingui();
 	const listboxId = useId();
-	useActiveDescendant(activeDescendantOwner, listboxId, list.selectedIndex);
-	if (list.sections.length === 0) return null;
+	const isOpen = list.sections.length > 0;
+	useActiveDescendant(
+		isOpen ? activeDescendantOwner : null,
+		listboxId,
+		list.selectedIndex,
+	);
+	if (!isOpen) return null;
+	const errors = list.sections.flatMap((section) =>
+		section.isLoading || section.error == null ? [] : [section.error],
+	);
 	return (
 		<div
 			{...(header ? { role: "dialog", "aria-label": label } : {})}
@@ -32,6 +40,7 @@ export function MentionMenu({
 			)}
 		>
 			{header}
+			<output className="sr-only">{errors.join(". ")}</output>
 			<div
 				id={listboxId}
 				role="listbox"

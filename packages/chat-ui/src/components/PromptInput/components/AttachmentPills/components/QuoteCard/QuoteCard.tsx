@@ -6,8 +6,6 @@ import { countLines, firstLine } from "@superset/chat/core";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { TextQuoteIcon, XIcon } from "lucide-react";
 
-const LEADING_BLANK_LINES = /^(?:[ \t]*\n)+/;
-
 export type QuoteCardProps = {
 	text: string;
 	onRemove: () => void;
@@ -15,7 +13,7 @@ export type QuoteCardProps = {
 
 export function QuoteCard({ text, onRemove }: QuoteCardProps) {
 	const { t } = useLingui();
-	const lines = countLines(text.replace(LEADING_BLANK_LINES, ""));
+	const lines = countLines(text.trim());
 	return (
 		<div
 			className="relative inline-flex max-w-[16rem] shrink-0 select-none items-center gap-2 rounded-lg border-[0.5px] border-border bg-foreground/[0.03] py-1 pr-7 pl-1"
