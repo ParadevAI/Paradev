@@ -31,10 +31,10 @@ export function RecentInvoices({ invoices, onOpen }: RecentInvoicesProps) {
 				{invoices.map((invoice) => (
 					<div
 						key={invoice.id}
-						className="flex items-center justify-between gap-8 py-3"
+						className="flex items-center justify-between gap-4 py-3 sm:gap-8"
 					>
-						<div className="flex items-center gap-6 text-sm">
-							<span className="text-muted-foreground tabular-nums">
+						<div className="flex items-center gap-3 text-sm sm:gap-6">
+							<span className="whitespace-nowrap text-muted-foreground tabular-nums">
 								{formatDate(invoice.date)}
 							</span>
 							<span
@@ -66,7 +66,7 @@ export function RecentInvoices({ invoices, onOpen }: RecentInvoicesProps) {
 								type="button"
 								onClick={() => onOpen(invoice.hostedInvoiceUrl as string)}
 								className={cn(
-									"flex items-center gap-1 text-xs",
+									"flex shrink-0 items-center gap-1 whitespace-nowrap text-xs",
 									invoice.isUnpaid
 										? "text-warning hover:text-warning/80"
 										: "text-muted-foreground hover:text-foreground",

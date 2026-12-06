@@ -2,7 +2,11 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "../ui/button";
 import { DetailRow } from "./components/DetailRow";
 import { PaymentMethodLabel } from "./components/PaymentMethodLabel";
-import type { BillingDetailsData, BillingPortalFlow } from "./types";
+import type {
+	BillingDetailsData,
+	BillingPortalFlow,
+	CardBrandIconSrcs,
+} from "./types";
 import { formatAddress } from "./utils/formatAddress";
 
 interface BillingDetailsProps {
@@ -10,6 +14,7 @@ interface BillingDetailsProps {
 	onEdit: (flowType: BillingPortalFlow) => void;
 	isOpeningPortal: boolean;
 	linkIconSrc: string;
+	cardBrandIconSrcs: CardBrandIconSrcs;
 }
 
 export function BillingDetails({
@@ -17,6 +22,7 @@ export function BillingDetails({
 	onEdit,
 	isOpeningPortal,
 	linkIconSrc,
+	cardBrandIconSrcs,
 }: BillingDetailsProps) {
 	const { t } = useLingui();
 	const addressStr = formatAddress(details.address);
@@ -60,6 +66,7 @@ export function BillingDetails({
 							<PaymentMethodLabel
 								paymentMethod={details.paymentMethod}
 								linkIconSrc={linkIconSrc}
+								cardBrandIconSrcs={cardBrandIconSrcs}
 							/>
 						) : (
 							t({

@@ -14,3 +14,6 @@ export interface BillingDetailsData {
 }
 
 export type BillingPortalFlow = "payment_method_update" | "general";
+
+/** Stripe's `card.brand` value to that brand's logo URL. */
+export type CardBrandIconSrcs = Partial<Record<string, string>>;

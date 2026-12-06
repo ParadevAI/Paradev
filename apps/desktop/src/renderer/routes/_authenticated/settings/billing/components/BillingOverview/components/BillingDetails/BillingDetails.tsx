@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import stripeLinkIcon from "renderer/assets/stripe-link.png";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { CARD_BRAND_ICONS } from "./constants";
 
 export function BillingDetails() {
 	const { t } = useLingui();
@@ -53,6 +54,7 @@ export function BillingDetails() {
 			onEdit={handleEdit}
 			isOpeningPortal={openingPortal !== null}
 			linkIconSrc={stripeLinkIcon}
+			cardBrandIconSrcs={CARD_BRAND_ICONS}
 		/>
 	);
 }
