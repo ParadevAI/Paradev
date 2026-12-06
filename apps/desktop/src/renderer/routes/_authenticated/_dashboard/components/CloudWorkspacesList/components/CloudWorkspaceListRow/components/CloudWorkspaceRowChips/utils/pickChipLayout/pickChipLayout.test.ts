@@ -20,11 +20,23 @@ describe("pickChipLayout", () => {
 		expect(pickChipLayout(0, widths)).toBe("more");
 	});
 
-	it("never uses a +N chip for a single chip", () => {
-		const repoOnly = { ...widths, pullRequest: 0 };
+	it("folds several repositories with no pull request into one +N chip when only that fits", () => {
+		const reposOnly = {
+			repoFull: 140,
+			repoCompact: 34,
+			pullRequest: 0,
+			moreForPullRequests: 0,
+			moreForAll: 26,
+		};
+		expect(pickChipLayout(140, reposOnly)).toBe("full");
+		expect(pickChipLayout(34, reposOnly)).toBe("compact");
+		expect(pickChipLayout(33, reposOnly)).toBe("more");
+		expect(pickChipLayout(0, reposOnly)).toBe("more");
+	});
+
+	it("keeps a chip that is narrower than the +N chip", () => {
+		const repoOnly = { ...widths, pullRequest: 0, moreForPullRequests: 0 };
 		expect(pickChipLayout(119, repoOnly)).toBe("compact");
 		expect(pickChipLayout(0, repoOnly)).toBe("compact");
-		const pullRequestOnly = { ...widths, repoFull: 0, repoCompact: 0 };
-		expect(pickChipLayout(0, pullRequestOnly)).toBe("compact");
 	});
 });

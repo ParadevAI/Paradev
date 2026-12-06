@@ -18,7 +18,7 @@ function span(widths: number[]) {
 	);
 }
 
-/** Each layout that can show these chips, widest first, with the width it needs. */
+/** Each layout that can show these chips, in order of preference, with the width it needs. */
 export function chipLayoutWidths(widths: ChipWidths): [ChipLayout, number][] {
 	const bothShown = widths.repoFull > 0 && widths.pullRequest > 0;
 	const layouts: [ChipLayout, number][] = [
@@ -26,11 +26,12 @@ export function chipLayoutWidths(widths: ChipWidths): [ChipLayout, number][] {
 		["compact", span([widths.repoCompact, widths.pullRequest])],
 	];
 	if (bothShown) {
-		layouts.push(
-			["repo-and-more", span([widths.repoCompact, widths.moreForPullRequests])],
-			["more", widths.moreForAll],
-		);
+		layouts.push([
+			"repo-and-more",
+			span([widths.repoCompact, widths.moreForPullRequests]),
+		]);
 	}
+	if (widths.moreForAll > 0) layouts.push(["more", widths.moreForAll]);
 	return layouts;
 }
 
@@ -41,5 +42,8 @@ export function pickChipLayout(
 ): ChipLayout {
 	const layouts = chipLayoutWidths(widths);
 	const fitting = layouts.find(([, width]) => width <= available);
-	return (fitting ?? layouts[layouts.length - 1])[0];
+	const narrowest = layouts.reduce((least, layout) =>
+		layout[1] < least[1] ? layout : least,
+	);
+	return (fitting ?? narrowest)[0];
 }

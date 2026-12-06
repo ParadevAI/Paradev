@@ -202,7 +202,7 @@ const fitStep = async (
 	const index = layouts.findIndex(([layout]) => layout === step);
 	const lowest = layouts[index][1];
 	const highest = index === 0 ? lowest + 80 : layouts[index - 1][1];
-	await expect(highest - lowest).toBeGreaterThanOrEqual(24);
+	await expect(highest - lowest).toBeGreaterThanOrEqual(8);
 	const frame = canvasElement.querySelector<HTMLElement>("[data-row-frame]");
 	const row = canvasElement
 		.querySelector("[data-measure]")
@@ -342,6 +342,84 @@ export const WidthMoreOnly: Story = {
 	parameters: { frameWidth: 380 },
 	args: longRepo,
 	play: showsStep("more"),
+};
+
+/** Two repositories and no pull request: when only one chip fits, both fold into +2. */
+export const WidthReposOnlyMore: Story = {
+	parameters: { frameWidth: 380 },
+	args: {
+		item: {
+			...meta.args.item,
+			repos: ["superset-sh/superset", LONG_REPO],
+			pullRequests: [],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await fitStep(canvasElement, "more", CHIP_RESERVED_WIDTH.withoutCreator);
+		const canvas = within(canvasElement);
+		const more = await canvas.findByRole("button", { name: "2 more items" });
+		await expect(more).toHaveTextContent("+2");
+		await expect(
+			canvas.queryByRole("button", { name: /and 1 more repository$/ }),
+		).toBeNull();
+		const cell = canvasElement.querySelector("td")?.getBoundingClientRect();
+		await expect(more.getBoundingClientRect().right).toBeLessThanOrEqual(
+			cell?.right ?? 0,
+		);
+	},
+};
+
+const MANY_REPOS = Array.from(
+	{ length: 12 },
+	(_, index) => `superset-sh/sandbox-image-${index + 1}`,
+);
+const LAST_REPO = MANY_REPOS[MANY_REPOS.length - 1];
+
+const scrollsWithin = async (card: HTMLElement) => {
+	const last = within(card).getByRole("button", {
+		name: new RegExp(`${LAST_REPO}$`),
+	});
+	const list = last.parentElement as HTMLElement;
+	await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+	await expect(card.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+		window.innerHeight,
+	);
+	return { last, list };
+};
+
+/** Twelve repositories in the +N popover: the list scrolls, and the last one can be reached and opened by keyboard. */
+export const ManyRepositories: Story = {
+	parameters: { frameWidth: 380 },
+	args: { item: { ...meta.args.item, repos: MANY_REPOS } },
+	play: async ({ canvasElement, args }) => {
+		await fitStep(canvasElement, "more", CHIP_RESERVED_WIDTH.withoutCreator);
+		const more = await within(canvasElement).findByRole("button", {
+			name: "13 more items",
+		});
+		const card = await openWithKeyboard(more);
+		const { last, list } = await scrollsWithin(card);
+		for (let step = 0; step < 15 && document.activeElement !== last; step++)
+			await userEvent.tab();
+		await expect(document.activeElement).toBe(last);
+		const shown = list.getBoundingClientRect();
+		const row = last.getBoundingClientRect();
+		await expect(row.top).toBeGreaterThanOrEqual(shown.top);
+		await expect(row.bottom).toBeLessThanOrEqual(shown.bottom + 1);
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onOpenRepo).toHaveBeenCalledWith(LAST_REPO);
+	},
+};
+
+/** Twelve repositories in the repo chip's hover card: the list scrolls and the card stays in the viewport. */
+export const ManyRepositoriesHoverCard: Story = {
+	parameters: { frameWidth: 720 },
+	args: { item: { ...meta.args.item, repos: MANY_REPOS } },
+	play: async ({ canvasElement }) => {
+		const chip = within(canvasElement).getByRole("button", {
+			name: /and 11 more repositories$/,
+		});
+		await scrollsWithin(await hoverCardOf(chip));
+	},
 };
 
 export const Unread: Story = {
