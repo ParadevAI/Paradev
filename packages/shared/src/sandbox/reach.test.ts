@@ -69,7 +69,7 @@ describe("callWithWake", () => {
 		expect(requests).toEqual([]);
 	});
 
-	test("tries a fresh address, then wakes, only while nothing answers", async () => {
+	test("wakes when the cached grant gets no answer", async () => {
 		const { access, call, requests, calls } = setup("woken");
 		const result = await callWithWake({
 			access,
@@ -77,25 +77,23 @@ describe("callWithWake", () => {
 			call,
 			cached: grant("cached"),
 			isUnanswered,
-		});
-		expect(result).toBe("woken");
-		expect(calls).toEqual(["cached", "addressed", "woken"]);
-		expect(requests).toEqual(["address", "wake"]);
-	});
-
-	test("wakes at once when the cached grant finds the box stopped", async () => {
-		const { access, call, requests, calls } = setup("woken");
-		const result = await callWithWake({
-			access,
-			workspaceId: "ws",
-			call,
-			cached: grant("cached"),
-			isUnanswered,
-			isStopped: isUnanswered,
 		});
 		expect(result).toBe("woken");
 		expect(calls).toEqual(["cached", "woken"]);
 		expect(requests).toEqual(["wake"]);
+	});
+
+	test("without a cached grant, tries an address, then wakes", async () => {
+		const { access, call, requests, calls } = setup("woken");
+		const result = await callWithWake({
+			access,
+			workspaceId: "ws",
+			call,
+			isUnanswered,
+		});
+		expect(result).toBe("woken");
+		expect(calls).toEqual(["addressed", "woken"]);
+		expect(requests).toEqual(["address", "wake"]);
 	});
 
 	test("never repeats a call the box answered", async () => {
