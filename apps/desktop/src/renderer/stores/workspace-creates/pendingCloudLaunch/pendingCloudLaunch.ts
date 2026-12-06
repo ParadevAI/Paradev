@@ -16,7 +16,6 @@ import {
 	agentPaneClaims,
 	isAgentPane,
 	isClaimed,
-	paneClaimKeys,
 } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/utils/agentPaneClaims";
 import type { AppCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider/collections";
 import { writeWorkspacePaneLayout } from "../writeWorkspacePaneLayout";
@@ -86,6 +85,7 @@ function cloudLaunchPane(
 			data: {
 				terminalId,
 				sessionId,
+				launchSessionId: sessionId,
 				agent: { id: agent },
 				...launchPrompt,
 				...(modelId ? { chatModelId: modelId } : {}),
@@ -141,34 +141,28 @@ export function seedPendingCloudLaunch({
 	});
 }
 
-/** Swaps the pane opened for `launch` for the one the surface the server chose opens. */
-export function resurfaceCloudLaunch({
-	collections,
-	workspaceId,
-	launch,
-	...context
-}: PendingCloudLaunchContext & {
-	collections: AppCollections;
-	workspaceId: string;
-	launch: CloudLaunch;
-}): void {
-	const pane = cloudLaunchPane(launch, context);
-	if (!pane || !collections.workspaceLocalState.has(workspaceId)) return;
-	collections.workspaceLocalState.update(workspaceId, (draft) => {
-		for (const tab of (draft.paneLayout as WorkspaceState<PaneViewerData>)
-			.tabs) {
-			for (const [id, current] of Object.entries(tab.panes)) {
-				if (paneClaimKeys(current).terminalId === launch.terminalId)
-					tab.panes[id] = { ...pane, id };
-			}
-		}
-	});
+export function isCloudLaunchHeld(data: ChatPaneData): boolean {
+	return !!data.launchSessionId && data.launchSessionId === data.sessionId;
 }
 
-export function attachCloudTerminal(
+export function holdsCloudLaunch(
+	layout: WorkspaceState<PaneViewerData> | undefined,
+): boolean {
+	return !!layout?.tabs.some((tab) =>
+		Object.values(tab.panes).some(
+			(pane) =>
+				pane.kind === PENDING_CLOUD_LAUNCH_PANE_KIND ||
+				(pane.kind === "chat-v3" &&
+					isCloudLaunchHeld(pane.data as ChatPaneData)),
+		),
+	);
+}
+
+export function attachCloudLaunch(
 	state: WorkspaceState<PaneViewerData>,
 	paneId: string,
 	terminalId: string,
+	chat?: { sessionId: string; agentId: string },
 ): WorkspaceState<PaneViewerData> {
 	return {
 		...state,
@@ -180,11 +174,21 @@ export function attachCloudTerminal(
 				...tab,
 				panes: {
 					...tab.panes,
-					[paneId]: {
-						...rest,
-						kind: "terminal",
-						data: { terminalId } satisfies TerminalPaneData,
-					},
+					[paneId]: chat
+						? {
+								...rest,
+								kind: "chat-v3",
+								data: {
+									terminalId,
+									sessionId: chat.sessionId,
+									agent: { id: chat.agentId },
+								} satisfies ChatPaneData,
+							}
+						: {
+								...rest,
+								kind: "terminal",
+								data: { terminalId } satisfies TerminalPaneData,
+							},
 				},
 			};
 		}),

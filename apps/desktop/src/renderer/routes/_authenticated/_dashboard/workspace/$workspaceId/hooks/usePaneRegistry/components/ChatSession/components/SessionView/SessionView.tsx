@@ -154,7 +154,6 @@ export function SessionView({
 		onQueue: (content: UserContent[]) => void;
 		/** Already sent, so shown only until the transcript has a user message. */
 		launched?: UserContent[];
-		status?: ReactNode;
 	};
 	isActive?: boolean;
 	/** The chat as the database holds it, shown until the host sends the live one. */
@@ -837,7 +836,6 @@ export function SessionView({
 												onQuote={quoteInComposer}
 												onRetryPrompt={session.retryPrompt}
 												outbox={transcriptOutbox}
-												footer={held?.status}
 												ref={transcriptRef}
 												revealMessageId={revealMessageId}
 												sessionId={client.sessionId}

@@ -4,10 +4,10 @@ export function isWorktreeMissing(
 		isFetchedAfterMount: boolean;
 		data?: { worktreeExists: boolean };
 	},
-	provisioning: boolean,
+	starting: boolean,
 ): boolean {
 	return (
-		!provisioning &&
+		!starting &&
 		query.isFetchedAfterMount &&
 		query.data?.worktreeExists === false
 	);

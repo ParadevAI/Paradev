@@ -4,78 +4,74 @@ import { useCloudLaunchHold } from "./useCloudLaunchHold";
 
 afterEach(cleanup);
 
+const notYetMade = { session: null, cursor: null, live: false };
 const base = {
 	launching: true,
-	stored: null,
+	stored: notYetMade,
 	sessionId: "asked-for",
 	binding: undefined,
-	recheck: () => {},
-	onSessionCreated: () => {},
+	onLaunchMoved: () => {},
 };
+const tick = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 
-test("gives up once the box answered without the chat, so the pane never holds forever", async () => {
+test("holds while the box has no such chat yet, and gives up after the timeout until the chat appears", async () => {
 	const { result, rerender } = renderHook(
-		(stored: object | null | undefined) =>
+		(stored: object | undefined) =>
 			useCloudLaunchHold({ ...base, stored, timeoutMs: 0 }),
-		{ initialProps: undefined as object | null | undefined },
+		{ initialProps: undefined as object | undefined },
 	);
-	await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
-	expect(result.current.expired).toBe(false);
-	rerender(null);
-	await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
-	expect(result.current.expired).toBe(true);
-	rerender({ live: true });
-	expect(result.current.expired).toBe(false);
+	await tick();
+	expect(result.current).toEqual({ awaiting: false, expired: false });
+	rerender(notYetMade);
+	await tick();
+	expect(result.current).toEqual({ awaiting: true, expired: true });
+	rerender({ session: { id: "asked-for" }, live: true });
+	expect(result.current).toEqual({ awaiting: false, expired: false });
+});
+
+test("a pane that is not holding a launch never awaits, so it recovers as any chat does", () => {
+	const { result } = renderHook(() =>
+		useCloudLaunchHold({ ...base, launching: false }),
+	);
+	expect(result.current.awaiting).toBe(false);
 });
 
 test("follows the chat the box made under another id, so the pane does not wait for one that never comes", () => {
-	const onSessionCreated = mock((_id: string) => {});
+	const onLaunchMoved = mock((_id: string) => {});
 	renderHook(() =>
 		useCloudLaunchHold({
 			...base,
 			binding: { chatSessionId: "box-minted" },
-			onSessionCreated,
+			onLaunchMoved,
 		}),
 	);
-	expect(onSessionCreated).toHaveBeenCalledWith("box-minted");
-});
-
-test("asks again when the binding already names the pane's chat, so a missed event does not hold it", () => {
-	const recheck = mock(() => {});
-	renderHook(() =>
-		useCloudLaunchHold({
-			...base,
-			binding: { chatSessionId: "asked-for" },
-			recheck,
-		}),
-	);
-	expect(recheck).toHaveBeenCalledTimes(1);
+	expect(onLaunchMoved).toHaveBeenCalledWith("box-minted");
 });
 
 test("becomes the terminal the box fell back to, instead of a chat that never starts", () => {
 	const onLaunchedInTerminal = mock(() => {});
-	const onSessionCreated = mock((_id: string) => {});
+	const onLaunchMoved = mock((_id: string) => {});
 	renderHook(() =>
 		useCloudLaunchHold({
 			...base,
 			binding: { chatSessionId: null },
 			onLaunchedInTerminal,
-			onSessionCreated,
+			onLaunchMoved,
 		}),
 	);
 	expect(onLaunchedInTerminal).toHaveBeenCalledTimes(1);
-	expect(onSessionCreated).not.toHaveBeenCalled();
+	expect(onLaunchMoved).not.toHaveBeenCalled();
 });
 
 test("leaves a pane alone once its chat is on the box", () => {
-	const onSessionCreated = mock((_id: string) => {});
+	const onLaunchMoved = mock((_id: string) => {});
 	renderHook(() =>
 		useCloudLaunchHold({
 			...base,
-			stored: { live: true },
+			stored: { session: { id: "asked-for" } },
 			binding: { chatSessionId: "other" },
-			onSessionCreated,
+			onLaunchMoved,
 		}),
 	);
-	expect(onSessionCreated).not.toHaveBeenCalled();
+	expect(onLaunchMoved).not.toHaveBeenCalled();
 });

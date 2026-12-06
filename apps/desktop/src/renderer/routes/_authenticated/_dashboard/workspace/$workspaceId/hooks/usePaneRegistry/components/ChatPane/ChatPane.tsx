@@ -9,7 +9,10 @@ import type {
 	PaneViewerData,
 } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import { openFilePathsIn } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/utils/openFilePathsIn";
-import { attachCloudTerminal } from "renderer/stores/workspace-creates/pendingCloudLaunch";
+import {
+	attachCloudLaunch,
+	isCloudLaunchHeld,
+} from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import { useLinkClickHint } from "../../hooks/useLinkClickHint";
 import { openChatHistory } from "../../utils/chatHistoryOpen";
 import { forkedChatPaneData } from "../../utils/forkedChatPaneData";
@@ -103,7 +106,11 @@ export function ChatPane({
 	};
 
 	const clearLaunchPrompt = useCallback(() => {
-		const { launchPrompt: _delivered, ...rest } = latest.current;
+		const {
+			launchPrompt: _delivered,
+			launchSessionId: _launched,
+			...rest
+		} = latest.current;
 		latest.current = rest;
 		ctx.actions.updateData(rest);
 	}, [ctx.actions]);
@@ -148,11 +155,19 @@ export function ChatPane({
 				isActive={ctx.isActive}
 				onPendingPromptsSent={clearPendingPrompts}
 				onLaunchPromptDelivered={clearLaunchPrompt}
+				onLaunchMoved={(sessionId) => {
+					latest.current = {
+						...latest.current,
+						sessionId,
+						launchSessionId: sessionId,
+					};
+					ctx.actions.updateData(latest.current);
+				}}
 				onLaunchedInTerminal={() =>
 					store
 						.getState()
 						.replaceState((state) =>
-							attachCloudTerminal(state, paneId, data.terminalId),
+							attachCloudLaunch(state, paneId, data.terminalId),
 						)
 				}
 				onQueuePrompt={(content) => {
@@ -167,6 +182,7 @@ export function ChatPane({
 					ctx.actions.updateData(latest.current);
 				}}
 				pendingPrompts={pendingPrompts}
+				launching={isCloudLaunchHeld(data)}
 				launchPrompt={data.launchPrompt}
 				modelId={data.chatModelId}
 				effortId={data.chatEffortId}
@@ -243,13 +259,19 @@ export function ChatPane({
 					latest.current = { ...latest.current, chatModeId };
 					ctx.actions.updateData(latest.current);
 				}}
-				onSessionCreated={(sessionId, pendingPrompt) =>
-					ctx.actions.updateData({
-						...latest.current,
+				onSessionCreated={(sessionId, pendingPrompt) => {
+					const {
+						launchPrompt: _launch,
+						launchSessionId: _launched,
+						...rest
+					} = latest.current;
+					latest.current = {
+						...rest,
 						sessionId,
 						...(pendingPrompt ? { pendingPrompt } : {}),
-					})
-				}
+					};
+					ctx.actions.updateData(latest.current);
+				}}
 				onOpenDiff={openDiff}
 				onOpenFile={onOpenFile}
 				onOpenPage={openPage}

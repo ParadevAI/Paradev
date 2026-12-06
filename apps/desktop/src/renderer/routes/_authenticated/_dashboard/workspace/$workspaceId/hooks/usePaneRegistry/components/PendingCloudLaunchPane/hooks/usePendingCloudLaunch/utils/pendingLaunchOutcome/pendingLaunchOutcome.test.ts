@@ -28,6 +28,16 @@ describe("pendingLaunchOutcome", () => {
 		).toEqual({ kind: "terminal" });
 	});
 
+	it("becomes the chat the launch turned into, at once", () => {
+		expect(
+			pendingLaunchOutcome({
+				...base,
+				terminalListed: true,
+				terminalBinding: { chatSessionId: "box-chat" },
+			}),
+		).toEqual({ kind: "chat", sessionId: "box-chat" });
+	});
+
 	it("waits until the deadline, then drops its pane", () => {
 		expect(pendingLaunchOutcome(base)).toEqual({ kind: "wait", untilMs: 100 });
 		expect(pendingLaunchOutcome({ ...base, nowMs: 100 })).toEqual({

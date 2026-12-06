@@ -1,11 +1,13 @@
 export type PendingLaunchOutcome =
 	| { kind: "terminal" }
+	| { kind: "chat"; sessionId: string }
 	| { kind: "drop" }
 	| { kind: "wait"; untilMs: number };
 
 /**
  * What a pending cloud terminal launch pane becomes: the terminal its launch
- * started under the promised id, or nothing once it can no longer arrive.
+ * started under the promised id, the chat it became, or nothing once it can
+ * no longer arrive.
  */
 export function pendingLaunchOutcome({
 	terminalId,
@@ -29,8 +31,9 @@ export function pendingLaunchOutcome({
 	noAnswerTimeoutMs: number;
 }): PendingLaunchOutcome {
 	if (!terminalId) return { kind: "drop" };
-	if (terminalListed || (terminalBinding && !terminalBinding.chatSessionId))
-		return { kind: "terminal" };
+	if (terminalBinding?.chatSessionId)
+		return { kind: "chat", sessionId: terminalBinding.chatSessionId };
+	if (terminalListed || terminalBinding) return { kind: "terminal" };
 	const untilMs =
 		answeredAtMs === null
 			? sinceMs + noAnswerTimeoutMs

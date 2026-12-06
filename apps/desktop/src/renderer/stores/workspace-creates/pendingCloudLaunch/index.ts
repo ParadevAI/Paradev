@@ -1,9 +1,10 @@
 export {
-	attachCloudTerminal,
+	attachCloudLaunch,
 	type CloudLaunch,
 	cloudLaunchAgentLabel,
+	holdsCloudLaunch,
+	isCloudLaunchHeld,
 	type PendingCloudLaunchContext,
-	resurfaceCloudLaunch,
 	seedPendingCloudLaunch,
 	withPendingCloudLaunch,
 } from "./pendingCloudLaunch";

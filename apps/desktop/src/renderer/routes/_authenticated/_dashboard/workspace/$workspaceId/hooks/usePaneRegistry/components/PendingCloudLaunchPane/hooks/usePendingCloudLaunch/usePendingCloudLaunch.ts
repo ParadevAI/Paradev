@@ -4,15 +4,13 @@ import { useEffect, useState } from "react";
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceTerminalSessions } from "renderer/hooks/host-service/useWorkspaceTerminalSessions";
 import { provisioningSince } from "renderer/routes/_authenticated/_dashboard/utils/provisioningSince";
-import { attachCloudTerminal } from "renderer/stores/workspace-creates/pendingCloudLaunch";
+import { attachCloudLaunch } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import type {
 	PaneViewerData,
 	PendingCloudLaunchPaneData,
 } from "../../../../../../types";
-import {
-	PENDING_CLOUD_LAUNCH_NO_ANSWER_TIMEOUT_MS,
-	PENDING_CLOUD_LAUNCH_TIMEOUT_MS,
-} from "./constants";
+import { PENDING_CLOUD_LAUNCH_TIMEOUT_MS } from "../../../../constants";
+import { PENDING_CLOUD_LAUNCH_NO_ANSWER_TIMEOUT_MS } from "./constants";
 import { pendingLaunchOutcome } from "./utils/pendingLaunchOutcome";
 
 export function usePendingCloudLaunch({
@@ -26,7 +24,7 @@ export function usePendingCloudLaunch({
 	timeoutMs?: number;
 	noAnswerTimeoutMs?: number;
 }): void {
-	const { terminalId } = ctx.pane.data as PendingCloudLaunchPaneData;
+	const { terminalId, agentId } = ctx.pane.data as PendingCloudLaunchPaneData;
 	const { hostUrl } = useWorkspaceClient();
 	const [sinceMs] = useState(() => provisioningSince(workspaceId));
 	const [nowMs, setNowMs] = useState(sinceMs);
@@ -69,6 +67,7 @@ export function usePendingCloudLaunch({
 	const store = ctx.store;
 	const { kind } = outcome;
 	const untilMs = outcome.kind === "wait" ? outcome.untilMs : null;
+	const chatSessionId = outcome.kind === "chat" ? outcome.sessionId : null;
 	useEffect(() => {
 		switch (kind) {
 			case "wait": {
@@ -80,11 +79,17 @@ export function usePendingCloudLaunch({
 				return () => clearTimeout(timer);
 			}
 			case "terminal":
+			case "chat":
 				if (!terminalId) return;
 				store
 					.getState()
 					.replaceState((state) =>
-						attachCloudTerminal(state, paneId, terminalId),
+						attachCloudLaunch(
+							state,
+							paneId,
+							terminalId,
+							chatSessionId ? { sessionId: chatSessionId, agentId } : undefined,
+						),
 					);
 				return;
 			case "drop":
@@ -93,5 +98,5 @@ export function usePendingCloudLaunch({
 			default:
 				return kind satisfies never;
 		}
-	}, [kind, untilMs, store, paneId, tabId, terminalId]);
+	}, [kind, untilMs, chatSessionId, store, paneId, tabId, terminalId, agentId]);
 }

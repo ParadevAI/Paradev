@@ -75,6 +75,7 @@ import { useDefaultBrowserUrl } from "./hooks/useDefaultBrowserUrl";
 import { useDefaultContextMenuActions } from "./hooks/useDefaultContextMenuActions";
 import { useDefaultPaneActions } from "./hooks/useDefaultPaneActions";
 import { useDiffPaneTarget } from "./hooks/useDiffPaneTarget";
+import { useHoldsCloudLaunch } from "./hooks/useHoldsCloudLaunch";
 import { useHostPendingCloudLaunch } from "./hooks/useHostPendingCloudLaunch";
 import { useOpenNewTabWhenRightPaneOpensEmpty } from "./hooks/useOpenNewTabWhenRightPaneOpensEmpty";
 import { usePaneAreaMoveActions } from "./hooks/usePaneAreaMoveActions";
@@ -169,19 +170,21 @@ export const Route = createFileRoute(
 
 function WorkspacePage() {
 	const { workspace } = useWorkspace();
+	const launching = useHoldsCloudLaunch(workspace.id);
 	const provisioning = useSandboxAccess().targets.some(
 		(target) => target.workspaceId === workspace.id && target.provisioning,
 	);
+	const starting = provisioning || launching;
 	const workspaceStatusQuery = workspaceTrpc.workspace.get.useQuery(
 		{ id: workspace.id },
 		{
-			enabled: !provisioning,
+			enabled: !starting,
 			staleTime: 0,
 			refetchOnWindowFocus: true,
 		},
 	);
 
-	if (isWorktreeMissing(workspaceStatusQuery, provisioning)) {
+	if (isWorktreeMissing(workspaceStatusQuery, starting)) {
 		return (
 			<StateScreenShell>
 				<WorkspaceMissingWorktreeState

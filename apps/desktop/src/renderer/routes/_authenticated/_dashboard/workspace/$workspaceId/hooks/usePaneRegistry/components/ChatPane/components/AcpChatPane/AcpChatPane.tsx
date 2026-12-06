@@ -91,6 +91,7 @@ export function AcpChatPane({
 	onSessionInfo,
 	onPendingPromptsSent,
 	onLaunchPromptDelivered,
+	onLaunchMoved,
 	onLaunchedInTerminal,
 	onQueuePrompt,
 	onOpenDiff,
@@ -108,6 +109,7 @@ export function AcpChatPane({
 	onOpenForkedChat,
 	onRewound,
 	pendingPrompts,
+	launching = false,
 	launchPrompt,
 	sessionId,
 	terminalId,
@@ -127,10 +129,13 @@ export function AcpChatPane({
 	isActive: boolean;
 	sessionId: string | null;
 	pendingPrompts: UserContent[][];
+	/** A cloud create launched this pane's chat, which the box may not have made yet. */
+	launching?: boolean;
 	/** A cloud launch's first prompt, which the agent got before this pane. */
 	launchPrompt?: string;
 	onPendingPromptsSent: () => void;
 	onLaunchPromptDelivered?: () => void;
+	onLaunchMoved?: (sessionId: string) => void;
 	onLaunchedInTerminal?: () => void;
 	onQueuePrompt: (content: UserContent[]) => void;
 	onRestoreQueuedPrompts: (prompts: UserContent[][]) => void;
@@ -509,14 +514,12 @@ export function AcpChatPane({
 	const binding = bindings.get(terminalId);
 	const sessionAccount =
 		binding?.chatSessionId === sessionId ? binding.account : undefined;
-	const launching = launchPrompt !== undefined;
 	const launch = useCloudLaunchHold({
 		launching,
 		stored,
 		sessionId,
 		binding,
-		recheck: checkSession,
-		onSessionCreated,
+		onLaunchMoved,
 		onLaunchedInTerminal,
 	});
 	const continuedInTerminal =
@@ -543,7 +546,8 @@ export function AcpChatPane({
 			harness &&
 			!continuedInTerminal &&
 			!closedElsewhere &&
-			!waitingForMove,
+			!waitingForMove &&
+			!launch.awaiting,
 	);
 	const recoveries = useRef(0);
 	if (stored?.live && !sessionDead) recoveries.current = 0;
@@ -802,15 +806,21 @@ export function AcpChatPane({
 	}
 
 	if (launch.expired && harness) {
+		return <AcpRecovery onStartNew={startFresh} reason="no-transcript" />;
+	}
+
+	if (launching && !stored?.session) {
 		return (
-			<AcpRecovery
-				onStartNew={() => {
-					if (launchPrompt)
-						onQueuePrompt([{ type: "text", text: launchPrompt }]);
-					onLaunchPromptDelivered?.();
-					startFresh();
-				}}
-				reason="no-transcript"
+			<DraftChat
+				draftKey={draftKey}
+				getOpenFilePaths={getOpenFilePaths}
+				isActive={isActive}
+				launched={launched}
+				onOpenHistory={onOpenHistory}
+				onQueue={onQueuePrompt}
+				queued={pendingPrompts}
+				status={<CloudLaunchStatus workspaceId={workspaceId} />}
+				workspaceId={workspaceId}
 			/>
 		);
 	}
@@ -888,9 +898,6 @@ export function AcpChatPane({
 							queued: pendingPrompts,
 							onQueue: onQueuePrompt,
 							...(launched ? { launched } : {}),
-							...(launching
-								? { status: <CloudLaunchStatus workspaceId={workspaceId} /> }
-								: {}),
 						},
 					}
 				: {})}
@@ -898,7 +905,7 @@ export function AcpChatPane({
 			storedSnapshot={storedSnapshot}
 			onPendingPromptsSent={onPendingPromptsSent}
 			onLaunchPromptDelivered={
-				launchPrompt ? onLaunchPromptDelivered : undefined
+				launching || launchPrompt ? onLaunchPromptDelivered : undefined
 			}
 			agentLabel={agentLabel}
 			agentSwitch={agentSwitch}

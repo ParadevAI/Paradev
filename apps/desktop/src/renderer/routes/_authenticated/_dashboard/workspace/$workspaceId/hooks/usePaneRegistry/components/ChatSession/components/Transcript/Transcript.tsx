@@ -22,7 +22,6 @@ import {
 	type CSSProperties,
 	type KeyboardEvent,
 	type PointerEvent,
-	type ReactNode,
 	type Ref,
 	useCallback,
 	useDeferredValue,
@@ -85,7 +84,6 @@ export type TranscriptProps = {
 	snapshot: SessionSnapshot;
 	approvals: ApprovalRequest[];
 	outbox: OutboxEntry[];
-	footer?: ReactNode;
 	hasOlder: boolean;
 	onLoadOlder: () => Promise<boolean>;
 	onRequestItemBodies: (itemIds: readonly string[]) => void;
@@ -139,7 +137,6 @@ export function Transcript({
 	approvals,
 	canForkToWorktree,
 	groups,
-	footer,
 	hasOlder,
 	isActive = false,
 	onCloseFind,
@@ -477,7 +474,6 @@ export function Transcript({
 						)}
 					>
 						{contentChildren}
-						{footer && <div className="px-4 pb-1">{footer}</div>}
 					</MessageScroller.Content>
 				</MessageScroller.Viewport>
 				<div className="pointer-events-none absolute inset-x-0 bottom-9 flex justify-center">

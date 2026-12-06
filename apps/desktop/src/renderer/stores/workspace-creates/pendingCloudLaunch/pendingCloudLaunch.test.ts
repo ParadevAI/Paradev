@@ -11,9 +11,9 @@ import {
 } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import type { AppCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider/collections";
 import {
-	attachCloudTerminal,
+	attachCloudLaunch,
 	type CloudLaunch,
-	resurfaceCloudLaunch,
+	isCloudLaunchHeld,
 	seedPendingCloudLaunch,
 	withPendingCloudLaunch,
 } from "./pendingCloudLaunch";
@@ -79,6 +79,7 @@ test("a chat create opens the real chat pane on its own session id, once", () =>
 	expect(pane?.data).toEqual({
 		terminalId: "promised-terminal",
 		sessionId: "promised-session",
+		launchSessionId: "promised-session",
 		agent: { id: "claude" },
 		launchPrompt: "fix the login bug",
 		chatModelId: "chosen-model",
@@ -161,32 +162,15 @@ test("a pane in either pane area claiming the launch's terminal or session leave
 	}
 });
 
-test("when the server picks the other surface, the launch's pane changes kind in place", () => {
-	const state = collections();
-	seedPendingCloudLaunch({
-		collections: state.collections,
-		workspaceId: "resurfaced",
-		launch: chat,
-		prompt: "fix the login bug",
-	});
-	const before = state.rows.get("resurfaced")?.paneLayout;
-	const seeded = onlyPane(before);
-	for (const launch of [terminal, chat]) {
-		resurfaceCloudLaunch({
-			collections: state.collections,
-			workspaceId: "resurfaced",
-			launch,
-			prompt: "fix the login bug",
-		});
-		const after = state.rows.get("resurfaced")?.paneLayout;
-		const pane = onlyPane(after);
-		expect(after?.tabs[0]?.id).toBe(before?.tabs[0]?.id ?? "");
-		expect(pane?.id).toBe(seeded?.id ?? "");
-		expect(pane?.kind).toBe(
-			launch.surface === "chat" ? "chat-v3" : PENDING_CLOUD_LAUNCH_PANE_KIND,
-		);
-		expect(pane?.data).toMatchObject({ launchPrompt: "fix the login bug" });
-	}
+test("a pane holds only while it shows the chat its create launched, so a pane that starts another chat never holds", () => {
+	const data = { terminalId: "t", launchSessionId: "launched" };
+	expect(isCloudLaunchHeld({ ...data, sessionId: "launched" })).toBe(true);
+	expect(isCloudLaunchHeld({ ...data, sessionId: "started-by-pane" })).toBe(
+		false,
+	);
+	expect(
+		isCloudLaunchHeld({ terminalId: "t", sessionId: "s", launchPrompt: "old" }),
+	).toBe(false);
 });
 
 test("a launch that fell back to a terminal turns its pane, waiting or chat, into that terminal", () => {
@@ -195,12 +179,31 @@ test("a launch that fell back to a terminal turns its pane, waiting or chat, int
 		const seeded = onlyPane(layout);
 		if (!layout || !seeded) throw new Error("missing launch pane");
 		const pane = onlyPane(
-			attachCloudTerminal(layout, seeded.id, "promised-terminal"),
+			attachCloudLaunch(layout, seeded.id, "promised-terminal"),
 		);
 		expect(pane?.kind).toBe("terminal");
 		expect(pane?.titleOverride).toBeUndefined();
 		expect(pane?.data).toEqual({ terminalId: "promised-terminal" });
 	}
+});
+
+test("a waiting pane whose launch became a chat turns into that chat, with no waiting title", () => {
+	const layout = withPendingCloudLaunch(layoutWith([]), terminal);
+	const seeded = onlyPane(layout);
+	if (!layout || !seeded) throw new Error("missing launch pane");
+	const pane = onlyPane(
+		attachCloudLaunch(layout, seeded.id, "promised-terminal", {
+			sessionId: "box-chat",
+			agentId: "claude",
+		}),
+	);
+	expect(pane?.kind).toBe("chat-v3");
+	expect(pane?.titleOverride).toBeUndefined();
+	expect(pane?.data).toEqual({
+		terminalId: "promised-terminal",
+		sessionId: "box-chat",
+		agent: { id: "claude" },
+	});
 });
 
 const RENDERER_ROOT = `${import.meta.dir}/../../..`;

@@ -117,6 +117,8 @@ export interface ChatPaneData {
 	}>;
 	queuedPrompts?: UserContent[][];
 	launchPrompt?: string;
+	/** The chat a cloud create launched; the pane holds while it is `sessionId`. */
+	launchSessionId?: string;
 	chatModelId?: string;
 	chatEffortId?: string;
 	chatModeId?: string;

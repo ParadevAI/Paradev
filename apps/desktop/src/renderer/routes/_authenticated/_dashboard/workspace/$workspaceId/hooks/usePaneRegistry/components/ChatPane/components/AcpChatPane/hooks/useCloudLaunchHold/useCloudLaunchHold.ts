@@ -1,46 +1,46 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { PENDING_CLOUD_LAUNCH_TIMEOUT_MS } from "../../../../../PendingCloudLaunchPane/hooks/usePendingCloudLaunch/constants";
+import { PENDING_CLOUD_LAUNCH_TIMEOUT_MS } from "../../../../../../constants";
 
 export function useCloudLaunchHold({
 	launching,
 	stored,
 	sessionId,
 	binding,
-	recheck,
-	onSessionCreated,
+	onLaunchMoved,
 	onLaunchedInTerminal,
 	timeoutMs = PENDING_CLOUD_LAUNCH_TIMEOUT_MS,
 }: {
 	launching: boolean;
-	/** Undefined while the box has not answered, null when it has no such chat. */
-	stored: object | null | undefined;
+	/** Undefined until the box answers; `session: null` until it makes the chat. */
+	stored: { session?: unknown } | null | undefined;
 	sessionId: string | null;
-	/** The agent binding on the launch's terminal id. */
 	binding: { chatSessionId?: string | null } | undefined;
-	recheck: () => void;
-	onSessionCreated: (sessionId: string) => void;
+	onLaunchMoved?: (sessionId: string) => void;
 	onLaunchedInTerminal?: () => void;
 	timeoutMs?: number;
-}): { expired: boolean } {
-	const waiting = launching && stored === null;
+}): { awaiting: boolean; expired: boolean } {
+	const awaiting = launching && stored !== undefined && !stored?.session;
 	const [expired, setExpired] = useState(false);
 	useEffect(() => {
-		if (!waiting) return;
+		if (!awaiting) return;
 		const timer = setTimeout(() => setExpired(true), timeoutMs);
-		return () => clearTimeout(timer);
-	}, [waiting, timeoutMs]);
+		return () => {
+			clearTimeout(timer);
+			setExpired(false);
+		};
+	}, [awaiting, timeoutMs]);
 
-	const bound = waiting ? binding : undefined;
+	const bound = awaiting ? binding : undefined;
 	const boundSessionId = bound?.chatSessionId;
 	const inTerminal = bound !== undefined && !boundSessionId;
-	const follow = useEffectEvent((boundId: string | null | undefined) => {
+	const follow = useEffectEvent(() => {
 		if (inTerminal) onLaunchedInTerminal?.();
-		else if (boundId === sessionId) recheck();
-		else if (boundId) onSessionCreated(boundId);
+		else if (boundSessionId && boundSessionId !== sessionId)
+			onLaunchMoved?.(boundSessionId);
 	});
 	useEffect(() => {
-		if (inTerminal || boundSessionId) follow(boundSessionId);
+		if (inTerminal || boundSessionId) follow();
 	}, [inTerminal, boundSessionId]);
 
-	return { expired: waiting && expired };
+	return { awaiting, expired: awaiting && expired };
 }

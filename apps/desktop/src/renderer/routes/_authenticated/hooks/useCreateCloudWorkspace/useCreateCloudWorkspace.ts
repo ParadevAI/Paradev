@@ -14,7 +14,6 @@ import { cloudHostUrl } from "renderer/routes/_authenticated/utils/sandboxAccess
 import {
 	type CloudLaunch,
 	type PendingCloudLaunchContext,
-	resurfaceCloudLaunch,
 	seedPendingCloudLaunch,
 } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 
@@ -97,17 +96,7 @@ export function useCreateCloudWorkspace() {
 				holdForHostServiceSecret(cloudHostUrl(gate.origin, id), created);
 			onStarted?.(id);
 			try {
-				const result = await created;
-				const surface = result.initialLaunch?.surface;
-				if (launch && surface && surface !== launch.surface) {
-					resurfaceCloudLaunch({
-						collections,
-						workspaceId: id,
-						launch: { ...launch, surface },
-						...launchContext,
-					});
-				}
-				return result;
+				return await created;
 			} catch (error) {
 				const row = utils.cloudWorkspace.list
 					.getData(listInput)

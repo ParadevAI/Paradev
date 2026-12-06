@@ -11,8 +11,9 @@ import { fetchPendingCloudLaunch } from "./utils/fetchPendingCloudLaunch";
 import { seedHostPendingLaunch } from "./utils/seedHostPendingLaunch";
 
 /**
- * Opens the waiting pane for a launch this desktop did not create (CLI,
- * automation, agent task): the box reports it until the agent starts.
+ * Opens the waiting terminal pane for a launch this desktop did not create
+ * (CLI, automation, agent task): the box reports it until the agent starts.
+ * A chat launch opens no pane here: the reconciler opens it once the box lists it.
  */
 export function useHostPendingCloudLaunch({
 	workspaceId,
