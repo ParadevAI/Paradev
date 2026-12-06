@@ -128,11 +128,7 @@ const PUBLISH_BUDGET_MS = 30_000;
  * of them being the 48.7s scan. The fence makes `received_at` the only usable
  * predicate, so the cost is the band and nothing else, permanently.
  */
-export async function POST(request: Request): Promise<Response> {
-	const body = await request.text();
-	const rejected = await verifyQstashRequest(request, body, SWEEP_PATH);
-	if (rejected) return rejected;
-
+export async function sweepAbandonedLinearDeliveries(): Promise<Response> {
 	// One sweep at a time. Two runs overlapping would re-queue the same
 	// deliveries twice, and a run is held open across its QStash publishes, so
 	// the lock also bounds this route to a single connection.
@@ -280,4 +276,13 @@ export async function POST(request: Request): Promise<Response> {
 		console.log("[linear/sweep-abandoned]", attempt.result);
 	}
 	return Response.json(attempt.result);
+}
+
+export async function POST(request: Request): Promise<Response> {
+	const rejected = await verifyQstashRequest(
+		request,
+		await request.text(),
+		SWEEP_PATH,
+	);
+	return rejected ?? sweepAbandonedLinearDeliveries();
 }

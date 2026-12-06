@@ -9,21 +9,13 @@ export const maxDuration = 60;
 /**
  * Keeps every Teams connection's Graph subscriptions alive.
  *
- * Run by a QStash schedule (hourly is plenty: subscriptions last two days and
+ * Run by an hourly schedule (hourly is plenty: subscriptions last two days and
  * renew with twelve hours left). Walks every active connection and lets
  * `ensureTeamsSubscriptions` decide what each needs — nothing, a renewal, or a
  * recreate for one that lapsed while the API was down. A connection whose
  * token can no longer be acquired is marked disconnected on the way.
  */
-export async function POST(request: Request): Promise<Response> {
-	const body = await request.text();
-	const rejected = await verifyQstashRequest(
-		request,
-		body,
-		"/api/integrations/microsoft-teams/jobs/renew-subscriptions",
-	);
-	if (rejected) return rejected;
-
+export async function renewTeamsSubscriptions(): Promise<Response> {
 	const rows = await connectorConnections("microsoft_teams");
 
 	const results = await Promise.allSettled(
@@ -51,4 +43,13 @@ export async function POST(request: Request): Promise<Response> {
 		connections: rows.length,
 		failed: failures.length,
 	});
+}
+
+export async function POST(request: Request): Promise<Response> {
+	const rejected = await verifyQstashRequest(
+		request,
+		await request.text(),
+		"/api/integrations/microsoft-teams/jobs/renew-subscriptions",
+	);
+	return rejected ?? renewTeamsSubscriptions();
 }

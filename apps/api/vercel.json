@@ -54,6 +54,22 @@
 		"ingest-maintain-partitions": {
 			"schedule": "0 2 * * *",
 			"function": "api/jobs/scheduled"
+		},
+		"integrations-suspend": {
+			"schedule": "0 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"linear-refresh-tokens": {
+			"schedule": "0 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"linear-sweep-abandoned": {
+			"schedule": "*/5 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"teams-renew-subscriptions": {
+			"schedule": "0 * * * *",
+			"function": "api/jobs/scheduled"
 		}
 	}
 }
