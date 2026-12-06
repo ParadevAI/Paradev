@@ -4,9 +4,13 @@ import {
 	ACTIVE_CPU_MINUTES_FEATURE_ID,
 	BOX_GB_MINUTES_FEATURE_ID,
 	GB_HOUR_PURCHASE,
+	type GbHourPack,
 	gbHourPack,
 	gbHourPurchase,
+	gbHourPurchaseForUsd,
 	memberCapOf,
+	TOPUP_THRESHOLD_GB_HOURS,
+	topupThresholdGbHoursForUsd,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import type { BetterAuthPlugin } from "better-auth";
@@ -174,6 +178,15 @@ async function currentPack(organizationId: string) {
 	return { planId, pack };
 }
 
+function requirePurchase(purchase: GbHourPack | null): GbHourPack {
+	if (!purchase) {
+		throw new APIError("BAD_REQUEST", {
+			message: "Choose an amount within the purchase range.",
+		});
+	}
+	return purchase;
+}
+
 export async function yearlyRenewalStart(
 	organizationId: string,
 	planId: string,
@@ -330,20 +343,35 @@ export const autumnBillingRoutes = {
 						.number()
 						.int()
 						.min(GB_HOUR_PURCHASE.min)
-						.max(GB_HOUR_PURCHASE.max),
+						.max(GB_HOUR_PURCHASE.max)
+						.optional(),
+					usd: z
+						.number()
+						.positive()
+						.optional()
+						.describe(
+							"Dollars to spend instead of `gbHours`: whole pack units, never more than this.",
+						),
 				}),
 				use: [sessionMiddleware],
 			},
 			async (ctx) => {
 				const caller = await billingCaller(ctx, "buyGbHours");
 				const { planId, pack } = await currentPack(caller.organizationId);
+				const purchase = requirePurchase(
+					ctx.body.usd !== undefined
+						? gbHourPurchaseForUsd(pack, ctx.body.usd)
+						: ctx.body.gbHours !== undefined
+							? gbHourPurchase(pack, ctx.body.gbHours)
+							: null,
+				);
 				const result = await autumnClient.billing.update({
 					customerId: caller.organizationId,
 					planId,
 					featureQuantities: [
 						{
 							featureId: BOX_GB_MINUTES_FEATURE_ID,
-							quantity: gbHourPurchase(pack, ctx.body.gbHours).gbMinutes,
+							quantity: purchase.gbMinutes,
 						},
 					],
 				});
@@ -358,27 +386,64 @@ export const autumnBillingRoutes = {
 				body: z.object({
 					...organizationBody,
 					enabled: z.boolean(),
-					thresholdGbHours: z.number().int().min(0).max(100_000),
+					thresholdGbHours: z
+						.number()
+						.int()
+						.min(0)
+						.max(TOPUP_THRESHOLD_GB_HOURS.max)
+						.optional(),
 					gbHours: z
 						.number()
 						.int()
 						.min(GB_HOUR_PURCHASE.min)
-						.max(GB_HOUR_PURCHASE.max),
+						.max(GB_HOUR_PURCHASE.max)
+						.optional(),
+					thresholdUsd: z
+						.number()
+						.positive()
+						.optional()
+						.describe(
+							"The remaining balance in dollars, at the pack price, below which to top up; instead of `thresholdGbHours`.",
+						),
+					amountUsd: z
+						.number()
+						.positive()
+						.optional()
+						.describe(
+							"Dollars each top-up spends instead of `gbHours`: whole pack units, never more than this.",
+						),
 				}),
 				use: [sessionMiddleware],
 			},
 			async (ctx) => {
 				const caller = await billingCaller(ctx, "setAutoTopup");
 				const { pack } = await currentPack(caller.organizationId);
+				const { body } = ctx;
+				const thresholdGbHours =
+					body.thresholdUsd !== undefined
+						? topupThresholdGbHoursForUsd(pack, body.thresholdUsd)
+						: (body.thresholdGbHours ?? null);
+				if (thresholdGbHours === null) {
+					throw new APIError("BAD_REQUEST", {
+						message: "Set a top-up threshold within the allowed range.",
+					});
+				}
+				const purchase = requirePurchase(
+					body.amountUsd !== undefined
+						? gbHourPurchaseForUsd(pack, body.amountUsd)
+						: body.gbHours !== undefined
+							? gbHourPurchase(pack, body.gbHours)
+							: null,
+				);
 				const result = await autumnClient.customers.update({
 					customerId: caller.organizationId,
 					billingControls: {
 						autoTopups: [
 							{
 								featureId: BOX_GB_MINUTES_FEATURE_ID,
-								enabled: ctx.body.enabled,
-								threshold: ctx.body.thresholdGbHours * 60,
-								quantity: gbHourPurchase(pack, ctx.body.gbHours).gbMinutes,
+								enabled: body.enabled,
+								threshold: thresholdGbHours * 60,
+								quantity: purchase.gbMinutes,
 							},
 						],
 					},

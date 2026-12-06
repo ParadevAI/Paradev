@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { cloudUsageFromBalances } from "./cloud-usage";
+import {
+	type CloudUsage,
+	cloudUsageFromBalances,
+	creditQuoteOf,
+	creditsUsdOf,
+} from "./cloud-usage";
 
 type Balances = Parameters<typeof cloudUsageFromBalances>[0];
 
@@ -280,5 +285,42 @@ describe("cloudUsageFromBalances", () => {
 				billingControls as never,
 			)?.limitReached,
 		).toBe(reached);
+	});
+});
+
+describe("creditsUsdOf", () => {
+	const usage = {
+		pack: { gbMinutes: 60, price: 0.06 },
+		boughtPerGbHour: 0.05,
+		bought: { grantedGbMinutes: 60_000, remainingGbMinutes: 30_000 },
+		autoTopup: {
+			enabled: true,
+			thresholdGbMinutes: 6000,
+			quantityGbMinutes: 60_000,
+		},
+	} as CloudUsage;
+
+	test("prices bought credits as bought, and the purchase options and top-up at the pack price", () => {
+		const credits = creditsUsdOf(usage);
+		expect(credits?.boughtRemainingUsd).toBeCloseTo(25);
+		expect(credits?.purchasePresetsUsd).toEqual([30, 60, 150, 300]);
+		expect(credits?.purchaseMinUsd).toBeCloseTo(6);
+		expect(credits?.purchaseMaxUsd).toBeCloseTo(1800);
+		expect(credits?.autoTopup?.thresholdUsd).toBeCloseTo(6);
+		expect(credits?.autoTopup?.amountUsd).toBeCloseTo(60);
+	});
+
+	test("a plan that sells no credits, or a cached value without a pack, has none", () => {
+		expect(creditsUsdOf({ ...usage, pack: null })).toBeNull();
+		expect(creditsUsdOf({ ...usage, pack: undefined } as never)).toBeNull();
+		expect(creditQuoteOf({ ...usage, pack: null }, 50)).toBeNull();
+	});
+
+	test("a quote is what the server will charge or set for the typed dollars", () => {
+		const quote = creditQuoteOf(usage, 50);
+		expect(quote?.purchaseUsd).toBeCloseTo(49.98);
+		expect(quote?.topupThresholdUsd).toBeCloseTo(49.98);
+		expect(creditQuoteOf(usage, 1)?.purchaseUsd).toBeNull();
+		expect(creditQuoteOf(usage, 1)?.topupThresholdUsd).toBeCloseTo(0.96);
 	});
 });

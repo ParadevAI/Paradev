@@ -3,12 +3,19 @@ import {
 	type ALLOWANCE_UNAVAILABLE_REASONS,
 	type AutumnCatalogPlan,
 	BOX_GB_MINUTES_FEATURE_ID,
+	GB_HOUR_PURCHASE,
+	GB_HOUR_PURCHASE_PRESETS,
 	type GbHourRates,
+	gbHourPackPricePerGbHour,
+	gbHourPurchase,
+	gbHourPurchaseForUsd,
 	gbHourRatesOf,
 	gbMinutesUsd,
 	isBoughtGbMinuteRow,
 	isRecurringGbMinuteRow,
+	topupThresholdGbHoursForUsd,
 } from "@superset/shared/billing";
+import type { CreditQuote, CreditsUsd } from "@superset/shared/cloud-usage-api";
 import type { getAutumnCustomer } from "./customer";
 
 export interface CloudAutoTopup {
@@ -197,5 +204,48 @@ export function allowanceOf(
 			limitReached: cloudUsage.limitReached,
 		},
 		unavailable,
+	};
+}
+
+export function creditsUsdOf(cloudUsage: CloudUsage): CreditsUsd {
+	const pack = cloudUsage.pack ?? null;
+	if (!pack) return null;
+	const packPerGbHour = gbHourPackPricePerGbHour(pack);
+	const bought = cloudUsage.bought;
+	const topup = cloudUsage.autoTopup;
+	return {
+		boughtRemainingUsd:
+			bought === null
+				? null
+				: (Math.max(0, bought.remainingGbMinutes) / 60) *
+					(cloudUsage.boughtPerGbHour ?? packPerGbHour),
+		purchasePresetsUsd: GB_HOUR_PURCHASE_PRESETS.map(
+			(gbHours) => gbHourPurchase(pack, gbHours).price,
+		),
+		purchaseMinUsd: gbHourPurchase(pack, GB_HOUR_PURCHASE.min).price,
+		purchaseMaxUsd: gbHourPurchase(pack, GB_HOUR_PURCHASE.max).price,
+		autoTopup: topup
+			? {
+					enabled: topup.enabled,
+					thresholdUsd: (topup.thresholdGbMinutes / 60) * packPerGbHour,
+					amountUsd: (topup.quantityGbMinutes / pack.gbMinutes) * pack.price,
+				}
+			: null,
+	};
+}
+
+export function creditQuoteOf(
+	cloudUsage: CloudUsage,
+	usd: number,
+): CreditQuote {
+	const pack = cloudUsage.pack ?? null;
+	if (!pack) return null;
+	const thresholdGbHours = topupThresholdGbHoursForUsd(pack, usd);
+	return {
+		purchaseUsd: gbHourPurchaseForUsd(pack, usd)?.price ?? null,
+		topupThresholdUsd:
+			thresholdGbHours === null
+				? null
+				: thresholdGbHours * gbHourPackPricePerGbHour(pack),
 	};
 }

@@ -179,3 +179,56 @@ export const cloudPeriodsOutputSchema = z.object({
 	/** The plan gives unlimited GB-minutes: Autumn allows no price on it, so no amount has a price. */
 	unlimited: z.boolean(),
 });
+
+/** `billing.cloudUsage`'s `creditsUsd`: the credit section's amounts, priced on the server. */
+export const creditsUsdSchema = z
+	.object({
+		boughtRemainingUsd: z
+			.number()
+			.nullable()
+			.describe(
+				"Bought credits left, at the price they were bought for. Excludes the plan allowance and free credits. Null when the balance read has no bought credits field.",
+			),
+		purchasePresetsUsd: z
+			.array(z.number())
+			.describe("What each preset amount in the Buy credits dialog charges."),
+		purchaseMinUsd: z.number().describe("What the smallest purchase charges."),
+		purchaseMaxUsd: z.number().describe("What the largest purchase charges."),
+		autoTopup: z
+			.object({
+				enabled: z.boolean(),
+				thresholdUsd: z
+					.number()
+					.describe(
+						"Autumn tops up when the whole remaining balance, plan allowance and bought credits together, falls below this, at the pack price.",
+					),
+				amountUsd: z.number().describe("What each top-up charges."),
+			})
+			.nullable()
+			.describe("Null when auto top-up was never set."),
+	})
+	.nullable()
+	.describe("Null when the plan sells no credits.");
+
+export type CreditsUsd = z.infer<typeof creditsUsdSchema>;
+
+/** `billing.creditQuote`: a typed dollar amount, as the server will use it. */
+export const creditQuoteSchema = z
+	.object({
+		purchaseUsd: z
+			.number()
+			.nullable()
+			.describe(
+				"What buying this amount charges: whole pack units, never more than the amount. Null outside the purchase minimum and maximum.",
+			),
+		topupThresholdUsd: z
+			.number()
+			.nullable()
+			.describe(
+				"The auto top-up threshold this amount sets: whole GB-hours, never more than the amount. Null outside the threshold range.",
+			),
+	})
+	.nullable()
+	.describe("Null when the plan sells no credits.");
+
+export type CreditQuote = z.infer<typeof creditQuoteSchema>;

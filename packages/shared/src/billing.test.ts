@@ -8,6 +8,7 @@ import {
 	fromAutumnRest,
 	gbHourPackPricePerGbHour,
 	gbHourPurchase,
+	gbHourPurchaseForUsd,
 	gbHourRatesOf,
 	isCloudUsageRefusal,
 	lineupRatePerGbHour,
@@ -26,6 +27,7 @@ import {
 	seatPriceOf,
 	seatPricePerMonth,
 	subscriptionIsYearly,
+	topupThresholdGbHoursForUsd,
 } from "./billing";
 import { LAUNCHED_TRIGGER_KINDS } from "./constants";
 
@@ -313,6 +315,27 @@ describe("planCatalogFromAutumn", () => {
 			gbMinutes: 1_800_000,
 			price: 1800,
 		});
+	});
+
+	test("dollars buy whole pack units, never more than the amount, inside the purchase range", () => {
+		const perGbHour = { gbMinutes: 60, price: 0.06 };
+		expect(gbHourPurchaseForUsd(perGbHour, 50)?.gbMinutes).toBe(833 * 60);
+		expect(gbHourPurchaseForUsd(perGbHour, 50)?.price).toBeCloseTo(49.98);
+		expect(gbHourPurchaseForUsd(perGbHour, 30)?.gbMinutes).toBe(500 * 60);
+		expect(gbHourPurchaseForUsd(perGbHour, 5)).toBeNull();
+		expect(gbHourPurchaseForUsd(perGbHour, 2000)).toBeNull();
+		expect(gbHourPurchaseForUsd({ gbMinutes: 6000, price: 6 }, 11)).toEqual({
+			gbMinutes: 6000,
+			price: 6,
+		});
+	});
+
+	test("a dollar top-up threshold is the whole GB-hours it is worth at the pack price", () => {
+		const perGbHour = { gbMinutes: 60, price: 0.06 };
+		expect(topupThresholdGbHoursForUsd(perGbHour, 6)).toBe(100);
+		expect(topupThresholdGbHoursForUsd(perGbHour, 6.05)).toBe(100);
+		expect(topupThresholdGbHoursForUsd(perGbHour, 0.05)).toBeNull();
+		expect(topupThresholdGbHoursForUsd(perGbHour, 6001)).toBeNull();
 	});
 
 	test("a seat license without cloud minutes leaves the family without included hours", () => {
