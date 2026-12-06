@@ -22,13 +22,21 @@ const newFilePatch = parse(
 const changePatch = parse(
 	"diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-old\n+new\n",
 );
+const renameChangedPatch = parse(
+	"diff --git a/old.ts b/moved.ts\nsimilarity index 50%\nrename from old.ts\nrename to moved.ts\n--- a/old.ts\n+++ b/moved.ts\n@@ -1 +1 @@\n-old\n+new\n",
+);
+const renamePurePatch = parse(
+	"diff --git a/old.ts b/moved.ts\nsimilarity index 100%\nrename from old.ts\nrename to moved.ts\n",
+);
 const deletedPatch = parse(
 	"diff --git a/gone.ts b/gone.ts\ndeleted file mode 100644\n--- a/gone.ts\n+++ /dev/null\n@@ -1 +0,0 @@\n-gone\n",
 );
 
 describe("canPrepareDiffForEditing", () => {
-	test("accepts a hydratable change and a partial new file", () => {
+	test("accepts a hydratable change or rename and a partial new file", () => {
 		expect(canPrepareDiffForEditing(changePatch)).toBe(true);
+		expect(canPrepareDiffForEditing(renameChangedPatch)).toBe(true);
+		expect(canPrepareDiffForEditing(renamePurePatch)).toBe(true);
 		expect(canPrepareDiffForEditing(newFilePatch)).toBe(true);
 	});
 
@@ -38,13 +46,20 @@ describe("canPrepareDiffForEditing", () => {
 });
 
 describe("canPrepareDiffForEditing matches @pierre/diffs", () => {
-	test("Pierre hydrates a partial change but not a new or deleted file", () => {
+	test("Pierre hydrates a partial change or rename but not a new or deleted file", () => {
 		const hydrate = (fileDiff: FileDiffMetadata) => () =>
 			hydratePartialDiff("clone", fileDiff, {
-				oldFile: { name: fileDiff.name, contents: "old\n" },
+				oldFile:
+					fileDiff.type === "rename-pure"
+						? null
+						: { name: fileDiff.name, contents: "old\n" },
 				newFile: { name: fileDiff.name, contents: "new\n" },
 			});
+		expect(renameChangedPatch.type).toBe("rename-changed");
+		expect(renamePurePatch.type).toBe("rename-pure");
 		expect(hydrate(changePatch)).not.toThrow();
+		expect(hydrate(renameChangedPatch)).not.toThrow();
+		expect(hydrate(renamePurePatch)).not.toThrow();
 		expect(hydrate(newFilePatch)).toThrow("cannot be hydrated");
 		expect(hydrate(deletedPatch)).toThrow("cannot be hydrated");
 	});
