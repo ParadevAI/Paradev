@@ -37,6 +37,7 @@ import { ensurePresetRow } from "../../trpc/router/settings/agent-configs";
 import type { HostServiceContext } from "../../types";
 import { recordBootStamp } from "../boot-stamps";
 import { caught } from "../box-log-filter";
+import { awaitSandboxCheckout } from "../sandbox-checkout";
 import {
 	getManagedEnv,
 	waitForManagedEnv,
@@ -549,7 +550,7 @@ export async function launchSandboxAgentOnce(
 	// the branch the boot runner is checking out beside us; both are seconds.
 	const [pushed, checkedOut] = await Promise.all([
 		waitForManagedEnv(120_000),
-		waitForFlag(join(SANDBOX_PATHS.run, "checkout.ready"), 120_000),
+		awaitSandboxCheckout(),
 	]);
 	if (!pushed)
 		console.warn("[sandbox] launching without a managed environment push");
@@ -707,15 +708,6 @@ async function reportLaunch(
 		);
 		return false;
 	}
-}
-
-async function waitForFlag(path: string, timeoutMs: number): Promise<boolean> {
-	const deadline = Date.now() + timeoutMs;
-	while (Date.now() < deadline) {
-		if (existsSync(path)) return true;
-		await new Promise((resolve) => setTimeout(resolve, 250));
-	}
-	return false;
 }
 
 /**

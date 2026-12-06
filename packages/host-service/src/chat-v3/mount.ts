@@ -27,6 +27,7 @@ import { HOST_CHAT_RESUME_MARKER_FILE } from "@superset/shared/host-version";
 import type { Hono, MiddlewareHandler } from "hono";
 import { trackChatAgentLaunched } from "../agent-launch-analytics";
 import type { HostDb } from "../db";
+import { awaitSandboxCheckout } from "../runtime/sandbox-checkout";
 import { reportAttachmentResolveFailure } from "../sentry";
 import { storedChatConfig } from "../trpc/router/agents/agents";
 import { importCloudAttachments } from "../trpc/router/attachments/attachments";
@@ -311,7 +312,11 @@ export function registerChatV3Routes(options: {
 	trpcPath?: string;
 	streamPath?: string;
 }): void {
-	const resolveCwd = createResolveCwd(options.db);
+	const resolveWorkspaceCwd = createResolveCwd(options.db);
+	const resolveCwd = async (workspaceId: string) => {
+		await awaitSandboxCheckout();
+		return resolveWorkspaceCwd(workspaceId);
+	};
 
 	const endpoint = options.trpcPath ?? CHAT_V3_TRPC_PATH;
 	// Built on first request, not at registration: touching `runtime()` here
