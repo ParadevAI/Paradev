@@ -52,7 +52,9 @@ export async function fetchRejectingNonJsonErrors(
  * not satisfy its ResponseEsque (stream reader overloads), so passing even the
  * global fetch here needs the same cast.
  */
-export type LinkFetch = NonNullable<Parameters<typeof httpBatchLink>[0]["fetch"]>;
+export type LinkFetch = NonNullable<
+	Parameters<typeof httpBatchLink>[0]["fetch"]
+>;
 
 export function createApiClient(opts: {
 	bearer: string;
