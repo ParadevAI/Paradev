@@ -31,6 +31,8 @@ holder() {
 	printf '%s' "$pid"
 }
 
+fs_errors() { cat "/sys/fs/ext4/${1##*/}/errors_count" 2>/dev/null || echo 0; }
+
 # The upper's own filesystem, so that its journal covers file data: a rename
 # over a file must not survive a crash with an empty file under it. It is as
 # large as the box's own root disk, so a user sees the size they see today.
@@ -41,16 +43,16 @@ mount_upper_fs() {
 		mkfs.ext4 -q -F -m 0 "${IMAGE}.new"
 		mv -T "${IMAGE}.new" "$IMAGE"
 	fi
-	# The mount replays the journal; only an error the kernel recorded in the
-	# superblock state (byte 1082, bit 2) needs e2fsck.
-	local rc=0 state
-	state="$(od -An -tu2 -j1082 -N2 "$IMAGE")"
-	if (( ${state:-0} & 2 )); then
-		e2fsck -p "$IMAGE" > /dev/null || rc=$?
-		[ "$rc" -lt 4 ] || refuse "e2fsck of ${IMAGE} exited ${rc}"
-	fi
 	mkdir -p "$UPPER_FS"
-	mount -o noatime,nodelalloc "$(losetup --direct-io=on --find --show "$IMAGE")" "$UPPER_FS"
+	local dev rc=0
+	dev="$(losetup --direct-io=on --find --show "$IMAGE")"
+	mount -o noatime,nodelalloc "$dev" "$UPPER_FS"
+	# The mount replays the journal; only an error the kernel recorded needs e2fsck.
+	[ "$(fs_errors "$dev")" = 0 ] && return 0
+	umount "$UPPER_FS"
+	e2fsck -p "$dev" > /dev/null || rc=$?
+	[ "$rc" -lt 4 ] || refuse "e2fsck of ${IMAGE} exited ${rc}"
+	mount -o noatime,nodelalloc "$dev" "$UPPER_FS"
 }
 
 # Before the overlay is mounted: platform paths always come from the lower, so

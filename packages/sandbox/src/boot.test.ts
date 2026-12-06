@@ -128,7 +128,7 @@ stamp drive.bound
 			mkdtempSync(join(tmpdir(), "ovl-slice-upper-")),
 			"upper.img",
 		);
-		writeFileSync(image, Buffer.alloc(2048));
+		writeFileSync(image, "");
 		const result = spawnSync(
 			"bash",
 			[
@@ -136,7 +136,7 @@ stamp drive.bound
 				`set -euo pipefail
 mountpoint() { return 1; }
 mkdir() { :; }
-e2fsck() { :; }
+fs_errors() { echo 0; }
 losetup() { echo "losetup $*" >&2; echo /dev/loop7; }
 mount() { echo "mount $*" >&2; }
 ${overlayRoot.slice(start, overlayRoot.indexOf("\n}\n", start) + 3)}
@@ -155,38 +155,43 @@ mount -o noatime,nodelalloc /dev/loop7 /upper
 		});
 	});
 
-	test("the upper image gets e2fsck only when the kernel recorded an error in it", () => {
+	test("the upper image gets e2fsck, between two mounts, only when the kernel recorded an error in it", () => {
 		const start = overlayRoot.indexOf("mount_upper_fs() {");
 		const image = join(
 			mkdtempSync(join(tmpdir(), "ovl-slice-fsck-")),
 			"upper.img",
 		);
-		const run = (state: number) => {
-			const superblock = Buffer.alloc(2048);
-			superblock.writeUInt16LE(state, 1082);
-			writeFileSync(image, superblock);
-			return spawnSync(
+		writeFileSync(image, "");
+		const run = (errors: number) =>
+			spawnSync(
 				"bash",
 				[
 					"-c",
 					`set -euo pipefail
 mountpoint() { return 1; }
 mkdir() { :; }
+fs_errors() { echo ${errors}; }
 e2fsck() { echo "e2fsck $*" >&2; }
 losetup() { echo /dev/loop7; }
-mount() { :; }
+mount() { echo mount; }
+umount() { echo umount; }
 ${overlayRoot.slice(start, overlayRoot.indexOf("\n}\n", start) + 3)}
 mount_upper_fs`,
 				],
 				{
-					env: { PATH: process.env.PATH, IMAGE: image, UPPER_FS: "/upper" },
+					env: {
+						PATH: process.env.PATH,
+						IMAGE: image,
+						UPPER_FS: "/upper",
+					},
 					encoding: "utf8",
 				},
 			);
-		};
-		expect(run(0)).toMatchObject({ status: 0, stderr: "" });
-		expect(run(1)).toMatchObject({ status: 0, stderr: "" });
-		expect(run(3)).toMatchObject({ status: 0, stderr: `e2fsck -p ${image}\n` });
+		expect(run(0)).toMatchObject({ stdout: "mount\n", stderr: "" });
+		expect(run(2)).toMatchObject({
+			stdout: "mount\numount\nmount\n",
+			stderr: "e2fsck -p /dev/loop7\n",
+		});
 	});
 
 	test("an overlay box applies the rootfs only when its disk has not had this bundle's", () => {
