@@ -171,7 +171,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 				className={cn(
 					"relative mx-2 rounded-md text-left text-sm transition-colors",
 					isActive && "bg-fill-selected",
-					isSelected && "bg-fill-selected",
+					isSelected && "bg-fill-selected ring-1 ring-inset ring-foreground/25",
 					onClick &&
 						(isSelected
 							? "hover:bg-fill-selected"

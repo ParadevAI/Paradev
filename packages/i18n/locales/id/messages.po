@@ -807,6 +807,9 @@ msgstr "{actor} melepas tautan workspace {workspace}"
 msgid "{actual} so far · ~{projected} projected"
 msgstr "{actual} sejauh ini · ~{projected} diperkirakan"
 
+msgid "{agentId} is watching"
+msgstr "{agentId} sedang memantau"
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} tidak mengizinkan Anda mengirim pesan ke subagennya."
 
@@ -894,6 +897,9 @@ msgstr "{count, plural, one {# komentar} other {# komentar}}"
 
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# file} other {# file}}"
+
+msgid "{count, plural, one {# more item} other {# more items}}"
+msgstr "{count, plural, other {# item lainnya}}"
 
 msgid "{count, plural, one {# new message} other {# new messages}}"
 msgstr "{count, plural, other {# pesan baru}}"
@@ -1292,6 +1298,12 @@ msgstr "{noun, select, repository {Tentukan minimal satu repositori.} channel {T
 
 msgid "{openCount} open"
 msgstr "{openCount} terbuka"
+
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} melakukan sebaliknya."
+
+msgid "{others, plural, one {{first} and # more repository} other {{first} and # more repositories}}"
+msgstr "{others, plural, other {{first} dan # repositori lainnya}}"
 
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Juga berubah di workspace ini: # file} other {Juga berubah di workspace ini: # file}}"
@@ -2870,6 +2882,9 @@ msgstr "Agen menyelesaikan perubahan lintas file dari awal sampai akhir."
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Seorang agen masih bekerja di sini. Coba lagi untuk menghentikannya dan memindahkan."
+
+msgid "An agent is watching"
+msgstr "Sebuah agen sedang memantau"
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "Agen menyiapkan environment ini di workspace cloud (sekitar 20 menit atau lebih): memasang dependensi, menulis konfigurasi penyiapan, dan meminta secret yang diperlukan. Hentikan kapan saja, atau ambil alih di workspace untuk menyelesaikan penyiapan sendiri."
@@ -4508,6 +4523,9 @@ msgstr "Memeriksa server MCP…"
 
 msgid "Checking out a PR requires a project"
 msgstr "Checkout PR memerlukan sebuah proyek"
+
+msgid "Checking pull requests"
+msgstr "Memeriksa pull request"
 
 msgid "Checking pull requests in {what}"
 msgstr "Memeriksa pull request di {what}"
@@ -6640,6 +6658,9 @@ msgstr "Tidak bisa memperbarui pull request"
 
 msgid "Couldn't update the Chat setting"
 msgstr "Tidak dapat memperbarui pengaturan Chat"
+
+msgid "Couldn't update the follow-up setting"
+msgstr "Tidak dapat memperbarui pengaturan pesan lanjutan"
 
 msgid "Couldn't update the queue"
 msgstr "Tidak dapat memperbarui antrean"
@@ -9397,6 +9418,9 @@ msgstr "Perbaiki error baru di web. Reproduksi masing-masing dalam tes dan buka 
 msgid "Fix production bugs"
 msgstr "Perbaiki bug produksi"
 
+msgid "Fix the failing tests"
+msgstr "Perbaiki tes yang gagal"
+
 msgid "fix-auth-redirect"
 msgstr "fix-auth-redirect"
 
@@ -9486,6 +9510,9 @@ msgstr "Ikuti kami di LinkedIn"
 
 msgid "Follow us on X/Twitter"
 msgstr "Ikuti kami di X/Twitter"
+
+msgid "Follow-up messages"
+msgstr "Pesan lanjutan"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "Menindaklanjuti {who} di #{channel}"
@@ -9712,6 +9739,9 @@ msgstr "Akses penuh"
 
 msgid "Full access skips most approvals, but the agent still asks before some risky actions."
 msgstr "Akses penuh melewati sebagian besar persetujuan, tetapi agen tetap bertanya sebelum beberapa tindakan berisiko."
+
+msgid "Full app sidebar system (SidebarProvider, SidebarMenu…)"
+msgstr "Sistem sidebar aplikasi lengkap (SidebarProvider, SidebarMenu…)"
 
 msgid "Full changelog →"
 msgstr "Changelog lengkap →"
@@ -10973,9 +11003,6 @@ msgstr "Diundang"
 msgid "Invited By"
 msgstr "Diundang Oleh"
 
-msgid "Invoices and payment method"
-msgstr "Faktur dan metode pembayaran"
-
 msgid "iOS and Android"
 msgstr "iOS dan Android"
 
@@ -11854,8 +11881,11 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Sedang memuat daftar proyek"
 
+msgid "Listing sessions"
+msgstr "Menampilkan daftar sesi"
+
 msgid "Listing sessions in {what}"
-msgstr "Mendaftar sesi di {what}"
+msgstr "Menampilkan daftar sesi di {what}"
 
 msgctxt "Paradev tool"
 msgid "Listing task statuses"
@@ -12179,9 +12209,6 @@ msgstr "Kelola {title}"
 
 msgid "Manage accounts…"
 msgstr "Kelola akun…"
-
-msgid "Manage billing"
-msgstr "Kelola penagihan"
 
 msgid "Manage environment"
 msgstr "Kelola environment"
@@ -12999,6 +13026,9 @@ msgstr "Obrolan baru"
 
 msgid "New Chat"
 msgstr "Chat Baru"
+
+msgid "New comments on this page are sent to the agent as you leave them."
+msgstr "Komentar baru di halaman ini dikirim ke agen begitu Anda menulisnya."
 
 msgid "New environment"
 msgstr "Environment baru"
@@ -14933,6 +14963,12 @@ msgstr "Membuka {appName}…"
 msgid "Opening {what}"
 msgstr "Membuka {what}"
 
+msgid "Opening a page"
+msgstr "Membuka halaman"
+
+msgid "Opening a screen"
+msgstr "Membuka layar"
+
 msgid "Opening files"
 msgstr "Membuka file"
 
@@ -15742,11 +15778,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "Sematkan"
 
+msgid "Pin {count}"
+msgstr "Sematkan {count}"
+
 msgid "Pin {name}"
 msgstr "Sematkan {name}"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Sematkan masukan di halaman dan biarkan agen membuat perubahannya."
+
+msgid "Pin selected workspaces"
+msgstr "Sematkan workspace yang dipilih"
 
 msgid "Pink"
 msgstr "Merah muda"
@@ -16436,6 +16478,9 @@ msgstr "Pertanyaan"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Pertanyaan, masukan, dukungan, atau apa pun. Kirim pesan dan kami akan meneruskannya ke orang yang tepat."
 
+msgid "Queue"
+msgstr "Antrekan"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "Antrekan pesan · {SEND_NOW_KEYS} untuk mengirim sekarang"
 
@@ -16577,6 +16622,9 @@ msgstr "React Native"
 msgid "React with {name}"
 msgstr "Bereaksi dengan {name}"
 
+msgid "react-hook-form bindings (FormField, FormItem, FormMessage…)"
+msgstr "Binding react-hook-form (FormField, FormItem, FormMessage…)"
+
 msgid "Reaction added"
 msgstr "Reaksi ditambahkan"
 
@@ -16708,6 +16756,9 @@ msgstr "Membaca"
 msgid "Reading {what}"
 msgstr "Membaca {what}"
 
+msgid "Reading a session"
+msgstr "Membaca sesi"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Sedang membaca otomatisasi"
@@ -16828,6 +16879,9 @@ msgstr "Baru Dilihat"
 msgid "Recents"
 msgstr "Terbaru"
 
+msgid "Recharts container + tooltip themed via --chart-1…5 tokens"
+msgstr "Kontainer Recharts dan tooltip bertema melalui token --chart-1…5"
+
 msgid "Recommended size 256×256."
 msgstr "Ukuran yang disarankan 256×256."
 
@@ -16881,6 +16935,9 @@ msgstr "Kurangi Transparansi"
 
 msgid "Ref {ref} · Path {path}"
 msgstr "Ref {ref} · Path {path}"
+
+msgid "Refactor to shared helper"
+msgstr "Refaktor ke helper bersama"
 
 msgid "Referenced, not demoed"
 msgstr "Dirujuk, tidak didemokan"
@@ -17579,6 +17636,9 @@ msgstr "Memulai ulang {label}…"
 msgid "Restarting {what}"
 msgstr "Memulai ulang {what}"
 
+msgid "Restarting a workspace"
+msgstr "Memulai ulang workspace"
+
 msgid "Restarting agents on {accountLabel}."
 msgstr "Menjalankan ulang agen di {accountLabel}."
 
@@ -17612,6 +17672,9 @@ msgstr "Pulihkan paket"
 
 msgid "restore the agent defaults"
 msgstr "memulihkan setelan bawaan agen"
+
+msgid "Restore the conversation to this point"
+msgstr "Pulihkan percakapan ke titik ini"
 
 msgid "Restore this automation to run it"
 msgstr "Pulihkan otomatisasi ini untuk menjalankannya"
@@ -18842,6 +18905,9 @@ msgstr "Kirim ke chat ({draftCount})"
 
 msgid "Sending"
 msgstr "Mengirim"
+
+msgid "Sending a message"
+msgstr "Mengirim pesan"
 
 msgid "Sending a message to {what}"
 msgstr "Mengirim pesan ke {what}"
@@ -20097,6 +20163,9 @@ msgstr "Memulai chat baru…"
 msgid "Starting a workspace on this pull request"
 msgstr "Memulai workspace untuk pull request ini"
 
+msgid "Starting an agent"
+msgstr "Memulai agen"
+
 msgid "Starting an agent in {what}"
 msgstr "Memulai agen di {what}"
 
@@ -20164,6 +20233,15 @@ msgstr "Tertinggal"
 
 msgid "Steer"
 msgstr "Arahkan"
+
+msgid "Steer message"
+msgstr "Arahkan dengan pesan"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "\"Arahkan\" mengirim pesan lanjutan ke giliran yang sedang berjalan. \"Antrekan\" menahannya sampai giliran selesai."
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "Arahkan giliran yang berjalan; ⌘↩ untuk mengantrekan"
 
 msgid "Step 1 of 2"
 msgstr "Langkah 1 dari 2"
@@ -20245,6 +20323,9 @@ msgstr "Dihentikan oleh batas penggunaan"
 
 msgid "Stopped moving {name}"
 msgstr "Pemindahan {name} dihentikan"
+
+msgid "Stopping an agent"
+msgstr "Menghentikan agen"
 
 msgid "Stopping the agent in {what}"
 msgstr "Menghentikan agen di {what}"
@@ -20333,6 +20414,9 @@ msgstr "untuk UI agen, dan komponen aplikasi bersama. Klik path impor mana pun u
 
 msgid "Summarize the changes in this workspace"
 msgstr "Rangkum perubahan di workspace ini"
+
+msgid "Summarize this diff"
+msgstr "Ringkas diff ini"
 
 msgid "Summarizes the chat to free up context."
 msgstr "Merangkum chat untuk mengosongkan konteks."
@@ -21339,6 +21423,17 @@ msgstr "Giliran gagal"
 
 msgid "The update can also:"
 msgstr "Pembaruan ini juga dapat:"
+
+msgid "The user wants the tooltip to show only the shortcut.\n"
+"\n"
+"1. Find the tooltip call sites.\n"
+"2. Drop the label, keep the `HotkeyLabel` keycaps.\n"
+"3. Verify the Kbd styling stays visible on the chip background."
+msgstr "Pengguna ingin tooltip hanya menampilkan pintasan.\n"
+"\n"
+"1. Temukan tempat tooltip dipanggil.\n"
+"2. Hapus label, pertahankan tombol `HotkeyLabel`.\n"
+"3. Pastikan gaya Kbd tetap terlihat di latar belakang chip."
 
 msgid "The very beginning"
 msgstr "Paling awal"
@@ -23791,6 +23886,9 @@ msgstr "Tulis pesan terlebih dahulu"
 
 msgid "Write a note and pick an agent. Your note arrives with the element's code and a cropped screenshot."
 msgstr "Tulis catatan dan pilih agen. Catatan Anda dikirim bersama kode elemen dan screenshot yang dipotong."
+
+msgid "Write a PR description"
+msgstr "Tulis deskripsi PR"
 
 msgid "Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue."
 msgstr "Tulis prompt dan pilih event atau jadwal, seperti permintaan review, pesan Slack, issue Linear, issue Sentry, atau webhook. Setiap run membuka workspace yang bisa Anda tinjau dan lanjutkan."

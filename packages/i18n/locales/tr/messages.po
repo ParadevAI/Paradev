@@ -807,6 +807,9 @@ msgstr "{actor} {workspace} çalışma alanının bağlantısını kaldırdı"
 msgid "{actual} so far · ~{projected} projected"
 msgstr "şu ana kadar {actual} · ~{projected} öngörülüyor"
 
+msgid "{agentId} is watching"
+msgstr "{agentId} izliyor"
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel}, alt ajanlarına mesaj göndermenize izin vermiyor."
 
@@ -894,6 +897,9 @@ msgstr "{count, plural, one {# yorum} other {# yorum}}"
 
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# dosya} other {# dosya}}"
+
+msgid "{count, plural, one {# more item} other {# more items}}"
+msgstr "{count, plural, one {# öğe daha} other {# öğe daha}}"
 
 msgid "{count, plural, one {# new message} other {# new messages}}"
 msgstr "{count, plural, other {# yeni mesaj}}"
@@ -1292,6 +1298,12 @@ msgstr "{noun, select, repository {En az bir depo belirtin.} channel {En az bir 
 
 msgid "{openCount} open"
 msgstr "{openCount} açık"
+
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} tersini yapar."
+
+msgid "{others, plural, one {{first} and # more repository} other {{first} and # more repositories}}"
+msgstr "{others, plural, one {{first} ve # depo daha} other {{first} ve # depo daha}}"
 
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Bu çalışma alanında ayrıca değişen: # dosya} other {Bu çalışma alanında ayrıca değişen: # dosya}}"
@@ -2870,6 +2882,9 @@ msgstr "Bir ajan, çok dosyalı değişiklikleri baştan sona tamamlar."
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Burada bir ajan hâlâ çalışıyor. Durdurup taşımak için tekrar deneyin."
+
+msgid "An agent is watching"
+msgstr "Bir ajan izliyor"
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "Bir ajan bu ortamı bir bulut çalışma alanında kurar (yaklaşık 20 dakika veya daha uzun): bağımlılıkları yükler, kurulum yapılandırmasını yazar ve gereken gizli değerleri sorar. İstediğiniz an durdurabilir veya çalışma alanında devralıp kurulumu kendiniz bitirebilirsiniz."
@@ -4508,6 +4523,9 @@ msgstr "MCP sunucuları denetleniyor…"
 
 msgid "Checking out a PR requires a project"
 msgstr "Bir PR'ı checkout etmek proje gerektirir"
+
+msgid "Checking pull requests"
+msgstr "Pull request'ler kontrol ediliyor"
 
 msgid "Checking pull requests in {what}"
 msgstr "{what} içindeki pull request'ler kontrol ediliyor"
@@ -6640,6 +6658,9 @@ msgstr "Pull request güncellenemedi"
 
 msgid "Couldn't update the Chat setting"
 msgstr "Sohbet ayarı güncellenemedi"
+
+msgid "Couldn't update the follow-up setting"
+msgstr "Takip mesajı ayarı güncellenemedi"
 
 msgid "Couldn't update the queue"
 msgstr "Kuyruk güncellenemedi"
@@ -9397,6 +9418,9 @@ msgstr "web'deki yeni hataları düzelt. Her birini bir testte yeniden üret ve 
 msgid "Fix production bugs"
 msgstr "Üretim hatalarını düzelt"
 
+msgid "Fix the failing tests"
+msgstr "Başarısız testleri düzelt"
+
 msgid "fix-auth-redirect"
 msgstr "fix-auth-redirect"
 
@@ -9486,6 +9510,9 @@ msgstr "LinkedIn'de bizi takip edin"
 
 msgid "Follow us on X/Twitter"
 msgstr "X/Twitter'da bizi takip edin"
+
+msgid "Follow-up messages"
+msgstr "Takip mesajları"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "#{channel} kanalında {who} ile devam etti"
@@ -9712,6 +9739,9 @@ msgstr "Tam erişim"
 
 msgid "Full access skips most approvals, but the agent still asks before some risky actions."
 msgstr "Tam erişim çoğu onayı atlar, ancak ajan bazı riskli işlemlerden önce yine de sorar."
+
+msgid "Full app sidebar system (SidebarProvider, SidebarMenu…)"
+msgstr "Tam uygulama kenar çubuğu sistemi (SidebarProvider, SidebarMenu…)"
 
 msgid "Full changelog →"
 msgstr "Tüm değişiklik günlüğü →"
@@ -10973,9 +11003,6 @@ msgstr "Davet edildi"
 msgid "Invited By"
 msgstr "Davet eden"
 
-msgid "Invoices and payment method"
-msgstr "Faturalar ve ödeme yöntemi"
-
 msgid "iOS and Android"
 msgstr "iOS ve Android"
 
@@ -11854,6 +11881,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Projeler listeleniyor"
 
+msgid "Listing sessions"
+msgstr "Oturumlar listeleniyor"
+
 msgid "Listing sessions in {what}"
 msgstr "{what} içindeki oturumlar listeleniyor"
 
@@ -12179,9 +12209,6 @@ msgstr "{title} yönet"
 
 msgid "Manage accounts…"
 msgstr "Hesapları yönet…"
-
-msgid "Manage billing"
-msgstr "Faturalandırmayı yönet"
 
 msgid "Manage environment"
 msgstr "Ortamı yönet"
@@ -12999,6 +13026,9 @@ msgstr "Yeni sohbet"
 
 msgid "New Chat"
 msgstr "Yeni sohbet"
+
+msgid "New comments on this page are sent to the agent as you leave them."
+msgstr "Bu sayfadaki yeni yorumlar, siz bıraktıkça ajana gönderilir."
 
 msgid "New environment"
 msgstr "Yeni ortam"
@@ -14933,6 +14963,12 @@ msgstr "{appName} açılıyor…"
 msgid "Opening {what}"
 msgstr "{what} açılıyor"
 
+msgid "Opening a page"
+msgstr "Sayfa açılıyor"
+
+msgid "Opening a screen"
+msgstr "Ekran açılıyor"
+
 msgid "Opening files"
 msgstr "Dosyaları açma"
 
@@ -15742,11 +15778,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "Sabitle"
 
+msgid "Pin {count}"
+msgstr "{count} öğeyi sabitle"
+
 msgid "Pin {name}"
 msgstr "{name} uzantısını sabitle"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Bir sayfaya geri bildirim iğneleyin, değişikliği ajan yapsın."
+
+msgid "Pin selected workspaces"
+msgstr "Seçili çalışma alanlarını sabitle"
 
 msgid "Pink"
 msgstr "Pembe"
@@ -16436,6 +16478,9 @@ msgstr "Sorular"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Sorular, geri bildirim, destek veya başka herhangi bir şey. Bir not gönderin, doğru kişiye yönlendirelim."
 
+msgid "Queue"
+msgstr "Kuyruğa al"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "Mesajı sıraya ekle · Şimdi göndermek için {SEND_NOW_KEYS}"
 
@@ -16577,6 +16622,9 @@ msgstr "React Native"
 msgid "React with {name}"
 msgstr "{name} ile tepki ver"
 
+msgid "react-hook-form bindings (FormField, FormItem, FormMessage…)"
+msgstr "react-hook-form bağlamaları (FormField, FormItem, FormMessage…)"
+
 msgid "Reaction added"
 msgstr "Tepki eklendi"
 
@@ -16708,6 +16756,9 @@ msgstr "Okunuyor"
 msgid "Reading {what}"
 msgstr "{what} okunuyor"
 
+msgid "Reading a session"
+msgstr "Oturum okunuyor"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Otomasyon okunuyor"
@@ -16828,6 +16879,9 @@ msgstr "Son görüntülenenler"
 msgid "Recents"
 msgstr "Son kullanılanlar"
 
+msgid "Recharts container + tooltip themed via --chart-1…5 tokens"
+msgstr "--chart-1…5 belirteçleriyle temalandırılmış Recharts kapsayıcısı ve ipucu"
+
 msgid "Recommended size 256×256."
 msgstr "Önerilen boyut 256×256."
 
@@ -16881,6 +16935,9 @@ msgstr "Saydamlığı Azalt"
 
 msgid "Ref {ref} · Path {path}"
 msgstr "Ref {ref} · Yol {path}"
+
+msgid "Refactor to shared helper"
+msgstr "Paylaşılan yardımcıya yeniden düzenle"
 
 msgid "Referenced, not demoed"
 msgstr "Referans verildi, gösterilmedi"
@@ -17579,6 +17636,9 @@ msgstr "{label} yeniden başlatılıyor…"
 msgid "Restarting {what}"
 msgstr "{what} yeniden başlatılıyor"
 
+msgid "Restarting a workspace"
+msgstr "Çalışma alanı yeniden başlatılıyor"
+
 msgid "Restarting agents on {accountLabel}."
 msgstr "Ajanlar {accountLabel} üzerinde yeniden başlatılıyor."
 
@@ -17612,6 +17672,9 @@ msgstr "Planı geri yükle"
 
 msgid "restore the agent defaults"
 msgstr "ajan varsayılanlarını geri yükleme"
+
+msgid "Restore the conversation to this point"
+msgstr "Konuşmayı bu noktaya geri yükle"
 
 msgid "Restore this automation to run it"
 msgstr "Çalıştırmak için bu otomasyonu geri yükleyin"
@@ -18842,6 +18905,9 @@ msgstr "Sohbete gönder ({draftCount})"
 
 msgid "Sending"
 msgstr "Gönderiliyor"
+
+msgid "Sending a message"
+msgstr "Mesaj gönderiliyor"
 
 msgid "Sending a message to {what}"
 msgstr "{what} hedefine mesaj gönderiliyor"
@@ -20097,6 +20163,9 @@ msgstr "Yeni sohbet başlatılıyor…"
 msgid "Starting a workspace on this pull request"
 msgstr "Bu pull request için çalışma alanı başlatılıyor"
 
+msgid "Starting an agent"
+msgstr "Ajan başlatılıyor"
+
 msgid "Starting an agent in {what}"
 msgstr "{what} içinde ajan başlatılıyor"
 
@@ -20164,6 +20233,15 @@ msgstr "Geride kalır"
 
 msgid "Steer"
 msgstr "Yönlendir"
+
+msgid "Steer message"
+msgstr "Mesajla yönlendir"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "\"Yönlendir\" takip mesajını süren tura gönderir. \"Kuyruğa al\" tur bitene kadar bekletir."
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "Çalışan turu yönlendir; kuyruğa almak için ⌘↩"
 
 msgid "Step 1 of 2"
 msgstr "Adım 1/2"
@@ -20245,6 +20323,9 @@ msgstr "Kullanım sınırı nedeniyle durduruldu"
 
 msgid "Stopped moving {name}"
 msgstr "{name} taşınması durduruldu"
+
+msgid "Stopping an agent"
+msgstr "Ajan durduruluyor"
 
 msgid "Stopping the agent in {what}"
 msgstr "{what} içindeki ajan durduruluyor"
@@ -20333,6 +20414,9 @@ msgstr "paketi ve paylaşılan uygulama bileşenleri. Kopyalamak için herhangi 
 
 msgid "Summarize the changes in this workspace"
 msgstr "Bu çalışma alanındaki değişiklikleri özetle"
+
+msgid "Summarize this diff"
+msgstr "Bu diff'i özetle"
 
 msgid "Summarizes the chat to free up context."
 msgstr "Bağlamda yer açmak için sohbeti özetler."
@@ -21339,6 +21423,17 @@ msgstr "Tur başarısız oldu"
 
 msgid "The update can also:"
 msgstr "Güncelleme ayrıca şunları yapabilir:"
+
+msgid "The user wants the tooltip to show only the shortcut.\n"
+"\n"
+"1. Find the tooltip call sites.\n"
+"2. Drop the label, keep the `HotkeyLabel` keycaps.\n"
+"3. Verify the Kbd styling stays visible on the chip background."
+msgstr "Kullanıcı ipucunun yalnızca kısayolu göstermesini istiyor.\n"
+"\n"
+"1. İpucunun çağrıldığı yerleri bul.\n"
+"2. Etiketi kaldır, `HotkeyLabel` tuşlarını koru.\n"
+"3. Kbd stilinin çip arka planında görünür kaldığını doğrula."
 
 msgid "The very beginning"
 msgstr "En başı"
@@ -23791,6 +23886,9 @@ msgstr "Önce bir mesaj yazın"
 
 msgid "Write a note and pick an agent. Your note arrives with the element's code and a cropped screenshot."
 msgstr "Bir not yazın ve bir ajan seçin. Notunuz, öğenin koduyla ve kırpılmış bir ekran görüntüsüyle birlikte ulaşır."
+
+msgid "Write a PR description"
+msgstr "PR açıklaması yaz"
 
 msgid "Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue."
 msgstr "Bir istem yazın ve bir olay ya da zamanlama seçin: inceleme isteği, Slack mesajı, Linear issue'su, Sentry issue'su veya webhook gibi. Her çalıştırma, inceleyip devam edebileceğiniz bir çalışma alanı açar."

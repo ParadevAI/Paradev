@@ -32,9 +32,11 @@ export function useCreateCloudWorkspace() {
 				reconnectEventBusIfDown(ticket.url);
 			}
 		},
-		// Awaited before the create stops pending, so its row never leaves the list.
 		onSettled: (_created, _error, { organizationId }) =>
-			utils.cloudWorkspace.list.invalidate({ organizationId }),
+			Promise.all([
+				utils.cloudWorkspace.list.invalidate({ organizationId }),
+				utils.cloudWorkspace.repositories.invalidate({ organizationId }),
+			]),
 	});
 	const { mutateAsync } = mutation;
 
@@ -66,23 +68,6 @@ export function useCreateCloudWorkspace() {
 				});
 			}
 			const listInput = { organizationId: input.organizationId };
-			const environment = utils.environment.list
-				.getData(listInput)
-				?.find(({ id }) => id === input.environmentId);
-			const primary = environment?.repositories.find(
-				({ id }) => id === environment.primaryRepositoryId,
-			);
-			if (primary) {
-				utils.cloudWorkspace.repositories.setData(listInput, (rows) =>
-					rows?.concat({
-						cloudWorkspaceId: id,
-						repositoryId: primary.id,
-						fullName: primary.fullName,
-						path: primary.name,
-						primary: true,
-					}),
-				);
-			}
 			const created = mutateAsync({
 				...input,
 				id,

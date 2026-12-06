@@ -36,6 +36,7 @@ import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-section
 import { DashboardSidebarBulkActions } from "./components/DashboardSidebarBulkActions";
 import { DashboardSidebarBulkDeleteMount } from "./components/DashboardSidebarBulkDeleteMount";
 import { DashboardSidebarChannelsSection } from "./components/DashboardSidebarChannelsSection";
+import { DashboardSidebarCollapsible } from "./components/DashboardSidebarCollapsible";
 import { DashboardSidebarDevsSection } from "./components/DashboardSidebarDevsSection";
 import { DashboardSidebarGithubNotice } from "./components/DashboardSidebarGithubNotice";
 import { DashboardSidebarHeader } from "./components/DashboardSidebarHeader";
@@ -65,10 +66,8 @@ import {
 	DashboardSidebarWorkspaceStatusProvider,
 	type SidebarStatusWorkspaceRef,
 } from "./providers/DashboardSidebarWorkspaceStatusProvider";
-import type {
-	DashboardSidebarProject,
-	DashboardSidebarWorkspace,
-} from "./types";
+import type { DashboardSidebarProject } from "./types";
+import { collectSelectableWorkspaceIds } from "./utils/collectSelectableWorkspaceIds";
 import {
 	filterDashboardSidebarHiddenProjects,
 	filterDashboardSidebarProjects,
@@ -317,35 +316,27 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		sessionChildren,
 		{ revealCollapsed: !isFilterActive, pinnedWorkspaces },
 	);
-	// Scoped to what the filter actually shows — select-all and range-select
-	// must not reach rows the filter is hiding.
-	const selectableWorkspaceIds = useMemo(() => {
-		const ids = new Set<string>();
-		const addWorkspace = (workspace: DashboardSidebarWorkspace) => {
-			if (
-				workspace.type === "worktree" &&
-				workspace.pendingTransaction?.type !== "insert"
-			) {
-				ids.add(workspace.id);
-			}
-		};
-		for (const project of displayedGroups) {
-			for (const child of project.children) {
-				if (child.type === "workspace") {
-					addWorkspace(child.workspace);
-					continue;
-				}
-				// Members of collapsed groups are hidden and unclickable; keeping
-				// them selected would leave invisible rows armed for bulk actions
-				// (including Delete), so collapsing prunes them from the selection.
-				if (child.section.isCollapsed) continue;
-				for (const workspace of child.section.workspaces) {
-					addWorkspace(workspace);
-				}
-			}
-		}
-		return ids;
-	}, [displayedGroups]);
+	const sessionsLaneCollapsed = useSidebarSectionsCollapseStore(
+		(s) => s.collapsed.sessions,
+	);
+	// Scoped to what the sidebar actually shows: select-all and range-select
+	// must not reach rows a filter or a collapse is hiding.
+	const selectableWorkspaceIds = useMemo(
+		() =>
+			collectSelectableWorkspaceIds([
+				{ isCollapsed: sessionsLaneCollapsed, children: sessionChildren },
+				...displayedGroups.map((project) => ({
+					isCollapsed: workspacesListCollapsed || project.isCollapsed,
+					children: project.children,
+				})),
+			]),
+		[
+			displayedGroups,
+			sessionChildren,
+			sessionsLaneCollapsed,
+			workspacesListCollapsed,
+		],
+	);
 
 	// Every workspace the sidebar can render (pinned, sessions, project rows) —
 	// the status provider fans out bindings queries and event subscriptions for
@@ -459,7 +450,10 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			/>
 			{!isCollapsed && (
 				<div className="mt-3 first:mt-0">
-					<DashboardSidebarBulkActions projects={orderedGroups}>
+					<DashboardSidebarBulkActions
+						projects={orderedGroups}
+						sessionChildren={sessionChildren}
+					>
 						<DashboardSidebarWorkspacesHeader
 							sortMode={sortMode}
 							onSortModeChange={setSidebarProjectSortMode}
@@ -471,7 +465,9 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 					</DashboardSidebarBulkActions>
 				</div>
 			)}
-			{(isCollapsed || !workspacesListCollapsed) && (
+			<DashboardSidebarCollapsible
+				isCollapsed={!isCollapsed && workspacesListCollapsed}
+			>
 				<SortableContext
 					items={displayedProjectIds}
 					strategy={verticalListSortingStrategy}
@@ -488,13 +484,13 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 						/>
 					))}
 				</SortableContext>
-			)}
-			{!isCollapsed && !workspacesListCollapsed && (
-				<DashboardSidebarHiddenProjects
-					projects={displayedHiddenProjects}
-					onShow={showHiddenProject}
-				/>
-			)}
+				{!isCollapsed && (
+					<DashboardSidebarHiddenProjects
+						projects={displayedHiddenProjects}
+						onShow={showHiddenProject}
+					/>
+				)}
+			</DashboardSidebarCollapsible>
 			{!isCollapsed && isFilterActive && hasNoMatches && (
 				<div className="select-text cursor-text px-4 py-2 text-xs text-muted-foreground">
 					{trimmedFilterQuery !== ""
@@ -549,7 +545,10 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 							>
 								{isParadevShell ? (
 									!isCollapsed && (
-										<div className="flex h-full flex-col">
+										<div
+											className="flex h-full flex-col"
+											data-workspace-selection-surface
+										>
 											{!isChatSection && <DashboardSidebarShellHeader />}
 											<OverflowFadeContainer
 												fadeEdges={["top", "bottom"]}
@@ -575,7 +574,10 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 										</div>
 									)
 								) : (
-									<div className="flex h-full flex-col border-r border-border bg-sidebar dark:bg-muted/35">
+									<div
+										className="flex h-full flex-col border-r border-border bg-sidebar dark:bg-muted/35"
+										data-workspace-selection-surface
+									>
 										<DashboardSidebarHeader isCollapsed={isCollapsed} />
 
 										<OverflowFadeContainer

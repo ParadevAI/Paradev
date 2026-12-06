@@ -9,6 +9,7 @@ import {
 	useDashboardSidebarDnd,
 } from "../../hooks/useSidebarDnd";
 import type { DashboardSidebarWorkspace } from "../../types";
+import { DashboardSidebarCollapsible } from "../DashboardSidebarCollapsible";
 import { DashboardSidebarExpandedProjectContent } from "../DashboardSidebarProjectSection/components/DashboardSidebarExpandedProjectContent";
 import { DashboardSidebarSectionHeader } from "../DashboardSidebarSectionHeader";
 import { DashboardSidebarWorkspaceItem } from "../DashboardSidebarWorkspaceItem";
@@ -107,18 +108,19 @@ export function DashboardSidebarSessionsSection({
 					</TooltipContent>
 				</Tooltip>
 			</DashboardSidebarSectionHeader>
-			<DashboardSidebarExpandedProjectContent
-				containerId={SESSIONS_CONTAINER}
-				projectId={null}
-				isCollapsed={isSectionCollapsed}
-				topLevelIndentation="top-level"
-				groupedIndentation="workspace"
-				workspaceShortcutLabels={workspaceShortcutLabels}
-				onWorkspaceHover={onWorkspaceHover}
-				onDeleteSection={onDeleteSection}
-				onRenameSection={onRenameSection}
-				onToggleSectionCollapse={onToggleSectionCollapse}
-			/>
+			<DashboardSidebarCollapsible isCollapsed={isSectionCollapsed}>
+				<DashboardSidebarExpandedProjectContent
+					containerId={SESSIONS_CONTAINER}
+					projectId={null}
+					topLevelIndentation="top-level"
+					groupedIndentation="workspace"
+					workspaceShortcutLabels={workspaceShortcutLabels}
+					onWorkspaceHover={onWorkspaceHover}
+					onDeleteSection={onDeleteSection}
+					onRenameSection={onRenameSection}
+					onToggleSectionCollapse={onToggleSectionCollapse}
+				/>
+			</DashboardSidebarCollapsible>
 			{collapsedDropZoneEligible && (
 				<SidebarDropZone
 					dropZoneId={dropZoneId(SESSIONS_CONTAINER)}

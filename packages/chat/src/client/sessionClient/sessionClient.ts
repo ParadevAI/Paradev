@@ -3,6 +3,7 @@ import type {
 	ChatRouterOutputs,
 } from "@superset/chat-runtime";
 import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
+import type { PromptSteer } from "../../core/outbox/outbox";
 import type { UsageLimitAction } from "../../protocol/commands";
 import type { Cursor } from "../../protocol/cursor";
 import type { DeltaChannel, Envelope } from "../../protocol/envelope";
@@ -40,11 +41,18 @@ export type GetItemsPage = {
 	limit?: number;
 };
 
+/** A host that predates `softSteer` drops the field and queues the prompt. */
+function steerFields(steer: PromptSteer | undefined) {
+	if (!steer) return {};
+	const target = { expectedTurnId: steer.expectedTurnId };
+	return steer.soft ? { softSteer: target } : { steer: target };
+}
+
 export type PromptOptions = {
 	content: UserContent[];
 	clientId: string;
 	commandId?: string;
-	steer?: { expectedTurnId: string };
+	steer?: PromptSteer;
 	snapshotWorktree?: boolean;
 };
 
@@ -165,7 +173,7 @@ export function createSessionClient(
 				sessionId,
 				clientId: promptOptions.clientId,
 				content: promptOptions.content,
-				...(promptOptions.steer ? { steer: promptOptions.steer } : {}),
+				...steerFields(promptOptions.steer),
 				...(promptOptions.snapshotWorktree ? { snapshotWorktree: true } : {}),
 			}),
 

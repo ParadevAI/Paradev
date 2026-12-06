@@ -15,6 +15,7 @@ import {
 	LuArrowUp,
 	LuFolderPlus,
 	LuFolderSymlink,
+	LuPin,
 	LuTrash2,
 	LuX,
 } from "react-icons/lu";
@@ -38,6 +39,7 @@ export function DashboardSidebarWorkspaceBulkContextMenu({
 		createGroupFromSelection,
 		groupedWorkspaceIds,
 		moveSelectionToSection,
+		pinSelection,
 		sectionMenuState,
 		sections,
 		selectedWorkspaces,
@@ -58,6 +60,10 @@ export function DashboardSidebarWorkspaceBulkContextMenu({
 		<ContextMenu onOpenChange={setContextMenuOpen}>
 			<ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
 			<ContextMenuContent onCloseAutoFocus={(event) => event.preventDefault()}>
+				<ContextMenuItem onSelect={pinSelection}>
+					<LuPin className="size-4 mr-2" />
+					<Trans>Pin {count}</Trans>
+				</ContextMenuItem>
 				<ContextMenuSub>
 					<ContextMenuSubTrigger>
 						<LuFolderSymlink className="size-4 mr-2" />

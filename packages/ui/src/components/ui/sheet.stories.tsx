@@ -38,6 +38,18 @@ const sheetIsOpen: Story["play"] = async () => {
 	);
 };
 
+const lastRowHasRoom: Story["play"] = async (context) => {
+	await sheetIsOpen(context);
+	const sheet = within(document.body).getByRole("dialog");
+	const lastRow = within(sheet).getByText(
+		"4 files, 42 additions and 7 deletions",
+	);
+	const gap =
+		sheet.getBoundingClientRect().bottom -
+		lastRow.getBoundingClientRect().bottom;
+	await expect(gap).toBeGreaterThanOrEqual(16);
+};
+
 const detailsOn =
 	(side: Side): Story["render"] =>
 	(args) => (
@@ -52,7 +64,7 @@ const detailsOn =
 						Cloud workspace on fix/terminal-resize, started by Claude Code.
 					</SheetDescription>
 				</SheetHeader>
-				<dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 px-4 text-sm">
+				<dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 px-4 pb-4 text-sm">
 					<dt className="text-muted-foreground">Project</dt>
 					<dd>paradev</dd>
 					<dt className="text-muted-foreground">Pull request</dt>
@@ -79,13 +91,13 @@ export const Left: Story = {
 export const Top: Story = {
 	args: { defaultOpen: true },
 	render: detailsOn("top"),
-	play: sheetIsOpen,
+	play: lastRowHasRoom,
 };
 
 export const Bottom: Story = {
 	args: { defaultOpen: true },
 	render: detailsOn("bottom"),
-	play: sheetIsOpen,
+	play: lastRowHasRoom,
 };
 
 export const WithFormAndFooter: Story = {

@@ -35,7 +35,7 @@ export function OptionRow({
 				</Text>
 				{detail ? (
 					<Text
-						className="shrink text-sm"
+						className="flex-1 text-sm"
 						numberOfLines={1}
 						style={{ color: theme.mutedForeground }}
 					>

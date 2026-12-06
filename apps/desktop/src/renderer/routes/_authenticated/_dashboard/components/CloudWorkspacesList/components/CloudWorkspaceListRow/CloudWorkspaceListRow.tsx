@@ -9,8 +9,8 @@ import { LuRotateCcw } from "react-icons/lu";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 import { CloudWorkspaceStatus } from "renderer/routes/_authenticated/_dashboard/components/CloudWorkspaceStatus";
 import type { CloudPullRequest } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudPullRequests";
-import { CloudWorkspacePullRequestsBadge } from "./components/CloudWorkspacePullRequestsBadge";
-import { CloudWorkspaceReposBadge } from "./components/CloudWorkspaceReposBadge";
+import { CloudWorkspaceRowChips } from "./components/CloudWorkspaceRowChips";
+import { CHIP_RESERVED_WIDTH } from "./constants";
 
 export interface CloudWorkspaceListItem {
 	workspace: Pick<
@@ -90,20 +90,17 @@ export function CloudWorkspaceListRow({
 					>
 						{workspace.name}
 					</button>
-					<span
-						className={cn(
-							"flex shrink-0 items-center gap-2 overflow-hidden",
+					<CloudWorkspaceRowChips
+						repos={repos}
+						pullRequests={pullRequests}
+						onOpenRepo={onOpenRepo}
+						onOpenPullRequest={onOpenPullRequest}
+						reservedWidth={
 							showCreator
-								? "max-w-[calc(100%-6.75rem)]"
-								: "max-w-[calc(100%-4.5rem)]",
-						)}
-					>
-						<CloudWorkspaceReposBadge repos={repos} onOpenRepo={onOpenRepo} />
-						<CloudWorkspacePullRequestsBadge
-							pullRequests={pullRequests}
-							onOpenPullRequest={onOpenPullRequest}
-						/>
-					</span>
+								? CHIP_RESERVED_WIDTH.withCreator
+								: CHIP_RESERVED_WIDTH.withoutCreator
+						}
+					/>
 				</span>
 			</td>
 			<td className="w-0 pr-3 text-right">

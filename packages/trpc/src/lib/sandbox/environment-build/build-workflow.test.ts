@@ -40,6 +40,7 @@ function makeBuild(
 		commitSha: null,
 		goldenRef: null,
 		providerSandboxId: null,
+		workflowRunId: null,
 		error: null,
 		startedAt: new Date(0),
 		finishedAt: null,

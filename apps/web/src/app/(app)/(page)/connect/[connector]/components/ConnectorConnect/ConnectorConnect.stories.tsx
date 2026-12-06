@@ -165,6 +165,29 @@ export const SeveralAccounts: Story = {
 	},
 };
 
+export const SeveralAccountsNarrow: Story = {
+	args: { connections: [WORK_ACCOUNT, PERSONAL_ACCOUNT] },
+	globals: { viewport: { value: "mobile1", isRotated: false } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const range = document.createRange();
+		range.selectNodeContents(canvas.getByText("Reconnect required"));
+		const text = range.getBoundingClientRect();
+		const button = canvas
+			.getByRole("button", { name: "Reconnect" })
+			.getBoundingClientRect();
+		const overlaps =
+			text.left < button.right &&
+			button.left < text.right &&
+			text.top < button.bottom &&
+			button.top < text.bottom;
+		await expect(overlaps).toBe(false);
+		await expect(button.right).toBeLessThanOrEqual(
+			canvasElement.getBoundingClientRect().right,
+		);
+	},
+};
+
 export const Renaming: Story = {
 	args: { connections: [WORK_ACCOUNT, PERSONAL_ACCOUNT] },
 	play: async ({ canvasElement }) => {

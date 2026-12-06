@@ -3,18 +3,20 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { webParameters } from "@/lib/storybook/story-context";
 import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
 import { CLOUD_PERIODS } from "../../../fixtures";
-import { BillingSettings } from "./BillingSettings";
 import {
 	type ActivePlan,
 	answerAutumn,
 	BILLING_CLOUD_USAGE,
+	BILLING_DETAILS,
 	FREE_PLAN,
+	INVOICES,
 	LIST_PLANS,
 	MEMBER_MEMBERS,
 	ORGANIZATIONS,
 	OWNER_MEMBERS,
 	TEAM_PLAN,
-} from "./fixtures";
+} from "../../fixtures";
+import { BillingSettings } from "./BillingSettings";
 
 const answers = (activePlan: ActivePlan, more: Record<string, unknown> = {}) =>
 	webParameters({
@@ -24,12 +26,11 @@ const answers = (activePlan: ActivePlan, more: Record<string, unknown> = {}) =>
 			"organization.listMembers": OWNER_MEMBERS,
 			"billing.activePlan": activePlan,
 			"billing.cloudUsage": null,
+			"billing.details": BILLING_DETAILS,
+			"billing.invoices": INVOICES,
 			...more,
 		},
 	});
-
-const visible = (elements: HTMLElement[]) =>
-	elements.find((element) => element.checkVisibility());
 
 const meta = {
 	title: "Settings/Billing/Billing settings",
@@ -60,7 +61,10 @@ export const FreePlan: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Free plan")).toBeVisible();
-		await expect(await canvas.findByText("Plans")).toBeVisible();
+		await expect(
+			canvas.getByRole("link", { name: "Change plan" }),
+		).toHaveAttribute("href", "/settings/billing/plans");
+		await expect(canvas.queryByText("Plans")).not.toBeInTheDocument();
 		await expect(canvas.getByText("Northwind Labs")).toBeVisible();
 	},
 };
@@ -77,10 +81,14 @@ export const TeamPlanOwner: Story = {
 			await canvas.findByRole("button", { name: "Buy GB-hours" }),
 		).toBeVisible();
 		await expect(
-			canvas.getByRole("button", { name: "Manage billing" }),
+			canvas.getByRole("link", { name: "Change plan" }),
 		).toBeVisible();
 		await expect(
-			canvas.getByRole("button", { name: "Cancel plan" }),
+			canvas.queryByRole("button", { name: "Cancel plan" }),
+		).not.toBeInTheDocument();
+		await expect(await canvas.findByText("Billing details")).toBeVisible();
+		await expect(
+			await canvas.findByRole("button", { name: "Pay now" }),
 		).toBeVisible();
 	},
 };
@@ -136,14 +144,11 @@ export const Member: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			visible(
-				await canvas.findAllByText(
-					"Only an organization owner can change the plan.",
-				),
-			),
+			await canvas.findByRole("link", { name: "Change plan" }),
 		).toBeVisible();
+		await expect(canvas.queryByText("Billing details")).not.toBeInTheDocument();
 		await expect(
-			canvas.queryByRole("button", { name: "Cancel plan" }),
+			canvas.queryByRole("button", { name: "Pay now" }),
 		).not.toBeInTheDocument();
 	},
 };
@@ -161,28 +166,9 @@ export const Enterprise: Story = {
 		await expect(
 			canvas.getByText("Managed by your organization admin."),
 		).toBeVisible();
-	},
-};
-
-export const PlansLoadFailed: Story = {
-	beforeEach: answerAutumn({}),
-	play: async ({ canvasElement }) => {
 		await expect(
-			visible(
-				await within(canvasElement).findAllByText("Could not load plans."),
-			),
-		).toBeVisible();
-	},
-};
-
-export const MembersLoadFailed: Story = {
-	parameters: answers(FREE_PLAN, {
-		"organization.listMembers": trpcError("Members are unavailable"),
-	}),
-	play: async ({ canvasElement }) => {
-		await expect(
-			await within(canvasElement).findByText("Could not load members."),
-		).toBeVisible();
+			canvas.queryByRole("link", { name: "Change plan" }),
+		).not.toBeInTheDocument();
 	},
 };
 
@@ -191,11 +177,11 @@ export const BillingPortalFails: Story = {
 		"billing.portal": trpcError("Stripe is unavailable"),
 	}),
 	play: async ({ canvasElement }) => {
-		await userEvent.click(
-			await within(canvasElement).findByRole("button", {
-				name: "Manage billing",
-			}),
-		);
+		const [editDetails] = await within(canvasElement).findAllByRole("button", {
+			name: "Edit",
+		});
+		if (!editDetails) throw new Error("No Edit button");
+		await userEvent.click(editDetails);
 		await waitFor(() =>
 			expect(
 				within(document.body).getByText(

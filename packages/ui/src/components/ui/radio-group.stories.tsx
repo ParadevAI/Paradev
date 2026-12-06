@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { Label } from "./label";
 import { RadioGroup, RadioGroupItem } from "./radio-group";
 
@@ -47,7 +47,17 @@ export const Horizontal: Story = {
 	args: { orientation: "horizontal", className: "flex gap-6" },
 };
 
-export const Disabled: Story = { args: { disabled: true } };
+const labelOpacity = (canvasElement: HTMLElement, text: string | RegExp) =>
+	getComputedStyle(within(canvasElement).getByText(text)).opacity;
+
+export const Disabled: Story = {
+	args: { disabled: true },
+	play: async ({ canvasElement }) => {
+		for (const agent of agents) {
+			await expect(labelOpacity(canvasElement, agent.label)).toBe("0.5");
+		}
+	},
+};
 
 export const OneItemDisabled: Story = {
 	render: (args) => (
@@ -67,6 +77,10 @@ export const OneItemDisabled: Story = {
 			))}
 		</RadioGroup>
 	),
+	play: async ({ canvasElement }) => {
+		await expect(labelOpacity(canvasElement, /Gemini CLI/)).toBe("0.5");
+		await expect(labelOpacity(canvasElement, "Codex")).toBe("1");
+	},
 };
 
 export const Invalid: Story = {

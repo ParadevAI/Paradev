@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { Outbox } from "./outbox";
+import { Outbox, promptSteer } from "./outbox";
 
 test("a hold stops an in-progress flush before the next queued send", async () => {
 	let canSend = true;
@@ -52,4 +52,31 @@ test("a flush does not send an entry discarded while another send was pending", 
 	release();
 	await flushing;
 	expect(sent).toEqual([first.clientId]);
+});
+
+test("a prompt steers softly by default, hard on a pending approval, and not at all with no turn", () => {
+	const base = { runningTurnId: "t1", hasPendingApproval: false };
+	expect(promptSteer({ ...base, steer: true, softDefault: true })).toEqual({
+		expectedTurnId: "t1",
+		soft: true,
+	});
+	expect(promptSteer({ ...base, steer: false, softDefault: true })).toBe(
+		undefined,
+	);
+	expect(
+		promptSteer({
+			runningTurnId: "t1",
+			hasPendingApproval: true,
+			steer: false,
+			softDefault: true,
+		}),
+	).toEqual({ expectedTurnId: "t1" });
+	expect(
+		promptSteer({
+			...base,
+			runningTurnId: null,
+			steer: true,
+			softDefault: true,
+		}),
+	).toBe(undefined);
 });

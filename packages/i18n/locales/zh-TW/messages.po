@@ -807,6 +807,9 @@ msgstr "{actor} 取消關聯工作區 {workspace}"
 msgid "{actual} so far · ~{projected} projected"
 msgstr "目前{actual} · 預計約{projected}"
 
+msgid "{agentId} is watching"
+msgstr "{agentId} 正在關注"
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} 不允許你傳送訊息給其子代理程式。"
 
@@ -894,6 +897,9 @@ msgstr "{count, plural, one {#條評論} other {#條評論}}"
 
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {#個檔案} other {#個檔案}}"
+
+msgid "{count, plural, one {# more item} other {# more items}}"
+msgstr "{count, plural, other {另外 # 項}}"
 
 msgid "{count, plural, one {# new message} other {# new messages}}"
 msgstr "{count, plural, other {# 則新訊息}}"
@@ -1292,6 +1298,12 @@ msgstr "{noun, select, repository {請至少指定一個倉庫。} channel {請�
 
 msgid "{openCount} open"
 msgstr "{openCount}項已開啟"
+
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} 執行相反的操作。"
+
+msgid "{others, plural, one {{first} and # more repository} other {{first} and # more repositories}}"
+msgstr "{others, plural, other {{first} 及另外 # 個儲存庫}}"
 
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {此工作區中還有更改：# 個檔案} other {此工作區中還有更改：# 個檔案}}"
@@ -2870,6 +2882,9 @@ msgstr "代理程式能端到端完成跨檔案改動。"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "這裡有代理程式仍在運作。重試即可停止它並移動。"
+
+msgid "An agent is watching"
+msgstr "有代理正在關注"
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "代理程式會在雲端工作區中設定此環境（約 20 分鐘或更久）：安裝相依套件、撰寫設定組態，並詢問所需的密鑰。你可以隨時中斷，或在工作區中接手並自行完成設定。"
@@ -4508,6 +4523,9 @@ msgstr "正在檢查MCP伺服器…"
 
 msgid "Checking out a PR requires a project"
 msgstr "檢出PR需要一個專案"
+
+msgid "Checking pull requests"
+msgstr "正在檢查拉取請求"
 
 msgid "Checking pull requests in {what}"
 msgstr "正在檢查 {what} 的拉取請求"
@@ -6640,6 +6658,9 @@ msgstr "無法更新拉取請求"
 
 msgid "Couldn't update the Chat setting"
 msgstr "無法更新聊天設定"
+
+msgid "Couldn't update the follow-up setting"
+msgstr "無法更新後續訊息設定"
 
 msgid "Couldn't update the queue"
 msgstr "無法更新佇列"
@@ -9397,6 +9418,9 @@ msgstr "修正 web 中的新錯誤。每個錯誤都用測試重現，並開一�
 msgid "Fix production bugs"
 msgstr "修復正式環境的錯誤"
 
+msgid "Fix the failing tests"
+msgstr "修正失敗的測試"
+
 msgid "fix-auth-redirect"
 msgstr "fix-auth-redirect"
 
@@ -9486,6 +9510,9 @@ msgstr "在LinkedIn上關注我們"
 
 msgid "Follow us on X/Twitter"
 msgstr "在X/Twitter上關注我們"
+
+msgid "Follow-up messages"
+msgstr "後續訊息"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "在 #{channel} 跟進了 {who}"
@@ -9712,6 +9739,9 @@ msgstr "完整存取"
 
 msgid "Full access skips most approvals, but the agent still asks before some risky actions."
 msgstr "完整存取會略過大多數核准，但代理程式在執行某些有風險的操作前仍會詢問。"
+
+msgid "Full app sidebar system (SidebarProvider, SidebarMenu…)"
+msgstr "完整的應用程式側邊欄系統（SidebarProvider、SidebarMenu…）"
 
 msgid "Full changelog →"
 msgstr "完整更新日誌 →"
@@ -10973,9 +11003,6 @@ msgstr "已邀請"
 msgid "Invited By"
 msgstr "邀請人"
 
-msgid "Invoices and payment method"
-msgstr "發票與支付方式"
-
 msgid "iOS and Android"
 msgstr "iOS 和 Android"
 
@@ -11854,6 +11881,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "正在列出專案"
 
+msgid "Listing sessions"
+msgstr "正在列出會話"
+
 msgid "Listing sessions in {what}"
 msgstr "正在列出 {what} 的會話"
 
@@ -12179,9 +12209,6 @@ msgstr "管理 {title}"
 
 msgid "Manage accounts…"
 msgstr "管理帳號…"
-
-msgid "Manage billing"
-msgstr "管理帳單"
 
 msgid "Manage environment"
 msgstr "管理環境"
@@ -12999,6 +13026,9 @@ msgstr "新聊天"
 
 msgid "New Chat"
 msgstr "新建聊天"
+
+msgid "New comments on this page are sent to the agent as you leave them."
+msgstr "你在此頁面留下的新留言會隨時傳送給代理。"
 
 msgid "New environment"
 msgstr "新增環境"
@@ -14933,6 +14963,12 @@ msgstr "正在開啟 {appName}…"
 msgid "Opening {what}"
 msgstr "正在開啟 {what}"
 
+msgid "Opening a page"
+msgstr "正在開啟頁面"
+
+msgid "Opening a screen"
+msgstr "正在開啟畫面"
+
 msgid "Opening files"
 msgstr "開啟檔案"
 
@@ -15742,11 +15778,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "固定"
 
+msgid "Pin {count}"
+msgstr "固定 {count} 個"
+
 msgid "Pin {name}"
 msgstr "固定 {name}"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "在頁面上留下回饋，讓代理程式完成修改。"
+
+msgid "Pin selected workspaces"
+msgstr "固定選中的工作區"
 
 msgid "Pink"
 msgstr "粉色"
@@ -16436,6 +16478,9 @@ msgstr "常見問題"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "問題、回饋、支援，或者別的什麼都行。寫給我們，我們會轉給合適的人。"
 
+msgid "Queue"
+msgstr "加入佇列"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "將訊息加入佇列 · {SEND_NOW_KEYS} 立即傳送"
 
@@ -16577,6 +16622,9 @@ msgstr "React Native"
 msgid "React with {name}"
 msgstr "以 {name} 回應"
 
+msgid "react-hook-form bindings (FormField, FormItem, FormMessage…)"
+msgstr "react-hook-form 繫結（FormField、FormItem、FormMessage…）"
+
 msgid "Reaction added"
 msgstr "添加了回應"
 
@@ -16708,6 +16756,9 @@ msgstr "讀取中"
 msgid "Reading {what}"
 msgstr "正在讀取 {what}"
 
+msgid "Reading a session"
+msgstr "正在讀取會話"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "正在讀取自動化"
@@ -16828,6 +16879,9 @@ msgstr "最近檢視"
 msgid "Recents"
 msgstr "最近"
 
+msgid "Recharts container + tooltip themed via --chart-1…5 tokens"
+msgstr "透過 --chart-1…5 權杖設定主題的 Recharts 容器與提示框"
+
 msgid "Recommended size 256×256."
 msgstr "推薦尺寸256×256。"
 
@@ -16881,6 +16935,9 @@ msgstr "減少透明度"
 
 msgid "Ref {ref} · Path {path}"
 msgstr "參照 {ref} · 路徑 {path}"
+
+msgid "Refactor to shared helper"
+msgstr "重構為共用輔助函式"
 
 msgid "Referenced, not demoed"
 msgstr "僅作引用，未做演示"
@@ -17579,6 +17636,9 @@ msgstr "正在重新啟動 {label}…"
 msgid "Restarting {what}"
 msgstr "正在重新啟動 {what}"
 
+msgid "Restarting a workspace"
+msgstr "正在重新啟動工作區"
+
 msgid "Restarting agents on {accountLabel}."
 msgstr "正在{accountLabel}上重新啟動代理程式。"
 
@@ -17612,6 +17672,9 @@ msgstr "恢復方案"
 
 msgid "restore the agent defaults"
 msgstr "恢復代理程式預設設定"
+
+msgid "Restore the conversation to this point"
+msgstr "將對話還原到此處"
 
 msgid "Restore this automation to run it"
 msgstr "恢復此自動化後才能執行"
@@ -18842,6 +18905,9 @@ msgstr "傳送到聊天（{draftCount}）"
 
 msgid "Sending"
 msgstr "正在傳送"
+
+msgid "Sending a message"
+msgstr "正在傳送訊息"
 
 msgid "Sending a message to {what}"
 msgstr "正在傳送訊息至 {what}"
@@ -20097,6 +20163,9 @@ msgstr "正在開始新的聊天…"
 msgid "Starting a workspace on this pull request"
 msgstr "正在為此拉取請求啟動工作區"
 
+msgid "Starting an agent"
+msgstr "正在啟動代理程式"
+
 msgid "Starting an agent in {what}"
 msgstr "正在 {what} 中啟動代理程式"
 
@@ -20164,6 +20233,15 @@ msgstr "無法帶走"
 
 msgid "Steer"
 msgstr "引導"
+
+msgid "Steer message"
+msgstr "用訊息引導"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "「引導」會把後續訊息送入進行中的回合。「加入佇列」會保留到回合結束。"
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "引導目前回合；按⌘↩加入佇列"
 
 msgid "Step 1 of 2"
 msgstr "第 1 步，共 2 步"
@@ -20245,6 +20323,9 @@ msgstr "因使用上限而停止"
 
 msgid "Stopped moving {name}"
 msgstr "已停止移動 {name}"
+
+msgid "Stopping an agent"
+msgstr "正在停止代理程式"
 
 msgid "Stopping the agent in {what}"
 msgstr "正在停止 {what} 中的代理程式"
@@ -20333,6 +20414,9 @@ msgstr "套件，以及共享應用元件。點選任意匯入路徑即可複製
 
 msgid "Summarize the changes in this workspace"
 msgstr "總結此工作區中的變更"
+
+msgid "Summarize this diff"
+msgstr "摘要此差異"
 
 msgid "Summarizes the chat to free up context."
 msgstr "摘要對話以騰出上下文空間。"
@@ -21339,6 +21423,17 @@ msgstr "本輪失敗"
 
 msgid "The update can also:"
 msgstr "此更新還可以："
+
+msgid "The user wants the tooltip to show only the shortcut.\n"
+"\n"
+"1. Find the tooltip call sites.\n"
+"2. Drop the label, keep the `HotkeyLabel` keycaps.\n"
+"3. Verify the Kbd styling stays visible on the chip background."
+msgstr "使用者希望提示框只顯示快捷鍵。\n"
+"\n"
+"1. 找出提示框的呼叫位置。\n"
+"2. 移除標籤，保留 `HotkeyLabel` 鍵帽。\n"
+"3. 確認 Kbd 樣式在標籤背景上仍然可見。"
 
 msgid "The very beginning"
 msgstr "最開始"
@@ -23791,6 +23886,9 @@ msgstr "請先輸入訊息"
 
 msgid "Write a note and pick an agent. Your note arrives with the element's code and a cropped screenshot."
 msgstr "寫一則備註並選擇代理程式。備註會連同該元素的程式碼和裁剪後的截圖一起送達。"
+
+msgid "Write a PR description"
+msgstr "撰寫 PR 說明"
 
 msgid "Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue."
 msgstr "撰寫提示詞，然後選擇事件或排程，例如審查請求、Slack 訊息、Linear 議題、Sentry 議題或 Webhook。每次執行都會開啟一個工作區，你可以審查並繼續工作。"

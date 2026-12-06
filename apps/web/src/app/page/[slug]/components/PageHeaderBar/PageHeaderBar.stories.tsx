@@ -165,6 +165,17 @@ export const SharePopover: Story = {
 	},
 };
 
+export const SharePopoverNarrow: Story = {
+	globals: { viewport: { value: "mobile1", isRotated: false } },
+	play: async ({ canvasElement }) => {
+		const body = await openShare(canvasElement);
+		const popover = body.getByRole("dialog");
+		const { left, right } = popover.getBoundingClientRect();
+		await expect(left).toBeGreaterThanOrEqual(0);
+		await expect(right).toBeLessThanOrEqual(window.innerWidth);
+	},
+};
+
 export const SharePopoverAsViewer: Story = {
 	args: { page: SHARED_PAGE },
 	parameters: viewerParameters,

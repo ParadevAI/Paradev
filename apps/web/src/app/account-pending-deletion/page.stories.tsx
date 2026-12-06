@@ -49,6 +49,18 @@ export const DaysRemaining: Story = {
 	},
 };
 
+export const Narrow: Story = {
+	globals: { viewport: { value: "mobile1", isRotated: false } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const page = canvasElement.ownerDocument.documentElement;
+		await expect(
+			canvas.getByRole("button", { name: "Sign out" }),
+		).toBeVisible();
+		await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
+	},
+};
+
 export const DeletionDue: Story = {
 	parameters: webParameters({ session: sessionDeletionRequested(31) }),
 	play: async ({ canvasElement }) => {

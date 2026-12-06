@@ -151,7 +151,8 @@ export function PageSharePopover({
 			<PopoverTrigger asChild>{children}</PopoverTrigger>
 			<PopoverContent
 				align="end"
-				className="w-[32rem] p-0"
+				collisionPadding={8}
+				className="w-[32rem] max-w-(--radix-popover-content-available-width) p-0"
 				onInteractOutside={keepOpenForToasts}
 				onEscapeKeyDown={keepOpenWhileInviting}
 			>
