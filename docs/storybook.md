@@ -330,7 +330,9 @@ Mobile stories follow the rules above, with these changes:
 - A component that is a list (`FlatList` and the lists built on it) sets
   `parameters: { ownsScroll: true }`, so the preview does not put it in its ScrollView.
 - Images are data URIs from `.rnstorybook/fixtures/images.ts`, never remote URLs.
-- A component that needs the router, the auth session, tRPC or host data has no story.
+- A component that needs the router, the auth session, tRPC or host data has no story. A sheet
+  that renders `Stack.Screen` or `HeaderToolbar` needs the router: its story fails with "Couldn't
+  find a navigation object", and Storybook stops changing stories until the app is reinstalled.
 
 To open stories from a script, start Metro with a channel server and select a story over HTTP:
 
