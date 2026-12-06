@@ -10,7 +10,9 @@ import {
 import { type MailboxSyncResult, syncMailbox } from "./syncMailbox";
 
 export type GmailWatchOutcome =
-	| { status: "current" | "no_gmail_scope" | "watched" }
+	| {
+			status: "current" | "no_gmail_scope" | "no_gmail_service" | "watched";
+	  }
 	| {
 			status: "rewatched_after_lapse";
 			catchUp: MailboxSyncResult | { error: string };
@@ -78,7 +80,22 @@ export async function reconcileGmailWatch(
 		return { status: "current" };
 	}
 
-	const watched = await watch(connection.id, topicName);
+	let watched: Awaited<ReturnType<typeof watch>>;
+	try {
+		watched = await watch(connection.id, topicName);
+	} catch (error) {
+		// A Google Workspace account whose admin has not enabled Gmail.
+		if (
+			error instanceof Error &&
+			error.message === "Mail service not enabled"
+		) {
+			console.warn(
+				`[google/renew-watches] ${connection.id}: no Gmail service, skipped`,
+			);
+			return { status: "no_gmail_service" };
+		}
+		throw error;
+	}
 	await patch(connection.id, {
 		watchExpiresAt: watched.expiration,
 		// Continue from where we were; only a first watch starts from now.
