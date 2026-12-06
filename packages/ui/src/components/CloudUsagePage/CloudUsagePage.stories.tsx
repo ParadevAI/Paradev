@@ -2,8 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CloudUsagePage } from "./CloudUsagePage";
 import {
 	noPeriodsArgs,
+	oneDayArgs,
 	overviewArgs,
 	query,
+	rangeArgs,
 	STORY_TODAY,
 	StoryLink,
 	withSettingsShell,
@@ -17,6 +19,7 @@ const meta = {
 	args: {
 		Link: StoryLink,
 		isAdmin: true,
+		navigate: () => undefined,
 		today: STORY_TODAY,
 		...overviewArgs("northwind"),
 	},
@@ -38,6 +41,9 @@ export const PastPeriod: Story = {
 	args: overviewArgs("northwind", { back: 1 }),
 };
 export const Empty: Story = { args: overviewArgs("northwind", { back: 5 }) };
+/** Three days: only the dollars used in them, with no allowance. */
+export const CustomRange: Story = { args: rangeArgs.overview };
+export const OneDay: Story = { args: oneDayArgs };
 export const NoPeriods: Story = { args: noPeriodsArgs() };
 export const Loading: Story = { args: { byDay: query<CloudUsage>(undefined) } };
 export const LoadError: Story = {

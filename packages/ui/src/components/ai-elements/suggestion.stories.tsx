@@ -5,12 +5,12 @@ import { Suggestion, Suggestions } from "./suggestion";
 const prompts = [
 	"Fix the failing typecheck",
 	"Write tests for the retry helper",
-	"Explain how workspaces are created",
 	"Review my last commit",
 ];
 
 const manyPrompts = [
 	...prompts,
+	"Explain how workspaces are created",
 	"Find every caller of parseWorktreeList",
 	"Add a Storybook story for the sidebar",
 	"Draft a PR description for this branch",

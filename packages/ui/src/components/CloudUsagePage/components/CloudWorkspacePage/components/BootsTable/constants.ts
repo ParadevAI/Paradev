@@ -19,7 +19,7 @@ export const END_BADGES: Record<
 		label: msg({ message: "Stopped", context: "cloud workspace boot" }),
 		tone: "idle",
 	},
-	usage_limit: { label: msg({ message: "Usage limit" }), tone: "warn" },
+	usage_limit: { label: msg({ message: "Out of credits" }), tone: "warn" },
 	archived: {
 		label: msg({ message: "Archived", context: "cloud workspace status" }),
 		tone: "idle",

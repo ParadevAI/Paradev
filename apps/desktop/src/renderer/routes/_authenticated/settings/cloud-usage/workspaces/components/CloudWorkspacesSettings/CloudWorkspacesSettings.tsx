@@ -7,6 +7,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { CloudUsageLink } from "../../../components/CloudUsageLink";
 import { useCloudUsagePeriod } from "../../../hooks/useCloudUsagePeriod";
+import { cloudUsageRoute } from "../../../utils/cloudUsageRoute";
 
 interface CloudWorkspacesSettingsProps {
 	isAdmin: boolean;
@@ -42,13 +43,7 @@ export function CloudWorkspacesSettings({
 	return (
 		<CloudWorkspacesPage
 			Link={CloudUsageLink}
-			navigate={({ view: _, ...search }) =>
-				navigate({
-					to: "/settings/cloud-usage/workspaces",
-					search,
-					replace: true,
-				})
-			}
+			navigate={(to) => navigate({ ...cloudUsageRoute(to), replace: true })}
 			isAdmin={isAdmin}
 			periods={periods}
 			period={period}

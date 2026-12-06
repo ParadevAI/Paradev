@@ -45,6 +45,7 @@ import { terminalSessions, workspaces } from "../db/schema.ts";
 import type { EventBus } from "../events/index.ts";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager.ts";
 import { getProjectIncludingDeleted } from "../projects/local-project-store.ts";
+import { waitForAgentIntegrations } from "../runtime/agent-integrations-ready.ts";
 import {
 	getPathState,
 	inaccessiblePathMessage,
@@ -3199,7 +3200,7 @@ async function createTerminalSessionUnlocked({
 	// Use the preserved shell snapshot — never live process.env. Resolution
 	// runs in the background at startup so the server can listen immediately;
 	// wait for it here before the first PTY needs the snapshot.
-	await waitForTerminalBaseEnv();
+	await Promise.all([waitForTerminalBaseEnv(), waitForAgentIntegrations()]);
 	const baseEnv = getTerminalBaseEnv();
 	// Fallback matters for hosts not spawned by the desktop (CLI/systemd):
 	// without it the wrapper paths, hook guard env, and shell bootstrap all

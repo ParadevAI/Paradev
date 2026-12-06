@@ -958,6 +958,9 @@ msgstr "{count, plural, other {過去 30 日間に # 件のワークスペース
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {この期間に # 件のワークスペースで}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {# 件のワークスペースで}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {# 件のプルリクエストをマージしますか?}}"
 
@@ -3366,9 +3369,6 @@ msgstr "概要"
 
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "名前を挙げられるチームが少なくとも1つ、当社を含めて、四半期を通してF4のゲートをすべて通過し、その数値を公開する。"
-
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "チャージは月 {AUTO_TOPUP_MONTHLY_LIMIT} 回まで、つまり月に最大 {monthlyMax} です。"
 
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "プレビューを使えるポートは最大 {MAX_PREVIEW_PORTS} 個です。"
@@ -6989,6 +6989,9 @@ msgstr "現在のレベル"
 msgid "Current pace"
 msgstr "現在のペース"
 
+msgid "Current period"
+msgstr "現在の期間"
+
 msgid "Current plan"
 msgstr "現在のプラン"
 
@@ -8102,9 +8105,6 @@ msgstr "サーフェスごとに独自のタイポグラフィがあります。
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "ワークスペースごとに専用のクラウドマシンが割り当てられ、ノートパソコンを閉じても動き続けます。デスクトップやスマートフォンから様子を確認できます。"
-
-msgid "Earlier period"
-msgstr "前の期間"
 
 msgid "Early 2024"
 msgstr "2024年前半"
@@ -11360,6 +11360,12 @@ msgstr "直近4週間"
 msgid "Last 6 months"
 msgstr "直近6か月"
 
+msgid "Last 7 days"
+msgstr "過去 7 日間"
+
+msgid "Last 90 days"
+msgstr "過去 90 日間"
+
 msgid "Last active"
 msgstr "最終アクティブ"
 
@@ -11427,9 +11433,6 @@ msgstr "レイテンシ"
 
 msgid "Later messages are removed."
 msgstr "以降のメッセージは削除されます。"
-
-msgid "Later period"
-msgstr "次の期間"
 
 msgid "Latest"
 msgstr "最新"
@@ -15081,6 +15084,9 @@ msgstr "投資家一覧"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "2026年8月時点の当社の見立てです。自チームと、近くで見ているチームの実態にもとづいています。F3はほぼ通過済み、F4はほぼ未通過。この差が、これからの仕事です。"
 
+msgid "Out of credits"
+msgstr "クレジット切れ"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "メモリ不足"
@@ -16032,6 +16038,9 @@ msgstr "前の一致"
 
 msgid "Previous page"
 msgstr "前のページ"
+
+msgid "Previous period"
+msgstr "前の期間"
 
 msgid "Previous prompts"
 msgstr "以前のプロンプト"
@@ -22789,9 +22798,6 @@ msgstr "使用量"
 
 msgid "Usage is out of date"
 msgstr "使用状況が古くなっています"
-
-msgid "Usage limit"
-msgstr "使用量の上限"
 
 msgid "Usage limit reached"
 msgstr "使用量の上限に達しました"
