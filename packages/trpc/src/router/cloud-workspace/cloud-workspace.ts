@@ -23,6 +23,7 @@ import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
+import { env } from "../../env";
 import {
 	organizationMachineSizes,
 	resolveMachineSize,
@@ -261,6 +262,11 @@ export const cloudWorkspaceRouter = {
 		}
 	}),
 
+	/** The gate a workspace's ticket URL is on, so a client can know that URL before the workspace exists. */
+	gateOrigin: personProcedure.query(() => ({
+		origin: env.SANDBOX_GATE_ORIGIN,
+	})),
+
 	list: personProcedure
 		.input(
 			z.object({
@@ -405,6 +411,8 @@ export const cloudWorkspaceRouter = {
 		.input(
 			z.object({
 				organizationId: z.string().uuid(),
+				/** The caller's own id, so it can open the workspace before this returns. */
+				id: z.string().uuid().optional(),
 				/** Omitted when the user didn't type one; then `prompt` names it. */
 				name: z.string().min(1).max(200).optional(),
 				prompt: z.string().max(CLOUD_AGENT_PROMPT_MAX_LENGTH).optional(),
@@ -489,6 +497,7 @@ export const cloudWorkspaceRouter = {
 
 			let skippedChats: SkippedChat[] = [];
 			const row = await startCloudWorkspace({
+				id: input.id,
 				organizationId: input.organizationId,
 				userId: ctx.principal.userId,
 				environmentId: input.environmentId,
@@ -558,6 +567,11 @@ export const cloudWorkspaceRouter = {
 				tags: input.tags ?? [],
 				/** Chats of a moving workspace that could not move, and stay where they were. */
 				skippedChats,
+				ticket: await mintSandboxGateAccess({
+					workspaceId: row.id,
+					userId: ctx.principal.userId,
+					port: HOST_SERVICE_PORT,
+				}),
 			};
 		}),
 

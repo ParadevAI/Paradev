@@ -139,6 +139,8 @@ export interface StartCloudWorkspaceInput {
 	/** Normalized workspace tags, filed under `userId`. */
 	tags?: string[];
 	beforeProvision?: (workspaceId: string) => Promise<void>;
+	/** The caller's own id for the workspace; an id already taken fails the create. */
+	id?: string;
 }
 
 async function bootableEnvironment(args: StartCloudWorkspaceInput) {
@@ -209,7 +211,7 @@ async function start(args: StartCloudWorkspaceInput) {
 	// name can be derived before the insert. A placeholder would briefly
 	// leave two rows sharing ("vercel", ""), which the unique constraint
 	// rejects whenever two creates overlap.
-	const id = crypto.randomUUID();
+	const id = args.id ?? crypto.randomUUID();
 	const providerSandboxId = sandboxNameFor(id);
 	const name = args.name ?? FALLBACK_NAME;
 	const [row] = await db

@@ -36,6 +36,8 @@ let restartedWith: string[] = [];
 
 const ENVIRONMENT_ID = "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b";
 let inserted: unknown[] = [];
+let updated: unknown[] = [];
+const TAKEN_ID = "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f";
 let queuedJobs: { launch?: { surface?: string; effort?: string } }[] = [];
 let environmentSize: string | null = null;
 let sizeLookups: (string | null | undefined)[] = [];
@@ -60,12 +62,19 @@ stub(db.query.users, {
 });
 stub(db, {
 	update: () => ({
-		set: (values: Record<string, unknown>) => ({
-			where: () => ({ returning: async () => [{ ...ROW, ...values }] }),
-		}),
+		set: (values: Record<string, unknown>) => {
+			updated.push(values);
+			return {
+				where: () => ({ returning: async () => [{ ...ROW, ...values }] }),
+			};
+		},
 	}),
 	insert: () => ({
 		values: (values: Record<string, unknown> | unknown[]) => {
+			if (!Array.isArray(values) && values.id === TAKEN_ID) {
+				const taken = Promise.reject(new Error("duplicate key value"));
+				return Object.assign(taken, { returning: () => taken });
+			}
 			inserted.push(values);
 			return Object.assign(Promise.resolve(), {
 				returning: async () => [{ ...ROW, ...values }],
@@ -231,6 +240,7 @@ beforeEach(() => {
 	recordedAsleep = [];
 	endedBoots = [];
 	inserted = [];
+	updated = [];
 	queuedJobs = [];
 	environmentSize = null;
 	sizeLookups = [];
@@ -267,6 +277,25 @@ describe("cloudWorkspace.create", () => {
 			mode: "plan",
 		});
 		expect(row.initialLaunch).toMatchObject({ surface: "chat" });
+	});
+
+	test("a create with an id that already exists fails and writes nothing to that workspace", async () => {
+		await expect(
+			create({ id: TAKEN_ID, agent: "claude", prompt: "Fix the build" }),
+		).rejects.toThrow();
+		expect({ inserted, updated, queuedJobs }).toEqual({
+			inserted: [],
+			updated: [],
+			queuedJobs: [],
+		});
+	});
+
+	test("opens with the caller's id and answers a ticket for it", async () => {
+		const row = await create({ id: WORKSPACE_ID });
+		expect(row).toMatchObject({
+			id: WORKSPACE_ID,
+			ticket: { url: expect.any(String), token: expect.any(String) },
+		});
 	});
 
 	test("boots at the environment's size when the create names none", async () => {
