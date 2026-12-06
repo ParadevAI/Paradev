@@ -1284,7 +1284,7 @@
 					"type": "oauth2",
 					"label": "Paradev account",
 					"client": "dynamic",
-					"authorization_url": "https://admin.paradev.com/api/mcp/cloud",
+					"authorization_url": "https://admin.paradev.com/api/mcp",
 					"scopes": ["openid", "email", "profile", "offline_access"],
 					"identity": {
 						"url": "https://api.superset.sh/api/auth/oauth2/userinfo",

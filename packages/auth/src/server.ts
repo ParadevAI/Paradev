@@ -417,7 +417,7 @@ export const auth = betterAuth({
 			accessTokenExpiresIn: 60 * 60 * 24 * 7,
 			validAudiences: [
 				...acceptedAudiences(env.NEXT_PUBLIC_API_URL),
-				...(adminMcpUrl ? [adminMcpUrl] : []),
+				...(adminMcpUrl ? [adminMcpUrl, `${adminMcpUrl}/cloud`] : []),
 			],
 			silenceWarnings: {
 				oauthAuthServerConfig: true,
