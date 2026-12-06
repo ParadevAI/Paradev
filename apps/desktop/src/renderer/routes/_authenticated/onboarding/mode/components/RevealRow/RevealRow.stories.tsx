@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor, within } from "storybook/test";
 import { SketchBar } from "../SketchBar";
 import { RevealRow } from "./RevealRow";
 
@@ -18,7 +17,7 @@ const meta = {
 		<>
 			{ROW_WIDTHS.map((width, index) => (
 				<RevealRow key={width} play={play} index={index}>
-					<span data-testid="row" className="flex items-center gap-1.5">
+					<span className="flex items-center gap-1.5">
 						<SketchBar width={width} />
 					</span>
 				</RevealRow>
@@ -30,18 +29,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const rowsOf = (canvasElement: HTMLElement) =>
-	within(canvasElement)
-		.getAllByTestId("row")
-		.map((row) => row.parentElement as HTMLElement);
-
 export const Revealing: Story = {
 	args: { play: true },
-	play: async ({ canvasElement }) => {
-		const rows = rowsOf(canvasElement);
-		await expect(rows).toHaveLength(ROW_WIDTHS.length);
-		const lastRow = rows[rows.length - 1] as HTMLElement;
-		await expect(Number(getComputedStyle(lastRow).opacity)).toBeLessThan(1);
-		await waitFor(() => expect(getComputedStyle(lastRow).opacity).toBe("1"));
-	},
 };

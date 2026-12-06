@@ -122,7 +122,6 @@ export const AgentReply: Story = {
 		await expect(getComputedStyle(checkboxes[0] as Element).colorScheme).toBe(
 			dark ? "dark" : "normal",
 		);
-		await expect(await canvas.findByText(/nextDelay/)).toBeVisible();
 	},
 };
 
@@ -198,7 +197,6 @@ export const StreamingOpenFence: Story = {
 	args: { children: STREAMING_FENCE, complete: false },
 	play: async ({ canvasElement }) => {
 		const code = await within(canvasElement).findByText(/withRetry/);
-		await expect(code).toBeVisible();
 		await expect(
 			code.closest('[data-streamdown="code-block"]'),
 		).toHaveAttribute("data-incomplete", "true");

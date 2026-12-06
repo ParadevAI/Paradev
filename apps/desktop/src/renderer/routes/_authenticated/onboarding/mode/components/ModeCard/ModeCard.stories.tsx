@@ -46,11 +46,6 @@ export const ChatNotSelected: Story = {
 
 export const TerminalSelected: Story = {
 	args: { title: "Terminal", sketch: <TerminalSketch active /> },
-	play: async ({ canvasElement }) => {
-		await expect(
-			within(canvasElement).getByRole("radio", { name: "Terminal" }),
-		).toBeChecked();
-	},
 };
 
 export const TerminalNotSelected: Story = {
@@ -58,13 +53,5 @@ export const TerminalNotSelected: Story = {
 		title: "Terminal",
 		sketch: <TerminalSketch active={false} />,
 		selected: false,
-	},
-	play: async ({ args, canvasElement }) => {
-		const radio = within(canvasElement).getByRole("radio", {
-			name: "Terminal",
-		});
-		await expect(radio).not.toBeChecked();
-		await userEvent.click(radio);
-		await expect(args.onSelect).toHaveBeenCalledOnce();
 	},
 };

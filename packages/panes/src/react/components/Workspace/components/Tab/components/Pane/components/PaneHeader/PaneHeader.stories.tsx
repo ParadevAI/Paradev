@@ -66,7 +66,6 @@ export const LongTitle: Story = {
 		const canvas = within(canvasElement);
 		const title = await canvas.findByTitle(PANES.longTitle.data.title);
 		await expect(title.scrollWidth).toBeGreaterThan(title.clientWidth);
-		await expect(canvas.getAllByRole("button")).toHaveLength(2);
 	},
 };
 

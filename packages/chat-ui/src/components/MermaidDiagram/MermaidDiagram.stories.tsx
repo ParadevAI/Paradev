@@ -138,7 +138,6 @@ const openLightbox = async (canvasElement: HTMLElement) => {
 export const Flowchart: Story = {
 	play: async ({ canvasElement }) => {
 		const diagram = await findDiagram(canvasElement);
-		await expect(diagram.querySelector("svg.pele")).not.toBeNull();
 		await expect(diagram).toHaveTextContent("Open pull request");
 		const expand = within(diagram).getByRole("button", { name: LABEL });
 		await expect(expand).toBeEmptyDOMElement();

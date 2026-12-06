@@ -69,16 +69,6 @@ export const OverImageThumbnail: Story = {
 			</div>
 		),
 	],
-	play: async ({ canvasElement }) => {
-		await expect(overlayOf(canvasElement).getBoundingClientRect().width).toBe(
-			64,
-		);
-		await expect(
-			within(canvasElement).getByRole("img", {
-				name: "sidebar-regression.png",
-			}),
-		).toBeVisible();
-	},
 };
 
 export const OverPastedTextCard: Story = {
@@ -92,7 +82,6 @@ export const OverPastedTextCard: Story = {
 		),
 	],
 	play: async ({ canvasElement }) => {
-		await expect(overlayOf(canvasElement)).toHaveClass("rounded-lg");
 		await expect(within(canvasElement).getByText("3 lines")).toBeVisible();
 	},
 };

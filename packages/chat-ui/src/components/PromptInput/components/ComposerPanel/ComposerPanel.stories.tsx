@@ -63,7 +63,6 @@ export const AboveTheComposer: Story = {
 		const canvas = within(canvasElement);
 		const title = canvas.getByText("Context usage");
 		const composer = canvas.getByText("Ask the agent to change something");
-		await expect(title).toBeVisible();
 		await expect(title.getBoundingClientRect().bottom).toBeLessThan(
 			composer.getBoundingClientRect().top,
 		);

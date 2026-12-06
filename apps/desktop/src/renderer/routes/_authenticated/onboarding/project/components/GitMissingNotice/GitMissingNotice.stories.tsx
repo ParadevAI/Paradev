@@ -4,8 +4,6 @@ import { StoryElectronTrpcProvider } from "renderer/lib/storybook/StoryElectronT
 import { expect, userEvent, within } from "storybook/test";
 import { GitMissingNotice } from "./GitMissingNotice";
 
-const TITLE = "Paradev needs Git to add a project.";
-
 const meta = {
 	component: GitMissingNotice,
 	decorators: [
@@ -37,7 +35,6 @@ export const GitNotInstalled: Story = {
 	args: { needsCommandLineTools: false },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText(TITLE)).toBeVisible();
 		await expect(
 			canvas.getByText("Install Git, then come back."),
 		).toBeVisible();

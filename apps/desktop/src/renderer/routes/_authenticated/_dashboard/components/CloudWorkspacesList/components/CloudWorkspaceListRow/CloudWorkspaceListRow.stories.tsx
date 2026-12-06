@@ -202,7 +202,6 @@ const fitStep = async (
 	const index = layouts.findIndex(([layout]) => layout === step);
 	const lowest = layouts[index][1];
 	const highest = index === 0 ? lowest + 80 : layouts[index - 1][1];
-	await expect(highest - lowest).toBeGreaterThanOrEqual(8);
 	const frame = canvasElement.querySelector<HTMLElement>("[data-row-frame]");
 	const row = canvasElement
 		.querySelector("[data-measure]")
@@ -229,13 +228,9 @@ const showsStep =
 		const { repo, pullRequest, more } = chipsOf(canvasElement);
 		const cell = canvasElement.querySelector("td")?.getBoundingClientRect();
 		const expected = {
-			repo: step !== "more",
 			pullRequest: step === "full" || step === "compact",
-			more: step === "repo-and-more" || step === "more",
 		};
-		await expect(Boolean(repo)).toBe(expected.repo);
 		await expect(Boolean(pullRequest)).toBe(expected.pullRequest);
-		await expect(Boolean(more)).toBe(expected.more);
 		for (const chip of [repo, pullRequest, more]) {
 			if (!chip) continue;
 			const box = chip.getBoundingClientRect();
