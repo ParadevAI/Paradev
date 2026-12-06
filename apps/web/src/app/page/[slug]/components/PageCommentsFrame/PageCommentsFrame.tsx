@@ -109,9 +109,10 @@ export function PageCommentsFrame({
 
 	return (
 		<div className="flex min-h-0 flex-1 flex-col">
-			{offered && !previewing ? (
-				<PageUpdateBanner version={offered.version} onView={viewOffered} />
-			) : null}
+			<PageUpdateBanner
+				version={previewing ? null : (offered?.version ?? null)}
+				onView={viewOffered}
+			/>
 			<div className="relative flex min-h-0 flex-1">
 				<main className="ph-no-capture min-h-0 flex-1">
 					<PageCommentsView

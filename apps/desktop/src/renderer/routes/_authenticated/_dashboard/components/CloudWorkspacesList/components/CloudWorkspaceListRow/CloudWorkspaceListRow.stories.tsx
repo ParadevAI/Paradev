@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { CloudWorkspaceListRow } from "./CloudWorkspaceListRow";
 
 const meta = {
@@ -207,6 +207,22 @@ const showsStep =
 		if (more) {
 			await expect(more).toHaveTextContent(step === "more" ? "+2" : "+1");
 		}
+		await userEvent.hover((step === "more" ? more : repo) as HTMLElement);
+		const card = await waitFor(() => {
+			const open = document.querySelector<HTMLElement>(
+				"[data-slot=hover-card-content]",
+			);
+			expect(open).toBeTruthy();
+			return open as HTMLElement;
+		});
+		const name = await within(card).findByText(LONG_REPO);
+		await waitFor(() => {
+			expect(name).toBeVisible();
+			expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth);
+			expect(name.getBoundingClientRect().right).toBeLessThanOrEqual(
+				card.getBoundingClientRect().right,
+			);
+		});
 	};
 
 const longRepo = { item: { ...meta.args.item, repos: [LONG_REPO] } };

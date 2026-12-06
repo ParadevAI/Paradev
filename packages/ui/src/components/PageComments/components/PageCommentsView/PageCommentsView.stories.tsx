@@ -293,9 +293,10 @@ function NoticeComesAndGoes(args: ComponentProps<typeof PageCommentsView>) {
 			<PageScene
 				{...args}
 				banner={
-					shown ? (
-						<PageUpdateBanner version={5} onView={() => setShown(false)} />
-					) : null
+					<PageUpdateBanner
+						version={shown ? 5 : null}
+						onView={() => setShown(false)}
+					/>
 				}
 			/>
 		</>
@@ -308,21 +309,48 @@ export const NoticeAppearsAndGoes: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await pin(canvasElement, "5 comments");
-		const frame = () =>
-			canvasElement.querySelector("iframe")?.getBoundingClientRect().top;
-		const before = pinsOnPage(canvasElement);
-		const topBefore = frame() ?? 0;
+		const frameTop = () =>
+			canvasElement.querySelector("iframe")?.getBoundingClientRect().top ?? 0;
+		const before = pinsOnPage(canvasElement).join(" ");
+		const topBefore = frameTop();
+
+		const watchTransition = async () => {
+			const tops = new Set<number>();
+			const pins = new Set<string>();
+			let still = 0;
+			let last = frameTop();
+			while (still < 5) {
+				await new Promise(requestAnimationFrame);
+				const top = frameTop();
+				tops.add(Math.round(top));
+				pins.add(pinsOnPage(canvasElement).join(" "));
+				still = top === last ? still + 1 : 0;
+				last = top;
+			}
+			return { tops, pins, settled: last };
+		};
+		const isBetween = (value: number, a: number, b: number) =>
+			value > Math.min(a, b) + 1 && value < Math.max(a, b) - 1;
 
 		fireEvent.click(canvas.getByRole("button", { name: "Publish version 5" }));
 		await canvas.findByRole("status");
-		await waitFor(() => expect(frame()).toBeGreaterThan(topBefore));
-		await waitFor(() => expect(pinsOnPage(canvasElement)).toEqual(before));
+		const opening = await watchTransition();
+		const topOpen = opening.settled;
+		await expect(topOpen).toBeGreaterThan(topBefore);
+		await expect(
+			[...opening.tops].some((top) => isBetween(top, topBefore, topOpen)),
+		).toBe(true);
+		await expect([...opening.pins]).toEqual([before]);
 		await expectNoticeAboveContent(canvasElement);
 
 		await userEvent.click(canvas.getByRole("button", { name: "View" }));
 		await waitFor(() => expect(canvas.queryByRole("status")).toBeNull());
-		await waitFor(() => expect(frame()).toBe(topBefore));
-		await waitFor(() => expect(pinsOnPage(canvasElement)).toEqual(before));
+		const closing = await watchTransition();
+		await expect(closing.settled).toBe(topBefore);
+		await expect(
+			[...closing.tops].some((top) => isBetween(top, topBefore, topOpen)),
+		).toBe(true);
+		await expect([...closing.pins]).toEqual([before]);
 	},
 };
 

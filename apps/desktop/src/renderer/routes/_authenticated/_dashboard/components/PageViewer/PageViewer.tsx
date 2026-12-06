@@ -244,9 +244,10 @@ export function PageViewer({
 						onExit={onExitPreview}
 					/>
 				) : null}
-				{offeredVersion !== null && !previewing ? (
-					<PageUpdateBanner version={offeredVersion} onView={viewOffered} />
-				) : null}
+				<PageUpdateBanner
+					version={previewing ? null : offeredVersion}
+					onView={viewOffered}
+				/>
 				<div className="relative flex min-h-0 w-full flex-1">
 					<div className="min-h-0 min-w-0 flex-1">
 						<PageCommentsView

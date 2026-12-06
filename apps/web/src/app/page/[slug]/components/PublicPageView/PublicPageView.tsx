@@ -98,9 +98,10 @@ export function PublicPageView({
 			</div>
 
 			<main className="ph-no-capture flex min-h-0 flex-1 flex-col">
-				{offered ? (
-					<PageUpdateBanner version={offered.version} onView={viewOffered} />
-				) : null}
+				<PageUpdateBanner
+					version={offered?.version ?? null}
+					onView={viewOffered}
+				/>
 				<div className="min-h-0 flex-1">
 					<PageFrame ref={frameRef} src={viewUrl} title={title} />
 				</div>
