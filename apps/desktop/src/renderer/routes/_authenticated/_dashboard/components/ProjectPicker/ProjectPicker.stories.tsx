@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ProjectPicker } from "./ProjectPicker";
 
 const projects = [
@@ -37,4 +37,16 @@ export const NoProject: Story = {};
 
 export const WithProject: Story = { args: { project: projects[0] } };
 
-export const NoProjectsYet: Story = { args: { projects: [] } };
+export const NoProjectsYet: Story = {
+	args: { projects: [] },
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Add to project" }),
+		);
+		const body = within(document.body);
+		await waitFor(() => expect(body.getByRole("dialog")).toBeVisible());
+		await expect(
+			body.getAllByRole("option").map((option) => option.textContent),
+		).toEqual(["No project", "Create project…"]);
+	},
+};

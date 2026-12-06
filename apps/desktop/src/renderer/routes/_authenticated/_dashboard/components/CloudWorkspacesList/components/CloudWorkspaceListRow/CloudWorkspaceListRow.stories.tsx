@@ -1,12 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { CloudWorkspaceListRow } from "./CloudWorkspaceListRow";
 
 const meta = {
 	component: CloudWorkspaceListRow,
 	decorators: [
-		(Story) => (
-			<div className="w-[880px] bg-background p-6">
+		(Story, { parameters }) => (
+			<div
+				className="bg-background p-6"
+				style={{ width: parameters.frameWidth ?? 880 }}
+			>
 				<table className="w-full">
 					<tbody>
 						<Story />
@@ -141,17 +144,6 @@ export const ManyReposAndPullRequests: Story = {
 	},
 };
 
-export const ManyPeople: Story = {
-	args: {
-		item: {
-			...meta.args.item,
-			workspace: {
-				...meta.args.item.workspace,
-			},
-		},
-	},
-};
-
 export const LongName: Story = {
 	args: {
 		item: {
@@ -163,6 +155,55 @@ export const LongName: Story = {
 			repos: ["superset-sh/superset", "superset-sh/docs"],
 		},
 	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const name = canvas.getByRole("button", { name: /^Migrate every sandbox/ });
+		await expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
+		const chip = canvas.getByRole("button", { name: /superset/ });
+		await expect(chip.scrollWidth).toBe(chip.clientWidth);
+	},
+};
+
+const MIN_NAME_WIDTH = 64;
+
+const narrowPlay: Story["play"] = async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	const cell = canvasElement.querySelector("td");
+	const name = canvas.getByRole("button", { name: "Cloud presence" });
+	const chip = canvas.getByRole("button", { name: /cloud-workspace-sandbox/ });
+	const group = chip.parentElement;
+	await expect(cell).not.toBeNull();
+	await expect(group).not.toBeNull();
+	await expect(name.getBoundingClientRect().width).toBeGreaterThanOrEqual(
+		MIN_NAME_WIDTH,
+	);
+	await expect(group?.getBoundingClientRect().right).toBeLessThanOrEqual(
+		cell?.getBoundingClientRect().right ?? 0,
+	);
+};
+
+export const NarrowWithLongRepo: Story = {
+	parameters: { frameWidth: 420 },
+	args: {
+		item: {
+			...meta.args.item,
+			repos: ["superset-sh/cloud-workspace-sandbox-golden-images"],
+		},
+	},
+	play: narrowPlay,
+};
+
+export const NarrowWithLongRepoAndNoCreator: Story = {
+	parameters: { frameWidth: 420 },
+	args: {
+		showCreator: true,
+		item: {
+			...meta.args.item,
+			workspace: { ...meta.args.item.workspace, createdBy: null },
+			repos: ["superset-sh/cloud-workspace-sandbox-golden-images"],
+		},
+	},
+	play: narrowPlay,
 };
 
 export const Unread: Story = {

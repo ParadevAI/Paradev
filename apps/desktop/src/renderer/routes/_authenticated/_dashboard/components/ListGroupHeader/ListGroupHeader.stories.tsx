@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { ListGroupHeader } from "./ListGroupHeader";
 
 const meta = {
@@ -36,6 +36,12 @@ export const Collapsed: Story = {
 
 export const WithAction: Story = {
 	args: { action: { label: "New workspace", onClick: fn() } },
+	play: async ({ canvasElement }) => {
+		await userEvent.tab();
+		await expect(
+			within(canvasElement).getByRole("button", { name: "New workspace" }),
+		).toBeVisible();
+	},
 };
 
 export const Empty: Story = {

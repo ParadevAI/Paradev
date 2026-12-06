@@ -54,7 +54,7 @@ export function ListGroupHeader({
 							type="button"
 							onClick={action.onClick}
 							aria-label={action.label}
-							className="absolute right-3 hidden size-6 items-center justify-center rounded-md text-muted-foreground group-hover/header:flex hover:bg-fill-hover hover:text-foreground focus-visible:flex"
+							className="absolute right-3 hidden size-6 items-center justify-center rounded-md text-muted-foreground group-hover/header:flex group-has-[:focus-visible]/header:flex hover:bg-fill-hover hover:text-foreground"
 						>
 							<LuPlus className="size-3.5" />
 						</button>
