@@ -26,7 +26,6 @@ import { startSandboxAgentStatusReporter } from "./runtime/sandbox-agent-status"
 import { startSandboxBoxPressureReporter } from "./runtime/sandbox-box-pressure";
 import {
 	agentTurnInProgress,
-	clientRequestSince,
 	startSandboxKeepalive,
 } from "./runtime/sandbox-keepalive";
 import { startSandboxPullRequestReporter } from "./runtime/sandbox-pull-requests";
@@ -109,6 +108,7 @@ async function main(): Promise<void> {
 			? new SandboxApiAuthProvider()
 			: authProvider;
 
+	let keepalive: ReturnType<typeof startSandboxKeepalive> | undefined;
 	const {
 		app,
 		injectWebSocket,
@@ -119,9 +119,9 @@ async function main(): Promise<void> {
 		readLinkedPullRequests,
 		onPullRequestLinked,
 		terminalAgentStore,
-		lastClientRequestAt,
 		agentJobs,
 	} = createApp({
+		onClientRequest: () => keepalive?.noteClientRequest(),
 		config: {
 			organizationId: env.ORGANIZATION_ID,
 			dbPath: env.HOST_DB_PATH,
@@ -214,13 +214,12 @@ async function main(): Promise<void> {
 			if (boxLogsEnabled()) {
 				startSandboxBootPhaseLog({ path: SANDBOX_PATHS.bootLog });
 			}
-			startSandboxKeepalive({
+			keepalive = startSandboxKeepalive({
 				keepalive: (pingsEveryMs) =>
 					api.sandbox.keepalive.mutate({ pingsEveryMs }),
 				busy: [
 					agentTurnInProgress(() => terminalAgentStore.list()),
 					() => agentJobs.hasRunning(),
-					clientRequestSince(lastClientRequestAt),
 				],
 			});
 			startSandboxPullRequestReporter({

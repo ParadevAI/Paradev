@@ -1,6 +1,8 @@
 import { agentIsBusy } from "../../page-watch/trigger";
 import type { TerminalAgentBinding } from "../../terminal-agents/types";
 
+// Use can begin a minute before the session ends, so look often and ping rarely.
+const TICK_MS = 60_000;
 const PING_EVERY_MS = 5 * 60_000;
 // A terminal agent killed mid-turn never sends its Stop hook.
 const MAX_QUIET_TURN_MS = 4 * 60 * 60_000;
@@ -21,34 +23,36 @@ export function agentTurnInProgress(
 		);
 }
 
-export function clientRequestSince(
-	lastRequestAt: () => number,
-	intervalMs = PING_EVERY_MS,
-): BusyCheck {
-	return (now) => now - lastRequestAt() < intervalMs;
-}
-
 /**
- * Asks the API for more session time each interval the box is in use. The API
- * tops the session up past the next ping, so the box stops soon after its last
- * use, whether or not anyone has the workspace open.
+ * Asks the API for more session time while the box is in use. The API tops
+ * the session up past the next ping, so the box stops soon after its last
+ * use, whether or not anyone has the workspace open. A client request pings
+ * at once.
  */
 export function startSandboxKeepalive(args: {
 	keepalive: (pingsEveryMs: number) => Promise<unknown>;
 	busy: BusyCheck[];
-	intervalMs?: number;
-}): () => void {
-	const intervalMs = args.intervalMs ?? PING_EVERY_MS;
+	tickMs?: number;
+	pingEveryMs?: number;
+}): { noteClientRequest: () => void; stop: () => void } {
+	const pingEveryMs = args.pingEveryMs ?? PING_EVERY_MS;
+	let lastPingAt = Number.NEGATIVE_INFINITY;
+	let lastRequestAt = Number.NEGATIVE_INFINITY;
 	let ticking = false;
+	const busy: BusyCheck[] = [
+		(now) => now - lastRequestAt < pingEveryMs,
+		...args.busy,
+	];
 
 	const tick = async () => {
-		if (ticking) return;
+		const now = Date.now();
+		if (ticking || now - lastPingAt < pingEveryMs) return;
 		ticking = true;
 		try {
-			const now = Date.now();
-			for (const check of args.busy) {
+			for (const check of busy) {
 				if (await check(now)) {
-					await args.keepalive(intervalMs);
+					await args.keepalive(pingEveryMs);
+					lastPingAt = now;
 					return;
 				}
 			}
@@ -62,7 +66,13 @@ export function startSandboxKeepalive(args: {
 		}
 	};
 
-	const timer = setInterval(() => void tick(), intervalMs);
+	const timer = setInterval(() => void tick(), args.tickMs ?? TICK_MS);
 	timer.unref?.();
-	return () => clearInterval(timer);
+	return {
+		noteClientRequest: () => {
+			lastRequestAt = Date.now();
+			void tick();
+		},
+		stop: () => clearInterval(timer),
+	};
 }

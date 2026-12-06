@@ -114,6 +114,8 @@ export interface CreateAppOptions {
 		hostAuth: HostAuthProvider;
 		credentials: GitCredentialProvider;
 	};
+	/** The CLI or an automation called; the desktop sends no launch source. */
+	onClientRequest?: () => void;
 	/**
 	 * Test-harness override hooks. Production never sets these — `createApp`
 	 * builds each subsystem itself when omitted. `db` is overridden so tests
@@ -146,8 +148,6 @@ export interface CreateAppResult {
 	>;
 	onPullRequestLinked: (listener: () => void) => () => void;
 	terminalAgentStore: TerminalAgentStore;
-	/** When the CLI or an automation last called this host; the desktop sends no launch source. */
-	lastClientRequestAt: () => number;
 	agentJobs: AgentJobRunner;
 	dispose: () => Promise<void>;
 }
@@ -241,12 +241,11 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			],
 		}),
 	);
-	let lastClientRequestAt = 0;
 	app.use("*", (c, next) => {
 		const source = parseLaunchSource(
 			c.req.header(SUPERSET_LAUNCH_SOURCE_HEADER),
 		);
-		if (source) lastClientRequestAt = Date.now();
+		if (source) options.onClientRequest?.();
 		return withLaunchSource(source, next);
 	});
 
@@ -754,7 +753,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		onPullRequestLinked: (listener) =>
 			pullRequestRuntime.onPullRequestLinked(listener),
 		terminalAgentStore,
-		lastClientRequestAt: () => lastClientRequestAt,
 		agentJobs,
 		dispose,
 	};

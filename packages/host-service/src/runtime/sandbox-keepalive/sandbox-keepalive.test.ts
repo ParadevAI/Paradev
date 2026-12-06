@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
 import type { TerminalAgentBinding } from "../../terminal-agents/types";
 import {
 	agentTurnInProgress,
-	clientRequestSince,
 	startSandboxKeepalive,
 } from "./sandbox-keepalive";
 
@@ -23,28 +22,51 @@ function binding(patch: Partial<TerminalAgentBinding>): TerminalAgentBinding {
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
 
+const MINUTE = 60_000;
+
+async function settle() {
+	for (let i = 0; i < 5; i++) await Promise.resolve();
+}
+
 describe("startSandboxKeepalive", () => {
-	test("pings once per interval while the box is busy, and not when it is idle", async () => {
+	test("use that begins 4 min before expiry keeps the box awake, with one ping per 5 min", async () => {
+		const bootAt = Date.now();
+		let expiresAt = bootAt + 15 * MINUTE;
 		let busy = false;
-		const pings: number[] = [];
-		const stop = startSandboxKeepalive({
-			intervalMs: 30,
-			busy: [() => false, () => busy],
-			keepalive: async (pingsEveryMs) => {
-				pings.push(pingsEveryMs);
+		let pings = 0;
+		const keepalive = startSandboxKeepalive({
+			busy: [() => busy],
+			keepalive: async () => {
+				expect(Date.now()).toBeLessThan(expiresAt);
+				pings += 1;
+				expiresAt = Math.max(expiresAt, Date.now() + 15 * MINUTE);
 			},
 		});
-		jest.advanceTimersByTime(60);
-		await Promise.resolve();
-		expect(pings).toEqual([]);
+		for (let minute = 1; minute <= 40; minute++) {
+			if (minute === 11) busy = true;
+			jest.advanceTimersByTime(MINUTE);
+			await settle();
+			expect(Date.now()).toBeLessThan(expiresAt);
+		}
+		expect(pings).toBe(6);
+		keepalive.stop();
+	});
 
-		busy = true;
-		jest.advanceTimersByTime(30);
-		await Promise.resolve();
-		jest.advanceTimersByTime(30);
-		await Promise.resolve();
-		expect(pings).toEqual([30, 30]);
-		stop();
+	test("a client request pings at once", async () => {
+		let pings = 0;
+		const keepalive = startSandboxKeepalive({
+			busy: [],
+			keepalive: async () => {
+				pings += 1;
+			},
+		});
+		jest.advanceTimersByTime(30 * MINUTE);
+		await settle();
+		expect(pings).toBe(0);
+		keepalive.noteClientRequest();
+		await settle();
+		expect(pings).toBe(1);
+		keepalive.stop();
 	});
 });
 
@@ -73,11 +95,5 @@ describe("busy checks", () => {
 		expect(
 			busy(binding({ lastEventAt: now - 4 * HOUR, chatSessionId: "c1" })),
 		).toBe(true);
-	});
-
-	test("a client request counts for one interval", () => {
-		const check = clientRequestSince(() => 1_000, 300);
-		expect(check(1_299)).toBe(true);
-		expect(check(1_300)).toBe(false);
 	});
 });
