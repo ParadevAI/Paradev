@@ -35,6 +35,9 @@ function Slider({
 		[value, defaultValue, min, max],
 	);
 	const labelThumb = _values.length === 1;
+	const thumbLabelProps = labelThumb
+		? { "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy }
+		: {};
 
 	return (
 		<SliderPrimitive.Root
@@ -72,8 +75,7 @@ function Slider({
 					data-slot="slider-thumb"
 					// biome-ignore lint/suspicious/noArrayIndexKey: slider thumbs don't reorder, index is stable
 					key={index}
-					aria-label={labelThumb ? ariaLabel : undefined}
-					aria-labelledby={labelThumb ? ariaLabelledBy : undefined}
+					{...thumbLabelProps}
 					className={cn(
 						"border-primary ring-ring/50 block size-4 shrink-0 rounded-full border bg-white shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50",
 						thumbClassName,

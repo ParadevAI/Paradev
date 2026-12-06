@@ -41,6 +41,15 @@ export const Range: Story = {
 		step: 5,
 		"aria-label": "Monthly cloud spend alert range",
 	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("slider", { name: "Minimum" }),
+		).toBeInTheDocument();
+		await expect(
+			canvas.getByRole("slider", { name: "Maximum" }),
+		).toBeInTheDocument();
+	},
 };
 
 const STEP_MARKS = [25, 50, 75];

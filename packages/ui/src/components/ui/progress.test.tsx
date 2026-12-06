@@ -22,4 +22,11 @@ describe("Progress", () => {
 		expect(html).toContain('data-state="indeterminate"');
 		expect(indicatorTransform(html)).toBe("translateX(0%)");
 	});
+
+	test("clamps a value above max to a full, determinate bar", () => {
+		const html = renderToStaticMarkup(<Progress value={150} />);
+		expect(html).toContain('data-state="complete"');
+		expect(html).toContain('aria-valuenow="100"');
+		expect(indicatorTransform(html)).toBe("translateX(0%)");
+	});
 });

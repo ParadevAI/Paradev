@@ -11,6 +11,11 @@ function progressPercent(value: number | null | undefined, max: number) {
 	return Math.min(100, Math.max(0, (value / max) * 100));
 }
 
+function clampValue(value: number | null | undefined, max: number) {
+	if (value == null) return value;
+	return Math.min(max, Math.max(0, value));
+}
+
 function Progress({
 	className,
 	value,
@@ -24,7 +29,7 @@ function Progress({
 				"bg-primary/20 relative h-2 w-full overflow-hidden rounded-full",
 				className,
 			)}
-			value={value}
+			value={clampValue(value, max)}
 			max={max}
 			{...props}
 		>
