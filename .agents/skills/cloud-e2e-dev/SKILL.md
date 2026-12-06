@@ -24,14 +24,13 @@ API, gate and desktop changes. A host-service change needs a published bundle.
 - `cloudflared` on `PATH`, a pinned release:
   `curl -fsSL -o ~/.local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/download/2026.11.0/cloudflared-linux-amd64 && chmod +x ~/.local/bin/cloudflared`.
 - `.env` holds `VERCEL_SANDBOX_TOKEN`, `VERCEL_SANDBOX_TEAM_ID` and
-  `VERCEL_SANDBOX_PROJECT_ID` for the dev project `sandboxes-development`.
-  Set them on the cloud environment: `.paradev/setup.cloud.sh` writes them into
-  the `.env` of a workspace on its first boot. A workspace made before they were
-  set keeps the template's fakes, and Vercel refuses a create with those.
-- The model key is `E2E_ANTHROPIC_API_KEY` on the cloud environment. A plain
-  `ANTHROPIC_API_KEY` never reaches a box, because cloud workspaces drop it
-  (`CLOUD_WORKSPACE_IGNORED_ENV_NAMES`), and agent CLIs do not read the
-  `E2E_` name.
+  `VERCEL_SANDBOX_PROJECT_ID` for the dev project `sandboxes-development`. The
+  API refuses environment variables named `VERCEL_SANDBOX_*`, so set them on the
+  cloud environment as `E2E_VERCEL_SANDBOX_TOKEN`, `E2E_VERCEL_SANDBOX_TEAM_ID`
+  and `E2E_VERCEL_SANDBOX_PROJECT_ID`. On a workspace's first boot,
+  `.paradev/setup.cloud.sh` writes them into `.env` without the `E2E_` prefix. A
+  workspace made before they were set keeps the template's fakes, and Vercel
+  refuses a create with those.
 - The dev stack runs in tmux window `paradev:stack` (`.paradev/dev-stack.cloud.sh`),
   because the script restarts the API there.
 
@@ -58,18 +57,11 @@ minutes; do not loop the script.
 
 Drive the dev desktop as `.agents/skills/cdp-verification/SKILL.md` says.
 
-1. The model key reaches the box only through its firewall, as in production.
-   In the dev desktop's agent settings, sign the dev account's Claude in with
-   the value of `E2E_ANTHROPIC_API_KEY`, and do not print it. The test box then
-   gets a placeholder (`lib/sandbox/credentials.ts`). Do not put a model key in
-   the dev environment's variables, because those reach the test box as plain
-   values.
-2. Create a cloud workspace named `e2e-dev-<something>` and send a first prompt.
-3. Record the time of each milestone, measured from the send: the message is on
-   screen, the box is ready (row `awake`), the agent is working, the first words
-   of the reply appear.
-4. Archive every `e2e-dev-*` workspace and remove the API key sign-in before you
-   stop the script.
+1. Create a cloud workspace named `e2e-dev-<something>` and send a first prompt.
+2. Record the time of three milestones, measured from the send: the message is
+   on screen, the box is ready (row `awake`), the agent is working. The test box
+   has no model key, so the agent's turn can fail after it starts.
+3. Archive every `e2e-dev-*` workspace before you stop the script.
 
 If the script dies without its exit handler (`kill -9`), run
 `pkill -x cloudflared` and stop the gate's `wrangler dev`. The orphaned tunnel
