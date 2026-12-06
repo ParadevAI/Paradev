@@ -10973,9 +10973,6 @@ msgstr "Zaproszono"
 msgid "Invited By"
 msgstr "Zapraszający"
 
-msgid "Invoices and payment method"
-msgstr "Faktury i metoda płatności"
-
 msgid "iOS and Android"
 msgstr "iOS i Android"
 
@@ -12179,9 +12176,6 @@ msgstr "Zarządzaj {title}"
 
 msgid "Manage accounts…"
 msgstr "Zarządzaj kontami…"
-
-msgid "Manage billing"
-msgstr "Zarządzaj rozliczeniami"
 
 msgid "Manage environment"
 msgstr "Zarządzaj środowiskiem"

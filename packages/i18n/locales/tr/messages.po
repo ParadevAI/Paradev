@@ -10973,9 +10973,6 @@ msgstr "Davet edildi"
 msgid "Invited By"
 msgstr "Davet eden"
 
-msgid "Invoices and payment method"
-msgstr "Faturalar ve ödeme yöntemi"
-
 msgid "iOS and Android"
 msgstr "iOS ve Android"
 
@@ -12179,9 +12176,6 @@ msgstr "{title} yönet"
 
 msgid "Manage accounts…"
 msgstr "Hesapları yönet…"
-
-msgid "Manage billing"
-msgstr "Faturalandırmayı yönet"
 
 msgid "Manage environment"
 msgstr "Ortamı yönet"

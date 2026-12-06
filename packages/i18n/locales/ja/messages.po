@@ -10973,9 +10973,6 @@ msgstr "招待済み"
 msgid "Invited By"
 msgstr "招待者"
 
-msgid "Invoices and payment method"
-msgstr "請求書と支払い方法"
-
 msgid "iOS and Android"
 msgstr "iOS と Android"
 
@@ -12179,9 +12176,6 @@ msgstr "{title} を管理"
 
 msgid "Manage accounts…"
 msgstr "アカウントを管理…"
-
-msgid "Manage billing"
-msgstr "請求を管理"
 
 msgid "Manage environment"
 msgstr "環境を管理"

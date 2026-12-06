@@ -10973,9 +10973,6 @@ msgstr "Đã mời"
 msgid "Invited By"
 msgstr "Người mời"
 
-msgid "Invoices and payment method"
-msgstr "Hóa đơn và phương thức thanh toán"
-
 msgid "iOS and Android"
 msgstr "iOS và Android"
 
@@ -12179,9 +12176,6 @@ msgstr "Quản lý {title}"
 
 msgid "Manage accounts…"
 msgstr "Quản lý tài khoản…"
-
-msgid "Manage billing"
-msgstr "Quản lý thanh toán"
 
 msgid "Manage environment"
 msgstr "Quản lý environment"
