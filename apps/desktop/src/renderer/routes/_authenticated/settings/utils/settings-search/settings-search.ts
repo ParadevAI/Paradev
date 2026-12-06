@@ -58,6 +58,7 @@ export const SETTING_ITEM_ID = {
 	BROWSER_HOMEPAGE: "browser-homepage",
 	BROWSER_IMPORT_HISTORY: "browser-import-history",
 
+	GIT_GITHUB_CLI: "git-github-cli",
 	GIT_BRANCH_PREFIX: "git-branch-prefix",
 	GIT_WORKTREE_LOCATION: "git-worktree-location",
 
@@ -664,6 +665,21 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"warning",
 			"prompt",
 			"unsaved",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.GIT_GITHUB_CLI,
+		section: "git",
+		title: "GitHub CLI",
+		description: "Install and sign in to the GitHub CLI",
+		keywords: [
+			"github",
+			"gh",
+			"github cli",
+			"sign in",
+			"connect",
+			"private repo",
+			"pull request",
 		],
 	},
 	{

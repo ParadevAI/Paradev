@@ -5,6 +5,7 @@ import {
 } from "renderer/lib/storybook/StoryElectronTrpcProvider";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Route } from "./page";
+import { SetupStepRowsProvider } from "./providers/SetupStepRowsProvider";
 
 const OnboardingSetupPage = Route.options.component as () => React.JSX.Element;
 
@@ -24,9 +25,11 @@ const meta = {
 			<StoryElectronTrpcProvider
 				answers={(parameters.electron as StoryElectronAnswers) ?? {}}
 			>
-				<div className="w-[680px]">
-					<Story />
-				</div>
+				<SetupStepRowsProvider rows={{ git: false, gitHub: true }}>
+					<div className="w-[680px]">
+						<Story />
+					</div>
+				</SetupStepRowsProvider>
 			</StoryElectronTrpcProvider>
 		),
 	],
@@ -35,14 +38,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const tile = (canvasElement: HTMLElement, name: RegExp) =>
-	within(canvasElement).findByRole("button", { name });
+const gitHubRow = async (canvasElement: HTMLElement) => {
+	const title = await within(canvasElement).findByText("GitHub CLI");
+	return title.closest(".rounded-lg") as HTMLElement;
+};
 
 export const Checking: Story = {
 	play: async ({ canvasElement }) => {
-		const button = await tile(canvasElement, /Install GitHub CLI/);
-		await expect(button).toBeDisabled();
-		await expect(button).toHaveTextContent("Checking…");
+		const row = await gitHubRow(canvasElement);
+		await expect(row).toHaveTextContent("Checking…");
+		await expect(within(row).queryByRole("button")).toBeNull();
 	},
 };
 
@@ -54,18 +59,21 @@ export const NotInstalled: Story = {
 		},
 	},
 	play: async ({ canvasElement }) => {
-		const button = await tile(canvasElement, /Install GitHub CLI/);
-		await waitFor(() => expect(button).toHaveTextContent("Not installed"));
-		await expect(button).toBeEnabled();
+		const row = await gitHubRow(canvasElement);
+		await waitFor(() => expect(row).toHaveTextContent("Not installed"));
+		await expect(
+			within(row).getByRole("button", { name: "Install" }),
+		).toBeEnabled();
 	},
 };
 
 export const InstallDialog: Story = {
 	parameters: NotInstalled.parameters,
 	play: async ({ canvasElement }) => {
-		const button = await tile(canvasElement, /Install GitHub CLI/);
-		await waitFor(() => expect(button).toHaveTextContent("Not installed"));
-		await userEvent.click(button);
+		const row = await gitHubRow(canvasElement);
+		await userEvent.click(
+			await within(row).findByRole("button", { name: "Install" }),
+		);
 		const dialog = await within(document.body).findByRole("dialog");
 		await waitFor(() => expect(dialog).toBeVisible());
 		await expect(
@@ -82,20 +90,25 @@ export const NotSignedIn: Story = {
 		},
 	},
 	play: async ({ canvasElement }) => {
-		const button = await tile(canvasElement, /Sign in to GitHub/);
-		await expect(button).toHaveTextContent("Not signed in");
-		await expect(button).toBeEnabled();
+		const row = await gitHubRow(canvasElement);
+		await waitFor(() => expect(row).toHaveTextContent("Not signed in"));
+		await expect(
+			within(row).getByRole("button", { name: "Sign in" }),
+		).toBeEnabled();
 	},
 };
 
 export const SignInDialog: Story = {
 	parameters: NotSignedIn.parameters,
 	play: async ({ canvasElement }) => {
-		await userEvent.click(await tile(canvasElement, /Sign in to GitHub/));
+		const row = await gitHubRow(canvasElement);
+		await userEvent.click(
+			await within(row).findByRole("button", { name: "Sign in" }),
+		);
 		const dialog = await within(document.body).findByRole("dialog");
 		await waitFor(() => expect(dialog).toBeVisible());
 		await expect(
-			within(dialog).getByRole("heading", { name: "Sign in to GitHub CLI" }),
+			within(dialog).getByRole("heading", { name: "Sign in to GitHub" }),
 		).toBeVisible();
 	},
 };
@@ -108,7 +121,8 @@ export const Connected: Story = {
 		},
 	},
 	play: async ({ canvasElement }) => {
-		const button = await tile(canvasElement, /GitHub CLI/);
-		await waitFor(() => expect(button).toHaveTextContent("Connected"));
+		const row = await gitHubRow(canvasElement);
+		await waitFor(() => expect(row).toHaveTextContent("Signed in"));
+		await expect(within(row).queryByRole("button")).toBeNull();
 	},
 };
