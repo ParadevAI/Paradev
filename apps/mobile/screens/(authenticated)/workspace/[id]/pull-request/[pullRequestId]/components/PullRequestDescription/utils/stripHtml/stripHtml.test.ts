@@ -15,6 +15,12 @@ describe("stripHtml", () => {
 		);
 	});
 
+	test("a paragraph inside a list item keeps its marker", () => {
+		expect(stripHtml("- <p>First</p>\n1. <p>Second</p>")).toBe(
+			"- First\n\n1. Second",
+		);
+	});
+
 	test("inline tags leave the text joined", () => {
 		expect(stripHtml("Only on <b>stable</b>builds")).toBe(
 			"Only on stablebuilds",

@@ -11858,10 +11858,10 @@ msgid "Listing projects"
 msgstr "Sedang memuat daftar proyek"
 
 msgid "Listing sessions"
-msgstr "Mendaftar sesi"
+msgstr "Menampilkan daftar sesi"
 
 msgid "Listing sessions in {what}"
-msgstr "Mendaftar sesi di {what}"
+msgstr "Menampilkan daftar sesi di {what}"
 
 msgctxt "Paradev tool"
 msgid "Listing task statuses"

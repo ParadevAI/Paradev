@@ -20119,10 +20119,10 @@ msgid "Starting a workspace on this pull request"
 msgstr "正在为此拉取请求启动工作区"
 
 msgid "Starting an agent"
-msgstr "正在启动代理"
+msgstr "正在启动智能体"
 
 msgid "Starting an agent in {what}"
-msgstr "正在 {what} 中启动代理"
+msgstr "正在 {what} 中启动智能体"
 
 msgid "Starting cloud workspace"
 msgstr "正在启动云端工作区"
@@ -20271,10 +20271,10 @@ msgid "Stopped moving {name}"
 msgstr "已停止移动 {name}"
 
 msgid "Stopping an agent"
-msgstr "正在停止代理"
+msgstr "正在停止智能体"
 
 msgid "Stopping the agent in {what}"
-msgstr "正在停止 {what} 中的代理"
+msgstr "正在停止 {what} 中的智能体"
 
 msgid "Stops the agent and sends this now"
 msgstr "停止智能体并立即发送此消息"
