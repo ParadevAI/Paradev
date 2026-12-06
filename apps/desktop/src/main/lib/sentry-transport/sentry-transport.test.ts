@@ -1,12 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import {
-	type BaseTransportOptions,
-	createEnvelope,
-	type Envelope,
-	type Transport,
-	type TransportMakeRequestResponse,
-} from "@sentry/core";
-import {
+	type ElectronTransport,
+	type ElectronTransportOptions,
 	telemetryGatedOfflineTransport,
 	telemetryGatedTransport,
 	withSazabiCopy,
@@ -83,6 +78,11 @@ describe("telemetryGatedOfflineTransport", () => {
 	});
 });
 
+type Envelope = Parameters<ElectronTransport["send"]>[0];
+type TransportMakeRequestResponse = Awaited<
+	ReturnType<ElectronTransport["send"]>
+>;
+
 const SENTRY_DSN = "http://sentrykey@sentry.test/1";
 const SAZABI_DSN = "https://sazabi@intake.sazabi.test/0";
 
@@ -91,7 +91,7 @@ function recordingTransport(
 		Promise.resolve({ statusCode: 200 }),
 ) {
 	const sent: { url: string; dsn: unknown }[] = [];
-	const make = (options: BaseTransportOptions): Transport => ({
+	const make = (options: ElectronTransportOptions): ElectronTransport => ({
 		send: (envelope: Envelope) => {
 			sent.push({ url: options.url, dsn: envelope[0].dsn });
 			return respond(options.url);
@@ -101,8 +101,10 @@ function recordingTransport(
 	return { sent, make };
 }
 
-const event = () =>
-	createEnvelope<Envelope>({}, [[{ type: "event" }, { message: "boom" }]]);
+const event = (): Envelope => [
+	{ event_id: "e1", sent_at: new Date(0).toISOString() },
+	[[{ type: "event" }, { message: "boom" }]],
+];
 
 describe("withSazabiCopy", () => {
 	test("every envelope goes to both DSNs", async () => {
@@ -159,7 +161,7 @@ describe("withSazabiCopy", () => {
 		);
 		const queue: Envelope[] = [];
 		const makeOffline =
-			(makeBase: typeof make) => (options: BaseTransportOptions) => {
+			(makeBase: typeof make) => (options: ElectronTransportOptions) => {
 				const base = makeBase(options);
 				return {
 					send: async (envelope: Envelope) => {
@@ -194,7 +196,7 @@ describe("withSazabiCopy", () => {
 	test("with telemetry off nothing goes to either destination", async () => {
 		const { sent, make } = recordingTransport();
 		const passThroughOffline =
-			(makeBase: typeof make) => (options: BaseTransportOptions) =>
+			(makeBase: typeof make) => (options: ElectronTransportOptions) =>
 				makeBase(options);
 		const transport = telemetryGatedOfflineTransport(
 			passThroughOffline,

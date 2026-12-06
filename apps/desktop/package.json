@@ -115,7 +115,7 @@
 		"@replit/codemirror-css-color-picker": "6.3.0",
 		"@rolldown/plugin-babel": "0.3.0",
 		"@sentry/core": "10.75.2",
-		"@sentry/electron": "7.16.0",
+		"@sentry/electron": "7.20.2",
 		"@sentry/vite-plugin": "5.4.0",
 		"@storybook/react-vite": "10.6.2",
 		"@streamdown/mermaid": "1.0.2",

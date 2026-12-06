@@ -1,10 +1,9 @@
 import {
-	type BaseTransportOptions,
 	dsnFromString,
 	getEnvelopeEndpointWithUrlEncodedAuth,
 	makeMultiplexedTransport,
-	type Transport,
 } from "@sentry/core";
+import type { makeElectronTransport } from "@sentry/electron/main";
 import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
 import { gateSentryTransport } from "@superset/shared/sentry-gate";
 
@@ -34,26 +33,27 @@ export function telemetryGatedOfflineTransport<
 	return makeOfflineTransport(telemetryGatedTransport(makeBaseTransport));
 }
 
-export function withSazabiCopy<
-	Options extends BaseTransportOptions,
-	T extends {
-		send(envelope: never): PromiseLike<unknown>;
-		flush(timeout?: number): PromiseLike<boolean>;
-	},
->(
-	makeTransport: (options: Options) => T,
+export type ElectronTransport = ReturnType<typeof makeElectronTransport>;
+export type ElectronTransportOptions = Parameters<
+	typeof makeElectronTransport
+>[0];
+
+// @sentry/electron 7.20.2 types its transports with its own @sentry/core 10.75.0, not ours (10.75.2).
+const multiplexElectronTransports = makeMultiplexedTransport as unknown as (
+	makeTransport: (options: ElectronTransportOptions) => ElectronTransport,
+	matcher: () => string[],
+) => (options: ElectronTransportOptions) => ElectronTransport;
+
+export function withSazabiCopy(
+	makeTransport: (options: ElectronTransportOptions) => ElectronTransport,
 	sentryDsn: string,
 	sazabiDsn: string,
-): (options: Options) => T {
+): (options: ElectronTransportOptions) => ElectronTransport {
 	const sazabi = dsnFromString(sazabiDsn);
 
-	// @sentry/electron pins an older @sentry/core: its envelope types differ, its transports do not.
-	const makeCoreTransport = makeTransport as unknown as (
-		options: Options,
-	) => Transport;
-	const multiplexed = makeMultiplexedTransport(
-		(options: Options) => {
-			const transport = makeCoreTransport(options);
+	return multiplexElectronTransports(
+		(options) => {
+			const transport = makeTransport(options);
 			const isSazabi =
 				sazabi !== undefined &&
 				options.url ===
@@ -62,12 +62,11 @@ export function withSazabiCopy<
 		},
 		() => [sentryDsn, sazabiDsn],
 	);
-	return multiplexed as unknown as (options: Options) => T;
 }
 
 // The multiplexer awaits every destination, so a Sazabi failure would make the
 // offline queue store the envelope and send it to Sentry again.
-function detached(transport: Transport): Transport {
+function detached(transport: ElectronTransport): ElectronTransport {
 	return {
 		...transport,
 		send: (envelope) => {
