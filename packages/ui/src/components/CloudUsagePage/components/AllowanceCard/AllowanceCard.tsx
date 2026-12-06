@@ -1,13 +1,12 @@
 "use client";
 
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	type Amount,
 	type CloudAllowance,
 	cloudUsageDisplay,
 } from "@superset/shared/cloud-usage-display";
 import type { ReactNode } from "react";
-import { Badge } from "../../../ui/badge";
 import {
 	Card,
 	CardAction,
@@ -44,6 +43,7 @@ export function AllowanceCard({
 	billing,
 	seats,
 }: AllowanceCardProps) {
+	const { t } = useLingui();
 	const { dollarsFor } = useUsageFormat();
 	const shown = cloudUsageDisplay(
 		unavailable.some((item) => item.reason === "not_read") ? null : allowance,
@@ -77,7 +77,14 @@ export function AllowanceCard({
 						<Trans>{used} used</Trans>
 					</span>
 					<span className="text-muted-foreground">
-						{held ? (
+						{over ? (
+							<Trans>
+								{held} allowance +{" "}
+								<span className="whitespace-nowrap text-warning">
+									{over} overage
+								</span>
+							</Trans>
+						) : held ? (
 							<Trans>of {held}</Trans>
 						) : isPeriod ? (
 							<Trans>in this period</Trans>
@@ -85,11 +92,6 @@ export function AllowanceCard({
 							<Trans>in the last 30 days</Trans>
 						)}
 					</span>
-					{over && (
-						<Badge variant="warning" className="self-center">
-							<Trans>{over} overage</Trans>
-						</Badge>
-					)}
 				</CardTitle>
 				<CardAction>{billing}</CardAction>
 			</CardHeader>
@@ -97,7 +99,11 @@ export function AllowanceCard({
 				<CardContent className="space-y-3">
 					<div
 						role="img"
-						aria-label={`${used} / ${held}`}
+						aria-label={
+							over
+								? t`${held} allowance + ${over} overage`
+								: `${used} / ${held}`
+						}
 						className="flex h-2.5 overflow-hidden rounded-full bg-foreground/15"
 					>
 						{segments.map((segment) => (
@@ -108,11 +114,12 @@ export function AllowanceCard({
 							/>
 						))}
 					</div>
-					{shown.lines.length > 1 && (
+					{(shown.lines.length > 1 || over) && (
 						<AllowanceLines
 							lines={shown.lines}
 							seats={seats}
 							format={dollars}
+							over={over}
 						/>
 					)}
 				</CardContent>

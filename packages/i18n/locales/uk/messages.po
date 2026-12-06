@@ -1085,6 +1085,12 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{held} allowance + {over} overage"
+msgstr "{held} включено + перевитрата {over}"
+
+msgid "{held} allowance + <0>{over} overage</0>"
+msgstr "{held} включено + <0>перевитрата {over}</0>"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# прихований рядок} few {# приховані рядки} many {# прихованих рядків} other {# прихованого рядка}}"
 
@@ -1286,9 +1292,6 @@ msgstr "Відкрито: {openCount}"
 
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Також змінено в цьому робочому просторі: # файл} few {Також змінено в цьому робочому просторі: # файли} many {Також змінено в цьому робочому просторі: # файлів} other {Також змінено в цьому робочому просторі: # файлу}}"
-
-msgid "{over} overage"
-msgstr "{over} понад ліміт"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} може від вашого імені читати й змінювати дані у вашому обліковому записі {pluginLabel}, зокрема в майбутніх версіях цієї сторінки. Прочитане вона може надсилати на інші сайти. Дозволяйте лише сторінкам, яким довіряєте."
@@ -15096,6 +15099,9 @@ msgstr "Вивід обрізано"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Поза цими годинами канали не надсилають вам сповіщень."
+
+msgid "Overage"
+msgstr "Перевитрата"
 
 msgid "Overflow Fade"
 msgstr "Згасання при переповненні"

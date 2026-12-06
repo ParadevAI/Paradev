@@ -3,8 +3,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PageLink } from "../../../PageLink";
 import {
 	cardArgs,
+	largeOverageCardArgs,
 	lastThirtyDaysCardArgs,
 	StoryLink,
+	smallOverageCardArgs,
+	stoppedOverageCardArgs,
 	tinyUsageCardArgs,
 	withSettingsShell,
 } from "../../fixtures";
@@ -52,3 +55,9 @@ export const PacksBought: Story = { args: cardArgs("reattached") };
 export const RaisedByHand: Story = { args: cardArgs("raisedByHand") };
 /** Overage off, but billing put usage on the priced row: nothing shown over. */
 export const OverageOffBilled: Story = { args: cardArgs("overageOffBilled") };
+/** Just past the allowance: $18 over. */
+export const OverageSmall: Story = { args: smallOverageCardArgs };
+/** Overage several times the allowance: $1,800 over $540. */
+export const OverageLarge: Story = { args: largeOverageCardArgs };
+/** Overage stopped where billing stopped it: $1,620. */
+export const OverageStopped: Story = { args: stoppedOverageCardArgs };

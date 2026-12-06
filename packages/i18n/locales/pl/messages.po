@@ -1091,6 +1091,12 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{held} allowance + {over} overage"
+msgstr "{held} w cenie + nadwyżka {over}"
+
+msgid "{held} allowance + <0>{over} overage</0>"
+msgstr "{held} w cenie + <0>nadwyżka {over}</0>"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# ukryty wiersz} few {# ukryte wiersze} many {# ukrytych wierszy} other {# ukrytego wiersza}}"
 
@@ -1292,9 +1298,6 @@ msgstr "{openCount} otwartych"
 
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Zmieniono też w tym obszarze roboczym: # plik} few {Zmieniono też w tym obszarze roboczym: # pliki} many {Zmieniono też w tym obszarze roboczym: # plików} other {Zmieniono też w tym obszarze roboczym: # pliku}}"
-
-msgid "{over} overage"
-msgstr "{over} ponad limit"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} może w Twoim imieniu odczytywać i zmieniać dane na Twoim koncie {pluginLabel}, także w przyszłych wersjach tej strony. To, co odczyta, może wysłać do innych witryn. Zezwalaj tylko stronom, którym ufasz."
@@ -15102,6 +15105,9 @@ msgstr "Wyjście skrócone"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Poza tymi godzinami kanały nie wysyłają ci powiadomień."
+
+msgid "Overage"
+msgstr "Nadwyżka"
 
 msgid "Overflow Fade"
 msgstr "Overflow Fade"

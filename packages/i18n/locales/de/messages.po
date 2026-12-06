@@ -1091,6 +1091,12 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{held} allowance + {over} overage"
+msgstr "{held} Kontingent + {over} Mehrnutzung"
+
+msgid "{held} allowance + <0>{over} overage</0>"
+msgstr "{held} Kontingent + <0>{over} Mehrnutzung</0>"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# ausgeblendete Zeile} other {# ausgeblendete Zeilen}}"
 
@@ -1292,9 +1298,6 @@ msgstr "{openCount} offen"
 
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Auch in diesem Arbeitsbereich geändert: # Datei} other {Auch in diesem Arbeitsbereich geändert: # Dateien}}"
-
-msgid "{over} overage"
-msgstr "{over} Mehrnutzung"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} kann in deinem Namen Daten in deinem {pluginLabel}-Konto lesen und ändern, auch in künftigen Versionen dieser Seite. Was die Seite liest, kann sie an andere Websites senden. Erlaube nur Seiten, denen du vertraust."
@@ -15102,6 +15105,9 @@ msgstr "Ausgabe gekürzt"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Außerhalb dieser Zeiten benachrichtigen dich Kanäle nicht."
+
+msgid "Overage"
+msgstr "Mehrnutzung"
 
 msgid "Overflow Fade"
 msgstr "Overflow Fade"

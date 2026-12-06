@@ -1091,6 +1091,12 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}：{statusLabel}"
 
+msgid "{held} allowance + {over} overage"
+msgstr "{held} 內含 + 超額 {over}"
+
+msgid "{held} allowance + <0>{over} overage</0>"
+msgstr "{held} 內含 + <0>超額 {over}</0>"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {#行已隱藏} other {#行已隱藏}}"
 
@@ -1292,9 +1298,6 @@ msgstr "{openCount}項已開啟"
 
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {此工作區中還有更改：# 個檔案} other {此工作區中還有更改：# 個檔案}}"
-
-msgid "{over} overage"
-msgstr "超額 {over}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} 可以以你的身分讀取和變更你的 {pluginLabel} 帳戶中的資料，包括此頁面的未來版本。它可以把讀取的內容傳送到其他網站。只允許你信任的頁面。"
@@ -15102,6 +15105,9 @@ msgstr "輸出已截斷"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "在這些時段以外，頻道不會通知你。"
+
+msgid "Overage"
+msgstr "超額"
 
 msgid "Overflow Fade"
 msgstr "溢位漸隱"

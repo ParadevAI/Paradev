@@ -1091,6 +1091,12 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{held} allowance + {over} overage"
+msgstr "{held} 포함 + 초과 {over}"
+
+msgid "{held} allowance + <0>{over} overage</0>"
+msgstr "{held} 포함 + <0>초과 {over}</0>"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {숨겨진 #줄} other {숨겨진 #줄}}"
 
@@ -1292,9 +1298,6 @@ msgstr "{openCount}개 열림"
 
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {이 워크스페이스에서 함께 변경됨: 파일 #개} other {이 워크스페이스에서 함께 변경됨: 파일 #개}}"
-
-msgid "{over} overage"
-msgstr "초과 {over}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle}은(는) 사용자 본인으로서 {pluginLabel} 계정의 데이터를 읽고 변경할 수 있으며, 이 페이지의 향후 버전에도 적용됩니다. 읽은 내용을 다른 웹사이트로 보낼 수 있습니다. 신뢰하는 페이지만 허용하세요."
@@ -15102,6 +15105,9 @@ msgstr "출력이 잘렸습니다"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "이 시간 외에는 채널 알림을 받지 않습니다."
+
+msgid "Overage"
+msgstr "초과"
 
 msgid "Overflow Fade"
 msgstr "오버플로 페이드"
