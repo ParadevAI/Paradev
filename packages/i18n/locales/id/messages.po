@@ -3367,9 +3367,6 @@ msgstr "Sekilas"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Setidaknya satu tim yang bisa kami sebut namanya, termasuk tim kami, melewati semua gerbang F4 selama satu kuartal penuh dan mempublikasikan angkanya."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Paling banyak {AUTO_TOPUP_MONTHLY_LIMIT} kali isi ulang per bulan, jadi hingga {monthlyMax} per bulan."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Paling banyak {MAX_PREVIEW_PORTS} port dapat memiliki pratinjau."
 

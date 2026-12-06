@@ -481,7 +481,6 @@ export function gbHourRatesOf(
 }
 
 export const GB_HOUR_PURCHASE = { min: 100, max: 30_000 };
-export const AUTO_TOPUP_MONTHLY_LIMIT = 10;
 
 /** The limit's next step: buy more GB-hours when the organization's plan sells a pack, else upgrade. */
 export function offersGbHourPack(

@@ -32,6 +32,10 @@
 	"observability": {
 		"enabled": true,
 		"redact_query_string": true,
-		"logs": { "enabled": true, "destinations": ["sazabi-logs"] }
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false,
+			"destinations": ["sazabi-logs"]
+		}
 	}
 }

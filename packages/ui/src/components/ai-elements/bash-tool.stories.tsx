@@ -40,6 +40,7 @@ const expand: Story["play"] = async ({ canvasElement }) => {
 	const trigger = within(canvasElement).getByRole("button");
 	await userEvent.click(trigger);
 	await expect(trigger).toHaveAttribute("aria-expanded", "true");
+	trigger.blur();
 };
 
 export const Success: Story = {};

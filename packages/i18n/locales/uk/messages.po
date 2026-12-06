@@ -3361,9 +3361,6 @@ msgstr "Коротко"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Принаймні одна команда, яку ми можемо назвати, зокрема наша, проходить усі пороги F4 протягом повного кварталу й публікує цифри."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Не більше ніж {AUTO_TOPUP_MONTHLY_LIMIT} поповнень на місяць, тобто до {monthlyMax} на місяць."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Попередній перегляд може мати не більше ніж {MAX_PREVIEW_PORTS} портів."
 

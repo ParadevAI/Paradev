@@ -1,6 +1,7 @@
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
+import { reconnectEventBusIfDown } from "@superset/workspace-client";
 import {
 	type QueryClient,
 	type UseQueryResult,
@@ -178,6 +179,8 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 			if (!openWorkspace) return null;
 			const access = await sandboxAccess.wake(openWorkspace.id);
 			queryClient.setQueryData(sandboxAccessQueryKey(openWorkspace.id), access);
+			// A wake answers once host-service does; the socket may be seconds into its backoff.
+			reconnectEventBusIfDown(access.url);
 			return access;
 		},
 		refetchInterval: (query) =>

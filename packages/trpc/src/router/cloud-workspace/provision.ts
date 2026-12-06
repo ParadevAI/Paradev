@@ -80,8 +80,9 @@ export type ProvisionCloudWorkspaceOutcome =
 
 /**
  * Everything a cloud workspace needs after its row exists: a sandbox with
- * its identity written and boot started, the `awake` status that makes it
- * openable, and the managed environment pushed once host-service answers.
+ * its identity written and boot started, its boot bound to the box's
+ * session, the managed environment pushed once host-service answers, and
+ * only then the `awake` status that makes it openable.
  *
  * Runs detached from the create that asked for it, so it owns the row's
  * terminal state: it must leave `awake` or `failed` behind. The name is
@@ -225,6 +226,30 @@ async function provision(
 					agentsDrive,
 				}),
 		);
+		// Bound before settle: a backstop rerun after this instance dies must
+		// find the session taken, so its own boot is released at once.
+		if (bootId) {
+			await attachBootSession({ bootId, providerSandboxId }).catch((error) =>
+				Sentry.captureException(error, {
+					tags: controlTags({
+						cloudWorkspaceId: row.id,
+						organizationId: row.organizationId,
+						bootId,
+					}),
+				}),
+			);
+		}
+		// `awake` is what tells a client to open the box: a client that finds
+		// host-service not yet listening wakes it, which boots it a second time.
+		const answer = await Sentry.startSpan(
+			{ name: "settle", op: "sandbox" },
+			() =>
+				settleSandbox({
+					providerSandboxId,
+					hostTarget: sandbox.hostTarget,
+					claim,
+				}),
+		);
 		const ready = await transitionCloudWorkspace({
 			id: row.id,
 			from: ["provisioning"],
@@ -266,29 +291,6 @@ async function provision(
 				sessionId: sandbox.sessionId,
 			});
 		}
-		if (bootId) {
-			await attachBootSession({ bootId, providerSandboxId }).catch((error) =>
-				Sentry.captureException(error, {
-					tags: controlTags({
-						cloudWorkspaceId: row.id,
-						organizationId: row.organizationId,
-						bootId,
-					}),
-				}),
-			);
-		}
-		// The box is booting; the environment it needs arrives once host-service
-		// answers. The client's own wake pushes it again, so a workspace nobody
-		// opens still gets it (an agent launched at boot waits for this).
-		const answer = await Sentry.startSpan(
-			{ name: "settle", op: "sandbox" },
-			() =>
-				settleSandbox({
-					providerSandboxId,
-					hostTarget: sandbox.hostTarget,
-					claim,
-				}),
-		);
 		await queueChatMovesTo(row.id).catch((error) =>
 			console.error(
 				`[cloud-workspace] could not start the chat moving into ${row.id}`,

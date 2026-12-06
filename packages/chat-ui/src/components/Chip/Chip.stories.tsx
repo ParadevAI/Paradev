@@ -29,7 +29,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const FileMention: Story = {};
+export const FileMention: Story = { args: { mention: true } };
 
 export const Selected: Story = {
 	args: { selected: true },

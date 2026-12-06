@@ -2,7 +2,6 @@ import { db } from "@superset/db/client";
 import { members, subscriptions } from "@superset/db/schema";
 import {
 	ACTIVE_CPU_MINUTES_FEATURE_ID,
-	AUTO_TOPUP_MONTHLY_LIMIT,
 	BOX_GB_MINUTES_FEATURE_ID,
 	GB_HOUR_PURCHASE,
 	gbHourPack,
@@ -380,10 +379,6 @@ export const autumnBillingRoutes = {
 								enabled: ctx.body.enabled,
 								threshold: ctx.body.thresholdGbHours * 60,
 								quantity: gbHourPurchase(pack, ctx.body.gbHours).gbMinutes,
-								purchaseLimit: {
-									interval: "month",
-									limit: AUTO_TOPUP_MONTHLY_LIMIT,
-								},
 							},
 						],
 					},

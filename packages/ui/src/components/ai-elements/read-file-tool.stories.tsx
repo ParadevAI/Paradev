@@ -47,7 +47,9 @@ type Story = StoryObj<typeof meta>;
 
 const expand: Story["play"] = async ({ canvasElement }) => {
 	const canvas = within(canvasElement);
-	await userEvent.click(canvas.getByRole("button", { name: /Read/ }));
+	const trigger = canvas.getByRole("button", { name: /Read/ });
+	await userEvent.click(trigger);
+	trigger.blur();
 	await expect(
 		await canvas.findByRole("button", { name: "Copy" }),
 	).toBeVisible();
