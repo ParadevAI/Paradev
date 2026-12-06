@@ -169,11 +169,11 @@ superset agents create --local --workspace WORKSPACE_ID --agent codex --prompt "
 superset terminals read --local --workspace WORKSPACE_ID --terminal TERMINAL_ID
 ```
 
-To run a task in a Paradev [cloud workspace](/cloud) in place of your computer, pass `--host cloud` and the environment it starts from (`superset environments list` shows the IDs). Cloud workspaces are on the Team and Ultra plans and run any agent, not only Codex:
+To run a task in a Paradev [cloud workspace](/cloud) in place of your computer, pass `--host cloud` and the environment it starts from (`superset environments list` shows the IDs). The environment sets the repository, and the workspace makes its own branch; add `--base-branch` to choose the branch it starts from. Cloud workspaces are on the Team and Ultra plans and run any agent, not only Codex:
 
 ```bash
-superset ws create --host cloud --environment ENV_ID --project PROJECT_ID \
-  --name flaky-tests --branch ai/flaky-tests --tag codex-batch \
+superset ws create --host cloud --environment ENV_ID \
+  --name flaky-tests --tag codex-batch \
   --agent codex --prompt "Find and fix the flaky tests in the payments suite"
 ```
 
