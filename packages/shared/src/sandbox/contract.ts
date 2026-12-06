@@ -225,6 +225,8 @@ export const sandboxIdentitySchema = z.object({
 	SUPERSET_SANDBOX_AGENT_AUTOMATION_RUN_ID: z.string().uuid().optional(),
 	/** The terminal id the creator promised; the agent launches under it. */
 	SUPERSET_SANDBOX_AGENT_TERMINAL_ID: z.string().uuid().optional(),
+	/** The chat session id the creator asked for; the chat takes it when it is free. */
+	SUPERSET_SANDBOX_AGENT_SESSION_ID: z.string().uuid().optional(),
 });
 
 export type SandboxIdentity = z.infer<typeof sandboxIdentitySchema>;

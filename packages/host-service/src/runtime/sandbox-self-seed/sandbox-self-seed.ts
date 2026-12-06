@@ -605,7 +605,7 @@ export async function launchSandboxAgentOnce(
 						mode,
 						...(attachmentIds?.length ? { attachmentIds } : {}),
 					},
-					launchedAs,
+					{ ...launchedAs, sessionId: identity.launch.sessionId },
 				).then((session) => ({
 					kind: "chat" as const,
 					sessionId: session.sessionId,

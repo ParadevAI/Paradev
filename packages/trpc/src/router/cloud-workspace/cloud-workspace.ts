@@ -422,6 +422,8 @@ export const cloudWorkspaceRouter = {
 				mode: z.string().min(1).optional(),
 				/** The terminal id the agent launches under, so the caller can open its pane by that id. */
 				agentTerminalId: z.string().uuid().optional(),
+				/** The chat session id a chat launch takes when it is free, so the caller can open the chat by that id. */
+				agentSessionId: z.string().uuid().optional(),
 				/**
 				 * Cloud uploads to hand the agent with `prompt`. The box pulls the
 				 * bytes once it is up; the same cap `attachments.importFromCloud`
@@ -511,6 +513,7 @@ export const cloudWorkspaceRouter = {
 								mode: input.mode,
 								attachmentFileIds: input.attachmentFileIds,
 								terminalId: input.agentTerminalId,
+								sessionId: input.agentSessionId,
 							},
 						}
 					: {}),
