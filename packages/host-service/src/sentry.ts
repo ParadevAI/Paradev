@@ -142,6 +142,13 @@ interface BoxEventAttributes {
 		"memory.floor_mb": number;
 		"memory.limit_mb": number;
 	};
+	"agents.boot_resume": {
+		"resume.candidates": number;
+		"resume.resumed": number;
+		"resume.over_limit": number;
+		"resume.outside_window": number;
+		"resume.without_session": number;
+	};
 	"hook.finished": { "hook.exit": number | NodeJS.Signals; ms: number };
 	"box.logs.dropped": {
 		"box.logs.dropped": number;
