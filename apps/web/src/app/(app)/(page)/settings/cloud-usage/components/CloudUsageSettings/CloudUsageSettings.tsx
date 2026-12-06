@@ -40,9 +40,7 @@ export function CloudUsageSettings({ isAdmin }: { isAdmin: boolean }) {
 				isAdmin={isAdmin}
 				periods={periods}
 				period={period}
-				onPeriodChange={(id) =>
-					router.push(cloudUsageHref({ view: "overview", period: id }))
-				}
+				navigate={(to) => router.push(cloudUsageHref(to))}
 				byDay={byDay}
 				byPerson={byPerson}
 				workspaces={workspaces}

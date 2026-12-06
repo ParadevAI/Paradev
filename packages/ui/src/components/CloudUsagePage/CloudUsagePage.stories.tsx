@@ -19,7 +19,7 @@ const meta = {
 	args: {
 		Link: StoryLink,
 		isAdmin: true,
-		onPeriodChange: () => undefined,
+		navigate: () => undefined,
 		today: STORY_TODAY,
 		...overviewArgs("northwind"),
 	},

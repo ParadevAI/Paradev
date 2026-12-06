@@ -5,6 +5,7 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useCloudUsagePeriod } from "../../hooks/useCloudUsagePeriod";
+import { cloudUsageRoute } from "../../utils/cloudUsageRoute";
 import { CloudUsageLink } from "../CloudUsageLink";
 
 interface CloudUsageSettingsProps {
@@ -45,9 +46,7 @@ export function CloudUsageSettings({
 			isAdmin={isAdmin}
 			periods={periods}
 			period={period}
-			onPeriodChange={(id) =>
-				navigate({ to: "/settings/cloud-usage", search: { period: id } })
-			}
+			navigate={(to) => navigate(cloudUsageRoute(to))}
 			byDay={byDay}
 			byPerson={byPerson}
 			workspaces={workspaces}

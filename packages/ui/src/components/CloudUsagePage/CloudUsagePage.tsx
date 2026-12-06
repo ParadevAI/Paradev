@@ -19,6 +19,7 @@ import type {
 	CloudRange,
 	CloudUsage,
 	CloudUsageLink,
+	CloudUsageTarget,
 } from "./types";
 import { billingDate } from "./utils/billingDay";
 import { hasUsage } from "./utils/hasUsage";
@@ -30,8 +31,7 @@ interface CloudUsagePageProps {
 	isAdmin: boolean;
 	periods: CloudQuery<CloudPeriods>;
 	period: CloudPeriod | CloudRange | undefined;
-	/** Shows this page for another period; undefined is the newest. */
-	onPeriodChange: (period: string | undefined) => void;
+	navigate: (to: CloudUsageTarget) => void;
 	byDay: CloudQuery<CloudUsage>;
 	byPerson: CloudQuery<CloudUsage>;
 	/** The top workspaces; the Workspaces page has the rest. */
@@ -45,7 +45,7 @@ export function CloudUsagePage({
 	isAdmin,
 	periods,
 	period,
-	onPeriodChange,
+	navigate,
 	byDay: unpricedByDay,
 	byPerson: unpricedByPerson,
 	workspaces: unpricedWorkspaces,
@@ -74,7 +74,7 @@ export function CloudUsagePage({
 							periods={periods.data.items}
 							period={period}
 							today={today}
-							onChange={onPeriodChange}
+							onChange={(id) => navigate({ view: "overview", period: id })}
 						/>
 					)
 				}

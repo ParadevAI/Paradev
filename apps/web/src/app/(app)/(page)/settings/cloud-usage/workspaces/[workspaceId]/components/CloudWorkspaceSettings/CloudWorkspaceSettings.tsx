@@ -46,11 +46,8 @@ export function CloudWorkspaceSettings({
 				Link={CloudUsageLink}
 				periods={periods}
 				period={period}
-				onPeriodChange={(id) =>
-					router.push(
-						cloudUsageHref({ view: "workspace", workspaceId, period: id }),
-					)
-				}
+				workspaceId={workspaceId}
+				navigate={(to) => router.push(cloudUsageHref(to))}
 				workspace={workspace}
 				allTime={allTime}
 				boots={boots}

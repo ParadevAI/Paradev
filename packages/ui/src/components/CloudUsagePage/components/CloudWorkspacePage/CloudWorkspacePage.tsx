@@ -19,6 +19,7 @@ import type {
 	CloudRange,
 	CloudUsage,
 	CloudUsageLink,
+	CloudUsageTarget,
 } from "../../types";
 import { periodParam } from "../../utils/periodParam";
 import { pricedPages, pricedQuery } from "../../utils/priced";
@@ -35,8 +36,8 @@ interface CloudWorkspacePageProps {
 	Link: CloudUsageLink;
 	periods: CloudQuery<CloudPeriods>;
 	period: CloudPeriod | CloudRange | undefined;
-	/** Shows this page for another period; undefined is the newest. */
-	onPeriodChange: (period: string | undefined) => void;
+	workspaceId: string;
+	navigate: (to: CloudUsageTarget) => void;
 	/** The workspace's one usage row in the period. */
 	workspace: CloudQuery<CloudUsage>;
 	/** The workspace's usage over all time, for its name when the period has no row. */
@@ -52,7 +53,8 @@ export function CloudWorkspacePage({
 	Link,
 	periods,
 	period,
-	onPeriodChange,
+	workspaceId,
+	navigate,
 	workspace: unpriced,
 	allTime,
 	boots: unpricedBoots,
@@ -72,7 +74,9 @@ export function CloudWorkspacePage({
 			periods={periods.data.items}
 			period={period}
 			today={today}
-			onChange={onPeriodChange}
+			onChange={(id) =>
+				navigate({ view: "workspace", workspaceId, period: id })
+			}
 		/>
 	);
 	const crumbs = [
