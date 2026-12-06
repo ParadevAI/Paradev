@@ -11,6 +11,7 @@ import { eq } from "drizzle-orm";
 import { controlTags } from "../../lib/control-log";
 import { nudge } from "../../lib/realtime";
 import {
+	agentToolsDrive,
 	bootPhases,
 	buildSandboxClaim,
 	forkWorkspaceDrive,
@@ -108,11 +109,13 @@ export async function provisionCloudWorkspace(
 	return outcome;
 }
 
+/** The fork runs while the claim is built; the box must not be made before it ends. */
 async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	row: T,
-): Promise<T> {
+): Promise<{ row: T; forked: Promise<void> }> {
+	const unchanged = { row, forked: Promise.resolve() };
 	if (!row.workspaceDrive && !(await overlayRootEnabled(row.organizationId))) {
-		return row;
+		return unchanged;
 	}
 	const [template, environment] = await Promise.all([
 		currentTemplate(row.environmentId),
@@ -121,14 +124,14 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 			where: eq(environments.id, row.environmentId),
 		}),
 	]);
-	if (!environment) return row;
+	if (!environment) return unchanged;
 	// An empty drive would drop what a fork environment's golden installed.
 	if (
 		!row.workspaceDrive &&
 		(environment.region !== OVERLAY_ROOT_REGION ||
 			(!template && environment.sourceKind === "fork"))
 	) {
-		return row;
+		return unchanged;
 	}
 	const workspaceDrive =
 		row.workspaceDrive ?? sandboxWorkspaceDrive(row.providerSandboxId);
@@ -138,8 +141,10 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 			.set({ workspaceDrive })
 			.where(eq(cloudWorkspaces.id, row.id));
 	}
-	await forkWorkspaceDrive(template, workspaceDrive, environment.region);
-	return { ...row, workspaceDrive };
+	return {
+		row: { ...row, workspaceDrive },
+		forked: forkWorkspaceDrive(template, workspaceDrive, environment.region),
+	};
 }
 
 async function provision(
@@ -169,23 +174,43 @@ async function provision(
 				);
 	let bootId: string | null = null;
 	try {
-		row = await withDrive(found);
-		const { claim, environment, agentCredentialDigest, rulesExpireAt } =
-			await Sentry.startSpan({ name: "claim", op: "sandbox" }, () =>
-				buildSandboxClaim({ row, launch: input.launch, withRepoHooks: true }),
+		const drive = await withDrive(found);
+		row = drive.row;
+		const prepare = async () => {
+			const built = await Sentry.startSpan(
+				{ name: "claim", op: "sandbox" },
+				() =>
+					buildSandboxClaim({ row, launch: input.launch, withRepoHooks: true }),
 			);
-		({ bootId } = await Sentry.startSpan(
-			{ name: "authorize boot", op: "billing" },
-			() =>
-				authorizeBoot({
-					organizationId: row.organizationId,
-					cloudWorkspaceId: row.id,
-					createdByUserId: row.createdByUserId,
-					...boxFor(claim.vcpus),
-					origin: "create",
-					traceId: span.spanContext().traceId,
-				}),
-		));
+			// Only warms the cache: provisionSandbox asks again and fails there.
+			const agentTools = agentToolsDrive(
+				built.claim,
+				built.environment.region,
+			).catch(() => {});
+			({ bootId } = await Sentry.startSpan(
+				{ name: "authorize boot", op: "billing" },
+				() =>
+					authorizeBoot({
+						organizationId: row.organizationId,
+						cloudWorkspaceId: row.id,
+						createdByUserId: row.createdByUserId,
+						...boxFor(built.claim.vcpus),
+						origin: "create",
+						traceId: span.spanContext().traceId,
+					}),
+			));
+			await agentTools;
+			return built;
+		};
+		// Settle both, so a boot authorized beside a failed fork is still released.
+		const [fork, prepared] = await Promise.allSettled([
+			drive.forked,
+			prepare(),
+		]);
+		if (fork.status === "rejected") throw fork.reason;
+		if (prepared.status === "rejected") throw prepared.reason;
+		const { claim, environment, agentCredentialDigest, rulesExpireAt } =
+			prepared.value;
 		if (bootId) span.setAttribute("boot.id", bootId);
 		const sandbox = await Sentry.startSpan(
 			{ name: "create", op: "sandbox" },

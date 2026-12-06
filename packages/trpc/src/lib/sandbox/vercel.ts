@@ -275,7 +275,6 @@ export async function forkWorkspaceDrive(
 	workspaceDrive: string,
 	region: string,
 ): Promise<void> {
-	if (await findDrive(workspaceDrive)) return;
 	if (!template) {
 		await Drive.getOrCreate({
 			...credentials(),
@@ -285,7 +284,11 @@ export async function forkWorkspaceDrive(
 		return;
 	}
 	const source = await Drive.get({ ...credentials(), name: template });
-	await source.fork({ name: workspaceDrive });
+	await source.fork({ name: workspaceDrive }).catch((error) => {
+		if (!(error instanceof APIError && error.response.status === 409)) {
+			throw error;
+		}
+	});
 }
 
 const DRIVE_DETACH_POLL_MS = 200;
@@ -336,6 +339,7 @@ function publishedPorts(extra: readonly number[] = []): number[] {
 async function writeIdentity(
 	sandbox: Sandbox,
 	identity: SandboxIdentity,
+	alongside: (SandboxFile & { mode: number })[] = [],
 ): Promise<void> {
 	await sandbox.writeFiles([
 		{
@@ -343,6 +347,7 @@ async function writeIdentity(
 			content: renderSandboxConf(identity),
 			mode: 0o644,
 		},
+		...alongside,
 	]);
 }
 
@@ -432,41 +437,48 @@ export async function provisionSandbox(args: {
 		...agentsMount(await agentToolsDrive(args.claim, args.environment.region)),
 		...(workspaceDrive ? workspaceDriveMount(workspaceDrive) : {}),
 	};
-	const sandbox =
-		(await getSandboxToWake(args.name)) ??
-		(await Sentry.startSpan(
-			{
-				name:
-					args.environment.sourceKind === "fork" ? "fork" : "create from image",
-				op: "sandbox.provider",
-				attributes: {
-					"sandbox.name": args.name,
-					"sandbox.source": args.environment.sourceRef,
-					"sandbox.region": args.environment.region,
-					"sandbox.vcpus": args.claim.vcpus,
-				},
+	const sandbox = await Sentry.startSpan(
+		{
+			name:
+				args.environment.sourceKind === "fork" ? "fork" : "create from image",
+			op: "sandbox.provider",
+			attributes: {
+				"sandbox.name": args.name,
+				"sandbox.source": args.environment.sourceRef,
+				"sandbox.region": args.environment.region,
+				"sandbox.vcpus": args.claim.vcpus,
 			},
-			() =>
-				args.environment.sourceKind === "fork"
-					? // A fork copies the golden's region; a snapshot only exists where
-						// it was taken.
-						Sandbox.fork({
-							...config,
-							mounts,
-							sourceSandbox: args.environment.sourceRef,
-							resources: { vcpus: args.claim.vcpus },
-						})
-					: Sandbox.create({
-							...config,
-							mounts,
-							image: args.environment.sourceRef,
-							region: args.environment.region as SandboxRegion,
-							resources: { vcpus: args.claim.vcpus },
-						}),
-		));
+		},
+		() =>
+			args.environment.sourceKind === "fork"
+				? // A fork copies the golden's region; a snapshot only exists where
+					// it was taken.
+					Sandbox.fork({
+						...config,
+						mounts,
+						sourceSandbox: args.environment.sourceRef,
+						resources: { vcpus: args.claim.vcpus },
+					})
+				: Sandbox.create({
+						...config,
+						mounts,
+						image: args.environment.sourceRef,
+						region: args.environment.region as SandboxRegion,
+						resources: { vcpus: args.claim.vcpus },
+					}),
+	).catch(async (error) => {
+		// A taken name answers 400 when the box exists and 409 while it is being made.
+		if (!(error instanceof APIError)) throw error;
+		const own = await getSandboxToWake(args.name);
+		if (!own) throw error;
+		return own;
+	});
 	await Sentry.startSpan({ name: "start boot", op: "sandbox" }, async () => {
-		await writeIdentity(sandbox, args.claim.identity);
-		await writeClaimFiles(sandbox, args.claim);
+		await writeIdentity(
+			sandbox,
+			args.claim.identity,
+			claimFileWrites(args.claim.files ?? [], workspaceDrive),
+		);
 		await runBoot(sandbox, args.claim.hostSecret);
 	});
 	return {
