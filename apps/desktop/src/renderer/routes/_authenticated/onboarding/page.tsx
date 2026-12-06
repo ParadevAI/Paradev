@@ -58,7 +58,7 @@ function SetupStepPage() {
 	}, [gitStatus?.installed, setUpGhGitCredentials.mutate]);
 
 	const ghInstalling = useGhCliInstalling();
-	const installGh = useGhCliInstall(() => setGhDialogStart("install"), {
+	const ghInstall = useGhCliInstall(() => setGhDialogStart("install"), {
 		enabled: rows.gitHub,
 	});
 
@@ -69,7 +69,8 @@ function SetupStepPage() {
 				<GitHubSetupRow
 					gh={ghStatus}
 					installing={ghInstalling}
-					onInstall={installGh}
+					onInstall={ghInstall.install}
+					installPending={ghInstall.pending}
 					onSignIn={() => setGhDialogStart("auth")}
 				/>
 			)}

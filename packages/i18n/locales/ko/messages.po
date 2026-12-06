@@ -19500,6 +19500,9 @@ msgstr "로그인하고 시작하세요"
 msgid "Sign in to GitHub"
 msgstr "GitHub에 로그인"
 
+msgid "Sign in to GitHub CLI"
+msgstr "GitHub CLI에 로그인"
+
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "터미널에서 에이전트에 로그인한 후 계속하세요."
 

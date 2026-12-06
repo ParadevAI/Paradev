@@ -8,6 +8,8 @@ interface GitHubSetupRowProps {
 	/** An install is running, maybe started on another screen. */
 	installing: boolean;
 	onInstall: () => void;
+	/** The install route is not known yet. */
+	installPending: boolean;
 	onSignIn: () => void;
 }
 
@@ -15,6 +17,7 @@ export function GitHubSetupRow({
 	gh,
 	installing,
 	onInstall,
+	installPending,
 	onSignIn,
 }: GitHubSetupRowProps) {
 	const { t } = useLingui();
@@ -44,7 +47,7 @@ export function GitHubSetupRow({
 						<Trans>Sign in</Trans>
 					</Button>
 				) : (
-					<Button size="sm" onClick={onInstall}>
+					<Button size="sm" onClick={onInstall} disabled={installPending}>
 						<Trans>Install</Trans>
 					</Button>
 				))

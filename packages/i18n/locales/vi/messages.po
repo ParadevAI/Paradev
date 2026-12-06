@@ -19500,6 +19500,9 @@ msgstr "Đăng nhập để bắt đầu"
 msgid "Sign in to GitHub"
 msgstr "Đăng nhập GitHub"
 
+msgid "Sign in to GitHub CLI"
+msgstr "Đăng nhập GitHub CLI"
+
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Hãy đăng nhập vào agent trong terminal rồi tiếp tục."
 

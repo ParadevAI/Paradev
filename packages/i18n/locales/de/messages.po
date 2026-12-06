@@ -19500,6 +19500,9 @@ msgstr "Melde dich an, um loszulegen"
 msgid "Sign in to GitHub"
 msgstr "Bei GitHub anmelden"
 
+msgid "Sign in to GitHub CLI"
+msgstr "Bei GitHub CLI anmelden"
+
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Melde dich in einem Terminal beim Agenten an und mach dann weiter."
 

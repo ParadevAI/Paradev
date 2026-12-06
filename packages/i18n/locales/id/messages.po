@@ -19500,6 +19500,9 @@ msgstr "Masuk untuk memulai"
 msgid "Sign in to GitHub"
 msgstr "Masuk ke GitHub"
 
+msgid "Sign in to GitHub CLI"
+msgstr "Masuk ke GitHub CLI"
+
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Masuk ke agen di terminal, lalu lanjutkan."
 

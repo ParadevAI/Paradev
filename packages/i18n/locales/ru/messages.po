@@ -19500,6 +19500,9 @@ msgstr "Войдите, чтобы начать"
 msgid "Sign in to GitHub"
 msgstr "Войти в GitHub"
 
+msgid "Sign in to GitHub CLI"
+msgstr "Войти в GitHub CLI"
+
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Войдите в агент в терминале, затем продолжите."
 

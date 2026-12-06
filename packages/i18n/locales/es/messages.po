@@ -19500,6 +19500,9 @@ msgstr "Iniciar sesión para empezar"
 msgid "Sign in to GitHub"
 msgstr "Iniciar sesión en GitHub"
 
+msgid "Sign in to GitHub CLI"
+msgstr "Iniciar sesión en GitHub CLI"
+
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Inicia sesión en el agente desde una terminal y luego continúa."
 

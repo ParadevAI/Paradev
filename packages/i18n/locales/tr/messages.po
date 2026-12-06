@@ -19500,6 +19500,9 @@ msgstr "Başlamak için oturum açın"
 msgid "Sign in to GitHub"
 msgstr "GitHub'da oturum aç"
 
+msgid "Sign in to GitHub CLI"
+msgstr "GitHub CLI'da oturum aç"
+
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Bir terminalde ajana oturum açın, ardından devam edin."
 

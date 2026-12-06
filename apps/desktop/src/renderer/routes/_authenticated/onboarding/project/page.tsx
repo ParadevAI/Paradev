@@ -99,8 +99,12 @@ function OnboardingProjectPage() {
 	const [busy, setBusy] = useState(false);
 	const [cloneError, setCloneError] = useState<CloneError | null>(null);
 	const [ghAuthOpen, setGhAuthOpen] = useState(false);
-	const { data: ghStatus } = electronTrpc.system.detectGhCli.useQuery();
-	const installGh = useGhCliInstall(() => setGhAuthOpen(true));
+	const { data: ghStatus, isPending: ghStatusPending } =
+		electronTrpc.system.detectGhCli.useQuery();
+	const ghMissing = ghStatus?.installed === false;
+	const ghInstall = useGhCliInstall(() => setGhAuthOpen(true), {
+		enabled: cloneError?.needsGhAuth === true && ghMissing,
+	});
 	const [emptyProjectOpen, setEmptyProjectOpen] = useState(false);
 	const [templateOpen, setTemplateOpen] = useState(false);
 	const [cloneOpen, setCloneOpen] = useState(false);
@@ -336,13 +340,12 @@ function OnboardingProjectPage() {
 									type="button"
 									variant="outline"
 									size="sm"
+									disabled={ghStatusPending || (ghMissing && ghInstall.pending)}
 									onClick={
-										ghStatus?.installed === false
-											? installGh
-											: () => setGhAuthOpen(true)
+										ghMissing ? ghInstall.install : () => setGhAuthOpen(true)
 									}
 								>
-									Sign in to GitHub CLI
+									{ghMissing ? t`Install GitHub CLI` : t`Sign in to GitHub CLI`}
 								</Button>
 							)}
 						</div>
@@ -380,7 +383,7 @@ function OnboardingProjectPage() {
 			/>
 			<GitHubCliDialog
 				open={ghAuthOpen}
-				startWith={ghStatus?.installed === false ? "install" : "auth"}
+				startWith={ghMissing ? "install" : "auth"}
 				onOpenChange={setGhAuthOpen}
 			/>
 			{importOffer.dialog}

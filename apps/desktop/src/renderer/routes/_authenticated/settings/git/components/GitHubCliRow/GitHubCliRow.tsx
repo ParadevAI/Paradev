@@ -23,7 +23,7 @@ export function GitHubCliRow() {
 	const installed = status.data?.installed === true;
 	const ready = installed && status.data?.authenticated === true;
 
-	const install = useGhCliInstall(() => setDialogStart("install"));
+	const ghInstall = useGhCliInstall(() => setDialogStart("install"));
 
 	return (
 		<SettingsRow
@@ -44,7 +44,8 @@ export function GitHubCliRow() {
 		>
 			{!status.isPending && !ready && (
 				<Button
-					onClick={installed ? () => setDialogStart("auth") : install}
+					onClick={installed ? () => setDialogStart("auth") : ghInstall.install}
+					disabled={!installed && ghInstall.pending}
 					size="sm"
 					variant="outline"
 				>

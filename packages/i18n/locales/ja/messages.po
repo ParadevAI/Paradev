@@ -19500,6 +19500,9 @@ msgstr "サインインして始めましょう"
 msgid "Sign in to GitHub"
 msgstr "GitHub にサインイン"
 
+msgid "Sign in to GitHub CLI"
+msgstr "GitHub CLI にサインイン"
+
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "ターミナルでエージェントにサインインしてから続行してください。"
 

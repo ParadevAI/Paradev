@@ -19500,6 +19500,9 @@ msgstr "登录即可开始"
 msgid "Sign in to GitHub"
 msgstr "登录 GitHub"
 
+msgid "Sign in to GitHub CLI"
+msgstr "登录 GitHub CLI"
+
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "在终端中登录智能体，然后继续。"
 
