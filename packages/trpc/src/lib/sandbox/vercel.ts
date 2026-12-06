@@ -1451,15 +1451,20 @@ export async function sandboxExists(
 	return (await getSandbox(providerSandboxId)) !== null;
 }
 
-/** Returns the session that is now stopped: the one it stopped, or the one it found stopped. */
+/**
+ * Returns the session that is now stopped: the one it stopped, or the one it
+ * found stopped. `wasRunning`: this call sent the stop, and the session is
+ * still stopping when it returns.
+ */
 export async function stopSandbox(
 	providerSandboxId: string,
-): Promise<{ sessionId: string | null }> {
+): Promise<{ sessionId: string | null; wasRunning: boolean }> {
 	const sandbox = await getSandbox(providerSandboxId);
-	if (!sandbox) return { sessionId: null };
+	if (!sandbox) return { sessionId: null, wasRunning: false };
 	const sessionId = sessionIdOf(sandbox);
-	if (sandbox.status === "running") await sandbox.stop();
-	return { sessionId };
+	const wasRunning = sandbox.status === "running";
+	if (wasRunning) await sandbox.stop();
+	return { sessionId, wasRunning };
 }
 
 export interface BoxSession {
