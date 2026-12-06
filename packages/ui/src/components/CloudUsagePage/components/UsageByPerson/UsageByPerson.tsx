@@ -48,16 +48,19 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 				<Table>
 					<TableHeader>
 						<TableRow className="hover:bg-transparent">
-							<TableHead className="w-1/4">
+							<TableHead className="w-1/5">
 								<Trans>Person</Trans>
 							</TableHead>
-							<TableHead className="w-1/4">
+							<TableHead className="w-1/5">
 								<Trans>Trend</Trans>
 							</TableHead>
-							<TableHead className="w-1/4 text-right">
+							<TableHead className="w-1/5">
 								<Trans context="part of the total usage">Share</Trans>
 							</TableHead>
-							<TableHead className="w-1/4 text-right">
+							<TableHead className="w-1/5 text-right">
+								<Trans>Workspaces</Trans>
+							</TableHead>
+							<TableHead className="w-1/5 text-right">
 								<Trans>Usage</Trans>
 							</TableHead>
 						</TableRow>
@@ -94,7 +97,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 										{gbHoursOn.size > 0 && (
 											<ChartContainer
 												config={config}
-												className="aspect-auto h-6 w-full min-w-24"
+												className="aspect-auto h-6 w-32"
 											>
 												<AreaChart
 													data={days.map((day) => ({
@@ -118,19 +121,22 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 										)}
 									</TableCell>
 									<TableCell>
-										<span className="flex items-center justify-end gap-2">
+										<span className="flex items-center gap-2">
 											<Progress
 												value={share * 100}
 												aria-hidden
-												className="h-1.5 min-w-16 bg-muted [&>[data-slot=progress-indicator]]:bg-chart-1"
+												className="h-1.5 w-24 shrink-0 bg-muted [&>[data-slot=progress-indicator]]:bg-chart-1"
 											/>
-											<span className="shrink-0 text-right text-muted-foreground tabular-nums">
+											<span className="shrink-0 text-muted-foreground tabular-nums">
 												{formatNumber(share, {
 													style: "percent",
 													maximumFractionDigits: 0,
 												})}
 											</span>
 										</span>
+									</TableCell>
+									<TableCell className="text-right tabular-nums">
+										{item.workspaces !== null && formatNumber(item.workspaces)}
 									</TableCell>
 									<TableCell className="text-right tabular-nums">
 										{amount({ usd: item.usageUsd, gbHours: item.gbHours })}
