@@ -1,3 +1,4 @@
+/// <reference types="bun" />
 import { afterEach, describe, expect, test } from "bun:test";
 import { signSandboxGateTicket } from "@superset/shared/sandbox/gate";
 import gate from "./index";
@@ -37,7 +38,7 @@ const call = async (method: string, target?: string) => {
 		headers: { authorization: `Bearer ${token}` },
 		...(method === "POST" && { body: "{}" }),
 	});
-	return gate.fetch(request as never, ENV as never, {} as never);
+	return gate.fetch(request as never, ENV as never);
 };
 
 afterEach(() => {
