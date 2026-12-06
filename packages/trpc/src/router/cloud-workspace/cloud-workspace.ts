@@ -21,7 +21,7 @@ import {
 } from "@superset/shared/workspace-tags";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
 	organizationMachineSizes,
@@ -30,6 +30,7 @@ import {
 import {
 	assertCloudAccess,
 	assertMember,
+	isMember,
 	type MemberContext,
 	organizationOrFirst,
 } from "../../lib/cloud-guards";
@@ -839,6 +840,47 @@ export const cloudWorkspaceRouter = {
 				target,
 			});
 			return { url: host.url, token: host.token, expiresAt: host.expiresAt };
+		}),
+
+	/**
+	 * A ticket per workspace the caller may open, from any state but archived,
+	 * deleted or failed. No provider call and no wake: a ticket without a
+	 * target makes the gate look the address up, and wait for a box being made.
+	 */
+	tickets: personProcedure
+		.input(z.object({ ids: z.array(z.string().uuid()).min(1).max(100) }))
+		.mutation(async ({ ctx, input }) => {
+			const rows = await db.query.cloudWorkspaces.findMany({
+				where: and(
+					inArray(cloudWorkspaces.id, input.ids),
+					notInArray(cloudWorkspaces.status, ["archived", "deleted", "failed"]),
+				),
+			});
+			const memberOf = new Set<string>();
+			for (const organizationId of new Set(
+				rows.map((row) => row.organizationId),
+			)) {
+				if (!(await isMember(ctx, organizationId))) continue;
+				await assertCloudAccess(ctx, organizationId);
+				memberOf.add(organizationId);
+			}
+			const tickets = [];
+			for (const row of rows) {
+				if (
+					!memberOf.has(row.organizationId) ||
+					!(await canOpenWorkspace(row, ctx.principal.userId))
+				) {
+					continue;
+				}
+				const host = await mintSandboxGateAccess({
+					workspaceId: row.id,
+					userId: ctx.principal.userId,
+					port: HOST_SERVICE_PORT,
+					target: row.sandboxUrl ?? undefined,
+				});
+				tickets.push({ id: row.id, ...host });
+			}
+			return { tickets };
 		}),
 
 	setVisibility: personProcedure
