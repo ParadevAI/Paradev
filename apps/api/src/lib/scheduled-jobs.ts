@@ -19,7 +19,12 @@ const RENEW_BUDGET_MS = 60_000;
 /** Keyed by the schedule name in vercel.json, which is also the Sentry monitor slug. */
 const scheduledJobs: Record<
 	string,
-	{ cron: string; run: () => Promise<object>; productionOnly?: true }
+	{
+		cron: string;
+		run: () => Promise<object>;
+		productionOnly?: true;
+		monitor?: { checkinMargin: number; failureIssueThreshold: number };
+	}
 > = {
 	"reconcile-usage": {
 		cron: "*/30 * * * *",
@@ -46,6 +51,8 @@ const scheduledJobs: Record<
 		cron: "* * * * *",
 		run: () => evaluateAutomationSchedules(),
 		productionOnly: true,
+		// Every minute, not retried, up to a minute of jitter: one late or failed tick is not an outage.
+		monitor: { checkinMargin: 3, failureIssueThreshold: 3 },
 	},
 	"files-sweep": {
 		cron: "0 4 * * *",
@@ -80,7 +87,7 @@ export async function runScheduledJob(name: string): Promise<Response> {
 				}
 				return result;
 			},
-			{ schedule: { type: "crontab", value: job.cron } },
+			{ schedule: { type: "crontab", value: job.cron }, ...job.monitor },
 		);
 		return outcome instanceof Response
 			? outcome
