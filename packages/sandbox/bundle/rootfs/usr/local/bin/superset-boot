@@ -239,8 +239,7 @@ prune_runtimes() {
 }
 start_host_service() {
 [ -f "${HOST}/host-service.js" ] || { stamp "host.missing no runtime at ${HOST}"; return 0; }
-find "$SUPERSET_STATE_DIR" "$SUPERSET_LOG_DIR" \( ! -user "$SUPERSET_USER" -o ! -group "$SUPERSET_USER" \) \
-	-exec chown -h "$SUPERSET_USER:$SUPERSET_USER" {} +
+chown -R "$SUPERSET_USER:$SUPERSET_USER" "$SUPERSET_STATE_DIR" "$SUPERSET_LOG_DIR"
 if [ ! -f "$SUPERSET_HOST_DB" ] && [ -f "${HOST}/host.db.template" ]; then
 	install -m 0644 -o "$SUPERSET_USER" -g "$SUPERSET_USER" "${HOST}/host.db.template" "$SUPERSET_HOST_DB"
 	stamp "hostdb.seeded from template"
