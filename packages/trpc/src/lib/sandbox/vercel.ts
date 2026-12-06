@@ -288,7 +288,7 @@ export async function forkWorkspaceDrive(
 	await source.fork({ name: workspaceDrive });
 }
 
-const DRIVE_DETACH_POLL_MS = 1_000;
+const DRIVE_DETACH_POLL_MS = 200;
 const DRIVE_DETACH_TIMEOUT_MS = 20_000;
 
 /** A session that stops keeps its drive attached while it flushes; a mount taken meanwhile reads a torn filesystem. */
@@ -1212,6 +1212,8 @@ async function snapshotNow(source: NonResumingSandbox): Promise<string> {
 	return waitForStopSnapshot(source.name, source.currentSnapshotId);
 }
 
+const STOP_SNAPSHOT_POLL_MS = 500;
+
 /**
  * stop() returns while the sandbox is still `stopping`; a fork taken before
  * the stop's snapshot is current boots from whatever was current before.
@@ -1228,7 +1230,7 @@ async function waitForStopSnapshot(
 		if (sandbox.status === "stopped" && current && current !== previous) {
 			return current;
 		}
-		await delay(2000);
+		await delay(STOP_SNAPSHOT_POLL_MS);
 	}
 	throw new Error(`${name} did not snapshot in time`);
 }
