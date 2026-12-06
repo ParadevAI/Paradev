@@ -9,6 +9,10 @@ describe("stripHtml", () => {
 			),
 		).toBe("Screenshots\nTaken on an iPhone.");
 		expect(stripHtml("<p>One</p><p>Two</p>")).toBe("One\n\nTwo");
+		expect(stripHtml("<pre>one</pre><pre>two</pre>")).toBe("one\n\ntwo");
+		expect(stripHtml("<section>one</section><section>two</section>")).toBe(
+			"one\n\ntwo",
+		);
 	});
 
 	test("inline tags leave the text joined", () => {

@@ -2,9 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { initials } from "./initials";
 
 describe("initials", () => {
-	test("first letters of the first two names", () => {
+	test("first letters of the first and last names", () => {
 		expect(initials("Satya Patel")).toBe("SP");
-		expect(initials("Maria José Fernández")).toBe("MJ");
+		expect(initials("Maria José Fernández")).toBe("MF");
 		expect(initials("kiet")).toBe("K");
 	});
 

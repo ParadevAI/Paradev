@@ -4,18 +4,18 @@ import { toolLabel } from "./toolLabel";
 
 initI18n();
 
-const TOOLS_WITH_SUBJECT = [
-	"get_workspace",
-	"list_sessions",
-	"read_session",
-	"list_pull_requests",
-	"open_page",
-	"show",
-	"send_message",
-	"restart_workspace",
-	"start_agent",
-	"stop_agent",
-];
+const NO_SUBJECT_LABELS: Record<string, string> = {
+	get_workspace: "Looking up a workspace",
+	list_sessions: "Listing sessions",
+	read_session: "Reading a session",
+	list_pull_requests: "Checking pull requests",
+	open_page: "Opening a page",
+	show: "Opening a screen",
+	send_message: "Sending a message",
+	restart_workspace: "Restarting a workspace",
+	start_agent: "Starting an agent",
+	stop_agent: "Stopping an agent",
+};
 
 describe("toolLabel", () => {
 	test("names the subject when there is one", () => {
@@ -26,12 +26,9 @@ describe("toolLabel", () => {
 	});
 
 	test("reads as a whole phrase with no subject", () => {
-		for (const name of TOOLS_WITH_SUBJECT) {
-			const label = toolLabel(name, null);
-			expect(label).toBe(label.trim());
-			expect(label).not.toMatch(/\b(in|to)$/);
+		for (const [name, label] of Object.entries(NO_SUBJECT_LABELS)) {
+			expect(toolLabel(name, null)).toBe(label);
 		}
-		expect(toolLabel("read_session", null)).toBe("Reading a session");
 	});
 
 	test("an unknown tool shows its raw name", () => {

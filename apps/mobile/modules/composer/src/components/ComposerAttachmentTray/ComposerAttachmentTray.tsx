@@ -69,7 +69,7 @@ export function ComposerAttachmentTray({
 						</Pressable>
 						<Pressable
 							accessibilityRole="button"
-							accessibilityLabel={removeLabel(attachment.name)}
+							accessibilityLabel={removeLabel(attachment)}
 							hitSlop={8}
 							onPress={() => onRemove(attachment.id)}
 							style={styles.remove}

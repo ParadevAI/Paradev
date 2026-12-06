@@ -8,7 +8,7 @@ const ANCHOR = /<a\b[^>]*>([\s\S]*?)<\/a>/gi;
 
 const LINE_BREAK = /<br\s*\/?>/gi;
 const BLOCK_TAG =
-	/<\/?(?:blockquote|dd|details|div|dl|dt|h[1-6]|hr|li|ol|p|summary|table|td|th|tr|ul)\b[^>]*>/gi;
+	/<\/?(?:blockquote|dd|details|div|dl|dt|h[1-6]|hr|li|ol|p|pre|section|summary|table|td|th|tr|ul)\b[^>]*>/gi;
 const REMAINING_TAG = /<\/?[a-zA-Z][^>]*>/g;
 const EXTRA_BLANK_LINES = /\n{3,}/g;
 
