@@ -233,10 +233,11 @@ export function useSubmitWorkspace(
 							if (!ignoreDraft) {
 								const before = useNewWorkspaceDraftStore.getState();
 								restoreDraft = () =>
-									useNewWorkspaceDraftStore.setState((state) => ({
-										...before,
-										resetKey: state.resetKey + 1,
-									}));
+									useNewWorkspaceDraftStore.setState((state) =>
+										state.promptDraft.length === 0
+											? { ...before, resetKey: state.resetKey + 1 }
+											: state,
+									);
 								before.resetDraft();
 							}
 							closeModal();

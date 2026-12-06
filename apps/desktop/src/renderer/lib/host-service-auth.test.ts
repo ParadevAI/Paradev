@@ -4,6 +4,7 @@ import { setJwt } from "./auth-client";
 import {
 	getHostServiceHeaders,
 	getHostServiceWsToken,
+	hasOrAwaitsHostServiceSecret,
 	holdForHostServiceSecret,
 	removeHostServiceSecret,
 	resolveHostServiceHeaders,
@@ -76,12 +77,12 @@ test("a relay call tells the remote host that usage data is off", () => {
 	).toBeUndefined();
 });
 
-test("a workspace still being created holds its requests until its token, fails them with the create, and leaves other hosts alone", async () => {
+test("a workspace still being created holds its requests until its token is set, fails them with the create, and leaves other hosts alone", async () => {
 	setJwt("user");
 	const noRefresh = [async () => {}, () => false] as const;
-	const created = Promise.withResolvers<void>();
+	const created = new Promise<void>(() => {});
 	const failed = Promise.withResolvers<void>();
-	holdForHostServiceSecret(CREATING_URL, created.promise);
+	holdForHostServiceSecret(CREATING_URL, created);
 	holdForHostServiceSecret(FAILING_URL, failed.promise);
 	const held = resolveHostServiceHeaders(CREATING_URL, ...noRefresh);
 	const doomed = resolveHostServiceHeaders(FAILING_URL, ...noRefresh);
@@ -93,8 +94,8 @@ test("a workspace still being created holds its requests until its token, fails 
 	).toBe("Bearer user");
 
 	setHostServiceSecret(CREATING_URL, "ticket");
-	created.resolve();
-	failed.reject(new Error("create failed"));
 	expect((await held).Authorization).toBe("Bearer ticket");
+	failed.reject(new Error("create failed"));
 	await expect(doomed).rejects.toThrow("create failed");
+	expect(hasOrAwaitsHostServiceSecret(FAILING_URL)).toBe(false);
 });

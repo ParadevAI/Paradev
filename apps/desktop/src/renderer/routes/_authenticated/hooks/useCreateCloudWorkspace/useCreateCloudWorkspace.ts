@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import { useResolveAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import {
+	hasOrAwaitsHostServiceSecret,
 	holdForHostServiceSecret,
 	setHostServiceSecret,
 } from "renderer/lib/host-service-auth";
@@ -13,24 +14,27 @@ import { cloudHostUrl } from "renderer/routes/_authenticated/utils/sandboxAccess
 import {
 	type PendingCloudLaunchContext,
 	seedPendingCloudLaunch,
+	setPendingLaunchSurface,
 } from "renderer/stores/workspace-creates/pendingCloudLaunch";
-import { committedDespiteError } from "./utils/committedDespiteError";
 
 export type CreateCloudWorkspaceInput = Omit<
 	RouterInputs["cloudWorkspace"]["create"],
 	"agentTerminalId" | "id"
 >;
 
-/** `onStarted` fires once the workspace can be opened; the returned promise settles with the create. */
 export function useCreateCloudWorkspace() {
 	const collections = useCollections();
 	const utils = cloudTrpc.useUtils();
 	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
 	const mutation = cloudTrpc.cloudWorkspace.create.useMutation({
-		onSuccess: ({ ticket }, { agent }) => {
-			if (!ticket || !agent) return;
-			setHostServiceSecret(ticket.url, ticket.token);
-			reconnectEventBusIfDown(ticket.url);
+		onSuccess: ({ id, ticket, initialLaunch }) => {
+			if (initialLaunch) {
+				setPendingLaunchSurface(collections, id, initialLaunch.surface);
+			}
+			if (ticket && hasOrAwaitsHostServiceSecret(ticket.url)) {
+				setHostServiceSecret(ticket.url, ticket.token);
+				reconnectEventBusIfDown(ticket.url);
+			}
 		},
 		// Awaited before the create stops pending, so its row never leaves the list.
 		onSettled: (_created, _error, { organizationId }) =>
@@ -45,12 +49,13 @@ export function useCreateCloudWorkspace() {
 			onStarted?: (workspaceId: string) => void,
 		) => {
 			const id = crypto.randomUUID();
-			const { origin } = await utils.cloudWorkspace.gateOrigin.ensureData();
 			const agentTerminalId = input.agent ? crypto.randomUUID() : undefined;
+			const chat =
+				supportsCloudAgentChat(input.agent) && (await resolveAcpChatEnabled());
+			const gate = chat
+				? await utils.cloudWorkspace.gateOrigin.ensureData().catch(() => null)
+				: null;
 			if (input.agent) {
-				const chat =
-					supportsCloudAgentChat(input.agent) &&
-					(await resolveAcpChatEnabled());
 				seedPendingCloudLaunch({
 					collections,
 					workspaceId: id,
@@ -82,19 +87,20 @@ export function useCreateCloudWorkspace() {
 				);
 			}
 			const created = mutateAsync({ ...input, id, agentTerminalId });
-			if (input.agent) {
-				holdForHostServiceSecret(cloudHostUrl(origin, id), created);
-			}
+			if (gate)
+				holdForHostServiceSecret(cloudHostUrl(gate.origin, id), created);
 			onStarted?.(id);
 			try {
 				return await created;
 			} catch (error) {
-				const row = committedDespiteError(
-					utils.cloudWorkspace.list.getData(listInput),
-					id,
-					error,
-				);
-				return { ...row, skippedChats: [] };
+				const row = utils.cloudWorkspace.list
+					.getData(listInput)
+					?.find((candidate) => candidate.id === id);
+				if (row) return { ...row, skippedChats: [] };
+				if (collections.workspaceLocalState.has(id)) {
+					collections.workspaceLocalState.delete(id);
+				}
+				throw error;
 			}
 		},
 		[collections, mutateAsync, resolveAcpChatEnabled, utils],

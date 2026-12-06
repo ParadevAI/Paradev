@@ -14,7 +14,7 @@ const RELAY_TOKEN_WAIT_MS = 5_000;
  * user's JWT.
  */
 const secrets = new Map<string, string>();
-const pendingSecrets = new Map<string, Promise<void>>();
+const pendingSecrets = new Map<string, PromiseWithResolvers<void>>();
 
 let clientMachineId: string | null = null;
 let clientUserId: string | null = null;
@@ -35,24 +35,20 @@ export function setClientUserId(userId: string | null): void {
 
 export function setHostServiceSecret(hostUrl: string, secret: string): void {
 	secrets.set(hostUrl, secret);
+	pendingSecrets.get(hostUrl)?.resolve();
 }
 
-/**
- * Requests to a cloud workspace made before its create answers wait for its
- * token, and fail with the create: the user's JWT must not go to the gate.
- */
+/** Requests to a workspace being created wait for its token: the gate refuses the user's JWT. */
 export function holdForHostServiceSecret(
 	hostUrl: string,
 	until: Promise<unknown>,
 ): void {
-	const pending: Promise<void> = until
-		.then(() => {})
-		.finally(() => {
-			if (pendingSecrets.get(hostUrl) === pending)
-				pendingSecrets.delete(hostUrl);
-		});
-	pending.catch(() => {});
-	pendingSecrets.set(hostUrl, pending);
+	const hold = Promise.withResolvers<void>();
+	hold.promise.catch(() => {});
+	pendingSecrets.set(hostUrl, hold);
+	until
+		.then(() => hold.resolve(), hold.reject)
+		.finally(() => pendingSecrets.delete(hostUrl));
 }
 
 export function hasOrAwaitsHostServiceSecret(hostUrl: string): boolean {
@@ -95,7 +91,7 @@ export async function resolveHostServiceHeaders(
 		waitForFreshJwt(RELAY_TOKEN_WAIT_MS),
 	jwtIsUnusable: () => boolean = () => getJwt() === null || hasExpiredJwt(),
 ): Promise<Record<string, string>> {
-	await pendingSecrets.get(hostUrl);
+	await pendingSecrets.get(hostUrl)?.promise;
 	if (usesRelayJwt(hostUrl) && jwtIsUnusable()) await refreshJwt();
 	return getHostServiceHeaders(hostUrl);
 }
@@ -105,8 +101,6 @@ export async function resolveHostServiceHeaders(
  * read the same bearer from the `token` query param instead.
  */
 export function getHostServiceWsToken(hostUrl: string): string | null {
-	if (secrets.has(hostUrl) || !pendingSecrets.has(hostUrl)) {
-		return secrets.get(hostUrl) ?? getJwt();
-	}
-	return null;
+	if (!secrets.has(hostUrl) && pendingSecrets.has(hostUrl)) return null;
+	return secrets.get(hostUrl) ?? getJwt();
 }

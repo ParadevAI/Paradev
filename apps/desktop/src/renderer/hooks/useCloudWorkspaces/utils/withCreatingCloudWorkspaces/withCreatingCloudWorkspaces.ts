@@ -8,7 +8,6 @@ export interface CreatingCloudWorkspace {
 	submittedAt: number;
 }
 
-/** The organization's creates still in flight, as the rows they will answer, ahead of the listed ones. */
 export function withCreatingCloudWorkspaces(
 	listed: CloudWorkspaceRow[] | undefined,
 	creating: CreatingCloudWorkspace[],

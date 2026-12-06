@@ -42,7 +42,6 @@ export const sandboxAccess = createSandboxAccess<SandboxAccess>(
 	},
 );
 
-/** A cloud workspace's host-service URL, known before the workspace exists. */
 export function cloudHostUrl(gateOrigin: string, workspaceId: string): string {
 	return sandboxGateUrl(gateOrigin, workspaceId, SANDBOX_PORTS.hostService);
 }

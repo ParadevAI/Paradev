@@ -27,7 +27,6 @@ import {
 	type SandboxAccess,
 	sandboxAccess,
 } from "renderer/routes/_authenticated/utils/sandboxAccess";
-import { usePruneStrandedCloudLaunches } from "./hooks/usePruneStrandedCloudLaunches";
 import { useWakeWhenStopped } from "./hooks/useWakeWhenStopped";
 import {
 	accessRefetchInterval,
@@ -122,12 +121,7 @@ function combineAccess(results: UseQueryResult<SandboxAccess>[]) {
  * domain, which the old ticket does not point at.
  */
 export function SandboxAccessProvider({ children }: { children: ReactNode }) {
-	const {
-		workspaces: cloudWorkspaces,
-		organizationId,
-		answeredThisSession,
-	} = useCloudWorkspaces();
-	usePruneStrandedCloudLaunches(cloudWorkspaces, answeredThisSession);
+	const { workspaces: cloudWorkspaces, organizationId } = useCloudWorkspaces();
 	const openMatch = useMatchRoute()({
 		to: "/workspace/$workspaceId",
 		fuzzy: true,
@@ -232,8 +226,6 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 				desktopUrl: data.desktopUrl,
 			});
 		}
-		// Only this app's own creates hold a token before `access` answers; any
-		// other workspace still being made waits on the provisioning screen.
 		if (
 			openUrl &&
 			openRow &&

@@ -142,6 +142,20 @@ export function seedPendingCloudLaunch({
 	});
 }
 
+export function setPendingLaunchSurface(
+	collections: AppCollections,
+	workspaceId: string,
+	surface: CloudAgentLaunchSurface,
+): void {
+	if (!collections.workspaceLocalState.has(workspaceId)) return;
+	collections.workspaceLocalState.update(workspaceId, (draft) => {
+		const pane = pendingCloudLaunchPane(
+			draft.paneLayout as WorkspaceState<PaneViewerData>,
+		);
+		if (pane) pane.data.surface = surface;
+	});
+}
+
 function convertPendingPane(
 	state: WorkspaceState<PaneViewerData>,
 	paneId: string,

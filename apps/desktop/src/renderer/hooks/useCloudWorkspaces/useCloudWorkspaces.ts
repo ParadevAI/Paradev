@@ -27,8 +27,6 @@ interface CloudWorkspacesValue {
 	organizationId: string | null;
 	/** False until the server has answered; a copy restored from disk is stale. */
 	isFresh: boolean;
-	/** True once the server has answered since this app started; a copy restored from disk can predate a create. */
-	answeredThisSession: boolean;
 	/** True only while the first fetch is in flight with nothing to show; false once it answered, failed, or never runs. */
 	isLoading: boolean;
 }
@@ -70,7 +68,6 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 			mutationKey: getMutationKey(cloudTrpc.cloudWorkspace.create),
 			status: "pending",
 		},
-		// Plain values only: a new object here re-renders on every mutation event.
 		select: (mutation): CreatingCloudWorkspace => ({
 			input: mutation.state.variables as CreatingCloudWorkspace["input"],
 			submittedAt: mutation.state.submittedAt,
@@ -93,7 +90,6 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 		workspaces: enabled ? workspaces : [],
 		organizationId,
 		isFresh: query.isSuccess && !query.isStale,
-		answeredThisSession: query.isFetchedAfterMount && query.isSuccess,
 		isLoading: query.isLoading,
 	};
 }
