@@ -83,7 +83,7 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		minVersion: "1.5.13",
 		upgrade: "agy update",
 		startModeId: "auto",
-		failureReply: /^⚠\s*/,
+		failureReply: /^⚠\uFE0F?\s*/,
 		note: "1.5.14 verified: `agy acp` is its own ACP server on protocol v1 and returns modes and model, thought_level and mode config options. 1.5.13 is the floor because it fixed shell commands running outside the session folder and ignored attached file contents, and it includes the 1.5.10 fix for permission requests held back until the next prompt, which hangs a chat. There is no unrestricted mode id: `--dangerously-skip-permissions` covers the whole process and cannot follow a mode change, so chats start in `auto`.",
 	},
 	"opencode-acp": {

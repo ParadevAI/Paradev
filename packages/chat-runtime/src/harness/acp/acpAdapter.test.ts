@@ -2689,74 +2689,6 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
-	it("an error the agent writes as its reply fails the turn", async () => {
-		const agent = new FakeAcpAgent();
-		agent.holdPrompts = true;
-		const { adapter, events } = startAdapter(
-			agent,
-			undefined,
-			{},
-			{
-				failureReply: /^⚠\s*/,
-			},
-		);
-		await flush();
-		adapter.prompt([{ type: "text", text: "hi" }]);
-		await flush();
-
-		agent.notify("sess-1", {
-			sessionUpdate: "agent_message_chunk",
-			content: {
-				type: "text",
-				text: "\n⚠ NOT_FOUND (code 404): Requested entity was not found.",
-			},
-		});
-		agent.releasePrompts("end_turn");
-		await flush();
-
-		const turn = events
-			.flatMap((e) => (e.kind === "turn" ? [e.turn] : []))
-			.at(-1);
-		expect(turn?.status).toBe("failed");
-		expect(turn?.error?.message).toBe(
-			"NOT_FOUND (code 404): Requested entity was not found.",
-		);
-
-		await adapter.dispose();
-	});
-
-	it("a reply that starts with the error mark completes a turn that reports usage", async () => {
-		const agent = new FakeAcpAgent();
-		agent.holdPrompts = true;
-		const { adapter, events } = startAdapter(
-			agent,
-			undefined,
-			{},
-			{
-				failureReply: /^⚠\s*/,
-			},
-		);
-		await flush();
-		adapter.prompt([{ type: "text", text: "hi" }]);
-		await flush();
-
-		agent.notify("sess-1", {
-			sessionUpdate: "agent_message_chunk",
-			content: { type: "text", text: "⚠ This command deletes the branch." },
-		});
-		agent.releasePrompts("end_turn", {
-			usage: { inputTokens: 10, outputTokens: 5, totalTokens: 15 },
-		});
-		await flush();
-
-		const turn = events
-			.flatMap((e) => (e.kind === "turn" ? [e.turn] : []))
-			.at(-1);
-		expect(turn?.status).toBe("completed");
-
-		await adapter.dispose();
-	});
-
 	it("v2 idle error fails the turn", async () => {
 		const agent = new FakeAcpAgent();
 		agent.insertOnPrompt = true;
@@ -7689,6 +7621,104 @@ describe("AcpAdapter images", () => {
 });
 
 describe("AcpAdapter when the agent fails", () => {
+	it("an error the agent writes as its reply fails the turn", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				failureReply: /^⚠\s*/,
+			},
+		);
+		await flush();
+		adapter.prompt([{ type: "text", text: "hi" }]);
+		await flush();
+
+		agent.notify("sess-1", {
+			sessionUpdate: "agent_message_chunk",
+			content: {
+				type: "text",
+				text: "\n⚠ NOT_FOUND (code 404): Requested entity was not found.",
+			},
+		});
+		agent.releasePrompts("end_turn");
+		await flush();
+
+		const turn = events
+			.flatMap((e) => (e.kind === "turn" ? [e.turn] : []))
+			.at(-1);
+		expect(turn?.status).toBe("failed");
+		expect(turn?.error?.message).toBe(
+			"NOT_FOUND (code 404): Requested entity was not found.",
+		);
+
+		await adapter.dispose();
+	});
+
+	it("a cancelled turn whose reply starts with the error mark is interrupted", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				failureReply: /^⚠\s*/,
+			},
+		);
+		await flush();
+		adapter.prompt([{ type: "text", text: "hi" }]);
+		await flush();
+
+		agent.notify("sess-1", {
+			sessionUpdate: "agent_message_chunk",
+			content: { type: "text", text: "⚠ This command deletes" },
+		});
+		agent.releasePrompts("cancelled");
+		await flush();
+
+		const turn = events
+			.flatMap((e) => (e.kind === "turn" ? [e.turn] : []))
+			.at(-1);
+		expect(turn?.status).toBe("interrupted");
+
+		await adapter.dispose();
+	});
+
+	it("a reply that starts with the error mark completes a turn that reports usage", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				failureReply: /^⚠\s*/,
+			},
+		);
+		await flush();
+		adapter.prompt([{ type: "text", text: "hi" }]);
+		await flush();
+
+		agent.notify("sess-1", {
+			sessionUpdate: "agent_message_chunk",
+			content: { type: "text", text: "⚠ This command deletes the branch." },
+		});
+		agent.releasePrompts("end_turn", {
+			usage: { inputTokens: 10, outputTokens: 5, totalTokens: 15 },
+		});
+		await flush();
+
+		const turn = events
+			.flatMap((e) => (e.kind === "turn" ? [e.turn] : []))
+			.at(-1);
+		expect(turn?.status).toBe("completed");
+
+		await adapter.dispose();
+	});
+
 	it("fails the running turn when the agent exits mid-turn", async () => {
 		const agent = new FakeAcpAgent();
 		agent.holdPrompts = true;

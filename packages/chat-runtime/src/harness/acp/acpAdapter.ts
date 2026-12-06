@@ -264,8 +264,8 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	defaultModeId?: string;
 	/**
 	 * The mark an agent puts in front of an error it writes as its reply. A turn
-	 * that ends with no usage, no tool call and a reply that starts with the mark
-	 * has failed.
+	 * that ends by itself with no usage, no tool call and a reply that starts
+	 * with the mark has failed.
 	 */
 	failureReply?: RegExp;
 	/**
@@ -1425,7 +1425,10 @@ export class AcpAdapter implements HarnessAdapter {
 				return;
 			}
 			if (this.v2Turn?.id === turnId) this.v2Turn = null;
-			const failure = parsed?.usage ? undefined : this.failureFromReply();
+			const failure =
+				parsed?.stopReason === "end_turn" && !parsed.usage
+					? this.failureFromReply()
+					: undefined;
 			if (failure) this.failRefusedTurn(turnId, this.turnError(failure));
 			else this.finishTurn(turnId, parsed?.stopReason, parsed?.usage);
 		} catch (error) {
@@ -1666,10 +1669,11 @@ export class AcpAdapter implements HarnessAdapter {
 
 		const turnId = this.resolveTurnId();
 
-		if (!childSession) {
+		if (this.options.failureReply) {
 			if (variant === "agent_message_chunk" || variant === "agent_message")
 				this.turnReply += replyText(outer.data.update);
-			if (variant === "tool_call") this.turnUsedTools = true;
+			if (variant === "tool_call" || variant === "tool_call_update")
+				this.turnUsedTools = true;
 		}
 
 		switch (variant) {
