@@ -1401,6 +1401,41 @@ describe("AcpAdapter", () => {
 			expect([...last.values()]).toEqual(["completed", "completed"]);
 			await adapter.dispose();
 		});
+
+		it("cancelled, is never sent and ends interrupted, also when the agent is signed out", async () => {
+			for (const signedOut of [false, true]) {
+				const agent = new FakeAcpAgent();
+				if (signedOut) agent.newSessionError = "Authentication required";
+				const { adapter, events, launched } = startGated(agent);
+				prompt(adapter, "hi");
+				adapter.cancelTurn();
+				launched();
+				await flush(40);
+
+				expect(agent.sent.map((f) => f.method)).not.toContain("session/prompt");
+				expect(turnsOf(events).map((turn) => turn.status)).toEqual([
+					"running",
+					"interrupted",
+				]);
+				await adapter.dispose();
+			}
+		});
+
+		it("fails once when the session cannot open", async () => {
+			for (const error of ["Authentication required", "boom"]) {
+				const agent = new FakeAcpAgent();
+				agent.newSessionError = error;
+				const { adapter, events, launched } = startGated(agent);
+				prompt(adapter, "hi");
+				launched();
+				await flush(40);
+
+				const turns = turnsOf(events);
+				expect(new Set(turns.map((turn) => turn.id)).size).toBe(1);
+				expect(turns.filter((t) => t.status === "failed")).toHaveLength(1);
+				await adapter.dispose();
+			}
+		});
 	});
 
 	it("never emits an item with an empty turnId (history replay before any turn)", async () => {
