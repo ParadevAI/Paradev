@@ -5,6 +5,7 @@ import type {
 import { AnimatePresence, motion } from "framer-motion";
 import { useMemo } from "react";
 import { DeleteProjectDialog } from "renderer/routes/_authenticated/components/DeleteProjectDialog";
+import { useHidesActiveWorkspace } from "../../hooks/useHidesActiveWorkspace";
 import type { DashboardSidebarProject } from "../../types";
 import { getProjectChildrenWorkspaces } from "../../utils/projectChildren";
 import { DashboardSidebarCollapsedProjectContent } from "./components/DashboardSidebarCollapsedProjectContent";
@@ -38,6 +39,11 @@ export function DashboardSidebarProjectSection({
 	const flattenedCollapsedWorkspaces = useMemo(
 		() => getProjectChildrenWorkspaces(project.children),
 		[project.children],
+	);
+
+	const hidesActiveWorkspace = useHidesActiveWorkspace(
+		project.isCollapsed,
+		flattenedCollapsedWorkspaces,
 	);
 
 	const {
@@ -118,6 +124,7 @@ export function DashboardSidebarProjectSection({
 						iconUrl={project.iconUrl}
 						projectColor={project.color}
 						isCollapsed={project.isCollapsed}
+						isActive={hidesActiveWorkspace}
 						totalWorkspaceCount={totalWorkspaceCount}
 						workspaceShortcutLabels={workspaceShortcutLabels}
 						onWorkspaceHover={onWorkspaceHover}
@@ -148,6 +155,7 @@ export function DashboardSidebarProjectSection({
 					iconUrl={project.iconUrl}
 					projectColor={project.color}
 					isCollapsed={project.isCollapsed}
+					isActive={hidesActiveWorkspace}
 					isRenaming={isRenaming}
 					renameValue={renameValue}
 					onRenameValueChange={setRenameValue}
