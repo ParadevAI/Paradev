@@ -60,7 +60,9 @@ export const FreePlan: Story = {
 export const OrganizationsLoading: Story = {
 	parameters: webParameters({ trpc: { "user.myOrganizations": PENDING } }),
 	play: async ({ canvasElement }) => {
-		await expect(within(canvasElement).getByText("Maya Chen")).toBeVisible();
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Team")).toBeVisible();
+		await expect(canvas.queryByText("Maya Chen")).not.toBeInTheDocument();
 	},
 };
 
@@ -85,7 +87,12 @@ export const SwitchOrganization: Story = {
 		await userEvent.click(
 			menu.getByRole("menuitem", { name: "Switch organization" }),
 		);
-		const option = await within(document.body).findByText("Birchwood Health");
+		const option = await within(document.body).findByRole("menuitem", {
+			name: "Birchwood Health",
+		});
 		await waitFor(() => expect(option).toBeVisible());
+		await expect(
+			within(document.body).getByRole("menuitem", { name: "Northwind Labs" }),
+		).toBeVisible();
 	},
 };

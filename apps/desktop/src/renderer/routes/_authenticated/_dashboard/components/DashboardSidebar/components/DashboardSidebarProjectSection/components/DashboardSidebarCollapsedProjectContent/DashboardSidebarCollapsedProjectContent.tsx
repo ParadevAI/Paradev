@@ -21,6 +21,7 @@ interface DashboardSidebarCollapsedProjectContentProps
 	iconUrl: string | null;
 	projectColor: string | null;
 	isCollapsed: boolean;
+	isActive?: boolean;
 	totalWorkspaceCount: number;
 	/** Rows after the sortable ones, outside DnD (cloud workspaces). */
 	workspaceShortcutLabels: Map<string, string>;
@@ -39,6 +40,7 @@ export const DashboardSidebarCollapsedProjectContent = forwardRef<
 			iconUrl,
 			projectColor,
 			isCollapsed,
+			isActive = false,
 			totalWorkspaceCount,
 			workspaceShortcutLabels,
 			onWorkspaceHover,
@@ -70,8 +72,10 @@ export const DashboardSidebarCollapsedProjectContent = forwardRef<
 							type="button"
 							onClick={onToggleCollapse}
 							className={cn(
-								"flex items-center justify-center size-8 rounded-md",
-								"hover:bg-fill-hover transition-colors",
+								"flex items-center justify-center size-8 rounded-md transition-colors",
+								isActive
+									? "bg-fill-selected hover:bg-fill-selected"
+									: "hover:bg-fill-hover",
 							)}
 						>
 							<ProjectThumbnail

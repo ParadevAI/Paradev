@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { FileText } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { COMPOSER_COLORS, COMPOSER_METRICS } from "../../../../constants";
 import { fileThumbnail } from "../../../../utils/fileThumbnail";
@@ -8,12 +8,20 @@ import { fileThumbnail } from "../../../../utils/fileThumbnail";
 const PREVIEW_HEIGHT = COMPOSER_METRICS.thumbSize - 16;
 
 /** The first page when the platform can draw one, the glyph otherwise. */
-export function FileCardContent({ uri, name }: { uri: string; name?: string }) {
+export function FileCardContent({
+	uri,
+	name,
+	badge,
+}: {
+	uri: string;
+	name?: string;
+	badge?: ReactNode;
+}) {
 	const preview = useFileThumbnail(uri);
 	if (!preview) {
 		return (
 			<>
-				<FileText color={COMPOSER_COLORS.muted} size={20} />
+				{badge ?? <FileText color={COMPOSER_COLORS.muted} size={20} />}
 				<Text numberOfLines={2} style={styles.name}>
 					{name}
 				</Text>
@@ -22,11 +30,14 @@ export function FileCardContent({ uri, name }: { uri: string; name?: string }) {
 	}
 	return (
 		<View style={styles.row}>
-			<Image
-				source={{ uri: preview }}
-				contentFit="contain"
-				style={styles.preview}
-			/>
+			<View style={styles.preview}>
+				<Image
+					source={{ uri: preview }}
+					contentFit="contain"
+					style={[StyleSheet.absoluteFill, badge ? styles.dimmed : null]}
+				/>
+				{badge ? <View style={styles.badge}>{badge}</View> : null}
+			</View>
 			<Text numberOfLines={3} style={[styles.name, styles.nameBeside]}>
 				{name}
 			</Text>
@@ -57,6 +68,13 @@ const styles = StyleSheet.create({
 		width: PREVIEW_HEIGHT * 0.75,
 		height: PREVIEW_HEIGHT,
 		borderRadius: 4,
+		overflow: "hidden",
+	},
+	dimmed: { opacity: 0.4 },
+	badge: {
+		...StyleSheet.absoluteFill,
+		alignItems: "center",
+		justifyContent: "center",
 	},
 	name: { color: COMPOSER_COLORS.muted, fontSize: 11 },
 	nameBeside: { flex: 1 },

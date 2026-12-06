@@ -807,6 +807,9 @@ msgstr "{actor} heeft de koppeling met workspace {workspace} verwijderd"
 msgid "{actual} so far · ~{projected} projected"
 msgstr "{actual} tot nu toe · ~{projected} verwacht"
 
+msgid "{agentId} is watching"
+msgstr "{agentId} kijkt mee"
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "Met {agentLabel} kun je geen berichten naar subagents sturen."
 
@@ -2877,6 +2880,9 @@ msgstr "Een agent voltooit wijzigingen over meerdere bestanden van begin tot ein
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Een agent is hier nog aan het werk. Probeer opnieuw om hem te stoppen en te verplaatsen."
 
+msgid "An agent is watching"
+msgstr "Een agent kijkt mee"
+
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "Een agent richt deze omgeving in een cloudworkspace in (ongeveer 20 minuten of langer): hij installeert afhankelijkheden, schrijft de setupconfiguratie en vraagt om benodigde secrets. Onderbreek hem op elk moment, of neem het over in de workspace om de installatie zelf af te ronden."
 
@@ -4514,6 +4520,9 @@ msgstr "MCP-servers controleren…"
 
 msgid "Checking out a PR requires a project"
 msgstr "Een PR uitchecken vereist een project"
+
+msgid "Checking pull requests"
+msgstr "Pull requests controleren"
 
 msgid "Checking pull requests in {what}"
 msgstr "Pull requests in {what} controleren"
@@ -9403,6 +9412,9 @@ msgstr "Los nieuwe fouten in web op. Reproduceer elke fout in een test en open e
 msgid "Fix production bugs"
 msgstr "Productiebugs oplossen"
 
+msgid "Fix the failing tests"
+msgstr "Mislukte tests oplossen"
+
 msgid "fix-auth-redirect"
 msgstr "fix-auth-redirect"
 
@@ -9718,6 +9730,9 @@ msgstr "Volledige toegang"
 
 msgid "Full access skips most approvals, but the agent still asks before some risky actions."
 msgstr "Volledige toegang slaat de meeste goedkeuringen over, maar de agent vraagt nog steeds om toestemming vóór sommige riskante acties."
+
+msgid "Full app sidebar system (SidebarProvider, SidebarMenu…)"
+msgstr "Volledig zijbalksysteem voor de app (SidebarProvider, SidebarMenu…)"
 
 msgid "Full changelog →"
 msgstr "Volledige changelog →"
@@ -11860,6 +11875,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Projecten weergeven"
 
+msgid "Listing sessions"
+msgstr "Sessies weergeven"
+
 msgid "Listing sessions in {what}"
 msgstr "Sessies in {what} weergeven"
 
@@ -13005,6 +13023,9 @@ msgstr "Nieuwe chat"
 
 msgid "New Chat"
 msgstr "Nieuwe chat"
+
+msgid "New comments on this page are sent to the agent as you leave them."
+msgstr "Nieuwe opmerkingen op deze pagina worden naar de agent gestuurd zodra je ze plaatst."
 
 msgid "New environment"
 msgstr "Nieuwe omgeving"
@@ -14939,6 +14960,12 @@ msgstr "{appName} wordt geopend…"
 msgid "Opening {what}"
 msgstr "{what} openen"
 
+msgid "Opening a page"
+msgstr "Pagina wordt geopend"
+
+msgid "Opening a screen"
+msgstr "Scherm wordt geopend"
+
 msgid "Opening files"
 msgstr "Bestanden openen"
 
@@ -16583,6 +16610,9 @@ msgstr "React Native"
 msgid "React with {name}"
 msgstr "Reageren met {name}"
 
+msgid "react-hook-form bindings (FormField, FormItem, FormMessage…)"
+msgstr "react-hook-form-bindingen (FormField, FormItem, FormMessage…)"
+
 msgid "Reaction added"
 msgstr "Reactie toegevoegd"
 
@@ -16714,6 +16744,9 @@ msgstr "Lezen"
 msgid "Reading {what}"
 msgstr "{what} lezen"
 
+msgid "Reading a session"
+msgstr "Sessie lezen"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Automatisering lezen"
@@ -16834,6 +16867,9 @@ msgstr "Onlangs bekeken"
 msgid "Recents"
 msgstr "Recent"
 
+msgid "Recharts container + tooltip themed via --chart-1…5 tokens"
+msgstr "Recharts-container en tooltip, gestyled met de tokens --chart-1…5"
+
 msgid "Recommended size 256×256."
 msgstr "Aanbevolen formaat 256×256."
 
@@ -16887,6 +16923,9 @@ msgstr "Verminder doorzichtigheid"
 
 msgid "Ref {ref} · Path {path}"
 msgstr "Ref {ref} · Pad {path}"
+
+msgid "Refactor to shared helper"
+msgstr "Refactoren naar een gedeelde helper"
 
 msgid "Referenced, not demoed"
 msgstr "Genoemd, niet gedemonstreerd"
@@ -17585,6 +17624,9 @@ msgstr "{label} wordt opnieuw gestart…"
 msgid "Restarting {what}"
 msgstr "{what} wordt opnieuw gestart"
 
+msgid "Restarting a workspace"
+msgstr "Werkruimte wordt opnieuw gestart"
+
 msgid "Restarting agents on {accountLabel}."
 msgstr "Agents worden herstart op {accountLabel}."
 
@@ -17618,6 +17660,9 @@ msgstr "Plan herstellen"
 
 msgid "restore the agent defaults"
 msgstr "de standaardwaarden van de agent herstellen"
+
+msgid "Restore the conversation to this point"
+msgstr "Gesprek herstellen tot dit punt"
 
 msgid "Restore this automation to run it"
 msgstr "Herstel deze automatisering om haar uit te voeren"
@@ -18848,6 +18893,9 @@ msgstr "Naar chat sturen ({draftCount})"
 
 msgid "Sending"
 msgstr "Versturen"
+
+msgid "Sending a message"
+msgstr "Bericht wordt verzonden"
 
 msgid "Sending a message to {what}"
 msgstr "Bericht wordt verzonden naar {what}"
@@ -20103,6 +20151,9 @@ msgstr "Nieuwe chat wordt gestart…"
 msgid "Starting a workspace on this pull request"
 msgstr "Werkruimte op deze pull request wordt gestart"
 
+msgid "Starting an agent"
+msgstr "Agent wordt gestart"
+
 msgid "Starting an agent in {what}"
 msgstr "Agent wordt gestart in {what}"
 
@@ -20252,6 +20303,9 @@ msgstr "Gestopt door de gebruikslimiet"
 msgid "Stopped moving {name}"
 msgstr "Verplaatsen van {name} gestopt"
 
+msgid "Stopping an agent"
+msgstr "Agent wordt gestopt"
+
 msgid "Stopping the agent in {what}"
 msgstr "Agent in {what} wordt gestopt"
 
@@ -20339,6 +20393,9 @@ msgstr "-suite voor agent-UI's en gedeelde app-componenten. Klik op een importpa
 
 msgid "Summarize the changes in this workspace"
 msgstr "Vat de wijzigingen in deze werkruimte samen"
+
+msgid "Summarize this diff"
+msgstr "Deze diff samenvatten"
 
 msgid "Summarizes the chat to free up context."
 msgstr "Vat de chat samen om context vrij te maken."
@@ -21345,6 +21402,17 @@ msgstr "De beurt is mislukt"
 
 msgid "The update can also:"
 msgstr "De update kan ook:"
+
+msgid "The user wants the tooltip to show only the shortcut.\n"
+"\n"
+"1. Find the tooltip call sites.\n"
+"2. Drop the label, keep the `HotkeyLabel` keycaps.\n"
+"3. Verify the Kbd styling stays visible on the chip background."
+msgstr "De gebruiker wil dat de tooltip alleen de sneltoets toont.\n"
+"\n"
+"1. Zoek waar de tooltip wordt aangeroepen.\n"
+"2. Verwijder het label, behoud de `HotkeyLabel`-toetsen.\n"
+"3. Controleer dat de Kbd-stijl zichtbaar blijft op de achtergrond van de chip."
 
 msgid "The very beginning"
 msgstr "Het allereerste begin"
@@ -23797,6 +23865,9 @@ msgstr "Schrijf eerst een bericht"
 
 msgid "Write a note and pick an agent. Your note arrives with the element's code and a cropped screenshot."
 msgstr "Schrijf een notitie en kies een agent. Je notitie komt aan met de code van het element en een bijgesneden screenshot."
+
+msgid "Write a PR description"
+msgstr "PR-beschrijving schrijven"
 
 msgid "Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue."
 msgstr "Schrijf een prompt en kies een event of een schema, zoals een reviewverzoek, een Slack-bericht, een Linear-issue, een Sentry-issue of een webhook. Elke run opent een werkruimte die je kunt reviewen en voortzetten."

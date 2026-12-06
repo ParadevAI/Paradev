@@ -8,6 +8,7 @@ import { parseSidebarFolderKey } from "renderer/routes/_authenticated/utils/work
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
 import { PROJECT_COLOR_DEFAULT } from "shared/constants/project-colors";
 import { getBlockedDragProps } from "../../hooks/useBlockedDragNotice";
+import { useHidesActiveWorkspace } from "../../hooks/useHidesActiveWorkspace";
 import { useDashboardSidebarDnd } from "../../hooks/useSidebarDnd";
 import { useDashboardSidebarActions } from "../../providers/DashboardSidebarActionsProvider";
 import type {
@@ -61,6 +62,11 @@ export function SortableSectionHeader({
 		transition,
 		isDragging,
 	} = useSortable({ id: sortableId, disabled: isChildDragDisabled });
+
+	const hidesActiveWorkspace = useHidesActiveWorkspace(
+		section.isCollapsed,
+		section.workspaces,
+	);
 
 	const hasColor =
 		section.color != null && section.color !== PROJECT_COLOR_DEFAULT;
@@ -124,6 +130,7 @@ export function SortableSectionHeader({
 						)
 					}
 					isCollapsed={section.isCollapsed}
+					isActive={hidesActiveWorkspace}
 					isEditing={isRenaming}
 					isDraggable={!isChildDragDisabled}
 					indentation={indentation}
