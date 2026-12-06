@@ -180,6 +180,35 @@ const chipsOf = (canvasElement: HTMLElement) => {
 	};
 };
 
+const chipLayoutsOf = (canvasElement: HTMLElement) => {
+	const measured = (key: string) =>
+		canvasElement.querySelector<HTMLElement>(`[data-measure="${key}"] > *`)
+			?.offsetWidth ?? 0;
+	return chipLayoutWidths({
+		repoFull: measured("repoFull"),
+		repoCompact: measured("repoCompact"),
+		pullRequest: measured("pullRequest"),
+		moreForPullRequests: measured("moreForPullRequests"),
+		moreForAll: measured("moreForAll"),
+	});
+};
+
+/** Sets the frame so the chips get `target` pixels of the row. */
+const setChipRoom = async (
+	canvasElement: HTMLElement,
+	target: number,
+	reserved: number,
+) => {
+	const frame = canvasElement.querySelector<HTMLElement>("[data-row-frame]");
+	const row = canvasElement
+		.querySelector("[data-measure]")
+		?.closest("td > span");
+	if (!frame || !row) throw new Error("The story has no row frame");
+	const available = row.clientWidth - reserved;
+	frame.style.width = `${frame.offsetWidth + target - available}px`;
+	await expect(row.clientWidth - reserved).toBe(target);
+};
+
 /**
  * Sets the frame so the chips get the middle of the widths where `step` is picked.
  * The step edges move with font metrics, which differ between machines; the middle keeps a margin on both sides.
@@ -189,28 +218,15 @@ const fitStep = async (
 	step: Step,
 	reserved: number,
 ) => {
-	const measured = (key: string) =>
-		canvasElement.querySelector<HTMLElement>(`[data-measure="${key}"] > *`)
-			?.offsetWidth ?? 0;
-	const layouts = chipLayoutWidths({
-		repoFull: measured("repoFull"),
-		repoCompact: measured("repoCompact"),
-		pullRequest: measured("pullRequest"),
-		moreForPullRequests: measured("moreForPullRequests"),
-		moreForAll: measured("moreForAll"),
-	});
+	const layouts = chipLayoutsOf(canvasElement);
 	const index = layouts.findIndex(([layout]) => layout === step);
 	const lowest = layouts[index][1];
 	const highest = index === 0 ? lowest + 80 : layouts[index - 1][1];
-	const frame = canvasElement.querySelector<HTMLElement>("[data-row-frame]");
-	const row = canvasElement
-		.querySelector("[data-measure]")
-		?.closest("td > span");
-	if (!frame || !row) throw new Error("The story has no row frame");
-	const target = Math.round((lowest + highest) / 2);
-	const available = row.clientWidth - reserved;
-	frame.style.width = `${frame.offsetWidth + target - available}px`;
-	await expect(row.clientWidth - reserved).toBe(target);
+	await setChipRoom(
+		canvasElement,
+		Math.round((lowest + highest) / 2),
+		reserved,
+	);
 };
 
 /** At the middle of its widths, the chips of one width step are shown whole, inside the row, with no text cut. */
@@ -337,6 +353,41 @@ export const WidthMoreOnly: Story = {
 	parameters: { frameWidth: 380 },
 	args: longRepo,
 	play: showsStep("more"),
+};
+
+const MIN_NAME_WIDTH = 64;
+
+/** Below the narrowest chip step, the row drops the chips so a long name keeps its minimum width. */
+export const WidthNameFloor: Story = {
+	parameters: { frameWidth: 380 },
+	args: {
+		item: {
+			...meta.args.item,
+			workspace: {
+				...meta.args.item.workspace,
+				name: "Migrate every sandbox from Blaxel to Vercel and keep the goldens warm across regions",
+			},
+			repos: ["superset-sh/superset", LONG_REPO],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const narrowest = Math.min(
+			...chipLayoutsOf(canvasElement).map(([, width]) => width),
+		);
+		await setChipRoom(
+			canvasElement,
+			narrowest - 20,
+			CHIP_RESERVED_WIDTH.withoutCreator,
+		);
+		const name = within(canvasElement).getByRole("button", {
+			name: /^Migrate every sandbox/,
+		});
+		await waitFor(() =>
+			expect(name.getBoundingClientRect().width).toBeGreaterThanOrEqual(
+				MIN_NAME_WIDTH,
+			),
+		);
+	},
 };
 
 /** Two repositories and no pull request: when only one chip fits, both fold into +2. */

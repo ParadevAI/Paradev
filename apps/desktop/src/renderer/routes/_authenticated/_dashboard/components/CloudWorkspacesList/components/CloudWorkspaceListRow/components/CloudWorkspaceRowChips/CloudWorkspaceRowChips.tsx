@@ -58,25 +58,28 @@ export function CloudWorkspaceRowChips({
 		return () => observer.disconnect();
 	}, [reservedWidth]);
 
-	const repoBadge = (compact: boolean) => (
+	const repoBadge = (compact: boolean, bare = false) => (
 		<CloudWorkspaceReposBadge
 			repos={repos}
 			onOpenRepo={onOpenRepo}
 			compact={compact}
+			bare={bare}
 		/>
 	);
-	const pullRequestBadge = (
+	const pullRequestBadge = (bare = false) => (
 		<CloudWorkspacePullRequestsBadge
 			pullRequests={pullRequests}
 			onOpenPullRequest={onOpenPullRequest}
+			bare={bare}
 		/>
 	);
-	const more = (hiddenRepos: string[]) => (
+	const more = (hiddenRepos: string[], bare = false) => (
 		<CloudWorkspaceRowOverflowChip
 			repos={hiddenRepos}
 			pullRequests={pullRequests}
 			onOpenRepo={onOpenRepo}
 			onOpenPullRequest={onOpenPullRequest}
+			bare={bare}
 		/>
 	);
 
@@ -84,7 +87,7 @@ export function CloudWorkspaceRowChips({
 		<span ref={groupRef} className="relative flex shrink-0 items-center gap-2">
 			{layout === "full" && repoBadge(false)}
 			{(layout === "compact" || layout === "repo-and-more") && repoBadge(true)}
-			{(layout === "full" || layout === "compact") && pullRequestBadge}
+			{(layout === "full" || layout === "compact") && pullRequestBadge()}
 			{layout === "repo-and-more" && more([])}
 			{layout === "more" && more(repos)}
 			<span className="pointer-events-none absolute size-0 overflow-hidden">
@@ -94,11 +97,11 @@ export function CloudWorkspaceRowChips({
 					inert
 					className="invisible flex w-max"
 				>
-					<span data-measure="repoFull">{repoBadge(false)}</span>
-					<span data-measure="repoCompact">{repoBadge(true)}</span>
-					<span data-measure="pullRequest">{pullRequestBadge}</span>
-					<span data-measure="moreForPullRequests">{more([])}</span>
-					<span data-measure="moreForAll">{more(repos)}</span>
+					<span data-measure="repoFull">{repoBadge(false, true)}</span>
+					<span data-measure="repoCompact">{repoBadge(true, true)}</span>
+					<span data-measure="pullRequest">{pullRequestBadge(true)}</span>
+					<span data-measure="moreForPullRequests">{more([], true)}</span>
+					<span data-measure="moreForAll">{more(repos, true)}</span>
 				</span>
 			</span>
 		</span>
