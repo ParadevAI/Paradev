@@ -143,19 +143,21 @@ export interface StartCloudWorkspaceInput {
 	id?: string;
 }
 
-async function bootableEnvironment(args: StartCloudWorkspaceInput) {
-	const environment = await loadUsableEnvironment(args);
+async function bootableMachineSize(
+	args: StartCloudWorkspaceInput,
+	environmentMachineSize: string | null,
+) {
 	const size =
 		(await resolveMachineSize(
 			args.organizationId,
-			args.machineSize ?? environment.machineSize,
+			args.machineSize ?? environmentMachineSize,
 		)) ??
 		(args.machineSize
 			? null
 			: await resolveMachineSize(args.organizationId, undefined));
 	if (!size) throw machineSizeNotAvailable(args.machineSize);
 	await assertMayBoot(args.organizationId, size.vcpus);
-	return { environment, machineSize: size.name };
+	return size.name;
 }
 
 async function reachableRepositories(args: StartCloudWorkspaceInput) {
@@ -192,15 +194,11 @@ async function reachableRepositories(args: StartCloudWorkspaceInput) {
 async function start(args: StartCloudWorkspaceInput) {
 	const openAsChat =
 		args.chat === true && supportsCloudAgentChat(args.launch?.agent);
-	// Both settle, so an environment the caller may not use fails as it did before its repositories were read.
-	const [bootable, reachable] = await Promise.allSettled([
-		bootableEnvironment(args),
+	const environment = await loadUsableEnvironment(args);
+	const [machineSize, repositories] = await Promise.all([
+		bootableMachineSize(args, environment.machineSize),
 		reachableRepositories(args),
 	]);
-	if (bootable.status === "rejected") throw bootable.reason;
-	if (reachable.status === "rejected") throw reachable.reason;
-	const { environment, machineSize } = bootable.value;
-	const repositories = reachable.value;
 	const primary = primaryRepository(
 		repositories,
 		environment.primaryRepositoryId,
