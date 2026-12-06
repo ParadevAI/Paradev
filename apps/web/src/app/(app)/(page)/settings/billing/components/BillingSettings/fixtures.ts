@@ -14,6 +14,8 @@ export type ActivePlan = Outputs["billing"]["activePlan"];
 type Members = Outputs["organization"]["listMembers"];
 type Organizations = Outputs["user"]["myOrganizations"];
 export type BillingCloudUsage = Outputs["billing"]["cloudUsage"];
+type BillingDetailsData = Outputs["billing"]["details"];
+type Invoices = Outputs["billing"]["invoices"];
 
 const GB_HOUR_PRICE = { amount: 0.06, interval: "month", billingUnits: 60 };
 const GB_HOUR_PACK = { amount: 6, interval: "one_off", billingUnits: 6000 };
@@ -247,3 +249,32 @@ export const BILLING_CLOUD_USAGE = {
 	boughtPerGbHour: null,
 	pack: { gbMinutes: 6000, price: 6 },
 } as BillingCloudUsage;
+
+export const BILLING_DETAILS = {
+	name: "Northwind Labs",
+	email: "billing@example.com",
+	address: {
+		line1: "100 Example Street",
+		line2: null,
+		city: "Springfield",
+		state: "CA",
+		postalCode: "94000",
+		country: "US",
+	},
+	paymentMethod: { type: "card", brand: "visa", last4: "4242" },
+	taxId: null,
+} as BillingDetailsData;
+
+export const INVOICES = [
+	{
+		id: "in_fixture_1",
+		date: PERIOD_START.getTime() / 1000,
+		status: "open",
+		isUnpaid: true,
+		amountPaid: 0,
+		amountDue: 12_000,
+		currency: "usd",
+		hostedInvoiceUrl: "https://example.com/invoice",
+		dueDate: null,
+	},
+] as Invoices;

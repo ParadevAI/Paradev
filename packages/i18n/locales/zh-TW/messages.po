@@ -11003,9 +11003,6 @@ msgstr "已邀請"
 msgid "Invited By"
 msgstr "邀請人"
 
-msgid "Invoices and payment method"
-msgstr "發票與支付方式"
-
 msgid "iOS and Android"
 msgstr "iOS 和 Android"
 
@@ -12212,9 +12209,6 @@ msgstr "管理 {title}"
 
 msgid "Manage accounts…"
 msgstr "管理帳號…"
-
-msgid "Manage billing"
-msgstr "管理帳單"
 
 msgid "Manage environment"
 msgstr "管理環境"

@@ -22,9 +22,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import posthog from "posthog-js";
 import { useEffect, useState } from "react";
 import { useTRPC } from "@/trpc/react";
+import { BillingDetails } from "./components/BillingDetails";
 import { CloudUsageCard } from "./components/CloudUsageCard";
 import { PlanChangeDialog } from "./components/PlanChangeDialog";
 import { PlanList } from "./components/PlanList";
+import { RecentInvoices } from "./components/RecentInvoices";
 import { useBillingActions } from "./hooks/useBillingActions";
 import { usePlanCatalog } from "./hooks/usePlanCatalog";
 
@@ -354,22 +356,13 @@ export function BillingSettings({
 				)}
 
 			{plan === "pro" && isOwner && (
-				<div className="flex items-center justify-between gap-8 border-t pt-6">
-					<div>
-						<div className="text-sm font-medium">
-							<Trans>Invoices and payment method</Trans>
-						</div>
-					</div>
-					<Button
-						variant="outline"
-						size="sm"
-						className="shrink-0"
-						disabled={isOpeningPortal}
-						onClick={() => openPortal("general")}
-					>
-						<Trans>Manage billing</Trans>
-					</Button>
-				</div>
+				<>
+					<BillingDetails
+						onEdit={openPortal}
+						isOpeningPortal={isOpeningPortal}
+					/>
+					<RecentInvoices />
+				</>
 			)}
 
 			<p className="border-t pt-6 text-sm text-muted-foreground">
