@@ -20,6 +20,7 @@ import {
 	buildArgvCommand,
 	buildPromptCommandString,
 	envOverlayPrefix,
+	type ShellQuoting,
 	sanitizePromptForPty,
 } from "@superset/shared/agent-prompt-launch";
 import {
@@ -41,6 +42,8 @@ import { refreshModelMetadata } from "../../../model-catalog/metadata";
 import { reportedEfforts } from "../../../model-catalog/reported";
 import { sessionModelCatalog } from "../../../model-catalog/session";
 import { createTerminalSessionInternal } from "../../../terminal/terminal";
+import { agentLaunchQuoting } from "../../../terminal/user-shell";
+import { stageWindowsLaunch } from "../../../terminal/windows-launch";
 import type {
 	TerminalAgentBinding,
 	TerminalAgentStore,
@@ -86,8 +89,10 @@ export function buildAgentCommandString(
 		resumeSessionId?: string;
 		forkSessionId?: string;
 		randomId?: string;
+		quoting?: ShellQuoting;
 	} = {},
 ): string {
+	const quoting = options.quoting ?? "posix";
 	const randomId = options.randomId ?? crypto.randomUUID();
 	const prompt = sanitizePromptForPty(rawPrompt);
 	const resumeArgv = options.resumeSessionId
@@ -98,7 +103,10 @@ export function buildAgentCommandString(
 		: [];
 	const baseArgv = [...modelArgs, ...resumeArgv, ...forkArgv];
 	const withCommand = (argv: string[]) =>
-		[agentCommandText(config.command, config.args), buildArgvCommand(argv)]
+		[
+			agentCommandText(config.command, config.args, quoting),
+			buildArgvCommand(argv, quoting),
+		]
 			.filter(Boolean)
 			.join(" ");
 
@@ -124,6 +132,7 @@ export function buildAgentCommandString(
 		transport: "stdin",
 		prompt,
 		randomId,
+		quoting,
 	});
 }
 
@@ -422,6 +431,7 @@ export function validateAgentLaunchOptions(
 export function buildTerminalAgentLaunch(
 	db: HostDb,
 	input: AgentRunInput,
+	quoting: ShellQuoting = "posix",
 ): { fullCommand: string; label: string; config: ResolvedHostAgentConfig } {
 	const config = resolveHostAgentConfig(db, input.agent);
 	if (!config) {
@@ -495,11 +505,16 @@ export function buildTerminalAgentLaunch(
 		{
 			resumeSessionId: input.resumeSessionId,
 			forkSessionId: input.forkSessionId,
+			quoting,
 		},
 	);
 	const modelEnv = buildAgentModelEnv(launchPresetId, input.model);
+	const commandText = `${envOverlayPrefix({ ...agentLaunchEnv(db, config), ...modelEnv }, quoting)}${command}`;
 	return {
-		fullCommand: `${envOverlayPrefix({ ...agentLaunchEnv(db, config), ...modelEnv })}${command}`,
+		// A PowerShell launch is staged to disk here rather than typed: see
+		// stageWindowsLaunch.
+		fullCommand:
+			quoting === "powershell" ? stageWindowsLaunch(commandText) : commandText,
 		label: config.label,
 		config,
 	};
@@ -565,6 +580,7 @@ async function runTerminalAgent(
 	const { fullCommand, label, config } = buildTerminalAgentLaunch(
 		ctx.db,
 		input,
+		agentLaunchQuoting(),
 	);
 
 	const result = await createTerminalSessionInternal({
