@@ -442,42 +442,49 @@ export async function provisionSandbox(args: {
 		),
 		...(workspaceDrive ? workspaceDriveMount(workspaceDrive) : {}),
 	};
-	const sandbox = await Sentry.startSpan(
-		{
-			name:
-				args.environment.sourceKind === "fork" ? "fork" : "create from image",
-			op: "sandbox.provider",
-			attributes: {
-				"sandbox.name": args.name,
-				"sandbox.source": args.environment.sourceRef,
-				"sandbox.region": args.environment.region,
-				"sandbox.vcpus": args.claim.vcpus,
+	// What a fork onto a taken name does is not measured, so a fork still looks first.
+	const existing =
+		args.environment.sourceKind === "fork"
+			? await getSandboxToWake(args.name)
+			: null;
+	const sandbox =
+		existing ??
+		(await Sentry.startSpan(
+			{
+				name:
+					args.environment.sourceKind === "fork" ? "fork" : "create from image",
+				op: "sandbox.provider",
+				attributes: {
+					"sandbox.name": args.name,
+					"sandbox.source": args.environment.sourceRef,
+					"sandbox.region": args.environment.region,
+					"sandbox.vcpus": args.claim.vcpus,
+				},
 			},
-		},
-		() =>
-			args.environment.sourceKind === "fork"
-				? // A fork copies the golden's region; a snapshot only exists where
-					// it was taken.
-					Sandbox.fork({
-						...config,
-						mounts,
-						sourceSandbox: args.environment.sourceRef,
-						resources: { vcpus: args.claim.vcpus },
-					})
-				: Sandbox.create({
-						...config,
-						mounts,
-						image: args.environment.sourceRef,
-						region: args.environment.region as SandboxRegion,
-						resources: { vcpus: args.claim.vcpus },
-					}),
-	).catch(async (error) => {
-		// A taken name answers 400 when the box exists and 409 while it is being made.
-		if (!(error instanceof APIError)) throw error;
-		const own = await getSandboxToWake(args.name);
-		if (!own) throw error;
-		return own;
-	});
+			() =>
+				args.environment.sourceKind === "fork"
+					? // A fork copies the golden's region; a snapshot only exists where
+						// it was taken.
+						Sandbox.fork({
+							...config,
+							mounts,
+							sourceSandbox: args.environment.sourceRef,
+							resources: { vcpus: args.claim.vcpus },
+						})
+					: Sandbox.create({
+							...config,
+							mounts,
+							image: args.environment.sourceRef,
+							region: args.environment.region as SandboxRegion,
+							resources: { vcpus: args.claim.vcpus },
+						}),
+		).catch(async (error) => {
+			// A taken name answers 400 when the box exists and 409 while it is being made.
+			if (!(error instanceof APIError)) throw error;
+			const own = await getSandboxToWake(args.name);
+			if (!own) throw error;
+			return own;
+		}));
 	await Sentry.startSpan({ name: "start boot", op: "sandbox" }, async () => {
 		await writeIdentity(
 			sandbox,

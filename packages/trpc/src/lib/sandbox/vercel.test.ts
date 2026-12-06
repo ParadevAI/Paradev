@@ -455,9 +455,21 @@ describe("provisionSandbox", () => {
 		  }
 		| undefined;
 	const drives: unknown[] = [];
+	let forks = 0;
 	stub(Sandbox, {
-		get: async () => {
-			throw new APIError(new Response(null, { status: 404 }));
+		get: async ({ name }: { name: string }) => {
+			if (name !== "ws-forked") {
+				throw new APIError(new Response(null, { status: 404 }));
+			}
+			return {
+				writeFiles: async () => {},
+				runCommand: async () => {},
+				domain: () => "https://box.test",
+				currentSession: () => ({ sessionId: "sess_1" }),
+			};
+		},
+		fork: async () => {
+			forks += 1;
 		},
 		create: async (params: { snapshotExpiration?: number }) => {
 			created = params;
@@ -537,6 +549,20 @@ describe("provisionSandbox", () => {
 			"boot",
 		]);
 		booted = null;
+	});
+
+	test("a re-delivered provision of a fork environment finds its box before it forks", async () => {
+		await provisionSandbox({
+			name: "ws-forked",
+			environment: { sourceKind: "fork", sourceRef: "golden", region: "sfo1" },
+			claim: {
+				identity,
+				hostSecret: "secret",
+				networkPolicy: "allow-all",
+				vcpus: 2,
+			} as unknown as SandboxClaim,
+		});
+		expect(forks).toBe(0);
 	});
 });
 
