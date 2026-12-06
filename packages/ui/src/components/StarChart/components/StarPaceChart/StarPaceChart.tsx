@@ -31,7 +31,7 @@ export function StarPaceChart({ deltas, granularity }: StarPaceChartProps) {
 		},
 	} satisfies ChartConfig;
 
-	const tickFormat = axisDateFormat(deltas);
+	const tickFormat = axisDateFormat(deltas, granularity);
 
 	const data = deltas.map((delta) => ({
 		...delta,

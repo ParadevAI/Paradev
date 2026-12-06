@@ -34,7 +34,7 @@ export function StarHistoryChart({
 		},
 	} satisfies ChartConfig;
 
-	const tickFormat = axisDateFormat(points);
+	const tickFormat = axisDateFormat(points, granularity);
 
 	const data = points.map((point) => ({
 		...point,

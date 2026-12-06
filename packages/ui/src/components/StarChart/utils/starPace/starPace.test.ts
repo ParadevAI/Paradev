@@ -31,13 +31,19 @@ describe("computePeriodDeltas", () => {
 describe("axisDateFormat", () => {
 	test("names days when the range is shorter than a year", () => {
 		expect(
-			axisDateFormat([{ date: "2026-01-05" }, { date: "2026-01-26" }]),
+			axisDateFormat([{ date: "2026-01-05" }, { date: "2026-01-26" }], "day"),
 		).toEqual({ month: "short", day: "numeric" });
 	});
 
-	test("names months and years when the range is a year or more", () => {
+	test("names months and years for weeks over a year or more", () => {
 		expect(
-			axisDateFormat([{ date: "2024-01-01" }, { date: "2026-01-26" }]),
+			axisDateFormat([{ date: "2024-01-01" }, { date: "2026-01-26" }], "week"),
 		).toEqual({ month: "short", year: "numeric" });
+	});
+
+	test("keeps the day for days over a year or more", () => {
+		expect(
+			axisDateFormat([{ date: "2024-01-01" }, { date: "2026-01-26" }], "day"),
+		).toEqual({ month: "short", day: "numeric", year: "numeric" });
 	});
 });

@@ -67,6 +67,24 @@ export const Daily: Story = {
 	},
 };
 
+/** Days over more than a year: the axis keeps the day, so no two labels read the same. */
+export const DailyOverMoreThanAYear: Story = {
+	args: { points: history(380), now: new Date(FIRST_DAY + 380 * DAY_MS) },
+	decorators: [
+		(Story) => (
+			<div className="w-[1600px]">
+				<Story />
+			</div>
+		),
+	],
+	play: async (context) => {
+		const canvas = within(context.canvasElement);
+		await userEvent.click(canvas.getByRole("radio", { name: "Day" }));
+		await canvas.findByText("Stars gained per day");
+		await expectDistinctAxisLabels?.(context);
+	},
+};
+
 /** Three weeks: the axis names days, so no two labels read the same. */
 export const ShortHistory: Story = {
 	args: { points: history(21) },

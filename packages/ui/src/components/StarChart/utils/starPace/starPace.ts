@@ -152,6 +152,7 @@ const YEAR_MS = 365 * DAY_MS;
 
 export function axisDateFormat(
 	points: { date: string }[],
+	granularity: "day" | "week",
 ): Intl.DateTimeFormatOptions {
 	const first = points[0];
 	const last = points[points.length - 1];
@@ -159,9 +160,10 @@ export function axisDateFormat(
 		first && last
 			? new Date(last.date).getTime() - new Date(first.date).getTime()
 			: 0;
-	return spanMs < YEAR_MS
-		? { month: "short", day: "numeric" }
-		: { month: "short", year: "numeric" };
+	if (spanMs < YEAR_MS) return { month: "short", day: "numeric" };
+	if (granularity === "day")
+		return { month: "short", day: "numeric", year: "numeric" };
+	return { month: "short", year: "numeric" };
 }
 
 // Rolls daily points up to one-per-Monday. Each point's value is cumulative

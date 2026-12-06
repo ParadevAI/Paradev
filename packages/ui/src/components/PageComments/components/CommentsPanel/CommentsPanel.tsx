@@ -42,7 +42,7 @@ export function CommentsPanel({
 		setPanelOpen,
 		now: fixedNow,
 	} = useComments();
-	const now = useNow(60_000, fixedNow);
+	const now = useNow(60_000, fixedNow, !panelOpen);
 	const [showResolved, setShowResolved] = useState(false);
 	const closeRef = useRef<HTMLButtonElement>(null);
 
