@@ -4515,6 +4515,9 @@ msgstr "Vérification des serveurs MCP…"
 msgid "Checking out a PR requires a project"
 msgstr "Récupérer une pull request nécessite un projet"
 
+msgid "Checking pull requests"
+msgstr "Vérification des pull requests"
+
 msgid "Checking pull requests in {what}"
 msgstr "Vérification des pull requests de {what}"
 
@@ -11866,6 +11869,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Listage des projets"
 
+msgid "Listing sessions"
+msgstr "Liste des sessions"
+
 msgid "Listing sessions in {what}"
 msgstr "Liste des sessions de {what}"
 
@@ -14948,6 +14954,12 @@ msgstr "Ouverture de {appName}…"
 msgid "Opening {what}"
 msgstr "Ouverture de {what}"
 
+msgid "Opening a page"
+msgstr "Ouverture d’une page"
+
+msgid "Opening a screen"
+msgstr "Ouverture d’un écran"
+
 msgid "Opening files"
 msgstr "Ouverture des fichiers"
 
@@ -16726,6 +16738,9 @@ msgstr "Lecture de"
 msgid "Reading {what}"
 msgstr "Lecture de {what}"
 
+msgid "Reading a session"
+msgstr "Lecture d’une session"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Lecture de l'automatisation"
@@ -17602,6 +17617,9 @@ msgstr "Redémarrage de {label}…"
 
 msgid "Restarting {what}"
 msgstr "Redémarrage de {what}"
+
+msgid "Restarting a workspace"
+msgstr "Redémarrage d’un espace de travail"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Redémarrage des agents sur {accountLabel}."
@@ -18870,6 +18888,9 @@ msgstr "Envoyer au chat ({draftCount})"
 msgid "Sending"
 msgstr "Envoi"
 
+msgid "Sending a message"
+msgstr "Envoi d’un message"
+
 msgid "Sending a message to {what}"
 msgstr "Envoi d’un message à {what}"
 
@@ -20124,6 +20145,9 @@ msgstr "Démarrage d'une nouvelle discussion…"
 msgid "Starting a workspace on this pull request"
 msgstr "Démarrage d'un espace de travail sur cette pull request"
 
+msgid "Starting an agent"
+msgstr "Démarrage d’un agent"
+
 msgid "Starting an agent in {what}"
 msgstr "Démarrage d’un agent dans {what}"
 
@@ -20272,6 +20296,9 @@ msgstr "Arrêté par la limite d'utilisation"
 
 msgid "Stopped moving {name}"
 msgstr "Déplacement de {name} arrêté"
+
+msgid "Stopping an agent"
+msgstr "Arrêt d’un agent"
 
 msgid "Stopping the agent in {what}"
 msgstr "Arrêt de l’agent dans {what}"

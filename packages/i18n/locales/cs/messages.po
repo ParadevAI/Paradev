@@ -4515,6 +4515,9 @@ msgstr "Kontrolují se MCP servery…"
 msgid "Checking out a PR requires a project"
 msgstr "Checkout PR vyžaduje projekt"
 
+msgid "Checking pull requests"
+msgstr "Kontroluji pull requesty"
+
 msgid "Checking pull requests in {what}"
 msgstr "Kontroluji pull requesty v {what}"
 
@@ -11866,6 +11869,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Vypisuji projekty"
 
+msgid "Listing sessions"
+msgstr "Vypisuji relace"
+
 msgid "Listing sessions in {what}"
 msgstr "Vypisuji relace v {what}"
 
@@ -14948,6 +14954,12 @@ msgstr "Otevírá se {appName}…"
 msgid "Opening {what}"
 msgstr "Otevírám {what}"
 
+msgid "Opening a page"
+msgstr "Otevírám stránku"
+
+msgid "Opening a screen"
+msgstr "Otevírám obrazovku"
+
 msgid "Opening files"
 msgstr "Otevírání souborů"
 
@@ -16726,6 +16738,9 @@ msgstr "Čtení"
 msgid "Reading {what}"
 msgstr "Čtu {what}"
 
+msgid "Reading a session"
+msgstr "Čtu relaci"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Čtu automatizaci"
@@ -17602,6 +17617,9 @@ msgstr "Restartuje se {label}…"
 
 msgid "Restarting {what}"
 msgstr "Restartuje se {what}"
+
+msgid "Restarting a workspace"
+msgstr "Restartuje se pracovní prostor"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Restartuji agenty na {accountLabel}."
@@ -18870,6 +18888,9 @@ msgstr "Odeslat do chatu ({draftCount})"
 msgid "Sending"
 msgstr "Odesílám"
 
+msgid "Sending a message"
+msgstr "Odesílá se zpráva"
+
 msgid "Sending a message to {what}"
 msgstr "Odesílá se zpráva do {what}"
 
@@ -20124,6 +20145,9 @@ msgstr "Zahajuje se nový chat…"
 msgid "Starting a workspace on this pull request"
 msgstr "Spouští se pracovní prostor pro tento pull request"
 
+msgid "Starting an agent"
+msgstr "Spouští se agent"
+
 msgid "Starting an agent in {what}"
 msgstr "Spouští se agent v {what}"
 
@@ -20272,6 +20296,9 @@ msgstr "Zastaveno limitem využití"
 
 msgid "Stopped moving {name}"
 msgstr "Přesun {name} byl zastaven"
+
+msgid "Stopping an agent"
+msgstr "Zastavuje se agent"
 
 msgid "Stopping the agent in {what}"
 msgstr "Zastavuje se agent v {what}"

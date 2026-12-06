@@ -4515,6 +4515,9 @@ msgstr "Checking MCP servers…"
 msgid "Checking out a PR requires a project"
 msgstr "Checking out a PR requires a project"
 
+msgid "Checking pull requests"
+msgstr "Checking pull requests"
+
 msgid "Checking pull requests in {what}"
 msgstr "Checking pull requests in {what}"
 
@@ -11866,6 +11869,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Listing projects"
 
+msgid "Listing sessions"
+msgstr "Listing sessions"
+
 msgid "Listing sessions in {what}"
 msgstr "Listing sessions in {what}"
 
@@ -14948,6 +14954,12 @@ msgstr "Opening {appName}…"
 msgid "Opening {what}"
 msgstr "Opening {what}"
 
+msgid "Opening a page"
+msgstr "Opening a page"
+
+msgid "Opening a screen"
+msgstr "Opening a screen"
+
 msgid "Opening files"
 msgstr "Opening files"
 
@@ -16726,6 +16738,9 @@ msgstr "Reading"
 msgid "Reading {what}"
 msgstr "Reading {what}"
 
+msgid "Reading a session"
+msgstr "Reading a session"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Reading automation"
@@ -17602,6 +17617,9 @@ msgstr "Restarting {label}…"
 
 msgid "Restarting {what}"
 msgstr "Restarting {what}"
+
+msgid "Restarting a workspace"
+msgstr "Restarting a workspace"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Restarting agents on {accountLabel}."
@@ -18870,6 +18888,9 @@ msgstr "Send to chat ({draftCount})"
 msgid "Sending"
 msgstr "Sending"
 
+msgid "Sending a message"
+msgstr "Sending a message"
+
 msgid "Sending a message to {what}"
 msgstr "Sending a message to {what}"
 
@@ -20124,6 +20145,9 @@ msgstr "Starting a new chat…"
 msgid "Starting a workspace on this pull request"
 msgstr "Starting a workspace on this pull request"
 
+msgid "Starting an agent"
+msgstr "Starting an agent"
+
 msgid "Starting an agent in {what}"
 msgstr "Starting an agent in {what}"
 
@@ -20272,6 +20296,9 @@ msgstr "Stopped by the usage limit"
 
 msgid "Stopped moving {name}"
 msgstr "Stopped moving {name}"
+
+msgid "Stopping an agent"
+msgstr "Stopping an agent"
 
 msgid "Stopping the agent in {what}"
 msgstr "Stopping the agent in {what}"

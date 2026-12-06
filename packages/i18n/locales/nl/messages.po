@@ -4515,6 +4515,9 @@ msgstr "MCP-servers controleren…"
 msgid "Checking out a PR requires a project"
 msgstr "Een PR uitchecken vereist een project"
 
+msgid "Checking pull requests"
+msgstr "Pull requests controleren"
+
 msgid "Checking pull requests in {what}"
 msgstr "Pull requests in {what} controleren"
 
@@ -11866,6 +11869,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Projecten weergeven"
 
+msgid "Listing sessions"
+msgstr "Sessies weergeven"
+
 msgid "Listing sessions in {what}"
 msgstr "Sessies in {what} weergeven"
 
@@ -14948,6 +14954,12 @@ msgstr "{appName} wordt geopend…"
 msgid "Opening {what}"
 msgstr "{what} openen"
 
+msgid "Opening a page"
+msgstr "Pagina wordt geopend"
+
+msgid "Opening a screen"
+msgstr "Scherm wordt geopend"
+
 msgid "Opening files"
 msgstr "Bestanden openen"
 
@@ -16726,6 +16738,9 @@ msgstr "Lezen"
 msgid "Reading {what}"
 msgstr "{what} lezen"
 
+msgid "Reading a session"
+msgstr "Sessie lezen"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Automatisering lezen"
@@ -17602,6 +17617,9 @@ msgstr "{label} wordt opnieuw gestart…"
 
 msgid "Restarting {what}"
 msgstr "{what} wordt opnieuw gestart"
+
+msgid "Restarting a workspace"
+msgstr "Werkruimte wordt opnieuw gestart"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Agents worden herstart op {accountLabel}."
@@ -18870,6 +18888,9 @@ msgstr "Naar chat sturen ({draftCount})"
 msgid "Sending"
 msgstr "Versturen"
 
+msgid "Sending a message"
+msgstr "Bericht wordt verzonden"
+
 msgid "Sending a message to {what}"
 msgstr "Bericht wordt verzonden naar {what}"
 
@@ -20124,6 +20145,9 @@ msgstr "Nieuwe chat wordt gestart…"
 msgid "Starting a workspace on this pull request"
 msgstr "Werkruimte op deze pull request wordt gestart"
 
+msgid "Starting an agent"
+msgstr "Agent wordt gestart"
+
 msgid "Starting an agent in {what}"
 msgstr "Agent wordt gestart in {what}"
 
@@ -20272,6 +20296,9 @@ msgstr "Gestopt door de gebruikslimiet"
 
 msgid "Stopped moving {name}"
 msgstr "Verplaatsen van {name} gestopt"
+
+msgid "Stopping an agent"
+msgstr "Agent wordt gestopt"
 
 msgid "Stopping the agent in {what}"
 msgstr "Agent in {what} wordt gestopt"

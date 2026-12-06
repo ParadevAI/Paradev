@@ -4515,6 +4515,9 @@ msgstr "Memeriksa server MCP…"
 msgid "Checking out a PR requires a project"
 msgstr "Checkout PR memerlukan sebuah proyek"
 
+msgid "Checking pull requests"
+msgstr "Memeriksa pull request"
+
 msgid "Checking pull requests in {what}"
 msgstr "Memeriksa pull request di {what}"
 
@@ -11866,8 +11869,11 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Sedang memuat daftar proyek"
 
+msgid "Listing sessions"
+msgstr "Menampilkan daftar sesi"
+
 msgid "Listing sessions in {what}"
-msgstr "Mendaftar sesi di {what}"
+msgstr "Menampilkan daftar sesi di {what}"
 
 msgctxt "Paradev tool"
 msgid "Listing task statuses"
@@ -14948,6 +14954,12 @@ msgstr "Membuka {appName}…"
 msgid "Opening {what}"
 msgstr "Membuka {what}"
 
+msgid "Opening a page"
+msgstr "Membuka halaman"
+
+msgid "Opening a screen"
+msgstr "Membuka layar"
+
 msgid "Opening files"
 msgstr "Membuka file"
 
@@ -16726,6 +16738,9 @@ msgstr "Membaca"
 msgid "Reading {what}"
 msgstr "Membaca {what}"
 
+msgid "Reading a session"
+msgstr "Membaca sesi"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Sedang membaca otomatisasi"
@@ -17602,6 +17617,9 @@ msgstr "Memulai ulang {label}…"
 
 msgid "Restarting {what}"
 msgstr "Memulai ulang {what}"
+
+msgid "Restarting a workspace"
+msgstr "Memulai ulang workspace"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Menjalankan ulang agen di {accountLabel}."
@@ -18870,6 +18888,9 @@ msgstr "Kirim ke chat ({draftCount})"
 msgid "Sending"
 msgstr "Mengirim"
 
+msgid "Sending a message"
+msgstr "Mengirim pesan"
+
 msgid "Sending a message to {what}"
 msgstr "Mengirim pesan ke {what}"
 
@@ -20124,6 +20145,9 @@ msgstr "Memulai chat baru…"
 msgid "Starting a workspace on this pull request"
 msgstr "Memulai workspace untuk pull request ini"
 
+msgid "Starting an agent"
+msgstr "Memulai agen"
+
 msgid "Starting an agent in {what}"
 msgstr "Memulai agen di {what}"
 
@@ -20272,6 +20296,9 @@ msgstr "Dihentikan oleh batas penggunaan"
 
 msgid "Stopped moving {name}"
 msgstr "Pemindahan {name} dihentikan"
+
+msgid "Stopping an agent"
+msgstr "Menghentikan agen"
 
 msgid "Stopping the agent in {what}"
 msgstr "Menghentikan agen di {what}"

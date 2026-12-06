@@ -4515,6 +4515,9 @@ msgstr "MCP sunucuları denetleniyor…"
 msgid "Checking out a PR requires a project"
 msgstr "Bir PR'ı checkout etmek proje gerektirir"
 
+msgid "Checking pull requests"
+msgstr "Pull request'ler kontrol ediliyor"
+
 msgid "Checking pull requests in {what}"
 msgstr "{what} içindeki pull request'ler kontrol ediliyor"
 
@@ -11866,6 +11869,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Projeler listeleniyor"
 
+msgid "Listing sessions"
+msgstr "Oturumlar listeleniyor"
+
 msgid "Listing sessions in {what}"
 msgstr "{what} içindeki oturumlar listeleniyor"
 
@@ -14948,6 +14954,12 @@ msgstr "{appName} açılıyor…"
 msgid "Opening {what}"
 msgstr "{what} açılıyor"
 
+msgid "Opening a page"
+msgstr "Sayfa açılıyor"
+
+msgid "Opening a screen"
+msgstr "Ekran açılıyor"
+
 msgid "Opening files"
 msgstr "Dosyaları açma"
 
@@ -16726,6 +16738,9 @@ msgstr "Okunuyor"
 msgid "Reading {what}"
 msgstr "{what} okunuyor"
 
+msgid "Reading a session"
+msgstr "Oturum okunuyor"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Otomasyon okunuyor"
@@ -17602,6 +17617,9 @@ msgstr "{label} yeniden başlatılıyor…"
 
 msgid "Restarting {what}"
 msgstr "{what} yeniden başlatılıyor"
+
+msgid "Restarting a workspace"
+msgstr "Çalışma alanı yeniden başlatılıyor"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Ajanlar {accountLabel} üzerinde yeniden başlatılıyor."
@@ -18870,6 +18888,9 @@ msgstr "Sohbete gönder ({draftCount})"
 msgid "Sending"
 msgstr "Gönderiliyor"
 
+msgid "Sending a message"
+msgstr "Mesaj gönderiliyor"
+
 msgid "Sending a message to {what}"
 msgstr "{what} hedefine mesaj gönderiliyor"
 
@@ -20124,6 +20145,9 @@ msgstr "Yeni sohbet başlatılıyor…"
 msgid "Starting a workspace on this pull request"
 msgstr "Bu pull request için çalışma alanı başlatılıyor"
 
+msgid "Starting an agent"
+msgstr "Ajan başlatılıyor"
+
 msgid "Starting an agent in {what}"
 msgstr "{what} içinde ajan başlatılıyor"
 
@@ -20272,6 +20296,9 @@ msgstr "Kullanım sınırı nedeniyle durduruldu"
 
 msgid "Stopped moving {name}"
 msgstr "{name} taşınması durduruldu"
+
+msgid "Stopping an agent"
+msgstr "Ajan durduruluyor"
 
 msgid "Stopping the agent in {what}"
 msgstr "{what} içindeki ajan durduruluyor"

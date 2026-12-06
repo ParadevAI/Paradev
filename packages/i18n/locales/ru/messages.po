@@ -4515,6 +4515,9 @@ msgstr "Проверка серверов MCP…"
 msgid "Checking out a PR requires a project"
 msgstr "Для переключения на PR нужен проект"
 
+msgid "Checking pull requests"
+msgstr "Проверяю пул-реквесты"
+
 msgid "Checking pull requests in {what}"
 msgstr "Проверяю пул-реквесты в {what}"
 
@@ -11866,6 +11869,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Получение списка проектов"
 
+msgid "Listing sessions"
+msgstr "Получаю список сессий"
+
 msgid "Listing sessions in {what}"
 msgstr "Получаю список сессий в {what}"
 
@@ -14948,6 +14954,12 @@ msgstr "Открываем {appName}…"
 msgid "Opening {what}"
 msgstr "Открываю {what}"
 
+msgid "Opening a page"
+msgstr "Открытие страницы"
+
+msgid "Opening a screen"
+msgstr "Открытие экрана"
+
 msgid "Opening files"
 msgstr "Открытие файлов"
 
@@ -16726,6 +16738,9 @@ msgstr "Чтение"
 msgid "Reading {what}"
 msgstr "Читаю {what}"
 
+msgid "Reading a session"
+msgstr "Читаю сессию"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Чтение автоматизации"
@@ -17602,6 +17617,9 @@ msgstr "Перезапуск {label}…"
 
 msgid "Restarting {what}"
 msgstr "Перезапуск {what}"
+
+msgid "Restarting a workspace"
+msgstr "Перезапуск рабочей области"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "Перезапускаем агентов на {accountLabel}."
@@ -18870,6 +18888,9 @@ msgstr "Отправить в чат ({draftCount})"
 msgid "Sending"
 msgstr "Отправка"
 
+msgid "Sending a message"
+msgstr "Отправка сообщения"
+
 msgid "Sending a message to {what}"
 msgstr "Отправка сообщения в {what}"
 
@@ -20124,6 +20145,9 @@ msgstr "Начинаем новый чат…"
 msgid "Starting a workspace on this pull request"
 msgstr "Запуск рабочей области для этого пул-реквеста"
 
+msgid "Starting an agent"
+msgstr "Запуск агента"
+
 msgid "Starting an agent in {what}"
 msgstr "Запуск агента в {what}"
 
@@ -20272,6 +20296,9 @@ msgstr "Остановлено лимитом использования"
 
 msgid "Stopped moving {name}"
 msgstr "Перенос {name} остановлен"
+
+msgid "Stopping an agent"
+msgstr "Остановка агента"
 
 msgid "Stopping the agent in {what}"
 msgstr "Остановка агента в {what}"

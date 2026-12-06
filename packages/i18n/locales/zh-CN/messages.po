@@ -4515,6 +4515,9 @@ msgstr "正在检查MCP服务器…"
 msgid "Checking out a PR requires a project"
 msgstr "检出PR需要一个项目"
 
+msgid "Checking pull requests"
+msgstr "正在检查拉取请求"
+
 msgid "Checking pull requests in {what}"
 msgstr "正在检查 {what} 的拉取请求"
 
@@ -11866,6 +11869,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "正在列出项目"
 
+msgid "Listing sessions"
+msgstr "正在列出会话"
+
 msgid "Listing sessions in {what}"
 msgstr "正在列出 {what} 的会话"
 
@@ -14948,6 +14954,12 @@ msgstr "正在打开 {appName}…"
 msgid "Opening {what}"
 msgstr "正在打开 {what}"
 
+msgid "Opening a page"
+msgstr "正在打开页面"
+
+msgid "Opening a screen"
+msgstr "正在打开界面"
+
 msgid "Opening files"
 msgstr "打开文件"
 
@@ -16726,6 +16738,9 @@ msgstr "读取中"
 msgid "Reading {what}"
 msgstr "正在读取 {what}"
 
+msgid "Reading a session"
+msgstr "正在读取会话"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "正在读取自动化"
@@ -17602,6 +17617,9 @@ msgstr "正在重启 {label}…"
 
 msgid "Restarting {what}"
 msgstr "正在重启 {what}"
+
+msgid "Restarting a workspace"
+msgstr "正在重启工作区"
 
 msgid "Restarting agents on {accountLabel}."
 msgstr "正在{accountLabel}上重新启动智能体。"
@@ -18870,6 +18888,9 @@ msgstr "发送到聊天（{draftCount}）"
 msgid "Sending"
 msgstr "正在发送"
 
+msgid "Sending a message"
+msgstr "正在发送消息"
+
 msgid "Sending a message to {what}"
 msgstr "正在向 {what} 发送消息"
 
@@ -20044,7 +20065,7 @@ msgid "Start a session"
 msgstr "开始一个会话"
 
 msgid "Start agent"
-msgstr "启动代理"
+msgstr "启动智能体"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "自动启动智能体：由 Sentry 错误、Linear 问题、GitHub 拉取请求触发，或按智能体自己设定的计划运行。"
@@ -20124,8 +20145,11 @@ msgstr "正在开始新的聊天…"
 msgid "Starting a workspace on this pull request"
 msgstr "正在为此拉取请求启动工作区"
 
+msgid "Starting an agent"
+msgstr "正在启动智能体"
+
 msgid "Starting an agent in {what}"
-msgstr "正在 {what} 中启动代理"
+msgstr "正在 {what} 中启动智能体"
 
 msgid "Starting cloud workspace"
 msgstr "正在启动云端工作区"
@@ -20273,8 +20297,11 @@ msgstr "因使用上限而停止"
 msgid "Stopped moving {name}"
 msgstr "已停止移动 {name}"
 
+msgid "Stopping an agent"
+msgstr "正在停止智能体"
+
 msgid "Stopping the agent in {what}"
-msgstr "正在停止 {what} 中的代理"
+msgstr "正在停止 {what} 中的智能体"
 
 msgid "Stops the agent and sends this now"
 msgstr "停止智能体并立即发送此消息"
