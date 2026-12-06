@@ -466,11 +466,21 @@ test("with the flag off the usage pages are FORBIDDEN and billing is not read", 
 });
 
 test("with the flag off Billing still reads the open period and its allowance", async () => {
-	const [open] = (await caller(MAYA, { enabled: false }).periods.list({}))
-		.items;
+	const [open] = (
+		await caller(MAYA, { enabled: false }).periods.list({ limit: 1 })
+	).items;
 	expect(open?.closed).toBe(false);
 	expect(open?.allowance).toMatchObject({ includedGbHours: 20 });
 	expect(open?.metrics.gbHours).toBe(34);
+});
+
+test("with the flag off the usage pages' period list is FORBIDDEN, so released desktop gates leave the page", async () => {
+	const off = caller(MAYA, { enabled: false });
+	for (const input of [{ limit: 24 }, {}]) {
+		await expect(off.periods.list(input)).rejects.toMatchObject({
+			code: "FORBIDDEN",
+		});
+	}
 });
 
 test("periods run from the open one back to the one the organization was created in", async () => {
