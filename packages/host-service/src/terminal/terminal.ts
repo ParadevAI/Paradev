@@ -50,6 +50,7 @@ import {
 	getPathState,
 	inaccessiblePathMessage,
 } from "../runtime/path-state/index.ts";
+import { awaitSandboxCheckout } from "../runtime/sandbox-checkout";
 import { issueAttributionToken } from "../terminal-agents/attribution-token.ts";
 import { sweepAgentBindingsAfterDaemonLoss } from "../terminal-agents/daemon-loss-sweep.ts";
 import { terminalHarnessSession } from "../terminal-agents/harness-session-ref.ts";
@@ -3158,6 +3159,8 @@ async function createTerminalSessionUnlocked({
 	if (!workspace) {
 		return { kind: "WORKSPACE_NOT_FOUND", error: "Workspace not found" };
 	}
+	if (!adoptOnly && !(cwdOverride && isAbsolute(cwdOverride)))
+		await awaitSandboxCheckout();
 	const worktreeState = getPathState(workspace.worktreePath);
 	if (worktreeState === "inaccessible") {
 		return {
