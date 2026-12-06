@@ -8,7 +8,9 @@ import {
 	type ActivePlan,
 	answerAutumn,
 	BILLING_CLOUD_USAGE,
+	BILLING_DETAILS,
 	FREE_PLAN,
+	INVOICES,
 	LIST_PLANS,
 	MEMBER_MEMBERS,
 	ORGANIZATIONS,
@@ -24,6 +26,8 @@ const answers = (activePlan: ActivePlan, more: Record<string, unknown> = {}) =>
 			"organization.listMembers": OWNER_MEMBERS,
 			"billing.activePlan": activePlan,
 			"billing.cloudUsage": null,
+			"billing.details": BILLING_DETAILS,
+			"billing.invoices": INVOICES,
 			...more,
 		},
 	});
@@ -77,10 +81,11 @@ export const TeamPlanOwner: Story = {
 			await canvas.findByRole("button", { name: "Buy GB-hours" }),
 		).toBeVisible();
 		await expect(
-			canvas.getByRole("button", { name: "Manage billing" }),
-		).toBeVisible();
-		await expect(
 			canvas.getByRole("button", { name: "Cancel plan" }),
+		).toBeVisible();
+		await expect(await canvas.findByText("Billing details")).toBeVisible();
+		await expect(
+			await canvas.findByRole("button", { name: "Pay now" }),
 		).toBeVisible();
 	},
 };
@@ -145,6 +150,10 @@ export const Member: Story = {
 		await expect(
 			canvas.queryByRole("button", { name: "Cancel plan" }),
 		).not.toBeInTheDocument();
+		await expect(canvas.queryByText("Billing details")).not.toBeInTheDocument();
+		await expect(
+			canvas.queryByRole("button", { name: "Pay now" }),
+		).not.toBeInTheDocument();
 	},
 };
 
@@ -191,11 +200,11 @@ export const BillingPortalFails: Story = {
 		"billing.portal": trpcError("Stripe is unavailable"),
 	}),
 	play: async ({ canvasElement }) => {
-		await userEvent.click(
-			await within(canvasElement).findByRole("button", {
-				name: "Manage billing",
-			}),
-		);
+		const [editDetails] = await within(canvasElement).findAllByRole("button", {
+			name: "Edit",
+		});
+		if (!editDetails) throw new Error("No Edit button");
+		await userEvent.click(editDetails);
 		await waitFor(() =>
 			expect(
 				within(document.body).getByText(
