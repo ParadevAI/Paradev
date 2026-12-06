@@ -11,6 +11,11 @@ import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { SQL } from "bun";
+import {
+	DEV_EMAIL,
+	DEV_PASSWORD,
+} from "../packages/shared/src/dev-credentials";
 import { SANDBOX_PORTS } from "../packages/shared/src/sandbox/contract";
 import {
 	SANDBOX_API_CREDENTIAL_HEADER,
@@ -23,6 +28,15 @@ const ROOT = join(import.meta.dir, "..");
 const ENV_FILE = join(ROOT, ".env");
 const PRODUCTION_GATE_ORIGIN = "https://*.sandbox.supersetusercontent.com";
 const PRODUCTION_SANDBOX_PROJECT_ID = "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb";
+/** Public, so a box clones it without a GitHub App installation. */
+const E2E_REPOSITORY = {
+	repoId: "1296269",
+	owner: "octocat",
+	name: "Hello-World",
+	defaultBranch: "master",
+};
+const E2E_INSTALLATION_ID = "e2e-dev-installation";
+const E2E_ENVIRONMENT_NAME = "e2e-dev-env";
 const TUNNEL_URL = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/;
 /** A quick tunnel answers about a minute after cloudflared prints it. */
 const READY_DEADLINE_MS = 120_000;
@@ -133,6 +147,83 @@ async function refuseUnusableSandboxToken() {
 	step(`VERCEL_SANDBOX_TOKEN reads ${project}`);
 }
 
+/**
+ * Gives the dev account's active organization an environment on
+ * E2E_REPOSITORY. Runs again without change; the rows are named e2e-dev-*.
+ */
+async function seedDevEnvironment() {
+	const api = env.NEXT_PUBLIC_API_URL ?? "";
+	if (!["localhost", "127.0.0.1"].includes(new URL(api).hostname))
+		fail(`NEXT_PUBLIC_API_URL ${api} is not local; not signing in to it`);
+	const signIn = await fetch(`${api}/api/auth/sign-in/email`, {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify({ email: DEV_EMAIL, password: DEV_PASSWORD }),
+	});
+	const { token, user } = await signIn.json().catch(() => ({}));
+	if (!token) fail(`dev account sign-in answered ${signIn.status}`);
+	const headers = {
+		authorization: `Bearer ${token}`,
+		"content-type": "application/json",
+	};
+	const session = await fetch(`${api}/api/auth/get-session`, { headers });
+	const organizationId = (await session.json())?.session?.activeOrganizationId;
+	if (!organizationId) fail("the dev account has no active organization");
+
+	const sql = new SQL(env.DATABASE_URL_UNPOOLED ?? "");
+	const [installation] = await sql`
+		insert into github_installations (organization_id, connected_by_user_id, installation_id, account_login, account_type)
+		values (${organizationId}, ${user.id}, ${E2E_INSTALLATION_ID}, 'e2e-dev-octocat', 'User')
+		on conflict (installation_id) do update set organization_id = excluded.organization_id
+		returning id`;
+	const { repoId, owner, name, defaultBranch } = E2E_REPOSITORY;
+	const [repository] = await sql`
+		insert into github_repositories (installation_id, organization_id, repo_id, owner, name, full_name, default_branch, is_private)
+		values (${installation.id}, ${organizationId}, ${repoId}, ${owner}, ${name}, ${`${owner}/${name}`}, ${defaultBranch}, false)
+		on conflict (repo_id) do update set organization_id = excluded.organization_id
+		where github_repositories.installation_id = excluded.installation_id
+		returning id`;
+	await sql.close();
+	if (!repository) fail(`${owner}/${name} is already another installation's`);
+
+	const trpc = async (path: string, json: unknown, method = "GET") => {
+		const input = encodeURIComponent(JSON.stringify({ 0: { json } }));
+		const response = await fetch(
+			method === "GET"
+				? `${api}/api/trpc/${path}?batch=1&input=${input}`
+				: `${api}/api/trpc/${path}?batch=1`,
+			method === "GET"
+				? { headers }
+				: { method, headers, body: JSON.stringify({ 0: { json } }) },
+		);
+		const [answer] = await response.json();
+		if (!answer?.result) fail(`${path} answered ${response.status}`);
+		return answer.result.data.json;
+	};
+	const environments: { name: string; repositories: { id: string }[] }[] =
+		await trpc("environment.list", { organizationId });
+	const seeded = environments.some(
+		(environment) =>
+			environment.name === E2E_ENVIRONMENT_NAME &&
+			environment.repositories.some((repo) => repo.id === repository.id),
+	);
+	if (!seeded) {
+		await trpc(
+			"environment.create",
+			{
+				organizationId,
+				name: E2E_ENVIRONMENT_NAME,
+				repositoryIds: [repository.id],
+				primaryRepositoryId: repository.id,
+			},
+			"POST",
+		);
+	}
+	step(
+		`${E2E_ENVIRONMENT_NAME} on ${owner}/${name} in organization ${organizationId}`,
+	);
+}
+
 /** Its own process group, so closing kills it and everything it started. */
 function spawnGroup(command: string, args: string[], cwd: string) {
 	const stderr = command === "cloudflared" ? "pipe" : "ignore";
@@ -241,6 +332,7 @@ if (env.VERCEL_SANDBOX_PROJECT_ID === PRODUCTION_SANDBOX_PROJECT_ID) {
 	fail("VERCEL_SANDBOX_PROJECT_ID is production's sandboxes project");
 }
 await refuseUnusableSandboxToken();
+await seedDevEnvironment();
 process.on("exit", closeEverything);
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
 	process.on(signal, () => process.exit(1));
