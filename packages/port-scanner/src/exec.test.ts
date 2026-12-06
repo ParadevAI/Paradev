@@ -59,8 +59,9 @@ describe("runTolerant with complete snapshots", () => {
 		).resolves.toBe("");
 	});
 
-	it("rejects a nonzero exit with diagnostics or partial rows", async () => {
+	it("rejects failed snapshots", async () => {
 		for (const script of [
+			"process.exit(2)",
 			"console.error('inspection failed'); process.exit(1)",
 			"console.log('partial rows'); process.exit(1)",
 		]) {

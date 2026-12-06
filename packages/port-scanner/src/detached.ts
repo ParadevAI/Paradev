@@ -34,8 +34,8 @@ export class DetachedProcessResolver {
 	}
 
 	/**
-	 * pid → terminal id for every process in `table` that is not in
-	 * `excludePids` (the session trees) and resolves to one of `terminalIds`.
+	 * Resolves ownership for `candidatePids`, or the full table when omitted.
+	 * Ancestors supply environment evidence for those candidates.
 	 */
 	async resolve({
 		table,

@@ -225,10 +225,20 @@ async function getListeningPortsLsof(
 		}
 
 		return ports;
-	} catch {
+	} catch (error) {
 		if (pids) return [];
 		signal?.throwIfAborted();
-		throw new Error("Could not inspect listening TCP sockets");
+		const failure = error as NodeJS.ErrnoException & {
+			signal?: string;
+			killed?: boolean;
+		};
+		throw new Error("Could not inspect listening TCP sockets", {
+			cause: {
+				code: failure?.code,
+				signal: failure?.signal,
+				killed: failure?.killed,
+			},
+		});
 	}
 }
 
