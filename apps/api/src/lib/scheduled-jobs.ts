@@ -14,6 +14,7 @@ import { refreshLinearTokens } from "./jobs/refreshLinearTokens";
 import { renewTeamsSubscriptions } from "./jobs/renewTeamsSubscriptions";
 import { suspendIcedIntegrations } from "./jobs/suspendIcedIntegrations";
 import { sweepAbandonedLinearDeliveries } from "./jobs/sweepAbandonedLinearDeliveries/sweepAbandonedLinearDeliveries";
+import { sweepFiles } from "./jobs/sweepFiles";
 
 const RENEW_BUDGET_MS = 60_000;
 
@@ -66,6 +67,11 @@ const scheduledJobs: Record<
 	"integrations-suspend": {
 		cron: "0 * * * *",
 		run: () => suspendIcedIntegrations(),
+		productionOnly: true,
+	},
+	"files-sweep": {
+		cron: "0 * * * *",
+		run: () => sweepFiles(),
 		productionOnly: true,
 	},
 	"linear-refresh-tokens": {
