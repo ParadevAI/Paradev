@@ -528,7 +528,8 @@ export class AcpAdapter implements HarnessAdapter {
 	private agentName: string | null = null;
 	private quietReplay = false;
 	private unkeyedImageSequence = 0;
-	private queuedPrompts: { content: UserContent[]; turnId: string }[] = [];
+	private queuedPrompts: { content: UserContent[]; turnId?: string }[] = [];
+	private resuming = false;
 	/** The session could not open signed out; each prompt fails with this until a restart. */
 	private signedOut: TurnError | null = null;
 	private disposed = false;
@@ -609,6 +610,7 @@ export class AcpAdapter implements HarnessAdapter {
 
 	start(startOptions: HarnessStartOptions): AsyncIterable<AdapterEvent> {
 		this.cwd = startOptions.cwd;
+		this.resuming = startOptions.resume !== undefined;
 		void this.bootstrap(startOptions);
 		return this.queue.iterable();
 	}
@@ -619,7 +621,11 @@ export class AcpAdapter implements HarnessAdapter {
 			return;
 		}
 		if (!this.client || !this.sessionId) {
-			this.queuedPrompts.push({ content, turnId: this.openTurn() });
+			const early = !this.resuming && this.queuedPrompts.length === 0;
+			this.queuedPrompts.push({
+				content,
+				turnId: early ? this.openTurn() : undefined,
+			});
 			return;
 		}
 		void this.runTurn(content);
@@ -676,7 +682,7 @@ export class AcpAdapter implements HarnessAdapter {
 				status: "interrupted",
 				completedAtMs: this.now(),
 			});
-			this.emitSession({ status: "idle" });
+			if (this.sessionId) this.emitSession({ status: "idle" });
 			return;
 		}
 		if (!this.client || !this.sessionId) return;
@@ -1273,9 +1279,8 @@ export class AcpAdapter implements HarnessAdapter {
 				: (startOptions.resume?.harnessSessionId ?? null);
 
 			if (!this.sessionId) {
-				const failure = this.turnError("acp agent returned no session id");
-				if (!this.failQueuedTurn(failure))
-					this.emitNotice("error", failure.message);
+				this.emitNotice("error", "acp agent returned no session id");
+				this.failEarlyTurn("acp agent returned no session id");
 				this.dead = true;
 				this.emitSession({ status: "dead" });
 				this.queue.close();
@@ -1324,18 +1329,40 @@ export class AcpAdapter implements HarnessAdapter {
 			const failure = this.turnError(error);
 			if (failure.kind === "auth") {
 				this.signedOut = failure;
+				const early = this.takeEarlyTurn();
+				if (early) this.failTurn(early.id, failure);
 				this.emitSession({ status: this.statusAfterApprovals() });
-				this.failQueuedTurn(failure);
+				if (this.queuedPrompts.splice(0).length > 0 && !early) {
+					this.failSignedOutTurn(failure);
+				}
 				return;
 			}
-			const message = this.withStderr(this.authAwareMessage(error));
-			if (!this.failQueuedTurn({ ...failure, message }))
-				this.emitNotice("error", message);
+			this.emitNotice("error", this.withStderr(this.authAwareMessage(error)));
+			this.failEarlyTurn(error);
 			this.dead = true;
 			this.emitSession({ status: "dead" });
 			this.queue.close();
 			this.closeAfterFailure();
 		}
+	}
+
+	private takeEarlyTurn(): Turn | null {
+		const turn = this.currentTurn;
+		if (this.sessionId || turn?.status !== "running") return null;
+		if (turn.id !== this.heldTurnId) return null;
+		this.heldTurnId = null;
+		return turn;
+	}
+
+	private failEarlyTurn(error: unknown): void {
+		const turn = this.takeEarlyTurn();
+		if (!turn) return;
+		this.emitTurn({
+			...turn,
+			status: "failed",
+			error: this.turnError(error),
+			completedAtMs: this.now(),
+		});
 	}
 
 	private openTurn(): string {
@@ -1345,29 +1372,19 @@ export class AcpAdapter implements HarnessAdapter {
 			status: "running",
 			startedAtMs: this.nextStartMs(),
 		});
-		this.emitSession({ status: this.statusAfterApprovals() });
 		this.heldTurnId = turnId;
 		return turnId;
 	}
 
-	/** Fails the turn a prompt opened before the session was ready, if one is open. */
-	private failQueuedTurn(error: TurnError): boolean {
-		this.queuedPrompts.length = 0;
-		const turnId = this.heldTurnId;
-		this.heldTurnId = null;
-		if (turnId === null) return false;
-		this.failTurn(turnId, error);
-		return true;
-	}
-
 	private async runTurn(
 		content: UserContent[],
-		queuedTurnId?: string,
+		earlyTurnId?: string,
 	): Promise<void> {
 		if (!this.client || !this.sessionId) return;
+		if (earlyTurnId && this.heldTurnId !== earlyTurnId) return;
 		this.refused = null;
-		const turnId = queuedTurnId ?? this.openTurn();
-		if (this.heldTurnId !== turnId) return;
+		const turnId = earlyTurnId ?? this.openTurn();
+		this.emitSession({ status: this.statusAfterApprovals() });
 		await this.selectionsApplied();
 		if (this.unavailableStartModel) {
 			this.failTurn(turnId, {
