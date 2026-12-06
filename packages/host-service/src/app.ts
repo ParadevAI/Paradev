@@ -146,6 +146,9 @@ export interface CreateAppResult {
 	>;
 	onPullRequestLinked: (listener: () => void) => () => void;
 	terminalAgentStore: TerminalAgentStore;
+	/** When the CLI or an automation last called this host; the desktop sends no launch source. */
+	lastClientRequestAt: () => number;
+	agentJobs: AgentJobRunner;
 	dispose: () => Promise<void>;
 }
 
@@ -238,12 +241,14 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			],
 		}),
 	);
-	app.use("*", (c, next) =>
-		withLaunchSource(
-			parseLaunchSource(c.req.header(SUPERSET_LAUNCH_SOURCE_HEADER)),
-			next,
-		),
-	);
+	let lastClientRequestAt = 0;
+	app.use("*", (c, next) => {
+		const source = parseLaunchSource(
+			c.req.header(SUPERSET_LAUNCH_SOURCE_HEADER),
+		);
+		if (source) lastClientRequestAt = Date.now();
+		return withLaunchSource(source, next);
+	});
 
 	const eventBus = new EventBus({ db, filesystem, gitWatcher });
 	eventBus.start();
@@ -325,7 +330,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 
 	const agentJobs = new AgentJobRunner({
 		rootDir: join(resolveAppHomeDir(), "agent-jobs"),
-		onActivity: (workspaceId) => terminalAgentStore.noteActivity(workspaceId),
 	});
 
 	const chatSync = createChatSync({
@@ -750,6 +754,8 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		onPullRequestLinked: (listener) =>
 			pullRequestRuntime.onPullRequestLinked(listener),
 		terminalAgentStore,
+		lastClientRequestAt: () => lastClientRequestAt,
+		agentJobs,
 		dispose,
 	};
 }

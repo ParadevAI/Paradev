@@ -24,7 +24,11 @@ import { resolveBrowserBridgeFromEnv } from "./runtime/browser-bridge/env";
 import { applyLoginShellEnvToProcess } from "./runtime/login-shell-env";
 import { startSandboxAgentStatusReporter } from "./runtime/sandbox-agent-status";
 import { startSandboxBoxPressureReporter } from "./runtime/sandbox-box-pressure";
-import { startSandboxKeepalive } from "./runtime/sandbox-keepalive";
+import {
+	agentTurnInProgress,
+	clientRequestSince,
+	startSandboxKeepalive,
+} from "./runtime/sandbox-keepalive";
 import { startSandboxPullRequestReporter } from "./runtime/sandbox-pull-requests";
 import { startVitalsLog } from "./runtime/vitals";
 import { detachFromLaunchDirectory } from "./runtime/working-directory";
@@ -115,6 +119,8 @@ async function main(): Promise<void> {
 		readLinkedPullRequests,
 		onPullRequestLinked,
 		terminalAgentStore,
+		lastClientRequestAt,
+		agentJobs,
 	} = createApp({
 		config: {
 			organizationId: env.ORGANIZATION_ID,
@@ -211,7 +217,11 @@ async function main(): Promise<void> {
 			startSandboxKeepalive({
 				keepalive: (pingsEveryMs) =>
 					api.sandbox.keepalive.mutate({ pingsEveryMs }),
-				store: terminalAgentStore,
+				busy: [
+					agentTurnInProgress(() => terminalAgentStore.list()),
+					() => agentJobs.hasRunning(),
+					clientRequestSince(lastClientRequestAt),
+				],
 			});
 			startSandboxPullRequestReporter({
 				read: readLinkedPullRequests,
