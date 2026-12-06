@@ -237,6 +237,7 @@ describe("a provision whose host answered", () => {
 	const authorized: { traceId: string; transactionTraceId?: string }[] = [];
 	const created: string[] = [];
 	const released: string[] = [];
+	let awakeBeforeSettled: boolean | undefined;
 	const sets: Record<string, unknown>[] = [];
 	const at = 1_789_000_000_000;
 	stub(sandbox, {
@@ -255,13 +256,16 @@ describe("a provision whose host answered", () => {
 				sessionId: "sess_1",
 			};
 		},
-		settleSandbox: async () => ({
-			stamps: [
-				{ phase: "boot.start", at },
-				{ phase: "host.ready", at: at + 700 },
-			],
-			answeredAt: at + 750,
-		}),
+		settleSandbox: async () => {
+			awakeBeforeSettled = sets.some((set) => set.status === "awake");
+			return {
+				stamps: [
+					{ phase: "boot.start", at },
+					{ phase: "host.ready", at: at + 700 },
+				],
+				answeredAt: at + 750,
+			};
+		},
 	});
 	stub(meter, {
 		authorizeBoot: async (args: { traceId: string }) => {
@@ -297,6 +301,8 @@ describe("a provision whose host answered", () => {
 		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
 			"provisioned",
 		);
+		expect(awakeBeforeSettled).toBe(false);
+		expect(sets.some((set) => set.status === "awake")).toBe(true);
 		expect(authorized[0]?.transactionTraceId).toMatch(/^[0-9a-f]{32}$/);
 		expect(authorized[0]?.traceId).toBe(authorized[0]?.transactionTraceId);
 		expect(sets.filter((set) => "phases" in set)).toEqual([
@@ -352,6 +358,7 @@ describe("a provision whose row was deleted while the box was made", () => {
 			providerSandboxId: "ws-box",
 			sandboxUrl: "https://box.test",
 		}),
+		settleSandbox: async () => ({ stamps: [], answeredAt: 0 }),
 		deleteSandbox: async (id: string) => {
 			deleted.push(id);
 		},

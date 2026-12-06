@@ -225,6 +225,17 @@ async function provision(
 					agentsDrive,
 				}),
 		);
+		// `awake` is what tells a client to open the box: a client that finds
+		// host-service not yet listening wakes it, which boots it a second time.
+		const answer = await Sentry.startSpan(
+			{ name: "settle", op: "sandbox" },
+			() =>
+				settleSandbox({
+					providerSandboxId,
+					hostTarget: sandbox.hostTarget,
+					claim,
+				}),
+		);
 		const ready = await transitionCloudWorkspace({
 			id: row.id,
 			from: ["provisioning"],
@@ -277,18 +288,6 @@ async function provision(
 				}),
 			);
 		}
-		// The box is booting; the environment it needs arrives once host-service
-		// answers. The client's own wake pushes it again, so a workspace nobody
-		// opens still gets it (an agent launched at boot waits for this).
-		const answer = await Sentry.startSpan(
-			{ name: "settle", op: "sandbox" },
-			() =>
-				settleSandbox({
-					providerSandboxId,
-					hostTarget: sandbox.hostTarget,
-					claim,
-				}),
-		);
 		await queueChatMovesTo(row.id).catch((error) =>
 			console.error(
 				`[cloud-workspace] could not start the chat moving into ${row.id}`,
