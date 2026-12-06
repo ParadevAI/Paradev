@@ -1,18 +1,28 @@
 import { expect, test } from "bun:test";
-import * as sandbox from "@superset/trpc/lib/sandbox";
+import * as sandboxExpiry from "@superset/trpc/cloud-workspace-sandbox-expiry";
 import { stub } from "../../test/stub";
 import { runScheduledJob } from "./scheduled-jobs";
 
-const renewed: number[] = [];
-stub(sandbox, {
-	renewChatgptSignIns: async ({ deadline }: { deadline: number }) => {
-		renewed.push(deadline);
-		return { checked: 2 };
+let reconciled = 0;
+stub(sandboxExpiry, {
+	reconcileCloudWorkspaces: async () => {
+		reconciled++;
+		return { adopted: 0, queued: 2, failed: 0 };
 	},
 });
 
 test("runs the job its schedule names", async () => {
-	const response = await runScheduledJob("renew-chatgpt-sign-ins");
-	expect(await response.json()).toEqual({ ok: true, checked: 2 });
-	expect(renewed).toHaveLength(1);
+	const response = await runScheduledJob("reconcile-usage");
+	expect(await response.json()).toEqual({
+		ok: true,
+		adopted: 0,
+		queued: 2,
+		failed: 0,
+	});
+	expect(reconciled).toBe(1);
+});
+
+test("rejects an unknown or empty schedule name", async () => {
+	await expect(runScheduledJob("reap-retention")).rejects.toThrow();
+	await expect(runScheduledJob("")).rejects.toThrow();
 });

@@ -16,15 +16,20 @@ const scheduledJobs: Record<
 	string,
 	{ cron: string; run: () => Promise<object>; productionOnly?: true }
 > = {
-	"reconcile-usage": { cron: "*/30 * * * *", run: reconcileCloudWorkspaces },
+	"reconcile-usage": {
+		cron: "*/30 * * * *",
+		run: () => reconcileCloudWorkspaces(),
+	},
+	// A preview shares production's database: its refresh would spend production's single-use tokens.
 	"renew-chatgpt-sign-ins": {
 		cron: "0 * * * *",
 		run: () => renewChatgptSignIns({ deadline: Date.now() + RENEW_BUDGET_MS }),
+		productionOnly: true,
 	},
 	// A preview would build production's environments on the copy of its data.
 	"environment-daily-builds": {
 		cron: "0 9 * * *",
-		run: queueDailyBuilds,
+		run: () => queueDailyBuilds(),
 		productionOnly: true,
 	},
 };
