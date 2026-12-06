@@ -80,6 +80,9 @@ export const env = createEnv({
 			.string()
 			.url()
 			.or(z.string().regex(/^https?:\/\/\*\./)),
+		// Where a sandbox calls this API; unset keeps NEXT_PUBLIC_API_URL. A
+		// local API sets a public tunnel here, since a box cannot reach localhost.
+		SANDBOX_API_URL: z.string().url().optional(),
 		SENTRY_DSN_SANDBOX: z.string().optional(),
 		SAZABI_SENTRY_DSN_SANDBOX: z.string().url(),
 		NEXT_PUBLIC_SENTRY_ENVIRONMENT: z
