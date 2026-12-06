@@ -6248,7 +6248,7 @@ msgid "Could not start."
 msgstr "Impossibile avviare."
 
 msgid "Could not steer"
-msgstr "Impossibile interrompere e inviare"
+msgstr "Impossibile indirizzare il turno"
 
 msgid "Could not stop it"
 msgstr "Impossibile arrestarlo"
@@ -16500,7 +16500,7 @@ msgid "Queue work for agents"
 msgstr "Metti in coda il lavoro per gli agenti"
 
 msgid "Queue; ⌘↩ to steer the running turn"
-msgstr "In coda; ⌘↩ per interrompere e inviare nel turno in corso"
+msgstr "In coda; ⌘↩ per indirizzare il turno in corso"
 
 msgid "Queued"
 msgstr "In coda"
@@ -20226,16 +20226,16 @@ msgid "Stays behind"
 msgstr "Resta indietro"
 
 msgid "Steer"
-msgstr "Interrompi e invia"
+msgstr "Indirizza"
 
 msgid "Steer message"
-msgstr "Interrompi e invia il messaggio"
+msgstr "Indirizza con un messaggio"
 
 msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
-msgstr "«Interrompi e invia» manda il messaggio nel turno in corso. «Metti in coda» lo trattiene fino alla fine del turno."
+msgstr "«Indirizza» manda il messaggio nel turno in corso. «Metti in coda» lo trattiene fino alla fine del turno."
 
 msgid "Steer the running turn; ⌘↩ to queue"
-msgstr "Interrompi e invia nel turno in corso; ⌘↩ per mettere in coda"
+msgstr "Indirizza il turno in corso; ⌘↩ per mettere in coda"
 
 msgid "Step 1 of 2"
 msgstr "Passo 1 di 2"

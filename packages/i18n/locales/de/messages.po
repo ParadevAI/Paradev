@@ -16500,7 +16500,7 @@ msgid "Queue work for agents"
 msgstr "Arbeit für Agenten einreihen"
 
 msgid "Queue; ⌘↩ to steer the running turn"
-msgstr "In die Warteschlange; ⌘↩ steuert den laufenden Zug"
+msgstr "In die Warteschlange; ⌘↩ steuert den aktuellen Durchlauf"
 
 msgid "Queued"
 msgstr "In Warteschlange"
@@ -20232,10 +20232,10 @@ msgid "Steer message"
 msgstr "Mit Nachricht steuern"
 
 msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
-msgstr "„Steuern“ sendet eine Folgenachricht in den laufenden Durchgang. „Warteschlange“ hält sie zurück, bis der Durchgang endet."
+msgstr "„Steuern“ sendet eine Folgenachricht in den aktuellen Durchlauf. „Warteschlange“ hält sie zurück, bis der Durchlauf endet."
 
 msgid "Steer the running turn; ⌘↩ to queue"
-msgstr "Laufenden Zug steuern; ⌘↩ stellt in die Warteschlange"
+msgstr "Aktuellen Durchlauf steuern; ⌘↩ stellt in die Warteschlange"
 
 msgid "Step 1 of 2"
 msgstr "Schritt 1 von 2"
