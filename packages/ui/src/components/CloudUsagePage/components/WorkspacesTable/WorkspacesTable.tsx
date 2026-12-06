@@ -85,7 +85,7 @@ export function WorkspacesTable({
 				{rows.length === 0 && (
 					<TableRow className="hover:bg-transparent">
 						<TableCell
-							colSpan={7}
+							colSpan={6}
 							className="py-6 text-center text-sm text-muted-foreground"
 						>
 							<Trans>No workspaces.</Trans>

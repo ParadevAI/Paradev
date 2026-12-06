@@ -90,7 +90,7 @@ export function CloudWorkspacePage({
 		const known = allTime.data?.items[0];
 		const ref = known ? workspaceOf(known) : null;
 		return (
-			<div className="@container space-y-6">
+			<div className="space-y-6">
 				<PageHeader
 					Link={Link}
 					crumbs={crumbs}
@@ -151,7 +151,7 @@ export function CloudWorkspacePage({
 	];
 
 	return (
-		<div className="@container space-y-6">
+		<div className="space-y-6">
 			<div className="space-y-2">
 				<PageHeader
 					Link={Link}

@@ -62,7 +62,7 @@ export function CloudUsagePage({
 	const workspaceCount = workspaces.data?.total.workspaces ?? null;
 
 	return (
-		<div className="@container space-y-6">
+		<div className="space-y-6">
 			<PageHeader
 				Link={Link}
 				title={
