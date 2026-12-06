@@ -2,11 +2,11 @@ import type {
 	DraggableAttributes,
 	DraggableSyntheticListeners,
 } from "@dnd-kit/core";
-import { AnimatePresence, motion } from "framer-motion";
 import { useMemo } from "react";
 import { DeleteProjectDialog } from "renderer/routes/_authenticated/components/DeleteProjectDialog";
 import type { DashboardSidebarProject } from "../../types";
 import { getProjectChildrenWorkspaces } from "../../utils/projectChildren";
+import { DashboardSidebarCollapsible } from "../DashboardSidebarCollapsible";
 import { DashboardSidebarCollapsedProjectContent } from "./components/DashboardSidebarCollapsedProjectContent";
 import { DashboardSidebarExpandedProjectContent } from "./components/DashboardSidebarExpandedProjectContent";
 import { DashboardSidebarProjectContextMenu } from "./components/DashboardSidebarProjectContextMenu";
@@ -161,28 +161,19 @@ export function DashboardSidebarProjectSection({
 				/>
 			</DashboardSidebarProjectContextMenu>
 
-			<AnimatePresence initial={false}>
-				{!isDraggingProject && (
-					<motion.div
-						initial={{ height: 0, opacity: 0 }}
-						animate={{ height: "auto", opacity: 1 }}
-						exit={{ height: 0, opacity: 0 }}
-						transition={{ duration: 0.15, ease: "easeOut" }}
-						className="overflow-hidden"
-					>
-						<DashboardSidebarExpandedProjectContent
-							containerId={project.id}
-							projectId={project.id}
-							isCollapsed={project.isCollapsed}
-							workspaceShortcutLabels={workspaceShortcutLabels}
-							onWorkspaceHover={onWorkspaceHover}
-							onDeleteSection={deleteSection}
-							onRenameSection={renameSection}
-							onToggleSectionCollapse={toggleSectionCollapsed}
-						/>
-					</motion.div>
-				)}
-			</AnimatePresence>
+			<DashboardSidebarCollapsible
+				isCollapsed={isDraggingProject || project.isCollapsed}
+			>
+				<DashboardSidebarExpandedProjectContent
+					containerId={project.id}
+					projectId={project.id}
+					workspaceShortcutLabels={workspaceShortcutLabels}
+					onWorkspaceHover={onWorkspaceHover}
+					onDeleteSection={deleteSection}
+					onRenameSection={renameSection}
+					onToggleSectionCollapse={toggleSectionCollapsed}
+				/>
+			</DashboardSidebarCollapsible>
 			{importWorktreesDialog}
 			{deleteProjectDialog}
 		</div>

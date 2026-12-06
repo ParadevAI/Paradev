@@ -5,13 +5,13 @@ import {
 import { Plural } from "@lingui/react/macro";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
-import { AnimatePresence, motion } from "framer-motion";
 import { type ComponentPropsWithoutRef, forwardRef, useMemo } from "react";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 import {
 	parseId,
 	useDashboardSidebarDnd,
 } from "../../../../hooks/useSidebarDnd";
+import { DashboardSidebarCollapsible } from "../../../DashboardSidebarCollapsible";
 import { SortableCollapsedWorkspaceItem } from "./components/SortableCollapsedWorkspaceItem";
 
 interface DashboardSidebarCollapsedProjectContentProps
@@ -94,42 +94,33 @@ export const DashboardSidebarCollapsedProjectContent = forwardRef<
 					</TooltipContent>
 				</Tooltip>
 
-				<AnimatePresence initial={false}>
-					{!isCollapsed && (
-						<motion.div
-							initial={{ height: 0, opacity: 0 }}
-							animate={{ height: "auto", opacity: 1 }}
-							exit={{ height: 0, opacity: 0 }}
-							transition={{ duration: 0.15, ease: "easeOut" }}
-							className="overflow-hidden w-full"
+				<DashboardSidebarCollapsible
+					isCollapsed={isCollapsed}
+					className="w-full"
+				>
+					<div className="flex w-full flex-col gap-1 pt-1">
+						<SortableContext
+							items={workspaceItems}
+							strategy={verticalListSortingStrategy}
 						>
-							<div className="flex w-full flex-col gap-1 pt-1">
-								<SortableContext
-									items={workspaceItems}
-									strategy={verticalListSortingStrategy}
-								>
-									{workspaceItems.map((id) => {
-										const parsed = parseId(id);
-										if (!parsed) return null;
-										const workspace = workspacesById.get(parsed.realId);
-										if (!workspace) return null;
-										return (
-											<SortableCollapsedWorkspaceItem
-												key={String(id)}
-												sortableId={String(id)}
-												workspace={workspace}
-												onHoverCardOpen={onWorkspaceHover}
-												shortcutLabel={workspaceShortcutLabels.get(
-													parsed.realId,
-												)}
-											/>
-										);
-									})}
-								</SortableContext>
-							</div>
-						</motion.div>
-					)}
-				</AnimatePresence>
+							{workspaceItems.map((id) => {
+								const parsed = parseId(id);
+								if (!parsed) return null;
+								const workspace = workspacesById.get(parsed.realId);
+								if (!workspace) return null;
+								return (
+									<SortableCollapsedWorkspaceItem
+										key={String(id)}
+										sortableId={String(id)}
+										workspace={workspace}
+										onHoverCardOpen={onWorkspaceHover}
+										shortcutLabel={workspaceShortcutLabels.get(parsed.realId)}
+									/>
+								);
+							})}
+						</SortableContext>
+					</div>
+				</DashboardSidebarCollapsible>
 			</div>
 		);
 	},
