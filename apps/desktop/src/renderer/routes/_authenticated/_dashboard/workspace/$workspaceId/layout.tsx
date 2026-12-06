@@ -78,10 +78,9 @@ function WorkspaceLayout() {
 				: null,
 		[hostWorkspaces, workspaceId],
 	);
-	// The open workspace's sandbox joins the fan-out as its own host, so a
-	// cloud workspace is found the same way as any other — but it has no
-	// v2_hosts row for the remote version gate to check.
-	const { targets: sandboxes } = useSandboxAccess();
+	// A sandbox target has no v2_hosts row for the remote version gate to check.
+	// An awake one also joins the fan-out as its own host.
+	const { targets: sandboxes, ticketFailed } = useSandboxAccess();
 	const sandbox =
 		sandboxes.find((candidate) => candidate.workspaceId === workspaceId) ??
 		null;
@@ -97,7 +96,8 @@ function WorkspaceLayout() {
 		startedInChatRef.current = true;
 	}
 	const startsInChat = startedInChatRef.current;
-	// A ready cloud workspace opens on its own row; the box's row, when the
+	// A ready cloud workspace, or a chat created on a box still being made,
+	// opens on its own row; the box's row, when the
 	// fan-out has it, is the same workspace with live fields. The box seeds its
 	// row with a placeholder name: the cloud row owns the real one.
 	const workspace = useMemo(() => {
@@ -170,7 +170,11 @@ function WorkspaceLayout() {
 	// An `awake` row only means the box has started booting. Its address request
 	// is batched with the wake, which waits for host-service to answer.
 	if (!workspace && cloudWorkspace) {
-		if (startsInChat && cloudWorkspace.status === "provisioning") {
+		if (
+			startsInChat &&
+			cloudWorkspace.status === "provisioning" &&
+			!ticketFailed
+		) {
 			return <StateScreenShell>{null}</StateScreenShell>;
 		}
 		const provisioning = (

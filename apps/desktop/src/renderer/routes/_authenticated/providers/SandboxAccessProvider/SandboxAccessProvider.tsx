@@ -61,6 +61,7 @@ interface SandboxAccessValue {
 	/** The open workspace's wake missed its deadline: the box will not start. */
 	notStarted?: { workspaceId: string; error: unknown } | null;
 	wakeOpenWorkspace: () => Promise<void>;
+	ticketFailed?: boolean;
 }
 
 export const SandboxAccessContext = createContext<SandboxAccessValue | null>(
@@ -278,6 +279,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 					? { workspaceId: openWorkspace.id, error: wake.error }
 					: null,
 			wakeOpenWorkspace,
+			ticketFailed: ticket.isError,
 		}),
 		[
 			targets,
@@ -287,6 +289,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 			wake.data,
 			wake.error,
 			wakeOpenWorkspace,
+			ticket.isError,
 		],
 	);
 

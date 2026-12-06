@@ -1,9 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { RendererContext } from "@superset/panes";
 import { useMemo, useState } from "react";
-import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { provisioningSince } from "renderer/routes/_authenticated/_dashboard/utils/provisioningSince";
-import { CloudWorkspaceFailedNotice } from "renderer/routes/_authenticated/_dashboard/workspace/components/CloudWorkspaceFailedNotice";
 import {
 	CLOUD_START_STUCK_AFTER_SECONDS,
 	useElapsedAtLeast,
@@ -26,9 +24,6 @@ export function PendingCloudChat({
 	const { t } = useLingui();
 	const data = ctx.pane.data as PendingCloudLaunchPaneData;
 	const [since] = useState(() => provisioningSince(workspaceId));
-	const { workspaces } = useCloudWorkspaces();
-	const row = workspaces?.find(({ id }) => id === workspaceId);
-	const failed = row?.status === "failed";
 	const slow = useElapsedAtLeast(since, CLOUD_START_STUCK_AFTER_SECONDS);
 	const launched = useMemo(
 		() =>
@@ -58,28 +53,21 @@ export function PendingCloudChat({
 			}}
 			queued={queued}
 			status={
-				failed ? (
-					<CloudWorkspaceFailedNotice
-						workspaceId={workspaceId}
-						workspaceName={row?.name ?? ""}
+				<>
+					<WorkingFor
+						label={t({ message: "Starting cloud workspace" })}
+						startedAtMs={since}
 					/>
-				) : (
-					<>
-						<WorkingFor
-							label={t({ message: "Starting cloud workspace" })}
-							startedAtMs={since}
-						/>
-						{slow && (
-							<p className="text-muted-foreground text-xs">
-								<Trans>
-									This is taking longer than usual. The sandbox may still be
-									pulling its image. It keeps going whether this window is open
-									or not.
-								</Trans>
-							</p>
-						)}
-					</>
-				)
+					{slow && (
+						<p className="text-muted-foreground text-xs">
+							<Trans>
+								This is taking longer than usual. The sandbox may still be
+								pulling its image. It keeps going whether this window is open or
+								not.
+							</Trans>
+						</p>
+					)}
+				</>
 			}
 			workspaceId={workspaceId}
 		/>

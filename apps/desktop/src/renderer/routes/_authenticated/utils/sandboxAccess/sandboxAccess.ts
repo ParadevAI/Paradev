@@ -48,8 +48,6 @@ export async function ticketBeforeAddress(
 	});
 	const ticket = tickets.find(({ id }) => id === workspaceId);
 	if (!ticket) throw new Error(`No ticket for cloud workspace ${workspaceId}`);
-	if (!sandboxAccess.get(workspaceId)) {
-		setHostServiceSecret(ticket.url, ticket.token);
-	}
+	setHostServiceSecret(ticket.url, ticket.token);
 	return { url: ticket.url };
 }
