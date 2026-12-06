@@ -567,11 +567,16 @@ export const cloudWorkspaceRouter = {
 				tags: input.tags ?? [],
 				/** Chats of a moving workspace that could not move, and stay where they were. */
 				skippedChats,
-				ticket: await mintSandboxGateAccess({
-					workspaceId: row.id,
-					userId: ctx.principal.userId,
-					port: HOST_SERVICE_PORT,
-				}),
+				// Only for a caller that opens the workspace by its own id: anyone else would print a host bearer.
+				...(input.id
+					? {
+							ticket: await mintSandboxGateAccess({
+								workspaceId: row.id,
+								userId: ctx.principal.userId,
+								port: HOST_SERVICE_PORT,
+							}),
+						}
+					: {}),
 			};
 		}),
 

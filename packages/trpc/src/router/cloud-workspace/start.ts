@@ -230,6 +230,7 @@ async function start(args: StartCloudWorkspaceInput) {
 			createdByUserId: args.userId,
 			prompt: (args.typedPrompt ?? args.prompt)?.trim() || null,
 		})
+		.onConflictDoNothing()
 		.returning();
 	if (!row) {
 		throw userError({

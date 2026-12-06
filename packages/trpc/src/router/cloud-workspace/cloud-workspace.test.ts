@@ -72,12 +72,14 @@ stub(db, {
 	insert: () => ({
 		values: (values: Record<string, unknown> | unknown[]) => {
 			if (!Array.isArray(values) && values.id === TAKEN_ID) {
-				const taken = Promise.reject(new Error("duplicate key value"));
-				return Object.assign(taken, { returning: () => taken });
+				return { onConflictDoNothing: () => ({ returning: async () => [] }) };
 			}
 			inserted.push(values);
 			return Object.assign(Promise.resolve(), {
 				returning: async () => [{ ...ROW, ...values }],
+				onConflictDoNothing: () => ({
+					returning: async () => [{ ...ROW, ...values }],
+				}),
 			});
 		},
 	}),
@@ -282,7 +284,10 @@ describe("cloudWorkspace.create", () => {
 	test("a create with an id that already exists fails and writes nothing to that workspace", async () => {
 		await expect(
 			create({ id: TAKEN_ID, agent: "claude", prompt: "Fix the build" }),
-		).rejects.toThrow();
+		).rejects.toMatchObject({
+			code: "INTERNAL_SERVER_ERROR",
+			message: "Could not record cloud workspace",
+		});
 		expect({ inserted, updated, queuedJobs }).toEqual({
 			inserted: [],
 			updated: [],
@@ -290,12 +295,13 @@ describe("cloudWorkspace.create", () => {
 		});
 	});
 
-	test("opens with the caller's id and answers a ticket for it", async () => {
-		const row = await create({ id: WORKSPACE_ID });
-		expect(row).toMatchObject({
+	test("answers a ticket only to a caller that named its own id", async () => {
+		const named = await create({ id: WORKSPACE_ID });
+		expect(named).toMatchObject({
 			id: WORKSPACE_ID,
 			ticket: { url: expect.any(String), token: expect.any(String) },
 		});
+		expect("ticket" in (await create({}))).toBe(false);
 	});
 
 	test("boots at the environment's size when the create names none", async () => {
