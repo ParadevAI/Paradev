@@ -135,6 +135,42 @@ async function nextTurn(
 }
 
 describe("ClaudeAdapter", () => {
+	test("the turn runs once Claude Code takes the prompt, before the model's first byte", async () => {
+		let taken = () => {};
+		const promptTaken = new Promise<void>((resolve) => (taken = resolve));
+		let reply = () => {};
+		const replied = new Promise<void>((resolve) => (reply = resolve));
+		const query: ClaudeQuery = ({ prompt }) => ({
+			async *[Symbol.asyncIterator]() {
+				for await (const _ of prompt as AsyncIterable<SDKUserMessage>) {
+					taken();
+					await replied;
+					yield messageStart("m1");
+					return;
+				}
+			},
+		});
+		const adapter = new ClaudeAdapter({ query });
+		const iterator = adapter
+			.start({ cwd: "/workspace" })
+			[Symbol.asyncIterator]();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await promptTaken;
+
+		const running = await nextTurn(iterator);
+		expect(running).toMatchObject({ turn: { status: "running" } });
+		reply();
+		const events: AdapterEvent[] = [];
+		for (
+			let next = await iterator.next();
+			!next.done;
+			next = await iterator.next()
+		)
+			events.push(next.value);
+		expect(events.filter((event) => event.kind === "turn")).toEqual([]);
+		await adapter.dispose();
+	});
+
 	test("a canceled turn interrupts the session without killing it, and the next prompt runs", async () => {
 		const harness = createHarness();
 
