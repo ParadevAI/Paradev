@@ -7,7 +7,6 @@ import {
 import { renewChatgptSignIns } from "@superset/trpc/lib/sandbox";
 import { purgeExpiredDeletions } from "@/app/api/account/jobs/purge-expired-deletions/route";
 import { evaluateAutomationSchedules } from "@/app/api/automations/evaluate/route";
-import { sweepFiles } from "@/app/api/files/jobs/sweep/route";
 import { enforceIngestRetention } from "@/app/api/ingest/jobs/enforce-retention/route";
 import { maintainIngestPartitions } from "@/app/api/ingest/jobs/maintain-partitions/route";
 import { suspendIcedIntegrations } from "@/app/api/integrations/jobs/suspend/route";
@@ -47,7 +46,7 @@ const scheduledJobs: Record<
 		productionOnly: true,
 	},
 	"purge-expired-deletions": {
-		cron: "0 3 * * *",
+		cron: "0 6 * * *",
 		run: () => purgeExpiredDeletions(),
 		productionOnly: true,
 	},
@@ -58,17 +57,12 @@ const scheduledJobs: Record<
 		// Every minute, not retried, up to a minute of jitter: one late or failed tick is not an outage.
 		monitor: { checkinMargin: 3, failureIssueThreshold: 3 },
 	},
-	"files-sweep": {
-		cron: "0 4 * * *",
-		run: () => sweepFiles(),
-		productionOnly: true,
-	},
 	"ingest-enforce-retention": {
-		cron: "*/15 * * * *",
+		cron: "*/5 * * * *",
 		run: () => enforceIngestRetention(),
 	},
 	"ingest-maintain-partitions": {
-		cron: "0 2 * * *",
+		cron: "0 3 * * *",
 		run: () => maintainIngestPartitions(),
 	},
 	"integrations-suspend": {
