@@ -15784,11 +15784,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "Ghim"
 
+msgid "Pin {count}"
+msgstr "Ghim {count}"
+
 msgid "Pin {name}"
 msgstr "Ghim {name}"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Ghim phản hồi lên trang và để agent thực hiện thay đổi."
+
+msgid "Pin selected workspaces"
+msgstr "Ghim các workspace đã chọn"
 
 msgid "Pink"
 msgstr "Hồng"

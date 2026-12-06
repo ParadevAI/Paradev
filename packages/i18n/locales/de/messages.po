@@ -15784,11 +15784,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "Anheften"
 
+msgid "Pin {count}"
+msgstr "{count} anheften"
+
 msgid "Pin {name}"
 msgstr "{name} anheften"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Feedback an eine Seite heften und den Agenten die Änderung machen lassen."
+
+msgid "Pin selected workspaces"
+msgstr "Ausgewählte Arbeitsbereiche anheften"
 
 msgid "Pink"
 msgstr "Pink"

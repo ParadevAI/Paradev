@@ -76,6 +76,7 @@ export function DashboardSidebarExpandedProjectContent({
 		collapsedSectionIds,
 		workspacesById,
 		sectionsById,
+		dragFollowerIds,
 	} = useDashboardSidebarDnd();
 	const flatItems = useMemo(
 		() =>
@@ -181,7 +182,9 @@ export function DashboardSidebarExpandedProjectContent({
 									canBulkSelect ? handleSelectionClick : undefined
 								}
 								collapsed={isInCollapsedSection}
-								isDragPlaceholder={inDraggedSection}
+								isDragPlaceholder={
+									inDraggedSection || dragFollowerIds.has(parsed.realId)
+								}
 								disabled={isInCollapsedSection}
 							/>
 						);

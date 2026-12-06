@@ -15784,11 +15784,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "Закрепить"
 
+msgid "Pin {count}"
+msgstr "Закрепить {count}"
+
 msgid "Pin {name}"
 msgstr "Закрепить {name}"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Оставьте отзыв на странице, и агент внесёт изменение."
+
+msgid "Pin selected workspaces"
+msgstr "Закрепить выбранные рабочие области"
 
 msgid "Pink"
 msgstr "Розовый"

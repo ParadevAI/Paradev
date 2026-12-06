@@ -15784,11 +15784,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "固定"
 
+msgid "Pin {count}"
+msgstr "固定 {count} 個"
+
 msgid "Pin {name}"
 msgstr "固定 {name}"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "在頁面上留下回饋，讓代理程式完成修改。"
+
+msgid "Pin selected workspaces"
+msgstr "固定選中的工作區"
 
 msgid "Pink"
 msgstr "粉色"
