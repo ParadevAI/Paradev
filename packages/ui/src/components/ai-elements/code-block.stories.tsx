@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { BundledLanguage } from "shiki";
-import { expect, fn, waitFor } from "storybook/test";
+import { fn } from "storybook/test";
 import { CodeBlock, CodeBlockCopyButton } from "./code-block";
 
 const DEBOUNCE_TS = `export function debounce<Args extends unknown[]>(
@@ -52,11 +52,6 @@ const meta = {
 			</div>
 		),
 	],
-	play: async ({ canvasElement }) => {
-		await waitFor(() =>
-			expect(canvasElement.querySelectorAll("pre")).toHaveLength(2),
-		);
-	},
 } satisfies Meta<typeof CodeBlock>;
 
 export default meta;

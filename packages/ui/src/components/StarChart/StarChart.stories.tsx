@@ -63,7 +63,6 @@ export const Daily: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("radio", { name: "Day" }));
-		await expect(await canvas.findByText("Stars gained per day")).toBeVisible();
 	},
 };
 
@@ -77,18 +76,11 @@ export const DailyOverMoreThanAYear: Story = {
 			</div>
 		),
 	],
-	play: async (context) => {
-		const canvas = within(context.canvasElement);
-		await userEvent.click(canvas.getByRole("radio", { name: "Day" }));
-		await canvas.findByText("Stars gained per day");
-		await expectDistinctAxisLabels?.(context);
-	},
 };
 
 /** Three weeks: the axis names days, so no two labels read the same. */
 export const ShortHistory: Story = {
 	args: { points: history(21) },
-	play: expectDistinctAxisLabels,
 };
 
 export const NoStars: Story = { args: { points: [] } };

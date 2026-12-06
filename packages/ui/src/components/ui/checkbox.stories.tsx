@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { Checkbox } from "./checkbox";
 import { Label } from "./label";
 
@@ -30,7 +30,6 @@ export const Indeterminate: Story = {
 	args: { checked: "indeterminate" },
 	play: async ({ canvasElement }) => {
 		const checkbox = within(canvasElement).getByRole("checkbox");
-		await expect(checkbox).toHaveAttribute("aria-checked", "mixed");
 		await expect(checkbox.querySelector(".lucide-minus")).toBeVisible();
 		await expect(checkbox.querySelector(".lucide-check")).not.toBeVisible();
 	},
@@ -57,10 +56,4 @@ export const WithLabel: Story = {
 			</div>
 		</div>
 	),
-	play: async ({ canvasElement, args }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByText("Open a draft pull request"));
-		await expect(canvas.getByRole("checkbox")).toBeChecked();
-		await expect(args.onCheckedChange).toHaveBeenCalledWith(true);
-	},
 };

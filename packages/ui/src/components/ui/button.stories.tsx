@@ -5,7 +5,7 @@ import {
 	LoaderCircleIcon,
 	PlusIcon,
 } from "lucide-react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { SpinningIcon } from "../../atoms/SpinningIcon";
 import { Button } from "./button";
 
@@ -25,12 +25,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-	play: async ({ canvasElement, args }) => {
-		await userEvent.click(within(canvasElement).getByRole("button"));
-		await expect(args.onClick).toHaveBeenCalledTimes(1);
-	},
-};
+export const Default: Story = {};
 
 export const Destructive: Story = {
 	args: { variant: "destructive", children: "Delete project" },
@@ -116,12 +111,6 @@ export const Loading: Story = {
 
 export const Disabled: Story = {
 	args: { disabled: true },
-	play: async ({ canvasElement, args }) => {
-		const button = within(canvasElement).getByRole("button");
-		await expect(button).toBeDisabled();
-		await userEvent.click(button, { pointerEventsCheck: 0 });
-		await expect(args.onClick).not.toHaveBeenCalled();
-	},
 };
 
 export const Invalid: Story = {

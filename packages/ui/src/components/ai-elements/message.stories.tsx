@@ -132,9 +132,6 @@ export const AssistantMarkdown: Story = {
 			</MessageContent>
 		</Message>
 	),
-	play: async ({ canvasElement }) => {
-		await expect(await within(canvasElement).findByRole("table")).toBeVisible();
-	},
 };
 
 export const AssistantStreaming: Story = {

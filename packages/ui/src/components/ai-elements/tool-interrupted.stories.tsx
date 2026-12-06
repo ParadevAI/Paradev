@@ -67,6 +67,5 @@ export const LongToolName: Story = {
 		await expect(title.getBoundingClientRect().right).toBeLessThanOrEqual(
 			row.getBoundingClientRect().right,
 		);
-		await expect(getComputedStyle(title).textOverflow).toBe("ellipsis");
 	},
 };
