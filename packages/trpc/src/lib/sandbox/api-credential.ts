@@ -61,6 +61,7 @@ export const SANDBOX_ALLOWED_PROCEDURES: ReadonlySet<string> = new Set([
 	"cloudWorkspace.setDescription",
 	"cloudWorkspace.setMachineSize",
 	"cloudWorkspace.setTags",
+	"cloudWorkspace.tickets",
 	"cloudWorkspace.sleep",
 	"cloudWorkspace.unarchive",
 	"cloudWorkspace.unlinkTask",

@@ -469,6 +469,8 @@ describe("a drive-layout wake", () => {
 	let moveWhere = { sql: "", params: [] as unknown[] };
 	let writeWhere = { sql: "", params: [] as unknown[] };
 	let movedTo: unknown;
+	let winner: { providerSandboxId: string; status: string } | undefined;
+	stub(db.query.cloudWorkspaces, { findFirst: async () => winner });
 	stub(sandbox, {
 		buildSandboxClaim: async () => ({
 			claim: { vcpus: 4, workspaceDrive: "drive-ws" },
@@ -585,6 +587,24 @@ describe("a drive-layout wake", () => {
 		);
 		expect(calls).toEqual(["settle", "authorize", "move"]);
 		expect(moveWhere.params).toEqual([ROW.id, "ws-box", "awake", "asleep"]);
+	});
+
+	test("a wake that lost the move to another wake boots the winner's box and keeps its name", async () => {
+		box = "stopped";
+		moveWins = false;
+		winner = { providerSandboxId: "ws-box-2", status: "awake" };
+		const woken = await wakeCloudWorkspace(ROW);
+		winner = undefined;
+		expect(woken.hostTarget).toBe("https://new.test");
+		expect(calls).toEqual([
+			"settle",
+			"authorize",
+			"move",
+			"create a new box",
+			"delete ws-box",
+			"write sandboxUrl,bootAgentCredentialDigest",
+		]);
+		expect(writeWhere.params).toEqual([ROW.id, "ws-box-2"]);
 	});
 
 	test("a box that is gone is made again by the row's own name once the row still names it", async () => {

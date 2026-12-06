@@ -162,11 +162,11 @@ async function wake(
 		await authorize(boxFor(claim.vcpus));
 		providerSandboxId = await nameBox(row, name);
 		const box = await provisionOnDrive({
-			name,
+			name: providerSandboxId,
 			environment,
 			claim: { ...claim, workspaceDrive },
 		});
-		if (name !== row.providerSandboxId) {
+		if (providerSandboxId !== row.providerSandboxId) {
 			await deleteSandbox(row.providerSandboxId).catch((error) =>
 				Sentry.captureException(error, { tags: controlTags(scope) }),
 			);
@@ -270,8 +270,19 @@ async function nameBox(row: CloudWorkspaceRow, name: string): Promise<string> {
 			),
 		)
 		.returning({ id: cloudWorkspaces.id });
-	if (!moved) throw new CloudWorkspaceNotStartedError();
-	return name;
+	if (moved) return name;
+	const winner = await db.query.cloudWorkspaces.findFirst({
+		where: eq(cloudWorkspaces.id, row.id),
+		columns: { providerSandboxId: true, status: true },
+	});
+	if (
+		!winner ||
+		winner.providerSandboxId === row.providerSandboxId ||
+		!(winner.status === "awake" || winner.status === "asleep")
+	) {
+		throw new CloudWorkspaceNotStartedError();
+	}
+	return winner.providerSandboxId;
 }
 
 /** Ends every process on the box and boots it again from a fresh claim. */
