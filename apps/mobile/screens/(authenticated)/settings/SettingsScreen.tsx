@@ -405,7 +405,7 @@ export function SettingsScreen() {
 							message:
 								"Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends.",
 						})}
-						subtitleLines={3}
+						subtitleLines={6}
 						trailing={<ListRowValue value={sendModeLabels[sendMode]} />}
 						onPress={chooseSendMode}
 						isLast
