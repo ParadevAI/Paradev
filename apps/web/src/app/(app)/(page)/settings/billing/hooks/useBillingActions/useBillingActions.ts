@@ -5,7 +5,7 @@ import { authClient } from "@superset/auth/client";
 import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
 import type { PlanTier } from "@superset/shared/billing";
 import { toast } from "@superset/ui/sonner";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import posthog from "posthog-js";
 import { useState } from "react";
 import { env } from "@/env";
@@ -44,17 +44,20 @@ interface UseBillingActionsOptions {
 		  }
 		| undefined;
 	plan: PlanTier;
-	invalidatePlan: () => Promise<unknown>;
 }
 
 export function useBillingActions({
 	activeOrganizationId,
 	activePlan,
 	plan,
-	invalidatePlan,
 }: UseBillingActionsOptions) {
 	const { t } = useLingui();
 	const trpc = useTRPC();
+	const queryClient = useQueryClient();
+	const invalidatePlan = () =>
+		queryClient.invalidateQueries({
+			queryKey: trpc.billing.activePlan.queryKey(),
+		});
 	const portal = useMutation(trpc.billing.portal.mutationOptions());
 	const [isUpgrading, setIsUpgrading] = useState(false);
 	const [isCanceling, setIsCanceling] = useState(false);

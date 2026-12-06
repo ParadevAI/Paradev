@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { PlanFamily } from "@superset/shared/billing";
 import { expect, fn, userEvent, within } from "storybook/test";
+import { Button } from "../ui/button";
 import { PlanComparison } from "./PlanComparison";
 
 function family(
@@ -92,6 +93,24 @@ export const OnProMonthly: Story = {
 	args: { currentPlan: "pro", currentColumn: "pro", subscribedYearly: false },
 };
 
+export const CurrentPlanAction: Story = {
+	args: {
+		...OnProMonthly.args,
+		currentPlanAction: (
+			<Button variant="ghost" size="sm" className="w-full">
+				Cancel plan
+			</Button>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: "Cancel plan" }),
+		).toBeVisible();
+		await expect(canvas.queryByText("Current plan")).not.toBeInTheDocument();
+	},
+};
+
 export const ChangeToAnnual: Story = {
 	args: {
 		currentPlan: "pro",
@@ -111,6 +130,22 @@ export const CancelScheduled: Story = {
 		currentColumn: "pro",
 		subscribedYearly: false,
 		cancelAt: new Date(2026, 11, 31),
+	},
+};
+
+export const MemberSetToCancel: Story = {
+	args: {
+		...CancelScheduled.args,
+		canChangePlan: false,
+		currentPlanAction: false,
+	},
+	parameters: { surface: "desktop" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Current plan")).toBeVisible();
+		await expect(
+			canvas.queryByRole("button", { name: /Restore|Cancel plan/ }),
+		).not.toBeInTheDocument();
 	},
 };
 

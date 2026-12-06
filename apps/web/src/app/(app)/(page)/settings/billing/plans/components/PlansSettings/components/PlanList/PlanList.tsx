@@ -18,6 +18,7 @@ import { Switch } from "@superset/ui/switch";
 import { cn } from "@superset/ui/utils";
 import { ArrowUpRight } from "lucide-react";
 import posthog from "posthog-js";
+import type { ReactNode } from "react";
 import { env } from "@/env";
 
 const MEMBERS_UP_TO = msg({
@@ -38,6 +39,7 @@ interface PlanListProps {
 	loadFailed: boolean;
 	onRetry: () => void;
 	onSelect: (family: PlanFamily) => void;
+	currentPlanAction?: ReactNode;
 }
 
 export function PlanList({
@@ -53,6 +55,7 @@ export function PlanList({
 	loadFailed,
 	onRetry,
 	onSelect,
+	currentPlanAction,
 }: PlanListProps) {
 	const { t, i18n } = useLingui();
 	const { formatCurrency, formatNumber } = useFormat();
@@ -165,34 +168,40 @@ export function PlanList({
 									)
 								)}
 							</div>
-							{canChangePlan === true && (
-								<Button
-									size="sm"
-									className="min-w-32 shrink-0"
-									variant={
-										isCurrent
-											? "secondary"
-											: onFreePlan || changesInterval
-												? "default"
-												: "outline"
-									}
-									disabled={isCurrent || isBusy}
-									onClick={() => onSelect(family)}
-								>
-									{isCurrent ? (
-										<Trans>Current plan</Trans>
-									) : changesInterval ? (
-										isYearly ? (
-											<Trans>Change to Annual</Trans>
+							{isCurrent && currentPlanAction ? (
+								<div className="min-w-32 shrink-0 [&>*]:w-full">
+									{currentPlanAction}
+								</div>
+							) : (
+								canChangePlan === true && (
+									<Button
+										size="sm"
+										className="min-w-32 shrink-0"
+										variant={
+											isCurrent
+												? "secondary"
+												: onFreePlan || changesInterval
+													? "default"
+													: "outline"
+										}
+										disabled={isCurrent || isBusy}
+										onClick={() => onSelect(family)}
+									>
+										{isCurrent ? (
+											<Trans>Current plan</Trans>
+										) : changesInterval ? (
+											isYearly ? (
+												<Trans>Change to Annual</Trans>
+											) : (
+												<Trans>Change to Monthly</Trans>
+											)
+										) : onFreePlan ? (
+											<Trans>Upgrade</Trans>
 										) : (
-											<Trans>Change to Monthly</Trans>
-										)
-									) : onFreePlan ? (
-										<Trans>Upgrade</Trans>
-									) : (
-										<Trans>Switch plan</Trans>
-									)}
-								</Button>
+											<Trans>Switch plan</Trans>
+										)}
+									</Button>
+								)
 							)}
 						</div>
 					);

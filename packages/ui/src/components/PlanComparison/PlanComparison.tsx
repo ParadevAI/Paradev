@@ -18,7 +18,7 @@ import {
 	familyComparisonValues,
 	type PlanColumn,
 } from "@superset/shared/plan-comparison";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { HiCheck, HiMinus } from "react-icons/hi2";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
@@ -106,6 +106,7 @@ interface PlanComparisonProps {
 	isUpgrading: boolean;
 	highlightedFamily?: string | null;
 	onAction: (action: PlanCardAction, family: PlanFamily | undefined) => void;
+	currentPlanAction?: ReactNode;
 }
 
 export function PlanComparison({
@@ -123,6 +124,7 @@ export function PlanComparison({
 	isUpgrading,
 	highlightedFamily,
 	onAction,
+	currentPlanAction,
 }: PlanComparisonProps) {
 	const { t, i18n } = useLingui();
 	const { formatCurrency, formatDate } = useFormat();
@@ -375,6 +377,16 @@ export function PlanComparison({
 										);
 									}
 
+									if (plan.id === currentColumn && currentPlanAction) {
+										return (
+											<div
+												key={plan.id}
+												className="flex min-w-0 justify-center px-3 py-3"
+											>
+												{currentPlanAction}
+											</div>
+										);
+									}
 									const cell = cellFor(plan);
 									return (
 										<div key={plan.id} className="flex min-w-0 px-3 py-3">
