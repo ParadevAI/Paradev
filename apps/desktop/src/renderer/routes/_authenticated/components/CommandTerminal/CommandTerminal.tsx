@@ -7,6 +7,8 @@ import {
 	attachToContainer,
 	createRuntime,
 	disposeRuntime,
+	type TerminalRuntime,
+	updateRuntimeAppearance,
 } from "renderer/lib/terminal/terminal-runtime";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { createCommandSession } from "./utils/createCommandSession";
@@ -36,6 +38,10 @@ export function CommandTerminal({
 	});
 	latest.current = { appearance, command, onExit, onOutput, onWriterReady };
 	const containerRef = useRef<HTMLDivElement>(null);
+	const liveRef = useRef<{
+		runtime: TerminalRuntime;
+		resize: () => void;
+	} | null>(null);
 
 	useEffect(() => {
 		const container = containerRef.current;
@@ -86,14 +92,29 @@ export function CommandTerminal({
 			}),
 		);
 		latest.current.onWriterReady?.(session.write);
+		liveRef.current = {
+			runtime,
+			resize: () =>
+				session.resize({
+					cols: runtime.terminal.cols,
+					rows: runtime.terminal.rows,
+				}),
+		};
 
 		return () => {
+			liveRef.current = null;
 			input.dispose();
 			disposeLinks();
 			session.dispose();
 			disposeRuntime(runtime);
 		};
 	}, []);
+
+	useEffect(() => {
+		const live = liveRef.current;
+		if (!live) return;
+		updateRuntimeAppearance(live.runtime, appearance, live.resize);
+	}, [appearance]);
 
 	return (
 		<div className="relative h-full w-full overflow-hidden">

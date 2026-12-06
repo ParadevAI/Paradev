@@ -14,6 +14,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { LuCheck, LuTriangleAlert } from "react-icons/lu";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
+import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
 import {
@@ -34,6 +35,7 @@ export function SetUpOverSshDialog({
 	onOpenChange,
 }: SetUpOverSshDialogProps) {
 	const { t } = useLingui();
+	const terminalAppearance = useTerminalAppearance();
 	const navigate = useNavigate();
 	const organizationId = useActiveOrganizationId();
 	const cloudUtils = cloudTrpc.useUtils();
@@ -200,9 +202,10 @@ export function SetUpOverSshDialog({
 					<div
 						ref={terminalBoxRef}
 						className={cn(
-							"h-[340px] w-full overflow-hidden rounded-lg border bg-[#151110] p-3",
+							"h-[340px] w-full overflow-hidden rounded-lg border p-3",
 							phase === "failed" && "opacity-80",
 						)}
+						style={{ backgroundColor: terminalAppearance.background }}
 					>
 						<CommandTerminal
 							key={run.attempt}
