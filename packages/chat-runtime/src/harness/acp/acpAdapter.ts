@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { realpath } from "node:fs/promises";
+import { isAbsolute, join, relative } from "node:path";
 import {
 	type ChatSelections,
 	type SelectionCategory,
@@ -22,7 +24,11 @@ import type {
 	UsageLimit,
 	UserContent,
 } from "@superset/chat/protocol";
-import { AGENT_DEFAULT_MODE, isHiddenText } from "@superset/chat/protocol";
+import {
+	AGENT_DEFAULT_MODE,
+	isHiddenText,
+	isKnownItem,
+} from "@superset/chat/protocol";
 import { z } from "zod";
 import { BackgroundTasks } from "../backgroundTasks";
 import { EventQueue } from "../eventQueue";
@@ -270,6 +276,11 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	replanFromModeId?: string;
 	clientApprovalModes?: boolean;
 	forkAtMessage?: boolean;
+	/**
+	 * Opens and lists sessions at the workspace's real path, and maps the file
+	 * paths the agent reports back under the path the session was started with.
+	 */
+	realCwd?: boolean;
 	protocolVersion?: number;
 	shellPollMs?: number;
 	startupTimeoutMs?: number;
@@ -482,6 +493,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private lastModel: string | null = null;
 	private loadingSessionId: string | null = null;
 	private cwd = process.cwd();
+	private agentCwd = this.cwd;
 	private currentTurn: Turn | null = null;
 	private historyTurnId: string | null = null;
 	private v2Turn: V2Turn | null = null;
@@ -609,6 +621,7 @@ export class AcpAdapter implements HarnessAdapter {
 
 	start(startOptions: HarnessStartOptions): AsyncIterable<AdapterEvent> {
 		this.cwd = startOptions.cwd;
+		this.agentCwd = startOptions.cwd;
 		void this.bootstrap(startOptions);
 		return this.queue.iterable();
 	}
@@ -1046,7 +1059,7 @@ export class AcpAdapter implements HarnessAdapter {
 			"session/fork",
 			{
 				sessionId: this.sessionId,
-				cwd: this.cwd,
+				cwd: this.agentCwd,
 				mcpServers: [],
 				...(cut ? { _meta: airForkPointMeta(cut.upToMessageId) } : {}),
 			},
@@ -1095,10 +1108,13 @@ export class AcpAdapter implements HarnessAdapter {
 		if (!this.supportsSessionList()) {
 			return { supported: false, sessions: [] };
 		}
+		const cwd = this.options.realCwd
+			? await realpath(input.cwd).catch(() => input.cwd)
+			: input.cwd;
 		const response = await this.client.request(
 			"session/list",
 			{
-				cwd: input.cwd,
+				cwd,
 				...(input.cursor ? { cursor: input.cursor } : {}),
 			},
 			this.requestTimeoutMs(),
@@ -1203,6 +1219,11 @@ export class AcpAdapter implements HarnessAdapter {
 		this.emitSession({ status: "starting" });
 		try {
 			await this.ensureConnected(startOptions.cwd);
+			if (this.options.realCwd) {
+				this.agentCwd = await realpath(startOptions.cwd).catch(
+					() => startOptions.cwd,
+				);
+			}
 			if (this.disposed || !this.client) return;
 			const client = this.client;
 			const startupTimeoutMs =
@@ -1221,7 +1242,7 @@ export class AcpAdapter implements HarnessAdapter {
 						resumeMethod,
 						{
 							sessionId: startOptions.resume.harnessSessionId,
-							cwd: startOptions.cwd,
+							cwd: this.agentCwd,
 							mcpServers: [],
 							...(this.negotiatedVersion >= 2
 								? { replayFrom: { type: "start" } }
@@ -1246,7 +1267,7 @@ export class AcpAdapter implements HarnessAdapter {
 					console.warn(`[acp] ${resumeMethod} failed`, loadError);
 					response = await client.request(
 						"session/new",
-						{ cwd: startOptions.cwd, mcpServers: [] },
+						{ cwd: this.agentCwd, mcpServers: [] },
 						startupTimeoutMs,
 					);
 				} finally {
@@ -1261,7 +1282,7 @@ export class AcpAdapter implements HarnessAdapter {
 			} else {
 				response = await client.request(
 					"session/new",
-					{ cwd: startOptions.cwd, mcpServers: [] },
+					{ cwd: this.agentCwd, mcpServers: [] },
 					startupTimeoutMs,
 				);
 			}
@@ -3122,7 +3143,35 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	private emitItem(item: Item, turnId: string): void {
-		this.emit({ kind: "item", item, turnId });
+		this.emit({ kind: "item", item: this.underSessionCwd(item), turnId });
+	}
+
+	private underSessionCwd(item: Item): Item {
+		if (this.agentCwd === this.cwd) return item;
+		if (!isKnownItem(item) || item.kind !== "tool_call") return item;
+		const rehome = (path: string): string => {
+			if (!isAbsolute(path)) return path;
+			const inside = relative(this.agentCwd, path);
+			return inside.startsWith("..") ? path : join(this.cwd, inside);
+		};
+		const ranIn = commandInputSchema.safeParse(item.rawInput);
+		return {
+			...item,
+			content: item.content.map((entry) =>
+				entry.type === "diff" ? { ...entry, path: rehome(entry.path) } : entry,
+			),
+			...(item.locations
+				? {
+						locations: item.locations.map((location) => ({
+							...location,
+							path: rehome(location.path),
+						})),
+					}
+				: {}),
+			...(ranIn.success
+				? { rawInput: { ...ranIn.data, cwd: rehome(ranIn.data.cwd) } }
+				: {}),
+		};
 	}
 
 	private emitTextDelta(
@@ -3219,6 +3268,8 @@ function optionKindFromLabel(
 	if (/always|session/i.test(label)) return "allow_always";
 	return "allow_once";
 }
+
+const commandInputSchema = z.looseObject({ cwd: z.string() });
 
 const piShellDetailsSchema = z.looseObject({
 	shellId: z.string().min(1),

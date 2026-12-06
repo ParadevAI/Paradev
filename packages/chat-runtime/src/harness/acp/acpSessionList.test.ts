@@ -1,4 +1,8 @@
-import { describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it } from "bun:test";
+import {
+	removeWorkspacesBehindSymlink,
+	workspaceBehindSymlink,
+} from "../../testing/testUtils";
 import { AcpAdapter } from "./acpAdapter";
 import type { AcpTransport, AcpTransportHandlers } from "./rpcClient";
 
@@ -69,16 +73,22 @@ class ListingAgent {
 	}
 }
 
-function adapterFor(agent: ListingAgent): AcpAdapter {
+function adapterFor(
+	agent: ListingAgent,
+	{ realCwd = false }: { realCwd?: boolean } = {},
+): AcpAdapter {
 	return new AcpAdapter({
 		command: "fake",
 		createTransport: (options, handlers) => agent.transport(options, handlers),
 		startupTimeoutMs: 50,
 		requestTimeoutMs: 50,
+		realCwd,
 	});
 }
 
 describe("ACP native session list", () => {
+	afterEach(removeWorkspacesBehindSymlink);
+
 	it("does not list or open a session when the agent does not advertise listing", async () => {
 		for (const [protocolVersion, capabilities] of [
 			[1, { sessionCapabilities: { fork: {} } }],
@@ -166,6 +176,18 @@ describe("ACP native session list", () => {
 		]);
 		await adapter.dispose();
 		expect(agent.closed).toBe(1);
+	});
+
+	it("lists at the real path when the agent opens sessions there", async () => {
+		const { link, real } = workspaceBehindSymlink();
+		const agent = new ListingAgent();
+		const adapter = adapterFor(agent, { realCwd: true });
+
+		await adapter.discoverSessions({ cwd: link });
+
+		const listed = agent.sent.find((frame) => frame.method === "session/list");
+		expect(listed?.params).toEqual({ cwd: real });
+		await adapter.dispose();
 	});
 
 	it("lists on v2 when capabilities.session is present", async () => {
