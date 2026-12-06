@@ -19,6 +19,7 @@ import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTermina
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";
 import { useAgentConfigs } from "renderer/hooks/useAgentConfigs";
 import { useAgentModelCatalog } from "renderer/hooks/useAgentModelCatalog";
+import { useHostChatPresets } from "renderer/hooks/useHostChatSupport";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import { StoredChatTranscript } from "../../../../../../components/StoredChatTranscript";
@@ -394,11 +395,16 @@ export function AcpChatPane({
 		return started;
 	}, [harness, sessionId, start, wiring.transport]);
 
+	const configuredChatPresetIds = useMemo(
+		() =>
+			[
+				...new Set((agentConfigs ?? []).map((config) => config.presetId)),
+			].filter((presetId) => acpHarnessForPreset(presetId)),
+		[agentConfigs],
+	);
+	const presetIds = useHostChatPresets(configuredChatPresetIds);
 	const agentSwitch = useMemo(() => {
 		if (!agent || !onSwitchAgent) return undefined;
-		const presetIds = [
-			...new Set((agentConfigs ?? []).map((config) => config.presetId)),
-		].filter((presetId) => acpHarnessForPreset(presetId));
 		if (!presetIds.includes(agent.id)) return undefined;
 		return {
 			currentPresetId: agent.id,
@@ -484,6 +490,7 @@ export function AcpChatPane({
 			},
 		};
 	}, [
+		presetIds,
 		agent,
 		agentConfigs,
 		modelCatalogs,
