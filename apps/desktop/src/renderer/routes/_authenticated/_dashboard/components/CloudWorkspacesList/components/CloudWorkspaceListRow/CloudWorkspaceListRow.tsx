@@ -92,7 +92,7 @@ export function CloudWorkspaceListRow({
 					</button>
 					<span
 						className={cn(
-							"flex shrink-0 items-center gap-2 overflow-hidden",
+							"flex h-5 shrink-0 flex-wrap items-center gap-2 overflow-hidden",
 							showCreator
 								? "max-w-[calc(100%-6.75rem)]"
 								: "max-w-[calc(100%-4.5rem)]",

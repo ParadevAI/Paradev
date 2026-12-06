@@ -180,6 +180,12 @@ const narrowPlay: Story["play"] = async ({ canvasElement }) => {
 	await expect(group?.getBoundingClientRect().right).toBeLessThanOrEqual(
 		cell?.getBoundingClientRect().right ?? 0,
 	);
+	await expect(chip.getBoundingClientRect().right).toBeLessThanOrEqual(
+		group?.getBoundingClientRect().right ?? 0,
+	);
+	const label = within(chip).getByText(/cloud-workspace-sandbox/);
+	await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+	await expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
 };
 
 export const NarrowWithLongRepo: Story = {

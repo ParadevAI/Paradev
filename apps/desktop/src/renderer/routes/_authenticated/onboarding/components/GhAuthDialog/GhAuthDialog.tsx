@@ -14,6 +14,7 @@ import {
 	LuCopy,
 	LuTriangleAlert,
 } from "react-icons/lu";
+import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
 import stripAnsi from "strip-ansi";
@@ -52,6 +53,7 @@ export function GhAuthDialog({
 	const ptyWriteRef = useRef<((data: string) => void) | null>(null);
 	const onExitRef = useRef(onExit);
 	onExitRef.current = onExit;
+	const terminalAppearance = useTerminalAppearance();
 
 	useEffect(() => {
 		if (!open) return;
@@ -155,9 +157,15 @@ export function GhAuthDialog({
 					</DialogTitle>
 				</DialogHeader>
 				{phase === "success" ? (
-					<div className="flex h-[296px] w-full flex-col items-center justify-center gap-2.5 rounded-lg border bg-[#151110]">
+					<div
+						className="flex h-[296px] w-full flex-col items-center justify-center gap-2.5 rounded-lg border"
+						style={{
+							backgroundColor: terminalAppearance.background,
+							color: terminalAppearance.theme.foreground,
+						}}
+					>
 						<LuCheck className="size-5 text-emerald-500" strokeWidth={2} />
-						<p className="text-sm font-medium text-foreground">
+						<p className="text-sm font-medium">
 							{isInstall
 								? "GitHub CLI installed and signed in"
 								: "Signed in to GitHub"}
@@ -241,9 +249,10 @@ export function GhAuthDialog({
 						<div
 							ref={terminalBoxRef}
 							className={cn(
-								"h-[240px] w-full overflow-hidden rounded-lg border bg-[#151110] p-3 transition-opacity duration-300",
+								"h-[240px] w-full overflow-hidden rounded-lg border p-3 transition-opacity duration-300",
 								phase === "failed" && "opacity-60",
 							)}
+							style={{ backgroundColor: terminalAppearance.background }}
 						>
 							{open && (
 								<CommandTerminal

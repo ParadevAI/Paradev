@@ -234,6 +234,17 @@ export const NewVersionAvailable: Story = {
 	),
 	play: async ({ canvasElement }) => {
 		await pin(canvasElement, "5 comments");
+		const canvas = within(canvasElement);
+		const banner = canvas.getByRole("status").getBoundingClientRect();
+		for (const each of canvas.getAllByRole("button", { name: /comments?$/ })) {
+			const pinBox = each.getBoundingClientRect();
+			const overlaps =
+				pinBox.left < banner.right &&
+				banner.left < pinBox.right &&
+				pinBox.top < banner.bottom &&
+				banner.top < pinBox.bottom;
+			await expect(overlaps).toBe(false);
+		}
 	},
 };
 

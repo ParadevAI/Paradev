@@ -37,12 +37,12 @@ export function CloudWorkspaceReposBadge({
 								undefined
 							}
 							alt=""
-							className="size-3 rounded-[3px]"
+							className="size-3 shrink-0 rounded-[3px]"
 						/>
 					)}
-					{name ?? first}
+					<span className="min-w-0 truncate">{name ?? first}</span>
 					{repos.length > 1 && (
-						<span className="text-muted-foreground/70">
+						<span className="shrink-0 text-muted-foreground/70">
 							+{repos.length - 1}
 						</span>
 					)}

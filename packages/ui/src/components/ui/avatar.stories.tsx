@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
 
 const PHOTO = `data:image/svg+xml,${encodeURIComponent(
@@ -78,9 +79,11 @@ export const SquareOrganization: Story = {
 	},
 };
 
+const RING_WIDTH = 2;
+
 export const Stack: Story = {
 	render: () => (
-		<div className="flex -space-x-2">
+		<div className="flex -space-x-1">
 			<Avatar className="ring-background ring-2">
 				<AvatarImage src={PHOTO} alt="Dana Whitfield" />
 				<AvatarFallback>DW</AvatarFallback>
@@ -92,4 +95,19 @@ export const Stack: Story = {
 			))}
 		</div>
 	),
+	play: async ({ canvasElement }) => {
+		const avatars = [
+			...canvasElement.querySelectorAll<HTMLElement>("[data-slot=avatar]"),
+		];
+		for (const [index, avatar] of avatars.slice(0, -1).entries()) {
+			const fallback = avatar.querySelector("[data-slot=avatar-fallback]");
+			if (!fallback) continue;
+			const text = document.createRange();
+			text.selectNodeContents(fallback);
+			const next = avatars[index + 1]?.getBoundingClientRect().left ?? 0;
+			await expect(text.getBoundingClientRect().right).toBeLessThanOrEqual(
+				next - RING_WIDTH,
+			);
+		}
+	},
 };

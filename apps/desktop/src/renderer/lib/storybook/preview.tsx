@@ -1,7 +1,7 @@
 import "./electronPreloadStub";
 import type { Preview } from "@storybook/react-vite";
 import { createCollection, localOnlyCollectionOptions } from "@tanstack/db";
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { TRPCLink } from "@trpc/client";
 import type { AnyRouter } from "@trpc/server";
 import { observable } from "@trpc/server/observable";
@@ -60,13 +60,15 @@ function DesktopStoryProviders({ children }: { children: React.ReactNode }) {
 	);
 	const [collections] = useState(createStoryCollections);
 	return (
-		<electronTrpc.Provider client={electronClient} queryClient={queryClient}>
-			<cloudTrpc.Provider client={cloudClient} queryClient={queryClient}>
-				<CollectionsContext.Provider value={collections}>
-					{children}
-				</CollectionsContext.Provider>
-			</cloudTrpc.Provider>
-		</electronTrpc.Provider>
+		<QueryClientProvider client={queryClient}>
+			<electronTrpc.Provider client={electronClient} queryClient={queryClient}>
+				<cloudTrpc.Provider client={cloudClient} queryClient={queryClient}>
+					<CollectionsContext.Provider value={collections}>
+						{children}
+					</CollectionsContext.Provider>
+				</cloudTrpc.Provider>
+			</electronTrpc.Provider>
+		</QueryClientProvider>
 	);
 }
 
