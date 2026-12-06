@@ -496,7 +496,6 @@ msgstr "{0} ending in {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} files already exist in {where}. Do you want to replace them?"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-hours"
@@ -19055,6 +19054,10 @@ msgstr "Shape"
 msgid "Share"
 msgstr "Share"
 
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Share"
+
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Share designs and reports. Let your agent handle the feedback."
 
@@ -22149,6 +22152,9 @@ msgstr "Travel & Places"
 
 msgid "Tree view"
 msgstr "Tree view"
+
+msgid "Trend"
+msgstr "Trend"
 
 msgid "Triage issues and failing CI"
 msgstr "Triage issues and failing CI"

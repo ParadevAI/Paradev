@@ -3,11 +3,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { Area, AreaChart } from "recharts";
-import { cn } from "../../../../lib/utils";
 import { type ChartConfig, ChartContainer } from "../../../ui/chart";
 import { Progress } from "../../../ui/progress";
-import { Table, TableBody, TableCell, TableRow } from "../../../ui/table";
-import { CHART_BAR } from "../../constants";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "../../../ui/table";
 import { useUsageFormat } from "../../hooks/useUsageFormat";
 import type { CloudQuery, CloudUsageLink } from "../../types";
 import type { PricedUsage } from "../../utils/priced";
@@ -25,12 +30,12 @@ interface UsageByPersonProps {
 export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 	const { t } = useLingui();
 	const { formatNumber } = useFormat();
-	const { dollars, formatGbHours } = useUsageFormat();
+	const { dollars } = useUsageFormat();
 	const items = byPerson.data?.items ?? [];
 	const total = byPerson.data?.total.usageUsd ?? 0;
 	const days = byPerson.data ? utcDays(byPerson.data.range) : [];
 	const config = {
-		value: { label: t({ message: "Usage" }), color: CHART_BAR.color },
+		value: { label: t({ message: "Usage" }) },
 	} satisfies ChartConfig;
 
 	return (
@@ -42,6 +47,22 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 				/>
 			) : (
 				<Table>
+					<TableHeader>
+						<TableRow className="hover:bg-transparent">
+							<TableHead className="w-1/4">
+								<Trans>Person</Trans>
+							</TableHead>
+							<TableHead className="w-1/4">
+								<Trans>Trend</Trans>
+							</TableHead>
+							<TableHead className="w-1/4 text-right">
+								<Trans context="part of the total usage">Share</Trans>
+							</TableHead>
+							<TableHead className="w-1/4 text-right">
+								<Trans>Usage</Trans>
+							</TableHead>
+						</TableRow>
+					</TableHeader>
 					<TableBody>
 						{items.map((item) => {
 							const share = total > 0 ? item.usageUsd / total : 0;
@@ -50,36 +71,31 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 							const usdOn = new Map(
 								(item.days ?? []).map((day) => [day.day, day.usageUsd]),
 							);
-							const gbHours = (
-								<Trans>{formatGbHours(item.gbHours)} GB-hours</Trans>
-							);
 							return (
 								<TableRow key={item.key ?? ""} className="relative">
-									<TableCell className="whitespace-normal">
+									<TableCell>
 										{person ? (
 											<Link
 												to={{ view: "workspaces", period, user: person.id }}
 												className="block min-w-0 after:absolute after:inset-0"
 											>
-												<Person name={person.name} image={person.image} />
+												<Person
+													name={person.name}
+													image={person.image}
+													className="font-medium"
+												/>
 											</Link>
 										) : (
 											<span className="text-muted-foreground">
 												<Trans>No person recorded</Trans>
 											</span>
 										)}
-										<div className="pl-6 text-xs text-muted-foreground tabular-nums @2xl:hidden">
-											{gbHours}
-										</div>
 									</TableCell>
-									<TableCell className="hidden w-16 @md:table-cell @3xl:w-28">
+									<TableCell>
 										{usdOn.size > 0 && (
 											<ChartContainer
 												config={config}
-												className={cn(
-													"aspect-auto h-6 w-14 @3xl:w-24",
-													CHART_BAR.className,
-												)}
+												className="aspect-auto h-6 w-full min-w-24"
 											>
 												<AreaChart
 													data={days.map((day) => ({
@@ -91,8 +107,9 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 													<Area
 														dataKey="value"
 														type="monotone"
-														stroke="var(--color-value)"
-														fill="var(--color-value)"
+														className="text-chart-1"
+														stroke="currentColor"
+														fill="currentColor"
 														fillOpacity={0.2}
 														strokeWidth={1.5}
 														isAnimationActive={false}
@@ -101,17 +118,14 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 											</ChartContainer>
 										)}
 									</TableCell>
-									<TableCell className="hidden w-28 text-right text-muted-foreground tabular-nums @2xl:table-cell">
-										{gbHours}
-									</TableCell>
-									<TableCell className="w-12 @md:w-24 @3xl:w-40">
+									<TableCell>
 										<span className="flex items-center justify-end gap-2">
 											<Progress
 												value={share * 100}
 												aria-hidden
-												className="hidden h-1.5 bg-foreground/15 @md:block [&>[data-slot=progress-indicator]]:bg-foreground/60"
+												className="h-1.5 min-w-16 bg-muted [&>[data-slot=progress-indicator]]:bg-chart-1"
 											/>
-											<span className="w-9 shrink-0 text-right text-xs tabular-nums">
+											<span className="shrink-0 text-right text-muted-foreground tabular-nums">
 												{formatNumber(share, {
 													style: "percent",
 													maximumFractionDigits: 0,
@@ -119,7 +133,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 											</span>
 										</span>
 									</TableCell>
-									<TableCell className="w-16 text-right tabular-nums @2xl:w-20">
+									<TableCell className="text-right tabular-nums">
 										{dollars(item.usageUsd)}
 									</TableCell>
 								</TableRow>

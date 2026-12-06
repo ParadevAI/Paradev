@@ -496,7 +496,6 @@ msgstr "{0} kết thúc bằng {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} tệp đã tồn tại trong {where}. Bạn có muốn thay thế chúng không?"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-giờ"
@@ -19055,6 +19054,10 @@ msgstr "Hình dạng"
 msgid "Share"
 msgstr "Chia sẻ"
 
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Tỷ lệ"
+
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Chia sẻ thiết kế và báo cáo. Hãy để agent của bạn xử lý phản hồi."
 
@@ -22149,6 +22152,9 @@ msgstr "Du lịch & Địa điểm"
 
 msgid "Tree view"
 msgstr "Xem dạng cây"
+
+msgid "Trend"
+msgstr "Xu hướng"
 
 msgid "Triage issues and failing CI"
 msgstr "Phân loại issue và CI bị lỗi"

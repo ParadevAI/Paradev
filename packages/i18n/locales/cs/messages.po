@@ -496,7 +496,6 @@ msgstr "{0} končící na {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "V {where} už existuje {0} souborů. Chcete je nahradit?"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-hodin"
@@ -19055,6 +19054,10 @@ msgstr "Tvar"
 msgid "Share"
 msgstr "Sdílet"
 
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Podíl"
+
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Sdílejte návrhy a zprávy. Zpětnou vazbu nechte na svém agentovi."
 
@@ -22149,6 +22152,9 @@ msgstr "Cestování a místa"
 
 msgid "Tree view"
 msgstr "Stromové zobrazení"
+
+msgid "Trend"
+msgstr "Trend"
 
 msgid "Triage issues and failing CI"
 msgstr "Třídění issues a padající CI"

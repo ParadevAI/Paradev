@@ -3,7 +3,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { MACHINE_SIZE_NAMES } from "@superset/shared/machine-size-names";
-import { cn } from "../../../../../../lib/utils";
 import { Button } from "../../../../../ui/button";
 import {
 	Table,
@@ -25,13 +24,10 @@ interface BootsTableProps {
 	pages: CloudPages<PricedBoots>;
 }
 
-const MEDIUM = "hidden @xl:table-cell";
-const NARROW = "hidden @md:table-cell";
-
 export function BootsTable({ pages }: BootsTableProps) {
 	const { i18n } = useLingui();
 	const { formatDateTime, formatList, formatNumber } = useFormat();
-	const { dollars, formatGbHours } = useUsageFormat();
+	const { dollars } = useUsageFormat();
 	const boots = pages.data?.pages.flatMap((page) => page.items) ?? [];
 	const unit = (value: number, name: "hour" | "minute" | "second") =>
 		formatNumber(value, { style: "unit", unit: name, unitDisplay: "narrow" });
@@ -58,22 +54,19 @@ export function BootsTable({ pages }: BootsTableProps) {
 			<Table>
 				<TableHeader>
 					<TableRow className="hover:bg-transparent">
-						<TableHead>
+						<TableHead className="w-1/5">
 							<Trans>Started</Trans>
 						</TableHead>
-						<TableHead className={MEDIUM}>
+						<TableHead className="w-1/5 text-right">
 							<Trans>Run time</Trans>
 						</TableHead>
-						<TableHead className={MEDIUM}>
+						<TableHead className="w-1/5">
 							<Trans>Size</Trans>
 						</TableHead>
-						<TableHead>
+						<TableHead className="w-1/5">
 							<Trans>Ended</Trans>
 						</TableHead>
-						<TableHead className={cn("text-right", NARROW)}>
-							<Trans>GB-hours</Trans>
-						</TableHead>
-						<TableHead className="text-right">
+						<TableHead className="w-1/5 text-right">
 							<Trans>Usage</Trans>
 						</TableHead>
 					</TableRow>
@@ -95,21 +88,18 @@ export function BootsTable({ pages }: BootsTableProps) {
 						const length = end === "running" ? "—" : duration(boot.minutes);
 						return (
 							<TableRow key={boot.id}>
-								<TableCell className="py-2.5 whitespace-normal">
+								<TableCell className="tabular-nums">
 									{formatDateTime(boot.startedAt, {
 										month: "short",
 										day: "numeric",
 										hour: "2-digit",
 										minute: "2-digit",
 									})}
-									<div className="text-xs text-muted-foreground @xl:hidden">
-										{length}
-									</div>
 								</TableCell>
-								<TableCell className={cn(MEDIUM, "tabular-nums")}>
+								<TableCell className="text-right tabular-nums">
 									{length}
 								</TableCell>
-								<TableCell className={MEDIUM}>
+								<TableCell>
 									{boot.size && i18n._(MACHINE_SIZE_NAMES[boot.size])}
 								</TableCell>
 								<TableCell>
@@ -120,14 +110,6 @@ export function BootsTable({ pages }: BootsTableProps) {
 											<Trans context="boot end">Not recorded</Trans>
 										</span>
 									)}
-								</TableCell>
-								<TableCell className={cn("text-right tabular-nums", NARROW)}>
-									{boot.gbHours < 100
-										? formatNumber(boot.gbHours, {
-												minimumFractionDigits: 1,
-												maximumFractionDigits: 1,
-											})
-										: formatGbHours(boot.gbHours)}
 								</TableCell>
 								<TableCell className="text-right tabular-nums">
 									{dollars(boot.usageUsd)}

@@ -4,14 +4,12 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import type { ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { cn } from "../../../../lib/utils";
 import {
 	type ChartConfig,
 	ChartContainer,
 	ChartTooltip,
 	ChartTooltipContent,
 } from "../../../ui/chart";
-import { CHART_BAR } from "../../constants";
 import { useUsageFormat } from "../../hooks/useUsageFormat";
 import { billingDays } from "../../utils/billingDay";
 import type { PricedUsage } from "../../utils/priced";
@@ -49,10 +47,7 @@ export function UsageByDay({ usage, title, today }: UsageByDayProps) {
 		)
 		.map((item) => item.day);
 	const config = {
-		value: {
-			label: t({ message: "Usage" }),
-			color: CHART_BAR.color,
-		},
+		value: { label: t({ message: "Usage" }) },
 	} satisfies ChartConfig;
 	const formatDay = (day: string) =>
 		formatDate(new Date(`${day}T00:00:00Z`), {
@@ -63,10 +58,7 @@ export function UsageByDay({ usage, title, today }: UsageByDayProps) {
 
 	return (
 		<Section title={title}>
-			<ChartContainer
-				config={config}
-				className={cn("aspect-auto h-44 w-full", CHART_BAR.className)}
-			>
+			<ChartContainer config={config} className="aspect-auto h-44 w-full">
 				<BarChart data={data} margin={{ left: 0, right: 0, top: 4 }}>
 					<CartesianGrid vertical={false} />
 					<XAxis
@@ -104,7 +96,12 @@ export function UsageByDay({ usage, title, today }: UsageByDayProps) {
 							)
 						}
 					/>
-					<Bar dataKey="value" fill="var(--color-value)" radius={2} />
+					<Bar
+						dataKey="value"
+						className="text-chart-1"
+						fill="currentColor"
+						radius={2}
+					/>
 				</BarChart>
 			</ChartContainer>
 			<p className="text-muted-foreground text-xs">

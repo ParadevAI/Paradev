@@ -496,7 +496,6 @@ msgstr "{0}，尾號{1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}中已存在{0}個檔案。是否要替換它們？"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB 小時"
@@ -19055,6 +19054,10 @@ msgstr "形狀"
 msgid "Share"
 msgstr "分享"
 
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "占比"
+
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "分享設計和報告，讓你的代理程式處理回饋。"
 
@@ -22149,6 +22152,9 @@ msgstr "旅遊與地點"
 
 msgid "Tree view"
 msgstr "樹狀檢視"
+
+msgid "Trend"
+msgstr "趨勢"
 
 msgid "Triage issues and failing CI"
 msgstr "分類 issue 和失敗的 CI"
