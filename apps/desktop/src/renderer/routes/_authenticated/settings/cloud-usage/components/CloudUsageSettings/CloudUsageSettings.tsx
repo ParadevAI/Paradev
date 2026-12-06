@@ -2,6 +2,7 @@ import {
 	CloudUsagePage,
 	cloudUsageQueries,
 } from "@superset/ui/cloud-usage-page";
+import { useNavigate } from "@tanstack/react-router";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useCloudUsagePeriod } from "../../hooks/useCloudUsagePeriod";
 import { CloudUsageLink } from "../CloudUsageLink";
@@ -15,6 +16,7 @@ export function CloudUsageSettings({
 	isAdmin,
 	periodId,
 }: CloudUsageSettingsProps) {
+	const navigate = useNavigate();
 	const { periods, period, range } = useCloudUsagePeriod(periodId);
 	const queries = cloudUsageQueries({
 		range,
@@ -43,6 +45,9 @@ export function CloudUsageSettings({
 			isAdmin={isAdmin}
 			periods={periods}
 			period={period}
+			onPeriodChange={(id) =>
+				navigate({ to: "/settings/cloud-usage", search: { period: id } })
+			}
 			byDay={byDay}
 			byPerson={byPerson}
 			workspaces={workspaces}

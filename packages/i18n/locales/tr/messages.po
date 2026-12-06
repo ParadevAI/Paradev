@@ -958,6 +958,9 @@ msgstr "{count, plural, one {son 30 günde # çalışma alanında} other {son 30
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {bu dönemde # çalışma alanında} other {bu dönemde # çalışma alanında}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {# çalışma alanında} other {# çalışma alanında}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {# pull request birleştirilsin mi?} other {# pull request birleştirilsin mi?}}"
 
@@ -6986,6 +6989,9 @@ msgstr "Mevcut düzey"
 msgid "Current pace"
 msgstr "Mevcut hız"
 
+msgid "Current period"
+msgstr "Geçerli dönem"
+
 msgid "Current plan"
 msgstr "Mevcut plan"
 
@@ -8099,9 +8105,6 @@ msgstr "Her yüzeyin kendi tipografisi vardır. Değişiklikler canlı önizleme
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Her çalışma alanı kendi bulut makinesini alır ve dizüstünüz kapalıyken de çalışmaya devam eder. Masaüstünden veya telefonunuzdan kontrol edin."
-
-msgid "Earlier period"
-msgstr "Önceki dönem"
 
 msgid "Early 2024"
 msgstr "2024 başı"
@@ -11357,6 +11360,12 @@ msgstr "Son 4 hafta"
 msgid "Last 6 months"
 msgstr "Son 6 ay"
 
+msgid "Last 7 days"
+msgstr "Son 7 gün"
+
+msgid "Last 90 days"
+msgstr "Son 90 gün"
+
 msgid "Last active"
 msgstr "Son etkinlik"
 
@@ -11424,9 +11433,6 @@ msgstr "Gecikme"
 
 msgid "Later messages are removed."
 msgstr "Sonraki mesajlar kaldırılacak."
-
-msgid "Later period"
-msgstr "Sonraki dönem"
 
 msgid "Latest"
 msgstr "En son"
@@ -16023,6 +16029,9 @@ msgstr "Önceki eşleşme"
 
 msgid "Previous page"
 msgstr "Önceki sayfa"
+
+msgid "Previous period"
+msgstr "Önceki dönem"
 
 msgid "Previous prompts"
 msgstr "Önceki istemler"

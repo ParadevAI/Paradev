@@ -958,6 +958,9 @@ msgstr "{count, plural, other {최근 30일 동안 워크스페이스 #개에서
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {이번 기간 동안 워크스페이스 #개에서}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {워크스페이스 #개에서}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {풀 리퀘스트 #개를 머지할까요?}}"
 
@@ -6986,6 +6989,9 @@ msgstr "현재 단계"
 msgid "Current pace"
 msgstr "현재 속도"
 
+msgid "Current period"
+msgstr "이번 기간"
+
 msgid "Current plan"
 msgstr "현재 플랜"
 
@@ -8099,9 +8105,6 @@ msgstr "각 화면마다 타이포그래피를 따로 설정합니다. 변경 �
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "워크스페이스마다 전용 클라우드 머신이 있어 노트북을 덮어도 계속 작업합니다. 데스크톱이나 휴대폰에서 확인하세요."
-
-msgid "Earlier period"
-msgstr "이전 기간"
 
 msgid "Early 2024"
 msgstr "2024년 초"
@@ -11357,6 +11360,12 @@ msgstr "최근 4주"
 msgid "Last 6 months"
 msgstr "최근 6개월"
 
+msgid "Last 7 days"
+msgstr "최근 7일"
+
+msgid "Last 90 days"
+msgstr "최근 90일"
+
 msgid "Last active"
 msgstr "최근 활동"
 
@@ -11424,9 +11433,6 @@ msgstr "지연 시간"
 
 msgid "Later messages are removed."
 msgstr "이후 메시지가 삭제됩니다."
-
-msgid "Later period"
-msgstr "다음 기간"
 
 msgid "Latest"
 msgstr "최신"
@@ -16023,6 +16029,9 @@ msgstr "이전 일치 항목"
 
 msgid "Previous page"
 msgstr "이전 페이지"
+
+msgid "Previous period"
+msgstr "이전 기간"
 
 msgid "Previous prompts"
 msgstr "이전 프롬프트"

@@ -958,6 +958,9 @@ msgstr "{count, plural, one {en # espacio de trabajo en los últimos 30 días} o
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {en # espacio de trabajo en este periodo} other {en # espacios de trabajo en este periodo}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {en # espacio de trabajo} other {en # espacios de trabajo}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {¿Fusionar # pull request?} other {¿Fusionar # pull requests?}}"
 
@@ -6986,6 +6989,9 @@ msgstr "Nivel actual"
 msgid "Current pace"
 msgstr "Ritmo actual"
 
+msgid "Current period"
+msgstr "Periodo actual"
+
 msgid "Current plan"
 msgstr "Plan actual"
 
@@ -8099,9 +8105,6 @@ msgstr "Cada superficie tiene su propia tipografía. Los cambios se ven al insta
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Cada espacio de trabajo tiene su propia máquina en la nube y sigue trabajando con el portátil cerrado. Revísalo desde el escritorio o el teléfono."
-
-msgid "Earlier period"
-msgstr "Periodo anterior"
 
 msgid "Early 2024"
 msgstr "Principios de 2024"
@@ -11357,6 +11360,12 @@ msgstr "Últimas 4 semanas"
 msgid "Last 6 months"
 msgstr "Últimos 6 meses"
 
+msgid "Last 7 days"
+msgstr "Últimos 7 días"
+
+msgid "Last 90 days"
+msgstr "Últimos 90 días"
+
 msgid "Last active"
 msgstr "Última actividad"
 
@@ -11424,9 +11433,6 @@ msgstr "Latencia"
 
 msgid "Later messages are removed."
 msgstr "Se eliminarán los mensajes posteriores."
-
-msgid "Later period"
-msgstr "Periodo siguiente"
 
 msgid "Latest"
 msgstr "Última"
@@ -16023,6 +16029,9 @@ msgstr "Coincidencia anterior"
 
 msgid "Previous page"
 msgstr "Página anterior"
+
+msgid "Previous period"
+msgstr "Periodo anterior"
 
 msgid "Previous prompts"
 msgstr "Prompts anteriores"
