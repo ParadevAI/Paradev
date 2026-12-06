@@ -132,6 +132,7 @@ export function CloudUsagePage({
 							<UsageByDay
 								today={today}
 								usage={byDay.data}
+								unlimited={unlimited}
 								title={
 									isAdmin ? (
 										<Trans>By day</Trans>

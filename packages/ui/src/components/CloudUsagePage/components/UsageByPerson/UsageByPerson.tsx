@@ -67,7 +67,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 							const share = total > 0 ? item.gbHours / total : 0;
 							const person =
 								item.ref && !("status" in item.ref) ? item.ref : null;
-							const usdOn = new Map(
+							const gbHoursOn = new Map(
 								(item.days ?? []).map((day) => [day.day, day.gbHours]),
 							);
 							return (
@@ -91,7 +91,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 										)}
 									</TableCell>
 									<TableCell>
-										{usdOn.size > 0 && (
+										{gbHoursOn.size > 0 && (
 											<ChartContainer
 												config={config}
 												className="aspect-auto h-6 w-full min-w-24"
@@ -99,7 +99,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 												<AreaChart
 													data={days.map((day) => ({
 														day,
-														value: usdOn.get(day) ?? 0,
+														value: gbHoursOn.get(day) ?? 0,
 													}))}
 													margin={{ top: 1, bottom: 1, left: 0, right: 0 }}
 												>
