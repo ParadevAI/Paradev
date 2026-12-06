@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { CloudWorkspaceListRow } from "./CloudWorkspaceListRow";
 
 const meta = {
@@ -141,17 +141,6 @@ export const ManyReposAndPullRequests: Story = {
 	},
 };
 
-export const ManyPeople: Story = {
-	args: {
-		item: {
-			...meta.args.item,
-			workspace: {
-				...meta.args.item.workspace,
-			},
-		},
-	},
-};
-
 export const LongName: Story = {
 	args: {
 		item: {
@@ -162,6 +151,13 @@ export const LongName: Story = {
 			},
 			repos: ["superset-sh/superset", "superset-sh/docs"],
 		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const name = canvas.getByRole("button", { name: /^Migrate every sandbox/ });
+		await expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
+		const chip = canvas.getByRole("button", { name: /superset/ });
+		await expect(chip.scrollWidth).toBe(chip.clientWidth);
 	},
 };
 
