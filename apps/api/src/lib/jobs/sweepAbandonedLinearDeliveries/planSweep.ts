@@ -37,7 +37,7 @@ export interface SweepPlan {
  * handed back to QStash, which have had enough and are given up on, and which
  * are not deliveries at all.
  *
- * Separate from the route because this is the part with the rules in it — the
+ * Separate from the sweep because this is the part with the rules in it — the
  * give-up threshold, the per-run ceiling, and the refusal to treat a
  * per-connection row as a whole delivery — and none of them need a database to
  * be worth pinning down.
