@@ -17,7 +17,6 @@ import baseConfig, {
 } from "./electron-builder";
 import pkg from "./package.json";
 import { builderProductName } from "./scripts/builder-product-name";
-import { debPackageOptions } from "./scripts/linux-deb-package";
 import { localizeMacDisplayName } from "./scripts/localize-display-name";
 import { normalizeLinuxFileModes } from "./scripts/normalize-linux-file-modes";
 
@@ -64,12 +63,15 @@ const config: Configuration = {
 
 	deb: {
 		...baseConfig.deb,
-		...debPackageOptions({
-			packageName: "paradev-canary",
-			legacyPackageName: "superset-canary",
-			launcherName: "paradev-canary-desktop",
-			installDirAlias: productName,
-		}),
+		packageName: "paradev-canary",
+		fpm: [
+			"--provides",
+			"superset-canary",
+			"--conflicts",
+			"superset-canary",
+			"--replaces",
+			"superset-canary",
+		],
 	},
 
 	linux: {
