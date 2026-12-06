@@ -129,13 +129,10 @@ export function TabItem<TData>({
 	return (
 		<ContextMenu>
 			<ContextMenuTrigger asChild>
-				{/* biome-ignore lint/a11y/useFocusableInteractive: a click on a tab must not take focus from the active pane (issue #4967) */}
+				{/* biome-ignore lint/a11y/noStaticElementInteractions: clicking a tab selects it */}
 				{/* biome-ignore lint/a11y/useKeyWithClickEvents: tabs are pointer-driven; keyboard nav is out of scope here */}
 				<div
 					ref={setRef}
-					role="tab"
-					aria-selected={isActive}
-					aria-label={title}
 					className={cn(
 						isCards
 							? cn(headerTabClassName(isActive), "group relative w-full")

@@ -13590,7 +13590,7 @@ msgid "No pages yet"
 msgstr "아직 페이지가 없습니다"
 
 msgid "No panes open"
-msgstr "열린 창이 없습니다"
+msgstr "열린 패널이 없습니다"
 
 msgid "No payload is stored for this run."
 msgstr "이 실행에 저장된 페이로드가 없습니다."

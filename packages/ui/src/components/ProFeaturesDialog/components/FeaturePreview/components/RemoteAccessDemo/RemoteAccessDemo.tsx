@@ -52,7 +52,7 @@ export function RemoteAccessDemo() {
 							<span className="text-foreground/80">
 								<Trans>Tunnel established</Trans>
 							</span>
-							<span className="text-emerald-600 dark:text-emerald-400 text-[10px]">
+							<span className="text-emerald-700 dark:text-emerald-400 text-[10px]">
 								<Trans>live</Trans>
 							</span>
 						</div>

@@ -80,7 +80,7 @@ export function MobileAppDemo() {
 								<div className="text-sm font-semibold text-foreground">
 									<Trans>Paradev Agent</Trans>
 								</div>
-								<div className="text-[10px] text-emerald-600 dark:text-emerald-400">
+								<div className="text-[10px] text-emerald-700 dark:text-emerald-400">
 									<Trans>● Online</Trans>
 								</div>
 							</div>

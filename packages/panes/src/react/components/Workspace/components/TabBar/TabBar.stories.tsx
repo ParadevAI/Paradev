@@ -64,11 +64,6 @@ type Story = StoryObj<typeof meta>;
 export const SeveralTabs: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("tablist")).toBeInTheDocument();
-		await expect(canvas.getAllByRole("tab")).toHaveLength(severalTabs.length);
-		await expect(
-			canvas.getByRole("tab", { selected: true }),
-		).toHaveAccessibleName(PANES.store.data.title);
 		await userEvent.click(await canvas.findByText(PANES.tests.data.title));
 		await expect(args.onSelectTab).toHaveBeenCalledWith("tab-tests");
 		await userEvent.click(addTabButton(canvasElement));

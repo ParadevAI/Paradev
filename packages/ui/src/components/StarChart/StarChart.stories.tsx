@@ -46,8 +46,9 @@ const xAxisLabels = (chart: Element) =>
 const expectDistinctAxisLabels: Story["play"] = async ({ canvasElement }) => {
 	await waitFor(() =>
 		expect(
-			canvasElement.querySelectorAll(".recharts-cartesian-axis-tick-value")
-				.length,
+			canvasElement.querySelectorAll(
+				".recharts-xAxis .recharts-cartesian-axis-tick-value",
+			).length,
 		).toBeGreaterThan(0),
 	);
 	for (const chart of canvasElement.querySelectorAll(".recharts-wrapper")) {
