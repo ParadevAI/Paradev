@@ -1,14 +1,17 @@
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { eq } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef } from "react";
+import { useFeatureFlagEnabled } from "posthog-js/react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { HostShapedWorkspace } from "renderer/hooks/host-workspaces/useHostWorkspaces";
 import {
 	type CloudWorkspaceRow,
 	useCloudWorkspaces,
 } from "renderer/hooks/useCloudWorkspaces";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
+import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { WorkspaceNotFoundState } from "renderer/routes/_authenticated/_dashboard/components/WorkspaceNotFoundState";
@@ -85,7 +88,10 @@ function WorkspaceLayout() {
 	const isCloud = sandbox !== null;
 	// The cloud row exists from the moment the workspace is created, which is
 	// well before there is a sandbox to serve it.
-	const { workspaces: cloudWorkspaces = [] } = useCloudWorkspaces();
+	const cloudFlag = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
+	const { workspaces: cloudWorkspaces = [], organizationId } =
+		useCloudWorkspaces();
+	const cloudEnabled = Boolean(cloudFlag && organizationId);
 	const cloudWorkspace =
 		cloudWorkspaces.find((row) => row.id === workspaceId) ?? null;
 	// A cloud workspace with a target opens on its own row; the box's row, when
@@ -144,16 +150,31 @@ function WorkspaceLayout() {
 	// trail its own deep link (missed broadcast, second host-service instance,
 	// stale boot snapshot), so the route forces a refetch and waits for it —
 	// bounded — before declaring the id missing.
+	const utils = cloudTrpc.useUtils();
+	const { refetchAll: refetchHosts } = cache;
+	const refetchAll = useCallback(async () => {
+		await Promise.all([
+			refetchHosts(),
+			cloudEnabled &&
+				organizationId &&
+				utils.cloudWorkspace.list.refetch({ organizationId }, undefined, {
+					cancelRefetch: false,
+				}),
+		]);
+	}, [refetchHosts, cloudEnabled, organizationId, utils]);
 	const missConfirmed = useWorkspaceMissVerdict(
 		{
 			workspaceId,
-			workspaceFound: workspace !== null,
+			workspaceFound:
+				workspace !== null ||
+				cloudWorkspace !== null ||
+				archivedCloudWorkspace !== null,
 			suspended: pendingTransaction !== null || failedEntry !== null,
-			hostsEnumerated: hostsSettled,
-			hasLiveTargets: cache.hasLiveTargets,
+			hostsEnumerated: hostsSettled && cloudFlag !== undefined,
+			hasLiveTargets: cache.hasLiveTargets || cloudEnabled,
 			mirrorSettled: isReady,
 		},
-		cache.refetchAll,
+		refetchAll,
 	);
 
 	// An `awake` row only means the box has started booting. Its address request

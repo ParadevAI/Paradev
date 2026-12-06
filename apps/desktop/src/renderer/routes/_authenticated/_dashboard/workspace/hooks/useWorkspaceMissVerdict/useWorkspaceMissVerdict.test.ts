@@ -1,8 +1,10 @@
 import { describe, expect, it } from "bun:test";
+import { act, renderHook } from "@testing-library/react";
 import {
 	type MissVerdictInput,
 	planVerdictAction,
 	runVerdictWindow,
+	useWorkspaceMissVerdict,
 } from "./useWorkspaceMissVerdict";
 
 const base: MissVerdictInput = {
@@ -87,5 +89,34 @@ describe("runVerdictWindow", () => {
 		);
 		fireCap();
 		await window;
+	});
+});
+
+describe("useWorkspaceMissVerdict", () => {
+	function renderVerdict() {
+		let settleRefetch = () => {};
+		const refetchAll = () =>
+			new Promise<void>((resolve) => {
+				settleRefetch = resolve;
+			});
+		const verdict = renderHook(
+			(input: MissVerdictInput) => useWorkspaceMissVerdict(input, refetchAll),
+			{ initialProps: base },
+		);
+		return { verdict, settle: () => act(async () => settleRefetch()) };
+	}
+
+	it("confirms a miss only once the refetch settles without the row", async () => {
+		const { verdict, settle } = renderVerdict();
+		expect(verdict.result.current).toBe(false);
+		await settle();
+		expect(verdict.result.current).toBe(true);
+	});
+
+	it("never confirms a miss for a row the refetch brings in", async () => {
+		const { verdict, settle } = renderVerdict();
+		verdict.rerender({ ...base, workspaceFound: true });
+		await settle();
+		expect(verdict.result.current).toBe(false);
 	});
 });
