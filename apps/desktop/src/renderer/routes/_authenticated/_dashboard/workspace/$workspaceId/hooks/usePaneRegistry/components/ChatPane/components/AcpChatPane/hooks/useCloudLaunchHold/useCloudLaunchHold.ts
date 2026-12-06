@@ -6,6 +6,8 @@ export function useCloudLaunchHold({
 	stored,
 	sessionId,
 	binding,
+	terminalListed,
+	recheck,
 	onLaunchMoved,
 	onLaunchedInTerminal,
 	timeoutMs = PENDING_CLOUD_LAUNCH_TIMEOUT_MS,
@@ -15,28 +17,35 @@ export function useCloudLaunchHold({
 	stored: { session?: unknown } | null | undefined;
 	sessionId: string | null;
 	binding: { chatSessionId?: string | null } | undefined;
+	/** The launch's terminal id is in the box's terminal list. */
+	terminalListed: boolean;
+	recheck: () => void;
 	onLaunchMoved?: (sessionId: string) => void;
 	onLaunchedInTerminal?: () => void;
 	timeoutMs?: number;
 }): { awaiting: boolean; expired: boolean } {
 	const awaiting = launching && stored !== undefined && !stored?.session;
 	const [expired, setExpired] = useState(false);
+	const expire = useEffectEvent(() => {
+		setExpired(true);
+		recheck();
+	});
 	useEffect(() => {
 		if (!awaiting) return;
-		const timer = setTimeout(() => setExpired(true), timeoutMs);
+		const timer = setTimeout(expire, timeoutMs);
 		return () => {
 			clearTimeout(timer);
 			setExpired(false);
 		};
 	}, [awaiting, timeoutMs]);
 
-	const bound = awaiting ? binding : undefined;
-	const boundSessionId = bound?.chatSessionId;
-	const inTerminal = bound !== undefined && !boundSessionId;
+	const boundSessionId = awaiting ? binding?.chatSessionId : undefined;
+	const inTerminal =
+		awaiting && !boundSessionId && (terminalListed || binding !== undefined);
 	const follow = useEffectEvent(() => {
 		if (inTerminal) onLaunchedInTerminal?.();
-		else if (boundSessionId && boundSessionId !== sessionId)
-			onLaunchMoved?.(boundSessionId);
+		else if (boundSessionId === sessionId) recheck();
+		else if (boundSessionId) onLaunchMoved?.(boundSessionId);
 	});
 	useEffect(() => {
 		if (inTerminal || boundSessionId) follow();

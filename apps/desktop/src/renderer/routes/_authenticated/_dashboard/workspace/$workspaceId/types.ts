@@ -92,7 +92,6 @@ export interface PagePaneData {
 export const PENDING_CLOUD_LAUNCH_PANE_KIND = "pending-cloud-chat";
 
 export interface PendingCloudLaunchPaneData {
-	draftId: string;
 	agentId: string;
 	/** The id the box launches the agent under; the pane opens whatever starts with it. */
 	terminalId?: string;

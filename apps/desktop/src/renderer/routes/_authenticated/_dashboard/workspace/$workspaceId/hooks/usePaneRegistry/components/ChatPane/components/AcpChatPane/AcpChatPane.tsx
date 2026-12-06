@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useHostServiceInfo } from "renderer/hooks/host-service/useHostServiceInfo";
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";
+import { useWorkspaceTerminalSessions } from "renderer/hooks/host-service/useWorkspaceTerminalSessions";
 import { useAgentConfigs } from "renderer/hooks/useAgentConfigs";
 import { useAgentModelCatalog } from "renderer/hooks/useAgentModelCatalog";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
@@ -514,11 +515,18 @@ export function AcpChatPane({
 	const binding = bindings.get(terminalId);
 	const sessionAccount =
 		binding?.chatSessionId === sessionId ? binding.account : undefined;
+	const terminalSessions = useWorkspaceTerminalSessions(workspaceId, {
+		enabled: launching,
+	});
 	const launch = useCloudLaunchHold({
 		launching,
 		stored,
 		sessionId,
 		binding,
+		terminalListed: !!terminalSessions.data?.sessions.some(
+			(session) => session.terminalId === terminalId,
+		),
+		recheck: checkSession,
 		onLaunchMoved,
 		onLaunchedInTerminal,
 	});
@@ -809,8 +817,10 @@ export function AcpChatPane({
 		return <AcpRecovery onStartNew={startFresh} reason="no-transcript" />;
 	}
 
-	if (launching && !stored?.session) {
-		return (
+	// Covers the session until it reports the launch's first turn; kept at one
+	// position in both returns below so neither view remounts on the swap.
+	const launchCover = launching && (
+		<div className="absolute inset-0 flex bg-background">
 			<DraftChat
 				draftKey={draftKey}
 				getOpenFilePaths={getOpenFilePaths}
@@ -822,6 +832,14 @@ export function AcpChatPane({
 				status={<CloudLaunchStatus workspaceId={workspaceId} />}
 				workspaceId={workspaceId}
 			/>
+		</div>
+	);
+	if (launching && !stored?.session) {
+		return (
+			<>
+				{null}
+				{launchCover}
+			</>
 		);
 	}
 
@@ -883,57 +901,60 @@ export function AcpChatPane({
 	}
 
 	return (
-		<SessionView
-			chatKey={terminalId}
-			presetId={agent?.id}
-			client={client}
-			draftKey={draftKey}
-			{...(recovering ||
-			checking ||
-			launching ||
-			sessionGone.holding ||
-			transferredFrom === sessionId
-				? {
-						held: {
-							queued: pendingPrompts,
-							onQueue: onQueuePrompt,
-							...(launched ? { launched } : {}),
-						},
-					}
-				: {})}
-			key={sessionId}
-			storedSnapshot={storedSnapshot}
-			onPendingPromptsSent={onPendingPromptsSent}
-			onLaunchPromptDelivered={
-				launching || launchPrompt ? onLaunchPromptDelivered : undefined
-			}
-			agentLabel={agentLabel}
-			agentSwitch={agentSwitch}
-			onModeChange={onModeChange}
-			canForkToWorktree={canForkToWorktree}
-			isActive={isActive}
-			onFork={fork}
-			onEditMessage={onRewound ? onEditMessage : undefined}
-			onRestartAndContinue={harness ? restartAndContinue : undefined}
-			onSessionGone={sessionGone.onSessionGone}
-			onStartNewChat={harness ? startNewChat : undefined}
-			onUserPrompt={agent ? () => saveLastChatAgent(agent.id) : undefined}
-			onSwitchAccount={switchAccount}
-			sessionAccount={sessionAccount}
-			openDiff={onOpenDiff}
-			openFile={onOpenFile}
-			openPage={onOpenPage}
-			openLink={onOpenLink}
-			getOpenFilePaths={getOpenFilePaths}
-			onOpenHistory={onOpenHistory}
-			onNewChat={newChat}
-			onSessionState={(state) => {
-				if (!mounted.current) return;
-				onSessionInfo(sessionInfoFromState(state, agent?.sessionId));
-			}}
-			pendingPrompts={pendingPrompts}
-			terminalId={terminalId}
-			workspaceId={workspaceId}
-		/>
+		<>
+			<SessionView
+				chatKey={terminalId}
+				presetId={agent?.id}
+				client={client}
+				draftKey={draftKey}
+				{...(recovering ||
+				checking ||
+				launching ||
+				sessionGone.holding ||
+				transferredFrom === sessionId
+					? {
+							held: {
+								queued: pendingPrompts,
+								onQueue: onQueuePrompt,
+								...(launched ? { launched } : {}),
+							},
+						}
+					: {})}
+				key={sessionId}
+				storedSnapshot={storedSnapshot}
+				onPendingPromptsSent={onPendingPromptsSent}
+				onLaunchPromptDelivered={
+					launching || launchPrompt ? onLaunchPromptDelivered : undefined
+				}
+				agentLabel={agentLabel}
+				agentSwitch={agentSwitch}
+				onModeChange={onModeChange}
+				canForkToWorktree={canForkToWorktree}
+				isActive={isActive && !launching}
+				onFork={fork}
+				onEditMessage={onRewound ? onEditMessage : undefined}
+				onRestartAndContinue={harness ? restartAndContinue : undefined}
+				onSessionGone={sessionGone.onSessionGone}
+				onStartNewChat={harness ? startNewChat : undefined}
+				onUserPrompt={agent ? () => saveLastChatAgent(agent.id) : undefined}
+				onSwitchAccount={switchAccount}
+				sessionAccount={sessionAccount}
+				openDiff={onOpenDiff}
+				openFile={onOpenFile}
+				openPage={onOpenPage}
+				openLink={onOpenLink}
+				getOpenFilePaths={getOpenFilePaths}
+				onOpenHistory={onOpenHistory}
+				onNewChat={newChat}
+				onSessionState={(state) => {
+					if (!mounted.current) return;
+					onSessionInfo(sessionInfoFromState(state, agent?.sessionId));
+				}}
+				pendingPrompts={pendingPrompts}
+				terminalId={terminalId}
+				workspaceId={workspaceId}
+			/>
+			{launchCover}
+		</>
 	);
 }

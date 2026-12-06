@@ -10,14 +10,17 @@ const base = {
 	stored: notYetMade,
 	sessionId: "asked-for",
 	binding: undefined,
+	terminalListed: false,
+	recheck: () => {},
 	onLaunchMoved: () => {},
 };
 const tick = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 
-test("holds while the box has no such chat yet, and gives up after the timeout until the chat appears", async () => {
+test("holds while the box has no such chat yet, and gives up after the timeout, asking once more, until the chat appears", async () => {
+	const recheck = mock(() => {});
 	const { result, rerender } = renderHook(
 		(stored: object | undefined) =>
-			useCloudLaunchHold({ ...base, stored, timeoutMs: 0 }),
+			useCloudLaunchHold({ ...base, stored, recheck, timeoutMs: 0 }),
 		{ initialProps: undefined as object | undefined },
 	);
 	await tick();
@@ -25,6 +28,7 @@ test("holds while the box has no such chat yet, and gives up after the timeout u
 	rerender(notYetMade);
 	await tick();
 	expect(result.current).toEqual({ awaiting: true, expired: true });
+	expect(recheck).toHaveBeenCalledTimes(1);
 	rerender({ session: { id: "asked-for" }, live: true });
 	expect(result.current).toEqual({ awaiting: false, expired: false });
 });
@@ -60,6 +64,29 @@ test("becomes the terminal the box fell back to, instead of a chat that never st
 		}),
 	);
 	expect(onLaunchedInTerminal).toHaveBeenCalledTimes(1);
+	expect(onLaunchMoved).not.toHaveBeenCalled();
+});
+
+test("becomes the terminal once the box lists it, even when an agent that died at startup left no binding", () => {
+	const onLaunchedInTerminal = mock(() => {});
+	renderHook(() =>
+		useCloudLaunchHold({ ...base, terminalListed: true, onLaunchedInTerminal }),
+	);
+	expect(onLaunchedInTerminal).toHaveBeenCalledTimes(1);
+});
+
+test("asks again when the binding names the pane's own chat, so one missed event does not hold a running chat", () => {
+	const recheck = mock(() => {});
+	const onLaunchMoved = mock((_id: string) => {});
+	renderHook(() =>
+		useCloudLaunchHold({
+			...base,
+			binding: { chatSessionId: "asked-for" },
+			recheck,
+			onLaunchMoved,
+		}),
+	);
+	expect(recheck).toHaveBeenCalledTimes(1);
 	expect(onLaunchMoved).not.toHaveBeenCalled();
 });
 

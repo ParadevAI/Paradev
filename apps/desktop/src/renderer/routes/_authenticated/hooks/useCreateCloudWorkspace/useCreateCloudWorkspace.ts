@@ -12,7 +12,6 @@ import {
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { cloudHostUrl } from "renderer/routes/_authenticated/utils/sandboxAccess";
 import {
-	type CloudLaunch,
 	type PendingCloudLaunchContext,
 	seedPendingCloudLaunch,
 } from "renderer/stores/workspace-creates/pendingCloudLaunch";
@@ -47,27 +46,25 @@ export function useCreateCloudWorkspace() {
 		) => {
 			const id = crypto.randomUUID();
 			const agentTerminalId = input.agent ? crypto.randomUUID() : undefined;
-			const agentSessionId = supportsCloudAgentChat(input.agent)
-				? crypto.randomUUID()
-				: undefined;
-			const chat = !!agentSessionId && (await resolveAcpChatEnabled());
+			const chat =
+				supportsCloudAgentChat(input.agent) && (await resolveAcpChatEnabled());
+			const agentSessionId = chat ? crypto.randomUUID() : undefined;
 			const gate = chat
 				? await utils.cloudWorkspace.gateOrigin.ensureData().catch(() => null)
 				: null;
-			const launch: CloudLaunch | null = input.agent
-				? {
+			if (input.agent) {
+				seedPendingCloudLaunch({
+					collections,
+					workspaceId: id,
+					launch: {
 						agent: input.agent,
 						surface: chat ? "chat" : "terminal",
 						terminalId: agentTerminalId ?? null,
 						sessionId: agentSessionId,
-					}
-				: null;
-			seedPendingCloudLaunch({
-				collections,
-				workspaceId: id,
-				launch,
-				...launchContext,
-			});
+					},
+					...launchContext,
+				});
+			}
 			const listInput = { organizationId: input.organizationId };
 			const environment = utils.environment.list
 				.getData(listInput)

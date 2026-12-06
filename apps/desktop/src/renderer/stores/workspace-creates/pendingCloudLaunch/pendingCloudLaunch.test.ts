@@ -101,8 +101,6 @@ test("a terminal launch opens a waiting pane named for its agent", () => {
 test("a launch without the ids its pane needs opens nothing", () => {
 	const state = collections();
 	for (const [id, descriptor] of [
-		["old-api", undefined],
-		["no-agent", null],
 		["no-terminal-id", { ...chat, terminalId: null }],
 		["host-reported-chat", { ...chat, sessionId: undefined }],
 	] as const) {

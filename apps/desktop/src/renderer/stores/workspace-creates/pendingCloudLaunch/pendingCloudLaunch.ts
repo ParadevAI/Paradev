@@ -98,7 +98,6 @@ function cloudLaunchPane(
 		kind: PENDING_CLOUD_LAUNCH_PANE_KIND,
 		titleOverride: cloudLaunchAgentLabel(agent),
 		data: {
-			draftId: crypto.randomUUID(),
 			agentId: agent,
 			terminalId,
 			...launchPrompt,
@@ -114,7 +113,7 @@ export function seedPendingCloudLaunch({
 }: PendingCloudLaunchContext & {
 	collections: AppCollections;
 	workspaceId: string;
-	launch: CloudLaunch | null | undefined;
+	launch: CloudLaunch;
 }): void {
 	const row = collections.workspaceLocalState.get(workspaceId);
 	const rightPaneLayout = row?.rightPaneLayout as
@@ -143,19 +142,6 @@ export function seedPendingCloudLaunch({
 
 export function isCloudLaunchHeld(data: ChatPaneData): boolean {
 	return !!data.launchSessionId && data.launchSessionId === data.sessionId;
-}
-
-export function holdsCloudLaunch(
-	layout: WorkspaceState<PaneViewerData> | undefined,
-): boolean {
-	return !!layout?.tabs.some((tab) =>
-		Object.values(tab.panes).some(
-			(pane) =>
-				pane.kind === PENDING_CLOUD_LAUNCH_PANE_KIND ||
-				(pane.kind === "chat-v3" &&
-					isCloudLaunchHeld(pane.data as ChatPaneData)),
-		),
-	);
 }
 
 export function attachCloudLaunch(
