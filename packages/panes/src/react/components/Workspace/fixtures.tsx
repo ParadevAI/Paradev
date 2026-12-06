@@ -69,8 +69,11 @@ export const withPaneContexts: Decorator = (Story, { parameters }) => (
 function PanePlaceholder({ data }: { data: StoryPaneData }) {
 	return (
 		<div className="flex min-h-0 min-w-0 flex-1 flex-col gap-1 overflow-auto p-3 font-mono text-xs text-muted-foreground">
-			{data.lines.map((line) => (
-				<span key={line}>{line}</span>
+			{data.lines.map((line, index) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: fixture lines never reorder and can repeat
+				<span key={index} className="whitespace-pre">
+					{line}
+				</span>
 			))}
 		</div>
 	);

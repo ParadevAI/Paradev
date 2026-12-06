@@ -55,7 +55,7 @@ export const KeyboardInsideButton: Story = {
 	),
 	play: async ({ args, canvasElement }) => {
 		const path = within(canvasElement).getByRole("button", {
-			name: /Open .* in file pane/,
+			name: /^Open .* in file pane$/,
 		});
 		path.focus();
 		await userEvent.keyboard("{Enter}");
