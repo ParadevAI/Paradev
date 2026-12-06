@@ -141,9 +141,7 @@ export interface StartCloudWorkspaceInput {
 	beforeProvision?: (workspaceId: string) => Promise<void>;
 }
 
-async function start(args: StartCloudWorkspaceInput) {
-	const openAsChat =
-		args.chat === true && supportsCloudAgentChat(args.launch?.agent);
+async function bootableEnvironment(args: StartCloudWorkspaceInput) {
 	const environment = await loadUsableEnvironment(args);
 	const size =
 		(await resolveMachineSize(
@@ -154,12 +152,14 @@ async function start(args: StartCloudWorkspaceInput) {
 			? null
 			: await resolveMachineSize(args.organizationId, undefined));
 	if (!size) throw machineSizeNotAvailable(args.machineSize);
-	const machineSize = size.name;
 	await assertMayBoot(args.organizationId, size.vcpus);
+	return { environment, machineSize: size.name };
+}
 
+async function reachableRepositories(args: StartCloudWorkspaceInput) {
 	// A workspace is started from an environment, and the environment's
 	// repositories are its checkouts.
-	const repositories = await environmentRepositoryRows(environment.id);
+	const repositories = await environmentRepositoryRows(args.environmentId);
 	if (repositories.length === 0) {
 		throw userError({
 			code: "BAD_REQUEST",
@@ -168,11 +168,6 @@ async function start(args: StartCloudWorkspaceInput) {
 			i18nKey: "serverError.cloudWorkspace.environmentHasNoRepositories",
 		});
 	}
-	const primary = primaryRepository(
-		repositories,
-		environment.primaryRepositoryId,
-	) as (typeof repositories)[number];
-	const branch = args.branch ?? primary.defaultBranch;
 	// A connected person's workspace acts as them on GitHub, so a
 	// repository they cannot see would fail to clone later; say so now.
 	const githubToken = await githubUserTokenFor(args.userId);
@@ -189,6 +184,26 @@ async function start(args: StartCloudWorkspaceInput) {
 			});
 		}
 	}
+	return repositories;
+}
+
+async function start(args: StartCloudWorkspaceInput) {
+	const openAsChat =
+		args.chat === true && supportsCloudAgentChat(args.launch?.agent);
+	// Both settle, so an environment the caller may not use fails as it did before its repositories were read.
+	const [bootable, reachable] = await Promise.allSettled([
+		bootableEnvironment(args),
+		reachableRepositories(args),
+	]);
+	if (bootable.status === "rejected") throw bootable.reason;
+	if (reachable.status === "rejected") throw reachable.reason;
+	const { environment, machineSize } = bootable.value;
+	const repositories = reachable.value;
+	const primary = primaryRepository(
+		repositories,
+		environment.primaryRepositoryId,
+	) as (typeof repositories)[number];
+	const branch = args.branch ?? primary.defaultBranch;
 
 	// The id is generated here rather than by the database so the sandbox
 	// name can be derived before the insert. A placeholder would briefly

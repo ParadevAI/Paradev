@@ -23,7 +23,13 @@ let template: string | null = null;
 const forks: string[] = [];
 let forkError: Error | null = null;
 let environment = { region: "sfo1", sourceKind: "image" };
-stub(environmentBuild, { currentTemplate: async () => template });
+let templateError: Error | null = null;
+stub(environmentBuild, {
+	currentTemplate: async () => {
+		if (templateError) throw templateError;
+		return template;
+	},
+});
 stub(db.query.environments, { findFirst: async () => environment });
 const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
 stub(featureFlags, { organizationFlagEnabled: async () => overlayRoot });
@@ -111,6 +117,16 @@ describe("a provision under the sandbox-overlay-root flag", () => {
 		expect(sets).not.toContainEqual({ workspaceDrive: "drive-ws-box" });
 		expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
 		template = null;
+	});
+
+	test("with the flag off, a template read that fails leaves the old layout and does not fail the row", async () => {
+		claimError = new Error("stop after the claim");
+		templateError = new Error("template read failed");
+		const claims = claimedRows.length;
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		templateError = null;
+		expect(claimedRows).toHaveLength(claims + 1);
+		expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
 	});
 
 	test("with no template, an image environment in the overlay region gets an empty drive; a fork environment or another region keeps the old layout", async () => {

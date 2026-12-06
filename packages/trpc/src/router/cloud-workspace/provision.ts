@@ -114,16 +114,19 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	row: T,
 ): Promise<{ row: T; forked: Promise<void> }> {
 	const unchanged = { row, forked: Promise.resolve() };
-	if (!row.workspaceDrive && !(await overlayRootEnabled(row.organizationId))) {
-		return unchanged;
-	}
-	const [template, environment] = await Promise.all([
-		currentTemplate(row.environmentId),
-		db.query.environments.findFirst({
-			columns: { region: true, sourceKind: true },
-			where: eq(environments.id, row.environmentId),
-		}),
+	const [overlayRoot, reads] = await Promise.allSettled([
+		row.workspaceDrive ? true : overlayRootEnabled(row.organizationId),
+		Promise.all([
+			currentTemplate(row.environmentId),
+			db.query.environments.findFirst({
+				columns: { region: true, sourceKind: true },
+				where: eq(environments.id, row.environmentId),
+			}),
+		]),
 	]);
+	if (overlayRoot.status === "rejected" || !overlayRoot.value) return unchanged;
+	if (reads.status === "rejected") throw reads.reason;
+	const [template, environment] = reads.value;
 	if (!environment) return unchanged;
 	// An empty drive would drop what a fork environment's golden installed.
 	if (
