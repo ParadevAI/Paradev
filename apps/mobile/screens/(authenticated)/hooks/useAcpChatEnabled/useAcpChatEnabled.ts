@@ -8,7 +8,7 @@ export const USER_SETTINGS_QUERY_KEY = [
 	"get",
 ] as const;
 
-const userSettingsQuery = {
+export const userSettingsQuery = {
 	queryKey: USER_SETTINGS_QUERY_KEY,
 	queryFn: () => apiClient.userSettings.get.query(),
 	staleTime: 60_000,

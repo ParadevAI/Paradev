@@ -1299,6 +1299,9 @@ msgstr "{noun, select, repository {请至少指定一个仓库。} channel {请�
 msgid "{openCount} open"
 msgstr "{openCount}项已开启"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} 执行相反的操作。"
+
 msgid "{others, plural, one {{first} and # more repository} other {{first} and # more repositories}}"
 msgstr "{others, plural, other {{first} 及另外 # 个仓库}}"
 
@@ -6656,6 +6659,9 @@ msgstr "无法更新拉取请求"
 msgid "Couldn't update the Chat setting"
 msgstr "无法更新聊天设置"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "无法更新后续消息设置"
+
 msgid "Couldn't update the queue"
 msgstr "无法更新队列"
 
@@ -9504,6 +9510,9 @@ msgstr "在LinkedIn上关注我们"
 
 msgid "Follow us on X/Twitter"
 msgstr "在X/Twitter上关注我们"
+
+msgid "Follow-up messages"
+msgstr "后续消息"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "在 #{channel} 跟进了 {who}"
@@ -16469,6 +16478,9 @@ msgstr "常见问题"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "问题、反馈、支持，或者别的什么都行。写给我们，我们会转给合适的人。"
 
+msgid "Queue"
+msgstr "加入队列"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "将消息加入队列 · {SEND_NOW_KEYS} 立即发送"
 
@@ -20221,6 +20233,15 @@ msgstr "无法带走"
 
 msgid "Steer"
 msgstr "引导"
+
+msgid "Steer message"
+msgstr "用消息引导"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "“引导”会把后续消息送入正在进行的回合。“加入队列”会保留到回合结束。"
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "引导当前轮次；按⌘↩加入队列"
 
 msgid "Step 1 of 2"
 msgstr "第 1 步，共 2 步"

@@ -1299,6 +1299,9 @@ msgstr "{noun, select, repository {Geef minstens één repository op.} channel {
 msgid "{openCount} open"
 msgstr "{openCount} open"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} doet het omgekeerde."
+
 msgid "{others, plural, one {{first} and # more repository} other {{first} and # more repositories}}"
 msgstr "{others, plural, one {{first} en nog # repository} other {{first} en nog # repository’s}}"
 
@@ -6656,6 +6659,9 @@ msgstr "Kan pull request niet bijwerken"
 msgid "Couldn't update the Chat setting"
 msgstr "Kan de Chat-instelling niet bijwerken"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "Kan de instelling voor vervolgberichten niet bijwerken"
+
 msgid "Couldn't update the queue"
 msgstr "Kan de wachtrij niet bijwerken"
 
@@ -9504,6 +9510,9 @@ msgstr "Volg ons op LinkedIn"
 
 msgid "Follow us on X/Twitter"
 msgstr "Volg ons op X/Twitter"
+
+msgid "Follow-up messages"
+msgstr "Vervolgberichten"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "Heeft {who} opgevolgd in #{channel}"
@@ -16469,6 +16478,9 @@ msgstr "Vragen"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Vragen, feedback, support of iets anders. Stuur een bericht, dan sturen we het door naar de juiste persoon."
 
+msgid "Queue"
+msgstr "In wachtrij zetten"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "Zet een bericht in de wachtrij · {SEND_NOW_KEYS} om nu te versturen"
 
@@ -20221,6 +20233,15 @@ msgstr "Blijft achter"
 
 msgid "Steer"
 msgstr "Bijsturen"
+
+msgid "Steer message"
+msgstr "Bijsturen met bericht"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "'Bijsturen' stuurt een vervolgbericht naar de lopende beurt. 'In wachtrij zetten' houdt het vast tot de beurt eindigt."
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "Lopende beurt bijsturen; ⌘↩ om in de wachtrij te zetten"
 
 msgid "Step 1 of 2"
 msgstr "Stap 1 van 2"

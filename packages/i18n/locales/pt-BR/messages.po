@@ -1299,6 +1299,9 @@ msgstr "{noun, select, repository {Especifique pelo menos um repositório.} chan
 msgid "{openCount} open"
 msgstr "{openCount} abertos"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} faz o contrário."
+
 msgid "{others, plural, one {{first} and # more repository} other {{first} and # more repositories}}"
 msgstr "{others, plural, one {{first} e mais # repositório} other {{first} e mais # repositórios}}"
 
@@ -6656,6 +6659,9 @@ msgstr "Não foi possível atualizar o pull request"
 msgid "Couldn't update the Chat setting"
 msgstr "Não foi possível atualizar a configuração de Chat"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "Não foi possível atualizar a configuração de mensagens de acompanhamento"
+
 msgid "Couldn't update the queue"
 msgstr "Não foi possível atualizar a fila"
 
@@ -9504,6 +9510,9 @@ msgstr "Siga a gente no LinkedIn"
 
 msgid "Follow us on X/Twitter"
 msgstr "Siga a gente no X/Twitter"
+
+msgid "Follow-up messages"
+msgstr "Mensagens de acompanhamento"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "Deu continuidade com {who} em #{channel}"
@@ -16469,6 +16478,9 @@ msgstr "Perguntas"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Dúvidas, feedback, suporte ou qualquer outra coisa. Escreva e a gente encaminha para a pessoa certa."
 
+msgid "Queue"
+msgstr "Colocar na fila"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "Coloque uma mensagem na fila · {SEND_NOW_KEYS} para enviar agora"
 
@@ -20221,6 +20233,15 @@ msgstr "Fica para trás"
 
 msgid "Steer"
 msgstr "Redirecionar"
+
+msgid "Steer message"
+msgstr "Redirecionar com mensagem"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "\"Redirecionar\" envia a mensagem para o turno em andamento. \"Colocar na fila\" a segura até o turno terminar."
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "Redirecionar o turno em andamento; ⌘↩ para colocar na fila"
 
 msgid "Step 1 of 2"
 msgstr "Etapa 1 de 2"

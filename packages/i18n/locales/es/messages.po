@@ -1299,6 +1299,9 @@ msgstr "{noun, select, repository {Especifica al menos un repositorio.} channel 
 msgid "{openCount} open"
 msgstr "{openCount} abiertas"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} hace lo contrario."
+
 msgid "{others, plural, one {{first} and # more repository} other {{first} and # more repositories}}"
 msgstr "{others, plural, one {{first} y # repositorio más} other {{first} y # repositorios más}}"
 
@@ -6656,6 +6659,9 @@ msgstr "No se pudo actualizar la pull request"
 msgid "Couldn't update the Chat setting"
 msgstr "No se pudo actualizar el ajuste de Chat"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "No se pudo actualizar el ajuste de mensajes de seguimiento"
+
 msgid "Couldn't update the queue"
 msgstr "No se pudo actualizar la cola"
 
@@ -9504,6 +9510,9 @@ msgstr "Síguenos en LinkedIn"
 
 msgid "Follow us on X/Twitter"
 msgstr "Síguenos en X/Twitter"
+
+msgid "Follow-up messages"
+msgstr "Mensajes de seguimiento"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "Dio seguimiento a {who} en #{channel}"
@@ -16469,6 +16478,9 @@ msgstr "Preguntas"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Preguntas, comentarios, soporte o cualquier otra cosa. Envíanos una nota y la haremos llegar a la persona indicada."
 
+msgid "Queue"
+msgstr "Poner en cola"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "Pon un mensaje en cola · {SEND_NOW_KEYS} para enviarlo ahora"
 
@@ -20221,6 +20233,15 @@ msgstr "Se queda atrás"
 
 msgid "Steer"
 msgstr "Redirigir"
+
+msgid "Steer message"
+msgstr "Redirigir con mensaje"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "«Redirigir» envía el mensaje al turno en curso. «Poner en cola» lo retiene hasta que termine el turno."
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "Redirigir el turno en curso; ⌘↩ para poner en cola"
 
 msgid "Step 1 of 2"
 msgstr "Paso 1 de 2"

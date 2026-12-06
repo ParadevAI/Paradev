@@ -1299,6 +1299,9 @@ msgstr "{noun, select, repository {Specify at least one repository.} channel {Sp
 msgid "{openCount} open"
 msgstr "{openCount} open"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} does the opposite."
+
 msgid "{others, plural, one {{first} and # more repository} other {{first} and # more repositories}}"
 msgstr "{others, plural, one {{first} and # more repository} other {{first} and # more repositories}}"
 
@@ -6656,6 +6659,9 @@ msgstr "Couldn't update pull request"
 msgid "Couldn't update the Chat setting"
 msgstr "Couldn't update the Chat setting"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "Couldn't update the follow-up setting"
+
 msgid "Couldn't update the queue"
 msgstr "Couldn't update the queue"
 
@@ -9504,6 +9510,9 @@ msgstr "Follow us on LinkedIn"
 
 msgid "Follow us on X/Twitter"
 msgstr "Follow us on X/Twitter"
+
+msgid "Follow-up messages"
+msgstr "Follow-up messages"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "Followed up with {who} in #{channel}"
@@ -16469,6 +16478,9 @@ msgstr "Questions"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 
+msgid "Queue"
+msgstr "Queue"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "Queue a message · {SEND_NOW_KEYS} to send now"
 
@@ -20221,6 +20233,15 @@ msgstr "Stays behind"
 
 msgid "Steer"
 msgstr "Steer"
+
+msgid "Steer message"
+msgstr "Steer message"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "Steer the running turn; ⌘↩ to queue"
 
 msgid "Step 1 of 2"
 msgstr "Step 1 of 2"

@@ -5,6 +5,7 @@ import {
 	runningTurnId as findRunningTurnId,
 	latestSessionUsage,
 	type OutboxEntry,
+	type PromptSteer,
 	presetForAnyHarness,
 	type SessionSnapshot,
 	userMessageText,
@@ -37,6 +38,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { env } from "renderer/env.renderer";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
+import { useChatSendMode } from "renderer/hooks/useChatSendMode";
 import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
 import { useStableList } from "renderer/hooks/useStableList";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
@@ -395,6 +397,10 @@ export function SessionView({
 			drawerRef.current?.focusLast(options) ?? false,
 		[],
 	);
+	const steerFirstQueued = useCallback(
+		() => drawerRef.current?.steerFirst(),
+		[],
+	);
 	const timelineRef = useRef(timeline);
 	timelineRef.current = timeline;
 	const snapshotRef = useRef(session.snapshot);
@@ -505,7 +511,7 @@ export function SessionView({
 	const sendKeepingDraft = useCallback(
 		(
 			content: UserContent[],
-			options: { expectedTurnId: string } | undefined,
+			options: PromptSteer | undefined,
 			draft: ComposerDraft,
 		) => {
 			const entry = sendPrompt(content, options);
@@ -514,6 +520,7 @@ export function SessionView({
 		},
 		[sendPrompt],
 	);
+	const softSteer = useChatSendMode() === "steer";
 	const onSend = useMainSend({
 		approvals: session.history === "loaded" ? approvals : NO_APPROVALS,
 		holdPrompt,
@@ -523,6 +530,7 @@ export function SessionView({
 		respondToApproval,
 		runningTurnId,
 		sendPrompt: sendKeepingDraft,
+		softSteer,
 	});
 	const {
 		focusedId: focusedSubagentId,
@@ -923,6 +931,7 @@ export function SessionView({
 					onCancelTurn={onCancelTurn}
 					escapeGoesBack={focusedSubagentId !== null}
 					onEnterDrawer={enterDrawer}
+					onSteerQueued={subagent.target ? undefined : steerFirstQueued}
 					onSend={subagent.onSend}
 					target={subagent.target}
 					onDraftBlocked={subagent.target ? onSubagentDraftBlocked : undefined}
