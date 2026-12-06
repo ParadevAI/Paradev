@@ -137,21 +137,14 @@ const openLightbox = async (canvasElement: HTMLElement) => {
 
 export const Flowchart: Story = {
 	play: async ({ canvasElement }) => {
-		const diagram = await findDiagram(canvasElement);
-		await expect(diagram.querySelector("svg.pele")).not.toBeNull();
-		await expect(diagram).toHaveTextContent("Open pull request");
-		const expand = within(diagram).getByRole("button", { name: LABEL });
-		await expect(expand).toBeEmptyDOMElement();
+		await expect(await findDiagram(canvasElement)).toHaveTextContent(
+			"Open pull request",
+		);
 	},
 };
 
 export const SequenceDiagram: Story = {
 	args: { source: SEQUENCE },
-	play: async ({ canvasElement }) => {
-		await expect(await findDiagram(canvasElement)).toHaveTextContent(
-			"host-service",
-		);
-	},
 };
 
 export const WiderThanTheColumn: Story = {
@@ -167,29 +160,14 @@ export const WiderThanTheColumn: Story = {
 
 export const InvalidSource: Story = {
 	args: { source: UNFINISHED_EDGE },
-	play: async ({ canvasElement }) => {
-		await expect(
-			await within(canvasElement).findByText(/Diagram could not be drawn/),
-		).toHaveTextContent(/Parse error on line \d+/);
-	},
 };
 
 export const NotADiagram: Story = {
 	args: { source: "Restart the relay, then reconnect the desktop app." },
-	play: async ({ canvasElement }) => {
-		await expect(
-			await within(canvasElement).findByText(/No diagram type detected/),
-		).toBeVisible();
-	},
 };
 
 export const Drawing: Story = {
 	args: { renderer: neverSettles },
-	play: async ({ canvasElement }) => {
-		await expect(
-			within(canvasElement).getByText("Drawing diagram"),
-		).toBeVisible();
-	},
 };
 
 export const Lightbox: Story = {

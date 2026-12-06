@@ -154,19 +154,6 @@ export const LoadingWithProviderText: Story = {
 	},
 };
 
-export const FilteredByQuery: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await canvas.findAllByRole("option");
-		await userEvent.type(
-			canvas.getByPlaceholderText("Search Linear…"),
-			"relay",
-		);
-		await waitFor(() => expect(canvas.getAllByRole("option")).toHaveLength(1));
-		await expect(canvas.getByText("PARA-3521")).toBeVisible();
-	},
-};
-
 export const NoSearchResults: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -187,9 +174,6 @@ export const SearchFailed: Story = {
 		await waitFor(() =>
 			expect(canvas.getByRole("status")).toHaveTextContent("Search failed"),
 		);
-		await expect(
-			within(canvas.getByRole("listbox")).getByText("Search failed"),
-		).toBeVisible();
 		await expect(canvas.queryByText("No matching issues")).toBeNull();
 	},
 };

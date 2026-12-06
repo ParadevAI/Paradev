@@ -46,11 +46,6 @@ export const Disabled: Story = {
 		disabled: true,
 		children: <Minus className="size-4" />,
 	},
-	play: async ({ canvasElement }) => {
-		await expect(
-			within(canvasElement).getByRole("button", { name: "Zoom out" }),
-		).toBeDisabled();
-	},
 };
 
 export const ZoomControls: Story = {

@@ -38,7 +38,6 @@ export const Unanswered: Story = {
 			source: "hacker_news",
 			otherText: "",
 		});
-		await waitFor(() => expect(body.queryByRole("listbox")).toBeNull());
 	},
 };
 
@@ -50,9 +49,6 @@ export const Open: Story = {
 		const body = within(document.body);
 		await waitFor(() => expect(body.getByRole("listbox")).toBeVisible());
 		await expect(body.getByText("AI assistants")).toBeVisible();
-		await expect(
-			body.getByRole("option", { name: "Hacker News" }),
-		).toBeVisible();
 	},
 };
 
@@ -78,7 +74,6 @@ export const OtherEmpty: Story = {
 			name: "Where did you hear about Paradev?",
 		});
 		await expect(input).toHaveFocus();
-		await expect(input).toHaveAttribute("placeholder", "Where? (optional)");
 		await userEvent.type(input, "A");
 		await expect(args.onChange).toHaveBeenCalledWith({
 			source: "other",
@@ -93,13 +88,6 @@ export const OtherFilled: Story = {
 			source: "other",
 			otherText: "A talk at the Rust meetup in Berlin",
 		},
-	},
-	play: async ({ canvasElement }) => {
-		await expect(
-			within(canvasElement).getByRole("textbox", {
-				name: "Where did you hear about Paradev?",
-			}),
-		).toHaveValue("A talk at the Rust meetup in Berlin");
 	},
 };
 

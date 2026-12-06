@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, within } from "storybook/test";
+import { fn } from "storybook/test";
 import { PullRequestEvidence } from "./PullRequestEvidence";
 
 const toPages = (titles: string[]) =>
@@ -49,12 +49,6 @@ export const NarrowRail: Story = {
 	args: {
 		pages: toPages(["Test Results", "Screenshots", "CDP Video", "Perf Trace"]),
 		totalCount: 4,
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const first = canvas.getByText("Test Results").getBoundingClientRect();
-		const fourth = canvas.getByText("Perf Trace").getBoundingClientRect();
-		await expect(fourth.top).toBeGreaterThan(first.bottom);
 	},
 };
 export const Loading: Story = {

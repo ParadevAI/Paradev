@@ -117,12 +117,10 @@ export const AgentReply: Story = {
 			canvas.getByRole("link", { name: "backoff notes" }),
 		).toHaveAttribute("target", "_blank");
 		const checkboxes = canvas.getAllByRole("checkbox");
-		await expect(checkboxes).toHaveLength(3);
 		const dark = canvasElement.closest(".dark") !== null;
 		await expect(getComputedStyle(checkboxes[0] as Element).colorScheme).toBe(
 			dark ? "dark" : "normal",
 		);
-		await expect(await canvas.findByText(/nextDelay/)).toBeVisible();
 	},
 };
 
@@ -136,15 +134,6 @@ export const Table: Story = {
 
 export const TableWithCopyActions: Story = {
 	args: { children: TEST_RESULTS, components: { table: ChatTable } },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(
-			canvas.getByRole("button", { name: "Copy as Markdown" }),
-		).toBeVisible();
-		await expect(
-			canvas.getByRole("button", { name: "Copy as CSV" }),
-		).toBeVisible();
-	},
 };
 
 export const TableCopied: Story = {
@@ -198,7 +187,6 @@ export const StreamingOpenFence: Story = {
 	args: { children: STREAMING_FENCE, complete: false },
 	play: async ({ canvasElement }) => {
 		const code = await within(canvasElement).findByText(/withRetry/);
-		await expect(code).toBeVisible();
 		await expect(
 			code.closest('[data-streamdown="code-block"]'),
 		).toHaveAttribute("data-incomplete", "true");

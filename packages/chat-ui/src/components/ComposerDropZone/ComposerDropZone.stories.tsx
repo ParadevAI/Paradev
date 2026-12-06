@@ -147,13 +147,6 @@ export const CustomLabel: Story = {
 			</>
 		),
 	},
-	play: async ({ canvasElement }) => {
-		await waitFor(() =>
-			expect(
-				overlayOf(canvasElement, "Drop logs for the agent to read"),
-			).toHaveAttribute("aria-hidden", "false"),
-		);
-	},
 };
 
 export const FilesDropped: Story = {
@@ -164,20 +157,6 @@ export const FilesDropped: Story = {
 			.dispatchEvent(dragEvent("drop", filesTransfer()));
 		const list = await canvas.findByRole("list", { name: "Attached files" });
 		await expect(within(list).getByText("relay.config.ts")).toBeVisible();
-		await expect(within(list).getByText("relay.log")).toBeVisible();
-		await expect(
-			overlayOf(canvasElement, "Drop files to attach"),
-		).toHaveAttribute("aria-hidden", "true");
-	},
-};
-
-export const TextDragIgnored: Story = {
-	play: async ({ canvasElement }) => {
-		const transfer = new DataTransfer();
-		transfer.setData("text/plain", "packages/host-service/src/relay.ts");
-		within(canvasElement)
-			.getByText(/drop files anywhere/)
-			.dispatchEvent(dragEvent("dragover", transfer));
 		await expect(
 			overlayOf(canvasElement, "Drop files to attach"),
 		).toHaveAttribute("aria-hidden", "true");

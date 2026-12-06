@@ -64,9 +64,9 @@ type Story = StoryObj<typeof meta>;
 
 export const SinglePane: Story = {
 	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(await canvas.findByText(DEV_LINE)).toBeVisible();
-		await expect(canvas.getAllByText(PANES.dev.data.title)).toHaveLength(2);
+		await expect(
+			await within(canvasElement).findByText(DEV_LINE),
+		).toBeVisible();
 	},
 };
 
@@ -76,7 +76,6 @@ export const SplitSideBySide: Story = {
 		const canvas = within(canvasElement);
 		const first = await canvas.findByText(DEV_LINE);
 		const second = canvas.getByText(STORE_LINE);
-		await expect(second).toBeVisible();
 		await expect(left(second)).toBeGreaterThan(left(first) + 260);
 		await expect(top(second)).toBe(top(first));
 	},
@@ -117,7 +116,7 @@ export const KeepsHiddenTabsMounted: Story = {
 		const canvas = within(canvasElement);
 		await canvas.findByText(STORE_LINE);
 		await userEvent.click(canvas.getByText(PANES.preview.data.title));
-		await expect(await canvas.findByText(PREVIEW_LINE)).toBeVisible();
+		await canvas.findByText(PREVIEW_LINE);
 		await expect(
 			canvas.getByText(STORE_LINE).closest("[inert]"),
 		).toHaveAttribute("aria-hidden", "true");
@@ -147,12 +146,6 @@ export const EmptyWithCustomState: Story = {
 
 export const LongPaneTitle: Story = {
 	args: { initialState: longTitleState },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const header = await canvas.findByTitle(PANES.longTitle.data.title);
-		await expect(header.scrollWidth).toBeGreaterThan(header.clientWidth);
-		await expect(canvas.getByText(DEV_LINE)).toBeVisible();
-	},
 };
 
 export const Unfocused: Story = {

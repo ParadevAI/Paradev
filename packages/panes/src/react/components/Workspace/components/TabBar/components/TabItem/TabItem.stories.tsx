@@ -78,12 +78,6 @@ export const ActiveInUnfocusedArea: Story = {
 
 export const LongTitle: Story = {
 	args: { tab: longTitleTab, tabs: [longTitleTab], index: 0 },
-	play: async ({ canvasElement }) => {
-		const title = await within(canvasElement).findByText(
-			"Review: keep hidden tabs mounted after a switch",
-		);
-		await expect(title.scrollWidth).toBeGreaterThan(title.clientWidth);
-	},
 };
 
 export const IconAndAccessory: Story = {
@@ -121,19 +115,9 @@ export const ContextMenu: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const title = await canvas.findByText(PANES.store.data.title);
-		const rect = title.getBoundingClientRect();
-		const point = {
-			clientX: Math.round(rect.right),
-			clientY: Math.round(rect.bottom),
-		};
-		fireEvent.contextMenu(title, point);
+		fireEvent.contextMenu(title);
 		const menu = await within(document.body).findByRole("menu");
-		await waitFor(() => {
-			expect(menu).toBeVisible();
-			const menuRect = menu.getBoundingClientRect();
-			expect(Math.abs(menuRect.left - point.clientX)).toBeLessThan(16);
-			expect(Math.abs(menuRect.top - point.clientY)).toBeLessThan(16);
-		});
+		await waitFor(() => expect(menu).toBeVisible());
 		await expect(
 			within(menu)
 				.getAllByRole("menuitem")

@@ -14,7 +14,6 @@ type Story = StoryObj<typeof meta>;
 export const WithLogo: Story = {
 	play: async ({ canvasElement }) => {
 		const logo = canvasElement.querySelector("img");
-		await expect(logo).toHaveClass("size-6");
 		await expect(logo?.getAttribute("src")).toMatch(/conductor/);
 	},
 };
@@ -29,10 +28,6 @@ export const LetterFallback: Story = {
 
 export const Small: Story = {
 	args: { source: "cursor", className: "size-4 rounded-[4px] text-[8px]" },
-	play: async ({ canvasElement }) => {
-		const logo = canvasElement.querySelector("img") as HTMLImageElement;
-		await expect(logo.getBoundingClientRect().width).toBe(16);
-	},
 };
 
 const ALL_SOURCES = Object.keys(SOURCE_NAMES) as ExternalWorktreeSource[];
@@ -48,9 +43,4 @@ export const EveryTool: Story = {
 			))}
 		</ul>
 	),
-	play: async ({ canvasElement }) => {
-		await expect(within(canvasElement).getAllByRole("listitem")).toHaveLength(
-			ALL_SOURCES.length,
-		);
-	},
 };

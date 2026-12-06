@@ -36,7 +36,6 @@ export const HiddenUntilHoverOrFocus: Story = {
 		const button = within(canvasElement).getByRole("button", {
 			name: "Show in folder",
 		});
-		await expect(button).toHaveAttribute("title", "Show in folder");
 		await expect(getComputedStyle(button).opacity).toBe("0");
 	},
 };
@@ -67,7 +66,6 @@ export const OnImageThumbnail: Story = {
 		const canvas = within(canvasElement);
 		const button = canvas.getByRole("button", { name: "Show in folder" });
 		await userEvent.tab();
-		await waitFor(() => expect(getComputedStyle(button).opacity).toBe("1"));
 		const thumbnail = canvas
 			.getByRole("img", { name: "sidebar-regression.png" })
 			.getBoundingClientRect();

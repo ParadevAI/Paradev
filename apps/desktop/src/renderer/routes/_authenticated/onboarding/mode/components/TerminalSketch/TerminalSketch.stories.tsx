@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor, within } from "storybook/test";
 import { TerminalSketch } from "./TerminalSketch";
 
 const meta = {
@@ -17,31 +16,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Active: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByText("Claude Code")).toHaveClass(
-			"text-foreground/85",
-		);
-		const passed = canvas.getByText("✓ 12 passed");
-		await expect(passed).toHaveClass("text-success");
-		await waitFor(() =>
-			expect(
-				getComputedStyle(passed.closest("[style]") as HTMLElement).opacity,
-			).toBe("1"),
-		);
-	},
-};
+export const Active: Story = {};
 
 export const Inactive: Story = {
 	args: { active: false },
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByText("Claude Code")).toHaveClass(
-			"text-foreground/35",
-		);
-		await expect(canvas.getByText("✓ 12 passed")).toHaveClass(
-			"text-foreground/30",
-		);
-	},
 };

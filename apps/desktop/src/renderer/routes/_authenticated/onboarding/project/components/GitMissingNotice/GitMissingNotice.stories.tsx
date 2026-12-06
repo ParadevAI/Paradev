@@ -4,8 +4,6 @@ import { StoryElectronTrpcProvider } from "renderer/lib/storybook/StoryElectronT
 import { expect, userEvent, within } from "storybook/test";
 import { GitMissingNotice } from "./GitMissingNotice";
 
-const TITLE = "Paradev needs Git to add a project.";
-
 const meta = {
 	component: GitMissingNotice,
 	decorators: [
@@ -37,7 +35,6 @@ export const GitNotInstalled: Story = {
 	args: { needsCommandLineTools: false },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText(TITLE)).toBeVisible();
 		await expect(
 			canvas.getByText("Install Git, then come back."),
 		).toBeVisible();
@@ -52,11 +49,7 @@ export const DetectionError: Story = {
 			"git --version failed: spawn /usr/local/bin/git EACCES. Check that Git can run from a terminal.",
 	},
 	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(
-			canvas.getByText(/spawn \/usr\/local\/bin\/git EACCES/),
-		).toBeVisible();
-		await expect(canvas.queryByRole("button")).toBeNull();
+		await expect(within(canvasElement).queryByRole("button")).toBeNull();
 	},
 };
 

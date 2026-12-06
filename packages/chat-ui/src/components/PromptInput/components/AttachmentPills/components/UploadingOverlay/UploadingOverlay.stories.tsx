@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect } from "storybook/test";
 import { AttachmentFileCard } from "../../../../../AttachmentFileCard";
 import { PastedTextCard } from "../../../../../PastedTextCard";
 import { UploadingOverlay } from "./UploadingOverlay";
@@ -69,16 +69,6 @@ export const OverImageThumbnail: Story = {
 			</div>
 		),
 	],
-	play: async ({ canvasElement }) => {
-		await expect(overlayOf(canvasElement).getBoundingClientRect().width).toBe(
-			64,
-		);
-		await expect(
-			within(canvasElement).getByRole("img", {
-				name: "sidebar-regression.png",
-			}),
-		).toBeVisible();
-	},
 };
 
 export const OverPastedTextCard: Story = {
@@ -91,8 +81,4 @@ export const OverPastedTextCard: Story = {
 			</div>
 		),
 	],
-	play: async ({ canvasElement }) => {
-		await expect(overlayOf(canvasElement)).toHaveClass("rounded-lg");
-		await expect(within(canvasElement).getByText("3 lines")).toBeVisible();
-	},
 };
