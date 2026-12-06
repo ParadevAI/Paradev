@@ -21,9 +21,9 @@ export interface InstallClaudeCodeOptions {
 	workRoot?: string;
 	verifySignature: (binaryPath: string) => Promise<boolean>;
 	/**
-	 * Runs the downloaded binary's own `install` with no target, as Anthropic's
-	 * install.sh does unless the user names one, so the install keeps its
-	 * channel and updates itself.
+	 * Runs the downloaded binary's own `install <version>`. With the binary's
+	 * own version it copies itself; any other target downloads a build that was
+	 * never checked, with no progress output.
 	 */
 	runInstall: (binaryPath: string, args: string[]) => Promise<void>;
 	readVersion: (binaryPath: string) => Promise<string | null>;
@@ -101,9 +101,9 @@ export async function installClaudeCode(
 		}
 
 		emit({ stage: "installing" });
-		await options.runInstall(binaryPath, ["install"]);
+		await options.runInstall(binaryPath, ["install", version]);
 		const installedVersion = await options.readVersion(options.installedPath);
-		if (!installedVersion) throw new InstallError("install");
+		if (installedVersion !== version) throw new InstallError("install");
 		return {
 			stage: "done",
 			version: installedVersion,

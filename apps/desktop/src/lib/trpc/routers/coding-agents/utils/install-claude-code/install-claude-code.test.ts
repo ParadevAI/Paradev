@@ -44,7 +44,11 @@ function fakeReleases(
 	};
 }
 
-function run(fetch: ReturnType<typeof fakeReleases>, signed = true) {
+function run(
+	fetch: ReturnType<typeof fakeReleases>,
+	signed = true,
+	installedVersion = "9.9.9",
+) {
 	const installs: Array<{ binary: string; args: string[]; bytes: string }> = [];
 	const events: AgentInstallEvent[] = [];
 	const result = installClaudeCode({
@@ -60,7 +64,7 @@ function run(fetch: ReturnType<typeof fakeReleases>, signed = true) {
 				bytes: fs.readFileSync(binary, "utf8"),
 			});
 		},
-		readVersion: async () => "9.9.9",
+		readVersion: async () => installedVersion,
 		onProgress: (event) => events.push(event),
 	});
 	return { result, installs, events };
@@ -75,11 +79,17 @@ describe("installClaudeCode", () => {
 			path: "/home/u/.local/bin/claude",
 		});
 		expect(installs).toHaveLength(1);
-		// No target, as install.sh: a pinned version would stop its channel updates.
-		expect(installs[0]?.args).toEqual(["install"]);
+		expect(installs[0]?.args).toEqual(["install", "9.9.9"]);
 		expect(installs[0]?.bytes).toBe("pretend claude binary");
 		expect(events.map((event) => event.stage)).toContain("verifying");
 		expect(fs.existsSync(installs[0]?.binary ?? "")).toBe(false);
+	});
+
+	test("fails when the install sets up a version other than the verified one", async () => {
+		expect(await run(fakeReleases(), true, "9.9.8").result).toEqual({
+			stage: "failed",
+			reason: "install",
+		});
 	});
 
 	test("never runs a download whose SHA-256 differs from the manifest", async () => {

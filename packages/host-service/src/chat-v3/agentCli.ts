@@ -80,9 +80,6 @@ async function probeVersion(
 	} catch {
 		version = null;
 	}
-	// A miss is not kept: the app can install the agent a moment later.
-	if (version && !signal?.aborted)
-		cache.set(command, { at: Date.now(), version });
 	return version;
 }
 
@@ -133,5 +130,8 @@ export async function resolveAgentCli(options: {
 	) {
 		throw new Error(agentCliUnsupported({ ...options, found }));
 	}
+	// Only a usable version is kept: the app can install or update the agent
+	// a moment later, and Try again must see it.
+	cache.set(command, { at: Date.now(), version: found });
 	return { command, env, version: found };
 }
