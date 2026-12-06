@@ -1,11 +1,6 @@
 import { connectorConnections } from "@superset/trpc/connectors";
 import { ensureTeamsSubscriptions } from "@superset/trpc/integrations/microsoft-teams";
 
-import { verifyQstashRequest } from "@/lib/verifyQstash";
-
-export const dynamic = "force-dynamic";
-export const maxDuration = 60;
-
 /**
  * Keeps every Teams connection's Graph subscriptions alive.
  *
@@ -15,7 +10,7 @@ export const maxDuration = 60;
  * recreate for one that lapsed while the API was down. A connection whose
  * token can no longer be acquired is marked disconnected on the way.
  */
-export async function renewTeamsSubscriptions(): Promise<Response> {
+export async function renewTeamsSubscriptions() {
 	const rows = await connectorConnections("microsoft_teams");
 
 	const results = await Promise.allSettled(
@@ -39,17 +34,5 @@ export async function renewTeamsSubscriptions(): Promise<Response> {
 		console.error("[microsoft-teams/renew-subscriptions] failures", failures);
 	}
 
-	return Response.json({
-		connections: rows.length,
-		failed: failures.length,
-	});
-}
-
-export async function POST(request: Request): Promise<Response> {
-	const rejected = await verifyQstashRequest(
-		request,
-		await request.text(),
-		"/api/integrations/microsoft-teams/jobs/renew-subscriptions",
-	);
-	return rejected ?? renewTeamsSubscriptions();
+	return { connections: rows.length, failed: failures.length };
 }

@@ -1,17 +1,9 @@
 import { webhookEvents } from "@superset/db/schema";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
-
+import { DELIVERY_PREFIX_LENGTH } from "@/app/api/integrations/linear/webhook/deliveryIds";
+import { enqueueLinearDelivery } from "@/app/api/integrations/linear/webhook/queue";
 import { singleFlight } from "@/lib/singleFlight";
-import { verifyQstashRequest } from "@/lib/verifyQstash";
-import { DELIVERY_PREFIX_LENGTH } from "../../webhook/deliveryIds";
-import { enqueueLinearDelivery } from "../../webhook/queue";
 import { type AbandonedRow, planSweep } from "./planSweep";
-
-export const dynamic = "force-dynamic";
-export const maxDuration = 60;
-
-export const SWEEP_PATH =
-	"/api/integrations/linear/jobs/sweep-abandoned" as const;
 
 /**
  * How long a delivery has to sit unfinished before it counts as abandoned
@@ -82,9 +74,8 @@ const MAX_CONSECUTIVE_PUBLISH_FAILURES = 3;
  * every re-queue below is an HTTP publish made off that connection, so the
  * connection sits `idle in transaction` for as long as this loop runs. Two
  * clocks end a run that overruns and both end it the same way: `maxDuration`
- * kills the invocation (sixty seconds here, 300 in the scheduled function
- * `api/jobs/scheduled`), and Postgres closes an
- * idle-in-transaction connection at five minutes, taking the lock with it
+ * of `api/jobs/scheduled` kills the invocation at 300 seconds, and Postgres
+ * closes an idle-in-transaction connection at five minutes, taking the lock with it
  * while the run is still going. Either way the write-back below never commits,
  * so deliveries that *were* handed to QStash go uncounted and are re-queued
  * again next run without ever spending one of their five attempts — a delivery
@@ -96,7 +87,7 @@ const MAX_CONSECUTIVE_PUBLISH_FAILURES = 3;
  * bounds publishes that merely go slow, which is what actually runs a run out
  * of time and which that breaker never sees. Thirty seconds, plus at most one
  * `PUBLISH_TIMEOUT_MS` of overshoot on the publish in flight when the budget
- * expires, ends a run by thirty-three seconds, inside either `maxDuration`,
+ * expires, ends a run by thirty-three seconds, well inside both,
  * and leaves the write-back and the commit the rest.
  */
 const PUBLISH_BUDGET_MS = 30_000;
@@ -129,7 +120,7 @@ const PUBLISH_BUDGET_MS = 30_000;
  * of them being the 48.7s scan. The fence makes `received_at` the only usable
  * predicate, so the cost is the band and nothing else, permanently.
  */
-export async function sweepAbandonedLinearDeliveries(): Promise<Response> {
+export async function sweepAbandonedLinearDeliveries() {
 	// One sweep at a time. Two runs overlapping would re-queue the same
 	// deliveries twice, and a run is held open across its QStash publishes, so
 	// the lock also bounds this route to a single connection.
@@ -267,7 +258,7 @@ export async function sweepAbandonedLinearDeliveries(): Promise<Response> {
 
 	// Another run holds the lock. Its band overlaps this one's, so nothing is
 	// skipped by standing down.
-	if (!attempt.ran) return Response.json({ skipped: "already running" });
+	if (!attempt.ran) return { skipped: "already running" };
 
 	if (
 		attempt.result.requeued > 0 ||
@@ -276,14 +267,5 @@ export async function sweepAbandonedLinearDeliveries(): Promise<Response> {
 	) {
 		console.log("[linear/sweep-abandoned]", attempt.result);
 	}
-	return Response.json(attempt.result);
-}
-
-export async function POST(request: Request): Promise<Response> {
-	const rejected = await verifyQstashRequest(
-		request,
-		await request.text(),
-		SWEEP_PATH,
-	);
-	return rejected ?? sweepAbandonedLinearDeliveries();
+	return attempt.result;
 }

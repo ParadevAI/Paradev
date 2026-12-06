@@ -1,16 +1,6 @@
 import { type SQL, sql } from "drizzle-orm";
 
 import { singleFlight } from "@/lib/singleFlight";
-import { verifyQstashRequest } from "@/lib/verifyQstash";
-
-export const dynamic = "force-dynamic";
-
-/**
- * Matches the other long-running job routes. Without it this route took the
- * platform default, which is shorter than a single batch now takes, so a run
- * was killed mid-loop rather than ending on its own time budget.
- */
-export const maxDuration = 300;
 
 /**
  * How long an event record itself is worth keeping, separate from its body.
@@ -117,7 +107,7 @@ async function deleteAgedRows(
  * whole day partitions are dropped, which returns the space outright instead of
  * leaving dead tuples behind.
  */
-export async function enforceIngestRetention(): Promise<Response> {
+export async function enforceIngestRetention() {
 	// Sliced per target rather than shared, so the first table cannot spend the
 	// whole budget and leave the rest untouched. Moot at one target; not once a
 	// second joins, which is when it would be easy to miss.
@@ -134,25 +124,9 @@ export async function enforceIngestRetention(): Promise<Response> {
 				Date.now() + perTarget,
 			);
 		} catch (error) {
-			console.error(
-				`[ingest/enforce-retention] ${target.label} failed:`,
-				error,
-			);
-			return Response.json(
-				{ error: `Retention failed for ${target.label}`, results },
-				{ status: 500 },
-			);
+			throw new Error(`Retention failed for ${target.label}`, { cause: error });
 		}
 	}
 
-	return Response.json({ retainHours: RETAIN_HOURS, results });
-}
-
-export async function POST(request: Request): Promise<Response> {
-	const rejected = await verifyQstashRequest(
-		request,
-		await request.text(),
-		"/api/ingest/jobs/enforce-retention",
-	);
-	return rejected ?? enforceIngestRetention();
+	return { retainHours: RETAIN_HOURS, results };
 }
