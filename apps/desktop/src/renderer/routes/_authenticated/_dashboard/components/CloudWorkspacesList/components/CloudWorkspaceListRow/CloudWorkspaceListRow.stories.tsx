@@ -1,12 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { CloudWorkspaceListRow } from "./CloudWorkspaceListRow";
+import { chipLayoutWidths } from "./components/CloudWorkspaceRowChips/utils/pickChipLayout";
+import { CHIP_RESERVED_WIDTH } from "./constants";
 
 const meta = {
 	component: CloudWorkspaceListRow,
 	decorators: [
 		(Story, { parameters }) => (
 			<div
+				data-row-frame
 				className="bg-background p-6"
 				style={{ width: parameters.frameWidth ?? 880 }}
 			>
@@ -177,10 +180,52 @@ const chipsOf = (canvasElement: HTMLElement) => {
 	};
 };
 
-/** The chips of one width step are shown whole, inside the row, with no text cut. */
+/**
+ * Sets the frame so the chips get the middle of the widths where `step` is picked.
+ * The step edges move with font metrics, which differ between machines; the middle keeps a margin on both sides.
+ */
+const fitStep = async (
+	canvasElement: HTMLElement,
+	step: Step,
+	reserved: number,
+) => {
+	const measured = (key: string) =>
+		canvasElement.querySelector<HTMLElement>(`[data-measure="${key}"] > *`)
+			?.offsetWidth ?? 0;
+	const layouts = chipLayoutWidths({
+		repoFull: measured("repoFull"),
+		repoCompact: measured("repoCompact"),
+		pullRequest: measured("pullRequest"),
+		moreForPullRequests: measured("moreForPullRequests"),
+		moreForAll: measured("moreForAll"),
+	});
+	const index = layouts.findIndex(([layout]) => layout === step);
+	const lowest = layouts[index][1];
+	const highest = index === 0 ? lowest + 80 : layouts[index - 1][1];
+	await expect(highest - lowest).toBeGreaterThanOrEqual(24);
+	const frame = canvasElement.querySelector<HTMLElement>("[data-row-frame]");
+	const row = canvasElement
+		.querySelector("[data-measure]")
+		?.closest("td > span");
+	if (!frame || !row) throw new Error("The story has no row frame");
+	const target = Math.round((lowest + highest) / 2);
+	const available = row.clientWidth - reserved;
+	frame.style.width = `${frame.offsetWidth + target - available}px`;
+	await expect(row.clientWidth - reserved).toBe(target);
+};
+
+/** At the middle of its widths, the chips of one width step are shown whole, inside the row, with no text cut. */
 const showsStep =
-	(step: Step): Story["play"] =>
+	(step: Step, reserved = CHIP_RESERVED_WIDTH.withoutCreator): Story["play"] =>
 	async ({ canvasElement }) => {
+		await fitStep(canvasElement, step, reserved);
+		await waitFor(() => {
+			const shown = chipsOf(canvasElement);
+			expect(Boolean(shown.repo)).toBe(step !== "more");
+			expect(Boolean(shown.more)).toBe(
+				step === "repo-and-more" || step === "more",
+			);
+		});
 		const { repo, pullRequest, more } = chipsOf(canvasElement);
 		const cell = canvasElement.querySelector("td")?.getBoundingClientRect();
 		const expected = {
@@ -265,7 +310,7 @@ export const WidthCompactRepoWithCreator: Story = {
 			repos: [LONG_REPO],
 		},
 	},
-	play: showsStep("compact"),
+	play: showsStep("compact", CHIP_RESERVED_WIDTH.withCreator),
 };
 
 export const WidthRepoAndMore: Story = {

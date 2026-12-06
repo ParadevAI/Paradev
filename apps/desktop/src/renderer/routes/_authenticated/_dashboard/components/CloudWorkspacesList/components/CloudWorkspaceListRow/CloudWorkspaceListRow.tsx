@@ -10,6 +10,7 @@ import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 import { CloudWorkspaceStatus } from "renderer/routes/_authenticated/_dashboard/components/CloudWorkspaceStatus";
 import type { CloudPullRequest } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudPullRequests";
 import { CloudWorkspaceRowChips } from "./components/CloudWorkspaceRowChips";
+import { CHIP_RESERVED_WIDTH } from "./constants";
 
 export interface CloudWorkspaceListItem {
 	workspace: Pick<
@@ -94,7 +95,11 @@ export function CloudWorkspaceListRow({
 						pullRequests={pullRequests}
 						onOpenRepo={onOpenRepo}
 						onOpenPullRequest={onOpenPullRequest}
-						reservedWidth={showCreator ? 108 : 80}
+						reservedWidth={
+							showCreator
+								? CHIP_RESERVED_WIDTH.withCreator
+								: CHIP_RESERVED_WIDTH.withoutCreator
+						}
 					/>
 				</span>
 			</td>

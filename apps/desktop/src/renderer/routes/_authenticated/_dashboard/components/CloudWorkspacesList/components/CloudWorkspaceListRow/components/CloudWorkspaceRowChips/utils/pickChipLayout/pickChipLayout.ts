@@ -18,11 +18,8 @@ function span(widths: number[]) {
 	);
 }
 
-/** The widest layout whose chips fit in `available` pixels; the narrowest one when none fits. */
-export function pickChipLayout(
-	available: number,
-	widths: ChipWidths,
-): ChipLayout {
+/** Each layout that can show these chips, widest first, with the width it needs. */
+export function chipLayoutWidths(widths: ChipWidths): [ChipLayout, number][] {
 	const bothShown = widths.repoFull > 0 && widths.pullRequest > 0;
 	const layouts: [ChipLayout, number][] = [
 		["full", span([widths.repoFull, widths.pullRequest])],
@@ -34,6 +31,15 @@ export function pickChipLayout(
 			["more", widths.moreForAll],
 		);
 	}
+	return layouts;
+}
+
+/** The widest layout whose chips fit in `available` pixels; the narrowest one when none fits. */
+export function pickChipLayout(
+	available: number,
+	widths: ChipWidths,
+): ChipLayout {
+	const layouts = chipLayoutWidths(widths);
 	const fitting = layouts.find(([, width]) => width <= available);
 	return (fitting ?? layouts[layouts.length - 1])[0];
 }
