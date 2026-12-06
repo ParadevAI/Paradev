@@ -91,6 +91,7 @@ const identity: SandboxIdentity = {
 	SUPERSET_BUNDLE_SHA: bundle.sha256,
 	SUPERSET_API_URL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001",
 	HOST_SERVICE_SAZABI_SENTRY_DSN: "https://sazabi@intake.sazabi.invalid/0",
+	HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 	SUPERSET_SANDBOX_WORKSPACE_ID: workspaceId,
 	SUPERSET_SANDBOX_ORGANIZATION_ID: randomUUID(),
 	SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify([

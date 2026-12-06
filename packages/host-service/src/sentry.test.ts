@@ -1,17 +1,25 @@
 import { describe, expect, it } from "bun:test";
+import { InMemoryLogRecordExporter } from "@opentelemetry/sdk-logs";
 import {
 	createEnvelope,
 	createSessionEnvelope,
 	type Envelope,
 	makeSession,
 } from "@sentry/core";
-import { hostSentryOptions } from "./sentry";
+import { hostSazabiLogs, hostSentryOptions } from "./sentry";
 
 const DSN = "https://public@o0.ingest.sentry.io/0";
 const SAZABI_DSN = "https://sazabi@intake.sazabi.invalid/0";
+const OTLP_URL = "https://otlp-key.intake.sazabi.invalid";
 const DSNS = {
 	HOST_SERVICE_SENTRY_DSN: DSN,
 	HOST_SERVICE_SAZABI_SENTRY_DSN: SAZABI_DSN,
+	HOST_SERVICE_SAZABI_OTLP_URL: OTLP_URL,
+};
+const BOX = {
+	...DSNS,
+	SUPERSET_HOST_RUN_MODE: "sandbox",
+	SUPERSET_SANDBOX_BOX_LOGS: "1",
 };
 
 function sendsLines(env: NodeJS.ProcessEnv): boolean {
@@ -41,6 +49,7 @@ async function receivers(envelope: Envelope): Promise<string[]> {
 			{
 				HOST_SERVICE_SENTRY_DSN: `http://public@127.0.0.1:${sentry.port}/1`,
 				HOST_SERVICE_SAZABI_SENTRY_DSN: `http://sazabi@127.0.0.1:${sazabi.port}/0`,
+				HOST_SERVICE_SAZABI_OTLP_URL: OTLP_URL,
 			},
 			"org",
 		);
@@ -75,8 +84,53 @@ describe("hostSentryOptions", () => {
 
 	it("refuses a Sentry DSN without a Sazabi DSN", () => {
 		expect(() =>
-			hostSentryOptions({ HOST_SERVICE_SENTRY_DSN: DSN }, "org"),
+			hostSentryOptions(
+				{
+					HOST_SERVICE_SENTRY_DSN: DSN,
+					HOST_SERVICE_SAZABI_OTLP_URL: OTLP_URL,
+				},
+				"org",
+			),
 		).toThrow();
+	});
+
+	it("refuses a Sentry DSN without a Sazabi OTLP URL", () => {
+		expect(() =>
+			hostSentryOptions(
+				{
+					HOST_SERVICE_SENTRY_DSN: DSN,
+					HOST_SERVICE_SAZABI_SENTRY_DSN: SAZABI_DSN,
+				},
+				"org",
+			),
+		).toThrow();
+	});
+
+	it("withholds a box line that carries the OTLP intake host", () => {
+		const options = hostSentryOptions(BOX, "org");
+		expect(
+			options?.beforeSendLog?.({
+				level: "info",
+				message: `[sandbox] intake: ${new URL(OTLP_URL).host}`,
+				attributes: { "sentry.origin": "auto.log.console" },
+			}),
+		).toEqual({
+			level: "info",
+			message: "box.logs.withheld",
+			attributes: { "sentry.origin": "auto.log.console" },
+		});
+	});
+
+	it("drops the breadcrumb of a request to the OTLP intake", () => {
+		const options = hostSentryOptions(DSNS, "org");
+		const other = { category: "http", data: { url: "https://api.github.com" } };
+		expect(
+			options?.beforeBreadcrumb?.(
+				{ category: "http", data: { url: `${OTLP_URL}/v1/logs` } },
+				{},
+			),
+		).toBe(null);
+		expect(options?.beforeBreadcrumb?.(other, {})).toBe(other);
 	});
 
 	it("withholds a box line that carries the Sazabi DSN", () => {
@@ -118,6 +172,7 @@ describe("hostSentryOptions", () => {
 			const env: NodeJS.ProcessEnv = {
 				HOST_SERVICE_SENTRY_DSN: `http://public@127.0.0.1:${server.port}/1`,
 				HOST_SERVICE_SAZABI_SENTRY_DSN: `http://sazabi@127.0.0.1:${server.port}/0`,
+				HOST_SERVICE_SAZABI_OTLP_URL: OTLP_URL,
 			};
 			const options = hostSentryOptions(env, "org");
 			if (!options?.beforeSend || typeof options.transport !== "function") {
@@ -214,5 +269,53 @@ describe("hostSentryOptions", () => {
 			message: "box.logs.withheld",
 			attributes: { "sentry.origin": "auto.log.console" },
 		});
+	});
+});
+
+describe("hostSazabiLogs", () => {
+	it("sends a flagged box's lines with the service resource and the box's attributes", async () => {
+		const exporter = new InMemoryLogRecordExporter();
+		const logs = hostSazabiLogs(
+			{
+				...BOX,
+				SUPERSET_SANDBOX_WORKSPACE_ID: "ws-1",
+				HOST_SERVICE_SENTRY_RELEASE: "2.0.15",
+				HOST_SERVICE_SENTRY_ENVIRONMENT: "production",
+			},
+			"org-1",
+			() => exporter,
+		);
+		logs?.emit({ level: "info", message: "[sandbox] ready" });
+		await logs?.flush(1_000);
+		const [record] = exporter.getFinishedLogRecords();
+		expect(record?.resource.attributes).toEqual({
+			"service.name": "host-service",
+			"service.version": "2.0.15",
+			"deployment.environment.name": "production",
+			run_mode: "sandbox",
+		});
+		expect(record?.severityText).toBe("info");
+		expect(record?.body).toBe("[sandbox] ready");
+		expect(record?.attributes).toMatchObject({
+			"cloud_workspace.id": "ws-1",
+			"organization.id": "org-1",
+			"log.source": "host-service",
+		});
+	});
+
+	it("sends nothing from a host without box logs or with DO_NOT_TRACK", () => {
+		expect(hostSazabiLogs(DSNS, "org")).toBe(null);
+		expect(
+			hostSazabiLogs(
+				{
+					...DSNS,
+					SUPERSET_HOST_RUN_MODE: "local",
+					SUPERSET_SANDBOX_BOX_LOGS: "1",
+				},
+				"org",
+			),
+		).toBe(null);
+		expect(hostSazabiLogs({ ...BOX, DO_NOT_TRACK: "1" }, "org")).toBe(null);
+		expect(hostSazabiLogs(BOX, "org")).not.toBe(null);
 	});
 });
