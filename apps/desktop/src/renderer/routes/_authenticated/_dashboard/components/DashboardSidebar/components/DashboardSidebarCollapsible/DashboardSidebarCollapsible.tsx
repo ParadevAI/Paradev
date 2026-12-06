@@ -1,5 +1,5 @@
 import { cn } from "@superset/ui/utils";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 
 interface DashboardSidebarCollapsibleProps {
@@ -14,6 +14,7 @@ export function DashboardSidebarCollapsible({
 	className,
 	children,
 }: DashboardSidebarCollapsibleProps) {
+	const reducedMotion = useReducedMotion();
 	return (
 		<AnimatePresence initial={false}>
 			{!isCollapsed && (
@@ -21,7 +22,7 @@ export function DashboardSidebarCollapsible({
 					initial={{ height: 0, opacity: 0 }}
 					animate={{ height: "auto", opacity: 1 }}
 					exit={{ height: 0, opacity: 0 }}
-					transition={{ duration: 0.15, ease: "easeOut" }}
+					transition={{ duration: reducedMotion ? 0 : 0.15, ease: "easeOut" }}
 					className={cn("overflow-hidden", className)}
 				>
 					{children}
