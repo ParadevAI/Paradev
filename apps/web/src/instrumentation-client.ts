@@ -41,7 +41,9 @@ posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
 registerBaseProperties();
 
 Sentry.init({
-	dsn: env.NEXT_PUBLIC_SENTRY_DSN_WEB,
+	// Only fills the envelope header: the /monitoring rewrite carries the Sazabi key.
+	dsn: "https://sazabi@sazabi.invalid/0",
+	tunnel: "/monitoring",
 	environment: env.NEXT_PUBLIC_SENTRY_ENVIRONMENT,
 	enabled: env.NEXT_PUBLIC_SENTRY_ENVIRONMENT === "production",
 	replaysSessionSampleRate: 0,

@@ -118,7 +118,9 @@ async function initSentry() {
 		]);
 
 	Sentry.init({
-		dsn: env.NEXT_PUBLIC_SENTRY_DSN_MARKETING,
+		// Only fills the envelope header: the /monitoring rewrite carries the Sazabi key.
+		dsn: "https://sazabi@sazabi.invalid/0",
+		tunnel: "/monitoring",
 		environment: env.NEXT_PUBLIC_SENTRY_ENVIRONMENT,
 		enabled: env.NEXT_PUBLIC_SENTRY_ENVIRONMENT === "production",
 		replaysSessionSampleRate: 0,

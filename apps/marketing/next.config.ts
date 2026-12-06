@@ -18,6 +18,18 @@ if (process.env.NODE_ENV !== "production") {
 	});
 }
 
+const sazabiDsn = process.env.SAZABI_SENTRY_DSN
+	? new URL(process.env.SAZABI_SENTRY_DSN)
+	: null;
+const sazabiRewrites = sazabiDsn
+	? [
+			{
+				source: "/monitoring",
+				destination: `${sazabiDsn.origin}/api${sazabiDsn.pathname}/envelope/?sentry_version=7&sentry_key=${sazabiDsn.username}`,
+			},
+		]
+	: [];
+
 const isProduction = process.env.NODE_ENV === "production";
 // The leaderboard/fight/stats pages call the API from the browser
 // (leaderboardClient). Hard-coded prod fallback so the header stays correct
@@ -35,7 +47,6 @@ const apiOrigin = process.env.NEXT_PUBLIC_API_URL
 // - Work at a Startup job board (+ its hCaptcha) on /careers
 // - PostHog goes through the same-origin /ingest rewrite; ui_host is listed
 //   so the toolbar can still connect.
-// - Sentry browser SDK reports to *.ingest.sentry.io
 const googleAdsScripts = [
 	"https://www.googletagmanager.com",
 	"https://www.googleadservices.com",
@@ -50,8 +61,6 @@ const contentSecurityPolicy = [
 	[
 		"connect-src 'self'",
 		...withOwnDomainTwins([apiOrigin]),
-		"https://*.ingest.sentry.io",
-		"https://*.sentry.io",
 		"https://us.posthog.com",
 		"https://cloudflareinsights.com",
 		"https://www.google.com",
@@ -140,6 +149,7 @@ const config: NextConfig = {
 
 	async rewrites() {
 		return [
+			...sazabiRewrites,
 			{
 				source: "/ingest/static/:path*",
 				destination: "https://us-assets.i.posthog.com/static/:path*",
@@ -289,7 +299,6 @@ export default withSentryConfig(config, {
 	silent: !process.env.CI,
 	authToken: process.env.SENTRY_AUTH_TOKEN,
 	widenClientFileUpload: true,
-	tunnelRoute: "/monitoring",
 	disableLogger: true,
 	automaticVercelMonitors: true,
 });

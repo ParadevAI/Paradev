@@ -163,9 +163,9 @@ export const config = {
 	// and anything with a file extension (feeds, llms.txt, images, favicon) —
 	// those live at the root on purpose.
 	//
-	// `ingest` (PostHog, via next.config rewrites) and `monitoring` (Sentry's
-	// tunnelRoute) are extensionless, so without naming them here they get
-	// rewritten to /en/... and 404. That is silent: posthog-js still loads,
+	// `ingest` (PostHog) and `monitoring` (Sentry envelopes to Sazabi), both
+	// next.config rewrites, are extensionless, so without naming them here
+	// they get rewritten to /en/... and 404. That is silent: posthog-js still loads,
 	// because /ingest/static/*.js has a dot and slips through this matcher,
 	// and then every capture request dies. It cost four days of marketing
 	// analytics and Sentry reporting in 2026-08. apps/web and apps/api

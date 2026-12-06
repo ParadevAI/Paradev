@@ -15,6 +15,18 @@ if (process.env.NODE_ENV !== "production") {
 	});
 }
 
+const sazabiDsn = process.env.SAZABI_SENTRY_DSN
+	? new URL(process.env.SAZABI_SENTRY_DSN)
+	: null;
+const sazabiRewrites = sazabiDsn
+	? [
+			{
+				source: "/monitoring",
+				destination: `${sazabiDsn.origin}/api${sazabiDsn.pathname}/envelope/?sentry_version=7&sentry_key=${sazabiDsn.username}`,
+			},
+		]
+	: [];
+
 const withMDX = createMDX();
 
 // A documentation page URL: no file extension, and not a route with its own
@@ -185,6 +197,7 @@ const config = {
 					source: "/:path*.md",
 					destination: "/llms.mdx/:path*",
 				},
+				...sazabiRewrites,
 				// PostHog rewrites
 				{
 					source: "/ingest/static/:path*",
@@ -210,5 +223,4 @@ export default withSentryConfig(withMDX(config), {
 	applicationKey: "superset-docs",
 	silent: !process.env.CI,
 	widenClientFileUpload: true,
-	tunnelRoute: "/monitoring",
 });
