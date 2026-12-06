@@ -11,7 +11,7 @@ export type SingleFlightTx = PgTransaction<any, any, any>;
  * Runs `fn` under a job-scoped advisory lock, or reports `ran: false` without
  * running it when another invocation already holds the lock.
  *
- * QStash fires the periodic job routes on a fixed cadence with no regard for
+ * Schedules fire the periodic jobs on a fixed cadence with no regard for
  * whether the previous tick finished, and each of these jobs costs more per
  * batch than its cadence, so left alone they stack: on 2026-09-02 production
  * had 24 copies of the redispatch sweep, 6 of the payload pruner and 4 of the

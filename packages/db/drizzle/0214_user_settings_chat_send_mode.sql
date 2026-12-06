@@ -1,1 +1,0 @@
-ALTER TABLE "user_settings" ADD COLUMN "chat_send_mode" text DEFAULT 'steer' NOT NULL;

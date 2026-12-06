@@ -16,12 +16,6 @@ export const TERMINAL_ID_ENV_KEYS = [
 const PS_PID_BATCH = 200;
 
 /**
- * Above this many pids, whole-table `ps -ax` reads avoid spawning a separate
- * command/environment pair for each batch on busy machines.
- */
-const PS_WHOLE_TABLE_THRESHOLD = PS_PID_BATCH;
-
-/**
  * Read the owning terminal id from each process's environment.
  *
  * Every terminal's shell is spawned with SUPERSET_TERMINAL_ID, and every
@@ -77,25 +71,6 @@ async function readTerminalIdsDarwin(
 		timeout: EXEC_TIMEOUT_MS,
 		signal,
 	};
-	if (pids.length > PS_WHOLE_TABLE_THRESHOLD) {
-		const wanted = new Set(pids);
-		const commands = await runTolerant(
-			psCommand(),
-			["-ww", "-axo", "pid=,command="],
-			options,
-		);
-		const output = await runTolerant(
-			psCommand(),
-			["-Eww", "-axo", "pid=,command="],
-			options,
-		);
-		const values = new Map<number, string | null>();
-		for (const [pid, value] of parsePsEnvOutput(output, commands)) {
-			if (wanted.has(pid)) values.set(pid, value);
-		}
-		return values;
-	}
-
 	const values = new Map<number, string | null>();
 	for (let i = 0; i < pids.length; i += PS_PID_BATCH) {
 		const batch = pids.slice(i, i + PS_PID_BATCH);

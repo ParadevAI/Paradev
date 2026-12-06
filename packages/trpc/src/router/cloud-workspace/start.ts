@@ -139,27 +139,31 @@ export interface StartCloudWorkspaceInput {
 	/** Normalized workspace tags, filed under `userId`. */
 	tags?: string[];
 	beforeProvision?: (workspaceId: string) => Promise<void>;
+	/** The caller's own id for the workspace; an id already taken fails the create. */
+	id?: string;
 }
 
-async function start(args: StartCloudWorkspaceInput) {
-	const openAsChat =
-		args.chat === true && supportsCloudAgentChat(args.launch?.agent);
-	const environment = await loadUsableEnvironment(args);
+async function bootableMachineSize(
+	args: StartCloudWorkspaceInput,
+	environmentMachineSize: string | null,
+) {
 	const size =
 		(await resolveMachineSize(
 			args.organizationId,
-			args.machineSize ?? environment.machineSize,
+			args.machineSize ?? environmentMachineSize,
 		)) ??
 		(args.machineSize
 			? null
 			: await resolveMachineSize(args.organizationId, undefined));
 	if (!size) throw machineSizeNotAvailable(args.machineSize);
-	const machineSize = size.name;
 	await assertMayBoot(args.organizationId, size.vcpus);
+	return size.name;
+}
 
+async function reachableRepositories(args: StartCloudWorkspaceInput) {
 	// A workspace is started from an environment, and the environment's
 	// repositories are its checkouts.
-	const repositories = await environmentRepositoryRows(environment.id);
+	const repositories = await environmentRepositoryRows(args.environmentId);
 	if (repositories.length === 0) {
 		throw userError({
 			code: "BAD_REQUEST",
@@ -168,11 +172,6 @@ async function start(args: StartCloudWorkspaceInput) {
 			i18nKey: "serverError.cloudWorkspace.environmentHasNoRepositories",
 		});
 	}
-	const primary = primaryRepository(
-		repositories,
-		environment.primaryRepositoryId,
-	) as (typeof repositories)[number];
-	const branch = args.branch ?? primary.defaultBranch;
 	// A connected person's workspace acts as them on GitHub, so a
 	// repository they cannot see would fail to clone later; say so now.
 	const githubToken = await githubUserTokenFor(args.userId);
@@ -189,12 +188,28 @@ async function start(args: StartCloudWorkspaceInput) {
 			});
 		}
 	}
+	return repositories;
+}
+
+async function start(args: StartCloudWorkspaceInput) {
+	const openAsChat =
+		args.chat === true && supportsCloudAgentChat(args.launch?.agent);
+	const environment = await loadUsableEnvironment(args);
+	const [machineSize, repositories] = await Promise.all([
+		bootableMachineSize(args, environment.machineSize),
+		reachableRepositories(args),
+	]);
+	const primary = primaryRepository(
+		repositories,
+		environment.primaryRepositoryId,
+	) as (typeof repositories)[number];
+	const branch = args.branch ?? primary.defaultBranch;
 
 	// The id is generated here rather than by the database so the sandbox
 	// name can be derived before the insert. A placeholder would briefly
 	// leave two rows sharing ("vercel", ""), which the unique constraint
 	// rejects whenever two creates overlap.
-	const id = crypto.randomUUID();
+	const id = args.id ?? crypto.randomUUID();
 	const providerSandboxId = sandboxNameFor(id);
 	const name = args.name ?? FALLBACK_NAME;
 	const [row] = await db
@@ -213,6 +228,7 @@ async function start(args: StartCloudWorkspaceInput) {
 			createdByUserId: args.userId,
 			prompt: (args.typedPrompt ?? args.prompt)?.trim() || null,
 		})
+		.onConflictDoNothing()
 		.returning();
 	if (!row) {
 		throw userError({

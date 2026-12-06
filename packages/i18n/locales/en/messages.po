@@ -496,7 +496,7 @@ msgstr "{0} ending in {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} files already exist in {where}. Do you want to replace them?"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
+#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-hours"
@@ -958,6 +958,9 @@ msgstr "{count, plural, one {in # workspace in the last 30 days} other {in # wor
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {in # workspace} other {in # workspaces}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 
@@ -1090,12 +1093,6 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
-
-msgid "{held} allowance + {over} overage"
-msgstr "{held} allowance + {over} overage"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} allowance + <0>{over} overage</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# hidden line} other {# hidden lines}}"
@@ -1529,6 +1526,12 @@ msgstr "{used} used"
 
 msgid "{used} used by you"
 msgstr "{used} used by you"
+
+msgid "{used} used of {held}"
+msgstr "{used} used of {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} used of {held} ({over} overage)"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} and {others} joined and left."
@@ -3370,9 +3373,6 @@ msgstr "At a glance"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 
@@ -4826,6 +4826,9 @@ msgstr "Close {displayName}"
 
 msgid "Close {label} tab"
 msgstr "Close {label} tab"
+
+msgid "Close {title}"
+msgstr "Close {title}"
 
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
@@ -6464,6 +6467,9 @@ msgstr "Couldn't name \"{name}\" automatically"
 msgid "Couldn't open in Chat Interface"
 msgstr "Couldn't open in Chat Interface"
 
+msgid "Couldn't open the file for editing"
+msgstr "Couldn't open the file for editing"
+
 msgid "Couldn't open the screenshot"
 msgstr "Couldn't open the screenshot"
 
@@ -6994,6 +7000,9 @@ msgstr "Current level"
 
 msgid "Current pace"
 msgstr "Current pace"
+
+msgid "Current period"
+msgstr "Current period"
 
 msgid "Current plan"
 msgstr "Current plan"
@@ -8108,9 +8117,6 @@ msgstr "Each surface has its own typography. Changes appear immediately in the l
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
-
-msgid "Earlier period"
-msgstr "Earlier period"
 
 msgid "Early 2024"
 msgstr "Early 2024"
@@ -11369,6 +11375,12 @@ msgstr "Last 4 weeks"
 msgid "Last 6 months"
 msgstr "Last 6 months"
 
+msgid "Last 7 days"
+msgstr "Last 7 days"
+
+msgid "Last 90 days"
+msgstr "Last 90 days"
+
 msgid "Last active"
 msgstr "Last active"
 
@@ -11436,9 +11448,6 @@ msgstr "Latency"
 
 msgid "Later messages are removed."
 msgstr "Later messages are removed."
-
-msgid "Later period"
-msgstr "Later period"
 
 msgid "Latest"
 msgstr "Latest"
@@ -13141,6 +13150,9 @@ msgstr "Next match"
 msgid "Next page"
 msgstr "Next page"
 
+msgid "Next question"
+msgstr "Next question"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Next Right Sidebar Tab"
 
@@ -13598,6 +13610,9 @@ msgstr "No pages match this filter"
 msgid "No pages yet"
 msgstr "No pages yet"
 
+msgid "No panes open"
+msgstr "No panes open"
+
 msgid "No payload is stored for this run."
 msgstr "No payload is stored for this run."
 
@@ -13763,6 +13778,9 @@ msgstr "No stars in this range."
 
 msgid "No Stripe customer found"
 msgstr "No Stripe customer found"
+
+msgid "No tabs open"
+msgstr "No tabs open"
 
 msgid "no tags"
 msgstr "no tags"
@@ -13950,6 +13968,9 @@ msgstr "Not detected in the workspace right now"
 msgid "Not enough data yet"
 msgstr "Not enough data yet"
 
+msgid "Not enough history in this range to draw a chart."
+msgstr "Not enough history in this range to draw a chart."
+
 msgid "Not found"
 msgstr "Not found"
 
@@ -14127,6 +14148,9 @@ msgstr "of {0}"
 
 msgid "of {held}"
 msgstr "of {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "of {held} <0>({over} overage)</0>"
 
 msgid "of {total}"
 msgstr "of {total}"
@@ -15081,6 +15105,9 @@ msgstr "Our investors"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 
+msgid "Out of credits"
+msgstr "Out of credits"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Out of memory"
@@ -16033,8 +16060,14 @@ msgstr "Previous match"
 msgid "Previous page"
 msgstr "Previous page"
 
+msgid "Previous period"
+msgstr "Previous period"
+
 msgid "Previous prompts"
 msgstr "Previous prompts"
+
+msgid "Previous question"
+msgstr "Previous question"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Previous Right Sidebar Tab"
@@ -18364,6 +18397,9 @@ msgstr "Search docs..."
 msgid "Search environments..."
 msgstr "Search environments..."
 
+msgid "Search failed"
+msgstr "Search failed"
+
 msgid "Search files"
 msgstr "Search files"
 
@@ -18378,6 +18414,9 @@ msgstr "Search files…"
 
 msgid "Search fonts..."
 msgstr "Search fonts..."
+
+msgid "Search for a command to run..."
+msgstr "Search for a command to run..."
 
 msgid "Search GitHub issues"
 msgstr "Search GitHub issues"
@@ -19055,6 +19094,10 @@ msgstr "Shade is relative to this developer's busiest day"
 msgid "Shape"
 msgstr "Shape"
 
+msgid "Share"
+msgstr "Share"
+
+msgctxt "part of the total usage"
 msgid "Share"
 msgstr "Share"
 
@@ -20550,6 +20593,9 @@ msgstr "T3 Code worktrees are plain Git worktrees. {0} uses them where they are.
 msgid "Tab"
 msgstr "Tab"
 
+msgid "Tab {number}"
+msgstr "Tab {number}"
+
 msgid "Tab per command"
 msgstr "Tab per command"
 
@@ -20986,6 +21032,9 @@ msgstr "The desktop app runs on macOS and Linux. Windows is not yet available. I
 
 msgid "The Dev can't post there."
 msgstr "The Dev can't post there."
+
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
 
 msgid "The device that hosts this project is unavailable."
 msgstr "The device that hosts this project is unavailable."
@@ -22159,6 +22208,9 @@ msgstr "Travel & Places"
 msgid "Tree view"
 msgstr "Tree view"
 
+msgid "Trend"
+msgstr "Trend"
+
 msgid "Triage issues and failing CI"
 msgstr "Triage issues and failing CI"
 
@@ -22795,9 +22847,6 @@ msgstr "Usage"
 
 msgid "Usage is out of date"
 msgstr "Usage is out of date"
-
-msgid "Usage limit"
-msgstr "Usage limit"
 
 msgid "Usage limit reached"
 msgstr "Usage limit reached"

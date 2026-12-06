@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 import {
 	DropdownMenu,
@@ -87,10 +88,13 @@ function AddTabButton<_TData>({
 	renderAddTabMenu?: (actions: AddTabMenuActions) => ReactNode;
 	onAddTab?: () => void;
 }) {
+	const { t } = useLingui();
 	const pendingActionRef = useRef<(() => void) | null>(null);
 	const isCards = usePaneAppearance() === "cards";
+	const label = t({ message: "New tab" });
 	const button = isCards ? (
 		<button
+			aria-label={label}
 			className={HEADER_ICON_BUTTON_CLASS}
 			type="button"
 			onClick={onAddTab}
@@ -99,6 +103,7 @@ function AddTabButton<_TData>({
 		</button>
 	) : (
 		<Button
+			aria-label={label}
 			className="ml-1.5 size-7 rounded-md border border-border/60 bg-muted/30 px-1 text-muted-foreground shadow-none hover:bg-accent/60 hover:text-foreground"
 			size="icon"
 			type="button"

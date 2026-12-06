@@ -1328,6 +1328,116 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	describe("a prompt sent before the agent started", () => {
+		const startGated = (agent: FakeAcpAgent, resume?: string) => {
+			let launched = () => {};
+			const started = startAdapter(
+				agent,
+				resume,
+				{},
+				{
+					launch: () =>
+						new Promise((resolve) => {
+							launched = () => resolve({ command: "fake" });
+						}),
+				},
+			);
+			return { ...started, launched: () => launched() };
+		};
+		const turnsOf = (events: AdapterEvent[]) =>
+			events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
+		const prompt = (adapter: AcpAdapter, text: string) =>
+			adapter.prompt([{ type: "text", text }]);
+
+		it("opens its turn at once, keeps the session starting, and runs under that turn", async () => {
+			const agent = new FakeAcpAgent();
+			const { adapter, events, launched } = startGated(agent);
+			prompt(adapter, "hi");
+			await flush();
+
+			expect(turnsOf(events).map((turn) => turn.status)).toEqual(["running"]);
+			expect(sessionsOf(events).map((s) => s.status)).toEqual(["starting"]);
+
+			launched();
+			await flush(40);
+
+			expect(agent.sent.map((f) => f.method)).toContain("session/prompt");
+			expect(new Set(turnsOf(events).map((turn) => turn.id)).size).toBe(1);
+			expect(turnsOf(events).at(-1)?.status).toBe("completed");
+			await adapter.dispose();
+		});
+
+		it("on a resume, is sent and completes", async () => {
+			const agent = new FakeAcpAgent();
+			const { adapter, events, launched } = startGated(agent, "sess-1");
+			prompt(adapter, "hi");
+			launched();
+			await flush(40);
+
+			expect(agent.sent.map((f) => f.method)).toContain("session/prompt");
+			expect(turnsOf(events).at(-1)?.status).toBe("completed");
+			expect(
+				turnsOf(events).filter((t) => t.status === "running"),
+			).toHaveLength(1);
+			await adapter.dispose();
+		});
+
+		it("runs each of two prompts in order and leaves no turn running", async () => {
+			const agent = new FakeAcpAgent();
+			const { adapter, events, launched } = startGated(agent);
+			prompt(adapter, "one");
+			prompt(adapter, "two");
+			launched();
+			await flush(80);
+
+			const prompts = agent.sent.filter((f) => f.method === "session/prompt");
+			expect(prompts.map((f) => JSON.stringify(f.params))).toEqual([
+				expect.stringContaining("one"),
+				expect.stringContaining("two"),
+			]);
+			const last = new Map(
+				turnsOf(events).map((turn) => [turn.id, turn.status]),
+			);
+			expect([...last.values()]).toEqual(["completed", "completed"]);
+			await adapter.dispose();
+		});
+
+		it("cancelled, is never sent and ends interrupted, also when the agent is signed out", async () => {
+			for (const signedOut of [false, true]) {
+				const agent = new FakeAcpAgent();
+				if (signedOut) agent.newSessionError = "Authentication required";
+				const { adapter, events, launched } = startGated(agent);
+				prompt(adapter, "hi");
+				adapter.cancelTurn();
+				launched();
+				await flush(40);
+
+				expect(agent.sent.map((f) => f.method)).not.toContain("session/prompt");
+				expect(turnsOf(events).map((turn) => turn.status)).toEqual([
+					"running",
+					"interrupted",
+				]);
+				await adapter.dispose();
+			}
+		});
+
+		it("fails once when the session cannot open", async () => {
+			for (const error of ["Authentication required", "boom"]) {
+				const agent = new FakeAcpAgent();
+				agent.newSessionError = error;
+				const { adapter, events, launched } = startGated(agent);
+				prompt(adapter, "hi");
+				launched();
+				await flush(40);
+
+				const turns = turnsOf(events);
+				expect(new Set(turns.map((turn) => turn.id)).size).toBe(1);
+				expect(turns.filter((t) => t.status === "failed")).toHaveLength(1);
+				await adapter.dispose();
+			}
+		});
+	});
+
 	it("never emits an item with an empty turnId (history replay before any turn)", async () => {
 		const agent = new FakeAcpAgent();
 		let counter = 0;

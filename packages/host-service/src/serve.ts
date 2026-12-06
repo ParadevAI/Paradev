@@ -12,7 +12,7 @@ import {
 } from "./providers/auth";
 import { LocalGitCredentialProvider } from "./providers/git";
 import { PskHostAuthProvider } from "./providers/host-auth";
-import { provisionAgentIntegrations } from "./runtime/agent-provisioning";
+import { startAgentIntegrationsProvisioning } from "./runtime/agent-provisioning";
 import {
 	processStartedAt,
 	recordBootStamp,
@@ -24,7 +24,10 @@ import { resolveBrowserBridgeFromEnv } from "./runtime/browser-bridge/env";
 import { applyLoginShellEnvToProcess } from "./runtime/login-shell-env";
 import { startSandboxAgentStatusReporter } from "./runtime/sandbox-agent-status";
 import { startSandboxBoxPressureReporter } from "./runtime/sandbox-box-pressure";
-import { startSandboxKeepalive } from "./runtime/sandbox-keepalive";
+import {
+	agentTurnInProgress,
+	startSandboxKeepalive,
+} from "./runtime/sandbox-keepalive";
 import { startSandboxPullRequestReporter } from "./runtime/sandbox-pull-requests";
 import { startVitalsLog } from "./runtime/vitals";
 import { detachFromLaunchDirectory } from "./runtime/working-directory";
@@ -83,7 +86,7 @@ async function main(): Promise<void> {
 	// Standalone entry only: the desktop provisions these itself for hosts it
 	// spawns (with its per-agent disable settings); this covers CLI/systemd
 	// launches, which previously had no notify hooks or shell wrappers (#6254).
-	await provisionAgentIntegrations();
+	startAgentIntegrationsProvisioning();
 
 	const configTokenSource = env.SUPERSET_AUTH_CONFIG_PATH
 		? new ConfigFileSessionTokenSource({
@@ -105,6 +108,7 @@ async function main(): Promise<void> {
 			? new SandboxApiAuthProvider()
 			: authProvider;
 
+	let keepalive: ReturnType<typeof startSandboxKeepalive> | undefined;
 	const {
 		app,
 		injectWebSocket,
@@ -115,7 +119,9 @@ async function main(): Promise<void> {
 		readLinkedPullRequests,
 		onPullRequestLinked,
 		terminalAgentStore,
+		agentJobs,
 	} = createApp({
+		onClientRequest: () => keepalive?.noteClientRequest(),
 		config: {
 			organizationId: env.ORGANIZATION_ID,
 			dbPath: env.HOST_DB_PATH,
@@ -208,10 +214,13 @@ async function main(): Promise<void> {
 			if (boxLogsEnabled()) {
 				startSandboxBootPhaseLog({ path: SANDBOX_PATHS.bootLog });
 			}
-			startSandboxKeepalive({
+			keepalive = startSandboxKeepalive({
 				keepalive: (pingsEveryMs) =>
 					api.sandbox.keepalive.mutate({ pingsEveryMs }),
-				store: terminalAgentStore,
+				busy: [
+					agentTurnInProgress(() => terminalAgentStore.list()),
+					() => agentJobs.hasRunning(),
+				],
 			});
 			startSandboxPullRequestReporter({
 				read: readLinkedPullRequests,

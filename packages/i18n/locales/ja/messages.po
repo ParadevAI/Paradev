@@ -496,7 +496,7 @@ msgstr "{0}(末尾{1})"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}には{0}件のファイルがすでに存在します。置き換えますか?"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
+#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB 時間"
@@ -958,6 +958,9 @@ msgstr "{count, plural, other {過去 30 日間に # 件のワークスペース
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {この期間に # 件のワークスペースで}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {# 件のワークスペースで}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {# 件のプルリクエストをマージしますか?}}"
 
@@ -1090,12 +1093,6 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
-
-msgid "{held} allowance + {over} overage"
-msgstr "{held} の枠 + 超過 {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} の枠 + <0>超過 {over}</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {非表示の#行} other {非表示の#行}}"
@@ -1529,6 +1526,12 @@ msgstr "{used} 使用済み"
 
 msgid "{used} used by you"
 msgstr "あなたの使用量: {used}"
+
+msgid "{used} used of {held}"
+msgstr "{used} 使用済み／{held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} 使用済み／{held}（超過 {over}）"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} と {others} が参加して退出しました。"
@@ -3370,9 +3373,6 @@ msgstr "概要"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "名前を挙げられるチームが少なくとも1つ、当社を含めて、四半期を通してF4のゲートをすべて通過し、その数値を公開する。"
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "チャージは月 {AUTO_TOPUP_MONTHLY_LIMIT} 回まで、つまり月に最大 {monthlyMax} です。"
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "プレビューを使えるポートは最大 {MAX_PREVIEW_PORTS} 個です。"
 
@@ -4826,6 +4826,9 @@ msgstr "{displayName}を閉じる"
 
 msgid "Close {label} tab"
 msgstr "{label} タブを閉じる"
+
+msgid "Close {title}"
+msgstr "{title}を閉じる"
 
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
@@ -6464,6 +6467,9 @@ msgstr "「{name}」に自動で名前を付けられませんでした"
 msgid "Couldn't open in Chat Interface"
 msgstr "チャット画面で開けませんでした"
 
+msgid "Couldn't open the file for editing"
+msgstr "ファイルを編集用に開けませんでした"
+
 msgid "Couldn't open the screenshot"
 msgstr "スクリーンショットを開けませんでした"
 
@@ -6994,6 +7000,9 @@ msgstr "現在のレベル"
 
 msgid "Current pace"
 msgstr "現在のペース"
+
+msgid "Current period"
+msgstr "現在の期間"
 
 msgid "Current plan"
 msgstr "現在のプラン"
@@ -8108,9 +8117,6 @@ msgstr "サーフェスごとに独自のタイポグラフィがあります。
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "ワークスペースごとに専用のクラウドマシンが割り当てられ、ノートパソコンを閉じても動き続けます。デスクトップやスマートフォンから様子を確認できます。"
-
-msgid "Earlier period"
-msgstr "前の期間"
 
 msgid "Early 2024"
 msgstr "2024年前半"
@@ -11369,6 +11375,12 @@ msgstr "直近4週間"
 msgid "Last 6 months"
 msgstr "直近6か月"
 
+msgid "Last 7 days"
+msgstr "過去 7 日間"
+
+msgid "Last 90 days"
+msgstr "過去 90 日間"
+
 msgid "Last active"
 msgstr "最終アクティブ"
 
@@ -11436,9 +11448,6 @@ msgstr "レイテンシ"
 
 msgid "Later messages are removed."
 msgstr "以降のメッセージは削除されます。"
-
-msgid "Later period"
-msgstr "次の期間"
 
 msgid "Latest"
 msgstr "最新"
@@ -13141,6 +13150,9 @@ msgstr "次の一致"
 msgid "Next page"
 msgstr "次のページ"
 
+msgid "Next question"
+msgstr "次の質問"
+
 msgid "Next Right Sidebar Tab"
 msgstr "右サイドバーの次のタブ"
 
@@ -13598,6 +13610,9 @@ msgstr "このフィルターに一致するページはありません"
 msgid "No pages yet"
 msgstr "ページはまだありません"
 
+msgid "No panes open"
+msgstr "開いているペインはありません"
+
 msgid "No payload is stored for this run."
 msgstr "この実行のペイロードは保存されていません。"
 
@@ -13763,6 +13778,9 @@ msgstr "この期間にスターはありません。"
 
 msgid "No Stripe customer found"
 msgstr "Stripeの顧客が見つかりません"
+
+msgid "No tabs open"
+msgstr "開いているタブはありません"
 
 msgid "no tags"
 msgstr "タグなし"
@@ -13950,6 +13968,9 @@ msgstr "現在ワークスペースで検出されていません"
 msgid "Not enough data yet"
 msgstr "まだ十分なデータがありません"
 
+msgid "Not enough history in this range to draw a chart."
+msgstr "この期間には、グラフを描くのに十分な履歴がありません。"
+
 msgid "Not found"
 msgstr "見つかりません"
 
@@ -14127,6 +14148,9 @@ msgstr "{0}人中"
 
 msgid "of {held}"
 msgstr "／{held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "／{held} <0>（超過 {over}）</0>"
 
 msgid "of {total}"
 msgstr "{total}人中"
@@ -15081,6 +15105,9 @@ msgstr "投資家一覧"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "2026年8月時点の当社の見立てです。自チームと、近くで見ているチームの実態にもとづいています。F3はほぼ通過済み、F4はほぼ未通過。この差が、これからの仕事です。"
 
+msgid "Out of credits"
+msgstr "クレジット切れ"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "メモリ不足"
@@ -16033,8 +16060,14 @@ msgstr "前の一致"
 msgid "Previous page"
 msgstr "前のページ"
 
+msgid "Previous period"
+msgstr "前の期間"
+
 msgid "Previous prompts"
 msgstr "以前のプロンプト"
+
+msgid "Previous question"
+msgstr "前の質問"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "右サイドバーの前のタブ"
@@ -18364,6 +18397,9 @@ msgstr "ドキュメントを検索..."
 msgid "Search environments..."
 msgstr "環境を検索..."
 
+msgid "Search failed"
+msgstr "検索に失敗しました"
+
 msgid "Search files"
 msgstr "ファイルを検索"
 
@@ -18378,6 +18414,9 @@ msgstr "ファイルを検索…"
 
 msgid "Search fonts..."
 msgstr "フォントを検索..."
+
+msgid "Search for a command to run..."
+msgstr "実行するコマンドを検索..."
 
 msgid "Search GitHub issues"
 msgstr "GitHub issueを検索"
@@ -19057,6 +19096,10 @@ msgstr "形"
 
 msgid "Share"
 msgstr "共有"
+
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "割合"
 
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "デザインやレポートを共有しましょう。フィードバックへの対応はエージェントに任せられます。"
@@ -20550,6 +20593,9 @@ msgstr "T3 Code のワークツリーはただの Git ワークツリーです�
 msgid "Tab"
 msgstr "タブ"
 
+msgid "Tab {number}"
+msgstr "タブ {number}"
+
 msgid "Tab per command"
 msgstr "コマンドごとにタブ"
 
@@ -20986,6 +21032,9 @@ msgstr "デスクトップアプリはmacOSとLinuxで動作します。Windows�
 
 msgid "The Dev can't post there."
 msgstr "Dev はそこに投稿できません。"
+
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "デバイスが時間内に応答しませんでした。スリープ中、ビジー状態、または切断されている可能性があります。デバイス上で実行がすでに開始されている可能性があるため、再実行する前にデバイスを確認してください。"
 
 msgid "The device that hosts this project is unavailable."
 msgstr "このプロジェクトをホストするデバイスが利用できません。"
@@ -22159,6 +22208,9 @@ msgstr "旅行と場所"
 msgid "Tree view"
 msgstr "ツリー表示"
 
+msgid "Trend"
+msgstr "推移"
+
 msgid "Triage issues and failing CI"
 msgstr "Issueと失敗したCIの仕分け"
 
@@ -22795,9 +22847,6 @@ msgstr "使用量"
 
 msgid "Usage is out of date"
 msgstr "使用状況が古くなっています"
-
-msgid "Usage limit"
-msgstr "使用量の上限"
 
 msgid "Usage limit reached"
 msgstr "使用量の上限に達しました"

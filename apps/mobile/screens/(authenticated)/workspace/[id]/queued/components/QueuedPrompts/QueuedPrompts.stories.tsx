@@ -1,0 +1,67 @@
+import type { Meta, StoryObj } from "@storybook/react-native";
+import type { UserMessage } from "@superset/chat/protocol";
+import { View } from "react-native";
+import { action } from "storybook/actions";
+import { QueuedPrompts } from "./QueuedPrompts";
+
+function prompt(id: string, text: string): UserMessage {
+	return {
+		id,
+		kind: "user_message",
+		startedAtMs: 1_780_412_400_000,
+		queued: true,
+		content: [{ type: "text", text }],
+	};
+}
+
+const PROMPTS = [
+	prompt("queued-1", "Now add a regression test for the archived filter."),
+	prompt(
+		"queued-2",
+		"After that, run the mobile typecheck and fix anything it finds in the cloud workspace hooks. Keep the change small and do not touch the archived list screen.",
+	),
+];
+
+const PASTED = prompt(
+	"queued-paste",
+	`<pasted_text lines="3">\nerror TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.\n  at useCloudWorkspaceActions.ts:58:7\n  at useCloudWorkspaces.ts:31:3\n</pasted_text>`,
+);
+
+const meta = {
+	title: "workspace/QueuedPrompts",
+	component: QueuedPrompts,
+	parameters: { fullBleed: true },
+	decorators: [
+		(Story) => (
+			<View className="w-full px-4">
+				<Story />
+			</View>
+		),
+	],
+	args: {
+		prompts: PROMPTS,
+		paused: false,
+		actionable: true,
+		onSteer: action("send now"),
+		onRemove: action("delete"),
+		onResume: action("resume"),
+	},
+} satisfies Meta<typeof QueuedPrompts>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const PausedByInterrupt: Story = { args: { paused: true } };
+
+export const PausedByShutdown: Story = {
+	args: { paused: true, pausedByShutdown: true },
+};
+
+/** A paste with no text of its own shows its first line and line count. */
+export const PastedText: Story = { args: { prompts: [PASTED, ...PROMPTS] } };
+
+/** The host cannot steer or edit the queue: no buttons. */
+export const ReadOnly: Story = { args: { actionable: false, paused: true } };

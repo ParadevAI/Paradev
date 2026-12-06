@@ -496,7 +496,7 @@ msgstr "{1} ile biten {0}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where} konumunda {0} dosya zaten var. Bunları değiştirmek istiyor musunuz?"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
+#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-saat"
@@ -958,6 +958,9 @@ msgstr "{count, plural, one {son 30 günde # çalışma alanında} other {son 30
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {bu dönemde # çalışma alanında} other {bu dönemde # çalışma alanında}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {# çalışma alanında} other {# çalışma alanında}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {# pull request birleştirilsin mi?} other {# pull request birleştirilsin mi?}}"
 
@@ -1090,12 +1093,6 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
-
-msgid "{held} allowance + {over} overage"
-msgstr "{held} dahil + {over} aşım"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} dahil + <0>{over} aşım</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# gizli satır} other {# gizli satır}}"
@@ -1529,6 +1526,12 @@ msgstr "{used} kullanıldı"
 
 msgid "{used} used by you"
 msgstr "Sizin kullanımınız: {used}"
+
+msgid "{used} used of {held}"
+msgstr "{used} kullanıldı / {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} kullanıldı / {held} ({over} aşım)"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} ve {others} katıldı ve ayrıldı."
@@ -3370,9 +3373,6 @@ msgstr "Bir bakışta"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Adını verebileceğimiz en az bir takım, bizimki de dahil, tam bir çeyrek boyunca her F4 eşiğini geçer ve sayıları yayımlar."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Ayda en fazla {AUTO_TOPUP_MONTHLY_LIMIT} yükleme, yani ayda en fazla {monthlyMax}."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "En fazla {MAX_PREVIEW_PORTS} portun önizlemesi olabilir."
 
@@ -4826,6 +4826,9 @@ msgstr "{displayName}'i kapat"
 
 msgid "Close {label} tab"
 msgstr "{label} sekmesini kapat"
+
+msgid "Close {title}"
+msgstr "{title} öğesini kapat"
 
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
@@ -6464,6 +6467,9 @@ msgstr "\"{name}\" otomatik olarak adlandırılamadı"
 msgid "Couldn't open in Chat Interface"
 msgstr "Sohbet arayüzünde açılamadı"
 
+msgid "Couldn't open the file for editing"
+msgstr "Dosya düzenleme için açılamadı"
+
 msgid "Couldn't open the screenshot"
 msgstr "Ekran görüntüsü açılamadı"
 
@@ -6994,6 +7000,9 @@ msgstr "Mevcut düzey"
 
 msgid "Current pace"
 msgstr "Mevcut hız"
+
+msgid "Current period"
+msgstr "Geçerli dönem"
 
 msgid "Current plan"
 msgstr "Mevcut plan"
@@ -8108,9 +8117,6 @@ msgstr "Her yüzeyin kendi tipografisi vardır. Değişiklikler canlı önizleme
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Her çalışma alanı kendi bulut makinesini alır ve dizüstünüz kapalıyken de çalışmaya devam eder. Masaüstünden veya telefonunuzdan kontrol edin."
-
-msgid "Earlier period"
-msgstr "Önceki dönem"
 
 msgid "Early 2024"
 msgstr "2024 başı"
@@ -11369,6 +11375,12 @@ msgstr "Son 4 hafta"
 msgid "Last 6 months"
 msgstr "Son 6 ay"
 
+msgid "Last 7 days"
+msgstr "Son 7 gün"
+
+msgid "Last 90 days"
+msgstr "Son 90 gün"
+
 msgid "Last active"
 msgstr "Son etkinlik"
 
@@ -11436,9 +11448,6 @@ msgstr "Gecikme"
 
 msgid "Later messages are removed."
 msgstr "Sonraki mesajlar kaldırılacak."
-
-msgid "Later period"
-msgstr "Sonraki dönem"
 
 msgid "Latest"
 msgstr "En son"
@@ -13141,6 +13150,9 @@ msgstr "Sonraki eşleşme"
 msgid "Next page"
 msgstr "Sonraki sayfa"
 
+msgid "Next question"
+msgstr "Sonraki soru"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Sağ kenar çubuğunda sonraki sekme"
 
@@ -13598,6 +13610,9 @@ msgstr "Bu filtreyle eşleşen sayfa yok"
 msgid "No pages yet"
 msgstr "Henüz sayfa yok"
 
+msgid "No panes open"
+msgstr "Açık bölme yok"
+
 msgid "No payload is stored for this run."
 msgstr "Bu çalıştırma için saklanan yük yok."
 
@@ -13763,6 +13778,9 @@ msgstr "Bu aralıkta yıldız yok."
 
 msgid "No Stripe customer found"
 msgstr "Stripe müşterisi bulunamadı"
+
+msgid "No tabs open"
+msgstr "Açık sekme yok"
 
 msgid "no tags"
 msgstr "etiket yok"
@@ -13950,6 +13968,9 @@ msgstr "Şu anda çalışma alanında algılanmıyor"
 msgid "Not enough data yet"
 msgstr "Henüz yeterli veri yok"
 
+msgid "Not enough history in this range to draw a chart."
+msgstr "Bu aralıkta grafik çizmek için yeterli geçmiş yok."
+
 msgid "Not found"
 msgstr "Bulunamadı"
 
@@ -14127,6 +14148,9 @@ msgstr "{0} içinde"
 
 msgid "of {held}"
 msgstr "/ {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "/ {held} <0>({over} aşım)</0>"
 
 msgid "of {total}"
 msgstr "{total} içinde"
@@ -15081,6 +15105,9 @@ msgstr "Yatırımcılarımız"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Ağustos 2026 itibarıyla kendi ekibimize ve yakından izlediğimiz takımlara dayanan okumamız. F3 büyük ölçüde açık. F4 büyük ölçüde kapalı. İşin kendisi bu boşlukta."
 
+msgid "Out of credits"
+msgstr "Kredi kalmadı"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Bellek yetersiz"
@@ -16033,8 +16060,14 @@ msgstr "Önceki eşleşme"
 msgid "Previous page"
 msgstr "Önceki sayfa"
 
+msgid "Previous period"
+msgstr "Önceki dönem"
+
 msgid "Previous prompts"
 msgstr "Önceki istemler"
+
+msgid "Previous question"
+msgstr "Önceki soru"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Sağ kenar çubuğunda önceki sekme"
@@ -18364,6 +18397,9 @@ msgstr "Belgelerde ara..."
 msgid "Search environments..."
 msgstr "Ortamlarda ara..."
 
+msgid "Search failed"
+msgstr "Arama başarısız oldu"
+
 msgid "Search files"
 msgstr "Dosyalarda ara"
 
@@ -18378,6 +18414,9 @@ msgstr "Dosya ara…"
 
 msgid "Search fonts..."
 msgstr "Yazı tipi ara..."
+
+msgid "Search for a command to run..."
+msgstr "Çalıştırılacak bir komut arayın..."
 
 msgid "Search GitHub issues"
 msgstr "GitHub issue'larında ara"
@@ -19057,6 +19096,10 @@ msgstr "Şekil"
 
 msgid "Share"
 msgstr "Paylaş"
+
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Pay"
 
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Tasarımları ve raporları paylaşın. Geri bildirimleri ajanınız ele alsın."
@@ -20550,6 +20593,9 @@ msgstr "T3 Code worktree'leri sıradan Git worktree'leridir. {0} bunları oldukl
 msgid "Tab"
 msgstr "Sekme"
 
+msgid "Tab {number}"
+msgstr "Sekme {number}"
+
 msgid "Tab per command"
 msgstr "Komut başına sekme"
 
@@ -20986,6 +21032,9 @@ msgstr "Masaüstü uygulaması macOS ve Linux'ta çalışır. Windows henüz kul
 
 msgid "The Dev can't post there."
 msgstr "Dev oraya gönderi yapamaz."
+
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "Cihaz zamanında yanıt vermedi. Uykuda, meşgul veya bağlantısı kesilmiş olabilir. Çalıştırma orada yine de başlamış olabilir, bu yüzden yeniden çalıştırmadan önce cihazı kontrol edin."
 
 msgid "The device that hosts this project is unavailable."
 msgstr "Bu projeyi barındıran cihaz kullanılamıyor."
@@ -22159,6 +22208,9 @@ msgstr "Seyahat ve Yerler"
 msgid "Tree view"
 msgstr "Ağaç görünümü"
 
+msgid "Trend"
+msgstr "Eğilim"
+
 msgid "Triage issues and failing CI"
 msgstr "Issue'ları ve başarısız CI'ı ayıklayın"
 
@@ -22795,9 +22847,6 @@ msgstr "Kullanım"
 
 msgid "Usage is out of date"
 msgstr "Kullanım verileri güncel değil"
-
-msgid "Usage limit"
-msgstr "Kullanım sınırı"
 
 msgid "Usage limit reached"
 msgstr "Kullanım sınırına ulaşıldı"

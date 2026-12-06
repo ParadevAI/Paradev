@@ -496,7 +496,7 @@ msgstr "{0} kết thúc bằng {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} tệp đã tồn tại trong {where}. Bạn có muốn thay thế chúng không?"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
+#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-giờ"
@@ -958,6 +958,9 @@ msgstr "{count, plural, other {trong # workspace trong 30 ngày qua}}"
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {trong # workspace trong kỳ này}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {trong # workspace}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {Merge # pull request?}}"
 
@@ -1090,12 +1093,6 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
-
-msgid "{held} allowance + {over} overage"
-msgstr "{held} đã gồm + dùng thêm {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} đã gồm + <0>dùng thêm {over}</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# dòng ẩn} other {# dòng ẩn}}"
@@ -1529,6 +1526,12 @@ msgstr "Đã dùng {used}"
 
 msgid "{used} used by you"
 msgstr "Bạn đã dùng {used}"
+
+msgid "{used} used of {held}"
+msgstr "Đã dùng {used} trên {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "Đã dùng {used} trên {held} (dùng thêm {over})"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} và {others} đã tham gia rồi rời đi."
@@ -3370,9 +3373,6 @@ msgstr "Tổng quan"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Ít nhất một đội mà chúng tôi có thể nêu tên, kể cả đội của chúng tôi, vượt mọi cổng F4 trong trọn một quý và công bố số liệu."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Tối đa {AUTO_TOPUP_MONTHLY_LIMIT} lần nạp mỗi tháng, tức là tối đa {monthlyMax} mỗi tháng."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Tối đa {MAX_PREVIEW_PORTS} cổng có thể có bản xem trước."
 
@@ -4826,6 +4826,9 @@ msgstr "Đóng {displayName}"
 
 msgid "Close {label} tab"
 msgstr "Đóng tab {label}"
+
+msgid "Close {title}"
+msgstr "Đóng {title}"
 
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
@@ -6464,6 +6467,9 @@ msgstr "Không thể tự động đặt tên cho \"{name}\""
 msgid "Couldn't open in Chat Interface"
 msgstr "Không thể mở trong giao diện chat"
 
+msgid "Couldn't open the file for editing"
+msgstr "Không thể mở tệp để chỉnh sửa"
+
 msgid "Couldn't open the screenshot"
 msgstr "Không thể mở ảnh chụp màn hình"
 
@@ -6994,6 +7000,9 @@ msgstr "Mức hiện tại"
 
 msgid "Current pace"
 msgstr "Tốc độ hiện tại"
+
+msgid "Current period"
+msgstr "Kỳ hiện tại"
 
 msgid "Current plan"
 msgstr "Gói hiện tại"
@@ -8108,9 +8117,6 @@ msgstr "Mỗi bề mặt có kiểu chữ riêng. Thay đổi hiện ra ngay tro
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Mỗi không gian làm việc có một máy đám mây riêng và vẫn làm việc khi laptop của bạn đã gập. Theo dõi từ máy tính hoặc điện thoại."
-
-msgid "Earlier period"
-msgstr "Kỳ trước"
 
 msgid "Early 2024"
 msgstr "Đầu 2024"
@@ -11369,6 +11375,12 @@ msgstr "4 tuần qua"
 msgid "Last 6 months"
 msgstr "6 tháng qua"
 
+msgid "Last 7 days"
+msgstr "7 ngày qua"
+
+msgid "Last 90 days"
+msgstr "90 ngày qua"
+
 msgid "Last active"
 msgstr "Hoạt động gần nhất"
 
@@ -11436,9 +11448,6 @@ msgstr "Độ trễ"
 
 msgid "Later messages are removed."
 msgstr "Các tin nhắn sau sẽ bị xóa."
-
-msgid "Later period"
-msgstr "Kỳ sau"
 
 msgid "Latest"
 msgstr "Mới nhất"
@@ -13141,6 +13150,9 @@ msgstr "Kết quả kế tiếp"
 msgid "Next page"
 msgstr "Trang sau"
 
+msgid "Next question"
+msgstr "Câu hỏi tiếp theo"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Tab kế tiếp của thanh bên phải"
 
@@ -13598,6 +13610,9 @@ msgstr "Không có trang nào khớp với bộ lọc này"
 msgid "No pages yet"
 msgstr "Chưa có trang nào"
 
+msgid "No panes open"
+msgstr "Không có ngăn nào đang mở"
+
 msgid "No payload is stored for this run."
 msgstr "Không có payload nào được lưu cho lần chạy này."
 
@@ -13763,6 +13778,9 @@ msgstr "Không có star nào trong khoảng này."
 
 msgid "No Stripe customer found"
 msgstr "Không tìm thấy khách hàng Stripe"
+
+msgid "No tabs open"
+msgstr "Không có tab nào đang mở"
 
 msgid "no tags"
 msgstr "không có thẻ"
@@ -13950,6 +13968,9 @@ msgstr "Hiện không phát hiện trong workspace"
 msgid "Not enough data yet"
 msgstr "Chưa đủ dữ liệu"
 
+msgid "Not enough history in this range to draw a chart."
+msgstr "Khoảng này chưa đủ lịch sử để vẽ biểu đồ."
+
 msgid "Not found"
 msgstr "Không tìm thấy"
 
@@ -14127,6 +14148,9 @@ msgstr "trên {0}"
 
 msgid "of {held}"
 msgstr "trên {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "trên {held} <0>(dùng thêm {over})</0>"
 
 msgid "of {total}"
 msgstr "trong {total}"
@@ -15081,6 +15105,9 @@ msgstr "Nhà đầu tư của chúng tôi"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Nhận định của chúng tôi tính đến tháng 8 năm 2026, dựa trên đội của chính chúng tôi và những đội chúng tôi theo dõi sát. F3 phần lớn đã mở. F4 phần lớn còn đóng. Khoảng cách đó chính là phần việc phải làm."
 
+msgid "Out of credits"
+msgstr "Hết tín dụng"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Hết bộ nhớ"
@@ -16033,8 +16060,14 @@ msgstr "Kết quả trước"
 msgid "Previous page"
 msgstr "Trang trước"
 
+msgid "Previous period"
+msgstr "Kỳ trước"
+
 msgid "Previous prompts"
 msgstr "Prompt trước đó"
+
+msgid "Previous question"
+msgstr "Câu hỏi trước"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Tab trước của thanh bên phải"
@@ -18364,6 +18397,9 @@ msgstr "Tìm trong tài liệu..."
 msgid "Search environments..."
 msgstr "Tìm environment..."
 
+msgid "Search failed"
+msgstr "Tìm kiếm không thành công"
+
 msgid "Search files"
 msgstr "Tìm tệp"
 
@@ -18378,6 +18414,9 @@ msgstr "Tìm tệp…"
 
 msgid "Search fonts..."
 msgstr "Tìm font..."
+
+msgid "Search for a command to run..."
+msgstr "Tìm lệnh để chạy..."
 
 msgid "Search GitHub issues"
 msgstr "Tìm issue GitHub"
@@ -19057,6 +19096,10 @@ msgstr "Hình dạng"
 
 msgid "Share"
 msgstr "Chia sẻ"
+
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Tỷ lệ"
 
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Chia sẻ thiết kế và báo cáo. Hãy để agent của bạn xử lý phản hồi."
@@ -20550,6 +20593,9 @@ msgstr "Worktree của T3 Code chỉ là Git worktree thông thường. {0} dùn
 msgid "Tab"
 msgstr "Tab"
 
+msgid "Tab {number}"
+msgstr "Tab {number}"
+
 msgid "Tab per command"
 msgstr "Mỗi lệnh một tab"
 
@@ -20986,6 +21032,9 @@ msgstr "Ứng dụng máy tính chạy trên macOS và Linux. Windows chưa có.
 
 msgid "The Dev can't post there."
 msgstr "Dev không thể đăng ở đó."
+
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "Thiết bị không phản hồi kịp thời. Thiết bị có thể đang ngủ, đang bận hoặc đã mất kết nối. Lần chạy có thể vẫn đã bắt đầu trên thiết bị, vì vậy hãy kiểm tra thiết bị trước khi chạy lại."
 
 msgid "The device that hosts this project is unavailable."
 msgstr "Thiết bị chứa dự án này không khả dụng."
@@ -22159,6 +22208,9 @@ msgstr "Du lịch & Địa điểm"
 msgid "Tree view"
 msgstr "Xem dạng cây"
 
+msgid "Trend"
+msgstr "Xu hướng"
+
 msgid "Triage issues and failing CI"
 msgstr "Phân loại issue và CI bị lỗi"
 
@@ -22795,9 +22847,6 @@ msgstr "Mức sử dụng"
 
 msgid "Usage is out of date"
 msgstr "Dữ liệu sử dụng đã cũ"
-
-msgid "Usage limit"
-msgstr "Giới hạn sử dụng"
 
 msgid "Usage limit reached"
 msgstr "Đã đạt giới hạn sử dụng"

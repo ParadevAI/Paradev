@@ -496,7 +496,7 @@ msgstr "{0} eindigend op {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} bestanden bestaan al in {where}. Wil je ze vervangen?"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
+#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-uren"
@@ -958,6 +958,9 @@ msgstr "{count, plural, one {in # werkruimte in de afgelopen 30 dagen} other {in
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {in # werkruimte in deze periode} other {in # werkruimtes in deze periode}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {in # werkruimte} other {in # werkruimtes}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {# pull request mergen?} other {# pull requests mergen?}}"
 
@@ -1090,12 +1093,6 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
-
-msgid "{held} allowance + {over} overage"
-msgstr "{held} inbegrepen + {over} extra gebruik"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} inbegrepen + <0>{over} extra gebruik</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# verborgen regel} other {# verborgen regels}}"
@@ -1529,6 +1526,12 @@ msgstr "{used} gebruikt"
 
 msgid "{used} used by you"
 msgstr "{used} door jou gebruikt"
+
+msgid "{used} used of {held}"
+msgstr "{used} gebruikt van {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} gebruikt van {held} ({over} extra gebruik)"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} en {others} zijn erbij gekomen en weer vertrokken."
@@ -3370,9 +3373,6 @@ msgstr "In het kort"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Minstens één team dat we kunnen noemen, het onze inbegrepen, haalt een heel kwartaal lang elke F4-drempel en publiceert de cijfers."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Maximaal {AUTO_TOPUP_MONTHLY_LIMIT} keer per maand, dus tot {monthlyMax} per maand."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Hoogstens {MAX_PREVIEW_PORTS} poorten kunnen een preview hebben."
 
@@ -4826,6 +4826,9 @@ msgstr "{displayName} sluiten"
 
 msgid "Close {label} tab"
 msgstr "Tabblad {label} sluiten"
+
+msgid "Close {title}"
+msgstr "{title} sluiten"
 
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
@@ -6464,6 +6467,9 @@ msgstr "Kon \"{name}\" niet automatisch een naam geven"
 msgid "Couldn't open in Chat Interface"
 msgstr "Kan niet openen in chatinterface"
 
+msgid "Couldn't open the file for editing"
+msgstr "Kan het bestand niet openen om te bewerken"
+
 msgid "Couldn't open the screenshot"
 msgstr "Kan de screenshot niet openen"
 
@@ -6994,6 +7000,9 @@ msgstr "Huidig niveau"
 
 msgid "Current pace"
 msgstr "Huidig tempo"
+
+msgid "Current period"
+msgstr "Huidige periode"
 
 msgid "Current plan"
 msgstr "Huidig plan"
@@ -8108,9 +8117,6 @@ msgstr "Elk oppervlak heeft zijn eigen typografie. Wijzigingen zie je meteen in 
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Elke werkruimte krijgt een eigen cloudmachine en werkt door als je laptop dicht is. Kijk mee op je desktop of telefoon."
-
-msgid "Earlier period"
-msgstr "Vorige periode"
 
 msgid "Early 2024"
 msgstr "Begin 2024"
@@ -11369,6 +11375,12 @@ msgstr "Laatste 4 weken"
 msgid "Last 6 months"
 msgstr "Laatste 6 maanden"
 
+msgid "Last 7 days"
+msgstr "Afgelopen 7 dagen"
+
+msgid "Last 90 days"
+msgstr "Afgelopen 90 dagen"
+
 msgid "Last active"
 msgstr "Laatst actief"
 
@@ -11436,9 +11448,6 @@ msgstr "Latentie"
 
 msgid "Later messages are removed."
 msgstr "Latere berichten worden verwijderd."
-
-msgid "Later period"
-msgstr "Volgende periode"
 
 msgid "Latest"
 msgstr "Nieuwste"
@@ -13141,6 +13150,9 @@ msgstr "Volgende overeenkomst"
 msgid "Next page"
 msgstr "Volgende pagina"
 
+msgid "Next question"
+msgstr "Volgende vraag"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Volgend tabblad in de rechterzijbalk"
 
@@ -13598,6 +13610,9 @@ msgstr "Geen pagina's komen overeen met dit filter"
 msgid "No pages yet"
 msgstr "Nog geen pagina's"
 
+msgid "No panes open"
+msgstr "Geen panelen geopend"
+
 msgid "No payload is stored for this run."
 msgstr "Er is geen payload opgeslagen voor deze run."
 
@@ -13763,6 +13778,9 @@ msgstr "Geen sterren in dit bereik."
 
 msgid "No Stripe customer found"
 msgstr "Geen Stripe-klant gevonden"
+
+msgid "No tabs open"
+msgstr "Geen tabbladen geopend"
 
 msgid "no tags"
 msgstr "geen tags"
@@ -13950,6 +13968,9 @@ msgstr "Momenteel niet gedetecteerd in de workspace"
 msgid "Not enough data yet"
 msgstr "Nog niet genoeg gegevens"
 
+msgid "Not enough history in this range to draw a chart."
+msgstr "Niet genoeg geschiedenis in dit bereik om een grafiek te tekenen."
+
 msgid "Not found"
 msgstr "Niet gevonden"
 
@@ -14127,6 +14148,9 @@ msgstr "van {0}"
 
 msgid "of {held}"
 msgstr "van {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "van {held} <0>({over} extra gebruik)</0>"
 
 msgid "of {total}"
 msgstr "van {total}"
@@ -15081,6 +15105,9 @@ msgstr "Onze investeerders"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Onze inschatting per augustus 2026, op basis van ons eigen team en de teams die we van dichtbij volgen. F3 staat grotendeels open. F4 staat grotendeels dicht. Dat gat is het werk."
 
+msgid "Out of credits"
+msgstr "Tegoed op"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Geheugen vol"
@@ -16033,8 +16060,14 @@ msgstr "Vorige overeenkomst"
 msgid "Previous page"
 msgstr "Vorige pagina"
 
+msgid "Previous period"
+msgstr "Vorige periode"
+
 msgid "Previous prompts"
 msgstr "Eerdere prompts"
+
+msgid "Previous question"
+msgstr "Vorige vraag"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Vorig tabblad in de rechterzijbalk"
@@ -18364,6 +18397,9 @@ msgstr "Docs zoeken..."
 msgid "Search environments..."
 msgstr "Omgevingen zoeken..."
 
+msgid "Search failed"
+msgstr "Zoeken mislukt"
+
 msgid "Search files"
 msgstr "Bestanden zoeken"
 
@@ -18378,6 +18414,9 @@ msgstr "Bestanden zoeken…"
 
 msgid "Search fonts..."
 msgstr "Lettertypen zoeken..."
+
+msgid "Search for a command to run..."
+msgstr "Zoek een opdracht om uit te voeren..."
 
 msgid "Search GitHub issues"
 msgstr "GitHub-issues zoeken"
@@ -19057,6 +19096,10 @@ msgstr "Vorm"
 
 msgid "Share"
 msgstr "Delen"
+
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Aandeel"
 
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Deel ontwerpen en rapporten. Laat je agent de feedback verwerken."
@@ -20550,6 +20593,9 @@ msgstr "T3 Code-worktrees zijn gewone Git-worktrees. {0} gebruikt ze waar ze sta
 msgid "Tab"
 msgstr "Tabblad"
 
+msgid "Tab {number}"
+msgstr "Tabblad {number}"
+
 msgid "Tab per command"
 msgstr "Tabblad per commando"
 
@@ -20986,6 +21032,9 @@ msgstr "De desktop-app draait op macOS en Linux. Windows is er nog niet. De app 
 
 msgid "The Dev can't post there."
 msgstr "De Dev kan daar niet posten."
+
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "Het apparaat reageerde niet op tijd. Het staat misschien in slaapstand, is bezet of heeft geen verbinding. De run kan daar toch zijn gestart, dus controleer het apparaat voordat je hem opnieuw uitvoert."
 
 msgid "The device that hosts this project is unavailable."
 msgstr "Het apparaat dat dit project host is niet beschikbaar."
@@ -22159,6 +22208,9 @@ msgstr "Reizen en plaatsen"
 msgid "Tree view"
 msgstr "Boomweergave"
 
+msgid "Trend"
+msgstr "Verloop"
+
 msgid "Triage issues and failing CI"
 msgstr "Triageer issues en falende CI"
 
@@ -22795,9 +22847,6 @@ msgstr "Gebruik"
 
 msgid "Usage is out of date"
 msgstr "De gebruiksgegevens zijn verouderd"
-
-msgid "Usage limit"
-msgstr "Gebruikslimiet"
 
 msgid "Usage limit reached"
 msgstr "Gebruikslimiet bereikt"

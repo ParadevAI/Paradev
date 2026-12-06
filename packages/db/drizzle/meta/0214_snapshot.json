@@ -1,5 +1,5 @@
 {
-  "id": "f245c55d-c049-4bef-b8c2-43bb7ff2e646",
+  "id": "d9a2e110-9161-4e47-9123-22da33c0a38b",
   "prevId": "ee391adc-80c0-4c53-b17e-2c732118ccc4",
   "version": "7",
   "dialect": "postgresql",
@@ -17958,13 +17958,6 @@
           "notNull": true,
           "default": false
         },
-        "chat_send_mode": {
-          "name": "chat_send_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'steer'"
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp with time zone",
@@ -18187,7 +18180,8 @@
         "cloud_not_ready",
         "cloud_access_denied",
         "cloud_environment_unusable",
-        "cloud_usage_limit_reached"
+        "cloud_usage_limit_reached",
+        "host_timeout"
       ]
     },
     "public.automation_run_status": {

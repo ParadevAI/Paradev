@@ -1,10 +1,12 @@
 "use client";
 
+import { useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 
 export function useUsageFormat() {
+	const { t } = useLingui();
 	const { formatCurrency, formatNumber } = useFormat();
-	/** Under a cent but not nothing reads as "<$0.01", as GB-hours read "<1". */
+	/** Under a cent but not nothing reads as "<$0.01". */
 	const withDigits = (digits: number) => (usd: number) =>
 		usd > 0 && usd < 0.01
 			? `<${formatCurrency(0.01, "USD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -17,10 +19,12 @@ export function useUsageFormat() {
 	/** One precision for figures shown together, as on one card: whole dollars once any reaches $100. */
 	const dollarsFor = (figures: number[]) =>
 		withDigits(figures.some((usd) => Math.abs(usd) >= 100) ? 0 : 2);
-	/** Whole GB-hours everywhere, as in the design; a small amount still reads as used. */
-	const formatGbHours = (value: number) =>
-		value > 0 && value < 1
-			? `<${formatNumber(1)}`
-			: formatNumber(value, { maximumFractionDigits: 0 });
-	return { dollars, dollarsFor, formatGbHours };
+	/** Dollars, or GB-hours on an unlimited plan, which has no price. */
+	const amount = ({ usd, gbHours }: { usd: number | null; gbHours: number }) =>
+		usd === null
+			? t({
+					message: `${formatNumber(gbHours, { maximumFractionDigits: 0 })} GB-hours`,
+				})
+			: dollars(usd);
+	return { dollars, dollarsFor, amount };
 }

@@ -4,13 +4,13 @@ import type * as React from "react";
 import { cn } from "../../lib/utils";
 
 const countBadgeVariants = cva(
-	"pointer-events-none absolute -top-0.5 -right-[3px] flex items-center justify-center whitespace-nowrap rounded-full bg-muted-foreground px-0.5 font-bold text-background tabular-nums tracking-[-0.02em]",
+	"pointer-events-none absolute -top-0.5 flex items-center justify-center whitespace-nowrap rounded-full bg-muted-foreground px-0.5 font-bold text-background tabular-nums tracking-[-0.02em]",
 	{
 		variants: {
 			size: {
 				default:
-					"h-[11px] min-w-[11px] text-[7.5px] leading-[11px] ring-[1.5px]",
-				sm: "h-2.5 min-w-2.5 text-[6.5px] leading-2.5 ring-1",
+					"left-[calc(100%-8px)] h-[11px] min-w-[11px] text-[7.5px] leading-[11px] ring-[1.5px]",
+				sm: "left-[calc(100%-7px)] h-2.5 min-w-2.5 text-[6.5px] leading-2.5 ring-1",
 			},
 		},
 		defaultVariants: {

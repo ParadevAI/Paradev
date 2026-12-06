@@ -76,9 +76,8 @@ function WorkspaceLayout() {
 				: null,
 		[hostWorkspaces, workspaceId],
 	);
-	// The open workspace's sandbox joins the fan-out as its own host, so a
-	// cloud workspace is found the same way as any other — but it has no
-	// v2_hosts row for the remote version gate to check.
+	// A sandbox target has no v2_hosts row for the remote version gate to check.
+	// An awake one also joins the fan-out as its own host.
 	const { targets: sandboxes } = useSandboxAccess();
 	const sandbox =
 		sandboxes.find((candidate) => candidate.workspaceId === workspaceId) ??
@@ -89,18 +88,16 @@ function WorkspaceLayout() {
 	const { workspaces: cloudWorkspaces = [] } = useCloudWorkspaces();
 	const cloudWorkspace =
 		cloudWorkspaces.find((row) => row.id === workspaceId) ?? null;
-	// A ready cloud workspace opens on its own row; the box's row, when the
-	// fan-out has it, is the same workspace with live fields. The box seeds its
-	// row with a placeholder name: the cloud row owns the real one.
+	// A cloud workspace with a target opens on its own row; the box's row, when
+	// the fan-out has it, is the same workspace with live fields. The box seeds
+	// its row with a placeholder name: the cloud row owns the real one.
 	const workspace = useMemo(() => {
 		if (hostWorkspace) {
 			return cloudWorkspace
 				? { ...hostWorkspace, name: cloudWorkspace.name }
 				: hostWorkspace;
 		}
-		return isCloud &&
-			cloudWorkspace &&
-			isLiveCloudWorkspaceStatus(cloudWorkspace.status)
+		return isCloud && cloudWorkspace
 			? hostShapedCloudWorkspace(cloudWorkspace)
 			: null;
 	}, [hostWorkspace, isCloud, cloudWorkspace]);

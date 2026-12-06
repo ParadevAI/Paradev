@@ -87,7 +87,9 @@ export function withPendingCloudLaunch(
 		panes: [
 			{
 				kind: PENDING_CLOUD_LAUNCH_PANE_KIND,
-				titleOverride: cloudLaunchAgentLabel(launch.agent),
+				...(launch.surface === "terminal"
+					? { titleOverride: cloudLaunchAgentLabel(launch.agent) }
+					: {}),
 				data: {
 					draftId: crypto.randomUUID(),
 					agentId: launch.agent,
@@ -137,6 +139,20 @@ export function seedPendingCloudLaunch({
 	}
 	collections.workspaceLocalState.update(workspaceId, (draft) => {
 		draft.paneLayout = next;
+	});
+}
+
+export function setPendingLaunchSurface(
+	collections: AppCollections,
+	workspaceId: string,
+	surface: CloudAgentLaunchSurface,
+): void {
+	if (!collections.workspaceLocalState.has(workspaceId)) return;
+	collections.workspaceLocalState.update(workspaceId, (draft) => {
+		const pane = pendingCloudLaunchPane(
+			draft.paneLayout as WorkspaceState<PaneViewerData>,
+		);
+		if (pane) pane.data.surface = surface;
 	});
 }
 

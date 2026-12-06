@@ -496,7 +496,7 @@ msgstr "{0}，尾號{1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}中已存在{0}個檔案。是否要替換它們？"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
+#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB 小時"
@@ -958,6 +958,9 @@ msgstr "{count, plural, other {過去 30 天內在 # 個工作區中}}"
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {本期在 # 個工作區中}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {在 # 個工作區中}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {合併 # 個拉取請求?}}"
 
@@ -1090,12 +1093,6 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}：{statusLabel}"
-
-msgid "{held} allowance + {over} overage"
-msgstr "{held} 內含 + 超額 {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} 內含 + <0>超額 {over}</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {#行已隱藏} other {#行已隱藏}}"
@@ -1529,6 +1526,12 @@ msgstr "已使用 {used}"
 
 msgid "{used} used by you"
 msgstr "你已使用 {used}"
+
+msgid "{used} used of {held}"
+msgstr "已使用 {used}／{held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "已使用 {used}／{held}（超額 {over}）"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} 和 {others} 加入後又離開了。"
@@ -3370,9 +3373,6 @@ msgstr "概覽"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "至少有一支叫得出名字的團隊（包括我們自己）連續一個季度通過全部F4關卡，並公佈資料。"
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "每月最多加值 {AUTO_TOPUP_MONTHLY_LIMIT} 次，即每月最多 {monthlyMax}。"
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "最多 {MAX_PREVIEW_PORTS} 個埠可以有預覽。"
 
@@ -4826,6 +4826,9 @@ msgstr "關閉{displayName}"
 
 msgid "Close {label} tab"
 msgstr "關閉 {label} 分頁"
+
+msgid "Close {title}"
+msgstr "關閉{title}"
 
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
@@ -6464,6 +6467,9 @@ msgstr "無法自動命名「{name}」"
 msgid "Couldn't open in Chat Interface"
 msgstr "無法在聊天介面中開啟"
 
+msgid "Couldn't open the file for editing"
+msgstr "無法開啟檔案進行編輯"
+
 msgid "Couldn't open the screenshot"
 msgstr "無法開啟螢幕擷取畫面"
 
@@ -6994,6 +7000,9 @@ msgstr "目前等級"
 
 msgid "Current pace"
 msgstr "目前速度"
+
+msgid "Current period"
+msgstr "本期"
 
 msgid "Current plan"
 msgstr "目前方案"
@@ -8108,9 +8117,6 @@ msgstr "每個介面都有各自的排版設定。更改會立即體現在即時
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "每個工作區都有獨立的雲端機器，筆電闔上也能繼續工作。可在桌面版或手機上查看進度。"
-
-msgid "Earlier period"
-msgstr "上一個週期"
 
 msgid "Early 2024"
 msgstr "2024年初"
@@ -11369,6 +11375,12 @@ msgstr "最近4週"
 msgid "Last 6 months"
 msgstr "最近6個月"
 
+msgid "Last 7 days"
+msgstr "過去 7 天"
+
+msgid "Last 90 days"
+msgstr "過去 90 天"
+
 msgid "Last active"
 msgstr "最近活躍"
 
@@ -11436,9 +11448,6 @@ msgstr "延遲"
 
 msgid "Later messages are removed."
 msgstr "之後的訊息將被移除。"
-
-msgid "Later period"
-msgstr "下一個週期"
 
 msgid "Latest"
 msgstr "最新"
@@ -13141,6 +13150,9 @@ msgstr "下一個匹配"
 msgid "Next page"
 msgstr "下一頁"
 
+msgid "Next question"
+msgstr "下一個問題"
+
 msgid "Next Right Sidebar Tab"
 msgstr "右側邊欄下一個分頁"
 
@@ -13598,6 +13610,9 @@ msgstr "沒有頁面符合此篩選條件"
 msgid "No pages yet"
 msgstr "還沒有頁面"
 
+msgid "No panes open"
+msgstr "沒有開啟的窗格"
+
 msgid "No payload is stored for this run."
 msgstr "此次執行未儲存酬載。"
 
@@ -13763,6 +13778,9 @@ msgstr "此區間內沒有星標。"
 
 msgid "No Stripe customer found"
 msgstr "未找到Stripe客戶"
+
+msgid "No tabs open"
+msgstr "沒有開啟的分頁"
 
 msgid "no tags"
 msgstr "無標籤"
@@ -13950,6 +13968,9 @@ msgstr "目前未在工作區中偵測到"
 msgid "Not enough data yet"
 msgstr "資料尚不足"
 
+msgid "Not enough history in this range to draw a chart."
+msgstr "此區間內的歷史資料不足，無法繪製圖表。"
+
 msgid "Not found"
 msgstr "未找到"
 
@@ -14127,6 +14148,9 @@ msgstr "／共 {0} 人"
 
 msgid "of {held}"
 msgstr "／{held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "／{held} <0>（超額 {over}）</0>"
 
 msgid "of {total}"
 msgstr "共{total}名"
@@ -15081,6 +15105,9 @@ msgstr "我們的投資人"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "這是我們截至2026年8月的判斷，依據是我們自己的團隊和我們密切關注的團隊。F3大多已開啟，F4大多還沒開啟。這道差距就是要做的事。"
 
+msgid "Out of credits"
+msgstr "額度已用完"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "記憶體不足"
@@ -16033,8 +16060,14 @@ msgstr "上一個匹配"
 msgid "Previous page"
 msgstr "上一頁"
 
+msgid "Previous period"
+msgstr "上期"
+
 msgid "Previous prompts"
 msgstr "歷史提示詞"
+
+msgid "Previous question"
+msgstr "上一個問題"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "右側邊欄上一個分頁"
@@ -18364,6 +18397,9 @@ msgstr "搜尋文件..."
 msgid "Search environments..."
 msgstr "搜尋環境..."
 
+msgid "Search failed"
+msgstr "搜尋失敗"
+
 msgid "Search files"
 msgstr "搜尋檔案"
 
@@ -18378,6 +18414,9 @@ msgstr "搜尋檔案…"
 
 msgid "Search fonts..."
 msgstr "搜尋字型..."
+
+msgid "Search for a command to run..."
+msgstr "搜尋要執行的命令..."
 
 msgid "Search GitHub issues"
 msgstr "搜尋GitHub議題"
@@ -19057,6 +19096,10 @@ msgstr "形狀"
 
 msgid "Share"
 msgstr "分享"
+
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "占比"
 
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "分享設計和報告，讓你的代理程式處理回饋。"
@@ -20550,6 +20593,9 @@ msgstr "T3 Code 的 worktree 就是普通的 Git worktree。{0} 會在原位置�
 msgid "Tab"
 msgstr "分頁"
 
+msgid "Tab {number}"
+msgstr "分頁 {number}"
+
 msgid "Tab per command"
 msgstr "每條命令一個分頁"
 
@@ -20986,6 +21032,9 @@ msgstr "桌面應用程式支援macOS和Linux。Windows暫未提供。它也可�
 
 msgid "The Dev can't post there."
 msgstr "該 Dev 無法在那裡發文。"
+
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "裝置未及時回應。裝置可能處於睡眠狀態、忙碌中或已中斷連線。執行可能已在裝置上啟動，請先檢查裝置再重新執行。"
 
 msgid "The device that hosts this project is unavailable."
 msgstr "承載這個專案的裝置不可用。"
@@ -22159,6 +22208,9 @@ msgstr "旅遊與地點"
 msgid "Tree view"
 msgstr "樹狀檢視"
 
+msgid "Trend"
+msgstr "趨勢"
+
 msgid "Triage issues and failing CI"
 msgstr "分類 issue 和失敗的 CI"
 
@@ -22795,9 +22847,6 @@ msgstr "用量"
 
 msgid "Usage is out of date"
 msgstr "用量資料已過期"
-
-msgid "Usage limit"
-msgstr "使用上限"
 
 msgid "Usage limit reached"
 msgstr "已達到使用上限"

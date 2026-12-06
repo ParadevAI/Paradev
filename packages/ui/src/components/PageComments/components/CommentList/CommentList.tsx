@@ -39,9 +39,15 @@ export function CommentList({
 	onDelete,
 	className,
 }: CommentListProps) {
-	const now = useNow(60_000);
 	const { t } = useLingui();
-	const { submitting, busyThreadId, canEdit, canDeleteThread } = useComments();
+	const {
+		submitting,
+		busyThreadId,
+		canEdit,
+		canDeleteThread,
+		now: fixedNow,
+	} = useComments();
+	const now = useNow(60_000, fixedNow);
 	// Nothing here can address a row the server has not created yet: its id is
 	// synthetic, and every one of these controls sends an id.
 	const pending = isOptimisticId(thread.id);
@@ -92,7 +98,7 @@ export function CommentList({
 										{relativeTime(comment.createdAt, now)}
 									</span>
 								</div>
-								<div className="ml-auto flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/comment:opacity-100">
+								<div className="ml-auto flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/comment:opacity-100 pointer-coarse:opacity-100">
 									{onEdit &&
 									comment.body &&
 									!isOptimisticId(comment.id) &&

@@ -17,6 +17,7 @@ import {
 } from "@superset/shared/cloud-agent-launch";
 import { FEATURE_FLAGS, SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
+	LEGACY_SAZABI_SENTRY_DSN,
 	SANDBOX_CONTRACT_VERSION,
 	SANDBOX_PATHS,
 	SANDBOX_TEMPLATE_DRIVE_PATTERN,
@@ -35,7 +36,11 @@ import { organizationFlagEnabled } from "../feature-flags";
 import { githubUserConnectionFor, githubUserTokenFor } from "../github-user";
 import { sandboxHostSecretFor } from "./access";
 import { agentSignInKinds } from "./agent-sign-in-kinds";
-import { deriveSandboxCredentials, gitAuthorFor } from "./credentials";
+import {
+	deriveSandboxCredentials,
+	gitAuthorFor,
+	sandboxApiUrl,
+} from "./credentials";
 import {
 	allowedPlugins,
 	creatorPlugins,
@@ -151,7 +156,7 @@ export async function buildSandboxClaim(args: {
 
 	const identity: SandboxIdentity = {
 		SUPERSET_SANDBOX_CONTRACT: String(SANDBOX_CONTRACT_VERSION) as "1",
-		SUPERSET_API_URL: env.NEXT_PUBLIC_API_URL,
+		SUPERSET_API_URL: sandboxApiUrl(),
 		SUPERSET_SANDBOX_WORKSPACE_ID: args.row.id,
 		SUPERSET_SANDBOX_ORGANIZATION_ID: args.row.organizationId,
 		...(creator ? { SUPERSET_SANDBOX_CREATOR_USER_ID: creator } : {}),
@@ -160,7 +165,8 @@ export async function buildSandboxClaim(args: {
 		SUPERSET_SANDBOX_IMAGE_TAG: source.sourceRef,
 		SUPERSET_SANDBOX_PROVIDER: args.row.provider,
 		SUPERSET_BUNDLE_SHA: source.bundleSha,
-		HOST_SERVICE_SAZABI_SENTRY_DSN: env.SAZABI_SENTRY_DSN_SANDBOX,
+		HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
+		HOST_SERVICE_SAZABI_OTLP_URL: env.SAZABI_OTLP_URL_SANDBOX,
 		...(workspaceDrive ? { SUPERSET_SANDBOX_OVERLAY: "1" as const } : {}),
 		...(env.SENTRY_DSN_SANDBOX
 			? {

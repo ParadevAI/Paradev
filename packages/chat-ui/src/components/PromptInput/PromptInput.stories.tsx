@@ -26,6 +26,7 @@ import {
 	ZapIcon,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import { expect, spyOn, userEvent, within } from "storybook/test";
 import { ComposerDropZone } from "../ComposerDropZone";
 import { ScrollToBottomButton } from "../ScrollToBottomButton";
 import { PromptInput } from "./PromptInput";
@@ -421,6 +422,7 @@ function DemoToolbar({
 }
 
 const meta = {
+	title: "Chat/PromptInput",
 	component: PromptInput,
 	parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof PromptInput>;
@@ -624,10 +626,7 @@ function ChatScreen() {
 							commands={commands}
 							dictation={{
 								transcribe: async () => {
-									const shouldFail = (window as { __failTranscribe?: boolean })
-										.__failTranscribe;
 									await new Promise((resolve) => setTimeout(resolve, 900));
-									if (shouldFail) throw new Error("fetch failed");
 									return "Tighten the composer spacing and ship it.";
 								},
 								onError: (error) => showNotice(error.message),
@@ -684,10 +683,7 @@ function ComposerOnly() {
 					commands={COMMANDS}
 					dictation={{
 						transcribe: async () => {
-							const shouldFail = (window as { __failTranscribe?: boolean })
-								.__failTranscribe;
-							await new Promise((resolve) => setTimeout(resolve, 900));
-							if (shouldFail) throw new Error("fetch failed");
+							if (failTranscribe) throw new Error("fetch failed");
 							return "Tighten the composer spacing and ship it.";
 						},
 					}}
@@ -698,6 +694,8 @@ function ComposerOnly() {
 		</div>
 	);
 }
+
+let failTranscribe = false;
 
 // Speech-like synthetic mic input so the story needs no permission prompt.
 function stubMicrophone() {
@@ -717,7 +715,32 @@ function stubMicrophone() {
 	gain.connect(destination);
 	oscillator.start();
 	burst.start();
-	navigator.mediaDevices.getUserMedia = async () => destination.stream;
+	spyOn(navigator.mediaDevices, "getUserMedia").mockResolvedValue(
+		destination.stream,
+	);
+	return () => {
+		void context.close();
+	};
+}
+
+class RecorderWithAudio {
+	mimeType = "audio/webm";
+	ondataavailable: ((event: { data: Blob }) => void) | null = null;
+	onstop: (() => void) | null = null;
+	start() {}
+	stop() {
+		this.ondataavailable?.({ data: new Blob(["audio"]) });
+		this.onstop?.();
+	}
+}
+
+function stubRecorder() {
+	const original = globalThis.MediaRecorder;
+	globalThis.MediaRecorder =
+		RecorderWithAudio as unknown as typeof MediaRecorder;
+	return () => {
+		globalThis.MediaRecorder = original;
+	};
 }
 
 export const Default: Story = {
@@ -728,32 +751,39 @@ export const Default: Story = {
 export const Recording: Story = {
 	args: { mentionProviders: [], commands: COMMANDS },
 	render: () => <ComposerOnly />,
+	beforeEach: stubMicrophone,
 	play: async ({ canvasElement }) => {
-		stubMicrophone();
-		canvasElement
-			.querySelector<HTMLButtonElement>('[aria-label="Dictate"]')
-			?.click();
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Dictate" }));
+		await expect(
+			await canvas.findByRole("button", { name: "Stop dictation" }),
+		).toBeEnabled();
 	},
 };
 
 export const DictationError: Story = {
 	args: { mentionProviders: [], commands: COMMANDS },
 	render: () => <ComposerOnly />,
+	beforeEach: () => {
+		failTranscribe = true;
+		const restoreMicrophone = stubMicrophone();
+		const restoreRecorder = stubRecorder();
+		return () => {
+			failTranscribe = false;
+			restoreRecorder();
+			restoreMicrophone();
+		};
+	},
 	play: async ({ canvasElement }) => {
-		stubMicrophone();
-		const flags = window as { __failTranscribe?: boolean };
-		flags.__failTranscribe = true;
-		canvasElement
-			.querySelector<HTMLButtonElement>('[aria-label="Dictate"]')
-			?.click();
-		await new Promise((resolve) => setTimeout(resolve, 1200));
-		canvasElement
-			.querySelector<HTMLButtonElement>('[aria-label="Stop dictation"]')
-			?.click();
-		// Let the failing transcription land, then "restore the connection"
-		// so the retry button succeeds.
-		await new Promise((resolve) => setTimeout(resolve, 2000));
-		flags.__failTranscribe = false;
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Dictate" }));
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Stop dictation" }),
+		);
+		await expect(
+			await canvas.findByRole("button", { name: "Retry dictation" }),
+		).toBeVisible();
+		failTranscribe = false;
 	},
 };
 

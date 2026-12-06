@@ -496,7 +496,7 @@ msgstr "{0} 끝자리 {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}에 파일 {0}개가 이미 있습니다. 바꿀까요?"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
+#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB 시간"
@@ -958,6 +958,9 @@ msgstr "{count, plural, other {최근 30일 동안 워크스페이스 #개에서
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {이번 기간 동안 워크스페이스 #개에서}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {워크스페이스 #개에서}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {풀 리퀘스트 #개를 머지할까요?}}"
 
@@ -1090,12 +1093,6 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
-
-msgid "{held} allowance + {over} overage"
-msgstr "{held} 포함 + 초과 {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} 포함 + <0>초과 {over}</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {숨겨진 #줄} other {숨겨진 #줄}}"
@@ -1529,6 +1526,12 @@ msgstr "{used} 사용됨"
 
 msgid "{used} used by you"
 msgstr "내가 사용한 금액 {used}"
+
+msgid "{used} used of {held}"
+msgstr "{used} 사용됨 / {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} 사용됨 / {held} (초과 {over})"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user}님과 {others} 모두 참여했다가 나갔습니다."
@@ -3370,9 +3373,6 @@ msgstr "한눈에 보기"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "우리를 포함해 이름을 댈 수 있는 팀 중 최소 한 곳이 한 분기 내내 모든 F4 관문을 통과하고 그 수치를 공개합니다."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "한 달에 최대 {AUTO_TOPUP_MONTHLY_LIMIT}회, 즉 월 최대 {monthlyMax}입니다."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "미리 보기를 사용할 수 있는 포트는 최대 {MAX_PREVIEW_PORTS}개입니다."
 
@@ -4826,6 +4826,9 @@ msgstr "{displayName} 닫기"
 
 msgid "Close {label} tab"
 msgstr "{label} 탭 닫기"
+
+msgid "Close {title}"
+msgstr "{title} 닫기"
 
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
@@ -6464,6 +6467,9 @@ msgstr "\"{name}\"의 이름을 자동으로 지정하지 못했습니다"
 msgid "Couldn't open in Chat Interface"
 msgstr "채팅 인터페이스에서 열 수 없습니다"
 
+msgid "Couldn't open the file for editing"
+msgstr "편집할 파일을 열 수 없습니다"
+
 msgid "Couldn't open the screenshot"
 msgstr "스크린샷을 열 수 없습니다"
 
@@ -6994,6 +7000,9 @@ msgstr "현재 단계"
 
 msgid "Current pace"
 msgstr "현재 속도"
+
+msgid "Current period"
+msgstr "이번 기간"
 
 msgid "Current plan"
 msgstr "현재 플랜"
@@ -8108,9 +8117,6 @@ msgstr "각 화면마다 타이포그래피를 따로 설정합니다. 변경 �
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "워크스페이스마다 전용 클라우드 머신이 있어 노트북을 덮어도 계속 작업합니다. 데스크톱이나 휴대폰에서 확인하세요."
-
-msgid "Earlier period"
-msgstr "이전 기간"
 
 msgid "Early 2024"
 msgstr "2024년 초"
@@ -11369,6 +11375,12 @@ msgstr "최근 4주"
 msgid "Last 6 months"
 msgstr "최근 6개월"
 
+msgid "Last 7 days"
+msgstr "최근 7일"
+
+msgid "Last 90 days"
+msgstr "최근 90일"
+
 msgid "Last active"
 msgstr "최근 활동"
 
@@ -11436,9 +11448,6 @@ msgstr "지연 시간"
 
 msgid "Later messages are removed."
 msgstr "이후 메시지가 삭제됩니다."
-
-msgid "Later period"
-msgstr "다음 기간"
 
 msgid "Latest"
 msgstr "최신"
@@ -13141,6 +13150,9 @@ msgstr "다음 일치 항목"
 msgid "Next page"
 msgstr "다음 페이지"
 
+msgid "Next question"
+msgstr "다음 질문"
+
 msgid "Next Right Sidebar Tab"
 msgstr "오른쪽 사이드바 다음 탭"
 
@@ -13598,6 +13610,9 @@ msgstr "이 필터와 일치하는 페이지가 없습니다"
 msgid "No pages yet"
 msgstr "아직 페이지가 없습니다"
 
+msgid "No panes open"
+msgstr "열린 패널이 없습니다"
+
 msgid "No payload is stored for this run."
 msgstr "이 실행에 저장된 페이로드가 없습니다."
 
@@ -13763,6 +13778,9 @@ msgstr "이 기간에는 스타가 없습니다."
 
 msgid "No Stripe customer found"
 msgstr "Stripe 고객을 찾을 수 없습니다"
+
+msgid "No tabs open"
+msgstr "열린 탭이 없습니다"
 
 msgid "no tags"
 msgstr "태그 없음"
@@ -13950,6 +13968,9 @@ msgstr "지금은 워크스페이스에서 감지되지 않음"
 msgid "Not enough data yet"
 msgstr "아직 데이터가 충분하지 않습니다"
 
+msgid "Not enough history in this range to draw a chart."
+msgstr "이 기간에는 차트를 그릴 만큼 기록이 충분하지 않습니다."
+
 msgid "Not found"
 msgstr "찾을 수 없습니다"
 
@@ -14127,6 +14148,9 @@ msgstr "{0} 중"
 
 msgid "of {held}"
 msgstr "/ {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "/ {held} <0>(초과 {over})</0>"
 
 msgid "of {total}"
 msgstr "{total}명 중"
@@ -15081,6 +15105,9 @@ msgstr "투자자"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "2026년 8월 기준, 우리 팀과 가까이 지켜보는 팀들을 바탕으로 한 판단입니다. F3은 대부분 열렸고, F4는 대부분 닫혀 있습니다. 그 간극이 곧 해야 할 일입니다."
 
+msgid "Out of credits"
+msgstr "크레딧 소진"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "메모리 부족"
@@ -16033,8 +16060,14 @@ msgstr "이전 일치 항목"
 msgid "Previous page"
 msgstr "이전 페이지"
 
+msgid "Previous period"
+msgstr "이전 기간"
+
 msgid "Previous prompts"
 msgstr "이전 프롬프트"
+
+msgid "Previous question"
+msgstr "이전 질문"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "오른쪽 사이드바 이전 탭"
@@ -18364,6 +18397,9 @@ msgstr "문서 검색..."
 msgid "Search environments..."
 msgstr "환경 검색..."
 
+msgid "Search failed"
+msgstr "검색하지 못했습니다"
+
 msgid "Search files"
 msgstr "파일 검색"
 
@@ -18378,6 +18414,9 @@ msgstr "파일 검색…"
 
 msgid "Search fonts..."
 msgstr "글꼴 검색..."
+
+msgid "Search for a command to run..."
+msgstr "실행할 명령 검색..."
 
 msgid "Search GitHub issues"
 msgstr "GitHub 이슈 검색"
@@ -19057,6 +19096,10 @@ msgstr "모양"
 
 msgid "Share"
 msgstr "공유"
+
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "비율"
 
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "디자인과 보고서를 공유하세요. 피드백 처리는 에이전트에게 맡기세요."
@@ -20550,6 +20593,9 @@ msgstr "T3 Code worktree는 일반 Git worktree입니다. {0}는 그 자리 그�
 msgid "Tab"
 msgstr "탭"
 
+msgid "Tab {number}"
+msgstr "탭 {number}"
+
 msgid "Tab per command"
 msgstr "명령마다 탭"
 
@@ -20986,6 +21032,9 @@ msgstr "데스크톱 앱은 macOS와 Linux에서 실행됩니다. Windows는 아
 
 msgid "The Dev can't post there."
 msgstr "Dev는 그곳에 게시할 수 없습니다."
+
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "기기가 제시간에 응답하지 않았습니다. 절전 모드이거나, 사용 중이거나, 연결이 끊겼을 수 있습니다. 실행이 기기에서 이미 시작되었을 수 있으니 다시 실행하기 전에 기기를 확인하세요."
 
 msgid "The device that hosts this project is unavailable."
 msgstr "이 프로젝트를 호스팅하는 기기를 사용할 수 없습니다."
@@ -22159,6 +22208,9 @@ msgstr "여행 및 장소"
 msgid "Tree view"
 msgstr "트리 보기"
 
+msgid "Trend"
+msgstr "추이"
+
 msgid "Triage issues and failing CI"
 msgstr "이슈와 실패한 CI 분류"
 
@@ -22795,9 +22847,6 @@ msgstr "사용량"
 
 msgid "Usage is out of date"
 msgstr "사용량 정보가 오래되었습니다"
-
-msgid "Usage limit"
-msgstr "사용량 한도"
 
 msgid "Usage limit reached"
 msgstr "사용량 한도에 도달했습니다"

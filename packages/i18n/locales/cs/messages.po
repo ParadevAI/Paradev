@@ -496,7 +496,7 @@ msgstr "{0} končící na {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "V {where} už existuje {0} souborů. Chcete je nahradit?"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
+#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-hodin"
@@ -958,6 +958,9 @@ msgstr "{count, plural, one {v # pracovním prostoru za posledních 30 dní} few
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {v # pracovním prostoru v tomto období} few {ve # pracovních prostorech v tomto období} many {v # pracovního prostoru v tomto období} other {v # pracovních prostorech v tomto období}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {v # pracovním prostoru} few {ve # pracovních prostorech} many {v # pracovního prostoru} other {v # pracovních prostorech}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {Sloučit # pull request?} few {Sloučit # pull requesty?} many {Sloučit # pull requestu?} other {Sloučit # pull requestů?}}"
 
@@ -1090,12 +1093,6 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
-
-msgid "{held} allowance + {over} overage"
-msgstr "{held} v ceně + překročení {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} v ceně + <0>překročení {over}</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# skrytý řádek} few {# skryté řádky} many {# skrytého řádku} other {# skrytých řádků}}"
@@ -1529,6 +1526,12 @@ msgstr "Využito {used}"
 
 msgid "{used} used by you"
 msgstr "Vaše využití: {used}"
+
+msgid "{used} used of {held}"
+msgstr "Využito {used} z {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "Využito {used} z {held} (překročení {over})"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} a {others} se připojili a zase kanál opustili."
@@ -3370,9 +3373,6 @@ msgstr "Přehled"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Alespoň jeden tým, který umíme jmenovat — včetně toho našeho — projde celé čtvrtletí všemi branami F4 a zveřejní čísla."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Nejvýše {AUTO_TOPUP_MONTHLY_LIMIT} dobití měsíčně, tedy až {monthlyMax} měsíčně."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Náhled může mít nejvýše {MAX_PREVIEW_PORTS} portů."
 
@@ -4826,6 +4826,9 @@ msgstr "Zavřít {displayName}"
 
 msgid "Close {label} tab"
 msgstr "Zavřít kartu {label}"
+
+msgid "Close {title}"
+msgstr "Zavřít {title}"
 
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
@@ -6464,6 +6467,9 @@ msgstr "Nepodařilo se automaticky pojmenovat „{name}“"
 msgid "Couldn't open in Chat Interface"
 msgstr "Nepodařilo se otevřít v rozhraní chatu"
 
+msgid "Couldn't open the file for editing"
+msgstr "Soubor se nepodařilo otevřít k úpravám"
+
 msgid "Couldn't open the screenshot"
 msgstr "Snímek obrazovky se nepodařilo otevřít"
 
@@ -6994,6 +7000,9 @@ msgstr "Aktuální úroveň"
 
 msgid "Current pace"
 msgstr "Aktuální tempo"
+
+msgid "Current period"
+msgstr "Aktuální období"
 
 msgid "Current plan"
 msgstr "Aktuální tarif"
@@ -8108,9 +8117,6 @@ msgstr "Každá plocha má vlastní typografii. Změny se okamžitě projeví v 
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Každý pracovní prostor dostane vlastní cloudový stroj a pracuje dál i se zavřeným notebookem. Stav sledujte na počítači nebo telefonu."
-
-msgid "Earlier period"
-msgstr "Předchozí období"
 
 msgid "Early 2024"
 msgstr "Zač. 2024"
@@ -11369,6 +11375,12 @@ msgstr "Poslední 4 týdny"
 msgid "Last 6 months"
 msgstr "Posledních 6 měsíců"
 
+msgid "Last 7 days"
+msgstr "Posledních 7 dní"
+
+msgid "Last 90 days"
+msgstr "Posledních 90 dní"
+
 msgid "Last active"
 msgstr "Poslední aktivita"
 
@@ -11436,9 +11448,6 @@ msgstr "Latence"
 
 msgid "Later messages are removed."
 msgstr "Pozdější zprávy budou odstraněny."
-
-msgid "Later period"
-msgstr "Další období"
 
 msgid "Latest"
 msgstr "Nejnovější"
@@ -13141,6 +13150,9 @@ msgstr "Další shoda"
 msgid "Next page"
 msgstr "Další stránka"
 
+msgid "Next question"
+msgstr "Další otázka"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Další karta pravého postranního panelu"
 
@@ -13598,6 +13610,9 @@ msgstr "Tomuto filtru neodpovídají žádné stránky"
 msgid "No pages yet"
 msgstr "Zatím žádné stránky"
 
+msgid "No panes open"
+msgstr "Žádné otevřené panely"
+
 msgid "No payload is stored for this run."
 msgstr "Pro tento běh nejsou uložena žádná data."
 
@@ -13763,6 +13778,9 @@ msgstr "V tomto období žádné hvězdy."
 
 msgid "No Stripe customer found"
 msgstr "Nenalezen žádný zákazník ve Stripe"
+
+msgid "No tabs open"
+msgstr "Žádné otevřené karty"
 
 msgid "no tags"
 msgstr "žádné štítky"
@@ -13950,6 +13968,9 @@ msgstr "V pracovním prostoru teď není vidět"
 msgid "Not enough data yet"
 msgstr "Zatím není dostatek dat"
 
+msgid "Not enough history in this range to draw a chart."
+msgstr "V tomto období není dost historie pro vykreslení grafu."
+
 msgid "Not found"
 msgstr "Nenalezeno"
 
@@ -14127,6 +14148,9 @@ msgstr "z {0}"
 
 msgid "of {held}"
 msgstr "z {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "z {held} <0>(překročení {over})</0>"
 
 msgid "of {total}"
 msgstr "z {total}"
@@ -15081,6 +15105,9 @@ msgstr "Naši investoři"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Náš pohled k srpnu 2026, na základě vlastního týmu a týmů, které sledujeme zblízka. F3 je z větší části otevřená. F4 je z větší části zavřená. Ta mezera je práce, která nás čeká."
 
+msgid "Out of credits"
+msgstr "Došly kredity"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Nedostatek paměti"
@@ -16033,8 +16060,14 @@ msgstr "Předchozí shoda"
 msgid "Previous page"
 msgstr "Předchozí stránka"
 
+msgid "Previous period"
+msgstr "Předchozí období"
+
 msgid "Previous prompts"
 msgstr "Předchozí prompty"
+
+msgid "Previous question"
+msgstr "Předchozí otázka"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Předchozí karta pravého postranního panelu"
@@ -18364,6 +18397,9 @@ msgstr "Hledat v dokumentaci..."
 msgid "Search environments..."
 msgstr "Hledat prostředí..."
 
+msgid "Search failed"
+msgstr "Hledání se nezdařilo"
+
 msgid "Search files"
 msgstr "Hledat soubory"
 
@@ -18378,6 +18414,9 @@ msgstr "Hledat soubory…"
 
 msgid "Search fonts..."
 msgstr "Hledat fonty..."
+
+msgid "Search for a command to run..."
+msgstr "Vyhledejte příkaz ke spuštění..."
 
 msgid "Search GitHub issues"
 msgstr "Hledat GitHub issues"
@@ -19057,6 +19096,10 @@ msgstr "Tvar"
 
 msgid "Share"
 msgstr "Sdílet"
+
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Podíl"
 
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Sdílejte návrhy a zprávy. Zpětnou vazbu nechte na svém agentovi."
@@ -20550,6 +20593,9 @@ msgstr "Worktree z T3 Code jsou obyčejné Git worktree. {0} je používá tam, 
 msgid "Tab"
 msgstr "Karta"
 
+msgid "Tab {number}"
+msgstr "Karta {number}"
+
 msgid "Tab per command"
 msgstr "Karta na příkaz"
 
@@ -20986,6 +21032,9 @@ msgstr "Desktopová aplikace běží na macOS a Linuxu. Windows zatím nejsou do
 
 msgid "The Dev can't post there."
 msgstr "Dev tam nemůže psát."
+
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "Zařízení neodpovědělo včas. Může být v režimu spánku, zaneprázdněné nebo odpojené. Běh se na něm přesto mohl spustit, proto zařízení zkontrolujte, než jej spustíte znovu."
 
 msgid "The device that hosts this project is unavailable."
 msgstr "Zařízení, které hostuje tento projekt, není dostupné."
@@ -22159,6 +22208,9 @@ msgstr "Cestování a místa"
 msgid "Tree view"
 msgstr "Stromové zobrazení"
 
+msgid "Trend"
+msgstr "Trend"
+
 msgid "Triage issues and failing CI"
 msgstr "Třídění issues a padající CI"
 
@@ -22795,9 +22847,6 @@ msgstr "Využití"
 
 msgid "Usage is out of date"
 msgstr "Údaje o využití jsou zastaralé"
-
-msgid "Usage limit"
-msgstr "Limit využití"
 
 msgid "Usage limit reached"
 msgstr "Dosažen limit využití"

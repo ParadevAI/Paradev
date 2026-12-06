@@ -20,7 +20,7 @@ export function CloudRepositoryRow({
 				projectName={fullName}
 				iconUrl={resolveProjectIconUrl({
 					icon: null,
-					repoOwner: fullName.split("/")[0] || null,
+					repoOwner: fullName.includes("/") ? fullName.split("/")[0] : null,
 				})}
 				className="-mx-px size-4 rounded-[4px] text-[9px]"
 			/>

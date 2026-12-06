@@ -8,6 +8,15 @@ import type { z } from "zod";
 
 export type CloudPeriods = z.output<typeof cloudPeriodsOutputSchema>;
 export type CloudPeriod = CloudPeriods["items"][number];
+/** A custom range of billing days, the `period` param `from..to`; it has no allowance. */
+export interface CloudRange {
+	kind: "range";
+	id: string;
+	start: Date;
+	end: Date;
+}
+/** What the cards say the usage is over. */
+export type UsageSpan = "period" | "range" | "lastDays";
 export type CloudUsage = z.output<typeof cloudUsageOutputSchema>;
 export type CloudUsageRow = CloudUsage["items"][number];
 export type CloudMetrics = CloudUsage["total"];

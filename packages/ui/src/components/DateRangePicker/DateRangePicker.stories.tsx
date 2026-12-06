@@ -127,13 +127,20 @@ export const NoClosedDays: Story = {
 
 export const Narrow: Story = {
 	globals: { viewport: { value: "mobile1", isRotated: false } },
+	decorators: [
+		(Story) => (
+			<div className="flex w-[320px] max-w-full justify-end">
+				<Story />
+			</div>
+		),
+	],
 	play: async ({ canvasElement }) => {
 		await userEvent.click(within(canvasElement).getByRole("button"));
 		await userEvent.click(
 			await within(document.body).findByText(/Custom range/),
 		);
 		await waitFor(() =>
-			expect(within(document.body).getAllByRole("grid")).not.toHaveLength(0),
+			expect(within(document.body).getAllByRole("grid")).toHaveLength(1),
 		);
 	},
 };
@@ -172,6 +179,9 @@ export const TwoCustomRangesInARow: Story = {
 		const day = (iso: string) =>
 			document.body.querySelector<HTMLElement>(`td[data-day="${iso}"] button`);
 		const pick = async (from: string, to: string) => {
+			await waitFor(() =>
+				expect(within(document.body).queryByRole("dialog")).toBeNull(),
+			);
 			await userEvent.click(within(canvasElement).getByRole("button"));
 			await userEvent.click(
 				await within(document.body).findByText(/Custom range/),

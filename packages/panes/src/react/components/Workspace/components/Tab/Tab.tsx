@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import {
 	ResizableHandle,
 	ResizablePanel,
@@ -320,7 +321,7 @@ export function Tab<TData>({
 	if (!tab.layout) {
 		return (
 			<div className="flex min-h-0 min-w-0 flex-1 items-center justify-center text-sm text-muted-foreground">
-				No panes open
+				<Trans>No panes open</Trans>
 			</div>
 		);
 	}

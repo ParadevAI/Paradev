@@ -1272,14 +1272,25 @@ export type PromptInputActionMenuTriggerProps = PromptInputButtonProps;
 export const PromptInputActionMenuTrigger = ({
 	className,
 	children,
+	"aria-label": ariaLabel,
 	...props
-}: PromptInputActionMenuTriggerProps) => (
-	<DropdownMenuTrigger asChild>
-		<PromptInputButton className={className} {...props}>
-			{children ?? <PlusIcon className="size-4" />}
-		</PromptInputButton>
-	</DropdownMenuTrigger>
-);
+}: PromptInputActionMenuTriggerProps) => {
+	const { t } = useLingui();
+	return (
+		<DropdownMenuTrigger asChild>
+			<PromptInputButton
+				className={className}
+				{...props}
+				aria-label={
+					ariaLabel ??
+					(children == null ? t({ message: "More actions" }) : undefined)
+				}
+			>
+				{children ?? <PlusIcon className="size-4" />}
+			</PromptInputButton>
+		</DropdownMenuTrigger>
+	);
+};
 
 export type PromptInputActionMenuContentProps = ComponentProps<
 	typeof DropdownMenuContent

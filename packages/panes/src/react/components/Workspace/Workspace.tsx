@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { cn } from "@superset/ui/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDragLayer } from "react-dnd";
@@ -240,7 +241,7 @@ export function Workspace<TData>({
 											store={store}
 											className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground"
 										>
-											{renderEmptyState?.() ?? "No tabs open"}
+											{renderEmptyState?.() ?? <Trans>No tabs open</Trans>}
 										</EmptyAreaDropZone>
 									)}
 								</div>
@@ -259,7 +260,7 @@ export function Workspace<TData>({
 									store={store}
 									className="flex min-h-0 min-w-0 flex-1 items-center justify-center text-sm text-muted-foreground"
 								>
-									{renderEmptyState?.() ?? "No tabs open"}
+									{renderEmptyState?.() ?? <Trans>No tabs open</Trans>}
 								</EmptyAreaDropZone>
 							)}
 						</div>

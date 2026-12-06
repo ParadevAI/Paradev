@@ -31,7 +31,7 @@ export function BillingUsageCard({
 			ratePerGbHour={ratePerGbHour}
 			allowance={allowance}
 			unavailable={period.unavailable}
-			isPeriod
+			span="period"
 			seats={allowance.seats}
 			billing={link}
 		/>

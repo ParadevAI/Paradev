@@ -496,7 +496,7 @@ msgstr "{0} berakhiran {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} file sudah ada di {where}. Ingin menggantinya?"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
+#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-jam"
@@ -958,6 +958,9 @@ msgstr "{count, plural, other {di # workspace dalam 30 hari terakhir}}"
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {di # workspace pada periode ini}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {di # workspace}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {Merge # pull request?}}"
 
@@ -1090,12 +1093,6 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
-
-msgid "{held} allowance + {over} overage"
-msgstr "{held} jatah + kelebihan {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} jatah + <0>kelebihan {over}</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# baris tersembunyi} other {# baris tersembunyi}}"
@@ -1529,6 +1526,12 @@ msgstr "{used} terpakai"
 
 msgid "{used} used by you"
 msgstr "{used} digunakan oleh Anda"
+
+msgid "{used} used of {held}"
+msgstr "{used} terpakai dari {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} terpakai dari {held} (kelebihan {over})"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} dan {others} bergabung lalu keluar."
@@ -3370,9 +3373,6 @@ msgstr "Sekilas"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Setidaknya satu tim yang bisa kami sebut namanya, termasuk tim kami, melewati semua gerbang F4 selama satu kuartal penuh dan mempublikasikan angkanya."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Paling banyak {AUTO_TOPUP_MONTHLY_LIMIT} kali isi ulang per bulan, jadi hingga {monthlyMax} per bulan."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Paling banyak {MAX_PREVIEW_PORTS} port dapat memiliki pratinjau."
 
@@ -4826,6 +4826,9 @@ msgstr "Tutup {displayName}"
 
 msgid "Close {label} tab"
 msgstr "Tutup tab {label}"
+
+msgid "Close {title}"
+msgstr "Tutup {title}"
 
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
@@ -6464,6 +6467,9 @@ msgstr "Tidak dapat menamai \"{name}\" secara otomatis"
 msgid "Couldn't open in Chat Interface"
 msgstr "Tidak dapat membuka di antarmuka chat"
 
+msgid "Couldn't open the file for editing"
+msgstr "Tidak dapat membuka file untuk diedit"
+
 msgid "Couldn't open the screenshot"
 msgstr "Tidak dapat membuka tangkapan layar"
 
@@ -6994,6 +7000,9 @@ msgstr "Level saat ini"
 
 msgid "Current pace"
 msgstr "Laju saat ini"
+
+msgid "Current period"
+msgstr "Periode saat ini"
 
 msgid "Current plan"
 msgstr "Paket saat ini"
@@ -8108,9 +8117,6 @@ msgstr "Tiap permukaan punya tipografinya sendiri. Perubahan langsung terlihat d
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Setiap workspace mendapat mesin cloud sendiri dan tetap bekerja saat laptop Anda tertutup. Pantau dari desktop atau ponsel Anda."
-
-msgid "Earlier period"
-msgstr "Periode sebelumnya"
 
 msgid "Early 2024"
 msgstr "Awal 2024"
@@ -11369,6 +11375,12 @@ msgstr "4 minggu terakhir"
 msgid "Last 6 months"
 msgstr "6 bulan terakhir"
 
+msgid "Last 7 days"
+msgstr "7 hari terakhir"
+
+msgid "Last 90 days"
+msgstr "90 hari terakhir"
+
 msgid "Last active"
 msgstr "Terakhir aktif"
 
@@ -11436,9 +11448,6 @@ msgstr "Latensi"
 
 msgid "Later messages are removed."
 msgstr "Pesan berikutnya akan dihapus."
-
-msgid "Later period"
-msgstr "Periode berikutnya"
 
 msgid "Latest"
 msgstr "Terbaru"
@@ -13141,6 +13150,9 @@ msgstr "Kecocokan berikutnya"
 msgid "Next page"
 msgstr "Halaman berikutnya"
 
+msgid "Next question"
+msgstr "Pertanyaan berikutnya"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Tab Sidebar Kanan Berikutnya"
 
@@ -13598,6 +13610,9 @@ msgstr "Tidak ada halaman yang cocok dengan filter ini"
 msgid "No pages yet"
 msgstr "Belum ada halaman"
 
+msgid "No panes open"
+msgstr "Tidak ada panel yang terbuka"
+
 msgid "No payload is stored for this run."
 msgstr "Tidak ada payload yang tersimpan untuk run ini."
 
@@ -13763,6 +13778,9 @@ msgstr "Tidak ada star di rentang ini."
 
 msgid "No Stripe customer found"
 msgstr "Tidak ada pelanggan Stripe yang ditemukan"
+
+msgid "No tabs open"
+msgstr "Tidak ada tab yang terbuka"
 
 msgid "no tags"
 msgstr "tanpa tag"
@@ -13950,6 +13968,9 @@ msgstr "Saat ini tidak terdeteksi di workspace"
 msgid "Not enough data yet"
 msgstr "Data belum cukup"
 
+msgid "Not enough history in this range to draw a chart."
+msgstr "Riwayat di rentang ini belum cukup untuk menggambar grafik."
+
 msgid "Not found"
 msgstr "Tidak ditemukan"
 
@@ -14127,6 +14148,9 @@ msgstr "dari {0}"
 
 msgid "of {held}"
 msgstr "dari {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "dari {held} <0>(kelebihan {over})</0>"
 
 msgid "of {total}"
 msgstr "dari {total}"
@@ -15081,6 +15105,9 @@ msgstr "Investor kami"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Pembacaan kami per Agustus 2026, berdasarkan tim kami sendiri dan tim yang kami amati dari dekat. F3 sebagian besar terbuka. F4 sebagian besar tertutup. Jarak itulah pekerjaannya."
 
+msgid "Out of credits"
+msgstr "Kredit habis"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Kehabisan memori"
@@ -16033,8 +16060,14 @@ msgstr "Kecocokan sebelumnya"
 msgid "Previous page"
 msgstr "Halaman sebelumnya"
 
+msgid "Previous period"
+msgstr "Periode sebelumnya"
+
 msgid "Previous prompts"
 msgstr "Prompt sebelumnya"
+
+msgid "Previous question"
+msgstr "Pertanyaan sebelumnya"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Tab Sidebar Kanan Sebelumnya"
@@ -18364,6 +18397,9 @@ msgstr "Cari dokumentasi..."
 msgid "Search environments..."
 msgstr "Cari environment..."
 
+msgid "Search failed"
+msgstr "Pencarian gagal"
+
 msgid "Search files"
 msgstr "Cari file"
 
@@ -18378,6 +18414,9 @@ msgstr "Cari file…"
 
 msgid "Search fonts..."
 msgstr "Cari font..."
+
+msgid "Search for a command to run..."
+msgstr "Cari perintah untuk dijalankan..."
 
 msgid "Search GitHub issues"
 msgstr "Cari issue GitHub"
@@ -19057,6 +19096,10 @@ msgstr "Bentuk"
 
 msgid "Share"
 msgstr "Bagikan"
+
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Porsi"
 
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Bagikan desain dan laporan. Biarkan agen Anda menangani masukan."
@@ -20550,6 +20593,9 @@ msgstr "Worktree T3 Code adalah Git worktree biasa. {0} menggunakannya di lokasi
 msgid "Tab"
 msgstr "Tab"
 
+msgid "Tab {number}"
+msgstr "Tab {number}"
+
 msgid "Tab per command"
 msgstr "Satu tab per perintah"
 
@@ -20986,6 +21032,9 @@ msgstr "Aplikasi desktopnya berjalan di macOS dan Linux. Windows belum tersedia.
 
 msgid "The Dev can't post there."
 msgstr "Dev tidak dapat memposting di sana."
+
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "Perangkat tidak merespons tepat waktu. Perangkat mungkin sedang tidur, sibuk, atau terputus. Run mungkin tetap sudah dimulai di sana, jadi periksa perangkat sebelum menjalankannya lagi."
 
 msgid "The device that hosts this project is unavailable."
 msgstr "Perangkat yang menjadi host proyek ini tidak tersedia."
@@ -22159,6 +22208,9 @@ msgstr "Perjalanan & Tempat"
 msgid "Tree view"
 msgstr "Tampilan pohon"
 
+msgid "Trend"
+msgstr "Tren"
+
 msgid "Triage issues and failing CI"
 msgstr "Triase issue dan CI yang gagal"
 
@@ -22795,9 +22847,6 @@ msgstr "Penggunaan"
 
 msgid "Usage is out of date"
 msgstr "Data penggunaan sudah tidak mutakhir"
-
-msgid "Usage limit"
-msgstr "Batas penggunaan"
 
 msgid "Usage limit reached"
 msgstr "Batas penggunaan tercapai"

@@ -496,7 +496,7 @@ msgstr "{0}, оканчивается на {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "В {where} уже есть {0} таких файлов. Заменить их?"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
+#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} ГБ-часов"
@@ -958,6 +958,9 @@ msgstr "{count, plural, one {в # рабочей области за после�
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {в # рабочей области за этот период} few {в # рабочих областях за этот период} many {в # рабочих областях за этот период} other {в # рабочей области за этот период}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {в # рабочей области} few {в # рабочих областях} many {в # рабочих областях} other {в # рабочей области}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {Объединить # пул-реквест?} few {Объединить # пул-реквеста?} many {Объединить # пул-реквестов?} other {Объединить # пул-реквеста?}}"
 
@@ -1090,12 +1093,6 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
-
-msgid "{held} allowance + {over} overage"
-msgstr "{held} включено + перерасход {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} включено + <0>перерасход {over}</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# скрытая строка} few {# скрытые строки} many {# скрытых строк} other {# скрытой строки}}"
@@ -1529,6 +1526,12 @@ msgstr "Использовано {used}"
 
 msgid "{used} used by you"
 msgstr "Вы использовали {used}"
+
+msgid "{used} used of {held}"
+msgstr "Использовано {used} из {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "Использовано {used} из {held} (перерасход {over})"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} и {others} присоединились и вышли."
@@ -3370,9 +3373,6 @@ msgstr "Коротко"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Хотя бы одна команда, которую мы можем назвать, включая нашу, проходит все шлюзы F4 в течение полного квартала и публикует цифры."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Не более {AUTO_TOPUP_MONTHLY_LIMIT} пополнений в месяц, то есть до {monthlyMax} в месяц."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Предпросмотр может быть не более чем у {MAX_PREVIEW_PORTS} портов."
 
@@ -4826,6 +4826,9 @@ msgstr "Закрыть {displayName}"
 
 msgid "Close {label} tab"
 msgstr "Закрыть вкладку {label}"
+
+msgid "Close {title}"
+msgstr "Закрыть {title}"
 
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
@@ -6464,6 +6467,9 @@ msgstr "Не удалось автоматически назвать «{name}»
 msgid "Couldn't open in Chat Interface"
 msgstr "Не удалось открыть в интерфейсе чата"
 
+msgid "Couldn't open the file for editing"
+msgstr "Не удалось открыть файл для редактирования"
+
 msgid "Couldn't open the screenshot"
 msgstr "Не удалось открыть снимок экрана"
 
@@ -6994,6 +7000,9 @@ msgstr "Текущий уровень"
 
 msgid "Current pace"
 msgstr "Текущий темп"
+
+msgid "Current period"
+msgstr "Текущий период"
 
 msgid "Current plan"
 msgstr "Текущий тариф"
@@ -8108,9 +8117,6 @@ msgstr "У каждой поверхности своя типографика. 
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Каждая рабочая область получает свою облачную машину и продолжает работать, когда ноутбук закрыт. Следите за ней с компьютера или телефона."
-
-msgid "Earlier period"
-msgstr "Предыдущий период"
 
 msgid "Early 2024"
 msgstr "Начало 2024"
@@ -11369,6 +11375,12 @@ msgstr "Последние 4 недели"
 msgid "Last 6 months"
 msgstr "Последние 6 месяцев"
 
+msgid "Last 7 days"
+msgstr "Последние 7 дней"
+
+msgid "Last 90 days"
+msgstr "Последние 90 дней"
+
 msgid "Last active"
 msgstr "Последней активности"
 
@@ -11436,9 +11448,6 @@ msgstr "Задержка"
 
 msgid "Later messages are removed."
 msgstr "Последующие сообщения будут удалены."
-
-msgid "Later period"
-msgstr "Следующий период"
 
 msgid "Latest"
 msgstr "Последняя"
@@ -13141,6 +13150,9 @@ msgstr "Следующее совпадение"
 msgid "Next page"
 msgstr "Следующая страница"
 
+msgid "Next question"
+msgstr "Следующий вопрос"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Следующая вкладка правой боковой панели"
 
@@ -13598,6 +13610,9 @@ msgstr "Нет страниц, соответствующих этому фил�
 msgid "No pages yet"
 msgstr "Страниц пока нет"
 
+msgid "No panes open"
+msgstr "Нет открытых панелей"
+
 msgid "No payload is stored for this run."
 msgstr "Для этого запуска не сохранена полезная нагрузка."
 
@@ -13763,6 +13778,9 @@ msgstr "Нет звёзд за этот период."
 
 msgid "No Stripe customer found"
 msgstr "Клиент Stripe не найден"
+
+msgid "No tabs open"
+msgstr "Нет открытых вкладок"
 
 msgid "no tags"
 msgstr "нет тегов"
@@ -13950,6 +13968,9 @@ msgstr "Сейчас не обнаружен в рабочем простран�
 msgid "Not enough data yet"
 msgstr "Пока недостаточно данных"
 
+msgid "Not enough history in this range to draw a chart."
+msgstr "За этот период недостаточно истории, чтобы построить график."
+
 msgid "Not found"
 msgstr "Не найдено"
 
@@ -14127,6 +14148,9 @@ msgstr "из {0}"
 
 msgid "of {held}"
 msgstr "из {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "из {held} <0>(перерасход {over})</0>"
 
 msgid "of {total}"
 msgstr "из {total}"
@@ -15081,6 +15105,9 @@ msgstr "Наши инвесторы"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Наша оценка на август 2026 года по нашей команде и командам, за которыми мы внимательно следим. F3 в основном открыт. F4 в основном закрыт. Этот разрыв и есть работа."
 
+msgid "Out of credits"
+msgstr "Кредиты закончились"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Нехватка памяти"
@@ -16033,8 +16060,14 @@ msgstr "Предыдущее совпадение"
 msgid "Previous page"
 msgstr "Предыдущая страница"
 
+msgid "Previous period"
+msgstr "Предыдущий период"
+
 msgid "Previous prompts"
 msgstr "Предыдущие промпты"
+
+msgid "Previous question"
+msgstr "Предыдущий вопрос"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Предыдущая вкладка правой боковой панели"
@@ -18364,6 +18397,9 @@ msgstr "Поиск по документации..."
 msgid "Search environments..."
 msgstr "Поиск окружений..."
 
+msgid "Search failed"
+msgstr "Не удалось выполнить поиск"
+
 msgid "Search files"
 msgstr "Поиск по файлам"
 
@@ -18378,6 +18414,9 @@ msgstr "Поиск файлов…"
 
 msgid "Search fonts..."
 msgstr "Поиск шрифтов..."
+
+msgid "Search for a command to run..."
+msgstr "Найдите команду для запуска..."
 
 msgid "Search GitHub issues"
 msgstr "Поиск задач GitHub"
@@ -19057,6 +19096,10 @@ msgstr "Форма"
 
 msgid "Share"
 msgstr "Поделиться"
+
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Доля"
 
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Делитесь дизайнами и отчётами. Пусть ваш агент обработает отзывы."
@@ -20550,6 +20593,9 @@ msgstr "Worktree из T3 Code — это обычные Git worktree. {0} исп
 msgid "Tab"
 msgstr "Вкладка"
 
+msgid "Tab {number}"
+msgstr "Вкладка {number}"
+
 msgid "Tab per command"
 msgstr "Вкладка на команду"
 
@@ -20986,6 +21032,9 @@ msgstr "Десктопное приложение работает на macOS и
 
 msgid "The Dev can't post there."
 msgstr "Dev не может публиковать там."
+
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "Устройство не ответило вовремя. Возможно, оно в спящем режиме, занято или отключено. Запуск всё же мог начаться на нём, поэтому проверьте устройство, прежде чем запускать снова."
 
 msgid "The device that hosts this project is unavailable."
 msgstr "Устройство, где размещён этот проект, недоступно."
@@ -22159,6 +22208,9 @@ msgstr "Путешествия и места"
 msgid "Tree view"
 msgstr "Вид дерева"
 
+msgid "Trend"
+msgstr "Динамика"
+
 msgid "Triage issues and failing CI"
 msgstr "Разбор задач и упавшего CI"
 
@@ -22795,9 +22847,6 @@ msgstr "Использование"
 
 msgid "Usage is out of date"
 msgstr "Данные об использовании устарели"
-
-msgid "Usage limit"
-msgstr "Лимит использования"
 
 msgid "Usage limit reached"
 msgstr "Достигнут лимит использования"

@@ -2,6 +2,8 @@ import {
 	createSandboxAccess,
 	type SandboxGrant,
 } from "@superset/shared/sandbox/access";
+import { SANDBOX_PORTS } from "@superset/shared/sandbox/contract";
+import { sandboxGateUrl } from "@superset/shared/sandbox/gate";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { setHostServiceSecret } from "renderer/lib/host-service-auth";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
@@ -14,10 +16,10 @@ export interface SandboxAccess extends SandboxGrant {
 
 export const sandboxAccess = createSandboxAccess<SandboxAccess>(
 	async (workspaceId, wake) => {
-		const granted = await apiTrpcClient.cloudWorkspace.access.mutate({
-			id: workspaceId,
-			wake,
-		});
+		const granted = await apiTrpcClient.cloudWorkspace.access.mutate(
+			{ id: workspaceId, wake },
+			{ context: { skipBatch: wake } },
+		);
 		return {
 			url: granted.url,
 			token: granted.token,
@@ -39,3 +41,7 @@ export const sandboxAccess = createSandboxAccess<SandboxAccess>(
 		},
 	},
 );
+
+export function cloudHostUrl(gateOrigin: string, workspaceId: string): string {
+	return sandboxGateUrl(gateOrigin, workspaceId, SANDBOX_PORTS.hostService);
+}

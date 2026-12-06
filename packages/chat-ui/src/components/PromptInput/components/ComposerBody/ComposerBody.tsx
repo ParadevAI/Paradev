@@ -1203,6 +1203,7 @@ export function ComposerBody({
 					return shown && menuSlot
 						? createPortal(
 								<MentionMenu
+									activeDescendantOwner={editor.getRootElement()}
 									sections={typeaheadSections}
 									selectedIndex={selectedIndex}
 									onHighlight={setHighlightedIndex}
@@ -1279,6 +1280,7 @@ export function ComposerBody({
 					return shown
 						? createPortal(
 								<CommandMenu
+									activeDescendantOwner={editor.getRootElement()}
 									commands={rankedCommands}
 									selectedIndex={selectedIndex}
 									onHighlight={setHighlightedIndex}

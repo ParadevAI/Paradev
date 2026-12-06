@@ -496,7 +496,7 @@ msgstr "{0} kończąca się na {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "W {where} istnieje już {0} plików. Czy chcesz je zastąpić?"
 
-#. placeholder {0}: formatGbHours(item.gbHours)
+#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
 #. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-godzin"
@@ -958,6 +958,9 @@ msgstr "{count, plural, one {w # obszarze roboczym w ostatnich 30 dniach} few {w
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {w # obszarze roboczym w tym okresie} few {w # obszarach roboczych w tym okresie} many {w # obszarach roboczych w tym okresie} other {w # obszaru roboczego w tym okresie}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {w # obszarze roboczym} few {w # obszarach roboczych} many {w # obszarach roboczych} other {w # obszaru roboczego}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {Scalić # pull request?} few {Scalić # pull requesty?} many {Scalić # pull requestów?} other {Scalić # pull requesta?}}"
 
@@ -1090,12 +1093,6 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
-
-msgid "{held} allowance + {over} overage"
-msgstr "{held} w cenie + nadwyżka {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} w cenie + <0>nadwyżka {over}</0>"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# ukryty wiersz} few {# ukryte wiersze} many {# ukrytych wierszy} other {# ukrytego wiersza}}"
@@ -1529,6 +1526,12 @@ msgstr "Wykorzystano {used}"
 
 msgid "{used} used by you"
 msgstr "Twoje zużycie: {used}"
+
+msgid "{used} used of {held}"
+msgstr "Wykorzystano {used} z {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "Wykorzystano {used} z {held} (nadwyżka {over})"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} i {others} dołączyli i wyszli."
@@ -3370,9 +3373,6 @@ msgstr "W skrócie"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Co najmniej jeden zespół, który da się wskazać z nazwy, w tym nasz, przechodzi wszystkie bramki F4 przez pełny kwartał i publikuje liczby."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Najwyżej {AUTO_TOPUP_MONTHLY_LIMIT} doładowań w miesiącu, czyli do {monthlyMax} miesięcznie."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Podgląd może mieć najwyżej {MAX_PREVIEW_PORTS} portów."
 
@@ -4826,6 +4826,9 @@ msgstr "Zamknij {displayName}"
 
 msgid "Close {label} tab"
 msgstr "Zamknij kartę {label}"
+
+msgid "Close {title}"
+msgstr "Zamknij {title}"
 
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
@@ -6464,6 +6467,9 @@ msgstr "Nie udało się automatycznie nazwać „{name}”"
 msgid "Couldn't open in Chat Interface"
 msgstr "Nie udało się otworzyć w interfejsie czatu"
 
+msgid "Couldn't open the file for editing"
+msgstr "Nie udało się otworzyć pliku do edycji"
+
 msgid "Couldn't open the screenshot"
 msgstr "Nie udało się otworzyć zrzutu ekranu"
 
@@ -6994,6 +7000,9 @@ msgstr "Obecny poziom"
 
 msgid "Current pace"
 msgstr "Obecne tempo"
+
+msgid "Current period"
+msgstr "Bieżący okres"
 
 msgid "Current plan"
 msgstr "Bieżący plan"
@@ -8108,9 +8117,6 @@ msgstr "Każda powierzchnia ma własną typografię. Zmiany widać od razu w pod
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Każdy obszar roboczy dostaje własną maszynę w chmurze i działa dalej, gdy laptop jest zamknięty. Sprawdzaj postępy na komputerze lub telefonie."
-
-msgid "Earlier period"
-msgstr "Poprzedni okres"
 
 msgid "Early 2024"
 msgstr "Początek 2024"
@@ -11369,6 +11375,12 @@ msgstr "Ostatnie 4 tygodnie"
 msgid "Last 6 months"
 msgstr "Ostatnie 6 miesięcy"
 
+msgid "Last 7 days"
+msgstr "Ostatnie 7 dni"
+
+msgid "Last 90 days"
+msgstr "Ostatnie 90 dni"
+
 msgid "Last active"
 msgstr "Ostatnia aktywność"
 
@@ -11436,9 +11448,6 @@ msgstr "Opóźnienie"
 
 msgid "Later messages are removed."
 msgstr "Późniejsze wiadomości zostaną usunięte."
-
-msgid "Later period"
-msgstr "Następny okres"
 
 msgid "Latest"
 msgstr "Najnowsza"
@@ -13141,6 +13150,9 @@ msgstr "Następne dopasowanie"
 msgid "Next page"
 msgstr "Następna strona"
 
+msgid "Next question"
+msgstr "Następne pytanie"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Następna karta prawego paska bocznego"
 
@@ -13598,6 +13610,9 @@ msgstr "Żadne strony nie pasują do tego filtra"
 msgid "No pages yet"
 msgstr "Brak stron"
 
+msgid "No panes open"
+msgstr "Brak otwartych paneli"
+
 msgid "No payload is stored for this run."
 msgstr "Dla tego uruchomienia nie zapisano ładunku."
 
@@ -13763,6 +13778,9 @@ msgstr "Brak gwiazdek w tym zakresie."
 
 msgid "No Stripe customer found"
 msgstr "Nie znaleziono klienta Stripe"
+
+msgid "No tabs open"
+msgstr "Brak otwartych kart"
 
 msgid "no tags"
 msgstr "brak tagów"
@@ -13950,6 +13968,9 @@ msgstr "Obecnie niewykryty w obszarze roboczym"
 msgid "Not enough data yet"
 msgstr "Na razie za mało danych"
 
+msgid "Not enough history in this range to draw a chart."
+msgstr "W tym zakresie jest za mało historii, aby narysować wykres."
+
 msgid "Not found"
 msgstr "Nie znaleziono"
 
@@ -14127,6 +14148,9 @@ msgstr "z {0}"
 
 msgid "of {held}"
 msgstr "z {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "z {held} <0>(nadwyżka {over})</0>"
 
 msgid "of {total}"
 msgstr "z {total}"
@@ -15081,6 +15105,9 @@ msgstr "Nasi inwestorzy"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Nasza ocena na sierpień 2026, na podstawie własnego zespołu i zespołów, które uważnie obserwujemy. F3 jest w większości otwarte. F4 w większości zamknięte. Ta luka to właśnie praca do wykonania."
 
+msgid "Out of credits"
+msgstr "Brak kredytów"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Brak pamięci"
@@ -16033,8 +16060,14 @@ msgstr "Poprzednie dopasowanie"
 msgid "Previous page"
 msgstr "Poprzednia strona"
 
+msgid "Previous period"
+msgstr "Poprzedni okres"
+
 msgid "Previous prompts"
 msgstr "Poprzednie prompty"
+
+msgid "Previous question"
+msgstr "Poprzednie pytanie"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Poprzednia karta prawego paska bocznego"
@@ -18364,6 +18397,9 @@ msgstr "Szukaj w dokumentacji..."
 msgid "Search environments..."
 msgstr "Szukaj środowisk..."
 
+msgid "Search failed"
+msgstr "Wyszukiwanie nie powiodło się"
+
 msgid "Search files"
 msgstr "Szukaj plików"
 
@@ -18378,6 +18414,9 @@ msgstr "Szukaj plików…"
 
 msgid "Search fonts..."
 msgstr "Szukaj czcionek..."
+
+msgid "Search for a command to run..."
+msgstr "Wyszukaj polecenie do uruchomienia..."
 
 msgid "Search GitHub issues"
 msgstr "Szukaj zgłoszeń GitHub"
@@ -19057,6 +19096,10 @@ msgstr "Kształt"
 
 msgid "Share"
 msgstr "Udostępnij"
+
+msgctxt "part of the total usage"
+msgid "Share"
+msgstr "Udział"
 
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Udostępniaj projekty i raporty. Pozwól agentowi zająć się opiniami."
@@ -20550,6 +20593,9 @@ msgstr "Worktree z T3 Code to zwykłe worktree Git. {0} korzysta z nich tam, gdz
 msgid "Tab"
 msgstr "Karta"
 
+msgid "Tab {number}"
+msgstr "Karta {number}"
+
 msgid "Tab per command"
 msgstr "Karta na polecenie"
 
@@ -20986,6 +21032,9 @@ msgstr "Aplikacja desktopowa działa na macOS i Linuksie. Windows nie jest jeszc
 
 msgid "The Dev can't post there."
 msgstr "Dev nie może tam publikować."
+
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "Urządzenie nie odpowiedziało na czas. Może być uśpione, zajęte lub rozłączone. Uruchomienie mogło się tam mimo to rozpocząć, więc sprawdź urządzenie, zanim ponownie uruchomisz automatyzację."
 
 msgid "The device that hosts this project is unavailable."
 msgstr "Urządzenie hostujące ten projekt jest niedostępne."
@@ -22159,6 +22208,9 @@ msgstr "Podróże i miejsca"
 msgid "Tree view"
 msgstr "Widok drzewa"
 
+msgid "Trend"
+msgstr "Trend"
+
 msgid "Triage issues and failing CI"
 msgstr "Segreguj zgłoszenia i nieudane CI"
 
@@ -22795,9 +22847,6 @@ msgstr "Zużycie"
 
 msgid "Usage is out of date"
 msgstr "Dane o wykorzystaniu są nieaktualne"
-
-msgid "Usage limit"
-msgstr "Limit użycia"
 
 msgid "Usage limit reached"
 msgstr "Osiągnięto limit użycia"

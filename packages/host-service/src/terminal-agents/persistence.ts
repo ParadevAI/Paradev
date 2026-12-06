@@ -162,6 +162,24 @@ function resumeCandidatePredicate(workspaceId: string, terminalId: string) {
 	);
 }
 
+/** Terminal agents that died since `endedSince` before they reported a session id. */
+export function countEndedWithoutAgentSession(
+	db: HostDb,
+	endedSince: number,
+): number {
+	return db
+		.select({ terminalId: terminalAgentBindings.terminalId })
+		.from(terminalAgentBindings)
+		.where(
+			and(
+				gte(terminalAgentBindings.endedAt, endedSince),
+				eq(terminalAgentBindings.endReason, "terminal-exited"),
+				isNull(terminalAgentBindings.agentSessionId),
+			),
+		)
+		.all().length;
+}
+
 /**
  * Every ended binding that can still be resumed, newest first.
  */

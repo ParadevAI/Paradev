@@ -18,6 +18,8 @@ const registry: PaneRegistry<TestData> = {
 	},
 };
 
+const untitled = (number: number) => `Untitled ${number}`;
+
 function pane(id: string, kind: string, label?: string): Pane<TestData> {
 	return { id, kind, data: { label } };
 }
@@ -48,7 +50,7 @@ describe("resolveTabTitle", () => {
 			activePaneId: "p1",
 			panes: [pane("p1", "titled", "from-pane")],
 		});
-		expect(resolveTabTitle(t, [t], registry)).toBe("Custom");
+		expect(resolveTabTitle(t, [t], registry, untitled)).toBe("Custom");
 	});
 
 	it("single-pane: elevates pane.titleOverride", () => {
@@ -57,7 +59,7 @@ describe("resolveTabTitle", () => {
 			titleOverride: "Override",
 		};
 		const t = tab({ id: "t1", activePaneId: "p1", panes: [p] });
-		expect(resolveTabTitle(t, [t], registry)).toBe("Override");
+		expect(resolveTabTitle(t, [t], registry, untitled)).toBe("Override");
 	});
 
 	it("single-pane: elevates registry.getTitle", () => {
@@ -66,7 +68,7 @@ describe("resolveTabTitle", () => {
 			activePaneId: "p1",
 			panes: [pane("p1", "titled", "from-registry")],
 		});
-		expect(resolveTabTitle(t, [t], registry)).toBe("from-registry");
+		expect(resolveTabTitle(t, [t], registry, untitled)).toBe("from-registry");
 	});
 
 	it("single-pane: falls back to Tab N when registry returns empty", () => {
@@ -75,7 +77,7 @@ describe("resolveTabTitle", () => {
 			activePaneId: "p1",
 			panes: [pane("p1", "untitled")],
 		});
-		expect(resolveTabTitle(t, [t], registry)).toBe("Tab 1");
+		expect(resolveTabTitle(t, [t], registry, untitled)).toBe("Untitled 1");
 	});
 
 	it("multi-pane: elevates active pane's title", () => {
@@ -84,7 +86,7 @@ describe("resolveTabTitle", () => {
 			activePaneId: "p2",
 			panes: [pane("p1", "titled", "first"), pane("p2", "titled", "second")],
 		});
-		expect(resolveTabTitle(t, [t], registry)).toBe("second");
+		expect(resolveTabTitle(t, [t], registry, untitled)).toBe("second");
 	});
 
 	it("multi-pane: falls back to Tab N when active pane has no title", () => {
@@ -93,7 +95,7 @@ describe("resolveTabTitle", () => {
 			activePaneId: "p2",
 			panes: [pane("p1", "titled", "first"), pane("p2", "untitled")],
 		});
-		expect(resolveTabTitle(t, [t], registry)).toBe("Tab 1");
+		expect(resolveTabTitle(t, [t], registry, untitled)).toBe("Untitled 1");
 	});
 
 	it("multi-pane: falls back to Tab N when activePaneId references missing pane", () => {
@@ -102,7 +104,7 @@ describe("resolveTabTitle", () => {
 			activePaneId: "stale",
 			panes: [pane("p1", "titled", "first"), pane("p2", "titled", "second")],
 		});
-		expect(resolveTabTitle(t, [t], registry)).toBe("Tab 1");
+		expect(resolveTabTitle(t, [t], registry, untitled)).toBe("Untitled 1");
 	});
 
 	it("multi-pane: falls back to Tab N when activePaneId is null", () => {
@@ -111,7 +113,7 @@ describe("resolveTabTitle", () => {
 			activePaneId: null,
 			panes: [pane("p1", "titled", "first"), pane("p2", "titled", "second")],
 		});
-		expect(resolveTabTitle(t, [t], registry)).toBe("Tab 1");
+		expect(resolveTabTitle(t, [t], registry, untitled)).toBe("Untitled 1");
 	});
 
 	it("uses tab index from the tabs array for the Tab N fallback", () => {
@@ -125,6 +127,8 @@ describe("resolveTabTitle", () => {
 			activePaneId: "p2",
 			panes: [pane("p2", "untitled")],
 		});
-		expect(resolveTabTitle(t2, [t1, t2], registry)).toBe("Tab 2");
+		expect(resolveTabTitle(t2, [t1, t2], registry, untitled)).toBe(
+			"Untitled 2",
+		);
 	});
 });
