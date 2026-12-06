@@ -139,7 +139,7 @@ export function workspaceSelectionModeFromModifiers({
 
 /**
  * Cmd/Ctrl+A extends an existing selection to its whole lane. Text fields
- * and terminals keep the shortcut for their own select-all.
+ * keep the shortcut, and an open dialog or menu blocks it.
  */
 export function shouldSelectAllWorkspaces({
 	key,
@@ -161,7 +161,7 @@ export function shouldSelectAllWorkspaces({
 	if (!(target instanceof Element)) return true;
 	return (
 		target.closest(
-			'input, textarea, select, [contenteditable]:not([contenteditable="false"])',
+			'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="dialog"], [role="alertdialog"], [role="menu"]',
 		) === null
 	);
 }

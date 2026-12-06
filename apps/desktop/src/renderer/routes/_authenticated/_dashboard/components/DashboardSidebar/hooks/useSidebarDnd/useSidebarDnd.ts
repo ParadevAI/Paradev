@@ -746,7 +746,12 @@ export function useSidebarDnd({
 	const predictedColor = useMemo(() => {
 		if (!activeId || !overId || activeType !== "workspace") return null;
 		if (!activeContainer || activeContainer === PINNED_CONTAINER) return null;
-		const list = getContainerList(items, activeContainer);
+		// Read the landing spot the way the drop does: without the followers.
+		const list = withoutFollowers(
+			getContainerList(items, activeContainer),
+			activeId,
+			dragBlock,
+		);
 		const oldIndex = list.indexOf(activeId);
 		const overIndex = list.indexOf(overId);
 		if (oldIndex === -1 || overIndex === -1) return null;
@@ -761,7 +766,15 @@ export function useSidebarDnd({
 		const parsed = parseId(sectionFlatId);
 		const sec = parsed ? sectionsById.get(parsed.realId) : undefined;
 		return sec?.color ?? null;
-	}, [activeId, overId, activeType, activeContainer, items, sectionsById]);
+	}, [
+		activeId,
+		overId,
+		activeType,
+		activeContainer,
+		items,
+		sectionsById,
+		dragBlock,
+	]);
 
 	// A section drag sorts top-level units — section headers (carrying their
 	// member rows) and ungrouped rows. The flat item list and every row's
