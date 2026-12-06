@@ -11,14 +11,16 @@ import {
 	getListeningPortsForPids,
 	getSystemListeningPorts,
 	type PortInfo,
+	type ProcessTableEntry,
 	readProcessTable,
+	type SystemPortInfo,
 } from "./scanner.ts";
 import type { DetectedPort } from "./types.ts";
 
 /** How often to poll for port changes (in ms) */
 const SCAN_INTERVAL_MS = 2500;
 
-/** A session with no PTY output for this long is considered idle (in ms) */
+/** A session with no recent terminal output or PID registration is idle. */
 export const IDLE_AFTER_MS = 60_000;
 
 /**
@@ -106,25 +108,52 @@ function dedupePortInfosByPort(portInfos: PortInfo[]): PortInfo[] {
 	return Array.from(portsByNumber.values()).sort(comparePortInfo);
 }
 
+function getListenerKeys(ports: SystemPortInfo[]): Map<number, string | null> {
+	const socketsByPid = new Map<number, Set<string> | null>();
+	for (const { pid, address, port, socketId } of ports) {
+		const sockets = socketsByPid.get(pid);
+		if (!socketId || sockets === null) {
+			socketsByPid.set(pid, null);
+			continue;
+		}
+		const next = sockets ?? new Set<string>();
+		next.add(JSON.stringify([socketId, address, port]));
+		socketsByPid.set(pid, next);
+	}
+	return new Map(
+		[...socketsByPid].map(([pid, sockets]) => [
+			pid,
+			sockets ? JSON.stringify([...sockets].sort()) : null,
+		]),
+	);
+}
+
 interface SessionEntry {
 	workspaceId: string;
 	/** PTY process ID — null when the terminal isn't yet spawned (or has exited). */
 	pid: number | null;
-	/** Last time this session produced PTY output or was registered with a new pid. */
+	/** Last PTY output or registration with a new PID. */
 	lastActivityAt: number;
 	/** Last time this session was included in a scan. */
 	lastScannedAt: number;
 }
 
 interface ScanState {
-	terminalPortMap: Map<
-		string,
-		{ workspaceId: string; pids: number[]; session: SessionEntry }
-	>;
+	terminalPortMap: Map<string, { workspaceId: string; session: SessionEntry }>;
 	pidOwnerMap: Map<number, { terminalId: string; workspaceId: string }>;
 	allPids: Set<number>;
 	emptyTreeTerminals: Map<string, SessionEntry>;
 }
+
+interface ScanSnapshot {
+	table: ProcessTableEntry[];
+	systemPorts: SystemPortInfo[] | null;
+}
+
+export type NativePortSnapshotReader = () => Promise<{
+	table: ProcessTableEntry[];
+	systemPorts: SystemPortInfo[];
+} | null>;
 
 /**
  * Kills a process tree and escalates to SIGKILL if needed. Callers inject this
@@ -137,6 +166,7 @@ export type KillFn = (args: {
 
 export interface PortManagerOptions {
 	killFn: KillFn;
+	readNativePortSnapshot?: NativePortSnapshotReader;
 }
 
 export class PortManager extends EventEmitter {
@@ -153,11 +183,42 @@ export class PortManager extends EventEmitter {
 	/** Aborts any in-flight scan children (lsof/netstat) on teardown. */
 	private scanAbort: AbortController | null = null;
 	private readonly killFn: KillFn;
+	private readNativePortSnapshot?: NativePortSnapshotReader;
 	private readonly detachedResolver = new DetachedProcessResolver();
 
 	constructor(options: PortManagerOptions) {
 		super();
 		this.killFn = options.killFn;
+		this.readNativePortSnapshot = options.readNativePortSnapshot;
+	}
+
+	setNativePortSnapshotReader(reader: NativePortSnapshotReader): void {
+		this.readNativePortSnapshot = reader;
+		this.detachedResolver.clearCache();
+	}
+
+	private async readNativeSnapshot(signal: AbortSignal) {
+		try {
+			const snapshot = await this.readNativePortSnapshot?.();
+			signal.throwIfAborted();
+			return snapshot ?? null;
+		} catch {
+			signal.throwIfAborted();
+			return null;
+		}
+	}
+
+	private async readScanSnapshot(signal: AbortSignal): Promise<ScanSnapshot> {
+		if (this.readNativePortSnapshot) {
+			const native = await this.readNativeSnapshot(signal);
+			if (native) return native;
+		}
+		const systemPorts = await getSystemListeningPorts(signal);
+		const table = await readProcessTable({
+			includeIdentity: systemPorts !== null,
+			signal,
+		});
+		return { table, systemPorts };
 	}
 
 	/**
@@ -200,10 +261,6 @@ export class PortManager extends EventEmitter {
 		this.stopPeriodicScanIfNoSessions();
 	}
 
-	/**
-	 * Called on every PTY output chunk: any output keeps the session on the
-	 * fast scan cadence, and server-startup phrases trigger a prompt scan.
-	 */
 	checkOutputForHint(terminalId: string, data: string): void {
 		const session = this.sessions.get(terminalId);
 		if (session) session.lastActivityAt = Date.now();
@@ -266,6 +323,7 @@ export class PortManager extends EventEmitter {
 
 		this.scanRequested = false;
 		this.forceRequested = false;
+		this.detachedResolver.clearCache();
 	}
 
 	/**
@@ -288,7 +346,7 @@ export class PortManager extends EventEmitter {
 		return {
 			terminalPortMap: new Map<
 				string,
-				{ workspaceId: string; pids: number[]; session: SessionEntry }
+				{ workspaceId: string; session: SessionEntry }
 			>(),
 			pidOwnerMap: new Map<
 				number,
@@ -300,7 +358,7 @@ export class PortManager extends EventEmitter {
 	}
 
 	/**
-	 * Active sessions (recent PTY output) are scanned on every tick; idle ones
+	 * Sessions with recent terminal output are scanned on every tick; idle ones
 	 * decay to the IDLE_SCAN_INTERVAL_MS cadence. Skipped sessions keep their
 	 * previously detected ports untouched until their next scan.
 	 */
@@ -312,7 +370,8 @@ export class PortManager extends EventEmitter {
 	private async collectSessionPids(
 		scanState: ScanState,
 		force: boolean,
-	): Promise<PortInfo[] | null> {
+		signal: AbortSignal,
+	): Promise<ScanSnapshot | null> {
 		const now = Date.now();
 		const dueSessions: {
 			terminalId: string;
@@ -326,12 +385,9 @@ export class PortManager extends EventEmitter {
 		}
 		if (dueSessions.length === 0) return null;
 
-		const systemPorts = await getSystemListeningPorts(
-			this.ensureScanAbort().signal,
-		);
-		const table = await readProcessTable();
+		const snapshot = await this.readScanSnapshot(signal);
 		const trees = buildProcessTrees(
-			table,
+			snapshot.table,
 			dueSessions.map((session) => session.pid),
 		);
 		for (const { terminalId, pid, session } of dueSessions) {
@@ -349,42 +405,37 @@ export class PortManager extends EventEmitter {
 			const { workspaceId } = entry;
 			scanState.terminalPortMap.set(terminalId, {
 				workspaceId,
-				pids,
 				session: entry,
 			});
 			this.addTerminalPids({ terminalId, workspaceId, pids, scanState });
 		}
 
-		const listenerPids = systemPorts
-			? [...new Set(systemPorts.map(({ pid }) => pid))]
-			: undefined;
-		await this.collectDetachedPids(scanState, table, listenerPids);
-		return systemPorts;
+		return snapshot;
 	}
 
 	/**
 	 * Servers that agents start detached (setsid, reparented to PID 1) are not
 	 * in any session tree, but still carry the terminal's id in their
-	 * environment. Fold them into their owning session's pid set so the port
-	 * scan and kill both see them.
+	 * environment. Use that ID to assign their ports to the owning terminal.
 	 */
 	private async collectDetachedPids(
 		scanState: ScanState,
-		table: Awaited<ReturnType<typeof readProcessTable>>,
-		candidatePids?: number[],
+		table: ProcessTableEntry[],
+		signal: AbortSignal,
+		systemPorts: SystemPortInfo[] | null,
 	): Promise<void> {
-		if (scanState.terminalPortMap.size === 0) return;
+		const listenerKeys = systemPorts ? getListenerKeys(systemPorts) : undefined;
 		const detached = await this.detachedResolver.resolve({
 			table,
 			excludePids: scanState.allPids,
 			terminalIds: new Set(scanState.terminalPortMap.keys()),
-			candidatePids,
-			signal: this.ensureScanAbort().signal,
+			candidatePids: listenerKeys ? [...listenerKeys.keys()] : undefined,
+			listenerKeys,
+			signal,
 		});
 		for (const [pid, terminalId] of detached) {
 			const owner = scanState.terminalPortMap.get(terminalId);
 			if (!owner) continue;
-			owner.pids.push(pid);
 			this.addTerminalPids({
 				terminalId,
 				workspaceId: owner.workspaceId,
@@ -413,25 +464,18 @@ export class PortManager extends EventEmitter {
 		}
 	}
 
-	private async buildPortsByTerminal({
-		allPids,
-		pidOwnerMap,
-		systemPorts,
-	}: {
-		allPids: Set<number>;
-		pidOwnerMap: ScanState["pidOwnerMap"];
-		systemPorts: PortInfo[] | null;
-	}): Promise<Map<string, PortInfo[]>> {
+	private async buildPortsByTerminal(
+		scanState: ScanState,
+		{ table, systemPorts }: ScanSnapshot,
+		signal: AbortSignal,
+	): Promise<Map<string, PortInfo[]>> {
+		const { allPids, pidOwnerMap } = scanState;
 		const portsByTerminal = new Map<string, PortInfo[]>();
-		const allPidList = Array.from(allPids);
-		if (allPidList.length === 0) return portsByTerminal;
+		if (allPids.size === 0) return portsByTerminal;
 
+		await this.collectDetachedPids(scanState, table, signal, systemPorts);
 		const portInfos =
-			systemPorts ??
-			(await getListeningPortsForPids(
-				allPidList,
-				this.ensureScanAbort().signal,
-			));
+			systemPorts ?? (await getListeningPortsForPids([...allPids], signal));
 		for (const info of portInfos) {
 			const owner = pidOwnerMap.get(info.pid);
 			if (!owner) continue;
@@ -491,20 +535,22 @@ export class PortManager extends EventEmitter {
 		this.isScanning = true;
 
 		try {
+			if (force) this.detachedResolver.clearCache();
+			const signal = this.ensureScanAbort().signal;
 			const scanState = this.createScanState();
-			const systemPorts = await this.collectSessionPids(scanState, force);
-
-			const portsByTerminal = await this.buildPortsByTerminal({
-				allPids: scanState.allPids,
-				pidOwnerMap: scanState.pidOwnerMap,
-				systemPorts,
-			});
-
-			this.updatePortsFromScan({
-				terminalPortMap: scanState.terminalPortMap,
-				portsByTerminal,
-			});
-			this.clearEmptyTreeTerminals(scanState.emptyTreeTerminals);
+			const snapshot = await this.collectSessionPids(scanState, force, signal);
+			if (snapshot) {
+				const portsByTerminal = await this.buildPortsByTerminal(
+					scanState,
+					snapshot,
+					signal,
+				);
+				this.updatePortsFromScan({
+					terminalPortMap: scanState.terminalPortMap,
+					portsByTerminal,
+				});
+				this.clearEmptyTreeTerminals(scanState.emptyTreeTerminals);
+			}
 			this.cleanupUnregisteredPorts();
 		} catch (error) {
 			if (isAbortError(error)) return;
@@ -707,10 +753,12 @@ export class PortManager extends EventEmitter {
 				if (owners.get(detectedPort.pid) !== terminalId)
 					return { success: false };
 			}
-			const listeners = await getListeningPortsForPids(
-				[detectedPort.pid],
-				signal,
-			);
+			const native = this.readNativePortSnapshot
+				? await this.readNativeSnapshot(signal)
+				: null;
+			const listeners =
+				native?.systemPorts ??
+				(await getListeningPortsForPids([detectedPort.pid], signal));
 			const stillListening = listeners.some(
 				(info) =>
 					info.pid === detectedPort.pid &&

@@ -1,5 +1,6 @@
 export {
 	type KillFn,
+	type NativePortSnapshotReader,
 	PortManager,
 	type PortManagerOptions,
 } from "./port-manager.ts";
