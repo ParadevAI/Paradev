@@ -15078,6 +15078,9 @@ msgstr "Yatırımcılarımız"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Ağustos 2026 itibarıyla kendi ekibimize ve yakından izlediğimiz takımlara dayanan okumamız. F3 büyük ölçüde açık. F4 büyük ölçüde kapalı. İşin kendisi bu boşlukta."
 
+msgid "Out of credits"
+msgstr "Kredi kalmadı"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Bellek yetersiz"
@@ -22786,9 +22789,6 @@ msgstr "Kullanım"
 
 msgid "Usage is out of date"
 msgstr "Kullanım verileri güncel değil"
-
-msgid "Usage limit"
-msgstr "Kullanım sınırı"
 
 msgid "Usage limit reached"
 msgstr "Kullanım sınırına ulaşıldı"
