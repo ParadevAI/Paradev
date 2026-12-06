@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 import {
 	Pagination,
 	PaginationContent,
@@ -62,6 +63,13 @@ export const MiddlePage: Story = {
 			</PaginationContent>
 		</Pagination>
 	),
+	play: async ({ canvasElement }) => {
+		const labels = within(canvasElement).getAllByText("More pages");
+		await expect(labels).toHaveLength(2);
+		for (const label of labels) {
+			await expect(label.closest("[aria-hidden]")).toBeNull();
+		}
+	},
 };
 
 export const FirstPage: Story = {

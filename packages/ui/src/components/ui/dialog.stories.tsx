@@ -199,7 +199,39 @@ export const OpensFromTrigger: Story = {
 			within(canvasElement).getByRole("button", { name: "Archive workspace" }),
 		);
 		await waitFor(() => expect(body.getByRole("dialog")).toBeVisible());
-		await userEvent.click(body.getByRole("button", { name: "Cancel" }));
+		const cancel = body.getByRole("button", { name: "Cancel" });
+		await waitFor(() => expect(cancel).toHaveFocus());
+		await expect(body.getByRole("dialog")).not.toHaveFocus();
+		await userEvent.click(cancel);
 		await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
+	},
+};
+
+export const KeyboardFocusWithoutFocusableContent: Story = {
+	render: (args) => (
+		<Dialog {...args}>
+			<DialogTrigger asChild>
+				<Button variant="outline">Show sync status</Button>
+			</DialogTrigger>
+			<DialogContent showCloseButton={false}>
+				<DialogHeader>
+					<DialogTitle>Sync in progress</DialogTitle>
+					<DialogDescription>
+						Paradev is copying 3 workspaces to the cloud. Press Escape to close
+						this window.
+					</DialogDescription>
+				</DialogHeader>
+			</DialogContent>
+		</Dialog>
+	),
+	play: async () => {
+		await userEvent.tab();
+		await userEvent.keyboard("{Enter}");
+		const dialog = await within(document.body).findByRole("dialog");
+		await waitFor(() => expect(dialog).toHaveFocus());
+		await expect(dialog.matches(":focus-visible")).toBe(true);
+		await waitFor(() =>
+			expect(getComputedStyle(dialog).boxShadow).toMatch(/0px 0px 0px 3px/),
+		);
 	},
 };

@@ -18397,6 +18397,9 @@ msgstr "搜尋檔案…"
 msgid "Search fonts..."
 msgstr "搜尋字型..."
 
+msgid "Search for a command to run..."
+msgstr "搜尋要執行的命令..."
+
 msgid "Search GitHub issues"
 msgstr "搜尋GitHub議題"
 

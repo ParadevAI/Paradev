@@ -214,6 +214,9 @@ export const ToggledByTrigger: Story = {
 	play: async ({ canvasElement }) => {
 		const sidebar = canvasElement.querySelector('[data-slot="sidebar"]');
 		await expect(sidebar).toHaveAttribute("data-state", "expanded");
+		await expect(
+			within(canvasElement).getAllByRole("button", { name: "Toggle Sidebar" }),
+		).toHaveLength(2);
 		await userEvent.click(
 			within(within(canvasElement).getByRole("banner")).getByRole("button", {
 				name: "Toggle Sidebar",

@@ -18397,6 +18397,9 @@ msgstr "Tìm tệp…"
 msgid "Search fonts..."
 msgstr "Tìm font..."
 
+msgid "Search for a command to run..."
+msgstr "Tìm lệnh để chạy..."
+
 msgid "Search GitHub issues"
 msgstr "Tìm issue GitHub"
 

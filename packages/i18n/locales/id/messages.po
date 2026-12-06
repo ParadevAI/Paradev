@@ -18397,6 +18397,9 @@ msgstr "Cari file…"
 msgid "Search fonts..."
 msgstr "Cari font..."
 
+msgid "Search for a command to run..."
+msgstr "Cari perintah untuk dijalankan..."
+
 msgid "Search GitHub issues"
 msgstr "Cari issue GitHub"
 

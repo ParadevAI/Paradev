@@ -25,7 +25,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("slider", { name: "Terminal font size" }),
+		).toBeInTheDocument();
+	},
+};
 
 export const Range: Story = {
 	args: {
@@ -34,6 +40,15 @@ export const Range: Story = {
 		max: 200,
 		step: 5,
 		"aria-label": "Monthly cloud spend alert range",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("slider", { name: "Minimum" }),
+		).toBeInTheDocument();
+		await expect(
+			canvas.getByRole("slider", { name: "Maximum" }),
+		).toBeInTheDocument();
 	},
 };
 

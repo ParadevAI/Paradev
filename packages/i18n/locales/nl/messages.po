@@ -18397,6 +18397,9 @@ msgstr "Bestanden zoeken…"
 msgid "Search fonts..."
 msgstr "Lettertypen zoeken..."
 
+msgid "Search for a command to run..."
+msgstr "Zoek een opdracht om uit te voeren..."
+
 msgid "Search GitHub issues"
 msgstr "GitHub-issues zoeken"
 

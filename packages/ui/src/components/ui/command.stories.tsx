@@ -166,6 +166,10 @@ export const Dialog: Story = {
 		const dialog = await within(document.body).findByRole("dialog");
 		await waitFor(() => expect(dialog).toBeVisible());
 		await expect(within(dialog).getByRole("combobox")).toHaveFocus();
+		await expect(dialog).toHaveAccessibleName("Command palette");
+		await expect(
+			within(dialog).getByText("Command palette"),
+		).toBeInTheDocument();
 	},
 };
 
@@ -181,5 +185,9 @@ export const DialogWithoutCloseButton: Story = {
 		await expect(
 			within(dialog).queryByRole("button", { name: /close/i }),
 		).not.toBeInTheDocument();
+		await expect(dialog).toHaveAccessibleName("Command Palette");
+		await expect(dialog).toHaveAccessibleDescription(
+			"Search for a command to run...",
+		);
 	},
 };

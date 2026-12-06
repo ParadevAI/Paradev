@@ -6,6 +6,7 @@ import {
 	ShieldAlertIcon,
 } from "lucide-react";
 import { Fragment } from "react";
+import { expect, within } from "storybook/test";
 import { Avatar, AvatarFallback } from "./avatar";
 import { Badge } from "./badge";
 import { Button } from "./button";
@@ -197,4 +198,10 @@ export const Group: Story = {
 			))}
 		</ItemGroup>
 	),
+	play: async ({ canvasElement }) => {
+		const list = within(canvasElement).getByRole("list");
+		await expect(within(list).getAllByRole("listitem")).toHaveLength(
+			MEMBERS.length,
+		);
+	},
 };
