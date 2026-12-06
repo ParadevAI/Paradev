@@ -4,6 +4,8 @@ export function optionId(listboxId: string, index: number): string {
 	return `${listboxId}-option-${index}`;
 }
 
+const claims = new WeakMap<HTMLElement, string>();
+
 export function useActiveDescendant(
 	owner: HTMLElement | null | undefined,
 	listboxId: string,
@@ -15,7 +17,9 @@ export function useActiveDescendant(
 			selectedIndex == null || selectedIndex < 0
 				? null
 				: optionId(listboxId, selectedIndex);
+		claims.set(owner, listboxId);
 		const apply = () => {
+			if (claims.get(owner) !== listboxId) return;
 			if (owner.getAttribute("aria-controls") !== listboxId)
 				owner.setAttribute("aria-controls", listboxId);
 			if (activeId == null) {
@@ -33,6 +37,8 @@ export function useActiveDescendant(
 		});
 		return () => {
 			observer.disconnect();
+			if (claims.get(owner) !== listboxId) return;
+			claims.delete(owner);
 			owner.removeAttribute("aria-controls");
 			owner.removeAttribute("aria-activedescendant");
 		};
