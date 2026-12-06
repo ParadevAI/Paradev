@@ -23,20 +23,26 @@ const EVERY_DAY_MAX_DAYS = 7;
 
 interface UsageByDayProps {
 	usage: CloudUsage;
+	/** An unlimited plan has no price, so the chart counts GB-hours. */
+	unlimited: boolean;
 	title: ReactNode;
 	/** The billing day (Pacific) the chart counts as today; days after it have no value. */
 	today: string;
 }
 
-export function UsageByDay({ usage, title, today }: UsageByDayProps) {
+export function UsageByDay({
+	usage,
+	unlimited,
+	title,
+	today,
+}: UsageByDayProps) {
 	const { t } = useLingui();
 	const { formatCurrency, formatDate, formatNumber } = useFormat();
-	const { amount, dollars } = useUsageFormat();
-	const isPriced = usage.total.usageUsd !== null;
+	const { amount } = useUsageFormat();
 	const byDay = new Map(usage.items.map((item) => [item.key, item]));
 	const data = billingDays(usage.range).map((day) => {
 		const item = byDay.get(day);
-		const value = (isPriced ? item?.usageUsd : item?.gbHours) ?? 0;
+		const value = (unlimited ? item?.gbHours : item?.usageUsd) ?? 0;
 		return { day, value: day > today ? null : value };
 	});
 	const everyDay = data.length <= EVERY_DAY_MAX_DAYS;
@@ -60,15 +66,15 @@ export function UsageByDay({ usage, title, today }: UsageByDayProps) {
 	return (
 		<Section
 			title={
-				isPriced ? (
-					title
-				) : (
+				unlimited ? (
 					<>
 						{title}{" "}
 						<span className="font-normal text-muted-foreground">
 							<Trans>GB-hours</Trans>
 						</span>
 					</>
+				) : (
+					title
 				)
 			}
 		>
@@ -89,12 +95,12 @@ export function UsageByDay({ usage, title, today }: UsageByDayProps) {
 						tickLine={false}
 						axisLine={false}
 						tickFormatter={(value: number) =>
-							isPriced
-								? formatCurrency(value, "USD", {
+							unlimited
+								? formatNumber(value, { maximumFractionDigits: 0 })
+								: formatCurrency(value, "USD", {
 										minimumFractionDigits: 0,
 										maximumFractionDigits: 0,
 									})
-								: formatNumber(value, { maximumFractionDigits: 0 })
 						}
 					/>
 					<ChartTooltip
@@ -108,9 +114,10 @@ export function UsageByDay({ usage, title, today }: UsageByDayProps) {
 										formatDay(payload[0]?.payload.day)
 									}
 									formatter={(value) =>
-										isPriced
-											? dollars(Number(value))
-											: amount({ usd: null, gbHours: Number(value) })
+										amount({
+											usd: unlimited ? null : Number(value),
+											gbHours: Number(value),
+										})
 									}
 								/>
 							)
