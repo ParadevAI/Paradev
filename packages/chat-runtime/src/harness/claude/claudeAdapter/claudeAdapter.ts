@@ -136,15 +136,6 @@ class EventQueue {
 	}
 }
 
-type FirstTurnEnvelope = {
-	type?: string;
-	event?: { type?: string };
-	ttft_ms?: number;
-	time_to_request_ms?: number;
-	duration_api_ms?: number;
-	usage?: { input_tokens?: number; cache_creation_input_tokens?: number };
-};
-
 class PromptQueue {
 	private readonly buffered: SDKUserMessage[] = [];
 	private waiting: ((result: IteratorResult<SDKUserMessage>) => void) | null =
@@ -235,9 +226,6 @@ export class ClaudeAdapter implements HarnessAdapter {
 	private pump: Promise<void> | null = null;
 	private resolvingPrompt: Promise<void> | null = null;
 	private disposed = false;
-	private firstPromptTakenAt: number | null = null;
-	private firstMessageStartMs: number | null = null;
-	private firstTurnLogged = false;
 
 	constructor(private readonly options: ClaudeAdapterOptions) {}
 
@@ -318,7 +306,6 @@ export class ClaudeAdapter implements HarnessAdapter {
 	): AsyncIterable<SDKUserMessage> {
 		for await (const message of this.prompts.stream()) {
 			if (!isSlashCommand(message)) {
-				this.firstPromptTakenAt ??= this.now();
 				this.pushAll(translator.ensureTurn());
 			}
 			yield message;
@@ -461,7 +448,6 @@ export class ClaudeAdapter implements HarnessAdapter {
 			for await (const message of stream) {
 				if (this.disposed) return;
 				this.reportSessionId(message);
-				this.timeFirstTurn(message);
 				this.pushAll(translator.translate(message));
 			}
 		} catch (error) {
@@ -481,27 +467,6 @@ export class ClaudeAdapter implements HarnessAdapter {
 			this.events.push({ kind: "session", session: { status: "idle" } });
 		}
 		if (!this.disposed) this.events.close();
-	}
-
-	/** Logs the first model round trip once; temporary, until it is measured on real boxes. */
-	private timeFirstTurn(message: unknown): void {
-		if (this.firstTurnLogged || this.firstPromptTakenAt === null) return;
-		if (typeof message !== "object" || message === null) return;
-		const envelope = message as FirstTurnEnvelope;
-		if (envelope.event?.type === "message_start") {
-			this.firstMessageStartMs ??= this.now() - this.firstPromptTakenAt;
-		}
-		if (envelope.type !== "result" || this.firstMessageStartMs === null) return;
-		this.firstTurnLogged = true;
-		console.log(
-			"[chat-runtime] claude first turn (prompt to message_start ms, ttft_ms, time_to_request_ms, duration_api_ms, input tokens, cache creation tokens):",
-			this.firstMessageStartMs,
-			envelope.ttft_ms,
-			envelope.time_to_request_ms,
-			envelope.duration_api_ms,
-			envelope.usage?.input_tokens,
-			envelope.usage?.cache_creation_input_tokens,
-		);
 	}
 
 	private pushAll(events: AdapterEvent[]): void {
