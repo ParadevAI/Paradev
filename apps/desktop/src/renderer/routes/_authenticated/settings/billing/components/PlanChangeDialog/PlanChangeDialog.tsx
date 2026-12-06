@@ -30,9 +30,15 @@ export function PlanChangeDialog({
 	onDismiss,
 }: PlanChangeDialogProps) {
 	const { formatCurrency, formatDate } = useFormat();
-	const [shownChange, setShownChange] = useState(change);
-	if (change && change !== shownChange) setShownChange(change);
-	const displayed = change ?? shownChange;
+	const [shown, setShown] = useState({ change, isConfirming });
+	if (
+		change &&
+		(change !== shown.change || isConfirming !== shown.isConfirming)
+	) {
+		setShown({ change, isConfirming });
+	}
+	const displayed = change ?? shown.change;
+	const confirming = change ? isConfirming : shown.isConfirming;
 	if (!displayed) return null;
 	const { preview, options } = displayed;
 	const planName = options.planName;
@@ -58,7 +64,7 @@ export function PlanChangeDialog({
 			open={change !== null}
 			onOpenChange={(open) => !open && !isConfirming && onDismiss()}
 		>
-			<DialogContent className="sm:max-w-md" showCloseButton={!isConfirming}>
+			<DialogContent className="sm:max-w-md" showCloseButton={!confirming}>
 				<DialogHeader>
 					<DialogTitle>
 						<Trans>Switch to {planName}</Trans>
@@ -113,15 +119,15 @@ export function PlanChangeDialog({
 					</p>
 				)}
 				<DialogFooter>
-					<Button variant="outline" onClick={onDismiss} disabled={isConfirming}>
+					<Button variant="outline" onClick={onDismiss} disabled={confirming}>
 						<Trans>Cancel</Trans>
 					</Button>
 					<Button
 						onClick={onConfirm}
-						disabled={isConfirming}
-						aria-busy={isConfirming}
+						disabled={confirming}
+						aria-busy={confirming}
 					>
-						{isConfirming && (
+						{confirming && (
 							<SpinningIcon
 								icon={Loader2Icon}
 								aria-hidden
@@ -129,12 +135,12 @@ export function PlanChangeDialog({
 							/>
 						)}
 						{isScheduled || preview.total <= 0 ? (
-							isConfirming ? (
+							confirming ? (
 								<Trans>Switching…</Trans>
 							) : (
 								<Trans>Confirm switch</Trans>
 							)
-						) : isConfirming ? (
+						) : confirming ? (
 							<Trans>Paying…</Trans>
 						) : (
 							<Trans>Pay {total}</Trans>

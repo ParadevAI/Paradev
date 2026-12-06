@@ -34,18 +34,24 @@ export function FeaturePreview({ selectedFeature }: FeaturePreviewProps) {
 	const DemoComponent = DEMO_COMPONENTS[selectedFeature.id];
 	const reducedMotion = usePrefersReducedMotion();
 	const [shownId, setShownId] = useState(selectedFeature.id);
-	const [leavingId, setLeavingId] = useState<string | null>(null);
+	const [leavingIds, setLeavingIds] = useState<ReadonlySet<string>>(new Set());
 	if (shownId !== selectedFeature.id) {
-		setLeavingId(reducedMotion ? null : shownId);
+		setLeavingIds(reducedMotion ? new Set() : new Set(leavingIds).add(shownId));
 		setShownId(selectedFeature.id);
 	}
+	const finishLeaving = (id: string) =>
+		setLeavingIds((ids) => {
+			const next = new Set(ids);
+			next.delete(id);
+			return next;
+		});
 
 	return (
 		<div className="flex w-full min-w-0 flex-col md:w-auto md:flex-1">
 			<div className="relative h-[346px] shrink-0 overflow-hidden bg-[#0a0a0f]">
 				{PRO_FEATURES.map((proFeature) => {
 					const isSelected = proFeature.id === selectedFeature.id;
-					const isLeaving = proFeature.id === leavingId;
+					const isLeaving = leavingIds.has(proFeature.id);
 					return (
 						<div
 							key={`gradient-${proFeature.id}`}
@@ -53,7 +59,9 @@ export function FeaturePreview({ selectedFeature }: FeaturePreviewProps) {
 								"absolute inset-0 transition-opacity duration-300 ease-in-out motion-reduce:transition-none",
 								isSelected ? "opacity-100" : "opacity-0",
 							)}
-							onTransitionEnd={isLeaving ? () => setLeavingId(null) : undefined}
+							onTransitionEnd={
+								isLeaving ? () => finishLeaving(proFeature.id) : undefined
+							}
 						>
 							{(isSelected || isLeaving) && (
 								<DitheredBackground

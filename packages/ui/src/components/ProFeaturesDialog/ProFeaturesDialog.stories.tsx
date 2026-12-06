@@ -57,6 +57,18 @@ export const SwitchFeature: Story = {
 		await expect(within(dialog).getByText("My Tasks")).toBeVisible();
 	},
 };
+
+export const SwitchTwiceQuickly: Story = {
+	play: async () => {
+		const { dialog, count } = await backgrounds();
+		const list = within(dialog);
+		await userEvent.click(list.getByRole("button", { name: /Tasks/ }));
+		await userEvent.click(list.getByRole("button", { name: /Automations/ }));
+		await expect(count()).toBe(3);
+		await waitFor(() => expect(count()).toBe(1));
+	},
+};
+
 export const MobileApp: Story = {
 	args: {
 		selectedFeatureId: "mobile-app",

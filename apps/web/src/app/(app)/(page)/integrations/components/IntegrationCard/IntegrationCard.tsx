@@ -66,7 +66,7 @@ export function IntegrationCard({
 			{/* Spotlight effect */}
 			{!disabled && (
 				<div
-					className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible/card:opacity-100"
+					className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible/card:opacity-100 group-focus-visible/card:[--mouse-x:50%] group-focus-visible/card:[--mouse-y:50%]"
 					style={{
 						background:
 							"radial-gradient(560px circle at var(--mouse-x) var(--mouse-y), var(--accent-color-50), transparent 40%)",

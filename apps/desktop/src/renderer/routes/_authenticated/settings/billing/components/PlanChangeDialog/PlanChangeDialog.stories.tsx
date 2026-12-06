@@ -97,3 +97,39 @@ export const Dismissed: Story = {
 		await waitFor(() => expect(element).not.toBeInTheDocument());
 	},
 };
+
+export const Paid: Story = {
+	render: function Render(args) {
+		const [state, setState] = useState({
+			change: args.change,
+			isConfirming: false,
+		});
+		return (
+			<PlanChangeDialog
+				{...args}
+				{...state}
+				onConfirm={async () => {
+					setState((current) => ({ ...current, isConfirming: true }));
+					await new Promise((resolve) => setTimeout(resolve));
+					setState({ change: null, isConfirming: false });
+				}}
+			/>
+		);
+	},
+	play: async () => {
+		const element = await dialog();
+		await waitFor(() => expect(element).toBeVisible());
+		await userEvent.click(
+			within(element).getByRole("button", { name: "Pay $517.33" }),
+		);
+		await waitFor(() =>
+			expect(element).toHaveAttribute("data-state", "closed"),
+		);
+		const body = within(element);
+		await expect(body.getByRole("button", { name: "Paying…" })).toBeDisabled();
+		await expect(
+			body.queryByRole("button", { name: "Close" }),
+		).not.toBeInTheDocument();
+		await waitFor(() => expect(element).not.toBeInTheDocument());
+	},
+};
