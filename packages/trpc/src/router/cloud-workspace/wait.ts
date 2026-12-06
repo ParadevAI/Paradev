@@ -129,9 +129,11 @@ export async function findPastWait(
  * teardown(row): one conditional write takes the box name off the row, and
  * its status with it, while it is still in its status and past its wait;
  * then the box is deleted. A wake that lands first wins and this returns
- * false; "left" when the box or its drive stays for the leftover rule. The
- * box is stopped and its boots settled first, since Vercel drops a deleted
- * box's sessions. An archived row's files go with the box.
+ * false; "left" when the box or its drive stays for the leftover rule. A
+ * running box is stopped and kept for the next pass: Vercel reports a
+ * session's CPU and egress only once it is stopped, and drops the sessions of
+ * a deleted box. Its boots are settled before the delete. An archived row's
+ * files go with the box.
  */
 export async function retireWorkspace(
 	row: WaitingWorkspace,
@@ -146,20 +148,26 @@ export async function retireWorkspace(
 		eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
 		pastWait(row.status, now),
 	);
-	const [still] = await db
-		.select({ id: cloudWorkspaces.id })
-		.from(cloudWorkspaces)
-		.where(due);
-	if (!still) return false;
-	const stopped = await stopSandbox(row.providerSandboxId).catch((error) => {
-		Sentry.captureException(error, { tags: controlTags(scope) });
-		return { sessionId: null };
-	});
-	if (row.status === "archived") {
-		await recordBootEnd(scope, {
-			sessionId: stopped.sessionId,
-			reason: "archived",
+	if (row.status !== "asleep") {
+		const [still] = await db
+			.select({ id: cloudWorkspaces.id })
+			.from(cloudWorkspaces)
+			.where(due);
+		if (!still) return false;
+		const stopped = await stopSandbox(row.providerSandboxId).catch((error) => {
+			Sentry.captureException(error, { tags: controlTags(scope) });
+			return null;
 		});
+		if (stopped?.wasRunning) {
+			await recordBootEnd(scope, {
+				sessionId: stopped.sessionId,
+				reason: row.status === "archived" ? "archived" : "failed",
+			});
+			return false;
+		}
+	}
+	if (row.status === "archived") {
+		await recordBootEnd(scope, { sessionId: null, reason: "archived" });
 	}
 	await settleWorkspaceNow(row.id).catch((error) =>
 		console.error(`[cloud-workspace] ${row.id} final settle failed`, error),

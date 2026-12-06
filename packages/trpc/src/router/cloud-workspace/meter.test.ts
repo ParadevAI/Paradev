@@ -45,7 +45,8 @@ let renewalError: Error | null;
 let writes: Record<string, unknown>[];
 let autumnCalls: { method: string; params: unknown; headers?: unknown }[];
 let stopped: string[];
-let onStop: () => void;
+let boxRunning: boolean;
+let tornDown: boolean;
 let usageStopAt: Date | null;
 let creatorId: string | null;
 let delayedSettles: number[];
@@ -141,12 +142,17 @@ stub(sandbox, {
 	listSandboxSessions: async () => listed,
 	stopSandbox: async (id: string) => {
 		stopped.push(id);
-		onStop();
-		return { sessionId: "session_1" };
+		const wasRunning = boxRunning;
+		if (wasRunning) {
+			boxRunning = false;
+			session = { ...(session as BoxSession), endedAt: NOW - MINUTE };
+		}
+		return { sessionId: "session_1", wasRunning };
 	},
 });
 stub(teardown, {
 	teardownBox: async () => {
+		tornDown = true;
 		session = null;
 		return true;
 	},
@@ -299,7 +305,8 @@ beforeEach(() => {
 	writes = [];
 	autumnCalls = [];
 	stopped = [];
-	onStop = () => {};
+	boxRunning = false;
+	tornDown = false;
 	recordedAsleep = [];
 	endedBoots = [];
 	usageStopAt = null;
@@ -1120,38 +1127,37 @@ describe("with BILLING_PROVIDER=stripe", () => {
 });
 
 describe("retireWorkspace", () => {
-	test("a running box retired by the cleanup job closes its boot from its session, not as sandbox_lost", async () => {
-		onStop = () => {
-			session = {
-				...(session as BoxSession),
-				endedAt: NOW - MINUTE,
-				activeCpuMs: 3 * MINUTE,
-				egressBytes: 4096,
-			};
+	test("a running box is stopped on one pass and closed from its stopped session on the next", async () => {
+		boxRunning = true;
+		const row = {
+			id: "ws_1",
+			organizationId: "org_1",
+			providerSandboxId: "ws-box",
+			workspaceDrive: null,
+			status: "archived" as const,
 		};
-		const retired = await retireWorkspace(
-			{
-				id: "ws_1",
-				organizationId: "org_1",
-				providerSandboxId: "ws-box",
-				workspaceDrive: null,
-				status: "archived",
-			},
-			NOW,
-		);
-		expect(retired).toBe(true);
-		expect(stopped).toEqual(["ws-box"]);
-		expect(writes).toContainEqual(
+
+		expect(await retireWorkspace(row, NOW)).toBe(false);
+		expect(endedBoots).toEqual([
+			["ws_1", { sessionId: "session_1", reason: "archived" }],
+		]);
+		expect(writes.some((write) => "stoppedAt" in write)).toBe(false);
+		expect(tornDown).toBe(false);
+
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE + 5_000,
+			activeCpuMs: 3 * MINUTE,
+			egressBytes: 4096,
+		};
+		expect(await retireWorkspace(row, NOW)).toBe(true);
+		expect(tornDown).toBe(true);
+		expect(writes.filter((write) => "stoppedAt" in write)).toEqual([
 			expect.objectContaining({
-				stoppedAt: new Date(NOW - MINUTE),
+				stoppedAt: new Date(NOW - MINUTE + 5_000),
 				activeCpuMs: 3 * MINUTE,
 				egressBytes: 4096,
 			}),
-		);
-		expect(
-			writes.flatMap((write) =>
-				"stoppedAt" in write ? [write.stoppedAt] : [],
-			),
-		).toEqual([new Date(NOW - MINUTE)]);
+		]);
 	});
 });
