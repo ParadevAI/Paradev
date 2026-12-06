@@ -45,8 +45,8 @@ function ticketsPath(): string {
  * host-service inside a cloud workspace's sandbox, reached through the gate
  * with a ticket. The box answers in tens of milliseconds; asking the API to
  * wake it costs seconds, so the ticket from the last call is tried first,
- * then a ticket for the last known address (no provider call) only if that
- * address names another box, and only then a wake.
+ * then a ticket for the sandbox's last known address (no provider call), and
+ * only then a wake — for a stopped sandbox, or one whose address moved.
  */
 export async function resolveCloudWorkspaceTarget(options: {
 	api: ApiClient;

@@ -7,7 +7,7 @@
  * with a per-sandbox secret derived from the same shared secret. The box has
  * exactly one caller, and nothing a client holds opens the box directly.
  */
-import { decodeJwt, errors, jwtVerify, SignJWT } from "jose";
+import { errors, jwtVerify, SignJWT } from "jose";
 
 /** The query param a WebSocket upgrade carries its ticket in; browsers cannot set headers on one. */
 export const SANDBOX_GATE_TICKET_PARAM = "token";
@@ -40,16 +40,6 @@ export function signSandboxGateTicket(
 		.setAudience(AUDIENCE)
 		.setExpirationTime(claims.exp)
 		.sign(encoder.encode(secret));
-}
-
-/** The box a ticket forwards to, read without verifying it; null for anything that is not a ticket. */
-export function sandboxGateTicketTarget(ticket: string): string | null {
-	try {
-		const { target } = decodeJwt(ticket);
-		return typeof target === "string" ? target : null;
-	} catch {
-		return null;
-	}
 }
 
 /** The claims for a ticket this secret signed that has not expired; null for anything else. */

@@ -1,18 +1,6 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { createSandboxAccess, type SandboxGrant } from "./access";
-import { signSandboxGateTicket } from "./gate";
 import { callWithWake, probeSandboxHost } from "./reach";
-
-const ticketTo = (target: string) =>
-	signSandboxGateTicket("secret", {
-		workspaceId: "ws",
-		port: 1,
-		target,
-		userId: "user",
-		exp: Math.floor(Date.now() / 1000) + 3600,
-	});
-const boxA = await ticketTo("https://a.vercel.run");
-const boxB = await ticketTo("https://b.vercel.run");
 
 const statusByToken: Record<string, number> = {
 	serving: 200,
@@ -45,22 +33,20 @@ describe("probeSandboxHost", () => {
 });
 
 describe("callWithWake", () => {
-	const grant = (url: string, token = url): SandboxGrant => ({
+	const grant = (url: string): SandboxGrant => ({
 		url,
-		token,
+		token: url,
 		expiresAt: Date.now() + 3_600_000,
 	});
 	const unanswered = new Error("no answer");
 	const isUnanswered = (error: unknown) => error === unanswered;
 
-	function setup(answersAt: string | null, addressedToken?: string) {
+	function setup(answersAt: string | null) {
 		const requests: string[] = [];
 		const calls: string[] = [];
 		const access = createSandboxAccess((_, wake) => {
 			requests.push(wake ? "wake" : "address");
-			return Promise.resolve(
-				wake ? grant("woken") : grant("addressed", addressedToken),
-			);
+			return Promise.resolve(grant(wake ? "woken" : "addressed"));
 		});
 		const call = async (used: SandboxGrant) => {
 			calls.push(used.url);
@@ -83,44 +69,17 @@ describe("callWithWake", () => {
 		expect(requests).toEqual([]);
 	});
 
-	test("wakes when the cached grant gets no answer and the box has not moved", async () => {
-		const { access, call, requests, calls } = setup("woken", boxA);
-		const result = await callWithWake({
-			access,
-			workspaceId: "ws",
-			call,
-			cached: grant("cached", boxA),
-			isUnanswered,
-		});
-		expect(result).toBe("woken");
-		expect(calls).toEqual(["cached", "woken"]);
-		expect(requests).toEqual(["address", "wake"]);
-	});
-
-	test("reaches a box that moved at its new address, without a wake", async () => {
-		const { access, call, requests, calls } = setup("addressed", boxB);
-		const result = await callWithWake({
-			access,
-			workspaceId: "ws",
-			call,
-			cached: grant("cached", boxA),
-			isUnanswered,
-		});
-		expect(result).toBe("addressed");
-		expect(calls).toEqual(["cached", "addressed"]);
-		expect(requests).toEqual(["address"]);
-	});
-
-	test("without a cached grant, tries an address, then wakes", async () => {
+	test("tries a fresh address, then wakes, only while nothing answers", async () => {
 		const { access, call, requests, calls } = setup("woken");
 		const result = await callWithWake({
 			access,
 			workspaceId: "ws",
 			call,
+			cached: grant("cached"),
 			isUnanswered,
 		});
 		expect(result).toBe("woken");
-		expect(calls).toEqual(["addressed", "woken"]);
+		expect(calls).toEqual(["cached", "addressed", "woken"]);
 		expect(requests).toEqual(["address", "wake"]);
 	});
 
