@@ -31,7 +31,7 @@ both are generated files that stories import.
 | Path | Purpose |
 | --- | --- |
 | `apps/storybook/.storybook/main.ts` | Story globs, addons, Vite config. |
-| `apps/storybook/.storybook/preview.tsx` | Theme and shell toolbar, decorators for all stories. |
+| `apps/storybook/.storybook/preview.tsx` | Theme, shell and locale toolbar, decorators for all stories. |
 | `apps/storybook/.storybook/surfaces/` | The two stylesheets (web and desktop) and the rule that picks one. |
 | `apps/storybook/vitest.config.ts` | The story test project. |
 | `apps/desktop/src/renderer/lib/storybook/preview.tsx` | Providers for desktop stories. |
@@ -139,8 +139,11 @@ the webApp surface. The title is
 the only story location that the browser and the story tests both have. A story can ask for the
 other surface with `parameters: { surface: "desktop" }`.
 
-The toolbar has two switches. **Theme** is dark or light. **Shell** is the settings shell width
+The toolbar has three switches. **Theme** is dark or light. **Shell** is the settings shell width
 (web or desktop) that page stories such as the cloud usage pages read from `context.globals.shell`.
+**Locale** shows the story in any locale of `SUPPORTED_LOCALES`. It loads that catalog before the
+story renders and sets `lang` on the page. Open a story in a locale from a URL with
+`&globals=locale:de`. The default is `en`, and the story tests always run in English.
 
 ## Desktop stories
 
