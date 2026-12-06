@@ -37,27 +37,6 @@ const FREE: OrganizationBilling = {
 	scheduledSeatLimit: null,
 };
 
-const FAIL_OPEN: OrganizationBilling = {
-	tier: "pro",
-	autumnPlanId: null,
-	status: "active",
-	cancelAt: null,
-	scheduledPlanId: null,
-	scheduledAt: null,
-	periodStart: null,
-	periodEnd: null,
-	startedAt: null,
-	billingInterval: null,
-	lapsed: false,
-	paymentState: { kind: "ok" },
-	cloudUsage: null,
-	planTier: "pro",
-	gatedMachineSizes: [],
-	environmentLimit: null,
-	seatLimit: null,
-	scheduledSeatLimit: null,
-};
-
 const memory = new Map<
 	string,
 	{ value: OrganizationBilling; expiresAt: number }
@@ -130,19 +109,6 @@ async function fetchBilling(
 	}
 }
 
-export function outageBilling(
-	lastKnown: OrganizationBilling | null,
-): OrganizationBilling {
-	if (!lastKnown) return FAIL_OPEN;
-	return {
-		...lastKnown,
-		gatedMachineSizes: [],
-		environmentLimit: null,
-		seatLimit: null,
-		scheduledSeatLimit: null,
-	};
-}
-
 export async function organizationBilling(
 	organizationId: string,
 ): Promise<OrganizationBilling> {
@@ -186,10 +152,10 @@ async function refreshOrganizationBilling(
 	} catch (error) {
 		const lastKnown = await readShared(lastKnownKey(organizationId));
 		console.error(
-			`[billing/plan-state] Autumn unavailable for ${organizationId}; serving ${lastKnown ? "last known" : "fail-open"} state`,
+			`[billing/plan-state] Autumn unavailable for ${organizationId}; serving ${lastKnown ? "last known" : "free"} state`,
 			error,
 		);
-		const fallback = outageBilling(lastKnown);
+		const fallback = lastKnown ?? FREE;
 		memory.set(organizationId, {
 			value: fallback,
 			expiresAt: Date.now() + MEMORY_TTL_MS,
