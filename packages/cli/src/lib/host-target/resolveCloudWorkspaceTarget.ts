@@ -9,10 +9,15 @@ import {
 	createSandboxAccess,
 	type SandboxGrant,
 } from "@superset/shared/sandbox/access";
-import { callWithWake } from "@superset/shared/sandbox/reach";
+import {
+	callWithWake,
+	SANDBOX_PROVISIONING_STATUS,
+	SANDBOX_STOPPED_STATUS,
+} from "@superset/shared/sandbox/reach";
 import { createTRPCClient, httpBatchLink, TRPCClientError } from "@trpc/client";
 import SuperJSON from "superjson";
 import type { ApiClient } from "../api-client";
+import { readJwtClaim } from "./readJwtSubject";
 import {
 	HOST_MAX_URL_LENGTH,
 	type HostServiceClient,
@@ -25,17 +30,11 @@ type HostWorkspaceRows = Awaited<
 
 type Ticket = SandboxGrant;
 
-/** A stopped sandbox behind a cached ticket should fail over to a wake, not hang. */
 const REACH_TIMEOUT_MS = 8_000;
+/** A ticket without an address waits while the gate holds a box being made. */
+const UNADDRESSED_REACH_TIMEOUT_MS = 75_000;
 
-class NoAnswerError extends Error {
-	constructor(workspaceId: string, cause: unknown) {
-		super(
-			`Cloud workspace ${workspaceId} did not answer: ${cause instanceof Error ? cause.message : String(cause)}`,
-			{ cause },
-		);
-	}
-}
+class StoppedError extends Error {}
 
 function ticketsPath(): string {
 	return join(resolveAppHomeDir(), "cloud-workspace-tickets.json");
@@ -43,10 +42,8 @@ function ticketsPath(): string {
 
 /**
  * host-service inside a cloud workspace's sandbox, reached through the gate
- * with a ticket. The box answers in tens of milliseconds; asking the API to
- * wake it costs seconds, so the ticket from the last call is tried first,
- * then a ticket for the sandbox's last known address (no provider call), and
- * only then a wake — for a stopped sandbox, or one whose address moved.
+ * with a ticket: the one from the last call, then a fresh one, and only when
+ * the gate answers 410 (asleep) one explicit wake.
  */
 export async function resolveCloudWorkspaceTarget(options: {
 	api: ApiClient;
@@ -58,7 +55,16 @@ export async function resolveCloudWorkspaceTarget(options: {
 		askApi(options, () =>
 			wake
 				? options.api.cloudWorkspace.access.mutate({ id, wake: true })
-				: options.api.cloudWorkspace.hostTicket.mutate({ id }),
+				: options.api.cloudWorkspace.tickets
+						.mutate({ ids: [id] })
+						.then(({ tickets }) => {
+							const ticket = tickets.find((candidate) => candidate.id === id);
+							if (ticket) return ticket;
+							throw new CLIError(
+								`Cloud workspace ${id} is not in this organization, or it is archived or failed`,
+								"Check it with: paradev workspaces list",
+							);
+						}),
 		),
 	);
 	return callWithWake({
@@ -70,7 +76,7 @@ export async function resolveCloudWorkspaceTarget(options: {
 			saveTicket(key, ticket);
 			return reached;
 		},
-		isUnanswered: (error) => error instanceof NoAnswerError,
+		isUnanswered: (error) => error instanceof StoppedError,
 	});
 }
 
@@ -82,23 +88,46 @@ async function reach(
 	workspaces: HostWorkspaceRows;
 }> {
 	const target = targetFor(workspaceId, ticket);
+	const timeoutMs = readJwtClaim(ticket.token, "target")
+		? REACH_TIMEOUT_MS
+		: UNADDRESSED_REACH_TIMEOUT_MS;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	try {
 		const workspaces = await Promise.race([
 			target.client.workspace.list.query(),
 			new Promise<never>((_, reject) => {
 				timer = setTimeout(
-					() => reject(new Error("no answer")),
-					REACH_TIMEOUT_MS,
+					() =>
+						reject(
+							new CLIError(
+								`Cloud workspace ${workspaceId} did not answer within ${timeoutMs / 1000}s`,
+							),
+						),
+					timeoutMs,
 				);
 			}),
 		]);
 		return { target, workspaces };
 	} catch (error) {
-		throw new NoAnswerError(workspaceId, error);
+		const cause = error instanceof TRPCClientError ? error.cause : error;
+		throw cause instanceof StoppedError || cause instanceof CLIError
+			? cause
+			: error;
 	} finally {
 		clearTimeout(timer);
 	}
+}
+
+async function gateFetch(...args: Parameters<typeof fetch>): Promise<Response> {
+	const response = await fetch(...args);
+	if (response.status === SANDBOX_STOPPED_STATUS) throw new StoppedError();
+	if (response.status === SANDBOX_PROVISIONING_STATUS) {
+		throw new CLIError(
+			"The cloud workspace is still being set up",
+			"Try again in a minute; check it with: paradev workspaces list",
+		);
+	}
+	return response;
 }
 
 async function askApi(
@@ -140,6 +169,7 @@ function targetFor(workspaceId: string, ticket: Ticket): ResolvedHostTarget {
 					url: `${ticket.url}/trpc`,
 					maxURLLength: HOST_MAX_URL_LENGTH,
 					transformer: SuperJSON,
+					fetch: gateFetch as Parameters<typeof httpBatchLink>[0]["fetch"],
 					headers: {
 						Authorization: `Bearer ${ticket.token}`,
 						"x-superset-client-machine-id": getHostId(),

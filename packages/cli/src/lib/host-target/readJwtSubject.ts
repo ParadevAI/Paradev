@@ -6,6 +6,11 @@
  * no user id.
  */
 export function readJwtSubject(token: string): string | null {
+	return readJwtClaim(token, "sub");
+}
+
+/** A string claim of a JWT, read without verification. */
+export function readJwtClaim(token: string, claim: string): string | null {
 	const parts = token.split(".");
 	if (parts.length !== 3 || !parts[1]) return null;
 	try {
@@ -13,8 +18,8 @@ export function readJwtSubject(token: string): string | null {
 		const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
 		const payload: unknown = JSON.parse(atob(padded));
 		if (typeof payload !== "object" || payload === null) return null;
-		const sub = (payload as { sub?: unknown }).sub;
-		return typeof sub === "string" && sub.length > 0 ? sub : null;
+		const value = (payload as Record<string, unknown>)[claim];
+		return typeof value === "string" && value.length > 0 ? value : null;
 	} catch {
 		return null;
 	}
