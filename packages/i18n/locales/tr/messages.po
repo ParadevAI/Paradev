@@ -1524,6 +1524,12 @@ msgstr "{used} kullanıldı"
 msgid "{used} used by you"
 msgstr "Sizin kullanımınız: {used}"
 
+msgid "{used} used of {held}"
+msgstr "{used} kullanıldı / {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} kullanıldı / {held} ({over} aşım)"
+
 msgid "{user} and {others} joined and left."
 msgstr "{user} ve {others} katıldı ve ayrıldı."
 
@@ -14130,6 +14136,9 @@ msgstr "{0} içinde"
 
 msgid "of {held}"
 msgstr "/ {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "/ {held} <0>({over} aşım)</0>"
 
 msgid "of {total}"
 msgstr "{total} içinde"

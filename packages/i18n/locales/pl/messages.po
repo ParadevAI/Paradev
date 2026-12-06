@@ -1524,6 +1524,12 @@ msgstr "Wykorzystano {used}"
 msgid "{used} used by you"
 msgstr "Twoje zużycie: {used}"
 
+msgid "{used} used of {held}"
+msgstr "Wykorzystano {used} z {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "Wykorzystano {used} z {held} (nadwyżka {over})"
+
 msgid "{user} and {others} joined and left."
 msgstr "{user} i {others} dołączyli i wyszli."
 
@@ -14130,6 +14136,9 @@ msgstr "z {0}"
 
 msgid "of {held}"
 msgstr "z {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "z {held} <0>(nadwyżka {over})</0>"
 
 msgid "of {total}"
 msgstr "z {total}"

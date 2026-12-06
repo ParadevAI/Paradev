@@ -1524,6 +1524,12 @@ msgstr "{used} utilizzato"
 msgid "{used} used by you"
 msgstr "{used} usati da te"
 
+msgid "{used} used of {held}"
+msgstr "{used} utilizzato di {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} utilizzato di {held} ({over} di eccedenza)"
+
 msgid "{user} and {others} joined and left."
 msgstr "{user} e {others} hanno raggiunto e lasciato il canale."
 
@@ -14130,6 +14136,9 @@ msgstr "su {0}"
 
 msgid "of {held}"
 msgstr "di {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "di {held} <0>({over} di eccedenza)</0>"
 
 msgid "of {total}"
 msgstr "su {total}"

@@ -1524,6 +1524,12 @@ msgstr "{used} used"
 msgid "{used} used by you"
 msgstr "{used} used by you"
 
+msgid "{used} used of {held}"
+msgstr "{used} used of {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} used of {held} ({over} overage)"
+
 msgid "{user} and {others} joined and left."
 msgstr "{user} and {others} joined and left."
 
@@ -14130,6 +14136,9 @@ msgstr "of {0}"
 
 msgid "of {held}"
 msgstr "of {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "of {held} <0>({over} overage)</0>"
 
 msgid "of {total}"
 msgstr "of {total}"

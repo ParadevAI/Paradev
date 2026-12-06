@@ -1518,6 +1518,12 @@ msgstr "Використано {used}"
 msgid "{used} used by you"
 msgstr "Ви використали {used}"
 
+msgid "{used} used of {held}"
+msgstr "Використано {used} з {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "Використано {used} з {held} (перевитрата {over})"
+
 msgid "{user} and {others} joined and left."
 msgstr "{user} і {others} приєдналися й вийшли."
 
@@ -14124,6 +14130,9 @@ msgstr "з {0}"
 
 msgid "of {held}"
 msgstr "з {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "з {held} <0>(перевитрата {over})</0>"
 
 msgid "of {total}"
 msgstr "з {total}"

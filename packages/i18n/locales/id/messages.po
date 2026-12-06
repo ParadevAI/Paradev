@@ -1524,6 +1524,12 @@ msgstr "{used} terpakai"
 msgid "{used} used by you"
 msgstr "{used} digunakan oleh Anda"
 
+msgid "{used} used of {held}"
+msgstr "{used} terpakai dari {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} terpakai dari {held} (kelebihan {over})"
+
 msgid "{user} and {others} joined and left."
 msgstr "{user} dan {others} bergabung lalu keluar."
 
@@ -14130,6 +14136,9 @@ msgstr "dari {0}"
 
 msgid "of {held}"
 msgstr "dari {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "dari {held} <0>(kelebihan {over})</0>"
 
 msgid "of {total}"
 msgstr "dari {total}"

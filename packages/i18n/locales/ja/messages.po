@@ -1524,6 +1524,12 @@ msgstr "{used} 使用済み"
 msgid "{used} used by you"
 msgstr "あなたの使用量: {used}"
 
+msgid "{used} used of {held}"
+msgstr "{used} 使用済み／{held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} 使用済み／{held}（超過 {over}）"
+
 msgid "{user} and {others} joined and left."
 msgstr "{user} と {others} が参加して退出しました。"
 
@@ -14130,6 +14136,9 @@ msgstr "{0}人中"
 
 msgid "of {held}"
 msgstr "／{held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "／{held} <0>（超過 {over}）</0>"
 
 msgid "of {total}"
 msgstr "{total}人中"

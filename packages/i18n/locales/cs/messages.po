@@ -1524,6 +1524,12 @@ msgstr "Využito {used}"
 msgid "{used} used by you"
 msgstr "Vaše využití: {used}"
 
+msgid "{used} used of {held}"
+msgstr "Využito {used} z {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "Využito {used} z {held} (překročení {over})"
+
 msgid "{user} and {others} joined and left."
 msgstr "{user} a {others} se připojili a zase kanál opustili."
 
@@ -14130,6 +14136,9 @@ msgstr "z {0}"
 
 msgid "of {held}"
 msgstr "z {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "z {held} <0>(překročení {over})</0>"
 
 msgid "of {total}"
 msgstr "z {total}"
