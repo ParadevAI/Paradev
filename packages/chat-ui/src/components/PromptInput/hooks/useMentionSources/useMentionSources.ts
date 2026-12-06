@@ -128,7 +128,7 @@ export function useMentionSources(
 				const entries = searchEntries[provider.id] ?? [];
 				const isLoading = searchPending[provider.id] === true;
 				const failed = searchFailed[provider.id] === true;
-				if (entries.length > 0 || query === "" || isLoading || failed) {
+				if (entries.length > 0 || query === "" || isLoading) {
 					sections.push({
 						providerId: provider.id,
 						title: provider.title,

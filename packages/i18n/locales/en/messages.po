@@ -1288,6 +1288,9 @@ msgstr "{name}: {monthly} per user/month"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} per user/month, or {yearly} billed yearly"
 
+msgid "{name}: search failed"
+msgstr "{name}: search failed"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} still uses your previous sign-in. Restart to use the new one."
 

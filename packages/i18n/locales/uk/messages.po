@@ -1282,6 +1282,9 @@ msgstr "{name}: {monthly} за користувача на місяць"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} за користувача на місяць або {yearly} у разі річної оплати"
 
+msgid "{name}: search failed"
+msgstr "{name}: не вдалося виконати пошук"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} досі використовує ваш попередній вхід. Перезапустіть, щоб використати новий."
 

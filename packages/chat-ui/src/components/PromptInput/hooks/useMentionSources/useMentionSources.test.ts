@@ -31,14 +31,20 @@ const providers: ComposerMentionProvider[] = [
 	},
 ];
 
-test("a failed search keeps its section and reports the error", async () => {
-	const { result } = renderHook(() =>
-		useMentionSources(providers, true, "eng"),
-	);
+test("a failed search shows its error while the query is empty", async () => {
+	const { result } = renderHook(() => useMentionSources(providers, true, ""));
 	await act(async () => {});
 	expect(result.current).toHaveLength(1);
 	expect(result.current[0]?.error).toBe("Search failed");
 	expect(result.current[0]?.entries).toEqual([]);
+});
+
+test("a failed search shows no section once a query is typed", async () => {
+	const { result } = renderHook(() =>
+		useMentionSources(providers, true, "eng"),
+	);
+	await act(async () => {});
+	expect(result.current).toEqual([]);
 });
 
 test("a search with no results shows no section and no error", async () => {

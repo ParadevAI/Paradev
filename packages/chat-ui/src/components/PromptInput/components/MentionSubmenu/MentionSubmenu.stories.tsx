@@ -172,7 +172,9 @@ export const SearchFailed: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await waitFor(() =>
-			expect(canvas.getByRole("status")).toHaveTextContent("Search failed"),
+			expect(canvas.getByRole("status")).toHaveTextContent(
+				"Linear issues: search failed",
+			),
 		);
 		await expect(
 			within(canvas.getByRole("listbox")).getByText("Search failed"),

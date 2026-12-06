@@ -5,6 +5,7 @@ import { cn } from "@superset/ui/utils";
 import { type ReactNode, useId } from "react";
 import { useActiveDescendant } from "../../hooks/useActiveDescendant";
 import { MentionList, type MentionListProps } from "../MentionList";
+import { useFailedProviders } from "./hooks/useFailedProviders";
 
 export type MentionMenuProps = Omit<MentionListProps, "listboxId"> & {
 	header?: ReactNode;
@@ -27,10 +28,8 @@ export function MentionMenu({
 		listboxId,
 		list.selectedIndex,
 	);
+	const failed = useFailedProviders(list.sections, label ?? "");
 	if (!isOpen) return null;
-	const errors = list.sections.flatMap((section) =>
-		section.isLoading || section.error == null ? [] : [section.error],
-	);
 	return (
 		<div
 			{...(header ? { role: "dialog", "aria-label": label } : {})}
@@ -40,7 +39,13 @@ export function MentionMenu({
 			)}
 		>
 			{header}
-			<output className="sr-only">{errors.join(". ")}</output>
+			<output className="sr-only" aria-atomic="false" aria-relevant="additions">
+				{failed.map(({ providerId, name }) => (
+					<span key={providerId}>
+						{t({ message: `${name}: search failed` })}{" "}
+					</span>
+				))}
+			</output>
 			<div
 				id={listboxId}
 				role="listbox"

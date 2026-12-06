@@ -1288,6 +1288,9 @@ msgstr "{name}: {monthly} per pengguna/bulan"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} per pengguna/bulan, atau {yearly} ditagih tahunan"
 
+msgid "{name}: search failed"
+msgstr "{name}: pencarian gagal"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} masih memakai login Anda sebelumnya. Mulai ulang untuk memakai yang baru."
 

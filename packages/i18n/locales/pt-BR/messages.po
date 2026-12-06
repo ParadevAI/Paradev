@@ -1288,6 +1288,9 @@ msgstr "{name}: {monthly} por usuário/mês"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} por usuário/mês, ou {yearly} com cobrança anual"
 
+msgid "{name}: search failed"
+msgstr "{name}: a pesquisa falhou"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} ainda usa seu login anterior. Reinicie para usar o novo."
 

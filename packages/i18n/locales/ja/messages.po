@@ -1288,6 +1288,9 @@ msgstr "{name}: 1ユーザーあたり月額 {monthly}"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: 1ユーザーあたり月額 {monthly}、または年払いで {yearly}"
 
+msgid "{name}: search failed"
+msgstr "{name}：検索に失敗しました"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} は以前のサインインを使用したままです。新しいサインインを使うには再起動してください。"
 
