@@ -898,6 +898,9 @@ msgstr "{count, plural, one {#条评论} other {#条评论}}"
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {#个文件} other {#个文件}}"
 
+msgid "{count, plural, one {# more item} other {# more items}}"
+msgstr "{count, plural, other {另外 # 项}}"
+
 msgid "{count, plural, one {# new message} other {# new messages}}"
 msgstr "{count, plural, other {# 条新消息}}"
 
@@ -1298,6 +1301,9 @@ msgstr "{openCount}项已开启"
 
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} 执行相反的操作。"
+
+msgid "{others, plural, one {{first} and # more repository} other {{first} and # more repositories}}"
+msgstr "{others, plural, other {{first} 及另外 # 个仓库}}"
 
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {此工作区中还有更改：# 个文件} other {此工作区中还有更改：# 个文件}}"

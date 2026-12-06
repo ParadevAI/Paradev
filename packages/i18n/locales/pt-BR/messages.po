@@ -898,6 +898,9 @@ msgstr "{count, plural, one {# comentário} other {# comentários}}"
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# arquivo} other {# arquivos}}"
 
+msgid "{count, plural, one {# more item} other {# more items}}"
+msgstr "{count, plural, one {mais # item} other {mais # itens}}"
+
 msgid "{count, plural, one {# new message} other {# new messages}}"
 msgstr "{count, plural, one {# nova mensagem} other {# novas mensagens}}"
 
@@ -1298,6 +1301,9 @@ msgstr "{openCount} abertos"
 
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} faz o contrário."
+
+msgid "{others, plural, one {{first} and # more repository} other {{first} and # more repositories}}"
+msgstr "{others, plural, one {{first} e mais # repositório} other {{first} e mais # repositórios}}"
 
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Também alterado nesta área de trabalho: # arquivo} other {Também alterados nesta área de trabalho: # arquivos}}"
