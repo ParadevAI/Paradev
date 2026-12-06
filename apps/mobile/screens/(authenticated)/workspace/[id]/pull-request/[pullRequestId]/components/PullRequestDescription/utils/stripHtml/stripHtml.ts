@@ -9,15 +9,18 @@ const ANCHOR = /<a\b[^>]*>([\s\S]*?)<\/a>/gi;
 const LINE_BREAK = /<br\s*\/?>/gi;
 const BLOCK_TAGS =
 	/(?:<\/?(?:blockquote|dd|details|div|dl|dt|h[1-6]|hr|li|ol|p|pre|section|summary|table|td|th|tr|ul)\b[^>]*>)+/gi;
-const JOINS_WORD = /[^\s*_~]/;
+const WORD_BEFORE = /[^\s*_~][*_~]*$/;
+const WORD_AFTER = /^[*_~]*[^\s*_~.,;:!?)\]}]/;
+const CONTEXT = 16;
 const REMAINING_TAG = /<\/?[a-zA-Z][^>]*>/g;
 const EXTRA_BLANK_LINES = /\n{3,}/g;
 
 function stripSegment(segment: string, before = "", after = ""): string {
 	const separateWords = (tags: string, offset: number, text: string) => {
-		const left = text[offset - 1] ?? before;
-		const right = text[offset + tags.length] ?? after;
-		return JOINS_WORD.test(left) && JOINS_WORD.test(right) ? " " : "";
+		const end = offset + tags.length;
+		const left = before + text.slice(Math.max(0, offset - CONTEXT), offset);
+		const right = text.slice(end, end + CONTEXT) + after.slice(0, CONTEXT);
+		return WORD_BEFORE.test(left) && WORD_AFTER.test(right) ? " " : "";
 	};
 	return segment
 		.replace(COMMENT, "")

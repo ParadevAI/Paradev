@@ -28,6 +28,18 @@ describe("stripHtml", () => {
 		);
 	});
 
+	test("block tags look past bold marks for the next word", () => {
+		expect(stripHtml("One</p><p>**Two**")).toBe("One **Two**");
+	});
+
+	test("block tags look past italic marks for the next word", () => {
+		expect(stripHtml("<p>See</p><p>_note_</p>")).toBe("See _note_");
+	});
+
+	test("block tags add no space before closing punctuation", () => {
+		expect(stripHtml("<p>Done</p>.")).toBe("Done.");
+	});
+
 	test("block tags beside code keep the words apart", () => {
 		expect(stripHtml("<p>Run</p>`tests`")).toBe("Run `tests`");
 		expect(stripHtml("`tests`<p>pass</p>")).toBe("`tests` pass");
