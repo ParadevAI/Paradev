@@ -8,7 +8,7 @@ const REPO_ROOT = resolve(import.meta.dir, "../../..");
 const WEB_SRC = join(REPO_ROOT, "apps/web/src");
 const CLIENT_COMPONENT = /^\s*["']use client["']/m;
 const IMPORTS_SINGLETON =
-	/^import\s*\{[^}]*\bi18n\b[^}]*\}\s*from\s*["']@superset\/i18n["']/m;
+	/^import\s*(?:\{[^}]*\bi18n\b[^}]*\}|\*\s*as\s+\w+)\s*from\s*["']@superset\/i18n["']/m;
 
 describe("web client components", () => {
 	test("do not read the i18n singleton", async () => {
