@@ -1,4 +1,4 @@
-import { deliveryHeaderFromRow } from "../../webhook/deliveryIds";
+import { deliveryHeaderFromRow } from "@/app/api/integrations/linear/webhook/deliveryIds";
 
 /**
  * One row of the band, as the sweep's query returns it. A type alias rather

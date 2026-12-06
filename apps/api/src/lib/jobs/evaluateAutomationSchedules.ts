@@ -19,9 +19,6 @@ import { and, desc, eq, inArray, lte } from "drizzle-orm";
 import { env } from "@/env";
 import { redispatchUndispatched } from "@/lib/automations/redispatchUndispatched";
 import { singleFlight } from "@/lib/singleFlight";
-import { verifyQstashRequest } from "@/lib/verifyQstash";
-
-export const dynamic = "force-dynamic";
 
 const qstash = new Client({
 	token: env.QSTASH_TOKEN,
@@ -104,7 +101,7 @@ async function sweepUndispatched() {
 	return sweep.ran ? sweep.result : { skipped: true };
 }
 
-export async function evaluateAutomationSchedules(): Promise<Response> {
+export async function evaluateAutomationSchedules() {
 	const now = new Date();
 
 	const rows = await db
@@ -191,11 +188,11 @@ export async function evaluateAutomationSchedules(): Promise<Response> {
 	if (planned.length === 0) {
 		// The event-handoff sweep still runs on a tick with no due schedules.
 		const redispatched = await sweepUndispatched();
-		return Response.json({
+		return {
 			enqueued: 0,
 			unusable: unusable.length,
 			redispatched,
-		});
+		};
 	}
 
 	if (toEnqueue.length > 0) {
@@ -249,20 +246,11 @@ export async function evaluateAutomationSchedules(): Promise<Response> {
 	// The same tick retries event handoffs that never reached QStash.
 	const redispatched = await sweepUndispatched();
 
-	return Response.json({
+	return {
 		enqueued: toEnqueue.length,
 		skippedByPlan,
 		advanceFailed: advanceFailures.length,
 		unusable: unusable.length,
 		redispatched,
-	});
-}
-
-export async function POST(request: Request): Promise<Response> {
-	const rejected = await verifyQstashRequest(
-		request,
-		await request.text(),
-		"/api/automations/evaluate",
-	);
-	return rejected ?? evaluateAutomationSchedules();
+	};
 }

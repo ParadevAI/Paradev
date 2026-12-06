@@ -1,10 +1,6 @@
 import { db } from "@superset/db/client";
 import { sql } from "drizzle-orm";
 
-import { verifyQstashRequest } from "@/lib/verifyQstash";
-
-export const dynamic = "force-dynamic";
-
 /** Runway. Long enough that a few days of failed runs cannot strand inserts. */
 const DAYS_AHEAD = 14;
 
@@ -29,7 +25,7 @@ const RETAIN_DAYS = 1;
  * Runs daily. A missed day is harmless against a 14-day runway; a fortnight of
  * missed days is not, which is what `defaultRows` reports on.
  */
-export async function maintainIngestPartitions(): Promise<Response> {
+export async function maintainIngestPartitions() {
 	// Counted before maintenance, not after. Rows here mean a delivery landed on
 	// a day with no partition, and creating that day's partition then fails with
 	// "would be violated by some row" — so reading this afterwards would skip
@@ -65,30 +61,17 @@ export async function maintainIngestPartitions(): Promise<Response> {
 		`);
 		changes = result.rows as Array<{ action: string; partition_name: string }>;
 	} catch (error) {
-		console.error("[ingest/maintain-partitions] maintenance failed:", error);
-		return Response.json(
-			{
-				error: "Partition maintenance failed",
-				// The likely cause, and the thing to act on.
-				defaultRows,
-			},
-			{ status: 500 },
+		// The likely cause, and the thing to act on.
+		throw new Error(
+			`Partition maintenance failed; webhook_payloads_default holds ${defaultRows ?? "an unknown number of"} rows`,
+			{ cause: error },
 		);
 	}
 
-	return Response.json({
+	return {
 		created: changes.filter((c) => c.action === "created").length,
 		dropped: changes.filter((c) => c.action === "dropped").length,
 		partitions: changes,
 		defaultRows,
-	});
-}
-
-export async function POST(request: Request): Promise<Response> {
-	const rejected = await verifyQstashRequest(
-		request,
-		await request.text(),
-		"/api/ingest/jobs/maintain-partitions",
-	);
-	return rejected ?? maintainIngestPartitions();
+	};
 }

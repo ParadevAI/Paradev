@@ -12,18 +12,9 @@ import {
 	appPlacedSuspension,
 	suspendInstallation,
 } from "@/lib/github/suspension";
-import { verifyQstashRequest } from "@/lib/verifyQstash";
-
-export const maxDuration = 300;
-export const dynamic = "force-dynamic";
 
 const qstash = new Client({ token: env.QSTASH_TOKEN });
 
-// api.superset.sh answers through Cloudflare, which returns 524 to the caller
-// once the origin has been silent for ~100s; QStash then retries and a second
-// run starts while the first is still going. The budget keeps the summary
-// inside that window; every processed row is already written, and the next
-// run takes the rest.
 const RUN_BUDGET_MS = 60_000;
 
 /**
@@ -42,13 +33,13 @@ const RUN_BUDGET_MS = 60_000;
  * and the next run carries on; whatever is left over is still iced an hour
  * later.
  */
-export async function suspendIcedIntegrations(): Promise<Response> {
+export async function suspendIcedIntegrations() {
 	const deadline = Date.now() + RUN_BUDGET_MS;
 	const [github, linear] = await Promise.all([
 		githubPass(deadline),
 		linearPass(deadline),
 	]);
-	return Response.json({ github, linear });
+	return { github, linear };
 }
 
 async function githubPass(deadline: number) {
@@ -160,13 +151,4 @@ async function linearPass(deadline: number) {
 		...outcomes,
 		deferred: toRevoke.length - processed,
 	};
-}
-
-export async function POST(request: Request): Promise<Response> {
-	const rejected = await verifyQstashRequest(
-		request,
-		await request.text(),
-		"/api/integrations/jobs/suspend",
-	);
-	return rejected ?? suspendIcedIntegrations();
 }

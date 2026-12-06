@@ -8,12 +8,6 @@ import {
 import { and, asc, eq, isNull, lt } from "drizzle-orm";
 
 import { singleFlight } from "@/lib/singleFlight";
-import { verifyQstashRequest } from "@/lib/verifyQstash";
-
-export const dynamic = "force-dynamic";
-export const maxDuration = 300;
-
-const PATH = "/api/account/jobs/purge-expired-deletions";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -45,7 +39,7 @@ type Outcome =
  * run that overlaps or repeats another purges nothing twice, and one failing
  * account is logged and skipped rather than ending the run.
  */
-export async function purgeExpiredDeletions(): Promise<Response> {
+export async function purgeExpiredDeletions() {
 	const cutoff = new Date(Date.now() - ACCOUNT_DELETION_GRACE_DAYS * DAY_MS);
 	const expired = await db
 		.select({ id: users.id })
@@ -106,20 +100,11 @@ export async function purgeExpiredDeletions(): Promise<Response> {
 		}
 	}
 
-	return Response.json({
+	return {
 		purged,
 		skipped,
 		failed,
 		heldByAnotherRun,
 		outOfTime,
-	});
-}
-
-export async function POST(request: Request): Promise<Response> {
-	const rejected = await verifyQstashRequest(
-		request,
-		await request.text(),
-		PATH,
-	);
-	return rejected ?? purgeExpiredDeletions();
+	};
 }

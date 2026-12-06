@@ -3,9 +3,8 @@ import { connections } from "@superset/db/schema";
 import { refreshLinearToken } from "@superset/trpc/integrations/linear";
 import { syncingOrganizationIds } from "@superset/trpc/sync-policy";
 import { and, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
-import { verifyQstashRequest } from "@/lib/verifyQstash";
 
-export async function refreshLinearTokens(): Promise<Response> {
+export async function refreshLinearTokens() {
 	const expiring = await db
 		.select({ id: connections.id, organizationId: connections.organizationId })
 		.from(connections)
@@ -44,14 +43,5 @@ export async function refreshLinearTokens(): Promise<Response> {
 		(result) => result.status === "fulfilled" && result.value.ok,
 	).length;
 
-	return Response.json({ candidates: stale.length, succeeded });
-}
-
-export async function POST(request: Request): Promise<Response> {
-	const rejected = await verifyQstashRequest(
-		request,
-		await request.text(),
-		"/api/integrations/linear/jobs/refresh-tokens",
-	);
-	return rejected ?? refreshLinearTokens();
+	return { candidates: stale.length, succeeded };
 }

@@ -1,13 +1,5 @@
-import {
-	FILE_SWEEP_JOB_PATH,
-	sweepOrphanFiles,
-	sweepPendingFiles,
-} from "@superset/trpc/file-sweep";
+import { sweepOrphanFiles, sweepPendingFiles } from "@superset/trpc/file-sweep";
 import { sweepOrganizationPluginBundles } from "@superset/trpc/lib/organization-plugins";
-import { verifyQstashRequest } from "@/lib/verifyQstash";
-
-export const maxDuration = 300;
-export const dynamic = "force-dynamic";
 
 /**
  * Daily. A `pending` row is an upload whose `complete` never came — the
@@ -17,22 +9,13 @@ export const dynamic = "force-dynamic";
  * organization plugin bundle or icon nothing points at belonged to a removed source
  * or a deleted organization.
  */
-export async function sweepFiles(): Promise<Response> {
+export async function sweepFiles() {
 	const pending = await sweepPendingFiles();
 	const orphans = await sweepOrphanFiles();
 	const pluginBundles = await sweepOrganizationPluginBundles();
-	return Response.json({
+	return {
 		pending: pending.swept,
 		orphans: orphans.swept,
 		pluginBundles: pluginBundles.swept,
-	});
-}
-
-export async function POST(request: Request): Promise<Response> {
-	const rejected = await verifyQstashRequest(
-		request,
-		await request.text(),
-		FILE_SWEEP_JOB_PATH,
-	);
-	return rejected ?? sweepFiles();
+	};
 }

@@ -5,19 +5,16 @@ import {
 	queueDailyBuilds,
 } from "@superset/trpc/environment-build";
 import { renewChatgptSignIns } from "@superset/trpc/lib/sandbox";
-import { purgeExpiredDeletions } from "@/app/api/account/jobs/purge-expired-deletions/route";
-import { evaluateAutomationSchedules } from "@/app/api/automations/evaluate/route";
-import { enforceIngestRetention } from "@/app/api/ingest/jobs/enforce-retention/route";
-import { maintainIngestPartitions } from "@/app/api/ingest/jobs/maintain-partitions/route";
 import { renewGmailWatches } from "@/app/api/integrations/google/jobs/renew-watches/route";
-import { suspendIcedIntegrations } from "@/app/api/integrations/jobs/suspend/route";
-import { refreshLinearTokens } from "@/app/api/integrations/linear/jobs/refresh-tokens/route";
-import { sweepAbandonedLinearDeliveries } from "@/app/api/integrations/linear/jobs/sweep-abandoned/route";
-import { renewTeamsSubscriptions } from "@/app/api/integrations/microsoft-teams/jobs/renew-subscriptions/route";
-import { verifyQstashRequest } from "@/lib/verifyQstash";
+import { enforceIngestRetention } from "./jobs/enforceIngestRetention";
+import { evaluateAutomationSchedules } from "./jobs/evaluateAutomationSchedules";
+import { maintainIngestPartitions } from "./jobs/maintainIngestPartitions";
+import { purgeExpiredDeletions } from "./jobs/purgeExpiredDeletions";
+import { refreshLinearTokens } from "./jobs/refreshLinearTokens";
+import { renewTeamsSubscriptions } from "./jobs/renewTeamsSubscriptions";
+import { suspendIcedIntegrations } from "./jobs/suspendIcedIntegrations";
+import { sweepAbandonedLinearDeliveries } from "./jobs/sweepAbandonedLinearDeliveries/sweepAbandonedLinearDeliveries";
 
-// Cloudflare returns 524 after ~100s of silence and QStash then retries, so
-// a run stops early; the next run takes the rest.
 const RENEW_BUDGET_MS = 60_000;
 
 /** Keyed by the schedule name in vercel.json, which is also the Sentry monitor slug. */
@@ -120,19 +117,4 @@ export async function runScheduledJob(name: string): Promise<Response> {
 		// Turbopack builds do not wrap route handlers, so nothing else flushes the closing check-in.
 		await Sentry.flush(2_000).catch(() => false);
 	}
-}
-
-/** The Upstash console schedules, until they are removed. */
-export async function receiveQstashSchedule(
-	request: Request,
-	name: string,
-	path: string,
-): Promise<Response> {
-	const rejected = await verifyQstashRequest(
-		request,
-		await request.text(),
-		path,
-	);
-	if (rejected) return rejected;
-	return runScheduledJob(name);
 }
