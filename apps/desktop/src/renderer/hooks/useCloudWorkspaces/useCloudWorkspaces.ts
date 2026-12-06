@@ -1,10 +1,16 @@
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import type { RouterOutputs } from "@superset/trpc";
+import { useMutationState } from "@tanstack/react-query";
+import { getMutationKey } from "@trpc/react-query";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useMemo } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useArchivingCloudWorkspaceIds } from "renderer/hooks/useArchivingCloudWorkspaceIds";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import {
+	type CreatingCloudWorkspace,
+	withCreatingCloudWorkspaces,
+} from "./utils/withCreatingCloudWorkspaces";
 
 export type CloudWorkspaceRow = RouterOutputs["cloudWorkspace"]["list"][number];
 
@@ -57,12 +63,26 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 
 	// A poll or nudge that lands before the archive commits still lists the row.
 	const archiving = useArchivingCloudWorkspaceIds();
+	const creating = useMutationState({
+		filters: {
+			mutationKey: getMutationKey(cloudTrpc.cloudWorkspace.create),
+			status: "pending",
+		},
+		select: (mutation): CreatingCloudWorkspace => ({
+			input: mutation.state.variables as CreatingCloudWorkspace["input"],
+			submittedAt: mutation.state.submittedAt,
+		}),
+	});
 	const workspaces = useMemo(
 		() =>
-			archiving.length === 0
-				? query.data
-				: query.data?.filter((row) => !archiving.includes(row.id)),
-		[query.data, archiving],
+			withCreatingCloudWorkspaces(
+				archiving.length === 0
+					? query.data
+					: query.data?.filter((row) => !archiving.includes(row.id)),
+				creating,
+				organizationId,
+			),
+		[query.data, archiving, creating, organizationId],
 	);
 
 	return {

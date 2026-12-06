@@ -9,8 +9,8 @@ import {
 import type { HostShapedWorkspace } from "renderer/hooks/host-workspaces/useHostWorkspaces";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import {
-	getHostServiceHeaders,
 	getHostServiceWsToken,
+	resolveHostServiceHeaders,
 } from "renderer/lib/host-service-auth";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
@@ -80,7 +80,7 @@ export function WorkspaceProvider({
 				cacheKey={workspace.id}
 				key={workspace.id}
 				hostUrl={hostUrl}
-				headers={() => getHostServiceHeaders(hostUrl)}
+				headers={() => resolveHostServiceHeaders(hostUrl)}
 				wsToken={() => getHostServiceWsToken(hostUrl)}
 			>
 				<WorkspaceHostGate workspace={workspace}>{children}</WorkspaceHostGate>
