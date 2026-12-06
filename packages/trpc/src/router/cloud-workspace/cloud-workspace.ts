@@ -30,6 +30,7 @@ import {
 import {
 	assertCloudAccess,
 	assertMember,
+	cloudAccess,
 	isMember,
 	type MemberContext,
 	organizationOrFirst,
@@ -856,18 +857,21 @@ export const cloudWorkspaceRouter = {
 					notInArray(cloudWorkspaces.status, ["archived", "deleted", "failed"]),
 				),
 			});
-			const memberOf = new Set<string>();
+			const openable = new Set<string>();
 			for (const organizationId of new Set(
 				rows.map((row) => row.organizationId),
 			)) {
-				if (!(await isMember(ctx, organizationId))) continue;
-				await assertCloudAccess(ctx, organizationId);
-				memberOf.add(organizationId);
+				if (
+					(await isMember(ctx, organizationId)) &&
+					(await cloudAccess(ctx, organizationId)).enabled
+				) {
+					openable.add(organizationId);
+				}
 			}
 			const tickets = [];
 			for (const row of rows) {
 				if (
-					!memberOf.has(row.organizationId) ||
+					!openable.has(row.organizationId) ||
 					!(await canOpenWorkspace(row, ctx.principal.userId))
 				) {
 					continue;

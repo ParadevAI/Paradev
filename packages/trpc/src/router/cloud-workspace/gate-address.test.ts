@@ -4,12 +4,18 @@ import { signSandboxGateTicket } from "@superset/shared/sandbox/gate";
 import { stub } from "../../../test/stub";
 import { env } from "../../env";
 import * as guards from "../../lib/cloud-guards";
-import { userError } from "../../trpc";
 import * as access from "./access";
 import { gateAddress } from "./gate-address";
 
 const WORKSPACE_ID = "3f1c2a90-2b1e-4c2e-9a1e-0c7e3f9d1a11";
-const NO_WAIT = { polls: 2, sleep: async () => {} };
+let clock = 0;
+const NO_WAIT = {
+	deadlineMs: 2,
+	now: () => clock,
+	sleep: async () => {
+		clock += 1;
+	},
+};
 
 let rows: ({ status: string; sandboxUrl: string | null } | undefined)[] = [];
 let member = true;
@@ -19,14 +25,7 @@ stub(db.query.cloudWorkspaces, {
 		return row && { id: WORKSPACE_ID, organizationId: "org-1", ...row };
 	},
 });
-stub(guards, {
-	assertMember: async () => {
-		if (!member) {
-			throw userError({ code: "FORBIDDEN", message: "no", i18nKey: "x" });
-		}
-	},
-	assertCloudAccess: async () => {},
-});
+stub(guards, { isMember: async () => member });
 stub(access, { canOpenWorkspace: async () => true });
 
 const ticket = (port = 4879) =>
@@ -40,6 +39,7 @@ const ticket = (port = 4879) =>
 describe("gateAddress", () => {
 	beforeEach(() => {
 		member = true;
+		clock = 0;
 	});
 
 	test("holds a box being made until it is awake, and past the bound says it is still being made", async () => {
@@ -54,16 +54,17 @@ describe("gateAddress", () => {
 		expect(await gateAddress(await ticket(), NO_WAIT)).toBe("provisioning");
 	});
 
-	test("an asleep box is asleep at once, and a row it does not have is unknown", async () => {
+	test("an asleep box is asleep at once, and a failed row or one it does not have is unknown", async () => {
 		rows = [{ status: "asleep", sandboxUrl: "https://box.test" }];
 		expect(
 			await gateAddress(await ticket(), {
-				polls: 2,
 				sleep: async () => {
 					throw new Error("held an asleep box");
 				},
 			}),
 		).toBe("asleep");
+		rows = [{ status: "failed", sandboxUrl: null }];
+		expect(await gateAddress(await ticket(), NO_WAIT)).toBe("unknown");
 		rows = [undefined];
 		expect(await gateAddress(await ticket(), NO_WAIT)).toBe("unknown");
 	});

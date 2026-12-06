@@ -45,6 +45,7 @@ stub(db.query.cloudWorkspaces, {
 	findMany: async () => [
 		{ ...ROW, status: "provisioning", sandboxUrl: null },
 		{ ...ROW, id: "other-org-row", organizationId: "org-2" },
+		{ ...ROW, id: "no-cloud-row", organizationId: "org-3" },
 	],
 });
 stub(db.query.environments, {
@@ -85,7 +86,11 @@ stub(jobs, {
 stub(guards, {
 	assertMember: async () => {},
 	isMember: async (_ctx: unknown, organizationId: string) =>
-		organizationId === "org-1",
+		organizationId !== "org-2",
+	cloudAccess: async (_ctx: unknown, organizationId: string) => ({
+		enabled: organizationId === "org-1",
+		account: "",
+	}),
 	assertCloudAccess: async () => {},
 });
 stub(access, { canOpenWorkspace: async () => true });
@@ -450,7 +455,7 @@ describe("cloudWorkspace.access with wake, past the wake deadline", () => {
 });
 
 describe("cloudWorkspace.tickets", () => {
-	test("tickets a box still being made without a target, skips another organization's row, and asks neither the provider nor a wake", async () => {
+	test("tickets a box still being made without a target, skips rows in an organization the caller is not in or has no cloud access in, and asks neither the provider nor a wake", async () => {
 		mintedTargets.length = 0;
 		running = true;
 		const { tickets } = await caller.cloudWorkspace.tickets({

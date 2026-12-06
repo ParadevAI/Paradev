@@ -1,6 +1,8 @@
 import { SUPERSET_USER_ID_HEADER } from "@superset/shared/host-routing";
+import { SANDBOX_PORTS } from "@superset/shared/sandbox/contract";
 import {
 	parseSandboxGateHost,
+	SANDBOX_GATE_READDRESSED_HEADER,
 	SANDBOX_GATE_TICKET_PARAM,
 	sandboxGateApiKey,
 	sandboxHostSecret,
@@ -28,6 +30,7 @@ const CORS_HEADERS: Record<string, string> = {
 		SUPERSET_USER_ID_HEADER,
 	].join(", "),
 	"access-control-max-age": "86400",
+	"access-control-expose-headers": SANDBOX_GATE_READDRESSED_HEADER,
 };
 
 function ticketFrom(request: Request, url: URL): string | null {
@@ -40,7 +43,6 @@ function refused(): Response {
 	return new Response(null, { status: 401, headers: CORS_HEADERS });
 }
 
-const FORWARD_TIMEOUT_MS = 30_000;
 const API_TIMEOUT_MS = 75_000;
 
 function answer(status: number): Response {
@@ -64,7 +66,12 @@ async function askApi(
 			signal: AbortSignal.timeout(API_TIMEOUT_MS),
 		},
 	).catch(() => null);
-	if (response?.ok) return (await response.json()) as { target: string };
+	if (response?.ok) {
+		const body = (await response.json().catch(() => null)) as {
+			target?: unknown;
+		} | null;
+		return typeof body?.target === "string" ? { target: body.target } : null;
+	}
 	if (response?.status === 403) return refused();
 	if (
 		response?.status === SANDBOX_STOPPED_STATUS ||
@@ -116,55 +123,49 @@ export default {
 		const headers = new Headers(request.headers);
 		headers.set("authorization", `Bearer ${hostSecret}`);
 		headers.set(SUPERSET_USER_ID_HEADER, claims.userId);
-		// A body is a stream the first forward consumes; a WebSocket upgrade is a GET.
 		const replayable = request.method === "GET" || request.method === "HEAD";
-		const forward = async (target: string, timeoutMs?: number) => {
+		const forward = (target: string) => {
 			const upstream = new URL(`${url.pathname}${url.search}`, target);
 			if (upstream.searchParams.has(SANDBOX_GATE_TICKET_PARAM)) {
 				upstream.searchParams.set(SANDBOX_GATE_TICKET_PARAM, hostSecret);
 			}
-			const controller = new AbortController();
-			const timer = timeoutMs
-				? setTimeout(() => controller.abort(), timeoutMs)
-				: undefined;
-			try {
-				return await fetch(upstream, {
-					method: request.method,
-					headers,
-					body: replayable ? undefined : request.body,
-					redirect: "manual",
-					signal: controller.signal,
-				});
-			} catch (error) {
-				if (controller.signal.aborted) return answer(504);
-				throw error;
-			} finally {
-				clearTimeout(timer);
-			}
+			return fetch(upstream, {
+				method: request.method,
+				headers,
+				body: replayable ? undefined : request.body,
+				redirect: "manual",
+			});
 		};
+		const asksApi = claims.port === SANDBOX_PORTS.hostService;
 
 		if (!claims.target) {
-			const current = await askApi(env, ticket);
+			const current = asksApi ? await askApi(env, ticket) : null;
 			if (!current) return answer(502);
 			if (current instanceof Response) return current;
 			return withCors(await forward(current.target));
 		}
-		const response = await forward(
-			claims.target,
-			replayable ? FORWARD_TIMEOUT_MS : undefined,
-		);
-		if (!replayable || ![410, 502, 504].includes(response.status)) {
+		const response = await forward(claims.target);
+		if (
+			!asksApi ||
+			!replayable ||
+			(response.status !== 410 && response.status !== 502)
+		) {
 			return withCors(response);
 		}
 		const current = await askApi(env, ticket);
 		if (current instanceof Response) {
-			return current.status === SANDBOX_STOPPED_STATUS
-				? current
-				: withCors(response);
+			if (current.status !== SANDBOX_STOPPED_STATUS) return withCors(response);
+			await response.body?.cancel();
+			return current;
 		}
 		if (!current || current.target === claims.target) {
 			return withCors(response);
 		}
-		return withCors(await forward(current.target));
+		await response.body?.cancel();
+		const replayed = withCors(await forward(current.target));
+		if (!replayed.webSocket) {
+			replayed.headers.set(SANDBOX_GATE_READDRESSED_HEADER, "1");
+		}
+		return replayed;
 	},
 } satisfies ExportedHandler<SandboxGateEnv>;

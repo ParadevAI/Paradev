@@ -6,11 +6,11 @@ import {
 	sandboxGateApiKey,
 	verifySandboxGateTicket,
 } from "@superset/shared/sandbox/gate";
-import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { env } from "../../env";
-import { assertCloudAccess, assertMember } from "../../lib/cloud-guards";
+import { isMember } from "../../lib/cloud-guards";
 import { canOpenWorkspace } from "./access";
+import { isLiveStatus } from "./live";
 
 export type GateAddress =
 	| { target: string }
@@ -33,39 +33,45 @@ export async function isGateKey(header: string | null): Promise<boolean> {
 export async function gateAddress(
 	ticket: string,
 	{
-		polls = 60,
+		deadlineMs = 55_000,
+		now = Date.now,
 		sleep = () => new Promise((resolve) => setTimeout(resolve, 1_000)),
-	}: { polls?: number; sleep?: () => Promise<unknown> } = {},
+	}: {
+		deadlineMs?: number;
+		now?: () => number;
+		sleep?: () => Promise<unknown>;
+	} = {},
 ): Promise<GateAddress> {
 	const claims = await verifySandboxGateTicket(env.SANDBOX_GATE_SECRET, ticket);
 	if (!claims || claims.port !== SANDBOX_PORTS.hostService) return "refused";
-	const ctx = {
-		principal: { userId: claims.userId },
-		session: null,
-		activeOrganizationId: null,
-		sandboxCaller: null,
-	};
-	for (let poll = 0; ; poll++) {
+	const deadline = now() + deadlineMs;
+	for (let checked = false; ; checked = true) {
 		const row = await db.query.cloudWorkspaces.findFirst({
 			where: eq(cloudWorkspaces.id, claims.workspaceId),
 		});
 		if (!row) return "unknown";
-		if (poll === 0) {
-			try {
-				await assertMember(ctx, row.organizationId);
-				await assertCloudAccess(ctx, row.organizationId);
-			} catch (error) {
-				if (error instanceof TRPCError) return "refused";
-				throw error;
-			}
-			if (!(await canOpenWorkspace(row, claims.userId))) return "refused";
+		if (
+			!checked &&
+			!(
+				(await isMember(memberContext(claims.userId), row.organizationId)) &&
+				(await canOpenWorkspace(row, claims.userId))
+			)
+		) {
+			return "refused";
 		}
-		if (row.status !== "provisioning") {
-			return row.status === "awake" && row.sandboxUrl
-				? { target: row.sandboxUrl }
-				: "asleep";
+		if (row.status === "awake" && row.sandboxUrl) {
+			return { target: row.sandboxUrl };
 		}
-		if (poll >= polls) return "provisioning";
+		if (isLiveStatus(row.status)) return "asleep";
+		if (row.status !== "provisioning") return "unknown";
+		if (now() >= deadline) return "provisioning";
 		await sleep();
 	}
 }
+
+const memberContext = (userId: string) => ({
+	principal: { userId },
+	session: null,
+	activeOrganizationId: null,
+	sandboxCaller: null,
+});

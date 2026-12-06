@@ -12,6 +12,9 @@ import { errors, jwtVerify, SignJWT } from "jose";
 /** The query param a WebSocket upgrade carries its ticket in; browsers cannot set headers on one. */
 export const SANDBOX_GATE_TICKET_PARAM = "token";
 
+/** On a response the gate got by replaying the request at a newer address than the ticket's. */
+export const SANDBOX_GATE_READDRESSED_HEADER = "x-superset-gate-readdressed";
+
 const AUDIENCE = "superset-gate";
 const encoder = new TextEncoder();
 

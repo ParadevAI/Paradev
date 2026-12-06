@@ -1,6 +1,9 @@
 /// <reference types="bun" />
 import { afterEach, describe, expect, test } from "bun:test";
-import { signSandboxGateTicket } from "@superset/shared/sandbox/gate";
+import {
+	SANDBOX_GATE_READDRESSED_HEADER,
+	signSandboxGateTicket,
+} from "@superset/shared/sandbox/gate";
 import gate from "./index";
 
 const SECRET = "a-shared-secret-that-is-at-least-thirty-two-bytes";
@@ -25,10 +28,10 @@ function serve(answers: Record<string, number | { target: string }>) {
 	return asked;
 }
 
-const call = async (method: string, target?: string) => {
+const call = async (method: string, target?: string, port = 4879) => {
 	const token = await signSandboxGateTicket(SECRET, {
 		workspaceId: "ws-1",
-		port: 4879,
+		port,
 		userId: "user-1",
 		exp: Math.floor(Date.now() / 1000) + 60,
 		...(target && { target }),
@@ -63,17 +66,24 @@ describe("gate", () => {
 			[API]: { target: "https://new.test" },
 			"https://new.test": 200,
 		});
-		expect((await call("GET", "https://old.test")).status).toBe(200);
+		const replayed = await call("GET", "https://old.test");
+		expect(replayed.status).toBe(200);
+		expect(replayed.headers.get(SANDBOX_GATE_READDRESSED_HEADER)).toBe("1");
 		expect(asked).toEqual(["https://old.test", API, "https://new.test"]);
 		serve({ "https://old.test": 502, [API]: 410 });
 		expect((await call("GET", "https://old.test")).status).toBe(410);
 	});
 
-	test("the upstream answer stands when the API does not know the workspace or refuses", async () => {
+	test("the upstream answer stands when the API does not know the workspace, refuses, or names no target, and on another port", async () => {
 		serve({ "https://old.test": 410, [API]: 404 });
 		expect((await call("GET", "https://old.test")).status).toBe(410);
 		serve({ "https://old.test": 410, [API]: 403 });
 		expect((await call("GET", "https://old.test")).status).toBe(410);
+		serve({ "https://old.test": 502, [API]: {} as { target: string } });
+		expect((await call("GET", "https://old.test")).status).toBe(502);
+		const asked = serve({ "https://old.test": 410 });
+		expect((await call("GET", "https://old.test", 3000)).status).toBe(410);
+		expect(asked).toEqual(["https://old.test"]);
 	});
 
 	test("a POST is never replayed", async () => {
