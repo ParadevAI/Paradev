@@ -68,6 +68,8 @@ const spy: ScannerSpy = {
 
 let lsofDelayMs = 0;
 let listeningPorts: MockPortInfo[] = [];
+let systemListeningPorts: MockPortInfo[] | null = null;
+let systemScanError: Error | null = null;
 /** When set, the table-read mock blocks until the test resolves this promise. */
 let treeGate: Promise<void> | null = null;
 let envGate: Promise<void> | null = null;
@@ -82,6 +84,10 @@ let processTable: { pid: number; ppid: number }[] = [];
 let terminalIdEnv = new Map<number, string | null>();
 
 mock.module("./scanner", () => ({
+	getSystemListeningPorts: async () => {
+		if (systemScanError) throw systemScanError;
+		return systemListeningPorts;
+	},
 	readProcessTable: async () => {
 		spy.getProcessTrees++;
 		if (treeGate) await treeGate;
@@ -173,6 +179,8 @@ function resetSpy(): void {
 	spy.aborted = 0;
 	lsofDelayMs = 0;
 	listeningPorts = [];
+	systemListeningPorts = null;
+	systemScanError = null;
 	treeGate = null;
 	envGate = null;
 	envError = null;
@@ -726,6 +734,43 @@ describe("PortManager — detached servers (agent background processes)", () => 
 			[7000, "some-other-terminal"],
 		]);
 	}
+
+	it("reads environments only for detached listeners and their ancestors", async () => {
+		detachedServerTable();
+		manager.upsertSession(TERMINAL, "ws1", 1000);
+		systemListeningPorts = [
+			{ port: 3000, pid: 1001, address: "127.0.0.1", processName: "node" },
+			{ port: 3001, pid: 5001, address: "127.0.0.1", processName: "node" },
+		];
+		await manager.forceScan();
+
+		expect(spy.lastEnvReadPids).toEqual([5001, 5000]);
+		expect(spy.getListeningPortsForPids).toBe(0);
+		expect(
+			manager
+				.getAllPorts()
+				.map(({ port }) => port)
+				.sort(),
+		).toEqual([3000, 3001]);
+	});
+
+	it("keeps ports on a failed listener snapshot and clears them on a successful empty scan", async () => {
+		detachedServerTable();
+		manager.upsertSession(TERMINAL, "ws1", 1000);
+		systemListeningPorts = [
+			{ port: 3001, pid: 5001, address: "127.0.0.1", processName: "node" },
+		];
+		await manager.forceScan();
+
+		systemScanError = new Error("listener scan failed");
+		await expect(manager.forceScan()).rejects.toThrow("listener scan failed");
+		expect(manager.getAllPorts().map(({ port }) => port)).toEqual([3001]);
+
+		systemScanError = null;
+		systemListeningPorts = [];
+		await manager.forceScan();
+		expect(manager.getAllPorts()).toEqual([]);
+	});
 
 	it("treats a sibling port as already closed when an earlier kill stopped the shared process", async () => {
 		detachedServerTable();
