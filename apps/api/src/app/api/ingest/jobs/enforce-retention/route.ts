@@ -38,8 +38,7 @@ const BATCH_SIZE = 5_000;
  * a backlog drain outrunning autovacuum.
  *
  * Intake is ~190k rows an hour on a weekday, so this keeps up only while the
- * QStash schedule fires at least four times an hour. That schedule lives in the
- * Upstash console, not in this repo.
+ * schedule (vercel.json) fires at least four times an hour.
  */
 const MAX_ROWS_PER_TABLE = 50_000;
 
@@ -118,15 +117,7 @@ async function deleteAgedRows(
  * whole day partitions are dropped, which returns the space outright instead of
  * leaving dead tuples behind.
  */
-export async function POST(request: Request): Promise<Response> {
-	const body = await request.text();
-	const rejected = await verifyQstashRequest(
-		request,
-		body,
-		"/api/ingest/jobs/enforce-retention",
-	);
-	if (rejected) return rejected;
-
+export async function enforceIngestRetention(): Promise<Response> {
 	// Sliced per target rather than shared, so the first table cannot spend the
 	// whole budget and leave the rest untouched. Moot at one target; not once a
 	// second joins, which is when it would be easy to miss.
@@ -155,4 +146,13 @@ export async function POST(request: Request): Promise<Response> {
 	}
 
 	return Response.json({ retainHours: RETAIN_HOURS, results });
+}
+
+export async function POST(request: Request): Promise<Response> {
+	const rejected = await verifyQstashRequest(
+		request,
+		await request.text(),
+		"/api/ingest/jobs/enforce-retention",
+	);
+	return rejected ?? enforceIngestRetention();
 }

@@ -17,15 +17,7 @@ export const dynamic = "force-dynamic";
  * organization plugin bundle or icon nothing points at belonged to a removed source
  * or a deleted organization.
  */
-export async function POST(request: Request) {
-	const body = await request.text();
-	const rejected = await verifyQstashRequest(
-		request,
-		body,
-		FILE_SWEEP_JOB_PATH,
-	);
-	if (rejected) return rejected;
-
+export async function sweepFiles(): Promise<Response> {
 	const pending = await sweepPendingFiles();
 	const orphans = await sweepOrphanFiles();
 	const pluginBundles = await sweepOrganizationPluginBundles();
@@ -34,4 +26,13 @@ export async function POST(request: Request) {
 		orphans: orphans.swept,
 		pluginBundles: pluginBundles.swept,
 	});
+}
+
+export async function POST(request: Request): Promise<Response> {
+	const rejected = await verifyQstashRequest(
+		request,
+		await request.text(),
+		FILE_SWEEP_JOB_PATH,
+	);
+	return rejected ?? sweepFiles();
 }

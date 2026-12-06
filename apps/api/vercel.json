@@ -34,6 +34,26 @@
 		"environment-daily-builds": {
 			"schedule": "0 9 * * *",
 			"function": "api/jobs/scheduled"
+		},
+		"purge-expired-deletions": {
+			"schedule": "0 3 * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"automations-evaluate": {
+			"schedule": "* * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"files-sweep": {
+			"schedule": "0 4 * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"ingest-enforce-retention": {
+			"schedule": "*/15 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"ingest-maintain-partitions": {
+			"schedule": "0 2 * * *",
+			"function": "api/jobs/scheduled"
 		}
 	}
 }
