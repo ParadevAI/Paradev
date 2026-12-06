@@ -10970,9 +10970,6 @@ msgstr "Pozván(a)"
 msgid "Invited By"
 msgstr "Pozval"
 
-msgid "Invoices and payment method"
-msgstr "Faktury a způsob platby"
-
 msgid "iOS and Android"
 msgstr "iOS a Android"
 
@@ -12176,9 +12173,6 @@ msgstr "Spravovat {title}"
 
 msgid "Manage accounts…"
 msgstr "Správa účtů…"
-
-msgid "Manage billing"
-msgstr "Spravovat fakturaci"
 
 msgid "Manage environment"
 msgstr "Spravovat prostředí"

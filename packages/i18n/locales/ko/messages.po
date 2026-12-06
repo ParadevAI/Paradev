@@ -10970,9 +10970,6 @@ msgstr "초대됨"
 msgid "Invited By"
 msgstr "초대한 사람"
 
-msgid "Invoices and payment method"
-msgstr "청구서 및 결제 수단"
-
 msgid "iOS and Android"
 msgstr "iOS 및 Android"
 
@@ -12176,9 +12173,6 @@ msgstr "{title} 관리"
 
 msgid "Manage accounts…"
 msgstr "계정 관리…"
-
-msgid "Manage billing"
-msgstr "결제 관리"
 
 msgid "Manage environment"
 msgstr "환경 관리"

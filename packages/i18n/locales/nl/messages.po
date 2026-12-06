@@ -10970,9 +10970,6 @@ msgstr "Uitgenodigd"
 msgid "Invited By"
 msgstr "Uitgenodigd door"
 
-msgid "Invoices and payment method"
-msgstr "Facturen en betaalmethode"
-
 msgid "iOS and Android"
 msgstr "iOS en Android"
 
@@ -12176,9 +12173,6 @@ msgstr "{title} beheren"
 
 msgid "Manage accounts…"
 msgstr "Accounts beheren…"
-
-msgid "Manage billing"
-msgstr "Facturering beheren"
 
 msgid "Manage environment"
 msgstr "Omgeving beheren"

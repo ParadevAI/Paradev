@@ -10964,9 +10964,6 @@ msgstr "Запрошено"
 msgid "Invited By"
 msgstr "Хто запросив"
 
-msgid "Invoices and payment method"
-msgstr "Рахунки й спосіб оплати"
-
 msgid "iOS and Android"
 msgstr "iOS та Android"
 
@@ -12170,9 +12167,6 @@ msgstr "Керування: {title}"
 
 msgid "Manage accounts…"
 msgstr "Керувати обліковими записами…"
-
-msgid "Manage billing"
-msgstr "Керувати оплатою"
 
 msgid "Manage environment"
 msgstr "Керувати середовищем"
