@@ -79,10 +79,26 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+async function rightClickPane(canvasElement: HTMLElement) {
+	const pane = await within(canvasElement).findByText(PANE_TEXT);
+	const rect = pane.getBoundingClientRect();
+	const point = {
+		clientX: Math.round(rect.left + (rect.width * 2) / 3),
+		clientY: Math.round(rect.top + rect.height / 4),
+	};
+	fireEvent.contextMenu(pane, point);
+	return point;
+}
+
 async function openMenu(canvasElement: HTMLElement): Promise<HTMLElement> {
-	fireEvent.contextMenu(await within(canvasElement).findByText(PANE_TEXT));
+	const point = await rightClickPane(canvasElement);
 	const menu = await within(document.body).findByRole("menu");
-	await waitFor(() => expect(menu).toBeVisible());
+	await waitFor(() => {
+		expect(menu).toBeVisible();
+		const rect = menu.getBoundingClientRect();
+		expect(Math.abs(rect.left - point.clientX)).toBeLessThan(16);
+		expect(Math.abs(rect.top - point.clientY)).toBeLessThan(16);
+	});
 	return menu;
 }
 
@@ -112,7 +128,7 @@ export const Submenu: Story = {
 export const WithoutActions: Story = {
 	args: { actions: [] },
 	play: async ({ canvasElement }) => {
-		fireEvent.contextMenu(await within(canvasElement).findByText(PANE_TEXT));
+		await rightClickPane(canvasElement);
 		await expect(
 			within(document.body).queryByRole("menu"),
 		).not.toBeInTheDocument();

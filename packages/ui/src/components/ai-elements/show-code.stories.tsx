@@ -97,5 +97,10 @@ export const ExpandedLongCode: Story = {
 };
 
 export const LowTruncationThreshold: Story = {
-	args: { maxLines: 5 },
+	args: { code: BACKOFF.split("\n").slice(5).join("\n"), maxLines: 5 },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button", { name: "Show more" }),
+		).toBeVisible();
+	},
 };
