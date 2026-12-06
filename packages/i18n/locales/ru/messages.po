@@ -15069,6 +15069,9 @@ msgstr "Наши инвесторы"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Наша оценка на август 2026 года по нашей команде и командам, за которыми мы внимательно следим. F3 в основном открыт. F4 в основном закрыт. Этот разрыв и есть работа."
 
+msgid "Out of credits"
+msgstr "Кредиты закончились"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Нехватка памяти"
@@ -22777,9 +22780,6 @@ msgstr "Использование"
 
 msgid "Usage is out of date"
 msgstr "Данные об использовании устарели"
-
-msgid "Usage limit"
-msgstr "Лимит использования"
 
 msgid "Usage limit reached"
 msgstr "Достигнут лимит использования"

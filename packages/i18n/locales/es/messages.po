@@ -15069,6 +15069,9 @@ msgstr "Nuestros inversores"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Nuestra lectura a agosto de 2026, basada en nuestro propio equipo y en los equipos que seguimos de cerca. F3 está casi todo abierto. F4 está casi todo cerrado. Ese hueco es el trabajo."
 
+msgid "Out of credits"
+msgstr "Sin créditos"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Sin memoria"
@@ -22777,9 +22780,6 @@ msgstr "Uso"
 
 msgid "Usage is out of date"
 msgstr "Los datos de uso están desactualizados"
-
-msgid "Usage limit"
-msgstr "Límite de uso"
 
 msgid "Usage limit reached"
 msgstr "Límite de uso alcanzado"

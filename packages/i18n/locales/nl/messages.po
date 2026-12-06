@@ -15069,6 +15069,9 @@ msgstr "Onze investeerders"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Onze inschatting per augustus 2026, op basis van ons eigen team en de teams die we van dichtbij volgen. F3 staat grotendeels open. F4 staat grotendeels dicht. Dat gat is het werk."
 
+msgid "Out of credits"
+msgstr "Tegoed op"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Geheugen vol"
@@ -22777,9 +22780,6 @@ msgstr "Gebruik"
 
 msgid "Usage is out of date"
 msgstr "De gebruiksgegevens zijn verouderd"
-
-msgid "Usage limit"
-msgstr "Gebruikslimiet"
 
 msgid "Usage limit reached"
 msgstr "Gebruikslimiet bereikt"

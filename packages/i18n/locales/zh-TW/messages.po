@@ -15069,6 +15069,9 @@ msgstr "我們的投資人"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "這是我們截至2026年8月的判斷，依據是我們自己的團隊和我們密切關注的團隊。F3大多已開啟，F4大多還沒開啟。這道差距就是要做的事。"
 
+msgid "Out of credits"
+msgstr "額度已用完"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "記憶體不足"
@@ -22777,9 +22780,6 @@ msgstr "用量"
 
 msgid "Usage is out of date"
 msgstr "用量資料已過期"
-
-msgid "Usage limit"
-msgstr "使用上限"
 
 msgid "Usage limit reached"
 msgstr "已達到使用上限"

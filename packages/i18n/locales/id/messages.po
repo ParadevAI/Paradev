@@ -15069,6 +15069,9 @@ msgstr "Investor kami"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Pembacaan kami per Agustus 2026, berdasarkan tim kami sendiri dan tim yang kami amati dari dekat. F3 sebagian besar terbuka. F4 sebagian besar tertutup. Jarak itulah pekerjaannya."
 
+msgid "Out of credits"
+msgstr "Kredit habis"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Kehabisan memori"
@@ -22777,9 +22780,6 @@ msgstr "Penggunaan"
 
 msgid "Usage is out of date"
 msgstr "Data penggunaan sudah tidak mutakhir"
-
-msgid "Usage limit"
-msgstr "Batas penggunaan"
 
 msgid "Usage limit reached"
 msgstr "Batas penggunaan tercapai"

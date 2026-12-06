@@ -15069,6 +15069,9 @@ msgstr "투자자"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "2026년 8월 기준, 우리 팀과 가까이 지켜보는 팀들을 바탕으로 한 판단입니다. F3은 대부분 열렸고, F4는 대부분 닫혀 있습니다. 그 간극이 곧 해야 할 일입니다."
 
+msgid "Out of credits"
+msgstr "크레딧 소진"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "메모리 부족"
@@ -22777,9 +22780,6 @@ msgstr "사용량"
 
 msgid "Usage is out of date"
 msgstr "사용량 정보가 오래되었습니다"
-
-msgid "Usage limit"
-msgstr "사용량 한도"
 
 msgid "Usage limit reached"
 msgstr "사용량 한도에 도달했습니다"
