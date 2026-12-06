@@ -451,7 +451,7 @@ export class ClaudeTranslator {
 	private currentMessageId = "";
 	private readonly streamingBlocks = new Map<number, string>();
 
-	private ensureTurn(): AdapterEvent[] {
+	ensureTurn(): AdapterEvent[] {
 		if (this.turnId) return [];
 		this.turnId = this.mintId();
 		this.turnStartedAtMs = this.now();
