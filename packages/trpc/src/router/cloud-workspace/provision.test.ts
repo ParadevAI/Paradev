@@ -237,7 +237,7 @@ describe("a provision whose host answered", () => {
 	const authorized: { traceId: string; transactionTraceId?: string }[] = [];
 	const created: string[] = [];
 	const released: string[] = [];
-	let awakeBeforeSettled: boolean | undefined;
+	const steps: string[] = [];
 	const sets: Record<string, unknown>[] = [];
 	const at = 1_789_000_000_000;
 	stub(sandbox, {
@@ -257,7 +257,7 @@ describe("a provision whose host answered", () => {
 			};
 		},
 		settleSandbox: async () => {
-			awakeBeforeSettled = sets.some((set) => set.status === "awake");
+			steps.push("settle");
 			return {
 				stamps: [
 					{ phase: "boot.start", at },
@@ -277,7 +277,9 @@ describe("a provision whose host answered", () => {
 			});
 			return { bootId: "boot_1" };
 		},
-		attachBootSession: async () => {},
+		attachBootSession: async () => {
+			steps.push("attach");
+		},
 		releaseBoot: async (bootId: string, cause: string) => {
 			released.push(`${bootId} ${cause}`);
 		},
@@ -287,6 +289,7 @@ describe("a provision whose host answered", () => {
 		update: () => ({
 			set: (values: Record<string, unknown>) => {
 				sets.push(values);
+				if (values.status === "awake") steps.push("awake");
 				return {
 					where: () =>
 						Object.assign(Promise.resolve([]), {
@@ -301,8 +304,7 @@ describe("a provision whose host answered", () => {
 		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
 			"provisioned",
 		);
-		expect(awakeBeforeSettled).toBe(false);
-		expect(sets.some((set) => set.status === "awake")).toBe(true);
+		expect(steps).toEqual(["attach", "settle", "awake"]);
 		expect(authorized[0]?.transactionTraceId).toMatch(/^[0-9a-f]{32}$/);
 		expect(authorized[0]?.traceId).toBe(authorized[0]?.transactionTraceId);
 		expect(sets.filter((set) => "phases" in set)).toEqual([
@@ -369,6 +371,7 @@ describe("a provision whose row was deleted while the box was made", () => {
 	});
 	stub(meter, {
 		authorizeBoot: async () => ({ bootId: "boot_1" }),
+		attachBootSession: async () => {},
 		releaseBoot: async () => {},
 	});
 	stub(db, rowUpdate(false));
