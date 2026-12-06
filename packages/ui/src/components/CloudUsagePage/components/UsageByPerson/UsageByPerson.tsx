@@ -49,16 +49,16 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 				<Table>
 					<TableHeader>
 						<TableRow className="hover:bg-transparent">
-							<TableHead className="@2xl:w-1/4">
+							<TableHead className="w-1/4">
 								<Trans>Person</Trans>
 							</TableHead>
-							<TableHead className="hidden w-16 @md:table-cell @2xl:w-1/4">
+							<TableHead className="w-1/4">
 								<Trans>Trend</Trans>
 							</TableHead>
-							<TableHead className="w-14 text-right @md:w-24 @2xl:w-1/4">
+							<TableHead className="w-1/4 text-right">
 								<Trans context="part of the total usage">Share</Trans>
 							</TableHead>
-							<TableHead className="w-20 text-right @xl:w-28 @2xl:w-1/4">
+							<TableHead className="w-1/4 text-right">
 								<Trans>Usage</Trans>
 							</TableHead>
 						</TableRow>
@@ -73,7 +73,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 							);
 							return (
 								<TableRow key={item.key ?? ""} className="relative">
-									<TableCell className="whitespace-normal">
+									<TableCell>
 										{person ? (
 											<Link
 												to={{ view: "workspaces", period, user: person.id }}
@@ -91,11 +91,11 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 											</span>
 										)}
 									</TableCell>
-									<TableCell className="hidden @md:table-cell">
+									<TableCell>
 										{usdOn.size > 0 && (
 											<ChartContainer
 												config={config}
-												className="aspect-auto h-6 w-full"
+												className="aspect-auto h-6 w-full min-w-24"
 											>
 												<AreaChart
 													data={days.map((day) => ({
@@ -123,7 +123,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 											<Progress
 												value={share * 100}
 												aria-hidden
-												className="hidden h-1.5 bg-muted @md:block [&>[data-slot=progress-indicator]]:bg-chart-1"
+												className="h-1.5 min-w-16 bg-muted [&>[data-slot=progress-indicator]]:bg-chart-1"
 											/>
 											<span className="shrink-0 text-right text-muted-foreground tabular-nums">
 												{formatNumber(share, {

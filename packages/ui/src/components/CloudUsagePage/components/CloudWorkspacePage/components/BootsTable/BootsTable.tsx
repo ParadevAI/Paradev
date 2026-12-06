@@ -3,7 +3,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { MACHINE_SIZE_NAMES } from "@superset/shared/machine-size-names";
-import { cn } from "../../../../../../lib/utils";
 import { Button } from "../../../../../ui/button";
 import {
 	Table,
@@ -24,8 +23,6 @@ import { bootEnd } from "./utils/bootEnd";
 interface BootsTableProps {
 	pages: CloudPages<PricedBoots>;
 }
-
-const MEDIUM = "hidden @xl:table-cell";
 
 export function BootsTable({ pages }: BootsTableProps) {
 	const { i18n } = useLingui();
@@ -57,19 +54,19 @@ export function BootsTable({ pages }: BootsTableProps) {
 			<Table>
 				<TableHeader>
 					<TableRow className="hover:bg-transparent">
-						<TableHead className="@2xl:w-1/5">
+						<TableHead className="w-1/5">
 							<Trans>Started</Trans>
 						</TableHead>
-						<TableHead className={cn(MEDIUM, "w-28 text-right @2xl:w-1/5")}>
+						<TableHead className="w-1/5 text-right">
 							<Trans>Run time</Trans>
 						</TableHead>
-						<TableHead className={cn(MEDIUM, "@2xl:w-1/5")}>
+						<TableHead className="w-1/5">
 							<Trans>Size</Trans>
 						</TableHead>
-						<TableHead className="@2xl:w-1/5">
+						<TableHead className="w-1/5">
 							<Trans>Ended</Trans>
 						</TableHead>
-						<TableHead className="w-20 text-right @xl:w-28 @2xl:w-1/5">
+						<TableHead className="w-1/5 text-right">
 							<Trans>Usage</Trans>
 						</TableHead>
 					</TableRow>
@@ -91,24 +88,21 @@ export function BootsTable({ pages }: BootsTableProps) {
 						const length = end === "running" ? "—" : duration(boot.minutes);
 						return (
 							<TableRow key={boot.id}>
-								<TableCell className="whitespace-normal tabular-nums">
+								<TableCell className="tabular-nums">
 									{formatDateTime(boot.startedAt, {
 										month: "short",
 										day: "numeric",
 										hour: "2-digit",
 										minute: "2-digit",
 									})}
-									<div className="text-xs text-muted-foreground @xl:hidden">
-										{length}
-									</div>
 								</TableCell>
-								<TableCell className={cn(MEDIUM, "text-right tabular-nums")}>
+								<TableCell className="text-right tabular-nums">
 									{length}
 								</TableCell>
-								<TableCell className={MEDIUM}>
+								<TableCell>
 									{boot.size && i18n._(MACHINE_SIZE_NAMES[boot.size])}
 								</TableCell>
-								<TableCell className="whitespace-normal">
+								<TableCell>
 									{pill ? (
 										<ToneBadge tone={pill.tone}>{i18n._(pill.label)}</ToneBadge>
 									) : (
