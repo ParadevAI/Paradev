@@ -38,6 +38,13 @@ export const OpenThreads: Story = { args: { openCount: 4 } };
 export const Compact: Story = { args: { compact: true, openCount: 12 } };
 
 export const Hovered: Story = {
+	decorators: [
+		(Story) => (
+			<div className="px-24">
+				<Story />
+			</div>
+		),
+	],
 	play: async ({ canvasElement }) => {
 		await userEvent.hover(within(canvasElement).getByRole("button"));
 		await expect(

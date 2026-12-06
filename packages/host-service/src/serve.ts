@@ -12,7 +12,7 @@ import {
 } from "./providers/auth";
 import { LocalGitCredentialProvider } from "./providers/git";
 import { PskHostAuthProvider } from "./providers/host-auth";
-import { provisionAgentIntegrations } from "./runtime/agent-provisioning";
+import { startAgentIntegrationsProvisioning } from "./runtime/agent-provisioning";
 import {
 	processStartedAt,
 	recordBootStamp,
@@ -86,7 +86,7 @@ async function main(): Promise<void> {
 	// Standalone entry only: the desktop provisions these itself for hosts it
 	// spawns (with its per-agent disable settings); this covers CLI/systemd
 	// launches, which previously had no notify hooks or shell wrappers (#6254).
-	await provisionAgentIntegrations();
+	startAgentIntegrationsProvisioning();
 
 	const configTokenSource = env.SUPERSET_AUTH_CONFIG_PATH
 		? new ConfigFileSessionTokenSource({

@@ -117,17 +117,18 @@ export const AnchoredToAnotherElement: Story = {
 	args: { defaultOpen: true },
 	render: (args) => (
 		<Popover {...args}>
+			{/* The anchor must mount after the trigger. Radix remounts the trigger when an anchor registers, and a trigger that mounted last stays the anchor as a detached node. */}
 			<div className="flex items-center gap-6">
-				<PopoverAnchor asChild>
-					<div className="rounded-md border px-3 py-2 text-sm">
-						Pull request #10556
-					</div>
-				</PopoverAnchor>
 				<PopoverTrigger asChild>
 					<Button variant="ghost" size="sm">
 						Show checks
 					</Button>
 				</PopoverTrigger>
+				<PopoverAnchor asChild>
+					<div className="rounded-md border px-3 py-2 text-sm">
+						Pull request #10556
+					</div>
+				</PopoverAnchor>
 			</div>
 			<PopoverContent align="start">
 				<ul className="grid gap-1 text-sm">
@@ -138,5 +139,15 @@ export const AnchoredToAnotherElement: Story = {
 			</PopoverContent>
 		</Popover>
 	),
-	play: dialogIsOpen,
+	play: async ({ canvasElement }) => {
+		const anchor = within(canvasElement).getByText("Pull request #10556");
+		await waitFor(() => {
+			const content = within(document.body).getByRole("dialog");
+			expect(content).toBeVisible();
+			const anchorRect = anchor.getBoundingClientRect();
+			const contentRect = content.getBoundingClientRect();
+			expect(Math.abs(contentRect.left - anchorRect.left)).toBeLessThan(2);
+			expect(Math.abs(contentRect.top - anchorRect.bottom)).toBeLessThan(16);
+		});
+	},
 };

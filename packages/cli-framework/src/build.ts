@@ -1,13 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { type LoadedConfig, loadConfig } from "./config";
+import { type LoadedConfig, loadConfig, loadPlugins } from "./config";
 import { createCommandsPlugin } from "./plugin";
 
-export function buildOptions({
-	config,
-	configPath,
-	root,
-}: LoadedConfig): Pick<Bun.BuildConfig, "entrypoints" | "plugins" | "define"> {
+export async function buildOptions(
+	loaded: LoadedConfig,
+): Promise<Pick<Bun.BuildConfig, "entrypoints" | "plugins" | "define">> {
+	const { config, configPath, root } = loaded;
 	const commandsDir = resolve(root, config.commandsDir);
 	const cacheDir = resolve(root, "node_modules/.cache/cli-framework");
 	mkdirSync(cacheDir, { recursive: true });
@@ -32,7 +31,10 @@ await run({
 
 	return {
 		entrypoints: [entryPath],
-		plugins: [createCommandsPlugin({ commandsDir }), ...(config.plugins ?? [])],
+		plugins: [
+			createCommandsPlugin({ commandsDir }),
+			...(await loadPlugins(loaded)),
+		],
 		define: config.define,
 	};
 }
@@ -52,8 +54,11 @@ export async function runBuild(argv: string[]): Promise<void> {
 	}
 
 	const result = await Bun.build({
-		...buildOptions(loaded),
+		...(await buildOptions(loaded)),
 		compile: target ? { target, outfile } : { outfile },
+		// Precompiled bytecode: parsing the ~15 MB bundle was most of each start.
+		bytecode: true,
+		format: "esm",
 	});
 
 	if (!result.success) {

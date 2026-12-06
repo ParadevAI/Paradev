@@ -3367,9 +3367,6 @@ msgstr "概覽"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "至少有一支叫得出名字的團隊（包括我們自己）連續一個季度通過全部F4關卡，並公佈資料。"
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "每月最多加值 {AUTO_TOPUP_MONTHLY_LIMIT} 次，即每月最多 {monthlyMax}。"
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "最多 {MAX_PREVIEW_PORTS} 個埠可以有預覽。"
 

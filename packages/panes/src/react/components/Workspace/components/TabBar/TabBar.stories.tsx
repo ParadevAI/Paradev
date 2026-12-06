@@ -35,8 +35,11 @@ const meta = {
 	title: "Panes/TabBar",
 	component: StoryTabBar,
 	decorators: [
-		(Story) => (
-			<div className="w-full overflow-hidden rounded-md border border-border">
+		(Story, { parameters }) => (
+			<div
+				className="overflow-hidden rounded-md border border-border"
+				style={{ width: parameters.tabBarWidth ?? "100%" }}
+			>
 				<Story />
 			</div>
 		),
@@ -84,13 +87,7 @@ export const NoTabs: Story = {
 
 export const Overflowing: Story = {
 	args: { tabs: manyTabs, activeTabId: "tab-README.md" },
-	decorators: [
-		(Story) => (
-			<div className="w-[720px]">
-				<Story />
-			</div>
-		),
-	],
+	parameters: { tabBarWidth: 560 },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const activeTab = await canvas.findByText("README.md");

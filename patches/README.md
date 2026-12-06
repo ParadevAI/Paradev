@@ -833,3 +833,25 @@ bun test apps/desktop/src/sonner-dismissable-loading-patch.test.ts
 
 **Removing:** delete the patch, the `patchedDependencies` entry and the guard
 test once sonner lets loading toasts be dismissed.
+
+## @vitest/browser (`@vitest%2Fbrowser@<version>.patch`)
+
+**Why:** the story tests (`bun run test:stories`) open one WebSocket per story file. On a small CI
+runner the first attempt sometimes drops before it opens. Vitest reconnects, but the code that
+waits for the connection still holds the promise of the first attempt, so the file never starts
+and the run fails after 60 s with `Cannot connect to the server in 60 seconds`. Every test
+passes; a different file is hit each time. It failed 2 of 8 Stories runs with 220 story files and
+did not reproduce on a laptop. Upstream:
+[vitest-dev/vitest#10166](https://github.com/vitest-dev/vitest/issues/10166), open, no released
+fix.
+
+**What it changes** (`dist/client.js`, `registerWS`): one pending promise is kept across
+reconnect attempts, so a waiter resolves when any attempt opens.
+
+**Guard test:** `apps/storybook/vitestBrowserReconnectPatch.test.ts`. It drops the first socket
+of the installed client and checks that an earlier waiter resolves on the reconnect.
+
+**Regenerating after a version bump:** check whether the upstream issue is fixed in the new
+version. If it is, delete the patch, this section and the test. If not, `bun patch
+@vitest/browser`, make the same edit, `bun patch --commit 'node_modules/@vitest/browser'`, then
+`bun test apps/storybook/vitestBrowserReconnectPatch.test.ts`.

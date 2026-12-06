@@ -25,6 +25,8 @@ export async function initSentry(): Promise<void> {
 			dsn: env.SENTRY_DSN_DESKTOP,
 			environment: env.NODE_ENV,
 			ignoreErrors: SENTRY_IGNORE_ERRORS,
+			// Explicit: from SDK 10.71 logs are on unless this says otherwise.
+			enableLogs: false,
 			// tRPC failures are reported by the main-process middleware with full
 			// server context; renderer copies (unhandled query/mutation promises)
 			// duplicate them with worse stacks.

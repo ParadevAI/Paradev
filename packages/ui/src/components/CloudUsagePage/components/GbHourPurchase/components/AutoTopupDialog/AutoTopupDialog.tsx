@@ -3,7 +3,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import {
-	AUTO_TOPUP_MONTHLY_LIMIT,
 	type GbHourPack,
 	gbHourPurchase,
 	PLAN_PRICE_CURRENCY,
@@ -65,9 +64,6 @@ export function AutoTopupDialog({
 
 	const price = (value: number) =>
 		formatCurrency(value, PLAN_PRICE_CURRENCY, PRICE_FORMAT);
-	const monthlyMax = price(
-		gbHourPurchase(pack, gbHours).price * AUTO_TOPUP_MONTHLY_LIMIT,
-	);
 	const amounts = PRESET_GB_HOURS.includes(gbHours)
 		? PRESET_GB_HOURS
 		: [...PRESET_GB_HOURS, gbHours].sort((a, b) => a - b);
@@ -142,12 +138,6 @@ export function AutoTopupDialog({
 								})}
 							</SelectContent>
 						</Select>
-						<p className="text-xs text-muted-foreground">
-							<Trans>
-								At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to{" "}
-								{monthlyMax} a month.
-							</Trans>
-						</p>
 					</div>
 				</div>
 				<DialogFooter>
