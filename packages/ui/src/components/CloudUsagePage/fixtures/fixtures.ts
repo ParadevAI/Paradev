@@ -919,6 +919,7 @@ export function workspaceArgs(which: WorkspaceRef["status"] | "long") {
 	return {
 		periods: query(workspacesPeriods),
 		period: workspacesPeriods.items[0],
+		workspaceId: row.key ?? "",
 		workspace: one,
 		allTime: one,
 		boots: pagesQuery([
@@ -971,6 +972,7 @@ export const rangeArgs = {
 	},
 	workspace: {
 		period: RANGE,
+		workspaceId: rangeRow.key ?? "",
 		workspace: rangeOne,
 		allTime: rangeOne,
 		boots: pagesQuery([

@@ -10,6 +10,7 @@ import type {
 	CloudRange,
 	CloudUsage,
 	CloudUsageLink,
+	CloudUsageTarget,
 	WorkspacesFilters,
 	WorkspacesTarget,
 } from "../../types";
@@ -27,7 +28,7 @@ const DEFAULT_ROWS = ROWS_PER_PAGE[0];
 
 interface CloudWorkspacesPageProps {
 	Link: CloudUsageLink;
-	navigate: (to: WorkspacesTarget) => void;
+	navigate: (to: CloudUsageTarget) => void;
 	isAdmin: boolean;
 	periods: CloudQuery<CloudPeriods>;
 	period: CloudPeriod | CloudRange | undefined;

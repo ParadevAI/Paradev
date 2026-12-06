@@ -29,7 +29,7 @@ const meta = {
 	decorators: [withSettingsShell],
 	args: {
 		Link: StoryLink,
-		onPeriodChange: () => undefined,
+		navigate: () => undefined,
 		today: STORY_TODAY,
 		...workspaceArgs("asleep"),
 	},

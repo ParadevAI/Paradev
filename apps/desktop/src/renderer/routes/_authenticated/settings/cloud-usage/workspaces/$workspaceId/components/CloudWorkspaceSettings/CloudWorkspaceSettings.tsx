@@ -10,6 +10,7 @@ import { useFeatureFlagEnabled } from "posthog-js/react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { CloudUsageLink } from "../../../../components/CloudUsageLink";
 import { useCloudUsagePeriod } from "../../../../hooks/useCloudUsagePeriod";
+import { cloudUsageRoute } from "../../../../utils/cloudUsageRoute";
 
 interface CloudWorkspaceSettingsProps {
 	workspaceId: string;
@@ -53,13 +54,8 @@ export function CloudWorkspaceSettings({
 			Link={CloudUsageLink}
 			periods={periods}
 			period={period}
-			onPeriodChange={(id) =>
-				navigate({
-					to: "/settings/cloud-usage/workspaces/$workspaceId",
-					params: { workspaceId },
-					search: { period: id },
-				})
-			}
+			workspaceId={workspaceId}
+			navigate={(to) => navigate(cloudUsageRoute(to))}
 			workspace={workspace}
 			allTime={allTime}
 			boots={boots}
