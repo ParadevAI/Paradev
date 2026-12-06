@@ -433,7 +433,20 @@ describe("only production deletes, except a box the caller made", () => {
 	});
 });
 
+const identity = {
+	SUPERSET_SANDBOX_CONTRACT: "1",
+	SUPERSET_API_URL: "https://api.test",
+	SUPERSET_SANDBOX_WORKSPACE_ID: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+	SUPERSET_SANDBOX_ORGANIZATION_ID: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+	SUPERSET_SANDBOX_REPOSITORIES: "[]",
+	SUPERSET_SANDBOX_IMAGE_TAG: "image",
+	SUPERSET_SANDBOX_PROVIDER: "vercel",
+	HOST_SERVICE_SAZABI_SENTRY_DSN: "https://sazabi@intake.sazabi.invalid/0",
+	SUPERSET_BUNDLE_SHA: "a".repeat(64),
+};
+
 describe("provisionSandbox", () => {
+	let booted: string[] | null = null;
 	let created:
 		| {
 				snapshotExpiration?: number;
@@ -442,13 +455,36 @@ describe("provisionSandbox", () => {
 		  }
 		| undefined;
 	const drives: unknown[] = [];
+	let forks = 0;
 	stub(Sandbox, {
-		get: async () => {
-			throw new APIError(new Response(null, { status: 404 }));
+		get: async ({ name }: { name: string }) => {
+			if (name !== "ws-forked") {
+				throw new APIError(new Response(null, { status: 404 }));
+			}
+			return {
+				writeFiles: async () => {},
+				runCommand: async () => {},
+				domain: () => "https://box.test",
+				currentSession: () => ({ sessionId: "sess_1" }),
+			};
+		},
+		fork: async () => {
+			forks += 1;
 		},
 		create: async (params: { snapshotExpiration?: number }) => {
 			created = params;
-			throw new Error("created");
+			const steps = booted;
+			if (!steps) throw new Error("created");
+			return {
+				writeFiles: async (files: { path: string }[]) => {
+					steps.push(`write ${files.map((file) => file.path).join(" ")}`);
+				},
+				runCommand: async () => {
+					steps.push("boot");
+				},
+				domain: () => "https://box.test",
+				currentSession: () => ({ sessionId: "sess_1" }),
+			};
 		},
 	});
 	stub(Drive, {
@@ -494,6 +530,40 @@ describe("provisionSandbox", () => {
 			mode: "read-write",
 		});
 	});
+
+	test("a new box gets its identity and the claim's files in one write, then boots", async () => {
+		booted = [];
+		await provisionSandbox({
+			name: "ws-new",
+			environment: { sourceKind: "image", sourceRef: "img", region: "sfo1" },
+			claim: {
+				identity,
+				hostSecret: "secret",
+				networkPolicy: "allow-all",
+				vcpus: 2,
+				files: [{ path: "/etc/superset/environment.toml", content: "" }],
+			} as unknown as SandboxClaim,
+		});
+		expect(booted).toEqual([
+			"write /etc/superset/sandbox.conf /etc/superset/environment.toml",
+			"boot",
+		]);
+		booted = null;
+	});
+
+	test("a re-delivered provision of a fork environment finds its box before it forks", async () => {
+		await provisionSandbox({
+			name: "ws-forked",
+			environment: { sourceKind: "fork", sourceRef: "golden", region: "sfo1" },
+			claim: {
+				identity,
+				hostSecret: "secret",
+				networkPolicy: "allow-all",
+				vcpus: 2,
+			} as unknown as SandboxClaim,
+		});
+		expect(forks).toBe(0);
+	});
 });
 
 describe("waitForDriveDetached", () => {
@@ -527,22 +597,21 @@ describe("waitForDriveDetached", () => {
 describe("forkWorkspaceDrive", () => {
 	const forked: string[] = [];
 	stub(Drive, {
-		get: async ({ name }: { name: string }) => {
-			if (name === "drive-ws") {
-				throw new APIError(new Response(null, { status: 404 }));
-			}
-			return {
-				fork: async ({ name: into }: { name: string }) => {
-					forked.push(`${name}->${into}`);
-				},
-			};
-		},
+		get: async ({ name }: { name: string }) => ({
+			fork: async ({ name: into }: { name: string }) => {
+				if (forked.includes(`${name}->${into}`)) {
+					throw new APIError(new Response(null, { status: 409 }));
+				}
+				forked.push(`${name}->${into}`);
+			},
+		}),
 		getOrCreate: async ({ name, region }: { name: string; region: string }) => {
 			forked.push(`empty->${name} in ${region}`);
 		},
 	});
 
-	test("a missing drive is a fork of the template, or empty in the environment's region when there is none", async () => {
+	test("a drive is a fork of the template, or empty in the environment's region when there is none; a re-delivered fork keeps the drive it made", async () => {
+		await forkWorkspaceDrive("tpl-1", "drive-ws", "sfo1");
 		await forkWorkspaceDrive("tpl-1", "drive-ws", "sfo1");
 		await forkWorkspaceDrive(null, "drive-ws", "sfo1");
 		expect(forked).toEqual(["tpl-1->drive-ws", "empty->drive-ws in sfo1"]);
@@ -553,6 +622,7 @@ describe("provisionOnDrive", () => {
 	/** The drive's holder at each read; the last one stays. */
 	let holders: (string | undefined)[] = [];
 	let nameTaken = false;
+	let beingMade = false;
 	let visible = false;
 	const calls: string[] = [];
 	stub(Drive, {
@@ -578,8 +648,9 @@ describe("provisionOnDrive", () => {
 		},
 		create: async () => {
 			calls.push("create ws-new");
+			if (visible) throw new APIError(new Response(null, { status: 400 }));
 			if (nameTaken) {
-				visible = true;
+				beingMade = true;
 				throw new APIError(new Response(null, { status: 409 }));
 			}
 			throw new Error("created");
@@ -590,6 +661,7 @@ describe("provisionOnDrive", () => {
 		now: () => now,
 		sleep: async (ms: number) => {
 			now += ms;
+			visible ||= beingMade;
 		},
 	};
 	const args = {
@@ -600,19 +672,7 @@ describe("provisionOnDrive", () => {
 			region: "sfo1",
 		},
 		claim: {
-			identity: {
-				SUPERSET_SANDBOX_CONTRACT: "1",
-				SUPERSET_API_URL: "https://api.test",
-				SUPERSET_SANDBOX_WORKSPACE_ID: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
-				SUPERSET_SANDBOX_ORGANIZATION_ID:
-					"1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
-				SUPERSET_SANDBOX_REPOSITORIES: "[]",
-				SUPERSET_SANDBOX_IMAGE_TAG: "image",
-				SUPERSET_SANDBOX_PROVIDER: "vercel",
-				HOST_SERVICE_SAZABI_SENTRY_DSN:
-					"https://sazabi@intake.sazabi.invalid/0",
-				SUPERSET_BUNDLE_SHA: "a".repeat(64),
-			},
+			identity,
 			networkPolicy: "allow-all",
 			vcpus: 2,
 			workspaceDrive: "drive-ws",
@@ -637,7 +697,7 @@ describe("provisionOnDrive", () => {
 		visible = true;
 		await expect(provisionOnDrive(args)).rejects.toThrow("found its own box");
 		visible = false;
-		expect(calls).toEqual(["drive held by ws-new"]);
+		expect(calls).toEqual(["drive held by ws-new", "create ws-new"]);
 	});
 
 	test("a drive another box keeps past the wait is never created on, and the error names that box", async () => {
@@ -656,14 +716,16 @@ describe("provisionOnDrive", () => {
 		nameTaken = true;
 		await expect(provisionOnDrive(args)).rejects.toThrow("found its own box");
 		nameTaken = false;
+		beingMade = false;
 		visible = false;
 		expect(calls).toEqual([
 			"drive held by ws-old",
 			"drive held by ws-new",
 			"create ws-new",
 			"drive held by ws-new",
+			"create ws-new",
 		]);
-		expect(now).toBe(200);
+		expect(now).toBe(400);
 	});
 });
 

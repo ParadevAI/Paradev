@@ -49,6 +49,7 @@ stub(sandbox, {
 		boxCalls.push(`stop:${name}`);
 		return { sessionId: null };
 	},
+	agentToolsDrive: async () => "agent-tools",
 	forkWorkspaceDrive: async (from: string, name: string) => {
 		if (forkError) throw forkError;
 		forks.push(`${from}->${name}`);
@@ -96,7 +97,7 @@ describe("a provision under the sandbox-overlay-root flag", () => {
 	const sets: unknown[] = [];
 	stub(db, rowUpdate(true, sets));
 
-	test("with the flag on and a current template, the drive's name is on the row and the template forked before the claim; with the flag off, there is no drive", async () => {
+	test("with the flag on and a current template, the drive's name is on the row and the template forked; with the flag off, there is no drive", async () => {
 		claimError = new Error("stop after the claim");
 		overlayRoot = true;
 		template = "tpl-1";
@@ -130,20 +131,6 @@ describe("a provision under the sandbox-overlay-root flag", () => {
 		expect(forks).toHaveLength(1);
 		environment = { region: "sfo1", sourceKind: "image" };
 		overlayRoot = false;
-	});
-
-	test("a fork that fails fails the row and builds no claim, so no box mounts a drive that is not a fork", async () => {
-		overlayRoot = true;
-		template = "tpl-1";
-		forkError = new Error("no template to fork drive-ws-box from");
-		const claims = claimedRows.length;
-		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
-			"failed",
-		);
-		expect(claimedRows).toHaveLength(claims);
-		forkError = null;
-		overlayRoot = false;
-		template = null;
 	});
 });
 
@@ -248,6 +235,8 @@ describe("a provision whose row another write already moved", () => {
 
 describe("a provision whose host answered", () => {
 	const authorized: { traceId: string; transactionTraceId?: string }[] = [];
+	const created: string[] = [];
+	const released: string[] = [];
 	const sets: Record<string, unknown>[] = [];
 	const at = 1_789_000_000_000;
 	stub(sandbox, {
@@ -256,13 +245,16 @@ describe("a provision whose host answered", () => {
 			environment: {},
 			agentCredentialDigest: "digest",
 		}),
-		provisionSandbox: async () => ({
-			providerSandboxId: "ws-box",
-			sandboxUrl: "https://box.test",
-			hostTarget: "https://box.test",
-			expiresAt: null,
-			sessionId: "sess_1",
-		}),
+		provisionSandbox: async () => {
+			created.push("ws-box");
+			return {
+				providerSandboxId: "ws-box",
+				sandboxUrl: "https://box.test",
+				hostTarget: "https://box.test",
+				expiresAt: null,
+				sessionId: "sess_1",
+			};
+		},
 		settleSandbox: async () => ({
 			stamps: [
 				{ phase: "boot.start", at },
@@ -282,6 +274,9 @@ describe("a provision whose host answered", () => {
 			return { bootId: "boot_1" };
 		},
 		attachBootSession: async () => {},
+		releaseBoot: async (bootId: string, cause: string) => {
+			released.push(`${bootId} ${cause}`);
+		},
 	});
 	stub(chatMoves, { queueChatMovesTo: async () => {} });
 	stub(db, {
@@ -312,6 +307,21 @@ describe("a provision whose host answered", () => {
 				],
 			},
 		]);
+	});
+
+	test("a fork that fails fails the row and makes no box, and the boot authorized beside it is released", async () => {
+		overlayRoot = true;
+		template = "tpl-1";
+		forkError = new Error("no template to fork drive-ws-box from");
+		created.length = 0;
+		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
+			"failed",
+		);
+		forkError = null;
+		overlayRoot = false;
+		template = null;
+		expect(created).toEqual([]);
+		expect(released).toEqual(["boot_1 provision_failed"]);
 	});
 });
 

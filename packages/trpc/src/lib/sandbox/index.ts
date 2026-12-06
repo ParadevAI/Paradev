@@ -58,6 +58,7 @@ export {
 } from "./repositories";
 export {
 	type ActiveWorkspaceSandbox,
+	agentToolsDrive,
 	type BoxSession,
 	CloudWorkspaceNotStartedError,
 	deleteDrive,
