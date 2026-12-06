@@ -98,6 +98,7 @@ type AgentInstallUpdate = AgentInstallEvent | { stage: "cancelled" };
 
 const agentInstalls = createSingleInstall<AgentInstallUpdate>({
 	cancelled: { stage: "cancelled" },
+	failed: { stage: "failed", reason: "install" },
 	stall: {
 		event: { stage: "failed", reason: "stalled" },
 		afterMs: INSTALL_STALL_MS,
