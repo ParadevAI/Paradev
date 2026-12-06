@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} incluidos + {over} de excedente"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} incluidos + <0>{over} de excedente</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# línea oculta} other {# líneas ocultas}}"
 
@@ -1529,6 +1523,12 @@ msgstr "{used} usado"
 
 msgid "{used} used by you"
 msgstr "{used} usados por ti"
+
+msgid "{used} used of {held}"
+msgstr "{used} usado de {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} usado de {held} ({over} de excedente)"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} y {others} se unieron y salieron."
@@ -14136,6 +14136,9 @@ msgstr "de {0}"
 
 msgid "of {held}"
 msgstr "de {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "de {held} <0>({over} de excedente)</0>"
 
 msgid "of {total}"
 msgstr "de {total}"

@@ -1088,12 +1088,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} включено + перевитрата {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} включено + <0>перевитрата {over}</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# прихований рядок} few {# приховані рядки} many {# прихованих рядків} other {# прихованого рядка}}"
 
@@ -1523,6 +1517,12 @@ msgstr "Використано {used}"
 
 msgid "{used} used by you"
 msgstr "Ви використали {used}"
+
+msgid "{used} used of {held}"
+msgstr "Використано {used} з {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "Використано {used} з {held} (перевитрата {over})"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} і {others} приєдналися й вийшли."
@@ -14130,6 +14130,9 @@ msgstr "з {0}"
 
 msgid "of {held}"
 msgstr "з {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "з {held} <0>(перевитрата {over})</0>"
 
 msgid "of {total}"
 msgstr "з {total}"

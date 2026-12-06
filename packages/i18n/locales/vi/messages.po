@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} đã gồm + dùng thêm {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} đã gồm + <0>dùng thêm {over}</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# dòng ẩn} other {# dòng ẩn}}"
 
@@ -1529,6 +1523,12 @@ msgstr "Đã dùng {used}"
 
 msgid "{used} used by you"
 msgstr "Bạn đã dùng {used}"
+
+msgid "{used} used of {held}"
+msgstr "Đã dùng {used} trên {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "Đã dùng {used} trên {held} (dùng thêm {over})"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} và {others} đã tham gia rồi rời đi."
@@ -14136,6 +14136,9 @@ msgstr "trên {0}"
 
 msgid "of {held}"
 msgstr "trên {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "trên {held} <0>(dùng thêm {over})</0>"
 
 msgid "of {total}"
 msgstr "trong {total}"

@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} Kontingent + {over} Mehrnutzung"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} Kontingent + <0>{over} Mehrnutzung</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# ausgeblendete Zeile} other {# ausgeblendete Zeilen}}"
 
@@ -1529,6 +1523,12 @@ msgstr "{used} verbraucht"
 
 msgid "{used} used by you"
 msgstr "{used} von dir genutzt"
+
+msgid "{used} used of {held}"
+msgstr "{used} verbraucht von {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} verbraucht von {held} ({over} Mehrnutzung)"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} und {others} sind beigetreten und haben den Kanal wieder verlassen."
@@ -14136,6 +14136,9 @@ msgstr "von {0}"
 
 msgid "of {held}"
 msgstr "von {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "von {held} <0>({over} Mehrnutzung)</0>"
 
 msgid "of {total}"
 msgstr "von {total}"

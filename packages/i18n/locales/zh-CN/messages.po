@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}：{statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} 额度 + 超额 {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} 额度 + <0>超额 {over}</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {#行已隐藏} other {#行已隐藏}}"
 
@@ -1529,6 +1523,12 @@ msgstr "已使用 {used}"
 
 msgid "{used} used by you"
 msgstr "你已使用 {used}"
+
+msgid "{used} used of {held}"
+msgstr "已使用 {used}／{held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "已使用 {used}／{held}（超额 {over}）"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} 和 {others} 加入后又离开了。"
@@ -14136,6 +14136,9 @@ msgstr "共{0}人"
 
 msgid "of {held}"
 msgstr "／{held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "／{held} <0>（超额 {over}）</0>"
 
 msgid "of {total}"
 msgstr "共{total}名"
