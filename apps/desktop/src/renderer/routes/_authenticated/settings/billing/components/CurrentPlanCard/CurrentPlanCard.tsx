@@ -3,12 +3,14 @@ import { i18n } from "@superset/i18n";
 import { isPaymentFailingStatus } from "@superset/shared/billing";
 import { Button } from "@superset/ui/button";
 import { format } from "date-fns";
-import { PLANS, type PlanTier } from "../../../../constants";
+import { PLANS, type PlanTier } from "../../constants";
 
 interface CurrentPlanCardProps {
 	currentPlan: PlanTier;
 	planName?: string | null;
 	onCancel?: () => void;
+	/** Replaces Cancel plan with Change plan, on every plan but Enterprise. */
+	onChangePlan?: () => void;
 	isCanceling?: boolean;
 	onRestore?: () => void;
 	isRestoring?: boolean;
@@ -23,6 +25,7 @@ export function CurrentPlanCard({
 	currentPlan,
 	planName: catalogPlanName,
 	onCancel,
+	onChangePlan,
 	isCanceling,
 	onRestore,
 	isRestoring,
@@ -100,25 +103,36 @@ export function CurrentPlanCard({
 					<div className="text-xs mt-0.5 text-muted-foreground">{seatHint}</div>
 				)}
 			</div>
-			{isPaidPlan && !isEnterprise && (
+			{isCancelingAtPeriodEnd || isSwitching ? (
 				<div className="shrink-0">
-					{isCancelingAtPeriodEnd || isSwitching ? (
-						<Button
-							variant="ghost"
-							size="sm"
-							onClick={onRestore}
-							disabled={isRestoring}
-							className="text-primary"
-						>
-							{isRestoring ? (
-								<Trans>Restoring...</Trans>
-							) : isSwitching ? (
-								<Trans>Keep {planName}</Trans>
-							) : (
-								<Trans>Restore plan</Trans>
-							)}
+					<Button
+						variant="ghost"
+						size="sm"
+						onClick={onRestore}
+						disabled={isRestoring}
+						className="text-primary"
+					>
+						{isRestoring ? (
+							<Trans>Restoring...</Trans>
+						) : isSwitching ? (
+							<Trans>Keep {planName}</Trans>
+						) : (
+							<Trans>Restore plan</Trans>
+						)}
+					</Button>
+				</div>
+			) : onChangePlan ? (
+				!isEnterprise && (
+					<div className="shrink-0">
+						<Button variant="outline" size="sm" onClick={onChangePlan}>
+							<Trans>Change plan</Trans>
 						</Button>
-					) : (
+					</div>
+				)
+			) : (
+				isPaidPlan &&
+				!isEnterprise && (
+					<div className="shrink-0">
 						<Button
 							variant="ghost"
 							size="sm"
@@ -132,8 +146,8 @@ export function CurrentPlanCard({
 								<Trans>Cancel plan</Trans>
 							)}
 						</Button>
-					)}
-				</div>
+					</div>
+				)
 			)}
 		</div>
 	);
