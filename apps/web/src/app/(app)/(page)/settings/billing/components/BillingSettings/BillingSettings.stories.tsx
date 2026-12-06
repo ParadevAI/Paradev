@@ -32,9 +32,6 @@ const answers = (activePlan: ActivePlan, more: Record<string, unknown> = {}) =>
 		},
 	});
 
-const visible = (elements: HTMLElement[]) =>
-	elements.find((element) => element.checkVisibility());
-
 const meta = {
 	title: "Settings/Billing/Billing settings",
 	component: BillingSettings,
@@ -64,7 +61,10 @@ export const FreePlan: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Free plan")).toBeVisible();
-		await expect(await canvas.findByText("Plans")).toBeVisible();
+		await expect(
+			canvas.getByRole("link", { name: "Change plan" }),
+		).toHaveAttribute("href", "/settings/billing/plans");
+		await expect(canvas.queryByText("Plans")).not.toBeInTheDocument();
 		await expect(canvas.getByText("Northwind Labs")).toBeVisible();
 	},
 };
@@ -81,8 +81,11 @@ export const TeamPlanOwner: Story = {
 			await canvas.findByRole("button", { name: "Buy GB-hours" }),
 		).toBeVisible();
 		await expect(
-			canvas.getByRole("button", { name: "Cancel plan" }),
+			canvas.getByRole("link", { name: "Change plan" }),
 		).toBeVisible();
+		await expect(
+			canvas.queryByRole("button", { name: "Cancel plan" }),
+		).not.toBeInTheDocument();
 		await expect(await canvas.findByText("Billing details")).toBeVisible();
 		await expect(
 			await canvas.findByRole("button", { name: "Pay now" }),
@@ -141,15 +144,8 @@ export const Member: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			visible(
-				await canvas.findAllByText(
-					"Only an organization owner can change the plan.",
-				),
-			),
+			await canvas.findByRole("link", { name: "Change plan" }),
 		).toBeVisible();
-		await expect(
-			canvas.queryByRole("button", { name: "Cancel plan" }),
-		).not.toBeInTheDocument();
 		await expect(canvas.queryByText("Billing details")).not.toBeInTheDocument();
 		await expect(
 			canvas.queryByRole("button", { name: "Pay now" }),
@@ -170,28 +166,9 @@ export const Enterprise: Story = {
 		await expect(
 			canvas.getByText("Managed by your organization admin."),
 		).toBeVisible();
-	},
-};
-
-export const PlansLoadFailed: Story = {
-	beforeEach: answerAutumn({}),
-	play: async ({ canvasElement }) => {
 		await expect(
-			visible(
-				await within(canvasElement).findAllByText("Could not load plans."),
-			),
-		).toBeVisible();
-	},
-};
-
-export const MembersLoadFailed: Story = {
-	parameters: answers(FREE_PLAN, {
-		"organization.listMembers": trpcError("Members are unavailable"),
-	}),
-	play: async ({ canvasElement }) => {
-		await expect(
-			await within(canvasElement).findByText("Could not load members."),
-		).toBeVisible();
+			canvas.queryByRole("link", { name: "Change plan" }),
+		).not.toBeInTheDocument();
 	},
 };
 

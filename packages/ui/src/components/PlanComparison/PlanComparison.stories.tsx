@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { PlanFamily } from "@superset/shared/billing";
 import { expect, fn, userEvent, within } from "storybook/test";
+import { Button } from "../ui/button";
 import { PlanComparison } from "./PlanComparison";
 
 function family(
@@ -90,6 +91,24 @@ export const YearlyPrices: Story = { args: { isYearly: true } };
 
 export const OnProMonthly: Story = {
 	args: { currentPlan: "pro", currentColumn: "pro", subscribedYearly: false },
+};
+
+export const CurrentPlanAction: Story = {
+	args: {
+		...OnProMonthly.args,
+		currentPlanAction: (
+			<Button variant="ghost" size="sm" className="w-full">
+				Cancel plan
+			</Button>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: "Cancel plan" }),
+		).toBeVisible();
+		await expect(canvas.queryByText("Current plan")).not.toBeInTheDocument();
+	},
 };
 
 export const ChangeToAnnual: Story = {
