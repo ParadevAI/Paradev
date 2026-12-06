@@ -41,30 +41,30 @@ mount_upper_fs() {
 		mkfs.ext4 -q -F -m 0 "${IMAGE}.new"
 		mv -T "${IMAGE}.new" "$IMAGE"
 	fi
-	local rc=0
-	e2fsck -p "$IMAGE" > /dev/null || rc=$?
-	[ "$rc" -lt 4 ] || refuse "e2fsck of ${IMAGE} exited ${rc}"
+	# The mount replays the journal; only an error the kernel recorded in the
+	# superblock state (byte 1082, bit 2) needs e2fsck.
+	local rc=0 state
+	state="$(od -An -tu2 -j1082 -N2 "$IMAGE")"
+	if (( ${state:-0} & 2 )); then
+		e2fsck -p "$IMAGE" > /dev/null || rc=$?
+		[ "$rc" -lt 4 ] || refuse "e2fsck of ${IMAGE} exited ${rc}"
+	fi
 	mkdir -p "$UPPER_FS"
 	mount -o noatime,nodelalloc "$(losetup --direct-io=on --find --show "$IMAGE")" "$UPPER_FS"
-}
-
-platform_files() {
-	local dest
-	cut -f4 "${SUPERSET_BUNDLE_ROOT}/current/tools.tsv" | while read -r dest; do
-		dest="$(printf '%s' "$dest" | base64 --decode)"
-		case "$dest" in "$SUPERSET_USER_HOME"/* | "$SUPERSET_WORKSPACE_DIR"/*) continue ;; esac
-		printf '%s\n' "$dest" "${dest}.hash"
-	done
 }
 
 # Before the overlay is mounted: platform paths always come from the lower, so
 # drop what in the upper would hide them (a copy, a whiteout, an opaque
 # parent); and /tmp starts empty on every boot.
 prepare_upper() {
-	{ printf '%s\n' /opt/superset /opt/google/chrome /usr/local/share/superset $SUPERSET_OVERLAY_SHARED_DIRS /tmp; platform_files; } | python3 -I -c '
-import os, shutil, sys
-upper = sys.argv[1]
-for path in filter(None, sys.stdin.read().split("\n")):
+	printf '%s\n' /opt/superset /opt/google/chrome /usr/local/share/superset $SUPERSET_OVERLAY_SHARED_DIRS /tmp | python3 -I -c '
+import base64, os, shutil, sys
+upper, tools, home, workspace = sys.argv[1:]
+paths = list(filter(None, sys.stdin.read().split("\n")))
+for row in filter(str.strip, open(tools)):
+    dest = base64.b64decode(row.rstrip("\n").split("\t")[3]).decode()
+    if not dest.startswith((home + "/", workspace + "/")): paths += [dest, dest + ".hash"]
+for path in paths:
     target = upper + path
     if os.path.isdir(target) and not os.path.islink(target): shutil.rmtree(target)
     elif os.path.lexists(target): os.unlink(target)
@@ -75,7 +75,8 @@ for path in filter(None, sys.stdin.read().split("\n")):
         d = os.path.dirname(d)
 os.mkdir(upper + "/tmp", 0o1777)
 os.chmod(upper + "/tmp", 0o1777)
-os.setxattr(upper + "/tmp", "trusted.overlay.opaque", b"y")' "$1"
+os.setxattr(upper + "/tmp", "trusted.overlay.opaque", b"y")' \
+		"$1" "${SUPERSET_BUNDLE_ROOT}/current/tools.tsv" "$SUPERSET_USER_HOME" "$SUPERSET_WORKSPACE_DIR"
 }
 
 inner() {

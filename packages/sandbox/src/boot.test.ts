@@ -128,7 +128,7 @@ stamp drive.bound
 			mkdtempSync(join(tmpdir(), "ovl-slice-upper-")),
 			"upper.img",
 		);
-		writeFileSync(image, "");
+		writeFileSync(image, Buffer.alloc(2048));
 		const result = spawnSync(
 			"bash",
 			[
@@ -153,6 +153,80 @@ mount_upper_fs`,
 mount -o noatime,nodelalloc /dev/loop7 /upper
 `,
 		});
+	});
+
+	test("the upper image gets e2fsck only when the kernel recorded an error in it", () => {
+		const start = overlayRoot.indexOf("mount_upper_fs() {");
+		const image = join(
+			mkdtempSync(join(tmpdir(), "ovl-slice-fsck-")),
+			"upper.img",
+		);
+		const run = (state: number) => {
+			const superblock = Buffer.alloc(2048);
+			superblock.writeUInt16LE(state, 1082);
+			writeFileSync(image, superblock);
+			return spawnSync(
+				"bash",
+				[
+					"-c",
+					`set -euo pipefail
+mountpoint() { return 1; }
+mkdir() { :; }
+e2fsck() { echo "e2fsck $*" >&2; }
+losetup() { echo /dev/loop7; }
+mount() { :; }
+${overlayRoot.slice(start, overlayRoot.indexOf("\n}\n", start) + 3)}
+mount_upper_fs`,
+				],
+				{
+					env: { PATH: process.env.PATH, IMAGE: image, UPPER_FS: "/upper" },
+					encoding: "utf8",
+				},
+			);
+		};
+		expect(run(0)).toMatchObject({ status: 0, stderr: "" });
+		expect(run(1)).toMatchObject({ status: 0, stderr: "" });
+		expect(run(3)).toMatchObject({ status: 0, stderr: `e2fsck -p ${image}\n` });
+	});
+
+	test("an overlay box applies the rootfs only when its disk has not had this bundle's", () => {
+		const start = boot.indexOf("installed=");
+		const block = boot.slice(start, boot.indexOf("\nfi\n", start) + 4);
+		const root = mkdtempSync(join(tmpdir(), "rootfs-stamp-"));
+		const setup = join(root, "setup");
+		writeFileSync(setup, '#!/usr/bin/env bash\necho "setup $*"\n', {
+			mode: 0o755,
+		});
+		writeFileSync(join(root, "current.bundle-hash"), "new\n");
+		const log = join(root, "log");
+		const run = (overlay: string) => {
+			writeFileSync(log, "");
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`stamp() { echo "stamp $1" >> "$SUPERSET_BOOT_LOG"; }\n${block}`,
+				],
+				{
+					env: {
+						PATH: process.env.PATH,
+						BUNDLE: root,
+						SUPERSET_BUNDLE_ROOT: root,
+						SUPERSET_BOOT_LOG: log,
+						SUPERSET_SANDBOX_OVERLAY: overlay,
+					},
+				},
+			);
+			return readFileSync(log, "utf8");
+		};
+		writeFileSync(join(root, "rootfs.bundle-hash"), "old\n");
+		expect(run("1")).toBe(
+			"stamp rootfs.start\nsetup apply-rootfs\nstamp rootfs.end\n",
+		);
+		expect(run("1")).toBe("stamp rootfs.current new\n");
+		expect(run("")).toBe(
+			"stamp rootfs.start\nsetup apply-rootfs\nstamp rootfs.end\n",
+		);
 	});
 
 	test("starts memguard after host-service, detached from the boot lock", () => {
@@ -294,6 +368,7 @@ after_host_passes`,
 
 		const afterHost = [
 			"host-service",
+			"setup seed-home",
 			"setup sync-assets",
 			"setup run-steps after-host",
 			"exit 0",
