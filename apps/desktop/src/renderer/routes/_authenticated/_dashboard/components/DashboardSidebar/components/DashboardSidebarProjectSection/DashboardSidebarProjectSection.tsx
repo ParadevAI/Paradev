@@ -2,10 +2,12 @@ import type {
 	DraggableAttributes,
 	DraggableSyntheticListeners,
 } from "@dnd-kit/core";
+import { useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMemo } from "react";
 import { DeleteProjectDialog } from "renderer/routes/_authenticated/components/DeleteProjectDialog";
 import type { DashboardSidebarProject } from "../../types";
+import { isWorkspaceRouteActive } from "../../utils/isWorkspaceRouteActive";
 import { getProjectChildrenWorkspaces } from "../../utils/projectChildren";
 import { DashboardSidebarCollapsedProjectContent } from "./components/DashboardSidebarCollapsedProjectContent";
 import { DashboardSidebarExpandedProjectContent } from "./components/DashboardSidebarExpandedProjectContent";
@@ -39,6 +41,14 @@ export function DashboardSidebarProjectSection({
 		() => getProjectChildrenWorkspaces(project.children),
 		[project.children],
 	);
+
+	const hidesActiveWorkspace = useRouterState({
+		select: (state) =>
+			project.isCollapsed &&
+			flattenedCollapsedWorkspaces.some((workspace) =>
+				isWorkspaceRouteActive(state, workspace.id),
+			),
+	});
 
 	const {
 		canDeleteProject,
@@ -148,6 +158,7 @@ export function DashboardSidebarProjectSection({
 					iconUrl={project.iconUrl}
 					projectColor={project.color}
 					isCollapsed={project.isCollapsed}
+					isActive={hidesActiveWorkspace}
 					isRenaming={isRenaming}
 					renameValue={renameValue}
 					onRenameValueChange={setRenameValue}

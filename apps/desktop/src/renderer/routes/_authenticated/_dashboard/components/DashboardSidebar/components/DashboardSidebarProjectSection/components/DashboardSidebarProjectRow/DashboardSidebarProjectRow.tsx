@@ -12,6 +12,7 @@ interface DashboardSidebarProjectRowProps
 	iconUrl: string | null;
 	projectColor: string | null;
 	isCollapsed: boolean;
+	isActive?: boolean;
 	isRenaming: boolean;
 	renameValue: string;
 	onRenameValueChange: (value: string) => void;
@@ -33,6 +34,7 @@ export const DashboardSidebarProjectRow = forwardRef<
 			iconUrl,
 			projectColor,
 			isCollapsed,
+			isActive = false,
 			isRenaming,
 			renameValue,
 			onRenameValueChange,
@@ -53,6 +55,7 @@ export const DashboardSidebarProjectRow = forwardRef<
 				ref={ref}
 				role={isRenaming ? undefined : "button"}
 				tabIndex={isRenaming ? undefined : 0}
+				data-active={isActive || undefined}
 				onClick={isRenaming ? undefined : onToggleCollapse}
 				onDoubleClick={isRenaming ? undefined : onStartRename}
 				onKeyDown={
@@ -67,7 +70,10 @@ export const DashboardSidebarProjectRow = forwardRef<
 				}
 				className={cn(
 					"group mx-2 flex h-7 items-center rounded-md pl-2 pr-1 text-[13px] font-medium",
-					"hover:bg-fill-hover transition-colors",
+					"transition-colors",
+					isActive
+						? "bg-fill-selected hover:bg-fill-selected"
+						: "hover:bg-fill-hover",
 					className,
 				)}
 				{...props}
