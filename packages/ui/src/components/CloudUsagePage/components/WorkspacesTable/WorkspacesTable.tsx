@@ -66,22 +66,24 @@ export function WorkspacesTable({
 			<Table>
 				<TableHeader>
 					<TableRow className="hover:bg-transparent">
-						<TableHead className="whitespace-normal">
+						<TableHead className="@2xl:w-1/6 whitespace-normal">
 							{head("name", <Trans>Workspace</Trans>)}
 						</TableHead>
 						{isAdmin && (
-							<TableHead className={WIDE}>
+							<TableHead className={cn(WIDE, "@2xl:w-1/6")}>
 								<Trans>Owner</Trans>
 							</TableHead>
 						)}
-						<TableHead>{head("status", <Trans>Status</Trans>)}</TableHead>
-						<TableHead className={MEDIUM}>
+						<TableHead className="@2xl:w-1/6">
+							{head("status", <Trans>Status</Trans>)}
+						</TableHead>
+						<TableHead className={cn(MEDIUM, "@2xl:w-1/6")}>
 							<Trans>Size</Trans>
 						</TableHead>
-						<TableHead className={cn(WIDE, "w-28 text-right")}>
+						<TableHead className={cn(WIDE, "@2xl:w-1/6 text-right")}>
 							{head("hours", <Trans>Billed hours</Trans>)}
 						</TableHead>
-						<TableHead className="w-20 whitespace-normal text-right @xl:w-28">
+						<TableHead className="w-20 whitespace-normal text-right @xl:w-28 @2xl:w-1/6">
 							{head("gbHours", <Trans>Usage</Trans>)}
 						</TableHead>
 					</TableRow>
@@ -105,7 +107,7 @@ export function WorkspacesTable({
 							workspace && i18n._(MACHINE_SIZE_NAMES[workspace.size]);
 						return (
 							<TableRow key={row.key ?? ""} className="relative">
-								<TableCell className="whitespace-normal">
+								<TableCell className="whitespace-normal @2xl:whitespace-nowrap">
 									{workspace ? (
 										<Link
 											to={{

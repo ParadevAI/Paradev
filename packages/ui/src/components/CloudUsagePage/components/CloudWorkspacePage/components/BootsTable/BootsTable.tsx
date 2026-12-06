@@ -57,19 +57,19 @@ export function BootsTable({ pages }: BootsTableProps) {
 			<Table>
 				<TableHeader>
 					<TableRow className="hover:bg-transparent">
-						<TableHead>
+						<TableHead className="@2xl:w-1/5">
 							<Trans>Started</Trans>
 						</TableHead>
-						<TableHead className={cn(MEDIUM, "w-28 text-right")}>
+						<TableHead className={cn(MEDIUM, "w-28 text-right @2xl:w-1/5")}>
 							<Trans>Run time</Trans>
 						</TableHead>
-						<TableHead className={MEDIUM}>
+						<TableHead className={cn(MEDIUM, "@2xl:w-1/5")}>
 							<Trans>Size</Trans>
 						</TableHead>
-						<TableHead>
+						<TableHead className="@2xl:w-1/5">
 							<Trans>Ended</Trans>
 						</TableHead>
-						<TableHead className="w-20 text-right @xl:w-28">
+						<TableHead className="w-20 text-right @xl:w-28 @2xl:w-1/5">
 							<Trans>Usage</Trans>
 						</TableHead>
 					</TableRow>

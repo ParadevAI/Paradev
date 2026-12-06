@@ -49,16 +49,16 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 				<Table>
 					<TableHeader>
 						<TableRow className="hover:bg-transparent">
-							<TableHead>
+							<TableHead className="@2xl:w-1/4">
 								<Trans>Person</Trans>
 							</TableHead>
-							<TableHead className="hidden w-16 @md:table-cell @3xl:w-28">
+							<TableHead className="hidden w-16 @md:table-cell @2xl:w-1/4">
 								<Trans>Trend</Trans>
 							</TableHead>
-							<TableHead className="w-14 text-right @md:w-24 @3xl:w-40">
+							<TableHead className="w-14 text-right @md:w-24 @2xl:w-1/4">
 								<Trans context="part of the total usage">Share</Trans>
 							</TableHead>
-							<TableHead className="w-20 text-right @xl:w-28">
+							<TableHead className="w-20 text-right @xl:w-28 @2xl:w-1/4">
 								<Trans>Usage</Trans>
 							</TableHead>
 						</TableRow>
