@@ -1,4 +1,10 @@
 import { describe, expect, it } from "bun:test";
+import {
+	createEnvelope,
+	createSessionEnvelope,
+	type Envelope,
+	makeSession,
+} from "@sentry/core";
 import { hostSentryOptions } from "./sentry";
 
 const DSN = "https://public@o0.ingest.sentry.io/0";
@@ -18,7 +24,7 @@ function sendsLines(env: NodeJS.ProcessEnv): boolean {
 	return Boolean(options.enableLogs || options.beforeSendLog || consoleLogs);
 }
 
-async function receivers(): Promise<string[]> {
+async function receivers(envelope: Envelope): Promise<string[]> {
 	const received: string[] = [];
 	const listen = (name: string) =>
 		Bun.serve({
@@ -46,7 +52,7 @@ async function receivers(): Promise<string[]> {
 				url: `http://127.0.0.1:${sentry.port}/api/1/envelope/`,
 				recordDroppedEvent: () => {},
 			})
-			.send([{}, [[{ type: "session" }, { status: "exited" }]]] as never);
+			.send(envelope);
 		return received.sort();
 	} finally {
 		sentry.stop(true);
@@ -55,8 +61,16 @@ async function receivers(): Promise<string[]> {
 }
 
 describe("hostSentryOptions", () => {
-	it("sends every envelope to Sentry and Sazabi", async () => {
-		expect(await receivers()).toEqual(["sazabi", "sentry"]);
+	it("sends an envelope with an event to Sentry and Sazabi", async () => {
+		const event = createEnvelope({}, [
+			[{ type: "event" }, { message: "probe" }],
+		]);
+		expect(await receivers(event)).toEqual(["sazabi", "sentry"]);
+	});
+
+	it("sends a session envelope to Sentry only", async () => {
+		const session = createSessionEnvelope(makeSession({ release: "1" }));
+		expect(await receivers(session)).toEqual(["sentry"]);
 	});
 
 	it("refuses a Sentry DSN without a Sazabi DSN", () => {
@@ -121,12 +135,12 @@ describe("hostSentryOptions", () => {
 
 			expect(options.beforeSend(event, {})).toBe(event);
 			await transport.send(session);
-			expect(received).toBe(2);
+			expect(received).toBe(1);
 
 			env.DO_NOT_TRACK = "1";
 			expect(options.beforeSend(event, {})).toBe(null);
 			await transport.send(session);
-			expect(received).toBe(2);
+			expect(received).toBe(1);
 		} finally {
 			server.stop(true);
 		}

@@ -22,8 +22,11 @@ function recordingTransport() {
 	return { urls, makeTransport };
 }
 
+const SENTRY_URL =
+	"https://o1.ingest.sentry.io/api/2/envelope/?sentry_version=7&sentry_key=sentrykey";
+
 describe("sazabiSentryTransport", () => {
-	test("sends every envelope to the Sentry DSN and the Sazabi DSN", async () => {
+	test("sends an envelope with an event to the Sentry DSN and the Sazabi DSN", async () => {
 		const { urls, makeTransport } = recordingTransport();
 		const transport = sazabiSentryTransport(
 			makeTransport,
@@ -38,8 +41,28 @@ describe("sazabiSentryTransport", () => {
 			recordDroppedEvent: () => {},
 		}).send(envelope);
 		expect(urls).toEqual([
-			"https://o1.ingest.sentry.io/api/2/envelope/?sentry_version=7&sentry_key=sentrykey",
+			SENTRY_URL,
 			"https://intake.example.com/api/0/envelope/?sentry_version=7&sentry_key=sazabi",
 		]);
+	});
+
+	test("sends session and client report envelopes to the Sentry DSN only", async () => {
+		const { urls, makeTransport } = recordingTransport();
+		const transport = sazabiSentryTransport(
+			makeTransport,
+			SENTRY_DSN,
+			SAZABI_DSN,
+		)({ url: "unused", recordDroppedEvent: () => {} });
+		await transport.send(
+			createEnvelope({}, [
+				[{ type: "sessions" }, { aggregates: [{ started: "", exited: 1 }] }],
+			]),
+		);
+		await transport.send(
+			createEnvelope({}, [
+				[{ type: "client_report" }, { timestamp: 0, discarded_events: [] }],
+			]),
+		);
+		expect(urls).toEqual([SENTRY_URL, SENTRY_URL]);
 	});
 });
