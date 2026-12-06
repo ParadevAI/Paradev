@@ -8376,6 +8376,9 @@ msgstr "Ortam"
 msgid "Environment archived"
 msgstr "Ortam arşivlendi"
 
+msgid "Environment command"
+msgstr "Ortam komutu"
+
 msgid "Environment history"
 msgstr "Ortam geçmişi"
 
@@ -18091,6 +18094,9 @@ msgstr "Ajanlar başlamadan önce her yeni bulut çalışma alanında bash beti�
 
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "Ortam derlenirken bash betiği olarak çalışır. Yeni çalışma alanları bu sonuçtan başlar."
+
+msgid "Runs before each new chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "Bu ajanla her yeni sohbet oturumundan önce çalışır. Yazdırdığı her <0>KEY=value</0> satırı ajanın ortamına eklenir; örneğin bir parola yöneticisindeki gizli değerler. Başarısız olursa sohbet bunlar olmadan başlar."
 
 msgid "Runs in"
 msgstr "Çalıştığı yer"

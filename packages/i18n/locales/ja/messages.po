@@ -8376,6 +8376,9 @@ msgstr "環境"
 msgid "Environment archived"
 msgstr "環境をアーカイブしました"
 
+msgid "Environment command"
+msgstr "環境コマンド"
+
 msgid "Environment history"
 msgstr "環境の履歴"
 
@@ -18091,6 +18094,9 @@ msgstr "エージェントが起動する前に、新しいクラウドワーク
 
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "環境のビルド時にbashスクリプトとして実行されます。新しいワークスペースはその結果から始まります。"
+
+msgid "Runs before each new chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "このエージェントとの新しいチャットセッションを開始する前に毎回実行されます。出力された各 <0>KEY=value</0> 行がエージェントの環境に追加されます（例: パスワードマネージャーのシークレット）。失敗した場合、チャットはそれらなしで開始されます。"
 
 msgid "Runs in"
 msgstr "実行場所"

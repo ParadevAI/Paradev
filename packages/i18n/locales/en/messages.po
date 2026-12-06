@@ -8376,6 +8376,9 @@ msgstr "Environment"
 msgid "Environment archived"
 msgstr "Environment archived"
 
+msgid "Environment command"
+msgstr "Environment command"
+
 msgid "Environment history"
 msgstr "Environment history"
 
@@ -18091,6 +18094,9 @@ msgstr "Runs as a bash script in each new cloud workspace before agents start."
 
 msgid "Runs as a bash script when the environment builds. New workspaces start from the result."
 msgstr "Runs as a bash script when the environment builds. New workspaces start from the result."
+
+msgid "Runs before each new chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
+msgstr "Runs before each new chat session with this agent. Each <0>KEY=value</0> line it prints is added to the agent's environment, for example secrets from a password manager. If it fails, the chat starts without them."
 
 msgid "Runs in"
 msgstr "Runs in"

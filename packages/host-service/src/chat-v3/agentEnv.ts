@@ -10,9 +10,11 @@ import { buildHostLaunchEnv, waitForTerminalBaseEnv } from "../terminal/env";
 import {
 	agentLaunchEnv,
 	chatLaunchPresetId,
+	type ResolvedHostAgentConfig,
 	resolveHostAgentConfig,
 } from "../terminal-agents/agent-config";
 import { resolveDefaultAccountTerminalEnv } from "../trpc/router/usage/default-account";
+import { runEnvCommand } from "./envCommand";
 
 function workspacePaths(
 	db: HostDb,
@@ -54,21 +56,20 @@ function withoutAmbientKeys(
 }
 
 /**
- * The launch env an agent config adds, account dir and keys included. A config
- * edited to run another CLI since the chat started adds nothing: its env
- * belongs to that CLI.
+ * The agent config a chat launches under. A config edited to run another CLI
+ * since the chat started does not apply: its env belongs to that CLI.
  */
-function configEnv(
+function chatAgentConfig(
 	db: HostDb,
 	agentConfigId: string | undefined,
 	presetId: string | undefined,
-): Record<string, string> {
+): ResolvedHostAgentConfig | null {
 	const config = agentConfigId
 		? resolveHostAgentConfig(db, agentConfigId)
 		: null;
 	if (!config || !presetId || chatLaunchPresetId(config) !== presetId)
-		return {};
-	return agentLaunchEnv(db, config);
+		return null;
+	return config;
 }
 
 /** A key the config brings replaces both base keys, so a sandbox token cannot win over it. */
@@ -81,6 +82,27 @@ function withoutReplacedKeys(
 	return rest;
 }
 
+/** Windows env names ignore case, so a printed `PATH` must replace `Path`. */
+function withoutCaseVariants(
+	env: Record<string, string>,
+	overlay: Record<string, string>,
+): Record<string, string> {
+	if (process.platform !== "win32") return env;
+	const replaced = new Set(
+		Object.keys(overlay).map((key) => key.toUpperCase()),
+	);
+	return Object.fromEntries(
+		Object.entries(env).filter(([key]) => !replaced.has(key.toUpperCase())),
+	);
+}
+
+function withReplacedKeys(
+	env: Record<string, string>,
+	overlay: Record<string, string>,
+): Record<string, string> {
+	return { ...withoutReplacedKeys(env, overlay), ...overlay };
+}
+
 /**
  * A chat agent is launched with the env a terminal would launch it with, so
  * the same CLI resolves the same tools and auth either way. `~/.paradev/bin`
@@ -89,6 +111,8 @@ function withoutReplacedKeys(
  * and the agent wrappers in reach. A chat opened with an agent config gets
  * that config's env on top, as its terminal would, so a "Claude (work)" chat
  * runs on the work account; a key set there is the user's own and stays.
+ * The config's environment command runs last, so a secret it loads wins; if
+ * it fails, the chat starts without it.
  */
 export async function buildChatAgentEnv(options: {
 	db: HostDb;
@@ -99,6 +123,9 @@ export async function buildChatAgentEnv(options: {
 	agentConfigId?: string;
 	/** The CLI the chat runs (`claude`, `codex`, …); a config applies only to its own. */
 	presetId?: string;
+	/** Leave the config's environment command unrun, for a caller that only reads paths. */
+	skipEnvCommand?: boolean;
+	envCommandTimeoutMs?: number;
 }): Promise<Record<string, string>> {
 	await Promise.all([
 		waitForTerminalBaseEnv(),
@@ -110,13 +137,13 @@ export async function buildChatAgentEnv(options: {
 		options.workspaceId,
 		options.projectId,
 	);
-	const overlay = configEnv(
+	const config = chatAgentConfig(
 		options.db,
 		options.agentConfigId,
 		options.presetId,
 	);
-	return withSupersetBinFirst({
-		...withoutReplacedKeys(
+	const env = withSupersetBinFirst(
+		withReplacedKeys(
 			withoutAmbientKeys({
 				...buildHostLaunchEnv({
 					cwd: options.cwd,
@@ -127,8 +154,23 @@ export async function buildChatAgentEnv(options: {
 				}),
 				...resolveDefaultAccountTerminalEnv(options.db),
 			}),
-			overlay,
+			config ? agentLaunchEnv(options.db, config) : {},
 		),
-		...overlay,
+	);
+	if (!config?.envCommand || options.skipEnvCommand) return env;
+	const loaded = await runEnvCommand({
+		command: config.envCommand,
+		cwd: options.cwd,
+		env,
+		timeoutMs: options.envCommandTimeoutMs,
 	});
+	if (!loaded.ok) {
+		console.warn(
+			`[chat-v3] environment command of agent "${config.label}" ${loaded.reason}; starting the chat without it`,
+		);
+		return env;
+	}
+	return withSupersetBinFirst(
+		withReplacedKeys(withoutCaseVariants(env, loaded.env), loaded.env),
+	);
 }
