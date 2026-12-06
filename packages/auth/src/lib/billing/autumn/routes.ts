@@ -9,8 +9,7 @@ import {
 	gbHourPurchase,
 	gbHourPurchaseForUsd,
 	memberCapOf,
-	TOPUP_THRESHOLD_GB_HOURS,
-	topupThresholdGbHoursForUsd,
+	WHOLE_EPSILON,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import type { BetterAuthPlugin } from "better-auth";
@@ -176,6 +175,25 @@ async function currentPack(organizationId: string) {
 		});
 	}
 	return { planId, pack };
+}
+
+/** Exactly one of a dollar field and the GB-hour field it replaces. */
+function oneOf(
+	usdField: string,
+	unitsField: string,
+	usd: number | undefined,
+	units: number | undefined,
+): { usd: number; units?: undefined } | { usd?: undefined; units: number } {
+	if (usd !== undefined && units !== undefined) {
+		throw new APIError("BAD_REQUEST", {
+			message: `Send ${usdField} or ${unitsField}, not both.`,
+		});
+	}
+	if (usd !== undefined) return { usd };
+	if (units !== undefined) return { units };
+	throw new APIError("BAD_REQUEST", {
+		message: `Send ${usdField} or ${unitsField}.`,
+	});
 }
 
 function requirePurchase(purchase: GbHourPack | null): GbHourPack {
@@ -358,12 +376,11 @@ export const autumnBillingRoutes = {
 			async (ctx) => {
 				const caller = await billingCaller(ctx, "buyGbHours");
 				const { planId, pack } = await currentPack(caller.organizationId);
+				const amount = oneOf("usd", "gbHours", ctx.body.usd, ctx.body.gbHours);
 				const purchase = requirePurchase(
-					ctx.body.usd !== undefined
-						? gbHourPurchaseForUsd(pack, ctx.body.usd)
-						: ctx.body.gbHours !== undefined
-							? gbHourPurchase(pack, ctx.body.gbHours)
-							: null,
+					amount.usd !== undefined
+						? gbHourPurchaseForUsd(pack, amount.usd)
+						: gbHourPurchase(pack, amount.units),
 				);
 				const result = await autumnClient.billing.update({
 					customerId: caller.organizationId,
@@ -386,12 +403,7 @@ export const autumnBillingRoutes = {
 				body: z.object({
 					...organizationBody,
 					enabled: z.boolean(),
-					thresholdGbHours: z
-						.number()
-						.int()
-						.min(0)
-						.max(TOPUP_THRESHOLD_GB_HOURS.max)
-						.optional(),
+					thresholdGbHours: z.number().int().min(0).max(100_000).optional(),
 					gbHours: z
 						.number()
 						.int()
@@ -403,7 +415,7 @@ export const autumnBillingRoutes = {
 						.positive()
 						.optional()
 						.describe(
-							"The remaining balance in dollars, at the pack price, below which to top up; instead of `thresholdGbHours`.",
+							"The threshold in dollars at the pack price, set as whole GB-minutes; instead of `thresholdGbHours`.",
 						),
 					amountUsd: z
 						.number()
@@ -419,21 +431,36 @@ export const autumnBillingRoutes = {
 				const caller = await billingCaller(ctx, "setAutoTopup");
 				const { pack } = await currentPack(caller.organizationId);
 				const { body } = ctx;
-				const thresholdGbHours =
-					body.thresholdUsd !== undefined
-						? topupThresholdGbHoursForUsd(pack, body.thresholdUsd)
-						: (body.thresholdGbHours ?? null);
-				if (thresholdGbHours === null) {
+				const threshold = oneOf(
+					"thresholdUsd",
+					"thresholdGbHours",
+					body.thresholdUsd,
+					body.thresholdGbHours,
+				);
+				const amount = oneOf(
+					"amountUsd",
+					"gbHours",
+					body.amountUsd,
+					body.gbHours,
+				);
+				const thresholdGbMinutes =
+					threshold.usd !== undefined
+						? Math.floor(
+								(threshold.usd * pack.gbMinutes) / pack.price + WHOLE_EPSILON,
+							)
+						: threshold.units * 60;
+				if (
+					threshold.usd !== undefined &&
+					(thresholdGbMinutes < 1 || thresholdGbMinutes > 100_000 * 60)
+				) {
 					throw new APIError("BAD_REQUEST", {
 						message: "Set a top-up threshold within the allowed range.",
 					});
 				}
 				const purchase = requirePurchase(
-					body.amountUsd !== undefined
-						? gbHourPurchaseForUsd(pack, body.amountUsd)
-						: body.gbHours !== undefined
-							? gbHourPurchase(pack, body.gbHours)
-							: null,
+					amount.usd !== undefined
+						? gbHourPurchaseForUsd(pack, amount.usd)
+						: gbHourPurchase(pack, amount.units),
 				);
 				const result = await autumnClient.customers.update({
 					customerId: caller.organizationId,
@@ -442,7 +469,7 @@ export const autumnBillingRoutes = {
 							{
 								featureId: BOX_GB_MINUTES_FEATURE_ID,
 								enabled: body.enabled,
-								threshold: thresholdGbHours * 60,
+								threshold: thresholdGbMinutes,
 								quantity: purchase.gbMinutes,
 							},
 						],

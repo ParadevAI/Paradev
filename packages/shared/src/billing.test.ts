@@ -27,7 +27,6 @@ import {
 	seatPriceOf,
 	seatPricePerMonth,
 	subscriptionIsYearly,
-	topupThresholdGbHoursForUsd,
 } from "./billing";
 import { LAUNCHED_TRIGGER_KINDS } from "./constants";
 
@@ -328,14 +327,6 @@ describe("planCatalogFromAutumn", () => {
 			gbMinutes: 6000,
 			price: 6,
 		});
-	});
-
-	test("a dollar top-up threshold is the whole GB-hours it is worth at the pack price", () => {
-		const perGbHour = { gbMinutes: 60, price: 0.06 };
-		expect(topupThresholdGbHoursForUsd(perGbHour, 6)).toBe(100);
-		expect(topupThresholdGbHoursForUsd(perGbHour, 6.05)).toBe(100);
-		expect(topupThresholdGbHoursForUsd(perGbHour, 0.05)).toBeNull();
-		expect(topupThresholdGbHoursForUsd(perGbHour, 6001)).toBeNull();
 	});
 
 	test("a seat license without cloud minutes leaves the family without included hours", () => {

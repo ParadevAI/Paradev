@@ -1,6 +1,7 @@
 import { billingUsesAutumn } from "@superset/auth/autumn";
 import {
 	type CloudUsage,
+	type CreditsUsd,
 	creditQuoteOf,
 	creditsUsdOf,
 	organizationBilling,
@@ -12,7 +13,7 @@ import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
 	isActiveSubscriptionStatus,
 } from "@superset/shared/billing";
-import type { CreditQuote, CreditsUsd } from "@superset/shared/cloud-usage-api";
+import { creditQuoteSchema } from "@superset/shared/cloud-usage-api";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type Stripe from "stripe";
@@ -266,7 +267,8 @@ export const billingRouter = {
 
 	creditQuote: personProcedure
 		.input(z.object({ usd: z.number().min(0).max(1_000_000) }))
-		.query(async ({ ctx, input }): Promise<CreditQuote> => {
+		.output(creditQuoteSchema)
+		.query(async ({ ctx, input }) => {
 			const cloudUsage = await adminCloudUsage(ctx);
 			return cloudUsage && creditQuoteOf(cloudUsage, input.usd);
 		}),

@@ -2,6 +2,7 @@ export type { OrganizationBilling, PaymentState } from "./autumn/billing-state";
 export { listRatePerGbHour } from "./autumn/catalog";
 export {
 	type CloudUsage,
+	type CreditsUsd,
 	creditQuoteOf,
 	creditsUsdOf,
 } from "./autumn/cloud-usage";
