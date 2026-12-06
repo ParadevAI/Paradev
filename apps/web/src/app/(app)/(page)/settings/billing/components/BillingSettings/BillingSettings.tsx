@@ -106,7 +106,7 @@ export function BillingSettings({
 					{isSetToCancel
 						? isOwner && (
 								<RestorePlanButton
-									keepPlanLabel={isSwitching ? planLabel : null}
+									planLabel={isSwitching ? planLabel : null}
 									isRestoring={isRestoring}
 									onRestore={handleRestore}
 								/>

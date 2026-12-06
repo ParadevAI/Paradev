@@ -72,7 +72,7 @@ export function PlansSettings({
 		isOwner &&
 		(cancelAt || isSwitching ? (
 			<RestorePlanButton
-				keepPlanLabel={isSwitching ? planLabel : null}
+				planLabel={isSwitching ? planLabel : null}
 				isRestoring={isRestoring}
 				onRestore={handleRestore}
 			/>

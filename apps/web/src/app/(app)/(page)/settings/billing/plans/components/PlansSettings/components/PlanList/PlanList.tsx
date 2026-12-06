@@ -168,7 +168,7 @@ export function PlanList({
 									)
 								)}
 							</div>
-							{isCurrentFamily && currentPlanAction ? (
+							{isCurrent && currentPlanAction ? (
 								<div className="min-w-32 shrink-0 [&>*]:w-full">
 									{currentPlanAction}
 								</div>

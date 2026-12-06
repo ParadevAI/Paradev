@@ -133,7 +133,6 @@ export const CancelScheduled: Story = {
 	},
 };
 
-/** A non-owner while the plan is set to cancel: the page passes no action, so the mark stays. */
 export const MemberSetToCancel: Story = {
 	args: {
 		...CancelScheduled.args,

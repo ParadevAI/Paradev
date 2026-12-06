@@ -4,13 +4,13 @@ import { Trans } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 
 interface RestorePlanButtonProps {
-	keepPlanLabel: string | null;
+	planLabel: string | null;
 	isRestoring: boolean;
 	onRestore: () => void;
 }
 
 export function RestorePlanButton({
-	keepPlanLabel: planLabel,
+	planLabel,
 	isRestoring,
 	onRestore,
 }: RestorePlanButtonProps) {

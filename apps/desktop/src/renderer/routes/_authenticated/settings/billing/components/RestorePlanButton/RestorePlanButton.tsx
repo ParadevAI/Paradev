@@ -2,13 +2,13 @@ import { Trans } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 
 interface RestorePlanButtonProps {
-	keepPlanName: string | null;
+	planName: string | null;
 	isRestoring: boolean;
 	onRestore: () => void;
 }
 
 export function RestorePlanButton({
-	keepPlanName: planName,
+	planName,
 	isRestoring,
 	onRestore,
 }: RestorePlanButtonProps) {

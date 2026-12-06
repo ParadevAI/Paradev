@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Button } from "@superset/ui/button";
 import { expect, fn, within } from "storybook/test";
 import { CATALOG } from "../../../../../fixtures";
 import { PlanList } from "./PlanList";
@@ -81,6 +82,34 @@ export const IntervalChange: Story = {
 		await expect(
 			within(canvasElement).getByRole("button", { name: "Change to Annual" }),
 		).toBeEnabled();
+	},
+};
+
+export const IntervalChangeWithAction: Story = {
+	args: {
+		...IntervalChange.args,
+		currentPlanAction: <Button size="sm">Cancel plan</Button>,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: "Change to Annual" }),
+		).toBeEnabled();
+		await expect(
+			canvas.queryByRole("button", { name: "Cancel plan" }),
+		).not.toBeInTheDocument();
+	},
+};
+
+export const CurrentPlanAction: Story = {
+	args: {
+		...OnTeamPlan.args,
+		currentPlanAction: <Button size="sm">Cancel plan</Button>,
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button", { name: "Cancel plan" }),
+		).toBeVisible();
 	},
 };
 

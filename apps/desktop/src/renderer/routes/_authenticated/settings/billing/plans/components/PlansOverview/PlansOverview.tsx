@@ -79,7 +79,7 @@ export function PlansOverview() {
 		isOwner &&
 		(cancelAt || isSwitching ? (
 			<RestorePlanButton
-				keepPlanName={isSwitching ? (currentFamily?.name ?? null) : null}
+				planName={isSwitching ? (currentFamily?.name ?? null) : null}
 				isRestoring={isRestoring}
 				onRestore={handleRestore}
 			/>

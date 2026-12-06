@@ -125,7 +125,7 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 								{plan === "pro" && (cancelAt || isSwitching)
 									? isOwner && (
 											<RestorePlanButton
-												keepPlanName={
+												planName={
 													isSwitching ? (currentFamily?.name ?? null) : null
 												}
 												isRestoring={isRestoring}
