@@ -516,7 +516,7 @@ describe("waitForDriveDetached", () => {
 		};
 		attachedFor = 2;
 		expect(await waitForDriveDetached("drive-ws-box", clock)).toBe(true);
-		expect(now).toBe(2_000);
+		expect(now).toBe(400);
 		attachedFor = Number.POSITIVE_INFINITY;
 		expect(await waitForDriveDetached("drive-ws-box", clock)).toBe(false);
 		gone = true;
@@ -663,7 +663,7 @@ describe("provisionOnDrive", () => {
 			"create ws-new",
 			"drive held by ws-new",
 		]);
-		expect(now).toBe(1_000);
+		expect(now).toBe(200);
 	});
 });
 
