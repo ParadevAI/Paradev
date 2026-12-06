@@ -61,6 +61,8 @@ export function hostSentryOptions(
 		dsn,
 		// Explicit: from SDK 10.71 logs are on unless this says otherwise.
 		enableLogs: boxLogs,
+		// The bundle inlines every package these hooks would patch.
+		registerEsmLoaderHooks: false,
 		beforeSendLog: boxLogs
 			? createBoxLogFilter({
 					secrets: () => [
