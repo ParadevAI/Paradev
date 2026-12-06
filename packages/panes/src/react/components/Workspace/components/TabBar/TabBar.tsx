@@ -350,7 +350,9 @@ export function TabBar<TData>({
 				observeChildren
 				onOverflowChange={handleOverflowChange}
 				style={
-					isCards ? { minWidth: TAB_MIN_WIDTH + TAB_BAR_FADE_WIDTH } : undefined
+					isCards && !dragGutter
+						? { minWidth: TAB_MIN_WIDTH + TAB_BAR_FADE_WIDTH }
+						: undefined
 				}
 				className={cn(
 					"hide-scrollbar flex w-0 min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden",
@@ -452,7 +454,7 @@ export function TabBar<TData>({
 			{dragGutter && (
 				<div
 					className={cn(
-						"drag h-full w-10 shrink-0",
+						"drag h-full w-10 min-w-2 shrink",
 						!isCards && "border-b border-border",
 					)}
 				/>

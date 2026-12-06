@@ -139,7 +139,7 @@ export function TitleBar() {
 				</div>
 				<div
 					className={cn(
-						"flex min-w-min flex-1 overflow-hidden",
+						"flex min-w-0 flex-1 overflow-hidden",
 						mainClaims === 0 && "hidden",
 					)}
 				>
@@ -152,7 +152,7 @@ export function TitleBar() {
 				{mainClaims === 0 && <div className="drag h-full min-w-0 flex-1" />}
 				<div
 					className={cn(
-						"flex min-w-min overflow-hidden",
+						"flex min-w-0 overflow-hidden",
 						sideWidth === null && "hidden",
 					)}
 					style={

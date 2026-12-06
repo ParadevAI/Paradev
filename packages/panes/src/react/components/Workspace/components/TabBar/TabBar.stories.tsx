@@ -37,6 +37,7 @@ const meta = {
 	decorators: [
 		(Story, { parameters }) => (
 			<div
+				data-tab-bar-frame
 				className="overflow-hidden rounded-md border border-border"
 				style={{ width: parameters.tabBarWidth ?? "100%" }}
 			>
@@ -147,6 +148,36 @@ export const LeadingAndTrailing: Story = {
 				<PanelRightIcon className="size-4" />
 			</button>
 		),
+	},
+};
+
+export const NarrowDragGutter: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 140 },
+	args: {
+		dragGutter: true,
+		renderTabBarTrailing: () => (
+			<button
+				type="button"
+				aria-label="Toggle the right pane"
+				className="rounded p-1.5 text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+			>
+				<PanelRightIcon className="size-4" />
+			</button>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const trailing = within(canvasElement).getByRole("button", {
+			name: "Toggle the right pane",
+		});
+		const frame = canvasElement.querySelector<HTMLElement>(
+			"[data-tab-bar-frame]",
+		);
+		await expect(frame).not.toBeNull();
+		await waitFor(() =>
+			expect(trailing.getBoundingClientRect().right).toBeLessThanOrEqual(
+				frame?.getBoundingClientRect().right ?? Number.NEGATIVE_INFINITY,
+			),
+		);
 	},
 };
 
