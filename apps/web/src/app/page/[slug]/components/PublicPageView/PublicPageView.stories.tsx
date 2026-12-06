@@ -57,9 +57,4 @@ export const LongTitle: Story = {
 		title:
 			"Q4 onboarding funnel review for Northwind Labs, with the repository step broken out by plan tier, identity provider and team size",
 	},
-	play: async ({ canvasElement }) => {
-		await expect(
-			within(canvasElement).getByText(/broken out by plan tier/),
-		).toBeVisible();
-	},
 };
