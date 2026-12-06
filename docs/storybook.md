@@ -1,7 +1,7 @@
 # Storybook
 
 One Storybook, `apps/storybook`, shows the stories of `packages/ui`, `packages/chat-ui`,
-`packages/panes` and the desktop renderer. Mobile has its own on-device Storybook (last section).
+`packages/panes`, the desktop renderer and the Next.js web app `apps/web`. Mobile has its own on-device Storybook (last section).
 
 ## Commands
 
@@ -35,6 +35,7 @@ both are generated files that stories import.
 | `apps/storybook/.storybook/surfaces/` | The two stylesheets (web and desktop) and the rule that picks one. |
 | `apps/storybook/vitest.config.ts` | The story test project. |
 | `apps/desktop/src/renderer/lib/storybook/preview.tsx` | Providers for desktop stories. |
+| `apps/web/src/lib/storybook/` | Stand-ins for Next.js and server modules, and providers for web app stories. |
 | `<Component>.stories.tsx` | Next to the component, in the same folder. |
 
 ## Write a story
@@ -94,6 +95,7 @@ Rules:
 | `packages/chat-ui` | `Chat/<Name>` |
 | `packages/panes` | `Panes/<Name>` |
 | Desktop renderer | No title. Storybook uses the file path and puts it under `Desktop/`. |
+| `apps/web` | `<Area>/<Part>`, for example `Integrations/Slack/Connection controls`. Storybook adds `Web/`. |
 
 ### Interactions
 
@@ -127,10 +129,13 @@ The web apps and the desktop app use different color tokens. Each story gets the
 the code it belongs to:
 
 - **web**: stories in `packages/ui` and `packages/chat-ui`. Stylesheet `packages/ui/src/globals.css`.
+- **webApp**: stories in `apps/web`. Stylesheet `apps/web/src/app/globals.css`, which adds the
+  app's own tokens to the `packages/ui` ones.
 - **desktop**: stories in the desktop renderer and `packages/panes`. Stylesheet
   `apps/desktop/src/renderer/globals.css`, with a padded frame and a `TooltipProvider`.
 
-The rule reads the story title: `Desktop/…` and `Panes/…` get the desktop surface. The title is
+The rule reads the story title: `Desktop/…` and `Panes/…` get the desktop surface, `Web/…` gets
+the webApp surface. The title is
 the only story location that the browser and the story tests both have. A story can ask for the
 other surface with `parameters: { surface: "desktop" }`.
 
@@ -165,6 +170,74 @@ So a component that reads data renders its loading or empty state. To show real 
 component: a container that reads data, and a view that takes props. Write the story for the view.
 Most desktop stories already work this way.
 
+## Web app stories
+
+`apps/web` is a Next.js app, but Storybook builds with Vite and has no Next server. A Vite plugin
+in `apps/storybook/.storybook/main.ts` replaces these imports with files in
+`apps/web/src/lib/storybook/` when the importing file is in `apps/web/src`:
+
+| Import | Stand-in |
+| --- | --- |
+| `next/link` | An `<a>` that logs the target in the Actions panel and does not navigate. |
+| `next/navigation` | `useRouter` returns `storyRouter`, whose methods are `fn()` spies. `usePathname` and `useSearchParams` read the story parameters. |
+| `next/image` | A plain `<img>`. |
+| `@/env` | Fixed public URLs. |
+| `@/trpc/react` | A tRPC client that answers from the story parameters. |
+| `@superset/auth/client` | `useSession` reads the story parameters. Other methods are `fn()` spies. |
+
+The map is `STAND_INS` in `apps/web/src/lib/storybook/standIns.ts`. App code never imports these
+files, so the Next build does not include them.
+
+Every `Web/…` story also gets a query client with no retries, a `Toaster`, and the parameters
+below. Set them with `webParameters` from `@/lib/storybook/story-context`:
+
+```tsx
+import { webParameters } from "@/lib/storybook/story-context";
+import { trpcError } from "@/lib/storybook/trpc-react";
+
+export const UpdateFailed: Story = {
+	parameters: webParameters({
+		pathname: "/integrations/linear",
+		trpc: {
+			"integration.linear.getTeams": [{ id: "team_eng", name: "Engineering", key: "ENG" }],
+			"integration.linear.updateConfig": trpcError("Linear is unavailable"),
+		},
+	}),
+};
+```
+
+- `trpc`: procedure path to answer. The answer is data, a function of the input, or
+  `trpcError(message)`. A procedure that is not in the map never answers, so its query stays in
+  its loading state. Storybook merges the `web` parameters of the meta and the story, so a story
+  cannot remove an answer that the meta gives: set that path to `PENDING` instead.
+- `session`: the signed-in session. The default is `STORY_SESSION` in `fixtures.ts`; `null` is
+  signed out.
+- `pathname`, `searchParams` and `params`: what `usePathname`, `useSearchParams` and
+  `useParams` return.
+
+A web story cannot leave the story frame. When a component sets `window.location` to another
+page or to a `paradev://` deep link, `leave-page-guard.ts` cancels the navigation and logs the URL in
+the Actions panel, so browsing Storybook never opens the desktop app. It uses the Navigation API.
+
+A component that reads the clock with `new Date()` gets a fixed date from `freezeTime`:
+
+```tsx
+beforeEach: () => freezeTime(new Date("2026-12-04T20:00:00.000Z")),
+```
+
+The `Toaster` follows the Theme switch in the toolbar.
+
+`apps/web/public` is a static directory of the Storybook, so `/title.svg` and the other public
+files load. `process.env.NODE_ENV` is `"development"` in every story, so development-only UI,
+such as the local admin sign-in button, shows.
+
+What has stories: the client components in `app/**/components`, `app/design` and `components/`,
+and the client pages (integrations, account settings, sign-up, account pending deletion, plugin
+deep link). Pages and components that read data on the server have none.
+
+Server components, pages that fetch data on the server, and code that imports `next/headers`,
+`@/trpc/server` or `@/lib/i18n-server` have no stories. Do not split them for Storybook.
+
 ## When a story cannot render
 
 | Error | Cause | Fix |
@@ -175,6 +248,7 @@ Most desktop stories already work this way.
 | `Failed to fetch dynamically imported module` | A module throws while it loads. | Run the story test for the file; the terminal shows the real error. |
 | Classes have no effect | Tailwind did not scan the folder. | Add an `@source` line to the stylesheet in `apps/storybook/.storybook/surfaces/`. |
 | `Could not resolve "../locales/en/messages"` | Generated files are missing. | Run `bun run --cwd apps/storybook generate`. |
+| `Invalid environment variables` or a request to the API in a web story | A web module imports `@/env`, `@/trpc/react` or the auth client by another path. | Import it by the path in `STAND_INS`, or add the path to `STAND_INS`. |
 
 ## Tests and CI
 
@@ -199,7 +273,7 @@ This is a review rule. CI does not check it.
 ## Maintenance
 
 **Upgrade Storybook.** All `storybook` and `@storybook/*` packages use one exact version in every
-`package.json` that has them (`apps/storybook`, `apps/desktop`, `apps/mobile`, `packages/ui`,
+`package.json` that has them (`apps/storybook`, `apps/desktop`, `apps/web`, `apps/mobile`, `packages/ui`,
 `packages/chat-ui`, `packages/panes`). `@storybook/react-native` has its own release line; use
 its latest version for the same major. Change the versions, run `bun install`, then:
 
@@ -218,7 +292,7 @@ Storybook changes to its own reader and the warning stops. Storybook 12 removes 
 
 **Add a package to Storybook.** Add its story glob to `stories` in `main.ts`, add an `@source`
 line to the correct surface stylesheet, add `@storybook/react-vite` and `storybook` to the
-package's `devDependencies`. If it uses the desktop theme, add its title prefix to
+package's `devDependencies` (`apps/web` has them too). If it uses the desktop theme, add its title prefix to
 `DESKTOP_TITLE_PREFIXES` in `surfaces/surface.ts`.
 
 **Add a generated input.** If stories start to import another generated file, add its generator

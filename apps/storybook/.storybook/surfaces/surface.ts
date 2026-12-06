@@ -1,10 +1,13 @@
+import { WEB_TITLE_PREFIX } from "../../../web/src/lib/storybook/title-prefix";
 import desktopCss from "./desktop.css?inline";
 import webCss from "./web.css?inline";
+import webAppCss from "./web-app.css?inline";
 
-export type Surface = "web" | "desktop";
+export type Surface = "web" | "webApp" | "desktop";
 
 const STYLESHEETS: Record<Surface, string> = {
 	web: webCss,
+	webApp: webAppCss,
 	desktop: desktopCss,
 };
 
@@ -16,6 +19,7 @@ export function surfaceOfStory(story: {
 	parameters: { surface?: Surface };
 }): Surface {
 	if (story.parameters.surface) return story.parameters.surface;
+	if (story.title.startsWith(`${WEB_TITLE_PREFIX}/`)) return "webApp";
 	return DESKTOP_TITLE_PREFIXES.some((prefix) => story.title.startsWith(prefix))
 		? "desktop"
 		: "web";

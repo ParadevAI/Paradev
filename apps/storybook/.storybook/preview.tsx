@@ -35,7 +35,7 @@ const preview: Preview = {
 		(Story, context) => {
 			const surface = surfaceOfStory(context);
 			applySurface(surface, context.globals.theme !== "light");
-			if (surface === "web") {
+			if (surface !== "desktop") {
 				return (
 					<I18nProvider i18n={i18n}>
 						<Story />
