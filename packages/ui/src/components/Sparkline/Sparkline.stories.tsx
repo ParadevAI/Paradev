@@ -4,6 +4,18 @@ import { Sparkline } from "./Sparkline";
 const meta = {
 	title: "Sparkline",
 	component: Sparkline,
+	decorators: [
+		(Story, { parameters }) => (
+			<div className="p-6">
+				<div
+					className="rounded-sm bg-muted/40"
+					style={{ width: parameters.sparklineWidth ?? 80 }}
+				>
+					<Story />
+				</div>
+			</div>
+		),
+	],
 	args: {
 		title: "Usage, last 30 days",
 		points: [
@@ -24,22 +36,6 @@ export const NoPoints: Story = { args: { points: [] } };
 
 export const OnePoint: Story = { args: { points: [12] } };
 
-export const Narrow: Story = {
-	decorators: [
-		(Story) => (
-			<div className="w-10">
-				<Story />
-			</div>
-		),
-	],
-};
+export const Narrow: Story = { parameters: { sparklineWidth: 40 } };
 
-export const Wide: Story = {
-	decorators: [
-		(Story) => (
-			<div className="w-80">
-				<Story />
-			</div>
-		),
-	],
-};
+export const Wide: Story = { parameters: { sparklineWidth: 320 } };

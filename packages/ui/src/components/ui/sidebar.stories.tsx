@@ -153,9 +153,11 @@ function Shell({
 	defaultOpen = true,
 	...sidebarProps
 }: ComponentProps<typeof Sidebar> & { defaultOpen?: boolean }) {
+	const sidebar = <AppSidebar {...sidebarProps} />;
+	const onRight = sidebarProps.side === "right";
 	return (
 		<SidebarProvider defaultOpen={defaultOpen}>
-			<AppSidebar {...sidebarProps} />
+			{!onRight && sidebar}
 			<SidebarInset>
 				<header className="flex h-12 items-center gap-2 border-b px-4">
 					<SidebarTrigger />
@@ -165,6 +167,7 @@ function Shell({
 					Claude Code is running on fix/terminal-resize.
 				</div>
 			</SidebarInset>
+			{onRight && sidebar}
 		</SidebarProvider>
 	);
 }
@@ -202,7 +205,9 @@ export const Inset: Story = { args: { variant: "inset" } };
 
 export const RightSide: Story = { args: { side: "right" } };
 
-export const NotCollapsible: Story = { args: { collapsible: "none" } };
+export const NotCollapsible: Story = {
+	args: { collapsible: "none", className: "h-svh" },
+};
 
 export const ToggledByTrigger: Story = {
 	args: { collapsible: "icon" },

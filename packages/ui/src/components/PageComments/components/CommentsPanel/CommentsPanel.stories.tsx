@@ -9,6 +9,7 @@ import {
 	pinnedOnServedVersion,
 	SERVED_VERSION,
 	THREAD_HEADLINE,
+	THREAD_OLD_VERSION,
 	withComments,
 } from "../../fixtures";
 import { CommentsPanel } from "./CommentsPanel";
@@ -55,7 +56,15 @@ export const ResolvedShown: Story = {
 
 /** The page no longer has what one thread was written against, so it is listed apart. */
 export const NotOnThisVersion: Story = {
-	parameters: scene({ rects: pinnedOnServedVersion(PAGE_THREADS) }),
+	parameters: scene({
+		threads: [THREAD_HEADLINE, THREAD_OLD_VERSION],
+		rects: pinnedOnServedVersion([THREAD_HEADLINE, THREAD_OLD_VERSION]),
+	}),
+	play: async ({ canvasElement }) => {
+		await expect(
+			await within(canvasElement).findByText("Not on this version"),
+		).toBeVisible();
+	},
 };
 
 export const SelectedThread: Story = {

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CircleAlertIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
+import { fn } from "storybook/test";
 import { Alert, AlertDescription, AlertTitle } from "./alert";
 import { Button } from "./button";
 
@@ -106,7 +107,7 @@ export const WithAction: Story = {
 						New workspaces cannot start on this machine until the host is
 						updated to 1.42.0.
 					</p>
-					<Button size="xs" variant="outline" className="mt-1">
+					<Button size="xs" variant="outline" className="mt-1" onClick={fn()}>
 						Update host
 					</Button>
 				</AlertDescription>

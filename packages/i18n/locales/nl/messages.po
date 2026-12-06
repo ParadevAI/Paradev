@@ -958,6 +958,9 @@ msgstr "{count, plural, one {in # werkruimte in de afgelopen 30 dagen} other {in
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {in # werkruimte in deze periode} other {in # werkruimtes in deze periode}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {in # werkruimte} other {in # werkruimtes}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {# pull request mergen?} other {# pull requests mergen?}}"
 
@@ -3366,9 +3369,6 @@ msgstr "In het kort"
 
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Minstens één team dat we kunnen noemen, het onze inbegrepen, haalt een heel kwartaal lang elke F4-drempel en publiceert de cijfers."
-
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Maximaal {AUTO_TOPUP_MONTHLY_LIMIT} keer per maand, dus tot {monthlyMax} per maand."
 
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Hoogstens {MAX_PREVIEW_PORTS} poorten kunnen een preview hebben."
@@ -6989,6 +6989,9 @@ msgstr "Huidig niveau"
 msgid "Current pace"
 msgstr "Huidig tempo"
 
+msgid "Current period"
+msgstr "Huidige periode"
+
 msgid "Current plan"
 msgstr "Huidig plan"
 
@@ -8102,9 +8105,6 @@ msgstr "Elk oppervlak heeft zijn eigen typografie. Wijzigingen zie je meteen in 
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Elke werkruimte krijgt een eigen cloudmachine en werkt door als je laptop dicht is. Kijk mee op je desktop of telefoon."
-
-msgid "Earlier period"
-msgstr "Vorige periode"
 
 msgid "Early 2024"
 msgstr "Begin 2024"
@@ -11360,6 +11360,12 @@ msgstr "Laatste 4 weken"
 msgid "Last 6 months"
 msgstr "Laatste 6 maanden"
 
+msgid "Last 7 days"
+msgstr "Afgelopen 7 dagen"
+
+msgid "Last 90 days"
+msgstr "Afgelopen 90 dagen"
+
 msgid "Last active"
 msgstr "Laatst actief"
 
@@ -11427,9 +11433,6 @@ msgstr "Latentie"
 
 msgid "Later messages are removed."
 msgstr "Latere berichten worden verwijderd."
-
-msgid "Later period"
-msgstr "Volgende periode"
 
 msgid "Latest"
 msgstr "Nieuwste"
@@ -15075,6 +15078,9 @@ msgstr "Onze investeerders"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Onze inschatting per augustus 2026, op basis van ons eigen team en de teams die we van dichtbij volgen. F3 staat grotendeels open. F4 staat grotendeels dicht. Dat gat is het werk."
 
+msgid "Out of credits"
+msgstr "Tegoed op"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Geheugen vol"
@@ -16026,6 +16032,9 @@ msgstr "Vorige overeenkomst"
 
 msgid "Previous page"
 msgstr "Vorige pagina"
+
+msgid "Previous period"
+msgstr "Vorige periode"
 
 msgid "Previous prompts"
 msgstr "Eerdere prompts"
@@ -22783,9 +22792,6 @@ msgstr "Gebruik"
 
 msgid "Usage is out of date"
 msgstr "De gebruiksgegevens zijn verouderd"
-
-msgid "Usage limit"
-msgstr "Gebruikslimiet"
 
 msgid "Usage limit reached"
 msgstr "Gebruikslimiet bereikt"

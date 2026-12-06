@@ -52,5 +52,3 @@ export function checkoutSessionParams(args: {
 		},
 	};
 }
-
-/** Auto top-ups allowed per month, so a runaway workload cannot buy without bound. */

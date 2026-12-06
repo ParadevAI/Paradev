@@ -1,9 +1,11 @@
+import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import type { CloudWorkspaceFailureReason } from "@superset/db/enums";
 import { cloudWorkspaceBoots, cloudWorkspaces } from "@superset/db/schema";
 import { and, eq, isNull, lt, or, type SQL, sql } from "drizzle-orm";
-import { logControl } from "../../lib/control-log";
+import { controlTags, logControl } from "../../lib/control-log";
 import { nudge } from "../../lib/realtime";
+import { stopSandbox } from "../../lib/sandbox";
 import { settleWorkspaceNow } from "./meter";
 import { nextSandboxNameFor } from "./provision";
 import { ARCHIVE_GRACE_SECONDS, reapWorkspaceFiles } from "./reap";
@@ -127,9 +129,11 @@ export async function findPastWait(
  * teardown(row): one conditional write takes the box name off the row, and
  * its status with it, while it is still in its status and past its wait;
  * then the box is deleted. A wake that lands first wins and this returns
- * false; "left" when the box or its drive stays for the leftover rule. An
- * archived row ends its boots and settles first, and its files go
- * with the box.
+ * false; "left" when the box or its drive stays for the leftover rule. A
+ * running box is stopped and kept for the next pass: Vercel reports a
+ * session's CPU and egress only once it is stopped, and drops the sessions of
+ * a deleted box. Its boots are settled before the delete. An archived row's
+ * files go with the box.
  */
 export async function retireWorkspace(
 	row: WaitingWorkspace,
@@ -144,17 +148,30 @@ export async function retireWorkspace(
 		eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
 		pastWait(row.status, now),
 	);
-	if (row.status === "archived") {
+	if (row.status !== "asleep") {
 		const [still] = await db
 			.select({ id: cloudWorkspaces.id })
 			.from(cloudWorkspaces)
 			.where(due);
 		if (!still) return false;
-		await recordBootEnd(scope, { sessionId: null, reason: "archived" });
-		await settleWorkspaceNow(row.id).catch((error) =>
-			console.error(`[cloud-workspace] ${row.id} final settle failed`, error),
-		);
+		const stopped = await stopSandbox(row.providerSandboxId).catch((error) => {
+			Sentry.captureException(error, { tags: controlTags(scope) });
+			return null;
+		});
+		if (stopped?.wasRunning) {
+			await recordBootEnd(scope, {
+				sessionId: stopped.sessionId,
+				reason: row.status === "archived" ? "archived" : "failed",
+			});
+			return false;
+		}
 	}
+	if (row.status === "archived") {
+		await recordBootEnd(scope, { sessionId: null, reason: "archived" });
+	}
+	await settleWorkspaceNow(row.id).catch((error) =>
+		console.error(`[cloud-workspace] ${row.id} final settle failed`, error),
+	);
 	const failAs = WAIT[row.status].failAs;
 	const [retired] = await db
 		.update(cloudWorkspaces)

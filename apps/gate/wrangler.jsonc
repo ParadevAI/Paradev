@@ -16,7 +16,15 @@
 	"vars": {
 		"SANDBOX_GATE_DOMAIN": "sandbox.supersetusercontent.com"
 	},
-	"observability": { "enabled": true },
+	"observability": {
+		"enabled": true,
+		"redact_query_string": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false,
+			"destinations": ["sazabi-logs"]
+		}
+	},
 	"dev": { "port": 8790 },
 	"env": {
 		// `bun run dev`: one hostname for every workspace, so the domain binding
