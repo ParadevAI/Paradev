@@ -1296,6 +1296,9 @@ msgstr "{noun, select, repository {Tentukan minimal satu repositori.} channel {T
 msgid "{openCount} open"
 msgstr "{openCount} terbuka"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} melakukan sebaliknya."
+
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Juga berubah di workspace ini: # file} other {Juga berubah di workspace ini: # file}}"
 
@@ -6650,6 +6653,9 @@ msgstr "Tidak bisa memperbarui pull request"
 msgid "Couldn't update the Chat setting"
 msgstr "Tidak dapat memperbarui pengaturan Chat"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "Tidak dapat memperbarui pengaturan pesan lanjutan"
+
 msgid "Couldn't update the queue"
 msgstr "Tidak dapat memperbarui antrean"
 
@@ -9498,6 +9504,9 @@ msgstr "Ikuti kami di LinkedIn"
 
 msgid "Follow us on X/Twitter"
 msgstr "Ikuti kami di X/Twitter"
+
+msgid "Follow-up messages"
+msgstr "Pesan lanjutan"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "Menindaklanjuti {who} di #{channel}"
@@ -16463,6 +16472,9 @@ msgstr "Pertanyaan"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Pertanyaan, masukan, dukungan, atau apa pun. Kirim pesan dan kami akan meneruskannya ke orang yang tepat."
 
+msgid "Queue"
+msgstr "Antrekan"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "Antrekan pesan · {SEND_NOW_KEYS} untuk mengirim sekarang"
 
@@ -20215,6 +20227,15 @@ msgstr "Tertinggal"
 
 msgid "Steer"
 msgstr "Arahkan"
+
+msgid "Steer message"
+msgstr "Arahkan dengan pesan"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "\"Arahkan\" mengirim pesan lanjutan ke giliran yang sedang berjalan. \"Antrekan\" menahannya sampai giliran selesai."
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "Arahkan giliran yang berjalan; ⌘↩ untuk mengantrekan"
 
 msgid "Step 1 of 2"
 msgstr "Langkah 1 dari 2"

@@ -1296,6 +1296,9 @@ msgstr "{noun, select, repository {En az bir depo belirtin.} channel {En az bir 
 msgid "{openCount} open"
 msgstr "{openCount} açık"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} tersini yapar."
+
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Bu çalışma alanında ayrıca değişen: # dosya} other {Bu çalışma alanında ayrıca değişen: # dosya}}"
 
@@ -6650,6 +6653,9 @@ msgstr "Pull request güncellenemedi"
 msgid "Couldn't update the Chat setting"
 msgstr "Sohbet ayarı güncellenemedi"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "Takip mesajı ayarı güncellenemedi"
+
 msgid "Couldn't update the queue"
 msgstr "Kuyruk güncellenemedi"
 
@@ -9498,6 +9504,9 @@ msgstr "LinkedIn'de bizi takip edin"
 
 msgid "Follow us on X/Twitter"
 msgstr "X/Twitter'da bizi takip edin"
+
+msgid "Follow-up messages"
+msgstr "Takip mesajları"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "#{channel} kanalında {who} ile devam etti"
@@ -16463,6 +16472,9 @@ msgstr "Sorular"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Sorular, geri bildirim, destek veya başka herhangi bir şey. Bir not gönderin, doğru kişiye yönlendirelim."
 
+msgid "Queue"
+msgstr "Kuyruğa al"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "Mesajı sıraya ekle · Şimdi göndermek için {SEND_NOW_KEYS}"
 
@@ -20215,6 +20227,15 @@ msgstr "Geride kalır"
 
 msgid "Steer"
 msgstr "Yönlendir"
+
+msgid "Steer message"
+msgstr "Mesajla yönlendir"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "\"Yönlendir\" takip mesajını süren tura gönderir. \"Kuyruğa al\" tur bitene kadar bekletir."
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "Çalışan turu yönlendir; kuyruğa almak için ⌘↩"
 
 msgid "Step 1 of 2"
 msgstr "Adım 1/2"

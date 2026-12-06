@@ -80,6 +80,7 @@ export function WorkDrawer({
 		activeKey !== null && entries.has(activeKey) ? activeKey : lastKey;
 	const keySignature = keys.join("\n");
 	const hasActionableEntry = actionableQueue && queued.length > 0;
+	const firstQueuedId = queued[0]?.id;
 	const canActOn = (prompt: UserMessage) =>
 		actionableQueue && !sending.includes(prompt);
 
@@ -99,8 +100,12 @@ export function WorkDrawer({
 				);
 				return focusStop(rows.at(-1) ?? stops.at(-1));
 			},
+			steerFirst: () => {
+				if (firstQueuedId && actionableQueue)
+					queueActions.onSteer(firstQueuedId);
+			},
 		}),
-		[hasActionableEntry],
+		[hasActionableEntry, firstQueuedId, actionableQueue, queueActions.onSteer],
 	);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: re-check focus whenever the stops change

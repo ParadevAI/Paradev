@@ -822,7 +822,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				options.live
 					.require(parsed.sessionId)
 					.prompt(parsed.content, parsed.clientId, {
-						steerTurnId: parsed.steer?.expectedTurnId,
+						steerTurnId:
+							parsed.steer?.expectedTurnId ?? parsed.softSteer?.expectedTurnId,
+						softSteer: parsed.steer === undefined,
 						snapshotWorktree: parsed.snapshotWorktree === true,
 					}),
 			);
