@@ -18495,9 +18495,6 @@ msgstr "En alta kaydır"
 msgid "Scroll to Bottom"
 msgstr "En alta kaydır"
 
-msgid "Scroll to the first session"
-msgstr "İlk oturuma git"
-
 msgid "SDK & public API"
 msgstr "SDK ve herkese açık API"
 
@@ -18971,6 +18968,9 @@ msgstr "Kendi sunucunuzda"
 
 msgid "Send"
 msgstr "Gönder"
+
+msgid "Send a message to start this chat."
+msgstr "Bu sohbeti başlatmak için bir mesaj gönderin."
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "{organizationName} kuruluşuna katılmak için davet gönderin. 48 saat içinde sona erer."

@@ -18495,9 +18495,6 @@ msgstr "Přejít dolů"
 msgid "Scroll to Bottom"
 msgstr "Přejít dolů"
 
-msgid "Scroll to the first session"
-msgstr "Přejít na první relaci"
-
 msgid "SDK & public API"
 msgstr "SDK a veřejné API"
 
@@ -18971,6 +18968,9 @@ msgstr "Vlastní hosting"
 
 msgid "Send"
 msgstr "Odeslat"
+
+msgid "Send a message to start this chat."
+msgstr "Pošlete zprávu a začněte tento chat."
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Pošlete pozvánku do {organizationName}. Platnost vyprší za 48 hodin."

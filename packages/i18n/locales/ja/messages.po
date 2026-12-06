@@ -18495,9 +18495,6 @@ msgstr "一番下へスクロール"
 msgid "Scroll to Bottom"
 msgstr "一番下までスクロール"
 
-msgid "Scroll to the first session"
-msgstr "最初のセッションへ移動"
-
 msgid "SDK & public API"
 msgstr "SDKと公開API"
 
@@ -18971,6 +18968,9 @@ msgstr "セルフホスト"
 
 msgid "Send"
 msgstr "送信"
+
+msgid "Send a message to start this chat."
+msgstr "メッセージを送信してこのチャットを開始します。"
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "{organizationName}への招待を送ります。48時間で失効します。"

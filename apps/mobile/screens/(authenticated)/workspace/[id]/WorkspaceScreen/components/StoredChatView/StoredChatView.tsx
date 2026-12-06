@@ -8,6 +8,7 @@ import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { useColumnInset } from "@/lib/layout";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
+import { HistoryFailedRow } from "../../../components/HistoryFailedRow";
 import {
 	type TextRow,
 	useChatTranscript,
@@ -15,7 +16,6 @@ import {
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
 import { ConnectionPill } from "./components/ConnectionPill";
-import { HistoryFailedRow } from "./components/HistoryFailedRow";
 import { useCountdown } from "./hooks/useCountdown";
 
 const PILL_SPACE = 46;

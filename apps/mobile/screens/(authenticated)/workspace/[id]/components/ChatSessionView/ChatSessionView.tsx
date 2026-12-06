@@ -53,6 +53,8 @@ import {
 } from "../../utils/pullRequest";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
+import { HistoryFailedRow } from "../HistoryFailedRow";
+import { ChatEmptyState } from "./components/ChatEmptyState";
 import { ChatLoadState } from "./components/ChatLoadState";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
@@ -448,7 +450,12 @@ export const ChatSessionView = forwardRef<
 						data={textRows}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
-							chat.hasOlder ? (
+							chat.history === "failed" ? (
+								<HistoryFailedRow
+									onRetry={chat.retryHistory}
+									retrying={false}
+								/>
+							) : chat.hasOlder ? (
 								<Pressable
 									accessibilityRole="button"
 									className="bg-secondary mb-4 self-center rounded-full px-3.5 py-1.5 active:opacity-70"
@@ -473,6 +480,12 @@ export const ChatSessionView = forwardRef<
 				empty={textRows.length === 0}
 				loading={!loaded || chat.history === "retrying"}
 			/>
+			{loaded &&
+			chat.history === "loaded" &&
+			textRows.length === 0 &&
+			!hasPendingLaunch ? (
+				<ChatEmptyState />
+			) : null}
 			<View
 				className="absolute inset-x-0 bottom-0 gap-2 pb-2"
 				style={{ paddingHorizontal: columnInset - 4 }}

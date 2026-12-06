@@ -18495,9 +18495,6 @@ msgstr "Przewiń na dół"
 msgid "Scroll to Bottom"
 msgstr "Przewiń na dół"
 
-msgid "Scroll to the first session"
-msgstr "Przejdź do pierwszej sesji"
-
 msgid "SDK & public API"
 msgstr "SDK i publiczne API"
 
@@ -18971,6 +18968,9 @@ msgstr "Własny hosting"
 
 msgid "Send"
 msgstr "Wyślij"
+
+msgid "Send a message to start this chat."
+msgstr "Wyślij wiadomość, aby rozpocząć ten czat."
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Wyślij zaproszenie do {organizationName}. Wygasa po 48 godzinach."

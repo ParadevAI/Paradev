@@ -18495,9 +18495,6 @@ msgstr "Vai in fondo"
 msgid "Scroll to Bottom"
 msgstr "Vai in fondo"
 
-msgid "Scroll to the first session"
-msgstr "Vai alla prima sessione"
-
 msgid "SDK & public API"
 msgstr "SDK e API pubbliche"
 
@@ -18971,6 +18968,9 @@ msgstr "Self-hosted"
 
 msgid "Send"
 msgstr "Invia"
+
+msgid "Send a message to start this chat."
+msgstr "Invia un messaggio per iniziare questa chat."
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Invia un invito a entrare in {organizationName}. Scade tra 48 ore."

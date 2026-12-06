@@ -18495,9 +18495,6 @@ msgstr "滾動到底部"
 msgid "Scroll to Bottom"
 msgstr "滾動到底部"
 
-msgid "Scroll to the first session"
-msgstr "回到第一個會話"
-
 msgid "SDK & public API"
 msgstr "SDK與公開API"
 
@@ -18971,6 +18968,9 @@ msgstr "自行託管"
 
 msgid "Send"
 msgstr "傳送"
+
+msgid "Send a message to start this chat."
+msgstr "傳送訊息以開始此聊天。"
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "傳送加入{organizationName}的邀請。48小時後過期。"
