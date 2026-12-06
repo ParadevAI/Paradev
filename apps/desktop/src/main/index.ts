@@ -7,6 +7,7 @@ import { msg } from "@lingui/core/macro";
 import {
 	serializePluginChange,
 	setAgentSetupTemplatesDir,
+	setupShellWrappers,
 } from "@superset/agent-setup";
 import { i18n, initI18nAsync } from "@superset/i18n";
 import { browserHistory, settings, workspaces } from "@superset/local-db";
@@ -670,6 +671,7 @@ if (!gotTheLock) {
 		// The vite build copies @superset/agent-setup's templates (plus the
 		// bundled Claude plugin) next to this bundle; see vite/helpers.ts.
 		setAgentSetupTemplatesDir(path.join(__dirname, "templates"));
+		setupShellWrappers();
 		void finishPendingOrganizationForget().catch((error) =>
 			console.error("[main] Failed to remove organization plugins:", error),
 		);
