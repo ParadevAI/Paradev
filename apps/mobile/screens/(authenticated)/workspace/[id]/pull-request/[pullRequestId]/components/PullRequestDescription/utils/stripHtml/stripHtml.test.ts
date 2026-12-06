@@ -23,6 +23,8 @@ describe("stripHtml", () => {
 		expect(stripHtml("- item\n  <p>Continued</p>")).toBe("- item\n  Continued");
 		expect(stripHtml("`x` - <p>text</p>")).toBe("`x` - text");
 		expect(stripHtml("**<p>Bold</p>**")).toBe("**Bold**");
+		expect(stripHtml("One</p><p>**Two**")).toBe("One **Two**");
+		expect(stripHtml("<p>Done</p>.")).toBe("Done.");
 		expect(stripHtml("<!-- a long template note -->Fix</p>\n- item")).toBe(
 			"Fix\n- item",
 		);
