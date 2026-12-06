@@ -37,6 +37,7 @@ const meta = {
 	decorators: [
 		(Story, { parameters }) => (
 			<div
+				data-tab-bar-frame
 				className="overflow-hidden rounded-md border border-border"
 				style={{ width: parameters.tabBarWidth ?? "100%" }}
 			>
@@ -151,7 +152,7 @@ export const LeadingAndTrailing: Story = {
 };
 
 export const NarrowDragGutter: Story = {
-	parameters: { paneAppearance: "cards", tabBarWidth: 180 },
+	parameters: { paneAppearance: "cards", tabBarWidth: 140 },
 	args: {
 		dragGutter: true,
 		renderTabBarTrailing: () => (
@@ -168,10 +169,13 @@ export const NarrowDragGutter: Story = {
 		const trailing = within(canvasElement).getByRole("button", {
 			name: "Toggle the right pane",
 		});
-		const frame = canvasElement.querySelector<HTMLElement>(".overflow-hidden");
+		const frame = canvasElement.querySelector<HTMLElement>(
+			"[data-tab-bar-frame]",
+		);
+		await expect(frame).not.toBeNull();
 		await waitFor(() =>
 			expect(trailing.getBoundingClientRect().right).toBeLessThanOrEqual(
-				frame?.getBoundingClientRect().right ?? 0,
+				frame?.getBoundingClientRect().right ?? Number.NEGATIVE_INFINITY,
 			),
 		);
 	},
