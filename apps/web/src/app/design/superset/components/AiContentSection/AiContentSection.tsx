@@ -219,7 +219,11 @@ export function AiContentSection() {
 			>
 				<Checkpoint className="w-full">
 					<CheckpointIcon />
-					<CheckpointTrigger tooltip="Restore the conversation to this point">
+					<CheckpointTrigger
+						tooltip={i18n._(
+							msg({ message: "Restore the conversation to this point" }),
+						)}
+					>
 						<Trans>Checkpoint · before tooltip refactor</Trans>
 					</CheckpointTrigger>
 				</Checkpoint>

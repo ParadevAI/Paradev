@@ -363,7 +363,7 @@ export function OverlaysSection() {
 						<CommandEmpty>
 							<Trans>No results found.</Trans>
 						</CommandEmpty>
-						<CommandGroup heading="Workspaces">
+						<CommandGroup heading={i18n._(msg({ message: "Workspaces" }))}>
 							<CommandItem>
 								<RocketIcon />
 								<Trans>New workspace</Trans>
@@ -375,7 +375,7 @@ export function OverlaysSection() {
 							</CommandItem>
 						</CommandGroup>
 						<CommandSeparator />
-						<CommandGroup heading="Settings">
+						<CommandGroup heading={i18n._(msg({ message: "Settings" }))}>
 							<CommandItem>
 								<SettingsIcon />
 								<Trans>Open settings</Trans>

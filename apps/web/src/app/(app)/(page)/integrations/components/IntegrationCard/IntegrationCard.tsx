@@ -99,9 +99,12 @@ export function IntegrationCard({
 			</div>
 
 			{/* Bottom: Description */}
-			<div className="relative z-10 h-[2.6em] w-full text-sm leading-[1.3em] text-foreground/80">
+			<p
+				title={description}
+				className="relative z-10 line-clamp-2 h-[2.6em] w-full shrink-0 text-sm leading-[1.3em] text-foreground/80"
+			>
 				{description}
-			</div>
+			</p>
 		</div>
 	);
 

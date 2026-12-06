@@ -23,6 +23,9 @@ export const FromLinear: Story = {
 		await expect(
 			body.getByText(/Track and manage tasks synced from Linear/),
 		).toBeVisible();
+		await expect(
+			document.querySelector("[data-slot='dialog-overlay']"),
+		).toBeVisible();
 	},
 };
 

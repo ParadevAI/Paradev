@@ -1,27 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type ReactNode, useEffect, useState } from "react";
 import { expect, waitFor, within } from "storybook/test";
 import { storyRouter } from "@/lib/storybook/next-navigation";
 import { webParameters } from "@/lib/storybook/story-context";
 import { ConnectorCallbackToast } from "./ConnectorCallbackToast";
 
-function AfterToaster({ children }: { children: ReactNode }) {
-	const [ready, setReady] = useState(false);
-	useEffect(() => setReady(true), []);
-	return ready ? children : null;
-}
-
 const meta = {
 	title: "Connect/Callback toast",
 	component: ConnectorCallbackToast,
 	args: { slug: "linear", plugin: "Linear" },
-	decorators: [
-		(Story) => (
-			<AfterToaster>
-				<Story />
-			</AfterToaster>
-		),
-	],
 } satisfies Meta<typeof ConnectorCallbackToast>;
 
 export default meta;

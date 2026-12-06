@@ -85,8 +85,13 @@ export const LongDescription: Story = {
 			"Sync issues both ways, start agents from Linear tasks, post progress back as comments, and close issues when the pull request merges.",
 	},
 	play: async ({ canvasElement }) => {
-		await expect(
-			within(canvasElement).getByText(/close issues when the pull request/),
-		).toBeInTheDocument();
+		const description = within(canvasElement).getByText(
+			/close issues when the pull request/,
+		);
+		await expect(description).toHaveAttribute(
+			"title",
+			expect.stringContaining("close issues when the pull request merges."),
+		);
+		await expect(getComputedStyle(description).webkitLineClamp).toBe("2");
 	},
 };
