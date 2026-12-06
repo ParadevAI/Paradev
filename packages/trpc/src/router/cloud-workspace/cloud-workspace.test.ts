@@ -40,7 +40,14 @@ let queuedJobs: { launch?: { surface?: string; effort?: string } }[] = [];
 let environmentSize: string | null = null;
 let sizeLookups: (string | null | undefined)[] = [];
 
-stub(db.query.cloudWorkspaces, { findFirst: async () => ROW });
+stub(db.query.cloudWorkspaces, {
+	findFirst: async () => ROW,
+	findMany: async () => [
+		{ ...ROW, status: "provisioning", sandboxUrl: null },
+		{ ...ROW, id: "other-org-row", organizationId: "org-2" },
+		{ ...ROW, id: "no-cloud-row", organizationId: "org-3" },
+	],
+});
 stub(db.query.environments, {
 	findFirst: async () => ({
 		id: ENVIRONMENT_ID,
@@ -78,6 +85,12 @@ stub(jobs, {
 });
 stub(guards, {
 	assertMember: async () => {},
+	isMember: async (_ctx: unknown, organizationId: string) =>
+		organizationId !== "org-2",
+	cloudAccess: async (_ctx: unknown, organizationId: string) => ({
+		enabled: organizationId === "org-1",
+		account: "",
+	}),
 	assertCloudAccess: async () => {},
 });
 stub(access, { canOpenWorkspace: async () => true });
@@ -147,11 +160,14 @@ stub(sandbox, {
 			sessionId: "session_1",
 		};
 	},
-	mintSandboxGateAccess: async () => ({
-		url: "https://gate.example",
-		token: "ticket",
-		expiresAt: new Date(Date.now() + 60_000),
-	}),
+	mintSandboxGateAccess: async (args: { target?: string }) => {
+		mintedTargets.push(args.target);
+		return {
+			url: "https://gate.example",
+			token: "ticket",
+			expiresAt: new Date(Date.now() + 60_000),
+		};
+	},
 	stopAndSnapshot: async () => ({ sessionId: "session_1" }),
 	deleteSandbox: async () => {},
 	environmentRepositoryRows: async () => [
@@ -161,6 +177,7 @@ stub(sandbox, {
 	recordWorkspaceRepositories: async () => {},
 	workspaceBranchName: () => "paradev/ws-1",
 });
+const mintedTargets: (string | undefined)[] = [];
 let wakeFailure: Error | null = null;
 const markedUnavailable: string[] = [];
 stub(wake, {
@@ -434,5 +451,18 @@ describe("cloudWorkspace.access with wake, past the wake deadline", () => {
 		expect(error.message).toBe("The cloud workspace could not start");
 		expect(error.cause.i18nKey).toBe(CLOUD_WORKSPACE_NOT_STARTED_KEY);
 		expect(markedUnavailable).toEqual([]);
+	});
+});
+
+describe("cloudWorkspace.tickets", () => {
+	test("tickets a box still being made without a target, skips rows in an organization the caller is not in or has no cloud access in, and asks neither the provider nor a wake", async () => {
+		mintedTargets.length = 0;
+		running = true;
+		const { tickets } = await caller.cloudWorkspace.tickets({
+			ids: [WORKSPACE_ID, "4c9e0b1a-2d3f-4a5b-8c6d-7e8f9a0b1c2d"],
+		});
+		expect(tickets.map((ticket) => ticket.id)).toEqual([WORKSPACE_ID]);
+		expect(mintedTargets).toEqual([undefined]);
+		expect(peakDescribing).toBe(0);
 	});
 });
