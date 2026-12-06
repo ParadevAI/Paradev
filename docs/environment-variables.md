@@ -105,6 +105,8 @@ or the value arrives empty.
 
 `SUPERSET_SANDBOX_AGENT_TERMINAL_ID` is an internal first-boot variable. The desktop's create flow chooses the id, the API passes it with the launch, and host-service starts the agent's chat or terminal under it so the desktop can open that pane by the exact id. It is not a deployment secret: do not add it to `.env` templates, the API env schema, or deploy workflows.
 
+`SUPERSET_SANDBOX_AGENT_SESSION_ID` is an internal first-boot variable. The creating client may choose it, the API passes it with the launch, and host-service creates the launch's chat session under it when the id is free, so the client can open that chat by the exact id. It is not a deployment secret: do not add it to `.env` templates, the API env schema, or deploy workflows.
+
 ## Browser OAuth origin
 
 `BROWSER_API_URL` is an optional server setting in API, auth, and tRPC. It falls

@@ -48,6 +48,26 @@ function createSession(runtime: ChatRuntime, scopeId = "workspace-1") {
 }
 
 describe("chat commands", () => {
+	test("createSession takes the caller's id when it is free, and a fresh one when it is taken", async () => {
+		const { runtime } = newRuntime();
+		const sessionId = randomUUID();
+		const create = () =>
+			runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				sessionId,
+			});
+		expect(create().sessionId).toBe(sessionId);
+		const taken = runtime.commands.getSession({ sessionId }).session;
+
+		const retried = create().sessionId;
+		expect(retried).not.toBe(sessionId);
+		expect(runtime.commands.getSession({ sessionId }).session).toEqual(taken);
+		await runtime.dispose();
+	});
+
 	test("closeSession reports the session's workspace once its agent stops", async () => {
 		const { harnesses } = fakeHarnessRegistry(SCRIPT);
 		const scopes: string[] = [];
