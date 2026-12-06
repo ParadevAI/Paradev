@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileCodeIcon } from "lucide-react";
+import { expect } from "storybook/test";
 import { Task, TaskContent, TaskItem, TaskItemFile, TaskTrigger } from "./task";
 
 function Steps() {
@@ -100,4 +101,9 @@ export const LongTitle: Story = {
 			</Task>
 		</div>
 	),
+	play: async ({ canvasElement }) => {
+		for (const icon of canvasElement.querySelectorAll("svg")) {
+			await expect(icon.getBoundingClientRect().width).toBe(16);
+		}
+	},
 };

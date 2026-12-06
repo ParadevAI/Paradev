@@ -111,7 +111,7 @@ function Composer({
 				<PromptInputFooter>
 					<PromptInputTools>
 						<PromptInputActionMenu>
-							<PromptInputActionMenuTrigger aria-label="Add" />
+							<PromptInputActionMenuTrigger />
 							<PromptInputActionMenuContent>
 								<PromptInputActionAddAttachments />
 								<PromptInputActionMenuItem>
@@ -193,7 +193,7 @@ export const SubmitDisabled: Story = {
 export const ActionMenuOpen: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.click(
-			within(canvasElement).getByRole("button", { name: "Add" }),
+			within(canvasElement).getByRole("button", { name: "More actions" }),
 		);
 		await waitFor(() =>
 			expect(within(document.body).getByRole("menu")).toBeVisible(),

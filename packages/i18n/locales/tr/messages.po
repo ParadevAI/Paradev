@@ -13135,6 +13135,9 @@ msgstr "Sonraki eşleşme"
 msgid "Next page"
 msgstr "Sonraki sayfa"
 
+msgid "Next question"
+msgstr "Sonraki soru"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Sağ kenar çubuğunda sonraki sekme"
 
@@ -16035,6 +16038,9 @@ msgstr "Önceki dönem"
 
 msgid "Previous prompts"
 msgstr "Önceki istemler"
+
+msgid "Previous question"
+msgstr "Önceki soru"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Sağ kenar çubuğunda önceki sekme"

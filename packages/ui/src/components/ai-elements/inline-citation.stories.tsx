@@ -120,7 +120,13 @@ const cardIsOpen: Story["play"] = async () => {
 	);
 };
 
-export const Closed: Story = {};
+export const Closed: Story = {
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText(/\+2$/).textContent).toBe(
+			"react.dev +2",
+		);
+	},
+};
 
 export const Open: Story = {
 	args: { defaultOpen: true },
@@ -157,6 +163,12 @@ export const SourceIsNotAUrl: Story = {
 				description: "Wait for a result with findBy or waitFor.",
 			},
 		],
+	},
+	play: async ({ canvasElement }) => {
+		const label = within(canvasElement).getByText(
+			"docs/storybook.md, section Interactions",
+		);
+		await expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
 	},
 };
 

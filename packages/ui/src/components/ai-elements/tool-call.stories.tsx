@@ -43,6 +43,11 @@ export const Failed: Story = {
 		subtitle: "apps/desktop/src/main/missing-module.ts",
 		isError: true,
 	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Read")).toHaveClass("text-destructive");
+		await expect(canvas.getByRole("img", { name: "Failed" })).toBeVisible();
+	},
 };
 
 export const ClickableSubtitle: Story = {

@@ -13135,6 +13135,9 @@ msgstr "Следующее совпадение"
 msgid "Next page"
 msgstr "Следующая страница"
 
+msgid "Next question"
+msgstr "Следующий вопрос"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Следующая вкладка правой боковой панели"
 
@@ -16035,6 +16038,9 @@ msgstr "Предыдущий период"
 
 msgid "Previous prompts"
 msgstr "Предыдущие промпты"
+
+msgid "Previous question"
+msgstr "Предыдущий вопрос"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Предыдущая вкладка правой боковой панели"

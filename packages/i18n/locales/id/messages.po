@@ -13135,6 +13135,9 @@ msgstr "Kecocokan berikutnya"
 msgid "Next page"
 msgstr "Halaman berikutnya"
 
+msgid "Next question"
+msgstr "Pertanyaan berikutnya"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Tab Sidebar Kanan Berikutnya"
 
@@ -16035,6 +16038,9 @@ msgstr "Periode sebelumnya"
 
 msgid "Previous prompts"
 msgstr "Prompt sebelumnya"
+
+msgid "Previous question"
+msgstr "Pertanyaan sebelumnya"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Tab Sidebar Kanan Sebelumnya"

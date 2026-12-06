@@ -76,9 +76,12 @@ export const Truncated: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByRole("button", { name: "Expand" })).toBeVisible();
-		await expect(
-			canvas.getByRole("button", { name: "Show more" }),
-		).toBeVisible();
+		const showMore = canvas.getByRole("button", { name: "Show more" });
+		await expect(showMore).toBeVisible();
+		const codeArea = showMore.parentElement?.previousElementSibling;
+		await expect(showMore.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+			codeArea?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
+		);
 	},
 };
 

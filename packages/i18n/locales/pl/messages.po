@@ -13135,6 +13135,9 @@ msgstr "Następne dopasowanie"
 msgid "Next page"
 msgstr "Następna strona"
 
+msgid "Next question"
+msgstr "Następne pytanie"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Następna karta prawego paska bocznego"
 
@@ -16035,6 +16038,9 @@ msgstr "Poprzedni okres"
 
 msgid "Previous prompts"
 msgstr "Poprzednie prompty"
+
+msgid "Previous question"
+msgstr "Poprzednie pytanie"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Poprzednia karta prawego paska bocznego"

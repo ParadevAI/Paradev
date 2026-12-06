@@ -13135,6 +13135,9 @@ msgstr "Volgende overeenkomst"
 msgid "Next page"
 msgstr "Volgende pagina"
 
+msgid "Next question"
+msgstr "Volgende vraag"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Volgend tabblad in de rechterzijbalk"
 
@@ -16035,6 +16038,9 @@ msgstr "Vorige periode"
 
 msgid "Previous prompts"
 msgstr "Eerdere prompts"
+
+msgid "Previous question"
+msgstr "Vorige vraag"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Vorig tabblad in de rechterzijbalk"

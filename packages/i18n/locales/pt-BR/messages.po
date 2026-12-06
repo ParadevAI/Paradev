@@ -13135,6 +13135,9 @@ msgstr "Próxima ocorrência"
 msgid "Next page"
 msgstr "Próxima página"
 
+msgid "Next question"
+msgstr "Próxima pergunta"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Próxima aba da barra lateral direita"
 
@@ -16035,6 +16038,9 @@ msgstr "Período anterior"
 
 msgid "Previous prompts"
 msgstr "Prompts anteriores"
+
+msgid "Previous question"
+msgstr "Pergunta anterior"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Aba anterior da barra lateral direita"

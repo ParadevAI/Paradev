@@ -13129,6 +13129,9 @@ msgstr "Наступний збіг"
 msgid "Next page"
 msgstr "Наступна сторінка"
 
+msgid "Next question"
+msgstr "Наступне питання"
+
 msgid "Next Right Sidebar Tab"
 msgstr "Наступна вкладка правої бічної панелі"
 
@@ -16029,6 +16032,9 @@ msgstr "Попередній період"
 
 msgid "Previous prompts"
 msgstr "Попередні промпти"
+
+msgid "Previous question"
+msgstr "Попереднє питання"
 
 msgid "Previous Right Sidebar Tab"
 msgstr "Попередня вкладка правої бічної панелі"

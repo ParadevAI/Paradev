@@ -103,3 +103,32 @@ export const SearchesOnly: Story = {
 	},
 	play: ExploredExpanded.play,
 };
+
+export const KeyboardToggle: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const header = canvas.getByRole("button", { name: /Explored/ });
+		await expect(header).toHaveAttribute("aria-expanded", "false");
+		header.focus();
+		await userEvent.keyboard("{Enter}");
+		await expect(header).toHaveAttribute("aria-expanded", "true");
+		await expect(canvas.getAllByText(/^(Read|Grepped)$/)[0]).toBeVisible();
+	},
+};
+
+export const WithFailedItem: Story = {
+	args: {
+		items: [
+			...DONE_ITEMS,
+			{
+				...read("apps/desktop/src/main/missing-module.ts"),
+				isError: true,
+			},
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: /Explored/ }));
+		await expect(canvas.getByRole("img", { name: "Failed" })).toBeVisible();
+	},
+};

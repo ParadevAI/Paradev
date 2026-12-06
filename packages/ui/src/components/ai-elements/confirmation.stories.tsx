@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CheckIcon, XIcon } from "lucide-react";
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import {
 	Confirmation,
 	ConfirmationAccepted,
@@ -103,4 +103,8 @@ export const LongRequest: Story = {
 			</ConfirmationActions>
 		</Confirmation>
 	),
+	play: async ({ canvasElement }) => {
+		const card = within(canvasElement).getByRole("alert");
+		await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+	},
 };

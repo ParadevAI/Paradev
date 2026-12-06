@@ -186,7 +186,7 @@ export const ContextContentBody = ({
 	className,
 	...props
 }: ContextContentBodyProps) => (
-	<div className={cn("w-full p-3", className)} {...props}>
+	<div className={cn("w-full p-3 empty:hidden", className)} {...props}>
 		{children}
 	</div>
 );
@@ -210,7 +210,7 @@ export const ContextContentFooter = ({
 				},
 			}).costUSD?.totalUSD
 		: undefined;
-	const totalCost = formatCurrency(costUSD ?? 0);
+	const totalCost = costUSD === undefined ? "—" : formatCurrency(costUSD);
 
 	return (
 		<div
@@ -258,7 +258,8 @@ export const ContextInputUsage = ({
 				usage: { input: inputTokens, output: 0 },
 			}).costUSD?.totalUSD
 		: undefined;
-	const inputCostText = formatCurrency(inputCost ?? 0);
+	const inputCostText =
+		inputCost === undefined ? undefined : formatCurrency(inputCost);
 
 	return (
 		<div
@@ -299,7 +300,8 @@ export const ContextOutputUsage = ({
 				usage: { input: 0, output: outputTokens },
 			}).costUSD?.totalUSD
 		: undefined;
-	const outputCostText = formatCurrency(outputCost ?? 0);
+	const outputCostText =
+		outputCost === undefined ? undefined : formatCurrency(outputCost);
 
 	return (
 		<div
@@ -340,7 +342,8 @@ export const ContextReasoningUsage = ({
 				usage: { reasoningTokens },
 			}).costUSD?.totalUSD
 		: undefined;
-	const reasoningCostText = formatCurrency(reasoningCost ?? 0);
+	const reasoningCostText =
+		reasoningCost === undefined ? undefined : formatCurrency(reasoningCost);
 
 	return (
 		<div
@@ -381,7 +384,8 @@ export const ContextCacheUsage = ({
 				usage: { cacheReads: cacheTokens, input: 0, output: 0 },
 			}).costUSD?.totalUSD
 		: undefined;
-	const cacheCostText = formatCurrency(cacheCost ?? 0);
+	const cacheCostText =
+		cacheCost === undefined ? undefined : formatCurrency(cacheCost);
 
 	return (
 		<div
