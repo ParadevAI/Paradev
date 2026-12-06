@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { db } from "@superset/db/client";
 import { cloudWorkspaces } from "@superset/db/schema";
+import { SANDBOX_PORTS } from "@superset/shared/sandbox/contract";
 import {
 	sandboxGateApiKey,
 	verifySandboxGateTicket,
@@ -10,9 +11,13 @@ import { eq } from "drizzle-orm";
 import { env } from "../../env";
 import { assertCloudAccess, assertMember } from "../../lib/cloud-guards";
 import { canOpenWorkspace } from "./access";
-import { isWaking } from "./wake-lock";
 
-export type GateAddress = { target: string } | "asleep" | "refused";
+export type GateAddress =
+	| { target: string }
+	| "asleep"
+	| "provisioning"
+	| "refused"
+	| "unknown";
 
 export async function isGateKey(header: string | null): Promise<boolean> {
 	const presented = Buffer.from(header?.replace(/^Bearer /, "") ?? "");
@@ -24,29 +29,28 @@ export async function isGateKey(header: string | null): Promise<boolean> {
 	);
 }
 
-/**
- * Where the gate forwards a ticket's requests now. Never wakes: a box being
- * made or woken is waited for, up to `timeoutMs`; any other box is asleep.
- */
+/** Where the gate forwards a ticket's requests now. Never wakes; holds only a box still being made. */
 export async function gateAddress(
 	ticket: string,
-	{ pollMs = 1_000, timeoutMs = 60_000 } = {},
+	{
+		polls = 60,
+		sleep = () => new Promise((resolve) => setTimeout(resolve, 1_000)),
+	}: { polls?: number; sleep?: () => Promise<unknown> } = {},
 ): Promise<GateAddress> {
 	const claims = await verifySandboxGateTicket(env.SANDBOX_GATE_SECRET, ticket);
-	if (!claims) return "refused";
+	if (!claims || claims.port !== SANDBOX_PORTS.hostService) return "refused";
 	const ctx = {
 		principal: { userId: claims.userId },
 		session: null,
 		activeOrganizationId: null,
 		sandboxCaller: null,
 	};
-	const deadline = Date.now() + timeoutMs;
-	for (let checked = false; ; checked = true) {
+	for (let poll = 0; ; poll++) {
 		const row = await db.query.cloudWorkspaces.findFirst({
 			where: eq(cloudWorkspaces.id, claims.workspaceId),
 		});
-		if (!row) return "refused";
-		if (!checked) {
+		if (!row) return "unknown";
+		if (poll === 0) {
 			try {
 				await assertMember(ctx, row.organizationId);
 				await assertCloudAccess(ctx, row.organizationId);
@@ -56,16 +60,12 @@ export async function gateAddress(
 			}
 			if (!(await canOpenWorkspace(row, claims.userId))) return "refused";
 		}
-		const pending =
-			row.status === "provisioning" ||
-			((row.status === "awake" || row.status === "asleep") &&
-				(await isWaking(row.id)));
-		if (!pending) {
+		if (row.status !== "provisioning") {
 			return row.status === "awake" && row.sandboxUrl
 				? { target: row.sandboxUrl }
 				: "asleep";
 		}
-		if (Date.now() >= deadline) return "asleep";
-		await new Promise((resolve) => setTimeout(resolve, pollMs));
+		if (poll >= polls) return "provisioning";
+		await sleep();
 	}
 }

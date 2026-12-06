@@ -6,6 +6,10 @@ import {
 	sandboxHostSecret,
 	verifySandboxGateTicket,
 } from "@superset/shared/sandbox/gate";
+import {
+	SANDBOX_PROVISIONING_STATUS,
+	SANDBOX_STOPPED_STATUS,
+} from "@superset/shared/sandbox/reach";
 import { assertEnv, type SandboxGateEnv } from "./env";
 
 /**
@@ -36,16 +40,18 @@ function refused(): Response {
 	return new Response(null, { status: 401, headers: CORS_HEADERS });
 }
 
-/** Released clients read exactly 410 as a stopped box and wake it. */
-function asleep(): Response {
-	return new Response(null, { status: 410, headers: CORS_HEADERS });
+const FORWARD_TIMEOUT_MS = 30_000;
+const API_TIMEOUT_MS = 75_000;
+
+function answer(status: number): Response {
+	return new Response(null, { status, headers: CORS_HEADERS });
 }
 
-/** The workspace's address now, from the API; it waits for a box being made or woken and never wakes one. */
-async function currentTarget(
+/** A new address, or what to answer instead; null when the API has no say (an unknown row, an error). */
+async function askApi(
 	env: SandboxGateEnv,
 	ticket: string,
-): Promise<string | 401 | 410 | null> {
+): Promise<{ target: string } | Response | null> {
 	const response = await fetch(
 		new URL("/api/cloud-workspaces/gate-address", env.NEXT_PUBLIC_API_URL),
 		{
@@ -55,12 +61,17 @@ async function currentTarget(
 				"content-type": "application/json",
 			},
 			body: JSON.stringify({ ticket }),
+			signal: AbortSignal.timeout(API_TIMEOUT_MS),
 		},
 	).catch(() => null);
-	if (response?.ok)
-		return ((await response.json()) as { target: string }).target;
-	if (response?.status === 403) return 401;
-	if (response?.status === 410) return 410;
+	if (response?.ok) return (await response.json()) as { target: string };
+	if (response?.status === 403) return refused();
+	if (
+		response?.status === SANDBOX_STOPPED_STATUS ||
+		response?.status === SANDBOX_PROVISIONING_STATUS
+	) {
+		return answer(response.status);
+	}
 	return null;
 }
 
@@ -105,33 +116,55 @@ export default {
 		const headers = new Headers(request.headers);
 		headers.set("authorization", `Bearer ${hostSecret}`);
 		headers.set(SUPERSET_USER_ID_HEADER, claims.userId);
-		const forward = (target: string) => {
+		// A body is a stream the first forward consumes; a WebSocket upgrade is a GET.
+		const replayable = request.method === "GET" || request.method === "HEAD";
+		const forward = async (target: string, timeoutMs?: number) => {
 			const upstream = new URL(`${url.pathname}${url.search}`, target);
 			if (upstream.searchParams.has(SANDBOX_GATE_TICKET_PARAM)) {
 				upstream.searchParams.set(SANDBOX_GATE_TICKET_PARAM, hostSecret);
 			}
-			return fetch(upstream, {
-				method: request.method,
-				headers,
-				body: replayable ? undefined : request.body,
-				redirect: "manual",
-			});
+			const controller = new AbortController();
+			const timer = timeoutMs
+				? setTimeout(() => controller.abort(), timeoutMs)
+				: undefined;
+			try {
+				return await fetch(upstream, {
+					method: request.method,
+					headers,
+					body: replayable ? undefined : request.body,
+					redirect: "manual",
+					signal: controller.signal,
+				});
+			} catch (error) {
+				if (controller.signal.aborted) return answer(504);
+				throw error;
+			} finally {
+				clearTimeout(timer);
+			}
 		};
-		// A body is a stream the first forward consumes; a WebSocket upgrade is a GET.
-		const replayable = request.method === "GET" || request.method === "HEAD";
 
-		let response: Response | null = null;
-		if (claims.target) {
-			response = await forward(claims.target);
-			const stopped = response.status === 410 || response.status === 502;
-			if (!replayable || !stopped) return withCors(response);
+		if (!claims.target) {
+			const current = await askApi(env, ticket);
+			if (!current) return answer(502);
+			if (current instanceof Response) return current;
+			return withCors(await forward(current.target));
 		}
-		const current = await currentTarget(env, ticket);
-		if (current === 401) return refused();
-		if (current === 410) return asleep();
-		if (!current || current === claims.target) {
-			return withCors(response ?? new Response(null, { status: 502 }));
+		const response = await forward(
+			claims.target,
+			replayable ? FORWARD_TIMEOUT_MS : undefined,
+		);
+		if (!replayable || ![410, 502, 504].includes(response.status)) {
+			return withCors(response);
 		}
-		return withCors(await forward(current));
+		const current = await askApi(env, ticket);
+		if (current instanceof Response) {
+			return current.status === SANDBOX_STOPPED_STATUS
+				? current
+				: withCors(response);
+		}
+		if (!current || current.target === claims.target) {
+			return withCors(response);
+		}
+		return withCors(await forward(current.target));
 	},
 } satisfies ExportedHandler<SandboxGateEnv>;
