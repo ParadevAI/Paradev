@@ -37,6 +37,7 @@ const markerSchema = z.object({
 export function recordUnfinishedChats(
 	runtime: ChatRuntime,
 	markerPath: string,
+	resuming: readonly ClosedChat[] = [],
 ): boolean {
 	if (!existsSync(markerPath)) return false;
 	const marker = markerSchema.safeParse(readMarker(markerPath));
@@ -45,7 +46,7 @@ export function recordUnfinishedChats(
 		pending,
 		JSON.stringify({
 			requestedAt: marker.success ? marker.data.requestedAt : Date.now(),
-			sessions: runtime.live.unfinished(),
+			sessions: [...resuming, ...runtime.live.unfinished()],
 		}),
 	);
 	renameSync(pending, markerPath);
@@ -63,8 +64,8 @@ export function resumeUnfinishedChats(options: {
 	/** False for a chat whose agent config can no longer carry it: it is offered, not continued on another account. */
 	keepsAccount?: (sessionId: string) => boolean;
 	now?: number;
-}): { resumed: number; offer: ClosedChat[] } {
-	const none = { resumed: 0, offer: [] };
+}): { resumed: ClosedChat[]; offer: ClosedChat[] } {
+	const none = { resumed: [], offer: [] };
 	if (!existsSync(options.markerPath)) return none;
 	const marker = markerSchema.safeParse(readMarker(options.markerPath));
 	try {
@@ -81,11 +82,11 @@ export function resumeUnfinishedChats(options: {
 		return parsed.success ? [parsed.data] : [];
 	});
 	const age = (options.now ?? Date.now()) - marker.data.requestedAt;
-	if (age > RESUME_MARKER_MAX_AGE_MS) return { resumed: 0, offer: sessions };
+	if (age > RESUME_MARKER_MAX_AGE_MS) return { resumed: [], offer: sessions };
 
 	const runtime = options.runtime();
 	const offer: ClosedChat[] = [];
-	let resumed = 0;
+	const resumed: ClosedChat[] = [];
 	for (const chat of sessions) {
 		const { sessionId: _sessionId, interrupted, prompts, ...session } = chat;
 		if (!runtime.live.supports(session.harness)) continue;
@@ -94,7 +95,7 @@ export function resumeUnfinishedChats(options: {
 			continue;
 		}
 		try {
-			runtime.commands.resumeSession({
+			const { sessionId } = runtime.commands.resumeSession({
 				...session,
 				sourceSessionId: chat.sessionId,
 				cwd: options.resolveCwd(session.scopeId),
@@ -105,13 +106,32 @@ export function resumeUnfinishedChats(options: {
 					...prompts,
 				],
 			});
-			resumed++;
+			resumed.push({ ...chat, sessionId });
 		} catch (error) {
 			console.warn("[chat-v3] could not resume a chat after the update", error);
 			offer.push(chat);
 		}
 	}
 	return { resumed, offer };
+}
+
+/**
+ * Takes the chats out of `resuming` whose agent has started or failed to
+ * start, and returns the ones that failed so they can be offered.
+ */
+export function settleResumedChats(
+	runtime: ChatRuntime,
+	resuming: Map<string, ClosedChat>,
+): ClosedChat[] {
+	const failed: ClosedChat[] = [];
+	for (const [sessionId, chat] of resuming) {
+		const state = runtime.live.get(sessionId)?.state;
+		if (!state || state.status === "starting") continue;
+		if (state.status !== "dead" && !state.harnessSessionId) continue;
+		resuming.delete(sessionId);
+		if (state.status === "dead") failed.push(chat);
+	}
+	return failed;
 }
 
 const closedChatSchema = sessionSchema
