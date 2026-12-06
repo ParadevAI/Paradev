@@ -59,6 +59,7 @@ type UsageEvent = {
 };
 let usageEvents: UsageEvent[] | null;
 let reservations: Map<string, UsageEvent>;
+let wheres: SQL[];
 
 function chain(rows: () => unknown[], onFrom?: (table: unknown) => void) {
 	const link = {
@@ -71,11 +72,13 @@ function chain(rows: () => unknown[], onFrom?: (table: unknown) => void) {
 			return link;
 		},
 		leftJoin: () => link,
-		where: () =>
-			Object.assign(Promise.resolve().then(rows), {
+		where: (where: SQL) => {
+			wheres.push(where);
+			return Object.assign(Promise.resolve().then(rows), {
 				returning: async () => rows(),
 				limit: async () => rows(),
-			}),
+			});
+		},
 	};
 	return link;
 }
@@ -274,6 +277,7 @@ beforeEach(() => {
 		activeCpuMs: null,
 		egressBytes: null,
 		crashed: false,
+		timedOut: false,
 	};
 	renewalAllowed = true;
 	finalizeError = null;
@@ -298,9 +302,17 @@ beforeEach(() => {
 	listed = [];
 	usageEvents = null;
 	reservations = new Map();
+	wheres = [];
 });
 
 describe("attachBootSession", () => {
+	test("a closed boot never takes a session", async () => {
+		await attachBootSession({ bootId: "boot_1", providerSandboxId: "ws-box" });
+		expect(dialect.sqlToQuery(wheres[0] as SQL).sql).toContain(
+			'"cloud_workspace_boots"."stopped_at" is null',
+		);
+	});
+
 	test("a boot another caller already attached to this session stays open", async () => {
 		updateMatches = false;
 		await attachBootSession({ bootId: "boot_1", providerSandboxId: "ws-box" });
@@ -472,7 +484,19 @@ describe("settleBoot", () => {
 		session = { ...(session as BoxSession), endedAt: NOW - MINUTE };
 		await settleBoot("boot_1");
 		expect(endReasonOf(writes.at(-1))).toBe(
-			'coalesce("cloud_workspace_boots"."end_reason", \'unknown\') []',
+			'coalesce("cloud_workspace_boots"."end_reason", $1) ["unknown"]',
+		);
+	});
+
+	test("a session Vercel ended at its timeout closes as idle, unless its stop site wrote a reason", async () => {
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			timedOut: true,
+		};
+		await settleBoot("boot_1");
+		expect(endReasonOf(writes.at(-1))).toBe(
+			'coalesce("cloud_workspace_boots"."end_reason", $1) ["idle"]',
 		);
 	});
 
@@ -481,6 +505,7 @@ describe("settleBoot", () => {
 			...(session as BoxSession),
 			endedAt: NOW - MINUTE,
 			crashed: true,
+			timedOut: false,
 		};
 		await settleBoot("boot_1");
 		expect(writes.at(-1)).toMatchObject({ endReason: "crashed" });
@@ -751,6 +776,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		activeCpuMs: null,
 		egressBytes: null,
 		crashed: false,
+		timedOut: false,
 	});
 	const timedOut: BoxSession = {
 		id: "sess_1",
@@ -761,6 +787,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		activeCpuMs: null,
 		egressBytes: null,
 		crashed: false,
+		timedOut: false,
 	};
 	const reconcile = () =>
 		reconcileCloudWorkspaceUsage({ active: [box], billingEnabled: true });

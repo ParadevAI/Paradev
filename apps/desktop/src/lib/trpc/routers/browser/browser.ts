@@ -1,13 +1,14 @@
-import type { PageViewportZoom } from "@superset/shared/page-zoom";
 import { observable } from "@trpc/server/observable";
 import { session } from "electron";
 import {
 	type BrowserOpenRequest,
 	browserManager,
+	guestUrlOrBlank,
 } from "main/lib/browser/browser-manager";
 import { clearPaneData } from "main/lib/browser/clear-pane-data";
+import { type PaneViewEvent, paneViews } from "main/lib/browser/pane-views";
 import { screenshotManager } from "main/lib/screenshot-manager";
-import { BROWSER_PARTITION } from "shared/constants";
+import { BROWSER_PARTITION, BROWSER_ZOOM } from "shared/constants";
 import type { ForwardedKey } from "shared/hotkey-chord";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";
@@ -40,8 +41,148 @@ export const createBrowserRouter = () => {
 			.input(z.object({ paneId: z.string() }))
 			.mutation(({ input }) => {
 				browserManager.unregister(input.paneId);
+				paneViews.destroy(input.paneId);
 				return { success: true };
 			}),
+
+		createView: publicProcedure
+			.input(
+				z.object({
+					paneId: z.string(),
+					url: z.string(),
+					workspaceId: z.string().optional(),
+				}),
+			)
+			.mutation(({ input, ctx }) => {
+				if (!ctx.senderWindow) return { webContentsId: null };
+				const webContentsId = paneViews.create(
+					input.paneId,
+					ctx.senderWindow,
+					guestUrlOrBlank(input.url),
+				);
+				browserManager.register(input.paneId, webContentsId, input.workspaceId);
+				return { webContentsId };
+			}),
+
+		placeView: publicProcedure
+			.input(
+				z.object({
+					paneId: z.string(),
+					rect: z.object({
+						x: z.number(),
+						y: z.number(),
+						width: z.number(),
+						height: z.number(),
+					}),
+					placement: z.enum(["shown", "parked", "hidden"]),
+				}),
+			)
+			.mutation(({ input }) => {
+				paneViews.place(input.paneId, input.rect, input.placement);
+			}),
+
+		onViewEvent: publicProcedure.subscription(({ ctx }) => {
+			return observable<PaneViewEvent>((emit) => {
+				const windowId = ctx.senderWindow?.id;
+				if (windowId == null) return () => {};
+				const handler = (event: PaneViewEvent) => emit.next(event);
+				paneViews.on(`event:${windowId}`, handler);
+				return () => {
+					paneViews.off(`event:${windowId}`, handler);
+				};
+			});
+		}),
+
+		getViewState: publicProcedure
+			.input(z.object({ paneId: z.string() }))
+			.query(({ input }) => paneViews.committed(input.paneId)),
+
+		captureView: publicProcedure
+			.input(z.object({ paneId: z.string() }))
+			.mutation(async ({ input }) => {
+				const wc = browserManager.getWebContents(input.paneId);
+				if (!wc) return { dataUrl: null };
+				// Chromium reports a view that presented no frame this way, or as an empty image.
+				const image = await wc.capturePage().catch((error: unknown) => {
+					if (error instanceof Error && error.message === "UnknownVizError") {
+						return null;
+					}
+					throw error;
+				});
+				if (!image || image.isEmpty()) return { dataUrl: null };
+				return {
+					dataUrl: `data:image/jpeg;base64,${image.toJPEG(85).toString("base64")}`,
+				};
+			}),
+
+		focusView: publicProcedure
+			.input(z.object({ paneId: z.string() }))
+			.mutation(({ input }) => {
+				browserManager.getWebContents(input.paneId)?.focus();
+			}),
+
+		focusHost: publicProcedure.mutation(({ ctx }) => {
+			ctx.senderWindow?.webContents.focus();
+		}),
+
+		findInPage: publicProcedure
+			.input(
+				z.object({
+					paneId: z.string(),
+					text: z.string(),
+					forward: z.boolean().optional(),
+					findNext: z.boolean().optional(),
+					matchCase: z.boolean().optional(),
+				}),
+			)
+			.mutation(({ input }) => {
+				const { paneId, text, ...options } = input;
+				browserManager.getWebContents(paneId)?.findInPage(text, options);
+			}),
+
+		stopFindInPage: publicProcedure
+			.input(
+				z.object({
+					paneId: z.string(),
+					action: z.enum([
+						"clearSelection",
+						"keepSelection",
+						"activateSelection",
+					]),
+				}),
+			)
+			.mutation(({ input }) => {
+				browserManager
+					.getWebContents(input.paneId)
+					?.stopFindInPage(input.action);
+			}),
+
+		print: publicProcedure
+			.input(z.object({ paneId: z.string() }))
+			.mutation(({ input }) => {
+				browserManager
+					.getWebContents(input.paneId)
+					?.print({ printBackground: true });
+			}),
+
+		setZoomFactor: publicProcedure
+			.input(
+				z.object({
+					paneId: z.string(),
+					factor: z.number().min(BROWSER_ZOOM.min).max(BROWSER_ZOOM.max),
+				}),
+			)
+			.mutation(({ input }) => {
+				browserManager
+					.getWebContents(input.paneId)
+					?.setZoomFactor(input.factor);
+			}),
+
+		stepZoomFactor: publicProcedure
+			.input(z.object({ paneId: z.string(), direction: z.enum(["in", "out"]) }))
+			.mutation(({ input }) => ({
+				factor: paneViews.stepZoom(input.paneId, input.direction),
+			})),
 
 		navigate: publicProcedure
 			.input(z.object({ paneId: z.string(), url: z.string() }))
@@ -252,20 +393,6 @@ export const createBrowserRouter = () => {
 				});
 			}),
 
-		onViewportZoom: publicProcedure
-			.input(z.object({ paneId: z.string() }))
-			.subscription(({ input }) => {
-				return observable<PageViewportZoom>((emit) => {
-					const handler = (viewport: PageViewportZoom) => {
-						emit.next(viewport);
-					};
-					browserManager.on(`viewport-zoom:${input.paneId}`, handler);
-					return () => {
-						browserManager.off(`viewport-zoom:${input.paneId}`, handler);
-					};
-				});
-			}),
-
 		// Renderer-registered canonical chords the main process should suppress in
 		// the focused guest and forward for replay (override/layout-aware).
 		setForwardableChords: publicProcedure
@@ -408,7 +535,11 @@ export const createBrowserRouter = () => {
 				z.object({
 					paneId: z.string(),
 					params: z
-						.object({ width: z.number(), height: z.number() })
+						.object({
+							width: z.number(),
+							height: z.number(),
+							scale: z.number().positive().max(1).optional(),
+						})
 						.nullable(),
 				}),
 			)

@@ -133,6 +133,10 @@ paradev ws archive --local WORKSPACE_ID
 In order: an isolated workspace with an agent already working in it, another agent in an existing
 workspace, what's running, what an agent is doing right now, and cleanup when you're done.
 
+Prefer the same project as the current workspace unless stated otherwise: another project or a
+project-less `--session` only when the user says so. `paradev ws get --local --json | jq -r .projectId`
+gives the id, and `ws create --local` defaults to it when `--project` is omitted.
+
 Those agents run in terminals. A user who asks for a new *session* or a *chat* means a chat agent
 session, which is a different namespace: use `paradev sessions`, not `agents create` or
 `terminals`. `terminals read` cannot read a chat session; prompt one with `sessions send`.
@@ -204,6 +208,12 @@ Three traps worth knowing before you touch catalogs:
   Tests see neither, which is why `apps/desktop/test-setup.ts` shims the macros and `i18n._`.
   Mock that module with a Proxy, never a spread — `i18n` is a class instance and a spread
   drops `load`/`activate`.
+
+## Animations
+
+A looping or scroll-driven animation may only change `transform`, `opacity`, `translate`, `rotate`, `scale` or `filter`. No unused keyframes, no stylesheet with keyframes that nothing imports, no indicator built from many separately animated elements, no looping animation on an `<svg>` or icon element (Chromium cannot composite its transform; wrap it, e.g. `SpinningIcon`), no `setInterval` under 1000 ms that sets React state.
+`apps/desktop/src/renderer/lib/animation-guard/` checks `apps/desktop/src/renderer`, `packages/ui/src`, `packages/panes/src` and `packages/chat-ui/src` in the desktop `bun test` (CI job "Test").
+To accept a cost on purpose, put `animation-guard-allow <rule>: <reason>` in a comment on the line above the code. Rules: `looping-paint`, `scroll-driven-paint`, `unused-keyframes`, `dead-stylesheet`, `animated-list`, `looping-svg`, `fast-state-timer`. Do not weaken the guard to get green.
 
 ## Plans and design notes
 

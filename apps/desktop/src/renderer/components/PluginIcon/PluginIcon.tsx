@@ -39,6 +39,7 @@ import { PeecIcon } from "./components/PeecIcon";
 import { ResendIcon } from "./components/ResendIcon";
 import { SazabiIcon } from "./components/SazabiIcon";
 import { SuperhumanIcon } from "./components/SuperhumanIcon";
+import { TraceRootIcon } from "./components/TraceRootIcon";
 import { WisprIcon } from "./components/WisprIcon";
 
 /**
@@ -82,6 +83,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	sazabi: { icon: SazabiIcon, color: "#FF0027" },
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },
+	traceroot: { icon: TraceRootIcon },
 	context7: { icon: LuBookOpen },
 	playwright: { icon: LuDrama, color: "#2EAD33" },
 	"chrome-devtools": { icon: SiGooglechrome, color: "#4285F4" },

@@ -14,10 +14,10 @@ import {
 	type TriggerProvider,
 } from "renderer/routes/_authenticated/_dashboard/automations/components/providers";
 import { providerLabelText } from "renderer/routes/_authenticated/_dashboard/automations/components/TriggersEditor/triggerMenu";
-import { describeRunError } from "renderer/routes/_authenticated/_dashboard/automations/utils/runErrorHelp";
 import { RUN_STATUS_META } from "renderer/routes/_authenticated/_dashboard/automations/utils/runStatus";
 import { runWorkspaceSearch } from "../../../utils/runWorkspaceSearch";
 import { RunPayloadPanel } from "../RunPayloadPanel";
+import { RunErrorPopover } from "./components/RunErrorPopover";
 
 export type OrgRun = RouterOutputs["automation"]["listOrgRuns"]["runs"][number];
 
@@ -113,16 +113,11 @@ export function RunRow({
 						<span>{i18n._(meta.label)}</span>
 					</span>
 					{run.error && (
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<span className="line-clamp-1 text-[11px] text-muted-foreground">
-									{describeRunError(run)}
-								</span>
-							</TooltipTrigger>
-							<TooltipContent className="max-w-sm whitespace-pre-wrap">
-								{describeRunError(run)}
-							</TooltipContent>
-						</Tooltip>
+						<RunErrorPopover
+							automationId={run.automationId}
+							error={run.error}
+							errorCode={run.errorCode}
+						/>
 					)}
 				</TableCell>
 

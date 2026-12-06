@@ -7,7 +7,11 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { LeaderboardHeader } from "@/app/[lang]/components/LeaderboardHeader";
 import { LeaderboardLayout } from "@/app/[lang]/components/LeaderboardLayout";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import {
 	fetchStandings,
 	fetchStats,
@@ -34,12 +38,12 @@ export async function generateMetadata(): Promise<Metadata> {
 		title,
 		description,
 		alternates: localizedAlternates(lang, "/leaderboard"),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: `${title} | ${BRAND.NAME}`,
 			description,
 			url: localeUrl(lang, "/leaderboard"),
 			images: ["/og-image.png"],
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: `${title} | ${BRAND.NAME}`,

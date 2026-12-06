@@ -52,7 +52,7 @@ export function register(server: McpServer): void {
 			openWorldHint: true,
 		},
 		description:
-			"Create a workspace. Without hostId it is a cloud workspace: it starts from `environment` (by id — a create without one, when several exist, fails listing the ids; its repositories are the checkouts; required when several environments have repositories), runs on Paradev's infrastructure so it keeps going when the user's laptop sleeps, and returns as soon as its row exists in status 'provisioning' — poll workspaces_list until it is 'awake'. It bills until deleted, so call workspaces_delete when the work is done. A cloud workspace takes `name`, `branch`, `machineSize` and at most one entry in `agents` (claude or codex); host-only fields are rejected. With hostId it is created on that host (see projects_list and hosts_list): use `checkout: local` to share the project checkout without switching branches, or omit checkout for an isolated worktree with a branch or PR; omit `projectId` (and `branch`/`pr`/`baseBranch`/`taskId`) for a project-less session. `agents` spawns agents once the workspace is ready (the equivalent of agents_create) and `command` runs a one-off shell command.",
+			"Create a workspace. Without hostId it is a cloud workspace: it starts from `environment` (by id — a create without one, when several exist, fails listing the ids; its repositories are the checkouts; required when several environments have repositories), runs on Paradev's infrastructure so it keeps going when the user's laptop sleeps, and returns as soon as its row exists in status 'provisioning' — poll workspaces_list until it is 'awake'. It bills until deleted, so call workspaces_delete when the work is done. A cloud workspace takes `name`, `branch`, `machineSize` and at most one entry in `agents` (claude or codex); host-only fields are rejected. With hostId it is created on that host (see hosts_list) and needs `projectId` or `session: true`: use the current workspace's project unless the user says otherwise, and a session only when the user asks for one. `checkout: local` shares the project checkout without switching branches; omit checkout for an isolated worktree with a branch or PR. `agents` spawns agents once the workspace is ready (the equivalent of agents_create) and `command` runs a one-off shell command.",
 		inputSchema: {
 			checkout: z
 				.enum(["worktree", "local"])
@@ -65,7 +65,13 @@ export function register(server: McpServer): void {
 				.uuid()
 				.optional()
 				.describe(
-					"Project UUID. Omit to create a project-less session (managed scratch folder).",
+					"Project UUID, required on a host unless `session` is true. Use the current workspace's project (its row in workspaces_list with hostId) unless the user names another; projects_list lists all.",
+				),
+			session: z
+				.boolean()
+				.optional()
+				.describe(
+					"Host only: true creates a project-less session (managed scratch folder) instead of a project workspace. Only when the user asks for a session; cannot be combined with `projectId`.",
 				),
 			name: z
 				.string()
@@ -138,6 +144,14 @@ export function register(server: McpServer): void {
 				return createInCloud(input, ctx);
 			}
 			const hostId = input.hostId;
+			if (input.session && input.projectId !== undefined) {
+				throw new Error("`session` cannot be combined with `projectId`");
+			}
+			if (!input.session && input.projectId === undefined) {
+				throw new Error(
+					"Pass `projectId` (the current workspace's is in workspaces_list with hostId; projects_list shows all) or `session: true` for a project-less scratch folder",
+				);
+			}
 			for (const field of ["environment", "machineSize"] as const) {
 				if (input[field] !== undefined) {
 					throw new Error(
@@ -155,7 +169,7 @@ export function register(server: McpServer): void {
 						throw new Error(`${field} cannot be combined with checkout local`);
 				}
 			}
-			if (input.projectId === undefined) {
+			if (input.session) {
 				for (const [field, value] of [
 					["checkout", input.checkout],
 					["branch", input.branch],
@@ -244,6 +258,7 @@ async function createInCloud(
 		environment?: string;
 		machineSize?: MachineSize;
 		projectId?: string;
+		session?: boolean;
 		checkout?: string;
 		pr?: number;
 		baseBranch?: string;
@@ -255,6 +270,7 @@ async function createInCloud(
 ) {
 	for (const [field, value] of [
 		["projectId", input.projectId],
+		["session", input.session || undefined],
 		["checkout", input.checkout],
 		["pr", input.pr],
 		["baseBranch", input.baseBranch],

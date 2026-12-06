@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { HiOutlineComputerDesktop, HiOutlineSignal } from "react-icons/hi2";
+import { SpinningIcon } from "../../../../../../atoms/SpinningIcon";
 
 export function RemoteAccessDemo() {
 	return (
@@ -30,7 +31,10 @@ export function RemoteAccessDemo() {
 						</div>
 						<div className="flex items-center gap-1">
 							<div className="w-6 h-px bg-foreground/20" />
-							<HiOutlineSignal className="size-4 text-pink-400 animate-pulse" />
+							<SpinningIcon
+								icon={HiOutlineSignal}
+								className="size-4 text-pink-400 animate-pulse"
+							/>
 							<div className="w-6 h-px bg-foreground/20" />
 						</div>
 						<div className="flex flex-col items-center gap-1.5">

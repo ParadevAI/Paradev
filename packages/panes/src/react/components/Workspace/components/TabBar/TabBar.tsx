@@ -54,6 +54,8 @@ function layoutTabWidth(track: HTMLElement): number {
 interface TabBarProps<TData> {
 	/** Classes for the bar row, merged over its defaults. */
 	className?: string;
+	/** Keeps a window-drag gap after the tabs, for a bar in a window title bar. */
+	dragGutter?: boolean;
 	store: StoreApi<WorkspaceStore<TData>>;
 	tabs: Tab<TData>[];
 	registry: PaneRegistry<TData>;
@@ -137,6 +139,7 @@ function AddTabButton<_TData>({
 
 export function TabBar<TData>({
 	className,
+	dragGutter = false,
 	store,
 	tabs,
 	registry,
@@ -318,11 +321,9 @@ export function TabBar<TData>({
 		<div
 			ref={setRootRef}
 			onMouseLeave={() => setTabWidthHold(null)}
-			// Only the empty filler right of the tabs is an
-			// Electron window-drag region — marking the whole bar `drag` and carving
-			// children out with `no-drag` loses the carve-outs once they sit inside
-			// the masked/scrollable OverflowFadeContainer, which made the entire bar
-			// swallow clicks.
+			// Not `drag` with `no-drag` children: the carve-outs are lost inside
+			// the masked, scrollable OverflowFadeContainer, and the whole bar
+			// then swallows clicks.
 			className={cn(
 				isCards
 					? "group/root-tabs flex h-12 min-w-0 shrink-0 items-stretch shadow-[inset_0_-1px_0_var(--border)]"
@@ -353,7 +354,10 @@ export function TabBar<TData>({
 			>
 				<div
 					ref={tabsTrackRef}
-					className="no-drag relative flex h-full flex-1 items-stretch"
+					// Not `no-drag`: the window-drag map ignores scroll clipping, so the
+					// scrolled-away part of a `no-drag` track cancels drag regions
+					// that come before the bar.
+					className="relative flex h-full flex-1 items-stretch [-webkit-app-region:initial]"
 				>
 					{tabs.map((tab, i) => (
 						<div
@@ -418,8 +422,7 @@ export function TabBar<TData>({
 							/>
 						</div>
 					)}
-					{/* Empty space to the right of the tabs (collapses to 0 when the
-					    tabs overflow); the bar's only window-drag region. */}
+					{/* Empty space to the right of the tabs; collapses to 0 when the tabs fill the bar. */}
 					<div
 						className={cn(
 							"drag h-full flex-1",
@@ -440,6 +443,14 @@ export function TabBar<TData>({
 						onAddTab={onAddTab}
 					/>
 				</div>
+			)}
+			{dragGutter && (
+				<div
+					className={cn(
+						"drag h-full w-10 shrink-0",
+						!isCards && "border-b border-border",
+					)}
+				/>
 			)}
 			{renderTabBarTrailing && (
 				<div

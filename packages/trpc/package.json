@@ -140,6 +140,10 @@
 			"types": "./src/lib/sandbox/environment-build/index.ts",
 			"default": "./src/lib/sandbox/environment-build/index.ts"
 		},
+		"./cloud-workspace-retention": {
+			"types": "./src/router/cloud-workspace/retention.ts",
+			"default": "./src/router/cloud-workspace/retention.ts"
+		},
 		"./automation-dispatch": {
 			"types": "./src/router/automation/dispatch.ts",
 			"default": "./src/router/automation/dispatch.ts"
@@ -151,6 +155,10 @@
 		"./star-history": {
 			"types": "./src/lib/star-history.ts",
 			"default": "./src/lib/star-history.ts"
+		},
+		"./organization-teardown": {
+			"types": "./src/lib/organization-teardown/index.ts",
+			"default": "./src/lib/organization-teardown/index.ts"
 		},
 		"./account-purge": {
 			"types": "./src/lib/account-purge/index.ts",
@@ -206,7 +214,8 @@
 		"@upstash/ratelimit": "2.0.8",
 		"@upstash/redis": "1.37.0",
 		"@vercel/functions": "3.9.6",
-		"@vercel/sandbox": "4.0.0",
+		"@vercel/queue": "0.10.0",
+		"@vercel/sandbox": "5.1.0",
 		"autumn-js": "1.3.55",
 		"better-auth": "1.6.22",
 		"drizzle-orm": "0.45.2",
@@ -222,6 +231,7 @@
 	},
 	"devDependencies": {
 		"@better-auth/api-key": "1.6.22",
+		"@electric-sql/pglite": "0.5.16",
 		"@microsoft/microsoft-graph-types": "2.43.1",
 		"@superset/typescript": "workspace:*",
 		"@types/node": "24.12.0",

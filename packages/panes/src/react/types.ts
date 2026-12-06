@@ -147,6 +147,8 @@ export interface WorkspaceProps<TData> {
 	isPreviewTab?: (tab: Tab<TData>) => boolean;
 	/** Defaults to true. When false, tabs can't be renamed. */
 	renameTabs?: boolean;
+	/** Runs after the user renames a tab. `tab` is the tab as it was before. */
+	onTabRenamed?: (tab: Tab<TData>, title: string | undefined) => void;
 	/** Runs when a tab is clicked, after it is selected. */
 	onTabClick?: (tab: Tab<TData>) => void;
 	renderEmptyState?: () => ReactNode;
@@ -160,6 +162,8 @@ export interface WorkspaceProps<TData> {
 	renderBelowTabBar?: () => ReactNode;
 	/** Classes for the tab bar row, merged over its defaults. */
 	tabBarClassName?: string;
+	/** Keeps a window-drag gap after the tabs, for a bar in a window title bar. */
+	tabBarDragGutter?: boolean;
 	/**
 	 * Places the tab bar: gets the bar and returns what to render in its place,
 	 * such as a portal into a window title bar. Unset, the bar sits above the tabs.

@@ -4,6 +4,7 @@ import { z } from "zod";
 
 type Input = {
 	projectId?: string;
+	session?: boolean;
 	hostId?: string;
 	name?: string;
 	checkout?: "local" | "worktree";
@@ -85,7 +86,26 @@ test.each([
 });
 test("rejects checkout on sessions", async () => {
 	await expect(
-		definition.handler({ ...input, projectId: undefined }, {}),
+		definition.handler({ ...input, projectId: undefined, session: true }, {}),
 	).rejects.toThrow("requires");
+	expect(request).toBeUndefined();
+});
+test("requires projectId or session on a host before calling it", async () => {
+	await expect(
+		definition.handler({ hostId: "host", name: "scratch" }, {}),
+	).rejects.toThrow("`session: true`");
+	expect(request).toBeUndefined();
+});
+test("creates a session when asked for one", async () => {
+	await definition.handler(
+		{ hostId: "host", name: "scratch", session: true },
+		{},
+	);
+	expect(request?.procedure).toBe("workspaces.createSession");
+});
+test("rejects session with projectId", async () => {
+	await expect(
+		definition.handler({ ...input, checkout: undefined, session: true }, {}),
+	).rejects.toThrow("cannot be combined");
 	expect(request).toBeUndefined();
 });

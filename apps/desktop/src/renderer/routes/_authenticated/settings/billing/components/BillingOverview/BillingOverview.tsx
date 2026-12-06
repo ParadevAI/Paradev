@@ -1,22 +1,27 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import {
 	familyForPlan,
 	isPaymentFailingStatus,
+	type PlanFamily,
 	planForInterval,
+	subscriptionIsYearly,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
-import { Link } from "@tanstack/react-router";
-import { HiArrowRight } from "react-icons/hi2";
+import {
+	type PlanCardAction,
+	PlanComparison,
+} from "@superset/ui/plan-comparison";
+import { useState } from "react";
+import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
 import { usePlanCatalog } from "renderer/hooks/usePlanCatalog";
+import { track } from "renderer/lib/analytics";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
-import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import {
 	isItemVisible,
 	SETTING_ITEM_ID,
@@ -29,7 +34,6 @@ import { CloudUsageCard } from "./components/CloudUsageCard";
 import { CurrentPlanCard } from "./components/CurrentPlanCard";
 import { PaymentFailedBanner } from "./components/PaymentFailedBanner";
 import { RecentInvoices } from "./components/RecentInvoices";
-import { UpgradeCard } from "./components/UpgradeCard";
 
 interface BillingOverviewProps {
 	visibleItems?: SettingItemId[] | null;
@@ -37,10 +41,7 @@ interface BillingOverviewProps {
 
 export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	const { formatPrice } = useFormat();
-
-	const { t } = useLingui();
 	const { data: session } = authClient.useSession();
-	const searchQuery = useSettingsSearchQuery();
 	const {
 		upgrade,
 		cancel: handleCancel,
@@ -59,14 +60,15 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	// it would grant or withhold owner-only billing actions based on whatever
 	// org another window happens to be showing. This member list is scoped
 	// server-side by the organization header this window sends.
-	const { data: members } = cloudTrpc.organization.listMembers.useQuery({
+	const membersQuery = cloudTrpc.organization.listMembers.useQuery({
 		includeDeactivated: false,
 	});
+	const members = membersQuery.data;
 	const currentUserId = session?.user?.id;
 	const currentMember = members?.find((m) => m.userId === currentUserId);
 	const isOwner = currentMember?.role === "owner";
 
-	const { plan, activePlan } = useCurrentPlan();
+	const { plan, isReady: planResolved, activePlan } = useCurrentPlan();
 	const activeOrgId = useActiveOrganizationId();
 
 	// Seats are billed from this — never derive it from an unresolved query.
@@ -90,53 +92,68 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 		SETTING_ITEM_ID.BILLING_OVERVIEW,
 		visibleItems,
 	);
+	const showPlansItem = isItemVisible(
+		SETTING_ITEM_ID.BILLING_PLANS,
+		visibleItems,
+	);
 
-	const catalog = usePlanCatalog().data ?? [];
-	const upsellFamily = catalog[0];
+	const catalogQuery = usePlanCatalog();
+	const catalog = catalogQuery.data ?? [];
+	const cancelAt = activePlan?.cancelAt;
+	const currentFamily =
+		plan === "pro"
+			? (familyForPlan(catalog, activePlan?.autumnPlanId)?.family ?? null)
+			: null;
+	const subscribedYearly = activePlan ? subscriptionIsYearly(activePlan) : null;
+	const [yearlyChoice, setYearlyChoice] = useState<{
+		organizationId: string | null;
+		yearly: boolean;
+	} | null>(null);
+	const manualYearly =
+		yearlyChoice?.organizationId === activeOrgId ? yearlyChoice.yearly : null;
+	const isYearly = manualYearly ?? subscribedYearly ?? true;
+	const showPlans =
+		showPlansItem &&
+		plan !== "enterprise" &&
+		(catalog.length > 0 || catalogQuery.isError);
 
-	const handleUpgrade = async (annual = false) => {
-		if (memberCount === undefined) return;
-		const target = upsellFamily ? planForInterval(upsellFamily, annual) : null;
+	const handlePlanAction = async (
+		action: PlanCardAction,
+		family: PlanFamily | undefined,
+	) => {
+		if (action === "contact") {
+			track("enterprise_trial_requested", { source: "billing_plans" });
+			openUrl.mutate(COMPANY.MAIL_TO);
+			return;
+		}
+		if (action !== "upgrade" || !family || memberCount === undefined) return;
+		const target = planForInterval(family, isYearly);
+		if (!target) return;
 		await upgrade({
-			planId: target?.id ?? "",
-			planName: upsellFamily?.name ?? "",
-			annual: target ? target.interval === "year" : annual,
+			planId: target.id,
+			planName: family.name,
+			annual: target.interval === "year",
 			seats: memberCount,
-			source: "billing_overview",
+			source: "billing_plans",
+			returnUrl: env.NEXT_PUBLIC_WEB_URL,
 		});
 	};
 
 	return (
 		<div className="p-6 max-w-4xl w-full">
-			<div className="mb-8 flex items-start justify-between gap-4">
-				<div>
-					<h2 className="text-xl font-semibold">
-						<Trans>Billing</Trans>
-					</h2>
-					<p className="text-sm text-muted-foreground mt-1">
-						<Trans>
-							For questions about billing,{" "}
-							<a
-								href={COMPANY.MAIL_TO}
-								className="text-primary hover:underline"
-							>
-								contact us
-							</a>
-							.
-						</Trans>
-					</p>
-				</div>
-				<Button variant="ghost" size="sm" asChild>
-					<Link to="/settings/billing/plans">
-						<HighlightText
-							text={t({
-								message: "All plans",
-							})}
-							query={searchQuery}
-						/>
-						<HiArrowRight className="h-3 w-3" />
-					</Link>
-				</Button>
+			<div className="mb-8">
+				<h2 className="text-xl font-semibold">
+					<Trans>Billing</Trans>
+				</h2>
+				<p className="text-sm text-muted-foreground mt-1">
+					<Trans>
+						For questions about billing,{" "}
+						<a href={COMPANY.MAIL_TO} className="text-primary hover:underline">
+							contact us
+						</a>
+						.
+					</Trans>
+				</p>
 			</div>
 
 			<div className="space-y-6">
@@ -156,14 +173,12 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 						<div className="divide-y divide-border">
 							<CurrentPlanCard
 								currentPlan={plan}
-								planName={
-									familyForPlan(catalog, activePlan?.autumnPlanId)?.family.name
-								}
+								planName={currentFamily?.name}
 								onCancel={handleCancel}
 								isCanceling={isCanceling}
 								onRestore={handleRestore}
 								isRestoring={isRestoring}
-								cancelAt={activePlan?.cancelAt}
+								cancelAt={cancelAt}
 								nextPlanName={
 									activePlan?.scheduledPlanId
 										? (familyForPlan(catalog, activePlan.scheduledPlanId)
@@ -174,14 +189,45 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 								periodEnd={activePlan?.periodEnd}
 								status={activePlan?.status}
 							/>
-							{plan === "free" && upsellFamily && (
-								<UpgradeCard
-									family={upsellFamily}
-									onUpgrade={() => handleUpgrade(false)}
-									isUpgrading={isUpgrading || memberCount === undefined}
-								/>
-							)}
 						</div>
+					</div>
+				)}
+				{showPlans && (
+					<div>
+						<h3 className="text-sm font-medium mb-2">
+							<Trans>Plans</Trans>
+						</h3>
+						{membersQuery.isError && (
+							<div className="mb-4 flex items-center gap-3 text-sm text-muted-foreground">
+								<Trans>Could not load members.</Trans>
+								<Button
+									size="sm"
+									variant="outline"
+									onClick={() => membersQuery.refetch()}
+								>
+									<Trans>Retry</Trans>
+								</Button>
+							</div>
+						)}
+						<PlanComparison
+							catalog={catalog}
+							loadFailed={catalogQuery.isError}
+							onRetry={() => catalogQuery.refetch()}
+							currentPlan={plan}
+							currentColumn={
+								plan === "pro" ? (currentFamily?.family ?? "pro") : plan
+							}
+							planResolved={planResolved}
+							cancelAt={cancelAt}
+							subscribedYearly={subscribedYearly}
+							isYearly={isYearly}
+							onYearlyChange={(yearly) =>
+								setYearlyChoice({ organizationId: activeOrgId, yearly })
+							}
+							canChangePlan={members === undefined ? null : isOwner}
+							isUpgrading={isUpgrading}
+							onAction={handlePlanAction}
+						/>
 					</div>
 				)}
 				{showOverview && (

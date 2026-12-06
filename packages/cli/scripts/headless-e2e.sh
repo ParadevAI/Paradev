@@ -160,8 +160,8 @@ test -f "$HOME/.codex/hooks.json"
 test -f "$HOME/.gemini/settings.json"
 
 echo "[e2e] === assert: managed skills from bundled templates ==="
-test -f "$HOME/.claude/skills/superset/skills/doctor/SKILL.md"
-ls "$HOME/.agents/skills" | grep -q "superset-doctor"
+test -f "$HOME/.claude/skills/paradev/skills/doctor/SKILL.md"
+ls "$HOME/.agents/skills" | grep -q "paradev-doctor"
 
 echo "[e2e] === assert: login-shell PATH merge ==="
 grep -q "login-shell PATH entries into process env" "$HSDIR/host.log"

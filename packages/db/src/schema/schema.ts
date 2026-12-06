@@ -1066,7 +1066,11 @@ export const environmentBuilds = pgTable(
 		primaryRepositoryId: uuid("primary_repository_id"),
 		commitSha: text("commit_sha"),
 		goldenRef: text("golden_ref"),
+		/** Vercel's name for the box that becomes the golden, set before it is created; a restarted build names its last box. */
+		providerSandboxId: text("provider_sandbox_id"),
 		goldenDeletedAt: timestamp("golden_deleted_at", { withTimezone: true }),
+		templateDrive: text("template_drive"),
+		templateDeletedAt: timestamp("template_deleted_at", { withTimezone: true }),
 		error: text(),
 		startedAt: timestamp("started_at", { withTimezone: true })
 			.notNull()
@@ -1137,6 +1141,8 @@ export const cloudWorkspaces = pgTable(
 		}),
 		failureReason: cloudWorkspaceFailureReason("failure_reason"),
 		failedAt: timestamp("failed_at", { withTimezone: true }),
+		/** The workspace's own read-write drive; null on a workspace without one. */
+		workspaceDrive: text("drive_name"),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),
@@ -2391,6 +2397,7 @@ export const pages = pgTable(
 		watchedByAgent: text("watched_by_agent"),
 		watchState: jsonb("watch_state").$type<PageWatchOwnership>(),
 		watchHeartbeatAt: timestamp("watch_heartbeat_at", { withTimezone: true }),
+		archivedAt: timestamp("archived_at", { withTimezone: true }),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),

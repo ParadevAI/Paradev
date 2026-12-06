@@ -1,0 +1,293 @@
+import type { I18n, MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
+import { formatCurrency, formatNumber } from "@superset/i18n/format";
+import {
+	finiteSeatLimit,
+	gbHourPackPricePerGbHour,
+	PLAN_PRICE_CURRENCY,
+	type PlanFamily,
+} from "./billing";
+
+export type ComparisonValue = string | boolean | MessageDescriptor;
+
+export type PlanColumn = "free" | "paid" | "enterprise";
+
+export interface ComparisonRow {
+	id: string;
+	label: MessageDescriptor;
+	values: [
+		free: ComparisonValue | null,
+		paid: ComparisonValue | null,
+		enterprise: ComparisonValue | null,
+	];
+	cloud?: "gbHours" | "environments" | "pack";
+	/** Read from the plan's catalog values, falling back to `values[1]`. */
+	family?: "members";
+}
+
+export interface ComparisonSection {
+	id: string;
+	title: MessageDescriptor;
+	rows: ComparisonRow[];
+}
+
+export interface FamilyComparisonValues {
+	members: string | null;
+	gbHours: string | null;
+	environments: string | null;
+	pack: string | null;
+}
+
+const UNLIMITED = msg({
+	message: "Unlimited",
+});
+
+const CUSTOM = msg({ message: "Custom" });
+
+const MEMBERS_UP_TO = msg({ message: "Up to {count}", context: "members" });
+
+const PACK_PRICE = msg({ message: "{price} per GB-hour" });
+
+export const COMPARISON_SECTIONS: ComparisonSection[] = [
+	{
+		id: "usage",
+		title: msg({
+			message: "Usage",
+		}),
+		rows: [
+			{
+				id: "teamMembers",
+				label: msg({
+					message: "Team members",
+				}),
+				values: ["1", UNLIMITED, UNLIMITED],
+				family: "members",
+			},
+			{
+				id: "workspaces",
+				label: msg({
+					message: "Workspaces",
+				}),
+				values: [UNLIMITED, UNLIMITED, UNLIMITED],
+			},
+			{
+				id: "projects",
+				label: msg({
+					message: "Projects",
+				}),
+				values: [UNLIMITED, UNLIMITED, UNLIMITED],
+			},
+		],
+	},
+	{
+		id: "cloud",
+		title: msg({ message: "Cloud workspaces" }),
+		rows: [
+			{
+				id: "cloudGbHours",
+				label: msg({
+					message: "Cloud GB-hours per seat each month",
+				}),
+				values: [null, null, CUSTOM],
+				cloud: "gbHours",
+			},
+			{
+				id: "cloudEnvironments",
+				label: msg({ message: "Cloud environments" }),
+				values: [null, null, CUSTOM],
+				cloud: "environments",
+			},
+			{
+				id: "gbHourPacks",
+				label: msg({
+					message: "Extra GB-hours, bought as needed",
+				}),
+				values: [null, null, CUSTOM],
+				cloud: "pack",
+			},
+		],
+	},
+	{
+		id: "features",
+		title: msg({
+			message: "Features",
+		}),
+		rows: [
+			{
+				id: "desktopApp",
+				label: msg({
+					message: "Desktop app",
+				}),
+				values: [true, true, true],
+			},
+			{
+				id: "localWorkspaces",
+				label: msg({
+					message: "Local workspaces",
+				}),
+				values: [true, true, true],
+			},
+			{
+				id: "remoteAccess",
+				label: msg({
+					message: "Remote access",
+				}),
+				values: [null, true, true],
+			},
+			{
+				id: "automations",
+				label: msg({
+					message: "Automations",
+				}),
+				values: [null, true, true],
+			},
+			{
+				id: "mobileApp",
+				label: msg({
+					message: "Mobile app",
+				}),
+				values: [null, true, true],
+			},
+			{
+				id: "linearIntegration",
+				label: msg({
+					message: "Linear integration",
+				}),
+				values: [null, true, true],
+			},
+			{
+				id: "slackIntegration",
+				label: msg({
+					message: "Slack integration",
+				}),
+				values: [null, true, true],
+			},
+			{
+				id: "teamCollaboration",
+				label: msg({
+					message: "Team collaboration",
+				}),
+				values: [null, true, true],
+			},
+		],
+	},
+	{
+		id: "support",
+		title: msg({
+			message: "Support",
+		}),
+		rows: [
+			{
+				id: "prioritySupport",
+				label: msg({
+					message: "Priority support",
+				}),
+				values: [null, null, true],
+			},
+			{
+				id: "uptimeSla",
+				label: msg({
+					message: "Uptime SLA",
+				}),
+				values: [null, null, true],
+			},
+			{
+				id: "customContracts",
+				label: msg({
+					message: "Custom contracts",
+				}),
+				values: [null, null, true],
+			},
+		],
+	},
+	{
+		id: "security",
+		title: msg({
+			message: "Security",
+		}),
+		rows: [
+			{
+				id: "sso",
+				label: msg({
+					message: "SSO/SAML",
+				}),
+				values: [null, null, true],
+			},
+			{
+				id: "ipRestrictions",
+				label: msg({
+					message: "IP restrictions",
+				}),
+				values: [null, null, true],
+			},
+			{
+				id: "scim",
+				label: msg({
+					message: "SCIM provisioning",
+				}),
+				values: [null, null, true],
+			},
+			{
+				id: "auditLog",
+				label: msg({
+					message: "Audit log",
+				}),
+				values: [null, null, true],
+			},
+			{
+				id: "soc2",
+				label: msg({
+					message: "SOC 2 Type II report",
+				}),
+				values: [null, null, true],
+			},
+		],
+	},
+];
+
+export function familyComparisonValues(
+	family: PlanFamily,
+	i18n: I18n,
+): FamilyComparisonValues {
+	const locale = i18n.locale;
+	const whole = (value: number) =>
+		formatNumber(value, { maximumFractionDigits: 0 }, locale);
+	const gbHoursPerSeat = family.advertisedGbHoursPerSeat;
+	const memberCap = finiteSeatLimit(family.maxSeats);
+	return {
+		members:
+			family.maxSeats === null
+				? null
+				: memberCap === null
+					? i18n._(UNLIMITED)
+					: i18n._({ ...MEMBERS_UP_TO, values: { count: whole(memberCap) } }),
+		gbHours: gbHoursPerSeat ? whole(gbHoursPerSeat) : null,
+		environments: family.environments ? whole(family.environments) : null,
+		pack:
+			gbHoursPerSeat && family.pack
+				? i18n._({
+						...PACK_PRICE,
+						values: {
+							price: formatCurrency(
+								gbHourPackPricePerGbHour(family.pack),
+								PLAN_PRICE_CURRENCY,
+								{ minimumFractionDigits: 0, maximumFractionDigits: 2 },
+								locale,
+							),
+						},
+					})
+				: null,
+	};
+}
+
+export function comparisonValue(
+	row: ComparisonRow,
+	column: PlanColumn,
+	values: FamilyComparisonValues | undefined,
+): ComparisonValue | null {
+	if (column === "free") return row.values[0];
+	if (column === "enterprise") return row.values[2];
+	if (row.family) return values?.[row.family] ?? row.values[1];
+	if (!row.cloud) return row.values[1];
+	return values?.[row.cloud] ?? null;
+}

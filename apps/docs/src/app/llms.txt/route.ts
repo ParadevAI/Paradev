@@ -12,7 +12,7 @@ export function GET() {
 		"",
 		"Fetch the relevant Markdown pages linked below. Each page includes its source URL and description, followed by the full documentation content.",
 		"",
-		`Any documentation page is available as Markdown at ${DOCS_BASE_URL}/llms.mdx/<path>, for example ${DOCS_BASE_URL}/llms.mdx/cli/getting-started.`,
+		`Any documentation page is available as Markdown at its URL with .md added, for example ${DOCS_BASE_URL}/cli/getting-started.md, or at its own URL with the header Accept: text/markdown.`,
 		"",
 		`The full documentation corpus is available at ${DOCS_BASE_URL}/llms-full.txt.`,
 		"",
@@ -23,7 +23,7 @@ export function GET() {
 				typeof page.data.description === "string" && page.data.description
 					? `: ${page.data.description}`
 					: "";
-			return `- [${page.data.title}](${DOCS_BASE_URL}/llms.mdx${page.url})${description}`;
+			return `- [${page.data.title}](${DOCS_BASE_URL}${page.url === "/" ? "/index" : page.url}.md)${description}`;
 		}),
 	];
 

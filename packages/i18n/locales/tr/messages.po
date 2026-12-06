@@ -586,10 +586,6 @@ msgstr "{0}, {created}"
 msgid "{0} options"
 msgstr "{0} seçenekleri"
 
-#. placeholder {0}: formatCurrency(gbHourPackPricePerGbHour(pack), PLAN_PRICE_CURRENCY, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-msgid "{0} per GB-hour"
-msgstr "GB-saat başına {0}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} proje"
@@ -983,6 +979,9 @@ msgstr "{count, plural, one {# sohbet sürdürülsün mü?} other {# sohbet sür
 msgid "{count, plural, one {This chat hadn't finished when Paradev closed} other {These chats hadn't finished when Paradev closed}}"
 msgstr "{count, plural, one {Bu sohbet, Paradev kapandığında bitmemişti} other {Bu sohbetler, Paradev kapandığında bitmemişti}}"
 
+msgid "{count, plural, one {Up to # member} other {Up to # members}}"
+msgstr "{count, plural, one {En fazla # üye} other {En fazla # üye}}"
+
 msgid "{count, plural, one {Used # source} other {Used # sources}}"
 msgstr "{count, plural, one {# kaynak kullanıldı} other {# kaynak kullanıldı}}"
 
@@ -1092,6 +1091,12 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
+msgid "{held} allowance + {over} overage"
+msgstr "{held} dahil + {over} aşım"
+
+msgid "{held} allowance + <0>{over} overage</0>"
+msgstr "{held} dahil + <0>{over} aşım</0>"
+
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# gizli satır} other {# gizli satır}}"
 
@@ -1161,6 +1166,12 @@ msgstr "{level} · {gate} · {statusLabel}"
 msgid "{level} {gate}: {statusLabel}"
 msgstr "{level} {gate}: {statusLabel}"
 
+msgid "{limit, plural, one {Your next plan allows # member.} other {Your next plan allows # members.}}"
+msgstr "{limit, plural, one {Sonraki planınız # üyeye izin veriyor.} other {Sonraki planınız # üyeye izin veriyor.}}"
+
+msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
+msgstr "{limit, plural, one {Planınız # üyeye izin veriyor.} other {Planınız # üyeye izin veriyor.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# satır} other {# satır}}"
 
@@ -1181,6 +1192,10 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {Aynı anda en fazla # host}}"
 
+#. e.g. Up to 5 members
+msgid "{members}"
+msgstr "{members}"
+
 msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
 msgstr "{messageCount, plural, one {Konuşma kopyalanıyor (# mesaj)} other {Konuşma kopyalanıyor (# mesaj)}}"
 
@@ -1196,12 +1211,6 @@ msgstr "{minutes}dk"
 
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} dk {rest} sn"
-
-msgid "{monthlyPrice} per user/mo billed monthly, or {yearlyPrice} billed yearly. Mobile, automations, priority support."
-msgstr "Aylık faturalandırmada kullanıcı başına aylık {monthlyPrice} veya yıllık faturalandırmada {yearlyPrice}. Mobil, otomasyonlar, öncelikli destek."
-
-msgid "{monthlyPrice} per user/mo. Mobile, automations, priority support."
-msgstr "Kullanıcı başına aylık {monthlyPrice}. Mobil, otomasyonlar, öncelikli destek."
 
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Otomasyonlarınızdan {myFailedCount} tanesi son çalıştırmasında başarısız oldu"
@@ -1289,9 +1298,6 @@ msgstr "{openCount} açık"
 
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Bu çalışma alanında ayrıca değişen: # dosya} other {Bu çalışma alanında ayrıca değişen: # dosya}}"
-
-msgid "{over} overage"
-msgstr "{over} aşım"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle}, sizin adınıza {pluginLabel} hesabınızdaki verileri okuyabilir ve değiştirebilir; bu, sayfanın gelecek sürümlerini de kapsar. Okuduklarını başka web sitelerine gönderebilir. Yalnızca güvendiğiniz sayfalara izin verin."
@@ -1417,8 +1423,14 @@ msgstr "{remaining} token kaldı"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {# dosyadaki değişiklikler geri alındı.} other {# dosyadaki değişiklikler geri alındı.}}"
 
+msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
+msgstr "{seatLimit, plural, one {# üyeden {seatsUsed} tanesi} other {# üyeden {seatsUsed} tanesi}}"
+
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {# koltukla dahil} other {# koltukla dahil}}"
+
+msgid "{seatsPending, plural, one {# invitation pending} other {# invitations pending}}"
+msgstr "{seatsPending, plural, one {# bekleyen davet} other {# bekleyen davet}}"
 
 msgid "{seconds}s"
 msgstr "{seconds} sn"
@@ -1718,9 +1730,6 @@ msgstr "$0"
 
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "Union Square Ventures liderliğinde 11,5 milyon $ tohum yatırım"
-
-msgid "1"
-msgstr "1"
 
 msgid "1 cookie · Forget this site"
 msgstr "1 çerez · bu siteyi unut"
@@ -2685,9 +2694,6 @@ msgstr "Açık tüm terminal oturumları sonlandırılacak ve çalışan host hi
 msgid "All pages"
 msgstr "Tüm sayfalar"
 
-msgid "All plans"
-msgstr "Tüm planlar"
-
 msgid "All plugins"
 msgstr "Tüm eklentiler"
 
@@ -3238,8 +3244,16 @@ msgstr "\"{0}\" arşivlendi"
 msgid "Archived {0}"
 msgstr "{0} arşivlendi"
 
+msgctxt "Paradev tool"
+msgid "Archived automation"
+msgstr "Otomasyon arşivlendi"
+
 msgid "Archived shown"
 msgstr "Arşivlenenler gösteriliyor"
+
+msgctxt "Paradev tool"
+msgid "Archiving automation"
+msgstr "Otomasyon arşivleniyor"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Bu dosyayı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
@@ -4149,9 +4163,6 @@ msgstr "Uzak çalışma alanı yolları Finder'da açılamaz"
 msgid "Can't reach the host"
 msgstr "Host'a ulaşılamıyor"
 
-msgid "Can't reach this workspace's host. Retrying…"
-msgstr "Bu çalışma alanının sunucusuna ulaşılamıyor. Yeniden deneniyor…"
-
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Bu çalışma alanında bir sohbet çalışırken geri alınamaz."
 
@@ -4952,6 +4963,14 @@ msgctxt "pull request or issue state"
 msgid "Closed"
 msgstr "Kapalı"
 
+msgctxt "Paradev tool"
+msgid "Closed terminal"
+msgstr "Terminal kapatıldı"
+
+msgctxt "Paradev tool"
+msgid "Closing terminal"
+msgstr "Terminal kapatılıyor"
+
 msgid "Closing these ports will end the processes using them."
 msgstr "Bu portları kapatmak, onları kullanan süreçleri sonlandırır."
 
@@ -5272,6 +5291,9 @@ msgstr "Karşılaştırma"
 
 msgid "complete"
 msgstr "tamamlandı"
+
+msgid "Complete weeks only, from developers on the public leaderboard. A model with fewer than {minDevelopers} developers in a week is not shown on its own for that week."
+msgstr "Yalnızca tamamlanmış haftalar; herkese açık lider tablosundaki geliştiricilerden. Bir haftada {minDevelopers} geliştiriciden azının kullandığı bir model o hafta ayrı gösterilmez."
 
 msgid "Completed"
 msgstr "Tamamlandı"
@@ -5709,6 +5731,9 @@ msgstr "Betiklerinizi dönüştürün"
 msgid "Converting to draft…"
 msgstr "Taslağa dönüştürülüyor…"
 
+msgid "Cookie settings"
+msgstr "Çerez ayarları"
+
 msgid "cookies and site data"
 msgstr "çerezler ve site verileri"
 
@@ -5921,6 +5946,9 @@ msgstr "Depo eklenemedi"
 msgid "Could not answer the agent"
 msgstr "Ajana yanıt verilemedi"
 
+msgid "Could not archive this page"
+msgstr "Bu sayfa arşivlenemedi"
+
 msgid "Could not attach files"
 msgstr "Dosyalar eklenemedi"
 
@@ -6026,6 +6054,9 @@ msgstr "Ortamlar yüklenemedi."
 
 msgid "Could not load image"
 msgstr "Görsel yüklenemedi"
+
+msgid "Could not load members."
+msgstr "Üyeler yüklenemedi."
 
 msgid "Could not load plans."
 msgstr "Planlar yüklenemedi."
@@ -6221,6 +6252,9 @@ msgstr "Eşitlenemedi"
 
 msgid "Could not take a screenshot"
 msgstr "Ekran görüntüsü alınamadı"
+
+msgid "Could not unarchive this page"
+msgstr "Bu sayfa arşivden çıkarılamadı"
 
 msgid "Could not undo"
 msgstr "Geri alınamadı"
@@ -6453,9 +6487,6 @@ msgstr "{0} için buluta erişilemedi: {1}"
 msgid "Couldn't reach the model provider"
 msgstr "Model sağlayıcısına ulaşılamadı"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Bu bulut çalışma alanına ulaşılamadı. Hâlâ uyandırılıyor olabilir. Tekrar deneyin."
-
 msgid "Couldn't reach workspace"
 msgstr "Çalışma alanına ulaşılamadı"
 
@@ -6579,6 +6610,9 @@ msgstr "Sohbet durdurulamadı"
 
 msgid "Couldn't switch to #{number}"
 msgstr "#{number} dalına geçilemedi"
+
+msgid "Couldn't sync the tab name to other devices"
+msgstr "Sekme adı diğer cihazlarla eşitlenemedi"
 
 msgid "Couldn't take a screenshot"
 msgstr "Ekran görüntüsü alınamadı"
@@ -6833,6 +6867,10 @@ msgstr "{where} konumunda {createdDirs} klasör oluşturuldu"
 msgid "Created 1 folder in {where}"
 msgstr "{where} konumunda 1 klasör oluşturuldu"
 
+msgctxt "Paradev tool"
+msgid "Created automation"
+msgstr "Otomasyon oluşturuldu"
+
 msgid "Created by"
 msgstr "Oluşturan"
 
@@ -6845,8 +6883,16 @@ msgstr "Benim oluşturduklarım"
 msgid "Created ENG-142 Login fails on Safari"
 msgstr "ENG-142 Login fails on Safari oluşturuldu"
 
+msgctxt "Paradev tool"
+msgid "Created task"
+msgstr "Görev oluşturuldu"
+
 msgid "Created team \"{trimmedName}\""
 msgstr "\"{trimmedName}\" takımı oluşturuldu"
+
+msgctxt "Paradev tool"
+msgid "Created workspace"
+msgstr "Çalışma alanı oluşturuldu"
 
 msgid "creating"
 msgstr "oluşturuluyor"
@@ -6864,6 +6910,10 @@ msgstr "Görev oluşturuluyor"
 msgid "Creating a workspace"
 msgstr "Çalışma alanı oluşturuluyor"
 
+msgctxt "Paradev tool"
+msgid "Creating automation"
+msgstr "Otomasyon oluşturuluyor"
+
 msgid "Creating PR..."
 msgstr "PR oluşturuluyor…"
 
@@ -6876,9 +6926,17 @@ msgstr "Oturum oluşturuluyor"
 msgid "Creating session: {name}"
 msgstr "Oturum oluşturuluyor: {name}"
 
+msgctxt "Paradev tool"
+msgid "Creating task"
+msgstr "Görev oluşturuluyor"
+
 msgid "Creating the sandbox"
 msgstr "Sandbox oluşturuluyor"
 
+msgid "Creating workspace"
+msgstr "Çalışma alanı oluşturuluyor"
+
+msgctxt "Paradev tool"
 msgid "Creating workspace"
 msgstr "Çalışma alanı oluşturuluyor"
 
@@ -7090,6 +7148,12 @@ msgstr "Başarısız çalıştırmalarda hata ayıklayın ve fonksiyonları yeni
 
 msgid "Debug with production stack traces"
 msgstr "Üretim yığın izleriyle hata ayıklayın"
+
+msgid "Decline"
+msgstr "Reddet"
+
+msgid "Declined"
+msgstr "Reddedildi"
 
 msgid "default"
 msgstr "varsayılan"
@@ -7329,6 +7393,10 @@ msgstr "{deletedWhen} silindi · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} silindi"
 
+msgctxt "Paradev tool"
+msgid "Deleted automation"
+msgstr "Otomasyon silindi"
+
 msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "{deletedBy} tarafından {deletedWhen} silindi · {deviceNames}"
 
@@ -7341,11 +7409,19 @@ msgstr "silinmiş veya kullanılamıyor, başka birini seçin"
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "Silinen projeler, onlarla birlikte silinen çalışma alanlarıyla birlikte 30 gün boyunca geri yüklenebilir. Sonrasında kaldırılırlar; depo klasörü ve commit edilmemiş değişiklikler içeren worktree'ler diskte kalır."
 
+msgctxt "Paradev tool"
+msgid "Deleted task"
+msgstr "Görev silindi"
+
 msgid "Deleted user"
 msgstr "Silinmiş kullanıcı"
 
 msgid "Deleted workspace"
 msgstr "Silinmiş çalışma alanı"
+
+msgctxt "Paradev tool"
+msgid "Deleted workspace"
+msgstr "Çalışma alanı silindi"
 
 msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
 msgstr "Çalışma alanları silindi, ancak kenar çubuğu güncellenemedi"
@@ -7368,8 +7444,20 @@ msgstr "Siliniyor"
 msgid "Deleting {name}..."
 msgstr "{name} siliniyor..."
 
+msgctxt "Paradev tool"
+msgid "Deleting automation"
+msgstr "Otomasyon siliniyor"
+
 msgid "Deleting organization..."
 msgstr "Kuruluş siliniyor..."
+
+msgctxt "Paradev tool"
+msgid "Deleting task"
+msgstr "Görev siliniyor"
+
+msgctxt "Paradev tool"
+msgid "Deleting workspace"
+msgstr "Çalışma alanı siliniyor"
 
 msgid "Deleting..."
 msgstr "Siliniyor..."
@@ -7684,6 +7772,9 @@ msgstr "Discord ve GitHub"
 msgid "Discover and connect to development servers on your network."
 msgstr "Ağınızdaki geliştirme sunucularını bulun ve bağlanın."
 
+msgid "Discovery index"
+msgstr "Keşif dizini"
+
 msgid "Disk version"
 msgstr "Diskteki sürüm"
 
@@ -7738,6 +7829,9 @@ msgstr "Kendi kodlama ajanı aboneliklerime ihtiyacım var mı?"
 msgid "Do nothing"
 msgstr "Hiçbir şey yapma"
 
+msgid "Do you offer a Data Processing Agreement?"
+msgstr "Veri İşleme Sözleşmesi (DPA) sunuyor musunuz?"
+
 msgid "Do you proxy my model calls?"
 msgstr "Model çağrılarımı proxy üzerinden mi geçiriyorsunuz?"
 
@@ -7791,12 +7885,6 @@ msgstr "Tamam — hazır ayarlar çubuğunun kullandığı çerçeveli çip stil
 
 msgid "Done (isShimmering=false)"
 msgstr "Bitti (isShimmering=false)"
-
-msgid "Downgrade to Free"
-msgstr "Ücretsiz plana düş"
-
-msgid "Downgrading..."
-msgstr "Düşürülüyor..."
 
 msgid "Download"
 msgstr "İndir"
@@ -7866,14 +7954,25 @@ msgstr "Tema dosyasını indir"
 msgid "downloaded"
 msgstr "indirildi"
 
+msgctxt "Paradev tool"
+msgid "Downloaded page"
+msgstr "Sayfa indirildi"
+
 msgid "Downloading"
 msgstr "İndiriliyor"
+
+msgctxt "Paradev tool"
+msgid "Downloading page"
+msgstr "Sayfa indiriliyor"
 
 msgid "Downloading..."
 msgstr "İndiriliyor..."
 
 msgid "Downloads"
 msgstr "İndirilenler"
+
+msgid "DPA"
+msgstr "DPA"
 
 msgid "Draft"
 msgstr "Taslak"
@@ -7991,6 +8090,9 @@ msgstr "Her koltuk, planının saatlerini tüm ekibinizin paylaştığı tek bir
 
 msgid "Each session resumes where it left off."
 msgstr "Her oturum kaldığı yerden devam eder."
+
+msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
+msgstr "Her beceri, bir görev gerektirdiğinde kodlama ajanının yüklediği bir SKILL.md dosyasıdır. Ajanlar hepsini keşif dizininde bulur."
 
 msgid "Each successful build saves a snapshot. New workspaces start from the current one, and you can restore an earlier one."
 msgstr "Her başarılı derleme bir anlık görüntü kaydeder. Yeni çalışma alanları geçerli olandan başlar ve daha eskisini geri yükleyebilirsiniz."
@@ -8346,8 +8448,8 @@ msgstr "Tüm hedefler bir sonraki basamak için üzerine düşeni yapıyor. Son 
 msgid "Every open pull request through #{prNumber} joins the merge queue for {base}, in order. GitHub merges them when their turn comes and their checks pass."
 msgstr "#{prNumber} dahil tüm açık pull request'ler sırayla {base} için birleştirme kuyruğuna girer. Sıraları geldiğinde ve kontrolleri geçtiğinde GitHub onları birleştirir."
 
-msgid "Every paid plan includes Paradev Mobile, automations, and priority support. Plans with cloud workspaces give your team one shared pool of GB-hours."
-msgstr "Her ücretli plan Paradev Mobile, otomasyonlar ve öncelikli destek içerir. Bulut çalışma alanlı planlar ekibinize ortak bir GB-saat havuzu verir."
+msgid "Every paid plan includes Paradev Mobile and automations. Plans with cloud workspaces give your team one shared pool of GB-hours."
+msgstr "Her ücretli plan Paradev Mobile ve otomasyonlar içerir. Bulut çalışma alanlı planlar ekibinize ortak bir GB-saat havuzu verir."
 
 msgid "Every publish is a version"
 msgstr "Her yayın bir sürümdür"
@@ -9145,6 +9247,9 @@ msgstr "@{normalizedSearch} ile filtrele"
 msgid "Filter by author: {label}"
 msgstr "Yazara göre filtrele: {label}"
 
+msgid "Filter by project: {label}"
+msgstr "Projeye göre filtrele: {label}"
+
 msgid "Filter by reviews"
 msgstr "İncelemeye göre filtrele"
 
@@ -9763,9 +9868,6 @@ msgstr "GitHub bağlantısı kesildi"
 
 msgid "GitHub installation not found"
 msgstr "GitHub kurulumu bulunamadı"
-
-msgid "GitHub integration"
-msgstr "GitHub entegrasyonu"
 
 msgid "GitHub is still merging. This updates when it finishes."
 msgstr "GitHub hâlâ birleştiriyor. Bittiğinde bu güncellenecek."
@@ -10601,6 +10703,9 @@ msgstr "Plana dahil"
 msgid "Includes the Paradev-specific box variant"
 msgstr "Paradev'e özgü kutu varyantını içerir"
 
+msgid "including thread replies"
+msgstr "ileti dizisi yanıtları dahil"
+
 msgid "Incognito Operator"
 msgstr "Gizli Operatör"
 
@@ -10718,6 +10823,9 @@ msgstr "Masaüstü uygulamasını kurun"
 
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Depolarını bağlamak istediğiniz her GitHub organizasyonuna veya hesabına Paradev GitHub App'i yükleyin."
+
+msgid "Install them in any coding agent:"
+msgstr "Bunları herhangi bir kodlama ajanına yükleyin:"
 
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "MCP sunucularını tek bir yerden, merkezi OAuth ile tüm çalışma alanlarınıza kurun, yetkilendirin ve kapsamlandırın."
@@ -11347,6 +11455,14 @@ msgstr "Yeni bir terminal sekmesi açıldığında bu terminal betiğini başlat
 msgid "Launch watch"
 msgstr "Lansman takibi"
 
+msgctxt "Paradev tool"
+msgid "Launched agent"
+msgstr "Ajan başlatıldı"
+
+msgctxt "Paradev tool"
+msgid "Launching agent"
+msgstr "Ajan başlatılıyor"
+
 msgid "Layout"
 msgstr "Düzen"
 
@@ -11621,6 +11737,62 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Listelendi"
 
+msgctxt "Paradev tool"
+msgid "Listed agents"
+msgstr "Ajanlar listelendi"
+
+msgctxt "Paradev tool"
+msgid "Listed automation runs"
+msgstr "Otomasyon çalıştırmaları listelendi"
+
+msgctxt "Paradev tool"
+msgid "Listed automations"
+msgstr "Otomasyonlar listelendi"
+
+msgctxt "Paradev tool"
+msgid "Listed hosts"
+msgstr "Hostlar listelendi"
+
+msgctxt "Paradev tool"
+msgid "Listed members"
+msgstr "Üyeler listelendi"
+
+msgctxt "Paradev tool"
+msgid "Listed page comments"
+msgstr "Sayfa yorumları listelendi"
+
+msgctxt "Paradev tool"
+msgid "Listed page versions"
+msgstr "Sayfa sürümleri listelendi"
+
+msgctxt "Paradev tool"
+msgid "Listed pages"
+msgstr "Sayfalar listelendi"
+
+msgctxt "Paradev tool"
+msgid "Listed projects"
+msgstr "Projeler listelendi"
+
+msgctxt "Paradev tool"
+msgid "Listed task statuses"
+msgstr "Görev durumları listelendi"
+
+msgctxt "Paradev tool"
+msgid "Listed tasks"
+msgstr "Görevler listelendi"
+
+msgctxt "Paradev tool"
+msgid "Listed terminals"
+msgstr "Terminaller listelendi"
+
+msgctxt "Paradev tool"
+msgid "Listed trigger options"
+msgstr "Tetikleyici seçenekleri listelendi"
+
+msgctxt "Paradev tool"
+msgid "Listed workspaces"
+msgstr "Çalışma alanları listelendi"
+
 msgid "Listening"
 msgstr "Dinliyor"
 
@@ -11637,8 +11809,64 @@ msgctxt "shell intent"
 msgid "Listing"
 msgstr "Listeleniyor"
 
+msgctxt "Paradev tool"
+msgid "Listing agents"
+msgstr "Ajanlar listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing automation runs"
+msgstr "Otomasyon çalıştırmaları listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing automations"
+msgstr "Otomasyonlar listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing hosts"
+msgstr "Hostlar listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing members"
+msgstr "Üyeler listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing page comments"
+msgstr "Sayfa yorumları listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing page versions"
+msgstr "Sayfa sürümleri listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing pages"
+msgstr "Sayfalar listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing projects"
+msgstr "Projeler listeleniyor"
+
 msgid "Listing sessions in {what}"
 msgstr "{what} içindeki oturumlar listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing task statuses"
+msgstr "Görev durumları listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing tasks"
+msgstr "Görevler listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing terminals"
+msgstr "Terminaller listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing trigger options"
+msgstr "Tetikleyici seçenekleri listeleniyor"
+
+msgctxt "Paradev tool"
+msgid "Listing workspaces"
+msgstr "Çalışma alanları listeleniyor"
 
 msgid "live"
 msgstr "canlı"
@@ -12385,6 +12613,9 @@ msgstr "Model bağlam kullanımı"
 msgid "Model picker scoped to the selected agent"
 msgstr "Seçili ajanla sınırlı model seçici"
 
+msgid "Model trends"
+msgstr "Model eğilimleri"
+
 msgid "Model volume"
 msgstr "Model hacmi"
 
@@ -12483,6 +12714,9 @@ msgstr "Birleştirilen değişikliklerin yarısından fazlası, hiç insan düze
 #. js-lingui-explicit-id
 msgid "serverError.plugins.ambiguousConnection"
 msgstr "Birden fazla {connector} bağlantısı eşleşiyor; istemediğinizi kaldırın."
+
+msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
+msgstr "Birden fazla Linear hesabı bağlı. Linear bağlantısını kesin, ardından istediğiniz hesabı bağlayın."
 
 msgid "most developers"
 msgstr "çoğu geliştirici"
@@ -12996,6 +13230,9 @@ msgstr "Henüz API anahtarı yok."
 
 msgid "No archived automations"
 msgstr "Arşivlenmiş otomasyon yok"
+
+msgid "No archived pages"
+msgstr "Arşivlenmiş sayfa yok"
 
 msgid "No archived workspaces"
 msgstr "Arşivlenmiş çalışma alanı yok"
@@ -13701,6 +13938,9 @@ msgstr "Burada gösterilmiyor"
 msgid "Not detected in the workspace right now"
 msgstr "Şu anda çalışma alanında algılanmıyor"
 
+msgid "Not enough data yet"
+msgstr "Henüz yeterli veri yok"
+
 msgid "Not found"
 msgstr "Bulunamadı"
 
@@ -14036,6 +14276,9 @@ msgstr "Şu an çevrimiçi"
 msgid "Only {organizationName} admins can invite new people"
 msgstr "Yeni kişileri yalnızca {organizationName} yöneticileri davet edebilir"
 
+msgid "Only an organization owner can change the plan."
+msgstr "Planı yalnızca kuruluş sahibi değiştirebilir."
+
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Planı yalnızca kuruluş sahibi değiştirebilir. Yükseltme için sahibinize başvurun."
 
@@ -14252,6 +14495,9 @@ msgstr "Yine de aç"
 
 msgid "Open as comment pane"
 msgstr "Yorum bölmesi olarak aç"
+
+msgid "Open automation"
+msgstr "Otomasyonu aç"
 
 msgid "Open billing"
 msgstr "Faturalandırmayı aç"
@@ -14632,6 +14878,9 @@ msgstr "görevi çalışma alanında açma"
 msgid "Open the workspace in the app picked in the Open In menu (VS Code, Cursor, etc.)"
 msgstr "Çalışma alanını \"Şununla aç\" menüsünde seçilen uygulamada aç (VS Code, Cursor vb.)"
 
+msgid "Open this link?"
+msgstr "Bu bağlantı açılsın mı?"
+
 msgid "Open this run's workspace"
 msgstr "Bu çalıştırmanın çalışma alanını aç"
 
@@ -14650,6 +14899,10 @@ msgstr "OpenAI bu API anahtarını reddetti."
 msgid "Opened"
 msgstr "Açıldı"
 
+msgctxt "Paradev tool"
+msgid "Opened terminal"
+msgstr "Terminal açıldı"
+
 msgid "Opening {appName}…"
 msgstr "{appName} açılıyor…"
 
@@ -14667,6 +14920,10 @@ msgstr "Sohbet arayüzünde açılıyor…"
 
 msgid "Opening pages"
 msgstr "Sayfaları açma"
+
+msgctxt "Paradev tool"
+msgid "Opening terminal"
+msgstr "Terminal açılıyor"
 
 msgid "Operator"
 msgstr "Operatör"
@@ -14849,6 +15106,9 @@ msgstr "Çıktı kısaltıldı"
 msgid "Outside these hours, channels do not notify you."
 msgstr "Bu saatlerin dışında kanallar sana bildirim göndermez."
 
+msgid "Overage"
+msgstr "Aşım"
+
 msgid "Overflow Fade"
 msgstr "Taşma solması"
 
@@ -14892,6 +15152,9 @@ msgstr "Sayfa"
 msgid "Page actions"
 msgstr "Sayfa işlemleri"
 
+msgid "Page archived"
+msgstr "Sayfa arşivlendi"
+
 msgid "Page by you"
 msgstr "Sizin sayfanız"
 
@@ -14925,6 +15188,9 @@ msgstr "Sayfa bildirimi hız sınırı yapılandırılmamış"
 msgid "Page title"
 msgstr "Sayfa başlığı"
 
+msgid "Page unarchived"
+msgstr "Sayfa arşivden çıkarıldı"
+
 msgid "Pages"
 msgstr "Sayfalar"
 
@@ -14939,6 +15205,9 @@ msgstr "Yanıtları kaydeden sayfalar"
 
 msgid "Pages this agent is watching for comments"
 msgstr "Bu ajanın yorumlar için izlediği sayfalar"
+
+msgid "Pages you archive are kept here."
+msgstr "Arşivlediğiniz sayfalar burada saklanır."
 
 msgid "pagination"
 msgstr "sayfalama"
@@ -15135,6 +15404,9 @@ msgstr "Paradev bu adı ayırır, bu yüzden çalışma alanları onu almaz. Sil
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev, geliştiricilerinizin makinelerinde yerel olarak çalışır. Kodunuzu veya AI konuşmalarınızı saklamayız ve Paradev, bağımsız bir denetçiyle SOC 2 Type II denetimini tamamlamıştır. Raporu talep edin ve güvenlik belgelerimizi {trustHost} adresinde inceleyin."
 
+msgid "Paradev Skills"
+msgstr "Paradev Becerileri"
+
 msgid "Paradev started as a hackathon project in November 2025. It was a simple desktop app for managing worktrees."
 msgstr "Paradev, Kasım 2025'te bir hackathon projesi olarak başladı. Worktree yönetimi için basit bir masaüstü uygulamasıydı."
 
@@ -15256,12 +15528,20 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Duraklatıldı"
 
+msgctxt "Paradev tool"
+msgid "Paused automation"
+msgstr "Otomasyon duraklatıldı"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "{0} saatine kadar duraklatıldı"
 
 msgid "Paused when Paradev closed"
 msgstr "Paradev kapanınca duraklatıldı"
+
+msgctxt "Paradev tool"
+msgid "Pausing automation"
+msgstr "Otomasyon duraklatılıyor"
 
 msgid "Pay {total}"
 msgstr "{total} öde"
@@ -16021,6 +16301,10 @@ msgctxt "github release action"
 msgid "Published"
 msgstr "Yayınlandı"
 
+msgctxt "Paradev tool"
+msgid "Published page"
+msgstr "Sayfa yayınlandı"
+
 msgid "Published version 1."
 msgstr "Sürüm 1 yayınlandı."
 
@@ -16029,6 +16313,10 @@ msgstr "Token sayılarınızı ve model adlarınızı yayımlar; depo adlarını
 
 msgid "Publishing as <0>{handle}</0>. Token counts and model names only, no repo names, file paths or prompts."
 msgstr "<0>{handle}</0> adıyla yayımlanıyor. Yalnızca token sayıları ve model adları; depo adı, dosya yolu veya istem yok."
+
+msgctxt "Paradev tool"
+msgid "Publishing page"
+msgstr "Sayfa yayınlanıyor"
 
 msgid "Pull request"
 msgstr "Pull request"
@@ -16213,6 +16501,10 @@ msgstr "Radix Tooltip belgeleri"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "<0>bun test settings</0> çalıştırıldı · 14 başarılı · 1 başarısız"
 
+msgctxt "Paradev tool"
+msgid "Ran automation"
+msgstr "Otomasyon çalıştırıldı"
+
 msgid "Random icon"
 msgstr "Rastgele simge"
 
@@ -16298,6 +16590,14 @@ msgstr "E-postaları okuyun ve gönderin"
 msgid "Read announcement"
 msgstr "Duyuruyu oku"
 
+msgctxt "Paradev tool"
+msgid "Read automation"
+msgstr "Otomasyon okundu"
+
+msgctxt "Paradev tool"
+msgid "Read automation prompt"
+msgstr "Otomasyon istemi okundu"
+
 msgid "Read data you copy and paste"
 msgstr "Kopyalayıp yapıştırdığınız verileri okuma"
 
@@ -16310,6 +16610,22 @@ msgstr "Telefonunuzda okuyun"
 msgid "Read MCP servers again"
 msgstr "MCP sunucularını yeniden oku"
 
+msgctxt "Paradev tool"
+msgid "Read page"
+msgstr "Sayfa okundu"
+
+msgctxt "Paradev tool"
+msgid "Read page storage"
+msgstr "Sayfa depolaması okundu"
+
+msgctxt "Paradev tool"
+msgid "Read task"
+msgstr "Görev okundu"
+
+msgctxt "Paradev tool"
+msgid "Read terminal"
+msgstr "Terminal okundu"
+
 msgid "Read the changelog"
 msgstr "Değişiklik günlüğünü oku"
 
@@ -16321,6 +16637,9 @@ msgstr "Değişiklik günlüğünü okuyun ↗"
 
 msgid "Read the docs"
 msgstr "Dokümanları okuyun"
+
+msgid "Read the DPA"
+msgstr "DPA'yı okuyun"
 
 msgid "Read the guide"
 msgstr "Rehberi oku"
@@ -16355,6 +16674,30 @@ msgstr "Okunuyor"
 
 msgid "Reading {what}"
 msgstr "{what} okunuyor"
+
+msgctxt "Paradev tool"
+msgid "Reading automation"
+msgstr "Otomasyon okunuyor"
+
+msgctxt "Paradev tool"
+msgid "Reading automation prompt"
+msgstr "Otomasyon istemi okunuyor"
+
+msgctxt "Paradev tool"
+msgid "Reading page"
+msgstr "Sayfa okunuyor"
+
+msgctxt "Paradev tool"
+msgid "Reading page storage"
+msgstr "Sayfa depolaması okunuyor"
+
+msgctxt "Paradev tool"
+msgid "Reading task"
+msgstr "Görev okunuyor"
+
+msgctxt "Paradev tool"
+msgid "Reading terminal"
+msgstr "Terminal okunuyor"
 
 msgid "Reading the page"
 msgstr "Sayfa okunuyor"
@@ -16494,9 +16837,6 @@ msgstr "Sansürlü Perçinci"
 msgid "Redirecting to desktop app..."
 msgstr "Masaüstü uygulamasına yönlendiriliyor..."
 
-msgid "Redirecting..."
-msgstr "Yönlendiriliyor..."
-
 msgid "Redo"
 msgstr "Yinele"
 
@@ -16577,6 +16917,9 @@ msgstr "Değiştirmek için çalışan ajanları yeniden başlatın."
 
 msgid "Relay access enabled, connecting to the relay…"
 msgstr "Röle erişimi etkinleştirildi, röleye bağlanılıyor…"
+
+msgid "Release"
+msgstr "Sürüm"
 
 msgid "Release control"
 msgstr "Kontrolü bırak"
@@ -16791,11 +17134,19 @@ msgstr "{removedLabel} kaldırıldı."
 msgid "Removed from the merge queue"
 msgstr "Birleştirme kuyruğundan çıkarıldı"
 
+msgctxt "Paradev tool"
+msgid "Removed page storage"
+msgstr "Sayfa depolamasından kaldırıldı"
+
 msgid "Removes this agent from this device only."
 msgstr "Bu ajanı yalnızca bu cihazdan kaldırır."
 
 msgid "Removing member..."
 msgstr "Üye kaldırılıyor..."
+
+msgctxt "Paradev tool"
+msgid "Removing page storage"
+msgstr "Sayfa depolamasından kaldırılıyor"
 
 msgid "Removing terminal..."
 msgstr "Terminal kaldırılıyor..."
@@ -16911,6 +17262,10 @@ msgstr "{where} konumunda {replaced} dosya değiştirildi"
 msgid "Replaced 1 file in {where}"
 msgstr "{where} konumunda 1 dosya değiştirildi"
 
+msgctxt "Paradev tool"
+msgid "Replied to comment"
+msgstr "Yoruma yanıt verildi"
+
 msgid "Replied to your DM"
 msgstr "Doğrudan mesajınızı yanıtladı"
 
@@ -16937,6 +17292,10 @@ msgstr "{replyingTo} kullanıcısına yanıt"
 
 msgid "Replying to a DM"
 msgstr "Doğrudan mesajı yanıtlıyor"
+
+msgctxt "Paradev tool"
+msgid "Replying to comment"
+msgstr "Yoruma yanıt veriliyor"
 
 msgid "repo"
 msgstr "depo"
@@ -16994,9 +17353,6 @@ msgstr "Depo URL'si veya yolu"
 
 msgid "Request"
 msgstr "İste"
-
-msgid "Request a trial"
-msgstr "Deneme talep et"
 
 msgid "Request Body"
 msgstr "İstek gövdesi"
@@ -17109,6 +17465,14 @@ msgstr "Konuyu çöz"
 
 msgid "Resolved"
 msgstr "Çözüldü"
+
+msgctxt "Paradev tool"
+msgid "Resolved comment"
+msgstr "Yorum çözümlendi"
+
+msgctxt "Paradev tool"
+msgid "Resolving comment"
+msgstr "Yorum çözümleniyor"
 
 msgid "Resource monitor"
 msgstr "Kaynak izleyici"
@@ -17248,8 +17612,16 @@ msgstr "\"{projectName}\" geri yüklendi"
 msgid "Restored \"{workspaceName}\""
 msgstr "\"{workspaceName}\" geri yüklendi"
 
+msgctxt "Paradev tool"
+msgid "Restored automation"
+msgstr "Otomasyon geri yüklendi"
+
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "\"{workspaceName}\" geri yükleniyor…"
+
+msgctxt "Paradev tool"
+msgid "Restoring automation"
+msgstr "Otomasyon geri yükleniyor"
 
 msgid "Restoring Claude's session"
 msgstr "Claude oturumu geri yükleniyor"
@@ -17287,12 +17659,20 @@ msgstr "Otomasyonu sürdür"
 msgid "Resume notifications"
 msgstr "Bildirimleri sürdür"
 
+msgctxt "Paradev tool"
+msgid "Resumed automation"
+msgstr "Otomasyon sürdürüldü"
+
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "{0} sürdürülüyor…"
 
 msgid "Resuming at reset"
 msgstr "Sıfırlanınca devam edilecek"
+
+msgctxt "Paradev tool"
+msgid "Resuming automation"
+msgstr "Otomasyon sürdürülüyor"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} sn içinde devam edilecek"
@@ -17657,6 +18037,10 @@ msgstr "\"{name}\" şimdi çalıştırılıyor"
 msgid "Running agents on this profile lose access."
 msgstr "Bu profildeki çalışan ajanlar erişimini kaybeder."
 
+msgctxt "Paradev tool"
+msgid "Running automation"
+msgstr "Otomasyon çalıştırılıyor"
+
 msgid "Running bun test…"
 msgstr "bun test çalışıyor…"
 
@@ -17790,6 +18174,10 @@ msgstr "{name} kaydedildi, ancak kurulum çalışma alanı başlatılamadı: {re
 msgid "Saved from a workspace"
 msgstr "Bir çalışma alanından kaydedildi"
 
+msgctxt "Paradev tool"
+msgid "Saved page storage"
+msgstr "Sayfa depolamasına kaydedildi"
+
 msgid "Saved to Downloads"
 msgstr "İndirilenler klasörüne kaydedildi"
 
@@ -17807,6 +18195,10 @@ msgstr "Ortam olarak kaydediliyor..."
 
 msgid "Saving its work and its chats…"
 msgstr "Çalışması ve sohbetleri kaydediliyor…"
+
+msgctxt "Paradev tool"
+msgid "Saving page storage"
+msgstr "Sayfa depolamasına kaydediliyor"
 
 msgid "Saving..."
 msgstr "Kaydediliyor..."
@@ -18415,6 +18807,10 @@ msgstr "Gönderiliyor"
 msgid "Sending a message to {what}"
 msgstr "{what} hedefine mesaj gönderiliyor"
 
+msgctxt "Paradev tool"
+msgid "Sending to terminal"
+msgstr "Terminale gönderiliyor"
+
 msgid "Sending..."
 msgstr "Gönderiliyor..."
 
@@ -18449,6 +18845,10 @@ msgstr "Davet {0} adresine yeniden gönderildi"
 
 msgid "Sent to agent"
 msgstr "Ajana gönderildi"
+
+msgctxt "Paradev tool"
+msgid "Sent to terminal"
+msgstr "Terminale gönderildi"
 
 msgid "Sent to the pull request's workspace"
 msgstr "Pull request'in çalışma alanına gönderildi"
@@ -18518,6 +18918,10 @@ msgstr "Oturumlar · maliyete göre ilk {0}"
 msgid "Set a notification schedule"
 msgstr "Bildirim programı ayarla"
 
+msgctxt "Paradev tool"
+msgid "Set automation prompt"
+msgstr "Otomasyon istemi ayarlandı"
+
 msgid "Set channel…"
 msgstr "Kanal ayarla…"
 
@@ -18577,6 +18981,10 @@ msgstr "Başlamak için kuruluşunuzu kurun"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Yüklü bir eklentiyi yeniden Kullanılabilir yapmak herkesin kopyasını korur; sonra kaldırabilirler. Kullanılamaz yapmak onu kaldırır."
+
+msgctxt "Paradev tool"
+msgid "Setting automation prompt"
+msgstr "Otomasyon istemi ayarlanıyor"
 
 msgid "Setting saved"
 msgstr "Ayar kaydedildi"
@@ -18641,8 +19049,14 @@ msgstr "Paylaş"
 msgid "Share designs and reports. Let your agent handle the feedback."
 msgstr "Tasarımları ve raporları paylaşın. Geri bildirimleri ajanınız ele alsın."
 
+msgid "Share of developers"
+msgstr "Geliştirici payı"
+
 msgid "Share of listed models"
 msgstr "Listelenen modellerin payı"
+
+msgid "Share of tokens"
+msgstr "Token payı"
 
 msgid "Share page"
 msgstr "Sayfayı paylaş"
@@ -19149,6 +19563,9 @@ msgstr "Ajanlarınız için beceriler ve MCP araçları. Kendi eklentinizi gönd
 
 msgid "Skills ship with the Paradev plugin and are kept up to date automatically in every agent you use. Click one to preview it."
 msgstr "Beceriler Paradev eklentisiyle gelir ve kullandığınız her ajanda otomatik olarak güncel tutulur. Önizlemek için birine tıklayın."
+
+msgid "Skills that teach agents to use Paradev."
+msgstr "Ajanlara Paradev kullanmayı öğreten beceriler."
 
 msgid "Skin Tone"
 msgstr "Ten Rengi"
@@ -19664,7 +20081,7 @@ msgstr "Çalışma alanı başlatılıyor"
 msgid "Starting…"
 msgstr "Başlatılıyor…"
 
-#. placeholder {0}: cancelAt ? format(new Date(cancelAt), "MMMM d, yyyy") : ""
+#. placeholder {0}: nonBreaking(formatDate(new Date(cancelAt), { dateStyle: "medium" }))
 msgid "Starts {0}"
 msgstr "{0} tarihinde başlar"
 
@@ -20895,6 +21312,9 @@ msgstr "Çalışma alanı henüz hazır değil. Yeniden deneyin."
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Çalışma alanı yine de oluşturulmuş olabilir. Göründüğünde bu ekran onu açar."
 
+msgid "The workspace started while it was being saved. Try again."
+msgstr "Çalışma alanı kaydedilirken başlatıldı. Tekrar deneyin."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Bu otomasyonun sabitlendiği çalışma alanı artık ana makinesinde yok. Otomasyonun ayarlarından başka bir tanesini sabitleyin."
 
@@ -21236,6 +21656,9 @@ msgstr "Bu yol bir dizin"
 
 msgid "This permanently removes the saved environment for everyone with access to it. Workspaces already running from it stay available."
 msgstr "Bu işlem kayıtlı ortamı erişimi olan herkes için kalıcı olarak kaldırır. Bu ortamdan zaten çalışan çalışma alanları kullanılabilir kalır."
+
+msgid "This plan allows up to {limit} members and your organization has {members}. Remove members or choose Team."
+msgstr "Bu plan en fazla {limit} üyeye izin veriyor ve kuruluşunuzda {members} üye var. Üye kaldırın veya Team'i seçin."
 
 msgid "This port is still in use"
 msgstr "Bu port hâlâ kullanımda"
@@ -21649,6 +22072,9 @@ msgstr "En çok kullanılan modeller"
 msgid "Top tier. Nothing left to clear."
 msgstr "En üst katman. Geçilecek başka bir şey kalmadı."
 
+msgid "top-level only"
+msgstr "yalnızca üst düzey"
+
 msgid "Top-up amount"
 msgstr "Yükleme miktarı"
 
@@ -22044,6 +22470,9 @@ msgstr "Bilinmeyen çalışma alanı"
 msgid "Unlimited"
 msgstr "Sınırsız"
 
+msgid "Unlimited members"
+msgstr "Sınırsız üye"
+
 msgid "Unlink project"
 msgstr "Projenin bağlantısını kaldır"
 
@@ -22136,6 +22565,10 @@ msgstr "Sırada"
 
 msgid "Up Next"
 msgstr "Sırada"
+
+msgctxt "members"
+msgid "Up to {count}"
+msgstr "En fazla {count}"
 
 msgid "Up to {MAX_SAVED_VIEWS} saved views"
 msgstr "En fazla {MAX_SAVED_VIEWS} kayıtlı görünüm"
@@ -22244,16 +22677,40 @@ msgstr "{key} güncellendi"
 msgid "Updated {updatedRelative}"
 msgstr "Güncelleme {updatedRelative}"
 
+msgctxt "Paradev tool"
+msgid "Updated automation"
+msgstr "Otomasyon güncellendi"
+
 #. placeholder {0}: previousVersion ?? "?"
 msgid "Updated just now from {0}."
 msgstr "Az önce {0} sürümünden güncellendi."
 
+msgctxt "Paradev tool"
+msgid "Updated task"
+msgstr "Görev güncellendi"
+
+msgctxt "Paradev tool"
+msgid "Updated workspace"
+msgstr "Çalışma alanı güncellendi"
+
 msgid "Updates"
 msgstr "Güncellemeler"
+
+msgctxt "Paradev tool"
+msgid "Updating automation"
+msgstr "Otomasyon güncelleniyor"
+
+msgctxt "Paradev tool"
+msgid "Updating task"
+msgstr "Görev güncelleniyor"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
 msgstr "{0} sürümüne güncelleniyor"
+
+msgctxt "Paradev tool"
+msgid "Updating workspace"
+msgstr "Çalışma alanı güncelleniyor"
 
 msgid "Updating…"
 msgstr "Güncelleniyor…"
@@ -22263,9 +22720,6 @@ msgstr "Yükselt"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Bir bağımlılığı yükselt ve bozulanları düzelt…"
-
-msgid "Upgrade to {planName}"
-msgstr "{planName} planına yükselt"
 
 msgid "Upgrade to Pro"
 msgstr "Pro'ya yükselt"
@@ -22287,6 +22741,9 @@ msgstr "Dosya yükle"
 
 msgid "Upload image…"
 msgstr "Görsel yükle…"
+
+msgid "Uploading…"
+msgstr "Yükleniyor…"
 
 msgid "Uptime"
 msgstr "Çalışma süresi"
@@ -22784,9 +23241,6 @@ msgstr "2026 veya 2027'de tam otonomi öngörmüyoruz. Dürüst bilinmezler şun
 msgid "We found {hostName}. Turn on Remote Access there to finish."
 msgstr "{hostName} bulundu. Tamamlamak için orada uzaktan erişimi açın."
 
-msgid "We only collect analytics cookies so we can improve your experience."
-msgstr "Deneyiminizi iyileştirebilmek için yalnızca analiz çerezleri topluyoruz."
-
 msgid "We raised an {amount} seed round to help you run an army of coding agents."
 msgstr "Bir kodlama ajanı ordusu yönetmenize yardımcı olmak için {amount} tutarında bir tohum yatırım turu tamamladık."
 
@@ -23175,6 +23629,9 @@ msgstr "Çalışma alanı eylemleri"
 msgid "Workspace activity"
 msgstr "Çalışma alanı etkinliği"
 
+msgid "Workspace activity actions"
+msgstr "Çalışma alanı etkinliği eylemleri"
+
 msgid "Workspace agents"
 msgstr "Çalışma alanı ajanları"
 
@@ -23370,6 +23827,9 @@ msgstr "Evet. İçe aktarılan worktree'ler oldukları yerde kalır, böylece ik
 msgid "Yes. On plans with cloud workspaces, owners can buy any amount of extra GB-hours at {packPrice} per GB-hour in Settings, Billing. Bought GB-hours are used after the monthly pool and never expire, and auto top-up can buy more when they run low."
 msgstr "Evet. Bulut çalışma alanı olan planlarda sahipler, Ayarlar, Faturalandırma bölümünden GB-saat başına {packPrice} fiyatla istedikleri kadar ek GB-saat satın alabilir. Satın alınan GB-saatler aylık havuzdan sonra kullanılır ve süresi dolmaz; otomatik yükleme azaldıklarında daha fazlasını satın alabilir."
 
+msgid "Yes. Our DPA applies to every organization on a paid Paradev plan. Paradev has already signed it, so you do not need to sign anything. It includes the EU Standard Contractual Clauses and the UK Addendum."
+msgstr "Evet. DPA'mız, ücretli bir Paradev planı kullanan her kuruluş için geçerlidir. Paradev sözleşmeyi zaten imzaladı, bu yüzden sizin bir şey imzalamanız gerekmez. AB Standart Sözleşme Maddelerini ve Birleşik Krallık Ek Protokolünü içerir."
+
 msgid "Yes. Paradev has completed a SOC 2 Type II audit with an independent auditor, covering our security controls in operation over time. Request the report and review our security documentation at {trustHost}."
 msgstr "Evet. Paradev, güvenlik kontrollerinin zaman içindeki işleyişini kapsayan SOC 2 Type II denetimini bağımsız bir denetçiyle tamamlamıştır. Raporu talep edin ve güvenlik belgelerimizi {trustHost} adresinde inceleyin."
 
@@ -23418,9 +23878,6 @@ msgstr "Bu işlemi yapma yetkiniz yok."
 
 msgid "You are offline"
 msgstr "Çevrimdışısınız"
-
-msgid "You are on the <0>{currentPlanLabel} plan</0>. If you have any questions or would like further support with your plan, <1>contact us<2/></1>."
-msgstr "<0>{currentPlanLabel} planındasınız</0>. Sorularınız varsa veya planınızla ilgili destek isterseniz <1>bize ulaşın<2/></1>."
 
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "{email} olarak oturum açtınız. Bu hesap, bu bağlantının ait olduğu kuruluşun üyesi değil."
@@ -23473,6 +23930,9 @@ msgstr "Erişimi siz kontrol edersiniz"
 
 msgid "You created this channel on {created}."
 msgstr "Bu kanalı {created} tarihinde oluşturdunuz."
+
+msgid "You decide on cookies and ad measurement; anonymous usage statistics without cookies continue either way."
+msgstr "Çerezlere ve reklam ölçümüne siz karar verirsiniz; çerez kullanmayan anonim kullanım istatistikleri her durumda devam eder."
 
 msgid "You declined the {plugin} authorization request."
 msgstr "{plugin} yetkilendirme isteğini reddettiniz."
@@ -23664,6 +24124,9 @@ msgstr "Kuruluşunuz {plugin} eklentisini sizin için yüklüyor, bu yüzden kal
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Kuruluşunuz bu eklentiyi sizin için yüklüyor. Devre dışı bırakabilirsiniz ama kaldıramazsınız."
 
+msgid "Your organization is switching to a plan that allows up to {limit} members. Keep your current plan to add more."
+msgstr "Kuruluşunuz en fazla {limit} üyeye izin veren bir plana geçiyor. Daha fazla eklemek için mevcut planınızı koruyun."
+
 msgid "Your organization reached its environment limit."
 msgstr "Kuruluşunuz ortam sınırına ulaştı."
 
@@ -23678,6 +24141,9 @@ msgstr "Bu tarayıcıdaki Paradev oturumunuzun süresi doldu. {connectorName} il
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Bu tarayıcıdaki Paradev oturumunuzun süresi doldu. Devam etmek için yeniden oturum açın."
+
+msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
+msgstr "Planınız en fazla {limit} üyeye izin veriyor. Daha fazla eklemek için Team'e yükseltin."
 
 msgid "Your plan does not include cloud environments."
 msgstr "Planınız bulut ortamlarını içermiyor."

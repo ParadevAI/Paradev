@@ -105,6 +105,9 @@ export function useLaunchModels({
 
 	return {
 		catalogs,
+		catalogEfforts: discovered?.models.find(
+			(entry) => entry.id === selectedModel,
+		)?.efforts,
 		defaultEffortLabel: discovered?.defaultEffort?.label,
 		modelSupport,
 		selectedModel,

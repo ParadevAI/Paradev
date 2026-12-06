@@ -1,5 +1,6 @@
 import { app, BrowserWindow } from "electron";
 import { env } from "main/env.main";
+import { isPaneViewContents } from "main/lib/browser/pane-views";
 import { isBrowserPanePopup } from "main/lib/browser/popup-window";
 import { loadReactDevToolsExtension } from "main/lib/extensions";
 import { leavesHtmlPreview } from "main/lib/html-preview-protocol";
@@ -27,6 +28,7 @@ function guardWebContents(
 		webPreferences.contextIsolation = true;
 		webPreferences.webSecurity = true;
 		webPreferences.allowRunningInsecureContent = false;
+		webPreferences.transparent = false;
 	});
 	// Fallback only: app windows and browser-pane popups replace it with their own.
 	contents.setWindowOpenHandler(({ url }) => {
@@ -40,7 +42,7 @@ function guardWebContents(
 		// sign-in in a different cookie jar than the pane that started it
 		// (SUPER-1272). Checked here rather than above because the popup is
 		// marked on `did-create-window`, after this listener is attached.
-		if (isBrowserPanePopup(contents)) return;
+		if (isBrowserPanePopup(contents) || isPaneViewContents(contents)) return;
 		// Only the app's own document: any other would get the preload bridge.
 		if (isSameAppDocument(contents.getURL(), url)) return;
 		event.preventDefault();

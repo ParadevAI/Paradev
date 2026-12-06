@@ -21,3 +21,5 @@ process.env.AGENT_SESSION_SECRET ??=
 	"test-agent-session-secret-placeholder-0000";
 process.env.AGENT_TURN_SIGNING_SECRET ??=
 	"test-agent-turn-signing-secret-placeholder-0";
+process.env.SAZABI_SENTRY_DSN_SANDBOX ??=
+	"https://sazabi@intake.sazabi.invalid/0";

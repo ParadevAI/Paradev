@@ -5,7 +5,7 @@ import { COMPANY, SOCIAL } from "@superset/shared/constants";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { ProductHeroActions } from "@/app/[lang]/components/ProductHeroActions";
-import { localizedAlternates } from "@/app/[lang]/metadata";
+import { localizedAlternates, pageOpenGraph } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { env } from "@/env";
 import { AutomationsFAQ } from "./components/AutomationsFAQ";
@@ -35,14 +35,14 @@ export async function generateMetadata(): Promise<Metadata> {
 		title,
 		description,
 		alternates: localizedAlternates(lang, "/automations"),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title,
 			description,
 			type: "website",
 			url: `${COMPANY.MARKETING_URL}/automations`,
 			siteName: COMPANY.NAME,
 			images: [image],
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title,

@@ -1,7 +1,13 @@
+import {
+	isGithubAttachmentUrl,
+	signedGithubAttachmentUrl,
+} from "@superset/shared/github-attachment";
 import type { PullRequestDetailRead } from "@superset/shared/pull-request-detail";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { z } from "zod";
+import { githubUserTokenFor } from "../../../lib/github-user";
 import { personProcedure } from "../../../trpc";
+import { verifyOrgMembership } from "../utils";
 import { githubRequestError } from "./github-request-error";
 import { asViewer } from "./viewer-octokit";
 
@@ -79,6 +85,32 @@ export const pullRequestProcedures = {
 					error instanceof Error ? error.message : error,
 				);
 			});
+		}),
+
+	/** A private repository's image, signed for five minutes as the person asking; null when they can't see it. */
+	getAttachmentUrl: personProcedure
+		.input(
+			pullRequestInput
+				.pick({ organizationId: true, repoFullName: true })
+				.extend({ url: z.string().refine(isGithubAttachmentUrl) }),
+		)
+		.query(async ({ ctx, input }): Promise<{ url: string | null }> => {
+			await verifyOrgMembership(ctx.session.user.id, input.organizationId);
+			const token = await githubUserTokenFor(ctx.session.user.id);
+			if (!token) return { url: null };
+			try {
+				return {
+					url: await signedGithubAttachmentUrl(input.url, token, {
+						repoFullName: input.repoFullName,
+					}),
+				};
+			} catch (error) {
+				console.warn(
+					"[github.getAttachmentUrl]",
+					error instanceof Error ? error.message : error,
+				);
+				return { url: null };
+			}
 		}),
 
 	/** Additions and deletions alone, for a row in a list. */

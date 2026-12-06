@@ -58,7 +58,7 @@ export function ParadevAnywherePanel({
 			scene: <CloudScene />,
 			open:
 				hasCloud === false
-					? () => navigate({ to: "/settings/billing/plans" })
+					? () => navigate({ to: "/settings/billing" })
 					: () => openNewWorkspaceForHost(CLOUD_HOST_ID),
 		},
 		{

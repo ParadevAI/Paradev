@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, type JWTPayload, jwtVerify } from "jose";
+import { withOwnDomainTwins } from "./own-domains";
 
 /** The claims the Workers act on. `scope` is set only on tokens the API mints for itself. */
 export interface AuthContext {
@@ -23,15 +24,27 @@ function getJWKS(authUrl: string): ReturnType<typeof createRemoteJWKSet> {
 }
 
 /** The addresses the product API accepts as a token's audience. */
-export const productAudiences = (apiUrl: string): string[] => [
+const productAudiences = (apiUrl: string): string[] => [
 	apiUrl,
 	`${apiUrl}/`,
 	`${apiUrl}/api/v2/agent/mcp`,
 	`${apiUrl}/mcp`,
 ];
 
+/** Twins stay accepted while tokens minted for either host are alive. */
+export const acceptedAudiences = (apiUrl: string): string[] =>
+	withOwnDomainTwins([apiUrl]).flatMap(productAudiences);
+
+const acceptedIssuers = (apiUrl: string): string[] =>
+	withOwnDomainTwins([apiUrl]);
+
+/** A browser host signs as itself only if every verifier accepts it as an issuer. */
+export const tokenIssuer = (apiUrl: string, browserApiUrl: string): string =>
+	acceptedIssuers(apiUrl).includes(browserApiUrl) ? browserApiUrl : apiUrl;
+
 /**
- * Verify a user JWT the API issued, addressed to one of `audience`. An
+ * Verify a user JWT the API at `authUrl` or its twin issued, addressed to one
+ * of `audience`. Keys always come from `authUrl`. An
  * expired token is silent; any other failure is logged without the decoded
  * payload (it carries plaintext emails).
  */
@@ -42,7 +55,7 @@ export async function verifyUserBearer(
 ): Promise<(JWTPayload & { sub: string }) | null> {
 	try {
 		const { payload } = await jwtVerify(token, getJWKS(authUrl), {
-			issuer: authUrl,
+			issuer: acceptedIssuers(authUrl),
 			audience,
 		});
 		return payload.sub ? { ...payload, sub: payload.sub } : null;

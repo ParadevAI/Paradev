@@ -4,7 +4,7 @@ import { members, users } from "@superset/db/schema";
 import { ORGANIZATION_HEADER } from "@superset/shared/constants";
 import { SANDBOX_API_CREDENTIAL_HEADER } from "@superset/shared/sandbox/gate";
 import {
-	productAudiences,
+	acceptedAudiences,
 	verifyUserBearer,
 } from "@superset/shared/verify-jwt";
 import {
@@ -147,7 +147,7 @@ async function resolveOAuth(
 	const payload = await verifyUserBearer(
 		token,
 		apiUrl,
-		productAudiences(apiUrl),
+		acceptedAudiences(apiUrl),
 	);
 	if (!payload) throw new McpUnauthorizedError("Invalid OAuth token");
 	let organizationId: string;

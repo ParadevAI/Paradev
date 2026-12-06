@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { toast } from "@superset/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -170,7 +171,7 @@ export function ChannelTasksTab({ channelId, canAdd }: ChannelTasksTabProps) {
 			)}
 			{isPending ? (
 				<div className="flex justify-center py-10 text-muted-foreground">
-					<LuLoader className="size-4 animate-spin" />
+					<SpinningIcon icon={LuLoader} className="size-4 animate-spin" />
 				</div>
 			) : !tasks?.length ? (
 				<p className="px-2 pt-2 text-sm text-muted-foreground">

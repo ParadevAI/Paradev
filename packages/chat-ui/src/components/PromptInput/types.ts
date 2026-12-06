@@ -198,6 +198,8 @@ export type PromptInputProps = {
 	allowEmptySubmit?: boolean;
 	disabled?: boolean;
 	pending?: boolean;
+	/** Attached files still uploading: each shows a spinner, and send waits until they finish. */
+	uploading?: ReadonlySet<File>;
 	autoFocus?: boolean;
 	/** The clicked pill, and every pending attachment in order. */
 	onAttachmentClick?: (
