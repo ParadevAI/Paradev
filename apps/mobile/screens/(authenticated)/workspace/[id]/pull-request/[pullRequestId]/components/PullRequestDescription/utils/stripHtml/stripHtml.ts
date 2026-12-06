@@ -9,18 +9,44 @@ const ANCHOR = /<a\b[^>]*>([\s\S]*?)<\/a>/gi;
 const LINE_BREAK = /<br\s*\/?>/gi;
 const BLOCK_TAGS =
 	/(?:<\/?(?:blockquote|dd|details|div|dl|dt|h[1-6]|hr|li|ol|p|pre|section|summary|table|td|th|tr|ul)\b[^>]*>)+/gi;
-const WORD_BEFORE = /[^\s*_~][*_~]*$/;
-const WORD_AFTER = /^[*_~]*[^\s*_~.,;:!?)\]}]/;
-const CONTEXT = 16;
+const EMPHASIS_AT_END = /[*_~]+$/;
+const EMPHASIS_AT_START = /^[*_~]+/;
+const STARTS_WORD = /^[^\s.,;:!?)\]}]/;
 const REMAINING_TAG = /<\/?[a-zA-Z][^>]*>/g;
 const EXTRA_BLANK_LINES = /\n{3,}/g;
+
+function countOf(text: string, run: string): number {
+	return text.split(run).length - 1;
+}
+
+// An emphasis run belongs to the word beside it only when it closes (left)
+// or opens (right) a pair on the same line.
+function wordBefore(line: string): boolean {
+	const run = line.match(EMPHASIS_AT_END)?.[0];
+	if (!run) return /\S$/.test(line);
+	return countOf(line, run) % 2 === 0 && /\S$/.test(line.slice(0, -run.length));
+}
+
+function wordAfter(line: string): boolean {
+	const run = line.match(EMPHASIS_AT_START)?.[0];
+	if (!run) return STARTS_WORD.test(line);
+	return countOf(line, run) % 2 === 0 && /^\S/.test(line.slice(run.length));
+}
 
 function stripSegment(segment: string, before = "", after = ""): string {
 	const separateWords = (tags: string, offset: number, text: string) => {
 		const end = offset + tags.length;
-		const left = before + text.slice(Math.max(0, offset - CONTEXT), offset);
-		const right = text.slice(end, end + CONTEXT) + after.slice(0, CONTEXT);
-		return WORD_BEFORE.test(left) && WORD_AFTER.test(right) ? " " : "";
+		const lineStart = text.lastIndexOf("\n", offset - 1) + 1;
+		const lineEnd = text.indexOf("\n", end);
+		const left = (
+			(lineStart === 0 ? before : "") + text.slice(lineStart, offset)
+		).replace(REMAINING_TAG, "");
+		const right = (
+			lineEnd === -1
+				? text.slice(end) + after.split("\n")[0]
+				: text.slice(end, lineEnd)
+		).replace(REMAINING_TAG, "");
+		return wordBefore(left) && wordAfter(right) ? " " : "";
 	};
 	return segment
 		.replace(COMMENT, "")
