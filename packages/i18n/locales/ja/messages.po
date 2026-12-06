@@ -13595,6 +13595,9 @@ msgstr "このフィルターに一致するページはありません"
 msgid "No pages yet"
 msgstr "ページはまだありません"
 
+msgid "No panes open"
+msgstr "開いているペインはありません"
+
 msgid "No payload is stored for this run."
 msgstr "この実行のペイロードは保存されていません。"
 
@@ -13760,6 +13763,9 @@ msgstr "この期間にスターはありません。"
 
 msgid "No Stripe customer found"
 msgstr "Stripeの顧客が見つかりません"
+
+msgid "No tabs open"
+msgstr "開いているタブはありません"
 
 msgid "no tags"
 msgstr "タグなし"
@@ -13946,6 +13952,9 @@ msgstr "現在ワークスペースで検出されていません"
 
 msgid "Not enough data yet"
 msgstr "まだ十分なデータがありません"
+
+msgid "Not enough history in this range to draw a chart."
+msgstr "この期間には、グラフを描くのに十分な履歴がありません。"
 
 msgid "Not found"
 msgstr "見つかりません"
@@ -20547,6 +20556,9 @@ msgstr "T3 Code のワークツリーはただの Git ワークツリーです�
 
 msgid "Tab"
 msgstr "タブ"
+
+msgid "Tab {number}"
+msgstr "タブ {number}"
 
 msgid "Tab per command"
 msgstr "コマンドごとにタブ"

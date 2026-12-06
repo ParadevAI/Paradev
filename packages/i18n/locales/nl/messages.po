@@ -13595,6 +13595,9 @@ msgstr "Geen pagina's komen overeen met dit filter"
 msgid "No pages yet"
 msgstr "Nog geen pagina's"
 
+msgid "No panes open"
+msgstr "Geen panelen geopend"
+
 msgid "No payload is stored for this run."
 msgstr "Er is geen payload opgeslagen voor deze run."
 
@@ -13760,6 +13763,9 @@ msgstr "Geen sterren in dit bereik."
 
 msgid "No Stripe customer found"
 msgstr "Geen Stripe-klant gevonden"
+
+msgid "No tabs open"
+msgstr "Geen tabbladen geopend"
 
 msgid "no tags"
 msgstr "geen tags"
@@ -13946,6 +13952,9 @@ msgstr "Momenteel niet gedetecteerd in de workspace"
 
 msgid "Not enough data yet"
 msgstr "Nog niet genoeg gegevens"
+
+msgid "Not enough history in this range to draw a chart."
+msgstr "Niet genoeg geschiedenis in dit bereik om een grafiek te tekenen."
 
 msgid "Not found"
 msgstr "Niet gevonden"
@@ -20547,6 +20556,9 @@ msgstr "T3 Code-worktrees zijn gewone Git-worktrees. {0} gebruikt ze waar ze sta
 
 msgid "Tab"
 msgstr "Tabblad"
+
+msgid "Tab {number}"
+msgstr "Tabblad {number}"
 
 msgid "Tab per command"
 msgstr "Tabblad per commando"

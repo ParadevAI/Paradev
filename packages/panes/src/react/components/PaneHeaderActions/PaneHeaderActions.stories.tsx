@@ -66,20 +66,65 @@ export const TooltipOnFocus: Story = {
 	},
 };
 
+/** A string tooltip names the button. */
+export const NamedByTooltip: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: "Split pane" }),
+		).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "Close pane" }),
+		).toBeVisible();
+	},
+};
+
+/** No tooltip: the label alone names the button. */
 export const WithoutTooltips: Story = {
 	args: {
 		actions: [
 			{
 				key: "split",
+				label: "Split pane",
 				icon: <Columns2Icon className="size-3.5" />,
 				onClick: fn(),
 			},
 			{
 				key: "close",
+				label: "Close pane",
 				icon: <XIcon className="size-3.5" />,
 				onClick: fn(),
 			},
 		],
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button", { name: "Close pane" }),
+		).toBeVisible();
+	},
+};
+
+/** A rich tooltip cannot name the button, so the label does. */
+export const RichTooltipWithLabel: Story = {
+	args: {
+		actions: [
+			{
+				key: "split",
+				label: "Split pane",
+				icon: <Columns2Icon className="size-3.5" />,
+				tooltip: (
+					<span className="flex items-center gap-2">
+						Split pane <kbd>⌘D</kbd>
+					</span>
+				),
+				onClick: fn(),
+			},
+		],
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button", { name: "Split pane" }),
+		).toBeVisible();
 	},
 };
 

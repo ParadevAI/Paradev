@@ -28,11 +28,7 @@ const longTitleTabs = [
 ];
 
 function addTabButton(canvasElement: HTMLElement): HTMLElement {
-	const button = within(canvasElement)
-		.getAllByRole("button")
-		.find((candidate) => !candidate.hasAttribute("aria-label"));
-	if (!button) throw new Error("The tab bar has no add-tab button");
-	return button;
+	return within(canvasElement).getByRole("button", { name: "New tab" });
 }
 
 const meta = {

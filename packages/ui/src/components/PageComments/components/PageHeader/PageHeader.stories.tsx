@@ -2,7 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowLeft } from "lucide-react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "../../../ui/button";
-import { INES, PAGE, PAGE_SHARING, PAGE_VERSIONS, PRIYA } from "../../fixtures";
+import {
+	INES,
+	PAGE,
+	PAGE_SHARING,
+	PAGE_VERSIONS,
+	PRIYA,
+	STORY_NOW,
+} from "../../fixtures";
 import { CommentModeButton } from "../CommentModeToggle";
 import { PageHeader } from "./PageHeader";
 
@@ -20,6 +27,7 @@ const meta = {
 		page: PAGE,
 		versions: PAGE_VERSIONS,
 		currentUserId: PRIYA.id,
+		now: new Date(STORY_NOW),
 		onSetVisibility: fn(async () => {}),
 		onSetSharedVersion: fn(async () => {}),
 		onDelete: fn(async () => {}),
@@ -128,6 +136,9 @@ export const VersionHistory: Story = {
 			"Before the checklist numbers",
 		);
 		await waitFor(() => expect(entry).toBeVisible());
+		await expect(
+			within(document.body).getByText(/Version 4 · yesterday/),
+		).toBeVisible();
 	},
 };
 

@@ -13595,6 +13595,9 @@ msgstr "이 필터와 일치하는 페이지가 없습니다"
 msgid "No pages yet"
 msgstr "아직 페이지가 없습니다"
 
+msgid "No panes open"
+msgstr "열린 패널이 없습니다"
+
 msgid "No payload is stored for this run."
 msgstr "이 실행에 저장된 페이로드가 없습니다."
 
@@ -13760,6 +13763,9 @@ msgstr "이 기간에는 스타가 없습니다."
 
 msgid "No Stripe customer found"
 msgstr "Stripe 고객을 찾을 수 없습니다"
+
+msgid "No tabs open"
+msgstr "열린 탭이 없습니다"
 
 msgid "no tags"
 msgstr "태그 없음"
@@ -13946,6 +13952,9 @@ msgstr "지금은 워크스페이스에서 감지되지 않음"
 
 msgid "Not enough data yet"
 msgstr "아직 데이터가 충분하지 않습니다"
+
+msgid "Not enough history in this range to draw a chart."
+msgstr "이 기간에는 차트를 그릴 만큼 기록이 충분하지 않습니다."
 
 msgid "Not found"
 msgstr "찾을 수 없습니다"
@@ -20547,6 +20556,9 @@ msgstr "T3 Code worktree는 일반 Git worktree입니다. {0}는 그 자리 그�
 
 msgid "Tab"
 msgstr "탭"
+
+msgid "Tab {number}"
+msgstr "탭 {number}"
 
 msgid "Tab per command"
 msgstr "명령마다 탭"

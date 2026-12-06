@@ -3,12 +3,24 @@ import type { StoreApi } from "zustand/vanilla";
 import type { CreatePaneInput, WorkspaceStore } from "../core/store";
 import type { Pane, Tab } from "../types";
 
-export interface PaneActionConfig<TData> {
+type PaneActionValue<TData, T> = T | ((context: RendererContext<TData>) => T);
+
+/** The button's accessible name: a string tooltip, or else a required label. */
+type PaneActionName<TData> =
+	| {
+			tooltip: PaneActionValue<TData, string>;
+			label?: PaneActionValue<TData, string>;
+	  }
+	| {
+			tooltip?: PaneActionValue<TData, ReactNode>;
+			label: PaneActionValue<TData, string>;
+	  };
+
+export type PaneActionConfig<TData> = {
 	key: string;
-	icon: ReactNode | ((context: RendererContext<TData>) => ReactNode);
-	tooltip?: ReactNode | ((context: RendererContext<TData>) => ReactNode);
+	icon: PaneActionValue<TData, ReactNode>;
 	onClick: (context: RendererContext<TData>) => void;
-}
+} & PaneActionName<TData>;
 
 export interface ContextMenuActionConfig<TData> {
 	key: string;

@@ -65,5 +65,9 @@ export const LongDetail: Story = {
 	play: async ({ canvasElement }) => {
 		const detail = await within(canvasElement).findByText(/Failed to open/);
 		await expect(detail.scrollHeight).toBeGreaterThan(detail.clientHeight);
+		const pane = (detail.parentElement ?? detail).getBoundingClientRect();
+		const box = detail.getBoundingClientRect();
+		await expect(box.left).toBeGreaterThanOrEqual(pane.left);
+		await expect(box.right).toBeLessThanOrEqual(pane.right);
 	},
 };
