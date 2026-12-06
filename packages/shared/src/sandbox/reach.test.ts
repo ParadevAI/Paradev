@@ -83,6 +83,21 @@ describe("callWithWake", () => {
 		expect(requests).toEqual(["address", "wake"]);
 	});
 
+	test("wakes at once when the cached grant finds the box stopped", async () => {
+		const { access, call, requests, calls } = setup("woken");
+		const result = await callWithWake({
+			access,
+			workspaceId: "ws",
+			call,
+			cached: grant("cached"),
+			isUnanswered,
+			isStopped: isUnanswered,
+		});
+		expect(result).toBe("woken");
+		expect(calls).toEqual(["cached", "woken"]);
+		expect(requests).toEqual(["wake"]);
+	});
+
 	test("never repeats a call the box answered", async () => {
 		const { access, requests } = setup(null);
 		const answered = new Error("host said no");

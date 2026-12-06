@@ -9,10 +9,18 @@ import {
 	createSandboxAccess,
 	type SandboxGrant,
 } from "@superset/shared/sandbox/access";
-import { callWithWake } from "@superset/shared/sandbox/reach";
+import {
+	callWithWake,
+	SANDBOX_STOPPED_STATUS,
+} from "@superset/shared/sandbox/reach";
 import { createTRPCClient, httpBatchLink, TRPCClientError } from "@trpc/client";
 import SuperJSON from "superjson";
-import type { ApiClient } from "../api-client";
+import {
+	type ApiClient,
+	ApiHttpError,
+	fetchRejectingNonJsonErrors,
+	type LinkFetch,
+} from "../api-client";
 import {
 	HOST_MAX_URL_LENGTH,
 	type HostServiceClient,
@@ -29,11 +37,16 @@ type Ticket = SandboxGrant;
 const REACH_TIMEOUT_MS = 8_000;
 
 class NoAnswerError extends Error {
+	readonly stopped: boolean;
 	constructor(workspaceId: string, cause: unknown) {
 		super(
 			`Cloud workspace ${workspaceId} did not answer: ${cause instanceof Error ? cause.message : String(cause)}`,
 			{ cause },
 		);
+		this.stopped =
+			cause instanceof TRPCClientError &&
+			cause.cause instanceof ApiHttpError &&
+			cause.cause.status === SANDBOX_STOPPED_STATUS;
 	}
 }
 
@@ -71,6 +84,7 @@ export async function resolveCloudWorkspaceTarget(options: {
 			return reached;
 		},
 		isUnanswered: (error) => error instanceof NoAnswerError,
+		isStopped: (error) => error instanceof NoAnswerError && error.stopped,
 	});
 }
 
@@ -139,6 +153,7 @@ function targetFor(workspaceId: string, ticket: Ticket): ResolvedHostTarget {
 				httpBatchLink({
 					url: `${ticket.url}/trpc`,
 					maxURLLength: HOST_MAX_URL_LENGTH,
+					fetch: fetchRejectingNonJsonErrors as LinkFetch,
 					transformer: SuperJSON,
 					headers: {
 						Authorization: `Bearer ${ticket.token}`,

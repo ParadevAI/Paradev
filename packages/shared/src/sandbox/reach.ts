@@ -37,18 +37,21 @@ export async function callWithWake<G extends SandboxGrant, T>({
 	call,
 	cached = access.get(workspaceId),
 	isUnanswered,
+	isStopped = () => false,
 }: {
 	access: SandboxAccess<G>;
 	workspaceId: string;
 	call: (grant: G) => Promise<T>;
 	cached?: G | null;
 	isUnanswered: (error: unknown) => boolean;
+	isStopped?: (error: unknown) => boolean;
 }): Promise<T> {
 	if (cached && isGrantFresh(cached)) {
 		try {
 			return await call(cached);
 		} catch (error) {
 			if (!isUnanswered(error)) throw error;
+			if (isStopped(error)) return call(await access.wake(workspaceId));
 		}
 	}
 	const addressed = await access.address(workspaceId);
