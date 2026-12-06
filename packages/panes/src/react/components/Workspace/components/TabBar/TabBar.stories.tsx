@@ -1,0 +1,189 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
+import { GitBranchIcon, PanelRightIcon } from "lucide-react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { createWorkspaceStore } from "../../../../../core/store";
+import {
+	devTab,
+	manyTabs,
+	PANES,
+	type StoryPaneData,
+	severalTabs,
+	storyRegistry,
+	tab,
+	withPaneContexts,
+} from "../../fixtures";
+import { TabBar } from "./TabBar";
+
+const StoryTabBar = TabBar<StoryPaneData>;
+
+const longTitleTabs = [
+	tab("tab-migration", [PANES.dev], {
+		titleOverride: "Migrate the billing tables to the new schema",
+	}),
+	tab("tab-review", [PANES.store], {
+		titleOverride: "Review: keep hidden tabs mounted after a switch",
+	}),
+	tab("tab-preview", [PANES.preview]),
+];
+
+function addTabButton(canvasElement: HTMLElement): HTMLElement {
+	const button = within(canvasElement)
+		.getAllByRole("button")
+		.find((candidate) => !candidate.hasAttribute("aria-label"));
+	if (!button) throw new Error("The tab bar has no add-tab button");
+	return button;
+}
+
+const meta = {
+	title: "Panes/TabBar",
+	component: StoryTabBar,
+	decorators: [
+		(Story) => (
+			<div className="w-full overflow-hidden rounded-md border border-border">
+				<Story />
+			</div>
+		),
+		withPaneContexts,
+	],
+	args: {
+		store: createWorkspaceStore<StoryPaneData>(),
+		tabs: severalTabs,
+		registry: storyRegistry,
+		activeTabId: "tab-store",
+		onSelectTab: fn(),
+		onCloseTab: fn(),
+		onCloseOtherTabs: fn(),
+		onCloseAllTabs: fn(),
+		onRenameTab: fn(),
+		onReorderTab: fn(),
+		onMovePaneToNewTab: fn(),
+		onAddTab: fn(),
+	},
+} satisfies Meta<typeof StoryTabBar>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const SeveralTabs: Story = {
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByText(PANES.tests.data.title));
+		await expect(args.onSelectTab).toHaveBeenCalledWith("tab-tests");
+		await userEvent.click(addTabButton(canvasElement));
+		await expect(args.onAddTab).toHaveBeenCalledTimes(1);
+	},
+};
+
+export const OneTab: Story = {
+	args: { tabs: [devTab], activeTabId: "tab-dev" },
+};
+
+export const NoTabs: Story = {
+	args: { tabs: [], activeTabId: null },
+	play: async ({ canvasElement }) => {
+		await expect(addTabButton(canvasElement)).toBeVisible();
+	},
+};
+
+export const Overflowing: Story = {
+	args: { tabs: manyTabs, activeTabId: "tab-README.md" },
+	decorators: [
+		(Story) => (
+			<div className="w-[720px]">
+				<Story />
+			</div>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const activeTab = await canvas.findByText("README.md");
+		const scroller = activeTab.closest<HTMLElement>(".overflow-x-auto");
+		if (!scroller) throw new Error("The tab track has no scroller");
+		await waitFor(() => {
+			expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+			expect(activeTab.getBoundingClientRect().right).toBeLessThanOrEqual(
+				scroller.getBoundingClientRect().right,
+			);
+		});
+		await expect(scroller).not.toContainElement(addTabButton(canvasElement));
+	},
+};
+
+export const LongTitles: Story = {
+	args: { tabs: longTitleTabs, activeTabId: "tab-review" },
+};
+
+export const IconsAndAccessories: Story = {
+	args: {
+		renderTabIcon: (entry) =>
+			entry.id === "tab-preview" ? (
+				<span className="block size-3 rounded-sm bg-emerald-500" />
+			) : null,
+		renderTabAccessory: (entry) =>
+			entry.id === "tab-tests" ? (
+				<span
+					title="Needs attention"
+					className="block size-2 rounded-full bg-amber-500"
+				/>
+			) : null,
+		isPreviewTab: (entry) => entry.id === "tab-dev",
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			await within(canvasElement).findByTitle("Needs attention"),
+		).toBeVisible();
+	},
+};
+
+export const LeadingAndTrailing: Story = {
+	args: {
+		dragGutter: true,
+		renderTabBarLeading: () => (
+			<div className="flex items-center gap-1.5 px-3 text-xs text-muted-foreground">
+				<GitBranchIcon className="size-3.5" />
+				fix-tab-overflow
+			</div>
+		),
+		renderTabBarTrailing: () => (
+			<button
+				type="button"
+				aria-label="Toggle the right pane"
+				className="rounded p-1.5 text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+			>
+				<PanelRightIcon className="size-4" />
+			</button>
+		),
+	},
+};
+
+export const AddTabMenu: Story = {
+	args: {
+		onAddTab: undefined,
+		renderAddTabMenu: ({ runAfterClose }) => (
+			<>
+				<DropdownMenuItem onSelect={() => runAfterClose(() => {})}>
+					New terminal
+				</DropdownMenuItem>
+				<DropdownMenuItem onSelect={() => runAfterClose(() => {})}>
+					New chat
+				</DropdownMenuItem>
+				<DropdownMenuItem onSelect={() => runAfterClose(() => {})}>
+					New browser
+				</DropdownMenuItem>
+			</>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.click(addTabButton(canvasElement));
+		const menu = await within(document.body).findByRole("menu");
+		await expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+		await waitFor(() =>
+			expect(within(menu).getByText("New terminal")).toBeVisible(),
+		);
+	},
+};
+
+export const Cards: Story = {
+	parameters: { paneAppearance: "cards" },
+};
