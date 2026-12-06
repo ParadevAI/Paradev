@@ -23,6 +23,7 @@ import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
+import { env } from "../../env";
 import {
 	organizationMachineSizes,
 	resolveMachineSize,
@@ -261,6 +262,11 @@ export const cloudWorkspaceRouter = {
 		}
 	}),
 
+	/** The gate a workspace's ticket URL is on, so a client can know that URL before the workspace exists. */
+	gateOrigin: personProcedure.query(() => ({
+		origin: env.SANDBOX_GATE_ORIGIN,
+	})),
+
 	list: personProcedure
 		.input(
 			z.object({
@@ -405,6 +411,8 @@ export const cloudWorkspaceRouter = {
 		.input(
 			z.object({
 				organizationId: z.string().uuid(),
+				/** The caller's own id, so it can open the workspace before this returns. */
+				id: z.string().uuid().optional(),
 				/** Omitted when the user didn't type one; then `prompt` names it. */
 				name: z.string().min(1).max(200).optional(),
 				prompt: z.string().max(CLOUD_AGENT_PROMPT_MAX_LENGTH).optional(),
@@ -422,6 +430,8 @@ export const cloudWorkspaceRouter = {
 				mode: z.string().min(1).optional(),
 				/** The terminal id the agent launches under, so the caller can open its pane by that id. */
 				agentTerminalId: z.string().uuid().optional(),
+				/** The chat session id a chat launch takes when it is free, so the caller can open the chat by that id. */
+				agentSessionId: z.string().uuid().optional(),
 				/**
 				 * Cloud uploads to hand the agent with `prompt`. The box pulls the
 				 * bytes once it is up; the same cap `attachments.importFromCloud`
@@ -489,6 +499,7 @@ export const cloudWorkspaceRouter = {
 
 			let skippedChats: SkippedChat[] = [];
 			const row = await startCloudWorkspace({
+				id: input.id,
 				organizationId: input.organizationId,
 				userId: ctx.principal.userId,
 				environmentId: input.environmentId,
@@ -511,6 +522,7 @@ export const cloudWorkspaceRouter = {
 								mode: input.mode,
 								attachmentFileIds: input.attachmentFileIds,
 								terminalId: input.agentTerminalId,
+								sessionId: input.agentSessionId,
 							},
 						}
 					: {}),
@@ -558,6 +570,16 @@ export const cloudWorkspaceRouter = {
 				tags: input.tags ?? [],
 				/** Chats of a moving workspace that could not move, and stay where they were. */
 				skippedChats,
+				// Only for a caller that opens the workspace by its own id: anyone else would print a host bearer.
+				...(input.id
+					? {
+							ticket: await mintSandboxGateAccess({
+								workspaceId: row.id,
+								userId: ctx.principal.userId,
+								port: HOST_SERVICE_PORT,
+							}),
+						}
+					: {}),
 			};
 		}),
 

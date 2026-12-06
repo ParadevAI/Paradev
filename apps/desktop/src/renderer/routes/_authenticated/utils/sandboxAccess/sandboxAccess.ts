@@ -2,6 +2,8 @@ import {
 	createSandboxAccess,
 	type SandboxGrant,
 } from "@superset/shared/sandbox/access";
+import { SANDBOX_PORTS } from "@superset/shared/sandbox/contract";
+import { sandboxGateUrl } from "@superset/shared/sandbox/gate";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { setHostServiceSecret } from "renderer/lib/host-service-auth";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
@@ -40,14 +42,6 @@ export const sandboxAccess = createSandboxAccess<SandboxAccess>(
 	},
 );
 
-export async function ticketBeforeAddress(
-	workspaceId: string,
-): Promise<{ url: string }> {
-	const { tickets } = await apiTrpcClient.cloudWorkspace.tickets.mutate({
-		ids: [workspaceId],
-	});
-	const ticket = tickets.find(({ id }) => id === workspaceId);
-	if (!ticket) throw new Error(`No ticket for cloud workspace ${workspaceId}`);
-	setHostServiceSecret(ticket.url, ticket.token);
-	return { url: ticket.url };
+export function cloudHostUrl(gateOrigin: string, workspaceId: string): string {
+	return sandboxGateUrl(gateOrigin, workspaceId, SANDBOX_PORTS.hostService);
 }

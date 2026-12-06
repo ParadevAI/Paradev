@@ -1,0 +1,129 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { webParameters } from "@/lib/storybook/story-context";
+import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
+import { PAGE_SLUG } from "../../../../fixtures";
+import { ReportPageDialog } from "./ReportPageDialog";
+
+const meta = {
+	title: "Pages/Public view/Report dialog",
+	component: ReportPageDialog,
+	args: { slug: PAGE_SLUG, signedIn: false },
+	parameters: webParameters({
+		session: null,
+		trpc: { "page.report": { received: true } },
+	}),
+	decorators: [
+		(Story) => (
+			<div className="p-6">
+				<Story />
+			</div>
+		),
+	],
+} satisfies Meta<typeof ReportPageDialog>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const openDialog = async (canvasElement: HTMLElement) => {
+	await userEvent.click(
+		within(canvasElement).getByRole("button", { name: "Report" }),
+	);
+	const dialog = await within(document.body).findByRole("dialog");
+	await waitFor(() => expect(dialog).toBeVisible());
+	return within(dialog);
+};
+
+const fillAndSend = async (canvasElement: HTMLElement) => {
+	const dialog = await openDialog(canvasElement);
+	await userEvent.click(
+		dialog.getByRole("combobox", { name: "What is wrong?" }),
+	);
+	const option = await within(document.body).findByRole("option", {
+		name: "Malware or phishing",
+	});
+	await waitFor(() => expect(option).toBeVisible());
+	await userEvent.click(option);
+	await userEvent.type(
+		dialog.getByLabelText("Anything else? (optional)"),
+		"The sign-in button sends you to a fake Google login page.",
+	);
+	await userEvent.click(dialog.getByRole("button", { name: "Send report" }));
+	return dialog;
+};
+
+export const Closed: Story = {
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button", { name: "Report" }),
+		).toBeVisible();
+	},
+};
+
+export const OpenSignedOut: Story = {
+	play: async ({ canvasElement }) => {
+		const dialog = await openDialog(canvasElement);
+		await expect(dialog.getByText("Report this page")).toBeVisible();
+		await expect(dialog.getByLabelText("Your email (optional)")).toBeVisible();
+		await expect(
+			dialog.getByRole("button", { name: "Send report" }),
+		).toBeDisabled();
+	},
+};
+
+export const OpenSignedIn: Story = {
+	args: { signedIn: true },
+	parameters: webParameters({ trpc: { "page.report": { received: true } } }),
+	play: async ({ canvasElement }) => {
+		const dialog = await openDialog(canvasElement);
+		await expect(dialog.getByText("Report this page")).toBeVisible();
+		await expect(dialog.queryByLabelText("Your email (optional)")).toBeNull();
+	},
+};
+
+export const ReasonList: Story = {
+	play: async ({ canvasElement }) => {
+		const dialog = await openDialog(canvasElement);
+		await userEvent.click(
+			dialog.getByRole("combobox", { name: "What is wrong?" }),
+		);
+		const listbox = await within(document.body).findByRole("listbox");
+		await waitFor(() => expect(listbox).toBeVisible());
+		await expect(
+			within(listbox).getByRole("option", { name: "Something else" }),
+		).toBeVisible();
+	},
+};
+
+export const Sending: Story = {
+	parameters: webParameters({
+		session: null,
+		trpc: { "page.report": PENDING },
+	}),
+	play: async ({ canvasElement }) => {
+		const dialog = await fillAndSend(canvasElement);
+		await expect(
+			await dialog.findByRole("button", { name: "Sending…" }),
+		).toBeDisabled();
+	},
+};
+
+export const Submitted: Story = {
+	play: async ({ canvasElement }) => {
+		const dialog = await fillAndSend(canvasElement);
+		await expect(await dialog.findByText("Thanks, we got it")).toBeVisible();
+	},
+};
+
+export const Failed: Story = {
+	parameters: webParameters({
+		session: null,
+		trpc: { "page.report": trpcError("Too many reports. Try again later.") },
+	}),
+	play: async ({ canvasElement }) => {
+		const dialog = await fillAndSend(canvasElement);
+		await expect(
+			await dialog.findByText("Too many reports. Try again later."),
+		).toBeVisible();
+	},
+};

@@ -20,13 +20,13 @@ import {
 } from "react";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
-import { usePendingCloudLaunchPane } from "renderer/routes/_authenticated/_dashboard/workspace/hooks/usePendingCloudLaunchPane";
+import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { hasOrAwaitsHostServiceSecret } from "renderer/lib/host-service-auth";
 import {
+	cloudHostUrl,
 	type SandboxAccess,
 	sandboxAccess,
-	ticketBeforeAddress,
 } from "renderer/routes/_authenticated/utils/sandboxAccess";
-import { pendingLaunchSurface } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import { useWakeWhenStopped } from "./hooks/useWakeWhenStopped";
 import {
 	accessRefetchInterval,
@@ -61,7 +61,6 @@ interface SandboxAccessValue {
 	/** The open workspace's wake missed its deadline: the box will not start. */
 	notStarted?: { workspaceId: string; error: unknown } | null;
 	wakeOpenWorkspace: () => Promise<void>;
-	ticketFailed?: boolean;
 }
 
 export const SandboxAccessContext = createContext<SandboxAccessValue | null>(
@@ -130,7 +129,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 	const openWorkspaceId = openMatch ? openMatch.workspaceId : undefined;
 
 	// `access` refuses a row that is not `awake` or `asleep`; a chat created on
-	// a box still being made gets an address-less ticket below instead.
+	// a box still being made is reached with the ticket its create answered.
 	const workspaces = useMemo(
 		() =>
 			(cloudWorkspaces ?? []).filter((workspace) =>
@@ -175,17 +174,12 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 	const openRow =
 		cloudWorkspaces?.find((workspace) => workspace.id === openWorkspaceId) ??
 		null;
-	const pendingLaunch = usePendingCloudLaunchPane(openWorkspaceId ?? "");
-	const ticket = useQuery({
-		queryKey: ["cloud-workspace", "ticket", openRow?.id],
-		enabled:
-			openRow?.status === "provisioning" &&
-			pendingLaunch !== null &&
-			pendingLaunchSurface(pendingLaunch.data) === "chat",
-		networkMode: "always",
-		staleTime: Number.POSITIVE_INFINITY,
-		queryFn: () => ticketBeforeAddress(openRow?.id ?? ""),
-	});
+	const { data: gate } = cloudTrpc.cloudWorkspace.gateOrigin.useQuery(
+		undefined,
+		{ enabled: organizationId !== null, staleTime: Number.POSITIVE_INFINITY },
+	);
+	const openUrl =
+		gate && openRow ? cloudHostUrl(gate.origin, openRow.id) : null;
 
 	const queryClient = useQueryClient();
 	const openWorkspace =
@@ -233,23 +227,24 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 			});
 		}
 		if (
-			ticket.data &&
+			openUrl &&
 			openRow &&
+			organizationId &&
 			(openRow.status === "provisioning" ||
 				isLiveCloudWorkspaceStatus(openRow.status)) &&
-			organizationId &&
+			hasOrAwaitsHostServiceSecret(openUrl) &&
 			!next.some((target) => target.workspaceId === openRow.id)
 		) {
 			next.push({
 				workspaceId: openRow.id,
 				organizationId,
-				url: ticket.data.url,
+				url: openUrl,
 				desktopUrl: null,
 				provisioning: openRow.status === "provisioning",
 			});
 		}
 		return next;
-	}, [workspaces, access, organizationId, ticket.data, openRow]);
+	}, [workspaces, access, organizationId, openUrl, openRow]);
 
 	const wakeRefused = isCloudUsageRefusal(wake.error);
 	useWakeWhenStopped(
@@ -279,7 +274,6 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 					? { workspaceId: openWorkspace.id, error: wake.error }
 					: null,
 			wakeOpenWorkspace,
-			ticketFailed: ticket.isError,
 		}),
 		[
 			targets,
@@ -289,7 +283,6 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 			wake.data,
 			wake.error,
 			wakeOpenWorkspace,
-			ticket.isError,
 		],
 	);
 

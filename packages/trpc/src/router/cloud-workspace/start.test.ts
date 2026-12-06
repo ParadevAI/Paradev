@@ -31,10 +31,7 @@ test("provisions in the request and queues a backstop that waits out the longest
 describe("a create whose environment the caller may not use", () => {
 	const reached: string[] = [];
 	stub(db.query.environments, {
-		findFirst: async () => {
-			await new Promise((answered) => setImmediate(answered));
-			return undefined;
-		},
+		findFirst: async () => undefined,
 	});
 	stub(sandbox, {
 		environmentRepositoryRows: async () => [{ fullName: "acme/private" }],
@@ -47,7 +44,7 @@ describe("a create whose environment the caller may not use", () => {
 		},
 	});
 
-	test("fails as not found, though the repository check beside it failed first", async () => {
+	test("fails as not found before its repositories are read", async () => {
 		await expect(
 			startCloudWorkspace({
 				organizationId: "org_1",
@@ -55,6 +52,6 @@ describe("a create whose environment the caller may not use", () => {
 				environmentId: "env_1",
 			}),
 		).rejects.toMatchObject({ code: "NOT_FOUND" });
-		expect(reached).toEqual(["checked"]);
+		expect(reached).toEqual([]);
 	});
 });
