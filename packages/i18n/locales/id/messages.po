@@ -10970,9 +10970,6 @@ msgstr "Diundang"
 msgid "Invited By"
 msgstr "Diundang Oleh"
 
-msgid "Invoices and payment method"
-msgstr "Faktur dan metode pembayaran"
-
 msgid "iOS and Android"
 msgstr "iOS dan Android"
 
@@ -12176,9 +12173,6 @@ msgstr "Kelola {title}"
 
 msgid "Manage accounts…"
 msgstr "Kelola akun…"
-
-msgid "Manage billing"
-msgstr "Kelola penagihan"
 
 msgid "Manage environment"
 msgstr "Kelola environment"
