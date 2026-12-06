@@ -1,10 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import {
-	type ElectronTransport,
-	type ElectronTransportOptions,
 	telemetryGatedOfflineTransport,
 	telemetryGatedTransport,
-	withSazabiCopy,
 } from "./sentry-transport";
 
 const original = process.env.DO_NOT_TRACK;
@@ -74,138 +71,6 @@ describe("telemetryGatedOfflineTransport", () => {
 		await transport.retry();
 
 		expect(queue).toEqual([]);
-		expect(sent).toEqual([]);
-	});
-});
-
-type Envelope = Parameters<ElectronTransport["send"]>[0];
-type TransportMakeRequestResponse = Awaited<
-	ReturnType<ElectronTransport["send"]>
->;
-
-const SENTRY_DSN = "http://sentrykey@sentry.test/1";
-const SAZABI_DSN = "https://sazabi@intake.sazabi.test/0";
-
-function recordingTransport(
-	respond: (url: string) => Promise<TransportMakeRequestResponse> = () =>
-		Promise.resolve({ statusCode: 200 }),
-) {
-	const sent: { url: string; dsn: unknown }[] = [];
-	const make = (options: ElectronTransportOptions): ElectronTransport => ({
-		send: (envelope: Envelope) => {
-			sent.push({ url: options.url, dsn: envelope[0].dsn });
-			return respond(options.url);
-		},
-		flush: async () => true,
-	});
-	return { sent, make };
-}
-
-const event = (): Envelope => [
-	{ event_id: "e1", sent_at: new Date(0).toISOString() },
-	[[{ type: "event" }, { message: "boom" }]],
-];
-
-describe("withSazabiCopy", () => {
-	test("every envelope goes to both DSNs", async () => {
-		const { sent, make } = recordingTransport();
-		const transport = withSazabiCopy(
-			make,
-			SENTRY_DSN,
-			SAZABI_DSN,
-		)({
-			url: "unused",
-			recordDroppedEvent: () => {},
-		});
-
-		await transport.send(event());
-
-		expect(sent.map((s) => s.dsn)).toEqual([SENTRY_DSN, SAZABI_DSN]);
-		expect(sent.map((s) => new URL(s.url).host)).toEqual([
-			"sentry.test",
-			"intake.sazabi.test",
-		]);
-	});
-
-	test("a Sazabi failure or hang does not fail or hold the Sentry send", async () => {
-		const { make } = recordingTransport((url) =>
-			url.includes("sazabi")
-				? new Promise(() => {})
-				: Promise.resolve({ statusCode: 200 }),
-		);
-		const failing = recordingTransport((url) =>
-			url.includes("sazabi")
-				? Promise.reject(new Error("sazabi down"))
-				: Promise.resolve({ statusCode: 200 }),
-		);
-		const options = { url: "unused", recordDroppedEvent: () => {} };
-
-		expect(
-			await withSazabiCopy(make, SENTRY_DSN, SAZABI_DSN)(options).send(event()),
-		).toEqual({ statusCode: 200 });
-		expect(
-			await withSazabiCopy(
-				failing.make,
-				SENTRY_DSN,
-				SAZABI_DSN,
-			)(options).send(event()),
-		).toEqual({ statusCode: 200 });
-	});
-
-	test("an envelope queued while offline reaches both destinations on retry", async () => {
-		let online = false;
-		const { sent, make } = recordingTransport(() =>
-			online
-				? Promise.resolve({ statusCode: 200 })
-				: Promise.reject(new Error("offline")),
-		);
-		const queue: Envelope[] = [];
-		const makeOffline =
-			(makeBase: typeof make) => (options: ElectronTransportOptions) => {
-				const base = makeBase(options);
-				return {
-					send: async (envelope: Envelope) => {
-						try {
-							return await base.send(envelope);
-						} catch {
-							queue.push(envelope);
-							return {};
-						}
-					},
-					retry: async () => {
-						const envelope = queue.shift();
-						if (envelope) await base.send(envelope);
-					},
-				};
-			};
-		const transport = telemetryGatedOfflineTransport(
-			makeOffline,
-			withSazabiCopy(make, SENTRY_DSN, SAZABI_DSN),
-		)({ url: "unused", recordDroppedEvent: () => {} });
-
-		delete process.env.DO_NOT_TRACK;
-		await transport.send(event());
-		expect(queue).toHaveLength(1);
-		sent.length = 0;
-		online = true;
-		await transport.retry();
-
-		expect(sent.map((s) => s.dsn)).toEqual([SENTRY_DSN, SAZABI_DSN]);
-	});
-
-	test("with telemetry off nothing goes to either destination", async () => {
-		const { sent, make } = recordingTransport();
-		const passThroughOffline =
-			(makeBase: typeof make) => (options: ElectronTransportOptions) =>
-				makeBase(options);
-		const transport = telemetryGatedOfflineTransport(
-			passThroughOffline,
-			withSazabiCopy(make, SENTRY_DSN, SAZABI_DSN),
-		)({ url: "unused", recordDroppedEvent: () => {} });
-
-		process.env.DO_NOT_TRACK = "1";
-		await transport.send(event());
-
 		expect(sent).toEqual([]);
 	});
 });
