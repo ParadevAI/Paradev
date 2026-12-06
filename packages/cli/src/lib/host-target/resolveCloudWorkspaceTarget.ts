@@ -7,8 +7,10 @@ import { getHostId } from "@superset/shared/host-info";
 import { SUPERSET_LAUNCH_SOURCE_HEADER } from "@superset/shared/host-routing";
 import {
 	createSandboxAccess,
+	isGrantFresh,
 	type SandboxGrant,
 } from "@superset/shared/sandbox/access";
+import { SANDBOX_GATE_READDRESSED_HEADER } from "@superset/shared/sandbox/gate";
 import {
 	callWithWake,
 	SANDBOX_PROVISIONING_STATUS,
@@ -17,7 +19,7 @@ import {
 import { createTRPCClient, httpBatchLink, TRPCClientError } from "@trpc/client";
 import SuperJSON from "superjson";
 import type { ApiClient } from "../api-client";
-import { readJwtClaim } from "./readJwtSubject";
+import { readJwtClaim } from "./readJwtClaim";
 import {
 	HOST_MAX_URL_LENGTH,
 	type HostServiceClient,
@@ -34,7 +36,19 @@ const REACH_TIMEOUT_MS = 8_000;
 /** A ticket without an address waits while the gate holds a box being made. */
 const UNADDRESSED_REACH_TIMEOUT_MS = 75_000;
 
-class StoppedError extends Error {}
+class StoppedError extends Error {
+	constructor() {
+		super("The gate answered 410: the cloud workspace is asleep");
+	}
+}
+
+class StaleAddressError extends Error {
+	constructor() {
+		super(
+			"The gate reached the cloud workspace at a newer address than the ticket's",
+		);
+	}
+}
 
 function ticketsPath(): string {
 	return join(resolveAppHomeDir(), "cloud-workspace-tickets.json");
@@ -67,13 +81,21 @@ export async function resolveCloudWorkspaceTarget(options: {
 						}),
 		),
 	);
+	const cached = readTickets()[key];
+	if (cached && isGrantFresh(cached)) {
+		try {
+			return await reach(options.workspaceId, cached);
+		} catch {
+			writeTicket(key, null);
+		}
+	}
 	return callWithWake({
 		access,
 		workspaceId: options.workspaceId,
-		cached: readTickets()[key] ?? null,
+		cached: null,
 		call: async (ticket) => {
 			const reached = await reach(options.workspaceId, ticket);
-			saveTicket(key, ticket);
+			if (readJwtClaim(ticket.token, "target")) writeTicket(key, ticket);
 			return reached;
 		},
 		isUnanswered: (error) => error instanceof StoppedError,
@@ -110,7 +132,9 @@ async function reach(
 		return { target, workspaces };
 	} catch (error) {
 		const cause = error instanceof TRPCClientError ? error.cause : error;
-		throw cause instanceof StoppedError || cause instanceof CLIError
+		throw cause instanceof StoppedError ||
+			cause instanceof StaleAddressError ||
+			cause instanceof CLIError
 			? cause
 			: error;
 	} finally {
@@ -121,6 +145,9 @@ async function reach(
 async function gateFetch(...args: Parameters<typeof fetch>): Promise<Response> {
 	const response = await fetch(...args);
 	if (response.status === SANDBOX_STOPPED_STATUS) throw new StoppedError();
+	if (response.headers.has(SANDBOX_GATE_READDRESSED_HEADER)) {
+		throw new StaleAddressError();
+	}
 	if (response.status === SANDBOX_PROVISIONING_STATUS) {
 		throw new CLIError(
 			"The cloud workspace is still being set up",
@@ -195,16 +222,20 @@ function readTickets(): Record<string, Ticket> {
 	}
 }
 
-function saveTicket(key: string, ticket: Ticket): void {
+function writeTicket(key: string, ticket: Ticket | null): void {
 	const now = Date.now();
 	const kept = Object.fromEntries(
-		Object.entries(readTickets()).filter(([, entry]) => entry.expiresAt > now),
+		Object.entries(readTickets()).filter(
+			([entryKey, entry]) => entryKey !== key && entry.expiresAt > now,
+		),
 	);
-	kept[key] = {
-		url: ticket.url,
-		token: ticket.token,
-		expiresAt: ticket.expiresAt,
-	};
+	if (ticket) {
+		kept[key] = {
+			url: ticket.url,
+			token: ticket.token,
+			expiresAt: ticket.expiresAt,
+		};
+	}
 	const path = ticketsPath();
 	try {
 		writeFileSync(path, JSON.stringify(kept), { mode: 0o600 });
