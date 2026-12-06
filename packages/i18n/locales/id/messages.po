@@ -958,6 +958,9 @@ msgstr "{count, plural, other {di # workspace dalam 30 hari terakhir}}"
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {di # workspace pada periode ini}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {di # workspace}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {Merge # pull request?}}"
 
@@ -3366,9 +3369,6 @@ msgstr "Sekilas"
 
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Setidaknya satu tim yang bisa kami sebut namanya, termasuk tim kami, melewati semua gerbang F4 selama satu kuartal penuh dan mempublikasikan angkanya."
-
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Paling banyak {AUTO_TOPUP_MONTHLY_LIMIT} kali isi ulang per bulan, jadi hingga {monthlyMax} per bulan."
 
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Paling banyak {MAX_PREVIEW_PORTS} port dapat memiliki pratinjau."
@@ -6992,6 +6992,9 @@ msgstr "Level saat ini"
 msgid "Current pace"
 msgstr "Laju saat ini"
 
+msgid "Current period"
+msgstr "Periode saat ini"
+
 msgid "Current plan"
 msgstr "Paket saat ini"
 
@@ -8105,9 +8108,6 @@ msgstr "Tiap permukaan punya tipografinya sendiri. Perubahan langsung terlihat d
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Setiap workspace mendapat mesin cloud sendiri dan tetap bekerja saat laptop Anda tertutup. Pantau dari desktop atau ponsel Anda."
-
-msgid "Earlier period"
-msgstr "Periode sebelumnya"
 
 msgid "Early 2024"
 msgstr "Awal 2024"
@@ -11363,6 +11363,12 @@ msgstr "4 minggu terakhir"
 msgid "Last 6 months"
 msgstr "6 bulan terakhir"
 
+msgid "Last 7 days"
+msgstr "7 hari terakhir"
+
+msgid "Last 90 days"
+msgstr "90 hari terakhir"
+
 msgid "Last active"
 msgstr "Terakhir aktif"
 
@@ -11430,9 +11436,6 @@ msgstr "Latensi"
 
 msgid "Later messages are removed."
 msgstr "Pesan berikutnya akan dihapus."
-
-msgid "Later period"
-msgstr "Periode berikutnya"
 
 msgid "Latest"
 msgstr "Terbaru"
@@ -15075,6 +15078,9 @@ msgstr "Investor kami"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "Pembacaan kami per Agustus 2026, berdasarkan tim kami sendiri dan tim yang kami amati dari dekat. F3 sebagian besar terbuka. F4 sebagian besar tertutup. Jarak itulah pekerjaannya."
 
+msgid "Out of credits"
+msgstr "Kredit habis"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "Kehabisan memori"
@@ -16026,6 +16032,9 @@ msgstr "Kecocokan sebelumnya"
 
 msgid "Previous page"
 msgstr "Halaman sebelumnya"
+
+msgid "Previous period"
+msgstr "Periode sebelumnya"
 
 msgid "Previous prompts"
 msgstr "Prompt sebelumnya"
@@ -22783,9 +22792,6 @@ msgstr "Penggunaan"
 
 msgid "Usage is out of date"
 msgstr "Data penggunaan sudah tidak mutakhir"
-
-msgid "Usage limit"
-msgstr "Batas penggunaan"
 
 msgid "Usage limit reached"
 msgstr "Batas penggunaan tercapai"

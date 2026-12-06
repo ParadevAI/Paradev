@@ -32,10 +32,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const DefaultAltText: Story = {
-	args: { alt: undefined },
-};
-
 export const SmallSquare: Story = {
 	args: {
 		base64: APP_ICON_SVG,

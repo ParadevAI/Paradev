@@ -20,6 +20,8 @@ import { Section } from "../Section";
 const TICK_STEP_DAYS = 5;
 /** No tick on the last bars, where its label would run past the chart's edge. */
 const LAST_TICK_GAP_DAYS = 2;
+/** Up to this many days, every day has a label. */
+const EVERY_DAY_MAX_DAYS = 7;
 
 interface UsageByDayProps {
 	usage: PricedUsage;
@@ -38,10 +40,12 @@ export function UsageByDay({ usage, title, today }: UsageByDayProps) {
 		const value = item?.usageUsd ?? 0;
 		return { day, value: day > today ? null : value };
 	});
+	const everyDay = data.length <= EVERY_DAY_MAX_DAYS;
 	const ticks = data
 		.filter(
 			(_, i) =>
-				i % TICK_STEP_DAYS === 0 && i < data.length - LAST_TICK_GAP_DAYS,
+				everyDay ||
+				(i % TICK_STEP_DAYS === 0 && i < data.length - LAST_TICK_GAP_DAYS),
 		)
 		.map((item) => item.day);
 	const config = {
@@ -70,7 +74,7 @@ export function UsageByDay({ usage, title, today }: UsageByDayProps) {
 						tickLine={false}
 						axisLine={false}
 						ticks={ticks}
-						interval="preserveStart"
+						interval={everyDay ? 0 : "preserveStart"}
 						minTickGap={8}
 						tickFormatter={formatDay}
 					/>

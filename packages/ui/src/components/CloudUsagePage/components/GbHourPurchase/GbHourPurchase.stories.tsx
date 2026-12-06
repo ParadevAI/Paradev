@@ -114,9 +114,7 @@ export const Buying: Story = {
 export const AutoTopupDialog: Story = {
 	play: async ({ canvasElement }) => {
 		const dialog = await openDialog(canvasElement, "Auto top-up");
-		await expect(
-			dialog.getByText("At most 10 top-ups a month, so up to $600 a month."),
-		).toBeVisible();
+		await expect(dialog.getByText("Top-up amount")).toBeVisible();
 	},
 };
 

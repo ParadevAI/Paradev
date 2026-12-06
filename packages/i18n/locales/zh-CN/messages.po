@@ -958,6 +958,9 @@ msgstr "{count, plural, other {过去 30 天内在 # 个工作区中}}"
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {本期在 # 个工作区中}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {在 # 个工作区中}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {合并 # 个拉取请求?}}"
 
@@ -3366,9 +3369,6 @@ msgstr "概览"
 
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "至少有一支叫得出名字的团队（包括我们自己）连续一个季度通过全部F4关卡，并公布数据。"
-
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "每月最多充值 {AUTO_TOPUP_MONTHLY_LIMIT} 次，即每月最多 {monthlyMax}。"
 
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "最多 {MAX_PREVIEW_PORTS} 个端口可以有预览。"
@@ -6992,6 +6992,9 @@ msgstr "当前等级"
 msgid "Current pace"
 msgstr "当前速度"
 
+msgid "Current period"
+msgstr "本期"
+
 msgid "Current plan"
 msgstr "当前方案"
 
@@ -8105,9 +8108,6 @@ msgstr "每个界面都有各自的排版设置。更改会立即体现在实时
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "每个工作区都有独立的云端机器，笔记本合上也能继续工作。可在桌面端或手机上查看进度。"
-
-msgid "Earlier period"
-msgstr "上一个周期"
 
 msgid "Early 2024"
 msgstr "2024年初"
@@ -11363,6 +11363,12 @@ msgstr "最近4周"
 msgid "Last 6 months"
 msgstr "最近6个月"
 
+msgid "Last 7 days"
+msgstr "过去 7 天"
+
+msgid "Last 90 days"
+msgstr "过去 90 天"
+
 msgid "Last active"
 msgstr "最近活跃"
 
@@ -11430,9 +11436,6 @@ msgstr "延迟"
 
 msgid "Later messages are removed."
 msgstr "之后的消息将被移除。"
-
-msgid "Later period"
-msgstr "下一个周期"
 
 msgid "Latest"
 msgstr "最新"
@@ -15075,6 +15078,9 @@ msgstr "我们的投资人"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "这是我们截至2026年8月的判断，依据是我们自己的团队和我们密切关注的团队。F3大多已开启，F4大多还没开启。这道差距就是要做的事。"
 
+msgid "Out of credits"
+msgstr "额度已用完"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "内存不足"
@@ -16026,6 +16032,9 @@ msgstr "上一个匹配"
 
 msgid "Previous page"
 msgstr "上一页"
+
+msgid "Previous period"
+msgstr "上期"
 
 msgid "Previous prompts"
 msgstr "历史提示词"
@@ -22783,9 +22792,6 @@ msgstr "用量"
 
 msgid "Usage is out of date"
 msgstr "用量数据已过时"
-
-msgid "Usage limit"
-msgstr "使用上限"
 
 msgid "Usage limit reached"
 msgstr "已达到使用上限"

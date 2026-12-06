@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { userEvent } from "storybook/test";
 import { PageLink } from "./PageLink";
 
 const meta = {
@@ -45,7 +46,7 @@ export const InSectionHeader: Story = {
 };
 
 export const Focused: Story = {
-	play: async ({ canvasElement }) => {
-		canvasElement.querySelector("a")?.focus();
+	play: async () => {
+		await userEvent.tab();
 	},
 };

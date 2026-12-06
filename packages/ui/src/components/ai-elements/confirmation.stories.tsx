@@ -79,13 +79,6 @@ export const Rejected: Story = {
 	},
 };
 
-export const AcceptedAfterOutput: Story = {
-	args: {
-		approval: { id: "approval-01", approved: true },
-		state: "output-available",
-	},
-};
-
 export const LongRequest: Story = {
 	render: (args) => (
 		<Confirmation {...args}>

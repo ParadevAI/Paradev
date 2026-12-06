@@ -958,6 +958,9 @@ msgstr "{count, plural, other {최근 30일 동안 워크스페이스 #개에서
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {이번 기간 동안 워크스페이스 #개에서}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {워크스페이스 #개에서}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {풀 리퀘스트 #개를 머지할까요?}}"
 
@@ -3366,9 +3369,6 @@ msgstr "한눈에 보기"
 
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "우리를 포함해 이름을 댈 수 있는 팀 중 최소 한 곳이 한 분기 내내 모든 F4 관문을 통과하고 그 수치를 공개합니다."
-
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "한 달에 최대 {AUTO_TOPUP_MONTHLY_LIMIT}회, 즉 월 최대 {monthlyMax}입니다."
 
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "미리 보기를 사용할 수 있는 포트는 최대 {MAX_PREVIEW_PORTS}개입니다."
@@ -6992,6 +6992,9 @@ msgstr "현재 단계"
 msgid "Current pace"
 msgstr "현재 속도"
 
+msgid "Current period"
+msgstr "이번 기간"
+
 msgid "Current plan"
 msgstr "현재 플랜"
 
@@ -8105,9 +8108,6 @@ msgstr "각 화면마다 타이포그래피를 따로 설정합니다. 변경 �
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "워크스페이스마다 전용 클라우드 머신이 있어 노트북을 덮어도 계속 작업합니다. 데스크톱이나 휴대폰에서 확인하세요."
-
-msgid "Earlier period"
-msgstr "이전 기간"
 
 msgid "Early 2024"
 msgstr "2024년 초"
@@ -11363,6 +11363,12 @@ msgstr "최근 4주"
 msgid "Last 6 months"
 msgstr "최근 6개월"
 
+msgid "Last 7 days"
+msgstr "최근 7일"
+
+msgid "Last 90 days"
+msgstr "최근 90일"
+
 msgid "Last active"
 msgstr "최근 활동"
 
@@ -11430,9 +11436,6 @@ msgstr "지연 시간"
 
 msgid "Later messages are removed."
 msgstr "이후 메시지가 삭제됩니다."
-
-msgid "Later period"
-msgstr "다음 기간"
 
 msgid "Latest"
 msgstr "최신"
@@ -15075,6 +15078,9 @@ msgstr "투자자"
 msgid "Our read as of August 2026, based on our own team and the teams we watch closely. F3 is mostly open. F4 is mostly closed. That gap is the work."
 msgstr "2026년 8월 기준, 우리 팀과 가까이 지켜보는 팀들을 바탕으로 한 판단입니다. F3은 대부분 열렸고, F4는 대부분 닫혀 있습니다. 그 간극이 곧 해야 할 일입니다."
 
+msgid "Out of credits"
+msgstr "크레딧 소진"
+
 msgctxt "machine pressure"
 msgid "Out of memory"
 msgstr "메모리 부족"
@@ -16026,6 +16032,9 @@ msgstr "이전 일치 항목"
 
 msgid "Previous page"
 msgstr "이전 페이지"
+
+msgid "Previous period"
+msgstr "이전 기간"
 
 msgid "Previous prompts"
 msgstr "이전 프롬프트"
@@ -22783,9 +22792,6 @@ msgstr "사용량"
 
 msgid "Usage is out of date"
 msgstr "사용량 정보가 오래되었습니다"
-
-msgid "Usage limit"
-msgstr "사용량 한도"
 
 msgid "Usage limit reached"
 msgstr "사용량 한도에 도달했습니다"

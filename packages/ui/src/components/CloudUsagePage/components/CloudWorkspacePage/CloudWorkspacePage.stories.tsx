@@ -5,6 +5,8 @@ import {
 	emptyUsage,
 	pagesQuery,
 	query,
+	rangeArgs,
+	STORY_TODAY,
 	StoryLink,
 	withSettingsShell,
 	workspaceArgs,
@@ -25,7 +27,12 @@ const meta = {
 	title: "Cloud usage/Workspace",
 	component: CloudWorkspacePage,
 	decorators: [withSettingsShell],
-	args: { Link: StoryLink, ...workspaceArgs("asleep") },
+	args: {
+		Link: StoryLink,
+		navigate: () => undefined,
+		today: STORY_TODAY,
+		...workspaceArgs("asleep"),
+	},
 } satisfies Meta<typeof CloudWorkspacePage>;
 
 export default meta;
@@ -33,6 +40,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Desktop: Story = { args: { openWorkspace } };
 export const Web: Story = {};
+export const CustomRange: Story = { args: rangeArgs.workspace };
 export const Failed: Story = { args: workspaceArgs("failed") };
 export const Running: Story = { args: workspaceArgs("awake") };
 /** No usage in the period: the name comes from the workspace's usage over all time. */
