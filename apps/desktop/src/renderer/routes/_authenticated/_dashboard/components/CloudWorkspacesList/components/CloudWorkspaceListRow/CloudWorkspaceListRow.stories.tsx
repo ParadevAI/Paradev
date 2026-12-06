@@ -164,57 +164,67 @@ export const LongName: Story = {
 	},
 };
 
-const MIN_NAME_WIDTH = 64;
 const LONG_REPO = "superset-sh/cloud-workspace-sandbox-golden-images";
 
-function chipsOf(canvasElement: HTMLElement) {
+type Step = "full" | "compact" | "repo-and-more" | "more";
+
+const chipsOf = (canvasElement: HTMLElement) => {
 	const canvas = within(canvasElement);
 	return {
-		canvas,
-		repo: canvas.getByText(/cloud-workspace-sandbox/).closest("button"),
-		pullRequest: canvas.getByText(/#7866/).closest("button"),
+		repo: canvas.queryByRole("button", { name: LONG_REPO }),
+		pullRequest: canvas.queryByRole("button", { name: "#7866" }),
+		more: canvas.queryByRole("button", { name: /^\d+ more items?$/ }),
 	};
-}
-
-function expectInside(inner: Element | null, outer: Element | null) {
-	const a = inner?.getBoundingClientRect();
-	const b = outer?.getBoundingClientRect();
-	expect(a && b).toBeTruthy();
-	if (!a || !b) return;
-	expect(a.left).toBeGreaterThanOrEqual(b.left - 0.5);
-	expect(a.right).toBeLessThanOrEqual(b.right + 0.5);
-	expect(a.top).toBeGreaterThanOrEqual(b.top - 0.5);
-	expect(a.bottom).toBeLessThanOrEqual(b.bottom + 0.5);
-}
-
-const narrowPlay: Story["play"] = async ({ canvasElement }) => {
-	const { canvas, repo, pullRequest } = chipsOf(canvasElement);
-	const cell = canvasElement.querySelector("td");
-	const name = canvas.getByRole("button", { name: "Cloud presence" });
-	const group = pullRequest?.parentElement ?? null;
-	await expect(name.getBoundingClientRect().width).toBeGreaterThanOrEqual(
-		MIN_NAME_WIDTH,
-	);
-	await expect(repo).toBeVisible();
-	await expect(pullRequest).toBeVisible();
-	expectInside(group, cell);
-	expectInside(repo, group);
-	expectInside(pullRequest, group);
-	const label = within(repo as HTMLElement).getByText(
-		/cloud-workspace-sandbox/,
-	);
-	await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
-	await expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
 };
 
-export const NarrowWithLongRepo: Story = {
-	parameters: { frameWidth: 600 },
-	args: { item: { ...meta.args.item, repos: [LONG_REPO] } },
-	play: narrowPlay,
+/** The chips of one width step are shown whole, inside the row, with no text cut. */
+const showsStep =
+	(step: Step): Story["play"] =>
+	async ({ canvasElement }) => {
+		const { repo, pullRequest, more } = chipsOf(canvasElement);
+		const cell = canvasElement.querySelector("td")?.getBoundingClientRect();
+		const expected = {
+			repo: step !== "more",
+			pullRequest: step === "full" || step === "compact",
+			more: step === "repo-and-more" || step === "more",
+		};
+		await expect(Boolean(repo)).toBe(expected.repo);
+		await expect(Boolean(pullRequest)).toBe(expected.pullRequest);
+		await expect(Boolean(more)).toBe(expected.more);
+		for (const chip of [repo, pullRequest, more]) {
+			if (!chip) continue;
+			const box = chip.getBoundingClientRect();
+			await expect(chip.scrollWidth).toBe(chip.clientWidth);
+			await expect(box.left).toBeGreaterThanOrEqual(cell?.left ?? 0);
+			await expect(box.right).toBeLessThanOrEqual(cell?.right ?? 0);
+		}
+		if (repo) {
+			await expect(
+				within(repo).queryByText("cloud-workspace-sandbox-golden-images") !==
+					null,
+			).toBe(step === "full");
+		}
+		if (more) {
+			await expect(more).toHaveTextContent(step === "more" ? "+2" : "+1");
+		}
+	};
+
+const longRepo = { item: { ...meta.args.item, repos: [LONG_REPO] } };
+
+export const WidthFull: Story = {
+	parameters: { frameWidth: 720 },
+	args: longRepo,
+	play: showsStep("full"),
 };
 
-export const NarrowWithLongRepoAndNoCreator: Story = {
-	parameters: { frameWidth: 600 },
+export const WidthCompactRepo: Story = {
+	parameters: { frameWidth: 520 },
+	args: longRepo,
+	play: showsStep("compact"),
+};
+
+export const WidthCompactRepoWithCreator: Story = {
+	parameters: { frameWidth: 520 },
 	args: {
 		showCreator: true,
 		item: {
@@ -223,30 +233,19 @@ export const NarrowWithLongRepoAndNoCreator: Story = {
 			repos: [LONG_REPO],
 		},
 	},
-	play: narrowPlay,
+	play: showsStep("compact"),
 };
 
-export const NarrowShowsPullRequestOnly: Story = {
-	parameters: { frameWidth: 520 },
-	args: { item: { ...meta.args.item, repos: [LONG_REPO] } },
-	play: async ({ canvasElement }) => {
-		const { repo, pullRequest } = chipsOf(canvasElement);
-		await expect(repo).not.toBeVisible();
-		await expect(pullRequest).toBeVisible();
-		expectInside(pullRequest, pullRequest?.parentElement ?? null);
-	},
+export const WidthRepoAndMore: Story = {
+	parameters: { frameWidth: 440 },
+	args: longRepo,
+	play: showsStep("repo-and-more"),
 };
 
-export const TooNarrowForChips: Story = {
-	parameters: { frameWidth: 420 },
-	args: { item: { ...meta.args.item, repos: [LONG_REPO] } },
-	play: async ({ canvasElement }) => {
-		const { canvas, repo, pullRequest } = chipsOf(canvasElement);
-		await expect(repo).not.toBeVisible();
-		await expect(pullRequest).not.toBeVisible();
-		const name = canvas.getByRole("button", { name: "Cloud presence" });
-		await expect(name.scrollWidth).toBe(name.clientWidth);
-	},
+export const WidthMoreOnly: Story = {
+	parameters: { frameWidth: 380 },
+	args: longRepo,
+	play: showsStep("more"),
 };
 
 export const Unread: Story = {

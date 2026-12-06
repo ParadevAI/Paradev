@@ -68,9 +68,9 @@ function PageScene({
 					onResendInvite: resolved,
 				}}
 			/>
+			{banner}
 			<div className="relative flex min-h-0 flex-1">
 				<main className="relative min-h-0 flex-1">
-					{banner}
 					<PageCommentsView
 						{...props}
 						find={
@@ -224,6 +224,34 @@ export const AllComments: Story = {
 	},
 };
 
+const pinsOf = (canvasElement: HTMLElement) =>
+	within(canvasElement).getAllByRole("button", { name: /^\d+ comments?$/ });
+
+/** Where each pin sits on the framed page, so a moved frame does not count as a moved pin. */
+const pinsOnPage = (canvasElement: HTMLElement) => {
+	const frame = canvasElement.querySelector("iframe")?.getBoundingClientRect();
+	if (!frame) throw new Error("The page has no frame");
+	return pinsOf(canvasElement).map((each) => {
+		const box = each.getBoundingClientRect();
+		return `${Math.round(box.left - frame.left)},${Math.round(box.top - frame.top)}`;
+	});
+};
+
+const expectNoticeAboveContent = async (canvasElement: HTMLElement) => {
+	const canvas = within(canvasElement);
+	const notice = canvas.getByRole("status").getBoundingClientRect();
+	const frame = canvasElement.querySelector("iframe")?.getBoundingClientRect();
+	await expect(frame?.top).toBeGreaterThanOrEqual(notice.bottom);
+	for (const each of [
+		...pinsOf(canvasElement),
+		canvas.getByRole("button", { name: "Show all comments" }),
+	]) {
+		await expect(each.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+			notice.bottom,
+		);
+	}
+};
+
 /** Someone published version 5 while the reader was on version 4. */
 export const NewVersionAvailable: Story = {
 	render: (args) => (
@@ -234,19 +262,67 @@ export const NewVersionAvailable: Story = {
 	),
 	play: async ({ canvasElement }) => {
 		await pin(canvasElement, "5 comments");
+		await expectNoticeAboveContent(canvasElement);
+	},
+};
+
+/** The same notice on a phone-width page view. */
+export const NewVersionAvailableNarrow: Story = {
+	...NewVersionAvailable,
+	decorators: [
+		(Story) => (
+			<div className="w-[390px]">
+				<Story />
+			</div>
+		),
+	],
+	play: async (context) => {
+		await NewVersionAvailable.play?.(context);
+		const notice = within(context.canvasElement).getByRole("status");
+		await expect(notice.scrollWidth).toBeLessThanOrEqual(notice.clientWidth);
+	},
+};
+
+function NoticeComesAndGoes(args: ComponentProps<typeof PageCommentsView>) {
+	const [shown, setShown] = useState(false);
+	return (
+		<>
+			<button type="button" className="sr-only" onClick={() => setShown(true)}>
+				Publish version 5
+			</button>
+			<PageScene
+				{...args}
+				banner={
+					shown ? (
+						<PageUpdateBanner version={5} onView={() => setShown(false)} />
+					) : null
+				}
+			/>
+		</>
+	);
+}
+
+/** The notice appears and is dismissed: it moves the page down and back, and each pin stays on its spot of the page. */
+export const NoticeAppearsAndGoes: Story = {
+	render: (args) => <NoticeComesAndGoes {...args} />,
+	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const banner = canvas.getByRole("status").getBoundingClientRect();
-		for (const each of canvas.getAllByRole("button", {
-			name: /^\d+ comments?$/,
-		})) {
-			const pinBox = each.getBoundingClientRect();
-			const overlaps =
-				pinBox.left < banner.right &&
-				banner.left < pinBox.right &&
-				pinBox.top < banner.bottom &&
-				banner.top < pinBox.bottom;
-			await expect(overlaps).toBe(false);
-		}
+		await pin(canvasElement, "5 comments");
+		const frame = () =>
+			canvasElement.querySelector("iframe")?.getBoundingClientRect().top;
+		const before = pinsOnPage(canvasElement);
+		const topBefore = frame() ?? 0;
+
+		fireEvent.click(canvas.getByRole("button", { name: "Publish version 5" }));
+		await canvas.findByRole("status");
+		await waitFor(() => expect(frame()).toBeGreaterThan(topBefore));
+		await waitFor(() => expect(pinsOnPage(canvasElement)).toEqual(before));
+		await expectNoticeAboveContent(canvasElement);
+
+		await userEvent.click(canvas.getByRole("button", { name: "View" }));
+		await waitFor(() => expect(canvas.queryByRole("status")).toBeNull());
+		await waitFor(() => expect(frame()).toBe(topBefore));
+		await waitFor(() => expect(pinsOnPage(canvasElement)).toEqual(before));
 	},
 };
 

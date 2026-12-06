@@ -9,8 +9,7 @@ import { LuRotateCcw } from "react-icons/lu";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 import { CloudWorkspaceStatus } from "renderer/routes/_authenticated/_dashboard/components/CloudWorkspaceStatus";
 import type { CloudPullRequest } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudPullRequests";
-import { CloudWorkspacePullRequestsBadge } from "./components/CloudWorkspacePullRequestsBadge";
-import { CloudWorkspaceReposBadge } from "./components/CloudWorkspaceReposBadge";
+import { CloudWorkspaceRowChips } from "./components/CloudWorkspaceRowChips";
 
 export interface CloudWorkspaceListItem {
 	workspace: Pick<
@@ -61,7 +60,7 @@ export function CloudWorkspaceListRow({
 			className="group h-11 cursor-pointer [&:hover>td]:bg-fill-hover [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg"
 		>
 			<td className="w-full max-w-0 pr-3 pl-4">
-				<span className="@container/row flex min-w-0 items-center gap-2">
+				<span className="flex min-w-0 items-center gap-2">
 					{showCreator &&
 						(workspace.createdBy ? (
 							<AvatarStack
@@ -90,24 +89,13 @@ export function CloudWorkspaceListRow({
 					>
 						{workspace.name}
 					</button>
-					<span
-						className={cn(
-							"hidden h-5 shrink-0 items-center gap-2 overflow-hidden @min-[12.5rem]/row:flex",
-							showCreator
-								? "max-w-[calc(100%-6.75rem)]"
-								: "max-w-[calc(100%-4.5rem)]",
-						)}
-					>
-						<CloudWorkspaceReposBadge
-							repos={repos}
-							onOpenRepo={onOpenRepo}
-							className="hidden @min-[18rem]/row:inline-flex"
-						/>
-						<CloudWorkspacePullRequestsBadge
-							pullRequests={pullRequests}
-							onOpenPullRequest={onOpenPullRequest}
-						/>
-					</span>
+					<CloudWorkspaceRowChips
+						repos={repos}
+						pullRequests={pullRequests}
+						onOpenRepo={onOpenRepo}
+						onOpenPullRequest={onOpenPullRequest}
+						reservedWidth={showCreator ? 108 : 72}
+					/>
 				</span>
 			</td>
 			<td className="w-0 pr-3 text-right">

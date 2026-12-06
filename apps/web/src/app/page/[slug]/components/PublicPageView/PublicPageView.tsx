@@ -97,11 +97,13 @@ export function PublicPageView({
 				</div>
 			</div>
 
-			<main className="ph-no-capture relative min-h-0 flex-1">
+			<main className="ph-no-capture flex min-h-0 flex-1 flex-col">
 				{offered ? (
 					<PageUpdateBanner version={offered.version} onView={viewOffered} />
 				) : null}
-				<PageFrame ref={frameRef} src={viewUrl} title={title} />
+				<div className="min-h-0 flex-1">
+					<PageFrame ref={frameRef} src={viewUrl} title={title} />
+				</div>
 			</main>
 
 			<footer className="shrink-0 border-t px-3 py-1.5 text-center text-[11px] text-muted-foreground">

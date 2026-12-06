@@ -3,6 +3,8 @@
 import { pagePresenceUrl } from "@superset/shared/page-presence";
 import { pageStorageSocketUrl } from "@superset/shared/page-storage-ticket";
 import {
+	AllCommentsButton,
+	CommentsPanel,
 	PageCommentsView,
 	type PageToolHost,
 	PageUpdateBanner,
@@ -106,18 +108,24 @@ export function PageCommentsFrame({
 	);
 
 	return (
-		<div className="ph-no-capture relative h-full">
+		<div className="flex min-h-0 flex-1 flex-col">
 			{offered && !previewing ? (
 				<PageUpdateBanner version={offered.version} onView={viewOffered} />
 			) : null}
-			<PageCommentsView
-				pageId={pageId}
-				src={src}
-				title={title}
-				{...(previewing
-					? {}
-					: { storageTicket, presenceUrl, onPublished, toolHost })}
-			/>
+			<div className="relative flex min-h-0 flex-1">
+				<main className="ph-no-capture min-h-0 flex-1">
+					<PageCommentsView
+						pageId={pageId}
+						src={src}
+						title={title}
+						{...(previewing
+							? {}
+							: { storageTicket, presenceUrl, onPublished, toolHost })}
+					/>
+				</main>
+				<AllCommentsButton />
+				<CommentsPanel servedVersion={version} />
+			</div>
 		</div>
 	);
 }

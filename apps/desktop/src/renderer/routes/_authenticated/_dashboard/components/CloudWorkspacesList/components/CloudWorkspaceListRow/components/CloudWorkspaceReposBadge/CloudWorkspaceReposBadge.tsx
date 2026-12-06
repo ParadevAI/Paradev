@@ -1,54 +1,74 @@
-import { Trans } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	HoverCard,
 	HoverCardContent,
 	HoverCardTrigger,
 } from "@superset/ui/hover-card";
-import { cn } from "@superset/ui/utils";
 import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import { CloudRepositoryRow } from "renderer/routes/_authenticated/_dashboard/components/CloudRepositoryRow";
 import { CloudSection } from "renderer/routes/_authenticated/_dashboard/components/CloudSection";
+import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 import { CloudWorkspaceRowChip } from "../CloudWorkspaceRowChip";
 
 interface CloudWorkspaceReposBadgeProps {
 	repos: string[];
 	onOpenRepo: (fullName: string) => void;
-	className?: string;
+	compact?: boolean;
 }
 
 export function CloudWorkspaceReposBadge({
 	repos,
 	onOpenRepo,
-	className,
+	compact = false,
 }: CloudWorkspaceReposBadgeProps) {
+	const { t } = useLingui();
 	const [first] = repos;
 	if (!first) return null;
 	const [owner, name] = first.includes("/") ? first.split("/") : [null, first];
+	const others = repos.length - 1;
+	const label =
+		others > 0
+			? t({
+					message: plural(others, {
+						one: `${first} and # more repository`,
+						other: `${first} and # more repositories`,
+					}),
+				})
+			: first;
 	return (
 		<HoverCard openDelay={150} closeDelay={100}>
 			<HoverCardTrigger asChild>
 				<CloudWorkspaceRowChip
-					className={cn("overflow-hidden", className)}
+					aria-label={label}
 					onClick={(event) => {
 						event.stopPropagation();
 						if (repos.length === 1) onOpenRepo(first);
 					}}
 				>
-					{owner && (
-						<img
-							src={
-								resolveProjectIconUrl({ icon: null, repoOwner: owner }) ??
-								undefined
-							}
-							alt=""
-							className="size-3 shrink-0 rounded-[3px]"
+					{compact ? (
+						<ProjectThumbnail
+							projectName={name ?? first}
+							iconUrl={resolveProjectIconUrl({ icon: null, repoOwner: owner })}
+							className="size-3 rounded-[3px] border-0 text-[8px]"
 						/>
+					) : (
+						<>
+							{owner && (
+								<img
+									src={
+										resolveProjectIconUrl({ icon: null, repoOwner: owner }) ??
+										undefined
+									}
+									alt=""
+									className="size-3 rounded-[3px]"
+								/>
+							)}
+							{name ?? first}
+						</>
 					)}
-					<span className="min-w-0 truncate">{name ?? first}</span>
-					{repos.length > 1 && (
-						<span className="shrink-0 text-muted-foreground/70">
-							+{repos.length - 1}
-						</span>
+					{others > 0 && (
+						<span className="text-muted-foreground/70">+{others}</span>
 					)}
 				</CloudWorkspaceRowChip>
 			</HoverCardTrigger>
