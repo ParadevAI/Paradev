@@ -9,6 +9,7 @@ import type {
 	PaneViewerData,
 } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import { openFilePathsIn } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/utils/openFilePathsIn";
+import { attachCloudTerminal } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import { useLinkClickHint } from "../../hooks/useLinkClickHint";
 import { openChatHistory } from "../../utils/chatHistoryOpen";
 import { forkedChatPaneData } from "../../utils/forkedChatPaneData";
@@ -147,6 +148,13 @@ export function ChatPane({
 				isActive={ctx.isActive}
 				onPendingPromptsSent={clearPendingPrompts}
 				onLaunchPromptDelivered={clearLaunchPrompt}
+				onLaunchedInTerminal={() =>
+					store
+						.getState()
+						.replaceState((state) =>
+							attachCloudTerminal(state, paneId, data.terminalId),
+						)
+				}
 				onQueuePrompt={(content) => {
 					latest.current = {
 						...latest.current,

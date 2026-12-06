@@ -46,9 +46,11 @@ import type {
 import { carryReaderPosition } from "../../../ChatSession/utils/carriedReaderPosition";
 import { useForkChat } from "../../hooks/useForkChat";
 import { AcpRecovery } from "./components/AcpRecovery";
+import { CloudLaunchStatus } from "./components/CloudLaunchStatus";
 import { DraftChat } from "./components/DraftChat";
 import { MoveProgress } from "./components/MoveProgress";
 import { useChatSessionLiveness } from "./hooks/useChatSessionLiveness";
+import { useCloudLaunchHold } from "./hooks/useCloudLaunchHold";
 import { useReplacementSession } from "./hooks/useReplacementSession";
 import { useSessionGoneHandoff } from "./hooks/useSessionGoneHandoff";
 import { useStoredChatSnapshot } from "./hooks/useStoredChatSnapshot";
@@ -89,6 +91,7 @@ export function AcpChatPane({
 	onSessionInfo,
 	onPendingPromptsSent,
 	onLaunchPromptDelivered,
+	onLaunchedInTerminal,
 	onQueuePrompt,
 	onOpenDiff,
 	onRestoreQueuedPrompts,
@@ -128,6 +131,7 @@ export function AcpChatPane({
 	launchPrompt?: string;
 	onPendingPromptsSent: () => void;
 	onLaunchPromptDelivered?: () => void;
+	onLaunchedInTerminal?: () => void;
 	onQueuePrompt: (content: UserContent[]) => void;
 	onRestoreQueuedPrompts: (prompts: UserContent[][]) => void;
 	onSessionCreated: (sessionId: string, pendingPrompt?: string) => void;
@@ -505,6 +509,16 @@ export function AcpChatPane({
 	const binding = bindings.get(terminalId);
 	const sessionAccount =
 		binding?.chatSessionId === sessionId ? binding.account : undefined;
+	const launching = launchPrompt !== undefined;
+	const launch = useCloudLaunchHold({
+		launching,
+		stored,
+		sessionId,
+		binding,
+		recheck: checkSession,
+		onSessionCreated,
+		onLaunchedInTerminal,
+	});
 	const continuedInTerminal =
 		agentSessionId !== undefined &&
 		[...bindings.values()].some(
@@ -787,6 +801,20 @@ export function AcpChatPane({
 		);
 	}
 
+	if (launch.expired && harness) {
+		return (
+			<AcpRecovery
+				onStartNew={() => {
+					if (launchPrompt)
+						onQueuePrompt([{ type: "text", text: launchPrompt }]);
+					onLaunchPromptDelivered?.();
+					startFresh();
+				}}
+				reason="no-transcript"
+			/>
+		);
+	}
+
 	const lost = failure !== null && stored === null;
 	if (
 		harness &&
@@ -852,6 +880,7 @@ export function AcpChatPane({
 			draftKey={draftKey}
 			{...(recovering ||
 			checking ||
+			launching ||
 			sessionGone.holding ||
 			transferredFrom === sessionId
 				? {
@@ -859,6 +888,9 @@ export function AcpChatPane({
 							queued: pendingPrompts,
 							onQueue: onQueuePrompt,
 							...(launched ? { launched } : {}),
+							...(launching
+								? { status: <CloudLaunchStatus workspaceId={workspaceId} /> }
+								: {}),
 						},
 					}
 				: {})}

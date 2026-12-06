@@ -12,14 +12,15 @@ import {
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { cloudHostUrl } from "renderer/routes/_authenticated/utils/sandboxAccess";
 import {
+	type CloudLaunch,
 	type PendingCloudLaunchContext,
+	resurfaceCloudLaunch,
 	seedPendingCloudLaunch,
-	setPendingLaunchSurface,
 } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 
 export type CreateCloudWorkspaceInput = Omit<
 	RouterInputs["cloudWorkspace"]["create"],
-	"agentTerminalId" | "id"
+	"agentTerminalId" | "agentSessionId" | "id"
 >;
 
 export function useCreateCloudWorkspace() {
@@ -27,10 +28,7 @@ export function useCreateCloudWorkspace() {
 	const utils = cloudTrpc.useUtils();
 	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
 	const mutation = cloudTrpc.cloudWorkspace.create.useMutation({
-		onSuccess: ({ id, ticket, initialLaunch }) => {
-			if (initialLaunch) {
-				setPendingLaunchSurface(collections, id, initialLaunch.surface);
-			}
+		onSuccess: ({ ticket }) => {
 			if (ticket && hasOrAwaitsHostServiceSecret(ticket.url)) {
 				setHostServiceSecret(ticket.url, ticket.token);
 				reconnectEventBusIfDown(ticket.url);
@@ -50,24 +48,27 @@ export function useCreateCloudWorkspace() {
 		) => {
 			const id = crypto.randomUUID();
 			const agentTerminalId = input.agent ? crypto.randomUUID() : undefined;
-			const chat =
-				supportsCloudAgentChat(input.agent) && (await resolveAcpChatEnabled());
+			const agentSessionId = supportsCloudAgentChat(input.agent)
+				? crypto.randomUUID()
+				: undefined;
+			const chat = !!agentSessionId && (await resolveAcpChatEnabled());
 			const gate = chat
 				? await utils.cloudWorkspace.gateOrigin.ensureData().catch(() => null)
 				: null;
-			if (input.agent) {
-				seedPendingCloudLaunch({
-					collections,
-					workspaceId: id,
-					launch: {
+			const launch: CloudLaunch | null = input.agent
+				? {
 						agent: input.agent,
 						surface: chat ? "chat" : "terminal",
-						promptHash: null,
 						terminalId: agentTerminalId ?? null,
-					},
-					...launchContext,
-				});
-			}
+						sessionId: agentSessionId,
+					}
+				: null;
+			seedPendingCloudLaunch({
+				collections,
+				workspaceId: id,
+				launch,
+				...launchContext,
+			});
 			const listInput = { organizationId: input.organizationId };
 			const environment = utils.environment.list
 				.getData(listInput)
@@ -86,12 +87,27 @@ export function useCreateCloudWorkspace() {
 					}),
 				);
 			}
-			const created = mutateAsync({ ...input, id, agentTerminalId });
+			const created = mutateAsync({
+				...input,
+				id,
+				agentTerminalId,
+				agentSessionId,
+			});
 			if (gate)
 				holdForHostServiceSecret(cloudHostUrl(gate.origin, id), created);
 			onStarted?.(id);
 			try {
-				return await created;
+				const result = await created;
+				const surface = result.initialLaunch?.surface;
+				if (launch && surface && surface !== launch.surface) {
+					resurfaceCloudLaunch({
+						collections,
+						workspaceId: id,
+						launch: { ...launch, surface },
+						...launchContext,
+					});
+				}
+				return result;
 			} catch (error) {
 				const row = utils.cloudWorkspace.list
 					.getData(listInput)
