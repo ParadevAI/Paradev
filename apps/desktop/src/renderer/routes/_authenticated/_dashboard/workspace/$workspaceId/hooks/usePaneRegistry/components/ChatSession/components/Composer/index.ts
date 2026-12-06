@@ -5,6 +5,7 @@ export type {
 export {
 	Composer,
 	type ComposerHandle,
+	type ComposerProps,
 	type ComposerTarget,
 	type SubagentBlock,
 } from "./Composer";

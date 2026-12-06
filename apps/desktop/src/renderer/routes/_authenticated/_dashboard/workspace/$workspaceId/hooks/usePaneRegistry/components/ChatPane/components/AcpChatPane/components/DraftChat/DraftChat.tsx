@@ -4,6 +4,7 @@ import { type ReactNode, useCallback, useMemo, useRef } from "react";
 import {
 	Composer,
 	type ComposerHandle,
+	type ComposerProps,
 } from "../../../../../ChatSession/components/Composer";
 import { EnvironmentSetupNotice } from "../../../../../ChatSession/components/EnvironmentSetupNotice";
 import { PendingPromptsView } from "../../../../../ChatSession/components/PendingPromptsView";
@@ -16,6 +17,7 @@ import { ChatPaneActionsProvider } from "../../../../../ChatSession/providers/Ch
 const NO_COMMANDS: never[] = [];
 
 export function DraftChat({
+	composerOptions,
 	draftKey,
 	getOpenFilePaths,
 	isActive,
@@ -23,9 +25,18 @@ export function DraftChat({
 	onOpenHistory,
 	onQueue,
 	queued,
+	status,
 	transcript,
 	workspaceId,
 }: {
+	composerOptions?: Pick<
+		ComposerProps,
+		| "configOptions"
+		| "currentModeId"
+		| "modes"
+		| "onSetConfigOption"
+		| "onSetMode"
+	>;
 	draftKey: string;
 	getOpenFilePaths?: () => ReadonlySet<string>;
 	isActive: boolean;
@@ -33,6 +44,7 @@ export function DraftChat({
 	onOpenHistory?: () => void;
 	onQueue: (content: UserContent[]) => void;
 	queued: UserContent[][];
+	status?: ReactNode;
 	/** The chat so far, when one is known before the agent is. */
 	transcript?: ReactNode;
 	workspaceId: string;
@@ -61,7 +73,7 @@ export function DraftChat({
 			>
 				{transcript ??
 					(prompts.length > 0 ? (
-						<PendingPromptsView prompts={prompts} />
+						<PendingPromptsView prompts={prompts} status={status} />
 					) : (
 						<div className="min-h-0 flex-1" />
 					))}
@@ -77,6 +89,7 @@ export function DraftChat({
 					ref={drawerRef}
 				/>
 				<Composer
+					{...composerOptions}
 					availableCommands={NO_COMMANDS}
 					draftKey={draftKey}
 					inputRef={composerRef}

@@ -23,6 +23,7 @@ import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import {
 	type SandboxAccess,
 	sandboxAccess,
+	ticketBeforeAddress,
 } from "renderer/routes/_authenticated/utils/sandboxAccess";
 import { useWakeWhenStopped } from "./hooks/useWakeWhenStopped";
 import {
@@ -168,6 +169,28 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 		combine: combineAccess,
 	});
 
+	const ticketable = useMemo(
+		() =>
+			(cloudWorkspaces ?? []).filter(
+				({ status }) =>
+					status === "provisioning" ||
+					status === "failed" ||
+					isLiveCloudWorkspaceStatus(status),
+			),
+		[cloudWorkspaces],
+	);
+	const tickets = useQueries({
+		queries: ticketable.map((workspace) => ({
+			queryKey: ["cloud-workspace", "ticket", workspace.id],
+			enabled: workspace.status === "provisioning",
+			networkMode: "always" as const,
+			staleTime: Number.POSITIVE_INFINITY,
+			queryFn: () => ticketBeforeAddress(workspace.id),
+			notifyOnChangeProps: COMBINED_ACCESS_PROPS,
+		})),
+		combine: combineAccess,
+	});
+
 	const queryClient = useQueryClient();
 	const openWorkspace =
 		workspaces.find((workspace) => workspace.id === openWorkspaceId) ?? null;
@@ -202,9 +225,12 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 	}, [refetchWake]);
 
 	const targets = useMemo(() => {
+		const addressed = new Map(
+			workspaces.map((workspace, index) => [workspace.id, access.data[index]]),
+		);
 		const next: SandboxTarget[] = [];
-		for (const [index, workspace] of workspaces.entries()) {
-			const data = access.data[index];
+		for (const [index, workspace] of ticketable.entries()) {
+			const data = addressed.get(workspace.id) ?? tickets.data[index];
 			if (!data || !organizationId) continue;
 			next.push({
 				workspaceId: workspace.id,
@@ -214,7 +240,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 			});
 		}
 		return next;
-	}, [workspaces, access, organizationId]);
+	}, [workspaces, access, ticketable, tickets, organizationId]);
 
 	const wakeRefused = isCloudUsageRefusal(wake.error);
 	useWakeWhenStopped(
