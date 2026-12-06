@@ -1,6 +1,12 @@
 import os from "node:os";
+import type { ShellQuoting } from "@superset/shared/agent-prompt-launch";
 
 type ShellEnvSource = Record<string, string | undefined>;
+
+/** How a command typed into this shell has to be quoted. */
+export function quotingForShell(shell: string): ShellQuoting {
+	return /(?:^|[\\/])cmd(?:\.exe)?$/i.test(shell.trim()) ? "cmd" : "posix";
+}
 
 export interface ResolveConfiguredShellOptions {
 	platform?: NodeJS.Platform;
@@ -63,4 +69,16 @@ export function resolveConfiguredShell(
 			: normalizeShellPath(options.accountShell);
 
 	return accountShell ?? normalizeShellPath(env.SHELL) ?? "/bin/sh";
+}
+
+/**
+ * How to quote a command typed into the shell a terminal will actually run.
+ * It reads that shell rather than the platform, so it cannot drift from
+ * `resolveConfiguredShell`.
+ */
+export function defaultShellQuoting(
+	env: ShellEnvSource = process.env,
+	options: ResolveConfiguredShellOptions = {},
+): ShellQuoting {
+	return quotingForShell(resolveConfiguredShell(env, options));
 }

@@ -187,6 +187,28 @@ describe("buildArgvCommand", () => {
 			"claude --model=opus '' '~/x' '=ls' '%self' 'a b' '$(id)' '`id`' 'a;id'",
 		);
 	});
+
+	it("quotes for cmd, which reads a single quote as an ordinary character", () => {
+		expect(buildArgvCommand(["claude", "how are you ?"], "cmd")).toBe(
+			'claude ^"how are you ?^"',
+		);
+		expect(buildArgvCommand(["C:\\tmp\\x"], "cmd")).toBe('^"C:\\tmp\\x^"');
+		// A trailing backslash would otherwise escape the closing quote.
+		expect(buildArgvCommand(["C:\\tmp\\"], "cmd")).toBe('^"C:\\tmp\\\\^"');
+	});
+
+	// cmd reads the line before the child's CRT does, and it counts every `"`.
+	// Escaping only for the CRT ends the quoted run early and hands cmd the
+	// rest of the prompt as its own commands.
+	it("hides every character cmd acts on, so a prompt cannot run one", () => {
+		expect(buildArgvCommand(['a" & echo pwned & "b'], "cmd")).toBe(
+			'^"a\\^" ^& echo pwned ^& \\^"b^"',
+		);
+		for (const meta of ["&", "|", "<", ">", "(", ")", "^", "!", "%", '"']) {
+			const emitted = buildArgvCommand([`x${meta}y`], "cmd");
+			expect(emitted).toContain(`^${meta}`);
+		}
+	});
 });
 
 describe("agentCommandText", () => {
