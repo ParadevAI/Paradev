@@ -56,6 +56,9 @@ export async function runBuild(argv: string[]): Promise<void> {
 	const result = await Bun.build({
 		...(await buildOptions(loaded)),
 		compile: target ? { target, outfile } : { outfile },
+		// Precompiled bytecode: parsing the ~15 MB bundle was most of each start.
+		bytecode: true,
+		format: "esm",
 	});
 
 	if (!result.success) {
