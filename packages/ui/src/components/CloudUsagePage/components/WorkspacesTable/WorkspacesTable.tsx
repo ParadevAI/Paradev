@@ -66,7 +66,9 @@ export function WorkspacesTable({
 			<Table>
 				<TableHeader>
 					<TableRow className="hover:bg-transparent">
-						<TableHead>{head("name", <Trans>Workspace</Trans>)}</TableHead>
+						<TableHead className="whitespace-normal">
+							{head("name", <Trans>Workspace</Trans>)}
+						</TableHead>
 						{isAdmin && (
 							<TableHead className={WIDE}>
 								<Trans>Owner</Trans>
@@ -79,7 +81,7 @@ export function WorkspacesTable({
 						<TableHead className={cn(WIDE, "w-28 text-right")}>
 							{head("hours", <Trans>Billed hours</Trans>)}
 						</TableHead>
-						<TableHead className="w-20 text-right @xl:w-28">
+						<TableHead className="w-20 whitespace-normal text-right @xl:w-28">
 							{head("gbHours", <Trans>Usage</Trans>)}
 						</TableHead>
 					</TableRow>
