@@ -16,7 +16,9 @@ import {
 	pluginTreeHash,
 	unpackPluginBundle,
 } from "@superset/shared/plugins/bundle";
+import { Client } from "@upstash/qstash";
 import { and, eq, isNull, notInArray } from "drizzle-orm";
+import { env } from "../../env";
 import type { PluginManifest } from "../../router/plugins/manifest";
 import { deleteObjects, getObject, putObject } from "../r2";
 import { nudge } from "../realtime";
@@ -42,6 +44,11 @@ import {
 	organizationPluginIcon,
 	readOrganizationBundle,
 } from "./rules";
+
+export const ORGANIZATION_PLUGIN_SYNC_PATH =
+	"/api/organization-plugins/jobs/sync";
+
+const qstash = new Client({ token: env.QSTASH_TOKEN });
 
 export interface SourceSyncResult {
 	sha: string | null;
@@ -449,4 +456,36 @@ export async function syncOrganizationPluginSource(
 		nudge(source.organizationId, "plugins");
 	}
 	return result;
+}
+
+/** Queues one source's sync; each runs in its own delivery, so one slow or failing source does not hold up another. */
+export async function requestSync(sourceId: string, { full = false } = {}) {
+	if (env.NODE_ENV === "development") {
+		await syncOrganizationPluginSource(sourceId, { full });
+		return;
+	}
+	await qstash.publishJSON({
+		url: `${env.NEXT_PUBLIC_API_URL}${ORGANIZATION_PLUGIN_SYNC_PATH}`,
+		body: { sourceId, full },
+		retries: 3,
+	});
+}
+
+export async function requestEverySourceSync(
+	request: typeof requestSync = requestSync,
+): Promise<{ requested: number }> {
+	const sources = await db
+		.select({ id: organizationPluginSources.id })
+		.from(organizationPluginSources);
+	const results = await Promise.allSettled(
+		sources.map((source) => request(source.id)),
+	);
+	const failed = results.filter((result) => result.status === "rejected");
+	if (failed.length) {
+		throw new AggregateError(
+			failed.map((result) => result.reason),
+			`could not queue ${failed.length} of ${sources.length} plugin source syncs`,
+		);
+	}
+	return { requested: sources.length };
 }

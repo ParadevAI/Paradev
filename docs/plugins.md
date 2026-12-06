@@ -228,13 +228,14 @@ Bundles go to the
 private R2 bucket; each plugin is a row in `organization_plugins` under a marketplace named
 `organization-<organization id>`. Two organizations' same-named plugins never share an install.
 
-Sync runs when an admin adds a source and when they click "Sync now" (or run
-`superset plugins organization sources sync`); there is no schedule. Like Codex, it reads the
+Sync runs every hour, when an admin adds a source, and when they click "Sync now" (or run
+`superset plugins organization sources sync`). Each source syncs in its own job, so one that fails
+or is slow does not delay the others. Like Codex, it reads the
 repository only with the GitHub account of the admin who added the source, while that admin is still
 an admin with GitHub connected; Settings shows it as "Syncs as @login". To take a source over,
-another admin adds the same repository again. When an admin adds a source, a commit that did not
-change is skipped, and so is a plugin whose files did not change, by the blob hashes in the tree
-listing. "Sync now" rebuilds every plugin. A plugin that fails to sync keeps its last good
+another admin adds the same repository again. The hourly sync and the one when an admin adds a
+source skip a commit that did not change, and a plugin whose files did not change, by the blob
+hashes in the tree listing. "Sync now" rebuilds every plugin. A plugin that fails to sync keeps its last good
 version, and its problem is listed on the source. A plugin that leaves the repository is marked "No
 longer in source": members who have it keep it, but it is not offered or installed anew. Changed
 content that reuses a declared version is refused. Removing a source removes its plugins from the

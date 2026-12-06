@@ -63,6 +63,10 @@
 			"schedule": "*/5 * * * *",
 			"function": "api/jobs/scheduled"
 		},
+		"organization-plugins-sync": {
+			"schedule": "0 * * * *",
+			"function": "api/jobs/scheduled"
+		},
 		"teams-renew-subscriptions": {
 			"schedule": "0 * * * *",
 			"function": "api/jobs/scheduled"

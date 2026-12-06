@@ -90,7 +90,10 @@ stub(db, {
 		organizationPluginSources: { findFirst: async () => source },
 	},
 	select: () => ({
-		from: () => ({ where: async () => plugins.map((row) => ({ ...row })) }),
+		from: (table: unknown) =>
+			table === organizationPluginSources
+				? Promise.resolve([{ id: "source-1" }, { id: "source-2" }])
+				: { where: async () => plugins.map((row) => ({ ...row })) },
 	}),
 	insert: () => ({
 		values: (values: Omit<PluginRow, "id">) => ({
@@ -129,7 +132,9 @@ stub(db, {
 	}),
 });
 
-const { syncOrganizationPluginSource } = await import("./sync");
+const { requestEverySourceSync, syncOrganizationPluginSource } = await import(
+	"./sync"
+);
 
 function repo(
 	sha: string,
@@ -566,4 +571,14 @@ describe("syncOrganizationPluginSource", () => {
 			expect(publicObjects.size).toBe(0);
 		});
 	});
+});
+
+test("a source that cannot be queued does not stop the others", async () => {
+	const requested: string[] = [];
+	const run = requestEverySourceSync(async (sourceId) => {
+		requested.push(sourceId);
+		if (sourceId === "source-1") throw new Error("queue down");
+	});
+	await expect(run).rejects.toThrow("could not queue 1 of 2");
+	expect(requested).toEqual(["source-1", "source-2"]);
 });

@@ -4,6 +4,7 @@ import {
 	isProductionDeployment,
 	queueDailyBuilds,
 } from "@superset/trpc/environment-build";
+import { requestEverySourceSync } from "@superset/trpc/lib/organization-plugins";
 import { renewChatgptSignIns } from "@superset/trpc/lib/sandbox";
 import { purgeExpiredDeletions } from "@/app/api/account/jobs/purge-expired-deletions/route";
 import { evaluateAutomationSchedules } from "@/app/api/automations/evaluate/route";
@@ -78,6 +79,12 @@ const scheduledJobs: Record<
 	"linear-sweep-abandoned": {
 		cron: "*/5 * * * *",
 		run: () => sweepAbandonedLinearDeliveries(),
+		productionOnly: true,
+	},
+	// A preview would rotate the source admins' production GitHub refresh tokens on its copy of the data.
+	"organization-plugins-sync": {
+		cron: "0 * * * *",
+		run: () => requestEverySourceSync(),
 		productionOnly: true,
 	},
 	"teams-renew-subscriptions": {

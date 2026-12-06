@@ -13,10 +13,8 @@ import {
 	organizationPluginAccess,
 } from "@superset/shared/plugins";
 import type { TRPCRouterRecord } from "@trpc/server";
-import { Client } from "@upstash/qstash";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
-import { env } from "../../env";
 import { userError } from "../../i18n-error";
 import {
 	githubRepositoriesOutOfReach,
@@ -26,9 +24,8 @@ import {
 	accessiblePlugin,
 	accessibleTo,
 	memberRole,
-	ORGANIZATION_PLUGIN_SYNC_PATH,
 	organizationBundleKey,
-	syncOrganizationPluginSource,
+	requestSync,
 } from "../../lib/organization-plugins";
 import { deleteObjects, getObject } from "../../lib/r2";
 import { nudge } from "../../lib/realtime";
@@ -36,8 +33,6 @@ import { personProcedure } from "../../trpc";
 import { verifyOrgAdmin } from "../integration/utils";
 import { requireActiveOrgId } from "../utils/active-org";
 import { type PluginManifest, pluginConnector } from "./manifest";
-
-const qstash = new Client({ token: env.QSTASH_TOKEN });
 
 function unknown(name: string) {
 	return userError({
@@ -67,18 +62,6 @@ async function isAdmin(userId: string, organizationId: string) {
 		() => true,
 		() => false,
 	);
-}
-
-async function requestSync(sourceId: string, { full = false } = {}) {
-	if (env.NODE_ENV === "development") {
-		await syncOrganizationPluginSource(sourceId, { full });
-		return;
-	}
-	await qstash.publishJSON({
-		url: `${env.NEXT_PUBLIC_API_URL}${ORGANIZATION_PLUGIN_SYNC_PATH}`,
-		body: { sourceId, full },
-		retries: 3,
-	});
 }
 
 /** The repository the adding admin's GitHub account reads, which every later sync reads it with. */
