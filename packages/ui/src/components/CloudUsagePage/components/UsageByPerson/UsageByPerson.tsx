@@ -35,7 +35,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 	const total = byPerson.data?.total.usageUsd ?? 0;
 	const days = byPerson.data ? utcDays(byPerson.data.range) : [];
 	const config = {
-		value: { label: t({ message: "Usage" }), color: "var(--chart-1)" },
+		value: { label: t({ message: "Usage" }) },
 	} satisfies ChartConfig;
 
 	return (
@@ -107,8 +107,9 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 													<Area
 														dataKey="value"
 														type="monotone"
-														stroke="var(--color-value)"
-														fill="var(--color-value)"
+														className="text-chart-1"
+														stroke="currentColor"
+														fill="currentColor"
 														fillOpacity={0.2}
 														strokeWidth={1.5}
 														isAnimationActive={false}

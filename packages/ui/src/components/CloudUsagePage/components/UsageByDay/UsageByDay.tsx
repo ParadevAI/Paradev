@@ -47,10 +47,7 @@ export function UsageByDay({ usage, title, today }: UsageByDayProps) {
 		)
 		.map((item) => item.day);
 	const config = {
-		value: {
-			label: t({ message: "Usage" }),
-			color: "var(--chart-1)",
-		},
+		value: { label: t({ message: "Usage" }) },
 	} satisfies ChartConfig;
 	const formatDay = (day: string) =>
 		formatDate(new Date(`${day}T00:00:00Z`), {
@@ -99,7 +96,12 @@ export function UsageByDay({ usage, title, today }: UsageByDayProps) {
 							)
 						}
 					/>
-					<Bar dataKey="value" fill="var(--color-value)" radius={2} />
+					<Bar
+						dataKey="value"
+						className="text-chart-1"
+						fill="currentColor"
+						radius={2}
+					/>
 				</BarChart>
 			</ChartContainer>
 			<p className="text-muted-foreground text-xs">
