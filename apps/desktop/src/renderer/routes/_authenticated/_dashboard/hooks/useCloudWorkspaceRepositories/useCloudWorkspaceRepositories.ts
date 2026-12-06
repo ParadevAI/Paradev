@@ -17,13 +17,11 @@ export function useCloudWorkspaceRepositories({
 			{ enabled: enabled && organizationId !== null, staleTime: 5 * 60_000 },
 		);
 	const utils = cloudTrpc.useUtils();
-	// Until the server lists its repositories, a create files under its
-	// environment's primary repository.
+	// Until the create answers, it files under its environment's primary repository.
 	const creating = useMutationState({
 		filters: {
 			mutationKey: getMutationKey(cloudTrpc.cloudWorkspace.create),
-			predicate: ({ state }) =>
-				state.status === "pending" || state.status === "success",
+			status: "pending",
 		},
 		select: ({ state }) => {
 			const { id, organizationId, environmentId } =

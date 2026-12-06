@@ -27,13 +27,46 @@ export function useCreateCloudWorkspace() {
 	const utils = cloudTrpc.useUtils();
 	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
 	const mutation = cloudTrpc.cloudWorkspace.create.useMutation({
-		onSuccess: ({ id, ticket, initialLaunch }) => {
+		onSuccess: async (
+			{ ticket, initialLaunch, skippedChats: _skippedChats, ...row },
+			{ organizationId, environmentId },
+		) => {
 			if (initialLaunch) {
-				setPendingLaunchSurface(collections, id, initialLaunch.surface);
+				setPendingLaunchSurface(collections, row.id, initialLaunch.surface);
 			}
 			if (ticket && hasOrAwaitsHostServiceSecret(ticket.url)) {
 				setHostServiceSecret(ticket.url, ticket.token);
 				reconnectEventBusIfDown(ticket.url);
+			}
+			// A read sent before the insert can answer after this one.
+			const listInput = { organizationId };
+			await Promise.all([
+				utils.cloudWorkspace.list.cancel(listInput),
+				utils.cloudWorkspace.repositories.cancel(listInput),
+			]);
+			utils.cloudWorkspace.list.setData(listInput, (rows) => [
+				row,
+				...(rows ?? []).filter((candidate) => candidate.id !== row.id),
+			]);
+			const environment = utils.environment.list
+				.getData(listInput)
+				?.find((candidate) => candidate.id === environmentId);
+			const primary = environment?.repositories.find(
+				(repository) => repository.id === environment.primaryRepositoryId,
+			);
+			if (primary) {
+				utils.cloudWorkspace.repositories.setData(listInput, (rows) => [
+					...(rows ?? []).filter(
+						(candidate) => candidate.cloudWorkspaceId !== row.id,
+					),
+					{
+						cloudWorkspaceId: row.id,
+						repositoryId: primary.id,
+						fullName: primary.fullName,
+						path: primary.name,
+						primary: true,
+					},
+				]);
 			}
 		},
 		onSettled: (_created, _error, { organizationId }) =>

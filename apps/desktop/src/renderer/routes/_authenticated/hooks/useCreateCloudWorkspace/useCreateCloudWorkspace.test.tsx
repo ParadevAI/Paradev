@@ -61,7 +61,12 @@ function renderCreate() {
 					});
 				} else if (op.path === "cloudWorkspace.create") {
 					createdId = (op.input as { id: string }).id;
-					answerCreate = () => send({ id: createdId, skippedChats: [] });
+					answerCreate = () =>
+						send({
+							id: createdId,
+							organizationId: ORGANIZATION_ID,
+							skippedChats: [],
+						});
 				}
 			});
 	const queryClient = new QueryClient({
@@ -155,10 +160,11 @@ function renderCreate() {
 	};
 }
 
-test("a create keeps its row when its list invalidate finds no active observer", async () => {
+test("a create keeps its row and repository when its invalidate finds no active observer", async () => {
 	const api = renderCreate();
 	let viewer = api.mountViewer();
 	await api.answer("cloudWorkspace.list");
+	await api.answer("cloudWorkspace.repositories");
 	const id = await api.start();
 	api.insert();
 	viewer.unmount();
@@ -169,6 +175,7 @@ test("a create keeps its row when its list invalidate finds no active observer",
 	viewer = api.mountViewer();
 	const listed = () => viewer.result.current.list?.some((row) => row.id === id);
 	expect(listed()).toBe(true);
+	expect(viewer.result.current.repositories.get(id)).toBe(REPOSITORY.fullName);
 	await api.answer("cloudWorkspace.list");
 	expect(listed()).toBe(true);
 

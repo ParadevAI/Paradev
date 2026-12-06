@@ -1,9 +1,9 @@
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import type { RouterOutputs } from "@superset/trpc";
-import { useMutationState, useQueryClient } from "@tanstack/react-query";
+import { useMutationState } from "@tanstack/react-query";
 import { getMutationKey } from "@trpc/react-query";
 import { useFeatureFlagEnabled } from "posthog-js/react";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useArchivingCloudWorkspaceIds } from "renderer/hooks/useArchivingCloudWorkspaceIds";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
@@ -13,8 +13,6 @@ import {
 } from "./utils/withCreatingCloudWorkspaces";
 
 export type CloudWorkspaceRow = RouterOutputs["cloudWorkspace"]["list"][number];
-
-const CREATE_KEY = getMutationKey(cloudTrpc.cloudWorkspace.create);
 
 /**
  * Someone is watching a provisioning row, so poll like it: a warm sandbox is
@@ -65,35 +63,16 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 
 	// A poll or nudge that lands before the archive commits still lists the row.
 	const archiving = useArchivingCloudWorkspaceIds();
-	// A list read before the insert can land after the create answers, so an
-	// answered create stays until a list has its row.
 	const creating = useMutationState({
 		filters: {
-			mutationKey: CREATE_KEY,
-			predicate: ({ state }) =>
-				state.status === "pending" || state.status === "success",
+			mutationKey: getMutationKey(cloudTrpc.cloudWorkspace.create),
+			status: "pending",
 		},
 		select: (mutation): CreatingCloudWorkspace => ({
 			input: mutation.state.variables as CreatingCloudWorkspace["input"],
 			submittedAt: mutation.state.submittedAt,
 		}),
 	});
-	const queryClient = useQueryClient();
-	useEffect(() => {
-		const mutations = queryClient.getMutationCache();
-		const pruneListed = () => {
-			for (const mutation of mutations.findAll({
-				mutationKey: CREATE_KEY,
-				status: "success",
-			})) {
-				const { id } = mutation.state.variables as { id: string };
-				if (query.data?.some((row) => row.id === id))
-					mutations.remove(mutation);
-			}
-		};
-		pruneListed();
-		return mutations.subscribe(pruneListed);
-	}, [queryClient, query.data]);
 	const workspaces = useMemo(
 		() =>
 			withCreatingCloudWorkspaces(
