@@ -7,19 +7,21 @@ describe("stripHtml", () => {
 			stripHtml(
 				"<details><summary>Screenshots</summary>Taken on an iPhone.</details>",
 			),
-		).toBe("Screenshots\nTaken on an iPhone.");
-		expect(stripHtml("<p>One</p><p>Two</p>")).toBe("One\n\nTwo");
-		expect(stripHtml("<pre>one</pre><pre>two</pre>")).toBe("one\n\ntwo");
-		expect(stripHtml("<section>one</section><section>two</section>")).toBe(
-			"one\n\ntwo",
+		).toBe("Screenshots Taken on an iPhone.");
+		expect(stripHtml("<p>One</p><p>Two</p>")).toMatch(/^One\s+Two$/);
+		expect(stripHtml("<pre>one</pre><pre>two</pre>")).toMatch(/^one\s+two$/);
+		expect(stripHtml("<SECTION>one</SECTION><SECTION>two</SECTION>")).toMatch(
+			/^one\s+two$/,
 		);
 	});
 
-	test("a paragraph inside a list item keeps its marker", () => {
-		expect(stripHtml("- <p>First</p>\n1. <p>Second</p>")).toBe(
-			"- First\n\n1. Second",
+	test("block tags leave markdown structure alone", () => {
+		expect(stripHtml("- <p>First</p>\n1. <section>Second</section>")).toBe(
+			"- First\n1. Second",
 		);
-		expect(stripHtml("- <P>Third</P>")).toBe("- Third");
+		expect(stripHtml("> <p>Quoted</p>")).toBe("> Quoted");
+		expect(stripHtml("- item\n  <p>Continued</p>")).toBe("- item\n  Continued");
+		expect(stripHtml("`x` - <p>text</p>")).toBe("`x` - text");
 	});
 
 	test("inline tags leave the text joined", () => {

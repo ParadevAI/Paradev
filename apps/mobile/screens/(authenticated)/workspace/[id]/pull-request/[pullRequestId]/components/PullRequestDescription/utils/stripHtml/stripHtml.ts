@@ -7,12 +7,16 @@ const MEDIA = /<picture\b[\s\S]*?<\/picture>|<img\b[^>]*>|<source\b[^>]*>/gi;
 const ANCHOR = /<a\b[^>]*>([\s\S]*?)<\/a>/gi;
 
 const LINE_BREAK = /<br\s*\/?>/gi;
-const BLOCK_AFTER_LIST_MARKER =
-	/^([ \t]*(?:[-*+]|\d+[.)])[ \t]+)(?:<(?:div|p)\b[^>]*>)+/gim;
 const BLOCK_TAG =
 	/<\/?(?:blockquote|dd|details|div|dl|dt|h[1-6]|hr|li|ol|p|pre|section|summary|table|td|th|tr|ul)\b[^>]*>/gi;
 const REMAINING_TAG = /<\/?[a-zA-Z][^>]*>/g;
 const EXTRA_BLANK_LINES = /\n{3,}/g;
+
+function separateWords(tag: string, offset: number, text: string): string {
+	const before = text[offset - 1] ?? "";
+	const after = text[offset + tag.length] ?? "";
+	return /\S/.test(before) && /\S/.test(after) ? " " : "";
+}
 
 function stripSegment(segment: string): string {
 	return segment
@@ -20,8 +24,7 @@ function stripSegment(segment: string): string {
 		.replace(LINE_BREAK, "\n")
 		.replace(MEDIA, "")
 		.replace(ANCHOR, "$1")
-		.replace(BLOCK_AFTER_LIST_MARKER, "$1")
-		.replace(BLOCK_TAG, "\n")
+		.replace(BLOCK_TAG, separateWords)
 		.replace(REMAINING_TAG, "");
 }
 
