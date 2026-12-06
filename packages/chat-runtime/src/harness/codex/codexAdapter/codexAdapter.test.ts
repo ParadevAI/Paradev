@@ -9,10 +9,15 @@ import type {
 	UserContent,
 } from "@superset/chat/protocol";
 import { itemSchema, turnSchema } from "@superset/chat/protocol";
+import { workspaceBehindSymlink } from "../../../testing/testUtils";
 import { attachedFilesBlock } from "../../attachedFiles";
-import type { AdapterEvent, ResolveAttachment } from "../../types";
+import type {
+	AdapterEvent,
+	HarnessStartOptions,
+	ResolveAttachment,
+} from "../../types";
 import { FixturePlayer } from "../fixturePlayer";
-import type { CodexFixtureName } from "../fixtures";
+import type { CodexFixtureName, RecordedFrame } from "../fixtures";
 import { fixtureCwd, loadCodexFixture } from "../fixtures";
 import { CodexAdapter } from "./codexAdapter";
 
@@ -22,6 +27,8 @@ type ReplayOptions = {
 	onEvent?(event: AdapterEvent, adapter: CodexAdapter): void;
 	prompt?: UserContent[];
 	resolveAttachment?: ResolveAttachment;
+	start?: Partial<HarnessStartOptions>;
+	frames?(recorded: RecordedFrame[]): RecordedFrame[];
 };
 
 type ReplayResult = {
@@ -39,7 +46,8 @@ async function replay(
 	name: CodexFixtureName,
 	options: ReplayOptions = {},
 ): Promise<ReplayResult> {
-	const frames = loadCodexFixture(name);
+	const recorded = loadCodexFixture(name);
+	const frames = options.frames?.(recorded) ?? recorded;
 	const player = new FixturePlayer(frames);
 	let minted = 0;
 	const adapter = new CodexAdapter({
@@ -54,7 +62,10 @@ async function replay(
 
 	const events: AdapterEvent[] = [];
 	const pump = (async () => {
-		for await (const event of adapter.start({ cwd: fixtureCwd(frames) })) {
+		for await (const event of adapter.start({
+			cwd: fixtureCwd(recorded),
+			...options.start,
+		})) {
 			events.push(event);
 			options.onEvent?.(event, adapter);
 		}
@@ -373,5 +384,40 @@ describe("codexAdapter attachments", () => {
 				text_elements: [],
 			},
 		]);
+	});
+});
+
+describe("codexAdapter working directory", () => {
+	function replaceInFrames(
+		frames: RecordedFrame[],
+		from: string,
+		to: string,
+	): RecordedFrame[] {
+		return JSON.parse(JSON.stringify(frames).replaceAll(from, to));
+	}
+
+	test("a workspace path through a symlink reaches codex as its real path", async () => {
+		const { link, real } = workspaceBehindSymlink();
+		const { events, player } = await replay("fileChange", {
+			start: { cwd: link },
+			frames: (recorded) =>
+				replaceInFrames(recorded, fixtureCwd(recorded), real),
+		});
+
+		expect(player.paramsSent("thread/start")).toMatchObject([{ cwd: real }]);
+		expect(toolCalls(events).at(-1)?.locations).toEqual([
+			{ path: "notes.txt" },
+		]);
+	});
+
+	test("a resumed session gets the real path too", async () => {
+		const { link, real } = workspaceBehindSymlink();
+		const { player } = await replay("text", {
+			start: { cwd: link, resume: { harnessSessionId: "thread-1" } },
+			frames: (recorded) =>
+				replaceInFrames(recorded, '"thread/start"', '"thread/resume"'),
+		});
+
+		expect(player.paramsSent("thread/resume")).toMatchObject([{ cwd: real }]);
 	});
 });

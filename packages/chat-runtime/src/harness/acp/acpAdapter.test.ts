@@ -1,8 +1,10 @@
 import { describe, expect, it, jest, spyOn } from "bun:test";
 import { spawn } from "node:child_process";
+import { join } from "node:path";
 import type { ChatSelections } from "@superset/chat/core";
 import type { Decision, Item } from "@superset/chat/protocol";
 import { AGENT_DEFAULT_MODE, wrapHiddenText } from "@superset/chat/protocol";
+import { waitFor, workspaceBehindSymlink } from "../../testing/testUtils";
 import type { AdapterEvent, ResolveAttachment } from "../types";
 import {
 	AcpAdapter,
@@ -7817,4 +7819,106 @@ it("discovers model options announced after the native session opens", async () 
 		(await discovery).find((option) => option.category === "model")?.options,
 	).toEqual([{ id: "new", label: "New" }]);
 	await adapter.dispose();
+});
+
+describe("AcpAdapter working directory", () => {
+	function startIn(
+		agent: FakeAcpAgent,
+		cwd: string,
+		options: Pick<AcpAdapterOptions, "realCwd"> & { resume?: string } = {},
+	): { adapter: AcpAdapter; events: AdapterEvent[] } {
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+			...(options.realCwd ? { realCwd: true } : {}),
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd,
+				...(options.resume
+					? { resume: { harnessSessionId: options.resume } }
+					: {}),
+			}),
+			events,
+		);
+		return { adapter, events };
+	}
+
+	async function paramsOf(
+		agent: FakeAcpAgent,
+		method: string,
+	): Promise<unknown> {
+		const sent = () => agent.sent.find((frame) => frame.method === method);
+		await waitFor(() => sent() !== undefined);
+		return sent()?.params;
+	}
+
+	it("a realCwd agent opens the session at the real path and its file paths stay under the given one", async () => {
+		const { link, real } = workspaceBehindSymlink();
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startIn(agent, link, { realCwd: true });
+
+		expect(await paramsOf(agent, "session/new")).toMatchObject({ cwd: real });
+
+		adapter.prompt([{ type: "text", text: "edit" }]);
+		await paramsOf(agent, "session/prompt");
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call",
+			toolCallId: "tc-edit",
+			title: "Edit notes.txt",
+			kind: "edit",
+			status: "completed",
+			locations: [{ path: join(real, "notes.txt") }, { path: "/etc/hosts" }],
+			content: [
+				{
+					type: "diff",
+					path: join(real, "notes.txt"),
+					oldText: null,
+					newText: "hi\n",
+				},
+			],
+			rawInput: { command: "cat notes.txt", cwd: real },
+		});
+		await flush();
+
+		expect(
+			itemsOf(events).find((item) => item.kind === "tool_call"),
+		).toMatchObject({
+			locations: [{ path: join(link, "notes.txt") }, { path: "/etc/hosts" }],
+			content: [{ type: "diff", path: join(link, "notes.txt") }],
+			rawInput: { command: "cat notes.txt", cwd: link },
+		});
+		await adapter.dispose();
+	});
+
+	it("a resumed realCwd session and its fork get the real path too", async () => {
+		const { link, real } = workspaceBehindSymlink();
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startIn(agent, link, {
+			realCwd: true,
+			resume: "sess-1",
+		});
+
+		expect(await paramsOf(agent, "session/resume")).toMatchObject({
+			cwd: real,
+		});
+		await waitFor(() =>
+			sessionsOf(events).some((session) => session.status === "idle"),
+		);
+		await adapter.fork();
+
+		expect(await paramsOf(agent, "session/fork")).toMatchObject({ cwd: real });
+		await adapter.dispose();
+	});
+
+	it("an agent without realCwd gets the path as given", async () => {
+		const { link } = workspaceBehindSymlink();
+		const agent = new FakeAcpAgent();
+		const { adapter } = startIn(agent, link);
+
+		expect(await paramsOf(agent, "session/new")).toMatchObject({ cwd: link });
+		await adapter.dispose();
+	});
 });
