@@ -17,6 +17,7 @@ import {
 } from "@superset/shared/cloud-agent-launch";
 import { FEATURE_FLAGS, SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
+	LEGACY_SAZABI_SENTRY_DSN,
 	SANDBOX_CONTRACT_VERSION,
 	SANDBOX_PATHS,
 	SANDBOX_TEMPLATE_DRIVE_PATTERN,
@@ -164,7 +165,7 @@ export async function buildSandboxClaim(args: {
 		SUPERSET_SANDBOX_IMAGE_TAG: source.sourceRef,
 		SUPERSET_SANDBOX_PROVIDER: args.row.provider,
 		SUPERSET_BUNDLE_SHA: source.bundleSha,
-		HOST_SERVICE_SAZABI_SENTRY_DSN: env.SAZABI_SENTRY_DSN_SANDBOX,
+		HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
 		HOST_SERVICE_SAZABI_OTLP_URL: env.SAZABI_OTLP_URL_SANDBOX,
 		...(workspaceDrive ? { SUPERSET_SANDBOX_OVERLAY: "1" as const } : {}),
 		...(env.SENTRY_DSN_SANDBOX

@@ -8,8 +8,6 @@
 		"./domain-move": "./src/domain-move/index.ts",
 		"./oauth-resource": "./src/oauth-resource/index.ts",
 		"./browser-api-url": "./src/browser-api-url.ts",
-		"./sazabi-envelope": "./src/sazabi-envelope.ts",
-		"./sazabi-sentry-transport": "./src/sazabi-sentry-transport.ts",
 		"./mdx-to-markdown": "./src/mdx-to-markdown/index.ts",
 		"./agent-routines": {
 			"types": "./src/agent-routines.ts",
@@ -635,7 +633,6 @@
 	"dependencies": {
 		"@date-fns/tz": "1.4.1",
 		"@lingui/core": "6.12.0",
-		"@sentry/core": "10.75.2",
 		"@superset/i18n": "workspace:*",
 		"culori": "4.0.2",
 		"drizzle-orm": "0.45.2",

@@ -112,7 +112,6 @@
 		"@radix-ui/react-label": "2.1.8",
 		"@replit/codemirror-css-color-picker": "6.3.0",
 		"@rolldown/plugin-babel": "0.3.0",
-		"@sentry/core-electron": "npm:@sentry/core@10.75.0",
 		"@sentry/electron": "7.20.2",
 		"@sentry/vite-plugin": "5.4.0",
 		"@storybook/react-vite": "11.0.1",
