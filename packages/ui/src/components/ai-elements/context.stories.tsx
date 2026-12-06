@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { getLocaleMessages } from "@superset/i18n";
+import { I18nProvider } from "@superset/i18n/react";
 import type { ComponentProps } from "react";
 import { expect, waitFor, within } from "storybook/test";
 import {
@@ -123,5 +125,22 @@ export const LargeWindow: Story = {
 		maxTokens: 1_000_000,
 		usedTokens: 412_300,
 		usage: usage(380_000, 32_300, 21_000, 301_000),
+	},
+};
+
+export const RequestLocaleProvider: Story = {
+	args: { open: true },
+	loaders: [async () => ({ messages: await getLocaleMessages("fr") })],
+	decorators: [
+		(Story, { loaded }) => (
+			<I18nProvider locale="fr" initialMessages={loaded.messages}>
+				<Story />
+			</I18nProvider>
+		),
+	],
+	play: async () => {
+		await expect(
+			await within(document.body).findByRole("progressbar"),
+		).toHaveAccessibleName("Fenêtre de contexte");
 	},
 };

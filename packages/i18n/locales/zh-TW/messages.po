@@ -18760,7 +18760,7 @@ msgid "Secret Shift Lead"
 msgstr "秘密班長"
 
 msgid "Section name"
-msgstr "區段名稱"
+msgstr "分區名稱"
 
 msgid "Sections"
 msgstr "分區"

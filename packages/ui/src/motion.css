@@ -92,6 +92,7 @@
 			[data-slot="select-content"],
 			[data-slot="dialog-content"],
 			[data-slot="alert-dialog-content"],
+			[data-slot="sheet-content"],
 			[data-slot="dropdown-menu-content"],
 			[data-slot="dropdown-menu-sub-content"],
 			[data-slot="context-menu-content"],

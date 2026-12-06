@@ -240,7 +240,7 @@ export const CodeBlockCopyButton = ({
 			onClick={copyToClipboard}
 			size="icon"
 			variant="ghost"
-			aria-label={children ? undefined : t({ message: "Copy code" })}
+			aria-label={t({ message: "Copy code" })}
 			{...props}
 		>
 			{children ?? (

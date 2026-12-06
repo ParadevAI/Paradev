@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { CopyIcon } from "lucide-react";
 import type { BundledLanguage } from "shiki";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import { CodeBlock, CodeBlockCopyButton } from "./code-block";
 
 const DEBOUNCE_TS = `export function debounce<Args extends unknown[]>(
@@ -75,6 +76,21 @@ export const PartialFile: Story = {
 export const WithCopyButton: Story = {
 	args: {
 		children: <CodeBlockCopyButton onCopy={fn()} onError={fn()} />,
+	},
+};
+
+export const CopyButtonWithIcon: Story = {
+	args: {
+		children: (
+			<CodeBlockCopyButton>
+				<CopyIcon className="size-3.5" />
+			</CodeBlockCopyButton>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button"),
+		).toHaveAccessibleName("Copy code");
 	},
 };
 

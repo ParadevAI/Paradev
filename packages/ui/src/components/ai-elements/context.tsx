@@ -1,7 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { formatCompactNumber } from "@superset/i18n/format";
 import { useFormat } from "@superset/i18n/use-format";
 import type { LanguageModelUsage } from "ai";
@@ -152,6 +152,7 @@ export const ContextContentHeader = ({
 	className,
 	...props
 }: ContextContentHeaderProps) => {
+	const { t } = useLingui();
 	const { formatCompactNumber, formatPercent } = useFormat();
 
 	const { usedTokens, maxTokens } = useContextValue();
@@ -174,7 +175,7 @@ export const ContextContentHeader = ({
 						<Progress
 							className="bg-muted"
 							value={usedPercent * PERCENT_MAX}
-							aria-label={i18n._(msg({ message: "Context window" }))}
+							aria-label={t({ message: "Context window" })}
 						/>
 					</div>
 				</>

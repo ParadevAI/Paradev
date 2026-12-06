@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
 import {
@@ -137,7 +138,7 @@ export const ChoiceCards: Story = {
 					<Field orientation="horizontal">
 						<FieldContent>
 							<FieldTitle id="field-run-local-title">This machine</FieldTitle>
-							<FieldDescription>
+							<FieldDescription id="field-run-local-description">
 								A git worktree next to your checkout.
 							</FieldDescription>
 						</FieldContent>
@@ -145,6 +146,7 @@ export const ChoiceCards: Story = {
 							value="local"
 							id="field-run-local"
 							aria-labelledby="field-run-local-title"
+							aria-describedby="field-run-local-description"
 						/>
 					</Field>
 				</FieldLabel>
@@ -152,7 +154,7 @@ export const ChoiceCards: Story = {
 					<Field orientation="horizontal">
 						<FieldContent>
 							<FieldTitle id="field-run-cloud-title">Cloud</FieldTitle>
-							<FieldDescription>
+							<FieldDescription id="field-run-cloud-description">
 								A sandbox that keeps running when your laptop sleeps.
 							</FieldDescription>
 						</FieldContent>
@@ -160,12 +162,20 @@ export const ChoiceCards: Story = {
 							value="cloud"
 							id="field-run-cloud"
 							aria-labelledby="field-run-cloud-title"
+							aria-describedby="field-run-cloud-description"
 						/>
 					</Field>
 				</FieldLabel>
 			</RadioGroup>
 		</FieldSet>
 	),
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("radio", { name: "Cloud" }),
+		).toHaveAccessibleDescription(
+			"A sandbox that keeps running when your laptop sleeps.",
+		);
+	},
 };
 
 export const ComposedForm: Story = {

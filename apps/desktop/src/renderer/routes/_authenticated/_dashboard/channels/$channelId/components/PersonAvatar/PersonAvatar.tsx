@@ -5,6 +5,7 @@ interface PersonAvatarProps {
 	name: string;
 	image: string | null;
 	size?: AvatarProps["size"];
+	alt?: string;
 	className?: string;
 }
 
@@ -13,6 +14,7 @@ export function PersonAvatar({
 	name,
 	image,
 	size = "md",
+	alt,
 	className,
 }: PersonAvatarProps) {
 	return (
@@ -20,6 +22,7 @@ export function PersonAvatar({
 			size={size}
 			fullName={name}
 			image={image}
+			alt={alt}
 			className={cn("rounded-[22%] *:rounded-[22%]", className)}
 		/>
 	);

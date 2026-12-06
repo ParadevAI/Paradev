@@ -60,6 +60,7 @@ export function AssigneeCell({ info }: AssigneeCellProps) {
 							size="xs"
 							fullName={task.assignee.name}
 							image={task.assignee.image}
+							alt={task.assignee.name}
 						/>
 					) : (
 						<HiOutlineUserCircle className="size-5 text-muted-foreground" />

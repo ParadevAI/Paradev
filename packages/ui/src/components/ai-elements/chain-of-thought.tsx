@@ -137,7 +137,7 @@ export const ChainOfThoughtStep = memo(
 				className={cn(
 					"flex gap-2 text-sm",
 					statusStyles[status],
-					"fade-in-0 slide-in-from-top-2 animate-in",
+					"fade-in-0 slide-in-from-top-2 animate-in motion-reduce:animate-none",
 					className,
 				)}
 				{...props}

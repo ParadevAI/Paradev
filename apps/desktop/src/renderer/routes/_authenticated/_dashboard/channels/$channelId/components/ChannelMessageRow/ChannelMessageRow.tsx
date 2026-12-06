@@ -311,6 +311,7 @@ export function ChannelMessageRow({
 						<PersonAvatar
 							name={authorName}
 							image={author.image}
+							alt={authorName}
 							className="mt-0.5 size-9"
 						/>
 					</PersonHoverCard>

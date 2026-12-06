@@ -2,6 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { PresenceStack } from "./PresenceStack";
 
+const PHOTO = `data:image/svg+xml,${encodeURIComponent(
+	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2563eb"/></svg>',
+)}`;
+
 const meta = {
 	title: "Presence/Stack",
 	component: PresenceStack,
@@ -52,6 +56,28 @@ export const HoveringActive: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.hover(
 			within(canvasElement).getByRole("button", { name: "Satya Patel" }),
+		);
+	},
+};
+
+export const HoveringWithPhoto: Story = {
+	args: {
+		people: meta.args.people.map((person) => ({ ...person, image: PHOTO })),
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.hover(
+			within(canvasElement).getByRole("button", { name: "Satya Patel" }),
+		);
+		const card = await waitFor(() => {
+			const content = document.body.querySelector<HTMLElement>(
+				"[data-slot=hover-card-content]",
+			);
+			expect(content?.querySelector("img")).toBeTruthy();
+			return content as HTMLElement;
+		});
+		await expect(within(card).queryByRole("img")).toBeNull();
+		await waitFor(() =>
+			expect(within(card).getByText("Satya Patel")).toBeVisible(),
 		);
 	},
 };
