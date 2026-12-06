@@ -103,7 +103,6 @@
 		"@opentelemetry/otlp-transformer": "0.222.0",
 		"@opentelemetry/resources": "2.11.0",
 		"@opentelemetry/sdk-logs": "0.222.0",
-		"@sentry/core": "10.75.2",
 		"@sentry/node": "10.75.2",
 		"@superset/agent-setup": "workspace:*",
 		"@superset/chat": "workspace:*",

@@ -15,7 +15,6 @@
 	"dependencies": {
 		"@lingui/core": "6.12.0",
 		"@lingui/react": "6.12.0",
-		"@sentry/browser": "10.75.2",
 		"@sentry/nextjs": "10.75.2",
 		"@superset/auth": "workspace:*",
 		"@superset/cloud-client": "workspace:*",

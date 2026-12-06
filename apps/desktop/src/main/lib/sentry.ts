@@ -1,8 +1,6 @@
-import { makeMultiplexedTransport } from "@sentry/core-electron";
 import * as Sentry from "@sentry/electron/main";
 import { IPCMode } from "@sentry/electron/main";
 import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
-import { isSazabiEnvelope } from "@superset/shared/sazabi-envelope";
 import { createSentryEventThrottle } from "@superset/shared/sentry-throttle";
 import { session } from "electron";
 import { APP_PARTITION } from "shared/constants";
@@ -18,22 +16,14 @@ const throttleRepeats = createSentryEventThrottle();
 export function initSentry(): void {
 	if (sentryInitialized) return;
 
-	const dsn = env.SENTRY_DSN_DESKTOP;
-	if (!dsn || env.NODE_ENV !== "production") {
+	if (!env.SENTRY_DSN_DESKTOP || env.NODE_ENV !== "production") {
 		return;
 	}
 	if (!isTelemetryEnabled()) return;
 
 	try {
-		const makeTransport = makeMultiplexedTransport(
-			Sentry.makeElectronTransport,
-			({ envelope }) =>
-				isSazabiEnvelope(envelope)
-					? [dsn, env.SAZABI_SENTRY_DSN_DESKTOP]
-					: [dsn],
-		);
 		Sentry.init({
-			dsn,
+			dsn: env.SENTRY_DSN_DESKTOP,
 			environment: env.NODE_ENV,
 			sendDefaultPii: false,
 			// Explicit: from SDK 10.71 logs are on unless this says otherwise.
@@ -44,7 +34,7 @@ export function initSentry(): void {
 				isTelemetryEnabled() ? throttleRepeats(event) : null,
 			transport: telemetryGatedOfflineTransport(
 				Sentry.makeElectronOfflineTransport,
-				makeTransport,
+				Sentry.makeElectronTransport,
 			),
 			ipcMode: IPCMode.Classic,
 			getSessions: () => [

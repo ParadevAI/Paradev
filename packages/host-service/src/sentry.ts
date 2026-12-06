@@ -1,9 +1,7 @@
-import { makeMultiplexedTransport } from "@sentry/core";
 import * as Sentry from "@sentry/node";
 import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
 import type { BuiltinAgentId } from "@superset/shared/agent-catalog";
 import { SANDBOX_TELEMETRY_KEYS } from "@superset/shared/sandbox/contract";
-import { isSazabiEnvelope } from "@superset/shared/sazabi-envelope";
 import { gateSentryTransport } from "@superset/shared/sentry-gate";
 import { createSentryEventThrottle } from "@superset/shared/sentry-throttle";
 import { z } from "zod";
@@ -22,7 +20,6 @@ let sazabiLogs: SazabiLogs | null = null;
 
 const sentryEnvSchema = z.object({
 	HOST_SERVICE_SENTRY_DSN: z.string().min(1),
-	HOST_SERVICE_SAZABI_SENTRY_DSN: z.string().url(),
 	HOST_SERVICE_SAZABI_OTLP_URL: z.string().url(),
 });
 
@@ -70,7 +67,6 @@ function hostTelemetry(
 	};
 	return {
 		dsn: parsed.HOST_SERVICE_SENTRY_DSN,
-		sazabiDsn: parsed.HOST_SERVICE_SAZABI_SENTRY_DSN,
 		otlpUrl: parsed.HOST_SERVICE_SAZABI_OTLP_URL,
 		tags,
 		attributes: { ...tags, "log.source": "host-service" },
@@ -106,7 +102,7 @@ export function hostSentryOptions(
 ): Sentry.NodeOptions | null {
 	const telemetry = hostTelemetry(env, organizationId);
 	if (!telemetry) return null;
-	const { dsn, sazabiDsn, otlpUrl, tags, attributes, boxLogs } = telemetry;
+	const { dsn, otlpUrl, tags, attributes, boxLogs } = telemetry;
 	const otlpHost = new URL(otlpUrl).host;
 	return {
 		dsn,
@@ -120,7 +116,6 @@ export function hostSentryOptions(
 						...Object.values(getManagedEnv()),
 						env.HOST_SERVICE_SECRET ?? "",
 						dsn,
-						sazabiDsn,
 						otlpUrl,
 						otlpHost,
 					],
@@ -144,11 +139,8 @@ export function hostSentryOptions(
 		// The intake host carries the Sazabi write key.
 		beforeBreadcrumb: (breadcrumb) =>
 			String(breadcrumb.data?.url ?? "").includes(otlpHost) ? null : breadcrumb,
-		transport: gateSentryTransport(
-			makeMultiplexedTransport(Sentry.makeNodeTransport, ({ envelope }) =>
-				isSazabiEnvelope(envelope) ? [dsn, sazabiDsn] : [dsn],
-			),
-			() => isTelemetryEnabled({ env }),
+		transport: gateSentryTransport(Sentry.makeNodeTransport, () =>
+			isTelemetryEnabled({ env }),
 		),
 		// safety.ts keeps the process alive through uncaught exceptions; Sentry
 		// must capture them without re-introducing the exit.
