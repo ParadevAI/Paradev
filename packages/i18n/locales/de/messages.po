@@ -3367,9 +3367,6 @@ msgstr "Auf einen Blick"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Mindestens ein Team, das wir benennen können, unseres eingeschlossen, besteht ein ganzes Quartal lang jedes F4-Kriterium und veröffentlicht die Zahlen."
 
-msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
-msgstr "Höchstens {AUTO_TOPUP_MONTHLY_LIMIT} Aufladungen pro Monat, also bis zu {monthlyMax} pro Monat."
-
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Höchstens {MAX_PREVIEW_PORTS} Ports können eine Vorschau haben."
 
