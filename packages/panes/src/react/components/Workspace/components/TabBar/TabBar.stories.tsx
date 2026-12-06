@@ -28,11 +28,7 @@ const longTitleTabs = [
 ];
 
 function addTabButton(canvasElement: HTMLElement): HTMLElement {
-	const button = within(canvasElement)
-		.getAllByRole("button")
-		.find((candidate) => !candidate.hasAttribute("aria-label"));
-	if (!button) throw new Error("The tab bar has no add-tab button");
-	return button;
+	return within(canvasElement).getByRole("button", { name: "New tab" });
 }
 
 const meta = {
@@ -68,6 +64,11 @@ type Story = StoryObj<typeof meta>;
 export const SeveralTabs: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("tablist")).toBeInTheDocument();
+		await expect(canvas.getAllByRole("tab")).toHaveLength(severalTabs.length);
+		await expect(
+			canvas.getByRole("tab", { selected: true }),
+		).toHaveAccessibleName(PANES.store.data.title);
 		await userEvent.click(await canvas.findByText(PANES.tests.data.title));
 		await expect(args.onSelectTab).toHaveBeenCalledWith("tab-tests");
 		await userEvent.click(addTabButton(canvasElement));

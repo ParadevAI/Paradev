@@ -13589,6 +13589,9 @@ msgstr "Tomuto filtru neodpovídají žádné stránky"
 msgid "No pages yet"
 msgstr "Zatím žádné stránky"
 
+msgid "No panes open"
+msgstr "Žádné otevřené panely"
+
 msgid "No payload is stored for this run."
 msgstr "Pro tento běh nejsou uložena žádná data."
 
@@ -13754,6 +13757,9 @@ msgstr "V tomto období žádné hvězdy."
 
 msgid "No Stripe customer found"
 msgstr "Nenalezen žádný zákazník ve Stripe"
+
+msgid "No tabs open"
+msgstr "Žádné otevřené karty"
 
 msgid "no tags"
 msgstr "žádné štítky"
@@ -13940,6 +13946,9 @@ msgstr "V pracovním prostoru teď není vidět"
 
 msgid "Not enough data yet"
 msgstr "Zatím není dostatek dat"
+
+msgid "Not enough history in this range to draw a chart."
+msgstr "V tomto období není dost historie pro vykreslení grafu."
 
 msgid "Not found"
 msgstr "Nenalezeno"
@@ -20528,6 +20537,9 @@ msgstr "Worktree z T3 Code jsou obyčejné Git worktree. {0} je používá tam, 
 
 msgid "Tab"
 msgstr "Karta"
+
+msgid "Tab {number}"
+msgstr "Karta {number}"
 
 msgid "Tab per command"
 msgstr "Karta na příkaz"

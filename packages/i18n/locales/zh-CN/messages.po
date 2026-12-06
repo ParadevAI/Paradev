@@ -13589,6 +13589,9 @@ msgstr "没有页面符合此筛选条件"
 msgid "No pages yet"
 msgstr "还没有页面"
 
+msgid "No panes open"
+msgstr "没有打开的窗格"
+
 msgid "No payload is stored for this run."
 msgstr "此次运行未存储负载。"
 
@@ -13754,6 +13757,9 @@ msgstr "此区间内没有星标。"
 
 msgid "No Stripe customer found"
 msgstr "未找到Stripe客户"
+
+msgid "No tabs open"
+msgstr "没有打开的标签页"
 
 msgid "no tags"
 msgstr "无标签"
@@ -13940,6 +13946,9 @@ msgstr "目前未在工作区中检测到"
 
 msgid "Not enough data yet"
 msgstr "数据尚不足"
+
+msgid "Not enough history in this range to draw a chart."
+msgstr "此区间内的历史数据不足，无法绘制图表。"
 
 msgid "Not found"
 msgstr "未找到"
@@ -20528,6 +20537,9 @@ msgstr "T3 Code 的 worktree 就是普通的 Git worktree。{0} 会在原位置�
 
 msgid "Tab"
 msgstr "标签页"
+
+msgid "Tab {number}"
+msgstr "标签页 {number}"
 
 msgid "Tab per command"
 msgstr "每条命令一个标签页"

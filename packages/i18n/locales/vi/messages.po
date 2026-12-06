@@ -13589,6 +13589,9 @@ msgstr "Không có trang nào khớp với bộ lọc này"
 msgid "No pages yet"
 msgstr "Chưa có trang nào"
 
+msgid "No panes open"
+msgstr "Không có ngăn nào đang mở"
+
 msgid "No payload is stored for this run."
 msgstr "Không có payload nào được lưu cho lần chạy này."
 
@@ -13754,6 +13757,9 @@ msgstr "Không có star nào trong khoảng này."
 
 msgid "No Stripe customer found"
 msgstr "Không tìm thấy khách hàng Stripe"
+
+msgid "No tabs open"
+msgstr "Không có tab nào đang mở"
 
 msgid "no tags"
 msgstr "không có thẻ"
@@ -13940,6 +13946,9 @@ msgstr "Hiện không phát hiện trong workspace"
 
 msgid "Not enough data yet"
 msgstr "Chưa đủ dữ liệu"
+
+msgid "Not enough history in this range to draw a chart."
+msgstr "Khoảng này chưa đủ lịch sử để vẽ biểu đồ."
 
 msgid "Not found"
 msgstr "Không tìm thấy"
@@ -20528,6 +20537,9 @@ msgstr "Worktree của T3 Code chỉ là Git worktree thông thường. {0} dùn
 
 msgid "Tab"
 msgstr "Tab"
+
+msgid "Tab {number}"
+msgstr "Tab {number}"
 
 msgid "Tab per command"
 msgstr "Mỗi lệnh một tab"

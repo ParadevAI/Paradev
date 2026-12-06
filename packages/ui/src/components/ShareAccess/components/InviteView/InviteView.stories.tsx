@@ -49,7 +49,17 @@ const field = (canvasElement: HTMLElement) =>
 /** Nothing typed: everyone is a suggestion, and people who already have access sink and dim. */
 export const Browsing: Story = {};
 
-export const Searching: Story = { args: { initialQuery: "ma" } };
+/** The highlighted result is the combobox's active descendant, so a screen reader reads it. */
+export const Searching: Story = {
+	args: { initialQuery: "ma" },
+	play: async ({ canvasElement }) => {
+		const id = field(canvasElement).getAttribute("aria-activedescendant");
+		await expect(id).toBeTruthy();
+		const option = document.getElementById(id ?? "");
+		await expect(option).toHaveAttribute("role", "option");
+		await expect(option).toHaveClass("bg-accent");
+	},
+};
 
 export const NoMatch: Story = { args: { initialQuery: "quentin" } };
 

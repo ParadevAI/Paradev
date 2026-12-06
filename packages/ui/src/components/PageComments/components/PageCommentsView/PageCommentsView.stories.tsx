@@ -23,6 +23,7 @@ import {
 	PRIYA,
 	pageSrc,
 	SERVED_VERSION,
+	STORY_NOW,
 	withComments,
 } from "../../fixtures";
 import { AllCommentsButton } from "../AllCommentsButton";
@@ -48,6 +49,7 @@ function PageScene({
 				page={PAGE}
 				versions={PAGE_VERSIONS}
 				currentUserId={PRIYA.id}
+				now={new Date(STORY_NOW)}
 				trailing={<CommentModeToggle />}
 				onSetVisibility={resolved}
 				onSetSharedVersion={resolved}

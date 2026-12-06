@@ -7,6 +7,8 @@ export interface PaneActionConfig<TData> {
 	key: string;
 	icon: ReactNode | ((context: RendererContext<TData>) => ReactNode);
 	tooltip?: ReactNode | ((context: RendererContext<TData>) => ReactNode);
+	/** The button's accessible name; a string tooltip is used when unset. */
+	label?: string | ((context: RendererContext<TData>) => string);
 	onClick: (context: RendererContext<TData>) => void;
 }
 

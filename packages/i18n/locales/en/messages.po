@@ -13589,6 +13589,9 @@ msgstr "No pages match this filter"
 msgid "No pages yet"
 msgstr "No pages yet"
 
+msgid "No panes open"
+msgstr "No panes open"
+
 msgid "No payload is stored for this run."
 msgstr "No payload is stored for this run."
 
@@ -13754,6 +13757,9 @@ msgstr "No stars in this range."
 
 msgid "No Stripe customer found"
 msgstr "No Stripe customer found"
+
+msgid "No tabs open"
+msgstr "No tabs open"
 
 msgid "no tags"
 msgstr "no tags"
@@ -13940,6 +13946,9 @@ msgstr "Not detected in the workspace right now"
 
 msgid "Not enough data yet"
 msgstr "Not enough data yet"
+
+msgid "Not enough history in this range to draw a chart."
+msgstr "Not enough history in this range to draw a chart."
 
 msgid "Not found"
 msgstr "Not found"
@@ -20528,6 +20537,9 @@ msgstr "T3 Code worktrees are plain Git worktrees. {0} uses them where they are.
 
 msgid "Tab"
 msgstr "Tab"
+
+msgid "Tab {number}"
+msgstr "Tab {number}"
 
 msgid "Tab per command"
 msgstr "Tab per command"

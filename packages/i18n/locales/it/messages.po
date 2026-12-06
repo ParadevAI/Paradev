@@ -13589,6 +13589,9 @@ msgstr "Nessuna pagina corrisponde a questo filtro"
 msgid "No pages yet"
 msgstr "Ancora nessuna pagina"
 
+msgid "No panes open"
+msgstr "Nessun riquadro aperto"
+
 msgid "No payload is stored for this run."
 msgstr "Nessun payload è memorizzato per questa esecuzione."
 
@@ -13754,6 +13757,9 @@ msgstr "Nessuna star in questo intervallo."
 
 msgid "No Stripe customer found"
 msgstr "Nessun cliente Stripe trovato"
+
+msgid "No tabs open"
+msgstr "Nessuna scheda aperta"
 
 msgid "no tags"
 msgstr "nessun tag"
@@ -13940,6 +13946,9 @@ msgstr "Al momento non rilevata nel workspace"
 
 msgid "Not enough data yet"
 msgstr "Dati ancora insufficienti"
+
+msgid "Not enough history in this range to draw a chart."
+msgstr "Non c'è abbastanza cronologia in questo intervallo per disegnare un grafico."
 
 msgid "Not found"
 msgstr "Non trovato"
@@ -20528,6 +20537,9 @@ msgstr "I worktree di T3 Code sono normali worktree Git. {0} li usa dove si trov
 
 msgid "Tab"
 msgstr "Scheda"
+
+msgid "Tab {number}"
+msgstr "Scheda {number}"
 
 msgid "Tab per command"
 msgstr "Una scheda per comando"

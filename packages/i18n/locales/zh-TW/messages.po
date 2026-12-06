@@ -13589,6 +13589,9 @@ msgstr "沒有頁面符合此篩選條件"
 msgid "No pages yet"
 msgstr "還沒有頁面"
 
+msgid "No panes open"
+msgstr "沒有開啟的窗格"
+
 msgid "No payload is stored for this run."
 msgstr "此次執行未儲存酬載。"
 
@@ -13754,6 +13757,9 @@ msgstr "此區間內沒有星標。"
 
 msgid "No Stripe customer found"
 msgstr "未找到Stripe客戶"
+
+msgid "No tabs open"
+msgstr "沒有開啟的分頁"
 
 msgid "no tags"
 msgstr "無標籤"
@@ -13940,6 +13946,9 @@ msgstr "目前未在工作區中偵測到"
 
 msgid "Not enough data yet"
 msgstr "資料尚不足"
+
+msgid "Not enough history in this range to draw a chart."
+msgstr "此區間內的歷史資料不足，無法繪製圖表。"
 
 msgid "Not found"
 msgstr "未找到"
@@ -20528,6 +20537,9 @@ msgstr "T3 Code 的 worktree 就是普通的 Git worktree。{0} 會在原位置�
 
 msgid "Tab"
 msgstr "分頁"
+
+msgid "Tab {number}"
+msgstr "分頁 {number}"
 
 msgid "Tab per command"
 msgstr "每條命令一個分頁"

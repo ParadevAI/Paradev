@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 import {
 	DropdownMenu,
@@ -87,10 +88,13 @@ function AddTabButton<_TData>({
 	renderAddTabMenu?: (actions: AddTabMenuActions) => ReactNode;
 	onAddTab?: () => void;
 }) {
+	const { t } = useLingui();
 	const pendingActionRef = useRef<(() => void) | null>(null);
 	const isCards = usePaneAppearance() === "cards";
+	const label = t({ message: "New tab" });
 	const button = isCards ? (
 		<button
+			aria-label={label}
 			className={HEADER_ICON_BUTTON_CLASS}
 			type="button"
 			onClick={onAddTab}
@@ -99,6 +103,7 @@ function AddTabButton<_TData>({
 		</button>
 	) : (
 		<Button
+			aria-label={label}
 			className="ml-1.5 size-7 rounded-md border border-border/60 bg-muted/30 px-1 text-muted-foreground shadow-none hover:bg-accent/60 hover:text-foreground"
 			size="icon"
 			type="button"
@@ -359,50 +364,52 @@ export function TabBar<TData>({
 					// that come before the bar.
 					className="relative flex h-full flex-1 items-stretch [-webkit-app-region:initial]"
 				>
-					{tabs.map((tab, i) => (
-						<div
-							className={
-								isCards ? "flex h-full items-center px-0.5" : "h-full pt-1"
-							}
-							data-tab-slot
-							key={tab.id}
-							style={
-								heldTabWidth === null
-									? {
-											flex: `0 1 ${TAB_MAX_WIDTH}px`,
-											minWidth: TAB_MIN_WIDTH,
-											contain: "inline-size",
-										}
-									: {
-											flex: `0 0 ${heldTabWidth}px`,
-											minWidth: 0,
-											contain: "inline-size",
-										}
-							}
-						>
-							<TabItem
-								tab={tab}
-								tabs={tabs}
-								store={store}
-								registry={registry}
-								index={i}
-								isActive={tab.id === activeTabId}
-								onSelect={() => onSelectTab(tab.id)}
-								onClose={() => closeTabHoldingWidths(tab.id)}
-								onCloseOthers={() => onCloseOtherTabs(tab.id)}
-								onCloseAll={onCloseAllTabs}
-								onRename={
-									onRenameTab
-										? (title) => onRenameTab(tab.id, title)
-										: undefined
+					<div role="tablist" className="contents">
+						{tabs.map((tab, i) => (
+							<div
+								className={
+									isCards ? "flex h-full items-center px-0.5" : "h-full pt-1"
 								}
-								onClick={onTabClick ? () => onTabClick(tab) : undefined}
-								isPreview={isPreviewTab?.(tab) ?? false}
-								icon={renderTabIcon?.(tab)}
-								accessory={renderTabAccessory?.(tab)}
-							/>
-						</div>
-					))}
+								data-tab-slot
+								key={tab.id}
+								style={
+									heldTabWidth === null
+										? {
+												flex: `0 1 ${TAB_MAX_WIDTH}px`,
+												minWidth: TAB_MIN_WIDTH,
+												contain: "inline-size",
+											}
+										: {
+												flex: `0 0 ${heldTabWidth}px`,
+												minWidth: 0,
+												contain: "inline-size",
+											}
+								}
+							>
+								<TabItem
+									tab={tab}
+									tabs={tabs}
+									store={store}
+									registry={registry}
+									index={i}
+									isActive={tab.id === activeTabId}
+									onSelect={() => onSelectTab(tab.id)}
+									onClose={() => closeTabHoldingWidths(tab.id)}
+									onCloseOthers={() => onCloseOtherTabs(tab.id)}
+									onCloseAll={onCloseAllTabs}
+									onRename={
+										onRenameTab
+											? (title) => onRenameTab(tab.id, title)
+											: undefined
+									}
+									onClick={onTabClick ? () => onTabClick(tab) : undefined}
+									isPreview={isPreviewTab?.(tab) ?? false}
+									icon={renderTabIcon?.(tab)}
+									accessory={renderTabAccessory?.(tab)}
+								/>
+							</div>
+						))}
+					</div>
 					{insertLineLeft !== null && (
 						<div
 							className="pointer-events-none absolute top-0 z-10 h-full w-0.5 bg-primary opacity-85"

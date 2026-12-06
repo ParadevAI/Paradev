@@ -13589,6 +13589,9 @@ msgstr "Нет страниц, соответствующих этому фил�
 msgid "No pages yet"
 msgstr "Страниц пока нет"
 
+msgid "No panes open"
+msgstr "Нет открытых панелей"
+
 msgid "No payload is stored for this run."
 msgstr "Для этого запуска не сохранена полезная нагрузка."
 
@@ -13754,6 +13757,9 @@ msgstr "Нет звёзд за этот период."
 
 msgid "No Stripe customer found"
 msgstr "Клиент Stripe не найден"
+
+msgid "No tabs open"
+msgstr "Нет открытых вкладок"
 
 msgid "no tags"
 msgstr "нет тегов"
@@ -13940,6 +13946,9 @@ msgstr "Сейчас не обнаружен в рабочем простран�
 
 msgid "Not enough data yet"
 msgstr "Пока недостаточно данных"
+
+msgid "Not enough history in this range to draw a chart."
+msgstr "За этот период недостаточно истории, чтобы построить график."
 
 msgid "Not found"
 msgstr "Не найдено"
@@ -20528,6 +20537,9 @@ msgstr "Worktree из T3 Code — это обычные Git worktree. {0} исп
 
 msgid "Tab"
 msgstr "Вкладка"
+
+msgid "Tab {number}"
+msgstr "Вкладка {number}"
 
 msgid "Tab per command"
 msgstr "Вкладка на команду"

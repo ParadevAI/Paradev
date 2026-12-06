@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { StarHistoryPoint } from "@superset/shared/github-stars";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { StarChart } from "./StarChart";
 
 const DAY_MS = 86_400_000;
 const FIRST_DAY = Date.UTC(2026, 0, 5);
+const NOW = new Date(Date.UTC(2026, 4, 26, 12));
 
 function history(days: number): StarHistoryPoint[] {
 	let stars = 1840;
@@ -21,7 +22,7 @@ function history(days: number): StarHistoryPoint[] {
 const meta = {
 	title: "Star chart",
 	component: StarChart,
-	args: { points: history(140) },
+	args: { points: history(140), now: NOW },
 	decorators: [
 		(Story) => (
 			<div className="mx-auto max-w-4xl bg-background p-8 text-foreground">
@@ -34,7 +35,28 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Weekly: Story = {};
+const xAxisLabels = (chart: Element) =>
+	Array.from(
+		chart.querySelectorAll(
+			".recharts-xAxis .recharts-cartesian-axis-tick-value",
+		),
+		(tick) => tick.textContent,
+	);
+
+const expectDistinctAxisLabels: Story["play"] = async ({ canvasElement }) => {
+	await waitFor(() =>
+		expect(
+			canvasElement.querySelectorAll(".recharts-cartesian-axis-tick-value")
+				.length,
+		).toBeGreaterThan(0),
+	);
+	for (const chart of canvasElement.querySelectorAll(".recharts-wrapper")) {
+		const labels = xAxisLabels(chart);
+		await expect(new Set(labels).size).toBe(labels.length);
+	}
+};
+
+export const Weekly: Story = { play: expectDistinctAxisLabels };
 
 export const Daily: Story = {
 	play: async ({ canvasElement }) => {
@@ -44,11 +66,25 @@ export const Daily: Story = {
 	},
 };
 
-export const ShortHistory: Story = { args: { points: history(21) } };
+/** Three weeks: the axis names days, so no two labels read the same. */
+export const ShortHistory: Story = {
+	args: { points: history(21) },
+	play: expectDistinctAxisLabels,
+};
 
 export const NoStars: Story = { args: { points: [] } };
 
-export const SinglePoint: Story = { args: { points: history(1) } };
+/** One day of data has stars but no line to draw. */
+export const SinglePoint: Story = {
+	args: { points: history(1) },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText(
+				"Not enough history in this range to draw a chart.",
+			),
+		).toBeVisible();
+	},
+};
 
 export const NarrowWidth: Story = {
 	decorators: [

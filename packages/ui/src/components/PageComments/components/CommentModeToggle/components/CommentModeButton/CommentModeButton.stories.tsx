@@ -20,7 +20,16 @@ type Story = StoryObj<typeof meta>;
 
 export const Off: Story = {};
 
-export const On: Story = { args: { enabled: true } };
+export const On: Story = {
+	args: { enabled: true },
+	play: async ({ canvasElement }) => {
+		const button = within(canvasElement).getByRole("button");
+		await expect(button).toHaveAttribute("aria-pressed", "true");
+		await expect(getComputedStyle(button).backgroundColor).not.toBe(
+			"rgba(0, 0, 0, 0)",
+		);
+	},
+};
 
 /** The count is of open threads; resolved ones are not counted. */
 export const OpenThreads: Story = { args: { openCount: 4 } };

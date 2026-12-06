@@ -13589,6 +13589,9 @@ msgstr "Żadne strony nie pasują do tego filtra"
 msgid "No pages yet"
 msgstr "Brak stron"
 
+msgid "No panes open"
+msgstr "Brak otwartych paneli"
+
 msgid "No payload is stored for this run."
 msgstr "Dla tego uruchomienia nie zapisano ładunku."
 
@@ -13754,6 +13757,9 @@ msgstr "Brak gwiazdek w tym zakresie."
 
 msgid "No Stripe customer found"
 msgstr "Nie znaleziono klienta Stripe"
+
+msgid "No tabs open"
+msgstr "Brak otwartych kart"
 
 msgid "no tags"
 msgstr "brak tagów"
@@ -13940,6 +13946,9 @@ msgstr "Obecnie niewykryty w obszarze roboczym"
 
 msgid "Not enough data yet"
 msgstr "Na razie za mało danych"
+
+msgid "Not enough history in this range to draw a chart."
+msgstr "W tym zakresie jest za mało historii, aby narysować wykres."
 
 msgid "Not found"
 msgstr "Nie znaleziono"
@@ -20528,6 +20537,9 @@ msgstr "Worktree z T3 Code to zwykłe worktree Git. {0} korzysta z nich tam, gdz
 
 msgid "Tab"
 msgstr "Karta"
+
+msgid "Tab {number}"
+msgstr "Karta {number}"
 
 msgid "Tab per command"
 msgstr "Karta na polecenie"

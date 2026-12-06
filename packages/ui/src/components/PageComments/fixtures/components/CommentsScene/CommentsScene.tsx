@@ -27,6 +27,8 @@ export interface CommentsScene {
 	store?: Partial<CommentStore>;
 }
 
+const SCENE_NOW = new Date(STORY_NOW);
+
 /** A comment store that keeps its threads in memory, so posting in a story shows the result. */
 function useMemoryStore(scene: CommentsScene): CommentStore {
 	const [threads, setThreads] = useState(scene.threads ?? []);
@@ -141,6 +143,7 @@ function CommentsSceneProvider({
 			pageOwnerId={
 				scene.pageOwnerId === undefined ? PRIYA.id : scene.pageOwnerId
 			}
+			now={SCENE_NOW}
 		>
 			<ScenePreset scene={scene}>{children}</ScenePreset>
 		</CommentProvider>

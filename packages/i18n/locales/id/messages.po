@@ -13589,6 +13589,9 @@ msgstr "Tidak ada halaman yang cocok dengan filter ini"
 msgid "No pages yet"
 msgstr "Belum ada halaman"
 
+msgid "No panes open"
+msgstr "Tidak ada panel yang terbuka"
+
 msgid "No payload is stored for this run."
 msgstr "Tidak ada payload yang tersimpan untuk run ini."
 
@@ -13754,6 +13757,9 @@ msgstr "Tidak ada star di rentang ini."
 
 msgid "No Stripe customer found"
 msgstr "Tidak ada pelanggan Stripe yang ditemukan"
+
+msgid "No tabs open"
+msgstr "Tidak ada tab yang terbuka"
 
 msgid "no tags"
 msgstr "tanpa tag"
@@ -13940,6 +13946,9 @@ msgstr "Saat ini tidak terdeteksi di workspace"
 
 msgid "Not enough data yet"
 msgstr "Data belum cukup"
+
+msgid "Not enough history in this range to draw a chart."
+msgstr "Riwayat di rentang ini belum cukup untuk menggambar grafik."
 
 msgid "Not found"
 msgstr "Tidak ditemukan"
@@ -20528,6 +20537,9 @@ msgstr "Worktree T3 Code adalah Git worktree biasa. {0} menggunakannya di lokasi
 
 msgid "Tab"
 msgstr "Tab"
+
+msgid "Tab {number}"
+msgstr "Tab {number}"
 
 msgid "Tab per command"
 msgstr "Satu tab per perintah"
