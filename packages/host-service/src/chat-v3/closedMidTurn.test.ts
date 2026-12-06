@@ -1,10 +1,20 @@
 import { describe, expect, test } from "bun:test";
-import type {
-	ChatRuntime,
-	LiveSession,
-	ResumeSessionInput,
+import { randomUUID } from "node:crypto";
+import { CONTINUE_PROMPT } from "@superset/chat/core";
+import {
+	type ChatRuntime,
+	FakeHarness,
+	type LiveSession,
+	type ResumeSessionInput,
 } from "@superset/chat-runtime";
+import {
+	createTestRuntime,
+	FAKE_HARNESS,
+	turn,
+	waitFor,
+} from "@superset/chat-runtime/testing";
 import { createClosedMidTurn } from "./closedMidTurn";
+import { closedChatsOf } from "./resumeAfterUpdate";
 
 const CHAT = {
 	sessionId: "chat-1",
@@ -33,6 +43,7 @@ function fakeRuntime(
 		sessions: { get: (id: string) => rows[id] ?? null },
 		live: {
 			supports: () => true,
+			get: () => null,
 			forTerminal: () => options.live ?? null,
 			require: (sessionId: string) => ({
 				promptOnceStarted: (prompts: unknown[]) =>
@@ -200,5 +211,86 @@ describe("chats a quit cut off", () => {
 		expect(chats.list()).toEqual([]);
 		expect(await chats.resume()).toBe(0);
 		expect(resumed).toEqual([]);
+	});
+});
+
+describe("a cut-off chat restarted under its own id", () => {
+	const text = (value: string) => [{ type: "text" as const, text: value }];
+
+	async function restartedChat() {
+		const agents: FakeHarness[] = [];
+		const runtime = createTestRuntime({
+			harnesses: new Map([
+				[
+					FAKE_HARNESS,
+					() => {
+						const agent = new FakeHarness({
+							start: [
+								{
+									kind: "session",
+									session: { status: "idle", harnessSessionId: "agent-1" },
+								},
+							],
+							turns: [[{ kind: "turn", turn: turn(randomUUID()) }]],
+						});
+						agents.push(agent);
+						return agent;
+					},
+				],
+			]),
+		});
+		const { sessionId } = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/work",
+			terminalId: "terminal-1",
+		});
+		await waitFor(() => runtime.live.get(sessionId)?.state.status === "idle");
+		runtime.live.require(sessionId).prompt(text("do the work"), randomUUID());
+		await waitFor(
+			() => runtime.live.get(sessionId)?.turn?.status === "running",
+		);
+		const recorded = closedChatsOf(runtime);
+		await runtime.live.disposeAll();
+
+		const chats = createClosedMidTurn({
+			runtime: () => runtime,
+			resolveCwd: () => "/work",
+		});
+		for (const chat of recorded) chats.add(chat);
+		runtime.commands.continueSession({
+			sessionId,
+			cwd: "/work",
+			harnessSessionId: "agent-1",
+			terminalId: "terminal-2",
+		});
+		await waitFor(() => runtime.live.get(sessionId)?.state.status === "idle");
+		return { runtime, sessionId, chats, agents };
+	}
+
+	test("is not offered once someone prompted it, and Resume leaves it running", async () => {
+		const { runtime, sessionId, chats } = await restartedChat();
+		runtime.live.require(sessionId).prompt(text("new work"), randomUUID());
+		await waitFor(
+			() => runtime.live.get(sessionId)?.turn?.status === "running",
+		);
+
+		expect(chats.list()).toEqual([]);
+		expect(await chats.resume()).toBe(0);
+		expect(runtime.live.get(sessionId)?.turn?.status).toBe("running");
+		expect(runtime.sessions.get(sessionId)?.closedAt).toBeNull();
+		await runtime.dispose();
+	});
+
+	test("Resume continues it in place when nobody prompted it yet", async () => {
+		const { runtime, sessionId, chats, agents } = await restartedChat();
+
+		expect(chats.list().map((chat) => chat.sessionId)).toEqual([sessionId]);
+		expect(await chats.resume()).toBe(1);
+		await waitFor(() => agents[1]?.prompted.length === 1);
+		expect(agents[1]?.prompted).toEqual([text(CONTINUE_PROMPT)]);
+		expect(runtime.sessions.get(sessionId)?.closedAt).toBeNull();
+		await runtime.dispose();
 	});
 });
