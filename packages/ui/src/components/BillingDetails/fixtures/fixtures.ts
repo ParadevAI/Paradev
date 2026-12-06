@@ -22,8 +22,3 @@ export const BILLING_DETAILS_EMPTY: BillingDetailsData = {
 	paymentMethod: null,
 	taxId: null,
 };
-
-export const withCard = (brand: string, last4: string): BillingDetailsData => ({
-	...BILLING_DETAILS,
-	paymentMethod: { type: "card", brand, last4 },
-});

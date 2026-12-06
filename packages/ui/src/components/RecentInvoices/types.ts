@@ -1,4 +1,3 @@
-/** One row of `billing.invoices`, as the API returns it. */
 export interface InvoiceSummary {
 	id: string | undefined;
 	/** Unix seconds. */

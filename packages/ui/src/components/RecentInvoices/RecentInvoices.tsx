@@ -12,7 +12,6 @@ function formatDate(timestamp: number) {
 
 interface RecentInvoicesProps {
 	invoices: InvoiceSummary[] | undefined;
-	/** Opens a Stripe hosted invoice page. */
 	onOpen: (url: string) => void;
 }
 

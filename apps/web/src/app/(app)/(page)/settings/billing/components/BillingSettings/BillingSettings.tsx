@@ -355,11 +355,15 @@ export function BillingSettings({
 					</div>
 				)}
 
-			{isOwner && plan !== "free" && (
-				<BillingDetails onEdit={openPortal} isOpeningPortal={isOpeningPortal} />
+			{plan === "pro" && isOwner && (
+				<>
+					<BillingDetails
+						onEdit={openPortal}
+						isOpeningPortal={isOpeningPortal}
+					/>
+					<RecentInvoices />
+				</>
 			)}
-
-			<RecentInvoices />
 
 			<p className="border-t pt-6 text-sm text-muted-foreground">
 				<Trans>

@@ -1,1 +1,1 @@
-export { BILLING_DETAILS, BILLING_DETAILS_EMPTY, withCard } from "./fixtures";
+export { BILLING_DETAILS, BILLING_DETAILS_EMPTY } from "./fixtures";

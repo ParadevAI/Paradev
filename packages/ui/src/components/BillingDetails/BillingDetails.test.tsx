@@ -21,14 +21,6 @@ const render = (details: BillingDetailsData) =>
 	);
 
 describe("BillingDetails", () => {
-	it("puts the card icon before a card label", () => {
-		const html = render(BILLING_DETAILS);
-		expect(html.indexOf("lucide-credit-card")).toBeGreaterThan(-1);
-		expect(html.indexOf("lucide-credit-card")).toBeLessThan(
-			html.indexOf("Visa ending in 4242"),
-		);
-	});
-
 	it("offers Add tax ID only without one on file", () => {
 		expect(render(BILLING_DETAILS)).not.toContain("Add tax ID");
 		expect(render(BILLING_DETAILS_EMPTY)).toContain("Add tax ID");
@@ -41,6 +33,5 @@ describe("BillingDetails", () => {
 		});
 		expect(html).toContain('src="/stripe-link.png"');
 		expect(html).toContain("Link by Stripe");
-		expect(html).not.toContain("lucide-credit-card");
 	});
 });

@@ -1,4 +1,3 @@
-/** `billing.details`, as the API returns it. */
 export interface BillingDetailsData {
 	name: string | null;
 	email: string | null;

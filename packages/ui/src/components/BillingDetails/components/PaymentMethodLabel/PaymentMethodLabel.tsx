@@ -1,5 +1,4 @@
 import { Trans } from "@lingui/react/macro";
-import { CreditCard } from "lucide-react";
 import type { BillingDetailsData } from "../../types";
 
 function capitalizeFirst(str: string) {
@@ -15,6 +14,7 @@ export function PaymentMethodLabel({
 	paymentMethod,
 	linkIconSrc,
 }: PaymentMethodLabelProps) {
+	"use no memo";
 	if (paymentMethod.type === "link") {
 		return (
 			<span className="inline-flex items-center gap-1.5">
@@ -26,22 +26,15 @@ export function PaymentMethodLabel({
 		);
 	}
 
-	const name = paymentMethod.last4 ? (
-		<Trans>
-			{capitalizeFirst(paymentMethod.brand)} ending in {paymentMethod.last4}
-		</Trans>
-	) : (
-		capitalizeFirst(paymentMethod.brand)
-	);
-
-	if (paymentMethod.type === "card") {
+	if (paymentMethod.last4) {
 		return (
-			<span className="inline-flex items-center gap-1.5">
-				<CreditCard aria-hidden className="h-4 w-4" />
-				<span>{name}</span>
+			<span>
+				<Trans>
+					{capitalizeFirst(paymentMethod.brand)} ending in {paymentMethod.last4}
+				</Trans>
 			</span>
 		);
 	}
 
-	return <span>{name}</span>;
+	return <span>{capitalizeFirst(paymentMethod.brand)}</span>;
 }

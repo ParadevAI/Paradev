@@ -7,10 +7,8 @@ import { formatAddress } from "./utils/formatAddress";
 
 interface BillingDetailsProps {
 	details: BillingDetailsData;
-	/** Opens the Stripe billing portal at this flow. */
 	onEdit: (flowType: BillingPortalFlow) => void;
 	isOpeningPortal: boolean;
-	/** The Stripe Link logo; each app serves its own copy. */
 	linkIconSrc: string;
 }
 

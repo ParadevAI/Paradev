@@ -289,10 +289,13 @@ export const billingRouter = {
 			created: { gte: Math.floor(twelveMonthsAgo.getTime() / 1000) },
 		});
 
+		const isOwner = await isBillingOwner(ctx.session.user.id, activeOrgId);
 		return invoiceList.data
 			.filter(isBillableInvoice)
 			.sort((a, b) => b.created - a.created)
-			.map((invoice) => toInvoiceSummary(invoice));
+			.map((invoice) =>
+				toInvoiceSummary(invoice, { includeHostedUrl: isOwner }),
+			);
 	}),
 
 	/**
