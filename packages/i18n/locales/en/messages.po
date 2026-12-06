@@ -834,6 +834,9 @@ msgstr "{archivableCount, plural, one {Archive # Cloud Workspace} other {Archive
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 
+msgid "{boughtLeft} left"
+msgstr "{boughtLeft} left"
+
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} of {totalBranches}"
 
@@ -5050,6 +5053,9 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Cloud agents get no MCP servers in this environment."
 
+msgid "Cloud allowance used up"
+msgstr "Cloud allowance used up"
+
 msgid "Cloud environment setup"
 msgstr "Cloud environment setup"
 
@@ -5119,6 +5125,24 @@ msgstr "Cloud workspaces are not enabled for {account}. They come with the Team 
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloud workspaces are not included in your plan."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Cloud workspaces can't start until the allowance resets on {date}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Cloud workspaces can't start until you buy credits."
+
+msgid "Cloud workspaces can't start."
+msgstr "Cloud workspaces can't start."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Cloud workspaces can't start. Ask an owner to buy credits."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloud workspaces commit, push and open pull requests as you"
@@ -23791,11 +23815,11 @@ msgstr "When a trigger fires, the Mac you picked opens a new workspace and the a
 msgid "When bought GB-hours fall below"
 msgstr "When bought GB-hours fall below"
 
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Where detected-port badges in the sidebar open when clicked."
@@ -23844,6 +23868,12 @@ msgstr "Which plugins' MCP servers cloud agents can use in this environment."
 
 msgid "Who can open it"
 msgstr "Who can open it"
+
+msgid "Whole balance now: {whole}"
+msgstr "Whole balance now: {whole}"
+
+msgid "Whole balance now: <0>{whole}</0> (in overage)"
+msgstr "Whole balance now: <0>{whole}</0> (in overage)"
 
 msgid "Whole Task"
 msgstr "Whole Task"

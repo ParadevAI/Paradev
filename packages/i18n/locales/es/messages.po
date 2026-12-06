@@ -834,6 +834,9 @@ msgstr "{archivableCount, plural, one {Archivar # espacio de trabajo en la nube}
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {# commit por detrás de main, necesita rebase} other {# commits por detrás de main, necesita rebase}}"
 
+msgid "{boughtLeft} left"
+msgstr "Quedan {boughtLeft}"
+
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} de {totalBranches}"
 
@@ -5050,6 +5053,9 @@ msgstr "Nube · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Los agentes en la nube no tienen servidores MCP en este entorno."
 
+msgid "Cloud allowance used up"
+msgstr "Asignación de la nube agotada"
+
 msgid "Cloud environment setup"
 msgstr "Configuración del entorno en la nube"
 
@@ -5119,6 +5125,24 @@ msgstr "Los espacios de trabajo en la nube no están habilitados para {account}.
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Los espacios de trabajo en la nube no están incluidos en tu plan."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse hasta que la asignación se restablezca el {date} o hasta que compres créditos."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse hasta que la asignación se restablezca el {date}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse hasta que la asignación se restablezca el {date}. Pide a un propietario que compre créditos."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse hasta que compres créditos."
+
+msgid "Cloud workspaces can't start."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse. Pide a un propietario que compre créditos."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Los espacios de trabajo en la nube hacen commit, push y abren pull requests como tú"
@@ -23791,11 +23815,11 @@ msgstr "Cuando salta un desencadenante, el Mac que elegiste abre un espacio de t
 msgid "When bought GB-hours fall below"
 msgstr "Cuando las GB-horas compradas bajen de"
 
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Cuando queden menos de {topupThreshold} GB-horas, añadir {topupPrice} ({topupGbHours} GB-horas)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Si está desactivado, nada más puede acceder a los archivos y herramientas de este dispositivo. Aún puedes conectarte a sandboxes remotos desde aquí. <0>Más información<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Cuando el saldo total (asignación y créditos) baje de {threshold}, se añaden {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Dónde se abren las etiquetas de puertos detectados de la barra lateral al hacer clic."
@@ -23844,6 +23868,12 @@ msgstr "Qué plugins pueden ofrecer servidores MCP a los agentes en la nube en e
 
 msgid "Who can open it"
 msgstr "Quién puede acceder"
+
+msgid "Whole balance now: {whole}"
+msgstr "Saldo total ahora: {whole}"
+
+msgid "Whole balance now: <0>{whole}</0> (in overage)"
+msgstr "Saldo total ahora: <0>{whole}</0> (en excedente)"
 
 msgid "Whole Task"
 msgstr "Tarea completa"

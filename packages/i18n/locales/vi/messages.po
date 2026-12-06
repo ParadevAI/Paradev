@@ -834,6 +834,9 @@ msgstr "{archivableCount, plural, one {Lưu trữ # workspace đám mây} other 
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Chậm hơn main # commit, cần rebase} other {Chậm hơn main # commit, cần rebase}}"
 
+msgid "{boughtLeft} left"
+msgstr "Còn {boughtLeft}"
+
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} trong {totalBranches}"
 
@@ -5050,6 +5053,9 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Agent cloud không có server MCP trong môi trường này."
 
+msgid "Cloud allowance used up"
+msgstr "Đã dùng hết hạn mức đám mây"
+
 msgid "Cloud environment setup"
 msgstr "Thiết lập environment đám mây"
 
@@ -5119,6 +5125,24 @@ msgstr "Không gian làm việc trên đám mây chưa được bật cho {accou
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Gói của bạn không bao gồm không gian làm việc đám mây."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}, hoặc cho đến khi bạn mua tín dụng."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}. Hãy nhờ chủ sở hữu mua tín dụng."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi bạn mua tín dụng."
+
+msgid "Cloud workspaces can't start."
+msgstr "Không gian làm việc đám mây không thể khởi động."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Không gian làm việc đám mây không thể khởi động. Hãy nhờ chủ sở hữu mua tín dụng."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Workspace đám mây commit, push và mở pull request với tư cách là bạn"
@@ -23791,11 +23815,11 @@ msgstr "Khi trigger kích hoạt, chiếc Mac bạn chọn mở một workspace 
 msgid "When bought GB-hours fall below"
 msgstr "Khi số GB-giờ đã mua xuống dưới"
 
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Khi còn ít hơn {topupThreshold} GB-giờ, nạp thêm {topupPrice} ({topupGbHours} GB-giờ)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Khi tắt, không gì khác có thể truy cập tệp và công cụ trên thiết bị này. Bạn vẫn có thể kết nối tới sandbox từ xa từ đây. <0>Tìm hiểu thêm<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Khi tổng số dư (hạn mức và tín dụng) xuống dưới {threshold}, thêm {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Nơi mở khi nhấp vào huy hiệu cổng phát hiện được ở thanh bên."
@@ -23844,6 +23868,12 @@ msgstr "Các plugin có server MCP mà agent cloud được dùng trong environm
 
 msgid "Who can open it"
 msgstr "Ai có thể mở"
+
+msgid "Whole balance now: {whole}"
+msgstr "Tổng số dư hiện tại: {whole}"
+
+msgid "Whole balance now: <0>{whole}</0> (in overage)"
+msgstr "Tổng số dư hiện tại: <0>{whole}</0> (đang dùng thêm)"
 
 msgid "Whole Task"
 msgstr "Trọn tác vụ"

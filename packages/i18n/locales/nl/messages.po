@@ -834,6 +834,9 @@ msgstr "{archivableCount, plural, one {# cloudwerkruimte archiveren} other {# cl
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {# commit achter op main, rebase nodig} other {# commits achter op main, rebase nodig}}"
 
+msgid "{boughtLeft} left"
+msgstr "{boughtLeft} over"
+
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} van {totalBranches}"
 
@@ -5050,6 +5053,9 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Cloudagents krijgen in deze omgeving geen MCP-servers."
 
+msgid "Cloud allowance used up"
+msgstr "Cloudtegoed opgebruikt"
+
 msgid "Cloud environment setup"
 msgstr "Cloudomgeving instellen"
 
@@ -5119,6 +5125,24 @@ msgstr "Cloudwerkruimtes zijn niet ingeschakeld voor {account}. Ze horen bij de 
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloudwerkruimtes zijn niet inbegrepen in je plan."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Cloudwerkruimtes kunnen pas starten wanneer het tegoed op {date} wordt gereset, of wanneer je tegoed koopt."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Cloudwerkruimtes kunnen pas starten wanneer het tegoed op {date} wordt gereset."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Cloudwerkruimtes kunnen pas starten wanneer het tegoed op {date} wordt gereset. Vraag een eigenaar om tegoed te kopen."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Cloudwerkruimtes kunnen pas starten wanneer je tegoed koopt."
+
+msgid "Cloud workspaces can't start."
+msgstr "Cloudwerkruimtes kunnen niet starten."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Cloudwerkruimtes kunnen niet starten. Vraag een eigenaar om tegoed te kopen."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloudwerkruimtes committen, pushen en openen pull requests als jou"
@@ -23791,11 +23815,11 @@ msgstr "Als een trigger afgaat, opent de gekozen Mac een nieuwe werkruimte en be
 msgid "When bought GB-hours fall below"
 msgstr "Wanneer gekochte GB-uren dalen onder"
 
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Wanneer er minder dan {topupThreshold} GB-uren over zijn, {topupPrice} bijkopen ({topupGbHours} GB-uren)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Als dit uitstaat, kan niets anders bij de bestanden en tools op dit apparaat. Je kunt vanaf hier nog steeds verbinden met externe sandboxes. <0>Meer informatie<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Wanneer het totale saldo (inbegrepen gebruik en tegoed) onder {threshold} komt, wordt {amount} toegevoegd."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Waar de badges van gedetecteerde poorten in de zijbalk openen bij een klik."
@@ -23844,6 +23868,12 @@ msgstr "Van welke plugins cloudagents in deze omgeving de MCP-servers mogen gebr
 
 msgid "Who can open it"
 msgstr "Wie het kan openen"
+
+msgid "Whole balance now: {whole}"
+msgstr "Totaal saldo nu: {whole}"
+
+msgid "Whole balance now: <0>{whole}</0> (in overage)"
+msgstr "Totaal saldo nu: <0>{whole}</0> (extra gebruik)"
 
 msgid "Whole Task"
 msgstr "Hele taak"

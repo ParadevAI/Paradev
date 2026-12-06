@@ -834,6 +834,9 @@ msgstr "{archivableCount, plural, one {Архивировать # облачно
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Отстаёт от main на # коммит, нужен rebase} few {Отстаёт от main на # коммита, нужен rebase} many {Отстаёт от main на # коммитов, нужен rebase} other {Отстаёт от main на # коммитов, нужен rebase}}"
 
+msgid "{boughtLeft} left"
+msgstr "Осталось {boughtLeft}"
+
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} из {totalBranches}"
 
@@ -5050,6 +5053,9 @@ msgstr "Облако · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Облачные агенты не получают серверов MCP в этом окружении."
 
+msgid "Cloud allowance used up"
+msgstr "Облачный объём исчерпан"
+
 msgid "Cloud environment setup"
 msgstr "Настройка облачного окружения"
 
@@ -5119,6 +5125,24 @@ msgstr "Облачные рабочие пространства не включ
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Облачные рабочие пространства не входят в ваш тариф."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Облачные рабочие области не могут запуститься, пока объём не обновится {date} или пока вы не купите кредиты."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Облачные рабочие области не могут запуститься, пока объём не обновится {date}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Облачные рабочие области не могут запуститься, пока объём не обновится {date}. Попросите владельца купить кредиты."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Облачные рабочие области не могут запуститься, пока вы не купите кредиты."
+
+msgid "Cloud workspaces can't start."
+msgstr "Облачные рабочие области не могут запуститься."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Облачные рабочие области не могут запуститься. Попросите владельца купить кредиты."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Облачные рабочие области делают коммиты, пуши и открывают pull request от вашего имени"
@@ -23791,11 +23815,11 @@ msgstr "Когда срабатывает триггер, выбранный Mac
 msgid "When bought GB-hours fall below"
 msgstr "Когда купленных ГБ-часов меньше"
 
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Когда остаётся меньше {topupThreshold} ГБ-часов, пополнить на {topupPrice} ({topupGbHours} ГБ-часов)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Если выключено, ничто извне не может получить доступ к файлам и инструментам на этом устройстве. Отсюда по-прежнему можно подключаться к удалённым песочницам. <0>Подробнее<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Когда общий баланс (включённый объём и кредиты) опустится ниже {threshold}, будет добавлено {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Куда ведут значки обнаруженных портов в боковой панели при клике."
@@ -23844,6 +23868,12 @@ msgstr "Плагины, чьи серверы MCP облачные агенты 
 
 msgid "Who can open it"
 msgstr "Кто может открыть"
+
+msgid "Whole balance now: {whole}"
+msgstr "Общий баланс сейчас: {whole}"
+
+msgid "Whole balance now: <0>{whole}</0> (in overage)"
+msgstr "Общий баланс сейчас: <0>{whole}</0> (перерасход)"
 
 msgid "Whole Task"
 msgstr "Задача целиком"

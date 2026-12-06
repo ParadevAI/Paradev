@@ -834,6 +834,9 @@ msgstr "{archivableCount, plural, one {歸檔#個雲端工作區} other {歸檔#
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {落後main #個提交，需要變基} other {落後main #個提交，需要變基}}"
 
+msgid "{boughtLeft} left"
+msgstr "剩餘 {boughtLeft}"
+
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition}/{totalBranches}"
 
@@ -5050,6 +5053,9 @@ msgstr "雲端 · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "在此環境中，雲端代理程式沒有MCP伺服器可用。"
 
+msgid "Cloud allowance used up"
+msgstr "雲端額度已用完"
+
 msgid "Cloud environment setup"
 msgstr "雲端環境設定"
 
@@ -5119,6 +5125,24 @@ msgstr "{account} 尚未啟用雲端工作區。雲端工作區包含在 Team �
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "您的方案不包含雲端工作區。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "在額度於 {date} 重設或你購買額度之前，雲端工作區無法啟動。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "在額度於 {date} 重設之前，雲端工作區無法啟動。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "在額度於 {date} 重設之前，雲端工作區無法啟動。請要求擁有者購買額度。"
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "在你購買額度之前，雲端工作區無法啟動。"
+
+msgid "Cloud workspaces can't start."
+msgstr "雲端工作區無法啟動。"
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "雲端工作區無法啟動。請要求擁有者購買額度。"
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "雲端工作區會以你的身分提交、推送並建立提取要求"
@@ -23791,11 +23815,11 @@ msgstr "觸發器觸發時，你選的 Mac 會開啟一個新工作區，代理�
 msgid "When bought GB-hours fall below"
 msgstr "當購買的 GB 小時低於"
 
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "剩餘不足 {topupThreshold} GB 小時時，加值 {topupPrice}（{topupGbHours} GB 小時）。"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "關閉後，任何其他來源都無法存取此裝置上的檔案和工具。你仍可從這裡連線到遠端沙箱。<0>瞭解更多<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "當總餘額（方案額度和已購額度）低於 {threshold} 時，加值 {amount}。"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "點選側邊欄中檢測到的埠標記時開啟的位置。"
@@ -23844,6 +23868,12 @@ msgstr "此環境中雲端代理程式可使用哪些外掛的MCP伺服器。"
 
 msgid "Who can open it"
 msgstr "誰可以開啟"
+
+msgid "Whole balance now: {whole}"
+msgstr "目前總餘額：{whole}"
+
+msgid "Whole balance now: <0>{whole}</0> (in overage)"
+msgstr "目前總餘額：<0>{whole}</0>（超額中）"
 
 msgid "Whole Task"
 msgstr "整任務"

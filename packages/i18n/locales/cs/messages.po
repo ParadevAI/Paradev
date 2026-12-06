@@ -834,6 +834,9 @@ msgstr "{archivableCount, plural, one {Archivovat # cloudový pracovní prostor}
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Zaostává za main o # commit, je potřeba rebase} few {Zaostává za main o # commity, je potřeba rebase} many {Zaostává za main o # commitu, je potřeba rebase} other {Zaostává za main o # commitů, je potřeba rebase}}"
 
+msgid "{boughtLeft} left"
+msgstr "Zbývá {boughtLeft}"
+
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} z {totalBranches}"
 
@@ -5050,6 +5053,9 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Cloudoví agenti v tomto prostředí nemají žádné MCP servery."
 
+msgid "Cloud allowance used up"
+msgstr "Zahrnuté cloudové využití je vyčerpáno"
+
 msgid "Cloud environment setup"
 msgstr "Nastavení cloudového prostředí"
 
@@ -5119,6 +5125,24 @@ msgstr "Cloudové pracovní prostory nejsou pro {account} zapnuté. Jsou součá
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloudové pracovní prostory nejsou součástí vašeho tarifu."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Cloudové pracovní prostory nelze spustit, dokud se {date} neobnoví zahrnuté využití nebo dokud nekoupíte kredity."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Cloudové pracovní prostory nelze spustit, dokud se {date} neobnoví zahrnuté využití."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Cloudové pracovní prostory nelze spustit, dokud se {date} neobnoví zahrnuté využití. Požádejte vlastníka o nákup kreditů."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Cloudové pracovní prostory nelze spustit, dokud nekoupíte kredity."
+
+msgid "Cloud workspaces can't start."
+msgstr "Cloudové pracovní prostory nelze spustit."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Cloudové pracovní prostory nelze spustit. Požádejte vlastníka o nákup kreditů."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloudové pracovní prostory commitují, pushují a otevírají pull requesty vaším jménem"
@@ -23791,11 +23815,11 @@ msgstr "Když se spouštěč spustí, Mac, který jste vybrali, otevře nový pr
 msgid "When bought GB-hours fall below"
 msgstr "Když koupené GB-hodiny klesnou pod"
 
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Když zbývá méně než {topupThreshold} GB-hodin, dobít {topupPrice} ({topupGbHours} GB-hodin)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Když je vypnuto, nic jiného se nedostane k souborům a nástrojům na tomto zařízení. Odsud se stále můžete připojovat ke vzdáleným sandboxům. <0>Zjistit více<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Když celkový zůstatek (zahrnuté využití a kredity) klesne pod {threshold}, přidá se {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Kam vedou odznaky rozpoznaných portů v postranním panelu po kliknutí."
@@ -23844,6 +23868,12 @@ msgstr "Pluginy, jejichž MCP servery mohou cloudoví agenti v tomto prostředí
 
 msgid "Who can open it"
 msgstr "Kdo to může otevřít"
+
+msgid "Whole balance now: {whole}"
+msgstr "Celkový zůstatek nyní: {whole}"
+
+msgid "Whole balance now: <0>{whole}</0> (in overage)"
+msgstr "Celkový zůstatek nyní: <0>{whole}</0> (v překročení)"
 
 msgid "Whole Task"
 msgstr "Celý úkol"

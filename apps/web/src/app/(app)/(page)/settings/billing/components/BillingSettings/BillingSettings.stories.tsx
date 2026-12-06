@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { webParameters } from "@/lib/storybook/story-context";
 import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
-import { CLOUD_PERIODS } from "../../../fixtures";
+import { CLOUD_PERIODS, USED_UP_CLOUD_PERIODS } from "../../../fixtures";
 import {
 	type ActivePlan,
 	answerAutumn,
@@ -15,6 +15,8 @@ import {
 	ORGANIZATIONS,
 	OWNER_MEMBERS,
 	TEAM_PLAN,
+	TOPPED_UP_CLOUD_USAGE,
+	USED_UP_CLOUD_USAGE,
 } from "../../fixtures";
 import { BillingSettings } from "./BillingSettings";
 
@@ -89,6 +91,54 @@ export const TeamPlanOwner: Story = {
 		await expect(await canvas.findByText("Billing details")).toBeVisible();
 		await expect(
 			await canvas.findByRole("button", { name: "Pay now" }),
+		).toBeVisible();
+	},
+};
+
+/** Bought credits left, and auto top-up paired with the whole balance it watches. */
+export const CreditBalance: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"billing.cloudUsage": TOPPED_UP_CLOUD_USAGE,
+		"cloud.periods.list": CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("$30 left")).toBeVisible();
+		await expect(
+			canvas.getByText(
+				"When the whole balance (allowance and credits) falls below $15, add $60.",
+			),
+		).toBeVisible();
+		await expect(canvas.getByText("Whole balance now: $254.83")).toBeVisible();
+	},
+};
+
+/** Stopped at the overage cap: the banner, and the whole balance below zero on purpose. */
+export const UsedUp: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"billing.cloudUsage": USED_UP_CLOUD_USAGE,
+		"cloud.periods.list": USED_UP_CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText("Cloud allowance used up"),
+		).toBeVisible();
+		await expect(canvas.getByText(/or until you buy credits\.$/)).toBeVisible();
+		await expect(canvas.getByText("-$300")).toBeVisible();
+	},
+};
+
+export const UsedUpMember: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"organization.listMembers": MEMBER_MEMBERS,
+		"billing.cloudUsage": USED_UP_CLOUD_USAGE,
+		"cloud.periods.list": USED_UP_CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText(/Ask an owner to buy credits\.$/),
 		).toBeVisible();
 	},
 };

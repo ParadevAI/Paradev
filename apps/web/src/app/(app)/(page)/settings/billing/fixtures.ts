@@ -248,6 +248,48 @@ export const BILLING_CLOUD_USAGE = {
 	overagePerGbHour: 0.06,
 	boughtPerGbHour: null,
 	pack: { gbMinutes: 6000, price: 6 },
+	remainingGbMinutes: 3747.1 * 60,
+	creditsUsd: {
+		allowanceAndCreditsRemainingUsd: 224.83,
+		purchasePresetsUsd: [30, 60, 150, 300],
+		purchaseMinUsd: 6,
+		purchaseMaxUsd: 1800,
+		autoTopup: null,
+	},
+} as BillingCloudUsage;
+
+/** 500 of 1,000 bought GB-hours left, and auto top-up on at 250 GB-hours. */
+export const TOPPED_UP_CLOUD_USAGE = {
+	...BILLING_CLOUD_USAGE,
+	bought: {
+		grantedGbMinutes: 1000 * 60,
+		remainingGbMinutes: 500 * 60,
+		remainingUsd: 30,
+	},
+	autoTopup: {
+		enabled: true,
+		thresholdGbMinutes: 250 * 60,
+		quantityGbMinutes: 1000 * 60,
+	},
+	remainingGbMinutes: 4247.1 * 60,
+	creditsUsd: {
+		...BILLING_CLOUD_USAGE?.creditsUsd,
+		allowanceAndCreditsRemainingUsd: 254.83,
+		autoTopup: { enabled: true, thresholdUsd: 15, amountUsd: 60 },
+	},
+} as BillingCloudUsage;
+
+/** Stopped at the overage cap: the whole balance is 5,000 GB-hours below zero. */
+export const USED_UP_CLOUD_USAGE = {
+	...BILLING_CLOUD_USAGE,
+	usedGbMinutes: 9800 * 60,
+	overageGbMinutes: 5000 * 60,
+	limitReached: true,
+	remainingGbMinutes: -5000 * 60,
+	creditsUsd: {
+		...BILLING_CLOUD_USAGE?.creditsUsd,
+		allowanceAndCreditsRemainingUsd: -300,
+	},
 } as BillingCloudUsage;
 
 export const BILLING_DETAILS = {

@@ -22,6 +22,8 @@ const meta = {
 		organizationId: "00000000-0000-4000-8000-0000000000a1",
 		pack: { gbMinutes: hours(100), price: 6 },
 		autoTopup: null,
+		boughtRemainingUsd: null,
+		creditsUsd: { allowanceAndCreditsRemainingUsd: 224.83, autoTopup: null },
 		post: fn(async () => ({})),
 		refresh: fn(async () => {}),
 	},
@@ -51,6 +53,36 @@ export const AutoTopupOn: Story = {
 			thresholdGbMinutes: hours(250),
 			quantityGbMinutes: hours(2500),
 		},
+		boughtRemainingUsd: 30,
+		creditsUsd: {
+			allowanceAndCreditsRemainingUsd: 254.83,
+			autoTopup: { thresholdUsd: 15, amountUsd: 150 },
+		},
+	},
+};
+
+/** In overage the whole balance is below zero and shows so. */
+export const InOverage: Story = {
+	args: {
+		...AutoTopupOn.args,
+		creditsUsd: {
+			allowanceAndCreditsRemainingUsd: -6,
+			autoTopup: { thresholdUsd: 15, amountUsd: 150 },
+		},
+	},
+};
+
+/** Turning off sends only `enabled: false`, so a stored setting outside today's range still saves. */
+export const TurnOff: Story = {
+	args: AutoTopupOn.args,
+	play: async ({ args, canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("switch", { name: "Auto top-up" }),
+		);
+		await expect(args.post).toHaveBeenCalledWith("/autumn/setAutoTopup", {
+			organizationId: args.organizationId,
+			enabled: false,
+		});
 	},
 };
 
@@ -125,6 +157,10 @@ export const EditCustomTopup: Story = {
 			enabled: true,
 			thresholdGbMinutes: hours(75),
 			quantityGbMinutes: hours(1500),
+		},
+		creditsUsd: {
+			allowanceAndCreditsRemainingUsd: 224.83,
+			autoTopup: { thresholdUsd: 4.5, amountUsd: 90 },
 		},
 	},
 	play: async ({ canvasElement }) => {

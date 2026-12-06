@@ -834,6 +834,9 @@ msgstr "{archivableCount, plural, one {Archiwizuj # chmurowy obszar roboczy} few
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Za main o # commit, wymaga rebase} few {Za main o # commity, wymaga rebase} many {Za main o # commitów, wymaga rebase} other {Za main o # commita, wymaga rebase}}"
 
+msgid "{boughtLeft} left"
+msgstr "Pozostało {boughtLeft}"
+
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} z {totalBranches}"
 
@@ -5050,6 +5053,9 @@ msgstr "Chmura · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Agenci w chmurze nie mają serwerów MCP w tym środowisku."
 
+msgid "Cloud allowance used up"
+msgstr "Pula chmury wykorzystana"
+
 msgid "Cloud environment setup"
 msgstr "Konfiguracja środowiska w chmurze"
 
@@ -5119,6 +5125,24 @@ msgstr "Chmurowe przestrzenie robocze nie są włączone dla {account}. Są dost
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Obszary robocze w chmurze nie są objęte Twoim planem."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Chmurowe obszary robocze nie mogą się uruchomić, dopóki pula nie zresetuje się {date} lub dopóki nie kupisz kredytów."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Chmurowe obszary robocze nie mogą się uruchomić, dopóki pula nie zresetuje się {date}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Chmurowe obszary robocze nie mogą się uruchomić, dopóki pula nie zresetuje się {date}. Poproś właściciela o zakup kredytów."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Chmurowe obszary robocze nie mogą się uruchomić, dopóki nie kupisz kredytów."
+
+msgid "Cloud workspaces can't start."
+msgstr "Chmurowe obszary robocze nie mogą się uruchomić."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Chmurowe obszary robocze nie mogą się uruchomić. Poproś właściciela o zakup kredytów."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Obszary robocze w chmurze commitują, pushują i otwierają pull requesty w Twoim imieniu"
@@ -23791,11 +23815,11 @@ msgstr "Gdy wyzwalacz zadziała, wybrany Mac otwiera nowy obszar roboczy, a agen
 msgid "When bought GB-hours fall below"
 msgstr "Gdy kupione GB-godziny spadną poniżej"
 
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Gdy zostanie mniej niż {topupThreshold} GB-godzin, doładuj {topupPrice} ({topupGbHours} GB-godzin)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Gdy wyłączone, nic innego nie ma dostępu do plików i narzędzi na tym urządzeniu. Nadal możesz łączyć się stąd ze zdalnymi sandboxami. <0>Dowiedz się więcej<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Gdy całe saldo (pula i kredyty) spadnie poniżej {threshold}, zostanie dodane {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Gdzie otwierają się plakietki wykrytych portów na pasku bocznym po kliknięciu."
@@ -23844,6 +23868,12 @@ msgstr "Wtyczki, których serwerów MCP agenci w chmurze mogą używać w tym ś
 
 msgid "Who can open it"
 msgstr "Kto może otworzyć"
+
+msgid "Whole balance now: {whole}"
+msgstr "Całe saldo teraz: {whole}"
+
+msgid "Whole balance now: <0>{whole}</0> (in overage)"
+msgstr "Całe saldo teraz: <0>{whole}</0> (nadwyżka)"
 
 msgid "Whole Task"
 msgstr "Całe zadanie"

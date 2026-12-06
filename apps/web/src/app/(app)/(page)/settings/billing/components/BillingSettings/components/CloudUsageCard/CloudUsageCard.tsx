@@ -5,6 +5,7 @@ import { authClient } from "@superset/auth/client";
 import {
 	BillingUsageCard,
 	GbHourPurchase,
+	LimitReachedBanner,
 } from "@superset/ui/cloud-usage-page";
 import { PageLink } from "@superset/ui/page-link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -32,6 +33,12 @@ export function CloudUsageCard({
 
 	return (
 		<div className="space-y-3 border-t pt-6">
+			{usage.limitReached && (
+				<LimitReachedBanner
+					resetsAt={usage.resetsAt}
+					buyer={!usage.pack ? null : canBuy ? "viewer" : "owner"}
+				/>
+			)}
 			<BillingUsageCard
 				period={periods?.items[0]}
 				ratePerGbHour={periods?.ratePerGbHour ?? null}
@@ -50,6 +57,8 @@ export function CloudUsageCard({
 					organizationId={organizationId}
 					pack={usage.pack}
 					autoTopup={usage.autoTopup}
+					boughtRemainingUsd={usage.bought?.remainingUsd ?? null}
+					creditsUsd={usage.creditsUsd}
 					post={(path, body) =>
 						authClient.$fetch(path, { method: "POST", body, throw: true })
 					}

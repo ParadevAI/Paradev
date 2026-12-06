@@ -335,6 +335,27 @@ export const CLOUD_PERIODS: CloudPeriods = {
 	unlimited: false,
 };
 
+/** The open period stopped at the overage cap: 4,800 GB-hours included and 5,000 more. */
+export const USED_UP_CLOUD_PERIODS: CloudPeriods = {
+	...CLOUD_PERIODS,
+	items: CLOUD_PERIODS.items.map((period, index) =>
+		index === 0 && period.allowance
+			? {
+					...period,
+					allowance: {
+						...period.allowance,
+						usedGbHours: 9800,
+						usedUsd: usd(9800),
+						overageGbHours: 5000,
+						overageUsd: usd(5000),
+						limitReached: true,
+					},
+					metrics: { ...period.metrics, gbHours: 9800, usageUsd: usd(9800) },
+				}
+			: period,
+	),
+};
+
 /** The open period as a member sees it: no allowance. */
 export const MEMBER_CLOUD_PERIODS: CloudPeriods = {
 	...CLOUD_PERIODS,

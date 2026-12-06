@@ -834,6 +834,9 @@ msgstr "{archivableCount, plural, one {# Cloud-Workspace archivieren} other {# C
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {# Commit hinter main, Rebase nötig} other {# Commits hinter main, Rebase nötig}}"
 
+msgid "{boughtLeft} left"
+msgstr "{boughtLeft} übrig"
+
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} von {totalBranches}"
 
@@ -5050,6 +5053,9 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Cloud-Agenten erhalten in dieser Umgebung keine MCP-Server."
 
+msgid "Cloud allowance used up"
+msgstr "Cloud-Kontingent aufgebraucht"
+
 msgid "Cloud environment setup"
 msgstr "Einrichtung der Cloud-Umgebung"
 
@@ -5119,6 +5125,24 @@ msgstr "Cloud-Workspaces sind für {account} nicht aktiviert. Sie sind in den Pl
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloud-Workspaces sind in Ihrem Tarif nicht enthalten."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird oder Sie Guthaben kaufen."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird. Bitten Sie einen Inhaber, Guthaben zu kaufen."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn Sie Guthaben kaufen."
+
+msgid "Cloud workspaces can't start."
+msgstr "Cloud-Arbeitsbereiche können nicht starten."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Cloud-Arbeitsbereiche können nicht starten. Bitten Sie einen Inhaber, Guthaben zu kaufen."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloud-Arbeitsbereiche committen, pushen und öffnen Pull Requests als du"
@@ -23791,11 +23815,11 @@ msgstr "Wenn ein Auslöser feuert, öffnet der gewählte Mac einen neuen Arbeits
 msgid "When bought GB-hours fall below"
 msgstr "Wenn gekaufte GB-Stunden unter"
 
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Wenn weniger als {topupThreshold} GB-Stunden übrig sind, {topupPrice} aufladen ({topupGbHours} GB-Stunden)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Wenn deaktiviert, kann nichts anderes auf die Dateien und Tools dieses Geräts zugreifen. Du kannst dich von hier aus weiterhin mit Remote-Sandboxes verbinden. <0>Mehr erfahren<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Wenn das gesamte Guthaben (Kontingent und Guthaben) unter {threshold} fällt, werden {amount} hinzugefügt."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Wo Port-Badges in der Seitenleiste beim Klick geöffnet werden."
@@ -23844,6 +23868,12 @@ msgstr "Welche Plugins Cloud-Agenten in dieser Umgebung als MCP-Server nutzen d�
 
 msgid "Who can open it"
 msgstr "Wer es öffnen kann"
+
+msgid "Whole balance now: {whole}"
+msgstr "Gesamtes Guthaben jetzt: {whole}"
+
+msgid "Whole balance now: <0>{whole}</0> (in overage)"
+msgstr "Gesamtes Guthaben jetzt: <0>{whole}</0> (in Mehrnutzung)"
 
 msgid "Whole Task"
 msgstr "Ganze Aufgabe"

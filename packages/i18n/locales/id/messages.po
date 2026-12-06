@@ -834,6 +834,9 @@ msgstr "{archivableCount, plural, one {Arsipkan # Workspace Cloud} other {Arsipk
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Tertinggal # commit dari main, perlu rebase} other {Tertinggal # commit dari main, perlu rebase}}"
 
+msgid "{boughtLeft} left"
+msgstr "Sisa {boughtLeft}"
+
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} dari {totalBranches}"
 
@@ -5050,6 +5053,9 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Agen cloud tidak mendapat server MCP di lingkungan ini."
 
+msgid "Cloud allowance used up"
+msgstr "Jatah cloud habis"
+
 msgid "Cloud environment setup"
 msgstr "Penyiapan environment cloud"
 
@@ -5119,6 +5125,24 @@ msgstr "Workspace cloud tidak diaktifkan untuk {account}. Workspace cloud tersed
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Ruang kerja cloud tidak termasuk dalam paket Anda."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Workspace cloud tidak dapat dimulai sampai jatah direset pada {date}, atau sampai Anda membeli kredit."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Workspace cloud tidak dapat dimulai sampai jatah direset pada {date}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Workspace cloud tidak dapat dimulai sampai jatah direset pada {date}. Minta pemilik untuk membeli kredit."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Workspace cloud tidak dapat dimulai sampai Anda membeli kredit."
+
+msgid "Cloud workspaces can't start."
+msgstr "Workspace cloud tidak dapat dimulai."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Workspace cloud tidak dapat dimulai. Minta pemilik untuk membeli kredit."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Workspace cloud melakukan commit, push, dan membuka pull request atas nama Anda"
@@ -23791,11 +23815,11 @@ msgstr "Saat pemicu aktif, Mac yang Anda pilih membuka workspace baru dan agen m
 msgid "When bought GB-hours fall below"
 msgstr "Saat GB-jam yang dibeli turun di bawah"
 
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Saat sisa GB-jam kurang dari {topupThreshold}, tambah {topupPrice} ({topupGbHours} GB-jam)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Saat nonaktif, tidak ada yang bisa mengakses file dan alat di perangkat ini. Anda tetap bisa terhubung ke sandbox jarak jauh dari sini. <0>Pelajari lebih lanjut<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Saat saldo keseluruhan (jatah dan kredit) turun di bawah {threshold}, tambahkan {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Ke mana badge port yang terdeteksi di sidebar terbuka saat diklik."
@@ -23844,6 +23868,12 @@ msgstr "Plugin yang server MCP-nya bisa dipakai agen cloud di environment ini."
 
 msgid "Who can open it"
 msgstr "Siapa yang bisa membuka"
+
+msgid "Whole balance now: {whole}"
+msgstr "Saldo keseluruhan saat ini: {whole}"
+
+msgid "Whole balance now: <0>{whole}</0> (in overage)"
+msgstr "Saldo keseluruhan saat ini: <0>{whole}</0> (dalam kelebihan)"
 
 msgid "Whole Task"
 msgstr "Tugas utuh"

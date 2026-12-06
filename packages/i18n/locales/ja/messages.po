@@ -834,6 +834,9 @@ msgstr "{archivableCount, plural, one {#件のクラウドワークスペース�
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {mainより#コミット遅れています。リベースが必要です} other {mainより#コミット遅れています。リベースが必要です}}"
 
+msgid "{boughtLeft} left"
+msgstr "残り {boughtLeft}"
+
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{totalBranches}件中{branchPosition}件目"
 
@@ -5050,6 +5053,9 @@ msgstr "クラウド · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "この環境ではクラウドエージェントはMCPサーバーを使えません。"
 
+msgid "Cloud allowance used up"
+msgstr "クラウドの利用枠を使い切りました"
+
 msgid "Cloud environment setup"
 msgstr "クラウド環境のセットアップ"
 
@@ -5119,6 +5125,24 @@ msgstr "{account} ではクラウドワークスペースが有効になって�
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "クラウドワークスペースはご利用のプランに含まれていません。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "利用枠が {date} にリセットされるか、クレジットを購入するまで、クラウドワークスペースを起動できません。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "利用枠が {date} にリセットされるまで、クラウドワークスペースを起動できません。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "利用枠が {date} にリセットされるまで、クラウドワークスペースを起動できません。オーナーにクレジットの購入を依頼してください。"
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "クレジットを購入するまで、クラウドワークスペースを起動できません。"
+
+msgid "Cloud workspaces can't start."
+msgstr "クラウドワークスペースを起動できません。"
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "クラウドワークスペースを起動できません。オーナーにクレジットの購入を依頼してください。"
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "クラウドワークスペースがあなたとしてコミット、プッシュし、プルリクエストを作成します"
@@ -23791,11 +23815,11 @@ msgstr "トリガーが発火すると、選んだMacが新しいワークスペ
 msgid "When bought GB-hours fall below"
 msgstr "購入した GB 時間がこれを下回ったとき"
 
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "残りが {topupThreshold} GB 時間を下回ると、{topupPrice} をチャージします ({topupGbHours} GB 時間)。"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "オフにすると、このデバイスのファイルやツールに外部からアクセスできなくなります。ここからリモートサンドボックスへの接続は引き続き可能です。<0>詳細<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "残高全体（利用枠とクレジット）が {threshold} を下回ると、{amount} を追加します。"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "サイドバーの検出ポートバッジをクリックしたときの開き方。"
@@ -23844,6 +23868,12 @@ msgstr "この環境でクラウドエージェントが使えるプラグイン
 
 msgid "Who can open it"
 msgstr "開ける人"
+
+msgid "Whole balance now: {whole}"
+msgstr "現在の残高全体: {whole}"
+
+msgid "Whole balance now: <0>{whole}</0> (in overage)"
+msgstr "現在の残高全体: <0>{whole}</0>（超過中）"
 
 msgid "Whole Task"
 msgstr "タスク完遂"

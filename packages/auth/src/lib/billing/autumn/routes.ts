@@ -49,6 +49,7 @@ import {
 	checkoutSessionParams,
 	OWNER_EXPAND,
 	ROUTE_ROLES,
+	SET_AUTO_TOPUP_FIELDS,
 	STRIPE_BILLED_ROUTES,
 } from "./routes-policy";
 import {
@@ -402,35 +403,40 @@ export const autumnBillingRoutes = {
 				method: "POST",
 				body: z.object({
 					...organizationBody,
-					enabled: z.boolean(),
-					thresholdGbHours: z.number().int().min(0).max(100_000).optional(),
-					gbHours: z
-						.number()
-						.int()
-						.min(GB_HOUR_PURCHASE.min)
-						.max(GB_HOUR_PURCHASE.max)
-						.optional(),
-					thresholdUsd: z
-						.number()
-						.positive()
-						.optional()
-						.describe(
-							"The threshold in dollars at the pack price, set as whole GB-minutes; instead of `thresholdGbHours`.",
-						),
-					amountUsd: z
-						.number()
-						.positive()
-						.optional()
-						.describe(
-							"Dollars each top-up spends instead of `gbHours`: whole pack units, never more than this.",
-						),
+					...SET_AUTO_TOPUP_FIELDS,
 				}),
 				use: [sessionMiddleware],
 			},
 			async (ctx) => {
 				const caller = await billingCaller(ctx, "setAutoTopup");
-				const { pack } = await currentPack(caller.organizationId);
 				const { body } = ctx;
+				if (!body.enabled) {
+					const customer = await getAutumnCustomer(caller.organizationId);
+					const stored = customer.billingControls?.autoTopups?.find(
+						(item) => item.featureId === BOX_GB_MINUTES_FEATURE_ID,
+					);
+					if (!stored?.enabled) {
+						return ctx.json({
+							autoTopups: customer.billingControls?.autoTopups ?? [],
+						});
+					}
+					const result = await autumnClient.customers.update({
+						customerId: caller.organizationId,
+						billingControls: {
+							autoTopups: [
+								{
+									featureId: BOX_GB_MINUTES_FEATURE_ID,
+									enabled: false,
+									threshold: stored.threshold,
+									quantity: stored.quantity,
+								},
+							],
+						},
+					});
+					await invalidateOrganizationBilling(caller.organizationId);
+					return ctx.json({ autoTopups: result.billingControls.autoTopups });
+				}
+				const { pack } = await currentPack(caller.organizationId);
 				const threshold = oneOf(
 					"thresholdUsd",
 					"thresholdGbHours",
@@ -449,10 +455,7 @@ export const autumnBillingRoutes = {
 								(threshold.usd * pack.gbMinutes) / pack.price + WHOLE_EPSILON,
 							)
 						: threshold.units * 60;
-				if (
-					threshold.usd !== undefined &&
-					(thresholdGbMinutes < 1 || thresholdGbMinutes > 100_000 * 60)
-				) {
+				if (thresholdGbMinutes > 100_000 * 60) {
 					throw new APIError("BAD_REQUEST", {
 						message: "Set a top-up threshold within the allowed range.",
 					});
@@ -468,7 +471,7 @@ export const autumnBillingRoutes = {
 						autoTopups: [
 							{
 								featureId: BOX_GB_MINUTES_FEATURE_ID,
-								enabled: body.enabled,
+								enabled: true,
 								threshold: thresholdGbMinutes,
 								quantity: purchase.gbMinutes,
 							},

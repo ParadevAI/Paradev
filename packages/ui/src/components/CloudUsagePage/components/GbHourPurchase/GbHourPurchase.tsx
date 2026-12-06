@@ -3,11 +3,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { useFormat } from "@superset/i18n/react";
-import {
-	type GbHourPack,
-	gbHourPurchase,
-	PLAN_PRICE_CURRENCY,
-} from "@superset/shared/billing";
+import { type GbHourPack, PLAN_PRICE_CURRENCY } from "@superset/shared/billing";
 import { useState } from "react";
 import { Button } from "../../../ui/button";
 import {
@@ -32,6 +28,13 @@ interface GbHourPurchaseProps {
 		thresholdGbMinutes: number;
 		quantityGbMinutes: number;
 	} | null;
+	/** `billing.cloudUsage`'s `bought.remainingUsd`. */
+	boughtRemainingUsd: number | null;
+	/** `billing.cloudUsage`'s `creditsUsd`, priced on the server. */
+	creditsUsd: {
+		allowanceAndCreditsRemainingUsd: number | null;
+		autoTopup: { thresholdUsd: number; amountUsd: number } | null;
+	} | null;
 	/** The app's auth client call to a billing endpoint. */
 	post: (path: string, body: Record<string, unknown>) => Promise<unknown>;
 	/** Refetches the app's billing queries after a change. */
@@ -48,6 +51,8 @@ export function GbHourPurchase({
 	organizationId,
 	pack,
 	autoTopup,
+	boughtRemainingUsd,
+	creditsUsd,
 	post,
 	refresh,
 }: GbHourPurchaseProps) {
@@ -67,9 +72,13 @@ export function GbHourPurchase({
 
 	const price = (value: number) =>
 		formatCurrency(value, PLAN_PRICE_CURRENCY, PRICE_FORMAT);
-	const topupThreshold = formatNumber(topup.thresholdGbHours);
-	const topupGbHours = formatNumber(topup.gbHours);
-	const topupPrice = price(gbHourPurchase(pack, topup.gbHours).price);
+	const boughtLeft =
+		boughtRemainingUsd === null ? null : price(boughtRemainingUsd);
+	const savedTopup = creditsUsd?.autoTopup;
+	const threshold = savedTopup && price(savedTopup.thresholdUsd);
+	const amount = savedTopup && price(savedTopup.amountUsd);
+	const wholeUsd = creditsUsd?.allowanceAndCreditsRemainingUsd ?? null;
+	const whole = wholeUsd === null ? null : price(wholeUsd);
 
 	const buy = async (gbHours: number) => {
 		const bought = formatNumber(gbHours);
@@ -82,12 +91,17 @@ export function GbHourPurchase({
 		const previous = topup;
 		setTopup(next);
 		try {
-			await post("/autumn/setAutoTopup", {
-				organizationId,
-				enabled: next.enabled,
-				thresholdGbHours: next.thresholdGbHours,
-				gbHours: next.gbHours,
-			});
+			await post(
+				"/autumn/setAutoTopup",
+				next.enabled
+					? {
+							organizationId,
+							enabled: true,
+							thresholdGbHours: next.thresholdGbHours,
+							gbHours: next.gbHours,
+						}
+					: { organizationId, enabled: false },
+			);
 			await refresh();
 		} catch (error) {
 			setTopup(previous);
@@ -103,6 +117,11 @@ export function GbHourPurchase({
 					<ItemTitle className="font-normal">
 						<Trans>Bought credits</Trans>
 					</ItemTitle>
+					{boughtLeft && (
+						<ItemDescription className="tabular-nums">
+							<Trans>{boughtLeft} left</Trans>
+						</ItemDescription>
+					)}
 				</ItemContent>
 				<ItemActions>
 					<Button size="sm" onClick={() => setIsBuyOpen(true)}>
@@ -116,15 +135,27 @@ export function GbHourPurchase({
 						<Trans>Auto top-up</Trans>
 					</ItemTitle>
 					<ItemDescription className="line-clamp-none">
-						{topup.enabled ? (
+						{topup.enabled && threshold ? (
 							<Trans>
-								When fewer than {topupThreshold} GB-hours remain, add{" "}
-								{topupPrice} ({topupGbHours} GB-hours).
+								When the whole balance (allowance and credits) falls below{" "}
+								{threshold}, add {amount}.
 							</Trans>
 						) : (
 							<Trans context="auto top-up">Off</Trans>
 						)}
 					</ItemDescription>
+					{whole && (
+						<ItemDescription className="tabular-nums">
+							{wholeUsd !== null && wholeUsd < 0 ? (
+								<Trans>
+									Whole balance now:{" "}
+									<span className="text-warning">{whole}</span> (in overage)
+								</Trans>
+							) : (
+								<Trans>Whole balance now: {whole}</Trans>
+							)}
+						</ItemDescription>
+					)}
 				</ItemContent>
 				<ItemActions>
 					{topup.enabled && (

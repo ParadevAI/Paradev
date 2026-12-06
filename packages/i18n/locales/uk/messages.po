@@ -828,6 +828,9 @@ msgstr "{archivableCount, plural, one {Архівувати # хмарний р�
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Відстає від main на # коміт, потрібен ребейз} few {Відстає від main на # коміти, потрібен ребейз} many {Відстає від main на # комітів, потрібен ребейз} other {Відстає від main на # коміту, потрібен ребейз}}"
 
+msgid "{boughtLeft} left"
+msgstr "Залишилося {boughtLeft}"
+
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} з {totalBranches}"
 
@@ -5044,6 +5047,9 @@ msgstr "Хмара · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Хмарні агенти не отримують MCP-серверів у цьому середовищі."
 
+msgid "Cloud allowance used up"
+msgstr "Хмарний обсяг вичерпано"
+
 msgid "Cloud environment setup"
 msgstr "Налаштування хмарного середовища"
 
@@ -5113,6 +5119,24 @@ msgstr "Хмарні робочі простори не ввімкнено дл�
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Хмарні робочі простори не входять у ваш тариф."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Хмарні робочі простори не можуть запуститися, доки обсяг не оновиться {date} або доки ви не купите кредити."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Хмарні робочі простори не можуть запуститися, доки обсяг не оновиться {date}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Хмарні робочі простори не можуть запуститися, доки обсяг не оновиться {date}. Попросіть власника купити кредити."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Хмарні робочі простори не можуть запуститися, доки ви не купите кредити."
+
+msgid "Cloud workspaces can't start."
+msgstr "Хмарні робочі простори не можуть запуститися."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Хмарні робочі простори не можуть запуститися. Попросіть власника купити кредити."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Хмарні робочі простори комітять, пушать і відкривають пул-реквести від вашого імені"
@@ -23785,11 +23809,11 @@ msgstr "Коли спрацьовує тригер, вибраний вами Ma
 msgid "When bought GB-hours fall below"
 msgstr "Коли куплених ГБ-годин залишається менше ніж"
 
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Коли залишається менше ніж {topupThreshold} ГБ-годин, додавати {topupPrice} ({topupGbHours} ГБ-годин)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Якщо вимкнено, ніщо інше не матиме доступу до файлів та інструментів на цьому пристрої. Звідси ви все одно можете під'єднуватися до віддалених пісочниць. <0>Докладніше<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Коли загальний баланс (включений обсяг і кредити) опуститься нижче {threshold}, буде додано {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Де відкриваються бейджі виявлених портів на бічній панелі, коли їх натиснути."
@@ -23838,6 +23862,12 @@ msgstr "Плагіни, MCP-сервери яких хмарні агенти м
 
 msgid "Who can open it"
 msgstr "Хто може відкрити"
+
+msgid "Whole balance now: {whole}"
+msgstr "Загальний баланс зараз: {whole}"
+
+msgid "Whole balance now: <0>{whole}</0> (in overage)"
+msgstr "Загальний баланс зараз: <0>{whole}</0> (перевитрата)"
 
 msgid "Whole Task"
 msgstr "Завдання повністю"

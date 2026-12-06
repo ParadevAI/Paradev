@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
+import { z } from "zod";
 import {
 	ADMIN_EXPAND,
 	checkoutSessionParams,
 	OWNER_EXPAND,
 	ROUTE_ROLES,
+	SET_AUTO_TOPUP_FIELDS,
 } from "./routes-policy";
 
 describe("billing routes keep today's owner and admin rules", () => {
@@ -50,5 +52,20 @@ describe("billing routes keep today's owner and admin rules", () => {
 				userId: "user_1",
 			}).allow_promotion_codes,
 		).toBe(false);
+	});
+});
+
+describe("setAutoTopup", () => {
+	const body = z.object(SET_AUTO_TOPUP_FIELDS);
+
+	test("turning off saves with a zero threshold or a stored amount outside today's range", () => {
+		expect(
+			body.safeParse({ enabled: false, thresholdUsd: 0, amountUsd: 5 }).success,
+		).toBe(true);
+		expect(
+			body.safeParse({ enabled: false, thresholdGbHours: 0, gbHours: 1 })
+				.success,
+		).toBe(true);
+		expect(body.safeParse({ enabled: false }).success).toBe(true);
 	});
 });

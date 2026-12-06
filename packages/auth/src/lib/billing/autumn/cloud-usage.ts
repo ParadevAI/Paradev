@@ -45,7 +45,7 @@ export interface CloudUsage extends GbHourRates {
 	usedGbMinutes: number;
 	overageGbMinutes: number;
 	prepaidGbMinutes: number;
-	/** Autumn's whole remaining balance of the feature: plan allowance, free credits and bought credits. Null when unlimited; missing on a value cached before it. */
+	/** Autumn's whole remaining balance of the feature: plan allowance, free credits and bought credits. Negative in overage. Null when unlimited; missing on a value cached before it. */
 	remainingGbMinutes?: number | null;
 	/** One-off rows sold at a prepaid price, with credit carried from an earlier pack. */
 	bought: CloudBoughtCredit | null;
@@ -227,7 +227,7 @@ export function allowanceOf(
 
 /** `billing.cloudUsage`'s `creditsUsd`: the purchase options and auto top-up in dollars, at the plan's pack price. Null when the plan sells no credits. */
 export type CreditsUsd = {
-	/** The whole remaining balance (plan allowance, free credits and bought credits) at the pack price. Auto top-up fires when this falls below `autoTopup.thresholdUsd`. Null when unlimited or not read. */
+	/** The whole remaining balance (plan allowance, free credits and bought credits) at the pack price. Negative in overage: usage past the balance, owed on the next invoice. Auto top-up fires when this falls below `autoTopup.thresholdUsd`. Null when unlimited or not read. */
 	allowanceAndCreditsRemainingUsd: number | null;
 	/** What each preset amount in the Buy credits dialog charges. */
 	purchasePresetsUsd: number[];

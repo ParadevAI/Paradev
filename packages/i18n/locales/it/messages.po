@@ -834,6 +834,9 @@ msgstr "{archivableCount, plural, one {Archivia # workspace cloud} other {Archiv
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Indietro di # commit rispetto a main, serve un rebase} other {Indietro di # commit rispetto a main, serve un rebase}}"
 
+msgid "{boughtLeft} left"
+msgstr "{boughtLeft} rimanenti"
+
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} di {totalBranches}"
 
@@ -5050,6 +5053,9 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Gli agenti cloud non hanno server MCP in questo ambiente."
 
+msgid "Cloud allowance used up"
+msgstr "Quota cloud esaurita"
+
 msgid "Cloud environment setup"
 msgstr "Configurazione dell'ambiente cloud"
 
@@ -5119,6 +5125,24 @@ msgstr "I workspace cloud non sono attivi per {account}. Sono inclusi nei piani 
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Gli spazi di lavoro cloud non sono inclusi nel tuo piano."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Gli spazi di lavoro cloud non possono avviarsi finché la quota non si azzera il {date} o finché non acquisti crediti."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Gli spazi di lavoro cloud non possono avviarsi finché la quota non si azzera il {date}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Gli spazi di lavoro cloud non possono avviarsi finché la quota non si azzera il {date}. Chiedi a un proprietario di acquistare crediti."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Gli spazi di lavoro cloud non possono avviarsi finché non acquisti crediti."
+
+msgid "Cloud workspaces can't start."
+msgstr "Gli spazi di lavoro cloud non possono avviarsi."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Gli spazi di lavoro cloud non possono avviarsi. Chiedi a un proprietario di acquistare crediti."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "I workspace cloud fanno commit, push e aprono pull request a tuo nome"
@@ -23791,11 +23815,11 @@ msgstr "Quando scatta un trigger, il Mac scelto apre un nuovo workspace e l'agen
 msgid "When bought GB-hours fall below"
 msgstr "Quando le GB-ore acquistate scendono sotto"
 
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Quando restano meno di {topupThreshold} GB-ore, aggiungi {topupPrice} ({topupGbHours} GB-ore)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Se disattivato, nient'altro può accedere ai file e agli strumenti di questo dispositivo. Puoi comunque connetterti a sandbox remote da qui. <0>Scopri di più<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Quando il saldo totale (quota e crediti) scende sotto {threshold}, vengono aggiunti {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Dove si aprono i badge delle porte rilevate nella barra laterale quando li clicchi."
@@ -23844,6 +23868,12 @@ msgstr "Quali plugin possono fornire server MCP agli agenti cloud in questo ambi
 
 msgid "Who can open it"
 msgstr "Chi può aprire"
+
+msgid "Whole balance now: {whole}"
+msgstr "Saldo totale ora: {whole}"
+
+msgid "Whole balance now: <0>{whole}</0> (in overage)"
+msgstr "Saldo totale ora: <0>{whole}</0> (in eccedenza)"
 
 msgid "Whole Task"
 msgstr "Task intero"
