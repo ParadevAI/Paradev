@@ -48,6 +48,8 @@ export interface TerminalSubagent {
 	endedAt?: number;
 	/** Set while the child is blocked on a permission prompt. */
 	awaitingPermissionSince?: number;
+	/** The child's first event after its latest permission prompt. */
+	permissionAnsweredAt?: number;
 }
 
 export interface TerminalAgentBinding {

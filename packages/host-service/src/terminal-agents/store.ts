@@ -345,6 +345,9 @@ export class TerminalAgentStore extends EventEmitter {
 			roster?.set(subagentId, {
 				...existing,
 				...(transcriptPath ? { transcriptPath } : {}),
+				...(existing.awaitingPermissionSince !== undefined
+					? { permissionAnsweredAt: occurredAt }
+					: {}),
 				lastEventAt: occurredAt,
 				endedAt: occurredAt,
 			});
@@ -358,6 +361,11 @@ export class TerminalAgentStore extends EventEmitter {
 
 		const nextType = agentType ?? existing?.agentType;
 		const nextPath = transcriptPath ?? existing?.transcriptPath;
+		const asksPermission = mapEventType(eventType) === "PermissionRequest";
+		const answeredAt =
+			existing?.awaitingPermissionSince !== undefined && !asksPermission
+				? occurredAt
+				: existing?.permissionAnsweredAt;
 		const next: TerminalSubagent = {
 			id: subagentId,
 			...(nextType ? { agentType: nextType } : {}),
@@ -368,9 +376,8 @@ export class TerminalAgentStore extends EventEmitter {
 					? existing.startedAt
 					: occurredAt,
 			lastEventAt: occurredAt,
-			...(mapEventType(eventType) === "PermissionRequest"
-				? { awaitingPermissionSince: occurredAt }
-				: {}),
+			...(asksPermission ? { awaitingPermissionSince: occurredAt } : {}),
+			...(answeredAt !== undefined ? { permissionAnsweredAt: answeredAt } : {}),
 		};
 		if (roster) {
 			roster.set(subagentId, next);
@@ -590,7 +597,8 @@ export class TerminalAgentStore extends EventEmitter {
 	 * Attach the terminal's live subagents to a binding read. Stale entries
 	 * are dropped here rather than on a timer so the store stays passive.
 	 * A child's permission prompt blocks the terminal on the user, so the
-	 * read reports it over whatever the parent last did.
+	 * read reports it over whatever the parent last did, and the answer to it
+	 * counts as the terminal's latest event.
 	 */
 	private withRuntimeState(
 		binding: TerminalAgentBinding,
@@ -608,10 +616,14 @@ export class TerminalAgentStore extends EventEmitter {
 		}
 		const roster = this.pruneSubagents(binding.terminalId);
 		if (!roster) return binding;
+		const answeredAt = [...roster.values()].reduce(
+			(latest, subagent) =>
+				Math.max(latest, subagent.permissionAnsweredAt ?? 0),
+			0,
+		);
 		const live = [...roster.values()]
 			.filter((subagent) => subagent.endedAt === undefined)
 			.sort((a, b) => a.startedAt - b.startedAt);
-		if (live.length === 0) return binding;
 		const blockedSince = live.reduce(
 			(latest, subagent) =>
 				Math.max(latest, subagent.awaitingPermissionSince ?? 0),
@@ -619,13 +631,9 @@ export class TerminalAgentStore extends EventEmitter {
 		);
 		return {
 			...binding,
-			subagents: live,
-			...(blockedSince > 0
-				? {
-						lastEventType: "PermissionRequest",
-						lastEventAt: Math.max(binding.lastEventAt, blockedSince),
-					}
-				: {}),
+			...(live.length > 0 ? { subagents: live } : {}),
+			...(blockedSince > 0 ? { lastEventType: "PermissionRequest" } : {}),
+			lastEventAt: Math.max(binding.lastEventAt, blockedSince, answeredAt),
 		};
 	}
 
