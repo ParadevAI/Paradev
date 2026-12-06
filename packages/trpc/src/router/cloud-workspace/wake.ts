@@ -44,7 +44,6 @@ import {
 	recordSandboxAsleep,
 } from "./sandbox-sleep";
 import { failCloudWorkspace } from "./transition";
-import { oneWakeAtATime } from "./wake-lock";
 
 type CloudWorkspaceRow = typeof cloudWorkspaces.$inferSelect;
 
@@ -70,31 +69,24 @@ export async function wakeCloudWorkspace(
 	options: { adoptSignIns?: boolean } = {},
 ): Promise<WokenCloudWorkspace | null> {
 	try {
-		return await oneWakeAtATime(row.id, async () => {
-			// A wake that waited must see the box name and address the first one wrote.
-			const current =
-				(await db.query.cloudWorkspaces.findFirst({
-					where: eq(cloudWorkspaces.id, row.id),
-				})) ?? row;
-			return Sentry.startSpan(
-				{
-					name: CLOUD_WORKSPACE_WAKE_TRANSACTION,
-					op: "function",
-					forceTransaction: true,
-					attributes: { "cloud_workspace.id": row.id },
-				},
-				async (span) => {
-					const result = await wake(current, options, span);
-					if (!result) return null;
-					const { booted, rebooted, ...woken } = result;
-					span.setAttributes({
-						"cloud_workspace.resumed": booted,
-						[CLOUD_WORKSPACE_BOOTED_ATTRIBUTE]: rebooted,
-					});
-					return woken;
-				},
-			);
-		});
+		return await Sentry.startSpan(
+			{
+				name: CLOUD_WORKSPACE_WAKE_TRANSACTION,
+				op: "function",
+				forceTransaction: true,
+				attributes: { "cloud_workspace.id": row.id },
+			},
+			async (span) => {
+				const result = await wake(row, options, span);
+				if (!result) return null;
+				const { booted, rebooted, ...woken } = result;
+				span.setAttributes({
+					"cloud_workspace.resumed": booted,
+					[CLOUD_WORKSPACE_BOOTED_ATTRIBUTE]: rebooted,
+				});
+				return woken;
+			},
+		);
 	} finally {
 		waitUntil(Sentry.flush(2_000).catch(() => false));
 	}

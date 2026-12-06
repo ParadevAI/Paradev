@@ -76,10 +76,8 @@ configs, and set the sync commit to the commit that holds the change.
   resumes, `wake.ts` stops a crashed box before the move, and no other code attaches the drive.
   The model does not check this. A box that breaks it keeps the drive, and every wake fails with
   "still attached to <box> (<status>)". It writes no status.
-- A second wake in flight. The model has one wake flag and one box. `oneWakeAtATime` in
-  `wake-lock.ts` holds a per-workspace advisory lock around every wake, and a wake that waited
-  reads the row again, so the code matches that flag. A wake that read the row before another
-  wake moved it, or a wake inside another's create, is still not modelled. Those are covered
+- A second wake in flight. The model has one wake flag and one box, so it cannot hold a wake that
+  read the row before another wake moved it, or a wake inside another's create. Those are covered
   by tests only (the conditional writes of `nameBox` and of the `sandboxUrl` write, in
   `wake.test.ts` and `vercel.test.ts`) and by runs on real boxes: two wakes 0, 0.5 and 2.5 s
   apart, and a wake beside a restart.

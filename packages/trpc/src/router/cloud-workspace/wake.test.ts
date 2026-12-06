@@ -17,20 +17,8 @@ import {
 	wakeAfterStop,
 	wakeCloudWorkspace,
 } from "./wake";
-import * as wakeLock from "./wake-lock";
 
 type Row = Parameters<typeof wakeCloudWorkspace>[0];
-
-let held: Promise<unknown> = Promise.resolve();
-let stored: Row | undefined;
-stub(wakeLock, {
-	oneWakeAtATime: (_id: string, run: () => Promise<unknown>) => {
-		const turn = held.then(run);
-		held = turn.catch(() => {});
-		return turn;
-	},
-});
-stub(db.query.cloudWorkspaces, { findFirst: async () => stored });
 const ROW = {
 	id: "ws_1",
 	organizationId: "org_1",
@@ -637,70 +625,5 @@ describe("a drive-layout wake", () => {
 		box = "crashed";
 		expect(await wakeCloudWorkspace(ROW, { adoptSignIns: true })).toBeNull();
 		expect(calls).toEqual([]);
-	});
-});
-
-describe("two wakes of one workspace", () => {
-	const provisioned: string[] = [];
-	stub(sandbox, {
-		buildSandboxClaim: async () => ({
-			claim: { vcpus: 4, workspaceDrive: "drive-ws" },
-			environment: { sourceKind: "image", sourceRef: "img", region: "sfo1" },
-			agentCredentialDigest: "digest",
-		}),
-		wakeSandbox: async (args: { providerSandboxId: string }) =>
-			args.providerSandboxId === "ws-box"
-				? null
-				: {
-						hostTarget: "https://new.test",
-						booted: false,
-						rebooted: false,
-						answer: { stamps: [] },
-						expiresAt: null,
-						sessionId: "sess_2",
-					},
-		provisionOnDrive: async ({ name }: { name: string }) => {
-			provisioned.push(name);
-			stored = {
-				...ROW,
-				providerSandboxId: name,
-				sandboxUrl: "https://new.test",
-			};
-			return {
-				hostTarget: "https://new.test",
-				answer: { stamps: [] },
-				expiresAt: null,
-				sessionId: "sess_2",
-			};
-		},
-		deleteSandbox: async () => true,
-	});
-	stub(meter, {
-		settleWorkspaceNow: async () => {},
-		authorizeBoot: async () => ({ bootId: null }),
-	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => {} });
-	stub(db, {
-		update: () => ({
-			set: () => ({
-				where: () => ({
-					returning: async () => [{ id: ROW.id }],
-					// biome-ignore lint/suspicious/noThenProperty: the builder is awaited directly too
-					then: (resolve: (rows: unknown[]) => void) => resolve([]),
-				}),
-			}),
-		}),
-	});
-
-	test("make one box, and the second gets its address instead of a not-started error", async () => {
-		stored = undefined;
-		const [first, second] = await Promise.all([
-			wakeCloudWorkspace(ROW),
-			wakeCloudWorkspace(ROW),
-		]);
-		stored = undefined;
-		expect(provisioned).toHaveLength(1);
-		expect(first.hostTarget).toBe("https://new.test");
-		expect(second.hostTarget).toBe("https://new.test");
 	});
 });

@@ -2,6 +2,10 @@ import {
 	gateAddress,
 	isGateKey,
 } from "@superset/trpc/cloud-workspace-gate-address";
+import {
+	SANDBOX_PROVISIONING_STATUS,
+	SANDBOX_STOPPED_STATUS,
+} from "@superset/shared/sandbox/reach";
 import { z } from "zod";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +20,12 @@ export async function POST(request: Request): Promise<Response> {
 	const body = bodySchema.safeParse(await request.json().catch(() => null));
 	if (!body.success) return new Response(null, { status: 400 });
 	const address = await gateAddress(body.data.ticket);
-	if (address === "refused") return new Response(null, { status: 403 });
-	if (address === "asleep") return new Response(null, { status: 410 });
-	return Response.json(address);
+	if (typeof address === "object") return Response.json(address);
+	const status = {
+		refused: 403,
+		unknown: 404,
+		asleep: SANDBOX_STOPPED_STATUS,
+		provisioning: SANDBOX_PROVISIONING_STATUS,
+	}[address];
+	return new Response(null, { status });
 }

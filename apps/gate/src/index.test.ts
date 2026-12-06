@@ -46,24 +46,33 @@ afterEach(() => {
 });
 
 describe("gate", () => {
-	test("a ticket without a target is forwarded to the address the API gives", async () => {
+	test("a ticket without a target is forwarded to the address the API gives, and a box still being made answers 425", async () => {
 		const asked = serve({
 			[API]: { target: "https://new.test" },
 			"https://new.test": 200,
 		});
 		expect((await call("GET")).status).toBe(200);
 		expect(asked).toEqual([API, "https://new.test"]);
+		serve({ [API]: 425 });
+		expect((await call("GET")).status).toBe(425);
 	});
 
-	test("a GET the old address answers 410 is replayed at the new one, and asleep stays 410", async () => {
-		let asked = serve({
+	test("a GET the old address answers 410 is replayed at the new one, and a 502 from an asleep box becomes 410", async () => {
+		const asked = serve({
 			"https://old.test": 410,
 			[API]: { target: "https://new.test" },
 			"https://new.test": 200,
 		});
 		expect((await call("GET", "https://old.test")).status).toBe(200);
 		expect(asked).toEqual(["https://old.test", API, "https://new.test"]);
-		asked = serve({ "https://old.test": 502, [API]: 410 });
+		serve({ "https://old.test": 502, [API]: 410 });
+		expect((await call("GET", "https://old.test")).status).toBe(410);
+	});
+
+	test("the upstream answer stands when the API does not know the workspace or refuses", async () => {
+		serve({ "https://old.test": 410, [API]: 404 });
+		expect((await call("GET", "https://old.test")).status).toBe(410);
+		serve({ "https://old.test": 410, [API]: 403 });
 		expect((await call("GET", "https://old.test")).status).toBe(410);
 	});
 
