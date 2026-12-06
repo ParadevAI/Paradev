@@ -723,6 +723,26 @@ function stubMicrophone() {
 	};
 }
 
+class RecorderWithAudio {
+	mimeType = "audio/webm";
+	ondataavailable: ((event: { data: Blob }) => void) | null = null;
+	onstop: (() => void) | null = null;
+	start() {}
+	stop() {
+		this.ondataavailable?.({ data: new Blob(["audio"]) });
+		this.onstop?.();
+	}
+}
+
+function stubRecorder() {
+	const original = globalThis.MediaRecorder;
+	globalThis.MediaRecorder =
+		RecorderWithAudio as unknown as typeof MediaRecorder;
+	return () => {
+		globalThis.MediaRecorder = original;
+	};
+}
+
 export const Default: Story = {
 	args: { mentionProviders: [], commands: COMMANDS },
 	render: () => <ChatScreen />,
@@ -747,8 +767,10 @@ export const DictationError: Story = {
 	beforeEach: () => {
 		failTranscribe = true;
 		const restoreMicrophone = stubMicrophone();
+		const restoreRecorder = stubRecorder();
 		return () => {
 			failTranscribe = false;
+			restoreRecorder();
 			restoreMicrophone();
 		};
 	},

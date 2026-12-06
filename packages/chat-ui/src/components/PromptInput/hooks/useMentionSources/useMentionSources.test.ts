@@ -40,3 +40,21 @@ test("a failed search keeps its section and reports the error", async () => {
 	expect(result.current[0]?.error).toBe("Search failed");
 	expect(result.current[0]?.entries).toEqual([]);
 });
+
+test("a search with no results shows no section and no error", async () => {
+	const empty: ComposerMentionProvider[] = [
+		{
+			id: "linear-issues",
+			title: "Linear issues",
+			priority: 1,
+			source: {
+				kind: "search",
+				emptyState: "No matching issues",
+				search: async () => [],
+			},
+		},
+	];
+	const { result } = renderHook(() => useMentionSources(empty, true, "eng"));
+	await act(async () => {});
+	expect(result.current).toEqual([]);
+});
