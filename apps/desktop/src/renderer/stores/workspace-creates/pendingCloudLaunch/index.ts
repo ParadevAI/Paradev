@@ -1,12 +1,9 @@
 export {
-	attachCloudChatSession,
 	attachCloudTerminal,
+	type CloudLaunch,
 	cloudLaunchAgentLabel,
 	type PendingCloudLaunchContext,
-	pendingCloudLaunchPane,
-	pendingLaunchSurface,
-	releasePendingCloudChat,
+	resurfaceCloudLaunch,
 	seedPendingCloudLaunch,
-	setPendingLaunchSurface,
 	withPendingCloudLaunch,
 } from "./pendingCloudLaunch";

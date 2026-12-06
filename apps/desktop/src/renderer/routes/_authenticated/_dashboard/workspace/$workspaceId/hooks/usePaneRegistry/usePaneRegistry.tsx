@@ -57,7 +57,6 @@ import type { OpenFile } from "renderer/routes/_authenticated/_dashboard/workspa
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { getNotificationSourcesForPane } from "renderer/stores/notifications";
-import { pendingLaunchSurface } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import type { StoreApi } from "zustand/vanilla";
 import { NotificationStatusIndicator } from "../../components/NotificationStatusIndicator";
 import { RightPaneNewTab } from "../../components/RightPaneNewTab";
@@ -965,19 +964,7 @@ export function usePaneRegistry({
 							agent: { id: data.agentId },
 						});
 					},
-					getTitle: (pane) => {
-						const surface = pendingLaunchSurface(
-							pane.data as PendingCloudLaunchPaneData,
-						);
-						switch (surface) {
-							case "chat":
-								return t({ message: "Chat" });
-							case "terminal":
-								return t({ message: "Terminal" });
-							default:
-								return surface satisfies never;
-						}
-					},
+					getTitle: () => t({ message: "Terminal" }),
 					onAfterClose: (pane) => {
 						const { terminalId } = pane.data as PendingCloudLaunchPaneData;
 						if (terminalId) ignoreChatTerminal(terminalId);

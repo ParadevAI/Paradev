@@ -1,10 +1,5 @@
 import type { ChatTransport } from "@superset/chat/client";
-import {
-	type Query,
-	type QueryClient,
-	useQuery,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { type Query, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 
@@ -44,20 +39,6 @@ export function useChatSessionChecksFailing(hostUrl: string): {
 		[queryClient, hostUrl],
 	);
 	return { failing, retry };
-}
-
-export function markChatSessionLive(
-	queryClient: QueryClient,
-	hostUrl: string,
-	sessionId: string,
-): void {
-	const connection = getHostEventBus(hostUrl).getConnectionStatus();
-	if (connection.state !== "open") return;
-	queryClient.setQueryData(livenessKey(sessionId, hostUrl, connection), {
-		live: true,
-		session: null,
-		cursor: null,
-	});
 }
 
 export function useChatSessionLiveness({

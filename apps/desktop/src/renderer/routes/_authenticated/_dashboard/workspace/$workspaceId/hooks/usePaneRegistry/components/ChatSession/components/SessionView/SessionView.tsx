@@ -154,6 +154,7 @@ export function SessionView({
 		onQueue: (content: UserContent[]) => void;
 		/** Already sent, so shown only until the transcript has a user message. */
 		launched?: UserContent[];
+		status?: ReactNode;
 	};
 	isActive?: boolean;
 	/** The chat as the database holds it, shown until the host sends the live one. */
@@ -366,7 +367,7 @@ export function SessionView({
 		}
 		return null;
 	}, [snapshotItems]);
-	useLaunchPromptDelivered(snapshotItems, onLaunchPromptDelivered);
+	useLaunchPromptDelivered(session.snapshot.turns, onLaunchPromptDelivered);
 	const queuedPrompts = useStableList(
 		useMemo(
 			() => deriveQueuedPrompts({ items: snapshotItems }),
@@ -836,6 +837,7 @@ export function SessionView({
 												onQuote={quoteInComposer}
 												onRetryPrompt={session.retryPrompt}
 												outbox={transcriptOutbox}
+												footer={held?.status}
 												ref={transcriptRef}
 												revealMessageId={revealMessageId}
 												sessionId={client.sessionId}
