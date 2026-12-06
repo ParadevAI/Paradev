@@ -2,6 +2,11 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Check } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+import Animated, {
+	FadeIn,
+	LayoutAnimationConfig,
+	ZoomIn,
+} from "react-native-reanimated";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
@@ -76,9 +81,11 @@ export function WorkspaceCreatingState({
 				{subtitle}
 			</Text>
 			<View className="mt-6 gap-2.5 self-stretch px-3">
-				{steps.map((step) => (
-					<StepRow key={step.label} label={step.label} state={step.state} />
-				))}
+				<LayoutAnimationConfig skipEntering>
+					{steps.map((step) => (
+						<StepRow key={step.label} label={step.label} state={step.state} />
+					))}
+				</LayoutAnimationConfig>
 			</View>
 			<View className="mt-6 flex-row justify-between self-stretch px-3">
 				<Text className="text-muted-foreground font-mono text-[11px]">
@@ -139,13 +146,21 @@ function StepRow({ label, state }: { label: string; state: StepState }) {
 		<View className="flex-row items-center gap-2.5">
 			<View className="size-4 items-center justify-center">
 				{state === "done" ? (
-					<View className="bg-foreground/85 size-4 items-center justify-center rounded-full">
+					<Animated.View
+						className="bg-foreground/85 size-4 items-center justify-center rounded-full"
+						entering={ZoomIn.duration(180)}
+						key="done"
+					>
 						<Check size={9} color={theme.background} strokeWidth={3.5} />
-					</View>
+					</Animated.View>
 				) : state === "active" ? (
-					<View className="border-amber-500/60 size-4 items-center justify-center rounded-full border">
+					<Animated.View
+						className="border-amber-500/60 size-4 items-center justify-center rounded-full border"
+						entering={FadeIn.duration(180)}
+						key="active"
+					>
 						<View className="bg-amber-500 size-1.5 rounded-full" />
-					</View>
+					</Animated.View>
 				) : (
 					<View className="bg-muted-foreground/40 size-1.5 rounded-full" />
 				)}

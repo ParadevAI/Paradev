@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, View } from "react-native";
+import Animated, { FadeOut, ZoomIn } from "react-native-reanimated";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -23,7 +24,7 @@ export function OptionRow({
 			onPress={onPress}
 			accessibilityRole="button"
 			accessibilityState={{ selected: isSelected }}
-			className="flex-row items-center gap-2.5 py-2.5"
+			className="flex-row items-center gap-2.5 py-2.5 active:opacity-60"
 			ph-label={phLabel}
 		>
 			<View className="flex-1 flex-row items-baseline gap-2">
@@ -44,7 +45,12 @@ export function OptionRow({
 				) : null}
 			</View>
 			{isSelected ? (
-				<Ionicons name="checkmark-circle" size={18} color={theme.primary} />
+				<Animated.View
+					entering={ZoomIn.duration(160)}
+					exiting={FadeOut.duration(120)}
+				>
+					<Ionicons name="checkmark-circle" size={18} color={theme.primary} />
+				</Animated.View>
 			) : null}
 		</Pressable>
 	);

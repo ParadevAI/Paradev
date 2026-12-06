@@ -11,6 +11,7 @@ import type { TerminalRowData } from "@/screens/(authenticated)/(home)/home/hook
 import { SessionRow } from "./components/SessionRow";
 
 const TerminalReorderableList = withUniwind(ReorderableList<TerminalRowData>);
+const CELL_ANIMATIONS = { opacity: 1 };
 
 interface SessionListProps {
 	rows: TerminalRowData[];
@@ -51,6 +52,8 @@ export function SessionList({
 			data={rows}
 			keyExtractor={(row) => row.terminalId}
 			onReorder={handleReorder}
+			cellAnimations={CELL_ANIMATIONS}
+			shouldUpdateActiveItem
 			contentInsetAdjustmentBehavior="automatic"
 			// grow lets the empty state center in the sheet; with rows present the
 			// content sizes normally.

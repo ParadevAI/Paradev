@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	attachmentDisplayName,
 	parseAttachmentTags,
@@ -6,8 +6,11 @@ import {
 	userMessageText,
 } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
+import * as Haptics from "expo-haptics";
 import { CircleAlert } from "lucide-react-native";
+import { useEffect, useRef } from "react";
 import { Pressable, ScrollView, View } from "react-native";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { SystemLine } from "../SystemLine";
@@ -38,6 +41,9 @@ export function UserMessageBubble({
 	hostUrl,
 	pending,
 }: UserMessageBubbleProps) {
+	const { t } = useLingui();
+	const failed = pending?.failed === true;
+	useFailureHaptic(failed);
 	const raw = userMessageText({ content });
 	const note = pending ? null : readBookkeeping(harness, raw);
 	if (note) return <SystemLine>{note.label}</SystemLine>;
@@ -68,18 +74,21 @@ export function UserMessageBubble({
 		})),
 	];
 	const wide = attachments.length > 0 || pastes.length > 0;
-	const failed = pending?.failed === true;
 	return (
 		<View className="items-end gap-1">
 			<View className="flex-row items-center justify-end gap-2">
 				{failed ? (
-					<Pressable
-						accessibilityRole="button"
-						hitSlop={8}
-						onPress={pending?.onRetry}
-					>
-						<Icon as={CircleAlert} className="text-destructive size-5" />
-					</Pressable>
+					<Animated.View entering={STATUS_IN} exiting={STATUS_OUT}>
+						<Pressable
+							accessibilityLabel={t({ message: "Retry" })}
+							accessibilityRole="button"
+							className="active:opacity-60"
+							hitSlop={8}
+							onPress={pending?.onRetry}
+						>
+							<Icon as={CircleAlert} className="text-destructive size-5" />
+						</Pressable>
+					</Animated.View>
 				) : null}
 				<OutgoingBubble
 					className={wide ? "w-[82%] gap-2 px-[13px] pt-[11px]" : undefined}
@@ -127,38 +136,59 @@ export function UserMessageBubble({
 				</OutgoingBubble>
 			</View>
 			{pending ? (
-				<View className="flex-row items-center justify-end gap-3 pr-1">
-					{failed ? (
-						<>
-							<Text className="text-destructive text-[11px] font-medium">
-								<Trans>Not sent</Trans>
+				<Animated.View entering={STATUS_IN} exiting={STATUS_OUT}>
+					<Animated.View
+						className="flex-row items-center justify-end gap-3 pr-1"
+						entering={STATUS_IN}
+						key={failed ? "failed" : "sending"}
+					>
+						{failed ? (
+							<>
+								<Text className="text-destructive text-[11px] font-medium">
+									<Trans>Not sent</Trans>
+								</Text>
+								<Pressable
+									accessibilityRole="button"
+									className="active:opacity-60"
+									hitSlop={8}
+									onPress={pending.onRetry}
+								>
+									<Text className="text-foreground text-[11px] font-semibold">
+										<Trans>Retry</Trans>
+									</Text>
+								</Pressable>
+								<Pressable
+									accessibilityRole="button"
+									className="active:opacity-60"
+									hitSlop={8}
+									onPress={pending.onDiscard}
+								>
+									<Text className="text-muted-foreground text-[11px]">
+										<Trans>Discard</Trans>
+									</Text>
+								</Pressable>
+							</>
+						) : (
+							<Text className="text-muted-foreground text-[11px]">
+								<Trans>Sending…</Trans>
 							</Text>
-							<Pressable
-								accessibilityRole="button"
-								hitSlop={8}
-								onPress={pending.onRetry}
-							>
-								<Text className="text-foreground text-[11px] font-semibold">
-									<Trans>Retry</Trans>
-								</Text>
-							</Pressable>
-							<Pressable
-								accessibilityRole="button"
-								hitSlop={8}
-								onPress={pending.onDiscard}
-							>
-								<Text className="text-muted-foreground text-[11px]">
-									<Trans>Discard</Trans>
-								</Text>
-							</Pressable>
-						</>
-					) : (
-						<Text className="text-muted-foreground text-[11px]">
-							<Trans>Sending…</Trans>
-						</Text>
-					)}
-				</View>
+						)}
+					</Animated.View>
+				</Animated.View>
 			) : null}
 		</View>
 	);
+}
+
+const STATUS_IN = FadeIn.duration(160);
+const STATUS_OUT = FadeOut.duration(140);
+
+function useFailureHaptic(failed: boolean) {
+	const wasFailed = useRef(failed);
+	useEffect(() => {
+		if (failed && !wasFailed.current) {
+			void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+		}
+		wasFailed.current = failed;
+	}, [failed]);
 }
