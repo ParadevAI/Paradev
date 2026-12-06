@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} v ceně + překročení {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} v ceně + <0>překročení {over}</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# skrytý řádek} few {# skryté řádky} many {# skrytého řádku} other {# skrytých řádků}}"
 

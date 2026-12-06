@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} incluídos + {over} de excedente"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} incluídos + <0>{over} de excedente</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# linha oculta} other {# linhas ocultas}}"
 
