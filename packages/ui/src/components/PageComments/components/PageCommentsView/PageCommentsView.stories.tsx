@@ -234,6 +234,19 @@ export const NewVersionAvailable: Story = {
 	),
 	play: async ({ canvasElement }) => {
 		await pin(canvasElement, "5 comments");
+		const canvas = within(canvasElement);
+		const banner = canvas.getByRole("status").getBoundingClientRect();
+		for (const each of canvas.getAllByRole("button", {
+			name: /^\d+ comments?$/,
+		})) {
+			const pinBox = each.getBoundingClientRect();
+			const overlaps =
+				pinBox.left < banner.right &&
+				banner.left < pinBox.right &&
+				pinBox.top < banner.bottom &&
+				banner.top < pinBox.bottom;
+			await expect(overlaps).toBe(false);
+		}
 	},
 };
 
@@ -248,5 +261,36 @@ export const FindInPage: Story = {
 			"activation",
 		);
 		await expect(await canvas.findByText(/^1 of \d+$/)).toBeVisible();
+	},
+};
+
+/** A comment started near the bottom while the update notice shows: the composer stays on top. */
+export const ComposingUnderUpdateNotice: Story = {
+	render: NewVersionAvailable.render,
+	play: async ({ canvasElement }) => {
+		const page = await enterCommentMode(canvasElement);
+		const target = pick(page, "p:last-of-type");
+		const frameHeight = page.defaultView?.innerHeight ?? 0;
+		const spacer = page.createElement("div");
+		spacer.style.height = `${frameHeight - 185 - target.getBoundingClientRect().top}px`;
+		target.before(spacer);
+		fireEvent.click(target, at(target));
+		const canvas = within(canvasElement);
+		const card = (
+			await canvas.findByPlaceholderText("Write a comment…")
+		).closest("[data-comment-ui]");
+		const banner = canvas.getByRole("status").getBoundingClientRect();
+		const box = card?.getBoundingClientRect();
+		if (!box) throw new Error("The composer has no card");
+		const left = Math.max(box.left, banner.left);
+		const right = Math.min(box.right, banner.right);
+		const top = Math.max(box.top, banner.top);
+		const bottom = Math.min(box.bottom, banner.bottom);
+		await expect(right > left && bottom > top).toBe(true);
+		const onTop = document.elementFromPoint(
+			(left + right) / 2,
+			(top + bottom) / 2,
+		);
+		await expect(card?.contains(onTop)).toBe(true);
 	},
 };

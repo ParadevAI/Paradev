@@ -23,4 +23,22 @@ describe("PromptInputActionMenuTrigger", () => {
 		expect(html).not.toContain("aria-label");
 		expect(html).toContain(">0</button>");
 	});
+
+	it("keeps the default name when aria-label is undefined", () => {
+		const html = renderToStaticMarkup(
+			<PromptInputActionMenu>
+				<PromptInputActionMenuTrigger aria-label={undefined} />
+			</PromptInputActionMenu>,
+		);
+		expect(html).toContain('aria-label="More actions"');
+	});
+
+	it("uses the caller's name", () => {
+		const html = renderToStaticMarkup(
+			<PromptInputActionMenu>
+				<PromptInputActionMenuTrigger aria-label="Attach" />
+			</PromptInputActionMenu>,
+		);
+		expect(html).toContain('aria-label="Attach"');
+	});
 });
