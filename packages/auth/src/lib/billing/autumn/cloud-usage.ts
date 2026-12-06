@@ -3,12 +3,17 @@ import {
 	type ALLOWANCE_UNAVAILABLE_REASONS,
 	type AutumnCatalogPlan,
 	BOX_GB_MINUTES_FEATURE_ID,
+	GB_HOUR_PURCHASE,
+	GB_HOUR_PURCHASE_PRESETS,
 	type GbHourRates,
+	gbHourPurchase,
+	gbHourPurchaseForUsd,
 	gbHourRatesOf,
 	gbMinutesUsd,
 	isBoughtGbMinuteRow,
 	isRecurringGbMinuteRow,
 } from "@superset/shared/billing";
+import type { CreditQuote } from "@superset/shared/cloud-usage-api";
 import type { getAutumnCustomer } from "./customer";
 
 export interface CloudAutoTopup {
@@ -29,6 +34,11 @@ interface CloudCredit {
 	remainingGbMinutes: number;
 }
 
+interface CloudBoughtCredit extends CloudCredit {
+	/** What the credit left cost, each row at its own price; null when a row has no price. Missing on a value cached before it. */
+	remainingUsd?: number | null;
+}
+
 /** `null` in `bought` means a cached value from before it and the fields after it. */
 export interface CloudUsage extends GbHourRates {
 	includedGbMinutes: number | null;
@@ -36,7 +46,7 @@ export interface CloudUsage extends GbHourRates {
 	overageGbMinutes: number;
 	prepaidGbMinutes: number;
 	/** One-off rows sold at a prepaid price, with credit carried from an earlier pack. */
-	bought: CloudCredit | null;
+	bought: CloudBoughtCredit | null;
 	/** One-off rows with no prepaid price: a grant. */
 	freeCredits: CloudCredit | null;
 	seats: number | null;
@@ -64,6 +74,7 @@ export function cloudUsageFromBalances(
 	const breakdown = balance.breakdown ?? [];
 	const recurring = breakdown.filter(isRecurringGbMinuteRow);
 	const prepaid = breakdown.filter((item) => !isRecurringGbMinuteRow(item));
+	const bought = prepaid.filter(isBoughtGbMinuteRow);
 	const credit = (rows: typeof prepaid): CloudCredit => ({
 		grantedGbMinutes: sum(
 			rows.map((item) => item.includedGrant + item.prepaidGrant),
@@ -111,7 +122,18 @@ export function cloudUsageFromBalances(
 					)
 				: Math.max(0, balance.usage - balance.granted),
 		prepaidGbMinutes: Math.max(0, sum(prepaid.map((item) => item.remaining))),
-		bought: credit(prepaid.filter(isBoughtGbMinuteRow)),
+		bought: {
+			...credit(bought),
+			remainingUsd: bought.reduce<number | null>(
+				(total, item) =>
+					total === null || item.price?.amount == null
+						? null
+						: total +
+							(Math.max(0, item.remaining) * item.price.amount) /
+								item.price.billingUnits,
+				0,
+			),
+		},
 		freeCredits: credit(prepaid.filter((item) => !isBoughtGbMinuteRow(item))),
 		seats,
 		overageLimit,
@@ -198,4 +220,52 @@ export function allowanceOf(
 		},
 		unavailable,
 	};
+}
+
+/** `billing.cloudUsage`'s `creditsUsd`: the purchase options and auto top-up in dollars, at the plan's pack price. Null when the plan sells no credits. */
+export type CreditsUsd = {
+	/** What each preset amount in the Buy credits dialog charges. */
+	purchasePresetsUsd: number[];
+	/** What the smallest purchase charges. */
+	purchaseMinUsd: number;
+	/** What the largest purchase charges. */
+	purchaseMaxUsd: number;
+	/** Null when auto top-up was never set. */
+	autoTopup: {
+		enabled: boolean;
+		/** The threshold in dollars at the pack price. */
+		thresholdUsd: number;
+		/** What each top-up charges. */
+		amountUsd: number;
+	} | null;
+} | null;
+
+export function creditsUsdOf(cloudUsage: CloudUsage): CreditsUsd {
+	const pack = cloudUsage.pack ?? null;
+	if (!pack) return null;
+	const topup = cloudUsage.autoTopup;
+	return {
+		purchasePresetsUsd: GB_HOUR_PURCHASE_PRESETS.map(
+			(gbHours) => gbHourPurchase(pack, gbHours).price,
+		),
+		purchaseMinUsd: gbHourPurchase(pack, GB_HOUR_PURCHASE.min).price,
+		purchaseMaxUsd: gbHourPurchase(pack, GB_HOUR_PURCHASE.max).price,
+		autoTopup: topup
+			? {
+					enabled: topup.enabled,
+					thresholdUsd:
+						(topup.thresholdGbMinutes / pack.gbMinutes) * pack.price,
+					amountUsd: (topup.quantityGbMinutes / pack.gbMinutes) * pack.price,
+				}
+			: null,
+	};
+}
+
+export function creditQuoteOf(
+	cloudUsage: CloudUsage,
+	usd: number,
+): CreditQuote {
+	const pack = cloudUsage.pack ?? null;
+	if (!pack) return null;
+	return { purchaseUsd: gbHourPurchaseForUsd(pack, usd)?.price ?? null };
 }

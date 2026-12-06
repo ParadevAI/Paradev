@@ -502,6 +502,25 @@ export function gbHourPurchase(pack: GbHourPack, gbHours: number): GbHourPack {
 	};
 }
 
+/** The amounts the Buy credits dialog offers, in GB-hours. */
+export const GB_HOUR_PURCHASE_PRESETS = [500, 1000, 2500, 5000];
+
+/** Absorbs the float error of a division that should be whole. */
+export const WHOLE_EPSILON = 1e-9;
+
+/** The whole pack units a dollar amount buys, never more than the amount; null outside `GB_HOUR_PURCHASE`. */
+export function gbHourPurchaseForUsd(
+	pack: GbHourPack,
+	usd: number,
+): GbHourPack | null {
+	const units = Math.floor(usd / pack.price + WHOLE_EPSILON);
+	const gbMinutes = units * pack.gbMinutes;
+	if (units < 1) return null;
+	if (gbMinutes < GB_HOUR_PURCHASE.min * 60) return null;
+	if (gbMinutes > GB_HOUR_PURCHASE.max * 60) return null;
+	return { gbMinutes, price: units * pack.price };
+}
+
 /** The allowance fields a billing value can fail to give; the router's output lists them. */
 export const ALLOWANCE_UNAVAILABLE_FIELDS = [
 	"seats",
