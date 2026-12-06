@@ -34,7 +34,9 @@ export function StoryElectronTrpcProvider({
 	answers,
 	children,
 }: StoryElectronTrpcProviderProps) {
-	const [queryClient] = useState(() => new QueryClient());
+	const [queryClient] = useState(
+		() => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+	);
 	const [client] = useState(() =>
 		electronTrpc.createClient({ links: [answeringLink(answers)] }),
 	);

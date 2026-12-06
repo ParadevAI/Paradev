@@ -6,7 +6,6 @@ import { RevealRow } from "./RevealRow";
 const ROW_WIDTHS = ["46%", "74%", "64%", "30%"];
 
 const meta = {
-	component: RevealRow,
 	decorators: [
 		(Story) => (
 			<div className="flex w-72 flex-col gap-2 rounded-lg border border-border bg-background p-3">
@@ -14,11 +13,11 @@ const meta = {
 			</div>
 		),
 	],
-	args: { play: false, index: 0, children: null },
-	render: (args) => (
+	args: { play: false },
+	render: ({ play }) => (
 		<>
 			{ROW_WIDTHS.map((width, index) => (
-				<RevealRow key={width} {...args} index={index}>
+				<RevealRow key={width} play={play} index={index}>
 					<span data-testid="row" className="flex items-center gap-1.5">
 						<SketchBar width={width} />
 					</span>
@@ -26,7 +25,7 @@ const meta = {
 			))}
 		</>
 	),
-} satisfies Meta<typeof RevealRow>;
+} satisfies Meta<{ play: boolean }>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -41,10 +40,8 @@ export const Revealing: Story = {
 	play: async ({ canvasElement }) => {
 		const rows = rowsOf(canvasElement);
 		await expect(rows).toHaveLength(ROW_WIDTHS.length);
-		await waitFor(() =>
-			expect(
-				getComputedStyle(rows[rows.length - 1] as HTMLElement).opacity,
-			).toBe("1"),
-		);
+		const lastRow = rows[rows.length - 1] as HTMLElement;
+		await expect(Number(getComputedStyle(lastRow).opacity)).toBeLessThan(1);
+		await waitFor(() => expect(getComputedStyle(lastRow).opacity).toBe("1"));
 	},
 };

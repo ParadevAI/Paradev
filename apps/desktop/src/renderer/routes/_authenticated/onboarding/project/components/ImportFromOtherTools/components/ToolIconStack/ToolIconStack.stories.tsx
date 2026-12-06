@@ -49,7 +49,9 @@ export const MoreThanThreeTools: Story = {
 export const Small: Story = {
 	args: { sources: ["conductor", "claude-squad", "cursor"], size: "sm" },
 	play: async ({ canvasElement }) => {
-		for (const icon of iconsIn(canvasElement)) {
+		const icons = iconsIn(canvasElement);
+		await expect(icons).toHaveLength(3);
+		for (const icon of icons) {
 			await expect(icon.getBoundingClientRect().height).toBe(16);
 		}
 	},

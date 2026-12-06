@@ -11,6 +11,15 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const SystemLanguage: Story = {
+	decorators: [
+		(Story) => (
+			<StoryElectronTrpcProvider
+				answers={{ "settings.getLanguage": () => null }}
+			>
+				<Story />
+			</StoryElectronTrpcProvider>
+		),
+	],
 	play: async ({ canvasElement }) => {
 		await expect(
 			within(canvasElement).getByRole("combobox", {
