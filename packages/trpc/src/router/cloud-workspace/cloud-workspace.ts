@@ -938,7 +938,7 @@ export const cloudWorkspaceRouter = {
 			);
 			nudge(row.organizationId, "cloud_workspaces");
 			if (!resumable) {
-				await queueProvision({ cloudWorkspaceId: row.id }, row.organizationId);
+				queueProvision({ cloudWorkspaceId: row.id });
 			}
 			return { unarchived: true };
 		}),
