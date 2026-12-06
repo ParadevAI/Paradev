@@ -96,8 +96,8 @@ export const ExploringGroup = ({
 				onClick={() => setIsExpanded(!isExpanded)}
 				type="button"
 			>
-				<div className="min-w-0 flex flex-1 items-center gap-1">
-					<div className="flex min-w-0 items-center gap-1.5 text-xs">
+				<span className="flex min-w-0 flex-1 items-center gap-1">
+					<span className="flex min-w-0 items-center gap-1.5 text-xs">
 						<span className="shrink-0 whitespace-nowrap font-medium text-muted-foreground">
 							{isStreaming ? <Trans>Exploring</Trans> : <Trans>Explored</Trans>}
 						</span>
@@ -112,8 +112,8 @@ export const ExploringGroup = ({
 									"opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
 							)}
 						/>
-					</div>
-				</div>
+					</span>
+				</span>
 			</button>
 
 			{/* Tools list */}
