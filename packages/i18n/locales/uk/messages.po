@@ -19692,10 +19692,10 @@ msgid "Skip All"
 msgstr "Пропустити все"
 
 msgid "Skip for now"
-msgstr "Поки пропустити"
+msgstr "Поки що пропустити"
 
 msgid "Skip Git for now?"
-msgstr "Поки пропустити Git?"
+msgstr "Поки що пропустити Git?"
 
 msgid "Skip GitHub for now?"
 msgstr "Поки що пропустити GitHub?"

@@ -34,11 +34,22 @@ export function GitSetupRow({ git, install }: GitSetupRowProps) {
 	const { t } = useLingui();
 	const { phase, isRequesting } = install;
 
-	if (git?.installed) {
+	if (!git) {
+		return (
+			<SetupRow
+				icon={<SiGit />}
+				title="Git"
+				detail={t`Checking…`}
+				done={false}
+			/>
+		);
+	}
+
+	if (git.installed) {
 		return <SetupRow icon={<SiGit />} title="Git" detail={t`Installed`} done />;
 	}
 
-	if (git && !git.needsCommandLineTools) {
+	if (!git.needsCommandLineTools) {
 		return (
 			<SetupRow
 				icon={<SiGit />}
@@ -104,7 +115,11 @@ export function GitSetupRow({ git, install }: GitSetupRowProps) {
 		<SetupRow
 			icon={<SiGit />}
 			title="Git"
-			detail={install.stillMissing ? t`Git still isn't installed.` : problem}
+			detail={
+				<span role="alert">
+					{install.stillMissing ? t`Git still isn't installed.` : problem}
+				</span>
+			}
 			done={false}
 			footer={
 				<div className="flex flex-wrap items-center justify-between gap-2 pl-12">

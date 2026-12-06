@@ -73,9 +73,9 @@ export async function gitCanRun(
 
 /**
  * Git identity used to preview `author`/`github` branch prefixes in settings.
- * `shellEnv` is only for the `gh` and detection spawns; the git config read
- * keeps the process env — simple-git rejects env containing GIT_EDITOR as
- * unsafe.
+ * The config read runs the git that `shellEnv` resolves, the one detection
+ * checked, but keeps the process env — simple-git rejects env containing
+ * GIT_EDITOR as unsafe.
  *
  * The config read is anchored at the home directory rather than left to
  * simple-git's default of the process working directory: this runs in a
@@ -88,15 +88,17 @@ export async function readGitIdentity(
 	shellEnv: Record<string, string>,
 	{
 		canRunGit = gitCanRun,
-		readAuthorName = () => getGitAuthorName(createUserSimpleGit(homedir())),
+		readAuthorName = (gitBinary) =>
+			getGitAuthorName(createUserSimpleGit(homedir(), { binary: gitBinary })),
 	}: {
 		canRunGit?: (shellEnv: Record<string, string>) => Promise<boolean>;
-		readAuthorName?: () => Promise<string | null>;
+		readAuthorName?: (gitBinary: string) => Promise<string | null>;
 	} = {},
 ): Promise<ResolvedGitInfo> {
+	const gitBinary = resolveCommand("git", { env: shellEnv });
 	const [githubUsername, authorName] = await Promise.all([
 		getGitHubUsernameViaGh(shellEnv),
-		canRunGit(shellEnv).then((ok) => (ok ? readAuthorName() : null)),
+		canRunGit(shellEnv).then((ok) => (ok ? readAuthorName(gitBinary) : null)),
 	]);
 	return { githubUsername, authorName };
 }

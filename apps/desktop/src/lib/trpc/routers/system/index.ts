@@ -195,6 +195,7 @@ type GhInstallUpdate = GhInstallEvent | { stage: "cancelled" };
 
 const ghInstalls = createSingleInstall<GhInstallUpdate>({
 	cancelled: { stage: "cancelled" },
+	failed: { stage: "failed", reason: "install", downloadUrl: null },
 	stall: {
 		event: { stage: "failed", reason: "stalled", downloadUrl: null },
 		afterMs: INSTALL_STALL_MS,

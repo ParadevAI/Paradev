@@ -160,3 +160,23 @@ describe("readGitIdentity without Command Line Tools", () => {
 		expect(info.authorName).toBeNull();
 	});
 });
+
+describe("readGitIdentity with git only on the shell PATH", () => {
+	test("reads the author with the git detection checked, not the process PATH's", async () => {
+		const shellBin = path.join(tmpDir, "shell-bin");
+		const marker = path.join(tmpDir, "shell-git-ran");
+		fs.mkdirSync(shellBin, { recursive: true });
+		fs.writeFileSync(
+			path.join(shellBin, "git"),
+			`#!/bin/sh\ntouch "${marker}"\n`,
+			{ mode: 0o755 },
+		);
+		writeGhStub("exit 1");
+
+		await readGitIdentity(
+			{ ...stubGhEnv(), PATH: `${shellBin}:${stubBinDir}:/usr/bin:/bin` },
+			{ canRunGit: async () => true },
+		);
+		expect(fs.existsSync(marker)).toBe(true);
+	});
+});

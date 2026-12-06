@@ -58,6 +58,7 @@ describe("ToolInstallProgress", () => {
 			expect(onRetry).toHaveBeenCalledTimes(1);
 			cleanup();
 		}
+		expect(open).toHaveBeenCalledTimes(cases.length);
 		expect(open.mock.calls.every((call) => call[0] === ZIP)).toBe(true);
 	});
 

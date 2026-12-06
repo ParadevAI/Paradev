@@ -10,11 +10,8 @@ export function useCommandLineToolsInstall(installerRunning: boolean) {
 	const installCommandLineTools =
 		electronTrpc.system.installCommandLineTools.useMutation();
 
-	const isGitInstalled = async () => {
-		await utils.system.detectGit.invalidate();
-		const status = await utils.system.detectGit.fetch();
-		return status.installed;
-	};
+	const isGitInstalled = async () =>
+		(await utils.system.detectGit.fetch()).installed;
 
 	return useCommandLineToolsInstallFlow({
 		installerRunning,

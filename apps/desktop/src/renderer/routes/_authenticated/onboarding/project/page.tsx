@@ -21,7 +21,10 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useFinalizeProjectSetup } from "renderer/react-query/projects";
 import { useFolderFirstImport } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useFolderFirstImport";
 import { EmptyProjectModal } from "renderer/routes/_authenticated/components/EmptyProjectModal";
-import { GitHubCliDialog } from "renderer/routes/_authenticated/components/GitHubCliDialog";
+import {
+	GitHubCliDialog,
+	useGhCliInstall,
+} from "renderer/routes/_authenticated/components/GitHubCliDialog";
 import { TemplateGalleryModal } from "renderer/routes/_authenticated/components/TemplateGalleryModal";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useOnboardingRestartStore } from "renderer/routes/_authenticated/stores/onboardingRestartStore";
@@ -97,6 +100,7 @@ function OnboardingProjectPage() {
 	const [cloneError, setCloneError] = useState<CloneError | null>(null);
 	const [ghAuthOpen, setGhAuthOpen] = useState(false);
 	const { data: ghStatus } = electronTrpc.system.detectGhCli.useQuery();
+	const installGh = useGhCliInstall(() => setGhAuthOpen(true));
 	const [emptyProjectOpen, setEmptyProjectOpen] = useState(false);
 	const [templateOpen, setTemplateOpen] = useState(false);
 	const [cloneOpen, setCloneOpen] = useState(false);
@@ -332,7 +336,11 @@ function OnboardingProjectPage() {
 									type="button"
 									variant="outline"
 									size="sm"
-									onClick={() => setGhAuthOpen(true)}
+									onClick={
+										ghStatus?.installed === false
+											? installGh
+											: () => setGhAuthOpen(true)
+									}
 								>
 									Sign in to GitHub CLI
 								</Button>

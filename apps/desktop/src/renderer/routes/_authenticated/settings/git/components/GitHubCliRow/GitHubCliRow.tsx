@@ -6,12 +6,10 @@ import { electronTrpc } from "renderer/lib/electron-trpc";
 import {
 	GitHubCliDialog,
 	type GitHubCliDialogStart,
+	useGhCliInstall,
 	useGhCliInstalling,
 } from "renderer/routes/_authenticated/components/GitHubCliDialog";
 import { SettingsRow } from "../../../components/SettingsRow";
-
-const GH_CLI_HOME_URL = "https://cli.github.com/";
-const isMac = navigator.platform.toUpperCase().includes("MAC");
 
 export function GitHubCliRow() {
 	const { t } = useLingui();
@@ -21,20 +19,11 @@ export function GitHubCliRow() {
 	const status = electronTrpc.system.detectGhCli.useQuery(undefined, {
 		refetchOnWindowFocus: "always",
 	});
-	const brew = electronTrpc.system.detectBrew.useQuery(undefined, {
-		enabled: !isMac,
-	});
 	const installing = useGhCliInstalling();
 	const installed = status.data?.installed === true;
 	const ready = installed && status.data?.authenticated === true;
 
-	const install = () => {
-		if (isMac || brew.data?.installed === true) {
-			setDialogStart("install");
-			return;
-		}
-		window.open(GH_CLI_HOME_URL, "_blank", "noopener,noreferrer");
-	};
+	const install = useGhCliInstall(() => setDialogStart("install"));
 
 	return (
 		<SettingsRow

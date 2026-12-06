@@ -15,8 +15,11 @@ export type InstallFailure =
 	| "stalled";
 
 export class InstallError extends Error {
-	constructor(readonly reason: InstallFailure) {
-		super(reason);
+	constructor(
+		readonly reason: InstallFailure,
+		options?: { cause?: unknown },
+	) {
+		super(reason, options);
 	}
 }
 
@@ -35,8 +38,8 @@ export async function fetchOk(
 	const response = await fetcher(url, {
 		headers: { "User-Agent": "Paradev-Desktop", ...options.headers },
 		signal: options.signal,
-	}).catch(() => {
-		throw new InstallError("offline");
+	}).catch((cause) => {
+		throw new InstallError("offline", { cause });
 	});
 	if (!response.ok) throw new InstallError("download");
 	return response;
@@ -82,22 +85,26 @@ export async function downloadVerified(options: {
 	const file = await fs.open(options.destPath, "w");
 	let receivedBytes = 0;
 	try {
-		options.onProgress?.(receivedBytes, totalBytes);
-		for (;;) {
-			const { done, value } = await reader.read().catch(() => {
-				throw new InstallError("download");
-			});
-			if (done) break;
-			hash.update(value);
-			await file.write(value);
-			receivedBytes += value.byteLength;
+		try {
 			options.onProgress?.(receivedBytes, totalBytes);
+			for (;;) {
+				const { done, value } = await reader.read().catch((cause) => {
+					throw new InstallError("download", { cause });
+				});
+				if (done) break;
+				hash.update(value);
+				await file.write(value);
+				receivedBytes += value.byteLength;
+				options.onProgress?.(receivedBytes, totalBytes);
+			}
+		} finally {
+			await file.close();
 		}
-	} finally {
-		await file.close();
-	}
-	if (hash.digest(options.digest.encoding) !== options.digest.value) {
+		if (hash.digest(options.digest.encoding) !== options.digest.value) {
+			throw new InstallError("checksum");
+		}
+	} catch (error) {
 		await fs.rm(options.destPath, { force: true });
-		throw new InstallError("checksum");
+		throw error;
 	}
 }

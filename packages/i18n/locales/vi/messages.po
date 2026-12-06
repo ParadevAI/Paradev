@@ -19698,7 +19698,7 @@ msgid "Skip All"
 msgstr "Bỏ qua tất cả"
 
 msgid "Skip for now"
-msgstr "Bỏ qua bây giờ"
+msgstr "Tạm bỏ qua"
 
 msgid "Skip Git for now?"
 msgstr "Tạm bỏ qua Git?"

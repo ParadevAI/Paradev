@@ -86,7 +86,9 @@ export function useToolInstallState({
 			else if (event.stage === "cancelled") onCancelled();
 			else setState(nextToolInstallState(event));
 		},
-		onError: () =>
-			setState({ stage: "failed", reason: "install", downloadUrl: null }),
+		onError: (error: unknown) => {
+			console.warn("[tool-install] install subscription failed:", error);
+			setState({ stage: "failed", reason: "install", downloadUrl: null });
+		},
 	};
 }

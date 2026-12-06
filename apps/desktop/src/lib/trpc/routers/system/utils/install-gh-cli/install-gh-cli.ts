@@ -178,6 +178,7 @@ export async function installGhCli(
 			(await readVersion(target)).match(/gh version (\S+)/)?.[1] ?? version;
 		return { stage: "done", version: installedVersion };
 	} catch (error) {
+		console.warn("[install-gh-cli] install failed:", error);
 		if (staged) await fs.rm(staged, { force: true }).catch(() => {});
 		return { stage: "failed", reason: installFailureOf(error), downloadUrl };
 	} finally {

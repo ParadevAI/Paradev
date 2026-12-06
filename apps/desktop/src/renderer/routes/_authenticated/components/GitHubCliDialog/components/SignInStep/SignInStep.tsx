@@ -3,6 +3,7 @@ import { Button } from "@superset/ui/button";
 import { Spinner } from "@superset/ui/spinner";
 import { useState } from "react";
 import { LuArrowUpRight, LuCheck, LuCopy } from "react-icons/lu";
+import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { StepError } from "renderer/routes/_authenticated/components/StepError";
 import { useStallTimeout } from "renderer/routes/_authenticated/hooks/useStallTimeout";
@@ -22,7 +23,7 @@ interface SignInStepProps {
 export function SignInStep({ onSignedIn, onRetry }: SignInStepProps) {
 	const { t } = useLingui();
 	const [state, setState] = useState<SignInState>({ stage: "starting" });
-	const [copied, setCopied] = useState(false);
+	const { copyToClipboard, copied } = useCopyToClipboard();
 
 	useStallTimeout({
 		active: state.stage === "starting",
@@ -32,9 +33,8 @@ export function SignInStep({ onSignedIn, onRetry }: SignInStepProps) {
 	});
 
 	const copy = (code: string) => {
-		navigator.clipboard.writeText(code).then(
-			() => setCopied(true),
-			() => setCopied(false),
+		copyToClipboard(code).catch((error) =>
+			console.warn("[gh-sign-in] copy failed:", error),
 		);
 	};
 

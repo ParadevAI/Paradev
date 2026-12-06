@@ -21,13 +21,16 @@ export type StartInstall<E> = (
  * screen that closes only stops listening; only `cancel` stops the install,
  * and an install that comes after it waits for it to stop. An install that
  * reports nothing for `stall.afterMs` is stopped the same way and ends with
- * `stall.event`, so Try again starts a new one instead of joining it.
+ * `stall.event`, so Try again starts a new one instead of joining it. An
+ * install that throws ends with `failed`.
  */
 export function createSingleInstall<E>({
 	cancelled,
+	failed,
 	stall,
 }: {
 	cancelled: E;
+	failed: E;
 	stall?: {
 		event: E;
 		afterMs: number;
@@ -88,7 +91,10 @@ export function createSingleInstall<E>({
 					watchForStall();
 					return start(emit, run.controller.signal).then(emit);
 				})
-				.catch(() => {})
+				.catch((error) => {
+					console.warn(`[single-install] ${key} install threw:`, error);
+					if (!run.controller.signal.aborted) stop(run, failed);
+				})
 				.finally(() => {
 					clearTimeout(stallTimer);
 					if (runs.get(key) === run) runs.delete(key);

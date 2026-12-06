@@ -79,4 +79,21 @@ describe("GitSetupRow", () => {
 		expect(screen.getByText("Installed")).toBeTruthy();
 		expect(screen.queryByRole("button")).toBeNull();
 	});
+
+	test("offers no install while it is still checking for git", () => {
+		render(
+			<GitSetupRow
+				git={undefined}
+				install={{
+					phase: { kind: "idle" },
+					openInstaller: async () => {},
+					checkAgain: async () => {},
+					isRequesting: false,
+					stillMissing: false,
+				}}
+			/>,
+		);
+		expect(screen.getByText("Checking…")).toBeTruthy();
+		expect(screen.queryByRole("button")).toBeNull();
+	});
 });

@@ -13,7 +13,10 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 
 describe("createSingleInstall", () => {
 	test("a second caller joins the running install instead of starting another", async () => {
-		const installs = createSingleInstall({ cancelled: "cancelled" });
+		const installs = createSingleInstall({
+			cancelled: "cancelled",
+			failed: "failed",
+		});
 		const gate = deferred();
 		let starts = 0;
 		const start = async (emit: (event: string) => void) => {
@@ -36,7 +39,10 @@ describe("createSingleInstall", () => {
 	});
 
 	test("keeps installing after every screen leaves, and a screen that opens later sees it", async () => {
-		const installs = createSingleInstall({ cancelled: "cancelled" });
+		const installs = createSingleInstall({
+			cancelled: "cancelled",
+			failed: "failed",
+		});
 		const gate = deferred();
 		let aborted = false;
 		const leave = installs.join(
@@ -63,7 +69,10 @@ describe("createSingleInstall", () => {
 	});
 
 	test("a screen watching before any install starts nothing, then sees the install another screen starts", async () => {
-		const installs = createSingleInstall({ cancelled: "cancelled" });
+		const installs = createSingleInstall({
+			cancelled: "cancelled",
+			failed: "failed",
+		});
 		const events: string[] = [];
 		installs.watch("claude", (event) => events.push(event));
 		await settle();
@@ -82,7 +91,10 @@ describe("createSingleInstall", () => {
 	});
 
 	test("cancel stops the install, tells every screen, and a later install waits for it to stop", async () => {
-		const installs = createSingleInstall({ cancelled: "cancelled" });
+		const installs = createSingleInstall({
+			cancelled: "cancelled",
+			failed: "failed",
+		});
 		const gate = deferred();
 		const order: string[] = [];
 		let aborted = false;
@@ -120,12 +132,32 @@ describe("createSingleInstall", () => {
 		expect(order).toEqual(["first stopped", "second started"]);
 		expect(events).toEqual(["downloading", "cancelled"]);
 	});
+
+	test("an install that throws ends with a failure, so no screen waits forever", async () => {
+		const installs = createSingleInstall({
+			cancelled: "cancelled",
+			failed: "failed",
+		});
+		const events: string[] = [];
+		installs.join(
+			"gh",
+			async (emit) => {
+				emit("downloading");
+				throw new Error("boom");
+			},
+			(event) => events.push(event),
+		);
+		await settle();
+
+		expect(events).toEqual(["downloading", "failed"]);
+	});
 });
 
 describe("createSingleInstall stall", () => {
 	test("stops an install that reports nothing, so Try again starts a new one", async () => {
 		const installs = createSingleInstall({
 			cancelled: "cancelled",
+			failed: "failed",
 			stall: { event: "stalled", afterMs: 5 },
 		});
 		let starts = 0;
@@ -161,6 +193,7 @@ describe("createSingleInstall stall", () => {
 	test("leaves a step that prints no progress alone", async () => {
 		const installs = createSingleInstall({
 			cancelled: "cancelled",
+			failed: "failed",
 			stall: { event: "stalled", afterMs: 5, isQuiet: (e) => e === "brew" },
 		});
 		const gate = deferred();

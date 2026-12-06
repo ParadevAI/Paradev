@@ -30,8 +30,14 @@ export async function isSignedByTeam(
 			["-dv", "--verbose=2", binaryPath],
 			{ timeout: 60_000 },
 		);
-		return teamIdFromCodesign(stderr) === teamId;
-	} catch {
+		const signedBy = teamIdFromCodesign(stderr);
+		if (signedBy === teamId) return true;
+		console.warn(
+			`[code-signature] ${binaryPath} is signed by ${signedBy}, not ${teamId}`,
+		);
+		return false;
+	} catch (error) {
+		console.warn(`[code-signature] ${binaryPath} failed codesign:`, error);
 		return false;
 	}
 }

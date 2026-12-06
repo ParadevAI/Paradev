@@ -4,6 +4,7 @@ import { electronTrpc } from "renderer/lib/electron-trpc";
 import {
 	GitHubCliDialog,
 	type GitHubCliDialogStart,
+	useGhCliInstall,
 	useGhCliInstalling,
 } from "renderer/routes/_authenticated/components/GitHubCliDialog";
 import { GitHubSetupRow } from "./components/GitHubSetupRow";
@@ -17,8 +18,6 @@ export const Route = createFileRoute("/_authenticated/onboarding/")({
 });
 
 const PREREQ_POLL_MS = 4000;
-const GH_CLI_HOME_URL = "https://cli.github.com/";
-const isMac = navigator.platform.toUpperCase().includes("MAC");
 
 function SetupStepPage() {
 	const rows = useSetupStepRows();
@@ -35,13 +34,12 @@ function SetupStepPage() {
 		undefined,
 		{
 			enabled: rows.gitHub,
-			refetchInterval: PREREQ_POLL_MS,
+			refetchInterval: (query) =>
+				query.state.data?.installed && query.state.data.authenticated
+					? false
+					: PREREQ_POLL_MS,
 			refetchIntervalInBackground: true,
 		},
-	);
-	const { data: brewStatus } = electronTrpc.system.detectBrew.useQuery(
-		undefined,
-		{ enabled: rows.gitHub && !isMac },
 	);
 	const gitInstall = useCommandLineToolsInstall(
 		gitStatus?.installerRunning ?? false,
@@ -60,13 +58,9 @@ function SetupStepPage() {
 	}, [gitStatus?.installed, setUpGhGitCredentials.mutate]);
 
 	const ghInstalling = useGhCliInstalling();
-	const installGh = () => {
-		if (isMac || brewStatus?.installed === true) {
-			setGhDialogStart("install");
-			return;
-		}
-		window.open(GH_CLI_HOME_URL, "_blank", "noopener,noreferrer");
-	};
+	const installGh = useGhCliInstall(() => setGhDialogStart("install"), {
+		enabled: rows.gitHub,
+	});
 
 	return (
 		<div className="flex flex-col gap-3">

@@ -98,7 +98,7 @@ ${name}() {
 	).join("\n");
 }
 
-/** Shell lines that put BIN_DIR first and TOOLS_BIN_DIR last on PATH, once each. */
+/** Shell lines that add BIN_DIR first and TOOLS_BIN_DIR last on PATH when missing. */
 function buildPathFixLines(
 	paths: ShellWrapperPaths,
 	exportWord: string,
