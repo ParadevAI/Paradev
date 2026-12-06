@@ -4,6 +4,9 @@
 		"src/app/api/cloud-workspaces/jobs/reap-retention/route.ts": {
 			"experimentalTriggers": [{ "type": "schedule/v1beta" }]
 		},
+		"src/app/api/jobs/scheduled/route.ts": {
+			"experimentalTriggers": [{ "type": "schedule/v1beta" }]
+		},
 		"src/app/api/cloud-workspaces/jobs/reap-retention-item/route.ts": {
 			"experimentalTriggers": [
 				{
@@ -19,6 +22,18 @@
 		"cloud-workspace-cleanup": {
 			"schedule": "*/15 * * * *",
 			"function": "api/cloud-workspaces/jobs/reap-retention"
+		},
+		"reconcile-usage": {
+			"schedule": "*/30 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"renew-chatgpt-sign-ins": {
+			"schedule": "0 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"environment-daily-builds": {
+			"schedule": "0 9 * * *",
+			"function": "api/jobs/scheduled"
 		}
 	}
 }
