@@ -958,6 +958,9 @@ msgstr "{count, plural, other {trong # workspace trong 30 ngày qua}}"
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {trong # workspace trong kỳ này}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {trong # workspace}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {Merge # pull request?}}"
 
@@ -6986,6 +6989,9 @@ msgstr "Mức hiện tại"
 msgid "Current pace"
 msgstr "Tốc độ hiện tại"
 
+msgid "Current period"
+msgstr "Kỳ hiện tại"
+
 msgid "Current plan"
 msgstr "Gói hiện tại"
 
@@ -8099,9 +8105,6 @@ msgstr "Mỗi bề mặt có kiểu chữ riêng. Thay đổi hiện ra ngay tro
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Mỗi không gian làm việc có một máy đám mây riêng và vẫn làm việc khi laptop của bạn đã gập. Theo dõi từ máy tính hoặc điện thoại."
-
-msgid "Earlier period"
-msgstr "Kỳ trước"
 
 msgid "Early 2024"
 msgstr "Đầu 2024"
@@ -11357,6 +11360,12 @@ msgstr "4 tuần qua"
 msgid "Last 6 months"
 msgstr "6 tháng qua"
 
+msgid "Last 7 days"
+msgstr "7 ngày qua"
+
+msgid "Last 90 days"
+msgstr "90 ngày qua"
+
 msgid "Last active"
 msgstr "Hoạt động gần nhất"
 
@@ -11424,9 +11433,6 @@ msgstr "Độ trễ"
 
 msgid "Later messages are removed."
 msgstr "Các tin nhắn sau sẽ bị xóa."
-
-msgid "Later period"
-msgstr "Kỳ sau"
 
 msgid "Latest"
 msgstr "Mới nhất"
@@ -16023,6 +16029,9 @@ msgstr "Kết quả trước"
 
 msgid "Previous page"
 msgstr "Trang trước"
+
+msgid "Previous period"
+msgstr "Kỳ trước"
 
 msgid "Previous prompts"
 msgstr "Prompt trước đó"

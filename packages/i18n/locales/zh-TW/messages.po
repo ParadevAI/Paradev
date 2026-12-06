@@ -958,6 +958,9 @@ msgstr "{count, plural, other {過去 30 天內在 # 個工作區中}}"
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {本期在 # 個工作區中}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {在 # 個工作區中}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {合併 # 個拉取請求?}}"
 
@@ -6986,6 +6989,9 @@ msgstr "目前等級"
 msgid "Current pace"
 msgstr "目前速度"
 
+msgid "Current period"
+msgstr "本期"
+
 msgid "Current plan"
 msgstr "目前方案"
 
@@ -8099,9 +8105,6 @@ msgstr "每個介面都有各自的排版設定。更改會立即體現在即時
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "每個工作區都有獨立的雲端機器，筆電闔上也能繼續工作。可在桌面版或手機上查看進度。"
-
-msgid "Earlier period"
-msgstr "上一個週期"
 
 msgid "Early 2024"
 msgstr "2024年初"
@@ -11357,6 +11360,12 @@ msgstr "最近4週"
 msgid "Last 6 months"
 msgstr "最近6個月"
 
+msgid "Last 7 days"
+msgstr "過去 7 天"
+
+msgid "Last 90 days"
+msgstr "過去 90 天"
+
 msgid "Last active"
 msgstr "最近活躍"
 
@@ -11424,9 +11433,6 @@ msgstr "延遲"
 
 msgid "Later messages are removed."
 msgstr "之後的訊息將被移除。"
-
-msgid "Later period"
-msgstr "下一個週期"
 
 msgid "Latest"
 msgstr "最新"
@@ -16023,6 +16029,9 @@ msgstr "上一個匹配"
 
 msgid "Previous page"
 msgstr "上一頁"
+
+msgid "Previous period"
+msgstr "上期"
 
 msgid "Previous prompts"
 msgstr "歷史提示詞"

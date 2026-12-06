@@ -5,11 +5,12 @@ import {
 	cloudUsageQueries,
 } from "@superset/ui/cloud-usage-page";
 import { PageLink } from "@superset/ui/page-link";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { CloudUsageLink } from "../../../../components/CloudUsageLink";
 import { useCloudUsagePeriod } from "../../../../hooks/useCloudUsagePeriod";
+import { cloudUsageRoute } from "../../../../utils/cloudUsageRoute";
 
 interface CloudWorkspaceSettingsProps {
 	workspaceId: string;
@@ -22,6 +23,7 @@ export function CloudWorkspaceSettings({
 }: CloudWorkspaceSettingsProps) {
 	const canOpen =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
+	const navigate = useNavigate();
 	const { periods, period, range } = useCloudUsagePeriod(periodId);
 	const queries = cloudUsageQueries({
 		range,
@@ -50,9 +52,10 @@ export function CloudWorkspaceSettings({
 	return (
 		<CloudWorkspacePage
 			Link={CloudUsageLink}
-			workspaceId={workspaceId}
 			periods={periods}
 			period={period}
+			workspaceId={workspaceId}
+			navigate={(to) => navigate(cloudUsageRoute(to))}
 			workspace={workspace}
 			allTime={allTime}
 			boots={boots}

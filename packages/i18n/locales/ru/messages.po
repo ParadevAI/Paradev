@@ -958,6 +958,9 @@ msgstr "{count, plural, one {в # рабочей области за после�
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, one {в # рабочей области за этот период} few {в # рабочих областях за этот период} many {в # рабочих областях за этот период} other {в # рабочей области за этот период}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, one {в # рабочей области} few {в # рабочих областях} many {в # рабочих областях} other {в # рабочей области}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, one {Объединить # пул-реквест?} few {Объединить # пул-реквеста?} many {Объединить # пул-реквестов?} other {Объединить # пул-реквеста?}}"
 
@@ -6986,6 +6989,9 @@ msgstr "Текущий уровень"
 msgid "Current pace"
 msgstr "Текущий темп"
 
+msgid "Current period"
+msgstr "Текущий период"
+
 msgid "Current plan"
 msgstr "Текущий тариф"
 
@@ -8099,9 +8105,6 @@ msgstr "У каждой поверхности своя типографика. 
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Каждая рабочая область получает свою облачную машину и продолжает работать, когда ноутбук закрыт. Следите за ней с компьютера или телефона."
-
-msgid "Earlier period"
-msgstr "Предыдущий период"
 
 msgid "Early 2024"
 msgstr "Начало 2024"
@@ -11357,6 +11360,12 @@ msgstr "Последние 4 недели"
 msgid "Last 6 months"
 msgstr "Последние 6 месяцев"
 
+msgid "Last 7 days"
+msgstr "Последние 7 дней"
+
+msgid "Last 90 days"
+msgstr "Последние 90 дней"
+
 msgid "Last active"
 msgstr "Последней активности"
 
@@ -11424,9 +11433,6 @@ msgstr "Задержка"
 
 msgid "Later messages are removed."
 msgstr "Последующие сообщения будут удалены."
-
-msgid "Later period"
-msgstr "Следующий период"
 
 msgid "Latest"
 msgstr "Последняя"
@@ -16023,6 +16029,9 @@ msgstr "Предыдущее совпадение"
 
 msgid "Previous page"
 msgstr "Предыдущая страница"
+
+msgid "Previous period"
+msgstr "Предыдущий период"
 
 msgid "Previous prompts"
 msgstr "Предыдущие промпты"

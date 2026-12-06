@@ -958,6 +958,9 @@ msgstr "{count, plural, other {di # workspace dalam 30 hari terakhir}}"
 msgid "{count, plural, one {in # workspace this period} other {in # workspaces this period}}"
 msgstr "{count, plural, other {di # workspace pada periode ini}}"
 
+msgid "{count, plural, one {in # workspace} other {in # workspaces}}"
+msgstr "{count, plural, other {di # workspace}}"
+
 msgid "{count, plural, one {Merge # pull request?} other {Merge # pull requests?}}"
 msgstr "{count, plural, other {Merge # pull request?}}"
 
@@ -6986,6 +6989,9 @@ msgstr "Level saat ini"
 msgid "Current pace"
 msgstr "Laju saat ini"
 
+msgid "Current period"
+msgstr "Periode saat ini"
+
 msgid "Current plan"
 msgstr "Paket saat ini"
 
@@ -8099,9 +8105,6 @@ msgstr "Tiap permukaan punya tipografinya sendiri. Perubahan langsung terlihat d
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Setiap workspace mendapat mesin cloud sendiri dan tetap bekerja saat laptop Anda tertutup. Pantau dari desktop atau ponsel Anda."
-
-msgid "Earlier period"
-msgstr "Periode sebelumnya"
 
 msgid "Early 2024"
 msgstr "Awal 2024"
@@ -11357,6 +11360,12 @@ msgstr "4 minggu terakhir"
 msgid "Last 6 months"
 msgstr "6 bulan terakhir"
 
+msgid "Last 7 days"
+msgstr "7 hari terakhir"
+
+msgid "Last 90 days"
+msgstr "90 hari terakhir"
+
 msgid "Last active"
 msgstr "Terakhir aktif"
 
@@ -11424,9 +11433,6 @@ msgstr "Latensi"
 
 msgid "Later messages are removed."
 msgstr "Pesan berikutnya akan dihapus."
-
-msgid "Later period"
-msgstr "Periode berikutnya"
 
 msgid "Latest"
 msgstr "Terbaru"
@@ -16023,6 +16029,9 @@ msgstr "Kecocokan sebelumnya"
 
 msgid "Previous page"
 msgstr "Halaman sebelumnya"
+
+msgid "Previous period"
+msgstr "Periode sebelumnya"
 
 msgid "Previous prompts"
 msgstr "Prompt sebelumnya"
