@@ -99,7 +99,7 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 				}
 			>
 				{report.isSuccess ? (
-					<div className="flex flex-col gap-4 animate-in fade-in-0 duration-200 motion-reduce:animate-none">
+					<div className="flex flex-col gap-4 transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none">
 						<DialogHeader className="my-auto">
 							<DialogTitle>
 								<Trans>Thanks, we got it</Trans>

@@ -128,7 +128,18 @@ export const Submitted: Story = {
 		await userEvent.click(dialog.getByRole("button", { name: "Send report" }));
 		const thanks = await dialog.findByText("Thanks, we got it");
 		await waitFor(() => expect(thanks).toBeVisible());
-		await expect(element.getBoundingClientRect().height).toBe(height);
+		const box = element.getBoundingClientRect();
+		await expect(box.height).toBe(height);
+		const header = thanks.parentElement?.getBoundingClientRect();
+		const close = dialog
+			.getAllByRole("button", { name: "Close" })
+			.map((button) => button.getBoundingClientRect())
+			.sort((a, b) => b.top - a.top)[0];
+		if (!header || !close) throw new Error("Thank-you layout missing");
+		const above = header.top - box.top;
+		const below = close.top - header.bottom;
+		await expect(Math.abs(above - below)).toBeLessThan(16);
+		await expect(box.bottom - close.bottom).toBeLessThan(40);
 	},
 };
 
