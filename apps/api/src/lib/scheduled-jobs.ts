@@ -9,6 +9,7 @@ import { purgeExpiredDeletions } from "@/app/api/account/jobs/purge-expired-dele
 import { evaluateAutomationSchedules } from "@/app/api/automations/evaluate/route";
 import { enforceIngestRetention } from "@/app/api/ingest/jobs/enforce-retention/route";
 import { maintainIngestPartitions } from "@/app/api/ingest/jobs/maintain-partitions/route";
+import { renewGmailWatches } from "@/app/api/integrations/google/jobs/renew-watches/route";
 import { suspendIcedIntegrations } from "@/app/api/integrations/jobs/suspend/route";
 import { refreshLinearTokens } from "@/app/api/integrations/linear/jobs/refresh-tokens/route";
 import { sweepAbandonedLinearDeliveries } from "@/app/api/integrations/linear/jobs/sweep-abandoned/route";
@@ -83,6 +84,11 @@ const scheduledJobs: Record<
 	"teams-renew-subscriptions": {
 		cron: "0 * * * *",
 		run: () => renewTeamsSubscriptions(),
+		productionOnly: true,
+	},
+	"google-renew-watches": {
+		cron: "0 6 * * *",
+		run: () => renewGmailWatches(),
 		productionOnly: true,
 	},
 };
