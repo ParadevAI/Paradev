@@ -232,16 +232,20 @@ to `main.ts`, run `bun run --cwd apps/mobile storybook-generate`.
 Mobile stories follow the rules above, with these changes:
 
 - Import from `@storybook/react-native`. Callbacks are `action("...")` from `storybook/actions`.
-- Titles are `<area>/<Name>`: `ui`, `components`, `modules`, `auth`, `root`, `shared` (for
-  `screens/(authenticated)/components`), `home`, `workspace`, `pull-request`, `pages`, `settings`,
-  `voice`.
+- Titles are `<area>/<Name>`: `ui`, `ai-elements`, `components`, `modules`, `auth`, `root`,
+  `shared` (for `screens/(authenticated)/components`), `home`, `workspace`, `pull-request`, `pages`,
+  `settings`, `voice`.
 - The preview is dark and pads the story. Rows, cards and sheets that are as wide as the screen
   set `parameters: { fullBleed: true }`.
+- A component that is a list (`FlatList` and the lists built on it) sets
+  `parameters: { ownsScroll: true }`, so the preview does not put it in its ScrollView.
+- Images are data URIs from `.rnstorybook/fixtures/images.ts`, never remote URLs.
 - A component that needs the router, the auth session, tRPC or host data has no story.
 
 To open stories from a script, start Metro with a channel server and select a story over HTTP:
 
 ```bash
+cd apps/mobile
 STORYBOOK_ENABLED=true STORYBOOK_WS_HOST=localhost STORYBOOK_WS_PORT=7007 \
   bunx expo start --dev-client --port 8081
 curl -s localhost:7007/index.json                       # every story id

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
+import { LOGO_IMAGE } from "@/.rnstorybook/fixtures/images";
 import { OrganizationAvatar } from "./OrganizationAvatar";
 
 const meta = {
@@ -22,5 +23,5 @@ export const Large: Story = { args: { name: "Northwind Labs", size: 64 } };
 export const NoName: Story = { args: { name: null } };
 
 export const WithLogo: Story = {
-	args: { name: "GitHub", logo: "https://github.com/github.png" },
+	args: { name: "GitHub", logo: LOGO_IMAGE },
 };

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
+import { LOGO_IMAGE } from "@/.rnstorybook/fixtures/images";
 import { ProjectAvatar } from "./ProjectAvatar";
 
 const meta = {
@@ -19,5 +20,5 @@ export const Large: Story = { args: { name: "web-dashboard", size: 48 } };
 export const NoName: Story = { args: { name: null, size: 48 } };
 
 export const WithIcon: Story = {
-	args: { iconUrl: "https://github.com/ParadevAI.png", size: 48 },
+	args: { iconUrl: LOGO_IMAGE, size: 48 },
 };

@@ -40,6 +40,11 @@ export const DraftPullRequest: Story = {
 	args: { pullRequest: pullRequest("draft") },
 };
 
+/** Waiting in the merge queue. */
+export const QueuedPullRequest: Story = {
+	args: { pullRequest: pullRequest("queued") },
+};
+
 export const MergedPullRequest: Story = {
 	args: { pullRequest: pullRequest("merged") },
 };

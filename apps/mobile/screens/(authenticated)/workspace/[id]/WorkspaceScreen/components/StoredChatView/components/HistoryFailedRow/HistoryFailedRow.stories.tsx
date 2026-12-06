@@ -5,6 +5,7 @@ import { HistoryFailedRow } from "./HistoryFailedRow";
 const meta = {
 	title: "workspace/HistoryFailedRow",
 	component: HistoryFailedRow,
+	parameters: { fullBleed: true },
 	args: { retrying: false, onRetry: action("retry") },
 } satisfies Meta<typeof HistoryFailedRow>;
 

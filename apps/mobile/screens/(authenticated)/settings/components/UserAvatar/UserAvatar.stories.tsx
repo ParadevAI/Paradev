@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
+import { SECOND_PERSON_PHOTO } from "@/.rnstorybook/fixtures/images";
 import { UserAvatar } from "./UserAvatar";
 
 const meta = {
@@ -15,7 +16,7 @@ type Story = StoryObj<typeof meta>;
 export const Initials: Story = {};
 
 export const Photo: Story = {
-	args: { name: "Kiet Ho", image: "https://github.com/Kitenite.png" },
+	args: { name: "Kiet Ho", image: SECOND_PERSON_PHOTO },
 };
 
 /** Only the first two names count. */
@@ -23,5 +24,5 @@ export const ThreeNames: Story = { args: { name: "Maria José Fernández" } };
 
 /** The profile header size. */
 export const Large: Story = {
-	args: { className: "size-16", textClassName: "text-xl" },
+	args: { className: "size-20", textClassName: "text-xl" },
 };

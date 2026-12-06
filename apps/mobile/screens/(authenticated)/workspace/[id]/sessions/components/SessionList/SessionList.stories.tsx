@@ -47,7 +47,7 @@ const ROWS = [
 const meta = {
 	title: "workspace/SessionList",
 	component: SessionList,
-	parameters: { fullBleed: true },
+	parameters: { fullBleed: true, ownsScroll: true },
 	decorators: [
 		(Story) => (
 			<View className="h-[420px] w-full">

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { action } from "storybook/actions";
+import { PERSON_PHOTO, SCREENSHOT_IMAGE } from "@/.rnstorybook/fixtures/images";
 import type { ComposerAttachment } from "../../Composer.types";
 import { ComposerAttachmentTray } from "./ComposerAttachmentTray";
 
@@ -75,11 +76,11 @@ export const LongFileName: Story = {
 export const Images: Story = {
 	args: {
 		attachments: [
-			{ id: "i1", kind: "image", uri: "https://github.com/octocat.png" },
+			{ id: "i1", kind: "image", uri: SCREENSHOT_IMAGE },
 			{
 				id: "i2",
 				kind: "image",
-				uri: "https://github.com/octocat.png?size=200",
+				uri: PERSON_PHOTO,
 				progress: 0.7,
 			},
 			FILES[0],

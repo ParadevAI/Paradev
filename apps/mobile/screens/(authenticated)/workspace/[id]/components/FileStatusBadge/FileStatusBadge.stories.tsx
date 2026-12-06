@@ -22,5 +22,5 @@ export const Renamed: Story = { args: { status: "renamed" } };
 
 export const Copied: Story = { args: { status: "copied" } };
 
-/** A status the app does not know. */
-export const Unknown: Story = { args: { status: "unmerged" } };
+/** A file type change (git `T`): no style of its own, so the grey fallback. */
+export const Changed: Story = { args: { status: "changed" } };

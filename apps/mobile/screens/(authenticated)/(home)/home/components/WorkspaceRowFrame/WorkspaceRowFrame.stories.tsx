@@ -42,6 +42,7 @@ export const Default: Story = {};
 export const NoChanges: Story = {
 	args: {
 		name: "kiet/fix-login-redirect",
+		accessibilityLabel: "kiet/fix-login-redirect",
 		detailParts: [{ key: "empty", text: "No changes", ink: null }],
 	},
 };
@@ -93,6 +94,7 @@ export const OpenPullRequest: Story = {
 export const CreatedBySomeoneElse: Story = {
 	args: {
 		name: "Add retry to webhook delivery",
+		accessibilityLabel: "Add retry to webhook delivery",
 		detailParts: [{ key: "branch", text: "maria/webhook-retry", ink: null }],
 		trailing: (
 			<UserAvatar
@@ -108,6 +110,7 @@ export const CreatedBySomeoneElse: Story = {
 export const Archived: Story = {
 	args: {
 		name: "Migrate billing to Autumn",
+		accessibilityLabel: "Migrate billing to Autumn",
 		nameMuted: true,
 		detailParts: [{ key: "branch", text: "kiet/autumn-billing", ink: null }],
 	},
@@ -134,6 +137,8 @@ export const Card: Story = {
 export const LongName: Story = {
 	args: {
 		name: "Move the relay reconnect logic out of the terminal pane and into the host-service client",
+		accessibilityLabel:
+			"Move the relay reconnect logic out of the terminal pane and into the host-service client",
 		detailParts: [
 			DIFF,
 			{
@@ -153,6 +158,7 @@ export const List: Story = {
 			<WorkspaceRowFrame
 				{...args}
 				name="Speed up the diff viewer"
+				accessibilityLabel="Speed up the diff viewer"
 				detailParts={[
 					{ key: "diff", text: "+318 −120", ink: null },
 					{ key: "branch", text: "satya/diff-viewer-perf", ink: null },
@@ -162,6 +168,7 @@ export const List: Story = {
 			<WorkspaceRowFrame
 				{...args}
 				name="Bump Expo to SDK 56"
+				accessibilityLabel="Bump Expo to SDK 56"
 				detailParts={[{ key: "branch", text: "deps/expo-56", ink: null }]}
 			/>
 		</View>

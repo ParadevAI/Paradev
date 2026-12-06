@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { View } from "react-native";
 import { action } from "storybook/actions";
+import { PAGE_THUMBNAIL_IMAGE } from "@/.rnstorybook/fixtures/images";
 import type { PageVersion } from "../../../hooks/usePageSharing";
 import { SharedVersionRow } from "./SharedVersionRow";
 
@@ -17,7 +18,7 @@ function version(
 		sha256: `sha-${number}`,
 		createdAt: new Date(createdAt),
 		createdByUserId: "user-kiet",
-		thumbnailUrl: `https://usercontent.paradev.com/pages/page-pricing/v${number}/thumbnail.png`,
+		thumbnailUrl: PAGE_THUMBNAIL_IMAGE,
 	};
 }
 

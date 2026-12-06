@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
+import { SECOND_PERSON_PHOTO } from "@/.rnstorybook/fixtures/images";
 import { ReviewerAvatar } from "./ReviewerAvatar";
 
 const meta = {
@@ -25,7 +26,7 @@ export const Photo: Story = {
 	args: {
 		reviewer: {
 			login: "Kitenite",
-			avatarUrl: "https://github.com/Kitenite.png",
+			avatarUrl: SECOND_PERSON_PHOTO,
 			isTeam: false,
 			state: "APPROVED",
 		},

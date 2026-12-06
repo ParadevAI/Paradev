@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { UserPlus, Users } from "lucide-react-native";
+import { PERSON_PHOTO } from "@/.rnstorybook/fixtures/images";
 import { GranteeAvatar } from "./GranteeAvatar";
 
 const meta = {
@@ -23,7 +24,7 @@ export const Photo: Story = {
 	args: {
 		kind: "person",
 		name: "The Octocat",
-		image: "https://github.com/octocat.png",
+		image: PERSON_PHOTO,
 	},
 };
 
