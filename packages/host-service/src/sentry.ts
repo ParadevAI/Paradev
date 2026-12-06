@@ -61,8 +61,7 @@ export function hostSentryOptions(
 		dsn,
 		// Explicit: from SDK 10.71 logs are on unless this says otherwise.
 		enableLogs: boxLogs,
-		// The hooks instrument modules node imports at runtime; this bundle
-		// inlines them, so registering costs ~35 ms of start-up for nothing.
+		// The bundle inlines every package these hooks would patch.
 		registerEsmLoaderHooks: false,
 		beforeSendLog: boxLogs
 			? createBoxLogFilter({

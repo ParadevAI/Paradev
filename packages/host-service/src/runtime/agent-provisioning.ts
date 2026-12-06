@@ -17,10 +17,10 @@ import { setAgentIntegrationsReady } from "./agent-integrations-ready";
 import { caught } from "./box-log-filter";
 import { seedSandboxPlugins } from "./sandbox-plugins";
 
-/** An agent launch on a box with no cached tree waits for this download; an API that never answers must not hold it. */
-const ORGANIZATION_BUNDLE_TIMEOUT_MS = 10_000;
+/** Agent launches wait for the first pass; an API that never answers must not hold them longer. */
+const FIRST_PASS_DEADLINE_MS = 10_000;
 
-function organizationBundleFetcher() {
+function organizationBundleFetcher(signal?: AbortSignal) {
 	if (env.SUPERSET_HOST_RUN_MODE !== "sandbox") return undefined;
 	const api = createApiClient(
 		env.SUPERSET_API_URL,
@@ -28,10 +28,7 @@ function organizationBundleFetcher() {
 		env.ORGANIZATION_ID,
 	);
 	return (name: string) =>
-		api.plugins.organization.bundle.query(
-			{ name },
-			{ signal: AbortSignal.timeout(ORGANIZATION_BUNDLE_TIMEOUT_MS) },
-		);
+		api.plugins.organization.bundle.query({ name }, { signal });
 }
 
 /**
@@ -63,9 +60,11 @@ function resolveAgentTemplatesDir(): string | undefined {
  */
 async function provisionAgentIntegrations({
 	preferCache,
+	signal,
 }: {
 	preferCache: boolean;
-}): Promise<{ servedFromCache: boolean }> {
+	signal?: AbortSignal;
+}): Promise<{ incomplete: boolean }> {
 	try {
 		const templatesDir = resolveAgentTemplatesDir();
 		if (templatesDir) setAgentSetupTemplatesDir(templatesDir);
@@ -73,7 +72,7 @@ async function provisionAgentIntegrations({
 		// just applied, before setupAgentIntegrations reads it.
 		const seeded = await seedSandboxPlugins(
 			process.env,
-			organizationBundleFetcher(),
+			organizationBundleFetcher(signal),
 			{ preferCache },
 		);
 		// Individual writers soft-fail on missing templates (each is
@@ -124,25 +123,23 @@ async function provisionAgentIntegrations({
 			"[host-service] agent integration provisioning failed (continuing):",
 			caught(error),
 		);
-		return { servedFromCache: false };
+		return { incomplete: false };
 	}
 }
 
-let started = false;
-
 /**
- * Starts provisioning without holding up listen(). Agent launches await
- * `waitForAgentIntegrations()` (./agent-integrations-ready). An organization plugin tree already on the
- * drive is used as it is, and downloaded again after that.
+ * Starts provisioning without holding up listen(). Agent launches await the
+ * first pass (`waitForAgentIntegrations()`), which uses an organization
+ * plugin tree already on the drive and stops downloading at the deadline.
+ * A plugin that got no fresh download is fetched again after it, unbounded.
  */
 export function startAgentIntegrationsProvisioning(): void {
-	if (started) return;
-	started = true;
-	const ready = provisionAgentIntegrations({ preferCache: true });
+	const ready = provisionAgentIntegrations({
+		preferCache: true,
+		signal: AbortSignal.timeout(FIRST_PASS_DEADLINE_MS),
+	});
 	setAgentIntegrationsReady(ready);
-	void ready.then(({ servedFromCache }) =>
-		servedFromCache
-			? provisionAgentIntegrations({ preferCache: false })
-			: undefined,
+	void ready.then(({ incomplete }) =>
+		incomplete ? provisionAgentIntegrations({ preferCache: false }) : undefined,
 	);
 }

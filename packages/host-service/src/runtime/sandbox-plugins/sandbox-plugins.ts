@@ -129,29 +129,29 @@ async function cacheOrganizationTree(
 
 /**
  * With `preferCache`, an organization plugin whose tree the drive already
- * holds is not downloaded; `servedFromCache` tells the caller to seed again
- * without it once the host is up.
+ * holds is not downloaded. `incomplete` is true when an organization plugin
+ * got no fresh download, so the caller can seed again later.
  */
 export async function seedSandboxPlugins(
 	env: NodeJS.ProcessEnv = process.env,
 	fetchOrganizationBundle?: (name: string) => Promise<OrganizationPluginBundle>,
 	{ preferCache = false }: { preferCache?: boolean } = {},
-): Promise<{ servedFromCache: boolean }> {
-	let servedFromCache = false;
+): Promise<{ incomplete: boolean }> {
+	let incomplete = false;
 	const raw = env.SUPERSET_SANDBOX_PLUGINS;
-	if (!raw) return { servedFromCache };
+	if (!raw) return { incomplete };
 
 	let json: unknown;
 	try {
 		json = JSON.parse(raw);
 	} catch {
 		console.warn("[sandbox] SUPERSET_SANDBOX_PLUGINS is not JSON");
-		return { servedFromCache };
+		return { incomplete };
 	}
 	const parsed = sandboxPluginsSchema.safeParse(json);
 	if (!parsed.success) {
 		console.warn("[sandbox] SUPERSET_SANDBOX_PLUGINS is not a plugin list");
-		return { servedFromCache };
+		return { incomplete };
 	}
 
 	const root = getBundledMarketplaceDir();
@@ -172,15 +172,15 @@ export async function seedSandboxPlugins(
 			cached && existsSync(join(cached.installPath, "plugin.json"))
 				? cached
 				: null;
-		const skipFetch = preferCache && usableCache !== null;
-		if (skipFetch && fetchOrganizationBundle) servedFromCache = true;
-		const fetched =
+		const downloadable =
 			!shipped &&
-			!skipFetch &&
-			fetchOrganizationBundle &&
-			isOrganizationMarketplace(plugin.marketplace)
+			fetchOrganizationBundle !== undefined &&
+			isOrganizationMarketplace(plugin.marketplace);
+		const fetched =
+			downloadable && !(preferCache && usableCache)
 				? await cacheOrganizationTree(plugin.name, fetchOrganizationBundle)
 				: undefined;
+		if (downloadable && !fetched) incomplete = true;
 		const version = shipped
 			? treeVersion(dir, plugin.version)
 			: (fetched?.version ?? usableCache?.version ?? plugin.version);
@@ -209,5 +209,5 @@ export async function seedSandboxPlugins(
 		entries.length,
 		toolsOnly,
 	);
-	return { servedFromCache };
+	return { incomplete };
 }

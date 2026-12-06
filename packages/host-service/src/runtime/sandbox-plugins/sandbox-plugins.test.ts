@@ -22,6 +22,10 @@ import {
 	packPluginBundle,
 	pluginBundleHash,
 } from "@superset/shared/plugins/bundle";
+import {
+	setAgentIntegrationsReady,
+	waitForAgentIntegrations,
+} from "../agent-integrations-ready";
 import { seedSandboxPlugins } from "./sandbox-plugins";
 
 let home: string;
@@ -221,11 +225,45 @@ describe("seedSandboxPlugins", () => {
 		);
 
 		expect(downloads).toBe(0);
-		expect(seeded.servedFromCache).toBe(true);
+		expect(seeded.incomplete).toBe(true);
 		expect(ledger().plugins[0]).toMatchObject({
 			version: "2.0.0",
 			installPath: cached,
 		});
+	});
+
+	it("holds an agent launch until the first pass ends at its deadline", async () => {
+		const deadline = AbortSignal.timeout(50);
+		const first = seedSandboxPlugins(
+			{
+				SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+					{
+						marketplace: "organization-org-1",
+						name: "team-tools",
+						version: "1.0.0",
+						enabled: true,
+					},
+				]),
+			},
+			() =>
+				new Promise((_, reject) =>
+					deadline.addEventListener("abort", () => reject(deadline.reason)),
+				),
+			{ preferCache: true },
+		);
+		setAgentIntegrationsReady(first);
+		let launched = false;
+		const launch = waitForAgentIntegrations().then(() => {
+			launched = true;
+		});
+
+		await Bun.sleep(10);
+		expect(launched).toBe(false);
+		await launch;
+		expect(deadline.aborted).toBe(true);
+		expect((await first).incomplete).toBe(true);
+		expect(ledger().plugins[0]).not.toHaveProperty("installPath");
+		setAgentIntegrationsReady(Promise.resolve());
 	});
 
 	it("leaves no partial tree behind when the copy fails", async () => {
