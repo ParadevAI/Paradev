@@ -21090,6 +21090,9 @@ msgstr "I fondi e i business angel che sostengono il nostro team."
 msgid "The future home for reusable Paradev agent configs, prompts, and setup guides."
 msgstr "La futura casa di configurazioni, prompt e guide di setup riutilizzabili per gli agenti Paradev."
 
+msgid "The GitHub App cannot reach a repository in this environment. Give it access on GitHub, then build again."
+msgstr "La GitHub App non riesce ad accedere a un repository di questo ambiente. Concedile l'accesso su GitHub, poi esegui di nuovo la build."
+
 #. placeholder {0}: info.version
 msgid "The host came back on {0}, not {targetVersion}."
 msgstr "L'host è tornato alla {0}, non alla {targetVersion}."

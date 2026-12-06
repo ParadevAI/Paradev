@@ -21090,6 +21090,9 @@ msgstr "저희 팀을 후원하는 펀드와 엔젤 투자자입니다."
 msgid "The future home for reusable Paradev agent configs, prompts, and setup guides."
 msgstr "재사용 가능한 Paradev 에이전트 설정, 프롬프트, 셋업 가이드가 모일 공간입니다."
 
+msgid "The GitHub App cannot reach a repository in this environment. Give it access on GitHub, then build again."
+msgstr "GitHub App이 이 환경의 저장소에 접근할 수 없습니다. GitHub에서 접근 권한을 부여한 다음 다시 빌드하세요."
+
 #. placeholder {0}: info.version
 msgid "The host came back on {0}, not {targetVersion}."
 msgstr "호스트가 {targetVersion}이(가) 아닌 {0}(으)로 돌아왔습니다."

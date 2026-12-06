@@ -29,6 +29,7 @@ export type BuildRefusalReason =
 	| "not-found"
 	| "not-paid"
 	| "no-repositories"
+	| "repositories-out-of-reach"
 	| "no-install"
 	| "already-running"
 	| "rate-limited";
@@ -80,6 +81,36 @@ export async function deleteStaleBuildBoxes(
 		await remove(name).catch((error: unknown) =>
 			console.error(`[environment-build] could not delete box ${name}`, error),
 		);
+	}
+}
+
+export function isRepositoryOutOfInstallationReach(error: unknown): boolean {
+	const { name, status, message } = (error ?? {}) as {
+		name?: unknown;
+		status?: unknown;
+		message?: unknown;
+	};
+	return (
+		name === "HttpError" &&
+		status === 422 &&
+		typeof message === "string" &&
+		message.includes("not accessible to the parent installation")
+	);
+}
+
+async function buildToken(
+	repositories: Parameters<typeof installationTokenFor>[0],
+): Promise<string | null> {
+	try {
+		return (await installationTokenFor(repositories))?.token ?? null;
+	} catch (error) {
+		if (isRepositoryOutOfInstallationReach(error)) {
+			throw new BuildRefused(
+				"repositories-out-of-reach",
+				"The GitHub App cannot reach a repository in this environment. Give it access on GitHub, then build again.",
+			);
+		}
+		throw error;
 	}
 }
 
@@ -154,7 +185,7 @@ export async function startEnvironmentBuild(args: {
 		config: environment.config,
 		repo: primary,
 		branch: primary.defaultBranch,
-		token: (await installationTokenFor(repositories))?.token ?? null,
+		token: await buildToken(repositories),
 	});
 	if (!hooks?.install) {
 		throw new BuildRefused(

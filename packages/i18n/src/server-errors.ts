@@ -549,6 +549,13 @@ export const serverErrorMessages: Record<
 					"This environment has no [install] to build. Add one to its config in Settings, Environments.",
 			}),
 		),
+	"serverError.environment.repositoriesOutOfReach": () =>
+		i18n._(
+			msg({
+				message:
+					"The GitHub App cannot reach a repository in this environment. Give it access on GitHub, then build again.",
+			}),
+		),
 	"serverError.environment.manualBuildsRateLimited": (params) =>
 		i18n._(
 			msg({

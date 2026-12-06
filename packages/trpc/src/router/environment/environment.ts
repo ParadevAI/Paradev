@@ -353,6 +353,10 @@ const BUILD_REFUSALS: Record<
 		code: "PRECONDITION_FAILED",
 		i18nKey: "serverError.cloudWorkspace.environmentHasNoRepositories",
 	},
+	"repositories-out-of-reach": {
+		code: "PRECONDITION_FAILED",
+		i18nKey: "serverError.environment.repositoriesOutOfReach",
+	},
 	"no-install": {
 		code: "PRECONDITION_FAILED",
 		i18nKey: "serverError.environment.noInstall",

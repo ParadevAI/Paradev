@@ -21090,6 +21090,9 @@ msgstr "私たちのチームを支援するファンドとエンジェル投資
 msgid "The future home for reusable Paradev agent configs, prompts, and setup guides."
 msgstr "再利用可能なParadevエージェント設定、プロンプト、セットアップガイドの今後の公開場所。"
 
+msgid "The GitHub App cannot reach a repository in this environment. Give it access on GitHub, then build again."
+msgstr "GitHub App がこの環境のリポジトリにアクセスできません。GitHub でアクセスを許可してから、もう一度ビルドしてください。"
+
 #. placeholder {0}: info.version
 msgid "The host came back on {0}, not {targetVersion}."
 msgstr "ホストは{targetVersion}ではなく{0}で復帰しました。"
