@@ -68,6 +68,7 @@ export const SANDBOX_ALLOWED_PROCEDURES: ReadonlySet<string> = new Set([
 	"connectors.connectApiKey",
 	"connectors.get",
 	"connectors.status",
+	"environment.archive",
 	"environment.builds",
 	"environment.create",
 	"environment.get",
