@@ -25,6 +25,7 @@ export function acpHarnessFactory(
 			resolveAttachment,
 			storeImage: storeAgentImage,
 			...(entry.startModeId ? { defaultModeId: entry.startModeId } : {}),
+			...(entry.failureReply ? { failureReply: entry.failureReply } : {}),
 			...(entry.replanFromModeId
 				? { replanFromModeId: entry.replanFromModeId }
 				: {}),
