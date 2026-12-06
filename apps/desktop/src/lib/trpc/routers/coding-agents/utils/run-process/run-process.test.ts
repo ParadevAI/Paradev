@@ -1,17 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runProcess } from "./run-process";
-
-function isAlive(pid: number): boolean {
-	try {
-		process.kill(pid, 0);
-		return true;
-	} catch {
-		return false;
-	}
-}
 
 describe("runProcess", () => {
 	test("kills the child when the install is cancelled", async () => {
@@ -30,25 +23,22 @@ describe("runProcess", () => {
 	test.skipIf(process.platform === "win32")(
 		"kills what the child started too",
 		async () => {
-			const pidFile = join(mkdtempSync(join(tmpdir(), "run-process-")), "pid");
+			const ready = join(mkdtempSync(join(tmpdir(), "run-process-")), "ready");
+			execFileSync("/usr/bin/mkfifo", [ready]);
 			const controller = new AbortController();
+			// The grandchild holds the child's stdout, so the run settles only once it is dead.
 			const result = runProcess(
 				"/bin/sh",
-				["-c", `/bin/sleep 30 & echo $! > "${pidFile}"; wait`],
+				["-c", `/bin/sleep 30 & echo > "${ready}"; wait`],
 				{
 					env: { PATH: "/bin:/usr/bin" },
 					timeoutMs: 10_000,
 					signal: controller.signal,
 				},
 			);
-			while (!existsSync(pidFile) || !readFileSync(pidFile, "utf8").trim()) {
-				await Bun.sleep(10);
-			}
-			const grandchild = Number(readFileSync(pidFile, "utf8"));
+			await readFile(ready);
 			controller.abort();
-			await result;
-			await Bun.sleep(50);
-			expect(isAlive(grandchild)).toBe(false);
+			expect((await result).code).toBeNull();
 		},
 	);
 });
