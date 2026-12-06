@@ -22,6 +22,15 @@ describe("stripHtml", () => {
 		expect(stripHtml("> <p>Quoted</p>")).toBe("> Quoted");
 		expect(stripHtml("- item\n  <p>Continued</p>")).toBe("- item\n  Continued");
 		expect(stripHtml("`x` - <p>text</p>")).toBe("`x` - text");
+		expect(stripHtml("**<p>Bold</p>**")).toBe("**Bold**");
+		expect(stripHtml("<!-- a long template note -->Fix</p>\n- item")).toBe(
+			"Fix\n- item",
+		);
+	});
+
+	test("block tags beside code keep the words apart", () => {
+		expect(stripHtml("<p>Run</p>`tests`")).toBe("Run `tests`");
+		expect(stripHtml("`tests`<p>pass</p>")).toBe("`tests` pass");
 	});
 
 	test("inline tags leave the text joined", () => {
