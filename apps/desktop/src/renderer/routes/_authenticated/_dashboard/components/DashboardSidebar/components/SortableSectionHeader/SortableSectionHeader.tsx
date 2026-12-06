@@ -1,7 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { SESSIONS_TAG_SCOPE } from "@superset/shared/workspace-tags";
-import { useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
 import { useDashboardSidebarSectionRename } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/components/DashboardSidebarSectionRenameContext";
@@ -9,13 +8,13 @@ import { parseSidebarFolderKey } from "renderer/routes/_authenticated/utils/work
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
 import { PROJECT_COLOR_DEFAULT } from "shared/constants/project-colors";
 import { getBlockedDragProps } from "../../hooks/useBlockedDragNotice";
+import { useHidesActiveWorkspace } from "../../hooks/useHidesActiveWorkspace";
 import { useDashboardSidebarDnd } from "../../hooks/useSidebarDnd";
 import { useDashboardSidebarActions } from "../../providers/DashboardSidebarActionsProvider";
 import type {
 	DashboardSidebarSection,
 	DashboardSidebarWorkspaceIndentation,
 } from "../../types";
-import { isWorkspaceRouteActive } from "../../utils/isWorkspaceRouteActive";
 import { DashboardSidebarGroupHeader } from "../DashboardSidebarGroupHeader";
 import {
 	DashboardSidebarSectionActionsDropdown,
@@ -64,13 +63,10 @@ export function SortableSectionHeader({
 		isDragging,
 	} = useSortable({ id: sortableId, disabled: isChildDragDisabled });
 
-	const hidesActiveWorkspace = useRouterState({
-		select: (state) =>
-			section.isCollapsed &&
-			section.workspaces.some((workspace) =>
-				isWorkspaceRouteActive(state, workspace.id),
-			),
-	});
+	const hidesActiveWorkspace = useHidesActiveWorkspace(
+		section.isCollapsed,
+		section.workspaces,
+	);
 
 	const hasColor =
 		section.color != null && section.color !== PROJECT_COLOR_DEFAULT;
