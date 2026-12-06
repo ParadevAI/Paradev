@@ -12,15 +12,21 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** No photo: the first letters of the first two names. */
+/** No photo: the first letters of the first and last names. */
 export const Initials: Story = {};
 
 export const Photo: Story = {
 	args: { name: "Kiet Ho", image: SECOND_PERSON_PHOTO },
 };
 
-/** Only the first two names count. */
+/** Only the first and last names count. */
 export const ThreeNames: Story = { args: { name: "Maria José Fernández" } };
+
+/** Extra spaces around and between the names. */
+export const ExtraSpaces: Story = { args: { name: "  Satya   Patel " } };
+
+/** No name yet. */
+export const EmptyName: Story = { args: { name: "" } };
 
 /** The profile header size. */
 export const Large: Story = {

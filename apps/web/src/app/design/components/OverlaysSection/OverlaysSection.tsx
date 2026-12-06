@@ -1,8 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -68,6 +67,7 @@ import { ComponentCard } from "../ComponentCard";
 import { ShowcaseSection } from "../ShowcaseSection";
 
 export function OverlaysSection() {
+	const { i18n } = useLingui();
 	return (
 		<ShowcaseSection
 			id="overlays"
@@ -363,7 +363,7 @@ export function OverlaysSection() {
 						<CommandEmpty>
 							<Trans>No results found.</Trans>
 						</CommandEmpty>
-						<CommandGroup heading="Workspaces">
+						<CommandGroup heading={i18n._(msg({ message: "Workspaces" }))}>
 							<CommandItem>
 								<RocketIcon />
 								<Trans>New workspace</Trans>
@@ -375,7 +375,7 @@ export function OverlaysSection() {
 							</CommandItem>
 						</CommandGroup>
 						<CommandSeparator />
-						<CommandGroup heading="Settings">
+						<CommandGroup heading={i18n._(msg({ message: "Settings" }))}>
 							<CommandItem>
 								<SettingsIcon />
 								<Trans>Open settings</Trans>

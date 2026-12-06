@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { messages as frenchMessages } from "@superset/i18n/messages/fr";
+import { I18nProvider } from "@superset/i18n/react";
 import { expect, within } from "storybook/test";
 import { DataSection } from "./DataSection";
 
@@ -24,5 +26,20 @@ export const Default: Story = {
 				selector: "td",
 			}),
 		).toBeVisible();
+	},
+};
+
+export const French: Story = {
+	decorators: [
+		(Story) => (
+			<I18nProvider locale="fr" initialMessages={frenchMessages}>
+				<Story />
+			</I18nProvider>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("En cours")).toBeVisible();
+		await expect(canvas.queryByText("Running")).not.toBeInTheDocument();
 	},
 };

@@ -807,6 +807,9 @@ msgstr "{actor} 님이 워크스페이스 {workspace}의 연결을 해제했습�
 msgid "{actual} so far · ~{projected} projected"
 msgstr "현재 {actual} · 예상 ~{projected}"
 
+msgid "{agentId} is watching"
+msgstr "{agentId}이(가) 지켜보는 중"
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel}에서는 서브 에이전트에게 메시지를 보낼 수 없습니다."
 
@@ -2874,6 +2877,9 @@ msgstr "에이전트가 여러 파일에 걸친 변경을 처음부터 끝까지
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "여기서 에이전트가 아직 작업 중입니다. 다시 시도하면 중지하고 이동합니다."
 
+msgid "An agent is watching"
+msgstr "에이전트가 지켜보는 중"
+
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "에이전트가 클라우드 워크스페이스에서 이 환경을 설정합니다(약 20분 이상). 의존성을 설치하고 설정 구성을 작성하며 필요한 시크릿을 요청합니다. 언제든 중단하거나 워크스페이스에서 직접 이어받아 설정을 마칠 수 있습니다."
 
@@ -4511,6 +4517,9 @@ msgstr "MCP 서버 확인 중…"
 
 msgid "Checking out a PR requires a project"
 msgstr "PR을 체크아웃하려면 프로젝트가 필요합니다"
+
+msgid "Checking pull requests"
+msgstr "풀 리퀘스트 확인 중"
 
 msgid "Checking pull requests in {what}"
 msgstr "{what}의 풀 리퀘스트 확인 중"
@@ -9403,6 +9412,9 @@ msgstr "web의 새 오류를 고쳐 줘. 각각 테스트로 재현하고 초안
 msgid "Fix production bugs"
 msgstr "프로덕션 버그 수정"
 
+msgid "Fix the failing tests"
+msgstr "실패한 테스트 수정"
+
 msgid "fix-auth-redirect"
 msgstr "fix-auth-redirect"
 
@@ -9721,6 +9733,9 @@ msgstr "전체 액세스"
 
 msgid "Full access skips most approvals, but the agent still asks before some risky actions."
 msgstr "전체 액세스는 대부분의 승인을 건너뛰지만, 일부 위험한 작업 전에는 에이전트가 여전히 확인을 요청합니다."
+
+msgid "Full app sidebar system (SidebarProvider, SidebarMenu…)"
+msgstr "전체 앱 사이드바 시스템(SidebarProvider, SidebarMenu…)"
 
 msgid "Full changelog →"
 msgstr "전체 변경 로그 →"
@@ -11863,6 +11878,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "프로젝트 목록 조회 중"
 
+msgid "Listing sessions"
+msgstr "세션 나열 중"
+
 msgid "Listing sessions in {what}"
 msgstr "{what}의 세션 나열 중"
 
@@ -13008,6 +13026,9 @@ msgstr "새 채팅"
 
 msgid "New Chat"
 msgstr "새 채팅"
+
+msgid "New comments on this page are sent to the agent as you leave them."
+msgstr "이 페이지에 남기는 새 댓글은 남기는 즉시 에이전트에게 전송됩니다."
 
 msgid "New environment"
 msgstr "새 환경"
@@ -14942,6 +14963,12 @@ msgstr "{appName}을(를) 여는 중…"
 msgid "Opening {what}"
 msgstr "{what} 여는 중"
 
+msgid "Opening a page"
+msgstr "페이지 여는 중"
+
+msgid "Opening a screen"
+msgstr "화면 여는 중"
+
 msgid "Opening files"
 msgstr "파일 열기"
 
@@ -16589,6 +16616,9 @@ msgstr "React Native"
 msgid "React with {name}"
 msgstr "{name}(으)로 반응"
 
+msgid "react-hook-form bindings (FormField, FormItem, FormMessage…)"
+msgstr "react-hook-form 바인딩(FormField, FormItem, FormMessage…)"
+
 msgid "Reaction added"
 msgstr "반응 추가됨"
 
@@ -16720,6 +16750,9 @@ msgstr "읽는 중"
 msgid "Reading {what}"
 msgstr "{what} 읽는 중"
 
+msgid "Reading a session"
+msgstr "세션 읽는 중"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "자동화 읽는 중"
@@ -16840,6 +16873,9 @@ msgstr "최근 본 항목"
 msgid "Recents"
 msgstr "최근 항목"
 
+msgid "Recharts container + tooltip themed via --chart-1…5 tokens"
+msgstr "--chart-1…5 토큰으로 테마가 적용된 Recharts 컨테이너와 툴팁"
+
 msgid "Recommended size 256×256."
 msgstr "권장 크기 256×256."
 
@@ -16893,6 +16929,9 @@ msgstr "투명도 줄이기"
 
 msgid "Ref {ref} · Path {path}"
 msgstr "Ref {ref} · 경로 {path}"
+
+msgid "Refactor to shared helper"
+msgstr "공유 헬퍼로 리팩터링"
 
 msgid "Referenced, not demoed"
 msgstr "참조만 하고 시연하지 않음"
@@ -17591,6 +17630,9 @@ msgstr "{label} 다시 시작하는 중…"
 msgid "Restarting {what}"
 msgstr "{what} 다시 시작 중"
 
+msgid "Restarting a workspace"
+msgstr "워크스페이스 다시 시작 중"
+
 msgid "Restarting agents on {accountLabel}."
 msgstr "{accountLabel}에서 에이전트를 다시 시작하는 중입니다."
 
@@ -17624,6 +17666,9 @@ msgstr "플랜 복원"
 
 msgid "restore the agent defaults"
 msgstr "에이전트 기본값을 복원할"
+
+msgid "Restore the conversation to this point"
+msgstr "대화를 이 시점으로 복원"
 
 msgid "Restore this automation to run it"
 msgstr "실행하려면 이 자동화를 복원하세요"
@@ -18854,6 +18899,9 @@ msgstr "채팅으로 보내기 ({draftCount})"
 
 msgid "Sending"
 msgstr "보내는 중"
+
+msgid "Sending a message"
+msgstr "메시지 보내는 중"
 
 msgid "Sending a message to {what}"
 msgstr "{what}에 메시지 보내는 중"
@@ -20109,6 +20157,9 @@ msgstr "새 채팅을 시작하는 중…"
 msgid "Starting a workspace on this pull request"
 msgstr "이 풀 리퀘스트로 워크스페이스를 시작하는 중"
 
+msgid "Starting an agent"
+msgstr "에이전트 시작 중"
+
 msgid "Starting an agent in {what}"
 msgstr "{what}에서 에이전트 시작 중"
 
@@ -20267,6 +20318,9 @@ msgstr "사용량 한도로 중단됨"
 msgid "Stopped moving {name}"
 msgstr "{name} 옮기기를 중지했습니다"
 
+msgid "Stopping an agent"
+msgstr "에이전트 중지 중"
+
 msgid "Stopping the agent in {what}"
 msgstr "{what}의 에이전트 중지 중"
 
@@ -20354,6 +20408,9 @@ msgstr "스위트, 그리고 공용 앱 컴포넌트입니다. import 경로를 
 
 msgid "Summarize the changes in this workspace"
 msgstr "이 워크스페이스의 변경 사항을 요약해 줘"
+
+msgid "Summarize this diff"
+msgstr "이 diff 요약"
 
 msgid "Summarizes the chat to free up context."
 msgstr "채팅을 요약해 컨텍스트를 확보합니다."
@@ -21360,6 +21417,17 @@ msgstr "턴이 실패했습니다"
 
 msgid "The update can also:"
 msgstr "업데이트 후 추가로 가능한 작업:"
+
+msgid "The user wants the tooltip to show only the shortcut.\n"
+"\n"
+"1. Find the tooltip call sites.\n"
+"2. Drop the label, keep the `HotkeyLabel` keycaps.\n"
+"3. Verify the Kbd styling stays visible on the chip background."
+msgstr "사용자는 툴팁에 단축키만 표시하기를 원합니다.\n"
+"\n"
+"1. 툴팁 호출 위치를 찾습니다.\n"
+"2. 레이블을 제거하고 `HotkeyLabel` 키캡은 유지합니다.\n"
+"3. Kbd 스타일이 칩 배경에서도 보이는지 확인합니다."
 
 msgid "The very beginning"
 msgstr "맨 처음"
@@ -23812,6 +23880,9 @@ msgstr "먼저 메시지를 작성하세요"
 
 msgid "Write a note and pick an agent. Your note arrives with the element's code and a cropped screenshot."
 msgstr "메모를 쓰고 에이전트를 고르세요. 메모는 요소의 코드와 잘라낸 스크린샷과 함께 전달됩니다."
+
+msgid "Write a PR description"
+msgstr "PR 설명 작성"
 
 msgid "Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue."
 msgstr "프롬프트를 작성하고 이벤트나 일정을 고르세요. 이벤트로는 리뷰 요청, Slack 메시지, Linear 이슈, Sentry 이슈, 웹훅 등이 있습니다. 실행할 때마다 검토하고 이어서 작업할 수 있는 워크스페이스가 열립니다."

@@ -807,6 +807,9 @@ msgstr "{actor} odłączył(a) obszar roboczy {workspace}"
 msgid "{actual} so far · ~{projected} projected"
 msgstr "{actual} dotąd · ~{projected} prognozowane"
 
+msgid "{agentId} is watching"
+msgstr "{agentId} obserwuje"
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} nie pozwala wysyłać wiadomości do swoich subagentów."
 
@@ -2874,6 +2877,9 @@ msgstr "Agent wykonuje zmiany w wielu plikach od początku do końca."
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Agent nadal tu pracuje. Spróbuj ponownie, aby go zatrzymać i przenieść."
 
+msgid "An agent is watching"
+msgstr "Agent obserwuje"
+
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "Agent skonfiguruje to środowisko w obszarze roboczym w chmurze (około 20 minut lub dłużej): zainstaluje zależności, zapisze konfigurację i poprosi o potrzebne sekrety. W każdej chwili możesz go przerwać albo przejąć pracę w obszarze roboczym i dokończyć konfigurację samodzielnie."
 
@@ -4511,6 +4517,9 @@ msgstr "Sprawdzanie serwerów MCP…"
 
 msgid "Checking out a PR requires a project"
 msgstr "Pobranie PR wymaga projektu"
+
+msgid "Checking pull requests"
+msgstr "Sprawdzam pull requesty"
 
 msgid "Checking pull requests in {what}"
 msgstr "Sprawdzam pull requesty w {what}"
@@ -9403,6 +9412,9 @@ msgstr "Naprawiaj nowe błędy w web. Odtwórz każdy w teście i otwórz szkic 
 msgid "Fix production bugs"
 msgstr "Naprawiaj błędy produkcyjne"
 
+msgid "Fix the failing tests"
+msgstr "Napraw nieudane testy"
+
 msgid "fix-auth-redirect"
 msgstr "fix-auth-redirect"
 
@@ -9721,6 +9733,9 @@ msgstr "Pełny dostęp"
 
 msgid "Full access skips most approvals, but the agent still asks before some risky actions."
 msgstr "Pełny dostęp pomija większość zatwierdzeń, ale agent nadal pyta przed niektórymi ryzykownymi działaniami."
+
+msgid "Full app sidebar system (SidebarProvider, SidebarMenu…)"
+msgstr "Pełny system paska bocznego aplikacji (SidebarProvider, SidebarMenu…)"
 
 msgid "Full changelog →"
 msgstr "Pełny changelog →"
@@ -11863,6 +11878,9 @@ msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Wyświetlanie listy projektów"
 
+msgid "Listing sessions"
+msgstr "Wyświetlam sesje"
+
 msgid "Listing sessions in {what}"
 msgstr "Wyświetlam sesje w {what}"
 
@@ -13008,6 +13026,9 @@ msgstr "Nowy czat"
 
 msgid "New Chat"
 msgstr "Nowy czat"
+
+msgid "New comments on this page are sent to the agent as you leave them."
+msgstr "Nowe komentarze na tej stronie są wysyłane do agenta, gdy tylko je zostawisz."
 
 msgid "New environment"
 msgstr "Nowe środowisko"
@@ -14942,6 +14963,12 @@ msgstr "Otwieranie {appName}…"
 msgid "Opening {what}"
 msgstr "Otwieram {what}"
 
+msgid "Opening a page"
+msgstr "Otwieranie strony"
+
+msgid "Opening a screen"
+msgstr "Otwieranie ekranu"
+
 msgid "Opening files"
 msgstr "Otwieranie plików"
 
@@ -16589,6 +16616,9 @@ msgstr "React Native"
 msgid "React with {name}"
 msgstr "Zareaguj {name}"
 
+msgid "react-hook-form bindings (FormField, FormItem, FormMessage…)"
+msgstr "Powiązania react-hook-form (FormField, FormItem, FormMessage…)"
+
 msgid "Reaction added"
 msgstr "Dodano reakcję"
 
@@ -16720,6 +16750,9 @@ msgstr "Odczyt"
 msgid "Reading {what}"
 msgstr "Czytam {what}"
 
+msgid "Reading a session"
+msgstr "Czytam sesję"
+
 msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Odczytywanie automatyzacji"
@@ -16840,6 +16873,9 @@ msgstr "Ostatnio oglądane"
 msgid "Recents"
 msgstr "Ostatnie"
 
+msgid "Recharts container + tooltip themed via --chart-1…5 tokens"
+msgstr "Kontener Recharts i podpowiedź stylowane tokenami --chart-1…5"
+
 msgid "Recommended size 256×256."
 msgstr "Zalecany rozmiar 256×256."
 
@@ -16893,6 +16929,9 @@ msgstr "Redukuj przezroczystość"
 
 msgid "Ref {ref} · Path {path}"
 msgstr "Ref {ref} · Ścieżka {path}"
+
+msgid "Refactor to shared helper"
+msgstr "Przenieś do wspólnej funkcji pomocniczej"
 
 msgid "Referenced, not demoed"
 msgstr "Wymienione, nie pokazane"
@@ -17591,6 +17630,9 @@ msgstr "Ponowne uruchamianie {label}…"
 msgid "Restarting {what}"
 msgstr "Ponowne uruchamianie {what}"
 
+msgid "Restarting a workspace"
+msgstr "Ponowne uruchamianie obszaru roboczego"
+
 msgid "Restarting agents on {accountLabel}."
 msgstr "Ponowne uruchamianie agentów na {accountLabel}."
 
@@ -17624,6 +17666,9 @@ msgstr "Przywróć plan"
 
 msgid "restore the agent defaults"
 msgstr "przywrócić domyślnych ustawień agenta"
+
+msgid "Restore the conversation to this point"
+msgstr "Przywróć rozmowę do tego miejsca"
 
 msgid "Restore this automation to run it"
 msgstr "Przywróć tę automatyzację, aby ją uruchomić"
@@ -18854,6 +18899,9 @@ msgstr "Wyślij na czat ({draftCount})"
 
 msgid "Sending"
 msgstr "Wysyłanie"
+
+msgid "Sending a message"
+msgstr "Wysyłanie wiadomości"
 
 msgid "Sending a message to {what}"
 msgstr "Wysyłanie wiadomości do {what}"
@@ -20109,6 +20157,9 @@ msgstr "Rozpoczynanie nowego czatu…"
 msgid "Starting a workspace on this pull request"
 msgstr "Uruchamianie obszaru roboczego dla tego pull requesta"
 
+msgid "Starting an agent"
+msgstr "Uruchamianie agenta"
+
 msgid "Starting an agent in {what}"
 msgstr "Uruchamianie agenta w {what}"
 
@@ -20267,6 +20318,9 @@ msgstr "Zatrzymano przez limit użycia"
 msgid "Stopped moving {name}"
 msgstr "Zatrzymano przenoszenie {name}"
 
+msgid "Stopping an agent"
+msgstr "Zatrzymywanie agenta"
+
 msgid "Stopping the agent in {what}"
 msgstr "Zatrzymywanie agenta w {what}"
 
@@ -20354,6 +20408,9 @@ msgstr "dla interfejsów agentów i wspólne komponenty aplikacji. Kliknij dowol
 
 msgid "Summarize the changes in this workspace"
 msgstr "Podsumuj zmiany w tym obszarze roboczym"
+
+msgid "Summarize this diff"
+msgstr "Podsumuj ten diff"
 
 msgid "Summarizes the chat to free up context."
 msgstr "Podsumowuje czat, aby zwolnić kontekst."
@@ -21360,6 +21417,17 @@ msgstr "Tura nie powiodła się"
 
 msgid "The update can also:"
 msgstr "Aktualizacja może też:"
+
+msgid "The user wants the tooltip to show only the shortcut.\n"
+"\n"
+"1. Find the tooltip call sites.\n"
+"2. Drop the label, keep the `HotkeyLabel` keycaps.\n"
+"3. Verify the Kbd styling stays visible on the chip background."
+msgstr "Użytkownik chce, aby podpowiedź pokazywała tylko skrót.\n"
+"\n"
+"1. Znajdź miejsca wywołania podpowiedzi.\n"
+"2. Usuń etykietę, zostaw klawisze `HotkeyLabel`.\n"
+"3. Sprawdź, czy styl Kbd jest widoczny na tle chipa."
 
 msgid "The very beginning"
 msgstr "Sam początek"
@@ -23812,6 +23880,9 @@ msgstr "Najpierw napisz wiadomość"
 
 msgid "Write a note and pick an agent. Your note arrives with the element's code and a cropped screenshot."
 msgstr "Napisz notatkę i wybierz agenta. Notatka dotrze razem z kodem elementu i przyciętym zrzutem ekranu."
+
+msgid "Write a PR description"
+msgstr "Napisz opis PR"
 
 msgid "Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue."
 msgstr "Napisz prompt i wybierz zdarzenie lub harmonogram, na przykład prośbę o przegląd, wiadomość na Slacku, zgłoszenie w Linear, zgłoszenie w Sentry lub webhook. Każde uruchomienie otwiera obszar roboczy, który możesz przejrzeć i kontynuować."

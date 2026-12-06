@@ -64,6 +64,26 @@ export const Suspended: Story = {
 	},
 };
 
+export const SuspendedNarrow: Story = {
+	args: {
+		installation: {
+			id: "inst_northwind",
+			accountLogin: "northwind-labs",
+			accountType: "Organization",
+			suspended: true,
+		},
+	},
+	globals: { viewport: { value: "mobile1", isRotated: false } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const row = canvas.getByText("northwind-labs").closest(".border");
+		const button = canvas.getByRole("button", { name: "Disconnect" });
+		await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(
+			row?.getBoundingClientRect().right ?? 0,
+		);
+	},
+};
+
 export const DisconnectDialog: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.click(
