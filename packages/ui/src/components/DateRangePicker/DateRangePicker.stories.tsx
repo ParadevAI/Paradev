@@ -172,6 +172,9 @@ export const TwoCustomRangesInARow: Story = {
 		const day = (iso: string) =>
 			document.body.querySelector<HTMLElement>(`td[data-day="${iso}"] button`);
 		const pick = async (from: string, to: string) => {
+			await waitFor(() =>
+				expect(within(document.body).queryByRole("dialog")).toBeNull(),
+			);
 			await userEvent.click(within(canvasElement).getByRole("button"));
 			await userEvent.click(
 				await within(document.body).findByText(/Custom range/),

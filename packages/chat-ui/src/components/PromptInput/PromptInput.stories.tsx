@@ -421,6 +421,7 @@ function DemoToolbar({
 }
 
 const meta = {
+	title: "Chat/PromptInput",
 	component: PromptInput,
 	parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof PromptInput>;

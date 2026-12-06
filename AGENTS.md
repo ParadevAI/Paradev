@@ -215,6 +215,16 @@ A looping or scroll-driven animation may only change `transform`, `opacity`, `tr
 `apps/desktop/src/renderer/lib/animation-guard/` checks `apps/desktop/src/renderer`, `packages/ui/src`, `packages/panes/src` and `packages/chat-ui/src` in the desktop `bun test` (CI job "Test").
 To accept a cost on purpose, put `animation-guard-allow <rule>: <reason>` in a comment on the line above the code. Rules: `looping-paint`, `scroll-driven-paint`, `unused-keyframes`, `dead-stylesheet`, `animated-list`, `looping-svg`, `fast-state-timer`. Do not weaken the guard to get green.
 
+## Storybook
+
+One Storybook, `apps/storybook`, shows the stories of `packages/ui`, `packages/chat-ui`,
+`packages/panes` and the desktop renderer. A story file lives next to its component.
+`bun run storybook` opens it on port 6006. `bun run test:stories` renders every story in Chromium
+and runs its `play` function; CI job "Stories" runs the same command. When you add or change a
+component in a shared package, or a desktop component with three or more visual states, add or
+update its story and run its story test. Read `docs/storybook.md` before you write a story: story
+rules, titles, themes, the desktop providers, and what to do when a story cannot render.
+
 ## Plans and design notes
 
 This repository is public. Plans, design notes, research, findings, specs and TODO lists are not
@@ -256,6 +266,7 @@ earns its place by catching a regression quickly.
   description.
 - `.agents/skills/autumn/SKILL.md`: read first for anything billing.
 - `docs/agent-tooling.md`: where commands, skills, and per-agent-CLI config live.
+- `docs/storybook.md`: read before writing or fixing a story, or upgrading Storybook.
 - `docs/plugins.md`: authoring, publishing, and installing marketplace plugins — the manifest
   contract, the credential proxy, and which files are generated.
 - `docs/environment-variables.md`: read before adding an environment variable. Five places,
