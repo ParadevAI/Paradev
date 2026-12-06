@@ -6464,6 +6464,9 @@ msgstr "Nie udało się automatycznie nazwać „{name}”"
 msgid "Couldn't open in Chat Interface"
 msgstr "Nie udało się otworzyć w interfejsie czatu"
 
+msgid "Couldn't open the file for editing"
+msgstr "Nie udało się otworzyć pliku do edycji"
+
 msgid "Couldn't open the screenshot"
 msgstr "Nie udało się otworzyć zrzutu ekranu"
 

@@ -6464,6 +6464,9 @@ msgstr "Tidak dapat menamai \"{name}\" secara otomatis"
 msgid "Couldn't open in Chat Interface"
 msgstr "Tidak dapat membuka di antarmuka chat"
 
+msgid "Couldn't open the file for editing"
+msgstr "Tidak dapat membuka file untuk diedit"
+
 msgid "Couldn't open the screenshot"
 msgstr "Tidak dapat membuka tangkapan layar"
 
