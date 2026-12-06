@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { fn } from "storybook/test";
 import { useWebStory } from "./story-context";
 
@@ -19,7 +20,8 @@ export function usePathname(): string {
 }
 
 export function useSearchParams(): URLSearchParams {
-	return new URLSearchParams(useWebStory().searchParams);
+	const { searchParams } = useWebStory();
+	return useMemo(() => new URLSearchParams(searchParams), [searchParams]);
 }
 
 export function useParams(): Record<string, string> {

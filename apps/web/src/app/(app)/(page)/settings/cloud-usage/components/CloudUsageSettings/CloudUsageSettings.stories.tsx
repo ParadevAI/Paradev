@@ -1,15 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
+import { freezeTime } from "@/lib/storybook/freeze-time";
 import { webParameters } from "@/lib/storybook/story-context";
 import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
 import {
 	answerCloudUsage,
 	CLOUD_PERIODS,
+	CLOUD_USAGE_NOW,
 	MEMBER_CLOUD_PERIODS,
 } from "../../../fixtures";
 import { CloudUsageSettings } from "./CloudUsageSettings";
 
 const meta = {
+	beforeEach: () => freezeTime(CLOUD_USAGE_NOW),
 	title: "Settings/Cloud usage/Overview",
 	component: CloudUsageSettings,
 	args: { isAdmin: true },

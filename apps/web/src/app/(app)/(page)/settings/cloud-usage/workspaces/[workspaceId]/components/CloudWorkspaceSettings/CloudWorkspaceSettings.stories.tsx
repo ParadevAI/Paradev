@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
+import { freezeTime } from "@/lib/storybook/freeze-time";
 import { webParameters } from "@/lib/storybook/story-context";
 import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
 import {
@@ -7,10 +8,12 @@ import {
 	CHECKOUT_BOOTS,
 	CHECKOUT_WORKSPACE_ID,
 	CLOUD_PERIODS,
+	CLOUD_USAGE_NOW,
 } from "../../../../../fixtures";
 import { CloudWorkspaceSettings } from "./CloudWorkspaceSettings";
 
 const meta = {
+	beforeEach: () => freezeTime(CLOUD_USAGE_NOW),
 	title: "Settings/Cloud usage/Workspace",
 	component: CloudWorkspaceSettings,
 	args: { workspaceId: CHECKOUT_WORKSPACE_ID },

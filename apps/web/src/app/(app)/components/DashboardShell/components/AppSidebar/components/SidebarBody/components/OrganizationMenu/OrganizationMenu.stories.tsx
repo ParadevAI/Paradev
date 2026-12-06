@@ -53,7 +53,7 @@ export const FreePlan: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Northwind Labs")).toBeVisible();
-		await expect(canvas.queryByText("Free")).not.toBeInTheDocument();
+		await expect(canvas.queryByText("Team")).not.toBeInTheDocument();
 	},
 };
 

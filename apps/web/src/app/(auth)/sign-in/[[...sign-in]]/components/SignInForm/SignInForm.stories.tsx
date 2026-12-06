@@ -115,6 +115,7 @@ export const SigningInWithGitHub: Story = {
 		mocked(authClient.signIn.social).mockImplementation(
 			() => new Promise(() => {}),
 		);
+		return () => window.localStorage.removeItem("superset-last-auth-method");
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

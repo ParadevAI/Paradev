@@ -202,6 +202,18 @@ export const UpdateFailed: Story = {
 - `pathname`, `searchParams` and `params`: what `usePathname`, `useSearchParams` and
   `useParams` return.
 
+A web story cannot leave the story frame. When a component sets `window.location` to another
+page or to a `paradev://` deep link, `leave-page-guard.ts` cancels the navigation and logs the URL in
+the Actions panel, so browsing Storybook never opens the desktop app. It uses the Navigation API.
+
+A component that reads the clock with `new Date()` gets a fixed date from `freezeTime`:
+
+```tsx
+beforeEach: () => freezeTime(new Date("2026-12-04T20:00:00.000Z")),
+```
+
+The `Toaster` follows the Theme switch in the toolbar.
+
 `apps/web/public` is a static directory of the Storybook, so `/title.svg` and the other public
 files load. `process.env.NODE_ENV` is `"development"` in every story, so development-only UI,
 such as the local admin sign-in button, shows.

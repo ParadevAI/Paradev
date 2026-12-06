@@ -47,6 +47,7 @@ const PEOPLE = [MAYA, PRIYA, SAM, THEO];
 const PERIOD_START = new Date("2026-11-18T08:00:00.000Z");
 const PERIOD_END = new Date("2026-12-18T08:00:00.000Z");
 const PREVIOUS_START = new Date("2026-10-18T07:00:00.000Z");
+export const CLOUD_USAGE_NOW = new Date("2026-12-04T20:00:00.000Z");
 
 interface WorkspaceSeed {
 	ref: WorkspaceRef;
@@ -207,7 +208,12 @@ function byDay(): CloudUsage {
 	return {
 		range: RANGE,
 		items,
-		total: { ...TOTAL, workspaces: null },
+		total: {
+			...TOTAL,
+			boots: items.reduce((sum, item) => sum + item.boots, 0),
+			hours: items.reduce((sum, item) => sum + item.hours, 0),
+			workspaces: null,
+		},
 		rowCount: items.length,
 		nextCursor: null,
 	};
@@ -247,6 +253,19 @@ function byPerson(): CloudUsage {
 	};
 }
 
+function compareRows(
+	a: CloudUsageRow & { ref: WorkspaceRef },
+	b: CloudUsageRow & { ref: WorkspaceRef },
+	input: UsageInput,
+): number {
+	const sort = input.sort ?? "gbHours";
+	const direction = (input.order ?? "desc") === "asc" ? 1 : -1;
+	if (sort === "name") return direction * a.ref.name.localeCompare(b.ref.name);
+	if (sort === "status")
+		return direction * a.ref.status.localeCompare(b.ref.status);
+	return direction * (a[sort] - b[sort]);
+}
+
 function byWorkspace(input: UsageInput): CloudUsage {
 	const matching = ROWS.filter(
 		(row) =>
@@ -256,7 +275,8 @@ function byWorkspace(input: UsageInput): CloudUsage {
 			(!input.size || row.ref.size === input.size) &&
 			(!input.search || row.label.includes(input.search)),
 	);
-	const items = matching.slice(0, input.limit ?? matching.length);
+	const sorted = [...matching].sort((a, b) => compareRows(a, b, input));
+	const items = sorted.slice(0, input.limit ?? sorted.length);
 	return {
 		range: RANGE,
 		items,

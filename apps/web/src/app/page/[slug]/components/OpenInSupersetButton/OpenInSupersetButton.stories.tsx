@@ -37,5 +37,8 @@ export const Tooltip: Story = {
 		await waitFor(() =>
 			expect(within(document.body).getByRole("tooltip")).toBeVisible(),
 		);
+		await expect(within(document.body).getByRole("tooltip")).toHaveTextContent(
+			"Open in Paradev",
+		);
 	},
 };

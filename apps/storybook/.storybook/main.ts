@@ -7,6 +7,7 @@ import type { Plugin, PluginOption } from "vite";
 import {
 	STAND_IN_DIRECTORY,
 	STAND_INS,
+	WEB_TITLE_PREFIX,
 } from "../../web/src/lib/storybook/standIns";
 
 const STORY_FILES = "**/*.stories.@(ts|tsx)";
@@ -62,7 +63,7 @@ const config: StorybookConfig = {
 		{
 			directory: "../../web/src",
 			files: STORY_FILES,
-			titlePrefix: "Web",
+			titlePrefix: WEB_TITLE_PREFIX,
 		},
 	],
 	addons: ["@storybook/addon-a11y", "@storybook/addon-vitest"],

@@ -1,12 +1,14 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
 import { Toaster } from "@superset/ui/sonner";
+import { guardPageLeave } from "./leave-page-guard";
 import { WebStoryContext, type WebStoryParameters } from "./story-context";
+import { WEB_TITLE_PREFIX } from "./title-prefix";
 import { StoryTRPCProvider } from "./trpc-react";
 
-export const WEB_TITLE_PREFIX = "Web/";
-
 const withWebStandIns: Decorator = (Story, context) => {
-	if (!context.title.startsWith(WEB_TITLE_PREFIX)) return <Story />;
+	const isWebStory = context.title.startsWith(`${WEB_TITLE_PREFIX}/`);
+	guardPageLeave(isWebStory);
+	if (!isWebStory) return <Story />;
 	const parameters: WebStoryParameters = context.parameters.web ?? {};
 	return (
 		<WebStoryContext value={parameters}>
@@ -14,7 +16,7 @@ const withWebStandIns: Decorator = (Story, context) => {
 				<div className="min-h-screen bg-background font-sans text-foreground antialiased">
 					<Story />
 				</div>
-				<Toaster />
+				<Toaster theme={context.globals.theme === "light" ? "light" : "dark"} />
 			</StoryTRPCProvider>
 		</WebStoryContext>
 	);
