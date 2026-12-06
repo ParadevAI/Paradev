@@ -48,22 +48,30 @@ type Story = StoryObj<typeof meta>;
 export const BadgeWidths: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
+		const rect = (name: string) =>
+			canvas.getByRole("button", { name }).getBoundingClientRect();
+		const cornerOffsets: number[] = [];
 		for (const [previous, label, next] of [
 			[null, "Ad blocker (7)", "Bookmarks"],
 			["Bookmarks", "Clipper (12)", "Dark mode"],
 			["Dark mode", "Email (999+)", "Feeds"],
 		] as const) {
-			const rect = (name: string) =>
-				canvas.getByRole("button", { name }).getBoundingClientRect();
-			const badge = canvas
+			const element = canvas
 				.getByRole("button", { name: label })
-				.querySelector("[data-slot=count-badge]")
-				?.getBoundingClientRect();
-			await expect(badge?.right).toBeLessThanOrEqual(rect(label).right);
+				.querySelector("[data-slot=count-badge]");
+			const badge = element?.getBoundingClientRect();
+			const icon = element?.parentElement?.getBoundingClientRect();
+			if (!badge || !icon) throw new Error(`${label} has no badge`);
+			cornerOffsets.push(badge.right - icon.right);
+			await expect(badge.top).toBeLessThan(icon.top + icon.height / 2);
+			await expect(badge.right).toBeLessThanOrEqual(rect(label).right);
 			if (previous) {
-				await expect(badge?.left).toBeGreaterThanOrEqual(rect(previous).right);
+				await expect(badge.left).toBeGreaterThanOrEqual(rect(previous).right);
 			}
-			await expect(badge?.right).toBeLessThanOrEqual(rect(next).left);
+			await expect(badge.right).toBeLessThanOrEqual(rect(next).left);
+		}
+		for (const offset of cornerOffsets) {
+			await expect(offset).toBeCloseTo(cornerOffsets[0], 0);
 		}
 	},
 };
