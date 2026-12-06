@@ -36,7 +36,6 @@ export function useCreateCloudWorkspace() {
 				reconnectEventBusIfDown(ticket.url);
 			}
 		},
-		// Awaited before the create stops pending, so its row never leaves the list.
 		onSettled: (_created, _error, { organizationId }) =>
 			utils.cloudWorkspace.list.invalidate({ organizationId }),
 	});
@@ -76,8 +75,9 @@ export function useCreateCloudWorkspace() {
 				({ id }) => id === environment.primaryRepositoryId,
 			);
 			if (primary) {
+				void utils.cloudWorkspace.repositories.cancel(listInput);
 				utils.cloudWorkspace.repositories.setData(listInput, (rows) =>
-					rows?.concat({
+					(rows ?? []).concat({
 						cloudWorkspaceId: id,
 						repositoryId: primary.id,
 						fullName: primary.fullName,
