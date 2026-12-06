@@ -677,6 +677,7 @@ export class AcpAdapter implements HarnessAdapter {
 		if (this.currentTurn?.status !== "running") return;
 		if (this.heldTurnId === this.currentTurn.id) {
 			this.heldTurnId = null;
+			this.queuedPrompts = this.queuedPrompts.filter((p) => !p.turnId);
 			this.emitTurn({
 				...this.currentTurn,
 				status: "interrupted",
@@ -1348,8 +1349,7 @@ export class AcpAdapter implements HarnessAdapter {
 
 	private takeEarlyTurn(): Turn | null {
 		const turn = this.currentTurn;
-		if (this.sessionId || turn?.status !== "running") return null;
-		if (turn.id !== this.heldTurnId) return null;
+		if (turn?.status !== "running" || turn.id !== this.heldTurnId) return null;
 		this.heldTurnId = null;
 		return turn;
 	}
@@ -1381,7 +1381,6 @@ export class AcpAdapter implements HarnessAdapter {
 		earlyTurnId?: string,
 	): Promise<void> {
 		if (!this.client || !this.sessionId) return;
-		if (earlyTurnId && this.heldTurnId !== earlyTurnId) return;
 		this.refused = null;
 		const turnId = earlyTurnId ?? this.openTurn();
 		this.emitSession({ status: this.statusAfterApprovals() });
