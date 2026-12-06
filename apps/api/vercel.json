@@ -66,6 +66,10 @@
 		"teams-renew-subscriptions": {
 			"schedule": "0 * * * *",
 			"function": "api/jobs/scheduled"
+		},
+		"google-renew-watches": {
+			"schedule": "0 6 * * *",
+			"function": "api/jobs/scheduled"
 		}
 	}
 }
