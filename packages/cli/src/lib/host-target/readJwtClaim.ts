@@ -1,4 +1,3 @@
-/** A string claim of a JWT, read without verification. */
 export function readJwtClaim(token: string, claim: string): string | null {
 	const parts = token.split(".");
 	if (parts.length !== 3 || !parts[1]) return null;
