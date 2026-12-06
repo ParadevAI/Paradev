@@ -2,7 +2,7 @@
 
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { useLingui } from "@lingui/react/macro";
 import { MeshGradient } from "@superset/ui/mesh-gradient";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
@@ -102,6 +102,7 @@ function SelectorPill({
 }
 
 export function ProductDemo() {
+	const { i18n } = useLingui();
 	const [activeOption, setActiveOption] = useState(DEMO_OPTIONS[0]?.id ?? "");
 
 	return (
