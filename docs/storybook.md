@@ -144,7 +144,20 @@ Stories have no main process, no cloud API and no database. The providers in
 
 - an Electron tRPC client and a cloud tRPC client whose calls never answer, so a query stays in
   its loading state;
+- a React Query client for components that call `useQuery` directly;
 - a collections context in which every collection is empty.
+
+To show a state that needs an Electron answer, wrap the story in `StoryElectronTrpcProvider`
+from `apps/desktop/src/renderer/lib/storybook/StoryElectronTrpcProvider`. It answers the
+procedures you name, by path, and leaves every other call pending:
+
+```tsx
+<StoryElectronTrpcProvider answers={{ "settings.getLanguage": () => "ja" }}>
+	<Story />
+</StoryElectronTrpcProvider>
+```
+
+A function that throws gives an error result.
 
 `apps/storybook/.storybook/main.ts` sets `process.platform` to `"darwin"` for every story.
 
