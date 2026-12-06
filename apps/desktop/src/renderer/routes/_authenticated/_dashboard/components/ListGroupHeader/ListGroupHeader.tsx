@@ -42,7 +42,9 @@ export function ListGroupHeader({
 							)}
 						/>
 						<span className="flex items-center gap-2 pl-4">
-							{leading}
+							<span aria-hidden="true" className="contents">
+								{leading}
+							</span>
 							<span className="text-sm font-medium">{label}</span>
 							<span className="text-xs text-muted-foreground tabular-nums">
 								{count}

@@ -49,7 +49,7 @@ function Avatar({
 	size = "md",
 	fullName,
 	image,
-	alt = fullName ?? "",
+	alt = "",
 }: AvatarProps) {
 	const fallbackText = fullName ? getInitials(fullName) : "A";
 
