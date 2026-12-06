@@ -1296,6 +1296,9 @@ msgstr "{noun, select, repository {Specifica almeno un repository.} channel {Spe
 msgid "{openCount} open"
 msgstr "{openCount} aperti"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} fa il contrario."
+
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Modificato anche in questo workspace: # file} other {Modificati anche in questo workspace: # file}}"
 
@@ -6635,6 +6638,9 @@ msgstr "Impossibile aggiornare la pull request"
 msgid "Couldn't update the Chat setting"
 msgstr "Impossibile aggiornare l'impostazione Chat"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "Impossibile aggiornare l'impostazione dei messaggi successivi"
+
 msgid "Couldn't update the queue"
 msgstr "Impossibile aggiornare la coda"
 
@@ -9480,6 +9486,9 @@ msgstr "Seguici su LinkedIn"
 
 msgid "Follow us on X/Twitter"
 msgstr "Seguici su X/Twitter"
+
+msgid "Follow-up messages"
+msgstr "Messaggi successivi"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "Ha dato seguito a {who} in #{channel}"
@@ -16403,6 +16412,9 @@ msgstr "Domande"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Domande, feedback, supporto o altro. Mandaci un messaggio e lo inoltreremo alla persona giusta."
 
+msgid "Queue"
+msgstr "Metti in coda"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "Metti in coda un messaggio · {SEND_NOW_KEYS} per inviarlo ora"
 
@@ -20121,6 +20133,15 @@ msgstr "Resta indietro"
 
 msgid "Steer"
 msgstr "Interrompi e invia"
+
+msgid "Steer message"
+msgstr "Interrompi e invia il messaggio"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "«Interrompi e invia» manda il messaggio nel turno in corso. «Metti in coda» lo trattiene fino alla fine del turno."
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "Interrompi e invia nel turno in corso; ⌘↩ per mettere in coda"
 
 msgid "Step 1 of 2"
 msgstr "Passo 1 di 2"

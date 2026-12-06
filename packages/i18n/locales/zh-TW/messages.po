@@ -1296,6 +1296,9 @@ msgstr "{noun, select, repository {請至少指定一個倉庫。} channel {請�
 msgid "{openCount} open"
 msgstr "{openCount}項已開啟"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} 執行相反的操作。"
+
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {此工作區中還有更改：# 個檔案} other {此工作區中還有更改：# 個檔案}}"
 
@@ -6635,6 +6638,9 @@ msgstr "無法更新拉取請求"
 msgid "Couldn't update the Chat setting"
 msgstr "無法更新聊天設定"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "無法更新後續訊息設定"
+
 msgid "Couldn't update the queue"
 msgstr "無法更新佇列"
 
@@ -9480,6 +9486,9 @@ msgstr "在LinkedIn上關注我們"
 
 msgid "Follow us on X/Twitter"
 msgstr "在X/Twitter上關注我們"
+
+msgid "Follow-up messages"
+msgstr "後續訊息"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "在 #{channel} 跟進了 {who}"
@@ -16403,6 +16412,9 @@ msgstr "常見問題"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "問題、回饋、支援，或者別的什麼都行。寫給我們，我們會轉給合適的人。"
 
+msgid "Queue"
+msgstr "加入佇列"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "將訊息加入佇列 · {SEND_NOW_KEYS} 立即傳送"
 
@@ -20121,6 +20133,15 @@ msgstr "無法帶走"
 
 msgid "Steer"
 msgstr "引導"
+
+msgid "Steer message"
+msgstr "用訊息引導"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "「引導」會把後續訊息送入進行中的回合。「加入佇列」會保留到回合結束。"
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "引導目前回合；按⌘↩加入佇列"
 
 msgid "Step 1 of 2"
 msgstr "第 1 步，共 2 步"

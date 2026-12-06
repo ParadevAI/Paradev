@@ -1296,6 +1296,9 @@ msgstr "{noun, select, repository {Indiquez au moins un dépôt.} channel {Indiq
 msgid "{openCount} open"
 msgstr "{openCount} ouvertes"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} fait l'inverse."
+
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Aussi modifié dans cet espace de travail : # fichier} other {Aussi modifiés dans cet espace de travail : # fichiers}}"
 
@@ -6635,6 +6638,9 @@ msgstr "Impossible de mettre à jour la pull request"
 msgid "Couldn't update the Chat setting"
 msgstr "Impossible de mettre à jour le réglage Chat"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "Impossible de mettre à jour le réglage des messages de suivi"
+
 msgid "Couldn't update the queue"
 msgstr "Impossible de mettre à jour la file"
 
@@ -9480,6 +9486,9 @@ msgstr "Suivez-nous sur LinkedIn"
 
 msgid "Follow us on X/Twitter"
 msgstr "Suivez-nous sur X/Twitter"
+
+msgid "Follow-up messages"
+msgstr "Messages de suivi"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "A fait un suivi avec {who} dans #{channel}"
@@ -16403,6 +16412,9 @@ msgstr "Questions"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Questions, retours, support ou autre. Écrivez-nous et nous transmettrons votre message à la bonne personne."
 
+msgid "Queue"
+msgstr "Mettre en file"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "Mettre un message en file d’attente · {SEND_NOW_KEYS} pour l’envoyer maintenant"
 
@@ -20121,6 +20133,15 @@ msgstr "Reste derrière"
 
 msgid "Steer"
 msgstr "Réorienter"
+
+msgid "Steer message"
+msgstr "Réorienter avec un message"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "« Réorienter » envoie le message dans le tour en cours. « Mettre en file » le garde jusqu'à la fin du tour."
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "Réorienter le tour en cours ; ⌘↩ pour mettre en file"
 
 msgid "Step 1 of 2"
 msgstr "Étape 1 sur 2"

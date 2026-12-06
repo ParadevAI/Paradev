@@ -197,6 +197,8 @@ export type ComposerBodyProps = Required<
 		| "onSubmit"
 		| "onStop"
 		| "stopOnEscape"
+		| "steerByDefault"
+		| "onEmptyModifierSubmit"
 		| "onAttachmentClick"
 		| "chipForPaste"
 		| "localFiles"
@@ -261,6 +263,8 @@ export function ComposerBody({
 	onSubmit,
 	onStop,
 	stopOnEscape = true,
+	steerByDefault = false,
+	onEmptyModifierSubmit,
 	onAttachmentClick,
 	chipForPaste,
 	localFiles,
@@ -392,6 +396,8 @@ export function ComposerBody({
 		attachments,
 		onStop,
 		stopOnEscape,
+		steerByDefault,
+		onEmptyModifierSubmit,
 		onSubmit,
 		status,
 		allowEmptySubmit,
@@ -404,6 +410,8 @@ export function ComposerBody({
 		attachments,
 		onStop,
 		stopOnEscape,
+		steerByDefault,
+		onEmptyModifierSubmit,
 		onSubmit,
 		status,
 		allowEmptySubmit,
@@ -670,7 +678,8 @@ export function ComposerBody({
 		if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl);
 	};
 
-	const submit = ({ steer = false }: { steer?: boolean } = {}) => {
+	const submit = ({ modifier = false }: { modifier?: boolean } = {}) => {
+		const steer = modifier !== stateRef.current.steerByDefault;
 		if (
 			stateRef.current.disabled ||
 			stateRef.current.pending ||
@@ -692,6 +701,7 @@ export function ComposerBody({
 			quoted.length === 0 &&
 			!stateRef.current.allowEmptySubmit
 		) {
+			if (modifier) stateRef.current.onEmptyModifierSubmit?.();
 			return;
 		}
 		if (
@@ -767,9 +777,9 @@ export function ComposerBody({
 					editor.dispatchCommand(INSERT_PARAGRAPH_COMMAND, undefined);
 					return true;
 				}
-				const steer = Boolean(event?.metaKey || event?.ctrlKey);
+				const modifier = Boolean(event?.metaKey || event?.ctrlKey);
 				event?.preventDefault();
-				submitRef.current({ steer });
+				submitRef.current({ modifier });
 				return true;
 			},
 			COMMAND_PRIORITY_LOW,
@@ -1409,11 +1419,15 @@ export function ComposerBody({
 					aria-label={
 						status === "ready"
 							? t({ message: "Send message" })
-							: t({ message: "Queue message" })
+							: steerByDefault
+								? t({ message: "Steer message" })
+								: t({ message: "Queue message" })
 					}
 					title={
 						(status === "streaming" && onStop) || status === "background"
-							? t({ message: "Queue; ⌘↩ to steer the running turn" })
+							? steerByDefault
+								? t({ message: "Steer the running turn; ⌘↩ to queue" })
+								: t({ message: "Queue; ⌘↩ to steer the running turn" })
 							: undefined
 					}
 					disabled={sendBlocked}

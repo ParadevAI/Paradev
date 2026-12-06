@@ -1296,6 +1296,9 @@ msgstr "{noun, select, repository {リポジトリを1つ以上指定してく�
 msgid "{openCount} open"
 msgstr "{openCount}件通過"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} はその逆の動作をします。"
+
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {このワークスペースで他にも変更: #件のファイル} other {このワークスペースで他にも変更: #件のファイル}}"
 
@@ -6635,6 +6638,9 @@ msgstr "プルリクエストを更新できませんでした"
 msgid "Couldn't update the Chat setting"
 msgstr "チャットの設定を更新できませんでした"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "追加メッセージの設定を更新できませんでした"
+
 msgid "Couldn't update the queue"
 msgstr "キューを更新できませんでした"
 
@@ -9480,6 +9486,9 @@ msgstr "LinkedInでフォロー"
 
 msgid "Follow us on X/Twitter"
 msgstr "X/Twitterでフォロー"
+
+msgid "Follow-up messages"
+msgstr "追加メッセージ"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "#{channel} で {who} へのフォローアップを行いました"
@@ -16403,6 +16412,9 @@ msgstr "よくある質問"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "ご質問、フィードバック、サポート、その他何でも。メッセージをお送りいただければ、適切な担当者にお繋ぎします。"
 
+msgid "Queue"
+msgstr "キューに追加"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "メッセージをキューに追加 · {SEND_NOW_KEYS} で今すぐ送信"
 
@@ -20121,6 +20133,15 @@ msgstr "引き継げないもの"
 
 msgid "Steer"
 msgstr "軌道修正"
+
+msgid "Steer message"
+msgstr "メッセージで軌道修正"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "「軌道修正」は追加メッセージを進行中のターンに送ります。「キューに追加」はターンが終わるまで保留します。"
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "実行中のターンを軌道修正。⌘↩でキューに追加"
 
 msgid "Step 1 of 2"
 msgstr "ステップ 1/2"

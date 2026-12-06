@@ -1290,6 +1290,9 @@ msgstr "{noun, select, repository {Укажіть принаймні один р
 msgid "{openCount} open"
 msgstr "Відкрито: {openCount}"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} робить навпаки."
+
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Також змінено в цьому робочому просторі: # файл} few {Також змінено в цьому робочому просторі: # файли} many {Також змінено в цьому робочому просторі: # файлів} other {Також змінено в цьому робочому просторі: # файлу}}"
 
@@ -6629,6 +6632,9 @@ msgstr "Не вдалося оновити пул-реквест"
 msgid "Couldn't update the Chat setting"
 msgstr "Не вдалося оновити налаштування «Чат»"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "Не вдалося оновити налаштування подальших повідомлень"
+
 msgid "Couldn't update the queue"
 msgstr "Не вдалося оновити чергу"
 
@@ -9474,6 +9480,9 @@ msgstr "Стежте за нами в LinkedIn"
 
 msgid "Follow us on X/Twitter"
 msgstr "Стежте за нами в X/Twitter"
+
+msgid "Follow-up messages"
+msgstr "Подальші повідомлення"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "Продовжив(-ла) розмову з {who} у #{channel}"
@@ -16397,6 +16406,9 @@ msgstr "Запитання"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Запитання, відгуки, підтримка чи будь-що інше. Надішліть повідомлення, і ми передамо його потрібній людині."
 
+msgid "Queue"
+msgstr "У чергу"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "Додайте повідомлення в чергу · {SEND_NOW_KEYS} — надіслати зараз"
 
@@ -20115,6 +20127,15 @@ msgstr "Не переноситься"
 
 msgid "Steer"
 msgstr "Скерувати"
+
+msgid "Steer message"
+msgstr "Скерувати повідомленням"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "«Скерувати» надсилає повідомлення в поточний хід. «У чергу» притримує його до кінця ходу."
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "Скерувати поточний хід; ⌘↩, щоб додати в чергу"
 
 msgid "Step 1 of 2"
 msgstr "Крок 1 з 2"

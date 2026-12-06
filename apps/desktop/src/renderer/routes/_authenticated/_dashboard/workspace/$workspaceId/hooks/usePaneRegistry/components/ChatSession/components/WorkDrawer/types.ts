@@ -18,4 +18,5 @@ export type DrawerExit = "composer" | "history";
 
 export type WorkDrawerHandle = {
 	focusLast: (options?: { actionableOnly?: boolean }) => boolean;
+	steerFirst: () => void;
 };

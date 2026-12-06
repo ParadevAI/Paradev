@@ -1296,6 +1296,9 @@ msgstr "{noun, select, repository {Podaj co najmniej jedno repozytorium.} channe
 msgid "{openCount} open"
 msgstr "{openCount} otwartych"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} działa odwrotnie."
+
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Zmieniono też w tym obszarze roboczym: # plik} few {Zmieniono też w tym obszarze roboczym: # pliki} many {Zmieniono też w tym obszarze roboczym: # plików} other {Zmieniono też w tym obszarze roboczym: # pliku}}"
 
@@ -6635,6 +6638,9 @@ msgstr "Nie udało się zaktualizować pull requesta"
 msgid "Couldn't update the Chat setting"
 msgstr "Nie udało się zaktualizować ustawienia Chat"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "Nie udało się zaktualizować ustawienia kolejnych wiadomości"
+
 msgid "Couldn't update the queue"
 msgstr "Nie udało się zaktualizować kolejki"
 
@@ -9480,6 +9486,9 @@ msgstr "Obserwuj nas na LinkedIn"
 
 msgid "Follow us on X/Twitter"
 msgstr "Obserwuj nas na X/Twitterze"
+
+msgid "Follow-up messages"
+msgstr "Kolejne wiadomości"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "Kontynuował(a) z {who} w #{channel}"
@@ -16403,6 +16412,9 @@ msgstr "Pytania"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Pytania, opinie, wsparcie albo cokolwiek innego. Napisz, a skierujemy wiadomość do właściwej osoby."
 
+msgid "Queue"
+msgstr "Dodaj do kolejki"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "Dodaj wiadomość do kolejki · {SEND_NOW_KEYS}, aby wysłać teraz"
 
@@ -20121,6 +20133,15 @@ msgstr "Zostaje"
 
 msgid "Steer"
 msgstr "Pokieruj"
+
+msgid "Steer message"
+msgstr "Pokieruj wiadomością"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "„Pokieruj” wysyła kolejną wiadomość do trwającej tury. „Dodaj do kolejki” wstrzymuje ją do końca tury."
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "Pokieruj trwającą turą; ⌘↩, aby dodać do kolejki"
 
 msgid "Step 1 of 2"
 msgstr "Krok 1 z 2"

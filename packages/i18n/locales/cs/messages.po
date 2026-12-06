@@ -1296,6 +1296,9 @@ msgstr "{noun, select, repository {Zadejte alespoň jeden repozitář.} channel 
 msgid "{openCount} open"
 msgstr "{openCount} otevřených"
 
+msgid "{OTHER_SEND_KEYS} does the opposite."
+msgstr "{OTHER_SEND_KEYS} udělá opak."
+
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {V tomto pracovním prostoru se změnil i # soubor} few {V tomto pracovním prostoru se změnily i # soubory} many {V tomto pracovním prostoru se změnilo i # souboru} other {V tomto pracovním prostoru se změnilo i # souborů}}"
 
@@ -6635,6 +6638,9 @@ msgstr "Pull request se nepodařilo aktualizovat"
 msgid "Couldn't update the Chat setting"
 msgstr "Nastavení Chat se nepodařilo aktualizovat"
 
+msgid "Couldn't update the follow-up setting"
+msgstr "Nastavení navazujících zpráv se nepodařilo aktualizovat"
+
 msgid "Couldn't update the queue"
 msgstr "Frontu se nepodařilo aktualizovat"
 
@@ -9480,6 +9486,9 @@ msgstr "Sledujte nás na LinkedInu"
 
 msgid "Follow us on X/Twitter"
 msgstr "Sledujte nás na X/Twitteru"
+
+msgid "Follow-up messages"
+msgstr "Navazující zprávy"
 
 msgid "Followed up with {who} in #{channel}"
 msgstr "Navázal(a) s uživatelem {who} v #{channel}"
@@ -16403,6 +16412,9 @@ msgstr "Otázky"
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Dotazy, zpětná vazba, podpora nebo cokoli jiného. Napište nám a předáme to správnému člověku."
 
+msgid "Queue"
+msgstr "Zařadit do fronty"
+
 msgid "Queue a message · {SEND_NOW_KEYS} to send now"
 msgstr "Zařaďte zprávu do fronty · {SEND_NOW_KEYS} pro okamžité odeslání"
 
@@ -20121,6 +20133,15 @@ msgstr "Zůstává"
 
 msgid "Steer"
 msgstr "Usměrnit"
+
+msgid "Steer message"
+msgstr "Usměrnit zprávou"
+
+msgid "Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends."
+msgstr "„Usměrnit“ pošle navazující zprávu do právě probíhajícího tahu. „Zařadit do fronty“ ji podrží, dokud tah neskončí."
+
+msgid "Steer the running turn; ⌘↩ to queue"
+msgstr "Usměrnit běžící tah; ⌘↩ zařadí do fronty"
 
 msgid "Step 1 of 2"
 msgstr "Krok 1 ze 2"

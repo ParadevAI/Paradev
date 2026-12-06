@@ -3,6 +3,7 @@ import {
 	composerAnswer,
 	deriveQueuedPrompts,
 	launchConfigSelections,
+	promptSteer,
 	runningTurnId,
 } from "@superset/chat/core";
 import type { Decision, UserContent } from "@superset/chat/protocol";
@@ -38,6 +39,7 @@ import {
 } from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
 import { useColumnInset } from "@/lib/layout";
+import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
 import { type TextRow, useChatTranscript } from "../../hooks/useChatTranscript";
 import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
@@ -125,6 +127,7 @@ export const ChatSessionView = forwardRef<
 	useEffect(() => () => client.close(), [client]);
 
 	const chat = useChatSession({ client });
+	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
 		workspaceId,
 		sessionId: storedSessionId,
@@ -368,11 +371,16 @@ export const ChatSessionView = forwardRef<
 				}
 				chat.sendPrompt(
 					content,
-					pending.length > 0 && turnId ? { expectedTurnId: turnId } : undefined,
+					promptSteer({
+						runningTurnId: turnId,
+						hasPendingApproval: pending.length > 0,
+						steer: steerByDefault,
+						softDefault: true,
+					}),
 				);
 			},
 		}),
-		[chat, approvals, loaded, turnId],
+		[chat, approvals, loaded, turnId, steerByDefault],
 	);
 
 	const router = useRouter();

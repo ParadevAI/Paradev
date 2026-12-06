@@ -1499,6 +1499,13 @@
       "when": 1796420390408,
       "tag": "0213_environment_builds_provider_sandbox_id",
       "breakpoints": true
+    },
+    {
+      "idx": 214,
+      "version": "7",
+      "when": 1796583015721,
+      "tag": "0214_user_settings_chat_send_mode",
+      "breakpoints": true
     }
   ]
 }
