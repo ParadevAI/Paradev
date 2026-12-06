@@ -97,7 +97,23 @@ export function DashboardSidebarBulkActions({
 	useEffect(() => {
 		if (!hasSelection || selectedProjectId === null) return;
 		const handleKeyDown = (event: KeyboardEvent) => {
-			if (!shouldSelectAllWorkspaces(event)) return;
+			const hasOpenOverlay =
+				document.querySelector(
+					'[role="dialog"], [role="alertdialog"], [role="menu"]',
+				) !== null;
+			if (
+				!shouldSelectAllWorkspaces({
+					key: event.key,
+					ctrlKey: event.ctrlKey,
+					metaKey: event.metaKey,
+					shiftKey: event.shiftKey,
+					altKey: event.altKey,
+					target: event.target,
+					hasOpenOverlay,
+				})
+			) {
+				return;
+			}
 			event.preventDefault();
 			selectWorkspaces(selectedProjectId, [...workspacesById.keys()]);
 		};

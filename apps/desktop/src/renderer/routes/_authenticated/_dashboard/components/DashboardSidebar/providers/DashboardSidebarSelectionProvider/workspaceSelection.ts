@@ -148,6 +148,7 @@ export function shouldSelectAllWorkspaces({
 	shiftKey,
 	altKey,
 	target,
+	hasOpenOverlay,
 }: {
 	key: string;
 	ctrlKey: boolean;
@@ -155,13 +156,14 @@ export function shouldSelectAllWorkspaces({
 	shiftKey: boolean;
 	altKey: boolean;
 	target: EventTarget | null;
+	hasOpenOverlay: boolean;
 }): boolean {
 	if (key.toLowerCase() !== "a" || !(ctrlKey || metaKey)) return false;
-	if (shiftKey || altKey) return false;
+	if (shiftKey || altKey || hasOpenOverlay) return false;
 	if (!(target instanceof Element)) return true;
 	return (
 		target.closest(
-			'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="dialog"], [role="alertdialog"], [role="menu"]',
+			'input, textarea, select, [contenteditable]:not([contenteditable="false"])',
 		) === null
 	);
 }

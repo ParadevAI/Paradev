@@ -310,6 +310,7 @@ describe("shouldSelectAllWorkspaces", () => {
 		shiftKey: false,
 		altKey: false,
 		target: null,
+		hasOpenOverlay: false,
 		...overrides,
 	});
 
@@ -330,12 +331,10 @@ describe("shouldSelectAllWorkspaces", () => {
 		expect(shouldSelectAllWorkspaces(keyEvent({ target: input }))).toBe(false);
 	});
 
-	it("does nothing while focus is inside a dialog", () => {
-		const dialog = document.createElement("div");
-		dialog.setAttribute("role", "alertdialog");
-		const cancel = document.createElement("button");
-		dialog.append(cancel);
-		expect(shouldSelectAllWorkspaces(keyEvent({ target: cancel }))).toBe(false);
+	it("does nothing while a dialog or menu is open", () => {
+		expect(shouldSelectAllWorkspaces(keyEvent({ hasOpenOverlay: true }))).toBe(
+			false,
+		);
 	});
 });
 
