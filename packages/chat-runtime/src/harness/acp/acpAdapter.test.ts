@@ -1328,6 +1328,38 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	it("runs a turn from a prompt sent before the agent started, under the same turn", async () => {
+		const agent = new FakeAcpAgent();
+		let launched = () => {};
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				launch: () =>
+					new Promise((resolve) => {
+						launched = () => resolve({ command: "fake" });
+					}),
+			},
+		);
+		adapter.prompt([{ type: "text", text: "hi" }]);
+		await flush();
+
+		const turns = () =>
+			events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
+		expect(turns().map((turn) => turn.status)).toEqual(["running"]);
+		expect(agent.sent).toEqual([]);
+
+		launched();
+		await flush(40);
+
+		expect(agent.sent.map((f) => f.method)).toContain("session/prompt");
+		expect(new Set(turns().map((turn) => turn.id)).size).toBe(1);
+		expect(turns().at(-1)?.status).toBe("completed");
+
+		await adapter.dispose();
+	});
+
 	it("never emits an item with an empty turnId (history replay before any turn)", async () => {
 		const agent = new FakeAcpAgent();
 		let counter = 0;
