@@ -3,6 +3,7 @@ import * as Sentry from "@sentry/node";
 import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
 import type { BuiltinAgentId } from "@superset/shared/agent-catalog";
 import { SANDBOX_TELEMETRY_KEYS } from "@superset/shared/sandbox/contract";
+import { isSazabiEnvelope } from "@superset/shared/sazabi-envelope";
 import { gateSentryTransport } from "@superset/shared/sentry-gate";
 import { createSentryEventThrottle } from "@superset/shared/sentry-throttle";
 import { z } from "zod";
@@ -89,10 +90,9 @@ export function hostSentryOptions(
 		beforeSend: (event) =>
 			isTelemetryEnabled({ env }) ? throttleRepeats(event) : null,
 		transport: gateSentryTransport(
-			makeMultiplexedTransport(Sentry.makeNodeTransport, () => [
-				dsn,
-				sazabiDsn,
-			]),
+			makeMultiplexedTransport(Sentry.makeNodeTransport, ({ envelope }) =>
+				isSazabiEnvelope(envelope) ? [dsn, sazabiDsn] : [dsn],
+			),
 			() => isTelemetryEnabled({ env }),
 		),
 		// safety.ts keeps the process alive through uncaught exceptions; Sentry

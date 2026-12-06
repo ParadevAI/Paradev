@@ -2,6 +2,7 @@ import { makeMultiplexedTransport } from "@sentry/core-electron";
 import * as Sentry from "@sentry/electron/main";
 import { IPCMode } from "@sentry/electron/main";
 import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
+import { isSazabiEnvelope } from "@superset/shared/sazabi-envelope";
 import { createSentryEventThrottle } from "@superset/shared/sentry-throttle";
 import { session } from "electron";
 import { APP_PARTITION } from "shared/constants";
@@ -26,7 +27,10 @@ export function initSentry(): void {
 	try {
 		const makeTransport = makeMultiplexedTransport(
 			Sentry.makeElectronTransport,
-			() => [dsn, env.SAZABI_SENTRY_DSN_DESKTOP],
+			({ envelope }) =>
+				isSazabiEnvelope(envelope)
+					? [dsn, env.SAZABI_SENTRY_DSN_DESKTOP]
+					: [dsn],
 		);
 		Sentry.init({
 			dsn,
