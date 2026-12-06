@@ -87,11 +87,10 @@ export function hostSentryOptions(
 		beforeSend: (event) =>
 			isTelemetryEnabled({ env }) ? throttleRepeats(event) : null,
 		transport: gateSentryTransport(
-			// @sentry/core is the workspace's 10.75.2; @sentry/node 10.68 types its own copy.
-			makeMultiplexedTransport(Sentry.makeNodeTransport as never, () => [
+			makeMultiplexedTransport(Sentry.makeNodeTransport, () => [
 				dsn,
 				sazabiDsn,
-			]) as unknown as typeof Sentry.makeNodeTransport,
+			]),
 			() => isTelemetryEnabled({ env }),
 		),
 		// safety.ts keeps the process alive through uncaught exceptions; Sentry
@@ -142,6 +141,13 @@ interface BoxEventAttributes {
 		"memory.available_mb": number;
 		"memory.floor_mb": number;
 		"memory.limit_mb": number;
+	};
+	"agents.boot_resume": {
+		"resume.candidates": number;
+		"resume.resumed": number;
+		"resume.over_limit": number;
+		"resume.outside_window": number;
+		"resume.without_session": number;
 	};
 	"hook.finished": { "hook.exit": number | NodeJS.Signals; ms: number };
 	"box.logs.dropped": {

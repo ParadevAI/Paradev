@@ -10,6 +10,7 @@ export const env = createEnv({
 			.default("development"),
 	},
 	server: {
+		SAZABI_SENTRY_DSN: z.string().url(),
 		BETTER_AUTH_SECRET: z.string(),
 		RESEND_API_KEY: z.string(),
 		KV_REST_API_URL: z.string(),
