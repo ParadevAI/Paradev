@@ -21,7 +21,8 @@ describe("fetchWithDeadline", () => {
 			(caught: Error) => caught,
 		);
 		expect(error).toBeInstanceOf(Error);
-		expect((error as Error).name).toBe("TimeoutError");
+		expect((error as Error).name).toBe("CloudApiUnreachableError");
+		expect(((error as Error).cause as Error).name).toBe("TimeoutError");
 	});
 
 	test("names the status of a non-JSON error page", async () => {
