@@ -18367,6 +18367,9 @@ msgstr "Dosya ara…"
 msgid "Search fonts..."
 msgstr "Yazı tipi ara..."
 
+msgid "Search for a command to run..."
+msgstr "Çalıştırılacak bir komut arayın..."
+
 msgid "Search GitHub issues"
 msgstr "GitHub issue'larında ara"
 

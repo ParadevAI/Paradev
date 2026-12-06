@@ -25,7 +25,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("slider", { name: "Terminal font size" }),
+		).toBeInTheDocument();
+	},
+};
 
 export const Range: Story = {
 	args: {

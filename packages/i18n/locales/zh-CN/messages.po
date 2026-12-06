@@ -18367,6 +18367,9 @@ msgstr "搜索文件…"
 msgid "Search fonts..."
 msgstr "搜索字体..."
 
+msgid "Search for a command to run..."
+msgstr "搜索要运行的命令..."
+
 msgid "Search GitHub issues"
 msgstr "搜索GitHub议题"
 

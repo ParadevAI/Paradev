@@ -45,7 +45,7 @@ export const WithCheckbox: Story = {
 	render: () => (
 		<div className="flex items-center gap-2">
 			<Checkbox id="label-auto-pr" defaultChecked />
-			<Label htmlFor="label-auto-pr">
+			<Label htmlFor="label-auto-pr" className="leading-snug">
 				Open a pull request when the agent finishes
 			</Label>
 		</div>

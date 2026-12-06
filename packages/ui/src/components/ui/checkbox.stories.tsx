@@ -26,7 +26,15 @@ export const Unchecked: Story = {};
 
 export const Checked: Story = { args: { defaultChecked: true } };
 
-export const Indeterminate: Story = { args: { checked: "indeterminate" } };
+export const Indeterminate: Story = {
+	args: { checked: "indeterminate" },
+	play: async ({ canvasElement }) => {
+		const checkbox = within(canvasElement).getByRole("checkbox");
+		await expect(checkbox).toHaveAttribute("aria-checked", "mixed");
+		await expect(checkbox.querySelector(".lucide-minus")).toBeVisible();
+		await expect(checkbox.querySelector(".lucide-check")).not.toBeVisible();
+	},
+};
 
 export const Disabled: Story = { args: { disabled: true } };
 

@@ -18367,6 +18367,9 @@ msgstr "Hledat soubory…"
 msgid "Search fonts..."
 msgstr "Hledat fonty..."
 
+msgid "Search for a command to run..."
+msgstr "Vyhledejte příkaz ke spuštění..."
+
 msgid "Search GitHub issues"
 msgstr "Hledat GitHub issues"
 

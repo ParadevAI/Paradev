@@ -46,6 +46,10 @@ export const Single: Story = {
 export const Outline: Story = {
 	args: { variant: "outline" },
 	render: Single.render,
+	play: async ({ canvasElement }) => {
+		const group = within(canvasElement).getByRole("group");
+		await expect(getComputedStyle(group).boxShadow).not.toBe("none");
+	},
 };
 
 export const OutlineSmall: Story = {

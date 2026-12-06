@@ -18367,6 +18367,9 @@ msgstr "파일 검색…"
 msgid "Search fonts..."
 msgstr "글꼴 검색..."
 
+msgid "Search for a command to run..."
+msgstr "실행할 명령 검색..."
+
 msgid "Search GitHub issues"
 msgstr "GitHub 이슈 검색"
 

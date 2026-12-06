@@ -18367,6 +18367,9 @@ msgstr "Cerca file…"
 msgid "Search fonts..."
 msgstr "Cerca font..."
 
+msgid "Search for a command to run..."
+msgstr "Cerca un comando da eseguire..."
+
 msgid "Search GitHub issues"
 msgstr "Cerca nelle issue GitHub"
 

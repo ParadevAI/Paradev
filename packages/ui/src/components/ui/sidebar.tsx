@@ -296,7 +296,7 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
 		<button
 			data-sidebar="rail"
 			data-slot="sidebar-rail"
-			aria-label={toggleLabel}
+			aria-hidden
 			tabIndex={-1}
 			onClick={toggleSidebar}
 			title={toggleLabel}
@@ -609,6 +609,12 @@ function SidebarMenuBadge({
 	);
 }
 
+function skeletonWidth(seed: string) {
+	let hash = 0;
+	for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+	return `${50 + (hash % 40)}%`;
+}
+
 function SidebarMenuSkeleton({
 	className,
 	showIcon = false,
@@ -616,10 +622,8 @@ function SidebarMenuSkeleton({
 }: React.ComponentProps<"div"> & {
 	showIcon?: boolean;
 }) {
-	// Random width between 50 to 90%.
-	const width = React.useMemo(() => {
-		return `${Math.floor(Math.random() * 40) + 50}%`;
-	}, []);
+	const id = React.useId();
+	const width = React.useMemo(() => skeletonWidth(id), [id]);
 
 	return (
 		<div

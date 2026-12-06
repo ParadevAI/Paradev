@@ -130,6 +130,16 @@ export const Invalid: Story = {
 		"aria-invalid": true,
 		children: "Choose a base branch",
 	},
+	play: async ({ canvasElement }) => {
+		const reference = document.createElement("div");
+		reference.style.border = "1px solid var(--destructive)";
+		canvasElement.append(reference);
+		const button = within(canvasElement).getByRole("button");
+		await expect(getComputedStyle(button).borderColor).toBe(
+			getComputedStyle(reference).borderColor,
+		);
+		reference.remove();
+	},
 };
 
 export const AsLink: Story = {
