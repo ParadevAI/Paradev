@@ -4055,6 +4055,9 @@ msgstr "Botões, alternadores e apoios de teclado"
 msgid "Buy"
 msgstr "Comprar"
 
+msgid "Buy credits"
+msgstr "Comprar créditos"
+
 msgid "Buy for {total}"
 msgstr "Comprar por {total}"
 
@@ -5050,6 +5053,9 @@ msgstr "Nuvem · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Os agentes na nuvem não têm servidores MCP neste ambiente."
 
+msgid "Cloud allowance used up."
+msgstr "Franquia da nuvem esgotada."
+
 msgid "Cloud environment setup"
 msgstr "Configuração do ambiente na nuvem"
 
@@ -5119,6 +5125,36 @@ msgstr "Workspaces na nuvem não estão ativados para {account}. Eles vêm com o
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Os espaços de trabalho na nuvem não estão incluídos no seu plano."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "As áreas de trabalho na nuvem não podem iniciar até a franquia ser renovada em {date} ou até você comprar créditos."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "As áreas de trabalho na nuvem não podem iniciar até a franquia ser renovada em {date} ou até você fazer upgrade para {planName}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "As áreas de trabalho na nuvem não podem iniciar até a franquia ser renovada em {date}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "As áreas de trabalho na nuvem não podem iniciar até a franquia ser renovada em {date}. Peça a um proprietário para comprar créditos."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "As áreas de trabalho na nuvem não podem iniciar até a franquia ser renovada em {date}. Peça a um proprietário para fazer upgrade para {planName}."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "As áreas de trabalho na nuvem não podem iniciar até você comprar créditos."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "As áreas de trabalho na nuvem não podem iniciar até você fazer upgrade para {planName}."
+
+msgid "Cloud workspaces can't start."
+msgstr "As áreas de trabalho na nuvem não podem iniciar."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "As áreas de trabalho na nuvem não podem iniciar. Peça a um proprietário para comprar créditos."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "As áreas de trabalho na nuvem não podem iniciar. Peça a um proprietário para fazer upgrade para {planName}."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Áreas de trabalho na nuvem fazem commit, push e abrem pull requests como você"
@@ -7039,6 +7075,9 @@ msgstr "Criador: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "As credenciais ficam no servidor"
+
+msgid "Credit balance"
+msgstr "Saldo de créditos"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Componentes usados por várias funcionalidades que vivem fora de packages/ui — confira aqui antes de criar um novo"
@@ -14286,10 +14325,6 @@ msgstr "de todos os tokens"
 
 msgid "Off"
 msgstr "Desligado"
-
-msgctxt "auto top-up"
-msgid "Off"
-msgstr "Desativado"
 
 msgid "Off because DO_NOT_TRACK is set in your environment."
 msgstr "Desativado porque DO_NOT_TRACK está definido no seu ambiente."
@@ -23048,6 +23083,9 @@ msgstr "Fazer upgrade"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Atualize uma dependência e conserte o que quebrar…"
 
+msgid "Upgrade to {planName}"
+msgstr "Fazer upgrade para {planName}"
+
 msgid "Upgrade to Pro"
 msgstr "Fazer upgrade para o Pro"
 
@@ -23788,14 +23826,14 @@ msgstr "Quando um canal notificar você"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Quando um gatilho dispara, o Mac escolhido abre uma nova área de trabalho e o agente começa pelo seu prompt. Execuções por evento incluem o evento, então o agente sabe o que olhar. Responda na execução para continuar."
 
-msgid "When bought GB-hours fall below"
-msgstr "Quando as GB-horas compradas ficarem abaixo de"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Quando restarem menos de {topupThreshold} GB-horas, adicionar {topupPrice} ({topupGbHours} GB-horas)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Quando desativado, nada mais consegue acessar os arquivos e ferramentas deste dispositivo. Você ainda pode se conectar a sandboxes remotos daqui. <0>Saiba mais<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "Quando o saldo total (franquia e créditos) ficar abaixo de"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Quando o saldo total (franquia e créditos) ficar abaixo de {threshold}, adiciona {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Onde os selos de porta detectada na barra lateral abrem ao serem clicados."

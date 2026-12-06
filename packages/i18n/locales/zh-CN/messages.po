@@ -4055,6 +4055,9 @@ msgstr "按钮、切换控件和键盘提示"
 msgid "Buy"
 msgstr "购买"
 
+msgid "Buy credits"
+msgstr "购买额度"
+
 msgid "Buy for {total}"
 msgstr "以 {total} 购买"
 
@@ -5050,6 +5053,9 @@ msgstr "云端 · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "在此环境中，云端智能体没有MCP服务器可用。"
 
+msgid "Cloud allowance used up."
+msgstr "云端额度已用完。"
+
 msgid "Cloud environment setup"
 msgstr "云环境设置"
 
@@ -5119,6 +5125,36 @@ msgstr "{account} 未开通云工作区。云工作区包含在 Team 和 Ultra �
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "您的方案不包含云工作区。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "在额度于 {date} 重置或你购买额度之前，云工作区无法启动。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "在额度于 {date} 重置或你升级到 {planName} 之前，云工作区无法启动。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "在额度于 {date} 重置之前，云工作区无法启动。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "在额度于 {date} 重置之前，云工作区无法启动。请让所有者购买额度。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "在额度于 {date} 重置之前，云工作区无法启动。请让所有者升级到 {planName}。"
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "在你购买额度之前，云工作区无法启动。"
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "在你升级到 {planName} 之前，云工作区无法启动。"
+
+msgid "Cloud workspaces can't start."
+msgstr "云工作区无法启动。"
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "云工作区无法启动。请让所有者购买额度。"
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "云工作区无法启动。请让所有者升级到 {planName}。"
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "云工作区以你的身份提交、推送并创建拉取请求"
@@ -7039,6 +7075,9 @@ msgstr "创建者：{0}"
 
 msgid "Credentials stay on the server"
 msgstr "凭据保留在服务器上"
+
+msgid "Credit balance"
+msgstr "额度余额"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "位于packages/ui之外的跨功能组件——新建组件之前先来这里看看"
@@ -14284,10 +14323,6 @@ msgstr "共{total}项F3和F4关卡"
 msgid "of all tokens"
 msgstr "占全部token"
 
-msgid "Off"
-msgstr "关闭"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "关闭"
 
@@ -23048,6 +23083,9 @@ msgstr "升级"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "升级一个依赖，并修好被它弄坏的地方…"
 
+msgid "Upgrade to {planName}"
+msgstr "升级到 {planName}"
+
 msgid "Upgrade to Pro"
 msgstr "升级到 Pro"
 
@@ -23788,14 +23826,14 @@ msgstr "当频道通知你时"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "触发器触发时，你选的 Mac 会打开一个新工作区，智能体开始执行你的提示词。由事件触发的运行会带上该事件，所以智能体知道要看什么。在运行中回复即可继续。"
 
-msgid "When bought GB-hours fall below"
-msgstr "当购买的 GB 小时低于"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "剩余不足 {topupThreshold} GB 小时时，充值 {topupPrice}（{topupGbHours} GB 小时）。"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "关闭后，其他设备无法访问本设备上的文件和工具。你仍可以从这里连接到远程沙箱。<0>了解更多<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "当总余额（套餐额度和已购额度）低于"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "当总余额（套餐额度和已购额度）低于 {threshold} 时，充值 {amount}。"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "点击侧边栏中检测到的端口标记时打开的位置。"

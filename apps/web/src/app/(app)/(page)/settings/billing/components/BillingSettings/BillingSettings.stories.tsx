@@ -2,9 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { webParameters } from "@/lib/storybook/story-context";
 import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
-import { CLOUD_PERIODS } from "../../../fixtures";
+import {
+	CLOUD_PERIODS,
+	TOPPED_UP_CLOUD_PERIODS,
+	USED_UP_CLOUD_PERIODS,
+} from "../../../fixtures";
 import {
 	type ActivePlan,
+	ADMIN_MEMBERS,
 	answerAutumn,
 	BILLING_CLOUD_USAGE,
 	BILLING_DETAILS,
@@ -14,7 +19,11 @@ import {
 	MEMBER_MEMBERS,
 	ORGANIZATIONS,
 	OWNER_MEMBERS,
+	PRO_PLAN,
+	PRO_USED_UP_CLOUD_USAGE,
 	TEAM_PLAN,
+	TOPPED_UP_CLOUD_USAGE,
+	USED_UP_CLOUD_USAGE,
 } from "../../fixtures";
 import { BillingSettings } from "./BillingSettings";
 
@@ -78,8 +87,9 @@ export const TeamPlanOwner: Story = {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Team plan")).toBeVisible();
 		await expect(
-			await canvas.findByRole("button", { name: "Buy GB-hours" }),
+			await canvas.findByRole("button", { name: "Buy credits" }),
 		).toBeVisible();
+		await expect(canvas.getByText("$0.00")).toBeVisible();
 		await expect(
 			canvas.getByRole("link", { name: "Change plan" }),
 		).toBeVisible();
@@ -90,6 +100,100 @@ export const TeamPlanOwner: Story = {
 		await expect(
 			await canvas.findByRole("button", { name: "Pay now" }),
 		).toBeVisible();
+	},
+};
+
+/** Bought credits left as the figure; the check line while auto top-up is on. */
+export const CreditBalance: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"billing.cloudUsage": TOPPED_UP_CLOUD_USAGE,
+		"cloud.periods.list": TOPPED_UP_CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Credit balance")).toBeVisible();
+		await expect(canvas.getByText("$30.00")).toBeVisible();
+		await expect(await canvas.findByText("Bought credits")).toBeVisible();
+		await expect(
+			canvas.getByText(
+				"When the whole balance (allowance and credits) falls below $15, add $60.",
+			),
+		).toBeVisible();
+	},
+};
+
+/** An admin who is not an owner: the balance and the check line, no buttons. */
+export const Admin: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"organization.listMembers": ADMIN_MEMBERS,
+		"billing.cloudUsage": TOPPED_UP_CLOUD_USAGE,
+		"cloud.periods.list": TOPPED_UP_CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("$30.00")).toBeVisible();
+		await expect(
+			canvas.getByText(/falls below \$15, add \$60\.$/),
+		).toBeVisible();
+		await expect(
+			canvas.queryByRole("button", { name: "Buy credits" }),
+		).not.toBeInTheDocument();
+	},
+};
+
+/** The banner's Buy credits opens the buy dialog. */
+export const UsedUp: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"billing.cloudUsage": USED_UP_CLOUD_USAGE,
+		"cloud.periods.list": USED_UP_CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText(/or until you buy credits\.$/),
+		).toBeVisible();
+		const [bannerButton] = canvas.getAllByRole("button", {
+			name: "Buy credits",
+		});
+		if (!bannerButton) throw new Error("No Buy credits button");
+		await userEvent.click(bannerButton);
+		const dialog = await within(document.body).findByRole("dialog");
+		await waitFor(() => expect(dialog).toBeVisible());
+	},
+};
+
+export const UsedUpAdmin: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"organization.listMembers": ADMIN_MEMBERS,
+		"billing.cloudUsage": USED_UP_CLOUD_USAGE,
+		"cloud.periods.list": USED_UP_CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText(/Ask an owner to buy credits\.$/),
+		).toBeVisible();
+		await expect(
+			canvas.queryByRole("button", { name: "Buy credits" }),
+		).not.toBeInTheDocument();
+	},
+};
+
+/** Pro sells no credits: the banner offers Team and there is no Credit balance. */
+export const ProUsedUp: Story = {
+	parameters: answers(PRO_PLAN, {
+		"billing.cloudUsage": PRO_USED_UP_CLOUD_USAGE,
+		"cloud.periods.list": USED_UP_CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText(/or until you upgrade to Team\.$/),
+		).toBeVisible();
+		await expect(
+			await canvas.findByRole("button", { name: "Upgrade to Team" }),
+		).toBeVisible();
+		await expect(canvas.queryByText("Credit balance")).not.toBeInTheDocument();
 	},
 };
 

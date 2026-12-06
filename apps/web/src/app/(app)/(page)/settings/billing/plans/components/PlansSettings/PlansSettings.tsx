@@ -14,10 +14,10 @@ import {
 } from "@superset/ui/plan-comparison";
 import posthog from "posthog-js";
 import { useState } from "react";
+import { PlanChangeDialog } from "../../../components/PlanChangeDialog";
 import { RestorePlanButton } from "../../../components/RestorePlanButton";
 import { useBillingActions } from "../../../hooks/useBillingActions";
 import { useBillingPlan } from "../../../hooks/useBillingPlan";
-import { PlanChangeDialog } from "./components/PlanChangeDialog";
 import { PlanList } from "./components/PlanList";
 
 interface PlansSettingsProps {

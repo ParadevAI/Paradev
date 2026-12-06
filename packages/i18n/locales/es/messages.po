@@ -4055,6 +4055,9 @@ msgstr "Botones, alternadores y elementos de teclado"
 msgid "Buy"
 msgstr "Comprar"
 
+msgid "Buy credits"
+msgstr "Comprar créditos"
+
 msgid "Buy for {total}"
 msgstr "Comprar por {total}"
 
@@ -5050,6 +5053,9 @@ msgstr "Nube · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Los agentes en la nube no tienen servidores MCP en este entorno."
 
+msgid "Cloud allowance used up."
+msgstr "Asignación de la nube agotada."
+
 msgid "Cloud environment setup"
 msgstr "Configuración del entorno en la nube"
 
@@ -5119,6 +5125,36 @@ msgstr "Los espacios de trabajo en la nube no están habilitados para {account}.
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Los espacios de trabajo en la nube no están incluidos en tu plan."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse hasta que la asignación se restablezca el {date} o hasta que compres créditos."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse hasta que la asignación se restablezca el {date} o hasta que mejores a {planName}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse hasta que la asignación se restablezca el {date}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse hasta que la asignación se restablezca el {date}. Pide a un propietario que compre créditos."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse hasta que la asignación se restablezca el {date}. Pide a un propietario que mejore a {planName}."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse hasta que compres créditos."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse hasta que mejores a {planName}."
+
+msgid "Cloud workspaces can't start."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse. Pide a un propietario que compre créditos."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Los espacios de trabajo en la nube no pueden iniciarse. Pide a un propietario que mejore a {planName}."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Los espacios de trabajo en la nube hacen commit, push y abren pull requests como tú"
@@ -7039,6 +7075,9 @@ msgstr "Creador: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Las credenciales permanecen en el servidor"
+
+msgid "Credit balance"
+msgstr "Saldo de créditos"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Componentes transversales que viven fuera de packages/ui: míralos aquí antes de crear uno nuevo"
@@ -14284,10 +14323,6 @@ msgstr "de {total} metas de F3 y F4"
 msgid "of all tokens"
 msgstr "del total de tokens"
 
-msgid "Off"
-msgstr "Desactivado"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "Desactivado"
 
@@ -23048,6 +23083,9 @@ msgstr "Mejorar plan"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Actualizar una dependencia y arreglar lo que se rompa…"
 
+msgid "Upgrade to {planName}"
+msgstr "Mejorar a {planName}"
+
 msgid "Upgrade to Pro"
 msgstr "Actualizar a Pro"
 
@@ -23788,14 +23826,14 @@ msgstr "Cuando un canal te notifica"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Cuando salta un desencadenante, el Mac que elegiste abre un espacio de trabajo nuevo y el agente empieza con tu prompt. Las ejecuciones por eventos incluyen el evento, así el agente sabe qué revisar. Responde en la ejecución para continuar."
 
-msgid "When bought GB-hours fall below"
-msgstr "Cuando las GB-horas compradas bajen de"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Cuando queden menos de {topupThreshold} GB-horas, añadir {topupPrice} ({topupGbHours} GB-horas)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Si está desactivado, nada más puede acceder a los archivos y herramientas de este dispositivo. Aún puedes conectarte a sandboxes remotos desde aquí. <0>Más información<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "Cuando el saldo total (asignación y créditos) baje de"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Cuando el saldo total (asignación y créditos) baje de {threshold}, se añaden {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Dónde se abren las etiquetas de puertos detectados de la barra lateral al hacer clic."

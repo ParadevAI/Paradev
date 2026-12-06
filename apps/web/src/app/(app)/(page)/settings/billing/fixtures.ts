@@ -182,6 +182,11 @@ export const OWNER_MEMBERS: Members = [
 	...TEAMMATES,
 ];
 
+/** The story user is an admin, not an owner. */
+export const ADMIN_MEMBERS: Members = OWNER_MEMBERS.map((item) =>
+	item.userId === STORY_USER_ID ? { ...item, role: "admin" } : item,
+);
+
 export const MEMBER_MEMBERS: Members = [
 	member(
 		"member_1",
@@ -233,6 +238,12 @@ export const TEAM_PLAN = {
 	billingInterval: "month",
 } as ActivePlan;
 
+export const PRO_PLAN = {
+	...TEAM_PLAN,
+	autumnPlanId: "pro_monthly",
+	planTier: "pro",
+} as ActivePlan;
+
 export const BILLING_CLOUD_USAGE = {
 	includedGbMinutes: 4800 * 60,
 	usedGbMinutes: 1052.9 * 60,
@@ -248,7 +259,57 @@ export const BILLING_CLOUD_USAGE = {
 	overagePerGbHour: 0.06,
 	boughtPerGbHour: null,
 	pack: { gbMinutes: 6000, price: 6 },
-} as BillingCloudUsage;
+	remainingGbMinutes: 3747.1 * 60,
+	creditsUsd: {
+		allowanceAndCreditsRemainingUsd: 224.83,
+		purchasePresetsUsd: [30, 60, 150, 300],
+		purchaseMinUsd: 6,
+		purchaseMaxUsd: 1800,
+		autoTopup: null,
+	},
+} satisfies BillingCloudUsage;
+
+/** 500 bought GB-hours ($30) not used yet, and auto top-up on at 250 GB-hours. */
+export const TOPPED_UP_CLOUD_USAGE = {
+	...BILLING_CLOUD_USAGE,
+	prepaidGbMinutes: 500 * 60,
+	bought: {
+		grantedGbMinutes: 500 * 60,
+		remainingGbMinutes: 500 * 60,
+		remainingUsd: 30,
+	},
+	autoTopup: {
+		enabled: true,
+		thresholdGbMinutes: 250 * 60,
+		quantityGbMinutes: 1000 * 60,
+	},
+	remainingGbMinutes: 4247.1 * 60,
+	creditsUsd: {
+		...BILLING_CLOUD_USAGE.creditsUsd,
+		allowanceAndCreditsRemainingUsd: 254.83,
+		autoTopup: { enabled: true, thresholdUsd: 15, amountUsd: 60 },
+	},
+} satisfies BillingCloudUsage;
+
+/** The whole allowance used, no overage allowed and no credits bought. */
+export const USED_UP_CLOUD_USAGE = {
+	...BILLING_CLOUD_USAGE,
+	usedGbMinutes: 4800 * 60,
+	overageLimit: { type: "absolute", gbMinutes: 0 },
+	limitReached: true,
+	remainingGbMinutes: 0,
+	creditsUsd: {
+		...BILLING_CLOUD_USAGE.creditsUsd,
+		allowanceAndCreditsRemainingUsd: 0,
+	},
+} satisfies BillingCloudUsage;
+
+/** Pro sells no credit pack. */
+export const PRO_USED_UP_CLOUD_USAGE = {
+	...USED_UP_CLOUD_USAGE,
+	pack: null,
+	creditsUsd: null,
+} satisfies BillingCloudUsage;
 
 export const BILLING_DETAILS = {
 	name: "Northwind Labs",

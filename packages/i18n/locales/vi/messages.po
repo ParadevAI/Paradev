@@ -4055,6 +4055,9 @@ msgstr "Nút, công tắc và gợi ý phím"
 msgid "Buy"
 msgstr "Mua"
 
+msgid "Buy credits"
+msgstr "Mua tín dụng"
+
 msgid "Buy for {total}"
 msgstr "Mua với giá {total}"
 
@@ -5050,6 +5053,9 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Agent cloud không có server MCP trong môi trường này."
 
+msgid "Cloud allowance used up."
+msgstr "Đã dùng hết hạn mức đám mây."
+
 msgid "Cloud environment setup"
 msgstr "Thiết lập environment đám mây"
 
@@ -5119,6 +5125,36 @@ msgstr "Không gian làm việc trên đám mây chưa được bật cho {accou
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Gói của bạn không bao gồm không gian làm việc đám mây."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}, hoặc cho đến khi bạn mua tín dụng."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}, hoặc cho đến khi bạn nâng cấp lên {planName}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}. Hãy nhờ chủ sở hữu mua tín dụng."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}. Hãy nhờ chủ sở hữu nâng cấp lên {planName}."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi bạn mua tín dụng."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi bạn nâng cấp lên {planName}."
+
+msgid "Cloud workspaces can't start."
+msgstr "Không gian làm việc đám mây không thể khởi động."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Không gian làm việc đám mây không thể khởi động. Hãy nhờ chủ sở hữu mua tín dụng."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Không gian làm việc đám mây không thể khởi động. Hãy nhờ chủ sở hữu nâng cấp lên {planName}."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Workspace đám mây commit, push và mở pull request với tư cách là bạn"
@@ -7039,6 +7075,9 @@ msgstr "Người tạo: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Thông tin xác thực được giữ trên máy chủ"
+
+msgid "Credit balance"
+msgstr "Số dư tín dụng"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Các component dùng chung nhiều tính năng, nằm ngoài packages/ui — hãy xem ở đây trước khi dựng cái mới"
@@ -14284,10 +14323,6 @@ msgstr "trong {total} cổng F3 và F4"
 msgid "of all tokens"
 msgstr "trên tổng số token"
 
-msgid "Off"
-msgstr "Tắt"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "Tắt"
 
@@ -23048,6 +23083,9 @@ msgstr "Nâng cấp"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Nâng cấp một dependency và sửa những gì hỏng…"
 
+msgid "Upgrade to {planName}"
+msgstr "Nâng cấp lên {planName}"
+
 msgid "Upgrade to Pro"
 msgstr "Nâng cấp lên Pro"
 
@@ -23788,14 +23826,14 @@ msgstr "Khi một kênh thông báo cho bạn"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Khi trigger kích hoạt, chiếc Mac bạn chọn mở một workspace mới và agent bắt đầu với prompt của bạn. Lượt chạy do sự kiện có kèm sự kiện đó, nên agent biết cần xem gì. Trả lời trong lượt chạy để tiếp tục."
 
-msgid "When bought GB-hours fall below"
-msgstr "Khi số GB-giờ đã mua xuống dưới"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Khi còn ít hơn {topupThreshold} GB-giờ, nạp thêm {topupPrice} ({topupGbHours} GB-giờ)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Khi tắt, không gì khác có thể truy cập tệp và công cụ trên thiết bị này. Bạn vẫn có thể kết nối tới sandbox từ xa từ đây. <0>Tìm hiểu thêm<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "Khi tổng số dư (hạn mức và tín dụng) xuống dưới"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Khi tổng số dư (hạn mức và tín dụng) xuống dưới {threshold}, thêm {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Nơi mở khi nhấp vào huy hiệu cổng phát hiện được ở thanh bên."

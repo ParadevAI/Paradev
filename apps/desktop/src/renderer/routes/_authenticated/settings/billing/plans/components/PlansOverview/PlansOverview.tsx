@@ -20,9 +20,9 @@ import { track } from "renderer/lib/analytics";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { PlanChangeDialog } from "../../../components/PlanChangeDialog";
 import { RestorePlanButton } from "../../../components/RestorePlanButton";
 import { useBillingActions } from "../../../hooks/useBillingActions";
-import { PlanChangeDialog } from "./components/PlanChangeDialog";
 
 export function PlansOverview() {
 	const { data: session } = authClient.useSession();

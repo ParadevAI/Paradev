@@ -342,6 +342,11 @@ describe("creditsUsdOf", () => {
 		expect(credits?.autoTopup?.amountUsd).toBeCloseTo(60);
 	});
 
+	test("keeps the whole balance negative in overage", () => {
+		const credits = creditsUsdOf({ ...usage, remainingGbMinutes: -6000 });
+		expect(credits?.allowanceAndCreditsRemainingUsd).toBeCloseTo(-6);
+	});
+
 	test("a plan that sells no credits, or a cached value without a pack, has none", () => {
 		expect(creditsUsdOf({ ...usage, pack: null })).toBeNull();
 		expect(creditsUsdOf({ ...usage, pack: undefined } as never)).toBeNull();

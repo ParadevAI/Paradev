@@ -4055,6 +4055,9 @@ msgstr "Tlačítka, přepínače a klávesové prvky"
 msgid "Buy"
 msgstr "Koupit"
 
+msgid "Buy credits"
+msgstr "Koupit kredity"
+
 msgid "Buy for {total}"
 msgstr "Koupit za {total}"
 
@@ -5050,6 +5053,9 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Cloudoví agenti v tomto prostředí nemají žádné MCP servery."
 
+msgid "Cloud allowance used up."
+msgstr "Zahrnuté cloudové využití je vyčerpáno."
+
 msgid "Cloud environment setup"
 msgstr "Nastavení cloudového prostředí"
 
@@ -5119,6 +5125,36 @@ msgstr "Cloudové pracovní prostory nejsou pro {account} zapnuté. Jsou součá
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloudové pracovní prostory nejsou součástí vašeho tarifu."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Cloudové pracovní prostory nelze spustit, dokud se {date} neobnoví zahrnuté využití nebo dokud nekoupíte kredity."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Cloudové pracovní prostory nelze spustit, dokud se {date} neobnoví zahrnuté využití nebo dokud nepřejdete na {planName}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Cloudové pracovní prostory nelze spustit, dokud se {date} neobnoví zahrnuté využití."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Cloudové pracovní prostory nelze spustit, dokud se {date} neobnoví zahrnuté využití. Požádejte vlastníka o nákup kreditů."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Cloudové pracovní prostory nelze spustit, dokud se {date} neobnoví zahrnuté využití. Požádejte vlastníka o přechod na {planName}."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Cloudové pracovní prostory nelze spustit, dokud nekoupíte kredity."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "Cloudové pracovní prostory nelze spustit, dokud nepřejdete na {planName}."
+
+msgid "Cloud workspaces can't start."
+msgstr "Cloudové pracovní prostory nelze spustit."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Cloudové pracovní prostory nelze spustit. Požádejte vlastníka o nákup kreditů."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Cloudové pracovní prostory nelze spustit. Požádejte vlastníka o přechod na {planName}."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloudové pracovní prostory commitují, pushují a otevírají pull requesty vaším jménem"
@@ -7039,6 +7075,9 @@ msgstr "Autor: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Přihlašovací údaje zůstávají na serveru"
+
+msgid "Credit balance"
+msgstr "Zůstatek kreditu"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Komponenty napříč funkcemi mimo packages/ui — podívejte se sem, než budete stavět novou"
@@ -14284,10 +14323,6 @@ msgstr "z {total} bran F3 a F4"
 msgid "of all tokens"
 msgstr "ze všech tokenů"
 
-msgid "Off"
-msgstr "Vypnuto"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "Vypnuto"
 
@@ -23048,6 +23083,9 @@ msgstr "Přejít výš"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Aktualizuj závislost a oprav, co se rozbije…"
 
+msgid "Upgrade to {planName}"
+msgstr "Přejít na {planName}"
+
 msgid "Upgrade to Pro"
 msgstr "Přejít na Pro"
 
@@ -23788,14 +23826,14 @@ msgstr "Když vás kanál upozorní"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Když se spouštěč spustí, Mac, který jste vybrali, otevře nový pracovní prostor a agent začne pracovat na vašem promptu. Běhy z událostí obsahují i danou událost, takže agent ví, na co se podívat. Odpovězte v běhu a agent bude pokračovat."
 
-msgid "When bought GB-hours fall below"
-msgstr "Když koupené GB-hodiny klesnou pod"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Když zbývá méně než {topupThreshold} GB-hodin, dobít {topupPrice} ({topupGbHours} GB-hodin)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Když je vypnuto, nic jiného se nedostane k souborům a nástrojům na tomto zařízení. Odsud se stále můžete připojovat ke vzdáleným sandboxům. <0>Zjistit více<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "Když celkový zůstatek (zahrnuté využití a kredity) klesne pod"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Když celkový zůstatek (zahrnuté využití a kredity) klesne pod {threshold}, přidá se {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Kam vedou odznaky rozpoznaných portů v postranním panelu po kliknutí."

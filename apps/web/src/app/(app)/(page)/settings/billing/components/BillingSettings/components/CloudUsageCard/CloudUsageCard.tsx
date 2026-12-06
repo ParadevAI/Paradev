@@ -2,10 +2,7 @@
 
 import { Trans } from "@lingui/react/macro";
 import { authClient } from "@superset/auth/client";
-import {
-	BillingUsageCard,
-	GbHourPurchase,
-} from "@superset/ui/cloud-usage-page";
+import { BillingUsageCard, CreditBalance } from "@superset/ui/cloud-usage-page";
 import { PageLink } from "@superset/ui/page-link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -14,12 +11,16 @@ import { useTRPC } from "@/trpc/react";
 interface CloudUsageCardProps {
 	organizationId: string | null;
 	canBuy: boolean;
+	isBuyOpen: boolean;
+	onBuyOpenChange: (open: boolean) => void;
 	showUsageLink: boolean;
 }
 
 export function CloudUsageCard({
 	organizationId,
 	canBuy,
+	isBuyOpen,
+	onBuyOpenChange,
 	showUsageLink,
 }: CloudUsageCardProps) {
 	const trpc = useTRPC();
@@ -45,11 +46,16 @@ export function CloudUsageCard({
 					)
 				}
 			/>
-			{canBuy && usage.pack && organizationId && (
-				<GbHourPurchase
+			{usage.pack && organizationId && (
+				<CreditBalance
 					organizationId={organizationId}
 					pack={usage.pack}
 					autoTopup={usage.autoTopup}
+					boughtUsd={usage.bought?.remainingUsd ?? 0}
+					creditsUsd={usage.creditsUsd}
+					canBuy={canBuy}
+					isBuyOpen={isBuyOpen}
+					onBuyOpenChange={onBuyOpenChange}
 					post={(path, body) =>
 						authClient.$fetch(path, { method: "POST", body, throw: true })
 					}

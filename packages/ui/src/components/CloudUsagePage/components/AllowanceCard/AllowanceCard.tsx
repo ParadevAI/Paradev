@@ -128,14 +128,12 @@ export function AllowanceCard({
 							/>
 						))}
 					</div>
-					{(shown.lines.length > 1 || over) && (
-						<AllowanceLines
-							lines={shown.lines}
-							seats={seats}
-							format={dollars}
-							over={over}
-						/>
-					)}
+					<AllowanceLines
+						lines={shown.lines}
+						seats={seats}
+						format={dollars}
+						over={over}
+					/>
 				</CardContent>
 			)}
 		</Card>

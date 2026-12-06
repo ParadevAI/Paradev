@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor, within } from "storybook/test";
 import { STORY_NOW } from "@/lib/storybook/fixtures";
-import type { PendingPlanChange } from "../../../../../hooks/useBillingActions";
+import type { PendingPlanChange } from "../../hooks/useBillingActions";
 import { PlanChangeDialog } from "./PlanChangeDialog";
 
 const PERIOD_END = Date.parse("2026-12-18T08:00:00.000Z");

@@ -4055,6 +4055,9 @@ msgstr "Buttons, Schalter und Tastatur-Hinweise"
 msgid "Buy"
 msgstr "Kaufen"
 
+msgid "Buy credits"
+msgstr "Guthaben kaufen"
+
 msgid "Buy for {total}"
 msgstr "Für {total} kaufen"
 
@@ -5050,6 +5053,9 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Cloud-Agenten erhalten in dieser Umgebung keine MCP-Server."
 
+msgid "Cloud allowance used up."
+msgstr "Cloud-Kontingent aufgebraucht."
+
 msgid "Cloud environment setup"
 msgstr "Einrichtung der Cloud-Umgebung"
 
@@ -5119,6 +5125,36 @@ msgstr "Cloud-Workspaces sind für {account} nicht aktiviert. Sie sind in den Pl
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloud-Workspaces sind in Ihrem Tarif nicht enthalten."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird oder Sie Guthaben kaufen."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird oder Sie auf {planName} upgraden."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird. Bitten Sie einen Inhaber, Guthaben zu kaufen."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird. Bitten Sie einen Inhaber, auf {planName} upzugraden."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn Sie Guthaben kaufen."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn Sie auf {planName} upgraden."
+
+msgid "Cloud workspaces can't start."
+msgstr "Cloud-Arbeitsbereiche können nicht starten."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Cloud-Arbeitsbereiche können nicht starten. Bitten Sie einen Inhaber, Guthaben zu kaufen."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Cloud-Arbeitsbereiche können nicht starten. Bitten Sie einen Inhaber, auf {planName} upzugraden."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloud-Arbeitsbereiche committen, pushen und öffnen Pull Requests als du"
@@ -7039,6 +7075,9 @@ msgstr "Ersteller: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Zugangsdaten bleiben auf dem Server"
+
+msgid "Credit balance"
+msgstr "Guthabenstand"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Feature-übergreifende Komponenten außerhalb von packages/ui — schau hier nach, bevor du eine neue baust"
@@ -14284,10 +14323,6 @@ msgstr "von {total} F3- und F4-Schwellen"
 msgid "of all tokens"
 msgstr "aller Tokens"
 
-msgid "Off"
-msgstr "Aus"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "Aus"
 
@@ -23048,6 +23083,9 @@ msgstr "Upgrade"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Eine Abhängigkeit aktualisieren und beheben, was bricht…"
 
+msgid "Upgrade to {planName}"
+msgstr "Auf {planName} upgraden"
+
 msgid "Upgrade to Pro"
 msgstr "Auf Pro upgraden"
 
@@ -23788,14 +23826,14 @@ msgstr "Wenn ein Kanal dich benachrichtigt"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Wenn ein Auslöser feuert, öffnet der gewählte Mac einen neuen Arbeitsbereich und der Agent startet mit deinem Prompt. Ausführungen durch Ereignisse enthalten das Ereignis, sodass der Agent weiß, worauf er schauen soll. Antworte in der Ausführung, um weiterzumachen."
 
-msgid "When bought GB-hours fall below"
-msgstr "Wenn gekaufte GB-Stunden unter"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Wenn weniger als {topupThreshold} GB-Stunden übrig sind, {topupPrice} aufladen ({topupGbHours} GB-Stunden)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Wenn deaktiviert, kann nichts anderes auf die Dateien und Tools dieses Geräts zugreifen. Du kannst dich von hier aus weiterhin mit Remote-Sandboxes verbinden. <0>Mehr erfahren<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "Wenn das gesamte Guthaben (Kontingent und Guthaben) unter diesen Wert fällt"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Wenn das gesamte Guthaben (Kontingent und Guthaben) unter {threshold} fällt, werden {amount} hinzugefügt."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Wo Port-Badges in der Seitenleiste beim Klick geöffnet werden."

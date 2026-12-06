@@ -11,7 +11,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@superset/ui/dialog";
-import type { PendingPlanChange } from "../../../../../hooks/useBillingActions";
+import type { PendingPlanChange } from "../../hooks/useBillingActions";
 
 const PRICE_FORMAT = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
 
