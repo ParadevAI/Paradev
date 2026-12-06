@@ -8,10 +8,13 @@ description: Create a real cloud workspace from this branch's dev API, gate and 
 A box that a dev API creates cannot call that API back on `localhost`.
 `scripts/cloud-e2e-dev.ts` fixes that for one session. It checks that nothing
 it holds can reach production, starts the gate, and opens a tunnel in front of
-the API. The tunnel admits only requests that a box's firewall stamped with
-its workspace credential. Then it sets `SANDBOX_API_URL` to the tunnel and
-restarts the API. Ctrl-C closes the tunnel and removes `SANDBOX_API_URL` from
-`.env`.
+the API. The tunnel admits a request only when its
+`x-superset-sandbox-credential` is valid for `SANDBOX_GATE_SECRET`, which the
+box's firewall adds. The proxy removes `cookie` and `authorization`, so the API
+sees the request only as that box. Then the script sets `SANDBOX_API_URL` to
+the tunnel and restarts the API. Ctrl-C, SIGTERM or closing the terminal stops
+the tunnel and the gate, removes `SANDBOX_API_URL` from `.env`, and restarts the
+API again.
 
 The box runs the released host-service bundle, not this branch's. This checks
 API, gate and desktop changes. A host-service change needs a published bundle.
@@ -43,10 +46,10 @@ reason on the first failed check:
 
 | Check | Stops |
 |:--|:--|
-| `DATABASE_URL` is not Neon's default branch | the dev API writing to the production database |
+| `DATABASE_URL` and `DATABASE_URL_UNPOOLED` are not on Neon's default branch | the dev API writing to the production database |
 | the production gate answers 401 to a ticket signed with the local `SANDBOX_GATE_SECRET` | tickets and box credentials that production accepts |
 | `VERCEL_SANDBOX_PROJECT_ID` is not production's `sandboxes` project | the dev API creating, stopping or deleting boxes in production |
-| through the tunnel, a request without the box credential gets 403 | a public URL onto a dev API that signs in with known credentials |
+| through the tunnel, a request with a junk box credential gets 403 | a public URL onto a dev API that signs in with known credentials |
 
 Quick tunnels are rate limited (`429` from `trycloudflare.com`). Wait a few
 minutes; do not loop the script.
@@ -69,5 +72,6 @@ Drive the dev desktop as `.agents/skills/cdp-verification/SKILL.md` says.
    stop the script.
 
 If the script dies without its exit handler (`kill -9`), run
-`pkill -x cloudflared`. The orphaned tunnel forwards to a closed port, and the
-`SANDBOX_API_URL` line stays in `.env` until the next run removes it.
+`pkill -x cloudflared` and stop the gate's `wrangler dev`. The orphaned tunnel
+forwards to a closed port. The `SANDBOX_API_URL` line stays in `.env` until the
+next run removes it.

@@ -1,18 +1,20 @@
 /**
  * Lets a real cloud workspace, created by this box's dev API, call that API
  * back: a box cannot reach another box's localhost. Starts the gate, puts a
- * tunnel in front of the API that admits only box traffic, and points
- * SANDBOX_API_URL at it. Ctrl-C closes the tunnel and takes it out of .env.
+ * tunnel in front of the API that admits only a valid box credential, and
+ * points SANDBOX_API_URL at it. Ctrl-C, SIGTERM or closing the terminal closes
+ * the tunnel and takes SANDBOX_API_URL out of .env.
  *
  *   bun scripts/cloud-e2e-dev.ts        (skill: .agents/skills/cloud-e2e-dev)
  */
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SANDBOX_PORTS } from "../packages/shared/src/sandbox/contract";
 import {
 	SANDBOX_API_CREDENTIAL_HEADER,
+	sandboxApiCredential,
 	sandboxGateUrl,
 	signSandboxGateTicket,
 } from "../packages/shared/src/sandbox/gate";
@@ -20,10 +22,12 @@ import {
 const ROOT = join(import.meta.dir, "..");
 const ENV_FILE = join(ROOT, ".env");
 const PRODUCTION_GATE_ORIGIN = "https://*.sandbox.supersetusercontent.com";
+const PRODUCTION_SANDBOX_PROJECT_ID = "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb";
 const TUNNEL_URL = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/;
 /** A quick tunnel answers about a minute after cloudflared prints it. */
 const READY_DEADLINE_MS = 120_000;
 const children: ChildProcess[] = [];
+let apiHasTunnel = false;
 
 function fail(message: string): never {
 	console.error(`cloud-e2e-dev: ${message}`);
@@ -34,35 +38,40 @@ function step(message: string) {
 	console.log(`cloud-e2e-dev: ${message}`);
 }
 
-/** As the stack reads .env: bash keeps a repeated key's last value, Bun's own loader its first. */
-export function stackEnv(): Record<string, string> {
-	const out = spawnSync(
-		"bash",
-		["-c", `set -a; . "$1"; set +a; env -0`, "_", ENV_FILE],
-		{ encoding: "utf8" },
-	);
-	if (out.status !== 0) fail(`${ENV_FILE} did not source`);
-	return Object.fromEntries(
-		out.stdout
-			.split("\0")
-			.filter(Boolean)
-			.map((entry) => {
-				const at = entry.indexOf("=");
-				return [entry.slice(0, at), entry.slice(at + 1)];
-			}),
-	);
-}
+const sourced = spawnSync(
+	"bash",
+	["-c", `set -a; . "$1"; set +a; env -0`, "_", ENV_FILE],
+	{ encoding: "utf8" },
+);
+if (sourced.status !== 0) fail(`${ENV_FILE} did not source`);
+const env: Record<string, string> = Object.fromEntries(
+	sourced.stdout.split("\0").map((entry) => entry.split(/=(.*)/s, 2)),
+);
+const SECRET = env.SANDBOX_GATE_SECRET ?? "";
 
-async function until(what: string, check: () => Promise<boolean>) {
+/** `check` answers null when ready, else what it saw. */
+async function until(what: string, check: () => Promise<string | null>) {
 	const deadline = Date.now() + READY_DEADLINE_MS;
-	while (!(await check().catch(() => false))) {
-		if (Date.now() > deadline) fail(`${what} did not come up`);
+	for (;;) {
+		const seen = await check().catch(String);
+		if (seen === null) return;
+		if (Date.now() > deadline) fail(`${what} did not come up: ${seen}`);
 		await Bun.sleep(1_000);
 	}
 }
 
+function statusIs(want: number, url: string, init?: RequestInit) {
+	return async () => {
+		const { status } = await fetch(url, init);
+		return status === want ? null : `status ${status}`;
+	};
+}
+
+const credentialFor = async (workspaceId: string) =>
+	`${workspaceId}.${await sandboxApiCredential(SECRET, workspaceId)}`;
+
 /** Stops: the dev API writing to the production database. */
-export async function refuseProductionDatabase(env: Record<string, string>) {
+async function refuseProductionDatabase() {
 	const neon = async (path: string) => {
 		const response = await fetch(
 			`https://console.neon.tech/api/v2/projects/${env.NEON_PROJECT_ID}${path}`,
@@ -71,106 +80,97 @@ export async function refuseProductionDatabase(env: Record<string, string>) {
 		if (!response.ok) fail(`Neon answered ${response.status} for ${path}`);
 		return response.json();
 	};
-	const host = new URL(env.DATABASE_URL ?? "").hostname.split(".")[0];
 	const { endpoints } = await neon("/endpoints");
-	const endpoint = endpoints.find(
-		(entry: { host: string }) =>
-			entry.host.split(".")[0] === host?.replace(/-pooler$/, ""),
-	);
-	if (!endpoint) {
-		fail(
-			"DATABASE_URL is not in NEON_PROJECT_ID; cannot prove it is not production",
+	for (const key of ["DATABASE_URL", "DATABASE_URL_UNPOOLED"]) {
+		const host = new URL(env[key] ?? "").hostname.split(".")[0];
+		const endpoint = endpoints.find(
+			(entry: { host: string }) =>
+				entry.host.split(".")[0] === host?.replace(/-pooler$/, ""),
 		);
+		if (!endpoint)
+			fail(`${key} is not in NEON_PROJECT_ID, so not provably dev`);
+		const { branch } = await neon(`/branches/${endpoint.branch_id}`);
+		if (branch.default !== false) fail(`${key} is the production branch`);
+		step(`${key} is Neon branch ${branch.name}`);
 	}
-	const { branch } = await neon(`/branches/${endpoint.branch_id}`);
-	if (branch.default !== false) fail("DATABASE_URL is the production branch");
-	step(`database is Neon branch ${branch.name}`);
 }
 
 /**
  * Stops: tickets and box credentials that production accepts, which a local
  * secret equal to production's would mint. The production gate must refuse one.
  */
-export async function refuseProductionGateSecret(env: Record<string, string>) {
+async function refuseProductionGateSecret() {
 	const workspaceId = randomUUID();
 	const port = SANDBOX_PORTS.hostService;
-	const ticket = await signSandboxGateTicket(env.SANDBOX_GATE_SECRET ?? "", {
+	const ticket = await signSandboxGateTicket(SECRET, {
 		workspaceId,
 		userId: randomUUID(),
 		port,
 		exp: Math.floor(Date.now() / 1000) + 60,
 	});
-	const response = await fetch(
+	const refused = await statusIs(
+		401,
 		sandboxGateUrl(PRODUCTION_GATE_ORIGIN, workspaceId, port),
 		{ headers: { authorization: `Bearer ${ticket}` } },
-	);
-	if (response.status !== 401) {
-		fail(
-			`production gate answered ${response.status}, not 401, to a local ticket`,
-		);
-	}
+	)();
+	if (refused)
+		fail(`production gate gave ${refused} to a local ticket, not 401`);
 	step("production gate refuses local tickets");
 }
 
-const PRODUCTION_SANDBOX_PROJECT_ID = "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb";
-
-/** Stops: the dev API creating, stopping or deleting boxes in production's `sandboxes` project. */
-export function refuseProductionSandboxProject(env: Record<string, string>) {
-	if (env.VERCEL_SANDBOX_PROJECT_ID === PRODUCTION_SANDBOX_PROJECT_ID) {
-		fail("VERCEL_SANDBOX_PROJECT_ID is production's sandboxes project");
-	}
-}
-
-async function startGate(env: Record<string, string>) {
-	const origin = env.SANDBOX_GATE_ORIGIN ?? "";
-	const answers = async () =>
-		(await fetch(origin, { method: "OPTIONS" })).status === 204;
-	if (!(await answers().catch(() => false))) {
-		children.push(
-			spawn("bun", ["run", "dev"], {
-				cwd: join(ROOT, "apps/gate"),
-				stdio: "ignore",
-			}),
-		);
-		await until(`gate at ${origin}`, answers);
-	}
-	step(`gate at ${origin}`);
+/** Its own process group, so closing kills it and everything it started. */
+function spawnGroup(command: string, args: string[], cwd: string) {
+	const stderr = command === "cloudflared" ? "pipe" : "ignore";
+	const child = spawn(command, args, {
+		cwd,
+		detached: true,
+		stdio: ["ignore", "ignore", stderr],
+	});
+	children.push(child);
+	return child;
 }
 
 /**
  * Stops: a public URL onto a dev API whose sign-in takes known credentials.
- * Only requests the box firewall stamped get through; the API checks the stamp.
+ * Only a valid box credential gets through, without cookie or authorization,
+ * so the API can see a request only as that box.
  */
-export function serveBoxOnlyProxy(apiOrigin: string) {
+function serveBoxOnlyProxy() {
 	return Bun.serve({
 		hostname: "127.0.0.1",
 		port: 0,
-		fetch(request) {
-			if (!request.headers.has(SANDBOX_API_CREDENTIAL_HEADER)) {
+		async fetch(request) {
+			const header = request.headers.get(SANDBOX_API_CREDENTIAL_HEADER) ?? "";
+			const given = Buffer.from(header);
+			const expected = Buffer.from(
+				await credentialFor(header.split(".")[0] ?? ""),
+			);
+			if (
+				given.length !== expected.length ||
+				!timingSafeEqual(given, expected)
+			) {
 				return new Response(null, { status: 403 });
 			}
-			const url = new URL(request.url);
-			return fetch(new URL(`${url.pathname}${url.search}`, apiOrigin), {
-				method: request.method,
-				headers: request.headers,
-				body: request.body,
-				redirect: "manual",
-			});
+			const headers = new Headers(request.headers);
+			headers.delete("cookie");
+			headers.delete("authorization");
+			const { pathname, search } = new URL(request.url);
+			const target = new URL(`${pathname}${search}`, env.NEXT_PUBLIC_API_URL);
+			const { method, body } = request;
+			return fetch(target, { method, headers, body, redirect: "manual" });
 		},
 	});
 }
 
-export async function openTunnel(port: number): Promise<string> {
-	const tunnel = spawn(
+async function openTunnel(origin: string): Promise<string> {
+	const tunnel = spawnGroup(
 		"cloudflared",
-		["tunnel", "--no-autoupdate", "--url", `http://127.0.0.1:${port}`],
-		{ stdio: ["ignore", "ignore", "pipe"] },
+		["tunnel", "--no-autoupdate", "--url", origin],
+		ROOT,
 	);
-	tunnel.on("error", () =>
-		fail("cloudflared is not on PATH; see .agents/skills/cloud-e2e-dev"),
-	);
-	children.push(tunnel);
+	tunnel.on("error", () => fail("cloudflared is not on PATH; see the skill"));
 	let lastLine = "";
+	tunnel.on("exit", () => fail(`cloudflared exited: ${lastLine}`));
 	const url = await new Promise<string>((resolve) => {
 		tunnel.stderr?.on("data", (chunk: Buffer) => {
 			const text = chunk.toString();
@@ -178,76 +178,70 @@ export async function openTunnel(port: number): Promise<string> {
 			const found = text.match(TUNNEL_URL);
 			if (found) resolve(found[0]);
 		});
-		tunnel.on("exit", () =>
-			fail(`cloudflared exited, boxes cannot reach the API: ${lastLine}`),
-		);
 	});
+	const probe = await credentialFor(randomUUID());
 	await until(`tunnel ${url}`, async () => {
-		const [stranger, box] = await Promise.all([
-			fetch(`${url}/api/health`),
-			fetch(`${url}/api/health`, {
-				headers: { [SANDBOX_API_CREDENTIAL_HEADER]: "probe" },
+		const [junk, box] = await Promise.all(
+			["junk.junk", probe].map(async (value) => {
+				const headers = { [SANDBOX_API_CREDENTIAL_HEADER]: value };
+				return (await fetch(`${url}/api/health`, { headers })).status;
 			}),
-		]);
-		return stranger.status === 403 && box.ok;
+		);
+		return junk === 403 && box === 200
+			? null
+			: `junk credential ${junk}, box credential ${box}`;
 	});
 	return url;
 }
-
-const MARKER = "# cloud-e2e-dev: removed when the script exits";
 
 /** Appended last, so it wins for the stack's bash and for next.config's dotenv. */
 function setSandboxApiUrl(url: string | null) {
 	const kept = readFileSync(ENV_FILE, "utf8")
 		.trimEnd()
 		.split("\n")
-		.filter((line) => line !== MARKER && !line.startsWith("SANDBOX_API_URL="));
-	if (url) kept.push(MARKER, `SANDBOX_API_URL=${url}`);
+		.filter((line) => !line.startsWith("SANDBOX_API_URL="));
+	if (url) kept.push(`SANDBOX_API_URL=${url}`);
 	writeFileSync(ENV_FILE, `${kept.join("\n")}\n`);
 }
 
-const respawnStack = () =>
-	spawnSync("tmux", ["respawn-window", "-k", "-t", "paradev:stack"]).status ===
-	0;
-let apiHasTunnel = false;
-
 /** next.config reads the root .env once, at start. */
-async function restartApi(env: Record<string, string>) {
-	if (!respawnStack()) {
-		fail("no tmux window paradev:stack to restart; restart the API yourself");
-	}
-	apiHasTunnel = true;
-	await until(
-		"API",
-		async () => (await fetch(`${env.NEXT_PUBLIC_API_URL}/api/health`)).ok,
-	);
+function restartApi(): boolean {
+	const tmux = ["respawn-window", "-k", "-t", "paradev:stack"];
+	return spawnSync("tmux", tmux).status === 0;
 }
 
 /** The restart stops: boxes created after the session being handed a dead URL. */
 function closeEverything() {
 	setSandboxApiUrl(null);
-	for (const child of children) child.kill();
-	if (apiHasTunnel) respawnStack();
+	for (const child of children) {
+		if (child.pid && child.exitCode === null) process.kill(-child.pid);
+	}
+	if (apiHasTunnel) restartApi();
 }
 
-export async function bringUp(env: Record<string, string>): Promise<string> {
-	process.on("exit", closeEverything);
-	process.on("SIGINT", () => process.exit(130));
-	process.on("SIGTERM", () => process.exit(143));
-	await startGate(env);
-	const proxy = serveBoxOnlyProxy(env.NEXT_PUBLIC_API_URL ?? "");
-	const url = await openTunnel(proxy.port ?? fail("the proxy has no port"));
-	setSandboxApiUrl(url);
-	await restartApi(env);
-	step(`boxes call the API at ${url}; Ctrl-C closes it`);
-	return url;
+await refuseProductionDatabase();
+await refuseProductionGateSecret();
+// Stops: the dev API creating, stopping or deleting boxes in production's project.
+if (env.VERCEL_SANDBOX_PROJECT_ID === PRODUCTION_SANDBOX_PROJECT_ID) {
+	fail("VERCEL_SANDBOX_PROJECT_ID is production's sandboxes project");
+}
+process.on("exit", closeEverything);
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+	process.on(signal, () => process.exit(1));
 }
 
-if (import.meta.main) {
-	const env = stackEnv();
-	await refuseProductionDatabase(env);
-	await refuseProductionGateSecret(env);
-	refuseProductionSandboxProject(env);
-	await bringUp(env);
-	await new Promise(() => {});
+const gate = env.SANDBOX_GATE_ORIGIN ?? "";
+const gateAnswers = statusIs(204, gate, { method: "OPTIONS" });
+if ((await gateAnswers().catch(String)) !== null) {
+	spawnGroup("bun", ["run", "dev"], join(ROOT, "apps/gate"));
+	await until(`gate at ${gate}`, gateAnswers);
 }
+step(`gate at ${gate}`);
+
+const url = await openTunnel(serveBoxOnlyProxy().url.href);
+setSandboxApiUrl(url);
+if (!restartApi())
+	fail("no tmux window paradev:stack; restart the API yourself");
+apiHasTunnel = true;
+await until("API", statusIs(200, `${env.NEXT_PUBLIC_API_URL}/api/health`));
+step(`boxes call the API at ${url}; Ctrl-C closes it`);
