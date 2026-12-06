@@ -20966,6 +20966,9 @@ msgstr "데스크톱 앱은 macOS와 Linux에서 실행됩니다. Windows는 아
 msgid "The Dev can't post there."
 msgstr "Dev는 그곳에 게시할 수 없습니다."
 
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "기기가 제시간에 응답하지 않았습니다. 절전 모드이거나, 사용 중이거나, 연결이 끊겼을 수 있습니다. 실행이 기기에서 이미 시작되었을 수 있으니 다시 실행하기 전에 기기를 확인하세요."
+
 msgid "The device that hosts this project is unavailable."
 msgstr "이 프로젝트를 호스팅하는 기기를 사용할 수 없습니다."
 

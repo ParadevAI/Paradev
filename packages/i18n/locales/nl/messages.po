@@ -20966,6 +20966,9 @@ msgstr "De desktop-app draait op macOS en Linux. Windows is er nog niet. De app 
 msgid "The Dev can't post there."
 msgstr "De Dev kan daar niet posten."
 
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "Het apparaat reageerde niet op tijd. Het staat misschien in slaapstand, is bezet of heeft geen verbinding. De run kan daar toch zijn gestart, dus controleer het apparaat voordat je hem opnieuw uitvoert."
+
 msgid "The device that hosts this project is unavailable."
 msgstr "Het apparaat dat dit project host is niet beschikbaar."
 

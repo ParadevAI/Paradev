@@ -20960,6 +20960,9 @@ msgstr "Десктопний застосунок працює на macOS і Lin
 msgid "The Dev can't post there."
 msgstr "Dev не може публікувати там повідомлення."
 
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "Пристрій не відповів вчасно. Можливо, він у режимі сну, зайнятий або відключений. Запуск усе ж міг початися на ньому, тому перевірте пристрій, перш ніж запускати знову."
+
 msgid "The device that hosts this project is unavailable."
 msgstr "Пристрій, на якому розміщено цей проєкт, недоступний."
 
