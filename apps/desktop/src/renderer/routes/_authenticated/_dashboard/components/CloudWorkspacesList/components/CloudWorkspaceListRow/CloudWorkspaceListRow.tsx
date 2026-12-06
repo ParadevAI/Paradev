@@ -61,7 +61,7 @@ export function CloudWorkspaceListRow({
 			className="group h-11 cursor-pointer [&:hover>td]:bg-fill-hover [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg"
 		>
 			<td className="w-full max-w-0 pr-3 pl-4">
-				<span className="@container/row flex min-w-0 items-center gap-2">
+				<span className="flex min-w-0 items-center gap-2">
 					{showCreator &&
 						(workspace.createdBy ? (
 							<AvatarStack
@@ -92,17 +92,13 @@ export function CloudWorkspaceListRow({
 					</button>
 					<span
 						className={cn(
-							"hidden h-5 shrink-0 items-center gap-2 overflow-hidden @min-[12.5rem]/row:flex",
+							"flex shrink-0 items-center gap-2 overflow-hidden",
 							showCreator
 								? "max-w-[calc(100%-6.75rem)]"
 								: "max-w-[calc(100%-4.5rem)]",
 						)}
 					>
-						<CloudWorkspaceReposBadge
-							repos={repos}
-							onOpenRepo={onOpenRepo}
-							className="hidden @min-[18rem]/row:inline-flex"
-						/>
+						<CloudWorkspaceReposBadge repos={repos} onOpenRepo={onOpenRepo} />
 						<CloudWorkspacePullRequestsBadge
 							pullRequests={pullRequests}
 							onOpenPullRequest={onOpenPullRequest}
