@@ -20,38 +20,35 @@ function unansweredLink<TRouter extends AnyRouter>(): TRPCLink<TRouter> {
 	return () => () => observable(() => {});
 }
 
-const emptyCollections = new Map<string, unknown>();
-
-function emptyCollection(name: string): unknown {
-	if (!emptyCollections.has(name)) {
-		emptyCollections.set(
-			name,
-			createCollection(
-				localOnlyCollectionOptions({
-					id: `story-${name}`,
-					getKey: (row: { id: string }) => row.id,
-				}),
-			),
-		);
-	}
-	return emptyCollections.get(name);
-}
-
 // Every collection is empty in a story. A component that needs rows takes them as props.
-const storyCollections = new Proxy(
-	{
-		activeOrganizationId: STORY_ORGANIZATION_ID,
-		switchOrganization: async () => {},
-	},
-	{
-		get(target, property, receiver) {
-			if (typeof property === "symbol" || property in target) {
-				return Reflect.get(target, property, receiver);
-			}
-			return emptyCollection(property);
+function createStoryCollections(): CollectionsContextType {
+	const collections = new Map<string, unknown>();
+	return new Proxy(
+		{
+			activeOrganizationId: STORY_ORGANIZATION_ID,
+			switchOrganization: async () => {},
 		},
-	},
-) as unknown as CollectionsContextType;
+		{
+			get(target, property, receiver) {
+				if (typeof property === "symbol" || property in target) {
+					return Reflect.get(target, property, receiver);
+				}
+				if (!collections.has(property)) {
+					collections.set(
+						property,
+						createCollection(
+							localOnlyCollectionOptions({
+								id: `story-${property}`,
+								getKey: (row: { id: string }) => row.id,
+							}),
+						),
+					);
+				}
+				return collections.get(property);
+			},
+		},
+	) as unknown as CollectionsContextType;
+}
 
 function DesktopStoryProviders({ children }: { children: React.ReactNode }) {
 	const [queryClient] = useState(() => new QueryClient());
@@ -61,10 +58,11 @@ function DesktopStoryProviders({ children }: { children: React.ReactNode }) {
 	const [cloudClient] = useState(() =>
 		cloudTrpc.createClient({ links: [unansweredLink()] }),
 	);
+	const [collections] = useState(createStoryCollections);
 	return (
 		<electronTrpc.Provider client={electronClient} queryClient={queryClient}>
 			<cloudTrpc.Provider client={cloudClient} queryClient={queryClient}>
-				<CollectionsContext.Provider value={storyCollections}>
+				<CollectionsContext.Provider value={collections}>
 					{children}
 				</CollectionsContext.Provider>
 			</cloudTrpc.Provider>
