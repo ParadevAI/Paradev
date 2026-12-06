@@ -19,14 +19,12 @@ import { useCollections } from "renderer/routes/_authenticated/providers/Collect
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { useWorkspaceTransactionsStore } from "renderer/stores/workspace-creates";
-import { pendingLaunchSurface } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import { CloudWorkspaceArchivedState } from "../components/CloudWorkspaceArchivedState";
 import { CloudWorkspaceProvisioningState } from "../components/CloudWorkspaceProvisioningState";
 import { WorkspaceCreateErrorState } from "../components/WorkspaceCreateErrorState";
 import { WorkspaceCreatingState } from "../components/WorkspaceCreatingState";
 import { WorkspaceHostIncompatibleState } from "../components/WorkspaceHostIncompatibleState";
 import { useArchivedCloudWorkspace } from "../hooks/useArchivedCloudWorkspace";
-import { usePendingCloudLaunchPane } from "../hooks/usePendingCloudLaunchPane";
 import { useRemoteHostStatus } from "../hooks/useRemoteHostStatus";
 import { useWorkspaceMissVerdict } from "../hooks/useWorkspaceMissVerdict";
 import { WorkspaceProvider } from "../providers/WorkspaceProvider";
@@ -80,7 +78,7 @@ function WorkspaceLayout() {
 	);
 	// A sandbox target has no v2_hosts row for the remote version gate to check.
 	// An awake one also joins the fan-out as its own host.
-	const { targets: sandboxes, ticketFailed } = useSandboxAccess();
+	const { targets: sandboxes } = useSandboxAccess();
 	const sandbox =
 		sandboxes.find((candidate) => candidate.workspaceId === workspaceId) ??
 		null;
@@ -90,28 +88,19 @@ function WorkspaceLayout() {
 	const { workspaces: cloudWorkspaces = [] } = useCloudWorkspaces();
 	const cloudWorkspace =
 		cloudWorkspaces.find((row) => row.id === workspaceId) ?? null;
-	const pendingLaunch = usePendingCloudLaunchPane(workspaceId);
-	const startedInChatRef = useRef(false);
-	if (pendingLaunch && pendingLaunchSurface(pendingLaunch.data) === "chat") {
-		startedInChatRef.current = true;
-	}
-	const startsInChat = startedInChatRef.current;
-	// A ready cloud workspace, or a chat created on a box still being made,
-	// opens on its own row; the box's row, when the
-	// fan-out has it, is the same workspace with live fields. The box seeds its
-	// row with a placeholder name: the cloud row owns the real one.
+	// A cloud workspace with a target opens on its own row; the box's row, when
+	// the fan-out has it, is the same workspace with live fields. The box seeds
+	// its row with a placeholder name: the cloud row owns the real one.
 	const workspace = useMemo(() => {
 		if (hostWorkspace) {
 			return cloudWorkspace
 				? { ...hostWorkspace, name: cloudWorkspace.name }
 				: hostWorkspace;
 		}
-		return isCloud &&
-			cloudWorkspace &&
-			(isLiveCloudWorkspaceStatus(cloudWorkspace.status) || startsInChat)
+		return isCloud && cloudWorkspace
 			? hostShapedCloudWorkspace(cloudWorkspace)
 			: null;
-	}, [hostWorkspace, isCloud, cloudWorkspace, startsInChat]);
+	}, [hostWorkspace, isCloud, cloudWorkspace]);
 	const archivedCloudWorkspace = useArchivedCloudWorkspace(
 		workspaceId,
 		!workspace && !cloudWorkspace,
@@ -170,13 +159,6 @@ function WorkspaceLayout() {
 	// An `awake` row only means the box has started booting. Its address request
 	// is batched with the wake, which waits for host-service to answer.
 	if (!workspace && cloudWorkspace) {
-		if (
-			startsInChat &&
-			cloudWorkspace.status === "provisioning" &&
-			!ticketFailed
-		) {
-			return <StateScreenShell>{null}</StateScreenShell>;
-		}
 		const provisioning = (
 			<CloudWorkspaceProvisioningState
 				workspaceId={cloudWorkspace.id}

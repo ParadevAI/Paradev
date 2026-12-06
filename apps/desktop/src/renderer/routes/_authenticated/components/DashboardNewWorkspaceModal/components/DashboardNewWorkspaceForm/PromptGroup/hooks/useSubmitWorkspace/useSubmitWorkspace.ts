@@ -10,9 +10,10 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { useResolveOpenAsChat } from "renderer/hooks/useResolveOpenAsChat";
-import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
+import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
 import { useCreateCloudWorkspace } from "renderer/routes/_authenticated/hooks/useCreateCloudWorkspace";
+import { useNewWorkspaceDraftStore } from "renderer/stores/new-workspace-draft";
 import type { NewWorkspacePromptContextApi } from "renderer/stores/new-workspace-prompt-context";
 import { usePromptHistoryStore } from "renderer/stores/prompt-history";
 import { useWorkspaceCreates } from "renderer/stores/workspace-creates";
@@ -63,6 +64,8 @@ export function useSubmitWorkspace(
 	const activeOrganizationId = useActiveOrganizationId();
 	const resolveOpenAsChat = useResolveOpenAsChat();
 	const { create: createCloudWorkspace } = useCreateCloudWorkspace();
+	const cloudUtils = cloudTrpc.useUtils();
+	const resetDraft = useNewWorkspaceDraftStore((store) => store.resetDraft);
 
 	// Submit is reachable from Cmd+Enter, the editor's Enter handler, and the
 	// create button, and it awaits uploads / environment lookup / prompt
@@ -138,14 +141,13 @@ export function useSubmitWorkspace(
 			// Cloud workspaces are provisioned by the API, not the local host, so
 			// they bypass the host `workspaces.create` path entirely.
 			if (isCloud) {
+				let started = false;
 				try {
-					// Checked against the live list so a stale draft can't start a
-					// vanished environment.
 					const requestedEnvironmentId =
 						overrides?.cloudEnvironmentId ?? cloudEnvironmentId;
 					const environmentId = requestedEnvironmentId
 						? startableCloudEnvironments(
-								await cloudTrpcClient.environment.list.query({
+								await cloudUtils.environment.list.ensureData({
 									organizationId: activeOrganizationId,
 								}),
 							).find((row) => row.id === requestedEnvironmentId)?.id
@@ -161,8 +163,6 @@ export function useSubmitWorkspace(
 					}
 					// A typed name wins; otherwise the API names it from the prompt,
 					// since nothing about a cloud workspace runs on this device.
-					// Returns as soon as the row exists — the sandbox is still being
-					// provisioned behind it, which the workspace screen renders.
 					// Same rule as a local create: an agent launches only when there
 					// is something to say to it. Attachments were uploaded to cloud
 					// storage rather than a host, so the ids here are `files.id`s the
@@ -185,7 +185,7 @@ export function useSubmitWorkspace(
 								timeoutMs: 2000,
 							})
 						: null;
-					const created = await createCloudWorkspace(
+					await createCloudWorkspace(
 						{
 							organizationId: activeOrganizationId,
 							environmentId,
@@ -226,20 +226,24 @@ export function useSubmitWorkspace(
 							effortId: isSelectedAgent ? selectedEffort : null,
 							modeId: isSelectedAgent ? selectedMode : null,
 						},
+						(workspaceId) => {
+							started = true;
+							closeModal();
+							void navigate({
+								to: "/workspace/$workspaceId",
+								params: { workspaceId },
+							}).catch((error) => {
+								console.error(
+									"[useSubmitWorkspace] failed to open cloud workspace",
+									error,
+								);
+							});
+						},
 					);
-					if (ignoreDraft) closeModal();
-					else closeAndResetDraft();
-					void navigate({
-						to: "/workspace/$workspaceId",
-						params: { workspaceId: created.id },
-					}).catch((error) => {
-						console.error(
-							"[useSubmitWorkspace] failed to open cloud workspace",
-							error,
-						);
-					});
+					if (!ignoreDraft) resetDraft();
 					return true;
 				} catch (error) {
+					if (started) void navigate({ to: "/new-workspace" });
 					toast.error(
 						errorMessage(
 							error,
@@ -410,7 +414,9 @@ export function useSubmitWorkspace(
 			selectedPresetId,
 			closeAndResetDraft,
 			closeModal,
+			cloudUtils,
 			createCloudWorkspace,
+			resetDraft,
 			draft,
 			prompt,
 			linkedIssues,

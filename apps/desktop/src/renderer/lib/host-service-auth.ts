@@ -14,6 +14,7 @@ const RELAY_TOKEN_WAIT_MS = 5_000;
  * user's JWT.
  */
 const secrets = new Map<string, string>();
+const pendingSecrets = new Map<string, Promise<void>>();
 
 let clientMachineId: string | null = null;
 let clientUserId: string | null = null;
@@ -34,6 +35,19 @@ export function setClientUserId(userId: string | null): void {
 
 export function setHostServiceSecret(hostUrl: string, secret: string): void {
 	secrets.set(hostUrl, secret);
+}
+
+/** Requests to a cloud workspace made before its create answers wait for its token: the gate refuses the user's JWT. */
+export function holdForHostServiceSecret(
+	hostUrl: string,
+	until: Promise<unknown>,
+): void {
+	const settled = () => {};
+	pendingSecrets.set(hostUrl, until.then(settled, settled));
+}
+
+export function hasOrAwaitsHostServiceSecret(hostUrl: string): boolean {
+	return secrets.has(hostUrl) || pendingSecrets.has(hostUrl);
 }
 
 export function removeHostServiceSecret(hostUrl: string): void {
@@ -72,6 +86,7 @@ export async function resolveHostServiceHeaders(
 		waitForFreshJwt(RELAY_TOKEN_WAIT_MS),
 	jwtIsUnusable: () => boolean = () => getJwt() === null || hasExpiredJwt(),
 ): Promise<Record<string, string>> {
+	await pendingSecrets.get(hostUrl);
 	if (usesRelayJwt(hostUrl) && jwtIsUnusable()) await refreshJwt();
 	return getHostServiceHeaders(hostUrl);
 }
