@@ -60,7 +60,11 @@ export function CreditBalance({
 	);
 
 	const price = (value: number) =>
-		formatCurrency(value, PLAN_PRICE_CURRENCY, PRICE_FORMAT);
+		formatCurrency(
+			value,
+			PLAN_PRICE_CURRENCY,
+			Number.isInteger(value) ? PRICE_FORMAT : undefined,
+		);
 	const balanceUsd = creditsUsd?.allowanceAndCreditsRemainingUsd ?? null;
 	const balance = balanceUsd === null ? null : price(balanceUsd);
 	const savedTopup = creditsUsd?.autoTopup;
