@@ -135,8 +135,10 @@ bug a user can see or hear comes back. Keep these:
 
 Do not write these. They pass today, fail on any deliberate change, and catch no bug:
 
-- A check of text, props or a mock that the story's own `args` or fixture set.
-- A check that a library works: a click opens a Radix menu, a checkbox toggles.
+- A check that only reads the story's own `args`, fixture or mock, or text that the component
+  shows unchanged. A check of output that the component formats, maps, cuts or can drop is good.
+- A check that a library works, where no code of ours decides the result: a bare Radix menu
+  opens, a checkbox toggles. A check of our own wiring (our trigger, our handler) is good.
 - A class name, a DOM shape, an exact size, colour, duration or copy that is not a requirement.
 - A test of logic that lives in the story file.
 - A second check of a behaviour that another story or unit test covers.
@@ -297,7 +299,9 @@ This is a review rule. CI does not check it.
 
 A story shows one caller in one state. Before you change the component:
 
-1. Find where the current behaviour came from: `git log -S '<the line>'`, then the pull request
+1. Find where the current behaviour came from: `git blame <file>` or
+   `git log -L <start>,<end>:<file>` for the line, `git log -S '<text>'` for text that was removed,
+   then the pull request
    and the comment next to the code. If it was chosen on purpose, do not change it. Report it.
    Do not rewrite a comment that gives a reason.
 2. For a shared component, a prop default, a token or a global style, list the callers and look
