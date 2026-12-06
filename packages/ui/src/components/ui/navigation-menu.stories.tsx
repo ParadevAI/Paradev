@@ -157,6 +157,14 @@ export const ActiveLink: Story = {
 			</NavigationMenuList>
 		</NavigationMenu>
 	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const active = canvas.getByRole("link", { name: "Pricing" });
+		const inactive = canvas.getByRole("button", { name: "Resources" });
+		await expect(getComputedStyle(active).backgroundColor).not.toBe(
+			getComputedStyle(inactive).backgroundColor,
+		);
+	},
 };
 
 export const Vertical: Story = {
