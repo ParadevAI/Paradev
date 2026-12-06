@@ -239,6 +239,7 @@ function identityFor(workspaceId: string, sourceRef: string): SandboxIdentity {
 		SUPERSET_SANDBOX_IMAGE_TAG: sourceRef,
 		SUPERSET_SANDBOX_PROVIDER: "vercel",
 		HOST_SERVICE_SAZABI_SENTRY_DSN: "https://sazabi@intake.sazabi.invalid/0",
+		HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 	};
 }
 

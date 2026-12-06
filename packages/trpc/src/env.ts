@@ -82,6 +82,7 @@ export const env = createEnv({
 			.or(z.string().regex(/^https?:\/\/\*\./)),
 		SENTRY_DSN_SANDBOX: z.string().optional(),
 		SAZABI_SENTRY_DSN_SANDBOX: z.string().url(),
+		SAZABI_OTLP_URL_SANDBOX: z.string().url(),
 		NEXT_PUBLIC_SENTRY_ENVIRONMENT: z
 			.enum(["development", "preview", "production"])
 			.optional(),

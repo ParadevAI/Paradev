@@ -442,6 +442,7 @@ const identity = {
 	SUPERSET_SANDBOX_IMAGE_TAG: "image",
 	SUPERSET_SANDBOX_PROVIDER: "vercel",
 	HOST_SERVICE_SAZABI_SENTRY_DSN: "https://sazabi@intake.sazabi.invalid/0",
+	HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 	SUPERSET_BUNDLE_SHA: "a".repeat(64),
 };
 
@@ -908,6 +909,7 @@ describe("wakeSandbox", () => {
 		SUPERSET_SANDBOX_IMAGE_TAG: "image",
 		SUPERSET_SANDBOX_PROVIDER: "vercel",
 		HOST_SERVICE_SAZABI_SENTRY_DSN: "https://sazabi@intake.sazabi.invalid/0",
+		HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 		SUPERSET_BUNDLE_SHA: "a".repeat(64),
 	};
 	type Resumed = Parameters<
@@ -1023,6 +1025,7 @@ describe("a running drive-layout box whose host does not answer", () => {
 					SUPERSET_SANDBOX_PROVIDER: "vercel",
 					HOST_SERVICE_SAZABI_SENTRY_DSN:
 						"https://sazabi@intake.sazabi.invalid/0",
+					HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 					SUPERSET_BUNDLE_SHA: "a".repeat(64),
 				},
 				networkPolicy: {},
@@ -1339,6 +1342,7 @@ describe("a wake's readiness probes", () => {
 					SUPERSET_SANDBOX_PROVIDER: "vercel",
 					HOST_SERVICE_SAZABI_SENTRY_DSN:
 						"https://sazabi@intake.sazabi.invalid/0",
+					HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 					SUPERSET_BUNDLE_SHA: "a".repeat(64),
 				},
 			} as never,

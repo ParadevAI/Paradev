@@ -161,6 +161,7 @@ export async function buildSandboxClaim(args: {
 		SUPERSET_SANDBOX_PROVIDER: args.row.provider,
 		SUPERSET_BUNDLE_SHA: source.bundleSha,
 		HOST_SERVICE_SAZABI_SENTRY_DSN: env.SAZABI_SENTRY_DSN_SANDBOX,
+		HOST_SERVICE_SAZABI_OTLP_URL: env.SAZABI_OTLP_URL_SANDBOX,
 		...(workspaceDrive ? { SUPERSET_SANDBOX_OVERLAY: "1" as const } : {}),
 		...(env.SENTRY_DSN_SANDBOX
 			? {
