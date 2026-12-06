@@ -11,7 +11,12 @@ stub(db, {
 		values: (values: unknown) => ({
 			onConflictDoUpdate: async ({ set }: { set: unknown }) => {
 				upserts.push({ values, set });
-				stored = { ...(values as object), ...stored, ...(set as object) };
+				const { experimentalChat, chatSendMode } = {
+					...(values as Record<string, unknown>),
+					...stored,
+					...(set as Record<string, unknown>),
+				};
+				stored = { experimentalChat, chatSendMode };
 			},
 		}),
 	}),
@@ -41,7 +46,7 @@ describe("userSettings", () => {
 
 		expect(
 			await caller.userSettings.update({ experimentalChat: true }),
-		).toMatchObject({ experimentalChat: true, chatSendMode: "steer" });
+		).toEqual({ experimentalChat: true, chatSendMode: "steer" });
 		expect(upserts).toEqual([
 			{
 				values: {
@@ -56,9 +61,9 @@ describe("userSettings", () => {
 		await caller.userSettings.update({});
 		expect(upserts).toHaveLength(1);
 
-		expect(
-			await caller.userSettings.update({ chatSendMode: "queue" }),
-		).toMatchObject({ experimentalChat: true, chatSendMode: "queue" });
+		expect(await caller.userSettings.update({ chatSendMode: "queue" })).toEqual(
+			{ experimentalChat: true, chatSendMode: "queue" },
+		);
 		expect(upserts[1]?.set).toEqual({ chatSendMode: "queue" });
 	});
 });
