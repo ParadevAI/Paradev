@@ -15769,11 +15769,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "ピン留め"
 
+msgid "Pin {count}"
+msgstr "{count} 件をピン留め"
+
 msgid "Pin {name}"
 msgstr "{name} をピン留め"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "ページにフィードバックを残し、変更はエージェントに任せましょう。"
+
+msgid "Pin selected workspaces"
+msgstr "選択したワークスペースをピン留め"
 
 msgid "Pink"
 msgstr "ピンク"

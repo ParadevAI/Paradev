@@ -15769,11 +15769,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "Vastzetten"
 
+msgid "Pin {count}"
+msgstr "{count} vastzetten"
+
 msgid "Pin {name}"
 msgstr "{name} vastzetten"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Pin feedback op een pagina en laat de agent de wijziging maken."
+
+msgid "Pin selected workspaces"
+msgstr "Geselecteerde werkruimtes vastzetten"
 
 msgid "Pink"
 msgstr "Roze"

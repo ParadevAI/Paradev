@@ -15769,11 +15769,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "Fixar"
 
+msgid "Pin {count}"
+msgstr "Fixar {count}"
+
 msgid "Pin {name}"
 msgstr "Fixar {name}"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Fixe feedback em uma página e deixe o agente fazer a mudança."
+
+msgid "Pin selected workspaces"
+msgstr "Fixar as áreas de trabalho selecionadas"
 
 msgid "Pink"
 msgstr "Rosa"

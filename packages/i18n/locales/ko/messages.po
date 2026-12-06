@@ -15769,11 +15769,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "고정"
 
+msgid "Pin {count}"
+msgstr "{count}개 고정"
+
 msgid "Pin {name}"
 msgstr "{name} 고정"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "페이지에 피드백을 남기면 에이전트가 변경합니다."
+
+msgid "Pin selected workspaces"
+msgstr "선택한 워크스페이스 고정"
 
 msgid "Pink"
 msgstr "분홍"
