@@ -176,4 +176,6 @@ export const cloudPeriodsOutputSchema = z.object({
 	ratePerGbHour: z.number().nullable(),
 	/** What the organization paid for one GB-hour of the credit it bought; null with none bought. */
 	boughtPerGbHour: z.number().nullable(),
+	/** The plan gives unlimited GB-minutes: Autumn allows no price on it, so no amount has a price. */
+	unlimited: z.boolean(),
 });

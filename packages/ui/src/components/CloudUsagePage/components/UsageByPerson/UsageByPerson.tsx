@@ -14,8 +14,7 @@ import {
 	TableRow,
 } from "../../../ui/table";
 import { useUsageFormat } from "../../hooks/useUsageFormat";
-import type { CloudQuery, CloudUsageLink } from "../../types";
-import type { PricedUsage } from "../../utils/priced";
+import type { CloudQuery, CloudUsage, CloudUsageLink } from "../../types";
 import { Person } from "../Person";
 import { QueryStatus } from "../QueryStatus";
 import { Section } from "../Section";
@@ -23,16 +22,16 @@ import { utcDays } from "./utils/utcDays";
 
 interface UsageByPersonProps {
 	Link: CloudUsageLink;
-	byPerson: CloudQuery<PricedUsage>;
+	byPerson: CloudQuery<CloudUsage>;
 	period: string | undefined;
 }
 
 export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 	const { t } = useLingui();
 	const { formatNumber } = useFormat();
-	const { dollars } = useUsageFormat();
+	const { amount } = useUsageFormat();
 	const items = byPerson.data?.items ?? [];
-	const total = byPerson.data?.total.usageUsd ?? 0;
+	const total = byPerson.data?.total.gbHours ?? 0;
 	const days = byPerson.data ? utcDays(byPerson.data.range) : [];
 	const config = {
 		value: { label: t({ message: "Usage" }) },
@@ -65,11 +64,11 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 					</TableHeader>
 					<TableBody>
 						{items.map((item) => {
-							const share = total > 0 ? item.usageUsd / total : 0;
+							const share = total > 0 ? item.gbHours / total : 0;
 							const person =
 								item.ref && !("status" in item.ref) ? item.ref : null;
 							const usdOn = new Map(
-								(item.days ?? []).map((day) => [day.day, day.usageUsd]),
+								(item.days ?? []).map((day) => [day.day, day.gbHours]),
 							);
 							return (
 								<TableRow key={item.key ?? ""} className="relative">
@@ -134,7 +133,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 										</span>
 									</TableCell>
 									<TableCell className="text-right tabular-nums">
-										{dollars(item.usageUsd)}
+										{amount({ usd: item.usageUsd, gbHours: item.gbHours })}
 									</TableCell>
 								</TableRow>
 							);
