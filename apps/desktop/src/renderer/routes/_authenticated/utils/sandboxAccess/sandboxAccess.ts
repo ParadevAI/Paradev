@@ -42,7 +42,7 @@ export const sandboxAccess = createSandboxAccess<SandboxAccess>(
 
 export async function ticketBeforeAddress(
 	workspaceId: string,
-): Promise<SandboxAccess> {
+): Promise<{ url: string }> {
 	const { tickets } = await apiTrpcClient.cloudWorkspace.tickets.mutate({
 		ids: [workspaceId],
 	});
@@ -51,12 +51,5 @@ export async function ticketBeforeAddress(
 	if (!sandboxAccess.get(workspaceId)) {
 		setHostServiceSecret(ticket.url, ticket.token);
 	}
-	return {
-		url: ticket.url,
-		token: ticket.token,
-		desktopUrl: ticket.url,
-		desktopToken: ticket.token,
-		expiresAt: new Date(ticket.expiresAt).getTime(),
-		agentsToRestart: [],
-	};
+	return { url: ticket.url };
 }

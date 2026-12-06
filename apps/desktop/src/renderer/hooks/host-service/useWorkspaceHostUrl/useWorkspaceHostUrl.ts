@@ -21,7 +21,7 @@ export type WorkspaceHostTarget =
 			hostId: string;
 			url: string;
 			/** The desktop stream's gate address; the pane connects here, not to host-service. */
-			desktopUrl: string;
+			desktopUrl: string | null;
 	  };
 
 /**

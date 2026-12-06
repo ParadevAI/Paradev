@@ -1,13 +1,11 @@
 import type { CloudWorkspaceStatus } from "@superset/db/schema";
 import { sortByLastAgentMessage } from "@superset/shared/cloud-workspace-groups";
-import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
 import type {
 	PullRequestCheck,
 	PullRequestChecksStatus,
 	PullRequestReviewDecision,
 	PullRequestState,
 } from "@superset/shared/pull-request";
-import { deriveWorkspaceTitleFromPrompt } from "@superset/shared/workspace-launch";
 import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import { cloudRepoProjectId } from "renderer/lib/github/cloudRepoProjectId";
 import { getWorkspaceDisplayName } from "renderer/utils/getWorkspaceDisplayName";
@@ -25,7 +23,6 @@ export interface CloudSidebarWorkspaceInput {
 	agentStatusAt: Date | null;
 	createdBy: { userId: string; name: string; image: string | null } | null;
 	status?: CloudWorkspaceStatus;
-	prompt?: string | null;
 }
 
 export interface CloudSidebarPullRequestInput {
@@ -150,10 +147,7 @@ export function buildCloudSidebarWorkspaces({
 			type: "worktree",
 			hostIsOnline: null,
 			accentColor: null,
-			name:
-				workspace.name === CLOUD_WORKSPACE_FALLBACK_NAME && workspace.prompt
-					? deriveWorkspaceTitleFromPrompt(workspace.prompt)
-					: getWorkspaceDisplayName({ name: workspace.name, branch }),
+			name: getWorkspaceDisplayName({ name: workspace.name, branch }),
 			branch,
 			pullRequest: pullRequest ? toSidebarPullRequest(pullRequest) : null,
 			repoUrl: repoFullName ? `https://github.com/${repoFullName}` : null,

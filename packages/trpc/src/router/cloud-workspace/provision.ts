@@ -5,7 +5,6 @@ import type { CloudWorkspaceFailureReason } from "@superset/db/enums";
 import { cloudWorkspaces, environments } from "@superset/db/schema";
 import { cloudUsageRefusalKey } from "@superset/shared/billing";
 import type { CloudAgentLaunch } from "@superset/shared/cloud-agent-launch";
-import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
 import { CLOUD_WORKSPACE_PROVISION_TRANSACTION } from "@superset/shared/constants";
 import { sandboxWorkspaceDrive } from "@superset/shared/sandbox/contract";
 import { eq } from "drizzle-orm";
@@ -35,7 +34,7 @@ import { recordSandboxAwake } from "./sandbox-expiry";
 import { recordBootTrace } from "./sandbox-sleep";
 import { failCloudWorkspace, transitionCloudWorkspace } from "./transition";
 
-export const FALLBACK_NAME = CLOUD_WORKSPACE_FALLBACK_NAME;
+export const FALLBACK_NAME = "Cloud workspace";
 
 /** Derived from the row id so the name is stable and collision-free. */
 export function sandboxNameFor(cloudWorkspaceId: string): string {

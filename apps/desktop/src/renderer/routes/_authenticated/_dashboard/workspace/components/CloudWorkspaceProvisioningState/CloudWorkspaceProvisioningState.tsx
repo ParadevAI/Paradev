@@ -35,7 +35,6 @@ export function CloudWorkspaceProvisioningState({
 			<div className="flex h-full w-full items-center justify-center p-6">
 				<div className="w-full max-w-sm">
 					<CloudWorkspaceFailedNotice
-						failed
 						workspaceId={workspaceId}
 						workspaceName={name}
 					/>

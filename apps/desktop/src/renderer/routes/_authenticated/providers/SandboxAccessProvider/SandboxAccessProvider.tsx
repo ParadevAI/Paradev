@@ -20,11 +20,13 @@ import {
 } from "react";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
+import { usePendingCloudLaunchPane } from "renderer/routes/_authenticated/_dashboard/workspace/hooks/usePendingCloudLaunchPane";
 import {
 	type SandboxAccess,
 	sandboxAccess,
 	ticketBeforeAddress,
 } from "renderer/routes/_authenticated/utils/sandboxAccess";
+import { pendingLaunchSurface } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import { useWakeWhenStopped } from "./hooks/useWakeWhenStopped";
 import {
 	accessRefetchInterval,
@@ -45,7 +47,8 @@ interface SandboxTarget {
 	organizationId: string;
 	url: string;
 	/** The gate address of the workspace's desktop stream, ticketed separately. */
-	desktopUrl: string;
+	desktopUrl: string | null;
+	provisioning?: boolean;
 }
 
 interface SandboxAccessValue {
@@ -125,9 +128,8 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 	});
 	const openWorkspaceId = openMatch ? openMatch.workspaceId : undefined;
 
-	// Only an `awake` or `asleep` row has a sandbox to address: `access` refuses anything
-	// else, and a provisioning workspace asking for a ticket every few seconds
-	// would be a retry loop against a guaranteed rejection.
+	// `access` refuses a row that is not `awake` or `asleep`; a chat created on
+	// a box still being made gets an address-less ticket below instead.
 	const workspaces = useMemo(
 		() =>
 			(cloudWorkspaces ?? []).filter((workspace) =>
@@ -169,26 +171,19 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 		combine: combineAccess,
 	});
 
-	const ticketable = useMemo(
-		() =>
-			(cloudWorkspaces ?? []).filter(
-				({ status }) =>
-					status === "provisioning" ||
-					status === "failed" ||
-					isLiveCloudWorkspaceStatus(status),
-			),
-		[cloudWorkspaces],
-	);
-	const tickets = useQueries({
-		queries: ticketable.map((workspace) => ({
-			queryKey: ["cloud-workspace", "ticket", workspace.id],
-			enabled: workspace.status === "provisioning",
-			networkMode: "always" as const,
-			staleTime: Number.POSITIVE_INFINITY,
-			queryFn: () => ticketBeforeAddress(workspace.id),
-			notifyOnChangeProps: COMBINED_ACCESS_PROPS,
-		})),
-		combine: combineAccess,
+	const openRow =
+		cloudWorkspaces?.find((workspace) => workspace.id === openWorkspaceId) ??
+		null;
+	const pendingLaunch = usePendingCloudLaunchPane(openWorkspaceId ?? "");
+	const ticket = useQuery({
+		queryKey: ["cloud-workspace", "ticket", openRow?.id],
+		enabled:
+			openRow?.status === "provisioning" &&
+			pendingLaunch !== null &&
+			pendingLaunchSurface(pendingLaunch.data) === "chat",
+		networkMode: "always",
+		staleTime: Number.POSITIVE_INFINITY,
+		queryFn: () => ticketBeforeAddress(openRow?.id ?? ""),
 	});
 
 	const queryClient = useQueryClient();
@@ -225,12 +220,9 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 	}, [refetchWake]);
 
 	const targets = useMemo(() => {
-		const addressed = new Map(
-			workspaces.map((workspace, index) => [workspace.id, access.data[index]]),
-		);
 		const next: SandboxTarget[] = [];
-		for (const [index, workspace] of ticketable.entries()) {
-			const data = addressed.get(workspace.id) ?? tickets.data[index];
+		for (const [index, workspace] of workspaces.entries()) {
+			const data = access.data[index];
 			if (!data || !organizationId) continue;
 			next.push({
 				workspaceId: workspace.id,
@@ -239,8 +231,24 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 				desktopUrl: data.desktopUrl,
 			});
 		}
+		if (
+			ticket.data &&
+			openRow &&
+			(openRow.status === "provisioning" ||
+				isLiveCloudWorkspaceStatus(openRow.status)) &&
+			organizationId &&
+			!next.some((target) => target.workspaceId === openRow.id)
+		) {
+			next.push({
+				workspaceId: openRow.id,
+				organizationId,
+				url: ticket.data.url,
+				desktopUrl: null,
+				provisioning: openRow.status === "provisioning",
+			});
+		}
 		return next;
-	}, [workspaces, access, ticketable, tickets, organizationId]);
+	}, [workspaces, access, organizationId, ticket.data, openRow]);
 
 	const wakeRefused = isCloudUsageRefusal(wake.error);
 	useWakeWhenStopped(

@@ -4,7 +4,6 @@ import { type ReactNode, useCallback, useMemo, useRef } from "react";
 import {
 	Composer,
 	type ComposerHandle,
-	type ComposerProps,
 } from "../../../../../ChatSession/components/Composer";
 import { EnvironmentSetupNotice } from "../../../../../ChatSession/components/EnvironmentSetupNotice";
 import { PendingPromptsView } from "../../../../../ChatSession/components/PendingPromptsView";
@@ -17,7 +16,6 @@ import { ChatPaneActionsProvider } from "../../../../../ChatSession/providers/Ch
 const NO_COMMANDS: never[] = [];
 
 export function DraftChat({
-	composerOptions,
 	draftKey,
 	getOpenFilePaths,
 	isActive,
@@ -29,14 +27,6 @@ export function DraftChat({
 	transcript,
 	workspaceId,
 }: {
-	composerOptions?: Pick<
-		ComposerProps,
-		| "configOptions"
-		| "currentModeId"
-		| "modes"
-		| "onSetConfigOption"
-		| "onSetMode"
-	>;
 	draftKey: string;
 	getOpenFilePaths?: () => ReadonlySet<string>;
 	isActive: boolean;
@@ -89,7 +79,6 @@ export function DraftChat({
 					ref={drawerRef}
 				/>
 				<Composer
-					{...composerOptions}
 					availableCommands={NO_COMMANDS}
 					draftKey={draftKey}
 					inputRef={composerRef}

@@ -38,23 +38,6 @@ export function useCreateCloudWorkspace() {
 				withCreatedCloudWorkspace(rows, created),
 			);
 			void utils.cloudWorkspace.list.invalidate(listInput);
-			const environment = utils.environment.list
-				.getData(listInput)
-				?.find(({ id }) => id === input.environmentId);
-			const primary = environment?.repositories.find(
-				({ id }) => id === environment.primaryRepositoryId,
-			);
-			if (primary) {
-				utils.cloudWorkspace.repositories.setData(listInput, (rows) =>
-					rows?.concat({
-						cloudWorkspaceId: created.id,
-						repositoryId: primary.id,
-						fullName: primary.fullName,
-						path: primary.name,
-						primary: true,
-					}),
-				);
-			}
 			return created;
 		},
 		[collections, mutateAsync, utils],

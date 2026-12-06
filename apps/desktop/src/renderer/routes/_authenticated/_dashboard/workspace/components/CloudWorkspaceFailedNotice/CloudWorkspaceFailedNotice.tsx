@@ -4,11 +4,9 @@ import { AlertCircle } from "lucide-react";
 import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
 
 export function CloudWorkspaceFailedNotice({
-	failed,
 	workspaceId,
 	workspaceName,
 }: {
-	failed: boolean;
 	workspaceId: string;
 	workspaceName: string;
 }) {
@@ -23,18 +21,10 @@ export function CloudWorkspaceFailedNotice({
 				<Trans>Couldn't start cloud workspace</Trans>
 			</span>
 			<p className="select-text cursor-text">
-				{failed ? (
-					<Trans>
-						Provisioning failed and the sandbox was torn down. Nothing is
-						running, and this workspace can't be opened. Create a new one to try
-						again.
-					</Trans>
-				) : (
-					<Trans>
-						This is taking longer than usual. The sandbox may still be pulling
-						its image. It keeps going whether this window is open or not.
-					</Trans>
-				)}
+				<Trans>
+					Provisioning failed and the sandbox was torn down. Nothing is running,
+					and this workspace can't be opened. Create a new one to try again.
+				</Trans>
 			</p>
 			<Button
 				size="sm"
