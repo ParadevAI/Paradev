@@ -1,11 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ContextType } from "react";
 import {
 	type StoryElectronAnswers,
 	StoryElectronTrpcProvider,
 } from "renderer/lib/storybook/StoryElectronTrpcProvider";
+import { LocalHostServiceContext } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Route } from "./page";
 import { SetupStepRowsProvider } from "./providers/SetupStepRowsProvider";
+import type { SetupStepRows } from "./utils/setupStepRows";
 
 const OnboardingSetupPage = Route.options.component as () => React.JSX.Element;
 
@@ -18,6 +21,22 @@ const ghStatus = (installed: boolean, authenticated: boolean) => ({
 	path: installed ? "/opt/homebrew/bin/gh" : null,
 });
 
+const GITHUB_ONLY: SetupStepRows = {
+	git: false,
+	gitHub: true,
+	claude: false,
+	codex: false,
+};
+
+const NO_LOCAL_HOST = {
+	machineId: "story-machine",
+	activeHostUrl: null,
+	activeOrganizationId: null,
+	activeOrganizationName: null,
+	hostServiceStatus: "stopped",
+	waitForHostReady: async () => null,
+} satisfies ContextType<typeof LocalHostServiceContext>;
+
 const meta = {
 	component: OnboardingSetupPage,
 	decorators: [
@@ -25,11 +44,15 @@ const meta = {
 			<StoryElectronTrpcProvider
 				answers={(parameters.electron as StoryElectronAnswers) ?? {}}
 			>
-				<SetupStepRowsProvider rows={{ git: false, gitHub: true }}>
-					<div className="w-[680px]">
-						<Story />
-					</div>
-				</SetupStepRowsProvider>
+				<LocalHostServiceContext.Provider value={NO_LOCAL_HOST}>
+					<SetupStepRowsProvider
+						rows={(parameters.rows as SetupStepRows) ?? GITHUB_ONLY}
+					>
+						<div className="w-[680px]">
+							<Story />
+						</div>
+					</SetupStepRowsProvider>
+				</LocalHostServiceContext.Provider>
 			</StoryElectronTrpcProvider>
 		),
 	],
@@ -38,10 +61,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const gitHubRow = async (canvasElement: HTMLElement) => {
-	const title = await within(canvasElement).findByText("GitHub CLI");
-	return title.closest(".rounded-lg") as HTMLElement;
+const setupRow = async (canvasElement: HTMLElement, title: string) => {
+	const heading = await within(canvasElement).findByText(title);
+	return heading.closest(".rounded-lg") as HTMLElement;
 };
+
+const gitHubRow = (canvasElement: HTMLElement) =>
+	setupRow(canvasElement, "GitHub CLI");
 
 export const Checking: Story = {
 	play: async ({ canvasElement }) => {
@@ -124,5 +150,34 @@ export const Connected: Story = {
 		const row = await gitHubRow(canvasElement);
 		await waitFor(() => expect(row).toHaveTextContent("Signed in"));
 		await expect(within(row).queryByRole("button")).toBeNull();
+	},
+};
+
+export const NoCodingAgent: Story = {
+	parameters: {
+		rows: { git: false, gitHub: false, claude: true, codex: true },
+		electron: {
+			"codingAgents.status": () => ({
+				installed: false,
+				source: null,
+				path: null,
+				version: null,
+				minVersion: "1.0.0",
+				usable: false,
+			}),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		for (const title of ["Claude Code", "Codex"]) {
+			const row = await setupRow(canvasElement, title);
+			await waitFor(() =>
+				expect(row).toHaveTextContent(
+					"Not installed · runs your chats and tasks",
+				),
+			);
+			await expect(
+				within(row).getByRole("button", { name: "Install" }),
+			).toBeEnabled();
+		}
 	},
 };
