@@ -135,7 +135,7 @@ for (const browserUrl of [
 			"https://api.paradev.com/",
 			"https://api.paradev.com/api/v2/agent/mcp",
 			"https://api.paradev.com/mcp",
-			"https://admin.paradev.com/api/mcp/cloud",
+			"https://admin.paradev.com/api/mcp",
 		]);
 		expect(config.connectorRedirect).toBe(
 			`${expectedUrl}/api/connectors/callback/test`,
