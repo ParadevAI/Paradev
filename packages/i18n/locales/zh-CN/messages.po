@@ -807,6 +807,9 @@ msgstr "{actor} 取消关联工作区 {workspace}"
 msgid "{actual} so far · ~{projected} projected"
 msgstr "目前{actual} · 预计约{projected}"
 
+msgid "{agentId} is watching"
+msgstr "{agentId} 正在关注"
+
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} 不允许你向其子智能体发送消息。"
 
@@ -2870,6 +2873,9 @@ msgstr "智能体能端到端完成跨文件改动。"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "这里有智能体仍在工作。重试即可停止它并移动。"
+
+msgid "An agent is watching"
+msgstr "有智能体正在关注"
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "代理会在云工作区中设置此环境（约 20 分钟或更久）：安装依赖、编写设置配置，并询问所需的密钥。你可以随时中断，或在工作区中接手并自行完成设置。"
@@ -9397,6 +9403,9 @@ msgstr "修复 web 中的新错误。每个错误都用测试复现，并开一�
 msgid "Fix production bugs"
 msgstr "修复生产环境的缺陷"
 
+msgid "Fix the failing tests"
+msgstr "修复失败的测试"
+
 msgid "fix-auth-redirect"
 msgstr "fix-auth-redirect"
 
@@ -9712,6 +9721,9 @@ msgstr "完全访问"
 
 msgid "Full access skips most approvals, but the agent still asks before some risky actions."
 msgstr "完全访问会跳过大多数审批，但智能体在执行某些有风险的操作前仍会询问。"
+
+msgid "Full app sidebar system (SidebarProvider, SidebarMenu…)"
+msgstr "完整的应用侧边栏系统（SidebarProvider、SidebarMenu…）"
 
 msgid "Full changelog →"
 msgstr "完整更新日志 →"
@@ -12999,6 +13011,9 @@ msgstr "新聊天"
 
 msgid "New Chat"
 msgstr "新建聊天"
+
+msgid "New comments on this page are sent to the agent as you leave them."
+msgstr "你在此页面留下的新评论会随时发送给智能体。"
 
 msgid "New environment"
 msgstr "新建环境"
@@ -16577,6 +16592,9 @@ msgstr "React Native"
 msgid "React with {name}"
 msgstr "用 {name} 回应"
 
+msgid "react-hook-form bindings (FormField, FormItem, FormMessage…)"
+msgstr "react-hook-form 绑定（FormField、FormItem、FormMessage…）"
+
 msgid "Reaction added"
 msgstr "添加了回应"
 
@@ -16828,6 +16846,9 @@ msgstr "最近查看"
 msgid "Recents"
 msgstr "最近"
 
+msgid "Recharts container + tooltip themed via --chart-1…5 tokens"
+msgstr "通过 --chart-1…5 令牌设置主题的 Recharts 容器和提示框"
+
 msgid "Recommended size 256×256."
 msgstr "推荐尺寸256×256。"
 
@@ -16881,6 +16902,9 @@ msgstr "降低透明度"
 
 msgid "Ref {ref} · Path {path}"
 msgstr "引用 {ref} · 路径 {path}"
+
+msgid "Refactor to shared helper"
+msgstr "重构为共享辅助函数"
 
 msgid "Referenced, not demoed"
 msgstr "仅作引用，未做演示"
@@ -17612,6 +17636,9 @@ msgstr "恢复方案"
 
 msgid "restore the agent defaults"
 msgstr "恢复智能体默认设置"
+
+msgid "Restore the conversation to this point"
+msgstr "将对话恢复到此处"
 
 msgid "Restore this automation to run it"
 msgstr "恢复此自动化后才能运行"
@@ -20334,6 +20361,9 @@ msgstr "套件，以及共享应用组件。点击任意导入路径即可复制
 msgid "Summarize the changes in this workspace"
 msgstr "总结此工作区中的更改"
 
+msgid "Summarize this diff"
+msgstr "总结此差异"
+
 msgid "Summarizes the chat to free up context."
 msgstr "总结对话以腾出上下文空间。"
 
@@ -21339,6 +21369,17 @@ msgstr "本轮失败"
 
 msgid "The update can also:"
 msgstr "此更新还可以："
+
+msgid "The user wants the tooltip to show only the shortcut.\n"
+"\n"
+"1. Find the tooltip call sites.\n"
+"2. Drop the label, keep the `HotkeyLabel` keycaps.\n"
+"3. Verify the Kbd styling stays visible on the chip background."
+msgstr "用户希望提示框只显示快捷键。\n"
+"\n"
+"1. 找到提示框的调用位置。\n"
+"2. 去掉标签，保留 `HotkeyLabel` 键帽。\n"
+"3. 确认 Kbd 样式在标签背景上仍然可见。"
 
 msgid "The very beginning"
 msgstr "最开始"
@@ -23791,6 +23832,9 @@ msgstr "请先输入消息"
 
 msgid "Write a note and pick an agent. Your note arrives with the element's code and a cropped screenshot."
 msgstr "写一条备注并选择智能体。备注会连同该元素的代码和裁剪后的截图一起送达。"
+
+msgid "Write a PR description"
+msgstr "撰写 PR 描述"
 
 msgid "Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue."
 msgstr "编写提示词，然后选择一个事件或计划，例如审查请求、Slack 消息、Linear 议题、Sentry 议题或 Webhook。每次运行都会打开一个工作区，你可以审查并继续工作。"

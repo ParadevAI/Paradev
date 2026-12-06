@@ -48,7 +48,7 @@ export function IntegrationCard({
 			onMouseMove={disabled ? undefined : handleMouseMove}
 			onMouseEnter={disabled ? undefined : () => setIsHovering(true)}
 			onMouseLeave={disabled ? undefined : () => setIsHovering(false)}
-			className={`group relative flex h-[200px] flex-col items-center justify-between gap-3 overflow-hidden rounded-lg border p-4 transition-colors ${disabled ? "cursor-default opacity-50" : "cursor-pointer"}`}
+			className={`group relative flex h-full min-h-[200px] flex-col items-center justify-between gap-3 overflow-hidden rounded-lg border p-4 transition-colors ${disabled ? "cursor-default opacity-50" : "cursor-pointer"}`}
 			style={
 				{
 					"--accent-color": accentColor,
@@ -99,9 +99,9 @@ export function IntegrationCard({
 			</div>
 
 			{/* Bottom: Description */}
-			<div className="relative z-10 h-[2.6em] w-full text-sm leading-[1.3em] text-foreground/80">
+			<p className="relative z-10 min-h-[2.6em] w-full text-sm leading-[1.3em] text-foreground/80">
 				{description}
-			</div>
+			</p>
 		</div>
 	);
 
@@ -111,11 +111,19 @@ export function IntegrationCard({
 
 	if (onClick) {
 		return (
-			<button type="button" onClick={onClick} className="w-full text-left">
+			<button
+				type="button"
+				onClick={onClick}
+				className="h-full w-full text-left"
+			>
 				{card}
 			</button>
 		);
 	}
 
-	return <Link href={`/integrations/${id}`}>{card}</Link>;
+	return (
+		<Link href={`/integrations/${id}`} className="block h-full">
+			{card}
+		</Link>
+	);
 }

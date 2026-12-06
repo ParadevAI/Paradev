@@ -96,6 +96,27 @@ export const ExternalApplication: Story = {
 	},
 };
 
+export const ExternalApplicationNarrow: Story = {
+	args: {
+		clientId: "c7a1f3e9b2d84f6a9e0c1b2a3d4e5f60",
+		scopes: ["openid", "workspaces:read"],
+		redirect: { host: "agents.northwind-tools.example", isLocal: false },
+	},
+	globals: { viewport: { value: "mobile1", isRotated: false } },
+	play: async ({ canvasElement }) => {
+		const host = within(canvasElement).getByText(
+			"agents.northwind-tools.example",
+		);
+		const sentence = host.closest("p");
+		await expect(host.getClientRects()[0]?.left).toBe(
+			sentence?.getBoundingClientRect().left,
+		);
+		await expect(host.getBoundingClientRect().right).toBeLessThanOrEqual(
+			sentence?.getBoundingClientRect().right ?? 0,
+		);
+	},
+};
+
 export const Authorizing: Story = {
 	beforeEach: stubFetch(() => new Promise(() => {})),
 	play: async ({ canvasElement }) => {

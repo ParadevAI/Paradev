@@ -27,7 +27,7 @@ export function ProFeaturesDialog({
 	if (!selectedFeature) return null;
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
+		<Dialog modal open={open} onOpenChange={onOpenChange}>
 			<DialogContent
 				className="flex max-h-[calc(100dvh-2rem)] !w-[744px] !max-w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden !rounded-none p-0"
 				showCloseButton={false}
