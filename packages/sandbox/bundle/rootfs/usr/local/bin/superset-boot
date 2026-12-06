@@ -149,8 +149,6 @@ BUNDLE="${SUPERSET_BUNDLE_ROOT}/current"
 
 # --- the passes host-service needs. Steps are fail-open; a broken desktop
 # step degrades the desktop, never the workspace.
-# An overlay box's own disk is the image, which no session writes: once
-# applied for this bundle, by the image build or a boot, it stays applied.
 installed="$(cat "${SUPERSET_BUNDLE_ROOT}/current.bundle-hash" 2>/dev/null)"
 if [ "${SUPERSET_SANDBOX_OVERLAY:-}" = 1 ] && [ -n "$installed" ] &&
 	[ "$(cat "${SUPERSET_BUNDLE_ROOT}/rootfs.bundle-hash" 2>/dev/null)" = "$installed" ]; then
@@ -190,6 +188,10 @@ link_agents() {
 			stamp "agents.skipped invalid entry ${name:0:32}"; continue
 		fi
 		target="${dir}/${name}/${sha}/${bin}"
+		# Stat on the lazily fetched agents drive costs 20-150 ms an agent; pay it only where a link would be replaced.
+		if [ -e "/usr/local/bin/${name}" ] && [ ! -x "$target" ]; then
+			stamp "agents.missing ${name} ${sha:0:12}"; continue
+		fi
 		ln -sfn "$target" "/usr/local/bin/${name}.tmp" && mv -T "/usr/local/bin/${name}.tmp" "/usr/local/bin/${name}" &&
 			linked=$((linked + 1))
 	done < <(jq -r '.[] | [.name, .sha, .bin] | map(tostring) | @tsv' "$manifest")

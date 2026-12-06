@@ -120,11 +120,10 @@ RUN chmod 755 ${bundleDir}/setup && ln -s ${bundleDir} ${SANDBOX_PATHS.bundleRoo
  && ${bundleDir}/setup sync-assets \\
  && for step in ${bundle.steps.map((s) => s.name).join(" ")}; do ${bundleDir}/setup run-step $step || exit 1; done \\
  && rm -rf /var/lib/apt/lists/*
-# host-service compiles once here so no box has to. It exits on its empty
-# environment; node keys the cache by node version, uid, path and contents.
-RUN install -d -o ${SANDBOX_USER} -g ${SANDBOX_USER} ${SANDBOX_PATHS.compileCache} \\
- && { timeout 60 runuser -u ${SANDBOX_USER} -- env -i PATH=/usr/local/bin:/usr/bin:/bin node --import ${SANDBOX_PATHS.compileCacheImport} ${SANDBOX_PATHS.hostRoot}/current/host-service.js > /dev/null 2>&1; true; } \\
- && [ -n "$(ls -A ${SANDBOX_PATHS.compileCache})" ]
+RUN node=${SANDBOX_PATHS.hostRoot}/current/node; [ -x "$node" ] || node=node \\
+ && install -d -o ${SANDBOX_USER} -g ${SANDBOX_USER} ${SANDBOX_PATHS.compileCache} \\
+ && for run in fill check; do timeout 60 runuser -u ${SANDBOX_USER} -- env -i PATH=/usr/local/bin:/usr/bin:/bin NODE_DEBUG_NATIVE=COMPILE_CACHE "$node" --import ${SANDBOX_PATHS.compileCacheImport} ${SANDBOX_PATHS.hostRoot}/current/host-service.js > /tmp/compile-cache.log 2>&1 || true; done \\
+ && grep -q 'host-service.js was accepted' /tmp/compile-cache.log && rm /tmp/compile-cache.log
 ENV NODE_ENV=production
 EXPOSE ${SANDBOX_PORTS.hostService} ${SANDBOX_PORTS.desktop}
 USER ${SANDBOX_USER}

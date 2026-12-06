@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import {
+	existsSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
+	readlinkSync,
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
@@ -136,7 +138,7 @@ stamp drive.bound
 				`set -euo pipefail
 mountpoint() { return 1; }
 mkdir() { :; }
-fs_errors() { echo 0; }
+e2fsck() { :; }
 losetup() { echo "losetup $*" >&2; echo /dev/loop7; }
 mount() { echo "mount $*" >&2; }
 ${overlayRoot.slice(start, overlayRoot.indexOf("\n}\n", start) + 3)}
@@ -155,56 +157,19 @@ mount -o noatime,nodelalloc /dev/loop7 /upper
 		});
 	});
 
-	test("the upper image gets e2fsck, between two mounts, only when the kernel recorded an error in it", () => {
-		const start = overlayRoot.indexOf("mount_upper_fs() {");
-		const image = join(
-			mkdtempSync(join(tmpdir(), "ovl-slice-fsck-")),
-			"upper.img",
-		);
-		writeFileSync(image, "");
-		const run = (errors: number) =>
-			spawnSync(
-				"bash",
-				[
-					"-c",
-					`set -euo pipefail
-mountpoint() { return 1; }
-mkdir() { :; }
-fs_errors() { echo ${errors}; }
-e2fsck() { echo "e2fsck $*" >&2; }
-losetup() { echo /dev/loop7; }
-mount() { echo mount; }
-umount() { echo umount; }
-${overlayRoot.slice(start, overlayRoot.indexOf("\n}\n", start) + 3)}
-mount_upper_fs`,
-				],
-				{
-					env: {
-						PATH: process.env.PATH,
-						IMAGE: image,
-						UPPER_FS: "/upper",
-					},
-					encoding: "utf8",
-				},
-			);
-		expect(run(0)).toMatchObject({ stdout: "mount\n", stderr: "" });
-		expect(run(2)).toMatchObject({
-			stdout: "mount\numount\nmount\n",
-			stderr: "e2fsck -p /dev/loop7\n",
-		});
-	});
-
-	test("an overlay box applies the rootfs only when its disk has not had this bundle's", () => {
+	const rootfsPass = () => {
 		const start = boot.indexOf("installed=");
 		const block = boot.slice(start, boot.indexOf("\nfi\n", start) + 4);
 		const root = mkdtempSync(join(tmpdir(), "rootfs-stamp-"));
-		const setup = join(root, "setup");
-		writeFileSync(setup, '#!/usr/bin/env bash\necho "setup $*"\n', {
-			mode: 0o755,
-		});
+		writeFileSync(
+			join(root, "setup"),
+			'#!/usr/bin/env bash\necho "setup $*"\nexit "$APPLY_EXIT"\n',
+			{ mode: 0o755 },
+		);
 		writeFileSync(join(root, "current.bundle-hash"), "new\n");
 		const log = join(root, "log");
-		const run = (overlay: string) => {
+		const stampFile = join(root, "rootfs.bundle-hash");
+		const run = (env: Record<string, string>) => {
 			writeFileSync(log, "");
 			spawnSync(
 				"bash",
@@ -218,20 +183,67 @@ mount_upper_fs`,
 						BUNDLE: root,
 						SUPERSET_BUNDLE_ROOT: root,
 						SUPERSET_BOOT_LOG: log,
-						SUPERSET_SANDBOX_OVERLAY: overlay,
+						SUPERSET_SANDBOX_OVERLAY: "1",
+						APPLY_EXIT: "0",
+						...env,
 					},
 				},
 			);
 			return readFileSync(log, "utf8");
 		};
-		writeFileSync(join(root, "rootfs.bundle-hash"), "old\n");
-		expect(run("1")).toBe(
-			"stamp rootfs.start\nsetup apply-rootfs\nstamp rootfs.end\n",
+		return { run, stampFile };
+	};
+	const applied = "stamp rootfs.start\nsetup apply-rootfs\nstamp rootfs.end\n";
+
+	test("an overlay box applies the rootfs only when its disk has not had this bundle's", () => {
+		const { run, stampFile } = rootfsPass();
+		writeFileSync(stampFile, "old\n");
+		expect(run({})).toBe(applied);
+		expect(run({})).toBe("stamp rootfs.current new\n");
+		expect(run({ SUPERSET_SANDBOX_OVERLAY: "" })).toBe(applied);
+	});
+
+	test("an apply-rootfs that fails leaves no stamp, so the next boot applies again", () => {
+		const { run, stampFile } = rootfsPass();
+		expect(run({ APPLY_EXIT: "1" })).toBe(applied);
+		expect(existsSync(stampFile)).toBe(false);
+		expect(run({ APPLY_EXIT: "1" })).toBe(applied);
+	});
+
+	test("an agent whose binary is missing never replaces an existing link, and is stamped", () => {
+		const start = boot.indexOf("link_agents() {");
+		const body = boot.slice(start, boot.indexOf("\n}\n", start) + 3);
+		const dir = mkdtempSync(join(tmpdir(), "agents-"));
+		const bin = mkdtempSync(join(tmpdir(), "agents-bin-"));
+		const sha = "a".repeat(64);
+		writeFileSync(
+			join(dir, "manifest.json"),
+			JSON.stringify([
+				{ name: "kept", sha, bin: "kept" },
+				{ name: "fresh", sha, bin: "fresh" },
+			]),
 		);
-		expect(run("1")).toBe("stamp rootfs.current new\n");
-		expect(run("")).toBe(
-			"stamp rootfs.start\nsetup apply-rootfs\nstamp rootfs.end\n",
+		writeFileSync(join(bin, "kept"), "#!/bin/sh\n", { mode: 0o755 });
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`stamp() { echo "stamp $*"; }
+refuse() { echo "refused $*"; exit 1; }
+find() { :; }
+${body.replaceAll("/usr/local/bin", bin)}
+link_agents`,
+			],
+			{
+				env: { PATH: process.env.PATH, SUPERSET_AGENTS_DIR: dir },
+				encoding: "utf8",
+			},
 		);
+		expect(result.stdout).toBe(
+			`stamp agents.missing kept ${sha.slice(0, 12)}\nstamp agents.linked 1 from ${dir}\n`,
+		);
+		expect(readFileSync(join(bin, "kept"), "utf8")).toBe("#!/bin/sh\n");
+		expect(readlinkSync(join(bin, "fresh"))).toBe(`${dir}/fresh/${sha}/fresh`);
 	});
 
 	test("starts memguard after host-service, detached from the boot lock", () => {

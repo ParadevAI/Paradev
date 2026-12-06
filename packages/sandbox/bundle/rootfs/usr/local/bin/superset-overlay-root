@@ -31,8 +31,6 @@ holder() {
 	printf '%s' "$pid"
 }
 
-fs_errors() { cat "/sys/fs/ext4/${1##*/}/errors_count" 2>/dev/null || echo 0; }
-
 # The upper's own filesystem, so that its journal covers file data: a rename
 # over a file must not survive a crash with an empty file under it. It is as
 # large as the box's own root disk, so a user sees the size they see today.
@@ -43,16 +41,11 @@ mount_upper_fs() {
 		mkfs.ext4 -q -F -m 0 "${IMAGE}.new"
 		mv -T "${IMAGE}.new" "$IMAGE"
 	fi
-	mkdir -p "$UPPER_FS"
-	local dev rc=0
-	dev="$(losetup --direct-io=on --find --show "$IMAGE")"
-	mount -o noatime,nodelalloc "$dev" "$UPPER_FS"
-	# The mount replays the journal; only an error the kernel recorded needs e2fsck.
-	[ "$(fs_errors "$dev")" = 0 ] && return 0
-	umount "$UPPER_FS"
-	e2fsck -p "$dev" > /dev/null || rc=$?
+	local rc=0
+	e2fsck -p "$IMAGE" > /dev/null || rc=$?
 	[ "$rc" -lt 4 ] || refuse "e2fsck of ${IMAGE} exited ${rc}"
-	mount -o noatime,nodelalloc "$dev" "$UPPER_FS"
+	mkdir -p "$UPPER_FS"
+	mount -o noatime,nodelalloc "$(losetup --direct-io=on --find --show "$IMAGE")" "$UPPER_FS"
 }
 
 # Before the overlay is mounted: platform paths always come from the lower, so
@@ -63,9 +56,10 @@ prepare_upper() {
 import base64, os, shutil, sys
 upper, tools, home, workspace = sys.argv[1:]
 paths = list(filter(None, sys.stdin.read().split("\n")))
-for row in filter(str.strip, open(tools)):
-    dest = base64.b64decode(row.rstrip("\n").split("\t")[3]).decode()
-    if not dest.startswith((home + "/", workspace + "/")): paths += [dest, dest + ".hash"]
+for row in open(tools):
+    try: dest = base64.b64decode(row.rstrip("\n").split("\t")[3]).decode()
+    except (IndexError, ValueError): continue
+    if dest.startswith("/") and not dest.startswith((home + "/", workspace + "/")): paths += [dest, dest + ".hash"]
 for path in paths:
     target = upper + path
     if os.path.isdir(target) and not os.path.islink(target): shutil.rmtree(target)
