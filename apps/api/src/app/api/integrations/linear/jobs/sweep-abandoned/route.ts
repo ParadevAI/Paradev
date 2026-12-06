@@ -82,7 +82,8 @@ const MAX_CONSECUTIVE_PUBLISH_FAILURES = 3;
  * every re-queue below is an HTTP publish made off that connection, so the
  * connection sits `idle in transaction` for as long as this loop runs. Two
  * clocks end a run that overruns and both end it the same way: `maxDuration`
- * above kills the invocation at sixty seconds, and Postgres closes an
+ * kills the invocation (sixty seconds here, 300 in the scheduled function
+ * `api/jobs/scheduled`), and Postgres closes an
  * idle-in-transaction connection at five minutes, taking the lock with it
  * while the run is still going. Either way the write-back below never commits,
  * so deliveries that *were* handed to QStash go uncounted and are re-queued
@@ -95,8 +96,8 @@ const MAX_CONSECUTIVE_PUBLISH_FAILURES = 3;
  * bounds publishes that merely go slow, which is what actually runs a run out
  * of time and which that breaker never sees. Thirty seconds, plus at most one
  * `PUBLISH_TIMEOUT_MS` of overshoot on the publish in flight when the budget
- * expires, ends a run by thirty-three of `maxDuration`'s sixty and leaves the
- * write-back and the commit the rest.
+ * expires, ends a run by thirty-three seconds, inside either `maxDuration`,
+ * and leaves the write-back and the commit the rest.
  */
 const PUBLISH_BUDGET_MS = 30_000;
 
@@ -128,11 +129,7 @@ const PUBLISH_BUDGET_MS = 30_000;
  * of them being the 48.7s scan. The fence makes `received_at` the only usable
  * predicate, so the cost is the band and nothing else, permanently.
  */
-export async function POST(request: Request): Promise<Response> {
-	const body = await request.text();
-	const rejected = await verifyQstashRequest(request, body, SWEEP_PATH);
-	if (rejected) return rejected;
-
+export async function sweepAbandonedLinearDeliveries(): Promise<Response> {
 	// One sweep at a time. Two runs overlapping would re-queue the same
 	// deliveries twice, and a run is held open across its QStash publishes, so
 	// the lock also bounds this route to a single connection.
@@ -280,4 +277,13 @@ export async function POST(request: Request): Promise<Response> {
 		console.log("[linear/sweep-abandoned]", attempt.result);
 	}
 	return Response.json(attempt.result);
+}
+
+export async function POST(request: Request): Promise<Response> {
+	const rejected = await verifyQstashRequest(
+		request,
+		await request.text(),
+		SWEEP_PATH,
+	);
+	return rejected ?? sweepAbandonedLinearDeliveries();
 }

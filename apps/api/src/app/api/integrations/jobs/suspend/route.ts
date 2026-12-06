@@ -42,15 +42,7 @@ const RUN_BUDGET_MS = 60_000;
  * and the next run carries on; whatever is left over is still iced an hour
  * later.
  */
-export async function POST(request: Request) {
-	const body = await request.text();
-	const rejected = await verifyQstashRequest(
-		request,
-		body,
-		"/api/integrations/jobs/suspend",
-	);
-	if (rejected) return rejected;
-
+export async function suspendIcedIntegrations(): Promise<Response> {
 	const deadline = Date.now() + RUN_BUDGET_MS;
 	const [github, linear] = await Promise.all([
 		githubPass(deadline),
@@ -168,4 +160,13 @@ async function linearPass(deadline: number) {
 		...outcomes,
 		deferred: toRevoke.length - processed,
 	};
+}
+
+export async function POST(request: Request): Promise<Response> {
+	const rejected = await verifyQstashRequest(
+		request,
+		await request.text(),
+		"/api/integrations/jobs/suspend",
+	);
+	return rejected ?? suspendIcedIntegrations();
 }

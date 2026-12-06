@@ -5,15 +5,7 @@ import { syncingOrganizationIds } from "@superset/trpc/sync-policy";
 import { and, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 
-export async function POST(request: Request) {
-	const body = await request.text();
-	const rejected = await verifyQstashRequest(
-		request,
-		body,
-		"/api/integrations/linear/jobs/refresh-tokens",
-	);
-	if (rejected) return rejected;
-
+export async function refreshLinearTokens(): Promise<Response> {
 	const expiring = await db
 		.select({ id: connections.id, organizationId: connections.organizationId })
 		.from(connections)
@@ -53,4 +45,13 @@ export async function POST(request: Request) {
 	).length;
 
 	return Response.json({ candidates: stale.length, succeeded });
+}
+
+export async function POST(request: Request): Promise<Response> {
+	const rejected = await verifyQstashRequest(
+		request,
+		await request.text(),
+		"/api/integrations/linear/jobs/refresh-tokens",
+	);
+	return rejected ?? refreshLinearTokens();
 }

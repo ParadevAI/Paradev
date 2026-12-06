@@ -10,6 +10,10 @@ import { evaluateAutomationSchedules } from "@/app/api/automations/evaluate/rout
 import { sweepFiles } from "@/app/api/files/jobs/sweep/route";
 import { enforceIngestRetention } from "@/app/api/ingest/jobs/enforce-retention/route";
 import { maintainIngestPartitions } from "@/app/api/ingest/jobs/maintain-partitions/route";
+import { suspendIcedIntegrations } from "@/app/api/integrations/jobs/suspend/route";
+import { refreshLinearTokens } from "@/app/api/integrations/linear/jobs/refresh-tokens/route";
+import { sweepAbandonedLinearDeliveries } from "@/app/api/integrations/linear/jobs/sweep-abandoned/route";
+import { renewTeamsSubscriptions } from "@/app/api/integrations/microsoft-teams/jobs/renew-subscriptions/route";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 
 // Cloudflare returns 524 after ~100s of silence and QStash then retries, so
@@ -66,6 +70,26 @@ const scheduledJobs: Record<
 	"ingest-maintain-partitions": {
 		cron: "0 2 * * *",
 		run: () => maintainIngestPartitions(),
+	},
+	"integrations-suspend": {
+		cron: "0 * * * *",
+		run: () => suspendIcedIntegrations(),
+		productionOnly: true,
+	},
+	"linear-refresh-tokens": {
+		cron: "0 * * * *",
+		run: () => refreshLinearTokens(),
+		productionOnly: true,
+	},
+	"linear-sweep-abandoned": {
+		cron: "*/5 * * * *",
+		run: () => sweepAbandonedLinearDeliveries(),
+		productionOnly: true,
+	},
+	"teams-renew-subscriptions": {
+		cron: "0 * * * *",
+		run: () => renewTeamsSubscriptions(),
+		productionOnly: true,
 	},
 };
 
