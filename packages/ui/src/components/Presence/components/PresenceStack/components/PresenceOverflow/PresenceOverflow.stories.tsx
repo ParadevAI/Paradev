@@ -5,6 +5,7 @@ import { PresenceOverflow } from "./PresenceOverflow";
 const now = new Date("2026-09-25T12:00:00Z");
 
 const meta = {
+	title: "Presence/Overflow",
 	component: PresenceOverflow,
 	decorators: [
 		(Story) => (

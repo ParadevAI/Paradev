@@ -2,14 +2,9 @@ import { I18nProvider } from "@lingui/react";
 import type { Preview } from "@storybook/react-vite";
 import { i18n, initI18n } from "@superset/i18n";
 import { TooltipProvider } from "@superset/ui/tooltip";
-import "./storybook.css";
+import { applySurface, surfaceOfStory } from "./surfaces/surface";
 
 initI18n("en");
-
-// Stories have no Electron preload; calls to the main process never answer.
-Object.assign(globalThis, {
-	electronTRPC: { sendMessage: () => {}, onMessage: () => {} },
-});
 
 const preview: Preview = {
 	globalTypes: {
@@ -22,15 +17,31 @@ const preview: Preview = {
 				dynamicTitle: true,
 			},
 		},
+		shell: {
+			description: "Settings shell whose content width a page story uses",
+			toolbar: {
+				title: "Shell",
+				icon: "browser",
+				items: ["web", "desktop"],
+				dynamicTitle: true,
+			},
+		},
 	},
 	initialGlobals: {
 		theme: "dark",
+		shell: "web",
 	},
 	decorators: [
 		(Story, context) => {
-			const isDark = context.globals.theme !== "light";
-			document.documentElement.classList.toggle("dark", isDark);
-			document.documentElement.classList.toggle("light", !isDark);
+			const surface = surfaceOfStory(context);
+			applySurface(surface, context.globals.theme !== "light");
+			if (surface === "web") {
+				return (
+					<I18nProvider i18n={i18n}>
+						<Story />
+					</I18nProvider>
+				);
+			}
 			return (
 				<I18nProvider i18n={i18n}>
 					<TooltipProvider>
@@ -45,6 +56,7 @@ const preview: Preview = {
 	parameters: {
 		layout: "fullscreen",
 		backgrounds: { disable: true },
+		a11y: { test: "todo" },
 	},
 };
 
