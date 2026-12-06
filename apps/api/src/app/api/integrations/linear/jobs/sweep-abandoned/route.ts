@@ -82,7 +82,8 @@ const MAX_CONSECUTIVE_PUBLISH_FAILURES = 3;
  * every re-queue below is an HTTP publish made off that connection, so the
  * connection sits `idle in transaction` for as long as this loop runs. Two
  * clocks end a run that overruns and both end it the same way: `maxDuration`
- * above kills the invocation at sixty seconds, and Postgres closes an
+ * kills the invocation (sixty seconds here, 300 in the scheduled function
+ * `api/jobs/scheduled`), and Postgres closes an
  * idle-in-transaction connection at five minutes, taking the lock with it
  * while the run is still going. Either way the write-back below never commits,
  * so deliveries that *were* handed to QStash go uncounted and are re-queued
@@ -95,8 +96,8 @@ const MAX_CONSECUTIVE_PUBLISH_FAILURES = 3;
  * bounds publishes that merely go slow, which is what actually runs a run out
  * of time and which that breaker never sees. Thirty seconds, plus at most one
  * `PUBLISH_TIMEOUT_MS` of overshoot on the publish in flight when the budget
- * expires, ends a run by thirty-three of `maxDuration`'s sixty and leaves the
- * write-back and the commit the rest.
+ * expires, ends a run by thirty-three seconds, inside either `maxDuration`,
+ * and leaves the write-back and the commit the rest.
  */
 const PUBLISH_BUDGET_MS = 30_000;
 
