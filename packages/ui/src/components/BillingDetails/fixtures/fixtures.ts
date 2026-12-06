@@ -1,4 +1,11 @@
-import type { BillingDetailsData } from "../types";
+import amexIcon from "../../../../../../apps/desktop/src/renderer/assets/card-brands/amex.svg";
+import dinersIcon from "../../../../../../apps/desktop/src/renderer/assets/card-brands/diners.svg";
+import discoverIcon from "../../../../../../apps/desktop/src/renderer/assets/card-brands/discover.svg";
+import jcbIcon from "../../../../../../apps/desktop/src/renderer/assets/card-brands/jcb.svg";
+import mastercardIcon from "../../../../../../apps/desktop/src/renderer/assets/card-brands/mastercard.svg";
+import unionpayIcon from "../../../../../../apps/desktop/src/renderer/assets/card-brands/unionpay.svg";
+import visaIcon from "../../../../../../apps/desktop/src/renderer/assets/card-brands/visa.svg";
+import type { BillingDetailsData, CardBrandIconSrcs } from "../types";
 
 export const BILLING_DETAILS: BillingDetailsData = {
 	name: "Northwind Labs",
@@ -21,4 +28,19 @@ export const BILLING_DETAILS_EMPTY: BillingDetailsData = {
 	address: null,
 	paymentMethod: null,
 	taxId: null,
+};
+
+export const withCard = (brand: string, last4: string): BillingDetailsData => ({
+	...BILLING_DETAILS,
+	paymentMethod: { type: "card", brand, last4 },
+});
+
+export const CARD_BRAND_ICONS: CardBrandIconSrcs = {
+	visa: visaIcon,
+	mastercard: mastercardIcon,
+	amex: amexIcon,
+	discover: discoverIcon,
+	diners: dinersIcon,
+	jcb: jcbIcon,
+	unionpay: unionpayIcon,
 };
