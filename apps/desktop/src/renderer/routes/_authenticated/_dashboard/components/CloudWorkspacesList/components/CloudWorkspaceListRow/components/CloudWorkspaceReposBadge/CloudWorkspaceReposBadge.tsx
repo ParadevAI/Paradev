@@ -77,7 +77,7 @@ export function CloudWorkspaceReposBadge({
 				className="w-72 p-1 pt-2"
 				onClick={(event) => event.stopPropagation()}
 			>
-				<CloudSection title={<Trans>Repositories</Trans>}>
+				<CloudSection title={<Trans>Repositories</Trans>} scrollable>
 					{repos.map((fullName) => (
 						<CloudRepositoryRow
 							key={fullName}

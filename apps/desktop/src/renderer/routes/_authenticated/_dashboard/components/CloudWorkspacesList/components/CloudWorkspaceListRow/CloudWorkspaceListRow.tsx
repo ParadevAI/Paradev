@@ -94,7 +94,7 @@ export function CloudWorkspaceListRow({
 						pullRequests={pullRequests}
 						onOpenRepo={onOpenRepo}
 						onOpenPullRequest={onOpenPullRequest}
-						reservedWidth={showCreator ? 108 : 72}
+						reservedWidth={showCreator ? 108 : 80}
 					/>
 				</span>
 			</td>

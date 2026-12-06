@@ -207,14 +207,10 @@ const showsStep =
 		if (more) {
 			await expect(more).toHaveTextContent(step === "more" ? "+2" : "+1");
 		}
-		await userEvent.hover((step === "more" ? more : repo) as HTMLElement);
-		const card = await waitFor(() => {
-			const open = document.querySelector<HTMLElement>(
-				"[data-slot=hover-card-content]",
-			);
-			expect(open).toBeTruthy();
-			return open as HTMLElement;
-		});
+		const card =
+			step === "more"
+				? await openWithKeyboard(more as HTMLElement)
+				: await hoverCardOf(repo as HTMLElement);
 		const name = await within(card).findByText(LONG_REPO);
 		await waitFor(() => {
 			expect(name).toBeVisible();
@@ -224,6 +220,26 @@ const showsStep =
 			);
 		});
 	};
+
+const openCard = (slot: string) =>
+	waitFor(() => {
+		const open = document.querySelector<HTMLElement>(
+			`[data-slot=${slot}][data-state=open]`,
+		);
+		expect(open).toBeTruthy();
+		return open as HTMLElement;
+	});
+
+const hoverCardOf = async (chip: HTMLElement) => {
+	await userEvent.hover(chip);
+	return openCard("hover-card-content");
+};
+
+const openWithKeyboard = async (chip: HTMLElement) => {
+	chip.focus();
+	await userEvent.keyboard("{Enter}");
+	return openCard("popover-content");
+};
 
 const longRepo = { item: { ...meta.args.item, repos: [LONG_REPO] } };
 
@@ -255,7 +271,26 @@ export const WidthCompactRepoWithCreator: Story = {
 export const WidthRepoAndMore: Story = {
 	parameters: { frameWidth: 440 },
 	args: longRepo,
-	play: showsStep("repo-and-more"),
+	play: async (context) => {
+		await showsStep("repo-and-more")?.(context);
+		const { more } = chipsOf(context.canvasElement);
+		const card = await openWithKeyboard(more as HTMLElement);
+		const pullRequest = within(card).getByRole("button", {
+			name: /#7866/,
+		});
+		for (
+			let step = 0;
+			step < 6 && document.activeElement !== pullRequest;
+			step++
+		)
+			await userEvent.tab();
+		await expect(document.activeElement).toBe(pullRequest);
+		await userEvent.keyboard("{Enter}");
+		await expect(context.args.onOpenPullRequest).toHaveBeenCalledWith(
+			"https://github.com/superset-sh/superset/pull/7866",
+		);
+		await expect(context.args.onOpen).not.toHaveBeenCalled();
+	},
 };
 
 export const WidthMoreOnly: Story = {

@@ -1,10 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import {
-	HoverCard,
-	HoverCardContent,
-	HoverCardTrigger,
-} from "@superset/ui/hover-card";
+import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { CloudPullRequestRow } from "renderer/routes/_authenticated/_dashboard/components/CloudPullRequestRow";
 import { CloudRepositoryRow } from "renderer/routes/_authenticated/_dashboard/components/CloudRepositoryRow";
 import { CloudSection } from "renderer/routes/_authenticated/_dashboard/components/CloudSection";
@@ -28,8 +24,8 @@ export function CloudWorkspaceRowOverflowChip({
 	const count = repos.length + pullRequests.length;
 	if (count === 0) return null;
 	return (
-		<HoverCard openDelay={150} closeDelay={100}>
-			<HoverCardTrigger asChild>
+		<Popover>
+			<PopoverTrigger asChild>
 				<CloudWorkspaceRowChip
 					aria-label={t({
 						message: plural(count, {
@@ -41,14 +37,14 @@ export function CloudWorkspaceRowOverflowChip({
 				>
 					+{count}
 				</CloudWorkspaceRowChip>
-			</HoverCardTrigger>
-			<HoverCardContent
+			</PopoverTrigger>
+			<PopoverContent
 				align="end"
 				className="w-80 space-y-2 p-1 pt-2"
 				onClick={(event) => event.stopPropagation()}
 			>
 				{repos.length > 0 && (
-					<CloudSection title={<Trans>Repositories</Trans>}>
+					<CloudSection title={<Trans>Repositories</Trans>} scrollable>
 						{repos.map((fullName) => (
 							<CloudRepositoryRow
 								key={fullName}
@@ -69,7 +65,7 @@ export function CloudWorkspaceRowOverflowChip({
 						))}
 					</CloudSection>
 				)}
-			</HoverCardContent>
-		</HoverCard>
+			</PopoverContent>
+		</Popover>
 	);
 }

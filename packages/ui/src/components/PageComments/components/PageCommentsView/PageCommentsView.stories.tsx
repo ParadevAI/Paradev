@@ -283,6 +283,29 @@ export const NewVersionAvailableNarrow: Story = {
 	},
 };
 
+/** Narrower than the notice's text and button, as a long translation would be: the text stays on one line and is cut short. */
+export const NewVersionAvailableTooNarrow: Story = {
+	...NewVersionAvailable,
+	decorators: [
+		(Story) => (
+			<div className="w-[180px]">
+				<Story />
+			</div>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		await pin(canvasElement, "5 comments");
+		const notice = within(canvasElement).getByRole("status");
+		const text = within(notice).getByText("Version 5 is available");
+		await expect(notice.getBoundingClientRect().height).toBe(36);
+		await expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
+		await expect(text.getClientRects()).toHaveLength(1);
+		await expect(
+			within(notice).getByRole("button", { name: "View" }),
+		).toBeVisible();
+	},
+};
+
 function NoticeComesAndGoes(args: ComponentProps<typeof PageCommentsView>) {
 	const [shown, setShown] = useState(false);
 	return (
@@ -311,46 +334,43 @@ export const NoticeAppearsAndGoes: Story = {
 		await pin(canvasElement, "5 comments");
 		const frameTop = () =>
 			canvasElement.querySelector("iframe")?.getBoundingClientRect().top ?? 0;
-		const before = pinsOnPage(canvasElement).join(" ");
+		const before = pinsOnPage(canvasElement);
 		const topBefore = frameTop();
+		const reducedMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)",
+		).matches;
 
-		const watchTransition = async () => {
-			const tops = new Set<number>();
-			const pins = new Set<string>();
-			let still = 0;
-			let last = frameTop();
-			while (still < 5) {
-				await new Promise(requestAnimationFrame);
-				const top = frameTop();
-				tops.add(Math.round(top));
-				pins.add(pinsOnPage(canvasElement).join(" "));
-				still = top === last ? still + 1 : 0;
-				last = top;
+		/** Holds the strip's transition halfway, checks the page there, then lets it finish. */
+		const halfway = async (strip: Element, from: number, to: number) => {
+			const transitions = strip.getAnimations();
+			await expect(transitions.length > 0).toBe(!reducedMotion);
+			for (const transition of transitions) {
+				transition.pause();
+				transition.currentTime = 100;
 			}
-			return { tops, pins, settled: last };
+			if (transitions.length > 0) {
+				await waitFor(() => {
+					expect(frameTop()).toBeGreaterThan(Math.min(from, to) + 1);
+					expect(frameTop()).toBeLessThan(Math.max(from, to) - 1);
+				});
+				await waitFor(() => expect(pinsOnPage(canvasElement)).toEqual(before));
+			}
+			for (const transition of transitions) transition.finish();
 		};
-		const isBetween = (value: number, a: number, b: number) =>
-			value > Math.min(a, b) + 1 && value < Math.max(a, b) - 1;
 
 		fireEvent.click(canvas.getByRole("button", { name: "Publish version 5" }));
-		await canvas.findByRole("status");
-		const opening = await watchTransition();
-		const topOpen = opening.settled;
-		await expect(topOpen).toBeGreaterThan(topBefore);
-		await expect(
-			[...opening.tops].some((top) => isBetween(top, topBefore, topOpen)),
-		).toBe(true);
-		await expect([...opening.pins]).toEqual([before]);
+		const notice = await canvas.findByRole("status");
+		const strip = notice.parentElement?.parentElement as HTMLElement;
+		await halfway(strip, topBefore, topBefore + 36);
+		await waitFor(() => expect(frameTop()).toBe(topBefore + 36));
+		await waitFor(() => expect(pinsOnPage(canvasElement)).toEqual(before));
 		await expectNoticeAboveContent(canvasElement);
 
-		await userEvent.click(canvas.getByRole("button", { name: "View" }));
-		await waitFor(() => expect(canvas.queryByRole("status")).toBeNull());
-		const closing = await watchTransition();
-		await expect(closing.settled).toBe(topBefore);
-		await expect(
-			[...closing.tops].some((top) => isBetween(top, topBefore, topOpen)),
-		).toBe(true);
-		await expect([...closing.pins]).toEqual([before]);
+		fireEvent.click(canvas.getByRole("button", { name: "View" }));
+		await halfway(strip, topBefore + 36, topBefore);
+		await expect(canvas.queryByRole("status")).toBeNull();
+		await waitFor(() => expect(frameTop()).toBe(topBefore));
+		await waitFor(() => expect(pinsOnPage(canvasElement)).toEqual(before));
 	},
 };
 

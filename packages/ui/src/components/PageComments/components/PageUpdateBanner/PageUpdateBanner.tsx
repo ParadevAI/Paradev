@@ -33,9 +33,11 @@ export function PageUpdateBanner({
 					<output className="flex h-9 items-center justify-center gap-3 border-b bg-muted/40 px-3 text-xs">
 						<span className="flex min-w-0 items-center gap-1.5">
 							<Sparkles className="size-3.5 shrink-0 text-muted-foreground" />
-							<Trans>Version {version} is available</Trans>
+							<span className="truncate">
+								<Trans>Version {version} is available</Trans>
+							</span>
 						</span>
-						<Button size="xs" onClick={onView}>
+						<Button size="xs" className="shrink-0" onClick={onView}>
 							<Trans>View</Trans>
 						</Button>
 					</output>

@@ -10,7 +10,7 @@ interface CloudWorkspaceRowChipsProps {
 	pullRequests: CloudPullRequest[];
 	onOpenRepo: (fullName: string) => void;
 	onOpenPullRequest: (url: string) => void;
-	/** Width of the row kept for the workspace name and what comes before it. */
+	/** Width of the row kept for the workspace name, the gap after it, and what comes before it. */
 	reservedWidth: number;
 }
 
@@ -54,7 +54,7 @@ export function CloudWorkspaceRowChips({
 		update();
 		const observer = new ResizeObserver(update);
 		observer.observe(row);
-		observer.observe(measure);
+		for (const slot of measure.children) observer.observe(slot);
 		return () => observer.disconnect();
 	}, [reservedWidth]);
 
