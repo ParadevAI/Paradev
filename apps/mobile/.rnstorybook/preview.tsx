@@ -1,3 +1,4 @@
+import "@/lib/intl-polyfills";
 import { PortalHost } from "@rn-primitives/portal";
 import type { Preview } from "@storybook/react-native";
 import { I18nProvider } from "@superset/i18n/react";

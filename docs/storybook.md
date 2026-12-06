@@ -223,5 +223,31 @@ set on `main`.
 bun run --cwd apps/mobile storybook:ios
 ```
 
-Config is in `apps/mobile/.rnstorybook`. Stories are `*.stories.tsx` files in `components/` and
-`screens/`. These stories have no automated test.
+Config is in `apps/mobile/.rnstorybook`. Stories are `*.stories.tsx` files in `components/`,
+`screens/` and `modules/`. These stories have no automated test.
+
+`.rnstorybook/storybook.requires.ts` is generated and gitignored. After you add a story folder
+to `main.ts`, run `bun run --cwd apps/mobile storybook-generate`.
+
+Mobile stories follow the rules above, with these changes:
+
+- Import from `@storybook/react-native`. Callbacks are `action("...")` from `storybook/actions`.
+- Titles are `<area>/<Name>`: `ui`, `components`, `modules`, `auth`, `root`, `shared` (for
+  `screens/(authenticated)/components`), `home`, `workspace`, `pull-request`, `pages`, `settings`,
+  `voice`.
+- The preview is dark and pads the story. Rows, cards and sheets that are as wide as the screen
+  set `parameters: { fullBleed: true }`.
+- A component that needs the router, the auth session, tRPC or host data has no story.
+
+To open stories from a script, start Metro with a channel server and select a story over HTTP:
+
+```bash
+STORYBOOK_ENABLED=true STORYBOOK_WS_HOST=localhost STORYBOOK_WS_PORT=7007 \
+  bunx expo start --dev-client --port 8081
+curl -s localhost:7007/index.json                       # every story id
+curl -s -X POST localhost:7007/select-story-sync/ui-badge--default
+xcrun simctl io booted screenshot badge.png
+```
+
+The two `STORYBOOK_WS_*` variables change the generated file. Run `storybook-generate` without
+them when you are done.
