@@ -92,6 +92,7 @@ const identity = renderSandboxConf({
 	SUPERSET_SANDBOX_CONTRACT: "1",
 	SUPERSET_BUNDLE_SHA: bundleSha,
 	SUPERSET_API_URL: "https://api.example.invalid",
+	HOST_SERVICE_SAZABI_SENTRY_DSN: "https://sazabi@intake.sazabi.invalid/0",
 	SUPERSET_SANDBOX_WORKSPACE_ID: randomUUID(),
 	SUPERSET_SANDBOX_ORGANIZATION_ID: randomUUID(),
 	SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify([

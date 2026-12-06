@@ -48,6 +48,7 @@ before(async () => {
 	const options = hostSentryOptions(
 		{
 			HOST_SERVICE_SENTRY_DSN: "https://publickey@o0.ingest.sentry.io/0",
+			HOST_SERVICE_SAZABI_SENTRY_DSN: "https://sazabi@intake.sazabi.invalid/0",
 			SUPERSET_HOST_RUN_MODE: "sandbox",
 			SUPERSET_SANDBOX_BOX_LOGS: "1",
 			SUPERSET_SANDBOX_WORKSPACE_ID: "ws-1",

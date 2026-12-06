@@ -1,14 +1,21 @@
+import { makeMultiplexedTransport } from "@sentry/core";
 import * as Sentry from "@sentry/node";
 import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
 import type { BuiltinAgentId } from "@superset/shared/agent-catalog";
 import { SANDBOX_TELEMETRY_KEYS } from "@superset/shared/sandbox/contract";
 import { gateSentryTransport } from "@superset/shared/sentry-gate";
 import { createSentryEventThrottle } from "@superset/shared/sentry-throttle";
+import { z } from "zod";
 import { createBoxLogFilter } from "./runtime/box-log-filter";
 import { getManagedEnv } from "./runtime/sandbox-managed-env";
 import type { TerminalAgentEndReason } from "./terminal-agents/types";
 
 let initialized = false;
+
+const sentryEnvSchema = z.object({
+	HOST_SERVICE_SENTRY_DSN: z.string().min(1),
+	HOST_SERVICE_SAZABI_SENTRY_DSN: z.string().url(),
+});
 
 // Shared across the process: the point is to notice a repeat, which needs one
 // instance rather than one per call.
@@ -34,8 +41,12 @@ export function hostSentryOptions(
 	env: NodeJS.ProcessEnv,
 	organizationId: string | undefined,
 ): Sentry.NodeOptions | null {
-	const dsn = env.HOST_SERVICE_SENTRY_DSN;
-	if (!dsn || !isTelemetryEnabled({ env })) return null;
+	if (!env.HOST_SERVICE_SENTRY_DSN) return null;
+	const {
+		HOST_SERVICE_SENTRY_DSN: dsn,
+		HOST_SERVICE_SAZABI_SENTRY_DSN: sazabiDsn,
+	} = sentryEnvSchema.parse(env);
+	if (!isTelemetryEnabled({ env })) return null;
 	const tags = {
 		service: "host-service",
 		[SANDBOX_TELEMETRY_KEYS.organizationId]: organizationId,
@@ -56,6 +67,7 @@ export function hostSentryOptions(
 						...Object.values(getManagedEnv()),
 						env.HOST_SERVICE_SECRET ?? "",
 						dsn,
+						sazabiDsn,
 					],
 					reportDropped: (dropped, windowStartedAt) =>
 						logBoxEvent(
@@ -74,8 +86,13 @@ export function hostSentryOptions(
 		// sent 135k copies of one `spawn EBADF` from seven machines last month.
 		beforeSend: (event) =>
 			isTelemetryEnabled({ env }) ? throttleRepeats(event) : null,
-		transport: gateSentryTransport(Sentry.makeNodeTransport, () =>
-			isTelemetryEnabled({ env }),
+		transport: gateSentryTransport(
+			// @sentry/core is the workspace's 10.75.2; @sentry/node 10.68 types its own copy.
+			makeMultiplexedTransport(Sentry.makeNodeTransport as never, () => [
+				dsn,
+				sazabiDsn,
+			]) as unknown as typeof Sentry.makeNodeTransport,
+			() => isTelemetryEnabled({ env }),
 		),
 		// safety.ts keeps the process alive through uncaught exceptions; Sentry
 		// must capture them without re-introducing the exit.
