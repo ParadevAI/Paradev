@@ -695,7 +695,7 @@ describe("the list rate", () => {
 		expect(listRatePerGbHour).not.toHaveBeenCalled();
 	});
 
-	test("never prices an organization whose plan is unknown (billing unreachable, fail-open)", async () => {
+	test("never prices an organization whose cloud usage cannot be read", async () => {
 		const owner = caller(MAYA, {
 			tier: "pro",
 			readCloudUsage: async () => null,
