@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import * as sandboxExpiry from "@superset/trpc/cloud-workspace-sandbox-expiry";
+import * as maintainPartitions from "@/app/api/ingest/jobs/maintain-partitions/route";
 import { stub } from "../../test/stub";
 import { runScheduledJob } from "./scheduled-jobs";
 
@@ -9,6 +10,10 @@ stub(sandboxExpiry, {
 		reconciled++;
 		return { adopted: 0, queued: 2, failed: 0 };
 	},
+});
+stub(maintainPartitions, {
+	maintainIngestPartitions: async () =>
+		Response.json({ error: "Partition maintenance failed" }, { status: 500 }),
 });
 
 test("runs the job its schedule names", async () => {
@@ -25,4 +30,10 @@ test("runs the job its schedule names", async () => {
 test("rejects an unknown or empty schedule name", async () => {
 	await expect(runScheduledJob("reap-retention")).rejects.toThrow();
 	await expect(runScheduledJob("")).rejects.toThrow();
+});
+
+test("fails the run when the job answers an error status", async () => {
+	await expect(runScheduledJob("ingest-maintain-partitions")).rejects.toThrow(
+		"ingest-maintain-partitions answered 500",
+	);
 });

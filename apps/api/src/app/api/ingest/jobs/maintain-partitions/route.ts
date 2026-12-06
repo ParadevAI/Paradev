@@ -29,15 +29,7 @@ const RETAIN_DAYS = 1;
  * Runs daily. A missed day is harmless against a 14-day runway; a fortnight of
  * missed days is not, which is what `defaultRows` reports on.
  */
-export async function POST(request: Request): Promise<Response> {
-	const body = await request.text();
-	const rejected = await verifyQstashRequest(
-		request,
-		body,
-		"/api/ingest/jobs/maintain-partitions",
-	);
-	if (rejected) return rejected;
-
+export async function maintainIngestPartitions(): Promise<Response> {
 	// Counted before maintenance, not after. Rows here mean a delivery landed on
 	// a day with no partition, and creating that day's partition then fails with
 	// "would be violated by some row" — so reading this afterwards would skip
@@ -90,4 +82,13 @@ export async function POST(request: Request): Promise<Response> {
 		partitions: changes,
 		defaultRows,
 	});
+}
+
+export async function POST(request: Request): Promise<Response> {
+	const rejected = await verifyQstashRequest(
+		request,
+		await request.text(),
+		"/api/ingest/jobs/maintain-partitions",
+	);
+	return rejected ?? maintainIngestPartitions();
 }

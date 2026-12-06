@@ -104,15 +104,7 @@ async function sweepUndispatched() {
 	return sweep.ran ? sweep.result : { skipped: true };
 }
 
-export async function POST(request: Request): Promise<Response> {
-	const body = await request.text();
-	const rejected = await verifyQstashRequest(
-		request,
-		body,
-		"/api/automations/evaluate",
-	);
-	if (rejected) return rejected;
-
+export async function evaluateAutomationSchedules(): Promise<Response> {
 	const now = new Date();
 
 	const rows = await db
@@ -264,4 +256,13 @@ export async function POST(request: Request): Promise<Response> {
 		unusable: unusable.length,
 		redispatched,
 	});
+}
+
+export async function POST(request: Request): Promise<Response> {
+	const rejected = await verifyQstashRequest(
+		request,
+		await request.text(),
+		"/api/automations/evaluate",
+	);
+	return rejected ?? evaluateAutomationSchedules();
 }

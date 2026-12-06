@@ -20,10 +20,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /**
  * Ceiling on purge attempts per run. A few accounts a day expire in steady
  * state, so this is only a brake on a backlog: each purge is a handful of
- * PostHog and Stripe calls, and the QStash schedule (daily, kept in the
- * Upstash console, not in this repo) picks up whatever a run leaves. Counts
- * attempts rather than rows selected because a sole-owner skip stays in the
- * selection forever and, being oldest, would otherwise fill it.
+ * PostHog and Stripe calls, and the daily schedule (vercel.json) picks up
+ * whatever a run leaves. Counts attempts rather than rows selected because a
+ * sole-owner skip stays in the selection forever and, being oldest, would
+ * otherwise fill it.
  */
 const MAX_ATTEMPTS_PER_RUN = 50;
 
@@ -45,11 +45,7 @@ type Outcome =
  * run that overlaps or repeats another purges nothing twice, and one failing
  * account is logged and skipped rather than ending the run.
  */
-export async function POST(request: Request): Promise<Response> {
-	const body = await request.text();
-	const rejected = await verifyQstashRequest(request, body, PATH);
-	if (rejected) return rejected;
-
+export async function purgeExpiredDeletions(): Promise<Response> {
 	const cutoff = new Date(Date.now() - ACCOUNT_DELETION_GRACE_DAYS * DAY_MS);
 	const expired = await db
 		.select({ id: users.id })
@@ -117,4 +113,13 @@ export async function POST(request: Request): Promise<Response> {
 		heldByAnotherRun,
 		outOfTime,
 	});
+}
+
+export async function POST(request: Request): Promise<Response> {
+	const rejected = await verifyQstashRequest(
+		request,
+		await request.text(),
+		PATH,
+	);
+	return rejected ?? purgeExpiredDeletions();
 }

@@ -5,6 +5,11 @@ import {
 	queueDailyBuilds,
 } from "@superset/trpc/environment-build";
 import { renewChatgptSignIns } from "@superset/trpc/lib/sandbox";
+import { purgeExpiredDeletions } from "@/app/api/account/jobs/purge-expired-deletions/route";
+import { evaluateAutomationSchedules } from "@/app/api/automations/evaluate/route";
+import { sweepFiles } from "@/app/api/files/jobs/sweep/route";
+import { enforceIngestRetention } from "@/app/api/ingest/jobs/enforce-retention/route";
+import { maintainIngestPartitions } from "@/app/api/ingest/jobs/maintain-partitions/route";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 
 // Cloudflare returns 524 after ~100s of silence and QStash then retries, so
@@ -14,7 +19,12 @@ const RENEW_BUDGET_MS = 60_000;
 /** Keyed by the schedule name in vercel.json, which is also the Sentry monitor slug. */
 const scheduledJobs: Record<
 	string,
-	{ cron: string; run: () => Promise<object>; productionOnly?: true }
+	{
+		cron: string;
+		run: () => Promise<object>;
+		productionOnly?: true;
+		monitor?: { checkinMargin: number; failureIssueThreshold: number };
+	}
 > = {
 	"reconcile-usage": {
 		cron: "*/30 * * * *",
@@ -32,6 +42,31 @@ const scheduledJobs: Record<
 		run: () => queueDailyBuilds(),
 		productionOnly: true,
 	},
+	"purge-expired-deletions": {
+		cron: "0 3 * * *",
+		run: () => purgeExpiredDeletions(),
+		productionOnly: true,
+	},
+	"automations-evaluate": {
+		cron: "* * * * *",
+		run: () => evaluateAutomationSchedules(),
+		productionOnly: true,
+		// Every minute, not retried, up to a minute of jitter: one late or failed tick is not an outage.
+		monitor: { checkinMargin: 3, failureIssueThreshold: 3 },
+	},
+	"files-sweep": {
+		cron: "0 4 * * *",
+		run: () => sweepFiles(),
+		productionOnly: true,
+	},
+	"ingest-enforce-retention": {
+		cron: "*/15 * * * *",
+		run: () => enforceIngestRetention(),
+	},
+	"ingest-maintain-partitions": {
+		cron: "0 2 * * *",
+		run: () => maintainIngestPartitions(),
+	},
 };
 
 export async function runScheduledJob(name: string): Promise<Response> {
@@ -40,12 +75,27 @@ export async function runScheduledJob(name: string): Promise<Response> {
 	if (job.productionOnly && !isProductionDeployment()) {
 		return Response.json({ ok: true, enabled: false });
 	}
-	const outcome = await Sentry.withMonitor(name, job.run, {
-		schedule: { type: "crontab", value: job.cron },
-	});
-	// Turbopack builds do not wrap route handlers, so nothing else flushes the closing check-in.
-	await Sentry.flush(2_000).catch(() => false);
-	return Response.json({ ok: true, ...outcome });
+	try {
+		const outcome = await Sentry.withMonitor(
+			name,
+			async () => {
+				const result = await job.run();
+				if (result instanceof Response && !result.ok) {
+					throw new Error(
+						`${name} answered ${result.status}: ${await result.text()}`,
+					);
+				}
+				return result;
+			},
+			{ schedule: { type: "crontab", value: job.cron }, ...job.monitor },
+		);
+		return outcome instanceof Response
+			? outcome
+			: Response.json({ ok: true, ...outcome });
+	} finally {
+		// Turbopack builds do not wrap route handlers, so nothing else flushes the closing check-in.
+		await Sentry.flush(2_000).catch(() => false);
+	}
 }
 
 /** The Upstash console schedules, until they are removed. */
