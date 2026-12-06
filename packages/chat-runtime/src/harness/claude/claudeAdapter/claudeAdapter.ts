@@ -206,6 +206,15 @@ function promptText(content: UserContent[]): string {
 		.join("\n");
 }
 
+function isSlashCommand(message: SDKUserMessage): boolean {
+	const content = message.message.content;
+	const text =
+		typeof content === "string"
+			? content
+			: content.find((block) => block.type === "text")?.text;
+	return text?.trimStart().startsWith("/") ?? false;
+}
+
 function userMessage(content: SdkUserContent): SDKUserMessage {
 	return {
 		type: "user",
@@ -299,13 +308,19 @@ export class ClaudeAdapter implements HarnessAdapter {
 		this.pump = this.run(stream, translator);
 	}
 
-	/** The CLI has the prompt now, so the turn runs from here, not from the model's first byte. */
+	/**
+	 * The SDK took the prompt to write to Claude Code, so the turn runs from
+	 * here, not from the model's first byte. A slash command may be answered
+	 * locally with nothing to show (`/clear`), so it opens no turn early.
+	 */
 	private async *promptsTaken(
 		translator: ClaudeTranslator,
 	): AsyncIterable<SDKUserMessage> {
 		for await (const message of this.prompts.stream()) {
-			this.firstPromptTakenAt ??= this.now();
-			this.pushAll(translator.ensureTurn());
+			if (!isSlashCommand(message)) {
+				this.firstPromptTakenAt ??= this.now();
+				this.pushAll(translator.ensureTurn());
+			}
 			yield message;
 		}
 	}
@@ -468,13 +483,15 @@ export class ClaudeAdapter implements HarnessAdapter {
 		if (!this.disposed) this.events.close();
 	}
 
+	/** Logs the first model round trip once; temporary, until it is measured on real boxes. */
 	private timeFirstTurn(message: unknown): void {
 		if (this.firstTurnLogged || this.firstPromptTakenAt === null) return;
+		if (typeof message !== "object" || message === null) return;
 		const envelope = message as FirstTurnEnvelope;
 		if (envelope.event?.type === "message_start") {
 			this.firstMessageStartMs ??= this.now() - this.firstPromptTakenAt;
 		}
-		if (envelope.type !== "result") return;
+		if (envelope.type !== "result" || this.firstMessageStartMs === null) return;
 		this.firstTurnLogged = true;
 		console.log(
 			"[chat-runtime] claude first turn (prompt to message_start ms, ttft_ms, time_to_request_ms, duration_api_ms, input tokens, cache creation tokens):",
