@@ -1,1 +1,1 @@
-export { INVOICES } from "./fixtures";
+export * from "./fixtures";
