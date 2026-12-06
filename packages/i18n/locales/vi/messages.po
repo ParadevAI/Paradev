@@ -5053,8 +5053,8 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Agent cloud không có server MCP trong môi trường này."
 
-msgid "Cloud allowance used up"
-msgstr "Đã dùng hết hạn mức đám mây"
+msgid "Cloud allowance used up."
+msgstr "Đã dùng hết hạn mức đám mây."
 
 msgid "Cloud environment setup"
 msgstr "Thiết lập environment đám mây"
@@ -5129,20 +5129,32 @@ msgstr "Gói của bạn không bao gồm không gian làm việc đám mây."
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}, hoặc cho đến khi bạn mua tín dụng."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}, hoặc cho đến khi bạn nâng cấp lên {planName}."
+
 msgid "Cloud workspaces can't start until the allowance resets on {date}."
 msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
 msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}. Hãy nhờ chủ sở hữu mua tín dụng."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}. Hãy nhờ chủ sở hữu nâng cấp lên {planName}."
+
 msgid "Cloud workspaces can't start until you buy credits."
 msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi bạn mua tín dụng."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi bạn nâng cấp lên {planName}."
 
 msgid "Cloud workspaces can't start."
 msgstr "Không gian làm việc đám mây không thể khởi động."
 
 msgid "Cloud workspaces can't start. Ask an owner to buy credits."
 msgstr "Không gian làm việc đám mây không thể khởi động. Hãy nhờ chủ sở hữu mua tín dụng."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Không gian làm việc đám mây không thể khởi động. Hãy nhờ chủ sở hữu nâng cấp lên {planName}."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Workspace đám mây commit, push và mở pull request với tư cách là bạn"
@@ -23070,6 +23082,9 @@ msgstr "Nâng cấp"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Nâng cấp một dependency và sửa những gì hỏng…"
+
+msgid "Upgrade to {planName}"
+msgstr "Nâng cấp lên {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Nâng cấp lên Pro"

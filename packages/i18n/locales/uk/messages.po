@@ -5047,8 +5047,8 @@ msgstr "Хмара · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Хмарні агенти не отримують MCP-серверів у цьому середовищі."
 
-msgid "Cloud allowance used up"
-msgstr "Хмарний обсяг вичерпано"
+msgid "Cloud allowance used up."
+msgstr "Хмарний обсяг вичерпано."
 
 msgid "Cloud environment setup"
 msgstr "Налаштування хмарного середовища"
@@ -5123,20 +5123,32 @@ msgstr "Хмарні робочі простори не входять у ваш
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Хмарні робочі простори не можуть запуститися, доки обсяг не оновиться {date} або доки ви не купите кредити."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Хмарні робочі простори не можуть запуститися, доки обсяг не оновиться {date} або доки ви не перейдете на {planName}."
+
 msgid "Cloud workspaces can't start until the allowance resets on {date}."
 msgstr "Хмарні робочі простори не можуть запуститися, доки обсяг не оновиться {date}."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
 msgstr "Хмарні робочі простори не можуть запуститися, доки обсяг не оновиться {date}. Попросіть власника купити кредити."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Хмарні робочі простори не можуть запуститися, доки обсяг не оновиться {date}. Попросіть власника перейти на {planName}."
+
 msgid "Cloud workspaces can't start until you buy credits."
 msgstr "Хмарні робочі простори не можуть запуститися, доки ви не купите кредити."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "Хмарні робочі простори не можуть запуститися, доки ви не перейдете на {planName}."
 
 msgid "Cloud workspaces can't start."
 msgstr "Хмарні робочі простори не можуть запуститися."
 
 msgid "Cloud workspaces can't start. Ask an owner to buy credits."
 msgstr "Хмарні робочі простори не можуть запуститися. Попросіть власника купити кредити."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Хмарні робочі простори не можуть запуститися. Попросіть власника перейти на {planName}."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Хмарні робочі простори комітять, пушать і відкривають пул-реквести від вашого імені"
@@ -23064,6 +23076,9 @@ msgstr "Покращити тариф"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Онови залежність і виправ те, що зламається…"
+
+msgid "Upgrade to {planName}"
+msgstr "Перейти на {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Перейти на Pro"

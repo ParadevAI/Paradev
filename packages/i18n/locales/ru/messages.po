@@ -5053,8 +5053,8 @@ msgstr "Облако · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Облачные агенты не получают серверов MCP в этом окружении."
 
-msgid "Cloud allowance used up"
-msgstr "Облачный объём исчерпан"
+msgid "Cloud allowance used up."
+msgstr "Облачный объём исчерпан."
 
 msgid "Cloud environment setup"
 msgstr "Настройка облачного окружения"
@@ -5129,20 +5129,32 @@ msgstr "Облачные рабочие пространства не входя
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Облачные рабочие области не могут запуститься, пока объём не обновится {date} или пока вы не купите кредиты."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Облачные рабочие области не могут запуститься, пока объём не обновится {date} или пока вы не перейдёте на {planName}."
+
 msgid "Cloud workspaces can't start until the allowance resets on {date}."
 msgstr "Облачные рабочие области не могут запуститься, пока объём не обновится {date}."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
 msgstr "Облачные рабочие области не могут запуститься, пока объём не обновится {date}. Попросите владельца купить кредиты."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Облачные рабочие области не могут запуститься, пока объём не обновится {date}. Попросите владельца перейти на {planName}."
+
 msgid "Cloud workspaces can't start until you buy credits."
 msgstr "Облачные рабочие области не могут запуститься, пока вы не купите кредиты."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "Облачные рабочие области не могут запуститься, пока вы не перейдёте на {planName}."
 
 msgid "Cloud workspaces can't start."
 msgstr "Облачные рабочие области не могут запуститься."
 
 msgid "Cloud workspaces can't start. Ask an owner to buy credits."
 msgstr "Облачные рабочие области не могут запуститься. Попросите владельца купить кредиты."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Облачные рабочие области не могут запуститься. Попросите владельца перейти на {planName}."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Облачные рабочие области делают коммиты, пуши и открывают pull request от вашего имени"
@@ -23070,6 +23082,9 @@ msgstr "Перейти"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Обнови зависимость и почини то, что сломается…"
+
+msgid "Upgrade to {planName}"
+msgstr "Перейти на {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Перейти на Pro"

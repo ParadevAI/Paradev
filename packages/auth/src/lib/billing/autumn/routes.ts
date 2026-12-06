@@ -30,7 +30,6 @@ import {
 	isProFamilyPlan,
 	LEGACY_CLIENT_PLAN_IDS,
 } from "../legacy/plan-ids";
-import { autoTopupOff } from "./auto-topup-off";
 import {
 	catalogAutumnPlans,
 	isSelfServePlan,
@@ -378,15 +377,6 @@ export const autumnBillingRoutes = {
 				const caller = await billingCaller(ctx, "buyGbHours");
 				const { planId, pack } = await currentPack(caller.organizationId);
 				const amount = oneOf("usd", "gbHours", ctx.body.usd, ctx.body.gbHours);
-				if (
-					amount.units !== undefined &&
-					(amount.units < GB_HOUR_PURCHASE.min ||
-						amount.units > GB_HOUR_PURCHASE.max)
-				) {
-					throw new APIError("BAD_REQUEST", {
-						message: "Choose an amount within the purchase range.",
-					});
-				}
 				const purchase = requirePurchase(
 					amount.usd !== undefined
 						? gbHourPurchaseForUsd(pack, amount.usd)
@@ -441,12 +431,23 @@ export const autumnBillingRoutes = {
 				const { body } = ctx;
 				if (!body.enabled) {
 					const customer = await getAutumnCustomer(caller.organizationId);
-					const autoTopups = customer.billingControls?.autoTopups;
-					const off = autoTopupOff(autoTopups);
-					if (!off) return ctx.json({ autoTopups: autoTopups ?? [] });
+					const autoTopups = customer.billingControls?.autoTopups ?? [];
+					const entry = autoTopups.find(
+						(item) => item.featureId === BOX_GB_MINUTES_FEATURE_ID,
+					);
+					if (!entry?.enabled) return ctx.json({ autoTopups });
 					const result = await autumnClient.customers.update({
 						customerId: caller.organizationId,
-						billingControls: { autoTopups: [off] },
+						billingControls: {
+							autoTopups: [
+								{
+									featureId: entry.featureId,
+									enabled: false,
+									threshold: entry.threshold,
+									quantity: entry.quantity,
+								},
+							],
+						},
 					});
 					await invalidateOrganizationBilling(caller.organizationId);
 					return ctx.json({ autoTopups: result.billingControls.autoTopups });

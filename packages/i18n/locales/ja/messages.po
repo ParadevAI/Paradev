@@ -5053,8 +5053,8 @@ msgstr "クラウド · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "この環境ではクラウドエージェントはMCPサーバーを使えません。"
 
-msgid "Cloud allowance used up"
-msgstr "クラウドの利用枠を使い切りました"
+msgid "Cloud allowance used up."
+msgstr "クラウドの利用枠を使い切りました。"
 
 msgid "Cloud environment setup"
 msgstr "クラウド環境のセットアップ"
@@ -5129,20 +5129,32 @@ msgstr "クラウドワークスペースはご利用のプランに含まれて
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "利用枠が {date} にリセットされるか、クレジットを購入するまで、クラウドワークスペースを起動できません。"
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "利用枠が {date} にリセットされるか、{planName} にアップグレードするまで、クラウドワークスペースを起動できません。"
+
 msgid "Cloud workspaces can't start until the allowance resets on {date}."
 msgstr "利用枠が {date} にリセットされるまで、クラウドワークスペースを起動できません。"
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
 msgstr "利用枠が {date} にリセットされるまで、クラウドワークスペースを起動できません。オーナーにクレジットの購入を依頼してください。"
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "利用枠が {date} にリセットされるまで、クラウドワークスペースを起動できません。オーナーに {planName} へのアップグレードを依頼してください。"
+
 msgid "Cloud workspaces can't start until you buy credits."
 msgstr "クレジットを購入するまで、クラウドワークスペースを起動できません。"
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "{planName} にアップグレードするまで、クラウドワークスペースを起動できません。"
 
 msgid "Cloud workspaces can't start."
 msgstr "クラウドワークスペースを起動できません。"
 
 msgid "Cloud workspaces can't start. Ask an owner to buy credits."
 msgstr "クラウドワークスペースを起動できません。オーナーにクレジットの購入を依頼してください。"
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "クラウドワークスペースを起動できません。オーナーに {planName} へのアップグレードを依頼してください。"
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "クラウドワークスペースがあなたとしてコミット、プッシュし、プルリクエストを作成します"
@@ -23070,6 +23082,9 @@ msgstr "アップグレード"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "依存関係を更新して壊れた箇所を直す…"
+
+msgid "Upgrade to {planName}"
+msgstr "{planName} にアップグレード"
 
 msgid "Upgrade to Pro"
 msgstr "Pro にアップグレード"

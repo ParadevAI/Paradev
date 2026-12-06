@@ -5053,8 +5053,8 @@ msgstr "Nuvem · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Os agentes na nuvem não têm servidores MCP neste ambiente."
 
-msgid "Cloud allowance used up"
-msgstr "Franquia da nuvem esgotada"
+msgid "Cloud allowance used up."
+msgstr "Franquia da nuvem esgotada."
 
 msgid "Cloud environment setup"
 msgstr "Configuração do ambiente na nuvem"
@@ -5129,20 +5129,32 @@ msgstr "Os espaços de trabalho na nuvem não estão incluídos no seu plano."
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "As áreas de trabalho na nuvem não podem iniciar até a franquia ser renovada em {date} ou até você comprar créditos."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "As áreas de trabalho na nuvem não podem iniciar até a franquia ser renovada em {date} ou até você fazer upgrade para {planName}."
+
 msgid "Cloud workspaces can't start until the allowance resets on {date}."
 msgstr "As áreas de trabalho na nuvem não podem iniciar até a franquia ser renovada em {date}."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
 msgstr "As áreas de trabalho na nuvem não podem iniciar até a franquia ser renovada em {date}. Peça a um proprietário para comprar créditos."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "As áreas de trabalho na nuvem não podem iniciar até a franquia ser renovada em {date}. Peça a um proprietário para fazer upgrade para {planName}."
+
 msgid "Cloud workspaces can't start until you buy credits."
 msgstr "As áreas de trabalho na nuvem não podem iniciar até você comprar créditos."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "As áreas de trabalho na nuvem não podem iniciar até você fazer upgrade para {planName}."
 
 msgid "Cloud workspaces can't start."
 msgstr "As áreas de trabalho na nuvem não podem iniciar."
 
 msgid "Cloud workspaces can't start. Ask an owner to buy credits."
 msgstr "As áreas de trabalho na nuvem não podem iniciar. Peça a um proprietário para comprar créditos."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "As áreas de trabalho na nuvem não podem iniciar. Peça a um proprietário para fazer upgrade para {planName}."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Áreas de trabalho na nuvem fazem commit, push e abrem pull requests como você"
@@ -23070,6 +23082,9 @@ msgstr "Fazer upgrade"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Atualize uma dependência e conserte o que quebrar…"
+
+msgid "Upgrade to {planName}"
+msgstr "Fazer upgrade para {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Fazer upgrade para o Pro"

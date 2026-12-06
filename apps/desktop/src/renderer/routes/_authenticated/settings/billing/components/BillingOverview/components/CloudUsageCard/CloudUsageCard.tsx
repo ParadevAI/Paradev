@@ -1,9 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import {
-	BillingUsageCard,
-	CreditBalance,
-	LimitReachedBanner,
-} from "@superset/ui/cloud-usage-page";
+import { BillingUsageCard, CreditBalance } from "@superset/ui/cloud-usage-page";
 import { PageLink } from "@superset/ui/page-link";
 import { Link } from "@tanstack/react-router";
 import { useCloudUsageEnabled } from "renderer/hooks/useCloudUsageEnabled";
@@ -13,11 +9,15 @@ import { cloudTrpc } from "renderer/lib/cloud-trpc";
 interface CloudUsageCardProps {
 	organizationId: string | null;
 	canBuy: boolean;
+	isBuyOpen: boolean;
+	onBuyOpenChange: (open: boolean) => void;
 }
 
 export function CloudUsageCard({
 	organizationId,
 	canBuy,
+	isBuyOpen,
+	onBuyOpenChange,
 }: CloudUsageCardProps) {
 	const utils = cloudTrpc.useUtils();
 	const { data: usage } = cloudTrpc.billing.cloudUsage.useQuery(undefined);
@@ -29,12 +29,6 @@ export function CloudUsageCard({
 
 	return (
 		<div className="space-y-3">
-			{usage.limitReached && (
-				<LimitReachedBanner
-					resetsAt={usage.resetsAt}
-					canBuy={usage.pack ? canBuy : null}
-				/>
-			)}
 			<BillingUsageCard
 				period={periods?.items[0]}
 				ratePerGbHour={periods?.ratePerGbHour ?? null}
@@ -48,12 +42,16 @@ export function CloudUsageCard({
 					)
 				}
 			/>
-			{canBuy && usage.pack && organizationId && (
+			{usage.pack && organizationId && (
 				<CreditBalance
 					organizationId={organizationId}
 					pack={usage.pack}
 					autoTopup={usage.autoTopup}
+					boughtUsd={usage.bought?.remainingUsd ?? 0}
 					creditsUsd={usage.creditsUsd}
+					canBuy={canBuy}
+					isBuyOpen={isBuyOpen}
+					onBuyOpenChange={onBuyOpenChange}
 					post={(path, body) =>
 						authClient.$fetch(path, { method: "POST", body, throw: true })
 					}

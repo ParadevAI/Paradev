@@ -3,10 +3,15 @@ import { useFormat } from "@superset/i18n/react";
 import {
 	familyForPlan,
 	isPaymentFailingStatus,
+	planForInterval,
+	subscriptionIsYearly,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
+import type { LimitAction } from "@superset/ui/cloud-usage-page";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
 import { usePlanCatalog } from "renderer/hooks/usePlanCatalog";
@@ -19,10 +24,12 @@ import {
 	type SettingItemId,
 } from "../../../utils/settings-search";
 import { useBillingActions } from "../../hooks/useBillingActions";
+import { PlanChangeDialog } from "../PlanChangeDialog";
 import { RestorePlanButton } from "../RestorePlanButton";
 import { BillingDetails } from "./components/BillingDetails";
 import { CloudUsageCard } from "./components/CloudUsageCard";
 import { CurrentPlanCard } from "./components/CurrentPlanCard";
+import { LimitReachedBanner } from "./components/LimitReachedBanner";
 import { PaymentFailedBanner } from "./components/PaymentFailedBanner";
 import { RecentInvoices } from "./components/RecentInvoices";
 
@@ -34,7 +41,18 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	const { formatPrice } = useFormat();
 	const { data: session } = authClient.useSession();
 	const navigate = useNavigate();
-	const { restore: handleRestore, isRestoring } = useBillingActions();
+	const {
+		upgrade,
+		restore: handleRestore,
+		isUpgrading,
+		isRestoring,
+		pendingChange,
+		confirmChange,
+		dismissChange,
+		isConfirming,
+	} = useBillingActions();
+	const { data: usage } = cloudTrpc.billing.cloudUsage.useQuery(undefined);
+	const [isBuyOpen, setIsBuyOpen] = useState(false);
 
 	// Ownership must be judged against the org being billed. The session's
 	// active organization is shared by every window, so reading membership from
@@ -80,6 +98,41 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 		? (familyForPlan(catalog, activePlan.scheduledPlanId)?.family.name ?? null)
 		: null;
 	const isSwitching = !!nextPlanName && !!activePlan?.scheduledAt;
+	const upgradeFamily =
+		plan === "enterprise" || (plan === "pro" && (cancelAt || isSwitching))
+			? undefined
+			: catalog.find(
+					(family) =>
+						family.pack &&
+						family.displayOrder > (currentFamily?.displayOrder ?? -1),
+				);
+	const limitAction: LimitAction = usage?.pack
+		? { kind: "buy" }
+		: upgradeFamily
+			? { kind: "upgrade", planName: upgradeFamily.name }
+			: null;
+
+	const handleLimitAction = async () => {
+		if (limitAction?.kind === "buy") {
+			setIsBuyOpen(true);
+			return;
+		}
+		const target =
+			upgradeFamily &&
+			planForInterval(
+				upgradeFamily,
+				(activePlan && subscriptionIsYearly(activePlan)) ?? true,
+			);
+		if (!upgradeFamily || !target || !members?.length) return;
+		await upgrade({
+			planId: target.id,
+			planName: upgradeFamily.name,
+			annual: target.interval === "year",
+			seats: members.length,
+			source: "billing_overview",
+			returnUrl: env.NEXT_PUBLIC_WEB_URL,
+		});
+	};
 
 	return (
 		<div className="p-6 max-w-4xl w-full">
@@ -105,6 +158,15 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 						hostedInvoiceUrl={outstandingInvoice?.hostedInvoiceUrl ?? null}
 						isOwner={isOwner}
 						onPayInvoice={(url) => openUrl.mutate(url)}
+					/>
+				)}
+				{showOverview && usage?.limitReached && (
+					<LimitReachedBanner
+						resetsAt={usage.resetsAt}
+						isOwner={isOwner}
+						action={limitAction}
+						isBusy={isUpgrading}
+						onAction={handleLimitAction}
 					/>
 				)}
 				{showPlan && (
@@ -148,11 +210,22 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 					</div>
 				)}
 				{showOverview && (
-					<CloudUsageCard organizationId={activeOrgId} canBuy={isOwner} />
+					<CloudUsageCard
+						organizationId={activeOrgId}
+						canBuy={isOwner}
+						isBuyOpen={isBuyOpen}
+						onBuyOpenChange={setIsBuyOpen}
+					/>
 				)}
 				{showOverview && isOwner && plan !== "free" && <BillingDetails />}
 				<RecentInvoices />
 			</div>
+			<PlanChangeDialog
+				change={pendingChange}
+				isConfirming={isConfirming}
+				onConfirm={confirmChange}
+				onDismiss={dismissChange}
+			/>
 		</div>
 	);
 }

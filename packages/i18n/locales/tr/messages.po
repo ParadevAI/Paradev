@@ -5053,8 +5053,8 @@ msgstr "Bulut · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Bulut ajanları bu ortamda MCP sunucusu kullanamaz."
 
-msgid "Cloud allowance used up"
-msgstr "Bulut kotası tükendi"
+msgid "Cloud allowance used up."
+msgstr "Bulut kotası tükendi."
 
 msgid "Cloud environment setup"
 msgstr "Bulut ortamı kurulumu"
@@ -5129,20 +5129,32 @@ msgstr "Bulut çalışma alanları planınıza dahil değil."
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Kota {date} tarihinde sıfırlanana veya kredi satın alana kadar bulut çalışma alanları başlatılamaz."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Kota {date} tarihinde sıfırlanana veya {planName} planına yükseltene kadar bulut çalışma alanları başlatılamaz."
+
 msgid "Cloud workspaces can't start until the allowance resets on {date}."
 msgstr "Kota {date} tarihinde sıfırlanana kadar bulut çalışma alanları başlatılamaz."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
 msgstr "Kota {date} tarihinde sıfırlanana kadar bulut çalışma alanları başlatılamaz. Bir sahipten kredi satın almasını isteyin."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Kota {date} tarihinde sıfırlanana kadar bulut çalışma alanları başlatılamaz. Bir sahipten {planName} planına yükseltmesini isteyin."
+
 msgid "Cloud workspaces can't start until you buy credits."
 msgstr "Kredi satın alana kadar bulut çalışma alanları başlatılamaz."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "{planName} planına yükseltene kadar bulut çalışma alanları başlatılamaz."
 
 msgid "Cloud workspaces can't start."
 msgstr "Bulut çalışma alanları başlatılamaz."
 
 msgid "Cloud workspaces can't start. Ask an owner to buy credits."
 msgstr "Bulut çalışma alanları başlatılamaz. Bir sahipten kredi satın almasını isteyin."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Bulut çalışma alanları başlatılamaz. Bir sahipten {planName} planına yükseltmesini isteyin."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Bulut çalışma alanları sizin adınıza commit, push yapar ve pull request açar"
@@ -23070,6 +23082,9 @@ msgstr "Yükselt"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Bir bağımlılığı yükselt ve bozulanları düzelt…"
+
+msgid "Upgrade to {planName}"
+msgstr "{planName} planına yükselt"
 
 msgid "Upgrade to Pro"
 msgstr "Pro'ya yükselt"

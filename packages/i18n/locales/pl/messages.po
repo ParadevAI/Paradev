@@ -5053,8 +5053,8 @@ msgstr "Chmura · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Agenci w chmurze nie mają serwerów MCP w tym środowisku."
 
-msgid "Cloud allowance used up"
-msgstr "Pula chmury wykorzystana"
+msgid "Cloud allowance used up."
+msgstr "Pula chmury wykorzystana."
 
 msgid "Cloud environment setup"
 msgstr "Konfiguracja środowiska w chmurze"
@@ -5129,20 +5129,32 @@ msgstr "Obszary robocze w chmurze nie są objęte Twoim planem."
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Chmurowe obszary robocze nie mogą się uruchomić, dopóki pula nie zresetuje się {date} lub dopóki nie kupisz kredytów."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Chmurowe obszary robocze nie mogą się uruchomić, dopóki pula nie zresetuje się {date} lub dopóki nie przejdziesz na {planName}."
+
 msgid "Cloud workspaces can't start until the allowance resets on {date}."
 msgstr "Chmurowe obszary robocze nie mogą się uruchomić, dopóki pula nie zresetuje się {date}."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
 msgstr "Chmurowe obszary robocze nie mogą się uruchomić, dopóki pula nie zresetuje się {date}. Poproś właściciela o zakup kredytów."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Chmurowe obszary robocze nie mogą się uruchomić, dopóki pula nie zresetuje się {date}. Poproś właściciela o przejście na {planName}."
+
 msgid "Cloud workspaces can't start until you buy credits."
 msgstr "Chmurowe obszary robocze nie mogą się uruchomić, dopóki nie kupisz kredytów."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "Chmurowe obszary robocze nie mogą się uruchomić, dopóki nie przejdziesz na {planName}."
 
 msgid "Cloud workspaces can't start."
 msgstr "Chmurowe obszary robocze nie mogą się uruchomić."
 
 msgid "Cloud workspaces can't start. Ask an owner to buy credits."
 msgstr "Chmurowe obszary robocze nie mogą się uruchomić. Poproś właściciela o zakup kredytów."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Chmurowe obszary robocze nie mogą się uruchomić. Poproś właściciela o przejście na {planName}."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Obszary robocze w chmurze commitują, pushują i otwierają pull requesty w Twoim imieniu"
@@ -23070,6 +23082,9 @@ msgstr "Podnieś plan"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Zaktualizuj zależność i napraw to, co się zepsuje…"
+
+msgid "Upgrade to {planName}"
+msgstr "Przejdź na {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Przejdź na Pro"

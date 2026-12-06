@@ -5053,8 +5053,8 @@ msgstr "클라우드 · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "이 환경에서는 클라우드 에이전트가 MCP 서버를 사용할 수 없습니다."
 
-msgid "Cloud allowance used up"
-msgstr "클라우드 제공량을 모두 사용함"
+msgid "Cloud allowance used up."
+msgstr "클라우드 제공량을 모두 사용했습니다."
 
 msgid "Cloud environment setup"
 msgstr "클라우드 환경 설정"
@@ -5129,20 +5129,32 @@ msgstr "클라우드 워크스페이스는 현재 플랜에 포함되어 있지 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "사용량이 {date}에 초기화되거나 크레딧을 구매할 때까지 클라우드 워크스페이스를 시작할 수 없습니다."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "사용량이 {date}에 초기화되거나 {planName}(으)로 업그레이드할 때까지 클라우드 워크스페이스를 시작할 수 없습니다."
+
 msgid "Cloud workspaces can't start until the allowance resets on {date}."
 msgstr "사용량이 {date}에 초기화될 때까지 클라우드 워크스페이스를 시작할 수 없습니다."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
 msgstr "사용량이 {date}에 초기화될 때까지 클라우드 워크스페이스를 시작할 수 없습니다. 소유자에게 크레딧 구매를 요청하세요."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "사용량이 {date}에 초기화될 때까지 클라우드 워크스페이스를 시작할 수 없습니다. 소유자에게 {planName}(으)로 업그레이드를 요청하세요."
+
 msgid "Cloud workspaces can't start until you buy credits."
 msgstr "크레딧을 구매할 때까지 클라우드 워크스페이스를 시작할 수 없습니다."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "{planName}(으)로 업그레이드할 때까지 클라우드 워크스페이스를 시작할 수 없습니다."
 
 msgid "Cloud workspaces can't start."
 msgstr "클라우드 워크스페이스를 시작할 수 없습니다."
 
 msgid "Cloud workspaces can't start. Ask an owner to buy credits."
 msgstr "클라우드 워크스페이스를 시작할 수 없습니다. 소유자에게 크레딧 구매를 요청하세요."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "클라우드 워크스페이스를 시작할 수 없습니다. 소유자에게 {planName}(으)로 업그레이드를 요청하세요."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "클라우드 워크스페이스가 사용자 본인으로 커밋, 푸시하고 풀 리퀘스트를 엽니다"
@@ -23070,6 +23082,9 @@ msgstr "업그레이드"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "의존성을 업그레이드하고 깨진 부분 고치기…"
+
+msgid "Upgrade to {planName}"
+msgstr "{planName}(으)로 업그레이드"
 
 msgid "Upgrade to Pro"
 msgstr "Pro로 업그레이드"

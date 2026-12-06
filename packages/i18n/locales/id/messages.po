@@ -5053,8 +5053,8 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Agen cloud tidak mendapat server MCP di lingkungan ini."
 
-msgid "Cloud allowance used up"
-msgstr "Jatah cloud habis"
+msgid "Cloud allowance used up."
+msgstr "Jatah cloud habis."
 
 msgid "Cloud environment setup"
 msgstr "Penyiapan environment cloud"
@@ -5129,20 +5129,32 @@ msgstr "Ruang kerja cloud tidak termasuk dalam paket Anda."
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Workspace cloud tidak dapat dimulai sampai jatah direset pada {date}, atau sampai Anda membeli kredit."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Workspace cloud tidak dapat dimulai sampai jatah direset pada {date}, atau sampai Anda upgrade ke {planName}."
+
 msgid "Cloud workspaces can't start until the allowance resets on {date}."
 msgstr "Workspace cloud tidak dapat dimulai sampai jatah direset pada {date}."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
 msgstr "Workspace cloud tidak dapat dimulai sampai jatah direset pada {date}. Minta pemilik untuk membeli kredit."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Workspace cloud tidak dapat dimulai sampai jatah direset pada {date}. Minta pemilik untuk upgrade ke {planName}."
+
 msgid "Cloud workspaces can't start until you buy credits."
 msgstr "Workspace cloud tidak dapat dimulai sampai Anda membeli kredit."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "Workspace cloud tidak dapat dimulai sampai Anda upgrade ke {planName}."
 
 msgid "Cloud workspaces can't start."
 msgstr "Workspace cloud tidak dapat dimulai."
 
 msgid "Cloud workspaces can't start. Ask an owner to buy credits."
 msgstr "Workspace cloud tidak dapat dimulai. Minta pemilik untuk membeli kredit."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Workspace cloud tidak dapat dimulai. Minta pemilik untuk upgrade ke {planName}."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Workspace cloud melakukan commit, push, dan membuka pull request atas nama Anda"
@@ -23070,6 +23082,9 @@ msgstr "Upgrade"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Upgrade satu dependensi dan perbaiki yang rusak…"
+
+msgid "Upgrade to {planName}"
+msgstr "Upgrade ke {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Upgrade ke Pro"

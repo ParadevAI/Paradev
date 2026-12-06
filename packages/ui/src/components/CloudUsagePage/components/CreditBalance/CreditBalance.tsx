@@ -20,11 +20,16 @@ interface CreditBalanceProps {
 		thresholdGbMinutes: number;
 		quantityGbMinutes: number;
 	} | null;
+	/** `billing.cloudUsage`'s `bought.remainingUsd`, priced on the server. */
+	boughtUsd: number;
 	/** `billing.cloudUsage`'s `creditsUsd`, priced on the server. */
 	creditsUsd: {
-		allowanceAndCreditsRemainingUsd: number | null;
 		autoTopup: { thresholdUsd: number; amountUsd: number } | null;
 	} | null;
+	/** Owners see the buttons; anyone else sees the balance only. */
+	canBuy: boolean;
+	isBuyOpen: boolean;
+	onBuyOpenChange: (open: boolean) => void;
 	/** The app's auth client call to a billing endpoint. */
 	post: (path: string, body: Record<string, unknown>) => Promise<unknown>;
 	/** Refetches the app's billing queries after a change. */
@@ -41,13 +46,16 @@ export function CreditBalance({
 	organizationId,
 	pack,
 	autoTopup,
+	boughtUsd,
 	creditsUsd,
+	canBuy,
+	isBuyOpen,
+	onBuyOpenChange,
 	post,
 	refresh,
 }: CreditBalanceProps) {
 	const { t } = useLingui();
 	const { formatNumber, formatCurrency } = useFormat();
-	const [isBuyOpen, setIsBuyOpen] = useState(false);
 	const [isTopupOpen, setIsTopupOpen] = useState(false);
 	const [topup, setTopup] = useState<TopupSettings>(
 		autoTopup
@@ -65,8 +73,6 @@ export function CreditBalance({
 			PLAN_PRICE_CURRENCY,
 			Number.isInteger(value) ? PRICE_FORMAT : undefined,
 		);
-	const balanceUsd = creditsUsd?.allowanceAndCreditsRemainingUsd ?? null;
-	const balance = balanceUsd === null ? null : price(balanceUsd);
 	const savedTopup = creditsUsd?.autoTopup;
 	const threshold = savedTopup && price(savedTopup.thresholdUsd);
 	const amount = savedTopup && price(savedTopup.amountUsd);
@@ -108,9 +114,9 @@ export function CreditBalance({
 			</h3>
 			<div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
 				<div className="min-w-0 space-y-1">
-					{balance && (
-						<div className="text-2xl font-semibold tabular-nums">{balance}</div>
-					)}
+					<div className="text-2xl font-semibold tabular-nums">
+						{formatCurrency(boughtUsd, PLAN_PRICE_CURRENCY)}
+					</div>
 					{topup.enabled && threshold && (
 						<p className="flex items-start gap-1.5 text-sm text-muted-foreground">
 							<Check className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -121,34 +127,40 @@ export function CreditBalance({
 						</p>
 					)}
 				</div>
-				<div className="flex shrink-0 items-center gap-2">
-					<Button
-						size="sm"
-						variant="secondary"
-						onClick={() => setIsTopupOpen(true)}
-					>
-						<Trans>Auto top-up</Trans>
-					</Button>
-					<Button size="sm" onClick={() => setIsBuyOpen(true)}>
-						<Trans>Buy credits</Trans>
-					</Button>
-				</div>
+				{canBuy && (
+					<div className="flex shrink-0 items-center gap-2">
+						<Button
+							size="sm"
+							variant="secondary"
+							onClick={() => setIsTopupOpen(true)}
+						>
+							<Trans>Auto top-up</Trans>
+						</Button>
+						<Button size="sm" onClick={() => onBuyOpenChange(true)}>
+							<Trans>Buy credits</Trans>
+						</Button>
+					</div>
+				)}
 			</div>
-			<BuyGbHoursDialog
-				open={isBuyOpen}
-				onOpenChange={setIsBuyOpen}
-				pack={pack}
-				onBuy={buy}
-			/>
-			<AutoTopupDialog
-				open={isTopupOpen}
-				onOpenChange={setIsTopupOpen}
-				pack={pack}
-				initial={topup}
-				isEnabled={topup.enabled}
-				onSave={(settings) => saveTopup({ ...settings, enabled: true })}
-				onTurnOff={() => saveTopup({ ...topup, enabled: false })}
-			/>
+			{canBuy && (
+				<>
+					<BuyGbHoursDialog
+						open={isBuyOpen}
+						onOpenChange={onBuyOpenChange}
+						pack={pack}
+						onBuy={buy}
+					/>
+					<AutoTopupDialog
+						open={isTopupOpen}
+						onOpenChange={setIsTopupOpen}
+						pack={pack}
+						initial={topup}
+						isEnabled={topup.enabled}
+						onSave={(settings) => saveTopup({ ...settings, enabled: true })}
+						onTurnOff={() => saveTopup({ ...topup, enabled: false })}
+					/>
+				</>
+			)}
 		</section>
 	);
 }

@@ -5053,8 +5053,8 @@ msgstr "云端 · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "在此环境中，云端智能体没有MCP服务器可用。"
 
-msgid "Cloud allowance used up"
-msgstr "云端额度已用完"
+msgid "Cloud allowance used up."
+msgstr "云端额度已用完。"
 
 msgid "Cloud environment setup"
 msgstr "云环境设置"
@@ -5129,20 +5129,32 @@ msgstr "您的方案不包含云工作区。"
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "在额度于 {date} 重置或你购买额度之前，云工作区无法启动。"
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "在额度于 {date} 重置或你升级到 {planName} 之前，云工作区无法启动。"
+
 msgid "Cloud workspaces can't start until the allowance resets on {date}."
 msgstr "在额度于 {date} 重置之前，云工作区无法启动。"
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
 msgstr "在额度于 {date} 重置之前，云工作区无法启动。请让所有者购买额度。"
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "在额度于 {date} 重置之前，云工作区无法启动。请让所有者升级到 {planName}。"
+
 msgid "Cloud workspaces can't start until you buy credits."
 msgstr "在你购买额度之前，云工作区无法启动。"
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "在你升级到 {planName} 之前，云工作区无法启动。"
 
 msgid "Cloud workspaces can't start."
 msgstr "云工作区无法启动。"
 
 msgid "Cloud workspaces can't start. Ask an owner to buy credits."
 msgstr "云工作区无法启动。请让所有者购买额度。"
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "云工作区无法启动。请让所有者升级到 {planName}。"
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "云工作区以你的身份提交、推送并创建拉取请求"
@@ -23070,6 +23082,9 @@ msgstr "升级"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "升级一个依赖，并修好被它弄坏的地方…"
+
+msgid "Upgrade to {planName}"
+msgstr "升级到 {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "升级到 Pro"

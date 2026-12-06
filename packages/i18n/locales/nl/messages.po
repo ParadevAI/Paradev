@@ -5053,8 +5053,8 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Cloudagents krijgen in deze omgeving geen MCP-servers."
 
-msgid "Cloud allowance used up"
-msgstr "Cloudtegoed opgebruikt"
+msgid "Cloud allowance used up."
+msgstr "Cloudtegoed opgebruikt."
 
 msgid "Cloud environment setup"
 msgstr "Cloudomgeving instellen"
@@ -5129,20 +5129,32 @@ msgstr "Cloudwerkruimtes zijn niet inbegrepen in je plan."
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Cloudwerkruimtes kunnen pas starten wanneer het tegoed op {date} wordt gereset, of wanneer je tegoed koopt."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Cloudwerkruimtes kunnen pas starten wanneer het tegoed op {date} wordt gereset, of wanneer je naar {planName} upgradet."
+
 msgid "Cloud workspaces can't start until the allowance resets on {date}."
 msgstr "Cloudwerkruimtes kunnen pas starten wanneer het tegoed op {date} wordt gereset."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
 msgstr "Cloudwerkruimtes kunnen pas starten wanneer het tegoed op {date} wordt gereset. Vraag een eigenaar om tegoed te kopen."
 
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Cloudwerkruimtes kunnen pas starten wanneer het tegoed op {date} wordt gereset. Vraag een eigenaar om naar {planName} te upgraden."
+
 msgid "Cloud workspaces can't start until you buy credits."
 msgstr "Cloudwerkruimtes kunnen pas starten wanneer je tegoed koopt."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "Cloudwerkruimtes kunnen pas starten wanneer je naar {planName} upgradet."
 
 msgid "Cloud workspaces can't start."
 msgstr "Cloudwerkruimtes kunnen niet starten."
 
 msgid "Cloud workspaces can't start. Ask an owner to buy credits."
 msgstr "Cloudwerkruimtes kunnen niet starten. Vraag een eigenaar om tegoed te kopen."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Cloudwerkruimtes kunnen niet starten. Vraag een eigenaar om naar {planName} te upgraden."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloudwerkruimtes committen, pushen en openen pull requests als jou"
@@ -23070,6 +23082,9 @@ msgstr "Upgraden"
 
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Werk een dependency bij en fix wat er stukgaat…"
+
+msgid "Upgrade to {planName}"
+msgstr "Upgraden naar {planName}"
 
 msgid "Upgrade to Pro"
 msgstr "Upgraden naar Pro"

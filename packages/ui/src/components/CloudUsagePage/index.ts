@@ -3,7 +3,10 @@ export { BillingUsageCard } from "./components/BillingUsageCard";
 export { CloudWorkspacePage } from "./components/CloudWorkspacePage";
 export { CloudWorkspacesPage } from "./components/CloudWorkspacesPage";
 export { CreditBalance } from "./components/CreditBalance";
-export { LimitReachedBanner } from "./components/LimitReachedBanner";
+export {
+	type LimitAction,
+	LimitReachedMessage,
+} from "./components/LimitReachedMessage";
 export { QueryStatus } from "./components/QueryStatus";
 export type {
 	CloudUsageLink,

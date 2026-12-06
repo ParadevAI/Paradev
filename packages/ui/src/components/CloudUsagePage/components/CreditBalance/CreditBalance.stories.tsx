@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { withSettingsShell } from "../../fixtures";
 import { CreditBalance } from "./CreditBalance";
@@ -22,9 +23,23 @@ const meta = {
 		organizationId: "00000000-0000-4000-8000-0000000000a1",
 		pack: { gbMinutes: hours(100), price: 6 },
 		autoTopup: null,
-		creditsUsd: { allowanceAndCreditsRemainingUsd: 224.83, autoTopup: null },
+		boughtUsd: 0,
+		creditsUsd: { autoTopup: null },
+		canBuy: true,
+		isBuyOpen: false,
+		onBuyOpenChange: fn(),
 		post: fn(async () => ({})),
 		refresh: fn(async () => {}),
+	},
+	render: function Render(args) {
+		const [isBuyOpen, setIsBuyOpen] = useState(false);
+		return (
+			<CreditBalance
+				{...args}
+				isBuyOpen={isBuyOpen}
+				onBuyOpenChange={setIsBuyOpen}
+			/>
+		);
 	},
 } satisfies Meta<typeof CreditBalance>;
 
@@ -40,7 +55,11 @@ const openDialog = async (canvasElement: HTMLElement, trigger: string) => {
 	return within(dialog);
 };
 
-export const AutoTopupOff: Story = {};
+export const AutoTopupOff: Story = {
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText("$0.00")).toBeVisible();
+	},
+};
 
 export const AutoTopupOn: Story = {
 	args: {
@@ -49,20 +68,23 @@ export const AutoTopupOn: Story = {
 			thresholdGbMinutes: hours(250),
 			quantityGbMinutes: hours(2500),
 		},
-		creditsUsd: {
-			allowanceAndCreditsRemainingUsd: 254.83,
-			autoTopup: { thresholdUsd: 15, amountUsd: 150 },
-		},
+		boughtUsd: 30,
+		creditsUsd: { autoTopup: { thresholdUsd: 15, amountUsd: 150 } },
+	},
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText("$30.00")).toBeVisible();
 	},
 };
 
-export const InOverage: Story = {
-	args: {
-		...AutoTopupOn.args,
-		creditsUsd: {
-			allowanceAndCreditsRemainingUsd: -6,
-			autoTopup: { thresholdUsd: 15, amountUsd: 150 },
-		},
+/** An admin who is not an owner sees the balance and the check line, no buttons. */
+export const Admin: Story = {
+	args: { ...AutoTopupOn.args, canBuy: false },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByText(/falls below \$15, add \$150\.$/),
+		).toBeVisible();
+		await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
 	},
 };
 
@@ -154,10 +176,7 @@ export const EditCustomTopup: Story = {
 			thresholdGbMinutes: hours(75),
 			quantityGbMinutes: hours(1500),
 		},
-		creditsUsd: {
-			allowanceAndCreditsRemainingUsd: 224.83,
-			autoTopup: { thresholdUsd: 4.5, amountUsd: 90 },
-		},
+		creditsUsd: { autoTopup: { thresholdUsd: 4.5, amountUsd: 90 } },
 	},
 	play: async ({ canvasElement }) => {
 		const dialog = await openDialog(canvasElement, "Auto top-up");
