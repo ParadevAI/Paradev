@@ -5,12 +5,12 @@ import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { toast } from "@superset/ui/sonner";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { useResolveOpenAsChat } from "renderer/hooks/useResolveOpenAsChat";
-import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
 import { useCreateCloudWorkspace } from "renderer/routes/_authenticated/hooks/useCreateCloudWorkspace";
 import { useNewWorkspaceDraftStore } from "renderer/stores/new-workspace-draft";
@@ -64,8 +64,7 @@ export function useSubmitWorkspace(
 	const activeOrganizationId = useActiveOrganizationId();
 	const resolveOpenAsChat = useResolveOpenAsChat();
 	const { create: createCloudWorkspace } = useCreateCloudWorkspace();
-	const cloudUtils = cloudTrpc.useUtils();
-	const resetDraft = useNewWorkspaceDraftStore((store) => store.resetDraft);
+	const router = useRouter();
 
 	// Submit is reachable from Cmd+Enter, the editor's Enter handler, and the
 	// create button, and it awaits uploads / environment lookup / prompt
@@ -141,13 +140,16 @@ export function useSubmitWorkspace(
 			// Cloud workspaces are provisioned by the API, not the local host, so
 			// they bypass the host `workspaces.create` path entirely.
 			if (isCloud) {
-				let started = false;
+				let startedId: string | null = null;
+				let restoreDraft = () => {};
 				try {
+					// Checked against the live list so a stale draft can't start a
+					// vanished environment.
 					const requestedEnvironmentId =
 						overrides?.cloudEnvironmentId ?? cloudEnvironmentId;
 					const environmentId = requestedEnvironmentId
 						? startableCloudEnvironments(
-								await cloudUtils.environment.list.ensureData({
+								await cloudTrpcClient.environment.list.query({
 									organizationId: activeOrganizationId,
 								}),
 							).find((row) => row.id === requestedEnvironmentId)?.id
@@ -227,7 +229,16 @@ export function useSubmitWorkspace(
 							modeId: isSelectedAgent ? selectedMode : null,
 						},
 						(workspaceId) => {
-							started = true;
+							startedId = workspaceId;
+							if (!ignoreDraft) {
+								const before = useNewWorkspaceDraftStore.getState();
+								restoreDraft = () =>
+									useNewWorkspaceDraftStore.setState((state) => ({
+										...before,
+										resetKey: state.resetKey + 1,
+									}));
+								before.resetDraft();
+							}
 							closeModal();
 							void navigate({
 								to: "/workspace/$workspaceId",
@@ -240,10 +251,15 @@ export function useSubmitWorkspace(
 							});
 						},
 					);
-					if (!ignoreDraft) resetDraft();
 					return true;
 				} catch (error) {
-					if (started) void navigate({ to: "/new-workspace" });
+					restoreDraft();
+					if (
+						startedId &&
+						router.state.location.pathname === `/workspace/${startedId}`
+					) {
+						void navigate({ to: "/new-workspace" });
+					}
 					toast.error(
 						errorMessage(
 							error,
@@ -414,9 +430,7 @@ export function useSubmitWorkspace(
 			selectedPresetId,
 			closeAndResetDraft,
 			closeModal,
-			cloudUtils,
 			createCloudWorkspace,
-			resetDraft,
 			draft,
 			prompt,
 			linkedIssues,
@@ -425,6 +439,7 @@ export function useSubmitWorkspace(
 			matchRoute,
 			hostId,
 			navigate,
+			router,
 			projectId,
 			promptContext,
 			selectedAgent,

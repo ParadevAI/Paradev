@@ -1,5 +1,5 @@
 import { FEATURE_FLAGS } from "@superset/shared/constants";
-import type { RouterInputs, RouterOutputs } from "@superset/trpc";
+import type { RouterOutputs } from "@superset/trpc";
 import { useMutationState } from "@tanstack/react-query";
 import { getMutationKey } from "@trpc/react-query";
 import { useFeatureFlagEnabled } from "posthog-js/react";
@@ -7,7 +7,10 @@ import { useMemo } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useArchivingCloudWorkspaceIds } from "renderer/hooks/useArchivingCloudWorkspaceIds";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { creatingCloudWorkspaceRow } from "./utils/creatingCloudWorkspaceRow";
+import {
+	type CreatingCloudWorkspace,
+	withCreatingCloudWorkspaces,
+} from "./utils/withCreatingCloudWorkspaces";
 
 export type CloudWorkspaceRow = RouterOutputs["cloudWorkspace"]["list"][number];
 
@@ -24,6 +27,8 @@ interface CloudWorkspacesValue {
 	organizationId: string | null;
 	/** False until the server has answered; a copy restored from disk is stale. */
 	isFresh: boolean;
+	/** True once the server has answered since this app started; a copy restored from disk can predate a create. */
+	answeredThisSession: boolean;
 	/** True only while the first fetch is in flight with nothing to show; false once it answered, failed, or never runs. */
 	isLoading: boolean;
 }
@@ -66,36 +71,29 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 			status: "pending",
 		},
 		// Plain values only: a new object here re-renders on every mutation event.
-		select: (mutation) => ({
-			input: mutation.state
-				.variables as RouterInputs["cloudWorkspace"]["create"] & {
-				id: string;
-			},
+		select: (mutation): CreatingCloudWorkspace => ({
+			input: mutation.state.variables as CreatingCloudWorkspace["input"],
 			submittedAt: mutation.state.submittedAt,
 		}),
 	});
-	const workspaces = useMemo(() => {
-		const listed =
-			archiving.length === 0
-				? query.data
-				: query.data?.filter((row) => !archiving.includes(row.id));
-		const unlisted = creating
-			.filter(
-				({ input }) =>
-					input.organizationId === organizationId &&
-					!listed?.some(({ id }) => id === input.id),
-			)
-			.map(({ input, submittedAt }) =>
-				creatingCloudWorkspaceRow(input, new Date(submittedAt)),
-			);
-		return unlisted.length === 0 ? listed : [...unlisted, ...(listed ?? [])];
-	}, [query.data, archiving, creating, organizationId]);
+	const workspaces = useMemo(
+		() =>
+			withCreatingCloudWorkspaces(
+				archiving.length === 0
+					? query.data
+					: query.data?.filter((row) => !archiving.includes(row.id)),
+				creating,
+				organizationId,
+			),
+		[query.data, archiving, creating, organizationId],
+	);
 
 	return {
 		// A disabled query still holds the copy restored from disk.
 		workspaces: enabled ? workspaces : [],
 		organizationId,
 		isFresh: query.isSuccess && !query.isStale,
+		answeredThisSession: query.isFetchedAfterMount && query.isSuccess,
 		isLoading: query.isLoading,
 	};
 }

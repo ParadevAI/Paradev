@@ -27,6 +27,7 @@ import {
 	type SandboxAccess,
 	sandboxAccess,
 } from "renderer/routes/_authenticated/utils/sandboxAccess";
+import { usePruneStrandedCloudLaunches } from "./hooks/usePruneStrandedCloudLaunches";
 import { useWakeWhenStopped } from "./hooks/useWakeWhenStopped";
 import {
 	accessRefetchInterval,
@@ -121,7 +122,12 @@ function combineAccess(results: UseQueryResult<SandboxAccess>[]) {
  * domain, which the old ticket does not point at.
  */
 export function SandboxAccessProvider({ children }: { children: ReactNode }) {
-	const { workspaces: cloudWorkspaces, organizationId } = useCloudWorkspaces();
+	const {
+		workspaces: cloudWorkspaces,
+		organizationId,
+		answeredThisSession,
+	} = useCloudWorkspaces();
+	usePruneStrandedCloudLaunches(cloudWorkspaces, answeredThisSession);
 	const openMatch = useMatchRoute()({
 		to: "/workspace/$workspaceId",
 		fuzzy: true,

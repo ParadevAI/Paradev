@@ -14,7 +14,7 @@ import {
 	type PendingCloudLaunchContext,
 	seedPendingCloudLaunch,
 } from "renderer/stores/workspace-creates/pendingCloudLaunch";
-import { withCreatedCloudWorkspace } from "./utils/withCreatedCloudWorkspace";
+import { committedDespiteError } from "./utils/committedDespiteError";
 
 export type CreateCloudWorkspaceInput = Omit<
 	RouterInputs["cloudWorkspace"]["create"],
@@ -27,18 +27,14 @@ export function useCreateCloudWorkspace() {
 	const utils = cloudTrpc.useUtils();
 	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
 	const mutation = cloudTrpc.cloudWorkspace.create.useMutation({
-		// Runs before the create stops pending, so its row never leaves the list.
-		onSuccess: async ({ ticket, ...created }, { organizationId }) => {
+		onSuccess: ({ ticket }, { agent }) => {
+			if (!ticket || !agent) return;
 			setHostServiceSecret(ticket.url, ticket.token);
 			reconnectEventBusIfDown(ticket.url);
-			// Cancelled first so a fetch from before the create can't land on top.
-			const listInput = { organizationId };
-			await utils.cloudWorkspace.list.cancel(listInput);
-			utils.cloudWorkspace.list.setData(listInput, (rows) =>
-				withCreatedCloudWorkspace(rows, created),
-			);
-			void utils.cloudWorkspace.list.invalidate(listInput);
 		},
+		// Awaited before the create stops pending, so its row never leaves the list.
+		onSettled: (_created, _error, { organizationId }) =>
+			utils.cloudWorkspace.list.invalidate({ organizationId }),
 	});
 	const { mutateAsync } = mutation;
 
@@ -86,15 +82,19 @@ export function useCreateCloudWorkspace() {
 				);
 			}
 			const created = mutateAsync({ ...input, id, agentTerminalId });
-			holdForHostServiceSecret(cloudHostUrl(origin, id), created);
+			if (input.agent) {
+				holdForHostServiceSecret(cloudHostUrl(origin, id), created);
+			}
 			onStarted?.(id);
 			try {
 				return await created;
 			} catch (error) {
-				if (collections.workspaceLocalState.has(id)) {
-					collections.workspaceLocalState.delete(id);
-				}
-				throw error;
+				const row = committedDespiteError(
+					utils.cloudWorkspace.list.getData(listInput),
+					id,
+					error,
+				);
+				return { ...row, skippedChats: [] };
 			}
 		},
 		[collections, mutateAsync, resolveAcpChatEnabled, utils],

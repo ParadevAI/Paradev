@@ -3,11 +3,32 @@ import type { RouterInputs, RouterOutputs } from "@superset/trpc";
 
 type CloudWorkspaceRow = RouterOutputs["cloudWorkspace"]["list"][number];
 
-/** The row a create will answer, shown while the create is still in flight. */
-export function creatingCloudWorkspaceRow(
-	input: RouterInputs["cloudWorkspace"]["create"] & { id: string },
-	createdAt: Date,
-): CloudWorkspaceRow {
+export interface CreatingCloudWorkspace {
+	input: RouterInputs["cloudWorkspace"]["create"] & { id: string };
+	submittedAt: number;
+}
+
+/** The organization's creates still in flight, as the rows they will answer, ahead of the listed ones. */
+export function withCreatingCloudWorkspaces(
+	listed: CloudWorkspaceRow[] | undefined,
+	creating: CreatingCloudWorkspace[],
+	organizationId: string | null,
+): CloudWorkspaceRow[] | undefined {
+	const unlisted = creating
+		.filter(
+			({ input }) =>
+				input.organizationId === organizationId &&
+				!listed?.some(({ id }) => id === input.id),
+		)
+		.map(creatingRow);
+	return unlisted.length === 0 ? listed : [...unlisted, ...(listed ?? [])];
+}
+
+function creatingRow({
+	input,
+	submittedAt,
+}: CreatingCloudWorkspace): CloudWorkspaceRow {
+	const createdAt = new Date(submittedAt);
 	return {
 		id: input.id,
 		organizationId: input.organizationId,
