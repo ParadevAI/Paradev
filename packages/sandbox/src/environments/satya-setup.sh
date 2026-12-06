@@ -98,7 +98,15 @@ if [ -d "$CONFIG_DIR/zsh/themes" ]; then
     log "themes installed from config repo"
 fi
 
-if ! grep -qs "code/config/zsh/config.zsh" "$HOME/.zshrc" 2>/dev/null; then
+# config.zsh sources oh-my-zsh itself. A second source from the installer's
+# .zshrc rewrites the completion dump on every shell start (about 0.6 s).
+if grep -qs "oh-my-zsh.sh" "$CONFIG_DIR/zsh/config.zsh"; then
+  cat > "$HOME/.zshrc" <<'ZRC'
+export ZSH="$HOME/.oh-my-zsh"
+source "$HOME/code/config/zsh/config.zsh"
+ZRC
+  log ".zshrc wired to config repo"
+elif ! grep -qs "code/config/zsh/config.zsh" "$HOME/.zshrc" 2>/dev/null; then
   cat >> "$HOME/.zshrc" <<'ZRC'
 export ZSH="$HOME/.oh-my-zsh"
 [ -f "$HOME/code/config/zsh/config.zsh" ] && source "$HOME/code/config/zsh/config.zsh"
