@@ -89,6 +89,11 @@ function readVersionNeeds(path: string): VersionNeed[] {
 		maxBuffer: 64 * 1024 * 1024,
 	});
 	if (result.error) throw result.error;
+	if (result.status !== 0) {
+		throw new Error(
+			`readelf exited with ${result.status} for ${path}: ${result.stderr}`,
+		);
+	}
 	return parseVersionNeeds(result.stdout);
 }
 
