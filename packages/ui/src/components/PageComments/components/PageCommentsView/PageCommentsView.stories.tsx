@@ -339,3 +339,31 @@ export const FindInPage: Story = {
 		await expect(await canvas.findByText(/^1 of \d+$/)).toBeVisible();
 	},
 };
+
+/** A comment started at the top while the update notice shows: the notice never covers the composer. */
+export const ComposingUnderUpdateNotice: Story = {
+	render: NewVersionAvailable.render,
+	play: async ({ canvasElement }) => {
+		const page = await enterCommentMode(canvasElement);
+		const target = pick(page, "h1") as HTMLElement;
+		target.style.cssText = `position: fixed; top: 0; left: ${target.getBoundingClientRect().left}px`;
+		fireEvent.click(target, at(target));
+		const canvas = within(canvasElement);
+		const card = (
+			await canvas.findByPlaceholderText("Write a comment…")
+		).closest("[data-comment-ui]");
+		const banner = canvas.getByRole("status").getBoundingClientRect();
+		const box = card?.getBoundingClientRect();
+		if (!box) throw new Error("The composer has no card");
+		const left = Math.max(box.left, banner.left);
+		const right = Math.min(box.right, banner.right);
+		const top = Math.max(box.top, banner.top);
+		const bottom = Math.min(box.bottom, banner.bottom);
+		if (right <= left || bottom <= top) return;
+		const onTop = document.elementFromPoint(
+			(left + right) / 2,
+			(top + bottom) / 2,
+		);
+		await expect(card?.contains(onTop)).toBe(true);
+	},
+};
