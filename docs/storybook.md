@@ -123,6 +123,26 @@ export const Open: Story = {
   the close animation does nothing.
 - The test viewport is 1280 by 800.
 
+### What a `play` function asserts
+
+A `play` function first brings the story to its state. An assertion after that must fail when a
+bug a user can see or hear comes back. Keep these:
+
+- Focus after an action, and a path done with the keyboard only.
+- The accessible name of a control, as a screen reader says it.
+- Content that is cut, or outside its box.
+- The state shown after our own logic ran, and the payload our code gives a callback.
+
+Do not write these. They pass today, fail on any deliberate change, and catch no bug:
+
+- A check of text, props or a mock that the story's own `args` or fixture set.
+- A check that a library works: a click opens a Radix menu, a checkbox toggles.
+- A class name, a DOM shape, an exact size, colour, duration or copy that is not a requirement.
+- A test of logic that lives in the story file.
+- A second check of a behaviour that another story or unit test covers.
+
+Before you keep an assertion, break the component in the way it guards and see the test fail.
+
 ## Themes and surfaces
 
 The web apps and the desktop app use different color tokens. Each story gets the stylesheet of
@@ -272,6 +292,23 @@ Server components, pages that fetch data on the server, and code that imports `n
 - A bug in how a state looks: add the state as a story with the fix.
 
 This is a review rule. CI does not check it.
+
+## When a story shows a defect
+
+A story shows one caller in one state. Before you change the component:
+
+1. Find where the current behaviour came from: `git log -S '<the line>'`, then the pull request
+   and the comment next to the code. If it was chosen on purpose, do not change it. Report it.
+   Do not rewrite a comment that gives a reason.
+2. For a shared component, a prop default, a token or a global style, list the callers and look
+   at the result in more than one.
+3. For a behaviour, list each way a user reaches it (button, hotkey, menu) and make the change in
+   the code they share.
+4. Check the result in the running app. A story that passes after you edited it shows your intent;
+   it does not show that nothing else broke. Name each assertion you changed or deleted in the
+   pull request.
+5. For an accessibility rule, read the accessible name of the result. An `alt` that repeats text
+   shown next to the image removes the violation and makes the page worse.
 
 ## Maintenance
 
