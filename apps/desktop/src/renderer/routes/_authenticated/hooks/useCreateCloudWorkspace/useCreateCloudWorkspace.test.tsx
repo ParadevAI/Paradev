@@ -20,10 +20,15 @@ const REPOSITORY = {
 	fullName: "acme/paradev",
 };
 
-/** A cloud API whose list and repositories answers the test releases, each read when it was asked. */
+/**
+ * A cloud API whose reads answer only when the test releases them, each with
+ * the rows the server had when it was asked. The create inserts its row when
+ * the test says so.
+ */
 function renderCreate() {
-	const inserted: string[] = [];
-	const reads: { path: string; release: () => void }[] = [];
+	const rows: string[] = [];
+	let createdId = "";
+	const reads: { path: string; answer: () => void }[] = [];
 	let answerCreate = () => {};
 	const link: TRPCLink<AppRouter> =
 		() =>
@@ -33,17 +38,17 @@ function renderCreate() {
 					observer.next({ result: { type: "data", data } } as never);
 					observer.complete();
 				};
-				const ids = [...inserted];
+				const ids = [...rows];
 				if (op.path === "cloudWorkspace.list") {
 					reads.push({
 						path: op.path,
-						release: () =>
+						answer: () =>
 							send(ids.map((id) => ({ id, organizationId: ORGANIZATION_ID }))),
 					});
 				} else if (op.path === "cloudWorkspace.repositories") {
 					reads.push({
 						path: op.path,
-						release: () =>
+						answer: () =>
 							send(
 								ids.map((cloudWorkspaceId) => ({
 									cloudWorkspaceId,
@@ -55,9 +60,8 @@ function renderCreate() {
 							),
 					});
 				} else if (op.path === "cloudWorkspace.create") {
-					const { id } = op.input as { id: string };
-					inserted.push(id);
-					answerCreate = () => send({ id, skippedChats: [] });
+					createdId = (op.input as { id: string }).id;
+					answerCreate = () => send({ id: createdId, skippedChats: [] });
 				}
 			});
 	const queryClient = new QueryClient({
@@ -81,96 +85,113 @@ function renderCreate() {
 		onFeatureFlags: () => () => {},
 		featureFlags: { hasLoadedFlags: true },
 	};
+	const trpcClient = cloudTrpc.createClient({ links: [link] });
 	const wrapper = ({ children }: { children: ReactNode }) => (
 		<PostHogProvider client={posthog as never}>
 			<CollectionsContext.Provider
 				value={{ activeOrganizationId: ORGANIZATION_ID } as never}
 			>
 				<QueryClientProvider client={queryClient}>
-					<cloudTrpc.Provider
-						client={cloudTrpc.createClient({ links: [link] })}
-						queryClient={queryClient}
-					>
+					<cloudTrpc.Provider client={trpcClient} queryClient={queryClient}>
 						{children}
 					</cloudTrpc.Provider>
 				</QueryClientProvider>
 			</CollectionsContext.Provider>
 		</PostHogProvider>
 	);
-	const { result } = renderHook(
-		() => ({
-			create: useCreateCloudWorkspace().create,
-			list: useCloudWorkspaces().workspaces,
-			repositories: useCloudWorkspaceRepositories({
-				organizationId: ORGANIZATION_ID,
-			}).primaryRepositoryById,
-		}),
-		{ wrapper },
-	);
+	const creator = renderHook(() => useCreateCloudWorkspace().create, {
+		wrapper,
+	});
+	const mountViewer = () =>
+		renderHook(
+			() => ({
+				list: useCloudWorkspaces().workspaces,
+				repositories: useCloudWorkspaceRepositories({
+					organizationId: ORGANIZATION_ID,
+				}).primaryRepositoryById,
+			}),
+			{ wrapper },
+		);
 	const settle = () =>
 		act(async () => {
 			for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r));
 		});
-	const release = async (path: string) => {
+	const answer = async (path: string) => {
 		for (const read of reads.filter((candidate) => candidate.path === path)) {
 			reads.splice(reads.indexOf(read), 1);
-			read.release();
+			read.answer();
 		}
 		await settle();
 	};
-	const start = async () => {
+	const refetch = async (path: string) => {
 		await act(async () => {
-			void result.current.create({
-				organizationId: ORGANIZATION_ID,
-				environmentId: ENVIRONMENT_ID,
+			void queryClient.invalidateQueries({ queryKey: [path.split(".")] });
+		});
+		await answer(path);
+	};
+	return {
+		mountViewer,
+		answer,
+		refetch,
+		settle,
+		pendingReads: (path: string) =>
+			reads.filter((read) => read.path === path).length,
+		start: async () => {
+			await act(async () => {
+				void creator.result.current({
+					organizationId: ORGANIZATION_ID,
+					environmentId: ENVIRONMENT_ID,
+				});
 			});
-		});
-		await settle();
-		return {
-			id: inserted[0] as string,
-			answer: async () => {
-				answerCreate();
-				await settle();
-			},
-		};
+			await settle();
+			return createdId;
+		},
+		insert: () => rows.push(createdId),
+		archive: () => rows.splice(0),
+		answerCreate: async () => {
+			answerCreate();
+			await settle();
+		},
 	};
-	const relist = async () => {
-		await act(async () => {
-			void queryClient.invalidateQueries();
-		});
-		await release("cloudWorkspace.list");
-	};
-	const archive = () => {
-		inserted.length = 0;
-		return relist();
-	};
-	return { result, release, settle, start, relist, archive };
 }
 
-test("a create keeps its row when the list it settles on was read before the insert", async () => {
-	const { result, release, settle, start, relist, archive } = renderCreate();
-	await settle();
-	const { id, answer } = await start();
-	const listed = () => result.current.list?.some((row) => row.id === id);
+test("a create keeps its row when its list invalidate finds no active observer", async () => {
+	const api = renderCreate();
+	let viewer = api.mountViewer();
+	await api.answer("cloudWorkspace.list");
+	const id = await api.start();
+	api.insert();
+	viewer.unmount();
 
-	await answer();
-	await release("cloudWorkspace.list");
+	await api.answerCreate();
+	expect(api.pendingReads("cloudWorkspace.list")).toBe(0);
+
+	viewer = api.mountViewer();
+	const listed = () => viewer.result.current.list?.some((row) => row.id === id);
+	expect(listed()).toBe(true);
+	await api.answer("cloudWorkspace.list");
 	expect(listed()).toBe(true);
 
-	await relist();
-	expect(listed()).toBe(true);
-
-	await archive();
+	api.archive();
+	await api.refetch("cloudWorkspace.list");
 	expect(listed()).toBe(false);
 });
 
-test("a create keeps its seeded repository through a repositories read from before the insert", async () => {
-	const { result, release, settle, start } = renderCreate();
-	await settle();
-	const { id, answer } = await start();
-	expect(result.current.repositories.get(id)).toBe(REPOSITORY.fullName);
+test("a create keeps its repository through a repositories read from before the insert", async () => {
+	const api = renderCreate();
+	const viewer = api.mountViewer();
+	await api.answer("cloudWorkspace.list");
+	await api.answer("cloudWorkspace.repositories");
+	const id = await api.start();
+	const filed = () => viewer.result.current.repositories.get(id);
+	expect(filed()).toBe(REPOSITORY.fullName);
 
-	await release("cloudWorkspace.repositories");
-	expect(result.current.repositories.get(id)).toBe(REPOSITORY.fullName);
-	await answer();
+	await api.refetch("cloudWorkspace.repositories");
+	expect(filed()).toBe(REPOSITORY.fullName);
+
+	api.insert();
+	await api.answerCreate();
+	await api.answer("cloudWorkspace.list");
+	await api.answer("cloudWorkspace.repositories");
+	expect(filed()).toBe(REPOSITORY.fullName);
 });

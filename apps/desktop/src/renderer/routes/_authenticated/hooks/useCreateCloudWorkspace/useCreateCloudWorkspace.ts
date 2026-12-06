@@ -37,7 +37,10 @@ export function useCreateCloudWorkspace() {
 			}
 		},
 		onSettled: (_created, _error, { organizationId }) =>
-			utils.cloudWorkspace.list.invalidate({ organizationId }),
+			Promise.all([
+				utils.cloudWorkspace.list.invalidate({ organizationId }),
+				utils.cloudWorkspace.repositories.invalidate({ organizationId }),
+			]),
 	});
 	const { mutateAsync } = mutation;
 
@@ -68,24 +71,6 @@ export function useCreateCloudWorkspace() {
 				});
 			}
 			const listInput = { organizationId: input.organizationId };
-			const environment = utils.environment.list
-				.getData(listInput)
-				?.find(({ id }) => id === input.environmentId);
-			const primary = environment?.repositories.find(
-				({ id }) => id === environment.primaryRepositoryId,
-			);
-			if (primary) {
-				void utils.cloudWorkspace.repositories.cancel(listInput);
-				utils.cloudWorkspace.repositories.setData(listInput, (rows) =>
-					(rows ?? []).concat({
-						cloudWorkspaceId: id,
-						repositoryId: primary.id,
-						fullName: primary.fullName,
-						path: primary.name,
-						primary: true,
-					}),
-				);
-			}
 			const created = mutateAsync({ ...input, id, agentTerminalId });
 			if (gate)
 				holdForHostServiceSecret(cloudHostUrl(gate.origin, id), created);

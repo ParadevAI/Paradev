@@ -70,7 +70,8 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 	const creating = useMutationState({
 		filters: {
 			mutationKey: CREATE_KEY,
-			predicate: ({ state }) => state.status !== "error",
+			predicate: ({ state }) =>
+				state.status === "pending" || state.status === "success",
 		},
 		select: (mutation): CreatingCloudWorkspace => ({
 			input: mutation.state.variables as CreatingCloudWorkspace["input"],
