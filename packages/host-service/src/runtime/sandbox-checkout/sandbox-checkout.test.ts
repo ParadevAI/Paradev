@@ -1,42 +1,48 @@
 import { expect, test } from "bun:test";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { awaitSandboxCheckout } from "./sandbox-checkout";
+import { parseBootStamps } from "@superset/shared/sandbox/boot-stamps";
+import { createCheckoutWait, sandboxCheckoutEnded } from "./sandbox-checkout";
 
-const readyPath = () => join(mkdtempSync(join(tmpdir(), "checkout-")), "ready");
-const waiting = { sandbox: true, failed: () => false, pollMs: 1 };
+const log = (...phases: string[]) =>
+	parseBootStamps(
+		phases.map((phase, at) => `${1_700_000_000_000 + at} ${phase}`).join("\n"),
+	);
 
-test("a host that is not a box never waits", async () => {
+test("only this boot's checkout counts: the last boot's end does not open the gate", () => {
 	expect(
-		await awaitSandboxCheckout({ sandbox: false, readyPath: "/nowhere" }),
+		sandboxCheckoutEnded(
+			log("boot.start", "checkout.end", "boot.start", "checkout.start"),
+		),
+	).toBe(false);
+});
+
+test("a woken box whose checkout was skipped does not wait", () => {
+	expect(
+		sandboxCheckoutEnded(
+			log("boot.start", "checkout.start", "checkout.skipped", "checkout.end"),
+		),
 	).toBe(true);
 });
 
-test("waits until the boot runner marks the checkout ready", async () => {
-	const path = readyPath();
-	setTimeout(() => writeFileSync(path, ""), 5);
-	expect(await awaitSandboxCheckout({ ...waiting, readyPath: path })).toBe(
-		true,
+test("every caller shares one wait, which ends when the checkout does", async () => {
+	let ended = false;
+	let checks = 0;
+	const wait = createCheckoutWait(
+		() => {
+			checks += 1;
+			return ended;
+		},
+		60_000,
+		1,
 	);
-});
-
-test("stops at once when the clone failed, instead of waiting out the timeout", async () => {
-	const result = awaitSandboxCheckout({
-		...waiting,
-		readyPath: readyPath(),
-		failed: () => true,
-		timeoutMs: 60_000,
-	});
-	expect(await result).toBe(false);
+	const first = wait();
+	expect(wait()).toBe(first);
+	ended = true;
+	await first;
+	const settled = checks;
+	await wait();
+	expect(checks).toBe(settled);
 });
 
 test("gives up after the timeout so a create still runs", async () => {
-	expect(
-		await awaitSandboxCheckout({
-			...waiting,
-			readyPath: readyPath(),
-			timeoutMs: 0,
-		}),
-	).toBe(false);
+	await createCheckoutWait(() => false, 0, 1)();
 });

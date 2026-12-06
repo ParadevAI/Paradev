@@ -3159,7 +3159,8 @@ async function createTerminalSessionUnlocked({
 	if (!workspace) {
 		return { kind: "WORKSPACE_NOT_FOUND", error: "Workspace not found" };
 	}
-	await awaitSandboxCheckout();
+	if (!adoptOnly && !(cwdOverride && isAbsolute(cwdOverride)))
+		await awaitSandboxCheckout();
 	const worktreeState = getPathState(workspace.worktreePath);
 	if (worktreeState === "inaccessible") {
 		return {

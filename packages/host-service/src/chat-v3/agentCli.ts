@@ -4,6 +4,7 @@ import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { getBinDir } from "@superset/agent-setup";
 import { coerce, gte } from "semver";
+import { awaitSandboxCheckout } from "../runtime/sandbox-checkout";
 import { UNGATED_VERSION } from "./acpCatalogue";
 
 const execFileAsync = promisify(execFile);
@@ -129,6 +130,7 @@ export async function resolveAgentCli(options: {
 	env: () => Promise<NodeJS.ProcessEnv>;
 	signal?: AbortSignal;
 }): Promise<AgentCli> {
+	await awaitSandboxCheckout();
 	const env = await options.env();
 	options.signal?.throwIfAborted();
 	const command = agentCliCommand(options.binary, env);
