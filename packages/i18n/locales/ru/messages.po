@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} включено + перерасход {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} включено + <0>перерасход {over}</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# скрытая строка} few {# скрытые строки} many {# скрытых строк} other {# скрытой строки}}"
 
@@ -1529,6 +1523,12 @@ msgstr "Использовано {used}"
 
 msgid "{used} used by you"
 msgstr "Вы использовали {used}"
+
+msgid "{used} used of {held}"
+msgstr "Использовано {used} из {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "Использовано {used} из {held} (перерасход {over})"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} и {others} присоединились и вышли."
@@ -6463,6 +6463,9 @@ msgstr "Не удалось автоматически назвать «{name}»
 
 msgid "Couldn't open in Chat Interface"
 msgstr "Не удалось открыть в интерфейсе чата"
+
+msgid "Couldn't open the file for editing"
+msgstr "Не удалось открыть файл для редактирования"
 
 msgid "Couldn't open the screenshot"
 msgstr "Не удалось открыть снимок экрана"
@@ -14136,6 +14139,9 @@ msgstr "из {0}"
 
 msgid "of {held}"
 msgstr "из {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "из {held} <0>(перерасход {over})</0>"
 
 msgid "of {total}"
 msgstr "из {total}"

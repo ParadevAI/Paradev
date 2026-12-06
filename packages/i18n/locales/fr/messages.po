@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate} : {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} inclus + {over} de dépassement"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} inclus + <0>{over} de dépassement</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# ligne masquée} other {# lignes masquées}}"
 
@@ -1529,6 +1523,12 @@ msgstr "{used} utilisés"
 
 msgid "{used} used by you"
 msgstr "{used} utilisés par vous"
+
+msgid "{used} used of {held}"
+msgstr "{used} utilisés sur {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} utilisés sur {held} ({over} de dépassement)"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} et {others} ont rejoint puis quitté le canal."
@@ -6463,6 +6463,9 @@ msgstr "Impossible de nommer « {name} » automatiquement"
 
 msgid "Couldn't open in Chat Interface"
 msgstr "Impossible d’ouvrir dans l’interface de chat"
+
+msgid "Couldn't open the file for editing"
+msgstr "Impossible d’ouvrir le fichier pour le modifier"
 
 msgid "Couldn't open the screenshot"
 msgstr "Impossible d'ouvrir la capture d'écran"
@@ -14136,6 +14139,9 @@ msgstr "sur {0}"
 
 msgid "of {held}"
 msgstr "sur {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "sur {held} <0>({over} de dépassement)</0>"
 
 msgid "of {total}"
 msgstr "sur {total}"

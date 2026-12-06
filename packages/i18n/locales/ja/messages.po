@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} の枠 + 超過 {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} の枠 + <0>超過 {over}</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {非表示の#行} other {非表示の#行}}"
 
@@ -1529,6 +1523,12 @@ msgstr "{used} 使用済み"
 
 msgid "{used} used by you"
 msgstr "あなたの使用量: {used}"
+
+msgid "{used} used of {held}"
+msgstr "{used} 使用済み／{held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} 使用済み／{held}（超過 {over}）"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} と {others} が参加して退出しました。"
@@ -6463,6 +6463,9 @@ msgstr "「{name}」に自動で名前を付けられませんでした"
 
 msgid "Couldn't open in Chat Interface"
 msgstr "チャット画面で開けませんでした"
+
+msgid "Couldn't open the file for editing"
+msgstr "ファイルを編集用に開けませんでした"
 
 msgid "Couldn't open the screenshot"
 msgstr "スクリーンショットを開けませんでした"
@@ -14136,6 +14139,9 @@ msgstr "{0}人中"
 
 msgid "of {held}"
 msgstr "／{held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "／{held} <0>（超過 {over}）</0>"
 
 msgid "of {total}"
 msgstr "{total}人中"

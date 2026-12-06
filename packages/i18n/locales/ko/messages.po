@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} 포함 + 초과 {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} 포함 + <0>초과 {over}</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {숨겨진 #줄} other {숨겨진 #줄}}"
 
@@ -1529,6 +1523,12 @@ msgstr "{used} 사용됨"
 
 msgid "{used} used by you"
 msgstr "내가 사용한 금액 {used}"
+
+msgid "{used} used of {held}"
+msgstr "{used} 사용됨 / {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} 사용됨 / {held} (초과 {over})"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user}님과 {others} 모두 참여했다가 나갔습니다."
@@ -6463,6 +6463,9 @@ msgstr "\"{name}\"의 이름을 자동으로 지정하지 못했습니다"
 
 msgid "Couldn't open in Chat Interface"
 msgstr "채팅 인터페이스에서 열 수 없습니다"
+
+msgid "Couldn't open the file for editing"
+msgstr "편집할 파일을 열 수 없습니다"
 
 msgid "Couldn't open the screenshot"
 msgstr "스크린샷을 열 수 없습니다"
@@ -14136,6 +14139,9 @@ msgstr "{0} 중"
 
 msgid "of {held}"
 msgstr "/ {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "/ {held} <0>(초과 {over})</0>"
 
 msgid "of {total}"
 msgstr "{total}명 중"

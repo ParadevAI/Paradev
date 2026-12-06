@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} dahil + {over} aşım"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} dahil + <0>{over} aşım</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# gizli satır} other {# gizli satır}}"
 
@@ -1529,6 +1523,12 @@ msgstr "{used} kullanıldı"
 
 msgid "{used} used by you"
 msgstr "Sizin kullanımınız: {used}"
+
+msgid "{used} used of {held}"
+msgstr "{used} kullanıldı / {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} kullanıldı / {held} ({over} aşım)"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} ve {others} katıldı ve ayrıldı."
@@ -6463,6 +6463,9 @@ msgstr "\"{name}\" otomatik olarak adlandırılamadı"
 
 msgid "Couldn't open in Chat Interface"
 msgstr "Sohbet arayüzünde açılamadı"
+
+msgid "Couldn't open the file for editing"
+msgstr "Dosya düzenleme için açılamadı"
 
 msgid "Couldn't open the screenshot"
 msgstr "Ekran görüntüsü açılamadı"
@@ -14136,6 +14139,9 @@ msgstr "{0} içinde"
 
 msgid "of {held}"
 msgstr "/ {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "/ {held} <0>({over} aşım)</0>"
 
 msgid "of {total}"
 msgstr "{total} içinde"

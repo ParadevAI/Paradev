@@ -172,6 +172,13 @@ export function sandboxTags(values: SandboxTagValues): Record<string, string> {
 export const SANDBOX_ASSET_BASE_URL = "https://cdn.superset.sh/sandbox";
 
 /**
+ * Bundles released before Sazabi moved to OTLP exit at boot without this key
+ * when they have a Sentry DSN. The host is `.invalid`, so they send nothing.
+ */
+export const LEGACY_SAZABI_SENTRY_DSN =
+	"https://sazabi@intake.sazabi.invalid/0";
+
+/**
  * What the control plane writes into `sandbox.conf` when a workspace claims
  * a box, and rewrites on every wake. Identity and non-secret configuration
  * only; readable by everyone on the box. The host secret never lands here:
@@ -198,7 +205,8 @@ export const sandboxIdentitySchema = z.object({
 	SUPERSET_SANDBOX_IMAGE_TAG: z.string().min(1),
 	SUPERSET_SANDBOX_PROVIDER: z.string().min(1),
 	HOST_SERVICE_SENTRY_DSN: z.string().optional(),
-	HOST_SERVICE_SAZABI_SENTRY_DSN: z.string().url(),
+	HOST_SERVICE_SAZABI_SENTRY_DSN: z.literal(LEGACY_SAZABI_SENTRY_DSN),
+	HOST_SERVICE_SAZABI_OTLP_URL: z.string().url(),
 	HOST_SERVICE_SENTRY_ENVIRONMENT: z.string().optional(),
 	/** host-service sends its box events to Sentry Logs. Absent is off. */
 	SUPERSET_SANDBOX_BOX_LOGS: z.literal("1").optional(),

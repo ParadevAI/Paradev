@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import * as sandboxExpiry from "@superset/trpc/cloud-workspace-sandbox-expiry";
-import * as maintainPartitions from "@/app/api/ingest/jobs/maintain-partitions/route";
+import * as environmentBuild from "@superset/trpc/environment-build";
+import * as renewWatches from "@/app/api/integrations/google/jobs/renew-watches/route";
 import { stub } from "../../test/stub";
 import { runScheduledJob } from "./scheduled-jobs";
 
@@ -11,9 +12,10 @@ stub(sandboxExpiry, {
 		return { adopted: 0, queued: 2, failed: 0 };
 	},
 });
-stub(maintainPartitions, {
-	maintainIngestPartitions: async () =>
-		Response.json({ error: "Partition maintenance failed" }, { status: 500 }),
+stub(environmentBuild, { isProductionDeployment: () => true });
+stub(renewWatches, {
+	renewGmailWatches: async () =>
+		Response.json({ failed: ["conn-1"] }, { status: 500 }),
 });
 
 test("runs the job its schedule names", async () => {
@@ -33,7 +35,7 @@ test("rejects an unknown or empty schedule name", async () => {
 });
 
 test("fails the run when the job answers an error status", async () => {
-	await expect(runScheduledJob("ingest-maintain-partitions")).rejects.toThrow(
-		"ingest-maintain-partitions answered 500",
+	await expect(runScheduledJob("google-renew-watches")).rejects.toThrow(
+		"google-renew-watches answered 500",
 	);
 });

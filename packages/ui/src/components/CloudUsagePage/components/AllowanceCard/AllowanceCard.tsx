@@ -92,9 +92,9 @@ export function AllowanceCard({
 						<span className="text-muted-foreground">
 							{over ? (
 								<Trans>
-									{held} allowance +{" "}
+									of {held}{" "}
 									<span className="whitespace-nowrap text-warning">
-										{over} overage
+										({over} overage)
 									</span>
 								</Trans>
 							) : held ? (
@@ -115,8 +115,8 @@ export function AllowanceCard({
 						role="img"
 						aria-label={
 							over
-								? t`${held} allowance + ${over} overage`
-								: `${used} / ${held}`
+								? t`${used} used of ${held} (${over} overage)`
+								: t`${used} used of ${held}`
 						}
 						className="flex h-2.5 overflow-hidden rounded-full bg-foreground/15"
 					>

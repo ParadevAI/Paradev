@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} jatah + kelebihan {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} jatah + <0>kelebihan {over}</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# baris tersembunyi} other {# baris tersembunyi}}"
 
@@ -1529,6 +1523,12 @@ msgstr "{used} terpakai"
 
 msgid "{used} used by you"
 msgstr "{used} digunakan oleh Anda"
+
+msgid "{used} used of {held}"
+msgstr "{used} terpakai dari {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} terpakai dari {held} (kelebihan {over})"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} dan {others} bergabung lalu keluar."
@@ -6463,6 +6463,9 @@ msgstr "Tidak dapat menamai \"{name}\" secara otomatis"
 
 msgid "Couldn't open in Chat Interface"
 msgstr "Tidak dapat membuka di antarmuka chat"
+
+msgid "Couldn't open the file for editing"
+msgstr "Tidak dapat membuka file untuk diedit"
 
 msgid "Couldn't open the screenshot"
 msgstr "Tidak dapat membuka tangkapan layar"
@@ -14136,6 +14139,9 @@ msgstr "dari {0}"
 
 msgid "of {held}"
 msgstr "dari {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "dari {held} <0>(kelebihan {over})</0>"
 
 msgid "of {total}"
 msgstr "dari {total}"

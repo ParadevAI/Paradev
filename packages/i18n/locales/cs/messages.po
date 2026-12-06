@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} v ceně + překročení {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} v ceně + <0>překročení {over}</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# skrytý řádek} few {# skryté řádky} many {# skrytého řádku} other {# skrytých řádků}}"
 
@@ -1529,6 +1523,12 @@ msgstr "Využito {used}"
 
 msgid "{used} used by you"
 msgstr "Vaše využití: {used}"
+
+msgid "{used} used of {held}"
+msgstr "Využito {used} z {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "Využito {used} z {held} (překročení {over})"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} a {others} se připojili a zase kanál opustili."
@@ -6463,6 +6463,9 @@ msgstr "Nepodařilo se automaticky pojmenovat „{name}“"
 
 msgid "Couldn't open in Chat Interface"
 msgstr "Nepodařilo se otevřít v rozhraní chatu"
+
+msgid "Couldn't open the file for editing"
+msgstr "Soubor se nepodařilo otevřít k úpravám"
 
 msgid "Couldn't open the screenshot"
 msgstr "Snímek obrazovky se nepodařilo otevřít"
@@ -14136,6 +14139,9 @@ msgstr "z {0}"
 
 msgid "of {held}"
 msgstr "z {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "z {held} <0>(překročení {over})</0>"
 
 msgid "of {total}"
 msgstr "z {total}"

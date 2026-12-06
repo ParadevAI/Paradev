@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} inbegrepen + {over} extra gebruik"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} inbegrepen + <0>{over} extra gebruik</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# verborgen regel} other {# verborgen regels}}"
 
@@ -1529,6 +1523,12 @@ msgstr "{used} gebruikt"
 
 msgid "{used} used by you"
 msgstr "{used} door jou gebruikt"
+
+msgid "{used} used of {held}"
+msgstr "{used} gebruikt van {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} gebruikt van {held} ({over} extra gebruik)"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} en {others} zijn erbij gekomen en weer vertrokken."
@@ -6463,6 +6463,9 @@ msgstr "Kon \"{name}\" niet automatisch een naam geven"
 
 msgid "Couldn't open in Chat Interface"
 msgstr "Kan niet openen in chatinterface"
+
+msgid "Couldn't open the file for editing"
+msgstr "Kan het bestand niet openen om te bewerken"
 
 msgid "Couldn't open the screenshot"
 msgstr "Kan de screenshot niet openen"
@@ -14136,6 +14139,9 @@ msgstr "van {0}"
 
 msgid "of {held}"
 msgstr "van {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "van {held} <0>({over} extra gebruik)</0>"
 
 msgid "of {total}"
 msgstr "van {total}"

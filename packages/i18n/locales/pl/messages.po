@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} w cenie + nadwyżka {over}"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} w cenie + <0>nadwyżka {over}</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# ukryty wiersz} few {# ukryte wiersze} many {# ukrytych wierszy} other {# ukrytego wiersza}}"
 
@@ -1529,6 +1523,12 @@ msgstr "Wykorzystano {used}"
 
 msgid "{used} used by you"
 msgstr "Twoje zużycie: {used}"
+
+msgid "{used} used of {held}"
+msgstr "Wykorzystano {used} z {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "Wykorzystano {used} z {held} (nadwyżka {over})"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} i {others} dołączyli i wyszli."
@@ -6463,6 +6463,9 @@ msgstr "Nie udało się automatycznie nazwać „{name}”"
 
 msgid "Couldn't open in Chat Interface"
 msgstr "Nie udało się otworzyć w interfejsie czatu"
+
+msgid "Couldn't open the file for editing"
+msgstr "Nie udało się otworzyć pliku do edycji"
 
 msgid "Couldn't open the screenshot"
 msgstr "Nie udało się otworzyć zrzutu ekranu"
@@ -14136,6 +14139,9 @@ msgstr "z {0}"
 
 msgid "of {held}"
 msgstr "z {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "z {held} <0>(nadwyżka {over})</0>"
 
 msgid "of {total}"
 msgstr "z {total}"

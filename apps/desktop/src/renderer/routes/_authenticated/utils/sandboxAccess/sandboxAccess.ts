@@ -39,3 +39,15 @@ export const sandboxAccess = createSandboxAccess<SandboxAccess>(
 		},
 	},
 );
+
+export async function ticketBeforeAddress(
+	workspaceId: string,
+): Promise<{ url: string }> {
+	const { tickets } = await apiTrpcClient.cloudWorkspace.tickets.mutate({
+		ids: [workspaceId],
+	});
+	const ticket = tickets.find(({ id }) => id === workspaceId);
+	if (!ticket) throw new Error(`No ticket for cloud workspace ${workspaceId}`);
+	setHostServiceSecret(ticket.url, ticket.token);
+	return { url: ticket.url };
+}

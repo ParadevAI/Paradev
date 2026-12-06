@@ -14,6 +14,7 @@ import {
 } from "renderer/lib/host-service-auth";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { WorkspaceTrpcProvider } from "../WorkspaceTrpcProvider";
 import { WorkspaceHostGate } from "./components/WorkspaceHostGate";
 import { WorkspaceLocalHostPendingState } from "./components/WorkspaceLocalHostPendingState";
@@ -51,8 +52,11 @@ export function WorkspaceProvider({
 	// nor a relay routing key. Recomputing it here is how a cloud workspace
 	// ended up pointed at the relay.
 	const { cache } = useHostWorkspaces();
+	const { targets: sandboxes } = useSandboxAccess();
 	const hostUrl =
 		cache.resolveHostUrl(workspace.hostId) ??
+		sandboxes.find((sandbox) => sandbox.workspaceId === workspace.hostId)
+			?.url ??
 		(workspace.hostId === machineId
 			? localHostUrl
 			: `${relayUrl}/hosts/${buildHostRoutingKey(

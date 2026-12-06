@@ -1094,12 +1094,6 @@ msgstr "{gate} · {statusLabel}"
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
 
-msgid "{held} allowance + {over} overage"
-msgstr "{held} allowance + {over} overage"
-
-msgid "{held} allowance + <0>{over} overage</0>"
-msgstr "{held} allowance + <0>{over} overage</0>"
-
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 
@@ -1529,6 +1523,12 @@ msgstr "{used} used"
 
 msgid "{used} used by you"
 msgstr "{used} used by you"
+
+msgid "{used} used of {held}"
+msgstr "{used} used of {held}"
+
+msgid "{used} used of {held} ({over} overage)"
+msgstr "{used} used of {held} ({over} overage)"
 
 msgid "{user} and {others} joined and left."
 msgstr "{user} and {others} joined and left."
@@ -6463,6 +6463,9 @@ msgstr "Couldn't name \"{name}\" automatically"
 
 msgid "Couldn't open in Chat Interface"
 msgstr "Couldn't open in Chat Interface"
+
+msgid "Couldn't open the file for editing"
+msgstr "Couldn't open the file for editing"
 
 msgid "Couldn't open the screenshot"
 msgstr "Couldn't open the screenshot"
@@ -14136,6 +14139,9 @@ msgstr "of {0}"
 
 msgid "of {held}"
 msgstr "of {held}"
+
+msgid "of {held} <0>({over} overage)</0>"
+msgstr "of {held} <0>({over} overage)</0>"
 
 msgid "of {total}"
 msgstr "of {total}"
