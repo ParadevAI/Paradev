@@ -411,6 +411,8 @@ export async function provisionSandbox(args: {
 	environment: SandboxEnvironment;
 	claim: SandboxClaim;
 	kind?: Parameters<typeof claimTags>[0];
+	/** Resolved by a caller that checked it beside other work. */
+	agentsDrive?: string;
 }): Promise<{
 	providerSandboxId: string;
 	sandboxUrl: string;
@@ -434,7 +436,10 @@ export async function provisionSandbox(args: {
 		tags: claimTags(kind, args.claim.identity),
 	};
 	const mounts = {
-		...agentsMount(await agentToolsDrive(args.claim, args.environment.region)),
+		...agentsMount(
+			args.agentsDrive ??
+				(await agentToolsDrive(args.claim, args.environment.region)),
+		),
 		...(workspaceDrive ? workspaceDriveMount(workspaceDrive) : {}),
 	};
 	const sandbox = await Sentry.startSpan(
