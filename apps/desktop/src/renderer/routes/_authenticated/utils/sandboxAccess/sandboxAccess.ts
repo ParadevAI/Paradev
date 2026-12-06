@@ -14,10 +14,10 @@ export interface SandboxAccess extends SandboxGrant {
 
 export const sandboxAccess = createSandboxAccess<SandboxAccess>(
 	async (workspaceId, wake) => {
-		const granted = await apiTrpcClient.cloudWorkspace.access.mutate({
-			id: workspaceId,
-			wake,
-		});
+		const granted = await apiTrpcClient.cloudWorkspace.access.mutate(
+			{ id: workspaceId, wake },
+			{ context: { skipBatch: wake } },
+		);
 		return {
 			url: granted.url,
 			token: granted.token,
