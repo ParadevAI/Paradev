@@ -1,0 +1,1 @@
+ALTER TABLE "environment_builds" ADD COLUMN "provider_session_ids" text[] DEFAULT '{}' NOT NULL;

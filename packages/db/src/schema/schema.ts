@@ -1068,6 +1068,11 @@ export const environmentBuilds = pgTable(
 		goldenRef: text("golden_ref"),
 		/** Vercel's name for the box that becomes the golden, set before it is created; a restarted build names its last box. */
 		providerSandboxId: text("provider_sandbox_id"),
+		/** Vercel session of each box the build made; the provider serves a deleted box's session only by this id. */
+		providerSessionIds: text("provider_session_ids")
+			.array()
+			.notNull()
+			.default([]),
 		workflowRunId: text("workflow_run_id"),
 		goldenDeletedAt: timestamp("golden_deleted_at", { withTimezone: true }),
 		templateDrive: text("template_drive"),

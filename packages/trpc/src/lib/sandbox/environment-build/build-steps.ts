@@ -47,6 +47,7 @@ import {
 	markBuildFresh,
 	recordBuildCommit,
 	recordBuildSandbox,
+	recordBuildSession,
 	succeedBuild,
 } from "./store";
 
@@ -60,6 +61,28 @@ async function runningBuild(buildId: string) {
 		throw new FatalError(NOT_RUNNING);
 	}
 	return loaded;
+}
+
+/** Logged, never thrown: a lost record must not fail the build. */
+async function recordSession(
+	buildId: string,
+	sessionId: string | null,
+): Promise<void> {
+	if (!sessionId) return;
+	await recordBuildSession(buildId, sessionId).catch((error: unknown) =>
+		console.error(
+			`[environment-build] could not record session ${sessionId} for build ${buildId}`,
+			error,
+		),
+	);
+}
+
+/** A box this build made, whose session is recorded before it goes. */
+function ownBox(buildId: string) {
+	return {
+		madeByCaller: true,
+		beforeDelete: (sessionId: string) => recordBuildSession(buildId, sessionId),
+	};
 }
 
 async function runningBoxName(buildId: string): Promise<string> {
@@ -116,7 +139,7 @@ export async function createBox(
 			environmentId: build.environmentId,
 			buildId: build.id,
 			sessionTimeoutMs: BUILD_LIMIT_MS,
-		}),
+		}).then((sessionId) => recordSession(build.id, sessionId)),
 		BOX_READY_MS,
 		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,
 	);
@@ -145,7 +168,7 @@ export async function createTemplateBox(
 				build.kind === "incremental"
 					? await currentTemplate(environment.id)
 					: null,
-		}),
+		}).then((sessionId) => recordSession(build.id, sessionId)),
 		BOX_READY_MS,
 		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,
 	);
@@ -155,7 +178,7 @@ export async function createTemplateBox(
 /** Deletes the fork of a build that will start again. */
 export async function deleteFork(buildId: string): Promise<void> {
 	"use step";
-	await deleteSandbox(buildBoxName(buildId), { madeByCaller: true });
+	await deleteSandbox(buildBoxName(buildId), ownBox(buildId));
 }
 
 export async function makeFresh(buildId: string): Promise<void> {
@@ -302,7 +325,7 @@ export async function dropTemplate(
 ): Promise<void> {
 	"use step";
 	if ((await loadBuild(buildId))?.build.status === "succeeded") return;
-	await deleteSandbox(templateBoxName(buildId), { madeByCaller: true });
+	await deleteSandbox(templateBoxName(buildId), ownBox(buildId));
 	if (!(await waitForDriveDetached(templateDrive))) {
 		console.error(
 			`[environment-build] ${buildId}: ${templateDrive} is still attached; the cleanup job deletes it`,
@@ -324,6 +347,6 @@ export async function failBuildAndCleanUp(
 	await failBuild(buildId, reason);
 	const loaded = await loadBuild(buildId);
 	if (loaded?.build.status === "succeeded") return;
-	await deleteSandbox(buildBoxName(buildId), { madeByCaller: true });
-	await deleteSandbox(freshBuildBoxName(buildId), { madeByCaller: true });
+	await deleteSandbox(buildBoxName(buildId), ownBox(buildId));
+	await deleteSandbox(freshBuildBoxName(buildId), ownBox(buildId));
 }

@@ -5,7 +5,7 @@ import {
 	environments,
 	type SelectEnvironmentBuild,
 } from "@superset/db/schema";
-import { and, desc, eq, isNotNull, isNull, ne, or } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
 type EnvironmentRow = typeof environments.$inferSelect;
 type Transaction = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
@@ -119,6 +119,23 @@ export async function recordBuildSandbox(
 		.update(environmentBuilds)
 		.set({ providerSandboxId })
 		.where(eq(environmentBuilds.id, buildId));
+}
+
+export async function recordBuildSession(
+	buildId: string,
+	sessionId: string,
+): Promise<void> {
+	await db
+		.update(environmentBuilds)
+		.set({
+			providerSessionIds: sql`array_append(${environmentBuilds.providerSessionIds}, ${sessionId})`,
+		})
+		.where(
+			and(
+				eq(environmentBuilds.id, buildId),
+				sql`not (${sessionId} = any(${environmentBuilds.providerSessionIds}))`,
+			),
+		);
 }
 
 export async function recordBuildWorkflowRun(
