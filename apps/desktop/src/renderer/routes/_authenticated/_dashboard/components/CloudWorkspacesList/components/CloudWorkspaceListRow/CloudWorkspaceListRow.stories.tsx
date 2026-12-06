@@ -5,8 +5,11 @@ import { CloudWorkspaceListRow } from "./CloudWorkspaceListRow";
 const meta = {
 	component: CloudWorkspaceListRow,
 	decorators: [
-		(Story) => (
-			<div className="w-[880px] bg-background p-6">
+		(Story, { parameters }) => (
+			<div
+				className="bg-background p-6"
+				style={{ width: parameters.frameWidth ?? 880 }}
+			>
 				<table className="w-full">
 					<tbody>
 						<Story />
@@ -158,6 +161,28 @@ export const LongName: Story = {
 		await expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
 		const chip = canvas.getByRole("button", { name: /superset/ });
 		await expect(chip.scrollWidth).toBe(chip.clientWidth);
+	},
+};
+
+export const NarrowWithLongRepo: Story = {
+	parameters: { frameWidth: 360 },
+	args: {
+		item: {
+			...meta.args.item,
+			repos: ["superset-sh/cloud-workspace-sandbox-golden-images"],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const cell = canvasElement.querySelector("td");
+		const chip = within(canvasElement).getByRole("button", {
+			name: /cloud-workspace-sandbox/,
+		});
+		const group = chip.parentElement;
+		await expect(cell).not.toBeNull();
+		await expect(group).not.toBeNull();
+		await expect(group?.getBoundingClientRect().right).toBeLessThanOrEqual(
+			cell?.getBoundingClientRect().right ?? 0,
+		);
 	},
 };
 
