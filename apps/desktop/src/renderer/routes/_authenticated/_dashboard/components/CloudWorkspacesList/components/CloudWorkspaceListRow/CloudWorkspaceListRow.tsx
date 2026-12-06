@@ -90,7 +90,14 @@ export function CloudWorkspaceListRow({
 					>
 						{workspace.name}
 					</button>
-					<span className="flex max-w-full shrink-0 items-center gap-2 overflow-hidden">
+					<span
+						className={cn(
+							"flex shrink-0 items-center gap-2 overflow-hidden",
+							showCreator
+								? "max-w-[calc(100%-6.75rem)]"
+								: "max-w-[calc(100%-4.5rem)]",
+						)}
+					>
 						<CloudWorkspaceReposBadge repos={repos} onOpenRepo={onOpenRepo} />
 						<CloudWorkspacePullRequestsBadge
 							pullRequests={pullRequests}

@@ -164,26 +164,46 @@ export const LongName: Story = {
 	},
 };
 
+const MIN_NAME_WIDTH = 64;
+
+const narrowPlay: Story["play"] = async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	const cell = canvasElement.querySelector("td");
+	const name = canvas.getByRole("button", { name: "Cloud presence" });
+	const chip = canvas.getByRole("button", { name: /cloud-workspace-sandbox/ });
+	const group = chip.parentElement;
+	await expect(cell).not.toBeNull();
+	await expect(group).not.toBeNull();
+	await expect(name.getBoundingClientRect().width).toBeGreaterThanOrEqual(
+		MIN_NAME_WIDTH,
+	);
+	await expect(group?.getBoundingClientRect().right).toBeLessThanOrEqual(
+		cell?.getBoundingClientRect().right ?? 0,
+	);
+};
+
 export const NarrowWithLongRepo: Story = {
-	parameters: { frameWidth: 360 },
+	parameters: { frameWidth: 420 },
 	args: {
 		item: {
 			...meta.args.item,
 			repos: ["superset-sh/cloud-workspace-sandbox-golden-images"],
 		},
 	},
-	play: async ({ canvasElement }) => {
-		const cell = canvasElement.querySelector("td");
-		const chip = within(canvasElement).getByRole("button", {
-			name: /cloud-workspace-sandbox/,
-		});
-		const group = chip.parentElement;
-		await expect(cell).not.toBeNull();
-		await expect(group).not.toBeNull();
-		await expect(group?.getBoundingClientRect().right).toBeLessThanOrEqual(
-			cell?.getBoundingClientRect().right ?? 0,
-		);
+	play: narrowPlay,
+};
+
+export const NarrowWithLongRepoAndNoCreator: Story = {
+	parameters: { frameWidth: 420 },
+	args: {
+		showCreator: true,
+		item: {
+			...meta.args.item,
+			workspace: { ...meta.args.item.workspace, createdBy: null },
+			repos: ["superset-sh/cloud-workspace-sandbox-golden-images"],
+		},
 	},
+	play: narrowPlay,
 };
 
 export const Unread: Story = {
