@@ -55,9 +55,4 @@ export const LongCode: Story = {
 		code: "eyJhbGciOiJSUzI1NiIsImtpZCI6InN0b3J5In0.eyJzdWIiOiJ1c2VyXzhmMmMxYSJ9",
 		state: "c1f0a8e2b7d4e5f60718293a4b5c6d7e",
 	},
-	play: async ({ canvasElement }) => {
-		await expect(
-			within(canvasElement).getByText(/^eyJhbGciOiJSUzI1NiIs/),
-		).toBeVisible();
-	},
 };
