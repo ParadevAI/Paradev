@@ -834,9 +834,6 @@ msgstr "{archivableCount, plural, one {归档#个云工作区} other {归档#个
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {落后main #个提交，需要变基} other {落后main #个提交，需要变基}}"
 
-msgid "{boughtLeft} left"
-msgstr "剩余 {boughtLeft}"
-
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition}/{totalBranches}"
 
@@ -4058,6 +4055,9 @@ msgstr "按钮、切换控件和键盘提示"
 msgid "Buy"
 msgstr "购买"
 
+msgid "Buy credits"
+msgstr "购买额度"
+
 msgid "Buy for {total}"
 msgstr "以 {total} 购买"
 
@@ -7063,6 +7063,9 @@ msgstr "创建者：{0}"
 
 msgid "Credentials stay on the server"
 msgstr "凭据保留在服务器上"
+
+msgid "Credit balance"
+msgstr "额度余额"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "位于packages/ui之外的跨功能组件——新建组件之前先来这里看看"
@@ -14308,10 +14311,6 @@ msgstr "共{total}项F3和F4关卡"
 msgid "of all tokens"
 msgstr "占全部token"
 
-msgid "Off"
-msgstr "关闭"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "关闭"
 
@@ -23812,11 +23811,11 @@ msgstr "当频道通知你时"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "触发器触发时，你选的 Mac 会打开一个新工作区，智能体开始执行你的提示词。由事件触发的运行会带上该事件，所以智能体知道要看什么。在运行中回复即可继续。"
 
-msgid "When bought GB-hours fall below"
-msgstr "当购买的 GB 小时低于"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "关闭后，其他设备无法访问本设备上的文件和工具。你仍可以从这里连接到远程沙箱。<0>了解更多<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "当总余额（套餐额度和已购额度）低于"
 
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "当总余额（套餐额度和已购额度）低于 {threshold} 时，充值 {amount}。"
@@ -23868,12 +23867,6 @@ msgstr "此环境中云端智能体可使用哪些插件的MCP服务器。"
 
 msgid "Who can open it"
 msgstr "谁可以打开"
-
-msgid "Whole balance now: {whole}"
-msgstr "当前总余额：{whole}"
-
-msgid "Whole balance now: <0>{whole}</0> (in overage)"
-msgstr "当前总余额：<0>{whole}</0>（超额中）"
 
 msgid "Whole Task"
 msgstr "完整任务"

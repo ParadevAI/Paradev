@@ -7,29 +7,31 @@ import { Alert, AlertDescription, AlertTitle } from "../../../ui/alert";
 interface LimitReachedBannerProps {
 	/** `resetsAt` from `billing.cloudUsage`. */
 	resetsAt: string | null;
-	/** Who can buy credits to start workspaces again; null when the plan sells none. */
-	buyer: "viewer" | "owner" | null;
+	/** Whether the viewer can buy credits; null when the plan sells none. */
+	canBuy: boolean | null;
 }
 
 export function LimitReachedBanner({
 	resetsAt,
-	buyer,
+	canBuy,
 }: LimitReachedBannerProps) {
 	const { t } = useLingui();
 	const { formatDate } = useFormat();
 	const date = resetsAt && formatDate(new Date(resetsAt));
-	const message =
-		buyer === "viewer"
-			? date
-				? t`Cloud workspaces can't start until the allowance resets on ${date}, or until you buy credits.`
-				: t`Cloud workspaces can't start until you buy credits.`
-			: buyer === "owner"
-				? date
-					? t`Cloud workspaces can't start until the allowance resets on ${date}. Ask an owner to buy credits.`
-					: t`Cloud workspaces can't start. Ask an owner to buy credits.`
-				: date
-					? t`Cloud workspaces can't start until the allowance resets on ${date}.`
-					: t`Cloud workspaces can't start.`;
+	let message: string;
+	if (canBuy === true && date) {
+		message = t`Cloud workspaces can't start until the allowance resets on ${date}, or until you buy credits.`;
+	} else if (canBuy === true) {
+		message = t`Cloud workspaces can't start until you buy credits.`;
+	} else if (canBuy === false && date) {
+		message = t`Cloud workspaces can't start until the allowance resets on ${date}. Ask an owner to buy credits.`;
+	} else if (canBuy === false) {
+		message = t`Cloud workspaces can't start. Ask an owner to buy credits.`;
+	} else if (date) {
+		message = t`Cloud workspaces can't start until the allowance resets on ${date}.`;
+	} else {
+		message = t`Cloud workspaces can't start.`;
+	}
 	return (
 		<Alert variant="destructive">
 			<AlertTitle>

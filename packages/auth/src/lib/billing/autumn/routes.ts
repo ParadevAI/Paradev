@@ -30,6 +30,7 @@ import {
 	isProFamilyPlan,
 	LEGACY_CLIENT_PLAN_IDS,
 } from "../legacy/plan-ids";
+import { autoTopupOff } from "./auto-topup-off";
 import {
 	catalogAutumnPlans,
 	isSelfServePlan,
@@ -49,7 +50,6 @@ import {
 	checkoutSessionParams,
 	OWNER_EXPAND,
 	ROUTE_ROLES,
-	SET_AUTO_TOPUP_FIELDS,
 	STRIPE_BILLED_ROUTES,
 } from "./routes-policy";
 import {
@@ -378,6 +378,15 @@ export const autumnBillingRoutes = {
 				const caller = await billingCaller(ctx, "buyGbHours");
 				const { planId, pack } = await currentPack(caller.organizationId);
 				const amount = oneOf("usd", "gbHours", ctx.body.usd, ctx.body.gbHours);
+				if (
+					amount.units !== undefined &&
+					(amount.units < GB_HOUR_PURCHASE.min ||
+						amount.units > GB_HOUR_PURCHASE.max)
+				) {
+					throw new APIError("BAD_REQUEST", {
+						message: "Choose an amount within the purchase range.",
+					});
+				}
 				const purchase = requirePurchase(
 					amount.usd !== undefined
 						? gbHourPurchaseForUsd(pack, amount.usd)
@@ -403,7 +412,27 @@ export const autumnBillingRoutes = {
 				method: "POST",
 				body: z.object({
 					...organizationBody,
-					...SET_AUTO_TOPUP_FIELDS,
+					enabled: z
+						.boolean()
+						.describe(
+							"False turns auto top-up off and keeps the stored threshold and amount; the other fields are then ignored.",
+						),
+					thresholdGbHours: z.number().int().min(0).optional(),
+					gbHours: z.number().int().positive().optional(),
+					thresholdUsd: z
+						.number()
+						.positive()
+						.optional()
+						.describe(
+							"The threshold in dollars at the pack price, set as whole GB-minutes; instead of `thresholdGbHours`.",
+						),
+					amountUsd: z
+						.number()
+						.positive()
+						.optional()
+						.describe(
+							"Dollars each top-up spends instead of `gbHours`: whole pack units, never more than this.",
+						),
 				}),
 				use: [sessionMiddleware],
 			},
@@ -412,26 +441,12 @@ export const autumnBillingRoutes = {
 				const { body } = ctx;
 				if (!body.enabled) {
 					const customer = await getAutumnCustomer(caller.organizationId);
-					const stored = customer.billingControls?.autoTopups?.find(
-						(item) => item.featureId === BOX_GB_MINUTES_FEATURE_ID,
-					);
-					if (!stored?.enabled) {
-						return ctx.json({
-							autoTopups: customer.billingControls?.autoTopups ?? [],
-						});
-					}
+					const autoTopups = customer.billingControls?.autoTopups;
+					const off = autoTopupOff(autoTopups);
+					if (!off) return ctx.json({ autoTopups: autoTopups ?? [] });
 					const result = await autumnClient.customers.update({
 						customerId: caller.organizationId,
-						billingControls: {
-							autoTopups: [
-								{
-									featureId: BOX_GB_MINUTES_FEATURE_ID,
-									enabled: false,
-									threshold: stored.threshold,
-									quantity: stored.quantity,
-								},
-							],
-						},
+						billingControls: { autoTopups: [off] },
 					});
 					await invalidateOrganizationBilling(caller.organizationId);
 					return ctx.json({ autoTopups: result.billingControls.autoTopups });
@@ -455,9 +470,21 @@ export const autumnBillingRoutes = {
 								(threshold.usd * pack.gbMinutes) / pack.price + WHOLE_EPSILON,
 							)
 						: threshold.units * 60;
-				if (thresholdGbMinutes > 100_000 * 60) {
+				if (
+					thresholdGbMinutes > 100_000 * 60 ||
+					(threshold.usd !== undefined && thresholdGbMinutes < 1)
+				) {
 					throw new APIError("BAD_REQUEST", {
 						message: "Set a top-up threshold within the allowed range.",
+					});
+				}
+				if (
+					amount.units !== undefined &&
+					(amount.units < GB_HOUR_PURCHASE.min ||
+						amount.units > GB_HOUR_PURCHASE.max)
+				) {
+					throw new APIError("BAD_REQUEST", {
+						message: "Choose an amount within the purchase range.",
 					});
 				}
 				const purchase = requirePurchase(

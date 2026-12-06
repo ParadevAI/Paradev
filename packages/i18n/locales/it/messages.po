@@ -834,9 +834,6 @@ msgstr "{archivableCount, plural, one {Archivia # workspace cloud} other {Archiv
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Indietro di # commit rispetto a main, serve un rebase} other {Indietro di # commit rispetto a main, serve un rebase}}"
 
-msgid "{boughtLeft} left"
-msgstr "{boughtLeft} rimanenti"
-
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} di {totalBranches}"
 
@@ -4058,6 +4055,9 @@ msgstr "Pulsanti, interruttori e affordance da tastiera"
 msgid "Buy"
 msgstr "Acquista"
 
+msgid "Buy credits"
+msgstr "Acquista crediti"
+
 msgid "Buy for {total}"
 msgstr "Acquista per {total}"
 
@@ -7063,6 +7063,9 @@ msgstr "Creatore: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Le credenziali restano sul server"
+
+msgid "Credit balance"
+msgstr "Saldo crediti"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Componenti trasversali che vivono fuori da packages/ui — controlla qui prima di crearne uno nuovo"
@@ -14310,10 +14313,6 @@ msgstr "di tutti i token"
 
 msgid "Off"
 msgstr "Off"
-
-msgctxt "auto top-up"
-msgid "Off"
-msgstr "Disattivato"
 
 msgid "Off because DO_NOT_TRACK is set in your environment."
 msgstr "Disattivato perché DO_NOT_TRACK è impostato nel tuo ambiente."
@@ -23812,11 +23811,11 @@ msgstr "Quando un canale ti invia una notifica"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Quando scatta un trigger, il Mac scelto apre un nuovo workspace e l'agente parte dal tuo prompt. Le esecuzioni da evento includono l'evento, così l'agente sa cosa guardare. Rispondi nell'esecuzione per continuare."
 
-msgid "When bought GB-hours fall below"
-msgstr "Quando le GB-ore acquistate scendono sotto"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Se disattivato, nient'altro può accedere ai file e agli strumenti di questo dispositivo. Puoi comunque connetterti a sandbox remote da qui. <0>Scopri di più<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "Quando il saldo totale (quota e crediti) scende sotto"
 
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Quando il saldo totale (quota e crediti) scende sotto {threshold}, vengono aggiunti {amount}."
@@ -23868,12 +23867,6 @@ msgstr "Quali plugin possono fornire server MCP agli agenti cloud in questo ambi
 
 msgid "Who can open it"
 msgstr "Chi può aprire"
-
-msgid "Whole balance now: {whole}"
-msgstr "Saldo totale ora: {whole}"
-
-msgid "Whole balance now: <0>{whole}</0> (in overage)"
-msgstr "Saldo totale ora: <0>{whole}</0> (in eccedenza)"
 
 msgid "Whole Task"
 msgstr "Task intero"

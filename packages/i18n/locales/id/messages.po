@@ -834,9 +834,6 @@ msgstr "{archivableCount, plural, one {Arsipkan # Workspace Cloud} other {Arsipk
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Tertinggal # commit dari main, perlu rebase} other {Tertinggal # commit dari main, perlu rebase}}"
 
-msgid "{boughtLeft} left"
-msgstr "Sisa {boughtLeft}"
-
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} dari {totalBranches}"
 
@@ -4058,6 +4055,9 @@ msgstr "Tombol, toggle, dan afordansi keyboard"
 msgid "Buy"
 msgstr "Beli"
 
+msgid "Buy credits"
+msgstr "Beli kredit"
+
 msgid "Buy for {total}"
 msgstr "Beli seharga {total}"
 
@@ -7063,6 +7063,9 @@ msgstr "Pembuat: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Kredensial tetap di server"
+
+msgid "Credit balance"
+msgstr "Saldo kredit"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Komponen lintas fitur yang berada di luar packages/ui — cek di sini sebelum membuat yang baru"
@@ -14308,10 +14311,6 @@ msgstr "dari {total} gerbang F3 dan F4"
 msgid "of all tokens"
 msgstr "dari semua token"
 
-msgid "Off"
-msgstr "Mati"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "Mati"
 
@@ -23812,11 +23811,11 @@ msgstr "Saat kanal memberi Anda notifikasi"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Saat pemicu aktif, Mac yang Anda pilih membuka workspace baru dan agen mulai mengerjakan prompt Anda. Run dari peristiwa menyertakan peristiwanya, jadi agen tahu apa yang perlu dilihat. Balas di run untuk melanjutkan."
 
-msgid "When bought GB-hours fall below"
-msgstr "Saat GB-jam yang dibeli turun di bawah"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Saat nonaktif, tidak ada yang bisa mengakses file dan alat di perangkat ini. Anda tetap bisa terhubung ke sandbox jarak jauh dari sini. <0>Pelajari lebih lanjut<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "Saat saldo keseluruhan (jatah dan kredit) turun di bawah"
 
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Saat saldo keseluruhan (jatah dan kredit) turun di bawah {threshold}, tambahkan {amount}."
@@ -23868,12 +23867,6 @@ msgstr "Plugin yang server MCP-nya bisa dipakai agen cloud di environment ini."
 
 msgid "Who can open it"
 msgstr "Siapa yang bisa membuka"
-
-msgid "Whole balance now: {whole}"
-msgstr "Saldo keseluruhan saat ini: {whole}"
-
-msgid "Whole balance now: <0>{whole}</0> (in overage)"
-msgstr "Saldo keseluruhan saat ini: <0>{whole}</0> (dalam kelebihan)"
 
 msgid "Whole Task"
 msgstr "Tugas utuh"

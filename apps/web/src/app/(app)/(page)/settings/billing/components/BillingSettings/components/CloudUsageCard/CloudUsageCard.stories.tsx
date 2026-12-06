@@ -39,10 +39,10 @@ export const Owner: Story = {
 			await canvas.findByRole("link", { name: "Cloud usage" }),
 		).toBeVisible();
 		await expect(
-			canvas.getByRole("button", { name: "Buy GB-hours" }),
+			canvas.getByRole("button", { name: "Buy credits" }),
 		).toBeVisible();
 		await expect(
-			canvas.getByRole("switch", { name: "Auto top-up" }),
+			canvas.getByRole("button", { name: "Auto top-up" }),
 		).toBeVisible();
 	},
 };
@@ -54,7 +54,7 @@ export const AdminWithoutUsagePage: Story = {
 		await expect(await canvas.findByText(/used/)).toBeVisible();
 		await expect(canvas.queryByRole("link")).not.toBeInTheDocument();
 		await expect(
-			canvas.queryByRole("button", { name: "Buy GB-hours" }),
+			canvas.queryByRole("button", { name: "Buy credits" }),
 		).not.toBeInTheDocument();
 	},
 };

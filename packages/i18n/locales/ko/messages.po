@@ -834,9 +834,6 @@ msgstr "{archivableCount, plural, one {클라우드 워크스페이스 #개 보�
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {main보다 커밋 #개 뒤처짐, 리베이스 필요} other {main보다 커밋 #개 뒤처짐, 리베이스 필요}}"
 
-msgid "{boughtLeft} left"
-msgstr "{boughtLeft} 남음"
-
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{totalBranches}개 중 {branchPosition}번째"
 
@@ -4058,6 +4055,9 @@ msgstr "버튼, 토글, 키보드 어포던스"
 msgid "Buy"
 msgstr "구매"
 
+msgid "Buy credits"
+msgstr "크레딧 구매"
+
 msgid "Buy for {total}"
 msgstr "{total}에 구매"
 
@@ -7063,6 +7063,9 @@ msgstr "작성자: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "자격 증명은 서버에 보관됩니다"
+
+msgid "Credit balance"
+msgstr "크레딧 잔액"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "packages/ui 밖에 있는 기능 공통 컴포넌트 — 새로 만들기 전에 여기를 확인하세요"
@@ -14308,10 +14311,6 @@ msgstr "총 {total}개 F3·F4 관문 중"
 msgid "of all tokens"
 msgstr "전체 토큰 대비"
 
-msgid "Off"
-msgstr "끔"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "끔"
 
@@ -23812,11 +23811,11 @@ msgstr "채널에서 알림을 보낼 때"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "트리거가 실행되면 선택한 Mac이 새 워크스페이스를 열고 에이전트가 프롬프트를 시작합니다. 이벤트로 시작된 실행에는 이벤트가 포함되어 에이전트가 무엇을 봐야 할지 압니다. 계속하려면 실행에 답장하세요."
 
-msgid "When bought GB-hours fall below"
-msgstr "구매한 GB 시간이 다음보다 적어지면"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "끄면 이 기기의 파일과 도구에 아무것도 접근할 수 없습니다. 여기에서 원격 샌드박스로 나가는 연결은 계속 사용할 수 있습니다. <0>자세히 알아보기<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "전체 잔액(제공량 및 크레딧)이 다음 아래로 떨어질 때"
 
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "전체 잔액(제공량 및 크레딧)이 {threshold} 아래로 떨어지면 {amount}을(를) 추가합니다."
@@ -23868,12 +23867,6 @@ msgstr "이 환경에서 클라우드 에이전트가 MCP 서버를 사용할 �
 
 msgid "Who can open it"
 msgstr "열 수 있는 사람"
-
-msgid "Whole balance now: {whole}"
-msgstr "현재 전체 잔액: {whole}"
-
-msgid "Whole balance now: <0>{whole}</0> (in overage)"
-msgstr "현재 전체 잔액: <0>{whole}</0> (초과 중)"
 
 msgid "Whole Task"
 msgstr "작업 완수"

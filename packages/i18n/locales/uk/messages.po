@@ -828,9 +828,6 @@ msgstr "{archivableCount, plural, one {Архівувати # хмарний р�
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Відстає від main на # коміт, потрібен ребейз} few {Відстає від main на # коміти, потрібен ребейз} many {Відстає від main на # комітів, потрібен ребейз} other {Відстає від main на # коміту, потрібен ребейз}}"
 
-msgid "{boughtLeft} left"
-msgstr "Залишилося {boughtLeft}"
-
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} з {totalBranches}"
 
@@ -4052,6 +4049,9 @@ msgstr "Кнопки, перемикачі та клавіатурні підк�
 msgid "Buy"
 msgstr "Купити"
 
+msgid "Buy credits"
+msgstr "Купити кредити"
+
 msgid "Buy for {total}"
 msgstr "Купити за {total}"
 
@@ -7057,6 +7057,9 @@ msgstr "Автор: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Облікові дані залишаються на сервері"
+
+msgid "Credit balance"
+msgstr "Баланс кредитів"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Спільні для різних функцій компоненти поза packages/ui — перевірте тут, перш ніж створювати новий"
@@ -14302,10 +14305,6 @@ msgstr "з {total} порогів F3 і F4"
 msgid "of all tokens"
 msgstr "від усіх токенів"
 
-msgid "Off"
-msgstr "Вимкнено"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "Вимкнено"
 
@@ -23806,11 +23805,11 @@ msgstr "Коли канал надсилає вам сповіщення"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Коли спрацьовує тригер, вибраний вами Mac відкриває новий робочий простір, і агент починає працювати за вашим промптом. Запуски від подій містять саму подію, тож агент знає, на що дивитися. Відповідайте на запуск, щоб продовжити."
 
-msgid "When bought GB-hours fall below"
-msgstr "Коли куплених ГБ-годин залишається менше ніж"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Якщо вимкнено, ніщо інше не матиме доступу до файлів та інструментів на цьому пристрої. Звідси ви все одно можете під'єднуватися до віддалених пісочниць. <0>Докладніше<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "Коли загальний баланс (включений обсяг і кредити) опуститься нижче"
 
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Коли загальний баланс (включений обсяг і кредити) опуститься нижче {threshold}, буде додано {amount}."
@@ -23862,12 +23861,6 @@ msgstr "Плагіни, MCP-сервери яких хмарні агенти м
 
 msgid "Who can open it"
 msgstr "Хто може відкрити"
-
-msgid "Whole balance now: {whole}"
-msgstr "Загальний баланс зараз: {whole}"
-
-msgid "Whole balance now: <0>{whole}</0> (in overage)"
-msgstr "Загальний баланс зараз: <0>{whole}</0> (перевитрата)"
 
 msgid "Whole Task"
 msgstr "Завдання повністю"

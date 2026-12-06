@@ -834,9 +834,6 @@ msgstr "{archivableCount, plural, one {# bulut çalışma alanını arşivle} ot
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {main dalının # commit gerisinde, rebase gerekiyor} other {main dalının # commit gerisinde, rebase gerekiyor}}"
 
-msgid "{boughtLeft} left"
-msgstr "{boughtLeft} kaldı"
-
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{totalBranches} içinden {branchPosition}"
 
@@ -4058,6 +4055,9 @@ msgstr "Düğmeler, anahtarlar ve klavye ipuçları"
 msgid "Buy"
 msgstr "Satın al"
 
+msgid "Buy credits"
+msgstr "Kredi satın al"
+
 msgid "Buy for {total}"
 msgstr "{total} karşılığında satın al"
 
@@ -7063,6 +7063,9 @@ msgstr "Oluşturan: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Kimlik bilgileri sunucuda kalır"
+
+msgid "Credit balance"
+msgstr "Kredi bakiyesi"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "packages/ui dışında yaşayan, özellikler arası bileşenler — yenisini geliştirmeden önce buraya bakın"
@@ -14308,10 +14311,6 @@ msgstr "toplam {total} F3 ve F4 eşiğinden"
 msgid "of all tokens"
 msgstr "tüm token'ların"
 
-msgid "Off"
-msgstr "Kapalı"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "Kapalı"
 
@@ -23812,11 +23811,11 @@ msgstr "Bir kanal seni bilgilendirdiğinde"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Bir tetikleyici çalıştığında seçtiğiniz Mac yeni bir çalışma alanı açar ve ajan isteminize başlar. Olaylardan gelen çalıştırmalar olayı içerir, böylece ajan neye bakacağını bilir. Devam etmek için çalıştırmaya yanıt verin."
 
-msgid "When bought GB-hours fall below"
-msgstr "Satın alınan GB-saat şunun altına düştüğünde"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Kapalıyken başka hiçbir şey bu cihazdaki dosya ve araçlara erişemez. Buradan uzak sandbox'lara yine de bağlanabilirsiniz. <0>Daha fazla bilgi<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "Toplam bakiye (kota ve krediler) şunun altına düştüğünde"
 
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Toplam bakiye (kota ve krediler) {threshold} altına düştüğünde {amount} eklenir."
@@ -23868,12 +23867,6 @@ msgstr "Bulut ajanlarının bu ortamda hangi eklentilerin MCP sunucularını kul
 
 msgid "Who can open it"
 msgstr "Kimler açabilir"
-
-msgid "Whole balance now: {whole}"
-msgstr "Şu anki toplam bakiye: {whole}"
-
-msgid "Whole balance now: <0>{whole}</0> (in overage)"
-msgstr "Şu anki toplam bakiye: <0>{whole}</0> (aşımda)"
 
 msgid "Whole Task"
 msgstr "Tüm görev"

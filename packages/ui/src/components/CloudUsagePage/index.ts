@@ -2,7 +2,7 @@ export { CloudUsagePage } from "./CloudUsagePage";
 export { BillingUsageCard } from "./components/BillingUsageCard";
 export { CloudWorkspacePage } from "./components/CloudWorkspacePage";
 export { CloudWorkspacesPage } from "./components/CloudWorkspacesPage";
-export { GbHourPurchase } from "./components/GbHourPurchase";
+export { CreditBalance } from "./components/CreditBalance";
 export { LimitReachedBanner } from "./components/LimitReachedBanner";
 export { QueryStatus } from "./components/QueryStatus";
 export type {

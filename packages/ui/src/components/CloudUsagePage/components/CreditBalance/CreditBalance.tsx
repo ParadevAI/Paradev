@@ -4,23 +4,15 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { useFormat } from "@superset/i18n/react";
 import { type GbHourPack, PLAN_PRICE_CURRENCY } from "@superset/shared/billing";
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../../ui/button";
-import {
-	Item,
-	ItemActions,
-	ItemContent,
-	ItemDescription,
-	ItemGroup,
-	ItemTitle,
-} from "../../../ui/item";
 import { toast } from "../../../ui/sonner";
-import { Switch } from "../../../ui/switch";
 import { AutoTopupDialog } from "./components/AutoTopupDialog";
 import { BuyGbHoursDialog } from "./components/BuyGbHoursDialog";
 import { DEFAULT_TOPUP, PRICE_FORMAT } from "./constants";
 
-interface GbHourPurchaseProps {
+interface CreditBalanceProps {
 	organizationId: string;
 	pack: GbHourPack;
 	autoTopup: {
@@ -28,8 +20,6 @@ interface GbHourPurchaseProps {
 		thresholdGbMinutes: number;
 		quantityGbMinutes: number;
 	} | null;
-	/** `billing.cloudUsage`'s `bought.remainingUsd`. */
-	boughtRemainingUsd: number | null;
 	/** `billing.cloudUsage`'s `creditsUsd`, priced on the server. */
 	creditsUsd: {
 		allowanceAndCreditsRemainingUsd: number | null;
@@ -47,15 +37,14 @@ interface TopupSettings {
 	gbHours: number;
 }
 
-export function GbHourPurchase({
+export function CreditBalance({
 	organizationId,
 	pack,
 	autoTopup,
-	boughtRemainingUsd,
 	creditsUsd,
 	post,
 	refresh,
-}: GbHourPurchaseProps) {
+}: CreditBalanceProps) {
 	const { t } = useLingui();
 	const { formatNumber, formatCurrency } = useFormat();
 	const [isBuyOpen, setIsBuyOpen] = useState(false);
@@ -72,13 +61,11 @@ export function GbHourPurchase({
 
 	const price = (value: number) =>
 		formatCurrency(value, PLAN_PRICE_CURRENCY, PRICE_FORMAT);
-	const boughtLeft =
-		boughtRemainingUsd === null ? null : price(boughtRemainingUsd);
+	const balanceUsd = creditsUsd?.allowanceAndCreditsRemainingUsd ?? null;
+	const balance = balanceUsd === null ? null : price(balanceUsd);
 	const savedTopup = creditsUsd?.autoTopup;
 	const threshold = savedTopup && price(savedTopup.thresholdUsd);
 	const amount = savedTopup && price(savedTopup.amountUsd);
-	const wholeUsd = creditsUsd?.allowanceAndCreditsRemainingUsd ?? null;
-	const whole = wholeUsd === null ? null : price(wholeUsd);
 
 	const buy = async (gbHours: number) => {
 		const bought = formatNumber(gbHours);
@@ -111,73 +98,38 @@ export function GbHourPurchase({
 	};
 
 	return (
-		<ItemGroup className="border-t pt-2">
-			<Item size="sm" className="px-0">
-				<ItemContent>
-					<ItemTitle className="font-normal">
-						<Trans>Bought credits</Trans>
-					</ItemTitle>
-					{boughtLeft && (
-						<ItemDescription className="tabular-nums">
-							<Trans>{boughtLeft} left</Trans>
-						</ItemDescription>
+		<section className="space-y-2 border-t pt-4">
+			<h3 className="text-sm font-medium">
+				<Trans>Credit balance</Trans>
+			</h3>
+			<div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+				<div className="min-w-0 space-y-1">
+					{balance && (
+						<div className="text-2xl font-semibold tabular-nums">{balance}</div>
 					)}
-				</ItemContent>
-				<ItemActions>
-					<Button size="sm" onClick={() => setIsBuyOpen(true)}>
-						<Trans>Buy GB-hours</Trans>
-					</Button>
-				</ItemActions>
-			</Item>
-			<Item size="sm" className="px-0">
-				<ItemContent>
-					<ItemTitle className="font-normal">
-						<Trans>Auto top-up</Trans>
-					</ItemTitle>
-					<ItemDescription className="line-clamp-none">
-						{topup.enabled && threshold ? (
+					{topup.enabled && threshold && (
+						<p className="flex items-start gap-1.5 text-sm text-muted-foreground">
+							<Check className="mt-0.5 size-4 shrink-0" aria-hidden />
 							<Trans>
 								When the whole balance (allowance and credits) falls below{" "}
 								{threshold}, add {amount}.
 							</Trans>
-						) : (
-							<Trans context="auto top-up">Off</Trans>
-						)}
-					</ItemDescription>
-					{whole && (
-						<ItemDescription className="tabular-nums">
-							{wholeUsd !== null && wholeUsd < 0 ? (
-								<Trans>
-									Whole balance now:{" "}
-									<span className="text-warning">{whole}</span> (in overage)
-								</Trans>
-							) : (
-								<Trans>Whole balance now: {whole}</Trans>
-							)}
-						</ItemDescription>
+						</p>
 					)}
-				</ItemContent>
-				<ItemActions>
-					{topup.enabled && (
-						<Button
-							size="sm"
-							variant="ghost"
-							onClick={() => setIsTopupOpen(true)}
-						>
-							<Trans>Edit</Trans>
-						</Button>
-					)}
-					<Switch
-						checked={topup.enabled}
-						onCheckedChange={(enabled) =>
-							enabled
-								? setIsTopupOpen(true)
-								: void saveTopup({ ...topup, enabled: false }).catch(() => {})
-						}
-						aria-label={t`Auto top-up`}
-					/>
-				</ItemActions>
-			</Item>
+				</div>
+				<div className="flex shrink-0 items-center gap-2">
+					<Button
+						size="sm"
+						variant="secondary"
+						onClick={() => setIsTopupOpen(true)}
+					>
+						<Trans>Auto top-up</Trans>
+					</Button>
+					<Button size="sm" onClick={() => setIsBuyOpen(true)}>
+						<Trans>Buy credits</Trans>
+					</Button>
+				</div>
+			</div>
 			<BuyGbHoursDialog
 				open={isBuyOpen}
 				onOpenChange={setIsBuyOpen}
@@ -189,8 +141,10 @@ export function GbHourPurchase({
 				onOpenChange={setIsTopupOpen}
 				pack={pack}
 				initial={topup}
+				isEnabled={topup.enabled}
 				onSave={(settings) => saveTopup({ ...settings, enabled: true })}
+				onTurnOff={() => saveTopup({ ...topup, enabled: false })}
 			/>
-		</ItemGroup>
+		</section>
 	);
 }

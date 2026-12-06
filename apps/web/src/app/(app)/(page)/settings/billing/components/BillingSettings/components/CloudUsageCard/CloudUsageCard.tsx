@@ -4,7 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { authClient } from "@superset/auth/client";
 import {
 	BillingUsageCard,
-	GbHourPurchase,
+	CreditBalance,
 	LimitReachedBanner,
 } from "@superset/ui/cloud-usage-page";
 import { PageLink } from "@superset/ui/page-link";
@@ -36,7 +36,7 @@ export function CloudUsageCard({
 			{usage.limitReached && (
 				<LimitReachedBanner
 					resetsAt={usage.resetsAt}
-					buyer={!usage.pack ? null : canBuy ? "viewer" : "owner"}
+					canBuy={usage.pack ? canBuy : null}
 				/>
 			)}
 			<BillingUsageCard
@@ -53,11 +53,10 @@ export function CloudUsageCard({
 				}
 			/>
 			{canBuy && usage.pack && organizationId && (
-				<GbHourPurchase
+				<CreditBalance
 					organizationId={organizationId}
 					pack={usage.pack}
 					autoTopup={usage.autoTopup}
-					boughtRemainingUsd={usage.bought?.remainingUsd ?? null}
 					creditsUsd={usage.creditsUsd}
 					post={(path, body) =>
 						authClient.$fetch(path, { method: "POST", body, throw: true })

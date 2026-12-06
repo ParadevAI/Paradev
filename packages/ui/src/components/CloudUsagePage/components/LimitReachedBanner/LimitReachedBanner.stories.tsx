@@ -15,7 +15,7 @@ const meta = {
 		),
 		withSettingsShell,
 	],
-	args: { resetsAt: "2026-12-18T08:00:00.000Z", buyer: "viewer" },
+	args: { resetsAt: "2026-12-18T08:00:00.000Z", canBuy: true },
 } satisfies Meta<typeof LimitReachedBanner>;
 
 export default meta;
@@ -29,6 +29,6 @@ export const CanBuy: Story = {
 	},
 };
 
-export const AskOwner: Story = { args: { buyer: "owner" } };
+export const AskOwner: Story = { args: { canBuy: false } };
 
-export const NoCredits: Story = { args: { buyer: null } };
+export const NoCredits: Story = { args: { canBuy: null } };

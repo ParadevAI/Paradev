@@ -834,9 +834,6 @@ msgstr "{archivableCount, plural, one {# cloudwerkruimte archiveren} other {# cl
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {# commit achter op main, rebase nodig} other {# commits achter op main, rebase nodig}}"
 
-msgid "{boughtLeft} left"
-msgstr "{boughtLeft} over"
-
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} van {totalBranches}"
 
@@ -4058,6 +4055,9 @@ msgstr "Knoppen, toggles en toetsenbordaanwijzingen"
 msgid "Buy"
 msgstr "Kopen"
 
+msgid "Buy credits"
+msgstr "Tegoed kopen"
+
 msgid "Buy for {total}"
 msgstr "Kopen voor {total}"
 
@@ -7063,6 +7063,9 @@ msgstr "Maker: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Inloggegevens blijven op de server"
+
+msgid "Credit balance"
+msgstr "Tegoedsaldo"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Componenten die over features heen worden gebruikt en buiten packages/ui staan — kijk hier voordat je een nieuwe bouwt"
@@ -14308,10 +14311,6 @@ msgstr "van {total} F3- en F4-drempels"
 msgid "of all tokens"
 msgstr "van alle tokens"
 
-msgid "Off"
-msgstr "Uit"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "Uit"
 
@@ -23812,11 +23811,11 @@ msgstr "Als een kanaal je een melding geeft"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Als een trigger afgaat, opent de gekozen Mac een nieuwe werkruimte en begint de agent aan je prompt. Runs vanuit een gebeurtenis bevatten die gebeurtenis, dus de agent weet waar hij naar moet kijken. Antwoord in de run om verder te gaan."
 
-msgid "When bought GB-hours fall below"
-msgstr "Wanneer gekochte GB-uren dalen onder"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Als dit uitstaat, kan niets anders bij de bestanden en tools op dit apparaat. Je kunt vanaf hier nog steeds verbinden met externe sandboxes. <0>Meer informatie<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "Wanneer het totale saldo (inbegrepen gebruik en tegoed) lager wordt dan"
 
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Wanneer het totale saldo (inbegrepen gebruik en tegoed) onder {threshold} komt, wordt {amount} toegevoegd."
@@ -23868,12 +23867,6 @@ msgstr "Van welke plugins cloudagents in deze omgeving de MCP-servers mogen gebr
 
 msgid "Who can open it"
 msgstr "Wie het kan openen"
-
-msgid "Whole balance now: {whole}"
-msgstr "Totaal saldo nu: {whole}"
-
-msgid "Whole balance now: <0>{whole}</0> (in overage)"
-msgstr "Totaal saldo nu: <0>{whole}</0> (extra gebruik)"
 
 msgid "Whole Task"
 msgstr "Hele taak"

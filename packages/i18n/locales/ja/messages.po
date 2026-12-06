@@ -834,9 +834,6 @@ msgstr "{archivableCount, plural, one {#件のクラウドワークスペース�
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {mainより#コミット遅れています。リベースが必要です} other {mainより#コミット遅れています。リベースが必要です}}"
 
-msgid "{boughtLeft} left"
-msgstr "残り {boughtLeft}"
-
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{totalBranches}件中{branchPosition}件目"
 
@@ -4058,6 +4055,9 @@ msgstr "ボタン、トグル、キーボード操作の手がかり"
 msgid "Buy"
 msgstr "購入"
 
+msgid "Buy credits"
+msgstr "クレジットを購入"
+
 msgid "Buy for {total}"
 msgstr "{total} で購入"
 
@@ -7063,6 +7063,9 @@ msgstr "作成者: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "認証情報はサーバー上に保持されます"
+
+msgid "Credit balance"
+msgstr "クレジット残高"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "packages/uiの外にある機能横断のコンポーネント — 新しく作る前にここを確認してください"
@@ -14308,10 +14311,6 @@ msgstr "F3・F4の全{total}ゲート中"
 msgid "of all tokens"
 msgstr "全トークン中"
 
-msgid "Off"
-msgstr "オフ"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "オフ"
 
@@ -23812,11 +23811,11 @@ msgstr "チャンネルから通知されるとき"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "トリガーが発火すると、選んだMacが新しいワークスペースを開き、エージェントがプロンプトに取りかかります。イベントによる実行にはそのイベントが含まれるので、エージェントは何を見ればよいか分かります。続けるには実行に返信します。"
 
-msgid "When bought GB-hours fall below"
-msgstr "購入した GB 時間がこれを下回ったとき"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "オフにすると、このデバイスのファイルやツールに外部からアクセスできなくなります。ここからリモートサンドボックスへの接続は引き続き可能です。<0>詳細<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "残高全体（利用枠とクレジット）が次を下回ったとき"
 
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "残高全体（利用枠とクレジット）が {threshold} を下回ると、{amount} を追加します。"
@@ -23868,12 +23867,6 @@ msgstr "この環境でクラウドエージェントが使えるプラグイン
 
 msgid "Who can open it"
 msgstr "開ける人"
-
-msgid "Whole balance now: {whole}"
-msgstr "現在の残高全体: {whole}"
-
-msgid "Whole balance now: <0>{whole}</0> (in overage)"
-msgstr "現在の残高全体: <0>{whole}</0>（超過中）"
 
 msgid "Whole Task"
 msgstr "タスク完遂"

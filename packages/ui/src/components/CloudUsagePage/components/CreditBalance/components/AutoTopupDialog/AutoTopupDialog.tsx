@@ -40,7 +40,9 @@ interface AutoTopupDialogProps {
 	onOpenChange: (open: boolean) => void;
 	pack: GbHourPack;
 	initial: TopupFields;
+	isEnabled: boolean;
 	onSave: (settings: TopupFields) => Promise<void>;
+	onTurnOff: () => Promise<void>;
 }
 
 export function AutoTopupDialog({
@@ -48,7 +50,9 @@ export function AutoTopupDialog({
 	onOpenChange,
 	pack,
 	initial,
+	isEnabled,
 	onSave,
+	onTurnOff,
 }: AutoTopupDialogProps) {
 	const { t } = useLingui();
 	const { formatNumber, formatCurrency } = useFormat();
@@ -71,14 +75,14 @@ export function AutoTopupDialog({
 		? THRESHOLDS_GB_HOURS
 		: [...THRESHOLDS_GB_HOURS, threshold].sort((a, b) => a - b);
 
-	const save = async () => {
+	const run = async (action: () => Promise<void>) => {
 		setIsSaving(true);
-		const saved = await onSave({ thresholdGbHours: threshold, gbHours }).then(
+		const done = await action().then(
 			() => true,
 			() => false,
 		);
 		setIsSaving(false);
-		if (saved) onOpenChange(false);
+		if (done) onOpenChange(false);
 	};
 
 	return (
@@ -95,7 +99,9 @@ export function AutoTopupDialog({
 				<div className="space-y-4">
 					<div className="space-y-1.5">
 						<Label>
-							<Trans>When bought GB-hours fall below</Trans>
+							<Trans>
+								When the whole balance (allowance and credits) falls below
+							</Trans>
 						</Label>
 						<Select
 							value={String(threshold)}
@@ -141,6 +147,16 @@ export function AutoTopupDialog({
 					</div>
 				</div>
 				<DialogFooter>
+					{isEnabled && (
+						<Button
+							variant="outline"
+							className="sm:mr-auto"
+							disabled={isSaving}
+							onClick={() => void run(onTurnOff)}
+						>
+							<Trans>Turn off</Trans>
+						</Button>
+					)}
 					<Button
 						variant="outline"
 						onClick={() => onOpenChange(false)}
@@ -148,7 +164,12 @@ export function AutoTopupDialog({
 					>
 						<Trans>Cancel</Trans>
 					</Button>
-					<Button onClick={save} disabled={isSaving}>
+					<Button
+						onClick={() =>
+							void run(() => onSave({ thresholdGbHours: threshold, gbHours }))
+						}
+						disabled={isSaving}
+					>
 						<Trans>Save</Trans>
 					</Button>
 				</DialogFooter>

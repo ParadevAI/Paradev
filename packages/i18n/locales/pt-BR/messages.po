@@ -834,9 +834,6 @@ msgstr "{archivableCount, plural, one {Arquivar # workspace na nuvem} other {Arq
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {# commit atrás da main, precisa de rebase} other {# commits atrás da main, precisa de rebase}}"
 
-msgid "{boughtLeft} left"
-msgstr "Restam {boughtLeft}"
-
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} de {totalBranches}"
 
@@ -4058,6 +4055,9 @@ msgstr "Botões, alternadores e apoios de teclado"
 msgid "Buy"
 msgstr "Comprar"
 
+msgid "Buy credits"
+msgstr "Comprar créditos"
+
 msgid "Buy for {total}"
 msgstr "Comprar por {total}"
 
@@ -7063,6 +7063,9 @@ msgstr "Criador: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "As credenciais ficam no servidor"
+
+msgid "Credit balance"
+msgstr "Saldo de créditos"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Componentes usados por várias funcionalidades que vivem fora de packages/ui — confira aqui antes de criar um novo"
@@ -14310,10 +14313,6 @@ msgstr "de todos os tokens"
 
 msgid "Off"
 msgstr "Desligado"
-
-msgctxt "auto top-up"
-msgid "Off"
-msgstr "Desativado"
 
 msgid "Off because DO_NOT_TRACK is set in your environment."
 msgstr "Desativado porque DO_NOT_TRACK está definido no seu ambiente."
@@ -23812,11 +23811,11 @@ msgstr "Quando um canal notificar você"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Quando um gatilho dispara, o Mac escolhido abre uma nova área de trabalho e o agente começa pelo seu prompt. Execuções por evento incluem o evento, então o agente sabe o que olhar. Responda na execução para continuar."
 
-msgid "When bought GB-hours fall below"
-msgstr "Quando as GB-horas compradas ficarem abaixo de"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Quando desativado, nada mais consegue acessar os arquivos e ferramentas deste dispositivo. Você ainda pode se conectar a sandboxes remotos daqui. <0>Saiba mais<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "Quando o saldo total (franquia e créditos) ficar abaixo de"
 
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Quando o saldo total (franquia e créditos) ficar abaixo de {threshold}, adiciona {amount}."
@@ -23868,12 +23867,6 @@ msgstr "Quais plugins podem fornecer servidores MCP aos agentes na nuvem neste a
 
 msgid "Who can open it"
 msgstr "Quem pode abrir"
-
-msgid "Whole balance now: {whole}"
-msgstr "Saldo total agora: {whole}"
-
-msgid "Whole balance now: <0>{whole}</0> (in overage)"
-msgstr "Saldo total agora: <0>{whole}</0> (em excedente)"
 
 msgid "Whole Task"
 msgstr "Tarefa inteira"

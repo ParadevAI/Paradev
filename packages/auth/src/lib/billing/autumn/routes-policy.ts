@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 export type BillingRole = "owner" | "admin" | "member";
 
 export const ROUTE_ROLES = {
@@ -54,28 +52,3 @@ export function checkoutSessionParams(args: {
 		},
 	};
 }
-
-/** `setAutoTopup` fields. Range checks run only when enabling, so turning off always saves. */
-export const SET_AUTO_TOPUP_FIELDS = {
-	enabled: z
-		.boolean()
-		.describe(
-			"False turns auto top-up off and keeps the stored threshold and amount; the other fields are then ignored.",
-		),
-	thresholdGbHours: z.number().int().min(0).optional(),
-	gbHours: z.number().int().positive().optional(),
-	thresholdUsd: z
-		.number()
-		.min(0)
-		.optional()
-		.describe(
-			"The threshold in dollars at the pack price, set as whole GB-minutes; instead of `thresholdGbHours`.",
-		),
-	amountUsd: z
-		.number()
-		.positive()
-		.optional()
-		.describe(
-			"Dollars each top-up spends instead of `gbHours`: whole pack units, never more than this.",
-		),
-};
