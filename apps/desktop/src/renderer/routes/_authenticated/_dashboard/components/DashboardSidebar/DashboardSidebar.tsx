@@ -36,6 +36,7 @@ import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-section
 import { DashboardSidebarBulkActions } from "./components/DashboardSidebarBulkActions";
 import { DashboardSidebarBulkDeleteMount } from "./components/DashboardSidebarBulkDeleteMount";
 import { DashboardSidebarChannelsSection } from "./components/DashboardSidebarChannelsSection";
+import { DashboardSidebarCollapsible } from "./components/DashboardSidebarCollapsible";
 import { DashboardSidebarDevsSection } from "./components/DashboardSidebarDevsSection";
 import { DashboardSidebarGithubNotice } from "./components/DashboardSidebarGithubNotice";
 import { DashboardSidebarHeader } from "./components/DashboardSidebarHeader";
@@ -471,7 +472,9 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 					</DashboardSidebarBulkActions>
 				</div>
 			)}
-			{(isCollapsed || !workspacesListCollapsed) && (
+			<DashboardSidebarCollapsible
+				isCollapsed={!isCollapsed && workspacesListCollapsed}
+			>
 				<SortableContext
 					items={displayedProjectIds}
 					strategy={verticalListSortingStrategy}
@@ -488,13 +491,13 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 						/>
 					))}
 				</SortableContext>
-			)}
-			{!isCollapsed && !workspacesListCollapsed && (
-				<DashboardSidebarHiddenProjects
-					projects={displayedHiddenProjects}
-					onShow={showHiddenProject}
-				/>
-			)}
+				{!isCollapsed && (
+					<DashboardSidebarHiddenProjects
+						projects={displayedHiddenProjects}
+						onShow={showHiddenProject}
+					/>
+				)}
+			</DashboardSidebarCollapsible>
 			{!isCollapsed && isFilterActive && hasNoMatches && (
 				<div className="select-text cursor-text px-4 py-2 text-xs text-muted-foreground">
 					{trimmedFilterQuery !== ""
