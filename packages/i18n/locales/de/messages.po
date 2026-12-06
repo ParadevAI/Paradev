@@ -20966,6 +20966,9 @@ msgstr "Die Desktop-App läuft auf macOS und Linux. Windows gibt es noch nicht. 
 msgid "The Dev can't post there."
 msgstr "Der Dev kann dort nicht posten."
 
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "Das Gerät hat nicht rechtzeitig geantwortet. Es ist vielleicht im Ruhezustand, ausgelastet oder nicht verbunden. Der Lauf wurde dort vielleicht trotzdem gestartet. Prüfe das Gerät, bevor du ihn erneut startest."
+
 msgid "The device that hosts this project is unavailable."
 msgstr "Das Gerät, das dieses Projekt hostet, ist nicht verfügbar."
 

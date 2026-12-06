@@ -30,7 +30,6 @@ import {
 } from "../../lib/sandbox";
 import { pushWorkspaceAccess } from "../../lib/workspace-access";
 import { userError } from "../../trpc";
-import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { recordCloudWorkspaceActivity } from "./activity";
 import { publishCloudWorkspaceJob } from "./jobs";
 import { assertMayBoot } from "./meter";
@@ -42,7 +41,7 @@ import {
 } from "./provision";
 import { queuedLaunch } from "./queued-launch";
 import { linkTask } from "./record";
-import { failCloudWorkspace, transitionCloudWorkspace } from "./transition";
+import { transitionCloudWorkspace } from "./transition";
 
 /** An environment this user may start a workspace from, or a user-facing NOT_FOUND. */
 export async function loadUsableEnvironment(args: {
@@ -90,7 +89,7 @@ export async function assertMachineSizeOffered(
 }
 
 /**
- * Records a cloud workspace and hands the sandbox off to a background job.
+ * Records a cloud workspace and provisions its sandbox after the response.
  *
  * Returns as soon as the row exists — in `provisioning`, with no sandbox
  * behind it yet — because the caller never waits on a sandbox: a person opens
@@ -142,9 +141,7 @@ export interface StartCloudWorkspaceInput {
 	beforeProvision?: (workspaceId: string) => Promise<void>;
 }
 
-async function start(args: StartCloudWorkspaceInput) {
-	const openAsChat =
-		args.chat === true && supportsCloudAgentChat(args.launch?.agent);
+async function bootableEnvironment(args: StartCloudWorkspaceInput) {
 	const environment = await loadUsableEnvironment(args);
 	const size =
 		(await resolveMachineSize(
@@ -155,12 +152,14 @@ async function start(args: StartCloudWorkspaceInput) {
 			? null
 			: await resolveMachineSize(args.organizationId, undefined));
 	if (!size) throw machineSizeNotAvailable(args.machineSize);
-	const machineSize = size.name;
 	await assertMayBoot(args.organizationId, size.vcpus);
+	return { environment, machineSize: size.name };
+}
 
+async function reachableRepositories(args: StartCloudWorkspaceInput) {
 	// A workspace is started from an environment, and the environment's
 	// repositories are its checkouts.
-	const repositories = await environmentRepositoryRows(environment.id);
+	const repositories = await environmentRepositoryRows(args.environmentId);
 	if (repositories.length === 0) {
 		throw userError({
 			code: "BAD_REQUEST",
@@ -169,11 +168,6 @@ async function start(args: StartCloudWorkspaceInput) {
 			i18nKey: "serverError.cloudWorkspace.environmentHasNoRepositories",
 		});
 	}
-	const primary = primaryRepository(
-		repositories,
-		environment.primaryRepositoryId,
-	) as (typeof repositories)[number];
-	const branch = args.branch ?? primary.defaultBranch;
 	// A connected person's workspace acts as them on GitHub, so a
 	// repository they cannot see would fail to clone later; say so now.
 	const githubToken = await githubUserTokenFor(args.userId);
@@ -190,6 +184,26 @@ async function start(args: StartCloudWorkspaceInput) {
 			});
 		}
 	}
+	return repositories;
+}
+
+async function start(args: StartCloudWorkspaceInput) {
+	const openAsChat =
+		args.chat === true && supportsCloudAgentChat(args.launch?.agent);
+	// Both settle, so an environment the caller may not use fails as it did before its repositories were read.
+	const [bootable, reachable] = await Promise.allSettled([
+		bootableEnvironment(args),
+		reachableRepositories(args),
+	]);
+	if (bootable.status === "rejected") throw bootable.reason;
+	if (reachable.status === "rejected") throw reachable.reason;
+	const { environment, machineSize } = bootable.value;
+	const repositories = reachable.value;
+	const primary = primaryRepository(
+		repositories,
+		environment.primaryRepositoryId,
+	) as (typeof repositories)[number];
+	const branch = args.branch ?? primary.defaultBranch;
 
 	// The id is generated here rather than by the database so the sandbox
 	// name can be derived before the insert. A placeholder would briefly
@@ -290,54 +304,39 @@ async function start(args: StartCloudWorkspaceInput) {
 		throw error;
 	}
 	nudge(row.organizationId, "cloud_workspaces");
-	await queueProvision(job, row.organizationId);
+	queueProvision(job);
 	return {
 		...row,
 		initialLaunch: await describeCloudAgentLaunch(job.launch),
 	};
 }
 
-/**
- * Hands a `provisioning` row to the provisioning job. A job that cannot be
- * queued fails the row, so it never waits on a job that is not coming.
- */
-export async function queueProvision(
-	job: ProvisionCloudWorkspaceInput,
-	organizationId: string,
-): Promise<void> {
-	try {
-		await publishCloudWorkspaceJob({
+// Longer than the longest maxDuration of a route that starts a workspace (800 s),
+// so the backstop never runs while the inline provision is alive: two at once
+// can stop the box the first one made.
+const PROVISION_BACKSTOP_DELAY_SECONDS = 15 * 60;
+
+/** Provisions in this request, with a delayed job that retries a run whose instance died. */
+export function queueProvision(job: ProvisionCloudWorkspaceInput): void {
+	waitUntil(
+		publishCloudWorkspaceJob({
 			path: "/api/cloud-workspaces/provision",
 			body: job,
+			delaySeconds: PROVISION_BACKSTOP_DELAY_SECONDS,
 			runLocally: provisionCloudWorkspace,
-		});
-	} catch (error) {
-		// Nothing was provisioned, so there is no sandbox to tear down —
-		// but the row must not sit in `provisioning` with no job coming.
-		await failCloudWorkspace({
-			scope: { cloudWorkspaceId: job.cloudWorkspaceId, organizationId },
-			from: ["provisioning"],
-			reason: "queue_failed",
-			error,
-		});
-		await failChatMovesTo(
-			{ id: job.cloudWorkspaceId, organizationId },
-			"The cloud workspace could not start",
-		).catch((moveError) =>
+		}).catch((error) =>
 			console.error(
-				`[cloud-workspace] could not fail the chat moves into ${job.cloudWorkspaceId}`,
-				moveError,
+				`[cloud-workspace] could not queue the provision backstop for ${job.cloudWorkspaceId}`,
+				error,
 			),
-		);
-		console.error(
-			`[cloud-workspace] could not queue provisioning for ${job.cloudWorkspaceId}`,
-			error,
-		);
-		throw userError({
-			code: "INTERNAL_SERVER_ERROR",
-			message: "Could not start cloud workspace provisioning",
-			i18nKey:
-				"serverError.cloudWorkspace.couldNotStartCloudWorkspaceProvisioning",
-		});
-	}
+		),
+	);
+	waitUntil(
+		provisionCloudWorkspace(job).catch((error) =>
+			console.error(
+				`[cloud-workspace] provisioning threw for ${job.cloudWorkspaceId}`,
+				error,
+			),
+		),
+	);
 }

@@ -20966,6 +20966,9 @@ msgstr "Aplikacja desktopowa działa na macOS i Linuksie. Windows nie jest jeszc
 msgid "The Dev can't post there."
 msgstr "Dev nie może tam publikować."
 
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "Urządzenie nie odpowiedziało na czas. Może być uśpione, zajęte lub rozłączone. Uruchomienie mogło się tam mimo to rozpocząć, więc sprawdź urządzenie, zanim ponownie uruchomisz automatyzację."
+
 msgid "The device that hosts this project is unavailable."
 msgstr "Urządzenie hostujące ten projekt jest niedostępne."
 

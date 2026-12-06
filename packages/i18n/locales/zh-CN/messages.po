@@ -20966,6 +20966,9 @@ msgstr "桌面应用支持macOS和Linux。Windows暂未提供。它也可以在A
 msgid "The Dev can't post there."
 msgstr "该 Dev 无法在那里发帖。"
 
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "设备未及时响应。设备可能处于睡眠状态、正忙或已断开连接。运行可能已在设备上启动，请先检查设备再重新运行。"
+
 msgid "The device that hosts this project is unavailable."
 msgstr "承载这个项目的设备不可用。"
 

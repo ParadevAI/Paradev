@@ -1,6 +1,6 @@
 {
 	"name": "@superset/host-service",
-	"version": "2.0.14",
+	"version": "2.0.15",
 	"private": true,
 	"type": "module",
 	"exports": {
@@ -98,7 +98,7 @@
 		"@hono/trpc-server": "0.3.4",
 		"@octokit/rest": "22.0.1",
 		"@sentry/core": "10.75.2",
-		"@sentry/node": "10.68.0",
+		"@sentry/node": "10.75.2",
 		"@superset/agent-setup": "workspace:*",
 		"@superset/chat": "workspace:*",
 		"@superset/chat-runtime": "workspace:*",

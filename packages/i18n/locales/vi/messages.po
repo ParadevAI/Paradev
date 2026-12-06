@@ -20966,6 +20966,9 @@ msgstr "Ứng dụng máy tính chạy trên macOS và Linux. Windows chưa có.
 msgid "The Dev can't post there."
 msgstr "Dev không thể đăng ở đó."
 
+msgid "The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again."
+msgstr "Thiết bị không phản hồi kịp thời. Thiết bị có thể đang ngủ, đang bận hoặc đã mất kết nối. Lần chạy có thể vẫn đã bắt đầu trên thiết bị, vì vậy hãy kiểm tra thiết bị trước khi chạy lại."
+
 msgid "The device that hosts this project is unavailable."
 msgstr "Thiết bị chứa dự án này không khả dụng."
 
