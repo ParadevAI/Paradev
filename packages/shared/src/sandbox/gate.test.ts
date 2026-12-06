@@ -23,6 +23,12 @@ describe("sandbox gate ticket", () => {
 		expect(await verifySandboxGateTicket(SECRET, ticket)).toEqual(CLAIMS);
 	});
 
+	test("admits a ticket without a target", async () => {
+		const { target: _, ...addressless } = CLAIMS;
+		const ticket = await signSandboxGateTicket(SECRET, addressless);
+		expect(await verifySandboxGateTicket(SECRET, ticket)).toEqual(addressless);
+	});
+
 	test("refuses another secret, a tampered payload and an expired ticket", async () => {
 		const ticket = await signSandboxGateTicket(SECRET, CLAIMS);
 		expect(await verifySandboxGateTicket(`${SECRET}x`, ticket)).toBeNull();

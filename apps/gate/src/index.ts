@@ -2,6 +2,7 @@ import { SUPERSET_USER_ID_HEADER } from "@superset/shared/host-routing";
 import {
 	parseSandboxGateHost,
 	SANDBOX_GATE_TICKET_PARAM,
+	sandboxGateApiKey,
 	sandboxHostSecret,
 	verifySandboxGateTicket,
 } from "@superset/shared/sandbox/gate";
@@ -35,6 +36,43 @@ function refused(): Response {
 	return new Response(null, { status: 401, headers: CORS_HEADERS });
 }
 
+/** Released clients read exactly 410 as a stopped box and wake it. */
+function asleep(): Response {
+	return new Response(null, { status: 410, headers: CORS_HEADERS });
+}
+
+/** The workspace's address now, from the API; it waits for a box being made or woken and never wakes one. */
+async function currentTarget(
+	env: SandboxGateEnv,
+	ticket: string,
+): Promise<string | 401 | 410 | null> {
+	const response = await fetch(
+		new URL("/api/cloud-workspaces/gate-address", env.NEXT_PUBLIC_API_URL),
+		{
+			method: "POST",
+			headers: {
+				authorization: `Bearer ${await sandboxGateApiKey(env.SANDBOX_GATE_SECRET)}`,
+				"content-type": "application/json",
+			},
+			body: JSON.stringify({ ticket }),
+		},
+	).catch(() => null);
+	if (response?.ok)
+		return ((await response.json()) as { target: string }).target;
+	if (response?.status === 403) return 401;
+	if (response?.status === 410) return 410;
+	return null;
+}
+
+function withCors(response: Response): Response {
+	if (response.webSocket) return response;
+	const out = new Response(response.body, response);
+	for (const [name, value] of Object.entries(CORS_HEADERS)) {
+		if (!out.headers.has(name)) out.headers.set(name, value);
+	}
+	return out;
+}
+
 export default {
 	async fetch(request, env) {
 		assertEnv(env);
@@ -46,7 +84,7 @@ export default {
 		const claims = ticket
 			? await verifySandboxGateTicket(env.SANDBOX_GATE_SECRET, ticket)
 			: null;
-		if (!claims) return refused();
+		if (!ticket || !claims) return refused();
 		// Every workspace is its own origin, so a ticket must not open one
 		// workspace's hostname onto another's sandbox.
 		if (env.SANDBOX_GATE_DOMAIN) {
@@ -64,29 +102,36 @@ export default {
 			env.SANDBOX_GATE_SECRET,
 			claims.workspaceId,
 		);
-		const upstream = new URL(`${url.pathname}${url.search}`, claims.target);
-		if (upstream.searchParams.has(SANDBOX_GATE_TICKET_PARAM)) {
-			upstream.searchParams.set(SANDBOX_GATE_TICKET_PARAM, hostSecret);
-		}
 		const headers = new Headers(request.headers);
 		headers.set("authorization", `Bearer ${hostSecret}`);
 		headers.set(SUPERSET_USER_ID_HEADER, claims.userId);
+		const forward = (target: string) => {
+			const upstream = new URL(`${url.pathname}${url.search}`, target);
+			if (upstream.searchParams.has(SANDBOX_GATE_TICKET_PARAM)) {
+				upstream.searchParams.set(SANDBOX_GATE_TICKET_PARAM, hostSecret);
+			}
+			return fetch(upstream, {
+				method: request.method,
+				headers,
+				body: replayable ? undefined : request.body,
+				redirect: "manual",
+			});
+		};
+		// A body is a stream the first forward consumes; a WebSocket upgrade is a GET.
+		const replayable = request.method === "GET" || request.method === "HEAD";
 
-		const response = await fetch(upstream, {
-			method: request.method,
-			headers,
-			body:
-				request.method === "GET" || request.method === "HEAD"
-					? undefined
-					: request.body,
-			redirect: "manual",
-		});
-		if (response.webSocket) return response;
-
-		const out = new Response(response.body, response);
-		for (const [name, value] of Object.entries(CORS_HEADERS)) {
-			if (!out.headers.has(name)) out.headers.set(name, value);
+		let response: Response | null = null;
+		if (claims.target) {
+			response = await forward(claims.target);
+			const stopped = response.status === 410 || response.status === 502;
+			if (!replayable || !stopped) return withCors(response);
 		}
-		return out;
+		const current = await currentTarget(env, ticket);
+		if (current === 401) return refused();
+		if (current === 410) return asleep();
+		if (!current || current === claims.target) {
+			return withCors(response ?? new Response(null, { status: 502 }));
+		}
+		return withCors(await forward(current));
 	},
 } satisfies ExportedHandler<SandboxGateEnv>;
