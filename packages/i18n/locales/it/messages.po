@@ -15778,11 +15778,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "Fissa"
 
+msgid "Pin {count}"
+msgstr "Fissa {count}"
+
 msgid "Pin {name}"
 msgstr "Fissa {name}"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Fissa un feedback su una pagina e lascia che l'agente faccia la modifica."
+
+msgid "Pin selected workspaces"
+msgstr "Fissa i workspace selezionati"
 
 msgid "Pink"
 msgstr "Rosa"

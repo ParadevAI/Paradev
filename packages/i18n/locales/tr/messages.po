@@ -15778,11 +15778,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "Sabitle"
 
+msgid "Pin {count}"
+msgstr "{count} öğeyi sabitle"
+
 msgid "Pin {name}"
 msgstr "{name} uzantısını sabitle"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Bir sayfaya geri bildirim iğneleyin, değişikliği ajan yapsın."
+
+msgid "Pin selected workspaces"
+msgstr "Seçili çalışma alanlarını sabitle"
 
 msgid "Pink"
 msgstr "Pembe"

@@ -15778,11 +15778,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "Przypnij"
 
+msgid "Pin {count}"
+msgstr "Przypnij {count}"
+
 msgid "Pin {name}"
 msgstr "Przypnij {name}"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Przypnij uwagi do strony, a agent wprowadzi zmianę."
+
+msgid "Pin selected workspaces"
+msgstr "Przypnij zaznaczone obszary robocze"
 
 msgid "Pink"
 msgstr "Różowy"

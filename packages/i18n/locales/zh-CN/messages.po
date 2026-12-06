@@ -15778,11 +15778,17 @@ msgstr "PID"
 msgid "Pin"
 msgstr "置顶"
 
+msgid "Pin {count}"
+msgstr "置顶 {count} 个"
+
 msgid "Pin {name}"
 msgstr "固定 {name}"
 
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "在页面上留下反馈，让智能体完成修改。"
+
+msgid "Pin selected workspaces"
+msgstr "置顶选中的工作区"
 
 msgid "Pink"
 msgstr "粉色"
