@@ -25,7 +25,10 @@ import {
 	settleBoot,
 	settleOrganizationNow,
 } from "./meter";
+import * as reap from "./reap";
 import * as sandboxSleep from "./sandbox-sleep";
+import * as teardown from "./teardown";
+import { retireWorkspace } from "./wait";
 
 const MINUTE = 60_000;
 const NOW = Date.now();
@@ -42,6 +45,7 @@ let renewalError: Error | null;
 let writes: Record<string, unknown>[];
 let autumnCalls: { method: string; params: unknown; headers?: unknown }[];
 let stopped: string[];
+let onStop: () => void;
 let usageStopAt: Date | null;
 let creatorId: string | null;
 let delayedSettles: number[];
@@ -137,9 +141,17 @@ stub(sandbox, {
 	listSandboxSessions: async () => listed,
 	stopSandbox: async (id: string) => {
 		stopped.push(id);
+		onStop();
 		return { sessionId: "session_1" };
 	},
 });
+stub(teardown, {
+	teardownBox: async () => {
+		session = null;
+		return true;
+	},
+});
+stub(reap, { reapWorkspaceFiles: async () => {} });
 stub(realtime, { nudge: () => {} });
 stub(Sentry, {
 	captureException: (error: unknown) => {
@@ -287,6 +299,7 @@ beforeEach(() => {
 	writes = [];
 	autumnCalls = [];
 	stopped = [];
+	onStop = () => {};
 	recordedAsleep = [];
 	endedBoots = [];
 	usageStopAt = null;
@@ -1103,5 +1116,42 @@ describe("with BILLING_PROVIDER=stripe", () => {
 			failed: 0,
 		});
 		expect(autumnCalls).toEqual([]);
+	});
+});
+
+describe("retireWorkspace", () => {
+	test("a running box retired by the cleanup job closes its boot from its session, not as sandbox_lost", async () => {
+		onStop = () => {
+			session = {
+				...(session as BoxSession),
+				endedAt: NOW - MINUTE,
+				activeCpuMs: 3 * MINUTE,
+				egressBytes: 4096,
+			};
+		};
+		const retired = await retireWorkspace(
+			{
+				id: "ws_1",
+				organizationId: "org_1",
+				providerSandboxId: "ws-box",
+				workspaceDrive: null,
+				status: "archived",
+			},
+			NOW,
+		);
+		expect(retired).toBe(true);
+		expect(stopped).toEqual(["ws-box"]);
+		expect(writes).toContainEqual(
+			expect.objectContaining({
+				stoppedAt: new Date(NOW - MINUTE),
+				activeCpuMs: 3 * MINUTE,
+				egressBytes: 4096,
+			}),
+		);
+		expect(
+			writes.flatMap((write) =>
+				"stoppedAt" in write ? [write.stoppedAt] : [],
+			),
+		).toEqual([new Date(NOW - MINUTE)]);
 	});
 });
