@@ -134,71 +134,7 @@ async function nextTurn(
 	throw new Error("no turn event");
 }
 
-/** Claude Code takes one prompt and answers with `reply`; the turn statuses the adapter reports. */
-async function turnsFor(text: string, reply: unknown[]): Promise<string[]> {
-	const query: ClaudeQuery = ({ prompt }) => ({
-		async *[Symbol.asyncIterator]() {
-			for await (const _ of prompt as AsyncIterable<SDKUserMessage>) {
-				yield* reply;
-				return;
-			}
-		},
-	});
-	const adapter = new ClaudeAdapter({ query });
-	const events = adapter.start({ cwd: "/workspace" });
-	adapter.prompt([{ type: "text", text }]);
-	const turns: string[] = [];
-	for await (const event of events)
-		if (event.kind === "turn") turns.push(event.turn.status);
-	await adapter.dispose();
-	return turns;
-}
-
 describe("ClaudeAdapter", () => {
-	test("a prompt answered with no model reply closes the turn it opened", async () => {
-		expect(await turnsFor("go", [result()])).toEqual(["running", "completed"]);
-	});
-
-	test("a slash command opens no turn before Claude Code answers it", async () => {
-		expect(await turnsFor("/clear", [result()])).toEqual([]);
-	});
-
-	test("the turn runs once Claude Code takes the prompt, before the model's first byte", async () => {
-		let taken = () => {};
-		const promptTaken = new Promise<void>((resolve) => (taken = resolve));
-		let reply = () => {};
-		const replied = new Promise<void>((resolve) => (reply = resolve));
-		const query: ClaudeQuery = ({ prompt }) => ({
-			async *[Symbol.asyncIterator]() {
-				for await (const _ of prompt as AsyncIterable<SDKUserMessage>) {
-					taken();
-					await replied;
-					yield messageStart("m1");
-					return;
-				}
-			},
-		});
-		const adapter = new ClaudeAdapter({ query });
-		const iterator = adapter
-			.start({ cwd: "/workspace" })
-			[Symbol.asyncIterator]();
-		adapter.prompt([{ type: "text", text: "go" }]);
-		await promptTaken;
-
-		const running = await nextTurn(iterator);
-		expect(running).toMatchObject({ turn: { status: "running" } });
-		reply();
-		const events: AdapterEvent[] = [];
-		for (
-			let next = await iterator.next();
-			!next.done;
-			next = await iterator.next()
-		)
-			events.push(next.value);
-		expect(events.filter((event) => event.kind === "turn")).toEqual([]);
-		await adapter.dispose();
-	});
-
 	test("a canceled turn interrupts the session without killing it, and the next prompt runs", async () => {
 		const harness = createHarness();
 

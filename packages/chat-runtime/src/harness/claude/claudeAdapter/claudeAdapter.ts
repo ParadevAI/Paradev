@@ -197,15 +197,6 @@ function promptText(content: UserContent[]): string {
 		.join("\n");
 }
 
-function isSlashCommand(message: SDKUserMessage): boolean {
-	const content = message.message.content;
-	const text =
-		typeof content === "string"
-			? content
-			: content.find((block) => block.type === "text")?.text;
-	return text?.trimStart().startsWith("/") ?? false;
-}
-
 function userMessage(content: SdkUserContent): SDKUserMessage {
 	return {
 		type: "user",
@@ -273,7 +264,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 		if (this.disposed) return;
 
 		const stream = this.options.query({
-			prompt: this.promptsTaken(translator),
+			prompt: this.prompts.stream(),
 			options: {
 				cwd: startOptions.cwd,
 				model: startOptions.modelId,
@@ -294,22 +285,6 @@ export class ClaudeAdapter implements HarnessAdapter {
 
 		this.session = stream;
 		this.pump = this.run(stream, translator);
-	}
-
-	/**
-	 * The SDK took the prompt to write to Claude Code, so the turn runs from
-	 * here, not from the model's first byte. A slash command may be answered
-	 * locally with nothing to show (`/clear`), so it opens no turn early.
-	 */
-	private async *promptsTaken(
-		translator: ClaudeTranslator,
-	): AsyncIterable<SDKUserMessage> {
-		for await (const message of this.prompts.stream()) {
-			if (!isSlashCommand(message)) {
-				this.pushAll(translator.ensureTurn());
-			}
-			yield message;
-		}
 	}
 
 	prompt(content: UserContent[]): void {
