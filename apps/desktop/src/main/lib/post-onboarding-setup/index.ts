@@ -1,6 +1,4 @@
-export {
-	createPostOnboardingSetup,
-	type PostOnboardingSetup,
-	type PostOnboardingStep,
-	postOnboardingSetup,
-} from "./post-onboarding-setup";
+import { runStepsOnce } from "./run-steps-once";
+import { POST_ONBOARDING_STEPS } from "./steps";
+
+export const runPostOnboardingSetup = runStepsOnce(POST_ONBOARDING_STEPS);
