@@ -185,6 +185,49 @@ describe("seedSandboxPlugins", () => {
 		});
 	});
 
+	it("uses the tree already on the drive without a download when asked to", async () => {
+		const marketplace = "organization-org-1";
+		const cached = pluginCachePath(marketplace, "team-tools", "2.0.0");
+		mkdirSync(cached, { recursive: true });
+		writeFileSync(join(cached, "plugin.json"), '{"name":"team-tools"}');
+		mkdirSync(join(home, "plugins"), { recursive: true });
+		writeFileSync(
+			join(home, "plugins", "installed_plugins.json"),
+			JSON.stringify({
+				version: 1,
+				plugins: [
+					{
+						marketplace,
+						name: "team-tools",
+						version: "2.0.0",
+						installPath: cached,
+					},
+				],
+			}),
+		);
+		let downloads = 0;
+
+		const seeded = await seedSandboxPlugins(
+			{
+				SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+					{ marketplace, name: "team-tools", version: "1.0.0", enabled: true },
+				]),
+			},
+			async () => {
+				downloads++;
+				throw new Error("not called");
+			},
+			{ preferCache: true },
+		);
+
+		expect(downloads).toBe(0);
+		expect(seeded.servedFromCache).toBe(true);
+		expect(ledger().plugins[0]).toMatchObject({
+			version: "2.0.0",
+			installPath: cached,
+		});
+	});
+
 	it("leaves no partial tree behind when the copy fails", async () => {
 		shipPlugin("linear", "1.3.0");
 		const cached = pluginCachePath("superset", "linear", "1.3.0");

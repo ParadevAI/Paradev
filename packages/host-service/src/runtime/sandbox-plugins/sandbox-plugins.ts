@@ -127,24 +127,31 @@ async function cacheOrganizationTree(
 	}
 }
 
+/**
+ * With `preferCache`, an organization plugin whose tree the drive already
+ * holds is not downloaded; `servedFromCache` tells the caller to seed again
+ * without it once the host is up.
+ */
 export async function seedSandboxPlugins(
 	env: NodeJS.ProcessEnv = process.env,
 	fetchOrganizationBundle?: (name: string) => Promise<OrganizationPluginBundle>,
-): Promise<void> {
+	{ preferCache = false }: { preferCache?: boolean } = {},
+): Promise<{ servedFromCache: boolean }> {
+	let servedFromCache = false;
 	const raw = env.SUPERSET_SANDBOX_PLUGINS;
-	if (!raw) return;
+	if (!raw) return { servedFromCache };
 
 	let json: unknown;
 	try {
 		json = JSON.parse(raw);
 	} catch {
 		console.warn("[sandbox] SUPERSET_SANDBOX_PLUGINS is not JSON");
-		return;
+		return { servedFromCache };
 	}
 	const parsed = sandboxPluginsSchema.safeParse(json);
 	if (!parsed.success) {
 		console.warn("[sandbox] SUPERSET_SANDBOX_PLUGINS is not a plugin list");
-		return;
+		return { servedFromCache };
 	}
 
 	const root = getBundledMarketplaceDir();
@@ -157,20 +164,23 @@ export async function seedSandboxPlugins(
 		const shipped =
 			plugin.marketplace === DEFAULT_MARKETPLACE &&
 			existsSync(join(dir, "plugin.json"));
-		const fetched =
-			!shipped &&
-			fetchOrganizationBundle &&
-			isOrganizationMarketplace(plugin.marketplace)
-				? await cacheOrganizationTree(plugin.name, fetchOrganizationBundle)
-				: undefined;
 		const cached =
-			!shipped && !fetched && isOrganizationMarketplace(plugin.marketplace)
+			!shipped && isOrganizationMarketplace(plugin.marketplace)
 				? findInstalledTree(plugin.marketplace, plugin.name)
 				: null;
 		const usableCache =
 			cached && existsSync(join(cached.installPath, "plugin.json"))
 				? cached
 				: null;
+		const skipFetch = preferCache && usableCache !== null;
+		if (skipFetch && fetchOrganizationBundle) servedFromCache = true;
+		const fetched =
+			!shipped &&
+			!skipFetch &&
+			fetchOrganizationBundle &&
+			isOrganizationMarketplace(plugin.marketplace)
+				? await cacheOrganizationTree(plugin.name, fetchOrganizationBundle)
+				: undefined;
 		const version = shipped
 			? treeVersion(dir, plugin.version)
 			: (fetched?.version ?? usableCache?.version ?? plugin.version);
@@ -199,4 +209,5 @@ export async function seedSandboxPlugins(
 		entries.length,
 		toolsOnly,
 	);
+	return { servedFromCache };
 }

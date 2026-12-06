@@ -16,6 +16,9 @@ import { SandboxApiAuthProvider } from "../providers/auth";
 import { caught } from "./box-log-filter";
 import { seedSandboxPlugins } from "./sandbox-plugins";
 
+/** An agent launch on a box with no cached tree waits for this download; an API that never answers must not hold it. */
+const ORGANIZATION_BUNDLE_TIMEOUT_MS = 10_000;
+
 function organizationBundleFetcher() {
 	if (env.SUPERSET_HOST_RUN_MODE !== "sandbox") return undefined;
 	const api = createApiClient(
@@ -23,7 +26,11 @@ function organizationBundleFetcher() {
 		new SandboxApiAuthProvider(),
 		env.ORGANIZATION_ID,
 	);
-	return (name: string) => api.plugins.organization.bundle.query({ name });
+	return (name: string) =>
+		api.plugins.organization.bundle.query(
+			{ name },
+			{ signal: AbortSignal.timeout(ORGANIZATION_BUNDLE_TIMEOUT_MS) },
+		);
 }
 
 /**
@@ -53,13 +60,21 @@ function resolveAgentTemplatesDir(): string | undefined {
  * (#6254). Headless hosts have no per-agent disable setting, so every
  * supported agent is provisioned.
  */
-export async function provisionAgentIntegrations(): Promise<void> {
+async function provisionAgentIntegrations({
+	preferCache,
+}: {
+	preferCache: boolean;
+}): Promise<{ servedFromCache: boolean }> {
 	try {
 		const templatesDir = resolveAgentTemplatesDir();
 		if (templatesDir) setAgentSetupTemplatesDir(templatesDir);
 		// The ledger has to be on disk, and resolved against the templates dir
 		// just applied, before setupAgentIntegrations reads it.
-		await seedSandboxPlugins(process.env, organizationBundleFetcher());
+		const seeded = await seedSandboxPlugins(
+			process.env,
+			organizationBundleFetcher(),
+			{ preferCache },
+		);
 		// Individual writers soft-fail on missing templates (each is
 		// try/caught), which is exactly the silence that hid #6254 — surface a
 		// broken install loudly instead of one warn per agent.
@@ -102,10 +117,35 @@ export async function provisionAgentIntegrations(): Promise<void> {
 				);
 			}
 		}
+		return seeded;
 	} catch (error) {
 		console.warn(
 			"[host-service] agent integration provisioning failed (continuing):",
 			caught(error),
 		);
+		return { servedFromCache: false };
 	}
+}
+
+let agentIntegrationsReady: Promise<unknown> | null = null;
+
+/**
+ * Starts provisioning without holding up listen(). Agent launches await
+ * `waitForAgentIntegrations()`. An organization plugin tree already on the
+ * drive is used as it is, and downloaded again after that.
+ */
+export function startAgentIntegrationsProvisioning(): void {
+	if (agentIntegrationsReady) return;
+	const ready = provisionAgentIntegrations({ preferCache: true });
+	agentIntegrationsReady = ready;
+	void ready.then(({ servedFromCache }) =>
+		servedFromCache
+			? provisionAgentIntegrations({ preferCache: false })
+			: undefined,
+	);
+}
+
+/** Resolves at once when provisioning never started (desktop-spawned hosts, tests). */
+export async function waitForAgentIntegrations(): Promise<void> {
+	await agentIntegrationsReady;
 }
