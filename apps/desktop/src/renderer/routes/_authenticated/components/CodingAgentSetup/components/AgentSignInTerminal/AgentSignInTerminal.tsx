@@ -2,16 +2,17 @@ import { Trans } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 import { Spinner } from "@superset/ui/spinner";
 import { useEffect, useRef, useState } from "react";
+import { electronTrpc } from "renderer/lib/electron-trpc";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
 import { StepError } from "renderer/routes/_authenticated/components/StepError";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import { findCompletedLogin } from "renderer/routes/_authenticated/settings/usage/components/UsageView/utils/findCompletedLogin";
-import { switchSignInCommand } from "renderer/routes/_authenticated/settings/usage/components/UsageView/utils/switchSignInCommand";
 import {
 	type UsageLogins,
 	useHostUsageLogins,
 } from "renderer/routes/_authenticated/settings/usage/hooks/useHostUsageLogins";
 import { CODING_AGENT_NAMES, type CodingAgentId } from "../../constants";
+import { agentSignInCommand } from "./utils/agentSignInCommand";
 
 interface AgentSignInTerminalProps {
 	agent: CodingAgentId;
@@ -38,6 +39,7 @@ export function AgentSignInTerminal({
 	const [found, setFound] = useState(false);
 	const baselineRef = useRef<UsageLogins | null>(null);
 	const logins = useHostUsageLogins(activeHostUrl, !found);
+	const binary = electronTrpc.codingAgents.status.useQuery({ agent });
 	const onSignedInRef = useRef(onSignedIn);
 	onSignedInRef.current = onSignedIn;
 
@@ -94,13 +96,9 @@ export function AgentSignInTerminal({
 				</Button>
 			</div>
 			<div className="h-[200px] overflow-hidden rounded-md border p-2">
-				{logins.data || !activeHostUrl ? (
+				{binary.isFetched && (logins.data || !activeHostUrl) ? (
 					<CommandTerminal
-						command={switchSignInCommand({
-							agent,
-							credentialKind: "subscription",
-							selection: null,
-						})}
+						command={agentSignInCommand(agent, binary.data?.path ?? null)}
 						onExit={(code) => {
 							setExitCode(code);
 							void logins.refetch();
