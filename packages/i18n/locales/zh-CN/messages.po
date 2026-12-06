@@ -20038,7 +20038,7 @@ msgid "Start a session"
 msgstr "开始一个会话"
 
 msgid "Start agent"
-msgstr "启动代理"
+msgstr "启动智能体"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "自动启动智能体：由 Sentry 错误、Linear 问题、GitHub 拉取请求触发，或按智能体自己设定的计划运行。"

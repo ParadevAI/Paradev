@@ -19,6 +19,7 @@ describe("stripHtml", () => {
 		expect(stripHtml("- <p>First</p>\n1. <p>Second</p>")).toBe(
 			"- First\n\n1. Second",
 		);
+		expect(stripHtml("- <P>Third</P>")).toBe("- Third");
 	});
 
 	test("inline tags leave the text joined", () => {
