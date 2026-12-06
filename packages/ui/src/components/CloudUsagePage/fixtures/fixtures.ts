@@ -954,9 +954,7 @@ export function workspaceArgs(which: WorkspaceRef["status"] | "long") {
 /** The asleep workspace with one boot for each way a boot can end, running and not recorded included. */
 export function everyBootEndArgs() {
 	const args = workspaceArgs("asleep");
-	const boots = NOW.boots.filter(
-		(boot) => boot.workspace?.id === args.workspaceId,
-	);
+	const boots = args.boots.data?.pages[0]?.items ?? [];
 	const ends = [null, ...cloudWorkspaceBootEndReasonValues];
 	return {
 		...args,
