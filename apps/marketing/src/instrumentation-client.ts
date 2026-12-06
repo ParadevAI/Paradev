@@ -126,7 +126,11 @@ async function initSentry() {
 		replaysSessionSampleRate: 0,
 		replaysOnErrorSampleRate: 0,
 		sendDefaultPii: true,
-		integrations: [
+		integrations: (defaults) => [
+			// Sazabi stores each session update as an empty record and has no release health.
+			...defaults.filter(
+				(integration) => integration.name !== "BrowserSession",
+			),
 			Sentry.thirdPartyErrorFilterIntegration({
 				filterKeys: ["superset-marketing"],
 				behaviour: "drop-error-if-exclusively-contains-third-party-frames",

@@ -50,9 +50,11 @@ Sentry.init({
 	replaysOnErrorSampleRate: 0,
 	sendDefaultPii: true,
 	debug: false,
-	// Drops events whose stacks contain no frames from our bundles (extension
-	// and wallet-injected code). Requires applicationKey in next.config.ts.
-	integrations: [
+	integrations: (defaults) => [
+		// Sazabi stores each session update as an empty record and has no release health.
+		...defaults.filter((integration) => integration.name !== "BrowserSession"),
+		// Drops events whose stacks contain no frames from our bundles (extension
+		// and wallet-injected code). Requires applicationKey in next.config.ts.
 		Sentry.thirdPartyErrorFilterIntegration({
 			filterKeys: ["superset-web"],
 			behaviour: "drop-error-if-exclusively-contains-third-party-frames",
