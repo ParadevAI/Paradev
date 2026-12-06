@@ -90,6 +90,9 @@ export default defineConfig({
 			"process.env.SENTRY_DSN_DESKTOP": defineEnv(
 				process.env.SENTRY_DSN_DESKTOP,
 			),
+			"process.env.SAZABI_SENTRY_DSN_DESKTOP": defineEnv(
+				process.env.SAZABI_SENTRY_DSN_DESKTOP,
+			),
 			"process.env.SENTRY_DSN_HOST_SERVICE": defineEnv(
 				process.env.SENTRY_DSN_HOST_SERVICE,
 			),
