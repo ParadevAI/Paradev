@@ -6,15 +6,21 @@ import {
 	type BuildCommandKey,
 	beginBuild,
 	boxSnapshotId,
+	boxStopped,
 	createBox,
+	createTemplateBox,
 	deleteFork,
+	dropTemplate,
+	enterLayout,
 	failBuildAndCleanUp,
 	makeFresh,
 	pruneOldGoldens,
 	readCommand,
+	sealBuildTemplate,
 	snapshotTaken,
 	startCommand,
 	stopBox,
+	templateDetached,
 } from "./build-steps";
 import { BUILD_LIMIT_MESSAGE, BUILD_LIMIT_MS, BUILD_POLL_MS } from "./limits";
 
@@ -40,14 +46,14 @@ export async function environmentBuildWorkflow(
 		}
 	}
 
-	async function runOnBox(key: BuildCommandKey) {
+	async function runOnBox(key: BuildCommandKey, box?: string) {
 		const secondsLeft = Math.floor((deadline - Date.now()) / 1000);
 		if (secondsLeft <= 0) throw new FatalError(BUILD_LIMIT_MESSAGE);
-		await startCommand(buildId, key, secondsLeft);
-		let state = await readCommand(buildId, key);
+		await startCommand(buildId, key, secondsLeft, box);
+		let state = await readCommand(buildId, key, box);
 		await waitFor(async () => {
 			if (state.exitCode !== null) return true;
-			state = await readCommand(buildId, key);
+			state = await readCommand(buildId, key, box);
 			return state.exitCode !== null;
 		});
 		if (state.exitCode === TIMED_OUT_EXIT_CODE) {
@@ -56,39 +62,77 @@ export async function environmentBuildWorkflow(
 		return { exitCode: state.exitCode ?? -1, tail: state.tail };
 	}
 
-	try {
-		const sourceRef = await beginBuild(buildId);
-		if (sourceRef === null) return "skipped";
-		if ((await createBox(buildId, sourceRef, true)) === "root-disk-agents") {
-			await makeFresh(buildId);
-			await deleteFork(buildId);
-			await createBox(buildId, sourceRef, false);
-		}
-
-		const checkout = await runOnBox("checkout");
+	async function checkoutAndInstall(box?: string) {
+		const checkout = await runOnBox("checkout", box);
 		if (checkout.exitCode !== 0) {
 			throw new FatalError(
 				`Could not fetch the repositories:\n${checkout.tail}`,
 			);
 		}
-		const install = await runOnBox("install");
+		const install = await runOnBox("install", box);
 		if (install.exitCode !== 0) {
 			throw new FatalError(
 				`[install] exited with ${install.exitCode}:\n${install.tail}`,
 			);
 		}
+	}
 
+	async function buildTemplate(templateDrive: string): Promise<boolean> {
+		try {
+			const box = await createTemplateBox(buildId, templateDrive);
+			await enterLayout(box);
+			await checkoutAndInstall(box);
+			await sealBuildTemplate(box);
+			await stopBox(buildId, box);
+			await waitFor(() => boxStopped(box));
+			if (await templateDetached(templateDrive)) return true;
+			throw new Error(`${templateDrive} is still attached`);
+		} catch (error) {
+			console.error(`[environment-build] ${buildId}: template dropped`, error);
+			await dropTemplate(buildId, templateDrive).catch(() => {});
+			return false;
+		}
+	}
+
+	let template: Promise<boolean | null> | null = null;
+	let templateDrive: string | null = null;
+	try {
+		const begun = await beginBuild(buildId);
+		if (begun === null) return "skipped";
+		const { sourceRef } = begun;
+		templateDrive = begun.templateDrive;
+		if (templateDrive) {
+			template = Promise.race([
+				buildTemplate(templateDrive),
+				sleep(Math.max(1, deadline - Date.now())).then(() => null),
+			]);
+		}
+		if ((await createBox(buildId, sourceRef, true)) === "root-disk-agents") {
+			await makeFresh(buildId);
+			await deleteFork(buildId);
+			await createBox(buildId, sourceRef, false);
+		}
+		await checkoutAndInstall();
 		const previousSnapshot = await boxSnapshotId(buildId);
 		await stopBox(buildId);
 		await waitFor(() => snapshotTaken(buildId, previousSnapshot));
-		if (!(await activateBuild(buildId, sourceRef))) {
+		const sealed = await (template ?? false);
+		if (sealed === null && templateDrive) {
+			await dropTemplate(buildId, templateDrive).catch(() => {});
+		}
+		const kept = sealed === true ? templateDrive : null;
+		if (!(await activateBuild(buildId, sourceRef, kept))) {
 			throw new FatalError(BUILD_ERRORS.environmentChanged);
 		}
 	} catch (error) {
+		await template;
 		await failBuildAndCleanUp(
 			buildId,
 			FatalError.is(error) ? error.message : BUILD_ERRORS.stoppedUnexpectedly,
 		);
+		if (templateDrive) {
+			await dropTemplate(buildId, templateDrive).catch(() => {});
+		}
 		return "failed";
 	}
 	try {

@@ -2,7 +2,7 @@
 
 import { useLingui } from "@lingui/react/macro";
 import { authClient } from "@superset/auth/client";
-import { rawErrorMessage } from "@superset/i18n/errors";
+import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
 import type { PlanTier } from "@superset/shared/billing";
 import { toast } from "@superset/ui/sonner";
 import { useMutation } from "@tanstack/react-query";
@@ -86,7 +86,12 @@ export function useBillingActions({
 			status,
 			error: rawErrorMessage(error),
 		});
-		toast.error(t({ message: "Could not start checkout. Please try again." }));
+		const fallback = t({
+			message: "Could not start checkout. Please try again.",
+		});
+		toast.error(
+			status === undefined ? fallback : errorMessage(error, fallback),
+		);
 	};
 
 	const attachConfirmed = async (options: UpgradeOptions) => {
@@ -123,6 +128,8 @@ export function useBillingActions({
 		try {
 			await attachConfirmed(pendingChange.options);
 			setPendingChange(null);
+		} catch (error) {
+			onCheckoutFailed(pendingChange.options, undefined, error);
 		} finally {
 			setIsConfirming(false);
 			await invalidatePlan();
@@ -181,6 +188,8 @@ export function useBillingActions({
 						onCheckoutFailed(options, ctx.response?.status, ctx.error),
 				},
 			);
+		} catch (error) {
+			onCheckoutFailed(options, undefined, error);
 		} finally {
 			setIsUpgrading(false);
 			await invalidatePlan();

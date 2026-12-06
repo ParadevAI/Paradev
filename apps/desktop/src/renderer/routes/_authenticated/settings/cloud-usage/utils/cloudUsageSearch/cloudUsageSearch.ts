@@ -3,7 +3,7 @@ import {
 	workspacesFilters,
 } from "@superset/ui/cloud-usage-page";
 
-/** `period` is a period id; absent means the newest. The rest are the Workspaces page's filters. */
+/** `period` is a period id, or `from..to` billing days for a custom range; absent means the newest. The rest are the Workspaces page's filters. */
 export function cloudUsageSearch(
 	search: Record<string, unknown>,
 ): { period?: string } & WorkspacesFilters {

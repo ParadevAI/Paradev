@@ -19,12 +19,13 @@ import {
 
 interface StarChartProps {
 	points: StarHistoryPoint[];
+	now?: Date;
 }
 
 // The cumulative star curve plus its per-period pace, with a granularity
 // toggle and a date-range filter. Shared by the public /starchart page and the
 // admin dashboard so both read the same numbers from the same code.
-export function StarChart({ points }: StarChartProps) {
+export function StarChart({ points, now }: StarChartProps) {
 	const [range, setRange] = useState<DateRange | undefined>(undefined);
 	const [granularity, setGranularity] = useState<"day" | "week">("week");
 
@@ -32,10 +33,10 @@ export function StarChart({ points }: StarChartProps) {
 		const first = points[0];
 		const last = points[points.length - 1];
 		return {
-			from: first ? parseLocalDate(first.date) : new Date(),
-			to: last ? parseLocalDate(last.date) : new Date(),
+			from: first ? parseLocalDate(first.date) : (now ?? new Date()),
+			to: last ? parseLocalDate(last.date) : (now ?? new Date()),
 		};
-	}, [points]);
+	}, [points, now]);
 
 	const weeklyPoints = useMemo(() => aggregateToWeekly(points), [points]);
 
@@ -59,10 +60,11 @@ export function StarChart({ points }: StarChartProps) {
 			computePeriodDeltas(
 				sourcePoints,
 				granularity === "day" ? DAY_MS : WEEK_MS,
+				now?.getTime(),
 			).filter((delta) =>
 				filteredPoints.some((point) => point.date === delta.date),
 			),
-		[sourcePoints, filteredPoints, granularity],
+		[sourcePoints, filteredPoints, granularity, now],
 	);
 
 	return (
@@ -109,7 +111,11 @@ export function StarChart({ points }: StarChartProps) {
 				</div>
 			) : (
 				<div className="rounded-lg border border-dashed border-border p-12 text-center text-muted-foreground">
-					<Trans>No stars in this range.</Trans>
+					{filteredPoints.length === 1 ? (
+						<Trans>Not enough history in this range to draw a chart.</Trans>
+					) : (
+						<Trans>No stars in this range.</Trans>
+					)}
 				</div>
 			)}
 		</div>

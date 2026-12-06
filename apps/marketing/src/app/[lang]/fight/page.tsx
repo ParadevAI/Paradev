@@ -8,7 +8,11 @@ import { cacheLife } from "next/cache";
 import { LeaderboardBackLink } from "@/app/[lang]/components/LeaderboardBackLink";
 import { LeaderboardHeader } from "@/app/[lang]/components/LeaderboardHeader";
 import { LeaderboardLayout } from "@/app/[lang]/components/LeaderboardLayout";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { fetchParticipant } from "@/app/[lang]/utils/fetchLeaderboard";
 import { initServerI18n } from "@/app/i18n-server";
 import { FightArena } from "./components/FightArena";
@@ -77,12 +81,12 @@ export async function generateMetadata({
 		title,
 		description,
 		alternates: localizedAlternates(lang, "/fight"),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: `${title} | ${BRAND.NAME}`,
 			description,
 			url: localeUrl(lang, "/fight"),
 			siteName: BRAND.NAME,
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: `${title} | ${BRAND.NAME}`,

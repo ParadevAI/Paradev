@@ -1,4 +1,5 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
 import { Button } from "@superset/ui/button";
 import {
@@ -252,7 +253,10 @@ function CheckStatusIcon({ status }: { status: PullRequestCheck["status"] }) {
 			);
 		case "pending":
 			return (
-				<LoaderCircle className="size-4 shrink-0 animate-spin text-amber-500 motion-reduce:animate-none" />
+				<SpinningIcon
+					icon={LoaderCircle}
+					className="size-4 shrink-0 animate-spin text-amber-500 motion-reduce:animate-none"
+				/>
 			);
 		default:
 			return (

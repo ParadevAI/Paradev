@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { Pane, Tab } from "../../../../types";
 import type { PaneRegistry, PaneTitleSource } from "../../../types";
@@ -45,6 +46,7 @@ export function useTabTitle<TData>(
 	tabs: Tab<TData>[],
 	registry: PaneRegistry<TData>,
 ): string {
+	const { t } = useLingui();
 	const titlePane = pickTabTitlePane(tab);
 	const reactiveTitle = useReactivePaneTitle(titlePane, registry)?.trim();
 
@@ -55,5 +57,6 @@ export function useTabTitle<TData>(
 		? registry[titlePane.kind]?.getTitle?.(titlePane)
 		: undefined;
 	if (staticTitle) return staticTitle;
-	return `Tab ${tabs.indexOf(tab) + 1}`;
+	const number = tabs.indexOf(tab) + 1;
+	return t({ message: `Tab ${number}` });
 }

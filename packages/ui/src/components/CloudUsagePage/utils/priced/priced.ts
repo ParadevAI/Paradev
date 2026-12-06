@@ -1,12 +1,4 @@
-import type {
-	CloudBoots,
-	CloudMetrics,
-	CloudPages,
-	CloudPeriod,
-	CloudQuery,
-	CloudUsage,
-	CloudUsageRow,
-} from "../../types";
+import type { CloudPages, CloudQuery } from "../../types";
 
 /** Null only when the included total itself is not known. */
 type KeepsNull = "includedUsd";
@@ -25,12 +17,6 @@ export type Priced<T> = T extends Date
 							: Priced<T[K]>;
 				}
 			: T;
-
-export type PricedUsage = Priced<CloudUsage>;
-export type PricedRow = Priced<CloudUsageRow>;
-export type PricedMetrics = Priced<CloudMetrics>;
-export type PricedBoots = Priced<CloudBoots>;
-export type PricedAllowance = Priced<NonNullable<CloudPeriod["allowance"]>>;
 
 const isDollars = (key: string) => key === "usd" || key.endsWith("Usd");
 
@@ -52,10 +38,17 @@ export function priced<T>(value: T): Priced<T> | null {
 	return check(value) ? (value as Priced<T>) : null;
 }
 
-/** Usage without prices is a load failure: the pages show usage in dollars only. */
-export function pricedQuery<T>(query: CloudQuery<T>): CloudQuery<Priced<T>> {
+/** Usage without prices is a load failure, unless the plan is unlimited: Autumn allows no price on it. */
+export function pricedQuery<T>(
+	query: CloudQuery<T>,
+	unlimited: boolean,
+): CloudQuery<T> {
 	const data =
-		query.data === undefined ? undefined : (priced(query.data) ?? undefined);
+		query.data === undefined || unlimited
+			? query.data
+			: priced(query.data) === null
+				? undefined
+				: query.data;
 	return {
 		data,
 		isError: query.isError || (query.data !== undefined && data === undefined),
@@ -63,14 +56,15 @@ export function pricedQuery<T>(query: CloudQuery<T>): CloudQuery<Priced<T>> {
 	};
 }
 
-export function pricedPages<T>(query: CloudPages<T>): CloudPages<Priced<T>> {
-	const pages = query.data?.pages.map(priced);
-	const all = pages?.every((page) => page !== null)
-		? (pages as Priced<T>[])
-		: undefined;
+export function pricedPages<T>(
+	query: CloudPages<T>,
+	unlimited: boolean,
+): CloudPages<T> {
+	const all =
+		unlimited || query.data?.pages.every((page) => priced(page) !== null);
 	return {
 		...query,
-		data: all && { pages: all },
-		isError: query.isError || (pages !== undefined && all === undefined),
+		data: all ? query.data : undefined,
+		isError: query.isError || (query.data !== undefined && !all),
 	};
 }

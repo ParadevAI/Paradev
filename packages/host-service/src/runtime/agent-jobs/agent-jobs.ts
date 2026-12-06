@@ -23,7 +23,6 @@ import {
 	JOB_LOG_FIELD_WIDTHS,
 } from "./jobLog";
 
-const ACTIVITY_INTERVAL_MS = 60_000;
 const RUNNING_FOR_INTERVAL_MS = 5_000;
 const KILL_GRACE_MS = 3_000;
 const MAX_CHUNK_BYTES = 256 * 1024;
@@ -64,7 +63,6 @@ interface LiveJob {
 
 export interface AgentJobRunnerOptions {
 	rootDir: string;
-	onActivity: (workspaceId: string) => void;
 	onFinish?: (meta: AgentJobMeta) => void;
 	now?: () => number;
 }
@@ -161,12 +159,7 @@ export class AgentJobRunner {
 			else this.finish(job, code === 0 ? "done" : "failed", code);
 		});
 
-		this.options.onActivity(input.workspaceId);
 		job.timers.push(
-			setInterval(
-				() => this.options.onActivity(input.workspaceId),
-				ACTIVITY_INTERVAL_MS,
-			),
 			setInterval(() => this.writeRunningFor(job), RUNNING_FOR_INTERVAL_MS),
 			setTimeout(
 				() => this.kill(jobId, "timed_out"),
@@ -175,6 +168,10 @@ export class AgentJobRunner {
 		);
 		for (const timer of job.timers) timer.unref();
 		return meta;
+	}
+
+	hasRunning(): boolean {
+		return this.live.size > 0;
 	}
 
 	get(sessionId: string, jobId: string): AgentJobMeta {

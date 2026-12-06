@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/core";
 import { db, dbWs } from "@superset/db/client";
 import {
+	cloudWorkspaces,
 	environmentBuilds,
 	environmentProjects,
 	environmentRepositories,
@@ -14,6 +15,7 @@ import { isCloudUsageRefusal, MACHINE_SIZES } from "@superset/shared/billing";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import { parseProjectConfig } from "@superset/shared/project-config";
 import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
+import { sandboxTemplateDrive } from "@superset/shared/sandbox/contract";
 import { SANDBOX_REGION_IDS } from "@superset/shared/sandbox/regions";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, or } from "drizzle-orm";
@@ -26,15 +28,19 @@ import {
 } from "../../lib/cloud-guards";
 import { controlTags } from "../../lib/control-log";
 import {
+	deleteOwnDrive,
 	deleteSandbox,
 	environmentRepositoryRows,
+	forkDetachedDrive,
 	loadRepositories,
 	primaryRepository,
 	promoteSandboxToEnvironment,
 	queueRulesReapply,
 	RepositoryError,
 	sandboxExists,
+	scrubTemplateDrive,
 	sortRepositories,
+	stopForDriveFork,
 	workspaceRepositories,
 } from "../../lib/sandbox";
 import {
@@ -48,6 +54,7 @@ import {
 	recordReplacedGolden,
 	restoreGolden,
 	startEnvironmentBuild,
+	templateBoxName,
 	undeletedGoldens,
 } from "../../lib/sandbox/environment-build";
 import { personProcedure, userError } from "../../trpc";
@@ -56,6 +63,7 @@ import { isLiveStatus } from "../cloud-workspace/live";
 import { assertMachineSizeOffered } from "../cloud-workspace/start";
 import { wakeAfterStop } from "../cloud-workspace/wake";
 import { verifyOrgAdmin } from "../integration/utils";
+import { archiveEnvironment } from "./archive";
 import { currentBundleSha } from "./current-bundle";
 import {
 	assertEnvironmentCapacity,
@@ -378,7 +386,7 @@ function toBuildView(
 		error: stale ? BUILD_ERRORS.stoppedUnexpectedly : build.error,
 		startedAt: build.startedAt,
 		finishedAt: build.finishedAt,
-		active: build.goldenRef !== null && build.goldenRef === activeRef,
+		active: (build.goldenRef ?? build.templateDrive) === activeRef,
 		restorable:
 			build.status === "succeeded" &&
 			build.goldenRef !== null &&
@@ -636,15 +644,18 @@ export const environmentRouter = {
 			const limit = target
 				? null
 				: await assertEnvironmentCapacity(workspace.organizationId);
-			const golden = await promoteSandboxToEnvironment({
-				sourceSandbox: workspace.providerSandboxId,
-				goldenName,
-				organizationId: workspace.organizationId,
-			});
-			const { stopped } = golden;
-			const restart = async () => {
+			const restart = async (stopped: { sessionId: string | null } | null) => {
 				if (!stopped) return;
-				await wakeAfterStop(workspace, stopped).catch((error) => {
+				const wakeUnlessMoved = async () => {
+					const [current] = await db
+						.select({ providerSandboxId: cloudWorkspaces.providerSandboxId })
+						.from(cloudWorkspaces)
+						.where(eq(cloudWorkspaces.id, workspace.id));
+					if (current?.providerSandboxId !== workspace.providerSandboxId)
+						return;
+					await wakeAfterStop(workspace, stopped);
+				};
+				await wakeUnlessMoved().catch((error) => {
 					console.error(
 						`[environment/promote] could not restart ${workspace.id} after its snapshot`,
 						error,
@@ -658,12 +669,64 @@ export const environmentRouter = {
 					});
 				});
 			};
+			const buildId = crypto.randomUUID();
+			const { workspaceDrive } = workspace;
+			let copy: {
+				region: string;
+				sourceRef: string;
+				goldenRef: string | null;
+				templateDrive: string | null;
+				stopped: { sessionId: string | null } | null;
+			};
+			if (workspaceDrive) {
+				const stopped = await stopForDriveFork(workspace.providerSandboxId);
+				const fork = await forkDetachedDrive(workspaceDrive, (region) =>
+					sandboxTemplateDrive(environmentId, buildId, region),
+				).finally(() => restart(stopped));
+				if (!fork) {
+					throw userError({
+						code: "CONFLICT",
+						message:
+							"The workspace started while it was being saved. Try again.",
+						i18nKey: "serverError.environment.workspaceStartedDuringPromote",
+					});
+				}
+				await scrubTemplateDrive({
+					box: templateBoxName(buildId),
+					...fork,
+					organizationId: workspace.organizationId,
+					environmentId,
+					buildId,
+				}).catch(async (error: unknown) => {
+					await deleteOwnDrive(fork.templateDrive);
+					throw error;
+				});
+				copy = {
+					...fork,
+					sourceRef: fork.templateDrive,
+					goldenRef: null,
+					stopped: null,
+				};
+			} else {
+				const golden = await promoteSandboxToEnvironment({
+					sourceSandbox: workspace.providerSandboxId,
+					goldenName,
+					organizationId: workspace.organizationId,
+					environmentId,
+				});
+				copy = {
+					...golden,
+					sourceRef: goldenName,
+					goldenRef: goldenName,
+					templateDrive: null,
+				};
+			}
 			const primaryRepositoryId = checkouts[0]?.repository.id ?? null;
 			const fromGolden = {
 				provider: workspace.provider,
 				sourceKind: "fork" as const,
-				sourceRef: goldenName,
-				region: golden.region,
+				sourceRef: copy.sourceRef,
+				region: copy.region,
 				bundleSha: await currentBundleSha(),
 				primaryRepositoryId,
 			};
@@ -759,6 +822,7 @@ export const environmentRouter = {
 						replacedAt: new Date(savedAt.getTime() - 1),
 					});
 					await tx.insert(environmentBuilds).values({
+						id: buildId,
 						environmentId,
 						organizationId: workspace.organizationId,
 						status: "succeeded",
@@ -766,31 +830,36 @@ export const environmentRouter = {
 						kind: "incremental",
 						repositoryIds: checkouts.map((entry) => entry.repository.id),
 						primaryRepositoryId,
-						goldenRef: goldenName,
+						goldenRef: copy.goldenRef,
+						templateDrive: copy.templateDrive,
 						startedAt: savedAt,
 						finishedAt: savedAt,
 					});
 					return saved;
 				})
 				.catch(async (error: unknown) => {
-					await deleteSandbox(goldenName).catch((cleanup: unknown) =>
+					const unused = copy.templateDrive ?? goldenName;
+					await (copy.templateDrive
+						? deleteOwnDrive(copy.templateDrive)
+						: deleteSandbox(goldenName, { madeByCaller: true })
+					).catch((cleanup: unknown) =>
 						console.error(
-							`[environment/promote] could not delete unused golden ${goldenName}`,
+							`[environment/promote] could not delete unused ${unused}`,
 							cleanup,
 						),
 					);
-					await restart();
+					await restart(copy.stopped);
 					throw error;
 				});
 			if (target) {
-				await pruneGoldens(row, `promote ${row.id}`).catch((error: unknown) =>
+				await pruneGoldens(row).catch((error: unknown) =>
 					console.error(
 						`[environment/promote] ${row.id} saved; could not prune its old goldens`,
 						error,
 					),
 				);
 			}
-			await restart();
+			await restart(copy.stopped);
 			return row;
 		}),
 
@@ -1008,19 +1077,7 @@ export const environmentRouter = {
 		.mutation(async ({ ctx, input }) => {
 			const environment = await loadEnvironment(input.id, ctx);
 			await assertCloudAccess(ctx, environment.organizationId);
-			const [archived] = await db
-				.update(environments)
-				.set({ archivedAt: new Date() })
-				.where(eq(environments.id, environment.id))
-				.returning({
-					sourceKind: environments.sourceKind,
-					sourceRef: environments.sourceRef,
-				});
-			// A golden is one environment's alone, and an archived environment
-			// never forks from it again; without this it bills storage forever.
-			if (archived?.sourceKind === "fork") {
-				await deleteSandbox(archived.sourceRef);
-			}
+			await archiveEnvironment(environment.id);
 			return { archived: true };
 		}),
 } satisfies TRPCRouterRecord;

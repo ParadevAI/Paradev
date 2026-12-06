@@ -1,9 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
-	approvalAsker,
 	composerAnswer,
 	deriveQueuedPrompts,
-	displayText,
 	launchConfigSelections,
 	runningTurnId,
 } from "@superset/chat/core";
@@ -12,7 +10,8 @@ import {
 	ItemBodiesProvider,
 	useApprovals,
 	useChatSession,
-	useTimeline,
+	usePendingPrompts,
+	useStoredHistory,
 } from "@superset/chat/react";
 import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
@@ -40,44 +39,25 @@ import {
 import { errorCopy } from "@/lib/errors";
 import { useColumnInset } from "@/lib/layout";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
+import { type TextRow, useChatTranscript } from "../../hooks/useChatTranscript";
 import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
+import { useStoredChatSnapshot } from "../../hooks/useStoredChatSnapshot";
+import { useTapHandlers } from "../../hooks/useTapHandlers";
 import { useActiveChatStore } from "../../stores/activeChatStore";
-import { useChatActivityStore } from "../../stores/chatActivityStore";
-import {
-	type ChatRow,
-	chatRows,
-	groupActivity,
-	groupPositions,
-	lastReplyKeys,
-} from "../../utils/chatRows";
+import { pendingOutbox } from "../../utils/pendingOutbox";
 import {
 	PULL_REQUEST_STATUS,
 	type PullRequestStatus,
 } from "../../utils/pullRequest";
-import { ChatRowView } from "../ChatRowView";
+import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
+import { ChatLoadState } from "./components/ChatLoadState";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
-import { useTapHandlers } from "./hooks/useTapHandlers";
-import { type TextRow, withRowText } from "./utils/withRowText";
 
 const CONFIG_OPTIONS_GRACE_MS = 1000;
 const BANNER_SPACE = 36;
-
-function activityTexts(
-	activity: ChatRow[],
-	snapshot: Parameters<typeof displayText>[0],
-): Record<string, string> {
-	return Object.fromEntries(
-		activity.flatMap((row) =>
-			row.kind === "item" &&
-			(row.item.kind === "reasoning" || row.item.kind === "agent_message")
-				? [[row.item.id, displayText(snapshot, row.item.id)]]
-				: [],
-		),
-	);
-}
 
 export type ChatAttachment = Omit<ChatAttachmentPart, "type">;
 
@@ -87,6 +67,11 @@ export interface ChatSessionViewHandle {
 
 interface ChatSessionViewProps {
 	sessionId: string;
+	/** The chat whose stored copy shows until this one loads: a resumed chat's is the chat it replaced. */
+	storedSessionId: string;
+	pendingPrompts: UserContent[][];
+	holdPendingPrompts: boolean;
+	onPendingPromptsSent: () => void;
 	workspaceId: string;
 	host: ChatHost;
 	hostUrl: string;
@@ -112,6 +97,10 @@ export const ChatSessionView = forwardRef<
 >(function ChatSessionView(
 	{
 		sessionId,
+		storedSessionId,
+		pendingPrompts,
+		holdPendingPrompts,
+		onPendingPromptsSent,
 		workspaceId,
 		host,
 		hostUrl,
@@ -136,27 +125,32 @@ export const ChatSessionView = forwardRef<
 	useEffect(() => () => client.close(), [client]);
 
 	const chat = useChatSession({ client });
-	const groups = useTimeline(chat.snapshot);
-	const rows = useMemo(
-		() => groupActivity(chatRows(groups, chat.outbox)),
-		[groups, chat.outbox],
-	);
-	const [textRowCache] = useState(() => new WeakMap<ChatRow, TextRow>());
-	const textRows = useMemo(
+	const stored = useStoredChatSnapshot({
+		workspaceId,
+		sessionId: storedSessionId,
+		kind: "chat",
+		fetch: false,
+	});
+	const shown = useStoredHistory(stored.snapshot, chat.snapshot);
+	usePendingPrompts({
+		held: holdPendingPrompts,
+		onSent: onPendingPromptsSent,
+		prompts: pendingPrompts,
+		ready: chat.status === "ready",
+		sendPrompt: chat.sendPrompt,
+	});
+	const outbox = useMemo(
 		() =>
-			withRowText(
-				rows,
-				(row) =>
-					row.kind === "item" &&
-					(row.item.kind === "agent_message" || row.item.kind === "reasoning")
-						? displayText(chat.snapshot, row.item.id)
-						: "",
-				textRowCache,
-			),
-		[rows, chat.snapshot, textRowCache],
+			pendingPrompts.length === 0
+				? chat.outbox
+				: [...chat.outbox, ...pendingOutbox(pendingPrompts)],
+		[chat.outbox, pendingPrompts],
 	);
-	const positions = useMemo(() => groupPositions(rows), [rows]);
-	const replyEnds = useMemo(() => lastReplyKeys(rows), [rows]);
+	const { textRows, positions, replyEnds, openActivity } = useChatTranscript(
+		shown,
+		outbox,
+		workspaceId,
+	);
 	const [dockHeight, setDockHeight] = useState(0);
 	const queued = useMemo(
 		() => deriveQueuedPrompts(chat.snapshot),
@@ -383,69 +377,36 @@ export const ChatSessionView = forwardRef<
 
 	const router = useRouter();
 	const headerHeight = useHeaderHeight();
-	const latest = useRef({ rows, snapshot: chat.snapshot });
-	latest.current = { rows, snapshot: chat.snapshot };
-	const openActivity = useCallback(
-		(key: string) => {
-			const { rows: current, snapshot } = latest.current;
-			const row = current.find((candidate) => candidate.key === key);
-			if (row?.kind !== "activity") return;
-			useChatActivityStore
-				.getState()
-				.open(key, row.rows, activityTexts(row.rows, snapshot));
-			router.push(`/(authenticated)/workspace/${workspaceId}/activity`);
-		},
-		[router, workspaceId],
-	);
-	const openActivityKey = useChatActivityStore((state) => state.openKey);
-	useEffect(() => {
-		if (!openActivityKey) return;
-		const row = rows.find((candidate) => candidate.key === openActivityKey);
-		if (row?.kind !== "activity") return;
-		useChatActivityStore
-			.getState()
-			.publish(row.rows, activityTexts(row.rows, chat.snapshot));
-	}, [openActivityKey, rows, chat.snapshot]);
 
 	const renderRow = useCallback(
-		({ item: { row, text }, index }: { item: TextRow; index: number }) => {
-			const position = positions[index] ?? "single";
-			const parent =
-				row.kind === "item"
-					? approvalAsker(chat.snapshot.items, row.item)
-					: undefined;
-			const asker = parent
-				? parent.title || t({ message: "Subagent" })
-				: undefined;
-			const endsGroup = position === "single" || position === "last";
-			return (
-				<View className={endsGroup ? "pb-5" : "pb-2.5"}>
-					<ChatRowView
-						asker={asker}
-						harness={harness}
-						hostUrl={hostUrl}
-						onDiscardPrompt={chat.discardPrompt}
-						onLongPressMessage={branchFrom}
-						onOpenActivity={openActivity}
-						onRespond={onRespond}
-						onRetryPrompt={chat.retryPrompt}
-						isLastReply={replyEnds.has(row.key)}
-						row={row}
-						text={text}
-					/>
-				</View>
-			);
-		},
+		({ item: { row, text }, index }: { item: TextRow; index: number }) => (
+			<ChatTranscriptRow
+				harness={harness}
+				hostUrl={hostUrl}
+				isLastReply={replyEnds.has(row.key)}
+				items={shown.items}
+				onDiscardPrompt={chat.discardPrompt}
+				onLongPressMessage={branchFrom}
+				onOpenActivity={openActivity}
+				onRespond={onRespond}
+				onRetryPrompt={chat.retryPrompt}
+				position={positions[index] ?? "single"}
+				row={row}
+				sessionId={sessionId}
+				text={text}
+			/>
+		),
 		[
+			sessionId,
 			harness,
 			hostUrl,
 			chat,
+			shown,
 			onRespond,
 			branchFrom,
 			positions,
 			replyEnds,
 			openActivity,
-			t,
 		],
 	);
 
@@ -500,6 +461,10 @@ export const ChatSessionView = forwardRef<
 					</Conversation>
 				</View>
 			</ItemBodiesProvider>
+			<ChatLoadState
+				empty={textRows.length === 0}
+				loading={!loaded || chat.history === "retrying"}
+			/>
 			<View
 				className="absolute inset-x-0 bottom-0 gap-2 pb-2"
 				style={{ paddingHorizontal: columnInset - 4 }}

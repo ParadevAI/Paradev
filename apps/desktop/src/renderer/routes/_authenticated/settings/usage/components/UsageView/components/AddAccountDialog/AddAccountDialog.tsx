@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	Dialog,
@@ -20,6 +21,7 @@ import {
 	LuLoaderCircle,
 	LuTerminal,
 } from "react-icons/lu";
+import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
@@ -96,6 +98,7 @@ export function AddAccountDialog({
 	switchTarget = null,
 }: AddAccountDialogProps) {
 	const { t } = useLingui();
+	const terminalAppearance = useTerminalAppearance();
 	const { activeHostUrl } = useLocalHostService();
 	const canRunLocally = !!hostUrl && hostUrl === activeHostUrl;
 	const [terminalAttempt, setTerminalAttempt] = useState(0);
@@ -207,7 +210,10 @@ export function AddAccountDialog({
 		<output className="min-w-0 text-xs text-muted-foreground">
 			{(!canRunLocally || terminalRunning || commandSucceeded) && (
 				<span className="flex items-center gap-2">
-					<LuLoaderCircle className="size-3.5 shrink-0 animate-spin" />
+					<SpinningIcon
+						icon={LuLoaderCircle}
+						className="size-3.5 shrink-0 animate-spin"
+					/>
 					<Trans>Waiting for sign-in…</Trans>
 				</span>
 			)}
@@ -418,7 +424,10 @@ export function AddAccountDialog({
 									</div>
 									{loginStatus}
 								</div>
-								<div className="h-[220px] p-3">
+								<div
+									className="h-[220px] p-3"
+									style={{ backgroundColor: terminalAppearance.background }}
+								>
 									<CommandTerminal
 										key={terminalAttempt}
 										command={command}

@@ -5,10 +5,9 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { msg } from "@lingui/core/macro";
 import {
+	serializePluginChange,
 	setAgentSetupTemplatesDir,
-	setupAgentIntegrations,
-	writeSharedDisabledAgentIds,
-	writeSharedDisabledSkillIds,
+	setupShellWrappers,
 } from "@superset/agent-setup";
 import { i18n, initI18nAsync } from "@superset/i18n";
 import { browserHistory, settings, workspaces } from "@superset/local-db";
@@ -23,7 +22,6 @@ import {
 	BrowserWindow,
 	dialog,
 	ipcMain,
-	Notification,
 	net,
 	protocol,
 	session,
@@ -41,14 +39,12 @@ import {
 	APP_PARTITION,
 	BROWSER_PARTITION,
 	DEFAULT_CONFIRM_ON_QUIT,
-	PLATFORM,
 	REGISTERED_PROTOCOL_SCHEMES,
 } from "shared/constants";
 import { sweepDevAppProfiles } from "./dev-app-profile-sweep";
 import { registerTelemetryIpc } from "./lib/analytics";
 import { getAppDisplayName } from "./lib/app-display-name";
 import { initAppState } from "./lib/app-state";
-import { requestAppleEventsAccess } from "./lib/apple-events-permission";
 import {
 	isInstallingUpdate,
 	isUpdateReadyToInstall,
@@ -84,13 +80,11 @@ import { getHostServiceCoordinator } from "./lib/host-service-coordinator";
 import { htmlPreviewProtocolHandler } from "./lib/html-preview-protocol";
 import { resolveAppLocale } from "./lib/language";
 import { localDb } from "./lib/local-db";
-import { requestLocalNetworkAccess } from "./lib/local-network-permission";
 import { menuEmitter } from "./lib/menu-events";
 import { allowRendererToReachDeviceHub } from "./lib/mobile-hub-origin";
 import {
 	adoptDesktopInstalls,
 	finishPendingOrganizationForget,
-	syncInstalledPluginMcpServers,
 } from "./lib/plugin-installs";
 import { portForwardManager } from "./lib/port-forward";
 import { ensureProjectIconsDir, getProjectIconPath } from "./lib/project-icons";
@@ -118,9 +112,12 @@ import {
 console.log("[main] Local database ready:", !!localDb);
 const IS_DEV = process.env.NODE_ENV === "development";
 
-void applyShellEnvToProcess().catch((error) => {
-	console.error("[main] Failed to apply shell environment:", error);
-});
+// Must stay first in the queue: CODEX_HOME / CLAUDE_CONFIG_DIR arrive with the shell env.
+void serializePluginChange(() =>
+	applyShellEnvToProcess().catch((error) => {
+		console.error("[main] Failed to apply shell environment:", error);
+	}),
+);
 
 // Keep the readable dock label separate from the stable storage identity.
 if (IS_DEV) {
@@ -242,33 +239,6 @@ export function focusMainWindow(): void {
 		// Triggers window creation via makeAppSetup's activate handler
 		app.emit("activate");
 	}
-}
-
-function registerWithMacOSNotificationCenter() {
-	if (!PLATFORM.IS_MAC || !Notification.isSupported()) return;
-
-	const registrationNotification = new Notification({
-		title: getAppDisplayName(),
-		body: " ",
-		silent: true,
-	});
-
-	let handled = false;
-	const cleanup = () => {
-		if (handled) return;
-		handled = true;
-		registrationNotification.close();
-	};
-
-	registrationNotification.on("show", () => {
-		cleanup();
-		console.log("[notifications] Registered with Notification Center");
-	});
-
-	// Fallback timeout in case macOS doesn't fire events
-	setTimeout(cleanup, 1000);
-
-	registrationNotification.show();
 }
 
 // macOS open-url can fire before the window exists (cold-start via protocol link).
@@ -554,9 +524,6 @@ if (!gotTheLock) {
 		if (getAppDisplayName() !== app.name) {
 			app.setAboutPanelOptions({ applicationName: getAppDisplayName() });
 		}
-		registerWithMacOSNotificationCenter();
-		requestAppleEventsAccess();
-		requestLocalNetworkAccess();
 
 		// Must register on both default session and the app's custom partition
 		const iconProtocolHandler = (request: Request) => {
@@ -701,29 +668,10 @@ if (!gotTheLock) {
 			},
 		);
 
-		try {
-			// The vite build copies @superset/agent-setup's templates (plus the
-			// bundled Claude plugin) next to this bundle; see vite/helpers.ts.
-			setAgentSetupTemplatesDir(path.join(__dirname, "templates"));
-			const settingsRow = localDb.select().from(settings).get();
-			const disabledAgentHooks = settingsRow?.disabledAgentHooks ?? [];
-			const disabledSkills = settingsRow?.disabledSkills ?? [];
-			// Mirror the disable lists so CLI-launched host-services on this
-			// machine honor them instead of re-provisioning disabled agents/skills.
-			writeSharedDisabledAgentIds(disabledAgentHooks);
-			writeSharedDisabledSkillIds(disabledSkills);
-			setupAgentIntegrations({
-				disabledAgentIds: disabledAgentHooks,
-				disabledSkillIds: disabledSkills,
-			});
-		} catch (error) {
-			console.error("[main] Failed to set up agent integrations:", error);
-		}
-		try {
-			syncInstalledPluginMcpServers();
-		} catch (error) {
-			console.error("[main] Failed to sync plugin MCP servers:", error);
-		}
+		// The vite build copies @superset/agent-setup's templates (plus the
+		// bundled Claude plugin) next to this bundle; see vite/helpers.ts.
+		setAgentSetupTemplatesDir(path.join(__dirname, "templates"));
+		setupShellWrappers();
 		void finishPendingOrganizationForget().catch((error) =>
 			console.error("[main] Failed to remove organization plugins:", error),
 		);

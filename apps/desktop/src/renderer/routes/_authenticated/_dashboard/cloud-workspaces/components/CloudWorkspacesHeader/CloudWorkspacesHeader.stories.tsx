@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { CloudWorkspacesHeader } from "./CloudWorkspacesHeader";
 
 const meta = {
@@ -57,12 +57,27 @@ type Story = StoryObj<typeof meta>;
 
 export const Everyone: Story = {};
 
+const openFilterWithValue =
+	(submenu: string, value: string): Story["play"] =>
+	async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: /Filter/ }),
+		);
+		const body = within(document.body);
+		await waitFor(() => expect(body.getByRole("menu")).toBeVisible());
+		await expect(
+			body.getByRole("menuitem", { name: new RegExp(submenu) }),
+		).toHaveTextContent(value);
+	};
+
 export const FilteredToPerson: Story = {
 	args: { personIds: ["kiet"] },
+	play: openFilterWithValue("People", "Kiet Ho"),
 };
 
 export const FilteredToProject: Story = {
 	args: { projectIds: ["p2", "none"] },
+	play: openFilterWithValue("Project", "2 projects"),
 };
 
 export const FiltersSetSortedByCreatedGroupedByPerson: Story = {

@@ -1,0 +1,214 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+	emptyState,
+	keepAliveRegistry,
+	longTitleState,
+	nestedSplitState,
+	PANES,
+	StoryWorkspace,
+	severalTabsState,
+	sideBySideState,
+	singlePaneState,
+	storyPaneActions,
+} from "./fixtures";
+
+const DEV_LINE = "$ bun dev";
+const STORE_LINE = "export function createWorkspaceStore<TData>(";
+const TESTS_LINE = "$ bun test packages/panes";
+const PREVIEW_LINE = "Dashboard preview";
+
+function left(element: HTMLElement): number {
+	return element.getBoundingClientRect().left;
+}
+
+function top(element: HTMLElement): number {
+	return element.getBoundingClientRect().top;
+}
+
+function headerButtons(
+	canvasElement: HTMLElement,
+	paneTitle: string,
+): [HTMLElement, HTMLElement] {
+	const header = within(canvasElement)
+		.getByTitle(paneTitle)
+		.closest<HTMLElement>(".cursor-grab");
+	if (!header) throw new Error(`No pane header for ${paneTitle}`);
+	const [splitButton, closeButton] = within(header).getAllByRole("button");
+	if (!splitButton || !closeButton) {
+		throw new Error(`The header of ${paneTitle} has no actions`);
+	}
+	return [splitButton, closeButton];
+}
+
+const meta = {
+	title: "Panes/Workspace",
+	component: StoryWorkspace,
+	decorators: [
+		(Story) => (
+			<div className="h-[560px] w-full overflow-hidden rounded-md border border-border">
+				<Story />
+			</div>
+		),
+	],
+	args: {
+		initialState: singlePaneState,
+		paneActions: storyPaneActions(),
+		onAddTab: fn(),
+		onTabRenamed: fn(),
+	},
+} satisfies Meta<typeof StoryWorkspace>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const SinglePane: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText(DEV_LINE)).toBeVisible();
+		await expect(canvas.getAllByText(PANES.dev.data.title)).toHaveLength(2);
+	},
+};
+
+export const SplitSideBySide: Story = {
+	args: { initialState: sideBySideState },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const first = await canvas.findByText(DEV_LINE);
+		const second = canvas.getByText(STORE_LINE);
+		await expect(second).toBeVisible();
+		await expect(left(second)).toBeGreaterThan(left(first) + 260);
+		await expect(top(second)).toBe(top(first));
+	},
+};
+
+export const NestedSplit: Story = {
+	args: { initialState: nestedSplitState },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const editor = await canvas.findByText(STORE_LINE);
+		const upper = canvas.getByText(DEV_LINE);
+		const lower = canvas.getByText(TESTS_LINE);
+		await expect(left(upper)).toBeGreaterThan(left(editor) + 260);
+		await expect(left(lower)).toBe(left(upper));
+		await expect(top(lower)).toBeGreaterThan(top(upper) + 160);
+	},
+};
+
+export const SeveralTabs: Story = {
+	args: { initialState: severalTabsState, onTabClick: fn() },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText(STORE_LINE)).toBeVisible();
+		await userEvent.click(canvas.getByText(PANES.preview.data.title));
+		await expect(await canvas.findByText(PREVIEW_LINE)).toBeVisible();
+		await expect(canvas.queryByText(STORE_LINE)).not.toBeInTheDocument();
+		await expect(args.onTabClick).toHaveBeenCalledTimes(1);
+	},
+};
+
+export const KeepsHiddenTabsMounted: Story = {
+	args: {
+		initialState: severalTabsState,
+		registry: keepAliveRegistry,
+		keepAliveTabs: 2,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText(STORE_LINE);
+		await userEvent.click(canvas.getByText(PANES.preview.data.title));
+		await expect(await canvas.findByText(PREVIEW_LINE)).toBeVisible();
+		await expect(
+			canvas.getByText(STORE_LINE).closest("[inert]"),
+		).toHaveAttribute("aria-hidden", "true");
+	},
+};
+
+export const Empty: Story = {
+	args: { initialState: emptyState },
+	play: async ({ canvasElement }) => {
+		await expect(
+			await within(canvasElement).findByText("No tabs open"),
+		).toBeVisible();
+	},
+};
+
+export const EmptyWithCustomState: Story = {
+	args: {
+		initialState: emptyState,
+		renderEmptyState: () => (
+			<div className="flex flex-col items-center gap-1">
+				<span className="text-foreground">Nothing is open</span>
+				<span className="text-xs">Open a terminal, a file or a browser.</span>
+			</div>
+		),
+	},
+};
+
+export const LongPaneTitle: Story = {
+	args: { initialState: longTitleState },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const header = await canvas.findByTitle(PANES.longTitle.data.title);
+		await expect(header.scrollWidth).toBeGreaterThan(header.clientWidth);
+		await expect(canvas.getByText(DEV_LINE)).toBeVisible();
+	},
+};
+
+export const Unfocused: Story = {
+	args: { initialState: nestedSplitState, isFocused: false },
+};
+
+export const Cards: Story = {
+	args: { initialState: nestedSplitState, appearance: "cards" },
+	decorators: [
+		(Story) => (
+			<div className="h-full bg-muted/40">
+				<Story />
+			</div>
+		),
+	],
+};
+
+export const CardsFlush: Story = {
+	args: { initialState: nestedSplitState, appearance: "cards", flush: true },
+};
+
+export const PaneAside: Story = {
+	args: {
+		initialState: sideBySideState,
+		renderBelowTabBar: () => (
+			<div className="flex h-8 shrink-0 items-center border-b border-border px-3 text-xs text-muted-foreground">
+				Presets: dev server, tests, lint
+			</div>
+		),
+		renderPaneAside: () => (
+			<aside className="absolute inset-y-0 right-0 w-40 border-l border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+				Activity
+			</aside>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const aside = await canvas.findByText("Activity");
+		await expect(left(aside)).toBeGreaterThan(
+			left(canvas.getByText(STORE_LINE)),
+		);
+	},
+};
+
+export const SplitsAndClosesFromHeader: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText(DEV_LINE);
+		const [splitButton] = headerButtons(canvasElement, PANES.dev.data.title);
+		await userEvent.click(splitButton);
+		await expect(await canvas.findByText("$ git status")).toBeVisible();
+		const [, closeButton] = headerButtons(canvasElement, "zsh");
+		await userEvent.click(closeButton);
+		await waitFor(() =>
+			expect(canvas.queryByText("$ git status")).not.toBeInTheDocument(),
+		);
+		await expect(canvas.getByText(DEV_LINE)).toBeVisible();
+	},
+};

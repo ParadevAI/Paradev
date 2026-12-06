@@ -4,6 +4,7 @@ import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
 import { draftText } from "@superset/chat-ui/PromptInput";
 import { errorMessage } from "@superset/i18n/errors";
 import {
+	findModelLevel,
 	getAgentEffortSupport,
 	getAgentEfforts,
 	getAgentModelSupport,
@@ -13,6 +14,7 @@ import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { hostLaunchesChatWithEffort } from "@superset/shared/host-version";
 import { Button } from "@superset/ui/button";
 import { isEnterSubmit } from "@superset/ui/lib/keyboard";
 import { toast } from "@superset/ui/sonner";
@@ -26,6 +28,7 @@ import { LuGitPullRequest } from "react-icons/lu";
 import { GitHubStarPill } from "renderer/components/GitHubStarPill";
 import { env } from "renderer/env.renderer";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
+import { useHostServiceInfo } from "renderer/hooks/host-service/useHostServiceInfo";
 import { resolveHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
@@ -467,6 +470,7 @@ export function NewWorkspaceScreen({
 			}) ?? null
 		);
 	}, [hostId, machineId, activeHostUrl, activeOrganizationId, relayUrl]);
+	const launchHostInfo = useHostServiceInfo(isCloudHost ? null : launchHostUrl);
 	const githubProviders = useGitHubMentionProviders(
 		useMemo(
 			() =>
@@ -595,6 +599,7 @@ export function NewWorkspaceScreen({
 	const acpChatEnabled = useAcpChatEnabled();
 	const {
 		catalogs,
+		catalogEfforts,
 		defaultEffortLabel,
 		modelSupport,
 		selectedModel,
@@ -613,8 +618,17 @@ export function NewWorkspaceScreen({
 		: undefined;
 	const { selectedEffort, setSelectedEffort } = useAgentEffortPreference(
 		EFFORT_STORAGE_KEY,
-		effortSupport ? selectedPresetId : null,
+		effortSupport || catalogEfforts?.length ? selectedPresetId : null,
+		catalogEfforts?.map((effort) => effort.id),
 	);
+	const catalogModels = catalogs[selectedAgent]?.models;
+	useEffect(() => {
+		if (!selectedModel || !catalogModels) return;
+		const level = findModelLevel(catalogModels, selectedModel);
+		if (!level) return;
+		setSelectedModel(level.model.id);
+		setSelectedEffort(level.effort.id);
+	}, [catalogModels, selectedModel, setSelectedModel, setSelectedEffort]);
 	// Codex's top effort is missing on its Luna models and cursor-agent
 	// has a ladder for only some models, so the offered list follows the model
 	// picker and the control disappears when there is nothing to offer. A
@@ -622,20 +636,26 @@ export function NewWorkspaceScreen({
 	// launches) as the agent default.
 	const effortOptions = useMemo(
 		() =>
-			selectedPresetId &&
-			(!selectedModel ||
-				getAgentModelSupport(selectedPresetId)?.models.some(
-					(entry) => entry.id === selectedModel,
-				))
-				? getAgentEfforts(selectedPresetId, selectedModel ?? undefined)
-				: [],
-		[selectedPresetId, selectedModel],
+			catalogEfforts?.length
+				? catalogEfforts
+				: selectedPresetId &&
+						(!selectedModel ||
+							getAgentModelSupport(selectedPresetId)?.models.some(
+								(entry) => entry.id === selectedModel,
+							))
+					? getAgentEfforts(selectedPresetId, selectedModel ?? undefined)
+					: [],
+		[catalogEfforts, selectedPresetId, selectedModel],
 	);
-	const effortForLaunch = effortOptions.some(
+	const launchedEffort = effortOptions.find(
 		(option) => option.id === selectedEffort,
-	)
-		? selectedEffort
-		: null;
+	);
+	const launchedEffortModel =
+		launchedEffort && "model" in launchedEffort
+			? launchedEffort.model
+			: undefined;
+	const effortForLaunch =
+		launchedEffort && !launchedEffortModel ? launchedEffort.id : null;
 	const modeSupport = selectedPresetId
 		? getAgentModeSupport(selectedPresetId)
 		: undefined;
@@ -789,7 +809,7 @@ export function NewWorkspaceScreen({
 		projectId,
 		selectedAgent,
 		selectedPresetId,
-		modelForLaunch,
+		launchedEffortModel ?? modelForLaunch,
 		effortForLaunch,
 		modeForLaunch,
 		uploadAttachments,
@@ -797,6 +817,7 @@ export function NewWorkspaceScreen({
 		resolvedEnvironment?.id ?? null,
 		hostId,
 		isSession,
+		hostLaunchesChatWithEffort(launchHostInfo.data?.version),
 	);
 
 	const submitBlocker = useMemo<string | null>(() => {

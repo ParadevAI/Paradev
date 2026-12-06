@@ -34,7 +34,7 @@ const { loadChatHistory } = await import("./utils/loadChatHistory");
 const { chatMoveRouter } = await import("../chat-move");
 const { abandonWorkspaceMove, attachWorkspaceMove, beginWorkspaceMove } =
 	await import("../chat-move/utils/createWorkspaceMove");
-const { failChatMovesTo } = await import("../chat-move/utils/queueChatMove");
+const { failChatMovesTo } = await import("../chat-move/utils/failChatMovesTo");
 const { workspaceMoveRouter } = await import("../workspace-move");
 const { buildChatImport, completeChatMove, runChatMove } = await import(
 	"../chat-move/utils/runChatMove"
@@ -788,7 +788,10 @@ describe("workspace moves", () => {
 			organizationId: ORG,
 			userId: USER,
 		});
-		await failChatMovesTo(MY_CLOUD, "The cloud workspace could not start");
+		await failChatMovesTo(
+			{ id: MY_CLOUD, organizationId: ORG },
+			"The cloud workspace could not start",
+		);
 		expect(await loadWorkspaceMove(workspaceMoveId)).toMatchObject({
 			status: "failed",
 			error: "The cloud workspace could not start",
@@ -917,7 +920,9 @@ describe("workspace move safety", () => {
 
 describe("chat moves", () => {
 	// A move still arriving would stop later tests moving chats out of this workspace.
-	afterEach(() => failChatMovesTo(MY_CLOUD, "test over"));
+	afterEach(() =>
+		failChatMovesTo({ id: MY_CLOUD, organizationId: ORG }, "test over"),
+	);
 
 	beforeEach(() => {
 		WORKSPACE = crypto.randomUUID();
@@ -1432,7 +1437,7 @@ describe("chat moves", () => {
 			),
 		).rejects.toThrow();
 		expect((await moveOf(move.id)).status).toBe("copying");
-		await failChatMovesTo(MY_CLOUD, "test over");
+		await failChatMovesTo({ id: MY_CLOUD, organizationId: ORG }, "test over");
 
 		const second = await createChatMove({
 			chatSessionId: await chatOnLaptop(),

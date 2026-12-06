@@ -62,7 +62,7 @@ export async function POST(request: Request) {
 		return Response.json({ error: "Invalid JSON payload" }, { status: 400 });
 	}
 
-	// Iced organizations are not filtered here: `integrations/jobs/suspend`
+	// Iced organizations are not filtered here: `suspendIcedIntegrations`
 	// suspends their installations and GitHub stops delivering, which costs
 	// this route nothing per event. An installation this deployment never saw
 	// is dropped before the delivery is recorded, unless the event is the one

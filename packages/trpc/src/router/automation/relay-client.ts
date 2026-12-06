@@ -28,6 +28,17 @@ export class RelayDispatchError extends Error {
 }
 
 /**
+ * The host did not answer before the deadline. Not a {@link RelayDispatchError}:
+ * the host may still finish the work, so the outcome is unknown.
+ */
+export class HostTimeoutError extends Error {
+	constructor(procedure: string, timeoutMs: number, options?: ErrorOptions) {
+		super(`${procedure}: no response within ${timeoutMs / 1000}s`, options);
+		this.name = "HostTimeoutError";
+	}
+}
+
+/**
  * Extract the host-side message from a tRPC error envelope so callers store
  * "agents.run: Workspace … not found" instead of the raw JSON blob.
  */
@@ -134,11 +145,13 @@ async function hostServiceRequest<TOutput>(
 	procedure: string,
 	request: { method: "GET" | "POST"; url: string; body?: string },
 ): Promise<TOutput> {
+	const timeoutMs = options.timeoutMs ?? 25_000;
 	const controller = new AbortController();
-	const timer = setTimeout(
-		() => controller.abort(),
-		options.timeoutMs ?? 25_000,
-	);
+	let timedOut = false;
+	const timer = setTimeout(() => {
+		timedOut = true;
+		controller.abort();
+	}, timeoutMs);
 
 	let response: Response;
 	try {
@@ -151,6 +164,9 @@ async function hostServiceRequest<TOutput>(
 			body: request.body,
 			signal: controller.signal,
 		});
+	} catch (err) {
+		if (!timedOut) throw err;
+		throw new HostTimeoutError(procedure, timeoutMs, { cause: err });
 	} finally {
 		clearTimeout(timer);
 	}

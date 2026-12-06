@@ -4,11 +4,24 @@ import type { BuiltinAgentId } from "@superset/shared/agent-catalog";
 import { SANDBOX_TELEMETRY_KEYS } from "@superset/shared/sandbox/contract";
 import { gateSentryTransport } from "@superset/shared/sentry-gate";
 import { createSentryEventThrottle } from "@superset/shared/sentry-throttle";
+import { z } from "zod";
+import { HOST_SERVICE_VERSION } from "./install-source";
 import { createBoxLogFilter } from "./runtime/box-log-filter";
 import { getManagedEnv } from "./runtime/sandbox-managed-env";
+import {
+	createSazabiLogs,
+	otlpHttpLogExporter,
+	type SazabiLogs,
+} from "./runtime/sazabi-logs";
 import type { TerminalAgentEndReason } from "./terminal-agents/types";
 
 let initialized = false;
+let sazabiLogs: SazabiLogs | null = null;
+
+const sentryEnvSchema = z.object({
+	HOST_SERVICE_SENTRY_DSN: z.string().min(1),
+	HOST_SERVICE_SAZABI_OTLP_URL: z.string().url(),
+});
 
 // Shared across the process: the point is to notice a repeat, which needs one
 // instance rather than one per call.
@@ -27,15 +40,22 @@ export function initSentry(options: { organizationId?: string }): void {
 	const sentryOptions = hostSentryOptions(process.env, options.organizationId);
 	if (!sentryOptions) return;
 	Sentry.init(sentryOptions);
+	const logs = hostSazabiLogs(process.env, options.organizationId);
+	if (logs) {
+		Sentry.getClient()?.on("afterCaptureLog", logs.emit);
+		process.on("beforeExit", () => void logs.flush(2_000));
+	}
+	sazabiLogs = logs;
 	initialized = true;
 }
 
-export function hostSentryOptions(
+function hostTelemetry(
 	env: NodeJS.ProcessEnv,
 	organizationId: string | undefined,
-): Sentry.NodeOptions | null {
-	const dsn = env.HOST_SERVICE_SENTRY_DSN;
-	if (!dsn || !isTelemetryEnabled({ env })) return null;
+) {
+	if (!env.HOST_SERVICE_SENTRY_DSN) return null;
+	const parsed = sentryEnvSchema.parse(env);
+	if (!isTelemetryEnabled({ env })) return null;
 	const tags = {
 		service: "host-service",
 		[SANDBOX_TELEMETRY_KEYS.organizationId]: organizationId,
@@ -45,17 +65,59 @@ export function hostSentryOptions(
 		image_tag: env.SUPERSET_SANDBOX_IMAGE_TAG,
 		provider: env.SUPERSET_SANDBOX_PROVIDER,
 	};
-	const boxLogs = boxLogsEnabled(env);
+	return {
+		dsn: parsed.HOST_SERVICE_SENTRY_DSN,
+		otlpUrl: parsed.HOST_SERVICE_SAZABI_OTLP_URL,
+		tags,
+		attributes: { ...tags, "log.source": "host-service" },
+		boxLogs: boxLogsEnabled(env),
+	};
+}
+
+/** The box log lines Sentry keeps, also sent to Sazabi over OTLP. */
+export function hostSazabiLogs(
+	env: NodeJS.ProcessEnv,
+	organizationId: string | undefined,
+	exporter = otlpHttpLogExporter,
+): SazabiLogs | null {
+	const telemetry = hostTelemetry(env, organizationId);
+	if (!telemetry?.boxLogs) return null;
+	return createSazabiLogs({
+		exporter: exporter(telemetry.otlpUrl),
+		resource: {
+			"service.name": "host-service",
+			"service.version":
+				env.HOST_SERVICE_SENTRY_RELEASE ?? HOST_SERVICE_VERSION,
+			"deployment.environment.name": env.HOST_SERVICE_SENTRY_ENVIRONMENT,
+			run_mode: env.SUPERSET_HOST_RUN_MODE,
+		},
+		attributes: telemetry.attributes,
+		enabled: () => isTelemetryEnabled({ env }),
+	});
+}
+
+export function hostSentryOptions(
+	env: NodeJS.ProcessEnv,
+	organizationId: string | undefined,
+): Sentry.NodeOptions | null {
+	const telemetry = hostTelemetry(env, organizationId);
+	if (!telemetry) return null;
+	const { dsn, otlpUrl, tags, attributes, boxLogs } = telemetry;
+	const otlpHost = new URL(otlpUrl).host;
 	return {
 		dsn,
 		// Explicit: from SDK 10.71 logs are on unless this says otherwise.
 		enableLogs: boxLogs,
+		// The bundle inlines every package these hooks would patch.
+		registerEsmLoaderHooks: false,
 		beforeSendLog: boxLogs
 			? createBoxLogFilter({
 					secrets: () => [
 						...Object.values(getManagedEnv()),
 						env.HOST_SERVICE_SECRET ?? "",
 						dsn,
+						otlpUrl,
+						otlpHost,
 					],
 					reportDropped: (dropped, windowStartedAt) =>
 						logBoxEvent(
@@ -74,6 +136,9 @@ export function hostSentryOptions(
 		// sent 135k copies of one `spawn EBADF` from seven machines last month.
 		beforeSend: (event) =>
 			isTelemetryEnabled({ env }) ? throttleRepeats(event) : null,
+		// The intake host carries the Sazabi write key.
+		beforeBreadcrumb: (breadcrumb) =>
+			String(breadcrumb.data?.url ?? "").includes(otlpHost) ? null : breadcrumb,
 		transport: gateSentryTransport(Sentry.makeNodeTransport, () =>
 			isTelemetryEnabled({ env }),
 		),
@@ -91,10 +156,7 @@ export function hostSentryOptions(
 					]
 				: []),
 		],
-		initialScope: {
-			tags,
-			attributes: { ...tags, "log.source": "host-service" },
-		},
+		initialScope: { tags, attributes },
 	};
 }
 
@@ -125,6 +187,13 @@ interface BoxEventAttributes {
 		"memory.available_mb": number;
 		"memory.floor_mb": number;
 		"memory.limit_mb": number;
+	};
+	"agents.boot_resume": {
+		"resume.candidates": number;
+		"resume.resumed": number;
+		"resume.over_limit": number;
+		"resume.outside_window": number;
+		"resume.without_session": number;
 	};
 	"hook.finished": { "hook.exit": number | NodeJS.Signals; ms: number };
 	"box.logs.dropped": {
@@ -158,7 +227,7 @@ export async function captureFatalStartupError(error: unknown): Promise<void> {
 	if (!initialized) return;
 	Sentry.captureException(error);
 	try {
-		await Sentry.flush(2_000);
+		await Promise.all([Sentry.flush(2_000), sazabiLogs?.flush(2_000)]);
 	} catch {
 		// Best-effort — the process is exiting either way.
 	}

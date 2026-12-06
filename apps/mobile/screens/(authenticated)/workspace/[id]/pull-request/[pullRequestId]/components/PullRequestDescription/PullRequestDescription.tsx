@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { PostHogMaskView } from "posthog-react-native";
 import { useMemo, useState } from "react";
 import { Linking, Pressable, useWindowDimensions, View } from "react-native";
 import { EnrichedMarkdownText } from "react-native-enriched-markdown";
@@ -35,7 +36,7 @@ export function PullRequestDescription({ body }: { body: string }) {
 				className="overflow-hidden"
 				style={overflows && !expanded ? { height: collapsedHeight } : undefined}
 			>
-				<View
+				<PostHogMaskView
 					onLayout={(event) => {
 						const height = event.nativeEvent.layout.height;
 						if (fullHeight !== null || height <= 0) return;
@@ -51,7 +52,7 @@ export function PullRequestDescription({ body }: { body: string }) {
 						}}
 						selectable
 					/>
-				</View>
+				</PostHogMaskView>
 				{overflows && !expanded ? <FadeOut height={56} /> : null}
 			</View>
 			{overflows ? (

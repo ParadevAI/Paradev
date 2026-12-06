@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { workspaceTrpc } from "@superset/workspace-client";
 import { type ReactNode, useMemo } from "react";
 import { LuLoader } from "react-icons/lu";
@@ -120,7 +121,7 @@ function SideBody({
 	if (content.kind === "loading") {
 		return (
 			<SideMessage>
-				<LuLoader className="size-5 animate-spin" />
+				<SpinningIcon icon={LuLoader} className="size-5 animate-spin" />
 			</SideMessage>
 		);
 	}

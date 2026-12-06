@@ -7,5 +7,6 @@ export {
 	pendingLaunchSurface,
 	releasePendingCloudChat,
 	seedPendingCloudLaunch,
+	setPendingLaunchSurface,
 	withPendingCloudLaunch,
 } from "./pendingCloudLaunch";

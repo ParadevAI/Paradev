@@ -68,7 +68,6 @@ import { mcpContextLine } from "../../utils/mcpServerChips";
 import { elementsForChips } from "../../utils/messageElements";
 import { AccountLimitNotice } from "./components/AccountLimitNotice";
 import { ContextWindowRing } from "./components/ContextWindowRing";
-import { EnvironmentSetupNotice } from "./components/EnvironmentSetupNotice";
 import { FILE_SEARCH_LIMIT } from "./constants";
 import { useAppCommands } from "./hooks/useAppCommands";
 import {
@@ -81,6 +80,7 @@ import { useLinkChips } from "./hooks/useLinkChips";
 import { useMcpServerPicker } from "./hooks/useMcpServerPicker";
 import { useStatusDialog } from "./hooks/useStatusDialog";
 import { useUploadAttachments } from "./hooks/useUploadAttachments";
+import { isUnclaimedEscape } from "./utils/isUnclaimedEscape";
 
 export type SubagentBlock = "agent" | "ended" | "stopped" | "failed" | "host";
 
@@ -95,6 +95,7 @@ export type ComposerHandle = Pick<
 	PromptInputHandle,
 	"restoreDraft" | "addFiles" | "addQuote" | "focus"
 > & {
+	insertPrompt: (prompt: string) => void;
 	returnFocus: (recallHistory?: boolean) => void;
 	openModelPicker: () => void;
 };
@@ -244,9 +245,20 @@ export const Composer = memo(function Composer({
 			[workspace?.projectId, hostUrl],
 		),
 	);
-	const uploadAttachments = useUploadAttachments(workspaceId);
+	const {
+		send: uploadAttachments,
+		trackAttached,
+		uploading,
+	} = useUploadAttachments(workspaceId);
 	const { storedDraft, onDraftChange, clearDraft, takeDraft } =
 		useComposerDraft(draftKey, draftPersisted);
+	const changeDraft = useCallback(
+		(draft: ComposerDraft) => {
+			onDraftChange(draft);
+			trackAttached(draft.attachments.map((attachment) => attachment.file));
+		},
+		[onDraftChange, trackAttached],
+	);
 	const [editorResets, setEditorResets] = useState(0);
 	const blockedDraftSink = useRef(onDraftBlocked);
 	useLayoutEffect(() => {
@@ -293,6 +305,19 @@ export const Composer = memo(function Composer({
 				promptInputRef.current?.restoreDraft(draft),
 			addFiles: (files: File[]) => promptInputRef.current?.addFiles(files),
 			addQuote: (text: string) => promptInputRef.current?.addQuote(text),
+			insertPrompt: (prompt: string) => {
+				const input = promptInputRef.current;
+				if (!input) return;
+				input.restoreDraft({
+					segments: [
+						{
+							type: "text",
+							text: input.isEmpty() ? prompt : `\n\n${prompt}`,
+						},
+					],
+					attachments: [],
+				});
+			},
 			focus: focusInput,
 			returnFocus,
 			openModelPicker: () => changeModelPickerOpen(true),
@@ -342,6 +367,11 @@ export const Composer = memo(function Composer({
 	useEffect(() => {
 		if (!isActive || readOnly) return;
 		const onKeyDown = (event: KeyboardEvent) => {
+			if (isUnclaimedEscape(event)) {
+				event.preventDefault();
+				promptInputRef.current?.focus();
+				return;
+			}
 			if (event.key !== "/" || event.defaultPrevented) return;
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
 			if (event.isComposing || event.getModifierState("AltGraph")) return;
@@ -675,17 +705,6 @@ export const Composer = memo(function Composer({
 		[availableCommands, blocked, runTyped, send, t, target],
 	);
 
-	const insertSetupPrompt = useCallback((prompt: string) => {
-		const input = promptInputRef.current;
-		if (!input) return;
-		input.restoreDraft({
-			segments: [
-				{ type: "text", text: input.isEmpty() ? prompt : `\n\n${prompt}` },
-			],
-			attachments: [],
-		});
-	}, []);
-
 	return (
 		<div
 			ref={rootRef}
@@ -702,13 +721,6 @@ export const Composer = memo(function Composer({
 					workspaceId={workspaceId}
 				/>
 			)}
-			{!target && (
-				<EnvironmentSetupNotice
-					className={CHAT_COLUMN_CLASSNAME}
-					workspaceId={workspaceId}
-					onSetUp={insertSetupPrompt}
-				/>
-			)}
 			<div className={cn(readOnly && "opacity-50")} inert={readOnly}>
 				<AgentComposer
 					className={CHAT_COLUMN_CLASSNAME}
@@ -719,7 +731,7 @@ export const Composer = memo(function Composer({
 					history={history}
 					key={`${draftKey}#${editorResets}`}
 					mentionProviders={mentionProviders}
-					onDraftChange={onDraftChange}
+					onDraftChange={changeDraft}
 					onStop={stop}
 					onSubmit={handleSubmit}
 					ref={promptInputRef}
@@ -743,6 +755,7 @@ export const Composer = memo(function Composer({
 								: "ready"
 					}
 					stopOnEscape={!escapeGoesBack}
+					uploading={uploading}
 					toolbar={
 						target ? (
 							<span className="flex h-6 min-w-0 max-w-48 items-center rounded-md border border-border/60 px-2 font-sans text-foreground/70 text-xs">

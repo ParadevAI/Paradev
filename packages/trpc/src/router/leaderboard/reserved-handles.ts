@@ -33,6 +33,7 @@ const ROUTES = [
 	"plugins",
 	"pricing",
 	"roadmap",
+	"skills",
 	"starchart",
 	"stats",
 	"t3-code",
@@ -43,6 +44,7 @@ const ROUTES = [
 ] as const;
 
 const LEGAL = [
+	"dpa",
 	"legal",
 	"privacy",
 	"security",

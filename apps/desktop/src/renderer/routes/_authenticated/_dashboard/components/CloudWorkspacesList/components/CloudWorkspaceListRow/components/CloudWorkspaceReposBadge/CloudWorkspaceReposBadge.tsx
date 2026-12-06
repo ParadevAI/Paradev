@@ -20,7 +20,7 @@ export function CloudWorkspaceReposBadge({
 }: CloudWorkspaceReposBadgeProps) {
 	const [first] = repos;
 	if (!first) return null;
-	const [owner, name] = first.split("/");
+	const [owner, name] = first.includes("/") ? first.split("/") : [null, first];
 	return (
 		<HoverCard openDelay={150} closeDelay={100}>
 			<HoverCardTrigger asChild>

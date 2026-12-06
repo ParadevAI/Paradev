@@ -98,6 +98,24 @@ export const notificationsRouter = router({
 			return { success: true, ignored: true as const };
 		}
 
+		const agent = normalizeAgentIdentity(input.agent);
+		const prior = ctx.terminalAgentStore.get(input.terminalId);
+		const account =
+			verifyAttributionToken(input.terminalId, input.attributionToken) &&
+			eventType === "Attached" &&
+			input.accountProfile !== undefined &&
+			(!prior?.account ||
+				prior.agentId !== agent?.agentId ||
+				(input.launchId && input.launchId !== prior.launchId) ||
+				(agent?.sessionId &&
+					prior.agentSessionId &&
+					agent.sessionId !== prior.agentSessionId))
+				? await captureSessionAccount(
+						agent?.agentId,
+						input.accountProfile,
+						input.apiKey ?? false,
+					).catch(() => undefined)
+				: undefined;
 		const terminalSession = ctx.db.query.terminalSessions
 			.findFirst({
 				where: eq(terminalSessions.id, input.terminalId),
@@ -110,9 +128,10 @@ export const notificationsRouter = router({
 
 		const occurredAt = Date.now();
 
-		// Subagent activity is not the terminal's lifecycle: no chime, no
-		// status change, no session id capture. The roster change is fanned
-		// out as an invalidation so the sidebar refetches bindings.
+		// Subagent activity is not the terminal's lifecycle: no status write,
+		// no session id capture. The roster change is fanned out as an
+		// invalidation so the sidebar refetches bindings. A child's permission
+		// prompt blocks the terminal on the user, so it also notifies.
 		if (subagentId) {
 			const agentType = trimOrUndefined(input.subagent?.type);
 			const recorded = ctx.terminalAgentStore.recordSubagentHook({
@@ -138,32 +157,28 @@ export const notificationsRouter = router({
 				workspaceId: terminalSession.originWorkspaceId,
 				occurredAt,
 			});
+			if (mapEventType(input.eventType) === "PermissionRequest") {
+				fanOutAgentLifecycle(ctx, {
+					workspaceId: terminalSession.originWorkspaceId,
+					eventType: "PermissionRequest",
+					terminalId: input.terminalId,
+					occurredAt,
+				});
+			}
 			return { success: true, ignored: false as const };
 		}
 		if (!eventType) {
 			return { success: true, ignored: true as const };
 		}
 
-		const agent = normalizeAgentIdentity(input.agent);
 		const preview = trimOrUndefined(input.preview);
 
-		const prior = ctx.terminalAgentStore.get(input.terminalId);
-		const account =
-			verifyAttributionToken(input.terminalId, input.attributionToken) &&
-			eventType === "Attached" &&
-			input.accountProfile !== undefined &&
-			(!prior?.account ||
-				prior.agentId !== agent?.agentId ||
-				(input.launchId && input.launchId !== prior.launchId) ||
-				(agent?.sessionId &&
-					prior.agentSessionId &&
-					agent.sessionId !== prior.agentSessionId))
-				? await captureSessionAccount(
-						agent?.agentId,
-						input.accountProfile,
-						input.apiKey ?? false,
-					).catch(() => undefined)
-				: undefined;
+		const repeatsOpenPrompt =
+			input.eventType === "Notification" &&
+			prior?.lastEventType === "PermissionRequest";
+		if (repeatsOpenPrompt) {
+			return { success: true, ignored: true as const };
+		}
 		ctx.terminalAgentStore.recordEvent({
 			account,
 			launchId: trimOrUndefined(input.launchId),

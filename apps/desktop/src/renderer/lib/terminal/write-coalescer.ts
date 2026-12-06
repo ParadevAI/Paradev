@@ -56,6 +56,12 @@ const DROP_NOTICE = new TextEncoder().encode(
 	} MB behind\r\n`,
 );
 
+/**
+ * Chromium can stop delivering frames to a page that still takes input, and
+ * a terminal that waits only on a frame is then dead until one arrives.
+ */
+export const FRAME_FALLBACK_MS = 50;
+
 export interface WriteCoalescer {
 	/** Queue PTY bytes for the next frame's write. */
 	push(chunk: Uint8Array): void;
@@ -71,10 +77,12 @@ export interface WriteCoalescer {
 export function createWriteCoalescer(
 	/** `done` is the emulator's write-completion callback: it has parsed the batch. */
 	write: (data: Uint8Array, done: () => void) => void,
+	frameFallbackMs = FRAME_FALLBACK_MS,
 ): WriteCoalescer {
 	let pending: Uint8Array[] = [];
 	let pendingBytes = 0;
 	let frameId: number | null = null;
+	let fallbackId: ReturnType<typeof setTimeout> | null = null;
 	let inFlight = 0;
 	let disposed = false;
 	// One notice per overflow episode, not per flush: a firehose that drops for
@@ -106,14 +114,23 @@ export function createWriteCoalescer(
 		dropNoticeOwed = true;
 	}
 
+	function cancelScheduledFlush() {
+		if (frameId !== null) cancelAnimationFrame(frameId);
+		if (fallbackId !== null) clearTimeout(fallbackId);
+		frameId = null;
+		fallbackId = null;
+	}
+
 	function scheduleFrame() {
 		if (frameId !== null) return;
-		frameId = requestAnimationFrame(() => {
-			frameId = null;
+		const flushScheduled = () => {
+			cancelScheduledFlush();
 			// Emulator still parsing: onDrained schedules the next batch.
 			if (inFlight > 0) return;
 			flushSync();
-		});
+		};
+		frameId = requestAnimationFrame(flushScheduled);
+		fallbackId = setTimeout(flushScheduled, frameFallbackMs);
 	}
 
 	function onDrained() {
@@ -126,10 +143,7 @@ export function createWriteCoalescer(
 	}
 
 	function flushSync() {
-		if (frameId !== null) {
-			cancelAnimationFrame(frameId);
-			frameId = null;
-		}
+		cancelScheduledFlush();
 		if (pendingBytes === 0) return;
 		if (dropNoticeOwed) {
 			dropNoticeOwed = false;

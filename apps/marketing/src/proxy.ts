@@ -2,17 +2,57 @@ import { isSupportedLocale } from "@superset/i18n";
 import { isProfileHandle } from "@superset/trpc/leaderboard-reserved-handles";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import {
+	CONSENT_REGION_COOKIE,
+	consentRegionForCountry,
+} from "@/lib/analytics/consent-region";
+import { geoFromRequestHeaders, geoServerTiming } from "@/lib/analytics/geo";
 import { canonicalPathname } from "@/lib/canonical-pathname";
+import { markdownRewritePath, markdownTwinHref } from "@/lib/markdown-twin";
 
 const LANDING_PAGES = new Set([
+	"vibe-kanban-alternative",
+	"claude-squad-alternative",
+	"conductor-alternative",
 	"claude-code-parallel-sessions",
 	"claude-code-worktrees",
 	"codex-cli-worktrees",
 	"black-friday",
+	"claude-code-gui",
+	"codex-gui",
+	"opencode-desktop",
+	"claude-code-linux",
+	"codex-linux",
+	"claude-code-mobile",
+	"codex-mobile",
+	"open-source-coding-agents",
 ]);
 
 export function proxy(request: NextRequest) {
-	return route(request);
+	const response = route(request) ?? NextResponse.next();
+	const twin = markdownTwinHref(request.nextUrl.pathname);
+	if (twin) {
+		response.headers.append("Vary", "Accept");
+		if (twin !== "/index.md")
+			response.headers.append(
+				"Link",
+				`<${twin}>; rel="alternate"; type="text/markdown"`,
+			);
+	}
+	const value = consentRegionForCountry(
+		request.headers.get("x-vercel-ip-country"),
+		{ production: process.env.NODE_ENV === "production" },
+	);
+	if (request.cookies.get(CONSENT_REGION_COOKIE)?.value !== value) {
+		response.cookies.set(CONSENT_REGION_COOKIE, value, {
+			path: "/",
+			sameSite: "lax",
+			secure: process.env.NODE_ENV === "production",
+		});
+	}
+	const geo = geoServerTiming(geoFromRequestHeaders(request.headers));
+	if (geo) response.headers.append("Server-Timing", geo);
+	return response;
 }
 
 /**
@@ -66,6 +106,14 @@ function route(request: NextRequest) {
 		return redirectTo(`/${routed.join("/")}`);
 	}
 	if (canonical !== pathname) return redirectTo(canonical);
+
+	const markdown = markdownRewritePath(pathname, request.headers.get("accept"));
+	if (markdown) {
+		const url = request.nextUrl.clone();
+		url.pathname = markdown;
+		return NextResponse.rewrite(url);
+	}
+	if (pathname.endsWith(".md")) return;
 
 	const redirectWithoutSlash = () => {
 		// NextURL retains the inbound trailing-slash flag when serialized.
@@ -122,5 +170,11 @@ export const config = {
 	// and then every capture request dies. It cost four days of marketing
 	// analytics and Sentry reporting in 2026-08. apps/web and apps/api
 	// exclude both for the same reason.
-	matcher: ["/((?!_next|api|ingest|monitoring|.*\\..*).*)"],
+	//
+	// The second entry lets `<page>.md` through for the Markdown twins. It skips
+	// `.well-known`, where skill files keep their case (`SKILL.md`).
+	matcher: [
+		"/((?!_next|api|ingest|monitoring|.*\\..*).*)",
+		"/((?!_next|api|ingest|monitoring|\\.well-known).*\\.md)",
+	],
 };

@@ -4,6 +4,10 @@ import { createContext } from "@/trpc/context";
 
 const LEADERBOARD_CACHE_SECONDS = 300;
 const STATS_CACHE_SECONDS = 3600;
+const STATS_PATHS = new Set([
+	"leaderboard.public.stats",
+	"leaderboard.public.modelTrends",
+]);
 
 export const maxDuration = 300;
 
@@ -22,7 +26,7 @@ const handler = (req: Request) =>
 			if (!paths.every((path) => path.startsWith("leaderboard.public."))) {
 				return {};
 			}
-			const maxAge = paths.every((path) => path === "leaderboard.public.stats")
+			const maxAge = paths.every((path) => STATS_PATHS.has(path))
 				? STATS_CACHE_SECONDS
 				: LEADERBOARD_CACHE_SECONDS;
 			return {

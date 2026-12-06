@@ -15,10 +15,12 @@ import {
 	type CloudAgentLaunch,
 	cloudAgentLaunchToEnv,
 } from "@superset/shared/cloud-agent-launch";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { FEATURE_FLAGS, SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
+	LEGACY_SAZABI_SENTRY_DSN,
 	SANDBOX_CONTRACT_VERSION,
 	SANDBOX_PATHS,
+	SANDBOX_TEMPLATE_DRIVE_PATTERN,
 	type SandboxIdentity,
 	type SandboxRepository,
 } from "@superset/shared/sandbox/contract";
@@ -26,6 +28,7 @@ import { eq } from "drizzle-orm";
 import { env } from "../../env";
 import { resolveAgentSignIns } from "../../router/agent-credential";
 import { accessTokenExpiresAt } from "../../router/agent-credential/utils/chatgpt";
+import { currentBundleSha } from "../../router/environment/current-bundle";
 import { resolveEnvironment } from "../../router/environment/resolve-environment";
 import { posthog } from "../analytics";
 import { resolveMachineSize } from "../billing/plan";
@@ -33,7 +36,11 @@ import { organizationFlagEnabled } from "../feature-flags";
 import { githubUserConnectionFor, githubUserTokenFor } from "../github-user";
 import { sandboxHostSecretFor } from "./access";
 import { agentSignInKinds } from "./agent-sign-in-kinds";
-import { deriveSandboxCredentials, gitAuthorFor } from "./credentials";
+import {
+	deriveSandboxCredentials,
+	gitAuthorFor,
+	sandboxApiUrl,
+} from "./credentials";
 import {
 	allowedPlugins,
 	creatorPlugins,
@@ -93,6 +100,15 @@ export async function buildSandboxClaim(args: {
 			: false,
 	]);
 	if (!environment) throw new Error("Environment not found");
+	const workspaceDrive = args.row.workspaceDrive;
+	const source =
+		workspaceDrive || SANDBOX_TEMPLATE_DRIVE_PATTERN.test(environment.sourceRef)
+			? {
+					sourceKind: "image" as const,
+					sourceRef: SANDBOX_IMAGE_NAME,
+					bundleSha: await currentBundleSha(),
+				}
+			: environment;
 	const checkouts = await workspaceRepositories({
 		cloudWorkspaceId: args.row.id,
 		primaryRepositoryId: environment.primaryRepositoryId,
@@ -140,15 +156,18 @@ export async function buildSandboxClaim(args: {
 
 	const identity: SandboxIdentity = {
 		SUPERSET_SANDBOX_CONTRACT: String(SANDBOX_CONTRACT_VERSION) as "1",
-		SUPERSET_API_URL: env.NEXT_PUBLIC_API_URL,
+		SUPERSET_API_URL: sandboxApiUrl(),
 		SUPERSET_SANDBOX_WORKSPACE_ID: args.row.id,
 		SUPERSET_SANDBOX_ORGANIZATION_ID: args.row.organizationId,
 		...(creator ? { SUPERSET_SANDBOX_CREATOR_USER_ID: creator } : {}),
 		SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify(repositories),
 		SUPERSET_SANDBOX_PLUGINS: JSON.stringify(plugins),
-		SUPERSET_SANDBOX_IMAGE_TAG: environment.sourceRef,
+		SUPERSET_SANDBOX_IMAGE_TAG: source.sourceRef,
 		SUPERSET_SANDBOX_PROVIDER: args.row.provider,
-		SUPERSET_BUNDLE_SHA: environment.bundleSha,
+		SUPERSET_BUNDLE_SHA: source.bundleSha,
+		HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
+		HOST_SERVICE_SAZABI_OTLP_URL: env.SAZABI_OTLP_URL_SANDBOX,
+		...(workspaceDrive ? { SUPERSET_SANDBOX_OVERLAY: "1" as const } : {}),
 		...(env.SENTRY_DSN_SANDBOX
 			? {
 					HOST_SERVICE_SENTRY_DSN: env.SENTRY_DSN_SANDBOX,
@@ -191,15 +210,11 @@ export async function buildSandboxClaim(args: {
 			],
 			ports: repoHooks?.ports,
 			vcpus: await boxVcpus(args.row),
-			agentTools: await organizationFlagEnabled(
-				posthog,
-				FEATURE_FLAGS.SANDBOX_AGENT_TOOLS_DRIVE,
-				args.row.organizationId,
-			),
+			...(workspaceDrive ? { workspaceDrive } : {}),
 		},
 		environment: {
-			sourceKind: environment.sourceKind,
-			sourceRef: environment.sourceRef,
+			sourceKind: source.sourceKind,
+			sourceRef: source.sourceRef,
 			region: environment.region,
 		},
 		repositories,

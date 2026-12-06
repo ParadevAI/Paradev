@@ -1,21 +1,36 @@
 "use client";
 
+import { useLingui } from "@lingui/react/macro";
 import { cn } from "@superset/ui/utils";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
+import { useActiveDescendant } from "../../hooks/useActiveDescendant";
 import { MentionList, type MentionListProps } from "../MentionList";
 
-export type MentionMenuProps = MentionListProps & {
+export type MentionMenuProps = Omit<MentionListProps, "listboxId"> & {
 	header?: ReactNode;
 	label?: string;
+	activeDescendantOwner?: HTMLElement | null;
 };
 
 export function MentionMenu({
 	className,
 	header,
 	label,
+	activeDescendantOwner,
 	...list
 }: MentionMenuProps) {
-	if (list.sections.length === 0) return null;
+	const { t } = useLingui();
+	const listboxId = useId();
+	const isOpen = list.sections.length > 0;
+	useActiveDescendant(
+		isOpen ? activeDescendantOwner : null,
+		listboxId,
+		list.selectedIndex,
+	);
+	if (!isOpen) return null;
+	const errors = list.sections.flatMap((section) =>
+		section.isLoading || section.error == null ? [] : [section.error],
+	);
 	return (
 		<div
 			{...(header ? { role: "dialog", "aria-label": label } : {})}
@@ -25,8 +40,13 @@ export function MentionMenu({
 			)}
 		>
 			{header}
-			<div role="listbox" aria-label={label}>
-				<MentionList {...list} />
+			<output className="sr-only">{errors.join(". ")}</output>
+			<div
+				id={listboxId}
+				role="listbox"
+				aria-label={label ?? t({ message: "Suggestions" })}
+			>
+				<MentionList {...list} listboxId={listboxId} />
 			</div>
 		</div>
 	);

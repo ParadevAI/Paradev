@@ -5,6 +5,8 @@ import {
 	fetchPullRequestChecksFromGh,
 	fetchPullRequestMergeQueueStateFromGh,
 	fetchPullRequestReviewDecisionFromGh,
+	fetchPullRequestsByHeadsFromGh,
+	parseBatchedPullRequests,
 	parseMergedAt,
 } from "./github-query";
 
@@ -553,6 +555,234 @@ describe("GitHub pull request REST queries", () => {
 // same payload lands on a different instant per host, and an impossible
 // calendar date rolls forward into a real one. Both would be stored as if
 // GitHub had reported them.
+function batchedNode(overrides: Record<string, unknown>) {
+	return {
+		number: 1,
+		title: "PR",
+		url: "https://github.com/base/repo/pull/1",
+		state: "OPEN",
+		isDraft: false,
+		headRefName: "feature",
+		headRefOid: "sha-1",
+		isCrossRepository: false,
+		updatedAt: "2026-05-08T12:00:00Z",
+		mergedAt: null,
+		headRepositoryOwner: { login: "base" },
+		headRepository: { name: "repo" },
+		mergeQueueEntry: null,
+		reviews: { nodes: [] },
+		commits: { nodes: [] },
+		...overrides,
+	};
+}
+
+describe("batched GraphQL pull request lookup", () => {
+	test("maps each head to its own PR with reviews, checks, and merge-queue state", async () => {
+		const { calls, execGh } = createExecGh([
+			{
+				data: {
+					repository: {
+						h0: {
+							nodes: [
+								batchedNode({
+									number: 9,
+									headRepositoryOwner: { login: "fork" },
+									headRepository: { name: "repo-fork" },
+								}),
+								batchedNode({
+									number: 7,
+									mergeQueueEntry: { id: "entry" },
+									reviews: {
+										nodes: [
+											{
+												state: "APPROVED",
+												submittedAt: "2026-05-08T10:00:00Z",
+												author: { login: "a" },
+											},
+										],
+									},
+									commits: {
+										nodes: [
+											{
+												commit: {
+													statusCheckRollup: {
+														contexts: {
+															nodes: [
+																{
+																	__typename: "CheckRun",
+																	name: "build",
+																	status: "COMPLETED",
+																	conclusion: "SUCCESS",
+																	detailsUrl: "https://ci/build",
+																	startedAt: null,
+																	completedAt: null,
+																},
+																{
+																	__typename: "StatusContext",
+																	context: "deploy",
+																	state: "PENDING",
+																	targetUrl: null,
+																	createdAt: null,
+																},
+															],
+														},
+													},
+												},
+											},
+										],
+									},
+								}),
+							],
+						},
+						h1: { nodes: [] },
+					},
+				},
+			},
+		]);
+		const heads = [
+			{ owner: "base", repo: "repo", branch: "feature" },
+			{ owner: "base", repo: "repo", branch: "no-pr" },
+		];
+
+		const data = await fetchPullRequestsByHeadsFromGh(
+			execGh,
+			{ owner: "base", name: "repo" },
+			heads,
+		);
+		const [found, missing] = parseBatchedPullRequests(data, heads);
+		if (!found || found instanceof Error) throw new Error("no PR for feature");
+
+		expect(calls).toHaveLength(1);
+		expect(calls[0]?.args).toContain("h0=feature");
+		expect(calls[0]?.args).toContain("h1=no-pr");
+		expect(found.node.number).toBe(7);
+		expect(found.reviewDecision).toBe("APPROVED");
+		expect(found.isInMergeQueue).toBe(true);
+		expect(found.checksTruncated).toBe(false);
+		expect(found.checks).toEqual([
+			{
+				__typename: "CheckRun",
+				name: "build",
+				status: "COMPLETED",
+				conclusion: "SUCCESS",
+				detailsUrl: "https://ci/build",
+				startedAt: null,
+				completedAt: null,
+				checkSuite: null,
+			},
+			{
+				__typename: "StatusContext",
+				context: "deploy",
+				state: "PENDING",
+				targetUrl: null,
+				createdAt: null,
+			},
+		]);
+		expect(missing).toBeNull();
+	});
+
+	const feature = [{ owner: "base", repo: "repo", branch: "feature" }];
+	const forkNode = (number: number) =>
+		batchedNode({
+			number,
+			headRepositoryOwner: { login: `fork-${number}` },
+			headRepository: { name: "repo" },
+		});
+
+	test("a full page of fork PRs on the same branch name is not read as no PR", () => {
+		const nodes = Array.from({ length: 10 }, (_, index) => forkNode(index));
+		const [full] = parseBatchedPullRequests(
+			{ repository: { h0: { pageInfo: { hasNextPage: true }, nodes } } },
+			feature,
+		);
+		const [complete] = parseBatchedPullRequests(
+			{ repository: { h0: { pageInfo: { hasNextPage: false }, nodes } } },
+			feature,
+		);
+
+		expect(full).toBeInstanceOf(Error);
+		expect(complete).toBeNull();
+	});
+
+	test("a closed PR on a full page does not stand in for an open one beyond it", () => {
+		const closed = batchedNode({ number: 3, state: "CLOSED" });
+		const [beyondPage] = parseBatchedPullRequests(
+			{
+				repository: {
+					h0: { pageInfo: { hasNextPage: true }, nodes: [closed] },
+				},
+			},
+			feature,
+		);
+		const [onlyClosed] = parseBatchedPullRequests(
+			{ repository: { h0: { nodes: [closed] } } },
+			feature,
+		);
+
+		expect(beyondPage).toBeInstanceOf(Error);
+		expect(onlyClosed).toMatchObject({ node: { number: 3 } });
+	});
+
+	test("a PR node that cannot be read is not read as no PR", () => {
+		const [found] = parseBatchedPullRequests(
+			{ repository: { h0: { nodes: [{ number: 7 }] } } },
+			feature,
+		);
+
+		const [deletedFork] = parseBatchedPullRequests(
+			{
+				repository: {
+					h0: { nodes: [batchedNode({ headRepositoryOwner: null })] },
+				},
+			},
+			feature,
+		);
+
+		expect(found).toBeInstanceOf(Error);
+		expect(deletedFork).toBeNull();
+	});
+
+	test("flags checks cut off at one page", () => {
+		const [found] = parseBatchedPullRequests(
+			{
+				repository: {
+					h0: {
+						nodes: [
+							batchedNode({
+								commits: {
+									nodes: [
+										{
+											commit: {
+												statusCheckRollup: {
+													contexts: {
+														pageInfo: { hasNextPage: true },
+														nodes: [],
+													},
+												},
+											},
+										},
+									],
+								},
+							}),
+						],
+					},
+				},
+			},
+			feature,
+		);
+
+		expect(found).toMatchObject({ checksTruncated: true });
+	});
+
+	test("rejects an answer without a requested head instead of reading it as no PR", () => {
+		expect(() =>
+			parseBatchedPullRequests({ repository: {} }, [
+				{ owner: "base", repo: "repo", branch: "feature" },
+			]),
+		).toThrow();
+	});
+});
+
 describe("parseMergedAt", () => {
 	test("accepts the ISO 8601 UTC timestamps GitHub sends", () => {
 		expect(parseMergedAt("2026-05-01T10:00:00Z")).toBe(

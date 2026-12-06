@@ -70,7 +70,13 @@ export const pluginManifestSchema = z
 		repository: z.string().optional(),
 		license: z.string().optional(),
 		keywords: z.array(z.string()).optional(),
-		extensions: z.object({ superset: supersetExtensionSchema }).optional(),
+		extensions: z
+			.object({ superset: supersetExtensionSchema.optional() })
+			.catchall(z.record(z.string(), z.unknown()))
+			.optional()
+			.describe(
+				"Client-specific data keyed by extension namespace, such as com.openai. Paradev reads only superset.",
+			),
 	})
 	.meta({
 		id: "PluginManifest",

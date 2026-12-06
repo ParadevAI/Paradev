@@ -30,7 +30,7 @@ defaults:
     shell: bash
 
 env:
-  VERCEL_CLI_VERSION: 50.31.0
+  VERCEL_CLI_VERSION: 65.4.0
 
 jobs:
   deploy-staging:
@@ -285,6 +285,7 @@ jobs:
           SANDBOX_GATE_SECRET: ${{ secrets.SANDBOX_GATE_SECRET }}
           SANDBOX_GATE_ORIGIN: ${{ secrets.SANDBOX_GATE_ORIGIN }}
           SENTRY_DSN_SANDBOX: ${{ secrets.SENTRY_DSN_SANDBOX }}
+          SAZABI_OTLP_URL_SANDBOX: ${{ secrets.SAZABI_OTLP_URL_SANDBOX }}
           SERVER_OPENAI_API_KEY: ${{ secrets.SERVER_OPENAI_API_KEY }}
           GH_APP_SLUG: ${{ secrets.GH_APP_SLUG }}
         run: |
@@ -294,8 +295,10 @@ jobs:
           vercel pull --yes --environment=production --token=$VERCEL_TOKEN
           jq -e --arg project "$VERCEL_PROJECT_ID" --arg org "$VERCEL_ORG_ID" \
             '.projectId == $project and .orgId == $org' .vercel/project.json > /dev/null
+          jq 'del(.schedules)' apps/api/vercel.json > "$RUNNER_TEMP/vercel.json"
+          mv "$RUNNER_TEMP/vercel.json" apps/api/vercel.json
           vercel build --prod --token=$VERCEL_TOKEN
-          jq -e '(.crons // []) | length == 0' .vercel/output/config.json > /dev/null
+          jq -e '((.crons // []) | length == 0) and ((.schedules // {}) | length == 0)' .vercel/output/config.json > /dev/null
           vercel deploy --prod --skip-domain --prebuilt --archive=tgz --token=$VERCEL_TOKEN \
             --env DATABASE_URL=$DATABASE_URL \
             --env DATABASE_URL_UNPOOLED=$DATABASE_URL_UNPOOLED \
@@ -397,6 +400,7 @@ jobs:
             --env SANDBOX_GATE_SECRET=$SANDBOX_GATE_SECRET \
             --env SANDBOX_GATE_ORIGIN=$SANDBOX_GATE_ORIGIN \
             --env SENTRY_DSN_SANDBOX=$SENTRY_DSN_SANDBOX \
+            --env SAZABI_OTLP_URL_SANDBOX=$SAZABI_OTLP_URL_SANDBOX \
             --env SERVER_OPENAI_API_KEY=$SERVER_OPENAI_API_KEY \
             --env GH_APP_SLUG=$GH_APP_SLUG > "$RUNNER_TEMP/paradev-api-url"
 

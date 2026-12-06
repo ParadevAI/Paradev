@@ -7,6 +7,7 @@ import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId"
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
+import { DashboardSidebarCollapsible } from "../DashboardSidebarCollapsible";
 import { DashboardSidebarSectionHeader } from "../DashboardSidebarSectionHeader";
 import { ChannelContextMenu } from "./components/ChannelContextMenu";
 import { ChannelRow } from "./components/ChannelRow";
@@ -71,7 +72,7 @@ export function DashboardSidebarChannelsSection() {
 					</TooltipContent>
 				</Tooltip>
 			</DashboardSidebarSectionHeader>
-			{!isSectionCollapsed && (
+			<DashboardSidebarCollapsible isCollapsed={isSectionCollapsed}>
 				<div className="flex flex-col gap-px px-2">
 					<ThreadsRow
 						hasUnread={threadsUnread}
@@ -102,7 +103,7 @@ export function DashboardSidebarChannelsSection() {
 						</ChannelContextMenu>
 					))}
 				</div>
-			)}
+			</DashboardSidebarCollapsible>
 			<CreateChannelDialog open={isCreating} onOpenChange={setCreating} />
 			{organizationId && (
 				<MarkAllReadShortcut organizationId={organizationId} />

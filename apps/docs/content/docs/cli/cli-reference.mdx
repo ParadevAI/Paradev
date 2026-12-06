@@ -787,7 +787,7 @@ project id when the host does not know the project's name.
 <Command
 	name="paradev workspaces create"
 	options={[
-		{ flag: "--project <projectId>", description: "Project ID, for a workspace on a host. Required with `--local` or `--host` unless `--session` is set." },
+		{ flag: "--project <projectId>", description: "Project ID, for a workspace on a host. Required with `--local` or `--host` unless `--session` is set. Inside a workspace on the same host, defaults to the current workspace's project." },
 		{ flag: "--session", description: "Create a project-less session (a managed scratch folder) on a host. Mutually exclusive with `--project`." },
 		{ flag: "--name <name>", description: "Workspace name. Required when `--project` is set; optional for sessions." },
 		{ flag: "--checkout <local|worktree>", description: "Use the shared project checkout or a separate worktree (default). Requires `--project`." },
@@ -827,7 +827,7 @@ by a managed folder under `~/.paradev/sessions`, initialized as its own git
 repo. Sessions have no branch semantics, so `--branch`, `--pr`, `--task`,
 `--base-branch`, `--checkout`, `--skip-branch-prefix`, and `--tag` are rejected, `--name` is
 optional, and the output has no `alreadyExists` field. Host workspace creation
-requires either `--project <id>` or `--session`; omitting both is an error.
+requires either `--project <id>` or `--session`; omitting both is an error unless you run it inside a workspace on the same host, which defaults to that workspace's project.
 
 Without `--host` or `--local`, the command creates a [cloud workspace](/cloud-workspaces)
 if your account has cloud workspaces. A cloud workspace takes no project: it starts from an
@@ -1222,7 +1222,7 @@ paradev ports port 5173
 
 An environment is what a cloud workspace starts from: its repositories, its variables, and a
 snapshot of a box that is already set up. Creating one needs a plan that includes environments.
-To set one up end to end, ask an agent to use the `superset:environment` skill.
+To set one up end to end, ask an agent to use the `paradev:environment` skill.
 
 <Command
 	name="paradev environments list"
@@ -1261,6 +1261,18 @@ Create an environment for cloud workspaces to start from.
 	]}
 >
 Rename an environment, change who can use it, or set the config.toml its builds and cloud workspaces run.
+</Command>
+
+<Command name="paradev environments config get <environment> [key]">
+Print the environment's stored config.toml, or one dotted key of it, such as `mcp.allow`. A text value prints as is; anything else prints as JSON.
+</Command>
+
+<Command name="paradev environments config set <environment> <key> <value>">
+Set one key of the stored config.toml and keep the rest. The value is read as JSON when the key takes it (`'["linear@superset"]'`, `false`, `3000`), else as text (`"bun dev"`). `@path` reads the value from a file, such as `install.run @install.sh`. The save is refused if someone changed the config since it was read. The config is written again in a standard format, so comments in it are not kept.
+</Command>
+
+<Command name="paradev environments config unset <environment> <key>">
+Remove one key, such as `mcp.allow` or `terminals.dev`. Tables left empty are removed; an empty config is cleared, so the cloud reads the primary repository's `.paradev/config.toml` again.
 </Command>
 
 <Command
@@ -2098,6 +2110,7 @@ Publish and manage [Pages](/pages) in the active organization.
 	options={[
 		{ flag: "--workspace <name|id>", description: "Scope to a workspace. Defaults to SUPERSET_WORKSPACE_ID; pass an empty string for the whole organization." },
 		{ flag: "--search <text>, -q <text>", description: "Search titles, slugs, and descriptions." },
+		{ flag: "--archived", description: "List archived pages instead of active ones." },
 		{ flag: "--limit <n>", description: "Fetch one batch of 1–200 pages." },
 		{ flag: "--cursor <cursor>", description: "Continue from the previous nextCursor." },
 	]}
@@ -2148,6 +2161,27 @@ Page metadata including `id`, `title`, `version`, and `url`, plus `unanchored`,
 `watching`, and asset upload/reuse counts. Unlinked publishes include a
 `republish` command. When the publish tries to register the session for comments, `watchNote` says whether it worked.
 </CommandReturns>
+</Command>
+
+<Command
+	name="paradev pages archive <page>"
+	args={[
+		{ name: "page", required: true, description: "Page ID or slug." },
+	]}
+	output="{ id: string, archived: true }"
+>
+Hide a page from lists and counts. Its link keeps working, and publishing a new
+version unarchives it.
+</Command>
+
+<Command
+	name="paradev pages unarchive <page>"
+	args={[
+		{ name: "page", required: true, description: "Page ID or slug." },
+	]}
+	output="{ id: string, archived: false }"
+>
+Restore an archived page to the lists.
 </Command>
 
 <Command

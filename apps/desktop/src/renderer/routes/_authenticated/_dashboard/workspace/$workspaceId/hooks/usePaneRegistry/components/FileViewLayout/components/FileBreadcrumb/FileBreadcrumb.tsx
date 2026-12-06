@@ -14,6 +14,7 @@ import { toRelativeWorkspacePath } from "shared/absolute-paths";
 import { useSharedFileDocument } from "../../../../../../state/fileDocumentStore";
 import { BreadcrumbTree } from "./components/BreadcrumbTree";
 import { HiddenTrail } from "./components/HiddenTrail";
+import { getAncestorPath } from "./utils/getAncestorPath";
 
 const MIN_GAP_TO_ACTIONS = 64;
 const EDGE_GAP = 4;
@@ -43,9 +44,8 @@ export function FileBreadcrumb({
 		? toRelativeWorkspacePath(rootPath, filePath)
 		: filePath;
 	const segments = relativePath.split(/[\\/]/).filter(Boolean);
-	const base = rootPath?.replace(/[\\/]+$/, "") ?? "";
 	const pathOf = (count: number) =>
-		[base, ...segments.slice(0, count)].join("/") || "/";
+		getAncestorPath(filePath, segments.length - count);
 	const chipRef = useRef<HTMLDivElement>(null);
 	const measureRef = useRef<HTMLDivElement>(null);
 	const [visibleCount, setVisibleCount] = useState(segments.length);

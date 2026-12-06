@@ -25,7 +25,10 @@ import {
 	settleBoot,
 	settleOrganizationNow,
 } from "./meter";
+import * as reap from "./reap";
 import * as sandboxSleep from "./sandbox-sleep";
+import * as teardown from "./teardown";
+import { retireWorkspace } from "./wait";
 
 const MINUTE = 60_000;
 const NOW = Date.now();
@@ -42,6 +45,8 @@ let renewalError: Error | null;
 let writes: Record<string, unknown>[];
 let autumnCalls: { method: string; params: unknown; headers?: unknown }[];
 let stopped: string[];
+let boxRunning: boolean;
+let tornDown: boolean;
 let usageStopAt: Date | null;
 let creatorId: string | null;
 let delayedSettles: number[];
@@ -59,6 +64,7 @@ type UsageEvent = {
 };
 let usageEvents: UsageEvent[] | null;
 let reservations: Map<string, UsageEvent>;
+let wheres: SQL[];
 
 function chain(rows: () => unknown[], onFrom?: (table: unknown) => void) {
 	const link = {
@@ -71,11 +77,13 @@ function chain(rows: () => unknown[], onFrom?: (table: unknown) => void) {
 			return link;
 		},
 		leftJoin: () => link,
-		where: () =>
-			Object.assign(Promise.resolve().then(rows), {
+		where: (where: SQL) => {
+			wheres.push(where);
+			return Object.assign(Promise.resolve().then(rows), {
 				returning: async () => rows(),
 				limit: async () => rows(),
-			}),
+			});
+		},
 	};
 	return link;
 }
@@ -134,9 +142,22 @@ stub(sandbox, {
 	listSandboxSessions: async () => listed,
 	stopSandbox: async (id: string) => {
 		stopped.push(id);
-		return { sessionId: "session_1" };
+		const wasRunning = boxRunning;
+		if (wasRunning) {
+			boxRunning = false;
+			session = { ...(session as BoxSession), endedAt: NOW - MINUTE };
+		}
+		return { sessionId: "session_1", wasRunning };
 	},
 });
+stub(teardown, {
+	teardownBox: async () => {
+		tornDown = true;
+		session = null;
+		return true;
+	},
+});
+stub(reap, { reapWorkspaceFiles: async () => {} });
 stub(realtime, { nudge: () => {} });
 stub(Sentry, {
 	captureException: (error: unknown) => {
@@ -274,6 +295,7 @@ beforeEach(() => {
 		activeCpuMs: null,
 		egressBytes: null,
 		crashed: false,
+		timedOut: false,
 	};
 	renewalAllowed = true;
 	finalizeError = null;
@@ -283,6 +305,8 @@ beforeEach(() => {
 	writes = [];
 	autumnCalls = [];
 	stopped = [];
+	boxRunning = false;
+	tornDown = false;
 	recordedAsleep = [];
 	endedBoots = [];
 	usageStopAt = null;
@@ -298,9 +322,17 @@ beforeEach(() => {
 	listed = [];
 	usageEvents = null;
 	reservations = new Map();
+	wheres = [];
 });
 
 describe("attachBootSession", () => {
+	test("a closed boot never takes a session", async () => {
+		await attachBootSession({ bootId: "boot_1", providerSandboxId: "ws-box" });
+		expect(dialect.sqlToQuery(wheres[0] as SQL).sql).toContain(
+			'"cloud_workspace_boots"."stopped_at" is null',
+		);
+	});
+
 	test("a boot another caller already attached to this session stays open", async () => {
 		updateMatches = false;
 		await attachBootSession({ bootId: "boot_1", providerSandboxId: "ws-box" });
@@ -472,7 +504,19 @@ describe("settleBoot", () => {
 		session = { ...(session as BoxSession), endedAt: NOW - MINUTE };
 		await settleBoot("boot_1");
 		expect(endReasonOf(writes.at(-1))).toBe(
-			'coalesce("cloud_workspace_boots"."end_reason", \'unknown\') []',
+			'coalesce("cloud_workspace_boots"."end_reason", $1) ["unknown"]',
+		);
+	});
+
+	test("a session Vercel ended at its timeout closes as idle, unless its stop site wrote a reason", async () => {
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			timedOut: true,
+		};
+		await settleBoot("boot_1");
+		expect(endReasonOf(writes.at(-1))).toBe(
+			'coalesce("cloud_workspace_boots"."end_reason", $1) ["idle"]',
 		);
 	});
 
@@ -481,6 +525,7 @@ describe("settleBoot", () => {
 			...(session as BoxSession),
 			endedAt: NOW - MINUTE,
 			crashed: true,
+			timedOut: false,
 		};
 		await settleBoot("boot_1");
 		expect(writes.at(-1)).toMatchObject({ endReason: "crashed" });
@@ -751,6 +796,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		activeCpuMs: null,
 		egressBytes: null,
 		crashed: false,
+		timedOut: false,
 	});
 	const timedOut: BoxSession = {
 		id: "sess_1",
@@ -761,6 +807,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		activeCpuMs: null,
 		egressBytes: null,
 		crashed: false,
+		timedOut: false,
 	};
 	const reconcile = () =>
 		reconcileCloudWorkspaceUsage({ active: [box], billingEnabled: true });
@@ -1076,5 +1123,41 @@ describe("with BILLING_PROVIDER=stripe", () => {
 			failed: 0,
 		});
 		expect(autumnCalls).toEqual([]);
+	});
+});
+
+describe("retireWorkspace", () => {
+	test("a running box is stopped on one pass and closed from its stopped session on the next", async () => {
+		boxRunning = true;
+		const row = {
+			id: "ws_1",
+			organizationId: "org_1",
+			providerSandboxId: "ws-box",
+			workspaceDrive: null,
+			status: "archived" as const,
+		};
+
+		expect(await retireWorkspace(row, NOW)).toBe(false);
+		expect(endedBoots).toEqual([
+			["ws_1", { sessionId: "session_1", reason: "archived" }],
+		]);
+		expect(writes.some((write) => "stoppedAt" in write)).toBe(false);
+		expect(tornDown).toBe(false);
+
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE + 5_000,
+			activeCpuMs: 3 * MINUTE,
+			egressBytes: 4096,
+		};
+		expect(await retireWorkspace(row, NOW)).toBe(true);
+		expect(tornDown).toBe(true);
+		expect(writes.filter((write) => "stoppedAt" in write)).toEqual([
+			expect.objectContaining({
+				stoppedAt: new Date(NOW - MINUTE + 5_000),
+				activeCpuMs: 3 * MINUTE,
+				egressBytes: 4096,
+			}),
+		]);
 	});
 });
