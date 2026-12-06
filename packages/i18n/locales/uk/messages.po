@@ -12103,6 +12103,9 @@ msgstr "Завантажуємо ще..."
 msgid "Loading more…"
 msgstr "Завантажуємо ще…"
 
+msgid "Loading plans"
+msgstr "Завантаження тарифів"
+
 msgid "Loading project…"
 msgstr "Завантаження проєкту…"
 
@@ -15089,6 +15092,12 @@ msgstr "Відкриття файлів"
 msgid "Opening folders"
 msgstr "Відкриття папок"
 
+msgid "Opening GitHub…"
+msgstr "Відкриваємо GitHub…"
+
+msgid "Opening Google…"
+msgstr "Відкриваємо Google…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Відкриття в інтерфейсі чату…"
 
@@ -15738,6 +15747,9 @@ msgstr "Сплатити {total}"
 
 msgid "Pay now"
 msgstr "Сплатити зараз"
+
+msgid "Paying…"
+msgstr "Оплата…"
 
 msgid "Payment failed."
 msgstr "Не вдалося здійснити оплату."
@@ -20753,6 +20765,9 @@ msgstr "Змінити робочий простір"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Тариф зміниться на {nextPlanName} {0}."
+
+msgid "Switching…"
+msgstr "Перемикання…"
 
 msgid "Symbol, light"
 msgstr "Символ, світлий"

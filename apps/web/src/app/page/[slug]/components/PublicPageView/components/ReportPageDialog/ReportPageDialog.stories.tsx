@@ -34,7 +34,7 @@ const openDialog = async (canvasElement: HTMLElement) => {
 	return within(dialog);
 };
 
-const fillAndSend = async (canvasElement: HTMLElement) => {
+const fill = async (canvasElement: HTMLElement) => {
 	const dialog = await openDialog(canvasElement);
 	await userEvent.click(
 		dialog.getByRole("combobox", { name: "What is wrong?" }),
@@ -48,6 +48,11 @@ const fillAndSend = async (canvasElement: HTMLElement) => {
 		dialog.getByLabelText("Anything else? (optional)"),
 		"The sign-in button sends you to a fake Google login page.",
 	);
+	return dialog;
+};
+
+const fillAndSend = async (canvasElement: HTMLElement) => {
+	const dialog = await fill(canvasElement);
 	await userEvent.click(dialog.getByRole("button", { name: "Send report" }));
 	return dialog;
 };
@@ -65,9 +70,16 @@ export const OpenSignedOut: Story = {
 		const dialog = await openDialog(canvasElement);
 		await expect(dialog.getByText("Report this page")).toBeVisible();
 		await expect(dialog.getByLabelText("Your email (optional)")).toBeVisible();
-		await expect(
-			dialog.getByRole("button", { name: "Send report" }),
-		).toBeDisabled();
+	},
+};
+
+export const SendWithoutReason: Story = {
+	play: async ({ canvasElement }) => {
+		const dialog = await openDialog(canvasElement);
+		await userEvent.click(dialog.getByRole("button", { name: "Send report" }));
+		const reason = dialog.getByRole("combobox", { name: "What is wrong?" });
+		await expect(reason).toHaveFocus();
+		await expect(reason).toHaveAttribute("aria-invalid", "true");
 	},
 };
 
@@ -110,8 +122,13 @@ export const Sending: Story = {
 
 export const Submitted: Story = {
 	play: async ({ canvasElement }) => {
-		const dialog = await fillAndSend(canvasElement);
-		await expect(await dialog.findByText("Thanks, we got it")).toBeVisible();
+		const dialog = await fill(canvasElement);
+		const element = within(document.body).getByRole("dialog");
+		const height = element.getBoundingClientRect().height;
+		await userEvent.click(dialog.getByRole("button", { name: "Send report" }));
+		const thanks = await dialog.findByText("Thanks, we got it");
+		await waitFor(() => expect(thanks).toBeVisible());
+		await expect(element.getBoundingClientRect().height).toBe(height);
 	},
 };
 

@@ -12109,6 +12109,9 @@ msgstr "Meer laden..."
 msgid "Loading more…"
 msgstr "Meer laden…"
 
+msgid "Loading plans"
+msgstr "Abonnementen laden"
+
 msgid "Loading project…"
 msgstr "Project laden…"
 
@@ -15095,6 +15098,12 @@ msgstr "Bestanden openen"
 msgid "Opening folders"
 msgstr "Mappen openen"
 
+msgid "Opening GitHub…"
+msgstr "GitHub openen…"
+
+msgid "Opening Google…"
+msgstr "Google openen…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Openen in chatinterface…"
 
@@ -15744,6 +15753,9 @@ msgstr "{total} betalen"
 
 msgid "Pay now"
 msgstr "Nu betalen"
+
+msgid "Paying…"
+msgstr "Betalen…"
 
 msgid "Payment failed."
 msgstr "Betaling mislukt."
@@ -20759,6 +20771,9 @@ msgstr "Van werkruimte wisselen"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Gaat op {0} over naar {nextPlanName}."
+
+msgid "Switching…"
+msgstr "Overschakelen…"
 
 msgid "Symbol, light"
 msgstr "Symbool, licht"

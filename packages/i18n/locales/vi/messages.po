@@ -12109,6 +12109,9 @@ msgstr "Đang tải thêm..."
 msgid "Loading more…"
 msgstr "Đang tải thêm…"
 
+msgid "Loading plans"
+msgstr "Đang tải các gói"
+
 msgid "Loading project…"
 msgstr "Đang tải dự án…"
 
@@ -15095,6 +15098,12 @@ msgstr "Mở tệp"
 msgid "Opening folders"
 msgstr "Mở thư mục"
 
+msgid "Opening GitHub…"
+msgstr "Đang mở GitHub…"
+
+msgid "Opening Google…"
+msgstr "Đang mở Google…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Đang mở trong giao diện chat…"
 
@@ -15744,6 +15753,9 @@ msgstr "Thanh toán {total}"
 
 msgid "Pay now"
 msgstr "Thanh toán ngay"
+
+msgid "Paying…"
+msgstr "Đang thanh toán…"
 
 msgid "Payment failed."
 msgstr "Thanh toán thất bại."
@@ -20759,6 +20771,9 @@ msgstr "Chuyển workspace"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Chuyển sang {nextPlanName} vào {0}."
+
+msgid "Switching…"
+msgstr "Đang chuyển đổi…"
 
 msgid "Symbol, light"
 msgstr "Biểu tượng, sáng"

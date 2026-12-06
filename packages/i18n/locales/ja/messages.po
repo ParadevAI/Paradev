@@ -12109,6 +12109,9 @@ msgstr "さらに読み込み中..."
 msgid "Loading more…"
 msgstr "さらに読み込み中…"
 
+msgid "Loading plans"
+msgstr "プランを読み込み中"
+
 msgid "Loading project…"
 msgstr "プロジェクトを読み込み中…"
 
@@ -15095,6 +15098,12 @@ msgstr "ファイルを開く"
 msgid "Opening folders"
 msgstr "フォルダーを開く"
 
+msgid "Opening GitHub…"
+msgstr "GitHub を開いています…"
+
+msgid "Opening Google…"
+msgstr "Google を開いています…"
+
 msgid "Opening in Chat Interface…"
 msgstr "チャット画面で開いています…"
 
@@ -15744,6 +15753,9 @@ msgstr "{total} を支払う"
 
 msgid "Pay now"
 msgstr "今すぐ支払う"
+
+msgid "Paying…"
+msgstr "支払い中…"
 
 msgid "Payment failed."
 msgstr "支払いに失敗しました。"
@@ -20759,6 +20771,9 @@ msgstr "ワークスペースを切り替え"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0} に {nextPlanName} に切り替わります。"
+
+msgid "Switching…"
+msgstr "切り替え中…"
 
 msgid "Symbol, light"
 msgstr "シンボル（明色）"

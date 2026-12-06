@@ -12109,6 +12109,9 @@ msgstr "더 불러오는 중..."
 msgid "Loading more…"
 msgstr "더 불러오는 중…"
 
+msgid "Loading plans"
+msgstr "요금제 불러오는 중"
+
 msgid "Loading project…"
 msgstr "프로젝트 불러오는 중…"
 
@@ -15095,6 +15098,12 @@ msgstr "파일 열기"
 msgid "Opening folders"
 msgstr "폴더 열기"
 
+msgid "Opening GitHub…"
+msgstr "GitHub 여는 중…"
+
+msgid "Opening Google…"
+msgstr "Google 여는 중…"
+
 msgid "Opening in Chat Interface…"
 msgstr "채팅 인터페이스에서 여는 중…"
 
@@ -15744,6 +15753,9 @@ msgstr "{total} 결제"
 
 msgid "Pay now"
 msgstr "지금 결제"
+
+msgid "Paying…"
+msgstr "결제 중…"
 
 msgid "Payment failed."
 msgstr "결제에 실패했습니다."
@@ -20759,6 +20771,9 @@ msgstr "워크스페이스 전환"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0}에 {nextPlanName}(으)로 전환됩니다."
+
+msgid "Switching…"
+msgstr "전환 중…"
 
 msgid "Symbol, light"
 msgstr "심볼, 밝은 색"

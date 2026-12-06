@@ -12109,6 +12109,9 @@ msgstr "Carregando mais..."
 msgid "Loading more…"
 msgstr "Carregando mais…"
 
+msgid "Loading plans"
+msgstr "Carregando planos"
+
 msgid "Loading project…"
 msgstr "Carregando o projeto…"
 
@@ -15095,6 +15098,12 @@ msgstr "Abertura de arquivos"
 msgid "Opening folders"
 msgstr "Abertura de pastas"
 
+msgid "Opening GitHub…"
+msgstr "Abrindo o GitHub…"
+
+msgid "Opening Google…"
+msgstr "Abrindo o Google…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Abrindo na interface de chat…"
 
@@ -15744,6 +15753,9 @@ msgstr "Pagar {total}"
 
 msgid "Pay now"
 msgstr "Pagar agora"
+
+msgid "Paying…"
+msgstr "Pagando…"
 
 msgid "Payment failed."
 msgstr "O pagamento falhou."
@@ -20759,6 +20771,9 @@ msgstr "Trocar de área de trabalho"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Muda para {nextPlanName} em {0}."
+
+msgid "Switching…"
+msgstr "Alterando…"
 
 msgid "Symbol, light"
 msgstr "Símbolo, claro"

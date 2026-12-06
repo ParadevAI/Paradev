@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { PRO_FEATURES } from "./constants";
 import { ProFeaturesDialog } from "./ProFeaturesDialog";
 
@@ -31,7 +32,31 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const RemoteAccess: Story = {};
+const backgrounds = async () => {
+	const dialog = await within(document.body).findByRole("dialog");
+	await waitFor(() =>
+		expect(dialog.querySelectorAll("canvas").length).toBeGreaterThan(0),
+	);
+	return { dialog, count: () => dialog.querySelectorAll("canvas").length };
+};
+
+export const RemoteAccess: Story = {
+	play: async () => {
+		const { count } = await backgrounds();
+		await expect(count()).toBe(1);
+	},
+};
+
+export const SwitchFeature: Story = {
+	play: async () => {
+		const { dialog, count } = await backgrounds();
+		await userEvent.click(
+			within(dialog).getByRole("button", { name: /Tasks/ }),
+		);
+		await waitFor(() => expect(count()).toBe(1));
+		await expect(within(dialog).getByText("My Tasks")).toBeVisible();
+	},
+};
 export const MobileApp: Story = {
 	args: {
 		selectedFeatureId: "mobile-app",

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
-import type { ComponentType } from "react";
+import { type ComponentType, useState } from "react";
 import { cn } from "../../../../lib/utils";
 import { Badge } from "../../../ui/badge";
 import type { ProFeature } from "../../constants";
@@ -12,6 +12,7 @@ import { RemoteAccessDemo } from "./components/RemoteAccessDemo";
 import { SlackIntegrationDemo } from "./components/SlackIntegrationDemo";
 import { TasksDemo } from "./components/TasksDemo";
 import { TeamCollaborationDemo } from "./components/TeamCollaborationDemo";
+import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
 
 const DEMO_COMPONENTS: Record<string, ComponentType> = {
 	automations: AutomationsDemo,
@@ -22,6 +23,8 @@ const DEMO_COMPONENTS: Record<string, ComponentType> = {
 	"mobile-app": MobileAppDemo,
 };
 
+const BACKGROUND_SPEED = 0.15;
+
 interface FeaturePreviewProps {
 	selectedFeature: ProFeature;
 }
@@ -29,28 +32,44 @@ interface FeaturePreviewProps {
 export function FeaturePreview({ selectedFeature }: FeaturePreviewProps) {
 	const { i18n } = useLingui();
 	const DemoComponent = DEMO_COMPONENTS[selectedFeature.id];
+	const reducedMotion = usePrefersReducedMotion();
+	const [shownId, setShownId] = useState(selectedFeature.id);
+	const [leavingId, setLeavingId] = useState<string | null>(null);
+	if (shownId !== selectedFeature.id) {
+		setLeavingId(reducedMotion ? null : shownId);
+		setShownId(selectedFeature.id);
+	}
 
 	return (
 		<div className="flex w-full min-w-0 flex-col md:w-auto md:flex-1">
 			<div className="relative h-[346px] shrink-0 overflow-hidden bg-[#0a0a0f]">
-				{PRO_FEATURES.map((proFeature) => (
-					<div
-						key={`gradient-${proFeature.id}`}
-						className={cn(
-							"absolute inset-0 transition-opacity duration-1000 ease-in-out",
-							selectedFeature.id === proFeature.id
-								? "opacity-100"
-								: "opacity-0",
-						)}
-					>
-						<DitheredBackground
-							colors={proFeature.gradientColors}
-							className="absolute inset-0 w-full h-full"
-						/>
-					</div>
-				))}
+				{PRO_FEATURES.map((proFeature) => {
+					const isSelected = proFeature.id === selectedFeature.id;
+					const isLeaving = proFeature.id === leavingId;
+					return (
+						<div
+							key={`gradient-${proFeature.id}`}
+							className={cn(
+								"absolute inset-0 transition-opacity duration-300 ease-in-out motion-reduce:transition-none",
+								isSelected ? "opacity-100" : "opacity-0",
+							)}
+							onTransitionEnd={isLeaving ? () => setLeavingId(null) : undefined}
+						>
+							{(isSelected || isLeaving) && (
+								<DitheredBackground
+									colors={proFeature.gradientColors}
+									speed={reducedMotion ? 0 : BACKGROUND_SPEED}
+									className="absolute inset-0 w-full h-full"
+								/>
+							)}
+						</div>
+					);
+				})}
 
-				<div className="absolute inset-0 flex items-center justify-center">
+				<div
+					key={selectedFeature.id}
+					className="absolute inset-0 flex items-center justify-center animate-in fade-in-0 duration-300 motion-reduce:animate-none"
+				>
 					{DemoComponent ? <DemoComponent /> : null}
 				</div>
 			</div>

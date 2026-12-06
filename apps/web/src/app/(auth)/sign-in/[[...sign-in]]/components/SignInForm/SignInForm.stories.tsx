@@ -122,9 +122,39 @@ export const SigningInWithGitHub: Story = {
 		await userEvent.click(
 			canvas.getByRole("button", { name: "Sign in with GitHub" }),
 		);
-		await expect(await canvas.findByText("Loading...")).toBeVisible();
+		const pending = await canvas.findByRole("button", {
+			name: "Opening GitHub…",
+		});
+		await expect(pending).toHaveAttribute("aria-busy", "true");
 		await expect(
 			canvas.getByRole("button", { name: "Sign in with Google" }),
 		).toBeDisabled();
+	},
+};
+
+export const SignInFailed: Story = {
+	beforeEach: () => {
+		window.localStorage.removeItem("superset-last-auth-method");
+		mocked(authClient.signIn.social).mockResolvedValue({
+			data: null,
+			error: { message: "OAuth state mismatch", status: 400 },
+		} as never);
+		return () => window.localStorage.removeItem("superset-last-auth-method");
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const github = canvas.getByRole("button", { name: "Sign in with GitHub" });
+		const top = github.getBoundingClientRect().top;
+		await userEvent.click(github);
+		await waitFor(() =>
+			expect(canvas.getByRole("alert")).toHaveTextContent(
+				"Failed to sign in. Please try again.",
+			),
+		);
+		await expect(
+			canvas
+				.getByRole("button", { name: /Sign in with GitHub/ })
+				.getBoundingClientRect().top,
+		).toBe(top);
 	},
 };

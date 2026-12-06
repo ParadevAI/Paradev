@@ -12109,6 +12109,9 @@ msgstr "正在加载更多..."
 msgid "Loading more…"
 msgstr "正在加载更多…"
 
+msgid "Loading plans"
+msgstr "正在加载套餐"
+
 msgid "Loading project…"
 msgstr "正在加载项目…"
 
@@ -15095,6 +15098,12 @@ msgstr "打开文件"
 msgid "Opening folders"
 msgstr "打开文件夹"
 
+msgid "Opening GitHub…"
+msgstr "正在打开 GitHub…"
+
+msgid "Opening Google…"
+msgstr "正在打开 Google…"
+
 msgid "Opening in Chat Interface…"
 msgstr "正在聊天界面中打开…"
 
@@ -15744,6 +15753,9 @@ msgstr "支付 {total}"
 
 msgid "Pay now"
 msgstr "立即支付"
+
+msgid "Paying…"
+msgstr "正在付款…"
 
 msgid "Payment failed."
 msgstr "支付失败。"
@@ -20759,6 +20771,9 @@ msgstr "切换工作区"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "将于 {0} 切换到 {nextPlanName}。"
+
+msgid "Switching…"
+msgstr "正在切换…"
 
 msgid "Symbol, light"
 msgstr "图形标志，浅色"

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { webParameters } from "@/lib/storybook/story-context";
-import { trpcError } from "@/lib/storybook/trpc-react";
+import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
 import {
 	type ActivePlan,
 	answerAutumn,
@@ -53,6 +53,17 @@ export const FreePlan: Story = {
 		).toBeVisible();
 		await expect(canvas.getByText("Current plan")).toBeVisible();
 		await expect(canvas.queryByText("Free plan")).not.toBeInTheDocument();
+	},
+};
+
+export const PlansLoading: Story = {
+	beforeEach: answerAutumn({ "/autumn/listPlans": PENDING }),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Plans")).toBeVisible();
+		await expect(
+			canvas.getByRole("status", { name: "Loading plans" }),
+		).toBeVisible();
 	},
 };
 

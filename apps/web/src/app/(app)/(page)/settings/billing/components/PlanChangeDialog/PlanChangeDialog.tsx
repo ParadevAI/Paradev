@@ -2,6 +2,7 @@
 
 import { Trans } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	Dialog,
@@ -11,6 +12,8 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@superset/ui/dialog";
+import { Loader2Icon } from "lucide-react";
+import { useState } from "react";
 import type { PendingPlanChange } from "../../hooks/useBillingActions";
 
 const PRICE_FORMAT = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
@@ -29,8 +32,11 @@ export function PlanChangeDialog({
 	onDismiss,
 }: PlanChangeDialogProps) {
 	const { formatCurrency, formatDate } = useFormat();
-	if (!change) return null;
-	const { preview, options } = change;
+	const [shownChange, setShownChange] = useState(change);
+	if (change && change !== shownChange) setShownChange(change);
+	const displayed = change ?? shownChange;
+	if (!displayed) return null;
+	const { preview, options } = displayed;
 	const planName = options.planName;
 	const price = (value: number) =>
 		formatCurrency(value, preview.currency, PRICE_FORMAT);
@@ -50,8 +56,11 @@ export function PlanChangeDialog({
 		: null;
 
 	return (
-		<Dialog open onOpenChange={(open) => !open && !isConfirming && onDismiss()}>
-			<DialogContent className="sm:max-w-md">
+		<Dialog
+			open={change !== null}
+			onOpenChange={(open) => !open && !isConfirming && onDismiss()}
+		>
+			<DialogContent className="sm:max-w-md" showCloseButton={!isConfirming}>
 				<DialogHeader>
 					<DialogTitle>
 						<Trans>Switch to {planName}</Trans>
@@ -109,9 +118,26 @@ export function PlanChangeDialog({
 					<Button variant="outline" onClick={onDismiss} disabled={isConfirming}>
 						<Trans>Cancel</Trans>
 					</Button>
-					<Button onClick={onConfirm} disabled={isConfirming}>
+					<Button
+						onClick={onConfirm}
+						disabled={isConfirming}
+						aria-busy={isConfirming}
+					>
+						{isConfirming && (
+							<SpinningIcon
+								icon={Loader2Icon}
+								aria-hidden
+								className="size-4 animate-spin"
+							/>
+						)}
 						{isScheduled || preview.total <= 0 ? (
-							<Trans>Confirm switch</Trans>
+							isConfirming ? (
+								<Trans>Switching…</Trans>
+							) : (
+								<Trans>Confirm switch</Trans>
+							)
+						) : isConfirming ? (
+							<Trans>Paying…</Trans>
 						) : (
 							<Trans>Pay {total}</Trans>
 						)}

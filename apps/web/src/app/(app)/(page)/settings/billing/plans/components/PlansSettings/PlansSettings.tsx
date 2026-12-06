@@ -19,6 +19,7 @@ import { RestorePlanButton } from "../../../components/RestorePlanButton";
 import { useBillingActions } from "../../../hooks/useBillingActions";
 import { useBillingPlan } from "../../../hooks/useBillingPlan";
 import { PlanList } from "./components/PlanList";
+import { PlansSkeleton } from "./components/PlansSkeleton";
 
 interface PlansSettingsProps {
 	/** The organization the caller wants billed; see `useBillingPlan`. */
@@ -33,6 +34,7 @@ export function PlansSettings({
 	yearly,
 }: PlansSettingsProps) {
 	const [manualYearly, setIsYearly] = useState(yearly);
+	const [pendingFamily, setPendingFamily] = useState<string | null>(null);
 	const {
 		isLoading,
 		activeOrganizationId,
@@ -66,7 +68,7 @@ export function PlansSettings({
 	const subscribedYearly = activePlan ? subscriptionIsYearly(activePlan) : null;
 	const offersPlans =
 		(plan === "free" || (plan === "pro" && usesAutumn)) &&
-		(catalog.length > 0 || catalogQuery.isError);
+		(catalog.length > 0 || catalogQuery.isError || catalogQuery.isLoading);
 	const currentPlanAction =
 		plan === "pro" &&
 		isOwner &&
@@ -96,12 +98,17 @@ export function PlansSettings({
 	const handleUpgrade = async (family: PlanFamily) => {
 		const target = planForInterval(family, isYearly);
 		if (memberCount === undefined || !target) return;
-		await upgrade({
-			planId: target.id,
-			planName: family.name,
-			annual: target.interval === "year",
-			seats: memberCount,
-		});
+		setPendingFamily(family.family);
+		try {
+			await upgrade({
+				planId: target.id,
+				planName: family.name,
+				annual: target.interval === "year",
+				seats: memberCount,
+			});
+		} finally {
+			setPendingFamily(null);
+		}
 	};
 
 	const handlePlanAction = async (
@@ -153,44 +160,51 @@ export function PlansSettings({
 							</Button>
 						</div>
 					)}
-					<div className="hidden @min-[820px]:block">
-						<PlanComparison
-							catalog={catalog}
-							loadFailed={catalogQuery.isError}
-							onRetry={() => catalogQuery.refetch()}
-							currentPlan={plan}
-							currentColumn={
-								plan === "pro" ? (currentFamily?.family ?? "pro") : plan
-							}
-							planResolved={activePlan !== undefined}
-							cancelAt={cancelAt}
-							subscribedYearly={subscribedYearly}
-							isYearly={isYearly}
-							onYearlyChange={setIsYearly}
-							canChangePlan={members === undefined ? null : isOwner}
-							isUpgrading={isUpgrading}
-							highlightedFamily={selectedPlan}
-							onAction={handlePlanAction}
-							currentPlanAction={currentPlanAction}
-						/>
-					</div>
-					<div className="@min-[820px]:hidden">
-						<PlanList
-							catalog={catalog}
-							onFreePlan={plan === "free"}
-							currentFamily={currentFamily?.family ?? null}
-							subscriptionInterval={subscriptionInterval}
-							isYearly={isYearly}
-							onYearlyChange={setIsYearly}
-							highlightedFamily={selectedPlan}
-							canChangePlan={members === undefined ? null : isOwner}
-							isBusy={isUpgrading || memberCount === undefined}
-							loadFailed={catalogQuery.isError}
-							onRetry={() => catalogQuery.refetch()}
-							onSelect={handleUpgrade}
-							currentPlanAction={currentPlanAction}
-						/>
-					</div>
+					{catalogQuery.isLoading ? (
+						<PlansSkeleton />
+					) : (
+						<>
+							<div className="hidden @min-[820px]:block">
+								<PlanComparison
+									catalog={catalog}
+									loadFailed={catalogQuery.isError}
+									onRetry={() => catalogQuery.refetch()}
+									currentPlan={plan}
+									currentColumn={
+										plan === "pro" ? (currentFamily?.family ?? "pro") : plan
+									}
+									planResolved={activePlan !== undefined}
+									cancelAt={cancelAt}
+									subscribedYearly={subscribedYearly}
+									isYearly={isYearly}
+									onYearlyChange={setIsYearly}
+									canChangePlan={members === undefined ? null : isOwner}
+									isUpgrading={isUpgrading}
+									highlightedFamily={selectedPlan}
+									onAction={handlePlanAction}
+									currentPlanAction={currentPlanAction}
+								/>
+							</div>
+							<div className="@min-[820px]:hidden">
+								<PlanList
+									catalog={catalog}
+									onFreePlan={plan === "free"}
+									currentFamily={currentFamily?.family ?? null}
+									subscriptionInterval={subscriptionInterval}
+									isYearly={isYearly}
+									onYearlyChange={setIsYearly}
+									highlightedFamily={selectedPlan}
+									canChangePlan={members === undefined ? null : isOwner}
+									isBusy={isUpgrading || memberCount === undefined}
+									pendingFamily={pendingFamily}
+									loadFailed={catalogQuery.isError}
+									onRetry={() => catalogQuery.refetch()}
+									onSelect={handleUpgrade}
+									currentPlanAction={currentPlanAction}
+								/>
+							</div>
+						</>
+					)}
 				</div>
 			)}
 
