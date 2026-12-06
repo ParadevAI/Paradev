@@ -15,6 +15,7 @@ import {
 	packagedNodeModuleExclusions,
 } from "./runtime-dependencies";
 import { builderProductName } from "./scripts/builder-product-name";
+import { debPackageOptions } from "./scripts/linux-deb-package";
 import { LINUX_LIBC_DEPENDS } from "./scripts/linux-libc-floor";
 import { localizeMacDisplayName } from "./scripts/localize-display-name";
 import { normalizeLinuxFileModes } from "./scripts/normalize-linux-file-modes";
@@ -187,7 +188,12 @@ const config: Configuration = {
 	// Setting depends replaces electron-builder's default list, so it is repeated here.
 	deb: {
 		compression: "gz",
-		packageName: "superset",
+		...debPackageOptions({
+			packageName: "paradev",
+			legacyPackageName: "superset",
+			launcherName: "paradev-desktop",
+			installDirAlias: productName,
+		}),
 		maintainer: "Paradev <support@paradev.com>",
 		depends: [
 			"libgtk-3-0",
