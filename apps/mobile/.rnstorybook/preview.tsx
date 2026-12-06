@@ -1,3 +1,4 @@
+import "@/lib/intl-polyfills";
 import { PortalHost } from "@rn-primitives/portal";
 import type { Preview } from "@storybook/react-native";
 import { I18nProvider } from "@superset/i18n/react";
@@ -15,21 +16,28 @@ const preview: Preview = {
 			// padding would render them narrower than they ever are on device —
 			// and every gap read off them would be wrong.
 			const fullBleed = context.parameters.fullBleed === true;
+			const ownsScroll = context.parameters.ownsScroll === true;
 			return (
 				<I18nProvider locale="en">
 					<GestureHandlerRootView style={{ flex: 1 }}>
 						<View className="bg-background flex-1">
-							<ScrollView
-								alwaysBounceVertical
-								className="flex-1"
-								contentContainerClassName={
-									fullBleed
-										? "grow justify-center py-6"
-										: "grow items-center justify-center gap-4 p-6"
-								}
-							>
-								<Story />
-							</ScrollView>
+							{ownsScroll ? (
+								<View className="flex-1 justify-center py-6">
+									<Story />
+								</View>
+							) : (
+								<ScrollView
+									alwaysBounceVertical
+									className="flex-1"
+									contentContainerClassName={
+										fullBleed
+											? "grow justify-center py-6"
+											: "grow items-center justify-center gap-4 p-6"
+									}
+								>
+									<Story />
+								</ScrollView>
+							)}
 							<PortalHost />
 						</View>
 					</GestureHandlerRootView>
