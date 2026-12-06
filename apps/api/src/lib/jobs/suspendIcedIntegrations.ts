@@ -15,6 +15,8 @@ import {
 
 const qstash = new Client({ token: env.QSTASH_TOKEN });
 
+// Ends the run inside the 300 s `maxDuration` of `api/jobs/scheduled`, so it
+// still closes its Sentry check-in; the next run takes the rest.
 const RUN_BUDGET_MS = 60_000;
 
 /**

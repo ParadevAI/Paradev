@@ -23,7 +23,7 @@ const ABANDONED_AFTER_MINUTES = 60;
  * and 60 minutes ago.
  *
  * Fifteen minutes is a measured ceiling, not a guess. The band is the entire
- * cost of this route, and on production-shaped data fifteen minutes of ingest
+ * cost of this job, and on production-shaped data fifteen minutes of ingest
  * is 22.7k rows, 539ms, and sorts in memory. An hour is 89.4k rows, 4.9s, and
  * spills to disk — too much to run on a schedule for something that finds
  * nothing almost every time.
@@ -38,7 +38,7 @@ const BAND_MINUTES = 15;
 
 /**
  * Attempts a delivery gets before it is given up on. Counts every attempt the
- * row has been through, not only this route's: the consumer increments it on
+ * row has been through, not only this job's: the consumer increments it on
  * failure and `recordWebhookDelivery` increments it when a Linear redelivery
  * reopens a failed row. A poison delivery therefore stops being re-queued
  * within a few sweeps rather than being carried around the loop forever.
@@ -123,7 +123,7 @@ const PUBLISH_BUDGET_MS = 30_000;
 export async function sweepAbandonedLinearDeliveries() {
 	// One sweep at a time. Two runs overlapping would re-queue the same
 	// deliveries twice, and a run is held open across its QStash publishes, so
-	// the lock also bounds this route to a single connection.
+	// the lock also bounds this job to a single connection.
 	const attempt = await singleFlight("linear.sweep-abandoned", async (tx) => {
 		// The lock is held from here, so the budget is measured from here too.
 		// Monotonic: the wall clock can step backwards mid-run (NTP), which would
