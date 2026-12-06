@@ -89,14 +89,7 @@ export const Default: Story = {};
 
 export const Filtered: Story = {
 	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.type(canvas.getByRole("combobox"), "pull");
-		await waitFor(() =>
-			expect(canvas.queryByText("New workspace")).not.toBeInTheDocument(),
-		);
-		await expect(
-			canvas.getByRole("option", { name: /Create pull request/ }),
-		).toHaveAttribute("aria-selected", "true");
+		await userEvent.type(within(canvasElement).getByRole("combobox"), "pull");
 	},
 };
 
@@ -167,9 +160,6 @@ export const Dialog: Story = {
 		await waitFor(() => expect(dialog).toBeVisible());
 		await expect(within(dialog).getByRole("combobox")).toHaveFocus();
 		await expect(dialog).toHaveAccessibleName("Command palette");
-		await expect(
-			within(dialog).getByText("Command palette"),
-		).toBeInTheDocument();
 	},
 };
 

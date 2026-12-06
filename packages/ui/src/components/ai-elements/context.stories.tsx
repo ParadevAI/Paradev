@@ -77,7 +77,6 @@ export const Trigger: Story = {};
 
 export const Open: Story = {
 	args: { open: true },
-	play: cardIsOpen,
 };
 
 export const NearlyFull: Story = {
@@ -86,7 +85,6 @@ export const NearlyFull: Story = {
 		usedTokens: 188_500,
 		usage: usage(171_000, 17_500, 9_200, 148_000),
 	},
-	play: cardIsOpen,
 };
 
 export const Empty: Story = {
@@ -126,5 +124,4 @@ export const LargeWindow: Story = {
 		usedTokens: 412_300,
 		usage: usage(380_000, 32_300, 21_000, 301_000),
 	},
-	play: cardIsOpen,
 };

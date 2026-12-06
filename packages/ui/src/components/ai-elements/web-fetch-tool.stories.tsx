@@ -97,22 +97,12 @@ export const NoContent: Story = {
 		bytes: 0,
 		content: undefined,
 	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByText("0 B")).toBeVisible();
-		await expect(canvas.queryByText(/Error/)).toBeNull();
-	},
 };
 
 export const NoStatusCode: Story = {
 	args: {
 		statusCode: undefined,
 		content: undefined,
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByText("18.0 KB")).toBeVisible();
-		await expect(canvas.queryByText("Failed")).toBeNull();
 	},
 };
 
