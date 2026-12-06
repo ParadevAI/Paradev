@@ -116,7 +116,12 @@ export const AgentReply: Story = {
 		await expect(
 			canvas.getByRole("link", { name: "backoff notes" }),
 		).toHaveAttribute("target", "_blank");
-		await expect(canvas.getAllByRole("checkbox")).toHaveLength(3);
+		const checkboxes = canvas.getAllByRole("checkbox");
+		await expect(checkboxes).toHaveLength(3);
+		const dark = canvasElement.closest(".dark") !== null;
+		await expect(getComputedStyle(checkboxes[0] as Element).colorScheme).toBe(
+			dark ? "dark" : "normal",
+		);
 		await expect(await canvas.findByText(/nextDelay/)).toBeVisible();
 	},
 };

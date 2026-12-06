@@ -69,7 +69,7 @@ export const LeadingBlankLinesSkipped: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("bun run test:stories")).toBeVisible();
-		await expect(canvas.getByText("Quote · 4 lines")).toBeVisible();
+		await expect(canvas.getByText("Quote · 2 lines")).toBeVisible();
 	},
 };
 
@@ -81,6 +81,18 @@ export const FullTextTooltip: Story = {
 				"The reconnect loop starts in the relay client.",
 			),
 		);
+		const tooltip = await within(document.body).findByRole("tooltip");
+		await waitFor(() => expect(tooltip).toBeVisible());
+		await expect(tooltip).toHaveTextContent(
+			"so a sleeping laptop opens 40 sockets on wake.",
+		);
+	},
+};
+
+export const FullTextTooltipOnFocus: Story = {
+	args: { text: PLAN_QUOTE },
+	play: async () => {
+		await userEvent.tab();
 		const tooltip = await within(document.body).findByRole("tooltip");
 		await waitFor(() => expect(tooltip).toBeVisible());
 		await expect(tooltip).toHaveTextContent(

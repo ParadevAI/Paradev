@@ -4824,6 +4824,9 @@ msgstr "{displayName}を閉じる"
 msgid "Close {label} tab"
 msgstr "{label} タブを閉じる"
 
+msgid "Close {title}"
+msgstr "{title}を閉じる"
+
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
 msgstr "#{0}をクローズしますか?"
@@ -18351,6 +18354,9 @@ msgstr "ドキュメントを検索..."
 
 msgid "Search environments..."
 msgstr "環境を検索..."
+
+msgid "Search failed"
+msgstr "検索に失敗しました"
 
 msgid "Search files"
 msgstr "ファイルを検索"

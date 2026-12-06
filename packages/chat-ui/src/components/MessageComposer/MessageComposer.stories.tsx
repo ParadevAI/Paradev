@@ -241,11 +241,19 @@ export const LinkPopover: Story = {
 
 export const MentionMenu: Story = {
 	play: async ({ canvasElement }) => {
-		await typeInEditor(canvasElement, "Can you review this, @");
+		const editor = await typeInEditor(canvasElement, "Can you review this, @");
 		const menu = await within(canvasElement).findByRole("listbox");
 		await expect(within(menu).getByText("People")).toBeVisible();
 		await expect(within(menu).getByText("Avi Peltz")).toBeVisible();
 		await expect(within(menu).getByText("Codex")).toBeVisible();
+		await userEvent.keyboard("{ArrowDown}");
+		await waitFor(() => {
+			const selected = within(menu)
+				.getAllByRole("option")
+				.find((option) => option.getAttribute("aria-selected") === "true");
+			expect(selected).toBeDefined();
+			expect(editor).toHaveAttribute("aria-activedescendant", selected?.id);
+		});
 	},
 };
 
@@ -371,7 +379,9 @@ export const EditingSentMessage: Story = {
 		await expect(
 			within(editor).getByRole("link", { name: "deploy workflows" }),
 		).toBeVisible();
-		await expect(canvas.getByRole("button", { name: "Save" })).toBeVisible();
+		const save = canvas.getByRole("button", { name: "Save" });
+		await expect(save).toBeVisible();
+		await waitFor(() => expect(save).toBeEnabled());
 		await expect(
 			canvas.queryByRole("button", { name: "Send message" }),
 		).toBeNull();

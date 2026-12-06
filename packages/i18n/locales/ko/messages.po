@@ -4824,6 +4824,9 @@ msgstr "{displayName} 닫기"
 msgid "Close {label} tab"
 msgstr "{label} 탭 닫기"
 
+msgid "Close {title}"
+msgstr "{title} 닫기"
+
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
 msgstr "#{0}을(를) 닫을까요?"
@@ -18351,6 +18354,9 @@ msgstr "문서 검색..."
 
 msgid "Search environments..."
 msgstr "환경 검색..."
+
+msgid "Search failed"
+msgstr "검색하지 못했습니다"
 
 msgid "Search files"
 msgstr "파일 검색"

@@ -4824,6 +4824,9 @@ msgstr "Chiudi {displayName}"
 msgid "Close {label} tab"
 msgstr "Chiudi la scheda {label}"
 
+msgid "Close {title}"
+msgstr "Chiudi {title}"
+
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
 msgstr "Chiudere #{0}?"
@@ -18351,6 +18354,9 @@ msgstr "Cerca nella documentazione..."
 
 msgid "Search environments..."
 msgstr "Cerca ambienti..."
+
+msgid "Search failed"
+msgstr "Ricerca non riuscita"
 
 msgid "Search files"
 msgstr "Cerca file"

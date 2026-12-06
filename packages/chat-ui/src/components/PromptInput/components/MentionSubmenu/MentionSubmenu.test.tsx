@@ -93,3 +93,29 @@ test("left arrow at the start goes back and escape closes", async () => {
 	fireEvent.keyDown(input, { key: "Escape" });
 	expect(onClose).toHaveBeenCalledTimes(1);
 });
+
+test("a failed search shows an error, not the empty text", async () => {
+	const view = render(
+		<MentionSubmenu
+			provider={{
+				id: "linear-issues",
+				title: "Linear issues",
+				priority: 3,
+				browse: { label: "Linear issues", placeholder: "Search Linear…" },
+				source: {
+					kind: "search",
+					emptyState: "No matching issues",
+					search: async () => {
+						throw new Error("Linear is not connected");
+					},
+				},
+			}}
+			onSelect={() => {}}
+			onBack={() => {}}
+			onClose={() => {}}
+		/>,
+	);
+	await settle();
+	expect(view.getByText("Search failed")).toBeTruthy();
+	expect(view.queryByText("No matching issues")).toBeNull();
+});

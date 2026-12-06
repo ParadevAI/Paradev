@@ -10,6 +10,7 @@ export type MentionSection = {
 	entries: ComposerMentionEntry[];
 	emptyState?: string;
 	loadingState?: string;
+	error?: string;
 	isLoading: boolean;
 };
 

@@ -4824,6 +4824,9 @@ msgstr "Đóng {displayName}"
 msgid "Close {label} tab"
 msgstr "Đóng tab {label}"
 
+msgid "Close {title}"
+msgstr "Đóng {title}"
+
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
 msgstr "Đóng #{0}?"
@@ -18351,6 +18354,9 @@ msgstr "Tìm trong tài liệu..."
 
 msgid "Search environments..."
 msgstr "Tìm environment..."
+
+msgid "Search failed"
+msgstr "Tìm kiếm không thành công"
 
 msgid "Search files"
 msgstr "Tìm tệp"

@@ -4824,6 +4824,9 @@ msgstr "關閉{displayName}"
 msgid "Close {label} tab"
 msgstr "關閉 {label} 分頁"
 
+msgid "Close {title}"
+msgstr "關閉{title}"
+
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
 msgstr "關閉#{0}？"
@@ -18351,6 +18354,9 @@ msgstr "搜尋文件..."
 
 msgid "Search environments..."
 msgstr "搜尋環境..."
+
+msgid "Search failed"
+msgstr "搜尋失敗"
 
 msgid "Search files"
 msgstr "搜尋檔案"

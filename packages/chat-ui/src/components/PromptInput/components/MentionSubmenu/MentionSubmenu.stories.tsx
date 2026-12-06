@@ -121,6 +121,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const SearchResults: Story = {
+	parameters: { a11y: { test: "error" } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
@@ -182,9 +183,9 @@ export const NoSearchResults: Story = {
 export const SearchFailed: Story = {
 	args: { provider: LINEAR_SEARCH_FAILS },
 	play: async ({ canvasElement }) => {
-		await expect(
-			await within(canvasElement).findByText("No matching issues"),
-		).toBeVisible();
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Search failed")).toBeVisible();
+		await expect(canvas.queryByText("No matching issues")).toBeNull();
 	},
 };
 
@@ -217,12 +218,11 @@ export const KeyboardPickBackAndClose: Story = {
 		const input = canvas.getByPlaceholderText("Search Linear…");
 		await waitFor(() => expect(input).toHaveFocus());
 		await userEvent.keyboard("{ArrowDown}");
+		const second = canvas.getAllByRole("option")[1];
 		await waitFor(() =>
-			expect(canvas.getAllByRole("option")[1]).toHaveAttribute(
-				"aria-selected",
-				"true",
-			),
+			expect(second).toHaveAttribute("aria-selected", "true"),
 		);
+		await expect(input).toHaveAttribute("aria-activedescendant", second?.id);
 		await userEvent.keyboard("{Enter}");
 		await expect(args.onSelect).toHaveBeenCalledWith(
 			expect.objectContaining({ id: "PARA-3521" }),

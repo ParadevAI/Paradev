@@ -126,10 +126,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const findDiagram = (canvasElement: HTMLElement) =>
-	within(canvasElement).findByRole("button", { name: LABEL });
+	within(canvasElement).findByRole("figure");
 
 const openLightbox = async (canvasElement: HTMLElement) => {
-	await userEvent.click(await findDiagram(canvasElement));
+	await userEvent.click(
+		await within(canvasElement).findByRole("button", { name: LABEL }),
+	);
 	return within(document.body).findByRole("dialog", { name: "Diagram" });
 };
 
@@ -138,6 +140,8 @@ export const Flowchart: Story = {
 		const diagram = await findDiagram(canvasElement);
 		await expect(diagram.querySelector("svg.pele")).not.toBeNull();
 		await expect(diagram).toHaveTextContent("Open pull request");
+		const expand = within(diagram).getByRole("button", { name: LABEL });
+		await expect(expand).toBeEmptyDOMElement();
 	},
 };
 

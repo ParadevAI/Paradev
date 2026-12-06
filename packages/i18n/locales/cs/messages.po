@@ -4824,6 +4824,9 @@ msgstr "Zavřít {displayName}"
 msgid "Close {label} tab"
 msgstr "Zavřít kartu {label}"
 
+msgid "Close {title}"
+msgstr "Zavřít {title}"
+
 #. placeholder {0}: data.number
 msgid "Close #{0}?"
 msgstr "Zavřít #{0}?"
@@ -18351,6 +18354,9 @@ msgstr "Hledat v dokumentaci..."
 
 msgid "Search environments..."
 msgstr "Hledat prostředí..."
+
+msgid "Search failed"
+msgstr "Hledání se nezdařilo"
 
 msgid "Search files"
 msgstr "Hledat soubory"

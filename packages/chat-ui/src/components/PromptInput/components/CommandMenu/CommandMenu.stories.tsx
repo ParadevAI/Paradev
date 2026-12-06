@@ -138,12 +138,16 @@ export const SingleMatch: Story = {
 
 export const Grouped: Story = {
 	args: { commands: GROUPED_COMMANDS, selectedIndex: 5 },
+	parameters: { a11y: { test: "error" } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("Session")).toBeVisible();
 		await expect(canvas.getByText("Skills")).toBeVisible();
 		await expect(
-			canvas.getByRole("option", { name: /create-pr/ }),
+			within(canvas.getByRole("group", { name: "Skills" })).getByRole(
+				"option",
+				{ name: /create-pr/ },
+			),
 		).toHaveAttribute("aria-selected", "true");
 	},
 };
