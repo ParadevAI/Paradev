@@ -250,7 +250,7 @@ export function storyPaneActions(
 			onClick: (context) => {
 				onAction("split", context.pane.id);
 				context.actions.split("right", {
-					id: `${context.pane.id}-split`,
+					id: `${context.pane.id}-split-${crypto.randomUUID()}`,
 					kind: "terminal",
 					data: { title: "zsh", lines: ["$ git status"] },
 				});

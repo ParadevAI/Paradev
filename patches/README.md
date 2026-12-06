@@ -853,4 +853,5 @@ of the installed client and checks that an earlier waiter resolves on the reconn
 
 **Regenerating after a version bump:** check whether the upstream issue is fixed in the new
 version. If it is, delete the patch, this section and the test. If not, `bun patch
-@vitest/browser`, make the same edit, `bun patch --commit 'node_modules/@vitest/browser'`.
+@vitest/browser`, make the same edit, `bun patch --commit 'node_modules/@vitest/browser'`, then
+`bun test apps/storybook/vitestBrowserReconnectPatch.test.ts`.
