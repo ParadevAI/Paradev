@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { stripeClient } from "@superset/auth/stripe";
 import { db, dbWs } from "@superset/db/client";
-import { and, type SQL } from "drizzle-orm";
+import { and, getTableName, type SQL, type Table } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { setTestEnv } from "../../../test/env";
 import { stub } from "../../../test/stub";
-import * as meter from "../../router/cloud-workspace/meter";
 import * as disconnect from "../connectors/disconnect";
+import * as organizationTeardown from "../organization-teardown";
 import * as pageStore from "../page-store";
 
 interface FakeOrganization {
@@ -27,6 +27,8 @@ const USER_ID = "user-1";
 let organizations: FakeOrganization[] = [];
 let customers: Map<string, FakeCustomer>;
 let log: string[] = [];
+let tombstoneDeletes: Array<{ table: string; sql: string; params: unknown[] }> =
+	[];
 let posthogResponse: () => Response;
 let posthogRequests: Array<{ url: string; init: RequestInit }> = [];
 let failCustomerDelete: Error | null = null;
@@ -53,13 +55,26 @@ setTestEnv({
 });
 
 const tx = {
-	delete: () => ({ where: async () => {} }),
+	delete: (table: Table) => ({
+		where: async (condition: SQL) => {
+			const { sql, params } = dialect.sqlToQuery(condition);
+			tombstoneDeletes.push({ table: getTableName(table), sql, params });
+		},
+	}),
 	update: () => ({ set: () => ({ where: async () => {} }) }),
 };
 
-stub(meter, {
-	settleOrganizationNow: async (organizationId: string) => {
-		log.push(`settle ${organizationId}`);
+let cloudOutcome: "done" | "queued" = "done";
+stub(organizationTeardown, {
+	deleteOrganizationCloud: async (organizationId: string) => {
+		log.push(`cloud.delete ${organizationId}`);
+		return cloudOutcome;
+	},
+	releaseDepartingMemberCloud: async (
+		organizationId: string,
+		userId: string,
+	) => {
+		log.push(`cloud.release ${organizationId} ${userId}`);
 	},
 });
 stub(db.query.members, {
@@ -107,7 +122,7 @@ stub(dbWs, {
 });
 
 stub(disconnect, {
-	deleteGoogleConnections: async (conditions: SQL[]) => {
+	disconnectGoogleConnections: async (conditions: SQL[]) => {
 		const where = and(...conditions);
 		if (!where) throw new Error("Missing connection selection");
 		const query = dialect.sqlToQuery(where);
@@ -178,6 +193,7 @@ describe("purgeAccount", () => {
 		organizations = [];
 		customers = new Map();
 		log = [];
+		tombstoneDeletes = [];
 		posthogRequests = [];
 		failCustomerDelete = null;
 		failPageStoragePurge = null;
@@ -186,6 +202,7 @@ describe("purgeAccount", () => {
 				{ persons_found: 1, persons_deleted: 1, deletion_errors: [] },
 				{ status: 202 },
 			);
+		cloudOutcome = "done";
 		globalThis.fetch = (async (url: string, init: RequestInit) => {
 			posthogRequests.push({ url, init });
 			log.push("posthog.delete");
@@ -226,13 +243,42 @@ describe("purgeAccount", () => {
 			"posthog.delete",
 			`page-storage.purge ${USER_ID}`,
 			`google-connections.delete ${USER_ID}`,
-			"settle org-solo",
+			"cloud.delete org-solo",
 			"subscription.cancel sub_solo",
 			"charges.list cus_solo",
 			"customer.delete cus_solo",
 			"organization.delete org-solo",
 			"tombstone",
 		]);
+	});
+
+	test("deletes the person's API keys, device codes, agent sign-ins and GitHub connection", async () => {
+		await purge();
+
+		const deletedForUser = tombstoneDeletes
+			.filter((entry) => entry.params.includes(USER_ID))
+			.map((entry) => entry.table);
+		expect(deletedForUser).toEqual(
+			expect.arrayContaining([
+				"apikeys",
+				"device_codes",
+				"agent_credentials",
+				"github_user_connections",
+			]),
+		);
+	});
+
+	test("deletes the person's own connector tokens but not organization connections", async () => {
+		await purge();
+
+		const connectionDeletes = tombstoneDeletes.filter(
+			(entry) => entry.table === "connections",
+		);
+		expect(connectionDeletes).toHaveLength(1);
+		expect(connectionDeletes[0]?.sql).toBe(
+			'("connections"."connected_by_user_id" = $1 and "connections"."owner_kind" = $2)',
+		);
+		expect(connectionDeletes[0]?.params).toEqual([USER_ID, "user"]);
 	});
 
 	test("keeps a customer that was ever successfully charged, even if refunded", async () => {
@@ -252,14 +298,14 @@ describe("purgeAccount", () => {
 			"posthog.delete",
 			`page-storage.purge ${USER_ID}`,
 			`google-connections.delete ${USER_ID}`,
-			"settle org-paid",
+			"cloud.delete org-paid",
 			"charges.list cus_paid",
 			"organization.delete org-paid",
 			"tombstone",
 		]);
 	});
 
-	test("removes personal Google connections in shared organizations before tombstoning", async () => {
+	test("removes personal Google connections and archives the person's cloud in a shared organization, leaves its customer alone and lowers its seats", async () => {
 		organizations = [
 			{
 				id: "org-shared",
@@ -275,6 +321,7 @@ describe("purgeAccount", () => {
 			"posthog.delete",
 			`page-storage.purge ${USER_ID}`,
 			`google-connections.delete ${USER_ID}`,
+			`cloud.release org-shared ${USER_ID}`,
 			"subscription.update sub_shared 1",
 			"tombstone",
 		]);
@@ -300,7 +347,7 @@ describe("purgeAccount", () => {
 			"posthog.delete",
 			`page-storage.purge ${USER_ID}`,
 			`google-connections.delete ${USER_ID}`,
-			"settle org-solo",
+			"cloud.delete org-solo",
 			"charges.list cus_gone",
 			"organization.delete org-solo",
 			"tombstone",
@@ -356,8 +403,28 @@ describe("purgeAccount", () => {
 			"posthog.delete",
 			`page-storage.purge ${USER_ID}`,
 			`google-connections.delete ${USER_ID}`,
-			"settle org-solo",
+			"cloud.delete org-solo",
 			"charges.list cus_solo",
+		]);
+	});
+
+	test("a sole-member organization whose cloud data is still being deleted stays, and the user is not tombstoned", async () => {
+		organizations = [
+			{ id: "org-solo", memberIds: [USER_ID], stripeCustomerId: "cus_solo" },
+		];
+		customers.set("cus_solo", {
+			deleted: false,
+			activeSubscriptionIds: ["sub_solo"],
+			charges: [],
+		});
+		cloudOutcome = "queued";
+
+		await expect(purge()).rejects.toThrow("still being deleted");
+		expect(log).toEqual([
+			"posthog.delete",
+			`page-storage.purge ${USER_ID}`,
+			`google-connections.delete ${USER_ID}`,
+			"cloud.delete org-solo",
 		]);
 	});
 });

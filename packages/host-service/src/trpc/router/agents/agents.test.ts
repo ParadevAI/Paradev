@@ -10,6 +10,7 @@ import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import type { HostDb } from "../../../db";
 import * as schema from "../../../db/schema";
+import { recordTerminalCatalog } from "../../../model-catalog/reported";
 import { TerminalAgentStore } from "../../../terminal-agents";
 import type { HostServiceContext } from "../../../types";
 import { importCloudAttachments } from "../attachments/attachments";
@@ -317,6 +318,38 @@ describe("buildTerminalAgentLaunch", () => {
 			.run();
 	}
 
+	it("passes an unlisted model to an agent that lists its own models", () => {
+		const db = createTestDb();
+		seedConfig(db);
+		db.insert(schema.hostAgentConfigs)
+			.values({
+				id: "00000000-0000-0000-0000-00000000000b",
+				presetId: "opencode",
+				label: "OpenCode",
+				command: "opencode",
+				argsJson: "[]",
+				promptTransport: "argv",
+				promptArgsJson: "[]",
+				resumeArgsJson: "[]",
+				forkArgsJson: "[]",
+				envJson: "{}",
+				displayOrder: 1,
+			})
+			.run();
+		const launch = (agent: string, model: string) =>
+			buildTerminalAgentLaunch(db, {
+				workspaceId: "workspace",
+				agent,
+				prompt: "p",
+				model,
+			});
+		expect(launch("opencode", "private/new").fullCommand).toContain(
+			"--model private/new",
+		);
+		expect(() => launch("opencode", "bad id")).toThrow(/Unsupported model/);
+		expect(() => launch("claude", "private/new")).toThrow(/Unsupported model/);
+	});
+
 	it("resolves the agent config to a runnable command without a terminal", () => {
 		const db = createTestDb();
 		seedConfig(db);
@@ -549,6 +582,47 @@ describe("buildTerminalAgentLaunch", () => {
 				model: "claude-opus-9",
 			}),
 		).toThrow(/Unsupported model "claude-opus-9" for Claude/);
+	});
+
+	it("accepts and launches the effort levels the agent reported for a model", () => {
+		const db = createTestDb();
+		db.insert(schema.hostAgentConfigs)
+			.values({
+				id: "00000000-0000-0000-0000-00000000000e",
+				presetId: "agy",
+				label: "Antigravity",
+				command: "agy",
+				argsJson: "[]",
+				promptTransport: "argv",
+				promptArgsJson: "[]",
+				resumeArgsJson: "[]",
+				envJson: "{}",
+				displayOrder: 4,
+			})
+			.run();
+		const launch = (effort: string) =>
+			buildTerminalAgentLaunch(db, {
+				workspaceId: "11111111-1111-1111-1111-111111111111",
+				agent: "agy",
+				prompt: "p",
+				model: "gpt-oss-120b",
+				effort,
+			});
+		expect(() => launch("medium")).toThrow(/does not support a reasoning/);
+		recordTerminalCatalog(db, "00000000-0000-0000-0000-00000000000e", {
+			availability: "reported",
+			models: [
+				{
+					id: "gpt-oss-120b",
+					label: "GPT-OSS 120B",
+					efforts: [{ id: "medium", label: "Medium" }],
+				},
+			],
+		});
+		expect(launch("medium").fullCommand).toContain(
+			"--model gpt-oss-120b --effort medium",
+		);
+		expect(() => launch("high")).toThrow(/Unsupported reasoning effort "high"/);
 	});
 
 	it("throws NOT_FOUND for an unknown agent", () => {

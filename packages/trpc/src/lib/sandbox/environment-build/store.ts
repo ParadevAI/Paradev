@@ -5,9 +5,85 @@ import {
 	environments,
 	type SelectEnvironmentBuild,
 } from "@superset/db/schema";
-import { and, desc, eq, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, ne, or } from "drizzle-orm";
 
 type EnvironmentRow = typeof environments.$inferSelect;
+type Transaction = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
+
+export interface CurrentGolden {
+	sourceKind: EnvironmentRow["sourceKind"];
+	sourceRef: string;
+	primaryRepositoryId: string | null;
+	repositoryIds: string[];
+}
+
+/** What the environment forks now, with its repositories. Read it before a swap replaces it. */
+export async function currentGolden(
+	tx: Transaction,
+	environmentId: string,
+): Promise<CurrentGolden | null> {
+	const [row] = await tx
+		.select({
+			sourceKind: environments.sourceKind,
+			sourceRef: environments.sourceRef,
+			primaryRepositoryId: environments.primaryRepositoryId,
+		})
+		.from(environments)
+		.where(eq(environments.id, environmentId));
+	if (!row) return null;
+	const repositories = await tx
+		.select({ repositoryId: environmentRepositories.repositoryId })
+		.from(environmentRepositories)
+		.where(eq(environmentRepositories.environmentId, environmentId));
+	return {
+		...row,
+		repositoryIds: repositories.map((entry) => entry.repositoryId),
+	};
+}
+
+/**
+ * Records a replaced golden that no build made (one saved from a workspace
+ * before history existed), so history can restore it and retention can
+ * delete it.
+ */
+export async function recordReplacedGolden(
+	tx: Transaction,
+	args: {
+		environmentId: string;
+		organizationId: string;
+		replaced: CurrentGolden | null;
+		replacedAt: Date;
+	},
+): Promise<void> {
+	const { replaced } = args;
+	if (replaced?.sourceKind !== "fork") return;
+	const [recorded] = await tx
+		.select({ id: environmentBuilds.id })
+		.from(environmentBuilds)
+		.where(
+			and(
+				eq(environmentBuilds.environmentId, args.environmentId),
+				or(
+					eq(environmentBuilds.goldenRef, replaced.sourceRef),
+					eq(environmentBuilds.templateDrive, replaced.sourceRef),
+				),
+			),
+		)
+		.limit(1);
+	if (recorded) return;
+	await tx.insert(environmentBuilds).values({
+		environmentId: args.environmentId,
+		organizationId: args.organizationId,
+		status: "succeeded",
+		trigger: "promote",
+		kind: "incremental",
+		repositoryIds: replaced.repositoryIds,
+		primaryRepositoryId: replaced.primaryRepositoryId,
+		goldenRef: replaced.sourceRef,
+		startedAt: args.replacedAt,
+		finishedAt: args.replacedAt,
+	});
+}
 
 export async function loadBuild(buildId: string): Promise<{
 	build: SelectEnvironmentBuild;
@@ -34,6 +110,17 @@ export async function recordBuildCommit(
 		.where(eq(environmentBuilds.id, buildId));
 }
 
+/** Written before the box is created, so a build whose create fails still names it. */
+export async function recordBuildSandbox(
+	buildId: string,
+	providerSandboxId: string,
+): Promise<void> {
+	await db
+		.update(environmentBuilds)
+		.set({ providerSandboxId })
+		.where(eq(environmentBuilds.id, buildId));
+}
+
 export async function failBuild(buildId: string, error: string): Promise<void> {
 	await db
 		.update(environmentBuilds)
@@ -57,12 +144,10 @@ export async function succeedBuild(args: {
 	build: SelectEnvironmentBuild;
 	previousSourceRef: string;
 	goldenRef: string;
+	templateDrive: string | null;
 }): Promise<boolean> {
 	return dbWs.transaction(async (tx) => {
-		const [before] = await tx
-			.select({ sourceKind: environments.sourceKind })
-			.from(environments)
-			.where(eq(environments.id, args.build.environmentId));
+		const replaced = await currentGolden(tx, args.build.environmentId);
 		const [row] = await tx
 			.update(environments)
 			.set({
@@ -79,33 +164,12 @@ export async function succeedBuild(args: {
 			)
 			.returning({ id: environments.id });
 		if (!row) return false;
-		if (before?.sourceKind === "fork") {
-			const [recorded] = await tx
-				.select({ id: environmentBuilds.id })
-				.from(environmentBuilds)
-				.where(
-					and(
-						eq(environmentBuilds.environmentId, args.build.environmentId),
-						eq(environmentBuilds.goldenRef, args.previousSourceRef),
-					),
-				)
-				.limit(1);
-			if (!recorded) {
-				const replacedAt = new Date(args.build.startedAt.getTime() - 1);
-				await tx.insert(environmentBuilds).values({
-					environmentId: args.build.environmentId,
-					organizationId: args.build.organizationId,
-					status: "succeeded",
-					trigger: "promote",
-					kind: "incremental",
-					repositoryIds: args.build.repositoryIds,
-					primaryRepositoryId: args.build.primaryRepositoryId,
-					goldenRef: args.previousSourceRef,
-					startedAt: replacedAt,
-					finishedAt: replacedAt,
-				});
-			}
-		}
+		await recordReplacedGolden(tx, {
+			environmentId: args.build.environmentId,
+			organizationId: args.build.organizationId,
+			replaced,
+			replacedAt: new Date(args.build.startedAt.getTime() - 1),
+		});
 		await tx
 			.delete(environmentRepositories)
 			.where(
@@ -123,8 +187,57 @@ export async function succeedBuild(args: {
 				status: "succeeded",
 				goldenRef: args.goldenRef,
 				finishedAt: new Date(),
+				templateDrive: args.templateDrive,
 			})
 			.where(eq(environmentBuilds.id, args.build.id));
+		return true;
+	});
+}
+
+/**
+ * Makes a kept build's golden the environment's again, with the repositories
+ * it was built for. False when the environment changed since it was read.
+ */
+export async function restoreGolden(args: {
+	build: SelectEnvironmentBuild;
+	goldenRef: string;
+	previousSourceRef: string;
+}): Promise<boolean> {
+	return dbWs.transaction(async (tx) => {
+		const replaced = await currentGolden(tx, args.build.environmentId);
+		const [row] = await tx
+			.update(environments)
+			.set({
+				sourceKind: "fork",
+				sourceRef: args.goldenRef,
+				primaryRepositoryId: args.build.primaryRepositoryId,
+			})
+			.where(
+				and(
+					eq(environments.id, args.build.environmentId),
+					eq(environments.sourceRef, args.previousSourceRef),
+					isNull(environments.archivedAt),
+				),
+			)
+			.returning({ id: environments.id });
+		if (!row) return false;
+		await recordReplacedGolden(tx, {
+			environmentId: args.build.environmentId,
+			organizationId: args.build.organizationId,
+			replaced,
+			replacedAt: new Date(),
+		});
+		await tx
+			.delete(environmentRepositories)
+			.where(
+				eq(environmentRepositories.environmentId, args.build.environmentId),
+			);
+		await tx.insert(environmentRepositories).values(
+			args.build.repositoryIds.map((repositoryId) => ({
+				environmentId: args.build.environmentId,
+				repositoryId,
+			})),
+		);
 		return true;
 	});
 }
@@ -147,28 +260,65 @@ export async function finishedBuilds(
 		.limit(limit);
 }
 
-/** Goldens of succeeded builds not deleted yet, newest first. */
-export async function undeletedGoldens(
-	environmentId: string,
-): Promise<Array<{ id: string; goldenRef: string }>> {
+/**
+ * Goldens of succeeded builds not deleted yet, newest first. A build saved
+ * from a drive has only a template drive, which is then its `goldenRef`.
+ */
+export async function undeletedGoldens(environmentId: string): Promise<
+	Array<{
+		id: string;
+		goldenRef: string;
+		templateDrive: string | null;
+		templateOnly: boolean;
+	}>
+> {
 	const rows = await db
 		.select({
 			id: environmentBuilds.id,
 			goldenRef: environmentBuilds.goldenRef,
+			templateDrive: environmentBuilds.templateDrive,
 		})
 		.from(environmentBuilds)
 		.where(
 			and(
 				eq(environmentBuilds.environmentId, environmentId),
 				eq(environmentBuilds.status, "succeeded"),
-				isNotNull(environmentBuilds.goldenRef),
-				isNull(environmentBuilds.goldenDeletedAt),
+				or(
+					and(
+						isNotNull(environmentBuilds.goldenRef),
+						isNull(environmentBuilds.goldenDeletedAt),
+					),
+					and(
+						isNull(environmentBuilds.goldenRef),
+						isNull(environmentBuilds.templateDeletedAt),
+					),
+				),
 			),
 		)
 		.orderBy(desc(environmentBuilds.startedAt));
-	return rows.flatMap((row) =>
-		row.goldenRef ? [{ id: row.id, goldenRef: row.goldenRef }] : [],
-	);
+	return rows.flatMap(({ goldenRef, ...row }) => {
+		const ref = goldenRef ?? row.templateDrive;
+		return ref ? [{ ...row, goldenRef: ref, templateOnly: !goldenRef }] : [];
+	});
+}
+
+export async function currentTemplate(
+	environmentId: string,
+): Promise<string | null> {
+	const [row] = await db
+		.select({ templateDrive: environmentBuilds.templateDrive })
+		.from(environmentBuilds)
+		.where(
+			and(
+				eq(environmentBuilds.environmentId, environmentId),
+				eq(environmentBuilds.status, "succeeded"),
+				isNotNull(environmentBuilds.templateDrive),
+				isNull(environmentBuilds.templateDeletedAt),
+			),
+		)
+		.orderBy(desc(environmentBuilds.startedAt))
+		.limit(1);
+	return row?.templateDrive ?? null;
 }
 
 export async function markGoldenDeleted(buildId: string): Promise<void> {
@@ -203,4 +353,11 @@ export async function markBuildFresh(buildId: string): Promise<boolean> {
 		)
 		.returning({ id: environmentBuilds.id });
 	return rows.length > 0;
+}
+
+export async function markTemplateDeleted(buildId: string): Promise<void> {
+	await db
+		.update(environmentBuilds)
+		.set({ templateDeletedAt: new Date() })
+		.where(eq(environmentBuilds.id, buildId));
 }

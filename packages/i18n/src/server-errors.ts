@@ -273,6 +273,15 @@ export const serverErrorMessages: Record<
 				message: "Only owners can manage billing",
 			}),
 		),
+	"serverError.billing.planSeatLimitExceeded": (params) => {
+		const limit = formatNumber(Number(params?.limit));
+		const members = formatNumber(Number(params?.members));
+		return i18n._(
+			msg({
+				message: `This plan allows up to ${limit} members and your organization has ${members}. Remove members or choose Team.`,
+			}),
+		);
+	},
 	"serverError.chat.chatSessionNotFound": () =>
 		i18n._(
 			msg({
@@ -481,6 +490,12 @@ export const serverErrorMessages: Record<
 				message: `Your organization has reached its environment limit (${params?.limit}). Archive an environment, or upgrade in Settings, Billing to add more.`,
 			}),
 		),
+	"serverError.environment.workspaceStartedDuringPromote": () =>
+		i18n._(
+			msg({
+				message: "The workspace started while it was being saved. Try again.",
+			}),
+		),
 	"serverError.environment.notIncluded": () =>
 		i18n._(
 			msg({
@@ -508,11 +523,17 @@ export const serverErrorMessages: Record<
 					"Your GitHub account cannot reach a repository in this environment",
 			}),
 		),
-	"serverError.environment.repositoriesFrozen": () =>
+	"serverError.environment.invalidConfig": (params) =>
+		i18n._(
+			msg({
+				message: `This config is invalid: ${params?.details}`,
+			}),
+		),
+	"serverError.environment.repositoriesFixed": () =>
 		i18n._(
 			msg({
 				message:
-					"This environment's repositories are fixed; promote a workspace again to change them",
+					"An environment's repositories can't change. Create a new environment for other repositories.",
 			}),
 		),
 	"serverError.environment.couldNotRecord": () =>
@@ -525,7 +546,7 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message:
-					"This environment has no [install] to build. Add one to .paradev/config.toml on its base branch.",
+					"This environment has no [install] to build. Add one to its config in Settings, Environments.",
 			}),
 		),
 	"serverError.environment.manualBuildsRateLimited": (params) =>
@@ -538,6 +559,26 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message: "A build of this environment is already running",
+			}),
+		),
+	"serverError.environment.buildNotRestorable": () =>
+		i18n._(
+			msg({
+				message: "This build has no snapshot to restore",
+			}),
+		),
+	"serverError.environment.changedDuringRestore": () =>
+		i18n._(
+			msg({
+				message:
+					"The environment changed while it was being restored. Try again.",
+			}),
+		),
+	"serverError.environment.configChanged": () =>
+		i18n._(
+			msg({
+				message:
+					"Someone else saved this environment's config while you were editing it",
 			}),
 		),
 	"serverError.task.notFound": () =>
@@ -556,6 +597,12 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message: "Only the author can change a comment",
+			}),
+		),
+	"serverError.cloudWorkspace.cloudWorkspaceCouldNotStart": () =>
+		i18n._(
+			msg({
+				message: "The cloud workspace could not start",
 			}),
 		),
 	"serverError.cloudWorkspace.couldNotRecordCloudWorkspace": () =>
@@ -856,6 +903,22 @@ export const serverErrorMessages: Record<
 				message: "Organization not found",
 			}),
 		),
+	"serverError.organization.scheduledSeatLimitReached": (params) => {
+		const limit = formatNumber(Number(params?.limit));
+		return i18n._(
+			msg({
+				message: `Your organization is switching to a plan that allows up to ${limit} members. Keep your current plan to add more.`,
+			}),
+		);
+	},
+	"serverError.organization.seatLimitReached": (params) => {
+		const limit = formatNumber(Number(params?.limit));
+		return i18n._(
+			msg({
+				message: `Your plan allows up to ${limit} members. Upgrade to Team to add more.`,
+			}),
+		);
+	},
 	"serverError.organization.slugTaken": () =>
 		i18n._(
 			msg({

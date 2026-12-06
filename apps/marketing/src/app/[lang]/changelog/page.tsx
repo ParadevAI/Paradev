@@ -6,7 +6,11 @@ import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import { FaGithub } from "react-icons/fa";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { getChangelogEntries } from "@/lib/changelog";
 import { ChangelogEntry } from "./components/ChangelogEntry";
@@ -34,12 +38,12 @@ export async function generateMetadata(): Promise<Metadata> {
 			},
 			languages: localizedAlternates(lang, "/changelog").languages,
 		},
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: `${title} | Paradev`,
 			description: description,
 			url: localeUrl(lang, "/changelog"),
 			images: ["/og-image.png"],
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: `${title} | Paradev`,

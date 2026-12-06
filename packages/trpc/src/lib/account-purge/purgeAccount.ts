@@ -8,7 +8,11 @@ import { stripeClient } from "@superset/auth/stripe";
 import { db, dbWs } from "@superset/db/client";
 import {
 	accounts,
+	agentCredentials,
+	apikeys,
 	connections,
+	deviceCodes,
+	githubUserConnections,
 	members,
 	oauthAccessTokens,
 	oauthConsents,
@@ -24,10 +28,15 @@ import {
 } from "@superset/db/schema";
 import { and, count, eq, ne } from "drizzle-orm";
 
-import { settleOrganizationNow } from "../../router/cloud-workspace/meter";
-import { deleteGoogleConnections } from "../connectors/disconnect";
+import { disconnectGoogleConnections } from "../connectors/disconnect";
+import {
+	deleteOrganizationCloud,
+	releaseDepartingMemberCloud,
+} from "../organization-teardown";
 import { purgePageStorageForUser } from "../page-store";
 import { deletePostHogPerson } from "../posthog-persons";
+
+const ORGANIZATION_TEARDOWN_BUDGET_MS = 60_000;
 
 async function deleteCustomerIfNeverCharged(customerId: string) {
 	for await (const charge of stripeClient.charges.list({
@@ -63,7 +72,7 @@ async function deleteCustomerIfNeverCharged(customerId: string) {
 export async function purgeAccount(userId: string): Promise<void> {
 	await deletePostHogPerson(userId);
 	await purgePageStorageForUser(userId);
-	await deleteGoogleConnections([
+	await disconnectGoogleConnections([
 		eq(connections.connectedByUserId, userId),
 		eq(connections.ownerKind, "user"),
 	]);
@@ -84,6 +93,7 @@ export async function purgeAccount(userId: string): Promise<void> {
 		const remainingSeats = otherMembers?.value ?? 0;
 
 		if (remainingSeats > 0) {
+			await releaseDepartingMemberCloud(membership.organizationId, userId);
 			const subscription = await db.query.subscriptions.findFirst({
 				where: and(
 					eq(subscriptions.referenceId, membership.organizationId),
@@ -121,12 +131,15 @@ export async function purgeAccount(userId: string): Promise<void> {
 			where: eq(organizations.id, membership.organizationId),
 			columns: { id: true, stripeCustomerId: true },
 		});
-		await settleOrganizationNow(membership.organizationId).catch((error) =>
-			console.error(
-				`[account-purge] final box usage of ${membership.organizationId} not settled`,
-				error,
-			),
+		const cloud = await deleteOrganizationCloud(
+			membership.organizationId,
+			ORGANIZATION_TEARDOWN_BUDGET_MS,
 		);
+		if (cloud === "queued") {
+			throw new Error(
+				`cloud data of ${membership.organizationId} is still being deleted`,
+			);
+		}
 		const autumnPlanId = billingUsesAutumn
 			? await paidAutumnPlanId(membership.organizationId).catch(() => null)
 			: null;
@@ -179,6 +192,22 @@ export async function purgeAccount(userId: string): Promise<void> {
 		await tx.delete(v2UsersHosts).where(eq(v2UsersHosts.userId, userId));
 		await tx.delete(v2Clients).where(eq(v2Clients.userId, userId));
 		await tx.delete(userIdentities).where(eq(userIdentities.userId, userId));
+		await tx.delete(apikeys).where(eq(apikeys.referenceId, userId));
+		await tx.delete(deviceCodes).where(eq(deviceCodes.userId, userId));
+		await tx
+			.delete(agentCredentials)
+			.where(eq(agentCredentials.userId, userId));
+		await tx
+			.delete(githubUserConnections)
+			.where(eq(githubUserConnections.userId, userId));
+		await tx
+			.delete(connections)
+			.where(
+				and(
+					eq(connections.connectedByUserId, userId),
+					eq(connections.ownerKind, "user"),
+				),
+			);
 
 		// The row survives so authorship still resolves, but carries nothing
 		// identifying. The email is rewritten rather than blanked so it is

@@ -3,7 +3,7 @@ import type { TRPCRouterRecord } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { userConnections } from "../../../lib/connectors";
-import { deleteGoogleConnections } from "../../../lib/connectors/disconnect";
+import { disconnectGoogleConnections } from "../../../lib/connectors/disconnect";
 import { personProcedure } from "../../../trpc";
 import { verifyOrgMembership } from "../utils";
 import { summarizeGoogleConnections } from "./state";
@@ -31,7 +31,7 @@ export const googleRouter = {
 		.mutation(async ({ ctx, input }) => {
 			await verifyOrgMembership(ctx.session.user.id, input.organizationId);
 
-			const result = await deleteGoogleConnections([
+			const result = await disconnectGoogleConnections([
 				eq(connections.organizationId, input.organizationId),
 				eq(connections.connectedByUserId, ctx.session.user.id),
 			]);

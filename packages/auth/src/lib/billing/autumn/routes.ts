@@ -7,6 +7,7 @@ import {
 	GB_HOUR_PURCHASE,
 	gbHourPack,
 	gbHourPurchase,
+	memberCapOf,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import type { BetterAuthPlugin } from "better-auth";
@@ -19,7 +20,9 @@ import {
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { autumnClient, billingUsesAutumn } from "../../../autumn";
-import { countBillableSeats } from "../../../utils/billing";
+import { countBillableSeats, countMembers } from "../../../utils/billing";
+import { withOrganizationMembersLock } from "../../organization-members-lock";
+import { isAwsMarketplaceOrganization } from "../aws-marketplace/organization";
 import {
 	currentPlanIdForLegacy,
 	isProFamilyPlan,
@@ -44,7 +47,13 @@ import {
 	checkoutSessionParams,
 	OWNER_EXPAND,
 	ROUTE_ROLES,
+	STRIPE_BILLED_ROUTES,
 } from "./routes-policy";
+import {
+	PLAN_SEAT_LIMIT_EXCEEDED,
+	planSeatRefusal,
+	seatRefusalError,
+} from "./seat-limit";
 import { yearlyChangeStart } from "./seat-policy";
 import { seatPurchase } from "./seats";
 
@@ -88,6 +97,15 @@ async function billingCaller(
 			message: "You don't have permission to manage billing",
 		});
 	}
+	if (
+		STRIPE_BILLED_ROUTES.has(route) &&
+		(await isAwsMarketplaceOrganization(organizationId))
+	) {
+		throw new APIError("FORBIDDEN", {
+			message:
+				"This organization is billed through AWS Marketplace. Change its plan or seats in AWS Marketplace.",
+		});
+	}
 	return { organizationId, userId: session.user.id, role };
 }
 
@@ -96,6 +114,28 @@ async function refuseEnterprise(planId: string): Promise<void> {
 		throw new APIError("FORBIDDEN", {
 			message: `Enterprise subscriptions are managed by admins. Contact ${COMPANY.SUPPORT_EMAIL}.`,
 		});
+	}
+}
+
+/** Refuses a plan whose member cap the organization is already over. */
+export async function refuseOversizedPlan(
+	organizationId: string,
+	planId: string,
+): Promise<void> {
+	const [customer, plans, memberCount] = await Promise.all([
+		ensureAutumnCustomer(organizationId),
+		catalogAutumnPlans(),
+		countMembers(organizationId),
+	]);
+	const refusal = planSeatRefusal(
+		memberCapOf(
+			plans.find((plan) => plan.id === planId)?.metadata,
+			customer.metadata,
+		),
+		memberCount,
+	);
+	if (refusal) {
+		throw seatRefusalError("BAD_REQUEST", PLAN_SEAT_LIMIT_EXCEEDED, refusal);
 	}
 }
 
@@ -242,36 +282,41 @@ export const autumnBillingRoutes = {
 								: "This organization's plan changed. Reload billing and try again.",
 					});
 				}
-				await ensureAutumnCustomer(caller.organizationId);
-				const seats = Math.max(
-					1,
-					await countBillableSeats(caller.organizationId),
-				);
-				const purchase = await seatPurchase(planId, seats);
-				const startsAt = await yearlyRenewalStart(
+				const result = await withOrganizationMembersLock(
 					caller.organizationId,
-					planId,
-					() =>
-						autumnClient.billing.previewAttach({
+					async () => {
+						const seats = Math.max(
+							1,
+							await countBillableSeats(caller.organizationId),
+						);
+						await refuseOversizedPlan(caller.organizationId, planId);
+						const purchase = await seatPurchase(planId, seats);
+						const startsAt = await yearlyRenewalStart(
+							caller.organizationId,
+							planId,
+							() =>
+								autumnClient.billing.previewAttach({
+									customerId: caller.organizationId,
+									planId,
+									...purchase.quantities,
+								}),
+						);
+						return autumnClient.billing.attach({
 							customerId: caller.organizationId,
 							planId,
 							...purchase.quantities,
-						}),
+							...(startsAt && { startsAt }),
+							successUrl: ctx.body.successUrl,
+							redirectMode: ctx.body.confirmed ? "if_required" : "always",
+							checkoutSessionParams: checkoutSessionParams({
+								yearly: purchase.yearly,
+								organizationId: caller.organizationId,
+								userId: caller.userId,
+								cancelUrl: ctx.body.cancelUrl,
+							}),
+						});
+					},
 				);
-				const result = await autumnClient.billing.attach({
-					customerId: caller.organizationId,
-					planId,
-					...purchase.quantities,
-					...(startsAt && { startsAt }),
-					successUrl: ctx.body.successUrl,
-					redirectMode: ctx.body.confirmed ? "if_required" : "always",
-					checkoutSessionParams: checkoutSessionParams({
-						yearly: purchase.yearly,
-						organizationId: caller.organizationId,
-						userId: caller.userId,
-						cancelUrl: ctx.body.cancelUrl,
-					}),
-				});
 				if (!result.paymentUrl) await afterPlanChange(caller.organizationId);
 				return ctx.json(result);
 			},
@@ -357,11 +402,11 @@ export const autumnBillingRoutes = {
 			async (ctx) => {
 				const caller = await billingCaller(ctx, "previewAttach");
 				await refuseEnterprise(ctx.body.planId);
-				await ensureAutumnCustomer(caller.organizationId);
 				const seats = Math.max(
 					1,
 					await countBillableSeats(caller.organizationId),
 				);
+				await refuseOversizedPlan(caller.organizationId, ctx.body.planId);
 				const { quantities } = await seatPurchase(ctx.body.planId, seats);
 				const params = {
 					customerId: caller.organizationId,

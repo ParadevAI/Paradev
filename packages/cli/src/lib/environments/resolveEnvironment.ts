@@ -5,6 +5,7 @@ import type { ApiClient } from "../api-client";
 export interface ResolvedEnvironment {
 	id: string;
 	name: string;
+	config: string | null;
 }
 
 /**
@@ -20,7 +21,7 @@ export async function resolveEnvironment(
 	if (environments.length === 0) {
 		throw new CLIError(
 			"No environments in this organization",
-			"Create one with: superset environments create",
+			"Create one with: paradev environments create",
 		);
 	}
 	const [only] = environments;

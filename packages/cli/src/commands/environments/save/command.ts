@@ -3,7 +3,6 @@ import { command } from "../../../lib/command";
 import { promoteWorkspace } from "../../../lib/environments";
 
 export default command({
-	sandbox: false,
 	description:
 		"Save a ready cloud workspace as a new environment that new workspaces fork from; restarts the workspace",
 	options: {
@@ -16,7 +15,7 @@ export default command({
 	run: async ({ ctx, options }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: paradev auth login");
 		}
 		const saved = await promoteWorkspace({
 			api: ctx.api,

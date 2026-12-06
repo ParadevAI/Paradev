@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, test } from "bun:test";
 import { db, dbWs } from "@superset/db/client";
 import { stub } from "../../../test/stub";
 import * as crypto from "../../router/plugins/crypto";
@@ -15,16 +15,43 @@ const selectChain = {
 	limit: () => Promise.resolve(otherOrgRow),
 };
 
+let account:
+	| { deletionRequestedAt: Date | null; deletedAt: Date | null }
+	| undefined;
+let wroteConnection = false;
+let lockedAccount = false;
+beforeEach(() => {
+	account = { deletionRequestedAt: null, deletedAt: null };
+	wroteConnection = false;
+	lockedAccount = false;
+});
+
 const insertChain = {
 	values: () => insertChain,
 	onConflictDoUpdate: () => insertChain,
-	returning: () => Promise.resolve([{ id: "conn-new" }]),
+	returning: () => {
+		wroteConnection = true;
+		return Promise.resolve([{ id: "conn-new" }]);
+	},
 };
 
 stub(db, { select: () => selectChain });
 stub(dbWs, {
 	transaction: (run: (tx: unknown) => unknown) =>
-		run({ insert: () => insertChain }),
+		run({
+			insert: () => insertChain,
+			select: () => ({
+				from: () => ({
+					where: () => ({
+						for: async (lock: string) => {
+							expect(lock).toBe("update");
+							lockedAccount = true;
+							return account ? [account] : [];
+						},
+					}),
+				}),
+			}),
+		}),
 });
 stub(crypto, {
 	encryptSecret: (value: string) => Promise.resolve(value),
@@ -73,5 +100,31 @@ describe("upsertConnection across organizations", () => {
 				ownerOrganizationId: "org-other",
 			},
 		});
+	});
+});
+
+describe("Google connection account deletion", () => {
+	test("locks the active user before writing Google credentials", async () => {
+		expect(await connect("google")).toEqual({ connectionId: "conn-new" });
+		expect(lockedAccount).toBe(true);
+		expect(wroteConnection).toBe(true);
+	});
+	test.each([
+		"requested",
+		"purged",
+		"missing",
+	])("rejects an OAuth completion after account deletion is %s", async (state) => {
+		account =
+			state === "missing"
+				? undefined
+				: {
+						deletionRequestedAt: state === "requested" ? new Date() : null,
+						deletedAt: state === "purged" ? new Date() : null,
+					};
+		await expect(connect("google")).rejects.toThrow(
+			"Cannot connect Google for a deleted account",
+		);
+		expect(lockedAccount).toBe(true);
+		expect(wroteConnection).toBe(false);
 	});
 });

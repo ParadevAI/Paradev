@@ -5,7 +5,7 @@ const WEB = "https://app.superset.sh";
 
 describe("setupEnvironmentId", () => {
 	it("finds the environment a setup prompt links", () => {
-		const prompt = `Use the superset:environment skill to set up the cloud environment ${WEB}/environments/e1`;
+		const prompt = `Use the paradev:environment skill to set up the cloud environment ${WEB}/environments/e1`;
 		expect(setupEnvironmentId(prompt, WEB)).toBe("e1");
 	});
 

@@ -1,6 +1,7 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type { HostAgentConfig } from "@superset/host-service/settings";
 import { errorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { useFramePointerDown } from "@superset/ui/page-comments";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
@@ -151,7 +152,7 @@ export function PageWatcherPopover({
 			const result = await onCreateNewAgentSession({
 				configId,
 				placement,
-				prompt: `Watch the Paradev Page with ID ${page.id} for reader comments. Read it with superset pages get ${page.id}. Load the Paradev Pages skill (superset-page or superset:page) and follow it when handling comments. The app will register this terminal as the page watcher. Do not republish or change the page until a reader requests a change. After reading, wait for comments to be delivered to this session.`,
+				prompt: `Watch the Paradev Page with ID ${page.id} for reader comments. Read it with superset pages get ${page.id}. Load the Paradev Pages skill (paradev-page or paradev:page) and follow it when handling comments. The app will register this terminal as the page watcher. Do not republish or change the page until a reader requests a change. After reading, wait for comments to be delivered to this session.`,
 			});
 			if (!result) return;
 			const binding = await waitForPageAgent({
@@ -311,7 +312,10 @@ export function PageWatcherPopover({
 								disabled={pending || !hostUrl || !cloudWatch.data || !resolved}
 							>
 								{pending ? (
-									<LoaderCircle className="size-3 animate-spin" />
+									<SpinningIcon
+										icon={LoaderCircle}
+										className="size-3 animate-spin"
+									/>
 								) : null}
 								<Trans>Add listening agent</Trans>
 							</Button>

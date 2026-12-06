@@ -7,6 +7,10 @@ import {
 	DEFAULT_MARKETPLACE_REF,
 	DEFAULT_MARKETPLACE_REPO,
 } from "@superset/shared/plugins";
+import {
+	manifestIcon,
+	pluginIconFile,
+} from "@superset/shared/plugins/plugin-icon";
 import { resolveDisabledSkillIds } from "./disabled-skills";
 import {
 	type InstalledPluginEntry,
@@ -15,7 +19,7 @@ import {
 import { createManagedSkills } from "./managed-skills";
 import { pluginCachePath } from "./plugin-cache";
 import { PluginError } from "./plugin-error";
-import { manifestIcon, pluginIconFile, resolvePluginIcon } from "./plugin-icon";
+import { resolvePluginIcon } from "./plugin-icon";
 import {
 	assertSafeSegment,
 	MARKETPLACE_FILE,
@@ -53,6 +57,19 @@ const git: typeof execFileAsync = ((
 // Cone mode always keeps top-level files, so the marketplace manifest comes
 // along without being named here.
 const SPARSE_PATHS = ["plugins"];
+
+// Git before 2.37 defaults to non-cone mode, where `set` drops top-level files.
+function setSparsePaths(location: string, paths: string[]) {
+	return git("git", [
+		"-c",
+		"core.sparseCheckoutCone=true",
+		"-C",
+		location,
+		"sparse-checkout",
+		"set",
+		...paths,
+	]);
+}
 
 /**
  * The manifest is only readable once something is checked out, so the first
@@ -148,6 +165,9 @@ export async function installMarketplace(
 				ref ?? "HEAD",
 			]);
 			await git("git", ["-C", location, "reset", "--hard", "FETCH_HEAD"]);
+			if (!fs.existsSync(path.join(location, MARKETPLACE_FILE))) {
+				await setSparsePaths(location, SPARSE_PATHS);
+			}
 			updated = true;
 		} else {
 			fs.mkdirSync(path.dirname(location), { recursive: true });
@@ -167,13 +187,7 @@ export async function installMarketplace(
 					`https://github.com/${repo}.git`,
 					location,
 				]);
-				await git("git", [
-					"-C",
-					location,
-					"sparse-checkout",
-					"set",
-					...SPARSE_PATHS,
-				]);
+				await setSparsePaths(location, SPARSE_PATHS);
 				await git("git", ["-C", location, "checkout"]);
 			} catch (error) {
 				throw new PluginError(
@@ -190,7 +204,7 @@ export async function installMarketplace(
 
 		const paths = sparsePaths(location);
 		if (paths.length > SPARSE_PATHS.length) {
-			await git("git", ["-C", location, "sparse-checkout", "set", ...paths]);
+			await setSparsePaths(location, paths);
 			await git("git", ["-C", location, "checkout"]);
 		}
 	}

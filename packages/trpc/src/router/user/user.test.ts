@@ -22,13 +22,14 @@ stub(accountPurge, {
 	findOrganizationSolelyOwnedBy: async () => (soleOwner ? "org-1" : null),
 });
 stub(disconnect, {
-	deleteGoogleConnections: async (conditions: SQL[]) => {
+	disconnectGoogleConnections: async (conditions: SQL[]) => {
 		const where = and(...conditions);
 		if (!where) throw new Error("Missing connection selection");
 		const query = new PgDialect().sqlToQuery(where);
 		expect(query.params).toEqual(["creator", "user"]);
 		expect(query.sql).toContain('"connections"."connected_by_user_id"');
 		expect(query.sql).toContain('"connections"."owner_kind"');
+		expect(deletionRequested).toBe(true);
 		disconnected = true;
 		return [];
 	},

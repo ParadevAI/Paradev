@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/core";
+import { SANDBOX_TELEMETRY_KEYS } from "@superset/shared/sandbox/contract";
 
 export type ControlEvent =
 	| "workspace.failed"
@@ -11,6 +12,7 @@ export type ControlEvent =
 	| "workspace.awake"
 	| "wake.failed"
 	| "wake.completed"
+	| "wake.crash_verdict"
 	| "workspace.archived"
 	| "archive.stopped"
 	| "archive.deleted";
@@ -23,8 +25,8 @@ export interface ControlScope {
 
 export function controlTags(scope: ControlScope): Record<string, string> {
 	return {
-		"cloud_workspace.id": scope.cloudWorkspaceId,
-		"organization.id": scope.organizationId,
+		[SANDBOX_TELEMETRY_KEYS.cloudWorkspaceId]: scope.cloudWorkspaceId,
+		[SANDBOX_TELEMETRY_KEYS.organizationId]: scope.organizationId,
 		...(scope.bootId ? { "boot.id": scope.bootId } : {}),
 	};
 }

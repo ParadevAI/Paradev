@@ -15,7 +15,7 @@ export default command({
 	run: async ({ ctx, options }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: paradev auth login");
 		}
 
 		const { target } = await resolveWorkspaceTarget(
@@ -32,6 +32,7 @@ export default command({
 		const result = await target.client.terminal.killSession.mutate({
 			terminalId: options.terminal,
 			workspaceId: options.workspace,
+			closePanes: true,
 		});
 
 		return {

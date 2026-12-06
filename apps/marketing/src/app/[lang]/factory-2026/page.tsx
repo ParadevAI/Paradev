@@ -5,7 +5,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import { DownloadLink } from "@/app/[lang]/components/DownloadLink";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { AttentionChart } from "./components/AttentionChart";
 import { ForecastChart } from "./components/ForecastChart";
@@ -35,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		title,
 		description,
 		alternates: localizedAlternates(lang, "/factory-2026"),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: i18n._(
 				msg({
 					message: "Factory 2026 | Paradev",
@@ -44,7 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
 			description,
 			url: localeUrl(lang, "/factory-2026"),
 			images: ["/og-image.png"],
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: i18n._(

@@ -32,6 +32,8 @@ export const nativeWebGlobals = {
 
 process.env.NODE_ENV = "test";
 process.env.SKIP_ENV_VALIDATION = "1";
+process.env.SAZABI_SENTRY_DSN_HOST_SERVICE ??=
+	"https://sazabi@intake.sazabi.invalid/0";
 
 const testTmpDir = join(tmpdir(), "superset-test");
 
@@ -267,6 +269,7 @@ const localDbMock = () => ({
 	organizationMembers: mockTable("organization_members"),
 	tasks: mockTable("tasks"),
 	workspaceSections: mockTable("workspace_sections"),
+	screenshots: mockTable("screenshots"),
 	agentPresetOverrideSchema,
 	agentPresetOverrideEnvelopeSchema,
 	agentCustomDefinitionSchema,

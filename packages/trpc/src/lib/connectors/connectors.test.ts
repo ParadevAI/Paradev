@@ -255,7 +255,7 @@ describe("probeIdentity", () => {
 			"tools/call",
 			"[DELETE]",
 		]);
-		expect(calls[2]?.params?.name).toBe("execute_sentry_tool");
+		expect(calls[2]?.params?.name).toBe("whoami");
 		expect(calls[1]?.protocolHeader).toBe("2025-06-18");
 		expect(calls[2]?.protocolHeader).toBe("2025-06-18");
 		expect(identity.account).toEqual({ id: "42", label: "h@tegon.ai" });
@@ -532,6 +532,68 @@ describe("probeIdentity", () => {
 			id: "h@paradev.com",
 			label: "h@paradev.com",
 		});
+	});
+
+	test("traceroot_mcp names an OAuth grant's project and person from /whoami/check", async () => {
+		const calls = respond({
+			kind: "oauth",
+			project_id: "p_123",
+			project_name: "Checkout agent",
+			project_url: "https://app.traceroot.ai/projects/p_123/home",
+			identity: {
+				user_id: "u_123",
+				name: "Hana",
+				email: "h@paradev.com",
+				api_key_name: null,
+			},
+		});
+
+		const identity = await probeIdentity(
+			"traceroot_mcp",
+			connectorMethod(requireConnector("traceroot_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://app.traceroot.ai/api/v1/public/whoami/check",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "p_123", label: "Checkout agent" });
+		expect(identity.user).toEqual({ id: "u_123", label: "h@paradev.com" });
+	});
+
+	test("traceroot_mcp names an API key's project and key from /whoami/check", async () => {
+		const calls = respond({
+			kind: "api_key",
+			project_id: "p_123",
+			project_name: "Checkout agent",
+			project_url: "https://app.traceroot.ai/projects/p_123/home",
+			identity: {
+				user_id: null,
+				name: null,
+				email: null,
+				api_key_name: "paradev",
+			},
+		});
+
+		const identity = await probeIdentity(
+			"traceroot_mcp",
+			connectorMethod(requireConnector("traceroot_mcp"), "api_key"),
+			"tr-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://app.traceroot.ai/api/v1/public/whoami/check",
+				method: "GET",
+				auth: "Bearer tr-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "p_123", label: "Checkout agent" });
+		expect(identity.user).toEqual({ id: "p_123", label: "paradev" });
 	});
 
 	test("firecrawl_mcp takes the team and user from the token response", async () => {

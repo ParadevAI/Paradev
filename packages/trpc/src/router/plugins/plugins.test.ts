@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { db } from "@superset/db/client";
+import { db, dbWs } from "@superset/db/client";
 import { connections, members, pluginInstalls } from "@superset/db/schema";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
@@ -23,17 +23,29 @@ interface ConnectionRow {
 	id: string;
 	connector: string;
 	connectedByUserId: string;
+	organizationId: string;
 	disconnectedAt: Date | null;
+	accessToken: string;
+	refreshToken: string | null;
 }
 
 const USER_ID = "user-1";
+const ORG = "org-1";
+const OTHER_ORG = "org-2";
+const ORGS = [ORG, OTHER_ORG];
 const dialect = new PgDialect();
 const bound = (condition: SQL) => dialect.sqlToQuery(condition).params;
+/** A row stays in reach unless the condition names an organization other than its own. */
+const inReach = (values: unknown[], organizationId: string | undefined) => {
+	const named = values.filter((value) => ORGS.includes(value as string));
+	return !named.length || named.includes(organizationId);
+};
 
 let installs: InstallRow[] = [];
 let live: ConnectionRow[] = [];
 let forgotten: string[] = [];
 let released: string[] = [];
+let installRecordCalls: unknown[][] = [];
 
 const rows = <T>(value: T[]) =>
 	Object.assign(Promise.resolve(value), {
@@ -48,11 +60,10 @@ stub(googleRelease, {
 });
 
 stub(pluginConnections, {
-	installRecord: (_userId: string, pluginName: string) => {
-		const row = installs.find((entry) => entry.pluginName === pluginName);
-		return Promise.resolve(
-			row && { id: row.id, marketplace: row.marketplace, siblings: 1 },
-		);
+	installRecord: (...args: unknown[]) => {
+		installRecordCalls.push(args);
+		const row = installs.find((entry) => entry.pluginName === args[2]);
+		return Promise.resolve(row && { id: row.id, marketplace: row.marketplace });
 	},
 });
 
@@ -65,12 +76,14 @@ stub(db, {
 			where: (condition: SQL) => {
 				if (table === members) return rows([{ role: "member" }]);
 				if (table === connections) {
+					const values = bound(condition);
 					return rows(
 						live
 							.filter(
 								(row) =>
 									row.connectedByUserId === USER_ID &&
-									row.disconnectedAt === null,
+									row.disconnectedAt === null &&
+									inReach(values, row.organizationId),
 							)
 							.map((row) => ({
 								id: row.id,
@@ -90,23 +103,9 @@ stub(db, {
 			},
 		}),
 	}),
-	delete: (table: unknown) => ({
+	delete: () => ({
 		where: (condition: SQL) => {
 			const values = bound(condition);
-			if (table === connections) {
-				return {
-					returning: async () => {
-						const hit = live.filter(
-							(row) =>
-								row.connector === "google" &&
-								row.disconnectedAt === null &&
-								values.includes(row.connectedByUserId),
-						);
-						live = live.filter((row) => !hit.includes(row));
-						return hit;
-					},
-				};
-			}
 			installs = installs.filter((row) => !values.includes(row.id));
 			return Promise.resolve();
 		},
@@ -120,8 +119,9 @@ stub(db, {
 						(row) =>
 							row.connector !== "google" &&
 							row.disconnectedAt === null &&
-							values.includes(row.connector) &&
-							values.includes(row.connectedByUserId),
+							(values.includes(row.id) || values.includes(row.connector)) &&
+							values.includes(row.connectedByUserId) &&
+							inReach(values, row.organizationId),
 					);
 					for (const row of hit) row.disconnectedAt = new Date();
 					return Promise.resolve(hit.map((row) => ({ id: row.id })));
@@ -131,22 +131,69 @@ stub(db, {
 	}),
 });
 
+stub(dbWs, {
+	transaction: async (run: (tx: unknown) => unknown) =>
+		run({
+			select: () => ({
+				from: () => ({
+					where: (condition: SQL) => ({
+						for: async () => {
+							const { sql, params } = dialect.sqlToQuery(condition);
+							return live
+								.filter(
+									(row) =>
+										row.connector === "google" &&
+										row.disconnectedAt === null &&
+										params.includes(row.connectedByUserId) &&
+										inReach(params, row.organizationId) &&
+										(!sql.includes('"connections"."id" =') ||
+											params.includes(row.id)),
+								)
+								.map((row) => ({ ...row }));
+						},
+					}),
+				}),
+			}),
+			update: () => ({
+				set: (values: Partial<ConnectionRow>) => ({
+					where: async (condition: SQL) => {
+						const ids = bound(condition);
+						for (const row of live)
+							if (ids.includes(row.id)) Object.assign(row, values);
+					},
+				}),
+			}),
+		}),
+});
+
 const { pluginsRouter } = await import("./plugins");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../trpc");
 
-const caller = createCallerFactory(
-	createTRPCRouter({ plugins: pluginsRouter }),
-)(
-	createTRPCContext({
-		session: {
-			user: { id: USER_ID, email: "me@superset.sh" },
-			session: { activeOrganizationId: null },
-		} as never,
-		auth: {} as never,
-		headers: new Headers(),
-	}),
-);
+const callerFor = (
+	sandboxCaller: {
+		workspaceId: string;
+		organizationId: string;
+		userId: string;
+	} | null,
+) =>
+	createCallerFactory(createTRPCRouter({ plugins: pluginsRouter }))(
+		createTRPCContext({
+			session: {
+				user: { id: USER_ID, email: "me@superset.sh" },
+				session: { activeOrganizationId: ORG },
+			} as never,
+			auth: {} as never,
+			headers: new Headers(),
+			sandboxCaller,
+		}),
+	);
+const caller = callerFor(null);
+const box = callerFor({
+	workspaceId: "box",
+	organizationId: ORG,
+	userId: USER_ID,
+});
 
 const install = (overrides: Partial<InstallRow> = {}): InstallRow => ({
 	id: "install-notion",
@@ -165,11 +212,15 @@ const connection = (
 	id: string,
 	connector: string,
 	connectedByUserId = USER_ID,
+	organizationId = ORG,
 ): ConnectionRow => ({
 	id,
 	connector,
 	connectedByUserId,
+	organizationId,
 	disconnectedAt: null,
+	accessToken: "encrypted-access",
+	refreshToken: "encrypted-refresh",
 });
 
 beforeEach(() => {
@@ -177,6 +228,7 @@ beforeEach(() => {
 	live = [];
 	forgotten = [];
 	released = [];
+	installRecordCalls = [];
 });
 
 describe("plugins.uninstall", () => {
@@ -200,7 +252,13 @@ describe("plugins.uninstall", () => {
 			(await caller.plugins.uninstall({ name: "google-calendar" }))
 				.disconnected,
 		).toBe(1);
-		expect(live.map(({ id }) => id)).toEqual(["theirs"]);
+		expect(
+			live.filter((row) => row.disconnectedAt === null).map(({ id }) => id),
+		).toEqual(["theirs"]);
+		expect(live.find((row) => row.id === "mine")).toMatchObject({
+			accessToken: "",
+			refreshToken: null,
+		});
 		expect(forgotten).toEqual(["mine"]);
 		expect(released).toEqual(["mine"]);
 	});
@@ -260,7 +318,7 @@ describe("plugins.uninstall", () => {
 describe("plugins.uninstall of an organization install", () => {
 	test("is refused when the organization installs it for the member's role", async () => {
 		installs = [
-			install({ organizationId: "org-1", policy: { member: "installed" } }),
+			install({ organizationId: ORG, policy: { member: "installed" } }),
 		];
 
 		await expect(caller.plugins.uninstall({ name: "notion" })).rejects.toThrow(
@@ -331,5 +389,58 @@ describe("plugins.list", () => {
 		expect(calendar?.connections.map((held) => held.id)).toEqual([
 			"conn-google",
 		]);
+	});
+});
+
+describe("a cloud workspace acts in its own organization", () => {
+	const theirs = "00000000-0000-4000-8000-00000000000b";
+
+	test.each([
+		"notion_mcp",
+		"google",
+	])("cannot disconnect its creator's %s connection in another organization", async (connector) => {
+		live = [connection(theirs, connector, USER_ID, OTHER_ORG)];
+
+		await expect(
+			box.plugins.connections.disconnect({ connectionId: theirs }),
+		).rejects.toThrow(/Connection not found/);
+		expect(live[0]?.disconnectedAt).toBe(null);
+		expect(released).toEqual([]);
+	});
+
+	test("does not list its creator's connections in another organization", async () => {
+		live = [
+			connection("conn-here", "notion_mcp"),
+			connection("conn-there", "linear", USER_ID, OTHER_ORG),
+		];
+
+		const listed = await box.plugins.connections.list();
+
+		expect(listed.map((row) => row.id)).toEqual(["conn-here"]);
+	});
+
+	test("looks installs up in its own organization", async () => {
+		installRecordCalls = [];
+		await box.plugins
+			.setEnabled({ name: "notion", enabled: false })
+			.catch(() => {});
+		expect(installRecordCalls).toEqual([[USER_ID, ORG, "notion", undefined]]);
+	});
+});
+
+test("an install lookup reaches account installs and one organization's", () => {
+	const render = (organizationId: string | null) => {
+		const { sql, params } = dialect.sqlToQuery(
+			pluginConnections.accountOrOrganizationInstalls(organizationId) as SQL,
+		);
+		return { sql, params };
+	};
+	expect(render(ORG)).toEqual({
+		sql: '("plugin_installs"."organization_id" is null or "plugin_installs"."organization_id" = $1)',
+		params: [ORG],
+	});
+	expect(render(null)).toEqual({
+		sql: '"plugin_installs"."organization_id" is null',
+		params: [],
 	});
 });

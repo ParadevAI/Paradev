@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { withQuotedReplies } from "@superset/chat/core";
 import type {
 	AvailableCommand,
 	SessionConfigOption,
@@ -17,6 +18,7 @@ import type {
 } from "@superset/chat-ui/PromptInput";
 import { formatRelativeTime } from "@superset/i18n/format";
 import { usePaneFocus } from "@superset/panes";
+import { foldLegacyPluginCommands } from "@superset/shared/slash-commands";
 import { toast } from "@superset/ui/sonner";
 import { cn } from "@superset/ui/utils";
 import { useWorkspaceClient, workspaceTrpc } from "@superset/workspace-client";
@@ -66,7 +68,6 @@ import { mcpContextLine } from "../../utils/mcpServerChips";
 import { elementsForChips } from "../../utils/messageElements";
 import { AccountLimitNotice } from "./components/AccountLimitNotice";
 import { ContextWindowRing } from "./components/ContextWindowRing";
-import { EnvironmentSetupNotice } from "./components/EnvironmentSetupNotice";
 import { FILE_SEARCH_LIMIT } from "./constants";
 import { useAppCommands } from "./hooks/useAppCommands";
 import {
@@ -91,10 +92,10 @@ export type ComposerTarget = {
 
 export type ComposerHandle = Pick<
 	PromptInputHandle,
-	"restoreDraft" | "addFiles" | "focus"
+	"restoreDraft" | "addFiles" | "addQuote" | "focus"
 > & {
+	insertPrompt: (prompt: string) => void;
 	returnFocus: (recallHistory?: boolean) => void;
-	/** Opens the model picker on this agent's models only. */
 	openModelPicker: () => void;
 };
 
@@ -158,17 +159,20 @@ function toMenuCommands(
 	groups: { commands: string; mcp: string },
 ): PromptInputCommand[] {
 	const sigilSkills = commands.some((command) => isSigilSkill(command.name));
-	return commands.map((command) => ({
-		id: command.name,
-		title: isSigilSkill(command.name) ? command.name : `/${command.name}`,
-		...(command.hint ? { hint: command.hint } : {}),
-		description: command.description ?? "",
-		group: command.category === "mcp" ? groups.mcp : groups.commands,
-		inline: !sigilSkills || isSigilSkill(command.name),
-		onSelect: (ctx) => {
-			ctx.insertChip(commandChip(command.name, command.description));
-		},
-	}));
+	return foldLegacyPluginCommands(commands).map(
+		({ command, legacyAliases }) => ({
+			id: command.name,
+			title: isSigilSkill(command.name) ? command.name : `/${command.name}`,
+			...(legacyAliases.length > 0 ? { searchAliases: legacyAliases } : {}),
+			...(command.hint ? { hint: command.hint } : {}),
+			description: command.description ?? "",
+			group: command.category === "mcp" ? groups.mcp : groups.commands,
+			inline: !sigilSkills || isSigilSkill(command.name),
+			onSelect: (ctx) => {
+				ctx.insertChip(commandChip(command.name, command.description));
+			},
+		}),
+	);
 }
 
 const FOCUS_HANDOFF_MS = 1000;
@@ -240,9 +244,20 @@ export const Composer = memo(function Composer({
 			[workspace?.projectId, hostUrl],
 		),
 	);
-	const uploadAttachments = useUploadAttachments(workspaceId);
+	const {
+		send: uploadAttachments,
+		trackAttached,
+		uploading,
+	} = useUploadAttachments(workspaceId);
 	const { storedDraft, onDraftChange, clearDraft, takeDraft } =
 		useComposerDraft(draftKey, draftPersisted);
+	const changeDraft = useCallback(
+		(draft: ComposerDraft) => {
+			onDraftChange(draft);
+			trackAttached(draft.attachments.map((attachment) => attachment.file));
+		},
+		[onDraftChange, trackAttached],
+	);
 	const [editorResets, setEditorResets] = useState(0);
 	const blockedDraftSink = useRef(onDraftBlocked);
 	useLayoutEffect(() => {
@@ -269,13 +284,15 @@ export const Composer = memo(function Composer({
 		recallHistory,
 	});
 	const { returnFocus } = drawerEntry;
-	const mcpPicker = useMcpServerPicker({ workspaceId, presetId });
+	const mcpPicker = useMcpServerPicker({
+		workspaceId,
+		presetId,
+		sessionId,
+	});
 	const [modelPickerOpen, setModelPickerOpen] = useState(false);
-	const [agentModelsOnly, setAgentModelsOnly] = useState(false);
 	const changeModelPickerOpen = useCallback(
 		(open: boolean) => {
 			setModelPickerOpen(open);
-			if (!open) setAgentModelsOnly(false);
 			onModelPickerOpenChange?.(open);
 		},
 		[onModelPickerOpenChange],
@@ -286,12 +303,23 @@ export const Composer = memo(function Composer({
 			restoreDraft: (draft: ComposerDraft) =>
 				promptInputRef.current?.restoreDraft(draft),
 			addFiles: (files: File[]) => promptInputRef.current?.addFiles(files),
+			addQuote: (text: string) => promptInputRef.current?.addQuote(text),
+			insertPrompt: (prompt: string) => {
+				const input = promptInputRef.current;
+				if (!input) return;
+				input.restoreDraft({
+					segments: [
+						{
+							type: "text",
+							text: input.isEmpty() ? prompt : `\n\n${prompt}`,
+						},
+					],
+					attachments: [],
+				});
+			},
 			focus: focusInput,
 			returnFocus,
-			openModelPicker: () => {
-				setAgentModelsOnly(true);
-				changeModelPickerOpen(true);
-			},
+			openModelPicker: () => changeModelPickerOpen(true),
 		}),
 		[focusInput, returnFocus, changeModelPickerOpen],
 	);
@@ -561,6 +589,7 @@ export const Composer = memo(function Composer({
 			text: string,
 			files: File[],
 			mentions: ComposerChip[],
+			quotes: string[],
 			steer: boolean,
 			draft: ComposerDraft,
 		) => {
@@ -582,7 +611,12 @@ export const Composer = memo(function Composer({
 			}
 			const { tags, parts } = upload;
 			const message = text.trim();
-			const elements = elementsForChips(message, mentions);
+			const quoted = withQuotedReplies(quotes, message);
+			const elements = elementsForChips(
+				message,
+				mentions,
+				quoted.slice(0, quoted.length - message.length),
+			);
 			const mcpContext = mcpContextLine(
 				mentions.flatMap((chip) => mcpPicker.serverNameOf(chip) ?? []),
 			);
@@ -591,7 +625,7 @@ export const Composer = memo(function Composer({
 				env.NEXT_PUBLIC_WEB_URL,
 				otherHostOf,
 			);
-			const body = [message, ...tags].filter(Boolean).join("\n");
+			const body = [quoted, ...tags].filter(Boolean).join("\n");
 			onSend(
 				[
 					...(body || parts.length === 0
@@ -625,9 +659,20 @@ export const Composer = memo(function Composer({
 	);
 
 	const handleSubmit = useCallback(
-		({ text, files, mentions, steer, draft }: PromptInputSubmitPayload) => {
-			if (blocked || (text.trim() === "" && files.length === 0)) return false;
-			const typed = runTyped(text, files.length > 0);
+		({
+			text,
+			files,
+			mentions,
+			quotes,
+			steer,
+			draft,
+		}: PromptInputSubmitPayload) => {
+			if (
+				blocked ||
+				(text.trim() === "" && files.length === 0 && quotes.length === 0)
+			)
+				return false;
+			const typed = runTyped(text, files.length > 0 || quotes.length > 0);
 			if (typed === "ran") return;
 			if (typed === "kept") return false;
 			const name = LEADING_COMMAND.exec(text.trim())?.[1];
@@ -640,21 +685,19 @@ export const Composer = memo(function Composer({
 				toast.error(t({ message: `Unknown command /${name}` }));
 				return false;
 			}
-			return send(text, files, mentions, steer, draft);
+			// The agent runs a command only when the prompt starts with it.
+			if (
+				name &&
+				quotes.length > 0 &&
+				availableCommands.some((command) => command.name === name)
+			) {
+				toast.error(t({ message: `/${name} doesn't take quotes` }));
+				return false;
+			}
+			return send(text, files, mentions, quotes, steer, draft);
 		},
 		[availableCommands, blocked, runTyped, send, t, target],
 	);
-
-	const insertSetupPrompt = useCallback((prompt: string) => {
-		const input = promptInputRef.current;
-		if (!input) return;
-		input.restoreDraft({
-			segments: [
-				{ type: "text", text: input.isEmpty() ? prompt : `\n\n${prompt}` },
-			],
-			attachments: [],
-		});
-	}, []);
 
 	return (
 		<div
@@ -672,13 +715,6 @@ export const Composer = memo(function Composer({
 					workspaceId={workspaceId}
 				/>
 			)}
-			{!target && (
-				<EnvironmentSetupNotice
-					className={CHAT_COLUMN_CLASSNAME}
-					workspaceId={workspaceId}
-					onSetUp={insertSetupPrompt}
-				/>
-			)}
 			<div className={cn(readOnly && "opacity-50")} inert={readOnly}>
 				<AgentComposer
 					className={CHAT_COLUMN_CLASSNAME}
@@ -689,7 +725,7 @@ export const Composer = memo(function Composer({
 					history={history}
 					key={`${draftKey}#${editorResets}`}
 					mentionProviders={mentionProviders}
-					onDraftChange={onDraftChange}
+					onDraftChange={changeDraft}
 					onStop={stop}
 					onSubmit={handleSubmit}
 					ref={promptInputRef}
@@ -713,6 +749,7 @@ export const Composer = memo(function Composer({
 								: "ready"
 					}
 					stopOnEscape={!escapeGoesBack}
+					uploading={uploading}
 					toolbar={
 						target ? (
 							<span className="flex h-6 min-w-0 max-w-48 items-center rounded-md border border-border/60 px-2 font-sans text-foreground/70 text-xs">
@@ -741,7 +778,7 @@ export const Composer = memo(function Composer({
 								)}
 								{configOptions && onSetConfigOption && (
 									<ModelPicker
-										agentSwitcher={agentModelsOnly ? undefined : agentSwitcher}
+										agentSwitcher={agentSwitcher}
 										configOptions={configOptions}
 										hideEffortLabel={footerTier >= 1}
 										hideModelLabel={footerTier >= 3}

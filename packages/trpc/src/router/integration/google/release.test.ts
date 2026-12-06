@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
 import type { SelectConnection } from "@superset/db/schema";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../../test/stub";
 import * as crypto from "../../plugins/crypto";
 import { releaseGoogleGrant } from "./release";
@@ -13,7 +15,12 @@ let revokeFailure: boolean;
 
 const selectChain = {
 	from: () => selectChain,
-	where: () => selectChain,
+	where: (condition: SQL) => {
+		const { sql, params } = new PgDialect().sqlToQuery(condition);
+		expect(sql).not.toContain('"connections"."id"');
+		expect(params).toEqual(["google", "google-sub-1"]);
+		return selectChain;
+	},
 	limit: () => Promise.resolve(otherConnections),
 };
 
@@ -65,8 +72,11 @@ describe("releaseGoogleGrant", () => {
 		expect(String(requests[1]?.init.body)).toBe("token=refresh");
 	});
 
-	test("preserves the watch and grant used by another live connection", async () => {
-		otherConnections = [{ id: "conn-other-org" }];
+	test.each([
+		"conn-1",
+		"conn-other-org",
+	])("preserves a grant still active on %s, including a reconnect", async (id) => {
+		otherConnections = [{ id }];
 		await releaseGoogleGrant(connection);
 		expect(requests).toEqual([]);
 	});

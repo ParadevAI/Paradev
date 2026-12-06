@@ -8,6 +8,7 @@ import { Redirect } from "renderer/components/Redirect";
 import { env } from "renderer/env.renderer";
 import { usePluginCatalog } from "renderer/hooks/usePluginCatalog";
 import { useInstallAfterConnect } from "renderer/routes/_authenticated/_dashboard/hooks/useInstallAfterConnect";
+import { isTrueSearchParam } from "renderer/routes/_authenticated/_dashboard/utils/isTrueSearchParam";
 import { PluginDetail } from "./components/PluginDetail";
 
 export type PluginDetailSearch = {
@@ -22,7 +23,7 @@ export const Route = createFileRoute(
 )({
 	component: PluginDetailPage,
 	validateSearch: (search: Record<string, unknown>): PluginDetailSearch => ({
-		connect: search.connect === true ? true : undefined,
+		connect: isTrueSearchParam(search.connect) ? true : undefined,
 		connected:
 			typeof search.connected === "string" ? search.connected : undefined,
 		error: typeof search.error === "string" ? search.error : undefined,

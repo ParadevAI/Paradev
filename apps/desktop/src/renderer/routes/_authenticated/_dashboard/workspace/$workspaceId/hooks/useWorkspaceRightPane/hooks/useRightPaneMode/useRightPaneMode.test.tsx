@@ -6,8 +6,14 @@ import { afterEach, describe, expect, test } from "bun:test";
 
 const { act, cleanup, renderHook } = await import("@testing-library/react");
 const { useRightPaneMode } = await import("./useRightPaneMode");
+const { useRightPaneFullScreen } = await import(
+	"renderer/stores/right-pane-full-screen"
+);
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	useRightPaneFullScreen.setState({ fullScreen: null });
+});
 
 function renderMode({
 	isOpen,

@@ -177,6 +177,41 @@ function createDbContext({
 }
 
 describe("notificationsRouter.hook", () => {
+	it("notifies and reports needs-input when a subagent hits a permission prompt", async () => {
+		const { ctx, broadcastAgentLifecycle, terminalAgentStore } =
+			createContext("workspace-1");
+		const caller = notificationsRouter.createCaller(ctx);
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "Stop",
+			agent: { agentId: "claude", sessionId: "root" },
+		});
+		broadcastAgentLifecycle.mockClear();
+
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "PermissionRequest",
+			subagent: { id: "a1" },
+		});
+
+		expect(broadcastAgentLifecycle).toHaveBeenCalledTimes(1);
+		expect(broadcastAgentLifecycle.mock.calls[0]?.[0]).toMatchObject({
+			terminalId: "terminal-1",
+			eventType: "PermissionRequest",
+		});
+		expect(terminalAgentStore.get("terminal-1")?.lastEventType).toBe(
+			"PermissionRequest",
+		);
+
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "PostToolUse",
+			subagent: { id: "a1" },
+		});
+		expect(broadcastAgentLifecycle).toHaveBeenCalledTimes(1);
+		expect(terminalAgentStore.get("terminal-1")?.lastEventType).toBe("Stop");
+	});
+
 	it("routes subagent events to the roster without a lifecycle broadcast or session capture", async () => {
 		const {
 			ctx,
@@ -314,6 +349,40 @@ describe("notificationsRouter.hook", () => {
 		expect(typeof broadcastAgentLifecycle.mock.calls[0]?.[0].occurredAt).toBe(
 			"number",
 		);
+	});
+
+	it("broadcasts an MCP dialog once when the late Notification follows the Elicitation hook", async () => {
+		const { ctx, broadcastAgentLifecycle } = createContext("workspace-1");
+		const caller = notificationsRouter.createCaller(ctx);
+
+		const agent = { agentId: "claude", sessionId: "session-abc" };
+
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "Elicitation",
+			agent,
+		});
+		const repeat = await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "Notification",
+			agent,
+		});
+
+		expect(repeat).toEqual({ success: true, ignored: true });
+		expect(broadcastAgentLifecycle).toHaveBeenCalledTimes(1);
+		expect(broadcastAgentLifecycle.mock.calls[0]?.[0]).toMatchObject({
+			eventType: "PermissionRequest",
+		});
+	});
+
+	it("broadcasts a Notification when no prompt is open yet", async () => {
+		const { ctx, broadcastAgentLifecycle } = createContext("workspace-1");
+
+		await notificationsRouter
+			.createCaller(ctx)
+			.hook({ terminalId: "terminal-1", eventType: "Notification" });
+
+		expect(broadcastAgentLifecycle).toHaveBeenCalledTimes(1);
 	});
 
 	it("ignores missing or unknown terminal ids", async () => {

@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { useEffect, useMemo } from "react";
 import { LuLoader, LuMessageSquareText } from "react-icons/lu";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
@@ -47,7 +48,7 @@ export function ThreadsScreen() {
 			<div className="min-h-0 flex-1 overflow-y-auto">
 				{isPending && organizationId !== null ? (
 					<div className="flex justify-center py-10 text-muted-foreground">
-						<LuLoader className="size-4 animate-spin" />
+						<SpinningIcon icon={LuLoader} className="size-4 animate-spin" />
 					</div>
 				) : !threads?.length ? (
 					<p className="py-10 text-center text-sm text-muted-foreground">

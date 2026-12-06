@@ -1,5 +1,6 @@
-import type { SelectConnection } from "@superset/db/schema";
-import { grantSharedWithAnotherConnection } from "../../../lib/connectors/lookup";
+import { db } from "@superset/db/client";
+import { connections, type SelectConnection } from "@superset/db/schema";
+import { and, eq, isNull } from "drizzle-orm";
 import { decryptOptional, decryptSecret } from "../../plugins/crypto";
 import { googleConfigOf } from "./state";
 
@@ -7,7 +8,20 @@ export async function releaseGoogleGrant(
 	connection: SelectConnection,
 ): Promise<void> {
 	try {
-		if (await grantSharedWithAnotherConnection(connection)) return;
+		if (connection.externalUserId) {
+			const [active] = await db
+				.select({ id: connections.id })
+				.from(connections)
+				.where(
+					and(
+						eq(connections.connector, "google"),
+						eq(connections.externalUserId, connection.externalUserId),
+						isNull(connections.disconnectedAt),
+					),
+				)
+				.limit(1);
+			if (active) return;
+		}
 	} catch {
 		console.warn("[google/disconnect] Could not check for a shared grant", {
 			connectionId: connection.id,

@@ -6,7 +6,8 @@ description: Model-check the cloud workspace sleep state machine with TLA+. Run 
 # Verify the sandbox asleep state machine
 
 `Asleep.tla` models one cloud workspace row, its Vercel box, and every code path that writes
-`cloud_workspaces.status`, `sandbox_expires_at` or `sandbox_session_id`. TLC checks every
+`cloud_workspaces.status`, `sandbox_expires_at`, `sandbox_session_id`, or a drive-layout row's
+`provider_sandbox_id`. TLC checks every
 interleaving of those writers inside small bounds. Run it before you change any of them.
 
 ```bash
@@ -15,8 +16,9 @@ interleaving of those writers inside small bounds. Run it before you change any 
 ```
 
 `run.sh` needs Java 17 or later and downloads `tla2tools.jar` once into `~/.cache/tla`. It runs
-one TLC worker, so a failure always prints the shortest trace. A pass takes about 35 s and finds
-1,624,931 distinct states at depth 32.
+one TLC worker, so a failure always prints the shortest trace. A pass takes about 60 s and finds
+4,289,366 distinct states at depth 37. The rows without a drive (`layout = FALSE`) are 1,624,931 of
+them.
 
 ## The rules
 
@@ -31,17 +33,20 @@ one TLC worker, so a failure always prints the shortest trace. A pass takes abou
 
 ## Coverage record
 
-Synced with commit `0ca8daad`. Paths are under `packages/trpc/src/`.
+Synced with commit `00180237`. Paths are under `packages/trpc/src/`.
 
 | Action | Code |
 | --- | --- |
 | `ProvisionDone` | `provisionCloudWorkspace` in `router/cloud-workspace/provision.ts`: `provisionSandbox`, the transition to `awake`, then `recordSandboxAwake` |
-| `WakeResume` / `WakeRecord` | `wakeCloudWorkspace` in `router/cloud-workspace/wake.ts`: `wakeSandbox` in `lib/sandbox/vercel.ts`, then `recordSandboxAwake` in `router/cloud-workspace/sandbox-expiry.ts`. A wake that read the box running and resumed it after a timeout stop is the same `WakeResume`: the box was stopped when the call resumed it |
+| `WakeResume` / `WakeRecord` | `wakeCloudWorkspace` in `router/cloud-workspace/wake.ts`: `wakeSandbox` in `lib/sandbox/vercel.ts`, then `recordSandboxAwake` in `router/cloud-workspace/sandbox-expiry.ts`. A wake that read the box running and resumed it after a timeout stop is the same `WakeResume`: the box was stopped when the call resumed it. A row with a drive never resumes: its wake passes `onlyIfRunning` |
+| `WakeMove` / `WakeCreate` / `WakeRecord` | a row with a drive whose box is stopped: `settleWorkspaceNow`, then `authorizeBoot`, then `nameBox` in `wake.ts` (the row moves to `nextSandboxNameFor` where it still names the old box and is `awake` or `asleep`), then `provisionOnDrive` in `vercel.ts` makes that box, then `recordSandboxAwake`. The old box is deleted after; no row names it, so the model drops it |
+| `WakeFindGone` | a row with a drive whose box `wakeSandbox` finds gone (`SandboxUnavailableError`): the same settle and authorize, then `nameBox` with the row's own name, a write that changes nothing but is refused when the row no longer names that box, then `provisionOnDrive` makes the box by that name. A box another wake is still creating reads gone too; its name is taken, so the create waits for that box and boots it |
+| `WakeAbandon` | any failure between the move and the create: a drive that stays attached past the wait, a failed create. A refused `authorizeBoot` comes before the move and writes nothing. |
 | `TopUpExtend` / `TopUpRecord` | `sandbox.keepalive` in `router/sandbox/sandbox.ts`: `topUpSandboxSession`, then `recordSandboxAwake` |
 | `StopBox` / `StopRecord` | `stopAndSnapshot` or `stopSandbox`, then `recordSandboxAsleep` in `router/cloud-workspace/sandbox-sleep.ts` (most sites call it through `recordBoxStopped`, which first writes the boot's end reason, a write the model leaves out), from `cloudWorkspace.sleep` (`cloud-workspace.ts`), `restartCloudWorkspace` and `wakeAfterStop` (`wake.ts`; `environment.promote` calls `wakeAfterStop` after the snapshot in `promoteSandboxToEnvironment` stopped the source, so `StopBox` there is the snapshot), a refused `wakeCloudWorkspace` whose own call resumed the box (it records that session awake first, a `WakeRecord`, then stops it; a refusal for a box another wake resumed stops nothing), and the spend-cap stops in `meter.ts` (`settleBoot`, `settleOrganizationNow`, the refused adopt in `adoptRunningBoxes`) |
 | `WatchFire` | `watchSandboxExpiry` in `sandbox-expiry.ts`, queued by `queueWatch` through `publishCloudWorkspaceJob` (`jobs.ts`), served by `apps/api/src/app/api/cloud-workspaces/sandbox-expiry/route.ts` |
 | `ReconcileList` / `ReconcileApply` | `reconcileCloudWorkspaces` in `sandbox-expiry.ts`: `listActiveWorkspaceSandboxes`, then `syncSandboxExpiries` against each listing's `currentSessionId`; a stopped listing goes through `recordStopSeen` in `sandbox-sleep.ts` (`recordSandboxAsleep`, with the end reason first when the recorded expiry has passed) |
-| `Archive` | `cloudWorkspace.delete` in `cloud-workspace.ts`: the transition to `archived`, then `queueReap` |
+| `Archive` | `archiveCloudWorkspace` in `router/cloud-workspace/archive.ts`: the transition to `archived`, then `queueReap`. Called by `cloudWorkspace.delete` and, for a member purged from an organization that stays, by `releaseDepartingMemberCloud` in `lib/organization-teardown/` |
 | `Reap` | the stop stage of `reapArchivedCloudWorkspace` in `reap.ts`, and the `queueReap` fallback that stops at once when the stop cannot be queued. Both call `recordSandboxAsleep`, which on an archived row writes only the expiry and session id |
 | `Tick` / `Crash` | Vercel ends a session at its timeout, or a session fails on its own |
 | `CAS` | `stillStoppedSession` in `sandbox-sleep.ts` (asleep writes) and the new-session rule in `markAwake` (awake writes) |
@@ -52,7 +57,7 @@ configs, and set the sync commit to the commit that holds the change.
 ## Bounds
 
 - `MaxT = 6` clock ticks, `Timeout = 2` ticks per session, `MaxGen = 3` sessions.
-- One workspace.
+- One workspace, with a drive and without (`layout`, chosen at the start).
 - QStash is late and duplicated: a watch message fires at any time at or after its due time, and
   `WatchFire` may keep it for another delivery.
 - `Bound` also caps `closed <= 2` and three queued watch messages.
@@ -63,6 +68,23 @@ configs, and set the sync commit to the commit that holds the change.
   not checked.
 - Health: whether host-service answers after a wake.
 - More than one workspace. Each writer touches only its own row.
+- The organization teardown (`teardownOrganizationCloud` in `lib/organization-teardown/`). It
+  moves the row to `archived`, deletes the box, then deletes the row, so no state is left to
+  check.
+- The holder of a drive that `provisionOnDrive` waits out. The model assumes it is an old box
+  that no row names and that is still stopping. That is true only if a stopped box never
+  resumes, `wake.ts` stops a crashed box before the move, and no other code attaches the drive.
+  The model does not check this. A box that breaks it keeps the drive, and every wake fails with
+  "still attached to <box> (<status>)". It writes no status.
+- A second wake in flight. The model has one wake flag and one box, so it cannot hold a wake that
+  read the row before another wake moved it, or a wake inside another's create. Those are covered
+  by tests only (the conditional writes of `nameBox` and of the `sandboxUrl` write, in
+  `wake.test.ts` and `vercel.test.ts`) and by runs on real boxes: two wakes 0, 0.5 and 2.5 s
+  apart, and a wake beside a restart.
+- A crashed box that still reads `running` until something stops it. On a row with a drive,
+  `wakeSandbox` tells it from a booting box once Vercel's edge says host-service is not
+  listening: one command probe that hangs or ends in a 500 after 2 s, and it throws `SandboxCrashedError`;
+  `wake.ts` stops it and then moves the row. That is the model's `Crash` followed by `WakeMove`.
 - The legacy output mapper (`client-status.ts`), which renames statuses on the way out to old
   clients and writes nothing.
 - Unarchive inside the grace period.
@@ -100,7 +122,7 @@ TLC prints the shortest trace that breaks a rule. Replay it against the code, on
 4. If the code writes what the model writes, it is a real bug. Write a unit test that plays the
    same interleaving and fails, then fix the code.
 
-A pass with far fewer than 1,624,931 distinct states means a guard or `Bound` cut the search
+A pass with far fewer than 4,289,366 distinct states means a guard or `Bound` cut the search
 short. Treat that as a broken run, not a pass.
 
 ## Proof that the check can fail

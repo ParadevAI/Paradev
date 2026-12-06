@@ -51,7 +51,7 @@ const hostServiceSentryPlugin = process.env.SENTRY_AUTH_TOKEN
 		})
 	: null;
 
-const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "superset.sh";
+const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "paradev.com";
 
 export default defineConfig({
 	main: {
@@ -69,7 +69,7 @@ export default defineConfig({
 			),
 			"process.env.NEXT_PUBLIC_STREAMS_URL": defineEnv(
 				process.env.NEXT_PUBLIC_STREAMS_URL,
-				`https://streams.${rootDomain}`,
+				"https://streams.superset.sh",
 			),
 			"process.env.NEXT_PUBLIC_WEB_URL": defineEnv(
 				process.env.NEXT_PUBLIC_WEB_URL,
@@ -92,6 +92,9 @@ export default defineConfig({
 			),
 			"process.env.SENTRY_DSN_HOST_SERVICE": defineEnv(
 				process.env.SENTRY_DSN_HOST_SERVICE,
+			),
+			"process.env.SAZABI_SENTRY_DSN_HOST_SERVICE": defineEnv(
+				process.env.SAZABI_SENTRY_DSN_HOST_SERVICE,
 			),
 			"process.env.RELAY_URL": defineEnv(process.env.RELAY_URL),
 			"process.env.REALTIME_URL": defineEnv(process.env.REALTIME_URL),

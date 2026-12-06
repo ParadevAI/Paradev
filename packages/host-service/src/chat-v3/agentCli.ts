@@ -13,6 +13,7 @@ const CACHE_TTL_MS = 60_000;
 
 export type AgentCli = {
 	command: string;
+	version: string;
 	env: NodeJS.ProcessEnv;
 };
 
@@ -68,6 +69,7 @@ function parseVersion(output: string): string | null {
 async function probeVersion(
 	command: string,
 	env: NodeJS.ProcessEnv,
+	signal?: AbortSignal,
 ): Promise<string | null> {
 	const hit = cache.get(command);
 	if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.version;
@@ -76,12 +78,13 @@ async function probeVersion(
 		const { stdout, stderr } = await execFileAsync(command, ["--version"], {
 			env,
 			timeout: VERSION_TIMEOUT_MS,
+			signal,
 		});
 		version = parseVersion(stdout) ?? parseVersion(stderr);
 	} catch {
 		version = null;
 	}
-	cache.set(command, { at: Date.now(), version });
+	if (!signal?.aborted) cache.set(command, { at: Date.now(), version });
 	return version;
 }
 
@@ -93,19 +96,22 @@ export function agentCliUnsupported(options: {
 	binary: string;
 	minVersion: string;
 	found: string | null;
+	install?: string;
 	upgrade?: string;
 }): string {
-	const upgrade = options.upgrade ? ` Upgrade with: ${options.upgrade}` : "";
 	const wanted =
 		UNGATED_VERSION === options.minVersion
 			? ""
 			: ` ${options.minVersion} or newer`;
 	if (!options.found) {
+		const command = options.install ?? options.upgrade;
+		const install = command ? ` Install with: ${command}` : "";
 		return (
 			`${options.binary} was not found, so this chat cannot start. Install` +
-			` ${options.binary}${wanted} and make sure it is on your PATH.${upgrade}`
+			` ${options.binary}${wanted} and make sure it is on your PATH.${install}`
 		);
 	}
+	const upgrade = options.upgrade ? ` Upgrade with: ${options.upgrade}` : "";
 	return `${options.binary} ${options.minVersion} or newer is needed for chat, and ${options.found} is installed.${upgrade}`;
 }
 
@@ -118,14 +124,17 @@ function meetsFloor(found: string, minVersion: string): boolean {
 export async function resolveAgentCli(options: {
 	binary: string;
 	minVersion: string;
+	install?: string;
 	upgrade?: string;
 	env: () => Promise<NodeJS.ProcessEnv>;
+	signal?: AbortSignal;
 }): Promise<AgentCli> {
 	const env = await options.env();
+	options.signal?.throwIfAborted();
 	const command = agentCliCommand(options.binary, env);
-	const found = await probeVersion(command, env);
+	const found = await probeVersion(command, env, options.signal);
 	if (!found || !meetsFloor(found, options.minVersion)) {
 		throw new Error(agentCliUnsupported({ ...options, found }));
 	}
-	return { command, env };
+	return { command, env, version: found };
 }

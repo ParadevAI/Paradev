@@ -15,6 +15,15 @@ export const POINTER_PASSTHROUGH_ATTRIBUTE = "data-pointer-passthrough";
 
 export const NATIVE_DRAG_SOURCE = "native-drag";
 
+export const RESIZE_SOURCE = "shell-resize";
+
+const POPOVER_PREFIX = "popover:";
+
+/** Names a source held by an open menu, which a click anywhere else dismisses. */
+export function popoverSource(name: string): string {
+	return `${POPOVER_PREFIX}${name}`;
+}
+
 class PointerPassthrough {
 	private sources = new Set<string>();
 	private listeners = new Set<(active: boolean) => void>();
@@ -24,15 +33,32 @@ class PointerPassthrough {
 		return this.sources.size > 0;
 	}
 
+	get popoverActive(): boolean {
+		return [...this.sources].some((s) => s.startsWith(POPOVER_PREFIX));
+	}
+
+	/**
+	 * A drag that must drop on the app, so no embed may take the pointer. A
+	 * resize is not one: the window keeps the pointer from the press on.
+	 */
+	get dragActive(): boolean {
+		return [...this.sources].some(
+			(s) => !s.startsWith(POPOVER_PREFIX) && s !== RESIZE_SOURCE,
+		);
+	}
+
 	set(source: string, active: boolean): void {
+		if (this.sources.has(source) === active) return;
 		const wasActive = this.active;
 		if (active) this.sources.add(source);
 		else this.sources.delete(source);
-		if (this.active === wasActive) return;
-		document.documentElement.toggleAttribute(
-			POINTER_PASSTHROUGH_ATTRIBUTE,
-			this.active,
-		);
+		if (this.active !== wasActive) {
+			document.documentElement.toggleAttribute(
+				POINTER_PASSTHROUGH_ATTRIBUTE,
+				this.active,
+			);
+		}
+		// A drag can start while a menu holds a source, so each change counts.
 		for (const listener of this.listeners) listener(this.active);
 	}
 

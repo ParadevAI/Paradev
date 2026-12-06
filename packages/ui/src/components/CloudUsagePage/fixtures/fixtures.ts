@@ -686,7 +686,12 @@ function periodList(state: BillingState, member = false): CloudPeriods {
 			metrics: total(member ? rows.filter(isMember) : rows),
 		};
 	});
-	return { items, nextCursor: null, ratePerGbHour: RATE };
+	return {
+		items,
+		nextCursor: null,
+		ratePerGbHour: RATE,
+		boughtPerGbHour: RATE,
+	};
 }
 
 const noop = () => undefined;
@@ -752,6 +757,7 @@ export function noPeriodsArgs() {
 			items: [],
 			nextCursor: null,
 			ratePerGbHour: RATE,
+			boughtPerGbHour: null,
 		}),
 		period: undefined,
 		...overviewQueries(
@@ -793,6 +799,60 @@ export function tinyUsageCardArgs() {
 		},
 	};
 }
+
+/** The northwind allowance ($420 included, $120 free credits, both used up) with `over` past it. */
+function northwindOverArgs(
+	eventsGbHours: number,
+	over: Pick<
+		NonNullable<CloudPeriod["allowance"]>,
+		| "usedGbHours"
+		| "usedUsd"
+		| "overageGbHours"
+		| "overageUsd"
+		| "extraUsageLimit"
+		| "limitReached"
+	>,
+) {
+	const allowance = priced({ ...STATES.northwind.allowance, ...over });
+	return {
+		metered: { gbHours: eventsGbHours, usd: eventsGbHours * RATE },
+		ratePerGbHour: RATE,
+		allowance,
+		unavailable: [],
+		isPeriod: true,
+		seats: allowance?.seats ?? null,
+	};
+}
+
+/** $18 over the $540 allowance. */
+export const smallOverageCardArgs = northwindOverArgs(9300, {
+	usedGbHours: 7300,
+	usedUsd: 438,
+	overageGbHours: 300,
+	overageUsd: 18,
+	extraUsageLimit: { gbHours: 27000, usd: 1620 },
+	limitReached: false,
+});
+
+/** $1,800 over the $540 allowance. */
+export const largeOverageCardArgs = northwindOverArgs(39000, {
+	usedGbHours: 37000,
+	usedUsd: 2220,
+	overageGbHours: 30000,
+	overageUsd: 1800,
+	extraUsageLimit: { gbHours: 54000, usd: 3240 },
+	limitReached: false,
+});
+
+/** $1,620 over the $540 allowance, where billing stopped it. */
+export const stoppedOverageCardArgs = northwindOverArgs(36000, {
+	usedGbHours: 34000,
+	usedUsd: 2040,
+	overageGbHours: 27000,
+	overageUsd: 1620,
+	extraUsageLimit: { gbHours: 27000, usd: 1620 },
+	limitReached: true,
+});
 
 export function lastThirtyDaysCardArgs() {
 	const { total } = noPeriodsArgs().byDay.data as Usage;

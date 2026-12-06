@@ -17,7 +17,7 @@ import { z } from "zod";
 
 import { findOrganizationSolelyOwnedBy } from "../../lib/account-purge";
 import { emitAppFirstOpened } from "../../lib/activation-events";
-import { deleteGoogleConnections } from "../../lib/connectors/disconnect";
+import { disconnectGoogleConnections } from "../../lib/connectors/disconnect";
 import { queueRulesReapply } from "../../lib/sandbox/reapply-rules";
 import { generateImagePathname, uploadImage } from "../../lib/upload";
 import { personProcedure, userError } from "../../trpc";
@@ -83,14 +83,14 @@ export const userRouter = {
 			});
 		}
 
-		await deleteGoogleConnections([
-			eq(connections.connectedByUserId, userId),
-			eq(connections.ownerKind, "user"),
-		]);
 		await db
 			.update(users)
 			.set({ deletionRequestedAt: new Date() })
 			.where(eq(users.id, userId));
+		await disconnectGoogleConnections([
+			eq(connections.connectedByUserId, userId),
+			eq(connections.ownerKind, "user"),
+		]);
 		await db.delete(sessions).where(eq(sessions.userId, userId));
 		await db
 			.delete(oauthAccessTokens)

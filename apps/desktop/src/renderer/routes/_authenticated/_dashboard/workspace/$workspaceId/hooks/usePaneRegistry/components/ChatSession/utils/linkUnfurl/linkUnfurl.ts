@@ -1,5 +1,5 @@
+import { stripLocation } from "renderer/lib/pathText";
 import { parseGithubWorkItemUrl } from "../githubWorkItem";
-import { stripLocation } from "../pathText";
 import { parseSupersetAppLink } from "../supersetAppLink";
 
 export type LinkUnfurl = {
@@ -40,6 +40,7 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)wisprflow\.ai$/, "wispr"],
 	[/(^|\.)ahrefs\.com$/, "ahrefs"],
 	[/(^|\.)planetscale\.com$/, "planetscale"],
+	[/(^|\.)traceroot\.ai$/, "traceroot"],
 ];
 
 const FILE_EXTENSION = /[^.]\.((?=\d*[a-z])[a-z0-9]{1,8})$/i;
