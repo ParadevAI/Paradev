@@ -1,4 +1,5 @@
 import { EventEmitter } from "node:events";
+import { rename } from "node:fs/promises";
 import { join } from "node:path";
 import { JSONFilePreset } from "lowdb/node";
 import { SUPERSET_HOME_DIR } from "../../app-environment";
@@ -33,22 +34,42 @@ function validGrants(value: unknown): SiteGrants {
 	return grants;
 }
 
+async function openStore(): Promise<Store> {
+	let store: Store;
+	try {
+		store = await JSONFilePreset<StoreData>(STORE_PATH, { origins: {} });
+	} catch (error) {
+		if (!(error instanceof SyntaxError)) throw error;
+		await rename(STORE_PATH, `${STORE_PATH}.corrupt`);
+		store = await JSONFilePreset<StoreData>(STORE_PATH, { origins: {} });
+	}
+	const origins: Record<string, SiteGrants> = {};
+	for (const [origin, grants] of Object.entries(store.data?.origins ?? {})) {
+		const valid = validGrants(grants);
+		if (Object.keys(valid).length > 0) origins[origin] = valid;
+	}
+	store.data = { origins };
+	return store;
+}
+
 class SitePermissionStore extends EventEmitter {
 	private store: Store | null = null;
+	private loading: Promise<Store> | null = null;
+	private writes: Promise<void> = Promise.resolve();
 
 	async init(): Promise<void> {
-		if (this.store) return;
-		const store = await JSONFilePreset<StoreData>(STORE_PATH, { origins: {} });
-		const origins: Record<string, SiteGrants> = {};
-		for (const [origin, grants] of Object.entries(store.data?.origins ?? {})) {
-			const valid = validGrants(grants);
-			if (Object.keys(valid).length > 0) origins[origin] = valid;
-		}
-		store.data = { origins };
-		this.store = store;
+		await this.load();
 	}
 
 	grantsFor(origin: string): SiteGrants | undefined {
+		if (!this.store) {
+			this.load().catch((error) =>
+				console.error(
+					"[site-permissions] Failed to load saved choices:",
+					error,
+				),
+			);
+		}
 		return this.store?.data.origins[origin];
 	}
 
@@ -64,33 +85,63 @@ class SitePermissionStore extends EventEmitter {
 			);
 	}
 
-	async set(
+	set(
 		origin: string,
 		permission: SitePermission,
 		grant: SiteGrant,
 	): Promise<void> {
-		if (!this.store) throw new Error("Site permission store is not loaded");
-		const origins = this.store.data.origins;
-		const previous = origins[origin];
-		origins[origin] = { ...previous, [permission]: grant };
-		try {
-			await this.store.write();
-		} catch (error) {
-			if (previous) origins[origin] = previous;
-			else delete origins[origin];
-			throw error;
-		}
+		return this.update(origin, (grants) => ({
+			...grants,
+			[permission]: grant,
+		}));
 	}
 
 	async remove(origin: string, permission: SitePermission): Promise<void> {
-		if (!this.store) return;
-		const origins = this.store.data.origins;
-		const grants = origins[origin];
-		if (!grants?.[permission]) return;
-		delete grants[permission];
-		if (Object.keys(grants).length === 0) delete origins[origin];
-		await this.store.write();
-		this.emit("removed", origin, permission);
+		let removed = false;
+		await this.update(origin, (grants) => {
+			if (!grants?.[permission]) return grants;
+			removed = true;
+			const { [permission]: _, ...rest } = grants;
+			return Object.keys(rest).length > 0 ? rest : undefined;
+		});
+		if (removed) this.emit("removed", origin, permission);
+	}
+
+	private update(
+		origin: string,
+		next: (grants: SiteGrants | undefined) => SiteGrants | undefined,
+	): Promise<void> {
+		const run = this.writes.then(async () => {
+			const store = await this.load();
+			const origins = store.data.origins;
+			const previous = origins[origin];
+			const grants = next(previous);
+			if (grants === previous) return;
+			if (grants) origins[origin] = grants;
+			else delete origins[origin];
+			try {
+				await store.write();
+			} catch (error) {
+				if (previous) origins[origin] = previous;
+				else delete origins[origin];
+				throw error;
+			}
+		});
+		this.writes = run.catch(() => {});
+		return run;
+	}
+
+	private load(): Promise<Store> {
+		if (this.store) return Promise.resolve(this.store);
+		this.loading ??= openStore()
+			.then((store) => {
+				this.store = store;
+				return store;
+			})
+			.finally(() => {
+				this.loading = null;
+			});
+		return this.loading;
 	}
 }
 

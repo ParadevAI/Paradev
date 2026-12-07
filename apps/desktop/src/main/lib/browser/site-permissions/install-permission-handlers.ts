@@ -19,6 +19,7 @@ interface OpenPrompt {
 }
 
 const pageAnswers = new Map<number, Map<string, PageAnswer>>();
+const documentGenerations = new Map<number, number>();
 const openPrompts = new Map<number, OpenPrompt>();
 const watchedContents = new Set<number>();
 
@@ -28,12 +29,20 @@ function watchContents(contents: Electron.WebContents): void {
 	const id = contents.id;
 	if (watchedContents.has(id)) return;
 	watchedContents.add(id);
-	contents.on("did-navigate", () => pageAnswers.delete(id));
+	contents.on("did-navigate", () => {
+		pageAnswers.delete(id);
+		documentGenerations.set(id, generationOf(contents) + 1);
+	});
 	contents.once("destroyed", () => {
 		pageAnswers.delete(id);
+		documentGenerations.delete(id);
 		openPrompts.delete(id);
 		watchedContents.delete(id);
 	});
+}
+
+function generationOf(contents: Electron.WebContents): number {
+	return documentGenerations.get(contents.id) ?? 0;
 }
 
 function topOriginOf(contents: Electron.WebContents): string | null {
@@ -48,10 +57,10 @@ function openPrompt(
 	contents: Electron.WebContents,
 	subject: PromptSubject,
 	externalUrl: string | undefined,
-): Promise<PromptResult> | null {
+): Promise<PromptResult> {
 	const key = promptKey(subject);
 	const open = openPrompts.get(contents.id);
-	if (open) return open.key === key ? open.result : null;
+	if (open?.key === key) return open.result;
 
 	const controller = new AbortController();
 	const abort = () => controller.abort();
@@ -81,10 +90,13 @@ async function settlePrompt(
 	contents: Electron.WebContents,
 	subject: PromptSubject,
 	externalUrl: string | undefined,
+	generation: number,
 ): Promise<boolean> {
-	const prompt = openPrompt(contents, subject, externalUrl);
-	if (!prompt) return false;
-	const { answer, remember, dismissed } = await prompt;
+	const { answer, remember, dismissed } = await openPrompt(
+		contents,
+		subject,
+		externalUrl,
+	);
 	if (dismissed) return false;
 	if (remember && subject.kind === "site") {
 		try {
@@ -98,7 +110,7 @@ async function settlePrompt(
 			console.error("[site-permissions] Failed to save choice:", error);
 		}
 	}
-	if (!contents.isDestroyed()) {
+	if (!contents.isDestroyed() && generationOf(contents) === generation) {
 		const answers = pageAnswers.get(contents.id) ?? new Map();
 		if (subject.kind === "site" || answer === "deny") {
 			answers.set(promptKey(subject), answer);
@@ -125,18 +137,40 @@ function decide(contents: Electron.WebContents | null, ask: PermissionAsk) {
 	});
 }
 
+async function resolveRequest(
+	contents: Electron.WebContents,
+	ask: PermissionAsk,
+	externalUrl: string | undefined,
+): Promise<boolean> {
+	const generation = generationOf(contents);
+	for (;;) {
+		if (contents.isDestroyed() || generationOf(contents) !== generation) {
+			return false;
+		}
+		const decision = decide(contents, ask);
+		if (decision.kind !== "prompt") return decision.kind === "allow";
+		const open = openPrompts.get(contents.id);
+		if (open && open.key !== promptKey(decision.subject)) {
+			await open.result.catch(() => undefined);
+			continue;
+		}
+		return settlePrompt(contents, decision.subject, externalUrl, generation);
+	}
+}
+
 function mediaTypesOf(mediaType: string | undefined): string[] {
 	return mediaType === "audio" || mediaType === "video" ? [mediaType] : [];
 }
 
 function installPaneHandlers(ses: Electron.Session): void {
 	ses.setPermissionRequestHandler((contents, permission, callback, details) => {
-		const decision = decide(contents, {
+		const ask: PermissionAsk = {
 			permission,
 			mediaTypes: "mediaTypes" in details ? (details.mediaTypes ?? []) : [],
 			topOrigin: topOriginOf(contents),
 			frameOrigin: originOf(details.requestingUrl),
-		});
+		};
+		const decision = decide(contents, ask);
 		if (decision.kind !== "prompt") {
 			callback(decision.kind === "allow");
 			return;
@@ -144,7 +178,7 @@ function installPaneHandlers(ses: Electron.Session): void {
 		watchContents(contents);
 		const externalUrl =
 			"externalURL" in details ? details.externalURL : undefined;
-		settlePrompt(contents, decision.subject, externalUrl).then(
+		resolveRequest(contents, ask, externalUrl).then(
 			callback,
 			(error: unknown) => {
 				console.error("[site-permissions] Prompt failed:", error);

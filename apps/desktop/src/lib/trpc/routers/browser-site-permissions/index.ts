@@ -5,7 +5,10 @@ import { publicProcedure, router } from "../..";
 
 export const createBrowserSitePermissionsRouter = () => {
 	return router({
-		list: publicProcedure.query(() => sitePermissionStore.list()),
+		list: publicProcedure.query(async () => {
+			await sitePermissionStore.init();
+			return sitePermissionStore.list();
+		}),
 		remove: publicProcedure
 			.input(
 				z.object({
