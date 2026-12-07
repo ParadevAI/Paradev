@@ -17,10 +17,10 @@ export const onRequestError: Instrumentation.onRequestError = (
 	request,
 	context,
 ) => {
+	Sentry.captureRequestError(error, request, context);
 	logRouteError({
 		routePath: context.routePath,
 		error,
 		headers: request.headers,
 	});
-	return Sentry.captureRequestError(error, request, context);
 };
