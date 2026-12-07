@@ -34,8 +34,11 @@ const BOX_LOG_LINE_BYTES = 2_048;
 const HOUR_MS = 60 * 60_000;
 
 function cut(text: string): string {
-	if (Buffer.byteLength(text) <= BOX_LOG_LINE_BYTES) return text;
-	return Buffer.from(text).subarray(0, BOX_LOG_LINE_BYTES).toString();
+	const bytes = Buffer.from(text);
+	if (bytes.length <= BOX_LOG_LINE_BYTES) return text;
+	let end = BOX_LOG_LINE_BYTES;
+	while (end > 0 && ((bytes[end] ?? 0) & 0xc0) === 0x80) end--;
+	return bytes.subarray(0, end).toString();
 }
 
 /**
@@ -62,7 +65,7 @@ export function boxLogSend(options: {
 			return {
 				level: "warn",
 				message: "box.logs.capped",
-				attributes: { "box.logs.cap": cap },
+				attributes: { ...log.attributes, "box.logs.cap": cap },
 			};
 		}
 		const scrub = createBoxLogScrub(secrets());
@@ -77,14 +80,6 @@ export function boxLogSend(options: {
 			),
 		};
 	};
-}
-
-/** A lower cap from `SUPERSET_SANDBOX_BOX_LOG_CAP`, read once at init. */
-function boxLogCap(env: NodeJS.ProcessEnv): number {
-	const cap = Number(env.SUPERSET_SANDBOX_BOX_LOG_CAP);
-	return Number.isInteger(cap) && cap > 0 && cap < BOX_LOG_LINES_PER_HOUR
-		? cap
-		: BOX_LOG_LINES_PER_HOUR;
 }
 
 /** Whether this host sends box logs: a cloud box whose organization has `sandbox-box-logs`. */
@@ -119,6 +114,8 @@ export function captureConsoleAsBoxLogs(
 				logger[level](format(...args.map((arg) => sendableLogArgument(arg))), {
 					"sentry.origin": "auto.log.console",
 				});
+			} catch (error) {
+				original("[box-logs] could not send a line:", String(error));
 			} finally {
 				sending = false;
 			}
@@ -205,7 +202,6 @@ export function hostSentryOptions(
 		registerEsmLoaderHooks: false,
 		beforeSendLog: boxLogs
 			? boxLogSend({
-					cap: boxLogCap(env),
 					secrets: () => [
 						...Object.values(getManagedEnv()),
 						env.HOST_SERVICE_SECRET ?? "",

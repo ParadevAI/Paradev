@@ -87,6 +87,7 @@ export function startSandboxBoxLogForward(args: {
 	const offsets = readOffsets(args.offsetsPath);
 	let bootStartedAt: number | undefined;
 	let offsetsWriteFailed = false;
+	const readFailed = new Set<string>();
 	const send = (path: string, source: BoxLogSource, line: string) => {
 		const [stamp] = source === "boot" ? parseBootStamps(line) : [];
 		if (!stamp) {
@@ -103,27 +104,40 @@ export function startSandboxBoxLogForward(args: {
 			...(detail ? { "boot.detail": detail } : {}),
 		});
 	};
+	const readNewLines = (path: string): string[] => {
+		const size = statSync(path, { throwIfNoEntry: false })?.size ?? 0;
+		let from = offsets[path] ?? 0;
+		if (size < from) from = 0;
+		if (size === from) return [];
+		const chunk = Buffer.alloc(size - from);
+		const fd = openSync(path, "r");
+		try {
+			readSync(fd, chunk, 0, chunk.length, from);
+		} finally {
+			closeSync(fd);
+		}
+		const end = chunk.lastIndexOf(0x0a);
+		if (end < 0) return [];
+		offsets[path] = from + end + 1;
+		return chunk.subarray(0, end).toString("utf8").split("\n");
+	};
 	const tick = () => {
 		let moved = false;
 		for (const { path, source } of args.files) {
-			const size = statSync(path, { throwIfNoEntry: false })?.size ?? 0;
-			let from = offsets[path] ?? 0;
-			if (size < from) from = 0;
-			if (size === from) continue;
-			const chunk = Buffer.alloc(size - from);
-			const fd = openSync(path, "r");
+			let lines: string[];
 			try {
-				readSync(fd, chunk, 0, chunk.length, from);
-			} finally {
-				closeSync(fd);
+				lines = readNewLines(path);
+			} catch (error) {
+				if (!readFailed.has(path)) {
+					readFailed.add(path);
+					console.warn("[box-logs] could not read (path):", path, error);
+				}
+				continue;
 			}
-			const end = chunk.lastIndexOf(0x0a);
-			if (end < 0) continue;
-			for (const line of chunk.subarray(0, end).toString("utf8").split("\n")) {
+			for (const line of lines) {
 				if (line.trim()) send(path, source, line);
 			}
-			offsets[path] = from + end + 1;
-			moved = true;
+			if (lines.length) moved = true;
 		}
 		if (moved && args.offsetsPath) {
 			try {

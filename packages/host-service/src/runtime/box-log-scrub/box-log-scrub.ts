@@ -8,12 +8,12 @@ const TOKEN_SHAPES: ReadonlyArray<[RegExp, string]> = [
 	],
 	[/\b([a-z][a-z0-9+.-]*:\/\/)[^\s@/]+@/gi, "$1[redacted]@"],
 	[
-		/\b((?:proxy-)?authorization|x-api-key|cookie)(["']?\s*[:=]\s*["']?)[^"'\s,}&]+(?:\s+[^"'\s,}&]+)?/gi,
+		/(?<![A-Za-z0-9])((?:proxy-)?authorization|x-api-key|cookie)(["']?\s*[:=]\s*["']?)[^"'\s,}&]+(?:\s+[^"'\s,}&]+)?/gi,
 		"$1$2[redacted]",
 	],
 	[
-		/\b(pass(?:word)?|secret|token|api[_-]?key|access[_-]?token|client[_-]?secret)(["']?\s*[:=]\s*["']?)[^"'\s,}&]+/gi,
-		"$1$2[redacted]",
+		/(?<![A-Za-z0-9])((?:[A-Za-z0-9]*[_-])*(?:pass(?:word)?|secret|token|api[_-]?key)(?:[_-][A-Za-z0-9]+)*)(["']?\s*[:=]\s*)(?:(")(?:[^"\\]|\\.)*(?=")|(')(?:[^'\\]|\\.)*(?=')|[^"'\s,}&]+)/gi,
+		"$1$2$3$4[redacted]",
 	],
 	[/\b(Bearer|Basic)\s+[\w.~+/=-]{8,}/gi, "$1 [redacted]"],
 	[/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,})/g, "[redacted]"],
@@ -74,7 +74,7 @@ const MAX_DEPTH = 3;
 function isQueryError(error: Error): boolean {
 	return (
 		error.name === "DrizzleQueryError" ||
-		error.message.startsWith("Failed query") ||
+		String(error.message).startsWith("Failed query") ||
 		("query" in error && "params" in error)
 	);
 }
@@ -96,7 +96,10 @@ function sendableError(error: Error): Error {
 	const message =
 		query || isProcessError(error)
 			? ""
-			: (error.message.split("\n")[0] ?? "").slice(0, MESSAGE_LINE_CHARS);
+			: (String(error.message).split("\n")[0] ?? "").slice(
+					0,
+					MESSAGE_LINE_CHARS,
+				);
 	const sent = new Error(message);
 	Object.defineProperty(sent, "name", { value: error.name });
 	const frames = query
@@ -122,17 +125,17 @@ function sendableError(error: Error): Error {
 	return sent;
 }
 
-/** A console argument as it may leave a box; see `sendableError`. */
+/**
+ * A console argument as it may leave a box: errors reduced, and every object
+ * walked with its never-sent keys dropped. See `sendableError`.
+ */
 export function sendableLogArgument(value: unknown, depth = 0): unknown {
 	if (value instanceof Error) return sendableError(value);
-	if (depth >= MAX_DEPTH || typeof value !== "object" || value === null) {
-		return value;
-	}
+	if (typeof value !== "object" || value === null) return value;
+	if (depth >= MAX_DEPTH) return "[Object]";
 	if (Array.isArray(value)) {
 		return value.map((item) => sendableLogArgument(item, depth + 1));
 	}
-	const prototype = Object.getPrototypeOf(value);
-	if (prototype !== Object.prototype && prototype !== null) return value;
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([key]) => !NEVER_SENT.has(key))

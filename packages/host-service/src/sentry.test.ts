@@ -246,19 +246,6 @@ describe("box log pipeline", () => {
 		);
 		expect(copies).toEqual(["[tunnel] secret [redacted]"]);
 	});
-
-	it("caps at SUPERSET_SANDBOX_BOX_LOG_CAP when it is lower than the default", () => {
-		const send = hostSentryOptions(
-			{ ...BOX, SUPERSET_SANDBOX_BOX_LOG_CAP: "1" },
-			"org",
-		)?.beforeSendLog;
-		const line = (message: string) => send?.({ level: "info", message });
-		expect([line("a")?.message, line("b")?.message, line("c")]).toEqual([
-			"a",
-			"box.logs.capped",
-			null,
-		]);
-	});
 });
 
 describe("boxLogSend", () => {

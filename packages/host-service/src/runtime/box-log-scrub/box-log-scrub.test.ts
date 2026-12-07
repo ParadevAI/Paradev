@@ -56,6 +56,22 @@ describe("createBoxLogScrub", () => {
 			['{"password":"hunter22"}', '{"password":"[redacted]"}'],
 			["client_secret=abc123def456 next", "client_secret=[redacted] next"],
 			["API_KEY: q1w2e3r4t5", "API_KEY: [redacted]"],
+			["GITHUB_TOKEN=q1w2e3r4t5y6", "GITHUB_TOKEN=[redacted]"],
+			["OPENAI_API_KEY=q1w2e3r4t5y6", "OPENAI_API_KEY=[redacted]"],
+			["DATABASE_PASSWORD=q1w2e3r4t5y6", "DATABASE_PASSWORD=[redacted]"],
+			[
+				"AWS_SECRET_ACCESS_KEY=q1w2e3r4t5y6",
+				"AWS_SECRET_ACCESS_KEY=[redacted]",
+			],
+			[
+				"/cb?refresh_token=q1w2e3r4t5y6&x=1",
+				"/cb?refresh_token=[redacted]&x=1",
+			],
+			["/cb?x=1&id_token=q1w2e3r4t5y6", "/cb?x=1&id_token=[redacted]"],
+			[
+				'{"password":"two words \\"here\\"","next":1}',
+				'{"password":"[redacted]","next":1}',
+			],
 			["npm npm_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789", "npm [redacted]"],
 			["maps AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q", "maps [redacted]"],
 			[
@@ -132,15 +148,23 @@ describe("sendableLogArgument", () => {
 		]);
 	});
 
-	it("reduces errors inside objects and drops output keys from plain objects", () => {
+	it("reduces errors inside objects and drops output keys from any object", () => {
+		class Outcome {
+			constructor(
+				readonly error: Error,
+				readonly output: string,
+			) {}
+		}
 		const sent = sendableLogArgument({
 			workspaceId: "w1",
 			stderr: "customer-output",
-			result: { error: failedCommand(), output: "customer-output" },
+			result: new Outcome(failedCommand(), "customer-output"),
+			byId: new Map([["w1", failedCommand()]]),
 		}) as { workspaceId: string; result: { error: Error } };
-		expect(Object.keys(sent)).toEqual(["workspaceId", "result"]);
+		expect(Object.keys(sent)).toEqual(["workspaceId", "result", "byId"]);
 		expect(Object.keys(sent.result)).toEqual(["error"]);
 		expect(sent.result.error.stack).not.toContain("customer-output");
+		expect(JSON.stringify(sent)).not.toContain("customer-output");
 	});
 
 	it("leaves text that is not in an error as it is", () => {
