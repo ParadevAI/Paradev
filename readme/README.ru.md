@@ -428,7 +428,7 @@ CLI идёт в комплекте с десктопным приложение�
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 Скоро выйдет приложение для iOS, чтобы следить за агентами с телефона.
