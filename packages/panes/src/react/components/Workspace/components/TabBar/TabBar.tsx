@@ -33,11 +33,13 @@ import type { AddTabMenuActions, PaneRegistry } from "../../../../types";
 import { PANE_DRAG_TYPE } from "../Tab/components/Pane/components/PaneHeader";
 import { TAB_DRAG_TYPE, TabItem } from "./components/TabItem";
 import {
+	ADD_TAB_SLOT_WIDTH,
 	computeInsertIndex,
 	scrollLeftToRevealTab,
 	TAB_BAR_FADE_WIDTH,
 	TAB_MAX_WIDTH,
 	TAB_MIN_WIDTH,
+	tabsFitWithAddSlot,
 } from "./utils";
 
 function drawnTabWidth(track: HTMLElement): number {
@@ -318,8 +320,34 @@ export function TabBar<TData>({
 			ComponentProps<typeof OverflowFadeContainer>["onOverflowChange"]
 		>
 	>((state) => {
-		setHasHorizontalOverflow(state.hasOverflowX);
+		if (state.hasOverflowX) setHasHorizontalOverflow(true);
 	}, []);
+
+	const tabCount = tabs.length;
+	useLayoutEffect(() => {
+		const scroller = tabsTrackRef.current?.parentElement;
+		if (!scroller || !hasHorizontalOverflow) return;
+		const check = () => {
+			const style = getComputedStyle(scroller);
+			const trackWidth =
+				scroller.clientWidth -
+				Number.parseFloat(style.paddingLeft) -
+				Number.parseFloat(style.paddingRight);
+			if (
+				tabsFitWithAddSlot({
+					tabCount,
+					tabWidth: heldTabWidth ?? TAB_MIN_WIDTH,
+					trackWidth,
+				})
+			) {
+				setHasHorizontalOverflow(false);
+			}
+		};
+		check();
+		const observer = new ResizeObserver(check);
+		observer.observe(scroller);
+		return () => observer.disconnect();
+	}, [hasHorizontalOverflow, tabCount, heldTabWidth]);
 
 	return (
 		// biome-ignore lint/a11y/noStaticElementInteractions: leaving the bar only releases held tab widths
@@ -418,8 +446,9 @@ export function TabBar<TData>({
 					)}
 					{!hasHorizontalOverflow && (
 						<div
+							style={{ width: ADD_TAB_SLOT_WIDTH }}
 							className={cn(
-								"flex h-full w-10 shrink-0 items-center justify-center",
+								"flex h-full shrink-0 items-center justify-center",
 								!isCards && "pt-1",
 							)}
 						>
@@ -440,8 +469,9 @@ export function TabBar<TData>({
 			</OverflowFadeContainer>
 			{hasHorizontalOverflow && (
 				<div
+					style={{ width: ADD_TAB_SLOT_WIDTH }}
 					className={cn(
-						"no-drag flex h-full w-10 shrink-0 items-center justify-center",
+						"no-drag flex h-full shrink-0 items-center justify-center",
 						!isCards && "pt-1",
 					)}
 				>

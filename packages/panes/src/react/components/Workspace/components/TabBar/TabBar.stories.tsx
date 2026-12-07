@@ -181,6 +181,45 @@ export const NarrowDragGutter: Story = {
 	},
 };
 
+const nextFrames = (count: number) =>
+	new Promise<void>((resolve) => {
+		const step = (left: number) =>
+			left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1));
+		step(count);
+	});
+
+export const AddButtonAtOverflowEdge: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 260 },
+	args: {
+		tabs: longTitleTabs.slice(0, 1),
+		activeTabId: "tab-migration",
+		renderTabBarTrailing: () => (
+			<button type="button" className="w-28 text-xs">
+				Share
+			</button>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const frame = canvasElement.querySelector<HTMLElement>(
+			"[data-tab-bar-frame]",
+		);
+		if (!frame) throw new Error("The story has no tab bar frame");
+		const addButtonPlace = () =>
+			addTabButton(canvasElement).closest(".overflow-y-hidden")
+				? "track"
+				: "after";
+		for (let width = 250; width >= 210; width -= 2) {
+			frame.style.width = `${width}px`;
+			await nextFrames(2);
+			const place = addButtonPlace();
+			for (let i = 0; i < 3; i++) {
+				await nextFrames(1);
+				await expect(addButtonPlace(), `at ${width}px`).toBe(place);
+			}
+		}
+	},
+};
+
 export const AddTabMenu: Story = {
 	args: {
 		onAddTab: undefined,
