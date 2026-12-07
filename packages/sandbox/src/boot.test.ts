@@ -329,7 +329,10 @@ link_agents`,
 		const to = boot.indexOf(branchEnd);
 		const routing = boot.slice(from, to + branchEnd.length);
 
+		const mountUpper = /^.*mount-upper.*$/m.exec(boot)?.[0] ?? "";
+
 		test("the overlay branch is where the tests below cut it", () => {
+			expect(mountUpper).toContain("&");
 			expect(from).toBeGreaterThan(0);
 			expect(to).toBeGreaterThan(from);
 		});
@@ -343,7 +346,7 @@ link_agents`,
 			for (const [name, body] of Object.entries({
 				setup: 'echo "setup $*" >> "$CALLS"',
 				overlay:
-					'[ "$1" = status ] && { echo "$NAMESPACE"; exit 0; }; echo "overlay $1" >> "$CALLS"',
+					'[ "$1" = status ] && { echo "$NAMESPACE"; exit 0; }; [ "$1" = mount-upper ] && exit "$UPPER_EXIT"; echo "overlay $1" >> "$CALLS"',
 			})) {
 				writeFileSync(join(bin, name), `#!/usr/bin/env bash\n${body}\n`, {
 					mode: 0o755,
@@ -358,7 +361,7 @@ stamp() { echo "stamp \${1%% *}" >> "$CALLS"; }
 refuse() { echo refused >> "$CALLS"; exit 1; }
 mountpoint() { return 0; }
 findmnt() { echo overlay; }
-platform_passes() { echo platform_passes >> "$CALLS"; BUNDLE="\${SUPERSET_BUNDLE_ROOT}/current"; }
+platform_passes() { echo platform_passes >> "$CALLS"; BUNDLE="\${SUPERSET_BUNDLE_ROOT}/current"; ${mountUpper}; }
 ${routing}
 echo host-service >> "$CALLS"
 after_host_passes`,
@@ -372,6 +375,7 @@ after_host_passes`,
 						SUPERSET_WORKSPACE_DRIVE_DIR: bin,
 						SUPERSET_OVERLAY_ROOT_COMMAND: join(bin, "overlay"),
 						NAMESPACE: "none",
+						UPPER_EXIT: "0",
 						...env,
 					},
 					encoding: "utf8",
@@ -402,6 +406,14 @@ after_host_passes`,
 			expect(
 				run({ SUPERSET_SANDBOX_OVERLAY: "1", SUPERSET_OVERLAY_INNER: "1" }),
 			).toEqual(["stamp overlay.inside", ...afterHost]);
+		});
+
+		test("an upper image whose check or mount fails ends the boot with its status, before the overlay is entered", () => {
+			expect(run({ SUPERSET_SANDBOX_OVERLAY: "1", UPPER_EXIT: "8" })).toEqual([
+				"platform_passes",
+				"stamp overlay.enter",
+				"exit 8",
+			]);
 		});
 
 		test("a boot while the namespace is live leaves its lower alone and joins it", () => {

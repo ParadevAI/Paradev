@@ -86,7 +86,8 @@ async function main(): Promise<void> {
 	// Standalone entry only: the desktop provisions these itself for hosts it
 	// spawns (with its per-agent disable settings); this covers CLI/systemd
 	// launches, which previously had no notify hooks or shell wrappers (#6254).
-	startAgentIntegrationsProvisioning();
+	const listening = Promise.withResolvers<void>();
+	startAgentIntegrationsProvisioning(listening.promise);
 
 	const configTokenSource = env.SUPERSET_AUTH_CONFIG_PATH
 		? new ConfigFileSessionTokenSource({
@@ -187,6 +188,7 @@ async function main(): Promise<void> {
 			info.port,
 		);
 		recordBootStamp("host.listening");
+		listening.resolve();
 
 		startTerminalReaper(db);
 		startVitalsLog();
