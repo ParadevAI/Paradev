@@ -377,10 +377,15 @@ export function cloudRouterWith(deps: CloudDeps) {
 									: !ctx.isAdmin
 										? noAllowance("owners_and_admins_only")
 										: allowanceOf(
-												cloudUsage,
+												// An unlimited balance counts all time; the period's own usage is its metrics.
+												ctx.unlimited
+													? {
+															...cloudUsage,
+															usedGbMinutes: metrics.gbHours * 60,
+														}
+													: cloudUsage,
 												to,
 												ctx.rate,
-												ctx.unlimited ? metrics : undefined,
 											)),
 								metrics,
 							};

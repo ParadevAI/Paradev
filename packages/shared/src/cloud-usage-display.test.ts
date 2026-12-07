@@ -155,19 +155,8 @@ describe("cloudUsageDisplay prices GB-hours at the organization's rate", () => {
 		expect(shown.lines[0]?.used.usd).toBe(0.07 * RATE);
 	});
 
-	it("on an unlimited plan the included line has no total and nothing is held; bought credit keeps its total", () => {
-		const unlimited = {
-			...allowance,
-			includedGbHours: null,
-			includedUsd: null,
-		};
+	it("on an unlimited plan the period's usage is one included line, with nothing held", () => {
 		const metered = { gbHours: 37.5, usd: 37.5 * RATE };
-		expect(cloudUsageDisplay(unlimited, metered, RATE)).toEqual({
-			used: metered,
-			held: null,
-			over: null,
-			lines: [{ kind: "included", used: metered, total: null }],
-		});
 		const bought = {
 			usedGbHours: 0,
 			totalGbHours: 50,
@@ -175,13 +164,17 @@ describe("cloudUsageDisplay prices GB-hours at the organization's rate", () => {
 			totalUsd: 3,
 		};
 		expect(
-			cloudUsageDisplay({ ...unlimited, bought }, metered, RATE).lines.map(
-				(line) => [line.kind, line.total?.usd ?? null],
+			cloudUsageDisplay(
+				{ ...allowance, includedGbHours: null, includedUsd: null, bought },
+				metered,
+				RATE,
 			),
-		).toEqual([
-			["included", null],
-			["bought", 50 * RATE],
-		]);
+		).toEqual({
+			used: metered,
+			held: null,
+			over: null,
+			lines: [{ kind: "included", used: metered, total: metered }],
+		});
 	});
 
 	it("with no rate it shows the metered usage only", () => {

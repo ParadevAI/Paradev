@@ -18,6 +18,8 @@ interface AllowanceLinesProps {
 	seats: number | null;
 	format: (usd: number) => string;
 	over: string | null;
+	/** "x of y" only when the plan holds an amount; an unlimited plan holds none. */
+	held: boolean;
 }
 
 export function AllowanceLines({
@@ -25,6 +27,7 @@ export function AllowanceLines({
 	seats,
 	format,
 	over,
+	held,
 }: AllowanceLinesProps) {
 	const label = (line: HeldLine): ReactNode => {
 		switch (line.kind) {
@@ -46,7 +49,7 @@ export function AllowanceLines({
 	};
 	const row = (line: HeldLine) => {
 		const used = format(line.used.usd);
-		const total = line.total && format(line.total.usd);
+		const total = format(line.total.usd);
 		return (
 			<Item key={line.kind} role="listitem" size="sm" className="px-0">
 				<ItemContent>
@@ -59,7 +62,7 @@ export function AllowanceLines({
 					</ItemTitle>
 				</ItemContent>
 				<ItemActions className="tabular-nums">
-					{total ? (
+					{held ? (
 						<Trans>
 							{used} of {total}
 						</Trans>

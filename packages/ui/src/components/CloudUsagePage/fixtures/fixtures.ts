@@ -670,25 +670,6 @@ const STATES = {
 		},
 		unavailable: [],
 	},
-	unlimitedBought: {
-		eventsGbHours: 15200,
-		allowance: {
-			includedGbHours: null,
-			usedGbHours: 15200,
-			overageGbHours: 0,
-			prepaidRemainingGbHours: 5000,
-			usedUsd: 912,
-			includedUsd: null,
-			overageUsd: 0,
-			seats: 14,
-			bought: { usedGbHours: 0, totalGbHours: 5000, usedUsd: 0, totalUsd: 300 },
-			freeCredits: null,
-			extraUsageLimit: null,
-			limitReached: false,
-			resetsAt: PERIOD_END,
-		},
-		unavailable: [],
-	},
 } satisfies Record<
 	string,
 	{

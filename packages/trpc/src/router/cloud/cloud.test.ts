@@ -764,11 +764,16 @@ test("an unlimited plan has monthly periods from its subscription's start, price
 			start: new Date("2026-11-22T23:40:49.885Z"),
 			end: new Date("2026-12-22T23:40:49.885Z"),
 			closed: false,
-			allowance: { includedGbHours: null, includedUsd: null, overageUsd: 0 },
+			allowance: {
+				includedGbHours: null,
+				includedUsd: null,
+				usedGbHours: 0,
+				usedUsd: 0,
+				overageUsd: 0,
+			},
 			unavailable: [],
+			metrics: { gbHours: 0 },
 		});
-		expect(open?.allowance?.usedGbHours).toBe(open?.metrics.gbHours);
-		expect(open?.allowance?.usedUsd).toBe(open?.metrics.usageUsd);
 		const usage = await unlimited.usage.query({ range: NOVEMBER });
 		expect(usage.total).toMatchObject({ gbHours: 34, usageUsd: 2.04 });
 		const boots = await unlimited.boots.list({ range: NOVEMBER });

@@ -54,10 +54,7 @@ export function AllowanceCard({
 		shown.used.usd,
 		...(shown.held ? [shown.held.usd] : []),
 		...(shown.over ? [shown.over.usd] : []),
-		...shown.lines.flatMap((line) => [
-			line.used.usd,
-			...(line.total ? [line.total.usd] : []),
-		]),
+		...shown.lines.flatMap((line) => [line.used.usd, line.total.usd]),
 	]);
 	const used = dollars(shown.used.usd);
 	const held = shown.held ? dollars(shown.held.usd) : null;
@@ -126,6 +123,7 @@ export function AllowanceCard({
 						seats={seats}
 						format={dollars}
 						over={over}
+						held={held !== null}
 					/>
 				</CardContent>
 			)}
