@@ -1563,20 +1563,41 @@ function setSessionTitle(session: TerminalSession, title: string | null) {
  * a session with no pane, or none in this process's memory at all, is named
  * just the same — and any live session is caught up so attached clients
  * (this desktop, a phone) see it without waiting for their next poll.
+ * Clients with no pane attached never get that push, so a changed name is
+ * also announced on the event bus for them to refetch the session list.
  */
 export function renameTerminalSession({
 	terminalId,
+	workspaceId,
 	customTitle,
 	db,
+	eventBus,
 }: {
 	terminalId: string;
+	workspaceId: string;
 	customTitle: string | null;
 	db: HostDb;
+	eventBus?: EventBus;
 }): void {
+	const previous = db
+		.select({ customTitle: terminalSessions.customTitle })
+		.from(terminalSessions)
+		.where(eq(terminalSessions.id, terminalId))
+		.get()?.customTitle;
+
 	db.update(terminalSessions)
 		.set({ customTitle })
 		.where(eq(terminalSessions.id, terminalId))
 		.run();
+
+	if (previous !== customTitle) {
+		eventBus?.broadcastTerminalLifecycle({
+			workspaceId,
+			terminalId,
+			eventType: "renamed",
+			occurredAt: Date.now(),
+		});
+	}
 
 	const session = sessions.get(terminalId);
 	if (!session || session.customTitle === customTitle) return;
