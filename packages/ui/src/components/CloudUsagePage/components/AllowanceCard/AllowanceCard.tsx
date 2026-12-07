@@ -95,7 +95,7 @@ export function AllowanceCard({
 						</span>
 					)}
 				</CardTitle>
-				<CardAction className="-mr-[9px]">{billing}</CardAction>
+				<CardAction className="-mr-2.5">{billing}</CardAction>
 			</CardHeader>
 			{shown.lines.length > 0 && (
 				<CardContent className="space-y-3">

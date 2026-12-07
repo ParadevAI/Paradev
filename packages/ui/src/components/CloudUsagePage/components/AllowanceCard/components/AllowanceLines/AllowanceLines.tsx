@@ -51,7 +51,12 @@ export function AllowanceLines({
 		const used = format(line.used.usd);
 		const total = format(line.total.usd);
 		return (
-			<Item key={line.kind} role="listitem" size="sm" className="px-0">
+			<Item
+				key={line.kind}
+				role="listitem"
+				size="sm"
+				className="border-x-0 px-0"
+			>
 				<ItemContent>
 					<ItemTitle className="font-normal">
 						<span
@@ -77,7 +82,11 @@ export function AllowanceLines({
 		<ItemGroup>
 			{lines.map(row)}
 			{over && (
-				<Item role="listitem" size="sm" className="px-0 text-warning">
+				<Item
+					role="listitem"
+					size="sm"
+					className="border-x-0 px-0 text-warning"
+				>
 					<ItemContent>
 						<ItemTitle className="font-normal">
 							<span
