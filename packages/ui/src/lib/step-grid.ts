@@ -16,10 +16,12 @@ export function createStepGrid(clock: () => number | undefined = frameTime) {
 	let x = 0;
 	let y = 0;
 	let samples = 0;
+	let sampledAt: number | undefined;
 
 	const observe = () => {
 		const time = clock();
-		if (time === undefined) return;
+		if (time === undefined || time === sampledAt) return;
+		sampledAt = time;
 		const angle = (2 * Math.PI * time) / FRAME_MS;
 		samples++;
 		const weight = Math.max(PHASE_WEIGHT, 1 / samples);
@@ -32,20 +34,9 @@ export function createStepGrid(clock: () => number | undefined = frameTime) {
 			? undefined
 			: (Math.atan2(y, x) / (2 * Math.PI)) * FRAME_MS + FRAME_MS / 2;
 
-	let anchorTime: number | undefined;
-	let frameAnchor: number | undefined;
-	const anchorForFrame = () => {
-		const time = clock();
-		if (time === undefined || time !== anchorTime) {
-			observe();
-			anchorTime = time;
-			frameAnchor = grid();
-		}
-		return frameAnchor;
-	};
-
 	function onStart(event: AnimationEventLike) {
-		const anchor = anchorForFrame();
+		observe();
+		const anchor = grid();
 		if (anchor === undefined) return;
 		const target = event.target as Partial<Animatable>;
 		for (const animation of target.getAnimations?.() ?? []) {
