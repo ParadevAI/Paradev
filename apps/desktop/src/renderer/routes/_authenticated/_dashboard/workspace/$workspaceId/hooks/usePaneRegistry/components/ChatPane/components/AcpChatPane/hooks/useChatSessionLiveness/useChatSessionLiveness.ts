@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 
 const LIVENESS_KEY = "acp-chat-session";
+const LAUNCH_RECHECK_MS = 1_000;
 
 function livenessKey(
 	sessionId: string | null,
@@ -45,10 +46,14 @@ export function useChatSessionLiveness({
 	hostUrl,
 	sessionId,
 	transport,
+	launching = false,
+	launchRecheckMs = LAUNCH_RECHECK_MS,
 }: {
 	hostUrl: string;
 	sessionId: string | null;
 	transport: Pick<ChatTransport, "getSession">;
+	launching?: boolean;
+	launchRecheckMs?: number;
 }) {
 	const bus = useMemo(() => getHostEventBus(hostUrl), [hostUrl]);
 	useEffect(() => bus.retain(), [bus]);
@@ -64,8 +69,12 @@ export function useChatSessionLiveness({
 			sessionId ? transport.getSession({ sessionId }) : Promise.resolve(null),
 		staleTime: 5_000,
 		refetchOnMount: "always",
-		refetchInterval: (query) =>
-			query.state.status === "error" ? 2_000 : false,
+		refetchInterval: (query) => {
+			if (query.state.status === "error") return 2_000;
+			return launching && query.state.data?.session === null
+				? launchRecheckMs
+				: false;
+		},
 		refetchIntervalInBackground: true,
 	});
 

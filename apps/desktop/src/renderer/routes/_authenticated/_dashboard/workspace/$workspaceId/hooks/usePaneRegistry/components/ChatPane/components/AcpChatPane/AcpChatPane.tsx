@@ -218,6 +218,7 @@ export function AcpChatPane({
 		hostUrl,
 		sessionId,
 		transport: wiring.transport,
+		launching,
 	});
 	const queryClient = useQueryClient();
 	const checkSession = useCallback(() => {
