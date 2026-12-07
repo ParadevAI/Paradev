@@ -2,7 +2,9 @@ import type { Stack } from "expo-router";
 import type { ComponentProps } from "react";
 
 export type MenuIconName =
+	| "add"
 	| "archive"
+	| "close"
 	| "collection"
 	| "copy"
 	| "delete"
@@ -13,8 +15,10 @@ export type MenuIconName =
 	| "pin"
 	| "private"
 	| "rename"
+	| "sessions"
 	| "share"
 	| "team"
+	| "terminal"
 	| "unpin";
 
 export type MenuIconSource = NonNullable<

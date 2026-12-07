@@ -12,6 +12,8 @@ interface CloudWorkspaceRowOverflowChipProps {
 	pullRequests: CloudPullRequest[];
 	onOpenRepo: (fullName: string) => void;
 	onOpenPullRequest: (url: string) => void;
+	/** Only the chip, with no card: for measuring its width. */
+	bare?: boolean;
 }
 
 export function CloudWorkspaceRowOverflowChip({
@@ -19,25 +21,28 @@ export function CloudWorkspaceRowOverflowChip({
 	pullRequests,
 	onOpenRepo,
 	onOpenPullRequest,
+	bare = false,
 }: CloudWorkspaceRowOverflowChipProps) {
 	const { t } = useLingui();
 	const count = repos.length + pullRequests.length;
 	if (count === 0) return null;
+	const chip = (
+		<CloudWorkspaceRowChip
+			aria-label={t({
+				message: plural(count, {
+					one: "# more item",
+					other: "# more items",
+				}),
+			})}
+			onClick={(event) => event.stopPropagation()}
+		>
+			+{count}
+		</CloudWorkspaceRowChip>
+	);
+	if (bare) return chip;
 	return (
 		<Popover>
-			<PopoverTrigger asChild>
-				<CloudWorkspaceRowChip
-					aria-label={t({
-						message: plural(count, {
-							one: "# more item",
-							other: "# more items",
-						}),
-					})}
-					onClick={(event) => event.stopPropagation()}
-				>
-					+{count}
-				</CloudWorkspaceRowChip>
-			</PopoverTrigger>
+			<PopoverTrigger asChild>{chip}</PopoverTrigger>
 			<PopoverContent
 				align="end"
 				className="w-80 space-y-2 p-1 pt-2"

@@ -6,7 +6,6 @@ import { emptySnapshot } from "@superset/chat/core";
 import type {
 	ComposerHandle,
 	ComposerQuickKeysAction,
-	ComposerSessionTab,
 } from "@superset/composer";
 import { i18n } from "@superset/i18n";
 import { rawErrorMessage } from "@superset/i18n/errors";
@@ -47,6 +46,7 @@ import { Text } from "@/components/ui/text";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
 import { getHostWorkspacesQueryPrefix } from "@/hooks/useHostWorkspaces";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
+import { agentIconSource } from "@/lib/agent-icons";
 import { chatAttachmentParts } from "@/lib/attachments/chatParts";
 import {
 	awaitAttachmentUploads,
@@ -63,6 +63,7 @@ import { contentScrollsUnderHeader, HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { apiClient } from "@/lib/trpc/client";
 import { useVoiceActive } from "@/lib/voice/voiceStore";
+import { useAttentionLabel } from "@/screens/(authenticated)/(home)/home/hooks/useAttentionLabel";
 import {
 	getHostTerminalsQueryKey,
 	useHostTerminals,
@@ -72,7 +73,6 @@ import {
 	anchorOf,
 	ToolbarAnchor,
 } from "@/screens/(authenticated)/components/ToolbarAnchor";
-import { useAgentIconUris } from "@/screens/(authenticated)/hooks/useAgentIconUris";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
 import { useSlashCommands } from "@/screens/(authenticated)/hooks/useSlashCommands";
 import { workspaceDraftKey } from "@/screens/(authenticated)/stores/composerDraftsStore";
@@ -115,9 +115,11 @@ import {
 	usePendingPromptsStore,
 } from "../stores/pendingPromptsStore";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
+import { mostRecentTerminalRow } from "../utils/mostRecentTerminalRow";
 import { orderTerminalRows } from "../utils/orderTerminalRows";
 import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
 import { resumeChat } from "../utils/resumeChat";
+import { sessionsNeedingMe } from "../utils/sessionsNeedingMe";
 import { CloudRefusalPlaceholder } from "./components/CloudRefusalPlaceholder";
 import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
@@ -156,19 +158,10 @@ const STATE_BANNERS: Partial<
 };
 
 /**
- * The workspace IS the terminal: sessions render as tabs (agent mark + name),
- * the active tab is the one live attached stream, and the + menu launches a
- * new session from the host's agent presets (or a plain shell). Chrome: the
- * compact header (name → action sheet) and the terminal composer, whose
- * quick-key row also carries this workspace's pull requests.
- *
- * The tab strip is drawn by the composer rather than here. It sits directly
- * above the quick keys, inside the composer's own view tree, because its
- * position depends on the composer's height — as a sibling it would have to
- * guess a number that only exists on the other side of the bridge, which is the
- * drift `ComposerQuickKeys` was moved native to fix. This screen still owns
- * every decision: which session is attached, what closing one costs, the order
- * they sit in.
+ * The workspace IS the terminal: one session is open at a time, and it is the
+ * one live attached stream. Chrome: the compact header (name → action sheet,
+ * sessions menu) and the terminal composer, whose quick-key row also carries
+ * this workspace's pull requests.
  */
 export function WorkspaceScreen() {
 	const { t } = useLingui();
@@ -228,9 +221,10 @@ export function WorkspaceScreen() {
 	);
 
 	// Active tab: the deep-linked ?tab= until the user switches, then the tab
-	// this workspace was left on, else the first session. A deep link names a
-	// session on purpose — a notification has to win over what the device
-	// remembers. Falls back gracefully when a candidate's terminal has died.
+	// this workspace was left on, else the most recently active session. A deep
+	// link names a session on purpose — a notification has to win over what the
+	// device remembers. Falls back gracefully when a candidate's terminal has
+	// died.
 	const [pickedTerminalId, setPickedTerminalId] = useState<string | null>(null);
 	const rememberedTerminalId = useLastSessionTabStore((state) =>
 		id ? state.tabByWorkspace[id] : undefined,
@@ -257,7 +251,7 @@ export function WorkspaceScreen() {
 				return candidate;
 			}
 		}
-		return rows[0]?.terminalId ?? null;
+		return mostRecentTerminalRow(rows)?.terminalId ?? null;
 	}, [
 		tabsHydrated,
 		terminalsReady,
@@ -473,7 +467,7 @@ export function WorkspaceScreen() {
 			if (terminalId !== activeTerminalId) {
 				posthog.capture("session_switched", {
 					workspace_id: id ?? null,
-					source: "tab_strip",
+					source: "header_menu",
 				});
 			}
 		},
@@ -531,8 +525,8 @@ export function WorkspaceScreen() {
 		fetch: cloud !== null && sessionsUnknown,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
-	// Remembered here rather than in the tab-strip handler: every route into a
-	// session ends at this value — the strip, the sessions sheet, a new
+	// Remembered here rather than in the menu handler: every route into a
+	// session ends at this value — the sessions menu, the sessions sheet, a new
 	// session's ?tab=, the fallback when the one you were on exits — and the
 	// effect writes once per change instead of once per render.
 	const setLastSessionTab = useLastSessionTabStore(
@@ -595,21 +589,11 @@ export function WorkspaceScreen() {
 		markTerminalSeen(activeRow.terminalId, activeRow.lastEventAt);
 	}, [activeRow, markTerminalSeen]);
 
-	// Brand marks as file URIs: the composer draws them, and neither SwiftUI nor
-	// the bridge can read a Metro asset reference.
-	const agentIds = useMemo(() => rows.map((row) => row.agentId), [rows]);
-	const agentIconUris = useAgentIconUris(agentIds);
-	const sessionTabs = useMemo<ComposerSessionTab[]>(
-		() =>
-			rows.map((row) => ({
-				id: row.terminalId,
-				label: row.title,
-				iconUri: row.agentId ? agentIconUris[row.agentId] : undefined,
-				selected: row.terminalId === activeTerminalId,
-				attention: row.attention ?? undefined,
-			})),
-		[rows, activeTerminalId, agentIconUris],
-	);
+	// A cloud workspace exists on screen before its sandbox is even addressed;
+	// the menu would offer sessions on one that isn't reachable yet.
+	const menuRows = cloud && !host ? [] : rows;
+	const sessionsBadge = sessionsNeedingMe(menuRows, activeTerminalId);
+	const attentionLabel = useAttentionLabel();
 
 	const invalidateTerminals = useCallback(() => {
 		if (!host) return;
@@ -768,10 +752,8 @@ export function WorkspaceScreen() {
 							workspaceId: id,
 						});
 			void closing
-				// A kill that fails leaves the tab exactly where it was, which reads
-				// as the tap having missed. Cheap to ignore while closing was a
-				// long-press only; the strip now offers it on every selected tab and
-				// in the press-and-hold menu, so silence is no longer affordable.
+				// A kill that fails leaves the session where it was, which reads as
+				// the tap having missed.
 				.catch((cause: unknown) =>
 					Alert.alert(
 						t({
@@ -785,9 +767,7 @@ export function WorkspaceScreen() {
 		[id, hostUrl, rows, invalidateTerminals, t],
 	);
 
-	// The composer reports the intent and stops there: it has no idea that
-	// closing a tab kills an agent mid-task, so the confirm lives here. Reached
-	// from the selected tab's close disc and from its press-and-hold menu.
+	// Closing a session kills an agent mid-task, so it asks first.
 	const confirmCloseTerminal = useCallback(
 		(terminalId: string) => {
 			const row = rows.find((candidate) => candidate.terminalId === terminalId);
@@ -850,9 +830,6 @@ export function WorkspaceScreen() {
 		[t],
 	);
 
-	// Press and hold a tab → Rename. The prompt lives here rather than in the
-	// composer for the same reason the close confirm does: a context menu
-	// cannot take text, and the name belongs to the host, not to the strip.
 	const renameTerminal = useCallback(
 		(terminalId: string, title: string) => {
 			if (!hostUrl || !id) return;
@@ -878,10 +855,6 @@ export function WorkspaceScreen() {
 	const promptRenameTerminal = useCallback(
 		(terminalId: string) => {
 			const row = rows.find((candidate) => candidate.terminalId === terminalId);
-			if (row?.kind === "chat") {
-				Alert.alert(t({ message: "A chat takes its name from the agent." }));
-				return;
-			}
 			void prompt({
 				title: t({
 					message: "Rename session",
@@ -900,9 +873,6 @@ export function WorkspaceScreen() {
 		[rows, renameTerminal, t],
 	);
 
-	// Press and hold a tab → Copy session ID. The pasteboard write lands here
-	// rather than natively so it shares the header notice every other copy on
-	// this screen already uses.
 	const copyTerminalId = useCallback(
 		(terminalId: string) => {
 			void Clipboard.setStringAsync(terminalId).then(handleCopied);
@@ -1157,7 +1127,7 @@ export function WorkspaceScreen() {
 
 	// Full-body takeover while the enqueued create is unresolved — the
 	// mobile equivalent of desktop's layout gate: same route, no navigation,
-	// and none of the chrome that assumes a workspace exists (tab strip,
+	// and none of the chrome that assumes a workspace exists (sessions menu,
 	// composer, sheets). The native header stays so back keeps working.
 	if ((isCreating || createFailed) && pendingCreate) {
 		const { projectName } = pendingCreate.input.target;
@@ -1222,11 +1192,59 @@ export function WorkspaceScreen() {
 			{workspace ? <TitlePress onPress={openActions} /> : null}
 			{workspace ? (
 				<HeaderToolbar placement="right">
-					<HeaderToolbar.Button
-						accessibilityLabel={t({ message: "Manage sessions" })}
+					<HeaderToolbar.Menu
+						accessibilityLabel={t({ message: "Sessions" })}
 						icon="sessions"
-						onPress={openSessions}
-					/>
+						badge={sessionsBadge}
+					>
+						{menuRows.map((row) => (
+							<HeaderToolbar.MenuAction
+								key={row.terminalId}
+								image={row.agentId ? agentIconSource(row.agentId) : undefined}
+								icon={row.kind === "chat" ? undefined : "terminal"}
+								isOn={row.terminalId === activeTerminalId}
+								subtitle={
+									row.attention ? attentionLabel(row.attention) : undefined
+								}
+								onPress={() => pickTerminal(row.terminalId)}
+							>
+								{row.title}
+							</HeaderToolbar.MenuAction>
+						))}
+						<HeaderToolbar.MenuSection>
+							<HeaderToolbar.MenuAction icon="add" onPress={openAddMenu}>
+								{t({ message: "New session" })}
+							</HeaderToolbar.MenuAction>
+							<HeaderToolbar.MenuAction icon="sessions" onPress={openSessions}>
+								{t({ message: "Manage sessions" })}
+							</HeaderToolbar.MenuAction>
+						</HeaderToolbar.MenuSection>
+						{activeRow ? (
+							<HeaderToolbar.MenuSection>
+								{activeRow.kind === "chat" ? null : (
+									<HeaderToolbar.MenuAction
+										icon="rename"
+										onPress={() => promptRenameTerminal(activeRow.terminalId)}
+									>
+										{t({ message: "Rename session" })}
+									</HeaderToolbar.MenuAction>
+								)}
+								<HeaderToolbar.MenuAction
+									icon="copy"
+									onPress={() => copyTerminalId(activeRow.terminalId)}
+								>
+									{t({ message: "Copy session ID" })}
+								</HeaderToolbar.MenuAction>
+								<HeaderToolbar.MenuAction
+									icon="close"
+									destructive
+									onPress={() => confirmCloseTerminal(activeRow.terminalId)}
+								>
+									{t({ message: "Close session" })}
+								</HeaderToolbar.MenuAction>
+							</HeaderToolbar.MenuSection>
+						) : null}
+					</HeaderToolbar.Menu>
 					<HeaderToolbar.Menu
 						icon="more"
 						accessibilityLabel={t({ message: "Workspace actions" })}
@@ -1514,16 +1532,6 @@ export function WorkspaceScreen() {
 					workspaceId={id}
 					allowAttachments={activeRow?.agentId != null}
 					slashCommands={slashCommands}
-					// A cloud workspace exists on screen before its sandbox is
-					// even addressed; the strip would offer sessions on one that
-					// isn't reachable yet.
-					sessionTabs={cloud && !host ? [] : composerAsChat ? [] : sessionTabs}
-					onSessionTabPress={pickTerminal}
-					onSessionTabClose={confirmCloseTerminal}
-					onSessionTabRename={promptRenameTerminal}
-					onSessionTabCopyId={copyTerminalId}
-					onNewSessionPress={openAddMenu}
-					onAllSessionsPress={openSessions}
 					quickKeysAction={composerAsChat ? undefined : pullRequestAction}
 					onQuickKeysActionPress={openPullRequests}
 					attachmentTarget={attachmentTarget}

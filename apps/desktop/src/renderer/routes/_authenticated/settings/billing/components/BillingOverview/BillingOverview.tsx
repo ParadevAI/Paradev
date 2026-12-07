@@ -1,24 +1,23 @@
 import { Trans } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
+import { errorMessage } from "@superset/i18n/errors";
 import {
 	familyForPlan,
 	isPaymentFailingStatus,
-	type PlanFamily,
 	planForInterval,
 	subscriptionIsYearly,
 } from "@superset/shared/billing";
-import { COMPANY } from "@superset/shared/constants";
+import type { BillingPortalFlow } from "@superset/ui/billing-details";
 import { Button } from "@superset/ui/button";
-import {
-	type PlanCardAction,
-	PlanComparison,
-} from "@superset/ui/plan-comparison";
+import type { LimitAction } from "@superset/ui/cloud-usage-page";
+import { CurrentPlan } from "@superset/ui/current-plan";
+import { PaymentFailedBanner } from "@superset/ui/payment-failed-banner";
+import { toast } from "@superset/ui/sonner";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
 import { usePlanCatalog } from "renderer/hooks/usePlanCatalog";
-import { track } from "renderer/lib/analytics";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
@@ -29,10 +28,10 @@ import {
 } from "../../../utils/settings-search";
 import { useBillingActions } from "../../hooks/useBillingActions";
 import { PlanChangeDialog } from "../PlanChangeDialog";
+import { RestorePlanButton } from "../RestorePlanButton";
 import { BillingDetails } from "./components/BillingDetails";
 import { CloudUsageCard } from "./components/CloudUsageCard";
-import { CurrentPlanCard } from "./components/CurrentPlanCard";
-import { PaymentFailedBanner } from "./components/PaymentFailedBanner";
+import { LimitReachedBanner } from "./components/LimitReachedBanner";
 import { RecentInvoices } from "./components/RecentInvoices";
 
 interface BillingOverviewProps {
@@ -40,20 +39,20 @@ interface BillingOverviewProps {
 }
 
 export function BillingOverview({ visibleItems }: BillingOverviewProps) {
-	const { formatPrice } = useFormat();
 	const { data: session } = authClient.useSession();
+	const navigate = useNavigate();
 	const {
 		upgrade,
-		cancel: handleCancel,
 		restore: handleRestore,
 		isUpgrading,
-		isCanceling,
 		isRestoring,
 		pendingChange,
 		confirmChange,
 		dismissChange,
 		isConfirming,
 	} = useBillingActions();
+	const { data: usage } = cloudTrpc.billing.cloudUsage.useQuery(undefined);
+	const [isBuyOpen, setIsBuyOpen] = useState(false);
 
 	// Ownership must be judged against the org being billed. The session's
 	// active organization is shared by every window, so reading membership from
@@ -68,34 +67,27 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	const currentMember = members?.find((m) => m.userId === currentUserId);
 	const isOwner = currentMember?.role === "owner";
 
-	const { plan, isReady: planResolved, activePlan } = useCurrentPlan();
+	const { plan, activePlan } = useCurrentPlan();
 	const activeOrgId = useActiveOrganizationId();
 
-	// Seats are billed from this — never derive it from an unresolved query.
-	// undefined (not 0) keeps the upgrade action disabled until it loads. It is
-	// the same list rendered above, which excludes members pending deletion, so
-	// checkout bills exactly the seats the organization can see.
-	const memberCount =
-		members && members.length > 0 ? members.length : undefined;
-
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
-	const { data: outstandingInvoice } =
-		cloudTrpc.billing.outstandingInvoice.useQuery(undefined, {
-			enabled: isPaymentFailing,
-		});
 	const openUrl = electronTrpc.external.openUrl.useMutation();
-	const amountDue = outstandingInvoice
-		? formatPrice(outstandingInvoice.amountDue, outstandingInvoice.currency)
-		: null;
+	const { data: details } = cloudTrpc.billing.details.useQuery(undefined, {
+		enabled: isOwner,
+	});
+	const portal = cloudTrpc.billing.portal.useMutation();
+	const editPaymentMethod = (flowType: BillingPortalFlow) =>
+		portal
+			.mutateAsync({ flowType })
+			.then((result) => result?.url && openUrl.mutate(result.url))
+			.catch((error) => toast.error(errorMessage(error)));
 
 	const showOverview = isItemVisible(
 		SETTING_ITEM_ID.BILLING_OVERVIEW,
 		visibleItems,
 	);
-	const showPlansItem = isItemVisible(
-		SETTING_ITEM_ID.BILLING_PLANS,
-		visibleItems,
-	);
+	const showPlan =
+		showOverview || isItemVisible(SETTING_ITEM_ID.BILLING_PLANS, visibleItems);
 
 	const catalogQuery = usePlanCatalog();
 	const catalog = catalogQuery.data ?? [];
@@ -104,138 +96,117 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 		plan === "pro"
 			? (familyForPlan(catalog, activePlan?.autumnPlanId)?.family ?? null)
 			: null;
-	const subscribedYearly = activePlan ? subscriptionIsYearly(activePlan) : null;
-	const [yearlyChoice, setYearlyChoice] = useState<{
-		organizationId: string | null;
-		yearly: boolean;
-	} | null>(null);
-	const manualYearly =
-		yearlyChoice?.organizationId === activeOrgId ? yearlyChoice.yearly : null;
-	const isYearly = manualYearly ?? subscribedYearly ?? true;
-	const showPlans =
-		showPlansItem &&
-		plan !== "enterprise" &&
-		(catalog.length > 0 || catalogQuery.isError);
+	const nextPlanName = activePlan?.scheduledPlanId
+		? (familyForPlan(catalog, activePlan.scheduledPlanId)?.family.name ?? null)
+		: null;
+	const isSwitching = !!nextPlanName && !!activePlan?.scheduledAt;
+	const upgradeFamily =
+		plan === "enterprise" || (plan === "pro" && (cancelAt || isSwitching))
+			? undefined
+			: catalog.find(
+					(family) =>
+						family.pack &&
+						family.displayOrder > (currentFamily?.displayOrder ?? -1),
+				);
+	const limitAction: LimitAction = usage?.pack
+		? { kind: "buy" }
+		: upgradeFamily
+			? { kind: "upgrade", planName: upgradeFamily.name }
+			: null;
 
-	const handlePlanAction = async (
-		action: PlanCardAction,
-		family: PlanFamily | undefined,
-	) => {
-		if (action === "contact") {
-			track("enterprise_trial_requested", { source: "billing_plans" });
-			openUrl.mutate(COMPANY.MAIL_TO);
+	const handleLimitAction = async () => {
+		if (limitAction?.kind === "buy") {
+			setIsBuyOpen(true);
 			return;
 		}
-		if (action !== "upgrade" || !family || memberCount === undefined) return;
-		const target = planForInterval(family, isYearly);
-		if (!target) return;
+		const target =
+			upgradeFamily &&
+			planForInterval(
+				upgradeFamily,
+				(activePlan && subscriptionIsYearly(activePlan)) ?? true,
+			);
+		if (!upgradeFamily || !target || !members?.length) return;
 		await upgrade({
 			planId: target.id,
-			planName: family.name,
+			planName: upgradeFamily.name,
 			annual: target.interval === "year",
-			seats: memberCount,
-			source: "billing_plans",
+			seats: members.length,
+			source: "billing_overview",
 			returnUrl: env.NEXT_PUBLIC_WEB_URL,
 		});
 	};
 
 	return (
-		<div className="p-6 max-w-4xl w-full">
-			<div className="mb-8">
-				<h2 className="text-xl font-semibold">
-					<Trans>Billing</Trans>
-				</h2>
-				<p className="text-sm text-muted-foreground mt-1">
-					<Trans>
-						For questions about billing,{" "}
-						<a href={COMPANY.MAIL_TO} className="text-primary hover:underline">
-							contact us
-						</a>
-						.
-					</Trans>
-				</p>
-			</div>
-
-			<div className="space-y-6">
-				{isPaymentFailing && (
-					<PaymentFailedBanner
-						amountDue={amountDue}
-						hostedInvoiceUrl={outstandingInvoice?.hostedInvoiceUrl ?? null}
-						isOwner={isOwner}
-						onPayInvoice={(url) => openUrl.mutate(url)}
-					/>
-				)}
-				{showOverview && (
-					<div>
-						<h3 className="text-sm font-medium mb-2">
-							<Trans context="billing">Plan</Trans>
-						</h3>
-						<div className="divide-y divide-border">
-							<CurrentPlanCard
-								currentPlan={plan}
-								planName={currentFamily?.name}
-								onCancel={handleCancel}
-								isCanceling={isCanceling}
-								onRestore={handleRestore}
-								isRestoring={isRestoring}
-								cancelAt={cancelAt}
-								nextPlanName={
-									activePlan?.scheduledPlanId
-										? (familyForPlan(catalog, activePlan.scheduledPlanId)
-												?.family.name ?? null)
-										: null
-								}
-								switchAt={activePlan?.scheduledAt}
-								periodEnd={activePlan?.periodEnd}
-								status={activePlan?.status}
-							/>
-						</div>
-					</div>
-				)}
-				{showPlans && (
-					<div>
-						<h3 className="text-sm font-medium mb-2">
-							<Trans>Plans</Trans>
-						</h3>
-						{membersQuery.isError && (
-							<div className="mb-4 flex items-center gap-3 text-sm text-muted-foreground">
-								<Trans>Could not load members.</Trans>
+		<div className="p-6 max-w-4xl w-full space-y-8">
+			<h2 className="text-xl font-semibold">
+				<Trans>Billing</Trans>
+			</h2>
+			{isPaymentFailing && (
+				<PaymentFailedBanner
+					isOwner={isOwner}
+					isOpeningPortal={portal.isPending}
+					onUpdatePaymentMethod={() =>
+						editPaymentMethod("payment_method_update")
+					}
+				/>
+			)}
+			{showOverview && usage?.limitReached && (
+				<LimitReachedBanner
+					resetsAt={usage.resetsAt}
+					isOwner={isOwner}
+					action={limitAction}
+					isBusy={
+						limitAction?.kind === "upgrade" &&
+						(isUpgrading || membersQuery.isPending)
+					}
+					onAction={handleLimitAction}
+				/>
+			)}
+			{showPlan && (
+				<CurrentPlan
+					plan={plan}
+					planName={currentFamily?.name}
+					periodEnd={activePlan?.periodEnd}
+					cancelAt={cancelAt}
+					nextPlanName={nextPlanName}
+					switchAt={activePlan?.scheduledAt}
+				>
+					{plan === "pro" && (cancelAt || isSwitching)
+						? isOwner && (
+								<RestorePlanButton
+									planName={isSwitching ? (currentFamily?.name ?? null) : null}
+									isRestoring={isRestoring}
+									onRestore={handleRestore}
+								/>
+							)
+						: plan !== "enterprise" && (
 								<Button
-									size="sm"
 									variant="outline"
-									onClick={() => membersQuery.refetch()}
+									size="sm"
+									onClick={() => navigate({ to: "/settings/billing/plans" })}
 								>
-									<Trans>Retry</Trans>
+									<Trans>Change plan</Trans>
 								</Button>
-							</div>
-						)}
-						<PlanComparison
-							catalog={catalog}
-							loadFailed={catalogQuery.isError}
-							onRetry={() => catalogQuery.refetch()}
-							currentPlan={plan}
-							currentColumn={
-								plan === "pro" ? (currentFamily?.family ?? "pro") : plan
-							}
-							planResolved={planResolved}
-							cancelAt={cancelAt}
-							subscribedYearly={subscribedYearly}
-							isYearly={isYearly}
-							onYearlyChange={(yearly) =>
-								setYearlyChoice({ organizationId: activeOrgId, yearly })
-							}
-							canChangePlan={members === undefined ? null : isOwner}
-							isUpgrading={isUpgrading}
-							onAction={handlePlanAction}
-						/>
-					</div>
-				)}
-				{showOverview && (
-					<CloudUsageCard organizationId={activeOrgId} canBuy={isOwner} />
-				)}
-				{showOverview && isOwner && plan !== "free" && <BillingDetails />}
-				<RecentInvoices />
-			</div>
+							)}
+				</CurrentPlan>
+			)}
+			{showOverview && (
+				<CloudUsageCard
+					organizationId={activeOrgId}
+					canBuy={isOwner}
+					isBuyOpen={isBuyOpen}
+					onBuyOpenChange={setIsBuyOpen}
+					paymentMethod={details?.paymentMethod}
+					onEditPaymentMethod={() => editPaymentMethod("payment_method_update")}
+				/>
+			)}
+			{showOverview && isOwner && plan !== "free" && (
+				<BillingDetails
+					onEdit={editPaymentMethod}
+					isOpeningPortal={portal.isPending}
+				/>
+			)}
+			<RecentInvoices />
 			<PlanChangeDialog
 				change={pendingChange}
 				isConfirming={isConfirming}

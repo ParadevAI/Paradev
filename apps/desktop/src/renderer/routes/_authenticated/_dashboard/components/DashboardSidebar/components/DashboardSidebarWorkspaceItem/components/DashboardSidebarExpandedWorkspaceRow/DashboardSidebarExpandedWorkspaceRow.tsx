@@ -300,6 +300,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 								onChange={onRenameValueChange}
 								onSubmit={onSubmitRename}
 								onCancel={onCancelRename}
+								aria-label={t({ message: "Workspace name" })}
 								className={cn(
 									"h-5 w-full -ml-1 border-none bg-transparent px-1 py-0 text-[13px] leading-tight outline-none",
 								)}

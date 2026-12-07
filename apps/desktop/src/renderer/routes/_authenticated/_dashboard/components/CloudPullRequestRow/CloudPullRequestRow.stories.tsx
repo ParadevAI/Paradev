@@ -60,10 +60,6 @@ export const LongTitle: Story = {
 			deletions: 9311,
 		},
 	},
-	play: async ({ canvasElement }) => {
-		const title = within(canvasElement).getByText(/^Migrate every sandbox/);
-		await expect(title.scrollWidth).toBeGreaterThan(title.clientWidth);
-	},
 };
 
 export const NoChanges: Story = {

@@ -12,7 +12,6 @@ import { eq } from "drizzle-orm";
 import { controlTags } from "../../lib/control-log";
 import { nudge } from "../../lib/realtime";
 import {
-	agentToolsDrive,
 	bootPhases,
 	buildSandboxClaim,
 	forkWorkspaceDrive,
@@ -184,8 +183,9 @@ async function provision(
 				() =>
 					buildSandboxClaim({ row, launch: input.launch, withRepoHooks: true }),
 			);
-			const [boot, agentsDrive] = await Promise.allSettled([
-				Sentry.startSpan({ name: "authorize boot", op: "billing" }, () =>
+			({ bootId } = await Sentry.startSpan(
+				{ name: "authorize boot", op: "billing" },
+				() =>
 					authorizeBoot({
 						organizationId: row.organizationId,
 						cloudWorkspaceId: row.id,
@@ -194,13 +194,8 @@ async function provision(
 						origin: "create",
 						traceId: span.spanContext().traceId,
 					}),
-				),
-				agentToolsDrive(built.claim, built.environment.region),
-			]);
-			if (boot.status === "rejected") throw boot.reason;
-			bootId = boot.value.bootId;
-			if (agentsDrive.status === "rejected") throw agentsDrive.reason;
-			return { ...built, agentsDrive: agentsDrive.value };
+			));
+			return built;
 		};
 		// Settle both, so a boot authorized beside a failed fork is still released.
 		const [fork, prepared] = await Promise.allSettled([
@@ -209,13 +204,8 @@ async function provision(
 		]);
 		if (fork.status === "rejected") throw fork.reason;
 		if (prepared.status === "rejected") throw prepared.reason;
-		const {
-			claim,
-			environment,
-			agentCredentialDigest,
-			rulesExpireAt,
-			agentsDrive,
-		} = prepared.value;
+		const { claim, environment, agentCredentialDigest, rulesExpireAt } =
+			prepared.value;
 		if (bootId) span.setAttribute("boot.id", bootId);
 		const sandbox = await Sentry.startSpan(
 			{ name: "create", op: "sandbox" },
@@ -224,7 +214,7 @@ async function provision(
 					name: providerSandboxId,
 					environment,
 					claim,
-					agentsDrive,
+					bootId,
 				}),
 		);
 		// Bound before settle: a backstop rerun after this instance dies must

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { authClient } from "@superset/auth/client";
+import { expect, mocked, userEvent, waitFor, within } from "storybook/test";
 import { webParameters } from "@/lib/storybook/story-context";
 import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
 import AccountSettingsPage from "./page";
@@ -38,6 +39,19 @@ export const Default: Story = {
 		await expect(
 			canvas.getByRole("button", { name: "Sign out" }),
 		).toBeEnabled();
+	},
+};
+
+export const SigningOut: Story = {
+	beforeEach: () => {
+		mocked(authClient.signOut).mockImplementation(() => new Promise(() => {}));
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Sign out" }));
+		await expect(
+			await canvas.findByRole("button", { name: "Signing out…" }),
+		).toBeDisabled();
 	},
 };
 

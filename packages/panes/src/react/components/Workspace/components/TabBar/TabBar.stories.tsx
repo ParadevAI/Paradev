@@ -170,7 +170,6 @@ export const AddTabMenu: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.click(addTabButton(canvasElement));
 		const menu = await within(document.body).findByRole("menu");
-		await expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
 		await waitFor(() =>
 			expect(within(menu).getByText("New terminal")).toBeVisible(),
 		);

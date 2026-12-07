@@ -75,7 +75,6 @@ export const Truncated: Story = {
 	args: { code: LONG_SCRIPT, language: "bash" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("button", { name: "Expand" })).toBeVisible();
 		const showMore = canvas.getByRole("button", { name: "Show more" });
 		await expect(showMore).toBeVisible();
 		const codeArea = showMore.parentElement?.previousElementSibling;

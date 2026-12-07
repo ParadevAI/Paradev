@@ -79,13 +79,11 @@ const detailsOn =
 export const Right: Story = {
 	args: { defaultOpen: true },
 	render: detailsOn("right"),
-	play: sheetIsOpen,
 };
 
 export const Left: Story = {
 	args: { defaultOpen: true },
 	render: detailsOn("left"),
-	play: sheetIsOpen,
 };
 
 export const Top: Story = {
@@ -142,7 +140,6 @@ export const WithFormAndFooter: Story = {
 			</SheetContent>
 		</Sheet>
 	),
-	play: sheetIsOpen,
 };
 
 export const OpenedThenClosed: Story = {

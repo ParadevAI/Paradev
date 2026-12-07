@@ -40,7 +40,9 @@ export const FromGitHub: Story = {
 		await userEvent.click(
 			body.getByRole("button", { name: "Get Paradev Pro" }),
 		);
-		await expect(storyRouter.push).toHaveBeenCalledWith("/settings/billing");
+		await expect(storyRouter.push).toHaveBeenCalledWith(
+			"/settings/billing/plans",
+		);
 		await expect(args.onClose).toHaveBeenCalled();
 	},
 };

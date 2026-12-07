@@ -16,30 +16,26 @@ const page = workspacePages()[0] as NonNullable<
 
 describe("priced", () => {
 	it("passes usage with prices through", () => {
-		expect(pricedQuery(query(page), false)).toMatchObject({
+		expect(pricedQuery(query(page))).toMatchObject({
 			data: page,
 			isError: false,
 		});
 		expect(metered.usd).toBeGreaterThan(0);
 	});
 
-	it("turns usage without prices into a load failure on a plan that is not unlimited", () => {
-		expect(pricedQuery(query(withoutRate(page)), false)).toMatchObject({
+	it("turns usage without prices into a load failure", () => {
+		expect(pricedQuery(query(withoutRate(page)))).toMatchObject({
 			data: undefined,
 			isError: true,
 		});
 		expect(
-			pricedPages(pagesQuery(workspacePages().map(withoutRate)), false),
+			pricedPages(pagesQuery(workspacePages().map(withoutRate))),
 		).toMatchObject({ data: undefined, isError: true });
 	});
 
 	it("is still loading, not failed, before the data comes", () => {
-		expect(pricedQuery(query<CloudUsage>(undefined), false).isError).toBe(
-			false,
-		);
-		expect(pricedPages(pagesQuery<CloudUsage>(undefined), false).isError).toBe(
-			false,
-		);
+		expect(pricedQuery(query<CloudUsage>(undefined)).isError).toBe(false);
+		expect(pricedPages(pagesQuery<CloudUsage>(undefined)).isError).toBe(false);
 	});
 
 	it("refuses an allowance with a missing dollar field, at any depth", () => {

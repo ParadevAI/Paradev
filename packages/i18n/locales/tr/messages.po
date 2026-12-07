@@ -496,11 +496,6 @@ msgstr "{1} ile biten {0}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where} konumunda {0} dosya zaten var. Bunları değiştirmek istiyor musunuz?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
-msgid "{0} GB-hours"
-msgstr "{0} GB-saat"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0} kuruldu"
@@ -815,9 +810,6 @@ msgstr "{agentLabel}, alt ajanlarına mesaj göndermenize izin vermiyor."
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "{agents} oturumları, çalışma alanlarını açtığınızda devam eder."
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount} ({hoursLabel} GB-saat)"
 
 msgid "{appName} may be closed"
 msgstr "{appName} kapalı olabilir"
@@ -1218,6 +1210,9 @@ msgstr "{minutes} dk {rest} sn"
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Otomasyonlarınızdan {myFailedCount} tanesi son çalıştırmasında başarısız oldu"
 
+msgid "{name} {version} is too old for chat"
+msgstr "{name} {version} sohbet için çok eski"
+
 msgid "{name} accounts"
 msgstr "{name} hesapları"
 
@@ -1253,6 +1248,9 @@ msgstr "{name} yerleşiktir ve kaldırılamaz"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} yerleşiktir ve değiştirilemez"
 
+msgid "{name} is installed"
+msgstr "{name} kurulu"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} eklenmedi"
@@ -1262,6 +1260,9 @@ msgstr "{name} değişmedi. Bir ajan çalışıyorduysa durdurulmuş olabilir."
 
 msgid "{name} is unchanged. If an agent was working, it was stopped."
 msgstr "{name} değişmedi. Bir ajan çalışıyorduysa durduruldu."
+
+msgid "{name} isn't installed yet"
+msgstr "{name} henüz kurulu değil"
 
 msgid "{name} plugin"
 msgstr "{name} eklentisi"
@@ -1286,6 +1287,9 @@ msgstr "{name}: kullanıcı başına aylık {monthly}"
 
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: kullanıcı başına aylık {monthly} veya yıllık faturalandırmayla {yearly}"
+
+msgid "{name}: search failed"
+msgstr "{name}: arama başarısız oldu"
 
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} hâlâ önceki oturum açma bilginizi kullanıyor. Yenisini kullanmak için yeniden başlatın."
@@ -1348,9 +1352,6 @@ msgstr "{planLabel} · Katılım {joined}"
 msgid "{planLabel} plan"
 msgstr "{planLabel} planı"
 
-msgid "{planName} plan"
-msgstr "{planName} planı"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "{plugin} için bu dağıtımda henüz bir OAuth istemcisi yapılandırılmadı."
 
@@ -1408,9 +1409,6 @@ msgstr "{pullRequests} · hedef {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {Kuyrukta bekleyen # mesaj} other {Kuyrukta bekleyen # mesaj}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "GB-saat başına {rate}. Plana dahil kullanımdan sonra kullanılır ve süresi dolmaz."
 
 msgid "{readPercent}% read"
 msgstr "%{readPercent} okundu"
@@ -1494,6 +1492,9 @@ msgstr "{title} (kopya)"
 msgid "{toolName} interrupted"
 msgstr "{toolName} kesildi"
 
+msgid "{tools} aren't set up yet. You can set them up later in Settings."
+msgstr "{tools} henüz ayarlanmadı. Bunları daha sonra Ayarlar'dan ayarlayabilirsiniz."
+
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {# kontrolün tümü geçti} other {# kontrolün tümü geçti}}"
 
@@ -1568,6 +1569,9 @@ msgstr "{user} yeniden katıldı."
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
+
+msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
+msgstr "{vendor} şu anda indirmeleri sınırlıyor. Bir dakika bekleyip yeniden deneyin."
 
 msgid "{waiting} Waiting"
 msgstr "{waiting} bekliyor"
@@ -1857,9 +1861,6 @@ msgstr "Bir sohbet konuşmanın ortasında başka bir sağlayıcıya geçemez. Y
 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Claude Code, Codex, OpenCode ve Pi için bir sohbet arayüzü. Claude Code oturumlarınızı devralır."
-
-msgid "A chat takes its name from the agent."
-msgstr "Sohbet adını ajandan alır."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Bulut otomasyonu için bir ortam veya bulut çalışma alanı gerekir"
@@ -2378,11 +2379,11 @@ msgstr "{added} eklendi"
 msgid "Added {added} files to {where}"
 msgstr "{where} konumuna {added} dosya eklendi"
 
+msgid "Added {added} of credits."
+msgstr "{added} tutarında kredi eklendi."
+
 msgid "Added {addedOn}"
 msgstr "{addedOn} tarihinde eklendi"
-
-msgid "Added {bought} GB-hours."
-msgstr "{bought} GB-saat eklendi."
 
 msgid "Added {count} environment variables"
 msgstr "{count} ortam değişkeni eklendi"
@@ -2874,8 +2875,8 @@ msgstr "Ayrıca: @superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "Doğrudan engellenen ajana bağlanan bildirimlerle, hangi ajanın size ihtiyacı olduğunu her zaman bilin."
 
-msgid "Amount of GB-hours"
-msgstr "GB-saat miktarı"
+msgid "Amount"
+msgstr "Tutar"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "Bir ajan, çok dosyalı değişiklikleri baştan sona tamamlar."
@@ -3139,6 +3140,9 @@ msgstr "Görünüm"
 
 msgid "Apple logo"
 msgstr "Apple logosu"
+
+msgid "Apple says the tools are installed, but Paradev can't find Git."
+msgstr "Apple araçların yüklü olduğunu söylüyor ancak Paradev Git'i bulamıyor."
 
 msgid "Apple's installer closed before Git was installed."
 msgstr "Apple'ın yükleyicisi Git yüklenmeden kapandı."
@@ -4034,14 +4038,17 @@ msgstr "Düğmeye basan"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "Düğmeler, anahtarlar ve klavye ipuçları"
 
-msgid "Buy"
-msgstr "Satın al"
+msgid "Buy {total} of credits"
+msgstr "{total} tutarında kredi satın al"
 
-msgid "Buy for {total}"
-msgstr "{total} karşılığında satın al"
+msgid "Buy credits"
+msgstr "Kredi satın al"
 
-msgid "Buy GB-hours"
-msgstr "GB-saat satın al"
+msgid "Buy this amount"
+msgstr "Bu tutarı satın al"
+
+msgid "Buying…"
+msgstr "Satın alınıyor…"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -4231,12 +4238,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "{name} için davet iptal edildi"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "{0} tarihinde iptal edilir — faturalandırma döneminin sonunda Ücretsiz plana düşer."
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "{0} tarihinde iptal edilir, faturalandırma döneminin sonunda Ücretsiz plana düşer."
+msgid "Cancels {0}."
+msgstr "{0} tarihinde iptal edilir."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action} işlemi yapılamıyor: etkin kuruluş seçili değil. Bir kuruluş seçin veya yeniden oturum açın."
@@ -4291,9 +4294,6 @@ msgstr "Sertifika hatası"
 
 msgid "Chain of Thought"
 msgstr "Düşünce zinciri"
-
-msgid "Change assignee"
-msgstr "Atananı değiştir"
 
 msgid "Change avatar"
 msgstr "Avatarı değiştir"
@@ -4432,6 +4432,12 @@ msgstr "Sohbet arayüzü"
 msgid "Chat name"
 msgstr "Sohbet adı"
 
+msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
+msgstr "Sohbet için {minVersion} veya daha yeni bir sürüm gerekir. Paradev sizin için güncelleyebilir."
+
+msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
+msgstr "Sohbet için {minVersion} veya daha yeni bir sürüm gerekir. {name} sürümünüzü güncelleyip Yeniden dene'ye tıklayın."
+
 msgid "Chat or terminal"
 msgstr "Sohbet veya terminal"
 
@@ -4456,6 +4462,9 @@ msgstr "Sohbet veya terminalde ajanın kendi CLI'ı"
 
 msgid "Chats"
 msgstr "Sohbetler"
+
+msgid "Chats and tasks need {agents}. You can install it later in Settings → Agents, or when you start your first chat."
+msgstr "Sohbetler ve görevler {agents} gerektirir. Bunu daha sonra Ayarlar → Ajanlar'dan veya ilk sohbetinizi başlattığınızda kurabilirsiniz."
 
 msgid "Check again"
 msgstr "Yeniden denetle"
@@ -4515,6 +4524,9 @@ msgstr "Ajanlar denetleniyor…"
 msgid "Checking environments…"
 msgstr "Ortamlar kontrol ediliyor…"
 
+msgid "Checking GitHub CLI…"
+msgstr "GitHub CLI kontrol ediliyor…"
+
 msgid "Checking host…"
 msgstr "Host denetleniyor…"
 
@@ -4529,6 +4541,9 @@ msgstr "Pull request'ler kontrol ediliyor"
 
 msgid "Checking pull requests in {what}"
 msgstr "{what} içindeki pull request'ler kontrol ediliyor"
+
+msgid "Checking the download…"
+msgstr "İndirme doğrulanıyor…"
 
 msgid "Checking with the provider."
 msgstr "Sağlayıcıyla kontrol ediliyor."
@@ -4580,6 +4595,9 @@ msgstr "Kontroller kullanılamıyor"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Bir {pluginLabel} hesabı seçin"
+
+msgid "Choose a date"
+msgstr "Bir tarih seçin"
 
 msgid "Choose a device"
 msgstr "Cihaz seçin"
@@ -5017,6 +5035,9 @@ msgstr "Bulut · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Bulut ajanları bu ortamda MCP sunucusu kullanamaz."
 
+msgid "Cloud allowance used up."
+msgstr "Bulut kotası tükendi."
+
 msgid "Cloud environment setup"
 msgstr "Bulut ortamı kurulumu"
 
@@ -5086,6 +5107,36 @@ msgstr "Bulut çalışma alanları {account} için etkin değil. Team ve Ultra p
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Bulut çalışma alanları planınıza dahil değil."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Kota {date} tarihinde sıfırlanana veya kredi satın alana kadar bulut çalışma alanları başlatılamaz."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Kota {date} tarihinde sıfırlanana veya {planName} planına yükseltene kadar bulut çalışma alanları başlatılamaz."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Kota {date} tarihinde sıfırlanana kadar bulut çalışma alanları başlatılamaz."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Kota {date} tarihinde sıfırlanana kadar bulut çalışma alanları başlatılamaz. Bir sahipten kredi satın almasını isteyin."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Kota {date} tarihinde sıfırlanana kadar bulut çalışma alanları başlatılamaz. Bir sahipten {planName} planına yükseltmesini isteyin."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Kredi satın alana kadar bulut çalışma alanları başlatılamaz."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "{planName} planına yükseltene kadar bulut çalışma alanları başlatılamaz."
+
+msgid "Cloud workspaces can't start."
+msgstr "Bulut çalışma alanları başlatılamaz."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Bulut çalışma alanları başlatılamaz. Bir sahipten kredi satın almasını isteyin."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Bulut çalışma alanları başlatılamaz. Bir sahipten {planName} planına yükseltmesini isteyin."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Bulut çalışma alanları sizin adınıza commit, push yapar ve pull request açar"
@@ -5175,6 +5226,9 @@ msgstr "=> ve !== gibi dizileri birleştirir."
 
 msgid "Come build it with us."
 msgstr "Gelin birlikte geliştirelim."
+
+msgid "Comes with Apple's Command Line Tools."
+msgstr "Apple'ın Command Line Tools paketiyle gelir."
 
 msgid "Comes with you"
 msgstr "Sizinle gelir"
@@ -5549,6 +5603,9 @@ msgstr "Şuna bağlı"
 
 msgid "Connected to {connectedOrgName}"
 msgstr "{connectedOrgName} kuruluşuna bağlı"
+
+msgid "Connected to GitHub"
+msgstr "GitHub'a bağlandı"
 
 msgid "Connected to GitHub as {accountLogin}"
 msgstr "GitHub'a {accountLogin} olarak bağlı"
@@ -6503,6 +6560,9 @@ msgstr "Yorum gönderilemedi"
 msgid "Couldn't post reply"
 msgstr "Yanıt gönderilemedi"
 
+msgid "Couldn't reach {vendor}. Check your internet connection and try again."
+msgstr "{vendor} sunucusuna ulaşılamadı. İnternet bağlantınızı denetleyip yeniden deneyin."
+
 #. placeholder {0}: first.url
 #. placeholder {1}: first.message
 msgid "Couldn't reach cloud for {0}: {1}"
@@ -6592,6 +6652,9 @@ msgstr "Ajana gönderilemedi"
 
 msgid "Couldn't send your message. It's back in the composer."
 msgstr "Mesajınız gönderilemedi. Yazma alanına geri kondu."
+
+msgid "Couldn't set up {name} on this computer."
+msgstr "{name} bu bilgisayarda ayarlanamadı."
 
 msgid "Couldn't stage changes"
 msgstr "Değişiklikler hazırlanamadı"
@@ -6995,6 +7058,12 @@ msgstr "Oluşturan: {0}"
 msgid "Credentials stay on the server"
 msgstr "Kimlik bilgileri sunucuda kalır"
 
+msgid "Credit balance"
+msgstr "Kredi bakiyesi"
+
+msgid "Credits"
+msgstr "Krediler"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "packages/ui dışında yaşayan, özellikler arası bileşenler — yenisini geliştirmeden önce buraya bakın"
 
@@ -7039,12 +7108,6 @@ msgstr "Özel"
 
 msgid "Custom agent…"
 msgstr "Özel ajan…"
-
-msgid "Custom amount"
-msgstr "Özel miktar"
-
-msgid "Custom amount of GB-hours"
-msgstr "Özel GB-saat miktarı"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "shadcn setinin ötesindeki özel bileşenler"
@@ -7957,6 +8020,12 @@ msgstr "Mac için indir"
 msgid "Download for macOS"
 msgstr "macOS için indir"
 
+msgid "Download from Apple"
+msgstr "Apple'dan indir"
+
+msgid "Download from GitHub"
+msgstr "GitHub'dan indir"
+
 msgid "Download image"
 msgstr "Görseli indir"
 
@@ -7990,6 +8059,12 @@ msgstr "Sayfa indirildi"
 
 msgid "Downloading"
 msgstr "İndiriliyor"
+
+msgid "Downloading {name}…"
+msgstr "{name} indiriliyor…"
+
+msgid "Downloading from Apple needs an Apple ID. The install can need about 20 GB of free space."
+msgstr "Apple'dan indirmek için Apple Kimliği gerekir. Yükleme yaklaşık 20 GB boş alan gerektirebilir."
 
 msgctxt "Paradev tool"
 msgid "Downloading page"
@@ -8295,6 +8370,9 @@ msgstr "E-posta desteği"
 msgid "Embedded browser improvements"
 msgstr "Gömülü tarayıcı iyileştirmeleri"
 
+msgid "Emoji"
+msgstr "Emoji"
+
 msgid "Empty"
 msgstr "Boş"
 
@@ -8367,8 +8445,8 @@ msgstr "Bir değer girin."
 msgid "Enter a whole number"
 msgstr "Bir tam sayı girin"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "{minHours} ile {maxHours} GB-saat arasında tam sayı girin."
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "{minimum} ile {maximum} arasında bir tutar girin."
 
 msgid "Enter new value"
 msgstr "Yeni değer girin"
@@ -8927,9 +9005,6 @@ msgstr "Yeni pencere açılamadı: {0}"
 
 msgid "Failed to open new window: {message}"
 msgstr "Yeni pencere açılamadı: {message}"
-
-msgid "Failed to open the billing portal"
-msgstr "Faturalandırma portalı açılamadı"
 
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
@@ -9565,9 +9640,6 @@ msgstr "Ajanlarını gün boyu çalıştıranlar için"
 msgid "For press inquiries and interview requests, email us."
 msgstr "Basın talepleri ve röportaj istekleri için bize e-posta gönderin."
 
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "Faturalandırmayla ilgili sorularınız için <0>bize ulaşın</0>."
-
 msgid "For T3 Code users"
 msgstr "T3 Code kullanıcıları için"
 
@@ -9770,9 +9842,6 @@ msgstr "Eşikler"
 msgid "Gates open"
 msgstr "Açık eşikler"
 
-msgid "GB-hours"
-msgstr "GB-saat"
-
 msgid "General"
 msgstr "Genel"
 
@@ -9851,6 +9920,9 @@ msgstr "Mobil uygulamayı edinin"
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName} kuruluşuna katılma daveti alır"
 
+msgid "Getting a sign-in code from GitHub…"
+msgstr "GitHub'dan oturum açma kodu alınıyor…"
+
 msgid "Getting the device ready"
 msgstr "Cihaz hazırlanıyor"
 
@@ -9881,6 +9953,9 @@ msgstr "Xcode lisansını kabul edene kadar Git çalışamaz. Terminal'de sudo x
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git bu Mac'te henüz yüklü değil. Apple'ın Command Line Tools paketini yükleyin, ardından tekrar deneyin."
 
+msgid "Git still isn't installed."
+msgstr "Git hâlâ yüklü değil."
+
 msgid "Git-ignored files in Cloud, like .env. Copy them out"
 msgstr "Buluttaki Git tarafından yok sayılan dosyalar, örneğin .env. Bunları dışarı kopyalayın"
 
@@ -9895,6 +9970,9 @@ msgstr "GitHub App başarıyla kuruldu!"
 
 msgid "GitHub cannot merge this stack in one step here."
 msgstr "GitHub bu yığını burada tek adımda birleştiremiyor."
+
+msgid "GitHub CLI"
+msgstr "GitHub CLI"
 
 msgid "GitHub connected, but initial sync failed to start. Please try reconnecting."
 msgstr "GitHub bağlandı, ancak ilk eşitleme başlatılamadı. Lütfen yeniden bağlanmayı deneyin."
@@ -10498,6 +10576,9 @@ msgstr "Boşta"
 msgid "Idle · branch pushed"
 msgstr "Boşta · dal push edildi"
 
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "`paradev` bulunamazsa aynı komutu `superset` ile çalıştır: bu, önceki adıyla aynı CLI’dır."
+
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Taşınmayı seçerseniz dallarınızı kaydedin ve saklamak istediğiniz verileri dışa aktarın. Dışa aktarımlar Conductor sohbetlerini {companyName}'e içe aktarmaz."
 
@@ -10836,6 +10917,9 @@ msgstr "GitHub App'i kur"
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI'yi yükle"
 
+msgid "Install it yourself"
+msgstr "Kendiniz kurun"
+
 msgid "Install on your phone"
 msgstr "Telefonunuza yükleyin"
 
@@ -10869,12 +10953,30 @@ msgstr "MCP sunucularını tek bir yerden, merkezi OAuth ile tüm çalışma ala
 msgid "Install."
 msgstr "Kurun."
 
+msgid "Installation"
+msgstr "Kurulum"
+
+msgid "Installed"
+msgstr "Yüklendi"
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "Yüklü"
 
+msgid "Installed · {version}"
+msgstr "Kurulu · {version}"
+
+msgid "Installed · sign in with your ChatGPT account"
+msgstr "Kurulu · ChatGPT hesabınızla oturum açın"
+
+msgid "Installed · sign in with your Claude account"
+msgstr "Kurulu · Claude hesabınızla oturum açın"
+
 msgid "Installed by your organization"
 msgstr "Kuruluşunuz tarafından yüklendi"
+
+msgid "Installed it another way? Click Check again."
+msgstr "Başka bir yolla mı kurdunuz? Yeniden denetle'ye tıklayın."
 
 msgid "Installed on {appAccountLogin}"
 msgstr "{appAccountLogin} üzerinde kurulu"
@@ -10888,6 +10990,12 @@ msgstr "Kurulum yolu"
 
 msgid "Installing..."
 msgstr "Kuruluyor..."
+
+msgid "Installing…"
+msgstr "Kuruluyor…"
+
+msgid "Installing… Nothing else on your Mac changes."
+msgstr "Kuruluyor… Mac'inizde başka hiçbir şey değişmez."
 
 msgid "Installs Paradev on a machine you can reach with ssh, signs Paradev in to your account, and keeps it running as a service."
 msgstr "ssh ile erişebildiğin bir makineye Paradev'i kurar, Paradev'de hesabınla oturum açar ve Paradev'i bir hizmet olarak çalışır durumda tutar."
@@ -12003,6 +12111,9 @@ msgstr "Daha fazlası yükleniyor..."
 msgid "Loading more…"
 msgstr "Daha fazlası yükleniyor…"
 
+msgid "Loading plans"
+msgstr "Planlar yükleniyor"
+
 msgid "Loading project…"
 msgstr "Proje yükleniyor…"
 
@@ -12266,9 +12377,6 @@ msgstr "Orca'daki yönetilen ajan hesapları. Her ajanda yeniden oturum açın"
 
 msgid "Managed by"
 msgstr "Yöneten"
-
-msgid "Managed by your organization admin."
-msgstr "Kuruluş yöneticiniz tarafından yönetiliyor."
 
 msgid "Manual"
 msgstr "Elle"
@@ -12587,6 +12695,9 @@ msgstr "Küçült"
 
 msgid "Minimize GitHub issues"
 msgstr "GitHub issue'larını küçült"
+
+msgid "Minimum {minimum}"
+msgstr "En az {minimum}"
 
 msgid "Minimum contrast"
 msgstr "En düşük kontrast"
@@ -14008,7 +14119,13 @@ msgid "Not included in your plan"
 msgstr "Planınıza dahil değil"
 
 msgid "Not installed"
-msgstr "Yüklü değil"
+msgstr "Kurulu değil"
+
+msgid "Not installed · needed for private repos and pull requests"
+msgstr "Kurulu değil · özel depolar ve pull request'ler için gerekli"
+
+msgid "Not installed · runs your chats and tasks"
+msgstr "Kurulu değil · sohbetlerinizi ve görevlerinizi çalıştırır"
 
 msgid "Not loaded"
 msgstr "Yüklenmedi"
@@ -14050,8 +14167,11 @@ msgstr "{hostName} üzerinde kurulu değil"
 msgid "Not set up on this host"
 msgstr "Bu host'ta kurulu değil"
 
-msgid "Not signed in"
-msgstr "Oturum açılmadı"
+msgid "not signed in"
+msgstr "oturum açılmadı"
+
+msgid "Not signed in · needed for private repos and pull requests"
+msgstr "Oturum açılmadı · özel depolar ve pull request'ler için gerekli"
 
 msgid "not sorted"
 msgstr "sıralanmamış"
@@ -14185,10 +14305,6 @@ msgstr "tüm token'ların"
 msgid "Off"
 msgstr "Kapalı"
 
-msgctxt "auto top-up"
-msgid "Off"
-msgstr "Kapalı"
-
 msgid "Off because DO_NOT_TRACK is set in your environment."
 msgstr "Ortamınızda DO_NOT_TRACK ayarlı olduğu için kapalı."
 
@@ -14230,6 +14346,9 @@ msgstr "Bir tarihte"
 
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Mac'te Git, Apple'ın Command Line Tools paketiyle birlikte gelir."
+
+msgid "On an older install, run"
+msgstr "Daha eski bir kurulumda şunu çalıştırın:"
 
 msgid "On focus change"
 msgstr "Odak değiştiğinde"
@@ -14646,6 +14765,12 @@ msgstr "Klasörden aç"
 msgid "Open full screen"
 msgstr "Tam ekranda aç"
 
+msgid "Open GitHub"
+msgstr "GitHub'ı aç"
+
+msgid "Open GitHub and enter this code."
+msgstr "GitHub'ı açın ve bu kodu girin."
+
 msgid "Open host"
 msgstr "Host'u aç"
 
@@ -14975,6 +15100,12 @@ msgstr "Dosyaları açma"
 msgid "Opening folders"
 msgstr "Klasörleri açma"
 
+msgid "Opening GitHub…"
+msgstr "GitHub açılıyor…"
+
+msgid "Opening Google…"
+msgstr "Google açılıyor…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Sohbet arayüzünde açılıyor…"
 
@@ -15098,6 +15229,13 @@ msgstr "Özgünler"
 
 msgid "Other"
 msgstr "Diğer"
+
+msgctxt "amount"
+msgid "Other"
+msgstr "Diğer"
+
+msgid "Other amount"
+msgstr "Diğer tutar"
 
 msgid "Other apps"
 msgstr "Diğer uygulamalar"
@@ -15320,6 +15458,9 @@ msgstr "Paradev uygulaması"
 msgid "Paradev Automations"
 msgstr "Paradev Otomasyonlar"
 
+msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
+msgstr "Paradev {name} uygulamasını yalnızca Mac'te kurabilir. Kendiniz kurun, ardından Yeniden denetle'ye tıklayın."
+
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
@@ -15473,14 +15614,17 @@ msgstr "Paradev Becerileri"
 msgid "Paradev started as a hackathon project in November 2025. It was a simple desktop app for managing worktrees."
 msgstr "Paradev, Kasım 2025'te bir hackathon projesi olarak başladı. Worktree yönetimi için basit bir masaüstü uygulamasıydı."
 
+msgid "Paradev still can't find {name}."
+msgstr "Paradev hâlâ {name} bulamıyor."
+
 msgid "Paradev Teams"
 msgstr "Paradev Takımlar"
 
 msgid "Paradev UI"
 msgstr "Paradev UI"
 
-msgid "Paradev uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
-msgstr "Paradev, depoları klonlamak ve pull request açmak için GitHub CLI'yi kullanır. Bunu daha sonra da yapabilirsin."
+msgid "Paradev uses these to clone repos, open pull requests and run your tasks. You can also do this later."
+msgstr "Paradev bunları depoları klonlamak, pull request açmak ve görevlerinizi çalıştırmak için kullanır. Bunu daha sonra da yapabilirsiniz."
 
 msgid "Paradev vs the Alternatives"
 msgstr "Paradev ve alternatifleri"
@@ -15612,8 +15756,8 @@ msgstr "{total} öde"
 msgid "Pay now"
 msgstr "Şimdi öde"
 
-msgid "Payment failed."
-msgstr "Ödeme başarısız."
+msgid "Paying…"
+msgstr "Ödeniyor…"
 
 msgid "Payment method"
 msgstr "Ödeme yöntemi"
@@ -15732,6 +15876,9 @@ msgstr "Bir proje konumu seçin"
 
 msgid "Pick a reason"
 msgstr "Bir neden seçin"
+
+msgid "Pick a reason to send this report."
+msgstr "Bu bildirimi göndermek için bir neden seçin."
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Eklenti pazar yeri dosyası olan bir depo seçin. Paradev eklentilerini şimdi ve her yeniden eşitlemenizde eşitler."
@@ -17053,6 +17200,9 @@ msgstr "Taşınıyor…"
 msgid "Remaining"
 msgstr "Kalan"
 
+msgid "Remaining balance"
+msgstr "Kalan bakiye"
+
 msgid "rematch"
 msgstr "rövanş"
 
@@ -17305,7 +17455,6 @@ msgstr "Markdown dosyaları için işleme stili. Tufte, Edward Tufte'nin kitapla
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Açılır menü/menü çubuğu öğelerinde kayıtlı bir kısayolu gösterir"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "{0} tarihinde yenilenir."
@@ -18381,9 +18530,6 @@ msgstr "En alta kaydır"
 msgid "Scroll to Bottom"
 msgstr "En alta kaydır"
 
-msgid "Scroll to the first session"
-msgstr "İlk oturuma git"
-
 msgid "SDK & public API"
 msgstr "SDK ve herkese açık API"
 
@@ -18609,16 +18755,14 @@ msgstr "Aranıyor"
 msgid "Searching for Kbd usages"
 msgstr "Kbd kullanımları aranıyor"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Dönem ortasında kaldırılan koltuklar {0} tarihine kadar aktif kalır."
-
 msgid "Secondary"
 msgstr "İkincil"
 
 msgid "Secret Shift Lead"
 msgstr "Gizli Vardiya Amiri"
+
+msgid "Section name"
+msgstr "Bölüm adı"
 
 msgid "Sections"
 msgstr "Bölümler"
@@ -18858,6 +19002,9 @@ msgstr "Kendi sunucunuzda"
 msgid "Send"
 msgstr "Gönder"
 
+msgid "Send a message to start this chat."
+msgstr "Bu sohbeti başlatmak için bir mesaj gönderin."
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "{organizationName} kuruluşuna katılmak için davet gönderin. 48 saat içinde sona erer."
 
@@ -19083,6 +19230,9 @@ msgstr "Bu projeyi Paradev için kur"
 
 msgid "Set up your organization to get started"
 msgstr "Başlamak için kuruluşunuzu kurun"
+
+msgid "Set up your tools"
+msgstr "Araçlarınızı ayarlayın"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Yüklü bir eklentiyi yeniden Kullanılabilir yapmak herkesin kopyasını korur; sonra kaldırabilirler. Kullanılamaz yapmak onu kaldırır."
@@ -19357,8 +19507,8 @@ msgstr "Bağlantı menüsünü göster"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "Linear sınıflandırma otomasyonumun son 10 çalıştırmasını göster"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Paradev CLI’ın neler yapabildiğini göster. Komutlarını görmek için `superset --help` ve `superset schema` çalıştır, ardından hesabımda birkaç salt okunur komut dene: `superset workspaces list`, `superset tasks list`, `superset automations list` ve `superset hosts list`. Bulduklarını özetle ve CLI’ı iş akışımda kullanmanın veya betiklemenin üç yolunu öner. Hiçbir şey oluşturma, değiştirme veya silme."
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Paradev CLI’ın neler yapabildiğini göster. Komutlarını görmek için `paradev --help` ve `paradev schema` çalıştır, ardından hesabımda birkaç salt okunur komut dene: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` ve `paradev hosts list`. Bulduklarını özetle ve CLI’ı iş akışımda kullanmanın veya betiklemenin üç yolunu öner. Hiçbir şey oluşturma, değiştirme veya silme."
 
 msgid "Show more"
 msgstr "Daha fazla göster"
@@ -19479,6 +19629,9 @@ msgstr "{0} kuruluşunda oturum açın"
 msgid "Sign in to {label}"
 msgstr "{label} ile oturum aç"
 
+msgid "Sign in to {name} below. Your browser opens to finish."
+msgstr "Aşağıdan {name} hesabınızla oturum açın. Tamamlamak için tarayıcınız açılır."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Kuruluşunuzun eklentilerini değiştirmek için oturum açın."
 
@@ -19496,6 +19649,9 @@ msgstr "Başlamak için oturum açın"
 
 msgid "Sign in to GitHub"
 msgstr "GitHub'da oturum aç"
+
+msgid "Sign in to GitHub CLI"
+msgstr "GitHub CLI'da oturum aç"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Bir terminalde ajana oturum açın, ardından devam edin."
@@ -19556,6 +19712,9 @@ msgstr "Google ile kaydol"
 msgid "Sign-in didn't finish"
 msgstr "Giriş tamamlanmadı"
 
+msgid "Sign-in didn't finish."
+msgstr "Oturum açma tamamlanmadı."
+
 msgid "Sign-in expired"
 msgstr "Oturum süresi doldu"
 
@@ -19573,6 +19732,21 @@ msgstr "Kayıt tamamlama"
 
 msgid "Sign-up steps"
 msgstr "Kayıt adımları"
+
+msgid "signed in"
+msgstr "oturum açıldı"
+
+msgid "Signed in"
+msgstr "Oturum açıldı"
+
+msgid "Signed in · clones private repos and opens pull requests"
+msgstr "Oturum açıldı · özel depoları klonlar ve pull request açar"
+
+msgid "signed in as {account}"
+msgstr "{account} olarak oturum açıldı"
+
+msgid "Signed in as {account}"
+msgstr "{account} olarak oturum açıldı"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "<0>{userName}</0> olarak oturum açıldı"
@@ -19687,6 +19861,21 @@ msgstr "Atla ve kaydet"
 
 msgid "Skip All"
 msgstr "Tümünü atla"
+
+msgid "Skip for now"
+msgstr "Şimdilik atla"
+
+msgid "Skip Git for now?"
+msgstr "Git şimdilik atlansın mı?"
+
+msgid "Skip GitHub for now?"
+msgstr "GitHub şimdilik atlansın mı?"
+
+msgid "Skip setup for now?"
+msgstr "Kurulum şimdilik atlansın mı?"
+
+msgid "Skip the coding agent for now?"
+msgstr "Kodlama ajanı şimdilik atlansın mı?"
 
 msgid "Skipped"
 msgstr "Atlandı"
@@ -20121,8 +20310,8 @@ msgstr "Şablondan başla"
 msgid "Start new session"
 msgstr "Yeni oturum başlat"
 
-msgid "Start one with + in the tab strip."
-msgstr "Sekme şeridindeki + ile bir tane başlatın."
+msgid "Start one with +."
+msgstr "+ ile bir tane başlatın."
 
 msgid "Start or stop the workspace run command"
 msgstr "Çalışma alanı çalıştırma komutunu başlat veya durdur"
@@ -20577,10 +20766,12 @@ msgstr "Çalışma alanı değiştir"
 msgid "Switch Workspace"
 msgstr "Çalışma alanı değiştir"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0} tarihinde {nextPlanName} planına geçer."
+
+msgid "Switching…"
+msgstr "Değiştiriliyor…"
 
 msgid "Symbol, light"
 msgstr "Sembol, açık"
@@ -21111,6 +21302,15 @@ msgstr "Fark hâlâ güncel. Yalnızca yorumlar yüklenemedi."
 msgid "The dispatcher appears"
 msgstr "Dağıtıcı ortaya çıkar"
 
+msgid "The download didn't finish. Try again."
+msgstr "İndirme tamamlanmadı. Yeniden deneyin."
+
+msgid "The download isn't signed by {vendor}, so Paradev didn't install it."
+msgstr "İndirilen dosya {vendor} tarafından imzalanmamış, bu yüzden Paradev onu kurmadı."
+
+msgid "The download looked wrong, so Paradev didn't install it. Try again."
+msgstr "İndirilen dosya hatalı göründüğü için Paradev onu yüklemedi. Yeniden deneyin."
+
 msgid "The endpoint must use https."
 msgstr "Uç nokta https kullanmalıdır."
 
@@ -21207,6 +21407,9 @@ msgstr "İnsan, birleştirilmeden önce her satırı okur."
 
 msgid "The image upload expired — attach it again"
 msgstr "Görsel yüklemesinin süresi doldu — yeniden ekleyin"
+
+msgid "The install stopped responding."
+msgstr "Yükleme yanıt vermiyor."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "İş tanımı değişir. Mühendisler zevk sahibi daktilocular olmayı bırakıp zevk sahibi dağıtıcılar olur: işi parçalara ayırır, filolara yönlendirir ve aynı modüle dokunan iki ajan arasındaki çakışmalara hakemlik eder."
@@ -21486,6 +21689,9 @@ msgstr "Tema önizleme kartı"
 msgid "Themes"
 msgstr "Temalar"
 
+msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
+msgstr "{name} kurmak için yeterli boş disk alanı yok. Biraz yer açıp yeniden deneyin."
+
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Bunlar temel dal üzerinden bağlı, bu yüzden her biri altındakine birleştirilir. Bir GitHub stack'i hepsini tek adımda birleştirir."
 
@@ -21589,6 +21795,9 @@ msgstr "Bu sohbet uzun, bu yüzden yalnızca en son kısmı gösteriliyor. Çal�
 msgid "This chat may have been removed or you may not have access."
 msgstr "Bu sohbet kaldırılmış olabilir veya erişiminiz olmayabilir."
 
+msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
+msgstr "Bu sohbet {name} gerektirir. Paradev bunu sizin için kurabilir. Yaklaşık bir dakika sürer ve Mac'inizde başka hiçbir şey değişmez."
+
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "Konuşma bir terminalde devam ettiği için bu sohbet durdu."
 
@@ -21686,6 +21895,9 @@ msgstr "Bu davet zaten kabul edilmiş."
 
 msgid "This invitation link is invalid or has expired."
 msgstr "Bu davet bağlantısı geçersiz veya süresi dolmuş."
+
+msgid "This is taking longer than expected."
+msgstr "Bu, beklenenden uzun sürüyor."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Bu normalden uzun sürüyor. Sandbox hâlâ imajını çekiyor olabilir. Bu pencere açık olsa da olmasa da devam eder."
@@ -22015,9 +22227,6 @@ msgstr "Konular"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Üç adım · packages/ui ve apps/desktop dizinlerine dokunur"
 
-msgid "Threshold"
-msgstr "Eşik"
-
 msgid "Ticket to production under one day, median"
 msgstr "Biletten üretime bir günün altında, medyan"
 
@@ -22219,9 +22428,6 @@ msgstr "En üst katman. Geçilecek başka bir şey kalmadı."
 msgid "top-level only"
 msgstr "yalnızca üst düzey"
 
-msgid "Top-up amount"
-msgstr "Yükleme miktarı"
-
 msgid "Topic"
 msgstr "Konu"
 
@@ -22236,6 +22442,9 @@ msgstr "Toplam otomasyon"
 
 msgid "Total cost"
 msgstr "Toplam maliyet"
+
+msgid "Total due"
+msgstr "Ödenecek toplam"
 
 msgid "Total spend"
 msgstr "Toplam harcama"
@@ -22332,6 +22541,9 @@ msgstr "Farklı bir arama terimi veya başka bir yer deneyin."
 
 msgid "Try again"
 msgstr "Yeniden dene"
+
+msgid "Try again to start this chat."
+msgstr "Bu sohbeti başlatmak için yeniden deneyin."
 
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "Tekrar deneyin ya da bunu kapatıp sohbette Devam'a basın."
@@ -22868,6 +23080,9 @@ msgstr "Yükselt"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Bir bağımlılığı yükselt ve bozulanları düzelt…"
 
+msgid "Upgrade to {planName}"
+msgstr "{planName} planına yükselt"
+
 msgid "Upgrade to Pro"
 msgstr "Pro'ya yükselt"
 
@@ -22949,6 +23164,9 @@ msgstr "{connectorName} bağlantısı için başka bir hesap kullanın"
 
 msgid "Use another account to continue"
 msgstr "Devam etmek için başka bir hesap kullanın"
+
+msgid "Use another agent"
+msgstr "Başka bir ajan kullan"
 
 msgid "Use another port"
 msgstr "Başka bir port kullan"
@@ -23091,6 +23309,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway bu anahtarı reddetti."
+
+msgid "Verification code"
+msgstr "Doğrulama kodu"
 
 msgid "Verified and saved"
 msgstr "Doğrulandı ve kaydedildi"
@@ -23298,6 +23519,9 @@ msgstr "Onay bekleniyor…"
 msgid "Waiting for Checks"
 msgstr "Kontroller bekleniyor"
 
+msgid "Waiting for GitHub…"
+msgstr "GitHub bekleniyor…"
+
 msgid "Waiting for it to connect…"
 msgstr "Bağlanması bekleniyor…"
 
@@ -23357,18 +23581,6 @@ msgstr "Açıkta geliştiriyoruz; bizimle konuşmadan önce nasıl çalıştığ
 
 msgid "We check it with the provider before we save it."
 msgstr "Kaydetmeden önce sağlayıcıyla kontrol ediyoruz."
-
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "{amountDue} tutarını tahsil edemedik. Bu planı sürdürmek için ödeme yönteminizi güncelleyin."
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "Bu kuruluşun ödeme yönteminden {amountDue} tutarını tahsil edemedik. Bir sahipten güncellemesini isteyin."
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "Bu kuruluşun ödeme yönteminden tahsilat yapamadık. Bir sahipten güncellemesini isteyin."
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "Ödeme yönteminizden tahsilat yapamadık. Bu planı sürdürmek için güncelleyin."
 
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "AWS Marketplace aboneliğiniz doğrulanamadı"
@@ -23602,14 +23814,14 @@ msgstr "Bir kanal seni bilgilendirdiğinde"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Bir tetikleyici çalıştığında seçtiğiniz Mac yeni bir çalışma alanı açar ve ajan isteminize başlar. Olaylardan gelen çalıştırmalar olayı içerir, böylece ajan neye bakacağını bilir. Devam etmek için çalıştırmaya yanıt verin."
 
-msgid "When bought GB-hours fall below"
-msgstr "Satın alınan GB-saat şunun altına düştüğünde"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "{topupThreshold} GB-saatten az kaldığında {topupPrice} ekle ({topupGbHours} GB-saat)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Kapalıyken başka hiçbir şey bu cihazdaki dosya ve araçlara erişemez. Buradan uzak sandbox'lara yine de bağlanabilirsiniz. <0>Daha fazla bilgi<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Toplam bakiye (kota ve krediler) {threshold} altına düştüğünde {amount} eklenir."
+
+msgid "When the whole balance falls below"
+msgstr "Toplam bakiye şunun altına düştüğünde"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Kenar çubuğundaki algılanan port rozetlerine tıklandığında nerede açılacağı."
@@ -24063,11 +24275,17 @@ msgstr "30 gün boyunca Ayarlar → Projeler bölümünden geri yükleyebilirsin
 msgid "You can see how we work before you talk to us."
 msgstr "Bizimle konuşmadan önce nasıl çalıştığımızı görebilirsiniz."
 
+msgid "You can still clone public repos. Private repos and pull requests need GitHub connected. You can connect it later in Settings → Git & Worktrees."
+msgstr "Herkese açık depoları yine de klonlayabilirsiniz. Özel depolar ve pull request'ler için GitHub bağlantısı gerekir. Daha sonra Ayarlar → Git ve worktree'ler bölümünden bağlayabilirsiniz."
+
 msgid "You can view this page but not change it"
 msgstr "Bu sayfayı görüntüleyebilirsiniz ancak değiştiremezsiniz"
 
 msgid "You can view this page but not comment on it"
 msgstr "Bu sayfayı görüntüleyebilirsiniz ancak yorum yapamazsınız"
+
+msgid "You can't add a project until Git is installed. The next screens will offer it again."
+msgstr "Git yüklenene kadar proje ekleyemezsiniz. Sonraki ekranlar bunu yeniden sunacak."
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "Tek sahip olarak kuruluştan ayrılamazsınız"
@@ -24242,8 +24460,8 @@ msgstr "GitHub hesabınız {repo} deposunu okuyamıyor"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "GitHub bağlantın oturum açtığın hesaptan gelir, bu yüzden doğrulanmış görünür ve burada düzenlenemez."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Son ödemeniz başarısız oldu. Pro'yu sürdürmek için ödeme yönteminizi güncelleyin."
+msgid "Your last payment failed."
+msgstr "Son ödemeniz başarısız oldu."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Hesap kullanım veya harcama sınırına ulaştığı için model sağlayıcınız bu isteği durdurdu. Sınırın sıfırlanmasını bekleyin, sağlayıcınızdan sınırı yükseltin veya Kullanım ayarları'ndan başka bir hesaba geçin."
@@ -24279,6 +24497,9 @@ msgstr "Kuruluşunuz ortam sınırına ulaştı."
 
 msgid "Your own accounts. Your organization's integrations let Paradev reach its tools; connecting yours makes the work Paradev does for you show up as you."
 msgstr "Kendi hesapların. Organizasyonunun entegrasyonları Paradev'in araçlarına erişmesini sağlar; kendi hesaplarını bağladığında Paradev'in senin için yaptığı işler senin adınla görünür."
+
+msgid "your own install"
+msgstr "kendi kurulumunuz"
 
 msgid "Your Paradev download is starting."
 msgstr "Paradev indirmeniz başlıyor."

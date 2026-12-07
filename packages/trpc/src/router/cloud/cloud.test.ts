@@ -527,7 +527,6 @@ test("with billing off there are no periods and no prices", async () => {
 		nextCursor: null,
 		ratePerGbHour: null,
 		boughtPerGbHour: null,
-		unlimited: false,
 	});
 	await expect(
 		owner.usage.query({ range: { period: "current" } }),
@@ -695,7 +694,7 @@ describe("the list rate", () => {
 		expect(listRatePerGbHour).not.toHaveBeenCalled();
 	});
 
-	test("never prices an organization whose plan is unknown (billing unreachable, fail-open)", async () => {
+	test("never prices an organization whose cloud usage cannot be read", async () => {
 		const owner = caller(MAYA, {
 			tier: "pro",
 			readCloudUsage: async () => null,
@@ -742,7 +741,7 @@ test("an organization billed on the 31st sees its period start on the 31st", asy
 	).resolves.toBeDefined();
 });
 
-test("an unlimited plan has monthly periods from its subscription's start and no price; a plan with an allowance and no rate is not unlimited", async () => {
+test("an unlimited plan has monthly periods from its subscription's start, priced at the list rate", async () => {
 	setSystemTime(new Date("2026-12-05T10:00:00.000Z"));
 	try {
 		const unlimited = caller(MAYA, {
@@ -755,30 +754,30 @@ test("an unlimited plan has monthly periods from its subscription's start and no
 				overagePerGbHour: null,
 				resetsAt: null,
 			}),
+			listRatePerGbHour: async () => 0.06,
 		});
 		const periods = await unlimited.periods.list({});
-		expect(periods).toMatchObject({ ratePerGbHour: null, unlimited: true });
-		expect(periods.items[0]).toMatchObject({
+		expect(periods.ratePerGbHour).toBe(0.06);
+		const [open] = periods.items;
+		expect(open).toMatchObject({
 			id: "2026-11-22",
 			start: new Date("2026-11-22T23:40:49.885Z"),
 			end: new Date("2026-12-22T23:40:49.885Z"),
 			closed: false,
-			allowance: null,
+			allowance: {
+				includedGbHours: null,
+				includedUsd: null,
+				usedGbHours: 0,
+				usedUsd: 0,
+				overageUsd: 0,
+			},
 			unavailable: [],
+			metrics: { gbHours: 0 },
 		});
-		const usage = await unlimited.usage.query({
-			range: { period: "current" },
-			groupBy: "billingDay",
-		});
-		expect(usage.total).toMatchObject({ gbHours: 0, usageUsd: null });
-
-		const unpriced = caller(MAYA, {
-			readCloudUsage: async () => ({ ...CLOUD_USAGE, overagePerGbHour: null }),
-		});
-		expect(await unpriced.periods.list({})).toMatchObject({
-			ratePerGbHour: null,
-			unlimited: false,
-		});
+		const usage = await unlimited.usage.query({ range: NOVEMBER });
+		expect(usage.total).toMatchObject({ gbHours: 34, usageUsd: 2.04 });
+		const boots = await unlimited.boots.list({ range: NOVEMBER });
+		expect(boots.items.every((boot) => boot.usageUsd !== null)).toBe(true);
 	} finally {
 		setSystemTime();
 	}

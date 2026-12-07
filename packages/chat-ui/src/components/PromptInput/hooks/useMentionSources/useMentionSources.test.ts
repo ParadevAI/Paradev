@@ -31,14 +31,52 @@ const providers: ComposerMentionProvider[] = [
 	},
 ];
 
-test("a failed search keeps its section and reports the error", async () => {
-	const { result } = renderHook(() =>
-		useMentionSources(providers, true, "eng"),
+test("a failed search shows its error while the query is empty", async () => {
+	const { result } = renderHook(
+		() => useMentionSources(providers, true, "").sections,
 	);
 	await act(async () => {});
 	expect(result.current).toHaveLength(1);
 	expect(result.current[0]?.error).toBe("Search failed");
 	expect(result.current[0]?.entries).toEqual([]);
+});
+
+test("a failed search for a typed query shows no section but is still reported", async () => {
+	let fail = false;
+	const flaky: ComposerMentionProvider[] = [
+		{
+			id: "linear-issues",
+			title: "Linear issues",
+			priority: 1,
+			source: {
+				kind: "search",
+				emptyState: "No matching issues",
+				search: async () => {
+					if (fail) throw new Error("Linear is not connected");
+					return [];
+				},
+			},
+		},
+	];
+	const { result, rerender } = renderHook(
+		({ query }) => useMentionSources(flaky, true, query),
+		{ initialProps: { query: "" } },
+	);
+	await act(async () => {});
+	expect(result.current.failedProviders).toEqual([]);
+
+	fail = true;
+	rerender({ query: "eng" });
+	await act(async () => {});
+	expect(result.current.sections).toEqual([]);
+	expect(result.current.failedProviders).toEqual([
+		{ providerId: "linear-issues", name: "Linear issues" },
+	]);
+
+	fail = false;
+	rerender({ query: "en" });
+	await act(async () => {});
+	expect(result.current.failedProviders).toEqual([]);
 });
 
 test("a search with no results shows no section and no error", async () => {
@@ -54,7 +92,9 @@ test("a search with no results shows no section and no error", async () => {
 			},
 		},
 	];
-	const { result } = renderHook(() => useMentionSources(empty, true, "eng"));
+	const { result } = renderHook(
+		() => useMentionSources(empty, true, "eng").sections,
+	);
 	await act(async () => {});
 	expect(result.current).toEqual([]);
 });

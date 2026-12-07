@@ -32,7 +32,14 @@ export const On: Story = {
 };
 
 /** The count is of open threads; resolved ones are not counted. */
-export const OpenThreads: Story = { args: { openCount: 4 } };
+export const OpenThreads: Story = {
+	args: { openCount: 4 },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button"),
+		).toHaveAccessibleName("Comment on this page 4");
+	},
+};
 
 /** The smaller form, for a pane's tab bar. */
 export const Compact: Story = { args: { compact: true, openCount: 12 } };

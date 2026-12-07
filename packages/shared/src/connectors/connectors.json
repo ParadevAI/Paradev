@@ -403,6 +403,7 @@
 						"rewards:read",
 						"rewards:write",
 						"balances:read",
+						"balances:write",
 						"billing:read",
 						"billing:write",
 						"analytics:read"

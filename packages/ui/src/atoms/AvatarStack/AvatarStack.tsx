@@ -16,6 +16,8 @@ interface AvatarStackProps {
 	size?: number;
 	max?: number;
 	className?: string;
+	/** Set when each person's name is shown next to the stack. */
+	decorative?: boolean;
 	/** Wraps each avatar, e.g. in its own hover card or link. */
 	renderPerson?: (person: AvatarStackPerson, avatar: ReactNode) => ReactNode;
 	/** Wraps the "+N" count, e.g. in a menu of the people it stands for. */
@@ -31,6 +33,7 @@ export function AvatarStack({
 	size = 16,
 	max = 3,
 	className,
+	decorative = false,
 	renderPerson,
 	renderOverflow,
 }: AvatarStackProps) {
@@ -49,6 +52,7 @@ export function AvatarStack({
 						<Avatar
 							fullName={firstName(person.name)}
 							image={person.image}
+							alt={decorative ? "" : person.name}
 							className={cn(
 								"size-full [&_[data-slot=avatar-fallback]]:text-[length:inherit]",
 								!isActive && "opacity-75",

@@ -8,10 +8,14 @@ export function RecentInvoices() {
 	const { data: invoices } = cloudTrpc.billing.invoices.useQuery(undefined);
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 
+	if (!invoices?.length) return null;
+
 	return (
-		<RecentInvoicesList
-			invoices={invoices}
-			onOpen={(url) => openUrl.mutate(url)}
-		/>
+		<div className="border-t pt-6">
+			<RecentInvoicesList
+				invoices={invoices}
+				onOpen={(url) => openUrl.mutate(url)}
+			/>
+		</div>
 	);
 }

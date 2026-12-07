@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { authClient } from "@superset/auth/client";
-import { expect, mocked, userEvent, within } from "storybook/test";
+import { expect, mocked, userEvent, waitFor, within } from "storybook/test";
 import SignUpPage from "./page";
 
 const meta = {
@@ -40,7 +40,10 @@ export const SigningUpWithGoogle: Story = {
 		await userEvent.click(
 			canvas.getByRole("button", { name: "Sign up with Google" }),
 		);
-		await expect(await canvas.findByText("Loading...")).toBeVisible();
+		const pending = await canvas.findByRole("button", {
+			name: "Opening Google…",
+		});
+		await expect(pending).toHaveAttribute("aria-busy", "true");
 		await expect(
 			canvas.getByRole("button", { name: "Sign up with GitHub" }),
 		).toBeDisabled();
@@ -56,11 +59,18 @@ export const SignUpFailed: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(
-			canvas.getByRole("button", { name: "Sign up with GitHub" }),
+		const github = canvas.getByRole("button", { name: "Sign up with GitHub" });
+		const top = github.getBoundingClientRect().top;
+		await userEvent.click(github);
+		await waitFor(() =>
+			expect(canvas.getByRole("alert")).toHaveTextContent(
+				"Failed to sign up. Please try again.",
+			),
 		);
 		await expect(
-			await canvas.findByText("Failed to sign up. Please try again."),
-		).toBeVisible();
+			canvas
+				.getByRole("button", { name: "Sign up with GitHub" })
+				.getBoundingClientRect().top,
+		).toBe(top);
 	},
 };

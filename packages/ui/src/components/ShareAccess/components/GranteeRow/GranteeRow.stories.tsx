@@ -46,7 +46,13 @@ const openMenu = async (canvasElement: HTMLElement) => {
 	return within(await within(document.body).findByRole("menu"));
 };
 
-export const Person: Story = {};
+export const Person: Story = {
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button"),
+		).toHaveAccessibleName("Access for Ines Duarte Can comment");
+	},
+};
 
 export const PersonWithPhoto: Story = {
 	args: { grantee: userGrantee(PRIYA, "edit") },

@@ -21,7 +21,7 @@ keywords:
   - run codex in parallel
 ---
 
-To run several Codex CLI sessions in parallel, give each task its own Git worktree and branch and start one `codex` session in each. From Codex CLI 0.171.0, the terminal workspace is on by default: `/agents` opens the agent command center, `/side` opens a side chat, and the sidebar lists each subagent with its status. `/rc` turns on remote control so a paired device can reach sessions on your computer. From Codex CLI 0.174.0, `codex --cloud` starts a chat that runs in Codex Cloud, and `/agents` lists local and Cloud tasks together. In Paradev, create one workspace per task with Codex as the agent, or run `superset ws create` with `--agent codex` and a `--prompt` once per task ([full commands below](#run-parallel-codex-sessions-in-paradev)). Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
+To run several Codex CLI sessions in parallel, give each task its own Git worktree and branch and start one `codex` session in each. From Codex CLI 0.171.0, the terminal workspace is on by default: `/agents` opens the agent command center, `/side` opens a side chat, and the sidebar lists each subagent with its status. `/rc` turns on remote control so a paired device can reach sessions on your computer. From Codex CLI 0.174.0, `codex --cloud` starts a chat that runs in Codex Cloud, and `/agents` lists local and Cloud tasks together. In Paradev, create one workspace per task with Codex as the agent, or run `paradev ws create` with `--agent codex` and a `--prompt` once per task ([full commands below](#run-parallel-codex-sessions-in-paradev)). Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
 
 ## What shipped
 
@@ -148,31 +148,31 @@ From the app:
 3. Write the task prompt and start it. Repeat for the next task.
 4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
 
-From the `superset` CLI, start a batch of workspaces and group them with a tag:
+From the `paradev` CLI, start a batch of workspaces and group them with a tag:
 
 ```bash
-superset ws create --local --project PROJECT_ID --name parser-tests \
+paradev ws create --local --project PROJECT_ID --name parser-tests \
   --branch ai/parser-tests --tag codex-batch \
   --agent codex --model gpt-6.2-sol --prompt "Add regression tests for the input parser"
 
-superset ws create --local --project PROJECT_ID --name billing-refactor \
+paradev ws create --local --project PROJECT_ID --name billing-refactor \
   --branch ai/billing-refactor --tag codex-batch \
   --agent codex --model gpt-6.2-astra --prompt "Move the billing logic out of the request handlers into one module"
 
-superset ws list --local --tag codex-batch
+paradev ws list --local --tag codex-batch
 ```
 
 Tagged workspaces collect in a sidebar folder with the tag's name. To add a second agent to a workspace that already exists, or to read what an agent is doing without opening the app:
 
 ```bash
-superset agents create --local --workspace WORKSPACE_ID --agent codex --prompt "Review the diff and list risks"
-superset terminals read --local --workspace WORKSPACE_ID --terminal TERMINAL_ID
+paradev agents create --local --workspace WORKSPACE_ID --agent codex --prompt "Review the diff and list risks"
+paradev terminals read --local --workspace WORKSPACE_ID --terminal TERMINAL_ID
 ```
 
-To run a task in a Paradev [cloud workspace](/cloud) in place of your computer, pass `--host cloud` and the environment it starts from (`superset environments list` shows the IDs). The environment sets the repositories, and the workspace makes its own branch; add `--base-branch` to choose the branch it starts from. Cloud workspaces are on the Team and Ultra plans and run any agent, not only Codex:
+To run a task in a Paradev [cloud workspace](/cloud) in place of your computer, pass `--host cloud` and the environment it starts from (`paradev environments list` shows the IDs). The environment sets the repositories, and the workspace makes its own branch; add `--base-branch` to choose the branch it starts from. Cloud workspaces are on the Team and Ultra plans and run any agent, not only Codex:
 
 ```bash
-superset ws create --host cloud --environment ENV_ID \
+paradev ws create --host cloud --environment ENV_ID \
   --name flaky-tests --tag codex-batch \
   --agent codex --prompt "Find and fix the flaky tests in the payments suite"
 ```

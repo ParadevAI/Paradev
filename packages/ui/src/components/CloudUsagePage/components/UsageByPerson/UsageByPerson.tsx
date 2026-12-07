@@ -15,6 +15,7 @@ import {
 } from "../../../ui/table";
 import { useUsageFormat } from "../../hooks/useUsageFormat";
 import type { CloudQuery, CloudUsage, CloudUsageLink } from "../../types";
+import type { Priced } from "../../utils/priced";
 import { Person } from "../Person";
 import { QueryStatus } from "../QueryStatus";
 import { Section } from "../Section";
@@ -22,14 +23,14 @@ import { utcDays } from "./utils/utcDays";
 
 interface UsageByPersonProps {
 	Link: CloudUsageLink;
-	byPerson: CloudQuery<CloudUsage>;
+	byPerson: CloudQuery<Priced<CloudUsage>>;
 	period: string | undefined;
 }
 
 export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 	const { t } = useLingui();
 	const { formatNumber } = useFormat();
-	const { amount } = useUsageFormat();
+	const { dollars } = useUsageFormat();
 	const items = byPerson.data?.items ?? [];
 	const total = byPerson.data?.total.gbHours ?? 0;
 	const days = byPerson.data ? utcDays(byPerson.data.range) : [];
@@ -139,7 +140,7 @@ export function UsageByPerson({ Link, byPerson, period }: UsageByPersonProps) {
 										{item.workspaces !== null && formatNumber(item.workspaces)}
 									</TableCell>
 									<TableCell className="text-right tabular-nums">
-										{amount({ usd: item.usageUsd, gbHours: item.gbHours })}
+										{dollars(item.usageUsd)}
 									</TableCell>
 								</TableRow>
 							);

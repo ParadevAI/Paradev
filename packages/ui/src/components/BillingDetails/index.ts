@@ -1,2 +1,7 @@
 export { BillingDetails } from "./BillingDetails";
-export type { BillingDetailsData, BillingPortalFlow } from "./types";
+export { PaymentMethodLabel } from "./components/PaymentMethodLabel";
+export type {
+	BillingDetailsData,
+	BillingPortalFlow,
+	CardBrandIconSrcs,
+} from "./types";

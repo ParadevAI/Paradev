@@ -21,12 +21,13 @@ import type {
 	CloudUsageTarget,
 	WorkspacesSort,
 } from "../../types";
+import type { Priced } from "../../utils/priced";
 import { workspaceOf } from "../../utils/workspaceOf";
 import { Person } from "../Person";
 
 interface WorkspacesTableProps {
 	Link: CloudUsageLink;
-	rows: CloudUsageRow[];
+	rows: Priced<CloudUsageRow>[];
 	isAdmin: boolean;
 	period: string | undefined;
 	/** Makes the headers sort links, on the Workspaces page. */
@@ -42,7 +43,7 @@ export function WorkspacesTable({
 }: WorkspacesTableProps) {
 	const { i18n } = useLingui();
 	const { formatNumber } = useFormat();
-	const { amount } = useUsageFormat();
+	const { dollars } = useUsageFormat();
 	const head = (by: WorkspacesSort, label: ReactNode) =>
 		sort ? (
 			<Link to={sort.to(by)} className="hover:text-foreground">
@@ -145,7 +146,7 @@ export function WorkspacesTable({
 								{formatNumber(row.hours, { maximumFractionDigits: 0 })}
 							</TableCell>
 							<TableCell className="text-right tabular-nums">
-								{amount({ usd: row.usageUsd, gbHours: row.gbHours })}
+								{dollars(row.usageUsd)}
 							</TableCell>
 						</TableRow>
 					);

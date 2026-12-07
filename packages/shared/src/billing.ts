@@ -505,6 +505,12 @@ export function gbHourPurchase(pack: GbHourPack, gbHours: number): GbHourPack {
 /** The amounts the Buy credits dialog offers, in GB-hours. */
 export const GB_HOUR_PURCHASE_PRESETS = [500, 1000, 2500, 5000];
 
+/** Auto top-up threshold in GB-hours; 0 would never fire. */
+export const AUTO_TOPUP_THRESHOLD = { min: 1, max: 100_000 };
+
+/** What the Auto top-up dialog offers before one is saved, in GB-hours. */
+export const AUTO_TOPUP_DEFAULT = { thresholdGbHours: 100, gbHours: 1000 };
+
 /** Absorbs the float error of a division that should be whole. */
 export const WHOLE_EPSILON = 1e-9;
 
@@ -518,6 +524,19 @@ export function gbHourPurchaseForUsd(
 	if (units < 1) return null;
 	if (gbMinutes < GB_HOUR_PURCHASE.min * 60) return null;
 	if (gbMinutes > GB_HOUR_PURCHASE.max * 60) return null;
+	return { gbMinutes, price: units * pack.price };
+}
+
+/** The threshold a dollar amount sets: whole pack units, never more than the amount; null outside `AUTO_TOPUP_THRESHOLD`. */
+export function autoTopupThresholdForUsd(
+	pack: GbHourPack,
+	usd: number,
+): GbHourPack | null {
+	const units = Math.floor(usd / pack.price + WHOLE_EPSILON);
+	const gbMinutes = units * pack.gbMinutes;
+	if (units < 1) return null;
+	if (gbMinutes < AUTO_TOPUP_THRESHOLD.min * 60) return null;
+	if (gbMinutes > AUTO_TOPUP_THRESHOLD.max * 60) return null;
 	return { gbMinutes, price: units * pack.price };
 }
 

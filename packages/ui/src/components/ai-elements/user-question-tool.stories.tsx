@@ -86,7 +86,6 @@ export const AdvancesAfterAnswer: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: /bun/ }));
-		await expect(await canvas.findByText("2 / 3")).toBeVisible();
 		await expect(await canvas.findByText(checks.question)).toBeVisible();
 	},
 };

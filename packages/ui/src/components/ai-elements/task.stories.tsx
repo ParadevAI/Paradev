@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileCodeIcon } from "lucide-react";
-import { expect } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Task, TaskContent, TaskItem, TaskItemFile, TaskTrigger } from "./task";
 
 function Steps() {
@@ -57,6 +57,25 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Collapsed: Story = {};
+
+export const KeyboardToggle: Story = {
+	play: async ({ canvasElement }) => {
+		const trigger = within(canvasElement).getByRole("button", {
+			name: "Found the duplicate worktree parsers",
+		});
+		await userEvent.tab();
+		await expect(trigger).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() =>
+			expect(trigger).toHaveAttribute("aria-expanded", "true"),
+		);
+		await expect(
+			within(canvasElement).getByText(
+				"Found 3 callers that still use the duplicate parser",
+			),
+		).toBeVisible();
+	},
+};
 
 export const Expanded: Story = { args: { defaultOpen: true } };
 

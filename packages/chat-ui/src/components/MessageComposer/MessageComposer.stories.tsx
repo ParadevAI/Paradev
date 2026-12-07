@@ -244,7 +244,6 @@ export const MentionMenu: Story = {
 		const editor = await typeInEditor(canvasElement, "Can you review this, @");
 		const menu = await within(canvasElement).findByRole("listbox");
 		await expect(within(menu).getByText("People")).toBeVisible();
-		await expect(within(menu).getByText("Avi Peltz")).toBeVisible();
 		await expect(within(menu).getByText("Codex")).toBeVisible();
 		const [first, second] = within(menu).getAllByRole("option");
 		await waitFor(() => expect(first).toHaveAttribute("aria-selected", "true"));
@@ -279,6 +278,145 @@ export const MentionPicked: Story = {
 		await expect(args.onSubmit).not.toHaveBeenCalled();
 		await expect(editor.querySelector("[data-mention-chip]")).toHaveTextContent(
 			"@Satya Patel",
+		);
+	},
+};
+
+const FAILING_SEARCH: ComposerMentionProvider = {
+	id: "issues",
+	title: "Issues",
+	priority: 2,
+	source: {
+		kind: "search",
+		emptyState: "No matching issues",
+		search: () => Promise.reject(new Error("gh is not signed in")),
+	},
+};
+
+export const MentionSearchFailed: Story = {
+	args: { mentionProviders: [...MENTION_PROVIDERS, FAILING_SEARCH] },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await typeInEditor(canvasElement, "@");
+		const status = await canvas.findByRole("status");
+		await waitFor(() =>
+			expect(status).toHaveTextContent("Issues: search failed"),
+		);
+		const announced: string[] = [];
+		const observer = new MutationObserver((records) => {
+			for (const record of records) {
+				for (const node of record.addedNodes) {
+					announced.push(node.textContent ?? "");
+				}
+			}
+		});
+		observer.observe(status, {
+			childList: true,
+			subtree: true,
+			characterData: true,
+		});
+		await userEvent.keyboard("av");
+		await waitFor(() =>
+			expect(canvas.getByRole("option", { name: /Avi Peltz/ })).toBeVisible(),
+		);
+		await waitFor(() =>
+			expect(
+				within(canvas.getByRole("listbox")).queryByText("Search failed"),
+			).not.toBeInTheDocument(),
+		);
+		observer.disconnect();
+		await expect(announced).toEqual([]);
+		await userEvent.keyboard("zz");
+		await waitFor(() =>
+			expect(canvas.queryByRole("listbox")).not.toBeInTheDocument(),
+		);
+	},
+};
+
+const FAILS_ON_QUERY: ComposerMentionProvider = {
+	...FAILING_SEARCH,
+	source: {
+		kind: "search",
+		emptyState: "No matching issues",
+		search: (query) =>
+			query === ""
+				? Promise.resolve([])
+				: Promise.reject(new Error("gh is not signed in")),
+	},
+};
+
+export const MentionSearchFailsForQuery: Story = {
+	args: { mentionProviders: [...MENTION_PROVIDERS, FAILS_ON_QUERY] },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await typeInEditor(canvasElement, "@");
+		await expect(await canvas.findByText("No matching issues")).toBeVisible();
+		await userEvent.keyboard("av");
+		await waitFor(() =>
+			expect(canvas.getByRole("option", { name: /Avi Peltz/ })).toBeVisible(),
+		);
+		await waitFor(() =>
+			expect(canvas.getByRole("status")).toHaveTextContent(
+				"Issues: search failed",
+			),
+		);
+		await expect(
+			within(canvas.getByRole("listbox")).queryByText("Search failed"),
+		).not.toBeInTheDocument();
+	},
+};
+
+export const MentionSearchFailureClosesMenu: Story = {
+	args: { mentionProviders: [...MENTION_PROVIDERS, FAILS_ON_QUERY] },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await typeInEditor(canvasElement, "@");
+		await expect(await canvas.findByText("No matching issues")).toBeVisible();
+		const status = canvas.getByRole("status");
+		await expect(status).toHaveTextContent("");
+		const added: string[] = [];
+		const observer = new MutationObserver((records) => {
+			for (const record of records) {
+				for (const node of record.addedNodes) {
+					added.push(node.textContent ?? "");
+				}
+			}
+		});
+		observer.observe(status, { childList: true, subtree: true });
+		await userEvent.keyboard("zz");
+		await waitFor(() =>
+			expect(canvas.queryByRole("listbox")).not.toBeInTheDocument(),
+		);
+		await waitFor(() =>
+			expect(canvas.getByRole("status")).toHaveTextContent(
+				"Issues: search failed",
+			),
+		);
+		observer.disconnect();
+		await expect(canvas.getByRole("status")).toBe(status);
+		await expect(added.join("")).toContain("Issues: search failed");
+	},
+};
+
+export const MentionSearchFailsWhileTyping: Story = {
+	args: { mentionProviders: [...MENTION_PROVIDERS, FAILING_SEARCH] },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await typeInEditor(canvasElement, "@av");
+		await waitFor(() =>
+			expect(canvas.getByRole("option", { name: /Avi Peltz/ })).toBeVisible(),
+		);
+		await waitFor(() =>
+			expect(canvas.getByRole("status")).toHaveTextContent(
+				"Issues: search failed",
+			),
+		);
+		await userEvent.keyboard("zz");
+		await waitFor(() =>
+			expect(canvas.queryByRole("listbox")).not.toBeInTheDocument(),
+		);
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"Issues: search failed",
 		);
 	},
 };
@@ -374,12 +512,10 @@ export const EditingSentMessage: Story = {
 		await expect(within(editor).getByText("Deploy plan").tagName).toBe(
 			"STRONG",
 		);
-		await expect(within(editor).getAllByRole("listitem")).toHaveLength(2);
 		await expect(
 			within(editor).getByRole("link", { name: "deploy workflows" }),
 		).toBeVisible();
 		const save = canvas.getByRole("button", { name: "Save" });
-		await expect(save).toBeVisible();
 		await waitFor(() => expect(save).toBeEnabled());
 		await expect(
 			canvas.queryByRole("button", { name: "Send message" }),

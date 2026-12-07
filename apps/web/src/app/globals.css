@@ -23,3 +23,16 @@
 	--color-fill-hover: var(--fill-hover);
 	--color-fill-selected: var(--fill-selected);
 }
+
+@theme {
+	--animate-draw-check: draw-check 400ms ease-out 150ms both;
+
+	@keyframes draw-check {
+		from {
+			stroke-dashoffset: 1;
+		}
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+}

@@ -49,7 +49,6 @@ stub(sandbox, {
 		boxCalls.push(`stop:${name}`);
 		return { sessionId: null };
 	},
-	agentToolsDrive: async () => "agent-tools",
 	forkWorkspaceDrive: async (from: string, name: string) => {
 		if (forkError) throw forkError;
 		forks.push(`${from}->${name}`);

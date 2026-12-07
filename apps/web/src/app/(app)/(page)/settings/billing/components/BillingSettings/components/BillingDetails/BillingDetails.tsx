@@ -6,6 +6,7 @@ import {
 } from "@superset/ui/billing-details";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/react";
+import { CARD_BRAND_ICONS } from "../../constants";
 
 interface BillingDetailsProps {
 	onEdit: (flowType: BillingPortalFlow) => void;
@@ -28,6 +29,7 @@ export function BillingDetails({
 				onEdit={onEdit}
 				isOpeningPortal={isOpeningPortal}
 				linkIconSrc="/stripe-link.png"
+				cardBrandIconSrcs={CARD_BRAND_ICONS}
 			/>
 		</div>
 	);

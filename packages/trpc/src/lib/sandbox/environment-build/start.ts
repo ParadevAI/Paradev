@@ -24,6 +24,7 @@ import {
 	STALE_BUILD_MS,
 } from "./limits";
 import { nextManualBuildAt } from "./policy";
+import { recordBuildSession, recordBuildWorkflowRun } from "./store";
 
 export type BuildRefusalReason =
 	| "not-found"
@@ -74,12 +75,23 @@ export async function expireStaleBuilds(environmentId: string): Promise<void> {
 
 export async function deleteStaleBuildBoxes(
 	buildIds: readonly string[],
-	remove: (name: string) => Promise<unknown> = deleteSandbox,
+	remove: (name: string, buildId: string) => Promise<unknown> = (
+		name,
+		buildId,
+	) =>
+		deleteSandbox(name, {
+			beforeDelete: (sessionId) => recordBuildSession(buildId, sessionId),
+		}),
 ): Promise<void> {
-	for (const name of buildIds.flatMap(buildBoxNames)) {
-		await remove(name).catch((error: unknown) =>
-			console.error(`[environment-build] could not delete box ${name}`, error),
-		);
+	for (const buildId of buildIds) {
+		for (const name of buildBoxNames(buildId)) {
+			await remove(name, buildId).catch((error: unknown) =>
+				console.error(
+					`[environment-build] could not delete box ${name}`,
+					error,
+				),
+			);
+		}
 	}
 }
 
@@ -188,9 +200,16 @@ export async function startEnvironmentBuild(args: {
 		throw error;
 	}
 	if (!build) throw new Error("Could not record the build");
+	await startBuildWorkflow(build);
+	return build;
+}
 
+export async function startBuildWorkflow(
+	build: Pick<SelectEnvironmentBuild, "id" | "environmentId">,
+): Promise<void> {
+	let run: Awaited<ReturnType<typeof start>>;
 	try {
-		await start(environmentBuildWorkflow, [build.id], {
+		run = await start(environmentBuildWorkflow, [build.id], {
 			attributes: { buildId: build.id, environmentId: build.environmentId },
 		});
 	} catch (error) {
@@ -204,5 +223,10 @@ export async function startEnvironmentBuild(args: {
 			.where(eq(environmentBuilds.id, build.id));
 		throw error;
 	}
-	return build;
+	await recordBuildWorkflowRun(build.id, run.runId).catch((error: unknown) =>
+		console.error(
+			`[environment-build] could not record workflow run ${run.runId} for build ${build.id}`,
+			error,
+		),
+	);
 }

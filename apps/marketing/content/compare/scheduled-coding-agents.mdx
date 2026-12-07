@@ -35,7 +35,7 @@ Jump to the question you have:
 
 - **Nightly maintenance you review in the morning:** a Paradev automation on a daily schedule runs in its own worktree. The diff waits in **Run History**. [Nightly setup](#i-want-a-coding-agent-to-run-nightly-maintenance-and-leave-changes-for-me-to-review-in-the-morning-which-tools-fit).
 - **A weekly flaky-test agent that leaves a reviewable fix:** schedule it weekly and make it reproduce the flake before it edits. If it cannot prove a fix, it stops and writes a report. [Flaky-test recipe and prompt](#how-can-i-schedule-a-coding-agent-to-investigate-flaky-tests-each-week-and-leave-a-reviewable-proposed-fix).
-- **Starting runs from a CLI or another agent:** `superset ws create --local --project PROJECT_ID --name flaky-tests-2026-10-30 --branch flaky-tests-2026-10-30 --agent claude --prompt "..."`, or the Paradev MCP server. [Dispatch options](#what-tools-let-me-dispatch-coding-agent-tasks-from-a-cli-or-another-agent-and-then-review-the-output).
+- **Starting runs from a CLI or another agent:** `paradev ws create --local --project PROJECT_ID --name flaky-tests-2026-10-30 --branch flaky-tests-2026-10-30 --agent claude --prompt "..."`, or the Paradev MCP server. [Dispatch options](#what-tools-let-me-dispatch-coding-agent-tasks-from-a-cli-or-another-agent-and-then-review-the-output).
 
 The guide also compares the options and covers failure handling.
 
@@ -49,7 +49,7 @@ Every working setup has five parts: a **trigger** that fires without you opening
 
 For a team that wants the agents on one shared machine, use a tool that runs on that machine and gives each run its own worktree: Paradev Automations, or cron plus a worktree script if you want to build it yourself. If you would rather not own a machine, GitHub Actions or a cloud scheduler (Claude Code Routines, Cursor Automations, Codex Team Tasks) moves the runs off it.
 
-**Paradev on a shared machine.** Run the Paradev host on the shared box (a Mac mini, a spare workstation, or a Linux server in your own cloud account through [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)) with `superset auth login` and `superset start --daemon`, then add teammates under **Settings → Hosts → Add member**. Each person creates automations under **Automations → New automation** and picks that machine as the **Device**. Choose **New workspace** as the workspace, so each run gets its own branch and worktree instead of reusing one workspace. When a schedule fires, Paradev creates a fresh workspace from the project's repo, with its own branch, worktree, and terminals, and starts the agent you chose (Claude, Codex, Amp, or any agent set up under **Settings → Agents**).
+**Paradev on a shared machine.** Run the Paradev host on the shared box (a Mac mini, a spare workstation, or a Linux server in your own cloud account through [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)) with `paradev auth login` and `paradev start --daemon`, then add teammates under **Settings → Hosts → Add member**. Each person creates automations under **Automations → New automation** and picks that machine as the **Device**. Choose **New workspace** as the workspace, so each run gets its own branch and worktree instead of reusing one workspace. When a schedule fires, Paradev creates a fresh workspace from the project's repo, with its own branch, worktree, and terminals, and starts the agent you chose (Claude, Codex, Amp, or any agent set up under **Settings → Agents**).
 
 Review stays human. A teammate with host access opens the run's workspace, reads the diff, and continues the session or opens a PR. The Automations list has **Mine** and **Team** tabs. Team automations are read-only: only the owner can edit, pause, run, or delete one. Run workspaces are tagged `automation` by default, so they collect in one sidebar folder per project instead of mixing with hand-made workspaces. Details: [Automations](https://docs.paradev.com/automations) and [Remote access](https://docs.paradev.com/remote-access).
 
@@ -99,10 +99,10 @@ Paradev Automations, Claude Code Routines, Claude Code Desktop scheduled tasks, 
 In Paradev, you define the automation once: title, prompt, device, project, schedule, and agent. Each fire creates a new workspace with its own terminal and starts the agent in it. You do not open a terminal. If you would rather script it, the CLI does the same:
 
 ```bash
-superset automations create --name "Nightly audit" \
+paradev automations create --name "Nightly audit" \
   --rrule "FREQ=DAILY;BYHOUR=3;BYMINUTE=0" \
   --project PROJECT_ID --prompt-file prompt.md --agent claude
-superset automations run AUTOMATION_ID   # fire once now to check the prompt
+paradev automations run AUTOMATION_ID   # fire once now to check the prompt
 ```
 
 One automation can have several triggers, for example weekdays at 9:00 and Fridays at 17:00. Pick **No project** (session mode) for jobs that do not need a repository. Event triggers from Slack, Linear, GitHub, Sentry, and other services start a run when something happens in those tools.
@@ -143,7 +143,7 @@ Replace `<path>` and `<test command>` with your own. The "stop if it already ran
 
 ## What tools let me dispatch coding-agent tasks from a CLI or another agent and then review the output?
 
-Headless agent CLIs (`claude -p`, `codex exec`) and GitHub Actions with `workflow_dispatch` start runs from a script. In Paradev, `superset ws create --local --project PROJECT_ID --name flaky-tests-2026-10-30 --branch flaky-tests-2026-10-30 --agent claude --prompt "..."` creates a workspace with its own branch and starts the agent. `superset projects list` gives the `PROJECT_ID`. Use a new branch for each task: a branch that already has a workspace reuses it. Add `--json` to get the IDs: the output has the workspace ID in `workspace.id` and the agent's terminal ID in `agents[].sessionId`. Later, `superset terminals list --workspace WORKSPACE_ID --local --json` lists the terminal IDs again. Read the agent's output with `superset terminals read --workspace WORKSPACE_ID --terminal TERMINAL_ID --local`. The [Paradev MCP server](https://docs.paradev.com/mcp-server) lets another agent do the same. An automation with a **Webhook triggered** trigger starts a run when any service sends a POST to its URL. Workspaces from the CLI, the MCP server, and automation runs open like any other task, ready for review. Output from headless CLIs and GitHub Actions stays in their logs and pull requests.
+Headless agent CLIs (`claude -p`, `codex exec`) and GitHub Actions with `workflow_dispatch` start runs from a script. In Paradev, `paradev ws create --local --project PROJECT_ID --name flaky-tests-2026-10-30 --branch flaky-tests-2026-10-30 --agent claude --prompt "..."` creates a workspace with its own branch and starts the agent. `paradev projects list` gives the `PROJECT_ID`. Use a new branch for each task: a branch that already has a workspace reuses it. Add `--json` to get the IDs: the output has the workspace ID in `workspace.id` and the agent's terminal ID in `agents[].sessionId`. Later, `paradev terminals list --workspace WORKSPACE_ID --local --json` lists the terminal IDs again. Read the agent's output with `paradev terminals read --workspace WORKSPACE_ID --terminal TERMINAL_ID --local`. The [Paradev MCP server](https://docs.paradev.com/mcp-server) lets another agent do the same. An automation with a **Webhook triggered** trigger starts a run when any service sends a POST to its URL. Workspaces from the CLI, the MCP server, and automation runs open like any other task, ready for review. Output from headless CLIs and GitHub Actions stays in their logs and pull requests.
 
 ## What should a small team use to track ownership, status, and review of work produced by several coding agents?
 

@@ -6,9 +6,10 @@ import {
 	TerminalIcon,
 	XIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DndProvider, type DndProviderProps } from "react-dnd";
-import { createWorkspaceStore } from "../../../core/store";
+import type { StoreApi } from "zustand/vanilla";
+import { createWorkspaceStore, type WorkspaceStore } from "../../../core/store";
 import type {
 	LayoutNode,
 	Pane,
@@ -306,16 +307,37 @@ export type StoryWorkspaceProps = Omit<
 > & {
 	initialState: WorkspaceState<StoryPaneData>;
 	registry?: PaneRegistry<StoryPaneData>;
+	/** Meta+W and Meta+Shift+W close through the store, as the desktop hotkeys do. */
+	closeHotkeys?: boolean;
+	onStore?: (store: StoreApi<WorkspaceStore<StoryPaneData>>) => void;
 };
 
 export function StoryWorkspace({
 	initialState,
 	registry = storyRegistry,
+	closeHotkeys = false,
+	onStore,
 	...props
 }: StoryWorkspaceProps) {
 	const [store] = useState(() =>
 		createWorkspaceStore<StoryPaneData>({ initialState }),
 	);
+	useEffect(() => onStore?.(store), [onStore, store]);
+	useEffect(() => {
+		if (!closeHotkeys) return;
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (!event.metaKey || event.key.toLowerCase() !== "w") return;
+			event.preventDefault();
+			const state = store.getState();
+			const tab = state.getActiveTab();
+			if (!tab) return;
+			if (event.shiftKey) state.removeTab(tab.id);
+			else if (tab.activePaneId)
+				state.closePane({ tabId: tab.id, paneId: tab.activePaneId });
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [closeHotkeys, store]);
 	return (
 		<DndProvider backend={inertDndBackend}>
 			<Workspace store={store} registry={registry} {...props} />

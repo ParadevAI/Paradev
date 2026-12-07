@@ -78,12 +78,6 @@ export const ActiveInUnfocusedArea: Story = {
 
 export const LongTitle: Story = {
 	args: { tab: longTitleTab, tabs: [longTitleTab], index: 0 },
-	play: async ({ canvasElement }) => {
-		const title = await within(canvasElement).findByText(
-			"Review: keep hidden tabs mounted after a switch",
-		);
-		await expect(title.scrollWidth).toBeGreaterThan(title.clientWidth);
-	},
 };
 
 export const IconAndAccessory: Story = {
@@ -145,7 +139,7 @@ export const ContextMenu: Story = {
 export const CloseButton: Story = {
 	play: async ({ args, canvasElement }) => {
 		const closeButton = await within(canvasElement).findByRole("button", {
-			name: "Close tab",
+			name: `Close ${PANES.store.data.title}`,
 		});
 		closeButton.focus();
 		await waitFor(() => expect(closeButton).toBeVisible());

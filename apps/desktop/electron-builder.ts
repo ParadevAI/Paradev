@@ -187,7 +187,17 @@ const config: Configuration = {
 	// Setting depends replaces electron-builder's default list, so it is repeated here.
 	deb: {
 		compression: "gz",
-		packageName: "superset",
+		packageName: "paradev",
+		fpm: [
+			"--provides",
+			"superset",
+			"--conflicts",
+			"superset",
+			"--replaces",
+			"superset",
+		],
+		afterInstall: "linux/after-install.tpl",
+		afterRemove: "linux/after-remove.tpl",
 		maintainer: "Paradev <support@paradev.com>",
 		depends: [
 			"libgtk-3-0",

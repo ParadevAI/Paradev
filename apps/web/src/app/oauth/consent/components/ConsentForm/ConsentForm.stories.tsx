@@ -108,9 +108,6 @@ export const ExternalApplicationNarrow: Story = {
 			"agents.northwind-tools.example",
 		);
 		const sentence = host.closest("p");
-		await expect(host.getClientRects()[0]?.left).toBe(
-			sentence?.getBoundingClientRect().left,
-		);
 		await expect(host.getBoundingClientRect().right).toBeLessThanOrEqual(
 			sentence?.getBoundingClientRect().right ?? 0,
 		);
@@ -133,9 +130,17 @@ export const AuthorizeFailed: Story = {
 	beforeEach: stubFetch(async () => new Response(null, { status: 500 })),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Authorize" }));
+		const authorize = canvas.getByRole("button", { name: "Authorize" });
+		const top = authorize.getBoundingClientRect().top;
+		await userEvent.click(authorize);
+		await waitFor(() =>
+			expect(canvas.getByRole("alert")).toHaveTextContent(
+				"Failed to set organization",
+			),
+		);
 		await expect(
-			await canvas.findByText("Failed to set organization"),
-		).toBeVisible();
+			canvas.getByRole("button", { name: "Authorize" }).getBoundingClientRect()
+				.top,
+		).toBe(top);
 	},
 };

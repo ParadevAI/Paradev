@@ -13,6 +13,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@superset/ui/select";
+import { useRef } from "react";
 import { HiXMark } from "react-icons/hi2";
 import {
 	ACQUISITION_SOURCE_OTHER_MAX_LENGTH,
@@ -55,6 +56,7 @@ export function AcquisitionSourceRow({
 }: AcquisitionSourceRowProps) {
 	const { t, i18n } = useLingui();
 	const question = t`How did you hear about Paradev?`;
+	const selectTriggerRef = useRef<HTMLButtonElement>(null);
 
 	const labelText = (label: MessageDescriptor | string) =>
 		typeof label === "string" ? label : i18n._(label);
@@ -86,6 +88,7 @@ export function AcquisitionSourceRow({
 						}}
 					>
 						<SelectTrigger
+							ref={selectTriggerRef}
 							size="sm"
 							className="w-auto min-w-48 px-2"
 							aria-label={question}
@@ -111,7 +114,10 @@ export function AcquisitionSourceRow({
 							className="text-muted-foreground"
 							disabled={disabled}
 							aria-label={t`Clear answer`}
-							onClick={() => onChange(EMPTY_ACQUISITION_SOURCE_ANSWER)}
+							onClick={() => {
+								onChange(EMPTY_ACQUISITION_SOURCE_ANSWER);
+								selectTriggerRef.current?.focus();
+							}}
 						>
 							<HiXMark className="size-4" />
 						</Button>

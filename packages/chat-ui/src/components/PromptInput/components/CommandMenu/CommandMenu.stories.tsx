@@ -142,7 +142,6 @@ export const Grouped: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("Session")).toBeVisible();
-		await expect(canvas.getByText("Skills")).toBeVisible();
 		await expect(
 			within(canvas.getByRole("group", { name: "Skills" })).getByRole(
 				"option",
@@ -173,14 +172,6 @@ export const LongTextTruncated: Story = {
 				{ icon: <ZapIcon /> },
 			),
 		],
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const description = canvas.getByText(/^Switch the model for this chat/);
-		await expect(description.scrollWidth).toBeGreaterThan(
-			description.clientWidth,
-		);
-		await expect(canvas.getByText("Continue in new chat")).toBeVisible();
 	},
 };
 

@@ -153,6 +153,7 @@ export function PageSharePopover({
 				align="end"
 				collisionPadding={8}
 				className="w-[32rem] max-w-(--radix-popover-content-available-width) p-0"
+				aria-label={t({ message: "Share page" })}
 				onInteractOutside={keepOpenForToasts}
 				onEscapeKeyDown={keepOpenWhileInviting}
 			>
@@ -249,7 +250,11 @@ export function PageSharePopover({
 								)
 							}
 						>
-							<SelectTrigger size="sm" className="w-full">
+							<SelectTrigger
+								size="sm"
+								className="w-full"
+								aria-label={t({ message: "Shared version" })}
+							>
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent className="w-(--radix-select-trigger-width)">

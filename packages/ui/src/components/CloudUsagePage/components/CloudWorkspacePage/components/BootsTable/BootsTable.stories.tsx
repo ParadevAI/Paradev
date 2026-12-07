@@ -5,9 +5,10 @@ import {
 	workspaceArgs,
 } from "../../../../fixtures";
 import type { CloudBoots } from "../../../../types";
+import type { Priced } from "../../../../utils/priced";
 import { BootsTable } from "./BootsTable";
 
-type Boot = CloudBoots["items"][number];
+type Boot = Priced<CloudBoots>["items"][number];
 
 const RATE = 0.06;
 const range = workspaceArgs("asleep").workspace.data?.range ?? {
@@ -56,7 +57,7 @@ const everyEnding: Boot[] = [
 	boot(9, 150, "unknown"),
 ];
 
-const page = (items: Boot[]): CloudBoots => ({
+const page = (items: Boot[]): Priced<CloudBoots> => ({
 	range,
 	items,
 	nextCursor: null,
@@ -73,7 +74,14 @@ const meta = {
 		),
 		withSettingsShell,
 	],
-	args: { pages: pagesQuery([page(everyEnding)]) },
+	args: {
+		pages: pagesQuery([page(everyEnding)]),
+		rowCount: everyEnding.length,
+		page: 0,
+		onPage: () => undefined,
+		rows: 15,
+		onRows: () => undefined,
+	},
 } satisfies Meta<typeof BootsTable>;
 
 export default meta;
@@ -82,9 +90,11 @@ type Story = StoryObj<typeof meta>;
 /** Every ending a boot can have, a boot still running, and one whose ending was not recorded. */
 export const EveryEnding: Story = {};
 
-export const NoBoots: Story = { args: { pages: pagesQuery([page([])]) } };
+export const NoBoots: Story = {
+	args: { pages: pagesQuery([page([])]), rowCount: 0 },
+};
 
-export const MoreToLoad: Story = {
+export const FirstPage: Story = {
 	args: {
 		pages: {
 			...pagesQuery([page(everyEnding.slice(0, 4))]),
@@ -93,7 +103,7 @@ export const MoreToLoad: Story = {
 	},
 };
 
-export const LoadingMore: Story = {
+export const LoadingNextPage: Story = {
 	args: {
 		pages: {
 			...pagesQuery([page(everyEnding.slice(0, 4))]),
@@ -103,10 +113,20 @@ export const LoadingMore: Story = {
 	},
 };
 
+export const SecondPage: Story = {
+	args: {
+		pages: pagesQuery([
+			page(everyEnding.slice(0, 4)),
+			page(everyEnding.slice(4)),
+		]),
+		page: 1,
+	},
+};
+
 export const Loading: Story = {
-	args: { pages: pagesQuery<CloudBoots>(undefined) },
+	args: { pages: pagesQuery<Priced<CloudBoots>>(undefined) },
 };
 
 export const LoadError: Story = {
-	args: { pages: pagesQuery<CloudBoots>(undefined, true) },
+	args: { pages: pagesQuery<Priced<CloudBoots>>(undefined, true) },
 };

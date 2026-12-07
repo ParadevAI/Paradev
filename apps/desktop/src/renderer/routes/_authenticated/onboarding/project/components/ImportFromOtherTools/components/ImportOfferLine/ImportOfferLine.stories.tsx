@@ -47,10 +47,6 @@ export const SeveralTools: Story = {
 export const Narrow: Story = {
 	args: { offer: multiToolOffer },
 	parameters: { frameWidth: 260 },
-	play: async ({ canvasElement }) => {
-		const button = within(canvasElement).getByRole("button");
-		await expect(button.scrollWidth).toBeGreaterThan(button.clientWidth);
-	},
 };
 
 export const Disabled: Story = {

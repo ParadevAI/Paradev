@@ -1,4 +1,4 @@
-export type ChipLayout = "full" | "compact" | "repo-and-more" | "more";
+export type ChipLayout = "full" | "compact" | "repo-and-more" | "more" | "none";
 
 export interface ChipWidths {
 	repoFull: number;
@@ -35,15 +35,13 @@ export function chipLayoutWidths(widths: ChipWidths): [ChipLayout, number][] {
 	return layouts;
 }
 
-/** The widest layout whose chips fit in `available` pixels; the narrowest one when none fits. */
+/** The widest layout whose chips fit in `available` pixels; no chips when none fits. */
 export function pickChipLayout(
 	available: number,
 	widths: ChipWidths,
 ): ChipLayout {
-	const layouts = chipLayoutWidths(widths);
-	const fitting = layouts.find(([, width]) => width <= available);
-	const narrowest = layouts.reduce((least, layout) =>
-		layout[1] < least[1] ? layout : least,
+	const fitting = chipLayoutWidths(widths).find(
+		([, width]) => width <= available,
 	);
-	return (fitting ?? narrowest)[0];
+	return fitting?.[0] ?? "none";
 }
