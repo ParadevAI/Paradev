@@ -1896,6 +1896,9 @@ msgstr "Маю одну погану звичку: прокидаюся сере
 msgid "A host must have at least one owner."
 msgstr "У хоста має бути принаймні один власник."
 
+msgid "A link asked to turn on the microphone."
+msgstr "Посилання хоче увімкнути мікрофон."
+
 msgid "A living reference of every component exported from"
 msgstr "Живий довідник усіх компонентів, що експортуються з"
 
@@ -2790,6 +2793,9 @@ msgstr "Дозволити цю дію?"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "Дозволити цій сторінці використовувати {pluginLabel}?"
+
+msgid "Allow this voice action?"
+msgstr "Дозволити цю голосову дію?"
 
 msgid "Allowed"
 msgstr "Дозволено"
@@ -6790,11 +6796,17 @@ msgstr "Створи завдання на виправлення помилки
 msgid "Create a task to kick off your first agent session."
 msgstr "Створіть завдання, щоб почати свій перший сеанс агента."
 
+msgid "Create a task?"
+msgstr "Створити завдання?"
+
 msgid "Create a team"
 msgstr "Створити команду"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "Створи робочий простір для функції автентифікації на моєму MacBook"
+
+msgid "Create a workspace?"
+msgstr "Створити робочий простір?"
 
 msgid "Create account"
 msgstr "Створити обліковий запис"
@@ -17722,6 +17734,9 @@ msgstr "Ребейз стека"
 msgid "Restart"
 msgstr "Перезапустити"
 
+msgid "Restart {workspace}?"
+msgstr "Перезапустити {workspace}?"
+
 msgid "Restart all terminals?"
 msgstr "Перезапустити всі термінали?"
 
@@ -18996,6 +19011,9 @@ msgstr "Власний хостинг"
 msgid "Send"
 msgstr "Надіслати"
 
+msgid "Send a message in {workspace}?"
+msgstr "Надіслати повідомлення в {workspace}?"
+
 msgid "Send a message to start this chat."
 msgstr "Надішліть повідомлення, щоб почати цей чат."
 
@@ -20249,6 +20267,9 @@ msgstr "Нових зірок за день"
 msgid "Stars gained per week"
 msgstr "Нових зірок за тиждень"
 
+msgid "Start"
+msgstr "Запустити"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "Початок"
@@ -20273,6 +20294,9 @@ msgstr "Запускайте агентів автоматично: за пом�
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Запускайте агента за розкладом, за подією у ваших інструментах або через вебхук. Кожен запуск відкриває робочий простір, який можна перевірити."
+
+msgid "Start an agent in {workspace}?"
+msgstr "Запустити агента в {workspace}?"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Запустіть агента або термінал, щоб почати роботу в цьому робочому просторі."
@@ -20315,6 +20339,9 @@ msgstr "Скрипт запуску"
 
 msgid "Start voice mode"
 msgstr "Увімкнути голосовий режим"
+
+msgid "Start voice mode?"
+msgstr "Запустити голосовий режим?"
 
 msgid "Start with the work."
 msgstr "Почніть із роботи."
@@ -20462,6 +20489,9 @@ msgstr "Зупинити {label}"
 
 msgid "Stop {name}"
 msgstr "Зупинити {name}"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "Зупинити агента в {workspace}?"
 
 msgid "Stop dictation"
 msgstr "Зупинити диктування"

@@ -1902,6 +1902,9 @@ msgstr "Kebiasaan buruk saya adalah terbangun dengan sebuah ide di tengah malam 
 msgid "A host must have at least one owner."
 msgstr "Sebuah host harus punya setidaknya satu pemilik."
 
+msgid "A link asked to turn on the microphone."
+msgstr "Sebuah tautan meminta untuk menyalakan mikrofon."
+
 msgid "A living reference of every component exported from"
 msgstr "Referensi hidup untuk setiap komponen yang diekspor dari"
 
@@ -2796,6 +2799,9 @@ msgstr "Izinkan tindakan ini?"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "Izinkan halaman ini menggunakan {pluginLabel}?"
+
+msgid "Allow this voice action?"
+msgstr "Izinkan tindakan suara ini?"
 
 msgid "Allowed"
 msgstr "Diizinkan"
@@ -6796,11 +6802,17 @@ msgstr "Buat tugas untuk memperbaiki bug login"
 msgid "Create a task to kick off your first agent session."
 msgstr "Buat sebuah tugas untuk memulai sesi agen pertama Anda."
 
+msgid "Create a task?"
+msgstr "Buat tugas?"
+
 msgid "Create a team"
 msgstr "Buat sebuah tim"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "Buat workspace untuk fitur auth di MacBook saya"
+
+msgid "Create a workspace?"
+msgstr "Buat workspace?"
 
 msgid "Create account"
 msgstr "Buat akun"
@@ -17728,6 +17740,9 @@ msgstr "Restack"
 msgid "Restart"
 msgstr "Restart"
 
+msgid "Restart {workspace}?"
+msgstr "Restart {workspace}?"
+
 msgid "Restart all terminals?"
 msgstr "Mulai ulang semua terminal?"
 
@@ -19002,6 +19017,9 @@ msgstr "Hosting mandiri"
 msgid "Send"
 msgstr "Kirim"
 
+msgid "Send a message in {workspace}?"
+msgstr "Kirim pesan di {workspace}?"
+
 msgid "Send a message to start this chat."
 msgstr "Kirim pesan untuk memulai obrolan ini."
 
@@ -20255,6 +20273,9 @@ msgstr "Star yang didapat per hari"
 msgid "Stars gained per week"
 msgstr "Star yang didapat per minggu"
 
+msgid "Start"
+msgstr "Mulai"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "Mulai"
@@ -20279,6 +20300,9 @@ msgstr "Mulai agen secara otomatis: dari error Sentry, isu Linear, pull request 
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Mulai agen dari jadwal, peristiwa di alat Anda, atau webhook. Setiap run membuka workspace yang bisa Anda tinjau."
+
+msgid "Start an agent in {workspace}?"
+msgstr "Mulai agen di {workspace}?"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Mulai sebuah agen atau terminal untuk mulai bekerja di workspace ini."
@@ -20321,6 +20345,9 @@ msgstr "Skrip mulai"
 
 msgid "Start voice mode"
 msgstr "Mulai mode suara"
+
+msgid "Start voice mode?"
+msgstr "Mulai mode suara?"
 
 msgid "Start with the work."
 msgstr "Mulai dari pekerjaannya."
@@ -20468,6 +20495,9 @@ msgstr "Hentikan {label}"
 
 msgid "Stop {name}"
 msgstr "Hentikan {name}"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "Hentikan agen di {workspace}?"
 
 msgid "Stop dictation"
 msgstr "Hentikan dikte"

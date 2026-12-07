@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useSession } from "@/lib/auth/client";
 import { onRealtimeNudge } from "@/lib/realtime/nudgeBus";
 import { apiClient } from "@/lib/trpc/client";
+import { confirmWrite } from "../confirmWrite";
 import { VoiceSessionController } from "../session/VoiceSessionController";
 import { createVoiceData } from "../tools/data";
 import { WebRtcTransport } from "../transport/WebRtcTransport";
@@ -78,6 +79,7 @@ export function useVoiceSession(): VoiceSessionHandle {
 			},
 			getPathname: () => currentPathname,
 			onRealtimeNudge,
+			confirmWrite,
 			newId: randomUUID,
 			now: Date.now,
 		});

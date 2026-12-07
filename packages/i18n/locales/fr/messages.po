@@ -1902,6 +1902,9 @@ msgstr "J’ai une mauvaise habitude : me réveiller avec une idée en pleine nu
 msgid "A host must have at least one owner."
 msgstr "Un hôte doit avoir au moins un propriétaire."
 
+msgid "A link asked to turn on the microphone."
+msgstr "Un lien demande d’activer le micro."
+
 msgid "A living reference of every component exported from"
 msgstr "Une référence vivante de chaque composant exporté depuis"
 
@@ -2796,6 +2799,9 @@ msgstr "Autoriser cette action ?"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "Autoriser cette page à utiliser {pluginLabel} ?"
+
+msgid "Allow this voice action?"
+msgstr "Autoriser cette action vocale ?"
 
 msgid "Allowed"
 msgstr "Autorisé"
@@ -6796,11 +6802,17 @@ msgstr "Crée une tâche pour corriger le bug de connexion"
 msgid "Create a task to kick off your first agent session."
 msgstr "Créez une tâche pour lancer votre première session d'agent."
 
+msgid "Create a task?"
+msgstr "Créer une tâche ?"
+
 msgid "Create a team"
 msgstr "Créer une équipe"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "Crée un espace de travail pour la fonctionnalité d'authentification sur mon MacBook"
+
+msgid "Create a workspace?"
+msgstr "Créer un espace de travail ?"
 
 msgid "Create account"
 msgstr "Créer un compte"
@@ -17728,6 +17740,9 @@ msgstr "Réempiler"
 msgid "Restart"
 msgstr "Redémarrer"
 
+msgid "Restart {workspace}?"
+msgstr "Redémarrer {workspace} ?"
+
 msgid "Restart all terminals?"
 msgstr "Redémarrer tous les terminaux ?"
 
@@ -19002,6 +19017,9 @@ msgstr "Auto-hébergé"
 msgid "Send"
 msgstr "Envoyer"
 
+msgid "Send a message in {workspace}?"
+msgstr "Envoyer un message dans {workspace} ?"
+
 msgid "Send a message to start this chat."
 msgstr "Envoyez un message pour démarrer ce chat."
 
@@ -20255,6 +20273,9 @@ msgstr "Étoiles gagnées par jour"
 msgid "Stars gained per week"
 msgstr "Étoiles gagnées par semaine"
 
+msgid "Start"
+msgstr "Démarrer"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "Début"
@@ -20279,6 +20300,9 @@ msgstr "Démarrez des agents automatiquement : à partir d’une erreur Sentry, 
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Lancez un agent selon un planning, sur un événement de vos outils ou via un webhook. Chaque exécution ouvre un espace de travail que vous pouvez relire."
+
+msgid "Start an agent in {workspace}?"
+msgstr "Démarrer un agent dans {workspace} ?"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Démarrez un agent ou un terminal pour commencer à travailler dans cet espace de travail."
@@ -20321,6 +20345,9 @@ msgstr "Script de démarrage"
 
 msgid "Start voice mode"
 msgstr "Démarrer le mode vocal"
+
+msgid "Start voice mode?"
+msgstr "Démarrer le mode vocal ?"
 
 msgid "Start with the work."
 msgstr "Commencez par le travail."
@@ -20468,6 +20495,9 @@ msgstr "Arrêter {label}"
 
 msgid "Stop {name}"
 msgstr "Arrêter {name}"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "Arrêter un agent dans {workspace} ?"
 
 msgid "Stop dictation"
 msgstr "Arrêter la dictée"

@@ -1902,6 +1902,9 @@ msgstr "我有个忍不住的习惯：半夜醒来有了想法，就打开应用
 msgid "A host must have at least one owner."
 msgstr "主机必须至少有一位所有者。"
 
+msgid "A link asked to turn on the microphone."
+msgstr "有链接请求打开麦克风。"
+
 msgid "A living reference of every component exported from"
 msgstr "一份持续更新的参考，收录了从"
 
@@ -2796,6 +2799,9 @@ msgstr "允许此操作？"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "允许此页面使用 {pluginLabel}？"
+
+msgid "Allow this voice action?"
+msgstr "允许此语音操作吗？"
 
 msgid "Allowed"
 msgstr "已允许"
@@ -6796,11 +6802,17 @@ msgstr "创建一个任务，修复登录的bug"
 msgid "Create a task to kick off your first agent session."
 msgstr "创建一个任务，开启你的第一次智能体会话。"
 
+msgid "Create a task?"
+msgstr "创建任务？"
+
 msgid "Create a team"
 msgstr "创建团队"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "在我的MacBook上为认证功能创建一个工作区"
+
+msgid "Create a workspace?"
+msgstr "创建工作区？"
 
 msgid "Create account"
 msgstr "创建账户"
@@ -17728,6 +17740,9 @@ msgstr "重建堆栈"
 msgid "Restart"
 msgstr "重启"
 
+msgid "Restart {workspace}?"
+msgstr "重启 {workspace}？"
+
 msgid "Restart all terminals?"
 msgstr "重启所有终端？"
 
@@ -19002,6 +19017,9 @@ msgstr "自托管"
 msgid "Send"
 msgstr "发送"
 
+msgid "Send a message in {workspace}?"
+msgstr "在 {workspace} 中发送消息？"
+
 msgid "Send a message to start this chat."
 msgstr "发送消息以开始此聊天。"
 
@@ -20255,6 +20273,9 @@ msgstr "每日新增星标"
 msgid "Stars gained per week"
 msgstr "每周新增星标"
 
+msgid "Start"
+msgstr "开始"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "开始日期"
@@ -20279,6 +20300,9 @@ msgstr "自动启动智能体：由 Sentry 错误、Linear 问题、GitHub 拉�
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "按计划、根据你所用工具中的事件，或通过 webhook 启动智能体。每次运行都会打开一个可供你查看的工作区。"
+
+msgid "Start an agent in {workspace}?"
+msgstr "在 {workspace} 中启动智能体？"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "启动一个智能体或终端，开始在此工作区中工作。"
@@ -20321,6 +20345,9 @@ msgstr "启动脚本"
 
 msgid "Start voice mode"
 msgstr "开始语音模式"
+
+msgid "Start voice mode?"
+msgstr "开始语音模式？"
 
 msgid "Start with the work."
 msgstr "从工作本身开始。"
@@ -20468,6 +20495,9 @@ msgstr "停止 {label}"
 
 msgid "Stop {name}"
 msgstr "停止 {name}"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "停止 {workspace} 中的智能体？"
 
 msgid "Stop dictation"
 msgstr "停止语音输入"

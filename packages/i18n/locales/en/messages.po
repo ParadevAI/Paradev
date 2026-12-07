@@ -1902,6 +1902,9 @@ msgstr "A guilty habit I have is waking up with an idea in the middle of the nig
 msgid "A host must have at least one owner."
 msgstr "A host must have at least one owner."
 
+msgid "A link asked to turn on the microphone."
+msgstr "A link asked to turn on the microphone."
+
 msgid "A living reference of every component exported from"
 msgstr "A living reference of every component exported from"
 
@@ -2796,6 +2799,9 @@ msgstr "Allow this action?"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "Allow this page to use {pluginLabel}?"
+
+msgid "Allow this voice action?"
+msgstr "Allow this voice action?"
 
 msgid "Allowed"
 msgstr "Allowed"
@@ -6796,11 +6802,17 @@ msgstr "Create a task for fixing the login bug"
 msgid "Create a task to kick off your first agent session."
 msgstr "Create a task to kick off your first agent session."
 
+msgid "Create a task?"
+msgstr "Create a task?"
+
 msgid "Create a team"
 msgstr "Create a team"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "Create a workspace for the auth feature on my MacBook"
+
+msgid "Create a workspace?"
+msgstr "Create a workspace?"
 
 msgid "Create account"
 msgstr "Create account"
@@ -17728,6 +17740,9 @@ msgstr "Restack"
 msgid "Restart"
 msgstr "Restart"
 
+msgid "Restart {workspace}?"
+msgstr "Restart {workspace}?"
+
 msgid "Restart all terminals?"
 msgstr "Restart all terminals?"
 
@@ -19002,6 +19017,9 @@ msgstr "Self-hosted"
 msgid "Send"
 msgstr "Send"
 
+msgid "Send a message in {workspace}?"
+msgstr "Send a message in {workspace}?"
+
 msgid "Send a message to start this chat."
 msgstr "Send a message to start this chat."
 
@@ -20255,6 +20273,9 @@ msgstr "Stars gained per day"
 msgid "Stars gained per week"
 msgstr "Stars gained per week"
 
+msgid "Start"
+msgstr "Start"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "Start"
@@ -20279,6 +20300,9 @@ msgstr "Start agents automatically: from a Sentry error, a Linear issue, a GitHu
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
+
+msgid "Start an agent in {workspace}?"
+msgstr "Start an agent in {workspace}?"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Start an agent or a terminal to begin working in this workspace."
@@ -20321,6 +20345,9 @@ msgstr "Start script"
 
 msgid "Start voice mode"
 msgstr "Start voice mode"
+
+msgid "Start voice mode?"
+msgstr "Start voice mode?"
 
 msgid "Start with the work."
 msgstr "Start with the work."
@@ -20468,6 +20495,9 @@ msgstr "Stop {label}"
 
 msgid "Stop {name}"
 msgstr "Stop {name}"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "Stop an agent in {workspace}?"
 
 msgid "Stop dictation"
 msgstr "Stop dictation"

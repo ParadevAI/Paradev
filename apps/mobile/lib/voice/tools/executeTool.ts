@@ -25,6 +25,7 @@ export interface ToolContext {
 	getPathname: () => string;
 	/** Speak up when this agent session finishes or needs the user. */
 	watchSession: (workspace: VoiceWorkspace, terminalId: string) => void;
+	confirmWrite: (name: VoiceToolName, args: unknown) => Promise<boolean>;
 }
 
 const WRITE_TOOLS: ReadonlySet<string> = new Set([
@@ -546,6 +547,14 @@ export async function executeTool(
 		return {
 			output: {
 				error: { kind: "invalid_arguments", message: parsed.error.message },
+			},
+		};
+	}
+	if (WRITE_TOOLS.has(name) && !(await ctx.confirmWrite(name, parsed.data))) {
+		return {
+			output: {
+				declined: true,
+				message: "The user declined. Do not try again unless they ask.",
 			},
 		};
 	}

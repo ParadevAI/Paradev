@@ -1902,6 +1902,9 @@ msgstr "Ich habe die schlechte Angewohnheit, mitten in der Nacht mit einer Idee 
 msgid "A host must have at least one owner."
 msgstr "Ein Host muss mindestens einen Inhaber haben."
 
+msgid "A link asked to turn on the microphone."
+msgstr "Ein Link möchte das Mikrofon einschalten."
+
 msgid "A living reference of every component exported from"
 msgstr "Eine lebende Referenz jeder Komponente, die exportiert wird aus"
 
@@ -2796,6 +2799,9 @@ msgstr "Diese Aktion zulassen?"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "Darf diese Seite {pluginLabel} nutzen?"
+
+msgid "Allow this voice action?"
+msgstr "Diese Sprachaktion erlauben?"
 
 msgid "Allowed"
 msgstr "Erlaubt"
@@ -6796,11 +6802,17 @@ msgstr "Erstelle eine Aufgabe zum Beheben des Login-Bugs"
 msgid "Create a task to kick off your first agent session."
 msgstr "Erstelle eine Aufgabe, um deine erste Agenten-Sitzung zu starten."
 
+msgid "Create a task?"
+msgstr "Aufgabe erstellen?"
+
 msgid "Create a team"
 msgstr "Team erstellen"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "Erstelle einen Arbeitsbereich für das Auth-Feature auf meinem MacBook"
+
+msgid "Create a workspace?"
+msgstr "Arbeitsbereich erstellen?"
 
 msgid "Create account"
 msgstr "Konto erstellen"
@@ -17728,6 +17740,9 @@ msgstr "Restack"
 msgid "Restart"
 msgstr "Neu starten"
 
+msgid "Restart {workspace}?"
+msgstr "{workspace} neu starten?"
+
 msgid "Restart all terminals?"
 msgstr "Alle Terminals neu starten?"
 
@@ -19002,6 +19017,9 @@ msgstr "Selbst gehostet"
 msgid "Send"
 msgstr "Senden"
 
+msgid "Send a message in {workspace}?"
+msgstr "Nachricht in {workspace} senden?"
+
 msgid "Send a message to start this chat."
 msgstr "Sende eine Nachricht, um diesen Chat zu starten."
 
@@ -20255,6 +20273,9 @@ msgstr "Neue Stars pro Tag"
 msgid "Stars gained per week"
 msgstr "Neue Stars pro Woche"
 
+msgid "Start"
+msgstr "Starten"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "Start"
@@ -20279,6 +20300,9 @@ msgstr "Starte Agenten automatisch: durch einen Sentry-Fehler, ein Linear-Issue,
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Starte einen Agenten nach Zeitplan, bei einem Ereignis in deinen Tools oder per Webhook. Jede Ausführung öffnet einen Arbeitsbereich, den du prüfen kannst."
+
+msgid "Start an agent in {workspace}?"
+msgstr "Agent in {workspace} starten?"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Starte einen Agenten oder ein Terminal, um in diesem Arbeitsbereich zu arbeiten."
@@ -20321,6 +20345,9 @@ msgstr "Startskript"
 
 msgid "Start voice mode"
 msgstr "Sprachmodus starten"
+
+msgid "Start voice mode?"
+msgstr "Sprachmodus starten?"
 
 msgid "Start with the work."
 msgstr "Fang mit der Arbeit an."
@@ -20468,6 +20495,9 @@ msgstr "{label} stoppen"
 
 msgid "Stop {name}"
 msgstr "{name} stoppen"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "Agent in {workspace} stoppen?"
 
 msgid "Stop dictation"
 msgstr "Diktat beenden"

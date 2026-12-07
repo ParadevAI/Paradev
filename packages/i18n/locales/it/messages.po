@@ -1902,6 +1902,9 @@ msgstr "Ho la cattiva abitudine di svegliarmi con un’idea nel cuore della nott
 msgid "A host must have at least one owner."
 msgstr "Un host deve avere almeno un proprietario."
 
+msgid "A link asked to turn on the microphone."
+msgstr "Un link chiede di attivare il microfono."
+
 msgid "A living reference of every component exported from"
 msgstr "Un riferimento vivo di ogni componente esportato da"
 
@@ -2796,6 +2799,9 @@ msgstr "Consentire questa azione?"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "Consentire a questa pagina di usare {pluginLabel}?"
+
+msgid "Allow this voice action?"
+msgstr "Consentire questa azione vocale?"
 
 msgid "Allowed"
 msgstr "Consentito"
@@ -6796,11 +6802,17 @@ msgstr "Crea un task per correggere il bug del login"
 msgid "Create a task to kick off your first agent session."
 msgstr "Crea un task per avviare la tua prima sessione con un agente."
 
+msgid "Create a task?"
+msgstr "Creare un task?"
+
 msgid "Create a team"
 msgstr "Crea un team"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "Crea un workspace per la funzione di autenticazione sul mio MacBook"
+
+msgid "Create a workspace?"
+msgstr "Creare un workspace?"
 
 msgid "Create account"
 msgstr "Crea account"
@@ -17728,6 +17740,9 @@ msgstr "Restack"
 msgid "Restart"
 msgstr "Riavvia"
 
+msgid "Restart {workspace}?"
+msgstr "Riavviare {workspace}?"
+
 msgid "Restart all terminals?"
 msgstr "Riavviare tutti i terminali?"
 
@@ -19002,6 +19017,9 @@ msgstr "Self-hosted"
 msgid "Send"
 msgstr "Invia"
 
+msgid "Send a message in {workspace}?"
+msgstr "Inviare un messaggio in {workspace}?"
+
 msgid "Send a message to start this chat."
 msgstr "Invia un messaggio per iniziare questa chat."
 
@@ -20255,6 +20273,9 @@ msgstr "Star guadagnate al giorno"
 msgid "Stars gained per week"
 msgstr "Star guadagnate a settimana"
 
+msgid "Start"
+msgstr "Avvia"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "Inizio"
@@ -20279,6 +20300,9 @@ msgstr "Avvia gli agenti automaticamente: da un errore di Sentry, una issue di L
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Avvia un agente a orario, su un evento dei tuoi strumenti o tramite webhook. Ogni esecuzione apre un workspace che puoi rivedere."
+
+msgid "Start an agent in {workspace}?"
+msgstr "Avviare un agente in {workspace}?"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Avvia un agente o un terminale per iniziare a lavorare in questo workspace."
@@ -20321,6 +20345,9 @@ msgstr "Script di avvio"
 
 msgid "Start voice mode"
 msgstr "Avvia la modalità vocale"
+
+msgid "Start voice mode?"
+msgstr "Avviare la modalità vocale?"
 
 msgid "Start with the work."
 msgstr "Parti dal lavoro."
@@ -20468,6 +20495,9 @@ msgstr "Interrompi {label}"
 
 msgid "Stop {name}"
 msgstr "Interrompi {name}"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "Fermare un agente in {workspace}?"
 
 msgid "Stop dictation"
 msgstr "Interrompi la dettatura"

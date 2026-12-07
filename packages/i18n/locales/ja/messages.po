@@ -1902,6 +1902,9 @@ msgstr "夜中にアイデアが浮かんで目が覚めると、ついアプリ
 msgid "A host must have at least one owner."
 msgstr "ホストには少なくとも1人のオーナーが必要です。"
 
+msgid "A link asked to turn on the microphone."
+msgstr "リンクがマイクをオンにしようとしています。"
+
 msgid "A living reference of every component exported from"
 msgstr "エクスポートされる全コンポーネントの最新リファレンス。対象は"
 
@@ -2796,6 +2799,9 @@ msgstr "この操作を許可しますか？"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "このページに {pluginLabel} の使用を許可しますか？"
+
+msgid "Allow this voice action?"
+msgstr "この音声操作を許可しますか？"
 
 msgid "Allowed"
 msgstr "許可済み"
@@ -6796,11 +6802,17 @@ msgstr "ログインのバグを直すタスクを作って"
 msgid "Create a task to kick off your first agent session."
 msgstr "タスクを作成して最初のエージェントセッションを始めましょう。"
 
+msgid "Create a task?"
+msgstr "タスクを作成しますか？"
+
 msgid "Create a team"
 msgstr "チームを作成"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "MacBookに認証機能用のワークスペースを作って"
+
+msgid "Create a workspace?"
+msgstr "ワークスペースを作成しますか？"
 
 msgid "Create account"
 msgstr "アカウントを作成"
@@ -17728,6 +17740,9 @@ msgstr "リスタック"
 msgid "Restart"
 msgstr "再起動"
 
+msgid "Restart {workspace}?"
+msgstr "{workspace} を再起動しますか？"
+
 msgid "Restart all terminals?"
 msgstr "すべてのターミナルを再起動しますか?"
 
@@ -19002,6 +19017,9 @@ msgstr "セルフホスト"
 msgid "Send"
 msgstr "送信"
 
+msgid "Send a message in {workspace}?"
+msgstr "{workspace} でメッセージを送信しますか？"
+
 msgid "Send a message to start this chat."
 msgstr "メッセージを送信して、このチャットを開始してください。"
 
@@ -20255,6 +20273,9 @@ msgstr "1日あたりの獲得スター"
 msgid "Stars gained per week"
 msgstr "1週間あたりの獲得スター"
 
+msgid "Start"
+msgstr "開始"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "開始日"
@@ -20279,6 +20300,9 @@ msgstr "エージェントを自動で起動: Sentry のエラー、Linear の�
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "スケジュール、ツールのイベント、またはWebhookでエージェントを起動します。実行ごとに、確認できるワークスペースが開きます。"
+
+msgid "Start an agent in {workspace}?"
+msgstr "{workspace} でエージェントを開始しますか？"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "エージェントかターミナルを開始して、このワークスペースでの作業を始めましょう。"
@@ -20321,6 +20345,9 @@ msgstr "起動スクリプト"
 
 msgid "Start voice mode"
 msgstr "音声モードを開始"
+
+msgid "Start voice mode?"
+msgstr "音声モードを開始しますか？"
 
 msgid "Start with the work."
 msgstr "仕事から始める。"
@@ -20468,6 +20495,9 @@ msgstr "{label} を停止"
 
 msgid "Stop {name}"
 msgstr "{name} を停止"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "{workspace} のエージェントを停止しますか？"
 
 msgid "Stop dictation"
 msgstr "音声入力を停止"

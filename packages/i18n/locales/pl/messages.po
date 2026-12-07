@@ -1902,6 +1902,9 @@ msgstr "Mam taki grzeszny nawyk: budzę się w środku nocy z pomysłem i otwier
 msgid "A host must have at least one owner."
 msgstr "Host musi mieć co najmniej jednego właściciela."
 
+msgid "A link asked to turn on the microphone."
+msgstr "Link prosi o włączenie mikrofonu."
+
 msgid "A living reference of every component exported from"
 msgstr "Żywa dokumentacja każdego komponentu eksportowanego z"
 
@@ -2796,6 +2799,9 @@ msgstr "Zezwolić na tę akcję?"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "Zezwolić tej stronie na używanie {pluginLabel}?"
+
+msgid "Allow this voice action?"
+msgstr "Zezwolić na tę akcję głosową?"
 
 msgid "Allowed"
 msgstr "Dozwolone"
@@ -6796,11 +6802,17 @@ msgstr "Utwórz zadanie naprawy błędu logowania"
 msgid "Create a task to kick off your first agent session."
 msgstr "Utwórz zadanie, aby rozpocząć pierwszą sesję agenta."
 
+msgid "Create a task?"
+msgstr "Utworzyć zadanie?"
+
 msgid "Create a team"
 msgstr "Utwórz zespół"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "Utwórz obszar roboczy dla funkcji auth na moim MacBooku"
+
+msgid "Create a workspace?"
+msgstr "Utworzyć obszar roboczy?"
 
 msgid "Create account"
 msgstr "Utwórz konto"
@@ -17728,6 +17740,9 @@ msgstr "Przebuduj stos"
 msgid "Restart"
 msgstr "Uruchom ponownie"
 
+msgid "Restart {workspace}?"
+msgstr "Uruchomić ponownie {workspace}?"
+
 msgid "Restart all terminals?"
 msgstr "Zrestartować wszystkie terminale?"
 
@@ -19002,6 +19017,9 @@ msgstr "Własny hosting"
 msgid "Send"
 msgstr "Wyślij"
 
+msgid "Send a message in {workspace}?"
+msgstr "Wysłać wiadomość w {workspace}?"
+
 msgid "Send a message to start this chat."
 msgstr "Wyślij wiadomość, aby rozpocząć ten czat."
 
@@ -20255,6 +20273,9 @@ msgstr "Gwiazdki zdobyte dziennie"
 msgid "Stars gained per week"
 msgstr "Gwiazdki zdobyte tygodniowo"
 
+msgid "Start"
+msgstr "Uruchom"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "Start"
@@ -20279,6 +20300,9 @@ msgstr "Uruchamiaj agentów automatycznie: po błędzie w Sentry, zgłoszeniu w 
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Uruchamiaj agenta według harmonogramu, zdarzenia w Twoich narzędziach lub webhooka. Każde uruchomienie otwiera obszar roboczy, który możesz przejrzeć."
+
+msgid "Start an agent in {workspace}?"
+msgstr "Uruchomić agenta w {workspace}?"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Uruchom agenta lub terminal, aby zacząć pracę w tym obszarze roboczym."
@@ -20321,6 +20345,9 @@ msgstr "Skrypt startowy"
 
 msgid "Start voice mode"
 msgstr "Uruchom tryb głosowy"
+
+msgid "Start voice mode?"
+msgstr "Uruchomić tryb głosowy?"
 
 msgid "Start with the work."
 msgstr "Zacznij od pracy."
@@ -20468,6 +20495,9 @@ msgstr "Zatrzymaj {label}"
 
 msgid "Stop {name}"
 msgstr "Zatrzymaj {name}"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "Zatrzymać agenta w {workspace}?"
 
 msgid "Stop dictation"
 msgstr "Zatrzymaj dyktowanie"
