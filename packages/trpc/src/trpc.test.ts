@@ -235,7 +235,7 @@ describe("a caller outside the organization it asks for", () => {
 			expect(error.code).toBe("FORBIDDEN");
 			expect(error.message).toContain("foreign-org");
 			expect(error.message).toContain("creator@example.com");
-			expect(error.message).toContain("superset auth login");
+			expect(error.message).toContain("paradev auth login");
 		} finally {
 			membership = { id: "membership" };
 		}
