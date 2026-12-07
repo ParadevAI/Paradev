@@ -16,3 +16,6 @@ export const readEnv = (env: string): string | undefined => {
 	}
 	return undefined;
 };
+
+export const readParadevEnv = (name: string): string | undefined =>
+	readEnv(`PARADEV_${name}`) ?? readEnv(`SUPERSET_${name}`);

@@ -1,6 +1,6 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-import type { Superset } from "../client";
+import type { Paradev } from "../client";
 import { type APIResponseProps, defaultParseResponse } from "../internal/parse";
 import type { PromiseOrValue } from "../internal/types";
 
@@ -10,13 +10,13 @@ import type { PromiseOrValue } from "../internal/types";
  */
 export class APIPromise<T> extends Promise<T> {
 	private parsedPromise: Promise<T> | undefined;
-	#client: Superset;
+	#client: Paradev;
 
 	constructor(
-		client: Superset,
+		client: Paradev,
 		private responsePromise: Promise<APIResponseProps>,
 		private parseResponse: (
-			client: Superset,
+			client: Paradev,
 			props: APIResponseProps,
 		) => PromiseOrValue<T> = defaultParseResponse,
 	) {
