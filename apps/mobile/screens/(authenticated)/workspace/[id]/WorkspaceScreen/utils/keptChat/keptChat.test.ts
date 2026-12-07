@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { holdsPendingPrompts, keptChat } from "./keptChat";
+import { holdsPendingPrompts, keptChat, nextLastChat } from "./keptChat";
 
 const chat = { sessionId: "s1" };
 
@@ -47,4 +47,11 @@ test("a kept chat that is not shown holds the pending prompts, even when its row
 	expect(
 		holdsPendingPrompts({ shown: true, row: { chat: { live: false } } }),
 	).toBe(true);
+});
+
+test("a live chat rebuilt with the same session and host keeps the stored one, so storing it does not render again", () => {
+	const last = { sessionId: "s1", hostUrl: "https://h1" };
+	expect(nextLastChat(last, { ...last })).toBe(last);
+	const moved = { sessionId: "s1", hostUrl: "https://h2" };
+	expect(nextLastChat(last, moved)).toBe(moved);
 });

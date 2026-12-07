@@ -125,7 +125,7 @@ import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
-import { holdsPendingPrompts, keptChat } from "./utils/keptChat";
+import { holdsPendingPrompts, keptChat, nextLastChat } from "./utils/keptChat";
 import { sendQueued } from "./utils/sendQueued";
 
 const NOTICE_MS = 1500;
@@ -576,7 +576,7 @@ export function WorkspaceScreen() {
 	);
 	const [lastChat, setLastChat] = useState(liveChat);
 	useEffect(() => {
-		if (liveChat) setLastChat(liveChat);
+		if (liveChat) setLastChat((last) => nextLastChat(last, liveChat));
 	}, [liveChat]);
 	// The unsent prompts live in the chat view, so it stays mounted, hidden,
 	// while the host is offline and sends them when the host is back.

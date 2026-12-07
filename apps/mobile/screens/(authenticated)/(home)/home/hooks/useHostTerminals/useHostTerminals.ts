@@ -8,7 +8,7 @@ import {
 } from "@/lib/host-service/client";
 import { useTerminalSeenStore } from "@/screens/(authenticated)/stores/terminalSeenStore";
 import { ATTENTION_PRIORITY, type TerminalAttention } from "./attention";
-import { listChatsOrKeep } from "./utils/listChatsOrKeep";
+import { listChatsOrKeep, shownChats } from "./utils/listChatsOrKeep";
 import { listOpenChats, type OpenChat } from "./utils/listOpenChats";
 
 export interface TerminalsHost {
@@ -185,9 +185,15 @@ export function useHostsTerminals(
 				fetchHostTerminals(
 					host.hostUrl,
 					host.workspaceId,
-					queryClient.getQueryData<HostTerminalsData>(
-						getHostTerminalsQueryKey(host.machineId, host.workspaceId),
-					)?.chats ?? [],
+					shownChats({
+						scoped: queryClient.getQueryData<HostTerminalsData>(
+							getHostTerminalsQueryKey(host.machineId, host.workspaceId),
+						)?.chats,
+						hostWide: queryClient.getQueryData<HostTerminalsData>(
+							getHostTerminalsQueryKey(host.machineId),
+						)?.chats,
+						workspaceId: host.workspaceId,
+					}),
 				),
 		})),
 	});

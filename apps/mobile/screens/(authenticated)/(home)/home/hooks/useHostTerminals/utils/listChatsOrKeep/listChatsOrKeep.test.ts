@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { OpenChat } from "../listOpenChats";
-import { listChatsOrKeep } from "./listChatsOrKeep";
+import { listChatsOrKeep, shownChats } from "./listChatsOrKeep";
 
 const chat: OpenChat = {
 	sessionId: "s1",
@@ -24,4 +24,18 @@ test("an answered chat list replaces the previous one", async () => {
 		chats: [],
 		chatsListed: true,
 	});
+});
+
+test("before its first answer, a workspace keeps the chats the host-wide list showed for it", () => {
+	const other = { ...chat, sessionId: "s2", workspaceId: "w2" };
+	expect(
+		shownChats({
+			scoped: undefined,
+			hostWide: [chat, other],
+			workspaceId: "w1",
+		}),
+	).toEqual([chat]);
+	expect(
+		shownChats({ scoped: [], hostWide: [chat], workspaceId: "w1" }),
+	).toEqual([]);
 });

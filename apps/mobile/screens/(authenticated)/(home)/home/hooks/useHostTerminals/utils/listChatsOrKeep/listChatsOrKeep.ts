@@ -15,3 +15,20 @@ export async function listChatsOrKeep(
 		return { chats: previous, chatsListed: false };
 	}
 }
+
+/** The chats on screen for a host query: its own last answer, else the host-wide one it was shown as a placeholder. */
+export function shownChats({
+	scoped,
+	hostWide,
+	workspaceId,
+}: {
+	scoped: OpenChat[] | undefined;
+	hostWide: OpenChat[] | undefined;
+	workspaceId: string | undefined;
+}): OpenChat[] {
+	if (scoped) return scoped;
+	const chats = hostWide ?? [];
+	return workspaceId
+		? chats.filter((chat) => chat.workspaceId === workspaceId)
+		: chats;
+}

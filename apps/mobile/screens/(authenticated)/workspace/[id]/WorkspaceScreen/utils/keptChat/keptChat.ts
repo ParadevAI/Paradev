@@ -23,3 +23,13 @@ export function holdsPendingPrompts({
 }): boolean {
 	return !shown || !row || row.chat?.live === false;
 }
+
+/** Keeps the stored chat while the live one names the same session on the same host, so storing it settles. */
+export function nextLastChat<T extends { sessionId: string; hostUrl: string }>(
+	last: T | null,
+	live: T,
+): T {
+	return last?.sessionId === live.sessionId && last.hostUrl === live.hostUrl
+		? last
+		: live;
+}

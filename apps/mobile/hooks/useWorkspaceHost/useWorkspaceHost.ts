@@ -96,6 +96,25 @@ export function useWorkspaceHost(
 		[cloud, hosts],
 	);
 
+	const cloudHost = useMemo<OrgHost | null>(
+		() =>
+			cloud && sandbox
+				? {
+						organizationId: cloud.organizationId,
+						machineId: cloud.id,
+						name: "Cloud",
+						version: null,
+						platform: null,
+						installSource: null,
+						allowCloudWorkspaces: false,
+						// A sandbox is reachable or it isn't; there is no offline
+						// device behind it to report on.
+						isOnline: true,
+					}
+				: null,
+		[cloud, sandbox],
+	);
+
 	const queries = useQueries({
 		queries: [
 			...(sandbox && cloud
@@ -125,20 +144,7 @@ export function useWorkspaceHost(
 			// the workspace; the sandbox's own row is scratch that a rename
 			// never reaches. Live git state still comes from the sandbox.
 			const workspace = servedRow ? { ...servedRow, name: cloud.name } : null;
-			const host: OrgHost | null = sandbox
-				? {
-						organizationId: cloud.organizationId,
-						machineId: cloud.id,
-						name: "Cloud",
-						version: null,
-						platform: null,
-						installSource: null,
-						allowCloudWorkspaces: false,
-						// A sandbox is reachable or it isn't; there is no offline
-						// device behind it to report on.
-						isOnline: true,
-					}
-				: null;
+			const host = cloudHost;
 			return {
 				workspace,
 				host,
@@ -180,6 +186,7 @@ export function useWorkspaceHost(
 		};
 	}, [
 		cloud,
+		cloudHost,
 		sandbox,
 		sandboxUnreachable,
 		sandboxWaking,

@@ -1,1 +1,1 @@
-export { holdsPendingPrompts, keptChat } from "./keptChat";
+export { holdsPendingPrompts, keptChat, nextLastChat } from "./keptChat";
