@@ -38,6 +38,11 @@ export const NoOtherAgent: Story = {
 
 export const Installing: Story = {
 	args: { installRunning: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("button", { name: "Cancel" });
+		await expect(canvas.queryByRole("button", { name: "Details" })).toBeNull();
+	},
 };
 
 export const Installed: Story = {
