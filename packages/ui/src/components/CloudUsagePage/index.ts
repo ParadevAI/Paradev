@@ -11,6 +11,7 @@ export { QueryStatus } from "./components/QueryStatus";
 export type {
 	CloudUsageLink,
 	CloudUsageTarget,
+	WorkspacePaging,
 	WorkspacesFilters,
 	WorkspacesTarget,
 } from "./types";

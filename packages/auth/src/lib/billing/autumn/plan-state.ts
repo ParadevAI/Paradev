@@ -212,7 +212,7 @@ export async function invalidateOrganizationBilling(
 ): Promise<void> {
 	memory.delete(organizationId);
 	await billingRedis
-		.del(sharedKey(organizationId))
+		.del(sharedKey(organizationId), lastKnownKey(organizationId))
 		.catch((error) =>
 			console.error("[billing/plan-state] cache invalidate failed", error),
 		);

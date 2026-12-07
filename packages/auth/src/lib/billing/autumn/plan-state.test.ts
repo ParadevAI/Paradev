@@ -1,6 +1,9 @@
 import { expect, spyOn, test } from "bun:test";
 import type { OrganizationBilling } from "./billing-state";
-import { organizationBilling } from "./plan-state";
+import {
+	invalidateOrganizationBilling,
+	organizationBilling,
+} from "./plan-state";
 
 const PRO: OrganizationBilling = {
 	tier: "pro",
@@ -23,7 +26,8 @@ const PRO: OrganizationBilling = {
 	scheduledSeatLimit: 5,
 };
 
-function autumnDownWithLastKnown(lastKnown: OrganizationBilling | null) {
+function autumnDownWithLastKnown(initial: OrganizationBilling | null) {
+	let lastKnown = initial;
 	return spyOn(globalThis, "fetch").mockImplementation((async (
 		input: string | URL | Request,
 		init?: RequestInit,
@@ -33,6 +37,14 @@ function autumnDownWithLastKnown(lastKnown: OrganizationBilling | null) {
 			return new Response("unavailable", { status: 503 });
 		}
 		const commands = JSON.parse(String(init?.body)) as string[][];
+		if (
+			commands.some(
+				([command, ...keys]) =>
+					command === "del" && keys.some((key) => key.endsWith(":last")),
+			)
+		) {
+			lastKnown = null;
+		}
 		return Response.json(
 			commands.map(([command, key]) => ({
 				result:
@@ -62,6 +74,19 @@ test("an outage keeps the last known plan as it was read, limits included", asyn
 	const fetchSpy = autumnDownWithLastKnown(PRO);
 	try {
 		expect(await organizationBilling("org-outage-pro")).toEqual(PRO);
+	} finally {
+		fetchSpy.mockRestore();
+	}
+});
+
+test("a plan change forgets the last known plan, so an outage reads as free", async () => {
+	const fetchSpy = autumnDownWithLastKnown(PRO);
+	try {
+		await invalidateOrganizationBilling("org-outage-changed");
+		expect(await organizationBilling("org-outage-changed")).toMatchObject({
+			tier: "free",
+			planTier: "free",
+		});
 	} finally {
 		fetchSpy.mockRestore();
 	}
