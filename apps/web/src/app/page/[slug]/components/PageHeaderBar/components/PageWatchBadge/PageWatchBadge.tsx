@@ -43,7 +43,7 @@ export function PageWatchBadge({
 			<TooltipTrigger asChild>
 				<span className="flex items-center gap-1.5 text-muted-foreground text-xs">
 					<span className="relative flex size-1.5">
-						<span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+						<span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:hidden" />
 						<span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
 					</span>
 					<span className="hidden sm:inline">

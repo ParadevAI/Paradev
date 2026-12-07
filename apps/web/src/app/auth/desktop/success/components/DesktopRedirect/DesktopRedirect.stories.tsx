@@ -19,7 +19,9 @@ export const Opening: Story = {
 		await expect(
 			canvas.getByRole("heading", { name: "You're signed in" }),
 		).toBeVisible();
-		await expect(canvas.getByText("Opening Paradev…")).toBeVisible();
+		await waitFor(() =>
+			expect(canvas.getByText("Opening Paradev…")).toBeVisible(),
+		);
 		await expect(
 			canvas.getByRole("link", { name: "Open Paradev" }),
 		).toBeVisible();
@@ -29,9 +31,10 @@ export const Opening: Story = {
 export const Opened: Story = {
 	play: async ({ canvasElement }) => {
 		window.dispatchEvent(new Event("blur"));
-		await expect(
-			await within(canvasElement).findByText("You can close this tab."),
-		).toBeVisible();
+		const status = await within(canvasElement).findByText(
+			"You can close this tab.",
+		);
+		await waitFor(() => expect(status).toBeVisible());
 	},
 };
 

@@ -27,14 +27,18 @@ function storyLink(
 			observable((observer) => {
 				if (!(op.path in answers)) return;
 				const answer = answers[op.path];
+				const respond = (value: unknown) => {
+					if (value === PENDING) return;
+					if (value instanceof Error) {
+						observer.error(TRPCClientError.from(value));
+						return;
+					}
+					observer.next({ result: { type: "data", data: value } });
+					observer.complete();
+				};
 				const value = typeof answer === "function" ? answer(op.input) : answer;
-				if (value === PENDING) return;
-				if (value instanceof Error) {
-					observer.error(TRPCClientError.from(value));
-					return;
-				}
-				observer.next({ result: { type: "data", data: value } });
-				observer.complete();
+				if (value instanceof Promise) value.then(respond);
+				else respond(value);
 			});
 }
 

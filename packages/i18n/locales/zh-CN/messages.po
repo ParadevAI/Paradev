@@ -12108,6 +12108,9 @@ msgstr "正在加载更多..."
 msgid "Loading more…"
 msgstr "正在加载更多…"
 
+msgid "Loading plans"
+msgstr "正在加载套餐"
+
 msgid "Loading project…"
 msgstr "正在加载项目…"
 
@@ -15091,6 +15094,12 @@ msgstr "打开文件"
 msgid "Opening folders"
 msgstr "打开文件夹"
 
+msgid "Opening GitHub…"
+msgstr "正在打开 GitHub…"
+
+msgid "Opening Google…"
+msgstr "正在打开 Google…"
+
 msgid "Opening in Chat Interface…"
 msgstr "正在聊天界面中打开…"
 
@@ -15741,6 +15750,9 @@ msgstr "支付 {total}"
 msgid "Pay now"
 msgstr "立即支付"
 
+msgid "Paying…"
+msgstr "正在支付…"
+
 msgid "Payment method"
 msgstr "支付方式"
 
@@ -15858,6 +15870,9 @@ msgstr "请选择项目位置"
 
 msgid "Pick a reason"
 msgstr "选择原因"
+
+msgid "Pick a reason to send this report."
+msgstr "请选择原因后再提交此举报。"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "选择一个包含插件市场文件的仓库。Paradev 会立即同步其插件，并在你每次重新同步时再次同步。"
@@ -20748,6 +20763,9 @@ msgstr "切换工作区"
 #. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "将于 {0} 切换到 {nextPlanName}。"
+
+msgid "Switching…"
+msgstr "正在切换…"
 
 msgid "Symbol, light"
 msgstr "图形标志，浅色"

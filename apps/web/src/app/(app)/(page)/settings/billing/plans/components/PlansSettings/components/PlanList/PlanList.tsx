@@ -13,10 +13,11 @@ import {
 	seatPricePerMonth,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Switch } from "@superset/ui/switch";
 import { cn } from "@superset/ui/utils";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Loader2Icon } from "lucide-react";
 import posthog from "posthog-js";
 import type { ReactNode } from "react";
 import { env } from "@/env";
@@ -36,6 +37,7 @@ interface PlanListProps {
 	/** Null until membership loads. */
 	canChangePlan: boolean | null;
 	isBusy: boolean;
+	pendingFamily?: string | null;
 	loadFailed: boolean;
 	onRetry: () => void;
 	onSelect: (family: PlanFamily) => void;
@@ -52,6 +54,7 @@ export function PlanList({
 	highlightedFamily,
 	canChangePlan,
 	isBusy,
+	pendingFamily = null,
 	loadFailed,
 	onRetry,
 	onSelect,
@@ -131,6 +134,7 @@ export function PlanList({
 							planForInterval(family, isYearly)?.interval ===
 								subscriptionInterval);
 					const changesInterval = isCurrentFamily && !isCurrent;
+					const isPending = family.family === pendingFamily;
 					return (
 						<div
 							key={family.family}
@@ -185,8 +189,16 @@ export function PlanList({
 													: "outline"
 										}
 										disabled={isCurrent || isBusy}
+										aria-busy={isPending}
 										onClick={() => onSelect(family)}
 									>
+										{isPending && (
+											<SpinningIcon
+												icon={Loader2Icon}
+												aria-hidden
+												className="size-4 animate-spin"
+											/>
+										)}
 										{isCurrent ? (
 											<Trans>Current plan</Trans>
 										) : changesInterval ? (

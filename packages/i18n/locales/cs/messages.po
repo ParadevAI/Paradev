@@ -12108,6 +12108,9 @@ msgstr "Načítám další..."
 msgid "Loading more…"
 msgstr "Načítám další…"
 
+msgid "Loading plans"
+msgstr "Načítání tarifů"
+
 msgid "Loading project…"
 msgstr "Načítám projekt…"
 
@@ -15091,6 +15094,12 @@ msgstr "Otevírání souborů"
 msgid "Opening folders"
 msgstr "Otevírání složek"
 
+msgid "Opening GitHub…"
+msgstr "Otevírání GitHubu…"
+
+msgid "Opening Google…"
+msgstr "Otevírání Googlu…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Otevírání v rozhraní chatu…"
 
@@ -15741,6 +15750,9 @@ msgstr "Zaplatit {total}"
 msgid "Pay now"
 msgstr "Zaplatit"
 
+msgid "Paying…"
+msgstr "Probíhá platba…"
+
 msgid "Payment method"
 msgstr "Způsob platby"
 
@@ -15858,6 +15870,9 @@ msgstr "Vyberte umístění projektu"
 
 msgid "Pick a reason"
 msgstr "Vyberte důvod"
+
+msgid "Pick a reason to send this report."
+msgstr "Pro odeslání hlášení vyberte důvod."
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Vyberte repozitář se souborem marketplace pluginů. Paradev synchronizuje jeho pluginy nyní a při každé další synchronizaci."
@@ -20748,6 +20763,9 @@ msgstr "Přepnout pracovní prostor"
 #. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Přejde na {nextPlanName} dne {0}."
+
+msgid "Switching…"
+msgstr "Přepínání…"
 
 msgid "Symbol, light"
 msgstr "Symbol, světlý"

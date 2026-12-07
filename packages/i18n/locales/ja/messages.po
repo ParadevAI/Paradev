@@ -12108,6 +12108,9 @@ msgstr "さらに読み込み中..."
 msgid "Loading more…"
 msgstr "さらに読み込み中…"
 
+msgid "Loading plans"
+msgstr "プランを読み込み中"
+
 msgid "Loading project…"
 msgstr "プロジェクトを読み込み中…"
 
@@ -15091,6 +15094,12 @@ msgstr "ファイルを開く"
 msgid "Opening folders"
 msgstr "フォルダーを開く"
 
+msgid "Opening GitHub…"
+msgstr "GitHub を開いています…"
+
+msgid "Opening Google…"
+msgstr "Google を開いています…"
+
 msgid "Opening in Chat Interface…"
 msgstr "チャット画面で開いています…"
 
@@ -15741,6 +15750,9 @@ msgstr "{total} を支払う"
 msgid "Pay now"
 msgstr "今すぐ支払う"
 
+msgid "Paying…"
+msgstr "支払い中…"
+
 msgid "Payment method"
 msgstr "支払い方法"
 
@@ -15858,6 +15870,9 @@ msgstr "プロジェクトの場所を選択してください"
 
 msgid "Pick a reason"
 msgstr "理由を選択"
+
+msgid "Pick a reason to send this report."
+msgstr "この報告を送信するには理由を選択してください。"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "プラグインのマーケットプレイスファイルを含むリポジトリを選んでください。Paradev は今すぐ、そして再同期するたびにプラグインを同期します。"
@@ -20748,6 +20763,9 @@ msgstr "ワークスペースを切り替え"
 #. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0} に {nextPlanName} に切り替わります。"
+
+msgid "Switching…"
+msgstr "切り替え中…"
 
 msgid "Symbol, light"
 msgstr "シンボル（明色）"
