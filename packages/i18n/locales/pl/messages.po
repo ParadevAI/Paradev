@@ -4238,13 +4238,13 @@ msgstr "Anulowany"
 msgid "Cancelled the invite for {name}"
 msgstr "Anulowano zaproszenie dla: {name}"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Anulowanie {0} — na koniec okresu rozliczeniowego plan zmieni się na darmowy."
-
 #. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
 msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
 msgstr "Anulowanie {0}, na koniec okresu rozliczeniowego plan zmieni się na darmowy."
+
+#. placeholder {0}: formatDate(cancelAt)
+msgid "Cancels {0}."
+msgstr "Anulowanie {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Nie można {action}: nie wybrano aktywnej organizacji. Wybierz organizację lub zaloguj się ponownie."
@@ -18749,11 +18749,6 @@ msgstr "Wyszukiwanie"
 msgid "Searching for Kbd usages"
 msgstr "Szukanie użyć Kbd"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Stanowiska usunięte w trakcie okresu pozostają aktywne do {0}."
-
 msgid "Secondary"
 msgstr "Secondary"
 
@@ -24463,8 +24458,8 @@ msgstr "Twoje konto GitHub nie może odczytać {repo}"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Twój link do GitHuba pochodzi z konta, przez które się zalogowałeś, dlatego jest oznaczony jako zweryfikowany i nie można go tu edytować."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Ostatnia płatność się nie powiodła. Zaktualizuj metodę płatności, aby zachować Pro."
+msgid "Your last payment failed."
+msgstr "Ostatnia płatność się nie powiodła."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Dostawca modelu zatrzymał to żądanie, ponieważ konto osiągnęło limit użycia lub wydatków. Poczekaj na zresetowanie limitu, zwiększ go u dostawcy lub przełącz się na inne konto w Ustawieniach użycia."

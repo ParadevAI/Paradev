@@ -63,16 +63,6 @@ export function CurrentPlanCard({
 									message: `Renews ${format(new Date(periodEnd), "MMMM d, yyyy")}.`,
 								})
 							: `${i18n._(plan.description)}.`;
-	const seatHint =
-		isPaidPlan &&
-		!isEnterprise &&
-		!isCancelingAtPeriodEnd &&
-		!isPaymentFailing &&
-		periodEnd
-			? t({
-					message: `Seats removed mid-cycle stay active until ${format(new Date(periodEnd), "MMMM d, yyyy")}.`,
-				})
-			: null;
 
 	return (
 		<div className="flex items-center justify-between gap-8 py-3">
@@ -89,9 +79,6 @@ export function CurrentPlanCard({
 				</div>
 				{hint && (
 					<div className="text-xs mt-0.5 text-muted-foreground">{hint}</div>
-				)}
-				{seatHint && (
-					<div className="text-xs mt-0.5 text-muted-foreground">{seatHint}</div>
 				)}
 			</div>
 			{children && <div className="shrink-0">{children}</div>}

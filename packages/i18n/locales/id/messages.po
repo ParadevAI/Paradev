@@ -4238,13 +4238,13 @@ msgstr "Dibatalkan"
 msgid "Cancelled the invite for {name}"
 msgstr "Undangan untuk {name} dibatalkan"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Berakhir {0} — turun ke Gratis di akhir periode penagihan."
-
 #. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
 msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
 msgstr "Berakhir {0}, turun ke Gratis di akhir periode penagihan."
+
+#. placeholder {0}: formatDate(cancelAt)
+msgid "Cancels {0}."
+msgstr "Berakhir {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Tidak bisa {action}: tidak ada organisasi aktif yang dipilih. Pilih organisasi atau masuk lagi."
@@ -18749,11 +18749,6 @@ msgstr "Mencari"
 msgid "Searching for Kbd usages"
 msgstr "Mencari penggunaan Kbd"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Kursi yang dihapus di tengah siklus tetap aktif hingga {0}."
-
 msgid "Secondary"
 msgstr "Secondary"
 
@@ -24463,8 +24458,8 @@ msgstr "Akun GitHub Anda tidak dapat membaca {repo}"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Tautan GitHub Anda berasal dari akun yang Anda gunakan untuk masuk, jadi ditampilkan sebagai terverifikasi dan tidak bisa diubah di sini."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Pembayaran terakhir Anda gagal. Perbarui metode pembayaran untuk mempertahankan Pro."
+msgid "Your last payment failed."
+msgstr "Pembayaran terakhir Anda gagal."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Penyedia model menghentikan permintaan ini karena akun telah mencapai batas penggunaan atau pengeluaran. Tunggu hingga batas direset, naikkan batas di penyedia Anda, atau beralih ke akun lain di Pengaturan penggunaan."

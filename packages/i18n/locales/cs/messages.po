@@ -4238,13 +4238,13 @@ msgstr "Zrušeno"
 msgid "Cancelled the invite for {name}"
 msgstr "Pozvánka pro {name} byla zrušena"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Ruší se {0} — na konci fakturačního období přejde na Free."
-
 #. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
 msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
 msgstr "Ruší se {0}, na konci fakturačního období přejde na Free."
+
+#. placeholder {0}: formatDate(cancelAt)
+msgid "Cancels {0}."
+msgstr "Ruší se {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Nelze {action}: není vybraná žádná aktivní organizace. Vyberte organizaci nebo se znovu přihlaste."
@@ -18749,11 +18749,6 @@ msgstr "Hledání"
 msgid "Searching for Kbd usages"
 msgstr "Hledám použití Kbd"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Místa odebraná v průběhu období zůstanou aktivní do {0}."
-
 msgid "Secondary"
 msgstr "Secondary"
 
@@ -24463,8 +24458,8 @@ msgstr "Váš účet GitHub nemůže číst {repo}"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Odkaz na GitHub pochází z účtu, kterým jste se přihlásili, proto je označen jako ověřený a nelze ho zde upravit."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Poslední platba se nezdařila. Aktualizujte způsob platby, abyste si Pro zachovali."
+msgid "Your last payment failed."
+msgstr "Poslední platba se nezdařila."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Poskytovatel modelu zastavil tento požadavek, protože účet dosáhl limitu využití nebo útraty. Počkejte na obnovení limitu, navyšte ho u poskytovatele nebo v Nastavení využití přepněte na jiný účet."

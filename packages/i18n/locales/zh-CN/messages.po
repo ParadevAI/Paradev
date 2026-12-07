@@ -4238,13 +4238,13 @@ msgstr "已取消"
 msgid "Cancelled the invite for {name}"
 msgstr "已取消对 {name} 的邀请"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "将于{0}取消，在计费周期结束时降级为免费版。"
-
 #. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
 msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
 msgstr "将于{0}取消，在计费周期结束时降级为免费版。"
+
+#. placeholder {0}: formatDate(cancelAt)
+msgid "Cancels {0}."
+msgstr "将于{0}取消。"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "无法{action}：未选择活动组织。请选择一个组织或重新登录。"
@@ -18749,11 +18749,6 @@ msgstr "搜索中"
 msgid "Searching for Kbd usages"
 msgstr "正在搜索Kbd的使用处"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "周期中途移除的席位在 {0} 前仍然有效。"
-
 msgid "Secondary"
 msgstr "次要"
 
@@ -24463,8 +24458,8 @@ msgstr "你的 GitHub 账号无法读取 {repo}"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "你的 GitHub 链接来自登录所用的账号，因此显示为已验证，无法在此编辑。"
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "上次付款失败。请更新支付方式以继续使用 Pro。"
+msgid "Your last payment failed."
+msgstr "上次付款失败。"
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "由于该账户已达到用量或支出上限，模型提供商停止了此请求。请等待上限重置、在提供商处提高上限，或在用量设置中切换到其他账户。"

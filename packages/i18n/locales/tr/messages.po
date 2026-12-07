@@ -4238,13 +4238,13 @@ msgstr "İptal edildi"
 msgid "Cancelled the invite for {name}"
 msgstr "{name} için davet iptal edildi"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "{0} tarihinde iptal edilir — faturalandırma döneminin sonunda Ücretsiz plana düşer."
-
 #. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
 msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
 msgstr "{0} tarihinde iptal edilir, faturalandırma döneminin sonunda Ücretsiz plana düşer."
+
+#. placeholder {0}: formatDate(cancelAt)
+msgid "Cancels {0}."
+msgstr "{0} tarihinde iptal edilir."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action} işlemi yapılamıyor: etkin kuruluş seçili değil. Bir kuruluş seçin veya yeniden oturum açın."
@@ -18749,11 +18749,6 @@ msgstr "Aranıyor"
 msgid "Searching for Kbd usages"
 msgstr "Kbd kullanımları aranıyor"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Dönem ortasında kaldırılan koltuklar {0} tarihine kadar aktif kalır."
-
 msgid "Secondary"
 msgstr "İkincil"
 
@@ -24463,8 +24458,8 @@ msgstr "GitHub hesabınız {repo} deposunu okuyamıyor"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "GitHub bağlantın oturum açtığın hesaptan gelir, bu yüzden doğrulanmış görünür ve burada düzenlenemez."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Son ödemeniz başarısız oldu. Pro'yu sürdürmek için ödeme yönteminizi güncelleyin."
+msgid "Your last payment failed."
+msgstr "Son ödemeniz başarısız oldu."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Hesap kullanım veya harcama sınırına ulaştığı için model sağlayıcınız bu isteği durdurdu. Sınırın sıfırlanmasını bekleyin, sağlayıcınızdan sınırı yükseltin veya Kullanım ayarları'ndan başka bir hesaba geçin."

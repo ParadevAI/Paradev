@@ -4238,13 +4238,13 @@ msgstr "キャンセル済み"
 msgid "Cancelled the invite for {name}"
 msgstr "{name}への招待を取り消しました"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "{0}をキャンセルします — 請求期間の終了時にFreeにダウングレードされます。"
-
 #. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
 msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
 msgstr "{0}をキャンセルします、請求期間の終了時にFreeにダウングレードされます。"
+
+#. placeholder {0}: formatDate(cancelAt)
+msgid "Cancels {0}."
+msgstr "{0}にキャンセルされます。"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action}ことができません: アクティブな組織が選択されていません。組織を選択するか、もう一度サインインしてください。"
@@ -18749,11 +18749,6 @@ msgstr "検索中"
 msgid "Searching for Kbd usages"
 msgstr "Kbdの使用箇所を検索中"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "期間の途中で削除した席は {0} まで有効です。"
-
 msgid "Secondary"
 msgstr "Secondary"
 
@@ -24463,8 +24458,8 @@ msgstr "あなたの GitHub アカウントは {repo} を読み取れません"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "GitHub のリンクはサインインしたアカウントから取得されるため、確認済みと表示され、ここでは編集できません。"
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "前回の支払いに失敗しました。Pro を継続するには支払い方法を更新してください。"
+msgid "Your last payment failed."
+msgstr "前回の支払いに失敗しました。"
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "モデルプロバイダーは、アカウントが使用量または支出の上限に達したため、このリクエストを停止しました。上限のリセットを待つか、プロバイダーで上限を引き上げるか、使用量の設定で別のアカウントに切り替えてください。"

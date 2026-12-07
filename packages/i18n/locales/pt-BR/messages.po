@@ -4238,13 +4238,13 @@ msgstr "Cancelada"
 msgid "Cancelled the invite for {name}"
 msgstr "Convite de {name} cancelado"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Cancela em {0} — volta para o gratuito no fim do período de cobrança."
-
 #. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
 msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
 msgstr "Cancela em {0}, volta para o gratuito no fim do período de cobrança."
+
+#. placeholder {0}: formatDate(cancelAt)
+msgid "Cancels {0}."
+msgstr "Cancela em {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Não é possível {action}: nenhuma organização ativa está selecionada. Selecione uma organização ou entre novamente."
@@ -18749,11 +18749,6 @@ msgstr "Buscando"
 msgid "Searching for Kbd usages"
 msgstr "Procurando usos de Kbd"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Assentos removidos no meio do ciclo continuam ativos até {0}."
-
 msgid "Secondary"
 msgstr "Secundário"
 
@@ -24463,8 +24458,8 @@ msgstr "Sua conta do GitHub não consegue ler {repo}"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Seu link do GitHub vem da conta com que você entrou, por isso aparece como verificado e não pode ser editado aqui."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Seu último pagamento falhou. Atualize sua forma de pagamento para manter o Pro."
+msgid "Your last payment failed."
+msgstr "Seu último pagamento falhou."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Seu provedor de modelos interrompeu esta solicitação porque a conta atingiu o limite de uso ou de gastos. Aguarde o limite ser redefinido, aumente-o com seu provedor ou mude para outra conta em Configurações de uso."

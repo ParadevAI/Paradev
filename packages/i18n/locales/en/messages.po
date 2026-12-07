@@ -4238,13 +4238,13 @@ msgstr "Cancelled"
 msgid "Cancelled the invite for {name}"
 msgstr "Cancelled the invite for {name}"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Cancels {0} — downgrades to Free at the end of the billing period."
-
 #. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
 msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
 msgstr "Cancels {0}, then downgrades to Free at the end of the billing period."
+
+#. placeholder {0}: formatDate(cancelAt)
+msgid "Cancels {0}."
+msgstr "Cancels {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Cannot {action}: no active organization is selected. Select an organization or sign in again."
@@ -18749,11 +18749,6 @@ msgstr "Searching"
 msgid "Searching for Kbd usages"
 msgstr "Searching for Kbd usages"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Seats removed mid-cycle stay active until {0}."
-
 msgid "Secondary"
 msgstr "Secondary"
 
@@ -24463,8 +24458,8 @@ msgstr "Your GitHub account cannot read {repo}"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Your last payment failed. Update your payment method to keep Pro."
+msgid "Your last payment failed."
+msgstr "Your last payment failed."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."

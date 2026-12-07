@@ -4238,13 +4238,13 @@ msgstr "Отменено"
 msgid "Cancelled the invite for {name}"
 msgstr "Приглашение для {name} отменено"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Отменяется {0} — в конце оплаченного периода переход на бесплатный тариф."
-
 #. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
 msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
 msgstr "Отменяется {0}, в конце оплаченного периода переход на бесплатный тариф."
+
+#. placeholder {0}: formatDate(cancelAt)
+msgid "Cancels {0}."
+msgstr "Отменяется {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Не удалось {action}: активная организация не выбрана. Выберите организацию или войдите снова."
@@ -18749,11 +18749,6 @@ msgstr "Поиск"
 msgid "Searching for Kbd usages"
 msgstr "Ищем использования Kbd"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Места, удалённые в середине периода, остаются активными до {0}."
-
 msgid "Secondary"
 msgstr "Вторичная"
 
@@ -24463,8 +24458,8 @@ msgstr "Ваша учётная запись GitHub не может прочит
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Ссылка на GitHub берётся из аккаунта, через который вы вошли, поэтому она отмечена как подтверждённая и не редактируется здесь."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Последний платёж не прошёл. Обновите способ оплаты, чтобы сохранить Pro."
+msgid "Your last payment failed."
+msgstr "Последний платёж не прошёл."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Поставщик модели остановил этот запрос, потому что аккаунт достиг лимита использования или расходов. Дождитесь сброса лимита, увеличьте его у поставщика или переключитесь на другой аккаунт в настройках использования."

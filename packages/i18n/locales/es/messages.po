@@ -4238,13 +4238,13 @@ msgstr "Cancelado"
 msgid "Cancelled the invite for {name}"
 msgstr "Se canceló la invitación de {name}"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Se cancela el {0} — pasa al plan Gratis al final del periodo de facturación."
-
 #. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
 msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
 msgstr "Se cancela el {0}, pasa al plan Gratis al final del periodo de facturación."
+
+#. placeholder {0}: formatDate(cancelAt)
+msgid "Cancels {0}."
+msgstr "Se cancela el {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "No se puede {action}: no hay ninguna organización activa seleccionada. Selecciona una organización o vuelve a iniciar sesión."
@@ -18749,11 +18749,6 @@ msgstr "Buscando"
 msgid "Searching for Kbd usages"
 msgstr "Buscando usos de Kbd"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Los puestos eliminados a mitad del ciclo siguen activos hasta el {0}."
-
 msgid "Secondary"
 msgstr "Secundario"
 
@@ -24463,8 +24458,8 @@ msgstr "Tu cuenta de GitHub no puede leer {repo}"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Tu enlace de GitHub procede de la cuenta con la que iniciaste sesión, por eso aparece como verificado y no se puede editar aquí."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Tu último pago falló. Actualiza tu método de pago para conservar Pro."
+msgid "Your last payment failed."
+msgstr "Tu último pago falló."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Tu proveedor de modelos detuvo esta solicitud porque la cuenta alcanzó su límite de uso o de gasto. Espera a que se restablezca el límite, auméntalo con tu proveedor o cambia a otra cuenta en Ajustes de uso."

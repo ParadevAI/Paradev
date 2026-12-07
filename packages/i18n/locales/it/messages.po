@@ -4238,13 +4238,13 @@ msgstr "Annullato"
 msgid "Cancelled the invite for {name}"
 msgstr "Invito per {name} annullato"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Si disdice il {0} — passa a Free alla fine del periodo di fatturazione."
-
 #. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
 msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
 msgstr "Si disdice il {0}, passa a Free alla fine del periodo di fatturazione."
+
+#. placeholder {0}: formatDate(cancelAt)
+msgid "Cancels {0}."
+msgstr "Si disdice il {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Impossibile {action}: nessuna organizzazione attiva è selezionata. Seleziona un'organizzazione o accedi di nuovo."
@@ -18749,11 +18749,6 @@ msgstr "Cercando"
 msgid "Searching for Kbd usages"
 msgstr "Ricerca degli usi di Kbd"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Le postazioni rimosse a metà ciclo restano attive fino al {0}."
-
 msgid "Secondary"
 msgstr "Secondario"
 
@@ -24463,8 +24458,8 @@ msgstr "Il tuo account GitHub non può leggere {repo}"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Il tuo link GitHub proviene dall'account con cui hai effettuato l'accesso, quindi risulta verificato e non è modificabile qui."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "L'ultimo pagamento non è andato a buon fine. Aggiorna il metodo di pagamento per mantenere Pro."
+msgid "Your last payment failed."
+msgstr "L'ultimo pagamento non è andato a buon fine."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Il tuo provider di modelli ha interrotto questa richiesta perché l'account ha raggiunto il limite di utilizzo o di spesa. Attendi il ripristino del limite, aumentalo presso il tuo provider o passa a un altro account nelle Impostazioni di utilizzo."

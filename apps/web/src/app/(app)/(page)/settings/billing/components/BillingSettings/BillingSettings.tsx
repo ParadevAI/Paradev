@@ -39,7 +39,6 @@ export function BillingSettings({
 	const {
 		isLoading,
 		activeOrganizationId,
-		organization,
 		isOwner,
 		membersQuery,
 		activePlan,
@@ -49,7 +48,6 @@ export function BillingSettings({
 		isSwitching,
 		planLabel,
 		planHint,
-		seatHint,
 	} = useBillingPlan(organizationId);
 	const {
 		upgrade,
@@ -118,19 +116,12 @@ export function BillingSettings({
 				<h2 className="text-xl font-medium">
 					<Trans>Billing</Trans>
 				</h2>
-				{organization && (
-					<p className="mt-1 text-sm text-muted-foreground">
-						{organization.name}
-					</p>
-				)}
 			</div>
 
 			{isPaymentFailing && (
 				<div className="flex flex-col gap-3 rounded-md border border-destructive/40 bg-destructive/5 p-4 sm:flex-row sm:items-center sm:justify-between">
 					<p className="text-sm">
-						<Trans>
-							Your last payment failed. Update your payment method to keep Pro.
-						</Trans>
+						<Trans>Your last payment failed.</Trans>
 					</p>
 					{isOwner && (
 						<Button
@@ -167,9 +158,6 @@ export function BillingSettings({
 					{planHint && (
 						<div className="mt-1 text-sm text-muted-foreground">{planHint}</div>
 					)}
-					{seatHint && (
-						<div className="mt-1 text-sm text-muted-foreground">{seatHint}</div>
-					)}
 				</div>
 				<div className="shrink-0">
 					{isSetToCancel
@@ -199,15 +187,10 @@ export function BillingSettings({
 				showUsageLink={cloudUsageEnabled}
 			/>
 
-			{plan === "pro" && isOwner && (
-				<>
-					<BillingDetails
-						onEdit={openPortal}
-						isOpeningPortal={isOpeningPortal}
-					/>
-					<RecentInvoices />
-				</>
+			{isOwner && plan !== "free" && (
+				<BillingDetails onEdit={openPortal} isOpeningPortal={isOpeningPortal} />
 			)}
+			<RecentInvoices />
 
 			<PlanChangeDialog
 				change={pendingChange}

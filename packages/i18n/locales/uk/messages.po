@@ -4232,13 +4232,13 @@ msgstr "Скасовано"
 msgid "Cancelled the invite for {name}"
 msgstr "Запрошення для {name} скасовано"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Буде скасовано {0} — наприкінці оплаченого періоду тариф зміниться на Free."
-
 #. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
 msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
 msgstr "Буде скасовано {0}, наприкінці оплаченого періоду тариф зміниться на Free."
+
+#. placeholder {0}: formatDate(cancelAt)
+msgid "Cancels {0}."
+msgstr "Буде скасовано {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Не вдається {action}: не вибрано активну організацію. Виберіть організацію або увійдіть знову."
@@ -18743,11 +18743,6 @@ msgstr "Пошук"
 msgid "Searching for Kbd usages"
 msgstr "Шукаємо використання Kbd"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Місця, прибрані посеред розрахункового періоду, залишаються активними до {0}."
-
 msgid "Secondary"
 msgstr "Другорядний"
 
@@ -24457,8 +24452,8 @@ msgstr "Ваш обліковий запис GitHub не може прочита
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Ваше посилання на GitHub походить з облікового запису, через який ви ввійшли, тому воно позначене як підтверджене, і його не можна редагувати тут."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Ваш останній платіж не вдався. Оновіть спосіб оплати, щоб зберегти Pro."
+msgid "Your last payment failed."
+msgstr "Ваш останній платіж не вдався."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Постачальник моделі зупинив цей запит, бо обліковий запис досяг ліміту використання або витрат. Дочекайтеся скидання ліміту, збільште його в постачальника або перейдіть на інший обліковий запис у налаштуваннях використання."

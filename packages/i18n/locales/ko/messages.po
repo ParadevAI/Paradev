@@ -4238,13 +4238,13 @@ msgstr "취소됨"
 msgid "Cancelled the invite for {name}"
 msgstr "{name}에 대한 초대를 취소했습니다"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "{0}에 해지됩니다 — 결제 기간이 끝나면 무료 플랜으로 전환됩니다."
-
 #. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
 msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
 msgstr "{0}에 해지됩니다, 결제 기간이 끝나면 무료 플랜으로 전환됩니다."
+
+#. placeholder {0}: formatDate(cancelAt)
+msgid "Cancels {0}."
+msgstr "{0}에 해지됩니다."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action} 수 없습니다: 선택된 활성 조직이 없습니다. 조직을 선택하거나 다시 로그인하세요."
@@ -18749,11 +18749,6 @@ msgstr "검색 중"
 msgid "Searching for Kbd usages"
 msgstr "Kbd 사용처를 검색하는 중"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "주기 중간에 제거한 좌석은 {0}까지 활성 상태로 유지됩니다."
-
 msgid "Secondary"
 msgstr "보조"
 
@@ -24463,8 +24458,8 @@ msgstr "GitHub 계정으로 {repo}을(를) 읽을 수 없습니다"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "GitHub 링크는 로그인에 사용한 계정에서 가져오므로 확인됨으로 표시되며 여기서는 수정할 수 없습니다."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "최근 결제에 실패했습니다. Pro를 유지하려면 결제 수단을 업데이트하세요."
+msgid "Your last payment failed."
+msgstr "최근 결제에 실패했습니다."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "계정이 사용량 또는 지출 한도에 도달하여 모델 제공업체가 이 요청을 중지했습니다. 한도가 재설정될 때까지 기다리거나, 제공업체에서 한도를 높이거나, 사용량 설정에서 다른 계정으로 전환하세요."

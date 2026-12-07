@@ -76,7 +76,9 @@ export const FreePlan: Story = {
 			canvas.getByRole("link", { name: "Change plan" }),
 		).toHaveAttribute("href", "/settings/billing/plans");
 		await expect(canvas.queryByText("Plans")).not.toBeInTheDocument();
-		await expect(canvas.getByText("Northwind Labs")).toBeVisible();
+		await expect(canvas.queryByText("Northwind Labs")).not.toBeInTheDocument();
+		await expect(canvas.queryByText("Billing details")).not.toBeInTheDocument();
+		await expect(await canvas.findByText("Recent invoices")).toBeVisible();
 	},
 };
 
@@ -209,9 +211,7 @@ export const CancelScheduled: Story = {
 		await expect(
 			await canvas.findByRole("button", { name: "Restore plan" }),
 		).toBeVisible();
-		await expect(
-			canvas.getByText(/downgrades to Free at the end of the billing period/),
-		).toBeVisible();
+		await expect(canvas.getByText(/^Cancels .+\.$/)).toBeVisible();
 	},
 };
 
@@ -246,6 +246,10 @@ export const PaymentFailed: Story = {
 export const Member: Story = {
 	parameters: answers(TEAM_PLAN, {
 		"organization.listMembers": MEMBER_MEMBERS,
+		"billing.invoices": INVOICES.map((invoice) => ({
+			...invoice,
+			hostedInvoiceUrl: null,
+		})),
 	}),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -253,6 +257,7 @@ export const Member: Story = {
 			await canvas.findByRole("link", { name: "Change plan" }),
 		).toBeVisible();
 		await expect(canvas.queryByText("Billing details")).not.toBeInTheDocument();
+		await expect(await canvas.findByText("Recent invoices")).toBeVisible();
 		await expect(
 			canvas.queryByRole("button", { name: "Pay now" }),
 		).not.toBeInTheDocument();
@@ -260,21 +265,38 @@ export const Member: Story = {
 };
 
 export const Enterprise: Story = {
-	parameters: answers({
-		...TEAM_PLAN,
-		plan: "enterprise",
-		autumnPlanId: null,
-		planTier: "enterprise",
-	} as ActivePlan),
+	parameters: answers(
+		{
+			...TEAM_PLAN,
+			plan: "enterprise",
+			autumnPlanId: null,
+			planTier: "enterprise",
+		} as ActivePlan,
+		{
+			"billing.cloudUsage": { ...BILLING_CLOUD_USAGE, creditsUsd: null },
+			"cloud.periods.list": {
+				...CLOUD_PERIODS,
+				items: CLOUD_PERIODS.items.map((period) => ({
+					...period,
+					metrics: { ...period.metrics, usageUsd: null },
+				})),
+			},
+		},
+	),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Enterprise plan")).toBeVisible();
 		await expect(
-			canvas.getByText("Managed by your organization admin."),
-		).toBeVisible();
+			canvas.queryByText("Managed by your organization admin."),
+		).not.toBeInTheDocument();
 		await expect(
 			canvas.queryByRole("link", { name: "Change plan" }),
 		).not.toBeInTheDocument();
+		await expect(await canvas.findByText("Billing details")).toBeVisible();
+		await expect(await canvas.findByText("Recent invoices")).toBeVisible();
+		for (const section of canvasElement.querySelectorAll(".border-t:empty")) {
+			await expect(section).not.toBeVisible();
+		}
 	},
 };
 
