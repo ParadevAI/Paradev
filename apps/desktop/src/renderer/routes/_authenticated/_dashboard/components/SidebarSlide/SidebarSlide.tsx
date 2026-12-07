@@ -14,19 +14,13 @@ import "./SidebarSlide.css";
 export type SidebarSlideMode = "closed" | "open" | "expanded";
 
 export interface SidebarSlideMove {
-	/** The layer that moves. */
 	panel: HTMLElement | null;
-	/** The screen area the panel moves through. */
 	path: { top: number; left: number; width: number; height: number };
 }
 
-/** What the page around the slide does while it moves. */
 export interface SidebarSlideHold {
-	/** Runs before each move. The move waits for it, up to MAX_HOLD_MS. */
 	start: (move: SidebarSlideMove) => Promise<void> | undefined;
-	/** Runs after each layout change of a move, before it paints. */
 	layout: () => void;
-	/** Runs once the panel is at rest after the moves that `start` saw. */
 	end: () => void;
 }
 
@@ -44,7 +38,6 @@ interface SidebarSlideProps {
 	children: (fill: boolean) => React.ReactNode;
 }
 
-/** CSS moves the panel (SidebarSlide.css). This only sets the mode it shows. */
 export function SidebarSlide({
 	mode,
 	width,

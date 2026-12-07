@@ -1,9 +1,3 @@
-/*
- * The slide is a box in the row that holds a layer with the panel in it.
- * The box takes its new width at once, and the layer moves with `translate`,
- * so a slide runs on the compositor. `data-mode` is the only input.
- */
-
 :root {
 	--slide-duration: 300ms;
 }
@@ -31,11 +25,6 @@
 	will-change: translate;
 }
 
-/*
- * Closed, and while it slides open, the box takes no space and the panel
- * moves over the row at its own width. So the row stays wide until the panel
- * covers it, and it takes its space at rest, under the panel.
- */
 [data-sidebar-slide][data-mode="closed"],
 [data-sidebar-slide][data-mode="open"][data-moving="slide"] {
 	width: 0;
@@ -73,11 +62,6 @@
 	visibility: hidden;
 }
 
-/*
- * Open, the panel is in flow, so a drag-resize sizes the box from the panel.
- * Expanded, the box grows over the whole row. Only `min-width` changes between
- * the two, so a drag-resize does not animate.
- */
 [data-sidebar-slide][data-mode="open"],
 [data-sidebar-slide][data-mode="expanded"] {
 	transition: min-width var(--slide-duration) ease;
@@ -92,22 +76,10 @@
 	min-width: var(--slide-width);
 }
 
-/*
- * A centered column beside the panel, such as the chat. It is centered with
- * `translate` in its `@container` parent instead of with margins, so when a
- * panel in its `data-slide-row` slides and the parent's width changes, the
- * column glides there.
- */
 .slide-follower {
 	translate: calc((100cqw - 100%) / 2) 0;
 }
 
-/*
- * While a panel slides open, the row keeps its width, so the column goes
- * now to where it is centered once the panel takes its `--slide-width`, which
- * the row sets. A side-by-side split shares that width out, so a column in one
- * cannot know its place, and stays until the panel is at rest.
- */
 [data-slide-row]:has(
 		> [data-sidebar-slide][data-mode="open"][data-moving="slide"]
 	)
@@ -122,7 +94,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	/* 1ms, not 0s: a move ends on `transitionend`. */
 	:root,
 	[data-sidebar-slide] {
 		--slide-duration: 1ms;

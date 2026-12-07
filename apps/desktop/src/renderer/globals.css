@@ -278,8 +278,7 @@
 		scrollbar-width: thin;
 	}
 
-	/* Inherited, so set on the root only. Set on every element, it makes Chromium
-	   start empty main-thread `scrollbar-color` transitions on `transition-all` elements. */
+	/* On `*`, Chromium starts empty scrollbar-color transitions on `transition-all` elements. */
 	:root {
 		scrollbar-color: rgb(63 63 70 / 0.5) transparent;
 	}

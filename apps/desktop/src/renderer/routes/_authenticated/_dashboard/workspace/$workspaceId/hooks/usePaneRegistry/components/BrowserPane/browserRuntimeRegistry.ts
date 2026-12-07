@@ -56,18 +56,9 @@ interface RegistryEntry {
 	snapshotShown: boolean;
 	coverToken: number;
 	onCovered: (() => void) | null;
-	/**
-	 * A native view moves only by IPC, so it cannot follow a panel that slides
-	 * on the compositor. While a panel moves, a page in it is drawn as a still
-	 * in its placeholder (`panel`), and a page the panel crosses stays under
-	 * its snapshot (`place`).
-	 */
 	held: "panel" | "place" | null;
-	/** The holds on the page. It goes back to its view when the last one ends. */
 	holders: Set<symbol>;
-	/** True once the still in the placeholder has painted and the view left. */
 	stillShown: boolean;
-	/** The still in the placeholder, kept while its panel is closed. */
 	still: string | null;
 	stillToken: number;
 	box: Box;
@@ -478,7 +469,6 @@ export class BrowserRuntimeRegistryImpl {
 		for (const style of [entry.snapshot.style, entry.overlay.style]) {
 			style.top = `${rect.top}px`;
 			style.left = `${rect.left}px`;
-			// A pane that grows while a panel crosses it keeps its snapshot's size and clip.
 			if (entry.held === "place" && style === entry.snapshot.style) continue;
 			style.width = `${rect.width}px`;
 			style.height = `${rect.height}px`;
@@ -495,13 +485,6 @@ export class BrowserRuntimeRegistryImpl {
 		}
 	}
 
-	/**
-	 * Holds pages while one panel moves. Before a move, a page inside `panel`
-	 * is drawn as a still in its placeholder, which moves with the panel, and
-	 * a page under `path` stays under its snapshot; `start` resolves once every
-	 * page has given way. `end` gives each page back its view at its new place
-	 * once no other move holds it.
-	 */
 	createHold() {
 		const owner = Symbol("hold");
 		return {
