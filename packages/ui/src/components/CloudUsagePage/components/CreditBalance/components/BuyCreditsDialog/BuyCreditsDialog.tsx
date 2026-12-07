@@ -6,7 +6,7 @@ import { useFormat } from "@superset/i18n/react";
 import { PLAN_PRICE_CURRENCY } from "@superset/shared/billing";
 import type { CreditQuote } from "@superset/shared/cloud-usage-api";
 import { ExternalLink } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { Button } from "../../../../../ui/button";
 import {
 	Dialog,
@@ -61,12 +61,13 @@ export function BuyCreditsDialog({
 	const short = (value: number) =>
 		formatCurrency(value, PLAN_PRICE_CURRENCY, PRICE_FORMAT);
 	const exact = (value: number) => formatCurrency(value, PLAN_PRICE_CURRENCY);
-	const other = useCreditQuote(choice === "other" ? text : "", quote);
+	const [other, settle] = useCreditQuote(choice === "other" ? text : "", quote);
 	const amount = choice === "other" ? (other?.purchaseUsd ?? null) : choice;
 	const minimum = short(minUsd);
 	const total = amount === null ? "" : short(amount);
 
-	const buy = async () => {
+	const buy = async (event: FormEvent) => {
+		event.preventDefault();
 		if (amount === null) return;
 		setIsBuying(true);
 		try {
@@ -90,130 +91,134 @@ export function BuyCreditsDialog({
 				showCloseButton={!isBuying}
 				{...returnFocus}
 			>
-				<DialogHeader>
-					<DialogTitle>
-						<Trans>Buy credits</Trans>
-					</DialogTitle>
-				</DialogHeader>
-				<div className="flex items-baseline justify-between gap-4 text-sm">
-					<span className="text-muted-foreground">
-						<Trans>Remaining balance</Trans>
-					</span>
-					<span className="font-medium tabular-nums">{exact(boughtUsd)}</span>
-				</div>
-				<div className="space-y-2">
-					<Label>
-						<Trans>Amount</Trans>
-					</Label>
-					<ToggleGroup
-						type="single"
-						variant="outline"
-						spacing={2}
-						className="grid w-full grid-cols-5"
-						value={String(choice)}
-						onValueChange={(next) =>
-							next && setChoice(next === "other" ? "other" : Number(next))
-						}
-						aria-label={t`Amount`}
-						disabled={isBuying}
-					>
-						{presetsUsd.map((usd) => (
-							<ToggleGroupItem
-								key={usd}
-								value={String(usd)}
-								className="h-auto w-full px-1 py-3 text-sm font-medium tabular-nums"
-							>
-								{short(usd)}
-							</ToggleGroupItem>
-						))}
-						<ToggleGroupItem
-							value="other"
-							className="h-auto w-full px-1 py-3 text-sm font-medium"
+				<form className="contents" onSubmit={buy}>
+					<DialogHeader>
+						<DialogTitle>
+							<Trans>Buy credits</Trans>
+						</DialogTitle>
+					</DialogHeader>
+					<div className="flex items-baseline justify-between gap-4 text-sm">
+						<span className="text-muted-foreground">
+							<Trans>Remaining balance</Trans>
+						</span>
+						<span className="font-medium tabular-nums">{exact(boughtUsd)}</span>
+					</div>
+					<div className="space-y-2">
+						<Label>
+							<Trans>Amount</Trans>
+						</Label>
+						<ToggleGroup
+							type="single"
+							variant="outline"
+							spacing={2}
+							className="grid w-full grid-cols-5"
+							value={String(choice)}
+							onValueChange={(next) =>
+								next && setChoice(next === "other" ? "other" : Number(next))
+							}
+							aria-label={t`Amount`}
+							disabled={isBuying}
 						>
-							<Trans context="amount">Other</Trans>
-						</ToggleGroupItem>
-					</ToggleGroup>
-					{choice === "other" && (
-						<div className="pt-1">
-							<DollarField
-								label={<Trans>Other amount</Trans>}
-								aside={
-									<span className="text-muted-foreground tabular-nums">
-										<Trans>Minimum {minimum}</Trans>
-									</span>
-								}
-								text={text}
-								onTextChange={setText}
-								onBlur={() => {
-									if (other?.purchaseUsd != null)
-										setText(other.purchaseUsd.toFixed(2));
-								}}
-								autoFocus
-								disabled={isBuying}
-								minimum={minimum}
-								maximum={short(maxUsd)}
-								invalid={
-									text.trim() !== "" &&
-									other !== undefined &&
-									other?.purchaseUsd == null
-								}
-							/>
+							{presetsUsd.map((usd) => (
+								<ToggleGroupItem
+									key={usd}
+									value={String(usd)}
+									className="h-auto w-full px-1 py-3 text-sm font-medium tabular-nums"
+								>
+									{short(usd)}
+								</ToggleGroupItem>
+							))}
+							<ToggleGroupItem
+								value="other"
+								className="h-auto w-full px-1 py-3 text-sm font-medium"
+							>
+								<Trans context="amount">Other</Trans>
+							</ToggleGroupItem>
+						</ToggleGroup>
+						{choice === "other" && (
+							<div className="pt-1">
+								<DollarField
+									label={<Trans>Other amount</Trans>}
+									aside={
+										<span className="text-muted-foreground tabular-nums">
+											<Trans>Minimum {minimum}</Trans>
+										</span>
+									}
+									text={text}
+									onTextChange={setText}
+									onBlur={() => {
+										if (other?.purchaseUsd != null)
+											setText(settle(other.purchaseUsd));
+									}}
+									autoFocus
+									disabled={isBuying}
+									minimum={minimum}
+									maximum={short(maxUsd)}
+									invalid={
+										text.trim() !== "" &&
+										other !== undefined &&
+										other?.purchaseUsd == null
+									}
+								/>
+							</div>
+						)}
+					</div>
+					<div className="space-y-2 rounded-md border bg-muted/40 p-3 text-sm">
+						<div className="flex justify-between gap-4">
+							<span>
+								<Trans>Credits</Trans>
+							</span>
+							<span className="tabular-nums">
+								{amount === null ? "—" : exact(amount)}
+							</span>
+						</div>
+						<div className="flex justify-between gap-4 border-t pt-2 font-medium">
+							<span>
+								<Trans>Total due</Trans>
+							</span>
+							<span className="tabular-nums">
+								{amount === null ? "—" : exact(amount)}
+							</span>
+						</div>
+					</div>
+					{paymentMethod && (
+						<div className="flex items-center gap-2 text-sm">
+							<span className="min-w-0 flex-1 truncate">{paymentMethod}</span>
+							<Button
+								type="button"
+								variant="link"
+								size="sm"
+								className="h-auto shrink-0 p-0 has-[>svg]:px-0"
+								onClick={onEditPaymentMethod}
+							>
+								<Trans>Edit</Trans>
+								<ExternalLink aria-hidden />
+							</Button>
 						</div>
 					)}
-				</div>
-				<div className="space-y-2 rounded-md border bg-muted/40 p-3 text-sm">
-					<div className="flex justify-between gap-4">
-						<span>
-							<Trans>Credits</Trans>
-						</span>
-						<span className="tabular-nums">
-							{amount === null ? "—" : exact(amount)}
-						</span>
-					</div>
-					<div className="flex justify-between gap-4 border-t pt-2 font-medium">
-						<span>
-							<Trans>Total due</Trans>
-						</span>
-						<span className="tabular-nums">
-							{amount === null ? "—" : exact(amount)}
-						</span>
-					</div>
-				</div>
-				{paymentMethod && (
-					<div className="flex items-center gap-2 text-sm">
-						<span className="min-w-0 flex-1 truncate">{paymentMethod}</span>
+					<DialogFooter>
 						<Button
-							variant="link"
-							size="sm"
-							className="h-auto shrink-0 p-0 has-[>svg]:px-0"
-							onClick={onEditPaymentMethod}
+							type="button"
+							variant="outline"
+							onClick={() => onOpenChange(false)}
+							disabled={isBuying}
 						>
-							<Trans>Edit</Trans>
-							<ExternalLink aria-hidden />
+							<Trans>Cancel</Trans>
 						</Button>
-					</div>
-				)}
-				<DialogFooter>
-					<Button
-						variant="outline"
-						onClick={() => onOpenChange(false)}
-						disabled={isBuying}
-					>
-						<Trans>Cancel</Trans>
-					</Button>
-					<Button onClick={buy} disabled={amount === null || isBuying}>
-						{isBuying ? (
-							<>
-								<Spinner aria-hidden />
-								<Trans>Buying…</Trans>
-							</>
-						) : amount === null ? (
-							<Trans>Buy credits</Trans>
-						) : (
-							<Trans>Buy {total} of credits</Trans>
-						)}
-					</Button>
-				</DialogFooter>
+						<Button type="submit" disabled={amount === null || isBuying}>
+							{isBuying ? (
+								<>
+									<Spinner aria-hidden />
+									<Trans>Buying…</Trans>
+								</>
+							) : amount === null ? (
+								<Trans>Buy credits</Trans>
+							) : (
+								<Trans>Buy {total} of credits</Trans>
+							)}
+						</Button>
+					</DialogFooter>
+				</form>
 			</DialogContent>
 		</Dialog>
 	);

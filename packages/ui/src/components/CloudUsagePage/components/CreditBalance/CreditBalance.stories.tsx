@@ -159,6 +159,45 @@ export const BuyOtherAmount: Story = {
 	},
 };
 
+const typeOther = async (canvasElement: HTMLElement, text: string) => {
+	const dialog = await openDialog(canvasElement, "Buy credits");
+	await userEvent.click(dialog.getByRole("radio", { name: "Other" }));
+	await userEvent.type(dialog.getByLabelText("Other amount"), text);
+	const buy = await dialog.findByRole("button", {
+		name: "Buy $24.96 of credits",
+	});
+	await waitFor(() => expect(buy).toBeEnabled());
+	return buy;
+};
+
+/** The first click on Buy, which also blurs the Other field, buys the amount shown. */
+export const BuyOtherAmountFirstClick: Story = {
+	args: { post: fn(never) },
+	play: async ({ args, canvasElement }) => {
+		const buy = await typeOther(canvasElement, "25");
+		await userEvent.click(buy);
+		await waitFor(() => expect(args.post).toHaveBeenCalledTimes(1));
+		await expect(args.post).toHaveBeenCalledWith("/autumn/buyGbHours", {
+			organizationId: args.organizationId,
+			usd: 24.96,
+		});
+	},
+};
+
+/** Enter in the Other field buys the amount shown, once. */
+export const BuyOtherAmountEnter: Story = {
+	args: { post: fn(never) },
+	play: async ({ args, canvasElement }) => {
+		await typeOther(canvasElement, "25");
+		await userEvent.keyboard("{Enter}{Enter}");
+		await waitFor(() => expect(args.post).toHaveBeenCalledTimes(1));
+		await expect(args.post).toHaveBeenCalledWith("/autumn/buyGbHours", {
+			organizationId: args.organizationId,
+			usd: 24.96,
+		});
+	},
+};
+
 export const BuyOutOfRange: Story = {
 	play: async ({ canvasElement }) => {
 		const dialog = await openDialog(canvasElement, "Buy credits");
@@ -333,6 +372,27 @@ export const AutoTopupSendsDollars: Story = {
 				amountUsd: 60,
 			}),
 		);
+	},
+};
+
+/** The first click on Save, which also blurs the amount field, saves the amount shown. */
+export const AutoTopupFirstClick: Story = {
+	args: { post: fn(never) },
+	play: async ({ args, canvasElement }) => {
+		const dialog = await openDialog(canvasElement, "Auto top-up");
+		const amount = dialog.getByLabelText("Buy this amount");
+		await userEvent.clear(amount);
+		await userEvent.type(amount, "25");
+		const save = dialog.getByRole("button", { name: "Save" });
+		await waitFor(() => expect(save).toBeEnabled());
+		await userEvent.click(save);
+		await waitFor(() => expect(args.post).toHaveBeenCalledTimes(1));
+		await expect(args.post).toHaveBeenCalledWith("/autumn/setAutoTopup", {
+			organizationId: args.organizationId,
+			enabled: true,
+			thresholdUsd: 6,
+			amountUsd: 24.96,
+		});
 	},
 };
 
