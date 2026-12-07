@@ -48,7 +48,7 @@ cd apps/mobile
 # 1. Build iOS and Android, upload iOS to App Store Connect (TestFlight) and
 #    send Android to the Play production track, where Google reviews it and
 #    then rolls it out.
-eas workflow:run release.yml --ref main
+git fetch origin main && eas workflow:run release.yml --ref origin/main
 
 # 2. Listing + App Review notes, once App Store Connect has processed the
 #    build. Recordings go in the version's App Review attachment, not the
