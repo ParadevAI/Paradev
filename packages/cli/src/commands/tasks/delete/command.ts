@@ -1,11 +1,8 @@
 import { CLIError, positional } from "@superset/cli-framework";
+import { tasksDelete } from "@superset/tools/operations/tasks/delete";
 import { command } from "../../../lib/command";
-import {
-	requireOrganizationId,
-	resolveTask,
-	resolveTracker,
-	trackerOption,
-} from "../tracker";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
+import { resolveCliTracker, trackerOption } from "../tracker";
 
 export default command({
 	description: "Delete tasks (Linear issues are archived)",
@@ -15,22 +12,17 @@ export default command({
 		const ids = args.ids as string[];
 		const deleted: string[] = [];
 		const archived: string[] = [];
-		const tracker = await resolveTracker(ctx, options.tracker);
+		const tools = createCliToolContext(ctx, {
+			host: undefined,
+			local: undefined,
+		});
+		const tracker = await resolveCliTracker(tools, options.tracker);
 		const failed: { id: string; reason: string }[] = [];
 
 		for (const idOrSlug of ids) {
 			try {
-				const resolved = await resolveTask(ctx, idOrSlug, tracker);
-				if (resolved.tracker === "linear") {
-					await ctx.api.integration.linear.archiveIssue.mutate({
-						organizationId: requireOrganizationId(ctx),
-						issueId: resolved.issueId,
-					});
-					archived.push(idOrSlug);
-				} else {
-					await ctx.api.task.delete.mutate(resolved.task.id);
-					deleted.push(idOrSlug);
-				}
+				await runOperation(tasksDelete, { id: idOrSlug, tracker }, tools);
+				(tracker === "linear" ? archived : deleted).push(idOrSlug);
 			} catch (error) {
 				failed.push({
 					id: idOrSlug,

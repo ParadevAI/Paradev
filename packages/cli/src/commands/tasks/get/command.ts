@@ -1,21 +1,32 @@
 import { positional } from "@superset/cli-framework";
+import { tasksGet } from "@superset/tools/operations/tasks/get";
+import type {
+	LinearIssueDetail,
+	SupersetTask,
+} from "@superset/tools/operations/tasks/tracker";
 import { command } from "../../../lib/command";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { linearIssueRow } from "../linear";
-import { requireOrganizationId, resolveTask, trackerOption } from "../tracker";
+import { resolveCliTracker, trackerOption } from "../tracker";
 
 export default command({
 	description: "Get a task by ID or slug",
 	args: [positional("idOrSlug").required().desc("Task ID or slug")],
 	options: { tracker: trackerOption },
 	run: async ({ ctx, args, options }) => {
-		const idOrSlug = args.idOrSlug as string;
-		const resolved = await resolveTask(ctx, idOrSlug, options.tracker);
+		const tools = createCliToolContext(ctx, {
+			host: undefined,
+			local: undefined,
+		});
+		const tracker = await resolveCliTracker(tools, options.tracker);
+		const { data } = await runOperation(
+			tasksGet,
+			{ idOrSlug: args.idOrSlug as string, tracker },
+			tools,
+		);
 
-		if (resolved.tracker === "linear") {
-			const issue = await ctx.api.integration.linear.issue.query({
-				organizationId: requireOrganizationId(ctx),
-				issueId: resolved.issueId,
-			});
+		if (tracker === "linear") {
+			const issue = data as LinearIssueDetail;
 			const row = linearIssueRow(issue);
 			return {
 				data: { ...row, description: issue.description },
@@ -32,7 +43,7 @@ export default command({
 			};
 		}
 
-		const { task } = resolved;
+		const task = data as SupersetTask;
 		return {
 			data: task,
 			message: [
