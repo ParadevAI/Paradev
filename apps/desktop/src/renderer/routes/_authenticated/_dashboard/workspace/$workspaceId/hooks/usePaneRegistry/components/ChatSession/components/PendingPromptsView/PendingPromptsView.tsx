@@ -23,7 +23,7 @@ export function PendingPromptsView({
 				(content, index): UserMessage => ({
 					id: `pending-prompt-${index}`,
 					kind: "user_message",
-					startedAtMs: 0,
+					startedAtMs: Date.now(),
 					content,
 				}),
 			),
@@ -42,7 +42,7 @@ export function PendingPromptsView({
 						<UserMessageRow
 							harness={undefined}
 							item={item}
-							pending={DELIVERING}
+							pending={status ? undefined : DELIVERING}
 						/>
 					</div>
 				))}

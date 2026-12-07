@@ -62,7 +62,7 @@ export function DraftChat({
 				ref={paneRef}
 			>
 				{transcript ??
-					(prompts.length > 0 ? (
+					(prompts.length > 0 || status ? (
 						<PendingPromptsView prompts={prompts} status={status} />
 					) : (
 						<div className="min-h-0 flex-1" />

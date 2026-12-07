@@ -14,12 +14,11 @@ import { cloudHostUrl } from "renderer/routes/_authenticated/utils/sandboxAccess
 import {
 	type PendingCloudLaunchContext,
 	seedPendingCloudLaunch,
-	setPendingLaunchSurface,
 } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 
 export type CreateCloudWorkspaceInput = Omit<
 	RouterInputs["cloudWorkspace"]["create"],
-	"agentTerminalId" | "id"
+	"agentTerminalId" | "agentSessionId" | "id"
 >;
 
 export function useCreateCloudWorkspace() {
@@ -27,10 +26,7 @@ export function useCreateCloudWorkspace() {
 	const utils = cloudTrpc.useUtils();
 	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
 	const mutation = cloudTrpc.cloudWorkspace.create.useMutation({
-		onSuccess: ({ id, ticket, initialLaunch }) => {
-			if (initialLaunch) {
-				setPendingLaunchSurface(collections, id, initialLaunch.surface);
-			}
+		onSuccess: ({ ticket }) => {
 			if (ticket && hasOrAwaitsHostServiceSecret(ticket.url)) {
 				setHostServiceSecret(ticket.url, ticket.token);
 				reconnectEventBusIfDown(ticket.url);
@@ -54,6 +50,7 @@ export function useCreateCloudWorkspace() {
 			const agentTerminalId = input.agent ? crypto.randomUUID() : undefined;
 			const chat =
 				supportsCloudAgentChat(input.agent) && (await resolveAcpChatEnabled());
+			const agentSessionId = chat ? crypto.randomUUID() : undefined;
 			const gate = chat
 				? await utils.cloudWorkspace.gateOrigin.ensureData().catch(() => null)
 				: null;
@@ -64,14 +61,19 @@ export function useCreateCloudWorkspace() {
 					launch: {
 						agent: input.agent,
 						surface: chat ? "chat" : "terminal",
-						promptHash: null,
 						terminalId: agentTerminalId ?? null,
+						sessionId: agentSessionId,
 					},
 					...launchContext,
 				});
 			}
 			const listInput = { organizationId: input.organizationId };
-			const created = mutateAsync({ ...input, id, agentTerminalId });
+			const created = mutateAsync({
+				...input,
+				id,
+				agentTerminalId,
+				agentSessionId,
+			});
 			if (gate)
 				holdForHostServiceSecret(cloudHostUrl(gate.origin, id), created);
 			onStarted?.(id);

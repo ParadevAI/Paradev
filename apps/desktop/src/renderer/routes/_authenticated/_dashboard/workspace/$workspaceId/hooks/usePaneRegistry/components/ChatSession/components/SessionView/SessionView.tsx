@@ -380,7 +380,7 @@ export function SessionView({
 		}
 		return null;
 	}, [snapshotItems]);
-	useLaunchPromptDelivered(snapshotItems, onLaunchPromptDelivered);
+	useLaunchPromptDelivered(session.snapshot.turns, onLaunchPromptDelivered);
 	const queuedPrompts = useStableList(
 		useMemo(
 			() => deriveQueuedPrompts({ items: snapshotItems }),
