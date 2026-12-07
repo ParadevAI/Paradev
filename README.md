@@ -43,7 +43,7 @@ The `paradev` CLI comes with the desktop app. You can also install it on its own
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 The command is `paradev`. Paradev was previously named Superset, so `superset` still works as an alias. It is unrelated to Apache Superset, the business intelligence tool.
