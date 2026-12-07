@@ -728,7 +728,7 @@ export const Composer = memo(function Composer({
 			)}
 			<div className={cn(readOnly && "opacity-50")} inert={readOnly}>
 				<AgentComposer
-					className={CHAT_COLUMN_CLASSNAME}
+					className={cn(CHAT_COLUMN_CLASSNAME, "relative z-20")}
 					commands={commands}
 					draft={storedDraft}
 					chipForPaste={linkChips.chipForPaste}

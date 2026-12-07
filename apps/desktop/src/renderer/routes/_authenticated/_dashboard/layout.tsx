@@ -41,7 +41,7 @@ export const Route = createFileRoute("/_authenticated/_dashboard")({
 	component: DashboardLayout,
 });
 
-const relayoutBrowserPanes = () => browserRuntimeRegistry.relayout();
+const browserPaneHold = browserRuntimeRegistry.createHold();
 
 function DashboardLayout() {
 	const navigate = useNavigate();
@@ -198,7 +198,7 @@ function DashboardLayout() {
 									<WorkspaceSidebarPanel
 										collapsedWidth={0}
 										slides
-										onLayoutFrame={relayoutBrowserPanes}
+										hold={browserPaneHold}
 										className="mb-1.5 h-auto self-stretch rounded-l-[10px] border-y border-l border-r-0 bg-sidebar [--sidebar:var(--shell-sidebar)]"
 									>
 										<DashboardSidebar />

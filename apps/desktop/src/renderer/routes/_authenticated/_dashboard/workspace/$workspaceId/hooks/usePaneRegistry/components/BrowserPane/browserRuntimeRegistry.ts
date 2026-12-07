@@ -37,6 +37,13 @@ export interface PersistableBrowserState {
 	faviconUrl: string | null;
 }
 
+interface Box {
+	top: number;
+	left: number;
+	width: number;
+	height: number;
+}
+
 interface RegistryEntry {
 	/**
 	 * The page is a native view the main process owns, and a native view
@@ -48,7 +55,13 @@ interface RegistryEntry {
 	covered: boolean;
 	snapshotShown: boolean;
 	coverToken: number;
-	box: { top: number; left: number; width: number; height: number };
+	onCovered: (() => void) | null;
+	held: "panel" | "place" | null;
+	holders: Set<symbol>;
+	stillShown: boolean;
+	still: string | null;
+	stillToken: number;
+	box: Box;
 	clipped: boolean;
 	lastPlacement: string;
 	/**
@@ -113,6 +126,45 @@ function dismissHostPopovers(): void {
 	document.body.dispatchEvent(
 		new PointerEvent("pointerdown", { bubbles: true }),
 	);
+}
+
+const delay = (ms: number) =>
+	new Promise<void>((resolve) => setTimeout(resolve, ms));
+const nextFrame = () =>
+	new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+function overlaps(a: Box, b: Box): boolean {
+	return (
+		a.width > 0 &&
+		a.height > 0 &&
+		b.width > 0 &&
+		b.height > 0 &&
+		a.left < b.left + b.width &&
+		b.left < a.left + a.width &&
+		a.top < b.top + b.height &&
+		b.top < a.top + a.height
+	);
+}
+
+function paintStill(
+	placeholder: HTMLElement,
+	still: string,
+	width: number,
+	height: number,
+): void {
+	const { style } = placeholder;
+	style.backgroundImage = `url("${still}")`;
+	style.backgroundSize = `${width}px ${height}px`;
+	style.backgroundRepeat = "no-repeat";
+	style.backgroundPosition = "left top";
+}
+
+function clearStill(placeholder: HTMLElement): void {
+	const { style } = placeholder;
+	style.backgroundImage = "";
+	style.backgroundSize = "";
+	style.backgroundRepeat = "";
+	style.backgroundPosition = "";
 }
 
 function withoutHash(url: string): string | null {
@@ -272,6 +324,7 @@ export class BrowserRuntimeRegistryImpl {
 
 	private mustCover(entry: RegistryEntry): boolean {
 		if (!entry.placeholder) return false;
+		if (entry.held === "place") return true;
 		if (pointerPassthrough.dragActive || entry.clipped) return true;
 		if (entry.overlay.childElementCount > 0) return true;
 		const roots = [this.rootContainer, document.querySelector("app")].filter(
@@ -289,7 +342,12 @@ export class BrowserRuntimeRegistryImpl {
 	 */
 	private sync(paneId: string, entry: RegistryEntry): void {
 		const shown = this.isShown(entry);
-		entry.overlay.style.visibility = shown ? "visible" : "hidden";
+		entry.overlay.style.visibility =
+			shown && entry.held !== "panel" ? "visible" : "hidden";
+		if (entry.held === "panel") {
+			this.place(paneId, entry);
+			return;
+		}
 		if (!shown) {
 			this.uncover(entry, 0);
 		} else if (this.mustCover(entry)) {
@@ -297,13 +355,14 @@ export class BrowserRuntimeRegistryImpl {
 		} else {
 			this.uncover(entry, UNCOVER_DELAY_MS);
 		}
+		if (shown && entry.still) this.dropStill(entry);
 		this.place(paneId, entry);
 	}
 
 	private place(paneId: string, entry: RegistryEntry): void {
 		const shown = this.isShown(entry);
 		const placement =
-			shown && !entry.snapshotShown
+			shown && !entry.snapshotShown && !entry.stillShown
 				? "shown"
 				: shown || this.agentActivePaneIds.has(paneId)
 					? "parked"
@@ -340,6 +399,7 @@ export class BrowserRuntimeRegistryImpl {
 					if (entry.coverToken !== token) return;
 					entry.snapshotShown = true;
 					this.place(paneId, entry);
+					this.resolveCovered(entry);
 				}),
 			);
 		};
@@ -347,11 +407,18 @@ export class BrowserRuntimeRegistryImpl {
 		void this.takeSnapshot(paneId, entry).then(show, show);
 	}
 
+	private resolveCovered(entry: RegistryEntry): void {
+		const onCovered = entry.onCovered;
+		entry.onCovered = null;
+		onCovered?.();
+	}
+
 	private uncover(entry: RegistryEntry, delayMs: number): void {
 		if (!entry.covered) return;
 		entry.covered = false;
 		const token = ++entry.coverToken;
 		entry.snapshotShown = false;
+		this.resolveCovered(entry);
 		const hide = () => {
 			if (entry.coverToken === token) {
 				entry.snapshot.style.visibility = "hidden";
@@ -381,7 +448,7 @@ export class BrowserRuntimeRegistryImpl {
 	}
 
 	private updateLayout(paneId: string, entry: RegistryEntry) {
-		if (!entry.placeholder) return;
+		if (!entry.placeholder || entry.held === "panel") return;
 		const rect = entry.placeholder.getBoundingClientRect();
 		const clipPath =
 			entry.placeholder instanceof Element
@@ -402,6 +469,7 @@ export class BrowserRuntimeRegistryImpl {
 		for (const style of [entry.snapshot.style, entry.overlay.style]) {
 			style.top = `${rect.top}px`;
 			style.left = `${rect.left}px`;
+			if (entry.held === "place" && style === entry.snapshot.style) continue;
 			style.width = `${rect.width}px`;
 			style.height = `${rect.height}px`;
 			style.clipPath = clipPath;
@@ -409,13 +477,135 @@ export class BrowserRuntimeRegistryImpl {
 		this.sync(paneId, entry);
 	}
 
-	// The placeholder's ResizeObserver misses moves that do not resize it, so
-	// callers run this on each frame while panes slide.
+	// The placeholder's ResizeObserver misses moves that do not resize it.
 	relayout(): void {
 		for (const [paneId, entry] of this.entries) {
 			if (!entry.placeholder || !entry.visible) continue;
 			this.updateLayout(paneId, entry);
 		}
+	}
+
+	createHold() {
+		const owner = Symbol("hold");
+		return {
+			start: (move: { panel: Element | null; path: Box }) =>
+				this.hold(owner, move),
+			layout: () => this.relayout(),
+			end: () => this.release(owner),
+		};
+	}
+
+	private hold(
+		owner: symbol,
+		{ panel, path }: { panel: Element | null; path: Box },
+	): Promise<void> | undefined {
+		const waits: Promise<void>[] = [];
+		const reach = { ...path, left: path.left - 1, width: path.width + 2 };
+		for (const [paneId, entry] of this.entries) {
+			const { placeholder } = entry;
+			if (!placeholder || !entry.visible) continue;
+			const inPanel = panel?.contains(placeholder) === true;
+			if (
+				!inPanel &&
+				!(
+					this.isShown(entry) &&
+					overlaps(placeholder.getBoundingClientRect(), reach)
+				)
+			)
+				continue;
+			entry.holders.add(owner);
+			if (entry.held) continue;
+			const wait = inPanel
+				? this.holdInPanel(paneId, entry, placeholder)
+				: this.holdInPlace(paneId, entry);
+			if (wait) waits.push(wait);
+		}
+		if (waits.length === 0) return undefined;
+		return Promise.all(waits).then(() => {});
+	}
+
+	private release(owner: symbol): void {
+		for (const entry of this.entries.values()) {
+			if (!entry.holders.delete(owner) || entry.holders.size > 0) continue;
+			entry.held = null;
+			entry.stillShown = false;
+			entry.stillToken++;
+			this.resolveCovered(entry);
+		}
+		this.relayout();
+	}
+
+	private holdInPanel(
+		paneId: string,
+		entry: RegistryEntry,
+		placeholder: HTMLElement,
+	): Promise<void> | undefined {
+		entry.held = "panel";
+		entry.overlay.style.visibility = "hidden";
+		if (!this.isShown(entry)) {
+			entry.stillShown = true;
+			this.uncover(entry, 0);
+			return undefined;
+		}
+		const token = ++entry.stillToken;
+		const isCurrent = () =>
+			entry.stillToken === token && entry.held === "panel";
+		const { width, height } = placeholder.getBoundingClientRect();
+		return this.captureStill(paneId, entry).then(async (still) => {
+			if (!isCurrent()) return;
+			if (still) {
+				paintStill(placeholder, still, width, height);
+				entry.still = still;
+				await nextFrame();
+				await nextFrame();
+				if (!isCurrent()) return;
+			}
+			entry.stillShown = true;
+			this.uncover(entry, 0);
+			this.place(paneId, entry);
+		});
+	}
+
+	private holdInPlace(
+		paneId: string,
+		entry: RegistryEntry,
+	): Promise<void> | undefined {
+		entry.held = "place";
+		if (entry.snapshotShown) return undefined;
+		const covered = new Promise<void>((resolve) => {
+			entry.onCovered = resolve;
+		});
+		this.sync(paneId, entry);
+		return covered;
+	}
+
+	private async captureStill(
+		paneId: string,
+		entry: RegistryEntry,
+	): Promise<string | null> {
+		if (entry.webContentsId === null) return null;
+		const capture = this.ipc.browser.captureView.mutate({ paneId }).then(
+			({ dataUrl }) => dataUrl,
+			() => null,
+		);
+		const dataUrl = await Promise.race([
+			capture,
+			delay(SNAPSHOT_TIMEOUT_MS).then(() => null),
+		]);
+		if (!dataUrl) return null;
+		const image = new Image();
+		image.src = dataUrl;
+		await image.decode().catch(() => {});
+		return dataUrl;
+	}
+
+	private dropStill(entry: RegistryEntry): void {
+		const { placeholder } = entry;
+		entry.still = null;
+		const token = ++entry.stillToken;
+		setTimeout(() => {
+			if (entry.stillToken === token && placeholder) clearStill(placeholder);
+		}, UNCOVER_DELAY_MS);
 	}
 
 	/** Host layer above the pane's page; null until the pane has attached. */
@@ -482,6 +672,12 @@ export class BrowserRuntimeRegistryImpl {
 			covered: false,
 			snapshotShown: false,
 			coverToken: 0,
+			onCovered: null,
+			held: null,
+			holders: new Set(),
+			stillShown: false,
+			still: null,
+			stillToken: 0,
 			box: { top: 0, left: 0, ...BACKGROUND_SIZE },
 			clipped: false,
 			lastPlacement: "",
@@ -706,6 +902,7 @@ export class BrowserRuntimeRegistryImpl {
 		}
 		entry.onPersist = onPersist;
 		entry.onClose = onClose;
+		if (entry.placeholder !== placeholder) entry.still = null;
 		entry.placeholder = placeholder;
 		entry.visible = true;
 		entry.lastUsedAt = this.stamp();

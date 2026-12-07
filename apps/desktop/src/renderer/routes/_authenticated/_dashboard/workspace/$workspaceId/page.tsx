@@ -121,7 +121,7 @@ import type { WorkspaceUrlOpenTarget } from "./utils/openUrlInWorkspace";
 const QUICK_OPEN_SEARCH_LIMIT = 50;
 const CENTER_KEPT_TABS = 2;
 
-const relayoutBrowserPanes = () => browserRuntimeRegistry.relayout();
+const browserPaneHold = browserRuntimeRegistry.createHold();
 
 const defaultRightPaneAreaWidth = (containerWidth: number) =>
 	Math.round(containerWidth * 0.4);
@@ -710,7 +710,7 @@ function WorkspaceContent() {
 									onWidthChange: setRightSidebarWidth,
 								})}
 						onResizingChange={onSidebarResizeDragging}
-						onLayoutFrame={relayoutBrowserPanes}
+						hold={browserPaneHold}
 						keepMounted={isRightPaneAreaEnabled}
 						sidePanelClassName={
 							isParadevShell ? "border-l-0 pl-1.5" : undefined

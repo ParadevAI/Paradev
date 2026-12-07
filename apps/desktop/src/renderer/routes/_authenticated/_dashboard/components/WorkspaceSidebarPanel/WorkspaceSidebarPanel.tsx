@@ -1,5 +1,8 @@
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
-import { SidebarSlide } from "renderer/routes/_authenticated/_dashboard/components/SidebarSlide";
+import {
+	SidebarSlide,
+	type SidebarSlideHold,
+} from "renderer/routes/_authenticated/_dashboard/components/SidebarSlide";
 import { ResizablePanel } from "renderer/screens/main/components/ResizablePanel";
 import {
 	COLLAPSED_WORKSPACE_SIDEBAR_WIDTH,
@@ -22,13 +25,13 @@ export function WorkspaceSidebarPanel({
 	/** What the panel shows while collapsed: its own icon rail, or nothing beside a separate one. */
 	collapsedWidth = COLLAPSED_WORKSPACE_SIDEBAR_WIDTH,
 	slides = false,
-	onLayoutFrame,
+	hold,
 	children,
 }: {
 	className?: string;
 	collapsedWidth?: number;
 	slides?: boolean;
-	onLayoutFrame?: () => void;
+	hold?: SidebarSlideHold;
 	children: ReactNode;
 }) {
 	const width = useWorkspaceSidebarStore((s) => s.width);
@@ -73,7 +76,7 @@ export function WorkspaceSidebarPanel({
 					width={expandedWidth}
 					edge="left"
 					alwaysMounted
-					onLayoutFrame={onLayoutFrame}
+					hold={hold}
 				>
 					{() => renderPanel(expandedWidth)}
 				</SidebarSlide>
