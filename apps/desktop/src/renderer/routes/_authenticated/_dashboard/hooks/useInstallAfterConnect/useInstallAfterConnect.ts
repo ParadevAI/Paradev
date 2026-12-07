@@ -36,11 +36,12 @@ export function useInstallAfterConnect() {
 						});
 						return null;
 					});
-				if (rows) utils.plugins.list.setData(INCLUDE_ORGANIZATION, rows);
 				const row = rows?.find((entry) => entry.name === pluginName);
 				if (!row?.connector || row.connections.length === 0) return false;
 				if (row.installed && row.enabled) return true;
-				await install(pluginName, row.marketplace);
+				await install(pluginName, row.marketplace, {
+					disabled: row.installed && !row.enabled,
+				});
 				return true;
 			} finally {
 				inFlight.current.delete(pluginName);
