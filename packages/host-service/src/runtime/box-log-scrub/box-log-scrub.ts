@@ -12,7 +12,7 @@ const TOKEN_SHAPES: ReadonlyArray<[RegExp, string]> = [
 		"$1$2[redacted]",
 	],
 	[
-		/(?<![A-Za-z0-9])((?:[A-Za-z0-9]*[_-])*(?:pass(?:word)?|secret|token|api[_-]?key)(?:[_-][A-Za-z0-9]+)*)(["']?\s*[:=]\s*)(?:(")(?:[^"\\]|\\.)*(?=")|(')(?:[^'\\]|\\.)*(?=')|[^"'\s,}&]+)/gi,
+		/(?<![A-Za-z0-9])([A-Za-z0-9_-]*(?:pass|secret|token|api[_-]?key|private[_-]?key)[A-Za-z0-9_-]*|(?:[A-Za-z0-9_-]*[_-])?sig(?:nature)?)(["']?\s*[:=]\s*)(?:(")(?:[^"\\]|\\.)*(?=")|(')(?:[^'\\]|\\.)*(?=')|[^"'\s,}&]+)/gi,
 		"$1$2$3$4[redacted]",
 	],
 	[/\b(Bearer|Basic)\s+[\w.~+/=-]{8,}/gi, "$1 [redacted]"],

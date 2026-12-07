@@ -69,13 +69,17 @@ export function boxLogSend(options: {
 			};
 		}
 		const scrub = createBoxLogScrub(secrets());
+		// The redactor is quadratic on long word runs. Twice the kept length
+		// still holds a whole secret that starts inside the kept part.
+		const sendable = (text: string) =>
+			cut(scrub(text.slice(0, 2 * BOX_LOG_LINE_BYTES)));
 		return {
 			...log,
-			message: cut(scrub(String(log.message))),
+			message: sendable(String(log.message)),
 			attributes: Object.fromEntries(
 				Object.entries(log.attributes ?? {}).map(([key, value]) => [
 					key,
-					typeof value === "string" ? cut(scrub(value)) : value,
+					typeof value === "string" ? sendable(value) : value,
 				]),
 			),
 		};

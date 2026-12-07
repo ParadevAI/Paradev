@@ -110,30 +110,24 @@ describe("hostSentryOptions", () => {
 		expect(hostSentryOptions({ ...DSNS, DO_NOT_TRACK: "1" }, "org")).toBe(null);
 	});
 
-	it("never sends log lines from a desktop user's own host-service, flag or not", () => {
-		expect(sendsLines(DSNS)).toBe(false);
-		expect(
-			sendsLines({
+	it("sends no lines, to Sentry or Sazabi, from a host that is not a flagged box", () => {
+		const notFlagged = [
+			DSNS,
+			{
 				...DSNS,
 				SUPERSET_HOST_RUN_MODE: "local",
 				SUPERSET_SANDBOX_BOX_LOGS: "1",
-			}),
-		).toBe(false);
-		expect(
-			sendsLines({
-				...DSNS,
-				SUPERSET_SANDBOX_BOX_LOGS: "1",
-			}),
-		).toBe(false);
-	});
-
-	it("sends nothing from a box whose organization does not have the flag", () => {
-		expect(
-			sendsLines({
-				...DSNS,
-				SUPERSET_HOST_RUN_MODE: "sandbox",
-			}),
-		).toBe(false);
+			},
+			{ ...DSNS, SUPERSET_SANDBOX_BOX_LOGS: "1" },
+			{ ...DSNS, SUPERSET_HOST_RUN_MODE: "sandbox" },
+			{ ...BOX, DO_NOT_TRACK: "1" },
+		];
+		for (const env of notFlagged) {
+			expect(sendsLines(env)).toBe(false);
+			expect(hostSazabiLogs(env, "org")).toBe(null);
+		}
+		expect(sendsLines(BOX)).toBe(true);
+		expect(hostSazabiLogs(BOX, "org")).not.toBe(null);
 	});
 
 	it("names the workspace and organization as the control plane and the readers do", () => {
@@ -213,6 +207,24 @@ describe("captureConsoleAsBoxLogs", () => {
 		expect(sent[0]?.[1]).not.toContain("git push");
 		expect(sent[1]).toEqual(["info", "[host-service] listening on 3000"]);
 	});
+
+	it("keeps a failed send away from the caller and prints one line instead", () => {
+		const printed: unknown[][] = [];
+		const print = (...args: unknown[]) => void printed.push(args);
+		const target = { log: print, info: print, warn: print, error: print };
+		const fail = () => {};
+		captureConsoleAsBoxLogs(target, { info: fail, warn: fail, error: fail });
+		const hostile = {
+			get detail(): string {
+				throw new Error("getter failed");
+			},
+		};
+		expect(() => target.warn("[x] state:", hostile)).not.toThrow();
+		expect(printed[1]).toEqual([
+			"[box-logs] could not send a line:",
+			"Error: getter failed",
+		]);
+	});
 });
 
 describe("box log pipeline", () => {
@@ -290,21 +302,5 @@ describe("hostSazabiLogs", () => {
 			"organization.id": "org-1",
 			"log.source": "host-service",
 		});
-	});
-
-	it("sends nothing from a host without box logs or with DO_NOT_TRACK", () => {
-		expect(hostSazabiLogs(DSNS, "org")).toBe(null);
-		expect(
-			hostSazabiLogs(
-				{
-					...DSNS,
-					SUPERSET_HOST_RUN_MODE: "local",
-					SUPERSET_SANDBOX_BOX_LOGS: "1",
-				},
-				"org",
-			),
-		).toBe(null);
-		expect(hostSazabiLogs({ ...BOX, DO_NOT_TRACK: "1" }, "org")).toBe(null);
-		expect(hostSazabiLogs(BOX, "org")).not.toBe(null);
 	});
 });

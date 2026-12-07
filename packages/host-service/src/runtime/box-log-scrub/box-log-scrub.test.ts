@@ -69,6 +69,20 @@ describe("createBoxLogScrub", () => {
 			],
 			["/cb?x=1&id_token=q1w2e3r4t5y6", "/cb?x=1&id_token=[redacted]"],
 			[
+				"{ accessToken: 'q1w2e3r4t5y6', refreshToken: 'y6t5r4e3w2q1' }",
+				"{ accessToken: '[redacted]', refreshToken: '[redacted]' }",
+			],
+			['{"clientSecret":"q1w2e3r4t5y6"}', '{"clientSecret":"[redacted]"}'],
+			["/cb?accessToken=q1w2e3r4t5y6&x=1", "/cb?accessToken=[redacted]&x=1"],
+			["privateKey=q1w2e3r4t5y6", "privateKey=[redacted]"],
+			["PGPASSWORD=q1w2e3r4t5y6", "PGPASSWORD=[redacted]"],
+			["passphrase=q1w2e3r4t5y6", "passphrase=[redacted]"],
+			[
+				"/blob?sv=2024&sig=q1w2e3r4t5y6&X-Amz-Signature=y6t5r4e3w2q1",
+				"/blob?sv=2024&sig=[redacted]&X-Amz-Signature=[redacted]",
+			],
+			["exited (signal): signal=SIGTERM", "exited (signal): signal=SIGTERM"],
+			[
 				'{"password":"two words \\"here\\"","next":1}',
 				'{"password":"[redacted]","next":1}',
 			],

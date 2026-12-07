@@ -64,9 +64,15 @@ fi
 
 if [ -z "${SUPERSET_OVERLAY_INNER:-}" ]; then
 # Each boot starts its own logs; host-service sends them from the first line.
+# Truncated in place: a memguard or desktop-init that outlived host-service
+# still appends through its open descriptor.
 for log in "$SUPERSET_BOOT_LOG" "${SUPERSET_LOG_DIR}/memguard.log" "${SUPERSET_LOG_DIR}/desktop.log"; do
-	[ -f "$log" ] && mv -f "$log" "${log%.log}.prev.log"
-	install -m 0644 -o "$SUPERSET_USER" -g "$SUPERSET_USER" /dev/null "$log"
+	if [ -f "$log" ]; then
+		cp -f "$log" "${log%.log}.prev.log"
+		: >"$log"
+	else
+		install -m 0644 -o "$SUPERSET_USER" -g "$SUPERSET_USER" /dev/null "$log"
+	fi
 done
 check_workspace_drive
 stamp "boot.start pid=$$ bundle=$(cat "${SUPERSET_BUNDLE_ROOT}/current.bundle-hash" 2>/dev/null | cut -c1-12)"
