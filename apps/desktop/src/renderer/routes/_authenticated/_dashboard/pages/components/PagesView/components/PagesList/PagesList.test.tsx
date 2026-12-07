@@ -71,6 +71,7 @@ let countsInputs: Input[] = [];
 let deleteInputs: Input[] = [];
 let answerList: (input: Input) => ListPage | Promise<ListPage>;
 let answerCounts: () => Counts | Promise<Counts>;
+let answerDelete: () => unknown;
 let counts: Counts;
 
 const link: TRPCLink<AppRouter> = () => (call) =>
@@ -84,7 +85,7 @@ const link: TRPCLink<AppRouter> = () => (call) =>
 				}
 				if (call.op.path === "page.delete") {
 					deleteInputs.push(input);
-					return { success: true };
+					return answerDelete();
 				}
 				if (call.op.path === "page.counts") {
 					countsInputs.push(input);
@@ -212,6 +213,7 @@ beforeEach(() => {
 	};
 	answerList = () => ({ items: [page("a")], nextCursor: null });
 	answerCounts = () => counts;
+	answerDelete = () => ({ success: true });
 });
 
 afterEach(cleanup);
@@ -488,5 +490,81 @@ describe("PagesList delete", () => {
 	test("leaves the pins alone when the deleted page was not pinned", async () => {
 		const onTogglePin = await deleteOwnPage("a");
 		expect(onTogglePin).not.toHaveBeenCalled();
+	});
+});
+
+describe("PagesList delete dialog", () => {
+	async function renderOwnPages(ids: string[]) {
+		answerList = () => ({
+			items: ids.map((id) => ({ ...page(id), createdByUserId: "owner" })),
+			nextCursor: null,
+		});
+		const { view, settled } = renderList({ currentUserId: "owner" });
+		await settled();
+		return view;
+	}
+
+	async function askToDelete(view: ReturnType<typeof render>, id: string) {
+		const trigger = view.getByRole("button", {
+			name: `Actions for Page ${id}`,
+		});
+		fireEvent.pointerDown(trigger, { button: 0, pointerType: "mouse" });
+		fireEvent.click(await view.findByRole("menuitem", { name: /Delete/ }));
+		await view.findByRole("alertdialog");
+		return trigger;
+	}
+
+	test("mounts one dialog for the grid, for the card that asked", async () => {
+		const view = await renderOwnPages(["a", "b", "c"]);
+		expect(view.queryByRole("alertdialog")).toBeNull();
+		await askToDelete(view, "b");
+		expect(view.getAllByRole("alertdialog")).toHaveLength(1);
+		expect(view.getByRole("alertdialog").textContent).toContain("Page b");
+	});
+
+	test("gives focus back to the card's menu button after Cancel", async () => {
+		const view = await renderOwnPages(["a", "b"]);
+		const trigger = await askToDelete(view, "b");
+		fireEvent.click(view.getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(view.queryByRole("alertdialog")).toBeNull());
+		await waitFor(() => expect(document.activeElement === trigger).toBe(true));
+	});
+
+	test("gives focus back to the card's menu button after Escape", async () => {
+		const view = await renderOwnPages(["a", "b"]);
+		const trigger = await askToDelete(view, "a");
+		fireEvent.keyDown(view.getByRole("alertdialog"), { key: "Escape" });
+		await waitFor(() => expect(view.queryByRole("alertdialog")).toBeNull());
+		await waitFor(() => expect(document.activeElement === trigger).toBe(true));
+	});
+
+	test("opens for the next card it is asked for", async () => {
+		const view = await renderOwnPages(["a", "b"]);
+		await askToDelete(view, "a");
+		fireEvent.click(view.getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(view.queryByRole("alertdialog")).toBeNull());
+		await askToDelete(view, "b");
+		expect(view.getByRole("alertdialog").textContent).toContain("Page b");
+		fireEvent.click(view.getByRole("button", { name: "Delete page" }));
+		await waitFor(() => expect(deleteInputs).toEqual([{ id: "b" }]));
+	});
+
+	test("stays open and keeps the card when the delete fails", async () => {
+		answerDelete = () => {
+			throw new Error("Refused");
+		};
+		const view = await renderOwnPages(["a"]);
+		await askToDelete(view, "a");
+		fireEvent.click(view.getByRole("button", { name: "Delete page" }));
+		await waitFor(() => expect(deleteInputs).toEqual([{ id: "a" }]));
+		await waitFor(() =>
+			expect(
+				view
+					.getByRole("button", { name: "Delete page" })
+					.hasAttribute("disabled"),
+			).toBe(false),
+		);
+		expect(view.getByRole("alertdialog")).toBeTruthy();
+		expect(view.getByText("Page a")).toBeTruthy();
 	});
 });

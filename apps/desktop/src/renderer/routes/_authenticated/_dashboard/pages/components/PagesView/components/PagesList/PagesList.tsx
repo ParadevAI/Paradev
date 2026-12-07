@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
 import { PAGE_LIST_MAX_WORKSPACE_IDS } from "@superset/trpc/page-schema";
 import { Input } from "@superset/ui/input";
+import { DeletePageDialog } from "@superset/ui/page-comments";
 import { toast } from "@superset/ui/sonner";
 import { Tabs, TabsList, TabsTrigger } from "@superset/ui/tabs";
 import { keepPreviousData } from "@tanstack/react-query";
@@ -16,6 +17,7 @@ import { pagesListInput } from "renderer/routes/_authenticated/_dashboard/utils/
 import type { PageProject } from "../../../../hooks/usePageWorkspaceProjects";
 import { type PageScope, serverScope } from "../../../../utils/pageScope";
 import { PagesGrid } from "../../../PagesGrid";
+import type { PageCardItem } from "../../../PagesGrid/components/PageCard";
 import { AuthorFilter, type PageAuthorOption } from "../AuthorFilter";
 import { type PageProjectOption, ProjectFilter } from "../ProjectFilter";
 import { type PageWorkspaceOption, WorkspaceFilter } from "../WorkspaceFilter";
@@ -29,6 +31,11 @@ const TABS: Array<{ value: PageScope }> = [
 ];
 
 const ARCHIVED_TAB = "archived";
+
+interface DeleteTarget {
+	page: PageCardItem;
+	menuButton: HTMLElement | null;
+}
 
 export interface PagesListProps {
 	search: string;
@@ -204,7 +211,7 @@ export function PagesList({
 		}
 	};
 
-	const deletePage = cloudTrpc.page.delete.useMutation({
+	const { mutateAsync: deletePage } = cloudTrpc.page.delete.useMutation({
 		onMutate: dropFromList,
 		onError: restoreList,
 		onSuccess: (_data, { id }) => {
@@ -216,21 +223,52 @@ export function PagesList({
 		},
 	});
 
-	const setPageArchived = cloudTrpc.page.setArchived.useMutation({
-		onMutate: dropFromList,
-		onError: restoreList,
+	const { mutateAsync: setPageArchived } =
+		cloudTrpc.page.setArchived.useMutation({
+			onMutate: dropFromList,
+			onError: restoreList,
+			onSettled: () => {
+				void utils.page.listPaginated.invalidate();
+				void utils.page.counts.invalidate();
+			},
+		});
+
+	const { mutateAsync: duplicatePage } = cloudTrpc.page.duplicate.useMutation({
 		onSettled: () => {
 			void utils.page.listPaginated.invalidate();
 			void utils.page.counts.invalidate();
 		},
 	});
 
-	const duplicatePage = cloudTrpc.page.duplicate.useMutation({
-		onSettled: () => {
-			void utils.page.listPaginated.invalidate();
-			void utils.page.counts.invalidate();
+	const handleSetArchived = useCallback(
+		async (pageId: string, next: boolean) => {
+			await setPageArchived({ id: pageId, archived: next });
+			toast.success(
+				next
+					? t({ message: "Page archived" })
+					: t({ message: "Page unarchived" }),
+			);
 		},
-	});
+		[setPageArchived, t],
+	);
+
+	const handleDuplicate = useCallback(
+		async (pageId: string, title: string) => {
+			await duplicatePage({ id: pageId, title });
+			toast.success(t({ message: "Page duplicated" }));
+		},
+		[duplicatePage, t],
+	);
+
+	const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+	const [deleteOpen, setDeleteOpen] = useState(false);
+	const requestDelete = useCallback(
+		(page: PageCardItem, menuButton: HTMLElement | null) => {
+			setDeleteTarget({ page, menuButton });
+			setDeleteOpen(true);
+		},
+		[],
+	);
 
 	const tabLabels: Record<PageScope, string> = {
 		all: t({ message: "All" }),
@@ -413,27 +451,29 @@ export function PagesList({
 					archived={archived}
 					onOpen={onOpenPage}
 					onTogglePin={onTogglePin}
-					onSetArchived={async (pageId, next) => {
-						await setPageArchived.mutateAsync({ id: pageId, archived: next });
-						toast.success(
-							next
-								? t({ message: "Page archived" })
-								: t({ message: "Page unarchived" }),
-						);
-					}}
-					onDelete={async (pageId) => {
-						await deletePage.mutateAsync({ id: pageId });
-						toast.success(
-							t({
-								message: "Page deleted",
-							}),
-						);
-					}}
-					onDuplicate={async (pageId, title) => {
-						await duplicatePage.mutateAsync({ id: pageId, title });
-						toast.success(t({ message: "Page duplicated" }));
-					}}
+					onSetArchived={handleSetArchived}
+					onRequestDelete={requestDelete}
+					onDuplicate={handleDuplicate}
 				/>
+
+				{deleteTarget ? (
+					<DeletePageDialog
+						open={deleteOpen}
+						onOpenChange={setDeleteOpen}
+						title={deleteTarget.page.title}
+						versionCount={deleteTarget.page.latestVersion ?? 1}
+						onConfirm={async () => {
+							await deletePage({ id: deleteTarget.page.id });
+							toast.success(t({ message: "Page deleted" }));
+						}}
+						onCloseAutoFocus={(event) => {
+							event.preventDefault();
+							if (deleteTarget.menuButton?.isConnected) {
+								deleteTarget.menuButton.focus();
+							}
+						}}
+					/>
+				) : null}
 
 				<LoadMoreSentinel
 					sentinelRef={sentinelRef}
