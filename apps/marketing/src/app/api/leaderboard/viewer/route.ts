@@ -10,7 +10,8 @@ export async function GET(request: Request) {
 	let viewer: ViewerProfile | null = null;
 	try {
 		const session = await auth.api.getSession({ headers: request.headers });
-		if (session) viewer = await getViewerProfile(session.user.id);
+		if (session && !session.user.deletionRequestedAt)
+			viewer = await getViewerProfile(session.user.id);
 	} catch (error) {
 		console.error("[marketing/leaderboard/viewer] lookup failed:", error);
 	}

@@ -12,8 +12,6 @@ process.env.NEXT_PUBLIC_POSTHOG_KEY ??= "phc_placeholder";
 process.env.GH_APP_ID ??= "1";
 process.env.GH_APP_PRIVATE_KEY ??= "placeholder";
 process.env.GH_WEBHOOK_SECRET ??= "test-secret";
-// @superset/email validates this at import and has no opt-out.
-process.env.NEXT_PUBLIC_MARKETING_URL ??= "https://marketing.test";
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
 process.env.DATABASE_URL_UNPOOLED ??= process.env.DATABASE_URL;
 
@@ -23,6 +21,7 @@ Object.assign(process.env, {
 	BETTER_AUTH_SECRET: "test-secret",
 	LINEAR_WEBHOOK_SECRET: "test-secret",
 	NEXT_PUBLIC_API_URL: "https://api.test",
+	NEXT_PUBLIC_MARKETING_URL: "https://marketing.test",
 	NEXT_PUBLIC_WEB_URL: "https://app.superset.sh",
 	QSTASH_TOKEN: "qstash-token",
 	SERVER_ANTHROPIC_API_KEY: "test",
