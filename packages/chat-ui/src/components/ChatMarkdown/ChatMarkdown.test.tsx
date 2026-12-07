@@ -35,6 +35,39 @@ describe("ChatMarkdown", () => {
 	});
 });
 
+describe("images in agent markdown", () => {
+	test("a remote image waits for a click and names its host", async () => {
+		const view = mount(
+			<ChatMarkdown complete>
+				{"![chart](https://img.example.com/c.png?d=secret)"}
+			</ChatMarkdown>,
+		);
+		expect(view.container.querySelector("img")).toBeNull();
+		expect(view.container.textContent).toContain("img.example.com");
+		const button = view.getByRole("button", { name: "Load image" });
+		await act(async () => {
+			button.click();
+		});
+		expect(view.container.querySelector("img")?.getAttribute("src")).toBe(
+			"https://img.example.com/c.png?d=secret",
+		);
+		view.unmount();
+	});
+
+	test("a raw HTML image and a picture source are held back too", () => {
+		const html = render(
+			'<picture><source srcset="https://a.example.com/x.png"><img src="https://b.example.com/y.png"></picture>',
+		);
+		expect(html).not.toContain('a.example.com/x.png"');
+		expect(html).not.toContain("<source");
+		expect(html).not.toMatch(/<img[^>]*b\.example\.com/);
+	});
+
+	test("a workspace-relative image renders at once", () => {
+		expect(render("![shot](./shot.png)")).toMatch(/<img[^>]*src="\/shot.png"/);
+	});
+});
+
 describe("the code fence gate", () => {
 	const seen: boolean[] = [];
 	function Fence() {
