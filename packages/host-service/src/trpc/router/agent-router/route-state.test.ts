@@ -31,9 +31,9 @@ function account(
 }
 
 describe("syncRouteState", () => {
-	test("routes an agent while it has an account that can still sign in, and clears the rest", () => {
+	test("routes an agent while it has an account that can still sign in, and clears the rest", async () => {
 		const home = mkdtempSync(join(tmpdir(), "route-state-"));
-		syncRouteState(
+		await syncRouteState(
 			[
 				account("claude", "limit_reached"),
 				account("codex", "expired"),
@@ -47,7 +47,7 @@ describe("syncRouteState", () => {
 		);
 		expect(readFileSync(routeStatePath("codex", home), "utf8")).toBe("");
 
-		syncRouteState([], "https://router.test", home);
+		await syncRouteState([], "https://router.test", home);
 		expect(readFileSync(routeStatePath("claude", home), "utf8")).toBe("");
 	});
 });

@@ -22,7 +22,7 @@ export async function listAndSyncRouterAccounts(
 		target,
 		"/v1/accounts",
 	);
-	syncRouteState(accounts, target.routerUrl ?? agentRouterUrl());
+	await syncRouteState(accounts, target.routerUrl ?? agentRouterUrl());
 	return accounts;
 }
 

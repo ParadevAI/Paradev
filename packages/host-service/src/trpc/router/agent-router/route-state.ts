@@ -1,4 +1,5 @@
-import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
 import type { RouterAccount } from "./types";
@@ -27,21 +28,21 @@ export function routedAgents(accounts: RouterAccount[]): Set<RoutedAgent> {
  * Publishes, per agent, the router URL the agent wrappers read on every launch.
  * Empty = no router account, so the wrapper keeps the local profile.
  */
-export function syncRouteState(
+export async function syncRouteState(
 	accounts: RouterAccount[],
 	routerUrl: string,
 	home = resolveAppHomeDir(),
-): void {
+): Promise<void> {
 	const routed = routedAgents(accounts);
-	mkdirSync(join(home, "state"), { recursive: true });
+	await mkdir(join(home, "state"), { recursive: true });
 	for (const agent of ROUTED_AGENTS) {
 		const target = routeStatePath(agent, home);
-		const temporary = `${target}.${process.pid}.tmp`;
+		const temporary = `${target}.${randomUUID()}.tmp`;
 		try {
-			writeFileSync(temporary, routed.has(agent) ? routerUrl : "");
-			renameSync(temporary, target);
+			await writeFile(temporary, routed.has(agent) ? routerUrl : "");
+			await rename(temporary, target);
 		} catch (error) {
-			rmSync(temporary, { force: true });
+			await rm(temporary, { force: true });
 			throw error;
 		}
 	}
