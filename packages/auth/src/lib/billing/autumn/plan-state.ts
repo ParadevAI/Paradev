@@ -10,7 +10,7 @@ import type { SeatCaps } from "./seat-limit";
 
 const MEMORY_TTL_MS = 10_000;
 const SHARED_TTL_SECONDS = 60;
-const LAST_KNOWN_TTL_SECONDS = 24 * 60 * 60;
+const LAST_KNOWN_TTL_SECONDS = 7 * 24 * 60 * 60;
 const AUTUMN_READ_TIMEOUT_MS = 2_000;
 const CACHE_READ_TIMEOUT_MS = 500;
 
