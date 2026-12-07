@@ -39,7 +39,10 @@ const meta = {
 			<div
 				data-tab-bar-frame
 				className="overflow-hidden rounded-md border border-border"
-				style={{ width: parameters.tabBarWidth ?? "100%" }}
+				style={{
+					width: parameters.tabBarWidth ?? "100%",
+					zoom: parameters.tabBarZoom,
+				}}
 			>
 				<Story />
 			</div>
@@ -188,18 +191,8 @@ const nextFrames = (count: number) =>
 		step(count);
 	});
 
-export const AddButtonAtOverflowEdge: Story = {
-	parameters: { paneAppearance: "cards", tabBarWidth: 260 },
-	args: {
-		tabs: longTitleTabs.slice(0, 1),
-		activeTabId: "tab-migration",
-		renderTabBarTrailing: () => (
-			<button type="button" className="w-28 text-xs">
-				Share
-			</button>
-		),
-	},
-	play: async ({ canvasElement }) => {
+function sweepWithoutFlips(from: number, to: number) {
+	return async ({ canvasElement }: { canvasElement: HTMLElement }) => {
 		const frame = canvasElement.querySelector<HTMLElement>(
 			"[data-tab-bar-frame]",
 		);
@@ -208,7 +201,7 @@ export const AddButtonAtOverflowEdge: Story = {
 			addTabButton(canvasElement).closest(".overflow-y-hidden")
 				? "track"
 				: "after";
-		for (let width = 250; width >= 210; width -= 1) {
+		for (let width = from; width >= to; width -= 1) {
 			frame.style.width = `${width}px`;
 			await nextFrames(2);
 			const place = addButtonPlace();
@@ -217,7 +210,50 @@ export const AddButtonAtOverflowEdge: Story = {
 				await expect(addButtonPlace(), `at ${width}px`).toBe(place);
 			}
 		}
+	};
+}
+
+const shareTrailing = () => (
+	<button type="button" className="w-28 text-xs">
+		Share
+	</button>
+);
+
+export const AddButtonAtOverflowEdge: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 260 },
+	args: {
+		tabs: longTitleTabs.slice(0, 1),
+		activeTabId: "tab-migration",
+		renderTabBarTrailing: shareTrailing,
 	},
+	play: sweepWithoutFlips(250, 210),
+};
+
+export const PaddedBarAtOverflowEdge: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 280 },
+	args: {
+		className: "px-2",
+		tabs: longTitleTabs.slice(0, 1),
+		activeTabId: "tab-migration",
+		renderTabBarTrailing: shareTrailing,
+	},
+	play: sweepWithoutFlips(270, 220),
+};
+
+export const ZoomedBarAtOverflowEdge: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 260, tabBarZoom: 0.8 },
+	args: {
+		tabs: longTitleTabs.slice(0, 1),
+		activeTabId: "tab-migration",
+		renderTabBarTrailing: shareTrailing,
+	},
+	play: sweepWithoutFlips(250, 200),
+};
+
+export const EmptyBarWithDragGutter: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 120 },
+	args: { tabs: [], activeTabId: null, dragGutter: true },
+	play: sweepWithoutFlips(110, 50),
 };
 
 export const AddButtonReturnsWhenRoomGrows: Story = {
@@ -225,11 +261,7 @@ export const AddButtonReturnsWhenRoomGrows: Story = {
 	args: {
 		tabs: longTitleTabs.slice(0, 1),
 		activeTabId: "tab-migration",
-		renderTabBarTrailing: () => (
-			<button type="button" className="w-28 text-xs">
-				Share
-			</button>
-		),
+		renderTabBarTrailing: shareTrailing,
 	},
 	play: async ({ canvasElement }) => {
 		const frame = canvasElement.querySelector<HTMLElement>(
