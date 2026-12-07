@@ -1,4 +1,1 @@
-export {
-	type DesktopHandOff,
-	finishDesktopSignIn,
-} from "./finishDesktopSignIn";
+export { finishDesktopSignIn } from "./finishDesktopSignIn";

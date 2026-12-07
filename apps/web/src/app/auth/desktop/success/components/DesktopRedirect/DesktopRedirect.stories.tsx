@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
-import type { DesktopHandOff } from "../../actions/finishDesktopSignIn";
+import type { DesktopHandOff } from "../../utils/completeDesktopSignIn";
 import { DesktopRedirect } from "./DesktopRedirect";
 
 const handOff: DesktopHandOff = {

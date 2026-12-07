@@ -4,7 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { BRAND } from "@superset/shared/brand";
 import { Button } from "@superset/ui/button";
 import { useEffect, useState } from "react";
-import type { DesktopHandOff } from "../../actions/finishDesktopSignIn";
+import type { DesktopHandOff } from "../../utils/completeDesktopSignIn";
 import { DesktopAuthCard } from "../DesktopAuthCard";
 import { DrawnCheck } from "./components/DrawnCheck";
 
