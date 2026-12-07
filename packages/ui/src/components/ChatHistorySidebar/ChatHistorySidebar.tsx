@@ -160,17 +160,16 @@ export function ChatHistorySidebar({
 	const start = Math.min(rowWindow.start, items.length);
 	const end = Math.min(rowWindow.end, items.length);
 	const focusedIndex = items.findIndex((item) => item.message.id === focusedId);
-	const focusedIndexes =
-		focusedIndex >= 0
-			? [focusedIndex - 1, focusedIndex, focusedIndex + 1].filter(
-					(index) => index >= 0 && index < items.length,
-				)
-			: [];
+	const pinnedIndexes = [0, items.length - 1];
+	if (focusedIndex >= 0) {
+		pinnedIndexes.push(focusedIndex - 1, focusedIndex, focusedIndex + 1);
+	}
 	const rowIndexes = [
-		...focusedIndexes.filter((index) => index < start),
-		...Array.from({ length: end - start }, (_, i) => start + i),
-		...focusedIndexes.filter((index) => index >= end),
-	];
+		...new Set([
+			...pinnedIndexes.filter((index) => index >= 0 && index < items.length),
+			...Array.from({ length: end - start }, (_, i) => start + i),
+		]),
+	].sort((a, b) => a - b);
 
 	const handleRowEnter = (
 		row: HTMLElement,

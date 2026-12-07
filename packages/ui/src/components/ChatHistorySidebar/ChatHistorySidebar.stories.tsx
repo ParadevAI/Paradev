@@ -243,7 +243,7 @@ export const FocusedRowScrolledAway: Story = {
 		await scrolled;
 		await waitFor(() =>
 			expect(
-				canvas.queryByRole("button", { name: "Jump to user message 1" }),
+				canvas.queryByRole("button", { name: "Jump to user message 2" }),
 			).toBeNull(),
 		);
 		expect(document.activeElement).toBe(focusedRow);
@@ -262,6 +262,33 @@ export const FocusedRowScrolledAway: Story = {
 		await userEvent.tab({ shift: true });
 		expect(document.activeElement).toHaveAccessibleName(
 			"Jump to user message 29",
+		);
+	},
+};
+
+/** Tab enters a long rail at the first message, Shift+Tab at the last. */
+export const KeyboardEntry: Story = {
+	args: { messages: longChat },
+	render: (args) => (
+		<div className="flex h-screen items-center gap-3 bg-background pl-3">
+			<button type="button">Before the rail</button>
+			<ChatHistorySidebar {...args} />
+			<button type="button">After the rail</button>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+
+		canvas.getByRole("button", { name: "After the rail" }).focus();
+		await userEvent.tab({ shift: true });
+		expect(document.activeElement).toHaveAccessibleName(
+			"Jump to user message 1000",
+		);
+
+		canvas.getByRole("button", { name: "Before the rail" }).focus();
+		await userEvent.tab();
+		expect(document.activeElement).toHaveAccessibleName(
+			"Jump to user message 1",
 		);
 	},
 };
