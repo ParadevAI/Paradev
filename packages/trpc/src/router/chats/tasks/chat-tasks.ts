@@ -225,12 +225,16 @@ function cancelRun(taskId: string) {
 	timers.delete(taskId);
 }
 
-function scheduleRun(
+async function scheduleRun(
 	deps: TurnDeps,
 	taskId: string,
 	version: number,
 	at: Date,
 ) {
+	if (deps.taskRuns) {
+		await deps.taskRuns.schedule(taskId, version, at);
+		return;
+	}
 	cancelRun(taskId);
 	const wait = Math.min(Math.max(at.getTime() - Date.now(), 0), TIMER_MAX_MS);
 	const timer = setTimeout(() => {
@@ -307,7 +311,9 @@ export async function armTask(deps: TurnDeps | null, taskId: string) {
 	if (found.chat.assigneeAgentId && found.status === "todo" && !later) {
 		await startTaskWork(deps, found);
 	}
-	if (later) scheduleRun(deps, taskId, found.chat.scheduleVersion, later);
+	if (later) {
+		await scheduleRun(deps, taskId, found.chat.scheduleVersion, later);
+	}
 }
 
 /** A task's time has come. Does nothing when the task changed since the run was armed. */
@@ -328,7 +334,7 @@ export async function fireTask(
 	}
 	const at = runAt(found);
 	if (at && at.getTime() > now.getTime()) {
-		scheduleRun(deps, taskId, version, at);
+		await scheduleRun(deps, taskId, version, at);
 		return;
 	}
 	const key = `${taskId}:${version}`;

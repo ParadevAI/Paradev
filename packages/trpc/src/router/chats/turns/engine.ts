@@ -69,10 +69,17 @@ export interface TurnRuns {
 	free(turnId: string): Promise<void>;
 }
 
+/** Runs that wake at a task's time. A run for a task that changed since does nothing. */
+export interface TaskRuns {
+	schedule(taskId: string, version: number, at: Date): Promise<void>;
+}
+
 export interface TurnDeps {
 	boxes: BoxProvider;
 	runner: RunnerClient;
 	turnRuns: TurnRuns;
+	/** Absent where one process outlives its requests: there a timer holds each task's time. */
+	taskRuns?: TaskRuns;
 	/** Signs each box's credential and the tokens it accepts. */
 	boxKeys: () => Promise<BoxKeys>;
 	/** Where a box reaches the API's routes for boxes. */
