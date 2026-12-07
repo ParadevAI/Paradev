@@ -10,7 +10,7 @@ services:
     ports:
       - "${LOCAL_PG_PORT:-5432}:5432"
     volumes:
-      - superset_db_data:/var/lib/postgresql
+      - superset_pg18_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
@@ -55,4 +55,5 @@ services:
         condition: service_healthy
 
 volumes:
-  superset_db_data:
+  # Postgres 18 refuses to start on the 17 cluster in superset_db_data.
+  superset_pg18_data:

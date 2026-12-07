@@ -219,8 +219,8 @@ upsert_env_lines() {
   local block_file="$2"
   local header="$3"
   local tmp
-  tmp="$(mktemp)" || return 1
-  if ! awk -v block="$block_file" -v header="$header" '
+  tmp="$(mktemp "$env_file.XXXXXX")" || return 1
+  if ! cp -p "$env_file" "$tmp" || ! awk -v block="$block_file" -v header="$header" '
     BEGIN {
       while ((getline line < block) > 0) {
         if (match(line, /^[A-Za-z_][A-Za-z0-9_]*=/)) {
@@ -230,8 +230,9 @@ upsert_env_lines() {
         }
       }
     }
-    match($0, /^[A-Za-z_][A-Za-z0-9_]*=/) {
+    match($0, /^(export[ \t]+)?[A-Za-z_][A-Za-z0-9_]*=/) {
       key = substr($0, 1, RLENGTH - 1)
+      sub(/^export[ \t]+/, "", key)
       if (key in value) {
         if (!(key in written)) { print value[key]; written[key] = 1 }
         next
@@ -245,12 +246,10 @@ upsert_env_lines() {
         print value[order[i]]
       }
     }
-  ' "$env_file" > "$tmp"; then
+  ' "$env_file" > "$tmp" || ! mv -f "$tmp" "$env_file"; then
     rm -f "$tmp"
     return 1
   fi
-  cat "$tmp" > "$env_file"
-  rm -f "$tmp"
 }
 
 DEV_DATA_DIR="paradev-dev-data"

@@ -16,6 +16,7 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 async function migrateLocal(): Promise<void> {
 	const url = env.DATABASE_URL_UNPOOLED;
+	if (!url) throw new Error("DATABASE_URL_UNPOOLED is not set");
 	const host = new URL(url).hostname;
 	if (!LOCAL_HOSTS.has(host)) {
 		throw new Error(
@@ -34,6 +35,6 @@ async function migrateLocal(): Promise<void> {
 }
 
 migrateLocal().catch((error) => {
-	console.error(error instanceof Error ? error.message : error);
+	console.error(error);
 	process.exit(1);
 });
