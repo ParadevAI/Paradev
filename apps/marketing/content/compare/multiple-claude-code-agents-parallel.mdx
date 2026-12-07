@@ -126,7 +126,7 @@ The right loop is:
 
 This is why worktrees matter so much: every agent's output stays on its own branch until you decide what lands.
 
-To compare approaches, give the same task to two agents, each in its own worktree from the same commit, then compare the two diffs and keep the better one. Paradev's [race agents recipe](https://docs.paradev.com/recipes/race-agents) creates one workspace per attempt, and [Compare coding agents side by side](/compare/compare-coding-agents-side-by-side) covers the method. Claude Code can race Codex, OpenCode, or another CLI agent; see [Supported agents](https://docs.paradev.com/supported-agents).
+To compare approaches, give the same task to two agents, each in its own worktree from the same commit, then compare the two diffs and keep the better one. Paradev's [race agents recipe](https://docs.paradev.com/recipes/race-agents) creates one workspace per attempt, and [Compare coding agents side by side](/compare/compare-coding-agents-side-by-side) covers the method. Each attempt can use a different agent, such as Claude Code in one workspace and Codex or OpenCode in another; see [Supported agents](https://docs.paradev.com/supported-agents).
 
 ## Verify the setup before adding more agents
 

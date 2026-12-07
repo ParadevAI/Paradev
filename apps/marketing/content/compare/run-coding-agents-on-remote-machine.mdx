@@ -149,7 +149,7 @@ Review the diff where the code lives, and forward the dev server's port to your 
 
 In Paradev, open the remote workspace and its **Changes** pane shows the agent's diff from the host. When you select a remote workspace, the app forwards each port that workspace started to the same port on your machine, so `localhost:3000` reaches the dev server on the host. Open it in the [in-app browser pane](https://docs.paradev.com/browser) next to the diff, or in your own browser. If the port is busy locally, choose **Use another port**. Limits: the host needs host-service 1.26 or newer, only TCP is forwarded, and other services on the host stay unreachable. Details: [Ports on a remote host](https://docs.paradev.com/remote-access#ports-on-a-remote-host).
 
-When the diff is ready, use **Create PR** in the Changes control to open the pull request, then select lines in the PR's **Code** tab under **Pull requests** to send feedback to a running agent or a new session (see [Diff viewer](https://docs.paradev.com/diff-viewer) and [Pull requests](https://docs.paradev.com/pull-requests)).
+When the diff is ready, commit it and use **Create PR** in the Changes control to open the pull request, then select lines in the PR's **Code** tab under **Pull requests** to send feedback to a running agent or a new session (see [Diff viewer](https://docs.paradev.com/diff-viewer) and [Pull requests](https://docs.paradev.com/pull-requests)).
 
 Do not make a dev server public just to preview it. A forwarded port carries your cookies and auth headers, so treat it like the remote service it is.
 

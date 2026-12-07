@@ -165,7 +165,7 @@ The Linear custom-script setup is another dispatch path: **Work on issue → Cus
 
 Review a scheduled run like any other agent task: it ends as a workspace diff or a pull request, and a named person approves it. In Paradev, an [automation](https://docs.paradev.com/automations) starts an agent session on a schedule such as `FREQ=DAILY;BYHOUR=3;BYMINUTE=0`, on an event from GitHub, Slack, Linear, Sentry, Notion, or Microsoft Teams, or on a webhook. With **New workspace** selected, each run gets a fresh workspace from the project's repo on the device you picked.
 
-In the morning, open the run from the automation's **Run History**, read the diff in the **Changes** pane, then open a PR or delete the workspace. If the prompt tells the agent to push and open a draft PR, the review starts in the **Pull requests** view instead. A **created** run status means only that the workspace exists, so read the agent's output before you trust it. The Automations **Team** tab lists teammates' automations as read-only, so the team can see who owns each scheduled agent. The [nightly audit recipe](https://docs.paradev.com/recipes/nightly-audit) has a prompt that is safe to run twice, and [Scheduled coding agents](/compare/scheduled-coding-agents) covers the setup.
+In the morning, open the run from the automation's **Run History** (a teammate needs member access to the host the run used), read the diff in the **Changes** pane, then open a PR or delete the workspace. If the prompt tells the agent to push and open a draft PR, the review starts in the **Pull requests** view instead. A **created** run status means only that the workspace exists, so read the agent's output before you trust it. The Automations **Team** tab lists teammates' automations as read-only, so the team can see who owns each scheduled agent. The [nightly audit recipe](https://docs.paradev.com/recipes/nightly-audit) has a prompt that is safe to run twice, and [Scheduled coding agents](/compare/scheduled-coding-agents) covers the setup.
 
 ## When to Pick Which
 
@@ -202,7 +202,7 @@ Yes. Open the workspace's terminal and run `/review` in Codex, or `codex review`
 
 ### Who reviews a nightly agent run?
 
-The person who owns the task, the same as for work you start by hand. A Paradev automation run leaves a workspace you open from **Run History**, or a draft PR if the prompt asks for one, and the approval still happens on GitHub.
+The automation's owner, or the teammate who opens the run. A Paradev automation run leaves a workspace you open from **Run History**, or a draft PR if the prompt asks for one. Once a PR exists, the approval happens on GitHub.
 
 ### Is Paradev free for a small team?
 
