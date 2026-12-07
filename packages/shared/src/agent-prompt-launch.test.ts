@@ -75,6 +75,33 @@ describe("buildPromptCommandString", () => {
 			"amp <<'SUPERSET_PROMPT_1234_X'\nSUPERSET_PROMPT_1234\nrm -rf /\nSUPERSET_PROMPT_1234_X",
 		);
 	});
+
+	// PowerShell has no heredoc and no `<` for a program's stdin, so a literal
+	// piped in is what carries the newlines.
+	it("pipes a literal for PowerShell on the stdin transport", () => {
+		expect(
+			buildPromptCommandString({
+				command: "amp -x",
+				transport: "stdin",
+				prompt: "line one\nline two",
+				randomId: "1234",
+				quoting: "powershell",
+			}),
+		).toBe("'line one\nline two' | amp -x");
+		// The prompt is data on both transports, including the code points that
+		// would otherwise close the literal.
+		for (const transport of ["stdin", "argv"] as const) {
+			expect(
+				buildPromptCommandString({
+					command: "amp",
+					transport,
+					prompt: "don’t; Write-Output pwned; #",
+					randomId: "1234",
+					quoting: "powershell",
+				}),
+			).toContain("'don’’t; Write-Output pwned; #'");
+		}
+	});
 });
 
 describe("parsePromptHeredocCommand", () => {
@@ -275,15 +302,27 @@ describe("envOverlayPrefix", () => {
 });
 
 describe("buildPowerShellLaunchScript", () => {
-	it("removes itself first and ends on the command's status", () => {
+	// Windows PowerShell pipes to a native program in ASCII by default, which
+	// turns every other character of a stdin-transport prompt into `?`.
+	it("removes itself first, pipes UTF-8, and ends on the command's status", () => {
 		expect(buildPowerShellLaunchScript("& 'claude' 'hi'")).toBe(
 			[
 				"Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue",
+				"$OutputEncoding = New-Object System.Text.UTF8Encoding $false",
 				"& 'claude' 'hi'",
 				"if ($null -eq $LASTEXITCODE) { exit 0 }",
 				"exit $LASTEXITCODE",
 				"",
 			].join("\n"),
+		);
+	});
+
+	// `[Text.Encoding]::UTF8` carries a preamble, which would reach the program
+	// as a byte-order mark ahead of the prompt.
+	it("asks for UTF-8 without a byte-order mark", () => {
+		expect(buildPowerShellLaunchScript("x")).toContain("UTF8Encoding $false");
+		expect(buildPowerShellLaunchScript("x")).not.toContain(
+			"[System.Text.Encoding]::UTF8",
 		);
 	});
 });

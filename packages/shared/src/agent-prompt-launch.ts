@@ -168,6 +168,17 @@ export function envOverlayPrefix(
 }
 
 /**
+ * Windows PowerShell encodes what it pipes to a native program with
+ * `$OutputEncoding`, which defaults to ASCII and turns every other character
+ * into `?` (verified on 5.1.26100). The file's byte-order mark decides only how
+ * the script itself is read, so a stdin-transport prompt needs this as well.
+ * `UTF8Encoding $false` rather than `[Text.Encoding]::UTF8`, whose preamble
+ * would put a byte-order mark on the program's stdin.
+ */
+const POWERSHELL_UTF8_STDIN =
+	"$OutputEncoding = New-Object System.Text.UTF8Encoding $false";
+
+/**
  * A one-shot PowerShell script for a launch that cannot be typed. It removes
  * itself before running anything — PowerShell parses the whole file before the
  * first statement, so prompt bytes never outlive the launch — and ends on the
@@ -176,6 +187,7 @@ export function envOverlayPrefix(
 export function buildPowerShellLaunchScript(commandText: string): string {
 	return [
 		"Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue",
+		POWERSHELL_UTF8_STDIN,
 		commandText,
 		"if ($null -eq $LASTEXITCODE) { exit 0 }",
 		"exit $LASTEXITCODE",
