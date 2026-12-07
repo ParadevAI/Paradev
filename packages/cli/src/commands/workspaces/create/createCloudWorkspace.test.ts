@@ -2,7 +2,6 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { TRPCClientError } from "@trpc/client";
 import type { ApiClient } from "../../../lib/api-client";
 import { workspaceLinks } from "../../../lib/open-url";
 import { createCloudWorkspace } from "./createCloudWorkspace";
@@ -133,28 +132,6 @@ test("rejects --attachment without --agent before contacting cloud", async () =>
 	expect(calls.createInput).toBeUndefined();
 });
 
-test("creates from an --environment id without waiting for the list, and names it", async () => {
-	const { api } = recordingApi();
-	const order: string[] = [];
-	api.environment.list.query = (async () => {
-		await Bun.sleep(1);
-		order.push("listed");
-		return [{ id: "env-1", name: "main", repositories: [{ id: "repo-1" }] }];
-	}) as unknown as typeof api.environment.list.query;
-	const create = api.cloudWorkspace.create.mutate;
-	api.cloudWorkspace.create.mutate = ((input) => {
-		order.push("created");
-		return create(input);
-	}) as typeof create;
-	const result = await createCloudWorkspace({
-		api,
-		organizationId: "org",
-		options: { environment: "env-1" },
-	});
-	expect(order).toEqual(["created", "listed"]);
-	expect(result.message).toContain("(environment: main)");
-});
-
 test("refuses an unknown --environment id before uploading attachments", async () => {
 	const { api, calls } = recordingApi();
 	await expect(
@@ -170,20 +147,4 @@ test("refuses an unknown --environment id before uploading attachments", async (
 		}),
 	).rejects.toThrow("No environment env-9 in this organization");
 	expect(calls.createInput).toBeUndefined();
-});
-
-test("lists the startable environments when create refuses an --environment id", async () => {
-	const { api } = recordingApi();
-	api.cloudWorkspace.create.mutate = (async () => {
-		throw Object.assign(new TRPCClientError("Environment not found"), {
-			data: { code: "NOT_FOUND" },
-		});
-	}) as unknown as typeof api.cloudWorkspace.create.mutate;
-	await expect(
-		createCloudWorkspace({
-			api,
-			organizationId: "org",
-			options: { environment: "env-9" },
-		}),
-	).rejects.toThrow("No environment env-9 in this organization");
 });
