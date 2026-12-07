@@ -6,7 +6,7 @@ import {
 	takeRoundTripSummary,
 } from "./terminal";
 
-test("each pong matches its own ping, and a pong with no ping gives no round trip", () => {
+test("a pong answers the oldest ping, and a pong with no ping gives no round trip", () => {
 	const liveness = newClientLiveness({}, 0);
 	recordPing(liveness, 1_000);
 	recordPing(liveness, 16_000);
@@ -22,11 +22,9 @@ test("each pong matches its own ping, and a pong with no ping gives no round tri
 		medianMs: 400,
 		maxMs: 900,
 	});
-	expect(liveness.roundTripsMs).toEqual([]);
+	expect(takeRoundTripSummary(liveness, 600_000)).toBeNull();
 
 	const stalled = newClientLiveness({}, 0);
-	for (let i = 0; i < 10; i++) recordPing(stalled, i * 15_000);
-	expect(recordPong(stalled, 150_100)).toBeUndefined();
-	expect(recordPong(stalled, 150_200)).toBeUndefined();
-	expect(recordPong(stalled, 150_300)).toBe(120_300);
+	for (let i = 0; i < 9; i++) recordPing(stalled, i * 15_000);
+	expect(recordPong(stalled, 150_000)).toBeUndefined();
 });

@@ -414,12 +414,10 @@ type TerminalClientOrigin = {
  * keep the old (never reaped) behaviour. Keyed weakly: a socket that leaves
  * by any path takes its entry with it.
  */
-export type ClientLiveness = {
+type ClientLiveness = {
 	answered: boolean;
 	unansweredPings: number;
-	pingsSent: number;
-	pongsReceived: number;
-	pingsInFlight: { seq: number; at: number }[];
+	pingsSentAt: number[] | null;
 	roundTripsMs: number[];
 	roundTripsSince: number;
 	origin: TerminalClientOrigin;
@@ -1915,11 +1913,12 @@ function pingSocket(ws: TerminalSocket) {
 }
 
 export function recordPing(liveness: ClientLiveness, at: number) {
-	liveness.pingsSent += 1;
-	if (liveness.pingsInFlight.length >= MAX_PINGS_IN_FLIGHT) {
-		liveness.pingsInFlight.shift();
+	if (!liveness.pingsSentAt) return;
+	if (liveness.pingsSentAt.length >= MAX_PINGS_IN_FLIGHT) {
+		liveness.pingsSentAt = null;
+		return;
 	}
-	liveness.pingsInFlight.push({ seq: liveness.pingsSent, at });
+	liveness.pingsSentAt.push(at);
 }
 
 export function newClientLiveness(
@@ -1929,28 +1928,21 @@ export function newClientLiveness(
 	return {
 		answered: false,
 		unansweredPings: 0,
-		pingsSent: 0,
-		pongsReceived: 0,
-		pingsInFlight: [],
+		pingsSentAt: [],
 		roundTripsMs: [],
 		roundTripsSince: at,
 		origin,
 	};
 }
 
-/** Pongs carry no id; the socket keeps order, so the Nth pong answers the Nth ping. */
+/** Pongs carry no id; the socket keeps order, so a pong answers the oldest ping. */
 export function recordPong(
 	liveness: ClientLiveness,
 	at: number,
 ): number | undefined {
-	if (liveness.pongsReceived >= liveness.pingsSent) return undefined;
-	liveness.pongsReceived += 1;
-	const inFlight = liveness.pingsInFlight;
-	while (inFlight.length && (inFlight[0]?.seq ?? 0) < liveness.pongsReceived) {
-		inFlight.shift();
-	}
-	if (inFlight[0]?.seq !== liveness.pongsReceived) return undefined;
-	const ms = Math.round(at - (inFlight.shift()?.at ?? at));
+	const sentAt = liveness.pingsSentAt?.shift();
+	if (sentAt === undefined) return undefined;
+	const ms = Math.round(at - sentAt);
 	liveness.roundTripsMs.push(ms);
 	return ms;
 }
@@ -1993,7 +1985,7 @@ function noteRoundTrip(terminalId: string, liveness: ClientLiveness) {
 	});
 }
 
-export function terminalClientOrigin(
+function terminalClientOrigin(
 	header: (name: string) => string | undefined,
 ): TerminalClientOrigin {
 	const userAgent = header("user-agent") ?? "";
