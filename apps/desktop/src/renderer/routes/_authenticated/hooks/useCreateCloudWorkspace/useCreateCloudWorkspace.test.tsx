@@ -8,12 +8,15 @@ import { PostHogProvider } from "posthog-js/react";
 import type { ReactNode } from "react";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { hasOrAwaitsHostServiceSecret } from "renderer/lib/host-service-auth";
 import { useCloudWorkspaceRepositories } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudWorkspaceRepositories";
 import { CollectionsContext } from "renderer/routes/_authenticated/providers/CollectionsProvider/CollectionsProvider";
+import { cloudHostUrl } from "renderer/routes/_authenticated/utils/sandboxAccess";
 import { useCreateCloudWorkspace } from "./useCreateCloudWorkspace";
 
 const ORGANIZATION_ID = "00000000-0000-4000-8000-000000000001";
 const ENVIRONMENT_ID = "00000000-0000-4000-8000-000000000002";
+const GATE_ORIGIN = "https://gate.test";
 const REPOSITORY = {
 	id: "00000000-0000-4000-8000-000000000003",
 	name: "paradev",
@@ -59,6 +62,8 @@ function renderCreate() {
 								})),
 							),
 					});
+				} else if (op.path === "cloudWorkspace.gateOrigin") {
+					send({ origin: GATE_ORIGIN });
 				} else if (op.path === "cloudWorkspace.create") {
 					createdId = (op.input as { id: string }).id;
 					answerCreate = () => send({ id: createdId, skippedChats: [] });
@@ -194,4 +199,14 @@ test("a create keeps its repository through a repositories read from before the 
 	await api.answer("cloudWorkspace.list");
 	await api.answer("cloudWorkspace.repositories");
 	expect(filed()).toBe(REPOSITORY.fullName);
+});
+
+test("a create without a chat holds requests to its box until the create answers", async () => {
+	const api = renderCreate();
+	const id = await api.start();
+	const hostUrl = cloudHostUrl(GATE_ORIGIN, id);
+	expect(hasOrAwaitsHostServiceSecret(hostUrl)).toBe(true);
+
+	await api.answerCreate();
+	expect(hasOrAwaitsHostServiceSecret(hostUrl)).toBe(false);
 });

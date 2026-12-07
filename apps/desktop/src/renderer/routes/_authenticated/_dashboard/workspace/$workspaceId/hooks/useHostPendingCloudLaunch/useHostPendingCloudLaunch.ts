@@ -31,7 +31,11 @@ export function useHostPendingCloudLaunch({
 	const target = useWorkspaceHostTarget(workspaceId);
 	const hostUrl =
 		target.status === "ready" && target.kind === "sandbox" ? target.url : null;
-	const enabled = hostUrl !== null && isLayoutReady;
+	const provisioning =
+		target.status === "ready" &&
+		target.kind === "sandbox" &&
+		target.provisioning;
+	const enabled = hostUrl !== null && isLayoutReady && !provisioning;
 	const queryKey = useMemo(
 		() => ["sandbox-pending-launch", hostUrl, workspaceId],
 		[hostUrl, workspaceId],
@@ -46,6 +50,7 @@ export function useHostPendingCloudLaunch({
 						workspaceId,
 					)
 				: null,
+		initialData: provisioning ? null : undefined,
 		refetchOnWindowFocus: false,
 		gcTime: 0,
 	});

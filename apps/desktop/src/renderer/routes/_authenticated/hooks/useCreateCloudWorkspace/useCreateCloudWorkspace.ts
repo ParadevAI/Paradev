@@ -51,9 +51,9 @@ export function useCreateCloudWorkspace() {
 			const chat =
 				supportsCloudAgentChat(input.agent) && (await resolveAcpChatEnabled());
 			const agentSessionId = chat ? crypto.randomUUID() : undefined;
-			const gate = chat
-				? await utils.cloudWorkspace.gateOrigin.ensureData().catch(() => null)
-				: null;
+			const gate = await utils.cloudWorkspace.gateOrigin
+				.ensureData()
+				.catch(() => null);
 			if (input.agent) {
 				seedPendingCloudLaunch({
 					collections,
