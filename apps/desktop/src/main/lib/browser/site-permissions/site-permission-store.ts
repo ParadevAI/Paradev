@@ -71,8 +71,15 @@ class SitePermissionStore extends EventEmitter {
 	): Promise<void> {
 		if (!this.store) throw new Error("Site permission store is not loaded");
 		const origins = this.store.data.origins;
-		origins[origin] = { ...origins[origin], [permission]: grant };
-		await this.store.write();
+		const previous = origins[origin];
+		origins[origin] = { ...previous, [permission]: grant };
+		try {
+			await this.store.write();
+		} catch (error) {
+			if (previous) origins[origin] = previous;
+			else delete origins[origin];
+			throw error;
+		}
 	}
 
 	async remove(origin: string, permission: SitePermission): Promise<void> {
