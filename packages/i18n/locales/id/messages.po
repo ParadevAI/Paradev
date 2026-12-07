@@ -1352,9 +1352,6 @@ msgstr "{planLabel} · Bergabung {joined}"
 msgid "{planLabel} plan"
 msgstr "Paket {planLabel}"
 
-msgid "{planName} plan"
-msgstr "Paket {planName}"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "{plugin} belum memiliki klien OAuth yang dikonfigurasi di deployment ini."
 
@@ -4241,12 +4238,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "Undangan untuk {name} dibatalkan"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Berakhir {0} — turun ke Gratis di akhir periode penagihan."
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "Berakhir {0}, turun ke Gratis di akhir periode penagihan."
+msgid "Cancels {0}."
+msgstr "Berakhir {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Tidak bisa {action}: tidak ada organisasi aktif yang dipilih. Pilih organisasi atau masuk lagi."
@@ -9647,9 +9640,6 @@ msgstr "Untuk Anda yang menjalankan agen sepanjang hari"
 msgid "For press inquiries and interview requests, email us."
 msgstr "Untuk pertanyaan pers dan permintaan wawancara, kirimi kami email."
 
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "Untuk pertanyaan soal penagihan, <0>hubungi kami</0>."
-
 msgid "For T3 Code users"
 msgstr "Untuk pengguna T3 Code"
 
@@ -12387,9 +12377,6 @@ msgstr "Akun agen terkelola di Orca. Masuk lagi ke setiap agen"
 
 msgid "Managed by"
 msgstr "Dikelola oleh"
-
-msgid "Managed by your organization admin."
-msgstr "Dikelola oleh admin organisasi Anda."
 
 msgid "Manual"
 msgstr "Manual"
@@ -15772,9 +15759,6 @@ msgstr "Bayar sekarang"
 msgid "Paying…"
 msgstr "Membayar…"
 
-msgid "Payment failed."
-msgstr "Pembayaran gagal."
-
 msgid "Payment method"
 msgstr "Metode pembayaran"
 
@@ -17471,7 +17455,6 @@ msgstr "Gaya render untuk file markdown. Tufte memakai tipografi serif elegan ya
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Merender hotkey terdaftar di dalam item dropdown/menubar"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "Diperpanjang {0}."
@@ -18771,11 +18754,6 @@ msgstr "Mencari"
 
 msgid "Searching for Kbd usages"
 msgstr "Mencari penggunaan Kbd"
-
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Kursi yang dihapus di tengah siklus tetap aktif hingga {0}."
 
 msgid "Secondary"
 msgstr "Secondary"
@@ -20788,8 +20766,7 @@ msgstr "Ganti workspace"
 msgid "Switch Workspace"
 msgstr "Ganti workspace"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Beralih ke {nextPlanName} pada {0}."
 
@@ -23605,18 +23582,6 @@ msgstr "Kami membangun secara terbuka, jadi Anda bisa melihat cara kami bekerja 
 msgid "We check it with the provider before we save it."
 msgstr "Kami memeriksanya ke penyedia sebelum menyimpannya."
 
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "Kami tidak bisa menagih {amountDue}. Perbarui metode pembayaran Anda untuk mempertahankan paket ini."
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "Kami tidak bisa menagih {amountDue} dari metode pembayaran organisasi ini. Minta pemilik memperbaruinya."
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "Kami tidak bisa menagih metode pembayaran organisasi ini. Minta pemilik memperbaruinya."
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "Kami tidak bisa menagih metode pembayaran Anda. Perbarui untuk mempertahankan paket ini."
-
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Kami tidak dapat mengonfirmasi langganan AWS Marketplace Anda"
 
@@ -24495,8 +24460,8 @@ msgstr "Akun GitHub Anda tidak dapat membaca {repo}"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Tautan GitHub Anda berasal dari akun yang Anda gunakan untuk masuk, jadi ditampilkan sebagai terverifikasi dan tidak bisa diubah di sini."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Pembayaran terakhir Anda gagal. Perbarui metode pembayaran untuk mempertahankan Pro."
+msgid "Your last payment failed."
+msgstr "Pembayaran terakhir Anda gagal."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Penyedia model menghentikan permintaan ini karena akun telah mencapai batas penggunaan atau pengeluaran. Tunggu hingga batas direset, naikkan batas di penyedia Anda, atau beralih ke akun lain di Pengaturan penggunaan."

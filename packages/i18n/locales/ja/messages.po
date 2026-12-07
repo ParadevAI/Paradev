@@ -1352,9 +1352,6 @@ msgstr "{planLabel} · {joined}に参加"
 msgid "{planLabel} plan"
 msgstr "{planLabel}プラン"
 
-msgid "{planName} plan"
-msgstr "{planName} プラン"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "{plugin} の OAuth クライアントはこのデプロイにまだ設定されていません。"
 
@@ -4241,12 +4238,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "{name}への招待を取り消しました"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "{0}をキャンセルします — 請求期間の終了時にFreeにダウングレードされます。"
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "{0}をキャンセルします、請求期間の終了時にFreeにダウングレードされます。"
+msgid "Cancels {0}."
+msgstr "{0}にキャンセルされます。"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action}ことができません: アクティブな組織が選択されていません。組織を選択するか、もう一度サインインしてください。"
@@ -9647,9 +9640,6 @@ msgstr "エージェントを一日中動かす人向け"
 msgid "For press inquiries and interview requests, email us."
 msgstr "取材やインタビューのご依頼は、メールでお問い合わせください。"
 
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "請求に関するご質問は<0>お問い合わせ</0>ください。"
-
 msgid "For T3 Code users"
 msgstr "T3 Code ユーザーの方へ"
 
@@ -12387,9 +12377,6 @@ msgstr "Orca の管理対象エージェントアカウント。各エージェ�
 
 msgid "Managed by"
 msgstr "管理者"
-
-msgid "Managed by your organization admin."
-msgstr "組織の管理者によって管理されています。"
 
 msgid "Manual"
 msgstr "手作業"
@@ -15772,9 +15759,6 @@ msgstr "今すぐ支払う"
 msgid "Paying…"
 msgstr "支払い中…"
 
-msgid "Payment failed."
-msgstr "支払いに失敗しました。"
-
 msgid "Payment method"
 msgstr "支払い方法"
 
@@ -17471,7 +17455,6 @@ msgstr "Markdownファイルの表示スタイル。TufteはEdward Tufteの著�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "ドロップダウンやメニューバーの項目内に登録済みホットキーを表示します"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "{0}に更新されます。"
@@ -18771,11 +18754,6 @@ msgstr "検索中"
 
 msgid "Searching for Kbd usages"
 msgstr "Kbdの使用箇所を検索中"
-
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "期間の途中で削除した席は {0} まで有効です。"
 
 msgid "Secondary"
 msgstr "Secondary"
@@ -20788,8 +20766,7 @@ msgstr "ワークスペースを切り替え"
 msgid "Switch Workspace"
 msgstr "ワークスペースを切り替え"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0} に {nextPlanName} に切り替わります。"
 
@@ -23605,18 +23582,6 @@ msgstr "私たちはオープンに開発しています。話す前に、私た
 msgid "We check it with the provider before we save it."
 msgstr "保存する前にプロバイダーで確認します。"
 
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "{amountDue}を請求できませんでした。このプランを維持するには支払い方法を更新してください。"
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "この組織の支払い方法に{amountDue}を請求できませんでした。オーナーに更新を依頼してください。"
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "この組織の支払い方法に請求できませんでした。オーナーに更新を依頼してください。"
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "お客様の支払い方法に請求できませんでした。このプランを維持するには更新してください。"
-
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "AWS Marketplace のサブスクリプションを確認できませんでした"
 
@@ -24495,8 +24460,8 @@ msgstr "あなたの GitHub アカウントは {repo} を読み取れません"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "GitHub のリンクはサインインしたアカウントから取得されるため、確認済みと表示され、ここでは編集できません。"
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "前回の支払いに失敗しました。Pro を継続するには支払い方法を更新してください。"
+msgid "Your last payment failed."
+msgstr "前回の支払いに失敗しました。"
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "モデルプロバイダーは、アカウントが使用量または支出の上限に達したため、このリクエストを停止しました。上限のリセットを待つか、プロバイダーで上限を引き上げるか、使用量の設定で別のアカウントに切り替えてください。"

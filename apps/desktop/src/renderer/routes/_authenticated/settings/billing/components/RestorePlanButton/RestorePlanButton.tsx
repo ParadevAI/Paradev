@@ -14,11 +14,10 @@ export function RestorePlanButton({
 }: RestorePlanButtonProps) {
 	return (
 		<Button
-			variant="ghost"
+			variant="outline"
 			size="sm"
 			onClick={onRestore}
 			disabled={isRestoring}
-			className="text-primary"
 		>
 			{isRestoring ? (
 				<Trans>Restoring...</Trans>

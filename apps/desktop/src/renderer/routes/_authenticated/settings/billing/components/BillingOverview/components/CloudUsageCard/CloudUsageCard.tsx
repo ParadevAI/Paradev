@@ -38,7 +38,7 @@ export function CloudUsageCard({
 	if (!usage) return null;
 
 	return (
-		<div className="space-y-3">
+		<>
 			<BillingUsageCard
 				period={periods?.items[0]}
 				ratePerGbHour={periods?.ratePerGbHour ?? null}
@@ -83,6 +83,6 @@ export function CloudUsageCard({
 					}
 				/>
 			)}
-		</div>
+		</>
 	);
 }

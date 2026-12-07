@@ -1352,9 +1352,6 @@ msgstr "{planLabel} · Tham gia {joined}"
 msgid "{planLabel} plan"
 msgstr "Gói {planLabel}"
 
-msgid "{planName} plan"
-msgstr "Gói {planName}"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "{plugin} chưa được cấu hình ứng dụng khách OAuth trên bản triển khai này."
 
@@ -4241,12 +4238,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "Đã hủy lời mời cho {name}"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Hủy vào {0} — chuyển xuống Free khi hết kỳ thanh toán."
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "Hủy vào {0}, chuyển xuống Free khi hết kỳ thanh toán."
+msgid "Cancels {0}."
+msgstr "Hủy vào {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Không thể {action}: chưa chọn tổ chức nào đang hoạt động. Hãy chọn một tổ chức hoặc đăng nhập lại."
@@ -9647,9 +9640,6 @@ msgstr "Dành cho người để agent chạy cả ngày"
 msgid "For press inquiries and interview requests, email us."
 msgstr "Với các yêu cầu báo chí và phỏng vấn, hãy gửi email cho chúng tôi."
 
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "Nếu có thắc mắc về thanh toán, hãy <0>liên hệ với chúng tôi</0>."
-
 msgid "For T3 Code users"
 msgstr "Dành cho người dùng T3 Code"
 
@@ -12387,9 +12377,6 @@ msgstr "Tài khoản agent được quản lý trong Orca. Hãy đăng nhập l�
 
 msgid "Managed by"
 msgstr "Quản lý bởi"
-
-msgid "Managed by your organization admin."
-msgstr "Do admin tổ chức của bạn quản lý."
 
 msgid "Manual"
 msgstr "Thủ công"
@@ -15772,9 +15759,6 @@ msgstr "Thanh toán ngay"
 msgid "Paying…"
 msgstr "Đang thanh toán…"
 
-msgid "Payment failed."
-msgstr "Thanh toán thất bại."
-
 msgid "Payment method"
 msgstr "Phương thức thanh toán"
 
@@ -17471,7 +17455,6 @@ msgstr "Kiểu hiển thị cho tệp markdown. Tufte dùng kiểu chữ serif t
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Hiển thị một phím tắt đã đăng ký bên trong mục dropdown/menubar"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "Gia hạn vào {0}."
@@ -18771,11 +18754,6 @@ msgstr "Đang tìm"
 
 msgid "Searching for Kbd usages"
 msgstr "Đang tìm các chỗ dùng Kbd"
-
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Chỗ ngồi bị gỡ giữa chu kỳ vẫn hoạt động đến {0}."
 
 msgid "Secondary"
 msgstr "Secondary"
@@ -20788,8 +20766,7 @@ msgstr "Chuyển workspace"
 msgid "Switch Workspace"
 msgstr "Chuyển workspace"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Chuyển sang {nextPlanName} vào {0}."
 
@@ -23605,18 +23582,6 @@ msgstr "Chúng tôi xây dựng công khai, để bạn thấy cách chúng tôi
 msgid "We check it with the provider before we save it."
 msgstr "Chúng tôi kiểm tra với nhà cung cấp trước khi lưu."
 
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "Chúng tôi không thể trừ {amountDue}. Hãy cập nhật phương thức thanh toán để giữ gói này."
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "Chúng tôi không thể trừ {amountDue} từ phương thức thanh toán của tổ chức này. Hãy nhờ chủ sở hữu cập nhật."
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "Chúng tôi không thể trừ tiền từ phương thức thanh toán của tổ chức này. Hãy nhờ chủ sở hữu cập nhật."
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "Chúng tôi không thể trừ tiền từ phương thức thanh toán của bạn. Hãy cập nhật để giữ gói này."
-
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Không thể xác nhận gói đăng ký AWS Marketplace của bạn"
 
@@ -24495,8 +24460,8 @@ msgstr "Tài khoản GitHub của bạn không thể đọc {repo}"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Liên kết GitHub của bạn lấy từ tài khoản bạn đã đăng nhập, nên nó hiển thị là đã xác minh và không sửa được ở đây."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Lần thanh toán gần nhất không thành công. Hãy cập nhật phương thức thanh toán để giữ Pro."
+msgid "Your last payment failed."
+msgstr "Lần thanh toán gần nhất không thành công."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Nhà cung cấp mô hình đã dừng yêu cầu này vì tài khoản đã đạt giới hạn sử dụng hoặc chi tiêu. Hãy chờ giới hạn được đặt lại, tăng giới hạn với nhà cung cấp, hoặc chuyển sang tài khoản khác trong Cài đặt sử dụng."

@@ -2,12 +2,7 @@
 
 import { useLingui } from "@lingui/react/macro";
 import { authClient } from "@superset/auth/client";
-import { formatDate } from "@superset/i18n/format";
-import {
-	familyForPlan,
-	isPaymentFailingStatus,
-	resolveCurrentPlan,
-} from "@superset/shared/billing";
+import { familyForPlan, resolveCurrentPlan } from "@superset/shared/billing";
 import { toast } from "@superset/ui/sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -84,37 +79,6 @@ export function useBillingPlan(organizationId: string | undefined) {
 		plan === "pro"
 			? (familyForPlan(catalog, activePlan?.autumnPlanId)?.family ?? null)
 			: null;
-	const periodEnd = activePlan?.periodEnd;
-	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
-
-	const planLabel = currentFamily
-		? currentFamily.name
-		: {
-				free: t({ message: "Free" }),
-				pro: t({ message: "Pro" }),
-				enterprise: t({ message: "Enterprise" }),
-			}[plan];
-
-	const planHint =
-		plan === "enterprise"
-			? t({ message: "Managed by your organization admin." })
-			: isSwitching && scheduledAt
-				? t({
-						message: `Switches to ${nextPlanName} on ${formatDate(scheduledAt)}.`,
-					})
-				: cancelAt
-					? t({
-							message: `Cancels ${formatDate(cancelAt)} — downgrades to Free at the end of the billing period.`,
-						})
-					: plan === "pro" && periodEnd
-						? t({ message: `Renews ${formatDate(periodEnd)}.` })
-						: null;
-	const seatHint =
-		plan === "pro" && !cancelAt && !isPaymentFailing && periodEnd
-			? t({
-					message: `Seats removed mid-cycle stay active until ${formatDate(periodEnd)}.`,
-				})
-			: null;
 
 	return {
 		isLoading:
@@ -129,8 +93,6 @@ export function useBillingPlan(organizationId: string | undefined) {
 		currentFamily,
 		cancelAt,
 		isSwitching,
-		planLabel,
-		planHint,
-		seatHint,
+		nextPlanName,
 	};
 }

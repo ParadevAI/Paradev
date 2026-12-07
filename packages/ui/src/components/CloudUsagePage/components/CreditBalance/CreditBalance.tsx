@@ -92,7 +92,7 @@ export function CreditBalance({
 	};
 
 	return (
-		<section className="space-y-2 border-t pt-4">
+		<section className="space-y-2 border-t pt-6">
 			<h3 className="text-sm font-medium">
 				<Trans>Credit balance</Trans>
 			</h3>

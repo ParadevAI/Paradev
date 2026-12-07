@@ -1352,9 +1352,6 @@ msgstr "{planLabel} · Beigetreten {joined}"
 msgid "{planLabel} plan"
 msgstr "Tarif {planLabel}"
 
-msgid "{planName} plan"
-msgstr "{planName}-Plan"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "Für {plugin} ist in dieser Bereitstellung noch kein OAuth-Client konfiguriert."
 
@@ -4241,12 +4238,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "Einladung für {name} zurückgezogen"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Endet am {0} — wechselt zum Ende des Abrechnungszeitraums auf Free."
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "Endet am {0}, wechselt zum Ende des Abrechnungszeitraums auf Free."
+msgid "Cancels {0}."
+msgstr "Endet am {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action} nicht möglich: Es ist keine aktive Organisation ausgewählt. Wähle eine Organisation oder melde dich erneut an."
@@ -9647,9 +9640,6 @@ msgstr "Für alle, deren Agents den ganzen Tag laufen"
 msgid "For press inquiries and interview requests, email us."
 msgstr "Für Presseanfragen und Interviewwünsche schreib uns eine E-Mail."
 
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "Bei Fragen zur Abrechnung <0>melde dich bei uns</0>."
-
 msgid "For T3 Code users"
 msgstr "Für T3-Code-Nutzer"
 
@@ -12387,9 +12377,6 @@ msgstr "Verwaltete Agentenkonten in Orca. Melde dich bei jedem Agenten neu an"
 
 msgid "Managed by"
 msgstr "Verwaltet von"
-
-msgid "Managed by your organization admin."
-msgstr "Wird von der Admin deiner Organisation verwaltet."
 
 msgid "Manual"
 msgstr "Manuell"
@@ -15772,9 +15759,6 @@ msgstr "Jetzt bezahlen"
 msgid "Paying…"
 msgstr "Zahlung läuft…"
 
-msgid "Payment failed."
-msgstr "Zahlung fehlgeschlagen."
-
 msgid "Payment method"
 msgstr "Zahlungsmethode"
 
@@ -17471,7 +17455,6 @@ msgstr "Darstellungsstil für Markdown-Dateien. Tufte nutzt elegante Serifen-Typ
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Rendert ein registriertes Tastenkürzel in Dropdown-/Menüleisten-Einträgen"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "Verlängert sich am {0}."
@@ -18771,11 +18754,6 @@ msgstr "Suchen"
 
 msgid "Searching for Kbd usages"
 msgstr "Suche nach Kbd-Verwendungen"
-
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Mitten im Zeitraum entfernte Plätze bleiben bis zum {0} aktiv."
 
 msgid "Secondary"
 msgstr "Sekundär"
@@ -20788,8 +20766,7 @@ msgstr "Arbeitsbereich wechseln"
 msgid "Switch Workspace"
 msgstr "Arbeitsbereich wechseln"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Wechselt am {0} zu {nextPlanName}."
 
@@ -23605,18 +23582,6 @@ msgstr "Wir bauen öffentlich, damit du siehst, wie wir arbeiten, bevor du mit u
 msgid "We check it with the provider before we save it."
 msgstr "Wir prüfen ihn beim Anbieter, bevor wir ihn speichern."
 
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "Wir konnten {amountDue} nicht abbuchen. Aktualisiere deine Zahlungsmethode, um diesen Tarif zu behalten."
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "Wir konnten die Zahlungsmethode dieser Organisation nicht mit {amountDue} belasten. Bitte einen Inhaber, sie zu aktualisieren."
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "Wir konnten die Zahlungsmethode dieser Organisation nicht belasten. Bitte einen Inhaber, sie zu aktualisieren."
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "Wir konnten deine Zahlungsmethode nicht belasten. Aktualisiere sie, um diesen Tarif zu behalten."
-
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Dein AWS Marketplace-Abonnement konnte nicht bestätigt werden"
 
@@ -24495,8 +24460,8 @@ msgstr "Ihr GitHub-Konto kann {repo} nicht lesen"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Dein GitHub-Link stammt aus dem Konto, mit dem du dich angemeldet hast. Er gilt daher als verifiziert und lässt sich hier nicht bearbeiten."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Deine letzte Zahlung ist fehlgeschlagen. Aktualisiere deine Zahlungsmethode, um Pro zu behalten."
+msgid "Your last payment failed."
+msgstr "Deine letzte Zahlung ist fehlgeschlagen."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Dein Modellanbieter hat diese Anfrage gestoppt, weil das Konto sein Nutzungs- oder Ausgabenlimit erreicht hat. Warte, bis das Limit zurückgesetzt wird, erhöhe es bei deinem Anbieter oder wechsle in den Nutzungseinstellungen zu einem anderen Konto."

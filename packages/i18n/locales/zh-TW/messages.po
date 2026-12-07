@@ -1352,9 +1352,6 @@ msgstr "{planLabel} · 加入於{joined}"
 msgid "{planLabel} plan"
 msgstr "{planLabel}方案"
 
-msgid "{planName} plan"
-msgstr "{planName} 方案"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "此部署尚未為 {plugin} 設定 OAuth 用戶端。"
 
@@ -4241,12 +4238,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "已取消對 {name} 的邀請"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "將於{0}取消，在計費週期結束時降級為免費版。"
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "將於{0}取消，在計費週期結束時降級為免費版。"
+msgid "Cancels {0}."
+msgstr "將於{0}取消。"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "無法{action}：未選擇活動組織。請選擇一個組織或重新登入。"
@@ -9647,9 +9640,6 @@ msgstr "適合讓代理程式整天執行的使用者"
 msgid "For press inquiries and interview requests, email us."
 msgstr "媒體詢問與採訪邀約，請寄信給我們。"
 
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "如有帳單相關問題，請<0>聯絡我們</0>。"
-
 msgid "For T3 Code users"
 msgstr "適用於 T3 Code 使用者"
 
@@ -12387,9 +12377,6 @@ msgstr "Orca 中的受管理代理程式帳號。請重新登入每個代理程�
 
 msgid "Managed by"
 msgstr "管理者"
-
-msgid "Managed by your organization admin."
-msgstr "由你所在組織的管理員管理。"
 
 msgid "Manual"
 msgstr "手動"
@@ -15772,9 +15759,6 @@ msgstr "立即支付"
 msgid "Paying…"
 msgstr "正在支付…"
 
-msgid "Payment failed."
-msgstr "支付失敗。"
-
 msgid "Payment method"
 msgstr "支付方式"
 
@@ -17471,7 +17455,6 @@ msgstr "Markdown檔案的渲染樣式。Tufte採用受Edward Tufte著作啟發�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "在下拉選單／選單欄項中渲染已註冊的快速鍵"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "將於{0}續訂。"
@@ -18771,11 +18754,6 @@ msgstr "搜尋中"
 
 msgid "Searching for Kbd usages"
 msgstr "正在搜尋Kbd的使用處"
-
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "週期中途移除的席位在 {0} 前仍然有效。"
 
 msgid "Secondary"
 msgstr "次要"
@@ -20788,8 +20766,7 @@ msgstr "切換工作區"
 msgid "Switch Workspace"
 msgstr "切換工作區"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "將於 {0} 切換至 {nextPlanName}。"
 
@@ -23605,18 +23582,6 @@ msgstr "我們公開開發，在和我們交談之前，你就能看到我們如
 msgid "We check it with the provider before we save it."
 msgstr "儲存前我們會向供應商驗證。"
 
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "我們無法扣取{amountDue}。請更新支付方式以保留此方案。"
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "我們無法從此組織的支付方式扣取{amountDue}。請讓擁有者更新它。"
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "我們無法從此組織的支付方式扣款。請讓擁有者更新它。"
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "我們無法從你的支付方式扣款。請更新支付方式以保留此方案。"
-
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "無法確認你的 AWS Marketplace 訂閱"
 
@@ -24495,8 +24460,8 @@ msgstr "你的 GitHub 帳號無法讀取 {repo}"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "你的 GitHub 連結來自登入所用的帳號，因此顯示為已驗證，無法在此編輯。"
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "上次付款失敗。請更新支付方式以繼續使用 Pro。"
+msgid "Your last payment failed."
+msgstr "上次付款失敗。"
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "由於此帳戶已達到用量或支出上限，模型供應商停止了這個請求。請等待上限重設、向供應商提高上限，或在用量設定中切換到其他帳戶。"

@@ -1352,9 +1352,6 @@ msgstr "{planLabel} · Připojeno {joined}"
 msgid "{planLabel} plan"
 msgstr "Tarif {planLabel}"
 
-msgid "{planName} plan"
-msgstr "Plán {planName}"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "{plugin} zatím nemá v tomto nasazení nakonfigurovaného klienta OAuth."
 
@@ -4241,12 +4238,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "Pozvánka pro {name} byla zrušena"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Ruší se {0} — na konci fakturačního období přejde na Free."
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "Ruší se {0}, na konci fakturačního období přejde na Free."
+msgid "Cancels {0}."
+msgstr "Ruší se {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Nelze {action}: není vybraná žádná aktivní organizace. Vyberte organizaci nebo se znovu přihlaste."
@@ -9647,9 +9640,6 @@ msgstr "Pro ty, jejichž agenti běží celý den"
 msgid "For press inquiries and interview requests, email us."
 msgstr "S dotazy médií a žádostmi o rozhovor nám napište e-mail."
 
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "S dotazy k fakturaci se <0>ozvěte nám</0>."
-
 msgid "For T3 Code users"
 msgstr "Pro uživatele T3 Code"
 
@@ -12387,9 +12377,6 @@ msgstr "Spravované účty agentů v aplikaci Orca. Přihlaste se ke každému a
 
 msgid "Managed by"
 msgstr "Spravuje"
-
-msgid "Managed by your organization admin."
-msgstr "Spravuje správce vaší organizace."
 
 msgid "Manual"
 msgstr "Manuální"
@@ -15772,9 +15759,6 @@ msgstr "Zaplatit"
 msgid "Paying…"
 msgstr "Probíhá platba…"
 
-msgid "Payment failed."
-msgstr "Platba selhala."
-
 msgid "Payment method"
 msgstr "Způsob platby"
 
@@ -17471,7 +17455,6 @@ msgstr "Styl vykreslování markdown souborů. Tufte používá elegantní patko
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Vykresluje registrovanou klávesovou zkratku v položkách rozbalovací nabídky / panelu nabídek"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "Obnovuje se {0}."
@@ -18771,11 +18754,6 @@ msgstr "Hledání"
 
 msgid "Searching for Kbd usages"
 msgstr "Hledám použití Kbd"
-
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Místa odebraná v průběhu období zůstanou aktivní do {0}."
 
 msgid "Secondary"
 msgstr "Secondary"
@@ -20788,8 +20766,7 @@ msgstr "Přepnout pracovní prostor"
 msgid "Switch Workspace"
 msgstr "Přepnout pracovní prostor"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Přejde na {nextPlanName} dne {0}."
 
@@ -23605,18 +23582,6 @@ msgstr "Stavíme veřejně, takže uvidíte, jak pracujeme, ještě než s námi
 msgid "We check it with the provider before we save it."
 msgstr "Před uložením ho ověříme u poskytovatele."
 
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "Nepodařilo se strhnout {amountDue}. Aktualizujte způsob platby, ať vám tarif zůstane."
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "Nepodařilo se ze způsobu platby této organizace strhnout {amountDue}. Požádejte vlastníka, ať ho aktualizuje."
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "Nepodařilo se strhnout platbu ze způsobu platby této organizace. Požádejte vlastníka, ať ho aktualizuje."
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "Nepodařilo se strhnout platbu z vašeho způsobu platby. Aktualizujte ho, ať vám tarif zůstane."
-
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Předplatné AWS Marketplace se nepodařilo potvrdit"
 
@@ -24495,8 +24460,8 @@ msgstr "Váš účet GitHub nemůže číst {repo}"
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Odkaz na GitHub pochází z účtu, kterým jste se přihlásili, proto je označen jako ověřený a nelze ho zde upravit."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Poslední platba se nezdařila. Aktualizujte způsob platby, abyste si Pro zachovali."
+msgid "Your last payment failed."
+msgstr "Poslední platba se nezdařila."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Poskytovatel modelu zastavil tento požadavek, protože účet dosáhl limitu využití nebo útraty. Počkejte na obnovení limitu, navyšte ho u poskytovatele nebo v Nastavení využití přepněte na jiný účet."

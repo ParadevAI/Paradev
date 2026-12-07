@@ -1352,9 +1352,6 @@ msgstr "{planLabel} · присоединился {joined}"
 msgid "{planLabel} plan"
 msgstr "Тариф {planLabel}"
 
-msgid "{planName} plan"
-msgstr "Тариф {planName}"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "Для {plugin} в этом развёртывании ещё не настроен клиент OAuth."
 
@@ -4241,12 +4238,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "Приглашение для {name} отменено"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0} — downgrades to Free at the end of the billing period."
-msgstr "Отменяется {0} — в конце оплаченного периода переход на бесплатный тариф."
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "Отменяется {0}, в конце оплаченного периода переход на бесплатный тариф."
+msgid "Cancels {0}."
+msgstr "Отменяется {0}."
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Не удалось {action}: активная организация не выбрана. Выберите организацию или войдите снова."
@@ -9647,9 +9640,6 @@ msgstr "Для тех, у кого агенты работают весь ден
 msgid "For press inquiries and interview requests, email us."
 msgstr "По вопросам прессы и интервью пишите нам на почту."
 
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "По вопросам оплаты <0>напишите нам</0>."
-
 msgid "For T3 Code users"
 msgstr "Для пользователей T3 Code"
 
@@ -12387,9 +12377,6 @@ msgstr "Управляемые аккаунты агентов в Orca. Войд
 
 msgid "Managed by"
 msgstr "Управляет"
-
-msgid "Managed by your organization admin."
-msgstr "Управляется администратором вашей организации."
 
 msgid "Manual"
 msgstr "Вручную"
@@ -15772,9 +15759,6 @@ msgstr "Оплатить"
 msgid "Paying…"
 msgstr "Оплата…"
 
-msgid "Payment failed."
-msgstr "Платёж не прошёл."
-
 msgid "Payment method"
 msgstr "Способ оплаты"
 
@@ -17471,7 +17455,6 @@ msgstr "Стиль отображения markdown-файлов. Tufte испо�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Рендерит зарегистрированное сочетание клавиш внутри элементов выпадающего меню и menubar"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "Продлевается {0}."
@@ -18771,11 +18754,6 @@ msgstr "Поиск"
 
 msgid "Searching for Kbd usages"
 msgstr "Ищем использования Kbd"
-
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Seats removed mid-cycle stay active until {0}."
-msgstr "Места, удалённые в середине периода, остаются активными до {0}."
 
 msgid "Secondary"
 msgstr "Вторичная"
@@ -20788,8 +20766,7 @@ msgstr "Сменить рабочую область"
 msgid "Switch Workspace"
 msgstr "Сменить рабочую область"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Переход на {nextPlanName} {0}."
 
@@ -23605,18 +23582,6 @@ msgstr "Мы строим открыто, чтобы вы видели, как �
 msgid "We check it with the provider before we save it."
 msgstr "Мы проверим его у провайдера перед сохранением."
 
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "Не удалось списать {amountDue}. Обновите способ оплаты, чтобы сохранить тариф."
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "Не удалось списать {amountDue} со способа оплаты этой организации. Попросите владельца обновить его."
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "Не удалось списать средства со способа оплаты этой организации. Попросите владельца обновить его."
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "Не удалось списать средства с вашего способа оплаты. Обновите его, чтобы сохранить тариф."
-
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Не удалось подтвердить подписку AWS Marketplace"
 
@@ -24495,8 +24460,8 @@ msgstr "Ваша учётная запись GitHub не может прочит
 msgid "Your GitHub link comes from the account you signed in with, so it shows as verified and cannot be edited here."
 msgstr "Ссылка на GitHub берётся из аккаунта, через который вы вошли, поэтому она отмечена как подтверждённая и не редактируется здесь."
 
-msgid "Your last payment failed. Update your payment method to keep Pro."
-msgstr "Последний платёж не прошёл. Обновите способ оплаты, чтобы сохранить Pro."
+msgid "Your last payment failed."
+msgstr "Последний платёж не прошёл."
 
 msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 msgstr "Поставщик модели остановил этот запрос, потому что аккаунт достиг лимита использования или расходов. Дождитесь сброса лимита, увеличьте его у поставщика или переключитесь на другой аккаунт в настройках использования."
