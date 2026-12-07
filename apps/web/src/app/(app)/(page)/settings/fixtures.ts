@@ -332,7 +332,6 @@ export const CLOUD_PERIODS: CloudPeriods = {
 	nextCursor: null,
 	ratePerGbHour: RATE,
 	boughtPerGbHour: null,
-	unlimited: false,
 };
 
 const withOpenAllowance = (

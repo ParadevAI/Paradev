@@ -54,7 +54,7 @@ export interface CloudDeps {
 		OrganizationBilling,
 		"tier" | "cloudUsage" | "startedAt"
 	> | null>;
-	/** For an organization with no paid plan; null when the price cannot be known. */
+	/** For an organization with no paid plan or an unlimited one; null when the price cannot be known. */
 	listRatePerGbHour: () => Promise<number | null>;
 	flags: Parameters<typeof organizationFlagEnabled>[0];
 }
@@ -194,17 +194,13 @@ export function cloudRouterWith(deps: CloudDeps) {
 			if (gated) await requireUsagePages(organizationId);
 			const billing = await deps.billing(organizationId);
 			const cloudUsage = billing?.cloudUsage ?? null;
+			const unlimited = cloudUsage?.includedGbMinutes === null;
 			// A paid plan whose own rate was not read gets no price: the list rate could be the wrong one.
+			const listRated = billing?.tier === "free" || unlimited;
 			const rate =
 				cloudUsage?.overagePerGbHour ??
-				(billing?.tier === "free" ? await deps.listRatePerGbHour() : null);
-			const unlimited = cloudUsage?.includedGbMinutes === null;
-			if (
-				rate === null &&
-				cloudUsage &&
-				!unlimited &&
-				billing?.tier !== "free"
-			) {
+				(listRated ? await deps.listRatePerGbHour() : null);
+			if (rate === null && cloudUsage && !listRated) {
 				console.warn(
 					`[cloud] ${organizationId} has a paid plan but no GB-hour rate; usage has no price`,
 				);
@@ -349,7 +345,6 @@ export function cloudRouterWith(deps: CloudDeps) {
 							nextCursor: null,
 							ratePerGbHour: ctx.rate,
 							boughtPerGbHour: cloudUsage?.boughtPerGbHour ?? null,
-							unlimited: ctx.unlimited,
 						};
 					}
 					const first = input.cursor
@@ -391,7 +386,6 @@ export function cloudRouterWith(deps: CloudDeps) {
 							periods.length > input.limit && last ? periodId(last.from) : null,
 						ratePerGbHour: ctx.rate,
 						boughtPerGbHour: cloudUsage.boughtPerGbHour,
-						unlimited: ctx.unlimited,
 					};
 				}),
 		},

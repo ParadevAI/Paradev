@@ -172,12 +172,10 @@ export const cloudPeriodsOutputSchema = z.object({
 		}),
 	),
 	nextCursor: z.iso.date().nullable(),
-	/** The organization's price of one GB-hour; null when it is not known, and then no amount has a price. */
+	/** The price of one GB-hour: the plan's own, or the list rate with no paid plan or an unlimited one. Null when it is not known, and then no amount has a price. */
 	ratePerGbHour: z.number().nullable(),
 	/** What the organization paid for one GB-hour of the credit it bought; null with none bought. */
 	boughtPerGbHour: z.number().nullable(),
-	/** The plan gives unlimited GB-minutes: Autumn allows no price on it, so no amount has a price. */
-	unlimited: z.boolean(),
 });
 
 /** `billing.creditQuote`: what a typed dollar amount buys. */

@@ -490,10 +490,6 @@ msgstr "{0}, закінчується на {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "У {where} уже є такі файли ({0}). Замінити їх?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} ГБ-год"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0} встановлено"
@@ -9840,9 +9836,6 @@ msgstr "Пороги"
 
 msgid "Gates open"
 msgstr "Відкрито порогів"
-
-msgid "GB-hours"
-msgstr "ГБ-години"
 
 msgid "General"
 msgstr "Загальні"

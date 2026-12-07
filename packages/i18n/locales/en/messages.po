@@ -496,10 +496,6 @@ msgstr "{0} ending in {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} files already exist in {where}. Do you want to replace them?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} GB-hours"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0} installed"
@@ -9846,9 +9842,6 @@ msgstr "Gates"
 
 msgid "Gates open"
 msgstr "Gates open"
-
-msgid "GB-hours"
-msgstr "GB-hours"
 
 msgid "General"
 msgstr "General"

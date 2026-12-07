@@ -38,17 +38,10 @@ export function priced<T>(value: T): Priced<T> | null {
 	return check(value) ? (value as Priced<T>) : null;
 }
 
-/** Usage without prices is a load failure, unless the plan is unlimited: Autumn allows no price on it. */
-export function pricedQuery<T>(
-	query: CloudQuery<T>,
-	unlimited: boolean,
-): CloudQuery<T> {
+/** Usage without prices is a load failure. */
+export function pricedQuery<T>(query: CloudQuery<T>): CloudQuery<Priced<T>> {
 	const data =
-		query.data === undefined || unlimited
-			? query.data
-			: priced(query.data) === null
-				? undefined
-				: query.data;
+		query.data === undefined ? undefined : (priced(query.data) ?? undefined);
 	return {
 		data,
 		isError: query.isError || (query.data !== undefined && data === undefined),
@@ -56,15 +49,11 @@ export function pricedQuery<T>(
 	};
 }
 
-export function pricedPages<T>(
-	query: CloudPages<T>,
-	unlimited: boolean,
-): CloudPages<T> {
-	const all =
-		unlimited || query.data?.pages.every((page) => priced(page) !== null);
+export function pricedPages<T>(query: CloudPages<T>): CloudPages<Priced<T>> {
+	const all = query.data?.pages.every((page) => priced(page) !== null);
 	return {
 		...query,
-		data: all ? query.data : undefined,
+		data: all ? (query.data as { pages: Priced<T>[] }) : undefined,
 		isError: query.isError || (query.data !== undefined && !all),
 	};
 }

@@ -496,10 +496,6 @@ msgstr "{0}(末尾{1})"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}には{0}件のファイルがすでに存在します。置き換えますか?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} GB 時間"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0}をインストールしました"
@@ -9846,9 +9842,6 @@ msgstr "ゲート"
 
 msgid "Gates open"
 msgstr "通過したゲート"
-
-msgid "GB-hours"
-msgstr "GB 時間"
 
 msgid "General"
 msgstr "全般"

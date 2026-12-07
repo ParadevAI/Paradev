@@ -698,7 +698,6 @@ function periodList(state: BillingState, member = false): CloudPeriods {
 		nextCursor: null,
 		ratePerGbHour: RATE,
 		boughtPerGbHour: RATE,
-		unlimited: false,
 	};
 }
 
@@ -766,7 +765,6 @@ export function noPeriodsArgs() {
 			nextCursor: null,
 			ratePerGbHour: RATE,
 			boughtPerGbHour: null,
-			unlimited: false,
 		}),
 		period: undefined,
 		...overviewQueries(
@@ -790,18 +788,26 @@ function withoutPrices<T>(value: T): T {
 	) as T;
 }
 
-/** The overview with no rate, as the router returns it: an unlimited plan, or (a billing fault) any other. */
-export function unpricedArgs(unlimited: boolean) {
+/** A plan with unlimited GB-minutes, as the router returns it: priced at the list rate, with no allowance. */
+export function unlimitedArgs() {
+	const args = overviewArgs("northwind");
+	const list = structuredClone(args.periods.data as CloudPeriods);
+	for (const item of list.items) {
+		if (!item.closed) Object.assign(item, { allowance: null, unavailable: [] });
+	}
+	return {
+		...args,
+		periods: query(list),
+		period:
+			list.items[args.periods.data?.items.indexOf(args.period as never) ?? 0],
+	};
+}
+
+/** The overview with no rate, as the router returns it for a billing fault. */
+export function unpricedArgs() {
 	const { periods, period, byDay, byPerson, workspaces } =
 		overviewArgs("northwind");
 	const list = withoutPrices(periods.data as CloudPeriods);
-	list.unlimited = unlimited;
-	if (unlimited) {
-		for (const item of list.items) {
-			if (!item.closed)
-				Object.assign(item, { allowance: null, unavailable: [] });
-		}
-	}
 	return {
 		periods: query(list),
 		period: list.items[periods.data?.items.indexOf(period as never) ?? 0],

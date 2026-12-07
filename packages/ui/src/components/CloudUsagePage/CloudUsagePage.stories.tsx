@@ -8,6 +8,7 @@ import {
 	rangeArgs,
 	STORY_TODAY,
 	StoryLink,
+	unlimitedArgs,
 	unpricedArgs,
 	withSettingsShell,
 } from "./fixtures";
@@ -46,10 +47,10 @@ export const Empty: Story = { args: overviewArgs("northwind", { back: 5 }) };
 export const CustomRange: Story = { args: rangeArgs.overview };
 export const OneDay: Story = { args: oneDayArgs };
 export const NoPeriods: Story = { args: noPeriodsArgs() };
-/** A plan with unlimited GB-minutes: Autumn allows it no price, so usage reads in GB-hours. */
-export const Unlimited: Story = { args: unpricedArgs(true) };
-/** A plan that is not unlimited but has no rate: a billing fault, shown as a failed load. */
-export const NoRate: Story = { args: unpricedArgs(false) };
+/** A plan with unlimited GB-minutes: its usage in dollars at the list rate, with no allowance. */
+export const Unlimited: Story = { args: unlimitedArgs() };
+/** A plan with no rate: a billing fault, shown as a failed load. */
+export const NoRate: Story = { args: unpricedArgs() };
 export const Loading: Story = { args: { byDay: query<CloudUsage>(undefined) } };
 export const LoadError: Story = {
 	args: { byDay: query<CloudUsage>(undefined, true) },

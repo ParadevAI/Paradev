@@ -5,9 +5,10 @@ import {
 	workspaceArgs,
 } from "../../../../fixtures";
 import type { CloudBoots } from "../../../../types";
+import type { Priced } from "../../../../utils/priced";
 import { BootsTable } from "./BootsTable";
 
-type Boot = CloudBoots["items"][number];
+type Boot = Priced<CloudBoots>["items"][number];
 
 const RATE = 0.06;
 const range = workspaceArgs("asleep").workspace.data?.range ?? {
@@ -56,7 +57,7 @@ const everyEnding: Boot[] = [
 	boot(9, 150, "unknown"),
 ];
 
-const page = (items: Boot[]): CloudBoots => ({
+const page = (items: Boot[]): Priced<CloudBoots> => ({
 	range,
 	items,
 	nextCursor: null,
@@ -104,9 +105,9 @@ export const LoadingMore: Story = {
 };
 
 export const Loading: Story = {
-	args: { pages: pagesQuery<CloudBoots>(undefined) },
+	args: { pages: pagesQuery<Priced<CloudBoots>>(undefined) },
 };
 
 export const LoadError: Story = {
-	args: { pages: pagesQuery<CloudBoots>(undefined, true) },
+	args: { pages: pagesQuery<Priced<CloudBoots>>(undefined, true) },
 };
