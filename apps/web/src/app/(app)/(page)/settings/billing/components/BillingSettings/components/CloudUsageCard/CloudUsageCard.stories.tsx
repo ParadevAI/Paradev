@@ -12,7 +12,6 @@ const meta = {
 	args: {
 		organizationId: STORY_ORGANIZATION_ID,
 		canBuy: true,
-		showBalance: true,
 		isBuyOpen: false,
 		onBuyOpenChange: fn(),
 		onEditPaymentMethod: fn(),

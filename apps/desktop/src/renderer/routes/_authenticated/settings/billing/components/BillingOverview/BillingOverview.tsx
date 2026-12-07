@@ -194,23 +194,17 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 				<CloudUsageCard
 					organizationId={activeOrgId}
 					canBuy={isOwner}
-					showBalance={
-						currentMember?.role === "owner" || currentMember?.role === "admin"
-					}
 					isBuyOpen={isBuyOpen}
 					onBuyOpenChange={setIsBuyOpen}
 					paymentMethod={details?.paymentMethod}
 					onEditPaymentMethod={() => editPaymentMethod("payment_method_update")}
 				/>
 			)}
-			{showOverview && isOwner && plan !== "free" && details && (
-				<div className="border-t pt-6">
-					<BillingDetails
-						details={details}
-						onEdit={editPaymentMethod}
-						isOpeningPortal={portal.isPending}
-					/>
-				</div>
+			{showOverview && isOwner && plan !== "free" && (
+				<BillingDetails
+					onEdit={editPaymentMethod}
+					isOpeningPortal={portal.isPending}
+				/>
 			)}
 			<RecentInvoices />
 			<PlanChangeDialog

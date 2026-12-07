@@ -248,7 +248,7 @@ export const PaymentFailed: Story = {
 export const Member: Story = {
 	parameters: answers(TEAM_PLAN, {
 		"organization.listMembers": MEMBER_MEMBERS,
-		"billing.cloudUsage": BILLING_CLOUD_USAGE,
+		"billing.cloudUsage": null,
 		"cloud.periods.list": MEMBER_CLOUD_PERIODS,
 		"billing.invoices": INVOICES.map((invoice) => ({
 			...invoice,

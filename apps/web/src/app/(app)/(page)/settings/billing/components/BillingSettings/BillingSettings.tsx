@@ -41,7 +41,6 @@ export function BillingSettings({
 		isLoading,
 		activeOrganizationId,
 		isOwner,
-		role,
 		membersQuery,
 		activePlan,
 		plan,
@@ -113,11 +112,9 @@ export function BillingSettings({
 
 	return (
 		<div className="mx-auto max-w-4xl space-y-8">
-			<div>
-				<h2 className="text-xl font-medium">
-					<Trans>Billing</Trans>
-				</h2>
-			</div>
+			<h2 className="text-xl font-medium">
+				<Trans>Billing</Trans>
+			</h2>
 
 			{isPaymentFailing && (
 				<PaymentFailedBanner
@@ -168,7 +165,6 @@ export function BillingSettings({
 			<CloudUsageCard
 				organizationId={activeOrganizationId ?? null}
 				canBuy={isOwner}
-				showBalance={role === "owner" || role === "admin"}
 				isBuyOpen={isBuyOpen}
 				onBuyOpenChange={setIsBuyOpen}
 				onEditPaymentMethod={() => openPortal("payment_method_update")}
