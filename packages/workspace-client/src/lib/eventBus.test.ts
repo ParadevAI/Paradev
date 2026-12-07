@@ -1,15 +1,19 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import {
 	getEventBus,
+	type HostConnectionState,
 	peekEventBusConnectionStatus,
 	reconnectEventBusIfDown,
+	setEventBusLivenessTiming,
 } from "./eventBus";
 
 // Real WS server standing in for a host-service event bus. Records upgrades
 // and client commands; `push` broadcasts a server event to connected clients.
+// Pings are answered only while `answerPings` is set, and never recorded.
 function makeHostServer(port = 0) {
 	const upgrades: string[] = [];
 	const commands: Array<Record<string, unknown>> = [];
+	const liveness = { answerPings: false, pings: 0 };
 	const clients = new Set<Bun.ServerWebSocket<unknown>>();
 	const server = Bun.serve({
 		port,
@@ -25,8 +29,14 @@ function makeHostServer(port = 0) {
 			close(ws) {
 				clients.delete(ws);
 			},
-			message(_ws, data) {
-				commands.push(JSON.parse(String(data)));
+			message(ws, data) {
+				const command = JSON.parse(String(data));
+				if (command.type === "ping") {
+					liveness.pings += 1;
+					if (liveness.answerPings) ws.send(JSON.stringify({ type: "pong" }));
+					return;
+				}
+				commands.push(command);
 			},
 		},
 	});
@@ -34,6 +44,7 @@ function makeHostServer(port = 0) {
 		server,
 		upgrades,
 		commands,
+		liveness,
 		hostUrl: `http://localhost:${server.port}`,
 		push(payload: object) {
 			for (const ws of clients) ws.send(JSON.stringify(payload));
@@ -346,5 +357,46 @@ describe("eventBus", () => {
 
 		bus.watchGit("ws-1");
 		await waitFor(() => watchesFor("ws-1") === 2);
+	});
+
+	describe("heartbeat", () => {
+		function fastHeartbeat() {
+			cleanups.push(
+				setEventBusLivenessTiming({ pingIntervalMs: 40, pongTimeoutMs: 80 }),
+			);
+		}
+
+		it("redials a connection whose host stops answering, and reports it open again", async () => {
+			fastHeartbeat();
+			const host = makeHostServer();
+			host.liveness.answerPings = true;
+			const bus = getEventBus(host.hostUrl, () => "tok");
+			const states: HostConnectionState[] = [];
+			cleanups.push(bus.subscribeConnectionStatus((s) => states.push(s.state)));
+			cleanups.push(() => host.server.stop(true));
+			await waitFor(() => host.clientCount() === 1 && host.liveness.pings > 1);
+
+			// The relay keeps the socket OPEN but nothing reaches the host.
+			host.liveness.answerPings = false;
+			await waitFor(() => host.upgrades.length === 2);
+			host.liveness.answerPings = true;
+			await waitFor(() => bus.getConnectionStatus().state === "open");
+
+			expect(states.filter((s) => s === "open").length).toBe(2);
+		});
+
+		it("never redials a host that does not answer pings", async () => {
+			fastHeartbeat();
+			const host = makeHostServer();
+			const bus = getEventBus(host.hostUrl, () => "tok");
+			cleanups.push(bus.on("git:changed", "*", () => {}));
+			cleanups.push(() => host.server.stop(true));
+			await waitFor(() => host.clientCount() === 1 && host.liveness.pings > 0);
+			// Several pong timeouts pass with the ping unanswered.
+			await new Promise((resolve) => setTimeout(resolve, 400));
+
+			expect(host.upgrades.length).toBe(1);
+			expect(bus.getConnectionStatus().state).toBe("open");
+		});
 	});
 });

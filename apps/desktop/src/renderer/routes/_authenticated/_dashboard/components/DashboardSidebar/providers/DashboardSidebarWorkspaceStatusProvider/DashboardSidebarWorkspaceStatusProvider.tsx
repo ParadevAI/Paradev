@@ -28,6 +28,7 @@ import { deriveWorkspaceStatus } from "renderer/routes/_authenticated/_dashboard
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useNotificationStore } from "renderer/stores/notifications";
 import type { ActivePaneStatus, PaneStatus } from "shared/tabs-types";
+import { onHostReconnect } from "./utils/onHostReconnect";
 
 interface SidebarWorkspaceStatusEntry {
 	/** Highest-priority attention status across the workspace's terminals. */
@@ -292,12 +293,15 @@ export function DashboardSidebarWorkspaceStatusProvider({
 	// instead (see the effect after this one).
 	useEffect(() => {
 		const cleanups: Array<() => void> = [];
-		const retainedHostUrls = new Set<string>();
+		const workspaceIdsByHostUrl = new Map<string, string[]>();
 		for (const { workspaceId, hostUrl } of targets) {
 			if (!hostUrl) continue;
 			const bus = getHostEventBus(hostUrl);
-			if (!retainedHostUrls.has(hostUrl)) {
-				retainedHostUrls.add(hostUrl);
+			const hostWorkspaceIds = workspaceIdsByHostUrl.get(hostUrl);
+			if (hostWorkspaceIds) {
+				hostWorkspaceIds.push(workspaceId);
+			} else {
+				workspaceIdsByHostUrl.set(hostUrl, [workspaceId]);
 				cleanups.push(bus.retain());
 			}
 			const invalidateBindings = () => {
@@ -311,6 +315,17 @@ export function DashboardSidebarWorkspaceStatusProvider({
 			);
 			cleanups.push(
 				bus.on("terminal:lifecycle", workspaceId, invalidateBindings),
+			);
+		}
+		for (const [hostUrl, workspaceIds] of workspaceIdsByHostUrl) {
+			cleanups.push(
+				onHostReconnect(getHostEventBus(hostUrl), () => {
+					for (const workspaceId of workspaceIds) {
+						void queryClient.invalidateQueries({
+							queryKey: getTerminalAgentBindingsQueryKey(workspaceId),
+						});
+					}
+				}),
 			);
 		}
 
