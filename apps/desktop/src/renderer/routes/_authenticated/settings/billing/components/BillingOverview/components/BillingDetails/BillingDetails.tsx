@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import stripeLinkIcon from "renderer/assets/stripe-link.png";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import { CARD_BRAND_ICONS } from "./constants";
+import { CARD_BRAND_ICONS } from "../../constants";
 
 export function BillingDetails() {
 	const { t } = useLingui();

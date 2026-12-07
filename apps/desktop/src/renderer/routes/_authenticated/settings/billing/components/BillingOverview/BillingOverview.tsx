@@ -165,7 +165,7 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 						resetsAt={usage.resetsAt}
 						isOwner={isOwner}
 						action={limitAction}
-						isBusy={isUpgrading}
+						isBusy={isUpgrading || !members}
 						onAction={handleLimitAction}
 					/>
 				)}

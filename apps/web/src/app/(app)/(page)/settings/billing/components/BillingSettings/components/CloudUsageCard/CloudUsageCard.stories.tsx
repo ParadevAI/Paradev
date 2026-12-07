@@ -14,6 +14,7 @@ const meta = {
 		canBuy: true,
 		isBuyOpen: false,
 		onBuyOpenChange: fn(),
+		onEditPaymentMethod: fn(),
 		showUsageLink: true,
 	},
 	decorators: [

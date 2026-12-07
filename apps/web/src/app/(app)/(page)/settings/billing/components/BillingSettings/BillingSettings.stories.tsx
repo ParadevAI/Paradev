@@ -11,6 +11,7 @@ import {
 	type ActivePlan,
 	ADMIN_MEMBERS,
 	answerAutumn,
+	answerCreditQuote,
 	BILLING_CLOUD_USAGE,
 	BILLING_DETAILS,
 	FREE_PLAN,
@@ -37,6 +38,7 @@ const answers = (activePlan: ActivePlan, more: Record<string, unknown> = {}) =>
 			"billing.cloudUsage": null,
 			"billing.details": BILLING_DETAILS,
 			"billing.invoices": INVOICES,
+			"billing.creditQuote": answerCreditQuote,
 			...more,
 		},
 	});

@@ -497,7 +497,6 @@ msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "V {where} už existuje {0} souborů. Chcete je nahradit?"
 
 #. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-hodin"
 
@@ -815,9 +814,6 @@ msgstr "{agentLabel} vám nedovolí posílat zprávy svým subagentům."
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "Relace {agents} se obnoví, když otevřete jejich pracovní prostor."
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount} ({hoursLabel} GB-hodin)"
 
 msgid "{appName} may be closed"
 msgstr "{appName} může být zavřený"
@@ -1417,9 +1413,6 @@ msgstr "{pullRequests} · cíl {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# zpráva čeká ve frontě} few {# zprávy čekají ve frontě} many {# zprávy čeká ve frontě} other {# zpráv čeká ve frontě}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "{rate} za GB-hodinu. Použijí se po využití zahrnutém v plánu a nikdy nevyprší."
 
 msgid "{readPercent}% read"
 msgstr "přečteno {readPercent} %"
@@ -2393,11 +2386,11 @@ msgstr "Přidáno: {added}"
 msgid "Added {added} files to {where}"
 msgstr "Přidáno {added} souborů do {where}"
 
+msgid "Added {added} of credits."
+msgstr "Přidáno {added} kreditů."
+
 msgid "Added {addedOn}"
 msgstr "Přidáno {addedOn}"
-
-msgid "Added {bought} GB-hours."
-msgstr "Přidáno {bought} GB-hodin."
 
 msgid "Added {count} environment variables"
 msgstr "Přidané proměnné prostředí: {count}"
@@ -2889,8 +2882,8 @@ msgstr "Také: @superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "Vždy víte, který agent vás potřebuje — oznámení vedou přímo na zablokovaného agenta."
 
-msgid "Amount of GB-hours"
-msgstr "Množství GB-hodin"
+msgid "Amount"
+msgstr "Částka"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "Agent dokončí změnu napříč více soubory od začátku do konce."
@@ -4052,17 +4045,14 @@ msgstr "Mačkač tlačítek"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "Tlačítka, přepínače a klávesové prvky"
 
-msgid "Buy"
-msgstr "Koupit"
+msgid "Buy {total} of credits"
+msgstr "Koupit kredity za {total}"
 
 msgid "Buy credits"
 msgstr "Koupit kredity"
 
-msgid "Buy for {total}"
-msgstr "Koupit za {total}"
-
-msgid "Buy GB-hours"
-msgstr "Koupit GB-hodiny"
+msgid "Buy this amount"
+msgstr "Koupit tuto částku"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -7079,6 +7069,9 @@ msgstr "Přihlašovací údaje zůstávají na serveru"
 msgid "Credit balance"
 msgstr "Zůstatek kreditu"
 
+msgid "Credits"
+msgstr "Kredity"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Komponenty napříč funkcemi mimo packages/ui — podívejte se sem, než budete stavět novou"
 
@@ -7123,12 +7116,6 @@ msgstr "Vlastní"
 
 msgid "Custom agent…"
 msgstr "Vlastní agent…"
-
-msgid "Custom amount"
-msgstr "Vlastní množství"
-
-msgid "Custom amount of GB-hours"
-msgstr "Vlastní počet GB-hodin"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "Vlastní komponenty nad rámec sady shadcn"
@@ -8463,8 +8450,8 @@ msgstr "Zadejte hodnotu."
 msgid "Enter a whole number"
 msgstr "Zadejte celé číslo"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "Zadejte celé číslo od {minHours} do {maxHours} GB-hodin."
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "Zadejte částku od {minimum} do {maximum}."
 
 msgid "Enter new value"
 msgstr "Zadejte novou hodnotu"
@@ -12720,6 +12707,9 @@ msgstr "Minimalizovat"
 msgid "Minimize GitHub issues"
 msgstr "Minimalizovat GitHub issues"
 
+msgid "Minimum {minimum}"
+msgstr "Minimum {minimum}"
+
 msgid "Minimum contrast"
 msgstr "Minimální kontrast"
 
@@ -15242,6 +15232,13 @@ msgstr "Originály"
 msgid "Other"
 msgstr "Ostatní"
 
+msgctxt "amount"
+msgid "Other"
+msgstr "Jiná"
+
+msgid "Other amount"
+msgstr "Jiná částka"
+
 msgid "Other apps"
 msgstr "Ostatní aplikace"
 
@@ -17201,6 +17198,9 @@ msgstr "Přesouvám…"
 
 msgid "Remaining"
 msgstr "Zbývá"
+
+msgid "Remaining balance"
+msgstr "Zbývající zůstatek"
 
 msgid "rematch"
 msgstr "odveta"
@@ -22227,9 +22227,6 @@ msgstr "Vlákna"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Tři kroky · dotýká se packages/ui a apps/desktop"
 
-msgid "Threshold"
-msgstr "Práh"
-
 msgid "Ticket to production under one day, median"
 msgstr "Od ticketu do produkce pod jeden den, medián"
 
@@ -22431,9 +22428,6 @@ msgstr "Nejvyšší úroveň. Není už co pokořit."
 msgid "top-level only"
 msgstr "jen hlavní zprávy"
 
-msgid "Top-up amount"
-msgstr "Množství dobití"
-
 msgid "Topic"
 msgstr "Téma"
 
@@ -22448,6 +22442,9 @@ msgstr "Celkem automatizací"
 
 msgid "Total cost"
 msgstr "Celkové náklady"
+
+msgid "Total due"
+msgstr "K úhradě"
 
 msgid "Total spend"
 msgstr "Celková útrata"

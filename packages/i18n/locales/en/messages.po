@@ -497,7 +497,6 @@ msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} files already exist in {where}. Do you want to replace them?"
 
 #. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-hours"
 
@@ -815,9 +814,6 @@ msgstr "{agentLabel} doesn't let you message its subagents."
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "{agents} sessions resume when you open their workspace."
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount} ({hoursLabel} GB-hours)"
 
 msgid "{appName} may be closed"
 msgstr "{appName} may be closed"
@@ -1417,9 +1413,6 @@ msgstr "{pullRequests} · targets {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "{rate} per GB-hour. Used after the plan's included usage, and never expire."
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}% read"
@@ -2393,11 +2386,11 @@ msgstr "Added {added}"
 msgid "Added {added} files to {where}"
 msgstr "Added {added} files to {where}"
 
+msgid "Added {added} of credits."
+msgstr "Added {added} of credits."
+
 msgid "Added {addedOn}"
 msgstr "Added {addedOn}"
-
-msgid "Added {bought} GB-hours."
-msgstr "Added {bought} GB-hours."
 
 msgid "Added {count} environment variables"
 msgstr "Added {count} environment variables"
@@ -2889,8 +2882,8 @@ msgstr "Also: @superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 
-msgid "Amount of GB-hours"
-msgstr "Amount of GB-hours"
+msgid "Amount"
+msgstr "Amount"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "An agent completes multi-file changes end to end."
@@ -4052,17 +4045,14 @@ msgstr "Button pusher"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "Buttons, toggles, and keyboard affordances"
 
-msgid "Buy"
-msgstr "Buy"
+msgid "Buy {total} of credits"
+msgstr "Buy {total} of credits"
 
 msgid "Buy credits"
 msgstr "Buy credits"
 
-msgid "Buy for {total}"
-msgstr "Buy for {total}"
-
-msgid "Buy GB-hours"
-msgstr "Buy GB-hours"
+msgid "Buy this amount"
+msgstr "Buy this amount"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -7079,6 +7069,9 @@ msgstr "Credentials stay on the server"
 msgid "Credit balance"
 msgstr "Credit balance"
 
+msgid "Credits"
+msgstr "Credits"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Cross-feature components living outside packages/ui — check here before building a new one"
 
@@ -7123,12 +7116,6 @@ msgstr "Custom"
 
 msgid "Custom agent…"
 msgstr "Custom agent…"
-
-msgid "Custom amount"
-msgstr "Custom amount"
-
-msgid "Custom amount of GB-hours"
-msgstr "Custom amount of GB-hours"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "Custom components beyond the shadcn set"
@@ -8463,8 +8450,8 @@ msgstr "Enter a value."
 msgid "Enter a whole number"
 msgstr "Enter a whole number"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "Enter a whole number from {minHours} to {maxHours} GB-hours."
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "Enter an amount from {minimum} to {maximum}."
 
 msgid "Enter new value"
 msgstr "Enter new value"
@@ -12720,6 +12707,9 @@ msgstr "Minimize"
 msgid "Minimize GitHub issues"
 msgstr "Minimize GitHub issues"
 
+msgid "Minimum {minimum}"
+msgstr "Minimum {minimum}"
+
 msgid "Minimum contrast"
 msgstr "Minimum contrast"
 
@@ -15242,6 +15232,13 @@ msgstr "Originals"
 msgid "Other"
 msgstr "Other"
 
+msgctxt "amount"
+msgid "Other"
+msgstr "Other"
+
+msgid "Other amount"
+msgstr "Other amount"
+
 msgid "Other apps"
 msgstr "Other apps"
 
@@ -17201,6 +17198,9 @@ msgstr "Relocating…"
 
 msgid "Remaining"
 msgstr "Remaining"
+
+msgid "Remaining balance"
+msgstr "Remaining balance"
 
 msgid "rematch"
 msgstr "rematch"
@@ -22227,9 +22227,6 @@ msgstr "Threads"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Three steps · touches packages/ui and apps/desktop"
 
-msgid "Threshold"
-msgstr "Threshold"
-
 msgid "Ticket to production under one day, median"
 msgstr "Ticket to production under one day, median"
 
@@ -22431,9 +22428,6 @@ msgstr "Top tier. Nothing left to clear."
 msgid "top-level only"
 msgstr "top-level only"
 
-msgid "Top-up amount"
-msgstr "Top-up amount"
-
 msgid "Topic"
 msgstr "Topic"
 
@@ -22448,6 +22442,9 @@ msgstr "Total automations"
 
 msgid "Total cost"
 msgstr "Total cost"
+
+msgid "Total due"
+msgstr "Total due"
 
 msgid "Total spend"
 msgstr "Total spend"

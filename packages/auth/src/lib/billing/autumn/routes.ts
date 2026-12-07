@@ -2,6 +2,7 @@ import { db } from "@superset/db/client";
 import { members, subscriptions } from "@superset/db/schema";
 import {
 	ACTIVE_CPU_MINUTES_FEATURE_ID,
+	AUTO_TOPUP_THRESHOLD,
 	BOX_GB_MINUTES_FEATURE_ID,
 	GB_HOUR_PURCHASE,
 	type GbHourPack,
@@ -472,7 +473,7 @@ export const autumnBillingRoutes = {
 							)
 						: threshold.units * 60;
 				if (
-					thresholdGbMinutes > 100_000 * 60 ||
+					thresholdGbMinutes > AUTO_TOPUP_THRESHOLD.max * 60 ||
 					(threshold.usd !== undefined && thresholdGbMinutes < 1)
 				) {
 					throw new APIError("BAD_REQUEST", {

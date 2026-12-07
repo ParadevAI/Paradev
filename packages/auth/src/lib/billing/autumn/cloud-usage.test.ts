@@ -340,6 +340,10 @@ describe("creditsUsdOf", () => {
 		expect(credits?.purchaseMaxUsd).toBeCloseTo(1800);
 		expect(credits?.autoTopup?.thresholdUsd).toBeCloseTo(6);
 		expect(credits?.autoTopup?.amountUsd).toBeCloseTo(60);
+		expect(credits?.autoTopupThresholdMinUsd).toBeCloseTo(0.06);
+		expect(credits?.autoTopupThresholdMaxUsd).toBeCloseTo(6000);
+		expect(credits?.autoTopupDefaultUsd.thresholdUsd).toBeCloseTo(6);
+		expect(credits?.autoTopupDefaultUsd.amountUsd).toBeCloseTo(60);
 	});
 
 	test("keeps the whole balance negative in overage", () => {
@@ -356,5 +360,12 @@ describe("creditsUsdOf", () => {
 	test("a quote is what the server will charge for the typed dollars", () => {
 		expect(creditQuoteOf(usage, 50)?.purchaseUsd).toBeCloseTo(49.98);
 		expect(creditQuoteOf(usage, 1)?.purchaseUsd).toBeNull();
+	});
+
+	test("a threshold quote is whole packs from one pack up; 0 sets none", () => {
+		expect(creditQuoteOf(usage, 1)?.thresholdUsd).toBeCloseTo(0.96);
+		expect(creditQuoteOf(usage, 0.05)?.thresholdUsd).toBeNull();
+		expect(creditQuoteOf(usage, 0)?.thresholdUsd).toBeNull();
+		expect(creditQuoteOf(usage, 6001)?.thresholdUsd).toBeNull();
 	});
 });

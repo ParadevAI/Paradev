@@ -1,12 +1,8 @@
 "use client";
 
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
-import {
-	type GbHourPack,
-	gbHourPurchase,
-	PLAN_PRICE_CURRENCY,
-} from "@superset/shared/billing";
+import { PLAN_PRICE_CURRENCY } from "@superset/shared/billing";
 import { useEffect, useState } from "react";
 import { Button } from "../../../../../ui/button";
 import {
@@ -16,64 +12,60 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "../../../../../ui/dialog";
-import { Label } from "../../../../../ui/label";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "../../../../../ui/select";
-import {
-	PRESET_GB_HOURS,
-	PRICE_FORMAT,
-	THRESHOLDS_GB_HOURS,
-} from "../../constants";
+import { PRICE_FORMAT } from "../../constants";
+import { type Quote, useCreditQuote } from "../../hooks/useCreditQuote";
+import { DollarField } from "../DollarField";
 
-interface TopupFields {
-	thresholdGbHours: number;
-	gbHours: number;
+interface TopupUsd {
+	thresholdUsd: number;
+	amountUsd: number;
+}
+
+interface Range {
+	min: number;
+	max: number;
 }
 
 interface AutoTopupDialogProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	pack: GbHourPack;
-	initial: TopupFields;
+	initial: TopupUsd;
+	thresholdRangeUsd: Range;
+	amountRangeUsd: Range;
 	isEnabled: boolean;
-	onSave: (settings: TopupFields) => Promise<void>;
+	quote: (usd: number) => Promise<Quote | null>;
+	onSave: (settings: TopupUsd) => Promise<void>;
 	onTurnOff: () => Promise<void>;
 }
 
 export function AutoTopupDialog({
 	open,
 	onOpenChange,
-	pack,
 	initial,
+	thresholdRangeUsd,
+	amountRangeUsd,
 	isEnabled,
+	quote,
 	onSave,
 	onTurnOff,
 }: AutoTopupDialogProps) {
-	const { t } = useLingui();
-	const { formatNumber, formatCurrency } = useFormat();
-	const [threshold, setThreshold] = useState(initial.thresholdGbHours);
-	const [gbHours, setGbHours] = useState(initial.gbHours);
+	const { formatCurrency } = useFormat();
+	const short = (value: number) =>
+		formatCurrency(value, PLAN_PRICE_CURRENCY, PRICE_FORMAT);
+	const [thresholdText, setThresholdText] = useState("");
+	const [amountText, setAmountText] = useState("");
 	const [isSaving, setIsSaving] = useState(false);
 
 	useEffect(() => {
 		if (!open) return;
-		setThreshold(initial.thresholdGbHours);
-		setGbHours(initial.gbHours);
-	}, [open, initial.thresholdGbHours, initial.gbHours]);
+		setThresholdText(initial.thresholdUsd.toFixed(2));
+		setAmountText(initial.amountUsd.toFixed(2));
+	}, [open, initial.thresholdUsd, initial.amountUsd]);
 
-	const price = (value: number) =>
-		formatCurrency(value, PLAN_PRICE_CURRENCY, PRICE_FORMAT);
-	const amounts = PRESET_GB_HOURS.includes(gbHours)
-		? PRESET_GB_HOURS
-		: [...PRESET_GB_HOURS, gbHours].sort((a, b) => a - b);
-	const thresholds = THRESHOLDS_GB_HOURS.includes(threshold)
-		? THRESHOLDS_GB_HOURS
-		: [...THRESHOLDS_GB_HOURS, threshold].sort((a, b) => a - b);
+	const threshold = useCreditQuote(thresholdText, quote);
+	const amount = useCreditQuote(amountText, quote);
+	const thresholdUsd = threshold?.thresholdUsd ?? null;
+	const amountUsd = amount?.purchaseUsd ?? null;
 
 	const run = async (action: () => Promise<void>) => {
 		setIsSaving(true);
@@ -96,56 +88,41 @@ export function AutoTopupDialog({
 						<Trans>Auto top-up</Trans>
 					</DialogTitle>
 				</DialogHeader>
-				<div className="space-y-4">
-					<div className="space-y-1.5">
-						<Label>
-							<Trans>
-								When the whole balance (allowance and credits) falls below
-							</Trans>
-						</Label>
-						<Select
-							value={String(threshold)}
-							onValueChange={(value) => setThreshold(Number(value))}
-						>
-							<SelectTrigger aria-label={t`Threshold`}>
-								<SelectValue />
-							</SelectTrigger>
-							<SelectContent>
-								{thresholds.map((hours) => (
-									<SelectItem key={hours} value={String(hours)}>
-										<Trans>{formatNumber(hours)} GB-hours</Trans>
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-					</div>
-					<div className="space-y-1.5">
-						<Label>
-							<Trans>Top-up amount</Trans>
-						</Label>
-						<Select
-							value={String(gbHours)}
-							onValueChange={(value) => setGbHours(Number(value))}
-						>
-							<SelectTrigger aria-label={t`Top-up amount`}>
-								<SelectValue />
-							</SelectTrigger>
-							<SelectContent>
-								{amounts.map((hours) => {
-									const hoursLabel = formatNumber(hours);
-									const amount = price(gbHourPurchase(pack, hours).price);
-									return (
-										<SelectItem key={hours} value={String(hours)}>
-											<Trans>
-												{amount} ({hoursLabel} GB-hours)
-											</Trans>
-										</SelectItem>
-									);
-								})}
-							</SelectContent>
-						</Select>
-					</div>
-				</div>
+				<DollarField
+					label={
+						<Trans>
+							When the whole balance (allowance and credits) falls below
+						</Trans>
+					}
+					text={thresholdText}
+					onTextChange={setThresholdText}
+					onBlur={() => {
+						if (thresholdUsd !== null)
+							setThresholdText(thresholdUsd.toFixed(2));
+					}}
+					minimum={short(thresholdRangeUsd.min)}
+					maximum={short(thresholdRangeUsd.max)}
+					invalid={
+						thresholdText.trim() !== "" &&
+						threshold !== undefined &&
+						thresholdUsd === null
+					}
+				/>
+				<DollarField
+					label={<Trans>Buy this amount</Trans>}
+					text={amountText}
+					onTextChange={setAmountText}
+					onBlur={() => {
+						if (amountUsd !== null) setAmountText(amountUsd.toFixed(2));
+					}}
+					minimum={short(amountRangeUsd.min)}
+					maximum={short(amountRangeUsd.max)}
+					invalid={
+						amountText.trim() !== "" &&
+						amount !== undefined &&
+						amountUsd === null
+					}
+				/>
 				<DialogFooter>
 					{isEnabled && (
 						<Button
@@ -165,12 +142,13 @@ export function AutoTopupDialog({
 						<Trans>Cancel</Trans>
 					</Button>
 					<Button
-						onClick={() =>
-							void run(() => onSave({ thresholdGbHours: threshold, gbHours }))
-						}
-						disabled={isSaving}
+						disabled={thresholdUsd === null || amountUsd === null || isSaving}
+						onClick={() => {
+							if (thresholdUsd === null || amountUsd === null) return;
+							void run(() => onSave({ thresholdUsd, amountUsd }));
+						}}
 					>
-						<Trans>Save</Trans>
+						{isEnabled ? <Trans>Update</Trans> : <Trans>Save</Trans>}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

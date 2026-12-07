@@ -497,7 +497,6 @@ msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}には{0}件のファイルがすでに存在します。置き換えますか?"
 
 #. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB 時間"
 
@@ -815,9 +814,6 @@ msgstr "{agentLabel} では、サブエージェントにメッセージを送�
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "{agents} のセッションは、そのワークスペースを開くと再開されます。"
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount} ({hoursLabel} GB 時間)"
 
 msgid "{appName} may be closed"
 msgstr "{appName}が終了しているかもしれません"
@@ -1417,9 +1413,6 @@ msgstr "{pullRequests} · {base} 向け"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {キューで待機中のメッセージ #件} other {キューで待機中のメッセージ #件}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "GB 時間あたり {rate}。プランに含まれる使用量の後に使われ、期限はありません。"
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}%読了"
@@ -2393,11 +2386,11 @@ msgstr "{added} を追加しました"
 msgid "Added {added} files to {where}"
 msgstr "{added}件のファイルを{where}に追加しました"
 
+msgid "Added {added} of credits."
+msgstr "{added} 分のクレジットを追加しました。"
+
 msgid "Added {addedOn}"
 msgstr "{addedOn} に追加"
-
-msgid "Added {bought} GB-hours."
-msgstr "{bought} GB 時間を追加しました。"
 
 msgid "Added {count} environment variables"
 msgstr "{count} 個の環境変数を追加しました"
@@ -2889,8 +2882,8 @@ msgstr "その他: @superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "どのエージェントがあなたを必要としているかが常に分かります。通知からブロック中のエージェントへ直接ジャンプできます。"
 
-msgid "Amount of GB-hours"
-msgstr "GB 時間の量"
+msgid "Amount"
+msgstr "金額"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "エージェントが複数ファイルにまたがる変更を最後までやり切る。"
@@ -4052,17 +4045,14 @@ msgstr "ボタン押し係"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "ボタン、トグル、キーボード操作の手がかり"
 
-msgid "Buy"
-msgstr "購入"
+msgid "Buy {total} of credits"
+msgstr "{total} 分のクレジットを購入"
 
 msgid "Buy credits"
 msgstr "クレジットを購入"
 
-msgid "Buy for {total}"
-msgstr "{total} で購入"
-
-msgid "Buy GB-hours"
-msgstr "GB 時間を購入"
+msgid "Buy this amount"
+msgstr "この金額を購入"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -7079,6 +7069,9 @@ msgstr "認証情報はサーバー上に保持されます"
 msgid "Credit balance"
 msgstr "クレジット残高"
 
+msgid "Credits"
+msgstr "クレジット"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "packages/uiの外にある機能横断のコンポーネント — 新しく作る前にここを確認してください"
 
@@ -7123,12 +7116,6 @@ msgstr "カスタム"
 
 msgid "Custom agent…"
 msgstr "カスタムエージェント…"
-
-msgid "Custom amount"
-msgstr "カスタム数量"
-
-msgid "Custom amount of GB-hours"
-msgstr "GB 時間のカスタム数量"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "shadcnのセットにない独自コンポーネント"
@@ -8463,8 +8450,8 @@ msgstr "値を入力してください。"
 msgid "Enter a whole number"
 msgstr "整数を入力"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "{minHours} から {maxHours} GB 時間までの整数を入力してください。"
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "{minimum}〜{maximum} の金額を入力してください。"
 
 msgid "Enter new value"
 msgstr "新しい値を入力"
@@ -12720,6 +12707,9 @@ msgstr "最小化"
 msgid "Minimize GitHub issues"
 msgstr "GitHub issueを最小化"
 
+msgid "Minimum {minimum}"
+msgstr "最低 {minimum}"
+
 msgid "Minimum contrast"
 msgstr "最小コントラスト"
 
@@ -15242,6 +15232,13 @@ msgstr "独自コンポーネント"
 msgid "Other"
 msgstr "その他"
 
+msgctxt "amount"
+msgid "Other"
+msgstr "その他"
+
+msgid "Other amount"
+msgstr "その他の金額"
+
 msgid "Other apps"
 msgstr "他のアプリ"
 
@@ -17201,6 +17198,9 @@ msgstr "移動中…"
 
 msgid "Remaining"
 msgstr "残り"
+
+msgid "Remaining balance"
+msgstr "残高"
 
 msgid "rematch"
 msgstr "再戦"
@@ -22227,9 +22227,6 @@ msgstr "スレッド"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "3ステップ · packages/uiとapps/desktopに変更"
 
-msgid "Threshold"
-msgstr "しきい値"
-
 msgid "Ticket to production under one day, median"
 msgstr "チケットから本番まで中央値1日未満"
 
@@ -22431,9 +22428,6 @@ msgstr "最上位ティア。クリアすべきものはもうありません。
 msgid "top-level only"
 msgstr "トップレベルのみ"
 
-msgid "Top-up amount"
-msgstr "チャージ量"
-
 msgid "Topic"
 msgstr "トピック"
 
@@ -22448,6 +22442,9 @@ msgstr "自動化の合計"
 
 msgid "Total cost"
 msgstr "合計コスト"
+
+msgid "Total due"
+msgstr "お支払い合計"
 
 msgid "Total spend"
 msgstr "支出合計"

@@ -497,7 +497,6 @@ msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} bestanden bestaan al in {where}. Wil je ze vervangen?"
 
 #. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-uren"
 
@@ -815,9 +814,6 @@ msgstr "Met {agentLabel} kun je geen berichten naar subagents sturen."
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "{agents}-sessies worden hervat wanneer je hun workspace opent."
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount} ({hoursLabel} GB-uren)"
 
 msgid "{appName} may be closed"
 msgstr "{appName} is mogelijk gesloten"
@@ -1417,9 +1413,6 @@ msgstr "{pullRequests} · naar {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# bericht wacht in de wachtrij} other {# berichten wachten in de wachtrij}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "{rate} per GB-uur. Worden gebruikt na het in het abonnement inbegrepen gebruik en verlopen nooit."
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}% gelezen"
@@ -2393,11 +2386,11 @@ msgstr "{added} toegevoegd"
 msgid "Added {added} files to {where}"
 msgstr "{added} bestanden toegevoegd aan {where}"
 
+msgid "Added {added} of credits."
+msgstr "{added} aan tegoed toegevoegd."
+
 msgid "Added {addedOn}"
 msgstr "Toegevoegd op {addedOn}"
-
-msgid "Added {bought} GB-hours."
-msgstr "{bought} GB-uren toegevoegd."
 
 msgid "Added {count} environment variables"
 msgstr "{count} omgevingsvariabelen toegevoegd"
@@ -2889,8 +2882,8 @@ msgstr "Ook: @superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "Weet altijd welke agent jou nodig heeft, met meldingen die rechtstreeks naar de vastgelopen agent linken."
 
-msgid "Amount of GB-hours"
-msgstr "Aantal GB-uren"
+msgid "Amount"
+msgstr "Bedrag"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "Een agent voltooit wijzigingen over meerdere bestanden van begin tot eind."
@@ -4052,17 +4045,14 @@ msgstr "Knoppendrukker"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "Knoppen, toggles en toetsenbordaanwijzingen"
 
-msgid "Buy"
-msgstr "Kopen"
+msgid "Buy {total} of credits"
+msgstr "{total} aan tegoed kopen"
 
 msgid "Buy credits"
 msgstr "Tegoed kopen"
 
-msgid "Buy for {total}"
-msgstr "Kopen voor {total}"
-
-msgid "Buy GB-hours"
-msgstr "GB-uren kopen"
+msgid "Buy this amount"
+msgstr "Dit bedrag kopen"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -7079,6 +7069,9 @@ msgstr "Inloggegevens blijven op de server"
 msgid "Credit balance"
 msgstr "Tegoedsaldo"
 
+msgid "Credits"
+msgstr "Tegoed"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Componenten die over features heen worden gebruikt en buiten packages/ui staan — kijk hier voordat je een nieuwe bouwt"
 
@@ -7123,12 +7116,6 @@ msgstr "Aangepast"
 
 msgid "Custom agent…"
 msgstr "Eigen agent…"
-
-msgid "Custom amount"
-msgstr "Eigen aantal"
-
-msgid "Custom amount of GB-hours"
-msgstr "Eigen aantal GB-uren"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "Eigen componenten buiten de shadcn-set"
@@ -8463,8 +8450,8 @@ msgstr "Voer een waarde in."
 msgid "Enter a whole number"
 msgstr "Voer een geheel getal in"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "Voer een heel getal in van {minHours} tot {maxHours} GB-uren."
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "Voer een bedrag in van {minimum} tot {maximum}."
 
 msgid "Enter new value"
 msgstr "Nieuwe waarde invoeren"
@@ -12720,6 +12707,9 @@ msgstr "Minimaliseren"
 msgid "Minimize GitHub issues"
 msgstr "GitHub-issues minimaliseren"
 
+msgid "Minimum {minimum}"
+msgstr "Minimaal {minimum}"
+
 msgid "Minimum contrast"
 msgstr "Minimumcontrast"
 
@@ -15242,6 +15232,13 @@ msgstr "Originelen"
 msgid "Other"
 msgstr "Overig"
 
+msgctxt "amount"
+msgid "Other"
+msgstr "Ander"
+
+msgid "Other amount"
+msgstr "Ander bedrag"
+
 msgid "Other apps"
 msgstr "Andere apps"
 
@@ -17201,6 +17198,9 @@ msgstr "Verplaatsen…"
 
 msgid "Remaining"
 msgstr "Resterend"
+
+msgid "Remaining balance"
+msgstr "Resterend saldo"
 
 msgid "rematch"
 msgstr "revanche"
@@ -22227,9 +22227,6 @@ msgstr "Threads"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Drie stappen · raakt packages/ui en apps/desktop"
 
-msgid "Threshold"
-msgstr "Drempel"
-
 msgid "Ticket to production under one day, median"
 msgstr "Ticket tot productie onder één dag, mediaan"
 
@@ -22431,9 +22428,6 @@ msgstr "Hoogste niveau. Er valt niets meer te halen."
 msgid "top-level only"
 msgstr "alleen hoofdniveau"
 
-msgid "Top-up amount"
-msgstr "Bijkoopaantal"
-
 msgid "Topic"
 msgstr "Onderwerp"
 
@@ -22448,6 +22442,9 @@ msgstr "Totaal automatiseringen"
 
 msgid "Total cost"
 msgstr "Totale kosten"
+
+msgid "Total due"
+msgstr "Totaal te betalen"
 
 msgid "Total spend"
 msgstr "Totale uitgaven"

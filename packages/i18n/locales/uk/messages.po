@@ -491,7 +491,6 @@ msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "У {where} уже є такі файли ({0}). Замінити їх?"
 
 #. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} ГБ-год"
 
@@ -809,9 +808,6 @@ msgstr "{agentLabel} не дозволяє надсилати повідомле
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "Сеанси {agents} відновляться, коли ви відкриєте їхній робочий простір."
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount} ({hoursLabel} ГБ-год)"
 
 msgid "{appName} may be closed"
 msgstr "Можливо, {appName} закрито"
@@ -1411,9 +1407,6 @@ msgstr "{pullRequests} · у {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# повідомлення чекає в черзі} few {# повідомлення чекають у черзі} many {# повідомлень чекають у черзі} other {# повідомлення чекає в черзі}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "{rate} за ГБ-годину. Використовуються після включеного в план використання і не згорають."
 
 msgid "{readPercent}% read"
 msgstr "прочитано {readPercent}%"
@@ -2387,11 +2380,11 @@ msgstr "Додано {added}"
 msgid "Added {added} files to {where}"
 msgstr "У {where} додано файлів: {added}"
 
+msgid "Added {added} of credits."
+msgstr "Додано кредити на {added}."
+
 msgid "Added {addedOn}"
 msgstr "Додано {addedOn}"
-
-msgid "Added {bought} GB-hours."
-msgstr "Додано {bought} ГБ-год."
 
 msgid "Added {count} environment variables"
 msgstr "Додано змінних середовища: {count}"
@@ -2883,8 +2876,8 @@ msgstr "Також: @superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "Завжди знайте, якому агенту ви потрібні, завдяки сповіщенням, що ведуть просто до заблокованого агента."
 
-msgid "Amount of GB-hours"
-msgstr "Кількість ГБ-годин"
+msgid "Amount"
+msgstr "Сума"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "Агент повністю виконує зміни в кількох файлах."
@@ -4046,17 +4039,14 @@ msgstr "Натискач кнопок"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "Кнопки, перемикачі та клавіатурні підказки"
 
-msgid "Buy"
-msgstr "Купити"
+msgid "Buy {total} of credits"
+msgstr "Купити кредити на {total}"
 
 msgid "Buy credits"
 msgstr "Купити кредити"
 
-msgid "Buy for {total}"
-msgstr "Купити за {total}"
-
-msgid "Buy GB-hours"
-msgstr "Купити ГБ-години"
+msgid "Buy this amount"
+msgstr "Купити на цю суму"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -7073,6 +7063,9 @@ msgstr "Облікові дані залишаються на сервері"
 msgid "Credit balance"
 msgstr "Баланс кредитів"
 
+msgid "Credits"
+msgstr "Кредити"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Спільні для різних функцій компоненти поза packages/ui — перевірте тут, перш ніж створювати новий"
 
@@ -7117,12 +7110,6 @@ msgstr "Власний"
 
 msgid "Custom agent…"
 msgstr "Власний агент…"
-
-msgid "Custom amount"
-msgstr "Інша сума"
-
-msgid "Custom amount of GB-hours"
-msgstr "Інша кількість ГБ-годин"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "Власні компоненти поза набором shadcn"
@@ -8457,8 +8444,8 @@ msgstr "Введіть значення."
 msgid "Enter a whole number"
 msgstr "Введіть ціле число"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "Введіть ціле число від {minHours} до {maxHours} ГБ-годин."
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "Введіть суму від {minimum} до {maximum}."
 
 msgid "Enter new value"
 msgstr "Введіть нове значення"
@@ -12714,6 +12701,9 @@ msgstr "Згорнути"
 msgid "Minimize GitHub issues"
 msgstr "Згорнути issues GitHub"
 
+msgid "Minimum {minimum}"
+msgstr "Мінімум {minimum}"
+
 msgid "Minimum contrast"
 msgstr "Мінімальний контраст"
 
@@ -15236,6 +15226,13 @@ msgstr "Оригінали"
 msgid "Other"
 msgstr "Інше"
 
+msgctxt "amount"
+msgid "Other"
+msgstr "Інша"
+
+msgid "Other amount"
+msgstr "Інша сума"
+
 msgid "Other apps"
 msgstr "Інші застосунки"
 
@@ -17195,6 +17192,9 @@ msgstr "Переміщення…"
 
 msgid "Remaining"
 msgstr "Залишилося"
+
+msgid "Remaining balance"
+msgstr "Залишок балансу"
 
 msgid "rematch"
 msgstr "реванш"
@@ -22221,9 +22221,6 @@ msgstr "Треди"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Три кроки · зачіпає packages/ui і apps/desktop"
 
-msgid "Threshold"
-msgstr "Поріг"
-
 msgid "Ticket to production under one day, median"
 msgstr "Від тікета до продакшену менше ніж за день (медіана)"
 
@@ -22425,9 +22422,6 @@ msgstr "Найвищий рівень. Попереду більше нічог�
 msgid "top-level only"
 msgstr "лише верхній рівень"
 
-msgid "Top-up amount"
-msgstr "Сума поповнення"
-
 msgid "Topic"
 msgstr "Тема"
 
@@ -22442,6 +22436,9 @@ msgstr "Усього автоматизацій"
 
 msgid "Total cost"
 msgstr "Загальна вартість"
+
+msgid "Total due"
+msgstr "Разом до сплати"
 
 msgid "Total spend"
 msgstr "Загальні витрати"
