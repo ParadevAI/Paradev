@@ -71,4 +71,26 @@ describe("loadForOrganization", () => {
 
 		expect(loaded).toBeNull();
 	});
+
+	test("a read started late that is never awaited does not reject unhandled", async () => {
+		const unhandled: unknown[] = [];
+		const onUnhandled = (reason: unknown) => unhandled.push(reason);
+		process.on("unhandledRejection", onUnhandled);
+		try {
+			const loaded = await loadForOrganization({
+				activeOrganizationId: null,
+				myOrganization: async () => ({ id: "org-b" }),
+				read: () => ({
+					syncAllowed: Promise.resolve(false),
+					installations: Promise.reject(new Error("read failed")),
+				}),
+			});
+			expect(await loaded?.reads.syncAllowed).toBe(false);
+			await new Promise((resolve) => setImmediate(resolve));
+		} finally {
+			process.off("unhandledRejection", onUnhandled);
+		}
+
+		expect(unhandled).toEqual([]);
+	});
 });

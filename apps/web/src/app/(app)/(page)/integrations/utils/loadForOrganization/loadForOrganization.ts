@@ -17,11 +17,15 @@ export async function loadForOrganization<
 	myOrganization: () => Promise<Organization | null>;
 	read: (organizationId: string) => R;
 }): Promise<{ organization: Organization; reads: R } | null> {
+	// A page can redirect before it awaits every read, so none may reject unhandled.
+	const startReads = (organizationId: string) => {
+		const reads = read(organizationId);
+		for (const promise of Object.values(reads)) promise.catch(() => {});
+		return reads;
+	};
+
 	const organizationPromise = myOrganization();
-	const early = activeOrganizationId ? read(activeOrganizationId) : null;
-	if (early) {
-		for (const promise of Object.values(early)) promise.catch(() => {});
-	}
+	const early = activeOrganizationId ? startReads(activeOrganizationId) : null;
 
 	const organization = await organizationPromise;
 	if (!organization) return null;
@@ -30,6 +34,6 @@ export async function loadForOrganization<
 		reads:
 			early && organization.id === activeOrganizationId
 				? early
-				: read(organization.id),
+				: startReads(organization.id),
 	};
 }
