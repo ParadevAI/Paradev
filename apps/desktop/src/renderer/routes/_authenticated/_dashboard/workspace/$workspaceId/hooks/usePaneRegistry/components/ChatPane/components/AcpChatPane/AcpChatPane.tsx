@@ -1158,7 +1158,9 @@ export function AcpChatPane({
 				onNewChat={newChat}
 				onSessionState={(state) => {
 					if (!mounted.current) return;
-					onSessionInfo(sessionInfoFromState(state, agent?.sessionId));
+					onSessionInfo(
+						sessionInfoFromState(launching ? null : state, agent?.sessionId),
+					);
 				}}
 				onStartFailed={onStartFailed}
 				pendingPrompts={pendingPrompts}
