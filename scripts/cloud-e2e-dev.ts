@@ -11,13 +11,14 @@ import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { Drive } from "@vercel/sandbox";
+import { APIError, Drive } from "@vercel/sandbox";
 import { SQL } from "bun";
 import {
 	DEV_EMAIL,
 	DEV_PASSWORD,
 } from "../packages/shared/src/dev-credentials";
 import {
+	PRODUCTION_SANDBOX_PROJECT_ID,
 	SANDBOX_PORTS,
 	sandboxAgentToolsDrive,
 } from "../packages/shared/src/sandbox/contract";
@@ -31,7 +32,6 @@ import {
 const ROOT = join(import.meta.dir, "..");
 const ENV_FILE = join(ROOT, ".env");
 const PRODUCTION_GATE_ORIGIN = "https://*.sandbox.supersetusercontent.com";
-const PRODUCTION_SANDBOX_PROJECT_ID = "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb";
 /** Public, so a box clones it without a GitHub App installation. */
 const E2E_REPOSITORY = {
 	repoId: "1296269",
@@ -136,19 +136,25 @@ async function refuseProductionGateSecret() {
 	step("production gate refuses local tickets");
 }
 
-/** Stops: a whole session of setup before the first create fails on Vercel auth. */
-async function refuseUnusableSandboxToken() {
+/**
+ * Stops: the dev API creating, stopping or deleting boxes in production's
+ * project, which Vercel also finds by name; and setup that ends in a create
+ * failing on Vercel auth.
+ */
+async function refuseUnusableSandboxProject() {
 	const project = env.VERCEL_SANDBOX_PROJECT_ID ?? "";
-	const status = await fetch(
-		`https://api.vercel.com/v9/projects/${project}?teamId=${env.VERCEL_SANDBOX_TEAM_ID}`,
+	const response = await fetch(
+		`https://api.vercel.com/v9/projects/${encodeURIComponent(project)}?teamId=${env.VERCEL_SANDBOX_TEAM_ID}`,
 		{ headers: { authorization: `Bearer ${env.VERCEL_SANDBOX_TOKEN}` } },
-	).then(
-		(response) => response.status,
-		() => "no answer",
 	);
-	if (status !== 200)
-		fail(`Vercel gave ${status} for ${project} with VERCEL_SANDBOX_TOKEN`);
-	step(`VERCEL_SANDBOX_TOKEN reads ${project}`);
+	if (response.status !== 200)
+		fail(
+			`Vercel gave ${response.status} for ${project} with VERCEL_SANDBOX_TOKEN`,
+		);
+	const { id } = await response.json();
+	if (!id || id === PRODUCTION_SANDBOX_PROJECT_ID)
+		fail("VERCEL_SANDBOX_PROJECT_ID is production's sandboxes project");
+	step(`VERCEL_SANDBOX_TOKEN reads ${project} (${id})`);
 }
 
 /**
@@ -187,58 +193,43 @@ async function seedDevEnvironment() {
 		on conflict (repo_id) do update set organization_id = excluded.organization_id
 		where github_repositories.installation_id = excluded.installation_id
 		returning id`;
-	await sql.close();
 	if (!repository) fail(`${owner}/${name} is already another installation's`);
 
-	const trpc = async (path: string, json: unknown, method = "GET") => {
-		const input = encodeURIComponent(JSON.stringify({ 0: { json } }));
-		const response = await fetch(
-			method === "GET"
-				? `${api}/api/trpc/${path}?batch=1&input=${input}`
-				: `${api}/api/trpc/${path}?batch=1`,
-			method === "GET"
-				? { headers }
-				: { method, headers, body: JSON.stringify({ 0: { json } }) },
-		);
+	const findEnvironment = () => sql`
+		select region, coalesce(bundle_sha, (select sha from sandbox_bundles order by released_at desc limit 1)) as bundle_sha
+		from environments where organization_id = ${organizationId} and name = ${E2E_ENVIRONMENT_NAME}`;
+	let [environment] = await findEnvironment();
+	if (!environment) {
+		const json = {
+			organizationId,
+			name: E2E_ENVIRONMENT_NAME,
+			repositoryIds: [repository.id],
+			primaryRepositoryId: repository.id,
+		};
+		const response = await fetch(`${api}/api/trpc/environment.create?batch=1`, {
+			method: "POST",
+			headers,
+			body: JSON.stringify({ 0: { json } }),
+		});
 		const [answer] = await response.json();
-		if (!answer?.result) fail(`${path} answered ${response.status}`);
-		return answer.result.data.json;
-	};
-	const environments: { name: string; repositories: { id: string }[] }[] =
-		await trpc("environment.list", { organizationId });
-	const seeded = environments.some(
-		(environment) =>
-			environment.name === E2E_ENVIRONMENT_NAME &&
-			environment.repositories.some((repo) => repo.id === repository.id),
-	);
-	if (!seeded) {
-		await trpc(
-			"environment.create",
-			{
-				organizationId,
-				name: E2E_ENVIRONMENT_NAME,
-				repositoryIds: [repository.id],
-				primaryRepositoryId: repository.id,
-			},
-			"POST",
-		);
+		if (!answer?.result) fail(`environment.create answered ${response.status}`);
+		[environment] = await findEnvironment();
 	}
+	await sql.close();
 	step(
 		`${E2E_ENVIRONMENT_NAME} on ${owner}/${name} in organization ${organizationId}`,
 	);
-	return organizationId as string;
+	return environment as { region: string; bundle_sha: string };
 }
 
 /**
  * Stops: every create failing with "Drive not found". A box mounts its
  * bundle's agent-tools drive, which only a release publishes, per project.
  */
-async function refuseMissingAgentToolsDrive(organizationId: string) {
-	const sql = new SQL(env.DATABASE_URL_UNPOOLED ?? "");
-	const [environment] = await sql`
-		select region, coalesce(bundle_sha, (select sha from sandbox_bundles order by released_at desc limit 1)) as bundle_sha
-		from environments where organization_id = ${organizationId} and name = ${E2E_ENVIRONMENT_NAME}`;
-	await sql.close();
+async function refuseMissingAgentToolsDrive(environment: {
+	region: string;
+	bundle_sha: string;
+}) {
 	const drive = sandboxAgentToolsDrive(
 		environment.region,
 		environment.bundle_sha,
@@ -248,7 +239,10 @@ async function refuseMissingAgentToolsDrive(organizationId: string) {
 		teamId: env.VERCEL_SANDBOX_TEAM_ID,
 		projectId: env.VERCEL_SANDBOX_PROJECT_ID,
 		name: drive,
-	}).catch(() => null);
+	}).catch((error) => {
+		if (error instanceof APIError && error.response.status === 404) return null;
+		throw error;
+	});
 	if (!found)
 		fail(`${drive} is not in ${env.VERCEL_SANDBOX_PROJECT_ID}; see the skill`);
 	step(`${drive} is in ${env.VERCEL_SANDBOX_PROJECT_ID}`);
@@ -356,12 +350,9 @@ function closeEverything() {
 }
 
 await refuseProductionDatabase();
+if (process.argv.includes("--check-database")) process.exit(0);
 await refuseProductionGateSecret();
-// Stops: the dev API creating, stopping or deleting boxes in production's project.
-if (env.VERCEL_SANDBOX_PROJECT_ID === PRODUCTION_SANDBOX_PROJECT_ID) {
-	fail("VERCEL_SANDBOX_PROJECT_ID is production's sandboxes project");
-}
-await refuseUnusableSandboxToken();
+await refuseUnusableSandboxProject();
 await refuseMissingAgentToolsDrive(await seedDevEnvironment());
 process.on("exit", closeEverything);
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {

@@ -1,12 +1,10 @@
-/**
- * Publishes a released bundle's agent-tools drive into a dev sandbox project,
- * with the agents the bundle on the CDN names: this checkout's assets.json
- * may pin others. The suffix is the asset's format, so it comes from here.
- *
- *   bun run dev-agent-tools <bundle sha256> [region]
- */
+// Publishes a released bundle's agent-tools drive, with the CDN bundle's agents, into a dev project.
+// The configured id must be a `prj_` id: Vercel also finds production's project by its name.
 import { join } from "node:path";
-import { SANDBOX_ASSET_BASE_URL } from "@superset/shared/sandbox/contract";
+import {
+	PRODUCTION_SANDBOX_PROJECT_ID,
+	SANDBOX_ASSET_BASE_URL,
+} from "@superset/shared/sandbox/contract";
 import { isSandboxRegionId } from "@superset/shared/sandbox/regions";
 import * as tools from "./agent-tools";
 import { assetsSchema, loadAssets, SHA256, sha256 } from "./manifest";
@@ -15,7 +13,10 @@ const [bundleSha = "", region = "sfo1"] = process.argv.slice(2);
 const projectId = process.env.VERCEL_SANDBOX_PROJECT_ID ?? "";
 if (!SHA256.test(bundleSha) || !isSandboxRegionId(region))
 	throw new Error("usage: dev-agent-tools <bundle sha256> [region]");
-if (!projectId || projectId === "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb")
+if (
+	!projectId.startsWith("prj_") ||
+	projectId === PRODUCTION_SANDBOX_PROJECT_ID
+)
 	throw new Error("VERCEL_SANDBOX_PROJECT_ID must be a dev project");
 const url = `${SANDBOX_ASSET_BASE_URL}/${bundleSha}.tar.gz`;
 const tarball = await (await fetch(url)).bytes();

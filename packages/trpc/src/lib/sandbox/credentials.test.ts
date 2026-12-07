@@ -169,7 +169,7 @@ describe("deriveSandboxCredentials", () => {
 		}
 	});
 
-	test("a local relay with a port gets no rule", async () => {
+	test("a localhost relay gets no rule", async () => {
 		const saved = {
 			api: process.env.NEXT_PUBLIC_API_URL,
 			relay: process.env.RELAY_URL,

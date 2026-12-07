@@ -56,18 +56,20 @@ API, gate and desktop changes. A host-service change needs a published bundle.
   (else `Drive not found`) and the image `superset-hostsvc` in the project's
   registry (else `Image not found`). Both are kept between sessions. To boot a
   newer released bundle (the sandbox workflow's "Production release" log prints
-  `bundle: <sha> published`), from the repository root with `.env` sourced:
+  `bundle: <sha> published`), from the repository root, with the organization
+  id the script prints:
 
   ```bash
-  bun run --cwd packages/sandbox record-bundle <sha>
-  psql "$DATABASE_URL_UNPOOLED" -c "update environments set bundle_sha = '<sha>' where name = 'e2e-dev-env'"
-  bun run --cwd packages/sandbox dev-agent-tools <sha>
+  set -a && . ./.env && set +a && bun scripts/cloud-e2e-dev.ts --check-database &&
+    bun run --cwd packages/sandbox record-bundle <sha> &&
+    psql "$DATABASE_URL_UNPOOLED" -c "update environments set bundle_sha = '<sha>' where name = 'e2e-dev-env' and organization_id = '<organization id>'" &&
+    bun run --cwd packages/sandbox dev-agent-tools <sha>
   ```
 
-  The first two write this workspace's database branch only; the first check
-  below proves it is not production's. `dev-agent-tools` takes the agents from
+  `--check-database` stops before the writes unless both database URLs are a
+  Neon branch that is not production's. `dev-agent-tools` takes the agents from
   the bundle on the CDN, not from this checkout's `assets.json`, which can pin
-  others. It refuses production's project.
+  others. It refuses any project value that is not a `prj_` id, and production's.
 
   A box installs the bundle its claim names at boot, so the image needs a
   rebuild only when the Dockerfile in `packages/sandbox/src/image.ts` changes.
@@ -109,7 +111,7 @@ reason on the first failed check:
 |:--|:--|
 | `DATABASE_URL` and `DATABASE_URL_UNPOOLED` are not on Neon's default branch | the dev API writing to the production database |
 | the production gate answers 401 to a ticket signed with the local `SANDBOX_GATE_SECRET` | tickets and box credentials that production accepts |
-| `VERCEL_SANDBOX_PROJECT_ID` is not production's `sandboxes` project | the dev API creating, stopping or deleting boxes in production |
+| Vercel resolves `VERCEL_SANDBOX_PROJECT_ID` (an id or a name) to a project that is not production's `sandboxes` | the dev API creating, stopping or deleting boxes in production |
 | Vercel returns that project for `VERCEL_SANDBOX_TOKEN` and `VERCEL_SANDBOX_TEAM_ID` | a session that fails only at the first create, on a token that is not real (a value pasted from the wrong clipboard is not one of the template fakes) |
 | the dev project has the seeded environment's agent-tools drive | a session whose every create fails with `Drive not found` |
 | through the tunnel, a request with a junk box credential gets 403 | a public URL onto a dev API that signs in with known credentials |
@@ -138,15 +140,9 @@ Drive the dev desktop as `.agents/skills/cdp-verification/SKILL.md` says.
 
 Expected in a dev box, not failures:
 
-- "Failed to load branches" in the composer. The desktop reads a cloud
-  repository's branches through this box's `gh`, which has no GitHub sign-in.
-  The create uses the repository's default branch.
-- Send takes about 9 s before the create reaches the API. The desktop waits
-  for `environment.list`, whose cloud access check reads the billing cache, and
-  `KV_REST_API_URL` is the template's fake host. `@upstash/redis` retries a
-  failed read 5 times (about 4.3 s), and the check reads twice.
-- About 33 host-services: the desktop starts one per organization of the dev
-  account, which the production copy gives many probe organizations.
+- "Failed to load branches": this box's `gh` has no GitHub sign-in.
+- About 9 s from send to create: the billing cache at the fake `KV_REST_API_URL` retries.
+- About 33 host-services: one per organization of the dev account.
 
 If the script dies without its exit handler (`kill -9`), run
 `pkill -x cloudflared` and stop the gate's `wrangler dev`. The orphaned tunnel
