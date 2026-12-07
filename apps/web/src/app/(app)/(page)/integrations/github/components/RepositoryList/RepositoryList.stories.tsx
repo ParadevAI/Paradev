@@ -100,13 +100,35 @@ export const Empty: Story = {
 	},
 };
 
+async function expectSpinningWrapper(button: HTMLElement) {
+	const spinning = button.querySelector(".animate-spin");
+	await expect(spinning?.tagName).toBe("SPAN");
+	await expect(spinning?.querySelector("svg")).not.toBeNull();
+	await expect(button.querySelector("svg.animate-spin")).toBeNull();
+}
+
 export const Syncing: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(await canvas.findByRole("button", { name: "Sync" }));
-		await waitFor(() =>
-			expect(canvas.getByRole("button", { name: "Syncing..." })).toBeDisabled(),
+		const button = await canvas.findByRole("button", { name: "Syncing..." });
+		await expect(button).toBeDisabled();
+		await expectSpinningWrapper(button);
+	},
+};
+
+export const EmptySyncing: Story = {
+	parameters: webParameters({
+		trpc: { "integration.github.listRepositories": [] },
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Sync Repositories" }),
 		);
+		const button = await canvas.findByRole("button", { name: "Syncing..." });
+		await expect(button).toBeDisabled();
+		await expectSpinningWrapper(button);
 	},
 };
 
