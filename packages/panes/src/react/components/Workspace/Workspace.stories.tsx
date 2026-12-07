@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Alerter, alert } from "@superset/ui/atoms/Alert";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	emptyState,
@@ -307,6 +308,72 @@ export const HotkeyClosedTabReturnsFocus: Story = {
 		await userEvent.keyboard("{Meta>}{Shift>}w{/Shift}{/Meta}");
 		await waitFor(() =>
 			expect(canvas.queryByText(STORE_LINE)).not.toBeInTheDocument(),
+		);
+		const next = canvas
+			.getByText(PREVIEW_LINE)
+			.closest<HTMLElement>("[tabindex='-1']");
+		await waitFor(() =>
+			expect(next?.contains(document.activeElement)).toBe(true),
+		);
+	},
+};
+
+function confirmClose(): Promise<boolean> {
+	return new Promise((resolve) => {
+		alert({
+			title: "Close this tab?",
+			description: "A process is still running.",
+			onDismiss: () => resolve(false),
+			actions: [
+				{ label: "Cancel", variant: "outline", onClick: () => resolve(false) },
+				{
+					label: "Close tab",
+					variant: "destructive",
+					onClick: () => resolve(true),
+				},
+			],
+		});
+	});
+}
+
+/** Confirming a close in a dialog still lands focus on the tab that is active next, after the dialog leaves. */
+export const ConfirmedCloseReturnsFocus: Story = {
+	args: {
+		initialState: severalTabsState,
+		registry: keepAliveRegistry,
+		keepAliveTabs: 2,
+		onBeforeCloseTab: confirmClose,
+	},
+	decorators: [
+		(Story) => (
+			<>
+				<Story />
+				<Alerter />
+			</>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const page = within(document.body);
+		await canvas.findByText(STORE_LINE);
+		await userEvent.click(canvas.getByText(PANES.preview.data.title));
+		await canvas.findByText(PREVIEW_LINE);
+		const [storeTab] = canvas.getAllByText(PANES.store.data.title);
+		if (storeTab) await userEvent.click(storeTab);
+		await waitFor(() =>
+			expect(
+				canvas.getByText(STORE_LINE).closest("[inert]"),
+			).not.toBeInTheDocument(),
+		);
+		canvas
+			.getByRole("button", { name: `Close ${PANES.store.data.title}` })
+			.focus();
+		await userEvent.keyboard("{Enter}");
+		await userEvent.click(
+			await page.findByRole("button", { name: "Close tab" }),
+		);
+		await waitFor(() =>
+			expect(page.queryByRole("dialog")).not.toBeInTheDocument(),
 		);
 		const next = canvas
 			.getByText(PREVIEW_LINE)

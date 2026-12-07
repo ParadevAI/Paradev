@@ -6,12 +6,26 @@ export function keepFocusAfterClose<TData>(
 	store: StoreApi<WorkspaceStore<TData>>,
 ) {
 	const focused = document.activeElement;
-	if (!focused || focused === document.body) return;
-	requestAnimationFrame(() => {
+	if (!(focused instanceof HTMLElement) || focused === document.body) return;
+	const rescue = () => {
 		const active = document.activeElement;
 		if (active && active !== document.body) return;
 		const state = store.getState();
 		const paneId = state.getActiveTab()?.activePaneId;
 		if (paneId) state.focusPane(paneId);
+	};
+	requestAnimationFrame(() => {
+		const inOpenDialog =
+			document.activeElement === focused &&
+			focused.closest("[role='dialog'], [role='alertdialog']");
+		if (!inOpenDialog) return rescue();
+		// A confirm dialog keeps its button focused until its exit animation ends.
+		focused.addEventListener(
+			"focusout",
+			(event) => {
+				if (!event.relatedTarget) requestAnimationFrame(rescue);
+			},
+			{ once: true },
+		);
 	});
 }
