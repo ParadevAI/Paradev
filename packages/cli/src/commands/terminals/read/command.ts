@@ -1,8 +1,7 @@
-import { boolean, CLIError, number, string } from "@superset/cli-framework";
-import { readChatTerminal } from "@superset/tools";
-import { TRPCClientError } from "@trpc/client";
+import { boolean, number, string } from "@superset/cli-framework";
+import { terminalsRead } from "@superset/tools/operations/terminals/read";
 import { command } from "../../../lib/command";
-import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description:
@@ -17,43 +16,18 @@ export default command({
 		maxLines: number().int().min(1).desc("Cap returned rows from the bottom"),
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-
-		const { target } = await resolveWorkspaceTarget(
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
+		});
+		return runOperation(
+			terminalsRead,
 			{
-				organizationId,
-				userJwt: ctx.bearer,
-				api: ctx.api,
-				host: options.host ?? undefined,
-				local: options.local ?? undefined,
+				workspaceId: options.workspace,
+				terminalId: options.terminal,
+				maxLines: options.maxLines ?? undefined,
 			},
-			options.workspace,
+			tools,
 		);
-
-		const ref = {
-			terminalId: options.terminal,
-			workspaceId: options.workspace,
-		};
-		const maxLines = options.maxLines ?? undefined;
-		const result = await target.client.terminal.snapshot
-			.query({ ...ref, maxLines })
-			.catch(async (error: unknown) => {
-				if (
-					!(error instanceof TRPCClientError) ||
-					error.data?.code !== "NOT_FOUND"
-				)
-					throw error;
-				const chat = await readChatTerminal(target.client, ref, maxLines);
-				if (!chat) throw error;
-				return chat;
-			});
-
-		return {
-			data: result,
-			message: result.text,
-		};
 	},
 });

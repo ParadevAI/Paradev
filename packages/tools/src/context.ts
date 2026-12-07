@@ -16,4 +16,6 @@ export interface ToolContext {
 	workspaceHost(workspaceId: string, hostId?: string): Promise<HostClient>;
 	/** A host's host-service by machine id. */
 	host(hostId: string): Promise<HostClient>;
+	/** Ends a wait early: the CLI's Ctrl+C, or a closed MCP request. */
+	signal?: AbortSignal;
 }

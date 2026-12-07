@@ -1281,6 +1281,7 @@
         "@superset/trpc": "workspace:*",
         "@trpc/client": "11.16.0",
         "@trpc/server": "11.16.0",
+        "date-fns": "4.1.0",
         "zod": "4.6.6",
       },
       "devDependencies": {
