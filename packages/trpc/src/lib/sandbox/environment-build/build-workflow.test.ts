@@ -40,6 +40,7 @@ function makeBuild(
 		commitSha: null,
 		goldenRef: null,
 		providerSandboxId: null,
+		providerSessionIds: [],
 		workflowRunId: null,
 		error: null,
 		startedAt: new Date(0),
@@ -123,6 +124,9 @@ function failOnce(name: string): void {
 }
 
 const notFound = () => new APIError(new Response(null, { status: 404 }));
+const madeBox = (name: string) => ({
+	currentSession: () => ({ sessionId: `sess-${name}` }),
+});
 
 stub(Sandbox, {
 	get: async ({ name }: { name: string }) => {
@@ -134,12 +138,14 @@ stub(Sandbox, {
 		boxesCreated++;
 		calls.push("create");
 		failOnce("fork");
+		return madeBox(name);
 	},
 	create: async ({ name }: { name: string }) => {
 		failOnce("createImage");
 		boxes.add(name);
 		boxesCreated++;
 		calls.push(`create:image:${name}`);
+		return madeBox(name);
 	},
 });
 
@@ -225,10 +231,14 @@ stub(vercel, {
 		now - (stoppedAt.get(name) ?? now) >= STOP_MS && stoppedAt.has(name),
 	buildBoxSnapshotTaken: async (name: string) =>
 		now - (stoppedAt.get(name) ?? now) >= STOP_MS && stoppedAt.has(name),
-	deleteSandbox: async (name: string) => {
+	deleteSandbox: async (
+		name: string,
+		options?: { beforeDelete?: (sessionId: string) => Promise<unknown> },
+	) => {
 		if (deleteFails.has(name)) throw new Error(`could not delete ${name}`);
 		if (deleteRefused) return false;
 		if (!boxes.has(name)) return true;
+		await options?.beforeDelete?.(`sess-${name}`).catch(() => {});
 		calls.push(`delete:${name}`);
 		return boxes.delete(name);
 	},
@@ -239,6 +249,15 @@ stub(store, {
 	loadBuild: async () => ({ build, environment }),
 	recordBuildSandbox: async (_id: string, providerSandboxId: string) => {
 		build = { ...build, providerSandboxId };
+	},
+	recordBuildSession: async (_id: string, sessionId: string) => {
+		failOnce("recordSession");
+		if (!build.providerSessionIds.includes(sessionId)) {
+			build = {
+				...build,
+				providerSessionIds: [...build.providerSessionIds, sessionId],
+			};
+		}
 	},
 	recordBuildCommit: async (_id: string, commitSha: string) => {
 		build = { ...build, commitSha };
@@ -532,6 +551,20 @@ describe("environmentBuildWorkflow", () => {
 			build = makeBuild({ kind: "fresh" });
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(drives).toEqual([`empty:${TEMPLATE}`]);
+		});
+
+		test("a failed build keeps the session of every box it made, the fork it threw away too; a lost record fails nothing", async () => {
+			rootDiskAgents = "/opt/codex";
+			install = { durationMs: 5_000, exitCode: 2, output: "boom" };
+			failNext = { recordSession: 1 };
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("failed");
+			expect(build.error).toBe("[install] exited with 2:\nboom");
+			expect(boxes.size).toBe(0);
+			expect([...build.providerSessionIds].sort()).toEqual([
+				`sess-${BOX}`,
+				`sess-${BOX}-fresh`,
+				`sess-${BOX}-tpl`,
+			]);
 		});
 
 		test("a template and a golden that each take most of the build limit both finish", async () => {
