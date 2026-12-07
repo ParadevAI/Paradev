@@ -87,9 +87,10 @@ export const CopyButtonWithIcon: Story = {
 			</CodeBlockCopyButton>
 		),
 	},
-	play: async ({ canvasElement }) => {
+	play: async (context) => {
+		await meta.play?.(context);
 		await expect(
-			within(canvasElement).getByRole("button"),
+			within(context.canvasElement).getByRole("button"),
 		).toHaveAccessibleName("Copy code");
 	},
 };
