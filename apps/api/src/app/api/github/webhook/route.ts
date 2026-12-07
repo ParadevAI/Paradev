@@ -10,6 +10,7 @@ import {
 	type GithubPayload,
 	normalizeGithubDelivery,
 } from "./normalizeGithubDelivery";
+import { isUnusedDelivery } from "./utils/isUnusedDelivery";
 import { webhooks } from "./webhooks";
 
 export const maxDuration = 60;
@@ -60,6 +61,10 @@ export async function POST(request: Request) {
 	} catch {
 		console.error("[github/webhook] Invalid JSON payload");
 		return Response.json({ error: "Invalid JSON payload" }, { status: 400 });
+	}
+
+	if (isUnusedDelivery(eventType ?? "", payload as GithubPayload)) {
+		return Response.json({ success: true, status: "unused" });
 	}
 
 	// Iced organizations are not filtered here: `suspendIcedIntegrations`
