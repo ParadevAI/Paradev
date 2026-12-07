@@ -9,7 +9,8 @@ import {
 
 // Real WS server standing in for a host-service event bus. Records upgrades
 // and client commands; `push` broadcasts a server event to connected clients.
-// Pings are answered only while `answerPings` is set, and never recorded.
+// Pings are counted in `liveness.pings` and kept out of `commands`; they are
+// answered only while `answerPings` is set.
 function makeHostServer(port = 0) {
 	const upgrades: string[] = [];
 	const commands: Array<Record<string, unknown>> = [];
@@ -397,6 +398,31 @@ describe("eventBus", () => {
 			host.liveness.answerPings = false;
 			host.dropClients();
 			await waitFor(() => host.upgrades.length === 3, 4_000);
+
+			// The timeout drops the latch, so a host that stopped answering
+			// is redialed once, not in a loop.
+			await new Promise((resolve) => setTimeout(resolve, 400));
+			expect(host.upgrades.length).toBe(3);
+		});
+
+		it("redials when the pong deadline passes, not at the next ping", async () => {
+			cleanups.push(
+				setEventBusLivenessTiming({ pingIntervalMs: 1_000, pongTimeoutMs: 50 }),
+			);
+			const host = makeHostServer();
+			host.liveness.answerPings = true;
+			const bus = getEventBus(host.hostUrl, () => "tok");
+			cleanups.push(bus.retain());
+			cleanups.push(() => host.server.stop(true));
+			await waitFor(
+				() => host.clientCount() === 1 && host.liveness.pings === 1,
+			);
+
+			host.liveness.answerPings = false;
+			await waitFor(() => host.liveness.pings === 2, 2_000);
+			const pingedAt = Date.now();
+			await waitFor(() => host.upgrades.length === 2, 2_000);
+			expect(Date.now() - pingedAt).toBeLessThan(500);
 		});
 
 		it("never redials a host that does not answer pings", async () => {

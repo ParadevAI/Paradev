@@ -20,36 +20,56 @@ function fakeBus(initial: HostConnectionState) {
 			status = { state, since: 0, probe: null };
 			for (const listener of listeners) listener(status);
 		},
+		listenerCount: () => listeners.size,
 	};
 }
 
-test("refetches each time the bus opens again after a drop, not while it stays open", () => {
-	const bus = fakeBus("open");
-	let refetches = 0;
-	const stop = onHostReconnect(bus, () => refetches++);
+test("refetches the workspaces of a host each time its bus opens again, not while it stays open", () => {
+	const hostA = fakeBus("open");
+	const hostB = fakeBus("open");
+	const buses: Record<string, ReturnType<typeof fakeBus>> = {
+		"https://a": hostA,
+		"https://b": hostB,
+	};
+	const refetched: string[] = [];
+	const stop = onHostReconnect(
+		[
+			{ workspaceId: "ws-1", hostUrl: "https://a" },
+			{ workspaceId: "ws-2", hostUrl: "https://b" },
+			{ workspaceId: "ws-3", hostUrl: "https://a" },
+			{ workspaceId: "ws-4", hostUrl: null },
+		],
+		(hostUrl) => buses[hostUrl] ?? fakeBus("closed"),
+		(workspaceId) => refetched.push(workspaceId),
+	);
+	expect(hostA.listenerCount()).toBe(1);
 
-	bus.set("open");
-	expect(refetches).toBe(0);
+	hostA.set("open");
+	expect(refetched).toEqual([]);
 
-	bus.set("reconnecting");
-	bus.set("connecting");
-	bus.set("open");
-	expect(refetches).toBe(1);
+	hostA.set("reconnecting");
+	hostA.set("connecting");
+	hostA.set("open");
+	expect(refetched).toEqual(["ws-1", "ws-3"]);
 
-	bus.set("reconnecting");
-	bus.set("open");
-	expect(refetches).toBe(2);
+	hostB.set("reconnecting");
+	hostB.set("open");
+	expect(refetched).toEqual(["ws-1", "ws-3", "ws-2"]);
 
 	stop();
-	bus.set("reconnecting");
-	bus.set("open");
-	expect(refetches).toBe(2);
+	hostA.set("reconnecting");
+	hostA.set("open");
+	expect(refetched).toEqual(["ws-1", "ws-3", "ws-2"]);
 });
 
 test("the first open of a bus that was still connecting counts", () => {
 	const bus = fakeBus("connecting");
-	let refetches = 0;
-	onHostReconnect(bus, () => refetches++);
+	const refetched: string[] = [];
+	onHostReconnect(
+		[{ workspaceId: "ws-1", hostUrl: "https://a" }],
+		() => bus,
+		(workspaceId) => refetched.push(workspaceId),
+	);
 	bus.set("open");
-	expect(refetches).toBe(1);
+	expect(refetched).toEqual(["ws-1"]);
 });

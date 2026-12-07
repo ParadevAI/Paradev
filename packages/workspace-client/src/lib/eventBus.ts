@@ -249,8 +249,8 @@ interface ConnectionState {
 	statusListeners: Set<ConnectionStatusListener>;
 	/** The host answered a ping; cleared when a ping times out. */
 	pongSeen: boolean;
-	/** When the unanswered ping was sent; cleared by any inbound frame. */
-	pingSentAt: number | null;
+	/** Fires when the outstanding ping goes unanswered; any inbound frame clears it. */
+	pongDeadline: ReturnType<typeof setTimeout> | null;
 	livenessTimer: ReturnType<typeof setInterval>;
 }
 
@@ -300,24 +300,27 @@ function sendCommand(state: ConnectionState, message: ClientMessage): void {
 	}
 }
 
-function checkLiveness(state: ConnectionState): void {
+function clearPongDeadline(state: ConnectionState): void {
+	if (state.pongDeadline === null) return;
+	clearTimeout(state.pongDeadline);
+	state.pongDeadline = null;
+}
+
+function sendPing(state: ConnectionState): void {
 	if (state.socket.readyState !== WebSocket.OPEN) return;
-	const now = Date.now();
-	if (state.pingSentAt === null) {
-		state.pingSentAt = now;
-		sendCommand(state, { type: "ping" });
-		return;
-	}
-	if (!state.pongSeen) return;
-	if (now - state.pingSentAt <= livenessTiming.pongTimeoutMs) return;
-	state.pongSeen = false;
-	state.pingSentAt = null;
-	state.socket.reconnect(4000, "heartbeat timeout");
-	setConnectionStatus(state, { state: "connecting" });
+	if (state.pongDeadline !== null) return;
+	sendCommand(state, { type: "ping" });
+	state.pongDeadline = setTimeout(() => {
+		state.pongDeadline = null;
+		if (!state.pongSeen || state.socket.readyState !== WebSocket.OPEN) return;
+		state.pongSeen = false;
+		state.socket.reconnect(4000, "heartbeat timeout");
+		setConnectionStatus(state, { state: "connecting" });
+	}, livenessTiming.pongTimeoutMs);
 }
 
 function handleMessage(state: ConnectionState, data: unknown): void {
-	state.pingSentAt = null;
+	clearPongDeadline(state);
 	let message: ServerMessage;
 	try {
 		message = JSON.parse(String(data)) as ServerMessage;
@@ -501,9 +504,9 @@ function getOrCreateConnection(
 		status: { state: "connecting", since: Date.now(), probe: null },
 		statusListeners: new Set(),
 		pongSeen: false,
-		pingSentAt: null,
+		pongDeadline: null,
 		livenessTimer: setInterval(
-			() => checkLiveness(state),
+			() => sendPing(state),
 			livenessTiming.pingIntervalMs,
 		),
 	};
@@ -517,9 +520,9 @@ function getOrCreateConnection(
 		});
 	});
 	socket.addEventListener("open", () => {
-		state.pingSentAt = null;
+		clearPongDeadline(state);
 		setConnectionStatus(state, { state: "open" });
-		checkLiveness(state);
+		sendPing(state);
 
 		// Re-send all active fs:watch commands
 		for (const workspaceId of state.fsWatchedWorkspaces.keys()) {
@@ -594,6 +597,7 @@ function maybeCleanupConnection(hostUrl: string): void {
 	}
 
 	clearInterval(state.livenessTimer);
+	clearPongDeadline(state);
 	state.socket.close(1000, "No more subscribers");
 	connections.delete(key);
 }

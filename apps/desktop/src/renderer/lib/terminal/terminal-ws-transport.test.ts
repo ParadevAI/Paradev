@@ -1135,6 +1135,37 @@ describe("relay stream that goes silent while OPEN", () => {
 		disconnect(transport);
 	});
 
+	test("redials a host that stopped pinging once, not in a loop", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+		expect(socket.reconnectCount).toBe(1);
+
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		advance(INBOUND_SILENCE_LIMIT_MS * 4);
+
+		expect(socket.reconnectCount).toBe(1);
+		expect(transport.connectionState).toBe("open");
+		disconnect(transport);
+	});
+
+	test("keeps checking a replacement connection the host pings", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		socket.message(JSON.stringify({ type: "ping" }));
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+
+		expect(socket.reconnectCount).toBe(2);
+		disconnect(transport);
+	});
+
 	test("stays connected while the host keeps pinging", () => {
 		jest.useFakeTimers();
 		const { transport, socket, advance } = connectWithClock();

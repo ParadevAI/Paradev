@@ -24,6 +24,7 @@ import { deriveTerminalAgentStatus } from "renderer/hooks/host-service/useTermin
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
+import { refreshQuery } from "renderer/lib/refreshQuery";
 import { deriveWorkspaceStatus } from "renderer/routes/_authenticated/_dashboard/utils/deriveWorkspaceStatus";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useNotificationStore } from "renderer/stores/notifications";
@@ -293,15 +294,12 @@ export function DashboardSidebarWorkspaceStatusProvider({
 	// instead (see the effect after this one).
 	useEffect(() => {
 		const cleanups: Array<() => void> = [];
-		const workspaceIdsByHostUrl = new Map<string, string[]>();
+		const retainedHostUrls = new Set<string>();
 		for (const { workspaceId, hostUrl } of targets) {
 			if (!hostUrl) continue;
 			const bus = getHostEventBus(hostUrl);
-			const hostWorkspaceIds = workspaceIdsByHostUrl.get(hostUrl);
-			if (hostWorkspaceIds) {
-				hostWorkspaceIds.push(workspaceId);
-			} else {
-				workspaceIdsByHostUrl.set(hostUrl, [workspaceId]);
+			if (!retainedHostUrls.has(hostUrl)) {
+				retainedHostUrls.add(hostUrl);
 				cleanups.push(bus.retain());
 			}
 			const invalidateBindings = () => {
@@ -317,17 +315,14 @@ export function DashboardSidebarWorkspaceStatusProvider({
 				bus.on("terminal:lifecycle", workspaceId, invalidateBindings),
 			);
 		}
-		for (const [hostUrl, workspaceIds] of workspaceIdsByHostUrl) {
-			cleanups.push(
-				onHostReconnect(getHostEventBus(hostUrl), () => {
-					for (const workspaceId of workspaceIds) {
-						void queryClient.invalidateQueries({
-							queryKey: getTerminalAgentBindingsQueryKey(workspaceId),
-						});
-					}
-				}),
-			);
-		}
+		cleanups.push(
+			onHostReconnect(targets, getHostEventBus, (workspaceId) =>
+				refreshQuery(
+					queryClient,
+					getTerminalAgentBindingsQueryKey(workspaceId),
+				),
+			),
+		);
 
 		return () => {
 			for (const cleanup of cleanups) cleanup();
