@@ -22,6 +22,7 @@ export type WorkspaceHostTarget =
 			url: string;
 			/** The desktop stream's gate address; the pane connects here, not to host-service. */
 			desktopUrl: string | null;
+			provisioning: boolean;
 	  };
 
 /**
@@ -50,6 +51,7 @@ export function useWorkspaceHostTarget(
 				hostId: workspaceId,
 				url: sandbox.url,
 				desktopUrl: sandbox.desktopUrl,
+				provisioning: sandbox.provisioning === true,
 			};
 		}
 		if (!match) {
