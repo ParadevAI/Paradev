@@ -32,7 +32,13 @@ function Probe({
 	draftKey?: string;
 }) {
 	current = useChatSession({ client, sendEnabled });
-	useRestoreUnsentPrompts(draftKey, client.sessionId, current.outbox, draftOf);
+	useRestoreUnsentPrompts(
+		draftKey,
+		!sendEnabled,
+		current.outbox,
+		draftOf,
+		current.discardPrompt,
+	);
 	return null;
 }
 
@@ -116,6 +122,13 @@ test("stopped-session replacement preserves unsent text without flushing on tran
 	expect(
 		draftText(JSON.parse(window.localStorage.getItem(DRAFT_KEY) ?? "[]")),
 	).toBe("unsent message\n\nunfinished draft");
+
+	state.oldLive = true;
+	const old = render(<Probe client={makeClient("old")} sendEnabled />);
+	await waitFor(() => expect(current.connection).toBe("open"));
+	expect(current.outbox).toEqual([]);
+	expect(state.prompts).toBe(0);
+	old.unmount();
 });
 
 test("replacement does not restore a prompt whose delivery is uncertain", () => {
@@ -129,7 +142,8 @@ test("replacement does not restore a prompt whose delivery is uncertain", () => 
 	};
 	const key = "chat-v3-draft:uncertain-outbox";
 	const hook = renderHook(
-		({ outbox }) => useRestoreUnsentPrompts(key, "session", outbox, draftOf),
+		({ outbox }) =>
+			useRestoreUnsentPrompts(key, true, outbox, draftOf, () => {}),
 		{ initialProps: { outbox: [entry] } },
 	);
 	hook.rerender({ outbox: [{ ...entry, state: "queued" }] });
@@ -155,6 +169,33 @@ test("a prompt queued while the host is unreachable is sent once when the same c
 	);
 	await waitFor(() => expect(state.prompts).toBe(1));
 	again.unmount();
+	expect(state.prompts).toBe(1);
+	expect(window.localStorage.getItem(key)).toBeNull();
+});
+
+test("a chat that remounts in the same commit sends a queued prompt once and leaves the draft empty", async () => {
+	const { state, connections, makeClient } = fakeHost();
+	const key = "chat-v3-draft:same-commit-outbox";
+	const client = makeClient("same-commit");
+	const view = render(
+		<Probe key="a" client={client} sendEnabled draftKey={key} />,
+	);
+	await waitFor(() => expect(current.connection).toBe("open"));
+	act(() => {
+		connections.get("same-commit")?.("closed");
+		current.sendPrompt([{ type: "text", text: "queued message" }]);
+	});
+	view.rerender(
+		<Probe
+			key="b"
+			client={makeClient("same-commit")}
+			sendEnabled
+			draftKey={key}
+		/>,
+	);
+	await waitFor(() => expect(state.prompts).toBe(1));
+	expect(current.outbox).toMatchObject([{ state: "queued", attempts: 1 }]);
+	view.unmount();
 	expect(state.prompts).toBe(1);
 	expect(window.localStorage.getItem(key)).toBeNull();
 });

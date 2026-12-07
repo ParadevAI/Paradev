@@ -9,4 +9,3 @@ export {
 	prefetchChatSession,
 	useChatSession,
 } from "./useChatSession";
-export { keepsUnsentPrompt } from "./utils/outboxStash";

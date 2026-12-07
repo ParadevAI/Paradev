@@ -81,24 +81,55 @@ test("a prompt steers softly by default, hard on a pending approval, and not at 
 	).toBe(undefined);
 });
 
-test("a restored send that used its last attempt gets one more", async () => {
+test("a send left unanswered by a sender that went away gets one more attempt from the next, even at the limit", async () => {
+	const outbox = new Outbox({ maxAttempts: 1 });
+	const gone = outbox.attach({ send: () => new Promise(() => {}) });
+	const entry = outbox.enqueue([{ type: "text", text: "hello" }]);
+	void outbox.flush();
+	expect(outbox.snapshot()).toMatchObject([{ state: "inflight", attempts: 1 }]);
+	gone();
+	expect(outbox.snapshot()).toMatchObject([{ state: "queued", attempts: 0 }]);
 	const sent: string[] = [];
-	const outbox = new Outbox({
-		maxAttempts: 2,
-		send: async (entry) => {
-			sent.push(entry.clientId);
+	outbox.attach({
+		send: async (sending) => {
+			sent.push(sending.clientId);
+			outbox.confirm(sending.clientId);
 		},
 	});
-	outbox.restore([
-		{
-			commandId: "command",
-			clientId: "client",
-			content: [{ type: "text", text: "hello" }],
-			state: "inflight",
-			attempts: 2,
-			lastError: null,
-		},
-	]);
 	await outbox.flush();
-	expect(sent).toEqual(["client"]);
+	expect(sent).toEqual([entry.clientId]);
+	expect(outbox.snapshot()).toEqual([]);
+});
+
+test("a send that fails at the limit stays failed for the user to retry or discard", async () => {
+	const outbox = new Outbox({ maxAttempts: 1 });
+	outbox.attach({ send: () => Promise.reject(new Error("refused")) });
+	const entry = outbox.enqueue([{ type: "text", text: "hello" }]);
+	await outbox.flush();
+	outbox.attach({ send: () => Promise.reject(new Error("refused")) });
+	await outbox.flush();
+	expect(outbox.snapshot()).toMatchObject([
+		{ clientId: entry.clientId, state: "failed", lastError: "refused" },
+	]);
+});
+
+test("an earlier sender takes over and sends when the last one goes away", async () => {
+	const outbox = new Outbox();
+	const sent: string[] = [];
+	outbox.attach({
+		send: async (entry) => {
+			sent.push(entry.clientId);
+			outbox.confirm(entry.clientId);
+		},
+	});
+	const top = outbox.attach({
+		canSend: () => false,
+		send: async () => {},
+	});
+	const entry = outbox.enqueue([{ type: "text", text: "hello" }]);
+	await outbox.flush();
+	expect(sent).toEqual([]);
+	top();
+	await Promise.resolve();
+	expect(sent).toEqual([entry.clientId]);
 });

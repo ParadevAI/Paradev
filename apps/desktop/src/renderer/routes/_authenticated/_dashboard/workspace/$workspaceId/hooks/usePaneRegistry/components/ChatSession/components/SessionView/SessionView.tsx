@@ -285,7 +285,13 @@ export function SessionView({
 			if (!live.has(clientId)) sentDrafts.current.delete(clientId);
 		}
 	}, [outbox]);
-	useRestoreUnsentPrompts(draftKey, client.sessionId, outbox, draftOf);
+	useRestoreUnsentPrompts(
+		draftKey,
+		held !== undefined,
+		outbox,
+		draftOf,
+		discardPrompt,
+	);
 	const shownSnapshot = useStoredHistory(storedSnapshot, session.snapshot);
 	const timeline = useTimeline(shownSnapshot, { nestChildItems: true });
 	const rail = useStableList(

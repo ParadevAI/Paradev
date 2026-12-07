@@ -17,6 +17,7 @@ import {
 } from "@superset/chat-runtime/testing";
 import type { ChatTransport, SessionClient } from "../../client";
 import { createSessionClient } from "../../client";
+import type { SessionSnapshot } from "../../core";
 import { emptySnapshot, reduceMany } from "../../core";
 import type { ToolCall } from "../../protocol/items";
 import { createManualWait } from "../../testing/manualWait";
@@ -28,7 +29,6 @@ import {
 	prefetchChatSession,
 	useChatSession,
 } from "./useChatSession";
-import { stashOutbox } from "./utils/outboxStash";
 import { cacheSnapshot, forgetSnapshot } from "./utils/snapshotCache";
 
 registerDom();
@@ -177,6 +177,14 @@ function Probe(props: {
 		wait: props.wait,
 	});
 	return null;
+}
+
+function userMessages(snapshot: SessionSnapshot, clientId: string): number {
+	return [...snapshot.items.values()].filter(
+		({ item }) =>
+			item.kind === "user_message" &&
+			(item as { clientId?: string }).clientId === clientId,
+	).length;
 }
 
 function session(): ChatSession {
@@ -329,6 +337,34 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
+	test("sends once a prompt queued before the chat remounts in the same commit", async () => {
+		const stack = await startStack();
+		let up = false;
+		const host = unreachableUntil(stack.transport, () => up);
+		const manual = createManualWait();
+		const client = stack.makeClient({
+			transport: host.transport,
+			wait: manual.wait,
+		});
+		const view = render(<Probe key="a" client={client} wait={manual.wait} />);
+		act(() => {
+			session().sendPrompt([{ type: "text", text: "hello" }]);
+		});
+		const { clientId } = session().outbox[0] ?? { clientId: "" };
+		view.rerender(<Probe key="b" client={client} wait={manual.wait} />);
+		expect(session().outbox.map((entry) => entry.clientId)).toEqual([clientId]);
+
+		up = true;
+		await domWaitFor(() => {
+			act(() => manual.flush());
+			expect(session().outbox).toHaveLength(0);
+		});
+		expect(userMessages(session().snapshot, clientId)).toBe(1);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
 	test("does not send again a prompt the host took after the chat unmounted", async () => {
 		const stack = await startStack();
 		let prompts = 0;
@@ -373,46 +409,116 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
-	test("sends a restored prompt that only a stale cached transcript shows as sent", async () => {
-		const elsewhere = await startStack();
-		const other = elsewhere.makeClient();
-		const otherView = render(<Probe client={other} />);
+	test("sends once a prompt that was in flight at unmount and that the host never took", async () => {
+		const stack = await startStack();
+		let lost = 0;
+		const dropsPrompts = new Proxy(stack.transport, {
+			get: (target, key) =>
+				key === "prompt"
+					? () => {
+							lost += 1;
+							return new Promise(() => {});
+						}
+					: Reflect.get(target, key),
+		});
+		const first = stack.makeClient({ transport: dropsPrompts });
+		const firstView = render(<Probe client={first} />);
 		await domWaitFor(() => expect(session().connection).toBe("open"));
 		act(() => {
 			session().sendPrompt([{ type: "text", text: "hello" }]);
 		});
-		const { clientId, commandId } = session().outbox[0] ?? {
-			clientId: "",
-			commandId: "",
-		};
+		const { clientId } = session().outbox[0] ?? { clientId: "" };
+		await domWaitFor(() => expect(lost).toBe(1));
+		firstView.unmount();
+		first.close();
+
+		const again = stack.makeClient();
+		const view = render(<Probe client={again} />);
+		expect(session().outbox).toMatchObject([
+			{ clientId, state: "queued", attempts: 1 },
+		]);
 		await domWaitFor(() => expect(session().outbox).toHaveLength(0));
+		expect(userMessages(session().snapshot, clientId)).toBe(1);
+		view.unmount();
+		again.close();
+		await stack.runtime.dispose();
+	});
+
+	test("keeps an unanswered prompt through a mount that may not send, and sends it once on the next", async () => {
+		const stack = await startStack();
+		const dropsPrompts = new Proxy(stack.transport, {
+			get: (target, key) =>
+				key === "prompt"
+					? () => new Promise(() => {})
+					: Reflect.get(target, key),
+		});
+		const first = stack.makeClient({ transport: dropsPrompts });
+		const firstView = render(<Probe client={first} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		act(() => {
+			session().sendPrompt([{ type: "text", text: "hello" }]);
+		});
+		const { clientId } = session().outbox[0] ?? { clientId: "" };
+		await domWaitFor(() =>
+			expect(session().outbox).toMatchObject([{ state: "inflight" }]),
+		);
+		firstView.unmount();
+		first.close();
+
+		const held = stack.makeClient();
+		const heldView = render(<Probe client={held} sendEnabled={false} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		expect(session().outbox).toMatchObject([
+			{ clientId, state: "queued", attempts: 1 },
+		]);
+		heldView.unmount();
+		held.close();
+
+		const again = stack.makeClient();
+		const view = render(<Probe client={again} />);
+		await domWaitFor(() => expect(session().outbox).toHaveLength(0));
+		expect(userMessages(session().snapshot, clientId)).toBe(1);
+		view.unmount();
+		again.close();
+		await stack.runtime.dispose();
+	});
+
+	test("sends a kept prompt that only a stale cached transcript shows as sent", async () => {
+		const stack = await startStack();
+		const offline = stack.makeClient({
+			transport: unreachableUntil(stack.transport, () => false).transport,
+			wait: createManualWait().wait,
+		});
+		const offlineView = render(<Probe client={offline} />);
+		act(() => {
+			session().sendPrompt([{ type: "text", text: "hello" }]);
+		});
+		const { clientId } = session().outbox[0] ?? { clientId: "" };
+		offlineView.unmount();
+		offline.close();
+
+		const elsewhere = await startStack();
+		await elsewhere.transport.prompt({
+			sessionId: elsewhere.sessionId,
+			commandId: randomUUID(),
+			clientId,
+			content: [{ type: "text", text: "hello" }],
+		});
+		const other = elsewhere.makeClient();
+		const otherView = render(<Probe client={other} />);
+		await domWaitFor(() =>
+			expect(userMessages(session().snapshot, clientId)).toBe(1),
+		);
 		const stale = session().snapshot;
 		otherView.unmount();
 		other.close();
 		await elsewhere.runtime.dispose();
 
-		const stack = await startStack();
 		cacheSnapshot(stack.sessionId, stale);
-		stashOutbox(stack.sessionId, [
-			{
-				commandId,
-				clientId,
-				content: [{ type: "text", text: "hello" }],
-				state: "queued",
-				attempts: 0,
-				lastError: null,
-			},
-		]);
 		const client = stack.makeClient();
 		const view = render(<Probe client={client} />);
 		await domWaitFor(() => expect(session().outbox).toHaveLength(0));
-		expect(
-			[...session().snapshot.items.values()].some(
-				(stored) =>
-					stored.item.kind === "user_message" &&
-					(stored.item as { clientId?: string }).clientId === clientId,
-			),
-		).toBe(true);
+		expect(userMessages(session().snapshot, clientId)).toBe(1);
 		view.unmount();
 		client.close();
 		forgetSnapshot(stack.sessionId);

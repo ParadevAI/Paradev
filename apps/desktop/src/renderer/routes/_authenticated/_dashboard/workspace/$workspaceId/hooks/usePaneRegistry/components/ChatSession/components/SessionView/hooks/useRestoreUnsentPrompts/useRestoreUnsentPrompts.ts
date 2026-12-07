@@ -1,5 +1,4 @@
 import type { OutboxEntry } from "@superset/chat/core";
-import { keepsUnsentPrompt } from "@superset/chat/react";
 import type { ComposerDraft } from "@superset/chat-ui/PromptInput";
 import { useEffect, useRef } from "react";
 import {
@@ -7,29 +6,31 @@ import {
 	prependToDraft,
 } from "../../../Composer/hooks/useComposerDraft";
 
+/** A held chat cannot send what it holds, so on unmount its unsent prompts move to the composer. Otherwise the session's outbox keeps them. */
 export function useRestoreUnsentPrompts(
 	draftKey: string,
-	sessionId: string,
+	held: boolean,
 	outbox: OutboxEntry[],
 	draftOf: (entry: OutboxEntry) => ComposerDraft,
+	discard: (clientId: string) => void,
 ) {
-	const outboxRef = useRef(outbox);
-	outboxRef.current = outbox;
-	const draftOfRef = useRef(draftOf);
-	draftOfRef.current = draftOf;
+	const latest = useRef({ held, outbox, draftOf, discard });
+	latest.current = { held, outbox, draftOf, discard };
 	useEffect(
 		() => () => {
-			const unsent = outboxRef.current
-				.filter(
-					(entry) =>
-						(entry.state === "failed" ||
-							(entry.state === "queued" && entry.attempts === 0)) &&
-						!keepsUnsentPrompt(sessionId, entry.clientId),
-				)
-				.map((entry) => draftOfRef.current(entry))
+			const { held, outbox, draftOf, discard } = latest.current;
+			if (!held) return;
+			const unsent = outbox.filter(
+				(entry) =>
+					entry.state === "failed" ||
+					(entry.state === "queued" && entry.attempts === 0),
+			);
+			for (const entry of unsent) discard(entry.clientId);
+			const drafts = unsent
+				.map((entry) => draftOf(entry))
 				.filter((draft) => !isEmptyDraft(draft));
-			if (unsent.length > 0) prependToDraft(draftKey, unsent);
+			if (drafts.length > 0) prependToDraft(draftKey, drafts);
 		},
-		[draftKey, sessionId],
+		[draftKey],
 	);
 }

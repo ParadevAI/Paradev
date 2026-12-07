@@ -37,9 +37,12 @@ export type OutboxEntry = {
 	lastError: string | null;
 };
 
-export type OutboxOptions = {
+export type OutboxSender = {
 	send: (entry: OutboxEntry) => Promise<void>;
 	canSend?: () => boolean;
+};
+
+export type OutboxOptions = Partial<OutboxSender> & {
 	mintId?: () => string;
 	maxAttempts?: number;
 };
@@ -47,14 +50,15 @@ export type OutboxOptions = {
 export class Outbox {
 	private entries = new Map<string, OutboxEntry>();
 	private listeners = new Set<() => void>();
-	private readonly send: OutboxOptions["send"];
-	private readonly canSend: () => boolean;
+	private senders: OutboxSender[];
+	private generation = 0;
 	private readonly mintId: () => string;
 	private readonly maxAttempts: number;
 
-	constructor(options: OutboxOptions) {
-		this.send = options.send;
-		this.canSend = options.canSend ?? (() => true);
+	constructor(options: OutboxOptions = {}) {
+		this.senders = options.send
+			? [{ send: options.send, canSend: options.canSend }]
+			: [];
 		this.mintId = options.mintId ?? (() => crypto.randomUUID());
 		this.maxAttempts = options.maxAttempts ?? 5;
 	}
@@ -74,28 +78,42 @@ export class Outbox {
 		return entry;
 	}
 
-	/** Takes back entries an earlier outbox did not send. An unanswered send is queued again under the same ids. */
-	restore(entries: readonly OutboxEntry[]): void {
-		if (entries.length === 0) return;
-		for (const entry of entries) {
-			if (this.entries.has(entry.clientId)) continue;
-			this.entries.set(
-				entry.clientId,
-				entry.state === "inflight"
-					? {
-							...entry,
-							state: "queued",
-							attempts: Math.min(entry.attempts, this.maxAttempts - 1),
-						}
-					: entry,
-			);
+	/** The last attached sender sends. On a change of sender, a send left unanswered goes again under the same ids, with room for one attempt. */
+	attach(sender: OutboxSender): () => void {
+		this.senders.push(sender);
+		this.changeSender();
+		return () => {
+			const index = this.senders.lastIndexOf(sender);
+			if (index === -1) return;
+			this.senders.splice(index, 1);
+			if (index < this.senders.length) return;
+			this.changeSender();
+			void this.flush();
+		};
+	}
+
+	isIdle(): boolean {
+		return this.senders.length === 0 && this.entries.size === 0;
+	}
+
+	private changeSender(): void {
+		this.generation += 1;
+		for (const entry of this.entries.values()) {
+			if (entry.state !== "inflight") continue;
+			this.entries.set(entry.clientId, {
+				...entry,
+				state: "queued",
+				attempts: Math.min(entry.attempts, this.maxAttempts - 1),
+			});
 		}
 		this.notify();
 	}
 
 	async flush(): Promise<void> {
 		for (const clientId of [...this.entries.keys()]) {
-			if (!this.canSend()) break;
+			const sender = this.senders.at(-1);
+			if (!sender || !(sender.canSend?.() ?? true)) break;
+			const generation = this.generation;
 			const entry = this.entries.get(clientId);
 			if (!entry || entry.state === "inflight") continue;
 			if (entry.attempts >= this.maxAttempts) continue;
@@ -104,12 +122,14 @@ export class Outbox {
 				attempts: entry.attempts + 1,
 			});
 			try {
-				await this.send(this.entries.get(entry.clientId) ?? entry);
+				await sender.send(this.entries.get(entry.clientId) ?? entry);
+				if (this.generation !== generation) return;
 				const current = this.entries.get(entry.clientId);
 				if (current && current.state === "inflight") {
 					this.update(entry.clientId, { state: "queued", lastError: null });
 				}
 			} catch (error) {
+				if (this.generation !== generation) return;
 				this.update(entry.clientId, {
 					state: "failed",
 					lastError: error instanceof Error ? error.message : String(error),

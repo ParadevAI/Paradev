@@ -16,11 +16,15 @@ import {
 	DEFAULT_BACKOFF_INITIAL_MS,
 	DEFAULT_BACKOFF_MAX_MS,
 } from "../../client";
-import type { OutboxEntry, PromptSteer, SessionSnapshot } from "../../core";
+import type {
+	Outbox,
+	OutboxEntry,
+	PromptSteer,
+	SessionSnapshot,
+} from "../../core";
 import {
 	emptySnapshot,
 	hasOmittedBody,
-	Outbox,
 	reduceMany,
 	snapshotFromOutline,
 	withItemBodies,
@@ -37,7 +41,7 @@ import type {
 } from "../../protocol/items";
 
 import { newerThan } from "./utils/newerThan";
-import { stashOutbox, takeStashedOutbox } from "./utils/outboxStash";
+import { holdSessionOutbox, sessionOutbox } from "./utils/sessionOutbox";
 import {
 	cachedSnapshot,
 	cacheSnapshot,
@@ -305,32 +309,27 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	const loadGenerationRef = useRef(0);
 
 	const outbox = useMemo(
-		() =>
-			new Outbox({
-				canSend: () =>
-					sendEnabledRef.current &&
-					connectedRef.current === client &&
-					clientRef.current === client,
-				send: async (entry) => {
-					await client.prompt({
-						commandId: entry.commandId,
-						clientId: entry.clientId,
-						content: entry.content,
-						...(entry.steer ? { steer: entry.steer } : {}),
-						...(snapshotWorktreeRef.current ? { snapshotWorktree: true } : {}),
-					});
-				},
-			}),
-		[client],
+		() => sessionOutbox(client.sessionId),
+		[client.sessionId],
 	);
 
 	useLayoutEffect(() => {
-		outbox.restore(takeStashedOutbox(client.sessionId));
-		return () =>
-			stashOutbox(
-				client.sessionId,
-				sendEnabledRef.current ? outbox.snapshot() : [],
-			);
+		holdSessionOutbox(client.sessionId, outbox);
+		return outbox.attach({
+			canSend: () =>
+				sendEnabledRef.current &&
+				connectedRef.current === client &&
+				clientRef.current === client,
+			send: async (entry) => {
+				await client.prompt({
+					commandId: entry.commandId,
+					clientId: entry.clientId,
+					content: entry.content,
+					...(entry.steer ? { steer: entry.steer } : {}),
+					...(snapshotWorktreeRef.current ? { snapshotWorktree: true } : {}),
+				});
+			},
+		});
 	}, [client, outbox]);
 
 	useEffect(() => {
