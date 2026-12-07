@@ -479,7 +479,8 @@ describe("browserRuntimeRegistry view placement", () => {
 		try {
 			await settle();
 			browserRuntimeRegistry.relayout();
-			await browserRuntimeRegistry.hold({
+			const hold = browserRuntimeRegistry.createHold();
+			await hold.start({
 				panel,
 				path: { top: 0, left: 1200, width: 600, height: 800 },
 			});
@@ -492,10 +493,10 @@ describe("browserRuntimeRegistry view placement", () => {
 			).toBe("hidden");
 
 			rect = { top: 0, left: 1500, width: 600, height: 800 };
-			browserRuntimeRegistry.relayout();
+			hold.layout();
 			expect(lastPlacement("moving-pane")?.placement).toBe("parked");
 
-			browserRuntimeRegistry.release();
+			hold.end();
 			expect(lastPlacement("moving-pane")).toEqual({
 				paneId: "moving-pane",
 				rect: { x: 1500, y: 0, width: 600, height: 800 },
@@ -523,20 +524,53 @@ describe("browserRuntimeRegistry view placement", () => {
 		try {
 			await settle();
 			browserRuntimeRegistry.relayout();
-			await browserRuntimeRegistry.hold({
+			const hold = browserRuntimeRegistry.createHold();
+			await hold.start({
 				panel: null,
 				path: { top: 0, left: 1200, width: 600, height: 800 },
 			});
 			expect(lastPlacement("crossed-pane")?.placement).toBe("parked");
 			expect(lastPlacement("missed-pane")?.placement).toBe("shown");
 
-			browserRuntimeRegistry.release();
+			hold.end();
 			expect(lastPlacement("crossed-pane")?.placement).toBe("shown");
 		} finally {
 			browserRuntimeRegistry.destroy("crossed-pane");
 			browserRuntimeRegistry.destroy("missed-pane");
 			crossed.remove();
 			missed.remove();
+		}
+	});
+
+	test("a page that two moving panels cross gets its view back only when both have ended", async () => {
+		const crossed = placeholderAt({
+			top: 0,
+			left: 0,
+			width: 1400,
+			height: 800,
+		});
+		attach("twice-crossed-pane", crossed);
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			const right = browserRuntimeRegistry.createHold();
+			const left = browserRuntimeRegistry.createHold();
+			await right.start({
+				panel: null,
+				path: { top: 0, left: 1200, width: 600, height: 800 },
+			});
+			await left.start({
+				panel: null,
+				path: { top: 0, left: 0, width: 300, height: 800 },
+			});
+
+			left.end();
+			expect(lastPlacement("twice-crossed-pane")?.placement).toBe("parked");
+			right.end();
+			expect(lastPlacement("twice-crossed-pane")?.placement).toBe("shown");
+		} finally {
+			browserRuntimeRegistry.destroy("twice-crossed-pane");
+			crossed.remove();
 		}
 	});
 

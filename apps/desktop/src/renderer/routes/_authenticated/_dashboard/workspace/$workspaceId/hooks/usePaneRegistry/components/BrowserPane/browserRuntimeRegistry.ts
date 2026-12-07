@@ -63,6 +63,8 @@ interface RegistryEntry {
 	 * its snapshot (`place`).
 	 */
 	held: "panel" | "place" | null;
+	/** The holds on the page. It goes back to its view when the last one ends. */
+	holders: Set<symbol>;
 	/** True once the still in the placeholder has painted and the view left. */
 	stillShown: boolean;
 	/** The still in the placeholder, kept while its panel is closed. */
@@ -476,7 +478,7 @@ export class BrowserRuntimeRegistryImpl {
 		for (const style of [entry.snapshot.style, entry.overlay.style]) {
 			style.top = `${rect.top}px`;
 			style.left = `${rect.left}px`;
-			// A pane that grows while a panel crosses it shows its snapshot unscaled.
+			// A pane that grows while a panel crosses it keeps its snapshot's size and clip.
 			if (entry.held === "place" && style === entry.snapshot.style) continue;
 			style.width = `${rect.width}px`;
 			style.height = `${rect.height}px`;
@@ -494,37 +496,53 @@ export class BrowserRuntimeRegistryImpl {
 	}
 
 	/**
-	 * Before a panel moves: a page inside `panel` is drawn as a still in its
-	 * placeholder, which moves with the panel, and a page under `path` stays
-	 * under its snapshot. Resolves once every page has given way.
+	 * Holds pages while one panel moves. Before a move, a page inside `panel`
+	 * is drawn as a still in its placeholder, which moves with the panel, and
+	 * a page under `path` stays under its snapshot; `start` resolves once every
+	 * page has given way. `end` gives each page back its view at its new place
+	 * once no other move holds it.
 	 */
-	hold({
-		panel,
-		path,
-	}: {
-		panel: Element | null;
-		path: Box;
-	}): Promise<void> | undefined {
+	createHold() {
+		const owner = Symbol("hold");
+		return {
+			start: (move: { panel: Element | null; path: Box }) =>
+				this.hold(owner, move),
+			layout: () => this.relayout(),
+			end: () => this.release(owner),
+		};
+	}
+
+	private hold(
+		owner: symbol,
+		{ panel, path }: { panel: Element | null; path: Box },
+	): Promise<void> | undefined {
 		const waits: Promise<void>[] = [];
 		for (const [paneId, entry] of this.entries) {
 			const { placeholder } = entry;
-			if (!placeholder || !entry.visible || entry.held) continue;
-			const wait = panel?.contains(placeholder)
+			if (!placeholder || !entry.visible) continue;
+			const inPanel = panel?.contains(placeholder) === true;
+			if (
+				!inPanel &&
+				!(
+					this.isShown(entry) &&
+					overlaps(placeholder.getBoundingClientRect(), path)
+				)
+			)
+				continue;
+			entry.holders.add(owner);
+			if (entry.held) continue;
+			const wait = inPanel
 				? this.holdInPanel(paneId, entry, placeholder)
-				: this.isShown(entry) &&
-						overlaps(placeholder.getBoundingClientRect(), path)
-					? this.holdInPlace(paneId, entry)
-					: undefined;
+				: this.holdInPlace(paneId, entry);
 			if (wait) waits.push(wait);
 		}
 		if (waits.length === 0) return undefined;
 		return Promise.all(waits).then(() => {});
 	}
 
-	/** After the move, each held page goes back to its view at its new place. */
-	release(): void {
+	private release(owner: symbol): void {
 		for (const entry of this.entries.values()) {
-			if (!entry.held) continue;
+			if (!entry.holders.delete(owner) || entry.holders.size > 0) continue;
 			entry.held = null;
 			entry.stillShown = false;
 			entry.stillToken++;
@@ -672,6 +690,7 @@ export class BrowserRuntimeRegistryImpl {
 			coverToken: 0,
 			onCovered: null,
 			held: null,
+			holders: new Set(),
 			stillShown: false,
 			still: null,
 			stillToken: 0,

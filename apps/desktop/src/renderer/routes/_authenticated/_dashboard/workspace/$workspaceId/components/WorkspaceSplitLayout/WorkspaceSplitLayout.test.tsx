@@ -66,6 +66,16 @@ describe("WorkspaceSplitLayout", () => {
 		expect(center.style.minWidth).toBe("");
 	});
 
+	test("the row gives the columns in it the width the panel takes", () => {
+		const { container } = renderLayout("closed");
+		const row = container.querySelector("[data-slide-row]") as HTMLElement;
+		const box = row.querySelector("[data-sidebar-slide]") as HTMLElement;
+		expect(row.style.getPropertyValue("--slide-width")).toMatch(/^\d+px$/);
+		expect(row.style.getPropertyValue("--slide-width")).toBe(
+			box.style.getPropertyValue("--slide-width"),
+		);
+	});
+
 	test("the center stays mounted and is inert only while expanded", async () => {
 		for (const from of ["closed", "open"] as const) {
 			const layout = renderLayout(from);

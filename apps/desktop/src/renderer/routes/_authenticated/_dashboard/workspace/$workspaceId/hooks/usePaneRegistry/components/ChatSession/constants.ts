@@ -8,12 +8,18 @@ import { ChatLink } from "./components/ChatLink";
 import { remarkLocalPathLinks } from "./utils/remarkLocalPathLinks";
 import { remarkWorkspaceDeepLinks } from "./utils/remarkWorkspaceDeepLinks";
 
-/** The transcript and the composer share one column so their edges line up. */
-export const CHAT_GUTTER_CLASSNAME = "px-6";
-/** The same gutter for a scroller, less the space it reserves for scrollbars. */
+/**
+ * The transcript and the composer share one column so their edges line up.
+ * The gutter is the container the column centers itself in.
+ */
+export const CHAT_GUTTER_CLASSNAME = "@container px-6";
+/**
+ * The same gutter for a scroller, less the space it reserves for scrollbars.
+ * A column that glides past its edge must not give it a horizontal scrollbar.
+ */
 export const CHAT_SCROLLER_GUTTER_CLASSNAME =
-	"px-[max(0px,calc(1.5rem-var(--scrollbar-gutter,0px)))]";
-export const CHAT_COLUMN_CLASSNAME = `${SLIDE_FOLLOWER_CLASSNAME} mx-auto w-full max-w-3xl`;
+	"@container overflow-x-hidden px-[max(0px,calc(1.5rem-var(--scrollbar-gutter,0px)))]";
+export const CHAT_COLUMN_CLASSNAME = `${SLIDE_FOLLOWER_CLASSNAME} w-full max-w-3xl`;
 
 export const CHAT_MARKDOWN_COMPONENTS = {
 	code: ChatCodeBlock,

@@ -19,7 +19,6 @@ import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { useBareContentCard } from "renderer/routes/_authenticated/_dashboard/components/ContentCard";
 import { RightSidebarToggle } from "renderer/routes/_authenticated/_dashboard/components/RightSidebarToggle";
 import { RoundedClip } from "renderer/routes/_authenticated/_dashboard/components/RoundedClip";
-import type { SidebarSlideMove } from "renderer/routes/_authenticated/_dashboard/components/SidebarSlide";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { WindowChrome } from "renderer/routes/_authenticated/_dashboard/components/WindowChrome";
 import { WindowControlsInset } from "renderer/routes/_authenticated/_dashboard/components/WindowControlsInset";
@@ -122,9 +121,7 @@ import type { WorkspaceUrlOpenTarget } from "./utils/openUrlInWorkspace";
 const QUICK_OPEN_SEARCH_LIMIT = 50;
 const CENTER_KEPT_TABS = 2;
 
-const holdBrowserPanes = (move: SidebarSlideMove) =>
-	browserRuntimeRegistry.hold(move);
-const releaseBrowserPanes = () => browserRuntimeRegistry.release();
+const browserPaneHold = browserRuntimeRegistry.createHold();
 
 const defaultRightPaneAreaWidth = (containerWidth: number) =>
 	Math.round(containerWidth * 0.4);
@@ -711,8 +708,7 @@ function WorkspaceContent() {
 									onWidthChange: setRightSidebarWidth,
 								})}
 						onResizingChange={onSidebarResizeDragging}
-						onMoveStart={holdBrowserPanes}
-						onMoveEnd={releaseBrowserPanes}
+						hold={browserPaneHold}
 						keepMounted={isRightPaneAreaEnabled}
 						sidePanelClassName={
 							isParadevShell ? "border-l-0 pl-1.5" : undefined
