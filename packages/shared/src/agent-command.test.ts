@@ -18,11 +18,14 @@ import {
 describe("default agents", () => {
 	it("add Antigravity, and leave Gemini to the catalog", () => {
 		const seeded = getDefaultSeedPresets().map((preset) => preset.presetId);
-		expect(seeded).toContain("agy");
+		expect(seeded.indexOf("agy")).toBe(3);
 		expect(seeded).not.toContain("gemini");
-		expect(DEFAULT_TERMINAL_PRESET_AGENT_TYPES).toContain("agy");
+		expect(DEFAULT_TERMINAL_PRESET_AGENT_TYPES.indexOf("agy")).toBe(3);
 		expect(DEFAULT_TERMINAL_PRESET_AGENT_TYPES).not.toContain("gemini");
-		expect(getPresetById("gemini")?.command).toBe("gemini");
+		expect(getPresetById("gemini")).toMatchObject({
+			command: "gemini",
+			forkArgs: [],
+		});
 	});
 });
 
