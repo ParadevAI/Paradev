@@ -51,7 +51,7 @@ export function CloudWorkspaceSettings({
 				periods={periods}
 				period={period}
 				workspaceId={workspaceId}
-				navigate={(to) => router.push(cloudUsageHref(to), { scroll: false })}
+				navigate={(to) => router.replace(cloudUsageHref(to), { scroll: false })}
 				workspace={workspace}
 				allTime={allTime}
 				boots={boots}

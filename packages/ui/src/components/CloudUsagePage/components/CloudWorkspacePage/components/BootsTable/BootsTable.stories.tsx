@@ -76,7 +76,7 @@ const meta = {
 	args: {
 		pages: pagesQuery([page(everyEnding)]),
 		rowCount: everyEnding.length,
-		index: 0,
+		page: 0,
 		onPage: () => undefined,
 		rows: 15,
 		onRows: () => undefined,
@@ -93,7 +93,7 @@ export const NoBoots: Story = {
 	args: { pages: pagesQuery([page([])]), rowCount: 0 },
 };
 
-export const MoreToLoad: Story = {
+export const FirstPage: Story = {
 	args: {
 		pages: {
 			...pagesQuery([page(everyEnding.slice(0, 4))]),
@@ -102,7 +102,7 @@ export const MoreToLoad: Story = {
 	},
 };
 
-export const LoadingMore: Story = {
+export const LoadingNextPage: Story = {
 	args: {
 		pages: {
 			...pagesQuery([page(everyEnding.slice(0, 4))]),
@@ -118,7 +118,7 @@ export const SecondPage: Story = {
 			page(everyEnding.slice(0, 4)),
 			page(everyEnding.slice(4)),
 		]),
-		index: 1,
+		page: 1,
 	},
 };
 

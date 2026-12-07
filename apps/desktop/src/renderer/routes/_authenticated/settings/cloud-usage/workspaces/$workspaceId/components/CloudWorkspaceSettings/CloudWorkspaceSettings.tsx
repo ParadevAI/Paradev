@@ -59,7 +59,7 @@ export function CloudWorkspaceSettings({
 			periods={periods}
 			period={period}
 			workspaceId={workspaceId}
-			navigate={(to) => navigate(cloudUsageRoute(to))}
+			navigate={(to) => navigate({ ...cloudUsageRoute(to), replace: true })}
 			workspace={workspace}
 			allTime={allTime}
 			boots={boots}

@@ -22,10 +22,9 @@ import { bootEnd } from "./utils/bootEnd";
 
 interface BootsTableProps {
 	pages: CloudPages<CloudBoots>;
-	/** Boots across every page. */
 	rowCount: number;
-	/** The page the URL asks for, 0-based. */
-	index: number;
+	/** 0-based. */
+	page: number;
 	onPage: (index: number) => void;
 	rows: WorkspacesRows;
 	onRows: (rows: WorkspacesRows) => void;
@@ -34,7 +33,7 @@ interface BootsTableProps {
 export function BootsTable({
 	pages,
 	rowCount,
-	index: asked,
+	page,
 	onPage,
 	rows,
 	onRows,
@@ -46,7 +45,7 @@ export function BootsTable({
 	const { hasNextPage, isFetchingNextPage, fetchNextPage } = pages;
 	const pageCount = Math.max(1, Math.ceil(rowCount / rows));
 	// Pages are cursor pages: a page from the URL is reached by loading the pages before it, up to the last page there is.
-	const wanted = Math.min(asked, pageCount - 1);
+	const wanted = Math.min(page, pageCount - 1);
 	const walking = !pages.isError && wanted >= loaded.length && hasNextPage;
 	useEffect(() => {
 		if (walking && !isFetchingNextPage) fetchNextPage();

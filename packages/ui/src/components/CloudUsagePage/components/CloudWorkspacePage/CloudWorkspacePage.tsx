@@ -213,7 +213,7 @@ export function CloudWorkspacePage({
 				<BootsTable
 					pages={boots}
 					rowCount={row.boots}
-					index={(paging.page ?? 1) - 1}
+					page={(paging.page ?? 1) - 1}
 					onPage={(next) =>
 						navigate({
 							view: "workspace",
