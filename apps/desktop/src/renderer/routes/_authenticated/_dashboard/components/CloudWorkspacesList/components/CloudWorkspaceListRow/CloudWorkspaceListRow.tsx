@@ -58,7 +58,7 @@ export function CloudWorkspaceListRow({
 	return (
 		<tr
 			onClick={onOpen}
-			className="group h-11 cursor-pointer [&:hover>td]:bg-fill-hover [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg"
+			className="group h-11 cursor-pointer [&:has(:focus-visible)>td]:bg-fill-hover [&:hover>td]:bg-fill-hover [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg"
 		>
 			<td className="w-full max-w-0 pr-3 pl-4">
 				<span className="flex min-w-0 items-center gap-2">
