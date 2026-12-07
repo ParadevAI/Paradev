@@ -125,6 +125,7 @@ import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import { keptChat } from "./utils/keptChat";
 import { sendQueued } from "./utils/sendQueued";
 
 const NOTICE_MS = 1500;
@@ -242,8 +243,9 @@ export function WorkspaceScreen() {
 		// swaps it out from under the user when the remembered tab lands.
 		if (!tabsHydrated) return null;
 		const candidates = [pickedTerminalId, params.tab, rememberedTerminalId];
-		// An unanswered or failed list says nothing about whether it is gone.
-		if (!terminalsReady || terminalsFailed || (cloud && !host)) {
+		// An unanswered or failed list, or no host to ask, says nothing about
+		// whether it is gone.
+		if (!terminalsReady || terminalsFailed || !host) {
 			return candidates.find((candidate) => !!candidate) ?? null;
 		}
 		for (const candidate of candidates) {
@@ -256,7 +258,6 @@ export function WorkspaceScreen() {
 		tabsHydrated,
 		terminalsReady,
 		terminalsFailed,
-		cloud,
 		host,
 		pickedTerminalId,
 		params.tab,
@@ -552,6 +553,39 @@ export function WorkspaceScreen() {
 		!showStoredChat &&
 		(storedChat.loading || storedChat.isChat);
 	const chatShown = activeIsChat || showStoredChat;
+	const liveChat = useMemo(
+		() =>
+			activeIsChat &&
+			activeTerminalId &&
+			host &&
+			hostUrl &&
+			!hostCompatibility.incompatible &&
+			!(cloud && sandboxRefusal)
+				? { sessionId: activeTerminalId, host, hostUrl }
+				: null,
+		[
+			activeIsChat,
+			activeTerminalId,
+			host,
+			hostUrl,
+			hostCompatibility.incompatible,
+			cloud,
+			sandboxRefusal,
+		],
+	);
+	const [lastChat, setLastChat] = useState(liveChat);
+	useEffect(() => {
+		if (liveChat) setLastChat(liveChat);
+	}, [liveChat]);
+	// The unsent prompts live in the chat view, so it stays mounted, hidden,
+	// while the host is offline and sends them when the host is back.
+	const mountedChat = keptChat({
+		live: liveChat,
+		last: lastChat,
+		activeSessionId: activeTerminalId,
+		sessionGone:
+			host !== null && terminalsReady && !terminalsFailed && !activeRow,
+	});
 	const composerAsChat = chatShown || awaitingStoredChat;
 	useEffect(() => {
 		if (
@@ -1340,6 +1374,35 @@ export function WorkspaceScreen() {
 						: composerBottom,
 				}}
 			>
+				{mountedChat && id ? (
+					<View
+						accessibilityElementsHidden={!liveChat}
+						className={liveChat ? "flex-1" : "absolute inset-0 opacity-0"}
+						importantForAccessibility={
+							liveChat ? "auto" : "no-hide-descendants"
+						}
+						key={mountedChat.sessionId}
+						pointerEvents={liveChat ? "auto" : "none"}
+					>
+						<ChatSessionView
+							holdPendingPrompts={!activeRow || activeRow.chat?.live === false}
+							host={mountedChat.host}
+							hostUrl={mountedChat.hostUrl}
+							onOpenSession={openSession}
+							onPendingPromptsSent={clearPendingPrompts}
+							pendingPrompts={pendingPrompts}
+							storedSessionId={
+								storedChatOf[mountedChat.sessionId] ?? mountedChat.sessionId
+							}
+							onOpenPullRequests={openPullRequests}
+							onTap={dismissComposer}
+							pullRequestChip={chatPullRequestChip}
+							ref={chatRef}
+							sessionId={mountedChat.sessionId}
+							workspaceId={id}
+						/>
+					</View>
+				) : null}
 				{hostCompatibility.incompatible ? (
 					<WorkspacePlaceholder
 						body={t({
@@ -1359,24 +1422,7 @@ export function WorkspaceScreen() {
 						onRetry={retrySandbox}
 						refreshing={refreshing}
 					/>
-				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
-					<ChatSessionView
-						holdPendingPrompts={activeRow?.chat?.live === false}
-						host={host}
-						hostUrl={hostUrl}
-						key={activeTerminalId}
-						onOpenSession={openSession}
-						onPendingPromptsSent={clearPendingPrompts}
-						pendingPrompts={pendingPrompts}
-						storedSessionId={storedChatOf[activeTerminalId] ?? activeTerminalId}
-						onOpenPullRequests={openPullRequests}
-						onTap={dismissComposer}
-						pullRequestChip={chatPullRequestChip}
-						ref={chatRef}
-						sessionId={activeTerminalId}
-						workspaceId={id}
-					/>
-				) : showStoredChat && activeTerminalId && id ? (
+				) : liveChat ? null : showStoredChat && activeTerminalId && id ? (
 					<StoredChatView
 						history={
 							!storedChat.failed
