@@ -61,7 +61,18 @@ const config: Configuration = {
 		},
 	},
 
-	deb: { ...baseConfig.deb, packageName: "superset-canary" },
+	deb: {
+		...baseConfig.deb,
+		packageName: "paradev-canary",
+		fpm: [
+			"--provides",
+			"superset-canary",
+			"--conflicts",
+			"superset-canary",
+			"--replaces",
+			"superset-canary",
+		],
+	},
 
 	linux: {
 		...baseConfig.linux,

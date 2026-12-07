@@ -496,10 +496,6 @@ msgstr "{0} kết thúc bằng {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} tệp đã tồn tại trong {where}. Bạn có muốn thay thế chúng không?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} GB-giờ"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "Đã cài {0}"
@@ -9839,9 +9835,6 @@ msgstr "Cổng"
 
 msgid "Gates open"
 msgstr "Cổng còn mở"
-
-msgid "GB-hours"
-msgstr "GB-giờ"
 
 msgid "General"
 msgstr "Chung"

@@ -496,10 +496,6 @@ msgstr "{0}，尾号{1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}中已存在{0}个文件。是否要替换它们？"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} GB 小时"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0}已安装"
@@ -9839,9 +9835,6 @@ msgstr "关卡"
 
 msgid "Gates open"
 msgstr "已开启关卡"
-
-msgid "GB-hours"
-msgstr "GB 小时"
 
 msgid "General"
 msgstr "通用"

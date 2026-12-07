@@ -16,7 +16,7 @@ export function cloudUsageRoute(to: CloudUsageTarget) {
 			return linkOptions({
 				to: "/settings/cloud-usage/workspaces/$workspaceId",
 				params: { workspaceId: to.workspaceId },
-				search: { period: to.period },
+				search: { period: to.period, rows: to.rows, page: to.page },
 			});
 		case "billing":
 			return linkOptions({ to: "/settings/billing" });

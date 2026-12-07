@@ -18,10 +18,10 @@ import { periodParam } from "../../utils/periodParam";
 import { pricedPages } from "../../utils/priced";
 import { ROWS_PER_PAGE } from "../../utils/workspacesFilters";
 import { PageHeader } from "../PageHeader";
+import { Pager } from "../Pager";
 import { PeriodPicker } from "../PeriodPicker";
 import { QueryStatus } from "../QueryStatus";
 import { WorkspacesTable } from "../WorkspacesTable";
-import { Pager } from "./components/Pager";
 import { WorkspacesToolbar } from "./components/WorkspacesToolbar";
 
 const DEFAULT_ROWS = ROWS_PER_PAGE[0];
@@ -51,7 +51,7 @@ export function CloudWorkspacesPage({
 	byPerson,
 	today,
 }: CloudWorkspacesPageProps) {
-	const workspaces = pricedPages(unpriced, periods.data?.unlimited === true);
+	const workspaces = pricedPages(unpriced);
 	const param = periodParam(periods.data?.items, period);
 	/** Any change but the page itself goes back to the first page. */
 	const to = (next: WorkspacesFilters): WorkspacesTarget => ({

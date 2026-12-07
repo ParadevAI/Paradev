@@ -13,6 +13,7 @@ import {
 import { useUsageFormat } from "../../hooks/useUsageFormat";
 import type { CloudUsage } from "../../types";
 import { billingDays } from "../../utils/billingDay";
+import type { Priced } from "../../utils/priced";
 import { Section } from "../Section";
 
 const TICK_STEP_DAYS = 5;
@@ -22,27 +23,20 @@ const LAST_TICK_GAP_DAYS = 2;
 const EVERY_DAY_MAX_DAYS = 7;
 
 interface UsageByDayProps {
-	usage: CloudUsage;
-	/** An unlimited plan has no price, so the chart counts GB-hours. */
-	unlimited: boolean;
+	usage: Priced<CloudUsage>;
 	title: ReactNode;
 	/** The billing day (Pacific) the chart counts as today; days after it have no value. */
 	today: string;
 }
 
-export function UsageByDay({
-	usage,
-	unlimited,
-	title,
-	today,
-}: UsageByDayProps) {
+export function UsageByDay({ usage, title, today }: UsageByDayProps) {
 	const { t } = useLingui();
-	const { formatCurrency, formatDate, formatNumber } = useFormat();
-	const { amount } = useUsageFormat();
+	const { formatCurrency, formatDate } = useFormat();
+	const { dollars } = useUsageFormat();
 	const byDay = new Map(usage.items.map((item) => [item.key, item]));
 	const data = billingDays(usage.range).map((day) => {
 		const item = byDay.get(day);
-		const value = (unlimited ? item?.gbHours : item?.usageUsd) ?? 0;
+		const value = item?.usageUsd ?? 0;
 		return { day, value: day > today ? null : value };
 	});
 	const everyDay = data.length <= EVERY_DAY_MAX_DAYS;
@@ -64,20 +58,7 @@ export function UsageByDay({
 		});
 
 	return (
-		<Section
-			title={
-				unlimited ? (
-					<>
-						{title}{" "}
-						<span className="font-normal text-muted-foreground">
-							<Trans>GB-hours</Trans>
-						</span>
-					</>
-				) : (
-					title
-				)
-			}
-		>
+		<Section title={title}>
 			<ChartContainer config={config} className="aspect-auto h-44 w-full">
 				<BarChart data={data} margin={{ left: 0, right: 0, top: 4 }}>
 					<CartesianGrid vertical={false} />
@@ -95,12 +76,10 @@ export function UsageByDay({
 						tickLine={false}
 						axisLine={false}
 						tickFormatter={(value: number) =>
-							unlimited
-								? formatNumber(value, { maximumFractionDigits: 0 })
-								: formatCurrency(value, "USD", {
-										minimumFractionDigits: 0,
-										maximumFractionDigits: 0,
-									})
+							formatCurrency(value, "USD", {
+								minimumFractionDigits: 0,
+								maximumFractionDigits: 0,
+							})
 						}
 					/>
 					<ChartTooltip
@@ -113,12 +92,7 @@ export function UsageByDay({
 									labelFormatter={(_, payload) =>
 										formatDay(payload[0]?.payload.day)
 									}
-									formatter={(value) =>
-										amount({
-											usd: unlimited ? null : Number(value),
-											gbHours: Number(value),
-										})
-									}
+									formatter={(value) => dollars(Number(value))}
 								/>
 							)
 						}

@@ -52,15 +52,13 @@ export function CloudUsagePage({
 	today = billingDate(new Date()),
 }: CloudUsagePageProps) {
 	const param = periodParam(periods.data?.items, period);
-	const unlimited = periods.data?.unlimited === true;
-	const byDay = pricedQuery(unpricedByDay, unlimited);
-	const byPerson = pricedQuery(unpricedByPerson, unlimited);
-	const workspaces = pricedQuery(unpricedWorkspaces, unlimited);
+	const byDay = pricedQuery(unpricedByDay);
+	const byPerson = pricedQuery(unpricedByPerson);
+	const workspaces = pricedQuery(unpricedWorkspaces);
 	const billed = period && !("kind" in period) ? period : undefined;
 	const span = !period ? "lastDays" : billed ? "period" : "range";
 	const allowance = billed?.allowance ? priced(billed.allowance) : null;
-	const unpriced =
-		Boolean(billed?.allowance) && allowance === null && !unlimited;
+	const unpriced = Boolean(billed?.allowance) && allowance === null;
 	const workspaceCount = workspaces.data?.total.workspaces ?? null;
 
 	return (
@@ -132,7 +130,6 @@ export function CloudUsagePage({
 							<UsageByDay
 								today={today}
 								usage={byDay.data}
-								unlimited={unlimited}
 								title={
 									isAdmin ? (
 										<Trans>By day</Trans>
