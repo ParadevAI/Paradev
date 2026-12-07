@@ -4296,9 +4296,6 @@ msgstr "Errore del certificato"
 msgid "Chain of Thought"
 msgstr "Catena di pensiero"
 
-msgid "Change assignee"
-msgstr "Cambia assegnatario"
-
 msgid "Change avatar"
 msgstr "Cambia avatar"
 

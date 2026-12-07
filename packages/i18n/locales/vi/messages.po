@@ -4296,9 +4296,6 @@ msgstr "Lỗi chứng chỉ"
 msgid "Chain of Thought"
 msgstr "Chuỗi suy luận"
 
-msgid "Change assignee"
-msgstr "Đổi người phụ trách"
-
 msgid "Change avatar"
 msgstr "Đổi ảnh đại diện"
 

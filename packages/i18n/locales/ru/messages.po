@@ -4296,9 +4296,6 @@ msgstr "Ошибка сертификата"
 msgid "Chain of Thought"
 msgstr "Цепочка рассуждений"
 
-msgid "Change assignee"
-msgstr "Изменить исполнителя"
-
 msgid "Change avatar"
 msgstr "Сменить аватар"
 

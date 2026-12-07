@@ -4296,9 +4296,6 @@ msgstr "Chyba certifikátu"
 msgid "Chain of Thought"
 msgstr "Řetězec úvah"
 
-msgid "Change assignee"
-msgstr "Změnit řešitele"
-
 msgid "Change avatar"
 msgstr "Změnit avatar"
 

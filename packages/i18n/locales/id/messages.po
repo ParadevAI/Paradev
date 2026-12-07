@@ -4296,9 +4296,6 @@ msgstr "Kesalahan Sertifikat"
 msgid "Chain of Thought"
 msgstr "Rantai Pemikiran"
 
-msgid "Change assignee"
-msgstr "Ubah penerima tugas"
-
 msgid "Change avatar"
 msgstr "Ganti avatar"
 

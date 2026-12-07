@@ -4296,9 +4296,6 @@ msgstr "証明書エラー"
 msgid "Chain of Thought"
 msgstr "思考プロセス"
 
-msgid "Change assignee"
-msgstr "担当者を変更"
-
 msgid "Change avatar"
 msgstr "アバターを変更"
 

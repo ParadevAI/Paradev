@@ -4296,9 +4296,6 @@ msgstr "證書錯誤"
 msgid "Chain of Thought"
 msgstr "思維鏈"
 
-msgid "Change assignee"
-msgstr "變更負責人"
-
 msgid "Change avatar"
 msgstr "更換頭像"
 

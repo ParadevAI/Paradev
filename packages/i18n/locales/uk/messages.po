@@ -4290,9 +4290,6 @@ msgstr "Помилка сертифіката"
 msgid "Chain of Thought"
 msgstr "Хід міркувань"
 
-msgid "Change assignee"
-msgstr "Змінити виконавця"
-
 msgid "Change avatar"
 msgstr "Змінити аватар"
 

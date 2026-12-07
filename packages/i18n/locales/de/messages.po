@@ -4296,9 +4296,6 @@ msgstr "Zertifikatsfehler"
 msgid "Chain of Thought"
 msgstr "Gedankenkette"
 
-msgid "Change assignee"
-msgstr "Zuständigkeit ändern"
-
 msgid "Change avatar"
 msgstr "Avatar ändern"
 

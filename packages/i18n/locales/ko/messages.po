@@ -4296,9 +4296,6 @@ msgstr "인증서 오류"
 msgid "Chain of Thought"
 msgstr "생각의 흐름"
 
-msgid "Change assignee"
-msgstr "담당자 변경"
-
 msgid "Change avatar"
 msgstr "아바타 변경"
 

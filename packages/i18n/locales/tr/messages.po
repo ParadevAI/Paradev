@@ -4296,9 +4296,6 @@ msgstr "Sertifika hatası"
 msgid "Chain of Thought"
 msgstr "Düşünce zinciri"
 
-msgid "Change assignee"
-msgstr "Atananı değiştir"
-
 msgid "Change avatar"
 msgstr "Avatarı değiştir"
 

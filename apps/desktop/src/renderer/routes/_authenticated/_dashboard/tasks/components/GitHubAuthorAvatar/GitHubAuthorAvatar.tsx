@@ -12,6 +12,7 @@ export function GitHubAuthorAvatar({
 }: GitHubAuthorAvatarProps) {
 	return (
 		<Avatar
+			aria-hidden
 			className={cn(
 				"size-4 shrink-0 rounded-full ring-1 ring-border/50",
 				className,

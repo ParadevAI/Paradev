@@ -4296,9 +4296,6 @@ msgstr "Certificaatfout"
 msgid "Chain of Thought"
 msgstr "Gedachtegang"
 
-msgid "Change assignee"
-msgstr "Toegewezen persoon wijzigen"
-
 msgid "Change avatar"
 msgstr "Avatar wijzigen"
 
