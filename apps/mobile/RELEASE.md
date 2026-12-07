@@ -82,10 +82,10 @@ rejections in this category are one of these.
       enforces it.
       Reviewers sign in with Sign in with Apple as a new free account every
       time, so they always see the paywall.
-- [ ] Every `UIBackgroundModes` entry has a feature the reviewer can reach, and
-      the voice-mode recording on a physical device is in the version's App
-      Review attachment (2.5.4). Attachments do not carry over to a new
-      version, and the review notes say the recording is attached.
+- [ ] Every `UIBackgroundModes` entry has a feature the reviewer can reach
+      (2.5.4). App Review accepted the voice-mode recording with 1.2.2, so the
+      notes no longer mention one. Attachments do not carry over to a new
+      version: attach a new recording only when a background mode changes.
 - [ ] The review notes are 4,000 characters or fewer (App Store Connect
       rejects longer notes; `store.config.test.ts` enforces it).
 - [ ] Sign in with Apple is present on the sign-in screen whenever any other
