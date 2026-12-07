@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { basename, isAbsolute, join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import type { NodeWebSocket } from "@hono/node-ws";
+import * as Sentry from "@sentry/node";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
 import { hasRunningForegroundProcess } from "@superset/pty-daemon/process-tree";
 import {
@@ -51,6 +52,7 @@ import {
 	inaccessiblePathMessage,
 } from "../runtime/path-state/index.ts";
 import { awaitSandboxCheckout } from "../runtime/sandbox-checkout";
+import { boxLogsEnabled } from "../sentry.ts";
 import { issueAttributionToken } from "../terminal-agents/attribution-token.ts";
 import { sweepAgentBindingsAfterDaemonLoss } from "../terminal-agents/daemon-loss-sweep.ts";
 import { terminalHarnessSession } from "../terminal-agents/harness-session-ref.ts";
@@ -378,6 +380,8 @@ const WS_SEND_BUFFER_CAP_BYTES = 8 * 1024 * 1024;
 // so dropping it would only force a redial when it comes back.
 const CLIENT_PING_INTERVAL_MS = 15_000;
 const CLIENT_PONG_MISS_LIMIT = 2;
+const ROUND_TRIP_LOG_INTERVAL_MS = 5 * 60_000;
+const MAX_PINGS_IN_FLIGHT = 8;
 const SOCKET_OPEN = 1;
 const SOCKET_CLOSING = 2;
 const SOCKET_CLOSED = 3;
@@ -398,16 +402,28 @@ type TerminalSocket = {
 	raw?: { readonly bufferedAmount?: number; terminate?: () => void };
 };
 
+type TerminalClientOrigin = {
+	transport?: "desktop" | "mobile";
+	cfSite?: string;
+	cfCountry?: string;
+};
+
 /**
  * Per-socket ping bookkeeping. `answered` marks a client that speaks pong;
  * only those are ever dropped for silence, so builds predating the message
  * keep the old (never reaped) behaviour. Keyed weakly: a socket that leaves
  * by any path takes its entry with it.
  */
-const socketLiveness = new WeakMap<
-	TerminalSocket,
-	{ answered: boolean; unansweredPings: number }
->();
+export type ClientLiveness = {
+	answered: boolean;
+	unansweredPings: number;
+	pingsSentAt: number[];
+	roundTripsMs: number[];
+	roundTripsSince: number;
+	origin: TerminalClientOrigin;
+};
+
+const socketLiveness = new WeakMap<TerminalSocket, ClientLiveness>();
 /** Sockets that dialed with `?seq=`; only these can be told their position. */
 const seqSockets = new WeakSet<TerminalSocket>();
 let clientPingIntervalMs = CLIENT_PING_INTERVAL_MS;
@@ -1892,7 +1908,91 @@ function pingSocket(ws: TerminalSocket) {
 	const liveness = socketLiveness.get(ws);
 	if (!liveness) return;
 	liveness.unansweredPings += 1;
+	if (liveness.pingsSentAt.length >= MAX_PINGS_IN_FLIGHT) {
+		liveness.pingsSentAt.shift();
+	}
+	liveness.pingsSentAt.push(Date.now());
 	sendMessage(ws, { type: "ping" });
+}
+
+export function newClientLiveness(
+	origin: TerminalClientOrigin,
+	at: number,
+): ClientLiveness {
+	return {
+		answered: false,
+		unansweredPings: 0,
+		pingsSentAt: [],
+		roundTripsMs: [],
+		roundTripsSince: at,
+		origin,
+	};
+}
+
+/** Pongs carry no id; the socket keeps order, so a pong answers the oldest ping. */
+export function recordPong(
+	liveness: ClientLiveness,
+	at: number,
+): number | undefined {
+	const sentAt = liveness.pingsSentAt.shift();
+	if (sentAt === undefined) return undefined;
+	const ms = at - sentAt;
+	liveness.roundTripsMs.push(ms);
+	return ms;
+}
+
+export function takeRoundTripSummary(
+	liveness: ClientLiveness,
+	at: number,
+): { count: number; minMs: number; medianMs: number; maxMs: number } | null {
+	const samples = liveness.roundTripsMs;
+	if (!samples.length) return null;
+	if (at - liveness.roundTripsSince < ROUND_TRIP_LOG_INTERVAL_MS) return null;
+	const sorted = [...samples].sort((a, b) => a - b);
+	liveness.roundTripsMs = [];
+	liveness.roundTripsSince = at;
+	return {
+		count: sorted.length,
+		minMs: sorted[0] ?? 0,
+		medianMs: sorted[Math.floor((sorted.length - 1) / 2)] ?? 0,
+		maxMs: sorted[sorted.length - 1] ?? 0,
+	};
+}
+
+function noteRoundTrip(terminalId: string, liveness: ClientLiveness) {
+	if (!boxLogsEnabled()) return;
+	const at = Date.now();
+	recordPong(liveness, at);
+	const summary = takeRoundTripSummary(liveness, at);
+	if (!summary) return;
+	const { transport, cfSite, cfCountry } = liveness.origin;
+	Sentry.logger.info("terminal.round_trip", {
+		"log.source": "terminal",
+		"terminal.id": terminalId,
+		"rtt.count": summary.count,
+		"rtt.min_ms": summary.minMs,
+		"rtt.median_ms": summary.medianMs,
+		"rtt.max_ms": summary.maxMs,
+		...(transport && { "client.transport": transport }),
+		...(cfSite && { "client.cf_site": cfSite }),
+		...(cfCountry && { "client.cf_country": cfCountry }),
+	});
+}
+
+export function terminalClientOrigin(
+	header: (name: string) => string | undefined,
+): TerminalClientOrigin {
+	const userAgent = header("user-agent") ?? "";
+	const transport = /\bElectron\//.test(userAgent)
+		? "desktop"
+		: /\b(iPhone|iPad)\b/.test(userAgent)
+			? "mobile"
+			: undefined;
+	const cfSite = /-([A-Z]{3})$/.exec(header("cf-ray") ?? "")?.[1];
+	const country = header("cf-ipcountry");
+	const cfCountry =
+		country && /^[A-Z0-9]{2}$/.test(country) ? country : undefined;
+	return { transport, cfSite, cfCountry };
 }
 
 /**
@@ -3723,6 +3823,7 @@ export function registerWorkspaceTerminalRoute({
 			// never queues behind Chromium's 6-per-origin HTTP socket pool.
 			const createRequested = c.req.query("create") === "1";
 			const requestedThemeType = parseThemeType(c.req.query("themeType"));
+			const clientOrigin = terminalClientOrigin((name) => c.req.header(name));
 			let requestedColors: TerminalColors | undefined;
 			try {
 				requestedColors = terminalColorsSchema.parse(
@@ -3739,7 +3840,7 @@ export function registerWorkspaceTerminalRoute({
 				// Ping straight away so a client that speaks pong declares itself
 				// within a round trip, not after the first sweep interval — a
 				// phone can go half-open inside that window.
-				socketLiveness.set(ws, { answered: false, unansweredPings: 0 });
+				socketLiveness.set(ws, newClientLiveness(clientOrigin, Date.now()));
 				pingSocket(ws);
 				ensureClientLivenessSweep();
 
@@ -3946,7 +4047,10 @@ export function registerWorkspaceTerminalRoute({
 					const liveness = socketLiveness.get(ws);
 					if (liveness) liveness.unansweredPings = 0;
 					if (message.type === "pong") {
-						if (liveness) liveness.answered = true;
+						if (liveness) {
+							liveness.answered = true;
+							noteRoundTrip(session.terminalId, liveness);
+						}
 						return;
 					}
 
