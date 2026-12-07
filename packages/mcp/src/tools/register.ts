@@ -7,8 +7,6 @@ import {
 import { registerOperation } from "../register-operation";
 
 import * as agentsList from "./agents/list";
-import * as hostsList from "./hosts/list";
-import * as organizationMembersList from "./organization/members/list";
 import * as pagesCommentsList from "./pages/comments/list";
 import * as pagesCommentsReply from "./pages/comments/reply";
 import * as pagesCommentsResolve from "./pages/comments/resolve";
@@ -18,13 +16,6 @@ import * as pagesPublish from "./pages/publish";
 import * as pagesPull from "./pages/pull";
 import * as pagesStorage from "./pages/storage";
 import * as pagesVersions from "./pages/versions";
-import * as projectsList from "./projects/list";
-import * as tasksCreate from "./tasks/create";
-import * as tasksDelete from "./tasks/delete";
-import * as tasksGet from "./tasks/get";
-import * as tasksList from "./tasks/list";
-import * as tasksStatusesList from "./tasks/statuses/list";
-import * as tasksUpdate from "./tasks/update";
 import * as terminalsClose from "./terminals/close";
 import * as terminalsCreate from "./terminals/create";
 import * as terminalsList from "./terminals/list";
@@ -36,13 +27,6 @@ import * as workspacesList from "./workspaces/list";
 import * as workspacesUpdate from "./workspaces/update";
 
 const REGISTRARS = [
-	tasksList,
-	tasksGet,
-	tasksCreate,
-	tasksUpdate,
-	tasksDelete,
-	tasksStatusesList,
-	organizationMembersList,
 	workspacesList,
 	workspacesCreate,
 	workspacesUpdate,
@@ -62,8 +46,6 @@ const REGISTRARS = [
 	pagesCommentsList,
 	pagesCommentsReply,
 	pagesCommentsResolve,
-	projectsList,
-	hostsList,
 ];
 
 export interface RegisterToolsOptions {
