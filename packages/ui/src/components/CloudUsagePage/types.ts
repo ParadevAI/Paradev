@@ -57,11 +57,18 @@ export interface WorkspacesFilters {
 	page?: number;
 }
 
+/** The Workspace page's Boots table paging, kept in the URL. */
+export type WorkspacePaging = Pick<WorkspacesFilters, "rows" | "page">;
+
 /** A place in the cloud usage pages; each app maps it to its own router. `period` is a period id, absent for the newest. */
 export type CloudUsageTarget =
 	| { view: "overview"; period?: string }
 	| ({ view: "workspaces"; period?: string } & WorkspacesFilters)
-	| { view: "workspace"; workspaceId: string; period?: string }
+	| ({
+			view: "workspace";
+			workspaceId: string;
+			period?: string;
+	  } & WorkspacePaging)
 	| { view: "billing" };
 
 export type WorkspacesTarget = Extract<

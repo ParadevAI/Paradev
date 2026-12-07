@@ -32,6 +32,7 @@ const meta = {
 		Link: StoryLink,
 		navigate: () => undefined,
 		today: STORY_TODAY,
+		paging: {},
 		...workspaceArgs("asleep"),
 	},
 } satisfies Meta<typeof CloudWorkspacePage>;
@@ -41,6 +42,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Desktop: Story = { args: { openWorkspace } };
 export const Web: Story = {};
+export const SecondPage: Story = { args: { paging: { page: 2 } } };
 export const CustomRange: Story = { args: rangeArgs.workspace };
 export const Failed: Story = { args: workspaceArgs("failed") };
 export const Running: Story = { args: workspaceArgs("awake") };

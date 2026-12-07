@@ -20,10 +20,12 @@ import type {
 	CloudUsage,
 	CloudUsageLink,
 	CloudUsageTarget,
+	WorkspacePaging,
 } from "../../types";
 import { periodParam } from "../../utils/periodParam";
 import { pricedPages, pricedQuery } from "../../utils/priced";
 import { workspaceOf } from "../../utils/workspaceOf";
+import { ROWS_PER_PAGE } from "../../utils/workspacesFilters";
 import { PageHeader } from "../PageHeader";
 import { PeriodPicker } from "../PeriodPicker";
 import { Person } from "../Person";
@@ -31,6 +33,8 @@ import { QueryStatus } from "../QueryStatus";
 import { Section } from "../Section";
 import { StatusBadge } from "../StatusBadge";
 import { BootsTable } from "./components/BootsTable";
+
+const DEFAULT_ROWS = ROWS_PER_PAGE[0];
 
 interface CloudWorkspacePageProps {
 	Link: CloudUsageLink;
@@ -43,6 +47,7 @@ interface CloudWorkspacePageProps {
 	/** The workspace's usage over all time, for its name when the period has no row. */
 	allTime: CloudQuery<CloudUsage>;
 	boots: CloudPages<CloudBoots>;
+	paging: WorkspacePaging;
 	/** Where the app can open the workspace. */
 	openWorkspace?: (workspaceId: string) => ReactNode;
 	/** The billing day (Pacific) the picker counts as today; the current one by default. */
@@ -58,6 +63,7 @@ export function CloudWorkspacePage({
 	workspace: unpriced,
 	allTime,
 	boots: unpricedBoots,
+	paging,
 	openWorkspace,
 	today,
 }: CloudWorkspacePageProps) {
@@ -76,7 +82,12 @@ export function CloudWorkspacePage({
 			period={period}
 			today={today}
 			onChange={(id) =>
-				navigate({ view: "workspace", workspaceId, period: id })
+				navigate({
+					view: "workspace",
+					workspaceId,
+					period: id,
+					rows: paging.rows,
+				})
 			}
 		/>
 	);
@@ -199,7 +210,29 @@ export function CloudWorkspacePage({
 				))}
 			</dl>
 			<Section title={<Trans>Boots</Trans>}>
-				<BootsTable pages={boots} />
+				<BootsTable
+					pages={boots}
+					rowCount={row.boots}
+					page={(paging.page ?? 1) - 1}
+					onPage={(next) =>
+						navigate({
+							view: "workspace",
+							workspaceId,
+							period: param,
+							rows: paging.rows,
+							page: next === 0 ? undefined : next + 1,
+						})
+					}
+					rows={paging.rows ?? DEFAULT_ROWS}
+					onRows={(rows) =>
+						navigate({
+							view: "workspace",
+							workspaceId,
+							period: param,
+							rows: rows === DEFAULT_ROWS ? undefined : rows,
+						})
+					}
+				/>
 			</Section>
 		</div>
 	);
