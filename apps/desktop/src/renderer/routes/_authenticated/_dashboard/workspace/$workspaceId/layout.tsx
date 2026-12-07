@@ -165,12 +165,9 @@ function WorkspaceLayout() {
 	const missConfirmed = useWorkspaceMissVerdict(
 		{
 			workspaceId,
-			workspaceFound:
-				workspace !== null ||
-				cloudWorkspace !== null ||
-				archivedCloudWorkspace !== null,
+			workspaceFound: workspace !== null,
 			suspended: pendingTransaction !== null || failedEntry !== null,
-			hostsEnumerated: hostsSettled && cloudFlag !== undefined,
+			hostsEnumerated: hostsSettled,
 			hasLiveTargets: cache.hasLiveTargets || cloudEnabled,
 			mirrorSettled: isReady,
 		},
