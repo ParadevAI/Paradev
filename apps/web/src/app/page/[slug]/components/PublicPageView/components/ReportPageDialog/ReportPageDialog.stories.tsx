@@ -171,13 +171,27 @@ export const ReopenAfterSubmit: Story = {
 	play: async ({ canvasElement }) => {
 		const dialog = await fillAndSend(canvasElement);
 		await dialog.findByText("Thanks, we got it");
-		const footer = document.querySelector('[data-slot="dialog-footer"]');
+		const element = within(document.body).getByRole("dialog");
+		const height = element.offsetHeight;
+		const footer = element.querySelector('[data-slot="dialog-footer"]');
 		if (!(footer instanceof HTMLElement)) throw new Error("Footer missing");
+		const closing: { thanks: boolean; height: number }[] = [];
+		const sample = () => {
+			if (!element.isConnected) return;
+			closing.push({
+				thanks: element.textContent?.includes("Thanks, we got it") ?? false,
+				height: element.offsetHeight,
+			});
+			requestAnimationFrame(sample);
+		};
 		await userEvent.click(
 			within(footer).getByRole("button", { name: "Close" }),
 		);
-		await waitFor(() =>
-			expect(within(document.body).queryByRole("dialog")).toBeNull(),
+		sample();
+		await waitFor(() => expect(element.isConnected).toBe(false));
+		await expect(closing.length).toBeGreaterThan(0);
+		await expect(closing).toEqual(
+			closing.map(() => ({ thanks: true, height })),
 		);
 		const reopened = await openDialog(canvasElement);
 		await expect(reopened.getByText("Report this page")).toBeVisible();

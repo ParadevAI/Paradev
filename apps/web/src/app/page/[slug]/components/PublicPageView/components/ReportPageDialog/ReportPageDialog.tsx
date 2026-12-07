@@ -59,11 +59,6 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 		report.reset();
 	};
 
-	const close = () => {
-		setOpen(false);
-		reset();
-	};
-
 	const submit = () => {
 		if (!reason) {
 			setReasonMissing(true);
@@ -89,8 +84,8 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 			modal
 			open={open}
 			onOpenChange={(next) => {
+				if (next) reset();
 				setOpen(next);
-				if (!next) reset();
 			}}
 		>
 			<DialogTrigger asChild>
@@ -122,7 +117,7 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 							</DialogDescription>
 						</DialogHeader>
 						<DialogFooter>
-							<Button onClick={close}>
+							<Button onClick={() => setOpen(false)}>
 								<Trans>Close</Trans>
 							</Button>
 						</DialogFooter>
@@ -222,7 +217,7 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 						</div>
 
 						<DialogFooter>
-							<Button variant="ghost" onClick={close}>
+							<Button variant="ghost" onClick={() => setOpen(false)}>
 								<Trans>Cancel</Trans>
 							</Button>
 							<Button onClick={submit} disabled={report.isPending}>
