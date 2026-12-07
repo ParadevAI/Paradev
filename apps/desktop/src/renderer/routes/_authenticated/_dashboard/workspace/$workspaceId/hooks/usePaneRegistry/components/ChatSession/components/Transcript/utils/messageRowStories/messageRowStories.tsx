@@ -1,12 +1,6 @@
 import type { AppRouter } from "@superset/host-service/trpc";
 import { workspaceTrpc } from "@superset/workspace-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-	createMemoryHistory,
-	createRootRoute,
-	createRouter,
-	RouterContextProvider,
-} from "@tanstack/react-router";
 import type { TRPCLink } from "@trpc/client";
 import { TRPCClientError } from "@trpc/client";
 import { observable } from "@trpc/server/observable";
@@ -73,16 +67,9 @@ const hostWorkspaces = {
 	isReady: true,
 } as unknown as NonNullable<ContextType<typeof HostWorkspacesContext>>;
 
-function createStoryRouter() {
-	return createRouter({
-		routeTree: createRootRoute(),
-		history: createMemoryHistory({ initialEntries: ["/"] }),
-	});
-}
-
 /**
  * The context a transcript row reads: the pane's actions, a host client that
- * answers from fixtures, the host's workspaces, and a router to navigate with.
+ * answers from fixtures, and the host's workspaces.
  */
 export function MessageRowStoryHost({
 	actions,
@@ -99,17 +86,14 @@ export function MessageRowStoryHost({
 	const [client] = useState(() =>
 		workspaceTrpc.createClient({ links: [answeringLink(answers)] }),
 	);
-	const [router] = useState(createStoryRouter);
 	return (
 		<QueryClientProvider client={queryClient}>
 			<workspaceTrpc.Provider client={client} queryClient={queryClient}>
-				<RouterContextProvider router={router}>
-					<HostWorkspacesContext.Provider value={hostWorkspaces}>
-						<ChatPaneActionsProvider {...actions}>
-							{children}
-						</ChatPaneActionsProvider>
-					</HostWorkspacesContext.Provider>
-				</RouterContextProvider>
+				<HostWorkspacesContext.Provider value={hostWorkspaces}>
+					<ChatPaneActionsProvider {...actions}>
+						{children}
+					</ChatPaneActionsProvider>
+				</HostWorkspacesContext.Provider>
 			</workspaceTrpc.Provider>
 		</QueryClientProvider>
 	);
