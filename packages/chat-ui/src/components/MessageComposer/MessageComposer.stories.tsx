@@ -366,6 +366,38 @@ export const MentionSearchFailsForQuery: Story = {
 	},
 };
 
+export const MentionSearchFailureClosesMenu: Story = {
+	args: { mentionProviders: [...MENTION_PROVIDERS, FAILS_ON_QUERY] },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await typeInEditor(canvasElement, "@");
+		await expect(await canvas.findByText("No matching issues")).toBeVisible();
+		const status = canvas.getByRole("status");
+		await expect(status).toHaveTextContent("");
+		const added: string[] = [];
+		const observer = new MutationObserver((records) => {
+			for (const record of records) {
+				for (const node of record.addedNodes) {
+					added.push(node.textContent ?? "");
+				}
+			}
+		});
+		observer.observe(status, { childList: true, subtree: true });
+		await userEvent.keyboard("zz");
+		await waitFor(() =>
+			expect(canvas.queryByRole("listbox")).not.toBeInTheDocument(),
+		);
+		await waitFor(() =>
+			expect(canvas.getByRole("status")).toHaveTextContent(
+				"Issues: search failed",
+			),
+		);
+		observer.disconnect();
+		await expect(canvas.getByRole("status")).toBe(status);
+		await expect(added.join("")).toContain("Issues: search failed");
+	},
+};
+
 export const MentionSearchFailsWhileTyping: Story = {
 	args: { mentionProviders: [...MENTION_PROVIDERS, FAILING_SEARCH] },
 	play: async ({ canvasElement }) => {

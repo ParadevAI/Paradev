@@ -38,33 +38,33 @@ export function MentionMenu({
 				providerId: section.providerId,
 				name: section.title || (label ?? ""),
 			}));
-	const announcer = (
-		<output className="sr-only" aria-atomic="false" aria-relevant="additions">
-			{failed.map(({ providerId, name }) => (
-				<span key={providerId}>
-					{t({ message: `${name}: search failed` })}{" "}
-				</span>
-			))}
-		</output>
-	);
-	if (!isOpen) return announcer;
 	return (
-		<div
-			{...(header ? { role: "dialog", "aria-label": label } : {})}
-			className={cn(
-				"relative z-50 w-full rounded-2xl bg-popover/95 p-1.5 shadow-xl ring-1 ring-border backdrop-blur-sm",
-				className,
+		<>
+			<output className="sr-only" aria-atomic="false" aria-relevant="additions">
+				{failed.map(({ providerId, name }) => (
+					<span key={providerId}>
+						{t({ message: `${name}: search failed` })}{" "}
+					</span>
+				))}
+			</output>
+			{isOpen && (
+				<div
+					{...(header ? { role: "dialog", "aria-label": label } : {})}
+					className={cn(
+						"relative z-50 w-full rounded-2xl bg-popover/95 p-1.5 shadow-xl ring-1 ring-border backdrop-blur-sm",
+						className,
+					)}
+				>
+					{header}
+					<div
+						id={listboxId}
+						role="listbox"
+						aria-label={label ?? t({ message: "Suggestions" })}
+					>
+						<MentionList {...list} listboxId={listboxId} />
+					</div>
+				</div>
 			)}
-		>
-			{header}
-			{announcer}
-			<div
-				id={listboxId}
-				role="listbox"
-				aria-label={label ?? t({ message: "Suggestions" })}
-			>
-				<MentionList {...list} listboxId={listboxId} />
-			</div>
-		</div>
+		</>
 	);
 }
