@@ -45,6 +45,10 @@ function refused(): Response {
 
 const API_TIMEOUT_MS = 75_000;
 
+const LATENCY_SAMPLE_RATE = 0.01;
+
+const TRPC_PREFIX = "/trpc/";
+
 function answer(status: number): Response {
 	return new Response(null, { status, headers: CORS_HEADERS });
 }
@@ -93,6 +97,7 @@ function withCors(response: Response): Response {
 
 export default {
 	async fetch(request, env) {
+		const receivedAt = Date.now();
 		assertEnv(env);
 		if (request.method === "OPTIONS") {
 			return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -124,19 +129,46 @@ export default {
 		headers.set("authorization", `Bearer ${hostSecret}`);
 		headers.set(SUPERSET_USER_ID_HEADER, claims.userId);
 		const replayable = request.method === "GET" || request.method === "HEAD";
-		const forward = (target: string) => {
+		const asksApi = claims.port === SANDBOX_PORTS.hostService;
+		const webSocket =
+			request.headers.get("upgrade")?.toLowerCase() === "websocket";
+		const sampled = webSocket || Math.random() < LATENCY_SAMPLE_RATE;
+		let attempts = 0;
+		const forward = async (target: string) => {
 			const upstream = new URL(`${url.pathname}${url.search}`, target);
 			if (upstream.searchParams.has(SANDBOX_GATE_TICKET_PARAM)) {
 				upstream.searchParams.set(SANDBOX_GATE_TICKET_PARAM, hostSecret);
 			}
-			return fetch(upstream, {
+			const sentAt = Date.now();
+			const response = await fetch(upstream, {
 				method: request.method,
 				headers,
 				body: replayable ? undefined : request.body,
 				redirect: "manual",
 			});
+			attempts += 1;
+			if (sampled) {
+				const answeredAt = Date.now();
+				console.log({
+					message: "[gate] box response",
+					ms: answeredAt - receivedAt,
+					boxMs: answeredAt - sentAt,
+					status: response.status,
+					method: request.method,
+					webSocket,
+					colo: request.cf?.colo ?? null,
+					country: request.cf?.country ?? null,
+					workspaceId: claims.workspaceId,
+					port: claims.port,
+					procedure:
+						asksApi && !webSocket && url.pathname.startsWith(TRPC_PREFIX)
+							? url.pathname.slice(TRPC_PREFIX.length)
+							: null,
+					attempt: attempts,
+				});
+			}
+			return response;
 		};
-		const asksApi = claims.port === SANDBOX_PORTS.hostService;
 
 		if (!claims.target) {
 			const current = asksApi ? await askApi(env, ticket) : null;
