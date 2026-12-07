@@ -362,7 +362,7 @@ export function NewChatWidget({
 					params: {
 						presetId: launchPresetId,
 						agentLabel: selectedAgent?.label ?? "",
-						hostUrl: selectedTarget?.hostUrl ?? "",
+						machineId: selectedTarget?.machineId ?? "",
 						projectId: isCloudTarget ? "" : (selectedTarget?.projectId ?? ""),
 						agent:
 							(selectedAgent && "id" in selectedAgent

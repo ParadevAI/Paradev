@@ -5,6 +5,7 @@ import { posthog } from "@/lib/posthog";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { OptionRow } from "@/screens/(authenticated)/components/OptionRow";
 import { useAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
+import { useMachineHostUrl } from "@/screens/(authenticated)/hooks/useMachineHostUrl";
 
 /**
  * One group of the model catalog — the pinned releases the main list keeps
@@ -13,13 +14,15 @@ import { useAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAg
 export function ModelGroupScreen() {
 	const router = useRouter();
 	const insets = useSafeAreaInsets();
-	const { presetId, group, hostUrl, agent, projectId } = useLocalSearchParams<{
-		presetId?: string;
-		hostUrl?: string;
-		projectId?: string;
-		agent?: string;
-		group?: string;
-	}>();
+	const { presetId, group, machineId, agent, projectId } =
+		useLocalSearchParams<{
+			presetId?: string;
+			machineId?: string;
+			projectId?: string;
+			agent?: string;
+			group?: string;
+		}>();
+	const hostUrl = useMachineHostUrl(machineId);
 	const launchPresetId = presetId || null;
 	const { models, model } = useAgentLaunchPreferences(launchPresetId, {
 		hostUrl,
