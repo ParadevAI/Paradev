@@ -32,9 +32,20 @@ export function createStepGrid(clock: () => number | undefined = frameTime) {
 			? undefined
 			: (Math.atan2(y, x) / (2 * Math.PI)) * FRAME_MS + FRAME_MS / 2;
 
+	let anchorTime: number | undefined;
+	let frameAnchor: number | undefined;
+	const anchorForFrame = () => {
+		const time = clock();
+		if (time === undefined || time !== anchorTime) {
+			observe();
+			anchorTime = time;
+			frameAnchor = grid();
+		}
+		return frameAnchor;
+	};
+
 	function onStart(event: AnimationEventLike) {
-		observe();
-		const anchor = grid();
+		const anchor = anchorForFrame();
 		if (anchor === undefined) return;
 		const target = event.target as Partial<Animatable>;
 		for (const animation of target.getAnimations?.() ?? []) {
