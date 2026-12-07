@@ -1,5 +1,5 @@
 ---
-title: "How to Get Notified When Claude Code or Codex Finishes or Needs Input (2026)"
+title: "Get Notified When Claude Code or Codex Needs Input (2026)"
 description: "Every way to get a desktop or phone notification when a coding agent finishes or waits for approval: Claude Code hooks and Remote Control push, the Codex notify setting, the terminal bell, push services such as ntfy, and Paradev across many sessions."
 date: 2026-12-07
 lastUpdated: 2026-12-07
@@ -79,7 +79,7 @@ Claude Code has three built-in routes: a notification channel setting, hooks, an
 
 On Linux the guide uses `notify-send 'Claude Code' 'Claude Code needs your attention'`. An empty `matcher` fires on every notification type. Set it to `permission_prompt` to fire when a tool approval has waited about six seconds, or to `idle_prompt` to fire about 60 seconds after Claude finished and you have not typed.
 
-**Stop hook.** The hooks reference lists `Stop` as the event for when Claude finishes responding. Use it for an alert after every turn.
+**Stop hook.** The hooks reference lists `Stop` as the event for when Claude finishes responding. Use it for an alert each time Claude completes a response.
 
 **Remote Control push.** Per the [Remote Control docs](https://code.claude.com/docs/en/remote-control), start Remote Control with `claude remote-control` or `/remote-control`, install the Claude app, allow notifications, then run `/config` and turn on **Push when actions required**, **Push when Claude decides**, or both. Claude Code skips the push while you type in the connected terminal. Remote Control needs a Pro, Max, Ultra, Team, or Enterprise plan and does not support API keys.
 
@@ -101,7 +101,7 @@ For a phone, OpenAI's [remote connections page](https://learn.chatgpt.com/docs/r
 
 ## How do I send a hook to my phone?
 
-Point the hook's command at a push service. [ntfy](https://docs.ntfy.sh/publish/) publishes a message with one HTTP request, `curl -d "Backup successful" ntfy.sh/mytopic`, and its phone app shows it as a notification. Put that command in a Claude Code hook:
+Point the hook's command at a push service. [ntfy](https://docs.ntfy.sh/publish/) publishes a message with one HTTP request, `curl -d "Backup successful" ntfy.sh/mytopic` in its docs, and its phone app shows it as a notification. Put that command in a Claude Code hook:
 
 ```json
 {
@@ -112,7 +112,7 @@ Point the hook's command at a push service. [ntfy](https://docs.ntfy.sh/publish/
         "hooks": [
           {
             "type": "command",
-            "command": "curl -s -d 'Claude Code needs approval' ntfy.sh/mytopic"
+            "command": "curl -s --max-time 5 -d 'Claude Code needs approval' https://ntfy.sh/claude-7f3k9x2m4q"
           }
         ]
       }

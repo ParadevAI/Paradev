@@ -32,12 +32,12 @@ This guide is for a team whose bug reports and small requests already arrive in 
 
 ## How can my team start Claude Code or Codex from a Slack message to fix a reported bug and open a draft pull request?
 
-Create a Paradev automation with a Slack trigger on your bug channel, pick Claude Code or Codex as its agent, and give it a prompt that ends with `gh pr create --draft`. After that, each bug report posted in the channel starts the agent on the machine you chose, and the fix comes back as a draft pull request for a person to review.
+Create a Paradev automation with a Slack trigger on your bug channel, pick Claude Code or Codex as its agent, and give it a prompt that tells the agent to open a draft pull request with `gh pr create --draft`. After that, each bug report posted in the channel starts the agent on the machine you chose, and the fix comes back as a draft pull request for a person to review.
 
-1. **Connect Slack.** In Paradev, connect Slack under **Integrations**.
+1. **Connect Slack.** In Paradev, connect Slack under **Integrations**. The device you pick in step 2 also needs the repository, a signed-in agent, and `gh` signed in to GitHub.
 2. **Create the automation.** Go to **Automations → New automation**. Pick the project, a device that stays online, and Claude Code or Codex as the agent.
-3. **Add the trigger.** Under **Triggers**, add **Slack → Message in channel**, pick `#bugs`, and press **Save**.
-4. **Paste the prompt.** Tell the agent to reproduce the bug with a test, fix it, run the test suite, and open a draft pull request with `gh pr create --draft` that quotes the report and links the Slack message. The [full prompt is below](#option-2-a-slack-trigger-that-runs-your-agent-on-your-machine).
+3. **Add the trigger.** Under **Triggers**, add **Slack → Message in channel**, and pick `#bugs`.
+4. **Paste the prompt.** Tell the agent to reproduce the bug with a test, fix it, run the test suite, and open a draft pull request with `gh pr create --draft` that quotes the report and links the Slack message. The [full prompt is below](#option-2-a-slack-trigger-that-runs-your-agent-on-your-machine). Press **Save**.
 5. **Type the report in Slack.** Post it as a new message in `#bugs`, not as a thread reply:
 
 ```text

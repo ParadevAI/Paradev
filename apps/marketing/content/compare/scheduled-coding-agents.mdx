@@ -95,8 +95,8 @@ stop.
 5. Commit the changes to this branch. Do not push to main or merge.
 ```
 
-3. **What the agent leaves behind.** The run appears under **Run History** with the status **created**, and its workspace holds the commits, the diff, and `MAINTENANCE.md`. To get a draft pull request as well, add one more line to the prompt: "Push this branch and open a draft pull request with `gh pr create --draft`, with MAINTENANCE.md as the description."
-4. **Morning review.** Open the run from the automation's **Run History**. Review the diff and read `MAINTENANCE.md`, then commit and open a PR, or discard the run by deleting the workspace. To test the prompt today, use **Run now** instead of waiting for 3 AM.
+3. **What the agent leaves behind.** The run appears under **Run History** with the status **created**, which means its workspace was created. Open that workspace to find the commits, the diff, and `MAINTENANCE.md`. To get a draft pull request as well, add one more line to the prompt: "Push this branch and open a draft pull request with `gh pr create --draft`, with MAINTENANCE.md as the description."
+4. **Morning review.** Open the run from the automation's **Run History**. Review the diff and read `MAINTENANCE.md`, then open a PR, or discard the run by deleting the workspace. To test the prompt today, use **Run now** instead of waiting for 3 AM.
 
 The [Wake Up to a Finished Audit](https://docs.paradev.com/recipes/nightly-audit) recipe has the same steps in the docs. For a full walkthrough with a read-only first prompt and a review checklist, see [Schedule an agent maintenance check you can review](/blog/scheduled-agent-maintenance).
 

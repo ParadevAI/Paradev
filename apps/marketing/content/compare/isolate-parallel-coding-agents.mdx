@@ -43,12 +43,14 @@ This page is about the isolation decision, ports, and resuming. For worktree bas
 Use one agent, one checkout, one branch, one task. Two agents in the same directory edit the same files and switch the same branch under each other. With plain Git, run these from the main checkout:
 
 ```bash
-# One worktree and one new branch per agent, both based on main
-git worktree add -b agent/auth-fix ../myapp-auth-fix main
-git worktree add -b agent/billing-ui ../myapp-billing-ui main
+# One worktree and one new branch per agent, both based on the current commit
+git worktree add -b agent/auth-fix ../myapp-auth-fix HEAD
+git worktree add -b agent/billing-ui ../myapp-billing-ui HEAD
 
-# Start one agent in each directory, in separate terminals
+# Terminal 1
 cd ../myapp-auth-fix && claude
+
+# Terminal 2
 cd ../myapp-billing-ui && codex
 
 # See every worktree and its branch

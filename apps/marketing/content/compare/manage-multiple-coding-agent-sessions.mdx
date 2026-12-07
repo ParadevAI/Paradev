@@ -78,7 +78,7 @@ The session managers below differ mostly in two things: what status they show fo
 | [amux](https://github.com/mixpeek/amux) | Self-hosted web dashboard on tmux, with Mac and iPhone apps | Claude Code, Codex, Gemini CLI | Dock badge when agents need you | Holds delivery at a usage limit and resumes at the reset. On macOS, workers come back in their own conversation after a reboot. |
 | [Nimbalyst](https://github.com/Nimbalyst/nimbalyst) | Desktop app for macOS, Windows, and Linux, with an iOS app | Codex and Claude Code, with OpenCode and GitHub Copilot in alpha | Session kanban, and an iOS push when an agent is waiting | Search and resume sessions from the board. |
 | [Orca](https://github.com/stablyai/orca) | Desktop app for macOS, Windows, and Linux, with a mobile app | Any CLI agent | Mobile notification when an agent needs you | Not stated |
-| [Paradev](https://docs.paradev.com/agent-status) | Desktop app and `paradev` CLI | Any CLI agent | Board columns for Idle, Working, Needs attention, and Needs review, plus notifications when an agent finishes or waits for input | Agents keep running when you close the window or quit the app. If an agent's terminal dies from a crash or reboot, the pane relaunches the agent with its resume command. |
+| [Paradev](https://docs.paradev.com/agent-status) | Desktop app and `paradev` CLI | Any CLI agent | Board columns for Idle, Working, Needs attention, and Needs review, plus notifications when an agent finishes or waits for input | Agents keep running when you close the window or quit the app. If the terminal of an agent that has a resume command, such as Claude Code or Codex, dies from a crash or reboot, the pane relaunches the agent with that command. |
 
 If all your sessions are Claude Code, try **Claude Code agent view** first. Run `claude agents` to see every background session in one list, with states such as Working, Needs input, Idle, Completed, and Failed. Start a background session with `claude --bg "task"`, or move an open session to the background with `/bg`. Dispatched sessions move into their own worktree under `.claude/worktrees/` before they edit files. See the [agent view docs](https://code.claude.com/docs/en/agent-view).
 
@@ -100,7 +100,7 @@ With plain tools, that is one `git worktree add` per task, a tmux session per wo
 2. **Let the agents run.** Agents run in terminals that belong to a background terminal daemon, not to the app window. Closing the window or quitting the app does not stop them, and each terminal reattaches with its scrollback when you open Paradev again.
 3. **Wait for a notification, not a tab.** Paradev notifies you when an agent finishes or pauses for your input. Claude Code reports both states; some agents send no waiting-for-input signal, so they notify on completion only.
 4. **Collect results from the board.** The workspaces page sorts every workspace into **Idle**, **Working**, **Needs attention**, **Needs review**, and **Merged** from agent status and PR state. Open the ones in **Needs attention** and **Needs review** and leave the rest alone.
-5. **Read what happened.** For Claude Code and Codex, `paradev agents read` returns the agent's saved conversation, including what scrolled off screen.
+5. **Read what happened.** For Claude Code and Codex, `paradev agents read --workspace <workspace-id> --terminal <terminal-id>` returns the agent's saved conversation, including what scrolled off screen.
 
 To watch several workspaces at once, open more windows with **File → New Window**. Workspaces, terminals, and agents run on the host, so closing a window does not stop them. See [Keep Agents Running](https://docs.paradev.com/keep-agents-running) and [Multiple Windows](https://docs.paradev.com/multiple-windows).
 
@@ -193,7 +193,7 @@ If VS Code is only a terminal host for you, a tool built for sessions does more 
 Name each session after its task, keep transcripts readable, and make sessions come back after a crash.
 
 - **Names:** rename a terminal session in Paradev from the session dropdown; the name sticks across restarts. In tmux, name sessions per task.
-- **Transcripts:** `paradev agents read` returns the saved Claude Code or Codex conversation, including what scrolled off screen. Claude Code's `claude logs <id>` shows recent output for background sessions.
+- **Transcripts:** `paradev agents read --workspace <workspace-id> --terminal <terminal-id>` returns the saved Claude Code or Codex conversation, including what scrolled off screen. Claude Code's `claude logs <id>` shows recent output for background sessions.
 - **Recovery:** if an agent's terminal dies from a crash or reboot, Paradev relaunches it with the agent's resume command, for example `claude --resume <session-id>`.
 - **Away from the desk:** the Paradev iPhone, iPad, and Android app shows agent sessions and diffs away from your desk (Pro plan). See [Remote Access](https://docs.paradev.com/remote-access).
 
