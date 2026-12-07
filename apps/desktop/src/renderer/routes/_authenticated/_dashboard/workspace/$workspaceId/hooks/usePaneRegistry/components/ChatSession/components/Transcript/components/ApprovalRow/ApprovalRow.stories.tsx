@@ -1,0 +1,265 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import {
+	expectReachableByTab,
+	expectSoundLayout,
+} from "renderer/lib/storybook/layoutChecks";
+import { expect, fn, userEvent, within } from "storybook/test";
+import { SessionModeProvider } from "../../providers/SessionModeProvider";
+import { ApprovalRow } from "./ApprovalRow";
+import {
+	ACP_OPTIONS,
+	approval,
+	LONG_TITLE,
+	shellCall,
+	UNBROKEN_PATH,
+} from "./fixtures";
+
+const meta = {
+	component: ApprovalRow,
+	decorators: [
+		(Story, { parameters }) => (
+			<div style={{ width: parameters.paneWidth ?? 640 }} data-testid="pane">
+				<Story />
+			</div>
+		),
+	],
+	args: { item: approval(), onRespond: fn() },
+} satisfies Meta<typeof ApprovalRow>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const card = (canvasElement: HTMLElement) =>
+	canvasElement.querySelector<HTMLElement>(".rounded-xl") ??
+	canvasElement.querySelector<HTMLElement>("[data-testid=pane]") ??
+	canvasElement;
+
+export const Pending: Story = {
+	play: async ({ args, canvasElement }) => {
+		const allow = within(canvasElement).getByRole("button", { name: "Allow" });
+		await expectReachableByTab(allow, 6);
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onRespond).toHaveBeenCalledWith("approval-1", {
+			type: "accept",
+		});
+	},
+};
+
+export const PendingCommand: Story = {
+	args: {
+		item: approval({ title: "bun run test --filter=@superset/desktop" }),
+		target: shellCall,
+	},
+};
+
+export const PendingWithReason: Story = {
+	args: {
+		item: approval({
+			reason:
+				"The file is outside the workspace and the agent wants to edit it.",
+		}),
+	},
+};
+
+export const PendingFullAccessMode: Story = {
+	decorators: [
+		(Story) => (
+			<SessionModeProvider value="bypassPermissions">
+				<Story />
+			</SessionModeProvider>
+		),
+	],
+};
+
+export const PendingWithDetail: Story = {
+	args: {
+		item: approval({
+			title: "Run the migration",
+			detail: [
+				{ type: "text", text: "This changes the database schema." },
+				{
+					type: "terminal",
+					command: "bun run db:migrate",
+					output: "Applying 0042_add_sessions.sql",
+				},
+			],
+		}),
+	},
+};
+
+export const PendingAgentOptions: Story = {
+	args: { item: approval({ options: ACP_OPTIONS }) },
+};
+
+export const PendingAsker: Story = {
+	args: { asker: "Explore", item: approval() },
+};
+
+export const AnsweredAllowed: Story = {
+	args: {
+		item: approval({ status: "answered", decision: { type: "accept" } }),
+	},
+};
+
+export const AnsweredForSession: Story = {
+	args: {
+		item: approval({
+			status: "answered",
+			decision: { type: "accept_for_session" },
+		}),
+	},
+};
+
+export const AnsweredDenied: Story = {
+	args: {
+		item: approval({ status: "answered", decision: { type: "decline" } }),
+	},
+};
+
+export const AnsweredCanceled: Story = {
+	args: {
+		item: approval({ status: "answered", decision: { type: "cancel" } }),
+	},
+};
+
+export const AnsweredOption: Story = {
+	args: {
+		item: approval({
+			status: "answered",
+			options: ACP_OPTIONS,
+			decision: { type: "option", optionId: "always" },
+		}),
+	},
+};
+
+export const AnsweredWithoutDecision: Story = {
+	args: { item: approval({ status: "answered" }) },
+};
+
+export const AnsweredAfterTarget: Story = {
+	args: {
+		afterTarget: true,
+		item: approval({ status: "answered", decision: { type: "accept" } }),
+	},
+};
+
+export const Expired: Story = {
+	args: { item: approval({ status: "stale" }) },
+};
+
+export const ExpiredAfterTarget: Story = {
+	args: { afterTarget: true, item: approval({ status: "stale" }) },
+};
+
+export const LinkPending: Story = {
+	args: {
+		item: approval({
+			title: "Sign in to finish connecting the plugin",
+			link: { url: "https://example.com/oauth/authorize?client=paradev" },
+		}),
+	},
+};
+
+export const LinkAnswered: Story = {
+	args: {
+		item: approval({
+			title: "Sign in to finish connecting the plugin",
+			link: { url: "https://example.com/oauth/authorize" },
+			status: "answered",
+			decision: { type: "accept" },
+		}),
+	},
+};
+
+export const LongTextPending: Story = {
+	args: {
+		asker: "A subagent with a very long name that describes all of its work",
+		item: approval({ title: LONG_TITLE, reason: LONG_TITLE }),
+	},
+	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+};
+
+/** Known bug: the unbroken title runs out of the card on the right. */
+export const UnbrokenPathPending: Story = {
+	args: {
+		item: approval({ title: UNBROKEN_PATH, reason: UNBROKEN_PATH }),
+	},
+};
+
+export const UnbrokenCommandPending: Story = {
+	args: {
+		item: approval({ title: `cat ${UNBROKEN_PATH}` }),
+		target: shellCall,
+	},
+	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+};
+
+export const LongTitleAnswered: Story = {
+	args: {
+		item: approval({
+			title: UNBROKEN_PATH,
+			status: "answered",
+			options: [
+				{ optionId: "custom", label: LONG_TITLE, kind: "allow_always" },
+			],
+			decision: { type: "option", optionId: "custom" },
+		}),
+	},
+	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+};
+
+export const ManyLongOptions: Story = {
+	args: {
+		item: approval({
+			options: [
+				{ optionId: "no", label: "No, and tell the agent what to do instead" },
+				{ optionId: "yes", label: "Yes, allow this one time only" },
+				{
+					optionId: "session",
+					label: "Yes, and don't ask again for edits in this session",
+				},
+				{ optionId: "all", label: `Always allow edits in ${UNBROKEN_PATH}` },
+				{ optionId: "plan", label: "Yes, and switch to plan mode first" },
+			],
+		}),
+	},
+	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+};
+
+export const NarrowPending: Story = {
+	parameters: { paneWidth: 320 },
+	args: {
+		item: approval({ title: LONG_TITLE, reason: "Outside the workspace." }),
+	},
+	play: async ({ canvasElement }) => {
+		expectSoundLayout(card(canvasElement));
+		await expectReachableByTab(
+			within(canvasElement).getByRole("button", { name: "Allow" }),
+			6,
+		);
+	},
+};
+
+export const NarrowAgentOptions: Story = {
+	parameters: { paneWidth: 320 },
+	args: { asker: "Explore", item: approval({ options: ACP_OPTIONS }) },
+	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+};
+
+export const NarrowAnswered: Story = {
+	parameters: { paneWidth: 320 },
+	args: {
+		item: approval({
+			title: LONG_TITLE,
+			status: "answered",
+			decision: { type: "accept_for_session" },
+		}),
+	},
+	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+};
+
+export const WidePending: Story = {
+	parameters: { paneWidth: 896 },
+	args: { item: approval({ options: ACP_OPTIONS, reason: LONG_TITLE }) },
+	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+};
