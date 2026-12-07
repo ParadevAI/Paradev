@@ -1,7 +1,7 @@
 import { MessageScroller } from "@shadcn/react/message-scroller";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowDownIcon } from "lucide-react";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
 	ChatHistorySidebar,
 	type ChatHistorySidebarMessage,
@@ -89,6 +89,15 @@ const manyMessages = toMessages([
 	...EXCHANGES,
 ]);
 const fewMessages = toMessages(EXCHANGES.slice(0, 5));
+const longChat = toMessages(
+	Array.from(
+		{ length: 1000 },
+		(_, index) => EXCHANGES[index % EXCHANGES.length] as [string, string],
+	),
+);
+const longChatUserIds = longChat
+	.filter((message) => message.role === "user")
+	.map((message) => message.id);
 const belowMinimum = toMessages(EXCHANGES.slice(0, 3));
 
 const meta = {
@@ -186,5 +195,29 @@ export const PreviewCard: Story = {
 		canvas.getByRole("button", { name: "Jump to user message 3" }).focus();
 		const card = await canvas.findByText(/are you processing the full list/);
 		await waitFor(() => expect(card).toBeVisible());
+	},
+};
+
+/** A long chat mounts only the rows near the visible part of the rail. */
+export const LongChat: Story = {
+	args: { messages: longChat, activeMessageIds: longChatUserIds.slice(-1) },
+	render: SidebarOnly.render,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const lastRow = await canvas.findByRole("button", {
+			name: "Jump to user message 1000",
+		});
+		expect(lastRow).toHaveAttribute("aria-current", "true");
+		const listRect = lastRow.parentElement?.getBoundingClientRect();
+		expect(lastRow.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+			(listRect?.bottom ?? 0) + 1,
+		);
+		expect(canvas.getAllByRole("button").length).toBeLessThan(200);
+
+		lastRow.focus();
+		await userEvent.tab({ shift: true });
+		expect(document.activeElement).toHaveAccessibleName(
+			"Jump to user message 999",
+		);
 	},
 };

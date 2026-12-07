@@ -2,7 +2,13 @@
 
 import { useLingui } from "@lingui/react/macro";
 import { AnimatePresence, motion } from "motion/react";
-import { useLayoutEffect, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { cn } from "../../lib/utils";
 import { type Point, useSafeTriangleHover } from "./hooks/useSafeTriangleHover";
 import "./chat-history-rail.css";
@@ -21,6 +27,9 @@ export type ChatHistorySidebarProps = {
 };
 
 const MIN_ITEMS = 4;
+const OVERSCAN_ROWS = 8;
+const INITIAL_ROWS = 64;
+const DEFAULT_ROW_HEIGHT = 10;
 
 type RailItem = {
 	message: ChatHistorySidebarMessage;
@@ -38,6 +47,25 @@ function toRailItems(messages: ChatHistorySidebarMessage[]): RailItem[] {
 			},
 		];
 	});
+}
+
+type RowWindow = {
+	start: number;
+	end: number;
+	rowHeight: number;
+};
+
+function measureRowWindow(list: HTMLElement): RowWindow {
+	const rowHeight =
+		list.querySelector<HTMLElement>(".chat-history-rail-row")?.offsetHeight ||
+		DEFAULT_ROW_HEIGHT;
+	return {
+		start: Math.max(0, Math.floor(list.scrollTop / rowHeight) - OVERSCAN_ROWS),
+		end:
+			Math.ceil((list.scrollTop + list.clientHeight) / rowHeight) +
+			OVERSCAN_ROWS,
+		rowHeight,
+	};
 }
 
 type HoveredRow = {
@@ -60,39 +88,76 @@ export function ChatHistorySidebar({
 		onClose: () => setHovered(null),
 	});
 
+	const [rowWindow, setRowWindow] = useState<RowWindow>({
+		start: 0,
+		end: INITIAL_ROWS,
+		rowHeight: DEFAULT_ROW_HEIGHT,
+	});
+
 	const items = toRailItems(messages);
-	const activeItems = activeMessageIds
-		? items.filter((item) => activeMessageIds.includes(item.message.id))
+	const isShown = items.length >= MIN_ITEMS;
+	const activeIndexes = activeMessageIds
+		? items.flatMap((item, index) =>
+				activeMessageIds.includes(item.message.id) ? [index] : [],
+			)
 		: [];
-	const firstActiveId = activeItems.at(0)?.message.id;
-	const lastActiveId = activeItems.at(-1)?.message.id;
+	const firstActiveIndex = activeIndexes.at(0);
+	const lastActiveIndex = activeIndexes.at(-1);
+
+	const updateRowWindow = useCallback(() => {
+		const list = listRef.current;
+		if (list == null) return;
+		const next = measureRowWindow(list);
+		setRowWindow((current) =>
+			current.start === next.start &&
+			current.end === next.end &&
+			current.rowHeight === next.rowHeight
+				? current
+				: next,
+		);
+	}, []);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the row count changes
+	useLayoutEffect(updateRowWindow, [items.length]);
+
+	useEffect(() => {
+		const list = listRef.current;
+		if (!isShown || list == null) return;
+		const observer = new ResizeObserver(updateRowWindow);
+		observer.observe(list);
+		return () => observer.disconnect();
+	}, [isShown, updateRowWindow]);
 
 	useLayoutEffect(() => {
-		if (hovered != null || firstActiveId == null || lastActiveId == null)
+		if (hovered != null || firstActiveIndex == null || lastActiveIndex == null)
 			return;
 		const list = listRef.current;
 		if (list == null) return;
-		const rowFor = (id: string) =>
-			list.querySelector<HTMLElement>(
-				`[data-rail-item-id="${CSS.escape(id)}"]`,
-			);
-		const firstRow = rowFor(firstActiveId);
-		const lastRow = rowFor(lastActiveId);
-		if (firstRow == null || lastRow == null) return;
+		const rowHeight = rowWindow.rowHeight;
 		let target = list.scrollTop;
-		const lastRowBottom = lastRow.offsetTop + lastRow.offsetHeight;
+		const lastRowBottom = (lastActiveIndex + 1) * rowHeight;
 		if (lastRowBottom > target + list.clientHeight) {
 			target = lastRowBottom - list.clientHeight + 1;
 		}
-		if (firstRow.offsetTop < target) {
-			target = firstRow.offsetTop;
+		if (firstActiveIndex * rowHeight < target) {
+			target = firstActiveIndex * rowHeight;
 		}
 		if (target !== list.scrollTop) {
 			list.scrollTop = target;
+			updateRowWindow();
 		}
-	}, [firstActiveId, lastActiveId, hovered]);
+	}, [
+		firstActiveIndex,
+		lastActiveIndex,
+		hovered,
+		rowWindow.rowHeight,
+		updateRowWindow,
+	]);
 
-	if (items.length < MIN_ITEMS) return null;
+	if (!isShown) return null;
+
+	const start = Math.min(rowWindow.start, items.length);
+	const end = Math.min(rowWindow.end, items.length);
 
 	const handleRowEnter = (
 		row: HTMLElement,
@@ -136,14 +201,18 @@ export function ChatHistorySidebar({
 			<div
 				ref={listRef}
 				className="chat-history-rail-list relative flex max-h-[min(70vh,40rem)] flex-col overflow-y-auto overscroll-contain [scrollbar-width:none]"
+				onScroll={updateRowWindow}
 			>
-				{items.map((item, index) => {
-					const position = index + 1;
+				<div
+					className="shrink-0"
+					style={{ height: start * rowWindow.rowHeight }}
+				/>
+				{items.slice(start, end).map((item, offset) => {
+					const position = start + offset + 1;
 					return (
 						<button
 							key={item.message.id}
 							type="button"
-							data-rail-item-id={item.message.id}
 							aria-current={
 								activeMessageIds?.includes(item.message.id) ? "true" : undefined
 							}
@@ -172,6 +241,10 @@ export function ChatHistorySidebar({
 						</button>
 					);
 				})}
+				<div
+					className="shrink-0"
+					style={{ height: (items.length - end) * rowWindow.rowHeight }}
+				/>
 			</div>
 			<AnimatePresence>
 				{hovered && (
