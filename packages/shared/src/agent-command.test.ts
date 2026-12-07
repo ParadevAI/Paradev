@@ -15,6 +15,20 @@ import {
 	isAgentPresetEnabled,
 } from "./host-agent-presets";
 
+describe("default agents", () => {
+	it("add Antigravity, and leave Gemini to the catalog", () => {
+		const seeded = getDefaultSeedPresets().map((preset) => preset.presetId);
+		expect(seeded.indexOf("agy")).toBe(3);
+		expect(seeded).not.toContain("gemini");
+		expect(DEFAULT_TERMINAL_PRESET_AGENT_TYPES.indexOf("agy")).toBe(3);
+		expect(DEFAULT_TERMINAL_PRESET_AGENT_TYPES).not.toContain("gemini");
+		expect(getPresetById("gemini")).toMatchObject({
+			command: "gemini",
+			forkArgs: [],
+		});
+	});
+});
+
 describe("UFO launches", () => {
 	it("passes a multiline prompt literally as one positional argument", () => {
 		const prompt =
