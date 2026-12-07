@@ -1,5 +1,5 @@
 import { acpStartModes, presetForAcpHarness } from "@superset/chat/core";
-import { attachedFilesBlock } from "@superset/chat-runtime";
+import { attachedFilesBlock, startOptionId } from "@superset/chat-runtime";
 import { isBuiltinAgentId } from "@superset/shared/agent-catalog";
 import { FORK_SESSION_ID_TOKEN } from "@superset/shared/agent-definition";
 import {
@@ -411,6 +411,61 @@ export function validateAgentLaunchOptions(
 		input.mode,
 		input.surface,
 	);
+}
+
+/**
+ * A chat applies a model or effort only after it starts: an unknown model
+ * fails its first turn and an unknown effort is dropped. Check both against
+ * what the chat reports, as a terminal launch does against its own list.
+ */
+export async function validateChatLaunchOptions(
+	ctx: Pick<HostServiceContext, "db" | "runtime">,
+	launch: Pick<AgentRunInput, "agent" | "model" | "effort" | "surface"> & {
+		resumeSessionId?: string;
+		forkSessionId?: string;
+	},
+	scope: { workspaceId?: string; projectId?: string },
+	discover = discoverAgentModels,
+): Promise<void> {
+	if (!launch.model && !launch.effort) return;
+	if (
+		launch.surface !== "chat" ||
+		launch.resumeSessionId ||
+		launch.forkSessionId
+	)
+		return;
+	const config = resolveHostAgentConfig(ctx.db, launch.agent);
+	if (!config) return;
+	const harness = acpHarnessForPreset(chatLaunchPresetId(config));
+	if (!harness || !ctx.runtime.chat?.()?.live.supports(harness)) return;
+
+	const catalog = await discover(ctx.db, {
+		agent: launch.agent,
+		surface: "chat",
+		...scope,
+	});
+	if (catalog.availability !== "reported") return;
+
+	const modelId = launch.model
+		? startOptionId(catalog.models, launch.model)
+		: catalog.defaultModel?.id;
+	if (launch.model && !modelId) {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: `Unsupported model "${launch.model}" for ${config.label}. Choose one of: ${catalog.models.map((option) => option.id).join(", ")}.`,
+		});
+	}
+
+	const efforts =
+		!launch.model || modelId === catalog.defaultModel?.id
+			? catalog.defaultEfforts
+			: undefined;
+	if (launch.effort && efforts && !startOptionId(efforts, launch.effort)) {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: `Unsupported reasoning effort "${launch.effort}" for ${config.label}${launch.model ? ` with model ${launch.model}` : ""}. Choose one of: ${efforts.map((option) => option.id).join(", ")}.`,
+		});
+	}
 }
 
 /**
@@ -892,6 +947,9 @@ export async function runAgentInWorkspace(
 	const continued = await continueAgent(ctx, input);
 	if (continued) return continued;
 
+	await validateChatLaunchOptions(ctx, input, {
+		workspaceId: input.workspaceId,
+	});
 	const config = resolveHostAgentConfig(ctx.db, input.agent);
 	if (config) await seedWorkspaceAgentTrust(ctx.db, workspace, config);
 	return (

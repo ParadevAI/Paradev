@@ -16,7 +16,7 @@ export function register(server: McpServer): void {
 			openWorldHint: true,
 		},
 		description:
-			"Send text to a terminal ALREADY running in a workspace — e.g. a follow-up prompt to a claude/codex agent — instead of spawning a new session. Targets the terminal by id (the value agents_create returned as `sessionId`, or terminals_create returned as `terminalId`). Use agents_create only to START an agent; use this for every message after. Multi-line text is delivered as a single paste, not separate submits. For an agent launched as a chat, the text is sent as a chat message.",
+			"Send text to a terminal ALREADY running in a workspace — e.g. a follow-up prompt to a claude/codex agent — instead of spawning a new session. Targets the terminal by id (the `sessionId` agents_create returned for a terminal, its `terminalId` for a chat, or the `terminalId` terminals_create returned). Use agents_create only to START an agent; use this for every message after. Multi-line text is delivered as a single paste, not separate submits. For an agent launched as a chat, the text is sent as a chat message.",
 		inputSchema: {
 			...workspaceLocationInput,
 			workspaceId: z
@@ -26,7 +26,7 @@ export function register(server: McpServer): void {
 			terminalId: z
 				.string()
 				.describe(
-					"Terminal id (the `sessionId` agents_create returned, or `terminalId` from terminals_create).",
+					"Terminal id: the `sessionId` agents_create returned for a terminal, its `terminalId` for a chat, or `terminalId` from terminals_create.",
 				),
 			text: z.string().min(1).describe("Text to write into the terminal."),
 			submit: z

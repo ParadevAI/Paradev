@@ -153,29 +153,23 @@ describe("agents create", () => {
 			chatSessionId: "chat-1",
 		};
 
-		const result = (await invoke()) as { message: string };
+		const result = (await invoke()) as { data: unknown };
 
 		expect(runInput?.surface).toBe("chat");
-		expect(result.message).toContain("chat chat-1, terminal terminal-1");
-	});
-
-	test("an explicit --surface wins over the chat setting", async () => {
-		experimentalChat = true;
-
-		await invoke(undefined, {
-			prompt: "Review this diff",
-			surface: "terminal",
+		expect(result.data).toEqual({
+			kind: "chat",
+			sessionId: "chat-1",
+			terminalId: "terminal-1",
+			label: "Claude",
 		});
-
-		expect(runInput?.surface).toBe("terminal");
 	});
 
-	test("keeps a launch with a pinned model in a terminal, where the host checks it", async () => {
+	test("opens a chat with a pinned model when the chat setting is on", async () => {
 		experimentalChat = true;
 
 		await invoke(undefined, { prompt: "Review this diff", model: "sonnet" });
 
-		expect(runInput?.surface).toBe("terminal");
+		expect(runInput?.surface).toBe("chat");
 	});
 
 	test("rejects combining resume and fork", async () => {

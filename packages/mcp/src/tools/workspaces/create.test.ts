@@ -11,13 +11,14 @@ type Input = {
 	branch?: string;
 	pr?: number;
 	baseBranch?: string;
-	agents?: Array<{ agent: string; prompt: string; surface?: string }>;
+	agents?: Array<{ agent: string; prompt: string; model?: string }>;
 };
 let definition: {
 	inputSchema: z.ZodRawShape;
 	handler: (input: Input, ctx: object) => Promise<unknown>;
 };
 let request: { procedure: string; input: unknown } | undefined;
+let chatSetting: boolean | undefined;
 const realDefineTool = await import("../../define-tool");
 const { defineTool } = realDefineTool;
 const testServer = {} as McpServer;
@@ -45,7 +46,10 @@ const realCaller = await import("../../caller");
 mock.module("../../caller", () => ({
 	...realCaller,
 	createMcpCaller: () => {
-		throw new Error("Unexpected cloud request");
+		if (chatSetting === undefined) throw new Error("Unexpected cloud request");
+		return {
+			userSettings: { get: async () => ({ experimentalChat: chatSetting }) },
+		};
 	},
 }));
 const { register } = await import("./create");
@@ -58,6 +62,7 @@ const input: Input = {
 };
 beforeEach(() => {
 	request = undefined;
+	chatSetting = undefined;
 });
 test("exposes local checkout and uses a procedure older hosts cannot silently reinterpret", async () => {
 	const parsed = z.object(definition.inputSchema).parse(input) as Input;
@@ -110,17 +115,18 @@ test("rejects session with projectId", async () => {
 	).rejects.toThrow("cannot be combined");
 	expect(request).toBeUndefined();
 });
-test("forwards an agent's explicit surface to the host", async () => {
-	await definition.handler(
-		{ ...input, agents: [{ agent: "claude", prompt: "a", surface: "chat" }] },
-		{},
-	);
-	expect(request?.input).toMatchObject({ agents: [{ surface: "chat" }] });
-});
 test("launches a terminal when the chat setting cannot be read", async () => {
 	await definition.handler(
 		{ ...input, agents: [{ agent: "codex", prompt: "b" }] },
 		{},
 	);
 	expect(request?.input).toMatchObject({ agents: [{ surface: "terminal" }] });
+});
+test("launches the agents as chats when the chat setting is on", async () => {
+	chatSetting = true;
+	await definition.handler(
+		{ ...input, agents: [{ agent: "claude", prompt: "a", model: "opus" }] },
+		{},
+	);
+	expect(request?.input).toMatchObject({ agents: [{ surface: "chat" }] });
 });

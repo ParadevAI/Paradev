@@ -105,7 +105,7 @@ export async function readChatTerminalText({
 	chatSessionId: string;
 	text: string;
 } | null> {
-	const bindings = await listBindings();
+	const bindings = await listBindings().catch(() => []);
 	const chatSessionId = bindings.find(
 		(binding) => binding.terminalId === terminalId,
 	)?.chatSessionId;

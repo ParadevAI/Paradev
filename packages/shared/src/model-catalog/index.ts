@@ -35,6 +35,8 @@ export type AgentModelCatalog = {
 	defaultModel?: { id: string; label: string };
 	/** The reasoning effort a launch without an effort override runs at. */
 	defaultEffort?: { id: string; label: string };
+	/** The effort levels the default model accepts, when the runtime says. */
+	defaultEfforts?: CatalogEffort[];
 };
 
 export type ModelFilters = {

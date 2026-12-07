@@ -44,6 +44,7 @@ import {
 	buildTerminalAgentLaunch,
 	trackTerminalAgentLaunched,
 	validateAgentLaunchOptions,
+	validateChatLaunchOptions,
 } from "../agents";
 import {
 	createLocalWorkspace,
@@ -682,6 +683,9 @@ export const workspacesRouter = router({
 			});
 			for (const launch of input.agents ?? []) {
 				validateAgentLaunchOptions(ctx.db, launch);
+				await validateChatLaunchOptions(ctx, launch, {
+					projectId: input.projectId,
+				});
 			}
 
 			const localProject = requireLocalProject(ctx, input.projectId);
@@ -1468,6 +1472,9 @@ export const workspacesRouter = router({
 			});
 			for (const launch of input.agents ?? []) {
 				validateAgentLaunchOptions(ctx.db, launch);
+				await validateChatLaunchOptions(ctx, launch, {
+					projectId: input.projectId,
+				});
 			}
 			requireProjectRepoPath(requireLocalProject(ctx, input.projectId));
 

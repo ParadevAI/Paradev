@@ -148,6 +148,10 @@
 			"types": "./src/cloud-agent-launch.ts",
 			"default": "./src/cloud-agent-launch.ts"
 		},
+		"./agent-run-result": {
+			"types": "./src/agent-run-result.ts",
+			"default": "./src/agent-run-result.ts"
+		},
 		"./chat-session-text": {
 			"types": "./src/chat-session-text.ts",
 			"default": "./src/chat-session-text.ts"

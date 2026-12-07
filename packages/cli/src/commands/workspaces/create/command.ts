@@ -1,9 +1,7 @@
 import { boolean, CLIError, number, string } from "@superset/cli-framework";
+import { fromAgentsRun } from "@superset/shared/agent-run-result";
 import { MACHINE_SIZES } from "@superset/shared/billing";
-import {
-	AGENT_SURFACES,
-	resolveAgentSurface,
-} from "../../../lib/agent-surface";
+import { resolveAgentSurface } from "../../../lib/agent-surface";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
 import {
@@ -14,6 +12,22 @@ import { workspaceLinks } from "../../../lib/open-url";
 import { uploadAttachments } from "../../../lib/upload-attachments";
 import { createCloudWorkspace } from "./createCloudWorkspace";
 import { currentWorkspaceProjectId } from "./currentWorkspaceProjectId";
+
+function withLaunchResults<
+	T extends {
+		agents?: Array<
+			| ({ ok: true } & Parameters<typeof fromAgentsRun>[0])
+			| { ok: false; error: string }
+		>;
+	},
+>(result: T) {
+	return {
+		...result,
+		agents: result.agents?.map((agent) =>
+			agent.ok ? { ok: true as const, ...fromAgentsRun(agent) } : agent,
+		),
+	};
+}
 
 export default command({
 	description:
@@ -58,11 +72,6 @@ export default command({
 		prompt: string().desc(
 			"Initial prompt the agent starts with. Required when --agent is set",
 		),
-		surface: string()
-			.enum(...AGENT_SURFACES)
-			.desc(
-				"Open the spawned agent as a `chat` or a `terminal`, on a host (default: chat when your chat setting is on, terminal with --model or --effort). The host opens a terminal for an agent it cannot chat with",
-			),
 		model: string().desc(
 			"Model for the spawned agent (agent-specific; omit to use the agent default)",
 		),
@@ -217,12 +226,6 @@ export default command({
 				"Pass --agent <id> alongside --effort",
 			);
 		}
-		if (options.surface && !options.agent) {
-			throw new CLIError(
-				"--surface requires --agent",
-				"Pass --agent <id> alongside --surface",
-			);
-		}
 		if (options.model && !options.agent) {
 			throw new CLIError(
 				"--model requires --agent",
@@ -256,7 +259,7 @@ export default command({
 						{
 							agent: options.agent,
 							prompt: options.prompt,
-							surface: await resolveAgentSurface(ctx.api, options),
+							surface: await resolveAgentSurface(ctx.api),
 							model: options.model,
 							effort: options.effort,
 							...(attachmentIds.length > 0 ? { attachmentIds } : {}),
@@ -272,7 +275,7 @@ export default command({
 			});
 			const links = workspaceLinks(result.workspace.id);
 			return {
-				data: { ...result, ...links },
+				data: { ...withLaunchResults(result), ...links },
 				message: `Created session "${result.workspace.name}" on host ${target.hostId}\n${links.webUrl}`,
 			};
 		}
@@ -303,7 +306,7 @@ export default command({
 			? `Reused existing workspace "${result.workspace.name}" on host ${target.hostId}`
 			: `Created workspace "${result.workspace.name}" on host ${target.hostId}`;
 		return {
-			data: { ...result, ...links },
+			data: { ...withLaunchResults(result), ...links },
 			message: `${summary}\n${links.webUrl}`,
 		};
 	},

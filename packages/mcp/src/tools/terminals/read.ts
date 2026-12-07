@@ -6,6 +6,7 @@ import {
 import { z } from "zod";
 import type { McpContext } from "../../auth";
 import { defineTool } from "../../define-tool";
+import { HostServiceUnreachableError } from "../../host-service-client";
 import {
 	workspaceLocationInput,
 	workspaceServiceCall,
@@ -31,7 +32,7 @@ export function register(server: McpServer): void {
 			terminalId: z
 				.string()
 				.describe(
-					"Terminal id (the `sessionId` agents_create returned, or `terminalId` from terminals_create).",
+					"Terminal id: the `sessionId` agents_create returned for a terminal, its `terminalId` for a chat, or `terminalId` from terminals_create.",
 				),
 			maxLines: z
 				.number()
@@ -42,36 +43,38 @@ export function register(server: McpServer): void {
 					"Cap returned rows from the bottom. Omit for the full snapshot.",
 				),
 		},
-		handler: async (input, ctx) => {
-			try {
-				return await workspaceServiceCall<{
-					terminalId: string;
-					cols: number;
-					rows: number;
-					text: string;
-				}>(input, ctx, "terminal.snapshot", "query", {
-					terminalId: input.terminalId,
-					workspaceId: input.workspaceId,
-					maxLines: input.maxLines,
-				});
-			} catch (error) {
-				const chat = await readChatTerminal(input, ctx);
-				if (!chat) throw error;
-				return chat;
-			}
-		},
+		handler: readTerminal,
 	});
 }
 
-function readChatTerminal(
-	input: {
-		hostId?: string;
-		workspaceId: string;
-		terminalId: string;
-		maxLines?: number;
-	},
-	ctx: McpContext,
-) {
+type ReadTerminalInput = {
+	hostId?: string;
+	workspaceId: string;
+	terminalId: string;
+	maxLines?: number;
+};
+
+export async function readTerminal(input: ReadTerminalInput, ctx: McpContext) {
+	try {
+		return await workspaceServiceCall<{
+			terminalId: string;
+			cols: number;
+			rows: number;
+			text: string;
+		}>(input, ctx, "terminal.snapshot", "query", {
+			terminalId: input.terminalId,
+			workspaceId: input.workspaceId,
+			maxLines: input.maxLines,
+		});
+	} catch (error) {
+		if (error instanceof HostServiceUnreachableError) throw error;
+		const chat = await readChatTerminal(input, ctx);
+		if (!chat) throw error;
+		return chat;
+	}
+}
+
+function readChatTerminal(input: ReadTerminalInput, ctx: McpContext) {
 	return readChatTerminalText({
 		terminalId: input.terminalId,
 		maxLines: input.maxLines,

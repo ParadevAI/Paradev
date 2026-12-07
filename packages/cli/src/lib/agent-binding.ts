@@ -1,3 +1,4 @@
+import { CLIError } from "@superset/cli-framework";
 import {
 	type AgentObservation,
 	type AgentWaitTarget,
@@ -69,6 +70,36 @@ export async function waitForAgent({
 		signal,
 	});
 	return { observation: value, timedOut };
+}
+
+/** A chat's status is kept under a terminal id the host made up for it. */
+export async function resolveAgentTerminal(
+	client: HostServiceClient,
+	ref: { workspaceId: string; terminalId?: string; chatSessionId?: string },
+): Promise<string> {
+	if (ref.terminalId && ref.chatSessionId) {
+		throw new CLIError("Pass --terminal or --session, not both");
+	}
+	if (ref.terminalId) return ref.terminalId;
+	if (!ref.chatSessionId) {
+		throw new CLIError(
+			"Missing --terminal or --session",
+			"Pass the sessionId `agents create` returned: --session for a chat, --terminal for a terminal",
+		);
+	}
+	const bindings = await client.terminalAgents.listByWorkspace.query({
+		workspaceId: ref.workspaceId,
+	});
+	const binding = bindings.find(
+		(row) => row.chatSessionId === ref.chatSessionId,
+	);
+	if (!binding) {
+		throw new CLIError(
+			`No running agent for chat session ${ref.chatSessionId}`,
+			"It was closed, or the host restarted. Read it with `paradev sessions read`",
+		);
+	}
+	return binding.terminalId;
 }
 
 export async function observeAgent(

@@ -1,5 +1,5 @@
 import { boolean, CLIError, number, string } from "@superset/cli-framework";
-import { waitForAgent } from "../../../lib/agent-binding";
+import { resolveAgentTerminal, waitForAgent } from "../../../lib/agent-binding";
 import { AGENT_WAIT_TARGETS, agentWaitState } from "../../../lib/agent-wait";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
@@ -13,11 +13,12 @@ export default command({
 			"Host the workspace lives on, or `cloud` (default: the cloud if your account has cloud workspaces, else this machine)",
 		),
 		local: boolean().desc("The workspace is on this machine"),
-		terminal: string()
-			.required()
-			.desc(
-				"Terminal ID the agent runs in (the sessionId `agents create` returned)",
-			),
+		terminal: string().desc(
+			"Terminal ID the agent runs in (the sessionId `agents create` returned for a terminal)",
+		),
+		session: string().desc(
+			"Chat session ID of an agent that runs as a chat (the sessionId `agents create` returned for a chat)",
+		),
 		until: string()
 			.enum(...AGENT_WAIT_TARGETS)
 			.default("settled")
@@ -41,17 +42,22 @@ export default command({
 			options.workspace,
 		);
 
+		const terminalId = await resolveAgentTerminal(target.client, {
+			workspaceId: options.workspace,
+			terminalId: options.terminal ?? undefined,
+			chatSessionId: options.session ?? undefined,
+		});
 		const { observation, timedOut } = await waitForAgent({
 			signal,
 			client: target.client,
-			ref: { workspaceId: options.workspace, terminalId: options.terminal },
+			ref: { workspaceId: options.workspace, terminalId },
 			until: options.until,
 			timeoutMs: options.timeout * 1000,
 		});
 		const state = agentWaitState(observation);
 		if (state === "exited") {
 			throw new CLIError(
-				`No agent is running in terminal ${options.terminal}`,
+				`No agent is running in ${options.session ? `chat session ${options.session}` : `terminal ${terminalId}`}`,
 				"It exited, or the terminal was closed",
 			);
 		}
@@ -63,11 +69,12 @@ export default command({
 		}
 		return {
 			data: {
-				terminalId: options.terminal,
+				...(options.session ? { sessionId: options.session } : {}),
+				terminalId,
 				state,
 				lastEventType: observation.binding?.lastEventType ?? null,
 			},
-			message: `Agent in terminal ${options.terminal} is ${state}`,
+			message: `Agent in ${options.session ? `chat session ${options.session}` : `terminal ${terminalId}`} is ${state}`,
 		};
 	},
 });

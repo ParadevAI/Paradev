@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { fromAgentsRun } from "@superset/shared/agent-run-result";
 import { z } from "zod";
-import { agentSurfaceInput, resolveAgentSurface } from "../../agent-surface";
+import { resolveAgentSurface } from "../../agent-surface";
 import { defineTool } from "../../define-tool";
 import {
 	workspaceLocationInput,
@@ -17,7 +18,7 @@ export function register(server: McpServer): void {
 			openWorldHint: true,
 		},
 		description:
-			"Create (launch) an agent session inside an existing workspace on its host: runs the named agent preset (or HostAgentConfig instance) with the given prompt in a new chat or terminal session (see `surface`). Omit hostId for a cloud workspace; for a host workspace, use hosts_list / workspaces_list to find the hostId. Use this to start a second agent in a workspace that already exists; for create-and-spawn in a single call, pass `agents` to workspaces_create instead.",
+			"Create (launch) an agent session inside an existing workspace on its host: runs the named agent preset (or HostAgentConfig instance) with the given prompt in a new session. It opens as a chat when the user's chat setting is on and the agent supports chat, and as a terminal otherwise. The result says which: `kind: chat` with the chat's `sessionId`, or `kind: terminal` with the terminal id as `sessionId`. A chat also returns `terminalId`, which terminals_read and terminals_send accept. Omit hostId for a cloud workspace; for a host workspace, use hosts_list / workspaces_list to find the hostId. Use this to start a second agent in a workspace that already exists; for create-and-spawn in a single call, pass `agents` to workspaces_create instead.",
 		inputSchema: {
 			...workspaceLocationInput,
 			workspaceId: z
@@ -55,7 +56,7 @@ export function register(server: McpServer): void {
 				.min(1)
 				.optional()
 				.describe(
-					"The agent CLI's own session id to restore instead of starting fresh (e.g. `claude --resume <id>`). NOT the `sessionId` this tool returns — that is a Paradev terminal id. Use the id the agent reported (e.g. from the agent's own session list). Fails for agents without an id-based resume.",
+					"The agent CLI's own session id to restore instead of starting fresh (e.g. `claude --resume <id>`). NOT the `sessionId` this tool returns, which is a Paradev terminal or chat session id. Use the id the agent reported (e.g. from the agent's own session list). Fails for agents without an id-based resume.",
 				),
 			attachmentIds: z
 				.array(z.string().uuid())
@@ -63,11 +64,9 @@ export function register(server: McpServer): void {
 				.describe(
 					"Host-scoped attachment UUIDs. The host resolves these to absolute paths and appends them to the prompt.",
 				),
-			surface: agentSurfaceInput,
 		},
 		handler: async (input, ctx) => {
-			return workspaceServiceCall<{
-				kind: "terminal";
+			const result = await workspaceServiceCall<{
 				sessionId: string;
 				label: string;
 				chatSessionId?: string;
@@ -79,8 +78,9 @@ export function register(server: McpServer): void {
 				effort: input.effort,
 				resumeSessionId: input.resumeSessionId,
 				attachmentIds: input.attachmentIds,
-				surface: await resolveAgentSurface(ctx, input),
+				surface: await resolveAgentSurface(ctx),
 			});
+			return fromAgentsRun(result);
 		},
 	});
 }

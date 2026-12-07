@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { claudeProjectDirName } from "@superset/agent-setup/claude-project-links";
+import type { AgentModelCatalog } from "@superset/shared/agent-models";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
@@ -34,6 +35,7 @@ import {
 	validateAgentModelSelection,
 	validateAgentModeSelection,
 	validateAgentResumeSelection,
+	validateChatLaunchOptions,
 } from "./agents";
 
 const argvConfig = {
@@ -973,6 +975,82 @@ describe("validateAgentLaunchOptions", () => {
 		expect(() =>
 			validateAgentLaunchOptions(db, { agent: "claude", mode: "auto" }),
 		).toThrow("Claude does not support a launch mode override");
+	});
+});
+
+describe("validateChatLaunchOptions", () => {
+	function seedClaude(db: HostDb) {
+		db.insert(schema.hostAgentConfigs)
+			.values({
+				id: "00000000-0000-0000-0000-00000000000e",
+				presetId: "claude",
+				label: "Claude",
+				command: "claude",
+				argsJson: "[]",
+				promptTransport: "argv",
+				promptArgsJson: "[]",
+				envJson: "{}",
+				displayOrder: 0,
+			})
+			.run();
+	}
+
+	const catalog: AgentModelCatalog = {
+		availability: "reported",
+		models: [
+			{ id: "default", label: "Default" },
+			{ id: "opus", label: "Opus" },
+			{ id: "sonnet", label: "Sonnet" },
+		],
+		defaultModel: { id: "default", label: "Default" },
+		defaultEfforts: [
+			{ id: "low", label: "Low" },
+			{ id: "high", label: "High" },
+		],
+	};
+
+	function check(
+		launch: { model?: string; effort?: string; surface?: "chat" | "terminal" },
+		reported: AgentModelCatalog = catalog,
+	) {
+		const db = createTestDb();
+		seedClaude(db);
+		const ctx = {
+			db,
+			runtime: { chat: () => ({ live: { supports: () => true } }) },
+		} as unknown as Pick<HostServiceContext, "db" | "runtime">;
+		return validateChatLaunchOptions(
+			ctx,
+			{ agent: "claude", surface: "chat", ...launch },
+			{},
+			async () => reported,
+		);
+	}
+
+	it("rejects a model the chat does not offer", async () => {
+		await expect(check({ model: "sonet" })).rejects.toThrow(
+			'Unsupported model "sonet" for Claude. Choose one of: default, opus, sonnet.',
+		);
+	});
+
+	it("rejects an effort the chat's default model does not offer", async () => {
+		await expect(check({ effort: "ultra" })).rejects.toThrow(
+			'Unsupported reasoning effort "ultra" for Claude. Choose one of: low, high.',
+		);
+	});
+
+	it("accepts a model and an effort the chat offers", async () => {
+		await expect(check({ model: "opus" })).resolves.toBeUndefined();
+		await expect(check({ effort: "high" })).resolves.toBeUndefined();
+	});
+
+	it("skips a terminal launch and a catalog the chat did not report", async () => {
+		await expect(
+			check({ model: "sonet", surface: "terminal" }),
+		).resolves.toBeUndefined();
+		await expect(
+			check({ model: "sonet" }, { ...catalog, availability: "unknown" }),
+		).resolves.toBeUndefined();
 	});
 });
 

@@ -105,13 +105,6 @@
 					"required": false
 				},
 				{
-					"name": "surface",
-					"aliases": [],
-					"type": "string",
-					"required": false,
-					"enum": ["chat", "terminal"]
-				},
-				{
 					"name": "workspace",
 					"aliases": [],
 					"type": "string",
@@ -214,10 +207,16 @@
 					"required": false
 				},
 				{
+					"name": "session",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
 					"name": "terminal",
 					"aliases": [],
 					"type": "string",
-					"required": true
+					"required": false
 				},
 				{
 					"name": "timeout",
@@ -4589,13 +4588,6 @@
 					"aliases": [],
 					"type": "boolean",
 					"required": false
-				},
-				{
-					"name": "surface",
-					"aliases": [],
-					"type": "string",
-					"required": false,
-					"enum": ["chat", "terminal"]
 				},
 				{
 					"name": "tag",

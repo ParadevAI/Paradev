@@ -59,7 +59,6 @@ function invoke(
 		checkout?: string;
 		pr?: number;
 		machineSize?: MachineSize;
-		surface?: string;
 	} = {},
 ) {
 	return createWorkspaceCommand.run({
@@ -204,16 +203,6 @@ describe("workspaces create", () => {
 		experimentalChat = true;
 		await invoke({ agent: "claude", prompt: "Implement the feature" });
 		expect(createInput).toMatchObject({ agents: [{ surface: "chat" }] });
-	});
-
-	test("an explicit --surface wins over the chat setting", async () => {
-		experimentalChat = true;
-		await invoke({
-			agent: "claude",
-			prompt: "Implement the feature",
-			surface: "terminal",
-		});
-		expect(createInput).toMatchObject({ agents: [{ surface: "terminal" }] });
 	});
 
 	test("forwards effort to the agent launched with the workspace", async () => {

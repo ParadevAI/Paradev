@@ -1,9 +1,7 @@
 import { boolean, CLIError, number, string } from "@superset/cli-framework";
+import { fromAgentsRun } from "@superset/shared/agent-run-result";
 import { TERMINAL_HANDOFF_MAX_CHARS } from "@superset/shared/session-handoff";
-import {
-	AGENT_SURFACES,
-	resolveAgentSurface,
-} from "../../../lib/agent-surface";
+import { resolveAgentSurface } from "../../../lib/agent-surface";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 import { buildHandoffPromptFromTerminal } from "../../../lib/terminal-handoff";
@@ -40,11 +38,6 @@ export default command({
 			.max(TERMINAL_HANDOFF_MAX_CHARS)
 			.desc(
 				`Cap the handed-over context, 1-${TERMINAL_HANDOFF_MAX_CHARS} characters (default ${TERMINAL_HANDOFF_MAX_CHARS}, roughly 9-12k tokens)`,
-			),
-		surface: string()
-			.enum(...AGENT_SURFACES)
-			.desc(
-				"`chat` or `terminal` (default: chat when your chat setting is on, terminal with --model or --effort). The host opens a terminal for an agent it cannot chat with, and for --resume-session or --fork-session",
 			),
 		model: string().desc(
 			"Model for this launch (agent-specific; omit to use the agent default)",
@@ -126,7 +119,7 @@ export default command({
 			: [];
 		const attachmentIds = [...(options.attachmentId ?? []), ...uploadedIds];
 
-		const surface = await resolveAgentSurface(ctx.api, options);
+		const surface = await resolveAgentSurface(ctx.api);
 		const result = await target.client.agents.run.mutate({
 			workspaceId: options.workspace,
 			agent: options.agent,
@@ -139,14 +132,16 @@ export default command({
 			attachmentIds: attachmentIds.length > 0 ? attachmentIds : undefined,
 		});
 
-		const session = result.chatSessionId
-			? `chat ${result.chatSessionId}, terminal ${result.sessionId}`
-			: `terminal ${result.sessionId}`;
+		const launched = fromAgentsRun(result);
+		const session =
+			launched.kind === "chat"
+				? `chat session ${launched.sessionId}`
+				: `terminal ${launched.sessionId}`;
 		return {
-			data: result,
+			data: launched,
 			message: options.fromTerminal
-				? `Handed ${options.fromTerminal} off to ${result.label} with ${prompt.length} characters of context (${session})`
-				: `Launched ${result.label} (${session}) in workspace ${options.workspace}`,
+				? `Handed ${options.fromTerminal} off to ${launched.label} with ${prompt.length} characters of context (${session})`
+				: `Launched ${launched.label} (${session}) in workspace ${options.workspace}`,
 		};
 	},
 });

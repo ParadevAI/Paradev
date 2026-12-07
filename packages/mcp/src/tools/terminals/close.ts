@@ -16,7 +16,7 @@ export function register(server: McpServer): void {
 			openWorldHint: false,
 		},
 		description:
-			"Close (dispose) a terminal by id — kills the PTY and the agent running in it. Use to shut down an agent session you started; targets the terminal by id (the value agents_create returned as `sessionId`).",
+			"Close (dispose) a terminal by id — kills the PTY and the agent running in it. Use to shut down an agent session you started; targets the terminal by id (the value agents_create returned as `sessionId` for a terminal). It does not end a chat.",
 		inputSchema: {
 			...workspaceLocationInput,
 			workspaceId: z

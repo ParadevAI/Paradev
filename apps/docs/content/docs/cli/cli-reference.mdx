@@ -800,9 +800,8 @@ project id when the host does not know the project's name.
 		{ flag: "--local", description: "Target this machine. Mutually exclusive with `--host`." },
 		{ flag: "--environment <id>", description: "Environment a cloud workspace starts from. Required when more than one environment has repositories; run without it to list their IDs." },
 		{ flag: "--machine-size <size>", description: "Machine size of a cloud workspace: `small`, `medium` (default), `large`, or `xlarge` and `2xlarge` where your organization has them. See [machine sizes](/cloud-workspaces#machine-sizes)." },
-		{ flag: "--agent <preset|uuid|superset>", description: "Agent to spawn after creation." },
+		{ flag: "--agent <preset|uuid|superset>", description: "Agent to spawn after creation. It opens as a chat when your chat setting is on and the agent supports chat, and as a terminal otherwise." },
 		{ flag: "--prompt <text>", description: "Initial prompt. Required when `--agent` is set." },
-		{ flag: "--surface <chat|terminal>", description: "Open the spawned agent as a chat or a terminal, on a host. Default: chat when your chat setting is on, terminal with `--model` or `--effort`. Needs `--local` or `--host`: a cloud workspace rejects it and follows the setting." },
 		{ flag: "--model <id>", description: "Model for the spawned agent. Supported values depend on the agent; omit to use its default." },
 		{ flag: "--effort <level>", description: "Reasoning effort for the spawned agent. Omit to use the agent default." },
 		{ flag: "--command <cmd>", description: "Shell command to run in the new workspace after creation." },
@@ -1443,22 +1442,30 @@ paradev agents list --host host_…
 		{ flag: "--fork-session <id>", description: "Agent session id to clone into a new session of the same agent. The source session stays unchanged. Fails for agents without a fork command, or when the agent no longer has that session." },
 		{ flag: "--from-terminal <terminalId>", description: "Terminal whose recent output seeds the new session, so a different agent can continue the work. Paradev builds the prompt." },
 		{ flag: "--context-chars <n>", description: "With `--from-terminal`, cap the handed-over context at 1-36000 characters. Default 36000 (roughly 9-12k tokens)." },
-		{ flag: "--surface <chat|terminal>", description: "Open the agent as a chat or a terminal. Default: chat when your chat setting is on, terminal with `--model` or `--effort`. The host opens a terminal for an agent it cannot chat with, and for `--resume-session` or `--fork-session`." },
 		{ flag: "--model <id>", description: "Model for this launch. Supported values depend on the agent; omit to use its default." },
 		{ flag: "--effort <level>", description: "Reasoning effort for this launch. Omit to use the agent default." },
 		{ flag: "--attachment-id <uuid>", description: "Pre-uploaded attachment UUID; pass repeatedly for multiple attachments." },
 		{ flag: "--attachment <path>", description: "Local file path to upload as an attachment. Repeatable. Up to 25 MB a file for a workspace on a host, 200 MB for a cloud workspace." },
 	]}
 	output={`{
-  kind: "terminal" | "chat";
-  sessionId: string;
+  kind: "terminal";
+  sessionId: string; // terminal ID
   label: string;
-  chatSessionId?: string;
+} | {
+  kind: "chat";
+  sessionId: string; // chat session ID
+  terminalId: string;
+  label: string;
 }`}
 >
 Create an agent session in an existing workspace: starts the named preset (or
-HostAgentConfig instance) as a chat or a terminal session on its host.
-`sessionId` is always a terminal ID; a chat also returns `chatSessionId`.
+HostAgentConfig instance) as a chat or a terminal session on its host. It opens
+as a chat when your chat setting is on and the agent supports chat. It opens as
+a terminal when the setting is off, for an agent without chat, with
+`--resume-session` or `--fork-session`, and when an attachment cannot be found.
+For a chat, `sessionId` is the chat session ID that `paradev sessions` and
+`agents wait --session` take; `terminalId` is what `terminals read` and
+`terminals send` take.
 
 ```bash
 paradev agents create --workspace ws_… --agent claude --model sonnet --effort high --prompt "Audit the login flow"
@@ -1503,7 +1510,8 @@ The transcript object in JSON mode, or its text in human-readable mode.
 	name="paradev agents wait"
 	options={[
 		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
-		{ flag: "--terminal <id>", required: true, description: "Terminal the agent runs in (the sessionId from agents create)." },
+		{ flag: "--terminal <id>", description: "Terminal the agent runs in (the sessionId from agents create for a terminal)." },
+		{ flag: "--session <id>", description: "Chat session of an agent that runs as a chat (the sessionId from agents create for a chat). Pass this or `--terminal`." },
 		{ flag: "--until <state>", description: "settled (default: finished its turn or needs input), idle, blocked, or working." },
 		{ flag: "--timeout <seconds>", description: "Give up after this long. Default 600." },
 		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`. See [Choosing a host](#choosing-a-host)." },
@@ -1575,14 +1583,18 @@ model flag and the agent uses its own default. Ids match
 the desktop model picker: Claude takes a family alias (`fable`, `opus`,
 `sonnet`, `haiku`) that tracks the newest release, or a pinned id such as
 `claude-opus-5-5` or `claude-sonnet-5-5`. Codex includes `gpt-6-astra`, `gpt-6-sol`, and `gpt-6-luna`. The host rejects an unknown id before launching the agent,
-and the error names every id that agent accepts. Agents without a model
+and the error names every id that agent accepts. For an agent that opens as a
+chat, the host checks the id against the models the chat reports, which can
+differ from this list. Agents without a model
 picker, including Paradev chat, reject an explicit model override.
 
 #### Agent effort levels
 
 Effort is an override for one launch. Without `--effort`, Paradev passes no
 effort flag and the agent uses its own default. The host rejects unsupported
-values before launching the agent.
+values before launching the agent. For an agent that opens as a chat, the host
+checks the levels the chat reports for its default model. With another
+`--model`, the chat applies the effort only if that model offers it.
 
 | Agent | Supported levels |
 | --- | --- |

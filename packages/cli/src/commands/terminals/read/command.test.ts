@@ -1,16 +1,27 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { withLocalHostService } from "../../../lib/host/test-helpers";
+import {
+	HostProcedureError,
+	withLocalHostService,
+} from "../../../lib/host/test-helpers";
 import readTerminalCommand from "./command";
 
 const WORKSPACE_ID = "00000000-0000-4000-8000-000000000001";
 let bindings: Array<Record<string, unknown>> = [];
+let snapshotError = new HostProcedureError(
+	"NOT_FOUND",
+	"Terminal session is not active",
+);
+let bindingsFail = false;
 
 withLocalHostService("org-1", {
 	"workspace.list": () => [{ id: WORKSPACE_ID }],
 	"terminal.snapshot": () => {
-		throw new Error("Terminal session is not active");
+		throw snapshotError;
 	},
-	"terminalAgents.listByWorkspace": () => bindings,
+	"terminalAgents.listByWorkspace": () => {
+		if (bindingsFail) throw new Error("relay timed out");
+		return bindings;
+	},
 	"sessions.read": () => ({
 		ok: true,
 		envelopes: [
@@ -23,7 +34,18 @@ withLocalHostService("org-1", {
 					},
 				},
 			},
-			{ event: { type: "item", item: { kind: "agent_message", text: "one" } } },
+			{
+				event: {
+					type: "item",
+					item: { id: "a1", kind: "agent_message", text: "o" },
+				},
+			},
+			{
+				event: {
+					type: "item",
+					item: { id: "a1", kind: "agent_message", text: "one" },
+				},
+			},
 			{ event: { type: "item", item: { kind: "agent_message", text: "two" } } },
 		],
 		nextBefore: null,
@@ -46,6 +68,11 @@ function invoke(maxLines?: number) {
 
 afterEach(() => {
 	bindings = [];
+	bindingsFail = false;
+	snapshotError = new HostProcedureError(
+		"NOT_FOUND",
+		"Terminal session is not active",
+	);
 });
 
 describe("terminals read", () => {
@@ -63,5 +90,19 @@ describe("terminals read", () => {
 
 	test("keeps the snapshot error for a terminal that is not a chat", async () => {
 		await expect(invoke()).rejects.toThrow(/not active/);
+	});
+
+	test("keeps the snapshot error when the chat lookup fails", async () => {
+		bindingsFail = true;
+		await expect(invoke()).rejects.toThrow(/not active/);
+	});
+
+	test("does not look for a chat when the snapshot failed for another reason", async () => {
+		bindings = [{ terminalId: "terminal-1", chatSessionId: "chat-1" }];
+		snapshotError = new HostProcedureError(
+			"SERVICE_UNAVAILABLE",
+			"daemon unavailable",
+		);
+		await expect(invoke()).rejects.toThrow(/daemon unavailable/);
 	});
 });

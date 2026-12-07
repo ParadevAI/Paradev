@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { fromAgentsRun } from "@superset/shared/agent-run-result";
 import { MACHINE_SIZES, type MachineSize } from "@superset/shared/billing";
 import {
 	describeEnvironments,
@@ -6,7 +7,7 @@ import {
 	startableCloudEnvironments,
 } from "@superset/shared/cloud-environments";
 import { z } from "zod";
-import { agentSurfaceInput, resolveAgentSurface } from "../../agent-surface";
+import { resolveAgentSurface } from "../../agent-surface";
 import type { McpContext } from "../../auth";
 import { createMcpCaller } from "../../caller";
 import { defineTool } from "../../define-tool";
@@ -41,9 +42,6 @@ const agentLaunchSchema = z.object({
 		.describe(
 			"Host-scoped attachment UUIDs. The host resolves these to absolute paths and appends them to the prompt.",
 		),
-	surface: agentSurfaceInput.describe(
-		"Host only: open the agent as a `chat` or a `terminal`. Omit to follow the user's chat setting, as the desktop app does (`terminal` when `model` or `effort` is set); a cloud workspace always follows it. The host opens a terminal for an agent it cannot chat with.",
-	),
 });
 
 export function register(server: McpServer): void {
@@ -187,10 +185,46 @@ export function register(server: McpServer): void {
 						);
 					}
 				}
-				return hostServiceCall<{
+				return withLaunchResults(
+					await hostServiceCall<{
+						workspace: {
+							id: string;
+							projectId: string | null;
+							name: string;
+							branch: string;
+						};
+						terminals: Array<{ terminalId: string; label?: string }>;
+						agents: Array<
+							| {
+									ok: true;
+									sessionId: string;
+									label: string;
+									chatSessionId?: string;
+							  }
+							| { ok: false; error: string }
+						>;
+					}>(
+						{
+							relayUrl: ctx.relayUrl,
+							organizationId: ctx.organizationId,
+							hostId,
+							jwt: ctx.bearerToken,
+						},
+						"workspaces.createSession",
+						"mutation",
+						{
+							name,
+							agents: await withAgentSurfaces(ctx, input.agents),
+							command: input.command,
+						},
+					),
+				);
+			}
+			return withLaunchResults(
+				await hostServiceCall<{
 					workspace: {
 						id: string;
-						projectId: string | null;
+						projectId: string;
 						name: string;
 						branch: string;
 					};
@@ -198,13 +232,13 @@ export function register(server: McpServer): void {
 					agents: Array<
 						| {
 								ok: true;
-								kind: "terminal";
 								sessionId: string;
 								label: string;
 								chatSessionId?: string;
 						  }
 						| { ok: false; error: string }
 					>;
+					alreadyExists: boolean;
 				}>(
 					{
 						relayUrl: ctx.relayUrl,
@@ -212,73 +246,50 @@ export function register(server: McpServer): void {
 						hostId,
 						jwt: ctx.bearerToken,
 					},
-					"workspaces.createSession",
+					input.checkout === "local"
+						? "workspaces.createLocal"
+						: "workspaces.create",
 					"mutation",
 					{
+						projectId: input.projectId,
+						checkout: input.checkout,
 						name,
+						branch: input.branch,
+						pr: input.pr,
+						baseBranch: input.baseBranch,
+						taskId: input.taskId,
 						agents: await withAgentSurfaces(ctx, input.agents),
 						command: input.command,
 					},
-				);
-			}
-			return hostServiceCall<{
-				workspace: {
-					id: string;
-					projectId: string;
-					name: string;
-					branch: string;
-				};
-				terminals: Array<{ terminalId: string; label?: string }>;
-				agents: Array<
-					| {
-							ok: true;
-							kind: "terminal";
-							sessionId: string;
-							label: string;
-							chatSessionId?: string;
-					  }
-					| { ok: false; error: string }
-				>;
-				alreadyExists: boolean;
-			}>(
-				{
-					relayUrl: ctx.relayUrl,
-					organizationId: ctx.organizationId,
-					hostId,
-					jwt: ctx.bearerToken,
-				},
-				input.checkout === "local"
-					? "workspaces.createLocal"
-					: "workspaces.create",
-				"mutation",
-				{
-					projectId: input.projectId,
-					checkout: input.checkout,
-					name,
-					branch: input.branch,
-					pr: input.pr,
-					baseBranch: input.baseBranch,
-					taskId: input.taskId,
-					agents: await withAgentSurfaces(ctx, input.agents),
-					command: input.command,
-				},
+				),
 			);
 		},
 	});
 }
 
-function withAgentSurfaces(
+function withLaunchResults<
+	T extends {
+		agents?: Array<
+			| ({ ok: true } & Parameters<typeof fromAgentsRun>[0])
+			| { ok: false; error: string }
+		>;
+	},
+>(result: T) {
+	return {
+		...result,
+		agents: result.agents?.map((agent) =>
+			agent.ok ? { ok: true as const, ...fromAgentsRun(agent) } : agent,
+		),
+	};
+}
+
+async function withAgentSurfaces(
 	ctx: McpContext,
 	agents: Array<z.infer<typeof agentLaunchSchema>> | undefined,
 ) {
-	return agents
-		? Promise.all(
-				agents.map(async (agent) => ({
-					...agent,
-					surface: await resolveAgentSurface(ctx, agent),
-				})),
-			)
-		: undefined;
+	if (!agents) return undefined;
+	const surface = await resolveAgentSurface(ctx);
+	return agents.map((agent) => ({ ...agent, surface }));
 }
 
 async function createInCloud(
@@ -314,11 +325,6 @@ async function createInCloud(
 		}
 	}
 	const [launch, ...extra] = input.agents ?? [];
-	if (launch?.surface) {
-		throw new Error(
-			"`surface` applies to a workspace on a host; a cloud workspace's agent follows the user's chat setting",
-		);
-	}
 	if (extra.length > 0 || launch?.attachmentIds?.length) {
 		throw new Error(
 			"A cloud workspace launches at most one agent, without attachments",

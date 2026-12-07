@@ -1,4 +1,5 @@
 import { boolean, CLIError, number, string } from "@superset/cli-framework";
+import { TRPCClientError } from "@trpc/client";
 import { readChatTerminal } from "../../../lib/chat-terminal";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
@@ -40,6 +41,11 @@ export default command({
 		const result = await target.client.terminal.snapshot
 			.query({ ...ref, maxLines })
 			.catch(async (error: unknown) => {
+				if (
+					!(error instanceof TRPCClientError) ||
+					error.data?.code !== "NOT_FOUND"
+				)
+					throw error;
 				const chat = await readChatTerminal(target.client, ref, maxLines);
 				if (!chat) throw error;
 				return chat;

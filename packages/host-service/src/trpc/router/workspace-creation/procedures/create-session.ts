@@ -17,7 +17,10 @@ import {
 } from "../../../../workspaces/local-workspace-store";
 import { setWorkspaceNamingState } from "../../../../workspaces/workspace-naming-state";
 import { protectedProcedure } from "../../../index";
-import { validateAgentLaunchOptions } from "../../agents";
+import {
+	validateAgentLaunchOptions,
+	validateChatLaunchOptions,
+} from "../../agents";
 import { initEmptyRepo } from "../../project/utils/resolve-repo";
 import { startCommandTerminal } from "../shared/command-terminal";
 import {
@@ -76,6 +79,7 @@ export const createSession = protectedProcedure
 		await primeLaunchCatalogs(ctx.db, input.agents ?? []);
 		for (const launch of input.agents ?? []) {
 			validateAgentLaunchOptions(ctx.db, launch);
+			await validateChatLaunchOptions(ctx, launch, {});
 		}
 
 		// Idempotency: a retry carrying the same optimistic id must return the

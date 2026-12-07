@@ -18,7 +18,7 @@ Use the Paradev MCP tools when they are in your tool list, else the CLI:
 | Hosts, agents, workspaces | `hosts_list`, `agents_list` (`hostId`), `workspaces_list` | `hosts list`, `agents list`, `workspaces list` |
 | Workspace on a host | `workspaces_create` with `hostId`, `projectId`, `name`, `branch` | `workspaces create --host` / `--local` |
 | Cloud workspace | `workspaces_create` with `environment`, `name`, `branch` | `workspaces create --environment` |
-| Dispatch | `agents_create` with `workspaceId`, `agent`, `prompt`, `surface: "terminal"` (and `hostId`) | `agents create --surface terminal` (host workspaces) |
+| Dispatch | `agents_create` with `workspaceId`, `agent`, `prompt` (and `hostId`) | `agents create` |
 | Read, send, close | `terminals_read`, `terminals_send`, `terminals_close` | `terminals read/send/close` |
 | Run summary | `pages_publish` | `pages publish` |
 
@@ -38,7 +38,7 @@ Prefer the same project as the current workspace unless stated otherwise: use an
 
 ## Plan
 
-Keep a table in your context: task, dependencies, workspace, host, terminal (`sessionId`), status (`pending`, `ready`, `running`, `completed`, `blocked`, `failed`), result. Paradev tasks are issue-tracker records; do not create them unless asked.
+Keep a table in your context: task, dependencies, workspace, host, `kind` and `sessionId` (a terminal ID, or a chat session ID for a chat), status (`pending`, `ready`, `running`, `completed`, `blocked`, `failed`), result. Paradev tasks are issue-tracker records; do not create them unless asked.
 
 Prefer independent tasks and short dependency chains. Parallel editors get separate workspaces and branches; share a workspace only for read-only work or disjoint files.
 
@@ -68,16 +68,16 @@ The envelope is only text on the screen. A missing or malformed one means: read 
 
 All commands below take `--workspace <id>` plus `--host <id>` or `--local`, and `--json`.
 
-- Launch: `paradev agents create --agent <id> --surface terminal --prompt "<prompt>"` (optional `--effort`, `--attachment`). `<id>` is the `presetId` from `agents list`, such as `claude`. Keep `sessionId` as the terminal ID. `ws create --agent <id> --surface terminal --prompt "<prompt>"` (no `--surface` in the cloud) makes the workspace and launches in one step; the terminal ID is `agents[].sessionId`. Launch every ready task before monitoring.
-- Surface: on a host, pass `--surface terminal` on every launch (MCP: `surface: "terminal"` on `agents_create`, and on each entry of `workspaces_create`'s `agents`). Without it, a launch opens as a chat when the user's chat setting is on, and a chat cannot be approved or interrupted with `--keys`, attached, or closed with `terminals close`. A cloud workspace rejects `--surface` and follows the setting. A result with a `chatSessionId` is a chat: `agents wait`, `terminals read` and `terminals send` work on its terminal ID, and `paradev sessions close` ends it. A CLI that rejects `--surface` predates chat launches and always opens a terminal; drop the flag there.
-- Wait: `paradev agents wait --terminal <id> --until settled --timeout 120`. `state` is `idle` or `blocked`; exit 1 on timeout. Wait on each worker in turn with short timeouts.
+- Launch: `paradev agents create --agent <id> --prompt "<prompt>"` (optional `--effort`, `--attachment`). `<id>` is the `presetId` from `agents list`, such as `claude`. Keep `kind` and `sessionId`. `ws create --agent <id> --prompt "<prompt>"` makes the workspace and launches in one step; the IDs are in `agents[]`. Launch every ready task before monitoring.
+- Chat or terminal: a launch opens as a chat when the user's chat setting is on and the agent supports chat, else as a terminal. A chat returns `kind: chat`, its chat session ID as `sessionId`, and a `terminalId`. Wait on it with `agents wait --session <sessionId>`, and read or follow up with `paradev sessions read/send --session <sessionId>`; `terminals read` and `terminals send --text` also take its `terminalId`. A chat has no screen: it cannot take `--keys`, be attached, be matched with `terminals wait`, or be closed with `terminals close`. To stop a chat, run `paradev sessions close --session <sessionId>`; `paradev sessions send --session <sessionId> --prompt "<text>"` resumes a stopped one with a new prompt.
+- Wait: `paradev agents wait --terminal <id> --until settled --timeout 120` (`--session <id>` for a chat). `state` is `idle` or `blocked`; exit 1 on timeout. Wait on each worker in turn with short timeouts.
 - Read: `paradev terminals read --terminal <id> --max-lines 240`; the screen is the JSON `text` field. Check the envelope and that the output backs it up. Terminal presence or title never means done.
-- Follow up: `paradev terminals send --terminal <id> --text "<text>"` (`--wait` waits for the turn). `--keys enter` approves a prompt, `--keys esc` interrupts; avoid `ctrl+c`. Read the screen first.
+- Follow up: `paradev terminals send --terminal <id> --text "<text>"` (`--wait` waits for the turn). In a terminal, `--keys enter` approves a prompt and `--keys esc` interrupts; avoid `ctrl+c`. Read the screen first.
 - Wait for output that is not an agent state, such as a dev server's "listening on": `paradev terminals wait --terminal <id> --match "<regex>" --timeout 120`. Never use it to wait for a worker to finish: the screen echoes your prompt, so the envelope text matches at once. Use `agents wait`.
 - Overview: `paradev snapshot --host <id> --json`; `paradev agents explain` says why a worker has its state.
 - Lost terminal IDs: `paradev terminals list`. Keep your own task-to-terminal map.
 - Show workers in the desktop app: `paradev panes new-tab --terminal <id>` (add `--sidebar` to dock it); use the `paradev:panes` skill for more.
-- User takeover: give them `paradev terminals attach --workspace <id> --terminal <id>` to run themselves; `Ctrl+]` detaches.
+- User takeover: for a terminal, give them `paradev terminals attach --workspace <id> --terminal <id>` to run themselves; `Ctrl+]` detaches. For a chat, give them `paradev sessions open --workspace <id> --session <sessionId>`.
 
 ## Advance
 
@@ -94,4 +94,4 @@ Report each task's outcome, workspace and branch, files, checks, blockers and me
 - Cloud workers: `paradev workspaces pull-requests --all --json` lists their PRs; `paradev workspaces sleep <id>` stops a finished sandbox.
 - Notify: `paradev notifications show "Parallel run finished" --body "4 done, 1 blocked" --sound`.
 - For a multi-workspace run, offer a summary page (`paradev pages publish run-summary.html --workspace <id> --title "..."`). Publish only if the user agrees: pages are org-visible.
-- Keep terminals open unless cleanup is asked for; `paradev terminals close --terminal <id>` ends a session. Deleting a workspace needs explicit scope.
+- Keep terminals open unless cleanup is asked for; `paradev terminals close --terminal <id>` ends a terminal, `paradev sessions close --session <sessionId>` a chat. Deleting a workspace needs explicit scope.
