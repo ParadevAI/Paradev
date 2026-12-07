@@ -70,6 +70,9 @@ test("gate off retains existing OAuth response and loopback validation without l
 	for (const callback of [
 		"http://localhost:3456/auth/callback",
 		"https://evil.test/auth/callback",
+		"http://user:pw@localhost:3456/auth/callback",
+		"http://localhost:3456/auth/callback?x=1",
+		"http://localhost:3456/auth/callback#x",
 		"garbage",
 	]) {
 		const dependencies = { ...options(), enabled: "false" };
@@ -84,9 +87,8 @@ test("gate off retains existing OAuth response and loopback validation without l
 		);
 		const [oauthCookie, bindingCookie] = response.headers.getSetCookie();
 		expect(oauthCookie).toBe("old-state=issued; Secure");
-		const boundCallback = callback.startsWith("http://localhost")
-			? callback
-			: null;
+		const boundCallback =
+			callback === "http://localhost:3456/auth/callback" ? callback : null;
 		const [pair, ...attributes] = (bindingCookie ?? "").split("; ");
 		const [name, value] = (pair ?? "").split("=");
 		expect(name).toBe(desktopAuthBindingCookieName("test"));

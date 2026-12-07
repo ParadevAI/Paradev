@@ -64,7 +64,9 @@ export async function completeDesktopSignIn(
 		});
 		throw error;
 	}
-	await deps.clearBinding(request.binding);
+	await deps.clearBinding(request.binding).catch((clearError) => {
+		console.error("Failed to clear desktop auth binding:", clearError);
+	});
 
 	const { state, protocol } = request.binding;
 	const handOff = new URLSearchParams({

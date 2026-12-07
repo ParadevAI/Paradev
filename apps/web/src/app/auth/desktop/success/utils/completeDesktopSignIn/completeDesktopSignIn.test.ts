@@ -76,3 +76,14 @@ test("a failed insert releases the claim, keeps the binding and rethrows", async
 	expect(release).toHaveBeenCalledTimes(1);
 	expect(d.clearBinding).not.toHaveBeenCalled();
 });
+
+test("a failed cookie cleanup still hands off the created session", async () => {
+	const { deps: d, release } = deps({
+		clearBinding: mock(async () => {
+			throw new Error("cookie delete failed");
+		}),
+	});
+	const handOff = await completeDesktopSignIn(params, "user-a", d);
+	expect(handOff?.url).toStartWith("paradev://auth/callback?token=tok");
+	expect(release).not.toHaveBeenCalled();
+});

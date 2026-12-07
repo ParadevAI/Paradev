@@ -55,7 +55,11 @@ export async function desktopConnect(
 			const isLoopback =
 				callbackUrl.protocol === "http:" &&
 				(callbackUrl.hostname === "127.0.0.1" ||
-					callbackUrl.hostname === "localhost");
+					callbackUrl.hostname === "localhost") &&
+				!callbackUrl.username &&
+				!callbackUrl.password &&
+				!callbackUrl.search &&
+				!callbackUrl.hash;
 			if (isLoopback && callbackUrl.pathname === "/auth/callback") {
 				boundLocalCallback = callbackUrl.toString();
 				successUrl.searchParams.set(
