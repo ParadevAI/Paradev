@@ -122,7 +122,7 @@ function isBillableInvoice(invoice: Stripe.Invoice): boolean {
 
 function toInvoiceSummary(
 	invoice: Stripe.Invoice,
-	options: { includeHostedUrl?: boolean } = {},
+	options: { includeHostedUrl: boolean },
 ) {
 	return {
 		id: invoice.id,
@@ -134,8 +134,9 @@ function toInvoiceSummary(
 		// still owed after any partial payment through the hosted invoice.
 		amountDue: invoice.amount_remaining ?? invoice.amount_due,
 		currency: invoice.currency,
-		hostedInvoiceUrl:
-			options.includeHostedUrl === false ? null : invoice.hosted_invoice_url,
+		hostedInvoiceUrl: options.includeHostedUrl
+			? invoice.hosted_invoice_url
+			: null,
 		dueDate: invoice.due_date,
 	};
 }

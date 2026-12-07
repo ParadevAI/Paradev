@@ -1280,7 +1280,7 @@ export async function createBuildBox(args: {
 	templateDrive?: string;
 	/** The template the new one forks; with none it starts empty. */
 	templateFrom?: string | null;
-}): Promise<void> {
+}): Promise<string | null> {
 	const config = {
 		...credentials(),
 		name: args.name,
@@ -1298,10 +1298,12 @@ export async function createBuildBox(args: {
 		}),
 		resources: { vcpus: GOLDEN_BOX_VCPUS },
 	};
-	if (await getSandbox(args.name)) return;
+	const existing = await getSandbox(args.name);
+	if (existing) return sessionIdOf(existing);
 	if (args.source.kind === "fork") {
-		await Sandbox.fork({ ...config, sourceSandbox: args.source.golden });
-		return;
+		return sessionIdOf(
+			await Sandbox.fork({ ...config, sourceSandbox: args.source.golden }),
+		);
 	}
 	if (args.templateDrive) {
 		await forkWorkspaceDrive(
@@ -1310,14 +1312,16 @@ export async function createBuildBox(args: {
 			args.source.region,
 		);
 	}
-	await Sandbox.create({
-		...config,
-		image: SANDBOX_IMAGE_NAME,
-		region: args.source.region as SandboxRegion,
-		...(args.templateDrive
-			? { mounts: workspaceDriveMount(args.templateDrive) }
-			: {}),
-	});
+	return sessionIdOf(
+		await Sandbox.create({
+			...config,
+			image: SANDBOX_IMAGE_NAME,
+			region: args.source.region as SandboxRegion,
+			...(args.templateDrive
+				? { mounts: workspaceDriveMount(args.templateDrive) }
+				: {}),
+		}),
+	);
 }
 
 /** What a build command left on the box; `exitCode` is null while it runs. */
@@ -1671,14 +1675,30 @@ export async function deleteDrive(
 /**
  * Best-effort: a sandbox already gone is the state we wanted. False when
  * refused. `madeByCaller`: this process or workflow made the box.
+ * `beforeDelete` gets the box's session; its failure does not stop the delete.
  */
 export async function deleteSandbox(
 	providerSandboxId: string,
-	{ madeByCaller = false }: { madeByCaller?: boolean } = {},
+	{
+		madeByCaller = false,
+		beforeDelete,
+	}: {
+		madeByCaller?: boolean;
+		beforeDelete?: (sessionId: string) => Promise<unknown>;
+	} = {},
 ): Promise<boolean> {
 	if (!deleteAllowed(`box ${providerSandboxId}`, madeByCaller)) return false;
 	const sandbox = await getSandbox(providerSandboxId);
 	if (!sandbox) return true;
+	const sessionId = sessionIdOf(sandbox);
+	if (sessionId && beforeDelete) {
+		await beforeDelete(sessionId).catch((error: unknown) =>
+			console.error(
+				`[sandbox] could not record session ${sessionId} of ${providerSandboxId}`,
+				error,
+			),
+		);
+	}
 	// Snapshots outlive a sandbox by default and keep billing storage.
 	await sandbox.delete({ deleteOrphanSnapshots: true });
 	return true;

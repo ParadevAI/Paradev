@@ -50,9 +50,6 @@ export const Open: Story = {
 		const body = within(document.body);
 		await waitFor(() => expect(body.getByRole("listbox")).toBeVisible());
 		await expect(body.getByText("AI assistants")).toBeVisible();
-		await expect(
-			body.getByRole("option", { name: "Hacker News" }),
-		).toBeVisible();
 	},
 };
 

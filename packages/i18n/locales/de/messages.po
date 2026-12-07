@@ -1218,6 +1218,9 @@ msgstr "{minutes} Min. {rest} Sek."
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Bei {myFailedCount} deiner Automatisierungen ist der letzte Lauf fehlgeschlagen"
 
+msgid "{name} {version} is too old for chat"
+msgstr "{name} {version} ist zu alt für den Chat"
+
 msgid "{name} accounts"
 msgstr "{name}-Konten"
 
@@ -1253,6 +1256,9 @@ msgstr "{name} ist integriert und kann nicht entfernt werden"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} ist integriert und kann nicht ersetzt werden"
 
+msgid "{name} is installed"
+msgstr "{name} ist installiert"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} ist nicht hinzugefügt"
@@ -1262,6 +1268,9 @@ msgstr "{name} ist unverändert. Falls ein Agent gearbeitet hat, wurde er mögli
 
 msgid "{name} is unchanged. If an agent was working, it was stopped."
 msgstr "{name} ist unverändert. Falls ein Agent gearbeitet hat, wurde er gestoppt."
+
+msgid "{name} isn't installed yet"
+msgstr "{name} ist noch nicht installiert"
 
 msgid "{name} plugin"
 msgstr "Plugin {name}"
@@ -1494,6 +1503,9 @@ msgstr "{title} (Kopie)"
 msgid "{toolName} interrupted"
 msgstr "{toolName} unterbrochen"
 
+msgid "{tools} aren't set up yet. You can set them up later in Settings."
+msgstr "{tools} sind noch nicht eingerichtet. Du kannst sie später in den Einstellungen einrichten."
+
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {Die Prüfung wurde bestanden} other {Alle # Prüfungen bestanden}}"
 
@@ -1568,6 +1580,9 @@ msgstr "{user} ist wieder beigetreten."
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
+
+msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
+msgstr "{vendor} begrenzt gerade die Downloads. Warte eine Minute und versuche es erneut."
 
 msgid "{waiting} Waiting"
 msgstr "{waiting} ausstehend"
@@ -1857,9 +1872,6 @@ msgstr "Ein Chat kann nicht mittendrin zu einem anderen Anbieter wechseln. Start
 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Eine Chat-Oberfläche für Claude Code, Codex, OpenCode und Pi. Übernimmt deine Claude-Code-Sitzungen."
-
-msgid "A chat takes its name from the agent."
-msgstr "Ein Chat übernimmt seinen Namen vom Agenten."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Eine Cloud-Automatisierung braucht eine Umgebung oder einen Cloud-Arbeitsbereich"
@@ -3140,6 +3152,9 @@ msgstr "Darstellung"
 msgid "Apple logo"
 msgstr "Apple-Logo"
 
+msgid "Apple says the tools are installed, but Paradev can't find Git."
+msgstr "Laut Apple sind die Tools installiert, aber Paradev findet Git nicht."
+
 msgid "Apple's installer closed before Git was installed."
 msgstr "Apples Installationsprogramm wurde geschlossen, bevor Git installiert war."
 
@@ -4037,6 +4052,9 @@ msgstr "Buttons, Schalter und Tastatur-Hinweise"
 msgid "Buy"
 msgstr "Kaufen"
 
+msgid "Buy credits"
+msgstr "Guthaben kaufen"
+
 msgid "Buy for {total}"
 msgstr "Für {total} kaufen"
 
@@ -4432,6 +4450,12 @@ msgstr "Chat-Oberfläche"
 msgid "Chat name"
 msgstr "Chatname"
 
+msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
+msgstr "Der Chat braucht {minVersion} oder neuer. Paradev kann es für dich aktualisieren."
+
+msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
+msgstr "Der Chat braucht {minVersion} oder neuer. Aktualisiere dein {name} und klicke dann auf Erneut versuchen."
+
 msgid "Chat or terminal"
 msgstr "Chat oder Terminal"
 
@@ -4456,6 +4480,9 @@ msgstr "Chat oder die eigene CLI des Agenten im Terminal"
 
 msgid "Chats"
 msgstr "Chats"
+
+msgid "Chats and tasks need {agents}. You can install it later in Settings → Agents, or when you start your first chat."
+msgstr "Chats und Aufgaben brauchen {agents}. Du kannst es später unter Einstellungen → Agenten installieren oder wenn du deinen ersten Chat startest."
 
 msgid "Check again"
 msgstr "Erneut prüfen"
@@ -4515,6 +4542,9 @@ msgstr "Agenten werden geprüft…"
 msgid "Checking environments…"
 msgstr "Umgebungen werden geprüft…"
 
+msgid "Checking GitHub CLI…"
+msgstr "GitHub CLI wird geprüft…"
+
 msgid "Checking host…"
 msgstr "Host wird geprüft…"
 
@@ -4529,6 +4559,9 @@ msgstr "Pull Requests werden geprüft"
 
 msgid "Checking pull requests in {what}"
 msgstr "Pull Requests in {what} werden geprüft"
+
+msgid "Checking the download…"
+msgstr "Download wird geprüft…"
 
 msgid "Checking with the provider."
 msgstr "Wird beim Anbieter geprüft."
@@ -5017,6 +5050,9 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Cloud-Agenten erhalten in dieser Umgebung keine MCP-Server."
 
+msgid "Cloud allowance used up."
+msgstr "Cloud-Kontingent aufgebraucht."
+
 msgid "Cloud environment setup"
 msgstr "Einrichtung der Cloud-Umgebung"
 
@@ -5086,6 +5122,36 @@ msgstr "Cloud-Workspaces sind für {account} nicht aktiviert. Sie sind in den Pl
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloud-Workspaces sind in Ihrem Tarif nicht enthalten."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird oder Sie Guthaben kaufen."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird oder Sie auf {planName} upgraden."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird. Bitten Sie einen Inhaber, Guthaben zu kaufen."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird. Bitten Sie einen Inhaber, auf {planName} upzugraden."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn Sie Guthaben kaufen."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "Cloud-Arbeitsbereiche können erst starten, wenn Sie auf {planName} upgraden."
+
+msgid "Cloud workspaces can't start."
+msgstr "Cloud-Arbeitsbereiche können nicht starten."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Cloud-Arbeitsbereiche können nicht starten. Bitten Sie einen Inhaber, Guthaben zu kaufen."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Cloud-Arbeitsbereiche können nicht starten. Bitten Sie einen Inhaber, auf {planName} upzugraden."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloud-Arbeitsbereiche committen, pushen und öffnen Pull Requests als du"
@@ -5175,6 +5241,9 @@ msgstr "Kombiniert Zeichenfolgen wie => und !==."
 
 msgid "Come build it with us."
 msgstr "Bau es mit uns."
+
+msgid "Comes with Apple's Command Line Tools."
+msgstr "Ist in Apples Command Line Tools enthalten."
 
 msgid "Comes with you"
 msgstr "Kommt mit"
@@ -5549,6 +5618,9 @@ msgstr "Verbunden mit"
 
 msgid "Connected to {connectedOrgName}"
 msgstr "Verbunden mit {connectedOrgName}"
+
+msgid "Connected to GitHub"
+msgstr "Mit GitHub verbunden"
 
 msgid "Connected to GitHub as {accountLogin}"
 msgstr "Mit GitHub verbunden als {accountLogin}"
@@ -6503,6 +6575,9 @@ msgstr "Kommentar konnte nicht gepostet werden"
 msgid "Couldn't post reply"
 msgstr "Antwort konnte nicht gesendet werden"
 
+msgid "Couldn't reach {vendor}. Check your internet connection and try again."
+msgstr "{vendor} ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut."
+
 #. placeholder {0}: first.url
 #. placeholder {1}: first.message
 msgid "Couldn't reach cloud for {0}: {1}"
@@ -6592,6 +6667,9 @@ msgstr "Senden an den Agenten fehlgeschlagen"
 
 msgid "Couldn't send your message. It's back in the composer."
 msgstr "Deine Nachricht konnte nicht gesendet werden. Sie ist wieder im Eingabefeld."
+
+msgid "Couldn't set up {name} on this computer."
+msgstr "{name} konnte auf diesem Computer nicht eingerichtet werden."
 
 msgid "Couldn't stage changes"
 msgstr "Änderungen konnten nicht gestaged werden"
@@ -6994,6 +7072,9 @@ msgstr "Ersteller: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Zugangsdaten bleiben auf dem Server"
+
+msgid "Credit balance"
+msgstr "Guthabenstand"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Feature-übergreifende Komponenten außerhalb von packages/ui — schau hier nach, bevor du eine neue baust"
@@ -7957,6 +8038,12 @@ msgstr "Für Mac herunterladen"
 msgid "Download for macOS"
 msgstr "Für macOS herunterladen"
 
+msgid "Download from Apple"
+msgstr "Von Apple herunterladen"
+
+msgid "Download from GitHub"
+msgstr "Von GitHub herunterladen"
+
 msgid "Download image"
 msgstr "Bild herunterladen"
 
@@ -7990,6 +8077,12 @@ msgstr "Seite heruntergeladen"
 
 msgid "Downloading"
 msgstr "Wird heruntergeladen"
+
+msgid "Downloading {name}…"
+msgstr "{name} wird heruntergeladen…"
+
+msgid "Downloading from Apple needs an Apple ID. The install can need about 20 GB of free space."
+msgstr "Für den Download von Apple brauchst du eine Apple-ID. Die Installation kann etwa 20 GB freien Speicher benötigen."
 
 msgctxt "Paradev tool"
 msgid "Downloading page"
@@ -9851,6 +9944,9 @@ msgstr "Mobile App holen"
 msgid "Gets an invite to join {organizationName}"
 msgstr "Erhält eine Einladung zu {organizationName}"
 
+msgid "Getting a sign-in code from GitHub…"
+msgstr "Anmeldecode wird von GitHub abgerufen…"
+
 msgid "Getting the device ready"
 msgstr "Das Gerät wird vorbereitet"
 
@@ -9881,6 +9977,9 @@ msgstr "Git kann erst ausgeführt werden, wenn du die Xcode-Lizenz akzeptierst. 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git ist auf diesem Mac noch nicht installiert. Installiere die Command Line Tools von Apple und versuche es dann erneut."
 
+msgid "Git still isn't installed."
+msgstr "Git ist noch nicht installiert."
+
 msgid "Git-ignored files in Cloud, like .env. Copy them out"
 msgstr "Von Git ignorierte Dateien in der Cloud, etwa .env. Kopiere sie heraus"
 
@@ -9895,6 +9994,9 @@ msgstr "GitHub-App erfolgreich installiert!"
 
 msgid "GitHub cannot merge this stack in one step here."
 msgstr "GitHub kann diesen Stack hier nicht in einem Schritt zusammenführen."
+
+msgid "GitHub CLI"
+msgstr "GitHub CLI"
 
 msgid "GitHub connected, but initial sync failed to start. Please try reconnecting."
 msgstr "GitHub verbunden, aber die erste Synchronisierung konnte nicht starten. Bitte verbinde es erneut."
@@ -10836,6 +10938,9 @@ msgstr "GitHub-App installieren"
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI installieren"
 
+msgid "Install it yourself"
+msgstr "Selbst installieren"
+
 msgid "Install on your phone"
 msgstr "Auf deinem Smartphone installieren"
 
@@ -10869,12 +10974,30 @@ msgstr "MCP-Server an einem Ort installieren, autorisieren und über alle Arbeit
 msgid "Install."
 msgstr "Installieren."
 
+msgid "Installation"
+msgstr "Installation"
+
+msgid "Installed"
+msgstr "Installiert"
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "Installiert"
 
+msgid "Installed · {version}"
+msgstr "Installiert · {version}"
+
+msgid "Installed · sign in with your ChatGPT account"
+msgstr "Installiert · melde dich mit deinem ChatGPT-Konto an"
+
+msgid "Installed · sign in with your Claude account"
+msgstr "Installiert · melde dich mit deinem Claude-Konto an"
+
 msgid "Installed by your organization"
 msgstr "Von Ihrer Organisation installiert"
+
+msgid "Installed it another way? Click Check again."
+msgstr "Auf andere Weise installiert? Klicke auf Erneut prüfen."
 
 msgid "Installed on {appAccountLogin}"
 msgstr "Installiert auf {appAccountLogin}"
@@ -10888,6 +11011,12 @@ msgstr "Installiert über"
 
 msgid "Installing..."
 msgstr "Wird installiert..."
+
+msgid "Installing…"
+msgstr "Wird installiert…"
+
+msgid "Installing… Nothing else on your Mac changes."
+msgstr "Wird installiert… Sonst ändert sich nichts auf deinem Mac."
 
 msgid "Installs Paradev on a machine you can reach with ssh, signs Paradev in to your account, and keeps it running as a service."
 msgstr "Installiert Paradev auf einem Rechner, den du per ssh erreichst, meldet Paradev bei deinem Konto an und hält Paradev als Dienst am Laufen."
@@ -14010,6 +14139,12 @@ msgstr "In Ihrem Tarif nicht enthalten"
 msgid "Not installed"
 msgstr "Nicht installiert"
 
+msgid "Not installed · needed for private repos and pull requests"
+msgstr "Nicht installiert · nötig für private Repositorys und Pull Requests"
+
+msgid "Not installed · runs your chats and tasks"
+msgstr "Nicht installiert · führt deine Chats und Aufgaben aus"
+
 msgid "Not loaded"
 msgstr "Nicht geladen"
 
@@ -14050,8 +14185,11 @@ msgstr "Auf {hostName} nicht eingerichtet"
 msgid "Not set up on this host"
 msgstr "Auf diesem Host nicht eingerichtet"
 
-msgid "Not signed in"
-msgstr "Nicht angemeldet"
+msgid "not signed in"
+msgstr "nicht angemeldet"
+
+msgid "Not signed in · needed for private repos and pull requests"
+msgstr "Nicht angemeldet · nötig für private Repositorys und Pull Requests"
 
 msgid "not sorted"
 msgstr "nicht sortiert"
@@ -14182,10 +14320,6 @@ msgstr "von {total} F3- und F4-Schwellen"
 msgid "of all tokens"
 msgstr "aller Tokens"
 
-msgid "Off"
-msgstr "Aus"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "Aus"
 
@@ -14645,6 +14779,12 @@ msgstr "Aus Ordner öffnen"
 
 msgid "Open full screen"
 msgstr "Im Vollbild öffnen"
+
+msgid "Open GitHub"
+msgstr "GitHub öffnen"
+
+msgid "Open GitHub and enter this code."
+msgstr "Öffne GitHub und gib diesen Code ein."
 
 msgid "Open host"
 msgstr "Host öffnen"
@@ -15320,6 +15460,9 @@ msgstr "Paradev-App"
 msgid "Paradev Automations"
 msgstr "Paradev-Automatisierungen"
 
+msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
+msgstr "Paradev kann {name} nur auf einem Mac installieren. Installiere es selbst und klicke dann auf Erneut prüfen."
+
 msgid "Paradev CLI"
 msgstr "Paradev-CLI"
 
@@ -15473,14 +15616,17 @@ msgstr "Paradev Skills"
 msgid "Paradev started as a hackathon project in November 2025. It was a simple desktop app for managing worktrees."
 msgstr "Paradev begann im November 2025 als Hackathon-Projekt. Es war eine simple Desktop-App zum Verwalten von Worktrees."
 
+msgid "Paradev still can't find {name}."
+msgstr "Paradev findet {name} immer noch nicht."
+
 msgid "Paradev Teams"
 msgstr "Paradev-Teams"
 
 msgid "Paradev UI"
 msgstr "Paradev UI"
 
-msgid "Paradev uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
-msgstr "Paradev nutzt die GitHub CLI, um Repositorys zu klonen und Pull Requests zu öffnen. Du kannst das auch später erledigen."
+msgid "Paradev uses these to clone repos, open pull requests and run your tasks. You can also do this later."
+msgstr "Paradev nutzt diese Tools, um Repos zu klonen, Pull Requests zu öffnen und deine Aufgaben auszuführen. Du kannst das auch später erledigen."
 
 msgid "Paradev vs the Alternatives"
 msgstr "Paradev im Vergleich"
@@ -18381,9 +18527,6 @@ msgstr "Nach unten scrollen"
 msgid "Scroll to Bottom"
 msgstr "Nach ganz unten scrollen"
 
-msgid "Scroll to the first session"
-msgstr "Zur ersten Sitzung springen"
-
 msgid "SDK & public API"
 msgstr "SDK & öffentliche API"
 
@@ -18858,6 +19001,9 @@ msgstr "Selbst gehostet"
 msgid "Send"
 msgstr "Senden"
 
+msgid "Send a message to start this chat."
+msgstr "Sende eine Nachricht, um diesen Chat zu starten."
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Sende eine Einladung zu {organizationName}. Läuft in 48 Stunden ab."
 
@@ -19083,6 +19229,9 @@ msgstr "Dieses Projekt für Paradev einrichten"
 
 msgid "Set up your organization to get started"
 msgstr "Richte deine Organisation ein, um loszulegen"
+
+msgid "Set up your tools"
+msgstr "Richte deine Tools ein"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Wird ein installiertes Plugin wieder auf Verfügbar gesetzt, behalten alle ihre Kopie und können sie dann entfernen. Nicht verfügbar entfernt es."
@@ -19479,6 +19628,9 @@ msgstr "Bei {0} anmelden"
 msgid "Sign in to {label}"
 msgstr "Bei {label} anmelden"
 
+msgid "Sign in to {name} below. Your browser opens to finish."
+msgstr "Melde dich unten bei {name} an. Zum Abschließen öffnet sich dein Browser."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Melde dich an, um die Plugins deiner Organisation zu ändern."
 
@@ -19496,6 +19648,9 @@ msgstr "Melde dich an, um loszulegen"
 
 msgid "Sign in to GitHub"
 msgstr "Bei GitHub anmelden"
+
+msgid "Sign in to GitHub CLI"
+msgstr "Bei GitHub CLI anmelden"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Melde dich in einem Terminal beim Agenten an und mach dann weiter."
@@ -19556,6 +19711,9 @@ msgstr "Mit Google registrieren"
 msgid "Sign-in didn't finish"
 msgstr "Die Anmeldung wurde nicht abgeschlossen"
 
+msgid "Sign-in didn't finish."
+msgstr "Die Anmeldung wurde nicht abgeschlossen."
+
 msgid "Sign-in expired"
 msgstr "Anmeldung abgelaufen"
 
@@ -19573,6 +19731,21 @@ msgstr "Registrierungsabschluss"
 
 msgid "Sign-up steps"
 msgstr "Registrierungsschritte"
+
+msgid "signed in"
+msgstr "angemeldet"
+
+msgid "Signed in"
+msgstr "Angemeldet"
+
+msgid "Signed in · clones private repos and opens pull requests"
+msgstr "Angemeldet · klont private Repositorys und öffnet Pull Requests"
+
+msgid "signed in as {account}"
+msgstr "angemeldet als {account}"
+
+msgid "Signed in as {account}"
+msgstr "Angemeldet als {account}"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Angemeldet als <0>{userName}</0>"
@@ -19687,6 +19860,21 @@ msgstr "Überspringen und speichern"
 
 msgid "Skip All"
 msgstr "Alle überspringen"
+
+msgid "Skip for now"
+msgstr "Vorerst überspringen"
+
+msgid "Skip Git for now?"
+msgstr "Git vorerst überspringen?"
+
+msgid "Skip GitHub for now?"
+msgstr "GitHub vorerst überspringen?"
+
+msgid "Skip setup for now?"
+msgstr "Einrichtung vorerst überspringen?"
+
+msgid "Skip the coding agent for now?"
+msgstr "Coding-Agent vorerst überspringen?"
 
 msgid "Skipped"
 msgstr "Übersprungen"
@@ -20121,8 +20309,8 @@ msgstr "Mit einer Vorlage starten"
 msgid "Start new session"
 msgstr "Neue Sitzung starten"
 
-msgid "Start one with + in the tab strip."
-msgstr "Starte eine mit + in der Tab-Leiste."
+msgid "Start one with +."
+msgstr "Starte eine mit +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Den Run-Befehl des Arbeitsbereichs starten oder stoppen"
@@ -21111,6 +21299,15 @@ msgstr "Der Diff ist weiterhin aktuell. Nur die Kommentare konnten nicht geladen
 msgid "The dispatcher appears"
 msgstr "Der Disponent tritt auf"
 
+msgid "The download didn't finish. Try again."
+msgstr "Der Download wurde nicht abgeschlossen. Versuche es erneut."
+
+msgid "The download isn't signed by {vendor}, so Paradev didn't install it."
+msgstr "Der Download ist nicht von {vendor} signiert, daher hat Paradev ihn nicht installiert."
+
+msgid "The download looked wrong, so Paradev didn't install it. Try again."
+msgstr "Der Download sah fehlerhaft aus, daher hat Paradev ihn nicht installiert. Versuche es erneut."
+
 msgid "The endpoint must use https."
 msgstr "Der Endpunkt muss https verwenden."
 
@@ -21207,6 +21404,9 @@ msgstr "Der Mensch liest jede Zeile, bevor sie gemergt wird."
 
 msgid "The image upload expired — attach it again"
 msgstr "Der Bild-Upload ist abgelaufen — erneut anhängen"
+
+msgid "The install stopped responding."
+msgstr "Die Installation reagiert nicht mehr."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "Die Stellenbeschreibung verschiebt sich. Entwickler sind nicht länger Tipper mit Geschmack, sondern Disponenten mit Geschmack: Arbeit zerlegen, an Flotten verteilen, Konflikte zwischen Agenten schlichten, die beide dasselbe Modul angefasst haben."
@@ -21486,6 +21686,9 @@ msgstr "Theme Preview Card"
 msgid "Themes"
 msgstr "Themes"
 
+msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
+msgstr "Es ist nicht genug Speicherplatz frei, um {name} zu installieren. Gib etwas Speicherplatz frei und versuche es erneut."
+
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Diese sind über den Basis-Branch verknüpft, daher wird jeder in den darunterliegenden gemergt. Ein GitHub-Stack mergt sie in einem Schritt."
 
@@ -21589,6 +21792,9 @@ msgstr "Dieser Chat ist lang, daher wird nur der neueste Teil angezeigt. Alles �
 msgid "This chat may have been removed or you may not have access."
 msgstr "Dieser Chat wurde möglicherweise entfernt oder du hast keinen Zugriff."
 
+msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
+msgstr "Dieser Chat braucht {name}. Paradev kann es für dich installieren. Das dauert etwa eine Minute, und sonst ändert sich nichts auf deinem Mac."
+
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "Dieser Chat wurde beendet, weil die Unterhaltung in einem Terminal fortgesetzt wurde."
 
@@ -21686,6 +21892,9 @@ msgstr "Diese Einladung wurde bereits angenommen."
 
 msgid "This invitation link is invalid or has expired."
 msgstr "Dieser Einladungslink ist ungültig oder abgelaufen."
+
+msgid "This is taking longer than expected."
+msgstr "Das dauert länger als erwartet."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Das dauert länger als sonst. Die Sandbox lädt womöglich noch ihr Image. Das läuft weiter, egal ob dieses Fenster offen ist oder nicht."
@@ -22333,6 +22542,9 @@ msgstr "Versuche einen anderen Suchbegriff oder einen anderen Ort."
 msgid "Try again"
 msgstr "Erneut versuchen"
 
+msgid "Try again to start this chat."
+msgstr "Versuche es erneut, um diesen Chat zu starten."
+
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "Versuche es erneut, oder schließe dies und klicke im Chat auf Fortfahren."
 
@@ -22868,6 +23080,9 @@ msgstr "Upgrade"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Eine Abhängigkeit aktualisieren und beheben, was bricht…"
 
+msgid "Upgrade to {planName}"
+msgstr "Auf {planName} upgraden"
+
 msgid "Upgrade to Pro"
 msgstr "Auf Pro upgraden"
 
@@ -22949,6 +23164,9 @@ msgstr "Verwende ein anderes Konto, um {connectorName} zu verbinden"
 
 msgid "Use another account to continue"
 msgstr "Verwende ein anderes Konto, um fortzufahren"
+
+msgid "Use another agent"
+msgstr "Anderen Agenten verwenden"
 
 msgid "Use another port"
 msgstr "Anderen Port verwenden"
@@ -23298,6 +23516,9 @@ msgstr "Warte auf Bestätigung…"
 msgid "Waiting for Checks"
 msgstr "Wartet auf Prüfungen"
 
+msgid "Waiting for GitHub…"
+msgstr "Warte auf GitHub…"
+
 msgid "Waiting for it to connect…"
 msgstr "Warten auf die Verbindung…"
 
@@ -23602,14 +23823,14 @@ msgstr "Wenn ein Kanal dich benachrichtigt"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Wenn ein Auslöser feuert, öffnet der gewählte Mac einen neuen Arbeitsbereich und der Agent startet mit deinem Prompt. Ausführungen durch Ereignisse enthalten das Ereignis, sodass der Agent weiß, worauf er schauen soll. Antworte in der Ausführung, um weiterzumachen."
 
-msgid "When bought GB-hours fall below"
-msgstr "Wenn gekaufte GB-Stunden unter"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Wenn weniger als {topupThreshold} GB-Stunden übrig sind, {topupPrice} aufladen ({topupGbHours} GB-Stunden)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Wenn deaktiviert, kann nichts anderes auf die Dateien und Tools dieses Geräts zugreifen. Du kannst dich von hier aus weiterhin mit Remote-Sandboxes verbinden. <0>Mehr erfahren<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "Wenn das gesamte Guthaben (Kontingent und Guthaben) unter diesen Wert fällt"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Wenn das gesamte Guthaben (Kontingent und Guthaben) unter {threshold} fällt, werden {amount} hinzugefügt."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Wo Port-Badges in der Seitenleiste beim Klick geöffnet werden."
@@ -24063,11 +24284,17 @@ msgstr "Du kannst es 30 Tage lang unter Einstellungen → Projekte wiederherstel
 msgid "You can see how we work before you talk to us."
 msgstr "Du kannst sehen, wie wir arbeiten, bevor du mit uns sprichst."
 
+msgid "You can still clone public repos. Private repos and pull requests need GitHub connected. You can connect it later in Settings → Git & Worktrees."
+msgstr "Öffentliche Repositorys kannst du weiterhin klonen. Private Repositorys und Pull Requests brauchen eine Verbindung zu GitHub. Du kannst sie später unter Einstellungen → Git & Worktrees herstellen."
+
 msgid "You can view this page but not change it"
 msgstr "Du kannst diese Seite ansehen, aber nicht ändern"
 
 msgid "You can view this page but not comment on it"
 msgstr "Du kannst diese Seite ansehen, aber nicht kommentieren"
+
+msgid "You can't add a project until Git is installed. The next screens will offer it again."
+msgstr "Du kannst erst ein Projekt hinzufügen, wenn Git installiert ist. Die nächsten Schritte bieten es dir erneut an."
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "Du kannst die Organisation als einziger Eigentümer nicht verlassen"
@@ -24279,6 +24506,9 @@ msgstr "Ihre Organisation hat ihr Umgebungslimit erreicht."
 
 msgid "Your own accounts. Your organization's integrations let Paradev reach its tools; connecting yours makes the work Paradev does for you show up as you."
 msgstr "Deine eigenen Konten. Die Integrationen deiner Organisation lassen Paradev ihre Tools erreichen; wenn du deine verbindest, erscheint die Arbeit, die Paradev für dich erledigt, unter deinem Namen."
+
+msgid "your own install"
+msgstr "deine eigene Installation"
 
 msgid "Your Paradev download is starting."
 msgstr "Dein Paradev-Download startet."

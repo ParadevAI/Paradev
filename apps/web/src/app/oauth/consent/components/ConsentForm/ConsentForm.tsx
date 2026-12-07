@@ -1,10 +1,9 @@
 "use client";
 
-import type { MessageDescriptor } from "@lingui/core";
+import type { I18n, MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { authClient } from "@superset/auth/client";
-import { i18n } from "@superset/i18n";
 import { Button } from "@superset/ui/button";
 import {
 	Select,
@@ -80,7 +79,7 @@ export function ConsentForm({
 	organizations,
 	defaultOrganizationId,
 }: ConsentFormProps) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [selectedOrgId, setSelectedOrgId] = useState<string>(
@@ -146,7 +145,7 @@ export function ConsentForm({
 		}
 	};
 
-	const displayName = clientName ?? getClientDisplayName(clientId);
+	const displayName = clientName ?? getClientDisplayName(clientId, i18n);
 
 	return (
 		<div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[400px]">
@@ -290,7 +289,7 @@ export function ConsentForm({
 	);
 }
 
-function getClientDisplayName(clientId: string): string {
+function getClientDisplayName(clientId: string, i18n: I18n): string {
 	const knownClients: Record<string, string> = {
 		"claude-code": "Claude Code",
 		"superset-desktop": "Paradev Desktop",

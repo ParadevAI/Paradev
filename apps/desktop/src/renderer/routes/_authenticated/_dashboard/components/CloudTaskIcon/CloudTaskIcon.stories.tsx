@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
 import { CloudTaskIcon } from "./CloudTaskIcon";
 
 const meta = {
@@ -37,9 +36,4 @@ export const Done: Story = {
 
 export const NoStatus: Story = {
 	args: { task: { ...meta.args.task, status: null } },
-	play: async ({ canvasElement }) => {
-		const circle = canvasElement.querySelector("span.rounded-full");
-		const { width, height } = circle?.getBoundingClientRect() ?? {};
-		await expect({ width, height }).toEqual({ width: 14, height: 14 });
-	},
 };

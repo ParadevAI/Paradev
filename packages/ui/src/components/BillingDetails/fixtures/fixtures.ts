@@ -1,4 +1,4 @@
-import type { BillingDetailsData } from "../types";
+import type { BillingDetailsData, CardBrandIconSrcs } from "../types";
 
 export const BILLING_DETAILS: BillingDetailsData = {
 	name: "Northwind Labs",
@@ -21,4 +21,19 @@ export const BILLING_DETAILS_EMPTY: BillingDetailsData = {
 	address: null,
 	paymentMethod: null,
 	taxId: null,
+};
+
+export const withCard = (brand: string, last4: string): BillingDetailsData => ({
+	...BILLING_DETAILS,
+	paymentMethod: { type: "card", brand, last4 },
+});
+
+export const CARD_BRAND_ICONS: CardBrandIconSrcs = {
+	visa: "/card-brands/visa.svg",
+	mastercard: "/card-brands/mastercard.svg",
+	amex: "/card-brands/amex.svg",
+	discover: "/card-brands/discover.svg",
+	diners: "/card-brands/diners.svg",
+	jcb: "/card-brands/jcb.svg",
+	unionpay: "/card-brands/unionpay.svg",
 };

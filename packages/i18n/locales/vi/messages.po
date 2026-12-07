@@ -1218,6 +1218,9 @@ msgstr "{minutes} phút {rest} giây"
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} tự động hóa của bạn thất bại ở lần chạy gần nhất"
 
+msgid "{name} {version} is too old for chat"
+msgstr "{name} {version} quá cũ để dùng chat"
+
 msgid "{name} accounts"
 msgstr "Tài khoản {name}"
 
@@ -1253,6 +1256,9 @@ msgstr "{name} là tích hợp sẵn nên không thể gỡ"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} là tích hợp sẵn nên không thể thay thế"
 
+msgid "{name} is installed"
+msgstr "{name} đã được cài đặt"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} chưa được thêm"
@@ -1262,6 +1268,9 @@ msgstr "{name} không thay đổi. Nếu agent đang làm việc, nó có thể 
 
 msgid "{name} is unchanged. If an agent was working, it was stopped."
 msgstr "{name} không thay đổi. Nếu agent đang làm việc, nó đã bị dừng."
+
+msgid "{name} isn't installed yet"
+msgstr "{name} chưa được cài đặt"
 
 msgid "{name} plugin"
 msgstr "Plugin {name}"
@@ -1494,6 +1503,9 @@ msgstr "{title} (bản sao)"
 msgid "{toolName} interrupted"
 msgstr "{toolName} bị gián đoạn"
 
+msgid "{tools} aren't set up yet. You can set them up later in Settings."
+msgstr "{tools} chưa được thiết lập. Bạn có thể thiết lập sau trong Cài đặt."
+
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {Cả # check đều đạt} other {Cả # check đều đạt}}"
 
@@ -1568,6 +1580,9 @@ msgstr "{user} đã tham gia lại."
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
+
+msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
+msgstr "{vendor} đang giới hạn lượt tải xuống. Hãy chờ một phút rồi thử lại."
 
 msgid "{waiting} Waiting"
 msgstr "{waiting} đang chờ"
@@ -1857,9 +1872,6 @@ msgstr "Không thể chuyển chat sang nhà cung cấp khác giữa chừng. H�
 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Giao diện chat cho Claude Code, Codex, OpenCode và Pi. Tiếp tục các phiên Claude Code của bạn."
-
-msgid "A chat takes its name from the agent."
-msgstr "Chat lấy tên từ agent."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Tự động hóa trên cloud cần một environment hoặc một workspace cloud"
@@ -3140,6 +3152,9 @@ msgstr "Giao diện"
 msgid "Apple logo"
 msgstr "Biểu trưng Apple"
 
+msgid "Apple says the tools are installed, but Paradev can't find Git."
+msgstr "Apple cho biết các công cụ đã được cài đặt, nhưng Paradev không tìm thấy Git."
+
 msgid "Apple's installer closed before Git was installed."
 msgstr "Trình cài đặt của Apple đã đóng trước khi Git được cài."
 
@@ -4037,6 +4052,9 @@ msgstr "Nút, công tắc và gợi ý phím"
 msgid "Buy"
 msgstr "Mua"
 
+msgid "Buy credits"
+msgstr "Mua tín dụng"
+
 msgid "Buy for {total}"
 msgstr "Mua với giá {total}"
 
@@ -4432,6 +4450,12 @@ msgstr "Giao diện chat"
 msgid "Chat name"
 msgstr "Tên cuộc trò chuyện"
 
+msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
+msgstr "Chat cần phiên bản {minVersion} trở lên. Paradev có thể cập nhật giúp bạn."
+
+msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
+msgstr "Chat cần phiên bản {minVersion} trở lên. Hãy cập nhật {name} của bạn, rồi bấm Thử lại."
+
 msgid "Chat or terminal"
 msgstr "Chat hoặc terminal"
 
@@ -4456,6 +4480,9 @@ msgstr "Chat, hoặc CLI riêng của agent trong terminal"
 
 msgid "Chats"
 msgstr "Cuộc trò chuyện"
+
+msgid "Chats and tasks need {agents}. You can install it later in Settings → Agents, or when you start your first chat."
+msgstr "Chat và tác vụ cần {agents}. Bạn có thể cài đặt sau trong Cài đặt → Agent, hoặc khi bắt đầu chat đầu tiên."
 
 msgid "Check again"
 msgstr "Kiểm tra lại"
@@ -4515,6 +4542,9 @@ msgstr "Đang kiểm tra agent…"
 msgid "Checking environments…"
 msgstr "Đang kiểm tra môi trường…"
 
+msgid "Checking GitHub CLI…"
+msgstr "Đang kiểm tra GitHub CLI…"
+
 msgid "Checking host…"
 msgstr "Đang kiểm tra host…"
 
@@ -4529,6 +4559,9 @@ msgstr "Đang kiểm tra pull request"
 
 msgid "Checking pull requests in {what}"
 msgstr "Đang kiểm tra pull request trong {what}"
+
+msgid "Checking the download…"
+msgstr "Đang kiểm tra tệp tải về…"
 
 msgid "Checking with the provider."
 msgstr "Đang kiểm tra với nhà cung cấp."
@@ -5017,6 +5050,9 @@ msgstr "Cloud · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "Agent cloud không có server MCP trong môi trường này."
 
+msgid "Cloud allowance used up."
+msgstr "Đã dùng hết hạn mức đám mây."
+
 msgid "Cloud environment setup"
 msgstr "Thiết lập environment đám mây"
 
@@ -5086,6 +5122,36 @@ msgstr "Không gian làm việc trên đám mây chưa được bật cho {accou
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Gói của bạn không bao gồm không gian làm việc đám mây."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}, hoặc cho đến khi bạn mua tín dụng."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}, hoặc cho đến khi bạn nâng cấp lên {planName}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}. Hãy nhờ chủ sở hữu mua tín dụng."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi hạn mức được đặt lại vào {date}. Hãy nhờ chủ sở hữu nâng cấp lên {planName}."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi bạn mua tín dụng."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "Không gian làm việc đám mây không thể khởi động cho đến khi bạn nâng cấp lên {planName}."
+
+msgid "Cloud workspaces can't start."
+msgstr "Không gian làm việc đám mây không thể khởi động."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "Không gian làm việc đám mây không thể khởi động. Hãy nhờ chủ sở hữu mua tín dụng."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "Không gian làm việc đám mây không thể khởi động. Hãy nhờ chủ sở hữu nâng cấp lên {planName}."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Workspace đám mây commit, push và mở pull request với tư cách là bạn"
@@ -5175,6 +5241,9 @@ msgstr "Ghép các chuỗi như => và !==."
 
 msgid "Come build it with us."
 msgstr "Hãy cùng chúng tôi tạo ra nó."
+
+msgid "Comes with Apple's Command Line Tools."
+msgstr "Đi kèm với Command Line Tools của Apple."
 
 msgid "Comes with you"
 msgstr "Mang theo được"
@@ -5549,6 +5618,9 @@ msgstr "Đã kết nối tới"
 
 msgid "Connected to {connectedOrgName}"
 msgstr "Đã kết nối với {connectedOrgName}"
+
+msgid "Connected to GitHub"
+msgstr "Đã kết nối với GitHub"
 
 msgid "Connected to GitHub as {accountLogin}"
 msgstr "Đã kết nối GitHub với tên {accountLogin}"
@@ -6503,6 +6575,9 @@ msgstr "Không thể đăng bình luận"
 msgid "Couldn't post reply"
 msgstr "Không thể đăng trả lời"
 
+msgid "Couldn't reach {vendor}. Check your internet connection and try again."
+msgstr "Không thể kết nối với {vendor}. Hãy kiểm tra kết nối internet rồi thử lại."
+
 #. placeholder {0}: first.url
 #. placeholder {1}: first.message
 msgid "Couldn't reach cloud for {0}: {1}"
@@ -6592,6 +6667,9 @@ msgstr "Không thể gửi cho agent"
 
 msgid "Couldn't send your message. It's back in the composer."
 msgstr "Không gửi được tin nhắn. Tin nhắn đã được trả lại ô soạn thảo."
+
+msgid "Couldn't set up {name} on this computer."
+msgstr "Không thể thiết lập {name} trên máy tính này."
 
 msgid "Couldn't stage changes"
 msgstr "Không thể stage các thay đổi"
@@ -6994,6 +7072,9 @@ msgstr "Người tạo: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Thông tin xác thực được giữ trên máy chủ"
+
+msgid "Credit balance"
+msgstr "Số dư tín dụng"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Các component dùng chung nhiều tính năng, nằm ngoài packages/ui — hãy xem ở đây trước khi dựng cái mới"
@@ -7957,6 +8038,12 @@ msgstr "Tải cho Mac"
 msgid "Download for macOS"
 msgstr "Tải cho macOS"
 
+msgid "Download from Apple"
+msgstr "Tải xuống từ Apple"
+
+msgid "Download from GitHub"
+msgstr "Tải xuống từ GitHub"
+
 msgid "Download image"
 msgstr "Tải ảnh xuống"
 
@@ -7990,6 +8077,12 @@ msgstr "Đã tải xuống trang"
 
 msgid "Downloading"
 msgstr "Đang tải xuống"
+
+msgid "Downloading {name}…"
+msgstr "Đang tải {name}…"
+
+msgid "Downloading from Apple needs an Apple ID. The install can need about 20 GB of free space."
+msgstr "Tải xuống từ Apple cần có Apple ID. Quá trình cài đặt có thể cần khoảng 20 GB dung lượng trống."
 
 msgctxt "Paradev tool"
 msgid "Downloading page"
@@ -9851,6 +9944,9 @@ msgstr "Tải ứng dụng di động"
 msgid "Gets an invite to join {organizationName}"
 msgstr "Sẽ nhận lời mời tham gia {organizationName}"
 
+msgid "Getting a sign-in code from GitHub…"
+msgstr "Đang lấy mã đăng nhập từ GitHub…"
+
 msgid "Getting the device ready"
 msgstr "Đang chuẩn bị thiết bị"
 
@@ -9881,6 +9977,9 @@ msgstr "Git chỉ chạy được sau khi bạn chấp nhận giấy phép Xcode
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git chưa được cài trên máy Mac này. Hãy cài Command Line Tools của Apple rồi thử lại."
 
+msgid "Git still isn't installed."
+msgstr "Git vẫn chưa được cài đặt."
+
 msgid "Git-ignored files in Cloud, like .env. Copy them out"
 msgstr "Các tệp bị Git bỏ qua trên Cloud, như .env. Hãy sao chép chúng ra"
 
@@ -9895,6 +9994,9 @@ msgstr "Đã cài GitHub App thành công!"
 
 msgid "GitHub cannot merge this stack in one step here."
 msgstr "GitHub không thể merge stack này trong một bước ở đây."
+
+msgid "GitHub CLI"
+msgstr "GitHub CLI"
 
 msgid "GitHub connected, but initial sync failed to start. Please try reconnecting."
 msgstr "Đã kết nối GitHub, nhưng lần đồng bộ đầu tiên không khởi động được. Vui lòng thử kết nối lại."
@@ -10836,6 +10938,9 @@ msgstr "Cài GitHub App"
 msgid "Install GitHub CLI"
 msgstr "Cài đặt GitHub CLI"
 
+msgid "Install it yourself"
+msgstr "Tự cài đặt"
+
 msgid "Install on your phone"
 msgstr "Cài đặt trên điện thoại"
 
@@ -10869,12 +10974,30 @@ msgstr "Cài đặt, ủy quyền và giới hạn phạm vi server MCP trên m�
 msgid "Install."
 msgstr "Cài đặt."
 
+msgid "Installation"
+msgstr "Cài đặt"
+
+msgid "Installed"
+msgstr "Đã cài đặt"
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "Đã cài"
 
+msgid "Installed · {version}"
+msgstr "Đã cài đặt · {version}"
+
+msgid "Installed · sign in with your ChatGPT account"
+msgstr "Đã cài đặt · đăng nhập bằng tài khoản ChatGPT"
+
+msgid "Installed · sign in with your Claude account"
+msgstr "Đã cài đặt · đăng nhập bằng tài khoản Claude"
+
 msgid "Installed by your organization"
 msgstr "Do tổ chức của bạn cài"
+
+msgid "Installed it another way? Click Check again."
+msgstr "Đã cài bằng cách khác? Nhấn Kiểm tra lại."
 
 msgid "Installed on {appAccountLogin}"
 msgstr "Đã cài trên {appAccountLogin}"
@@ -10888,6 +11011,12 @@ msgstr "Cài đặt qua"
 
 msgid "Installing..."
 msgstr "Đang cài đặt..."
+
+msgid "Installing…"
+msgstr "Đang cài đặt…"
+
+msgid "Installing… Nothing else on your Mac changes."
+msgstr "Đang cài đặt… Không có gì khác thay đổi trên máy Mac của bạn."
 
 msgid "Installs Paradev on a machine you can reach with ssh, signs Paradev in to your account, and keeps it running as a service."
 msgstr "Cài Paradev lên một máy bạn truy cập được bằng ssh, đăng nhập Paradev vào tài khoản của bạn và giữ Paradev chạy như một dịch vụ."
@@ -14010,6 +14139,12 @@ msgstr "Không có trong gói của bạn"
 msgid "Not installed"
 msgstr "Chưa cài đặt"
 
+msgid "Not installed · needed for private repos and pull requests"
+msgstr "Chưa cài đặt · cần cho kho mã riêng tư và pull request"
+
+msgid "Not installed · runs your chats and tasks"
+msgstr "Chưa cài đặt · chạy các chat và tác vụ của bạn"
+
 msgid "Not loaded"
 msgstr "Chưa tải"
 
@@ -14050,8 +14185,11 @@ msgstr "Chưa thiết lập trên {hostName}"
 msgid "Not set up on this host"
 msgstr "Chưa thiết lập trên host này"
 
-msgid "Not signed in"
-msgstr "Chưa đăng nhập"
+msgid "not signed in"
+msgstr "chưa đăng nhập"
+
+msgid "Not signed in · needed for private repos and pull requests"
+msgstr "Chưa đăng nhập · cần cho kho mã riêng tư và pull request"
 
 msgid "not sorted"
 msgstr "chưa sắp xếp"
@@ -14182,10 +14320,6 @@ msgstr "trong {total} cổng F3 và F4"
 msgid "of all tokens"
 msgstr "trên tổng số token"
 
-msgid "Off"
-msgstr "Tắt"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "Tắt"
 
@@ -14645,6 +14779,12 @@ msgstr "Mở từ thư mục"
 
 msgid "Open full screen"
 msgstr "Mở toàn màn hình"
+
+msgid "Open GitHub"
+msgstr "Mở GitHub"
+
+msgid "Open GitHub and enter this code."
+msgstr "Mở GitHub và nhập mã này."
 
 msgid "Open host"
 msgstr "Mở host"
@@ -15320,6 +15460,9 @@ msgstr "Ứng dụng Paradev"
 msgid "Paradev Automations"
 msgstr "Tự động hóa Paradev"
 
+msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
+msgstr "Paradev chỉ cài được {name} trên máy Mac. Hãy tự cài đặt rồi nhấn Kiểm tra lại."
+
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
@@ -15473,14 +15616,17 @@ msgstr "Skill Paradev"
 msgid "Paradev started as a hackathon project in November 2025. It was a simple desktop app for managing worktrees."
 msgstr "Paradev khởi đầu là một dự án hackathon vào tháng 11 năm 2025. Đó là một ứng dụng máy tính đơn giản để quản lý worktree."
 
+msgid "Paradev still can't find {name}."
+msgstr "Paradev vẫn chưa tìm thấy {name}."
+
 msgid "Paradev Teams"
 msgstr "Nhóm Paradev"
 
 msgid "Paradev UI"
 msgstr "Paradev UI"
 
-msgid "Paradev uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
-msgstr "Paradev dùng GitHub CLI để sao chép kho mã và mở pull request. Bạn cũng có thể làm việc này sau."
+msgid "Paradev uses these to clone repos, open pull requests and run your tasks. You can also do this later."
+msgstr "Paradev dùng các công cụ này để clone repo, mở pull request và chạy tác vụ của bạn. Bạn cũng có thể làm việc này sau."
 
 msgid "Paradev vs the Alternatives"
 msgstr "Paradev và các lựa chọn khác"
@@ -18381,9 +18527,6 @@ msgstr "Cuộn xuống cuối"
 msgid "Scroll to Bottom"
 msgstr "Cuộn xuống cuối"
 
-msgid "Scroll to the first session"
-msgstr "Đến phiên đầu tiên"
-
 msgid "SDK & public API"
 msgstr "SDK & API công khai"
 
@@ -18858,6 +19001,9 @@ msgstr "Tự lưu trữ"
 msgid "Send"
 msgstr "Gửi"
 
+msgid "Send a message to start this chat."
+msgstr "Gửi tin nhắn để bắt đầu cuộc trò chuyện này."
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Gửi lời mời tham gia {organizationName}. Hết hạn sau 48 giờ."
 
@@ -19083,6 +19229,9 @@ msgstr "Thiết lập dự án này cho Paradev"
 
 msgid "Set up your organization to get started"
 msgstr "Thiết lập tổ chức của bạn để bắt đầu"
+
+msgid "Set up your tools"
+msgstr "Thiết lập công cụ của bạn"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Đặt lại một plugin đã cài thành Khả dụng thì mọi người vẫn giữ bản của mình; sau đó họ có thể gỡ. Không khả dụng sẽ gỡ nó."
@@ -19479,6 +19628,9 @@ msgstr "Đăng nhập vào {0}"
 msgid "Sign in to {label}"
 msgstr "Đăng nhập vào {label}"
 
+msgid "Sign in to {name} below. Your browser opens to finish."
+msgstr "Đăng nhập vào {name} bên dưới. Trình duyệt sẽ mở để hoàn tất."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Đăng nhập để thay đổi plugin của tổ chức."
 
@@ -19496,6 +19648,9 @@ msgstr "Đăng nhập để bắt đầu"
 
 msgid "Sign in to GitHub"
 msgstr "Đăng nhập GitHub"
+
+msgid "Sign in to GitHub CLI"
+msgstr "Đăng nhập GitHub CLI"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "Hãy đăng nhập vào agent trong terminal rồi tiếp tục."
@@ -19556,6 +19711,9 @@ msgstr "Đăng ký bằng Google"
 msgid "Sign-in didn't finish"
 msgstr "Đăng nhập chưa hoàn tất"
 
+msgid "Sign-in didn't finish."
+msgstr "Đăng nhập chưa hoàn tất."
+
 msgid "Sign-in expired"
 msgstr "Đăng nhập đã hết hạn"
 
@@ -19573,6 +19731,21 @@ msgstr "Tỷ lệ hoàn tất đăng ký"
 
 msgid "Sign-up steps"
 msgstr "Số bước đăng ký"
+
+msgid "signed in"
+msgstr "đã đăng nhập"
+
+msgid "Signed in"
+msgstr "Đã đăng nhập"
+
+msgid "Signed in · clones private repos and opens pull requests"
+msgstr "Đã đăng nhập · sao chép kho mã riêng tư và mở pull request"
+
+msgid "signed in as {account}"
+msgstr "đã đăng nhập bằng {account}"
+
+msgid "Signed in as {account}"
+msgstr "Đã đăng nhập bằng {account}"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Đang đăng nhập với <0>{userName}</0>"
@@ -19687,6 +19860,21 @@ msgstr "Bỏ qua và lưu"
 
 msgid "Skip All"
 msgstr "Bỏ qua tất cả"
+
+msgid "Skip for now"
+msgstr "Tạm bỏ qua"
+
+msgid "Skip Git for now?"
+msgstr "Tạm bỏ qua Git?"
+
+msgid "Skip GitHub for now?"
+msgstr "Bỏ qua GitHub lúc này?"
+
+msgid "Skip setup for now?"
+msgstr "Bỏ qua thiết lập bây giờ?"
+
+msgid "Skip the coding agent for now?"
+msgstr "Bỏ qua agent lập trình bây giờ?"
 
 msgid "Skipped"
 msgstr "Đã bỏ qua"
@@ -20121,8 +20309,8 @@ msgstr "Bắt đầu từ mẫu"
 msgid "Start new session"
 msgstr "Bắt đầu phiên mới"
 
-msgid "Start one with + in the tab strip."
-msgstr "Bắt đầu một phiên bằng dấu + trên thanh tab."
+msgid "Start one with +."
+msgstr "Bắt đầu một phiên bằng dấu +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Bắt đầu hoặc dừng lệnh chạy của workspace"
@@ -21111,6 +21299,15 @@ msgstr "Diff vẫn là mới nhất. Chỉ có bình luận không tải đượ
 msgid "The dispatcher appears"
 msgstr "Người điều phối xuất hiện"
 
+msgid "The download didn't finish. Try again."
+msgstr "Quá trình tải xuống chưa hoàn tất. Hãy thử lại."
+
+msgid "The download isn't signed by {vendor}, so Paradev didn't install it."
+msgstr "Tệp tải về không được {vendor} ký, nên Paradev không cài đặt."
+
+msgid "The download looked wrong, so Paradev didn't install it. Try again."
+msgstr "Tệp tải xuống có vẻ không đúng nên Paradev đã không cài đặt. Hãy thử lại."
+
 msgid "The endpoint must use https."
 msgstr "Endpoint phải dùng https."
 
@@ -21207,6 +21404,9 @@ msgstr "Con người đọc từng dòng trước khi merge."
 
 msgid "The image upload expired — attach it again"
 msgstr "Lượt tải lên hình ảnh đã hết hạn — hãy đính kèm lại"
+
+msgid "The install stopped responding."
+msgstr "Quá trình cài đặt đã ngừng phản hồi."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "Mô tả công việc thay đổi. Kỹ sư thôi làm thợ gõ phím có gu và trở thành người điều phối có gu: chia nhỏ công việc, phân về các đội agent, phân xử xung đột giữa những agent cùng chạm vào một module."
@@ -21486,6 +21686,9 @@ msgstr "Theme Preview Card"
 msgid "Themes"
 msgstr "Chủ đề"
 
+msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
+msgstr "Không đủ dung lượng ổ đĩa trống để cài đặt {name}. Hãy giải phóng bớt dung lượng rồi thử lại."
+
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "Chúng được liên kết qua nhánh gốc, nên mỗi cái được merge vào cái bên dưới nó. Stack của GitHub merge tất cả trong một bước."
 
@@ -21589,6 +21792,9 @@ msgstr "Cuộc trò chuyện này dài nên chỉ hiển thị phần mới nh�
 msgid "This chat may have been removed or you may not have access."
 msgstr "Cuộc trò chuyện này có thể đã bị xóa hoặc bạn không có quyền truy cập."
 
+msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
+msgstr "Chat này cần {name}. Paradev có thể cài đặt giúp bạn. Mất khoảng một phút và không có gì khác thay đổi trên máy Mac của bạn."
+
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "Cuộc trò chuyện này đã dừng vì nó được tiếp tục trong một terminal."
 
@@ -21686,6 +21892,9 @@ msgstr "Lời mời này đã được chấp nhận."
 
 msgid "This invitation link is invalid or has expired."
 msgstr "Liên kết mời này không hợp lệ hoặc đã hết hạn."
+
+msgid "This is taking longer than expected."
+msgstr "Việc này mất nhiều thời gian hơn dự kiến."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Việc này lâu hơn bình thường. Sandbox có thể vẫn đang tải image. Nó tiếp tục chạy dù cửa sổ này có mở hay không."
@@ -22333,6 +22542,9 @@ msgstr "Hãy thử từ khóa khác hoặc nơi khác."
 msgid "Try again"
 msgstr "Thử lại"
 
+msgid "Try again to start this chat."
+msgstr "Thử lại để bắt đầu chat này."
+
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "Thử lại, hoặc đóng cửa sổ này và nhấn Tiếp tục trong cuộc trò chuyện."
 
@@ -22868,6 +23080,9 @@ msgstr "Nâng cấp"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Nâng cấp một dependency và sửa những gì hỏng…"
 
+msgid "Upgrade to {planName}"
+msgstr "Nâng cấp lên {planName}"
+
 msgid "Upgrade to Pro"
 msgstr "Nâng cấp lên Pro"
 
@@ -22949,6 +23164,9 @@ msgstr "Dùng tài khoản khác để kết nối {connectorName}"
 
 msgid "Use another account to continue"
 msgstr "Dùng tài khoản khác để tiếp tục"
+
+msgid "Use another agent"
+msgstr "Dùng agent khác"
 
 msgid "Use another port"
 msgstr "Dùng port khác"
@@ -23298,6 +23516,9 @@ msgstr "Đang chờ phê duyệt…"
 msgid "Waiting for Checks"
 msgstr "Đang chờ check"
 
+msgid "Waiting for GitHub…"
+msgstr "Đang chờ GitHub…"
+
 msgid "Waiting for it to connect…"
 msgstr "Đang chờ kết nối…"
 
@@ -23602,14 +23823,14 @@ msgstr "Khi một kênh thông báo cho bạn"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Khi trigger kích hoạt, chiếc Mac bạn chọn mở một workspace mới và agent bắt đầu với prompt của bạn. Lượt chạy do sự kiện có kèm sự kiện đó, nên agent biết cần xem gì. Trả lời trong lượt chạy để tiếp tục."
 
-msgid "When bought GB-hours fall below"
-msgstr "Khi số GB-giờ đã mua xuống dưới"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "Khi còn ít hơn {topupThreshold} GB-giờ, nạp thêm {topupPrice} ({topupGbHours} GB-giờ)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Khi tắt, không gì khác có thể truy cập tệp và công cụ trên thiết bị này. Bạn vẫn có thể kết nối tới sandbox từ xa từ đây. <0>Tìm hiểu thêm<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "Khi tổng số dư (hạn mức và tín dụng) xuống dưới"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "Khi tổng số dư (hạn mức và tín dụng) xuống dưới {threshold}, thêm {amount}."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Nơi mở khi nhấp vào huy hiệu cổng phát hiện được ở thanh bên."
@@ -24063,11 +24284,17 @@ msgstr "Bạn có thể khôi phục trong Cài đặt → Dự án trong 30 ng�
 msgid "You can see how we work before you talk to us."
 msgstr "Bạn có thể xem cách chúng tôi làm việc trước khi trò chuyện với chúng tôi."
 
+msgid "You can still clone public repos. Private repos and pull requests need GitHub connected. You can connect it later in Settings → Git & Worktrees."
+msgstr "Bạn vẫn có thể sao chép kho mã công khai. Kho mã riêng tư và pull request cần kết nối GitHub. Bạn có thể kết nối sau trong Cài đặt → Git & Worktree."
+
 msgid "You can view this page but not change it"
 msgstr "Bạn có thể xem trang này nhưng không thể thay đổi"
 
 msgid "You can view this page but not comment on it"
 msgstr "Bạn có thể xem trang này nhưng không thể bình luận"
+
+msgid "You can't add a project until Git is installed. The next screens will offer it again."
+msgstr "Bạn chưa thể thêm dự án cho đến khi cài đặt Git. Các màn hình tiếp theo sẽ đề xuất lại."
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "Bạn không thể rời tổ chức khi là chủ sở hữu duy nhất"
@@ -24279,6 +24506,9 @@ msgstr "Tổ chức của bạn đã đạt giới hạn môi trường."
 
 msgid "Your own accounts. Your organization's integrations let Paradev reach its tools; connecting yours makes the work Paradev does for you show up as you."
 msgstr "Tài khoản của riêng bạn. Các tích hợp của tổ chức giúp Paradev truy cập công cụ của tổ chức; kết nối tài khoản của bạn giúp công việc Paradev làm cho bạn hiển thị dưới tên bạn."
+
+msgid "your own install"
+msgstr "bản cài đặt của bạn"
 
 msgid "Your Paradev download is starting."
 msgstr "Bản tải xuống Paradev của bạn đang bắt đầu."

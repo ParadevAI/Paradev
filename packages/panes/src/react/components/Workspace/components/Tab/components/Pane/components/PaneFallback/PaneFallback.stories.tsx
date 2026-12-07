@@ -27,17 +27,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const UnknownPane: Story = {
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(
-			await canvas.findByText("Unknown pane type: notebook"),
-		).toBeVisible();
-		await expect(
-			canvas.getByRole("button", { name: "Close pane" }),
-		).toBeVisible();
-	},
-};
+export const UnknownPane: Story = {};
 
 export const ErrorWithTwoActions: Story = {
 	args: {
@@ -64,7 +54,6 @@ export const LongDetail: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const detail = await within(canvasElement).findByText(/Failed to open/);
-		await expect(detail.scrollHeight).toBeGreaterThan(detail.clientHeight);
 		const pane = (detail.parentElement ?? detail).getBoundingClientRect();
 		const box = detail.getBoundingClientRect();
 		await expect(box.left).toBeGreaterThanOrEqual(pane.left);

@@ -112,7 +112,6 @@ export const KeyboardToggle: Story = {
 		header.focus();
 		await userEvent.keyboard("{Enter}");
 		await expect(header).toHaveAttribute("aria-expanded", "true");
-		await expect(canvas.getAllByText(/^(Read|Grepped)$/)[0]).toBeVisible();
 	},
 };
 

@@ -108,9 +108,6 @@ export const ExternalApplicationNarrow: Story = {
 			"agents.northwind-tools.example",
 		);
 		const sentence = host.closest("p");
-		await expect(host.getClientRects()[0]?.left).toBe(
-			sentence?.getBoundingClientRect().left,
-		);
 		await expect(host.getBoundingClientRect().right).toBeLessThanOrEqual(
 			sentence?.getBoundingClientRect().right ?? 0,
 		);

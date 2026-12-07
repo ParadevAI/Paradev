@@ -18,37 +18,42 @@ import { CloudWorkspaceRowChip } from "../CloudWorkspaceRowChip";
 interface CloudWorkspacePullRequestsBadgeProps {
 	pullRequests: CloudPullRequest[];
 	onOpenPullRequest: (url: string) => void;
+	/** Only the chip, with no card: for measuring its width. */
+	bare?: boolean;
 }
 
 export function CloudWorkspacePullRequestsBadge({
 	pullRequests,
 	onOpenPullRequest,
+	bare = false,
 }: CloudWorkspacePullRequestsBadgeProps) {
 	const [first] = pullRequests;
 	if (!first) return null;
 	const state = toPullRequestDisplayState(first);
 	const Icon = PULL_REQUEST_ICON[state];
+	const chip = (
+		<CloudWorkspaceRowChip
+			onClick={(event) => {
+				event.stopPropagation();
+				if (pullRequests.length === 1) onOpenPullRequest(first.url);
+			}}
+		>
+			<Icon
+				className={cn("size-3", PULL_REQUEST_COLOR[state])}
+				strokeWidth={2}
+			/>
+			#{first.number}
+			{pullRequests.length > 1 && (
+				<span className="text-muted-foreground/70">
+					+{pullRequests.length - 1}
+				</span>
+			)}
+		</CloudWorkspaceRowChip>
+	);
+	if (bare) return chip;
 	return (
 		<HoverCard openDelay={150} closeDelay={100}>
-			<HoverCardTrigger asChild>
-				<CloudWorkspaceRowChip
-					onClick={(event) => {
-						event.stopPropagation();
-						if (pullRequests.length === 1) onOpenPullRequest(first.url);
-					}}
-				>
-					<Icon
-						className={cn("size-3", PULL_REQUEST_COLOR[state])}
-						strokeWidth={2}
-					/>
-					#{first.number}
-					{pullRequests.length > 1 && (
-						<span className="text-muted-foreground/70">
-							+{pullRequests.length - 1}
-						</span>
-					)}
-				</CloudWorkspaceRowChip>
-			</HoverCardTrigger>
+			<HoverCardTrigger asChild>{chip}</HoverCardTrigger>
 			<HoverCardContent
 				align="start"
 				className="w-80 p-1 pt-2"

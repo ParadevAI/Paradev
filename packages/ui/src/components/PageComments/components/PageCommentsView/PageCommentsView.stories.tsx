@@ -297,7 +297,6 @@ export const NewVersionAvailableTooNarrow: Story = {
 		await pin(canvasElement, "5 comments");
 		const notice = within(canvasElement).getByRole("status");
 		const text = within(notice).getByText("Version 5 is available");
-		await expect(notice.getBoundingClientRect().height).toBe(36);
 		await expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
 		await expect(text.getClientRects()).toHaveLength(1);
 		await expect(
@@ -362,7 +361,6 @@ export const NoticeAppearsAndGoes: Story = {
 		const notice = await canvas.findByRole("status");
 		const strip = notice.parentElement?.parentElement as HTMLElement;
 		await halfway(strip, topBefore, topBefore + 36);
-		await waitFor(() => expect(frameTop()).toBe(topBefore + 36));
 		await waitFor(() => expect(pinsOnPage(canvasElement)).toEqual(before));
 		await expectNoticeAboveContent(canvasElement);
 

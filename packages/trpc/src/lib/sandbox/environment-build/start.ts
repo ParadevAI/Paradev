@@ -24,7 +24,7 @@ import {
 	STALE_BUILD_MS,
 } from "./limits";
 import { nextManualBuildAt } from "./policy";
-import { recordBuildWorkflowRun } from "./store";
+import { recordBuildSession, recordBuildWorkflowRun } from "./store";
 
 export type BuildRefusalReason =
 	| "not-found"
@@ -75,12 +75,23 @@ export async function expireStaleBuilds(environmentId: string): Promise<void> {
 
 export async function deleteStaleBuildBoxes(
 	buildIds: readonly string[],
-	remove: (name: string) => Promise<unknown> = deleteSandbox,
+	remove: (name: string, buildId: string) => Promise<unknown> = (
+		name,
+		buildId,
+	) =>
+		deleteSandbox(name, {
+			beforeDelete: (sessionId) => recordBuildSession(buildId, sessionId),
+		}),
 ): Promise<void> {
-	for (const name of buildIds.flatMap(buildBoxNames)) {
-		await remove(name).catch((error: unknown) =>
-			console.error(`[environment-build] could not delete box ${name}`, error),
-		);
+	for (const buildId of buildIds) {
+		for (const name of buildBoxNames(buildId)) {
+			await remove(name, buildId).catch((error: unknown) =>
+				console.error(
+					`[environment-build] could not delete box ${name}`,
+					error,
+				),
+			);
+		}
 	}
 }
 

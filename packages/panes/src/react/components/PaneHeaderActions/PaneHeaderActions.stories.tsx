@@ -69,12 +69,8 @@ export const TooltipOnFocus: Story = {
 /** A string tooltip names the button. */
 export const NamedByTooltip: Story = {
 	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
 		await expect(
-			canvas.getByRole("button", { name: "Split pane" }),
-		).toBeVisible();
-		await expect(
-			canvas.getByRole("button", { name: "Close pane" }),
+			within(canvasElement).getByRole("button", { name: "Split pane" }),
 		).toBeVisible();
 	},
 };

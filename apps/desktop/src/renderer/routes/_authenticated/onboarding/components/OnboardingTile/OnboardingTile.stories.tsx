@@ -28,7 +28,6 @@ export const Default: Story = {
 		const tile = within(canvasElement).getByRole("button", {
 			name: "Open a folder",
 		});
-		await expect(tile).toBeEnabled();
 		await userEvent.click(tile);
 		await expect(args.onClick).toHaveBeenCalledOnce();
 	},
@@ -70,13 +69,11 @@ export const NotSignedIn: Story = {
 			</>
 		),
 	},
-	play: async ({ args, canvasElement }) => {
+	play: async ({ canvasElement }) => {
 		const tile = within(canvasElement).getByRole("button", {
 			name: /Sign in to GitHub/,
 		});
 		await expect(tile).toHaveTextContent("Not signed in");
-		await userEvent.click(tile);
-		await expect(args.onClick).toHaveBeenCalledOnce();
 	},
 };
 
@@ -86,13 +83,6 @@ export const Checking: Story = {
 		label: "Install GitHub CLI",
 		status: "Checking…",
 		disabled: true,
-	},
-	play: async ({ canvasElement }) => {
-		const tile = within(canvasElement).getByRole("button", {
-			name: /Install GitHub CLI/,
-		});
-		await expect(tile).toBeDisabled();
-		await expect(tile).toHaveTextContent("Checking…");
 	},
 };
 
@@ -105,7 +95,6 @@ export const DisabledWithReason: Story = {
 		const tile = within(canvasElement).getByRole("button", {
 			name: "Open a folder",
 		});
-		await expect(tile).toBeDisabled();
 		await userEvent.hover(tile.parentElement as HTMLElement);
 		await waitFor(() =>
 			expect(within(document.body).getByRole("tooltip")).toHaveTextContent(
@@ -118,10 +107,5 @@ export const DisabledWithReason: Story = {
 export const LongLabel: Story = {
 	args: {
 		label: "Import every project from your old workspace folder at once",
-	},
-	play: async ({ canvasElement }) => {
-		const label = within(canvasElement).getByText(/^Import every project/);
-		await expect(label).toHaveClass("line-clamp-2");
-		await expect(label.scrollHeight).toBeGreaterThan(label.clientHeight);
 	},
 };

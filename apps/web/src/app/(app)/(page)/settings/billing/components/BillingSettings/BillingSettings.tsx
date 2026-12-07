@@ -1,15 +1,25 @@
 "use client";
 
 import { Trans } from "@lingui/react/macro";
-import { isPaymentFailingStatus } from "@superset/shared/billing";
+import {
+	isPaymentFailingStatus,
+	planForInterval,
+	subscriptionIsYearly,
+} from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
+import type { LimitAction } from "@superset/ui/cloud-usage-page";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { useState } from "react";
+import { useTRPC } from "@/trpc/react";
 import { useBillingActions } from "../../hooks/useBillingActions";
 import { useBillingPlan } from "../../hooks/useBillingPlan";
+import { PlanChangeDialog } from "../PlanChangeDialog";
 import { RestorePlanButton } from "../RestorePlanButton";
 import { BillingDetails } from "./components/BillingDetails";
 import { CloudUsageCard } from "./components/CloudUsageCard";
+import { LimitReachedBanner } from "./components/LimitReachedBanner";
 import { RecentInvoices } from "./components/RecentInvoices";
 
 interface BillingSettingsProps {
@@ -31,22 +41,68 @@ export function BillingSettings({
 		activeOrganizationId,
 		organization,
 		isOwner,
+		membersQuery,
 		activePlan,
 		plan,
+		catalogQuery,
+		currentFamily,
 		isSwitching,
 		planLabel,
 		planHint,
 		seatHint,
 	} = useBillingPlan(organizationId);
 	const {
+		upgrade,
 		restore: handleRestore,
 		openPortal,
+		isUpgrading,
 		isRestoring,
 		isOpeningPortal,
+		pendingChange,
+		confirmChange,
+		dismissChange,
+		isConfirming,
 	} = useBillingActions({ activeOrganizationId, activePlan, plan });
+	const trpc = useTRPC();
+	const { data: usage } = useQuery(trpc.billing.cloudUsage.queryOptions());
+	const [isBuyOpen, setIsBuyOpen] = useState(false);
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
 	const isSetToCancel =
 		plan === "pro" && Boolean(activePlan?.cancelAt || isSwitching);
+	const upgradeFamily =
+		plan === "enterprise" || isSetToCancel
+			? undefined
+			: catalogQuery.data?.find(
+					(family) =>
+						family.pack &&
+						family.displayOrder > (currentFamily?.displayOrder ?? -1),
+				);
+	const limitAction: LimitAction = usage?.pack
+		? { kind: "buy" }
+		: upgradeFamily
+			? { kind: "upgrade", planName: upgradeFamily.name }
+			: null;
+
+	const handleLimitAction = async () => {
+		if (limitAction?.kind === "buy") {
+			setIsBuyOpen(true);
+			return;
+		}
+		const seats = membersQuery.data?.length;
+		const target =
+			upgradeFamily &&
+			planForInterval(
+				upgradeFamily,
+				(activePlan && subscriptionIsYearly(activePlan)) ?? true,
+			);
+		if (!upgradeFamily || !target || !seats) return;
+		await upgrade({
+			planId: target.id,
+			planName: upgradeFamily.name,
+			annual: target.interval === "year",
+			seats,
+		});
+	};
 
 	if (isLoading) {
 		return (
@@ -90,6 +146,16 @@ export function BillingSettings({
 				</div>
 			)}
 
+			{usage?.limitReached && (
+				<LimitReachedBanner
+					resetsAt={usage.resetsAt}
+					isOwner={isOwner}
+					action={limitAction}
+					isBusy={isUpgrading}
+					onAction={handleLimitAction}
+				/>
+			)}
+
 			<div className="flex items-center justify-between gap-8 border-t pt-6">
 				<div className="min-w-0">
 					<div className="text-sm font-medium">
@@ -124,6 +190,8 @@ export function BillingSettings({
 			<CloudUsageCard
 				organizationId={activeOrganizationId ?? null}
 				canBuy={isOwner}
+				isBuyOpen={isBuyOpen}
+				onBuyOpenChange={setIsBuyOpen}
 				showUsageLink={cloudUsageEnabled}
 			/>
 
@@ -136,6 +204,13 @@ export function BillingSettings({
 					<RecentInvoices />
 				</>
 			)}
+
+			<PlanChangeDialog
+				change={pendingChange}
+				isConfirming={isConfirming}
+				onConfirm={confirmChange}
+				onDismiss={dismissChange}
+			/>
 
 			<p className="border-t pt-6 text-sm text-muted-foreground">
 				<Trans>

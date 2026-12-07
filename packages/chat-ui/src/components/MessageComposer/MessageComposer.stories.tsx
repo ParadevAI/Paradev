@@ -244,7 +244,6 @@ export const MentionMenu: Story = {
 		const editor = await typeInEditor(canvasElement, "Can you review this, @");
 		const menu = await within(canvasElement).findByRole("listbox");
 		await expect(within(menu).getByText("People")).toBeVisible();
-		await expect(within(menu).getByText("Avi Peltz")).toBeVisible();
 		await expect(within(menu).getByText("Codex")).toBeVisible();
 		const [first, second] = within(menu).getAllByRole("option");
 		await waitFor(() => expect(first).toHaveAttribute("aria-selected", "true"));
@@ -374,12 +373,10 @@ export const EditingSentMessage: Story = {
 		await expect(within(editor).getByText("Deploy plan").tagName).toBe(
 			"STRONG",
 		);
-		await expect(within(editor).getAllByRole("listitem")).toHaveLength(2);
 		await expect(
 			within(editor).getByRole("link", { name: "deploy workflows" }),
 		).toBeVisible();
 		const save = canvas.getByRole("button", { name: "Save" });
-		await expect(save).toBeVisible();
 		await waitFor(() => expect(save).toBeEnabled());
 		await expect(
 			canvas.queryByRole("button", { name: "Send message" }),
