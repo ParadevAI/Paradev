@@ -8,7 +8,6 @@ import { resolveConfiguredShell } from "./user-shell.ts";
 const SHELL_ENV_TIMEOUT_MS = 8_000;
 const CACHE_TTL_MS = 60_000;
 const DELIMITER = "__SUPERSET_SHELL_ENV__";
-const DIAGNOSTIC_OUTPUT_LIMIT = 200;
 
 const SHELL_BOOTSTRAP_KEYS = [
 	"HOME",
@@ -125,12 +124,6 @@ export function parseEnvOutput(stdout: string): Record<string, string> {
 	return result;
 }
 
-function truncateForDiagnostics(value: string): string {
-	const trimmed = value.trim();
-	if (trimmed.length <= DIAGNOSTIC_OUTPUT_LIMIT) return trimmed;
-	return `${trimmed.slice(0, DIAGNOSTIC_OUTPUT_LIMIT)}…`;
-}
-
 function spawnCleanShellEnv(): Promise<Record<string, string>> {
 	return new Promise((resolve, reject) => {
 		const shell = resolveShellForEnv();
@@ -166,7 +159,6 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 		}
 
 		const stdoutBuffers: Buffer[] = [];
-		const stderrBuffers: Buffer[] = [];
 
 		// Settling releases this process's read ends of the two pipes. The
 		// shell's rc files run whatever the user put there, and a daemon they
@@ -205,7 +197,7 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 			stdoutBuffers.push(data);
 			finishIfOutputComplete();
 		});
-		child.stderr?.on("data", (data: Buffer) => stderrBuffers.push(data));
+		child.stderr?.resume();
 
 		const timeout = setTimeout(() => {
 			if (child.pid) {
@@ -243,17 +235,11 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 		function finish(code: number | null, signal: NodeJS.Signals | null) {
 			settle(() => {
 				const stdout = Buffer.concat(stdoutBuffers).toString("utf8");
-				const stderr = Buffer.concat(stderrBuffers).toString("utf8").trim();
-				if (stderr) {
-					console.debug("[terminal-clean-shell-env] stderr:", stderr);
-				}
 
 				if (code !== 0 && code !== null) {
 					return reject(
 						new Error(
-							`Shell ${shell} exited with code ${code}${signal ? `, signal ${signal}` : ""}` +
-								(stderr ? ` stderr=${truncateForDiagnostics(stderr)}` : "") +
-								(stdout ? ` stdout=${truncateForDiagnostics(stdout)}` : ""),
+							`Shell ${shell} exited with code ${code}${signal ? `, signal ${signal}` : ""}`,
 						),
 					);
 				}
@@ -262,14 +248,7 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 					resolve(parseEnvOutput(stdout));
 				} catch (error) {
 					const detail = error instanceof Error ? error.message : String(error);
-					reject(
-						new Error(
-							`${detail} (shell=${shell}` +
-								` stdout=${truncateForDiagnostics(stdout)}` +
-								(stderr ? ` stderr=${truncateForDiagnostics(stderr)}` : "") +
-								")",
-						),
-					);
+					reject(new Error(`${detail} (shell=${shell})`));
 				}
 			});
 		}

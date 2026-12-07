@@ -188,8 +188,8 @@ export function createChatSync(args: {
 				const skipped = events[0];
 				if (!skipped) throw error;
 				console.warn(
-					`[chat-sync] skipped event ${skipped.seq} of ${sessionId}:`,
-					error instanceof Error ? error.message : error,
+					`[chat-sync] skipped event ${skipped.seq} of ${sessionId} (code):`,
+					errorCode(error) ?? "none",
 				);
 				writePushed(db, sessionId, session.epoch, skipped.seq);
 				return true;
@@ -270,8 +270,9 @@ export function createChatSync(args: {
 					}
 					failed.add(sessionId);
 					console.warn(
-						"[chat-sync] push failed:",
-						error instanceof Error ? error.message : error,
+						"[chat-sync] push failed (code, error):",
+						errorCode(error) ?? "none",
+						error instanceof Error ? error.name : typeof error,
 					);
 				}
 			}

@@ -300,7 +300,6 @@ async function generateNamesViaAgentCli(
 			stdio: ["ignore", "pipe", "pipe"],
 		});
 		let stdout = "";
-		let stderr = "";
 		let settled = false;
 		let stopping = false;
 		let cleanupTimer: ReturnType<typeof setTimeout> | undefined;
@@ -358,18 +357,14 @@ async function generateNamesViaAgentCli(
 		child.stdout.on("data", (chunk: Buffer) => {
 			stdout += chunk.toString();
 		});
-		child.stderr.on("data", (chunk: Buffer) => {
-			stderr += chunk.toString();
-		});
+		child.stderr.resume();
 		child.on("error", (error) => {
 			console.warn("[generateNamesViaAgentCli] spawn failed:", error);
 			settle(null);
 		});
 		child.on("close", (code) => {
 			if (code !== 0 && !stopping) {
-				console.debug(
-					`[generateNamesViaAgentCli] exit ${code}; stderr tail: ${stderr.slice(-500)}; stdout tail: ${stdout.slice(-200)}`,
-				);
+				console.debug("[generateNamesViaAgentCli] exited (code):", code);
 			}
 			settle(code === 0 && !stopping ? stdout : null);
 		});
@@ -378,9 +373,7 @@ async function generateNamesViaAgentCli(
 
 	const names = extractNamesJson(output);
 	if (!names) {
-		console.debug(
-			`[generateNamesViaAgentCli] no JSON names in output tail: ${output.slice(-300)}`,
-		);
+		console.debug("[generateNamesViaAgentCli] no JSON names in output");
 		return null;
 	}
 	const parsed = buildWorkspaceNamesSchema(namingInstructions).parse(names);
