@@ -211,6 +211,48 @@ seed_missing_env_placeholders() {
   return 0
 }
 
+# Writes each KEY=value line of block_file into env_file: over the first line
+# that sets KEY, dropping any later one, so a tool that reads the first value
+# gets the new one. Keys env_file lacks go at the end, under header.
+upsert_env_lines() {
+  local env_file="$1"
+  local block_file="$2"
+  local header="$3"
+  local tmp
+  tmp="$(mktemp)" || return 1
+  if ! awk -v block="$block_file" -v header="$header" '
+    BEGIN {
+      while ((getline line < block) > 0) {
+        if (match(line, /^[A-Za-z_][A-Za-z0-9_]*=/)) {
+          key = substr(line, 1, RLENGTH - 1)
+          if (!(key in value)) order[++count] = key
+          value[key] = line
+        }
+      }
+    }
+    match($0, /^[A-Za-z_][A-Za-z0-9_]*=/) {
+      key = substr($0, 1, RLENGTH - 1)
+      if (key in value) {
+        if (!(key in written)) { print value[key]; written[key] = 1 }
+        next
+      }
+    }
+    { print }
+    END {
+      for (i = 1; i <= count; i++) {
+        if (order[i] in written) continue
+        if (!appended) { print ""; print header; appended = 1 }
+        print value[order[i]]
+      }
+    }
+  ' "$env_file" > "$tmp"; then
+    rm -f "$tmp"
+    return 1
+  fi
+  cat "$tmp" > "$env_file"
+  rm -f "$tmp"
+}
+
 DEV_DATA_DIR="paradev-dev-data"
 
 prod_app_home() {
