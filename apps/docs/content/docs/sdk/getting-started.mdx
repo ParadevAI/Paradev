@@ -62,7 +62,7 @@ const client = new Paradev();
 // reads PARADEV_API_KEY and PARADEV_ORGANIZATION_ID from env
 ```
 
-Upgrading from `Superset`? `Superset` and `SupersetError` still work as deprecated aliases of `Paradev` and `ParadevError`, and `SUPERSET_*` environment variables are read when the `PARADEV_*` name is not set.
+Upgrading from `Superset`? `Superset` and `SupersetError` still work as deprecated aliases of `Paradev` and `ParadevError`, and the variables the SDK reads (`PARADEV_API_KEY`, `PARADEV_ORGANIZATION_ID`, `PARADEV_BASE_URL`, `PARADEV_LOG`, `PARADEV_CUSTOM_HEADERS`, `PARADEV_TELEMETRY`) fall back to their `SUPERSET_*` names when they are not set.
 
 Every resource works the same way:
 

@@ -39,7 +39,7 @@ import type {
 } from "./internal/request-options";
 import * as Opts from "./internal/request-options";
 import * as Shims from "./internal/shims";
-import { readParadevEnv } from "./internal/utils/env";
+import { findParadevEnv, readParadevEnv } from "./internal/utils/env";
 import {
 	formatRequestDetails,
 	type Logger,
@@ -281,13 +281,10 @@ export class Paradev {
 		const defaultLogLevel = "warn";
 		// Set default logLevel early so that we can log a warning in parseLogLevel.
 		this.logLevel = defaultLogLevel;
+		const logEnv = findParadevEnv("LOG");
 		this.logLevel =
 			parseLogLevel(options.logLevel, "ClientOptions.logLevel", this) ??
-			parseLogLevel(
-				readParadevEnv("LOG"),
-				"process.env['PARADEV_LOG']",
-				this,
-			) ??
+			parseLogLevel(logEnv?.value, `process.env['${logEnv?.name}']`, this) ??
 			defaultLogLevel;
 		this.fetchOptions = options.fetchOptions;
 		this.maxRetries = options.maxRetries ?? 2;
@@ -371,7 +368,7 @@ export class Paradev {
 	}
 
 	private getUserAgent(): string {
-		return `${this.constructor.name}/JS ${VERSION}`;
+		return `Paradev/JS ${VERSION}`;
 	}
 
 	protected defaultIdempotencyKey(): string {

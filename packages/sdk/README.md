@@ -53,7 +53,7 @@ await client.workspaces.delete(workspace.id);
 
 Both `apiKey` and `organizationId` are picked up automatically from `PARADEV_API_KEY` / `PARADEV_ORGANIZATION_ID` environment variables — you can omit them in the constructor.
 
-`Superset` and `SupersetError` are deprecated aliases of `Paradev` and `ParadevError`, so existing code keeps working. Every `PARADEV_*` environment variable falls back to its `SUPERSET_*` name when it is not set.
+`Superset` and `SupersetError` are deprecated aliases of `Paradev` and `ParadevError`, so existing code keeps working. The variables the SDK reads (`PARADEV_API_KEY`, `PARADEV_ORGANIZATION_ID`, `PARADEV_BASE_URL`, `PARADEV_LOG`, `PARADEV_CUSTOM_HEADERS`, `PARADEV_TELEMETRY`) fall back to their `SUPERSET_*` names when they are not set.
 
 Find your `organizationId` via `paradev organization list` in the CLI, or in the URL of any org dashboard.
 

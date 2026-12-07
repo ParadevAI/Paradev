@@ -17,5 +17,15 @@ export const readEnv = (env: string): string | undefined => {
 	return undefined;
 };
 
+export const findParadevEnv = (
+	name: string,
+): { name: string; value: string } | undefined => {
+	for (const prefix of ["PARADEV_", "SUPERSET_"]) {
+		const value = readEnv(`${prefix}${name}`);
+		if (value !== undefined) return { name: `${prefix}${name}`, value };
+	}
+	return undefined;
+};
+
 export const readParadevEnv = (name: string): string | undefined =>
-	readEnv(`PARADEV_${name}`) ?? readEnv(`SUPERSET_${name}`);
+	findParadevEnv(name)?.value;
