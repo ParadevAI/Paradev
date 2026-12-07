@@ -15,34 +15,42 @@ import { sitePermissionStore } from "./site-permission-store";
 
 interface OpenPrompt {
 	key: string;
-	result: Promise<PromptResult>;
+	settled: Promise<boolean>;
 }
 
 const pageAnswers = new Map<number, Map<string, PageAnswer>>();
-const documentGenerations = new Map<number, number>();
+const navigationCounts = new Map<number, number>();
 const openPrompts = new Map<number, OpenPrompt>();
 const watchedContents = new Set<number>();
 
 const NO_ANSWERS: ReadonlyMap<string, PageAnswer> = new Map();
 
+function isDocumentNavigation(
+	details: Electron.Event<Electron.WebContentsDidStartNavigationEventParams>,
+): boolean {
+	return details.isMainFrame && !details.isSameDocument;
+}
+
 function watchContents(contents: Electron.WebContents): void {
 	const id = contents.id;
 	if (watchedContents.has(id)) return;
 	watchedContents.add(id);
-	contents.on("did-navigate", () => {
-		pageAnswers.delete(id);
-		documentGenerations.set(id, generationOf(contents) + 1);
+	contents.on("did-start-navigation", (details) => {
+		if (isDocumentNavigation(details)) {
+			navigationCounts.set(id, navigationCountOf(contents) + 1);
+		}
 	});
+	contents.on("did-navigate", () => pageAnswers.delete(id));
 	contents.once("destroyed", () => {
 		pageAnswers.delete(id);
-		documentGenerations.delete(id);
+		navigationCounts.delete(id);
 		openPrompts.delete(id);
 		watchedContents.delete(id);
 	});
 }
 
-function generationOf(contents: Electron.WebContents): number {
-	return documentGenerations.get(contents.id) ?? 0;
+function navigationCountOf(contents: Electron.WebContents): number {
+	return navigationCounts.get(contents.id) ?? 0;
 }
 
 function topOriginOf(contents: Electron.WebContents): string | null {
@@ -53,50 +61,12 @@ function topOriginOf(contents: Electron.WebContents): string | null {
 	}
 }
 
-function openPrompt(
-	contents: Electron.WebContents,
-	subject: PromptSubject,
-	externalUrl: string | undefined,
-): Promise<PromptResult> {
-	const key = promptKey(subject);
-	const open = openPrompts.get(contents.id);
-	if (open?.key === key) return open.result;
-
-	const controller = new AbortController();
-	const abort = () => controller.abort();
-	const onNavigation = (
-		details: Electron.Event<Electron.WebContentsDidStartNavigationEventParams>,
-	) => {
-		if (details.isMainFrame && !details.isSameDocument) abort();
-	};
-	contents.on("did-start-navigation", onNavigation);
-	contents.once("destroyed", abort);
-	const result = askSitePermission({
-		contents,
-		subject,
-		externalUrl,
-		signal: controller.signal,
-	}).finally(() => {
-		openPrompts.delete(contents.id);
-		if (contents.isDestroyed()) return;
-		contents.off("did-start-navigation", onNavigation);
-		contents.off("destroyed", abort);
-	});
-	openPrompts.set(contents.id, { key, result });
-	return result;
-}
-
 async function settlePrompt(
 	contents: Electron.WebContents,
 	subject: PromptSubject,
-	externalUrl: string | undefined,
-	generation: number,
+	{ answer, remember, dismissed }: PromptResult,
+	navigationCount: number,
 ): Promise<boolean> {
-	const { answer, remember, dismissed } = await openPrompt(
-		contents,
-		subject,
-		externalUrl,
-	);
 	if (dismissed) return false;
 	if (remember && subject.kind === "site") {
 		try {
@@ -110,7 +80,10 @@ async function settlePrompt(
 			console.error("[site-permissions] Failed to save choice:", error);
 		}
 	}
-	if (!contents.isDestroyed() && generationOf(contents) === generation) {
+	if (
+		!contents.isDestroyed() &&
+		navigationCountOf(contents) === navigationCount
+	) {
 		const answers = pageAnswers.get(contents.id) ?? new Map();
 		if (subject.kind === "site" || answer === "deny") {
 			answers.set(promptKey(subject), answer);
@@ -118,6 +91,41 @@ async function settlePrompt(
 		pageAnswers.set(contents.id, answers);
 	}
 	return answer === "allow";
+}
+
+function startPrompt(
+	contents: Electron.WebContents,
+	subject: PromptSubject,
+	externalUrl: string | undefined,
+	navigationCount: number,
+): Promise<boolean> {
+	const id = contents.id;
+	const controller = new AbortController();
+	const abort = () => controller.abort();
+	const onNavigation = (
+		details: Electron.Event<Electron.WebContentsDidStartNavigationEventParams>,
+	) => {
+		if (isDocumentNavigation(details)) abort();
+	};
+	contents.on("did-start-navigation", onNavigation);
+	contents.once("destroyed", abort);
+	const settled = askSitePermission({
+		contents,
+		subject,
+		externalUrl,
+		signal: controller.signal,
+	})
+		.finally(() => {
+			if (contents.isDestroyed()) return;
+			contents.off("did-start-navigation", onNavigation);
+			contents.off("destroyed", abort);
+		})
+		.then((result) => settlePrompt(contents, subject, result, navigationCount))
+		.finally(() => {
+			if (openPrompts.get(id)?.settled === settled) openPrompts.delete(id);
+		});
+	openPrompts.set(id, { key: promptKey(subject), settled });
+	return settled;
 }
 
 function isOnScreen(contents: Electron.WebContents | null): boolean {
@@ -142,19 +150,27 @@ async function resolveRequest(
 	ask: PermissionAsk,
 	externalUrl: string | undefined,
 ): Promise<boolean> {
-	const generation = generationOf(contents);
+	const navigationCount = navigationCountOf(contents);
 	for (;;) {
-		if (contents.isDestroyed() || generationOf(contents) !== generation) {
+		if (
+			contents.isDestroyed() ||
+			navigationCountOf(contents) !== navigationCount
+		) {
 			return false;
 		}
 		const decision = decide(contents, ask);
 		if (decision.kind !== "prompt") return decision.kind === "allow";
 		const open = openPrompts.get(contents.id);
-		if (open && open.key !== promptKey(decision.subject)) {
-			await open.result.catch(() => undefined);
-			continue;
+		if (!open) {
+			return startPrompt(
+				contents,
+				decision.subject,
+				externalUrl,
+				navigationCount,
+			);
 		}
-		return settlePrompt(contents, decision.subject, externalUrl, generation);
+		if (open.key === promptKey(decision.subject)) return open.settled;
+		await open.settled.catch(() => false);
 	}
 }
 

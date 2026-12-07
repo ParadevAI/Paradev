@@ -40,7 +40,11 @@ async function openStore(): Promise<Store> {
 		store = await JSONFilePreset<StoreData>(STORE_PATH, { origins: {} });
 	} catch (error) {
 		if (!(error instanceof SyntaxError)) throw error;
-		await rename(STORE_PATH, `${STORE_PATH}.corrupt`);
+		const corruptPath = `${STORE_PATH}.corrupt`;
+		console.warn(
+			`[site-permissions] Saved choices are unreadable; moved to ${corruptPath} and starting empty`,
+		);
+		await rename(STORE_PATH, corruptPath);
 		store = await JSONFilePreset<StoreData>(STORE_PATH, { origins: {} });
 	}
 	const origins: Record<string, SiteGrants> = {};
@@ -55,6 +59,7 @@ async function openStore(): Promise<Store> {
 class SitePermissionStore extends EventEmitter {
 	private store: Store | null = null;
 	private loading: Promise<Store> | null = null;
+	private loadFailed = false;
 	private writes: Promise<void> = Promise.resolve();
 
 	async init(): Promise<void> {
@@ -62,7 +67,7 @@ class SitePermissionStore extends EventEmitter {
 	}
 
 	grantsFor(origin: string): SiteGrants | undefined {
-		if (!this.store) {
+		if (!this.store && !this.loadFailed) {
 			this.load().catch((error) =>
 				console.error(
 					"[site-permissions] Failed to load saved choices:",
@@ -134,10 +139,17 @@ class SitePermissionStore extends EventEmitter {
 	private load(): Promise<Store> {
 		if (this.store) return Promise.resolve(this.store);
 		this.loading ??= openStore()
-			.then((store) => {
-				this.store = store;
-				return store;
-			})
+			.then(
+				(store) => {
+					this.store = store;
+					this.loadFailed = false;
+					return store;
+				},
+				(error: unknown) => {
+					this.loadFailed = true;
+					throw error;
+				},
+			)
 			.finally(() => {
 				this.loading = null;
 			});
