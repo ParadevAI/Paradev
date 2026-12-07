@@ -145,7 +145,7 @@ export const BuyOtherAmount: Story = {
 		await userEvent.click(dialog.getByRole("radio", { name: "Other" }));
 		const field = dialog.getByLabelText("Other amount");
 		await userEvent.type(field, "25");
-		await userEvent.tab();
+		field.blur();
 		await waitFor(() => expect(field).toHaveValue(24.96));
 		await expect(
 			dialog.getByRole("button", { name: "Buy $24.96 of credits" }),
