@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
+import * as Sentry from "@sentry/core";
 import type { SelectEnvironmentBuild } from "@superset/db/schema";
 import { APIError, Drive, Sandbox } from "@vercel/sandbox";
 import * as workflow from "workflow";
@@ -263,9 +264,9 @@ stub(store, {
 		build = { ...build, commitSha };
 	},
 	failBuild: async (_id: string, error: string) => {
-		if (build.status === "running") {
-			build = { ...build, status: "failed", error };
-		}
+		if (build.status !== "running") return false;
+		build = { ...build, status: "failed", error };
+		return true;
 	},
 	succeedBuild: async ({
 		goldenRef,
@@ -323,6 +324,18 @@ stub(credentials, {
 		files: [],
 	}),
 });
+
+let logged: Array<[string, Record<string, unknown>]>;
+stub(
+	Sentry.logger,
+	Object.fromEntries(
+		(["info", "warn", "error"] as const).map((level) => [
+			level,
+			(event: string, attributes: Record<string, unknown>) =>
+				logged.push([event, attributes]),
+		]),
+	),
+);
 
 stub(workflow, {
 	// Sleeps end in time order, each once nothing else can run.
@@ -385,6 +398,7 @@ beforeEach(() => {
 	drives.length = 0;
 	drivesDeleted = [];
 	driveStaysAttached = false;
+	logged = [];
 });
 
 afterEach(() => {
@@ -422,6 +436,17 @@ describe("environmentBuildWorkflow", () => {
 		expect(build.error).toBe("[install] exited with 2:\nboom");
 		expect(calls).not.toContain("stop");
 		expect(calls.at(-1)).toBe(`delete:${BOX}`);
+		expect(logged.filter(([event]) => event === "build.failed")).toEqual([
+			[
+				"build.failed",
+				expect.objectContaining({
+					"log.source": "control",
+					"environment_build.id": BUILD_ID,
+					"build.reason": "[install] exited with 2:",
+				}),
+			],
+		]);
+		expect(JSON.stringify(logged)).not.toContain("boom");
 	});
 
 	test("a lost answer is retried without a second box or a second swap", async () => {

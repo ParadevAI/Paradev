@@ -49,11 +49,11 @@ export async function environmentBuildWorkflow(
 	async function runOnBox(key: BuildCommandKey, box?: string) {
 		const secondsLeft = Math.floor((deadline - Date.now()) / 1000);
 		if (secondsLeft <= 0) throw new FatalError(BUILD_LIMIT_MESSAGE);
-		await startCommand(buildId, key, secondsLeft, box);
-		let state = await readCommand(buildId, key, box);
+		const startedAt = await startCommand(buildId, key, secondsLeft, box);
+		let state = await readCommand(buildId, key, startedAt, box);
 		await waitFor(async () => {
 			if (state.exitCode !== null) return true;
-			state = await readCommand(buildId, key, box);
+			state = await readCommand(buildId, key, startedAt, box);
 			return state.exitCode !== null;
 		});
 		if (state.exitCode === TIMED_OUT_EXIT_CODE) {
@@ -88,8 +88,11 @@ export async function environmentBuildWorkflow(
 			if (await templateDetached(templateDrive)) return true;
 			throw new Error(`${templateDrive} is still attached`);
 		} catch (error) {
-			console.error(`[environment-build] ${buildId}: template dropped`, error);
-			await dropTemplate(buildId, templateDrive).catch(() => {});
+			const reason =
+				error instanceof Error
+					? error.message
+					: BUILD_ERRORS.stoppedUnexpectedly;
+			await dropTemplate(buildId, templateDrive, reason).catch(() => {});
 			return false;
 		}
 	}
@@ -118,7 +121,9 @@ export async function environmentBuildWorkflow(
 		await waitFor(() => snapshotTaken(buildId, previousSnapshot));
 		const sealed = await (template ?? false);
 		if (sealed === null && templateDrive) {
-			await dropTemplate(buildId, templateDrive).catch(() => {});
+			await dropTemplate(buildId, templateDrive, BUILD_LIMIT_MESSAGE).catch(
+				() => {},
+			);
 		}
 		const kept = sealed === true ? templateDrive : null;
 		if (!(await activateBuild(buildId, sourceRef, kept))) {
