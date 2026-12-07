@@ -1,0 +1,324 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { webParameters } from "@/lib/storybook/story-context";
+import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
+import {
+	CLOUD_PERIODS,
+	MEMBER_CLOUD_PERIODS,
+	TOPPED_UP_CLOUD_PERIODS,
+	UNLIMITED_CLOUD_PERIODS,
+	USED_UP_CLOUD_PERIODS,
+} from "../../../fixtures";
+import {
+	type ActivePlan,
+	ADMIN_MEMBERS,
+	answerAutumn,
+	answerCreditQuote,
+	BILLING_CLOUD_USAGE,
+	BILLING_DETAILS,
+	FREE_PLAN,
+	INVOICES,
+	LIST_PLANS,
+	MEMBER_MEMBERS,
+	ORGANIZATIONS,
+	OWNER_MEMBERS,
+	PRO_PLAN,
+	PRO_USED_UP_CLOUD_USAGE,
+	TEAM_PLAN,
+	TOPPED_UP_CLOUD_USAGE,
+	USED_UP_CLOUD_USAGE,
+} from "../../fixtures";
+import { BillingSettings } from "./BillingSettings";
+
+const answers = (activePlan: ActivePlan, more: Record<string, unknown> = {}) =>
+	webParameters({
+		pathname: "/settings/billing",
+		trpc: {
+			"user.myOrganizations": ORGANIZATIONS,
+			"organization.listMembers": OWNER_MEMBERS,
+			"billing.activePlan": activePlan,
+			"billing.cloudUsage": null,
+			"billing.details": BILLING_DETAILS,
+			"billing.invoices": INVOICES,
+			"billing.creditQuote": answerCreditQuote,
+			...more,
+		},
+	});
+
+const meta = {
+	title: "Settings/Billing/Billing settings",
+	component: BillingSettings,
+	args: { cloudUsageEnabled: true },
+	decorators: [
+		(Story) => (
+			<div className="p-6">
+				<Story />
+			</div>
+		),
+	],
+	beforeEach: answerAutumn(LIST_PLANS),
+	parameters: answers(FREE_PLAN),
+} satisfies Meta<typeof BillingSettings>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Loading: Story = {
+	parameters: webParameters({ trpc: { "billing.activePlan": PENDING } }),
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText("Loading...")).toBeVisible();
+	},
+};
+
+export const FreePlan: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Free plan")).toBeVisible();
+		await expect(
+			canvas.getByRole("link", { name: "Change plan" }),
+		).toHaveAttribute("href", "/settings/billing/plans");
+		await expect(canvas.queryByText("Plans")).not.toBeInTheDocument();
+		await expect(canvas.queryByText("Northwind Labs")).not.toBeInTheDocument();
+		await expect(canvas.queryByText("Billing details")).not.toBeInTheDocument();
+		await expect(await canvas.findByText("Recent invoices")).toBeVisible();
+	},
+};
+
+export const TeamPlanOwner: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"billing.cloudUsage": BILLING_CLOUD_USAGE,
+		"cloud.periods.list": CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Team plan")).toBeVisible();
+		await expect(
+			await canvas.findByRole("button", { name: "Buy credits" }),
+		).toBeVisible();
+		await expect(canvas.getByText("$0.00")).toBeVisible();
+		await expect(
+			canvas.getByRole("link", { name: "Change plan" }),
+		).toBeVisible();
+		await expect(
+			canvas.queryByRole("button", { name: "Cancel plan" }),
+		).not.toBeInTheDocument();
+		await expect(await canvas.findByText("Billing details")).toBeVisible();
+		await expect(
+			await canvas.findByRole("button", { name: "Pay now" }),
+		).toBeVisible();
+	},
+};
+
+/** Bought credits left as the figure; the check line while auto top-up is on. */
+export const CreditBalance: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"billing.cloudUsage": TOPPED_UP_CLOUD_USAGE,
+		"cloud.periods.list": TOPPED_UP_CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Credit balance")).toBeVisible();
+		await expect(canvas.getByText("$30.00")).toBeVisible();
+		await expect(await canvas.findByText("Bought credits")).toBeVisible();
+		await expect(
+			canvas.getByText(
+				"When the whole balance (allowance and credits) falls below $15, add $60.",
+			),
+		).toBeVisible();
+	},
+};
+
+/** An admin who is not an owner: the balance and the check line, no buttons. */
+export const Admin: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"organization.listMembers": ADMIN_MEMBERS,
+		"billing.cloudUsage": TOPPED_UP_CLOUD_USAGE,
+		"cloud.periods.list": TOPPED_UP_CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("$30.00")).toBeVisible();
+		await expect(
+			canvas.getByText(/falls below \$15, add \$60\.$/),
+		).toBeVisible();
+		await expect(
+			canvas.queryByRole("button", { name: "Buy credits" }),
+		).not.toBeInTheDocument();
+	},
+};
+
+/** The banner's Buy credits opens the buy dialog. */
+export const UsedUp: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"billing.cloudUsage": USED_UP_CLOUD_USAGE,
+		"cloud.periods.list": USED_UP_CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText(/or until you buy credits\.$/),
+		).toBeVisible();
+		const [bannerButton] = canvas.getAllByRole("button", {
+			name: "Buy credits",
+		});
+		if (!bannerButton) throw new Error("No Buy credits button");
+		await userEvent.click(bannerButton);
+		const dialog = await within(document.body).findByRole("dialog");
+		await waitFor(() => expect(dialog).toBeVisible());
+	},
+};
+
+export const UsedUpAdmin: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"organization.listMembers": ADMIN_MEMBERS,
+		"billing.cloudUsage": USED_UP_CLOUD_USAGE,
+		"cloud.periods.list": USED_UP_CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText(/Ask an owner to buy credits\.$/),
+		).toBeVisible();
+		await expect(
+			canvas.queryByRole("button", { name: "Buy credits" }),
+		).not.toBeInTheDocument();
+	},
+};
+
+/** Pro sells no credits: the banner offers Team and there is no Credit balance. */
+export const ProUsedUp: Story = {
+	parameters: answers(PRO_PLAN, {
+		"billing.cloudUsage": PRO_USED_UP_CLOUD_USAGE,
+		"cloud.periods.list": USED_UP_CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText(/or until you upgrade to Team\.$/),
+		).toBeVisible();
+		await expect(
+			await canvas.findByRole("button", { name: "Upgrade to Team" }),
+		).toBeVisible();
+		await expect(canvas.queryByText("Credit balance")).not.toBeInTheDocument();
+	},
+};
+
+export const CancelScheduled: Story = {
+	parameters: answers({
+		...TEAM_PLAN,
+		cancelAt: new Date("2026-12-18T08:00:00.000Z"),
+	} as ActivePlan),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByRole("button", { name: "Restore plan" }),
+		).toBeVisible();
+		await expect(canvas.getByText(/^Cancels .+\.$/)).toBeVisible();
+	},
+};
+
+export const SwitchScheduled: Story = {
+	parameters: answers({
+		...TEAM_PLAN,
+		scheduledPlanId: "pro_monthly",
+		scheduledAt: new Date("2026-12-18T08:00:00.000Z"),
+	} as ActivePlan),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByRole("button", { name: "Keep Team" }),
+		).toBeVisible();
+		await expect(canvas.getByText(/Switches to Pro on/)).toBeVisible();
+	},
+};
+
+export const PaymentFailed: Story = {
+	parameters: answers({ ...TEAM_PLAN, status: "past_due" } as ActivePlan),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText(/Your last payment failed/),
+		).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "Update payment method" }),
+		).toBeVisible();
+	},
+};
+
+export const Member: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"organization.listMembers": MEMBER_MEMBERS,
+		"billing.cloudUsage": null,
+		"cloud.periods.list": MEMBER_CLOUD_PERIODS,
+		"billing.invoices": INVOICES.map((invoice) => ({
+			...invoice,
+			hostedInvoiceUrl: null,
+		})),
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByRole("link", { name: "Change plan" }),
+		).toBeVisible();
+		await expect(canvas.queryByText("Billing details")).not.toBeInTheDocument();
+		await expect(await canvas.findByText("Recent invoices")).toBeVisible();
+		await expect(
+			canvas.queryByRole("button", { name: "Pay now" }),
+		).not.toBeInTheDocument();
+		await expect(canvas.queryByText("Credit balance")).not.toBeInTheDocument();
+		await expect(
+			canvas.queryByRole("link", { name: "Cloud usage" }),
+		).not.toBeInTheDocument();
+	},
+};
+
+export const Enterprise: Story = {
+	parameters: answers(
+		{
+			...TEAM_PLAN,
+			plan: "enterprise",
+			autumnPlanId: null,
+			planTier: "enterprise",
+		} as ActivePlan,
+		{
+			"billing.cloudUsage": { ...BILLING_CLOUD_USAGE, creditsUsd: null },
+			"cloud.periods.list": UNLIMITED_CLOUD_PERIODS,
+		},
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Enterprise plan")).toBeVisible();
+		await expect(
+			canvas.queryByText("Managed by your organization admin."),
+		).not.toBeInTheDocument();
+		await expect(
+			canvas.queryByRole("link", { name: "Change plan" }),
+		).not.toBeInTheDocument();
+		await expect(await canvas.findByText("Billing details")).toBeVisible();
+		await expect(await canvas.findByText("Recent invoices")).toBeVisible();
+		await expect(
+			await canvas.findByRole("link", { name: "Cloud usage" }),
+		).toBeVisible();
+		await expect(canvas.queryByText("Credit balance")).not.toBeInTheDocument();
+	},
+};
+
+export const BillingPortalFails: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"billing.portal": trpcError("Stripe is unavailable"),
+	}),
+	play: async ({ canvasElement }) => {
+		const [editDetails] = await within(canvasElement).findAllByRole("button", {
+			name: "Edit",
+		});
+		if (!editDetails) throw new Error("No Edit button");
+		await userEvent.click(editDetails);
+		await waitFor(() =>
+			expect(
+				within(document.body).getByText(
+					"Could not open billing. Please try again.",
+				),
+			).toBeVisible(),
+		);
+	},
+};

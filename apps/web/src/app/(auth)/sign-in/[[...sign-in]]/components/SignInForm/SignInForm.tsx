@@ -7,7 +7,10 @@ import {
 	DEV_NAME,
 	DEV_PASSWORD,
 } from "@superset/shared/dev-credentials";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
+import { cn } from "@superset/ui/utils";
+import { Loader2Icon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FaGithub } from "react-icons/fa";
@@ -183,31 +186,38 @@ export function SignInForm({
 						<Trans>Welcome back</Trans>
 					)}
 				</h1>
-				<p className="text-muted-foreground text-sm">
-					{connectorName && sessionExpired ? (
-						<Trans>
-							Your Paradev session in this browser has expired. Sign in again to
-							continue to {connectorName}.
-						</Trans>
-					) : connectorName ? (
-						<Trans>
-							This browser is not signed in to Paradev. Sign in to continue to{" "}
-							{connectorName}.
-						</Trans>
-					) : sessionExpired ? (
-						<Trans>
-							Your Paradev session in this browser has expired. Sign in again to
-							continue.
-						</Trans>
-					) : (
-						<Trans>Sign in to continue to Paradev</Trans>
-					)}
-				</p>
+				<div className="grid text-sm">
+					<p
+						className={cn(
+							"text-muted-foreground [grid-area:1/1]",
+							error && "invisible",
+						)}
+					>
+						{connectorName && sessionExpired ? (
+							<Trans>
+								Your Paradev session in this browser has expired. Sign in again
+								to continue to {connectorName}.
+							</Trans>
+						) : connectorName ? (
+							<Trans>
+								This browser is not signed in to Paradev. Sign in to continue to{" "}
+								{connectorName}.
+							</Trans>
+						) : sessionExpired ? (
+							<Trans>
+								Your Paradev session in this browser has expired. Sign in again
+								to continue.
+							</Trans>
+						) : (
+							<Trans>Sign in to continue to Paradev</Trans>
+						)}
+					</p>
+					<p role="alert" className="text-destructive [grid-area:1/1]">
+						{error}
+					</p>
+				</div>
 			</div>
 			<div className="grid gap-4">
-				{error && (
-					<p className="text-destructive text-center text-sm">{error}</p>
-				)}
 				{process.env.NODE_ENV === "development" && (
 					<Button
 						variant="outline"
@@ -227,11 +237,20 @@ export function SignInForm({
 					variant="outline"
 					disabled={isLoading}
 					onClick={signInWithGithub}
+					aria-busy={isLoadingGithub}
 					className="relative w-full"
 				>
-					<FaGithub className="mr-2 size-4" />
 					{isLoadingGithub ? (
-						<Trans>Loading...</Trans>
+						<SpinningIcon
+							icon={Loader2Icon}
+							aria-hidden
+							className="mr-2 size-4 animate-spin"
+						/>
+					) : (
+						<FaGithub className="mr-2 size-4" />
+					)}
+					{isLoadingGithub ? (
+						<Trans>Opening GitHub…</Trans>
 					) : (
 						<Trans>Sign in with GitHub</Trans>
 					)}
@@ -241,11 +260,20 @@ export function SignInForm({
 					variant="outline"
 					disabled={isLoading}
 					onClick={signInWithGoogle}
+					aria-busy={isLoadingGoogle}
 					className="relative w-full"
 				>
-					<FcGoogle className="mr-2 size-4" />
 					{isLoadingGoogle ? (
-						<Trans>Loading...</Trans>
+						<SpinningIcon
+							icon={Loader2Icon}
+							aria-hidden
+							className="mr-2 size-4 animate-spin"
+						/>
+					) : (
+						<FcGoogle className="mr-2 size-4" />
+					)}
+					{isLoadingGoogle ? (
+						<Trans>Opening Google…</Trans>
 					) : (
 						<Trans>Sign in with Google</Trans>
 					)}

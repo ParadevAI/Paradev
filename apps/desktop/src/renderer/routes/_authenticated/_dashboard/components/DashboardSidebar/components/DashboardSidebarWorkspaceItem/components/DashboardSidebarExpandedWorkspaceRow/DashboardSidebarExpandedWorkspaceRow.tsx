@@ -175,7 +175,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 				className={cn(
 					"relative mx-2 rounded-md text-left text-sm transition-colors",
 					isActive && "bg-fill-selected",
-					isSelected && "bg-fill-selected",
+					isSelected && "bg-fill-selected ring-1 ring-inset ring-foreground/25",
 					onClick &&
 						(isSelected
 							? "hover:bg-fill-selected"
@@ -308,6 +308,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 								onChange={onRenameValueChange}
 								onSubmit={onSubmitRename}
 								onCancel={onCancelRename}
+								aria-label={t({ message: "Workspace name" })}
 								className={cn(
 									"h-5 w-full -ml-1 border-none bg-transparent px-1 py-0 text-[13px] leading-tight outline-none",
 								)}

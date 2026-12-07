@@ -23,6 +23,7 @@ export function DraftChat({
 	onOpenHistory,
 	onQueue,
 	queued,
+	status,
 	transcript,
 	workspaceId,
 }: {
@@ -33,6 +34,7 @@ export function DraftChat({
 	onOpenHistory?: () => void;
 	onQueue: (content: UserContent[]) => void;
 	queued: UserContent[][];
+	status?: ReactNode;
 	/** The chat so far, when one is known before the agent is. */
 	transcript?: ReactNode;
 	workspaceId: string;
@@ -60,8 +62,8 @@ export function DraftChat({
 				ref={paneRef}
 			>
 				{transcript ??
-					(prompts.length > 0 ? (
-						<PendingPromptsView prompts={prompts} />
+					(prompts.length > 0 || status ? (
+						<PendingPromptsView prompts={prompts} status={status} />
 					) : (
 						<div className="min-h-0 flex-1" />
 					))}

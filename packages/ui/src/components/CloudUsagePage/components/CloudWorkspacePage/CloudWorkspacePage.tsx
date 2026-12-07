@@ -16,58 +16,78 @@ import type {
 	CloudPeriod,
 	CloudPeriods,
 	CloudQuery,
+	CloudRange,
 	CloudUsage,
 	CloudUsageLink,
+	CloudUsageTarget,
+	WorkspacePaging,
 } from "../../types";
 import { periodParam } from "../../utils/periodParam";
 import { pricedPages, pricedQuery } from "../../utils/priced";
 import { workspaceOf } from "../../utils/workspaceOf";
+import { ROWS_PER_PAGE } from "../../utils/workspacesFilters";
 import { PageHeader } from "../PageHeader";
-import { PeriodStepper } from "../PeriodStepper";
+import { PeriodPicker } from "../PeriodPicker";
 import { Person } from "../Person";
 import { QueryStatus } from "../QueryStatus";
 import { Section } from "../Section";
 import { StatusBadge } from "../StatusBadge";
 import { BootsTable } from "./components/BootsTable";
 
+const DEFAULT_ROWS = ROWS_PER_PAGE[0];
+
 interface CloudWorkspacePageProps {
 	Link: CloudUsageLink;
-	workspaceId: string;
 	periods: CloudQuery<CloudPeriods>;
-	period: CloudPeriod | undefined;
+	period: CloudPeriod | CloudRange | undefined;
+	workspaceId: string;
+	navigate: (to: CloudUsageTarget) => void;
 	/** The workspace's one usage row in the period. */
 	workspace: CloudQuery<CloudUsage>;
 	/** The workspace's usage over all time, for its name when the period has no row. */
 	allTime: CloudQuery<CloudUsage>;
 	boots: CloudPages<CloudBoots>;
+	paging: WorkspacePaging;
 	/** Where the app can open the workspace. */
 	openWorkspace?: (workspaceId: string) => ReactNode;
+	/** The billing day (Pacific) the picker counts as today; the current one by default. */
+	today?: string;
 }
 
 export function CloudWorkspacePage({
 	Link,
-	workspaceId,
 	periods,
 	period,
+	workspaceId,
+	navigate,
 	workspace: unpriced,
 	allTime,
 	boots: unpricedBoots,
+	paging,
 	openWorkspace,
+	today,
 }: CloudWorkspacePageProps) {
 	const query = pricedQuery(unpriced);
 	const boots = pricedPages(unpricedBoots);
 	const { i18n } = useLingui();
 	const { formatNumber } = useFormat();
-	const { dollars, formatGbHours } = useUsageFormat();
+	const { dollars } = useUsageFormat();
 	const param = periodParam(periods.data?.items, period);
 	const row = query.data?.items[0];
 	const workspace = row ? workspaceOf(row) : null;
-	const stepper = periods.data && (
-		<PeriodStepper
-			Link={Link}
+	const picker = periods.data && (
+		<PeriodPicker
 			periods={periods.data.items}
 			period={period}
-			to={(id) => ({ view: "workspace", workspaceId, period: id })}
+			today={today}
+			onChange={(id) =>
+				navigate({
+					view: "workspace",
+					workspaceId,
+					period: id,
+					rows: paging.rows,
+				})
+			}
 		/>
 	);
 	const crumbs = [
@@ -85,7 +105,7 @@ export function CloudWorkspacePage({
 		const known = allTime.data?.items[0];
 		const ref = known ? workspaceOf(known) : null;
 		return (
-			<div className="@container space-y-6">
+			<div className="space-y-6">
 				<PageHeader
 					Link={Link}
 					crumbs={crumbs}
@@ -95,15 +115,20 @@ export function CloudWorkspacePage({
 						) : allTime.data || allTime.isError ? (
 							<Trans>Workspace</Trans>
 						) : (
-							<Skeleton
-								aria-hidden
-								className="inline-block h-7 w-48 align-middle"
-							/>
+							<>
+								<Skeleton
+									aria-hidden
+									className="inline-block h-7 w-48 align-middle"
+								/>
+								<span className="sr-only">
+									<Trans>Loading…</Trans>
+								</span>
+							</>
 						)
 					}
 					current={ref ? ref.name : <Trans>Workspace</Trans>}
 					badge={ref && <StatusBadge workspace={ref} />}
-					period={stepper}
+					period={picker}
 				/>
 				{periods.data && query.data ? (
 					<Empty>
@@ -134,11 +159,6 @@ export function CloudWorkspacePage({
 			value: dollars(row.usageUsd),
 		},
 		{
-			key: "gbHours",
-			label: <Trans>GB-hours</Trans>,
-			value: formatGbHours(row.gbHours),
-		},
-		{
 			key: "hours",
 			label: <Trans>Billed hours</Trans>,
 			value: formatNumber(row.hours, { maximumFractionDigits: 0 }),
@@ -151,7 +171,7 @@ export function CloudWorkspacePage({
 	];
 
 	return (
-		<div className="@container space-y-6">
+		<div className="space-y-6">
 			<div className="space-y-2">
 				<PageHeader
 					Link={Link}
@@ -159,7 +179,7 @@ export function CloudWorkspacePage({
 					title={workspace.name}
 					badge={<StatusBadge workspace={workspace} />}
 					actions={openWorkspace?.(workspace.id)}
-					period={stepper}
+					period={picker}
 				/>
 				<div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
 					{workspace.owner && (
@@ -183,12 +203,10 @@ export function CloudWorkspacePage({
 					</AlertDescription>
 				</Alert>
 			)}
-			<dl className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
+			<dl className="grid grid-cols-3 gap-3">
 				{tiles.map((tile) => (
 					<div key={tile.key} className="space-y-1">
-						<dt className="text-xs tracking-wide text-muted-foreground uppercase">
-							{tile.label}
-						</dt>
+						<dt className="text-sm text-muted-foreground">{tile.label}</dt>
 						<dd className="text-2xl font-semibold tabular-nums">
 							{tile.value}
 						</dd>
@@ -196,7 +214,29 @@ export function CloudWorkspacePage({
 				))}
 			</dl>
 			<Section title={<Trans>Boots</Trans>}>
-				<BootsTable pages={boots} />
+				<BootsTable
+					pages={boots}
+					rowCount={row.boots}
+					page={(paging.page ?? 1) - 1}
+					onPage={(next) =>
+						navigate({
+							view: "workspace",
+							workspaceId,
+							period: param,
+							rows: paging.rows,
+							page: next === 0 ? undefined : next + 1,
+						})
+					}
+					rows={paging.rows ?? DEFAULT_ROWS}
+					onRows={(rows) =>
+						navigate({
+							view: "workspace",
+							workspaceId,
+							period: param,
+							rows: rows === DEFAULT_ROWS ? undefined : rows,
+						})
+					}
+				/>
 			</Section>
 		</div>
 	);

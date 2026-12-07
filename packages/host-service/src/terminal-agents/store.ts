@@ -5,7 +5,6 @@ import {
 	isBuiltinAgentId,
 } from "@superset/shared/agent-catalog";
 import { mapEventType } from "../events/map-event-type";
-import { logBoxEvent } from "../sentry";
 import {
 	getSubagentHarness,
 	readSubagentTranscript,
@@ -246,12 +245,6 @@ export class TerminalAgentStore extends EventEmitter {
 		this.byTerminal.set(terminalId, next);
 		this.persistence?.upsert(next);
 		this.emit("change", workspaceId);
-		this.noteActivity(workspaceId);
-	}
-
-	/** An agent did something; the sandbox keepalive listens for this. */
-	noteActivity(workspaceId: string): void {
-		this.emit("activity", workspaceId);
 	}
 
 	recordChatEvent(
@@ -289,7 +282,6 @@ export class TerminalAgentStore extends EventEmitter {
 				: {}),
 		});
 		this.emit("change", input.workspaceId);
-		this.noteActivity(input.workspaceId);
 	}
 
 	updateChat(
@@ -356,7 +348,6 @@ export class TerminalAgentStore extends EventEmitter {
 				endedAt: occurredAt,
 			});
 			this.emit("change", workspaceId);
-			this.noteActivity(workspaceId);
 			return;
 		}
 
@@ -391,7 +382,6 @@ export class TerminalAgentStore extends EventEmitter {
 			this.subagentsByTerminal.set(terminalId, new Map([[subagentId, next]]));
 		}
 		this.emit("change", workspaceId);
-		this.noteActivity(workspaceId);
 	}
 
 	/**
@@ -703,13 +693,12 @@ export class TerminalAgentStore extends EventEmitter {
 		this.byTerminal.delete(terminalId);
 		this.subagentsByTerminal.delete(terminalId);
 		if (existing) {
-			logBoxEvent("agent.ended", {
-				"agent.id": isBuiltinAgentId(existing.agentId)
-					? existing.agentId
-					: "custom",
-				"agent.end_reason": reason,
-				ms: endedAt - existing.startedAt,
-			});
+			console.log(
+				"[terminal-agents] agent ended (agent, reason, ms):",
+				isBuiltinAgentId(existing.agentId) ? existing.agentId : "custom",
+				reason,
+				endedAt - existing.startedAt,
+			);
 		}
 
 		let marked: { workspaceId: string } | undefined;

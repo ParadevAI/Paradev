@@ -4,17 +4,18 @@ import { Plural, Trans } from "@lingui/react/macro";
 import { Card, CardHeader, CardTitle } from "../../../ui/card";
 import { BOX } from "../../constants";
 import { useUsageFormat } from "../../hooks/useUsageFormat";
-import type { PricedMetrics } from "../../utils/priced";
+import type { CloudMetrics, UsageSpan } from "../../types";
+import type { Priced } from "../../utils/priced";
 
 export function MemberSummary({
 	total,
 	workspaces: count,
-	isPeriod,
+	span,
 }: {
-	total: PricedMetrics;
+	total: Priced<CloudMetrics>;
 	/** Null until the workspaces are counted. */
 	workspaces: number | null;
-	isPeriod: boolean;
+	span: UsageSpan;
 }) {
 	const { dollars } = useUsageFormat();
 	const used = dollars(total.usageUsd);
@@ -32,11 +33,17 @@ export function MemberSummary({
 					</span>{" "}
 					{count !== null && (
 						<span className="text-muted-foreground">
-							{isPeriod ? (
+							{span === "period" ? (
 								<Plural
 									value={count}
 									one="in # workspace this period"
 									other="in # workspaces this period"
+								/>
+							) : span === "range" ? (
+								<Plural
+									value={count}
+									one="in # workspace"
+									other="in # workspaces"
 								/>
 							) : (
 								<Plural

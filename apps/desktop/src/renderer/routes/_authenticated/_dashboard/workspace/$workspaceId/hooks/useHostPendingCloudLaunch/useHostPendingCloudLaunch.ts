@@ -11,8 +11,9 @@ import { fetchPendingCloudLaunch } from "./utils/fetchPendingCloudLaunch";
 import { seedHostPendingLaunch } from "./utils/seedHostPendingLaunch";
 
 /**
- * Opens the waiting pane for a launch this desktop did not create (CLI,
- * automation, agent task): the box reports it until the agent starts.
+ * Opens the waiting terminal pane for a launch this desktop did not create
+ * (CLI, automation, agent task): the box reports it until the agent starts.
+ * A chat launch opens no pane here: the reconciler opens it once the box lists it.
  */
 export function useHostPendingCloudLaunch({
 	workspaceId,
@@ -30,7 +31,11 @@ export function useHostPendingCloudLaunch({
 	const target = useWorkspaceHostTarget(workspaceId);
 	const hostUrl =
 		target.status === "ready" && target.kind === "sandbox" ? target.url : null;
-	const enabled = hostUrl !== null && isLayoutReady;
+	const provisioning =
+		target.status === "ready" &&
+		target.kind === "sandbox" &&
+		target.provisioning;
+	const enabled = hostUrl !== null && isLayoutReady && !provisioning;
 	const queryKey = useMemo(
 		() => ["sandbox-pending-launch", hostUrl, workspaceId],
 		[hostUrl, workspaceId],
@@ -45,6 +50,7 @@ export function useHostPendingCloudLaunch({
 						workspaceId,
 					)
 				: null,
+		initialData: provisioning ? null : undefined,
 		refetchOnWindowFocus: false,
 		gcTime: 0,
 	});

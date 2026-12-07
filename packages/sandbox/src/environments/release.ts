@@ -40,7 +40,9 @@ import { GOLDEN_BOX_VCPUS } from "@superset/shared/billing";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import { RESERVED_PARADEV_ENV_KEYS } from "@superset/shared/public-env";
 import {
+	LEGACY_SAZABI_SENTRY_DSN,
 	SANDBOX_CONTRACT_VERSION,
+	SANDBOX_KINDS,
 	SANDBOX_PATHS,
 	SANDBOX_ROOT_CHECKOUT,
 	type SandboxIdentity,
@@ -53,6 +55,7 @@ import {
 } from "@superset/shared/sandbox/regions";
 import { Sandbox } from "@vercel/sandbox";
 import { waitForStartHook } from "./start-hook";
+import { previousGoldenToDelete } from "./utils/previousGoldenToDelete";
 import { sameRepository } from "./utils/sameRepository";
 
 // The provisioning code imports the API env schema; an operator running this
@@ -236,6 +239,8 @@ function identityFor(workspaceId: string, sourceRef: string): SandboxIdentity {
 		]),
 		SUPERSET_SANDBOX_IMAGE_TAG: sourceRef,
 		SUPERSET_SANDBOX_PROVIDER: "vercel",
+		HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
+		HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 	};
 }
 
@@ -250,7 +255,7 @@ for (;;) {
 	try {
 		await provisionSandbox({
 			name: golden,
-			kind: "environment",
+			kind: SANDBOX_KINDS.internal,
 			environment: {
 				sourceKind: "image",
 				sourceRef: goldenImage,
@@ -462,6 +467,7 @@ const probeClaim = {
 log(`probe: provisioning ${probe} as a fork of ${golden}`);
 await provisionSandbox({
 	name: probe,
+	kind: SANDBOX_KINDS.internal,
 	environment: { sourceKind: "fork", sourceRef: golden, region: REGION },
 	claim: probeClaim,
 });
@@ -528,9 +534,8 @@ if (!SKIP_IMAGE) {
 
 // 5. rows
 const { db, dbWs } = await import("@superset/db/client");
-const { environments, environmentRepositories } = await import(
-	"@superset/db/schema"
-);
+const { environmentBuilds, environments, environmentRepositories } =
+	await import("@superset/db/schema");
 const { eq } = await import("drizzle-orm");
 const { releaseRepositoryWhere } = await import(
 	"./utils/releaseRepositoryWhere"
@@ -617,20 +622,23 @@ if (!previous)
 
 // Old agents drives are deleted by the API's cleanup job.
 
-if (
-	previous &&
-	previous.sourceKind === "fork" &&
-	previous.sourceRef !== golden
-) {
+const buildGoldens = previous
+	? await db
+			.select({ goldenRef: environmentBuilds.goldenRef })
+			.from(environmentBuilds)
+			.where(eq(environmentBuilds.environmentId, previous.id))
+	: [];
+const stale = previousGoldenToDelete(
+	previous,
+	golden,
+	new Set(buildGoldens.map((build) => build.goldenRef)),
+);
+if (stale) {
 	if (KEEP_OLD) {
-		log(`previous golden ${previous.sourceRef} kept (--keep-old)`);
+		log(`previous golden ${stale} kept (--keep-old)`);
 	} else {
-		const deleted = await deleteSandbox(previous.sourceRef, {
-			madeByCaller: PRODUCTION,
-		});
-		log(
-			`previous golden ${previous.sourceRef} ${deleted ? "deleted" : "kept"}`,
-		);
+		const deleted = await deleteSandbox(stale, { madeByCaller: PRODUCTION });
+		log(`previous golden ${stale} ${deleted ? "deleted" : "kept"}`);
 	}
 }
 log("release done");

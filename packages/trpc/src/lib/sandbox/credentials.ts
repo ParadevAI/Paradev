@@ -45,9 +45,11 @@ export interface SandboxCredentialInputs {
 	gitAuthor: GitAuthor;
 }
 
+/** A box cannot reach a dev API's localhost relay, and the firewall refuses `localhost:<port>`. */
 function relayHost(): string | null {
 	try {
-		return new URL(env.RELAY_URL).host;
+		const { host, hostname } = new URL(env.RELAY_URL);
+		return hostname === "localhost" ? null : host;
 	} catch {
 		return null;
 	}
@@ -58,13 +60,17 @@ export interface GitAuthor {
 	email: string;
 }
 
+export function sandboxApiUrl(): string {
+	return env.SANDBOX_API_URL ?? env.NEXT_PUBLIC_API_URL;
+}
+
 /**
  * The API's own hostname, as the firewall needs it: no scheme, no path. Null
  * where the API URL is not configured, which is a test and not a deployment.
  */
 function apiHost(): string | null {
 	try {
-		return new URL(env.NEXT_PUBLIC_API_URL).host;
+		return new URL(sandboxApiUrl()).host;
 	} catch {
 		return null;
 	}

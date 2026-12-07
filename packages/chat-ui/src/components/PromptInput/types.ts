@@ -181,7 +181,7 @@ export type PromptInputProps = {
 	layout?: PromptInputLayout;
 	mentionProviders: ComposerMentionProvider[];
 	commands: PromptInputCommand[];
-	// "background": a turn runs but offers no Stop; Enter queues, ⌘↩ steers.
+	// "background": a turn runs but offers no Stop.
 	status?: "ready" | "streaming" | "background";
 	// Enables the mic button; the app owns speech-to-text.
 	dictation?: PromptInputDictation;
@@ -195,6 +195,10 @@ export type PromptInputProps = {
 	) => false | void | Promise<void>;
 	onStop?: () => void;
 	stopOnEscape?: boolean;
+	/** Enter steers the running turn and ⌘↩ queues. Off, the two swap. */
+	steerByDefault?: boolean;
+	/** ⌘↩ with nothing typed. */
+	onEmptyModifierSubmit?: () => void;
 	allowEmptySubmit?: boolean;
 	disabled?: boolean;
 	pending?: boolean;

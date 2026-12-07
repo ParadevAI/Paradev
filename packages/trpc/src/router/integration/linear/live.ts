@@ -18,6 +18,7 @@ import {
 	listProjects,
 	updateIssue,
 } from "./api";
+import { rethrowAmbiguousLinearConnection } from "./connection";
 import { callLinear } from "./refresh";
 
 export async function withLinear<T>(
@@ -37,7 +38,7 @@ export async function withLinear<T>(
 				i18nKey: "serverError.integration.linearRateLimited",
 			});
 		}
-		throw error;
+		rethrowAmbiguousLinearConnection(error);
 	}
 	if (result === null) {
 		throw userError({

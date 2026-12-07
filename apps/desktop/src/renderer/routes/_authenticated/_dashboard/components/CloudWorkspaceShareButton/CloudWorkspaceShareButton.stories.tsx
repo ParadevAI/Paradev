@@ -1,14 +1,44 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn, userEvent, within } from "storybook/test";
+import type { ReactNode } from "react";
+import { useState } from "react";
+import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
+import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { CloudWorkspaceShareButton } from "./CloudWorkspaceShareButton";
+
+function WithOrganization({ children }: { children: ReactNode }) {
+	const organizationId = useActiveOrganizationId();
+	const utils = cloudTrpc.useUtils();
+	useState(() =>
+		utils.organization.list.setData(undefined, [
+			{
+				id: organizationId ?? "",
+				name: "Paradev",
+				slug: "paradev",
+				logo: null,
+				taskTracker: "superset",
+			},
+		]),
+	);
+	return children;
+}
+
+async function openShare({ canvasElement }: { canvasElement: HTMLElement }) {
+	await userEvent.click(within(canvasElement).getByRole("button"));
+	await waitFor(() =>
+		expect(within(document.body).getByRole("dialog")).toBeVisible(),
+	);
+}
 
 const meta = {
 	component: CloudWorkspaceShareButton,
 	decorators: [
 		(Story) => (
-			<div className="flex h-[320px] w-[420px] justify-end">
-				<Story />
-			</div>
+			<WithOrganization>
+				<div className="flex h-[420px] w-[640px] justify-end">
+					<Story />
+				</div>
+			</WithOrganization>
 		),
 	],
 	args: {
@@ -22,15 +52,20 @@ const meta = {
 		canEdit: true,
 		onSetVisibility: fn(async () => undefined),
 	},
-	play: async ({ canvasElement }) => {
-		await userEvent.click(within(canvasElement).getByRole("button"));
-	},
+	play: async (context) => openShare(context),
 } satisfies Meta<typeof CloudWorkspaceShareButton>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const OwnerOrgWide: Story = {};
+export const OwnerOrgWide: Story = {
+	play: async (context) => {
+		await openShare(context);
+		await expect(
+			within(document.body).getByText("Anyone in Paradev"),
+		).toBeVisible();
+	},
+};
 
 export const OwnerPrivate: Story = {
 	args: { visibility: "just_me" },

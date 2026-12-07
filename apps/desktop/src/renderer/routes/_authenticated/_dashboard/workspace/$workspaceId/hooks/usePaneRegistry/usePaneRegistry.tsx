@@ -57,7 +57,6 @@ import type { OpenFile } from "renderer/routes/_authenticated/_dashboard/workspa
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { getNotificationSourcesForPane } from "renderer/stores/notifications";
-import { pendingLaunchSurface } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import type { StoreApi } from "zustand/vanilla";
 import { NotificationStatusIndicator } from "../../components/NotificationStatusIndicator";
 import { RightPaneNewTab } from "../../components/RightPaneNewTab";
@@ -130,6 +129,7 @@ import { TerminalSessionDropdown } from "./components/TerminalPane/components/Te
 import { terminalContextMenuLinkStore } from "./components/TerminalPane/contextMenuLinkStore";
 import { useSurfaceFork } from "./hooks/useSurfaceFork";
 import { useUndoableChatClose } from "./hooks/useUndoableChatClose";
+import { closeHeldCloudLaunch } from "./utils/closeHeldCloudLaunch";
 import { openInActions } from "./utils/openInActions";
 import { pagePaneLabel } from "./utils/pagePaneLabel";
 import { pagesListPageUiId } from "./utils/pagesListPageUiId";
@@ -960,24 +960,12 @@ export function usePaneRegistry({
 					getIcon: (ctx) => {
 						const data = ctx.pane.data as PendingCloudLaunchPaneData;
 						return chatPaneIcon({
-							terminalId: data.draftId,
+							terminalId: data.terminalId ?? "",
 							sessionId: null,
 							agent: { id: data.agentId },
 						});
 					},
-					getTitle: (pane) => {
-						const surface = pendingLaunchSurface(
-							pane.data as PendingCloudLaunchPaneData,
-						);
-						switch (surface) {
-							case "chat":
-								return t({ message: "Chat" });
-							case "terminal":
-								return t({ message: "Terminal" });
-							default:
-								return surface satisfies never;
-						}
-					},
+					getTitle: () => t({ message: "Terminal" }),
 					onAfterClose: (pane) => {
 						const { terminalId } = pane.data as PendingCloudLaunchPaneData;
 						if (terminalId) ignoreChatTerminal(terminalId);
@@ -1001,7 +989,9 @@ export function usePaneRegistry({
 							getSnapshot: () => chatTitle,
 						};
 					},
-					onAfterClose: closeChatWithUndo,
+					onAfterClose: (pane) => {
+						if (!closeHeldCloudLaunch(pane)) closeChatWithUndo(pane);
+					},
 					insetsAside: true,
 					renderTitle: (ctx: RendererContext<PaneViewerData>) => (
 						<ChatPaneTitle

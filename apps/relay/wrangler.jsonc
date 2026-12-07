@@ -29,5 +29,13 @@
 		{ "binding": "PLACEMENT", "id": "7ebff5dc36db4edcb31172e37e40eb31" }
 	],
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["HostTunnel"] }],
-	"observability": { "enabled": true }
+	"observability": {
+		"enabled": true,
+		"redact_query_string": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false,
+			"destinations": ["sazabi-logs"]
+		}
+	}
 }

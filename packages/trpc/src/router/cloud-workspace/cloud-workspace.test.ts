@@ -36,11 +36,20 @@ let restartedWith: string[] = [];
 
 const ENVIRONMENT_ID = "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b";
 let inserted: unknown[] = [];
+let updated: unknown[] = [];
+const TAKEN_ID = "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f";
 let queuedJobs: { launch?: { surface?: string; effort?: string } }[] = [];
 let environmentSize: string | null = null;
 let sizeLookups: (string | null | undefined)[] = [];
 
-stub(db.query.cloudWorkspaces, { findFirst: async () => ROW });
+stub(db.query.cloudWorkspaces, {
+	findFirst: async () => ROW,
+	findMany: async () => [
+		{ ...ROW, status: "provisioning", sandboxUrl: null },
+		{ ...ROW, id: "other-org-row", organizationId: "org-2" },
+		{ ...ROW, id: "no-cloud-row", organizationId: "org-3" },
+	],
+});
 stub(db.query.environments, {
 	findFirst: async () => ({
 		id: ENVIRONMENT_ID,
@@ -53,15 +62,24 @@ stub(db.query.users, {
 });
 stub(db, {
 	update: () => ({
-		set: (values: Record<string, unknown>) => ({
-			where: () => ({ returning: async () => [{ ...ROW, ...values }] }),
-		}),
+		set: (values: Record<string, unknown>) => {
+			updated.push(values);
+			return {
+				where: () => ({ returning: async () => [{ ...ROW, ...values }] }),
+			};
+		},
 	}),
 	insert: () => ({
 		values: (values: Record<string, unknown> | unknown[]) => {
+			if (!Array.isArray(values) && values.id === TAKEN_ID) {
+				return { onConflictDoNothing: () => ({ returning: async () => [] }) };
+			}
 			inserted.push(values);
 			return Object.assign(Promise.resolve(), {
 				returning: async () => [{ ...ROW, ...values }],
+				onConflictDoNothing: () => ({
+					returning: async () => [{ ...ROW, ...values }],
+				}),
 			});
 		},
 	}),
@@ -78,6 +96,12 @@ stub(jobs, {
 });
 stub(guards, {
 	assertMember: async () => {},
+	isMember: async (_ctx: unknown, organizationId: string) =>
+		organizationId !== "org-2",
+	cloudAccess: async (_ctx: unknown, organizationId: string) => ({
+		enabled: organizationId === "org-1",
+		account: "",
+	}),
 	assertCloudAccess: async () => {},
 });
 stub(access, { canOpenWorkspace: async () => true });
@@ -147,11 +171,14 @@ stub(sandbox, {
 			sessionId: "session_1",
 		};
 	},
-	mintSandboxGateAccess: async () => ({
-		url: "https://gate.example",
-		token: "ticket",
-		expiresAt: new Date(Date.now() + 60_000),
-	}),
+	mintSandboxGateAccess: async (args: { target?: string }) => {
+		mintedTargets.push(args.target);
+		return {
+			url: "https://gate.example",
+			token: "ticket",
+			expiresAt: new Date(Date.now() + 60_000),
+		};
+	},
 	stopAndSnapshot: async () => ({ sessionId: "session_1" }),
 	deleteSandbox: async () => {},
 	environmentRepositoryRows: async () => [
@@ -161,6 +188,7 @@ stub(sandbox, {
 	recordWorkspaceRepositories: async () => {},
 	workspaceBranchName: () => "paradev/ws-1",
 });
+const mintedTargets: (string | undefined)[] = [];
 let wakeFailure: Error | null = null;
 const markedUnavailable: string[] = [];
 stub(wake, {
@@ -214,6 +242,7 @@ beforeEach(() => {
 	recordedAsleep = [];
 	endedBoots = [];
 	inserted = [];
+	updated = [];
 	queuedJobs = [];
 	environmentSize = null;
 	sizeLookups = [];
@@ -250,6 +279,29 @@ describe("cloudWorkspace.create", () => {
 			mode: "plan",
 		});
 		expect(row.initialLaunch).toMatchObject({ surface: "chat" });
+	});
+
+	test("a create with an id that already exists fails and writes nothing to that workspace", async () => {
+		await expect(
+			create({ id: TAKEN_ID, agent: "claude", prompt: "Fix the build" }),
+		).rejects.toMatchObject({
+			code: "INTERNAL_SERVER_ERROR",
+			message: "Could not record cloud workspace",
+		});
+		expect({ inserted, updated, queuedJobs }).toEqual({
+			inserted: [],
+			updated: [],
+			queuedJobs: [],
+		});
+	});
+
+	test("answers a ticket only to a caller that named its own id", async () => {
+		const named = await create({ id: WORKSPACE_ID });
+		expect(named).toMatchObject({
+			id: WORKSPACE_ID,
+			ticket: { url: expect.any(String), token: expect.any(String) },
+		});
+		expect("ticket" in (await create({}))).toBe(false);
 	});
 
 	test("boots at the environment's size when the create names none", async () => {
@@ -434,5 +486,18 @@ describe("cloudWorkspace.access with wake, past the wake deadline", () => {
 		expect(error.message).toBe("The cloud workspace could not start");
 		expect(error.cause.i18nKey).toBe(CLOUD_WORKSPACE_NOT_STARTED_KEY);
 		expect(markedUnavailable).toEqual([]);
+	});
+});
+
+describe("cloudWorkspace.tickets", () => {
+	test("tickets a box still being made without a target, skips rows in an organization the caller is not in or has no cloud access in, and asks neither the provider nor a wake", async () => {
+		mintedTargets.length = 0;
+		running = true;
+		const { tickets } = await caller.cloudWorkspace.tickets({
+			ids: [WORKSPACE_ID, "4c9e0b1a-2d3f-4a5b-8c6d-7e8f9a0b1c2d"],
+		});
+		expect(tickets.map((ticket) => ticket.id)).toEqual([WORKSPACE_ID]);
+		expect(mintedTargets).toEqual([undefined]);
+		expect(peakDescribing).toBe(0);
 	});
 });

@@ -60,6 +60,7 @@ export interface GitHubAvailabilityStatus {
 const UNREACHABLE_CODES = new Set([
 	"ECONNREFUSED",
 	"ECONNRESET",
+	"EADDRNOTAVAIL",
 	"ETIMEDOUT",
 	"ENOTFOUND",
 	"EAI_AGAIN",

@@ -20,6 +20,7 @@ import {
 } from "../../../utils/settings-search";
 import { AcpChatSetting } from "./components/AcpChatSetting";
 import { AgentSessionPlacementSetting } from "./components/AgentSessionPlacementSetting";
+import { ChatSendModeSetting } from "./components/ChatSendModeSetting";
 import { GithubStarRow } from "./components/GithubStarRow";
 import { TelemetrySetting } from "./components/TelemetrySetting";
 
@@ -58,6 +59,10 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 		SETTING_ITEM_ID.BEHAVIOR_ACP_CHAT,
 		visibleItems,
 	);
+	const showChatSendMode = isItemVisible(
+		SETTING_ITEM_ID.BEHAVIOR_CHAT_SEND_MODE,
+		visibleItems,
+	);
 	const showTelemetry = isItemVisible(
 		SETTING_ITEM_ID.BEHAVIOR_TELEMETRY,
 		visibleItems,
@@ -67,6 +72,7 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 	const showAgentsSection =
 		showAgentSessionPlacement ||
 		showAcpChat ||
+		showChatSendMode ||
 		showChangesOpenTarget ||
 		showDictation;
 	const showStarGithub = isItemVisible(
@@ -239,6 +245,7 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 								<AgentSessionPlacementSetting searchQuery={searchQuery} />
 							)}
 							{showAcpChat && <AcpChatSetting />}
+							{showChatSendMode && <ChatSendModeSetting />}
 							{showChangesOpenTarget && (
 								<div className="flex items-center justify-between gap-6 p-4">
 									<div className="space-y-0.5">

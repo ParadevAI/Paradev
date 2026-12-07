@@ -16,7 +16,7 @@ import {
 	DEFAULT_BACKOFF_INITIAL_MS,
 	DEFAULT_BACKOFF_MAX_MS,
 } from "../../client";
-import type { OutboxEntry, SessionSnapshot } from "../../core";
+import type { OutboxEntry, PromptSteer, SessionSnapshot } from "../../core";
 import {
 	emptySnapshot,
 	hasOmittedBody,
@@ -221,10 +221,7 @@ export type ChatSession = {
 	outbox: OutboxEntry[];
 	hasOlder: boolean;
 	requestItemBodies(itemIds: readonly string[]): void;
-	sendPrompt(
-		content: UserContent[],
-		steer?: { expectedTurnId: string },
-	): OutboxEntry;
+	sendPrompt(content: UserContent[], steer?: PromptSteer): OutboxEntry;
 	retryPrompt(clientId: string): void;
 	discardPrompt(clientId: string): void;
 	loadOlder(): Promise<boolean>;
@@ -643,7 +640,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	}, [client, deltasKey, pageSize, enqueue, resync, applySeed]);
 
 	const sendPrompt = useCallback(
-		(content: UserContent[], steer?: { expectedTurnId: string }) => {
+		(content: UserContent[], steer?: PromptSteer) => {
 			const entry = outbox.enqueue(content, steer);
 			void outbox.flush();
 			return entry;

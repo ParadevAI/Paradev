@@ -48,23 +48,19 @@ mount_upper_fs() {
 	mount -o noatime,nodelalloc "$(losetup --direct-io=on --find --show "$IMAGE")" "$UPPER_FS"
 }
 
-platform_files() {
-	local dest
-	cut -f4 "${SUPERSET_BUNDLE_ROOT}/current/tools.tsv" | while read -r dest; do
-		dest="$(printf '%s' "$dest" | base64 --decode)"
-		case "$dest" in "$SUPERSET_USER_HOME"/* | "$SUPERSET_WORKSPACE_DIR"/*) continue ;; esac
-		printf '%s\n' "$dest" "${dest}.hash"
-	done
-}
-
 # Before the overlay is mounted: platform paths always come from the lower, so
 # drop what in the upper would hide them (a copy, a whiteout, an opaque
 # parent); and /tmp starts empty on every boot.
 prepare_upper() {
-	{ printf '%s\n' /opt/superset /opt/google/chrome /usr/local/share/superset $SUPERSET_OVERLAY_SHARED_DIRS /tmp; platform_files; } | python3 -I -c '
-import os, shutil, sys
-upper = sys.argv[1]
-for path in filter(None, sys.stdin.read().split("\n")):
+	printf '%s\n' /opt/superset /opt/google/chrome /usr/local/share/superset $SUPERSET_OVERLAY_SHARED_DIRS /tmp | python3 -I -c '
+import base64, os, shutil, sys
+upper, tools, home, workspace = sys.argv[1:]
+paths = list(filter(None, sys.stdin.read().split("\n")))
+for row in open(tools):
+    try: dest = base64.b64decode(row.rstrip("\n").split("\t")[3]).decode()
+    except (IndexError, ValueError): continue
+    if dest.startswith("/") and not dest.startswith((home + "/", workspace + "/")): paths += [dest, dest + ".hash"]
+for path in paths:
     target = upper + path
     if os.path.isdir(target) and not os.path.islink(target): shutil.rmtree(target)
     elif os.path.lexists(target): os.unlink(target)
@@ -75,7 +71,8 @@ for path in filter(None, sys.stdin.read().split("\n")):
         d = os.path.dirname(d)
 os.mkdir(upper + "/tmp", 0o1777)
 os.chmod(upper + "/tmp", 0o1777)
-os.setxattr(upper + "/tmp", "trusted.overlay.opaque", b"y")' "$1"
+os.setxattr(upper + "/tmp", "trusted.overlay.opaque", b"y")' \
+		"$1" "${SUPERSET_BUNDLE_ROOT}/current/tools.tsv" "$SUPERSET_USER_HOME" "$SUPERSET_WORKSPACE_DIR"
 }
 
 inner() {
@@ -86,15 +83,15 @@ inner() {
 	mount -t overlay overlay -o "lowerdir=${LOWER},upperdir=${UPPER_FS}/upper,workdir=${UPPER_FS}/work,${OPTS}" "$MERGED"
 
 	# Every other mount (/proc, /dev, the agents drive) is carried in as it is.
-	local target
-	while read -r target; do
+	local target ro
+	while read -r target ro; do
 		case "$target" in
 			/ | "$STATE" | "$STATE"/* | "$DRIVE" | "$DRIVE"/* | /run | /run/* | /tmp) continue ;;
 		esac
 		[ -e "${MERGED}${target}" ] || { [ -d "$target" ] && mkdir -p "${MERGED}${target}" || : > "${MERGED}${target}"; }
 		mount --bind "$target" "${MERGED}${target}"
-		findmnt -no OPTIONS "$target" | grep -qE '(^|,)ro(,|$)' && mount -o remount,bind,ro "${MERGED}${target}"
-	done < <(findmnt -rn -o TARGET | sort -u | awk '{print length, $0}' | sort -n | cut -d' ' -f2-)
+		[ "$ro" = 1 ] && mount -o remount,bind,ro "${MERGED}${target}"
+	done < <(findmnt -rn -o TARGET,OPTIONS | awk '{ ro[$1] = ro[$1] || $2 ~ /(^|,)ro(,|$)/ } END { for (t in ro) print length(t), t, ro[t] }' | sort -n | cut -d' ' -f2-)
 
 	# Shared with outside: this boot's state, the logs the control plane reads,
 	# and the identity and Codex config it rewrites while the box serves.

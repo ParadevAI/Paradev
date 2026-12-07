@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import * as Sentry from "@sentry/core";
-import { autumnClient } from "@superset/auth/autumn";
-import * as billing from "@superset/auth/billing";
 import { db } from "@superset/db/client";
-import { cloudWorkspaceBoots, cloudWorkspaces } from "@superset/db/schema";
 import { APIError } from "@vercel/sandbox";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
@@ -32,8 +29,12 @@ const ROW = {
 
 describe("restartCloudWorkspace", () => {
 	const recordedAsleep: Array<[string, { sessionId: string | null }]> = [];
+	let gone = false;
 	stub(sandbox, {
-		describeSandbox: async () => ({ running: true }),
+		describeSandbox: async () => {
+			if (gone) throw new sandbox.SandboxUnavailableError("ws-box");
+			return { running: true };
+		},
 		stopAndSnapshot: async () => ({ sessionId: "session_1" }),
 		buildSandboxClaim: async () => {
 			throw new Error("wake not under test");
@@ -58,6 +59,19 @@ describe("restartCloudWorkspace", () => {
 			} as Parameters<typeof restartCloudWorkspace>[0]),
 		).rejects.toThrow("wake not under test");
 		expect(recordedAsleep).toEqual([["ws_1", { sessionId: "session_1" }]]);
+	});
+
+	test("a box that is gone is not stopped: the restart is a wake, which makes it again", async () => {
+		recordedAsleep.length = 0;
+		gone = true;
+		await expect(
+			restartCloudWorkspace({
+				id: "ws_1",
+				providerSandboxId: "ws-box",
+			} as Parameters<typeof restartCloudWorkspace>[0]),
+		).rejects.toThrow("wake not under test");
+		gone = false;
+		expect(recordedAsleep).toEqual([]);
 	});
 });
 
@@ -451,7 +465,6 @@ describe("a drive-layout wake", () => {
 	let onlyIfRunning: boolean | undefined;
 	let box: "running" | "stopped" | "gone" | "crashed" = "stopped";
 	let moveWins = true;
-	let driveHeldByAnother = false;
 	let refused = false;
 	let moveWhere = { sql: "", params: [] as unknown[] };
 	let writeWhere = { sql: "", params: [] as unknown[] };
@@ -465,7 +478,12 @@ describe("a drive-layout wake", () => {
 		wakeSandbox: async (args: { onlyIfRunning?: boolean }) => {
 			onlyIfRunning = args.onlyIfRunning;
 			if (box === "gone") throw new sandbox.SandboxUnavailableError("ws-box");
-			if (box === "crashed") throw new sandbox.SandboxCrashedError("ws-box");
+			if (box === "crashed")
+				throw new sandbox.SandboxCrashedError("ws-box", {
+					edge: "not listening",
+					edgeMs: 0,
+					probeMs: 0,
+				});
 			if (box === "stopped") return null;
 			calls.push("boot ws-box again");
 			return {
@@ -477,14 +495,7 @@ describe("a drive-layout wake", () => {
 				sessionId: "sess_1",
 			};
 		},
-		provisionOnDrive: async ({
-			name,
-			confirmOwner,
-		}: {
-			name: string;
-			confirmOwner: () => Promise<unknown>;
-		}) => {
-			if (driveHeldByAnother) await confirmOwner();
+		provisionOnDrive: async ({ name }: { name: string }) => {
 			calls.push(`create ${name === "ws-box" ? "ws-box" : "a new box"}`);
 			return {
 				hostTarget: "https://new.test",
@@ -514,15 +525,6 @@ describe("a drive-layout wake", () => {
 	});
 	stub(sandboxExpiry, { recordSandboxAwake: async () => {} });
 	stub(db, {
-		select: () => ({
-			from: () => ({
-				where: async (where: SQL) => {
-					calls.push("confirm");
-					moveWhere = new PgDialect().sqlToQuery(where);
-					return moveWins ? [{ id: ROW.id }] : [];
-				},
-			}),
-		}),
 		update: () => ({
 			set: (values: Record<string, unknown>) => ({
 				where: (where: SQL) => ({
@@ -545,7 +547,6 @@ describe("a drive-layout wake", () => {
 	beforeEach(() => {
 		calls.length = 0;
 		moveWins = true;
-		driveHeldByAnother = false;
 		refused = false;
 	});
 
@@ -582,35 +583,22 @@ describe("a drive-layout wake", () => {
 		await expect(wakeCloudWorkspace(ROW)).rejects.toBeInstanceOf(
 			sandbox.CloudWorkspaceNotStartedError,
 		);
-		expect(calls).toEqual([
-			"settle",
-			"authorize",
-			state === "gone" ? "confirm" : "move",
-		]);
+		expect(calls).toEqual(["settle", "authorize", "move"]);
 		expect(moveWhere.params).toEqual([ROW.id, "ws-box", "awake", "asleep"]);
 	});
 
-	test("a box that is gone is made again by the row's own name once a read sees the row still name it", async () => {
+	test("a box that is gone is made again by the row's own name once the row still names it", async () => {
 		box = "gone";
 		await wakeCloudWorkspace(ROW);
 		expect(calls).toEqual([
 			"settle",
 			"authorize",
-			"confirm",
+			"move",
 			"create ws-box",
 			"write sandboxUrl,bootAgentCredentialDigest",
 		]);
 		expect(moveWhere.params).toEqual([ROW.id, "ws-box", "awake", "asleep"]);
 		expect(writeWhere.params).toEqual([ROW.id, "ws-box"]);
-	});
-
-	test("before a drive holder is stopped, a read sees the row still name the wake's box", async () => {
-		box = "stopped";
-		driveHeldByAnother = true;
-		await wakeCloudWorkspace(ROW);
-		expect(calls.filter((call) => call === "move")).toHaveLength(1);
-		expect(calls).toContain("confirm");
-		expect(moveWhere.params).toEqual([ROW.id, movedTo, "awake", "asleep"]);
 	});
 
 	test("a wake during provision boots the running box again and never stops or replaces it", async () => {
@@ -637,148 +625,5 @@ describe("a drive-layout wake", () => {
 		box = "crashed";
 		expect(await wakeCloudWorkspace(ROW, { adoptSignIns: true })).toBeNull();
 		expect(calls).toEqual([]);
-	});
-
-	test("handing sign-ins to a stopped box makes no box", async () => {
-		box = "stopped";
-		expect(await wakeCloudWorkspace(ROW, { adoptSignIns: true })).toBeNull();
-		expect(calls).toEqual([]);
-	});
-});
-
-describe("a drive-layout replace wake, metered for real", () => {
-	type BootRow = Record<string, unknown> & {
-		id: string;
-		vercelSessionId: string | null;
-		stoppedAt: Date | null;
-	};
-	const boots: BootRow[] = [];
-	const session = (id: string) => ({
-		id,
-		startedAt: Date.now(),
-		endedAt: null,
-		memoryMb: 8192,
-		vcpus: 4,
-	});
-	const bootIn = (where: SQL) =>
-		new PgDialect()
-			.sqlToQuery(where)
-			.params.find((param) => String(param).startsWith("boot_"));
-	const authorizeBoot = meter.authorizeBoot;
-	let settleAfterAuthorize = false;
-	stub(meter, {
-		authorizeBoot: async (args: Parameters<typeof authorizeBoot>[0]) => {
-			const authorized = await authorizeBoot(args, { billingEnabled: true });
-			if (settleAfterAuthorize && authorized.bootId) {
-				await meter.settleBoot(authorized.bootId);
-			}
-			return authorized;
-		},
-	});
-	stub(billing, { ensureAutumnCustomer: async () => ({ id: "org_1" }) });
-	stub(autumnClient, {
-		check: async () => ({ allowed: true, balance: {}, flag: null }),
-	});
-	stub(autumnClient.balances, { finalize: async () => ({}) });
-	stub(sandbox, {
-		buildSandboxClaim: async () => ({
-			claim: { vcpus: 4, workspaceDrive: "drive-ws" },
-			environment: { sourceKind: "image", sourceRef: "img", region: "sfo1" },
-			agentCredentialDigest: "digest",
-		}),
-		wakeSandbox: async () => null,
-		provisionOnDrive: async () => ({
-			hostTarget: "https://new.test",
-			answer: { stamps: [] },
-			expiresAt: null,
-			sessionId: "sess_new",
-		}),
-		deleteSandbox: async () => true,
-		findSandboxSession: async (name: string) => ({
-			session: session(
-				name === ROW.providerSandboxId ? "sess_old" : "sess_new",
-			),
-		}),
-	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => {} });
-	stub(db, {
-		insert: () => ({
-			values: async (values: BootRow) => {
-				boots.push({ ...values, vercelSessionId: null, stoppedAt: null });
-			},
-		}),
-		select: () => {
-			let table: unknown;
-			const query = {
-				from: (from: unknown) => {
-					table = from;
-					return query;
-				},
-				leftJoin: () => query,
-				where: async (where: SQL) => {
-					if (table !== cloudWorkspaceBoots) {
-						return [{ providerSandboxId: ROW.providerSandboxId }];
-					}
-					const id = bootIn(where);
-					return boots.filter((boot) =>
-						id ? boot.id === id : boot.stoppedAt === null,
-					);
-				},
-			};
-			return query;
-		},
-		update: (table: unknown) => ({
-			set: (values: Partial<BootRow>) => ({
-				where: (where: SQL) => {
-					const boot = boots.find((row) => row.id === bootIn(where));
-					const onlyOpen = new PgDialect()
-						.sqlToQuery(where)
-						.sql.includes('"stopped_at" is null');
-					const matched =
-						table === cloudWorkspaces ||
-						(boot &&
-							("vercelSessionId" in values
-								? boot.vercelSessionId === null &&
-									(!onlyOpen || boot.stoppedAt === null) &&
-									!boots.some(
-										(other) => other.vercelSessionId === values.vercelSessionId,
-									)
-								: !values.settleLeaseUntil || boot.stoppedAt === null));
-					if (matched && boot) Object.assign(boot, values);
-					const rows = Promise.resolve(matched ? [{ id: ROW.id }] : []);
-					return Object.assign(rows, { returning: () => rows });
-				},
-			}),
-		}),
-	});
-
-	test("ends with an open boot that holds the new box's session", async () => {
-		boots.length = 0;
-		boots.push({
-			id: "boot_previous",
-			vercelSessionId: "sess_old",
-			stoppedAt: new Date(),
-		});
-		await wakeCloudWorkspace({ ...ROW, status: "asleep" });
-		const [, boot] = boots;
-		expect(boot).toMatchObject({
-			vercelSessionId: "sess_new",
-			stoppedAt: null,
-		});
-	});
-
-	test("a settle that closes the new boot before the move leaves the new session to no boot, so the reconcile adopts and bills it", async () => {
-		boots.length = 0;
-		boots.push({
-			id: "boot_previous",
-			vercelSessionId: "sess_old",
-			stoppedAt: new Date(),
-		});
-		settleAfterAuthorize = true;
-		await wakeCloudWorkspace({ ...ROW, status: "asleep" });
-		settleAfterAuthorize = false;
-		const [, boot] = boots;
-		expect(boot?.stoppedAt).not.toBeNull();
-		expect(boots.some((row) => row.vercelSessionId === "sess_new")).toBe(false);
 	});
 });

@@ -21,6 +21,7 @@ import {
 	LuLoaderCircle,
 	LuTerminal,
 } from "react-icons/lu";
+import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
@@ -97,6 +98,7 @@ export function AddAccountDialog({
 	switchTarget = null,
 }: AddAccountDialogProps) {
 	const { t } = useLingui();
+	const terminalAppearance = useTerminalAppearance();
 	const { activeHostUrl } = useLocalHostService();
 	const canRunLocally = !!hostUrl && hostUrl === activeHostUrl;
 	const [terminalAttempt, setTerminalAttempt] = useState(0);
@@ -422,7 +424,10 @@ export function AddAccountDialog({
 									</div>
 									{loginStatus}
 								</div>
-								<div className="h-[220px] p-3">
+								<div
+									className="h-[220px] p-3"
+									style={{ backgroundColor: terminalAppearance.background }}
+								>
 									<CommandTerminal
 										key={terminalAttempt}
 										command={command}

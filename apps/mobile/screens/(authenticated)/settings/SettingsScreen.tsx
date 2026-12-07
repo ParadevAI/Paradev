@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLingui } from "@lingui/react/macro";
+import type { ChatSendMode } from "@superset/db/schema";
 import { formatDate } from "@superset/i18n/format";
 import { BRAND } from "@superset/shared/brand";
 import {
@@ -19,6 +20,7 @@ import { useDeleteAccount } from "@/hooks/useDeleteAccount";
 import { useReadableInset } from "@/hooks/useReadableInset";
 import { useSignOut } from "@/hooks/useSignOut";
 import { useTheme } from "@/hooks/useTheme";
+import { showActionSheet } from "@/lib/action-sheet";
 import { useSession } from "@/lib/auth/client";
 import { useGithubConnection } from "@/lib/github-connection";
 import { openUrl } from "@/lib/open-url";
@@ -31,6 +33,7 @@ import {
 	USER_SETTINGS_QUERY_KEY,
 	useAcpChatEnabled,
 } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
+import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
 import { SettingsSection } from "./components/SettingsSection";
 import { UserAvatar } from "./components/UserAvatar";
@@ -74,6 +77,39 @@ export function SettingsScreen() {
 	const acpChatEnabled = updateChatSetting.isPending
 		? updateChatSetting.variables
 		: savedAcpChatEnabled;
+
+	const savedSendMode = useChatSendMode();
+	const updateSendMode = useMutation({
+		mutationFn: (chatSendMode: ChatSendMode) =>
+			apiClient.userSettings.update.mutate({ chatSendMode }),
+		onSuccess: (settings) =>
+			queryClient.setQueryData(USER_SETTINGS_QUERY_KEY, settings),
+		onError: () =>
+			Alert.alert(t({ message: "Couldn't update the follow-up setting" })),
+	});
+	const sendMode = updateSendMode.isPending
+		? updateSendMode.variables
+		: savedSendMode;
+	const sendModeLabels: Record<ChatSendMode, string> = {
+		steer: t({ message: "Steer" }),
+		queue: t({ message: "Queue" }),
+	};
+	const chooseSendMode = () => {
+		const modes: ChatSendMode[] = ["steer", "queue"];
+		showActionSheet(
+			{
+				options: [
+					...modes.map((mode) => sendModeLabels[mode]),
+					t({ message: "Cancel" }),
+				],
+				cancelButtonIndex: modes.length,
+			},
+			(index) => {
+				const mode = modes[index];
+				if (mode && mode !== sendMode) updateSendMode.mutate(mode);
+			},
+		);
+	};
 
 	const user = session?.user;
 	const plan = session?.session.plan;
@@ -355,6 +391,23 @@ export function SettingsScreen() {
 								accessibilityLabel={t({ message: "Chat interface" })}
 							/>
 						}
+					/>
+					<ListRow
+						icon={
+							<Ionicons
+								name="return-down-forward-outline"
+								size={20}
+								color={theme.mutedForeground}
+							/>
+						}
+						label={t({ message: "Follow-up messages" })}
+						subtitle={t({
+							message:
+								"Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends.",
+						})}
+						subtitleLines={6}
+						trailing={<ListRowValue value={sendModeLabels[sendMode]} />}
+						onPress={chooseSendMode}
 						isLast
 					/>
 				</SettingsSection>

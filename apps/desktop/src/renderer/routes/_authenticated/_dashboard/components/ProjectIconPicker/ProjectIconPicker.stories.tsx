@@ -20,6 +20,7 @@ const meta = {
 		children: (
 			<button
 				type="button"
+				aria-label="Change icon"
 				className="flex size-9 items-center justify-center rounded-md border border-border"
 			>
 				<TaskProjectIcon icon="airplane" color="#3b82f6" className="size-5" />
@@ -40,6 +41,7 @@ export const NoIconYet: Story = {
 		children: (
 			<button
 				type="button"
+				aria-label="Change icon"
 				className="flex size-9 items-center justify-center rounded-md border border-border"
 			>
 				<TaskProjectIcon icon={null} color="#f97316" className="size-5" />

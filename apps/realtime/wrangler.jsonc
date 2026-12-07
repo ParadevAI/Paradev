@@ -56,5 +56,13 @@
 		{ "tag": "v6", "new_sqlite_classes": ["MoveHub"] },
 		{ "tag": "v7", "new_sqlite_classes": ["ChatsChannel"] }
 	],
-	"observability": { "enabled": true }
+	"observability": {
+		"enabled": true,
+		"redact_query_string": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false,
+			"destinations": ["sazabi-logs"]
+		}
+	}
 }

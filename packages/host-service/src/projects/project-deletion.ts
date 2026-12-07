@@ -109,7 +109,13 @@ async function stopWorkspace(ctx: ProjectDeletionContext, workspaceId: string) {
 		if (teardown.status === "failed") {
 			console.warn("[project-deletion] teardown failed", {
 				workspaceId,
-				teardown,
+				...("err" in teardown
+					? { error: teardown.err }
+					: {
+							exitCode: teardown.exitCode,
+							signal: teardown.signal,
+							timedOut: teardown.timedOut,
+						}),
 			});
 		}
 	}

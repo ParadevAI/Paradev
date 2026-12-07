@@ -12,6 +12,8 @@ export const cloudWorkspaceStatusValues = [
 export const cloudWorkspaceStatusEnum = z.enum(cloudWorkspaceStatusValues);
 export type CloudWorkspaceStatus = z.infer<typeof cloudWorkspaceStatusEnum>;
 
+export const CLOUD_WORKSPACE_FALLBACK_NAME = "Cloud workspace";
+
 export const cloudWorkspaceBootEndReasonValues = [
 	"idle",
 	"user",

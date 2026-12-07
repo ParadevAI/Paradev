@@ -5,7 +5,6 @@ import {
 	type ComposerModeOption,
 	type ComposerQuickKey,
 	type ComposerQuickKeysAction,
-	type ComposerSessionTab,
 	type ComposerSlashCommand,
 } from "@superset/composer";
 import type { SlashCommand } from "@superset/shared/slash-commands";
@@ -62,21 +61,6 @@ interface TerminalComposerProps {
 	 */
 	slashCommands: SlashCommand[];
 	/**
-	 * The workspace's sessions, drawn by the composer above the quick keys.
-	 * Empty hides the strip — a workspace with nothing running has its own
-	 * empty state, which already carries a way to start one.
-	 */
-	sessionTabs: ComposerSessionTab[];
-	onSessionTabPress: (terminalId: string) => void;
-	/** Close was chosen. Nothing is dead yet — this is where the confirm goes. */
-	onSessionTabClose: (terminalId: string) => void;
-	/** Rename was chosen from the press-and-hold menu. */
-	onSessionTabRename: (terminalId: string) => void;
-	/** Copy id was chosen from the press-and-hold menu. */
-	onSessionTabCopyId: (terminalId: string) => void;
-	onNewSessionPress: () => void;
-	onAllSessionsPress: () => void;
-	/**
 	 * The static chip beside the quick keys — this workspace's pull requests.
 	 * Omitted when it has none, which is also how a workspace that never
 	 * produced one never grows the control.
@@ -125,13 +109,6 @@ export const TerminalComposer = forwardRef<
 		attachmentTarget,
 		allowAttachments,
 		slashCommands,
-		sessionTabs,
-		onSessionTabPress,
-		onSessionTabClose,
-		onSessionTabRename,
-		onSessionTabCopyId,
-		onNewSessionPress,
-		onAllSessionsPress,
 		quickKeysAction,
 		onQuickKeysActionPress,
 		onActiveChange,
@@ -276,34 +253,6 @@ export const TerminalComposer = forwardRef<
 				onStop={onStop}
 				showAttachments={allowAttachments}
 				quickKeys={quickKeys}
-				sessionTabs={sessionTabs}
-				// Translated here because the composer has no catalog of its own.
-				sessionTabLabels={{
-					rename: t({
-						message: "Rename session",
-					}),
-					copyId: t({
-						message: "Copy session ID",
-					}),
-					close: t({
-						message: "Close session",
-					}),
-					newSession: t({
-						message: "New session",
-					}),
-					allSessions: t({
-						message: "Manage sessions",
-					}),
-					scrollToStart: t({
-						message: "Scroll to the first session",
-					}),
-				}}
-				onSessionTabPress={onSessionTabPress}
-				onSessionTabClose={onSessionTabClose}
-				onSessionTabRename={onSessionTabRename}
-				onSessionTabCopyId={onSessionTabCopyId}
-				onNewSessionPress={onNewSessionPress}
-				onAllSessionsPress={onAllSessionsPress}
 				quickKeysAction={quickKeysAction}
 				onQuickKeysActionPress={onQuickKeysActionPress}
 				slashCommands={slashCommands.map(

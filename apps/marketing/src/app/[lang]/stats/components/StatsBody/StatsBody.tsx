@@ -9,14 +9,24 @@ import {
 } from "@/app/[lang]/components/ModelBars";
 import { StatStrip } from "@/app/[lang]/components/StatStrip";
 import { TokenSplitBar } from "@/app/[lang]/components/TokenSplitBar";
-import type { LeaderboardStats } from "@/app/[lang]/utils/fetchLeaderboard";
+import type {
+	LeaderboardStats,
+	ModelTrends as ModelTrendsData,
+} from "@/app/[lang]/utils/fetchLeaderboard";
 import {
 	formatCount,
 	formatTokens,
 	formatUsd,
 } from "@/app/[lang]/utils/formatUsage";
+import { ModelTrends } from "../ModelTrends";
 
-export function StatsBody({ stats }: { stats: LeaderboardStats }) {
+export function StatsBody({
+	stats,
+	trends,
+}: {
+	stats: LeaderboardStats;
+	trends: ModelTrendsData | null;
+}) {
 	const { t, i18n } = useLingui();
 	const { totals, tokenSplit, models } = stats;
 	const colors = buildModelColors([
@@ -76,6 +86,16 @@ export function StatsBody({ stats }: { stats: LeaderboardStats }) {
 			>
 				<TokenSplitBar split={tokenSplit} />
 			</LeaderboardPanel>
+
+			{trends && (
+				<LeaderboardPanel
+					title={t({
+						message: "Model trends",
+					})}
+				>
+					<ModelTrends trends={trends} />
+				</LeaderboardPanel>
+			)}
 
 			<div className="grid gap-6 md:grid-cols-2">
 				<LeaderboardPanel

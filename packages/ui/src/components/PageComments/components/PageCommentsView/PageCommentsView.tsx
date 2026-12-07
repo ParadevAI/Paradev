@@ -430,7 +430,7 @@ export function PageCommentsView({
 				})}
 			</div>
 
-			<div className="pointer-events-none absolute inset-0">
+			<div className="pointer-events-none absolute inset-0 z-30">
 				{draft && draftPoint ? (
 					<CommentPopover
 						point={draftPoint}

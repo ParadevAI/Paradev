@@ -53,7 +53,6 @@ describe("buildSandboxClaim", () => {
 		expect(layout.claim.workspaceDrive).toBe("drive-ws");
 		expect(layout.claim.identity).toMatchObject({
 			SUPERSET_SANDBOX_OVERLAY: "1",
-			SUPERSET_SANDBOX_DRIVE_LAYOUT: "1",
 			SUPERSET_SANDBOX_IMAGE_TAG: "superset-hostsvc",
 			SUPERSET_BUNDLE_SHA: "c".repeat(64),
 		});
@@ -68,7 +67,6 @@ describe("buildSandboxClaim", () => {
 		});
 		expect(golden.claim.workspaceDrive).toBeUndefined();
 		expect(golden.claim.identity.SUPERSET_SANDBOX_OVERLAY).toBeUndefined();
-		expect(golden.claim.identity.SUPERSET_SANDBOX_DRIVE_LAYOUT).toBeUndefined();
 		expect(golden.claim.identity.SUPERSET_BUNDLE_SHA).toBe("e".repeat(64));
 		expect(golden.environment).toEqual({
 			sourceKind: "fork",

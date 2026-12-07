@@ -65,6 +65,8 @@ export const cloudAgentLaunchSchema = z.object({
 	 * workspace so it can open the agent's pane by that exact id.
 	 */
 	terminalId: z.string().uuid().optional(),
+	/** The chat session id a chat launch takes when it is free, so its creator can open the chat by that id. */
+	sessionId: z.string().uuid().optional(),
 });
 
 export type CloudAgentLaunch = z.infer<typeof cloudAgentLaunchSchema>;
@@ -116,6 +118,7 @@ const ENV = {
 	surface: "SUPERSET_SANDBOX_AGENT_SURFACE",
 	automationRunId: "SUPERSET_SANDBOX_AGENT_AUTOMATION_RUN_ID",
 	terminalId: "SUPERSET_SANDBOX_AGENT_TERMINAL_ID",
+	sessionId: "SUPERSET_SANDBOX_AGENT_SESSION_ID",
 } as const;
 
 /** Every variable the launch travels in; stripped when a sandbox is promoted. */
@@ -140,6 +143,7 @@ export function cloudAgentLaunchToEnv(
 			? { [ENV.automationRunId]: launch.automationRunId }
 			: {}),
 		...(launch.terminalId ? { [ENV.terminalId]: launch.terminalId } : {}),
+		...(launch.sessionId ? { [ENV.sessionId]: launch.sessionId } : {}),
 	};
 }
 
@@ -158,6 +162,7 @@ export function readCloudAgentLaunch(
 		surface: env[ENV.surface] === "chat" ? "chat" : undefined,
 		automationRunId: readUuid(env[ENV.automationRunId]),
 		terminalId: readUuid(env[ENV.terminalId]),
+		sessionId: readUuid(env[ENV.sessionId]),
 	};
 }
 

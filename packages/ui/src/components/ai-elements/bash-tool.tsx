@@ -41,7 +41,8 @@ export const BashTool = ({
 	className,
 }: BashToolProps) => {
 	const isPending = state === "input-streaming" || state === "input-available";
-	const isError = exitCode !== undefined && exitCode !== 0;
+	const isError =
+		state === "output-error" || (exitCode !== undefined && exitCode !== 0);
 
 	const commandSummary = useMemo(
 		() => (command ? extractCommandSummary(command) : ""),
@@ -83,9 +84,9 @@ export const BashTool = ({
 						<div
 							className={cn(
 								"mt-1.5 whitespace-pre-wrap break-all font-mono text-xs",
-								exitCode === 0 || exitCode === undefined
-									? "text-amber-600 dark:text-amber-400"
-									: "text-rose-500 dark:text-rose-400",
+								isError
+									? "text-rose-500 dark:text-rose-400"
+									: "text-amber-600 dark:text-amber-400",
 							)}
 						>
 							{stderr}

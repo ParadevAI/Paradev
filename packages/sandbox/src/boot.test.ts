@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import {
+	existsSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
+	readlinkSync,
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
@@ -32,10 +34,7 @@ const memguard = readFileSync(
 describe("superset-boot", () => {
 	test("a workspace drive gets its owner at the first boot, and a drive another workspace owns stops the boot", () => {
 		const start = boot.indexOf("check_workspace_drive() {");
-		const block = boot.slice(
-			start,
-			boot.indexOf("\ncheck_workspace_drive\n", start) + 23,
-		);
+		const block = `${boot.slice(start, boot.indexOf("\n}\n", start) + 3)}check_workspace_drive\n`;
 		const drive = mkdtempSync(join(tmpdir(), "ovl-slice-drive-"));
 		const run = (workspace: string) =>
 			spawnSync(
@@ -69,6 +68,38 @@ ${block}`,
 			status: 1,
 			stdout: expect.stringContaining("belongs to workspace ws-b"),
 		});
+	});
+
+	test("each boot starts its logs empty in place, so a writer that outlived the last boot keeps writing to the live file", () => {
+		const start = boot.indexOf("# Each boot starts its own logs");
+		const block = boot.slice(start, boot.indexOf("\ndone\n", start) + 6);
+		const dir = mkdtempSync(join(tmpdir(), "boot-logs-"));
+		const run = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -uo pipefail
+install() { : >"\${@: -1}"; }
+echo old >"$SUPERSET_LOG_DIR/memguard.log"
+exec 3>>"$SUPERSET_LOG_DIR/memguard.log"
+${block}
+echo new >&3`,
+			],
+			{
+				env: {
+					PATH: process.env.PATH,
+					SUPERSET_BOOT_LOG: join(dir, "boot.log"),
+					SUPERSET_LOG_DIR: dir,
+					SUPERSET_USER: "ubuntu",
+				},
+				encoding: "utf8",
+			},
+		);
+		expect(run.status).toBe(0);
+		expect(readFileSync(join(dir, "memguard.prev.log"), "utf8")).toBe("old\n");
+		expect(readFileSync(join(dir, "memguard.log"), "utf8")).toBe("new\n");
+		expect(readFileSync(join(dir, "boot.log"), "utf8")).toBe("");
+		expect(existsSync(join(dir, "desktop.log"))).toBe(true);
 	});
 
 	test("bind_drive binds the four directories of a drive that has workspace/, skips mounted ones, writes back within 5 s, fsyncs git's objects, and does nothing otherwise", () => {
@@ -122,6 +153,26 @@ stamp drive.bound
 		);
 	});
 
+	test("the overlay carries each mount in once, parents first, read-only where it was", () => {
+		const read = /^\tdone < <\((findmnt .*)\)$/m.exec(overlayRoot)?.[1];
+		expect(read).toBeDefined();
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`findmnt() { printf '%s\\n' "/opt/agents ro,nosuid" "/ rw" "/dev rw,nosuid" "/dev/pts rw" "/etc/ca.pem ro"; }\n${read}`,
+			],
+			{ encoding: "utf8" },
+		);
+		expect(result.stdout.trim().split("\n")).toEqual([
+			"/ 0",
+			"/dev 0",
+			"/dev/pts 0",
+			"/etc/ca.pem 1",
+			"/opt/agents 1",
+		]);
+	});
+
 	test("the overlay's upper image is mounted through a direct-I/O loop device", () => {
 		const start = overlayRoot.indexOf("mount_upper_fs() {");
 		const image = join(
@@ -153,6 +204,95 @@ mount_upper_fs`,
 mount -o noatime,nodelalloc /dev/loop7 /upper
 `,
 		});
+	});
+
+	const rootfsPass = () => {
+		const start = boot.indexOf("installed=");
+		const block = boot.slice(start, boot.indexOf("\nfi\n", start) + 4);
+		const root = mkdtempSync(join(tmpdir(), "rootfs-stamp-"));
+		writeFileSync(
+			join(root, "setup"),
+			'#!/usr/bin/env bash\necho "setup $*"\nexit "$APPLY_EXIT"\n',
+			{ mode: 0o755 },
+		);
+		writeFileSync(join(root, "current.bundle-hash"), "new\n");
+		const log = join(root, "log");
+		const stampFile = join(root, "rootfs.bundle-hash");
+		const run = (env: Record<string, string>) => {
+			writeFileSync(log, "");
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`stamp() { echo "stamp $1" >> "$SUPERSET_BOOT_LOG"; }\n${block}`,
+				],
+				{
+					env: {
+						PATH: process.env.PATH,
+						BUNDLE: root,
+						SUPERSET_BUNDLE_ROOT: root,
+						SUPERSET_BOOT_LOG: log,
+						SUPERSET_SANDBOX_OVERLAY: "1",
+						APPLY_EXIT: "0",
+						...env,
+					},
+				},
+			);
+			return readFileSync(log, "utf8");
+		};
+		return { run, stampFile };
+	};
+	const applied = "stamp rootfs.start\nsetup apply-rootfs\nstamp rootfs.end\n";
+
+	test("an overlay box applies the rootfs only when its disk has not had this bundle's", () => {
+		const { run, stampFile } = rootfsPass();
+		writeFileSync(stampFile, "old\n");
+		expect(run({})).toBe(applied);
+		expect(run({})).toBe("stamp rootfs.current new\n");
+		expect(run({ SUPERSET_SANDBOX_OVERLAY: "" })).toBe(applied);
+	});
+
+	test("an apply-rootfs that fails leaves no stamp, so the next boot applies again", () => {
+		const { run, stampFile } = rootfsPass();
+		expect(run({ APPLY_EXIT: "1" })).toBe(applied);
+		expect(existsSync(stampFile)).toBe(false);
+		expect(run({ APPLY_EXIT: "1" })).toBe(applied);
+	});
+
+	test("an agent whose binary is missing never replaces an existing link, and is stamped", () => {
+		const start = boot.indexOf("link_agents() {");
+		const body = boot.slice(start, boot.indexOf("\n}\n", start) + 3);
+		const dir = mkdtempSync(join(tmpdir(), "agents-"));
+		const bin = mkdtempSync(join(tmpdir(), "agents-bin-"));
+		const sha = "a".repeat(64);
+		writeFileSync(
+			join(dir, "manifest.json"),
+			JSON.stringify([
+				{ name: "kept", sha, bin: "kept" },
+				{ name: "fresh", sha, bin: "fresh" },
+			]),
+		);
+		writeFileSync(join(bin, "kept"), "#!/bin/sh\n", { mode: 0o755 });
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`stamp() { echo "stamp $*"; }
+refuse() { echo "refused $*"; exit 1; }
+find() { :; }
+${body.replaceAll("/usr/local/bin", bin)}
+link_agents`,
+			],
+			{
+				env: { PATH: process.env.PATH, SUPERSET_AGENTS_DIR: dir },
+				encoding: "utf8",
+			},
+		);
+		expect(result.stdout).toBe(
+			`stamp agents.missing kept ${sha.slice(0, 12)}\nstamp agents.linked 1 from ${dir}\n`,
+		);
+		expect(readFileSync(join(bin, "kept"), "utf8")).toBe("#!/bin/sh\n");
+		expect(readlinkSync(join(bin, "fresh"))).toBe(`${dir}/fresh/${sha}/fresh`);
 	});
 
 	test("starts memguard after host-service, detached from the boot lock", () => {
@@ -294,6 +434,7 @@ after_host_passes`,
 
 		const afterHost = [
 			"host-service",
+			"setup seed-home",
 			"setup sync-assets",
 			"setup run-steps after-host",
 			"exit 0",

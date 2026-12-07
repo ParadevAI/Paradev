@@ -1,0 +1,10 @@
+{
+	"extends": "@superset/typescript/base.json",
+	"compilerOptions": {
+		"lib": ["ES2022", "DOM", "DOM.Iterable"],
+		"jsx": "react-jsx",
+		"types": ["node", "vite/client"]
+	},
+	"include": [".storybook/**/*.ts", ".storybook/**/*.tsx", "vitest.config.ts"],
+	"exclude": ["node_modules", "storybook-static"]
+}

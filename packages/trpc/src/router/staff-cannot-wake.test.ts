@@ -46,9 +46,10 @@ const staffEntries = [
 		(file) =>
 			/\/router\/(admin|support)\//.test(file) ||
 			readFileSync(file, "utf8").includes("adminProcedure"),
-	);
+	)
+	.concat(resolve(SRC, "router/cloud-workspace/gate-address.ts"));
 
-describe("staff tooling", () => {
+describe("staff tooling and the gate's address lookup", () => {
 	test("can never start a customer's box", () => {
 		expect(staffEntries.length).toBeGreaterThan(1);
 		const reached = reachableFrom(staffEntries);
