@@ -2246,6 +2246,42 @@ paradev pages storage weekly-report --key votes --json
 ```
 </Command>
 
+<Command
+	name="paradev pages storage-set <page>"
+	args={[
+		{ name: "page", required: true, description: "Page ID, slug or link." },
+	]}
+	options={[
+		{ flag: "--key <key>", description: "The key to write." },
+		{ flag: "--value <json>", description: "JSON value to store. For a string, quote it: '\"text\"'." },
+		{ flag: "--scope <scope>", description: "slot (default), private, or shared." },
+	]}
+	output="{ ok: true }"
+>
+Store a JSON value under a key in a page's storage, as you. Use `--scope shared`
+for data the page renders for everyone. Values are at most 64 KiB and a page
+holds at most 20 MiB.
+
+```bash
+paradev pages storage-set weekly-report --key data --value '{"deals":3}' --scope shared
+```
+</Command>
+
+<Command
+	name="paradev pages storage-remove <page>"
+	args={[
+		{ name: "page", required: true, description: "Page ID, slug or link." },
+	]}
+	options={[
+		{ flag: "--key <key>", description: "The key to remove." },
+		{ flag: "--scope <scope>", description: "slot (default), private, or shared." },
+	]}
+	output="{ ok: true }"
+>
+Remove your value under a key in a page's storage. With `--scope shared`, removes
+the one shared value.
+</Command>
+
 ---
 
 ### plugins (alias: `plugin`)

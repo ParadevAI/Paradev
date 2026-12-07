@@ -6,15 +6,6 @@ import {
 } from "../define-tool";
 import { registerOperation } from "../register-operation";
 
-import * as pagesCommentsList from "./pages/comments/list";
-import * as pagesCommentsReply from "./pages/comments/reply";
-import * as pagesCommentsResolve from "./pages/comments/resolve";
-import * as pagesGet from "./pages/get";
-import * as pagesList from "./pages/list";
-import * as pagesPublish from "./pages/publish";
-import * as pagesPull from "./pages/pull";
-import * as pagesStorage from "./pages/storage";
-import * as pagesVersions from "./pages/versions";
 import * as workspacesCreate from "./workspaces/create";
 import * as workspacesDelete from "./workspaces/delete";
 import * as workspacesList from "./workspaces/list";
@@ -25,15 +16,6 @@ const REGISTRARS = [
 	workspacesCreate,
 	workspacesUpdate,
 	workspacesDelete,
-	pagesList,
-	pagesGet,
-	pagesVersions,
-	pagesPull,
-	pagesStorage,
-	pagesPublish,
-	pagesCommentsList,
-	pagesCommentsReply,
-	pagesCommentsResolve,
 ];
 
 export interface RegisterToolsOptions {

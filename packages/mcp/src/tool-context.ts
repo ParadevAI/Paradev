@@ -40,5 +40,6 @@ export function createToolContext(ctx: McpContext): ToolContext {
 					input,
 				),
 			),
+		realtime: async () => ({ url: ctx.realtimeUrl, jwt: ctx.bearerToken }),
 	};
 }

@@ -18,4 +18,6 @@ export interface ToolContext {
 	host(hostId: string): Promise<HostClient>;
 	/** Ends a wait early: the CLI's Ctrl+C, or a closed MCP request. */
 	signal?: AbortSignal;
+	/** The realtime service and a user JWT it accepts; page storage lives there. */
+	realtime?(): Promise<{ url: string; jwt: string }>;
 }
