@@ -19,10 +19,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const ChatTempo: Story = {
-	args: { duration: 1.2 },
-};
-
 export const Text: Story = {
 	args: {
 		variant: "text",

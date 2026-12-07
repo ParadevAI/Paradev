@@ -158,11 +158,15 @@ export async function restartStoppedChat(
 	};
 }
 
-/** `launch.terminalId` is host-internal: the id a cloud launch was promised. */
+/** `launch` ids are host-internal: the ids a cloud launch was promised. */
 export async function createChatSessionInWorkspace(
 	ctx: SessionContext,
 	rawInput: CreateChatSessionInput,
-	launch: { terminalId?: string; withoutAgentConfig?: boolean } = {},
+	launch: {
+		terminalId?: string;
+		sessionId?: string;
+		withoutAgentConfig?: boolean;
+	} = {},
 ): Promise<ChatSessionResult> {
 	const input = createChatSessionSchema.parse(rawInput);
 	const workspace = requireSessionWorkspace(ctx, input.workspaceId);
@@ -212,6 +216,7 @@ export async function createChatSessionInWorkspace(
 		{ ...input, commandId },
 		workspace.worktreePath,
 		launch.terminalId,
+		launch.sessionId,
 	);
 }
 

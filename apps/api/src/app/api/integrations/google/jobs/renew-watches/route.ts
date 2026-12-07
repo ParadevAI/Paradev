@@ -17,30 +17,12 @@ const bodySchema = z.object({ connectionId: z.string().uuid().optional() });
 
 /**
  * Daily, and once per connection right after it connects. Any failure answers
- * 500 so QStash retries and reports it; a retry only redoes what is still due.
+ * 500: QStash retries the per-connection run, and the next daily run redoes
+ * whatever is still due.
  */
-export async function POST(request: Request) {
-	const body = await request.text();
-	const rejected = await verifyQstashRequest(
-		request,
-		body,
-		"/api/integrations/google/jobs/renew-watches",
-	);
-	if (rejected) return rejected;
-
-	let json: unknown = {};
-	if (body) {
-		try {
-			json = JSON.parse(body);
-		} catch {
-			return Response.json({ error: "Invalid JSON" }, { status: 400 });
-		}
-	}
-	const parsed = bodySchema.safeParse(json);
-	if (!parsed.success) {
-		return Response.json({ error: "Invalid payload" }, { status: 400 });
-	}
-
+export async function renewGmailWatches(
+	connectionId?: string,
+): Promise<Response> {
 	const topicName = env.GOOGLE_PUBSUB_TOPIC;
 	if (!topicName) {
 		console.error(
@@ -56,9 +38,7 @@ export async function POST(request: Request) {
 			and(
 				eq(connections.connector, "google"),
 				isNull(connections.disconnectedAt),
-				...(parsed.data.connectionId
-					? [eq(connections.id, parsed.data.connectionId)]
-					: []),
+				...(connectionId ? [eq(connections.id, connectionId)] : []),
 			),
 		);
 
@@ -95,7 +75,7 @@ export async function POST(request: Request) {
 	}
 	if (deferred > 0) {
 		console.error(
-			`[google/renew-watches] out of time; ${deferred} connections left for the retry`,
+			`[google/renew-watches] out of time; ${deferred} connections left for a later run`,
 		);
 	}
 
@@ -104,4 +84,28 @@ export async function POST(request: Request) {
 		{ connections: rows.length, failed, deferred, results },
 		{ status: ok ? 200 : 500 },
 	);
+}
+
+export async function POST(request: Request): Promise<Response> {
+	const body = await request.text();
+	const rejected = await verifyQstashRequest(
+		request,
+		body,
+		"/api/integrations/google/jobs/renew-watches",
+	);
+	if (rejected) return rejected;
+
+	let json: unknown = {};
+	if (body) {
+		try {
+			json = JSON.parse(body);
+		} catch {
+			return Response.json({ error: "Invalid JSON" }, { status: 400 });
+		}
+	}
+	const parsed = bodySchema.safeParse(json);
+	if (!parsed.success) {
+		return Response.json({ error: "Invalid payload" }, { status: 400 });
+	}
+	return renewGmailWatches(parsed.data.connectionId);
 }

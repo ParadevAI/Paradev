@@ -4,7 +4,6 @@ import { command } from "../../../lib/command";
 import { resolveEnvironment } from "../../../lib/environments";
 
 export default command({
-	sandbox: false,
 	description:
 		"Rename an environment, change who can use it, or set the config.toml its builds and cloud workspaces run",
 	args: [positional("environment").required().desc("Environment ID")],

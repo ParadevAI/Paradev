@@ -1,6 +1,6 @@
 "use client";
 
-import { i18n } from "@superset/i18n";
+import { useLingui } from "@lingui/react/macro";
 import { cn } from "@superset/ui/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,6 +15,7 @@ function isNavItemActive(pathname: string, href: string) {
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 	const pathname = usePathname();
+	const { i18n } = useLingui();
 
 	return (
 		<nav className="flex flex-col gap-px px-2">

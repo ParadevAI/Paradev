@@ -12,6 +12,7 @@ import {
 import {
 	applyWorkspaceSelection,
 	EMPTY_WORKSPACE_SELECTION,
+	shouldClearWorkspaceSelectionOnClick,
 	shouldClearWorkspaceSelectionOnEscape,
 	type WorkspaceSelectionState,
 	workspaceSelectionModeFromModifiers,
@@ -35,6 +36,9 @@ interface DashboardSidebarSelectionContextValue {
 	selectedProjectId: string | null;
 	selectedWorkspaceIds: string[];
 	clearSelection: () => void;
+	/** Escape that cancels a drag must not also clear the selection. */
+	noteDragCancelled: () => void;
+	selectWorkspaces: (projectId: string, workspaceIds: string[]) => void;
 	isWorkspaceSelected: (workspaceId: string) => boolean;
 	removeSelectedWorkspaces: (workspaceIds: string[]) => void;
 	selectWorkspaceFromEvent: (
@@ -65,8 +69,47 @@ export function DashboardSidebarSelectionProvider({
 		setSelection(EMPTY_WORKSPACE_SELECTION);
 	}, []);
 
+	const dragCancelledRef = useRef(false);
+	const noteDragCancelled = useCallback(() => {
+		dragCancelledRef.current = true;
+		setTimeout(() => {
+			dragCancelledRef.current = false;
+		}, 0);
+	}, []);
+	const availableWorkspaceIdsRef = useRef(availableWorkspaceIds);
+	useLayoutEffect(() => {
+		availableWorkspaceIdsRef.current = availableWorkspaceIds;
+	}, [availableWorkspaceIds]);
+	const selectWorkspaces = useCallback(
+		(projectId: string, workspaceIds: string[]) => {
+			const selectedIds = workspaceIds.filter((id) =>
+				availableWorkspaceIdsRef.current.has(id),
+			);
+			setSelection(
+				selectedIds.length === 0
+					? EMPTY_WORKSPACE_SELECTION
+					: { projectId, selectedIds, anchorId: selectedIds[0] },
+			);
+		},
+		[],
+	);
+	useEffect(() => {
+		const handleClick = (event: MouseEvent) => {
+			if (
+				shouldClearWorkspaceSelectionOnClick({
+					hasModifier: event.ctrlKey || event.metaKey || event.shiftKey,
+					target: event.target,
+				})
+			) {
+				setSelection(EMPTY_WORKSPACE_SELECTION);
+			}
+		};
+		window.addEventListener("click", handleClick);
+		return () => window.removeEventListener("click", handleClick);
+	}, []);
 	useEffect(() => {
 		const handleKeyDown = (event: KeyboardEvent) => {
+			if (dragCancelledRef.current) return;
 			const target = event.target;
 			const fromTransientSurface =
 				target instanceof Element &&
@@ -170,6 +213,8 @@ export function DashboardSidebarSelectionProvider({
 			selectedProjectId: selection.projectId,
 			selectedWorkspaceIds: selection.selectedIds,
 			clearSelection,
+			noteDragCancelled,
+			selectWorkspaces,
 			isWorkspaceSelected,
 			removeSelectedWorkspaces,
 			selectWorkspaceFromEvent,
@@ -178,6 +223,8 @@ export function DashboardSidebarSelectionProvider({
 			selection.projectId,
 			selection.selectedIds,
 			clearSelection,
+			noteDragCancelled,
+			selectWorkspaces,
 			isWorkspaceSelected,
 			removeSelectedWorkspaces,
 			selectWorkspaceFromEvent,

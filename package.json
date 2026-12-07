@@ -35,6 +35,9 @@
 		"dev:skills": "bun scripts/sync-dev-skills.ts",
 		"build": "turbo build --filter=@superset/desktop",
 		"test": "turbo test --concurrency=2",
+		"storybook": "bun run --cwd apps/storybook storybook",
+		"build:storybook": "bun run --cwd apps/storybook build-storybook",
+		"test:stories": "bun run --cwd apps/storybook test:stories",
 		"lint": "./scripts/lint.sh",
 		"lint:fix": "bunx @biomejs/biome@2.4.2 migrate --write && bunx @biomejs/biome@2.4.2 check --write --unsafe .",
 		"format": "bunx @biomejs/biome@2.4.2 format --write .",
@@ -123,6 +126,7 @@
 		"electron-chrome-extensions@4.10.0": "patches/electron-chrome-extensions@4.10.0.patch",
 		"sonner@2.0.7": "patches/sonner@2.0.7.patch",
 		"@vercel/sandbox@5.1.0": "patches/@vercel%2Fsandbox@5.1.0.patch",
-		"@vercel/drives@1.0.0": "patches/@vercel%2Fdrives@1.0.0.patch"
+		"@vercel/drives@1.0.0": "patches/@vercel%2Fdrives@1.0.0.patch",
+		"@vitest/browser@5.1.2": "patches/@vitest%2Fbrowser@5.1.2.patch"
 	}
 }

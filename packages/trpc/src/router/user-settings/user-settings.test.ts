@@ -2,8 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
 import { stub } from "../../../test/stub";
 
-type Stored = { experimentalChat: boolean; cloudOnboarded: boolean };
-let stored: Stored | undefined;
+let stored: Record<string, unknown> | undefined;
 const upserts: Array<{ values: unknown; set: unknown }> = [];
 
 stub(db.query.userSettings, { findFirst: async () => stored });
@@ -12,13 +11,12 @@ stub(db, {
 		values: (values: unknown) => ({
 			onConflictDoUpdate: async ({ set }: { set: unknown }) => {
 				upserts.push({ values, set });
-				stored = {
-					...(stored ?? {
-						experimentalChat: (values as Stored).experimentalChat,
-						cloudOnboarded: (values as Stored).cloudOnboarded,
-					}),
-					...(set as Partial<Stored>),
+				const { experimentalChat, cloudOnboarded, chatSendMode } = {
+					...(values as Record<string, unknown>),
+					...stored,
+					...(set as Record<string, unknown>),
 				};
+				stored = { experimentalChat, cloudOnboarded, chatSendMode };
 			},
 		}),
 	}),
@@ -44,16 +42,22 @@ describe("userSettings", () => {
 		expect(await caller.userSettings.get()).toEqual({
 			experimentalChat: false,
 			cloudOnboarded: false,
+			chatSendMode: "steer",
 		});
 
 		expect(
 			await caller.userSettings.update({ experimentalChat: true }),
-		).toEqual({ experimentalChat: true, cloudOnboarded: false });
+		).toEqual({
+			experimentalChat: true,
+			cloudOnboarded: false,
+			chatSendMode: "steer",
+		});
 		expect(upserts).toEqual([
 			{
 				values: {
 					experimentalChat: true,
 					cloudOnboarded: false,
+					chatSendMode: "steer",
 					userId: "user-1",
 				},
 				set: { experimentalChat: true },
@@ -62,12 +66,18 @@ describe("userSettings", () => {
 
 		await caller.userSettings.update({});
 		expect(upserts).toHaveLength(1);
+
+		expect(await caller.userSettings.update({ chatSendMode: "queue" })).toEqual(
+			{ experimentalChat: true, cloudOnboarded: false, chatSendMode: "queue" },
+		);
+		expect(upserts[1]?.set).toEqual({ chatSendMode: "queue" });
 	});
 
-	test("finishing cloud onboarding keeps the Chat setting", async () => {
+	test("finishing cloud onboarding keeps the Chat settings", async () => {
 		expect(await caller.userSettings.update({ cloudOnboarded: true })).toEqual({
 			experimentalChat: true,
 			cloudOnboarded: true,
+			chatSendMode: "queue",
 		});
 		expect(upserts.at(-1)?.set).toEqual({ cloudOnboarded: true });
 	});

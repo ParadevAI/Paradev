@@ -5,7 +5,9 @@ import {
 	organizationIdOfMarketplace,
 } from "@superset/shared/plugins";
 import { toast } from "@superset/ui/sonner";
+import { useMutationState } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { getMutationKey } from "@trpc/react-query";
 import { INCLUDE_ORGANIZATION } from "renderer/hooks/usePluginCatalog";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
@@ -14,12 +16,29 @@ import { posthog } from "renderer/lib/posthog";
 const displayName = (name: string) =>
 	getPluginByName(name)?.interface.displayName ?? name;
 
+function usePendingNames(mutationKey: unknown[]): string[] {
+	return useMutationState({
+		filters: { mutationKey, status: "pending" },
+		select: (mutation) => (mutation.state.variables as { name: string }).name,
+	});
+}
+
+function usePendingPluginNames(): string[] {
+	return [
+		...usePendingNames(getMutationKey(electronTrpc.plugins.install)),
+		...usePendingNames(getMutationKey(electronTrpc.plugins.uninstall)),
+		...usePendingNames(getMutationKey(electronTrpc.plugins.setEnabled)),
+		...usePendingNames(getMutationKey(cloudTrpc.plugins.install)),
+	];
+}
+
 /** Install/uninstall with shared toasts, analytics, and invalidation. */
 export function usePluginMutations() {
 	const { t } = useLingui();
 	const utils = cloudTrpc.useUtils();
 	const machineUtils = electronTrpc.useUtils();
 	const navigate = useNavigate();
+	const pendingPluginNames = usePendingPluginNames();
 
 	const accountInstall = cloudTrpc.plugins.install.useMutation();
 	const accountUninstall = cloudTrpc.plugins.uninstall.useMutation();
@@ -246,6 +265,7 @@ export function usePluginMutations() {
 		disable,
 		uninstall: (name: string, marketplace?: string) =>
 			uninstallMutation.mutate({ name, marketplace }),
+		pendingPluginNames,
 		isBusy:
 			installMutation.isPending ||
 			updateMutation.isPending ||

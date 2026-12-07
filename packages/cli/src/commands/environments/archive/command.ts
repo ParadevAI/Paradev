@@ -3,7 +3,6 @@ import { command } from "../../../lib/command";
 import { confirmByName, resolveEnvironment } from "../../../lib/environments";
 
 export default command({
-	sandbox: false,
 	description:
 		"Archive an environment; its snapshot is deleted and no new workspace can start from it",
 	args: [positional("environment").required().desc("Environment ID")],

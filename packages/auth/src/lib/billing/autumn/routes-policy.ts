@@ -1,3 +1,9 @@
+import {
+	AUTO_TOPUP_THRESHOLD,
+	autoTopupThresholdForUsd,
+	type GbHourPack,
+} from "@superset/shared/billing";
+
 export type BillingRole = "owner" | "admin" | "member";
 
 export const ROUTE_ROLES = {
@@ -53,4 +59,19 @@ export function checkoutSessionParams(args: {
 	};
 }
 
-/** Auto top-ups allowed per month, so a runaway workload cannot buy without bound. */
+/** The threshold in GB-minutes that `setAutoTopup` stores; null outside `AUTO_TOPUP_THRESHOLD`. */
+export function autoTopupThresholdGbMinutes(
+	pack: GbHourPack,
+	threshold: { usd: number } | { units: number },
+): number | null {
+	if ("usd" in threshold) {
+		return autoTopupThresholdForUsd(pack, threshold.usd)?.gbMinutes ?? null;
+	}
+	if (
+		threshold.units < AUTO_TOPUP_THRESHOLD.min ||
+		threshold.units > AUTO_TOPUP_THRESHOLD.max
+	) {
+		return null;
+	}
+	return threshold.units * 60;
+}

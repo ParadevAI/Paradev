@@ -6,6 +6,7 @@ import {
 	CODEX_SYSTEM_CONFIG_PATH,
 	deriveSandboxCredentials,
 	gitAuthorFor,
+	sandboxApiUrl,
 } from "./credentials";
 
 setTestEnv({ NEXT_PUBLIC_API_URL: undefined });
@@ -165,6 +166,61 @@ describe("deriveSandboxCredentials", () => {
 		} finally {
 			restore("NEXT_PUBLIC_API_URL", saved.api);
 			restore("RELAY_URL", saved.relay);
+		}
+	});
+
+	test("a localhost relay gets no rule", async () => {
+		const saved = {
+			api: process.env.NEXT_PUBLIC_API_URL,
+			relay: process.env.RELAY_URL,
+		};
+		process.env.NEXT_PUBLIC_API_URL = "https://api.example.com";
+		process.env.RELAY_URL = "http://localhost:3013";
+		try {
+			const { networkPolicy } = await deriveSandboxCredentials({
+				workspaceId: WORKSPACE_ID,
+				environmentEnv: {},
+				userAgentEnv: {},
+				githubToken: null,
+				gitAuthor: author,
+			});
+			const allow = rules(networkPolicy);
+			expect(allow["api.example.com"]).toBeDefined();
+			expect(
+				Object.keys(allow).filter((host) => host.includes("localhost")),
+			).toEqual([]);
+		} finally {
+			restore("NEXT_PUBLIC_API_URL", saved.api);
+			restore("RELAY_URL", saved.relay);
+		}
+	});
+
+	test("SANDBOX_API_URL moves the box's API and its credential off NEXT_PUBLIC_API_URL", async () => {
+		const saved = {
+			api: process.env.NEXT_PUBLIC_API_URL,
+			box: process.env.SANDBOX_API_URL,
+		};
+		process.env.NEXT_PUBLIC_API_URL = "http://localhost:3001";
+		process.env.SANDBOX_API_URL = "https://dev-api.example.com";
+		try {
+			const { networkPolicy } = await deriveSandboxCredentials({
+				workspaceId: WORKSPACE_ID,
+				environmentEnv: {},
+				userAgentEnv: {},
+				githubToken: null,
+				gitAuthor: author,
+			});
+			const allow = rules(networkPolicy);
+			expect(sandboxApiUrl()).toBe("https://dev-api.example.com");
+			expect(allow["localhost:3001"]).toBeUndefined();
+			expect(
+				allow["dev-api.example.com"]?.[0]?.transform[0]?.headers[
+					"x-superset-sandbox-credential"
+				],
+			).toStartWith(`${WORKSPACE_ID}.`);
+		} finally {
+			restore("NEXT_PUBLIC_API_URL", saved.api);
+			restore("SANDBOX_API_URL", saved.box);
 		}
 	});
 

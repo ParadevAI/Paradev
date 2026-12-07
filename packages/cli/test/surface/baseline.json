@@ -1145,7 +1145,6 @@
 		},
 		"environments archive": {
 			"runnable": true,
-			"sandbox": false,
 			"options": [
 				{
 					"name": "yes",
@@ -1174,6 +1173,57 @@
 			"args": [
 				{
 					"name": "environment",
+					"required": true
+				}
+			]
+		},
+		"environments config": {
+			"runnable": false,
+			"options": [],
+			"args": []
+		},
+		"environments config get": {
+			"runnable": true,
+			"options": [],
+			"args": [
+				{
+					"name": "environment",
+					"required": true
+				},
+				{
+					"name": "key",
+					"required": false
+				}
+			]
+		},
+		"environments config set": {
+			"runnable": true,
+			"options": [],
+			"args": [
+				{
+					"name": "environment",
+					"required": true
+				},
+				{
+					"name": "key",
+					"required": true
+				},
+				{
+					"name": "value",
+					"required": true
+				}
+			]
+		},
+		"environments config unset": {
+			"runnable": true,
+			"options": [],
+			"args": [
+				{
+					"name": "environment",
+					"required": true
+				},
+				{
+					"name": "key",
 					"required": true
 				}
 			]
@@ -1240,7 +1290,6 @@
 		},
 		"environments replace": {
 			"runnable": true,
-			"sandbox": false,
 			"options": [
 				{
 					"name": "scope",
@@ -1277,7 +1326,6 @@
 		},
 		"environments restore": {
 			"runnable": true,
-			"sandbox": false,
 			"options": [],
 			"args": [
 				{
@@ -1292,7 +1340,6 @@
 		},
 		"environments save": {
 			"runnable": true,
-			"sandbox": false,
 			"options": [
 				{
 					"name": "name",
@@ -1389,7 +1436,6 @@
 		},
 		"environments update": {
 			"runnable": true,
-			"sandbox": false,
 			"options": [
 				{
 					"name": "clear-config",

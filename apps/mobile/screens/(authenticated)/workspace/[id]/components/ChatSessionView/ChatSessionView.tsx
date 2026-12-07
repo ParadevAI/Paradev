@@ -3,6 +3,7 @@ import {
 	composerAnswer,
 	deriveQueuedPrompts,
 	launchConfigSelections,
+	promptSteer,
 	runningTurnId,
 } from "@superset/chat/core";
 import type { Decision, UserContent } from "@superset/chat/protocol";
@@ -38,6 +39,7 @@ import {
 } from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
 import { useColumnInset } from "@/lib/layout";
+import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
 import { type TextRow, useChatTranscript } from "../../hooks/useChatTranscript";
 import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
@@ -51,10 +53,12 @@ import {
 } from "../../utils/pullRequest";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
+import { ChatEmptyState } from "./components/ChatEmptyState";
 import { ChatLoadState } from "./components/ChatLoadState";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
+import { isChatEmpty } from "./utils/isChatEmpty";
 
 const CONFIG_OPTIONS_GRACE_MS = 1000;
 const BANNER_SPACE = 36;
@@ -125,6 +129,7 @@ export const ChatSessionView = forwardRef<
 	useEffect(() => () => client.close(), [client]);
 
 	const chat = useChatSession({ client });
+	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
 		workspaceId,
 		sessionId: storedSessionId,
@@ -167,6 +172,7 @@ export const ChatSessionView = forwardRef<
 		(state) => sessionId in state.bySessionId,
 	);
 	const launchStarted = useRef(false);
+	const [launching, setLaunching] = useState(false);
 	const configOptions = session?.configOptions;
 	const agentStatus = session?.status;
 	useEffect(() => {
@@ -176,12 +182,14 @@ export const ChatSessionView = forwardRef<
 			launchStarted.current = true;
 			const launch = usePendingChatLaunchStore.getState().take(sessionId);
 			if (!launch) return;
+			setLaunching(true);
 			for (const selection of launchConfigSelections(options, launch)) {
 				await chat
 					.setConfigOption(selection.configId, selection.value)
 					.catch(() => {});
 			}
 			if (launch.content.length > 0) chat.sendPrompt(launch.content);
+			setLaunching(false);
 		};
 		if (configOptions) {
 			void run(configOptions);
@@ -368,11 +376,16 @@ export const ChatSessionView = forwardRef<
 				}
 				chat.sendPrompt(
 					content,
-					pending.length > 0 && turnId ? { expectedTurnId: turnId } : undefined,
+					promptSteer({
+						runningTurnId: turnId,
+						hasPendingApproval: pending.length > 0,
+						steer: steerByDefault,
+						softDefault: true,
+					}),
 				);
 			},
 		}),
-		[chat, approvals, loaded, turnId],
+		[chat, approvals, loaded, turnId, steerByDefault],
 	);
 
 	const router = useRouter();
@@ -465,6 +478,16 @@ export const ChatSessionView = forwardRef<
 				empty={textRows.length === 0}
 				loading={!loaded || chat.history === "retrying"}
 			/>
+			{isChatEmpty({
+				loaded,
+				history: chat.history,
+				rowCount: textRows.length,
+				launching: hasPendingLaunch || launching,
+				queuedCount: queued.length,
+				sessionStatus: session?.status,
+			}) ? (
+				<ChatEmptyState />
+			) : null}
 			<View
 				className="absolute inset-x-0 bottom-0 gap-2 pb-2"
 				style={{ paddingHorizontal: columnInset - 4 }}

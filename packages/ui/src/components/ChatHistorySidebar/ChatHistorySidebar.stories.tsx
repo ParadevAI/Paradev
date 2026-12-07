@@ -1,6 +1,7 @@
 import { MessageScroller } from "@shadcn/react/message-scroller";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowDownIcon } from "lucide-react";
+import { expect, waitFor, within } from "storybook/test";
 import {
 	ChatHistorySidebar,
 	type ChatHistorySidebarMessage,
@@ -91,6 +92,7 @@ const fewMessages = toMessages(EXCHANGES.slice(0, 5));
 const belowMinimum = toMessages(EXCHANGES.slice(0, 3));
 
 const meta = {
+	title: "Chat history sidebar",
 	component: ChatHistorySidebar,
 	parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof ChatHistorySidebar>;
@@ -173,4 +175,16 @@ export const SidebarOnly: Story = {
 export const HiddenBelowFourMessages: Story = {
 	args: { messages: belowMinimum },
 	render: (args) => <ChatDemo sidebarMessages={args.messages} />,
+};
+
+/** A focused or hovered marker shows the message and the start of its answer. */
+export const PreviewCard: Story = {
+	args: { messages, activeMessageIds: userMessageIds.slice(5, 9) },
+	render: SidebarOnly.render,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		canvas.getByRole("button", { name: "Jump to user message 3" }).focus();
+		const card = await canvas.findByText(/are you processing the full list/);
+		await waitFor(() => expect(card).toBeVisible());
+	},
 };

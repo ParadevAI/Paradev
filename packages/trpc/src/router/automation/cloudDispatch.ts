@@ -31,7 +31,11 @@ import {
 } from "../cloud-workspace/wake";
 import type { DispatchableAutomation } from "./dispatch";
 import { launchAgentSession } from "./hostSession";
-import { hostServiceMutation, hostServiceQuery } from "./relay-client";
+import {
+	HostTimeoutError,
+	hostServiceMutation,
+	hostServiceQuery,
+} from "./relay-client";
 import {
 	type AgentRunResult,
 	nonForkPullRequest,
@@ -88,9 +92,13 @@ export async function runInCloud(
 		return launchAgentSession(
 			{
 				mutation: <TOutput>(procedure: string, input: object) =>
-					hostServiceMutation<object, TOutput>(target, procedure, input),
+					sandboxAnswer(
+						hostServiceMutation<object, TOutput>(target, procedure, input),
+					),
 				query: <TOutput>(procedure: string, input: object) =>
-					hostServiceQuery<object, TOutput>(target, procedure, input),
+					sandboxAnswer(
+						hostServiceQuery<object, TOutput>(target, procedure, input),
+					),
 			},
 			{
 				workspaceId: launch.row.id,
@@ -147,6 +155,14 @@ export async function runInCloud(
 		await pinCreatedWorkspace(automation.id, { cloudWorkspaceId: created.id });
 	}
 	return null;
+}
+
+/** A sandbox that goes silent is a cloud workspace that was not ready, not a device to check. */
+export function sandboxAnswer<T>(call: Promise<T>): Promise<T> {
+	return call.catch((err) => {
+		if (!(err instanceof HostTimeoutError)) throw err;
+		throw new RunFailure(err.message, "cloud_not_ready");
+	});
 }
 
 function withDeadline<T>(work: Promise<T>): Promise<T> {

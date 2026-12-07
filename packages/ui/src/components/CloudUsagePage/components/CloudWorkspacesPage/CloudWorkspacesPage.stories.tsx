@@ -3,7 +3,9 @@ import {
 	PEOPLE,
 	pagesQuery,
 	query,
+	rangeArgs,
 	rowsFixtures,
+	STORY_TODAY,
 	StoryLink,
 	withSettingsShell,
 	workspacePages,
@@ -25,6 +27,7 @@ const meta = {
 		workspaces: pagesQuery(workspacePages()),
 		filters: {},
 		byPerson: query(workspacesByPerson),
+		today: STORY_TODAY,
 	},
 } satisfies Meta<typeof CloudWorkspacesPage>;
 
@@ -32,6 +35,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Owner: Story = {};
+export const CustomRange: Story = { args: rangeArgs.workspaces };
 export const Filtered: Story = {
 	args: {
 		filters: { status: "asleep", sort: "name" },
@@ -62,6 +66,9 @@ export const Member: Story = {
 		isAdmin: false,
 		workspaces: pagesQuery(workspacePages(rowsFixtures.member)),
 	},
+};
+export const Exceptions: Story = {
+	args: { workspaces: pagesQuery(workspacePages(rowsFixtures.exceptions)) },
 };
 export const LongNames: Story = {
 	args: { workspaces: pagesQuery(workspacePages(rowsFixtures.long)) },

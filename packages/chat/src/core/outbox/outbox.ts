@@ -1,12 +1,37 @@
 import type { UserContent } from "../../protocol/items";
 
+/** `soft` joins the running turn only when the agent can take it, and never cancels the turn. */
+export type PromptSteer = { expectedTurnId: string; soft?: boolean };
+
+/**
+ * `steer` is the user's key or setting. A pending approval always stops the
+ * turn, and `softDefault` makes every other steer a soft one.
+ */
+export function promptSteer({
+	runningTurnId,
+	hasPendingApproval,
+	steer,
+	softDefault,
+}: {
+	runningTurnId: string | null;
+	hasPendingApproval: boolean;
+	steer: boolean;
+	softDefault: boolean;
+}): PromptSteer | undefined {
+	if (!runningTurnId) return undefined;
+	if (hasPendingApproval || (steer && !softDefault)) {
+		return { expectedTurnId: runningTurnId };
+	}
+	return steer ? { expectedTurnId: runningTurnId, soft: true } : undefined;
+}
+
 export type OutboxEntryState = "queued" | "inflight" | "failed";
 
 export type OutboxEntry = {
 	commandId: string;
 	clientId: string;
 	content: UserContent[];
-	steer?: { expectedTurnId: string };
+	steer?: PromptSteer;
 	state: OutboxEntryState;
 	attempts: number;
 	lastError: string | null;
@@ -34,10 +59,7 @@ export class Outbox {
 		this.maxAttempts = options.maxAttempts ?? 5;
 	}
 
-	enqueue(
-		content: UserContent[],
-		steer?: { expectedTurnId: string },
-	): OutboxEntry {
+	enqueue(content: UserContent[], steer?: PromptSteer): OutboxEntry {
 		const entry: OutboxEntry = {
 			commandId: this.mintId(),
 			clientId: this.mintId(),

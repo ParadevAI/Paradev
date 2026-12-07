@@ -45,7 +45,7 @@ The third pattern needs care. Two agents that push to the same PR branch at the 
 2. Select the PR and click **Start Workspace**, or press **⌘N** and choose **Pull request**. From the CLI:
 
    ```bash
-   superset workspaces create --local --project <project-id> --name pr-482 --pr 482 \
+   paradev workspaces create --local --project <project-id> --name pr-482 --pr 482 \
      --agent claude --prompt "CI is failing on this PR. Read the failing check logs with gh, fix them, and push."
    ```
 

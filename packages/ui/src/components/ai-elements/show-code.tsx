@@ -63,8 +63,8 @@ export type ShowCodeProps = {
  * range), action buttons (expand/collapse, open, copy), and syntax-
  * highlighted code with optional line numbers.
  *
- * When the code exceeds `maxLines`, a gradient overlay with a "Show more"
- * link floats at the bottom, and a chevron button appears in the header.
+ * When the code exceeds `maxLines`, the code fades out above a "Show more"
+ * link, and a chevron button appears in the header.
  */
 export function ShowCode({
 	code,
@@ -216,7 +216,6 @@ export function ShowCode({
 				</div>
 			</div>
 
-			{/* Code content */}
 			<div className="relative">
 				<CodeBlock
 					className={cn(
@@ -229,33 +228,22 @@ export function ShowCode({
 					showLineNumbers={showLineNumbers}
 					startLine={startLine}
 				/>
-
-				{/* Floating "Show more" overlay when truncated */}
 				{isOverflowing && !isExpanded && (
-					<div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-background pb-1.5 pt-8">
-						<button
-							className="pointer-events-auto text-xs text-muted-foreground underline transition-colors hover:text-foreground"
-							onClick={() => setIsExpanded(true)}
-							type="button"
-						>
-							<Trans>Show more</Trans>
-						</button>
-					</div>
-				)}
-
-				{/* "Show less" link when fully expanded */}
-				{isOverflowing && isExpanded && (
-					<div className="flex justify-center pb-1.5 pt-1">
-						<button
-							className="text-xs text-muted-foreground underline transition-colors hover:text-foreground"
-							onClick={() => setIsExpanded(false)}
-							type="button"
-						>
-							<Trans>Show less</Trans>
-						</button>
-					</div>
+					<div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-background" />
 				)}
 			</div>
+
+			{isOverflowing && (
+				<div className="flex justify-center pb-1.5 pt-1">
+					<button
+						className="text-xs text-muted-foreground underline transition-colors hover:text-foreground"
+						onClick={() => setIsExpanded((prev) => !prev)}
+						type="button"
+					>
+						{isExpanded ? <Trans>Show less</Trans> : <Trans>Show more</Trans>}
+					</button>
+				</div>
+			)}
 		</div>
 	);
 }

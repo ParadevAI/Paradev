@@ -16,6 +16,7 @@ import {
 } from "./agent-wrappers-common";
 import { getArtifactGuardScriptPath } from "./artifact-guard-hook";
 import { getTemplatePath } from "./config";
+import { managedAgentBinaryPath } from "./managed-agent-binaries";
 import {
 	buildNestedDesiredEntries,
 	cleanNestedHookDefinition,
@@ -338,6 +339,7 @@ export function createClaudeWrapper(): void {
 				supersetBinPath(),
 				SANDBOX_CREDENTIAL_PLACEHOLDER,
 			)}`,
+			fallbackBinary: managedAgentBinaryPath("claude"),
 		},
 	);
 	createWrapper("claude", script);
@@ -359,6 +361,7 @@ export function createCodexWrapper(): void {
 				"default-codex-home",
 				"SUPERSET_AMBIENT_CODEX_HOME",
 			),
+			fallbackBinary: managedAgentBinaryPath("codex"),
 		},
 	);
 	createWrapper("codex", script);

@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import { createContext, type ReactNode, useContext } from "react";
-import { createHostServiceLinks } from "../../lib/hostServiceLinks";
+import {
+	createHostServiceLinks,
+	type HostServiceLinkOptions,
+} from "../../lib/hostServiceLinks";
 import { workspaceTrpc } from "../../workspace-trpc";
 
 const STALE_TIME_MS = 5_000;
@@ -37,7 +40,7 @@ interface WorkspaceClientProviderProps {
 	cacheKey: string;
 	hostUrl: string;
 	children: ReactNode;
-	headers?: () => Record<string, string>;
+	headers?: HostServiceLinkOptions["headers"];
 	wsToken?: () => string | null;
 }
 
@@ -55,7 +58,7 @@ const WorkspaceClientContext =
 function getWorkspaceClients(
 	cacheKey: string,
 	hostUrl: string,
-	headers?: () => Record<string, string>,
+	headers?: HostServiceLinkOptions["headers"],
 	wsToken?: () => string | null,
 ): WorkspaceClients {
 	const clientKey = `${cacheKey}:${hostUrl}`;

@@ -40,6 +40,7 @@ import {
 	resolveDayRange,
 } from "./periods";
 import {
+	getModelTrends,
 	getParticipant,
 	getStandingFor,
 	getStandings,
@@ -885,6 +886,11 @@ export const leaderboardRouter = createTRPCRouter({
 		stats: publicProcedure.input(windowSchema).query(async ({ ctx, input }) => {
 			await enforcePublicRead(ctx.headers);
 			return await getStats(input);
+		}),
+
+		modelTrends: publicProcedure.query(async ({ ctx }) => {
+			await enforcePublicRead(ctx.headers);
+			return await getModelTrends();
 		}),
 
 		handles: publicProcedure.query(async ({ ctx }) => {

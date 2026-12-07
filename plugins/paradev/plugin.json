@@ -1,8 +1,8 @@
 {
 	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
 	"name": "paradev",
-	"version": "0.3.18",
-	"description": "Use Paradev (formerly Superset) and its `paradev`/`superset` CLI to spawn agents, create workspaces, manage tasks, and schedule automations from Claude Code.",
+	"version": "0.3.19",
+	"description": "Run coding agents in parallel with Paradev (formerly Superset). Your agent can create workspaces, start and check on agents, manage tasks, schedule automations, and publish pages.",
 	"author": {
 		"name": "Paradev",
 		"url": "https://paradev.com"

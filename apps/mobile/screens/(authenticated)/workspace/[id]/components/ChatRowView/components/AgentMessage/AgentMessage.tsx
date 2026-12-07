@@ -78,11 +78,9 @@ export function AgentMessage({
 							className="web:hover:bg-white/10 size-8 items-center justify-center rounded-lg active:bg-white/10"
 							onPress={onBranch}
 						>
-							<Icon
-								as={Split}
-								className="text-muted-foreground size-5"
-								style={{ transform: [{ rotate: "90deg" }] }}
-							/>
+							<View style={{ transform: [{ rotate: "90deg" }] }}>
+								<Icon as={Split} className="text-muted-foreground size-5" />
+							</View>
 						</Pressable>
 					) : null}
 				</View>

@@ -30,11 +30,11 @@ import {
 	parseSubagentSearch,
 	readSubagentSearch,
 } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { getNotificationSourcesForTab } from "renderer/stores/notifications";
 import { useRightPaneAreaEnabled } from "renderer/stores/right-pane-area";
 import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-state";
 import { useStore } from "zustand";
-import { usePendingCloudLaunchPane } from "../hooks/usePendingCloudLaunchPane";
 import { useWorkspace } from "../providers/WorkspaceProvider";
 import { AddTabMenu } from "./components/AddTabMenu";
 import { ChangesControl } from "./components/ChangesControl";
@@ -169,17 +169,19 @@ export const Route = createFileRoute(
 
 function WorkspacePage() {
 	const { workspace } = useWorkspace();
-	const pendingCloudLaunch = usePendingCloudLaunchPane(workspace.id);
+	const isCloud = useSandboxAccess().targets.some(
+		(target) => target.workspaceId === workspace.id,
+	);
 	const workspaceStatusQuery = workspaceTrpc.workspace.get.useQuery(
 		{ id: workspace.id },
 		{
-			enabled: !pendingCloudLaunch,
+			enabled: !isCloud,
 			staleTime: 0,
 			refetchOnWindowFocus: true,
 		},
 	);
 
-	if (isWorktreeMissing(workspaceStatusQuery, !!pendingCloudLaunch)) {
+	if (isWorktreeMissing(workspaceStatusQuery, isCloud)) {
 		return (
 			<StateScreenShell>
 				<WorkspaceMissingWorktreeState

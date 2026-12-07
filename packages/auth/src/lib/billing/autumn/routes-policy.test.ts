@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
 	ADMIN_EXPAND,
+	autoTopupThresholdGbMinutes,
 	checkoutSessionParams,
 	OWNER_EXPAND,
 	ROUTE_ROLES,
@@ -50,5 +51,13 @@ describe("billing routes keep today's owner and admin rules", () => {
 				userId: "user_1",
 			}).allow_promotion_codes,
 		).toBe(false);
+	});
+
+	test("setAutoTopup rejects a threshold of 0 in dollars and in GB-hours", () => {
+		const pack = { gbMinutes: 60, price: 0.06 };
+		expect(autoTopupThresholdGbMinutes(pack, { usd: 0 })).toBeNull();
+		expect(autoTopupThresholdGbMinutes(pack, { units: 0 })).toBeNull();
+		expect(autoTopupThresholdGbMinutes(pack, { usd: 6 })).toBe(6000);
+		expect(autoTopupThresholdGbMinutes(pack, { units: 100 })).toBe(6000);
 	});
 });

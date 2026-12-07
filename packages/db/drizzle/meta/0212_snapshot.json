@@ -1,5 +1,5 @@
 {
-  "id": "b1a02e6f-335b-44a3-b898-dc973730e885",
+  "id": "afdb0cb5-587d-4d81-81f7-455dc1c3f110",
   "prevId": "7a935e01-a401-42d8-a48f-48d9bea75bbf",
   "version": "7",
   "dialect": "postgresql",
@@ -11824,24 +11824,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "image_digest": {
-          "name": "image_digest",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "golden_snapshot_id": {
-          "name": "golden_snapshot_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "bundle_sha": {
-          "name": "bundle_sha",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "error": {
           "name": "error",
           "type": "text",
@@ -17965,13 +17947,6 @@
         },
         "experimental_chat": {
           "name": "experimental_chat",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "cloud_onboarded": {
-          "name": "cloud_onboarded",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,

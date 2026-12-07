@@ -6,6 +6,7 @@ import {
 	type BuildCommandKey,
 	beginBuild,
 	boxSnapshotId,
+	boxStopped,
 	createBox,
 	createTemplateBox,
 	deleteFork,
@@ -76,34 +77,36 @@ export async function environmentBuildWorkflow(
 		}
 	}
 
-	async function buildTemplate(): Promise<boolean> {
+	async function buildTemplate(templateDrive: string): Promise<boolean> {
 		try {
-			const box = await createTemplateBox(buildId);
-			if (!box) return false;
+			const box = await createTemplateBox(buildId, templateDrive);
 			await enterLayout(box);
 			await checkoutAndInstall(box);
 			await sealBuildTemplate(box);
 			await stopBox(buildId, box);
-			await waitFor(() => templateDetached(buildId));
-			return true;
+			await waitFor(() => boxStopped(box));
+			if (await templateDetached(templateDrive)) return true;
+			throw new Error(`${templateDrive} is still attached`);
 		} catch (error) {
 			console.error(`[environment-build] ${buildId}: template dropped`, error);
-			await dropTemplate(buildId).catch(() => {});
+			await dropTemplate(buildId, templateDrive).catch(() => {});
 			return false;
 		}
 	}
 
-	let template = Promise.resolve(false);
-	const templateEnded = () =>
-		Promise.race([
-			template,
-			sleep(Math.max(1, deadline - Date.now())).then(() => null),
-		]);
-
+	let template: Promise<boolean | null> | null = null;
+	let templateDrive: string | null = null;
 	try {
-		const sourceRef = await beginBuild(buildId);
-		if (sourceRef === null) return "skipped";
-		template = buildTemplate();
+		const begun = await beginBuild(buildId);
+		if (begun === null) return "skipped";
+		const { sourceRef } = begun;
+		templateDrive = begun.templateDrive;
+		if (templateDrive) {
+			template = Promise.race([
+				buildTemplate(templateDrive),
+				sleep(Math.max(1, deadline - Date.now())).then(() => null),
+			]);
+		}
 		if ((await createBox(buildId, sourceRef, true)) === "root-disk-agents") {
 			await makeFresh(buildId);
 			await deleteFork(buildId);
@@ -113,18 +116,23 @@ export async function environmentBuildWorkflow(
 		const previousSnapshot = await boxSnapshotId(buildId);
 		await stopBox(buildId);
 		await waitFor(() => snapshotTaken(buildId, previousSnapshot));
-		const sealed = await templateEnded();
-		if (sealed === null) await dropTemplate(buildId).catch(() => {});
-		if (!(await activateBuild(buildId, sourceRef, sealed === true))) {
+		const sealed = await (template ?? false);
+		if (sealed === null && templateDrive) {
+			await dropTemplate(buildId, templateDrive).catch(() => {});
+		}
+		const kept = sealed === true ? templateDrive : null;
+		if (!(await activateBuild(buildId, sourceRef, kept))) {
 			throw new FatalError(BUILD_ERRORS.environmentChanged);
 		}
 	} catch (error) {
-		await templateEnded();
+		await template;
 		await failBuildAndCleanUp(
 			buildId,
 			FatalError.is(error) ? error.message : BUILD_ERRORS.stoppedUnexpectedly,
 		);
-		await dropTemplate(buildId);
+		if (templateDrive) {
+			await dropTemplate(buildId, templateDrive).catch(() => {});
+		}
 		return "failed";
 	}
 	try {

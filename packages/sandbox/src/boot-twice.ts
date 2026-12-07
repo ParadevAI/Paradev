@@ -16,6 +16,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+	LEGACY_SAZABI_SENTRY_DSN,
 	renderSandboxConf,
 	SANDBOX_PATHS,
 	SANDBOX_PORTS,
@@ -92,6 +93,8 @@ const identity = renderSandboxConf({
 	SUPERSET_SANDBOX_CONTRACT: "1",
 	SUPERSET_BUNDLE_SHA: bundleSha,
 	SUPERSET_API_URL: "https://api.example.invalid",
+	HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
+	HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 	SUPERSET_SANDBOX_WORKSPACE_ID: randomUUID(),
 	SUPERSET_SANDBOX_ORGANIZATION_ID: randomUUID(),
 	SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify([

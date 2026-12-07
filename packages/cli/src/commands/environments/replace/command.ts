@@ -7,7 +7,6 @@ import {
 } from "../../../lib/environments";
 
 export default command({
-	sandbox: false,
 	description:
 		"Replace an environment's snapshot with a ready cloud workspace, keeping its name and variables; restarts the workspace",
 	args: [positional("environment").required().desc("Environment ID")],

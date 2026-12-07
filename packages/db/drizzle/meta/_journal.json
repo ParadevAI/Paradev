@@ -1489,8 +1489,50 @@
     {
       "idx": 212,
       "version": "7",
-      "when": 1796372647699,
-      "tag": "0212_user_settings_cloud_onboarded",
+      "when": 1796418797654,
+      "tag": "0212_drop_environment_build_image_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 213,
+      "version": "7",
+      "when": 1796420390408,
+      "tag": "0213_environment_builds_provider_sandbox_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 214,
+      "version": "7",
+      "when": 1796521047422,
+      "tag": "0214_automation_run_error_host_timeout",
+      "breakpoints": true
+    },
+    {
+      "idx": 215,
+      "version": "7",
+      "when": 1796583558464,
+      "tag": "0215_user_settings_chat_send_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
+      "when": 1796594096067,
+      "tag": "0216_environment_builds_workflow_run_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 217,
+      "version": "7",
+      "when": 1796600224338,
+      "tag": "0217_environment_builds_provider_session_ids",
+      "breakpoints": true
+    },
+    {
+      "idx": 218,
+      "version": "7",
+      "when": 1796629893375,
+      "tag": "0218_user_settings_cloud_onboarded",
       "breakpoints": true
     }
   ]

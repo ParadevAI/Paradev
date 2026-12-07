@@ -1,4 +1,4 @@
-const CREATE_COMMAND = "superset ws create";
+const CREATE_COMMAND = "paradev ws create";
 
 export function CliScene() {
 	return (

@@ -263,6 +263,12 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	/** Selected for a new session that asks for no mode, when the agent offers it. */
 	defaultModeId?: string;
 	/**
+	 * The mark an agent puts in front of an error it writes as its reply. A turn
+	 * that ends by itself with no usage, no tool call and a reply that starts
+	 * with the mark has failed.
+	 */
+	failureReply?: RegExp;
+	/**
 	 * Plan mode entered from this mode is entered again from Ask. Claude Code
 	 * drops its read-only check in plan mode entered from Full access, so every
 	 * command that is not read-only asks.
@@ -520,6 +526,8 @@ export class AcpAdapter implements HarnessAdapter {
 	private configOptions: SessionConfigOption[] = [];
 	private booleanConfigIds = new Set<string>();
 	private unavailableStartModel: string | undefined;
+	private turnReply = "";
+	private turnUsedTools = false;
 	private modelSetSinceStart = false;
 	private picksBeforeContextReset: ChatSelections | null = null;
 	/** The picks a context reset is setting again; a newer user pick removes its field. */
@@ -528,7 +536,8 @@ export class AcpAdapter implements HarnessAdapter {
 	private agentName: string | null = null;
 	private quietReplay = false;
 	private unkeyedImageSequence = 0;
-	private queuedPrompts: UserContent[][] = [];
+	private queuedPrompts: { content: UserContent[]; turnId?: string }[] = [];
+	private resuming = false;
 	/** The session could not open signed out; each prompt fails with this until a restart. */
 	private signedOut: TurnError | null = null;
 	private disposed = false;
@@ -609,6 +618,7 @@ export class AcpAdapter implements HarnessAdapter {
 
 	start(startOptions: HarnessStartOptions): AsyncIterable<AdapterEvent> {
 		this.cwd = startOptions.cwd;
+		this.resuming = startOptions.resume !== undefined;
 		void this.bootstrap(startOptions);
 		return this.queue.iterable();
 	}
@@ -619,7 +629,11 @@ export class AcpAdapter implements HarnessAdapter {
 			return;
 		}
 		if (!this.client || !this.sessionId) {
-			this.queuedPrompts.push(content);
+			const early = !this.resuming && this.queuedPrompts.length === 0;
+			this.queuedPrompts.push({
+				content,
+				turnId: early ? this.openTurn() : undefined,
+			});
 			return;
 		}
 		void this.runTurn(content);
@@ -668,18 +682,19 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	cancelTurn(): void {
-		if (!this.client || !this.sessionId) return;
 		if (this.currentTurn?.status !== "running") return;
 		if (this.heldTurnId === this.currentTurn.id) {
 			this.heldTurnId = null;
+			this.queuedPrompts = this.queuedPrompts.filter((p) => !p.turnId);
 			this.emitTurn({
 				...this.currentTurn,
 				status: "interrupted",
 				completedAtMs: this.now(),
 			});
-			this.emitSession({ status: "idle" });
+			if (this.sessionId) this.emitSession({ status: "idle" });
 			return;
 		}
+		if (!this.client || !this.sessionId) return;
 		const turnId = this.currentTurn.id;
 		const autonomousTask = [...this.autonomousTurns].find(
 			([, id]) => id === turnId,
@@ -1274,6 +1289,7 @@ export class AcpAdapter implements HarnessAdapter {
 
 			if (!this.sessionId) {
 				this.emitNotice("error", "acp agent returned no session id");
+				this.failEarlyTurn("acp agent returned no session id");
 				this.dead = true;
 				this.emitSession({ status: "dead" });
 				this.queue.close();
@@ -1282,7 +1298,7 @@ export class AcpAdapter implements HarnessAdapter {
 			}
 
 			this.emitSession({
-				status: "idle",
+				status: this.statusAfterApprovals(),
 				harnessSessionId: this.sessionId,
 				...(this.options.clientApprovalModes
 					? {
@@ -1316,18 +1332,22 @@ export class AcpAdapter implements HarnessAdapter {
 			);
 
 			const queued = this.queuedPrompts.splice(0, this.queuedPrompts.length);
-			for (const content of queued) await this.runTurn(content);
+			for (const { content, turnId } of queued)
+				await this.runTurn(content, turnId);
 		} catch (error) {
 			const failure = this.turnError(error);
 			if (failure.kind === "auth") {
 				this.signedOut = failure;
+				const early = this.takeEarlyTurn();
+				if (early) this.failTurn(early.id, failure);
 				this.emitSession({ status: this.statusAfterApprovals() });
-				if (this.queuedPrompts.splice(0).length > 0) {
+				if (this.queuedPrompts.splice(0).length > 0 && !early) {
 					this.failSignedOutTurn(failure);
 				}
 				return;
 			}
 			this.emitNotice("error", this.withStderr(this.authAwareMessage(error)));
+			this.failEarlyTurn(error);
 			this.dead = true;
 			this.emitSession({ status: "dead" });
 			this.queue.close();
@@ -1335,17 +1355,43 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 	}
 
-	private async runTurn(content: UserContent[]): Promise<void> {
-		if (!this.client || !this.sessionId) return;
-		this.refused = null;
+	private takeEarlyTurn(): Turn | null {
+		const turn = this.currentTurn;
+		if (turn?.status !== "running" || turn.id !== this.heldTurnId) return null;
+		this.heldTurnId = null;
+		return turn;
+	}
+
+	private failEarlyTurn(error: unknown): void {
+		const turn = this.takeEarlyTurn();
+		if (!turn) return;
+		this.emitTurn({
+			...turn,
+			status: "failed",
+			error: this.turnError(error),
+			completedAtMs: this.now(),
+		});
+	}
+
+	private openTurn(): string {
 		const turnId = this.mintId();
 		this.emitTurn({
 			id: turnId,
 			status: "running",
 			startedAtMs: this.nextStartMs(),
 		});
-		this.emitSession({ status: this.statusAfterApprovals() });
 		this.heldTurnId = turnId;
+		return turnId;
+	}
+
+	private async runTurn(
+		content: UserContent[],
+		earlyTurnId?: string,
+	): Promise<void> {
+		if (!this.client || !this.sessionId) return;
+		this.refused = null;
+		const turnId = earlyTurnId ?? this.openTurn();
+		this.emitSession({ status: this.statusAfterApprovals() });
 		await this.selectionsApplied();
 		if (this.unavailableStartModel) {
 			this.failTurn(turnId, {
@@ -1362,6 +1408,8 @@ export class AcpAdapter implements HarnessAdapter {
 		const v2 = this.negotiatedVersion >= 2;
 		if (v2) this.v2Turn = { id: turnId, inserted: false };
 		this.turnStderr = "";
+		this.turnReply = "";
+		this.turnUsedTools = false;
 		try {
 			const response = await client.request("session/prompt", {
 				sessionId: this.sessionId,
@@ -1377,13 +1425,26 @@ export class AcpAdapter implements HarnessAdapter {
 				return;
 			}
 			if (this.v2Turn?.id === turnId) this.v2Turn = null;
-			this.finishTurn(turnId, parsed?.stopReason, parsed?.usage);
+			const failure =
+				parsed?.stopReason === "end_turn" && !parsed.usage
+					? this.failureFromReply()
+					: undefined;
+			if (failure) this.failRefusedTurn(turnId, this.turnError(failure));
+			else this.finishTurn(turnId, parsed?.stopReason, parsed?.usage);
 		} catch (error) {
 			this.endCompactions();
 			if (this.v2Turn?.id === turnId) this.v2Turn = null;
 			if (this.dead) return;
 			this.failRefusedTurn(turnId, this.turnError(error));
 		}
+	}
+
+	private failureFromReply(): Error | undefined {
+		const mark = this.options.failureReply;
+		if (!mark || this.turnUsedTools) return undefined;
+		const reply = this.turnReply.trim();
+		const message = reply.replace(mark, "").trim();
+		return message && message !== reply ? new Error(message) : undefined;
 	}
 
 	private v2TurnIsCurrent(): boolean {
@@ -1607,6 +1668,13 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 
 		const turnId = this.resolveTurnId();
+
+		if (this.options.failureReply) {
+			if (variant === "agent_message_chunk" || variant === "agent_message")
+				this.turnReply += replyText(outer.data.update);
+			if (variant === "tool_call" || variant === "tool_call_update")
+				this.turnUsedTools = true;
+		}
 
 		switch (variant) {
 			case "agent_message_chunk":
@@ -3252,6 +3320,14 @@ function stopProcessGroup(pid: number): boolean {
 
 export function createAcpAdapter(options: AcpAdapterOptions): HarnessAdapter {
 	return new AcpAdapter(options);
+}
+
+function replyText(raw: unknown): string {
+	const content = (raw as { content?: unknown } | null)?.content;
+	const block = acpContentBlockSchema.safeParse(
+		Array.isArray(content) ? content[0] : content,
+	);
+	return block.success ? (block.data.text ?? "") : "";
 }
 
 function isHiddenUserMessage(raw: unknown): boolean {

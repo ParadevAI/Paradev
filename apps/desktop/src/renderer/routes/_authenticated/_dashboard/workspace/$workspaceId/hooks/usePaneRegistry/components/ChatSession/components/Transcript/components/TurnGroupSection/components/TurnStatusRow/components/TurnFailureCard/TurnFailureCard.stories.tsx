@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	type AgentSignIn,
 	TurnFailureActionsProvider,
@@ -100,14 +100,18 @@ const cloudCodex: AgentSignIn = {
 	saveApiKey: check,
 };
 
-function withSignIn(agentSignIn: AgentSignIn, restarts = true) {
+function withSignIn(
+	agentSignIn: AgentSignIn,
+	restarts = true,
+	restartMs = 1500,
+) {
 	return (Story: () => React.JSX.Element) => (
 		<TurnFailureActionsProvider
 			value={{
 				blocked: false,
 				continueTask: fn(),
 				restartAndContinue: async () => {
-					await wait(1500);
+					await wait(restartMs);
 					return restarts;
 				},
 				agentSignIn,
@@ -127,20 +131,50 @@ const claudeAuthError = {
 	message: "Invalid API key · Please run /login",
 };
 
+async function openSignIn(canvasElement: HTMLElement) {
+	await userEvent.click(
+		within(canvasElement).getByRole("button", { name: "Sign in to Claude" }),
+	);
+	const dialog = await within(document.body).findByRole("dialog");
+	await waitFor(() => expect(dialog).toBeVisible());
+	return within(dialog);
+}
+
 export const LocalSignIn: Story = {
 	args: { error: { ...claudeAuthError, loginCommand: "claude auth login" } },
 	decorators: [withSignIn(localClaude)],
+	play: async ({ canvasElement }) => {
+		const dialog = await openSignIn(canvasElement);
+		await expect(dialog.getByText("claude auth login")).toBeVisible();
+	},
 };
 
 /** Paste any token to sign in; one starting with "bad" shows the error. */
 export const CloudClaudeSignIn: Story = {
 	args: { error: claudeAuthError },
 	decorators: [withSignIn(cloudClaude)],
+	play: async ({ canvasElement }) => {
+		const dialog = await openSignIn(canvasElement);
+		await expect(dialog.getByLabelText("Token")).toBeVisible();
+	},
 };
 
 export const CloudClaudeRestartFails: Story = {
 	args: { error: claudeAuthError },
-	decorators: [withSignIn(cloudClaude, false)],
+	decorators: [
+		withSignIn({ ...cloudClaude, saveToken: async () => {} }, false, 0),
+	],
+	play: async ({ canvasElement }) => {
+		const dialog = await openSignIn(canvasElement);
+		await userEvent.type(
+			dialog.getByLabelText("Token"),
+			"sk-ant-oat01-story-token",
+		);
+		await userEvent.click(dialog.getByRole("button", { name: "Sign in" }));
+		await expect(
+			await dialog.findByText("Signed in, but Claude did not restart."),
+		).toBeVisible();
+	},
 };
 
 /** The code is approved by itself after four seconds. */

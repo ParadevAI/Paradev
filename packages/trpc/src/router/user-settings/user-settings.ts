@@ -1,5 +1,5 @@
 import { db } from "@superset/db/client";
-import { userSettings } from "@superset/db/schema";
+import { CHAT_SEND_MODES, userSettings } from "@superset/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { z } from "zod";
 import {
@@ -18,6 +18,7 @@ export const userSettingsRouter = {
 			z.object({
 				experimentalChat: z.boolean().optional(),
 				cloudOnboarded: z.boolean().optional(),
+				chatSendMode: z.enum(CHAT_SEND_MODES).optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {

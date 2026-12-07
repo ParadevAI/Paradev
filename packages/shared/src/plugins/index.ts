@@ -541,6 +541,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "traceroot",
+		version: "1.0.0",
+		description: "Debug AI agents with production traces",
+		interface: { displayName: "TraceRoot", category: "Developer tools" },
+		mcpServers: {
+			traceroot: { type: "http", url: "https://mcp.traceroot.ai/mcp" },
+		},
+	},
+	{
 		name: "wispr",
 		version: "1.0.0",
 		description: "Search your meeting notes and transcripts",

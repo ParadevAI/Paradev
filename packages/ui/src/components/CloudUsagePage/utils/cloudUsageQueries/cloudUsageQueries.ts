@@ -2,7 +2,6 @@ import type { WorkspacesFilters } from "../../types";
 import { usageRange } from "../usageRange";
 import { ROWS_PER_PAGE } from "../workspacesFilters";
 
-const PAGE_SIZE = 25;
 const CHART_LIMIT = 100;
 const TOP_WORKSPACES = 8;
 /** Before any cloud workspace existed. */
@@ -71,7 +70,7 @@ export function cloudUsageQueries({
 			enabled: workspaceId !== undefined,
 		},
 		boots: {
-			input: { workspace: workspaceId, range, limit: PAGE_SIZE },
+			input: { workspace: workspaceId, range, limit: rows ?? ROWS_PER_PAGE[0] },
 			enabled: periodsLoaded && workspaceId !== undefined,
 		},
 	};

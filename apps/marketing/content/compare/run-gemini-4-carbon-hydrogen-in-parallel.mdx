@@ -104,18 +104,18 @@ From the app:
 3. Repeat for the next task. Each workspace keeps its own branch and terminal.
 4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
 
-From the `superset` CLI, start a batch of workspaces with `--command`, which runs a shell command in the new workspace, and group them with a tag:
+From the `paradev` CLI, start a batch of workspaces with `--command`, which runs a shell command in the new workspace, and group them with a tag:
 
 ```bash
-superset ws create --local --project PROJECT_ID --name carbon-migration \
+paradev ws create --local --project PROJECT_ID --name carbon-migration \
   --branch ai/carbon-migration --tag gemini-4 \
   --command "agy --mode accept-edits --model gemini-4-carbon -i 'Move the billing module from callbacks to async/await'"
 
-superset ws create --local --project PROJECT_ID --name hydrogen-tests \
+paradev ws create --local --project PROJECT_ID --name hydrogen-tests \
   --branch ai/hydrogen-tests --tag gemini-4 \
   --command "agy --mode accept-edits --model gemini-4-hydrogen -i 'Add regression tests for the date parser'"
 
-superset ws list --local --tag gemini-4
+paradev ws list --local --tag gemini-4
 ```
 
 `-i` starts `agy` with an initial prompt and keeps the session open. Tagged workspaces collect in a sidebar folder with the tag's name.

@@ -8,6 +8,7 @@ import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { CustomizeDevDialog } from "renderer/routes/_authenticated/_dashboard/components/CustomizeDevDialog";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
+import { DashboardSidebarCollapsible } from "../DashboardSidebarCollapsible";
 import { DashboardSidebarSectionHeader } from "../DashboardSidebarSectionHeader";
 import { DevContextMenu } from "./components/DevContextMenu";
 import { DevRow } from "./components/DevRow";
@@ -54,7 +55,7 @@ export function DashboardSidebarDevsSection() {
 					</TooltipContent>
 				</Tooltip>
 			</DashboardSidebarSectionHeader>
-			{!isSectionCollapsed && (
+			<DashboardSidebarCollapsible isCollapsed={isSectionCollapsed}>
 				<div className="flex flex-col gap-px px-2">
 					{devs.map((dev) => (
 						<DevContextMenu
@@ -75,7 +76,7 @@ export function DashboardSidebarDevsSection() {
 						</DevContextMenu>
 					))}
 				</div>
-			)}
+			</DashboardSidebarCollapsible>
 			<CustomizeDevDialog open={isCreating} onOpenChange={setCreating} />
 		</div>
 	);

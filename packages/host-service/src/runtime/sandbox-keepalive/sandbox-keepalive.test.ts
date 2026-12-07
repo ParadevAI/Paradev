@@ -1,89 +1,99 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
-import { EventEmitter } from "node:events";
-import { startSandboxKeepalive } from "./sandbox-keepalive";
+import type { TerminalAgentBinding } from "../../terminal-agents/types";
+import {
+	agentTurnInProgress,
+	startSandboxKeepalive,
+} from "./sandbox-keepalive";
 
-const timing = { intervalMs: 30, retryBaseMs: 2 };
-const failure = (httpStatus: number) =>
-	Object.assign(new Error(`answered ${httpStatus}`), { data: { httpStatus } });
+const HOUR = 60 * 60_000;
 
-let store: EventEmitter;
-let failures: Error[];
-let calls: number;
-let reported: number[];
-let stop: () => void;
-
-function start() {
-	stop = startSandboxKeepalive({
-		store: store as never,
-		timing,
-		keepalive: async (pingsEveryMs) => {
-			calls += 1;
-			reported.push(pingsEveryMs);
-			const error = failures.shift();
-			if (error) throw error;
-		},
-	});
+function binding(patch: Partial<TerminalAgentBinding>): TerminalAgentBinding {
+	return {
+		terminalId: "t1",
+		workspaceId: "w1",
+		agentId: "claude",
+		startedAt: 0,
+		lastEventAt: 0,
+		lastEventType: "Start",
+		...patch,
+	} as TerminalAgentBinding;
 }
 
-/** Moves the clock, then lets a ping that fired settle and schedule its successor. */
-async function advance(ms: number) {
-	jest.advanceTimersByTime(ms);
-	await Promise.resolve();
+beforeEach(() => jest.useFakeTimers());
+afterEach(() => jest.useRealTimers());
+
+const MINUTE = 60_000;
+
+async function settle() {
+	for (let i = 0; i < 5; i++) await Promise.resolve();
 }
-
-beforeEach(() => {
-	jest.useFakeTimers();
-	store = new EventEmitter();
-	failures = [];
-	calls = 0;
-	reported = [];
-});
-
-afterEach(() => {
-	stop();
-	jest.useRealTimers();
-});
 
 describe("startSandboxKeepalive", () => {
-	test("pings on activity at most once per interval, and not at all when idle", async () => {
-		start();
-		await advance(40);
-		expect(calls).toBe(0);
-
-		store.emit("activity");
-		await advance(1);
-		expect(calls).toBe(1);
-
-		for (let i = 0; i < 5; i++) store.emit("activity");
-		await advance(timing.intervalMs - 1);
-		expect(calls).toBe(1);
-		await advance(1);
-		expect(calls).toBe(2);
-
-		await advance(80);
-		expect(calls).toBe(2);
-		expect(reported).toEqual([timing.intervalMs, timing.intervalMs]);
+	test("use that begins 4 min before expiry keeps the box awake, with one ping per 5 min", async () => {
+		const bootAt = Date.now();
+		let expiresAt = bootAt + 15 * MINUTE;
+		let busy = false;
+		let pings = 0;
+		const keepalive = startSandboxKeepalive({
+			busy: [() => busy],
+			keepalive: async () => {
+				expect(Date.now()).toBeLessThan(expiresAt);
+				pings += 1;
+				expiresAt = Math.max(expiresAt, Date.now() + 15 * MINUTE);
+			},
+		});
+		for (let minute = 1; minute <= 40; minute++) {
+			if (minute === 11) busy = true;
+			jest.advanceTimersByTime(MINUTE);
+			await settle();
+			expect(Date.now()).toBeLessThan(expiresAt);
+		}
+		expect(pings).toBe(6);
+		keepalive.stop();
 	});
 
-	test("retries a server error or a lost connection, but not a refusal", async () => {
-		failures = [failure(503), new Error("fetch failed")];
-		start();
-		store.emit("activity");
-		await advance(1);
-		expect(calls).toBe(1);
-		await advance(timing.retryBaseMs);
-		expect(calls).toBe(2);
-		await advance(timing.retryBaseMs * 2);
-		expect(calls).toBe(3);
+	test("a client request pings at once", async () => {
+		let pings = 0;
+		const keepalive = startSandboxKeepalive({
+			busy: [],
+			keepalive: async () => {
+				pings += 1;
+			},
+		});
+		jest.advanceTimersByTime(30 * MINUTE);
+		await settle();
+		expect(pings).toBe(0);
+		keepalive.noteClientRequest();
+		await settle();
+		expect(pings).toBe(1);
+		keepalive.stop();
+	});
+});
 
-		stop();
-		calls = 0;
-		failures = [failure(401)];
-		start();
-		store.emit("activity");
-		await advance(1);
-		expect(calls).toBe(1);
-		await advance(80);
-		expect(calls).toBe(1);
+describe("busy checks", () => {
+	test("an agent turn in progress counts, unless it ended, stopped, or a terminal turn went quiet for 4 h", () => {
+		const now = 5 * HOUR;
+		const busy = (b: TerminalAgentBinding) =>
+			agentTurnInProgress(() => [b])(now);
+
+		expect(busy(binding({ lastEventAt: now - HOUR }))).toBe(true);
+		expect(
+			busy(
+				binding({
+					lastEventAt: now - HOUR,
+					lastEventType: "PermissionRequest",
+				}),
+			),
+		).toBe(true);
+		expect(
+			busy(binding({ lastEventAt: now - HOUR, lastEventType: "Stop" })),
+		).toBe(false);
+		expect(busy(binding({ lastEventAt: now - HOUR, endedAt: now }))).toBe(
+			false,
+		);
+		expect(busy(binding({ lastEventAt: now - 4 * HOUR }))).toBe(false);
+		expect(
+			busy(binding({ lastEventAt: now - 4 * HOUR, chatSessionId: "c1" })),
+		).toBe(true);
 	});
 });

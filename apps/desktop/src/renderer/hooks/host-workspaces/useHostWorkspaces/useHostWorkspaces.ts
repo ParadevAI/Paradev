@@ -123,8 +123,10 @@ export function useHostWorkspacesSource(
 	const { workspaceId: openWorkspaceId } = useParams({ strict: false });
 	const openSandbox = useMemo(
 		() =>
-			sandboxes.find((sandbox) => sandbox.workspaceId === openWorkspaceId) ??
-			null,
+			sandboxes.find(
+				(sandbox) =>
+					sandbox.workspaceId === openWorkspaceId && !sandbox.provisioning,
+			) ?? null,
 		[sandboxes, openWorkspaceId],
 	);
 

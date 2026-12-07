@@ -145,6 +145,7 @@ async function wake(
 				resumed = resumedSession;
 				await authorize(box);
 			},
+			bootId: () => bootId,
 		}).catch(async (error) => {
 			if (!workspaceDrive) throw error;
 			if (error instanceof SandboxUnavailableError) {
@@ -152,6 +153,7 @@ async function wake(
 				return null;
 			}
 			if (!(error instanceof SandboxCrashedError)) throw error;
+			logControl("wake.crash_verdict", scope, error.verdict, "warn");
 			if (!adoptSignIns) await stopSandbox(row.providerSandboxId);
 			return null;
 		});
@@ -164,7 +166,7 @@ async function wake(
 			name,
 			environment,
 			claim: { ...claim, workspaceDrive },
-			confirmOwner: () => nameBox({ ...row, providerSandboxId: name }, name),
+			bootId,
 		});
 		if (name !== row.providerSandboxId) {
 			await deleteSandbox(row.providerSandboxId).catch((error) =>
@@ -259,20 +261,17 @@ async function wake(
 }
 
 async function nameBox(row: CloudWorkspaceRow, name: string): Promise<string> {
-	const owned = and(
-		eq(cloudWorkspaces.id, row.id),
-		eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
-		inArray(cloudWorkspaces.status, ["awake", "asleep"]),
-	);
-	const id = { id: cloudWorkspaces.id };
-	const [moved] =
-		name === row.providerSandboxId
-			? await db.select(id).from(cloudWorkspaces).where(owned)
-			: await db
-					.update(cloudWorkspaces)
-					.set({ providerSandboxId: name })
-					.where(owned)
-					.returning(id);
+	const [moved] = await db
+		.update(cloudWorkspaces)
+		.set({ providerSandboxId: name })
+		.where(
+			and(
+				eq(cloudWorkspaces.id, row.id),
+				eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
+				inArray(cloudWorkspaces.status, ["awake", "asleep"]),
+			),
+		)
+		.returning({ id: cloudWorkspaces.id });
 	if (!moved) throw new CloudWorkspaceNotStartedError();
 	return name;
 }
@@ -281,8 +280,10 @@ async function nameBox(row: CloudWorkspaceRow, name: string): Promise<string> {
 export async function restartCloudWorkspace(
 	row: CloudWorkspaceRow,
 ): Promise<WokenCloudWorkspace> {
-	const { running } = await describeSandbox(row.providerSandboxId);
-	if (!running) return wakeCloudWorkspace(row);
+	const box = await describeSandbox(row.providerSandboxId).catch((error) =>
+		error instanceof SandboxUnavailableError ? null : Promise.reject(error),
+	);
+	if (!box?.running) return wakeCloudWorkspace(row);
 	return wakeAfterStop(
 		row,
 		await stopAndSnapshot(row.providerSandboxId, {
