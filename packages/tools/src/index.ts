@@ -31,4 +31,3 @@ export {
 	type ToolHints,
 } from "./operation";
 export { OPERATIONS } from "./operations";
-export { agentsCreate } from "./operations/agents/create";

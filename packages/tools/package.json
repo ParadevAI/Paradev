@@ -7,6 +7,10 @@
 		".": {
 			"types": "./src/index.ts",
 			"default": "./src/index.ts"
+		},
+		"./operations/*": {
+			"types": "./src/operations/*.ts",
+			"default": "./src/operations/*.ts"
 		}
 	},
 	"scripts": {
