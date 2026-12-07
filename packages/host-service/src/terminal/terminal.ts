@@ -417,7 +417,9 @@ type TerminalClientOrigin = {
 export type ClientLiveness = {
 	answered: boolean;
 	unansweredPings: number;
-	pingsSentAt: number[];
+	pingsSent: number;
+	pongsReceived: number;
+	pingsInFlight: { seq: number; at: number }[];
 	roundTripsMs: number[];
 	roundTripsSince: number;
 	origin: TerminalClientOrigin;
@@ -1908,11 +1910,16 @@ function pingSocket(ws: TerminalSocket) {
 	const liveness = socketLiveness.get(ws);
 	if (!liveness) return;
 	liveness.unansweredPings += 1;
-	if (liveness.pingsSentAt.length >= MAX_PINGS_IN_FLIGHT) {
-		liveness.pingsSentAt.shift();
-	}
-	liveness.pingsSentAt.push(Date.now());
+	recordPing(liveness, performance.now());
 	sendMessage(ws, { type: "ping" });
+}
+
+export function recordPing(liveness: ClientLiveness, at: number) {
+	liveness.pingsSent += 1;
+	if (liveness.pingsInFlight.length >= MAX_PINGS_IN_FLIGHT) {
+		liveness.pingsInFlight.shift();
+	}
+	liveness.pingsInFlight.push({ seq: liveness.pingsSent, at });
 }
 
 export function newClientLiveness(
@@ -1922,21 +1929,28 @@ export function newClientLiveness(
 	return {
 		answered: false,
 		unansweredPings: 0,
-		pingsSentAt: [],
+		pingsSent: 0,
+		pongsReceived: 0,
+		pingsInFlight: [],
 		roundTripsMs: [],
 		roundTripsSince: at,
 		origin,
 	};
 }
 
-/** Pongs carry no id; the socket keeps order, so a pong answers the oldest ping. */
+/** Pongs carry no id; the socket keeps order, so the Nth pong answers the Nth ping. */
 export function recordPong(
 	liveness: ClientLiveness,
 	at: number,
 ): number | undefined {
-	const sentAt = liveness.pingsSentAt.shift();
-	if (sentAt === undefined) return undefined;
-	const ms = at - sentAt;
+	if (liveness.pongsReceived >= liveness.pingsSent) return undefined;
+	liveness.pongsReceived += 1;
+	const inFlight = liveness.pingsInFlight;
+	while (inFlight.length && (inFlight[0]?.seq ?? 0) < liveness.pongsReceived) {
+		inFlight.shift();
+	}
+	if (inFlight[0]?.seq !== liveness.pongsReceived) return undefined;
+	const ms = Math.round(at - (inFlight.shift()?.at ?? at));
 	liveness.roundTripsMs.push(ms);
 	return ms;
 }
@@ -1961,7 +1975,7 @@ export function takeRoundTripSummary(
 
 function noteRoundTrip(terminalId: string, liveness: ClientLiveness) {
 	if (!boxLogsEnabled()) return;
-	const at = Date.now();
+	const at = performance.now();
 	recordPong(liveness, at);
 	const summary = takeRoundTripSummary(liveness, at);
 	if (!summary) return;
@@ -3840,7 +3854,10 @@ export function registerWorkspaceTerminalRoute({
 				// Ping straight away so a client that speaks pong declares itself
 				// within a round trip, not after the first sweep interval — a
 				// phone can go half-open inside that window.
-				socketLiveness.set(ws, newClientLiveness(clientOrigin, Date.now()));
+				socketLiveness.set(
+					ws,
+					newClientLiveness(clientOrigin, performance.now()),
+				);
 				pingSocket(ws);
 				ensureClientLivenessSweep();
 
