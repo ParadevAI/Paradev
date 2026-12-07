@@ -497,7 +497,6 @@ msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where} konumunda {0} dosya zaten var. Bunları değiştirmek istiyor musunuz?"
 
 #. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-saat"
 
@@ -815,9 +814,6 @@ msgstr "{agentLabel}, alt ajanlarına mesaj göndermenize izin vermiyor."
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "{agents} oturumları, çalışma alanlarını açtığınızda devam eder."
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount} ({hoursLabel} GB-saat)"
 
 msgid "{appName} may be closed"
 msgstr "{appName} kapalı olabilir"
@@ -1417,9 +1413,6 @@ msgstr "{pullRequests} · hedef {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {Kuyrukta bekleyen # mesaj} other {Kuyrukta bekleyen # mesaj}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "GB-saat başına {rate}. Plana dahil kullanımdan sonra kullanılır ve süresi dolmaz."
 
 msgid "{readPercent}% read"
 msgstr "%{readPercent} okundu"
@@ -2390,11 +2383,11 @@ msgstr "{added} eklendi"
 msgid "Added {added} files to {where}"
 msgstr "{where} konumuna {added} dosya eklendi"
 
+msgid "Added {added} of credits."
+msgstr "{added} tutarında kredi eklendi."
+
 msgid "Added {addedOn}"
 msgstr "{addedOn} tarihinde eklendi"
-
-msgid "Added {bought} GB-hours."
-msgstr "{bought} GB-saat eklendi."
 
 msgid "Added {count} environment variables"
 msgstr "{count} ortam değişkeni eklendi"
@@ -2886,8 +2879,8 @@ msgstr "Ayrıca: @superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "Doğrudan engellenen ajana bağlanan bildirimlerle, hangi ajanın size ihtiyacı olduğunu her zaman bilin."
 
-msgid "Amount of GB-hours"
-msgstr "GB-saat miktarı"
+msgid "Amount"
+msgstr "Tutar"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "Bir ajan, çok dosyalı değişiklikleri baştan sona tamamlar."
@@ -4049,17 +4042,14 @@ msgstr "Düğmeye basan"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "Düğmeler, anahtarlar ve klavye ipuçları"
 
-msgid "Buy"
-msgstr "Satın al"
+msgid "Buy {total} of credits"
+msgstr "{total} tutarında kredi satın al"
 
 msgid "Buy credits"
 msgstr "Kredi satın al"
 
-msgid "Buy for {total}"
-msgstr "{total} karşılığında satın al"
-
-msgid "Buy GB-hours"
-msgstr "GB-saat satın al"
+msgid "Buy this amount"
+msgstr "Bu tutarı satın al"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -7076,6 +7066,9 @@ msgstr "Kimlik bilgileri sunucuda kalır"
 msgid "Credit balance"
 msgstr "Kredi bakiyesi"
 
+msgid "Credits"
+msgstr "Krediler"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "packages/ui dışında yaşayan, özellikler arası bileşenler — yenisini geliştirmeden önce buraya bakın"
 
@@ -7120,12 +7113,6 @@ msgstr "Özel"
 
 msgid "Custom agent…"
 msgstr "Özel ajan…"
-
-msgid "Custom amount"
-msgstr "Özel miktar"
-
-msgid "Custom amount of GB-hours"
-msgstr "Özel GB-saat miktarı"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "shadcn setinin ötesindeki özel bileşenler"
@@ -8460,8 +8447,8 @@ msgstr "Bir değer girin."
 msgid "Enter a whole number"
 msgstr "Bir tam sayı girin"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "{minHours} ile {maxHours} GB-saat arasında tam sayı girin."
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "{minimum} ile {maximum} arasında bir tutar girin."
 
 msgid "Enter new value"
 msgstr "Yeni değer girin"
@@ -9020,9 +9007,6 @@ msgstr "Yeni pencere açılamadı: {0}"
 
 msgid "Failed to open new window: {message}"
 msgstr "Yeni pencere açılamadı: {message}"
-
-msgid "Failed to open the billing portal"
-msgstr "Faturalandırma portalı açılamadı"
 
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
@@ -12717,6 +12701,9 @@ msgstr "Küçült"
 msgid "Minimize GitHub issues"
 msgstr "GitHub issue'larını küçült"
 
+msgid "Minimum {minimum}"
+msgstr "En az {minimum}"
+
 msgid "Minimum contrast"
 msgstr "En düşük kontrast"
 
@@ -15239,6 +15226,13 @@ msgstr "Özgünler"
 msgid "Other"
 msgstr "Diğer"
 
+msgctxt "amount"
+msgid "Other"
+msgstr "Diğer"
+
+msgid "Other amount"
+msgstr "Diğer tutar"
+
 msgid "Other apps"
 msgstr "Diğer uygulamalar"
 
@@ -17198,6 +17192,9 @@ msgstr "Taşınıyor…"
 
 msgid "Remaining"
 msgstr "Kalan"
+
+msgid "Remaining balance"
+msgstr "Kalan bakiye"
 
 msgid "rematch"
 msgstr "rövanş"
@@ -22224,9 +22221,6 @@ msgstr "Konular"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Üç adım · packages/ui ve apps/desktop dizinlerine dokunur"
 
-msgid "Threshold"
-msgstr "Eşik"
-
 msgid "Ticket to production under one day, median"
 msgstr "Biletten üretime bir günün altında, medyan"
 
@@ -22428,9 +22422,6 @@ msgstr "En üst katman. Geçilecek başka bir şey kalmadı."
 msgid "top-level only"
 msgstr "yalnızca üst düzey"
 
-msgid "Top-up amount"
-msgstr "Yükleme miktarı"
-
 msgid "Topic"
 msgstr "Konu"
 
@@ -22445,6 +22436,9 @@ msgstr "Toplam otomasyon"
 
 msgid "Total cost"
 msgstr "Toplam maliyet"
+
+msgid "Total due"
+msgstr "Ödenecek toplam"
 
 msgid "Total spend"
 msgstr "Toplam harcama"
@@ -23826,11 +23820,11 @@ msgstr "Bir tetikleyici çalıştığında seçtiğiniz Mac yeni bir çalışma 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Kapalıyken başka hiçbir şey bu cihazdaki dosya ve araçlara erişemez. Buradan uzak sandbox'lara yine de bağlanabilirsiniz. <0>Daha fazla bilgi<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Toplam bakiye (kota ve krediler) şunun altına düştüğünde"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Toplam bakiye (kota ve krediler) {threshold} altına düştüğünde {amount} eklenir."
+
+msgid "When the whole balance falls below"
+msgstr "Toplam bakiye şunun altına düştüğünde"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Kenar çubuğundaki algılanan port rozetlerine tıklandığında nerede açılacağı."

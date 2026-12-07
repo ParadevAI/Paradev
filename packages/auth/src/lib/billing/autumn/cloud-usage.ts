@@ -1,7 +1,10 @@
 import {
 	ALLOWANCE_UNAVAILABLE_FIELDS,
 	type ALLOWANCE_UNAVAILABLE_REASONS,
+	AUTO_TOPUP_DEFAULT,
+	AUTO_TOPUP_THRESHOLD,
 	type AutumnCatalogPlan,
+	autoTopupThresholdForUsd,
 	BOX_GB_MINUTES_FEATURE_ID,
 	GB_HOUR_PURCHASE,
 	GB_HOUR_PURCHASE_PRESETS,
@@ -235,6 +238,11 @@ export type CreditsUsd = {
 	purchaseMinUsd: number;
 	/** What the largest purchase charges. */
 	purchaseMaxUsd: number;
+	/** The smallest and largest auto top-up threshold. */
+	autoTopupThresholdMinUsd: number;
+	autoTopupThresholdMaxUsd: number;
+	/** What the Auto top-up dialog offers before one is saved. */
+	autoTopupDefaultUsd: { thresholdUsd: number; amountUsd: number };
 	/** Null when auto top-up was never set. */
 	autoTopup: {
 		enabled: boolean;
@@ -250,6 +258,8 @@ export function creditsUsdOf(cloudUsage: CloudUsage): CreditsUsd {
 	if (!pack) return null;
 	const topup = cloudUsage.autoTopup;
 	const remaining = cloudUsage.remainingGbMinutes ?? null;
+	const gbHoursUsd = (gbHours: number) =>
+		((gbHours * 60) / pack.gbMinutes) * pack.price;
 	return {
 		allowanceAndCreditsRemainingUsd:
 			remaining === null ? null : (remaining / pack.gbMinutes) * pack.price,
@@ -258,6 +268,13 @@ export function creditsUsdOf(cloudUsage: CloudUsage): CreditsUsd {
 		),
 		purchaseMinUsd: gbHourPurchase(pack, GB_HOUR_PURCHASE.min).price,
 		purchaseMaxUsd: gbHourPurchase(pack, GB_HOUR_PURCHASE.max).price,
+		autoTopupThresholdMinUsd:
+			Math.ceil((AUTO_TOPUP_THRESHOLD.min * 60) / pack.gbMinutes) * pack.price,
+		autoTopupThresholdMaxUsd: gbHoursUsd(AUTO_TOPUP_THRESHOLD.max),
+		autoTopupDefaultUsd: {
+			thresholdUsd: gbHoursUsd(AUTO_TOPUP_DEFAULT.thresholdGbHours),
+			amountUsd: gbHourPurchase(pack, AUTO_TOPUP_DEFAULT.gbHours).price,
+		},
 		autoTopup: topup
 			? {
 					enabled: topup.enabled,
@@ -275,5 +292,8 @@ export function creditQuoteOf(
 ): CreditQuote {
 	const pack = cloudUsage.pack ?? null;
 	if (!pack) return null;
-	return { purchaseUsd: gbHourPurchaseForUsd(pack, usd)?.price ?? null };
+	return {
+		purchaseUsd: gbHourPurchaseForUsd(pack, usd)?.price ?? null,
+		thresholdUsd: autoTopupThresholdForUsd(pack, usd)?.price ?? null,
+	};
 }

@@ -497,7 +497,6 @@ msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} file sudah ada di {where}. Ingin menggantinya?"
 
 #. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-jam"
 
@@ -815,9 +814,6 @@ msgstr "{agentLabel} tidak mengizinkan Anda mengirim pesan ke subagennya."
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "Sesi {agents} dilanjutkan saat Anda membuka workspace-nya."
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount} ({hoursLabel} GB-jam)"
 
 msgid "{appName} may be closed"
 msgstr "{appName} mungkin ditutup"
@@ -1417,9 +1413,6 @@ msgstr "{pullRequests} · ke {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# pesan menunggu dalam antrean} other {# pesan menunggu dalam antrean}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "{rate} per GB-jam. Dipakai setelah penggunaan yang termasuk dalam paket, dan tidak pernah kedaluwarsa."
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}% dibaca"
@@ -2390,11 +2383,11 @@ msgstr "{added} ditambahkan"
 msgid "Added {added} files to {where}"
 msgstr "Menambahkan {added} file ke {where}"
 
+msgid "Added {added} of credits."
+msgstr "Kredit senilai {added} ditambahkan."
+
 msgid "Added {addedOn}"
 msgstr "Ditambahkan {addedOn}"
-
-msgid "Added {bought} GB-hours."
-msgstr "{bought} GB-jam ditambahkan."
 
 msgid "Added {count} environment variables"
 msgstr "{count} variabel environment ditambahkan"
@@ -2886,8 +2879,8 @@ msgstr "Juga: @superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "Selalu tahu agen mana yang membutuhkan Anda, dengan notifikasi yang langsung menuju agen yang terhambat."
 
-msgid "Amount of GB-hours"
-msgstr "Jumlah GB-jam"
+msgid "Amount"
+msgstr "Jumlah"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "Agen menyelesaikan perubahan lintas file dari awal sampai akhir."
@@ -4049,17 +4042,14 @@ msgstr "Penekan tombol"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "Tombol, toggle, dan afordansi keyboard"
 
-msgid "Buy"
-msgstr "Beli"
+msgid "Buy {total} of credits"
+msgstr "Beli kredit senilai {total}"
 
 msgid "Buy credits"
 msgstr "Beli kredit"
 
-msgid "Buy for {total}"
-msgstr "Beli seharga {total}"
-
-msgid "Buy GB-hours"
-msgstr "Beli GB-jam"
+msgid "Buy this amount"
+msgstr "Beli jumlah ini"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -7076,6 +7066,9 @@ msgstr "Kredensial tetap di server"
 msgid "Credit balance"
 msgstr "Saldo kredit"
 
+msgid "Credits"
+msgstr "Kredit"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Komponen lintas fitur yang berada di luar packages/ui — cek di sini sebelum membuat yang baru"
 
@@ -7120,12 +7113,6 @@ msgstr "Kustom"
 
 msgid "Custom agent…"
 msgstr "Agen kustom…"
-
-msgid "Custom amount"
-msgstr "Jumlah khusus"
-
-msgid "Custom amount of GB-hours"
-msgstr "Jumlah GB-jam khusus"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "Komponen kustom di luar set shadcn"
@@ -8460,8 +8447,8 @@ msgstr "Masukkan sebuah nilai."
 msgid "Enter a whole number"
 msgstr "Masukkan bilangan bulat"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "Masukkan bilangan bulat dari {minHours} sampai {maxHours} GB-jam."
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "Masukkan jumlah dari {minimum} hingga {maximum}."
 
 msgid "Enter new value"
 msgstr "Masukkan nilai baru"
@@ -9020,9 +9007,6 @@ msgstr "Gagal membuka jendela baru: {0}"
 
 msgid "Failed to open new window: {message}"
 msgstr "Gagal membuka jendela baru: {message}"
-
-msgid "Failed to open the billing portal"
-msgstr "Gagal membuka portal penagihan"
 
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
@@ -12717,6 +12701,9 @@ msgstr "Perkecil"
 msgid "Minimize GitHub issues"
 msgstr "Perkecil issue GitHub"
 
+msgid "Minimum {minimum}"
+msgstr "Minimum {minimum}"
+
 msgid "Minimum contrast"
 msgstr "Kontras minimum"
 
@@ -15239,6 +15226,13 @@ msgstr "Orisinal"
 msgid "Other"
 msgstr "Lainnya"
 
+msgctxt "amount"
+msgid "Other"
+msgstr "Lainnya"
+
+msgid "Other amount"
+msgstr "Jumlah lain"
+
 msgid "Other apps"
 msgstr "Aplikasi lain"
 
@@ -17198,6 +17192,9 @@ msgstr "Memindahkan…"
 
 msgid "Remaining"
 msgstr "Tersisa"
+
+msgid "Remaining balance"
+msgstr "Sisa saldo"
 
 msgid "rematch"
 msgstr "tanding ulang"
@@ -22224,9 +22221,6 @@ msgstr "Utas"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Tiga langkah · menyentuh packages/ui dan apps/desktop"
 
-msgid "Threshold"
-msgstr "Ambang batas"
-
 msgid "Ticket to production under one day, median"
 msgstr "Tiket ke produksi di bawah satu hari, median"
 
@@ -22428,9 +22422,6 @@ msgstr "Tingkat tertinggi. Tidak ada lagi yang perlu dicapai."
 msgid "top-level only"
 msgstr "hanya tingkat atas"
 
-msgid "Top-up amount"
-msgstr "Jumlah isi ulang"
-
 msgid "Topic"
 msgstr "Topik"
 
@@ -22445,6 +22436,9 @@ msgstr "Total otomatisasi"
 
 msgid "Total cost"
 msgstr "Total biaya"
+
+msgid "Total due"
+msgstr "Total tagihan"
 
 msgid "Total spend"
 msgstr "Total pengeluaran"
@@ -23826,11 +23820,11 @@ msgstr "Saat pemicu aktif, Mac yang Anda pilih membuka workspace baru dan agen m
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Saat nonaktif, tidak ada yang bisa mengakses file dan alat di perangkat ini. Anda tetap bisa terhubung ke sandbox jarak jauh dari sini. <0>Pelajari lebih lanjut<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Saat saldo keseluruhan (jatah dan kredit) turun di bawah"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Saat saldo keseluruhan (jatah dan kredit) turun di bawah {threshold}, tambahkan {amount}."
+
+msgid "When the whole balance falls below"
+msgstr "Saat saldo keseluruhan turun di bawah"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Ke mana badge port yang terdeteksi di sidebar terbuka saat diklik."

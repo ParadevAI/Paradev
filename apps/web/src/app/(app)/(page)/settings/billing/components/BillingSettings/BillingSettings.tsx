@@ -151,7 +151,10 @@ export function BillingSettings({
 					resetsAt={usage.resetsAt}
 					isOwner={isOwner}
 					action={limitAction}
-					isBusy={isUpgrading}
+					isBusy={
+						limitAction?.kind === "upgrade" &&
+						(isUpgrading || membersQuery.isPending)
+					}
 					onAction={handleLimitAction}
 				/>
 			)}
@@ -192,6 +195,7 @@ export function BillingSettings({
 				canBuy={isOwner}
 				isBuyOpen={isBuyOpen}
 				onBuyOpenChange={setIsBuyOpen}
+				onEditPaymentMethod={() => openPortal("payment_method_update")}
 				showUsageLink={cloudUsageEnabled}
 			/>
 

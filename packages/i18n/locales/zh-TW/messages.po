@@ -497,7 +497,6 @@ msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}中已存在{0}個檔案。是否要替換它們？"
 
 #. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB 小時"
 
@@ -815,9 +814,6 @@ msgstr "{agentLabel} 不允許你傳送訊息給其子代理程式。"
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "開啟對應工作區時，{agents} 工作階段會恢復。"
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount}（{hoursLabel} GB 小時）"
 
 msgid "{appName} may be closed"
 msgstr "{appName}可能已關閉"
@@ -1417,9 +1413,6 @@ msgstr "{pullRequests} · 目標 {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {佇列中有 # 則訊息等待} other {佇列中有 # 則訊息等待}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "每 GB 小時 {rate}。在方案包含的用量之後使用，永不過期。"
 
 msgid "{readPercent}% read"
 msgstr "已讀{readPercent}%"
@@ -2390,11 +2383,11 @@ msgstr "已新增 {added}"
 msgid "Added {added} files to {where}"
 msgstr "已向{where}新增{added}個檔案"
 
+msgid "Added {added} of credits."
+msgstr "已新增 {added} 的額度。"
+
 msgid "Added {addedOn}"
 msgstr "新增於 {addedOn}"
-
-msgid "Added {bought} GB-hours."
-msgstr "已新增 {bought} GB 小時。"
 
 msgid "Added {count} environment variables"
 msgstr "已新增 {count} 個環境變數"
@@ -2886,8 +2879,8 @@ msgstr "另有：@superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "隨時知道哪個代理程式需要你，通知可直接跳轉到被阻塞的代理程式。"
 
-msgid "Amount of GB-hours"
-msgstr "GB 小時數量"
+msgid "Amount"
+msgstr "金額"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "代理程式能端到端完成跨檔案改動。"
@@ -4049,17 +4042,14 @@ msgstr "按鈕工"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "按鈕、切換控制項和鍵盤提示"
 
-msgid "Buy"
-msgstr "購買"
+msgid "Buy {total} of credits"
+msgstr "購買 {total} 的額度"
 
 msgid "Buy credits"
 msgstr "購買額度"
 
-msgid "Buy for {total}"
-msgstr "以 {total} 購買"
-
-msgid "Buy GB-hours"
-msgstr "購買 GB 小時"
+msgid "Buy this amount"
+msgstr "購買此金額"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -7076,6 +7066,9 @@ msgstr "憑證保留在伺服器上"
 msgid "Credit balance"
 msgstr "額度餘額"
 
+msgid "Credits"
+msgstr "額度"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "位於packages/ui之外的跨功能元件——新建元件之前先來這裡看看"
 
@@ -7120,12 +7113,6 @@ msgstr "自訂"
 
 msgid "Custom agent…"
 msgstr "自訂代理程式…"
-
-msgid "Custom amount"
-msgstr "自訂數量"
-
-msgid "Custom amount of GB-hours"
-msgstr "自訂 GB 小時數量"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "shadcn元件集之外的自訂元件"
@@ -8460,8 +8447,8 @@ msgstr "請輸入一個值。"
 msgid "Enter a whole number"
 msgstr "輸入整數"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "請輸入 {minHours} 到 {maxHours} 之間的整數 GB 小時。"
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "請輸入 {minimum} 至 {maximum} 之間的金額。"
 
 msgid "Enter new value"
 msgstr "輸入新值"
@@ -9020,9 +9007,6 @@ msgstr "開啟新視窗失敗：{0}"
 
 msgid "Failed to open new window: {message}"
 msgstr "開啟新視窗失敗：{message}"
-
-msgid "Failed to open the billing portal"
-msgstr "開啟帳單門戶失敗"
 
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
@@ -12717,6 +12701,9 @@ msgstr "最小化"
 msgid "Minimize GitHub issues"
 msgstr "最小化GitHub議題"
 
+msgid "Minimum {minimum}"
+msgstr "最低 {minimum}"
+
 msgid "Minimum contrast"
 msgstr "最小對比度"
 
@@ -15239,6 +15226,13 @@ msgstr "原創元件"
 msgid "Other"
 msgstr "其他"
 
+msgctxt "amount"
+msgid "Other"
+msgstr "其他"
+
+msgid "Other amount"
+msgstr "其他金額"
+
 msgid "Other apps"
 msgstr "其他應用程式"
 
@@ -17198,6 +17192,9 @@ msgstr "正在遷移…"
 
 msgid "Remaining"
 msgstr "剩餘"
+
+msgid "Remaining balance"
+msgstr "剩餘餘額"
 
 msgid "rematch"
 msgstr "再來一局"
@@ -22224,9 +22221,6 @@ msgstr "討論串"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "三個步驟 · 涉及packages/ui和apps/desktop"
 
-msgid "Threshold"
-msgstr "門檻"
-
 msgid "Ticket to production under one day, median"
 msgstr "從工單到上線中位不足一天"
 
@@ -22428,9 +22422,6 @@ msgstr "最高等級。沒有更多可以達成的了。"
 msgid "top-level only"
 msgstr "僅頂層訊息"
 
-msgid "Top-up amount"
-msgstr "加值數量"
-
 msgid "Topic"
 msgstr "主題"
 
@@ -22445,6 +22436,9 @@ msgstr "自動化總數"
 
 msgid "Total cost"
 msgstr "總費用"
+
+msgid "Total due"
+msgstr "應付總額"
 
 msgid "Total spend"
 msgstr "總花費"
@@ -23826,11 +23820,11 @@ msgstr "觸發器觸發時，你選的 Mac 會開啟一個新工作區，代理�
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "關閉後，任何其他來源都無法存取此裝置上的檔案和工具。你仍可從這裡連線到遠端沙箱。<0>瞭解更多<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "當總餘額（方案額度和已購額度）低於"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "當總餘額（方案額度和已購額度）低於 {threshold} 時，加值 {amount}。"
+
+msgid "When the whole balance falls below"
+msgstr "當總餘額低於"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "點選側邊欄中檢測到的埠標記時開啟的位置。"

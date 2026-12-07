@@ -18,7 +18,7 @@ type BillingDetailsData = Outputs["billing"]["details"];
 type Invoices = Outputs["billing"]["invoices"];
 
 const GB_HOUR_PRICE = { amount: 0.06, interval: "month", billingUnits: 60 };
-const GB_HOUR_PACK = { amount: 6, interval: "one_off", billingUnits: 6000 };
+const GB_HOUR_PACK = { amount: 0.06, interval: "one_off", billingUnits: 60 };
 
 function seatLicense(
 	id: string,
@@ -258,13 +258,16 @@ export const BILLING_CLOUD_USAGE = {
 	resetsAt: PERIOD_END.toISOString(),
 	overagePerGbHour: 0.06,
 	boughtPerGbHour: null,
-	pack: { gbMinutes: 6000, price: 6 },
+	pack: { gbMinutes: 60, price: 0.06 },
 	remainingGbMinutes: 3747.1 * 60,
 	creditsUsd: {
 		allowanceAndCreditsRemainingUsd: 224.83,
 		purchasePresetsUsd: [30, 60, 150, 300],
 		purchaseMinUsd: 6,
 		purchaseMaxUsd: 1800,
+		autoTopupThresholdMinUsd: 0.06,
+		autoTopupThresholdMaxUsd: 6000,
+		autoTopupDefaultUsd: { thresholdUsd: 6, amountUsd: 60 },
 		autoTopup: null,
 	},
 } satisfies BillingCloudUsage;
@@ -339,3 +342,13 @@ export const INVOICES = [
 		dueDate: null,
 	},
 ] as Invoices;
+
+/** Answers `billing.creditQuote` as the server does for the $0.06 pack of 60 GB-minutes. */
+export function answerCreditQuote(input: unknown) {
+	const { usd } = input as { usd: number };
+	const price = Math.round(Math.floor(usd / 0.06 + 1e-9) * 6) / 100;
+	return {
+		purchaseUsd: price >= 6 && price <= 1800 ? price : null,
+		thresholdUsd: price >= 0.06 && price <= 6000 ? price : null,
+	};
+}

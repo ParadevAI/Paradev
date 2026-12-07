@@ -83,15 +83,15 @@ inner() {
 	mount -t overlay overlay -o "lowerdir=${LOWER},upperdir=${UPPER_FS}/upper,workdir=${UPPER_FS}/work,${OPTS}" "$MERGED"
 
 	# Every other mount (/proc, /dev, the agents drive) is carried in as it is.
-	local target
-	while read -r target; do
+	local target ro
+	while read -r target ro; do
 		case "$target" in
 			/ | "$STATE" | "$STATE"/* | "$DRIVE" | "$DRIVE"/* | /run | /run/* | /tmp) continue ;;
 		esac
 		[ -e "${MERGED}${target}" ] || { [ -d "$target" ] && mkdir -p "${MERGED}${target}" || : > "${MERGED}${target}"; }
 		mount --bind "$target" "${MERGED}${target}"
-		findmnt -no OPTIONS "$target" | grep -qE '(^|,)ro(,|$)' && mount -o remount,bind,ro "${MERGED}${target}"
-	done < <(findmnt -rn -o TARGET | sort -u | awk '{print length, $0}' | sort -n | cut -d' ' -f2-)
+		[ "$ro" = 1 ] && mount -o remount,bind,ro "${MERGED}${target}"
+	done < <(findmnt -rn -o TARGET,OPTIONS | awk '{ ro[$1] = ro[$1] || $2 ~ /(^|,)ro(,|$)/ } END { for (t in ro) print length(t), t, ro[t] }' | sort -n | cut -d' ' -f2-)
 
 	# Shared with outside: this boot's state, the logs the control plane reads,
 	# and the identity and Codex config it rewrites while the box serves.

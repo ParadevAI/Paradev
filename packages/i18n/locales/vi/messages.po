@@ -497,7 +497,6 @@ msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} tệp đã tồn tại trong {where}. Bạn có muốn thay thế chúng không?"
 
 #. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-giờ"
 
@@ -815,9 +814,6 @@ msgstr "{agentLabel} không cho phép bạn nhắn tin cho các agent con của 
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "Các phiên {agents} sẽ tiếp tục khi bạn mở workspace của chúng."
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount} ({hoursLabel} GB-giờ)"
 
 msgid "{appName} may be closed"
 msgstr "{appName} có thể đã đóng"
@@ -1417,9 +1413,6 @@ msgstr "{pullRequests} · vào {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# tin nhắn đang chờ trong hàng đợi} other {# tin nhắn đang chờ trong hàng đợi}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "{rate} mỗi GB-giờ. Được dùng sau mức sử dụng có trong gói và không bao giờ hết hạn."
 
 msgid "{readPercent}% read"
 msgstr "đã đọc {readPercent}%"
@@ -2390,11 +2383,11 @@ msgstr "Đã thêm {added}"
 msgid "Added {added} files to {where}"
 msgstr "Đã thêm {added} tệp vào {where}"
 
+msgid "Added {added} of credits."
+msgstr "Đã thêm {added} tín dụng."
+
 msgid "Added {addedOn}"
 msgstr "Đã thêm {addedOn}"
-
-msgid "Added {bought} GB-hours."
-msgstr "Đã thêm {bought} GB-giờ."
 
 msgid "Added {count} environment variables"
 msgstr "Đã thêm {count} biến môi trường"
@@ -2886,8 +2879,8 @@ msgstr "Ngoài ra: @superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "Luôn biết agent nào cần bạn, với thông báo dẫn thẳng tới agent đang bị chặn."
 
-msgid "Amount of GB-hours"
-msgstr "Số GB-giờ"
+msgid "Amount"
+msgstr "Số tiền"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "Agent hoàn thành trọn vẹn các thay đổi trên nhiều tệp."
@@ -4049,17 +4042,14 @@ msgstr "Người bấm nút"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "Nút, công tắc và gợi ý phím"
 
-msgid "Buy"
-msgstr "Mua"
+msgid "Buy {total} of credits"
+msgstr "Mua {total} tín dụng"
 
 msgid "Buy credits"
 msgstr "Mua tín dụng"
 
-msgid "Buy for {total}"
-msgstr "Mua với giá {total}"
-
-msgid "Buy GB-hours"
-msgstr "Mua GB-giờ"
+msgid "Buy this amount"
+msgstr "Mua số tiền này"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -7076,6 +7066,9 @@ msgstr "Thông tin xác thực được giữ trên máy chủ"
 msgid "Credit balance"
 msgstr "Số dư tín dụng"
 
+msgid "Credits"
+msgstr "Tín dụng"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Các component dùng chung nhiều tính năng, nằm ngoài packages/ui — hãy xem ở đây trước khi dựng cái mới"
 
@@ -7120,12 +7113,6 @@ msgstr "Tùy chỉnh"
 
 msgid "Custom agent…"
 msgstr "Agent tùy chỉnh…"
-
-msgid "Custom amount"
-msgstr "Số lượng tùy chọn"
-
-msgid "Custom amount of GB-hours"
-msgstr "Số GB-giờ tùy chọn"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "Component tùy chỉnh ngoài bộ shadcn"
@@ -8460,8 +8447,8 @@ msgstr "Hãy nhập một giá trị."
 msgid "Enter a whole number"
 msgstr "Nhập một số nguyên"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "Nhập số nguyên từ {minHours} đến {maxHours} GB-giờ."
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "Nhập số tiền từ {minimum} đến {maximum}."
 
 msgid "Enter new value"
 msgstr "Nhập giá trị mới"
@@ -9020,9 +9007,6 @@ msgstr "Không thể mở cửa sổ mới: {0}"
 
 msgid "Failed to open new window: {message}"
 msgstr "Không thể mở cửa sổ mới: {message}"
-
-msgid "Failed to open the billing portal"
-msgstr "Không thể mở cổng thanh toán"
 
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
@@ -12717,6 +12701,9 @@ msgstr "Thu nhỏ"
 msgid "Minimize GitHub issues"
 msgstr "Thu nhỏ issue GitHub"
 
+msgid "Minimum {minimum}"
+msgstr "Tối thiểu {minimum}"
+
 msgid "Minimum contrast"
 msgstr "Độ tương phản tối thiểu"
 
@@ -15239,6 +15226,13 @@ msgstr "Riêng của Paradev"
 msgid "Other"
 msgstr "Khác"
 
+msgctxt "amount"
+msgid "Other"
+msgstr "Khác"
+
+msgid "Other amount"
+msgstr "Số tiền khác"
+
 msgid "Other apps"
 msgstr "Ứng dụng khác"
 
@@ -17198,6 +17192,9 @@ msgstr "Đang chuyển…"
 
 msgid "Remaining"
 msgstr "Còn lại"
+
+msgid "Remaining balance"
+msgstr "Số dư còn lại"
 
 msgid "rematch"
 msgstr "tái đấu"
@@ -22224,9 +22221,6 @@ msgstr "Chuỗi"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Ba bước · động tới packages/ui và apps/desktop"
 
-msgid "Threshold"
-msgstr "Ngưỡng"
-
 msgid "Ticket to production under one day, median"
 msgstr "Từ ticket đến production dưới một ngày, tính trung vị"
 
@@ -22428,9 +22422,6 @@ msgstr "Hạng cao nhất. Không còn gì để vượt qua."
 msgid "top-level only"
 msgstr "chỉ cấp cao nhất"
 
-msgid "Top-up amount"
-msgstr "Số lượng nạp"
-
 msgid "Topic"
 msgstr "Chủ đề"
 
@@ -22445,6 +22436,9 @@ msgstr "Tổng số tự động hóa"
 
 msgid "Total cost"
 msgstr "Tổng chi phí"
+
+msgid "Total due"
+msgstr "Tổng thanh toán"
 
 msgid "Total spend"
 msgstr "Tổng chi tiêu"
@@ -23826,11 +23820,11 @@ msgstr "Khi trigger kích hoạt, chiếc Mac bạn chọn mở một workspace 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Khi tắt, không gì khác có thể truy cập tệp và công cụ trên thiết bị này. Bạn vẫn có thể kết nối tới sandbox từ xa từ đây. <0>Tìm hiểu thêm<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Khi tổng số dư (hạn mức và tín dụng) xuống dưới"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Khi tổng số dư (hạn mức và tín dụng) xuống dưới {threshold}, thêm {amount}."
+
+msgid "When the whole balance falls below"
+msgstr "Khi tổng số dư xuống dưới"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Nơi mở khi nhấp vào huy hiệu cổng phát hiện được ở thanh bên."

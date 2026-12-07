@@ -497,7 +497,6 @@ msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}中已存在{0}个文件。是否要替换它们？"
 
 #. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB 小时"
 
@@ -815,9 +814,6 @@ msgstr "{agentLabel} 不允许你向其子智能体发送消息。"
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "打开对应工作区时，{agents} 会话会恢复。"
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount}（{hoursLabel} GB 小时）"
 
 msgid "{appName} may be closed"
 msgstr "{appName}可能已关闭"
@@ -1417,9 +1413,6 @@ msgstr "{pullRequests} · 目标 {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {队列中有 # 条消息等待} other {队列中有 # 条消息等待}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "每 GB 小时 {rate}。在套餐包含的用量之后使用，永不过期。"
 
 msgid "{readPercent}% read"
 msgstr "已读{readPercent}%"
@@ -2390,11 +2383,11 @@ msgstr "已添加 {added}"
 msgid "Added {added} files to {where}"
 msgstr "已向{where}添加{added}个文件"
 
+msgid "Added {added} of credits."
+msgstr "已添加 {added} 的额度。"
+
 msgid "Added {addedOn}"
 msgstr "添加于 {addedOn}"
-
-msgid "Added {bought} GB-hours."
-msgstr "已添加 {bought} GB 小时。"
 
 msgid "Added {count} environment variables"
 msgstr "已添加 {count} 个环境变量"
@@ -2886,8 +2879,8 @@ msgstr "另有：@superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "随时知道哪个智能体需要你，通知可直接跳转到被阻塞的智能体。"
 
-msgid "Amount of GB-hours"
-msgstr "GB 小时数量"
+msgid "Amount"
+msgstr "金额"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "智能体能端到端完成跨文件改动。"
@@ -4049,17 +4042,14 @@ msgstr "按钮工"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "按钮、切换控件和键盘提示"
 
-msgid "Buy"
-msgstr "购买"
+msgid "Buy {total} of credits"
+msgstr "购买 {total} 的额度"
 
 msgid "Buy credits"
 msgstr "购买额度"
 
-msgid "Buy for {total}"
-msgstr "以 {total} 购买"
-
-msgid "Buy GB-hours"
-msgstr "购买 GB 小时"
+msgid "Buy this amount"
+msgstr "购买此金额"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -7076,6 +7066,9 @@ msgstr "凭据保留在服务器上"
 msgid "Credit balance"
 msgstr "额度余额"
 
+msgid "Credits"
+msgstr "额度"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "位于packages/ui之外的跨功能组件——新建组件之前先来这里看看"
 
@@ -7120,12 +7113,6 @@ msgstr "自定义"
 
 msgid "Custom agent…"
 msgstr "自定义智能体…"
-
-msgid "Custom amount"
-msgstr "自定义数量"
-
-msgid "Custom amount of GB-hours"
-msgstr "自定义 GB 小时数量"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "shadcn组件集之外的自定义组件"
@@ -8460,8 +8447,8 @@ msgstr "请输入一个值。"
 msgid "Enter a whole number"
 msgstr "输入整数"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "请输入 {minHours} 到 {maxHours} 之间的整数 GB 小时。"
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "请输入 {minimum} 至 {maximum} 之间的金额。"
 
 msgid "Enter new value"
 msgstr "输入新值"
@@ -9020,9 +9007,6 @@ msgstr "打开新窗口失败：{0}"
 
 msgid "Failed to open new window: {message}"
 msgstr "打开新窗口失败：{message}"
-
-msgid "Failed to open the billing portal"
-msgstr "打开账单门户失败"
 
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
@@ -12717,6 +12701,9 @@ msgstr "最小化"
 msgid "Minimize GitHub issues"
 msgstr "最小化GitHub议题"
 
+msgid "Minimum {minimum}"
+msgstr "最低 {minimum}"
+
 msgid "Minimum contrast"
 msgstr "最小对比度"
 
@@ -15239,6 +15226,13 @@ msgstr "原创组件"
 msgid "Other"
 msgstr "其他"
 
+msgctxt "amount"
+msgid "Other"
+msgstr "其他"
+
+msgid "Other amount"
+msgstr "其他金额"
+
 msgid "Other apps"
 msgstr "其他应用"
 
@@ -17198,6 +17192,9 @@ msgstr "正在迁移…"
 
 msgid "Remaining"
 msgstr "剩余"
+
+msgid "Remaining balance"
+msgstr "剩余余额"
 
 msgid "rematch"
 msgstr "再来一局"
@@ -22224,9 +22221,6 @@ msgstr "话题"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "三个步骤 · 涉及packages/ui和apps/desktop"
 
-msgid "Threshold"
-msgstr "阈值"
-
 msgid "Ticket to production under one day, median"
 msgstr "从工单到上线中位不足一天"
 
@@ -22428,9 +22422,6 @@ msgstr "最高等级。没有更多可以达成的了。"
 msgid "top-level only"
 msgstr "仅顶层消息"
 
-msgid "Top-up amount"
-msgstr "充值数量"
-
 msgid "Topic"
 msgstr "主题"
 
@@ -22445,6 +22436,9 @@ msgstr "自动化总数"
 
 msgid "Total cost"
 msgstr "总费用"
+
+msgid "Total due"
+msgstr "应付总额"
 
 msgid "Total spend"
 msgstr "总花费"
@@ -23826,11 +23820,11 @@ msgstr "触发器触发时，你选的 Mac 会打开一个新工作区，智能�
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "关闭后，其他设备无法访问本设备上的文件和工具。你仍可以从这里连接到远程沙箱。<0>了解更多<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "当总余额（套餐额度和已购额度）低于"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "当总余额（套餐额度和已购额度）低于 {threshold} 时，充值 {amount}。"
+
+msgid "When the whole balance falls below"
+msgstr "当总余额低于"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "点击侧边栏中检测到的端口标记时打开的位置。"

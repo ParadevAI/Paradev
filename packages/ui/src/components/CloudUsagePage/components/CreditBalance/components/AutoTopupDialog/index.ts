@@ -1,1 +1,1 @@
-export { AutoTopupDialog } from "./AutoTopupDialog";
+export { AutoTopupDialog, type TopupUsd } from "./AutoTopupDialog";

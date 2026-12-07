@@ -124,6 +124,26 @@ stamp drive.bound
 		);
 	});
 
+	test("the overlay carries each mount in once, parents first, read-only where it was", () => {
+		const read = /^\tdone < <\((findmnt .*)\)$/m.exec(overlayRoot)?.[1];
+		expect(read).toBeDefined();
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`findmnt() { printf '%s\\n' "/opt/agents ro,nosuid" "/ rw" "/dev rw,nosuid" "/dev/pts rw" "/etc/ca.pem ro"; }\n${read}`,
+			],
+			{ encoding: "utf8" },
+		);
+		expect(result.stdout.trim().split("\n")).toEqual([
+			"/ 0",
+			"/dev 0",
+			"/dev/pts 0",
+			"/etc/ca.pem 1",
+			"/opt/agents 1",
+		]);
+	});
+
 	test("the overlay's upper image is mounted through a direct-I/O loop device", () => {
 		const start = overlayRoot.indexOf("mount_upper_fs() {");
 		const image = join(

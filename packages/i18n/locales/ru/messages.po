@@ -497,7 +497,6 @@ msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "В {where} уже есть {0} таких файлов. Заменить их?"
 
 #. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} ГБ-часов"
 
@@ -815,9 +814,6 @@ msgstr "{agentLabel} не позволяет отправлять сообщен
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "Сеансы {agents} возобновятся, когда вы откроете их рабочее пространство."
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount} ({hoursLabel} ГБ-часов)"
 
 msgid "{appName} may be closed"
 msgstr "Возможно, {appName} закрыт"
@@ -1417,9 +1413,6 @@ msgstr "{pullRequests} · в {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# сообщение ждёт в очереди} few {# сообщения ждут в очереди} many {# сообщений ждут в очереди} other {# сообщения ждут в очереди}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "{rate} за ГБ-час. Расходуются после включённого в план использования и не сгорают."
 
 msgid "{readPercent}% read"
 msgstr "прочитано {readPercent}%"
@@ -2390,11 +2383,11 @@ msgstr "Добавлено: {added}"
 msgid "Added {added} files to {where}"
 msgstr "В {where} добавлено файлов: {added}"
 
+msgid "Added {added} of credits."
+msgstr "Добавлено кредитов на {added}."
+
 msgid "Added {addedOn}"
 msgstr "Добавлено {addedOn}"
-
-msgid "Added {bought} GB-hours."
-msgstr "Добавлено {bought} ГБ-часов."
 
 msgid "Added {count} environment variables"
 msgstr "Добавлено переменных окружения: {count}"
@@ -2886,8 +2879,8 @@ msgstr "Также: @superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "Всегда знайте, какому агенту вы нужны: уведомления ведут прямо к заблокированному агенту."
 
-msgid "Amount of GB-hours"
-msgstr "Количество ГБ-часов"
+msgid "Amount"
+msgstr "Сумма"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "Агент выполняет изменения в нескольких файлах от начала до конца."
@@ -4049,17 +4042,14 @@ msgstr "Нажиматель кнопок"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "Кнопки, переключатели и клавиатурные подсказки"
 
-msgid "Buy"
-msgstr "Купить"
+msgid "Buy {total} of credits"
+msgstr "Купить кредиты на {total}"
 
 msgid "Buy credits"
 msgstr "Купить кредиты"
 
-msgid "Buy for {total}"
-msgstr "Купить за {total}"
-
-msgid "Buy GB-hours"
-msgstr "Купить ГБ-часы"
+msgid "Buy this amount"
+msgstr "Купить на эту сумму"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -7076,6 +7066,9 @@ msgstr "Учётные данные остаются на сервере"
 msgid "Credit balance"
 msgstr "Баланс кредитов"
 
+msgid "Credits"
+msgstr "Кредиты"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Кросс-функциональные компоненты вне packages/ui — загляните сюда, прежде чем делать новый"
 
@@ -7120,12 +7113,6 @@ msgstr "Своя"
 
 msgid "Custom agent…"
 msgstr "Свой агент…"
-
-msgid "Custom amount"
-msgstr "Своё количество"
-
-msgid "Custom amount of GB-hours"
-msgstr "Своё количество ГБ-часов"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "Свои компоненты за пределами набора shadcn"
@@ -8460,8 +8447,8 @@ msgstr "Введите значение."
 msgid "Enter a whole number"
 msgstr "Введите целое число"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "Введите целое число от {minHours} до {maxHours} ГБ-часов."
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "Введите сумму от {minimum} до {maximum}."
 
 msgid "Enter new value"
 msgstr "Введите новое значение"
@@ -9020,9 +9007,6 @@ msgstr "Не удалось открыть новое окно: {0}"
 
 msgid "Failed to open new window: {message}"
 msgstr "Не удалось открыть новое окно: {message}"
-
-msgid "Failed to open the billing portal"
-msgstr "Не удалось открыть портал оплаты"
 
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
@@ -12717,6 +12701,9 @@ msgstr "Свернуть"
 msgid "Minimize GitHub issues"
 msgstr "Свернуть задачи GitHub"
 
+msgid "Minimum {minimum}"
+msgstr "Минимум {minimum}"
+
 msgid "Minimum contrast"
 msgstr "Минимальный контраст"
 
@@ -15239,6 +15226,13 @@ msgstr "Оригиналы"
 msgid "Other"
 msgstr "Прочее"
 
+msgctxt "amount"
+msgid "Other"
+msgstr "Другая"
+
+msgid "Other amount"
+msgstr "Другая сумма"
+
 msgid "Other apps"
 msgstr "Другие приложения"
 
@@ -17198,6 +17192,9 @@ msgstr "Перемещение…"
 
 msgid "Remaining"
 msgstr "Осталось"
+
+msgid "Remaining balance"
+msgstr "Оставшийся баланс"
 
 msgid "rematch"
 msgstr "реванш"
@@ -22224,9 +22221,6 @@ msgstr "Ветки"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Три шага · затрагивает packages/ui и apps/desktop"
 
-msgid "Threshold"
-msgstr "Порог"
-
 msgid "Ticket to production under one day, median"
 msgstr "От тикета до продакшена меньше суток, медиана"
 
@@ -22428,9 +22422,6 @@ msgstr "Высший уровень. Больше нечего брать."
 msgid "top-level only"
 msgstr "только верхний уровень"
 
-msgid "Top-up amount"
-msgstr "Объём пополнения"
-
 msgid "Topic"
 msgstr "Тема"
 
@@ -22445,6 +22436,9 @@ msgstr "Всего автоматизаций"
 
 msgid "Total cost"
 msgstr "Общая стоимость"
+
+msgid "Total due"
+msgstr "Итого к оплате"
 
 msgid "Total spend"
 msgstr "Общие расходы"
@@ -23826,11 +23820,11 @@ msgstr "Когда срабатывает триггер, выбранный Mac
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Если выключено, ничто извне не может получить доступ к файлам и инструментам на этом устройстве. Отсюда по-прежнему можно подключаться к удалённым песочницам. <0>Подробнее<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Когда общий баланс (включённый объём и кредиты) опустится ниже"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Когда общий баланс (включённый объём и кредиты) опустится ниже {threshold}, будет добавлено {amount}."
+
+msgid "When the whole balance falls below"
+msgstr "Когда общий баланс опустится ниже"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Куда ведут значки обнаруженных портов в боковой панели при клике."

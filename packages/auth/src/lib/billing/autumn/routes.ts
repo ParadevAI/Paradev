@@ -9,7 +9,6 @@ import {
 	gbHourPurchase,
 	gbHourPurchaseForUsd,
 	memberCapOf,
-	WHOLE_EPSILON,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import type { BetterAuthPlugin } from "better-auth";
@@ -45,6 +44,7 @@ import { invalidateOrganizationBilling } from "./plan-state";
 import { syncOrganizationSubscription } from "./projection";
 import {
 	ADMIN_EXPAND,
+	autoTopupThresholdGbMinutes,
 	type BillingRole,
 	checkoutSessionParams,
 	OWNER_EXPAND,
@@ -407,7 +407,7 @@ export const autumnBillingRoutes = {
 						.describe(
 							"False turns auto top-up off and keeps the stored threshold and amount; the other fields are then ignored.",
 						),
-					thresholdGbHours: z.number().int().min(0).optional(),
+					thresholdGbHours: z.number().int().optional(),
 					gbHours: z.number().int().positive().optional(),
 					thresholdUsd: z
 						.number()
@@ -465,16 +465,8 @@ export const autumnBillingRoutes = {
 					body.amountUsd,
 					body.gbHours,
 				);
-				const thresholdGbMinutes =
-					threshold.usd !== undefined
-						? Math.floor(
-								(threshold.usd * pack.gbMinutes) / pack.price + WHOLE_EPSILON,
-							)
-						: threshold.units * 60;
-				if (
-					thresholdGbMinutes > 100_000 * 60 ||
-					(threshold.usd !== undefined && thresholdGbMinutes < 1)
-				) {
+				const thresholdGbMinutes = autoTopupThresholdGbMinutes(pack, threshold);
+				if (thresholdGbMinutes === null) {
 					throw new APIError("BAD_REQUEST", {
 						message: "Set a top-up threshold within the allowed range.",
 					});
