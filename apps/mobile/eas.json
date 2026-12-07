@@ -83,6 +83,13 @@
 				"track": "internal",
 				"releaseStatus": "draft"
 			}
+		},
+		"release": {
+			"extends": "production",
+			"android": {
+				"track": "production",
+				"releaseStatus": "completed"
+			}
 		}
 	}
 }
