@@ -1288,6 +1288,9 @@ msgstr "{name}: 사용자당 월 {monthly}"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: 사용자당 월 {monthly}, 또는 연간 결제 시 {yearly}"
 
+msgid "{name}: search failed"
+msgstr "{name}: 검색하지 못했습니다"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names}은(는) 아직 이전 로그인을 사용 중입니다. 새 로그인을 사용하려면 다시 시작하세요."
 

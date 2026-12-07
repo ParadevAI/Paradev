@@ -1288,6 +1288,9 @@ msgstr "{name}: {monthly} per gebruiker/maand"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} per gebruiker/maand, of {yearly} bij jaarlijkse facturering"
 
+msgid "{name}: search failed"
+msgstr "{name}: zoeken mislukt"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} gebruikt nog je vorige aanmelding. Herstart om de nieuwe te gebruiken."
 

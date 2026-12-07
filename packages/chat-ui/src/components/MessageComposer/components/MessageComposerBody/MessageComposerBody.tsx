@@ -179,7 +179,7 @@ export function MessageComposerBody({
 		mentionProviders,
 		mentionQuery,
 	);
-	const sections = useMentionSources(
+	const { sections, failedProviders } = useMentionSources(
 		activeProviders,
 		mentionQuery != null || browseOpen,
 		mentionQuery ?? "",
@@ -543,6 +543,7 @@ export function MessageComposerBody({
 									<MentionMenu
 										activeDescendantOwner={editor.getRootElement()}
 										sections={sections}
+										failedProviders={failedProviders}
 										selectedIndex={selectedIndex}
 										onHighlight={setHighlightedIndex}
 										onSelect={(entry) => {

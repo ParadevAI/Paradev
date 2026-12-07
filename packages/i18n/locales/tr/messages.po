@@ -1288,6 +1288,9 @@ msgstr "{name}: kullanıcı başına aylık {monthly}"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: kullanıcı başına aylık {monthly} veya yıllık faturalandırmayla {yearly}"
 
+msgid "{name}: search failed"
+msgstr "{name}: arama başarısız oldu"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} hâlâ önceki oturum açma bilginizi kullanıyor. Yenisini kullanmak için yeniden başlatın."
 

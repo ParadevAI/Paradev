@@ -1288,6 +1288,9 @@ msgstr "{name}: {monthly} za uživatele/měsíc"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} za uživatele/měsíc, nebo {yearly} při roční fakturaci"
 
+msgid "{name}: search failed"
+msgstr "{name}: hledání se nezdařilo"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} stále používá vaše předchozí přihlášení. Restartujte, aby použil nové."
 

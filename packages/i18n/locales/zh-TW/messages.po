@@ -1288,6 +1288,9 @@ msgstr "{name}：每位使用者每月 {monthly}"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}：每位使用者每月 {monthly}，或按年計費 {yearly}"
 
+msgid "{name}: search failed"
+msgstr "{name}：搜尋失敗"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} 仍在使用你先前的登入。重新啟動以使用新的登入。"
 

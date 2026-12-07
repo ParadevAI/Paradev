@@ -1288,6 +1288,9 @@ msgstr "{name}: {monthly} за пользователя в месяц"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} за пользователя в месяц или {yearly} при оплате за год"
 
+msgid "{name}: search failed"
+msgstr "{name}: не удалось выполнить поиск"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} всё ещё использует ваш предыдущий вход. Перезапустите, чтобы использовать новый."
 
