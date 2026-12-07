@@ -3,7 +3,9 @@ import {
 	useQueries,
 	useQueryClient,
 } from "@tanstack/react-query";
+import { useIsFocused } from "expo-router";
 import { useCallback, useMemo } from "react";
+import { useSameMap } from "@/hooks/useSameMap";
 import { useStableHosts } from "@/hooks/useStableHosts";
 import {
 	getHostServiceClientByUrl,
@@ -55,6 +57,7 @@ export function useHostsWorkspaces(
 	hosts: readonly WorkspacesHost[],
 ): UseHostsWorkspacesResult {
 	const queryClient = useQueryClient();
+	const polling = useIsFocused();
 
 	const stableHosts = useStableHosts(hosts);
 
@@ -64,16 +67,18 @@ export function useHostsWorkspaces(
 		[stableHosts],
 	);
 
-	const byHost = useQueries({
+	const combined = useQueries({
 		queries: stableHosts.map((host) =>
 			hostWorkspacesQueryOptions(
 				host,
 				hostServiceUrl(host.organizationId, host.machineId),
 				listWorkspaces,
+				polling,
 			),
 		),
 		combine,
 	});
+	const byHost = useSameMap(combined);
 
 	const workspaces = useMemo(
 		() => [...byHost.values()].flatMap((state) => state.workspaces),

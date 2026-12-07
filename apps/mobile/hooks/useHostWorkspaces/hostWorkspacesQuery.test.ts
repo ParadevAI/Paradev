@@ -29,7 +29,12 @@ describe("useHostsWorkspaces queries", () => {
 				: Promise.resolve(rows);
 		const queries = (online: boolean) => [
 			{
-				...hostWorkspacesQueryOptions(host(online), "https://relay/m1", list),
+				...hostWorkspacesQueryOptions(
+					host(online),
+					"https://relay/m1",
+					list,
+					true,
+				),
 				retryDelay: 0,
 			},
 		];

@@ -1,7 +1,9 @@
 import type { TagFolderSettingInput } from "@superset/shared/workspace-tag-folders";
 import { type UseQueryResult, useQueries } from "@tanstack/react-query";
+import { useIsFocused } from "expo-router";
 import { useCallback } from "react";
 import type { WorkspacesHost } from "@/hooks/useHostWorkspaces";
+import { useSameMap } from "@/hooks/useSameMap";
 import { useStableHosts } from "@/hooks/useStableHosts";
 import {
 	getHostServiceClientByUrl,
@@ -29,6 +31,7 @@ export function useHostTagFolders(
 	hosts: readonly WorkspacesHost[],
 ): Map<string, TagFolderSettingInput[]> {
 	const stableHosts = useStableHosts(hosts);
+	const polling = useIsFocused();
 
 	const combine = useCallback(
 		(results: UseQueryResult<TagFolderRows>[]) => {
@@ -47,12 +50,12 @@ export function useHostTagFolders(
 		[stableHosts],
 	);
 
-	return useQueries({
+	const byHost = useQueries({
 		queries: stableHosts.map((host) => {
 			const hostUrl = hostServiceUrl(host.organizationId, host.machineId);
 			return {
 				queryKey: hostTagFoldersQueryKey(host.machineId, host.organizationId),
-				enabled: host.isOnline,
+				enabled: host.isOnline && polling,
 				refetchInterval: TAG_FOLDERS_REFETCH_INTERVAL_MS,
 				networkMode: "always" as const,
 				retry: 1,
@@ -62,4 +65,5 @@ export function useHostTagFolders(
 		}),
 		combine,
 	});
+	return useSameMap(byHost);
 }

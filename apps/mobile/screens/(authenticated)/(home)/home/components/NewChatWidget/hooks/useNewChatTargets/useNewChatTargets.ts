@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { useQueries } from "@tanstack/react-query";
 import { compareDesc } from "date-fns";
+import { useIsFocused } from "expo-router";
 import { useMemo } from "react";
 import {
 	hostProjectsQueryOptions,
@@ -70,8 +71,11 @@ export function useNewChatTargets(workspaces: HostWorkspaceItem[] = []): {
 		[scopeHosts],
 	);
 
+	const polling = useIsFocused();
 	const projectListQueries = useQueries({
-		queries: scopedHosts.map(({ host }) => hostProjectsQueryOptions(host)),
+		queries: scopedHosts.map(({ host }) =>
+			hostProjectsQueryOptions(host, polling),
+		),
 	});
 
 	const targets = useMemo<NewChatTarget[]>(() => {

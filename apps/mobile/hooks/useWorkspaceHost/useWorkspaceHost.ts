@@ -1,5 +1,6 @@
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { useQueries } from "@tanstack/react-query";
+import { useIsFocused } from "expo-router";
 import { useMemo } from "react";
 import {
 	type CloudWorkspaceRow,
@@ -8,6 +9,8 @@ import {
 import {
 	getHostWorkspacesQueryKey,
 	type HostWorkspaceRow,
+	ownWorkspaceRefetchInterval,
+	shareEqualRows,
 } from "@/hooks/useHostWorkspaces";
 import { type OrgHost, useOrgHosts } from "@/hooks/useOrgHosts";
 import { type SandboxTarget, useSandboxAccess } from "@/hooks/useSandboxAccess";
@@ -27,6 +30,7 @@ function sandboxWorkspacesQuery(target: SandboxTarget, organizationId: string) {
 	return {
 		queryKey: getHostWorkspacesQueryKey(target.workspaceId, organizationId),
 		refetchInterval: SANDBOX_REFETCH_INTERVAL_MS,
+		structuralSharing: shareEqualRows,
 		retry: 1,
 		networkMode: "always" as const,
 		queryFn: async (): Promise<HostWorkspaceRow[]> => {
@@ -67,8 +71,10 @@ export interface WorkspaceHostResult {
  */
 export function useWorkspaceHost(
 	workspaceId: string | null,
+	{ refresh = false }: { refresh?: boolean } = {},
 ): WorkspaceHostResult {
 	const { hosts, query: hostsQuery } = useOrgHosts();
+	const polling = useIsFocused() && refresh;
 
 	const { workspaces: cloudRows, isReady: cloudReady } = useCloudWorkspaces();
 	const cloud = useMemo(
@@ -108,6 +114,8 @@ export function useWorkspaceHost(
 				),
 				enabled: workspaceId !== null,
 				staleTime: 30_000,
+				refetchInterval: ownWorkspaceRefetchInterval(workspaceId, polling),
+				structuralSharing: shareEqualRows,
 				retry: 1,
 				networkMode: "always" as const,
 				queryFn: async (): Promise<HostWorkspaceRow[]> =>

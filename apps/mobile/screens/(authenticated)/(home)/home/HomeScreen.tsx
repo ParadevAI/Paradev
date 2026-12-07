@@ -185,8 +185,14 @@ export function HomeScreen() {
 		() => scopeHosts.filter((host) => host.isOnline),
 		[scopeHosts],
 	);
-	const { terminalsByWorkspace, attentionByWorkspace } =
-		useHostsTerminals(onlineScopeHosts);
+	// The Lock Screen card mirrors these rows, so they stay live under a pushed screen.
+	const liveActivityEnabled = Boolean(
+		useFeatureFlag(FEATURE_FLAGS.MOBILE_LIVE_ACTIVITY),
+	);
+	const { terminalsByWorkspace, attentionByWorkspace } = useHostsTerminals(
+		onlineScopeHosts,
+		{ pollWhileCovered: liveActivityEnabled },
+	);
 
 	const { byHost: projectsByHost, isReady: projectsReady } =
 		useHostsProjects(scopeHosts);
@@ -201,9 +207,6 @@ export function HomeScreen() {
 	// app is open. Foreground-only for now: nothing server-side knows an agent
 	// needs attention yet, so the card goes stale (and says so) once the app
 	// closes. ActivityKit push updates are the follow-up that fixes that.
-	const liveActivityEnabled = Boolean(
-		useFeatureFlag(FEATURE_FLAGS.MOBILE_LIVE_ACTIVITY),
-	);
 	useAgentLiveActivity({
 		terminalsByWorkspace,
 		workspaces,
