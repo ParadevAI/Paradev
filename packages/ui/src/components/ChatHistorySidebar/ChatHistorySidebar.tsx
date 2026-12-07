@@ -93,6 +93,7 @@ export function ChatHistorySidebar({
 		end: INITIAL_ROWS,
 		rowHeight: DEFAULT_ROW_HEIGHT,
 	});
+	const [focusedId, setFocusedId] = useState<string | null>(null);
 
 	const items = toRailItems(messages);
 	const isShown = items.length >= MIN_ITEMS;
@@ -158,6 +159,11 @@ export function ChatHistorySidebar({
 
 	const start = Math.min(rowWindow.start, items.length);
 	const end = Math.min(rowWindow.end, items.length);
+	const focusedIndex = items.findIndex((item) => item.message.id === focusedId);
+	const rowIndexes = Array.from({ length: end - start }, (_, i) => start + i);
+	if (focusedIndex >= 0 && focusedIndex < start)
+		rowIndexes.unshift(focusedIndex);
+	if (focusedIndex >= end) rowIndexes.push(focusedIndex);
 
 	const handleRowEnter = (
 		row: HTMLElement,
@@ -203,13 +209,19 @@ export function ChatHistorySidebar({
 				className="chat-history-rail-list relative flex max-h-[min(70vh,40rem)] flex-col overflow-y-auto overscroll-contain [scrollbar-width:none]"
 				onScroll={updateRowWindow}
 			>
-				<div
-					className="shrink-0"
-					style={{ height: start * rowWindow.rowHeight }}
-				/>
-				{items.slice(start, end).map((item, offset) => {
-					const position = start + offset + 1;
-					return (
+				{rowIndexes.map((index, i) => {
+					const item = items[index];
+					if (item == null) return null;
+					const position = index + 1;
+					const gap = index - (i === 0 ? 0 : (rowIndexes[i - 1] ?? 0) + 1);
+					return [
+						gap > 0 && (
+							<div
+								key={`gap-${item.message.id}`}
+								className="shrink-0"
+								style={{ height: gap * rowWindow.rowHeight }}
+							/>
+						),
 						<button
 							key={item.message.id}
 							type="button"
@@ -233,17 +245,25 @@ export function ChatHistorySidebar({
 									y: event.clientY,
 								})
 							}
-							onFocus={(event) => handleRowEnter(event.currentTarget, item)}
+							onFocus={(event) => {
+								setFocusedId(item.message.id);
+								handleRowEnter(event.currentTarget, item);
+							}}
+							onBlur={() => setFocusedId(null)}
 						>
 							<span className="flex h-0.5 w-[30px] items-center">
 								<span className="chat-history-rail-marker" />
 							</span>
-						</button>
-					);
+						</button>,
+					];
 				})}
 				<div
 					className="shrink-0"
-					style={{ height: (items.length - end) * rowWindow.rowHeight }}
+					style={{
+						height:
+							(items.length - 1 - (rowIndexes.at(-1) ?? -1)) *
+							rowWindow.rowHeight,
+					}}
 				/>
 			</div>
 			<AnimatePresence>

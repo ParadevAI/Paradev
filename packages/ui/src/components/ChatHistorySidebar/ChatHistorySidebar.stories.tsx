@@ -221,3 +221,34 @@ export const LongChat: Story = {
 		);
 	},
 };
+
+/** A focused row stays mounted when the rail scrolls far away from it. */
+export const FocusedRowScrolledAway: Story = {
+	args: { messages: longChat },
+	render: SidebarOnly.render,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const firstRow = canvas.getByRole("button", {
+			name: "Jump to user message 1",
+		});
+		const list = firstRow.parentElement as HTMLElement;
+		firstRow.focus();
+
+		list.scrollTop = list.scrollHeight;
+		const lastRow = await canvas.findByRole("button", {
+			name: "Jump to user message 1000",
+		});
+		expect(document.activeElement).toHaveAccessibleName(
+			"Jump to user message 1",
+		);
+		expect(firstRow.offsetTop).toBe(0);
+		expect(lastRow.offsetTop).toBe(999 * firstRow.offsetHeight);
+
+		list.scrollTop = 0;
+		await canvas.findByRole("button", { name: "Jump to user message 2" });
+		await userEvent.tab();
+		expect(document.activeElement).toHaveAccessibleName(
+			"Jump to user message 2",
+		);
+	},
+};
