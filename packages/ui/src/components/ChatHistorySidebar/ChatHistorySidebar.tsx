@@ -207,6 +207,7 @@ export function ChatHistorySidebar({
 			onPointerLeave={() => safeTriangle.containerPointerLeave()}
 			onBlur={(event) => {
 				if (!event.currentTarget.contains(event.relatedTarget)) {
+					setFocusedId(null);
 					safeTriangle.forceClose();
 				}
 			}}
@@ -215,11 +216,6 @@ export function ChatHistorySidebar({
 				ref={listRef}
 				className="chat-history-rail-list relative flex max-h-[min(70vh,40rem)] flex-col overflow-y-auto overscroll-contain [scrollbar-width:none]"
 				onScroll={updateRowWindow}
-				onBlur={(event) => {
-					if (!event.currentTarget.contains(event.relatedTarget)) {
-						setFocusedId(null);
-					}
-				}}
 			>
 				{rowIndexes.flatMap((index, i) => {
 					const item = items[index];

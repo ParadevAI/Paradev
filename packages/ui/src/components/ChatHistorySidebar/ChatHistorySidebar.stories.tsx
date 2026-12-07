@@ -236,8 +236,16 @@ export const FocusedRowScrolledAway: Story = {
 		const list = focusedRow.parentElement as HTMLElement;
 		focusedRow.focus();
 
-		list.scrollTop = 100;
-		await findRow(80);
+		const scrolled = new Promise((resolve) =>
+			list.addEventListener("scroll", resolve, { once: true }),
+		);
+		list.scrollTop = 200;
+		await scrolled;
+		await waitFor(() =>
+			expect(
+				canvas.queryByRole("button", { name: "Jump to user message 1" }),
+			).toBeNull(),
+		);
 		expect(document.activeElement).toBe(focusedRow);
 
 		list.scrollTop = list.scrollHeight;
