@@ -650,6 +650,44 @@ const STATES = {
 		},
 		unavailable: [],
 	},
+	unlimited: {
+		eventsGbHours: 15200,
+		allowance: {
+			includedGbHours: null,
+			usedGbHours: 15200,
+			overageGbHours: 0,
+			prepaidRemainingGbHours: 0,
+			usedUsd: 912,
+			includedUsd: null,
+			overageUsd: 0,
+			seats: 14,
+			bought: null,
+			freeCredits: null,
+			extraUsageLimit: null,
+			limitReached: false,
+			resetsAt: PERIOD_END,
+		},
+		unavailable: [],
+	},
+	unlimitedBought: {
+		eventsGbHours: 15200,
+		allowance: {
+			includedGbHours: null,
+			usedGbHours: 15200,
+			overageGbHours: 0,
+			prepaidRemainingGbHours: 5000,
+			usedUsd: 912,
+			includedUsd: null,
+			overageUsd: 0,
+			seats: 14,
+			bought: { usedGbHours: 0, totalGbHours: 5000, usedUsd: 0, totalUsd: 300 },
+			freeCredits: null,
+			extraUsageLimit: null,
+			limitReached: false,
+			resetsAt: PERIOD_END,
+		},
+		unavailable: [],
+	},
 } satisfies Record<
 	string,
 	{
@@ -786,21 +824,6 @@ function withoutPrices<T>(value: T): T {
 				: withoutPrices(item),
 		]),
 	) as T;
-}
-
-/** A plan with unlimited GB-minutes, as the router returns it: priced at the list rate, with no allowance. */
-export function unlimitedArgs() {
-	const args = overviewArgs("northwind");
-	const list = structuredClone(args.periods.data as CloudPeriods);
-	for (const item of list.items) {
-		if (!item.closed) Object.assign(item, { allowance: null, unavailable: [] });
-	}
-	return {
-		...args,
-		periods: query(list),
-		period:
-			list.items[args.periods.data?.items.indexOf(args.period as never) ?? 0],
-	};
 }
 
 /** The overview with no rate, as the router returns it for a billing fault. */

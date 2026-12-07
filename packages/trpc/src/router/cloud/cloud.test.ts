@@ -758,14 +758,17 @@ test("an unlimited plan has monthly periods from its subscription's start, price
 		});
 		const periods = await unlimited.periods.list({});
 		expect(periods.ratePerGbHour).toBe(0.06);
-		expect(periods.items[0]).toMatchObject({
+		const [open] = periods.items;
+		expect(open).toMatchObject({
 			id: "2026-11-22",
 			start: new Date("2026-11-22T23:40:49.885Z"),
 			end: new Date("2026-12-22T23:40:49.885Z"),
 			closed: false,
-			allowance: null,
+			allowance: { includedGbHours: null, includedUsd: null, overageUsd: 0 },
 			unavailable: [],
 		});
+		expect(open?.allowance?.usedGbHours).toBe(open?.metrics.gbHours);
+		expect(open?.allowance?.usedUsd).toBe(open?.metrics.usageUsd);
 		const usage = await unlimited.usage.query({ range: NOVEMBER });
 		expect(usage.total).toMatchObject({ gbHours: 34, usageUsd: 2.04 });
 		const boots = await unlimited.boots.list({ range: NOVEMBER });

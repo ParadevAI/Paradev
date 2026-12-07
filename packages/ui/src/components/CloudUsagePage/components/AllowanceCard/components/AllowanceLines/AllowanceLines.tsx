@@ -46,7 +46,7 @@ export function AllowanceLines({
 	};
 	const row = (line: HeldLine) => {
 		const used = format(line.used.usd);
-		const total = format(line.total.usd);
+		const total = line.total && format(line.total.usd);
 		return (
 			<Item key={line.kind} role="listitem" size="sm" className="px-0">
 				<ItemContent>
@@ -59,9 +59,13 @@ export function AllowanceLines({
 					</ItemTitle>
 				</ItemContent>
 				<ItemActions className="tabular-nums">
-					<Trans>
-						{used} of {total}
-					</Trans>
+					{total ? (
+						<Trans>
+							{used} of {total}
+						</Trans>
+					) : (
+						used
+					)}
 				</ItemActions>
 			</Item>
 		);

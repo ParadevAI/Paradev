@@ -41,6 +41,9 @@ export const NoRate: Story = {
 	args: { ...cardArgs("northwind"), ratePerGbHour: null },
 };
 export const Prepaid: Story = { args: cardArgs("prepaid") };
+/** Unlimited GB-minutes: the included row has no total and the card no bar. */
+export const Unlimited: Story = { args: cardArgs("unlimited") };
+export const UnlimitedBought: Story = { args: cardArgs("unlimitedBought") };
 export const LimitReached: Story = { args: cardArgs("limitReached") };
 export const ToppedUp: Story = { args: cardArgs("toppedUp") };
 export const FreeCredit: Story = { args: cardArgs("freeCredit") };

@@ -376,9 +376,12 @@ export function cloudRouterWith(deps: CloudDeps) {
 									? noAllowance("closed_period")
 									: !ctx.isAdmin
 										? noAllowance("owners_and_admins_only")
-										: ctx.unlimited
-											? { allowance: null, unavailable: [] }
-											: allowanceOf(cloudUsage, to, ctx.rate)),
+										: allowanceOf(
+												cloudUsage,
+												to,
+												ctx.rate,
+												ctx.unlimited ? metrics : undefined,
+											)),
 								metrics,
 							};
 						}),

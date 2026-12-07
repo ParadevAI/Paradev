@@ -226,7 +226,7 @@ class Ledger {
 			held: shown.held && $(shown.held.usd),
 			over: shown.over && $(shown.over.usd),
 			lines: shown.lines.map(
-				(line) => `${line.kind} ${$(line.used.usd)} of ${$(line.total.usd)}`,
+				(line) => `${line.kind} ${$(line.used.usd)} of ${line.total && $(line.total.usd)}`,
 			),
 		};
 	}

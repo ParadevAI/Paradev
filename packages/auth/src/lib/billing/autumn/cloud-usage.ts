@@ -179,10 +179,12 @@ function creditLine(credit: CloudUsage["bought"], rate: number | null) {
 	};
 }
 
+/** `periodUsage`: an unlimited plan's usage in the period, as its one-off balance counts all time. */
 export function allowanceOf(
 	cloudUsage: CloudUsage,
 	resetsAt: Date,
 	rate: number | null,
+	periodUsage?: { gbHours: number; usageUsd: number | null },
 ) {
 	const included = cloudUsage.includedGbMinutes;
 	const limit = cloudUsage.overageLimit;
@@ -205,11 +207,13 @@ export function allowanceOf(
 	return {
 		allowance: {
 			includedGbHours: included === null ? null : included / 60,
-			usedGbHours: cloudUsage.usedGbMinutes / 60,
+			usedGbHours: periodUsage?.gbHours ?? cloudUsage.usedGbMinutes / 60,
 			overageGbHours: cloudUsage.overageGbMinutes / 60,
 			prepaidRemainingGbHours: cloudUsage.prepaidGbMinutes / 60,
 			resetsAt,
-			usedUsd: gbMinutesUsd(cloudUsage.usedGbMinutes, rate),
+			usedUsd: periodUsage
+				? periodUsage.usageUsd
+				: gbMinutesUsd(cloudUsage.usedGbMinutes, rate),
 			includedUsd: included === null ? null : gbMinutesUsd(included, rate),
 			overageUsd: gbMinutesUsd(cloudUsage.overageGbMinutes, rate),
 			seats: cloudUsage.seats,

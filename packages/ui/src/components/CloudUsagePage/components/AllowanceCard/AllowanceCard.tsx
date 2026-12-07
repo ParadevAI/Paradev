@@ -54,7 +54,10 @@ export function AllowanceCard({
 		shown.used.usd,
 		...(shown.held ? [shown.held.usd] : []),
 		...(shown.over ? [shown.over.usd] : []),
-		...shown.lines.flatMap((line) => [line.used.usd, line.total.usd]),
+		...shown.lines.flatMap((line) => [
+			line.used.usd,
+			...(line.total ? [line.total.usd] : []),
+		]),
 	]);
 	const used = dollars(shown.used.usd);
 	const held = shown.held ? dollars(shown.held.usd) : null;
@@ -97,25 +100,27 @@ export function AllowanceCard({
 				</CardTitle>
 				<CardAction>{billing}</CardAction>
 			</CardHeader>
-			{shown.held && (
+			{shown.lines.length > 0 && (
 				<CardContent className="space-y-3">
-					<div
-						role="img"
-						aria-label={
-							over
-								? t`${used} used of ${held} (${over} overage)`
-								: t`${used} used of ${held}`
-						}
-						className="flex h-2.5 overflow-hidden rounded-full bg-foreground/15"
-					>
-						{segments.map((segment) => (
-							<span
-								key={segment.kind}
-								className={SEGMENT_COLORS[segment.kind]}
-								style={{ width: `${(segment.usd / scale) * 100}%` }}
-							/>
-						))}
-					</div>
+					{held && (
+						<div
+							role="img"
+							aria-label={
+								over
+									? t`${used} used of ${held} (${over} overage)`
+									: t`${used} used of ${held}`
+							}
+							className="flex h-2.5 overflow-hidden rounded-full bg-foreground/15"
+						>
+							{segments.map((segment) => (
+								<span
+									key={segment.kind}
+									className={SEGMENT_COLORS[segment.kind]}
+									style={{ width: `${(segment.usd / scale) * 100}%` }}
+								/>
+							))}
+						</div>
+					)}
 					<AllowanceLines
 						lines={shown.lines}
 						seats={seats}

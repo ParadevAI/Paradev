@@ -14,12 +14,13 @@ export type CloudAllowance = NonNullable<
 export interface HeldLine {
 	kind: "included" | "freeCredits" | "bought";
 	used: Amount;
-	total: Amount;
+	/** Null for an unlimited plan's included usage, which has no total. */
+	total: Amount | null;
 }
 
 export interface CloudUsageDisplay {
 	used: Amount;
-	/** Null when billing gives no breakdown: the card shows `used` only. */
+	/** Null when billing gives no breakdown, or on an unlimited plan. */
 	held: Amount | null;
 	/** Null unless billing will charge usage past what is held. */
 	over: Amount | null;
@@ -45,11 +46,7 @@ export function cloudUsageDisplay(
 	/** The organization's price of one GB-hour, from `cloud.periods.list`; null shows `metered` only. */
 	ratePerGbHour: number | null,
 ): CloudUsageDisplay {
-	if (
-		allowance?.includedGbHours == null ||
-		ratePerGbHour === null ||
-		allowance.usedGbHours < 0
-	) {
+	if (!allowance || ratePerGbHour === null || allowance.usedGbHours < 0) {
 		return {
 			used: {
 				gbHours: Math.max(0, metered.gbHours),
@@ -65,9 +62,10 @@ export function cloudUsageDisplay(
 		usd: gbHours * ratePerGbHour,
 	});
 	const billedOver = allowance.overageGbHours;
+	const unlimited = allowance.includedGbHours === null;
 	const includedUsed = Math.min(
 		Math.max(0, metered.gbHours - billedOver),
-		allowance.includedGbHours,
+		allowance.includedGbHours ?? Number.POSITIVE_INFINITY,
 	);
 	let rest = Math.max(0, metered.gbHours - billedOver - includedUsed);
 	const held = (["freeCredits", "bought"] as const).flatMap((kind) => {
@@ -94,7 +92,10 @@ export function cloudUsageDisplay(
 		{
 			kind: "included",
 			used: amount(includedUsed),
-			total: amount(allowance.includedGbHours),
+			total:
+				allowance.includedGbHours === null
+					? null
+					: amount(allowance.includedGbHours),
 		},
 		...credits,
 	];
@@ -102,7 +103,9 @@ export function cloudUsageDisplay(
 	const over = overageOff ? 0 : billedOver;
 	return {
 		used: sum([...lines.map((line) => line.used), amount(over)]),
-		held: sum(lines.map((line) => line.total)),
+		held: unlimited
+			? null
+			: sum(lines.flatMap((line) => (line.total ? [line.total] : []))),
 		over: over > 0 ? amount(over) : null,
 		lines,
 	};
