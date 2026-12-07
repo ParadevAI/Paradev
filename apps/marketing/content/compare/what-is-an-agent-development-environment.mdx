@@ -150,7 +150,7 @@ The usual pain is losing track: which terminal belongs to which task, which agen
 - **Sessions that persist**, so closing the app or restarting does not end the agent's work
 - **Resume**, so an interrupted agent continues its own session instead of starting over
 
-In Paradev, the Workspaces page groups every workspace by state (Needs attention, Working, Needs review, Idle, Merged), terminals run in a background daemon so agents keep running when you close or update the app, and supported agents resume their session after a restart. If you are new to worktrees, start with [Claude Code Worktrees](/compare/claude-code-worktrees) and [Git Worktrees for AI Coding Agents](/compare/git-worktrees-for-ai-agents).
+In Paradev, the Workspaces page groups every workspace by state (Needs attention, Working, Finished · unread, In review, Idle, Merged), terminals run in a background daemon so agents keep running when you close or update the app, and supported agents resume their session after a restart. If you are new to worktrees, start with [Claude Code Worktrees](/compare/claude-code-worktrees) and [Git Worktrees for AI Coding Agents](/compare/git-worktrees-for-ai-agents).
 
 ## Do You Need an ADE?
 
@@ -197,7 +197,7 @@ An ADE that creates and removes the worktree for you. In Paradev, a new worktree
 
 ### I use Claude Code every day and now have too many terminal sessions to keep track of. What tools would help me manage them?
 
-Put each task in its own workspace instead of its own terminal tab. Paradev shows every workspace in the sidebar and on a board sorted into Needs attention, Working, Needs review, and Idle, and it notifies you when Claude Code finishes or waits for input. Terminal tools such as cmux, tmux with Claude Squad, and herdr also group agent sessions if you want to stay in the terminal.
+Put each task in its own workspace instead of its own terminal tab. Paradev shows every workspace in the sidebar and on a board sorted into Needs attention, Working, Finished · unread, In review, and Idle, and it notifies you when Claude Code finishes or waits for input. Terminal tools such as cmux, tmux with Claude Squad, and herdr also group agent sessions if you want to stay in the terminal.
 
 ### I keep losing context when switching between coding-agent terminals. What tools make that workflow easier?
 

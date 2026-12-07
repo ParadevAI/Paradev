@@ -152,7 +152,7 @@ VS Code's Agents window also groups conversation, changes, and terminals per ses
 - **Agent sessions resume themselves.** If an agent's terminal dies from a crash, reboot, or killed process, the pane relaunches the agent with its resume command (for example `claude --resume <session-id>`) and shows a "Resuming…" pill. Sessions you closed on purpose stay closed. Resume args are set per agent under **Settings → Agents**.
 - **Pin what you'll come back to.** Right-click a workspace and choose **Pin to Sidebar** to keep it above your projects.
 - **Restore archived work.** A deleted workspace keeps a card in the **Deleted** or **Merged** lane of the workspaces board. **Restore** re-creates the worktree at its original path on its original branch. Only committed work comes back, and restore fails if the branch no longer exists locally or on the remote.
-- **Find state at a glance.** The board sorts workspaces into **Idle**, **Working**, **Needs attention**, and **Needs review** from agent status and PR state.
+- **Find state at a glance.** The board sorts workspaces into **Idle**, **Working**, **Needs attention**, **Finished · unread**, and **In review** from agent status and PR state.
 
 After a full reboot, terminal processes stop. Agents with a resume command come back on their own; restart the dev server with the **Run** button. See [agent sessions](https://docs.paradev.com/agent-sessions), [terminal](https://docs.paradev.com/terminal-integration), and [workspaces](https://docs.paradev.com/workspaces).
 

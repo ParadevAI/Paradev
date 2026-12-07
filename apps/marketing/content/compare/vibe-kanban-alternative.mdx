@@ -68,7 +68,7 @@ Most of a Vibe Kanban setup carries over, because both tools run the same CLI ag
 3. **Import your worktrees.** Open the **Import** tab in the New Workspace modal, or right-click the project and choose **Import untracked worktrees**. Paradev lists the Git worktrees registered in the repository, including ones Vibe Kanban created, and turns each into a workspace on its existing branch, with its unfinished changes. See [Workspaces](https://docs.paradev.com/workspaces).
 4. **Continue work in progress.** Open an imported workspace and start the agent you used before in that workspace: open a terminal there and run the agent, or run `paradev agents create --workspace <workspace-id> --agent claude --prompt "..."`. The agent works on the same branch and files. See the [CLI reference](https://docs.paradev.com/cli/cli-reference#paradev-agents-create).
 5. **Start new work from your open issues.** Connect Linear, use GitHub issues from your repositories, or create Paradev tasks in the app or with `paradev tasks create`. Then choose **Run in workspace** on a task and select an agent: Paradev creates a new workspace and worktree for each task, with the agent already working on the task as its prompt. **Run in workspace** does not reuse an imported worktree. See [Tasks](https://docs.paradev.com/tasks).
-6. **Watch the board.** The Workspaces page has a board with Working, Needs attention, Needs review, and Merged columns.
+6. **Watch the board.** The Workspaces page has a board with Working, Needs attention, Finished · unread, In review, and Merged columns.
 
 ### Which Vibe Kanban agents run in Paradev?
 
@@ -126,7 +126,7 @@ Vibe Kanban still runs, and the community keeps committing to it. If you are cho
 - **Import a worktree:** bring one Vibe Kanban worktree into Paradev, open its diff, and start your agent in that workspace to finish the work.
 - **Start a new task:** choose **Run in workspace** on an open issue and pick the agent you used in Vibe Kanban.
 - **Review in place:** inspect the diff, run your checks, and open a PR from the Changes pane.
-- **Watch the board:** follow workspaces from Working to Needs review to Merged.
+- **Watch the board:** follow workspaces from Working to In review to Merged.
 
 [Download Paradev](/download), then follow the [parallel-task walkthrough](/blog/parallel-coding-agents-guide).
 

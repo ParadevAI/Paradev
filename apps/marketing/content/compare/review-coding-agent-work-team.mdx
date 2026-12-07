@@ -59,7 +59,7 @@ A small team should use three records: the issue tracker's assignee for ownershi
 | What to track | Paradev | Linear with its coding agent | GitHub with Copilot cloud agent |
 | --- | --- | --- | --- |
 | **Ownership**: who answers for the task | The assignee on the task in **Tasks**, which lists Linear issues and Paradev-native tasks. A workspace links to its task with `--task`. | The issue assignee, one person at a time. Delegating the issue to an agent keeps the human as assignee. | Issue and pull request assignees, up to 10 each. |
-| **Status**: what the agent is doing now | The workspace's column on the Workspaces board: **Idle**, **Working**, **Needs attention**, **Needs review**, or **Merged** | The agent session on the issue, which teammates can follow and steer | The session in the repository's **Agents** tab, with session logs |
+| **Status**: what the agent is doing now | The workspace's column on the Workspaces board: **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, or **Merged** | The agent session on the issue, which teammates can follow and steer | The session in the repository's **Agents** tab, with session logs |
 | **Review**: who approves the change | The reviewers and review status on the PR in **Pull requests**, with filters such as *Awaiting review from you* | A draft pull request, with diffs in Linear's **Reviews** tab | The **Reviewers** on the pull request. Copilot asks you to review the pull request it opens. |
 
 In all three, the approval itself is a GitHub pull request review. Per [Linear's docs](https://linear.app/docs/linear-cloud-coding-agent), "Existing GitHub permissions and review requirements still determine what ships", and per its [assignment docs](https://linear.app/docs/assigning-issues), "The assignee remains responsible for the work, while the agent contributes on their behalf." GitHub's docs describe [assignees](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/assigning-issues-and-pull-requests-to-other-github-users) and [Copilot cloud agent](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent) sessions.
@@ -172,7 +172,7 @@ The Linear custom-script setup is another dispatch path: **Work on issue → Cus
 
 ### How does a small team track ownership, status, and review for several coding agents?
 
-Ownership is the human assignee on the issue. Status is the state of the agent's workspace or session. Review is the reviewer on the pull request. In Paradev, those are the task assignee in **Tasks**, the workspace's column on the Workspaces board (**Working**, **Needs attention**, **Needs review**, **Merged**), and the reviewers in the **Pull requests** view.
+Ownership is the human assignee on the issue. Status is the state of the agent's workspace or session. Review is the reviewer on the pull request. In Paradev, those are the task assignee in **Tasks**, the workspace's column on the Workspaces board (**Working**, **Needs attention**, **Finished · unread**, **In review**, **Merged**), and the reviewers in the **Pull requests** view.
 
 ### Who owns work that a coding agent produced?
 
