@@ -78,7 +78,7 @@ The session managers below differ mostly in two things: what status they show fo
 | [amux](https://github.com/mixpeek/amux) | Self-hosted web dashboard on tmux, with Mac and iPhone apps | Claude Code, Codex, Gemini CLI | Dock badge when agents need you | Holds delivery at a usage limit and resumes at the reset. On macOS, workers come back in their own conversation after a reboot. |
 | [Nimbalyst](https://github.com/Nimbalyst/nimbalyst) | Desktop app for macOS, Windows, and Linux, with an iOS app | Codex and Claude Code, with OpenCode and GitHub Copilot in alpha | Session kanban, and an iOS push when an agent is waiting | Search and resume sessions from the board. |
 | [Orca](https://github.com/stablyai/orca) | Desktop app for macOS, Windows, and Linux, with a mobile app | Any CLI agent | Mobile notification when an agent needs you | Not stated |
-| [Paradev](https://docs.paradev.com/agent-status) | Desktop app and `paradev` CLI | Any CLI agent | Board columns for Idle, Working, Needs attention, and Needs review, plus notifications when an agent finishes or waits for input | Agents keep running when you close the window or quit the app. If the terminal of an agent that has a resume command, such as Claude Code or Codex, dies from a crash or reboot, the pane relaunches the agent with that command. |
+| [Paradev](https://docs.paradev.com/agent-status) | Desktop app and `paradev` CLI | Any CLI agent | Board columns for Idle, Working, Needs attention, Finished · unread, and In review, plus notifications when an agent finishes or waits for input | Agents keep running when you close the window or quit the app. If the terminal of an agent that has a resume command, such as Claude Code or Codex, dies from a crash or reboot, the pane relaunches the agent with that command. |
 
 If all your sessions are Claude Code, try **Claude Code agent view** first. Run `claude agents` to see every background session in one list, with states such as Working, Needs input, Idle, Completed, and Failed. Start a background session with `claude --bg "task"`, or move an open session to the background with `/bg`. Dispatched sessions move into their own worktree under `.claude/worktrees/` before they edit files. See the [agent view docs](https://code.claude.com/docs/en/agent-view).
 
@@ -99,7 +99,7 @@ With plain tools, that is one `git worktree add` per task, a tmux session per wo
 1. **Start a task and move on.** Press **⌘N** and type the prompt. Each new branch-based workspace gets its own Git branch, working directory, and terminal sessions, so a second task does not touch the first.
 2. **Let the agents run.** Agents run in terminals that belong to a background terminal daemon, not to the app window. Closing the window or quitting the app does not stop them, and each terminal reattaches with its scrollback when you open Paradev again.
 3. **Wait for a notification, not a tab.** Paradev notifies you when an agent finishes or pauses for your input. Claude Code reports both states; some agents send no waiting-for-input signal, so they notify on completion only.
-4. **Collect results from the board.** The workspaces page sorts every workspace into **Idle**, **Working**, **Needs attention**, **Needs review**, and **Merged** from agent status and PR state. Open the ones in **Needs attention** and **Needs review** and leave the rest alone.
+4. **Collect results from the board.** The workspaces page sorts every workspace into **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, and **Merged** from agent status and PR state. Open the ones in **Needs attention** and **Finished · unread** and leave the rest alone.
 5. **Read what happened.** For Claude Code and Codex, `paradev agents read --workspace <workspace-id> --terminal <terminal-id>` returns the agent's saved conversation, including what scrolled off screen.
 
 To watch several workspaces at once, open more windows with **File → New Window**. Workspaces, terminals, and agents run on the host, so closing a window does not stop them. See [Keep Agents Running](https://docs.paradev.com/keep-agents-running) and [Multiple Windows](https://docs.paradev.com/multiple-windows).
@@ -110,7 +110,7 @@ To watch several workspaces at once, open more windows with **File → New Windo
 
 The best way is one board that groups every agent by state across all repositories, with the agents that need you at the top.
 
-In **Paradev**, every workspace in the sidebar has an activity strip that shows running agents and open ports. The **Workspaces** page has Board and List views with columns for **Idle**, **Working**, **Needs attention**, **Needs review**, and **Merged**. Each row shows agent status, diff size, PR checks, and last activity. Filter by project, PR state, agent, or device to sweep many repositories at once. See [Workspaces](https://docs.paradev.com/workspaces).
+In **Paradev**, every workspace in the sidebar has an activity strip that shows running agents and open ports. The **Workspaces** page has Board and List views with columns for **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, and **Merged**. Each row shows agent status, diff size, PR checks, and last activity. Filter by project, PR state, agent, or device to sweep many repositories at once. See [Workspaces](https://docs.paradev.com/workspaces).
 
 Paradev gets status from lifecycle hooks it installs into each agent's config. The hooks report when an agent starts, finishes, or waits for input. Notifications name the project, workspace, agent, and status, and include the permission question when there is one. On macOS, the dock icon shows a badge for workspaces that need you. When Claude Code or Codex spawns subagents, they appear nested under their parent session. See [Agent Status](https://docs.paradev.com/agent-status).
 
@@ -223,7 +223,7 @@ Start with `claude agents` if every session is Claude Code: it groups background
 
 ### How can I work on several tasks at once while a coding agent runs?
 
-Give each task its own worktree and agent session, and let notifications tell you when one finishes or waits for input. Check a status view when you are ready to review, then read each result as a diff on its own branch. In Paradev, agents keep running when you close the window, and the board's **Needs attention** and **Needs review** columns hold the results that wait for you.
+Give each task its own worktree and agent session, and let notifications tell you when one finishes or waits for input. Check a status view when you are ready to review, then read each result as a diff on its own branch. In Paradev, agents keep running when you close the window, and the board's **Needs attention** and **Finished · unread** columns hold the results that wait for you.
 
 ### What is the best way to manage multiple Claude Code sessions?
 
