@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import { DashboardSidebarProjectRow } from "./DashboardSidebarProjectRow";
 
 const meta = {
@@ -38,6 +38,13 @@ export const CollapsedWithActiveWorkspace: Story = {
 
 export const Renaming: Story = {
 	args: { isRenaming: true },
+	play: async ({ canvasElement }) => {
+		const input = within(canvasElement).getByRole("textbox", {
+			name: "Project name",
+		});
+		await expect(input).toHaveValue("Billing service");
+		await waitFor(() => expect(input).toHaveFocus());
+	},
 };
 
 export const LongName: Story = {

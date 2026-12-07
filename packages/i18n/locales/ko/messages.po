@@ -496,10 +496,6 @@ msgstr "{0} 끝자리 {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}에 파일 {0}개가 이미 있습니다. 바꿀까요?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} GB 시간"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0} 설치됨"
@@ -1291,6 +1287,9 @@ msgstr "{name}: 사용자당 월 {monthly}"
 
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: 사용자당 월 {monthly}, 또는 연간 결제 시 {yearly}"
+
+msgid "{name}: search failed"
+msgstr "{name}: 검색하지 못했습니다"
 
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names}은(는) 아직 이전 로그인을 사용 중입니다. 새 로그인을 사용하려면 다시 시작하세요."
@@ -4051,6 +4050,9 @@ msgstr "크레딧 구매"
 msgid "Buy this amount"
 msgstr "이 금액 구매"
 
+msgid "Buying…"
+msgstr "구매 중…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "작성자: {0}"
@@ -4299,9 +4301,6 @@ msgstr "인증서 오류"
 
 msgid "Chain of Thought"
 msgstr "생각의 흐름"
-
-msgid "Change assignee"
-msgstr "담당자 변경"
 
 msgid "Change avatar"
 msgstr "아바타 변경"
@@ -4603,6 +4602,9 @@ msgstr "검사를 사용할 수 없음"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "{pluginLabel} 계정 선택"
+
+msgid "Choose a date"
+msgstr "날짜 선택"
 
 msgid "Choose a device"
 msgstr "기기 선택"
@@ -8375,6 +8377,9 @@ msgstr "이메일 지원"
 msgid "Embedded browser improvements"
 msgstr "내장 브라우저 개선"
 
+msgid "Emoji"
+msgstr "이모지"
+
 msgid "Empty"
 msgstr "비어 있음"
 
@@ -9847,9 +9852,6 @@ msgstr "관문"
 msgid "Gates open"
 msgstr "열린 관문"
 
-msgid "GB-hours"
-msgstr "GB 시간"
-
 msgid "General"
 msgstr "일반"
 
@@ -10583,6 +10585,9 @@ msgstr "유휴"
 
 msgid "Idle · branch pushed"
 msgstr "유휴 · 브랜치 푸시됨"
+
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "`paradev`를 찾을 수 없으면 같은 명령을 `superset`으로 실행하세요. 이전 이름을 쓰는 같은 CLI입니다."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "이전하기로 결정하면 브랜치를 저장하고 보관할 데이터를 내보내세요. 내보내기 파일로 Conductor 채팅을 {companyName}에 가져올 수는 없습니다."
@@ -12115,6 +12120,9 @@ msgstr "더 불러오는 중..."
 
 msgid "Loading more…"
 msgstr "더 불러오는 중…"
+
+msgid "Loading plans"
+msgstr "요금제 불러오는 중"
 
 msgid "Loading project…"
 msgstr "프로젝트 불러오는 중…"
@@ -14352,6 +14360,9 @@ msgstr "특정 날짜"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Mac에서는 Git이 Apple의 Command Line Tools에 포함되어 있습니다."
 
+msgid "On an older install, run"
+msgstr "이전 설치에서는 다음을 실행하세요:"
+
 msgid "On focus change"
 msgstr "포커스 변경 시"
 
@@ -15102,6 +15113,12 @@ msgstr "파일 열기"
 msgid "Opening folders"
 msgstr "폴더 열기"
 
+msgid "Opening GitHub…"
+msgstr "GitHub 여는 중…"
+
+msgid "Opening Google…"
+msgstr "Google 여는 중…"
+
 msgid "Opening in Chat Interface…"
 msgstr "채팅 인터페이스에서 여는 중…"
 
@@ -15752,6 +15769,9 @@ msgstr "{total} 결제"
 msgid "Pay now"
 msgstr "지금 결제"
 
+msgid "Paying…"
+msgstr "결제 중…"
+
 msgid "Payment failed."
 msgstr "결제에 실패했습니다."
 
@@ -15872,6 +15892,9 @@ msgstr "프로젝트 위치를 선택하세요"
 
 msgid "Pick a reason"
 msgstr "사유를 선택하세요"
+
+msgid "Pick a reason to send this report."
+msgstr "이 신고를 보내려면 사유를 선택하세요."
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "플러그인 마켓플레이스 파일이 있는 리포지토리를 선택하세요. Paradev가 지금 그리고 다시 동기화할 때마다 플러그인을 동기화합니다."
@@ -18760,6 +18783,9 @@ msgstr "보조"
 msgid "Secret Shift Lead"
 msgstr "비밀의 교대조장"
 
+msgid "Section name"
+msgstr "섹션 이름"
+
 msgid "Sections"
 msgstr "섹션"
 
@@ -19503,8 +19529,8 @@ msgstr "링크 메뉴 표시"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "내 Linear 분류 자동화의 최근 실행 10건을 보여 줘"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Paradev CLI로 무엇을 할 수 있는지 보여 주세요. `superset --help`와 `superset schema`를 실행해 명령을 확인한 다음, 내 계정에서 읽기 전용 명령 몇 가지를 실행해 보세요: `superset workspaces list`, `superset tasks list`, `superset automations list`, `superset hosts list`. 알게 된 내용을 요약하고 내 워크플로에서 CLI를 사용하거나 스크립트로 활용할 수 있는 방법 세 가지를 제안해 주세요. 아무것도 만들거나 바꾸거나 삭제하지 마세요."
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Paradev CLI로 무엇을 할 수 있는지 보여 주세요. `paradev --help`와 `paradev schema`를 실행해 명령을 확인한 다음, 내 계정에서 읽기 전용 명령 몇 가지를 실행해 보세요: `paradev workspaces list`, `paradev tasks list`, `paradev automations list`, `paradev hosts list`. 알게 된 내용을 요약하고 내 워크플로에서 CLI를 사용하거나 스크립트로 활용할 수 있는 방법 세 가지를 제안해 주세요. 아무것도 만들거나 바꾸거나 삭제하지 마세요."
 
 msgid "Show more"
 msgstr "더 보기"
@@ -20766,6 +20792,9 @@ msgstr "워크스페이스 전환"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0}에 {nextPlanName}(으)로 전환됩니다."
+
+msgid "Switching…"
+msgstr "전환 중…"
 
 msgid "Symbol, light"
 msgstr "심볼, 밝은 색"
@@ -23303,6 +23332,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway에서 이 키를 거부했습니다."
+
+msgid "Verification code"
+msgstr "인증 코드"
 
 msgid "Verified and saved"
 msgstr "확인 후 저장됨"

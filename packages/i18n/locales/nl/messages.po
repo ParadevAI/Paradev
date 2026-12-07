@@ -496,10 +496,6 @@ msgstr "{0} eindigend op {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} bestanden bestaan al in {where}. Wil je ze vervangen?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} GB-uren"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0} geïnstalleerd"
@@ -1291,6 +1287,9 @@ msgstr "{name}: {monthly} per gebruiker/maand"
 
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} per gebruiker/maand, of {yearly} bij jaarlijkse facturering"
+
+msgid "{name}: search failed"
+msgstr "{name}: zoeken mislukt"
 
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} gebruikt nog je vorige aanmelding. Herstart om de nieuwe te gebruiken."
@@ -4051,6 +4050,9 @@ msgstr "Tegoed kopen"
 msgid "Buy this amount"
 msgstr "Dit bedrag kopen"
 
+msgid "Buying…"
+msgstr "Bezig met kopen…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "door {0}"
@@ -4299,9 +4301,6 @@ msgstr "Certificaatfout"
 
 msgid "Chain of Thought"
 msgstr "Gedachtegang"
-
-msgid "Change assignee"
-msgstr "Toegewezen persoon wijzigen"
 
 msgid "Change avatar"
 msgstr "Avatar wijzigen"
@@ -4603,6 +4602,9 @@ msgstr "Checks niet beschikbaar"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Kies een {pluginLabel}-account"
+
+msgid "Choose a date"
+msgstr "Kies een datum"
 
 msgid "Choose a device"
 msgstr "Kies een apparaat"
@@ -8375,6 +8377,9 @@ msgstr "Support e-mailen"
 msgid "Embedded browser improvements"
 msgstr "Verbeteringen aan de ingebouwde browser"
 
+msgid "Emoji"
+msgstr "Emoji"
+
 msgid "Empty"
 msgstr "Leeg"
 
@@ -9847,9 +9852,6 @@ msgstr "Drempels"
 msgid "Gates open"
 msgstr "Open drempels"
 
-msgid "GB-hours"
-msgstr "GB-uren"
-
 msgid "General"
 msgstr "Algemeen"
 
@@ -10583,6 +10585,9 @@ msgstr "Inactief"
 
 msgid "Idle · branch pushed"
 msgstr "Inactief · branch gepusht"
+
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "Als `paradev` niet wordt gevonden, voer dan hetzelfde commando uit met `superset`: dat is dezelfde CLI onder zijn vroegere naam."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Als je overstapt, sla je branches op en exporteer de gegevens die je wilt bewaren. Exports importeren geen Conductor-chats in {companyName}."
@@ -12115,6 +12120,9 @@ msgstr "Meer laden..."
 
 msgid "Loading more…"
 msgstr "Meer laden…"
+
+msgid "Loading plans"
+msgstr "Abonnementen laden"
 
 msgid "Loading project…"
 msgstr "Project laden…"
@@ -14352,6 +14360,9 @@ msgstr "Op een datum"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Op een Mac wordt Git geleverd met de Command Line Tools van Apple."
 
+msgid "On an older install, run"
+msgstr "Voer op een oudere installatie uit:"
+
 msgid "On focus change"
 msgstr "Bij focuswijziging"
 
@@ -15102,6 +15113,12 @@ msgstr "Bestanden openen"
 msgid "Opening folders"
 msgstr "Mappen openen"
 
+msgid "Opening GitHub…"
+msgstr "GitHub openen…"
+
+msgid "Opening Google…"
+msgstr "Google openen…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Openen in chatinterface…"
 
@@ -15752,6 +15769,9 @@ msgstr "{total} betalen"
 msgid "Pay now"
 msgstr "Nu betalen"
 
+msgid "Paying…"
+msgstr "Betalen…"
+
 msgid "Payment failed."
 msgstr "Betaling mislukt."
 
@@ -15872,6 +15892,9 @@ msgstr "Kies een projectlocatie"
 
 msgid "Pick a reason"
 msgstr "Kies een reden"
+
+msgid "Pick a reason to send this report."
+msgstr "Kies een reden om deze melding te versturen."
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Kies een repository met een plugin-marketplacebestand. Paradev synchroniseert de plugins nu en telkens als je opnieuw synchroniseert."
@@ -18760,6 +18783,9 @@ msgstr "Secundair"
 msgid "Secret Shift Lead"
 msgstr "Geheime Ploegleider"
 
+msgid "Section name"
+msgstr "Sectienaam"
+
 msgid "Sections"
 msgstr "Secties"
 
@@ -19503,8 +19529,8 @@ msgstr "Linkmenu tonen"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "Laat de laatste 10 runs zien van mijn Linear-triage-automatisering"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Laat me zien wat de Paradev-CLI kan. Voer `superset --help` en `superset schema` uit om de commando's te zien en probeer daarna een paar alleen-lezen commando's op mijn account: `superset workspaces list`, `superset tasks list`, `superset automations list` en `superset hosts list`. Vat samen wat je hebt gevonden en stel drie manieren voor waarop ik de CLI in mijn workflow kan gebruiken of scripten. Maak, wijzig of verwijder niets."
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Laat me zien wat de Paradev-CLI kan. Voer `paradev --help` en `paradev schema` uit om de commando's te zien en probeer daarna een paar alleen-lezen commando's op mijn account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` en `paradev hosts list`. Vat samen wat je hebt gevonden en stel drie manieren voor waarop ik de CLI in mijn workflow kan gebruiken of scripten. Maak, wijzig of verwijder niets."
 
 msgid "Show more"
 msgstr "Meer tonen"
@@ -20766,6 +20792,9 @@ msgstr "Van werkruimte wisselen"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Gaat op {0} over naar {nextPlanName}."
+
+msgid "Switching…"
+msgstr "Overschakelen…"
 
 msgid "Symbol, light"
 msgstr "Symbool, licht"
@@ -23303,6 +23332,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway heeft deze sleutel geweigerd."
+
+msgid "Verification code"
+msgstr "Verificatiecode"
 
 msgid "Verified and saved"
 msgstr "Geverifieerd en opgeslagen"

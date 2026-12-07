@@ -490,10 +490,6 @@ msgstr "{0}, закінчується на {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "У {where} уже є такі файли ({0}). Замінити їх?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} ГБ-год"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0} встановлено"
@@ -1285,6 +1281,9 @@ msgstr "{name}: {monthly} за користувача на місяць"
 
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} за користувача на місяць або {yearly} у разі річної оплати"
+
+msgid "{name}: search failed"
+msgstr "{name}: не вдалося виконати пошук"
 
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} досі використовує ваш попередній вхід. Перезапустіть, щоб використати новий."
@@ -4045,6 +4044,9 @@ msgstr "Купити кредити"
 msgid "Buy this amount"
 msgstr "Купити на цю суму"
 
+msgid "Buying…"
+msgstr "Купівля…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "автор: {0}"
@@ -4293,9 +4295,6 @@ msgstr "Помилка сертифіката"
 
 msgid "Chain of Thought"
 msgstr "Хід міркувань"
-
-msgid "Change assignee"
-msgstr "Змінити виконавця"
 
 msgid "Change avatar"
 msgstr "Змінити аватар"
@@ -4597,6 +4596,9 @@ msgstr "Перевірки недоступні"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Виберіть обліковий запис {pluginLabel}"
+
+msgid "Choose a date"
+msgstr "Виберіть дату"
 
 msgid "Choose a device"
 msgstr "Виберіть пристрій"
@@ -8369,6 +8371,9 @@ msgstr "Написати в підтримку"
 msgid "Embedded browser improvements"
 msgstr "Покращення вбудованого браузера"
 
+msgid "Emoji"
+msgstr "Емодзі"
+
 msgid "Empty"
 msgstr "Порожньо"
 
@@ -9841,9 +9846,6 @@ msgstr "Пороги"
 msgid "Gates open"
 msgstr "Відкрито порогів"
 
-msgid "GB-hours"
-msgstr "ГБ-години"
-
 msgid "General"
 msgstr "Загальні"
 
@@ -10577,6 +10579,9 @@ msgstr "Простій"
 
 msgid "Idle · branch pushed"
 msgstr "Простоює · гілку запушено"
+
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "Якщо `paradev` не знайдено, виконай ту саму команду через `superset`: це той самий CLI під попередньою назвою."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Якщо вирішите перейти, збережіть гілки й експортуйте потрібні дані. Експорт не імпортує чати Conductor у {companyName}."
@@ -12109,6 +12114,9 @@ msgstr "Завантажуємо ще..."
 
 msgid "Loading more…"
 msgstr "Завантажуємо ще…"
+
+msgid "Loading plans"
+msgstr "Завантаження тарифів"
 
 msgid "Loading project…"
 msgstr "Завантаження проєкту…"
@@ -14346,6 +14354,9 @@ msgstr "У певну дату"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "На Mac Git входить до складу Command Line Tools від Apple."
 
+msgid "On an older install, run"
+msgstr "У старішій інсталяції виконайте"
+
 msgid "On focus change"
 msgstr "Під час зміни фокуса"
 
@@ -15096,6 +15107,12 @@ msgstr "Відкриття файлів"
 msgid "Opening folders"
 msgstr "Відкриття папок"
 
+msgid "Opening GitHub…"
+msgstr "Відкриваємо GitHub…"
+
+msgid "Opening Google…"
+msgstr "Відкриваємо Google…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Відкриття в інтерфейсі чату…"
 
@@ -15746,6 +15763,9 @@ msgstr "Сплатити {total}"
 msgid "Pay now"
 msgstr "Сплатити зараз"
 
+msgid "Paying…"
+msgstr "Оплата…"
+
 msgid "Payment failed."
 msgstr "Не вдалося здійснити оплату."
 
@@ -15866,6 +15886,9 @@ msgstr "Виберіть розташування проєкту"
 
 msgid "Pick a reason"
 msgstr "Виберіть причину"
+
+msgid "Pick a reason to send this report."
+msgstr "Виберіть причину, щоб надіслати скаргу."
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Виберіть репозиторій із файлом маркетплейсу плагінів. Paradev синхронізує його плагіни зараз і щоразу, коли ви знову запускаєте синхронізацію."
@@ -18754,6 +18777,9 @@ msgstr "Другорядний"
 msgid "Secret Shift Lead"
 msgstr "Таємний начальник зміни"
 
+msgid "Section name"
+msgstr "Назва розділу"
+
 msgid "Sections"
 msgstr "Розділи"
 
@@ -19497,8 +19523,8 @@ msgstr "Показати меню посилання"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "Покажи останні 10 запусків моєї автоматизації сортування Linear"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Покажи, що вміє Paradev CLI. Запусти `superset --help` і `superset schema`, щоб побачити команди, потім спробуй кілька команд лише для читання в моєму обліковому записі: `superset workspaces list`, `superset tasks list`, `superset automations list` і `superset hosts list`. Коротко опиши результати й запропонуй три способи використовувати CLI або писати з ним скрипти в моїй роботі. Нічого не створюй, не змінюй і не видаляй."
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Покажи, що вміє Paradev CLI. Запусти `paradev --help` і `paradev schema`, щоб побачити команди, потім спробуй кілька команд лише для читання в моєму обліковому записі: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` і `paradev hosts list`. Коротко опиши результати й запропонуй три способи використовувати CLI або писати з ним скрипти в моїй роботі. Нічого не створюй, не змінюй і не видаляй."
 
 msgid "Show more"
 msgstr "Показати більше"
@@ -20760,6 +20786,9 @@ msgstr "Змінити робочий простір"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Тариф зміниться на {nextPlanName} {0}."
+
+msgid "Switching…"
+msgstr "Перемикання…"
 
 msgid "Symbol, light"
 msgstr "Символ, світлий"
@@ -23297,6 +23326,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway відхилив цей ключ."
+
+msgid "Verification code"
+msgstr "Код підтвердження"
 
 msgid "Verified and saved"
 msgstr "Перевірено й збережено"

@@ -496,10 +496,6 @@ msgstr "{0} kết thúc bằng {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} tệp đã tồn tại trong {where}. Bạn có muốn thay thế chúng không?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} GB-giờ"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "Đã cài {0}"
@@ -1291,6 +1287,9 @@ msgstr "{name}: {monthly} mỗi người dùng/tháng"
 
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} mỗi người dùng/tháng, hoặc {yearly} khi thanh toán theo năm"
+
+msgid "{name}: search failed"
+msgstr "{name}: tìm kiếm không thành công"
 
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} vẫn dùng thông tin đăng nhập trước đây của bạn. Hãy khởi động lại để dùng thông tin mới."
@@ -4051,6 +4050,9 @@ msgstr "Mua tín dụng"
 msgid "Buy this amount"
 msgstr "Mua số tiền này"
 
+msgid "Buying…"
+msgstr "Đang mua…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "bởi {0}"
@@ -4299,9 +4301,6 @@ msgstr "Lỗi chứng chỉ"
 
 msgid "Chain of Thought"
 msgstr "Chuỗi suy luận"
-
-msgid "Change assignee"
-msgstr "Đổi người phụ trách"
 
 msgid "Change avatar"
 msgstr "Đổi ảnh đại diện"
@@ -4603,6 +4602,9 @@ msgstr "Không có thông tin check"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Chọn một tài khoản {pluginLabel}"
+
+msgid "Choose a date"
+msgstr "Chọn ngày"
 
 msgid "Choose a device"
 msgstr "Chọn thiết bị"
@@ -8375,6 +8377,9 @@ msgstr "Hỗ trợ qua email"
 msgid "Embedded browser improvements"
 msgstr "Cải tiến trình duyệt tích hợp"
 
+msgid "Emoji"
+msgstr "Biểu tượng cảm xúc"
+
 msgid "Empty"
 msgstr "Rỗng"
 
@@ -9847,9 +9852,6 @@ msgstr "Cổng"
 msgid "Gates open"
 msgstr "Cổng còn mở"
 
-msgid "GB-hours"
-msgstr "GB-giờ"
-
 msgid "General"
 msgstr "Chung"
 
@@ -10583,6 +10585,9 @@ msgstr "Nhàn rỗi"
 
 msgid "Idle · branch pushed"
 msgstr "Rảnh · đã push nhánh"
+
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "Nếu không tìm thấy `paradev`, hãy chạy cùng lệnh đó bằng `superset`: đó là cùng một CLI với tên cũ."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Nếu quyết định chuyển, hãy lưu các nhánh và xuất dữ liệu bạn muốn giữ. Tệp xuất không nhập các cuộc trò chuyện Conductor vào {companyName}."
@@ -12115,6 +12120,9 @@ msgstr "Đang tải thêm..."
 
 msgid "Loading more…"
 msgstr "Đang tải thêm…"
+
+msgid "Loading plans"
+msgstr "Đang tải các gói"
 
 msgid "Loading project…"
 msgstr "Đang tải dự án…"
@@ -14352,6 +14360,9 @@ msgstr "Vào một ngày"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Trên Mac, Git đi kèm với Command Line Tools của Apple."
 
+msgid "On an older install, run"
+msgstr "Trên bản cài đặt cũ hơn, hãy chạy"
+
 msgid "On focus change"
 msgstr "Khi thay đổi tiêu điểm"
 
@@ -15102,6 +15113,12 @@ msgstr "Mở tệp"
 msgid "Opening folders"
 msgstr "Mở thư mục"
 
+msgid "Opening GitHub…"
+msgstr "Đang mở GitHub…"
+
+msgid "Opening Google…"
+msgstr "Đang mở Google…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Đang mở trong giao diện chat…"
 
@@ -15752,6 +15769,9 @@ msgstr "Thanh toán {total}"
 msgid "Pay now"
 msgstr "Thanh toán ngay"
 
+msgid "Paying…"
+msgstr "Đang thanh toán…"
+
 msgid "Payment failed."
 msgstr "Thanh toán thất bại."
 
@@ -15872,6 +15892,9 @@ msgstr "Hãy chọn vị trí dự án"
 
 msgid "Pick a reason"
 msgstr "Chọn lý do"
+
+msgid "Pick a reason to send this report."
+msgstr "Chọn lý do để gửi báo cáo này."
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Chọn một repository có tệp marketplace plugin. Paradev đồng bộ plugin của nó ngay bây giờ và mỗi lần bạn đồng bộ lại."
@@ -18760,6 +18783,9 @@ msgstr "Secondary"
 msgid "Secret Shift Lead"
 msgstr "Trưởng ca bí mật"
 
+msgid "Section name"
+msgstr "Tên mục"
+
 msgid "Sections"
 msgstr "Các mục"
 
@@ -19503,8 +19529,8 @@ msgstr "Hiện menu liên kết"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "Cho tôi xem 10 lần chạy gần nhất của tự động hóa phân loại Linear"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Cho tôi xem Paradev CLI làm được gì. Chạy `superset --help` và `superset schema` để xem các lệnh, rồi thử vài lệnh chỉ đọc trên tài khoản của tôi: `superset workspaces list`, `superset tasks list`, `superset automations list` và `superset hosts list`. Tóm tắt những gì bạn tìm thấy và gợi ý ba cách tôi có thể dùng hoặc viết script với CLI trong quy trình làm việc. Không tạo, sửa hay xóa bất cứ thứ gì."
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Cho tôi xem Paradev CLI làm được gì. Chạy `paradev --help` và `paradev schema` để xem các lệnh, rồi thử vài lệnh chỉ đọc trên tài khoản của tôi: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` và `paradev hosts list`. Tóm tắt những gì bạn tìm thấy và gợi ý ba cách tôi có thể dùng hoặc viết script với CLI trong quy trình làm việc. Không tạo, sửa hay xóa bất cứ thứ gì."
 
 msgid "Show more"
 msgstr "Hiện thêm"
@@ -20766,6 +20792,9 @@ msgstr "Chuyển workspace"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Chuyển sang {nextPlanName} vào {0}."
+
+msgid "Switching…"
+msgstr "Đang chuyển đổi…"
 
 msgid "Symbol, light"
 msgstr "Biểu tượng, sáng"
@@ -23303,6 +23332,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway đã từ chối khóa này."
+
+msgid "Verification code"
+msgstr "Mã xác minh"
 
 msgid "Verified and saved"
 msgstr "Đã xác minh và lưu"

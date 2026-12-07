@@ -20,6 +20,7 @@ import {
 } from "../utils/billingDay";
 import { type Priced, priced } from "../utils/priced";
 import { usageRange } from "../utils/usageRange";
+import { ROWS_PER_PAGE } from "../utils/workspacesFilters";
 
 /**
  * Story data in the router's output shapes, for states the router can return. Each allowance
@@ -123,7 +124,7 @@ const STATUSES: WorkspaceRef["status"][] = [
 ];
 /** A boot's usual length before it sleeps. */
 const BOOT_HOURS = 3;
-/** One page of the boots table. */
+/** The most boots one workspace has, so its table has a second page. */
 const MAX_BOOTS = 25;
 const STOP_REASONS = ["idle", "user", "restarted", "idle"] as const;
 
@@ -650,6 +651,25 @@ const STATES = {
 		},
 		unavailable: [],
 	},
+	unlimited: {
+		eventsGbHours: 15200,
+		allowance: {
+			includedGbHours: null,
+			usedGbHours: 15200,
+			overageGbHours: 0,
+			prepaidRemainingGbHours: 0,
+			usedUsd: 912,
+			includedUsd: null,
+			overageUsd: 0,
+			seats: 14,
+			bought: null,
+			freeCredits: null,
+			extraUsageLimit: null,
+			limitReached: false,
+			resetsAt: PERIOD_END,
+		},
+		unavailable: [],
+	},
 } satisfies Record<
 	string,
 	{
@@ -698,7 +718,6 @@ function periodList(state: BillingState, member = false): CloudPeriods {
 		nextCursor: null,
 		ratePerGbHour: RATE,
 		boughtPerGbHour: RATE,
-		unlimited: false,
 	};
 }
 
@@ -766,7 +785,6 @@ export function noPeriodsArgs() {
 			nextCursor: null,
 			ratePerGbHour: RATE,
 			boughtPerGbHour: null,
-			unlimited: false,
 		}),
 		period: undefined,
 		...overviewQueries(
@@ -790,18 +808,11 @@ function withoutPrices<T>(value: T): T {
 	) as T;
 }
 
-/** The overview with no rate, as the router returns it: an unlimited plan, or (a billing fault) any other. */
-export function unpricedArgs(unlimited: boolean) {
+/** The overview with no rate, as the router returns it for a billing fault. */
+export function unpricedArgs() {
 	const { periods, period, byDay, byPerson, workspaces } =
 		overviewArgs("northwind");
 	const list = withoutPrices(periods.data as CloudPeriods);
-	list.unlimited = unlimited;
-	if (unlimited) {
-		for (const item of list.items) {
-			if (!item.closed)
-				Object.assign(item, { allowance: null, unavailable: [] });
-		}
-	}
 	return {
 		periods: query(list),
 		period: list.items[periods.data?.items.indexOf(period as never) ?? 0],
@@ -973,19 +984,21 @@ export function workspaceArgs(which: WorkspaceRef["status"] | "long") {
 		which === "long" ? (item) => item.key === "ws-1" : hasStatus(which),
 	) as Row;
 	const one = query(usage([row], [row], CURRENT));
+	const boots = source.boots.filter((boot) => boot.workspace?.id === row.key);
+	const rows = ROWS_PER_PAGE[0];
 	return {
 		periods: query(workspacesPeriods),
 		period: workspacesPeriods.items[0],
 		workspaceId: row.key ?? "",
 		workspace: one,
 		allTime: one,
-		boots: pagesQuery([
-			{
+		boots: pagesQuery(
+			Array.from({ length: Math.ceil(boots.length / rows) }, (_, i) => ({
 				range: CURRENT,
-				items: source.boots.filter((boot) => boot.workspace?.id === row.key),
+				items: boots.slice(i * rows, (i + 1) * rows),
 				nextCursor: null,
-			},
-		]),
+			})),
+		),
 	};
 }
 

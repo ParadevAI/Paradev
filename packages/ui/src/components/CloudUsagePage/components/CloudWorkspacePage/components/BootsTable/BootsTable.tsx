@@ -3,7 +3,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { MACHINE_SIZE_NAMES } from "@superset/shared/machine-size-names";
-import { Button } from "../../../../../ui/button";
+import { useEffect } from "react";
 import {
 	Table,
 	TableBody,
@@ -13,21 +13,46 @@ import {
 	TableRow,
 } from "../../../../../ui/table";
 import { useUsageFormat } from "../../../../hooks/useUsageFormat";
-import type { CloudBoots, CloudPages } from "../../../../types";
+import type { CloudBoots, CloudPages, WorkspacesRows } from "../../../../types";
+import type { Priced } from "../../../../utils/priced";
+import { Pager } from "../../../Pager";
 import { QueryStatus } from "../../../QueryStatus";
 import { ToneBadge } from "../../../ToneBadge";
 import { END_BADGES } from "./constants";
 import { bootEnd } from "./utils/bootEnd";
 
 interface BootsTableProps {
-	pages: CloudPages<CloudBoots>;
+	pages: CloudPages<Priced<CloudBoots>>;
+	rowCount: number;
+	/** 0-based. */
+	page: number;
+	onPage: (index: number) => void;
+	rows: WorkspacesRows;
+	onRows: (rows: WorkspacesRows) => void;
 }
 
-export function BootsTable({ pages }: BootsTableProps) {
+export function BootsTable({
+	pages,
+	rowCount,
+	page,
+	onPage,
+	rows,
+	onRows,
+}: BootsTableProps) {
 	const { i18n } = useLingui();
 	const { formatDateTime, formatList, formatNumber } = useFormat();
-	const { amount } = useUsageFormat();
-	const boots = pages.data?.pages.flatMap((page) => page.items) ?? [];
+	const { dollars } = useUsageFormat();
+	const loaded = pages.data?.pages ?? [];
+	const { hasNextPage, isFetchingNextPage, fetchNextPage } = pages;
+	const pageCount = Math.max(1, Math.ceil(rowCount / rows));
+	// Pages are cursor pages: a page from the URL is reached by loading the pages before it, up to the last page there is.
+	const wanted = Math.min(page, pageCount - 1);
+	const walking = !pages.isError && wanted >= loaded.length && hasNextPage;
+	useEffect(() => {
+		if (walking && !isFetchingNextPage) fetchNextPage();
+	}, [walking, isFetchingNextPage, fetchNextPage]);
+	const index = Math.max(0, Math.min(wanted, loaded.length - 1));
+	const boots = loaded[index]?.items ?? [];
 	const unit = (value: number, name: "hour" | "minute" | "second") =>
 		formatNumber(value, { style: "unit", unit: name, unitDisplay: "narrow" });
 	const duration = (minutes: number) => {
@@ -43,9 +68,12 @@ export function BootsTable({ pages }: BootsTableProps) {
 				});
 	};
 
-	if (!pages.data) {
+	if (walking || !pages.data) {
 		return (
-			<QueryStatus isError={pages.isError} onRetry={() => pages.refetch()} />
+			<QueryStatus
+				isError={!walking && pages.isError}
+				onRetry={() => pages.refetch()}
+			/>
 		);
 	}
 	return (
@@ -111,22 +139,24 @@ export function BootsTable({ pages }: BootsTableProps) {
 									)}
 								</TableCell>
 								<TableCell className="text-right tabular-nums">
-									{amount({ usd: boot.usageUsd, gbHours: boot.gbHours })}
+									{dollars(boot.usageUsd)}
 								</TableCell>
 							</TableRow>
 						);
 					})}
 				</TableBody>
 			</Table>
-			{pages.hasNextPage && (
-				<Button
-					variant="outline"
-					size="sm"
-					disabled={pages.isFetchingNextPage}
-					onClick={() => pages.fetchNextPage()}
-				>
-					<Trans>Show more</Trans>
-				</Button>
+			{rowCount > 0 && (
+				<Pager
+					pageSizes={loaded.map((page) => page.items.length)}
+					index={index}
+					rowCount={rowCount}
+					hasNextPage={hasNextPage}
+					isFetchingNextPage={isFetchingNextPage}
+					onPage={onPage}
+					rows={rows}
+					onRows={onRows}
+				/>
 			)}
 		</div>
 	);

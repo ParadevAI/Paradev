@@ -17,6 +17,7 @@ interface DollarFieldProps {
 	onTextChange: (text: string) => void;
 	onBlur: () => void;
 	autoFocus?: boolean;
+	disabled?: boolean;
 	minimum: string;
 	maximum: string;
 	invalid: boolean;
@@ -32,6 +33,7 @@ export function DollarField({
 	onTextChange,
 	onBlur,
 	autoFocus,
+	disabled,
 	minimum,
 	maximum,
 	invalid,
@@ -54,6 +56,7 @@ export function DollarField({
 					inputMode="decimal"
 					step={0.01}
 					autoFocus={autoFocus}
+					disabled={disabled}
 					value={text}
 					onChange={(event) => onTextChange(event.target.value)}
 					onBlur={onBlur}

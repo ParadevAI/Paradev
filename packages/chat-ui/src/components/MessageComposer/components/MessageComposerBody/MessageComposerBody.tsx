@@ -179,7 +179,7 @@ export function MessageComposerBody({
 		mentionProviders,
 		mentionQuery,
 	);
-	const sections = useMentionSources(
+	const { sections, failedProviders } = useMentionSources(
 		activeProviders,
 		mentionQuery != null || browseOpen,
 		mentionQuery ?? "",
@@ -509,6 +509,7 @@ export function MessageComposerBody({
 					contentEditable={
 						<ContentEditable
 							className="prompt-input-editor ph-no-capture"
+							aria-label={placeholder}
 							spellCheck
 						/>
 					}
@@ -542,6 +543,7 @@ export function MessageComposerBody({
 									<MentionMenu
 										activeDescendantOwner={editor.getRootElement()}
 										sections={sections}
+										failedProviders={failedProviders}
 										selectedIndex={selectedIndex}
 										onHighlight={setHighlightedIndex}
 										onSelect={(entry) => {

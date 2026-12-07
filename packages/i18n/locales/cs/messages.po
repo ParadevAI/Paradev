@@ -496,10 +496,6 @@ msgstr "{0} končící na {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "V {where} už existuje {0} souborů. Chcete je nahradit?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} GB-hodin"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0} nainstalováno"
@@ -1291,6 +1287,9 @@ msgstr "{name}: {monthly} za uživatele/měsíc"
 
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} za uživatele/měsíc, nebo {yearly} při roční fakturaci"
+
+msgid "{name}: search failed"
+msgstr "{name}: hledání se nezdařilo"
 
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} stále používá vaše předchozí přihlášení. Restartujte, aby použil nové."
@@ -4051,6 +4050,9 @@ msgstr "Koupit kredity"
 msgid "Buy this amount"
 msgstr "Koupit tuto částku"
 
+msgid "Buying…"
+msgstr "Nakupuji…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "od {0}"
@@ -4299,9 +4301,6 @@ msgstr "Chyba certifikátu"
 
 msgid "Chain of Thought"
 msgstr "Řetězec úvah"
-
-msgid "Change assignee"
-msgstr "Změnit řešitele"
 
 msgid "Change avatar"
 msgstr "Změnit avatar"
@@ -4603,6 +4602,9 @@ msgstr "Kontroly nejsou dostupné"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Vyberte účet {pluginLabel}"
+
+msgid "Choose a date"
+msgstr "Vyberte datum"
 
 msgid "Choose a device"
 msgstr "Vyberte zařízení"
@@ -8375,6 +8377,9 @@ msgstr "Podpora e-mailem"
 msgid "Embedded browser improvements"
 msgstr "Vylepšení vestavěného prohlížeče"
 
+msgid "Emoji"
+msgstr "Emoji"
+
 msgid "Empty"
 msgstr "Prázdné"
 
@@ -9847,9 +9852,6 @@ msgstr "Brány"
 msgid "Gates open"
 msgstr "Otevřené brány"
 
-msgid "GB-hours"
-msgstr "GB-hodiny"
-
 msgid "General"
 msgstr "Obecné"
 
@@ -10583,6 +10585,9 @@ msgstr "Nečinný"
 
 msgid "Idle · branch pushed"
 msgstr "Nečinné · větev odeslána"
+
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "Pokud `paradev` nenajdeš, spusť stejný příkaz se `superset`: je to stejné CLI pod dřívějším názvem."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Pokud se rozhodnete přejít, uložte větve a exportujte data, která chcete zachovat. Exporty neimportují chaty Conductor do {companyName}."
@@ -12115,6 +12120,9 @@ msgstr "Načítám další..."
 
 msgid "Loading more…"
 msgstr "Načítám další…"
+
+msgid "Loading plans"
+msgstr "Načítání tarifů"
 
 msgid "Loading project…"
 msgstr "Načítám projekt…"
@@ -14352,6 +14360,9 @@ msgstr "K datu"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Na Macu je Git součástí Command Line Tools od společnosti Apple."
 
+msgid "On an older install, run"
+msgstr "Ve starší instalaci spusťte"
+
 msgid "On focus change"
 msgstr "Při změně zaměření"
 
@@ -15102,6 +15113,12 @@ msgstr "Otevírání souborů"
 msgid "Opening folders"
 msgstr "Otevírání složek"
 
+msgid "Opening GitHub…"
+msgstr "Otevírání GitHubu…"
+
+msgid "Opening Google…"
+msgstr "Otevírání Googlu…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Otevírání v rozhraní chatu…"
 
@@ -15752,6 +15769,9 @@ msgstr "Zaplatit {total}"
 msgid "Pay now"
 msgstr "Zaplatit"
 
+msgid "Paying…"
+msgstr "Probíhá platba…"
+
 msgid "Payment failed."
 msgstr "Platba selhala."
 
@@ -15872,6 +15892,9 @@ msgstr "Vyberte umístění projektu"
 
 msgid "Pick a reason"
 msgstr "Vyberte důvod"
+
+msgid "Pick a reason to send this report."
+msgstr "Pro odeslání hlášení vyberte důvod."
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Vyberte repozitář se souborem marketplace pluginů. Paradev synchronizuje jeho pluginy nyní a při každé další synchronizaci."
@@ -18760,6 +18783,9 @@ msgstr "Secondary"
 msgid "Secret Shift Lead"
 msgstr "Tajný vedoucí směny"
 
+msgid "Section name"
+msgstr "Název sekce"
+
 msgid "Sections"
 msgstr "Sekce"
 
@@ -19503,8 +19529,8 @@ msgstr "Zobrazit nabídku odkazu"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "Ukaž mi posledních 10 běhů mé automatizace na třídění v Linearu"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Ukaž mi, co umí Paradev CLI. Spusť `superset --help` a `superset schema` pro přehled příkazů a pak vyzkoušej několik příkazů jen pro čtení na mém účtu: `superset workspaces list`, `superset tasks list`, `superset automations list` a `superset hosts list`. Shrň zjištění a navrhni tři způsoby, jak CLI používat nebo skriptovat v mém pracovním postupu. Nic nevytvářej, neměň ani nemaž."
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Ukaž mi, co umí Paradev CLI. Spusť `paradev --help` a `paradev schema` pro přehled příkazů a pak vyzkoušej několik příkazů jen pro čtení na mém účtu: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` a `paradev hosts list`. Shrň zjištění a navrhni tři způsoby, jak CLI používat nebo skriptovat v mém pracovním postupu. Nic nevytvářej, neměň ani nemaž."
 
 msgid "Show more"
 msgstr "Zobrazit více"
@@ -20766,6 +20792,9 @@ msgstr "Přepnout pracovní prostor"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Přejde na {nextPlanName} dne {0}."
+
+msgid "Switching…"
+msgstr "Přepínání…"
 
 msgid "Symbol, light"
 msgstr "Symbol, světlý"
@@ -23303,6 +23332,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway tento klíč odmítl."
+
+msgid "Verification code"
+msgstr "Ověřovací kód"
 
 msgid "Verified and saved"
 msgstr "Ověřeno a uloženo"

@@ -99,7 +99,7 @@ done
 if xprop -root _NET_SUPPORTING_WM_CHECK -display "$DISPLAY" 2>/dev/null | grep -q "window id"; then
 	log "window manager ready session=${session_pid}"
 else
-	log "window manager NOT ready after 30s"; tail -n 20 "${SUPERSET_LOG_DIR}/xfce4-session.log" 2>/dev/null
+	log "window manager NOT ready after 30s"
 fi
 log "ready"
 

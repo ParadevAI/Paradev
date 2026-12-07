@@ -391,12 +391,22 @@ export function claimFileWrites(
  * argv. The runner refuses to stack a second host-service on a live one, so
  * a wake that races a wake is harmless.
  */
-async function runBoot(sandbox: Sandbox, hostSecret: string): Promise<void> {
+async function runBoot(
+	sandbox: Sandbox,
+	hostSecret: string,
+	bootId: string | null | undefined,
+): Promise<void> {
 	await sandbox.runCommand({
 		cmd: "sudo",
-		args: ["--preserve-env=HOST_SERVICE_SECRET", BOOT_COMMAND],
+		args: [
+			"--preserve-env=HOST_SERVICE_SECRET,SUPERSET_SANDBOX_BOOT_ID",
+			BOOT_COMMAND,
+		],
 		detached: true,
-		env: { HOST_SERVICE_SECRET: hostSecret },
+		env: {
+			HOST_SERVICE_SECRET: hostSecret,
+			...(bootId ? { SUPERSET_SANDBOX_BOOT_ID: bootId } : {}),
+		},
 	});
 }
 
@@ -413,6 +423,7 @@ export async function provisionSandbox(args: {
 	kind?: Parameters<typeof claimTags>[0];
 	/** Resolved by a caller that checked it beside other work. */
 	agentsDrive?: string;
+	bootId?: string | null;
 }): Promise<{
 	providerSandboxId: string;
 	sandboxUrl: string;
@@ -491,7 +502,7 @@ export async function provisionSandbox(args: {
 			args.claim.identity,
 			claimFileWrites(args.claim.files ?? [], workspaceDrive),
 		);
-		await runBoot(sandbox, args.claim.hostSecret);
+		await runBoot(sandbox, args.claim.hostSecret, args.bootId);
 	});
 	return {
 		providerSandboxId: args.name,
@@ -612,6 +623,7 @@ export async function provisionOnDrive(args: {
 	environment: SandboxEnvironment;
 	claim: SandboxClaim & { workspaceDrive: string };
 	clock?: WakeClock;
+	bootId?: string | null;
 }): Promise<{
 	hostTarget: string;
 	answer: HostAnswer;
@@ -850,6 +862,8 @@ export async function wakeSandbox(args: {
 		vcpus: number;
 		resumedSession?: { sessionId: string | null; expiresAt: Date | null };
 	}) => Promise<void>;
+	/** The boot `beforeResume` authorized, read when boot starts. */
+	bootId?: () => string | null;
 	clock?: WakeClock;
 }): Promise<{
 	hostTarget: string;
@@ -972,7 +986,7 @@ export async function wakeSandbox(args: {
 		);
 		if (!serving) {
 			await Sentry.startSpan({ name: "start boot", op: "sandbox" }, () =>
-				runBoot(sandbox, args.claim.hostSecret),
+				runBoot(sandbox, args.claim.hostSecret, args.bootId?.()),
 			);
 		}
 		if (resumed && args.beforeResume) {

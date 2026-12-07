@@ -27,8 +27,8 @@ describe("createSazabiLogs", () => {
 			});
 			logs.emit({
 				level: "warn",
-				message: "box.memory_low",
-				attributes: { "memory.available_mb": 12, "box.event": true },
+				message: "box.logs.capped",
+				attributes: { "box.logs.cap": 1000, "log.source": "host-service" },
 			});
 			await logs.flush(1_000);
 		} finally {
@@ -52,11 +52,11 @@ describe("createSazabiLogs", () => {
 				timeUnixNano: String(AT * 1_000_000),
 				severityNumber: 13,
 				severityText: "warn",
-				body: { stringValue: "box.memory_low" },
+				body: { stringValue: "box.logs.capped" },
 				attributes: [
 					{ key: "organization.id", value: { stringValue: "org-1" } },
-					{ key: "memory.available_mb", value: { intValue: 12 } },
-					{ key: "box.event", value: { boolValue: true } },
+					{ key: "box.logs.cap", value: { intValue: 1000 } },
+					{ key: "log.source", value: { stringValue: "host-service" } },
 				],
 			}),
 		]);

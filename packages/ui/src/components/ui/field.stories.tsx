@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
 import {
@@ -136,28 +137,45 @@ export const ChoiceCards: Story = {
 				<FieldLabel htmlFor="field-run-local">
 					<Field orientation="horizontal">
 						<FieldContent>
-							<FieldTitle>This machine</FieldTitle>
-							<FieldDescription>
+							<FieldTitle id="field-run-local-title">This machine</FieldTitle>
+							<FieldDescription id="field-run-local-description">
 								A git worktree next to your checkout.
 							</FieldDescription>
 						</FieldContent>
-						<RadioGroupItem value="local" id="field-run-local" />
+						<RadioGroupItem
+							value="local"
+							id="field-run-local"
+							aria-labelledby="field-run-local-title"
+							aria-describedby="field-run-local-description"
+						/>
 					</Field>
 				</FieldLabel>
 				<FieldLabel htmlFor="field-run-cloud">
 					<Field orientation="horizontal">
 						<FieldContent>
-							<FieldTitle>Cloud</FieldTitle>
-							<FieldDescription>
+							<FieldTitle id="field-run-cloud-title">Cloud</FieldTitle>
+							<FieldDescription id="field-run-cloud-description">
 								A sandbox that keeps running when your laptop sleeps.
 							</FieldDescription>
 						</FieldContent>
-						<RadioGroupItem value="cloud" id="field-run-cloud" />
+						<RadioGroupItem
+							value="cloud"
+							id="field-run-cloud"
+							aria-labelledby="field-run-cloud-title"
+							aria-describedby="field-run-cloud-description"
+						/>
 					</Field>
 				</FieldLabel>
 			</RadioGroup>
 		</FieldSet>
 	),
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("radio", { name: "Cloud" }),
+		).toHaveAccessibleDescription(
+			"A sandbox that keeps running when your laptop sleeps.",
+		);
+	},
 };
 
 export const ComposedForm: Story = {

@@ -139,6 +139,52 @@ export const SignInDialog: Story = {
 	},
 };
 
+export const SignInClosedReturnsFocus: Story = {
+	parameters: NotSignedIn.parameters,
+	play: async ({ canvasElement }) => {
+		const row = await gitHubRow(canvasElement);
+		const signIn = await within(row).findByRole("button", { name: "Sign in" });
+		await userEvent.click(signIn);
+		const body = within(document.body);
+		const dialog = await body.findByRole("dialog");
+		await waitFor(() => expect(dialog).toBeVisible());
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
+		await waitFor(() => expect(signIn).toHaveFocus());
+	},
+};
+
+let signedIn = false;
+
+export const SignInSucceedsFocusesRow: Story = {
+	parameters: {
+		electron: {
+			"system.detectGhCli": () => ghStatus(true, signedIn),
+			"system.detectBrew": () => ({ installed: true, version: "4.6.3" }),
+			"system.ghAuthLogin": () => {
+				signedIn = true;
+				return { type: "done" };
+			},
+		},
+	},
+	beforeEach: () => {
+		signedIn = false;
+	},
+	play: async ({ canvasElement }) => {
+		const row = await gitHubRow(canvasElement);
+		await userEvent.click(
+			await within(row).findByRole("button", { name: "Sign in" }),
+		);
+		const body = within(document.body);
+		await body.findByText("Connected to GitHub");
+		await waitFor(() => expect(body.queryByRole("dialog")).toBeNull(), {
+			timeout: 3000,
+		});
+		await expect(row).toHaveTextContent("Signed in");
+		await expect(row).toHaveFocus();
+	},
+};
+
 export const Connected: Story = {
 	parameters: {
 		electron: {

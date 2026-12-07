@@ -34,10 +34,7 @@ const memguard = readFileSync(
 describe("superset-boot", () => {
 	test("a workspace drive gets its owner at the first boot, and a drive another workspace owns stops the boot", () => {
 		const start = boot.indexOf("check_workspace_drive() {");
-		const block = boot.slice(
-			start,
-			boot.indexOf("\ncheck_workspace_drive\n", start) + 23,
-		);
+		const block = `${boot.slice(start, boot.indexOf("\n}\n", start) + 3)}check_workspace_drive\n`;
 		const drive = mkdtempSync(join(tmpdir(), "ovl-slice-drive-"));
 		const run = (workspace: string) =>
 			spawnSync(
@@ -71,6 +68,38 @@ ${block}`,
 			status: 1,
 			stdout: expect.stringContaining("belongs to workspace ws-b"),
 		});
+	});
+
+	test("each boot starts its logs empty in place, so a writer that outlived the last boot keeps writing to the live file", () => {
+		const start = boot.indexOf("# Each boot starts its own logs");
+		const block = boot.slice(start, boot.indexOf("\ndone\n", start) + 6);
+		const dir = mkdtempSync(join(tmpdir(), "boot-logs-"));
+		const run = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -uo pipefail
+install() { : >"\${@: -1}"; }
+echo old >"$SUPERSET_LOG_DIR/memguard.log"
+exec 3>>"$SUPERSET_LOG_DIR/memguard.log"
+${block}
+echo new >&3`,
+			],
+			{
+				env: {
+					PATH: process.env.PATH,
+					SUPERSET_BOOT_LOG: join(dir, "boot.log"),
+					SUPERSET_LOG_DIR: dir,
+					SUPERSET_USER: "ubuntu",
+				},
+				encoding: "utf8",
+			},
+		);
+		expect(run.status).toBe(0);
+		expect(readFileSync(join(dir, "memguard.prev.log"), "utf8")).toBe("old\n");
+		expect(readFileSync(join(dir, "memguard.log"), "utf8")).toBe("new\n");
+		expect(readFileSync(join(dir, "boot.log"), "utf8")).toBe("");
+		expect(existsSync(join(dir, "desktop.log"))).toBe(true);
 	});
 
 	test("bind_drive binds the four directories of a drive that has workspace/, skips mounted ones, writes back within 5 s, fsyncs git's objects, and does nothing otherwise", () => {

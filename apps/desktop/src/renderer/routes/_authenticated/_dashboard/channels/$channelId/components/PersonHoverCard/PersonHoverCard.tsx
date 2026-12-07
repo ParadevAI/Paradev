@@ -11,6 +11,8 @@ interface PersonHoverCardProps {
 	channelId: string;
 	person: { id: string; name: string; image: string | null };
 	isSelf: boolean;
+	/** Set when the trigger shows no name, such as an avatar alone. */
+	label?: string;
 	children: ReactNode;
 }
 
@@ -19,6 +21,7 @@ export function PersonHoverCard({
 	channelId,
 	person,
 	isSelf,
+	label,
 	children,
 }: PersonHoverCardProps) {
 	const openProfile = useOpenProfile(channelId);
@@ -27,6 +30,7 @@ export function PersonHoverCard({
 			<HoverCardTrigger asChild>
 				<button
 					type="button"
+					aria-label={label}
 					onClick={() => openProfile(person)}
 					className="cursor-pointer text-left"
 				>

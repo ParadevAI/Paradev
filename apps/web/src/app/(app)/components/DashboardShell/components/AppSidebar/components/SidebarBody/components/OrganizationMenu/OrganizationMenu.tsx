@@ -100,8 +100,8 @@ export function OrganizationMenu() {
 				<button
 					type="button"
 					className="group flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
-					aria-label={t({ message: "Organization menu" })}
 				>
+					<span className="sr-only">{t({ message: "Organization menu" })}</span>
 					{organizationsPending ? (
 						<>
 							<Skeleton className="size-4 shrink-0 rounded" />

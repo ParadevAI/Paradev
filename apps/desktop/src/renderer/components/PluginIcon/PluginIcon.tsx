@@ -172,6 +172,7 @@ export function PluginIcon({
 				/>
 			) : (
 				<Icon
+					aria-hidden
 					className="size-3/5 @max-[1.5rem]:size-5/6"
 					style={entry?.color ? { color: entry.color } : undefined}
 				/>

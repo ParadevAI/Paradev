@@ -17,7 +17,7 @@ export function buildHostsAddCommand(
 	const org = quoteShellToken(organizationId);
 	return [
 		`export SUPERSET_ORGANIZATION_ID=${org}`,
-		`superset auth whoami >/dev/null 2>&1 || superset auth login --organization ${org} || exit 1`,
-		`superset hosts add --org ${org} ${quoteShellToken(target)}`,
+		`paradev auth whoami >/dev/null 2>&1 || paradev auth login --organization ${org} || exit 1`,
+		`paradev hosts add --org ${org} ${quoteShellToken(target)}`,
 	].join("; ");
 }

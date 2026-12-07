@@ -3,5 +3,5 @@ export {
 	readBootStamps,
 	recordBootStamp,
 	type SandboxBootReport,
-	startSandboxBootPhaseLog,
+	startSandboxBoxLogForward,
 } from "./boot-stamps";

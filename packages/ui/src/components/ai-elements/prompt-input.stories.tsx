@@ -174,6 +174,21 @@ export const WithAttachments: Story = {
 	},
 };
 
+export const RemoveAttachmentWithKeyboard: Story = {
+	args: WithAttachments.args,
+	play: async ({ canvasElement }) => {
+		const [remove] = within(canvasElement).getAllByRole("button", {
+			name: "Remove attachment",
+		});
+		if (!remove) throw new Error("No attachment to remove");
+		for (let step = 0; step < 10 && document.activeElement !== remove; step++) {
+			await userEvent.tab();
+		}
+		await expect(remove).toHaveFocus();
+		await waitFor(() => expect(getComputedStyle(remove).opacity).toBe("1"));
+	},
+};
+
 export const Submitted: Story = {
 	args: { status: "submitted" },
 };

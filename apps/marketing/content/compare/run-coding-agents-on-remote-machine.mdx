@@ -45,12 +45,12 @@ The options people use:
 
 ```bash
 # on the remote machine
-superset auth login
-superset start --daemon
+paradev auth login
+paradev start --daemon
 
 # from your laptop
-superset hosts list
-superset ws create --host <host-id> --project <project-id> \
+paradev hosts list
+paradev ws create --host <host-id> --project <project-id> \
   --name fix-login-bug --branch fix/login-bug --agent claude --prompt "Fix the login redirect bug"
 ```
 
@@ -71,7 +71,7 @@ For Paradev on a Linux server, the CLI installer supports Linux on x64 and arm64
 
 ```bash
 export SUPERSET_API_KEY=sk_live_…
-superset start --daemon --org <id|slug|name>
+paradev start --daemon --org <id|slug|name>
 ```
 
 The host launches whichever agents are on its `PATH`: the docs list Claude Code, Codex, Cursor Agent, Amp, Gemini CLI, and OpenCode. The host also needs `git` and `gh`. The Mac then sees the server under **Other devices** in the Device filter. Details: [Host Server](https://docs.paradev.com/cli/host-server).
@@ -85,7 +85,7 @@ The agent process has to live on a machine that stays awake. Closing the lid on 
 - **Managed cloud agents** (Codex cloud, Cursor Cloud Agents, GitHub Copilot's cloud agent). The vendor runs the task in its own VM and hands back a branch or PR. Least setup. You get only that vendor's agent and environment.
 - **Claude Code Remote Control.** It lets you continue a Claude Code session from claude.ai/code or the Claude mobile app, but the session still runs on your own machine. Think of it as a remote screen for a local session, so it needs that machine awake and the `claude` process running. Run it on an always-on host if you want it to continue after you close your laptop. On a Paradev host, start Claude Code in a workspace and type `/remote-control`; Paradev's terminal daemon keeps the process running, which is what Anthropic's docs suggest tmux or `screen` for.
 - **Your own always-on box + tmux.** A Mac mini, a home server, or a cloud VM, reached over Tailscale or SSH. Use tmux or a system service so a dropped connection does not kill the agent.
-- **Paradev on an always-on host.** Terminals and agents run in a terminal daemon on the host, separate from the host service. They keep running after `superset stop`, and the next `superset start` picks them up. On Linux you can run the host under systemd so it starts at boot:
+- **Paradev on an always-on host.** Terminals and agents run in a terminal daemon on the host, separate from the host service. They keep running after `paradev stop`, and the next `paradev start` picks them up. On Linux you can run the host under systemd so it starts at boot:
 
 ```ini
 [Service]
@@ -165,7 +165,7 @@ For more on running many agents at once, see [running multiple Claude Code agent
 
 ### Can I run Claude Code on a remote server and control it from my Mac?
 
-Yes. Install Claude Code on the server and connect with SSH and tmux, VS Code Remote-SSH, or Paradev. With Paradev, run `superset start --daemon` on the server and open its workspaces from the Mac app under the Device filter.
+Yes. Install Claude Code on the server and connect with SSH and tmux, VS Code Remote-SSH, or Paradev. With Paradev, run `paradev start --daemon` on the server and open its workspaces from the Mac app under the Device filter.
 
 ### Can I use Claude Code Remote Control on a Paradev host?
 

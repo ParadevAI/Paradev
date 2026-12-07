@@ -5,7 +5,6 @@ import {
 	isBuiltinAgentId,
 } from "@superset/shared/agent-catalog";
 import { mapEventType } from "../events/map-event-type";
-import { logBoxEvent } from "../sentry";
 import {
 	getSubagentHarness,
 	readSubagentTranscript,
@@ -694,13 +693,12 @@ export class TerminalAgentStore extends EventEmitter {
 		this.byTerminal.delete(terminalId);
 		this.subagentsByTerminal.delete(terminalId);
 		if (existing) {
-			logBoxEvent("agent.ended", {
-				"agent.id": isBuiltinAgentId(existing.agentId)
-					? existing.agentId
-					: "custom",
-				"agent.end_reason": reason,
-				ms: endedAt - existing.startedAt,
-			});
+			console.log(
+				"[terminal-agents] agent ended (agent, reason, ms):",
+				isBuiltinAgentId(existing.agentId) ? existing.agentId : "custom",
+				reason,
+				endedAt - existing.startedAt,
+			);
 		}
 
 		let marked: { workspaceId: string } | undefined;

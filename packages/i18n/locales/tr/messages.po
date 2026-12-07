@@ -496,10 +496,6 @@ msgstr "{1} ile biten {0}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where} konumunda {0} dosya zaten var. Bunları değiştirmek istiyor musunuz?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} GB-saat"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0} kuruldu"
@@ -1291,6 +1287,9 @@ msgstr "{name}: kullanıcı başına aylık {monthly}"
 
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: kullanıcı başına aylık {monthly} veya yıllık faturalandırmayla {yearly}"
+
+msgid "{name}: search failed"
+msgstr "{name}: arama başarısız oldu"
 
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} hâlâ önceki oturum açma bilginizi kullanıyor. Yenisini kullanmak için yeniden başlatın."
@@ -4051,6 +4050,9 @@ msgstr "Kredi satın al"
 msgid "Buy this amount"
 msgstr "Bu tutarı satın al"
 
+msgid "Buying…"
+msgstr "Satın alınıyor…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "{0} tarafından"
@@ -4299,9 +4301,6 @@ msgstr "Sertifika hatası"
 
 msgid "Chain of Thought"
 msgstr "Düşünce zinciri"
-
-msgid "Change assignee"
-msgstr "Atananı değiştir"
 
 msgid "Change avatar"
 msgstr "Avatarı değiştir"
@@ -4603,6 +4602,9 @@ msgstr "Kontroller kullanılamıyor"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Bir {pluginLabel} hesabı seçin"
+
+msgid "Choose a date"
+msgstr "Bir tarih seçin"
 
 msgid "Choose a device"
 msgstr "Cihaz seçin"
@@ -8375,6 +8377,9 @@ msgstr "E-posta desteği"
 msgid "Embedded browser improvements"
 msgstr "Gömülü tarayıcı iyileştirmeleri"
 
+msgid "Emoji"
+msgstr "Emoji"
+
 msgid "Empty"
 msgstr "Boş"
 
@@ -9847,9 +9852,6 @@ msgstr "Eşikler"
 msgid "Gates open"
 msgstr "Açık eşikler"
 
-msgid "GB-hours"
-msgstr "GB-saat"
-
 msgid "General"
 msgstr "Genel"
 
@@ -10583,6 +10585,9 @@ msgstr "Boşta"
 
 msgid "Idle · branch pushed"
 msgstr "Boşta · dal push edildi"
+
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "`paradev` bulunamazsa aynı komutu `superset` ile çalıştır: bu, önceki adıyla aynı CLI’dır."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Taşınmayı seçerseniz dallarınızı kaydedin ve saklamak istediğiniz verileri dışa aktarın. Dışa aktarımlar Conductor sohbetlerini {companyName}'e içe aktarmaz."
@@ -12115,6 +12120,9 @@ msgstr "Daha fazlası yükleniyor..."
 
 msgid "Loading more…"
 msgstr "Daha fazlası yükleniyor…"
+
+msgid "Loading plans"
+msgstr "Planlar yükleniyor"
 
 msgid "Loading project…"
 msgstr "Proje yükleniyor…"
@@ -14352,6 +14360,9 @@ msgstr "Bir tarihte"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Mac'te Git, Apple'ın Command Line Tools paketiyle birlikte gelir."
 
+msgid "On an older install, run"
+msgstr "Daha eski bir kurulumda şunu çalıştırın:"
+
 msgid "On focus change"
 msgstr "Odak değiştiğinde"
 
@@ -15102,6 +15113,12 @@ msgstr "Dosyaları açma"
 msgid "Opening folders"
 msgstr "Klasörleri açma"
 
+msgid "Opening GitHub…"
+msgstr "GitHub açılıyor…"
+
+msgid "Opening Google…"
+msgstr "Google açılıyor…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Sohbet arayüzünde açılıyor…"
 
@@ -15752,6 +15769,9 @@ msgstr "{total} öde"
 msgid "Pay now"
 msgstr "Şimdi öde"
 
+msgid "Paying…"
+msgstr "Ödeniyor…"
+
 msgid "Payment failed."
 msgstr "Ödeme başarısız."
 
@@ -15872,6 +15892,9 @@ msgstr "Bir proje konumu seçin"
 
 msgid "Pick a reason"
 msgstr "Bir neden seçin"
+
+msgid "Pick a reason to send this report."
+msgstr "Bu bildirimi göndermek için bir neden seçin."
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Eklenti pazar yeri dosyası olan bir depo seçin. Paradev eklentilerini şimdi ve her yeniden eşitlemenizde eşitler."
@@ -18760,6 +18783,9 @@ msgstr "İkincil"
 msgid "Secret Shift Lead"
 msgstr "Gizli Vardiya Amiri"
 
+msgid "Section name"
+msgstr "Bölüm adı"
+
 msgid "Sections"
 msgstr "Bölümler"
 
@@ -19503,8 +19529,8 @@ msgstr "Bağlantı menüsünü göster"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "Linear sınıflandırma otomasyonumun son 10 çalıştırmasını göster"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Paradev CLI’ın neler yapabildiğini göster. Komutlarını görmek için `superset --help` ve `superset schema` çalıştır, ardından hesabımda birkaç salt okunur komut dene: `superset workspaces list`, `superset tasks list`, `superset automations list` ve `superset hosts list`. Bulduklarını özetle ve CLI’ı iş akışımda kullanmanın veya betiklemenin üç yolunu öner. Hiçbir şey oluşturma, değiştirme veya silme."
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Paradev CLI’ın neler yapabildiğini göster. Komutlarını görmek için `paradev --help` ve `paradev schema` çalıştır, ardından hesabımda birkaç salt okunur komut dene: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` ve `paradev hosts list`. Bulduklarını özetle ve CLI’ı iş akışımda kullanmanın veya betiklemenin üç yolunu öner. Hiçbir şey oluşturma, değiştirme veya silme."
 
 msgid "Show more"
 msgstr "Daha fazla göster"
@@ -20766,6 +20792,9 @@ msgstr "Çalışma alanı değiştir"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0} tarihinde {nextPlanName} planına geçer."
+
+msgid "Switching…"
+msgstr "Değiştiriliyor…"
 
 msgid "Symbol, light"
 msgstr "Sembol, açık"
@@ -23303,6 +23332,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway bu anahtarı reddetti."
+
+msgid "Verification code"
+msgstr "Doğrulama kodu"
 
 msgid "Verified and saved"
 msgstr "Doğrulandı ve kaydedildi"

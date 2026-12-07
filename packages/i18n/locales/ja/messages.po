@@ -496,10 +496,6 @@ msgstr "{0}(末尾{1})"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}には{0}件のファイルがすでに存在します。置き換えますか?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} GB 時間"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0}をインストールしました"
@@ -1291,6 +1287,9 @@ msgstr "{name}: 1ユーザーあたり月額 {monthly}"
 
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: 1ユーザーあたり月額 {monthly}、または年払いで {yearly}"
+
+msgid "{name}: search failed"
+msgstr "{name}：検索に失敗しました"
 
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} は以前のサインインを使用したままです。新しいサインインを使うには再起動してください。"
@@ -4051,6 +4050,9 @@ msgstr "クレジットを購入"
 msgid "Buy this amount"
 msgstr "この金額を購入"
 
+msgid "Buying…"
+msgstr "購入中…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "作成者: {0}"
@@ -4299,9 +4301,6 @@ msgstr "証明書エラー"
 
 msgid "Chain of Thought"
 msgstr "思考プロセス"
-
-msgid "Change assignee"
-msgstr "担当者を変更"
 
 msgid "Change avatar"
 msgstr "アバターを変更"
@@ -4603,6 +4602,9 @@ msgstr "チェックを取得できません"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "{pluginLabel} アカウントを選択"
+
+msgid "Choose a date"
+msgstr "日付を選択"
 
 msgid "Choose a device"
 msgstr "デバイスを選択"
@@ -8375,6 +8377,9 @@ msgstr "メールサポート"
 msgid "Embedded browser improvements"
 msgstr "内蔵ブラウザの改善"
 
+msgid "Emoji"
+msgstr "絵文字"
+
 msgid "Empty"
 msgstr "Empty"
 
@@ -9847,9 +9852,6 @@ msgstr "ゲート"
 msgid "Gates open"
 msgstr "通過したゲート"
 
-msgid "GB-hours"
-msgstr "GB 時間"
-
 msgid "General"
 msgstr "全般"
 
@@ -10583,6 +10585,9 @@ msgstr "アイドル"
 
 msgid "Idle · branch pushed"
 msgstr "アイドル · ブランチをプッシュ済み"
+
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "`paradev` が見つからない場合は、同じコマンドを `superset` で実行してください。これは以前の名前の同じ CLI です。"
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "移行する場合は、ブランチを保存し、残したいデータをエクスポートしてください。エクスポートではConductorのチャットを{companyName}にインポートできません。"
@@ -12115,6 +12120,9 @@ msgstr "さらに読み込み中..."
 
 msgid "Loading more…"
 msgstr "さらに読み込み中…"
+
+msgid "Loading plans"
+msgstr "プランを読み込み中"
 
 msgid "Loading project…"
 msgstr "プロジェクトを読み込み中…"
@@ -14352,6 +14360,9 @@ msgstr "指定日"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Macでは、GitはAppleのCommand Line Toolsに含まれています。"
 
+msgid "On an older install, run"
+msgstr "古いインストールでは次を実行してください:"
+
 msgid "On focus change"
 msgstr "フォーカス変更時"
 
@@ -15102,6 +15113,12 @@ msgstr "ファイルを開く"
 msgid "Opening folders"
 msgstr "フォルダーを開く"
 
+msgid "Opening GitHub…"
+msgstr "GitHub を開いています…"
+
+msgid "Opening Google…"
+msgstr "Google を開いています…"
+
 msgid "Opening in Chat Interface…"
 msgstr "チャット画面で開いています…"
 
@@ -15752,6 +15769,9 @@ msgstr "{total} を支払う"
 msgid "Pay now"
 msgstr "今すぐ支払う"
 
+msgid "Paying…"
+msgstr "支払い中…"
+
 msgid "Payment failed."
 msgstr "支払いに失敗しました。"
 
@@ -15872,6 +15892,9 @@ msgstr "プロジェクトの場所を選択してください"
 
 msgid "Pick a reason"
 msgstr "理由を選択"
+
+msgid "Pick a reason to send this report."
+msgstr "この報告を送信するには理由を選択してください。"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "プラグインのマーケットプレイスファイルを含むリポジトリを選んでください。Paradev は今すぐ、そして再同期するたびにプラグインを同期します。"
@@ -18760,6 +18783,9 @@ msgstr "Secondary"
 msgid "Secret Shift Lead"
 msgstr "秘密のシフトリーダー"
 
+msgid "Section name"
+msgstr "セクション名"
+
 msgid "Sections"
 msgstr "セクション"
 
@@ -19503,8 +19529,8 @@ msgstr "リンクメニューを表示"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "Linearトリアージのオートメーションの直近10件の実行を見せて"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Paradev CLI で何ができるか見せてください。`superset --help` と `superset schema` を実行してコマンドを確認し、次に私のアカウントで読み取り専用のコマンドをいくつか試してください: `superset workspaces list`、`superset tasks list`、`superset automations list`、`superset hosts list`。わかったことをまとめ、私のワークフローで CLI を使ったりスクリプト化したりする方法を 3 つ提案してください。何も作成、変更、削除しないでください。"
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Paradev CLI で何ができるか見せてください。`paradev --help` と `paradev schema` を実行してコマンドを確認し、次に私のアカウントで読み取り専用のコマンドをいくつか試してください: `paradev workspaces list`、`paradev tasks list`、`paradev automations list`、`paradev hosts list`。わかったことをまとめ、私のワークフローで CLI を使ったりスクリプト化したりする方法を 3 つ提案してください。何も作成、変更、削除しないでください。"
 
 msgid "Show more"
 msgstr "もっと見る"
@@ -20766,6 +20792,9 @@ msgstr "ワークスペースを切り替え"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0} に {nextPlanName} に切り替わります。"
+
+msgid "Switching…"
+msgstr "切り替え中…"
 
 msgid "Symbol, light"
 msgstr "シンボル（明色）"
@@ -23303,6 +23332,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway はこのキーを拒否しました。"
+
+msgid "Verification code"
+msgstr "確認コード"
 
 msgid "Verified and saved"
 msgstr "検証して保存しました"

@@ -496,10 +496,6 @@ msgstr "{0} endend auf {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} Dateien existieren bereits in {where}. Willst du sie ersetzen?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} GB-Stunden"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0} installiert"
@@ -1291,6 +1287,9 @@ msgstr "{name}: {monthly} pro Nutzer/Monat"
 
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} pro Nutzer/Monat oder {yearly} bei jährlicher Abrechnung"
+
+msgid "{name}: search failed"
+msgstr "{name}: Suche fehlgeschlagen"
 
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} nutzt noch deine vorherige Anmeldung. Starte neu, um die neue zu verwenden."
@@ -4051,6 +4050,9 @@ msgstr "Guthaben kaufen"
 msgid "Buy this amount"
 msgstr "Diesen Betrag kaufen"
 
+msgid "Buying…"
+msgstr "Wird gekauft…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "von {0}"
@@ -4299,9 +4301,6 @@ msgstr "Zertifikatsfehler"
 
 msgid "Chain of Thought"
 msgstr "Gedankenkette"
-
-msgid "Change assignee"
-msgstr "Zuständigkeit ändern"
 
 msgid "Change avatar"
 msgstr "Avatar ändern"
@@ -4603,6 +4602,9 @@ msgstr "Prüfungen nicht verfügbar"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "{pluginLabel}-Konto auswählen"
+
+msgid "Choose a date"
+msgstr "Datum auswählen"
 
 msgid "Choose a device"
 msgstr "Gerät auswählen"
@@ -8375,6 +8377,9 @@ msgstr "Support per E-Mail"
 msgid "Embedded browser improvements"
 msgstr "Verbesserungen am eingebetteten Browser"
 
+msgid "Emoji"
+msgstr "Emoji"
+
 msgid "Empty"
 msgstr "Leer"
 
@@ -9847,9 +9852,6 @@ msgstr "Schwellen"
 msgid "Gates open"
 msgstr "Offene Schwellen"
 
-msgid "GB-hours"
-msgstr "GB-Stunden"
-
 msgid "General"
 msgstr "Allgemein"
 
@@ -10583,6 +10585,9 @@ msgstr "Inaktiv"
 
 msgid "Idle · branch pushed"
 msgstr "Inaktiv · Branch gepusht"
+
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "Wenn `paradev` nicht gefunden wird, führe denselben Befehl mit `superset` aus: Das ist dieselbe CLI unter ihrem früheren Namen."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Wenn du wechseln möchtest, sichere deine Branches und exportiere die gewünschten Daten. Exporte importieren keine Conductor-Chats in {companyName}."
@@ -12115,6 +12120,9 @@ msgstr "Mehr wird geladen..."
 
 msgid "Loading more…"
 msgstr "Mehr wird geladen…"
+
+msgid "Loading plans"
+msgstr "Pläne werden geladen"
 
 msgid "Loading project…"
 msgstr "Projekt wird geladen…"
@@ -14352,6 +14360,9 @@ msgstr "An einem Datum"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Auf dem Mac ist Git in Apples Command Line Tools enthalten."
 
+msgid "On an older install, run"
+msgstr "Bei einer älteren Installation führe aus:"
+
 msgid "On focus change"
 msgstr "Bei Fokuswechsel"
 
@@ -15102,6 +15113,12 @@ msgstr "Dateien öffnen"
 msgid "Opening folders"
 msgstr "Ordner öffnen"
 
+msgid "Opening GitHub…"
+msgstr "GitHub wird geöffnet…"
+
+msgid "Opening Google…"
+msgstr "Google wird geöffnet…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Wird in der Chat-Oberfläche geöffnet…"
 
@@ -15752,6 +15769,9 @@ msgstr "{total} zahlen"
 msgid "Pay now"
 msgstr "Jetzt bezahlen"
 
+msgid "Paying…"
+msgstr "Zahlung läuft…"
+
 msgid "Payment failed."
 msgstr "Zahlung fehlgeschlagen."
 
@@ -15872,6 +15892,9 @@ msgstr "Wähle einen Projekt-Speicherort"
 
 msgid "Pick a reason"
 msgstr "Grund auswählen"
+
+msgid "Pick a reason to send this report."
+msgstr "Wählen Sie einen Grund, um diese Meldung zu senden."
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Wählen Sie ein Repository mit einer Plugin-Marketplace-Datei. Paradev synchronisiert seine Plugins jetzt und bei jeder weiteren Synchronisierung."
@@ -18760,6 +18783,9 @@ msgstr "Sekundär"
 msgid "Secret Shift Lead"
 msgstr "Geheimer Schichtleiter"
 
+msgid "Section name"
+msgstr "Abschnittsname"
+
 msgid "Sections"
 msgstr "Abschnitte"
 
@@ -19503,8 +19529,8 @@ msgstr "Linkmenü anzeigen"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "Zeig mir die letzten 10 Läufe meiner Linear-Triage-Automatisierung"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Zeig mir, was die Paradev CLI kann. Führe `superset --help` und `superset schema` aus, um ihre Befehle zu sehen, und probiere dann ein paar Befehle ohne Schreibzugriff mit meinem Konto aus: `superset workspaces list`, `superset tasks list`, `superset automations list` und `superset hosts list`. Fasse zusammen, was du gefunden hast, und schlage drei Wege vor, wie ich die CLI in meinem Workflow nutzen oder skripten kann. Erstelle, ändere oder lösche nichts."
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Zeig mir, was die Paradev CLI kann. Führe `paradev --help` und `paradev schema` aus, um ihre Befehle zu sehen, und probiere dann ein paar Befehle ohne Schreibzugriff mit meinem Konto aus: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` und `paradev hosts list`. Fasse zusammen, was du gefunden hast, und schlage drei Wege vor, wie ich die CLI in meinem Workflow nutzen oder skripten kann. Erstelle, ändere oder lösche nichts."
 
 msgid "Show more"
 msgstr "Mehr anzeigen"
@@ -20766,6 +20792,9 @@ msgstr "Arbeitsbereich wechseln"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Wechselt am {0} zu {nextPlanName}."
+
+msgid "Switching…"
+msgstr "Wird gewechselt…"
 
 msgid "Symbol, light"
 msgstr "Symbol, hell"
@@ -23303,6 +23332,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway hat diesen Schlüssel abgelehnt."
+
+msgid "Verification code"
+msgstr "Bestätigungscode"
 
 msgid "Verified and saved"
 msgstr "Geprüft und gespeichert"

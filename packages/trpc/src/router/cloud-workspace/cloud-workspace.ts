@@ -96,7 +96,7 @@ const DESCRIPTION_PROMPT = [
 	"what was asked, what is done, what is in progress or blocked, and any open pull requests.",
 	'Read the git log, the diff against the default branch, and `gh pr list --head "$(git branch --show-current)"` to find out; do not change any files.',
 	"Keep it to 2-4 sentences of markdown, and save it by piping it on stdin:",
-	"`superset workspaces description set <<'EOF'` followed by the description and `EOF`.",
+	"`paradev workspaces description set <<'EOF'` followed by the description and `EOF`.",
 ].join(" ");
 
 /**
@@ -819,7 +819,7 @@ export const cloudWorkspaceRouter = {
 	 */
 	/**
 	 * Asks an agent in the box to write the workspace's description; it saves it
-	 * with `superset workspaces description set`, which lands as `setDescription`.
+	 * with `paradev workspaces description set`, which lands as `setDescription`.
 	 */
 	generateDescription: personProcedure
 		.input(

@@ -86,7 +86,9 @@ export const Editing: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "Edit comment" }));
-		await expect(await canvas.findByDisplayValue("Delete this")).toBeVisible();
+		const editor = await canvas.findByRole("textbox", { name: "Edit comment" });
+		await expect(editor).toHaveValue("Delete this");
+		await expect(editor).toBeVisible();
 	},
 };
 

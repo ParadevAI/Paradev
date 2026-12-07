@@ -209,7 +209,7 @@ export function TabItem<TData>({
 								)}
 								{isCards ? (
 									<button
-										aria-label={t({ message: "Close tab" })}
+										aria-label={t({ message: `Close ${title}` })}
 										className={cn(
 											HEADER_TAB_CLOSE_CLASS,
 											"pointer-events-none cursor-pointer opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100",
@@ -228,7 +228,7 @@ export function TabItem<TData>({
 									</button>
 								) : (
 									<Button
-										aria-label={t({ message: "Close tab" })}
+										aria-label={t({ message: `Close ${title}` })}
 										className={cn(
 											"pointer-events-none size-5 cursor-pointer text-current opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100",
 											isActive ? "hover:bg-muted" : "hover:bg-foreground/10",

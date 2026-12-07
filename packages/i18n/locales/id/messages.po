@@ -496,10 +496,6 @@ msgstr "{0} berakhiran {1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} file sudah ada di {where}. Ingin menggantinya?"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} GB-jam"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0} terpasang"
@@ -1291,6 +1287,9 @@ msgstr "{name}: {monthly} per pengguna/bulan"
 
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} per pengguna/bulan, atau {yearly} ditagih tahunan"
+
+msgid "{name}: search failed"
+msgstr "{name}: pencarian gagal"
 
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} masih memakai login Anda sebelumnya. Mulai ulang untuk memakai yang baru."
@@ -4051,6 +4050,9 @@ msgstr "Beli kredit"
 msgid "Buy this amount"
 msgstr "Beli jumlah ini"
 
+msgid "Buying…"
+msgstr "Membeli…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "oleh {0}"
@@ -4299,9 +4301,6 @@ msgstr "Kesalahan Sertifikat"
 
 msgid "Chain of Thought"
 msgstr "Rantai Pemikiran"
-
-msgid "Change assignee"
-msgstr "Ubah penerima tugas"
 
 msgid "Change avatar"
 msgstr "Ganti avatar"
@@ -4603,6 +4602,9 @@ msgstr "Check tidak tersedia"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Pilih akun {pluginLabel}"
+
+msgid "Choose a date"
+msgstr "Pilih tanggal"
 
 msgid "Choose a device"
 msgstr "Pilih perangkat"
@@ -8375,6 +8377,9 @@ msgstr "Email Dukungan"
 msgid "Embedded browser improvements"
 msgstr "Peningkatan browser tertanam"
 
+msgid "Emoji"
+msgstr "Emoji"
+
 msgid "Empty"
 msgstr "Kosong"
 
@@ -9847,9 +9852,6 @@ msgstr "Gerbang"
 msgid "Gates open"
 msgstr "Gerbang terbuka"
 
-msgid "GB-hours"
-msgstr "GB-jam"
-
 msgid "General"
 msgstr "Umum"
 
@@ -10583,6 +10585,9 @@ msgstr "Menganggur"
 
 msgid "Idle · branch pushed"
 msgstr "Idle · branch sudah di-push"
+
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "Jika `paradev` tidak ditemukan, jalankan perintah yang sama dengan `superset`: itu CLI yang sama dengan nama lamanya."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Jika memilih pindah, simpan branch dan ekspor data yang ingin disimpan. Ekspor tidak mengimpor percakapan Conductor ke {companyName}."
@@ -12115,6 +12120,9 @@ msgstr "Memuat lagi..."
 
 msgid "Loading more…"
 msgstr "Memuat lagi…"
+
+msgid "Loading plans"
+msgstr "Memuat paket"
 
 msgid "Loading project…"
 msgstr "Memuat proyek…"
@@ -14352,6 +14360,9 @@ msgstr "Pada tanggal"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Di Mac, Git disertakan dalam Command Line Tools dari Apple."
 
+msgid "On an older install, run"
+msgstr "Pada instalasi lama, jalankan"
+
 msgid "On focus change"
 msgstr "Saat fokus berubah"
 
@@ -15102,6 +15113,12 @@ msgstr "Membuka file"
 msgid "Opening folders"
 msgstr "Membuka folder"
 
+msgid "Opening GitHub…"
+msgstr "Membuka GitHub…"
+
+msgid "Opening Google…"
+msgstr "Membuka Google…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Membuka di antarmuka chat…"
 
@@ -15752,6 +15769,9 @@ msgstr "Bayar {total}"
 msgid "Pay now"
 msgstr "Bayar sekarang"
 
+msgid "Paying…"
+msgstr "Membayar…"
+
 msgid "Payment failed."
 msgstr "Pembayaran gagal."
 
@@ -15872,6 +15892,9 @@ msgstr "Pilih lokasi proyek"
 
 msgid "Pick a reason"
 msgstr "Pilih alasan"
+
+msgid "Pick a reason to send this report."
+msgstr "Pilih alasan untuk mengirim laporan ini."
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Pilih repositori dengan file marketplace plugin. Paradev menyinkronkan plugin-pluginnya sekarang dan setiap kali Anda menyinkronkan lagi."
@@ -18760,6 +18783,9 @@ msgstr "Secondary"
 msgid "Secret Shift Lead"
 msgstr "Ketua Shift Rahasia"
 
+msgid "Section name"
+msgstr "Nama bagian"
+
 msgid "Sections"
 msgstr "Bagian"
 
@@ -19503,8 +19529,8 @@ msgstr "Tampilkan menu tautan"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "Tunjukkan 10 run terakhir otomatisasi triase Linear saya"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Tunjukkan apa yang bisa dilakukan CLI Paradev. Jalankan `superset --help` dan `superset schema` untuk melihat perintahnya, lalu coba beberapa perintah baca-saja di akun saya: `superset workspaces list`, `superset tasks list`, `superset automations list`, dan `superset hosts list`. Rangkum hasilnya dan sarankan tiga cara saya bisa memakai atau membuat skrip CLI dalam alur kerja saya. Jangan membuat, mengubah, atau menghapus apa pun."
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Tunjukkan apa yang bisa dilakukan CLI Paradev. Jalankan `paradev --help` dan `paradev schema` untuk melihat perintahnya, lalu coba beberapa perintah baca-saja di akun saya: `paradev workspaces list`, `paradev tasks list`, `paradev automations list`, dan `paradev hosts list`. Rangkum hasilnya dan sarankan tiga cara saya bisa memakai atau membuat skrip CLI dalam alur kerja saya. Jangan membuat, mengubah, atau menghapus apa pun."
 
 msgid "Show more"
 msgstr "Tampilkan selengkapnya"
@@ -20766,6 +20792,9 @@ msgstr "Ganti workspace"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Beralih ke {nextPlanName} pada {0}."
+
+msgid "Switching…"
+msgstr "Beralih…"
 
 msgid "Symbol, light"
 msgstr "Simbol, terang"
@@ -23303,6 +23332,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway menolak kunci ini."
+
+msgid "Verification code"
+msgstr "Kode verifikasi"
 
 msgid "Verified and saved"
 msgstr "Terverifikasi dan tersimpan"

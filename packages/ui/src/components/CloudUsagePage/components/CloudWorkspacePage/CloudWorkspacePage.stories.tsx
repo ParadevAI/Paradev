@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 import { PageLink } from "../../../PageLink";
 import {
 	emptyUsage,
@@ -32,6 +33,7 @@ const meta = {
 		Link: StoryLink,
 		navigate: () => undefined,
 		today: STORY_TODAY,
+		paging: {},
 		...workspaceArgs("asleep"),
 	},
 } satisfies Meta<typeof CloudWorkspacePage>;
@@ -41,6 +43,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Desktop: Story = { args: { openWorkspace } };
 export const Web: Story = {};
+export const SecondPage: Story = { args: { paging: { page: 2 } } };
 export const CustomRange: Story = { args: rangeArgs.workspace };
 export const Failed: Story = { args: workspaceArgs("failed") };
 export const Running: Story = { args: workspaceArgs("awake") };
@@ -60,5 +63,10 @@ export const Loading: Story = {
 		workspace: query<CloudUsage>(undefined),
 		allTime: query<CloudUsage>(undefined),
 		boots: pagesQuery<CloudBoots>(undefined),
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("heading", { level: 2 }),
+		).toHaveAccessibleName("Loading…");
 	},
 };

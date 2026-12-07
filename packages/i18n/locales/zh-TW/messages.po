@@ -496,10 +496,6 @@ msgstr "{0}，尾號{1}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}中已存在{0}個檔案。是否要替換它們？"
 
-#. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-msgid "{0} GB-hours"
-msgstr "{0} GB 小時"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} installed"
 msgstr "{0}已安裝"
@@ -1291,6 +1287,9 @@ msgstr "{name}：每位使用者每月 {monthly}"
 
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}：每位使用者每月 {monthly}，或按年計費 {yearly}"
+
+msgid "{name}: search failed"
+msgstr "{name}：搜尋失敗"
 
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} 仍在使用你先前的登入。重新啟動以使用新的登入。"
@@ -4051,6 +4050,9 @@ msgstr "購買額度"
 msgid "Buy this amount"
 msgstr "購買此金額"
 
+msgid "Buying…"
+msgstr "購買中…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "作者：{0}"
@@ -4299,9 +4301,6 @@ msgstr "證書錯誤"
 
 msgid "Chain of Thought"
 msgstr "思維鏈"
-
-msgid "Change assignee"
-msgstr "變更負責人"
 
 msgid "Change avatar"
 msgstr "更換頭像"
@@ -4603,6 +4602,9 @@ msgstr "檢查無法使用"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "選擇 {pluginLabel} 帳戶"
+
+msgid "Choose a date"
+msgstr "選擇日期"
 
 msgid "Choose a device"
 msgstr "選擇裝置"
@@ -8375,6 +8377,9 @@ msgstr "郵件支援"
 msgid "Embedded browser improvements"
 msgstr "內嵌瀏覽器改進"
 
+msgid "Emoji"
+msgstr "表情符號"
+
 msgid "Empty"
 msgstr "空狀態"
 
@@ -9847,9 +9852,6 @@ msgstr "關卡"
 msgid "Gates open"
 msgstr "已開啟關卡"
 
-msgid "GB-hours"
-msgstr "GB 小時"
-
 msgid "General"
 msgstr "通用"
 
@@ -10583,6 +10585,9 @@ msgstr "閒置"
 
 msgid "Idle · branch pushed"
 msgstr "空閒 · 分支已推送"
+
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "如果找不到 `paradev`，請改用 `superset` 執行同一指令：它是同一個 CLI 的舊名稱。"
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "如果決定遷移，請儲存分支並匯出要保留的資料。匯出檔無法將 Conductor 聊天匯入 {companyName}。"
@@ -12115,6 +12120,9 @@ msgstr "正在載入更多..."
 
 msgid "Loading more…"
 msgstr "正在載入更多…"
+
+msgid "Loading plans"
+msgstr "正在載入方案"
 
 msgid "Loading project…"
 msgstr "正在載入專案…"
@@ -14352,6 +14360,9 @@ msgstr "指定日期"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "在 Mac 上，Git 隨附於 Apple 的 Command Line Tools。"
 
+msgid "On an older install, run"
+msgstr "在較舊的安裝中，請執行"
+
 msgid "On focus change"
 msgstr "焦點變更時"
 
@@ -15102,6 +15113,12 @@ msgstr "開啟檔案"
 msgid "Opening folders"
 msgstr "開啟資料夾"
 
+msgid "Opening GitHub…"
+msgstr "正在開啟 GitHub…"
+
+msgid "Opening Google…"
+msgstr "正在開啟 Google…"
+
 msgid "Opening in Chat Interface…"
 msgstr "正在聊天介面中開啟…"
 
@@ -15752,6 +15769,9 @@ msgstr "支付 {total}"
 msgid "Pay now"
 msgstr "立即支付"
 
+msgid "Paying…"
+msgstr "正在支付…"
+
 msgid "Payment failed."
 msgstr "支付失敗。"
 
@@ -15872,6 +15892,9 @@ msgstr "請選擇專案位置"
 
 msgid "Pick a reason"
 msgstr "選擇原因"
+
+msgid "Pick a reason to send this report."
+msgstr "請選擇原因後再送出此檢舉。"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "選擇一個包含外掛市集檔案的儲存庫。Paradev 會立即同步其外掛，並在你每次重新同步時再次同步。"
@@ -18760,6 +18783,9 @@ msgstr "次要"
 msgid "Secret Shift Lead"
 msgstr "秘密班長"
 
+msgid "Section name"
+msgstr "分區名稱"
+
 msgid "Sections"
 msgstr "分區"
 
@@ -19503,8 +19529,8 @@ msgstr "顯示連結選單"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "給我看看Linear分類自動化最近10次執行"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "向我展示 Paradev CLI 能做什麼。執行 `superset --help` 和 `superset schema` 查看它的指令，然後在我的帳號上試幾個唯讀指令：`superset workspaces list`、`superset tasks list`、`superset automations list` 和 `superset hosts list`。總結你的發現，並建議三種在我的工作流程中使用 CLI 或用它撰寫指令碼的方式。不要建立、修改或刪除任何內容。"
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "向我展示 Paradev CLI 能做什麼。執行 `paradev --help` 和 `paradev schema` 查看它的指令，然後在我的帳號上試幾個唯讀指令：`paradev workspaces list`、`paradev tasks list`、`paradev automations list` 和 `paradev hosts list`。總結你的發現，並建議三種在我的工作流程中使用 CLI 或用它撰寫指令碼的方式。不要建立、修改或刪除任何內容。"
 
 msgid "Show more"
 msgstr "顯示更多"
@@ -20766,6 +20792,9 @@ msgstr "切換工作區"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "將於 {0} 切換至 {nextPlanName}。"
+
+msgid "Switching…"
+msgstr "正在切換…"
 
 msgid "Symbol, light"
 msgstr "圖形標誌，淺色"
@@ -23303,6 +23332,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway 拒絕了此金鑰。"
+
+msgid "Verification code"
+msgstr "驗證碼"
 
 msgid "Verified and saved"
 msgstr "已驗證並儲存"

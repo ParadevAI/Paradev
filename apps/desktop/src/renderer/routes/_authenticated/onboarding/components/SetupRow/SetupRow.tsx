@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { LuCheck } from "react-icons/lu";
 
 interface SetupRowProps {
+	ref?: Ref<HTMLDivElement>;
 	icon: ReactNode;
 	title: string;
 	detail: ReactNode;
@@ -11,6 +12,7 @@ interface SetupRowProps {
 }
 
 export function SetupRow({
+	ref,
 	icon,
 	title,
 	detail,
@@ -19,7 +21,11 @@ export function SetupRow({
 	footer,
 }: SetupRowProps) {
 	return (
-		<div className="flex flex-col gap-3 rounded-lg bg-foreground/[0.05] p-4">
+		<div
+			ref={ref}
+			tabIndex={-1}
+			className="flex flex-col gap-3 rounded-lg bg-foreground/[0.05] p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+		>
 			<div className="flex items-center gap-4">
 				<span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-background text-foreground [&_svg]:size-4">
 					{icon}
