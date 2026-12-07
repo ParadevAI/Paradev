@@ -1,5 +1,11 @@
 import { billingUsesAutumn } from "@superset/auth/autumn";
-import { type CloudUsage, organizationBilling } from "@superset/auth/billing";
+import {
+	type CloudUsage,
+	type CreditsUsd,
+	creditQuoteOf,
+	creditsUsdOf,
+	organizationBilling,
+} from "@superset/auth/billing";
 import { stripeClient } from "@superset/auth/stripe";
 import { db } from "@superset/db/client";
 import { members, organizations, subscriptions } from "@superset/db/schema";
@@ -7,6 +13,7 @@ import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
 	isActiveSubscriptionStatus,
 } from "@superset/shared/billing";
+import { creditQuoteSchema } from "@superset/shared/cloud-usage-api";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type Stripe from "stripe";
@@ -115,7 +122,7 @@ function isBillableInvoice(invoice: Stripe.Invoice): boolean {
 
 function toInvoiceSummary(
 	invoice: Stripe.Invoice,
-	options: { includeHostedUrl?: boolean } = {},
+	options: { includeHostedUrl: boolean },
 ) {
 	return {
 		id: invoice.id,
@@ -127,10 +134,21 @@ function toInvoiceSummary(
 		// still owed after any partial payment through the hosted invoice.
 		amountDue: invoice.amount_remaining ?? invoice.amount_due,
 		currency: invoice.currency,
-		hostedInvoiceUrl:
-			options.includeHostedUrl === false ? null : invoice.hosted_invoice_url,
+		hostedInvoiceUrl: options.includeHostedUrl
+			? invoice.hosted_invoice_url
+			: null,
 		dueDate: invoice.due_date,
 	};
+}
+
+async function adminCloudUsage(
+	ctx: Parameters<typeof requireActiveOrgRole>[0],
+): Promise<CloudUsage | null> {
+	const activeOrgId = ctx.activeOrganizationId;
+	if (!activeOrgId) return null;
+	if (!(await requireActiveOrgRole(ctx)).isAdmin) return null;
+	if (!billingUsesAutumn) return null;
+	return (await organizationBilling(activeOrgId)).cloudUsage ?? null;
 }
 
 async function isBillingOwner(userId: string, organizationId: string) {
@@ -238,14 +256,23 @@ export const billingRouter = {
 	}),
 
 	cloudUsage: personProcedure.query(
-		async ({ ctx }): Promise<CloudUsage | null> => {
-			const activeOrgId = ctx.activeOrganizationId;
-			if (!activeOrgId) return null;
-			if (!(await requireActiveOrgRole(ctx)).isAdmin) return null;
-			if (!billingUsesAutumn) return null;
-			return (await organizationBilling(activeOrgId)).cloudUsage ?? null;
+		async ({
+			ctx,
+		}): Promise<(CloudUsage & { creditsUsd: CreditsUsd }) | null> => {
+			const cloudUsage = await adminCloudUsage(ctx);
+			return (
+				cloudUsage && { ...cloudUsage, creditsUsd: creditsUsdOf(cloudUsage) }
+			);
 		},
 	),
+
+	creditQuote: personProcedure
+		.input(z.object({ usd: z.number().min(0).max(1_000_000) }))
+		.output(creditQuoteSchema)
+		.query(async ({ ctx, input }) => {
+			const cloudUsage = await adminCloudUsage(ctx);
+			return cloudUsage && creditQuoteOf(cloudUsage, input.usd);
+		}),
 
 	environmentUsage: personProcedure.query(
 		async ({ ctx }): Promise<{ used: number; limit: number | null } | null> => {
@@ -289,10 +316,13 @@ export const billingRouter = {
 			created: { gte: Math.floor(twelveMonthsAgo.getTime() / 1000) },
 		});
 
+		const isOwner = await isBillingOwner(ctx.session.user.id, activeOrgId);
 		return invoiceList.data
 			.filter(isBillableInvoice)
 			.sort((a, b) => b.created - a.created)
-			.map((invoice) => toInvoiceSummary(invoice));
+			.map((invoice) =>
+				toInvoiceSummary(invoice, { includeHostedUrl: isOwner }),
+			);
 	}),
 
 	/**

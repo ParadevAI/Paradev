@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { STORY_ORGANIZATION_ID } from "@/lib/storybook/fixtures";
 import { webParameters } from "@/lib/storybook/story-context";
 import { CLOUD_PERIODS } from "../../../../../fixtures";
-import { BILLING_CLOUD_USAGE } from "../../fixtures";
+import { BILLING_CLOUD_USAGE } from "../../../../fixtures";
 import { CloudUsageCard } from "./CloudUsageCard";
 
 const meta = {
@@ -12,6 +12,8 @@ const meta = {
 	args: {
 		organizationId: STORY_ORGANIZATION_ID,
 		canBuy: true,
+		isBuyOpen: false,
+		onBuyOpenChange: fn(),
 		showUsageLink: true,
 	},
 	decorators: [
@@ -39,10 +41,10 @@ export const Owner: Story = {
 			await canvas.findByRole("link", { name: "Cloud usage" }),
 		).toBeVisible();
 		await expect(
-			canvas.getByRole("button", { name: "Buy GB-hours" }),
+			canvas.getByRole("button", { name: "Buy credits" }),
 		).toBeVisible();
 		await expect(
-			canvas.getByRole("switch", { name: "Auto top-up" }),
+			canvas.getByRole("button", { name: "Auto top-up" }),
 		).toBeVisible();
 	},
 };
@@ -53,8 +55,7 @@ export const AdminWithoutUsagePage: Story = {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText(/used/)).toBeVisible();
 		await expect(canvas.queryByRole("link")).not.toBeInTheDocument();
-		await expect(
-			canvas.queryByRole("button", { name: "Buy GB-hours" }),
-		).not.toBeInTheDocument();
+		await expect(canvas.getByText("Credit balance")).toBeVisible();
+		await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
 	},
 };

@@ -263,6 +263,12 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	/** Selected for a new session that asks for no mode, when the agent offers it. */
 	defaultModeId?: string;
 	/**
+	 * The mark an agent puts in front of an error it writes as its reply. A turn
+	 * that ends by itself with no usage, no tool call and a reply that starts
+	 * with the mark has failed.
+	 */
+	failureReply?: RegExp;
+	/**
 	 * Plan mode entered from this mode is entered again from Ask. Claude Code
 	 * drops its read-only check in plan mode entered from Full access, so every
 	 * command that is not read-only asks.
@@ -520,6 +526,8 @@ export class AcpAdapter implements HarnessAdapter {
 	private configOptions: SessionConfigOption[] = [];
 	private booleanConfigIds = new Set<string>();
 	private unavailableStartModel: string | undefined;
+	private turnReply = "";
+	private turnUsedTools = false;
 	private modelSetSinceStart = false;
 	private picksBeforeContextReset: ChatSelections | null = null;
 	/** The picks a context reset is setting again; a newer user pick removes its field. */
@@ -1400,6 +1408,8 @@ export class AcpAdapter implements HarnessAdapter {
 		const v2 = this.negotiatedVersion >= 2;
 		if (v2) this.v2Turn = { id: turnId, inserted: false };
 		this.turnStderr = "";
+		this.turnReply = "";
+		this.turnUsedTools = false;
 		try {
 			const response = await client.request("session/prompt", {
 				sessionId: this.sessionId,
@@ -1415,13 +1425,26 @@ export class AcpAdapter implements HarnessAdapter {
 				return;
 			}
 			if (this.v2Turn?.id === turnId) this.v2Turn = null;
-			this.finishTurn(turnId, parsed?.stopReason, parsed?.usage);
+			const failure =
+				parsed?.stopReason === "end_turn" && !parsed.usage
+					? this.failureFromReply()
+					: undefined;
+			if (failure) this.failRefusedTurn(turnId, this.turnError(failure));
+			else this.finishTurn(turnId, parsed?.stopReason, parsed?.usage);
 		} catch (error) {
 			this.endCompactions();
 			if (this.v2Turn?.id === turnId) this.v2Turn = null;
 			if (this.dead) return;
 			this.failRefusedTurn(turnId, this.turnError(error));
 		}
+	}
+
+	private failureFromReply(): Error | undefined {
+		const mark = this.options.failureReply;
+		if (!mark || this.turnUsedTools) return undefined;
+		const reply = this.turnReply.trim();
+		const message = reply.replace(mark, "").trim();
+		return message && message !== reply ? new Error(message) : undefined;
 	}
 
 	private v2TurnIsCurrent(): boolean {
@@ -1645,6 +1668,13 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 
 		const turnId = this.resolveTurnId();
+
+		if (this.options.failureReply) {
+			if (variant === "agent_message_chunk" || variant === "agent_message")
+				this.turnReply += replyText(outer.data.update);
+			if (variant === "tool_call" || variant === "tool_call_update")
+				this.turnUsedTools = true;
+		}
 
 		switch (variant) {
 			case "agent_message_chunk":
@@ -3290,6 +3320,14 @@ function stopProcessGroup(pid: number): boolean {
 
 export function createAcpAdapter(options: AcpAdapterOptions): HarnessAdapter {
 	return new AcpAdapter(options);
+}
+
+function replyText(raw: unknown): string {
+	const content = (raw as { content?: unknown } | null)?.content;
+	const block = acpContentBlockSchema.safeParse(
+		Array.isArray(content) ? content[0] : content,
+	);
+	return block.success ? (block.data.text ?? "") : "";
 }
 
 function isHiddenUserMessage(raw: unknown): boolean {

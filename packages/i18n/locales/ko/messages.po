@@ -1218,6 +1218,9 @@ msgstr "{minutes}분 {rest}초"
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "내 자동화 {myFailedCount}개가 마지막 실행에 실패했습니다"
 
+msgid "{name} {version} is too old for chat"
+msgstr "{name} {version}은(는) 채팅에 사용하기에 너무 오래되었습니다"
+
 msgid "{name} accounts"
 msgstr "{name} 계정"
 
@@ -1253,6 +1256,9 @@ msgstr "{name}은(는) 기본 제공이라 제거할 수 없습니다"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name}은(는) 기본 제공이라 교체할 수 없습니다"
 
+msgid "{name} is installed"
+msgstr "{name}이(가) 설치되었습니다"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name}이(가) 추가되지 않았습니다"
@@ -1262,6 +1268,9 @@ msgstr "{name}은(는) 변경되지 않았습니다. 에이전트가 작업 중�
 
 msgid "{name} is unchanged. If an agent was working, it was stopped."
 msgstr "{name}은(는) 변경되지 않았습니다. 에이전트가 작업 중이었다면 중지되었습니다."
+
+msgid "{name} isn't installed yet"
+msgstr "{name}이(가) 아직 설치되지 않았습니다"
 
 msgid "{name} plugin"
 msgstr "{name} 플러그인"
@@ -1494,6 +1503,9 @@ msgstr "{title} (사본)"
 msgid "{toolName} interrupted"
 msgstr "{toolName} 중단됨"
 
+msgid "{tools} aren't set up yet. You can set them up later in Settings."
+msgstr "{tools}이(가) 아직 설정되지 않았습니다. 나중에 설정에서 설정할 수 있습니다."
+
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {#개 검사를 모두 통과했습니다} other {#개 검사를 모두 통과했습니다}}"
 
@@ -1568,6 +1580,9 @@ msgstr "{user}님이 다시 참여했습니다."
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
+
+msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
+msgstr "{vendor}에서 지금 다운로드를 제한하고 있습니다. 잠시 후 다시 시도하세요."
 
 msgid "{waiting} Waiting"
 msgstr "{waiting}명 대기 중"
@@ -1857,9 +1872,6 @@ msgstr "채팅 도중에는 다른 제공자로 전환할 수 없습니다. 새 
 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Claude Code, Codex, OpenCode, Pi를 위한 채팅 인터페이스입니다. Claude Code 세션을 이어받습니다."
-
-msgid "A chat takes its name from the agent."
-msgstr "채팅 이름은 에이전트 이름을 따릅니다."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "클라우드 자동화에는 환경 또는 클라우드 워크스페이스가 필요합니다"
@@ -3140,6 +3152,9 @@ msgstr "모양"
 msgid "Apple logo"
 msgstr "Apple 로고"
 
+msgid "Apple says the tools are installed, but Paradev can't find Git."
+msgstr "Apple에서는 도구가 설치되었다고 하지만 Paradev가 Git을 찾을 수 없습니다."
+
 msgid "Apple's installer closed before Git was installed."
 msgstr "Git이 설치되기 전에 Apple 설치 프로그램이 닫혔습니다."
 
@@ -4037,6 +4052,9 @@ msgstr "버튼, 토글, 키보드 어포던스"
 msgid "Buy"
 msgstr "구매"
 
+msgid "Buy credits"
+msgstr "크레딧 구매"
+
 msgid "Buy for {total}"
 msgstr "{total}에 구매"
 
@@ -4432,6 +4450,12 @@ msgstr "채팅 인터페이스"
 msgid "Chat name"
 msgstr "채팅 이름"
 
+msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
+msgstr "채팅에는 {minVersion} 이상이 필요합니다. Paradev가 대신 업데이트할 수 있습니다."
+
+msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
+msgstr "채팅에는 {minVersion} 이상이 필요합니다. {name}을(를) 업데이트한 다음 다시 시도를 클릭하세요."
+
 msgid "Chat or terminal"
 msgstr "채팅 또는 터미널"
 
@@ -4456,6 +4480,9 @@ msgstr "채팅, 또는 터미널에서 에이전트 자체 CLI"
 
 msgid "Chats"
 msgstr "채팅"
+
+msgid "Chats and tasks need {agents}. You can install it later in Settings → Agents, or when you start your first chat."
+msgstr "채팅과 작업에는 {agents}이(가) 필요합니다. 나중에 설정 → 에이전트에서 설치하거나 첫 채팅을 시작할 때 설치할 수 있습니다."
 
 msgid "Check again"
 msgstr "다시 확인"
@@ -4515,6 +4542,9 @@ msgstr "에이전트 확인하는 중…"
 msgid "Checking environments…"
 msgstr "환경 확인 중…"
 
+msgid "Checking GitHub CLI…"
+msgstr "GitHub CLI 확인 중…"
+
 msgid "Checking host…"
 msgstr "호스트 확인하는 중…"
 
@@ -4529,6 +4559,9 @@ msgstr "풀 리퀘스트 확인 중"
 
 msgid "Checking pull requests in {what}"
 msgstr "{what}의 풀 리퀘스트 확인 중"
+
+msgid "Checking the download…"
+msgstr "다운로드 확인 중…"
 
 msgid "Checking with the provider."
 msgstr "제공업체에서 확인하는 중입니다."
@@ -5017,6 +5050,9 @@ msgstr "클라우드 · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "이 환경에서는 클라우드 에이전트가 MCP 서버를 사용할 수 없습니다."
 
+msgid "Cloud allowance used up."
+msgstr "클라우드 제공량을 모두 사용했습니다."
+
 msgid "Cloud environment setup"
 msgstr "클라우드 환경 설정"
 
@@ -5086,6 +5122,36 @@ msgstr "{account}에는 클라우드 워크스페이스가 활성화되어 있�
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "클라우드 워크스페이스는 현재 플랜에 포함되어 있지 않습니다."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "사용량이 {date}에 초기화되거나 크레딧을 구매할 때까지 클라우드 워크스페이스를 시작할 수 없습니다."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "사용량이 {date}에 초기화되거나 {planName}(으)로 업그레이드할 때까지 클라우드 워크스페이스를 시작할 수 없습니다."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "사용량이 {date}에 초기화될 때까지 클라우드 워크스페이스를 시작할 수 없습니다."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "사용량이 {date}에 초기화될 때까지 클라우드 워크스페이스를 시작할 수 없습니다. 소유자에게 크레딧 구매를 요청하세요."
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "사용량이 {date}에 초기화될 때까지 클라우드 워크스페이스를 시작할 수 없습니다. 소유자에게 {planName}(으)로 업그레이드를 요청하세요."
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "크레딧을 구매할 때까지 클라우드 워크스페이스를 시작할 수 없습니다."
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "{planName}(으)로 업그레이드할 때까지 클라우드 워크스페이스를 시작할 수 없습니다."
+
+msgid "Cloud workspaces can't start."
+msgstr "클라우드 워크스페이스를 시작할 수 없습니다."
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "클라우드 워크스페이스를 시작할 수 없습니다. 소유자에게 크레딧 구매를 요청하세요."
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "클라우드 워크스페이스를 시작할 수 없습니다. 소유자에게 {planName}(으)로 업그레이드를 요청하세요."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "클라우드 워크스페이스가 사용자 본인으로 커밋, 푸시하고 풀 리퀘스트를 엽니다"
@@ -5175,6 +5241,9 @@ msgstr "=> 나 !== 같은 문자열을 하나로 합칩니다."
 
 msgid "Come build it with us."
 msgstr "우리와 함께 만들어요."
+
+msgid "Comes with Apple's Command Line Tools."
+msgstr "Apple의 Command Line Tools에 포함되어 있습니다."
 
 msgid "Comes with you"
 msgstr "가져올 수 있는 것"
@@ -5549,6 +5618,9 @@ msgstr "연결 대상"
 
 msgid "Connected to {connectedOrgName}"
 msgstr "{connectedOrgName}에 연결됨"
+
+msgid "Connected to GitHub"
+msgstr "GitHub에 연결됨"
 
 msgid "Connected to GitHub as {accountLogin}"
 msgstr "{accountLogin}(으)로 GitHub에 연결됨"
@@ -6503,6 +6575,9 @@ msgstr "댓글을 게시할 수 없습니다"
 msgid "Couldn't post reply"
 msgstr "답글을 게시하지 못했습니다"
 
+msgid "Couldn't reach {vendor}. Check your internet connection and try again."
+msgstr "{vendor}에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요."
+
 #. placeholder {0}: first.url
 #. placeholder {1}: first.message
 msgid "Couldn't reach cloud for {0}: {1}"
@@ -6592,6 +6667,9 @@ msgstr "에이전트에 보내지 못했습니다"
 
 msgid "Couldn't send your message. It's back in the composer."
 msgstr "메시지를 보내지 못했습니다. 입력란으로 다시 옮겼습니다."
+
+msgid "Couldn't set up {name} on this computer."
+msgstr "이 컴퓨터에서 {name}을(를) 설정할 수 없습니다."
 
 msgid "Couldn't stage changes"
 msgstr "변경 사항을 스테이징하지 못했습니다"
@@ -6994,6 +7072,9 @@ msgstr "작성자: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "자격 증명은 서버에 보관됩니다"
+
+msgid "Credit balance"
+msgstr "크레딧 잔액"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "packages/ui 밖에 있는 기능 공통 컴포넌트 — 새로 만들기 전에 여기를 확인하세요"
@@ -7957,6 +8038,12 @@ msgstr "Mac용 다운로드"
 msgid "Download for macOS"
 msgstr "macOS용 다운로드"
 
+msgid "Download from Apple"
+msgstr "Apple에서 다운로드"
+
+msgid "Download from GitHub"
+msgstr "GitHub에서 다운로드"
+
 msgid "Download image"
 msgstr "이미지 다운로드"
 
@@ -7990,6 +8077,12 @@ msgstr "페이지 다운로드 완료"
 
 msgid "Downloading"
 msgstr "다운로드 중"
+
+msgid "Downloading {name}…"
+msgstr "{name} 다운로드 중…"
+
+msgid "Downloading from Apple needs an Apple ID. The install can need about 20 GB of free space."
+msgstr "Apple에서 다운로드하려면 Apple ID가 필요합니다. 설치에 약 20 GB의 여유 공간이 필요할 수 있습니다."
 
 msgctxt "Paradev tool"
 msgid "Downloading page"
@@ -9851,6 +9944,9 @@ msgstr "모바일 앱 받기"
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName} 가입 초대를 받습니다"
 
+msgid "Getting a sign-in code from GitHub…"
+msgstr "GitHub에서 로그인 코드를 받는 중…"
+
 msgid "Getting the device ready"
 msgstr "기기를 준비하는 중"
 
@@ -9881,6 +9977,9 @@ msgstr "Xcode 라이선스에 동의해야 Git을 실행할 수 있습니다. �
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "이 Mac에는 아직 Git이 설치되어 있지 않습니다. Apple의 Command Line Tools를 설치한 후 다시 시도하세요."
 
+msgid "Git still isn't installed."
+msgstr "Git이 아직 설치되지 않았습니다."
+
 msgid "Git-ignored files in Cloud, like .env. Copy them out"
 msgstr "Cloud에 있는 Git 무시 파일(.env 등). 직접 복사해 두세요"
 
@@ -9895,6 +9994,9 @@ msgstr "GitHub App을 설치했습니다!"
 
 msgid "GitHub cannot merge this stack in one step here."
 msgstr "GitHub가 여기서는 이 스택을 한 번에 머지할 수 없습니다."
+
+msgid "GitHub CLI"
+msgstr "GitHub CLI"
 
 msgid "GitHub connected, but initial sync failed to start. Please try reconnecting."
 msgstr "GitHub는 연결되었지만 초기 동기화를 시작하지 못했습니다. 다시 연결해 보세요."
@@ -10836,6 +10938,9 @@ msgstr "GitHub App 설치"
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI 설치"
 
+msgid "Install it yourself"
+msgstr "직접 설치"
+
 msgid "Install on your phone"
 msgstr "휴대폰에 설치"
 
@@ -10869,12 +10974,30 @@ msgstr "모든 워크스페이스의 MCP 서버를 한곳에서 설치하고, �
 msgid "Install."
 msgstr "설치."
 
+msgid "Installation"
+msgstr "설치"
+
+msgid "Installed"
+msgstr "설치됨"
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "설치됨"
 
+msgid "Installed · {version}"
+msgstr "설치됨 · {version}"
+
+msgid "Installed · sign in with your ChatGPT account"
+msgstr "설치됨 · ChatGPT 계정으로 로그인하세요"
+
+msgid "Installed · sign in with your Claude account"
+msgstr "설치됨 · Claude 계정으로 로그인하세요"
+
 msgid "Installed by your organization"
 msgstr "조직에서 설치함"
+
+msgid "Installed it another way? Click Check again."
+msgstr "다른 방법으로 설치했나요? 다시 확인을 클릭하세요."
 
 msgid "Installed on {appAccountLogin}"
 msgstr "{appAccountLogin}에 설치됨"
@@ -10888,6 +11011,12 @@ msgstr "설치 경로"
 
 msgid "Installing..."
 msgstr "설치 중..."
+
+msgid "Installing…"
+msgstr "설치 중…"
+
+msgid "Installing… Nothing else on your Mac changes."
+msgstr "설치 중… Mac의 다른 부분은 바뀌지 않습니다."
 
 msgid "Installs Paradev on a machine you can reach with ssh, signs Paradev in to your account, and keeps it running as a service."
 msgstr "ssh로 접속할 수 있는 머신에 Paradev를 설치하고, Paradev를 내 계정으로 로그인시킨 뒤 서비스로 계속 실행합니다."
@@ -11002,9 +11131,6 @@ msgstr "초대됨"
 
 msgid "Invited By"
 msgstr "초대한 사람"
-
-msgid "Invoices and payment method"
-msgstr "청구서 및 결제 수단"
 
 msgid "iOS and Android"
 msgstr "iOS 및 Android"
@@ -12212,9 +12338,6 @@ msgstr "{title} 관리"
 
 msgid "Manage accounts…"
 msgstr "계정 관리…"
-
-msgid "Manage billing"
-msgstr "결제 관리"
 
 msgid "Manage environment"
 msgstr "환경 관리"
@@ -14016,6 +14139,12 @@ msgstr "현재 플랜에 포함되어 있지 않음"
 msgid "Not installed"
 msgstr "설치되지 않음"
 
+msgid "Not installed · needed for private repos and pull requests"
+msgstr "설치되지 않음 · 비공개 저장소와 풀 리퀘스트에 필요합니다"
+
+msgid "Not installed · runs your chats and tasks"
+msgstr "설치되지 않음 · 채팅과 작업을 실행합니다"
+
 msgid "Not loaded"
 msgstr "로드 안 됨"
 
@@ -14056,8 +14185,11 @@ msgstr "{hostName}에 설정되지 않음"
 msgid "Not set up on this host"
 msgstr "이 호스트에 설정되지 않음"
 
-msgid "Not signed in"
-msgstr "로그인되지 않음"
+msgid "not signed in"
+msgstr "로그인 안 됨"
+
+msgid "Not signed in · needed for private repos and pull requests"
+msgstr "로그인되지 않음 · 비공개 저장소와 풀 리퀘스트에 필요합니다"
 
 msgid "not sorted"
 msgstr "정렬 안 됨"
@@ -14188,10 +14320,6 @@ msgstr "총 {total}개 F3·F4 관문 중"
 msgid "of all tokens"
 msgstr "전체 토큰 대비"
 
-msgid "Off"
-msgstr "끔"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "끔"
 
@@ -14651,6 +14779,12 @@ msgstr "폴더에서 열기"
 
 msgid "Open full screen"
 msgstr "전체 화면으로 열기"
+
+msgid "Open GitHub"
+msgstr "GitHub 열기"
+
+msgid "Open GitHub and enter this code."
+msgstr "GitHub를 열고 이 코드를 입력하세요."
 
 msgid "Open host"
 msgstr "호스트 열기"
@@ -15326,6 +15460,9 @@ msgstr "Paradev 앱"
 msgid "Paradev Automations"
 msgstr "Paradev 자동화"
 
+msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
+msgstr "Paradev는 Mac에서만 {name}을(를) 설치할 수 있습니다. 직접 설치한 후 다시 확인을 클릭하세요."
+
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
@@ -15479,14 +15616,17 @@ msgstr "Paradev 스킬"
 msgid "Paradev started as a hackathon project in November 2025. It was a simple desktop app for managing worktrees."
 msgstr "Paradev는 2025년 11월 해커톤 프로젝트로 시작했습니다. worktree를 관리하는 간단한 데스크톱 앱이었습니다."
 
+msgid "Paradev still can't find {name}."
+msgstr "Paradev가 아직 {name}을(를) 찾을 수 없습니다."
+
 msgid "Paradev Teams"
 msgstr "Paradev 팀"
 
 msgid "Paradev UI"
 msgstr "Paradev UI"
 
-msgid "Paradev uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
-msgstr "Paradev는 GitHub CLI로 저장소를 클론하고 풀 리퀘스트를 엽니다. 나중에 설정해도 됩니다."
+msgid "Paradev uses these to clone repos, open pull requests and run your tasks. You can also do this later."
+msgstr "Paradev는 이 도구들로 저장소를 복제하고, 풀 리퀘스트를 열고, 작업을 실행합니다. 나중에 해도 됩니다."
 
 msgid "Paradev vs the Alternatives"
 msgstr "Paradev와 대안 비교"
@@ -18387,9 +18527,6 @@ msgstr "맨 아래로 스크롤"
 msgid "Scroll to Bottom"
 msgstr "맨 아래로 스크롤"
 
-msgid "Scroll to the first session"
-msgstr "첫 세션으로 이동"
-
 msgid "SDK & public API"
 msgstr "SDK 및 공개 API"
 
@@ -18864,6 +19001,9 @@ msgstr "셀프 호스팅"
 msgid "Send"
 msgstr "보내기"
 
+msgid "Send a message to start this chat."
+msgstr "메시지를 보내 이 채팅을 시작하세요."
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "{organizationName}에 참여하도록 초대를 보냅니다. 48시간 후 만료됩니다."
 
@@ -19089,6 +19229,9 @@ msgstr "이 프로젝트를 Paradev에 맞게 설정하기"
 
 msgid "Set up your organization to get started"
 msgstr "조직을 설정하고 시작하세요"
+
+msgid "Set up your tools"
+msgstr "도구 설정"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "설치된 플러그인을 다시 사용 가능으로 바꾸면 모두의 사본은 그대로 남고, 이후 각자 제거할 수 있습니다. 사용 불가로 바꾸면 제거됩니다."
@@ -19485,6 +19628,9 @@ msgstr "{0}에 로그인"
 msgid "Sign in to {label}"
 msgstr "{label}에 로그인"
 
+msgid "Sign in to {name} below. Your browser opens to finish."
+msgstr "아래에서 {name}에 로그인하세요. 완료하려면 브라우저가 열립니다."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "조직 플러그인을 변경하려면 로그인하세요."
 
@@ -19502,6 +19648,9 @@ msgstr "로그인하고 시작하세요"
 
 msgid "Sign in to GitHub"
 msgstr "GitHub에 로그인"
+
+msgid "Sign in to GitHub CLI"
+msgstr "GitHub CLI에 로그인"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "터미널에서 에이전트에 로그인한 후 계속하세요."
@@ -19562,6 +19711,9 @@ msgstr "Google로 가입"
 msgid "Sign-in didn't finish"
 msgstr "로그인이 완료되지 않았습니다"
 
+msgid "Sign-in didn't finish."
+msgstr "로그인이 완료되지 않았습니다."
+
 msgid "Sign-in expired"
 msgstr "로그인 만료됨"
 
@@ -19579,6 +19731,21 @@ msgstr "가입 완료율"
 
 msgid "Sign-up steps"
 msgstr "가입 단계"
+
+msgid "signed in"
+msgstr "로그인됨"
+
+msgid "Signed in"
+msgstr "로그인됨"
+
+msgid "Signed in · clones private repos and opens pull requests"
+msgstr "로그인됨 · 비공개 저장소를 클론하고 풀 리퀘스트를 엽니다"
+
+msgid "signed in as {account}"
+msgstr "{account}(으)로 로그인됨"
+
+msgid "Signed in as {account}"
+msgstr "{account}(으)로 로그인됨"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "<0>{userName}</0>(으)로 로그인됨"
@@ -19693,6 +19860,21 @@ msgstr "건너뛰고 저장"
 
 msgid "Skip All"
 msgstr "모두 건너뛰기"
+
+msgid "Skip for now"
+msgstr "지금은 건너뛰기"
+
+msgid "Skip Git for now?"
+msgstr "Git을 지금은 건너뛸까요?"
+
+msgid "Skip GitHub for now?"
+msgstr "지금은 GitHub를 건너뛸까요?"
+
+msgid "Skip setup for now?"
+msgstr "지금은 설정을 건너뛸까요?"
+
+msgid "Skip the coding agent for now?"
+msgstr "지금은 코딩 에이전트를 건너뛸까요?"
 
 msgid "Skipped"
 msgstr "건너뜀"
@@ -20127,8 +20309,8 @@ msgstr "템플릿으로 시작"
 msgid "Start new session"
 msgstr "새 세션 시작"
 
-msgid "Start one with + in the tab strip."
-msgstr "탭 막대의 +로 시작하세요."
+msgid "Start one with +."
+msgstr "+로 시작하세요."
 
 msgid "Start or stop the workspace run command"
 msgstr "워크스페이스 실행 명령을 시작하거나 중지합니다"
@@ -21117,6 +21299,15 @@ msgstr "차이는 최신 상태입니다. 코멘트만 불러오지 못했습니
 msgid "The dispatcher appears"
 msgstr "배차원의 등장"
 
+msgid "The download didn't finish. Try again."
+msgstr "다운로드가 완료되지 않았습니다. 다시 시도하세요."
+
+msgid "The download isn't signed by {vendor}, so Paradev didn't install it."
+msgstr "다운로드가 {vendor}의 서명을 받지 않아 Paradev가 설치하지 않았습니다."
+
+msgid "The download looked wrong, so Paradev didn't install it. Try again."
+msgstr "다운로드가 올바르지 않아 Paradev가 설치하지 않았습니다. 다시 시도하세요."
+
 msgid "The endpoint must use https."
 msgstr "엔드포인트는 https를 사용해야 합니다."
 
@@ -21213,6 +21404,9 @@ msgstr "사람이 머지 전에 모든 줄을 읽습니다."
 
 msgid "The image upload expired — attach it again"
 msgstr "이미지 업로드가 만료되었습니다 — 다시 첨부하세요"
+
+msgid "The install stopped responding."
+msgstr "설치가 응답하지 않습니다."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "직무의 성격이 바뀝니다. 엔지니어는 안목 있는 타자수가 아니라 안목 있는 배차원이 됩니다. 일을 쪼개고, 플릿에 배분하고, 같은 모듈을 건드린 에이전트들 사이의 충돌을 중재합니다."
@@ -21492,6 +21686,9 @@ msgstr "테마 미리 보기 카드"
 msgid "Themes"
 msgstr "테마"
 
+msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
+msgstr "{name}을(를) 설치할 디스크 공간이 부족합니다. 공간을 확보한 후 다시 시도하세요."
+
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "베이스 브랜치로 연결되어 있어 각각 바로 아래 항목에 머지됩니다. GitHub 스택은 한 번에 모두 머지합니다."
 
@@ -21595,6 +21792,9 @@ msgstr "이 채팅은 길어서 최신 부분만 표시합니다. 워크스페�
 msgid "This chat may have been removed or you may not have access."
 msgstr "이 채팅은 삭제되었거나 접근 권한이 없을 수 있습니다."
 
+msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
+msgstr "이 채팅에는 {name}이(가) 필요합니다. Paradev가 대신 설치할 수 있습니다. 1분 정도 걸리며 Mac의 다른 부분은 바뀌지 않습니다."
+
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "대화가 터미널에서 계속되어 이 채팅이 중지되었습니다."
 
@@ -21692,6 +21892,9 @@ msgstr "이 초대는 이미 수락되었습니다."
 
 msgid "This invitation link is invalid or has expired."
 msgstr "이 초대 링크가 유효하지 않거나 만료되었습니다."
+
+msgid "This is taking longer than expected."
+msgstr "예상보다 오래 걸리고 있습니다."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "평소보다 오래 걸리고 있습니다. 샌드박스가 아직 이미지를 받는 중일 수 있으며, 이 창이 열려 있든 아니든 계속 진행됩니다."
@@ -22339,6 +22542,9 @@ msgstr "다른 검색어를 쓰거나 다른 위치를 선택해 보세요."
 msgid "Try again"
 msgstr "다시 시도"
 
+msgid "Try again to start this chat."
+msgstr "다시 시도해 이 채팅을 시작하세요."
+
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "다시 시도하거나, 이 창을 닫고 채팅에서 계속을 누르세요."
 
@@ -22874,6 +23080,9 @@ msgstr "업그레이드"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "의존성을 업그레이드하고 깨진 부분 고치기…"
 
+msgid "Upgrade to {planName}"
+msgstr "{planName}(으)로 업그레이드"
+
 msgid "Upgrade to Pro"
 msgstr "Pro로 업그레이드"
 
@@ -22955,6 +23164,9 @@ msgstr "다른 계정으로 {connectorName} 연결"
 
 msgid "Use another account to continue"
 msgstr "다른 계정으로 계속"
+
+msgid "Use another agent"
+msgstr "다른 에이전트 사용"
 
 msgid "Use another port"
 msgstr "다른 포트 사용"
@@ -23304,6 +23516,9 @@ msgstr "승인을 기다리는 중…"
 msgid "Waiting for Checks"
 msgstr "검사 대기 중"
 
+msgid "Waiting for GitHub…"
+msgstr "GitHub를 기다리는 중…"
+
 msgid "Waiting for it to connect…"
 msgstr "연결을 기다리는 중…"
 
@@ -23608,14 +23823,14 @@ msgstr "채널에서 알림을 보낼 때"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "트리거가 실행되면 선택한 Mac이 새 워크스페이스를 열고 에이전트가 프롬프트를 시작합니다. 이벤트로 시작된 실행에는 이벤트가 포함되어 에이전트가 무엇을 봐야 할지 압니다. 계속하려면 실행에 답장하세요."
 
-msgid "When bought GB-hours fall below"
-msgstr "구매한 GB 시간이 다음보다 적어지면"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "남은 GB 시간이 {topupThreshold}보다 적어지면 {topupPrice}를 충전합니다({topupGbHours} GB 시간)."
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "끄면 이 기기의 파일과 도구에 아무것도 접근할 수 없습니다. 여기에서 원격 샌드박스로 나가는 연결은 계속 사용할 수 있습니다. <0>자세히 알아보기<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "전체 잔액(제공량 및 크레딧)이 다음 아래로 떨어질 때"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "전체 잔액(제공량 및 크레딧)이 {threshold} 아래로 떨어지면 {amount}을(를) 추가합니다."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "사이드바의 감지된 포트 배지를 클릭했을 때 열리는 위치입니다."
@@ -24069,11 +24284,17 @@ msgstr "30일 동안 설정 → 프로젝트에서 복원할 수 있습니다. �
 msgid "You can see how we work before you talk to us."
 msgstr "대화하기 전에 우리가 일하는 방식을 직접 볼 수 있습니다."
 
+msgid "You can still clone public repos. Private repos and pull requests need GitHub connected. You can connect it later in Settings → Git & Worktrees."
+msgstr "공개 저장소는 계속 클론할 수 있습니다. 비공개 저장소와 풀 리퀘스트에는 GitHub 연결이 필요합니다. 나중에 설정 → Git 및 worktree에서 연결할 수 있습니다."
+
 msgid "You can view this page but not change it"
 msgstr "이 페이지를 볼 수는 있지만 변경할 수는 없습니다"
 
 msgid "You can view this page but not comment on it"
 msgstr "이 페이지를 볼 수는 있지만 댓글을 달 수는 없습니다"
+
+msgid "You can't add a project until Git is installed. The next screens will offer it again."
+msgstr "Git을 설치하기 전에는 프로젝트를 추가할 수 없습니다. 다음 화면에서 다시 안내합니다."
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "유일한 소유자는 조직에서 나갈 수 없습니다"
@@ -24285,6 +24506,9 @@ msgstr "조직이 환경 한도에 도달했습니다."
 
 msgid "Your own accounts. Your organization's integrations let Paradev reach its tools; connecting yours makes the work Paradev does for you show up as you."
 msgstr "본인의 계정입니다. 조직의 통합은 Paradev가 해당 도구에 접근하게 하며, 본인 계정을 연결하면 Paradev가 대신 한 작업이 본인 이름으로 표시됩니다."
+
+msgid "your own install"
+msgstr "직접 설치한 버전"
 
 msgid "Your Paradev download is starting."
 msgstr "Paradev 다운로드가 시작됩니다."

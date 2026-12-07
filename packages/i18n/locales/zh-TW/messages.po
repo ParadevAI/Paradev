@@ -1218,6 +1218,9 @@ msgstr "{minutes} 分 {rest} 秒"
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "你有{myFailedCount}個自動化上次執行失敗"
 
+msgid "{name} {version} is too old for chat"
+msgstr "{name} {version} 版本太舊，無法用於聊天"
+
 msgid "{name} accounts"
 msgstr "{name} 帳號"
 
@@ -1253,6 +1256,9 @@ msgstr "{name} 是內建的，無法移除"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} 是內建的，無法取代"
 
+msgid "{name} is installed"
+msgstr "{name} 已安裝"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} 尚未新增"
@@ -1262,6 +1268,9 @@ msgstr "{name} 未變更。如果代理程式正在工作，它可能已被停�
 
 msgid "{name} is unchanged. If an agent was working, it was stopped."
 msgstr "{name} 未變更。如果代理程式正在工作，它已被停止。"
+
+msgid "{name} isn't installed yet"
+msgstr "{name} 尚未安裝"
 
 msgid "{name} plugin"
 msgstr "{name} 外掛程式"
@@ -1494,6 +1503,9 @@ msgstr "{title}（副本）"
 msgid "{toolName} interrupted"
 msgstr "{toolName}已中斷"
 
+msgid "{tools} aren't set up yet. You can set them up later in Settings."
+msgstr "{tools} 尚未設定。你可以稍後在設定中設定。"
+
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {#項檢查全部通過} other {#項檢查全部通過}}"
 
@@ -1568,6 +1580,9 @@ msgstr "{user} 已重新加入。"
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
+
+msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
+msgstr "{vendor} 目前正在限制下載。請稍候片刻再試一次。"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting}人等待"
@@ -1857,9 +1872,6 @@ msgstr "聊天進行中無法切換到其他提供者。請開始新的 {label} 
 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "適用於 Claude Code、Codex、OpenCode 和 Pi 的聊天介面。可接續你的 Claude Code 工作階段。"
-
-msgid "A chat takes its name from the agent."
-msgstr "聊天的名稱來自代理程式。"
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "雲端自動化需要一個環境或一個雲端工作區"
@@ -3140,6 +3152,9 @@ msgstr "外觀"
 msgid "Apple logo"
 msgstr "Apple 標誌"
 
+msgid "Apple says the tools are installed, but Paradev can't find Git."
+msgstr "Apple 顯示工具已安裝，但 Paradev 找不到 Git。"
+
 msgid "Apple's installer closed before Git was installed."
 msgstr "Git 安裝完成前，Apple 安裝程式已關閉。"
 
@@ -4037,6 +4052,9 @@ msgstr "按鈕、切換控制項和鍵盤提示"
 msgid "Buy"
 msgstr "購買"
 
+msgid "Buy credits"
+msgstr "購買額度"
+
 msgid "Buy for {total}"
 msgstr "以 {total} 購買"
 
@@ -4432,6 +4450,12 @@ msgstr "聊天介面"
 msgid "Chat name"
 msgstr "聊天名稱"
 
+msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
+msgstr "聊天需要 {minVersion} 或更新版本。Paradev 可以為你更新。"
+
+msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
+msgstr "聊天需要 {minVersion} 或更新版本。請更新你的 {name}，然後按一下「再試一次」。"
+
 msgid "Chat or terminal"
 msgstr "聊天或終端機"
 
@@ -4456,6 +4480,9 @@ msgstr "聊天，或在終端機中使用代理程式自己的 CLI"
 
 msgid "Chats"
 msgstr "聊天"
+
+msgid "Chats and tasks need {agents}. You can install it later in Settings → Agents, or when you start your first chat."
+msgstr "聊天和任務需要 {agents}。你可以稍後在 設定 → 代理程式 中安裝，或在開始第一個聊天時安裝。"
 
 msgid "Check again"
 msgstr "重新檢查"
@@ -4515,6 +4542,9 @@ msgstr "正在檢查代理程式…"
 msgid "Checking environments…"
 msgstr "正在檢查環境…"
 
+msgid "Checking GitHub CLI…"
+msgstr "正在檢查 GitHub CLI…"
+
 msgid "Checking host…"
 msgstr "正在檢查主機…"
 
@@ -4529,6 +4559,9 @@ msgstr "正在檢查拉取請求"
 
 msgid "Checking pull requests in {what}"
 msgstr "正在檢查 {what} 的拉取請求"
+
+msgid "Checking the download…"
+msgstr "正在驗證下載…"
 
 msgid "Checking with the provider."
 msgstr "正在向供應商驗證。"
@@ -5017,6 +5050,9 @@ msgstr "雲端 · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "在此環境中，雲端代理程式沒有MCP伺服器可用。"
 
+msgid "Cloud allowance used up."
+msgstr "雲端額度已用完。"
+
 msgid "Cloud environment setup"
 msgstr "雲端環境設定"
 
@@ -5086,6 +5122,36 @@ msgstr "{account} 尚未啟用雲端工作區。雲端工作區包含在 Team �
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "您的方案不包含雲端工作區。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "在額度於 {date} 重設或你購買額度之前，雲端工作區無法啟動。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "在額度於 {date} 重設或你升級到 {planName} 之前，雲端工作區無法啟動。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "在額度於 {date} 重設之前，雲端工作區無法啟動。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "在額度於 {date} 重設之前，雲端工作區無法啟動。請要求擁有者購買額度。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "在額度於 {date} 重設之前，雲端工作區無法啟動。請要求擁有者升級到 {planName}。"
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "在你購買額度之前，雲端工作區無法啟動。"
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "在你升級到 {planName} 之前，雲端工作區無法啟動。"
+
+msgid "Cloud workspaces can't start."
+msgstr "雲端工作區無法啟動。"
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "雲端工作區無法啟動。請要求擁有者購買額度。"
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "雲端工作區無法啟動。請要求擁有者升級到 {planName}。"
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "雲端工作區會以你的身分提交、推送並建立提取要求"
@@ -5175,6 +5241,9 @@ msgstr "合併顯示=>和!==等序列。"
 
 msgid "Come build it with us."
 msgstr "來和我們一起建構吧。"
+
+msgid "Comes with Apple's Command Line Tools."
+msgstr "隨 Apple 的 Command Line Tools 一起提供。"
 
 msgid "Comes with you"
 msgstr "可以帶走"
@@ -5549,6 +5618,9 @@ msgstr "已連線到"
 
 msgid "Connected to {connectedOrgName}"
 msgstr "已連線到{connectedOrgName}"
+
+msgid "Connected to GitHub"
+msgstr "已連線到 GitHub"
 
 msgid "Connected to GitHub as {accountLogin}"
 msgstr "已以 {accountLogin} 身分連結 GitHub"
@@ -6503,6 +6575,9 @@ msgstr "無法發佈留言"
 msgid "Couldn't post reply"
 msgstr "無法釋出回覆"
 
+msgid "Couldn't reach {vendor}. Check your internet connection and try again."
+msgstr "無法連線到 {vendor}。請檢查網路連線後再試一次。"
+
 #. placeholder {0}: first.url
 #. placeholder {1}: first.message
 msgid "Couldn't reach cloud for {0}: {1}"
@@ -6592,6 +6667,9 @@ msgstr "無法傳送給代理程式"
 
 msgid "Couldn't send your message. It's back in the composer."
 msgstr "無法傳送你的訊息。訊息已放回輸入框。"
+
+msgid "Couldn't set up {name} on this computer."
+msgstr "無法在這台電腦上設定 {name}。"
 
 msgid "Couldn't stage changes"
 msgstr "無法暫存更改"
@@ -6994,6 +7072,9 @@ msgstr "建立者：{0}"
 
 msgid "Credentials stay on the server"
 msgstr "憑證保留在伺服器上"
+
+msgid "Credit balance"
+msgstr "額度餘額"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "位於packages/ui之外的跨功能元件——新建元件之前先來這裡看看"
@@ -7957,6 +8038,12 @@ msgstr "下載Mac版"
 msgid "Download for macOS"
 msgstr "下載macOS版"
 
+msgid "Download from Apple"
+msgstr "從 Apple 下載"
+
+msgid "Download from GitHub"
+msgstr "從 GitHub 下載"
+
 msgid "Download image"
 msgstr "下載圖片"
 
@@ -7990,6 +8077,12 @@ msgstr "已下載頁面"
 
 msgid "Downloading"
 msgstr "下載中"
+
+msgid "Downloading {name}…"
+msgstr "正在下載 {name}…"
+
+msgid "Downloading from Apple needs an Apple ID. The install can need about 20 GB of free space."
+msgstr "從 Apple 下載需要 Apple ID。安裝可能需要約 20 GB 可用空間。"
 
 msgctxt "Paradev tool"
 msgid "Downloading page"
@@ -9851,6 +9944,9 @@ msgstr "取得行動應用程式"
 msgid "Gets an invite to join {organizationName}"
 msgstr "將收到加入 {organizationName} 的邀請"
 
+msgid "Getting a sign-in code from GitHub…"
+msgstr "正在從 GitHub 取得登入代碼…"
+
 msgid "Getting the device ready"
 msgstr "正在準備裝置"
 
@@ -9881,6 +9977,9 @@ msgstr "接受 Xcode 授權合約後才能執行 Git。請在終端機中執行 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "此 Mac 尚未安裝 Git。請安裝 Apple 的 Command Line Tools，然後再試一次。"
 
+msgid "Git still isn't installed."
+msgstr "Git 仍未安裝。"
+
 msgid "Git-ignored files in Cloud, like .env. Copy them out"
 msgstr "Cloud 中被 Git 忽略的檔案，例如 .env。請把它們複製出來"
 
@@ -9895,6 +9994,9 @@ msgstr "GitHub App安裝成功！"
 
 msgid "GitHub cannot merge this stack in one step here."
 msgstr "GitHub 無法在這裡一次合併此堆疊。"
+
+msgid "GitHub CLI"
+msgstr "GitHub CLI"
 
 msgid "GitHub connected, but initial sync failed to start. Please try reconnecting."
 msgstr "GitHub已連線，但初始同步未能啟動。請嘗試重新連線。"
@@ -10836,6 +10938,9 @@ msgstr "安裝GitHub App"
 msgid "Install GitHub CLI"
 msgstr "安裝 GitHub CLI"
 
+msgid "Install it yourself"
+msgstr "自行安裝"
+
 msgid "Install on your phone"
 msgstr "在手機上安裝"
 
@@ -10869,12 +10974,30 @@ msgstr "在一處為所有工作區安裝、授權並劃定MCP伺服器的權限
 msgid "Install."
 msgstr "安裝。"
 
+msgid "Installation"
+msgstr "安裝"
+
+msgid "Installed"
+msgstr "已安裝"
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "已安裝"
 
+msgid "Installed · {version}"
+msgstr "已安裝 · {version}"
+
+msgid "Installed · sign in with your ChatGPT account"
+msgstr "已安裝 · 使用你的 ChatGPT 帳號登入"
+
+msgid "Installed · sign in with your Claude account"
+msgstr "已安裝 · 使用你的 Claude 帳號登入"
+
 msgid "Installed by your organization"
 msgstr "由你的組織安裝"
+
+msgid "Installed it another way? Click Check again."
+msgstr "已透過其他方式安裝？請點選重新檢查。"
 
 msgid "Installed on {appAccountLogin}"
 msgstr "已安裝在 {appAccountLogin}"
@@ -10888,6 +11011,12 @@ msgstr "安裝方式"
 
 msgid "Installing..."
 msgstr "正在安裝..."
+
+msgid "Installing…"
+msgstr "正在安裝…"
+
+msgid "Installing… Nothing else on your Mac changes."
+msgstr "正在安裝… Mac 上的其他內容不會改變。"
 
 msgid "Installs Paradev on a machine you can reach with ssh, signs Paradev in to your account, and keeps it running as a service."
 msgstr "在可透過 ssh 連線的機器上安裝 Paradev，將 Paradev 登入你的帳戶，並讓它以服務形式持續執行。"
@@ -11002,9 +11131,6 @@ msgstr "已邀請"
 
 msgid "Invited By"
 msgstr "邀請人"
-
-msgid "Invoices and payment method"
-msgstr "發票與支付方式"
 
 msgid "iOS and Android"
 msgstr "iOS 和 Android"
@@ -12212,9 +12338,6 @@ msgstr "管理 {title}"
 
 msgid "Manage accounts…"
 msgstr "管理帳號…"
-
-msgid "Manage billing"
-msgstr "管理帳單"
 
 msgid "Manage environment"
 msgstr "管理環境"
@@ -14016,6 +14139,12 @@ msgstr "您的方案不包含此功能"
 msgid "Not installed"
 msgstr "未安裝"
 
+msgid "Not installed · needed for private repos and pull requests"
+msgstr "未安裝 · 私人儲存庫和拉取請求需要它"
+
+msgid "Not installed · runs your chats and tasks"
+msgstr "未安裝 · 用於執行你的聊天和任務"
+
 msgid "Not loaded"
 msgstr "未載入"
 
@@ -14056,8 +14185,11 @@ msgstr "尚未在{hostName}上設定"
 msgid "Not set up on this host"
 msgstr "尚未在此主機上配置"
 
-msgid "Not signed in"
+msgid "not signed in"
 msgstr "未登入"
+
+msgid "Not signed in · needed for private repos and pull requests"
+msgstr "未登入 · 私人儲存庫和拉取請求需要它"
 
 msgid "not sorted"
 msgstr "未排序"
@@ -14188,10 +14320,6 @@ msgstr "共{total}項F3和F4關卡"
 msgid "of all tokens"
 msgstr "佔全部token"
 
-msgid "Off"
-msgstr "關閉"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "關閉"
 
@@ -14651,6 +14779,12 @@ msgstr "從資料夾開啟"
 
 msgid "Open full screen"
 msgstr "全螢幕開啟"
+
+msgid "Open GitHub"
+msgstr "開啟 GitHub"
+
+msgid "Open GitHub and enter this code."
+msgstr "開啟 GitHub 並輸入此代碼。"
 
 msgid "Open host"
 msgstr "開啟主機"
@@ -15326,6 +15460,9 @@ msgstr "Paradev應用程式"
 msgid "Paradev Automations"
 msgstr "Paradev 自動化"
 
+msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
+msgstr "Paradev 只能在 Mac 上安裝 {name}。請自行安裝，然後點選重新檢查。"
+
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
@@ -15479,14 +15616,17 @@ msgstr "Paradev 技能"
 msgid "Paradev started as a hackathon project in November 2025. It was a simple desktop app for managing worktrees."
 msgstr "Paradev起初是2025年11月的一個駭客松專案，一個用來管理worktree的簡單桌面應用程式。"
 
+msgid "Paradev still can't find {name}."
+msgstr "Paradev 仍然找不到 {name}。"
+
 msgid "Paradev Teams"
 msgstr "Paradev 團隊"
 
 msgid "Paradev UI"
 msgstr "Paradev UI"
 
-msgid "Paradev uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
-msgstr "Paradev 使用 GitHub CLI 複製儲存庫並建立拉取請求。你也可以稍後再設定。"
+msgid "Paradev uses these to clone repos, open pull requests and run your tasks. You can also do this later."
+msgstr "Paradev 用這些工具複製儲存庫、建立拉取請求並執行你的任務。你也可以稍後再設定。"
 
 msgid "Paradev vs the Alternatives"
 msgstr "Paradev與同類方案對比"
@@ -18387,9 +18527,6 @@ msgstr "滾動到底部"
 msgid "Scroll to Bottom"
 msgstr "滾動到底部"
 
-msgid "Scroll to the first session"
-msgstr "回到第一個會話"
-
 msgid "SDK & public API"
 msgstr "SDK與公開API"
 
@@ -18864,6 +19001,9 @@ msgstr "自行託管"
 msgid "Send"
 msgstr "傳送"
 
+msgid "Send a message to start this chat."
+msgstr "傳送訊息以開始此聊天。"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "傳送加入{organizationName}的邀請。48小時後過期。"
 
@@ -19089,6 +19229,9 @@ msgstr "為Paradev配置這個專案"
 
 msgid "Set up your organization to get started"
 msgstr "設定你的組織即可開始"
+
+msgid "Set up your tools"
+msgstr "設定你的工具"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "把已安裝的外掛改回「可用」後，每個人的副本仍會保留，之後可以自行移除。改為「不可用」會將其移除。"
@@ -19485,6 +19628,9 @@ msgstr "登入{0}"
 msgid "Sign in to {label}"
 msgstr "登入 {label}"
 
+msgid "Sign in to {name} below. Your browser opens to finish."
+msgstr "請在下方登入 {name}。瀏覽器會開啟以完成登入。"
+
 msgid "Sign in to change your organization's plugins."
 msgstr "登入後才能變更組織的外掛。"
 
@@ -19502,6 +19648,9 @@ msgstr "登入即可開始"
 
 msgid "Sign in to GitHub"
 msgstr "登入 GitHub"
+
+msgid "Sign in to GitHub CLI"
+msgstr "登入 GitHub CLI"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "在終端機中登入代理，然後繼續。"
@@ -19562,6 +19711,9 @@ msgstr "使用Google註冊"
 msgid "Sign-in didn't finish"
 msgstr "登入未完成"
 
+msgid "Sign-in didn't finish."
+msgstr "登入未完成。"
+
 msgid "Sign-in expired"
 msgstr "登入已過期"
 
@@ -19579,6 +19731,21 @@ msgstr "註冊完成率"
 
 msgid "Sign-up steps"
 msgstr "註冊步驟"
+
+msgid "signed in"
+msgstr "已登入"
+
+msgid "Signed in"
+msgstr "已登入"
+
+msgid "Signed in · clones private repos and opens pull requests"
+msgstr "已登入 · 用於克隆私人儲存庫和建立拉取請求"
+
+msgid "signed in as {account}"
+msgstr "已登入為 {account}"
+
+msgid "Signed in as {account}"
+msgstr "已登入為 {account}"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "已登入為<0>{userName}</0>"
@@ -19693,6 +19860,21 @@ msgstr "略過並儲存"
 
 msgid "Skip All"
 msgstr "全部跳過"
+
+msgid "Skip for now"
+msgstr "暫時跳過"
+
+msgid "Skip Git for now?"
+msgstr "暫時略過 Git？"
+
+msgid "Skip GitHub for now?"
+msgstr "暫時略過 GitHub？"
+
+msgid "Skip setup for now?"
+msgstr "暫時略過設定？"
+
+msgid "Skip the coding agent for now?"
+msgstr "暫時略過程式設計代理程式？"
 
 msgid "Skipped"
 msgstr "已跳過"
@@ -20127,8 +20309,8 @@ msgstr "從模板開始"
 msgid "Start new session"
 msgstr "開始新會話"
 
-msgid "Start one with + in the tab strip."
-msgstr "用分頁列中的+新建一個。"
+msgid "Start one with +."
+msgstr "用+新建一個。"
 
 msgid "Start or stop the workspace run command"
 msgstr "啟動或停止工作區執行命令"
@@ -21117,6 +21299,15 @@ msgstr "差異仍是最新的，只是評論沒能載入。"
 msgid "The dispatcher appears"
 msgstr "排程員出現"
 
+msgid "The download didn't finish. Try again."
+msgstr "下載未完成。請再試一次。"
+
+msgid "The download isn't signed by {vendor}, so Paradev didn't install it."
+msgstr "下載內容未經 {vendor} 簽署，因此 Paradev 沒有安裝。"
+
+msgid "The download looked wrong, so Paradev didn't install it. Try again."
+msgstr "下載內容看起來不正確，因此 Paradev 沒有安裝。請再試一次。"
+
 msgid "The endpoint must use https."
 msgstr "端點必須使用 https。"
 
@@ -21213,6 +21404,9 @@ msgstr "合併前人類會逐行閱讀。"
 
 msgid "The image upload expired — attach it again"
 msgstr "圖片上傳已過期 — 請重新附加"
+
+msgid "The install stopped responding."
+msgstr "安裝已停止回應。"
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "崗位描述變了。工程師不再是有品味的打字員，而成了有品味的排程員：拆解工作、分派給代理程式叢集、在兩個改了同一個模組的代理程式之間做裁決。"
@@ -21492,6 +21686,9 @@ msgstr "主題預覽卡片"
 msgid "Themes"
 msgstr "主題"
 
+msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
+msgstr "磁碟空間不足，無法安裝 {name}。請釋出一些空間後再試一次。"
+
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "它們透過基礎分支相連，因此每一個都會合併到它下面的那一個。GitHub 堆疊可一步合併全部。"
 
@@ -21595,6 +21792,9 @@ msgstr "此聊天較長，因此只顯示最新部分。工作區啟動後會完
 msgid "This chat may have been removed or you may not have access."
 msgstr "此聊天可能已被移除，或你沒有存取權限。"
 
+msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
+msgstr "此聊天需要 {name}。Paradev 可以為你安裝，大約需要一分鐘，Mac 上的其他內容不會改變。"
+
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "由於對話已在終端機中繼續，此聊天已停止。"
 
@@ -21692,6 +21892,9 @@ msgstr "這個邀請已被接受。"
 
 msgid "This invitation link is invalid or has expired."
 msgstr "這個邀請連結無效或已過期。"
+
+msgid "This is taking longer than expected."
+msgstr "所需時間比預期更久。"
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "這比平時耗時更久。沙箱可能仍在拉取映象。無論此視窗是否開啟，它都會繼續。"
@@ -22339,6 +22542,9 @@ msgstr "試試其他搜尋詞或其他位置。"
 msgid "Try again"
 msgstr "重試"
 
+msgid "Try again to start this chat."
+msgstr "請重試以開始此聊天。"
+
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "請再試一次，或關閉此視窗並在聊天中按「繼續」。"
 
@@ -22874,6 +23080,9 @@ msgstr "升級"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "升級一個相依性，並修好被它弄壞的地方…"
 
+msgid "Upgrade to {planName}"
+msgstr "升級到 {planName}"
+
 msgid "Upgrade to Pro"
 msgstr "升級至 Pro"
 
@@ -22955,6 +23164,9 @@ msgstr "使用其他帳號連接 {connectorName}"
 
 msgid "Use another account to continue"
 msgstr "使用其他帳號繼續"
+
+msgid "Use another agent"
+msgstr "使用其他代理程式"
 
 msgid "Use another port"
 msgstr "使用其他埠"
@@ -23304,6 +23516,9 @@ msgstr "正在等待核准…"
 msgid "Waiting for Checks"
 msgstr "等待檢查"
 
+msgid "Waiting for GitHub…"
+msgstr "正在等待 GitHub…"
+
 msgid "Waiting for it to connect…"
 msgstr "正在等待連線…"
 
@@ -23608,14 +23823,14 @@ msgstr "當頻道通知你時"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "觸發器觸發時，你選的 Mac 會開啟一個新工作區，代理程式開始執行你的提示詞。由事件觸發的執行會帶上該事件，所以代理程式知道要看什麼。在執行中回覆即可繼續。"
 
-msgid "When bought GB-hours fall below"
-msgstr "當購買的 GB 小時低於"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "剩餘不足 {topupThreshold} GB 小時時，加值 {topupPrice}（{topupGbHours} GB 小時）。"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "關閉後，任何其他來源都無法存取此裝置上的檔案和工具。你仍可從這裡連線到遠端沙箱。<0>瞭解更多<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "當總餘額（方案額度和已購額度）低於"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "當總餘額（方案額度和已購額度）低於 {threshold} 時，加值 {amount}。"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "點選側邊欄中檢測到的埠標記時開啟的位置。"
@@ -24069,11 +24284,17 @@ msgstr "你可以在 30 天內從「設定 → 專案」還原。儲存庫資料
 msgid "You can see how we work before you talk to us."
 msgstr "在與我們交流之前，你就能看到我們是如何工作的。"
 
+msgid "You can still clone public repos. Private repos and pull requests need GitHub connected. You can connect it later in Settings → Git & Worktrees."
+msgstr "你仍然可以克隆公開儲存庫。私人儲存庫和拉取請求需要連線 GitHub。你可以稍後在「設定 → Git與worktree」中連線。"
+
 msgid "You can view this page but not change it"
 msgstr "你可以檢視此頁面，但不能變更"
 
 msgid "You can view this page but not comment on it"
 msgstr "你可以檢視此頁面，但不能評論"
+
+msgid "You can't add a project until Git is installed. The next screens will offer it again."
+msgstr "安裝 Git 之前無法新增專案。接下來的畫面會再次提供安裝。"
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "你是唯一的擁有者，無法退出組織"
@@ -24285,6 +24506,9 @@ msgstr "您的組織已達到環境數量上限。"
 
 msgid "Your own accounts. Your organization's integrations let Paradev reach its tools; connecting yours makes the work Paradev does for you show up as you."
 msgstr "你自己的帳戶。組織的整合讓 Paradev 存取其工具；連結你自己的帳戶後，Paradev 為你完成的工作會以你的名義顯示。"
+
+msgid "your own install"
+msgstr "你自己安裝的版本"
 
 msgid "Your Paradev download is starting."
 msgstr "您的 Paradev 下載即將開始。"

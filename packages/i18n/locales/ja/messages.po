@@ -1218,6 +1218,9 @@ msgstr "{minutes}分{rest}秒"
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "自分のオートメーションのうち{myFailedCount}件が前回の実行に失敗しました"
 
+msgid "{name} {version} is too old for chat"
+msgstr "{name} {version} はチャットには古すぎます"
+
 msgid "{name} accounts"
 msgstr "{name} のアカウント"
 
@@ -1253,6 +1256,9 @@ msgstr "{name} は組み込みのため削除できません"
 msgid "serverError.plugins.marketplaceReserved"
 msgstr "{name} は組み込みのため置き換えられません"
 
+msgid "{name} is installed"
+msgstr "{name} はインストール済みです"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} は追加されていません"
@@ -1262,6 +1268,9 @@ msgstr "{name} は変更されていません。エージェントが作業中�
 
 msgid "{name} is unchanged. If an agent was working, it was stopped."
 msgstr "{name} は変更されていません。エージェントが作業中だった場合は、停止されました。"
+
+msgid "{name} isn't installed yet"
+msgstr "{name} はまだインストールされていません"
 
 msgid "{name} plugin"
 msgstr "{name} プラグイン"
@@ -1494,6 +1503,9 @@ msgstr "{title}（コピー）"
 msgid "{toolName} interrupted"
 msgstr "{toolName}が中断されました"
 
+msgid "{tools} aren't set up yet. You can set them up later in Settings."
+msgstr "{tools} はまだ設定されていません。あとで設定から設定できます。"
+
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {#件のチェックにすべて成功しました} other {#件のチェックにすべて成功しました}}"
 
@@ -1568,6 +1580,9 @@ msgstr "{user} が再参加しました。"
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
+
+msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
+msgstr "{vendor} が現在ダウンロードを制限しています。少し待ってから、もう一度お試しください。"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting}件待機中"
@@ -1857,9 +1872,6 @@ msgstr "チャットの途中で別のプロバイダーに切り替えること
 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Claude Code、Codex、OpenCode、Pi のためのチャットインターフェース。Claude Code のセッションを引き継ぎます。"
-
-msgid "A chat takes its name from the agent."
-msgstr "チャットの名前はエージェントから付けられます。"
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "クラウドオートメーションには環境またはクラウドワークスペースが必要です"
@@ -3140,6 +3152,9 @@ msgstr "外観"
 msgid "Apple logo"
 msgstr "Appleのロゴ"
 
+msgid "Apple says the tools are installed, but Paradev can't find Git."
+msgstr "Appleではツールがインストール済みと表示されますが、ParadevがGitを見つけられません。"
+
 msgid "Apple's installer closed before Git was installed."
 msgstr "Git がインストールされる前に Apple のインストーラが閉じられました。"
 
@@ -4037,6 +4052,9 @@ msgstr "ボタン、トグル、キーボード操作の手がかり"
 msgid "Buy"
 msgstr "購入"
 
+msgid "Buy credits"
+msgstr "クレジットを購入"
+
 msgid "Buy for {total}"
 msgstr "{total} で購入"
 
@@ -4432,6 +4450,12 @@ msgstr "チャット画面"
 msgid "Chat name"
 msgstr "チャット名"
 
+msgid "Chat needs {minVersion} or newer. Paradev can update it for you."
+msgstr "チャットには {minVersion} 以降が必要です。Paradev が更新できます。"
+
+msgid "Chat needs {minVersion} or newer. Update your {name}, then click Try again."
+msgstr "チャットには {minVersion} 以降が必要です。{name} を更新してから、［再試行］をクリックしてください。"
+
 msgid "Chat or terminal"
 msgstr "チャットまたはターミナル"
 
@@ -4456,6 +4480,9 @@ msgstr "チャット、またはターミナルでエージェント自身の CL
 
 msgid "Chats"
 msgstr "チャット"
+
+msgid "Chats and tasks need {agents}. You can install it later in Settings → Agents, or when you start your first chat."
+msgstr "チャットとタスクには {agents} が必要です。あとで 設定 → エージェント から、または最初のチャットを始めるときにインストールできます。"
 
 msgid "Check again"
 msgstr "再確認"
@@ -4515,6 +4542,9 @@ msgstr "エージェントを確認中…"
 msgid "Checking environments…"
 msgstr "環境を確認中…"
 
+msgid "Checking GitHub CLI…"
+msgstr "GitHub CLI を確認中…"
+
 msgid "Checking host…"
 msgstr "ホストを確認中…"
 
@@ -4529,6 +4559,9 @@ msgstr "プルリクエストを確認中"
 
 msgid "Checking pull requests in {what}"
 msgstr "{what} のプルリクエストを確認中"
+
+msgid "Checking the download…"
+msgstr "ダウンロードを確認中…"
 
 msgid "Checking with the provider."
 msgstr "プロバイダーで確認しています。"
@@ -5017,6 +5050,9 @@ msgstr "クラウド · us-east"
 msgid "Cloud agents get no MCP servers in this environment."
 msgstr "この環境ではクラウドエージェントはMCPサーバーを使えません。"
 
+msgid "Cloud allowance used up."
+msgstr "クラウドの利用枠を使い切りました。"
+
 msgid "Cloud environment setup"
 msgstr "クラウド環境のセットアップ"
 
@@ -5086,6 +5122,36 @@ msgstr "{account} ではクラウドワークスペースが有効になって�
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "クラウドワークスペースはご利用のプランに含まれていません。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
+msgstr "利用枠が {date} にリセットされるか、クレジットを購入するまで、クラウドワークスペースを起動できません。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you upgrade to {planName}."
+msgstr "利用枠が {date} にリセットされるか、{planName} にアップグレードするまで、クラウドワークスペースを起動できません。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}."
+msgstr "利用枠が {date} にリセットされるまで、クラウドワークスペースを起動できません。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to buy credits."
+msgstr "利用枠が {date} にリセットされるまで、クラウドワークスペースを起動できません。オーナーにクレジットの購入を依頼してください。"
+
+msgid "Cloud workspaces can't start until the allowance resets on {date}. Ask an owner to upgrade to {planName}."
+msgstr "利用枠が {date} にリセットされるまで、クラウドワークスペースを起動できません。オーナーに {planName} へのアップグレードを依頼してください。"
+
+msgid "Cloud workspaces can't start until you buy credits."
+msgstr "クレジットを購入するまで、クラウドワークスペースを起動できません。"
+
+msgid "Cloud workspaces can't start until you upgrade to {planName}."
+msgstr "{planName} にアップグレードするまで、クラウドワークスペースを起動できません。"
+
+msgid "Cloud workspaces can't start."
+msgstr "クラウドワークスペースを起動できません。"
+
+msgid "Cloud workspaces can't start. Ask an owner to buy credits."
+msgstr "クラウドワークスペースを起動できません。オーナーにクレジットの購入を依頼してください。"
+
+msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
+msgstr "クラウドワークスペースを起動できません。オーナーに {planName} へのアップグレードを依頼してください。"
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "クラウドワークスペースがあなたとしてコミット、プッシュし、プルリクエストを作成します"
@@ -5175,6 +5241,9 @@ msgstr "=> や !== などの並びを合字にします。"
 
 msgid "Come build it with us."
 msgstr "一緒に作りましょう。"
+
+msgid "Comes with Apple's Command Line Tools."
+msgstr "AppleのCommand Line Toolsに含まれています。"
 
 msgid "Comes with you"
 msgstr "引き継げるもの"
@@ -5549,6 +5618,9 @@ msgstr "接続先"
 
 msgid "Connected to {connectedOrgName}"
 msgstr "{connectedOrgName}に接続済み"
+
+msgid "Connected to GitHub"
+msgstr "GitHub に接続しました"
 
 msgid "Connected to GitHub as {accountLogin}"
 msgstr "{accountLogin} として GitHub に接続済み"
@@ -6503,6 +6575,9 @@ msgstr "コメントを投稿できませんでした"
 msgid "Couldn't post reply"
 msgstr "返信を投稿できませんでした"
 
+msgid "Couldn't reach {vendor}. Check your internet connection and try again."
+msgstr "{vendor} に接続できませんでした。インターネット接続を確認して、もう一度お試しください。"
+
 #. placeholder {0}: first.url
 #. placeholder {1}: first.message
 msgid "Couldn't reach cloud for {0}: {1}"
@@ -6592,6 +6667,9 @@ msgstr "エージェントに送信できませんでした"
 
 msgid "Couldn't send your message. It's back in the composer."
 msgstr "メッセージを送信できませんでした。入力欄に戻しました。"
+
+msgid "Couldn't set up {name} on this computer."
+msgstr "このコンピュータで {name} を設定できませんでした。"
 
 msgid "Couldn't stage changes"
 msgstr "変更をステージできませんでした"
@@ -6994,6 +7072,9 @@ msgstr "作成者: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "認証情報はサーバー上に保持されます"
+
+msgid "Credit balance"
+msgstr "クレジット残高"
 
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "packages/uiの外にある機能横断のコンポーネント — 新しく作る前にここを確認してください"
@@ -7957,6 +8038,12 @@ msgstr "Mac版をダウンロード"
 msgid "Download for macOS"
 msgstr "macOS版をダウンロード"
 
+msgid "Download from Apple"
+msgstr "Appleからダウンロード"
+
+msgid "Download from GitHub"
+msgstr "GitHubからダウンロード"
+
 msgid "Download image"
 msgstr "画像をダウンロード"
 
@@ -7990,6 +8077,12 @@ msgstr "ページをダウンロードしました"
 
 msgid "Downloading"
 msgstr "ダウンロード中"
+
+msgid "Downloading {name}…"
+msgstr "{name} をダウンロード中…"
+
+msgid "Downloading from Apple needs an Apple ID. The install can need about 20 GB of free space."
+msgstr "AppleからのダウンロードにはApple IDが必要です。インストールには約20 GBの空き容量が必要になる場合があります。"
 
 msgctxt "Paradev tool"
 msgid "Downloading page"
@@ -9851,6 +9944,9 @@ msgstr "モバイルアプリを入手"
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName}への招待が届きます"
 
+msgid "Getting a sign-in code from GitHub…"
+msgstr "GitHub からサインインコードを取得中…"
+
 msgid "Getting the device ready"
 msgstr "デバイスを準備しています"
 
@@ -9881,6 +9977,9 @@ msgstr "Xcode のライセンスに同意するまで Git を実行できませ�
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "この Mac にはまだ Git がインストールされていません。Apple の Command Line Tools をインストールしてから、もう一度お試しください。"
 
+msgid "Git still isn't installed."
+msgstr "Gitはまだインストールされていません。"
+
 msgid "Git-ignored files in Cloud, like .env. Copy them out"
 msgstr "Cloud 上の Git で無視されたファイル（.env など）。コピーして持ち出してください"
 
@@ -9895,6 +9994,9 @@ msgstr "GitHub Appをインストールしました!"
 
 msgid "GitHub cannot merge this stack in one step here."
 msgstr "GitHub はここではこのスタックを 1 回でマージできません。"
+
+msgid "GitHub CLI"
+msgstr "GitHub CLI"
 
 msgid "GitHub connected, but initial sync failed to start. Please try reconnecting."
 msgstr "GitHubは接続しましたが、初回同期を開始できませんでした。再接続をお試しください。"
@@ -10836,6 +10938,9 @@ msgstr "GitHub Appをインストール"
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI をインストール"
 
+msgid "Install it yourself"
+msgstr "自分でインストール"
+
 msgid "Install on your phone"
 msgstr "スマートフォンにインストール"
 
@@ -10869,12 +10974,30 @@ msgstr "すべてのワークスペースにまたがるMCPサーバーのイン
 msgid "Install."
 msgstr "インストール。"
 
+msgid "Installation"
+msgstr "インストール"
+
+msgid "Installed"
+msgstr "インストール済み"
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "インストール済み"
 
+msgid "Installed · {version}"
+msgstr "インストール済み · {version}"
+
+msgid "Installed · sign in with your ChatGPT account"
+msgstr "インストール済み · ChatGPT アカウントでサインイン"
+
+msgid "Installed · sign in with your Claude account"
+msgstr "インストール済み · Claude アカウントでサインイン"
+
 msgid "Installed by your organization"
 msgstr "組織がインストール済み"
+
+msgid "Installed it another way? Click Check again."
+msgstr "別の方法でインストールしましたか？ 再確認をクリックしてください。"
 
 msgid "Installed on {appAccountLogin}"
 msgstr "{appAccountLogin} にインストール済み"
@@ -10888,6 +11011,12 @@ msgstr "インストール方法"
 
 msgid "Installing..."
 msgstr "インストール中..."
+
+msgid "Installing…"
+msgstr "インストール中…"
+
+msgid "Installing… Nothing else on your Mac changes."
+msgstr "インストール中… Mac のほかの部分は変わりません。"
 
 msgid "Installs Paradev on a machine you can reach with ssh, signs Paradev in to your account, and keeps it running as a service."
 msgstr "ssh で接続できるマシンに Paradev をインストールし、Paradev をあなたのアカウントにサインインさせ、サービスとして実行し続けます。"
@@ -11002,9 +11131,6 @@ msgstr "招待済み"
 
 msgid "Invited By"
 msgstr "招待者"
-
-msgid "Invoices and payment method"
-msgstr "請求書と支払い方法"
 
 msgid "iOS and Android"
 msgstr "iOS と Android"
@@ -12212,9 +12338,6 @@ msgstr "{title} を管理"
 
 msgid "Manage accounts…"
 msgstr "アカウントを管理…"
-
-msgid "Manage billing"
-msgstr "請求を管理"
 
 msgid "Manage environment"
 msgstr "環境を管理"
@@ -14016,6 +14139,12 @@ msgstr "ご利用のプランに含まれていません"
 msgid "Not installed"
 msgstr "未インストール"
 
+msgid "Not installed · needed for private repos and pull requests"
+msgstr "未インストール · プライベートリポジトリとプルリクエストに必要です"
+
+msgid "Not installed · runs your chats and tasks"
+msgstr "未インストール · チャットとタスクを実行します"
+
 msgid "Not loaded"
 msgstr "未読み込み"
 
@@ -14056,8 +14185,11 @@ msgstr "{hostName}ではセットアップされていません"
 msgid "Not set up on this host"
 msgstr "このホストではセットアップされていません"
 
-msgid "Not signed in"
+msgid "not signed in"
 msgstr "未サインイン"
+
+msgid "Not signed in · needed for private repos and pull requests"
+msgstr "未サインイン · プライベートリポジトリとプルリクエストに必要です"
 
 msgid "not sorted"
 msgstr "並べ替えなし"
@@ -14188,10 +14320,6 @@ msgstr "F3・F4の全{total}ゲート中"
 msgid "of all tokens"
 msgstr "全トークン中"
 
-msgid "Off"
-msgstr "オフ"
-
-msgctxt "auto top-up"
 msgid "Off"
 msgstr "オフ"
 
@@ -14651,6 +14779,12 @@ msgstr "フォルダから開く"
 
 msgid "Open full screen"
 msgstr "全画面で開く"
+
+msgid "Open GitHub"
+msgstr "GitHub を開く"
+
+msgid "Open GitHub and enter this code."
+msgstr "GitHub を開いて、このコードを入力してください。"
 
 msgid "Open host"
 msgstr "ホストを開く"
@@ -15326,6 +15460,9 @@ msgstr "Paradevアプリ"
 msgid "Paradev Automations"
 msgstr "Paradev オートメーション"
 
+msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
+msgstr "Paradev が {name} をインストールできるのは Mac だけです。自分でインストールしてから、再確認をクリックしてください。"
+
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
@@ -15479,14 +15616,17 @@ msgstr "Paradev スキル"
 msgid "Paradev started as a hackathon project in November 2025. It was a simple desktop app for managing worktrees."
 msgstr "Paradevは2025年11月、ハッカソンのプロジェクトとして始まりました。ワークツリーを管理するだけの、シンプルなデスクトップアプリでした。"
 
+msgid "Paradev still can't find {name}."
+msgstr "Paradev はまだ {name} を見つけられません。"
+
 msgid "Paradev Teams"
 msgstr "Paradev チーム"
 
 msgid "Paradev UI"
 msgstr "Paradev UI"
 
-msgid "Paradev uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
-msgstr "Paradev は GitHub CLI を使ってリポジトリのクローンやプルリクエストの作成を行います。この設定は後からでもできます。"
+msgid "Paradev uses these to clone repos, open pull requests and run your tasks. You can also do this later."
+msgstr "Paradev はこれらを使って、リポジトリのクローン、プルリクエストの作成、タスクの実行を行います。あとで設定することもできます。"
 
 msgid "Paradev vs the Alternatives"
 msgstr "Paradevと他ツールの比較"
@@ -18387,9 +18527,6 @@ msgstr "一番下へスクロール"
 msgid "Scroll to Bottom"
 msgstr "一番下までスクロール"
 
-msgid "Scroll to the first session"
-msgstr "最初のセッションへ移動"
-
 msgid "SDK & public API"
 msgstr "SDKと公開API"
 
@@ -18864,6 +19001,9 @@ msgstr "セルフホスト"
 msgid "Send"
 msgstr "送信"
 
+msgid "Send a message to start this chat."
+msgstr "メッセージを送信して、このチャットを開始してください。"
+
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "{organizationName}への招待を送ります。48時間で失効します。"
 
@@ -19089,6 +19229,9 @@ msgstr "このプロジェクトをParadev向けにセットアップ"
 
 msgid "Set up your organization to get started"
 msgstr "組織をセットアップして始めましょう"
+
+msgid "Set up your tools"
+msgstr "ツールを設定"
 
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "インストール済みのプラグインを「利用可能」に戻しても、全員のコピーは残り、各自で削除できるようになります。「利用不可」にすると削除されます。"
@@ -19485,6 +19628,9 @@ msgstr "{0}にサインイン"
 msgid "Sign in to {label}"
 msgstr "{label}にサインイン"
 
+msgid "Sign in to {name} below. Your browser opens to finish."
+msgstr "下で {name} にサインインしてください。完了するためにブラウザが開きます。"
+
 msgid "Sign in to change your organization's plugins."
 msgstr "組織のプラグインを変更するにはサインインしてください。"
 
@@ -19502,6 +19648,9 @@ msgstr "サインインして始めましょう"
 
 msgid "Sign in to GitHub"
 msgstr "GitHub にサインイン"
+
+msgid "Sign in to GitHub CLI"
+msgstr "GitHub CLI にサインイン"
 
 msgid "Sign in to the agent in a terminal, then continue."
 msgstr "ターミナルでエージェントにサインインしてから続行してください。"
@@ -19562,6 +19711,9 @@ msgstr "Googleでサインアップ"
 msgid "Sign-in didn't finish"
 msgstr "サインインが完了しませんでした"
 
+msgid "Sign-in didn't finish."
+msgstr "サインインが完了しませんでした。"
+
 msgid "Sign-in expired"
 msgstr "サインインの期限切れ"
 
@@ -19579,6 +19731,21 @@ msgstr "登録完了率"
 
 msgid "Sign-up steps"
 msgstr "登録ステップ数"
+
+msgid "signed in"
+msgstr "サインイン済み"
+
+msgid "Signed in"
+msgstr "サインイン済み"
+
+msgid "Signed in · clones private repos and opens pull requests"
+msgstr "サインイン済み · プライベートリポジトリのクローンとプルリクエストの作成に使用します"
+
+msgid "signed in as {account}"
+msgstr "{account} としてサインイン済み"
+
+msgid "Signed in as {account}"
+msgstr "{account} としてサインイン済み"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "<0>{userName}</0>としてサインイン中"
@@ -19693,6 +19860,21 @@ msgstr "スキップして保存"
 
 msgid "Skip All"
 msgstr "すべてスキップ"
+
+msgid "Skip for now"
+msgstr "今はスキップ"
+
+msgid "Skip Git for now?"
+msgstr "Gitをスキップしますか？"
+
+msgid "Skip GitHub for now?"
+msgstr "GitHub の接続をスキップしますか？"
+
+msgid "Skip setup for now?"
+msgstr "今は設定をスキップしますか？"
+
+msgid "Skip the coding agent for now?"
+msgstr "今はコーディングエージェントをスキップしますか？"
 
 msgid "Skipped"
 msgstr "スキップ"
@@ -20127,8 +20309,8 @@ msgstr "テンプレートから開始"
 msgid "Start new session"
 msgstr "新しいセッションを開始"
 
-msgid "Start one with + in the tab strip."
-msgstr "タブバーの+から開始できます。"
+msgid "Start one with +."
+msgstr "+から開始できます。"
 
 msgid "Start or stop the workspace run command"
 msgstr "ワークスペースの実行コマンドを開始または停止する"
@@ -21117,6 +21299,15 @@ msgstr "差分は最新です。コメントの読み込みだけが失敗しま
 msgid "The dispatcher appears"
 msgstr "ディスパッチャーの登場"
 
+msgid "The download didn't finish. Try again."
+msgstr "ダウンロードが完了しませんでした。もう一度お試しください。"
+
+msgid "The download isn't signed by {vendor}, so Paradev didn't install it."
+msgstr "ダウンロードが {vendor} によって署名されていないため、Paradev はインストールしませんでした。"
+
+msgid "The download looked wrong, so Paradev didn't install it. Try again."
+msgstr "ダウンロードに問題があったため、Paradevはインストールしませんでした。もう一度お試しください。"
+
 msgid "The endpoint must use https."
 msgstr "エンドポイントは https を使用する必要があります。"
 
@@ -21213,6 +21404,9 @@ msgstr "人間がマージ前に全行を読む。"
 
 msgid "The image upload expired — attach it again"
 msgstr "画像のアップロードの有効期限が切れました — もう一度添付してください"
+
+msgid "The install stopped responding."
+msgstr "インストールが応答しなくなりました。"
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "職務の中身が変わります。エンジニアは審美眼のあるタイピストであることをやめ、審美眼のあるディスパッチャーになります。作業を分解し、フリートに割り振り、同じモジュールに触れたエージェント同士の衝突を裁く役です。"
@@ -21492,6 +21686,9 @@ msgstr "Theme Preview Card"
 msgid "Themes"
 msgstr "テーマ"
 
+msgid "There isn't enough free disk space to install {name}. Free up some space and try again."
+msgstr "{name} をインストールするための空きディスク容量が足りません。空き容量を確保して、もう一度お試しください。"
+
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "これらはベースブランチでつながっているため、それぞれが 1 つ下のものにマージされます。GitHub スタックなら 1 回でまとめてマージできます。"
 
@@ -21595,6 +21792,9 @@ msgstr "このチャットは長いため、最新の部分だけを表示して
 msgid "This chat may have been removed or you may not have access."
 msgstr "このチャットは削除されたか、アクセス権がない可能性があります。"
 
+msgid "This chat needs {name}. Paradev can install it for you. It takes about a minute, and nothing else on your Mac changes."
+msgstr "このチャットには {name} が必要です。Paradev がインストールできます。約 1 分で終わり、Mac のほかの部分は変わりません。"
+
 msgid "This chat stopped because the conversation continued in a terminal."
 msgstr "会話がターミナルで続行されたため、このチャットは停止しました。"
 
@@ -21692,6 +21892,9 @@ msgstr "この招待はすでに承諾されています。"
 
 msgid "This invitation link is invalid or has expired."
 msgstr "この招待リンクは無効か、期限切れです。"
+
+msgid "This is taking longer than expected."
+msgstr "想定より時間がかかっています。"
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "通常より時間がかかっています。サンドボックスはまだイメージを取得中かもしれません。このウィンドウを閉じても処理は続きます。"
@@ -22339,6 +22542,9 @@ msgstr "別の検索語や別の場所を試してください。"
 msgid "Try again"
 msgstr "再試行"
 
+msgid "Try again to start this chat."
+msgstr "もう一度試してこのチャットを開始してください。"
+
 msgid "Try again, or close this and press Continue in the chat."
 msgstr "もう一度お試しいただくか、これを閉じてチャットで「続行」を押してください。"
 
@@ -22874,6 +23080,9 @@ msgstr "アップグレード"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "依存関係を更新して壊れた箇所を直す…"
 
+msgid "Upgrade to {planName}"
+msgstr "{planName} にアップグレード"
+
 msgid "Upgrade to Pro"
 msgstr "Pro にアップグレード"
 
@@ -22955,6 +23164,9 @@ msgstr "別のアカウントで {connectorName} に接続"
 
 msgid "Use another account to continue"
 msgstr "別のアカウントで続行"
+
+msgid "Use another agent"
+msgstr "別のエージェントを使う"
 
 msgid "Use another port"
 msgstr "別のポートを使用"
@@ -23304,6 +23516,9 @@ msgstr "承認を待っています…"
 msgid "Waiting for Checks"
 msgstr "チェックを待機中"
 
+msgid "Waiting for GitHub…"
+msgstr "GitHub を待っています…"
+
 msgid "Waiting for it to connect…"
 msgstr "接続を待っています…"
 
@@ -23608,14 +23823,14 @@ msgstr "チャンネルから通知されるとき"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "トリガーが発火すると、選んだMacが新しいワークスペースを開き、エージェントがプロンプトに取りかかります。イベントによる実行にはそのイベントが含まれるので、エージェントは何を見ればよいか分かります。続けるには実行に返信します。"
 
-msgid "When bought GB-hours fall below"
-msgstr "購入した GB 時間がこれを下回ったとき"
-
-msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
-msgstr "残りが {topupThreshold} GB 時間を下回ると、{topupPrice} をチャージします ({topupGbHours} GB 時間)。"
-
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "オフにすると、このデバイスのファイルやツールに外部からアクセスできなくなります。ここからリモートサンドボックスへの接続は引き続き可能です。<0>詳細<1/></0>"
+
+msgid "When the whole balance (allowance and credits) falls below"
+msgstr "残高全体（利用枠とクレジット）が次を下回ったとき"
+
+msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+msgstr "残高全体（利用枠とクレジット）が {threshold} を下回ると、{amount} を追加します。"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "サイドバーの検出ポートバッジをクリックしたときの開き方。"
@@ -24069,11 +24284,17 @@ msgstr "30 日間は「設定 → プロジェクト」から復元できます�
 msgid "You can see how we work before you talk to us."
 msgstr "話をする前に、私たちの働き方を見ることができます。"
 
+msgid "You can still clone public repos. Private repos and pull requests need GitHub connected. You can connect it later in Settings → Git & Worktrees."
+msgstr "公開リポジトリは引き続きクローンできます。プライベートリポジトリとプルリクエストには GitHub の接続が必要です。あとで「設定 → Gitとワークツリー」から接続できます。"
+
 msgid "You can view this page but not change it"
 msgstr "このページは閲覧できますが、変更はできません"
 
 msgid "You can view this page but not comment on it"
 msgstr "このページは閲覧できますが、コメントはできません"
+
+msgid "You can't add a project until Git is installed. The next screens will offer it again."
+msgstr "Gitをインストールするまでプロジェクトを追加できません。次の画面でもう一度案内します。"
 
 msgid "You cannot leave the organization as the only owner"
 msgstr "唯一のオーナーは組織から退出できません"
@@ -24285,6 +24506,9 @@ msgstr "組織が環境の上限に達しました。"
 
 msgid "Your own accounts. Your organization's integrations let Paradev reach its tools; connecting yours makes the work Paradev does for you show up as you."
 msgstr "あなた自身のアカウントです。組織の連携は Paradev がそのツールにアクセスするためのもので、あなたのアカウントを接続すると、Paradev があなたのために行った作業があなたの名前で表示されます。"
+
+msgid "your own install"
+msgstr "自分でインストールしたもの"
 
 msgid "Your Paradev download is starting."
 msgstr "Paradevのダウンロードを開始しています。"

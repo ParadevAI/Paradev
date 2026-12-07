@@ -30,7 +30,9 @@
 		"./app-store-qr": "./src/components/AppStoreQr/index.ts",
 		"./pro-features-dialog": "./src/components/ProFeaturesDialog/index.ts",
 		"./cloud-usage-page": "./src/components/CloudUsagePage/index.ts",
+		"./billing-details": "./src/components/BillingDetails/index.ts",
 		"./plan-comparison": "./src/components/PlanComparison/index.ts",
+		"./recent-invoices": "./src/components/RecentInvoices/index.ts",
 		"./page-link": "./src/components/PageLink/index.ts"
 	},
 	"scripts": {

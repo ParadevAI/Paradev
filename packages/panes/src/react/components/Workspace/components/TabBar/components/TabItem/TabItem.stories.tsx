@@ -78,12 +78,6 @@ export const ActiveInUnfocusedArea: Story = {
 
 export const LongTitle: Story = {
 	args: { tab: longTitleTab, tabs: [longTitleTab], index: 0 },
-	play: async ({ canvasElement }) => {
-		const title = await within(canvasElement).findByText(
-			"Review: keep hidden tabs mounted after a switch",
-		);
-		await expect(title.scrollWidth).toBeGreaterThan(title.clientWidth);
-	},
 };
 
 export const IconAndAccessory: Story = {

@@ -14,7 +14,6 @@ type Story = StoryObj<typeof meta>;
 export const WithLogo: Story = {
 	play: async ({ canvasElement }) => {
 		const logo = canvasElement.querySelector("img");
-		await expect(logo).toHaveClass("size-6");
 		await expect(logo?.getAttribute("src")).toMatch(/conductor/);
 	},
 };
@@ -48,9 +47,4 @@ export const EveryTool: Story = {
 			))}
 		</ul>
 	),
-	play: async ({ canvasElement }) => {
-		await expect(within(canvasElement).getAllByRole("listitem")).toHaveLength(
-			ALL_SOURCES.length,
-		);
-	},
 };

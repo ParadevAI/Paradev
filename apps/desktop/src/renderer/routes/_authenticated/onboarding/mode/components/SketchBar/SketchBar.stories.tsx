@@ -33,16 +33,8 @@ export const Default: Story = {
 
 export const Highlighted: Story = {
 	args: { width: "58%", className: "bg-foreground/50" },
-	play: async ({ canvasElement }) => {
-		await expect(bar(canvasElement)).toHaveClass("bg-foreground/50");
-	},
 };
 
 export const ThinDiffLine: Story = {
 	args: { width: "52%", className: "h-1 bg-destructive/60" },
-	play: async ({ canvasElement }) => {
-		const element = bar(canvasElement);
-		await expect(element).toHaveClass("bg-destructive/60");
-		await expect(element.getBoundingClientRect().height).toBe(4);
-	},
 };

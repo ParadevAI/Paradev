@@ -1,36 +1,30 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
 import { isPaymentFailingStatus } from "@superset/shared/billing";
-import { Button } from "@superset/ui/button";
 import { format } from "date-fns";
+import type { ReactNode } from "react";
 import { PLANS, type PlanTier } from "../../../../constants";
 
 interface CurrentPlanCardProps {
 	currentPlan: PlanTier;
 	planName?: string | null;
-	onCancel?: () => void;
-	isCanceling?: boolean;
-	onRestore?: () => void;
-	isRestoring?: boolean;
 	cancelAt?: Date | null;
 	nextPlanName?: string | null;
 	switchAt?: Date | null;
 	periodEnd?: Date | null;
 	status?: string | null;
+	children?: ReactNode;
 }
 
 export function CurrentPlanCard({
 	currentPlan,
 	planName: catalogPlanName,
-	onCancel,
-	isCanceling,
-	onRestore,
-	isRestoring,
 	cancelAt,
 	nextPlanName,
 	switchAt,
 	periodEnd,
 	status,
+	children,
 }: CurrentPlanCardProps) {
 	const { t } = useLingui();
 	const plan = PLANS[currentPlan];
@@ -100,41 +94,7 @@ export function CurrentPlanCard({
 					<div className="text-xs mt-0.5 text-muted-foreground">{seatHint}</div>
 				)}
 			</div>
-			{isPaidPlan && !isEnterprise && (
-				<div className="shrink-0">
-					{isCancelingAtPeriodEnd || isSwitching ? (
-						<Button
-							variant="ghost"
-							size="sm"
-							onClick={onRestore}
-							disabled={isRestoring}
-							className="text-primary"
-						>
-							{isRestoring ? (
-								<Trans>Restoring...</Trans>
-							) : isSwitching ? (
-								<Trans>Keep {planName}</Trans>
-							) : (
-								<Trans>Restore plan</Trans>
-							)}
-						</Button>
-					) : (
-						<Button
-							variant="ghost"
-							size="sm"
-							onClick={onCancel}
-							disabled={isCanceling}
-							className="text-muted-foreground hover:text-destructive"
-						>
-							{isCanceling ? (
-								<Trans>Canceling...</Trans>
-							) : (
-								<Trans>Cancel plan</Trans>
-							)}
-						</Button>
-					)}
-				</div>
-			)}
+			{children && <div className="shrink-0">{children}</div>}
 		</div>
 	);
 }

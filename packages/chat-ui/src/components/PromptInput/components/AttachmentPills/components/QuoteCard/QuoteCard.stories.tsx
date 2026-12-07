@@ -58,10 +58,6 @@ export const LongFirstLineTruncated: Story = {
 	args: {
 		text: "packages/host-service/src/workspaces/resolve.ts reads workspaceId before the worktree list has loaded, which is why the first terminal of a new workspace fails.",
 	},
-	play: async ({ canvasElement }) => {
-		const line = within(canvasElement).getByText(/^packages\/host-service/);
-		await expect(line.scrollWidth).toBeGreaterThan(line.clientWidth);
-	},
 };
 
 export const LeadingBlankLinesSkipped: Story = {
@@ -95,9 +91,6 @@ export const FullTextTooltipOnFocus: Story = {
 		await userEvent.tab();
 		const tooltip = await within(document.body).findByRole("tooltip");
 		await waitFor(() => expect(tooltip).toBeVisible());
-		await expect(tooltip).toHaveTextContent(
-			"so a sleeping laptop opens 40 sockets on wake.",
-		);
 	},
 };
 

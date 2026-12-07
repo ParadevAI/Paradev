@@ -335,6 +335,39 @@ export const CLOUD_PERIODS: CloudPeriods = {
 	unlimited: false,
 };
 
+const withOpenAllowance = (
+	change: Partial<NonNullable<CloudPeriods["items"][number]["allowance"]>>,
+	gbHours = TOTAL.gbHours,
+): CloudPeriods => ({
+	...CLOUD_PERIODS,
+	items: CLOUD_PERIODS.items.map((period, index) =>
+		index === 0 && period.allowance
+			? {
+					...period,
+					allowance: { ...period.allowance, ...change },
+					metrics: { ...period.metrics, gbHours, usageUsd: usd(gbHours) },
+				}
+			: period,
+	),
+});
+
+/** The open period with 500 bought GB-hours ($30), none used yet. */
+export const TOPPED_UP_CLOUD_PERIODS = withOpenAllowance({
+	prepaidRemainingGbHours: 500,
+	bought: { usedGbHours: 0, totalGbHours: 500, usedUsd: 0, totalUsd: usd(500) },
+});
+
+/** The open period with the whole allowance used and no overage allowed. */
+export const USED_UP_CLOUD_PERIODS = withOpenAllowance(
+	{
+		usedGbHours: 4800,
+		usedUsd: usd(4800),
+		extraUsageLimit: { gbHours: 0, usd: 0 },
+		limitReached: true,
+	},
+	4800,
+);
+
 /** The open period as a member sees it: no allowance. */
 export const MEMBER_CLOUD_PERIODS: CloudPeriods = {
 	...CLOUD_PERIODS,

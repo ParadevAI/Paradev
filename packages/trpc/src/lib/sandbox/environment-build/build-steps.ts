@@ -47,6 +47,7 @@ import {
 	markBuildFresh,
 	recordBuildCommit,
 	recordBuildSandbox,
+	recordBuildSession,
 	succeedBuild,
 } from "./store";
 
@@ -60,6 +61,26 @@ async function runningBuild(buildId: string) {
 		throw new FatalError(NOT_RUNNING);
 	}
 	return loaded;
+}
+
+async function recordSession(
+	buildId: string,
+	sessionId: string | null,
+): Promise<void> {
+	if (!sessionId) return;
+	await recordBuildSession(buildId, sessionId).catch((error: unknown) =>
+		console.error(
+			`[environment-build] could not record session ${sessionId} for build ${buildId}`,
+			error,
+		),
+	);
+}
+
+function recordingSessionOnDelete(buildId: string) {
+	return {
+		madeByCaller: true,
+		beforeDelete: (sessionId: string) => recordBuildSession(buildId, sessionId),
+	};
 }
 
 async function runningBoxName(buildId: string): Promise<string> {
@@ -107,7 +128,7 @@ export async function createBox(
 		!SANDBOX_TEMPLATE_DRIVE_PATTERN.test(sourceRef)
 			? { kind: "fork", golden: sourceRef }
 			: { kind: "image", region: environment.region };
-	await within(
+	const sessionId = await within(
 		createBuildBox({
 			name,
 			source,
@@ -120,6 +141,7 @@ export async function createBox(
 		BOX_READY_MS,
 		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,
 	);
+	await recordSession(build.id, sessionId);
 	if (!checkRootDisk || source.kind !== "fork") return "ready";
 	return (await buildBoxRootDiskAgents(name)) ? "root-disk-agents" : "ready";
 }
@@ -131,7 +153,7 @@ export async function createTemplateBox(
 	"use step";
 	const { build, environment } = await runningBuild(buildId);
 	const inputs = await prepareBuild(build);
-	await within(
+	const sessionId = await within(
 		createBuildBox({
 			name: templateBoxName(build.id),
 			source: { kind: "image", region: environment.region },
@@ -149,13 +171,14 @@ export async function createTemplateBox(
 		BOX_READY_MS,
 		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,
 	);
+	await recordSession(build.id, sessionId);
 	return templateBoxName(build.id);
 }
 
 /** Deletes the fork of a build that will start again. */
 export async function deleteFork(buildId: string): Promise<void> {
 	"use step";
-	await deleteSandbox(buildBoxName(buildId), { madeByCaller: true });
+	await deleteSandbox(buildBoxName(buildId), recordingSessionOnDelete(buildId));
 }
 
 export async function makeFresh(buildId: string): Promise<void> {
@@ -302,7 +325,10 @@ export async function dropTemplate(
 ): Promise<void> {
 	"use step";
 	if ((await loadBuild(buildId))?.build.status === "succeeded") return;
-	await deleteSandbox(templateBoxName(buildId), { madeByCaller: true });
+	await deleteSandbox(
+		templateBoxName(buildId),
+		recordingSessionOnDelete(buildId),
+	);
 	if (!(await waitForDriveDetached(templateDrive))) {
 		console.error(
 			`[environment-build] ${buildId}: ${templateDrive} is still attached; the cleanup job deletes it`,
@@ -324,6 +350,9 @@ export async function failBuildAndCleanUp(
 	await failBuild(buildId, reason);
 	const loaded = await loadBuild(buildId);
 	if (loaded?.build.status === "succeeded") return;
-	await deleteSandbox(buildBoxName(buildId), { madeByCaller: true });
-	await deleteSandbox(freshBuildBoxName(buildId), { madeByCaller: true });
+	await deleteSandbox(buildBoxName(buildId), recordingSessionOnDelete(buildId));
+	await deleteSandbox(
+		freshBuildBoxName(buildId),
+		recordingSessionOnDelete(buildId),
+	);
 }

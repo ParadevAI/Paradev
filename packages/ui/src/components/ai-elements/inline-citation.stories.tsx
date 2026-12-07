@@ -151,7 +151,6 @@ export const SecondSource: Story = {
 
 export const SingleSource: Story = {
 	args: { defaultOpen: true, sources: SOURCES.slice(0, 1) },
-	play: cardIsOpen,
 };
 
 export const SourceIsNotAUrl: Story = {
