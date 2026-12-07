@@ -65,8 +65,8 @@ export function AutoTopupDialog({
 		setAmountText(initial.amountUsd.toFixed(2));
 	}, [open, initial.thresholdUsd, initial.amountUsd]);
 
-	const threshold = useCreditQuote(thresholdText, quote);
-	const amount = useCreditQuote(amountText, quote);
+	const [threshold, settleThreshold] = useCreditQuote(thresholdText, quote);
+	const [amount, settleAmount] = useCreditQuote(amountText, quote);
 	const thresholdUsd = threshold?.thresholdUsd ?? null;
 	const amountUsd = amount?.purchaseUsd ?? null;
 
@@ -101,7 +101,7 @@ export function AutoTopupDialog({
 					onTextChange={setThresholdText}
 					onBlur={() => {
 						if (thresholdUsd !== null)
-							setThresholdText(thresholdUsd.toFixed(2));
+							setThresholdText(settleThreshold(thresholdUsd));
 					}}
 					minimum={short(thresholdRangeUsd.min)}
 					maximum={short(thresholdRangeUsd.max)}
@@ -116,7 +116,7 @@ export function AutoTopupDialog({
 					text={amountText}
 					onTextChange={setAmountText}
 					onBlur={() => {
-						if (amountUsd !== null) setAmountText(amountUsd.toFixed(2));
+						if (amountUsd !== null) setAmountText(settleAmount(amountUsd));
 					}}
 					minimum={short(amountRangeUsd.min)}
 					maximum={short(amountRangeUsd.max)}
