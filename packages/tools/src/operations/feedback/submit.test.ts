@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { ToolContext } from "../../context";
 import { ToolError } from "../../errors";
-import { feedbackSubmit, MAX_ATTACHMENT_TOTAL_BASE64_CHARS } from "./submit";
+import { feedbackSubmit, MAX_REQUEST_ATTACHMENT_BASE64_CHARS } from "./submit";
 
 function context(onSubmit: (input: unknown) => void): ToolContext {
 	return {
@@ -45,7 +45,7 @@ describe("feedback_submit", () => {
 				attachments: [
 					{
 						filename: "big.log",
-						contentBase64: "a".repeat(MAX_ATTACHMENT_TOTAL_BASE64_CHARS + 1),
+						contentBase64: "a".repeat(MAX_REQUEST_ATTACHMENT_BASE64_CHARS + 1),
 					},
 				],
 			}),

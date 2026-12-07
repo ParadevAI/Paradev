@@ -12,18 +12,8 @@ export const hostsList = defineOperation({
 		destructiveHint: false,
 		openWorldHint: false,
 	},
-	input: z.object({
-		organizationId: z
-			.string()
-			.uuid()
-			.optional()
-			.describe(
-				"Organization to list hosts in. Omit for the active organization.",
-			),
-	}),
-	async run(input, ctx) {
-		return ctx.api.host.list.query({
-			organizationId: input.organizationId ?? ctx.organizationId,
-		});
+	input: z.object({}),
+	async run(_input, ctx) {
+		return ctx.api.host.list.query({ organizationId: ctx.organizationId });
 	},
 });

@@ -15,9 +15,9 @@ export function registerOperation(
 		annotations: operation.annotations,
 		...(_meta ? { _meta } : {}),
 		inputSchema: operation.input,
-		handler: async (input, ctx) => {
+		handler: async (input, ctx, signal) => {
 			try {
-				return await operation.run(input, createToolContext(ctx));
+				return await operation.run(input, createToolContext(ctx, signal));
 			} catch (error) {
 				if (error instanceof ToolError && error.hint) {
 					throw new Error(`${error.message}. ${error.hint}`);

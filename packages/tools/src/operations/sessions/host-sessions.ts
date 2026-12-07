@@ -48,8 +48,8 @@ export async function openSessionTab(
 			code === "PRECONDITION_FAILED" ||
 			/No procedure found on path "?panes\./.test(message);
 		if (!expected) {
-			process.stderr.write(
-				`Could not open chat session ${sessionId} in a desktop tab: ${message}\n`,
+			console.warn(
+				`Could not open chat session ${sessionId} in a desktop tab: ${message}`,
 			);
 		}
 		return false;

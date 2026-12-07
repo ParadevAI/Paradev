@@ -28,7 +28,7 @@ export const terminalsSend = defineOperation({
 	cli: ["terminals", "send"],
 	title: "Send to terminal",
 	description:
-		"Send text or raw key presses to a terminal ALREADY running in a workspace — e.g. a follow-up prompt to a claude/codex agent — instead of spawning a new session. Targets the terminal by id (the `sessionId` agents_create returned for a terminal, its `terminalId` for a chat, or the `terminalId` terminals_create returned). Use agents_create only to START an agent; use this for every message after. Multi-line text is delivered as a single paste, not separate submits. For an agent launched as a chat, the text is sent as a chat message. Pass `keys` instead of `text` for key presses (e.g. `esc` to interrupt an agent). With `wait`, blocks until the agent reacts and reaches `until`, and returns its `state`; it fails when no agent runs in the terminal (use terminals_wait for a plain shell).",
+		"Send text or raw key presses to a terminal ALREADY running in a workspace — e.g. a follow-up prompt to a claude/codex agent — instead of spawning a new session. Targets the terminal by id (the `sessionId` agents_create returned for a terminal, or the `terminalId` terminals_create returned). Use agents_create only to START an agent; use this for every message after. Multi-line text is delivered as a single paste, not separate submits. For an agent launched as a chat, use sessions_send with its `sessionId` instead. Pass `keys` instead of `text` for key presses (e.g. `esc` to interrupt an agent). With `wait`, blocks until the agent reacts and reaches `until`, and returns its `state`; it fails when no agent runs in the terminal (use terminals_wait for a plain shell).",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: false,

@@ -25,7 +25,7 @@ export default command({
 
 		const { data: rows } = await runOperation(
 			hostsList,
-			{ organizationId },
+			{},
 			createCliToolContext(
 				{ ...ctx, config: { ...ctx.config, organizationId } },
 				{ host: undefined, local: undefined },

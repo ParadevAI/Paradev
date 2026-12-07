@@ -10,9 +10,13 @@ import { workspaceServiceCall } from "./workspace-service-target";
 
 type Procedure = (input: unknown) => Promise<unknown>;
 
-export function createToolContext(ctx: McpContext): ToolContext {
+export function createToolContext(
+	ctx: McpContext,
+	signal?: AbortSignal,
+): ToolContext {
 	return {
 		organizationId: ctx.organizationId,
+		signal,
 		api: createApiClient(async (path, _type, input) => {
 			const procedure = path
 				.split(".")

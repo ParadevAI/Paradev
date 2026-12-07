@@ -9,8 +9,8 @@ export async function resolveAgentSurface(
 		const settings = await api.userSettings.get.query();
 		return settings.experimentalChat ? "chat" : "terminal";
 	} catch (error) {
-		process.stderr.write(
-			`Could not read your chat setting, so the agent opens as a terminal: ${error instanceof Error ? error.message : String(error)}\n`,
+		console.warn(
+			`Could not read your chat setting, so the agent opens as a terminal: ${error instanceof Error ? error.message : String(error)}`,
 		);
 		return "terminal";
 	}

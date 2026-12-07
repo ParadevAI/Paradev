@@ -17,11 +17,12 @@ export const waitTimeoutInput = z
 /** The CLI is not bound by a request duration, so its waits keep no upper limit. */
 export function withUncappedWait<Input extends z.ZodObject, Output>(
 	operation: Operation<Input, Output>,
+	defaultSeconds = WAIT_TIMEOUT_DEFAULT_SECONDS,
 ): Operation<Input, Output> {
 	return {
 		...operation,
 		input: operation.input.extend({
-			timeoutSeconds: z.number().min(1).default(WAIT_TIMEOUT_DEFAULT_SECONDS),
+			timeoutSeconds: z.number().min(1).default(defaultSeconds),
 		}) as unknown as Input,
 	};
 }

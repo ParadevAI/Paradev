@@ -13,12 +13,21 @@ export interface ArchiveReport {
 	warnings: string[];
 }
 
+export function isArchiveReport(value: unknown): value is ArchiveReport {
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		Array.isArray((value as ArchiveReport).deleted) &&
+		Array.isArray((value as ArchiveReport).failed)
+	);
+}
+
 export const workspacesDelete = defineOperation({
 	name: "workspaces_delete",
 	cli: ["workspaces", "archive"],
 	title: "Delete workspace",
 	description:
-		"Archive (delete) workspaces by UUID; each id is reported in `deleted`, `notFound` or `failed`, and one failure does not stop the rest. Without hostId they are cloud workspaces: the sandbox stops within a minute, which is what stops it billing (nothing else does, including leaving it idle), and is deleted with everything inside after 7 days, so push or save work first; workspaces_unarchive before then restores it with its disk. With hostId, the host runs the project's teardown script (the teardown commands in .paradev/config.toml or config.json, or .paradev/teardown.sh; repos not yet moved use .superset/, if configured), then removes the git worktree folder with any uncommitted changes; the branch stays. A teardown failure does not block the delete and is reported in `warnings`, and 'main'-type workspaces cannot be deleted.",
+		"Archive (delete) workspaces by UUID; each id is reported in `deleted`, `notFound` or `failed`, and one failure does not stop the rest. The call fails when no workspace was archived. Without hostId they are cloud workspaces: the sandbox stops within a minute, which is what stops it billing (nothing else does, including leaving it idle), and is deleted with everything inside after 7 days, so push or save work first; workspaces_unarchive before then restores it with its disk. With hostId, the host runs the project's teardown script (the teardown commands in .paradev/config.toml or config.json, or .paradev/teardown.sh; repos not yet moved use .superset/, if configured), then removes the git worktree folder with any uncommitted changes; the branch stays. A teardown failure does not block the delete and is reported in `warnings`, and 'main'-type workspaces cannot be deleted.",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: true,
@@ -58,7 +67,7 @@ export const workspacesDelete = defineOperation({
 					report.failed.push({ id, reason: rawErrorMessage(error) });
 				}
 			}
-			return report;
+			return requireOneArchived(report);
 		}
 
 		const host = await ctx.host(input.hostId);
@@ -74,6 +83,21 @@ export const workspacesDelete = defineOperation({
 				report.failed.push({ id: outcome.id, reason: outcome.reason });
 			}
 		}
-		return report;
+		return requireOneArchived(report);
 	},
 });
+
+function requireOneArchived(report: ArchiveReport): ArchiveReport {
+	if (report.deleted.length > 0) return report;
+	const reasons = [
+		...report.notFound.map((id) => `${id}: not found`),
+		...report.failed.map(({ id, reason }) => `${id}: ${reason}`),
+	];
+	throw new ToolError(
+		`No workspace was archived (${reasons.join("; ")})`,
+		report.notFound.length > 0
+			? "Check the ids with workspaces_list, and pass hostId for a workspace on a host"
+			: undefined,
+		report,
+	);
+}

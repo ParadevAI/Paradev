@@ -4,12 +4,15 @@ import { defineOperation } from "../../operation";
 
 /**
  * Vercel rejects request bodies above 4.5 MB before the route's own limit
- * runs. The headroom covers the report, the title and the JSON framing.
+ * runs. The request limit leaves room for the report, the title and the JSON
+ * framing; the CLI keeps a further 100 KB of a user's files free for its
+ * diagnostics bundle.
  */
 const VERCEL_MAX_REQUEST_BODY_BYTES = 4_500_000;
-const REQUEST_BODY_HEADROOM_BYTES = 200_000;
+export const MAX_REQUEST_ATTACHMENT_BASE64_CHARS =
+	VERCEL_MAX_REQUEST_BODY_BYTES - 100_000;
 export const MAX_ATTACHMENT_TOTAL_BASE64_CHARS =
-	VERCEL_MAX_REQUEST_BODY_BYTES - REQUEST_BODY_HEADROOM_BYTES;
+	MAX_REQUEST_ATTACHMENT_BASE64_CHARS - 100_000;
 export const MAX_ATTACHMENTS = 5;
 
 export const feedbackSubmit = defineOperation({
@@ -52,7 +55,7 @@ export const feedbackSubmit = defineOperation({
 			)
 			.optional()
 			.describe(
-				`Files to attach (screenshots, logs), base64-encoded. At most ${MAX_ATTACHMENTS}, ${MAX_ATTACHMENT_TOTAL_BASE64_CHARS} base64 characters in total.`,
+				`Files to attach (screenshots, logs), base64-encoded. At most ${MAX_ATTACHMENTS}, ${MAX_REQUEST_ATTACHMENT_BASE64_CHARS} base64 characters in total.`,
 			),
 	}),
 	async run(input, ctx) {
@@ -66,9 +69,9 @@ export const feedbackSubmit = defineOperation({
 			(sum, attachment) => sum + attachment.contentBase64.length,
 			0,
 		);
-		if (totalChars > MAX_ATTACHMENT_TOTAL_BASE64_CHARS) {
+		if (totalChars > MAX_REQUEST_ATTACHMENT_BASE64_CHARS) {
 			throw new ToolError(
-				`Attachments exceed the ${MAX_ATTACHMENT_TOTAL_BASE64_CHARS} base64 character total limit`,
+				`Attachments exceed the ${MAX_REQUEST_ATTACHMENT_BASE64_CHARS} base64 character total limit`,
 				"Attach fewer or smaller files",
 			);
 		}

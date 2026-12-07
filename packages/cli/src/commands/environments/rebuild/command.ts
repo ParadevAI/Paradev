@@ -1,5 +1,6 @@
 import { boolean, positional } from "@superset/cli-framework";
 import { environmentsRebuild } from "@superset/tools/operations/environments/rebuild";
+import { withUncappedWait } from "@superset/tools/operations/wait-timeout";
 import { command } from "../../../lib/command";
 import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
@@ -12,7 +13,7 @@ export default command({
 	},
 	run: async ({ ctx, args, options }) =>
 		runOperation(
-			environmentsRebuild,
+			withUncappedWait(environmentsRebuild, 15 * 60),
 			{
 				environmentId: args.environment as string,
 				wait: options.wait ?? undefined,

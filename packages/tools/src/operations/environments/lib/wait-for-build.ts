@@ -7,15 +7,18 @@ export async function waitForBuild({
 	buildId,
 	pollIntervalMs = 5_000,
 	timeoutMs = 15 * 60_000,
+	signal,
 }: {
 	api: ApiClient;
 	environmentId: string;
 	buildId: string;
 	pollIntervalMs?: number;
 	timeoutMs?: number;
+	signal?: AbortSignal;
 }) {
 	const deadline = Date.now() + timeoutMs;
 	while (Date.now() < deadline) {
+		signal?.throwIfAborted();
 		await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
 		const { builds } = await api.environment.builds.query({
 			environmentId,

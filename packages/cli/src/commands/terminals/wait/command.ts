@@ -20,13 +20,14 @@ export default command({
 		timeout: number().min(1).default(600).desc("Seconds before giving up"),
 	},
 	run: async ({ ctx, options, signal }) => {
-		const tools = {
-			...createCliToolContext(ctx, {
+		const tools = createCliToolContext(
+			ctx,
+			{
 				host: options.host ?? undefined,
 				local: options.local ?? undefined,
-			}),
-			signal,
-		};
+			},
+			{ signal },
+		);
 		return runOperation(
 			withUncappedWait(terminalsWait),
 			{

@@ -12,7 +12,7 @@ export const agentsWait = defineOperation({
 	cli: ["agents", "wait"],
 	title: "Wait for agent",
 	description:
-		"Block until an agent reaches a state: settled (finished its turn or needs input), idle, blocked, or working. Pass `terminalId` for an agent in a terminal, or `sessionId` for an agent launched as a chat (the `sessionId` agents_create returned for each). Returns the `state` it reached and the last hook event. Fails when the agent exited or the timeout passes. Use it after agents_create or terminals_send, then read the reply with terminals_read or agents_read.",
+		"Block until an agent reaches a state: settled (finished its turn or needs input), idle, blocked, or working. Pass `terminalId` for an agent in a terminal, or `sessionId` for an agent launched as a chat (the `sessionId` agents_create returned for each). Returns the `state` it reached and the last hook event. Fails when the agent exited or the timeout passes. Use it after agents_create or terminals_send, then read the reply with terminals_read or agents_read (sessions_read for a chat).",
 	annotations: {
 		readOnlyHint: true,
 		destructiveHint: false,

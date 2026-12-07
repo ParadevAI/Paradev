@@ -91,10 +91,13 @@ export const automationsUpdate = defineOperation({
 			);
 		}
 		await assertTriggersConnected(ctx.api, ctx.organizationId, input.triggers);
-		if (enabled !== undefined) {
-			await ctx.api.automation.setEnabled.mutate({ id: input.id, enabled });
-		}
-		return ctx.api.automation.update.mutate(input);
+		const updated = await ctx.api.automation.update.mutate(input);
+		if (enabled === undefined) return updated;
+		const toggled = await ctx.api.automation.setEnabled.mutate({
+			id: input.id,
+			enabled,
+		});
+		return { ...updated, ...toggled };
 	},
 	summary: (output) => `Updated automation "${output.name}"`,
 });

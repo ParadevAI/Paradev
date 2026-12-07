@@ -1,5 +1,9 @@
 import { boolean, positional, string } from "@superset/cli-framework";
-import { workspacesDelete } from "@superset/tools/operations/workspaces/delete";
+import { ToolError } from "@superset/tools";
+import {
+	isArchiveReport,
+	workspacesDelete,
+} from "@superset/tools/operations/workspaces/delete";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
 import { createCliToolContext, runOperation } from "../../../lib/tool-context";
@@ -24,11 +28,18 @@ export default command({
 			ctx.api,
 			tools.organizationId,
 		);
-		const { data } = await runOperation(
-			workspacesDelete,
-			{ hostId, ids: args.ids as string[] },
-			tools,
-		);
-		return reportArchive(data, hostId);
+		try {
+			const { data } = await runOperation(
+				workspacesDelete,
+				{ hostId, ids: args.ids as string[] },
+				tools,
+			);
+			return reportArchive(data, hostId);
+		} catch (error) {
+			if (error instanceof ToolError && isArchiveReport(error.data)) {
+				return reportArchive(error.data, hostId);
+			}
+			throw error;
+		}
 	},
 });

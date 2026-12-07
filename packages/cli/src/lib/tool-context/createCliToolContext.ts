@@ -18,11 +18,15 @@ export interface CliToolContext extends ToolContext {
 export function createCliToolContext(
 	ctx: CliContext,
 	flags: HostFlags,
+	extras: Pick<ToolContext, "signal" | "realtime"> = {},
 ): CliToolContext {
-	const organizationId = ctx.config.organizationId;
-	if (!organizationId) {
-		throw new CLIError("No active organization", "Run: paradev auth login");
-	}
+	const requireOrganization = () => {
+		const organizationId = ctx.config.organizationId;
+		if (!organizationId) {
+			throw new CLIError("No active organization", "Run: paradev auth login");
+		}
+		return organizationId;
+	};
 	const targets = new Map<string, Promise<ResolvedWorkspaceTarget>>();
 	const workspaceTarget = (workspaceId: string, hostId?: string) => {
 		const key = `${hostId ?? ""}:${workspaceId}`;
@@ -30,7 +34,7 @@ export function createCliToolContext(
 		if (!target) {
 			target = resolveWorkspaceTarget(
 				{
-					organizationId,
+					organizationId: requireOrganization(),
 					userJwt: ctx.bearer,
 					api: ctx.api,
 					...(hostId ? { host: hostId } : flags),
@@ -43,8 +47,11 @@ export function createCliToolContext(
 	};
 
 	return {
-		organizationId,
+		get organizationId() {
+			return requireOrganization();
+		},
 		api: ctx.api,
+		...extras,
 		workspaceTarget,
 		workspaceHost: async (workspaceId, hostId) =>
 			(await workspaceTarget(workspaceId, hostId)).target.client,
@@ -52,7 +59,7 @@ export function createCliToolContext(
 			(
 				await resolveHostTarget({
 					requestedHostId: hostId,
-					organizationId,
+					organizationId: requireOrganization(),
 					userJwt: ctx.bearer,
 					api: ctx.api,
 				})

@@ -12,6 +12,7 @@ function context(calls: string[]): ToolContext {
 				setEnabled: {
 					mutate: async (input: unknown) => {
 						calls.push(`setEnabled ${JSON.stringify(input)}`);
+						return { enabled: false };
 					},
 				},
 				update: {
@@ -26,16 +27,17 @@ function context(calls: string[]): ToolContext {
 }
 
 describe("automations_update", () => {
-	it("pauses before applying the other fields", async () => {
+	it("pauses only after the other fields are saved", async () => {
 		const calls: string[] = [];
-		await automationsUpdate.run(
+		const result = await automationsUpdate.run(
 			automationsUpdate.input.parse({ id: ID, enabled: false, name: "N" }),
 			context(calls),
 		);
 		expect(calls).toEqual([
-			`setEnabled {"id":"${ID}","enabled":false}`,
 			`update {"id":"${ID}","name":"N"}`,
+			`setEnabled {"id":"${ID}","enabled":false}`,
 		]);
+		expect(result as unknown).toEqual({ name: "Nightly", enabled: false });
 	});
 
 	it("refuses an rrule beside a trigger set before it changes anything", async () => {

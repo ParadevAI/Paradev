@@ -3,6 +3,7 @@ export class ToolError extends Error {
 	constructor(
 		message: string,
 		readonly hint?: string,
+		readonly data?: unknown,
 	) {
 		super(message);
 		this.name = "ToolError";

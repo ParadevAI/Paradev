@@ -26,13 +26,16 @@ export async function userJwt(
 }
 
 export function storageTools(ctx: CliContext): CliToolContext {
-	return {
-		...createCliToolContext(ctx, { host: undefined, local: undefined }),
-		realtime: async () => ({
-			url: env.REALTIME_URL,
-			jwt: await userJwt(ctx.bearer),
-		}),
-	};
+	return createCliToolContext(
+		ctx,
+		{ host: undefined, local: undefined },
+		{
+			realtime: async () => ({
+				url: env.REALTIME_URL,
+				jwt: await userJwt(ctx.bearer),
+			}),
+		},
+	);
 }
 
 export function storageScope(value: string | undefined): PageStorageScope {

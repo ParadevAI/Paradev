@@ -80,7 +80,7 @@ export async function readStorage({
 		case 401:
 			throw new ToolError(
 				"Page storage did not accept your credentials",
-				"Run: paradev auth login",
+				"Sign in again (CLI: paradev auth login)",
 			);
 		case 403:
 			throw new ToolError(

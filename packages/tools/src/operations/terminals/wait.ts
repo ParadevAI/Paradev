@@ -5,6 +5,7 @@ import { defineOperation } from "../../operation";
 import { hostIdInput } from "../shared-inputs";
 import { waitTimeoutInput } from "../wait-timeout";
 import { terminalIdInput, terminalWorkspaceInput } from "./inputs";
+import { compileWaitPattern } from "./wait-pattern";
 
 const POLL_INTERVAL_MS = 500;
 
@@ -27,7 +28,7 @@ export const terminalsWait = defineOperation({
 			.string()
 			.min(1)
 			.describe(
-				"Regular expression to look for (multiline: ^ and $ match each row), e.g. 'listening on :\\d+'.",
+				"Regular expression to look for (multiline: ^ and $ match each row), e.g. 'listening on :\\d+'. At most 500 characters; a repeated group may not contain a quantifier or |.",
 			),
 		maxLines: z
 			.number()
@@ -37,15 +38,7 @@ export const terminalsWait = defineOperation({
 		timeoutSeconds: waitTimeoutInput,
 	}),
 	async run(input, ctx) {
-		let pattern: RegExp;
-		try {
-			pattern = new RegExp(input.match, "m");
-		} catch (error) {
-			throw new ToolError(
-				"match is not a valid regular expression",
-				String(error),
-			);
-		}
+		const pattern = compileWaitPattern(input.match);
 		const client = await ctx.workspaceHost(input.workspaceId, input.hostId);
 		const ref = {
 			terminalId: input.terminalId,
