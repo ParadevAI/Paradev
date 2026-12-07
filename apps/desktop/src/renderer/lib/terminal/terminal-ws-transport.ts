@@ -217,9 +217,10 @@ export interface TerminalTransport {
 	/** Internal: `_now()` when the current socket last delivered any frame. */
 	_lastInboundAt: number;
 	/**
-	 * Internal: the host pinged this connection, so silence from it means the
+	 * Internal: the host pings this terminal, so silence from it means the
 	 * relay path is dead even though the socket still reads OPEN. Old hosts
-	 * never ping and are never held to it.
+	 * never ping and are never held to it. Kept across reconnects, since a
+	 * path can die before the host's first ping on the new connection.
 	 */
 	_hostPings: boolean;
 	/** Internal: bound resume handler shared by the online/focus/visibility
@@ -528,6 +529,7 @@ function isInboundStale(transport: TerminalTransport, limitMs: number) {
 }
 
 function reconnectSilentSocket(transport: TerminalTransport) {
+	transport._hostPings = false;
 	pushLog(
 		transport,
 		"warn",
@@ -718,6 +720,7 @@ export function connect(
 	// double-painting its whole FIFO into an xterm that already has content.
 	if (transport.currentUrl && stripToken(transport.currentUrl) !== base) {
 		transport._seqEverSynced = false;
+		transport._hostPings = false;
 	}
 	transport.currentUrl = wsUrl;
 	transport._localToken = extractToken(wsUrl);
@@ -927,7 +930,6 @@ function attachSocketListeners(
 			transport._seqCounting = false;
 			transport._bytesSinceAttach = false;
 			transport._replayBytesLeft = 0;
-			transport._hostPings = false;
 			setConnectionState(transport, "open");
 			sendColors(transport, terminal.options?.theme);
 			sendVisibleState(transport);
@@ -1057,7 +1059,6 @@ function attachSocketListeners(
 		// it set would make a later park() misread the ended connection's
 		// counted bytes as uncounted and drop a valid anchor.
 		transport._bytesSinceAttach = false;
-		transport._hostPings = false;
 		setNarrowedByOtherClient(transport, false);
 		setConnectionState(transport, "closed");
 		// Per-connection outcome flags; consumed once per close.
@@ -1195,7 +1196,6 @@ export function park(transport: TerminalTransport) {
 	}
 	transport._seqCounting = false;
 	transport._bytesSinceAttach = false;
-	transport._hostPings = false;
 
 	transport._onDataDisposable?.dispose();
 	transport._onDataDisposable = null;

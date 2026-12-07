@@ -385,6 +385,20 @@ describe("eventBus", () => {
 			expect(states.filter((s) => s === "open").length).toBe(2);
 		});
 
+		it("redials a reconnect that goes silent before its first pong", async () => {
+			fastHeartbeat();
+			const host = makeHostServer();
+			host.liveness.answerPings = true;
+			const bus = getEventBus(host.hostUrl, () => "tok");
+			cleanups.push(bus.retain());
+			cleanups.push(() => host.server.stop(true));
+			await waitFor(() => host.clientCount() === 1 && host.liveness.pings > 1);
+
+			host.liveness.answerPings = false;
+			host.dropClients();
+			await waitFor(() => host.upgrades.length === 3, 4_000);
+		});
+
 		it("never redials a host that does not answer pings", async () => {
 			fastHeartbeat();
 			const host = makeHostServer();

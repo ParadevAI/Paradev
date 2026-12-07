@@ -202,7 +202,8 @@ const HOST_OFFLINE_RETRY_MS = 30_000;
 // A relay can lose the host side of a stream and keep our side OPEN with
 // nothing flowing: no close, no events, and so no reconnect refetch. We ping
 // the host and redial when a ping stays unanswered. Only enforced once the
-// host answered a pong on this connection; older hosts never answer.
+// host has answered a pong; older hosts never answer. The latch outlives a
+// reconnect, because a path that dies before its first pong is still dead.
 const livenessTiming = { pingIntervalMs: 15_000, pongTimeoutMs: 20_000 };
 
 /** Test hook: shorten the heartbeat. Returns a restore function. */
@@ -246,7 +247,7 @@ interface ConnectionState {
 	/** Replaced, never mutated, so `useSyncExternalStore` snapshots stay stable. */
 	status: HostConnectionStatus;
 	statusListeners: Set<ConnectionStatusListener>;
-	/** The host answered a ping on the current connection. */
+	/** The host answered a ping; cleared when a ping times out. */
 	pongSeen: boolean;
 	/** When the unanswered ping was sent; cleared by any inbound frame. */
 	pingSentAt: number | null;
@@ -516,7 +517,6 @@ function getOrCreateConnection(
 		});
 	});
 	socket.addEventListener("open", () => {
-		state.pongSeen = false;
 		state.pingSentAt = null;
 		setConnectionStatus(state, { state: "open" });
 		checkLiveness(state);

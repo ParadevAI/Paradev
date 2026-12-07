@@ -1121,6 +1121,20 @@ describe("relay stream that goes silent while OPEN", () => {
 		disconnect(transport);
 	});
 
+	test("a reconnect that goes silent before the host's first ping still redials", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		socket.drop(1006);
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+
+		expect(socket.reconnectCount).toBe(1);
+		disconnect(transport);
+	});
+
 	test("stays connected while the host keeps pinging", () => {
 		jest.useFakeTimers();
 		const { transport, socket, advance } = connectWithClock();
