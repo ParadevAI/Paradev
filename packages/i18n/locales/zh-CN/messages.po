@@ -6166,6 +6166,9 @@ msgstr "无法加载插件。请检查网络连接后重试。"
 msgid "Could not load presets from the host"
 msgstr "无法从主机加载预设"
 
+msgid "Could not load site permissions."
+msgstr "无法加载网站权限。"
+
 msgid "Could not load this diff"
 msgstr "无法加载这个差异"
 
@@ -6261,6 +6264,9 @@ msgstr "无法移除访问权限"
 
 msgid "Could not remove repository"
 msgstr "无法移除仓库"
+
+msgid "Could not remove the site permission."
+msgstr "无法移除网站权限。"
 
 msgid "Could not rename the session"
 msgstr "无法重命名会话"
@@ -17290,6 +17296,9 @@ msgstr "移除 {name}"
 
 msgid "Remove {name}?"
 msgstr "移除 {name}？"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "移除 {origin} 的{permission}权限"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "移除 {repo}？从中同步的所有插件都会从你的组织以及所有已安装的成员那里移除。"

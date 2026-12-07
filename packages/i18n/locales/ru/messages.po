@@ -6166,6 +6166,9 @@ msgstr "Не удалось загрузить плагины. Проверьт�
 msgid "Could not load presets from the host"
 msgstr "Не удалось загрузить пресеты с хоста"
 
+msgid "Could not load site permissions."
+msgstr "Не удалось загрузить разрешения сайтов."
+
 msgid "Could not load this diff"
 msgstr "Не удалось загрузить этот diff"
 
@@ -6261,6 +6264,9 @@ msgstr "Не удалось закрыть доступ"
 
 msgid "Could not remove repository"
 msgstr "Не удалось удалить репозиторий"
+
+msgid "Could not remove the site permission."
+msgstr "Не удалось удалить разрешение сайта."
 
 msgid "Could not rename the session"
 msgstr "Не удалось переименовать сессию"
@@ -17290,6 +17296,9 @@ msgstr "Удалить {name}"
 
 msgid "Remove {name}?"
 msgstr "Удалить {name}?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "Удалить разрешение «{permission}» для {origin}"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Удалить {repo}? Все синхронизированные из него плагины будут удалены из вашей организации и у всех участников, которые их установили."

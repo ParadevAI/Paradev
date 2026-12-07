@@ -6166,6 +6166,9 @@ msgstr "Không tải được plugin. Hãy kiểm tra kết nối và thử lạ
 msgid "Could not load presets from the host"
 msgstr "Không thể tải preset từ host"
 
+msgid "Could not load site permissions."
+msgstr "Không thể tải quyền của trang web."
+
 msgid "Could not load this diff"
 msgstr "Không thể tải diff này"
 
@@ -6261,6 +6264,9 @@ msgstr "Không thể gỡ quyền truy cập"
 
 msgid "Could not remove repository"
 msgstr "Không thể gỡ repository"
+
+msgid "Could not remove the site permission."
+msgstr "Không thể xóa quyền của trang web."
 
 msgid "Could not rename the session"
 msgstr "Không thể đổi tên phiên"
@@ -17290,6 +17296,9 @@ msgstr "Xóa {name}"
 
 msgid "Remove {name}?"
 msgstr "Gỡ {name}?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "Xóa quyền {permission} của {origin}"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Gỡ {repo}? Mọi plugin được đồng bộ từ đó sẽ bị gỡ khỏi tổ chức của bạn và khỏi mọi thành viên đã cài."

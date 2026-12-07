@@ -6166,6 +6166,9 @@ msgstr "プラグインを読み込めませんでした。接続を確認して
 msgid "Could not load presets from the host"
 msgstr "ホストからプリセットを読み込めませんでした"
 
+msgid "Could not load site permissions."
+msgstr "サイトの権限を読み込めませんでした。"
+
 msgid "Could not load this diff"
 msgstr "この差分を読み込めませんでした"
 
@@ -6261,6 +6264,9 @@ msgstr "アクセスを削除できませんでした"
 
 msgid "Could not remove repository"
 msgstr "リポジトリを削除できませんでした"
+
+msgid "Could not remove the site permission."
+msgstr "サイトの権限を削除できませんでした。"
 
 msgid "Could not rename the session"
 msgstr "セッションの名前を変更できませんでした"
@@ -17290,6 +17296,9 @@ msgstr "{name} を削除"
 
 msgid "Remove {name}?"
 msgstr "{name} を削除しますか?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "{origin} の{permission}の権限を削除"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo} を削除しますか？このリポジトリから同期されたプラグインはすべて、組織からも、インストール済みのすべてのメンバーからも削除されます。"

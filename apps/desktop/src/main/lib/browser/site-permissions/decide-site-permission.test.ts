@@ -16,8 +16,10 @@ function decide(
 	ask: Partial<PermissionAsk>,
 	storedGrants?: SiteGrants,
 	pageAnswers: Record<string, PageAnswer> = {},
+	onScreen = true,
 ) {
 	return decideSitePermission({
+		onScreen,
 		ask: {
 			permission: "media",
 			mediaTypes: ["audio"],
@@ -58,6 +60,32 @@ describe("decideSitePermission", () => {
 				},
 			).kind,
 		).toBe("prompt");
+	});
+
+	test("clipboard reading and notifications ask, then follow the remembered choice", () => {
+		for (const permission of ["clipboard-read", "notifications"] as const) {
+			const ask = { permission, mediaTypes: [] };
+			expect(decide(ask)).toEqual({
+				kind: "prompt",
+				subject: {
+					kind: "site",
+					permission,
+					topOrigin: SITE,
+					frameOrigin: SITE,
+					rememberable: true,
+				},
+			});
+			expect(decide(ask, { [permission]: "allow" }).kind).toBe("allow");
+			expect(decide(ask, { [permission]: "block" }).kind).toBe("deny");
+		}
+	});
+
+	test("a pane the user cannot see gets only the silent permissions", () => {
+		expect(decide({}, { microphone: "allow" }, {}, false).kind).toBe("deny");
+		expect(decide({}, undefined, {}, false).kind).toBe("deny");
+		expect(
+			decide({ permission: "fullscreen" }, undefined, {}, false).kind,
+		).toBe("allow");
 	});
 
 	test("camera and permissions outside the prompt list are denied", () => {
@@ -138,6 +166,8 @@ describe("decideAppPermission", () => {
 	test("the app document gets nothing else", () => {
 		expect(app("media", ["video"])).toBe(false);
 		expect(app("geolocation")).toBe(false);
+		expect(app("pointerLock")).toBe(false);
+		expect(app("screen-wake-lock")).toBe(false);
 		expect(app("notifications")).toBe(false);
 	});
 

@@ -6166,6 +6166,9 @@ msgstr "Impossible de charger les plugins. Vérifiez votre connexion et réessay
 msgid "Could not load presets from the host"
 msgstr "Impossible de charger les préréglages depuis l'hôte"
 
+msgid "Could not load site permissions."
+msgstr "Impossible de charger les autorisations des sites."
+
 msgid "Could not load this diff"
 msgstr "Impossible de charger ce diff"
 
@@ -6261,6 +6264,9 @@ msgstr "Impossible de retirer l’accès"
 
 msgid "Could not remove repository"
 msgstr "Impossible de supprimer le dépôt"
+
+msgid "Could not remove the site permission."
+msgstr "Impossible de supprimer l’autorisation du site."
 
 msgid "Could not rename the session"
 msgstr "Impossible de renommer la session"
@@ -17290,6 +17296,9 @@ msgstr "Retirer {name}"
 
 msgid "Remove {name}?"
 msgstr "Retirer {name} ?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "Supprimer l’autorisation « {permission} » pour {origin}"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Supprimer {repo} ? Tous les plugins synchronisés depuis ce dépôt sont retirés de votre organisation et de chaque membre qui les a installés."

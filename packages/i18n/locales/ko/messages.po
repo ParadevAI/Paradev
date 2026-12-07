@@ -6166,6 +6166,9 @@ msgstr "플러그인을 불러오지 못했습니다. 연결을 확인하고 다
 msgid "Could not load presets from the host"
 msgstr "호스트에서 프리셋을 불러올 수 없습니다"
 
+msgid "Could not load site permissions."
+msgstr "사이트 권한을 불러올 수 없습니다."
+
 msgid "Could not load this diff"
 msgstr "이 차이를 불러올 수 없습니다"
 
@@ -6261,6 +6264,9 @@ msgstr "접근 권한을 제거할 수 없습니다"
 
 msgid "Could not remove repository"
 msgstr "리포지토리를 제거할 수 없습니다"
+
+msgid "Could not remove the site permission."
+msgstr "사이트 권한을 삭제할 수 없습니다."
 
 msgid "Could not rename the session"
 msgstr "세션 이름을 변경할 수 없습니다"
@@ -17290,6 +17296,9 @@ msgstr "{name} 제거"
 
 msgid "Remove {name}?"
 msgstr "{name}을(를) 제거할까요?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "{origin}의 {permission} 권한 삭제"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo}을(를) 제거할까요? 여기서 동기화된 모든 플러그인이 조직과 설치한 모든 구성원에게서 제거됩니다."

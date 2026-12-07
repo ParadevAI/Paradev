@@ -6166,6 +6166,9 @@ msgstr "Plugins konden niet worden geladen. Controleer je verbinding en probeer 
 msgid "Could not load presets from the host"
 msgstr "Kan presets van de host niet laden"
 
+msgid "Could not load site permissions."
+msgstr "Kan sitemachtigingen niet laden."
+
 msgid "Could not load this diff"
 msgstr "Kan deze diff niet laden"
 
@@ -6261,6 +6264,9 @@ msgstr "Kan toegang niet verwijderen"
 
 msgid "Could not remove repository"
 msgstr "Kan repository niet verwijderen"
+
+msgid "Could not remove the site permission."
+msgstr "Kan de sitemachtiging niet verwijderen."
 
 msgid "Could not rename the session"
 msgstr "Kan de naam van de sessie niet wijzigen"
@@ -17291,6 +17297,9 @@ msgstr "{name} verwijderen"
 msgid "Remove {name}?"
 msgstr "{name} verwijderen?"
 
+msgid "Remove {permission} permission for {origin}"
+msgstr "Machtiging ‘{permission}’ voor {origin} verwijderen"
+
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo} verwijderen? Alle plugins die eruit zijn gesynchroniseerd, worden uit je organisatie en bij elk lid dat ze heeft geïnstalleerd verwijderd."
 
@@ -19864,7 +19873,7 @@ msgid "Sitemap"
 msgstr "Sitemap"
 
 msgid "Sites you allowed or blocked. Remove a site to be asked again."
-msgstr "Sites die je hebt toegestaan of geblokkeerd. Verwijder een site om het opnieuw gevraagd te krijgen."
+msgstr "Sites die je hebt toegestaan of geblokkeerd. Verwijder een site zodat je opnieuw wordt gevraagd."
 
 msgid "Six levels of factory autonomy"
 msgstr "Zes niveaus van fabrieksautonomie"

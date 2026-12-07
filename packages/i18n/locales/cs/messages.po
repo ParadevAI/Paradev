@@ -6166,6 +6166,9 @@ msgstr "Pluginy se nepodařilo načíst. Zkontrolujte připojení a zkuste to zn
 msgid "Could not load presets from the host"
 msgstr "Nepodařilo se načíst přednastavení z hosta"
 
+msgid "Could not load site permissions."
+msgstr "Oprávnění webů se nepodařilo načíst."
+
 msgid "Could not load this diff"
 msgstr "Tento rozdíl se nepodařilo načíst"
 
@@ -6261,6 +6264,9 @@ msgstr "Přístup se nepodařilo odebrat"
 
 msgid "Could not remove repository"
 msgstr "Repozitář se nepodařilo odebrat"
+
+msgid "Could not remove the site permission."
+msgstr "Oprávnění webu se nepodařilo odebrat."
 
 msgid "Could not rename the session"
 msgstr "Relaci se nepodařilo přejmenovat"
@@ -17291,6 +17297,9 @@ msgstr "Odebrat {name}"
 msgid "Remove {name}?"
 msgstr "Odebrat {name}?"
 
+msgid "Remove {permission} permission for {origin}"
+msgstr "Odebrat oprávnění „{permission}“ pro {origin}"
+
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Odebrat {repo}? Všechny pluginy z něj synchronizované budou odebrány z vaší organizace i všem členům, kteří je mají nainstalované."
 
@@ -19864,7 +19873,7 @@ msgid "Sitemap"
 msgstr "Mapa webu"
 
 msgid "Sites you allowed or blocked. Remove a site to be asked again."
-msgstr "Weby, které jste povolili nebo zablokovali. Odeberte web, aby se vás znovu zeptal."
+msgstr "Weby, které jste povolili nebo zablokovali. Odeberte web, aby se vás aplikace znovu zeptala."
 
 msgid "Six levels of factory autonomy"
 msgstr "Šest úrovní autonomie továrny"

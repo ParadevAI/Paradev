@@ -69,7 +69,7 @@ class SitePermissionStore extends EventEmitter {
 		permission: SitePermission,
 		grant: SiteGrant,
 	): Promise<void> {
-		if (!this.store) return;
+		if (!this.store) throw new Error("Site permission store is not loaded");
 		const origins = this.store.data.origins;
 		origins[origin] = { ...origins[origin], [permission]: grant };
 		await this.store.write();

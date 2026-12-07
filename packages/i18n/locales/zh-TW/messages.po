@@ -6166,6 +6166,9 @@ msgstr "無法載入外掛。請檢查連線後再試一次。"
 msgid "Could not load presets from the host"
 msgstr "無法從主機載入預設"
 
+msgid "Could not load site permissions."
+msgstr "無法載入網站權限。"
+
 msgid "Could not load this diff"
 msgstr "無法載入這個差異"
 
@@ -6261,6 +6264,9 @@ msgstr "無法移除存取權限"
 
 msgid "Could not remove repository"
 msgstr "無法移除儲存庫"
+
+msgid "Could not remove the site permission."
+msgstr "無法移除網站權限。"
 
 msgid "Could not rename the session"
 msgstr "無法重新命名會話"
@@ -17290,6 +17296,9 @@ msgstr "移除 {name}"
 
 msgid "Remove {name}?"
 msgstr "移除 {name}？"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "移除 {origin} 的{permission}權限"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "要移除 {repo} 嗎？從中同步的所有外掛都會從你的組織以及所有已安裝的成員那裡移除。"

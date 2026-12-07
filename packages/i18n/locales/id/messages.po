@@ -6166,6 +6166,9 @@ msgstr "Tidak dapat memuat plugin. Periksa koneksi Anda dan coba lagi."
 msgid "Could not load presets from the host"
 msgstr "Tidak bisa memuat preset dari host"
 
+msgid "Could not load site permissions."
+msgstr "Tidak dapat memuat izin situs."
+
 msgid "Could not load this diff"
 msgstr "Tidak bisa memuat diff ini"
 
@@ -6261,6 +6264,9 @@ msgstr "Tidak bisa menghapus akses"
 
 msgid "Could not remove repository"
 msgstr "Tidak dapat menghapus repositori"
+
+msgid "Could not remove the site permission."
+msgstr "Tidak dapat menghapus izin situs."
 
 msgid "Could not rename the session"
 msgstr "Tidak dapat mengganti nama sesi"
@@ -17290,6 +17296,9 @@ msgstr "Hapus {name}"
 
 msgid "Remove {name}?"
 msgstr "Hapus {name}?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "Hapus izin {permission} untuk {origin}"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Hapus {repo}? Semua plugin yang disinkronkan darinya dihapus dari organisasi Anda dan dari setiap anggota yang memasangnya."

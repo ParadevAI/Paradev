@@ -6166,6 +6166,9 @@ msgstr "Could not load plugins. Check your connection and try again."
 msgid "Could not load presets from the host"
 msgstr "Could not load presets from the host"
 
+msgid "Could not load site permissions."
+msgstr "Could not load site permissions."
+
 msgid "Could not load this diff"
 msgstr "Could not load this diff"
 
@@ -6261,6 +6264,9 @@ msgstr "Could not remove access"
 
 msgid "Could not remove repository"
 msgstr "Could not remove repository"
+
+msgid "Could not remove the site permission."
+msgstr "Could not remove the site permission."
 
 msgid "Could not rename the session"
 msgstr "Could not rename the session"
@@ -17290,6 +17296,9 @@ msgstr "Remove {name}"
 
 msgid "Remove {name}?"
 msgstr "Remove {name}?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "Remove {permission} permission for {origin}"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."

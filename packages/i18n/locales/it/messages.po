@@ -6166,6 +6166,9 @@ msgstr "Impossibile caricare i plugin. Controlla la connessione e riprova."
 msgid "Could not load presets from the host"
 msgstr "Impossibile caricare i preset dall'host"
 
+msgid "Could not load site permissions."
+msgstr "Impossibile caricare le autorizzazioni dei siti."
+
 msgid "Could not load this diff"
 msgstr "Impossibile caricare questo diff"
 
@@ -6261,6 +6264,9 @@ msgstr "Impossibile rimuovere l’accesso"
 
 msgid "Could not remove repository"
 msgstr "Impossibile rimuovere il repository"
+
+msgid "Could not remove the site permission."
+msgstr "Impossibile rimuovere l’autorizzazione del sito."
 
 msgid "Could not rename the session"
 msgstr "Impossibile rinominare la sessione"
@@ -17291,6 +17297,9 @@ msgstr "Rimuovi {name}"
 msgid "Remove {name}?"
 msgstr "Rimuovere {name}?"
 
+msgid "Remove {permission} permission for {origin}"
+msgstr "Rimuovi l’autorizzazione «{permission}» per {origin}"
+
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Rimuovere {repo}? Tutti i plugin sincronizzati da questo repository vengono rimossi dalla tua organizzazione e da ogni membro che li ha installati."
 
@@ -19864,7 +19873,7 @@ msgid "Sitemap"
 msgstr "Mappa del sito"
 
 msgid "Sites you allowed or blocked. Remove a site to be asked again."
-msgstr "Siti che hai consentito o bloccato. Rimuovi un sito per ricevere di nuovo la richiesta."
+msgstr "Siti consentiti o bloccati. Rimuovi un sito per ricevere di nuovo la richiesta."
 
 msgid "Six levels of factory autonomy"
 msgstr "Sei livelli di autonomia della fabbrica"

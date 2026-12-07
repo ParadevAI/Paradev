@@ -87,12 +87,18 @@ async function settlePrompt(
 	const { answer, remember, dismissed } = await prompt;
 	if (dismissed) return false;
 	if (remember && subject.kind === "site") {
-		await sitePermissionStore.set(
-			subject.topOrigin,
-			subject.permission,
-			answer === "allow" ? "allow" : "block",
-		);
-	} else if (!contents.isDestroyed()) {
+		try {
+			await sitePermissionStore.set(
+				subject.topOrigin,
+				subject.permission,
+				answer === "allow" ? "allow" : "block",
+			);
+			return answer === "allow";
+		} catch (error) {
+			console.error("[site-permissions] Failed to save choice:", error);
+		}
+	}
+	if (!contents.isDestroyed()) {
 		const answers = pageAnswers.get(contents.id) ?? new Map();
 		if (subject.kind === "site" || answer === "deny") {
 			answers.set(promptKey(subject), answer);
@@ -102,9 +108,16 @@ async function settlePrompt(
 	return answer === "allow";
 }
 
+function isOnScreen(contents: Electron.WebContents | null): boolean {
+	return (
+		!contents || !isPaneViewContents(contents) || paneViews.isShown(contents)
+	);
+}
+
 function decide(contents: Electron.WebContents | null, ask: PermissionAsk) {
 	return decideSitePermission({
 		ask,
+		onScreen: isOnScreen(contents),
 		storedGrants: ask.topOrigin
 			? sitePermissionStore.grantsFor(ask.topOrigin)
 			: undefined,
@@ -113,7 +126,7 @@ function decide(contents: Electron.WebContents | null, ask: PermissionAsk) {
 }
 
 function mediaTypesOf(mediaType: string | undefined): string[] {
-	return mediaType === "video" ? ["video"] : ["audio"];
+	return mediaType === "audio" || mediaType === "video" ? [mediaType] : [];
 }
 
 function installPaneHandlers(ses: Electron.Session): void {
@@ -126,10 +139,6 @@ function installPaneHandlers(ses: Electron.Session): void {
 		});
 		if (decision.kind !== "prompt") {
 			callback(decision.kind === "allow");
-			return;
-		}
-		if (isPaneViewContents(contents) && !paneViews.isShown(contents)) {
-			callback(false);
 			return;
 		}
 		watchContents(contents);

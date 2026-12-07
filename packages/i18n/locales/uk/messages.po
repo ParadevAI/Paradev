@@ -6160,6 +6160,9 @@ msgstr "Не вдалося завантажити плагіни. Переві�
 msgid "Could not load presets from the host"
 msgstr "Не вдалося завантажити пресети з хоста"
 
+msgid "Could not load site permissions."
+msgstr "Не вдалося завантажити дозволи сайтів."
+
 msgid "Could not load this diff"
 msgstr "Не вдалося завантажити цей diff"
 
@@ -6255,6 +6258,9 @@ msgstr "Не вдалося скасувати доступ"
 
 msgid "Could not remove repository"
 msgstr "Не вдалося прибрати репозиторій"
+
+msgid "Could not remove the site permission."
+msgstr "Не вдалося видалити дозвіл сайту."
 
 msgid "Could not rename the session"
 msgstr "Не вдалося перейменувати сеанс"
@@ -17284,6 +17290,9 @@ msgstr "Видалити {name}"
 
 msgid "Remove {name}?"
 msgstr "Видалити {name}?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "Видалити дозвіл «{permission}» для {origin}"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Прибрати {repo}? Усі плагіни, синхронізовані з нього, буде видалено з вашої організації та в усіх учасників, у яких їх встановлено."

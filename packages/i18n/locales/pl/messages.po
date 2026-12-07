@@ -3790,7 +3790,7 @@ msgid "blocked"
 msgstr "zablokowane"
 
 msgid "Blocked"
-msgstr "Zablokowano"
+msgstr "Zablokowane"
 
 msgctxt "pull request status"
 msgid "Blocked"
@@ -6166,6 +6166,9 @@ msgstr "Nie udało się wczytać wtyczek. Sprawdź połączenie i spróbuj ponow
 msgid "Could not load presets from the host"
 msgstr "Nie udało się wczytać presetów z hosta"
 
+msgid "Could not load site permissions."
+msgstr "Nie udało się wczytać uprawnień witryn."
+
 msgid "Could not load this diff"
 msgstr "Nie udało się wczytać tych różnic"
 
@@ -6261,6 +6264,9 @@ msgstr "Nie udało się usunąć dostępu"
 
 msgid "Could not remove repository"
 msgstr "Nie udało się usunąć repozytorium"
+
+msgid "Could not remove the site permission."
+msgstr "Nie udało się usunąć uprawnienia witryny."
 
 msgid "Could not rename the session"
 msgstr "Nie można zmienić nazwy sesji"
@@ -17290,6 +17296,9 @@ msgstr "Usuń {name}"
 
 msgid "Remove {name}?"
 msgstr "Usunąć {name}?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "Usuń uprawnienie „{permission}” dla {origin}"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Usunąć {repo}? Wszystkie zsynchronizowane z niego wtyczki zostaną usunięte z Twojej organizacji i u każdego członka, który je zainstalował."

@@ -122,17 +122,20 @@ export function promptKey(subject: PromptSubject): string {
  */
 export function decideSitePermission({
 	ask,
+	onScreen,
 	storedGrants,
 	pageAnswers,
 }: {
 	ask: PermissionAsk;
+	/** A pane the user cannot see gets only the permissions Chrome grants silently. */
+	onScreen: boolean;
 	storedGrants: SiteGrants | undefined;
 	/** Answers given on the page that is open now, by `promptKey`. */
 	pageAnswers: ReadonlyMap<string, PageAnswer>;
 }): PermissionDecision {
 	const policy = policyOf(ask);
 	if (policy === "allow") return ALLOW;
-	if (policy === "deny" || policy === "media") return DENY;
+	if (policy === "deny" || policy === "media" || !onScreen) return DENY;
 	const { topOrigin, frameOrigin } = ask;
 	if (!topOrigin || !frameOrigin) return DENY;
 	if (policy === "openExternal") {
@@ -157,9 +160,14 @@ export function decideSitePermission({
 	return { kind: "prompt", subject };
 }
 
-const APP_DOCUMENT_PERMISSIONS = new Set<string>([
+const APP_DOCUMENT_PERMISSIONS = new Set<ElectronPermission>([
 	"clipboard-read",
+	"clipboard-sanitized-write",
+	"fullscreen",
 	"local-fonts",
+	"local-network",
+	"local-network-access",
+	"loopback-network",
 ]);
 
 /** The app's own document gets what its UI uses, and nothing else. */
@@ -178,10 +186,7 @@ export function decideAppPermission({
 			mediaTypes.length > 0 && mediaTypes.every((type) => type === "audio")
 		);
 	}
-	return (
-		APP_DOCUMENT_PERMISSIONS.has(permission) ||
-		PANE_PERMISSION_POLICY[permission as ElectronPermission] === "allow"
-	);
+	return APP_DOCUMENT_PERMISSIONS.has(permission as ElectronPermission);
 }
 
 /** `null` for opaque origins (`data:`, `file:`, sandboxed frames). */

@@ -6166,6 +6166,9 @@ msgstr "Eklentiler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
 msgid "Could not load presets from the host"
 msgstr "Host'tan hazır ayarlar yüklenemedi"
 
+msgid "Could not load site permissions."
+msgstr "Site izinleri yüklenemedi."
+
 msgid "Could not load this diff"
 msgstr "Bu fark yüklenemedi"
 
@@ -6261,6 +6264,9 @@ msgstr "Erişim kaldırılamadı"
 
 msgid "Could not remove repository"
 msgstr "Depo kaldırılamadı"
+
+msgid "Could not remove the site permission."
+msgstr "Site izni kaldırılamadı."
 
 msgid "Could not rename the session"
 msgstr "Oturum yeniden adlandırılamadı"
@@ -17290,6 +17296,9 @@ msgstr "{name} kaldır"
 
 msgid "Remove {name}?"
 msgstr "{name} kaldırılsın mı?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "{origin} için {permission} iznini kaldır"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo} kaldırılsın mı? Ondan eşitlenen tüm eklentiler kuruluşunuzdan ve onları yüklemiş her üyeden kaldırılır."
