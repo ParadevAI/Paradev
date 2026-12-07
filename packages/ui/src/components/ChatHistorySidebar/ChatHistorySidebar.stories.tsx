@@ -222,33 +222,38 @@ export const LongChat: Story = {
 	},
 };
 
-/** A focused row stays mounted when the rail scrolls far away from it. */
+/** A focused row keeps focus and Tab order when the rail scrolls away from it. */
 export const FocusedRowScrolledAway: Story = {
 	args: { messages: longChat },
 	render: SidebarOnly.render,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const firstRow = canvas.getByRole("button", {
-			name: "Jump to user message 1",
-		});
-		const list = firstRow.parentElement as HTMLElement;
-		firstRow.focus();
+		const findRow = (position: number) =>
+			canvas.findByRole("button", {
+				name: `Jump to user message ${position}`,
+			});
+		const focusedRow = await findRow(30);
+		const list = focusedRow.parentElement as HTMLElement;
+		focusedRow.focus();
+
+		list.scrollTop = 100;
+		await findRow(80);
+		expect(document.activeElement).toBe(focusedRow);
 
 		list.scrollTop = list.scrollHeight;
-		const lastRow = await canvas.findByRole("button", {
-			name: "Jump to user message 1000",
-		});
-		expect(document.activeElement).toHaveAccessibleName(
-			"Jump to user message 1",
-		);
-		expect(firstRow.offsetTop).toBe(0);
-		expect(lastRow.offsetTop).toBe(999 * firstRow.offsetHeight);
+		const lastRow = await findRow(1000);
+		expect(document.activeElement).toBe(focusedRow);
+		expect(focusedRow.offsetTop).toBe(29 * focusedRow.offsetHeight);
+		expect(lastRow.offsetTop).toBe(999 * focusedRow.offsetHeight);
 
-		list.scrollTop = 0;
-		await canvas.findByRole("button", { name: "Jump to user message 2" });
 		await userEvent.tab();
 		expect(document.activeElement).toHaveAccessibleName(
-			"Jump to user message 2",
+			"Jump to user message 31",
+		);
+		await userEvent.tab({ shift: true });
+		await userEvent.tab({ shift: true });
+		expect(document.activeElement).toHaveAccessibleName(
+			"Jump to user message 29",
 		);
 	},
 };

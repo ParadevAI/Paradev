@@ -160,10 +160,17 @@ export function ChatHistorySidebar({
 	const start = Math.min(rowWindow.start, items.length);
 	const end = Math.min(rowWindow.end, items.length);
 	const focusedIndex = items.findIndex((item) => item.message.id === focusedId);
-	const rowIndexes = Array.from({ length: end - start }, (_, i) => start + i);
-	if (focusedIndex >= 0 && focusedIndex < start)
-		rowIndexes.unshift(focusedIndex);
-	if (focusedIndex >= end) rowIndexes.push(focusedIndex);
+	const focusedIndexes =
+		focusedIndex >= 0
+			? [focusedIndex - 1, focusedIndex, focusedIndex + 1].filter(
+					(index) => index >= 0 && index < items.length,
+				)
+			: [];
+	const rowIndexes = [
+		...focusedIndexes.filter((index) => index < start),
+		...Array.from({ length: end - start }, (_, i) => start + i),
+		...focusedIndexes.filter((index) => index >= end),
+	];
 
 	const handleRowEnter = (
 		row: HTMLElement,
@@ -208,20 +215,18 @@ export function ChatHistorySidebar({
 				ref={listRef}
 				className="chat-history-rail-list relative flex max-h-[min(70vh,40rem)] flex-col overflow-y-auto overscroll-contain [scrollbar-width:none]"
 				onScroll={updateRowWindow}
+				onBlur={(event) => {
+					if (!event.currentTarget.contains(event.relatedTarget)) {
+						setFocusedId(null);
+					}
+				}}
 			>
-				{rowIndexes.map((index, i) => {
+				{rowIndexes.flatMap((index, i) => {
 					const item = items[index];
-					if (item == null) return null;
+					if (item == null) return [];
 					const position = index + 1;
 					const gap = index - (i === 0 ? 0 : (rowIndexes[i - 1] ?? 0) + 1);
-					return [
-						gap > 0 && (
-							<div
-								key={`gap-${item.message.id}`}
-								className="shrink-0"
-								style={{ height: gap * rowWindow.rowHeight }}
-							/>
-						),
+					const row = (
 						<button
 							key={item.message.id}
 							type="button"
@@ -249,12 +254,20 @@ export function ChatHistorySidebar({
 								setFocusedId(item.message.id);
 								handleRowEnter(event.currentTarget, item);
 							}}
-							onBlur={() => setFocusedId(null)}
 						>
 							<span className="flex h-0.5 w-[30px] items-center">
 								<span className="chat-history-rail-marker" />
 							</span>
-						</button>,
+						</button>
+					);
+					if (gap === 0) return [row];
+					return [
+						<div
+							key={`gap-${item.message.id}`}
+							className="shrink-0"
+							style={{ height: gap * rowWindow.rowHeight }}
+						/>,
+						row,
 					];
 				})}
 				<div
