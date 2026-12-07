@@ -8,6 +8,7 @@ import { withOwnDomainTwins } from "@superset/shared/own-domains";
 import { config as dotenvConfig } from "dotenv";
 import type { NextConfig } from "next";
 import { buildLegacyRedirects } from "./src/lib/legacy-redirects";
+import { MARKDOWN_TWIN_HEADER_SOURCES } from "./src/lib/markdown-twin";
 
 // Load .env from monorepo root during development
 if (process.env.NODE_ENV !== "production") {
@@ -260,6 +261,10 @@ const config: NextConfig = {
 					},
 				],
 			},
+			...MARKDOWN_TWIN_HEADER_SOURCES.map((source) => ({
+				source,
+				headers: [{ key: "Vary", value: "Accept" }],
+			})),
 			{
 				source: "/(.*)",
 				headers: [

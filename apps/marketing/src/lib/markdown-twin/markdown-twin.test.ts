@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
+import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
 import {
 	acceptsMarkdown,
+	MARKDOWN_TWIN_HEADER_SOURCES,
 	markdownRewritePath,
 	markdownTwinHref,
 } from "./markdown-twin";
@@ -82,4 +84,41 @@ test("reads the quality of a range whose quoted parameter holds a comma", () => 
 	);
 	expect(acceptsMarkdown('text/html;x="text/markdown, y"')).toBe(false);
 	expect(acceptsMarkdown('text/markdown;profile="a,b";q=0.5')).toBe(true);
+});
+
+test("header sources cover every page with a twin and its .md URL", () => {
+	const matchers = MARKDOWN_TWIN_HEADER_SOURCES.map((source) =>
+		getPathMatch(source, { strict: true, sensitive: true }),
+	);
+	const matches = (path: string) => matchers.some((match) => match(path));
+	for (const path of [
+		"/",
+		"/de",
+		"/zh-CN",
+		"/index.md",
+		"/compare/a-vs-b",
+		"/compare/a-vs-b.md",
+		"/nl/blog/a-post",
+		"/nl/blog/a-post.md",
+		"/changelog/2026-01-01-x",
+		"/pricing",
+		"/pricing.md",
+		"/ja/privacy",
+		"/parallel-coding-agents.md",
+	]) {
+		expect({ path, matched: matches(path) }).toEqual({ path, matched: true });
+		if (!path.endsWith(".md")) expect(markdownTwinHref(path)).toBeDefined();
+	}
+	for (const path of [
+		"/en",
+		"/leaderboard",
+		"/blog",
+		"/blog/a-post/opengraph-image",
+		"/nothayden",
+		"/llms.md",
+		"/pricing-old",
+		"/it/marketplace/themes/ember",
+	]) {
+		expect({ path, matched: matches(path) }).toEqual({ path, matched: false });
+	}
 });

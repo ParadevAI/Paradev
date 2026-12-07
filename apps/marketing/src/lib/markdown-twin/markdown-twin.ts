@@ -1,4 +1,5 @@
 import { isSupportedLocale, type SupportedLocale } from "@superset/i18n";
+import { SUPPORTED_LOCALES } from "@superset/i18n/locales";
 
 export type MdxFamily = "compare" | "category" | "blog" | "changelog" | "legal";
 
@@ -106,3 +107,20 @@ export function markdownRewritePath(
 	if (!renderer || (explicit && path === "/")) return undefined;
 	return renderer === HOME_MARKDOWN ? renderer : `/${locale}${renderer}`;
 }
+
+const LOCALE = `/:locale(${SUPPORTED_LOCALES.filter((locale) => locale !== "en").join("|")})`;
+const LOCALE_PREFIX = `${LOCALE}?`;
+const SLUG_PAGES = [...CATEGORY_SLUGS, ...LEGAL_SLUGS, ...STATIC_PAGE_SLUGS];
+
+/**
+ * `next.config` header sources for every page with a Markdown twin and its
+ * `.md` URL. Vercel replaces a Vary set by the proxy or stored with a
+ * prerendered response, but keeps one from these routes.
+ */
+export const MARKDOWN_TWIN_HEADER_SOURCES = [
+	"/",
+	LOCALE,
+	HOME_MARKDOWN,
+	`${LOCALE_PREFIX}/:family(compare|blog|changelog)/:slug([^/.]+(?:\\.md)?)`,
+	`${LOCALE_PREFIX}/:page((?:${SLUG_PAGES.join("|")})(?:\\.md)?)`,
+];
