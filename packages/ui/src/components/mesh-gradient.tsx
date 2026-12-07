@@ -12,6 +12,7 @@ interface MeshGradientProps {
 interface GradientInstance {
 	initGradient: (selector: string) => void;
 	init: () => void;
+	resize: () => void;
 	animate: (time: number) => void;
 	disconnect?: () => void;
 	waitForCssVars?: () => void;
@@ -80,6 +81,11 @@ export function MeshGradient({
 		gradient.init = () => {
 			libraryInit();
 			frameDue = true;
+		};
+		// Resizing clears the canvas, so a paused gradient draws a still frame.
+		const libraryResize = gradient.resize;
+		gradient.resize = () => {
+			libraryResize();
 			if (!gradient.conf?.playing && gradient.mesh && gradient.minigl) {
 				gradient.mesh.material.uniforms.u_time.value = gradient.t;
 				gradient.minigl.render();

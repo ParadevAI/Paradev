@@ -45,3 +45,49 @@ export const SwitchTwiceQuickly: Story = {
 		await waitFor(() => expect(playing()).toEqual(["/hero/changes.mp4"]));
 	},
 };
+
+const MEDIA_EVENTS = ["loadeddata", "canplay", "canplaythrough"];
+const media = { held: true };
+const holdMedia = (event: Event) => {
+	if (media.held) event.stopImmediatePropagation();
+};
+
+const layerOpacity = (video: HTMLVideoElement) =>
+	Number(getComputedStyle(video.parentElement as HTMLElement).opacity);
+
+export const SwitchBeforeVideoLoads: Story = {
+	beforeEach: () => {
+		media.held = true;
+		for (const type of MEDIA_EVENTS)
+			window.addEventListener(type, holdMedia, true);
+		return () => {
+			for (const type of MEDIA_EVENTS)
+				window.removeEventListener(type, holdMedia, true);
+		};
+	},
+	play: async ({ canvasElement }) => {
+		const video = (src: string) =>
+			canvasElement.querySelector<HTMLVideoElement>(
+				`video[src="${src}"]`,
+			) as HTMLVideoElement;
+		const previous = video("/hero/agents.mp4");
+		const selected = video("/hero/changes.mp4");
+		await expect(selected.preload).toBe("none");
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "See Changes" }),
+		);
+		await waitFor(() =>
+			expect(selected.readyState).toBeGreaterThanOrEqual(
+				HTMLMediaElement.HAVE_CURRENT_DATA,
+			),
+		);
+		for (let frame = 0; frame < 5; frame++)
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+		await expect(layerOpacity(previous)).toBe(1);
+		await expect(layerOpacity(selected)).toBe(0);
+		media.held = false;
+		selected.dispatchEvent(new Event("loadeddata"));
+		await waitFor(() => expect(layerOpacity(selected)).toBe(1));
+		await expect(layerOpacity(previous)).toBe(0);
+	},
+};

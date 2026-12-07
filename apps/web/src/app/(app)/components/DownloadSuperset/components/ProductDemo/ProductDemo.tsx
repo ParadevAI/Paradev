@@ -48,14 +48,18 @@ const DEMO_OPTIONS: {
 const FADE = { duration: 0.5, ease: "easeInOut" } as const;
 
 function DemoVideo({
+	id,
 	src,
 	isActive,
 	preload,
+	onShowable,
 	onReady,
 }: {
+	id: string;
 	src: string;
 	isActive: boolean;
 	preload: boolean;
+	onShowable: (id: string) => void;
 	onReady: () => void;
 }) {
 	const videoRef = useRef<HTMLVideoElement>(null);
@@ -67,10 +71,12 @@ function DemoVideo({
 		if (isActive) {
 			video.currentTime = 0;
 			video.play().catch(() => {});
+			if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)
+				onShowable(id);
 		} else {
 			video.pause();
 		}
-	}, [isActive]);
+	}, [isActive, id, onShowable]);
 
 	return (
 		<video
@@ -80,6 +86,8 @@ function DemoVideo({
 			muted
 			playsInline
 			preload={isActive || preload ? "auto" : "none"}
+			onLoadedData={isActive ? () => onShowable(id) : undefined}
+			onCanPlay={isActive ? () => onShowable(id) : undefined}
 			onCanPlayThrough={isActive ? onReady : undefined}
 			className="absolute inset-0 h-full w-full object-cover"
 		/>
@@ -119,6 +127,7 @@ export function ProductDemo() {
 	const { i18n } = useLingui();
 	const [activeOption, setActiveOption] = useState(DEMO_OPTIONS[0]?.id ?? "");
 	const active = DEMO_OPTIONS.find((option) => option.id === activeOption);
+	const [shownVideo, setShownVideo] = useState(activeOption);
 	const [preloadAll, setPreloadAll] = useState(false);
 
 	return (
@@ -151,13 +160,15 @@ export function ProductDemo() {
 							key={option.id}
 							className="absolute -inset-px"
 							initial={false}
-							animate={{ opacity: activeOption === option.id ? 1 : 0 }}
+							animate={{ opacity: shownVideo === option.id ? 1 : 0 }}
 							transition={FADE}
 						>
 							<DemoVideo
+								id={option.id}
 								src={option.videoPath}
 								isActive={activeOption === option.id}
 								preload={preloadAll}
+								onShowable={setShownVideo}
 								onReady={() => setPreloadAll(true)}
 							/>
 						</motion.div>

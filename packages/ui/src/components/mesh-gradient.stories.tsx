@@ -78,26 +78,39 @@ const drawsOverFrames = async (frames: number) => {
 	return draws.count - start;
 };
 
+const reduceMotion = () => {
+	const restoreDraws = countDraws();
+	const real = window.matchMedia;
+	window.matchMedia = (query: string) =>
+		query === "(prefers-reduced-motion: reduce)"
+			? ({
+					matches: true,
+					media: query,
+					addEventListener: () => {},
+					removeEventListener: () => {},
+				} as unknown as MediaQueryList)
+			: real.call(window, query);
+	return () => {
+		window.matchMedia = real;
+		restoreDraws();
+	};
+};
+
 export const ReducedMotion: Story = {
-	beforeEach: () => {
-		const restoreDraws = countDraws();
-		const real = window.matchMedia;
-		window.matchMedia = (query: string) =>
-			query === "(prefers-reduced-motion: reduce)"
-				? ({
-						matches: true,
-						media: query,
-						addEventListener: () => {},
-						removeEventListener: () => {},
-					} as unknown as MediaQueryList)
-				: real.call(window, query);
-		return () => {
-			window.matchMedia = real;
-			restoreDraws();
-		};
-	},
+	beforeEach: reduceMotion,
 	play: async () => {
 		await waitFor(() => expect(draws.count).toBeGreaterThan(0));
+		await expect(await drawsOverFrames(10)).toBe(0);
+	},
+};
+
+export const ReducedMotionResize: Story = {
+	beforeEach: reduceMotion,
+	play: async () => {
+		await waitFor(() => expect(draws.count).toBeGreaterThan(0));
+		const before = draws.count;
+		window.dispatchEvent(new Event("resize"));
+		await expect(draws.count).toBe(before + 1);
 		await expect(await drawsOverFrames(10)).toBe(0);
 	},
 };
