@@ -127,3 +127,16 @@ export const ScrollsToBottomOnClick: Story = {
 		).toBeVisible();
 	},
 };
+
+export const KeyboardMovesFocusToTranscript: Story = {
+	render: (args) => <Transcript {...args} position="start" />,
+	play: async ({ canvasElement }) => {
+		const button = await findButton(canvasElement);
+		await waitFor(() => expect(button).toHaveAttribute("data-active", "true"));
+		button.focus();
+		await userEvent.keyboard("{Enter}");
+		await expect(document.activeElement).toBe(
+			within(canvasElement).getByRole("region", { name: "Messages" }),
+		);
+	},
+};

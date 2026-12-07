@@ -1529,7 +1529,7 @@ export function ComposerBody({
 			>
 				<div
 					ref={setMenuSlot}
-					className="pointer-events-none absolute inset-x-0 bottom-full pb-2 [&>*]:pointer-events-auto"
+					className="pointer-events-none absolute inset-x-0 bottom-full pb-2 [&>*]:pointer-events-auto [&>*]:transition-[opacity,translate] [&>*]:duration-150 [&>*]:ease-out [&>*]:starting:translate-y-1 [&>*]:starting:opacity-0 motion-reduce:[&>*]:transition-none"
 				>
 					{browseOpen && (
 						<MentionMenu
@@ -1602,9 +1602,12 @@ export function ComposerBody({
 					attachments={attachments}
 					uploading={uploading}
 					quotes={quotes}
-					onRemoveQuote={(quote) =>
-						setQuotes((previous) => previous.filter((entry) => entry !== quote))
-					}
+					onRemoveQuote={(quote) => {
+						setQuotes((previous) =>
+							previous.filter((entry) => entry !== quote),
+						);
+						editor.focus();
+					}}
 					onAttachmentClick={onAttachmentClick}
 					onReveal={
 						localFiles
@@ -1622,15 +1625,16 @@ export function ComposerBody({
 							}),
 						)
 					}
-					onRemove={(id) =>
+					onRemove={(id) => {
 						setAttachments((previous) =>
 							previous.filter((entry) => {
 								if (entry.id !== id) return true;
 								releaseAttachment(entry);
 								return false;
 							}),
-						)
-					}
+						);
+						editor.focus();
+					}}
 				/>
 				{composerBody}
 			</div>

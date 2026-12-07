@@ -4050,6 +4050,9 @@ msgstr "Tegoed kopen"
 msgid "Buy this amount"
 msgstr "Dit bedrag kopen"
 
+msgid "Buying…"
+msgstr "Bezig met kopen…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "door {0}"

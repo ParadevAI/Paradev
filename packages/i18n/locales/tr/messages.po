@@ -4050,6 +4050,9 @@ msgstr "Kredi satın al"
 msgid "Buy this amount"
 msgstr "Bu tutarı satın al"
 
+msgid "Buying…"
+msgstr "Satın alınıyor…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "{0} tarafından"

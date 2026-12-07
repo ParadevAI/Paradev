@@ -26,7 +26,7 @@ import {
 	ZapIcon,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { expect, spyOn, userEvent, within } from "storybook/test";
+import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { ComposerDropZone } from "../ComposerDropZone";
 import { ScrollToBottomButton } from "../ScrollToBottomButton";
 import { PromptInput } from "./PromptInput";
@@ -799,37 +799,65 @@ export const BrowseMenu: Story = {
 	},
 };
 
+async function dropAttachments(canvasElement: HTMLElement) {
+	const canvas = document.createElement("canvas");
+	canvas.width = 64;
+	canvas.height = 64;
+	const context = canvas.getContext("2d");
+	if (context) {
+		context.fillStyle = "#0ea5e9";
+		context.fillRect(0, 0, 64, 64);
+		context.fillStyle = "#f59e0b";
+		context.beginPath();
+		context.arc(32, 32, 18, 0, Math.PI * 2);
+		context.fill();
+	}
+	const blob = await new Promise<Blob | null>((resolve) =>
+		canvas.toBlob(resolve, "image/png"),
+	);
+	const transfer = new DataTransfer();
+	if (blob)
+		transfer.items.add(
+			new File([blob], "screenshot.png", { type: "image/png" }),
+		);
+	transfer.items.add(new File(["{}"], "bun.lock", { type: "" }));
+	canvasElement.querySelector(".prompt-input-editor")?.dispatchEvent(
+		new DragEvent("drop", {
+			bubbles: true,
+			cancelable: true,
+			dataTransfer: transfer,
+		}),
+	);
+}
+
 export const WithAttachments: Story = {
 	args: { mentionProviders: [], commands: COMMANDS },
 	render: () => <ComposerOnly />,
 	play: async ({ canvasElement }) => {
-		const canvas = document.createElement("canvas");
-		canvas.width = 64;
-		canvas.height = 64;
-		const context = canvas.getContext("2d");
-		if (context) {
-			context.fillStyle = "#0ea5e9";
-			context.fillRect(0, 0, 64, 64);
-			context.fillStyle = "#f59e0b";
-			context.beginPath();
-			context.arc(32, 32, 18, 0, Math.PI * 2);
-			context.fill();
-		}
-		const blob = await new Promise<Blob | null>((resolve) =>
-			canvas.toBlob(resolve, "image/png"),
+		await dropAttachments(canvasElement);
+	},
+};
+
+export const RemovedAttachmentReturnsFocus: Story = {
+	args: { mentionProviders: [], commands: COMMANDS },
+	render: () => <ComposerOnly />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await dropAttachments(canvasElement);
+		const removeButtons = await canvas.findAllByRole("button", {
+			name: "Remove attachment",
+		});
+		removeButtons[removeButtons.length - 1]?.focus();
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() =>
+			expect(
+				canvas.getAllByRole("button", { name: "Remove attachment" }),
+			).toHaveLength(removeButtons.length - 1),
 		);
-		const transfer = new DataTransfer();
-		if (blob)
-			transfer.items.add(
-				new File([blob], "screenshot.png", { type: "image/png" }),
-			);
-		transfer.items.add(new File(["{}"], "bun.lock", { type: "" }));
-		canvasElement.querySelector(".prompt-input-editor")?.dispatchEvent(
-			new DragEvent("drop", {
-				bubbles: true,
-				cancelable: true,
-				dataTransfer: transfer,
-			}),
+		await waitFor(() =>
+			expect(document.activeElement).toBe(
+				canvasElement.querySelector(".prompt-input-editor"),
+			),
 		);
 	},
 };

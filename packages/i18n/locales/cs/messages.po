@@ -4050,6 +4050,9 @@ msgstr "Koupit kredity"
 msgid "Buy this amount"
 msgstr "Koupit tuto částku"
 
+msgid "Buying…"
+msgstr "Nakupuji…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "od {0}"

@@ -139,7 +139,7 @@ export const ContextMenu: Story = {
 export const CloseButton: Story = {
 	play: async ({ args, canvasElement }) => {
 		const closeButton = await within(canvasElement).findByRole("button", {
-			name: "Close tab",
+			name: `Close ${PANES.store.data.title}`,
 		});
 		closeButton.focus();
 		await waitFor(() => expect(closeButton).toBeVisible());

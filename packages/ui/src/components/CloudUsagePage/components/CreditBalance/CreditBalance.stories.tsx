@@ -7,6 +7,12 @@ import { CreditBalance } from "./CreditBalance";
 
 const never = () => new Promise<never>(() => {});
 
+let failPurchase: (error: Error) => void = () => {};
+const failable = () =>
+	new Promise<never>((_, reject) => {
+		failPurchase = reject;
+	});
+
 /** Stands in for `billing.creditQuote` with the $0.06 pack of 60 GB-minutes. */
 const quote = async (usd: number) => {
 	const price = Math.round(Math.floor(usd / 0.06 + 1e-9) * 6) / 100;
@@ -167,17 +173,137 @@ export const BuyOutOfRange: Story = {
 	},
 };
 
-/** The purchase has not answered yet: the dialog cannot be closed. */
+/** The purchase has not answered yet: the dialog cannot be closed or changed. */
 export const Buying: Story = {
 	args: { post: fn(never) },
 	play: async ({ canvasElement }) => {
 		const dialog = await openDialog(canvasElement, "Buy credits");
-		await userEvent.click(
-			dialog.getByRole("button", { name: "Buy $60 of credits" }),
-		);
+		await userEvent.click(dialog.getByRole("radio", { name: "Other" }));
+		const field = dialog.getByLabelText("Other amount");
+		await userEvent.type(field, "60");
+		field.blur();
+		const buy = await dialog.findByRole("button", {
+			name: "Buy $60 of credits",
+		});
+		await waitFor(() => expect(buy).toBeEnabled());
+		await userEvent.click(buy);
 		await waitFor(() =>
 			expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled(),
 		);
+		await expect(
+			dialog.getByRole("button", { name: "Buying…" }),
+		).toBeDisabled();
+		await expect(dialog.getByRole("radio", { name: "$30" })).toBeDisabled();
+		await expect(dialog.getByRole("radio", { name: "Other" })).toBeDisabled();
+		await expect(dialog.getByLabelText("Other amount")).toBeDisabled();
+		await expect(
+			dialog.queryByRole("button", { name: "Close" }),
+		).not.toBeInTheDocument();
+	},
+};
+
+/** Escape closes the buy dialog and puts focus back on the button that opened it. */
+export const BuyDialogReturnsFocus: Story = {
+	play: async ({ canvasElement }) => {
+		const trigger = within(canvasElement).getByRole("button", {
+			name: "Buy credits",
+		});
+		trigger.focus();
+		await userEvent.keyboard("{Enter}");
+		const dialog = await within(document.body).findByRole("dialog");
+		await waitFor(() => expect(dialog).toBeVisible());
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(dialog).not.toBeInTheDocument());
+		await expect(trigger).toHaveFocus();
+	},
+};
+
+/** A click outside while buying does not close the dialog, so Cancel after a failed purchase still returns focus. */
+export const FailedBuyCancelReturnsFocus: Story = {
+	args: { post: fn(failable) },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const trigger = canvas.getByRole("button", { name: "Buy credits" });
+		trigger.focus();
+		await userEvent.keyboard("{Enter}");
+		const dialog = within(await within(document.body).findByRole("dialog"));
+		await userEvent.click(
+			dialog.getByRole("button", { name: "Buy $60 of credits" }),
+		);
+		await dialog.findByRole("button", { name: "Buying…" });
+		await userEvent.click(canvas.getByText("Credit balance"));
+		await expect(dialog.getByRole("button", { name: "Buying…" })).toBeVisible();
+		failPurchase(new Error("Card declined"));
+		const cancel = dialog.getByRole("button", { name: "Cancel" });
+		await waitFor(() => expect(cancel).toBeEnabled());
+		await userEvent.click(cancel);
+		await waitFor(() =>
+			expect(within(document.body).queryByRole("dialog")).toBeNull(),
+		);
+		await expect(trigger).toHaveFocus();
+	},
+};
+
+/** After an outside close, reopening with Other selected (its field takes focus first) and pressing Escape still returns focus. */
+export const ReopenedOtherEscapeReturnsFocus: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const page = within(document.body);
+		const trigger = canvas.getByRole("button", { name: "Buy credits" });
+		await userEvent.click(trigger);
+		const first = within(await page.findByRole("dialog"));
+		await userEvent.click(first.getByRole("radio", { name: "Other" }));
+		await userEvent.click(canvas.getByText("Credit balance"));
+		await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+		trigger.focus();
+		await userEvent.keyboard("{Enter}");
+		const second = within(await page.findByRole("dialog"));
+		await waitFor(() =>
+			expect(second.getByLabelText("Other amount")).toHaveFocus(),
+		);
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+		await waitFor(() => expect(trigger).toHaveFocus());
+	},
+};
+
+/** Cancel in the auto top-up dialog puts focus back on the button that opened it. */
+export const AutoTopupDialogReturnsFocus: Story = {
+	play: async ({ canvasElement }) => {
+		const trigger = within(canvasElement).getByRole("button", {
+			name: "Auto top-up",
+		});
+		trigger.focus();
+		await userEvent.keyboard("{Enter}");
+		const dialog = await within(document.body).findByRole("dialog");
+		await waitFor(() => expect(dialog).toBeVisible());
+		await userEvent.click(
+			within(dialog).getByRole("button", { name: "Cancel" }),
+		);
+		await waitFor(() => expect(dialog).not.toBeInTheDocument());
+		await expect(trigger).toHaveFocus();
+	},
+};
+
+/** Clicking Auto top-up while Buy is open closes Buy without pulling focus back, so the auto top-up dialog stays open. */
+export const OutsideClickKeepsNextDialog: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const page = within(document.body);
+		await userEvent.click(canvas.getByRole("button", { name: "Buy credits" }));
+		await page.findByRole("dialog", { name: "Buy credits" });
+		await userEvent.click(canvas.getByRole("button", { name: "Auto top-up" }));
+		await waitFor(() =>
+			expect(
+				page.queryByRole("dialog", { name: "Buy credits" }),
+			).not.toBeInTheDocument(),
+		);
+		const next = await page.findByRole("dialog", { name: "Auto top-up" });
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		await waitFor(() =>
+			expect(next.contains(document.activeElement)).toBe(true),
+		);
+		await expect(next).toBeInTheDocument();
 	},
 };
 
