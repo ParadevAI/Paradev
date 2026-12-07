@@ -500,6 +500,7 @@ export class BrowserRuntimeRegistryImpl {
 		{ panel, path }: { panel: Element | null; path: Box },
 	): Promise<void> | undefined {
 		const waits: Promise<void>[] = [];
+		const reach = { ...path, left: path.left - 1, width: path.width + 2 };
 		for (const [paneId, entry] of this.entries) {
 			const { placeholder } = entry;
 			if (!placeholder || !entry.visible) continue;
@@ -508,7 +509,7 @@ export class BrowserRuntimeRegistryImpl {
 				!inPanel &&
 				!(
 					this.isShown(entry) &&
-					overlaps(placeholder.getBoundingClientRect(), path)
+					overlaps(placeholder.getBoundingClientRect(), reach)
 				)
 			)
 				continue;

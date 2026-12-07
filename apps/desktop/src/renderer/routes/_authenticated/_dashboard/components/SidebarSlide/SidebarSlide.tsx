@@ -49,7 +49,7 @@ export function SidebarSlide({
 	children,
 }: SidebarSlideProps) {
 	const [shown, setShown] = useState(mode);
-	const [rested, setRested] = useState(mode);
+	const [movedFrom, setMovedFrom] = useState(mode);
 	const [moving, setMoving] = useState(false);
 	const [hasOpened, setHasOpened] = useState(mode !== "closed");
 	const boxRef = useRef<HTMLDivElement>(null);
@@ -69,6 +69,7 @@ export function SidebarSlide({
 		const show = () => {
 			if (cancelled) return;
 			if (mode !== "closed") setHasOpened(true);
+			setMovedFrom(from);
 			setShown(mode);
 			setMoving(true);
 		};
@@ -95,10 +96,7 @@ export function SidebarSlide({
 		};
 	}, [mode, edge]);
 
-	const rest = useCallback(() => {
-		setMoving(false);
-		setRested(shownRef.current);
-	}, []);
+	const rest = useCallback(() => setMoving(false), []);
 
 	useEffect(() => {
 		if (!moving) {
@@ -129,7 +127,7 @@ export function SidebarSlide({
 		() => (mounted ? children(fill) : null),
 		[children, fill, mounted],
 	);
-	const resizes = shown === "expanded" || rested === "expanded";
+	const resizes = shown === "expanded" || movedFrom === "expanded";
 
 	return (
 		<div

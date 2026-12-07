@@ -542,6 +542,26 @@ describe("browserRuntimeRegistry view placement", () => {
 		}
 	});
 
+	test("a page beside a closing panel's path, which grows into it, stays under its snapshot", async () => {
+		const beside = placeholderAt({ top: 0, left: 0, width: 1200, height: 800 });
+		attach("beside-pane", beside);
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			const hold = browserRuntimeRegistry.createHold();
+			await hold.start({
+				panel: null,
+				path: { top: 0, left: 1200, width: 600, height: 800 },
+			});
+			expect(lastPlacement("beside-pane")?.placement).toBe("parked");
+			hold.end();
+			expect(lastPlacement("beside-pane")?.placement).toBe("shown");
+		} finally {
+			browserRuntimeRegistry.destroy("beside-pane");
+			beside.remove();
+		}
+	});
+
 	test("a page that two moving panels cross gets its view back only when both have ended", async () => {
 		const crossed = placeholderAt({
 			top: 0,

@@ -62,13 +62,16 @@
 	visibility: hidden;
 }
 
-[data-sidebar-slide][data-mode="open"],
-[data-sidebar-slide][data-mode="expanded"] {
-	transition: min-width var(--slide-duration) ease;
+[data-sidebar-slide][data-mode="open"] {
+	width: calc-size(auto, size);
 }
 
 [data-sidebar-slide][data-mode="expanded"] {
-	min-width: 100%;
+	width: 100%;
+}
+
+[data-sidebar-slide][data-moving="resize"] {
+	transition: width var(--slide-duration) ease;
 }
 
 [data-sidebar-slide][data-mode="expanded"] > .sidebar-slide-layer {
@@ -77,14 +80,23 @@
 }
 
 .slide-follower {
-	translate: calc((100cqw - 100%) / 2) 0;
+	width: min(100%, var(--slide-follower-width, 100%));
+	translate: max(0px, (100cqw - var(--slide-follower-width, 100cqw)) / 2) 0;
 }
 
 [data-slide-row]:has(
 		> [data-sidebar-slide][data-mode="open"][data-moving="slide"]
 	)
-	.slide-follower:not([data-panel-group-direction="horizontal"] *) {
-	translate: max(0px, (100cqw - var(--slide-width, 0px) - 100%) / 2) 0;
+	.slide-follower:not(
+		[data-panel-group-direction="horizontal"] *,
+		[data-sidebar-slide] *
+	) {
+	translate: max(
+			0px,
+			(100cqw - var(--slide-width, 0px) - var(--slide-follower-width, 100cqw)) /
+			2
+		)
+		0;
 }
 
 /* Scoped to the row, not :root: a restyle of :root restarts its inherited values. */

@@ -13,7 +13,7 @@ export const CHAT_GUTTER_CLASSNAME = "@container px-6";
 /** The same gutter for a scroller, less the space it reserves for scrollbars. */
 export const CHAT_SCROLLER_GUTTER_CLASSNAME =
 	"@container overflow-x-hidden px-[max(0px,calc(1.5rem-var(--scrollbar-gutter,0px)))]";
-export const CHAT_COLUMN_CLASSNAME = `${SLIDE_FOLLOWER_CLASSNAME} w-full max-w-3xl`;
+export const CHAT_COLUMN_CLASSNAME = `${SLIDE_FOLLOWER_CLASSNAME} [--slide-follower-width:48rem]`;
 
 export const CHAT_MARKDOWN_COMPONENTS = {
 	code: ChatCodeBlock,

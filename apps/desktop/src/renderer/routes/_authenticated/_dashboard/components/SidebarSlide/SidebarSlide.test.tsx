@@ -88,6 +88,14 @@ describe("SidebarSlide", () => {
 		expect(slide.box.dataset.moving).toBe("resize");
 	});
 
+	test("undoing an expand before it rests is a resize, not a slide", () => {
+		const slide = renderSlide("open");
+		slide.setMode("expanded");
+		slide.setMode("open");
+		expect(slide.box.dataset.mode).toBe("open");
+		expect(slide.box.dataset.moving).toBe("resize");
+	});
+
 	test("expanding and restoring keep the same panel node, filling while expanded", async () => {
 		const slide = renderSlide("open");
 		const node = slide.panel();
