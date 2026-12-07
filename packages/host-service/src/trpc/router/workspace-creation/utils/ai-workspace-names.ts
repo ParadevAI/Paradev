@@ -297,7 +297,7 @@ async function generateNamesViaAgentCli(
 			cwd: tmpdir(),
 			env,
 			detached: process.platform !== "win32",
-			stdio: ["ignore", "pipe", "pipe"],
+			stdio: ["ignore", "pipe", "ignore"],
 		});
 		let stdout = "";
 		let settled = false;
@@ -316,7 +316,6 @@ async function generateNamesViaAgentCli(
 			stopping = true;
 			cleanupTimer = setTimeout(() => {
 				child.stdout.destroy();
-				child.stderr.destroy();
 				child.unref();
 				settle(null);
 			}, AGENT_CLEANUP_TIMEOUT_MS);
@@ -357,7 +356,6 @@ async function generateNamesViaAgentCli(
 		child.stdout.on("data", (chunk: Buffer) => {
 			stdout += chunk.toString();
 		});
-		child.stderr.resume();
 		child.on("error", (error) => {
 			console.warn("[generateNamesViaAgentCli] spawn failed:", error);
 			settle(null);

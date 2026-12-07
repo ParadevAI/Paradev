@@ -269,10 +269,10 @@ export function createChatSync(args: {
 						continue;
 					}
 					failed.add(sessionId);
+					const code = errorCode(error);
 					console.warn(
-						"[chat-sync] push failed (code, error):",
-						errorCode(error) ?? "none",
-						error instanceof Error ? error.name : typeof error,
+						"[chat-sync] push failed (code or error):",
+						code ?? (error instanceof Error ? error.message : String(error)),
 					);
 				}
 			}

@@ -146,7 +146,7 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 		try {
 			child = spawn(shell, ["-i", "-l", "-c", command], {
 				detached: true,
-				stdio: ["ignore", "pipe", "pipe"],
+				stdio: ["ignore", "pipe", "ignore"],
 				env,
 				cwd,
 			});
@@ -160,12 +160,12 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 
 		const stdoutBuffers: Buffer[] = [];
 
-		// Settling releases this process's read ends of the two pipes. The
+		// Settling releases this process's read end of the stdout pipe. The
 		// shell's rc files run whatever the user put there, and a daemon they
-		// start inherits the shell's stdout/stderr: it keeps the write ends open
+		// start inherits the shell's stdout: it keeps the write end open
 		// after the shell exits, so `close` never fires on its own and, without
-		// this, the two descriptors stay in this process's table until that
-		// daemon dies. Every timed-out resolution then leaked two more (nothing
+		// this, the descriptor stays in this process's table until that
+		// daemon dies. Every timed-out resolution then leaked one more (nothing
 		// is cached on failure, and the credential path resolves the env on
 		// every status poll), until the table filled and git could not be
 		// spawned at all — see HOST-SERVICE-4E.
@@ -175,7 +175,6 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 			settled = true;
 			clearTimeout(timeout);
 			child.stdout?.destroy();
-			child.stderr?.destroy();
 			outcome();
 		};
 
@@ -197,7 +196,6 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 			stdoutBuffers.push(data);
 			finishIfOutputComplete();
 		});
-		child.stderr?.resume();
 
 		const timeout = setTimeout(() => {
 			if (child.pid) {
