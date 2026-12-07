@@ -55,7 +55,7 @@ type Panel =
 	| { kind: "message"; id: string }
 	| { kind: "workspace"; id: string }
 	| { kind: "page"; slug: string }
-	| { kind: "task"; id: string };
+	| { kind: "task"; id: string; fromList?: boolean };
 
 const NOW_TICK_MS = 30_000;
 const HIGHLIGHT_MS = 1600;
@@ -471,6 +471,11 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					subscribe={live.subscribe}
 					live={chats.turns}
 					now={now}
+					onBack={
+						panel?.kind === "task" && panel.fromList
+							? () => setPanel({ kind: "details" })
+							: undefined
+					}
 					onClose={close}
 				/>
 			)}
@@ -480,7 +485,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 					chat={chat}
 					title={title}
 					onClose={close}
-					onOpenTask={(id) => setPanel({ kind: "task", id })}
+					onOpenTask={(id) => setPanel({ kind: "task", id, fromList: true })}
 					onNewTask={() => setNewTask({ title: "", description: "" })}
 				/>
 			)}

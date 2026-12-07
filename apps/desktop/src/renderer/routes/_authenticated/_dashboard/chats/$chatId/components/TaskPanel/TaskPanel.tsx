@@ -24,6 +24,7 @@ import {
 import { cn } from "@superset/ui/utils";
 import { useEffect, useState } from "react";
 import {
+	LuChevronLeft,
 	LuEllipsis,
 	LuLoaderCircle,
 	LuPlay,
@@ -50,6 +51,8 @@ interface TaskPanelProps {
 	subscribe: (listener: (signal: SyncSignal) => void) => () => void;
 	live: LiveTurns;
 	now: Date;
+	/** Returns to the chat's task list, when the task was opened from it. */
+	onBack?: () => void;
 	onClose: () => void;
 }
 
@@ -65,6 +68,7 @@ export function TaskPanel({
 	subscribe,
 	live,
 	now,
+	onBack,
 	onClose,
 }: TaskPanelProps) {
 	const { t } = useLingui();
@@ -84,7 +88,22 @@ export function TaskPanel({
 
 	return (
 		<aside className="flex h-full w-[440px] shrink-0 flex-col border-border border-l">
-			<div className="flex h-12 shrink-0 items-center gap-1.5 pr-3 pl-4">
+			<div
+				className={cn(
+					"flex h-12 shrink-0 items-center gap-1.5 pr-3",
+					onBack ? "pl-2" : "pl-4",
+				)}
+			>
+				{onBack && (
+					<button
+						type="button"
+						aria-label={t({ message: "Back" })}
+						onClick={onBack}
+						className={ACTION}
+					>
+						<LuChevronLeft className="size-4" />
+					</button>
+				)}
 				<div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
 					<TaskStatusMenu
 						status={task.status}
