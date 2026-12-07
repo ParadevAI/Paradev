@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, mock, test } from "bun:test";
+import { stub } from "../../../../test/stub";
 
 const published: { type: string; status?: string; endsTurn?: boolean }[] = [];
 mock.module("../publish", () => ({
@@ -15,6 +16,8 @@ mock.module("../publish", () => ({
 }));
 
 const { db, dbWs } = await import("@superset/db/client");
+const { posthog } = await import("../../../lib/analytics");
+stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
 const { chatsMessages, members, organizations, users } = await import(
 	"@superset/db/schema"
 );

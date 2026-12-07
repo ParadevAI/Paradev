@@ -61,7 +61,6 @@ import { env } from "../../env";
 import { anchorAttachments } from "../../lib/attachments/attachments";
 import { detachAll, reapOrphanFiles } from "../../lib/files";
 import { presignedGetUrl } from "../../lib/r2";
-import { personProcedure } from "../../trpc";
 import { publishChats } from "./publish";
 import {
 	allListings,
@@ -96,6 +95,7 @@ import {
 import { destroyDevs, devsAtWorkIn, releaseChat } from "./turns/cleanup";
 import { enqueueHelloTurn, enqueueInstalledTurn } from "./turns/engine";
 import { answerQuestion, answerSchema, QuestionError } from "./turns/questions";
+import { chatsProcedure } from "./utils/chatsProcedure";
 import {
 	agentView,
 	messageView,
@@ -571,7 +571,7 @@ async function newDirectGroup(
 
 export const chatsRouter = {
 	/** Everything the chat store starts from: the person's groups in the organization, their latest messages, agents and reads. */
-	bootstrap: personProcedure
+	bootstrap: chatsProcedure
 		.input(organizationInput)
 		.query(async ({ ctx, input }): Promise<Bootstrap> => {
 			const user = ctx.session.user;
@@ -641,7 +641,7 @@ export const chatsRouter = {
 		}),
 
 	/** The workspaces the person's Devs created with the person's access, and which Dev made each. */
-	devWorkspaces: personProcedure
+	devWorkspaces: chatsProcedure
 		.input(organizationInput)
 		.query(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -677,7 +677,7 @@ export const chatsRouter = {
 		}),
 
 	/** A short-lived ticket for the realtime channels the person may hear: their own and each of their groups'. */
-	realtimeTicket: personProcedure
+	realtimeTicket: chatsProcedure
 		.input(organizationInput)
 		.query(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -695,7 +695,7 @@ export const chatsRouter = {
 			return { token, channels };
 		}),
 
-	sendMessage: personProcedure
+	sendMessage: chatsProcedure
 		.input(
 			groupInput.extend({
 				text: z.string().trim().min(1).max(TEXT_MAX),
@@ -770,7 +770,7 @@ export const chatsRouter = {
 	 * `text` as its caption. A repeat with the same `clientId` answers with the
 	 * message already posted.
 	 */
-	sendFile: personProcedure
+	sendFile: chatsProcedure
 		.input(
 			groupInput.extend({
 				fileId: z.string().uuid(),
@@ -850,7 +850,7 @@ export const chatsRouter = {
 		}),
 
 	/** Where a Dev's box streams its work in a chat the person is in, with a short-lived read-only token. */
-	watchToken: personProcedure
+	watchToken: chatsProcedure
 		.input(groupInput.extend({ devId: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			await assertMember(ctx.session.user.id, input.groupId);
@@ -868,7 +868,7 @@ export const chatsRouter = {
 		}),
 
 	/** A task in a chat, from the task form. Its card is the message it returns. */
-	createTask: personProcedure
+	createTask: chatsProcedure
 		.input(
 			groupInput.extend({
 				task: taskInputSchema,
@@ -889,7 +889,7 @@ export const chatsRouter = {
 		),
 
 	/** An organization task from outside the chats, added to a chat with its card. */
-	importTask: personProcedure
+	importTask: chatsProcedure
 		.input(
 			groupInput.extend({
 				taskId: z.string().uuid(),
@@ -908,7 +908,7 @@ export const chatsRouter = {
 				),
 		),
 
-	updateTask: personProcedure
+	updateTask: chatsProcedure
 		.input(z.object({ taskId: z.string().uuid(), patch: taskPatchSchema }))
 		.mutation(({ ctx, input }) =>
 			tasked(
@@ -922,7 +922,7 @@ export const chatsRouter = {
 		),
 
 	/** Starts a task: its Dev gets to work, or a person's task moves to in progress. */
-	startTask: personProcedure
+	startTask: chatsProcedure
 		.input(z.object({ taskId: z.string().uuid() }))
 		.mutation(({ ctx, input }) =>
 			tasked(
@@ -934,7 +934,7 @@ export const chatsRouter = {
 			),
 		),
 
-	commentOnTask: personProcedure
+	commentOnTask: chatsProcedure
 		.input(
 			z.object({
 				taskId: z.string().uuid(),
@@ -953,7 +953,7 @@ export const chatsRouter = {
 		})),
 
 	/** A task's timeline, oldest first. */
-	taskActivity: personProcedure
+	taskActivity: chatsProcedure
 		.input(z.object({ taskId: z.string().uuid() }))
 		.query(async ({ ctx, input }) => {
 			const { activity } = await tasked(
@@ -965,7 +965,7 @@ export const chatsRouter = {
 			return { activity };
 		}),
 
-	deleteTask: personProcedure
+	deleteTask: chatsProcedure
 		.input(z.object({ taskId: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			await tasked(
@@ -977,7 +977,7 @@ export const chatsRouter = {
 		}),
 
 	/** A person's answer to a Dev's question in a chat they are in. The first answer wins. */
-	answerQuestion: personProcedure
+	answerQuestion: chatsProcedure
 		.input(
 			z.intersection(z.object({ questionId: z.string().uuid() }), answerSchema),
 		)
@@ -1017,7 +1017,7 @@ export const chatsRouter = {
 		}),
 
 	/** A message with the turn that wrote it and the turns that turn asked other Devs for. */
-	messageDetails: personProcedure
+	messageDetails: chatsProcedure
 		.input(messageInput)
 		.query(async ({ ctx, input }) => {
 			const [message] = await db
@@ -1052,7 +1052,7 @@ export const chatsRouter = {
 		}),
 
 	/** A short-lived link to a file shared in a chat the person is in. A mutation, because the link is a credential. */
-	fileLink: personProcedure
+	fileLink: chatsProcedure
 		.input(z.object({ fileId: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const [shared] = await db
@@ -1080,7 +1080,7 @@ export const chatsRouter = {
 		}),
 
 	/** Up to `limit` messages of the group from before `beforeId`, oldest first. */
-	olderMessages: personProcedure
+	olderMessages: chatsProcedure
 		.input(
 			groupInput.extend({
 				beforeId: z.string().uuid().optional(),
@@ -1093,7 +1093,7 @@ export const chatsRouter = {
 			return { messages, apps: [], tasks: await cardTasks(messages) };
 		}),
 
-	editMessage: personProcedure
+	editMessage: chatsProcedure
 		.input(
 			messageInput.extend({ text: z.string().trim().min(1).max(TEXT_MAX) }),
 		)
@@ -1123,7 +1123,7 @@ export const chatsRouter = {
 			return { message: view };
 		}),
 
-	deleteMessage: personProcedure
+	deleteMessage: chatsProcedure
 		.input(messageInput)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -1167,7 +1167,7 @@ export const chatsRouter = {
 		}),
 
 	/** The person has read the group up to this message; null when they already had, since a read only moves forward. */
-	markRead: personProcedure
+	markRead: chatsProcedure
 		.input(groupInput.merge(messageInput))
 		.mutation(async ({ ctx, input }): Promise<{ read: ApiChatRead | null }> => {
 			const userId = ctx.session.user.id;
@@ -1207,7 +1207,7 @@ export const chatsRouter = {
 		}),
 
 	/** Tells the group's others this person is typing, or stopped. Nothing is stored. */
-	reportTyping: personProcedure
+	reportTyping: chatsProcedure
 		.input(groupInput.extend({ typing: z.boolean() }))
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -1226,7 +1226,7 @@ export const chatsRouter = {
 		}),
 
 	/** A new group with its own agent, named like the group unless told otherwise. */
-	createGroup: personProcedure
+	createGroup: chatsProcedure
 		.input(
 			organizationInput.extend({
 				title: z.string().trim().min(1).max(TITLE_MAX),
@@ -1287,7 +1287,7 @@ export const chatsRouter = {
 			} satisfies CreatedChat;
 		}),
 
-	renameGroup: personProcedure
+	renameGroup: chatsProcedure
 		.input(
 			groupInput.extend({ title: z.string().trim().min(1).max(TITLE_MAX) }),
 		)
@@ -1331,7 +1331,7 @@ export const chatsRouter = {
 			return payload;
 		}),
 
-	deleteGroup: personProcedure
+	deleteGroup: chatsProcedure
 		.input(groupInput)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -1389,7 +1389,7 @@ export const chatsRouter = {
 		}),
 
 	/** Adds a person from the organization to a group. Any member may; the person hears it and their groups change. */
-	addMember: personProcedure
+	addMember: chatsProcedure
 		.input(groupInput.extend({ userId: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			await assertMember(ctx.session.user.id, input.groupId);
@@ -1434,7 +1434,7 @@ export const chatsRouter = {
 	 * Takes a person out of a group: the owner removes anyone, and anyone but
 	 * the owner leaves. Their own agents leave the group with them.
 	 */
-	removeMember: personProcedure
+	removeMember: chatsProcedure
 		.input(groupInput.extend({ userId: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const actor = ctx.session.user;
@@ -1572,7 +1572,7 @@ export const chatsRouter = {
 		}),
 
 	/** The one agent each person has in an organization, with its 1:1. */
-	createPersonalDev: personProcedure
+	createPersonalDev: chatsProcedure
 		.input(
 			organizationInput.extend({
 				name: z.string().trim().min(1).max(TITLE_MAX),
@@ -1624,7 +1624,7 @@ export const chatsRouter = {
 		}),
 
 	/** An agent a person made, with its 1:1. */
-	createDev: personProcedure
+	createDev: chatsProcedure
 		.input(
 			organizationInput.extend({
 				name: z.string().trim().min(1).max(TITLE_MAX),
@@ -1671,12 +1671,12 @@ export const chatsRouter = {
 		}),
 
 	/** The directory of ready-made Devs. */
-	registry: personProcedure.query(() => ({
+	registry: chatsProcedure.query(() => ({
 		listings: allListings().map(listingCard),
 	})),
 
 	/** One listing's page. */
-	registryListing: personProcedure
+	registryListing: chatsProcedure
 		.input(z.object({ slug: z.string().min(1).max(100) }))
 		.query(({ input }) => {
 			const listing = findListing(input.slug);
@@ -1690,7 +1690,7 @@ export const chatsRouter = {
 	 * most one of each listing, and a group at most five added Devs, one of
 	 * each.
 	 */
-	installListing: personProcedure
+	installListing: chatsProcedure
 		.input(
 			organizationInput.extend({
 				slug: z.string().min(1).max(100),
@@ -1887,7 +1887,7 @@ export const chatsRouter = {
 			};
 		}),
 
-	updateDev: personProcedure
+	updateDev: chatsProcedure
 		.input(
 			z.object({
 				devId: z.string().uuid(),
@@ -1948,7 +1948,7 @@ export const chatsRouter = {
 		}),
 
 	/** Deletes an agent a person made, with its 1:1. It leaves every group it was in. */
-	deleteDev: personProcedure
+	deleteDev: chatsProcedure
 		.input(z.object({ devId: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -1994,7 +1994,7 @@ export const chatsRouter = {
 	 * rules, and, for its owner only, what it knows about them. A member's own
 	 * Dev shows this to its owner alone; a group's Dev to the group's members.
 	 */
-	devMemory: personProcedure
+	devMemory: chatsProcedure
 		.input(groupInput.extend({ devId: z.string().uuid() }))
 		.query(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -2035,7 +2035,7 @@ export const chatsRouter = {
 		}),
 
 	/** Lets one of the person's own agents into a group they are in. */
-	addDevToGroup: personProcedure
+	addDevToGroup: chatsProcedure
 		.input(groupInput.extend({ devId: z.string().uuid() }))
 		.mutation(async ({ ctx, input }): Promise<AddedGroupDev> => {
 			const user = ctx.session.user;
@@ -2092,7 +2092,7 @@ export const chatsRouter = {
 			return payload;
 		}),
 
-	removeDevFromGroup: personProcedure
+	removeDevFromGroup: chatsProcedure
 		.input(groupInput.extend({ devId: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;

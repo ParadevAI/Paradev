@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, mock, test } from "bun:test";
+import { stub } from "../../../test/stub";
 
 const objectStore = new Map<string, Uint8Array>();
 mock.module("../../lib/r2", () => ({
@@ -29,6 +30,9 @@ mock.module("./publish", () => ({
 }));
 
 const { db, dbWs } = await import("@superset/db/client");
+const { posthog } = await import("../../lib/analytics");
+let chatsFlag = true;
+stub(posthog, { isFeatureEnabled: () => Promise.resolve(chatsFlag) });
 const { chatsAgentSeedFiles, files, members, organizations, users } =
 	await import("@superset/db/schema");
 const { chatsGroupChannel } = await import("@superset/shared/chats-realtime");
@@ -36,6 +40,7 @@ const { fileOriginalKey } = await import("@superset/shared/usercontent");
 const { eq, inArray } = await import("drizzle-orm");
 const { attachmentRouter } = await import("../attachment");
 const { chatsRouter } = await import("./chats");
+const { forgetChatsFlagAnswers } = await import("./utils/chatsProcedure");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../trpc");
 
@@ -307,4 +312,23 @@ test("a Dev from the directory is one of your own or one added to a group, once 
 	await owner.chats.removeDevFromGroup(removal);
 	const after = await owner.chats.bootstrap({ organizationId: ORG });
 	expect(after.devs.some((dev) => dev.id === added.dev.id)).toBe(false);
+});
+
+test("with chats turned off for the person, every call is refused", async () => {
+	chatsFlag = false;
+	forgetChatsFlagAnswers();
+	try {
+		expect(await code(owner.chats.bootstrap({ organizationId: ORG }))).toBe(
+			"FORBIDDEN",
+		);
+		expect(
+			await code(
+				owner.chats.createGroup({ organizationId: ORG, title: "Off" }),
+			),
+		).toBe("FORBIDDEN");
+	} finally {
+		chatsFlag = true;
+		forgetChatsFlagAnswers();
+	}
+	expect(await code(owner.chats.bootstrap({ organizationId: ORG }))).toBe("OK");
 });
