@@ -15,3 +15,6 @@ export const RESIZE_HANDLE_CLICK_MAX_MOVEMENT_PX = 4;
 // tree root isolates, so these values only order elements within the tree —
 // they never lift a handle above portalled overlays like dialogs.
 export const RESIZE_HANDLE_BASE_Z_INDEX = 100;
+
+export const FLAT_HANDLE_CLASS =
+	"before:pointer-events-none before:absolute before:inset-y-0 before:left-1/2 before:w-[3px] before:-translate-x-1/2 before:bg-foreground/30 before:opacity-0 before:transition-opacity before:duration-150 data-[resize-handle-state=hover]:before:opacity-100 data-[resize-handle-state=drag]:before:opacity-100 motion-reduce:before:transition-none data-[panel-group-direction=vertical]:before:inset-x-0 data-[panel-group-direction=vertical]:before:top-1/2 data-[panel-group-direction=vertical]:before:bottom-auto data-[panel-group-direction=vertical]:before:left-0 data-[panel-group-direction=vertical]:before:h-[3px] data-[panel-group-direction=vertical]:before:w-full data-[panel-group-direction=vertical]:before:translate-x-0 data-[panel-group-direction=vertical]:before:-translate-y-1/2";

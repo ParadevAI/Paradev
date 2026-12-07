@@ -1,24 +1,28 @@
 import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
 import {
 	SANDBOX_PATHS,
+	SANDBOX_TEMPLATE_DRIVE_PATTERN,
 	sandboxCheckoutDir,
 	sandboxTemplateDrive,
 } from "@superset/shared/sandbox/contract";
 import { FatalError } from "workflow";
 import { OVERLAY_ROOT_REGION, overlayRootEnabled } from "../overlay-root";
 import {
+	SEAL_TEMPLATE_SCRIPT,
+	TEMPLATE_LAYOUT_SCRIPT,
+} from "../template-drive";
+import {
 	type BuildBoxSource,
 	type BuildCommandState,
 	buildBoxRootDiskAgents,
 	buildBoxSnapshotId,
 	buildBoxSnapshotTaken,
+	buildBoxStopped,
 	createBuildBox,
-	DriveStillAttachedError,
 	deleteDrive,
 	deleteSandbox,
-	enterTemplateLayout,
 	readBuildCommand,
-	sealTemplate,
+	runAsRoot,
 	startBuildCommand,
 	stopBuildBox,
 	waitForDriveDetached,
@@ -37,12 +41,13 @@ import { BUILD_LIMIT_MS } from "./limits";
 import { checkoutScript } from "./policy";
 import { pruneGoldens } from "./prune";
 import {
-	claimBuildTemplate,
+	currentTemplate,
 	failBuild,
 	loadBuild,
 	markBuildFresh,
-	markTemplateDeleted,
 	recordBuildCommit,
+	recordBuildSandbox,
+	recordBuildSession,
 	succeedBuild,
 } from "./store";
 
@@ -58,6 +63,26 @@ async function runningBuild(buildId: string) {
 	return loaded;
 }
 
+async function recordSession(
+	buildId: string,
+	sessionId: string | null,
+): Promise<void> {
+	if (!sessionId) return;
+	await recordBuildSession(buildId, sessionId).catch((error: unknown) =>
+		console.error(
+			`[environment-build] could not record session ${sessionId} for build ${buildId}`,
+			error,
+		),
+	);
+}
+
+function recordingSessionOnDelete(buildId: string) {
+	return {
+		madeByCaller: true,
+		beforeDelete: (sessionId: string) => recordBuildSession(buildId, sessionId),
+	};
+}
+
 async function runningBoxName(buildId: string): Promise<string> {
 	return buildBoxNameFor((await runningBuild(buildId)).build);
 }
@@ -67,21 +92,19 @@ async function runningBoxName(buildId: string): Promise<string> {
  * on; null for a build that already finished. Under the overlay flag the
  * build also writes a template drive, decided here once.
  */
-export async function beginBuild(buildId: string): Promise<string | null> {
+export async function beginBuild(
+	buildId: string,
+): Promise<{ sourceRef: string; templateDrive: string | null } | null> {
 	"use step";
 	const loaded = await loadBuild(buildId);
 	if (!loaded || loaded.build.status !== "running") return null;
 	const { build, environment } = loaded;
-	if (
+	const templateDrive =
 		environment.region === OVERLAY_ROOT_REGION &&
 		(await overlayRootEnabled(build.organizationId))
-	) {
-		await claimBuildTemplate(
-			buildId,
-			sandboxTemplateDrive(environment.id, buildId, environment.region),
-		);
-	}
-	return environment.sourceRef;
+			? sandboxTemplateDrive(environment.id, buildId, environment.region)
+			: null;
+	return { sourceRef: environment.sourceRef, templateDrive };
 }
 
 /**
@@ -98,51 +121,64 @@ export async function createBox(
 	const { build, environment } = await runningBuild(buildId);
 	const inputs = await prepareBuild(build);
 	const name = buildBoxNameFor(build);
+	await recordBuildSandbox(build.id, name);
 	const source: BuildBoxSource =
-		build.kind === "incremental" && environment.sourceKind === "fork"
+		build.kind === "incremental" &&
+		environment.sourceKind === "fork" &&
+		!SANDBOX_TEMPLATE_DRIVE_PATTERN.test(sourceRef)
 			? { kind: "fork", golden: sourceRef }
 			: { kind: "image", region: environment.region };
-	await within(
+	const sessionId = await within(
 		createBuildBox({
 			name,
 			source,
 			networkPolicy: inputs.networkPolicy,
 			organizationId: build.organizationId,
+			environmentId: build.environmentId,
+			buildId: build.id,
 			sessionTimeoutMs: BUILD_LIMIT_MS,
 		}),
 		BOX_READY_MS,
 		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,
 	);
+	await recordSession(build.id, sessionId);
 	if (!checkRootDisk || source.kind !== "fork") return "ready";
 	return (await buildBoxRootDiskAgents(name)) ? "root-disk-agents" : "ready";
 }
 
 export async function createTemplateBox(
 	buildId: string,
-): Promise<string | null> {
+	templateDrive: string,
+): Promise<string> {
 	"use step";
 	const { build, environment } = await runningBuild(buildId);
-	if (!build.templateDrive) return null;
 	const inputs = await prepareBuild(build);
-	await within(
+	const sessionId = await within(
 		createBuildBox({
 			name: templateBoxName(build.id),
 			source: { kind: "image", region: environment.region },
 			networkPolicy: inputs.networkPolicy,
 			organizationId: build.organizationId,
+			environmentId: build.environmentId,
+			buildId: build.id,
 			sessionTimeoutMs: BUILD_LIMIT_MS,
-			templateDrive: build.templateDrive,
+			templateDrive,
+			templateFrom:
+				build.kind === "incremental"
+					? await currentTemplate(environment.id)
+					: null,
 		}),
 		BOX_READY_MS,
 		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,
 	);
+	await recordSession(build.id, sessionId);
 	return templateBoxName(build.id);
 }
 
 /** Deletes the fork of a build that will start again. */
 export async function deleteFork(buildId: string): Promise<void> {
 	"use step";
-	await deleteSandbox(buildBoxName(buildId), { madeByCaller: true });
+	await deleteSandbox(buildBoxName(buildId), recordingSessionOnDelete(buildId));
 }
 
 export async function makeFresh(buildId: string): Promise<void> {
@@ -208,27 +244,25 @@ export async function readCommand(
 
 export async function enterLayout(box: string): Promise<void> {
 	"use step";
-	await enterTemplateLayout(box);
+	await runAsRoot(box, TEMPLATE_LAYOUT_SCRIPT);
 }
 
 export async function sealBuildTemplate(box: string): Promise<void> {
 	"use step";
-	await sealTemplate(box);
+	await runAsRoot(box, SEAL_TEMPLATE_SCRIPT);
 }
 
 /** A fork of a drive a box still holds is torn. */
-export async function templateDetached(buildId: string): Promise<boolean> {
+export async function templateDetached(
+	templateDrive: string,
+): Promise<boolean> {
 	"use step";
-	const { build, environment } = await runningBuild(buildId);
-	try {
-		await waitForDriveDetached(
-			sandboxTemplateDrive(environment.id, build.id, environment.region),
-		);
-		return true;
-	} catch (error) {
-		if (error instanceof DriveStillAttachedError) return false;
-		throw error;
-	}
+	return waitForDriveDetached(templateDrive);
+}
+
+export async function boxStopped(box: string): Promise<boolean> {
+	"use step";
+	return buildBoxStopped(box);
 }
 
 export async function boxSnapshotId(buildId: string): Promise<string | null> {
@@ -256,7 +290,7 @@ export async function snapshotTaken(
 export async function activateBuild(
 	buildId: string,
 	previousSourceRef: string,
-	templateSealed: boolean,
+	templateDrive: string | null,
 ): Promise<boolean> {
 	"use step";
 	const loaded = await loadBuild(buildId);
@@ -270,7 +304,7 @@ export async function activateBuild(
 		build: loaded.build,
 		previousSourceRef,
 		goldenRef: name,
-		templateSealed,
+		templateDrive,
 	});
 }
 
@@ -285,20 +319,19 @@ export async function pruneOldGoldens(buildId: string): Promise<void> {
 	if (loaded) await pruneGoldens(loaded.environment);
 }
 
-export async function dropTemplate(buildId: string): Promise<void> {
+export async function dropTemplate(
+	buildId: string,
+	templateDrive: string,
+): Promise<void> {
 	"use step";
-	const build = (await loadBuild(buildId))?.build;
-	if (build?.status === "succeeded") return;
-	const templateDrive = build?.templateDrive;
-	if (templateDrive) await markTemplateDeleted(buildId);
-	await deleteSandbox(templateBoxName(buildId), { madeByCaller: true });
-	if (!templateDrive) return;
-	try {
-		await waitForDriveDetached(templateDrive);
-	} catch (error) {
-		if (!(error instanceof DriveStillAttachedError)) throw error;
+	if ((await loadBuild(buildId))?.build.status === "succeeded") return;
+	await deleteSandbox(
+		templateBoxName(buildId),
+		recordingSessionOnDelete(buildId),
+	);
+	if (!(await waitForDriveDetached(templateDrive))) {
 		console.error(
-			`[environment-build] ${buildId}: ${error.message}; the cleanup job deletes it`,
+			`[environment-build] ${buildId}: ${templateDrive} is still attached; the cleanup job deletes it`,
 		);
 		return;
 	}
@@ -317,6 +350,9 @@ export async function failBuildAndCleanUp(
 	await failBuild(buildId, reason);
 	const loaded = await loadBuild(buildId);
 	if (loaded?.build.status === "succeeded") return;
-	await deleteSandbox(buildBoxName(buildId), { madeByCaller: true });
-	await deleteSandbox(freshBuildBoxName(buildId), { madeByCaller: true });
+	await deleteSandbox(buildBoxName(buildId), recordingSessionOnDelete(buildId));
+	await deleteSandbox(
+		freshBuildBoxName(buildId),
+		recordingSessionOnDelete(buildId),
+	);
 }

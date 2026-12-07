@@ -21,10 +21,15 @@ The toggle appears for running sessions of supported agents.
 | Claude Code | ✅ | 2.1.226 | `npm i -g @anthropic-ai/claude-code@latest` |
 | Codex | ✅ | 0.160.0 | `npm i -g @openai/codex@latest` |
 | OpenCode | ✅ | 1.15.5 | `npm i -g opencode-ai@latest` |
+| Antigravity | ✅ | 1.5.13 | `agy update` |
 | Pi | ✅ | Any | None |
 | Other agents | No | None | None |
 
 If your CLI is older than the minimum, Paradev tells you and shows the upgrade command. Agents without chat support still run in a Paradev terminal.
+
+Chats start in **Full access** when the agent has that mode. Antigravity has none, so its chats start in **Approve for me**, which asks only before risky actions.
+
+Antigravity chats run on your own machines, not in cloud workspaces. If a chat reports that you are not signed in, run `agy acp --login` on the machine that hosts the chat.
 
 ## Quote a Reply
 

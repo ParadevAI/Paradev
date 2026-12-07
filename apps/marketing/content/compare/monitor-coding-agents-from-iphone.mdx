@@ -92,7 +92,7 @@ Other apps also cover both agents. [Happy](https://happy.engineering) describes 
 
 Which products fit depends on where the tasks run.
 
-**Tasks on your own machines.** Claude Code Remote Control server mode and Codex's connected-computer mode each handle several sessions of their own agent. Paradev handles several agents on several hosts. Each computer that should appear on your phone turns on **Settings → Remote Access → Allow remote access to this device via relay** in the desktop app. A headless box runs `superset start --daemon` from the [CLI](https://docs.paradev.com/remote-access). Your phone then lists every host you have access to, so you can check a laptop, a Mac mini, and a build server from one app.
+**Tasks on your own machines.** Claude Code Remote Control server mode and Codex's connected-computer mode each handle several sessions of their own agent. Paradev handles several agents on several hosts. Each computer that should appear on your phone turns on **Settings → Remote Access → Allow remote access to this device via relay** in the desktop app. A headless box runs `paradev start --daemon` from the [CLI](https://docs.paradev.com/remote-access). Your phone then lists every host you have access to, so you can check a laptop, a Mac mini, and a build server from one app.
 
 **Tasks in a vendor's cloud.** Claude Code on the web, Codex Cloud, and the GitHub Copilot coding agent run tasks on hosted infrastructure and report back as branches or pull requests. They keep going when your laptop is closed. GitHub's agents panel tracks Copilot sessions on github.com, and you can review the pull request it opens in GitHub Mobile.
 
@@ -140,7 +140,7 @@ Yes, as long as that computer stays awake while you are away. Your Mac runs the 
 
 What a one-computer setup needs:
 
-- **Keep the computer reachable.** Agents run in a background terminal daemon, so closing the Paradev window does not stop them. Quitting the app makes the computer unreachable from the phone until you open Paradev again, and a Mac that sleeps shows as offline. To keep a machine reachable with the app closed, run `superset start --daemon` from the standalone CLI. [Keep agents running](https://docs.paradev.com/keep-agents-running) has the details.
+- **Keep the computer reachable.** Agents run in a background terminal daemon, so closing the Paradev window does not stop them. Quitting the app makes the computer unreachable from the phone until you open Paradev again, and a Mac that sleeps shows as offline. To keep a machine reachable with the app closed, run `paradev start --daemon` from the standalone CLI. [Keep agents running](https://docs.paradev.com/keep-agents-running) has the details.
 - **Know the cost.** The iPhone app needs Paradev Pro and iOS 26 or later. Your agent subscriptions stay your own: Paradev does not proxy model calls.
 - **No computer at all.** If you do not want to leave a computer on, run the Paradev host on your own Linux server with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud); it needs no inbound ports and shows up on the phone like any other host. Or use Paradev [cloud workspaces](/cloud), which run in the cloud and work from iPhone and iPad (Team and Ultra plans). Codex Cloud and Claude Code on the web are the vendor options.
 

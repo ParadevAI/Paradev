@@ -1,10 +1,17 @@
 import { SUPERSET_USER_ID_HEADER } from "@superset/shared/host-routing";
+import { SANDBOX_PORTS } from "@superset/shared/sandbox/contract";
 import {
 	parseSandboxGateHost,
+	SANDBOX_GATE_READDRESSED_HEADER,
 	SANDBOX_GATE_TICKET_PARAM,
+	sandboxGateApiKey,
 	sandboxHostSecret,
 	verifySandboxGateTicket,
 } from "@superset/shared/sandbox/gate";
+import {
+	SANDBOX_PROVISIONING_STATUS,
+	SANDBOX_STOPPED_STATUS,
+} from "@superset/shared/sandbox/reach";
 import { assertEnv, type SandboxGateEnv } from "./env";
 
 /**
@@ -23,6 +30,7 @@ const CORS_HEADERS: Record<string, string> = {
 		SUPERSET_USER_ID_HEADER,
 	].join(", "),
 	"access-control-max-age": "86400",
+	"access-control-expose-headers": SANDBOX_GATE_READDRESSED_HEADER,
 };
 
 function ticketFrom(request: Request, url: URL): string | null {
@@ -33,6 +41,54 @@ function ticketFrom(request: Request, url: URL): string | null {
 
 function refused(): Response {
 	return new Response(null, { status: 401, headers: CORS_HEADERS });
+}
+
+const API_TIMEOUT_MS = 75_000;
+
+function answer(status: number): Response {
+	return new Response(null, { status, headers: CORS_HEADERS });
+}
+
+/** A new address, or what to answer instead; null when the API has no say (an unknown row, an error). */
+async function askApi(
+	env: SandboxGateEnv,
+	ticket: string,
+): Promise<{ target: string } | Response | null> {
+	const response = await fetch(
+		new URL("/api/cloud-workspaces/gate-address", env.NEXT_PUBLIC_API_URL),
+		{
+			method: "POST",
+			headers: {
+				authorization: `Bearer ${await sandboxGateApiKey(env.SANDBOX_GATE_SECRET)}`,
+				"content-type": "application/json",
+			},
+			body: JSON.stringify({ ticket }),
+			signal: AbortSignal.timeout(API_TIMEOUT_MS),
+		},
+	).catch(() => null);
+	if (response?.ok) {
+		const body = (await response.json().catch(() => null)) as {
+			target?: unknown;
+		} | null;
+		return typeof body?.target === "string" ? { target: body.target } : null;
+	}
+	if (response?.status === 403) return refused();
+	if (
+		response?.status === SANDBOX_STOPPED_STATUS ||
+		response?.status === SANDBOX_PROVISIONING_STATUS
+	) {
+		return answer(response.status);
+	}
+	return null;
+}
+
+function withCors(response: Response): Response {
+	if (response.webSocket) return response;
+	const out = new Response(response.body, response);
+	for (const [name, value] of Object.entries(CORS_HEADERS)) {
+		if (!out.headers.has(name)) out.headers.set(name, value);
+	}
+	return out;
 }
 
 export default {
@@ -46,7 +102,7 @@ export default {
 		const claims = ticket
 			? await verifySandboxGateTicket(env.SANDBOX_GATE_SECRET, ticket)
 			: null;
-		if (!claims) return refused();
+		if (!ticket || !claims) return refused();
 		// Every workspace is its own origin, so a ticket must not open one
 		// workspace's hostname onto another's sandbox.
 		if (env.SANDBOX_GATE_DOMAIN) {
@@ -64,29 +120,52 @@ export default {
 			env.SANDBOX_GATE_SECRET,
 			claims.workspaceId,
 		);
-		const upstream = new URL(`${url.pathname}${url.search}`, claims.target);
-		if (upstream.searchParams.has(SANDBOX_GATE_TICKET_PARAM)) {
-			upstream.searchParams.set(SANDBOX_GATE_TICKET_PARAM, hostSecret);
-		}
 		const headers = new Headers(request.headers);
 		headers.set("authorization", `Bearer ${hostSecret}`);
 		headers.set(SUPERSET_USER_ID_HEADER, claims.userId);
+		const replayable = request.method === "GET" || request.method === "HEAD";
+		const forward = (target: string) => {
+			const upstream = new URL(`${url.pathname}${url.search}`, target);
+			if (upstream.searchParams.has(SANDBOX_GATE_TICKET_PARAM)) {
+				upstream.searchParams.set(SANDBOX_GATE_TICKET_PARAM, hostSecret);
+			}
+			return fetch(upstream, {
+				method: request.method,
+				headers,
+				body: replayable ? undefined : request.body,
+				redirect: "manual",
+			});
+		};
+		const asksApi = claims.port === SANDBOX_PORTS.hostService;
 
-		const response = await fetch(upstream, {
-			method: request.method,
-			headers,
-			body:
-				request.method === "GET" || request.method === "HEAD"
-					? undefined
-					: request.body,
-			redirect: "manual",
-		});
-		if (response.webSocket) return response;
-
-		const out = new Response(response.body, response);
-		for (const [name, value] of Object.entries(CORS_HEADERS)) {
-			if (!out.headers.has(name)) out.headers.set(name, value);
+		if (!claims.target) {
+			const current = asksApi ? await askApi(env, ticket) : null;
+			if (!current) return answer(502);
+			if (current instanceof Response) return current;
+			return withCors(await forward(current.target));
 		}
-		return out;
+		const response = await forward(claims.target);
+		if (
+			!asksApi ||
+			!replayable ||
+			(response.status !== 410 && response.status !== 502)
+		) {
+			return withCors(response);
+		}
+		const current = await askApi(env, ticket);
+		if (current instanceof Response) {
+			if (current.status !== SANDBOX_STOPPED_STATUS) return withCors(response);
+			await response.body?.cancel();
+			return current;
+		}
+		if (!current || current.target === claims.target) {
+			return withCors(response);
+		}
+		await response.body?.cancel();
+		const replayed = withCors(await forward(current.target));
+		if (!replayed.webSocket) {
+			replayed.headers.set(SANDBOX_GATE_READDRESSED_HEADER, "1");
+		}
+		return replayed;
 	},
 } satisfies ExportedHandler<SandboxGateEnv>;

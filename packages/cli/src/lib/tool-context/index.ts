@@ -1,3 +1,4 @@
+export { asToolHostClient } from "./asToolHostClient";
 export {
 	type CliToolContext,
 	createCliToolContext,

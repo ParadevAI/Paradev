@@ -124,3 +124,16 @@ test("rejects --attachment without --agent before contacting cloud", async () =>
 	);
 	expect(calls.createInput).toBeUndefined();
 });
+
+test("refuses an unknown --environment id before uploading attachments", async () => {
+	const { api, calls } = recordingApi();
+	await expect(
+		create(api, {
+			environment: "env-9",
+			agent: "claude",
+			prompt: "Read the brief",
+			attachment: ["brief.md"],
+		}),
+	).rejects.toThrow("No environment env-9 in this organization");
+	expect(calls.createInput).toBeUndefined();
+});

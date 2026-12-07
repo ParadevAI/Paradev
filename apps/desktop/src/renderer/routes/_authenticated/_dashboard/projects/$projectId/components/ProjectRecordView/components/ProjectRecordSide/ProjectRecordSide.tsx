@@ -66,7 +66,7 @@ export function ProjectRecordSide({
 						<button type="button" className={VALUE_BUTTON}>
 							{project.lead ? (
 								<>
-									<AvatarStack people={[project.lead]} size={18} />
+									<AvatarStack people={[project.lead]} size={18} decorative />
 									{project.lead.name}
 								</>
 							) : (

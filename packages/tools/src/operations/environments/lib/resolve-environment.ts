@@ -5,6 +5,7 @@ import { ToolError } from "../../../errors";
 export interface ResolvedEnvironment {
 	id: string;
 	name: string;
+	config: string | null;
 }
 
 /**

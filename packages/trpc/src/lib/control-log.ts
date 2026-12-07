@@ -12,6 +12,7 @@ export type ControlEvent =
 	| "workspace.awake"
 	| "wake.failed"
 	| "wake.completed"
+	| "wake.crash_verdict"
 	| "workspace.archived"
 	| "archive.stopped"
 	| "archive.deleted";
@@ -26,7 +27,7 @@ export function controlTags(scope: ControlScope): Record<string, string> {
 	return {
 		[SANDBOX_TELEMETRY_KEYS.cloudWorkspaceId]: scope.cloudWorkspaceId,
 		[SANDBOX_TELEMETRY_KEYS.organizationId]: scope.organizationId,
-		...(scope.bootId ? { "boot.id": scope.bootId } : {}),
+		...(scope.bootId ? { [SANDBOX_TELEMETRY_KEYS.bootId]: scope.bootId } : {}),
 	};
 }
 

@@ -334,7 +334,7 @@ async function createInCloud(input: Input, ctx: ToolContext) {
 }
 
 /** Environments are created in the app, so a miss lists the ones that exist. */
-function selectEnvironment<
+export function selectEnvironment<
 	T extends Parameters<typeof startableCloudEnvironments>[0][number],
 >(environments: T[], requested: string | undefined): T {
 	const startable = startableCloudEnvironments(environments);

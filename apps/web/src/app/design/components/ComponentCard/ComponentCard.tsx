@@ -1,7 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { useLingui } from "@lingui/react/macro";
 import { cn } from "@superset/ui/utils";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
@@ -28,6 +28,7 @@ export function ComponentCard({
 	bleed = false,
 	children,
 }: ComponentCardProps) {
+	const { i18n } = useLingui();
 	const [copied, setCopied] = useState(false);
 
 	const copyImport = async () => {

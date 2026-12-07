@@ -15,7 +15,6 @@ import { LoadMoreSentinel } from "renderer/routes/_authenticated/_dashboard/comp
 import { serializeProjectFilters } from "renderer/routes/_authenticated/_dashboard/components/ProjectFilter/project-filter-utils";
 import type { ProjectQueryTarget } from "renderer/routes/_authenticated/_dashboard/hooks/useProjectQueryTargets";
 import { useWorkItemsList } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkItemsList";
-import { GitHubAuthorAvatar } from "renderer/routes/_authenticated/_dashboard/tasks/components/GitHubAuthorAvatar";
 import {
 	linkedContextSeed,
 	linkedIssueChip,
@@ -24,6 +23,7 @@ import {
 	type LinkedIssue,
 	useNewWorkspaceDraftStore,
 } from "renderer/stores/new-workspace-draft";
+import { GitHubIssueAuthor } from "./components/GitHubIssueAuthor";
 
 export interface SelectedIssue {
 	issueNumber: number;
@@ -386,15 +386,7 @@ export function GitHubIssuesContent({
 										{issue.title}
 									</span>
 									{issue.authorLogin && (
-										<span
-											className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground"
-											title={issue.authorLogin}
-										>
-											<GitHubAuthorAvatar login={issue.authorLogin} />
-											<span className="hidden @md:inline">
-												{issue.authorLogin}
-											</span>
-										</span>
+										<GitHubIssueAuthor login={issue.authorLogin} />
 									)}
 									<div className="flex items-center gap-1">
 										<Button

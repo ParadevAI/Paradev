@@ -107,24 +107,24 @@ From the app:
 3. Repeat for the next task. Each workspace keeps its own branch and terminal.
 4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
 
-From the `superset` CLI, start a batch of workspaces and group them with a tag:
+From the `paradev` CLI, start a batch of workspaces and group them with a tag:
 
 ```bash
-superset ws create --local --project PROJECT_ID --name billing-async \
+paradev ws create --local --project PROJECT_ID --name billing-async \
   --branch ai/billing-async --tag grok-build \
   --agent grok --prompt "Move the billing module from callbacks to async/await"
 
-superset ws create --local --project PROJECT_ID --name parser-tests \
+paradev ws create --local --project PROJECT_ID --name parser-tests \
   --branch ai/parser-tests --tag grok-build \
   --agent grok --prompt "Add regression tests for the date parser"
 
-superset ws list --local --tag grok-build
+paradev ws list --local --tag grok-build
 ```
 
-`superset projects list` gives the `PROJECT_ID`. The Grok preset starts `grok --always-approve`, so the agent does not stop for permission prompts; read each diff before you merge. To set your own flags, replace `--agent` and `--prompt` with `--command`, which runs a shell command in the new workspace:
+`paradev projects list` gives the `PROJECT_ID`. The Grok preset starts `grok --always-approve`, so the agent does not stop for permission prompts; read each diff before you merge. To set your own flags, replace `--agent` and `--prompt` with `--command`, which runs a shell command in the new workspace:
 
 ```bash
-superset ws create --local --project PROJECT_ID --name parser-tests \
+paradev ws create --local --project PROJECT_ID --name parser-tests \
   --branch ai/parser-tests --tag grok-build \
   --command "grok"
 ```

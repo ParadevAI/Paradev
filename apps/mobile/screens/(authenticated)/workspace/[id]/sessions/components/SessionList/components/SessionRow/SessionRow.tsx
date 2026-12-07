@@ -3,7 +3,7 @@ import * as Haptics from "expo-haptics";
 import { GripVertical, X } from "lucide-react-native";
 import { memo } from "react";
 import { Pressable, View } from "react-native";
-import { useReorderableDrag } from "react-native-reorderable-list";
+import { useIsActive, useReorderableDrag } from "react-native-reorderable-list";
 import { RowLink } from "@/components/RowLink";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
@@ -12,6 +12,8 @@ import type { TerminalRowData } from "@/screens/(authenticated)/(home)/home/hook
 import { AgentMark } from "@/screens/(authenticated)/(home)/new-session/agent";
 import { PingDot } from "@/screens/(authenticated)/components/PingDot";
 import { ATTENTION_COLORS } from "../../constants";
+
+const LIFTED_SHADOW = { boxShadow: "0 8px 20px rgba(0, 0, 0, 0.45)" };
 
 interface SessionRowProps {
 	row: TerminalRowData;
@@ -34,6 +36,7 @@ function SessionRowComponent({
 	const { t } = useLingui();
 	const theme = useTheme();
 	const drag = useReorderableDrag();
+	const lifted = useIsActive();
 	const lift = () => {
 		drag();
 		void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -43,8 +46,9 @@ function SessionRowComponent({
 		<View
 			className={cn(
 				"h-14 flex-row items-center rounded-xl pr-1",
-				active ? "bg-secondary" : "bg-transparent",
+				active || lifted ? "bg-secondary" : "bg-transparent",
 			)}
+			style={lifted ? LIFTED_SHADOW : undefined}
 		>
 			<RowLink href={`/workspace/${row.workspaceId}?tab=${row.terminalId}`}>
 				<Pressable
@@ -52,7 +56,10 @@ function SessionRowComponent({
 					accessibilityLabel={row.title}
 					accessibilityRole="button"
 					ph-label="session-row"
-					className="web:hover:opacity-80 h-full flex-1 flex-row items-center gap-2.5 pl-1.5 pr-3"
+					className={cn(
+						"web:hover:opacity-80 h-full flex-1 flex-row items-center gap-2.5 pl-1.5 pr-3",
+						!lifted && "active:opacity-60",
+					)}
 					onPress={() => onSelect(row.terminalId)}
 					onLongPress={lift}
 					delayLongPress={300}

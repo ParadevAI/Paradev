@@ -6,7 +6,6 @@ import { confirmByName } from "../../../lib/environments";
 import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
-	sandbox: false,
 	description:
 		"Archive an environment; its snapshot is deleted and no new workspace can start from it",
 	args: [positional("environment").required().desc("Environment ID")],

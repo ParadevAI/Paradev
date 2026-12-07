@@ -5,7 +5,7 @@ import {
 	environments,
 	type SelectEnvironmentBuild,
 } from "@superset/db/schema";
-import { and, desc, eq, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
 type EnvironmentRow = typeof environments.$inferSelect;
 type Transaction = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
@@ -63,7 +63,10 @@ export async function recordReplacedGolden(
 		.where(
 			and(
 				eq(environmentBuilds.environmentId, args.environmentId),
-				eq(environmentBuilds.goldenRef, replaced.sourceRef),
+				or(
+					eq(environmentBuilds.goldenRef, replaced.sourceRef),
+					eq(environmentBuilds.templateDrive, replaced.sourceRef),
+				),
 			),
 		)
 		.limit(1);
@@ -107,6 +110,44 @@ export async function recordBuildCommit(
 		.where(eq(environmentBuilds.id, buildId));
 }
 
+/** Written before the box is created, so a build whose create fails still names it. */
+export async function recordBuildSandbox(
+	buildId: string,
+	providerSandboxId: string,
+): Promise<void> {
+	await db
+		.update(environmentBuilds)
+		.set({ providerSandboxId })
+		.where(eq(environmentBuilds.id, buildId));
+}
+
+export async function recordBuildSession(
+	buildId: string,
+	sessionId: string,
+): Promise<void> {
+	await db
+		.update(environmentBuilds)
+		.set({
+			providerSessionIds: sql`array_append(${environmentBuilds.providerSessionIds}, ${sessionId})`,
+		})
+		.where(
+			and(
+				eq(environmentBuilds.id, buildId),
+				sql`not (${sessionId} = any(${environmentBuilds.providerSessionIds}))`,
+			),
+		);
+}
+
+export async function recordBuildWorkflowRun(
+	buildId: string,
+	workflowRunId: string,
+): Promise<void> {
+	await db
+		.update(environmentBuilds)
+		.set({ workflowRunId })
+		.where(eq(environmentBuilds.id, buildId));
+}
+
 export async function failBuild(buildId: string, error: string): Promise<void> {
 	await db
 		.update(environmentBuilds)
@@ -130,7 +171,7 @@ export async function succeedBuild(args: {
 	build: SelectEnvironmentBuild;
 	previousSourceRef: string;
 	goldenRef: string;
-	templateSealed: boolean;
+	templateDrive: string | null;
 }): Promise<boolean> {
 	return dbWs.transaction(async (tx) => {
 		const replaced = await currentGolden(tx, args.build.environmentId);
@@ -173,7 +214,7 @@ export async function succeedBuild(args: {
 				status: "succeeded",
 				goldenRef: args.goldenRef,
 				finishedAt: new Date(),
-				templateDeletedAt: args.templateSealed ? undefined : new Date(),
+				templateDrive: args.templateDrive,
 			})
 			.where(eq(environmentBuilds.id, args.build.id));
 		return true;
@@ -246,11 +287,17 @@ export async function finishedBuilds(
 		.limit(limit);
 }
 
-/** Goldens of succeeded builds not deleted yet, newest first. */
-export async function undeletedGoldens(
-	environmentId: string,
-): Promise<
-	Array<{ id: string; goldenRef: string; templateDrive: string | null }>
+/**
+ * Goldens of succeeded builds not deleted yet, newest first. A build saved
+ * from a drive has only a template drive, which is then its `goldenRef`.
+ */
+export async function undeletedGoldens(environmentId: string): Promise<
+	Array<{
+		id: string;
+		goldenRef: string;
+		templateDrive: string | null;
+		templateOnly: boolean;
+	}>
 > {
 	const rows = await db
 		.select({
@@ -263,14 +310,23 @@ export async function undeletedGoldens(
 			and(
 				eq(environmentBuilds.environmentId, environmentId),
 				eq(environmentBuilds.status, "succeeded"),
-				isNotNull(environmentBuilds.goldenRef),
-				isNull(environmentBuilds.goldenDeletedAt),
+				or(
+					and(
+						isNotNull(environmentBuilds.goldenRef),
+						isNull(environmentBuilds.goldenDeletedAt),
+					),
+					and(
+						isNull(environmentBuilds.goldenRef),
+						isNull(environmentBuilds.templateDeletedAt),
+					),
+				),
 			),
 		)
 		.orderBy(desc(environmentBuilds.startedAt));
-	return rows.flatMap(({ goldenRef, ...row }) =>
-		goldenRef ? [{ ...row, goldenRef }] : [],
-	);
+	return rows.flatMap(({ goldenRef, ...row }) => {
+		const ref = goldenRef ?? row.templateDrive;
+		return ref ? [{ ...row, goldenRef: ref, templateOnly: !goldenRef }] : [];
+	});
 }
 
 export async function currentTemplate(
@@ -279,20 +335,15 @@ export async function currentTemplate(
 	const [row] = await db
 		.select({ templateDrive: environmentBuilds.templateDrive })
 		.from(environmentBuilds)
-		.innerJoin(
-			environments,
-			and(
-				eq(environments.id, environmentBuilds.environmentId),
-				eq(environments.sourceRef, environmentBuilds.goldenRef),
-			),
-		)
 		.where(
 			and(
 				eq(environmentBuilds.environmentId, environmentId),
 				eq(environmentBuilds.status, "succeeded"),
+				isNotNull(environmentBuilds.templateDrive),
 				isNull(environmentBuilds.templateDeletedAt),
 			),
 		)
+		.orderBy(desc(environmentBuilds.startedAt))
 		.limit(1);
 	return row?.templateDrive ?? null;
 }
@@ -329,21 +380,6 @@ export async function markBuildFresh(buildId: string): Promise<boolean> {
 		)
 		.returning({ id: environmentBuilds.id });
 	return rows.length > 0;
-}
-
-export async function claimBuildTemplate(
-	buildId: string,
-	templateDrive: string,
-): Promise<void> {
-	await db
-		.update(environmentBuilds)
-		.set({ templateDrive })
-		.where(
-			and(
-				eq(environmentBuilds.id, buildId),
-				eq(environmentBuilds.status, "running"),
-			),
-		);
 }
 
 export async function markTemplateDeleted(buildId: string): Promise<void> {

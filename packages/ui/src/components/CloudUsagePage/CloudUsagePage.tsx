@@ -6,7 +6,7 @@ import { Alert, AlertTitle } from "../ui/alert";
 import { AllowanceCard } from "./components/AllowanceCard";
 import { MemberSummary } from "./components/MemberSummary";
 import { PageHeader } from "./components/PageHeader";
-import { PeriodStepper } from "./components/PeriodStepper";
+import { PeriodPicker } from "./components/PeriodPicker";
 import { QueryStatus } from "./components/QueryStatus";
 import { Section } from "./components/Section";
 import { UsageByDay } from "./components/UsageByDay";
@@ -16,8 +16,10 @@ import type {
 	CloudPeriod,
 	CloudPeriods,
 	CloudQuery,
+	CloudRange,
 	CloudUsage,
 	CloudUsageLink,
+	CloudUsageTarget,
 } from "./types";
 import { billingDate } from "./utils/billingDay";
 import { hasUsage } from "./utils/hasUsage";
@@ -28,7 +30,8 @@ interface CloudUsagePageProps {
 	Link: CloudUsageLink;
 	isAdmin: boolean;
 	periods: CloudQuery<CloudPeriods>;
-	period: CloudPeriod | undefined;
+	period: CloudPeriod | CloudRange | undefined;
+	navigate: (to: CloudUsageTarget) => void;
 	byDay: CloudQuery<CloudUsage>;
 	byPerson: CloudQuery<CloudUsage>;
 	/** The top workspaces; the Workspaces page has the rest. */
@@ -42,6 +45,7 @@ export function CloudUsagePage({
 	isAdmin,
 	periods,
 	period,
+	navigate,
 	byDay: unpricedByDay,
 	byPerson: unpricedByPerson,
 	workspaces: unpricedWorkspaces,
@@ -51,12 +55,14 @@ export function CloudUsagePage({
 	const byDay = pricedQuery(unpricedByDay);
 	const byPerson = pricedQuery(unpricedByPerson);
 	const workspaces = pricedQuery(unpricedWorkspaces);
-	const allowance = period?.allowance ? priced(period.allowance) : null;
-	const unpriced = Boolean(period?.allowance) && allowance === null;
+	const billed = period && !("kind" in period) ? period : undefined;
+	const span = !period ? "lastDays" : billed ? "period" : "range";
+	const allowance = billed?.allowance ? priced(billed.allowance) : null;
+	const unpriced = Boolean(billed?.allowance) && allowance === null;
 	const workspaceCount = workspaces.data?.total.workspaces ?? null;
 
 	return (
-		<div className="@container space-y-6">
+		<div className="space-y-6">
 			<PageHeader
 				Link={Link}
 				title={
@@ -64,11 +70,11 @@ export function CloudUsagePage({
 				}
 				period={
 					periods.data && (
-						<PeriodStepper
-							Link={Link}
+						<PeriodPicker
 							periods={periods.data.items}
 							period={period}
-							to={(id) => ({ view: "overview", period: id })}
+							today={today}
+							onChange={(id) => navigate({ view: "overview", period: id })}
 						/>
 					)
 				}
@@ -83,7 +89,7 @@ export function CloudUsagePage({
 				/>
 			) : (
 				<>
-					{period?.allowance?.limitReached && !period.closed && (
+					{billed?.allowance?.limitReached && !billed.closed && (
 						<Alert variant="warning">
 							<AlertTitle className="line-clamp-none">
 								<Trans>
@@ -101,8 +107,8 @@ export function CloudUsagePage({
 							}}
 							ratePerGbHour={periods.data.ratePerGbHour}
 							allowance={allowance}
-							unavailable={period?.unavailable ?? []}
-							isPeriod={period !== undefined}
+							unavailable={billed?.unavailable ?? []}
+							span={span}
 							seats={allowance?.seats ?? null}
 							billing={
 								<PageLink>
@@ -116,7 +122,7 @@ export function CloudUsagePage({
 						<MemberSummary
 							total={byDay.data.total}
 							workspaces={workspaceCount}
-							isPeriod={period !== undefined}
+							span={span}
 						/>
 					)}
 					{hasUsage({ ...byDay.data.total, workspaces: workspaceCount }) && (

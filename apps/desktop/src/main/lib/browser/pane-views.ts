@@ -88,7 +88,7 @@ class PaneViews extends EventEmitter {
 		window.contentView.addChildView(view);
 		this.views.set(paneId, { view, window });
 		this.watchWindow(window);
-		this.forwardEvents(paneId, window, wc);
+		this.forwardEvents(paneId, window, view);
 		this.watchFullscreen(paneId, wc);
 		void wc.loadURL(url).catch(() => {});
 		return wc.id;
@@ -224,8 +224,9 @@ class PaneViews extends EventEmitter {
 	private forwardEvents(
 		paneId: string,
 		window: BrowserWindow,
-		wc: Electron.WebContents,
+		view: WebContentsView,
 	): void {
+		const wc = view.webContents;
 		const state = (): PaneViewState => ({
 			canGoBack: wc.navigationHistory.canGoBack(),
 			canGoForward: wc.navigationHistory.canGoForward(),
@@ -269,8 +270,9 @@ class PaneViews extends EventEmitter {
 			send({ type: "found-in-page", result }),
 		);
 		this.watchWheelZoom(paneId, wc, () => send({ type: "zoom-changed" }));
+		// Electron clears `view.webContents` before this event fires.
 		wc.once("destroyed", () => {
-			if (this.views.get(paneId)?.view.webContents !== wc) return;
+			if (this.views.get(paneId)?.view !== view) return;
 			this.views.delete(paneId);
 			this.emit(`event:${window.id}`, {
 				paneId,

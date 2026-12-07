@@ -307,6 +307,7 @@ export function ChannelMessageRow({
 						channelId={message.channelId}
 						person={author}
 						isSelf={author.id === currentUserId}
+						label={authorName}
 					>
 						<PersonAvatar
 							name={authorName}

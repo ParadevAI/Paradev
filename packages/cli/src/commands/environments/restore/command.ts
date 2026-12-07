@@ -4,7 +4,6 @@ import { command } from "../../../lib/command";
 import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
-	sandbox: false,
 	description:
 		"Make an earlier build's snapshot the one new workspaces start from, without building",
 	args: [

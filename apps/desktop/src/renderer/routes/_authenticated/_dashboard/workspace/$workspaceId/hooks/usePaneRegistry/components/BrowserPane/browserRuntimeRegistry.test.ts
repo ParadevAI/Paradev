@@ -36,6 +36,7 @@ type Placement = {
 };
 const placements: Placement[] = [];
 const captures: string[] = [];
+let capturedPage: string | null = null;
 let nextWebContentsId = 100;
 let sendViewEvent: (event: Record<string, unknown>) => void = () => {};
 let setAgentActive: (paneIds: string[]) => void = () => {};
@@ -57,7 +58,7 @@ const browserRuntimeRegistry = new BrowserRuntimeRegistryImpl({
 		captureView: {
 			mutate: async ({ paneId }: { paneId: string }) => {
 				captures.push(paneId);
-				return { dataUrl: null };
+				return { dataUrl: capturedPage };
 			},
 		},
 		getViewState: { query: async () => null },
@@ -464,6 +465,132 @@ describe("browserRuntimeRegistry view placement", () => {
 		} finally {
 			browserRuntimeRegistry.destroy("overlay-pane");
 			placeholder.remove();
+		}
+	});
+
+	test("a page in a moving panel is drawn in the panel, and its view comes back at the new place on release", async () => {
+		const panel = appRoot.appendChild(document.createElement("div"));
+		panel.getBoundingClientRect = appRoot.getBoundingClientRect;
+		const placeholder = panel.appendChild(document.createElement("div"));
+		let rect = { top: 0, left: 1200, width: 600, height: 800 };
+		placeholder.getBoundingClientRect = () => rect as DOMRect;
+		attach("moving-pane", placeholder);
+		capturedPage = "data:image/jpeg;base64,AAAA";
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			const hold = browserRuntimeRegistry.createHold();
+			await hold.start({
+				panel,
+				path: { top: 0, left: 1200, width: 600, height: 800 },
+			});
+			expect(placeholder.style.backgroundImage).toContain(capturedPage);
+			expect(placeholder.style.backgroundSize).toBe("600px 800px");
+			expect(lastPlacement("moving-pane")?.placement).toBe("parked");
+			expect(
+				browserRuntimeRegistry.getOverlayContainer("moving-pane")?.style
+					.visibility,
+			).toBe("hidden");
+
+			rect = { top: 0, left: 1500, width: 600, height: 800 };
+			hold.layout();
+			expect(lastPlacement("moving-pane")?.placement).toBe("parked");
+
+			hold.end();
+			expect(lastPlacement("moving-pane")).toEqual({
+				paneId: "moving-pane",
+				rect: { x: 1500, y: 0, width: 600, height: 800 },
+				placement: "shown",
+			});
+			await new Promise((resolve) => setTimeout(resolve, 120));
+			expect(placeholder.style.backgroundImage).toBe("");
+		} finally {
+			capturedPage = null;
+			browserRuntimeRegistry.destroy("moving-pane");
+			panel.remove();
+		}
+	});
+
+	test("a page a moving panel crosses stays under its snapshot until release, and one it misses stays live", async () => {
+		const crossed = placeholderAt({
+			top: 0,
+			left: 0,
+			width: 1400,
+			height: 800,
+		});
+		const missed = placeholderAt({ top: 0, left: 0, width: 400, height: 800 });
+		attach("crossed-pane", crossed);
+		attach("missed-pane", missed);
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			const hold = browserRuntimeRegistry.createHold();
+			await hold.start({
+				panel: null,
+				path: { top: 0, left: 1200, width: 600, height: 800 },
+			});
+			expect(lastPlacement("crossed-pane")?.placement).toBe("parked");
+			expect(lastPlacement("missed-pane")?.placement).toBe("shown");
+
+			hold.end();
+			expect(lastPlacement("crossed-pane")?.placement).toBe("shown");
+		} finally {
+			browserRuntimeRegistry.destroy("crossed-pane");
+			browserRuntimeRegistry.destroy("missed-pane");
+			crossed.remove();
+			missed.remove();
+		}
+	});
+
+	test("a page beside a closing panel's path, which grows into it, stays under its snapshot", async () => {
+		const beside = placeholderAt({ top: 0, left: 0, width: 1200, height: 800 });
+		attach("beside-pane", beside);
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			const hold = browserRuntimeRegistry.createHold();
+			await hold.start({
+				panel: null,
+				path: { top: 0, left: 1200, width: 600, height: 800 },
+			});
+			expect(lastPlacement("beside-pane")?.placement).toBe("parked");
+			hold.end();
+			expect(lastPlacement("beside-pane")?.placement).toBe("shown");
+		} finally {
+			browserRuntimeRegistry.destroy("beside-pane");
+			beside.remove();
+		}
+	});
+
+	test("a page that two moving panels cross gets its view back only when both have ended", async () => {
+		const crossed = placeholderAt({
+			top: 0,
+			left: 0,
+			width: 1400,
+			height: 800,
+		});
+		attach("twice-crossed-pane", crossed);
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			const right = browserRuntimeRegistry.createHold();
+			const left = browserRuntimeRegistry.createHold();
+			await right.start({
+				panel: null,
+				path: { top: 0, left: 1200, width: 600, height: 800 },
+			});
+			await left.start({
+				panel: null,
+				path: { top: 0, left: 0, width: 300, height: 800 },
+			});
+
+			left.end();
+			expect(lastPlacement("twice-crossed-pane")?.placement).toBe("parked");
+			right.end();
+			expect(lastPlacement("twice-crossed-pane")?.placement).toBe("shown");
+		} finally {
+			browserRuntimeRegistry.destroy("twice-crossed-pane");
+			crossed.remove();
 		}
 	});
 

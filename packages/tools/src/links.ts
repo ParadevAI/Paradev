@@ -1,4 +1,4 @@
-import type { AppRouter as HostServiceRouter } from "@superset/host-service/trpc";
+import type { AppRouter as HostServiceRouter } from "@superset/host-service/router";
 import type { AppRouter } from "@superset/trpc";
 import { createTRPCClient, TRPCClientError, type TRPCLink } from "@trpc/client";
 import type { AnyRouter } from "@trpc/server";

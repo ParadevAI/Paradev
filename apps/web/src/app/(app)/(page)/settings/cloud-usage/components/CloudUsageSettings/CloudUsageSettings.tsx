@@ -5,12 +5,15 @@ import {
 	cloudUsageQueries,
 } from "@superset/ui/cloud-usage-page";
 import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useTRPC } from "@/trpc/react";
 import { useCloudUsagePeriod } from "../../hooks/useCloudUsagePeriod";
+import { cloudUsageHref } from "../../utils/cloudUsageHref";
 import { CloudUsageLink } from "../CloudUsageLink";
 
 export function CloudUsageSettings({ isAdmin }: { isAdmin: boolean }) {
 	const trpc = useTRPC();
+	const router = useRouter();
 	const { periods, period, range } = useCloudUsagePeriod();
 	const queries = cloudUsageQueries({
 		range,
@@ -37,6 +40,7 @@ export function CloudUsageSettings({ isAdmin }: { isAdmin: boolean }) {
 				isAdmin={isAdmin}
 				periods={periods}
 				period={period}
+				navigate={(to) => router.push(cloudUsageHref(to))}
 				byDay={byDay}
 				byPerson={byPerson}
 				workspaces={workspaces}

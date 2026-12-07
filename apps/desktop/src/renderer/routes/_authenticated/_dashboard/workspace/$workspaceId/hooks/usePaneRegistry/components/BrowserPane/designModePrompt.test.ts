@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { PARADEV_CLI_FALLBACK } from "renderer/routes/_authenticated/_dashboard/utils/paradevCliFallback";
 import type { DesignModePayload } from "shared/browser-design-mode";
 import {
 	buildDesignModePrompt,
@@ -135,8 +136,9 @@ describe("formatDesignModeContextMarkdown", () => {
 		});
 		expect(md).toContain("## Live page");
 		expect(md).toContain(
-			"superset browser screenshot --workspace ws-1 --pane pane-1",
+			"paradev browser screenshot --workspace ws-1 --pane pane-1",
 		);
+		expect(md).toContain(PARADEV_CLI_FALLBACK);
 		expect(formatDesignModeContextMarkdown(payload(), "fix")).not.toContain(
 			"## Live page",
 		);

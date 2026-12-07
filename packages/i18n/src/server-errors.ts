@@ -490,17 +490,17 @@ export const serverErrorMessages: Record<
 				message: `Your organization has reached its environment limit (${params?.limit}). Archive an environment, or upgrade in Settings, Billing to add more.`,
 			}),
 		),
+	"serverError.environment.workspaceStartedDuringPromote": () =>
+		i18n._(
+			msg({
+				message: "The workspace started while it was being saved. Try again.",
+			}),
+		),
 	"serverError.environment.notIncluded": () =>
 		i18n._(
 			msg({
 				message:
 					"Your plan does not include cloud environments. Upgrade in Settings, Billing to create one.",
-			}),
-		),
-	"serverError.environment.workspaceOnDrive": () =>
-		i18n._(
-			msg({
-				message: "This workspace cannot become an environment yet",
 			}),
 		),
 	"serverError.githubUser.notConfigured": () =>

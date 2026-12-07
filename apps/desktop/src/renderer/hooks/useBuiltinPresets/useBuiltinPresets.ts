@@ -20,7 +20,7 @@ export const BUILTIN_CLI_PRESET: TerminalPresetRow = {
 	description:
 		"Script workspaces, agents, and automations from any terminal. Agents in Paradev terminals can use it too.",
 	cwd: "",
-	commands: ["superset --help"],
+	commands: ["paradev --help"],
 	projectIds: null,
 	executionMode: "new-tab",
 	tabOrder: Number.MAX_SAFE_INTEGER,

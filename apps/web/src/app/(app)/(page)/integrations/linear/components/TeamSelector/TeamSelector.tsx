@@ -86,7 +86,10 @@ export function TeamSelector({ organizationId }: TeamSelectorProps) {
 				onValueChange={handleChange}
 				disabled={updateMutation.isPending}
 			>
-				<SelectTrigger className="w-48">
+				<SelectTrigger
+					className="w-48"
+					aria-label={t({ message: "Default team for new tasks" })}
+				>
 					<SelectValue
 						placeholder={t({
 							message: "Select a team",

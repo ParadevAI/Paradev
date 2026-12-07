@@ -11,7 +11,7 @@ import type { ChatRouter } from "@superset/chat-runtime";
 import { useWorkspaceClient } from "@superset/workspace-client";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { useEffect, useMemo } from "react";
-import { getHostServiceHeaders } from "renderer/lib/host-service-auth";
+import { resolveHostServiceHeaders } from "renderer/lib/host-service-auth";
 
 export type ChatWiring = {
 	transport: ChatTransport;
@@ -26,7 +26,7 @@ export function chatTransportFor(hostUrl: string): ChatTransport {
 			links: [
 				httpBatchLink({
 					url: `${hostUrl}/chat-v3/trpc`,
-					headers: () => getHostServiceHeaders(hostUrl),
+					headers: () => resolveHostServiceHeaders(hostUrl),
 				}),
 			],
 		}),

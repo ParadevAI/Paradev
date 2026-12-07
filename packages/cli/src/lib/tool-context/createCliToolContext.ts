@@ -6,6 +6,7 @@ import {
 	type ResolvedWorkspaceTarget,
 	resolveWorkspaceTarget,
 } from "../host-workspaces";
+import { asToolHostClient } from "./asToolHostClient";
 
 export interface CliToolContext extends ToolContext {
 	/** The workspace's resolved host, cached so a command and its operation share one lookup. */
@@ -54,15 +55,19 @@ export function createCliToolContext(
 		...extras,
 		workspaceTarget,
 		workspaceHost: async (workspaceId, hostId) =>
-			(await workspaceTarget(workspaceId, hostId)).target.client,
+			asToolHostClient(
+				(await workspaceTarget(workspaceId, hostId)).target.client,
+			),
 		host: async (hostId) =>
-			(
-				await resolveHostTarget({
-					requestedHostId: hostId,
-					organizationId: requireOrganization(),
-					userJwt: ctx.bearer,
-					api: ctx.api,
-				})
-			).client,
+			asToolHostClient(
+				(
+					await resolveHostTarget({
+						requestedHostId: hostId,
+						organizationId: requireOrganization(),
+						userJwt: ctx.bearer,
+						api: ctx.api,
+					})
+				).client,
+			),
 	};
 }

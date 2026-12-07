@@ -1,6 +1,9 @@
 import type { AnyOperation } from "../../operation";
 import { environmentsArchive } from "./archive";
 import { environmentsBuilds } from "./builds";
+import { environmentsConfigGet } from "./config/get";
+import { environmentsConfigSet } from "./config/set";
+import { environmentsConfigUnset } from "./config/unset";
 import { environmentsCreate } from "./create";
 import { environmentsList } from "./list";
 import { environmentsRebuild } from "./rebuild";
@@ -18,6 +21,9 @@ export const ENVIRONMENTS_OPERATIONS: AnyOperation[] = [
 	environmentsRepos,
 	environmentsCreate,
 	environmentsUpdate,
+	environmentsConfigGet,
+	environmentsConfigSet,
+	environmentsConfigUnset,
 	environmentsBuilds,
 	environmentsRebuild,
 	environmentsRestore,

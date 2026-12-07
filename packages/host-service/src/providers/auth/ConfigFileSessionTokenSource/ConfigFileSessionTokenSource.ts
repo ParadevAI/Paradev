@@ -22,7 +22,7 @@ import {
 import { oauthResource } from "@superset/shared/oauth-resource";
 
 const CLIENT_ID = "superset-cli";
-const LOGIN_AGAIN_MESSAGE = "Session expired. Run: superset auth login";
+const LOGIN_AGAIN_MESSAGE = "Session expired. Run: paradev auth login";
 
 type SupersetAuthConfig = {
 	auth?: StoredOAuth;

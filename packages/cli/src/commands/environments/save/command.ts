@@ -4,7 +4,6 @@ import { command } from "../../../lib/command";
 import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
-	sandbox: false,
 	description:
 		"Save a ready cloud workspace as a new environment that new workspaces fork from; restarts the workspace",
 	options: {

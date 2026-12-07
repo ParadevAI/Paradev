@@ -1,6 +1,7 @@
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
+import { reconnectEventBusIfDown } from "@superset/workspace-client";
 import {
 	type QueryClient,
 	type UseQueryResult,
@@ -19,7 +20,10 @@ import {
 } from "react";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
+import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { hasOrAwaitsHostServiceSecret } from "renderer/lib/host-service-auth";
 import {
+	cloudHostUrl,
 	type SandboxAccess,
 	sandboxAccess,
 } from "renderer/routes/_authenticated/utils/sandboxAccess";
@@ -43,7 +47,8 @@ interface SandboxTarget {
 	organizationId: string;
 	url: string;
 	/** The gate address of the workspace's desktop stream, ticketed separately. */
-	desktopUrl: string;
+	desktopUrl: string | null;
+	provisioning?: boolean;
 }
 
 interface SandboxAccessValue {
@@ -123,9 +128,8 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 	});
 	const openWorkspaceId = openMatch ? openMatch.workspaceId : undefined;
 
-	// Only an `awake` or `asleep` row has a sandbox to address: `access` refuses anything
-	// else, and a provisioning workspace asking for a ticket every few seconds
-	// would be a retry loop against a guaranteed rejection.
+	// `access` refuses a row that is not `awake` or `asleep`; a chat created on
+	// a box still being made is reached with the ticket its create answered.
 	const workspaces = useMemo(
 		() =>
 			(cloudWorkspaces ?? []).filter((workspace) =>
@@ -167,6 +171,16 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 		combine: combineAccess,
 	});
 
+	const openRow =
+		cloudWorkspaces?.find((workspace) => workspace.id === openWorkspaceId) ??
+		null;
+	const { data: gate } = cloudTrpc.cloudWorkspace.gateOrigin.useQuery(
+		undefined,
+		{ enabled: organizationId !== null, staleTime: Number.POSITIVE_INFINITY },
+	);
+	const openUrl =
+		gate && openRow ? cloudHostUrl(gate.origin, openRow.id) : null;
+
 	const queryClient = useQueryClient();
 	const openWorkspace =
 		workspaces.find((workspace) => workspace.id === openWorkspaceId) ?? null;
@@ -178,6 +192,8 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 			if (!openWorkspace) return null;
 			const access = await sandboxAccess.wake(openWorkspace.id);
 			queryClient.setQueryData(sandboxAccessQueryKey(openWorkspace.id), access);
+			// A wake answers once host-service does; the socket may be seconds into its backoff.
+			reconnectEventBusIfDown(access.url);
 			return access;
 		},
 		refetchInterval: (query) =>
@@ -210,8 +226,25 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 				desktopUrl: data.desktopUrl,
 			});
 		}
+		if (
+			openUrl &&
+			openRow &&
+			organizationId &&
+			(openRow.status === "provisioning" ||
+				isLiveCloudWorkspaceStatus(openRow.status)) &&
+			hasOrAwaitsHostServiceSecret(openUrl) &&
+			!next.some((target) => target.workspaceId === openRow.id)
+		) {
+			next.push({
+				workspaceId: openRow.id,
+				organizationId,
+				url: openUrl,
+				desktopUrl: null,
+				provisioning: openRow.status === "provisioning",
+			});
+		}
 		return next;
-	}, [workspaces, access, organizationId]);
+	}, [workspaces, access, organizationId, openUrl, openRow]);
 
 	const wakeRefused = isCloudUsageRefusal(wake.error);
 	useWakeWhenStopped(

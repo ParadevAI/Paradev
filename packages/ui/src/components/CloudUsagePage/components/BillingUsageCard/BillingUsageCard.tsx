@@ -23,17 +23,19 @@ export function BillingUsageCard({
 	const allowance = priced(period?.allowance ?? null);
 	if (!period || !allowance || period.metrics.usageUsd === null) return null;
 	return (
-		<AllowanceCard
-			metered={{
-				gbHours: period.metrics.gbHours,
-				usd: period.metrics.usageUsd,
-			}}
-			ratePerGbHour={ratePerGbHour}
-			allowance={allowance}
-			unavailable={period.unavailable}
-			isPeriod
-			seats={allowance.seats}
-			billing={link}
-		/>
+		<div className="border-t pt-6">
+			<AllowanceCard
+				metered={{
+					gbHours: period.metrics.gbHours,
+					usd: period.metrics.usageUsd,
+				}}
+				ratePerGbHour={ratePerGbHour}
+				allowance={allowance}
+				unavailable={period.unavailable}
+				span="period"
+				seats={allowance.seats}
+				billing={link}
+			/>
+		</div>
 	);
 }

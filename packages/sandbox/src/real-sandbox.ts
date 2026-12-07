@@ -15,7 +15,9 @@ import { randomUUID } from "node:crypto";
 import { GOLDEN_BOX_VCPUS } from "@superset/shared/billing";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
+	LEGACY_SAZABI_SENTRY_DSN,
 	SANDBOX_CONTRACT_VERSION,
+	SANDBOX_KINDS,
 	SANDBOX_PATHS,
 	type SandboxIdentity,
 } from "@superset/shared/sandbox/contract";
@@ -89,6 +91,8 @@ const identity: SandboxIdentity = {
 	SUPERSET_SANDBOX_CONTRACT: String(SANDBOX_CONTRACT_VERSION) as "1",
 	SUPERSET_BUNDLE_SHA: bundle.sha256,
 	SUPERSET_API_URL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001",
+	HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
+	HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 	SUPERSET_SANDBOX_WORKSPACE_ID: workspaceId,
 	SUPERSET_SANDBOX_ORGANIZATION_ID: randomUUID(),
 	SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify([
@@ -121,6 +125,7 @@ for (;;) {
 	try {
 		await provisionSandbox({
 			name,
+			kind: SANDBOX_KINDS.internal,
 			environment: {
 				sourceKind: "image",
 				sourceRef: SANDBOX_IMAGE_NAME,

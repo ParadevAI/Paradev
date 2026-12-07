@@ -38,7 +38,7 @@ Paradev is the workspace for running parallel coding agents. You can run any cod
 
 You need [Git](https://git-scm.com/) and at least one coding agent you already use. [gh](https://cli.github.com/) is optional and enables the pull request workflows; Paradev offers to install it for you. For a full walkthrough, see [Your First Parallel Session](https://docs.paradev.com/first-workspace).
 
-The `superset` CLI comes with the desktop app. You can also install it on its own:
+The `paradev` CLI comes with the desktop app. You can also install it on its own:
 
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
@@ -46,7 +46,7 @@ curl -fsSL https://paradev.com/cli/install.sh | sh
 brew install paradevai/tap/superset
 ```
 
-Paradev was previously named Superset, so the command is still `superset`. It is unrelated to Apache Superset, the business intelligence tool.
+The command is `paradev`. Paradev was previously named Superset, so `superset` still works as an alias. It is unrelated to Apache Superset, the business intelligence tool.
 
 ## Features
 
@@ -160,7 +160,7 @@ Drive the entire app and cloud from the CLI, the SDK, or over MCP. Create worksp
 
 </td>
 <td width="50%">
-<a href="https://docs.paradev.com/cli/getting-started"><img src="apps/marketing/public/images/readme/cli-demo.gif" alt="Creating a workspace with an agent from the superset CLI, then listing workspaces" width="100%" /></a>
+<a href="https://docs.paradev.com/cli/getting-started"><img src="apps/marketing/public/images/readme/cli-demo.gif" alt="Creating a workspace with an agent from the paradev CLI, then listing workspaces" width="100%" /></a>
 </td>
 </tr>
 </table>
@@ -205,7 +205,7 @@ Paradev is open source under the MIT License. The Free plan covers local workspa
 <summary>Is Paradev the same as Superset? Is it related to Apache Superset?</summary>
 <br />
 
-Paradev was previously named Superset, which is why the CLI command is still `superset`. It is not related to Apache Superset, the business intelligence tool. [Install docs](https://docs.paradev.com/install)
+Paradev was previously named Superset, which is why `superset` still works as an alias for the `paradev` command. It is not related to Apache Superset, the business intelligence tool. [Install docs](https://docs.paradev.com/install)
 
 </details>
 

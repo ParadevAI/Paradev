@@ -2,6 +2,7 @@ import { CLIError } from "@superset/cli-framework";
 import type { MachineSize } from "@superset/shared/billing";
 import {
 	type CloudCreateResult,
+	selectEnvironment,
 	workspacesCreate,
 } from "@superset/tools/operations/workspaces/create";
 import type { ApiClient } from "../../../lib/api-client";
@@ -93,6 +94,14 @@ export async function createCloudWorkspace(args: {
 		);
 	}
 
+	if (options.attachment?.length) {
+		selectEnvironment(
+			await api.environment.list.query({
+				organizationId: tools.organizationId,
+			}),
+			options.environment,
+		);
+	}
 	const attachmentFileIds = options.attachment?.length
 		? await uploadToCloudStorage({ api, paths: options.attachment, fetchImpl })
 		: [];

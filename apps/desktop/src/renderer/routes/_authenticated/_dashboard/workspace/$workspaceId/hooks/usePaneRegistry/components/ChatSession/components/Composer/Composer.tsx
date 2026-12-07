@@ -37,6 +37,7 @@ import {
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { PluginIcon } from "renderer/components/PluginIcon";
 import { env } from "renderer/env.renderer";
+import { useChatSendMode } from "renderer/hooks/useChatSendMode";
 import { formatHotkeyDisplay, PLATFORM, useHotkey } from "renderer/hotkeys";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
@@ -80,6 +81,7 @@ import { useLinkChips } from "./hooks/useLinkChips";
 import { useMcpServerPicker } from "./hooks/useMcpServerPicker";
 import { useStatusDialog } from "./hooks/useStatusDialog";
 import { useUploadAttachments } from "./hooks/useUploadAttachments";
+import { isUnclaimedEscape } from "./utils/isUnclaimedEscape";
 
 export type SubagentBlock = "agent" | "ended" | "stopped" | "failed" | "host";
 
@@ -135,6 +137,8 @@ export type ComposerProps = {
 	onDraftBlocked?: (draft: ComposerDraft) => void;
 	escapeGoesBack?: boolean;
 	onEnterDrawer?: (options: { actionableOnly: boolean }) => boolean;
+	/** Steers the first queued prompt into the running turn. */
+	onSteerQueued?: () => void;
 	sessionUsage?: SessionUsage | null;
 	turnRunning?: boolean;
 	/** A prompt is on its way: Stop shows, disabled until there is a turn to stop. */
@@ -204,6 +208,7 @@ export const Composer = memo(function Composer({
 	isActive,
 	onCancelTurn,
 	onEnterDrawer,
+	onSteerQueued,
 	onFork,
 	onNewChat,
 	onOpenFind,
@@ -271,6 +276,7 @@ export const Composer = memo(function Composer({
 		setEditorResets((count) => count + 1);
 	}, [readOnly, takeDraft, onDraftBlocked]);
 	const promptInputRef = useRef<PromptInputHandle>(null);
+	const steerByDefault = useChatSendMode() === "steer";
 	const focusInput = useCallback(() => {
 		if (!readOnly) promptInputRef.current?.focus();
 	}, [readOnly]);
@@ -366,6 +372,11 @@ export const Composer = memo(function Composer({
 	useEffect(() => {
 		if (!isActive || readOnly) return;
 		const onKeyDown = (event: KeyboardEvent) => {
+			if (isUnclaimedEscape(event)) {
+				event.preventDefault();
+				promptInputRef.current?.focus();
+				return;
+			}
 			if (event.key !== "/" || event.defaultPrevented) return;
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
 			if (event.isComposing || event.getModifierState("AltGraph")) return;
@@ -717,7 +728,7 @@ export const Composer = memo(function Composer({
 			)}
 			<div className={cn(readOnly && "opacity-50")} inert={readOnly}>
 				<AgentComposer
-					className={CHAT_COLUMN_CLASSNAME}
+					className={cn(CHAT_COLUMN_CLASSNAME, "relative z-20")}
 					commands={commands}
 					draft={storedDraft}
 					chipForPaste={linkChips.chipForPaste}
@@ -732,7 +743,7 @@ export const Composer = memo(function Composer({
 					placeholder={
 						target
 							? (target.disabledReason ?? t({ message: `Message ${name}…` }))
-							: awaitingBackground
+							: awaitingBackground && !steerByDefault
 								? t({
 										message: `Queue a message · ${SEND_NOW_KEYS} to send now`,
 									})
@@ -749,6 +760,8 @@ export const Composer = memo(function Composer({
 								: "ready"
 					}
 					stopOnEscape={!escapeGoesBack}
+					steerByDefault={steerByDefault}
+					onEmptyModifierSubmit={onSteerQueued}
 					uploading={uploading}
 					toolbar={
 						target ? (

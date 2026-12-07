@@ -102,7 +102,7 @@ export const chatMarkdownComponents = {
 	// A task item wears its checkbox where the marker would be.
 	li: styled(
 		"li",
-		"mb-1 [&.task-list-item]:list-none [&.task-list-item_input]:-ml-5 [&.task-list-item_input]:mr-[7px] [&.task-list-item_input]:accent-foreground",
+		"mb-1 [&.task-list-item]:list-none [&.task-list-item_input]:-ml-5 [&.task-list-item_input]:mr-[7px] [&.task-list-item_input]:accent-foreground [&.task-list-item_input]:dark:scheme-dark",
 	),
 	a: Link,
 	inlineCode: styled(

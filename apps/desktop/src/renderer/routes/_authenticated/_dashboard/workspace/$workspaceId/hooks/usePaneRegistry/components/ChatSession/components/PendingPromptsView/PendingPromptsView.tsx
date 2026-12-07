@@ -1,6 +1,6 @@
 import type { UserContent, UserMessage } from "@superset/chat/protocol";
 import { cn } from "@superset/ui/utils";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import {
 	CHAT_COLUMN_CLASSNAME,
 	CHAT_SCROLLER_GUTTER_CLASSNAME,
@@ -12,8 +12,10 @@ const DELIVERING = { failed: false, onRetry: NOTHING, onDiscard: NOTHING };
 
 export function PendingPromptsView({
 	prompts,
+	status,
 }: {
 	prompts: readonly UserContent[][];
+	status?: ReactNode;
 }) {
 	const items = useMemo(
 		() =>
@@ -21,7 +23,7 @@ export function PendingPromptsView({
 				(content, index): UserMessage => ({
 					id: `pending-prompt-${index}`,
 					kind: "user_message",
-					startedAtMs: 0,
+					startedAtMs: Date.now(),
 					content,
 				}),
 			),
@@ -40,10 +42,11 @@ export function PendingPromptsView({
 						<UserMessageRow
 							harness={undefined}
 							item={item}
-							pending={DELIVERING}
+							pending={status ? undefined : DELIVERING}
 						/>
 					</div>
 				))}
+				{status && <div className="px-4 pb-1">{status}</div>}
 			</div>
 		</div>
 	);

@@ -7,11 +7,11 @@ description: Complete reference for Paradev command-line interface, including co
 ## Synopsis
 
 ```text
-superset <command> [subcommand] [options]
+paradev <command> [subcommand] [options]
 ```
 
 Run `paradev --help` for the top-level command list, or
-`superset <command> --help` for any group.
+`paradev <command> --help` for any group.
 
 ## Choosing a host
 
@@ -579,7 +579,7 @@ Either way, the project has no workspaces yet. Create one with
 repo's checkout as it is) or `--branch <name>` (its own worktree).
 
 `create` always creates a new cloud project, even if your org already has
-one for the same Git URL. Use [`projects setup`](#superset-projects-setup-id)
+one for the same Git URL. Use [`projects setup`](#paradev-projects-setup-id)
 when adopting an existing project on a fresh machine.
 
 ```bash
@@ -607,9 +607,9 @@ paradev projects create --name "my-app" --local --import ~/code/my-app
 }`}
 >
 Adopt an existing project onto a host without creating a duplicate cloud
-record. Use it instead of [`create`](#superset-projects-create) on a new
+record. Use it instead of [`create`](#paradev-projects-create) on a new
 machine when the repo is already in the org. Find the project ID with
-[`projects list`](#superset-projects-list) (add `--host <id>` for the host that already has the project). Re-running against a project already
+[`projects list`](#paradev-projects-list) (add `--host <id>` for the host that already has the project). Re-running against a project already
 set up at the same path is a no-op.
 
 ```bash
@@ -1097,7 +1097,7 @@ paradev workspaces open ws_… --print
 #### Opening a specific session
 
 `workspaces open` targets a workspace, not a session. Terminal sessions started
-with [`agents create`](#superset-agents-create) get panes automatically while
+with [`agents create`](#paradev-agents-create) get panes automatically while
 their workspace is open. Opening the workspace later also creates panes for
 running terminal sessions that are not attached yet, without moving focus. To
 focus a specific session, use a session deep link. The same deep link creates
@@ -1261,6 +1261,18 @@ Create an environment for cloud workspaces to start from.
 	]}
 >
 Rename an environment, change who can use it, or set the config.toml its builds and cloud workspaces run.
+</Command>
+
+<Command name="paradev environments config get <environment> [key]">
+Print the environment's stored config.toml, or one dotted key of it, such as `mcp.allow`. A text value prints as is; anything else prints as JSON.
+</Command>
+
+<Command name="paradev environments config set <environment> <key> <value>">
+Set one key of the stored config.toml and keep the rest. The value is read as JSON when the key takes it (`'["linear@superset"]'`, `false`, `3000`), else as text (`"bun dev"`). `@path` reads the value from a file, such as `install.run @install.sh`. The save is refused if someone changed the config since it was read. The config is written again in a standard format, so comments in it are not kept.
+</Command>
+
+<Command name="paradev environments config unset <environment> <key>">
+Remove one key, such as `mcp.allow` or `terminals.dev`. Tables left empty are removed; an empty config is cleared, so the cloud reads the primary repository's `.paradev/config.toml` again.
 </Command>
 
 <Command
@@ -2658,8 +2670,8 @@ List automations in the active organization.
 	output="Automation"
 >
 Get an automation's metadata. The prompt body is omitted. Use
-[`automations prompt get`](#superset-automations-prompt-get-id) to read it.
-Use [`automations logs`](#superset-automations-logs-id) for run history.
+[`automations prompt get`](#paradev-automations-prompt-get-id) to read it.
+Use [`automations logs`](#paradev-automations-logs-id) for run history.
 </Command>
 
 <Command
@@ -2755,8 +2767,8 @@ paradev automations trigger-options --group slack
 >
 Update an automation (name, schedule, triggers, agent, host). All flags
 optional. Omitting a flag preserves the existing value: `undefined` means
-"no change", not "clear". Use [`automations prompt get`](#superset-automations-prompt-get-id)
-or [`automations prompt set`](#superset-automations-prompt-set-id) to read or
+"no change", not "clear". Use [`automations prompt get`](#paradev-automations-prompt-get-id)
+or [`automations prompt set`](#paradev-automations-prompt-set-id) to read or
 replace the prompt body.
 </Command>
 

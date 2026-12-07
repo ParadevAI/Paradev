@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Calendar } from "@superset/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { type ReactNode, useState } from "react";
@@ -23,11 +23,16 @@ export function ProjectDatePicker({
 	onChange,
 	children,
 }: ProjectDatePickerProps) {
+	const { t } = useLingui();
 	const [open, setOpen] = useState(false);
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>{children}</PopoverTrigger>
-			<PopoverContent align="start" className="w-auto p-0">
+			<PopoverContent
+				align="start"
+				className="w-auto p-0"
+				aria-label={t({ message: "Choose a date" })}
+			>
 				<Calendar
 					mode="single"
 					selected={value ? toDate(value) : undefined}

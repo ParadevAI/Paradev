@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { CloudWorkspaceReposBadge } from "./CloudWorkspaceReposBadge";
 
 const meta = {
@@ -34,6 +34,11 @@ export const Several: Story = {
 
 export const NoOwner: Story = {
 	args: { repos: ["superset"] },
+	play: async ({ canvasElement }) => {
+		const chip = within(canvasElement).getByRole("button");
+		await expect(chip.querySelector("img")).toBeNull();
+		await expect(chip).toHaveTextContent("superset");
+	},
 };
 
 export const Empty: Story = {
