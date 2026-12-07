@@ -3,21 +3,21 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { LuChevronLeft, LuChevronRight, LuChevronsLeft } from "react-icons/lu";
-import { Button } from "../../../../../ui/button";
+import { Button } from "../../../ui/button";
 import {
 	Pagination,
 	PaginationContent,
 	PaginationItem,
-} from "../../../../../ui/pagination";
+} from "../../../ui/pagination";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "../../../../../ui/select";
-import type { WorkspacesRows } from "../../../../types";
-import { ROWS_PER_PAGE } from "../../../../utils/workspacesFilters";
+} from "../../../ui/select";
+import type { WorkspacesRows } from "../../types";
+import { ROWS_PER_PAGE } from "../../utils/workspacesFilters";
 
 interface PagerProps {
 	/** Rows on each loaded page, in order. */

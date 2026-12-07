@@ -20,6 +20,7 @@ import {
 } from "../utils/billingDay";
 import { type Priced, priced } from "../utils/priced";
 import { usageRange } from "../utils/usageRange";
+import { ROWS_PER_PAGE } from "../utils/workspacesFilters";
 
 /**
  * Story data in the router's output shapes, for states the router can return. Each allowance
@@ -123,7 +124,7 @@ const STATUSES: WorkspaceRef["status"][] = [
 ];
 /** A boot's usual length before it sleeps. */
 const BOOT_HOURS = 3;
-/** One page of the boots table. */
+/** The most boots one workspace has, so its table has a second page. */
 const MAX_BOOTS = 25;
 const STOP_REASONS = ["idle", "user", "restarted", "idle"] as const;
 
@@ -973,19 +974,21 @@ export function workspaceArgs(which: WorkspaceRef["status"] | "long") {
 		which === "long" ? (item) => item.key === "ws-1" : hasStatus(which),
 	) as Row;
 	const one = query(usage([row], [row], CURRENT));
+	const boots = source.boots.filter((boot) => boot.workspace?.id === row.key);
+	const rows = ROWS_PER_PAGE[0];
 	return {
 		periods: query(workspacesPeriods),
 		period: workspacesPeriods.items[0],
 		workspaceId: row.key ?? "",
 		workspace: one,
 		allTime: one,
-		boots: pagesQuery([
-			{
+		boots: pagesQuery(
+			Array.from({ length: Math.ceil(boots.length / rows) }, (_, i) => ({
 				range: CURRENT,
-				items: source.boots.filter((boot) => boot.workspace?.id === row.key),
+				items: boots.slice(i * rows, (i + 1) * rows),
 				nextCursor: null,
-			},
-		]),
+			})),
+		),
 	};
 }
 

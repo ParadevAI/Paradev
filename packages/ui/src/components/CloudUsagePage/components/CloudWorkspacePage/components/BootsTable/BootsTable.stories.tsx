@@ -73,7 +73,14 @@ const meta = {
 		),
 		withSettingsShell,
 	],
-	args: { pages: pagesQuery([page(everyEnding)]) },
+	args: {
+		pages: pagesQuery([page(everyEnding)]),
+		rowCount: everyEnding.length,
+		index: 0,
+		onPage: () => undefined,
+		rows: 15,
+		onRows: () => undefined,
+	},
 } satisfies Meta<typeof BootsTable>;
 
 export default meta;
@@ -82,7 +89,9 @@ type Story = StoryObj<typeof meta>;
 /** Every ending a boot can have, a boot still running, and one whose ending was not recorded. */
 export const EveryEnding: Story = {};
 
-export const NoBoots: Story = { args: { pages: pagesQuery([page([])]) } };
+export const NoBoots: Story = {
+	args: { pages: pagesQuery([page([])]), rowCount: 0 },
+};
 
 export const MoreToLoad: Story = {
 	args: {
@@ -100,6 +109,16 @@ export const LoadingMore: Story = {
 			hasNextPage: true,
 			isFetchingNextPage: true,
 		},
+	},
+};
+
+export const SecondPage: Story = {
+	args: {
+		pages: pagesQuery([
+			page(everyEnding.slice(0, 4)),
+			page(everyEnding.slice(4)),
+		]),
+		index: 1,
 	},
 };
 

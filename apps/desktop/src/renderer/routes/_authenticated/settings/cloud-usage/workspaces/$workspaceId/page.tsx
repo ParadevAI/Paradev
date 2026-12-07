@@ -13,11 +13,15 @@ export const Route = createFileRoute(
 
 function CloudWorkspaceSettingsPage() {
 	const { workspaceId } = Route.useParams();
-	const { period } = Route.useSearch();
+	const { period, rows, page } = Route.useSearch();
 	return (
 		<CloudUsageGate key={useActiveOrganizationId()}>
 			{() => (
-				<CloudWorkspaceSettings workspaceId={workspaceId} periodId={period} />
+				<CloudWorkspaceSettings
+					workspaceId={workspaceId}
+					periodId={period}
+					paging={{ rows, page }}
+				/>
 			)}
 		</CloudUsageGate>
 	);
