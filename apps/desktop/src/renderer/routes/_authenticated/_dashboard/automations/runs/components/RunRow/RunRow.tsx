@@ -83,7 +83,7 @@ export function RunRow({
 								params: { automationId: run.automationId },
 							})
 						}
-						className="min-w-0 truncate text-left font-medium hover:underline"
+						className="block max-w-full truncate text-left font-medium hover:underline"
 						title={run.automationName}
 					>
 						{run.automationName}
@@ -94,7 +94,7 @@ export function RunRow({
 					{provider ? (
 						<span className="flex items-center gap-1.5">
 							<provider.icon className="size-3.5 shrink-0" />
-							<span className="truncate">
+							<span className="min-w-0 truncate">
 								{providerLabelText(provider.label)}
 							</span>
 						</span>
