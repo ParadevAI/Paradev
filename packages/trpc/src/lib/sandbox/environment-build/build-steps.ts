@@ -325,7 +325,10 @@ export async function dropTemplate(
 ): Promise<void> {
 	"use step";
 	if ((await loadBuild(buildId))?.build.status === "succeeded") return;
-	await deleteSandbox(templateBoxName(buildId), recordingSessionOnDelete(buildId));
+	await deleteSandbox(
+		templateBoxName(buildId),
+		recordingSessionOnDelete(buildId),
+	);
 	if (!(await waitForDriveDetached(templateDrive))) {
 		console.error(
 			`[environment-build] ${buildId}: ${templateDrive} is still attached; the cleanup job deletes it`,
@@ -348,5 +351,8 @@ export async function failBuildAndCleanUp(
 	const loaded = await loadBuild(buildId);
 	if (loaded?.build.status === "succeeded") return;
 	await deleteSandbox(buildBoxName(buildId), recordingSessionOnDelete(buildId));
-	await deleteSandbox(freshBuildBoxName(buildId), recordingSessionOnDelete(buildId));
+	await deleteSandbox(
+		freshBuildBoxName(buildId),
+		recordingSessionOnDelete(buildId),
+	);
 }
