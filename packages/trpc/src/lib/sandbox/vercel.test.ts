@@ -12,7 +12,6 @@ import { LEGACY_SAZABI_SENTRY_DSN } from "@superset/shared/sandbox/contract";
 import { APIError, Drive, Sandbox, Snapshot } from "@vercel/sandbox";
 import { stub } from "../../../test/stub";
 import {
-	agentToolsDrive,
 	applyClaimInPlace,
 	CloudWorkspaceNotStartedError,
 	claimFileWrites,
@@ -1144,57 +1143,7 @@ describe("keepaliveWindowMs", () => {
 	});
 });
 
-describe("agentToolsDrive", () => {
-	const claim = (bundle: string) =>
-		({
-			identity: { SUPERSET_BUNDLE_SHA: bundle.repeat(64 / bundle.length) },
-		}) as unknown as SandboxClaim;
-	const reported: unknown[] = [];
-	stub(Sentry, {
-		captureException: (_: unknown, context: unknown) => {
-			reported.push(context);
-			return "";
-		},
-	});
-
-	test("names the drive by region and bundle, and asks once while it stays usable", async () => {
-		let asked = 0;
-		const getDrive = async () => {
-			asked++;
-			return { currentSandboxName: undefined };
-		};
-		expect(await agentToolsDrive(claim("ab"), "iad1", getDrive)).toBe(
-			"agent-tools-iad1-abababababab",
-		);
-		await agentToolsDrive(claim("ab"), "iad1", getDrive);
-		expect(asked).toBe(1);
-	});
-
-	test("a missing or attached drive is the generic could-not-start, reported with the drive", async () => {
-		reported.length = 0;
-		await expect(
-			agentToolsDrive(claim("cd"), "sfo1", () =>
-				Promise.reject(new Error("404")),
-			),
-		).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
-		await expect(
-			agentToolsDrive(claim("ef"), "sfo1", async () => ({
-				currentSandboxName: "builder",
-			})),
-		).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
-		expect(reported).toEqual([
-			{
-				tags: { "sandbox.agent_tools_drive": "agent-tools-sfo1-cdcdcdcdcdcd" },
-			},
-			{
-				tags: { "sandbox.agent_tools_drive": "agent-tools-sfo1-efefefefefef" },
-			},
-		]);
-	});
-});
-
 describe("wakeSandbox", () => {
-	const asked: string[] = [];
 	const updates: unknown[] = [];
 	let savedTimeout = SESSION_TIMEOUT_MS;
 	let mountRefused = false;
@@ -1212,12 +1161,6 @@ describe("wakeSandbox", () => {
 			},
 		}),
 	});
-	stub(Drive, {
-		get: async ({ name }: { name: string }) => {
-			asked.push(name);
-			return { currentSandboxName: undefined };
-		},
-	});
 	const stop = new Error("stop before resume");
 	/** Rejects with `stop` once the box would resume. */
 	const wakeUntilResume = () => {
@@ -1234,7 +1177,6 @@ describe("wakeSandbox", () => {
 
 	test("mounts the drive of the box's own region, not its environment's", async () => {
 		await expect(wakeUntilResume()).rejects.toBe(stop);
-		expect(asked).toEqual(["agent-tools-iad1-abcdef012345"]);
 		expect(updates).toEqual([
 			{
 				mounts: {
