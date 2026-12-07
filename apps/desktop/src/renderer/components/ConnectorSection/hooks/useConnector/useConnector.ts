@@ -47,9 +47,7 @@ export function useConnector(
 		const previous = previousCount.current;
 		previousCount.current = connections.length;
 		if (previous === null || previous === connections.length) return;
-		void utils.plugins.list.invalidate(undefined, undefined, {
-			cancelRefetch: false,
-		});
+		void utils.plugins.list.invalidate();
 		if (connections.length > previous) onConnected?.();
 	}, [loaded, connections.length, onConnected, utils]);
 

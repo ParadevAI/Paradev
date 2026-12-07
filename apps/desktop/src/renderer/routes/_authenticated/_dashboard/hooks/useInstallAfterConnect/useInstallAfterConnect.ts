@@ -1,12 +1,15 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
+import { errorMessage } from "@superset/i18n/errors";
 import { toast } from "@superset/ui/sonner";
 import { useCallback, useRef } from "react";
 import { INCLUDE_ORGANIZATION } from "renderer/hooks/usePluginCatalog";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { usePluginMutations } from "../usePluginMutations";
 
-/** Installs the plugin once its connector has an account, read fresh from the API. */
+/**
+ * Installs the plugin once its connector has an account, read fresh from the API.
+ * Resolves true when the plugin is installed afterwards.
+ */
 export function useInstallAfterConnect() {
 	const { t } = useLingui();
 	const utils = cloudTrpc.useUtils();
@@ -14,8 +17,8 @@ export function useInstallAfterConnect() {
 	const inFlight = useRef(new Set<string>());
 
 	return useCallback(
-		async (pluginName: string) => {
-			if (inFlight.current.has(pluginName)) return;
+		async (pluginName: string): Promise<boolean> => {
+			if (inFlight.current.has(pluginName)) return false;
 			inFlight.current.add(pluginName);
 			try {
 				// Not the query cache: an invalidate from another useConnector on the
@@ -24,7 +27,9 @@ export function useInstallAfterConnect() {
 					.query(INCLUDE_ORGANIZATION)
 					.catch((error: unknown) => {
 						console.error(
-							`[plugins] read after connect failed: ${rawErrorMessage(error)}`,
+							"[plugins] read after connect failed",
+							pluginName,
+							error,
 						);
 						toast.error(t({ message: "Install failed" }), {
 							description: errorMessage(error),
@@ -32,10 +37,10 @@ export function useInstallAfterConnect() {
 						return null;
 					});
 				const row = rows?.find((entry) => entry.name === pluginName);
-				const connected = Boolean(row?.connector && row.connections.length > 0);
-				const installed = Boolean(row?.installed && row.enabled);
-				if (connected && !installed)
-					await install(pluginName, row?.marketplace);
+				if (!row?.connector || row.connections.length === 0) return false;
+				if (row.installed && row.enabled) return true;
+				await install(pluginName, row.marketplace);
+				return true;
 			} finally {
 				inFlight.current.delete(pluginName);
 			}
