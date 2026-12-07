@@ -208,7 +208,7 @@ export const AddButtonAtOverflowEdge: Story = {
 			addTabButton(canvasElement).closest(".overflow-y-hidden")
 				? "track"
 				: "after";
-		for (let width = 250; width >= 210; width -= 2) {
+		for (let width = 250; width >= 210; width -= 1) {
 			frame.style.width = `${width}px`;
 			await nextFrames(2);
 			const place = addButtonPlace();
@@ -217,6 +217,34 @@ export const AddButtonAtOverflowEdge: Story = {
 				await expect(addButtonPlace(), `at ${width}px`).toBe(place);
 			}
 		}
+	},
+};
+
+export const AddButtonReturnsWhenRoomGrows: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 220 },
+	args: {
+		tabs: longTitleTabs.slice(0, 1),
+		activeTabId: "tab-migration",
+		renderTabBarTrailing: () => (
+			<button type="button" className="w-28 text-xs">
+				Share
+			</button>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const frame = canvasElement.querySelector<HTMLElement>(
+			"[data-tab-bar-frame]",
+		);
+		if (!frame) throw new Error("The story has no tab bar frame");
+		const inTrack = () =>
+			addTabButton(canvasElement).closest(".overflow-y-hidden") !== null;
+		await waitFor(() => expect(inTrack()).toBe(false));
+		frame.style.width = "240px";
+		await waitFor(() => expect(inTrack()).toBe(true));
+		const share = within(canvasElement).getByRole("button", { name: "Share" });
+		await expect(share.getBoundingClientRect().right).toBeLessThanOrEqual(
+			frame.getBoundingClientRect().right,
+		);
 	},
 };
 

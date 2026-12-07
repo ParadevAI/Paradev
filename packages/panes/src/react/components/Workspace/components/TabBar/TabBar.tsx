@@ -326,11 +326,19 @@ export function TabBar<TData>({
 	const tabCount = tabs.length;
 	useLayoutEffect(() => {
 		const scroller = tabsTrackRef.current?.parentElement;
-		if (!scroller || !hasHorizontalOverflow) return;
+		const bar = scroller?.parentElement;
+		if (!scroller || !bar || !hasHorizontalOverflow) return;
 		const check = () => {
 			const style = getComputedStyle(scroller);
+			let siblingsWidth = 0;
+			for (const child of bar.children) {
+				if (child === scroller || child.hasAttribute("data-add-tab-slot"))
+					continue;
+				siblingsWidth += child.getBoundingClientRect().width;
+			}
 			const trackWidth =
-				scroller.clientWidth -
+				bar.clientWidth -
+				siblingsWidth -
 				Number.parseFloat(style.paddingLeft) -
 				Number.parseFloat(style.paddingRight);
 			if (
@@ -345,6 +353,7 @@ export function TabBar<TData>({
 		};
 		check();
 		const observer = new ResizeObserver(check);
+		observer.observe(bar);
 		observer.observe(scroller);
 		return () => observer.disconnect();
 	}, [hasHorizontalOverflow, tabCount, heldTabWidth]);
@@ -469,6 +478,7 @@ export function TabBar<TData>({
 			</OverflowFadeContainer>
 			{hasHorizontalOverflow && (
 				<div
+					data-add-tab-slot
 					style={{ width: ADD_TAB_SLOT_WIDTH }}
 					className={cn(
 						"no-drag flex h-full shrink-0 items-center justify-center",
