@@ -1873,9 +1873,6 @@ msgstr "Um chat não pode trocar de provedor no meio do caminho. Comece um novo 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Uma interface de chat para Claude Code, Codex, OpenCode e Pi. Retoma suas sessões do Claude Code."
 
-msgid "A chat takes its name from the agent."
-msgstr "Um chat recebe o nome do agente."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Uma automação na nuvem precisa de um ambiente ou de uma área de trabalho na nuvem"
 
@@ -20277,8 +20274,8 @@ msgstr "Começar por um modelo"
 msgid "Start new session"
 msgstr "Iniciar nova sessão"
 
-msgid "Start one with + in the tab strip."
-msgstr "Comece uma com o + na barra de abas."
+msgid "Start one with +."
+msgstr "Comece uma com o +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Iniciar ou parar o comando de execução da área de trabalho"

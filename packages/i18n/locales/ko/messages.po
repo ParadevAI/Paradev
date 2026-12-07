@@ -1873,9 +1873,6 @@ msgstr "채팅 도중에는 다른 제공자로 전환할 수 없습니다. 새 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Claude Code, Codex, OpenCode, Pi를 위한 채팅 인터페이스입니다. Claude Code 세션을 이어받습니다."
 
-msgid "A chat takes its name from the agent."
-msgstr "채팅 이름은 에이전트 이름을 따릅니다."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "클라우드 자동화에는 환경 또는 클라우드 워크스페이스가 필요합니다"
 
@@ -20277,8 +20274,8 @@ msgstr "템플릿으로 시작"
 msgid "Start new session"
 msgstr "새 세션 시작"
 
-msgid "Start one with + in the tab strip."
-msgstr "탭 막대의 +로 시작하세요."
+msgid "Start one with +."
+msgstr "+로 시작하세요."
 
 msgid "Start or stop the workspace run command"
 msgstr "워크스페이스 실행 명령을 시작하거나 중지합니다"

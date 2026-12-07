@@ -1873,9 +1873,6 @@ msgstr "Een chat kan niet halverwege naar een andere provider overstappen. Start
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Een chatinterface voor Claude Code, Codex, OpenCode en Pi. Neemt je Claude Code-sessies over."
 
-msgid "A chat takes its name from the agent."
-msgstr "Een chat krijgt zijn naam van de agent."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Een cloudautomatisering heeft een omgeving of een cloudwerkruimte nodig"
 
@@ -20277,8 +20274,8 @@ msgstr "Beginnen met een sjabloon"
 msgid "Start new session"
 msgstr "Nieuwe sessie starten"
 
-msgid "Start one with + in the tab strip."
-msgstr "Start er een met + in de tabbladbalk."
+msgid "Start one with +."
+msgstr "Start er een met +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Het run-commando van de werkruimte starten of stoppen"

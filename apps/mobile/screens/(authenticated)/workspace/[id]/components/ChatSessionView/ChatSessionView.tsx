@@ -53,12 +53,12 @@ import {
 } from "../../utils/pullRequest";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
-import { HistoryFailedRow } from "../HistoryFailedRow";
 import { ChatEmptyState } from "./components/ChatEmptyState";
 import { ChatLoadState } from "./components/ChatLoadState";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
+import { isChatEmpty } from "./utils/isChatEmpty";
 
 const CONFIG_OPTIONS_GRACE_MS = 1000;
 const BANNER_SPACE = 36;
@@ -172,6 +172,7 @@ export const ChatSessionView = forwardRef<
 		(state) => sessionId in state.bySessionId,
 	);
 	const launchStarted = useRef(false);
+	const [launching, setLaunching] = useState(false);
 	const configOptions = session?.configOptions;
 	const agentStatus = session?.status;
 	useEffect(() => {
@@ -181,12 +182,14 @@ export const ChatSessionView = forwardRef<
 			launchStarted.current = true;
 			const launch = usePendingChatLaunchStore.getState().take(sessionId);
 			if (!launch) return;
+			setLaunching(true);
 			for (const selection of launchConfigSelections(options, launch)) {
 				await chat
 					.setConfigOption(selection.configId, selection.value)
 					.catch(() => {});
 			}
 			if (launch.content.length > 0) chat.sendPrompt(launch.content);
+			setLaunching(false);
 		};
 		if (configOptions) {
 			void run(configOptions);
@@ -450,12 +453,7 @@ export const ChatSessionView = forwardRef<
 						data={textRows}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
-							chat.history === "failed" ? (
-								<HistoryFailedRow
-									onRetry={chat.retryHistory}
-									retrying={false}
-								/>
-							) : chat.hasOlder ? (
+							chat.hasOlder ? (
 								<Pressable
 									accessibilityRole="button"
 									className="bg-secondary mb-4 self-center rounded-full px-3.5 py-1.5 active:opacity-70"
@@ -480,10 +478,14 @@ export const ChatSessionView = forwardRef<
 				empty={textRows.length === 0}
 				loading={!loaded || chat.history === "retrying"}
 			/>
-			{loaded &&
-			chat.history === "loaded" &&
-			textRows.length === 0 &&
-			!hasPendingLaunch ? (
+			{isChatEmpty({
+				loaded,
+				history: chat.history,
+				rowCount: textRows.length,
+				launching: hasPendingLaunch || launching,
+				queuedCount: queued.length,
+				sessionStatus: session?.status,
+			}) ? (
 				<ChatEmptyState />
 			) : null}
 			<View

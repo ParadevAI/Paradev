@@ -61,7 +61,7 @@ export function SessionList({
 						<Trans>No sessions</Trans>
 					</Text>
 					<Text className="text-muted-foreground/70 text-xs">
-						<Trans>Start one with + in the tab strip.</Trans>
+						<Trans>Start one with +.</Trans>
 					</Text>
 				</View>
 			}

@@ -158,19 +158,10 @@ const STATE_BANNERS: Partial<
 };
 
 /**
- * The workspace IS the terminal: sessions render as tabs (agent mark + name),
- * the active tab is the one live attached stream, and the + menu launches a
- * new session from the host's agent presets (or a plain shell). Chrome: the
- * compact header (name → action sheet) and the terminal composer, whose
- * quick-key row also carries this workspace's pull requests.
- *
- * The tab strip is drawn by the composer rather than here. It sits directly
- * above the quick keys, inside the composer's own view tree, because its
- * position depends on the composer's height — as a sibling it would have to
- * guess a number that only exists on the other side of the bridge, which is the
- * drift `ComposerQuickKeys` was moved native to fix. This screen still owns
- * every decision: which session is attached, what closing one costs, the order
- * they sit in.
+ * The workspace IS the terminal: one session is open at a time, and it is the
+ * one live attached stream. Chrome: the compact header (name → action sheet,
+ * sessions menu) and the terminal composer, whose quick-key row also carries
+ * this workspace's pull requests.
  */
 export function WorkspaceScreen() {
 	const { t } = useLingui();
@@ -534,8 +525,8 @@ export function WorkspaceScreen() {
 		fetch: cloud !== null && sessionsUnknown,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
-	// Remembered here rather than in the tab-strip handler: every route into a
-	// session ends at this value — the strip, the sessions sheet, a new
+	// Remembered here rather than in the menu handler: every route into a
+	// session ends at this value — the sessions menu, the sessions sheet, a new
 	// session's ?tab=, the fallback when the one you were on exits — and the
 	// effect writes once per change instead of once per render.
 	const setLastSessionTab = useLastSessionTabStore(
@@ -761,10 +752,8 @@ export function WorkspaceScreen() {
 							workspaceId: id,
 						});
 			void closing
-				// A kill that fails leaves the tab exactly where it was, which reads
-				// as the tap having missed. Cheap to ignore while closing was a
-				// long-press only; the strip now offers it on every selected tab and
-				// in the press-and-hold menu, so silence is no longer affordable.
+				// A kill that fails leaves the session where it was, which reads as
+				// the tap having missed.
 				.catch((cause: unknown) =>
 					Alert.alert(
 						t({
@@ -778,9 +767,7 @@ export function WorkspaceScreen() {
 		[id, hostUrl, rows, invalidateTerminals, t],
 	);
 
-	// The composer reports the intent and stops there: it has no idea that
-	// closing a tab kills an agent mid-task, so the confirm lives here. Reached
-	// from the selected tab's close disc and from its press-and-hold menu.
+	// Closing a session kills an agent mid-task, so it asks first.
 	const confirmCloseTerminal = useCallback(
 		(terminalId: string) => {
 			const row = rows.find((candidate) => candidate.terminalId === terminalId);
@@ -843,9 +830,6 @@ export function WorkspaceScreen() {
 		[t],
 	);
 
-	// Press and hold a tab → Rename. The prompt lives here rather than in the
-	// composer for the same reason the close confirm does: a context menu
-	// cannot take text, and the name belongs to the host, not to the strip.
 	const renameTerminal = useCallback(
 		(terminalId: string, title: string) => {
 			if (!hostUrl || !id) return;
@@ -871,10 +855,6 @@ export function WorkspaceScreen() {
 	const promptRenameTerminal = useCallback(
 		(terminalId: string) => {
 			const row = rows.find((candidate) => candidate.terminalId === terminalId);
-			if (row?.kind === "chat") {
-				Alert.alert(t({ message: "A chat takes its name from the agent." }));
-				return;
-			}
 			void prompt({
 				title: t({
 					message: "Rename session",
@@ -893,9 +873,6 @@ export function WorkspaceScreen() {
 		[rows, renameTerminal, t],
 	);
 
-	// Press and hold a tab → Copy session ID. The pasteboard write lands here
-	// rather than natively so it shares the header notice every other copy on
-	// this screen already uses.
 	const copyTerminalId = useCallback(
 		(terminalId: string) => {
 			void Clipboard.setStringAsync(terminalId).then(handleCopied);
@@ -1150,7 +1127,7 @@ export function WorkspaceScreen() {
 
 	// Full-body takeover while the enqueued create is unresolved — the
 	// mobile equivalent of desktop's layout gate: same route, no navigation,
-	// and none of the chrome that assumes a workspace exists (tab strip,
+	// and none of the chrome that assumes a workspace exists (sessions menu,
 	// composer, sheets). The native header stays so back keeps working.
 	if ((isCreating || createFailed) && pendingCreate) {
 		const { projectName } = pendingCreate.input.target;

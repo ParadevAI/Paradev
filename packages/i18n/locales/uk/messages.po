@@ -1867,9 +1867,6 @@ msgstr "Чат не можна перемкнути на іншого прова
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Чат-інтерфейс для Claude Code, Codex, OpenCode і Pi. Підхоплює ваші сеанси Claude Code."
 
-msgid "A chat takes its name from the agent."
-msgstr "Чат отримує назву від агента."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Хмарній автоматизації потрібне середовище або хмарний робочий простір"
 
@@ -20271,8 +20268,8 @@ msgstr "Почати із шаблону"
 msgid "Start new session"
 msgstr "Почати новий сеанс"
 
-msgid "Start one with + in the tab strip."
-msgstr "Запустіть сеанс кнопкою + на смузі вкладок."
+msgid "Start one with +."
+msgstr "Запустіть сеанс кнопкою +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Запустити або зупинити команду запуску робочого простору"

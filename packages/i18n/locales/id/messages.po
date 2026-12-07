@@ -1873,9 +1873,6 @@ msgstr "Chat tidak bisa beralih ke penyedia lain di tengah jalan. Mulai chat {la
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Antarmuka chat untuk Claude Code, Codex, OpenCode, dan Pi. Melanjutkan sesi Claude Code Anda."
 
-msgid "A chat takes its name from the agent."
-msgstr "Chat mengambil namanya dari agen."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Otomatisasi cloud memerlukan environment atau workspace cloud"
 
@@ -20277,8 +20274,8 @@ msgstr "Mulai dari templat"
 msgid "Start new session"
 msgstr "Mulai sesi baru"
 
-msgid "Start one with + in the tab strip."
-msgstr "Mulai satu dengan + di bilah tab."
+msgid "Start one with +."
+msgstr "Mulai satu dengan +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Mulai atau hentikan perintah run workspace"
