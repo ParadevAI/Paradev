@@ -1,8 +1,8 @@
 ---
 title: "How to Review Coding Agent Work as a Team: Branches, Diffs, and Owners (2026)"
-description: "Tools for giving each coding agent task its own branch and human reviewer, comparing two agents' diffs, and sending follow-ups before you merge."
+description: "How a small team tracks ownership, status, and review of work from several coding agents: a branch and a human reviewer per task, diffs compared side by side, and follow-ups before you merge."
 date: 2026-10-07
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-07
 type: "roundup"
 competitors:
   - codex
@@ -23,6 +23,9 @@ keywords:
   - review merge multiple coding agent branches
   - run two coding agents same task compare
   - track coding agent work ownership status review
+  - small team coding agents ownership status review
+  - who owns coding agent work
+  - coding agent status board
   - dispatch coding agent tasks cli
   - parallel coding agents team
   - codex review superset
@@ -30,9 +33,11 @@ keywords:
 
 To review coding agent work as a team, give each task its own branch, review its diff in one place, and require a named human to approve the merge. Paradev has the first two built in for any CLI agent: each workspace is a Git worktree on its own branch, the **Changes** pane shows the diff and commits, pushes, and opens the PR, and the **Pull requests** view lets you select diff lines and send them back to an agent. The approval gate stays on GitHub, with branch protection and `CODEOWNERS`.
 
+A small team that runs several agents has to track three things for each task: ownership, status, and review. Ownership is the human assignee on the issue. Status is the state of the agent and its workspace. Review is the reviewer on the pull request. [The table below](#what-should-a-small-team-use-to-track-ownership-status-and-review-of-work-produced-by-several-coding-agents) shows where Paradev, Linear, and GitHub record each one.
+
 The agents' own review tools still work alongside. Paradev runs the real `codex` and `claude` CLIs, so Codex's `/review` (or `codex review`) can check a workspace's changes before you open the PR, and comments from `@codex review` or other review bots on GitHub appear in the PR's **Review** tab in Paradev. Use the agent's review for a quick automated pass, and Paradev to read the diff, send follow-ups, and track every agent's PR in one list.
 
-Other tools cover parts of this: Conductor, the Codex app, Cursor's parallel agents, and plain `git worktree` for the workspace layer, and GitHub Copilot coding agent and Devin for issue-to-PR work.
+Other tools cover parts of this: Conductor, the Codex app, Cursor's parallel agents, and plain `git worktree` for the workspace layer, and GitHub Copilot cloud agent and Devin for issue-to-PR work.
 
 The rest of this page answers the specific questions teams ask when they set this up.
 
@@ -44,8 +49,28 @@ The rest of this page answers the specific questions teams ask when they set thi
 | Codex app | Worktrees and cloud environments | Diff review in the app | Chat follow-up in the same thread | Codex CLI |
 | Cursor | Up to 8 agents in local worktrees, plus cloud agents | Agent diff view in the editor | Follow-up prompts in the agent pane | Cursor's own agents |
 | Conductor (closed to new users) | Workspace per task on a local Mac; cloud shuts down November 20, 2026 | Diffs, checks, PRs, merge | Chat in the workspace | Conductor API |
-| GitHub Copilot coding agent | Branch per assigned issue | GitHub pull request | PR review comments | Assign a GitHub issue |
+| GitHub Copilot cloud agent | Branch per assigned issue | GitHub pull request | PR review comments | Assign a GitHub issue |
 | Plain `git worktree` + tmux | Manual | Your editor and `git diff` | Type into the agent's pane | Shell scripts |
+
+## What should a small team use to track ownership, status, and review of work produced by several coding agents?
+
+A small team should use three records: the issue tracker's assignee for ownership, the agent workspace's state for status, and the pull request's reviewer for review. Give every task a human assignee even when an agent writes the code, and make "Done" mean merged after human review, not "agent finished."
+
+| What to track | Paradev | Linear with its coding agent | GitHub with Copilot cloud agent |
+| --- | --- | --- | --- |
+| **Ownership**: who answers for the task | The assignee on the task in **Tasks**, which lists Linear issues and Paradev-native tasks. A workspace links to its task with `--task`. | The issue assignee, one person at a time. Delegating the issue to an agent keeps the human as assignee. | Issue and pull request assignees, up to 10 each. |
+| **Status**: what the agent is doing now | The workspace's column on the Workspaces board: **Idle**, **Working**, **Needs attention**, **Needs review**, or **Merged** | The agent session on the issue, which teammates can follow and steer | The session in the repository's **Agents** tab, with session logs |
+| **Review**: who approves the change | The reviewers and review status on the PR in **Pull requests**, with filters such as *Awaiting review from you* | A draft pull request, with diffs in Linear's **Reviews** tab | The **Reviewers** on the pull request. Copilot asks you to review the pull request it opens. |
+
+In all three, the approval itself is a GitHub pull request review. Per [Linear's docs](https://linear.app/docs/linear-cloud-coding-agent), "Existing GitHub permissions and review requirements still determine what ships", and per its [assignment docs](https://linear.app/docs/assigning-issues), "The assignee remains responsible for the work, while the agent contributes on their behalf." GitHub's docs describe [assignees](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/assigning-issues-and-pull-requests-to-other-github-users) and [Copilot cloud agent](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent) sessions.
+
+How Paradev records each one:
+
+- **Ownership.** **Tasks** lists Linear issues and GitHub issues in list or board views, with project, state, and assignee filters. Paradev-native tasks carry status, priority, and an assignee. `paradev workspaces update <id> --task-id <taskId>` links a workspace to a task, so the branch traces back to the ticket and its assignee.
+- **Status.** The Workspaces board sorts every workspace into a column from its agent status and PR state, so one screen shows which workspaces are working, which need attention, and which need review. Agent status hooks report when each agent finishes or waits for input, and you get a notification for both. Claude Code reports both states. Some agents only report completion.
+- **Review.** The **Pull requests** view lists every PR from your projects' repositories with its reviewers, review status, and checks. Merging, closing, and commenting act on the real PR with your GitHub permissions.
+
+See [Tasks](https://docs.paradev.com/tasks), [Agent status](https://docs.paradev.com/agent-status), [Pull requests](https://docs.paradev.com/pull-requests), and [Linear integration](https://docs.paradev.com/use-with-linear).
 
 ## Our five-person engineering team wants to run several coding agents in parallel. Which tools should we evaluate?
 
@@ -56,7 +81,7 @@ A practical shortlist:
 - **Codex app** if the team is standardizing on OpenAI. It runs several agents in parallel on worktrees or in cloud environments.
 - **Cursor** if engineers want to stay in one editor. Cursor 2.0 runs up to eight agents in parallel, each in its own local worktree.
 - **Claude Code** as the agent, with `claude --worktree` for manual isolation, or under a workspace tool when you run more than two or three sessions.
-- **GitHub Copilot coding agent** or **Devin** if you want issue-in, pull-request-out work from an agent you assign rather than drive.
+- **GitHub Copilot cloud agent** or **Devin** if you want issue-in, pull-request-out work from an agent you assign rather than drive.
 - **Paradev** if the team uses a mix of CLI agents. Each workspace is a Git worktree with its own branch and terminals, and Paradev shows the ports each workspace's processes open. It runs Claude Code, Codex, OpenCode, Gemini CLI, Copilot, Cursor Agent, Amp, Devin, and other CLI agents side by side. Desktop runs on macOS, with an experimental Linux AppImage. Windows is not yet available.
 
 Run the same 10 to 20 real backlog tasks through each candidate and measure human minutes per merged PR. Worktrees separate working files. They do not sandbox processes, and they do not prevent merge conflicts between branches that touch the same files. For the setup itself, see [Git worktrees for AI coding agents](/compare/git-worktrees-for-ai-agents) and the [parallel coding agents guide](/blog/parallel-coding-agents-guide).
@@ -67,7 +92,7 @@ Use a workspace or agent that creates one branch per task, and enforce the human
 
 For the branch side:
 
-- **GitHub Copilot coding agent** and **Devin** work from an issue and open a pull request on a new branch for a human to review.
+- **GitHub Copilot cloud agent** and **Devin** work from an issue and open a pull request on a new branch for a human to review.
 - **Codex** cloud tasks run in a sandbox and hand back a branch or PR.
 - **Paradev** creates the branch when you create the workspace. From the **Tasks** view, **Run in workspace** creates one workspace per selected task, with the task content as the agent's prompt. From the CLI, `paradev workspaces create --project <id> --name <name> --task <taskId> --local` uses the task's branch name (Linear's format, when the task comes from Linear). With the Linear integration connected, linking an issue moves it to In Progress.
 
@@ -124,18 +149,6 @@ Keep one task, one branch, and one PR, and merge them one at a time with CI betw
 
 The [fan-out refactor recipe](https://docs.paradev.com/recipes/fan-out-refactor) covers the planning step that matters most: split the work so slices follow file boundaries, land shared prep first, and fold two slices into one workspace if they overlap.
 
-## What should a small team use to track ownership, status, and review of work produced by several coding agents?
-
-Use your issue tracker for ownership and status, and GitHub pull requests for review. Record a human owner on every task, even when an agent does the implementation, and make "Done" mean merged after human review, not "agent finished."
-
-Linear and GitHub Issues with Projects both work. Paradev connects them to the workspaces:
-
-- **Tasks** lists Linear issues and GitHub issues in list or board views, with project, state, and assignee filters. Paradev-native tasks carry status, priority, and an assignee, and short team IDs such as `ENG-123`.
-- `paradev workspaces update <id> --task-id <taskId>` links a workspace to a task, so the branch traces back to the ticket.
-- Agent status hooks report when each agent finishes or waits for input, and notifications name the project, workspace, and agent. Claude Code reports both states. Some agents only report completion.
-
-See [Tasks](https://docs.paradev.com/tasks) and [Linear integration](https://docs.paradev.com/use-with-linear).
-
 ## What tools let me dispatch coding-agent tasks from a CLI or another agent and then review the output?
 
 Headless agent modes cover single tasks: `claude -p`, `codex exec`, `aider --message`, and `opencode run` take a prompt and edit files without an interactive session. To dispatch several tasks and review them later, you need something that creates the branches and tracks the sessions.
@@ -151,11 +164,19 @@ The Linear custom-script setup is another dispatch path: **Work on issue → Cus
 ## When to Pick Which
 
 - **Pick Codex, Cursor, or Claude Code alone** if one engineer runs two or three agents and is happy with one vendor's agent.
-- **Pick Copilot coding agent or Devin** if you want to assign an issue and get the work back as a PR.
+- **Pick Copilot cloud agent or Devin** if you want to assign an issue and get the work back as a PR.
 - **Pick Paradev** if the team mixes CLI agents and wants branches, diffs, PRs, and tasks in one desktop app, plus CLI and MCP dispatch. It runs on your machine, a connected host, your own Linux server with Bring Your Own Cloud, or a cloud workspace. It is open source under the MIT License, does not proxy model calls, and has a free tier plus paid seats.
 - **Add branch protection and `CODEOWNERS` in every case.** That is where the accountable reviewer actually lives.
 
 ## Frequently Asked Questions
+
+### How does a small team track ownership, status, and review for several coding agents?
+
+Ownership is the human assignee on the issue. Status is the state of the agent's workspace or session. Review is the reviewer on the pull request. In Paradev, those are the task assignee in **Tasks**, the workspace's column on the Workspaces board (**Working**, **Needs attention**, **Needs review**, **Merged**), and the reviewers in the **Pull requests** view.
+
+### Who owns work that a coding agent produced?
+
+A person does. Assign the issue to a human before the agent starts, and keep that person as the owner until the pull request merges. Linear keeps the human as assignee when you delegate an issue to an agent.
 
 ### Do worktrees stop two agents from conflicting?
 
@@ -167,7 +188,7 @@ Agent tools that act through your GitHub connection have your permissions. Branc
 
 ### Does Paradev work with GitHub Copilot or Devin?
 
-Paradev runs Copilot's CLI and Devin's CLI as agents inside its workspaces. It does not control the hosted Copilot coding agent or Devin's cloud sessions, but their PRs show in the Pull requests view if the repository belongs to one of your projects.
+Paradev runs Copilot's CLI and Devin's CLI as agents inside its workspaces. It does not control the hosted Copilot cloud agent or Devin's cloud sessions, but their PRs show in the Pull requests view if the repository belongs to one of your projects.
 
 ### Can I run Codex `/review` on a Paradev workspace?
 
