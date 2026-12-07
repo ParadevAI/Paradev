@@ -241,8 +241,9 @@ export const ClosedTabReturnsFocus: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await canvas.findByText(STORE_LINE);
-		const closeButtons = canvas.getAllByRole("button", { name: "Close tab" });
-		closeButtons[1]?.focus();
+		canvas
+			.getByRole("button", { name: `Close ${PANES.store.data.title}` })
+			.focus();
 		await userEvent.keyboard("{Enter}");
 		await waitFor(() =>
 			expect(canvas.queryByText(STORE_LINE)).not.toBeInTheDocument(),
