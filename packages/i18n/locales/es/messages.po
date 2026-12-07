@@ -19502,8 +19502,8 @@ msgstr "Mostrar menú del enlace"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "Muéstrame las últimas 10 ejecuciones de mi automatización de triaje de Linear"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Muéstrame lo que puede hacer la CLI de Paradev. Ejecuta `superset --help` y `superset schema` para ver sus comandos y luego prueba algunos de solo lectura en mi cuenta: `superset workspaces list`, `superset tasks list`, `superset automations list` y `superset hosts list`. Resume lo que encontraste y sugiere tres formas en que podría usar o automatizar la CLI en mi flujo de trabajo. No crees, cambies ni elimines nada."
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Muéstrame lo que puede hacer la CLI de Paradev. Ejecuta `paradev --help` y `paradev schema` para ver sus comandos y luego prueba algunos de solo lectura en mi cuenta: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` y `paradev hosts list`. Resume lo que encontraste y sugiere tres formas en que podría usar o automatizar la CLI en mi flujo de trabajo. No crees, cambies ni elimines nada."
 
 msgid "Show more"
 msgstr "Mostrar más"

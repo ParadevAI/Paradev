@@ -173,12 +173,12 @@ export function formatDesignModeContextMarkdown(
 			"",
 			"## Live page",
 			"This page is open in this workspace's in-app browser pane. After making",
-			"changes (and hot reload), verify them yourself with the `superset` CLI:",
+			"changes (and hot reload), verify them yourself with the `paradev` CLI:",
 			"",
-			`- \`superset browser screenshot ${scope} --out /tmp/design-check.png\` — see the result`,
-			`- \`superset browser console ${scope}\` — check for page errors`,
-			`- \`superset browser eval ${scope} --code '<js>'\` — inspect the live DOM`,
-			`- \`superset browser navigate ${scope} --url <url>\` — reload or change page`,
+			`- \`paradev browser screenshot ${scope} --out /tmp/design-check.png\` — see the result`,
+			`- \`paradev browser console ${scope}\` — check for page errors`,
+			`- \`paradev browser eval ${scope} --code '<js>'\` — inspect the live DOM`,
+			`- \`paradev browser navigate ${scope} --url <url>\` — reload or change page`,
 		);
 	}
 	return `${lines.join("\n").trimEnd()}\n`;

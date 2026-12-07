@@ -73,7 +73,7 @@ export function chatContextLine(
 			continue;
 		}
 		const host = otherHostOf(target.workspaceId);
-		const command = `superset sessions read --workspace ${target.workspaceId} --session ${target.sessionId}${host && isPlainId(host) ? ` --host ${host}` : ""}`;
+		const command = `paradev sessions read --workspace ${target.workspaceId} --session ${target.sessionId}${host && isPlainId(host) ? ` --host ${host}` : ""}`;
 		lines.set(
 			command,
 			`- ${JSON.stringify(titleForAgent(chip.label))}: \`${command}\``,

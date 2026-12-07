@@ -54,7 +54,7 @@ export default async function CliAuthCodePage({
 								message: "Missing authorization code. Re-run",
 							}),
 						)}{" "}
-						<code>superset auth login</code>.
+						<code>paradev auth login</code>.
 					</p>
 				)}
 			</main>
