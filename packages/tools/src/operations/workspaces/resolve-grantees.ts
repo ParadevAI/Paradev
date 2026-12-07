@@ -1,5 +1,5 @@
-import { CLIError } from "@superset/cli-framework";
-import type { ApiClient } from "../../../lib/api-client";
+import type { ApiClient } from "../../context";
+import { ToolError } from "../../errors";
 
 export type Grantee =
 	| { kind: "user"; userId: string }
@@ -14,9 +14,9 @@ export async function resolveGrantees(
 	teams: string[],
 ): Promise<Grantee[]> {
 	if (users.length === 0 && teams.length === 0) {
-		throw new CLIError(
+		throw new ToolError(
 			"Nobody to share with",
-			"Pass --user <email|id> or --team <id>; list members with: paradev organization members list",
+			"Pass users (emails or ids) or teams (ids); organization_members_list or `paradev organization members list` lists the members",
 		);
 	}
 	const grantees: Grantee[] = [];
@@ -33,9 +33,9 @@ export async function resolveGrantees(
 			(candidate) => candidate.email.toLowerCase() === user.toLowerCase(),
 		);
 		if (!member) {
-			throw new CLIError(
+			throw new ToolError(
 				`No member with email ${user} in this organization`,
-				"Run: paradev organization members list",
+				"organization_members_list or `paradev organization members list` lists the members",
 			);
 		}
 		grantees.push({ kind: "user", userId: member.id });

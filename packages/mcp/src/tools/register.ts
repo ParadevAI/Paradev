@@ -5,18 +5,11 @@ import {
 	setServerToolCallEmitter,
 } from "../define-tool";
 import { registerOperation } from "../register-operation";
+import { WORKSPACE_BOARD_URI } from "../resources/workspace-board";
 
-import * as workspacesCreate from "./workspaces/create";
-import * as workspacesDelete from "./workspaces/delete";
-import * as workspacesList from "./workspaces/list";
-import * as workspacesUpdate from "./workspaces/update";
-
-const REGISTRARS = [
-	workspacesList,
-	workspacesCreate,
-	workspacesUpdate,
-	workspacesDelete,
-];
+const OPERATION_META: Record<string, Record<string, unknown>> = {
+	workspaces_list: { ui: { resourceUri: WORKSPACE_BOARD_URI } },
+};
 
 export interface RegisterToolsOptions {
 	onToolCall?: McpToolCallEmitter;
@@ -27,10 +20,7 @@ export function registerTools(
 	options?: RegisterToolsOptions,
 ): void {
 	setServerToolCallEmitter(server, options?.onToolCall);
-	for (const mod of REGISTRARS) {
-		mod.register(server);
-	}
 	for (const operation of OPERATIONS) {
-		registerOperation(server, operation);
+		registerOperation(server, operation, OPERATION_META[operation.name]);
 	}
 }

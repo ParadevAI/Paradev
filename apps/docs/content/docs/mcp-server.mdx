@@ -297,10 +297,21 @@ API keys grant full access to your organization. Never commit them. Use environm
 
 | Tool | Description |
 |------|-------------|
-| `workspaces_list` | List workspaces on a host (get the hostId from `hosts_list`) |
-| `workspaces_create` | Create a workspace on a host, optionally launching agents with per-launch model and effort overrides. On a host, pass `projectId` or `session: true` (a project-less session), not both; omitting both is an error |
-| `workspaces_update` | Update fields on a workspace on its host |
-| `workspaces_delete` | Delete a workspace by UUID on its host |
+| `workspaces_list` | List cloud workspaces (omit `hostId`) or the workspaces on a host (get the hostId from `hosts_list`), filtered by `search`, `project` or `tag` |
+| `workspaces_get` | Show one workspace's details: a cloud workspace's record, or a host workspace's branch, project and worktree |
+| `workspaces_create` | Create a workspace in the cloud or on a host, optionally launching agents with per-launch model and effort overrides. On a host, pass `projectId` or `session: true` (a project-less session), not both; omitting both is an error |
+| `workspaces_update` | Rename, retag or link a task to a workspace; for a cloud workspace also set visibility, labels or machine size |
+| `workspaces_delete` | Archive workspaces by UUID, in the cloud or on a host |
+| `workspaces_unarchive` | Restore an archived cloud workspace |
+| `workspaces_sleep` | Put a cloud workspace to sleep |
+| `workspaces_restart` | Restart a cloud workspace's terminals and agents |
+| `workspaces_open` | Resolve a workspace's desktop deep link |
+| `workspaces_activity` | Show a cloud workspace's timeline |
+| `workspaces_pull_requests` | List the pull requests of cloud workspaces |
+| `workspaces_description_set` | Set a cloud workspace's markdown description |
+| `workspaces_share_list` | Show who a cloud workspace is shared with |
+| `workspaces_share_add` | Share a cloud workspace with members or teams |
+| `workspaces_share_remove` | Stop sharing a cloud workspace with members or teams |
 
 ### Agents
 
