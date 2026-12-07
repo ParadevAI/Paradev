@@ -11,8 +11,8 @@ import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { FaSlack } from "react-icons/fa";
 import { initServerI18n } from "@/lib/i18n-server";
-import { api } from "@/trpc/server";
 import { IntegrationErrorHandler } from "../components/IntegrationErrorHandler";
+import { loadOrganizationPage } from "../utils/loadOrganizationPage";
 import { ConnectionControls } from "./components/ConnectionControls";
 
 export default async function SlackIntegrationPage() {
@@ -66,10 +66,11 @@ export default async function SlackIntegrationPage() {
 		},
 	};
 
-	const trpc = await api();
-	const organization = await trpc.user.myOrganization.query();
+	const loaded = await loadOrganizationPage((trpc, organizationId) => ({
+		connection: trpc.integration.slack.getConnection.query({ organizationId }),
+	}));
 
-	if (!organization) {
+	if (!loaded) {
 		return (
 			<div className="flex flex-col items-center justify-center py-16">
 				<p className="text-muted-foreground">
@@ -84,9 +85,8 @@ export default async function SlackIntegrationPage() {
 		);
 	}
 
-	const connection = await trpc.integration.slack.getConnection.query({
-		organizationId: organization.id,
-	});
+	const { organization, reads } = loaded;
+	const connection = await reads.connection;
 	const isConnected = !!connection;
 
 	return (
