@@ -1,4 +1,5 @@
 import type { OutboxEntry } from "@superset/chat/core";
+import { keepsUnsentPrompt } from "@superset/chat/react";
 import type { ComposerDraft } from "@superset/chat-ui/PromptInput";
 import { useEffect, useRef } from "react";
 import {
@@ -8,6 +9,7 @@ import {
 
 export function useRestoreUnsentPrompts(
 	draftKey: string,
+	sessionId: string,
 	outbox: OutboxEntry[],
 	draftOf: (entry: OutboxEntry) => ComposerDraft,
 ) {
@@ -20,13 +22,14 @@ export function useRestoreUnsentPrompts(
 			const unsent = outboxRef.current
 				.filter(
 					(entry) =>
-						entry.state === "failed" ||
-						(entry.state === "queued" && entry.attempts === 0),
+						(entry.state === "failed" ||
+							(entry.state === "queued" && entry.attempts === 0)) &&
+						!keepsUnsentPrompt(sessionId, entry.clientId),
 				)
 				.map((entry) => draftOfRef.current(entry))
 				.filter((draft) => !isEmptyDraft(draft));
 			if (unsent.length > 0) prependToDraft(draftKey, unsent);
 		},
-		[draftKey],
+		[draftKey, sessionId],
 	);
 }

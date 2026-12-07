@@ -25,25 +25,26 @@ let current: ChatSession;
 function Probe({
 	client,
 	sendEnabled,
+	draftKey = DRAFT_KEY,
 }: {
 	client: SessionClient;
 	sendEnabled: boolean;
+	draftKey?: string;
 }) {
 	current = useChatSession({ client, sendEnabled });
-	useRestoreUnsentPrompts(DRAFT_KEY, current.outbox, draftOf);
+	useRestoreUnsentPrompts(draftKey, client.sessionId, current.outbox, draftOf);
 	return null;
 }
 
 afterEach(cleanup);
 
-test("stopped-session replacement preserves unsent text without flushing on transcript reconnect", async () => {
-	let oldLive = true;
-	let prompts = 0;
+function fakeHost() {
+	const state = { oldLive: true, prompts: 0 };
 	const connections = new Map<string, (status: StreamStatus) => void>();
 	const makeClient = (sessionId: string): SessionClient => ({
 		sessionId,
 		getSession: async () => ({
-			live: sessionId === "old" ? oldLive : true,
+			live: sessionId === "old" ? state.oldLive : true,
 			session: null,
 			cursor: null,
 		}),
@@ -55,8 +56,9 @@ test("stopped-session replacement preserves unsent text without flushing on tran
 		getTurnChanges: async () => "unsupported",
 		undoTurnFiles: async () => "unsupported",
 		prompt: async () => {
-			prompts++;
-			if (sessionId === "old" && !oldLive) throw new Error("session stopped");
+			state.prompts++;
+			if (sessionId === "old" && !state.oldLive)
+				throw new Error("session stopped");
 			return { itemId: "prompt", queued: false };
 		},
 		removeQueuedPrompt: async () => {},
@@ -81,6 +83,11 @@ test("stopped-session replacement preserves unsent text without flushing on tran
 		},
 		close: () => connections.delete(sessionId),
 	});
+	return { state, connections, makeClient };
+}
+
+test("stopped-session replacement preserves unsent text without flushing on transcript reconnect", async () => {
+	const { state, connections, makeClient } = fakeHost();
 	const client = makeClient("old");
 	window.localStorage.setItem(DRAFT_KEY, "unfinished draft");
 	const view = render(<Probe key="old" client={client} sendEnabled />);
@@ -90,10 +97,10 @@ test("stopped-session replacement preserves unsent text without flushing on tran
 		current.sendPrompt([{ type: "text", text: "unsent message" }]);
 	});
 	view.rerender(<Probe key="old" client={client} sendEnabled={false} />);
-	oldLive = false;
+	state.oldLive = false;
 	act(() => connections.get("old")?.("open"));
 	await waitFor(() => expect(current.connection).toBe("open"));
-	expect(prompts).toBe(0);
+	expect(state.prompts).toBe(0);
 	expect(current.outbox).toMatchObject([{ state: "queued", attempts: 0 }]);
 	expect((await client.getSession()).live).toBe(false);
 	view.rerender(
@@ -104,7 +111,7 @@ test("stopped-session replacement preserves unsent text without flushing on tran
 	expect(draftText(draft.result.current.storedDraft?.segments ?? [])).toBe(
 		"unsent message\n\nunfinished draft",
 	);
-	expect(prompts).toBe(0);
+	expect(state.prompts).toBe(0);
 	view.unmount();
 	expect(
 		draftText(JSON.parse(window.localStorage.getItem(DRAFT_KEY) ?? "[]")),
@@ -122,10 +129,32 @@ test("replacement does not restore a prompt whose delivery is uncertain", () => 
 	};
 	const key = "chat-v3-draft:uncertain-outbox";
 	const hook = renderHook(
-		({ outbox }) => useRestoreUnsentPrompts(key, outbox, draftOf),
+		({ outbox }) => useRestoreUnsentPrompts(key, "session", outbox, draftOf),
 		{ initialProps: { outbox: [entry] } },
 	);
 	hook.rerender({ outbox: [{ ...entry, state: "queued" }] });
 	hook.unmount();
+	expect(window.localStorage.getItem(key)).toBeNull();
+});
+
+test("a prompt queued while the host is unreachable is sent once when the same chat mounts again, and the draft stays empty", async () => {
+	const { state, connections, makeClient } = fakeHost();
+	const key = "chat-v3-draft:remounted-outbox";
+	const first = makeClient("same");
+	const view = render(<Probe client={first} sendEnabled draftKey={key} />);
+	await waitFor(() => expect(current.connection).toBe("open"));
+	act(() => {
+		connections.get("same")?.("closed");
+		current.sendPrompt([{ type: "text", text: "queued message" }]);
+	});
+	view.unmount();
+	expect(window.localStorage.getItem(key)).toBeNull();
+
+	const again = render(
+		<Probe client={makeClient("same")} sendEnabled draftKey={key} />,
+	);
+	await waitFor(() => expect(state.prompts).toBe(1));
+	again.unmount();
+	expect(state.prompts).toBe(1);
 	expect(window.localStorage.getItem(key)).toBeNull();
 });

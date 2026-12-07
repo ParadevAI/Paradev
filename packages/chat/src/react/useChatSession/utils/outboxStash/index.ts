@@ -1,1 +1,5 @@
-export { stashOutbox, takeStashedOutbox } from "./outboxStash";
+export {
+	keepsUnsentPrompt,
+	stashOutbox,
+	takeStashedOutbox,
+} from "./outboxStash";

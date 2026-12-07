@@ -81,7 +81,13 @@ export class Outbox {
 			if (this.entries.has(entry.clientId)) continue;
 			this.entries.set(
 				entry.clientId,
-				entry.state === "inflight" ? { ...entry, state: "queued" } : entry,
+				entry.state === "inflight"
+					? {
+							...entry,
+							state: "queued",
+							attempts: Math.min(entry.attempts, this.maxAttempts - 1),
+						}
+					: entry,
 			);
 		}
 		this.notify();

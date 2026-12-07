@@ -28,7 +28,8 @@ import {
 	prefetchChatSession,
 	useChatSession,
 } from "./useChatSession";
-import { forgetSnapshot } from "./utils/snapshotCache";
+import { stashOutbox } from "./utils/outboxStash";
+import { cacheSnapshot, forgetSnapshot } from "./utils/snapshotCache";
 
 registerDom();
 const {
@@ -352,6 +353,7 @@ describe("useChatSession", () => {
 		act(() => {
 			session().sendPrompt([{ type: "text", text: "hello" }]);
 		});
+		const { clientId } = session().outbox[0] ?? { clientId: "" };
 		await domWaitFor(() => expect(prompts).toBe(1));
 		firstView.unmount();
 		first.close();
@@ -360,11 +362,60 @@ describe("useChatSession", () => {
 
 		const again = stack.makeClient({ transport: slowAnswers });
 		const view = render(<Probe client={again} />);
+		expect(session().outbox).toMatchObject([
+			{ clientId, state: "queued", attempts: 1 },
+		]);
 		await domWaitFor(() => expect(session().connection).toBe("open"));
 		await domWaitFor(() => expect(session().outbox).toHaveLength(0));
 		expect(prompts).toBe(1);
 		view.unmount();
 		again.close();
+		await stack.runtime.dispose();
+	});
+
+	test("sends a restored prompt that only a stale cached transcript shows as sent", async () => {
+		const elsewhere = await startStack();
+		const other = elsewhere.makeClient();
+		const otherView = render(<Probe client={other} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		act(() => {
+			session().sendPrompt([{ type: "text", text: "hello" }]);
+		});
+		const { clientId, commandId } = session().outbox[0] ?? {
+			clientId: "",
+			commandId: "",
+		};
+		await domWaitFor(() => expect(session().outbox).toHaveLength(0));
+		const stale = session().snapshot;
+		otherView.unmount();
+		other.close();
+		await elsewhere.runtime.dispose();
+
+		const stack = await startStack();
+		cacheSnapshot(stack.sessionId, stale);
+		stashOutbox(stack.sessionId, [
+			{
+				commandId,
+				clientId,
+				content: [{ type: "text", text: "hello" }],
+				state: "queued",
+				attempts: 0,
+				lastError: null,
+			},
+		]);
+		const client = stack.makeClient();
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().outbox).toHaveLength(0));
+		expect(
+			[...session().snapshot.items.values()].some(
+				(stored) =>
+					stored.item.kind === "user_message" &&
+					(stored.item as { clientId?: string }).clientId === clientId,
+			),
+		).toBe(true);
+		view.unmount();
+		client.close();
+		forgetSnapshot(stack.sessionId);
 		await stack.runtime.dispose();
 	});
 

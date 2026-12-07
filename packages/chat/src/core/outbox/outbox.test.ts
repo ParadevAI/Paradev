@@ -80,3 +80,25 @@ test("a prompt steers softly by default, hard on a pending approval, and not at 
 		}),
 	).toBe(undefined);
 });
+
+test("a restored send that used its last attempt gets one more", async () => {
+	const sent: string[] = [];
+	const outbox = new Outbox({
+		maxAttempts: 2,
+		send: async (entry) => {
+			sent.push(entry.clientId);
+		},
+	});
+	outbox.restore([
+		{
+			commandId: "command",
+			clientId: "client",
+			content: [{ type: "text", text: "hello" }],
+			state: "inflight",
+			attempts: 2,
+			lastError: null,
+		},
+	]);
+	await outbox.flush();
+	expect(sent).toEqual(["client"]);
+});

@@ -281,6 +281,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		snapshotRef.current = snapshot;
 	}, [snapshot]);
 	const [status, setStatus] = useState<ChatSessionStatus>("loading");
+	const [seededClient, setSeededClient] = useState<SessionClient | null>(null);
 	const [connection, setConnection] = useState<StreamStatus>("connecting");
 	const [history, setHistory] = useState<ChatHistoryStatus>("loaded");
 	const [outboxEntries, setOutboxEntries] = useState<OutboxEntry[]>([]);
@@ -325,7 +326,11 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 
 	useLayoutEffect(() => {
 		outbox.restore(takeStashedOutbox(client.sessionId));
-		return () => stashOutbox(client.sessionId, outbox.snapshot());
+		return () =>
+			stashOutbox(
+				client.sessionId,
+				sendEnabledRef.current ? outbox.snapshot() : [],
+			);
 	}, [client, outbox]);
 
 	useEffect(() => {
@@ -334,8 +339,10 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	}, [outbox]);
 
 	useEffect(() => {
-		if (outboxEntries.length > 0) confirmSeen(outbox, snapshot);
-	}, [outbox, outboxEntries.length, snapshot]);
+		if (seededClient === client && outboxEntries.length > 0) {
+			confirmSeen(outbox, snapshot);
+		}
+	}, [client, seededClient, outbox, outboxEntries.length, snapshot]);
 
 	useEffect(() => {
 		if (connection === "open" && sendEnabled) void outbox.flush();
@@ -568,6 +575,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				historyAttempts = 0;
 				loaded = true;
 				setHistory("loaded");
+				setSeededClient(client);
 			},
 			retry: () => {
 				if (cancelled || historyScheduled) return;
@@ -610,6 +618,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				);
 			}
 			loaded = seed !== null;
+			if (loaded || !session.session) setSeededClient(client);
 			setStatus("ready");
 			subscribe(seeded?.cursor ?? session.cursor);
 			if (!seed && session.session) scheduleHistory();
@@ -634,6 +643,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		if (primed) {
 			const seeded = applySeed({ kind: "outline", snapshot: primed }, false);
 			loaded = true;
+			setSeededClient(client);
 			setStatus("ready");
 			subscribe(seeded?.cursor ?? null);
 		} else {
