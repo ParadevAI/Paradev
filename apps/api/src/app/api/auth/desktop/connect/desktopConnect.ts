@@ -107,7 +107,7 @@ export async function desktopConnect(
 				desktopAuthBindingSetCookie(
 					{
 						state,
-						protocol: protocol ?? DEFAULT_DESKTOP_PROTOCOL,
+						protocol: protocol || DEFAULT_DESKTOP_PROTOCOL,
 						localCallback: boundLocalCallback,
 					},
 					{

@@ -12,6 +12,7 @@ const HAND_OFF_DELAY_MS = 2500;
 
 type Status =
 	| "ready"
+	| "retry"
 	| "finishing"
 	| "failed"
 	| "opening"
@@ -31,11 +32,13 @@ export function DesktopRedirect({
 
 	const open = async () => {
 		setStatus("finishing");
-		let handOff: DesktopHandOff | null = null;
+		let handOff: DesktopHandOff | null;
 		try {
 			handOff = await finish();
 		} catch (error) {
 			console.error("Failed to finish desktop sign-in:", error);
+			setStatus("retry");
+			return;
 		}
 		if (!handOff) {
 			setStatus("failed");
@@ -72,15 +75,19 @@ export function DesktopRedirect({
 		);
 	}
 
-	if (status === "ready" || status === "finishing") {
+	if (status === "ready" || status === "retry" || status === "finishing") {
 		return (
 			<DesktopAuthCard
 				title={<Trans>Finish signing in to {appName}</Trans>}
 				description={
-					<Trans>
-						Signed in as {email}. Continue only if you started this sign-in from{" "}
-						{appName}.
-					</Trans>
+					status === "retry" ? (
+						<Trans>Something went wrong. Please try again.</Trans>
+					) : (
+						<Trans>
+							Signed in as {email}. Continue only if you started this sign-in
+							from {appName}.
+						</Trans>
+					)
 				}
 			>
 				<Button disabled={status === "finishing"} onClick={open}>

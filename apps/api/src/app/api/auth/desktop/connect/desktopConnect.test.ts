@@ -140,3 +140,21 @@ test("final, stage, preview and non-GET requests retain existing OAuth path", as
 	);
 	expect(dependencies.lookup).not.toHaveBeenCalled();
 });
+
+test("an empty protocol binds the same default the success page uses", async () => {
+	const response = await desktopConnect(
+		new Request(`${base}?provider=google&state=test&protocol=`),
+		{ ...options(), enabled: "false" },
+	);
+	const value = response.headers
+		.getSetCookie()[1]
+		?.split("; ")[0]
+		?.split("=")[1];
+	expect(
+		verifyDesktopAuthBinding(
+			value,
+			{ state: "test", protocol: "superset", localCallback: null },
+			{ secret: "binding-secret", now: 1_000 },
+		),
+	).toBe(true);
+});

@@ -1,4 +1,6 @@
 export {
-	consumeDesktopAuthBinding,
+	claimDesktopAuthBinding,
+	clearDesktopAuthBinding,
+	type DesktopAuthBindingClaim,
 	hasDesktopAuthBinding,
 } from "./desktopAuthBindingCookie";

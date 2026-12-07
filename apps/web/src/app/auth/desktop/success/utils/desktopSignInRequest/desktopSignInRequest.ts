@@ -8,9 +8,9 @@ import {
 } from "../desktopCallbackTarget";
 
 export interface DesktopSignInParams {
-	state?: string;
-	protocol?: string;
-	localCallback?: string;
+	state?: string | string[];
+	protocol?: string | string[];
+	localCallback?: string | string[];
 }
 
 export interface DesktopSignInRequest {
@@ -18,11 +18,17 @@ export interface DesktopSignInRequest {
 	localCallbackUrl?: URL;
 }
 
-export function parseDesktopSignInRequest({
-	state,
-	protocol = DEFAULT_DESKTOP_PROTOCOL,
-	localCallback,
-}: DesktopSignInParams): DesktopSignInRequest | undefined {
+export function parseDesktopSignInRequest(
+	params: DesktopSignInParams,
+): DesktopSignInRequest | undefined {
+	const { state, localCallback } = params;
+	const protocol = params.protocol || DEFAULT_DESKTOP_PROTOCOL;
+	if (
+		typeof state !== "string" ||
+		typeof protocol !== "string" ||
+		(localCallback !== undefined && typeof localCallback !== "string")
+	)
+		return undefined;
 	if (!state || !isDesktopProtocol(protocol)) return undefined;
 	const localCallbackUrl = localCallback
 		? parseLoopbackCallback(localCallback)

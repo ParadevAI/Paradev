@@ -13,9 +13,9 @@ export default async function DesktopSuccessPage({
 	searchParams,
 }: {
 	searchParams: Promise<{
-		desktop_state?: string;
-		desktop_protocol?: string;
-		desktop_local_callback?: string;
+		desktop_state?: string | string[];
+		desktop_protocol?: string | string[];
+		desktop_local_callback?: string | string[];
 	}>;
 }) {
 	const i18n = await initServerI18n();
@@ -55,7 +55,7 @@ export default async function DesktopSuccessPage({
 	return (
 		<DesktopRedirect
 			email={session.user.email}
-			finish={finishDesktopSignIn.bind(null, params)}
+			finish={finishDesktopSignIn.bind(null, params, session.user.id)}
 		/>
 	);
 }

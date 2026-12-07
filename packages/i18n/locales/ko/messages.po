@@ -9378,7 +9378,7 @@ msgid "Finish review"
 msgstr "리뷰 마치기"
 
 msgid "Finish signing in to {appName}"
-msgstr "{appName} 로그인 완료"
+msgstr "{appName} 로그인 마치기"
 
 msgid "Finished"
 msgstr "완료"

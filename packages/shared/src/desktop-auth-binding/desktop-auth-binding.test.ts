@@ -34,6 +34,8 @@ test("rejects a different state, protocol or loopback port", () => {
 		{ ...binding, state: "state-b" },
 		{ ...binding, protocol: "superset-dev" },
 		{ ...binding, localCallback: "http://127.0.0.1:4444/auth/callback" },
+		{ ...binding, localCallback: "http://localhost:51741/auth/callback" },
+		{ ...binding, localCallback: "http://127.0.0.1:51741/auth/other" },
 		{ ...binding, localCallback: null },
 	]) {
 		expect(verifyDesktopAuthBinding(value, other, { secret, now })).toBe(false);

@@ -4,7 +4,11 @@ import { auth } from "@superset/auth/server";
 import { db } from "@superset/db/client";
 import { sessions } from "@superset/db/schema/auth";
 import { headers } from "next/headers";
-import { consumeDesktopAuthBinding } from "../../utils/desktopAuthBindingCookie";
+import {
+	claimDesktopAuthBinding,
+	clearDesktopAuthBinding,
+	hasDesktopAuthBinding,
+} from "../../utils/desktopAuthBindingCookie";
 import {
 	type DesktopSignInParams,
 	parseDesktopSignInRequest,
@@ -17,6 +21,7 @@ export interface DesktopHandOff {
 
 export async function finishDesktopSignIn(
 	params: DesktopSignInParams,
+	expectedUserId: string,
 ): Promise<DesktopHandOff | null> {
 	const request = parseDesktopSignInRequest(params);
 	if (!request) return null;
@@ -29,9 +34,11 @@ export async function finishDesktopSignIn(
 		console.error("Failed to get session for desktop auth:", error);
 		return null;
 	}
-	if (!session) return null;
+	if (!session || session.user.id !== expectedUserId) return null;
+	if (!(await hasDesktopAuthBinding(request.binding))) return null;
 
-	if (!(await consumeDesktopAuthBinding(request.binding))) return null;
+	const claim = await claimDesktopAuthBinding(request.binding);
+	if (!claim) return null;
 
 	// Desktop and web need independent sessions with separate activeOrganizationId
 	const userAgent = headersObj.get("user-agent") || "Paradev Desktop App";
@@ -45,15 +52,21 @@ export async function finishDesktopSignIn(
 	const now = new Date();
 	const expiresAt = new Date(Date.now() + 60 * 60 * 24 * 30 * 1000);
 
-	await db.insert(sessions).values({
-		token,
-		userId: session.user.id,
-		expiresAt,
-		ipAddress,
-		userAgent,
-		activeOrganizationId: session.session.activeOrganizationId,
-		updatedAt: now,
-	});
+	try {
+		await db.insert(sessions).values({
+			token,
+			userId: session.user.id,
+			expiresAt,
+			ipAddress,
+			userAgent,
+			activeOrganizationId: session.session.activeOrganizationId,
+			updatedAt: now,
+		});
+	} catch (error) {
+		await claim.release();
+		throw error;
+	}
+	await clearDesktopAuthBinding(request.binding);
 
 	const { state, protocol } = request.binding;
 	const url = `${protocol}://auth/callback?token=${encodeURIComponent(token)}&expiresAt=${encodeURIComponent(expiresAt.toISOString())}&state=${encodeURIComponent(state)}`;

@@ -89,3 +89,21 @@ export const Failed: Story = {
 		).toBeVisible();
 	},
 };
+
+export const Retry: Story = {
+	args: {
+		finish: fn(async (): Promise<DesktopHandOff | null> => {
+			throw new Error("network");
+		}),
+	},
+	play: async ({ canvasElement }) => {
+		await clickOpen(canvasElement);
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText("Something went wrong. Please try again."),
+		).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "Open Paradev" }),
+		).toBeEnabled();
+	},
+};
