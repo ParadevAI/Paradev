@@ -7,7 +7,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ViewInstance } from "react-native";
 import {
 	ActivityIndicator,
-	Linking,
 	Pressable,
 	RefreshControl,
 	ScrollView,
@@ -22,6 +21,7 @@ import {
 	useGithubConnection,
 } from "@/lib/github-connection";
 import { HeaderToolbar } from "@/lib/navigation";
+import { openUrl } from "@/lib/open-url";
 import { posthog } from "@/lib/posthog";
 import { HeaderNotice } from "@/screens/(authenticated)/components/HeaderNotice";
 import {
@@ -220,7 +220,7 @@ export function PullRequestScreen() {
 					</HeaderToolbar.MenuAction>
 					<HeaderToolbar.MenuAction
 						icon="openLink"
-						onPress={() => void Linking.openURL(detail.pullRequest.url)}
+						onPress={() => openUrl(detail.pullRequest.url)}
 					>
 						{t({
 							message: "Open in GitHub",

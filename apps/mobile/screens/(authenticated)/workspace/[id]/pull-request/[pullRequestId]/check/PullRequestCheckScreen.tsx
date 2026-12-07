@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
-import { Linking, View } from "react-native";
+import { View } from "react-native";
+import { openUrl } from "@/lib/open-url";
 import { CheckDetailSheet } from "../components/CheckDetailSheet";
 import { usePullRequestRoute } from "../usePullRequestRoute";
 
@@ -18,7 +19,7 @@ export function PullRequestCheckScreen() {
 			onOpenInGitHub={
 				check.detailsUrl
 					? () => {
-							if (check.detailsUrl) Linking.openURL(check.detailsUrl);
+							if (check.detailsUrl) openUrl(check.detailsUrl);
 						}
 					: undefined
 			}

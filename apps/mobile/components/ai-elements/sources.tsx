@@ -1,6 +1,5 @@
 import { Plural } from "@lingui/react/macro";
 import { useControllableState } from "@rn-primitives/hooks";
-import * as Linking from "expo-linking";
 import { BookIcon, ChevronDownIcon } from "lucide-react-native";
 import { createContext, useContext, useMemo } from "react";
 import { Pressable, View } from "react-native";
@@ -12,6 +11,7 @@ import {
 } from "@/components/ui/collapsible";
 import { Icon } from "@/components/ui/icon";
 import { Text, TextClassContext } from "@/components/ui/text";
+import { openUrl } from "@/lib/open-url";
 import { cn } from "@/lib/utils";
 
 interface SourcesContextValue {
@@ -125,7 +125,7 @@ export const Source = ({ href, title, children, ...props }: SourceProps) => (
 		className="flex-row items-center gap-2"
 		onPress={() => {
 			if (href) {
-				Linking.openURL(href);
+				openUrl(href);
 			}
 		}}
 		{...props}
