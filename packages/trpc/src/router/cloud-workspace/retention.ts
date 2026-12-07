@@ -15,6 +15,7 @@ import {
 	listProjectSandboxes,
 } from "../../lib/sandbox";
 import { isProductionDeployment } from "../../lib/sandbox/environment-build/deployment";
+import { DEV_BOX_NAME_PATTERN } from "../chats/turns/vercel-boxes";
 import { namedDrives, namedSandboxes, teardownBox } from "./teardown";
 import {
 	DAY_MS,
@@ -201,9 +202,11 @@ export async function selectCloudWorkspaceRetention({
 		"boxes no live row names": boxes.map((box) => ({
 			keep: named.has(box.name)
 				? "a production row names it"
-				: now - box.createdAt < LEFTOVER_AGE_MS
-					? "made less than 7 days ago"
-					: undefined,
+				: DEV_BOX_NAME_PATTERN.test(box.name)
+					? "a Dev's box, which chats keep and remove"
+					: now - box.createdAt < LEFTOVER_AGE_MS
+						? "made less than 7 days ago"
+						: undefined,
 			item: {
 				rule: "box",
 				name: box.name,
