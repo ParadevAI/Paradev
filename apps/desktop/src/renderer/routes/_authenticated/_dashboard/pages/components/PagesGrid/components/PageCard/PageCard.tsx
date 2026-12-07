@@ -57,7 +57,7 @@ interface PageCardProps {
 	onOpen: (page: PageCardItem, event: MouseEvent) => void;
 	onTogglePin: (pageId: string) => void;
 	onSetArchived: (pageId: string, archived: boolean) => Promise<void>;
-	onRequestDelete: (page: PageCardItem, menuButton: HTMLElement | null) => void;
+	onRequestDelete: (page: PageCardItem) => void;
 	onDuplicate: (pageId: string, title: string) => Promise<void>;
 }
 
@@ -97,7 +97,6 @@ export const PageCard = memo(function PageCard({
 	const trigger = useCommentPreview({ eligible: preview !== null });
 	const panelDomId = useId();
 
-	const menuButtonRef = useRef<HTMLButtonElement>(null);
 	const duplicating = useRef(false);
 	const duplicate = async () => {
 		if (duplicating.current) return;
@@ -219,7 +218,7 @@ export const PageCard = memo(function PageCard({
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<Button
-						ref={menuButtonRef}
+						data-page-menu={page.id}
 						type="button"
 						variant="ghost"
 						size="icon-sm"
@@ -264,7 +263,7 @@ export const PageCard = memo(function PageCard({
 					{isOwner ? (
 						<DropdownMenuItem
 							variant="destructive"
-							onSelect={() => onRequestDelete(page, menuButtonRef.current)}
+							onSelect={() => onRequestDelete(page)}
 						>
 							<Trash2 className="size-4" />
 							<Trans>Delete</Trans>

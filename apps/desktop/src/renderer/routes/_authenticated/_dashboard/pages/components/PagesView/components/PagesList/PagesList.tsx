@@ -32,11 +32,6 @@ const TABS: Array<{ value: PageScope }> = [
 
 const ARCHIVED_TAB = "archived";
 
-interface DeleteTarget {
-	page: PageCardItem;
-	menuButton: HTMLElement | null;
-}
-
 export interface PagesListProps {
 	search: string;
 	scope: PageScope;
@@ -260,15 +255,12 @@ export function PagesList({
 		[duplicatePage, t],
 	);
 
-	const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+	const [deleteTarget, setDeleteTarget] = useState<PageCardItem | null>(null);
 	const [deleteOpen, setDeleteOpen] = useState(false);
-	const requestDelete = useCallback(
-		(page: PageCardItem, menuButton: HTMLElement | null) => {
-			setDeleteTarget({ page, menuButton });
-			setDeleteOpen(true);
-		},
-		[],
-	);
+	const requestDelete = useCallback((page: PageCardItem) => {
+		setDeleteTarget(page);
+		setDeleteOpen(true);
+	}, []);
 
 	const tabLabels: Record<PageScope, string> = {
 		all: t({ message: "All" }),
@@ -460,17 +452,21 @@ export function PagesList({
 					<DeletePageDialog
 						open={deleteOpen}
 						onOpenChange={setDeleteOpen}
-						title={deleteTarget.page.title}
-						versionCount={deleteTarget.page.latestVersion ?? 1}
+						title={deleteTarget.title}
+						versionCount={deleteTarget.latestVersion ?? 1}
 						onConfirm={async () => {
-							await deletePage({ id: deleteTarget.page.id });
+							await deletePage({ id: deleteTarget.id });
 							toast.success(t({ message: "Page deleted" }));
 						}}
 						onCloseAutoFocus={(event) => {
 							event.preventDefault();
-							if (deleteTarget.menuButton?.isConnected) {
-								deleteTarget.menuButton.focus();
-							}
+							const menuButtons =
+								scrollRef.current?.querySelectorAll<HTMLElement>(
+									"[data-page-menu]",
+								) ?? [];
+							[...menuButtons]
+								.find((button) => button.dataset.pageMenu === deleteTarget.id)
+								?.focus();
 						}}
 					/>
 				) : null}

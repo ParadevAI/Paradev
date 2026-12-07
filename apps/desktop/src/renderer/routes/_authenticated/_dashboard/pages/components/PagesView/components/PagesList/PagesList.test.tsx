@@ -22,6 +22,7 @@ const { act, cleanup, fireEvent, render, waitFor } = await import(
 );
 const { cloudTrpc } = await import("renderer/lib/cloud-trpc");
 const { PagesList } = await import("./PagesList");
+const { Toaster } = await import("@superset/ui/sonner");
 
 type Input = Record<string, unknown>;
 
@@ -168,6 +169,7 @@ function renderList({
 				onCreateWithAgent={mock()}
 				searchDebounceMs={5}
 			/>
+			<Toaster />
 		</cloudTrpc.Provider>,
 	);
 	const settled = () =>
@@ -549,14 +551,15 @@ describe("PagesList delete dialog", () => {
 		await waitFor(() => expect(deleteInputs).toEqual([{ id: "b" }]));
 	});
 
-	test("stays open and keeps the card when the delete fails", async () => {
+	test("stays open, says why and keeps the card when the delete fails", async () => {
 		answerDelete = () => {
-			throw new Error("Refused");
+			throw new Error("A publish is in progress");
 		};
 		const view = await renderOwnPages(["a"]);
 		await askToDelete(view, "a");
 		fireEvent.click(view.getByRole("button", { name: "Delete page" }));
 		await waitFor(() => expect(deleteInputs).toEqual([{ id: "a" }]));
+		expect(await view.findByText("A publish is in progress")).toBeTruthy();
 		await waitFor(() =>
 			expect(
 				view
@@ -566,5 +569,43 @@ describe("PagesList delete dialog", () => {
 		);
 		expect(view.getByRole("alertdialog")).toBeTruthy();
 		expect(view.getByText("Page a")).toBeTruthy();
+	});
+
+	test("gives focus to the card's menu button after a failed delete put the card back", async () => {
+		let refuse = () => {};
+		answerDelete = () =>
+			new Promise((_, reject) => {
+				refuse = () => reject(new Error("A publish is in progress"));
+			});
+		const view = await renderOwnPages(["a"]);
+		await askToDelete(view, "a");
+		fireEvent.click(view.getByRole("button", { name: "Delete page" }));
+		await waitFor(() =>
+			expect(
+				view.queryByRole("button", { name: "Actions for Page a" }),
+			).toBeNull(),
+		);
+		await act(async () => refuse());
+		await view.findByText("A publish is in progress");
+		await waitFor(() =>
+			expect(
+				view.getByRole("button", { name: "Cancel" }).hasAttribute("disabled"),
+			).toBe(false),
+		);
+		fireEvent.click(view.getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(view.queryByRole("alertdialog")).toBeNull());
+		const trigger = view.getByRole("button", { name: "Actions for Page a" });
+		await waitFor(() => expect(document.activeElement === trigger).toBe(true));
+	});
+
+	test("does not close on Escape while the delete is in flight", async () => {
+		answerDelete = neverAnswers;
+		const view = await renderOwnPages(["a", "b"]);
+		await askToDelete(view, "a");
+		fireEvent.click(view.getByRole("button", { name: "Delete page" }));
+		await view.findByRole("button", { name: "Deleting…" });
+		fireEvent.keyDown(view.getByRole("alertdialog"), { key: "Escape" });
+		expect(view.getByRole("alertdialog").textContent).toContain("Page a");
+		expect(view.getByRole("button", { name: "Deleting…" })).toBeTruthy();
 	});
 });

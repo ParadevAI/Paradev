@@ -34,7 +34,7 @@ interface PagesGridProps {
 	onOpen: (page: PageCardItem, event: React.MouseEvent) => void;
 	onTogglePin: (pageId: string) => void;
 	onSetArchived: (pageId: string, archived: boolean) => Promise<void>;
-	onRequestDelete: (page: PageCardItem, menuButton: HTMLElement | null) => void;
+	onRequestDelete: (page: PageCardItem) => void;
 	onDuplicate: (pageId: string, title: string) => Promise<void>;
 }
 

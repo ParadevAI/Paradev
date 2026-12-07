@@ -56,7 +56,12 @@ export function DeletePageDialog({
 
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
-			<AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
+			<AlertDialogContent
+				onCloseAutoFocus={onCloseAutoFocus}
+				onEscapeKeyDown={(event) => {
+					if (busy) event.preventDefault();
+				}}
+			>
 				<AlertDialogHeader>
 					<AlertDialogTitle>
 						<Trans>Delete “{title}”?</Trans>
