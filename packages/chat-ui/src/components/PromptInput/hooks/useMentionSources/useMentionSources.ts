@@ -15,6 +15,8 @@ export type MentionSection = {
 	isLoading: boolean;
 };
 
+export type MentionFailure = { providerId: string; name: string };
+
 export function matchesQuery(
 	entry: ComposerMentionEntry,
 	query: string,
@@ -31,7 +33,7 @@ export function useMentionSources(
 	providers: ComposerMentionProvider[],
 	menuOpen: boolean,
 	query: string,
-): MentionSection[] {
+): { sections: MentionSection[]; failedProviders: MentionFailure[] } {
 	const [staticEntries, setStaticEntries] = useState<
 		Record<string, ComposerMentionEntry[]>
 	>({});
@@ -108,7 +110,7 @@ export function useMentionSources(
 		return () => controller.abort();
 	}, [menuOpen, query, providers]);
 
-	return useMemo(() => {
+	const sections = useMemo(() => {
 		const sections: MentionSection[] = [];
 		const sorted = [...providers].sort((a, b) => a.priority - b.priority);
 		for (const provider of sorted) {
@@ -151,4 +153,15 @@ export function useMentionSources(
 		query,
 		t,
 	]);
+
+	const failedProviders = useMemo(
+		() =>
+			[...providers]
+				.sort((a, b) => a.priority - b.priority)
+				.filter((provider) => searchFailed[provider.id] === true)
+				.map((provider) => ({ providerId: provider.id, name: provider.title })),
+		[providers, searchFailed],
+	);
+
+	return { sections, failedProviders };
 }

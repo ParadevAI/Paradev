@@ -333,6 +333,62 @@ export const MentionSearchFailed: Story = {
 	},
 };
 
+const FAILS_ON_QUERY: ComposerMentionProvider = {
+	...FAILING_SEARCH,
+	source: {
+		kind: "search",
+		emptyState: "No matching issues",
+		search: (query) =>
+			query === ""
+				? Promise.resolve([])
+				: Promise.reject(new Error("gh is not signed in")),
+	},
+};
+
+export const MentionSearchFailsForQuery: Story = {
+	args: { mentionProviders: [...MENTION_PROVIDERS, FAILS_ON_QUERY] },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await typeInEditor(canvasElement, "@");
+		await expect(await canvas.findByText("No matching issues")).toBeVisible();
+		await userEvent.keyboard("av");
+		await waitFor(() =>
+			expect(canvas.getByRole("option", { name: /Avi Peltz/ })).toBeVisible(),
+		);
+		await waitFor(() =>
+			expect(canvas.getByRole("status")).toHaveTextContent(
+				"Issues: search failed",
+			),
+		);
+		await expect(
+			within(canvas.getByRole("listbox")).queryByText("Search failed"),
+		).not.toBeInTheDocument();
+	},
+};
+
+export const MentionSearchFailsWhileTyping: Story = {
+	args: { mentionProviders: [...MENTION_PROVIDERS, FAILING_SEARCH] },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await typeInEditor(canvasElement, "@av");
+		await waitFor(() =>
+			expect(canvas.getByRole("option", { name: /Avi Peltz/ })).toBeVisible(),
+		);
+		await waitFor(() =>
+			expect(canvas.getByRole("status")).toHaveTextContent(
+				"Issues: search failed",
+			),
+		);
+		await userEvent.keyboard("zz");
+		await waitFor(() =>
+			expect(canvas.queryByRole("listbox")).not.toBeInTheDocument(),
+		);
+		await expect(canvas.getByRole("status")).toHaveTextContent(
+			"Issues: search failed",
+		);
+	},
+};
+
 export const BrowseMenu: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

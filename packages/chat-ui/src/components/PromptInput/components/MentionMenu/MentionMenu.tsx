@@ -4,13 +4,14 @@ import { useLingui } from "@lingui/react/macro";
 import { cn } from "@superset/ui/utils";
 import { type ReactNode, useId } from "react";
 import { useActiveDescendant } from "../../hooks/useActiveDescendant";
+import type { MentionFailure } from "../../hooks/useMentionSources";
 import { MentionList, type MentionListProps } from "../MentionList";
-import { useFailedProviders } from "./hooks/useFailedProviders";
 
 export type MentionMenuProps = Omit<MentionListProps, "listboxId"> & {
 	header?: ReactNode;
 	label?: string;
 	activeDescendantOwner?: HTMLElement | null;
+	failedProviders?: MentionFailure[];
 };
 
 export function MentionMenu({
@@ -18,6 +19,7 @@ export function MentionMenu({
 	header,
 	label,
 	activeDescendantOwner,
+	failedProviders,
 	...list
 }: MentionMenuProps) {
 	const { t } = useLingui();
@@ -28,8 +30,24 @@ export function MentionMenu({
 		listboxId,
 		list.selectedIndex,
 	);
-	const failed = useFailedProviders(list.sections, label ?? "");
-	if (!isOpen) return null;
+	const failed =
+		failedProviders ??
+		list.sections
+			.filter((section) => section.error != null)
+			.map((section) => ({
+				providerId: section.providerId,
+				name: section.title || (label ?? ""),
+			}));
+	const announcer = (
+		<output className="sr-only" aria-atomic="false" aria-relevant="additions">
+			{failed.map(({ providerId, name }) => (
+				<span key={providerId}>
+					{t({ message: `${name}: search failed` })}{" "}
+				</span>
+			))}
+		</output>
+	);
+	if (!isOpen) return announcer;
 	return (
 		<div
 			{...(header ? { role: "dialog", "aria-label": label } : {})}
@@ -39,13 +57,7 @@ export function MentionMenu({
 			)}
 		>
 			{header}
-			<output className="sr-only" aria-atomic="false" aria-relevant="additions">
-				{failed.map(({ providerId, name }) => (
-					<span key={providerId}>
-						{t({ message: `${name}: search failed` })}{" "}
-					</span>
-				))}
-			</output>
+			{announcer}
 			<div
 				id={listboxId}
 				role="listbox"
