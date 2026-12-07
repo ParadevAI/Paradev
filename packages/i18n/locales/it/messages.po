@@ -497,7 +497,6 @@ msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{0} file esistono già in {where}. Vuoi sostituirli?"
 
 #. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB-ore"
 
@@ -815,9 +814,6 @@ msgstr "{agentLabel} non ti permette di inviare messaggi ai suoi sottoagenti."
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "Le sessioni di {agents} riprendono quando apri il loro workspace."
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount} ({hoursLabel} GB-ore)"
 
 msgid "{appName} may be closed"
 msgstr "{appName} potrebbe essere chiuso"
@@ -1417,9 +1413,6 @@ msgstr "{pullRequests} · verso {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# messaggio in attesa nella coda} other {# messaggi in attesa nella coda}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "{rate} per GB-ora. Usate dopo l’utilizzo incluso nel piano e non scadono mai."
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}% letto"
@@ -2390,11 +2383,11 @@ msgstr "{added} aggiunto"
 msgid "Added {added} files to {where}"
 msgstr "Aggiunti {added} file a {where}"
 
+msgid "Added {added} of credits."
+msgstr "Aggiunti {added} di crediti."
+
 msgid "Added {addedOn}"
 msgstr "Aggiunta il {addedOn}"
-
-msgid "Added {bought} GB-hours."
-msgstr "Aggiunte {bought} GB-ore."
 
 msgid "Added {count} environment variables"
 msgstr "{count} variabili d’ambiente aggiunte"
@@ -2886,8 +2879,8 @@ msgstr "Anche: @superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "Sai sempre quale agente ha bisogno di te, con notifiche che portano dritte all'agente bloccato."
 
-msgid "Amount of GB-hours"
-msgstr "Quantità di GB-ore"
+msgid "Amount"
+msgstr "Importo"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "Un agente completa modifiche su più file dall'inizio alla fine."
@@ -4049,17 +4042,14 @@ msgstr "Schiaccia bottoni"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "Pulsanti, interruttori e affordance da tastiera"
 
-msgid "Buy"
-msgstr "Acquista"
+msgid "Buy {total} of credits"
+msgstr "Acquista {total} di crediti"
 
 msgid "Buy credits"
 msgstr "Acquista crediti"
 
-msgid "Buy for {total}"
-msgstr "Acquista per {total}"
-
-msgid "Buy GB-hours"
-msgstr "Acquista GB-ore"
+msgid "Buy this amount"
+msgstr "Acquista questo importo"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -7076,6 +7066,9 @@ msgstr "Le credenziali restano sul server"
 msgid "Credit balance"
 msgstr "Saldo crediti"
 
+msgid "Credits"
+msgstr "Crediti"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "Componenti trasversali che vivono fuori da packages/ui — controlla qui prima di crearne uno nuovo"
 
@@ -7120,12 +7113,6 @@ msgstr "Personalizzato"
 
 msgid "Custom agent…"
 msgstr "Agente personalizzato…"
-
-msgid "Custom amount"
-msgstr "Quantità personalizzata"
-
-msgid "Custom amount of GB-hours"
-msgstr "Numero personalizzato di GB-ore"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "Componenti personalizzati oltre al set shadcn"
@@ -8460,8 +8447,8 @@ msgstr "Inserisci un valore."
 msgid "Enter a whole number"
 msgstr "Inserisci un numero intero"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "Inserisci un numero intero da {minHours} a {maxHours} GB-ore."
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "Inserisci un importo da {minimum} a {maximum}."
 
 msgid "Enter new value"
 msgstr "Inserisci un nuovo valore"
@@ -9020,9 +9007,6 @@ msgstr "Apertura della nuova finestra non riuscita: {0}"
 
 msgid "Failed to open new window: {message}"
 msgstr "Apertura della nuova finestra non riuscita: {message}"
-
-msgid "Failed to open the billing portal"
-msgstr "Apertura del portale di fatturazione non riuscita"
 
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
@@ -12717,6 +12701,9 @@ msgstr "Riduci"
 msgid "Minimize GitHub issues"
 msgstr "Riduci le issue GitHub"
 
+msgid "Minimum {minimum}"
+msgstr "Minimo {minimum}"
+
 msgid "Minimum contrast"
 msgstr "Contrasto minimo"
 
@@ -15239,6 +15226,13 @@ msgstr "Originali"
 msgid "Other"
 msgstr "Altri"
 
+msgctxt "amount"
+msgid "Other"
+msgstr "Altro"
+
+msgid "Other amount"
+msgstr "Altro importo"
+
 msgid "Other apps"
 msgstr "Altre app"
 
@@ -17198,6 +17192,9 @@ msgstr "Spostamento…"
 
 msgid "Remaining"
 msgstr "Rimanente"
+
+msgid "Remaining balance"
+msgstr "Saldo residuo"
 
 msgid "rematch"
 msgstr "rivincita"
@@ -22224,9 +22221,6 @@ msgstr "Thread"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Tre passaggi · tocca packages/ui e apps/desktop"
 
-msgid "Threshold"
-msgstr "Soglia"
-
 msgid "Ticket to production under one day, median"
 msgstr "Dal ticket alla produzione in meno di un giorno, mediana"
 
@@ -22428,9 +22422,6 @@ msgstr "Livello massimo. Non resta altro da superare."
 msgid "top-level only"
 msgstr "solo primo livello"
 
-msgid "Top-up amount"
-msgstr "Quantità di ricarica"
-
 msgid "Topic"
 msgstr "Argomento"
 
@@ -22445,6 +22436,9 @@ msgstr "Automazioni totali"
 
 msgid "Total cost"
 msgstr "Costo totale"
+
+msgid "Total due"
+msgstr "Totale dovuto"
 
 msgid "Total spend"
 msgstr "Spesa totale"
@@ -23826,11 +23820,11 @@ msgstr "Quando scatta un trigger, il Mac scelto apre un nuovo workspace e l'agen
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Se disattivato, nient'altro può accedere ai file e agli strumenti di questo dispositivo. Puoi comunque connetterti a sandbox remote da qui. <0>Scopri di più<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Quando il saldo totale (quota e crediti) scende sotto"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Quando il saldo totale (quota e crediti) scende sotto {threshold}, vengono aggiunti {amount}."
+
+msgid "When the whole balance falls below"
+msgstr "Quando il saldo totale scende sotto"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Dove si aprono i badge delle porte rilevate nella barra laterale quando li clicchi."

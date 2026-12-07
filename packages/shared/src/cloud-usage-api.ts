@@ -189,6 +189,12 @@ export const creditQuoteSchema = z
 			.describe(
 				"What buying this amount charges: whole pack units, never more than the amount. Null outside the purchase minimum and maximum.",
 			),
+		thresholdUsd: z
+			.number()
+			.nullable()
+			.describe(
+				"The auto top-up threshold this amount sets: whole pack units, never more than the amount. Null outside the threshold minimum and maximum.",
+			),
 	})
 	.nullable()
 	.describe("Null when the plan sells no credits.");

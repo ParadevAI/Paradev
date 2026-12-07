@@ -1,16 +1,24 @@
 import { Trans } from "@lingui/react/macro";
+import {
+	type BillingDetailsData,
+	PaymentMethodLabel,
+} from "@superset/ui/billing-details";
 import { BillingUsageCard, CreditBalance } from "@superset/ui/cloud-usage-page";
 import { PageLink } from "@superset/ui/page-link";
 import { Link } from "@tanstack/react-router";
+import stripeLinkIcon from "renderer/assets/stripe-link.png";
 import { useCloudUsageEnabled } from "renderer/hooks/useCloudUsageEnabled";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { CARD_BRAND_ICONS } from "../../constants";
 
 interface CloudUsageCardProps {
 	organizationId: string | null;
 	canBuy: boolean;
 	isBuyOpen: boolean;
 	onBuyOpenChange: (open: boolean) => void;
+	paymentMethod: BillingDetailsData["paymentMethod"] | undefined;
+	onEditPaymentMethod: () => void;
 }
 
 export function CloudUsageCard({
@@ -18,6 +26,8 @@ export function CloudUsageCard({
 	canBuy,
 	isBuyOpen,
 	onBuyOpenChange,
+	paymentMethod,
+	onEditPaymentMethod,
 }: CloudUsageCardProps) {
 	const utils = cloudTrpc.useUtils();
 	const { data: usage } = cloudTrpc.billing.cloudUsage.useQuery(undefined);
@@ -42,13 +52,22 @@ export function CloudUsageCard({
 					)
 				}
 			/>
-			{usage.pack && organizationId && (
+			{usage.creditsUsd && organizationId && (
 				<CreditBalance
 					organizationId={organizationId}
-					pack={usage.pack}
-					autoTopup={usage.autoTopup}
 					boughtUsd={usage.bought?.remainingUsd ?? 0}
 					creditsUsd={usage.creditsUsd}
+					paymentMethod={
+						paymentMethod && (
+							<PaymentMethodLabel
+								paymentMethod={paymentMethod}
+								linkIconSrc={stripeLinkIcon}
+								cardBrandIconSrcs={CARD_BRAND_ICONS}
+							/>
+						)
+					}
+					onEditPaymentMethod={onEditPaymentMethod}
+					quote={(usd) => utils.billing.creditQuote.fetch({ usd })}
 					canBuy={canBuy}
 					isBuyOpen={isBuyOpen}
 					onBuyOpenChange={onBuyOpenChange}

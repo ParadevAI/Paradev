@@ -497,7 +497,6 @@ msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where}에 파일 {0}개가 이미 있습니다. 바꿀까요?"
 
 #. placeholder {0}: formatNumber(gbHours, { maximumFractionDigits: 0 })
-#. placeholder {0}: formatNumber(hours)
 msgid "{0} GB-hours"
 msgstr "{0} GB 시간"
 
@@ -815,9 +814,6 @@ msgstr "{agentLabel}에서는 서브 에이전트에게 메시지를 보낼 수 
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "{agents} 세션은 해당 워크스페이스를 열면 재개됩니다."
-
-msgid "{amount} ({hoursLabel} GB-hours)"
-msgstr "{amount} ({hoursLabel} GB 시간)"
 
 msgid "{appName} may be closed"
 msgstr "{appName}이 종료되었을 수 있습니다"
@@ -1417,9 +1413,6 @@ msgstr "{pullRequests} · 대상 {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {대기열에서 대기 중인 메시지 #개} other {대기열에서 대기 중인 메시지 #개}}"
-
-msgid "{rate} per GB-hour. Used after the plan's included usage, and never expire."
-msgstr "GB-시간당 {rate}. 플랜에 포함된 사용량 다음에 사용되며 만료되지 않습니다."
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}% 읽음"
@@ -2390,11 +2383,11 @@ msgstr "{added} 추가됨"
 msgid "Added {added} files to {where}"
 msgstr "{where}에 파일 {added}개를 추가했습니다"
 
+msgid "Added {added} of credits."
+msgstr "{added} 상당의 크레딧을 추가했습니다."
+
 msgid "Added {addedOn}"
 msgstr "{addedOn}에 추가됨"
-
-msgid "Added {bought} GB-hours."
-msgstr "{bought} GB 시간을 추가했습니다."
 
 msgid "Added {count} environment variables"
 msgstr "환경 변수 {count}개 추가됨"
@@ -2886,8 +2879,8 @@ msgstr "참고: @superset/ui/spinner"
 msgid "Always know which agent needs you, with notifications that deep-link straight to the blocked agent."
 msgstr "어떤 에이전트가 나를 필요로 하는지 항상 알 수 있습니다. 알림을 누르면 막힌 에이전트로 바로 이동합니다."
 
-msgid "Amount of GB-hours"
-msgstr "GB-시간 수량"
+msgid "Amount"
+msgstr "금액"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "에이전트가 여러 파일에 걸친 변경을 처음부터 끝까지 완료합니다."
@@ -4049,17 +4042,14 @@ msgstr "버튼 누르는 사람"
 msgid "Buttons, toggles, and keyboard affordances"
 msgstr "버튼, 토글, 키보드 어포던스"
 
-msgid "Buy"
-msgstr "구매"
+msgid "Buy {total} of credits"
+msgstr "{total} 상당의 크레딧 구매"
 
 msgid "Buy credits"
 msgstr "크레딧 구매"
 
-msgid "Buy for {total}"
-msgstr "{total}에 구매"
-
-msgid "Buy GB-hours"
-msgstr "GB 시간 구매"
+msgid "Buy this amount"
+msgstr "이 금액 구매"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -7076,6 +7066,9 @@ msgstr "자격 증명은 서버에 보관됩니다"
 msgid "Credit balance"
 msgstr "크레딧 잔액"
 
+msgid "Credits"
+msgstr "크레딧"
+
 msgid "Cross-feature components living outside packages/ui — check here before building a new one"
 msgstr "packages/ui 밖에 있는 기능 공통 컴포넌트 — 새로 만들기 전에 여기를 확인하세요"
 
@@ -7120,12 +7113,6 @@ msgstr "사용자 지정"
 
 msgid "Custom agent…"
 msgstr "사용자 지정 에이전트…"
-
-msgid "Custom amount"
-msgstr "직접 입력"
-
-msgid "Custom amount of GB-hours"
-msgstr "GB 시간 직접 입력"
 
 msgid "Custom components beyond the shadcn set"
 msgstr "shadcn 세트를 넘어선 커스텀 컴포넌트"
@@ -8460,8 +8447,8 @@ msgstr "값을 입력하세요."
 msgid "Enter a whole number"
 msgstr "정수 입력"
 
-msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
-msgstr "{minHours}에서 {maxHours} GB 시간 사이의 정수를 입력하세요."
+msgid "Enter an amount from {minimum} to {maximum}."
+msgstr "{minimum}~{maximum} 사이의 금액을 입력하세요."
 
 msgid "Enter new value"
 msgstr "새 값 입력"
@@ -9020,9 +9007,6 @@ msgstr "새 창을 열지 못했습니다: {0}"
 
 msgid "Failed to open new window: {message}"
 msgstr "새 창을 열지 못했습니다: {message}"
-
-msgid "Failed to open the billing portal"
-msgstr "결제 포털을 열지 못했습니다"
 
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
@@ -12717,6 +12701,9 @@ msgstr "최소화"
 msgid "Minimize GitHub issues"
 msgstr "GitHub 이슈 최소화"
 
+msgid "Minimum {minimum}"
+msgstr "최소 {minimum}"
+
 msgid "Minimum contrast"
 msgstr "최소 대비"
 
@@ -15239,6 +15226,13 @@ msgstr "오리지널"
 msgid "Other"
 msgstr "기타"
 
+msgctxt "amount"
+msgid "Other"
+msgstr "기타"
+
+msgid "Other amount"
+msgstr "기타 금액"
+
 msgid "Other apps"
 msgstr "다른 앱"
 
@@ -17198,6 +17192,9 @@ msgstr "이동하는 중…"
 
 msgid "Remaining"
 msgstr "남음"
+
+msgid "Remaining balance"
+msgstr "남은 잔액"
 
 msgid "rematch"
 msgstr "재대결"
@@ -22224,9 +22221,6 @@ msgstr "스레드"
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "3단계 · packages/ui와 apps/desktop을 수정"
 
-msgid "Threshold"
-msgstr "기준값"
-
 msgid "Ticket to production under one day, median"
 msgstr "티켓부터 프로덕션까지 중앙값 하루 미만"
 
@@ -22428,9 +22422,6 @@ msgstr "최고 등급입니다. 더 달성할 것이 없습니다."
 msgid "top-level only"
 msgstr "최상위 메시지만"
 
-msgid "Top-up amount"
-msgstr "충전량"
-
 msgid "Topic"
 msgstr "주제"
 
@@ -22445,6 +22436,9 @@ msgstr "전체 자동화"
 
 msgid "Total cost"
 msgstr "총 비용"
+
+msgid "Total due"
+msgstr "결제할 금액"
 
 msgid "Total spend"
 msgstr "총 지출"
@@ -23826,11 +23820,11 @@ msgstr "트리거가 실행되면 선택한 Mac이 새 워크스페이스를 열
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "끄면 이 기기의 파일과 도구에 아무것도 접근할 수 없습니다. 여기에서 원격 샌드박스로 나가는 연결은 계속 사용할 수 있습니다. <0>자세히 알아보기<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "전체 잔액(제공량 및 크레딧)이 다음 아래로 떨어질 때"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "전체 잔액(제공량 및 크레딧)이 {threshold} 아래로 떨어지면 {amount}을(를) 추가합니다."
+
+msgid "When the whole balance falls below"
+msgstr "전체 잔액이 다음 아래로 떨어질 때"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "사이드바의 감지된 포트 배지를 클릭했을 때 열리는 위치입니다."
