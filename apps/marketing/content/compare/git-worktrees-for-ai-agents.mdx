@@ -92,7 +92,7 @@ Wrap `git worktree add` in a short script that copies the env file and installs 
 set -euo pipefail
 
 branch="$1"
-root="$(git rev-parse --show-toplevel)"
+root="$(git worktree list --porcelain | head -1 | cut -d" " -f2-)"
 dir="$root/../$(basename "$root")-$branch"
 
 git worktree add -b "$branch" "$dir" HEAD
@@ -104,14 +104,14 @@ Run it as `./new-worktree.sh feature-a`. Swap `npm ci` for your package manager,
 
 ### Tools that set up a worktree automatically
 
-Each of these runs the copy and install for you when the worktree is created:
+Each of these copies files, runs setup commands, or both when the worktree is created:
 
 | Tool | What you configure | What it does |
 |---|---|---|
 | **Paradev** | `setup` and `teardown` in `.paradev/config.json` | Runs the setup commands in each new workspace's worktree, and the teardown commands when you delete it |
 | **Claude Code** | A `.worktreeinclude` file at the project root, in `.gitignore` syntax | Copies matching ignored files, such as `.env`, into each worktree Claude Code creates with `claude --worktree` |
 | **claude-worktree-hooks** | `WorktreeCreate` and `WorktreeRemove` hook scripts for Claude Code | Copies `.env` and `.env.local`, runs your install command, and writes a per-branch `DEV_PORT` |
-| **Cursor** (now Grok Build) | `setup-worktree` in `.cursor/worktrees.json` | Runs the commands in the new worktree. `$ROOT_WORKTREE_PATH` points to the main checkout. |
+| **Cursor** | `setup-worktree` in `.cursor/worktrees.json` | Runs the commands in the new worktree. `$ROOT_WORKTREE_PATH` points to the main checkout. |
 | **Kepler by GitKraken** | A `.worktreeinclude` file, plus repository commands set to **Run on worktree creation** | Copies the listed ignored files, then runs the commands in list order |
 | **Worktrunk** | Hooks in `.config/wt.toml` | `pre-start` hooks run once when a worktree is created, and `wt step copy-ignored` copies ignored files from the primary worktree |
 | **copy-env** | A global `post-checkout` Git hook | Copies every `.env*` file from the main repository into a new worktree, for any agent |

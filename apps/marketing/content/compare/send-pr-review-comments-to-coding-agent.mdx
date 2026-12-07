@@ -31,7 +31,7 @@ Paradev publishes this guide. Details about other tools come from their own docs
 
 ## How can I send GitHub pull request review comments back to a coding agent so it fixes them?
 
-Pick one of three routes: fetch the comments yourself with `gh`, ask a vendor's agent on GitHub, or send them from a tool that already has the PR and the agent in one place. All three end the same way: the agent commits to the PR branch and you read the diff before you ask for review again.
+Pick one of three routes: fetch the comments yourself with `gh`, ask a vendor's agent on GitHub, or send them from a tool that already has the PR and the agent in one place. All three end the same way: the agent's fix lands on the PR branch and you read the diff before you ask for review again. Where the agent leaves the change uncommitted, review it, then commit and push.
 
 | Route | You start it by | What the agent receives | Where the agent runs |
 | --- | --- | --- | --- |
@@ -68,6 +68,8 @@ Use `gh api`, not `gh pr view --comments`. Review comments on lines of code come
      }' --jq '.data.repository.pullRequest.reviewThreads.nodes
               | map(select(.isResolved | not))' > review-threads.json
    ```
+
+   The query reads the first 100 threads and the first 20 comments in each, which covers most pull requests. Page through with `pageInfo` and `after` on a larger one.
 
    The simpler REST call, `gh api repos/{owner}/{repo}/pulls/482/comments --paginate`, returns every review comment with its `path`, `line`, `side`, `body`, and `diff_hunk`. It has no resolved field, so the agent also sees comments you already settled.
 3. Start the agent in that checkout and give it one prompt:

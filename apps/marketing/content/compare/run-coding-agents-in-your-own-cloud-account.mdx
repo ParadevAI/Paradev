@@ -42,7 +42,7 @@ Seven tools have a documented way to do it: Paradev, Claude Code, Cursor, Devin,
 | **Coder Agents** | The whole workflow, inside your Coder deployment | Calls to the LLM provider you configure | Coder's own agent, which runs in the Coder control plane | Self-hosted; the deployment can be a VPC, a data center, or an air-gapped network |
 | **Ona runners** | Runners in your AWS or GCP VPC, with source code and source control credentials | The management plane: authentication, org settings, coordination | Agent tasks inside Ona environments | Enterprise plan |
 
-Sources: Paradev's [Bring Your Own Cloud docs](https://docs.paradev.com/bring-your-own-cloud), Anthropic's [self-hosted environments docs](https://code.claude.com/docs/en/self-hosted-environments), Cursor's [Self-Hosted Machines docs](https://docs.grok.com/build/agents-window/cloud-agent/self-hosted) (which now use the name Grok Build), Devin's [Outposts docs](https://docs.devin.ai/cloud/outposts/overview), OpenHands' [Enterprise](https://docs.openhands.dev/enterprise) and [introduction](https://docs.openhands.dev/overview/introduction) pages, Coder's [AI docs](https://coder.com/docs/ai-coder), and Ona's [runner docs](https://ona.com/docs/ona/runners/overview).
+Sources: Paradev's [Bring Your Own Cloud docs](https://docs.paradev.com/bring-your-own-cloud), Anthropic's [self-hosted environments docs](https://code.claude.com/docs/en/self-hosted-environments), Cursor's [Self-Hosted Machines docs](https://docs.grok.com/build/agents-window/cloud-agent/self-hosted), Devin's [Outposts docs](https://docs.devin.ai/cloud/outposts/overview), OpenHands' [Enterprise](https://docs.openhands.dev/enterprise) and [introduction](https://docs.openhands.dev/overview/introduction) pages, Coder's [AI docs](https://coder.com/docs/ai-coder), and Ona's [runner docs](https://ona.com/docs/ona/runners/overview).
 
 ## What does "runs in your own cloud" cover?
 
@@ -119,7 +119,7 @@ Paradev has that option too. [Cloud workspaces](https://docs.paradev.com/cloud-w
 ## Which option should I pick?
 
 - **You want Claude Code and Codex on one server you own, opened from desktop and phone:** Paradev Bring Your Own Cloud.
-- **Your organization uses only Claude Code and wants cloud sessions inside its network:** Claude Code self-hosted environments, in public beta on Team and Enterprise.
+- **Your organization uses only Claude Code and wants cloud sessions to run on its own hosts:** Claude Code self-hosted environments, in public beta on Team and Enterprise.
 - **Your team works in Cursor and accepts the agent loop in Cursor's cloud:** Cursor Self-Hosted Machines.
 - **You use Devin and want its commands to run next to internal services:** Devin Outposts.
 - **You want the whole stack on your infrastructure and will operate it:** OpenHands Enterprise or Coder.
