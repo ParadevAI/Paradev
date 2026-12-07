@@ -38,10 +38,21 @@ export const NextToName: Story = {
 	),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await waitFor(() => expect(canvas.getByRole("presentation")).toBeVisible());
+		await waitFor(() =>
+			expect(canvasElement.querySelector("img")).not.toBeNull(),
+		);
 		await expect(canvas.getByRole("button")).toHaveAccessibleName(
 			"Maya Okafor",
 		);
+	},
+};
+
+export const NextToNameWithoutPhoto: Story = {
+	render: NextToName.render,
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button"),
+		).toHaveAccessibleName("Maya Okafor");
 	},
 };
 
@@ -85,4 +96,13 @@ export const SizesWithImage: Story = {
 
 export const CustomShape: Story = {
 	args: { size: "lg", className: "rounded-md ring-2 ring-border" },
+};
+
+export const StandingAloneWithoutPhoto: Story = {
+	args: { alt: "Maya Okafor" },
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByRole("img")).toHaveAccessibleName(
+			"Maya Okafor",
+		);
+	},
 };

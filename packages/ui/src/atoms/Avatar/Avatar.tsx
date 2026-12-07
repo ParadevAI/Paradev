@@ -54,8 +54,13 @@ function Avatar({
 	const fallbackText = fullName ? getInitials(fullName) : "A";
 
 	return (
-		<AvatarBase className={cn(avatarVariants({ size }), className)}>
-			{image && <AvatarImageBase src={image} alt={alt} />}
+		<AvatarBase
+			className={cn(avatarVariants({ size }), className)}
+			role={alt ? "img" : undefined}
+			aria-label={alt || undefined}
+			aria-hidden={alt ? undefined : true}
+		>
+			{image && <AvatarImageBase src={image} alt="" />}
 			<AvatarFallbackBase className={cn(avatarFallbackVariants({ size }))}>
 				{fallbackText}
 			</AvatarFallbackBase>
