@@ -6,10 +6,10 @@ import {
 	planForInterval,
 	subscriptionIsYearly,
 } from "@superset/shared/billing";
-import { COMPANY } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
-import { PlanRow } from "@superset/ui/plan-row";
+import { CurrentPlan } from "@superset/ui/current-plan";
+import { PaymentFailedBanner } from "@superset/ui/payment-failed-banner";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
@@ -41,6 +41,7 @@ export function BillingSettings({
 		isLoading,
 		activeOrganizationId,
 		isOwner,
+		role,
 		membersQuery,
 		activePlan,
 		plan,
@@ -48,7 +49,6 @@ export function BillingSettings({
 		currentFamily,
 		isSwitching,
 		nextPlanName,
-		planLabel,
 	} = useBillingPlan(organizationId);
 	const {
 		upgrade,
@@ -120,22 +120,11 @@ export function BillingSettings({
 			</div>
 
 			{isPaymentFailing && (
-				<div className="flex flex-col gap-3 rounded-md border border-destructive/40 bg-destructive/5 p-4 sm:flex-row sm:items-center sm:justify-between">
-					<p className="text-sm">
-						<Trans>Your last payment failed.</Trans>
-					</p>
-					{isOwner && (
-						<Button
-							size="sm"
-							variant="outline"
-							className="shrink-0"
-							disabled={isOpeningPortal}
-							onClick={() => openPortal("payment_method_update")}
-						>
-							<Trans>Update payment method</Trans>
-						</Button>
-					)}
-				</div>
+				<PaymentFailedBanner
+					isOwner={isOwner}
+					isOpeningPortal={isOpeningPortal}
+					onUpdatePaymentMethod={() => openPortal("payment_method_update")}
+				/>
 			)}
 
 			{usage?.limitReached && (
@@ -151,7 +140,7 @@ export function BillingSettings({
 				/>
 			)}
 
-			<PlanRow
+			<CurrentPlan
 				plan={plan}
 				planName={currentFamily?.name}
 				periodEnd={activePlan?.periodEnd}
@@ -162,7 +151,7 @@ export function BillingSettings({
 				{isSetToCancel
 					? isOwner && (
 							<RestorePlanButton
-								planLabel={isSwitching ? planLabel : null}
+								planLabel={isSwitching ? (currentFamily?.name ?? null) : null}
 								isRestoring={isRestoring}
 								onRestore={handleRestore}
 							/>
@@ -174,11 +163,12 @@ export function BillingSettings({
 								</Link>
 							</Button>
 						)}
-			</PlanRow>
+			</CurrentPlan>
 
 			<CloudUsageCard
 				organizationId={activeOrganizationId ?? null}
 				canBuy={isOwner}
+				showBalance={role === "owner" || role === "admin"}
 				isBuyOpen={isBuyOpen}
 				onBuyOpenChange={setIsBuyOpen}
 				onEditPaymentMethod={() => openPortal("payment_method_update")}
@@ -196,16 +186,6 @@ export function BillingSettings({
 				onConfirm={confirmChange}
 				onDismiss={dismissChange}
 			/>
-
-			<p className="border-t pt-6 text-sm text-muted-foreground">
-				<Trans>
-					For questions about billing,{" "}
-					<a href={COMPANY.MAIL_TO} className="text-primary hover:underline">
-						contact us
-					</a>
-					.
-				</Trans>
-			</p>
 		</div>
 	);
 }

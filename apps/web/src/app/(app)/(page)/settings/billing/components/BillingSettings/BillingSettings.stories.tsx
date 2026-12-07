@@ -4,7 +4,9 @@ import { webParameters } from "@/lib/storybook/story-context";
 import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
 import {
 	CLOUD_PERIODS,
+	MEMBER_CLOUD_PERIODS,
 	TOPPED_UP_CLOUD_PERIODS,
+	UNLIMITED_CLOUD_PERIODS,
 	USED_UP_CLOUD_PERIODS,
 } from "../../../fixtures";
 import {
@@ -246,6 +248,8 @@ export const PaymentFailed: Story = {
 export const Member: Story = {
 	parameters: answers(TEAM_PLAN, {
 		"organization.listMembers": MEMBER_MEMBERS,
+		"billing.cloudUsage": BILLING_CLOUD_USAGE,
+		"cloud.periods.list": MEMBER_CLOUD_PERIODS,
 		"billing.invoices": INVOICES.map((invoice) => ({
 			...invoice,
 			hostedInvoiceUrl: null,
@@ -261,6 +265,10 @@ export const Member: Story = {
 		await expect(
 			canvas.queryByRole("button", { name: "Pay now" }),
 		).not.toBeInTheDocument();
+		await expect(canvas.queryByText("Credit balance")).not.toBeInTheDocument();
+		await expect(
+			canvas.queryByRole("link", { name: "Cloud usage" }),
+		).not.toBeInTheDocument();
 	},
 };
 
@@ -274,13 +282,7 @@ export const Enterprise: Story = {
 		} as ActivePlan,
 		{
 			"billing.cloudUsage": { ...BILLING_CLOUD_USAGE, creditsUsd: null },
-			"cloud.periods.list": {
-				...CLOUD_PERIODS,
-				items: CLOUD_PERIODS.items.map((period) => ({
-					...period,
-					metrics: { ...period.metrics, usageUsd: null },
-				})),
-			},
+			"cloud.periods.list": UNLIMITED_CLOUD_PERIODS,
 		},
 	),
 	play: async ({ canvasElement }) => {
@@ -294,9 +296,10 @@ export const Enterprise: Story = {
 		).not.toBeInTheDocument();
 		await expect(await canvas.findByText("Billing details")).toBeVisible();
 		await expect(await canvas.findByText("Recent invoices")).toBeVisible();
-		for (const section of canvasElement.querySelectorAll(".border-t:empty")) {
-			await expect(section).not.toBeVisible();
-		}
+		await expect(
+			await canvas.findByRole("link", { name: "Cloud usage" }),
+		).toBeVisible();
+		await expect(canvas.queryByText("Credit balance")).not.toBeInTheDocument();
 	},
 };
 

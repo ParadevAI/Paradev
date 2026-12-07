@@ -45,7 +45,6 @@ export function PlansSettings({
 		currentFamily,
 		cancelAt,
 		isSwitching,
-		planLabel,
 	} = useBillingPlan(organizationId);
 	const {
 		upgrade,
@@ -72,7 +71,7 @@ export function PlansSettings({
 		isOwner &&
 		(cancelAt || isSwitching ? (
 			<RestorePlanButton
-				planLabel={isSwitching ? planLabel : null}
+				planLabel={isSwitching ? (currentFamily?.name ?? null) : null}
 				isRestoring={isRestoring}
 				onRestore={handleRestore}
 			/>

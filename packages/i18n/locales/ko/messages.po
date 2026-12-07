@@ -9631,9 +9631,6 @@ msgstr "에이전트를 하루 종일 실행하는 분을 위한 플랜"
 msgid "For press inquiries and interview requests, email us."
 msgstr "언론 문의와 인터뷰 요청은 이메일로 보내 주세요."
 
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "결제에 대한 문의는 <0>여기로 연락해 주세요</0>."
-
 msgid "For T3 Code users"
 msgstr "T3 Code 사용자용"
 
@@ -15734,9 +15731,6 @@ msgstr "{total} 결제"
 
 msgid "Pay now"
 msgstr "지금 결제"
-
-msgid "Payment failed."
-msgstr "결제에 실패했습니다."
 
 msgid "Payment method"
 msgstr "결제 수단"
@@ -23548,18 +23542,6 @@ msgstr "우리는 공개적으로 만듭니다. 대화하기 전에 우리가 �
 
 msgid "We check it with the provider before we save it."
 msgstr "저장하기 전에 제공업체에서 확인합니다."
-
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "{amountDue}을(를) 청구하지 못했습니다. 이 플랜을 유지하려면 결제 수단을 업데이트하세요."
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "이 조직의 결제 수단으로 {amountDue}을(를) 청구하지 못했습니다. 소유자에게 결제 수단 업데이트를 요청하세요."
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "이 조직의 결제 수단으로 청구하지 못했습니다. 소유자에게 결제 수단 업데이트를 요청하세요."
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "결제 수단으로 청구하지 못했습니다. 이 플랜을 유지하려면 결제 수단을 업데이트하세요."
 
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "AWS Marketplace 구독을 확인할 수 없습니다"

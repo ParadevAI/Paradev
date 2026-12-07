@@ -3,7 +3,7 @@ import { formatDate } from "@superset/i18n/format";
 import type { PlanTier } from "@superset/shared/billing";
 import type { ReactNode } from "react";
 
-interface PlanRowProps {
+interface CurrentPlanProps {
 	plan: PlanTier;
 	planName?: string | null;
 	periodEnd?: Date | null;
@@ -13,7 +13,7 @@ interface PlanRowProps {
 	children?: ReactNode;
 }
 
-export function PlanRow({
+export function CurrentPlan({
 	plan,
 	planName,
 	periodEnd,
@@ -21,7 +21,7 @@ export function PlanRow({
 	nextPlanName,
 	switchAt,
 	children,
-}: PlanRowProps) {
+}: CurrentPlanProps) {
 	const { t } = useLingui();
 	const planLabel =
 		planName ??

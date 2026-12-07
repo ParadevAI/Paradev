@@ -1,17 +1,16 @@
 import { Trans } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
-import { useFormat } from "@superset/i18n/react";
 import {
 	familyForPlan,
 	isPaymentFailingStatus,
 	planForInterval,
 	subscriptionIsYearly,
 } from "@superset/shared/billing";
-import { COMPANY } from "@superset/shared/constants";
 import type { BillingPortalFlow } from "@superset/ui/billing-details";
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
-import { PlanRow } from "@superset/ui/plan-row";
+import { CurrentPlan } from "@superset/ui/current-plan";
+import { PaymentFailedBanner } from "@superset/ui/payment-failed-banner";
 import { toast } from "@superset/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -33,7 +32,6 @@ import { RestorePlanButton } from "../RestorePlanButton";
 import { BillingDetails } from "./components/BillingDetails";
 import { CloudUsageCard } from "./components/CloudUsageCard";
 import { LimitReachedBanner } from "./components/LimitReachedBanner";
-import { PaymentFailedBanner } from "./components/PaymentFailedBanner";
 import { RecentInvoices } from "./components/RecentInvoices";
 
 interface BillingOverviewProps {
@@ -41,7 +39,6 @@ interface BillingOverviewProps {
 }
 
 export function BillingOverview({ visibleItems }: BillingOverviewProps) {
-	const { formatPrice } = useFormat();
 	const { data: session } = authClient.useSession();
 	const navigate = useNavigate();
 	const {
@@ -74,10 +71,6 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	const activeOrgId = useActiveOrganizationId();
 
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
-	const { data: outstandingInvoice } =
-		cloudTrpc.billing.outstandingInvoice.useQuery(undefined, {
-			enabled: isPaymentFailing,
-		});
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const { data: details } = cloudTrpc.billing.details.useQuery(undefined, {
 		enabled: isOwner,
@@ -88,9 +81,6 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 			.mutateAsync({ flowType })
 			.then((result) => result?.url && openUrl.mutate(result.url))
 			.catch((error) => toast.error(errorMessage(error)));
-	const amountDue = outstandingInvoice
-		? formatPrice(outstandingInvoice.amountDue, outstandingInvoice.currency)
-		: null;
 
 	const showOverview = isItemVisible(
 		SETTING_ITEM_ID.BILLING_OVERVIEW,
@@ -148,15 +138,16 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 
 	return (
 		<div className="p-6 max-w-4xl w-full space-y-8">
-			<h2 className="text-xl font-medium">
+			<h2 className="text-xl font-semibold">
 				<Trans>Billing</Trans>
 			</h2>
 			{isPaymentFailing && (
 				<PaymentFailedBanner
-					amountDue={amountDue}
-					hostedInvoiceUrl={outstandingInvoice?.hostedInvoiceUrl ?? null}
 					isOwner={isOwner}
-					onPayInvoice={(url) => openUrl.mutate(url)}
+					isOpeningPortal={portal.isPending}
+					onUpdatePaymentMethod={() =>
+						editPaymentMethod("payment_method_update")
+					}
 				/>
 			)}
 			{showOverview && usage?.limitReached && (
@@ -172,7 +163,7 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 				/>
 			)}
 			{showPlan && (
-				<PlanRow
+				<CurrentPlan
 					plan={plan}
 					planName={currentFamily?.name}
 					periodEnd={activePlan?.periodEnd}
@@ -197,12 +188,15 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 									<Trans>Change plan</Trans>
 								</Button>
 							)}
-				</PlanRow>
+				</CurrentPlan>
 			)}
 			{showOverview && (
 				<CloudUsageCard
 					organizationId={activeOrgId}
 					canBuy={isOwner}
+					showBalance={
+						currentMember?.role === "owner" || currentMember?.role === "admin"
+					}
 					isBuyOpen={isBuyOpen}
 					onBuyOpenChange={setIsBuyOpen}
 					paymentMethod={details?.paymentMethod}
@@ -218,18 +212,7 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 					/>
 				</div>
 			)}
-			<div className="border-t pt-6 empty:hidden">
-				<RecentInvoices />
-			</div>
-			<p className="border-t pt-6 text-sm text-muted-foreground">
-				<Trans>
-					For questions about billing,{" "}
-					<a href={COMPANY.MAIL_TO} className="text-primary hover:underline">
-						contact us
-					</a>
-					.
-				</Trans>
-			</p>
+			<RecentInvoices />
 			<PlanChangeDialog
 				change={pendingChange}
 				isConfirming={isConfirming}

@@ -9631,9 +9631,6 @@ msgstr "Dành cho người để agent chạy cả ngày"
 msgid "For press inquiries and interview requests, email us."
 msgstr "Với các yêu cầu báo chí và phỏng vấn, hãy gửi email cho chúng tôi."
 
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "Nếu có thắc mắc về thanh toán, hãy <0>liên hệ với chúng tôi</0>."
-
 msgid "For T3 Code users"
 msgstr "Dành cho người dùng T3 Code"
 
@@ -15734,9 +15731,6 @@ msgstr "Thanh toán {total}"
 
 msgid "Pay now"
 msgstr "Thanh toán ngay"
-
-msgid "Payment failed."
-msgstr "Thanh toán thất bại."
 
 msgid "Payment method"
 msgstr "Phương thức thanh toán"
@@ -23548,18 +23542,6 @@ msgstr "Chúng tôi xây dựng công khai, để bạn thấy cách chúng tôi
 
 msgid "We check it with the provider before we save it."
 msgstr "Chúng tôi kiểm tra với nhà cung cấp trước khi lưu."
-
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "Chúng tôi không thể trừ {amountDue}. Hãy cập nhật phương thức thanh toán để giữ gói này."
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "Chúng tôi không thể trừ {amountDue} từ phương thức thanh toán của tổ chức này. Hãy nhờ chủ sở hữu cập nhật."
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "Chúng tôi không thể trừ tiền từ phương thức thanh toán của tổ chức này. Hãy nhờ chủ sở hữu cập nhật."
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "Chúng tôi không thể trừ tiền từ phương thức thanh toán của bạn. Hãy cập nhật để giữ gói này."
 
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Không thể xác nhận gói đăng ký AWS Marketplace của bạn"

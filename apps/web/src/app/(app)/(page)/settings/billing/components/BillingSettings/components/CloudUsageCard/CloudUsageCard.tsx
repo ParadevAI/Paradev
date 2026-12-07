@@ -13,6 +13,7 @@ import { CARD_BRAND_ICONS } from "../../constants";
 interface CloudUsageCardProps {
 	organizationId: string | null;
 	canBuy: boolean;
+	showBalance: boolean;
 	isBuyOpen: boolean;
 	onBuyOpenChange: (open: boolean) => void;
 	onEditPaymentMethod: () => void;
@@ -22,6 +23,7 @@ interface CloudUsageCardProps {
 export function CloudUsageCard({
 	organizationId,
 	canBuy,
+	showBalance,
 	isBuyOpen,
 	onBuyOpenChange,
 	onEditPaymentMethod,
@@ -40,7 +42,7 @@ export function CloudUsageCard({
 	if (!usage) return null;
 
 	return (
-		<div className="space-y-3 border-t pt-6 empty:hidden">
+		<>
 			<BillingUsageCard
 				period={periods?.items[0]}
 				ratePerGbHour={periods?.ratePerGbHour ?? null}
@@ -54,7 +56,7 @@ export function CloudUsageCard({
 					)
 				}
 			/>
-			{usage.creditsUsd && organizationId && (
+			{showBalance && usage.creditsUsd && organizationId && (
 				<CreditBalance
 					organizationId={organizationId}
 					boughtUsd={usage.bought?.remainingUsd ?? 0}
@@ -95,6 +97,6 @@ export function CloudUsageCard({
 					}
 				/>
 			)}
-		</div>
+		</>
 	);
 }

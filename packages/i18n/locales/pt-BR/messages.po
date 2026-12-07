@@ -9631,9 +9631,6 @@ msgstr "Para quem mantém agentes rodando o dia todo"
 msgid "For press inquiries and interview requests, email us."
 msgstr "Para pedidos de imprensa e entrevistas, envie um e-mail para nós."
 
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "Para dúvidas sobre faturamento, <0>fale com a gente</0>."
-
 msgid "For T3 Code users"
 msgstr "Para quem usa o T3 Code"
 
@@ -15734,9 +15731,6 @@ msgstr "Pagar {total}"
 
 msgid "Pay now"
 msgstr "Pagar agora"
-
-msgid "Payment failed."
-msgstr "O pagamento falhou."
 
 msgid "Payment method"
 msgstr "Forma de pagamento"
@@ -23548,18 +23542,6 @@ msgstr "Construímos em público, para que você veja como trabalhamos antes de 
 
 msgid "We check it with the provider before we save it."
 msgstr "Verificamos com o provedor antes de salvar."
-
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "Não conseguimos cobrar {amountDue}. Atualize sua forma de pagamento para manter este plano."
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "Não conseguimos cobrar {amountDue} na forma de pagamento desta organização. Peça a um proprietário para atualizá-la."
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "Não conseguimos cobrar a forma de pagamento desta organização. Peça a um proprietário para atualizá-la."
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "Não conseguimos cobrar sua forma de pagamento. Atualize-a para manter este plano."
 
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "Não foi possível confirmar sua assinatura do AWS Marketplace"

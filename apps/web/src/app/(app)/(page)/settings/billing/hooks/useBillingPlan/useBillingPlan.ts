@@ -80,20 +80,13 @@ export function useBillingPlan(organizationId: string | undefined) {
 			? (familyForPlan(catalog, activePlan?.autumnPlanId)?.family ?? null)
 			: null;
 
-	const planLabel = currentFamily
-		? currentFamily.name
-		: {
-				free: t({ message: "Free" }),
-				pro: t({ message: "Pro" }),
-				enterprise: t({ message: "Enterprise" }),
-			}[plan];
-
 	return {
 		isLoading:
 			sessionPending || switchingOrganization || activePlan === undefined,
 		activeOrganizationId,
 		organization,
 		isOwner,
+		role: currentMember?.role,
 		membersQuery,
 		activePlan,
 		plan,
@@ -102,6 +95,5 @@ export function useBillingPlan(organizationId: string | undefined) {
 		cancelAt,
 		isSwitching,
 		nextPlanName,
-		planLabel,
 	};
 }

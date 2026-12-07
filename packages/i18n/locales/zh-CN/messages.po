@@ -9631,9 +9631,6 @@ msgstr "适合让智能体整天运行的用户"
 msgid "For press inquiries and interview requests, email us."
 msgstr "媒体咨询和采访请求，请发邮件给我们。"
 
-msgid "For questions about billing, <0>contact us</0>."
-msgstr "如有账单相关问题，请<0>联系我们</0>。"
-
 msgid "For T3 Code users"
 msgstr "面向 T3 Code 用户"
 
@@ -15734,9 +15731,6 @@ msgstr "支付 {total}"
 
 msgid "Pay now"
 msgstr "立即支付"
-
-msgid "Payment failed."
-msgstr "支付失败。"
 
 msgid "Payment method"
 msgstr "支付方式"
@@ -23548,18 +23542,6 @@ msgstr "我们公开构建，你在和我们交谈之前就能看到我们如何
 
 msgid "We check it with the provider before we save it."
 msgstr "保存前我们会向提供商核验。"
-
-msgid "We couldn't charge {amountDue}. Update your payment method to keep this plan."
-msgstr "我们无法扣取{amountDue}。请更新支付方式以保留此方案。"
-
-msgid "We couldn't charge this organization's payment method for {amountDue}. Ask an owner to update it."
-msgstr "我们无法从此组织的支付方式扣取{amountDue}。请让所有者更新它。"
-
-msgid "We couldn't charge this organization's payment method. Ask an owner to update it."
-msgstr "我们无法从此组织的支付方式扣款。请让所有者更新它。"
-
-msgid "We couldn't charge your payment method. Update it to keep this plan."
-msgstr "我们无法从你的支付方式扣款。请更新支付方式以保留此方案。"
 
 msgid "We couldn't confirm your AWS Marketplace subscription"
 msgstr "无法确认你的 AWS Marketplace 订阅"
