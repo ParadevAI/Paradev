@@ -219,6 +219,28 @@ describe("buildArgvCommand", () => {
 			expect(buildArgvCommand([`x${meta}y`], "powershell")).toBe(`'x${meta}y'`);
 		}
 	});
+
+	// PowerShell closes a literal on four code points besides the ASCII
+	// apostrophe. A prompt carrying one of them ends the literal, and what
+	// follows runs as PowerShell code.
+	it("doubles every code point that closes a PowerShell literal", () => {
+		for (const quote of ["'", "\u2018", "\u2019", "\u201a", "\u201b"]) {
+			expect(buildArgvCommand([`x${quote}y`], "powershell")).toBe(
+				`'x${quote}${quote}y'`,
+			);
+		}
+		// What a word processor writes for "don't", then a statement that runs
+		// if the literal ends at the apostrophe.
+		expect(
+			buildArgvCommand(["don\u2019t; Write-Output pwned; #"], "powershell"),
+		).toBe("'don\u2019\u2019t; Write-Output pwned; #'");
+		// Prime, acute and grave look like quotes and close nothing.
+		for (const other of ["\u2032", "\u00b4", "`"]) {
+			expect(buildArgvCommand([`x${other}y`], "powershell")).toBe(
+				`'x${other}y'`,
+			);
+		}
+	});
 });
 
 describe("agentCommandText", () => {

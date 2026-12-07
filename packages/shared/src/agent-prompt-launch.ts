@@ -73,13 +73,21 @@ function escapeForCrt(value: string): string {
 }
 
 /**
- * A PowerShell single-quoted literal. Only `'` is special inside one, and the
- * literal may span lines — which is the whole reason a Windows launch is
- * written for PowerShell: cmd ends a command at the first newline, so a
- * multi-line prompt cannot be an argument there at all.
+ * Every code point PowerShell closes a single-quoted literal on, not only the
+ * ASCII apostrophe (verified on 5.1.26100). A prompt pasted from a word
+ * processor or a browser carries U+2019 for an apostrophe, which would end the
+ * literal and run the rest of the prompt as PowerShell code. Doubling escapes
+ * each of them.
+ */
+const POWERSHELL_SINGLE_QUOTES = /['\u2018\u2019\u201a\u201b]/g;
+
+/**
+ * A PowerShell single-quoted literal. It may span lines, which is the whole
+ * reason a Windows launch is written for PowerShell: cmd ends a command at the
+ * first newline, so a multi-line prompt cannot be an argument there at all.
  */
 export function quotePowerShellLiteral(value: string): string {
-	return `'${value.replaceAll("'", "''")}'`;
+	return `'${value.replace(POWERSHELL_SINGLE_QUOTES, "$&$&")}'`;
 }
 
 /**
