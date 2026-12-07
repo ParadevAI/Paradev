@@ -14,9 +14,10 @@ export function useInstallAfterConnect() {
 			if (inFlight.current.has(pluginName)) return;
 			inFlight.current.add(pluginName);
 			try {
-				const rows = await utils.plugins.list.fetch(INCLUDE_ORGANIZATION, {
-					staleTime: 0,
-				});
+				// Not the query cache: every useConnector on the page invalidates
+				// plugins.list when an account appears, which cancels a cached fetch.
+				const rows =
+					await utils.client.plugins.list.query(INCLUDE_ORGANIZATION);
 				const row = rows.find((entry) => entry.name === pluginName);
 				const connected = Boolean(row?.connector && row.connections.length > 0);
 				const installed = Boolean(row?.installed && row.enabled);
