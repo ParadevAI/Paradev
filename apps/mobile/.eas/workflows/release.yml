@@ -1,0 +1,39 @@
+name: Release Mobile
+
+on:
+  workflow_dispatch: {}
+
+defaults:
+  tools:
+    bun: 1.4.3
+
+jobs:
+  build_ios:
+    name: Build iOS production
+    type: build
+    params:
+      platform: ios
+      profile: production
+
+  build_android:
+    name: Build Android production
+    type: build
+    params:
+      platform: android
+      profile: production
+
+  upload_to_app_store_connect:
+    name: Upload to App Store Connect
+    needs: [build_ios]
+    type: submit
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      profile: release
+
+  submit_to_play_production:
+    name: Submit to Play production
+    needs: [build_android]
+    type: submit
+    params:
+      build_id: ${{ needs.build_android.outputs.build_id }}
+      profile: release
