@@ -22,7 +22,7 @@ const { act, cleanup, fireEvent, render, waitFor } = await import(
 );
 const { cloudTrpc } = await import("renderer/lib/cloud-trpc");
 const { PagesList } = await import("./PagesList");
-const { Toaster } = await import("@superset/ui/sonner");
+const { Toaster, toast } = await import("@superset/ui/sonner");
 
 type Input = Record<string, unknown>;
 
@@ -218,7 +218,10 @@ beforeEach(() => {
 	answerDelete = () => ({ success: true });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	toast.dismiss();
+});
 afterAll(async () => {
 	intersectionObserverHost.IntersectionObserver = realIntersectionObserver;
 });
