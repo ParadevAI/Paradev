@@ -237,9 +237,10 @@ upsert_env_lines() {
         }
       }
     }
-    match($0, /^(export[ \t]+)?[A-Za-z_][A-Za-z0-9_]*=/) {
+    match($0, /^[ \t]*(export[ \t]+)?[A-Za-z_][A-Za-z0-9_]*[ \t]*=/) {
       key = substr($0, 1, RLENGTH - 1)
-      sub(/^export[ \t]+/, "", key)
+      sub(/^[ \t]*(export[ \t]+)?/, "", key)
+      sub(/[ \t]+$/, "", key)
       if (key in value) {
         if (!(key in written)) { print value[key]; written[key] = 1 }
         next
