@@ -440,6 +440,26 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
 	});
 
+	test("axiom_mcp asks Axiom's userinfo endpoint after OAuth", async () => {
+		const calls = respond({ sub: "usr_01", email: "h@tegon.ai" });
+
+		const identity = await probeIdentity(
+			"axiom_mcp",
+			connectorMethod(requireConnector("axiom_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://authorization.axiom.co/oauth2/userinfo",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "usr_01", label: "h@tegon.ai" });
+		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
