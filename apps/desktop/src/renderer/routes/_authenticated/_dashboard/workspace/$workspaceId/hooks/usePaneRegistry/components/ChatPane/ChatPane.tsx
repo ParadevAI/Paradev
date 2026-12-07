@@ -12,10 +12,13 @@ import { openFilePathsIn } from "renderer/routes/_authenticated/_dashboard/works
 import {
 	attachCloudLaunch,
 	isCloudLaunchHeld,
+	releaseCloudLaunch,
 } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import { useLinkClickHint } from "../../hooks/useLinkClickHint";
+import { chatDraftKey } from "../../utils/chatDraftKey";
 import { openChatHistory } from "../../utils/chatHistoryOpen";
 import { forkedChatPaneData } from "../../utils/forkedChatPaneData";
+import { hasComposerDraft } from "../ChatSession/components/Composer/hooks/useComposerDraft";
 import type { OpenDiff } from "../ChatSession/providers/ChatPaneActionsProvider";
 import { AcpChatPane } from "./components/AcpChatPane";
 import { AgentChatPane } from "./components/AgentChatPane";
@@ -163,13 +166,21 @@ export function ChatPane({
 					};
 					ctx.actions.updateData(latest.current);
 				}}
-				onLaunchedInTerminal={() =>
+				onLaunchedInTerminal={() => {
+					if (
+						pendingPrompts.length > 0 ||
+						hasComposerDraft(chatDraftKey(data.draftId ?? data.terminalId))
+					) {
+						latest.current = releaseCloudLaunch(latest.current);
+						ctx.actions.updateData(latest.current);
+						return;
+					}
 					store
 						.getState()
 						.replaceState((state) =>
 							attachCloudLaunch(state, paneId, data.terminalId),
-						)
-				}
+						);
+				}}
 				onQueuePrompt={(content) => {
 					latest.current = {
 						...latest.current,
@@ -261,15 +272,21 @@ export function ChatPane({
 				}}
 				onSessionCreated={(sessionId, pendingPrompt) => {
 					const {
-						launchPrompt: _launch,
+						launchPrompt,
 						launchSessionId: _launched,
 						...rest
 					} = latest.current;
-					latest.current = {
+					const next = {
 						...rest,
 						sessionId,
 						...(pendingPrompt ? { pendingPrompt } : {}),
 					};
+					latest.current =
+						launchPrompt && isCloudLaunchHeld(latest.current)
+							? prependChatPrompts(next, [
+									[{ type: "text", text: launchPrompt }],
+								])
+							: next;
 					ctx.actions.updateData(latest.current);
 				}}
 				onOpenDiff={openDiff}

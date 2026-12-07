@@ -144,6 +144,19 @@ export function isCloudLaunchHeld(data: ChatPaneData): boolean {
 	return !!data.launchSessionId && data.launchSessionId === data.sessionId;
 }
 
+export function releaseCloudLaunch({
+	launchPrompt: _ranInTerminal,
+	launchSessionId: _launched,
+	...data
+}: ChatPaneData): ChatPaneData {
+	return {
+		...data,
+		draftId: data.draftId ?? data.terminalId,
+		terminalId: crypto.randomUUID(),
+		sessionId: null,
+	};
+}
+
 export function attachCloudLaunch(
 	state: WorkspaceState<PaneViewerData>,
 	paneId: string,

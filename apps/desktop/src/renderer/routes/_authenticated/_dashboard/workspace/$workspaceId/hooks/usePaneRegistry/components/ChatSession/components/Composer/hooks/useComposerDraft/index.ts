@@ -1,4 +1,5 @@
 export {
+	hasDraft as hasComposerDraft,
 	isEmptyDraft,
 	prependToDraft,
 	takeRecoveredDraft,

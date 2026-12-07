@@ -50,6 +50,11 @@ function readDraft(draftKey: string): ComposerDraft | undefined {
 	}
 }
 
+export function hasDraft(draftKey: string): boolean {
+	const draft = readDraft(draftKey);
+	return draft !== undefined && !isEmptyDraft(draft);
+}
+
 export function joinDrafts(drafts: readonly ComposerDraft[]): ComposerDraft {
 	const quotes = [...new Set(drafts.flatMap((draft) => draft.quotes ?? []))];
 	return {

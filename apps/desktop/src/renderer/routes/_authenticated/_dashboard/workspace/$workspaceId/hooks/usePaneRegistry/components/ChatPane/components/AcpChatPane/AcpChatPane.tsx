@@ -798,6 +798,11 @@ export function AcpChatPane({
 		storedError: stored?.lastError,
 		stored,
 	});
+	const covered =
+		launching && (!stored?.session || (!!launchPrompt && chatFailure === null));
+	useEffect(() => {
+		if (launching && !covered) onLaunchPromptDelivered?.();
+	}, [launching, covered, onLaunchPromptDelivered]);
 	// A chat the user carried on in a terminal is not waiting for an install.
 	const installFailure =
 		chatFailure?.path === "stopped" && continuedInTerminal ? null : chatFailure;
@@ -1029,7 +1034,7 @@ export function AcpChatPane({
 
 	// Covers the session until it reports the launch's first turn; kept at one
 	// position in both returns below so neither view remounts on the swap.
-	const launchCover = launching && (
+	const launchCover = covered && (
 		<div className="absolute inset-0 flex bg-background">
 			<DraftChat
 				draftKey={draftKey}
@@ -1044,14 +1049,7 @@ export function AcpChatPane({
 			/>
 		</div>
 	);
-	if (launching && !stored?.session) {
-		return (
-			<>
-				{null}
-				{launchCover}
-			</>
-		);
-	}
+	if (launching && !stored?.session) return launchCover;
 
 	const lost = failure !== null && stored === null;
 	if (
@@ -1119,7 +1117,7 @@ export function AcpChatPane({
 				draftKey={draftKey}
 				{...(recovering ||
 				checking ||
-				launching ||
+				covered ||
 				sessionGone.holding ||
 				transferredFrom === sessionId
 					? {
@@ -1140,7 +1138,7 @@ export function AcpChatPane({
 				agentSwitch={agentSwitch}
 				onModeChange={onModeChange}
 				canForkToWorktree={canForkToWorktree}
-				isActive={isActive && !launching}
+				isActive={isActive && !covered}
 				onFork={fork}
 				onEditMessage={onRewound ? onEditMessage : undefined}
 				onRestartAndContinue={harness ? restartAndContinue : undefined}
@@ -1159,7 +1157,7 @@ export function AcpChatPane({
 				onSessionState={(state) => {
 					if (!mounted.current) return;
 					onSessionInfo(
-						sessionInfoFromState(launching ? null : state, agent?.sessionId),
+						sessionInfoFromState(covered ? null : state, agent?.sessionId),
 					);
 				}}
 				onStartFailed={onStartFailed}

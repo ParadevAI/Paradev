@@ -4,6 +4,7 @@ export {
 	cloudLaunchAgentLabel,
 	isCloudLaunchHeld,
 	type PendingCloudLaunchContext,
+	releaseCloudLaunch,
 	seedPendingCloudLaunch,
 	withPendingCloudLaunch,
 } from "./pendingCloudLaunch";

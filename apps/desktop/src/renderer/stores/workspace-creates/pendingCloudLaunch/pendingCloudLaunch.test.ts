@@ -14,6 +14,7 @@ import {
 	attachCloudLaunch,
 	type CloudLaunch,
 	isCloudLaunchHeld,
+	releaseCloudLaunch,
 	seedPendingCloudLaunch,
 	withPendingCloudLaunch,
 } from "./pendingCloudLaunch";
@@ -183,6 +184,22 @@ test("a launch that fell back to a terminal turns its pane, waiting or chat, int
 		expect(pane?.titleOverride).toBeUndefined();
 		expect(pane?.data).toEqual({ terminalId: "promised-terminal" });
 	}
+});
+
+test("a held chat released from a terminal launch keeps its queue and draft on a new chat", () => {
+	const released = releaseCloudLaunch({
+		terminalId: "promised-terminal",
+		sessionId: "launched",
+		launchSessionId: "launched",
+		launchPrompt: "ran in the terminal",
+		queuedPrompts: [[{ type: "text", text: "typed under the cover" }]],
+	});
+	expect(released).toEqual({
+		terminalId: expect.not.stringMatching(/^promised-terminal$/),
+		draftId: "promised-terminal",
+		sessionId: null,
+		queuedPrompts: [[{ type: "text", text: "typed under the cover" }]],
+	});
 });
 
 test("a waiting pane whose launch became a chat turns into that chat, with no waiting title", () => {
