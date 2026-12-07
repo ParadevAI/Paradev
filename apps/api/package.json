@@ -26,6 +26,7 @@
 		"@superset/auth": "workspace:*",
 		"@superset/db": "workspace:*",
 		"@superset/email": "workspace:*",
+		"@superset/i18n": "workspace:*",
 		"@superset/mcp": "workspace:*",
 		"@superset/shared": "workspace:*",
 		"@superset/trpc": "workspace:*",
