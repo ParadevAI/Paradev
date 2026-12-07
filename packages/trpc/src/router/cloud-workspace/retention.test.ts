@@ -33,6 +33,7 @@ afterAll(() => {
 
 const NOW = Date.parse("2026-11-23T06:00:00Z");
 const DAY = 24 * 60 * 60 * 1000;
+const DEV_BOX = "dev-box-0b8f3c1e-0000-4000-8000-00000000000a";
 const CURRENT = { sha: "c".repeat(64), releasedAt: new Date(NOW - DAY) };
 const PREVIOUS = { sha: "b".repeat(64), releasedAt: new Date(NOW - 5 * DAY) };
 const agentsDrive = (release: { sha: string }, region = "sfo1") =>
@@ -252,7 +253,7 @@ describe("the cleanup job", () => {
 		expect(reported).toHaveLength(1);
 	});
 
-	test("boxes: a box no live row names goes once it is 7 days old, an archived environment's golden included", async () => {
+	test("boxes: a box no live row names goes once it is 7 days old, an archived environment's golden included, and a Dev's box is left to chats", async () => {
 		const young = NOW - LEFTOVER_AGE_MS + DAY;
 		const { deps, done } = fakeDeps(
 			{
@@ -261,12 +262,13 @@ describe("the cleanup job", () => {
 					box("ws-orphan"),
 					box("env-of-archived-environment"),
 					box("ws-young", { createdAt: young }),
+					box(DEV_BOX),
 				],
 			},
-			["ws-orphan", "env-of-archived-environment", "ws-young"],
+			["ws-orphan", "env-of-archived-environment", "ws-young", DEV_BOX],
 		);
 		expect((await counts(deps))["boxes no live row names"]).toEqual({
-			kept: 2,
+			kept: 3,
 			published: 2,
 		});
 		expect(done).toEqual(["ws-orphan", "env-of-archived-environment"]);
