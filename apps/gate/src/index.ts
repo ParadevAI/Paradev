@@ -132,7 +132,7 @@ export default {
 		const asksApi = claims.port === SANDBOX_PORTS.hostService;
 		const webSocket =
 			request.headers.get("upgrade")?.toLowerCase() === "websocket";
-		const sampled = webSocket || Math.random() < LATENCY_SAMPLE_RATE;
+		const sampled = Math.random() < LATENCY_SAMPLE_RATE;
 		let attempts = 0;
 		const forward = async (target: string) => {
 			const upstream = new URL(`${url.pathname}${url.search}`, target);
@@ -147,7 +147,7 @@ export default {
 				redirect: "manual",
 			});
 			attempts += 1;
-			if (sampled) {
+			if (sampled || (webSocket && response.status === 101)) {
 				const answeredAt = Date.now();
 				console.log({
 					message: "[gate] box response",
@@ -160,10 +160,11 @@ export default {
 					country: request.cf?.country ?? null,
 					workspaceId: claims.workspaceId,
 					port: claims.port,
-					procedure:
-						asksApi && !webSocket && url.pathname.startsWith(TRPC_PREFIX)
-							? url.pathname.slice(TRPC_PREFIX.length)
-							: null,
+					...(asksApi &&
+						!webSocket &&
+						url.pathname.startsWith(TRPC_PREFIX) && {
+							procedure: url.pathname.slice(TRPC_PREFIX.length),
+						}),
 					attempt: attempts,
 				});
 			}
