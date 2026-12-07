@@ -40,7 +40,8 @@
 		"traces": {
 			"enabled": true,
 			"destinations": ["axiom-traces"],
-			"head_sampling_rate": 0.05
+			"head_sampling_rate": 0.05,
+			"persist": false
 		}
 	}
 }
