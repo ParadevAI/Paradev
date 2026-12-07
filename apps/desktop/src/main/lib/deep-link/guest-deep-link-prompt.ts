@@ -5,12 +5,7 @@ interface GuestDeepLinkPromptOptions {
 
 /** The link without its query or fragment, which may hold tokens. */
 export function deepLinkTarget(url: string): string {
-	try {
-		const parsed = new URL(url);
-		return `${parsed.protocol}//${parsed.host}${parsed.pathname}`;
-	} catch {
-		return url.split(/[?#]/)[0] ?? "";
-	}
+	return url.split(/[?#]/, 1)[0] ?? "";
 }
 
 /**

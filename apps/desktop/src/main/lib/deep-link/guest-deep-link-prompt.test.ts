@@ -49,4 +49,10 @@ describe("deepLinkTarget", () => {
 			"paradev://auth/callback",
 		);
 	});
+
+	test("keeps everything before the query as written", () => {
+		expect(deepLinkTarget("paradev://evil@tasks/foo?x=1")).toBe(
+			"paradev://evil@tasks/foo",
+		);
+	});
 });
