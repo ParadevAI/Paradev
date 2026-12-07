@@ -225,6 +225,7 @@ async function provision(
 					environment,
 					claim,
 					agentsDrive,
+					bootId,
 				}),
 		);
 		// Bound before settle: a backstop rerun after this instance dies must

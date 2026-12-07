@@ -34,10 +34,7 @@ const memguard = readFileSync(
 describe("superset-boot", () => {
 	test("a workspace drive gets its owner at the first boot, and a drive another workspace owns stops the boot", () => {
 		const start = boot.indexOf("check_workspace_drive() {");
-		const block = boot.slice(
-			start,
-			boot.indexOf("\ncheck_workspace_drive\n", start) + 23,
-		);
+		const block = `${boot.slice(start, boot.indexOf("\n}\n", start) + 3)}check_workspace_drive\n`;
 		const drive = mkdtempSync(join(tmpdir(), "ovl-slice-drive-"));
 		const run = (workspace: string) =>
 			spawnSync(
