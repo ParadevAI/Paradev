@@ -62,7 +62,7 @@
 		"logs": {
 			"enabled": true,
 			"invocation_logs": false,
-			"destinations": ["sazabi-logs"]
+			"destinations": ["sazabi-logs", "axiom-logs"]
 		}
 	}
 }
