@@ -37,8 +37,12 @@ const meta = {
 	decorators: [
 		(Story, { parameters }) => (
 			<div
+				data-tab-bar-frame
 				className="overflow-hidden rounded-md border border-border"
-				style={{ width: parameters.tabBarWidth ?? "100%" }}
+				style={{
+					width: parameters.tabBarWidth ?? "100%",
+					zoom: parameters.tabBarZoom,
+				}}
 			>
 				<Story />
 			</div>
@@ -147,6 +151,132 @@ export const LeadingAndTrailing: Story = {
 				<PanelRightIcon className="size-4" />
 			</button>
 		),
+	},
+};
+
+export const NarrowDragGutter: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 140 },
+	args: {
+		dragGutter: true,
+		renderTabBarTrailing: () => (
+			<button
+				type="button"
+				aria-label="Toggle the right pane"
+				className="rounded p-1.5 text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+			>
+				<PanelRightIcon className="size-4" />
+			</button>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const trailing = within(canvasElement).getByRole("button", {
+			name: "Toggle the right pane",
+		});
+		const frame = canvasElement.querySelector<HTMLElement>(
+			"[data-tab-bar-frame]",
+		);
+		await expect(frame).not.toBeNull();
+		await waitFor(() =>
+			expect(trailing.getBoundingClientRect().right).toBeLessThanOrEqual(
+				frame?.getBoundingClientRect().right ?? Number.NEGATIVE_INFINITY,
+			),
+		);
+	},
+};
+
+const nextFrames = (count: number) =>
+	new Promise<void>((resolve) => {
+		const step = (left: number) =>
+			left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1));
+		step(count);
+	});
+
+function sweepWithoutFlips(from: number, to: number) {
+	return async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+		const frame = canvasElement.querySelector<HTMLElement>(
+			"[data-tab-bar-frame]",
+		);
+		if (!frame) throw new Error("The story has no tab bar frame");
+		const addButtonPlace = () =>
+			addTabButton(canvasElement).closest(".overflow-y-hidden")
+				? "track"
+				: "after";
+		for (let width = from; width >= to; width -= 1) {
+			frame.style.width = `${width}px`;
+			await nextFrames(2);
+			const place = addButtonPlace();
+			for (let i = 0; i < 3; i++) {
+				await nextFrames(1);
+				await expect(addButtonPlace(), `at ${width}px`).toBe(place);
+			}
+		}
+	};
+}
+
+const shareTrailing = () => (
+	<button type="button" className="w-28 text-xs">
+		Share
+	</button>
+);
+
+export const AddButtonAtOverflowEdge: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 260 },
+	args: {
+		tabs: longTitleTabs.slice(0, 1),
+		activeTabId: "tab-migration",
+		renderTabBarTrailing: shareTrailing,
+	},
+	play: sweepWithoutFlips(250, 210),
+};
+
+export const PaddedBarAtOverflowEdge: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 280 },
+	args: {
+		className: "px-2",
+		tabs: longTitleTabs.slice(0, 1),
+		activeTabId: "tab-migration",
+		renderTabBarTrailing: shareTrailing,
+	},
+	play: sweepWithoutFlips(270, 220),
+};
+
+export const ZoomedBarAtOverflowEdge: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 260, tabBarZoom: 0.8 },
+	args: {
+		tabs: longTitleTabs.slice(0, 1),
+		activeTabId: "tab-migration",
+		renderTabBarTrailing: shareTrailing,
+	},
+	play: sweepWithoutFlips(250, 200),
+};
+
+export const EmptyBarWithDragGutter: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 120 },
+	args: { tabs: [], activeTabId: null, dragGutter: true },
+	play: sweepWithoutFlips(110, 50),
+};
+
+export const AddButtonReturnsWhenRoomGrows: Story = {
+	parameters: { paneAppearance: "cards", tabBarWidth: 220 },
+	args: {
+		tabs: longTitleTabs.slice(0, 1),
+		activeTabId: "tab-migration",
+		renderTabBarTrailing: shareTrailing,
+	},
+	play: async ({ canvasElement }) => {
+		const frame = canvasElement.querySelector<HTMLElement>(
+			"[data-tab-bar-frame]",
+		);
+		if (!frame) throw new Error("The story has no tab bar frame");
+		const inTrack = () =>
+			addTabButton(canvasElement).closest(".overflow-y-hidden") !== null;
+		await waitFor(() => expect(inTrack()).toBe(false));
+		frame.style.width = "240px";
+		await waitFor(() => expect(inTrack()).toBe(true));
+		const share = within(canvasElement).getByRole("button", { name: "Share" });
+		await expect(share.getBoundingClientRect().right).toBeLessThanOrEqual(
+			frame.getBoundingClientRect().right,
+		);
 	},
 };
 
