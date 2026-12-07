@@ -357,6 +357,7 @@ describe("a provision whose row was deleted while the box was made", () => {
 			environment: {},
 			agentCredentialDigest: "digest",
 		}),
+		agentToolsDrive: async () => "agents-drive",
 		provisionSandbox: async () => ({
 			providerSandboxId: "ws-box",
 			sandboxUrl: "https://box.test",
