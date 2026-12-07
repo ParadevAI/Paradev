@@ -253,10 +253,12 @@ export async function readCommand(
 	box?: string,
 ): Promise<BuildCommandState> {
 	"use step";
-	const state = await readBuildCommand({
-		name: box ?? (await runningBoxName(buildId)),
-		key,
-	});
+	const [name, build] = box
+		? [box, (await loadBuild(buildId))?.build]
+		: await runningBuild(buildId).then(
+				({ build }) => [buildBoxNameFor(build), build] as const,
+			);
+	const state = await readBuildCommand({ name, key });
 	if (state.exitCode === null) return state;
 	if (!box && key === "checkout" && state.exitCode === 0) {
 		const commitSha = state.tail.split("\n").at(-1) ?? "";
@@ -264,11 +266,10 @@ export async function readCommand(
 			await recordBuildCommit(buildId, commitSha);
 		}
 	}
-	const loaded = await loadBuild(buildId);
-	if (loaded) {
+	if (build) {
 		logControl(
 			"build.command_finished",
-			scopeOf(loaded.build),
+			scopeOf(build),
 			{
 				"build.command": key,
 				"build.box": box ? "template" : "build",

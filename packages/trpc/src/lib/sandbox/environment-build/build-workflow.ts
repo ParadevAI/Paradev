@@ -88,10 +88,9 @@ export async function environmentBuildWorkflow(
 			if (await templateDetached(templateDrive)) return true;
 			throw new Error(`${templateDrive} is still attached`);
 		} catch (error) {
-			const reason =
-				error instanceof Error
-					? error.message
-					: BUILD_ERRORS.stoppedUnexpectedly;
+			const reason = FatalError.is(error)
+				? error.message
+				: BUILD_ERRORS.stoppedUnexpectedly;
 			await dropTemplate(buildId, templateDrive, reason).catch(() => {});
 			return false;
 		}

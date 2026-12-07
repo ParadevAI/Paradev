@@ -203,14 +203,17 @@ stub(vercel, {
 		return { exitCode: done ? command.exitCode : null, tail: command.output };
 	},
 	buildBoxRootDiskAgents: async () => rootDiskAgents,
-	runAsRoot: async (_name: string, script: string) => {
+	runAsRoot: async (name: string, script: string) => {
 		if (script === TEMPLATE_LAYOUT_SCRIPT) {
 			calls.push("layout");
 			if (layoutHangs) await new Promise(() => {});
 			return;
 		}
 		calls.push("seal");
-		failOnce("seal");
+		if ((failNext.seal ?? 0) > 0) {
+			failNext.seal = (failNext.seal ?? 0) - 1;
+			throw new Error(`${name} exited 1: seal-stderr`);
+		}
 	},
 	waitForDriveDetached: async () => {
 		const stopped = stoppedAt.get(`${BOX}-tpl`);
@@ -604,7 +607,19 @@ describe("environmentBuildWorkflow", () => {
 				boxes = new Set();
 				drivesDeleted = [];
 				failNext = { [step]: MAX_ATTEMPTS };
+				logged = [];
 				expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+				expect(
+					logged.filter(([event]) => event === "build.template_dropped"),
+				).toEqual([
+					[
+						"build.template_dropped",
+						expect.objectContaining({
+							"build.reason": "The build stopped unexpectedly",
+						}),
+					],
+				]);
+				expect(JSON.stringify(logged)).not.toContain("seal-stderr");
 				expect(boxes.has(`${BOX}-tpl`)).toBe(false);
 				expect(drivesDeleted).toEqual([TEMPLATE]);
 				expect(build.templateDrive).toBeNull();
