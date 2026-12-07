@@ -4047,6 +4047,9 @@ msgstr "크레딧 구매"
 msgid "Buy this amount"
 msgstr "이 금액 구매"
 
+msgid "Buying…"
+msgstr "구매 중…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "작성자: {0}"

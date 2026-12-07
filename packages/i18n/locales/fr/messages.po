@@ -4047,6 +4047,9 @@ msgstr "Acheter des crédits"
 msgid "Buy this amount"
 msgstr "Acheter ce montant"
 
+msgid "Buying…"
+msgstr "Achat en cours…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "par {0}"

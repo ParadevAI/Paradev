@@ -4047,6 +4047,9 @@ msgstr "クレジットを購入"
 msgid "Buy this amount"
 msgstr "この金額を購入"
 
+msgid "Buying…"
+msgstr "購入中…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "作成者: {0}"

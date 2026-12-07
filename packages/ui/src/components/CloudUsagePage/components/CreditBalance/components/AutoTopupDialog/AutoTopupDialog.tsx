@@ -15,6 +15,7 @@ import {
 } from "../../../../../ui/dialog";
 import { PRICE_FORMAT } from "../../constants";
 import { useCreditQuote } from "../../hooks/useCreditQuote";
+import { useReturnFocus } from "../../hooks/useReturnFocus";
 import { DollarField } from "../DollarField";
 
 export interface TopupUsd {
@@ -56,6 +57,7 @@ export function AutoTopupDialog({
 	const [thresholdText, setThresholdText] = useState("");
 	const [amountText, setAmountText] = useState("");
 	const [isSaving, setIsSaving] = useState(false);
+	const returnFocus = useReturnFocus({ dismissible: !isSaving });
 
 	useEffect(() => {
 		if (!open) return;
@@ -83,7 +85,11 @@ export function AutoTopupDialog({
 			open={open}
 			onOpenChange={(next) => !isSaving && onOpenChange(next)}
 		>
-			<DialogContent className="sm:max-w-md" aria-describedby={undefined}>
+			<DialogContent
+				className="sm:max-w-md"
+				aria-describedby={undefined}
+				{...returnFocus}
+			>
 				<DialogHeader>
 					<DialogTitle>
 						<Trans>Auto top-up</Trans>

@@ -4047,6 +4047,9 @@ msgstr "Mua tín dụng"
 msgid "Buy this amount"
 msgstr "Mua số tiền này"
 
+msgid "Buying…"
+msgstr "Đang mua…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "bởi {0}"

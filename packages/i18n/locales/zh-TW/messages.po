@@ -4047,6 +4047,9 @@ msgstr "購買額度"
 msgid "Buy this amount"
 msgstr "購買此金額"
 
+msgid "Buying…"
+msgstr "購買中…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "作者：{0}"
