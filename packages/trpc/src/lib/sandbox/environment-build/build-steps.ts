@@ -65,10 +65,6 @@ function scopeOf(build: SelectEnvironmentBuild) {
 	};
 }
 
-function firstLine(text: string): string {
-	return text.split("\n", 1)[0] ?? "";
-}
-
 async function runningBuild(buildId: string) {
 	const loaded = await loadBuild(buildId);
 	if (!loaded || loaded.build.status !== "running") {
@@ -253,8 +249,8 @@ export async function readCommand(
 	box?: string,
 ): Promise<BuildCommandState> {
 	"use step";
-	const [name, build] = box
-		? [box, (await loadBuild(buildId))?.build]
+	const [name, running] = box
+		? [box, null]
 		: await runningBuild(buildId).then(
 				({ build }) => [buildBoxNameFor(build), build] as const,
 			);
@@ -266,6 +262,7 @@ export async function readCommand(
 			await recordBuildCommit(buildId, commitSha);
 		}
 	}
+	const build = running ?? (await loadBuild(buildId))?.build;
 	if (build) {
 		logControl(
 			"build.command_finished",
@@ -382,7 +379,7 @@ export async function dropTemplate(
 		logControl(
 			"build.template_dropped",
 			scopeOf(loaded.build),
-			{ "build.reason": firstLine(reason) },
+			{ "build.reason": reason },
 			"warn",
 		);
 	}
@@ -406,6 +403,7 @@ export async function dropTemplate(
 export async function failBuildAndCleanUp(
 	buildId: string,
 	reason: string,
+	loggedReason: string,
 ): Promise<void> {
 	"use step";
 	const failed = await failBuild(buildId, reason);
@@ -415,7 +413,7 @@ export async function failBuildAndCleanUp(
 			"build.failed",
 			scopeOf(loaded.build),
 			{
-				"build.reason": firstLine(reason),
+				"build.reason": loggedReason,
 				ms: Date.now() - loaded.build.startedAt.getTime(),
 			},
 			"error",

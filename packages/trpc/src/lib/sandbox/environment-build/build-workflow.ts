@@ -26,6 +26,25 @@ import { BUILD_LIMIT_MESSAGE, BUILD_LIMIT_MS, BUILD_POLL_MS } from "./limits";
 
 export type BuildOutcome = "succeeded" | "failed" | "skipped";
 
+const CHECKOUT_FAILED = "Could not fetch the repositories";
+const INSTALL_FAILED = "[install] failed";
+
+/** Only `logReason` reaches the control log: a step's message can hold command output. */
+class BuildStop extends FatalError {
+	constructor(
+		readonly logReason: string,
+		message: string = logReason,
+	) {
+		super(message);
+	}
+}
+
+function logReason(error: unknown): string {
+	return error instanceof BuildStop
+		? error.logReason
+		: BUILD_ERRORS.stoppedUnexpectedly;
+}
+
 /**
  * Builds an environment's golden from `[install]` and makes it the one new
  * workspaces start from. The box does the long work; each step only starts
@@ -41,14 +60,14 @@ export async function environmentBuildWorkflow(
 
 	async function waitFor(done: () => Promise<boolean>): Promise<void> {
 		while (!(await done())) {
-			if (Date.now() >= deadline) throw new FatalError(BUILD_LIMIT_MESSAGE);
+			if (Date.now() >= deadline) throw new BuildStop(BUILD_LIMIT_MESSAGE);
 			await sleep(BUILD_POLL_MS);
 		}
 	}
 
 	async function runOnBox(key: BuildCommandKey, box?: string) {
 		const secondsLeft = Math.floor((deadline - Date.now()) / 1000);
-		if (secondsLeft <= 0) throw new FatalError(BUILD_LIMIT_MESSAGE);
+		if (secondsLeft <= 0) throw new BuildStop(BUILD_LIMIT_MESSAGE);
 		const startedAt = await startCommand(buildId, key, secondsLeft, box);
 		let state = await readCommand(buildId, key, startedAt, box);
 		await waitFor(async () => {
@@ -57,7 +76,7 @@ export async function environmentBuildWorkflow(
 			return state.exitCode !== null;
 		});
 		if (state.exitCode === TIMED_OUT_EXIT_CODE) {
-			throw new FatalError(BUILD_LIMIT_MESSAGE);
+			throw new BuildStop(BUILD_LIMIT_MESSAGE);
 		}
 		return { exitCode: state.exitCode ?? -1, tail: state.tail };
 	}
@@ -65,13 +84,15 @@ export async function environmentBuildWorkflow(
 	async function checkoutAndInstall(box?: string) {
 		const checkout = await runOnBox("checkout", box);
 		if (checkout.exitCode !== 0) {
-			throw new FatalError(
-				`Could not fetch the repositories:\n${checkout.tail}`,
+			throw new BuildStop(
+				CHECKOUT_FAILED,
+				`${CHECKOUT_FAILED}:\n${checkout.tail}`,
 			);
 		}
 		const install = await runOnBox("install", box);
 		if (install.exitCode !== 0) {
-			throw new FatalError(
+			throw new BuildStop(
+				INSTALL_FAILED,
 				`[install] exited with ${install.exitCode}:\n${install.tail}`,
 			);
 		}
@@ -88,10 +109,9 @@ export async function environmentBuildWorkflow(
 			if (await templateDetached(templateDrive)) return true;
 			throw new Error(`${templateDrive} is still attached`);
 		} catch (error) {
-			const reason = FatalError.is(error)
-				? error.message
-				: BUILD_ERRORS.stoppedUnexpectedly;
-			await dropTemplate(buildId, templateDrive, reason).catch(() => {});
+			await dropTemplate(buildId, templateDrive, logReason(error)).catch(
+				() => {},
+			);
 			return false;
 		}
 	}
@@ -126,13 +146,14 @@ export async function environmentBuildWorkflow(
 		}
 		const kept = sealed === true ? templateDrive : null;
 		if (!(await activateBuild(buildId, sourceRef, kept))) {
-			throw new FatalError(BUILD_ERRORS.environmentChanged);
+			throw new BuildStop(BUILD_ERRORS.environmentChanged);
 		}
 	} catch (error) {
 		await template;
 		await failBuildAndCleanUp(
 			buildId,
 			FatalError.is(error) ? error.message : BUILD_ERRORS.stoppedUnexpectedly,
+			logReason(error),
 		);
 		if (templateDrive) {
 			await dropTemplate(buildId, templateDrive).catch(() => {});

@@ -364,7 +364,12 @@ stub(
 					try {
 						return await step(...args);
 					} catch (error) {
-						if (FatalError.is(error) || attempt === MAX_ATTEMPTS) throw error;
+						if (FatalError.is(error)) throw error;
+						if (attempt === MAX_ATTEMPTS) {
+							throw new FatalError(
+								`Step failed after ${MAX_ATTEMPTS} retries: ${(error as Error).message}`,
+							);
+						}
 					}
 				}
 			},
@@ -445,7 +450,7 @@ describe("environmentBuildWorkflow", () => {
 				expect.objectContaining({
 					"log.source": "control",
 					"environment_build.id": BUILD_ID,
-					"build.reason": "[install] exited with 2:",
+					"build.reason": "[install] failed",
 				}),
 			],
 		]);
@@ -470,7 +475,18 @@ describe("environmentBuildWorkflow", () => {
 	test("a step that keeps failing ends in one cleanup", async () => {
 		failNext = { read: MAX_ATTEMPTS };
 		expect(await environmentBuildWorkflow(BUILD_ID)).toBe("failed");
-		expect(build.error).toBe("The build stopped unexpectedly");
+		expect(build.error).toBe(
+			`Step failed after ${MAX_ATTEMPTS} retries: read lost its answer`,
+		);
+		expect(logged.filter(([event]) => event === "build.failed")).toEqual([
+			[
+				"build.failed",
+				expect.objectContaining({
+					"build.reason": "The build stopped unexpectedly",
+				}),
+			],
+		]);
+		expect(JSON.stringify(logged)).not.toContain("lost its answer");
 		expect(boxes.size).toBe(0);
 		expect(calls.filter((call) => call.startsWith("delete"))).toHaveLength(1);
 	});
