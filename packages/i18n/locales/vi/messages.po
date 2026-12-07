@@ -9377,6 +9377,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Hoàn tất review"
 
+msgid "Finish signing in to {appName}"
+msgstr "Hoàn tất đăng nhập vào {appName}"
+
 msgid "Finished"
 msgstr "Đã xong"
 
@@ -19557,6 +19560,9 @@ msgstr "đã đăng nhập bằng {account}"
 
 msgid "Signed in as {account}"
 msgstr "Đã đăng nhập bằng {account}"
+
+msgid "Signed in as {email}. Continue only if you started this sign-in from {appName}."
+msgstr "Đã đăng nhập với {email}. Chỉ tiếp tục nếu bạn đã bắt đầu đăng nhập này từ {appName}."
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Đang đăng nhập với <0>{userName}</0>"

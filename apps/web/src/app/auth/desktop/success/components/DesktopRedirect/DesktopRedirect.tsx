@@ -2,26 +2,51 @@
 
 import { Trans } from "@lingui/react/macro";
 import { BRAND } from "@superset/shared/brand";
+import { Button } from "@superset/ui/button";
 import { useEffect, useState } from "react";
+import type { DesktopHandOff } from "../../actions/finishDesktopSignIn";
 import { DesktopAuthCard } from "../DesktopAuthCard";
 import { DrawnCheck } from "./components/DrawnCheck";
 
 const HAND_OFF_DELAY_MS = 2500;
 
+type Status =
+	| "ready"
+	| "finishing"
+	| "failed"
+	| "opening"
+	| "opened"
+	| "not-opened";
+
 export function DesktopRedirect({
-	url,
-	localCallbackUrl,
+	email,
+	finish,
 }: {
-	url: string;
-	localCallbackUrl?: string;
+	email: string;
+	finish: () => Promise<DesktopHandOff | null>;
 }) {
-	const [status, setStatus] = useState<"opening" | "opened" | "not-opened">(
-		"opening",
-	);
-	const target = localCallbackUrl ?? url;
+	const [status, setStatus] = useState<Status>("ready");
+	const [target, setTarget] = useState<string>();
 	const appName = BRAND.NAME;
 
+	const open = async () => {
+		setStatus("finishing");
+		let handOff: DesktopHandOff | null = null;
+		try {
+			handOff = await finish();
+		} catch (error) {
+			console.error("Failed to finish desktop sign-in:", error);
+		}
+		if (!handOff) {
+			setStatus("failed");
+			return;
+		}
+		setTarget(handOff.localCallbackUrl ?? handOff.url);
+		setStatus("opening");
+	};
+
 	useEffect(() => {
+		if (!target) return;
 		// Full-page navigation, not fetch: browsers block mixed-content subresources, not navigations.
 		window.location.href = target;
 
@@ -37,6 +62,33 @@ export function DesktopRedirect({
 			window.removeEventListener("blur", markOpened);
 		};
 	}, [target]);
+
+	if (status === "failed") {
+		return (
+			<DesktopAuthCard
+				title={<Trans>Sign-in didn't finish</Trans>}
+				description={<Trans>Go back to {appName} and sign in again.</Trans>}
+			/>
+		);
+	}
+
+	if (status === "ready" || status === "finishing") {
+		return (
+			<DesktopAuthCard
+				title={<Trans>Finish signing in to {appName}</Trans>}
+				description={
+					<Trans>
+						Signed in as {email}. Continue only if you started this sign-in from{" "}
+						{appName}.
+					</Trans>
+				}
+			>
+				<Button disabled={status === "finishing"} onClick={open}>
+					<Trans>Open {appName}</Trans>
+				</Button>
+			</DesktopAuthCard>
+		);
+	}
 
 	return (
 		<DesktopAuthCard

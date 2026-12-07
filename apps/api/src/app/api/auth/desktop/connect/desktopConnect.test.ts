@@ -1,10 +1,17 @@
 import { expect, mock, test } from "bun:test";
+import {
+	desktopAuthBindingCookieName,
+	verifyDesktopAuthBinding,
+} from "@superset/shared/desktop-auth-binding";
 import { desktopConnect } from "./desktopConnect";
 
 const base = "https://api.superset.sh/api/auth/desktop/connect";
 const options = () => ({
 	webUrl: "https://app.superset.sh",
 	enabled: "true",
+	bindingSecret: "binding-secret",
+	cookieDomain: ".superset.sh",
+	now: () => 1_000,
 	lookup: mock(async () => true),
 	signInSocial: mock(async (_input: unknown) =>
 		Response.json(
@@ -75,9 +82,29 @@ test("gate off retains existing OAuth response and loopback validation without l
 		expect(response.headers.get("location")).toBe(
 			"https://accounts.example/oauth",
 		);
-		expect(response.headers.getSetCookie()).toEqual([
-			"old-state=issued; Secure",
+		const [oauthCookie, bindingCookie] = response.headers.getSetCookie();
+		expect(oauthCookie).toBe("old-state=issued; Secure");
+		const boundCallback = callback.startsWith("http://localhost")
+			? callback
+			: null;
+		const [pair, ...attributes] = (bindingCookie ?? "").split("; ");
+		const [name, value] = (pair ?? "").split("=");
+		expect(name).toBe(desktopAuthBindingCookieName("test"));
+		expect(attributes).toEqual([
+			"Path=/auth/desktop",
+			"Max-Age=600",
+			"HttpOnly",
+			"SameSite=Lax",
+			"Domain=.superset.sh",
+			"Secure",
 		]);
+		expect(
+			verifyDesktopAuthBinding(
+				value,
+				{ state: "test", protocol: "superset", localCallback: boundCallback },
+				{ secret: "binding-secret", now: 1_000 },
+			),
+		).toBe(true);
 		expect(dependencies.lookup).not.toHaveBeenCalled();
 		const input = dependencies.signInSocial.mock.calls[0]?.[0] as {
 			body: { callbackURL: string };
@@ -85,7 +112,7 @@ test("gate off retains existing OAuth response and loopback validation without l
 		const target = new URL(input.body.callbackURL);
 		expect(target.searchParams.get("desktop_state")).toBe("test");
 		expect(target.searchParams.get("desktop_local_callback")).toBe(
-			callback.startsWith("http://localhost") ? callback : null,
+			boundCallback,
 		);
 	}
 });

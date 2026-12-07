@@ -1,3 +1,7 @@
+import {
+	DEFAULT_DESKTOP_PROTOCOL,
+	desktopAuthBindingSetCookie,
+} from "@superset/shared/desktop-auth-binding";
 import { withDomainMove } from "@superset/shared/domain-move";
 import { NextResponse } from "next/server";
 import { isDesktopProtocol } from "./desktopProtocol";
@@ -7,6 +11,9 @@ export async function desktopConnect(
 	options: {
 		webUrl: string;
 		enabled?: string;
+		bindingSecret: string;
+		cookieDomain?: string;
+		now?: () => number;
 		lookup: Parameters<typeof withDomainMove>[0]["lookup"];
 		signInSocial: (input: {
 			body: {
@@ -41,6 +48,7 @@ export async function desktopConnect(
 	if (protocol) {
 		successUrl.searchParams.set("desktop_protocol", protocol);
 	}
+	let boundLocalCallback: string | null = null;
 	if (localCallback) {
 		try {
 			const callbackUrl = new URL(localCallback);
@@ -49,9 +57,10 @@ export async function desktopConnect(
 				(callbackUrl.hostname === "127.0.0.1" ||
 					callbackUrl.hostname === "localhost");
 			if (isLoopback && callbackUrl.pathname === "/auth/callback") {
+				boundLocalCallback = callbackUrl.toString();
 				successUrl.searchParams.set(
 					"desktop_local_callback",
-					callbackUrl.toString(),
+					boundLocalCallback,
 				);
 			}
 		} catch {
@@ -93,6 +102,22 @@ export async function desktopConnect(
 			for (const cookie of cookies) {
 				response.headers.append("set-cookie", cookie);
 			}
+			response.headers.append(
+				"set-cookie",
+				desktopAuthBindingSetCookie(
+					{
+						state,
+						protocol: protocol ?? DEFAULT_DESKTOP_PROTOCOL,
+						localCallback: boundLocalCallback,
+					},
+					{
+						secret: options.bindingSecret,
+						now: options.now?.() ?? Date.now(),
+						domain: options.cookieDomain,
+						secure: url.protocol === "https:",
+					},
+				),
+			);
 
 			return response;
 		},

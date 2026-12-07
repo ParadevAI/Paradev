@@ -9377,6 +9377,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "리뷰 마치기"
 
+msgid "Finish signing in to {appName}"
+msgstr "{appName} 로그인 완료"
+
 msgid "Finished"
 msgstr "완료"
 
@@ -19557,6 +19560,9 @@ msgstr "{account}(으)로 로그인됨"
 
 msgid "Signed in as {account}"
 msgstr "{account}(으)로 로그인됨"
+
+msgid "Signed in as {email}. Continue only if you started this sign-in from {appName}."
+msgstr "{email}(으)로 로그인했습니다. {appName}에서 이 로그인을 시작한 경우에만 계속하세요."
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "<0>{userName}</0>(으)로 로그인됨"

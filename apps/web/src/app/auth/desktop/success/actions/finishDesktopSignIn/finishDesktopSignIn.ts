@@ -1,0 +1,66 @@
+"use server";
+
+import { auth } from "@superset/auth/server";
+import { db } from "@superset/db/client";
+import { sessions } from "@superset/db/schema/auth";
+import { headers } from "next/headers";
+import { consumeDesktopAuthBinding } from "../../utils/desktopAuthBindingCookie";
+import {
+	type DesktopSignInParams,
+	parseDesktopSignInRequest,
+} from "../../utils/desktopSignInRequest";
+
+export interface DesktopHandOff {
+	url: string;
+	localCallbackUrl?: string;
+}
+
+export async function finishDesktopSignIn(
+	params: DesktopSignInParams,
+): Promise<DesktopHandOff | null> {
+	const request = parseDesktopSignInRequest(params);
+	if (!request) return null;
+
+	const headersObj = await headers();
+	let session: Awaited<ReturnType<typeof auth.api.getSession>> | null = null;
+	try {
+		session = await auth.api.getSession({ headers: headersObj });
+	} catch (error) {
+		console.error("Failed to get session for desktop auth:", error);
+		return null;
+	}
+	if (!session) return null;
+
+	if (!(await consumeDesktopAuthBinding(request.binding))) return null;
+
+	// Desktop and web need independent sessions with separate activeOrganizationId
+	const userAgent = headersObj.get("user-agent") || "Paradev Desktop App";
+	const ipAddress =
+		headersObj.get("x-forwarded-for")?.split(",")[0] ||
+		headersObj.get("x-real-ip") ||
+		undefined;
+
+	const crypto = await import("node:crypto");
+	const token = crypto.randomBytes(32).toString("base64url");
+	const now = new Date();
+	const expiresAt = new Date(Date.now() + 60 * 60 * 24 * 30 * 1000);
+
+	await db.insert(sessions).values({
+		token,
+		userId: session.user.id,
+		expiresAt,
+		ipAddress,
+		userAgent,
+		activeOrganizationId: session.session.activeOrganizationId,
+		updatedAt: now,
+	});
+
+	const { state, protocol } = request.binding;
+	const url = `${protocol}://auth/callback?token=${encodeURIComponent(token)}&expiresAt=${encodeURIComponent(expiresAt.toISOString())}&state=${encodeURIComponent(state)}`;
+	const localCallbackUrl = request.localCallbackUrl;
+	if (!localCallbackUrl) return { url };
+	localCallbackUrl.searchParams.set("token", token);
+	localCallbackUrl.searchParams.set("expiresAt", expiresAt.toISOString());
+	localCallbackUrl.searchParams.set("state", state);
+	return { url, localCallbackUrl: localCallbackUrl.toString() };
+}

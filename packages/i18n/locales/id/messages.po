@@ -9377,6 +9377,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Selesaikan review"
 
+msgid "Finish signing in to {appName}"
+msgstr "Selesaikan masuk ke {appName}"
+
 msgid "Finished"
 msgstr "Selesai"
 
@@ -19557,6 +19560,9 @@ msgstr "masuk sebagai {account}"
 
 msgid "Signed in as {account}"
 msgstr "Masuk sebagai {account}"
+
+msgid "Signed in as {email}. Continue only if you started this sign-in from {appName}."
+msgstr "Masuk sebagai {email}. Lanjutkan hanya jika Anda memulai proses masuk ini dari {appName}."
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Masuk sebagai <0>{userName}</0>"
