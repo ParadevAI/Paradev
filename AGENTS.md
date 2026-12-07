@@ -212,7 +212,7 @@ Three traps worth knowing before you touch catalogs:
 ## Animations
 
 A looping or scroll-driven animation may only change `transform`, `opacity`, `translate`, `rotate`, `scale` or `filter`. No unused keyframes, no stylesheet with keyframes that nothing imports, no indicator built from many separately animated elements, no looping animation on an `<svg>` or icon element (Chromium cannot composite its transform; wrap it, e.g. `SpinningIcon`), no `setInterval` under 1000 ms that sets React state.
-`apps/desktop/src/renderer/lib/animation-guard/` checks `apps/desktop/src/renderer`, `packages/ui/src`, `packages/panes/src` and `packages/chat-ui/src` in the desktop `bun test` (CI job "Test").
+`apps/desktop/src/renderer/lib/animation-guard/` checks `apps/desktop/src/renderer`, `packages/ui/src`, `packages/panes/src`, `packages/chat-ui/src` and `apps/web/src` in the desktop `bun test` (CI job "Test").
 To accept a cost on purpose, put `animation-guard-allow <rule>: <reason>` in a comment on the line above the code. Rules: `looping-paint`, `scroll-driven-paint`, `unused-keyframes`, `dead-stylesheet`, `animated-list`, `looping-svg`, `fast-state-timer`. Do not weaken the guard to get green.
 
 ## Storybook
