@@ -3,6 +3,7 @@ title: "Managing Several Coding Agents at Once"
 description: "Give coding agents separate workspaces, keep track of blocked tasks, and review changes while other agents keep working."
 author: satya
 date: 2026-02-18
+lastUpdated: 2026-12-07
 category: Product
 relatedSlugs:
   - parallel-coding-agents-guide
@@ -55,5 +56,27 @@ Paradev runs CLI agents in workspace terminals. You can use Claude Code for one 
 Give each agent a clear scope and a check it must run. When one finishes, review it while the other continues. If the review queue grows faster than you can clear it, start fewer tasks or make them smaller.
 
 The point is to finish useful work with less waiting. The number of open terminals is only part of that.
+
+## Frequently asked questions
+
+### When does an orchestration workspace fit?
+
+When you run two or more agents on independent tasks and the slow part is keeping track of them and reviewing their output. For one agent on one task, the agent's own CLI is enough.
+
+### Which agents can I run?
+
+The CLI agents you already use. Claude Code, Codex, OpenCode, and many others have built-in presets, and any other CLI agent runs as a custom agent. See [Supported agents](https://docs.paradev.com/supported-agents).
+
+### Does each agent get its own workspace?
+
+Yes. Each task gets a workspace with its own Git worktree, branch, and terminals. Worktrees separate files, not ports, databases, or credentials.
+
+### How do I review what an agent changed?
+
+Open the workspace's **Changes** pane to read the diff, then commit, push, and create a pull request from there. See [Diff viewer](https://docs.paradev.com/diff-viewer).
+
+### What license does Paradev use?
+
+Paradev is open source under the MIT License. It has a free tier, and some features, such as automations and the mobile app, need Pro.
 
 **Related:** [Working with Git Worktrees in Paradev](/blog/working-with-worktrees-in-superset) · [Best Agentic IDE in 2026](/compare/best-agentic-ide)

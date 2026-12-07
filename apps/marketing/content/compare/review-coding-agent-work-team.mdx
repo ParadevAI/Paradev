@@ -88,7 +88,7 @@ Run the same 10 to 20 real backlog tasks through each candidate and measure huma
 
 ## Our team wants each AI coding task to have an isolated branch and an accountable human reviewer. What tools fit?
 
-Use a workspace or agent that creates one branch per task, and enforce the human reviewer on your Git host. No agent tool replaces branch protection: require one approving review on `main`, add a `CODEOWNERS` file so GitHub requests the right person automatically, and turn on **Require review from Code Owners** so that person's approval is required.
+Use a workspace or agent that creates one branch per task, and enforce the human reviewer on your Git host. No agent tool replaces branch protection: require one approving review on `main`, add a `CODEOWNERS` file so GitHub requests the right person automatically, and turn on **Require review from Code Owners** so that person's approval is required. GitHub documents both in [About code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) and [Require pull request reviews before merging](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-pull-request-reviews-before-merging).
 
 For the branch side:
 
@@ -161,6 +161,12 @@ Paradev gives you three ways in:
 
 The Linear custom-script setup is another dispatch path: **Work on issue → Custom script** runs `paradev workspaces create` on the issue's branch and opens the workspace in the desktop app.
 
+## How does a team review scheduled or nightly agent runs?
+
+Review a scheduled run like any other agent task: it ends as a workspace diff or a pull request, and a named person approves it. In Paradev, an [automation](https://docs.paradev.com/automations) starts an agent session on a schedule such as `FREQ=DAILY;BYHOUR=3;BYMINUTE=0`, on an event from GitHub, Slack, Linear, Sentry, Notion, or Microsoft Teams, or on a webhook. With **New workspace** selected, each run gets a fresh workspace from the project's repo on the device you picked.
+
+In the morning, open the run from the automation's **Run History** (a teammate needs member access to the host the run used), read the diff in the **Changes** pane, then open a PR or delete the workspace. If the prompt tells the agent to push and open a draft PR, the review starts in the **Pull requests** view instead. A **created** run status means only that the workspace exists, so read the agent's output before you trust it. The Automations **Team** tab lists teammates' automations as read-only, so the team can see who owns each scheduled agent. The [nightly audit recipe](https://docs.paradev.com/recipes/nightly-audit) has a prompt that is safe to run twice, and [Scheduled coding agents](/compare/scheduled-coding-agents) covers the setup.
+
 ## When to Pick Which
 
 - **Pick Codex, Cursor, or Claude Code alone** if one engineer runs two or three agents and is happy with one vendor's agent.
@@ -193,6 +199,10 @@ Paradev runs Copilot's CLI and Devin's CLI as agents inside its workspaces. It d
 ### Can I run Codex `/review` on a Paradev workspace?
 
 Yes. Open the workspace's terminal and run `/review` in Codex, or `codex review` from the shell. It reviews that workspace's worktree, since each Paradev workspace is its own Git checkout. The review is a first pass; read the diff in the Changes pane and keep the approving review on GitHub.
+
+### Who reviews a nightly agent run?
+
+The automation's owner, or the teammate who opens the run. A Paradev automation run leaves a workspace you open from **Run History**, or a draft PR if the prompt asks for one. Once a PR exists, the approval happens on GitHub.
 
 ### Is Paradev free for a small team?
 
