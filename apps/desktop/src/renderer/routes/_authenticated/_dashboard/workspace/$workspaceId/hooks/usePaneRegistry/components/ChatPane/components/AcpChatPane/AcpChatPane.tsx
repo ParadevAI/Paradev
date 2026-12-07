@@ -214,11 +214,12 @@ export function AcpChatPane({
 			.catch(() => undefined);
 	});
 
+	const [launchExpired, setLaunchExpired] = useState(false);
 	const { stored, checking, checkedAt } = useChatSessionLiveness({
 		hostUrl,
 		sessionId,
 		transport: wiring.transport,
-		launching,
+		launching: launching && !launchExpired,
 	});
 	const queryClient = useQueryClient();
 	const checkSession = useCallback(() => {
@@ -555,6 +556,7 @@ export function AcpChatPane({
 		onLaunchMoved,
 		onLaunchedInTerminal,
 	});
+	useEffect(() => setLaunchExpired(launch.expired), [launch.expired]);
 	const continuedInTerminal =
 		agentSessionId !== undefined &&
 		[...bindings.values()].some(
@@ -1050,7 +1052,14 @@ export function AcpChatPane({
 			/>
 		</div>
 	);
-	if (launching && !stored?.session) return launchCover;
+	if (launching && !stored?.session) {
+		return (
+			<>
+				{null}
+				{launchCover}
+			</>
+		);
+	}
 
 	const lost = failure !== null && stored === null;
 	if (

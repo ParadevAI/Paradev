@@ -9,8 +9,10 @@ import type {
 	PaneViewerData,
 	PendingCloudLaunchPaneData,
 } from "../../../../../../types";
-import { PENDING_CLOUD_LAUNCH_TIMEOUT_MS } from "../../../../constants";
-import { PENDING_CLOUD_LAUNCH_NO_ANSWER_TIMEOUT_MS } from "./constants";
+import {
+	PENDING_CLOUD_LAUNCH_NO_ANSWER_TIMEOUT_MS,
+	PENDING_CLOUD_LAUNCH_TIMEOUT_MS,
+} from "../../../../constants";
 import { pendingLaunchOutcome } from "./utils/pendingLaunchOutcome";
 
 export function usePendingCloudLaunch({
