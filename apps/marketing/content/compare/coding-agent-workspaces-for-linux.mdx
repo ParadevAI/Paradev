@@ -24,7 +24,7 @@ keywords:
   - coding agents linux and macos
 ---
 
-Several workspaces built for AI coding agents run on Linux as well as macOS. [Paradev](https://paradev.com) covers Linux in two ways. Its host and CLI run on Linux x64 and arm64, so agents work on a Linux machine while you open their workspaces from the desktop app, an iPhone, an iPad, or an Android phone. Its desktop app is built for macOS, and each release also ships a Linux x64 AppImage that the docs call experimental. The main alternatives with Linux desktop builds are Orca, Emdash, Parallel Code, Cursor, and Zed. The Claude desktop app has a Linux beta, and OpenAI lists Linux for the ChatGPT desktop app.
+Several workspaces built for AI coding agents run on Linux as well as macOS. [Paradev](https://paradev.com) covers Linux in two ways. Its host and CLI run on Linux x64 and arm64, so agents work on a Linux machine while you open their workspaces from the desktop app, an iPhone, an iPad, or an Android phone. Its desktop app is built for macOS, and each release also ships a Linux x64 AppImage that the docs call experimental. The main alternatives with Linux desktop builds are Orca, Emdash, Parallel Code, Cursor, and Zed. The Claude desktop app has a Linux beta, and the ChatGPT desktop app has a Linux preview.
 
 Paradev publishes this guide. Every Linux claim about another tool comes from that tool's own download page, docs, or README, read on December 7, 2026.
 
@@ -43,9 +43,9 @@ Paradev, Orca, Emdash, Parallel Code, Cursor, and Zed all document both platform
 | **Cursor** | "available for macOS, Windows, and Linux" | DEB, RPM, AppImage, on x64 and ARM64 | Cursor's own agent | Not stated on the download page |
 | **Zed** | Install script or a `.tar.gz` build | Script, tarball, third-party distro packages | Claude, Codex, OpenCode, Copilot, Cursor, Pi as external agents | Optional: a new git worktree for a thread |
 | **Claude desktop app** | "Get Claude for Linux (beta)" | apt or `.deb` for Ubuntu and Debian | Claude Code | A Worktree option for a session |
-| **ChatGPT desktop app** | "Download ChatGPT for macOS, Windows, or Linux" | See its Linux install page | Codex | See its docs |
+| **ChatGPT desktop app** | "The ChatGPT desktop app for Linux is available in preview" | Ubuntu, Debian, Fedora, and Arch, on x64 and ARM64 | Codex | See its docs |
 
-Sources: Paradev's [install](https://docs.paradev.com/install) and [CLI](https://docs.paradev.com/cli/getting-started) docs, the [Orca](https://github.com/stablyai/orca), [Emdash](https://github.com/generalaction/emdash), and [Parallel Code](https://github.com/johannesjo/parallel-code) READMEs, [Cursor's download page](https://cursor.com/download), Zed's [Linux](https://zed.dev/docs/linux) and [external agents](https://zed.dev/docs/ai/external-agents) docs, Anthropic's [desktop docs](https://code.claude.com/docs/en/desktop), and OpenAI's [app docs](https://learn.chatgpt.com/docs/app).
+Sources: Paradev's [install](https://docs.paradev.com/install) and [CLI](https://docs.paradev.com/cli/getting-started) docs, the [Orca](https://github.com/stablyai/orca), [Emdash](https://github.com/generalaction/emdash), and [Parallel Code](https://github.com/johannesjo/parallel-code) READMEs, [Cursor's download page](https://cursor.com/download), Zed's [Linux](https://zed.dev/docs/linux) and [external agents](https://zed.dev/docs/ai/external-agents) docs, Anthropic's [desktop docs](https://code.claude.com/docs/en/desktop), and OpenAI's [Linux app docs](https://learn.chatgpt.com/codex/linux/linux-app).
 
 Not every tool in this category has a Linux build. The cmux README says "macOS only, for now."
 
@@ -79,17 +79,19 @@ Paradev treats a Linux machine as a place where agents run. The host server mana
 
    ```bash
    export SUPERSET_API_KEY=sk_live_…
-   paradev start --daemon
+   paradev start --daemon --org <id|slug|name>
    paradev status
    ```
 
-   With a browser, run `paradev auth login` in place of the key.
+   `--org` is required when the key belongs to more than one organization. With a browser, run `paradev auth login` in place of the key.
 4. Add a repository:
 
    ```bash
    paradev projects create --name "My Project" --local \
      --clone https://github.com/org/repo.git --parent-dir ~/code
    ```
+
+   `projects create` always makes a new project. If your organization already has the project from another machine, attach this one with `paradev projects setup PROJECT_ID --local --parent-dir ~/code` instead.
 
 5. Open it from another device. In the desktop app, press **⌘N** and pick the Linux machine in the device picker. Ports its dev servers open are forwarded to your machine. In the mobile app, the machine appears next to your other hosts.
 
@@ -114,7 +116,7 @@ Whichever way you run it, the agents are the same. Paradev's [supported agents t
 - **Your agents run on a Linux server or workstation and you review from a Mac or a phone:** Paradev with the Linux machine as a host.
 - **You use only Claude Code on Ubuntu or Debian:** the Claude desktop app's Linux beta.
 - **You want an editor first:** Zed or Cursor.
-- **You want Paradev's desktop on Linux:** the AppImage from the releases page.
+- **You want Paradev's desktop on Linux:** the experimental AppImage from the releases page.
 
 For a comparison beyond platform support, see the [best agent development environments](/compare/best-agent-development-environment). If you would rather stay in a terminal multiplexer, see [tmux alternatives for AI agents](/compare/tmux-alternatives-for-ai-agents).
 

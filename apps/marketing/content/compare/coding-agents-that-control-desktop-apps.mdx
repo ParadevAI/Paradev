@@ -30,7 +30,7 @@ Paradev publishes this guide. Details about other tools come from their own docs
 
 ## How can I let a coding agent control desktop apps on my Mac to test a native app it just changed?
 
-Pick one of four routes: Paradev's `computer` skill with an open-source driver, Claude Code's built-in `computer-use` server, Computer Use in the ChatGPT desktop app, or a driver you add to any agent yourself. All of them act on your real desktop, so each asks for macOS permissions and has rules about which apps the agent may touch.
+Pick one of four routes: Paradev's `computer` skill with an open-source driver, Claude Code's built-in `computer-use` server, Computer Use in the ChatGPT desktop app, or a driver you add to any agent yourself. The local routes act on your real desktop, so each asks for macOS permissions and has rules about which apps the agent may touch. Claude's computer use tool in the API is different: your application supplies the environment, such as a virtual machine or a container.
 
 | Route | Which agents | How it sees and acts | What you set up | Notes from the docs |
 | --- | --- | --- | --- | --- |
@@ -80,13 +80,13 @@ Install a driver once, grant the two macOS permissions, then ask for the check i
 5. It follows a snapshot, act, verify loop. It finds the window, takes a fresh snapshot, performs one action, and checks the result:
 
    ```bash
-   cua-driver call get_accessibility_tree '{}'
+   cua-driver call list_windows '{"app":"MyApp"}'
    cua-driver call get_window_state '{"pid":844,"window_id":10725,"session":"superset-computer-<unique>"}'
    cua-driver call click '{"pid":844,"element_token":"s0000002a:14","session":"superset-computer-<unique>"}'
    cua-driver call verify_state '{"pid":844,"window_id":10725,"session":"superset-computer-<unique>","expect":[{"element":{"selector":{"label_contains":"Saved"},"exists":true}}]}'
    ```
 
-   The process ID, window ID, and token here are the sample values from the skill file. The agent reads the real ones from each snapshot.
+   The process ID, window ID, and token here are the sample values from the skill file. `list_windows` gives the real process and window IDs, and each `get_window_state` snapshot gives the element tokens.
 
 6. It ends its session and reports what it saw:
 

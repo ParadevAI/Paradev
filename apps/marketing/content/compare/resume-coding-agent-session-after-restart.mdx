@@ -1,6 +1,6 @@
 ---
 title: "Resume a Claude Code or Codex Session After a Restart (2026)"
-description: "How to resume a Claude Code or Codex session after your computer restarts, on the same branch and in the same terminal. The claude --resume and codex resume commands, tmux with tmux-resurrect, and Paradev's automatic session resume compared."
+description: "How to resume a Claude Code or Codex session after your computer restarts, in the same directory and on the same branch. The claude --resume and codex resume commands, tmux with tmux-resurrect, and Paradev's automatic session resume compared."
 date: 2026-12-07
 lastUpdated: 2026-12-07
 type: "tutorial"
@@ -96,18 +96,29 @@ Not tmux alone. tmux keeps programs running when you detach, but its server stop
 
 tmux-resurrect saves and restores that environment:
 
-1. Add the plugin to `.tmux.conf`:
+1. Install the [Tmux Plugin Manager](https://github.com/tmux-plugins/tpm):
+
+   ```bash
+   git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+   ```
+
+2. Add the plugins to `.tmux.conf`, with the TPM line at the very bottom:
 
    ```bash
    set -g @plugin 'tmux-plugins/tmux-resurrect'
+   set -g @plugin 'tmux-plugins/tmux-continuum'
+   set -g @continuum-restore 'on'
+   run '~/.tmux/plugins/tpm/tpm'
    ```
 
-2. Save with **prefix + Ctrl-s** before the restart. Restore with **prefix + Ctrl-r** after it.
-3. In each restored pane, run `claude --continue` or `codex resume --last`.
+   Reload with `tmux source ~/.tmux.conf`, then press **prefix + I** to install the plugins.
 
-It restores all sessions, windows, and panes in their order, the working directory of each pane, and the exact pane layouts. It restarts programs only from a short default list: `vi vim nvim emacs man less more tail top htop irssi weechat mutt`. You can add programs with the `@resurrect-processes` option, but a relaunched `claude` or `codex` is a new session. Step 3 is what brings the conversation back.
+3. Save with **prefix + Ctrl-s** before the restart. Restore with **prefix + Ctrl-r** after it.
+4. In each restored pane, run `claude --continue` or `codex resume --last`.
 
-[tmux-continuum](https://github.com/tmux-plugins/tmux-continuum) removes the manual save. It saves the tmux environment every 15 minutes, and `set -g @continuum-restore 'on'` restores it when tmux starts.
+It restores all sessions, windows, and panes in their order, the working directory of each pane, and the exact pane layouts. It restarts programs only from a short default list: `vi vim nvim emacs man less more tail top htop irssi weechat mutt`. You can add programs with the `@resurrect-processes` option, but a relaunched `claude` or `codex` is a new session. Step 4 is what brings the conversation back.
+
+[tmux-continuum](https://github.com/tmux-plugins/tmux-continuum) removes the manual save. It saves the tmux environment every 15 minutes, and `set -g @continuum-restore 'on'` restores it when the tmux server starts.
 
 ## How does Paradev resume agent sessions after a restart?
 
@@ -120,7 +131,7 @@ What the docs say about the edges:
 - **Only unexpected deaths qualify.** Sessions you close or kill on purpose, and agents that exited cleanly, stay down.
 - **A failed resume is visible.** The pill turns into "Failed to resume" with a **Retry** button.
 - **The agent needs an ID-based resume command.** That is the **Resume Args** field under **Settings → Agents**. The [supported agents table](https://docs.paradev.com/supported-agents) marks "Resumes after restart" as Yes for Claude, Codex, OpenCode, Grok, Cursor Agent, Copilot, Gemini, Amp, and others, and No for a few.
-- **A restart is different from a quit.** Closing the window, quitting the app, or installing an update does not stop agents at all. Their terminals belong to a background daemon and reattach with their scrollback. A restart or logout of the computer ends them, and that is the case resume covers.
+- **A restart is different from a quit.** Closing the window, quitting with **⌘Q**, or installing an update does not stop agents at all. Their terminals belong to a background daemon and reattach with their scrollback. **Quit Paradev Completely** in the menu bar ends every terminal session. A restart or logout of the computer ends them too, and that is the case resume covers.
 
 You can also resume by hand. Click the copy icon in an agent terminal's header and choose **Copy agent session ID**, then:
 

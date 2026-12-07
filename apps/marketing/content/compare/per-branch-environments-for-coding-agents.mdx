@@ -52,8 +52,10 @@ Write one setup script and one teardown script, commit them under `.paradev/`, a
        environment:
          POSTGRES_PASSWORD: postgres
        ports:
-         - "${PG_PORT:-5432}:5432"
+         - "127.0.0.1:${PG_PORT:-5432}:5432"
    ```
+
+   The `127.0.0.1` prefix keeps the database off other network interfaces.
 
 2. Add `.paradev/setup.sh`. Paradev sets `SUPERSET_WORKSPACE_NAME` to the workspace name, with a `PARADEV_WORKSPACE_NAME` copy. Compose project names may contain only lowercase letters, digits, dashes, and underscores, so the script cleans the name first.
 
@@ -64,8 +66,10 @@ Write one setup script and one teardown script, commit them under `.paradev/`, a
    NAME=$(printf '%s' "$SUPERSET_WORKSPACE_NAME" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9' '-')
    OFFSET=$(( $(printf '%s' "$NAME" | cksum | cut -d' ' -f1) % 500 ))
    PG_PORT=$(( 15000 + OFFSET ))
+   APP_PORT=$(( 13000 + OFFSET ))
 
    printf 'PG_PORT=%s\n' "$PG_PORT" > .env
+   printf 'PORT=%s\n' "$APP_PORT" >> .env
    printf 'DATABASE_URL=postgres://postgres:postgres@localhost:%s/postgres\n' "$PG_PORT" >> .env
 
    docker compose -p "ws-$NAME" up -d --wait
@@ -92,6 +96,8 @@ Write one setup script and one teardown script, commit them under `.paradev/`, a
      "run": ["bun run dev"]
    }
    ```
+
+   Make both scripts executable with `chmod +x .paradev/setup.sh .paradev/teardown.sh` before you commit them. `bun run` loads `.env`, so a dev server that reads `PORT` starts on the workspace's own port.
 
 5. Create a workspace per task with **⌘N**, or from the CLI:
 
@@ -135,7 +141,8 @@ Run the worktree, the Compose project, and the cleanup by hand, or put them in y
 MAIN=$(git worktree list --porcelain | head -1 | cut -d' ' -f2-)
 git worktree add -b feat/orders-index "$MAIN/../orders-index" HEAD
 cd "$MAIN/../orders-index"
-PG_PORT=15432 docker compose -p orders-index up -d --wait
+printf 'PG_PORT=15432\nDATABASE_URL=postgres://postgres:postgres@localhost:15432/postgres\n' > .env
+docker compose -p orders-index up -d --wait
 ```
 
 When the branch is merged, run this from the worktree:
@@ -193,7 +200,7 @@ No. Paradev discovers the ports that processes in each workspace listen on and s
 
 ### What happens to the containers when I delete a workspace?
 
-The `teardown` commands run. With `docker compose -p <name> down -v` in teardown, Compose removes the project's containers and networks, plus the named volumes declared in the Compose file. If teardown fails in the app, you can read the logs or choose **Delete Anyway**.
+The `teardown` commands run. With `docker compose -p <name> down -v` in teardown, Compose removes the project's containers and networks, plus the named volumes declared in the Compose file. If teardown fails in the app, you can read the logs or choose **Delete Anyway**. **Delete Anyway** skips the failed teardown, so run `docker compose -p <name> down -v` yourself to remove the containers and volumes.
 
 ### Can each agent run on a separate machine?
 

@@ -77,6 +77,8 @@ Four tools can: a Paradev automation with a GitHub trigger, Claude Code Review, 
 
 The event's details come before your prompt, so the agent knows which PR to use. When the project is linked to that repository, the run's workspace checks out the PR branch, so the reviewer can run the tests. The review appears under your GitHub account, because `gh` uses it.
 
+Running the tests runs the PR's code on the device you picked, with that user's access. GitHub triggers skip fork pull requests, so only people who can push to the repository start a run. To keep that code off your own machine, pick **Cloud** as the device so each run gets a new cloud workspace. Cloud workspaces come with the Team and Ultra plans.
+
 The docs state these limits. GitHub triggers skip pull request events from forks. If the device is offline, the run is recorded as missed and is not retried. A successful run means its workspace exists, so open it to see what the agent did. An agent's own activity can match a trigger, so use the people filter where that applies.
 
 For a single PR, skip the automation and start the reviewer from the CLI:
@@ -103,7 +105,7 @@ Paradev, VS Code, and the ChatGPT desktop app each have a staging control, and p
 - **VS Code.** Per the [source control docs](https://code.visualstudio.com/docs/sourcecontrol/staging-commits), the plus icon stages a file, and **Stage Selected Ranges** stages chosen lines from the diff editor.
 - **ChatGPT desktop app.** Per [OpenAI's code review docs](https://learn.chatgpt.com/docs/code-review?surface=app), the review pane for Codex stages or reverts the entire diff, a file, or a hunk.
 
-A copy-safe sequence for a partial commit from any agent's worktree:
+A sequence for a partial commit from any agent's worktree. Run it one line at a time, because `git add -p` asks about each hunk:
 
 ```bash
 git status --short

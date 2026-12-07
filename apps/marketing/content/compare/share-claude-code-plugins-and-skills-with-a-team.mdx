@@ -56,6 +56,18 @@ Put the plugins in a GitHub repository, add it as an organization source, and ch
                └── scripts/
    ```
 
+   Start `.agent-marketplace.json` with an empty plugin list, as in Paradev's [build a plugin guide](https://docs.paradev.com/plugins/build-a-plugin):
+
+   ```json
+   {
+     "$schema": "https://paradev.com/schemas/marketplace/1.0.0.json",
+     "name": "acme",
+     "description": "Acme plugins for Paradev agents.",
+     "owner": { "name": "Acme", "url": "https://acme.com" },
+     "plugins": []
+   }
+   ```
+
 2. **Scaffold a plugin.** From the repository root, use `--kind none --skills` for a plugin with skills only, or `--kind url` with `--url` for one with MCP tools:
 
    ```bash

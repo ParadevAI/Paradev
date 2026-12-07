@@ -44,18 +44,20 @@ Five routes do it: a Paradev automation, Claude Code GitHub Actions, the Codex G
 
 ## How do I start an agent in Paradev when a pull request check fails?
 
-Create an automation with a GitHub **Checks completed** or **Workflow run completed** trigger on the repository, and write a prompt that fixes the failure and pushes. The run's workspace checks out the pull request's branch when a pull request event runs in a project linked to that repository.
+Create an automation with a GitHub **Checks completed** or **Workflow run completed** trigger on the repository, and write a prompt that checks out the pull request, fixes the failure, and pushes. A run checks out the pull request's branch for pull request events. A check or workflow run event starts on a fresh branch, so the prompt checks out the pull request with `gh pr checkout`.
 
 1. Connect GitHub under **Integrations**. Automations need a Pro or Enterprise subscription on the organization.
 2. Go to **Automations → New automation**. Pick the project linked to the repository, a device that stays online, and an agent.
-3. Under **Triggers**, click **Add Trigger**, choose GitHub, and pick the checks or workflow run event. Set the repository, which is required. Narrow it by branch if you want. Press **Save**.
+3. Under **Triggers**, click **Add Trigger**, choose GitHub, and pick **Workflow run completed… → Failure** so only failed runs start the agent. **Checks completed** fires on every result, so the prompt below stops when everything passed. Set the repository, which is required. Narrow it by branch if you want. Press **Save**.
 4. Write a prompt that stops when it should:
 
 ```text
 A check or workflow run finished; the event above has the details.
 If everything passed, stop.
-Otherwise read the failing check logs with `gh`, fix the failures, and
-push to the branch. Do not force-push and do not merge.
+Otherwise find the pull request for the run's branch and check it out
+with `gh pr checkout <number>`. Read the failing check logs with `gh`,
+fix the failures, and push to the pull request's branch. Do not
+force-push and do not merge. If no pull request matches, stop.
 If the failure is in infrastructure, not code, write what you found to
 CI-NOTES.md and stop.
 ```
@@ -130,7 +132,7 @@ Yes. A Paradev automation with a **Checks completed** or **Workflow run complete
 
 ### Does the Paradev run check out the pull request branch?
 
-Yes, when a pull request event runs in a project linked to that repository. If the device cannot fetch the pull request, the run starts on a fresh branch.
+Yes, for pull request events in a project linked to that repository. If the device cannot fetch the pull request, the run starts on a fresh branch. Check and workflow run events also start on a fresh branch, so put `gh pr checkout` in the prompt.
 
 ### Which Paradev plan do I need?
 

@@ -50,9 +50,11 @@ Run `paradev workspaces create` with `--agent` and `--prompt`, check that the ag
 1. Sign in without a browser. API keys come from **Settings → API Keys** in the desktop app and start with `sk_live_`:
 
    ```bash
-   paradev auth login --api-key sk_live_…
+   paradev auth login --api-key sk_live_… --organization ORG_SLUG
    paradev auth whoami
    ```
+
+   Without a terminal, `--organization` is required when you belong to more than one organization.
 
 2. Find a host that stays on and the project on it. A CI runner usually exits when the job ends, so target another host with `--host`:
 
@@ -101,7 +103,7 @@ There is also a TypeScript SDK, `@superset_sh/sdk`, with `client.workspaces.crea
 
 ## Is there an MCP server that lets Claude or ChatGPT create coding-agent workspaces and check on their progress?
 
-Yes. The Paradev MCP server at `https://api.paradev.com/mcp` gives an MCP client tools for workspaces, agents, terminals, tasks, pages, automations, and hosts. Paradev's docs give setup for Claude Code, Claude Desktop, Cursor, Codex, Gemini CLI, and five more clients.
+Yes. The Paradev MCP server at `https://api.paradev.com/mcp` gives an MCP client tools for workspaces, agents, terminals, tasks, pages, automations, and hosts. Paradev's docs give setup for Claude Code, Claude Desktop, Cursor, Codex, Gemini CLI, and five more clients. For ChatGPT, OpenAI's [developer mode guide](https://developers.openai.com/api/docs/guides/developer-mode) adds a custom MCP server in ChatGPT on the web, and workspace permissions decide who can add one.
 
 Connect Claude Code or Codex with one command each:
 

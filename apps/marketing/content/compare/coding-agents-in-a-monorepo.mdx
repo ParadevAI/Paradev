@@ -106,13 +106,14 @@ With that setting, each worktree's `node_modules` holds only symlinks into the g
 **Sparse checkout.** Per the [Git manual](https://git-scm.com/docs/git-sparse-checkout), cone mode includes the directories you name, everything below them, and the files in the top-level directory. The `set` subcommand stores the pattern in a worktree-specific file, so one worktree can be sparse while another is full. The manual marks the command as experimental. Outside Paradev:
 
 ```bash
-git worktree add -b fix/billing-rounding ../repo-billing HEAD
+git worktree add --no-checkout -b fix/billing-rounding ../repo-billing HEAD
 cd ../repo-billing
 git sparse-checkout set packages/billing packages/shared
+git checkout
 pnpm install --frozen-lockfile --prefer-offline
 ```
 
-`HEAD` bases the branch on your current commit. Substitute your base branch, for example `origin/main`. Sparse checkout hides folders that other packages may import, so include every workspace package the task's package depends on.
+`--no-checkout` leaves the new worktree empty, so `git checkout` writes only the sparse folders. `HEAD` bases the branch on your current commit. Substitute your base branch, for example `origin/main`. Sparse checkout hides folders that other packages may import, so include every workspace package the task's package depends on.
 
 **Remote build cache.** Per the [Turborepo docs](https://turborepo.dev/docs/core-concepts/remote-caching), cache artifacts are stored locally in `./.turbo/cache` by default, which is inside the checkout, so a new worktree starts with none. A remote cache stores task results on a server. Enable Vercel's with `turbo login` and `turbo link`. [Nx](https://nx.dev/docs/features/ci-features/remote-cache) shares task results across developer machines and CI jobs after `npx nx@latest connect`.
 
