@@ -5,19 +5,20 @@ import { Card, CardHeader, CardTitle } from "../../../ui/card";
 import { BOX } from "../../constants";
 import { useUsageFormat } from "../../hooks/useUsageFormat";
 import type { CloudMetrics, UsageSpan } from "../../types";
+import type { Priced } from "../../utils/priced";
 
 export function MemberSummary({
 	total,
 	workspaces: count,
 	span,
 }: {
-	total: CloudMetrics;
+	total: Priced<CloudMetrics>;
 	/** Null until the workspaces are counted. */
 	workspaces: number | null;
 	span: UsageSpan;
 }) {
-	const { amount } = useUsageFormat();
-	const used = amount({ usd: total.usageUsd, gbHours: total.gbHours });
+	const { dollars } = useUsageFormat();
+	const used = dollars(total.usageUsd);
 
 	return (
 		<Card className={BOX}>

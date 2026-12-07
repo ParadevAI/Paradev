@@ -51,7 +51,7 @@ export function CloudWorkspacesPage({
 	byPerson,
 	today,
 }: CloudWorkspacesPageProps) {
-	const workspaces = pricedPages(unpriced, periods.data?.unlimited === true);
+	const workspaces = pricedPages(unpriced);
 	const param = periodParam(periods.data?.items, period);
 	/** Any change but the page itself goes back to the first page. */
 	const to = (next: WorkspacesFilters): WorkspacesTarget => ({

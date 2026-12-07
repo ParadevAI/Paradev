@@ -67,12 +67,11 @@ export function CloudWorkspacePage({
 	openWorkspace,
 	today,
 }: CloudWorkspacePageProps) {
-	const unlimited = periods.data?.unlimited === true;
-	const query = pricedQuery(unpriced, unlimited);
-	const boots = pricedPages(unpricedBoots, unlimited);
+	const query = pricedQuery(unpriced);
+	const boots = pricedPages(unpricedBoots);
 	const { i18n } = useLingui();
 	const { formatNumber } = useFormat();
-	const { amount } = useUsageFormat();
+	const { dollars } = useUsageFormat();
 	const param = periodParam(periods.data?.items, period);
 	const row = query.data?.items[0];
 	const workspace = row ? workspaceOf(row) : null;
@@ -152,7 +151,7 @@ export function CloudWorkspacePage({
 		{
 			key: "usage",
 			label: <Trans>Usage</Trans>,
-			value: amount({ usd: row.usageUsd, gbHours: row.gbHours }),
+			value: dollars(row.usageUsd),
 		},
 		{
 			key: "hours",

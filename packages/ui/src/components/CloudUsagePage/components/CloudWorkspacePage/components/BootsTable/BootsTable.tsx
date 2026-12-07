@@ -14,6 +14,7 @@ import {
 } from "../../../../../ui/table";
 import { useUsageFormat } from "../../../../hooks/useUsageFormat";
 import type { CloudBoots, CloudPages, WorkspacesRows } from "../../../../types";
+import type { Priced } from "../../../../utils/priced";
 import { Pager } from "../../../Pager";
 import { QueryStatus } from "../../../QueryStatus";
 import { ToneBadge } from "../../../ToneBadge";
@@ -21,7 +22,7 @@ import { END_BADGES } from "./constants";
 import { bootEnd } from "./utils/bootEnd";
 
 interface BootsTableProps {
-	pages: CloudPages<CloudBoots>;
+	pages: CloudPages<Priced<CloudBoots>>;
 	rowCount: number;
 	/** 0-based. */
 	page: number;
@@ -40,7 +41,7 @@ export function BootsTable({
 }: BootsTableProps) {
 	const { i18n } = useLingui();
 	const { formatDateTime, formatList, formatNumber } = useFormat();
-	const { amount } = useUsageFormat();
+	const { dollars } = useUsageFormat();
 	const loaded = pages.data?.pages ?? [];
 	const { hasNextPage, isFetchingNextPage, fetchNextPage } = pages;
 	const pageCount = Math.max(1, Math.ceil(rowCount / rows));
@@ -138,7 +139,7 @@ export function BootsTable({
 									)}
 								</TableCell>
 								<TableCell className="text-right tabular-nums">
-									{amount({ usd: boot.usageUsd, gbHours: boot.gbHours })}
+									{dollars(boot.usageUsd)}
 								</TableCell>
 							</TableRow>
 						);
