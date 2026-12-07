@@ -1353,9 +1353,6 @@ msgstr "{planLabel} · 加入於{joined}"
 msgid "{planLabel} plan"
 msgstr "{planLabel}方案"
 
-msgid "{planName} plan"
-msgstr "{planName} 方案"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "此部署尚未為 {plugin} 設定 OAuth 用戶端。"
 
@@ -4237,10 +4234,6 @@ msgstr "已取消"
 
 msgid "Cancelled the invite for {name}"
 msgstr "已取消對 {name} 的邀請"
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "將於{0}取消，在計費週期結束時降級為免費版。"
 
 #. placeholder {0}: formatDate(cancelAt)
 msgid "Cancels {0}."
@@ -12380,9 +12373,6 @@ msgstr "Orca 中的受管理代理程式帳號。請重新登入每個代理程�
 msgid "Managed by"
 msgstr "管理者"
 
-msgid "Managed by your organization admin."
-msgstr "由你所在組織的管理員管理。"
-
 msgid "Manual"
 msgstr "手動"
 
@@ -17448,7 +17438,6 @@ msgstr "Markdown檔案的渲染樣式。Tufte採用受Edward Tufte著作啟發�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "在下拉選單／選單欄項中渲染已註冊的快速鍵"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "將於{0}續訂。"
@@ -20757,8 +20746,7 @@ msgstr "切換工作區"
 msgid "Switch Workspace"
 msgstr "切換工作區"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "將於 {0} 切換至 {nextPlanName}。"
 

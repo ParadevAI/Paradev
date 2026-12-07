@@ -1353,9 +1353,6 @@ msgstr "{planLabel} · {joined} 가입"
 msgid "{planLabel} plan"
 msgstr "{planLabel} 플랜"
 
-msgid "{planName} plan"
-msgstr "{planName} 플랜"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "이 배포에는 {plugin}의 OAuth 클라이언트가 아직 구성되지 않았습니다."
 
@@ -4237,10 +4234,6 @@ msgstr "취소됨"
 
 msgid "Cancelled the invite for {name}"
 msgstr "{name}에 대한 초대를 취소했습니다"
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "{0}에 해지됩니다, 결제 기간이 끝나면 무료 플랜으로 전환됩니다."
 
 #. placeholder {0}: formatDate(cancelAt)
 msgid "Cancels {0}."
@@ -12380,9 +12373,6 @@ msgstr "Orca의 관리형 에이전트 계정. 각 에이전트에 다시 로그
 msgid "Managed by"
 msgstr "관리자"
 
-msgid "Managed by your organization admin."
-msgstr "조직 관리자가 관리합니다."
-
 msgid "Manual"
 msgstr "수동"
 
@@ -17448,7 +17438,6 @@ msgstr "마크다운 파일의 렌더링 스타일입니다. Tufte는 Edward Tuf
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "드롭다운/메뉴 바 항목 안에 등록된 단축키를 렌더링합니다"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "{0}에 갱신됩니다."
@@ -20757,8 +20746,7 @@ msgstr "워크스페이스 전환"
 msgid "Switch Workspace"
 msgstr "워크스페이스 전환"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0}에 {nextPlanName}(으)로 전환됩니다."
 

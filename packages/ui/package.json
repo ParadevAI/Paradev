@@ -32,6 +32,7 @@
 		"./cloud-usage-page": "./src/components/CloudUsagePage/index.ts",
 		"./billing-details": "./src/components/BillingDetails/index.ts",
 		"./plan-comparison": "./src/components/PlanComparison/index.ts",
+		"./plan-row": "./src/components/PlanRow/index.ts",
 		"./recent-invoices": "./src/components/RecentInvoices/index.ts",
 		"./page-link": "./src/components/PageLink/index.ts"
 	},

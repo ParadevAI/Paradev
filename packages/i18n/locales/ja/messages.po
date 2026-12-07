@@ -1353,9 +1353,6 @@ msgstr "{planLabel} · {joined}に参加"
 msgid "{planLabel} plan"
 msgstr "{planLabel}プラン"
 
-msgid "{planName} plan"
-msgstr "{planName} プラン"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "{plugin} の OAuth クライアントはこのデプロイにまだ設定されていません。"
 
@@ -4237,10 +4234,6 @@ msgstr "キャンセル済み"
 
 msgid "Cancelled the invite for {name}"
 msgstr "{name}への招待を取り消しました"
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "{0}をキャンセルします、請求期間の終了時にFreeにダウングレードされます。"
 
 #. placeholder {0}: formatDate(cancelAt)
 msgid "Cancels {0}."
@@ -12380,9 +12373,6 @@ msgstr "Orca の管理対象エージェントアカウント。各エージェ�
 msgid "Managed by"
 msgstr "管理者"
 
-msgid "Managed by your organization admin."
-msgstr "組織の管理者によって管理されています。"
-
 msgid "Manual"
 msgstr "手作業"
 
@@ -17448,7 +17438,6 @@ msgstr "Markdownファイルの表示スタイル。TufteはEdward Tufteの著�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "ドロップダウンやメニューバーの項目内に登録済みホットキーを表示します"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "{0}に更新されます。"
@@ -20757,8 +20746,7 @@ msgstr "ワークスペースを切り替え"
 msgid "Switch Workspace"
 msgstr "ワークスペースを切り替え"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0} に {nextPlanName} に切り替わります。"
 

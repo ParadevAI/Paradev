@@ -1353,9 +1353,6 @@ msgstr "{planLabel} · Tham gia {joined}"
 msgid "{planLabel} plan"
 msgstr "Gói {planLabel}"
 
-msgid "{planName} plan"
-msgstr "Gói {planName}"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "{plugin} chưa được cấu hình ứng dụng khách OAuth trên bản triển khai này."
 
@@ -4237,10 +4234,6 @@ msgstr "Đã hủy"
 
 msgid "Cancelled the invite for {name}"
 msgstr "Đã hủy lời mời cho {name}"
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "Hủy vào {0}, chuyển xuống Free khi hết kỳ thanh toán."
 
 #. placeholder {0}: formatDate(cancelAt)
 msgid "Cancels {0}."
@@ -12380,9 +12373,6 @@ msgstr "Tài khoản agent được quản lý trong Orca. Hãy đăng nhập l�
 msgid "Managed by"
 msgstr "Quản lý bởi"
 
-msgid "Managed by your organization admin."
-msgstr "Do admin tổ chức của bạn quản lý."
-
 msgid "Manual"
 msgstr "Thủ công"
 
@@ -17448,7 +17438,6 @@ msgstr "Kiểu hiển thị cho tệp markdown. Tufte dùng kiểu chữ serif t
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Hiển thị một phím tắt đã đăng ký bên trong mục dropdown/menubar"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "Gia hạn vào {0}."
@@ -20757,8 +20746,7 @@ msgstr "Chuyển workspace"
 msgid "Switch Workspace"
 msgstr "Chuyển workspace"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Chuyển sang {nextPlanName} vào {0}."
 

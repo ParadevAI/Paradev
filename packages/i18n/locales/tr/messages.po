@@ -1353,9 +1353,6 @@ msgstr "{planLabel} · Katılım {joined}"
 msgid "{planLabel} plan"
 msgstr "{planLabel} planı"
 
-msgid "{planName} plan"
-msgstr "{planName} planı"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "{plugin} için bu dağıtımda henüz bir OAuth istemcisi yapılandırılmadı."
 
@@ -4237,10 +4234,6 @@ msgstr "İptal edildi"
 
 msgid "Cancelled the invite for {name}"
 msgstr "{name} için davet iptal edildi"
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "{0} tarihinde iptal edilir, faturalandırma döneminin sonunda Ücretsiz plana düşer."
 
 #. placeholder {0}: formatDate(cancelAt)
 msgid "Cancels {0}."
@@ -12380,9 +12373,6 @@ msgstr "Orca'daki yönetilen ajan hesapları. Her ajanda yeniden oturum açın"
 msgid "Managed by"
 msgstr "Yöneten"
 
-msgid "Managed by your organization admin."
-msgstr "Kuruluş yöneticiniz tarafından yönetiliyor."
-
 msgid "Manual"
 msgstr "Elle"
 
@@ -17448,7 +17438,6 @@ msgstr "Markdown dosyaları için işleme stili. Tufte, Edward Tufte'nin kitapla
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Açılır menü/menü çubuğu öğelerinde kayıtlı bir kısayolu gösterir"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "{0} tarihinde yenilenir."
@@ -20757,8 +20746,7 @@ msgstr "Çalışma alanı değiştir"
 msgid "Switch Workspace"
 msgstr "Çalışma alanı değiştir"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "{0} tarihinde {nextPlanName} planına geçer."
 

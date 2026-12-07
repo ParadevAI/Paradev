@@ -9,6 +9,7 @@ import {
 import { COMPANY } from "@superset/shared/constants";
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
+import { PlanRow } from "@superset/ui/plan-row";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
@@ -46,8 +47,8 @@ export function BillingSettings({
 		catalogQuery,
 		currentFamily,
 		isSwitching,
+		nextPlanName,
 		planLabel,
-		planHint,
 	} = useBillingPlan(organizationId);
 	const {
 		upgrade,
@@ -150,33 +151,30 @@ export function BillingSettings({
 				/>
 			)}
 
-			<div className="flex items-center justify-between gap-8 border-t pt-6">
-				<div className="min-w-0">
-					<div className="text-sm font-medium">
-						<Trans>{planLabel} plan</Trans>
-					</div>
-					{planHint && (
-						<div className="mt-1 text-sm text-muted-foreground">{planHint}</div>
-					)}
-				</div>
-				<div className="shrink-0">
-					{isSetToCancel
-						? isOwner && (
-								<RestorePlanButton
-									planLabel={isSwitching ? planLabel : null}
-									isRestoring={isRestoring}
-									onRestore={handleRestore}
-								/>
-							)
-						: plan !== "enterprise" && (
-								<Button variant="outline" size="sm" asChild>
-									<Link href="/settings/billing/plans">
-										<Trans>Change plan</Trans>
-									</Link>
-								</Button>
-							)}
-				</div>
-			</div>
+			<PlanRow
+				plan={plan}
+				planName={currentFamily?.name}
+				periodEnd={activePlan?.periodEnd}
+				cancelAt={activePlan?.cancelAt}
+				nextPlanName={nextPlanName}
+				switchAt={activePlan?.scheduledAt}
+			>
+				{isSetToCancel
+					? isOwner && (
+							<RestorePlanButton
+								planLabel={isSwitching ? planLabel : null}
+								isRestoring={isRestoring}
+								onRestore={handleRestore}
+							/>
+						)
+					: plan !== "enterprise" && (
+							<Button variant="outline" size="sm" asChild>
+								<Link href="/settings/billing/plans">
+									<Trans>Change plan</Trans>
+								</Link>
+							</Button>
+						)}
+			</PlanRow>
 
 			<CloudUsageCard
 				organizationId={activeOrganizationId ?? null}

@@ -1353,9 +1353,6 @@ msgstr "{planLabel} · Membre depuis {joined}"
 msgid "{planLabel} plan"
 msgstr "Forfait {planLabel}"
 
-msgid "{planName} plan"
-msgstr "Forfait {planName}"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "Aucun client OAuth n'est encore configuré pour {plugin} sur ce déploiement."
 
@@ -4237,10 +4234,6 @@ msgstr "Annulée"
 
 msgid "Cancelled the invite for {name}"
 msgstr "Invitation de {name} annulée"
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "Prend fin le {0}, passage au forfait Free à la fin de la période de facturation."
 
 #. placeholder {0}: formatDate(cancelAt)
 msgid "Cancels {0}."
@@ -12380,9 +12373,6 @@ msgstr "Comptes d'agents gérés dans Orca. Reconnectez-vous à chaque agent"
 msgid "Managed by"
 msgstr "Géré par"
 
-msgid "Managed by your organization admin."
-msgstr "Géré par l'administrateur de votre organisation."
-
 msgid "Manual"
 msgstr "Manuel"
 
@@ -17448,7 +17438,6 @@ msgstr "Style de rendu des fichiers markdown. Tufte utilise une élégante typog
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Affiche un raccourci enregistré dans les éléments de menu déroulant/menubar"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "Renouvellement le {0}."
@@ -20757,8 +20746,7 @@ msgstr "Changer d'espace de travail"
 msgid "Switch Workspace"
 msgstr "Changer d'espace de travail"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Passe à {nextPlanName} le {0}."
 

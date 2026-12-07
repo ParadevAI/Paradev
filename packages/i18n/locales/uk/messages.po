@@ -1347,9 +1347,6 @@ msgstr "{planLabel} · дата приєднання: {joined}"
 msgid "{planLabel} plan"
 msgstr "Тариф {planLabel}"
 
-msgid "{planName} plan"
-msgstr "Тариф {planName}"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "Для {plugin} у цьому розгортанні ще не налаштовано клієнт OAuth."
 
@@ -4231,10 +4228,6 @@ msgstr "Скасовано"
 
 msgid "Cancelled the invite for {name}"
 msgstr "Запрошення для {name} скасовано"
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "Буде скасовано {0}, наприкінці оплаченого періоду тариф зміниться на Free."
 
 #. placeholder {0}: formatDate(cancelAt)
 msgid "Cancels {0}."
@@ -12374,9 +12367,6 @@ msgstr "Керовані облікові записи агентів в Orca. �
 msgid "Managed by"
 msgstr "Керує"
 
-msgid "Managed by your organization admin."
-msgstr "Керується адміністратором вашої організації."
-
 msgid "Manual"
 msgstr "Вручну"
 
@@ -17442,7 +17432,6 @@ msgstr "Стиль відображення файлів markdown. Tufte вик�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Показує зареєстровану гарячу клавішу в пунктах спадного меню або рядка меню"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "Поновлюється {0}."
@@ -20751,8 +20740,7 @@ msgstr "Змінити робочий простір"
 msgid "Switch Workspace"
 msgstr "Змінити робочий простір"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Тариф зміниться на {nextPlanName} {0}."
 

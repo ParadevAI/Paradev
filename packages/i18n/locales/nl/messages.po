@@ -1353,9 +1353,6 @@ msgstr "{planLabel} · Lid sinds {joined}"
 msgid "{planLabel} plan"
 msgstr "{planLabel}-plan"
 
-msgid "{planName} plan"
-msgstr "{planName}-abonnement"
-
 msgid "{plugin} has no OAuth client configured on this deployment yet."
 msgstr "Voor {plugin} is op deze deployment nog geen OAuth-client geconfigureerd."
 
@@ -4237,10 +4234,6 @@ msgstr "Geannuleerd"
 
 msgid "Cancelled the invite for {name}"
 msgstr "Uitnodiging voor {name} geannuleerd"
-
-#. placeholder {0}: format(new Date(cancelAt), "MMMM d, yyyy")
-msgid "Cancels {0}, then downgrades to Free at the end of the billing period."
-msgstr "Stopt {0}, gaat aan het eind van de factuurperiode terug naar Free."
 
 #. placeholder {0}: formatDate(cancelAt)
 msgid "Cancels {0}."
@@ -12380,9 +12373,6 @@ msgstr "Beheerde agentaccounts in Orca. Log opnieuw in bij elke agent"
 msgid "Managed by"
 msgstr "Beheerd door"
 
-msgid "Managed by your organization admin."
-msgstr "Beheerd door de beheerder van je organisatie."
-
 msgid "Manual"
 msgstr "Handmatig"
 
@@ -17448,7 +17438,6 @@ msgstr "Weergavestijl voor markdown-bestanden. Tufte gebruikt elegante schreefty
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Toont een geregistreerde sneltoets in dropdown-/menubalkitems"
 
-#. placeholder {0}: format(new Date(periodEnd), "MMMM d, yyyy")
 #. placeholder {0}: formatDate(periodEnd)
 msgid "Renews {0}."
 msgstr "Verlengt {0}."
@@ -20757,8 +20746,7 @@ msgstr "Van werkruimte wisselen"
 msgid "Switch Workspace"
 msgstr "Van werkruimte wisselen"
 
-#. placeholder {0}: format(new Date(switchAt), "MMMM d, yyyy")
-#. placeholder {0}: formatDate(scheduledAt)
+#. placeholder {0}: formatDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Gaat op {0} over naar {nextPlanName}."
 

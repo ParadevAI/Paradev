@@ -2,7 +2,6 @@
 
 import { useLingui } from "@lingui/react/macro";
 import { authClient } from "@superset/auth/client";
-import { formatDate } from "@superset/i18n/format";
 import { familyForPlan, resolveCurrentPlan } from "@superset/shared/billing";
 import { toast } from "@superset/ui/sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -80,7 +79,6 @@ export function useBillingPlan(organizationId: string | undefined) {
 		plan === "pro"
 			? (familyForPlan(catalog, activePlan?.autumnPlanId)?.family ?? null)
 			: null;
-	const periodEnd = activePlan?.periodEnd;
 
 	const planLabel = currentFamily
 		? currentFamily.name
@@ -89,17 +87,6 @@ export function useBillingPlan(organizationId: string | undefined) {
 				pro: t({ message: "Pro" }),
 				enterprise: t({ message: "Enterprise" }),
 			}[plan];
-
-	const planHint =
-		isSwitching && scheduledAt
-			? t({
-					message: `Switches to ${nextPlanName} on ${formatDate(scheduledAt)}.`,
-				})
-			: cancelAt
-				? t({ message: `Cancels ${formatDate(cancelAt)}.` })
-				: plan === "pro" && periodEnd
-					? t({ message: `Renews ${formatDate(periodEnd)}.` })
-					: null;
 
 	return {
 		isLoading:
@@ -114,7 +101,7 @@ export function useBillingPlan(organizationId: string | undefined) {
 		currentFamily,
 		cancelAt,
 		isSwitching,
+		nextPlanName,
 		planLabel,
-		planHint,
 	};
 }
