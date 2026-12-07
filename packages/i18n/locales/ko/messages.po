@@ -1932,6 +1932,9 @@ msgstr "뉴스레터 또는 블로그"
 msgid "A page can save each reader's answer, so a poll works with no backend."
 msgstr "페이지가 독자별 답변을 저장하므로 백엔드 없이 투표를 만들 수 있습니다."
 
+msgid "A page in the browser wants to open a Paradev link"
+msgstr "브라우저의 페이지가 Paradev 링크를 열려고 합니다"
+
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "우리가 매일 해결하는 것과 비슷한 실전 TypeScript 문제입니다. 알고리즘 퍼즐은 없습니다."
 
@@ -10607,6 +10610,9 @@ msgstr "이미지가 차단됨: {0}"
 msgid "Image copied"
 msgstr "이미지를 복사했습니다"
 
+msgid "Image from {host}"
+msgstr "{host}의 이미지"
+
 msgid "Image is too large (max 10MB)"
 msgstr "이미지가 너무 큽니다 (최대 10MB)"
 
@@ -12044,6 +12050,9 @@ msgstr "차이 불러오기"
 
 msgid "Load earlier messages"
 msgstr "이전 메시지 불러오기"
+
+msgid "Load image"
+msgstr "이미지 불러오기"
 
 msgid "Load more"
 msgstr "더 보기"

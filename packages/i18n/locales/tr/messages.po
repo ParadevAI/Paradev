@@ -1932,6 +1932,9 @@ msgstr "Bir bülten veya blog"
 msgid "A page can save each reader's answer, so a poll works with no backend."
 msgstr "Bir sayfa her okuyucunun yanıtını kaydedebilir, böylece anket arka uç olmadan çalışır."
 
+msgid "A page in the browser wants to open a Paradev link"
+msgstr "Tarayıcıdaki bir sayfa bir Paradev bağlantısı açmak istiyor"
+
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Her gün çözdüklerimize benzer, pratik bir TypeScript problemi. Algoritma bulmacası yok."
 
@@ -10607,6 +10610,9 @@ msgstr "Görsel engellendi: {0}"
 msgid "Image copied"
 msgstr "Görsel kopyalandı"
 
+msgid "Image from {host}"
+msgstr "{host} kaynaklı görsel"
+
 msgid "Image is too large (max 10MB)"
 msgstr "Görsel çok büyük (en fazla 10MB)"
 
@@ -12044,6 +12050,9 @@ msgstr "Farkı yükle"
 
 msgid "Load earlier messages"
 msgstr "Daha eski mesajları yükle"
+
+msgid "Load image"
+msgstr "Görseli yükle"
 
 msgid "Load more"
 msgstr "Daha fazla yükle"

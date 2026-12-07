@@ -1932,6 +1932,9 @@ msgstr "Newsletter nebo blog"
 msgid "A page can save each reader's answer, so a poll works with no backend."
 msgstr "Stránka umí uložit odpověď každého čtenáře, takže anketa funguje bez backendu."
 
+msgid "A page in the browser wants to open a Paradev link"
+msgstr "Stránka v prohlížeči chce otevřít odkaz Paradev"
+
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Praktická úloha v TypeScriptu, jaké řešíme každý den. Žádné algoritmické hádanky."
 
@@ -10607,6 +10610,9 @@ msgstr "Obrázek zablokován: {0}"
 msgid "Image copied"
 msgstr "Obrázek zkopírován"
 
+msgid "Image from {host}"
+msgstr "Obrázek z {host}"
+
 msgid "Image is too large (max 10MB)"
 msgstr "Obrázek je příliš velký (max. 10 MB)"
 
@@ -12044,6 +12050,9 @@ msgstr "Načíst diff"
 
 msgid "Load earlier messages"
 msgstr "Načíst starší zprávy"
+
+msgid "Load image"
+msgstr "Načíst obrázek"
 
 msgid "Load more"
 msgstr "Načíst další"

@@ -1932,6 +1932,9 @@ msgstr "Bản tin hoặc blog"
 msgid "A page can save each reader's answer, so a poll works with no backend."
 msgstr "Một trang có thể lưu câu trả lời của từng người đọc, nên cuộc khảo sát chạy được mà không cần backend."
 
+msgid "A page in the browser wants to open a Paradev link"
+msgstr "Một trang trong trình duyệt muốn mở liên kết Paradev"
+
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Một bài toán TypeScript thực tế, giống những gì chúng tôi giải quyết hằng ngày. Không có câu đố thuật toán."
 
@@ -10607,6 +10610,9 @@ msgstr "Ảnh bị chặn: {0}"
 msgid "Image copied"
 msgstr "Đã sao chép hình ảnh"
 
+msgid "Image from {host}"
+msgstr "Hình ảnh từ {host}"
+
 msgid "Image is too large (max 10MB)"
 msgstr "Ảnh quá lớn (tối đa 10MB)"
 
@@ -12044,6 +12050,9 @@ msgstr "Tải diff"
 
 msgid "Load earlier messages"
 msgstr "Tải tin nhắn cũ hơn"
+
+msgid "Load image"
+msgstr "Tải hình ảnh"
 
 msgid "Load more"
 msgstr "Tải thêm"

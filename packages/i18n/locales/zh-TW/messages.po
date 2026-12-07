@@ -1932,6 +1932,9 @@ msgstr "電子報或部落格"
 msgid "A page can save each reader's answer, so a poll works with no backend."
 msgstr "頁面可以保存每位讀者的答案，所以不需要後端就能做投票。"
 
+msgid "A page in the browser wants to open a Paradev link"
+msgstr "瀏覽器中的頁面想要開啟一個 Paradev 連結"
+
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "一道實用的 TypeScript 題目，和我們每天解決的問題類似。不考演算法謎題。"
 
@@ -10607,6 +10610,9 @@ msgstr "圖片已攔截：{0}"
 msgid "Image copied"
 msgstr "已複製圖片"
 
+msgid "Image from {host}"
+msgstr "來自 {host} 的圖片"
+
 msgid "Image is too large (max 10MB)"
 msgstr "圖片過大（最大10MB）"
 
@@ -12044,6 +12050,9 @@ msgstr "載入差異"
 
 msgid "Load earlier messages"
 msgstr "載入更早的訊息"
+
+msgid "Load image"
+msgstr "載入圖片"
 
 msgid "Load more"
 msgstr "載入更多"

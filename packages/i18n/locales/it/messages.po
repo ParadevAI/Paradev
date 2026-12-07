@@ -1932,6 +1932,9 @@ msgstr "Una newsletter o un blog"
 msgid "A page can save each reader's answer, so a poll works with no backend."
 msgstr "Una pagina può salvare la risposta di ogni lettore, quindi un sondaggio funziona senza backend."
 
+msgid "A page in the browser wants to open a Paradev link"
+msgstr "Una pagina nel browser vuole aprire un link di Paradev"
+
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Un problema pratico in TypeScript, come quelli che risolviamo ogni giorno. Niente rompicapi algoritmici."
 
@@ -10607,6 +10610,9 @@ msgstr "Immagine bloccata: {0}"
 msgid "Image copied"
 msgstr "Immagine copiata"
 
+msgid "Image from {host}"
+msgstr "Immagine da {host}"
+
 msgid "Image is too large (max 10MB)"
 msgstr "L'immagine è troppo grande (max 10MB)"
 
@@ -12044,6 +12050,9 @@ msgstr "Carica il diff"
 
 msgid "Load earlier messages"
 msgstr "Carica i messaggi precedenti"
+
+msgid "Load image"
+msgstr "Carica immagine"
 
 msgid "Load more"
 msgstr "Carica altri"
