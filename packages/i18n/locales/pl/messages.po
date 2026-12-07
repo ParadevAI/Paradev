@@ -10586,6 +10586,9 @@ msgstr "Bezczynny"
 msgid "Idle · branch pushed"
 msgstr "Bezczynny · gałąź wypchnięta"
 
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "Jeśli nie można znaleźć `paradev`, uruchom to samo polecenie z `superset`: to to samo CLI pod dawną nazwą."
+
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Jeśli zdecydujesz się przenieść, zapisz gałęzie i wyeksportuj dane, które chcesz zachować. Eksport nie importuje rozmów Conductor do {companyName}."
 
@@ -14356,6 +14359,9 @@ msgstr "W dniu"
 
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Na Macu Git jest dostarczany z Command Line Tools firmy Apple."
+
+msgid "On an older install, run"
+msgstr "W starszej instalacji uruchom"
 
 msgid "On focus change"
 msgstr "Przy zmianie fokusu"
@@ -19523,8 +19529,8 @@ msgstr "Pokaż menu linku"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "Pokaż mi 10 ostatnich uruchomień mojej automatyzacji segregacji Linear"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Pokaż mi, co potrafi Paradev CLI. Uruchom `superset --help` i `superset schema`, aby zobaczyć jego polecenia, a potem wypróbuj kilka poleceń tylko do odczytu na moim koncie: `superset workspaces list`, `superset tasks list`, `superset automations list` i `superset hosts list`. Podsumuj wyniki i zaproponuj trzy sposoby używania lub skryptowania CLI w moim przepływie pracy. Niczego nie twórz, nie zmieniaj ani nie usuwaj."
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Pokaż mi, co potrafi Paradev CLI. Uruchom `paradev --help` i `paradev schema`, aby zobaczyć jego polecenia, a potem wypróbuj kilka poleceń tylko do odczytu na moim koncie: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` i `paradev hosts list`. Podsumuj wyniki i zaproponuj trzy sposoby używania lub skryptowania CLI w moim przepływie pracy. Niczego nie twórz, nie zmieniaj ani nie usuwaj."
 
 msgid "Show more"
 msgstr "Pokaż więcej"

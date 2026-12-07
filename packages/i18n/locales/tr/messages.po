@@ -10586,6 +10586,9 @@ msgstr "Boşta"
 msgid "Idle · branch pushed"
 msgstr "Boşta · dal push edildi"
 
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "`paradev` bulunamazsa aynı komutu `superset` ile çalıştır: bu, önceki adıyla aynı CLI’dır."
+
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Taşınmayı seçerseniz dallarınızı kaydedin ve saklamak istediğiniz verileri dışa aktarın. Dışa aktarımlar Conductor sohbetlerini {companyName}'e içe aktarmaz."
 
@@ -14356,6 +14359,9 @@ msgstr "Bir tarihte"
 
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Mac'te Git, Apple'ın Command Line Tools paketiyle birlikte gelir."
+
+msgid "On an older install, run"
+msgstr "Daha eski bir kurulumda şunu çalıştırın:"
 
 msgid "On focus change"
 msgstr "Odak değiştiğinde"
@@ -19523,8 +19529,8 @@ msgstr "Bağlantı menüsünü göster"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "Linear sınıflandırma otomasyonumun son 10 çalıştırmasını göster"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Paradev CLI’ın neler yapabildiğini göster. Komutlarını görmek için `superset --help` ve `superset schema` çalıştır, ardından hesabımda birkaç salt okunur komut dene: `superset workspaces list`, `superset tasks list`, `superset automations list` ve `superset hosts list`. Bulduklarını özetle ve CLI’ı iş akışımda kullanmanın veya betiklemenin üç yolunu öner. Hiçbir şey oluşturma, değiştirme veya silme."
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Paradev CLI’ın neler yapabildiğini göster. Komutlarını görmek için `paradev --help` ve `paradev schema` çalıştır, ardından hesabımda birkaç salt okunur komut dene: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` ve `paradev hosts list`. Bulduklarını özetle ve CLI’ı iş akışımda kullanmanın veya betiklemenin üç yolunu öner. Hiçbir şey oluşturma, değiştirme veya silme."
 
 msgid "Show more"
 msgstr "Daha fazla göster"

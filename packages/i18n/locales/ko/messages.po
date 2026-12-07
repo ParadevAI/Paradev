@@ -10586,6 +10586,9 @@ msgstr "유휴"
 msgid "Idle · branch pushed"
 msgstr "유휴 · 브랜치 푸시됨"
 
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "`paradev`를 찾을 수 없으면 같은 명령을 `superset`으로 실행하세요. 이전 이름을 쓰는 같은 CLI입니다."
+
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "이전하기로 결정하면 브랜치를 저장하고 보관할 데이터를 내보내세요. 내보내기 파일로 Conductor 채팅을 {companyName}에 가져올 수는 없습니다."
 
@@ -14356,6 +14359,9 @@ msgstr "특정 날짜"
 
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Mac에서는 Git이 Apple의 Command Line Tools에 포함되어 있습니다."
+
+msgid "On an older install, run"
+msgstr "이전 설치에서는 다음을 실행하세요:"
 
 msgid "On focus change"
 msgstr "포커스 변경 시"
@@ -19523,8 +19529,8 @@ msgstr "링크 메뉴 표시"
 msgid "Show me the last 10 runs of my Linear triage automation"
 msgstr "내 Linear 분류 자동화의 최근 실행 10건을 보여 줘"
 
-msgid "Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
-msgstr "Paradev CLI로 무엇을 할 수 있는지 보여 주세요. `superset --help`와 `superset schema`를 실행해 명령을 확인한 다음, 내 계정에서 읽기 전용 명령 몇 가지를 실행해 보세요: `superset workspaces list`, `superset tasks list`, `superset automations list`, `superset hosts list`. 알게 된 내용을 요약하고 내 워크플로에서 CLI를 사용하거나 스크립트로 활용할 수 있는 방법 세 가지를 제안해 주세요. 아무것도 만들거나 바꾸거나 삭제하지 마세요."
+msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+msgstr "Paradev CLI로 무엇을 할 수 있는지 보여 주세요. `paradev --help`와 `paradev schema`를 실행해 명령을 확인한 다음, 내 계정에서 읽기 전용 명령 몇 가지를 실행해 보세요: `paradev workspaces list`, `paradev tasks list`, `paradev automations list`, `paradev hosts list`. 알게 된 내용을 요약하고 내 워크플로에서 CLI를 사용하거나 스크립트로 활용할 수 있는 방법 세 가지를 제안해 주세요. 아무것도 만들거나 바꾸거나 삭제하지 마세요."
 
 msgid "Show more"
 msgstr "더 보기"
