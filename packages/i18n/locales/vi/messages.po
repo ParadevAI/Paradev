@@ -1288,6 +1288,9 @@ msgstr "{name}: {monthly} mỗi người dùng/tháng"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} mỗi người dùng/tháng, hoặc {yearly} khi thanh toán theo năm"
 
+msgid "{name}: search failed"
+msgstr "{name}: tìm kiếm không thành công"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} vẫn dùng thông tin đăng nhập trước đây của bạn. Hãy khởi động lại để dùng thông tin mới."
 
@@ -4044,6 +4047,9 @@ msgstr "Mua tín dụng"
 msgid "Buy this amount"
 msgstr "Mua số tiền này"
 
+msgid "Buying…"
+msgstr "Đang mua…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "bởi {0}"
@@ -4288,9 +4294,6 @@ msgstr "Lỗi chứng chỉ"
 
 msgid "Chain of Thought"
 msgstr "Chuỗi suy luận"
-
-msgid "Change assignee"
-msgstr "Đổi người phụ trách"
 
 msgid "Change avatar"
 msgstr "Đổi ảnh đại diện"
@@ -4592,6 +4595,9 @@ msgstr "Không có thông tin check"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Chọn một tài khoản {pluginLabel}"
+
+msgid "Choose a date"
+msgstr "Chọn ngày"
 
 msgid "Choose a device"
 msgstr "Chọn thiết bị"
@@ -8363,6 +8369,9 @@ msgstr "Hỗ trợ qua email"
 
 msgid "Embedded browser improvements"
 msgstr "Cải tiến trình duyệt tích hợp"
+
+msgid "Emoji"
+msgstr "Biểu tượng cảm xúc"
 
 msgid "Empty"
 msgstr "Rỗng"
@@ -18731,6 +18740,9 @@ msgstr "Secondary"
 msgid "Secret Shift Lead"
 msgstr "Trưởng ca bí mật"
 
+msgid "Section name"
+msgstr "Tên mục"
+
 msgid "Sections"
 msgstr "Các mục"
 
@@ -23273,6 +23285,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway đã từ chối khóa này."
+
+msgid "Verification code"
+msgstr "Mã xác minh"
 
 msgid "Verified and saved"
 msgstr "Đã xác minh và lưu"

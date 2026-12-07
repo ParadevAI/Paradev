@@ -1,19 +1,21 @@
+import { format } from "node:util";
 import * as Sentry from "@sentry/node";
 import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
-import type { BuiltinAgentId } from "@superset/shared/agent-catalog";
 import { SANDBOX_TELEMETRY_KEYS } from "@superset/shared/sandbox/contract";
 import { gateSentryTransport } from "@superset/shared/sentry-gate";
 import { createSentryEventThrottle } from "@superset/shared/sentry-throttle";
 import { z } from "zod";
 import { HOST_SERVICE_VERSION } from "./install-source";
-import { createBoxLogFilter } from "./runtime/box-log-filter";
+import {
+	createBoxLogScrub,
+	sendableLogArgument,
+} from "./runtime/box-log-scrub";
 import { getManagedEnv } from "./runtime/sandbox-managed-env";
 import {
 	createSazabiLogs,
 	otlpHttpLogExporter,
 	type SazabiLogs,
 } from "./runtime/sazabi-logs";
-import type { TerminalAgentEndReason } from "./terminal-agents/types";
 
 let initialized = false;
 let sazabiLogs: SazabiLogs | null = null;
@@ -27,6 +29,63 @@ const sentryEnvSchema = z.object({
 // instance rather than one per call.
 const throttleRepeats = createSentryEventThrottle();
 
+const BOX_LOG_LINES_PER_HOUR = 1_000;
+const BOX_LOG_LINE_BYTES = 2_048;
+const HOUR_MS = 60 * 60_000;
+
+function cut(text: string): string {
+	const bytes = Buffer.from(text);
+	if (bytes.length <= BOX_LOG_LINE_BYTES) return text;
+	let end = BOX_LOG_LINE_BYTES;
+	while (end > 0 && ((bytes[end] ?? 0) & 0xc0) === 0x80) end--;
+	return bytes.subarray(0, end).toString();
+}
+
+/**
+ * The `beforeSendLog` of a box: every line redacted and cut, at most
+ * `cap` an hour. The line past the cap becomes `box.logs.capped`.
+ */
+export function boxLogSend(options: {
+	secrets: () => readonly string[];
+	cap?: number;
+	now?: () => number;
+}): (log: Sentry.Log) => Sentry.Log | null {
+	const { secrets, cap = BOX_LOG_LINES_PER_HOUR, now = Date.now } = options;
+	let windowStartedAt = now();
+	let sent = 0;
+	return (log) => {
+		const at = now();
+		if (at - windowStartedAt >= HOUR_MS) {
+			windowStartedAt = at;
+			sent = 0;
+		}
+		sent++;
+		if (sent > cap + 1) return null;
+		if (sent === cap + 1) {
+			return {
+				level: "warn",
+				message: "box.logs.capped",
+				attributes: { ...log.attributes, "box.logs.cap": cap },
+			};
+		}
+		const scrub = createBoxLogScrub(secrets());
+		// The redactor is quadratic on long word runs. Twice the kept length
+		// still holds a whole secret that starts inside the kept part.
+		const sendable = (text: string) =>
+			cut(scrub(text.slice(0, 2 * BOX_LOG_LINE_BYTES)));
+		return {
+			...log,
+			message: sendable(String(log.message)),
+			attributes: Object.fromEntries(
+				Object.entries(log.attributes ?? {}).map(([key, value]) => [
+					key,
+					typeof value === "string" ? sendable(value) : value,
+				]),
+			),
+		};
+	};
+}
+
 /** Whether this host sends box logs: a cloud box whose organization has `sandbox-box-logs`. */
 export function boxLogsEnabled(env = process.env): boolean {
 	return (
@@ -35,11 +94,45 @@ export function boxLogsEnabled(env = process.env): boolean {
 	);
 }
 
+const CAPTURED_METHODS = ["log", "info", "warn", "error"] as const;
+
+/**
+ * Sends each console line of a box as a Sentry log. The local console gets
+ * the line as written; Sentry gets it with every error reduced, then
+ * `beforeSendLog` redacts and cuts it.
+ */
+export function captureConsoleAsBoxLogs(
+	target: Pick<Console, (typeof CAPTURED_METHODS)[number]> = console,
+	logger: Pick<typeof Sentry.logger, "info" | "warn" | "error"> = Sentry.logger,
+): void {
+	let sending = false;
+	for (const method of CAPTURED_METHODS) {
+		const original = target[method].bind(target);
+		const level =
+			method === "warn" || method === "error" ? method : ("info" as const);
+		target[method] = (...args: unknown[]) => {
+			original(...args);
+			if (sending) return;
+			sending = true;
+			try {
+				logger[level](format(...args.map((arg) => sendableLogArgument(arg))), {
+					"sentry.origin": "auto.log.console",
+				});
+			} catch (error) {
+				original("[box-logs] could not send a line:", String(error));
+			} finally {
+				sending = false;
+			}
+		};
+	}
+}
+
 export function initSentry(options: { organizationId?: string }): void {
 	if (initialized) return;
 	const sentryOptions = hostSentryOptions(process.env, options.organizationId);
 	if (!sentryOptions) return;
 	Sentry.init(sentryOptions);
+	if (sentryOptions.enableLogs) captureConsoleAsBoxLogs();
 	const logs = hostSazabiLogs(process.env, options.organizationId);
 	if (logs) {
 		Sentry.getClient()?.on("afterCaptureLog", logs.emit);
@@ -62,6 +155,7 @@ function hostTelemetry(
 		run_mode: env.SUPERSET_HOST_RUN_MODE,
 		[SANDBOX_TELEMETRY_KEYS.cloudWorkspaceId]:
 			env.SUPERSET_SANDBOX_WORKSPACE_ID,
+		[SANDBOX_TELEMETRY_KEYS.bootId]: env.SUPERSET_SANDBOX_BOOT_ID,
 		image_tag: env.SUPERSET_SANDBOX_IMAGE_TAG,
 		provider: env.SUPERSET_SANDBOX_PROVIDER,
 	};
@@ -111,7 +205,7 @@ export function hostSentryOptions(
 		// The bundle inlines every package these hooks would patch.
 		registerEsmLoaderHooks: false,
 		beforeSendLog: boxLogs
-			? createBoxLogFilter({
+			? boxLogSend({
 					secrets: () => [
 						...Object.values(getManagedEnv()),
 						env.HOST_SERVICE_SECRET ?? "",
@@ -119,15 +213,6 @@ export function hostSentryOptions(
 						otlpUrl,
 						otlpHost,
 					],
-					reportDropped: (dropped, windowStartedAt) =>
-						logBoxEvent(
-							"box.logs.dropped",
-							{
-								"box.logs.dropped": dropped,
-								"box.logs.window_started_at": windowStartedAt,
-							},
-							"warn",
-						),
 				})
 			: undefined,
 		release: env.HOST_SERVICE_SENTRY_RELEASE,
@@ -148,67 +233,9 @@ export function hostSentryOptions(
 			Sentry.onUncaughtExceptionIntegration({
 				exitEvenIfOtherHandlersAreRegistered: false,
 			}),
-			...(boxLogs
-				? [
-						Sentry.consoleLoggingIntegration({
-							levels: ["log", "info", "warn", "error"],
-						}),
-					]
-				: []),
 		],
 		initialScope: { tags, attributes },
 	};
-}
-
-type BoxAgentId = BuiltinAgentId | "custom";
-
-interface BoxEventAttributes {
-	"agent.ended": {
-		"agent.id": BoxAgentId;
-		"agent.end_reason": TerminalAgentEndReason;
-		ms: number;
-	};
-	"boot.phase": {
-		"log.source": "boot";
-		"boot.phase": string;
-		"boot.at": number;
-		"boot.ms": number;
-	};
-	"box.reaped": {
-		"log.source": "memguard";
-		"reap.class": "box" | "session" | "other";
-		"reap.rss_mb": number;
-		"memory.available_mb": number;
-		"memory.floor_mb": number;
-		"memory.limit_mb": number;
-	};
-	"box.memory_low": {
-		"log.source": "memguard";
-		"memory.available_mb": number;
-		"memory.floor_mb": number;
-		"memory.limit_mb": number;
-	};
-	"agents.boot_resume": {
-		"resume.candidates": number;
-		"resume.resumed": number;
-		"resume.over_limit": number;
-		"resume.outside_window": number;
-		"resume.without_session": number;
-	};
-	"hook.finished": { "hook.exit": number | NodeJS.Signals; ms: number };
-	"box.logs.dropped": {
-		"box.logs.dropped": number;
-		"box.logs.window_started_at": number;
-	};
-}
-
-/** One of our own events, typed so its attributes stay counts and ids. */
-export function logBoxEvent<E extends keyof BoxEventAttributes>(
-	event: E,
-	attributes: BoxEventAttributes[E],
-	level: "info" | "warn" = "info",
-): void {
-	Sentry.logger[level](event, { ...attributes, "box.event": true });
 }
 
 /** A file a user attached that the agent did not get. */

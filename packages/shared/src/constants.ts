@@ -207,7 +207,7 @@ export const FEATURE_FLAGS = {
 	CLOUD_WORKSPACES: "cloud-workspaces",
 	/** Per organization: shows Settings, Cloud usage, and gates the `cloud.*` procedures server-side. Unloaded or offline is off. */
 	CLOUD_USAGE: "cloud-usage",
-	/** Sends an organization's box events to Sentry Logs, from each box's next create or wake. */
+	/** Sends an organization's box logs (boot, host-service, memguard, desktop) to Sentry Logs, from each box's next create or wake. */
 	SANDBOX_BOX_LOGS: "sandbox-box-logs",
 	/** Per organization, read once at provision: a new workspace gets its own drive. */
 	SANDBOX_OVERLAY_ROOT: "sandbox-overlay-root",

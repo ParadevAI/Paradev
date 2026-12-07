@@ -1,4 +1,5 @@
 export {
+	type MentionFailure,
 	type MentionSection,
 	matchesQuery,
 	useMentionSources,

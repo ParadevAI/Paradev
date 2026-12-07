@@ -1288,6 +1288,9 @@ msgstr "{name}：每用户每月 {monthly}"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}：每用户每月 {monthly}，或按年计费 {yearly}"
 
+msgid "{name}: search failed"
+msgstr "{name}：搜索失败"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} 仍在使用你之前的登录。重启以使用新的登录。"
 
@@ -4044,6 +4047,9 @@ msgstr "购买额度"
 msgid "Buy this amount"
 msgstr "购买此金额"
 
+msgid "Buying…"
+msgstr "购买中…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "作者：{0}"
@@ -4288,9 +4294,6 @@ msgstr "证书错误"
 
 msgid "Chain of Thought"
 msgstr "思维链"
-
-msgid "Change assignee"
-msgstr "更改负责人"
 
 msgid "Change avatar"
 msgstr "更换头像"
@@ -4592,6 +4595,9 @@ msgstr "检查不可用"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "选择 {pluginLabel} 账户"
+
+msgid "Choose a date"
+msgstr "选择日期"
 
 msgid "Choose a device"
 msgstr "选择设备"
@@ -8363,6 +8369,9 @@ msgstr "邮件支持"
 
 msgid "Embedded browser improvements"
 msgstr "内嵌浏览器改进"
+
+msgid "Emoji"
+msgstr "表情符号"
 
 msgid "Empty"
 msgstr "空状态"
@@ -18731,6 +18740,9 @@ msgstr "次要"
 msgid "Secret Shift Lead"
 msgstr "秘密班长"
 
+msgid "Section name"
+msgstr "分区名称"
+
 msgid "Sections"
 msgstr "分区"
 
@@ -23273,6 +23285,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway 拒绝了此密钥。"
+
+msgid "Verification code"
+msgstr "验证码"
 
 msgid "Verified and saved"
 msgstr "已验证并保存"

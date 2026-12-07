@@ -1288,6 +1288,9 @@ msgstr "{name} : {monthly} par utilisateur/mois"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name} : {monthly} par utilisateur/mois, ou {yearly} en facturation annuelle"
 
+msgid "{name}: search failed"
+msgstr "{name} : la recherche a échoué"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} utilise encore votre connexion précédente. Redémarrez pour utiliser la nouvelle."
 
@@ -4044,6 +4047,9 @@ msgstr "Acheter des crédits"
 msgid "Buy this amount"
 msgstr "Acheter ce montant"
 
+msgid "Buying…"
+msgstr "Achat en cours…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "par {0}"
@@ -4288,9 +4294,6 @@ msgstr "Erreur de certificat"
 
 msgid "Chain of Thought"
 msgstr "Chaîne de raisonnement"
-
-msgid "Change assignee"
-msgstr "Changer l'assigné"
 
 msgid "Change avatar"
 msgstr "Changer d'avatar"
@@ -4592,6 +4595,9 @@ msgstr "Vérifications indisponibles"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Choisir un compte {pluginLabel}"
+
+msgid "Choose a date"
+msgstr "Choisir une date"
 
 msgid "Choose a device"
 msgstr "Choisir un appareil"
@@ -8363,6 +8369,9 @@ msgstr "Support par e-mail"
 
 msgid "Embedded browser improvements"
 msgstr "Améliorations du navigateur intégré"
+
+msgid "Emoji"
+msgstr "Emoji"
 
 msgid "Empty"
 msgstr "Vide"
@@ -18731,6 +18740,9 @@ msgstr "Secondaire"
 msgid "Secret Shift Lead"
 msgstr "Chef d'équipe secret"
 
+msgid "Section name"
+msgstr "Nom de la section"
+
 msgid "Sections"
 msgstr "Sections"
 
@@ -23273,6 +23285,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway a refusé cette clé."
+
+msgid "Verification code"
+msgstr "Code de vérification"
 
 msgid "Verified and saved"
 msgstr "Vérifié et enregistré"

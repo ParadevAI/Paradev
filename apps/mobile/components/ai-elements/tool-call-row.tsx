@@ -3,7 +3,6 @@ import { Trans } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
 import type { LucideIcon } from "lucide-react-native";
 import {
-	ChevronDownIcon,
 	ChevronRightIcon,
 	TriangleAlertIcon,
 	XCircleIcon,
@@ -11,6 +10,11 @@ import {
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { View } from "react-native";
+import Animated, {
+	FadeIn,
+	useAnimatedStyle,
+	withTiming,
+} from "react-native-reanimated";
 import {
 	Collapsible,
 	CollapsibleContent,
@@ -74,6 +78,11 @@ export function ToolCallRow({
 }: ToolCallRowProps) {
 	const [isOpen, setIsOpen] = useState(false);
 	const hasDetails = children != null && children !== false;
+	const chevronStyle = useAnimatedStyle(() => ({
+		transform: [
+			{ rotate: withTiming(isOpen ? "90deg" : "0deg", { duration: 180 }) },
+		],
+	}));
 
 	const defaultStatus = isError ? (
 		<Icon as={XCircleIcon} className="size-3 text-red-500" />
@@ -107,7 +116,7 @@ export function ToolCallRow({
 		>
 			<View className="flex-row items-center">
 				<CollapsibleTrigger
-					className="h-7 min-w-0 flex-1 flex-row items-center justify-between rounded-md px-1"
+					className="h-7 min-w-0 flex-1 flex-row items-center justify-between rounded-md px-1 active:bg-white/5"
 					disabled={!hasDetails}
 				>
 					<View className="min-w-0 flex-1 flex-row items-center gap-1.5">
@@ -157,10 +166,12 @@ export function ToolCallRow({
 					<View className="ml-2 shrink-0 flex-row items-center gap-1">
 						{statusNode !== undefined ? statusNode : defaultStatus}
 						{hasDetails ? (
-							<Icon
-								as={isOpen ? ChevronDownIcon : ChevronRightIcon}
-								className="size-3 text-muted-foreground"
-							/>
+							<Animated.View style={chevronStyle}>
+								<Icon
+									as={ChevronRightIcon}
+									className="size-3 text-muted-foreground"
+								/>
+							</Animated.View>
 						) : null}
 					</View>
 				</CollapsibleTrigger>
@@ -168,7 +179,12 @@ export function ToolCallRow({
 			</View>
 			{hasDetails ? (
 				<CollapsibleContent>
-					<View className="ml-2.5 border-border border-l">{children}</View>
+					<Animated.View
+						className="ml-2.5 border-border border-l"
+						entering={FadeIn.duration(180)}
+					>
+						{children}
+					</Animated.View>
 				</CollapsibleContent>
 			) : null}
 		</Collapsible>

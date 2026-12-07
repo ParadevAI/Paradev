@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { serve } from "@hono/node-server";
 import { moveLegacyAppHome } from "@superset/agent-setup/legacy-home-move";
 import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
@@ -16,9 +17,8 @@ import { startAgentIntegrationsProvisioning } from "./runtime/agent-provisioning
 import {
 	processStartedAt,
 	recordBootStamp,
-	startSandboxBootPhaseLog,
+	startSandboxBoxLogForward,
 } from "./runtime/boot-stamps";
-import { caught } from "./runtime/box-log-filter";
 import { readSandboxBoxResources } from "./runtime/box-resources";
 import { resolveBrowserBridgeFromEnv } from "./runtime/browser-bridge/env";
 import { applyLoginShellEnvToProcess } from "./runtime/login-shell-env";
@@ -159,7 +159,7 @@ async function main(): Promise<void> {
 			} catch (err) {
 				console.error(
 					"[host-service] dev shutdown: supervisor.stop failed:",
-					caught(err),
+					err,
 				);
 			} finally {
 				process.exit(0);
@@ -212,7 +212,20 @@ async function main(): Promise<void> {
 				read: readSandboxBoxResources,
 			});
 			if (boxLogsEnabled()) {
-				startSandboxBootPhaseLog({ path: SANDBOX_PATHS.bootLog });
+				startSandboxBoxLogForward({
+					files: [
+						{ path: SANDBOX_PATHS.bootLog, source: "boot" },
+						{
+							path: join(SANDBOX_PATHS.logs, "memguard.log"),
+							source: "memguard",
+						},
+						{
+							path: join(SANDBOX_PATHS.logs, "desktop.log"),
+							source: "desktop",
+						},
+					],
+					offsetsPath: join(SANDBOX_PATHS.run, "box-log-offsets.json"),
+				});
 			}
 			keepalive = startSandboxKeepalive({
 				keepalive: (pingsEveryMs) =>
@@ -281,7 +294,7 @@ async function main(): Promise<void> {
 }
 
 void main().catch(async (error) => {
-	console.error("[host-service] Failed to start:", caught(error));
+	console.error("[host-service] Failed to start:", error);
 	await captureFatalStartupError(error);
 	process.exit(1);
 });

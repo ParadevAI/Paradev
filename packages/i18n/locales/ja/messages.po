@@ -1288,6 +1288,9 @@ msgstr "{name}: 1ユーザーあたり月額 {monthly}"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: 1ユーザーあたり月額 {monthly}、または年払いで {yearly}"
 
+msgid "{name}: search failed"
+msgstr "{name}：検索に失敗しました"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} は以前のサインインを使用したままです。新しいサインインを使うには再起動してください。"
 
@@ -4044,6 +4047,9 @@ msgstr "クレジットを購入"
 msgid "Buy this amount"
 msgstr "この金額を購入"
 
+msgid "Buying…"
+msgstr "購入中…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "作成者: {0}"
@@ -4288,9 +4294,6 @@ msgstr "証明書エラー"
 
 msgid "Chain of Thought"
 msgstr "思考プロセス"
-
-msgid "Change assignee"
-msgstr "担当者を変更"
 
 msgid "Change avatar"
 msgstr "アバターを変更"
@@ -4592,6 +4595,9 @@ msgstr "チェックを取得できません"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "{pluginLabel} アカウントを選択"
+
+msgid "Choose a date"
+msgstr "日付を選択"
 
 msgid "Choose a device"
 msgstr "デバイスを選択"
@@ -8363,6 +8369,9 @@ msgstr "メールサポート"
 
 msgid "Embedded browser improvements"
 msgstr "内蔵ブラウザの改善"
+
+msgid "Emoji"
+msgstr "絵文字"
 
 msgid "Empty"
 msgstr "Empty"
@@ -18731,6 +18740,9 @@ msgstr "Secondary"
 msgid "Secret Shift Lead"
 msgstr "秘密のシフトリーダー"
 
+msgid "Section name"
+msgstr "セクション名"
+
 msgid "Sections"
 msgstr "セクション"
 
@@ -23273,6 +23285,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway はこのキーを拒否しました。"
+
+msgid "Verification code"
+msgstr "確認コード"
 
 msgid "Verified and saved"
 msgstr "検証して保存しました"

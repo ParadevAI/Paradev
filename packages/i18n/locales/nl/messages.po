@@ -1288,6 +1288,9 @@ msgstr "{name}: {monthly} per gebruiker/maand"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: {monthly} per gebruiker/maand, of {yearly} bij jaarlijkse facturering"
 
+msgid "{name}: search failed"
+msgstr "{name}: zoeken mislukt"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} gebruikt nog je vorige aanmelding. Herstart om de nieuwe te gebruiken."
 
@@ -4044,6 +4047,9 @@ msgstr "Tegoed kopen"
 msgid "Buy this amount"
 msgstr "Dit bedrag kopen"
 
+msgid "Buying…"
+msgstr "Bezig met kopen…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "door {0}"
@@ -4288,9 +4294,6 @@ msgstr "Certificaatfout"
 
 msgid "Chain of Thought"
 msgstr "Gedachtegang"
-
-msgid "Change assignee"
-msgstr "Toegewezen persoon wijzigen"
 
 msgid "Change avatar"
 msgstr "Avatar wijzigen"
@@ -4592,6 +4595,9 @@ msgstr "Checks niet beschikbaar"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Kies een {pluginLabel}-account"
+
+msgid "Choose a date"
+msgstr "Kies een datum"
 
 msgid "Choose a device"
 msgstr "Kies een apparaat"
@@ -8363,6 +8369,9 @@ msgstr "Support e-mailen"
 
 msgid "Embedded browser improvements"
 msgstr "Verbeteringen aan de ingebouwde browser"
+
+msgid "Emoji"
+msgstr "Emoji"
 
 msgid "Empty"
 msgstr "Leeg"
@@ -18731,6 +18740,9 @@ msgstr "Secundair"
 msgid "Secret Shift Lead"
 msgstr "Geheime Ploegleider"
 
+msgid "Section name"
+msgstr "Sectienaam"
+
 msgid "Sections"
 msgstr "Secties"
 
@@ -23273,6 +23285,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway heeft deze sleutel geweigerd."
+
+msgid "Verification code"
+msgstr "Verificatiecode"
 
 msgid "Verified and saved"
 msgstr "Geverifieerd en opgeslagen"

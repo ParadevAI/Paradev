@@ -7,7 +7,6 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import type { HostDb } from "../../../db";
 import type { EventBus } from "../../../events";
-import { logBoxEvent } from "../../../sentry";
 import { reconcileMissingTerminalSessions } from "../../../terminal/reaper/reaper";
 import {
 	createTerminalSessionInternal,
@@ -284,13 +283,14 @@ export async function resumeCrashedAgentSessions(
 			});
 		}
 	}
-	logBoxEvent("agents.boot_resume", {
-		"resume.candidates": candidates.length,
-		"resume.resumed": resumedTerminalIds.length,
-		"resume.over_limit": inWindow.length - candidates.length,
-		"resume.outside_window": ended.length - inWindow.length,
-		"resume.without_session": countEndedWithoutAgentSession(deps.db, since),
-	});
+	console.log(
+		"[terminal-agents] boot resume (candidates, resumed, over limit, outside window, without session):",
+		candidates.length,
+		resumedTerminalIds.length,
+		inWindow.length - candidates.length,
+		ended.length - inWindow.length,
+		countEndedWithoutAgentSession(deps.db, since),
+	);
 	return { resumedTerminalIds };
 }
 

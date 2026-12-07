@@ -145,6 +145,7 @@ async function wake(
 				resumed = resumedSession;
 				await authorize(box);
 			},
+			bootId: () => bootId,
 		}).catch(async (error) => {
 			if (!workspaceDrive) throw error;
 			if (error instanceof SandboxUnavailableError) {
@@ -165,6 +166,7 @@ async function wake(
 			name,
 			environment,
 			claim: { ...claim, workspaceDrive },
+			bootId,
 		});
 		if (name !== row.providerSandboxId) {
 			await deleteSandbox(row.providerSandboxId).catch((error) =>

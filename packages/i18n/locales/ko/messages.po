@@ -1288,6 +1288,9 @@ msgstr "{name}: 사용자당 월 {monthly}"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: 사용자당 월 {monthly}, 또는 연간 결제 시 {yearly}"
 
+msgid "{name}: search failed"
+msgstr "{name}: 검색하지 못했습니다"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names}은(는) 아직 이전 로그인을 사용 중입니다. 새 로그인을 사용하려면 다시 시작하세요."
 
@@ -4044,6 +4047,9 @@ msgstr "크레딧 구매"
 msgid "Buy this amount"
 msgstr "이 금액 구매"
 
+msgid "Buying…"
+msgstr "구매 중…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "작성자: {0}"
@@ -4288,9 +4294,6 @@ msgstr "인증서 오류"
 
 msgid "Chain of Thought"
 msgstr "생각의 흐름"
-
-msgid "Change assignee"
-msgstr "담당자 변경"
 
 msgid "Change avatar"
 msgstr "아바타 변경"
@@ -4592,6 +4595,9 @@ msgstr "검사를 사용할 수 없음"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "{pluginLabel} 계정 선택"
+
+msgid "Choose a date"
+msgstr "날짜 선택"
 
 msgid "Choose a device"
 msgstr "기기 선택"
@@ -8363,6 +8369,9 @@ msgstr "이메일 지원"
 
 msgid "Embedded browser improvements"
 msgstr "내장 브라우저 개선"
+
+msgid "Emoji"
+msgstr "이모지"
 
 msgid "Empty"
 msgstr "비어 있음"
@@ -18731,6 +18740,9 @@ msgstr "보조"
 msgid "Secret Shift Lead"
 msgstr "비밀의 교대조장"
 
+msgid "Section name"
+msgstr "섹션 이름"
+
 msgid "Sections"
 msgstr "섹션"
 
@@ -23273,6 +23285,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway에서 이 키를 거부했습니다."
+
+msgid "Verification code"
+msgstr "인증 코드"
 
 msgid "Verified and saved"
 msgstr "확인 후 저장됨"

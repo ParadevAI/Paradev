@@ -59,7 +59,7 @@ export function CloudWorkspaceStatus({
 					aria-label={t({ message: "Waiting for your input" })}
 					className="relative flex size-1.5"
 				>
-					<span className="absolute inset-0 animate-ping rounded-full bg-yellow-400 opacity-75" />
+					<span className="absolute inset-0 animate-ping rounded-full bg-yellow-400 opacity-75 motion-reduce:hidden" />
 					<span className="relative size-1.5 rounded-full bg-yellow-500" />
 				</span>
 			);

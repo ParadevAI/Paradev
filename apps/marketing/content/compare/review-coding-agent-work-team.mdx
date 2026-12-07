@@ -40,7 +40,7 @@ The rest of this page answers the specific questions teams ask when they set thi
 
 | Tool | Branch per task | Review surface | Follow-up to the agent from the diff | Dispatch from CLI or another agent |
 | --- | --- | --- | --- | --- |
-| Paradev | Git worktree and branch per workspace | Changes pane, PR view with checks and merge | Select PR diff lines, send to a running or new agent | `superset` CLI, MCP server, TypeScript SDK (alpha) |
+| Paradev | Git worktree and branch per workspace | Changes pane, PR view with checks and merge | Select PR diff lines, send to a running or new agent | `paradev` CLI, MCP server, TypeScript SDK (alpha) |
 | Codex app | Worktrees and cloud environments | Diff review in the app | Chat follow-up in the same thread | Codex CLI |
 | Cursor | Up to 8 agents in local worktrees, plus cloud agents | Agent diff view in the editor | Follow-up prompts in the agent pane | Cursor's own agents |
 | Conductor (closed to new users) | Workspace per task on a local Mac; cloud shuts down November 20, 2026 | Diffs, checks, PRs, merge | Chat in the workspace | Conductor API |
@@ -69,7 +69,7 @@ For the branch side:
 
 - **GitHub Copilot coding agent** and **Devin** work from an issue and open a pull request on a new branch for a human to review.
 - **Codex** cloud tasks run in a sandbox and hand back a branch or PR.
-- **Paradev** creates the branch when you create the workspace. From the **Tasks** view, **Run in workspace** creates one workspace per selected task, with the task content as the agent's prompt. From the CLI, `superset workspaces create --project <id> --name <name> --task <taskId> --local` uses the task's branch name (Linear's format, when the task comes from Linear). With the Linear integration connected, linking an issue moves it to In Progress.
+- **Paradev** creates the branch when you create the workspace. From the **Tasks** view, **Run in workspace** creates one workspace per selected task, with the task content as the agent's prompt. From the CLI, `paradev workspaces create --project <id> --name <name> --task <taskId> --local` uses the task's branch name (Linear's format, when the task comes from Linear). With the Linear integration connected, linking an issue moves it to In Progress.
 
 The reviewer then works from the Paradev **Pull requests** view. Its **Reviews** filter includes *Awaiting review from you*, *Changes requested*, and *Approved review*, so each person sees the agent PRs they own. Merging, closing, and commenting act on the real PR with your GitHub permissions. The GitHub and Linear integrations require Pro.
 
@@ -85,7 +85,7 @@ Give each agent the same prompt in its own worktree, starting from the same comm
 
 ```bash
 for agent in claude codex opencode; do
-  superset workspaces create --project <projectId> \
+  paradev workspaces create --project <projectId> \
     --name "race-$agent" --branch "race/$agent" --local \
     --agent "$agent" --prompt "$(cat prompt.md)"
 done
@@ -131,7 +131,7 @@ Use your issue tracker for ownership and status, and GitHub pull requests for re
 Linear and GitHub Issues with Projects both work. Paradev connects them to the workspaces:
 
 - **Tasks** lists Linear issues and GitHub issues in list or board views, with project, state, and assignee filters. Paradev-native tasks carry status, priority, and an assignee, and short team IDs such as `ENG-123`.
-- `superset workspaces update <id> --task-id <taskId>` links a workspace to a task, so the branch traces back to the ticket.
+- `paradev workspaces update <id> --task-id <taskId>` links a workspace to a task, so the branch traces back to the ticket.
 - Agent status hooks report when each agent finishes or waits for input, and notifications name the project, workspace, and agent. Claude Code reports both states. Some agents only report completion.
 
 See [Tasks](https://docs.paradev.com/tasks) and [Linear integration](https://docs.paradev.com/use-with-linear).
@@ -142,11 +142,11 @@ Headless agent modes cover single tasks: `claude -p`, `codex exec`, `aider --mes
 
 Paradev gives you three ways in:
 
-- **CLI**: `superset workspaces create --project <id> --name <name> --branch <branch> --local --agent <agent> --prompt "..."` creates a workspace with its own worktree and branch and an agent already working. `superset agents create` starts another agent in an existing workspace, and `superset terminals read` and `superset terminals send` check progress and deliver follow-ups. See the [CLI reference](https://docs.paradev.com/cli/cli-reference).
+- **CLI**: `paradev workspaces create --project <id> --name <name> --branch <branch> --local --agent <agent> --prompt "..."` creates a workspace with its own worktree and branch and an agent already working. `paradev agents create` starts another agent in an existing workspace, and `paradev terminals read` and `paradev terminals send` check progress and deliver follow-ups. See the [CLI reference](https://docs.paradev.com/cli/cli-reference).
 - **Another agent**: the `paradev:orchestrate` skill (`$paradev-orchestrate` in Codex), shipped to agents Paradev runs, lets Claude Code or Codex act as a coordinator. It creates one workspace per worker, sends bounded prompts, and checks each worker's completion report. You still review one branch and PR per worker. See [Agent Orchestration](https://docs.paradev.com/orchestration).
 - **MCP and SDK**: the [MCP server](https://docs.paradev.com/mcp-server) exposes tasks, workspaces, agents, and terminals to any MCP client. The TypeScript SDK is in early alpha.
 
-The Linear custom-script setup is another dispatch path: **Work on issue → Custom script** runs `superset workspaces create` on the issue's branch and opens the workspace in the desktop app.
+The Linear custom-script setup is another dispatch path: **Work on issue → Custom script** runs `paradev workspaces create` on the issue's branch and opens the workspace in the desktop app.
 
 ## When to Pick Which
 

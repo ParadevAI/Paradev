@@ -119,6 +119,8 @@ test("a failed search shows an error, not the empty text", async () => {
 	expect(
 		within(view.getByRole("listbox")).getByText("Search failed"),
 	).toBeTruthy();
-	expect(view.getByRole("status").textContent).toBe("Search failed");
+	expect(view.getByRole("status").textContent?.trim()).toBe(
+		"Linear issues: search failed",
+	);
 	expect(view.queryByText("No matching issues")).toBeNull();
 });

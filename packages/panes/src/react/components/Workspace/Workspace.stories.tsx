@@ -1,11 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Alerter, alert } from "@superset/ui/atoms/Alert";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import type { StoreApi } from "zustand/vanilla";
+import type { WorkspaceStore } from "../../../core/store";
 import {
 	emptyState,
 	keepAliveRegistry,
 	longTitleState,
 	nestedSplitState,
 	PANES,
+	type StoryPaneData,
 	StoryWorkspace,
 	severalTabsState,
 	sideBySideState,
@@ -208,5 +212,225 @@ export const SplitsAndClosesFromHeader: Story = {
 			expect(canvas.queryByText("$ git status")).not.toBeInTheDocument(),
 		);
 		await expect(canvas.getByText(DEV_LINE)).toBeVisible();
+	},
+};
+
+/** Closing a pane from the keyboard leaves focus on the pane that is still open. */
+export const ClosedPaneReturnsFocus: Story = {
+	args: { initialState: sideBySideState },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText(STORE_LINE);
+		const [, closeButton] = headerButtons(
+			canvasElement,
+			PANES.store.data.title,
+		);
+		closeButton.focus();
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() =>
+			expect(canvas.queryByText(STORE_LINE)).not.toBeInTheDocument(),
+		);
+		const remaining = canvas
+			.getByText(DEV_LINE)
+			.closest<HTMLElement>("[tabindex='-1']");
+		await waitFor(() =>
+			expect(remaining?.contains(document.activeElement)).toBe(true),
+		);
+	},
+};
+
+/** Closing the active tab from the keyboard moves focus into the tab that is active next. */
+export const ClosedTabReturnsFocus: Story = {
+	args: { initialState: severalTabsState },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText(STORE_LINE);
+		canvas
+			.getByRole("button", { name: `Close ${PANES.store.data.title}` })
+			.focus();
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() =>
+			expect(canvas.queryByText(STORE_LINE)).not.toBeInTheDocument(),
+		);
+		await waitFor(() => {
+			const focused = document.activeElement;
+			expect(focused?.closest("[tabindex='-1']")).toBeInTheDocument();
+			expect(canvasElement.contains(focused)).toBe(true);
+		});
+	},
+};
+
+/** The desktop close hotkeys call the store directly; focus still lands on the pane that stays open. */
+export const HotkeyClosedPaneReturnsFocus: Story = {
+	args: { initialState: sideBySideState, closeHotkeys: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const closing = (await canvas.findByText(STORE_LINE)).closest<HTMLElement>(
+			"[tabindex='-1']",
+		);
+		if (closing) await userEvent.click(closing);
+		await waitFor(() =>
+			expect(closing?.contains(document.activeElement)).toBe(true),
+		);
+		await userEvent.keyboard("{Meta>}w{/Meta}");
+		await waitFor(() =>
+			expect(canvas.queryByText(STORE_LINE)).not.toBeInTheDocument(),
+		);
+		const remaining = canvas
+			.getByText(DEV_LINE)
+			.closest<HTMLElement>("[tabindex='-1']");
+		await waitFor(() =>
+			expect(remaining?.contains(document.activeElement)).toBe(true),
+		);
+	},
+};
+
+let hotkeyStore: StoreApi<WorkspaceStore<StoryPaneData>> | null = null;
+
+/** Focus that moves elsewhere right after a close stays there; the pane that is active next does not take it back. */
+export const FocusMovedAfterCloseStays: Story = {
+	args: {
+		initialState: sideBySideState,
+		closeHotkeys: true,
+		onStore: (store) => {
+			hotkeyStore = store;
+		},
+	},
+	decorators: [
+		(Story) => (
+			<>
+				<input aria-label="Filter" />
+				<Story />
+			</>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const filter = within(document.body).getByRole("textbox", {
+			name: "Filter",
+		});
+		const closing = (await canvas.findByText(STORE_LINE)).closest<HTMLElement>(
+			"[tabindex='-1']",
+		);
+		if (closing) await userEvent.click(closing);
+		await waitFor(() =>
+			expect(closing?.contains(document.activeElement)).toBe(true),
+		);
+		let requested = false;
+		const stop = hotkeyStore?.subscribe((state, previous) => {
+			if (!state.focusRequest || state.focusRequest === previous.focusRequest)
+				return;
+			requested = true;
+			filter.focus();
+		});
+		await userEvent.keyboard("{Meta>}w{/Meta}");
+		await waitFor(() => expect(requested).toBe(true));
+		stop?.();
+		await new Promise((resolve) =>
+			requestAnimationFrame(() => requestAnimationFrame(resolve)),
+		);
+		await expect(filter).toHaveFocus();
+	},
+};
+
+/** Closing the active tab with the hotkey moves focus into the kept-alive tab that is active next. */
+export const HotkeyClosedTabReturnsFocus: Story = {
+	args: {
+		initialState: severalTabsState,
+		registry: keepAliveRegistry,
+		keepAliveTabs: 2,
+		closeHotkeys: true,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText(STORE_LINE);
+		await userEvent.click(canvas.getByText(PANES.preview.data.title));
+		await canvas.findByText(PREVIEW_LINE);
+		const [storeTab] = canvas.getAllByText(PANES.store.data.title);
+		if (storeTab) await userEvent.click(storeTab);
+		const closing = canvas
+			.getByText(STORE_LINE)
+			.closest<HTMLElement>("[tabindex='-1']");
+		await waitFor(() => expect(closing?.closest("[inert]")).toBeNull());
+		if (closing) await userEvent.click(closing);
+		await waitFor(() =>
+			expect(closing?.contains(document.activeElement)).toBe(true),
+		);
+		await userEvent.keyboard("{Meta>}{Shift>}w{/Shift}{/Meta}");
+		await waitFor(() =>
+			expect(canvas.queryByText(STORE_LINE)).not.toBeInTheDocument(),
+		);
+		const next = canvas
+			.getByText(PREVIEW_LINE)
+			.closest<HTMLElement>("[tabindex='-1']");
+		await waitFor(() =>
+			expect(next?.contains(document.activeElement)).toBe(true),
+		);
+	},
+};
+
+function confirmClose(): Promise<boolean> {
+	return new Promise((resolve) => {
+		alert({
+			title: "Close this tab?",
+			description: "A process is still running.",
+			onDismiss: () => resolve(false),
+			actions: [
+				{ label: "Cancel", variant: "outline", onClick: () => resolve(false) },
+				{
+					label: "Close tab",
+					variant: "destructive",
+					onClick: () => resolve(true),
+				},
+			],
+		});
+	});
+}
+
+/** Confirming a close in a dialog still lands focus on the tab that is active next, after the dialog leaves. */
+export const ConfirmedCloseReturnsFocus: Story = {
+	args: {
+		initialState: severalTabsState,
+		registry: keepAliveRegistry,
+		keepAliveTabs: 2,
+		onBeforeCloseTab: confirmClose,
+	},
+	decorators: [
+		(Story) => (
+			<>
+				<Story />
+				<Alerter />
+			</>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const page = within(document.body);
+		await canvas.findByText(STORE_LINE);
+		await userEvent.click(canvas.getByText(PANES.preview.data.title));
+		await canvas.findByText(PREVIEW_LINE);
+		const [storeTab] = canvas.getAllByText(PANES.store.data.title);
+		if (storeTab) await userEvent.click(storeTab);
+		await waitFor(() =>
+			expect(
+				canvas.getByText(STORE_LINE).closest("[inert]"),
+			).not.toBeInTheDocument(),
+		);
+		canvas
+			.getByRole("button", { name: `Close ${PANES.store.data.title}` })
+			.focus();
+		await userEvent.keyboard("{Enter}");
+		await userEvent.click(
+			await page.findByRole("button", { name: "Close tab" }),
+		);
+		await waitFor(() =>
+			expect(page.queryByRole("dialog")).not.toBeInTheDocument(),
+		);
+		const next = canvas
+			.getByText(PREVIEW_LINE)
+			.closest<HTMLElement>("[tabindex='-1']");
+		await waitFor(() =>
+			expect(next?.contains(document.activeElement)).toBe(true),
+		);
 	},
 };

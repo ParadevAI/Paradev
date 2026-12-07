@@ -1,5 +1,4 @@
 import { monitorEventLoopDelay, performance } from "node:perf_hooks";
-import { caught } from "../box-log-filter";
 
 const VITALS_INTERVAL_MS = 60_000;
 const LOOP_DELAY_RESOLUTION_MS = 20;
@@ -67,7 +66,7 @@ export function startVitalsLog(): () => void {
 			loopDelay.reset();
 			console.log("[host-service:vitals]", JSON.stringify(vitals));
 		} catch (error) {
-			console.warn("[host-service:vitals] sample failed:", caught(error));
+			console.warn("[host-service:vitals] sample failed:", error);
 		}
 	}, VITALS_INTERVAL_MS);
 	timer.unref();

@@ -17,9 +17,11 @@ import {
 } from "../../../../../ui/dialog";
 import { Label } from "../../../../../ui/label";
 import { toast } from "../../../../../ui/sonner";
+import { Spinner } from "../../../../../ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "../../../../../ui/toggle-group";
 import { PRICE_FORMAT } from "../../constants";
 import { useCreditQuote } from "../../hooks/useCreditQuote";
+import { useReturnFocus } from "../../hooks/useReturnFocus";
 import { DollarField } from "../DollarField";
 
 interface BuyCreditsDialogProps {
@@ -54,6 +56,7 @@ export function BuyCreditsDialog({
 	);
 	const [text, setText] = useState("");
 	const [isBuying, setIsBuying] = useState(false);
+	const returnFocus = useReturnFocus({ dismissible: !isBuying });
 
 	const short = (value: number) =>
 		formatCurrency(value, PLAN_PRICE_CURRENCY, PRICE_FORMAT);
@@ -81,7 +84,12 @@ export function BuyCreditsDialog({
 			open={open}
 			onOpenChange={(next) => !isBuying && onOpenChange(next)}
 		>
-			<DialogContent className="gap-5 sm:max-w-lg" aria-describedby={undefined}>
+			<DialogContent
+				className="gap-5 sm:max-w-lg"
+				aria-describedby={undefined}
+				showCloseButton={!isBuying}
+				{...returnFocus}
+			>
 				<DialogHeader>
 					<DialogTitle>
 						<Trans>Buy credits</Trans>
@@ -107,6 +115,7 @@ export function BuyCreditsDialog({
 							next && setChoice(next === "other" ? "other" : Number(next))
 						}
 						aria-label={t`Amount`}
+						disabled={isBuying}
 					>
 						{presetsUsd.map((usd) => (
 							<ToggleGroupItem
@@ -140,6 +149,7 @@ export function BuyCreditsDialog({
 										setText(other.purchaseUsd.toFixed(2));
 								}}
 								autoFocus
+								disabled={isBuying}
 								minimum={minimum}
 								maximum={short(maxUsd)}
 								invalid={
@@ -192,7 +202,12 @@ export function BuyCreditsDialog({
 						<Trans>Cancel</Trans>
 					</Button>
 					<Button onClick={buy} disabled={amount === null || isBuying}>
-						{amount === null ? (
+						{isBuying ? (
+							<>
+								<Spinner aria-hidden />
+								<Trans>Buying…</Trans>
+							</>
+						) : amount === null ? (
 							<Trans>Buy credits</Trans>
 						) : (
 							<Trans>Buy {total} of credits</Trans>

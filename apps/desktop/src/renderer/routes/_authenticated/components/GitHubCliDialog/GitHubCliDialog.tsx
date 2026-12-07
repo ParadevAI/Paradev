@@ -6,7 +6,7 @@ import {
 	DialogTitle,
 } from "@superset/ui/dialog";
 import { Spinner } from "@superset/ui/spinner";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { LuCheck } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { StepError } from "renderer/routes/_authenticated/components/StepError";
@@ -23,18 +23,21 @@ interface GitHubCliDialogProps {
 	open: boolean;
 	startWith: GitHubCliDialogStart;
 	onOpenChange: (open: boolean) => void;
+	fallbackFocusRef?: RefObject<HTMLElement | null>;
 }
 
 export function GitHubCliDialog({
 	open,
 	startWith,
 	onOpenChange,
+	fallbackFocusRef,
 }: GitHubCliDialogProps) {
 	const utils = electronTrpc.useUtils();
 	const [step, setStep] = useState<Step>(startWith);
 	const [attempt, setAttempt] = useState(0);
 	const [wasOpen, setWasOpen] = useState(open);
 	const closeTimerRef = useRef<number | null>(null);
+	const openerRef = useRef<HTMLElement | null>(null);
 
 	if (open !== wasOpen) {
 		setWasOpen(open);
@@ -84,6 +87,18 @@ export function GitHubCliDialog({
 			<DialogContent
 				className="gap-4 sm:max-w-[440px]"
 				aria-describedby={undefined}
+				onOpenAutoFocus={() => {
+					openerRef.current =
+						document.activeElement instanceof HTMLElement
+							? document.activeElement
+							: null;
+				}}
+				onCloseAutoFocus={(event) => {
+					event.preventDefault();
+					const opener = openerRef.current;
+					if (opener?.isConnected) opener.focus();
+					else fallbackFocusRef?.current?.focus();
+				}}
 				onInteractOutside={(event) => event.preventDefault()}
 				onFocusOutside={(event) => event.preventDefault()}
 			>

@@ -98,6 +98,7 @@ export const DashboardSidebarProjectRow = forwardRef<
 							onChange={onRenameValueChange}
 							onSubmit={onSubmitRename}
 							onCancel={onCancelRename}
+							aria-label={t({ message: "Project name" })}
 							className="-ml-1 h-6 min-w-0 flex-1 bg-transparent border-none px-1 py-0 text-sm font-medium outline-none"
 						/>
 					) : (

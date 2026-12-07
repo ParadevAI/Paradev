@@ -33,7 +33,7 @@ type Story = StoryObj<typeof meta>;
 
 const openMenu = async (canvasElement: HTMLElement) => {
 	await userEvent.click(
-		within(canvasElement).getByRole("button", { name: "Organization menu" }),
+		within(canvasElement).getByRole("button", { name: /^Organization menu/ }),
 	);
 	const menu = await within(document.body).findByRole("menu");
 	await waitFor(() => expect(menu).toBeVisible());

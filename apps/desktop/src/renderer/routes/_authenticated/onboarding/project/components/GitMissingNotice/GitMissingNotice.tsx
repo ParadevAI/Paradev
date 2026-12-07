@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
+import { Spinner } from "@superset/ui/spinner";
 import { useCommandLineToolsInstall } from "../../../hooks/useCommandLineToolsInstall";
 
 const GIT_DOWNLOAD_URL = "https://git-scm.com/downloads";
@@ -61,6 +62,9 @@ export function GitMissingNotice({
 		}
 	})();
 
+	const showsProgress =
+		isRequesting || installerRunning || phase.kind === "requested";
+
 	const primaryLabel =
 		phase.kind === "idle"
 			? t`Install Command Line Tools`
@@ -90,7 +94,14 @@ export function GitMissingNotice({
 						variant={phase.kind === "requested" ? "outline" : "default"}
 						onClick={() => void openInstaller()}
 						disabled={isRequesting}
+						aria-busy={showsProgress}
 					>
+						{showsProgress && (
+							<Spinner
+								aria-hidden
+								className="size-3 motion-reduce:animate-none"
+							/>
+						)}
 						{primaryLabel}
 					</Button>
 				</>

@@ -181,7 +181,10 @@ export function InputsSection() {
 				importPath="@superset/ui/select"
 			>
 				<Select defaultValue="sonnet">
-					<SelectTrigger className="w-56">
+					<SelectTrigger
+						className="w-56"
+						aria-label={i18n._(msg({ message: "Model" }))}
+					>
 						<SelectValue
 							placeholder={i18n._(
 								msg({
@@ -254,7 +257,12 @@ export function InputsSection() {
 				importPath="@superset/ui/slider"
 			>
 				<div className="w-full max-w-64 space-y-6">
-					<Slider defaultValue={[60]} max={100} step={1} />
+					<Slider
+						defaultValue={[60]}
+						max={100}
+						step={1}
+						aria-label={i18n._(msg({ message: "Volume" }))}
+					/>
 					<Slider defaultValue={[25, 75]} max={100} step={5} />
 				</div>
 			</ComponentCard>
@@ -267,7 +275,10 @@ export function InputsSection() {
 				)}
 				importPath="@superset/ui/input-otp"
 			>
-				<InputOTP maxLength={6}>
+				<InputOTP
+					maxLength={6}
+					aria-label={i18n._(msg({ message: "Verification code" }))}
+				>
 					<InputOTPGroup>
 						<InputOTPSlot index={0} />
 						<InputOTPSlot index={1} />

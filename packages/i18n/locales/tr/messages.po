@@ -1288,6 +1288,9 @@ msgstr "{name}: kullanıcı başına aylık {monthly}"
 msgid "{name}: {monthly} per user/month, or {yearly} billed yearly"
 msgstr "{name}: kullanıcı başına aylık {monthly} veya yıllık faturalandırmayla {yearly}"
 
+msgid "{name}: search failed"
+msgstr "{name}: arama başarısız oldu"
+
 msgid "{names} still uses your previous sign-in. Restart to use the new one."
 msgstr "{names} hâlâ önceki oturum açma bilginizi kullanıyor. Yenisini kullanmak için yeniden başlatın."
 
@@ -4044,6 +4047,9 @@ msgstr "Kredi satın al"
 msgid "Buy this amount"
 msgstr "Bu tutarı satın al"
 
+msgid "Buying…"
+msgstr "Satın alınıyor…"
+
 #. placeholder {0}: data.author
 msgid "by {0}"
 msgstr "{0} tarafından"
@@ -4288,9 +4294,6 @@ msgstr "Sertifika hatası"
 
 msgid "Chain of Thought"
 msgstr "Düşünce zinciri"
-
-msgid "Change assignee"
-msgstr "Atananı değiştir"
 
 msgid "Change avatar"
 msgstr "Avatarı değiştir"
@@ -4592,6 +4595,9 @@ msgstr "Kontroller kullanılamıyor"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Bir {pluginLabel} hesabı seçin"
+
+msgid "Choose a date"
+msgstr "Bir tarih seçin"
 
 msgid "Choose a device"
 msgstr "Cihaz seçin"
@@ -8363,6 +8369,9 @@ msgstr "E-posta desteği"
 
 msgid "Embedded browser improvements"
 msgstr "Gömülü tarayıcı iyileştirmeleri"
+
+msgid "Emoji"
+msgstr "Emoji"
 
 msgid "Empty"
 msgstr "Boş"
@@ -18731,6 +18740,9 @@ msgstr "İkincil"
 msgid "Secret Shift Lead"
 msgstr "Gizli Vardiya Amiri"
 
+msgid "Section name"
+msgstr "Bölüm adı"
+
 msgid "Sections"
 msgstr "Bölümler"
 
@@ -23273,6 +23285,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway bu anahtarı reddetti."
+
+msgid "Verification code"
+msgstr "Doğrulama kodu"
 
 msgid "Verified and saved"
 msgstr "Doğrulandı ve kaydedildi"

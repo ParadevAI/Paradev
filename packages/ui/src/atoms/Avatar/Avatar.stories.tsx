@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, waitFor, within } from "storybook/test";
 import { Avatar } from "./Avatar";
 
 const PORTRAIT = `data:image/svg+xml,${encodeURIComponent(
@@ -26,6 +27,45 @@ type Story = StoryObj<typeof meta>;
 export const Initials: Story = {};
 
 export const WithImage: Story = { args: { image: PORTRAIT } };
+
+export const NextToName: Story = {
+	args: { image: PORTRAIT },
+	render: (args) => (
+		<button type="button" className="flex items-center gap-2">
+			<Avatar {...args} size="sm" />
+			<span>{args.fullName}</span>
+		</button>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() =>
+			expect(canvasElement.querySelector("img")).not.toBeNull(),
+		);
+		await expect(canvas.getByRole("button")).toHaveAccessibleName(
+			"Maya Okafor",
+		);
+	},
+};
+
+export const NextToNameWithoutPhoto: Story = {
+	render: NextToName.render,
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button"),
+		).toHaveAccessibleName("Maya Okafor");
+	},
+};
+
+export const StandingAlone: Story = {
+	args: { image: PORTRAIT, alt: "Maya Okafor" },
+	play: async ({ canvasElement }) => {
+		await waitFor(() =>
+			expect(within(canvasElement).getByRole("img")).toHaveAccessibleName(
+				"Maya Okafor",
+			),
+		);
+	},
+};
 
 export const SingleName: Story = { args: { fullName: "Claude" } };
 
@@ -56,4 +96,13 @@ export const SizesWithImage: Story = {
 
 export const CustomShape: Story = {
 	args: { size: "lg", className: "rounded-md ring-2 ring-border" },
+};
+
+export const StandingAloneWithoutPhoto: Story = {
+	args: { alt: "Maya Okafor" },
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByRole("img")).toHaveAccessibleName(
+			"Maya Okafor",
+		);
+	},
 };

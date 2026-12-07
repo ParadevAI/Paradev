@@ -171,7 +171,7 @@ export const ZoomMenuOpen: Story = {
 	render: (args) => <PreviewWithToolbar {...args} onClose={onClose} />,
 	play: async ({ canvasElement }) => {
 		await userEvent.click(
-			within(canvasElement).getByRole("button", { name: "Zoom" }),
+			within(canvasElement).getByRole("button", { name: /^Zoom/ }),
 		);
 		const menu = await within(document.body).findByRole("menu");
 		await expect(
@@ -186,12 +186,12 @@ export const ZoomPicked: Story = {
 	render: (args) => <PreviewWithToolbar {...args} onClose={onClose} />,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Zoom" }));
+		await userEvent.click(canvas.getByRole("button", { name: /^Zoom/ }));
 		await userEvent.click(
 			await within(document.body).findByRole("menuitemradio", { name: "75%" }),
 		);
 		await waitFor(() =>
-			expect(canvas.getByRole("button", { name: "Zoom" })).toHaveTextContent(
+			expect(canvas.getByRole("button", { name: /^Zoom/ })).toHaveTextContent(
 				"75%",
 			),
 		);
@@ -211,7 +211,7 @@ export const FullScreenDialog: Story = {
 			name: "deploy-status.html",
 		});
 		await expect(
-			within(dialog).getByRole("button", { name: "Zoom" }),
+			within(dialog).getByRole("button", { name: /^Zoom/ }),
 		).toHaveTextContent("Fit");
 		await expect(
 			within(dialog).getByRole("button", { name: "Close" }),

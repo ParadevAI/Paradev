@@ -22,6 +22,7 @@ const PREREQ_POLL_MS = 4000;
 
 function SetupStepPage() {
 	const rows = useSetupStepRows();
+	const gitHubRowRef = useRef<HTMLDivElement>(null);
 	const [ghDialogStart, setGhDialogStart] =
 		useState<GitHubCliDialogStart | null>(null);
 
@@ -68,6 +69,7 @@ function SetupStepPage() {
 			{rows.git && <GitSetupRow git={gitStatus} install={gitInstall} />}
 			{rows.gitHub && (
 				<GitHubSetupRow
+					ref={gitHubRowRef}
 					gh={ghStatus}
 					installing={ghInstalling}
 					onInstall={ghInstall.install}
@@ -80,6 +82,7 @@ function SetupStepPage() {
 			<GitHubCliDialog
 				open={ghDialogStart !== null}
 				startWith={ghDialogStart ?? "auth"}
+				fallbackFocusRef={gitHubRowRef}
 				onOpenChange={(open) => {
 					if (!open) setGhDialogStart(null);
 				}}

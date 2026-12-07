@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 import { PageLink } from "../../../PageLink";
 import {
 	emptyUsage,
@@ -62,5 +63,10 @@ export const Loading: Story = {
 		workspace: query<CloudUsage>(undefined),
 		allTime: query<CloudUsage>(undefined),
 		boots: pagesQuery<CloudBoots>(undefined),
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("heading", { level: 2 }),
+		).toHaveAccessibleName("Loading…");
 	},
 };

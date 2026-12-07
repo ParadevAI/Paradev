@@ -18,6 +18,7 @@ import { Tab } from "./components/Tab";
 import { TabBar } from "./components/TabBar";
 import { TAB_DRAG_TYPE } from "./components/TabBar/components/TabItem";
 import { useWorkspaceInteractionState } from "./hooks/useWorkspaceInteractionState";
+import { keepFocusAfterClose } from "./utils/keepFocusAfterClose";
 import { type KeptTabEntry, nextKeptTabs } from "./utils/nextKeptTabs";
 import { notifyClosedPanes } from "./utils/notifyClosedPanes";
 
@@ -122,6 +123,7 @@ export function Workspace<TData>({
 	useEffect(
 		() =>
 			store.getState().subscribePaneClose((panes) => {
+				keepFocusAfterClose(store);
 				notifyClosedPanes(panes, registry);
 			}),
 		[store, registry],
