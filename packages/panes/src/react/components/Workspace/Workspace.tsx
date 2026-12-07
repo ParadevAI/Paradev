@@ -18,6 +18,7 @@ import { Tab } from "./components/Tab";
 import { TabBar } from "./components/TabBar";
 import { TAB_DRAG_TYPE } from "./components/TabBar/components/TabItem";
 import { useWorkspaceInteractionState } from "./hooks/useWorkspaceInteractionState";
+import { closeKeepingFocus } from "./utils/closeKeepingFocus";
 import { type KeptTabEntry, nextKeptTabs } from "./utils/nextKeptTabs";
 import { notifyClosedPanes } from "./utils/notifyClosedPanes";
 
@@ -152,7 +153,7 @@ export function Workspace<TData>({
 		}
 		// Re-check after the await: the tab may have been removed concurrently.
 		if (!store.getState().getTab(tabId)) return;
-		store.getState().removeTab(tabId);
+		closeKeepingFocus(store, () => store.getState().removeTab(tabId));
 		try {
 			onAfterCloseTab?.(tab);
 		} catch (err) {

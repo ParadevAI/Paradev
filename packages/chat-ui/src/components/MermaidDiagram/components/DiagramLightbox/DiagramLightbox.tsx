@@ -155,7 +155,7 @@ export function DiagramLightbox({
 		<div
 			aria-label={label}
 			aria-modal="true"
-			className="fixed inset-0 z-[100] bg-black/85"
+			className="fixed inset-0 z-[100] bg-black/85 transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none"
 			role="dialog"
 		>
 			<div

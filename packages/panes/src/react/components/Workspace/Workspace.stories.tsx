@@ -210,3 +210,47 @@ export const SplitsAndClosesFromHeader: Story = {
 		await expect(canvas.getByText(DEV_LINE)).toBeVisible();
 	},
 };
+
+/** Closing a pane from the keyboard leaves focus on the pane that is still open. */
+export const ClosedPaneReturnsFocus: Story = {
+	args: { initialState: sideBySideState },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText(STORE_LINE);
+		const [, closeButton] = headerButtons(
+			canvasElement,
+			PANES.store.data.title,
+		);
+		closeButton.focus();
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() =>
+			expect(canvas.queryByText(STORE_LINE)).not.toBeInTheDocument(),
+		);
+		const remaining = canvas
+			.getByText(DEV_LINE)
+			.closest<HTMLElement>("[tabindex='-1']");
+		await waitFor(() =>
+			expect(remaining?.contains(document.activeElement)).toBe(true),
+		);
+	},
+};
+
+/** Closing the active tab from the keyboard moves focus into the tab that is active next. */
+export const ClosedTabReturnsFocus: Story = {
+	args: { initialState: severalTabsState },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText(STORE_LINE);
+		const closeButtons = canvas.getAllByRole("button", { name: "Close tab" });
+		closeButtons[1]?.focus();
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() =>
+			expect(canvas.queryByText(STORE_LINE)).not.toBeInTheDocument(),
+		);
+		await waitFor(() => {
+			const focused = document.activeElement;
+			expect(focused?.closest("[tabindex='-1']")).toBeInTheDocument();
+			expect(canvasElement.contains(focused)).toBe(true);
+		});
+	},
+};
