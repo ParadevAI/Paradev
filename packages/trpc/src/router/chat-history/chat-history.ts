@@ -123,12 +123,7 @@ export const chatHistoryRouter = {
 		.mutation(async ({ ctx, input }) => {
 			const caller = await callerOf(ctx);
 			assertBoxWorkspace(caller, input.workspaceId);
-			// Postgres refuses U+0000 in text and jsonb; terminal output can carry it.
-			const folded = foldEvents(
-				JSON.parse(JSON.stringify(input.events), (_key, value) =>
-					typeof value === "string" ? value.replaceAll("\u0000", "") : value,
-				),
-			);
+			const folded = foldEvents(input.events);
 			const movingHere = await chatMovingHere(caller, input);
 
 			await dbWs.transaction(async (tx) => {

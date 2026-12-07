@@ -49,8 +49,14 @@ export function foldEvents(events: readonly PushedEvent[]): FoldedBatch {
 	const turns = new Map<string, FoldedTurn>();
 	let session: FoldedBatch["session"] = null;
 	let lastSeq = 0;
+	// Postgres refuses U+0000 in text and jsonb; terminal output can carry it.
+	const withoutNul: PushedEvent[] = JSON.parse(
+		JSON.stringify(events),
+		(_key, value) =>
+			typeof value === "string" ? value.replaceAll("\u0000", "") : value,
+	);
 
-	for (const { seq, event } of [...events].sort((a, b) => a.seq - b.seq)) {
+	for (const { seq, event } of withoutNul.sort((a, b) => a.seq - b.seq)) {
 		lastSeq = Math.max(lastSeq, seq);
 		if (event.type === "item") {
 			const prior = items.get(event.item.id);
