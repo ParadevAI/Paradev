@@ -2,8 +2,13 @@ import { Trans } from "@lingui/react/macro";
 import type { DesktopNotice } from "@superset/shared/desktop-notices";
 import { Button } from "@superset/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@superset/ui/popover";
-import type { ReactNode } from "react";
-import { MarkdownRenderer } from "renderer/components/MarkdownRenderer";
+import { lazy, type ReactNode, Suspense } from "react";
+
+const MarkdownRenderer = lazy(() =>
+	import("renderer/components/MarkdownRenderer").then((module) => ({
+		default: module.MarkdownRenderer,
+	})),
+);
 
 interface PreUpdateConfirmPopoverProps {
 	open: boolean;
@@ -36,11 +41,13 @@ export function PreUpdateConfirmPopover({
 				className="relative w-72 overflow-hidden rounded-none p-0"
 			>
 				<div className="p-3.5">
-					<MarkdownRenderer
-						content={notice.body}
-						allowHtml={false}
-						className="h-auto overflow-visible text-xs [&_article]:max-w-none [&_article]:p-0 [&_img]:mx-auto [&_img]:max-h-32 [&_img]:rounded-none"
-					/>
+					<Suspense fallback={null}>
+						<MarkdownRenderer
+							content={notice.body}
+							allowHtml={false}
+							className="h-auto overflow-visible text-xs [&_article]:max-w-none [&_article]:p-0 [&_img]:mx-auto [&_img]:max-h-32 [&_img]:rounded-none"
+						/>
+					</Suspense>
 					<div className="mt-3 flex justify-end gap-1.5">
 						<Button variant="ghost" size="sm" onClick={onCancel}>
 							<Trans>Not now</Trans>
