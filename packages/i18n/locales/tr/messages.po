@@ -9377,6 +9377,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "İncelemeyi bitir"
 
+msgid "Finish signing in to {appName}"
+msgstr "{appName} oturum açma işlemini tamamlayın"
+
 msgid "Finished"
 msgstr "Tamamlandı"
 
@@ -19560,6 +19563,9 @@ msgstr "{account} olarak oturum açıldı"
 
 msgid "Signed in as {account}"
 msgstr "{account} olarak oturum açıldı"
+
+msgid "Signed in as {email}. Continue only if you started this sign-in from {appName}."
+msgstr "{email} olarak oturum açıldı. Yalnızca bu oturum açma işlemini {appName} üzerinden başlattıysanız devam edin."
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "<0>{userName}</0> olarak oturum açıldı"

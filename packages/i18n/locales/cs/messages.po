@@ -9377,6 +9377,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Dokončit revizi"
 
+msgid "Finish signing in to {appName}"
+msgstr "Dokončete přihlášení do {appName}"
+
 msgid "Finished"
 msgstr "Dokončeno"
 
@@ -19560,6 +19563,9 @@ msgstr "přihlášeno jako {account}"
 
 msgid "Signed in as {account}"
 msgstr "Přihlášeno jako {account}"
+
+msgid "Signed in as {email}. Continue only if you started this sign-in from {appName}."
+msgstr "Přihlášeno jako {email}. Pokračujte, jen pokud jste toto přihlášení zahájili z {appName}."
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Přihlášeni jako <0>{userName}</0>"

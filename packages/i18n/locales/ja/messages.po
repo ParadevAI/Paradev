@@ -9377,6 +9377,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "レビューを完了"
 
+msgid "Finish signing in to {appName}"
+msgstr "{appName} へのサインインを完了"
+
 msgid "Finished"
 msgstr "完了"
 
@@ -19560,6 +19563,9 @@ msgstr "{account} としてサインイン済み"
 
 msgid "Signed in as {account}"
 msgstr "{account} としてサインイン済み"
+
+msgid "Signed in as {email}. Continue only if you started this sign-in from {appName}."
+msgstr "{email} としてサインインしています。このサインインを {appName} から開始した場合にのみ続行してください。"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "<0>{userName}</0>としてサインイン中"

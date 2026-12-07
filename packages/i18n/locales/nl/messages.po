@@ -9377,6 +9377,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Review afronden"
 
+msgid "Finish signing in to {appName}"
+msgstr "Rond het inloggen bij {appName} af"
+
 msgid "Finished"
 msgstr "Voltooid"
 
@@ -19560,6 +19563,9 @@ msgstr "ingelogd als {account}"
 
 msgid "Signed in as {account}"
 msgstr "Ingelogd als {account}"
+
+msgid "Signed in as {email}. Continue only if you started this sign-in from {appName}."
+msgstr "Ingelogd als {email}. Ga alleen verder als je deze aanmelding vanuit {appName} bent begonnen."
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Ingelogd als <0>{userName}</0>"

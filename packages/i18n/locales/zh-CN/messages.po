@@ -9377,6 +9377,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "完成审查"
 
+msgid "Finish signing in to {appName}"
+msgstr "完成登录 {appName}"
+
 msgid "Finished"
 msgstr "已完成"
 
@@ -19560,6 +19563,9 @@ msgstr "已登录为 {account}"
 
 msgid "Signed in as {account}"
 msgstr "已登录为 {account}"
+
+msgid "Signed in as {email}. Continue only if you started this sign-in from {appName}."
+msgstr "已以 {email} 身份登录。仅当此登录是你从 {appName} 发起时才继续。"
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "已登录为<0>{userName}</0>"

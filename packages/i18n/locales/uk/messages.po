@@ -9371,6 +9371,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Завершити рев'ю"
 
+msgid "Finish signing in to {appName}"
+msgstr "Завершіть вхід у {appName}"
+
 msgid "Finished"
 msgstr "Завершено"
 
@@ -19554,6 +19557,9 @@ msgstr "вхід виконано як {account}"
 
 msgid "Signed in as {account}"
 msgstr "Вхід виконано як {account}"
+
+msgid "Signed in as {email}. Continue only if you started this sign-in from {appName}."
+msgstr "Ви увійшли як {email}. Продовжуйте, лише якщо ви почали цей вхід із {appName}."
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Ви ввійшли як <0>{userName}</0>"

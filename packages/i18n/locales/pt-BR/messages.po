@@ -9377,6 +9377,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Concluir revisão"
 
+msgid "Finish signing in to {appName}"
+msgstr "Conclua o login no {appName}"
+
 msgid "Finished"
 msgstr "Concluído"
 
@@ -19560,6 +19563,9 @@ msgstr "conectado como {account}"
 
 msgid "Signed in as {account}"
 msgstr "Conectado como {account}"
+
+msgid "Signed in as {email}. Continue only if you started this sign-in from {appName}."
+msgstr "Conectado como {email}. Continue apenas se você iniciou este login pelo {appName}."
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Conectado como <0>{userName}</0>"

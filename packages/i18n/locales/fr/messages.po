@@ -9377,6 +9377,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Terminer la revue"
 
+msgid "Finish signing in to {appName}"
+msgstr "Terminez votre connexion à {appName}"
+
 msgid "Finished"
 msgstr "Terminé"
 
@@ -19560,6 +19563,9 @@ msgstr "connecté en tant que {account}"
 
 msgid "Signed in as {account}"
 msgstr "Connecté en tant que {account}"
+
+msgid "Signed in as {email}. Continue only if you started this sign-in from {appName}."
+msgstr "Connecté en tant que {email}. Continuez uniquement si vous avez lancé cette connexion depuis {appName}."
 
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Connecté en tant que <0>{userName}</0>"
