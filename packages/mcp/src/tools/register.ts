@@ -7,19 +7,6 @@ import {
 import { registerOperation } from "../register-operation";
 
 import * as agentsList from "./agents/list";
-import * as automationsArchive from "./automations/archive";
-import * as automationsCreate from "./automations/create";
-import * as automationsDelete from "./automations/delete";
-import * as automationsGet from "./automations/get";
-import * as automationsGetPrompt from "./automations/get_prompt";
-import * as automationsList from "./automations/list";
-import * as automationsLogs from "./automations/logs";
-import * as automationsPause from "./automations/pause";
-import * as automationsResume from "./automations/resume";
-import * as automationsRun from "./automations/run";
-import * as automationsSetPrompt from "./automations/set_prompt";
-import * as automationsTriggerOptions from "./automations/trigger_options";
-import * as automationsUpdate from "./automations/update";
 import * as hostsList from "./hosts/list";
 import * as organizationMembersList from "./organization/members/list";
 import * as pagesCommentsList from "./pages/comments/list";
@@ -56,19 +43,6 @@ const REGISTRARS = [
 	tasksDelete,
 	tasksStatusesList,
 	organizationMembersList,
-	automationsList,
-	automationsGet,
-	automationsGetPrompt,
-	automationsCreate,
-	automationsUpdate,
-	automationsSetPrompt,
-	automationsArchive,
-	automationsDelete,
-	automationsPause,
-	automationsResume,
-	automationsTriggerOptions,
-	automationsRun,
-	automationsLogs,
 	workspacesList,
 	workspacesCreate,
 	workspacesUpdate,

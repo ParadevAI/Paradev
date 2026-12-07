@@ -1,9 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import type { ApiClient } from "../../lib/api-client";
+import type { ApiClient } from "../../context";
 import {
 	assertTriggersConnected,
 	missingConnectionError,
-} from "./missingConnectionError";
+} from "./trigger-connections";
 
 const linear = { config: { kind: "linear" } };
 const slack = { config: { kind: "slack" } };
@@ -13,7 +13,7 @@ describe("missingConnectionError", () => {
 	it("refuses a trigger whose integration the caller has not connected", () => {
 		const error = missingConnectionError([linear], {});
 		expect(error?.message).toContain("you have not connected Linear");
-		expect(error?.suggestion).toContain("Connect Linear in Settings");
+		expect(error?.hint).toContain("Connect Linear in Settings");
 	});
 
 	it("asks for a reconnect when the connection expired", () => {
@@ -21,7 +21,7 @@ describe("missingConnectionError", () => {
 			linear: { connected: false, needsReauth: true },
 		});
 		expect(error?.message).toContain("your Linear connection expired");
-		expect(error?.suggestion).toContain("Reconnect Linear");
+		expect(error?.hint).toContain("Reconnect Linear");
 	});
 
 	it("refuses a pin to an expired account while another account is live", () => {
