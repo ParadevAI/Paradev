@@ -1,21 +1,16 @@
-import { auth } from "@superset/auth/server";
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import {
 	type IntegrationProvider,
 	isIntegrationOffered,
 } from "@superset/shared/integrations";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { posthogServer } from "@/lib/posthog-server";
+import { requireSession } from "../../../../utils/requireSession";
 
 const getTriggerFlagPayload = cache(async (): Promise<unknown> => {
-	const session = await auth.api.getSession({
-		headers: await headers(),
-	});
-	if (!session?.user) return undefined;
-
+	const session = await requireSession();
 	try {
 		return await posthogServer.getFeatureFlagPayload(
 			FEATURE_FLAGS.AUTOMATION_EVENT_TRIGGERS,
