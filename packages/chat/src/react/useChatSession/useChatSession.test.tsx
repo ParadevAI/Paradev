@@ -294,6 +294,80 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
+	test("keeps a prompt that was not sent when the chat unmounts and sends it on the next mount", async () => {
+		const stack = await startStack();
+		let up = false;
+		const host = unreachableUntil(stack.transport, () => up);
+		const manual = createManualWait();
+		const offline = stack.makeClient({
+			transport: host.transport,
+			wait: manual.wait,
+		});
+		const offlineView = render(<Probe client={offline} wait={manual.wait} />);
+		act(() => {
+			session().sendPrompt([{ type: "text", text: "hello" }]);
+		});
+		const { clientId } = session().outbox[0] ?? { clientId: "" };
+		offlineView.unmount();
+		offline.close();
+
+		up = true;
+		const online = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={online} />);
+		expect(session().outbox.map((entry) => entry.clientId)).toEqual([clientId]);
+		await domWaitFor(() => expect(session().outbox).toHaveLength(0));
+		expect(
+			[...session().snapshot.items.values()].some(
+				(stored) =>
+					stored.item.kind === "user_message" &&
+					(stored.item as { clientId?: string }).clientId === clientId,
+			),
+		).toBe(true);
+		view.unmount();
+		online.close();
+		await stack.runtime.dispose();
+	});
+
+	test("does not send again a prompt the host took after the chat unmounted", async () => {
+		const stack = await startStack();
+		let prompts = 0;
+		let arrive = () => {};
+		const arrived = new Promise<void>((resolve) => {
+			arrive = resolve;
+		});
+		let taken: Promise<unknown> = Promise.resolve();
+		const slowAnswers = new Proxy(stack.transport, {
+			get: (target, key) =>
+				key === "prompt"
+					? (input: Parameters<ChatTransport["prompt"]>[0]) => {
+							prompts += 1;
+							taken = arrived.then(() => target.prompt(input));
+							return new Promise(() => {});
+						}
+					: Reflect.get(target, key),
+		});
+		const first = stack.makeClient({ transport: slowAnswers });
+		const firstView = render(<Probe client={first} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		act(() => {
+			session().sendPrompt([{ type: "text", text: "hello" }]);
+		});
+		await domWaitFor(() => expect(prompts).toBe(1));
+		firstView.unmount();
+		first.close();
+		arrive();
+		await taken;
+
+		const again = stack.makeClient({ transport: slowAnswers });
+		const view = render(<Probe client={again} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		await domWaitFor(() => expect(session().outbox).toHaveLength(0));
+		expect(prompts).toBe(1);
+		view.unmount();
+		again.close();
+		await stack.runtime.dispose();
+	});
+
 	test("a held outbox waits for sending permission even after the transcript connects", async () => {
 		const stack = await startStack();
 		let up = false;

@@ -37,6 +37,7 @@ import type {
 } from "../../protocol/items";
 
 import { newerThan } from "./utils/newerThan";
+import { stashOutbox, takeStashedOutbox } from "./utils/outboxStash";
 import {
 	cachedSnapshot,
 	cacheSnapshot,
@@ -252,6 +253,16 @@ function confirmEchoes(outbox: Outbox, batch: readonly Envelope[]): void {
 	}
 }
 
+function confirmSeen(outbox: Outbox, snapshot: SessionSnapshot): void {
+	const waiting = new Set(outbox.snapshot().map((entry) => entry.clientId));
+	if (waiting.size === 0) return;
+	for (const { item } of snapshot.items.values()) {
+		if (item.kind !== "user_message") continue;
+		const clientId = (item as UserMessage).clientId;
+		if (clientId && waiting.has(clientId)) outbox.confirm(clientId);
+	}
+}
+
 export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	const client = options.client;
 	const sendEnabled = options.sendEnabled ?? true;
@@ -312,10 +323,19 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		[client],
 	);
 
+	useLayoutEffect(() => {
+		outbox.restore(takeStashedOutbox(client.sessionId));
+		return () => stashOutbox(client.sessionId, outbox.snapshot());
+	}, [client, outbox]);
+
 	useEffect(() => {
 		setOutboxEntries(outbox.snapshot());
 		return outbox.subscribe(() => setOutboxEntries(outbox.snapshot()));
 	}, [outbox]);
+
+	useEffect(() => {
+		if (outboxEntries.length > 0) confirmSeen(outbox, snapshot);
+	}, [outbox, outboxEntries.length, snapshot]);
 
 	useEffect(() => {
 		if (connection === "open" && sendEnabled) void outbox.flush();

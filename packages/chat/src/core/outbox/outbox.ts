@@ -74,6 +74,19 @@ export class Outbox {
 		return entry;
 	}
 
+	/** Takes back entries an earlier outbox did not send. An unanswered send is queued again under the same ids. */
+	restore(entries: readonly OutboxEntry[]): void {
+		if (entries.length === 0) return;
+		for (const entry of entries) {
+			if (this.entries.has(entry.clientId)) continue;
+			this.entries.set(
+				entry.clientId,
+				entry.state === "inflight" ? { ...entry, state: "queued" } : entry,
+			);
+		}
+		this.notify();
+	}
+
 	async flush(): Promise<void> {
 		for (const clientId of [...this.entries.keys()]) {
 			if (!this.canSend()) break;
