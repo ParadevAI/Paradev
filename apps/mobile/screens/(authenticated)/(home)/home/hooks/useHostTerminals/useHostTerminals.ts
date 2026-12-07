@@ -8,6 +8,7 @@ import {
 } from "@/lib/host-service/client";
 import { useTerminalSeenStore } from "@/screens/(authenticated)/stores/terminalSeenStore";
 import { ATTENTION_PRIORITY, type TerminalAttention } from "./attention";
+import { listChatsOrKeep } from "./utils/listChatsOrKeep";
 import { listOpenChats, type OpenChat } from "./utils/listOpenChats";
 
 export interface TerminalsHost {
@@ -59,17 +60,21 @@ export function getHostTerminalsQueryKey(
 		: (["host-terminals", "list", machineId] as const);
 }
 
-async function fetchHostTerminals(hostUrl: string, workspaceId?: string) {
+async function fetchHostTerminals(
+	hostUrl: string,
+	workspaceId: string | undefined,
+	previousChats: OpenChat[],
+) {
 	const client = getHostServiceClientByUrl(hostUrl);
-	const [listed, bindings, chats] = await Promise.all([
+	const [listed, bindings, { chats, chatsListed }] = await Promise.all([
 		client.terminal.list.query({}),
 		client.terminalAgents.list.query(),
-		// A host without chat, or one too old to serve it, has no chats.
-		listOpenChats(getChatTransport(hostUrl), workspaceId).catch(
-			(): OpenChat[] => [],
+		listChatsOrKeep(
+			() => listOpenChats(getChatTransport(hostUrl), workspaceId),
+			previousChats,
 		),
 	]);
-	return { sessions: listed.sessions, bindings, chats };
+	return { sessions: listed.sessions, bindings, chats, chatsListed };
 }
 
 type HostTerminalsData = Awaited<ReturnType<typeof fetchHostTerminals>>;
@@ -131,6 +136,8 @@ export interface UseHostTerminalsResult {
 	isReady: boolean;
 	/** True while the last answer from some host was a failure. */
 	isError: boolean;
+	/** True when every host's last chat list answered. */
+	chatsListed: boolean;
 }
 
 /**
@@ -174,7 +181,14 @@ export function useHostsTerminals(
 			refetchOnWindowFocus: false,
 			retry: 1,
 			networkMode: "always" as const,
-			queryFn: () => fetchHostTerminals(host.hostUrl, host.workspaceId),
+			queryFn: () =>
+				fetchHostTerminals(
+					host.hostUrl,
+					host.workspaceId,
+					queryClient.getQueryData<HostTerminalsData>(
+						getHostTerminalsQueryKey(host.machineId, host.workspaceId),
+					)?.chats ?? [],
+				),
 		})),
 	});
 
@@ -279,6 +293,9 @@ export function useHostsTerminals(
 					(query.isSuccess && !query.isPlaceholderData) || query.isError,
 			),
 			isError: queries.some((query) => query.isError),
+			chatsListed: queries.every(
+				(query) => !query.isPlaceholderData && query.data?.chatsListed === true,
+			),
 		};
 	}, [queries, terminalSeenAt]);
 }

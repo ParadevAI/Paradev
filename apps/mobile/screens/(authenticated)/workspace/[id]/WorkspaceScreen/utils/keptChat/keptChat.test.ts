@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { keptChat } from "./keptChat";
+import { holdsPendingPrompts, keptChat } from "./keptChat";
 
 const chat = { sessionId: "s1" };
 
@@ -38,4 +38,13 @@ test("a live chat wins over the kept one", () => {
 	expect(
 		keptChat({ live, last: chat, activeSessionId: "s2", sessionGone: false }),
 	).toBe(live);
+});
+
+test("a kept chat that is not shown holds the pending prompts, even when its row says live", () => {
+	const row = { chat: { live: true } };
+	expect(holdsPendingPrompts({ shown: false, row })).toBe(true);
+	expect(holdsPendingPrompts({ shown: true, row })).toBe(false);
+	expect(
+		holdsPendingPrompts({ shown: true, row: { chat: { live: false } } }),
+	).toBe(true);
 });

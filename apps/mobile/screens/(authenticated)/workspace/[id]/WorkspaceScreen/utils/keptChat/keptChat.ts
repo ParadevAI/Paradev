@@ -13,3 +13,13 @@ export function keptChat<T extends { sessionId: string }>({
 	if (!last || last.sessionId !== activeSessionId || sessionGone) return null;
 	return last;
 }
+
+export function holdsPendingPrompts({
+	shown,
+	row,
+}: {
+	shown: boolean;
+	row: { chat?: { live: boolean } } | undefined;
+}): boolean {
+	return !shown || !row || row.chat?.live === false;
+}

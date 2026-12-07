@@ -125,7 +125,7 @@ import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
-import { keptChat } from "./utils/keptChat";
+import { holdsPendingPrompts, keptChat } from "./utils/keptChat";
 import { sendQueued } from "./utils/sendQueued";
 
 const NOTICE_MS = 1500;
@@ -202,6 +202,7 @@ export function WorkspaceScreen() {
 		terminalsByWorkspace,
 		isReady: terminalsReady,
 		isError: terminalsFailed,
+		chatsListed,
 	} = useHostTerminals(host, id);
 	const pullRequests = useWorkspacePullRequests(id ?? null);
 
@@ -584,7 +585,11 @@ export function WorkspaceScreen() {
 		last: lastChat,
 		activeSessionId: activeTerminalId,
 		sessionGone:
-			host !== null && terminalsReady && !terminalsFailed && !activeRow,
+			host !== null &&
+			terminalsReady &&
+			!terminalsFailed &&
+			chatsListed &&
+			!activeRow,
 	});
 	const composerAsChat = chatShown || awaitingStoredChat;
 	useEffect(() => {
@@ -1385,7 +1390,10 @@ export function WorkspaceScreen() {
 						pointerEvents={liveChat ? "auto" : "none"}
 					>
 						<ChatSessionView
-							holdPendingPrompts={!activeRow || activeRow.chat?.live === false}
+							holdPendingPrompts={holdsPendingPrompts({
+								shown: liveChat !== null,
+								row: activeRow,
+							})}
 							host={mountedChat.host}
 							hostUrl={mountedChat.hostUrl}
 							onOpenSession={openSession}
