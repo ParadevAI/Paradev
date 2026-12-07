@@ -15872,6 +15872,9 @@ msgstr "Виберіть розташування проєкту"
 msgid "Pick a reason"
 msgstr "Виберіть причину"
 
+msgid "Pick a reason to send this report."
+msgstr "Виберіть причину, щоб надіслати скаргу."
+
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Виберіть репозиторій із файлом маркетплейсу плагінів. Paradev синхронізує його плагіни зараз і щоразу, коли ви знову запускаєте синхронізацію."
 

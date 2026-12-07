@@ -13,7 +13,7 @@ import {
 	PlanComparison,
 } from "@superset/ui/plan-comparison";
 import posthog from "posthog-js";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PlanChangeDialog } from "../../../components/PlanChangeDialog";
 import { RestorePlanButton } from "../../../components/RestorePlanButton";
 import { useBillingActions } from "../../../hooks/useBillingActions";
@@ -35,6 +35,7 @@ export function PlansSettings({
 }: PlansSettingsProps) {
 	const [manualYearly, setIsYearly] = useState(yearly);
 	const [pendingFamily, setPendingFamily] = useState<string | null>(null);
+	const latestUpgrade = useRef(0);
 	const {
 		isLoading,
 		activeOrganizationId,
@@ -98,6 +99,7 @@ export function PlansSettings({
 	const handleUpgrade = async (family: PlanFamily) => {
 		const target = planForInterval(family, isYearly);
 		if (memberCount === undefined || !target) return;
+		const request = ++latestUpgrade.current;
 		setPendingFamily(family.family);
 		try {
 			await upgrade({
@@ -107,7 +109,7 @@ export function PlansSettings({
 				seats: memberCount,
 			});
 		} finally {
-			setPendingFamily(null);
+			if (latestUpgrade.current === request) setPendingFamily(null);
 		}
 	};
 

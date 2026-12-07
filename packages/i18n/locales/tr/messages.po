@@ -15878,6 +15878,9 @@ msgstr "Bir proje konumu seçin"
 msgid "Pick a reason"
 msgstr "Bir neden seçin"
 
+msgid "Pick a reason to send this report."
+msgstr "Bu bildirimi göndermek için bir neden seçin."
+
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Eklenti pazar yeri dosyası olan bir depo seçin. Paradev eklentilerini şimdi ve her yeniden eşitlemenizde eşitler."
 

@@ -15755,7 +15755,7 @@ msgid "Pay now"
 msgstr "立即支付"
 
 msgid "Paying…"
-msgstr "正在付款…"
+msgstr "正在支付…"
 
 msgid "Payment failed."
 msgstr "支付失敗。"
@@ -15877,6 +15877,9 @@ msgstr "請選擇專案位置"
 
 msgid "Pick a reason"
 msgstr "選擇原因"
+
+msgid "Pick a reason to send this report."
+msgstr "請選擇原因後再送出此檢舉。"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "選擇一個包含外掛市集檔案的儲存庫。Paradev 會立即同步其外掛，並在你每次重新同步時再次同步。"

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { PRO_FEATURES } from "./constants";
 import { ProFeaturesDialog } from "./ProFeaturesDialog";
 
@@ -58,13 +58,68 @@ export const SwitchFeature: Story = {
 	},
 };
 
+const fadeStarted = (layer: HTMLElement) =>
+	new Promise<void>((resolve) =>
+		layer.addEventListener("transitionstart", () => resolve(), {
+			once: true,
+		}),
+	);
+
+const firstLayer = (dialog: HTMLElement) => {
+	const layer = dialog
+		.querySelector("canvas")
+		?.closest<HTMLElement>(".transition-opacity");
+	if (!layer) throw new Error("Background layer missing");
+	return layer;
+};
+
 export const SwitchTwiceQuickly: Story = {
 	play: async () => {
 		const { dialog, count } = await backgrounds();
 		const list = within(dialog);
+		const started = fadeStarted(firstLayer(dialog));
 		await userEvent.click(list.getByRole("button", { name: /Tasks/ }));
-		await userEvent.click(list.getByRole("button", { name: /Automations/ }));
-		await expect(count()).toBe(3);
+		await started;
+		fireEvent.click(list.getByRole("button", { name: /Automations/ }));
+		await waitFor(() => expect(count()).toBe(3));
+		await waitFor(() => expect(count()).toBe(1));
+	},
+};
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+const reducedMotion = { matches: false, listeners: new Set<() => void>() };
+
+export const ReducedMotionMidFade: Story = {
+	beforeEach: () => {
+		const real = window.matchMedia;
+		reducedMotion.matches = false;
+		window.matchMedia = (query: string) =>
+			query === REDUCED_MOTION
+				? ({
+						media: query,
+						get matches() {
+							return reducedMotion.matches;
+						},
+						addEventListener: (_: string, listener: () => void) =>
+							reducedMotion.listeners.add(listener),
+						removeEventListener: (_: string, listener: () => void) =>
+							reducedMotion.listeners.delete(listener),
+					} as unknown as MediaQueryList)
+				: real.call(window, query);
+		return () => {
+			window.matchMedia = real;
+			reducedMotion.listeners.clear();
+		};
+	},
+	play: async () => {
+		const { dialog, count } = await backgrounds();
+		const leaving = firstLayer(dialog);
+		const started = fadeStarted(leaving);
+		fireEvent.click(within(dialog).getByRole("button", { name: /Tasks/ }));
+		await started;
+		leaving.style.transition = "none";
+		reducedMotion.matches = true;
+		for (const listener of reducedMotion.listeners) listener();
 		await waitFor(() => expect(count()).toBe(1));
 	},
 };

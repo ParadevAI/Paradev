@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { authClient } from "@superset/auth/client";
+import { expect, fireEvent, mocked, waitFor, within } from "storybook/test";
 import { webParameters } from "@/lib/storybook/story-context";
 import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
 import {
@@ -56,14 +57,65 @@ export const FreePlan: Story = {
 	},
 };
 
+const planAfterDelay = () => {
+	let calls = 0;
+	return () =>
+		calls++ === 0
+			? FREE_PLAN
+			: new Promise((resolve) => setTimeout(() => resolve(FREE_PLAN), 150));
+};
+
+const planButtons = (canvasElement: HTMLElement) => [
+	...canvasElement.querySelectorAll<HTMLButtonElement>("button[aria-busy]"),
+];
+
+export const RetryWhileRefreshing: Story = {
+	decorators: [
+		(Story) => (
+			<div className="w-[600px]">
+				<Story />
+			</div>
+		),
+	],
+	parameters: answers(FREE_PLAN, { "billing.activePlan": planAfterDelay() }),
+	beforeEach: () => {
+		let previews = 0;
+		mocked(
+			authClient.$fetch as unknown as (
+				path: string,
+			) => Promise<{ data: unknown; error: unknown }>,
+		).mockImplementation((path) => {
+			if (path === "/autumn/listPlans")
+				return Promise.resolve({ data: LIST_PLANS[path], error: null });
+			if (path === "/autumn/previewAttach" && previews++ > 0)
+				return new Promise(() => {});
+			return Promise.resolve({
+				data: null,
+				error: { status: 500, message: "Unavailable" },
+			});
+		});
+	},
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(planButtons(canvasElement)).toHaveLength(3));
+		const [pro, team] = planButtons(canvasElement);
+		if (!pro || !team) throw new Error("Plan buttons missing");
+		fireEvent.click(pro);
+		await waitFor(() => expect(team).toBeEnabled());
+		fireEvent.click(team);
+		await expect(team).toHaveAttribute("aria-busy", "true");
+		await new Promise((resolve) => setTimeout(resolve, 250));
+		await expect(team).toHaveAttribute("aria-busy", "true");
+	},
+};
+
 export const PlansLoading: Story = {
 	beforeEach: answerAutumn({ "/autumn/listPlans": PENDING }),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Plans")).toBeVisible();
-		await expect(
-			canvas.getByRole("status", { name: "Loading plans" }),
-		).toBeVisible();
+		const status = canvas.getByRole("status");
+		await expect(status).toHaveTextContent("Loading plans");
+		await expect(status.querySelector("div")).toBeNull();
 	},
 };
 

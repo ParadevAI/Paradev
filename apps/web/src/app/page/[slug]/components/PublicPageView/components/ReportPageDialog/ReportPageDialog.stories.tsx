@@ -80,6 +80,30 @@ export const SendWithoutReason: Story = {
 		const reason = dialog.getByRole("combobox", { name: "What is wrong?" });
 		await expect(reason).toHaveFocus();
 		await expect(reason).toHaveAttribute("aria-invalid", "true");
+		await expect(
+			dialog.getByText("Pick a reason to send this report."),
+		).toBeVisible();
+		await expect(reason).toHaveAccessibleDescription(
+			"Pick a reason to send this report.",
+		);
+	},
+};
+
+export const ReopenAfterCancel: Story = {
+	play: async ({ canvasElement }) => {
+		let dialog = await openDialog(canvasElement);
+		await userEvent.click(dialog.getByRole("button", { name: "Send report" }));
+		await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+		await waitFor(() =>
+			expect(within(document.body).queryByRole("dialog")).toBeNull(),
+		);
+		dialog = await openDialog(canvasElement);
+		await expect(
+			dialog.getByRole("combobox", { name: "What is wrong?" }),
+		).toHaveAttribute("aria-invalid", "false");
+		await expect(
+			dialog.queryByText("Pick a reason to send this report."),
+		).toBeNull();
 	},
 };
 
@@ -140,6 +164,50 @@ export const Submitted: Story = {
 		const below = close.top - header.bottom;
 		await expect(Math.abs(above - below)).toBeLessThan(16);
 		await expect(box.bottom - close.bottom).toBeLessThan(40);
+	},
+};
+
+export const ReopenAfterSubmit: Story = {
+	play: async ({ canvasElement }) => {
+		const dialog = await fillAndSend(canvasElement);
+		await dialog.findByText("Thanks, we got it");
+		const footer = document.querySelector('[data-slot="dialog-footer"]');
+		if (!(footer instanceof HTMLElement)) throw new Error("Footer missing");
+		await userEvent.click(
+			within(footer).getByRole("button", { name: "Close" }),
+		);
+		await waitFor(() =>
+			expect(within(document.body).queryByRole("dialog")).toBeNull(),
+		);
+		const reopened = await openDialog(canvasElement);
+		await expect(reopened.getByText("Report this page")).toBeVisible();
+	},
+};
+
+const failOnce = () => {
+	let calls = 0;
+	return () =>
+		calls++ === 0
+			? trpcError("Too many reports. Try again later.")
+			: new Promise((resolve) =>
+					setTimeout(() => resolve({ received: true }), 50),
+				);
+};
+
+export const RetryAfterFailure: Story = {
+	parameters: webParameters({
+		session: null,
+		trpc: { "page.report": failOnce() },
+	}),
+	play: async ({ canvasElement }) => {
+		const dialog = await fill(canvasElement);
+		const element = within(document.body).getByRole("dialog");
+		const height = element.offsetHeight;
+		await userEvent.click(dialog.getByRole("button", { name: "Send report" }));
+		await dialog.findByText("Too many reports. Try again later.");
+		await userEvent.click(dialog.getByRole("button", { name: "Send report" }));
+		await dialog.findByText("Thanks, we got it");
+		await expect(element.offsetHeight).toBe(height);
 	},
 };
 

@@ -32,6 +32,7 @@ export function IntegrationCard({
 		x: number;
 		y: number;
 	} | null>(null);
+	const [isPointerInside, setIsPointerInside] = useState(false);
 
 	const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
 		if (!cardRef.current) return;
@@ -40,6 +41,7 @@ export function IntegrationCard({
 			x: e.clientX - rect.left,
 			y: e.clientY - rect.top,
 		});
+		setIsPointerInside(true);
 	};
 
 	const card = (
@@ -47,6 +49,7 @@ export function IntegrationCard({
 		<div
 			ref={cardRef}
 			onMouseMove={disabled ? undefined : handleMouseMove}
+			onMouseLeave={disabled ? undefined : () => setIsPointerInside(false)}
 			className={cn(
 				"group relative flex h-full min-h-[200px] flex-col items-center justify-between gap-3 overflow-hidden rounded-lg border p-4 transition-[color,box-shadow,border-color]",
 				disabled
@@ -66,7 +69,11 @@ export function IntegrationCard({
 			{/* Spotlight effect */}
 			{!disabled && (
 				<div
-					className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible/card:opacity-100 group-focus-visible/card:[--mouse-x:50%] group-focus-visible/card:[--mouse-y:50%]"
+					className={cn(
+						"pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible/card:opacity-100",
+						!isPointerInside &&
+							"group-focus-visible/card:[--mouse-x:50%] group-focus-visible/card:[--mouse-y:50%]",
+					)}
 					style={{
 						background:
 							"radial-gradient(560px circle at var(--mouse-x) var(--mouse-y), var(--accent-color-50), transparent 40%)",

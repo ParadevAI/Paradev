@@ -59,19 +59,29 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 		report.reset();
 	};
 
+	const close = () => {
+		setOpen(false);
+		reset();
+	};
+
 	const submit = () => {
 		if (!reason) {
 			setReasonMissing(true);
 			reasonRef.current?.focus();
 			return;
 		}
-		setHeldHeight(contentRef.current?.offsetHeight ?? null);
-		report.mutate({
-			slug,
-			reason,
-			details: details.trim() || undefined,
-			reporterEmail: !signedIn && email.trim() ? email.trim() : undefined,
-		});
+		report.mutate(
+			{
+				slug,
+				reason,
+				details: details.trim() || undefined,
+				reporterEmail: !signedIn && email.trim() ? email.trim() : undefined,
+			},
+			{
+				onSuccess: () =>
+					setHeldHeight(contentRef.current?.offsetHeight ?? null),
+			},
+		);
 	};
 
 	return (
@@ -112,7 +122,7 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 							</DialogDescription>
 						</DialogHeader>
 						<DialogFooter>
-							<Button onClick={() => setOpen(false)}>
+							<Button onClick={close}>
 								<Trans>Close</Trans>
 							</Button>
 						</DialogFooter>
@@ -147,6 +157,9 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 										id="report-reason"
 										ref={reasonRef}
 										aria-invalid={reasonMissing}
+										aria-describedby={
+											reasonMissing ? "report-reason-error" : undefined
+										}
 									>
 										<SelectValue
 											placeholder={t({ message: "Pick a reason" })}
@@ -160,6 +173,14 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 										))}
 									</SelectContent>
 								</Select>
+								{reasonMissing && (
+									<p
+										id="report-reason-error"
+										className="text-destructive text-sm"
+									>
+										<Trans>Pick a reason to send this report.</Trans>
+									</p>
+								)}
 							</div>
 
 							<div className="flex flex-col gap-2">
@@ -201,7 +222,7 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 						</div>
 
 						<DialogFooter>
-							<Button variant="ghost" onClick={() => setOpen(false)}>
+							<Button variant="ghost" onClick={close}>
 								<Trans>Cancel</Trans>
 							</Button>
 							<Button onClick={submit} disabled={report.isPending}>

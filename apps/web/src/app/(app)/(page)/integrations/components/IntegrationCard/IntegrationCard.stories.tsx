@@ -77,12 +77,35 @@ export const KeyboardFocusAfterHover: Story = {
 		const card = link.firstElementChild as HTMLElement;
 		const box = card.getBoundingClientRect();
 		fireEvent.mouseMove(card, { clientX: box.left + 6, clientY: box.top + 6 });
-		fireEvent.mouseLeave(card);
+		fireEvent.mouseOut(card, { relatedTarget: document.body });
 		await userEvent.tab();
 		await expect(link).toHaveFocus();
 		const spotlight = getComputedStyle(card.firstElementChild as HTMLElement);
 		await expect(spotlight.getPropertyValue("--mouse-x").trim()).toBe("50%");
 		await expect(spotlight.getPropertyValue("--mouse-y").trim()).toBe("50%");
+	},
+};
+
+export const PointerOverFocusedCard: Story = {
+	play: async ({ canvasElement }) => {
+		const link = within(canvasElement).getByRole("link");
+		const card = link.firstElementChild as HTMLElement;
+		await userEvent.tab();
+		await expect(link).toHaveFocus();
+		const box = card.getBoundingClientRect();
+		fireEvent.mouseMove(card, {
+			clientX: box.left + 20,
+			clientY: box.top + 30,
+		});
+		const spotlight = card.firstElementChild as HTMLElement;
+		await waitFor(() =>
+			expect(
+				getComputedStyle(spotlight).getPropertyValue("--mouse-x").trim(),
+			).toBe("20px"),
+		);
+		await expect(
+			getComputedStyle(spotlight).getPropertyValue("--mouse-y").trim(),
+		).toBe("30px");
 	},
 };
 

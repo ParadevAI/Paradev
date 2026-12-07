@@ -62,6 +62,14 @@ export function FeaturePreview({ selectedFeature }: FeaturePreviewProps) {
 							onTransitionEnd={
 								isLeaving ? () => finishLeaving(proFeature.id) : undefined
 							}
+							onTransitionCancel={
+								isLeaving
+									? (event) => {
+											if (event.currentTarget.getAnimations().length === 0)
+												finishLeaving(proFeature.id);
+										}
+									: undefined
+							}
 						>
 							{(isSelected || isLeaving) && (
 								<DitheredBackground

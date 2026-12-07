@@ -15878,6 +15878,9 @@ msgstr "Kies een projectlocatie"
 msgid "Pick a reason"
 msgstr "Kies een reden"
 
+msgid "Pick a reason to send this report."
+msgstr "Kies een reden om deze melding te versturen."
+
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Kies een repository met een plugin-marketplacebestand. Paradev synchroniseert de plugins nu en telkens als je opnieuw synchroniseert."
 
