@@ -32,20 +32,23 @@ describe("PreUpdateConfirmPopover", () => {
 		});
 		observer.observe(document.body, { childList: true, subtree: true });
 
-		render(
+		const view = (open: boolean) => (
 			<PreUpdateConfirmPopover
-				open
+				open={open}
 				notice={notice}
 				onConfirm={() => {}}
 				onCancel={() => {}}
 			>
 				<button type="button">update</button>
-			</PreUpdateConfirmPopover>,
+			</PreUpdateConfirmPopover>
 		);
+		const { rerender } = render(view(false));
 		if (screen.queryByRole("button", { name: "Continue update" }))
 			seen.push(!!noticeTitle());
 		const pill = screen.getByRole("button", { name: "update" });
-		pill.focus();
+		rerender(view(true));
+		if (screen.queryByRole("button", { name: "Continue update" }))
+			seen.push(!!noticeTitle());
 
 		await waitFor(() => expect(noticeTitle()).toBeDefined(), {
 			timeout: 4000,

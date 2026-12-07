@@ -16,6 +16,7 @@ export function loadNoticeMarkdown(): Promise<Renderer> {
 		},
 		(error: unknown) => {
 			loading = undefined;
+			console.warn("[notice-markdown] renderer failed to load", error);
 			throw error;
 		},
 	);
@@ -25,8 +26,10 @@ export function loadNoticeMarkdown(): Promise<Renderer> {
 interface NoticeMarkdownProps {
 	content: string;
 	className?: string;
-	/** Shown while the renderer loads. */
+	/** Shown while the renderer loads, and while not active. */
 	pending?: ReactNode;
+	/** The renderer loads only while active. */
+	active?: boolean;
 	/** Renders the notice around its body. Nothing renders until the body is ready, so the notice's actions never show without it. */
 	children: (body: ReactNode) => ReactNode;
 }
@@ -36,6 +39,7 @@ export function NoticeMarkdown({
 	content,
 	className,
 	pending = null,
+	active = true,
 	children,
 }: NoticeMarkdownProps) {
 	const [status, setStatus] = useState<"loading" | "ready" | "failed">(
@@ -43,18 +47,18 @@ export function NoticeMarkdown({
 	);
 
 	useEffect(() => {
-		if (status !== "loading") return;
-		let active = true;
+		if (!active || status !== "loading") return;
+		let mounted = true;
 		loadNoticeMarkdown().then(
-			() => active && setStatus("ready"),
-			() => active && setStatus("failed"),
+			() => mounted && setStatus("ready"),
+			() => mounted && setStatus("failed"),
 		);
 		return () => {
-			active = false;
+			mounted = false;
 		};
-	}, [status]);
+	}, [active, status]);
 
-	if (status === "loading") return pending;
+	if (!active || status === "loading") return pending;
 	const Markdown = status === "ready" ? renderer : undefined;
 	return children(
 		Markdown ? (

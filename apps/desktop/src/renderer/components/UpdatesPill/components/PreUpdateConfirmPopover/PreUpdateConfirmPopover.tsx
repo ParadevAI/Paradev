@@ -3,7 +3,10 @@ import type { DesktopNotice } from "@superset/shared/desktop-notices";
 import { Button } from "@superset/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@superset/ui/popover";
 import type { ReactNode } from "react";
-import { NoticeMarkdown } from "renderer/components/NoticeMarkdown";
+import {
+	loadNoticeMarkdown,
+	NoticeMarkdown,
+} from "renderer/components/NoticeMarkdown";
 
 interface PreUpdateConfirmPopoverProps {
 	open: boolean;
@@ -27,14 +30,24 @@ export function PreUpdateConfirmPopover({
 }: PreUpdateConfirmPopoverProps) {
 	if (!notice) return <>{children}</>;
 
+	const prefetch = () => {
+		loadNoticeMarkdown().catch(() => {});
+	};
 	const anchor = (
-		<PopoverAnchor className="inline-flex shrink-0">{children}</PopoverAnchor>
+		<PopoverAnchor
+			className="inline-flex shrink-0"
+			onPointerEnter={prefetch}
+			onFocus={prefetch}
+		>
+			{children}
+		</PopoverAnchor>
 	);
 
 	return (
 		<NoticeMarkdown
 			content={notice.body}
 			className="h-auto overflow-visible text-xs [&_article]:max-w-none [&_article]:p-0 [&_img]:mx-auto [&_img]:max-h-32 [&_img]:rounded-none"
+			active={open}
 			pending={<Popover open={false}>{anchor}</Popover>}
 		>
 			{(body) => (
