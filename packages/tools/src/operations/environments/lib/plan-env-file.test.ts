@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { planEnvFile } from "./planEnvFile";
+import { planEnvFile } from "./plan-env-file";
 
 describe("planEnvFile", () => {
 	test("skips names the sandbox owns and agent keys, and sets the rest", () => {

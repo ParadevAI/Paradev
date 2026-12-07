@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { CLIError } from "@superset/cli-framework";
-import { environmentLimitHint } from "./environmentLimitHint";
+import { ToolError } from "../../../errors";
+import { environmentLimitHint } from "./environment-limit-hint";
 
 function apiError(i18nKey: string) {
 	return Object.assign(
@@ -12,13 +12,13 @@ function apiError(i18nKey: string) {
 }
 
 describe("environmentLimitHint", () => {
-	test("adds CLI commands to the limit refusal", () => {
+	test("adds the archive command to the limit refusal", () => {
 		try {
 			environmentLimitHint(apiError("serverError.environment.limitReached"));
 		} catch (error) {
-			expect(error).toBeInstanceOf(CLIError);
-			expect((error as CLIError).message).toContain("environment limit (3)");
-			expect((error as CLIError).suggestion).toContain(
+			expect(error).toBeInstanceOf(ToolError);
+			expect((error as ToolError).message).toContain("environment limit (3)");
+			expect((error as ToolError).hint).toContain(
 				"paradev environments archive",
 			);
 			return;

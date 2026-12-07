@@ -1,6 +1,6 @@
-import { CLIError } from "@superset/cli-framework";
-import { type ApiClient, ApiHttpError } from "../api-client";
-import { environmentLimitHint } from "./environmentLimitHint";
+import type { ApiClient } from "../../../context";
+import { ToolError } from "../../../errors";
+import { environmentLimitHint } from "./environment-limit-hint";
 
 type EnvironmentScope = "organization" | "personal";
 
@@ -59,7 +59,7 @@ export async function promoteWorkspace({
 					);
 			if (row) return row;
 		}
-		throw new CLIError(
+		throw new ToolError(
 			`The snapshot did not finish in ${Math.round(pollTimeoutMs / 60_000)} minutes`,
 			"Check with: paradev environments list",
 		);
@@ -73,15 +73,18 @@ export async function promoteWorkspace({
 			scope,
 		})
 		.catch((error: unknown) => {
-			const httpError =
-				error instanceof ApiHttpError
-					? error
-					: error instanceof Error && error.cause instanceof ApiHttpError
-						? error.cause
-						: undefined;
-			if (httpError && httpError.status >= 502) return waitForRow();
+			if (gatewayStatus(error) >= 502) return waitForRow();
 			return environmentLimitHint(error);
 		});
-	if (!saved) throw new CLIError("The environment was not saved");
+	if (!saved) throw new ToolError("The environment was not saved");
 	return saved;
+}
+
+/** The HTTP status of a response with no tRPC body, carried by the error or its cause. */
+function gatewayStatus(error: unknown): number {
+	for (const candidate of [error, (error as { cause?: unknown })?.cause]) {
+		const status = (candidate as { status?: unknown } | null)?.status;
+		if (typeof status === "number") return status;
+	}
+	return 0;
 }

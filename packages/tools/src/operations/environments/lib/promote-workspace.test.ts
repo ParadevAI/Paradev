@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { TRPCClientError } from "@trpc/client";
-import { type ApiClient, ApiHttpError } from "../api-client";
-import { promoteWorkspace } from "./promoteWorkspace";
+import type { ApiClient } from "../../../context";
+import { promoteWorkspace } from "./promote-workspace";
+
+class HttpError extends Error {
+	constructor(readonly status: number) {
+		super(`HTTP ${status}`);
+	}
+}
 
 type Row = { id: string; name: string; sourceRef: string };
 
@@ -36,7 +42,7 @@ const fast = { pollIntervalMs: 1, pollTimeoutMs: 200 };
 const gatewayTimeout = () =>
 	Promise.reject(
 		new TRPCClientError("HTTP 504", {
-			cause: new ApiHttpError(504, "Gateway Timeout", ""),
+			cause: new HttpError(504),
 		}),
 	);
 

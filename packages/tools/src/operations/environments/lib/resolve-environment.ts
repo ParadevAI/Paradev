@@ -1,6 +1,6 @@
-import { CLIError } from "@superset/cli-framework";
 import { describeEnvironments } from "@superset/shared/cloud-environments";
-import type { ApiClient } from "../api-client";
+import type { ApiClient } from "../../../context";
+import { ToolError } from "../../../errors";
 
 export interface ResolvedEnvironment {
 	id: string;
@@ -8,7 +8,7 @@ export interface ResolvedEnvironment {
 }
 
 /**
- * The environment a command acts on, by id. Nothing requested is only
+ * The environment an operation acts on, by id. Nothing requested is only
  * unambiguous when the organization has one environment.
  */
 export async function resolveEnvironment(
@@ -18,7 +18,7 @@ export async function resolveEnvironment(
 ): Promise<ResolvedEnvironment> {
 	const environments = await api.environment.list.query({ organizationId });
 	if (environments.length === 0) {
-		throw new CLIError(
+		throw new ToolError(
 			"No environments in this organization",
 			"Create one with: paradev environments create",
 		);
@@ -26,7 +26,7 @@ export async function resolveEnvironment(
 	const [only] = environments;
 	if (requested === undefined) {
 		if (only && environments.length === 1) return only;
-		throw new CLIError(
+		throw new ToolError(
 			"Several environments in this organization",
 			`Pass --environment with one of: ${describeEnvironments(environments)}`,
 		);
@@ -35,7 +35,7 @@ export async function resolveEnvironment(
 		(environment) => environment.id === requested.trim(),
 	);
 	if (!selected) {
-		throw new CLIError(
+		throw new ToolError(
 			`No environment ${requested} in this organization`,
 			`Environments: ${describeEnvironments(environments)}`,
 		);
