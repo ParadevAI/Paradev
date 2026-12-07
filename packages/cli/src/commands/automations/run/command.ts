@@ -1,15 +1,15 @@
 import { positional } from "@superset/cli-framework";
+import { automationsRun } from "@superset/tools/operations/automations/run";
 import { command } from "../../../lib/command";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "Trigger an automation to run immediately",
 	args: [positional("id").required().desc("Automation id")],
-	run: async ({ ctx, args }) => {
-		const id = args.id as string;
-		const result = await ctx.api.automation.runNow.mutate({ id });
-		return {
-			data: result,
-			message: `Dispatched automation ${id}. Run id: ${result.runId}`,
-		};
-	},
+	run: ({ ctx, args }) =>
+		runOperation(
+			automationsRun,
+			{ id: args.id as string },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		),
 });

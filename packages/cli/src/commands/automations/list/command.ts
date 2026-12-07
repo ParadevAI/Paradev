@@ -1,7 +1,8 @@
 import { boolean, string, table } from "@superset/cli-framework";
-import { normalizeAutomationGroup } from "@superset/shared/automation-group";
+import { formatAutomationDate } from "@superset/tools/operations/automations/format";
+import { automationsList } from "@superset/tools/operations/automations/list";
 import { command } from "../../../lib/command";
-import { formatAutomationDate } from "../format";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "List automations in the organization",
@@ -13,13 +14,16 @@ export default command({
 		archived: boolean().desc("List archived automations instead"),
 	},
 	run: async ({ ctx, options }) => {
-		const rows = await ctx.api.automation.list.query({
-			...(options.name ? { name: options.name } : {}),
-			...(options.archived ? { archived: true } : {}),
-		});
-		const group = normalizeAutomationGroup(options.group)?.toLowerCase();
-		if (!group) return rows;
-		return rows.filter((row) => row.group?.toLowerCase() === group);
+		const { data } = await runOperation(
+			automationsList,
+			{
+				name: options.name || undefined,
+				group: options.group,
+				archived: options.archived,
+			},
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
+		return data;
 	},
 	display: (data) =>
 		table(

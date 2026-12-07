@@ -1,7 +1,7 @@
-import { CLIError } from "@superset/cli-framework";
 import { TRIGGER_KIND_CONNECTOR } from "@superset/shared/automation-triggers";
 import { getConnector } from "@superset/shared/connectors";
-import type { ApiClient } from "../../lib/api-client";
+import type { ApiClient } from "../../context";
+import { ToolError } from "../../errors";
 
 export interface ConnectionState {
 	connected: boolean;
@@ -34,7 +34,7 @@ function problemFor(
 export function missingConnectionError(
 	triggers: TriggerInput[],
 	status: Record<string, ConnectionState>,
-): CLIError | null {
+): ToolError | null {
 	const problems = new Map<string, Problem>();
 	for (const trigger of triggers) {
 		const connector = TRIGGER_KIND_CONNECTOR[trigger.config.kind];
@@ -65,9 +65,9 @@ export function missingConnectionError(
 			steps.push(`Connect ${n} in Settings → Integrations.`);
 		}
 	}
-	return new CLIError(
+	return new ToolError(
 		`These triggers would never fire: ${reasons.join("; ")}`,
-		[...steps, "Then run this command again."].join(" "),
+		[...steps, "Then try again."].join(" "),
 	);
 }
 

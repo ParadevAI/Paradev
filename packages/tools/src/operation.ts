@@ -5,6 +5,7 @@ export interface ToolHints {
 	readOnlyHint: boolean;
 	destructiveHint: boolean;
 	openWorldHint: boolean;
+	idempotentHint?: boolean;
 }
 
 export interface Operation<
