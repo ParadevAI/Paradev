@@ -271,7 +271,13 @@ export type ServerMessage =
 	| TagFoldersChangedMessage
 	| PageWatchChangedMessage
 	| ChatSessionsChangedMessage
-	| EventBusErrorMessage;
+	| EventBusErrorMessage
+	| EventBusPongMessage;
+
+/** Answer to a client `ping`; lets the client detect a dead relay path. */
+export interface EventBusPongMessage {
+	type: "pong";
+}
 
 /**
  * Automatic naming gave up on a workspace after its last attempt; the
@@ -332,7 +338,13 @@ export interface FsUnwatchFileCommand {
 	absolutePath: string;
 }
 
+/** Liveness probe. Hosts older than this message ignore it. */
+export interface EventBusPingCommand {
+	type: "ping";
+}
+
 export type ClientMessage =
+	| EventBusPingCommand
 	| FsWatchCommand
 	| FsUnwatchCommand
 	| FsWatchFileCommand

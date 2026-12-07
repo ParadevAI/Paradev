@@ -214,6 +214,15 @@ export interface TerminalTransport {
 	_livenessTimer: ReturnType<typeof setInterval> | null;
 	/** Internal: Date.now() at the last watchdog tick. */
 	_lastLivenessTick: number;
+	/** Internal: `_now()` when the current socket last delivered any frame. */
+	_lastInboundAt: number;
+	/**
+	 * Internal: the host pings this terminal, so silence from it means the
+	 * relay path is dead even though the socket still reads OPEN. Old hosts
+	 * never ping and are never held to it. Kept across reconnects, since a
+	 * path can die before the host's first ping on the new connection.
+	 */
+	_hostPings: boolean;
 	/** Internal: bound resume handler shared by the online/focus/visibility
 	 * listeners, so they can be removed on teardown. */
 	_resumeListener: (() => void) | null;
@@ -484,6 +493,8 @@ export function createTransport(
 		_repaintRequest: "none",
 		_livenessTimer: null,
 		_lastLivenessTick: 0,
+		_lastInboundAt: 0,
+		_hostPings: false,
 		_resumeListener: null,
 		_disposeFocusListeners: null,
 		_visible: true,
@@ -499,6 +510,33 @@ export function createTransport(
 // focused both before and after sleep.
 const LIVENESS_CHECK_INTERVAL_MS = 5_000;
 const LIVENESS_SUSPEND_GAP_MS = 20_000;
+// The host pings every visible client every 15s. A relay that loses the host
+// side of a stream can keep our side OPEN with nothing flowing, so a pane that
+// stays this long without a frame is dead and must redial.
+export const INBOUND_SILENCE_LIMIT_MS = 40_000;
+// Tighter limit checked when the user types or returns to the window, so a
+// keystroke into a dead socket redials at once instead of being lost.
+export const INPUT_SILENCE_LIMIT_MS = 25_000;
+
+function isInboundStale(transport: TerminalTransport, limitMs: number) {
+	return (
+		transport.connectionState === "open" &&
+		transport._hostPings &&
+		transport._visible &&
+		!transport._backgrounded &&
+		transport._now() - transport._lastInboundAt > limitMs
+	);
+}
+
+function reconnectSilentSocket(transport: TerminalTransport) {
+	transport._hostPings = false;
+	pushLog(
+		transport,
+		"warn",
+		`No data from ${formatWsEndpoint(transport.currentUrl)} for ${Math.round((transport._now() - transport._lastInboundAt) / 1000)}s. Reconnecting.`,
+	);
+	forceReconnect(transport);
+}
 
 // Force an immediate re-dial without waiting for a `close` event that a
 // half-open socket will never deliver. partysocket.reconnect() resets its retry
@@ -515,10 +553,11 @@ function forceReconnect(transport: TerminalTransport) {
 	transport._diagnosisLogged = false;
 	transport.lastDiagnosis = null;
 	resetAttachRetryState(transport._attachRetry);
-	setConnectionState(transport, "connecting");
 	// reconnect() also resets partysocket's retryCount, so the diagnosis budget
-	// starts fresh.
+	// starts fresh. Its synchronous close lands first, so publish "connecting"
+	// after it: input typed now is then queued for the next attach.
 	socket.reconnect();
+	setConnectionState(transport, "connecting");
 }
 
 // DOM resume signal (online/focus/visibilitychange). Reconnect only if the
@@ -527,6 +566,10 @@ function handleResume(transport: TerminalTransport) {
 	if (transport._terminated) return;
 	const socket = transport._socket;
 	if (!socket) return;
+	if (isInboundStale(transport, INPUT_SILENCE_LIMIT_MS)) {
+		reconnectSilentSocket(transport);
+		return;
+	}
 	if (
 		socket.readyState === WebSocket.OPEN ||
 		socket.readyState === WebSocket.CONNECTING
@@ -543,7 +586,13 @@ function setupLiveness(transport: TerminalTransport) {
 			const now = Date.now();
 			const gap = now - transport._lastLivenessTick;
 			transport._lastLivenessTick = now;
-			if (gap > LIVENESS_SUSPEND_GAP_MS) forceReconnect(transport);
+			if (gap > LIVENESS_SUSPEND_GAP_MS) {
+				forceReconnect(transport);
+				return;
+			}
+			if (isInboundStale(transport, INBOUND_SILENCE_LIMIT_MS)) {
+				reconnectSilentSocket(transport);
+			}
 		}, LIVENESS_CHECK_INTERVAL_MS);
 	}
 	if (!transport._resumeListener) {
@@ -671,6 +720,7 @@ export function connect(
 	// double-painting its whole FIFO into an xterm that already has content.
 	if (transport.currentUrl && stripToken(transport.currentUrl) !== base) {
 		transport._seqEverSynced = false;
+		transport._hostPings = false;
 	}
 	transport.currentUrl = wsUrl;
 	transport._localToken = extractToken(wsUrl);
@@ -805,6 +855,7 @@ function attachSocketListeners(
 	socket.addEventListener("message", (event) => {
 		// Ignore events from a socket we've detached (teardown nulls _socket).
 		if (transport._socket !== socket) return;
+		transport._lastInboundAt = transport._now();
 		const data = (event as { data: unknown }).data;
 
 		// Binary frame = PTY output bytes (data + replay collapsed onto one
@@ -844,6 +895,7 @@ function attachSocketListeners(
 		}
 
 		if (message.type === "ping") {
+			transport._hostPings = true;
 			socket.send(JSON.stringify({ type: "pong" }));
 			return;
 		}
@@ -1080,6 +1132,9 @@ function attachSocketListeners(
 
 	transport._onDataDisposable?.dispose();
 	transport._onDataDisposable = terminal.onData((data) => {
+		if (isInboundStale(transport, INPUT_SILENCE_LIMIT_MS)) {
+			reconnectSilentSocket(transport);
+		}
 		if (
 			transport.connectionState === "open" &&
 			socket.readyState === WebSocket.OPEN
@@ -1245,6 +1300,8 @@ function sendVisibleState(transport: TerminalTransport) {
 export function setVisible(transport: TerminalTransport, visible: boolean) {
 	if (transport._visible === visible) return;
 	transport._visible = visible;
+	// The host does not ping hidden clients; restart the silence clock.
+	if (visible) transport._lastInboundAt = transport._now();
 	if (transport.connectionState !== "open") return;
 	sendVisibleState(transport);
 }
