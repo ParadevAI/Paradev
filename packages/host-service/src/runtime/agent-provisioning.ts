@@ -133,13 +133,11 @@ async function provisionAgentIntegrations({
  * plugin tree already on the drive and stops downloading at the deadline.
  * A plugin that got no fresh download is fetched again after it, unbounded.
  */
-export function startAgentIntegrationsProvisioning(after: Promise<void>): void {
-	const ready = after.then(() =>
-		provisionAgentIntegrations({
-			preferCache: true,
-			signal: AbortSignal.timeout(FIRST_PASS_DEADLINE_MS),
-		}),
-	);
+export function startAgentIntegrationsProvisioning(): void {
+	const ready = provisionAgentIntegrations({
+		preferCache: true,
+		signal: AbortSignal.timeout(FIRST_PASS_DEADLINE_MS),
+	});
 	setAgentIntegrationsReady(ready);
 	void ready.then(({ incomplete }) =>
 		incomplete ? provisionAgentIntegrations({ preferCache: false }) : undefined,

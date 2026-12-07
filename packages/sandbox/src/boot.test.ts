@@ -416,6 +416,47 @@ after_host_passes`,
 			]);
 		});
 
+		test("an overlay script from before mount-upper leaves the mount to enter", () => {
+			expect(run({ SUPERSET_SANDBOX_OVERLAY: "1", UPPER_EXIT: "64" })).toEqual([
+				"platform_passes",
+				"stamp overlay.enter",
+				"overlay enter",
+				"exit 0",
+			]);
+		});
+
+		test.skipIf(!Bun.which("flock"))(
+			"a boot that refuses while the upper image is checked keeps the boot lock until the check ends",
+			() => {
+				const dir = mkdtempSync(join(tmpdir(), "ovl-upper-lock-"));
+				const overlay = join(dir, "overlay");
+				writeFileSync(overlay, '#!/usr/bin/env bash\nread -r _ < "$GATE"\n', {
+					mode: 0o755,
+				});
+				const result = spawnSync(
+					"bash",
+					[
+						"-c",
+						`mkfifo "$GATE"
+( exec 9> "$LOCK"; flock 9; SUPERSET_SANDBOX_OVERLAY=1; ${mountUpper}; exit 1 )
+flock -n "$LOCK" true && echo released || echo held
+echo > "$GATE"`,
+					],
+					{
+						env: {
+							PATH: process.env.PATH,
+							GATE: join(dir, "gate"),
+							LOCK: join(dir, "lock"),
+							SUPERSET_OVERLAY_ROOT_COMMAND: overlay,
+						},
+						encoding: "utf8",
+						timeout: 4_000,
+					},
+				);
+				expect(result.stdout.trim()).toBe("held");
+			},
+		);
+
 		test("a boot while the namespace is live leaves its lower alone and joins it", () => {
 			expect(run({ SUPERSET_SANDBOX_OVERLAY: "1", NAMESPACE: "live" })).toEqual(
 				[

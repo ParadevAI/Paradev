@@ -4,6 +4,7 @@
 # wake can bring a newer lower, so only the upper keeps the user's system
 # changes, and only the drive keeps the upper.
 #
+#   superset-overlay-root mount-upper   as root, outside: check and mount the upper only
 #   superset-overlay-root enter CMD...  as root, outside: mount, pivot, exec CMD inside
 #   superset-overlay-root run CMD...    as root, outside: run CMD in the live namespace
 #   superset-overlay-root status        prints "live" when the namespace exists
@@ -141,5 +142,5 @@ case "${1:-}" in
 		exec nsenter --target "$pid" --mount --wdns=/ -- "$@"
 		;;
 	status) holder > /dev/null && echo live || echo none ;;
-	*) echo "usage: superset-overlay-root enter|run|status" >&2; exit 64 ;;
+	*) echo "usage: superset-overlay-root mount-upper|enter|run|status" >&2; exit 64 ;;
 esac
