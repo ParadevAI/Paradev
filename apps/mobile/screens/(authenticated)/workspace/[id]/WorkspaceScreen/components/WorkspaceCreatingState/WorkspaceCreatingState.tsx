@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import Animated, {
 	FadeIn,
+	FadeOut,
 	LayoutAnimationConfig,
 	ZoomIn,
 } from "react-native-reanimated";
@@ -19,6 +20,7 @@ import { AsciiSpinner } from "@/screens/(authenticated)/components/AsciiSpinner"
 const WORKTREE_TIMING = { stepDoneAtS: [2, 12], typicalSeconds: 25 };
 const SESSION_TIMING = { stepDoneAtS: [], typicalSeconds: 10 };
 const SLOW_HINT_AT_S = 60;
+const MARKER_OUT = FadeOut.duration(150);
 
 type StepState = "done" | "active" | "todo";
 
@@ -157,12 +159,17 @@ function StepRow({ label, state }: { label: string; state: StepState }) {
 					<Animated.View
 						className="border-amber-500/60 size-4 items-center justify-center rounded-full border"
 						entering={FadeIn.duration(180)}
+						exiting={MARKER_OUT}
 						key="active"
 					>
 						<View className="bg-amber-500 size-1.5 rounded-full" />
 					</Animated.View>
 				) : (
-					<View className="bg-muted-foreground/40 size-1.5 rounded-full" />
+					<Animated.View
+						className="bg-muted-foreground/40 size-1.5 rounded-full"
+						exiting={MARKER_OUT}
+						key="todo"
+					/>
 				)}
 			</View>
 			<Text

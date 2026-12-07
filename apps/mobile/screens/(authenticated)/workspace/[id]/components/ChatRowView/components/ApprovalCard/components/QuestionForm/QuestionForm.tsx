@@ -50,8 +50,11 @@ export function QuestionForm({
 	const last = index >= pages.length - 1;
 	const several = pages.length > 1;
 
+	const { advanceTo, cancel: cancelAdvance } = usePickAdvance(setPageIndex);
+
 	const respond = (decision: Decision) => {
 		if (!onRespond) return;
+		cancelAdvance();
 		setSending(true);
 		void onRespond(approval.id, decision).finally(() => setSending(false));
 	};
@@ -73,7 +76,6 @@ export function QuestionForm({
 		);
 		respond({ type: "form", values: filled });
 	};
-	const { advanceTo, cancel: cancelAdvance } = usePickAdvance(setPageIndex);
 	const goTo = (target: number) => {
 		cancelAdvance();
 		setPageIndex(target);

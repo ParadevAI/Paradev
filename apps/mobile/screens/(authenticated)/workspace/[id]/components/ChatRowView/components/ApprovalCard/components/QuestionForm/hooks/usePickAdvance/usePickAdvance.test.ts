@@ -16,15 +16,16 @@ describe("createPickAdvance", () => {
 		expect(pages).toEqual([1]);
 	});
 
-	it("does not advance after cancel", async () => {
+	it("does not advance when cancelled inside the hold, as Skip does", async () => {
 		const pages: number[] = [];
 		const { advanceTo, cancel } = createPickAdvance(
 			(page) => pages.push(page),
-			10,
+			30,
 		);
 		advanceTo(1);
+		await wait(10);
 		cancel();
-		await wait(25);
+		await wait(40);
 		expect(pages).toEqual([]);
 	});
 });

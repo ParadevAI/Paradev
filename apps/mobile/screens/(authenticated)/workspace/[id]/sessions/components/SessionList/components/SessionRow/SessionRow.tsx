@@ -56,7 +56,10 @@ function SessionRowComponent({
 					accessibilityLabel={row.title}
 					accessibilityRole="button"
 					ph-label="session-row"
-					className="active:opacity-60 web:hover:opacity-80 h-full flex-1 flex-row items-center gap-2.5 pl-1.5 pr-3"
+					className={cn(
+						"web:hover:opacity-80 h-full flex-1 flex-row items-center gap-2.5 pl-1.5 pr-3",
+						!lifted && "active:opacity-60",
+					)}
 					onPress={() => onSelect(row.terminalId)}
 					onLongPress={lift}
 					delayLongPress={300}

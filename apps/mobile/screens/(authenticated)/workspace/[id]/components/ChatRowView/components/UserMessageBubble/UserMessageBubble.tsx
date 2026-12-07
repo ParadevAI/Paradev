@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import {
 	attachmentDisplayName,
 	parseAttachmentTags,
@@ -41,7 +41,6 @@ export function UserMessageBubble({
 	hostUrl,
 	pending,
 }: UserMessageBubbleProps) {
-	const { t } = useLingui();
 	const failed = pending?.failed === true;
 	useFailureHaptic(failed);
 	const raw = userMessageText({ content });
@@ -78,10 +77,13 @@ export function UserMessageBubble({
 		<View className="items-end gap-1">
 			<View className="flex-row items-center justify-end gap-2">
 				{failed ? (
-					<Animated.View entering={STATUS_IN} exiting={STATUS_OUT}>
+					<Animated.View
+						accessibilityElementsHidden
+						entering={STATUS_IN}
+						exiting={STATUS_OUT}
+						importantForAccessibility="no-hide-descendants"
+					>
 						<Pressable
-							accessibilityLabel={t({ message: "Retry" })}
-							accessibilityRole="button"
 							className="active:opacity-60"
 							hitSlop={8}
 							onPress={pending?.onRetry}
@@ -136,7 +138,7 @@ export function UserMessageBubble({
 				</OutgoingBubble>
 			</View>
 			{pending ? (
-				<Animated.View entering={STATUS_IN} exiting={STATUS_OUT}>
+				<Animated.View exiting={STATUS_OUT}>
 					<Animated.View
 						className="flex-row items-center justify-end gap-3 pr-1"
 						entering={STATUS_IN}

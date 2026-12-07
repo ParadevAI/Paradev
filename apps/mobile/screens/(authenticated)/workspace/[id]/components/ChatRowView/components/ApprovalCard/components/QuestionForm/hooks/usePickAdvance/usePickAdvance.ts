@@ -15,16 +15,13 @@ export function createPickAdvance(
 	return { advanceTo, cancel };
 }
 
-export function usePickAdvance(
-	goTo: (pageIndex: number) => void,
-	holdMs = PICK_HOLD_MS,
-) {
+export function usePickAdvance(goTo: (pageIndex: number) => void) {
 	const goToRef = useRef(goTo);
 	useEffect(() => {
 		goToRef.current = goTo;
 	});
 	const [advance] = useState(() =>
-		createPickAdvance((pageIndex) => goToRef.current(pageIndex), holdMs),
+		createPickAdvance((pageIndex) => goToRef.current(pageIndex), PICK_HOLD_MS),
 	);
 	useEffect(() => advance.cancel, [advance]);
 	return advance;
