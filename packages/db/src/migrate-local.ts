@@ -17,13 +17,17 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 async function migrateLocal(): Promise<void> {
 	const url = env.DATABASE_URL_UNPOOLED;
 	if (!url) throw new Error("DATABASE_URL_UNPOOLED is not set");
-	const host = new URL(url).hostname;
-	if (!LOCAL_HOSTS.has(host)) {
+	const { hostname, pathname } = new URL(url);
+	if (!LOCAL_HOSTS.has(hostname)) {
 		throw new Error(
-			`Refusing to migrate ${host}: this script is for the local Postgres container only`,
+			`Refusing to migrate ${hostname}: this script is for the local Postgres container only`,
 		);
 	}
-	const client = new SQL(url, { max: 1 });
+	// Bun's SQL prefers PGDATABASE over the database in the URL.
+	const client = new SQL(url, {
+		max: 1,
+		database: decodeURIComponent(pathname.slice(1)),
+	});
 	try {
 		await migrate(drizzle({ client }), {
 			migrationsFolder: path.resolve(import.meta.dir, "../drizzle"),
