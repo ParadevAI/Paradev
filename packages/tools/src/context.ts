@@ -16,4 +16,6 @@ export interface ToolContext {
 	workspaceHost(workspaceId: string, hostId?: string): Promise<HostClient>;
 	/** A host's host-service by machine id. */
 	host(hostId: string): Promise<HostClient>;
+	/** The realtime service and a user JWT it accepts; page storage lives there. */
+	realtime?(): Promise<{ url: string; jwt: string }>;
 }
