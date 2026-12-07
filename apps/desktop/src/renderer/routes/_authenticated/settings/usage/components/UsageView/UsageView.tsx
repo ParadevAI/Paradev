@@ -242,6 +242,8 @@ function AccountCard({
 				<div className="mt-1.5 text-[11px] text-muted-foreground">
 					{account.agent === "opencode" ? (
 						<Trans>Refreshes when OpenCode next runs.</Trans>
+					) : account.agent === "grok" ? (
+						<Trans>Refreshes when Grok next runs.</Trans>
 					) : (
 						<Trans>Refreshes when Claude Code next runs.</Trans>
 					)}
