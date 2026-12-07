@@ -272,21 +272,15 @@ export function ChatPane({
 				}}
 				onSessionCreated={(sessionId, pendingPrompt) => {
 					const {
-						launchPrompt,
+						launchPrompt: _launch,
 						launchSessionId: _launched,
 						...rest
 					} = latest.current;
-					const next = {
+					latest.current = {
 						...rest,
 						sessionId,
 						...(pendingPrompt ? { pendingPrompt } : {}),
 					};
-					latest.current =
-						launchPrompt && isCloudLaunchHeld(latest.current)
-							? prependChatPrompts(next, [
-									[{ type: "text", text: launchPrompt }],
-								])
-							: next;
 					ctx.actions.updateData(latest.current);
 				}}
 				onOpenDiff={openDiff}

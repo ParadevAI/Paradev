@@ -24,13 +24,31 @@ test("holds while the box has no such chat yet, and gives up after the timeout, 
 		{ initialProps: undefined as object | undefined },
 	);
 	await tick();
-	expect(result.current).toEqual({ awaiting: false, expired: false });
+	expect(result.current).toEqual({ awaiting: true, expired: false });
 	rerender(notYetMade);
 	await tick();
 	expect(result.current).toEqual({ awaiting: true, expired: true });
 	expect(recheck).toHaveBeenCalledTimes(1);
 	rerender({ session: { id: "asked-for" }, live: true });
 	expect(result.current).toEqual({ awaiting: false, expired: false });
+});
+
+test("gives up on a box that never answers after the no-answer bound, and restarts the timer once it answers", async () => {
+	const { result, rerender } = renderHook(
+		(stored: object | undefined) =>
+			useCloudLaunchHold({
+				...base,
+				stored,
+				timeoutMs: 60_000,
+				noAnswerTimeoutMs: 0,
+			}),
+		{ initialProps: undefined as object | undefined },
+	);
+	await tick();
+	expect(result.current).toEqual({ awaiting: true, expired: true });
+	rerender(notYetMade);
+	await tick();
+	expect(result.current).toEqual({ awaiting: true, expired: false });
 });
 
 test("a pane that is not holding a launch never awaits, so it recovers as any chat does", () => {
