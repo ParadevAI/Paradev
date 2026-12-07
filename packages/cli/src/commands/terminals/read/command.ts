@@ -1,6 +1,6 @@
 import { boolean, CLIError, number, string } from "@superset/cli-framework";
+import { readChatTerminal } from "@superset/tools";
 import { TRPCClientError } from "@trpc/client";
-import { readChatTerminal } from "../../../lib/chat-terminal";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 

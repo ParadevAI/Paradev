@@ -1,10 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { OPERATIONS } from "@superset/tools";
 import {
 	type McpToolCallEmitter,
 	setServerToolCallEmitter,
 } from "../define-tool";
+import { registerOperation } from "../register-operation";
 
-import * as agentsCreate from "./agents/create";
 import * as agentsList from "./agents/list";
 import * as automationsArchive from "./automations/archive";
 import * as automationsCreate from "./automations/create";
@@ -72,7 +73,6 @@ const REGISTRARS = [
 	workspacesCreate,
 	workspacesUpdate,
 	workspacesDelete,
-	agentsCreate,
 	agentsList,
 	terminalsCreate,
 	terminalsList,
@@ -103,5 +103,8 @@ export function registerTools(
 	setServerToolCallEmitter(server, options?.onToolCall);
 	for (const mod of REGISTRARS) {
 		mod.register(server);
+	}
+	for (const operation of OPERATIONS) {
+		registerOperation(server, operation);
 	}
 }

@@ -1,10 +1,8 @@
-import { boolean, CLIError, number, string } from "@superset/cli-framework";
-import { fromAgentsRun } from "@superset/shared/agent-run-result";
+import { boolean, number, string } from "@superset/cli-framework";
 import { TERMINAL_HANDOFF_MAX_CHARS } from "@superset/shared/session-handoff";
-import { resolveAgentSurface } from "../../../lib/agent-surface";
+import { agentsCreate } from "@superset/tools";
 import { command } from "../../../lib/command";
-import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
-import { buildHandoffPromptFromTerminal } from "../../../lib/terminal-handoff";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { uploadAttachments } from "../../../lib/upload-attachments";
 
 export default command({
@@ -55,93 +53,32 @@ export default command({
 			),
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-
-		const sessionOperations = [
-			options.resumeSession && "--resume-session",
-			options.forkSession && "--fork-session",
-			options.fromTerminal && "--from-terminal",
-		].filter((flag): flag is string => Boolean(flag));
-		if (sessionOperations.length > 1) {
-			throw new CLIError(
-				"Choose one session operation",
-				`Pass one of ${sessionOperations.join(", ")}, not several`,
-			);
-		}
-
-		if (options.fromTerminal && options.prompt) {
-			throw new CLIError(
-				"--from-terminal builds its own prompt",
-				"Drop --prompt: the new session is seeded with the terminal's recent context",
-			);
-		}
-
-		if (
-			!options.prompt &&
-			!options.resumeSession &&
-			!options.forkSession &&
-			!options.fromTerminal
-		) {
-			throw new CLIError(
-				"Missing --prompt",
-				"Pass --prompt, --resume-session, --fork-session, or --from-terminal",
-			);
-		}
-
-		const { target } = await resolveWorkspaceTarget(
-			{
-				organizationId,
-				userJwt: ctx.bearer,
-				api: ctx.api,
-				host: options.host ?? undefined,
-				local: options.local ?? undefined,
-			},
-			options.workspace,
-		);
-
-		const prompt = options.fromTerminal
-			? await buildHandoffPromptFromTerminal(target.client, {
-					workspaceId: options.workspace,
-					terminalId: options.fromTerminal,
-					...(options.contextChars ? { maxChars: options.contextChars } : {}),
-				})
-			: (options.prompt ?? "");
-
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
+		});
 		const uploadedIds = options.attachment
 			? await uploadAttachments({
-					target,
+					target: (await tools.workspaceTarget(options.workspace)).target,
 					api: ctx.api,
 					paths: options.attachment,
 				})
 			: [];
-		const attachmentIds = [...(options.attachmentId ?? []), ...uploadedIds];
-
-		const surface = await resolveAgentSurface(ctx.api);
-		const result = await target.client.agents.run.mutate({
-			workspaceId: options.workspace,
-			agent: options.agent,
-			prompt,
-			surface,
-			resumeSessionId: options.resumeSession,
-			forkSessionId: options.forkSession,
-			model: options.model,
-			effort: options.effort,
-			attachmentIds: attachmentIds.length > 0 ? attachmentIds : undefined,
-		});
-
-		const launched = fromAgentsRun(result);
-		const session =
-			launched.kind === "chat"
-				? `chat session ${launched.sessionId}`
-				: `terminal ${launched.sessionId}`;
-		return {
-			data: launched,
-			message: options.fromTerminal
-				? `Handed ${options.fromTerminal} off to ${launched.label} with ${prompt.length} characters of context (${session})`
-				: `Launched ${launched.label} (${session}) in workspace ${options.workspace}`,
-		};
+		return runOperation(
+			agentsCreate,
+			{
+				workspaceId: options.workspace,
+				agent: options.agent,
+				prompt: options.prompt ?? undefined,
+				resumeSessionId: options.resumeSession ?? undefined,
+				forkSessionId: options.forkSession ?? undefined,
+				fromTerminal: options.fromTerminal ?? undefined,
+				contextChars: options.contextChars ?? undefined,
+				model: options.model ?? undefined,
+				effort: options.effort ?? undefined,
+				attachmentIds: [...(options.attachmentId ?? []), ...uploadedIds],
+			},
+			tools,
+		);
 	},
 });

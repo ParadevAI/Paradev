@@ -1,4 +1,4 @@
-import { CLIError } from "@superset/cli-framework";
+import { ToolError } from "../errors";
 
 const NAMED_KEYS: Record<string, string> = {
 	esc: "\x1b",
@@ -80,7 +80,10 @@ export function parseTerminalKeys(spec: string): string[] {
 		.map((name) => name.trim())
 		.filter(Boolean);
 	if (names.length === 0) {
-		throw new CLIError("No keys given", "Example: --keys esc or --keys ctrl+c");
+		throw new ToolError(
+			"No keys given",
+			"Example: --keys esc or --keys ctrl+c",
+		);
 	}
 	return names.map(keyBytes);
 }
@@ -98,7 +101,7 @@ function keyBytes(key: string): string {
 	// `alt+alt+shift+up` used to become ESC ESC [1;4A instead of failing.
 	const last = parts[parts.length - 1] ?? "";
 	if (parts.length > 1 && Object.hasOwn(ARROW_KEYS, last)) {
-		throw new CLIError(
+		throw new ToolError(
 			`Unknown key: ${key}`,
 			`Use shift, alt or ctrl once before an arrow: shift|alt|ctrl+<arrow>`,
 		);
@@ -107,7 +110,7 @@ function keyBytes(key: string): string {
 	if (ctrl?.[1]) return String.fromCharCode(ctrl[1].charCodeAt(0) - 96);
 	const alt = /^alt\+(.+)$/.exec(name);
 	if (alt?.[1]) return `\x1b${keyBytes(alt[1])}`;
-	throw new CLIError(
+	throw new ToolError(
 		`Unknown key: ${key}`,
 		`Use a single character, ctrl+<letter>, alt+<key>, shift|alt|ctrl+<arrow>, or one of: ${Object.keys(NAMED_KEYS).join(", ")}`,
 	);

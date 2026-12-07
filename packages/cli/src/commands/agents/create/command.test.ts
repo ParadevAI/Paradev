@@ -183,7 +183,7 @@ describe("agents create", () => {
 	});
 
 	test("rejects a launch with no prompt or session operation", async () => {
-		await expect(invoke(undefined, {})).rejects.toThrow(/Missing --prompt/);
+		await expect(invoke(undefined, {})).rejects.toThrow(/Missing prompt/);
 		expect(runInput).toBeUndefined();
 	});
 

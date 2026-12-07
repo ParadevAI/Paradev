@@ -1,7 +1,7 @@
-import { CLIError } from "@superset/cli-framework";
 import { rawErrorMessage } from "@superset/i18n/errors";
 import { buildTerminalSessionHandoffPrompt } from "@superset/shared/session-handoff";
-import type { HostServiceClient } from "./host-target";
+import type { HostClient as HostServiceClient } from "../context";
+import { ToolError } from "../errors";
 
 /**
  * Build the prompt that seeds a new agent session with a terminal's recent
@@ -24,13 +24,13 @@ export async function buildHandoffPromptFromTerminal(
 		});
 		transcript = result.text;
 	} catch (error) {
-		throw new CLIError(
+		throw new ToolError(
 			`Couldn't read terminal ${input.terminalId}`,
 			rawErrorMessage(error),
 		);
 	}
 	if (!transcript) {
-		throw new CLIError(
+		throw new ToolError(
 			`Terminal ${input.terminalId} has no output to hand off yet`,
 			"Give the session something to say, or pass --prompt instead",
 		);

@@ -1,5 +1,5 @@
 import { readChatTerminalText } from "@superset/shared/chat-session-text";
-import type { HostServiceClient } from "./host-target";
+import type { HostClient as HostServiceClient } from "../context";
 
 export function readChatTerminal(
 	client: HostServiceClient,

@@ -1,5 +1,5 @@
 import { boolean, CLIError, string } from "@superset/cli-framework";
-import { clearAgentStatusAfterInterrupt } from "../../../lib/agent-binding";
+import { clearAgentStatusAfterInterrupt } from "@superset/tools";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 import { shellQuote } from "../../../lib/shell-quote";

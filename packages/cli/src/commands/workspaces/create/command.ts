@@ -1,7 +1,7 @@
 import { boolean, CLIError, number, string } from "@superset/cli-framework";
 import { fromAgentsRun } from "@superset/shared/agent-run-result";
 import { MACHINE_SIZES } from "@superset/shared/billing";
-import { resolveAgentSurface } from "../../../lib/agent-surface";
+import { resolveAgentSurface } from "@superset/tools";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
 import {

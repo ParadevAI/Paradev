@@ -1,4 +1,4 @@
-import type { ApiClient } from "./api-client";
+import type { ApiClient } from "../context";
 
 export type AgentSurface = "chat" | "terminal";
 

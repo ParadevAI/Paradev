@@ -1,5 +1,5 @@
 import { boolean, CLIError, number, string } from "@superset/cli-framework";
-import { pollUntil } from "../../../lib/agent-wait";
+import { pollUntil } from "@superset/tools";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 

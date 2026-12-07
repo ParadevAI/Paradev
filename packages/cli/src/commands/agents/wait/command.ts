@@ -1,6 +1,10 @@
 import { boolean, CLIError, number, string } from "@superset/cli-framework";
-import { resolveAgentTerminal, waitForAgent } from "../../../lib/agent-binding";
-import { AGENT_WAIT_TARGETS, agentWaitState } from "../../../lib/agent-wait";
+import {
+	AGENT_WAIT_TARGETS,
+	agentWaitState,
+	resolveAgentTerminal,
+	waitForAgent,
+} from "@superset/tools";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 

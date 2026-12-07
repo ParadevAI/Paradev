@@ -1,4 +1,5 @@
-import { CLIError } from "@superset/cli-framework";
+import type { HostClient as HostServiceClient } from "../context";
+import { ToolError } from "../errors";
 import {
 	type AgentObservation,
 	type AgentWaitTarget,
@@ -8,7 +9,6 @@ import {
 	pollUntil,
 	withAgentExit,
 } from "./agent-wait";
-import type { HostServiceClient } from "./host-target";
 import { INTERRUPT_KEYS } from "./terminal-keys";
 
 const POLL_INTERVAL_MS = 500;
@@ -78,11 +78,11 @@ export async function resolveAgentTerminal(
 	ref: { workspaceId: string; terminalId?: string; chatSessionId?: string },
 ): Promise<string> {
 	if (ref.terminalId && ref.chatSessionId) {
-		throw new CLIError("Pass --terminal or --session, not both");
+		throw new ToolError("Pass --terminal or --session, not both");
 	}
 	if (ref.terminalId) return ref.terminalId;
 	if (!ref.chatSessionId) {
-		throw new CLIError(
+		throw new ToolError(
 			"Missing --terminal or --session",
 			"Pass the sessionId `agents create` returned: --session for a chat, --terminal for a terminal",
 		);
@@ -94,7 +94,7 @@ export async function resolveAgentTerminal(
 		(row) => row.chatSessionId === ref.chatSessionId,
 	);
 	if (!binding) {
-		throw new CLIError(
+		throw new ToolError(
 			`No running agent for chat session ${ref.chatSessionId}`,
 			"It was closed, or the host restarted. Read it with `paradev sessions read`",
 		);

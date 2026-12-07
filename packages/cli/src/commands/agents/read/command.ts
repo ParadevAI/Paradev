@@ -1,5 +1,5 @@
 import { boolean, CLIError, string } from "@superset/cli-framework";
-import { readChatTerminal } from "../../../lib/chat-terminal";
+import { readChatTerminal } from "@superset/tools";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 

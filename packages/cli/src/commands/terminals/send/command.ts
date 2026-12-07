@@ -1,13 +1,15 @@
 import { boolean, CLIError, number, string } from "@superset/cli-framework";
 import {
+	AGENT_WAIT_TARGETS,
+	agentWaitState,
 	clearAgentStatusAfterInterrupt,
+	INTERRUPT_KEYS,
 	observeAgent,
+	parseTerminalKeys,
 	waitForAgent,
-} from "../../../lib/agent-binding";
-import { AGENT_WAIT_TARGETS, agentWaitState } from "../../../lib/agent-wait";
+} from "@superset/tools";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
-import { INTERRUPT_KEYS, parseTerminalKeys } from "../../../lib/terminal-keys";
 
 export default command({
 	description:

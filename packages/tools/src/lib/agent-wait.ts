@@ -1,8 +1,8 @@
-import { CLIError } from "@superset/cli-framework";
 import {
 	type AgentRunState,
 	agentRunState,
 } from "@superset/shared/agent-status";
+import { ToolError } from "../errors";
 
 export const AGENT_WAIT_TARGETS = [
 	"settled",
@@ -124,7 +124,7 @@ export async function pollUntil<T>({
 }: PollOptions<T>): Promise<{ value: T; timedOut: boolean }> {
 	const deadline = now() + timeoutMs;
 	for (;;) {
-		if (signal?.aborted) throw new CLIError("Stopped waiting");
+		if (signal?.aborted) throw new ToolError("Stopped waiting");
 		const value = await read();
 		if (done(value)) return { value, timedOut: false };
 		if (now() >= deadline) return { value, timedOut: true };
