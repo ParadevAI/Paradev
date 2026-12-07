@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type Checksums, renderFormula, writeTap } from "./homebrew.ts";
@@ -48,25 +48,29 @@ describe.each(cases)("renderFormula($name)", ({ name, className, other }) => {
 });
 
 test("renderFormula rejects a bad version or checksum", () => {
-	expect(() =>
-		renderFormula("paradev", "2.1.0; rm -rf /", checksums),
-	).toThrow();
+	expect(() => renderFormula("paradev", "2.1.0; rm -rf /", checksums)).toThrow(
+		"Invalid version",
+	);
 	expect(() =>
 		renderFormula("paradev", "2.1.0", { ...checksums, "linux-x64": "nope" }),
-	).toThrow();
+	).toThrow("Invalid sha256 for linux-x64");
 });
 
 test("writeTap writes both formulae from the same release", () => {
 	const tap = mkdtempSync(join(tmpdir(), "homebrew-tap-"));
-	writeTap(tap, "2.1.0", checksums);
+	try {
+		writeTap(tap, "2.1.0", checksums);
 
-	expect(readdirSync(join(tap, "Formula")).sort()).toEqual([
-		"paradev.rb",
-		"superset.rb",
-	]);
-	for (const { name } of cases) {
-		expect(readFileSync(join(tap, "Formula", `${name}.rb`), "utf8")).toBe(
-			renderFormula(name, "2.1.0", checksums),
-		);
+		expect(readdirSync(join(tap, "Formula")).sort()).toEqual([
+			"paradev.rb",
+			"superset.rb",
+		]);
+		for (const { name } of cases) {
+			expect(readFileSync(join(tap, "Formula", `${name}.rb`), "utf8")).toBe(
+				renderFormula(name, "2.1.0", checksums),
+			);
+		}
+	} finally {
+		rmSync(tap, { recursive: true, force: true });
 	}
 });

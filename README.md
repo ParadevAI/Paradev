@@ -46,6 +46,8 @@ curl -fsSL https://paradev.com/cli/install.sh | sh
 brew install paradevai/tap/paradev
 ```
 
+Installed earlier with `brew install paradevai/tap/superset`? It keeps upgrading as before; see [Homebrew](https://docs.paradev.com/cli/getting-started#homebrew) to switch to the new name.
+
 The command is `paradev`. Paradev was previously named Superset, so `superset` still works as an alias. It is unrelated to Apache Superset, the business intelligence tool.
 
 ## Features
