@@ -169,6 +169,8 @@ export function sandboxTags(values: SandboxTagValues): Record<string, string> {
 	return tags;
 }
 
+export const PRODUCTION_SANDBOX_PROJECT_ID = "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb";
+
 /** Where `sync-assets` fetches by hash: `<base>/<sha256><suffix>`. */
 export const SANDBOX_ASSET_BASE_URL = "https://cdn.superset.sh/sandbox";
 

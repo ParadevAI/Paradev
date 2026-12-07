@@ -11,7 +11,17 @@ import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { SANDBOX_PORTS } from "../packages/shared/src/sandbox/contract";
+import { APIError, Drive } from "@vercel/sandbox";
+import { SQL } from "bun";
+import {
+	DEV_EMAIL,
+	DEV_PASSWORD,
+} from "../packages/shared/src/dev-credentials";
+import {
+	PRODUCTION_SANDBOX_PROJECT_ID,
+	SANDBOX_PORTS,
+	sandboxAgentToolsDrive,
+} from "../packages/shared/src/sandbox/contract";
 import {
 	SANDBOX_API_CREDENTIAL_HEADER,
 	sandboxApiCredential,
@@ -22,7 +32,15 @@ import {
 const ROOT = join(import.meta.dir, "..");
 const ENV_FILE = join(ROOT, ".env");
 const PRODUCTION_GATE_ORIGIN = "https://*.sandbox.supersetusercontent.com";
-const PRODUCTION_SANDBOX_PROJECT_ID = "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb";
+/** Public, so a box clones it without a GitHub App installation. */
+const E2E_REPOSITORY = {
+	repoId: "1296269",
+	owner: "octocat",
+	name: "Hello-World",
+	defaultBranch: "master",
+};
+const E2E_INSTALLATION_ID = "e2e-dev-installation";
+const E2E_ENVIRONMENT_NAME = "e2e-dev-env";
 const TUNNEL_URL = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/;
 /** A quick tunnel answers about a minute after cloudflared prints it. */
 const READY_DEADLINE_MS = 120_000;
@@ -116,6 +134,118 @@ async function refuseProductionGateSecret() {
 	if (refused)
 		fail(`production gate gave ${refused} to a local ticket, not 401`);
 	step("production gate refuses local tickets");
+}
+
+/**
+ * Stops: the dev API creating, stopping or deleting boxes in production's
+ * project, which Vercel also finds by name; and setup that ends in a create
+ * failing on Vercel auth.
+ */
+async function refuseUnusableSandboxProject() {
+	const project = env.VERCEL_SANDBOX_PROJECT_ID ?? "";
+	const response = await fetch(
+		`https://api.vercel.com/v9/projects/${encodeURIComponent(project)}?teamId=${env.VERCEL_SANDBOX_TEAM_ID}`,
+		{ headers: { authorization: `Bearer ${env.VERCEL_SANDBOX_TOKEN}` } },
+	);
+	if (response.status !== 200)
+		fail(
+			`Vercel gave ${response.status} for ${project} with VERCEL_SANDBOX_TOKEN`,
+		);
+	const { id } = await response.json();
+	if (!id || id === PRODUCTION_SANDBOX_PROJECT_ID)
+		fail("VERCEL_SANDBOX_PROJECT_ID is production's sandboxes project");
+	step(`VERCEL_SANDBOX_TOKEN reads ${project} (${id})`);
+}
+
+/**
+ * Gives the dev account's active organization an environment on
+ * E2E_REPOSITORY. Runs again without change; the rows are named e2e-dev-*.
+ */
+async function seedDevEnvironment() {
+	const api = env.NEXT_PUBLIC_API_URL ?? "";
+	if (!["localhost", "127.0.0.1"].includes(new URL(api).hostname))
+		fail(`NEXT_PUBLIC_API_URL ${api} is not local; not signing in to it`);
+	const signIn = await fetch(`${api}/api/auth/sign-in/email`, {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify({ email: DEV_EMAIL, password: DEV_PASSWORD }),
+	});
+	const { token, user } = await signIn.json().catch(() => ({}));
+	if (!token) fail(`dev account sign-in answered ${signIn.status}`);
+	const headers = {
+		authorization: `Bearer ${token}`,
+		"content-type": "application/json",
+	};
+	const session = await fetch(`${api}/api/auth/get-session`, { headers });
+	const organizationId = (await session.json())?.session?.activeOrganizationId;
+	if (!organizationId) fail("the dev account has no active organization");
+
+	const sql = new SQL(env.DATABASE_URL_UNPOOLED ?? "");
+	const [installation] = await sql`
+		insert into github_installations (organization_id, connected_by_user_id, installation_id, account_login, account_type)
+		values (${organizationId}, ${user.id}, ${E2E_INSTALLATION_ID}, 'e2e-dev-octocat', 'User')
+		on conflict (installation_id) do update set organization_id = excluded.organization_id
+		returning id`;
+	const { repoId, owner, name, defaultBranch } = E2E_REPOSITORY;
+	const [repository] = await sql`
+		insert into github_repositories (installation_id, organization_id, repo_id, owner, name, full_name, default_branch, is_private)
+		values (${installation.id}, ${organizationId}, ${repoId}, ${owner}, ${name}, ${`${owner}/${name}`}, ${defaultBranch}, false)
+		on conflict (repo_id) do update set organization_id = excluded.organization_id
+		where github_repositories.installation_id = excluded.installation_id
+		returning id`;
+	if (!repository) fail(`${owner}/${name} is already another installation's`);
+
+	const findEnvironment = () => sql`
+		select region, coalesce(bundle_sha, (select sha from sandbox_bundles order by released_at desc limit 1)) as bundle_sha
+		from environments where organization_id = ${organizationId} and name = ${E2E_ENVIRONMENT_NAME}`;
+	let [environment] = await findEnvironment();
+	if (!environment) {
+		const json = {
+			organizationId,
+			name: E2E_ENVIRONMENT_NAME,
+			repositoryIds: [repository.id],
+			primaryRepositoryId: repository.id,
+		};
+		const response = await fetch(`${api}/api/trpc/environment.create?batch=1`, {
+			method: "POST",
+			headers,
+			body: JSON.stringify({ 0: { json } }),
+		});
+		const [answer] = await response.json();
+		if (!answer?.result) fail(`environment.create answered ${response.status}`);
+		[environment] = await findEnvironment();
+	}
+	await sql.close();
+	step(
+		`${E2E_ENVIRONMENT_NAME} on ${owner}/${name} in organization ${organizationId}`,
+	);
+	return environment as { region: string; bundle_sha: string };
+}
+
+/**
+ * Stops: every create failing with "Drive not found". A box mounts its
+ * bundle's agent-tools drive, which only a release publishes, per project.
+ */
+async function refuseMissingAgentToolsDrive(environment: {
+	region: string;
+	bundle_sha: string;
+}) {
+	const drive = sandboxAgentToolsDrive(
+		environment.region,
+		environment.bundle_sha,
+	);
+	const found = await Drive.get({
+		token: env.VERCEL_SANDBOX_TOKEN,
+		teamId: env.VERCEL_SANDBOX_TEAM_ID,
+		projectId: env.VERCEL_SANDBOX_PROJECT_ID,
+		name: drive,
+	}).catch((error) => {
+		if (error instanceof APIError && error.response.status === 404) return null;
+		throw error;
+	});
+	if (!found)
+		fail(`${drive} is not in ${env.VERCEL_SANDBOX_PROJECT_ID}; see the skill`);
+	step(`${drive} is in ${env.VERCEL_SANDBOX_PROJECT_ID}`);
 }
 
 /** Its own process group, so closing kills it and everything it started. */
@@ -220,11 +350,10 @@ function closeEverything() {
 }
 
 await refuseProductionDatabase();
+if (process.argv.includes("--check-database")) process.exit(0);
 await refuseProductionGateSecret();
-// Stops: the dev API creating, stopping or deleting boxes in production's project.
-if (env.VERCEL_SANDBOX_PROJECT_ID === PRODUCTION_SANDBOX_PROJECT_ID) {
-	fail("VERCEL_SANDBOX_PROJECT_ID is production's sandboxes project");
-}
+await refuseUnusableSandboxProject();
+await refuseMissingAgentToolsDrive(await seedDevEnvironment());
 process.on("exit", closeEverything);
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
 	process.on(signal, () => process.exit(1));

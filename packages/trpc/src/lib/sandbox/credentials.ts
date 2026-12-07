@@ -45,9 +45,11 @@ export interface SandboxCredentialInputs {
 	gitAuthor: GitAuthor;
 }
 
+/** A box cannot reach a dev API's localhost relay, and the firewall refuses `localhost:<port>`. */
 function relayHost(): string | null {
 	try {
-		return new URL(env.RELAY_URL).host;
+		const { host, hostname } = new URL(env.RELAY_URL);
+		return hostname === "localhost" ? null : host;
 	} catch {
 		return null;
 	}
