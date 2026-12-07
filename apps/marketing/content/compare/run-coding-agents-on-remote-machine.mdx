@@ -1,8 +1,8 @@
 ---
-title: "How to Run Coding Agents on a Remote Machine or Always-On Host (2026)"
+title: "How to Run Coding Agents on a Remote Machine or Always-On Host"
 description: "Run Claude Code, Codex, and other coding agents on a remote Linux server, shared host, or Mac mini, keep them working when your laptop closes, and review and preview their changes from your laptop."
 date: 2026-10-07
-lastUpdated: 2026-11-15
+lastUpdated: 2026-12-07
 type: "tutorial"
 competitors:
   - vs-code
@@ -25,7 +25,7 @@ keywords:
 
 To run coding agents on a remote machine, put the agents and the repo on an always-on host (a Linux server, a cloud VM, or a Mac mini) and use your laptop only to prompt, review, and preview. Paradev has this built in: turn on Remote Access on a macOS or Linux machine, and it becomes a host in the same app as your laptop. Each agent gets its own worktree there, and you reach its terminals, diffs, and ports from the desktop app, the CLI, or the iPhone, iPad, and Android app, with no SSH setup.
 
-The agents' own remote features still work on a Paradev host. Paradev runs the real `claude` and `codex` CLIs in real terminals, so Claude Code Remote Control (`/remote-control`) can follow a session on that host from the Claude app, and `codex cloud exec` can hand a task to Codex cloud. Use Paradev to run and track several agents across machines, and the agent's own feature when you want its app or its cloud. Other options are VS Code Remote-SSH, SSH plus tmux over Tailscale, and managed cloud agents such as Codex cloud or Cursor Cloud Agents. Pick by where you want the agent to run and how many agents you need to keep track of at once.
+The agents' own remote features still work on a Paradev host. Paradev runs the real `claude` and `codex` CLIs in real terminals, so Claude Code Remote Control (`/remote-control`) can follow a session on that host from the Claude app, and `codex cloud exec` can hand a task to Codex cloud. Use Paradev to run and track several agents across machines, and the agent's own feature when you want its app or its cloud. Other options are VS Code Remote-SSH, SSH plus tmux over [Tailscale](https://tailscale.com/kb), and managed cloud agents such as Codex cloud or Cursor Cloud Agents. Pick by where you want the agent to run and how many agents you need to keep track of at once.
 
 To review and preview a remote agent's changes from your laptop in Paradev, open the remote workspace. Its **Changes** pane shows the diff from the host. The app forwards the ports it detects, so `localhost:3000` on your laptop reaches the dev server on the host. [Review and preview details](#how-do-i-review-and-preview-an-agent-s-changes-on-a-remote-machine-from-my-laptop).
 
@@ -97,7 +97,7 @@ KillMode=process
 
 Keep `KillMode=process`; other modes stop every terminal and agent when the service restarts. Add `--auto-update` to a daemon start if you want the host to update itself.
 
-You can then check on agents from your laptop when it wakes, or from [Paradev's mobile app](/blog/superset-mobile) (Pro; iPhone and iPad need iOS 26 or iPadOS 26 or later). Scheduled [Automations](https://docs.paradev.com/automations) also target a device, so a nightly run can fire on the always-on host. If that device is offline at fire time, the run fails and the next one is scheduled normally.
+You can then check on agents from your laptop when it wakes, or from [Paradev's mobile app](/blog/superset-mobile) (Pro; iPhone and iPad need iOS 26 or iPadOS 26 or later). Scheduled [Automations](https://docs.paradev.com/automations) also target a device, so a nightly run can fire on the always-on host. If that device is offline at fire time, the run is recorded as missed and is not retried, and the schedule moves to the next occurrence.
 
 ## Can I use Claude Code Remote Control or Codex cloud on a Paradev host?
 
@@ -125,7 +125,7 @@ Paradev's docs recommend a **dedicated machine** for this, provisioned with only
 
 ## Laptops, a shared host, or cloud workspaces: what are the tradeoffs for a small team?
 
-Laptops are the cheapest start, a shared host gives the most compute per dollar and keeps agents running, and cloud workspaces give the cleanest isolation at a variable cost.
+Laptops cost nothing extra to start, a shared host has a fixed cost and keeps agents running after you close your laptop, and cloud workspaces give each task its own environment at a usage-based cost.
 
 | | Personal laptops | Shared host | Cloud workspaces |
 | --- | --- | --- | --- |
@@ -148,6 +148,8 @@ Review the diff where the code lives, and forward the dev server's port to your 
 - **Codespaces** forwards ports from its cloud environment the same way.
 
 In Paradev, open the remote workspace and its **Changes** pane shows the agent's diff from the host. When you select a remote workspace, the app forwards each port that workspace started to the same port on your machine, so `localhost:3000` reaches the dev server on the host. Open it in the [in-app browser pane](https://docs.paradev.com/browser) next to the diff, or in your own browser. If the port is busy locally, choose **Use another port**. Limits: the host needs host-service 1.26 or newer, only TCP is forwarded, and other services on the host stay unreachable. Details: [Ports on a remote host](https://docs.paradev.com/remote-access#ports-on-a-remote-host).
+
+When the diff is ready, use **Create PR** in the Changes control to open the pull request, then select lines in the PR's **Code** tab under **Pull requests** to send feedback to a running agent or a new session (see [Diff viewer](https://docs.paradev.com/diff-viewer) and [Pull requests](https://docs.paradev.com/pull-requests)).
 
 Do not make a dev server public just to preview it. A forwarded port carries your cookies and auth headers, so treat it like the remote service it is.
 
