@@ -23,6 +23,7 @@ export const tasksUpdate = defineOperation({
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: true,
+		idempotentHint: true,
 		openWorldHint: true,
 	},
 	input: z.object({

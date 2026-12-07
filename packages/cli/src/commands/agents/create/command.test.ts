@@ -159,7 +159,6 @@ describe("agents create", () => {
 		expect(result.data).toEqual({
 			kind: "chat",
 			sessionId: "chat-1",
-			terminalId: "terminal-1",
 			label: "Claude",
 		});
 	});

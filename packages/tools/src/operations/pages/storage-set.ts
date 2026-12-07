@@ -14,6 +14,7 @@ export const pagesStorageSet = defineOperation({
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: true,
+		idempotentHint: true,
 		openWorldHint: false,
 	},
 	input: z

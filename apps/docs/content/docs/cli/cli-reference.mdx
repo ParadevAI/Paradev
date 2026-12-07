@@ -1106,8 +1106,8 @@ session `kind` returned by `agents create`:
 
 | `kind` | Example agents | Query param |
 | --- | --- | --- |
-| `chat` | `superset` | `?chatSessionId=<sessionId>` |
-| `terminal` | `claude`, `codex` | `?terminalId=<sessionId>` |
+| `chat` | `superset`, or `claude` and `codex` with the chat setting on | `?chatSessionId=<sessionId>` |
+| `terminal` | `claude`, `codex` with the chat setting off | `?terminalId=<sessionId>` |
 
 ```bash
 # Run the agent with --json, then pull kind + sessionId out of the payload:
@@ -1448,13 +1448,8 @@ paradev agents list --host host_…
 		{ flag: "--attachment <path>", description: "Local file path to upload as an attachment. Repeatable. Up to 25 MB a file for a workspace on a host, 200 MB for a cloud workspace." },
 	]}
 	output={`{
-  kind: "terminal";
-  sessionId: string; // terminal ID
-  label: string;
-} | {
-  kind: "chat";
-  sessionId: string; // chat session ID
-  terminalId: string;
+  kind: "terminal" | "chat";
+  sessionId: string; // terminal ID, or chat session ID for a chat
   label: string;
 }`}
 >
@@ -1464,8 +1459,7 @@ as a chat when your chat setting is on and the agent supports chat. It opens as
 a terminal when the setting is off, for an agent without chat, with
 `--resume-session` or `--fork-session`, and when an attachment cannot be found.
 For a chat, `sessionId` is the chat session ID that `paradev sessions` and
-`agents wait --session` take; `terminalId` is what `terminals read` and
-`terminals send` take.
+`agents wait --session` take.
 
 ```bash
 paradev agents create --workspace ws_… --agent claude --model sonnet --effort high --prompt "Audit the login flow"

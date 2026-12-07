@@ -18,3 +18,19 @@ export function fromAgentsRun(output: {
 	}
 	return { kind: "terminal", sessionId: output.sessionId, label: output.label };
 }
+
+export interface LaunchResult {
+	kind: AgentRunResult["kind"];
+	sessionId: string;
+	label: string;
+}
+
+/** What the CLI and MCP report for a launch: a chat by its own session id only. */
+export function toLaunchResult(output: {
+	sessionId: string;
+	label: string;
+	chatSessionId?: string;
+}): LaunchResult {
+	const { kind, sessionId, label } = fromAgentsRun(output);
+	return { kind, sessionId, label };
+}

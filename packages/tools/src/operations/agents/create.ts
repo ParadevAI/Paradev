@@ -1,4 +1,4 @@
-import { fromAgentsRun } from "@superset/shared/agent-run-result";
+import { toLaunchResult } from "@superset/shared/agent-run-result";
 import { TERMINAL_HANDOFF_MAX_CHARS } from "@superset/shared/session-handoff";
 import { z } from "zod";
 import { ToolError } from "../../errors";
@@ -12,7 +12,7 @@ export const agentsCreate = defineOperation({
 	cli: ["agents", "create"],
 	title: "Launch agent",
 	description:
-		"Launch an agent session in an existing workspace. It opens as a chat when the user's chat setting is on and the agent supports chat, else as a terminal. The result says which: `kind: chat` with the chat's `sessionId`, or `kind: terminal` with the terminal id as `sessionId`. A chat also returns `terminalId`, which terminals_read and terminals_send accept. Omit hostId for a cloud workspace. Use it to start another agent in a workspace that exists; to create a workspace and launch in one step, pass `agents` to workspaces_create.",
+		"Launch an agent session in an existing workspace. It opens as a chat when the user's chat setting is on and the agent supports chat, else as a terminal. The result says which: `kind: chat` with the chat's `sessionId`, or `kind: terminal` with the terminal id as `sessionId`. For a chat, wait with agents_wait and read, follow up on or close it with sessions_read, sessions_send and sessions_close, all by `sessionId`. Omit hostId for a cloud workspace. Use it to start another agent in a workspace that exists; to create a workspace and launch in one step, pass `agents` to workspaces_create.",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: false,
@@ -131,7 +131,7 @@ export const agentsCreate = defineOperation({
 				? input.attachmentIds
 				: undefined,
 		});
-		return fromAgentsRun(result);
+		return toLaunchResult(result);
 	},
 	summary(output, input) {
 		const session =

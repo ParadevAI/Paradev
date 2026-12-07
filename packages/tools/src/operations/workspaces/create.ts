@@ -1,4 +1,4 @@
-import { fromAgentsRun } from "@superset/shared/agent-run-result";
+import { toLaunchResult } from "@superset/shared/agent-run-result";
 import { MACHINE_SIZES } from "@superset/shared/billing";
 import {
 	describeEnvironments,
@@ -377,7 +377,7 @@ async function withAgentSurfaces(
 function withLaunchResults<
 	T extends {
 		agents?: Array<
-			| ({ ok: true } & Parameters<typeof fromAgentsRun>[0])
+			| ({ ok: true } & Parameters<typeof toLaunchResult>[0])
 			| { ok: false; error: string }
 		>;
 	},
@@ -385,7 +385,7 @@ function withLaunchResults<
 	return {
 		...result,
 		agents: result.agents?.map((agent) =>
-			agent.ok ? { ok: true as const, ...fromAgentsRun(agent) } : agent,
+			agent.ok ? { ok: true as const, ...toLaunchResult(agent) } : agent,
 		),
 	};
 }

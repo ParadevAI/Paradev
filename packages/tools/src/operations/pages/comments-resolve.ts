@@ -10,6 +10,7 @@ export const pagesCommentsResolve = defineOperation({
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: false,
+		idempotentHint: true,
 		openWorldHint: false,
 	},
 	input: z.object({

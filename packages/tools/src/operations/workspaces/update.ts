@@ -20,6 +20,7 @@ export const workspacesUpdate = defineOperation({
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: true,
+		idempotentHint: true,
 		openWorldHint: false,
 	},
 	input: z.object({
