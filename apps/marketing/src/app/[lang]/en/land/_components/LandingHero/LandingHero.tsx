@@ -8,7 +8,6 @@ import { FaApple, FaGithub, FaGooglePlay } from "react-icons/fa";
 import { BlackFridayActions } from "@/app/[lang]/components/BlackFridayActions";
 import { DownloadButton } from "@/app/[lang]/components/DownloadButton";
 import { EdgeGlare } from "@/app/[lang]/components/EdgeGlare";
-import { BoidsBackground } from "@/app/[lang]/components/HeroSection/components/BoidsBackground";
 import { ProductDemo } from "@/app/[lang]/components/HeroSection/components/ProductDemo";
 import { RiseHeadline } from "@/app/[lang]/components/HeroSection/components/RiseHeadline";
 import { PromoCode } from "@/app/[lang]/components/PromoCode";
@@ -46,12 +45,11 @@ export function LandingHero({
 	return (
 		<div>
 			<div className="relative flex flex-col items-center pt-24 sm:pt-32 lg:pt-40 pb-16 sm:pb-24 overflow-hidden">
-				<BoidsBackground />
 				<div className="relative w-full max-w-7xl mx-auto px-6 sm:px-8">
 					<div className="flex flex-col items-center text-center">
 						<Link
 							href={badge?.href ?? "/blog/superset-is-now-paradev"}
-							className="group relative mb-6 sm:mb-8 inline-flex max-w-full items-center gap-2 rounded-[2px] border border-border bg-background/80 px-3 py-1.5 text-xs font-mono text-muted-foreground transition-colors hover:text-foreground hover:border-foreground/[0.2]"
+							className="group relative mb-6 sm:mb-8 inline-flex max-w-full items-center gap-2 border border-border/80 bg-foreground/[0.025] px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/20 hover:bg-foreground/[0.04] hover:text-foreground"
 						>
 							<span>
 								{badge?.label ?? (
@@ -63,7 +61,7 @@ export function LandingHero({
 							{!badge && (
 								<span
 									aria-hidden="true"
-									className="shrink-0 transition-transform group-hover:translate-x-0.5"
+									className="shrink-0 text-muted-foreground/60 transition-all group-hover:translate-x-0.5 group-hover:text-foreground"
 								>
 									→
 								</span>
