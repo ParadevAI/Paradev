@@ -1472,7 +1472,7 @@
         "react-resizable-panels": "3.0.6",
         "recharts": "2.15.4",
         "shiki": "3.23.0",
-        "sonner": "2.0.7",
+        "sonner": "2.0.8",
         "streamdown": "2.5.0",
         "stripe-gradient": "1.0.1",
         "tailwind-merge": "3.5.0",
@@ -1571,6 +1571,7 @@
   "patchedDependencies": {
     "@pierre/diffs@1.6.2": "patches/@pierre%2Fdiffs@1.6.2.patch",
     "react-native-screens@4.30.1": "patches/react-native-screens@4.30.1.patch",
+    "sonner@2.0.8": "patches/sonner@2.0.8.patch",
     "expo-observe@58.0.16": "patches/expo-observe@58.0.16.patch",
     "node-pty@1.2.0-beta.14": "patches/node-pty@1.2.0-beta.14.patch",
     "@xterm/xterm@6.1.0-beta.315": "patches/@xterm%2Fxterm@6.1.0-beta.315.patch",
@@ -1585,7 +1586,6 @@
     "trpc-electron@0.1.2": "patches/trpc-electron@0.1.2.patch",
     "metro@0.87.1": "patches/metro@0.87.1.patch",
     "@vitest/browser@5.1.2": "patches/@vitest%2Fbrowser@5.1.2.patch",
-    "sonner@2.0.7": "patches/sonner@2.0.7.patch",
     "electron-chrome-web-store@0.13.0": "patches/electron-chrome-web-store@0.13.0.patch",
     "@xterm/addon-ligatures@0.11.0-beta.310": "patches/@xterm%2Faddon-ligatures@0.11.0-beta.310.patch",
   },
@@ -6587,7 +6587,7 @@
 
     "socket.io-parser": ["socket.io-parser@4.2.7", "", { "dependencies": { "@socket.io/component-emitter": "~3.1.0", "debug": "~4.4.1" } }, "sha512-IH/iSeO9T6gz1KkFleGDWkG9N3dl4jXVYUtMhIqH10Md0ttMer8nUNWiP1DKuNrybD2xBrixLJdCC9J6ECoYkg=="],
 
-    "sonner": ["sonner@2.0.7", "", { "peerDependencies": { "react": "^18.0.0 || ^19.0.0 || ^19.0.0-rc", "react-dom": "^18.0.0 || ^19.0.0 || ^19.0.0-rc" } }, "sha512-W6ZN4p58k8aDKA4XPcx2hpIQXBRAgyiWVkYhT7CvK6D3iAu7xjvVyhQHg2/iaKJZ1XVJ4r7XuwGL+WGEK37i9w=="],
+    "sonner": ["sonner@2.0.8", "", { "peerDependencies": { "@types/react": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0 || ^19.0.0-rc", "react-dom": "^18.0.0 || ^19.0.0 || ^19.0.0-rc" }, "optionalPeers": ["@types/react"] }, "sha512-UM/ByIoFra8yzV75n1o0Puu0bw5U/9UNnDacrJNspekBewIfsQ3D6ez1nvlWpt7aTsO6rujQtifBpycwIivqlg=="],
 
     "sorted-btree": ["sorted-btree@1.8.1", "", {}, "sha512-395+XIP+wqNn3USkFSrNz7G3Ss/MXlZEqesxvzCRFwL14h6e8LukDHdLBePn5pwbm5OQ9vGu8mDyz2lLDIqamQ=="],
 
