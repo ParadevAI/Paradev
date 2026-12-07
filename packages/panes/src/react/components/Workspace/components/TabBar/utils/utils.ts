@@ -4,11 +4,6 @@ export const TAB_MIN_WIDTH = 72;
 export const TAB_BAR_FADE_WIDTH = 24;
 export const ADD_TAB_SLOT_WIDTH = 40;
 
-/**
- * The add button sits in the track until the tabs overflow, then after it.
- * Moving it out frees its slot, so the bar may leave overflow only when the
- * tabs at their narrowest still fit beside it; else it flips every frame.
- */
 export function tabsFitWithAddSlot({
 	tabCount,
 	tabWidth,
