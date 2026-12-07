@@ -35,6 +35,8 @@ export type AgentModelCatalog = {
 	defaultModel?: { id: string; label: string };
 	/** The reasoning effort a launch without an effort override runs at. */
 	defaultEffort?: { id: string; label: string };
+	/** Effort levels the runtime reported for its current/default model when ACP reports thought_level. */
+	defaultEfforts?: CatalogEffort[];
 };
 
 export type ModelFilters = {
