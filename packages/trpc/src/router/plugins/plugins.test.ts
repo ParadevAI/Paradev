@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { db } from "@superset/db/client";
+import { db, dbWs } from "@superset/db/client";
 import { connections, members, pluginInstalls } from "@superset/db/schema";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import { posthog } from "../../lib/analytics";
+import * as googleRelease from "../integration/google/release";
 import * as pluginConnections from "./connections";
 import * as proxy from "./proxy";
 
@@ -24,6 +25,8 @@ interface ConnectionRow {
 	connectedByUserId: string;
 	organizationId: string;
 	disconnectedAt: Date | null;
+	accessToken: string;
+	refreshToken: string | null;
 }
 
 const USER_ID = "user-1";
@@ -41,6 +44,7 @@ const inReach = (values: unknown[], organizationId: string | undefined) => {
 let installs: InstallRow[] = [];
 let live: ConnectionRow[] = [];
 let forgotten: string[] = [];
+let released: string[] = [];
 let installRecordCalls: unknown[][] = [];
 
 const rows = <T>(value: T[]) =>
@@ -51,6 +55,9 @@ const rows = <T>(value: T[]) =>
 
 stub(posthog, { capture: () => {} });
 stub(proxy, { forgetUpstreamTools: (id: string) => forgotten.push(id) });
+stub(googleRelease, {
+	releaseGoogleGrant: async (row: ConnectionRow) => released.push(row.id),
+});
 
 stub(pluginConnections, {
 	installRecord: (...args: unknown[]) => {
@@ -110,6 +117,7 @@ stub(db, {
 					const values = bound(condition);
 					const hit = live.filter(
 						(row) =>
+							row.connector !== "google" &&
 							row.disconnectedAt === null &&
 							(values.includes(row.id) || values.includes(row.connector)) &&
 							values.includes(row.connectedByUserId) &&
@@ -121,6 +129,41 @@ stub(db, {
 			}),
 		}),
 	}),
+});
+
+stub(dbWs, {
+	transaction: async (run: (tx: unknown) => unknown) =>
+		run({
+			select: () => ({
+				from: () => ({
+					where: (condition: SQL) => ({
+						for: async () => {
+							const { sql, params } = dialect.sqlToQuery(condition);
+							return live
+								.filter(
+									(row) =>
+										row.connector === "google" &&
+										row.disconnectedAt === null &&
+										params.includes(row.connectedByUserId) &&
+										inReach(params, row.organizationId) &&
+										(!sql.includes('"connections"."id" =') ||
+											params.includes(row.id)),
+								)
+								.map((row) => ({ ...row }));
+						},
+					}),
+				}),
+			}),
+			update: () => ({
+				set: (values: Partial<ConnectionRow>) => ({
+					where: async (condition: SQL) => {
+						const ids = bound(condition);
+						for (const row of live)
+							if (ids.includes(row.id)) Object.assign(row, values);
+					},
+				}),
+			}),
+		}),
 });
 
 const { pluginsRouter } = await import("./plugins");
@@ -176,15 +219,50 @@ const connection = (
 	connectedByUserId,
 	organizationId,
 	disconnectedAt: null,
+	accessToken: "encrypted-access",
+	refreshToken: "encrypted-refresh",
 });
 
 beforeEach(() => {
 	installs = [];
 	live = [];
 	forgotten = [];
+	released = [];
+	installRecordCalls = [];
 });
 
 describe("plugins.uninstall", () => {
+	test("keeps Google for Calendar, then removes credentials after the last Google plugin", async () => {
+		installs = [
+			install({ id: "gmail", pluginName: "gmail" }),
+			install({ id: "calendar", pluginName: "google-calendar" }),
+		];
+		live = [
+			connection("mine", "google"),
+			connection("theirs", "google", "user-2"),
+		];
+
+		expect(
+			(await caller.plugins.uninstall({ name: "gmail" })).disconnected,
+		).toBe(0);
+		expect(live).toHaveLength(2);
+		expect(released).toEqual([]);
+
+		expect(
+			(await caller.plugins.uninstall({ name: "google-calendar" }))
+				.disconnected,
+		).toBe(1);
+		expect(
+			live.filter((row) => row.disconnectedAt === null).map(({ id }) => id),
+		).toEqual(["theirs"]);
+		expect(live.find((row) => row.id === "mine")).toMatchObject({
+			accessToken: "",
+			refreshToken: null,
+		});
+		expect(forgotten).toEqual(["mine"]);
+		expect(released).toEqual(["mine"]);
+	});
+
 	test("disconnects the connector the published manifest names, not the stored one", async () => {
 		installs = [install()];
 		live = [
@@ -317,13 +395,17 @@ describe("plugins.list", () => {
 describe("a cloud workspace acts in its own organization", () => {
 	const theirs = "00000000-0000-4000-8000-00000000000b";
 
-	test("cannot disconnect its creator's connection in another organization", async () => {
-		live = [connection(theirs, "notion_mcp", USER_ID, OTHER_ORG)];
+	test.each([
+		"notion_mcp",
+		"google",
+	])("cannot disconnect its creator's %s connection in another organization", async (connector) => {
+		live = [connection(theirs, connector, USER_ID, OTHER_ORG)];
 
 		await expect(
 			box.plugins.connections.disconnect({ connectionId: theirs }),
 		).rejects.toThrow(/Connection not found/);
 		expect(live[0]?.disconnectedAt).toBe(null);
+		expect(released).toEqual([]);
 	});
 
 	test("does not list its creator's connections in another organization", async () => {
