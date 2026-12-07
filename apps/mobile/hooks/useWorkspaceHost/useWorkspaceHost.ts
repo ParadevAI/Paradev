@@ -96,9 +96,10 @@ export function useWorkspaceHost(
 		[cloud, hosts],
 	);
 
+	const sandboxAddressed = sandbox !== null;
 	const cloudHost = useMemo<OrgHost | null>(
 		() =>
-			cloud && sandbox
+			cloud && sandboxAddressed
 				? {
 						organizationId: cloud.organizationId,
 						machineId: cloud.id,
@@ -112,7 +113,7 @@ export function useWorkspaceHost(
 						isOnline: true,
 					}
 				: null,
-		[cloud, sandbox],
+		[cloud, sandboxAddressed],
 	);
 
 	const queries = useQueries({

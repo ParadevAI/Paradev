@@ -115,7 +115,6 @@ import {
 	usePendingPromptsStore,
 } from "../stores/pendingPromptsStore";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
-import { mostRecentTerminalRow } from "../utils/mostRecentTerminalRow";
 import { orderTerminalRows } from "../utils/orderTerminalRows";
 import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
 import { resumeChat } from "../utils/resumeChat";
@@ -125,6 +124,7 @@ import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import { activeSession } from "./utils/activeSession";
 import { holdsPendingPrompts, keptChat, nextLastChat } from "./utils/keptChat";
 import { sendQueued } from "./utils/sendQueued";
 
@@ -238,31 +238,39 @@ export function WorkspaceScreen() {
 	useEffect(() => {
 		if (params.tab) setPickedTerminalId(null);
 	}, [params.tab]);
+	const [lastChat, setLastChat] = useState<{
+		sessionId: string;
+		host: NonNullable<typeof host>;
+		hostUrl: string;
+	} | null>(null);
 	const activeTerminalId = useMemo(() => {
 		// Nothing to resolve against until AsyncStorage answers (~165ms cold):
 		// picking the first row now attaches a stream to the wrong session and
 		// swaps it out from under the user when the remembered tab lands.
 		if (!tabsHydrated) return null;
-		const candidates = [pickedTerminalId, params.tab, rememberedTerminalId];
-		// An unanswered or failed list, or no host to ask, says nothing about
-		// whether it is gone.
-		if (!terminalsReady || terminalsFailed || !host) {
-			return candidates.find((candidate) => !!candidate) ?? null;
-		}
-		for (const candidate of candidates) {
-			if (candidate && rows.some((row) => row.terminalId === candidate)) {
-				return candidate;
-			}
-		}
-		return mostRecentTerminalRow(rows)?.terminalId ?? null;
+		return activeSession({
+			candidates: [pickedTerminalId, params.tab, rememberedTerminalId],
+			rows,
+			// An unanswered or failed list, or no host to ask, says nothing
+			// about whether it is gone.
+			listed: terminalsReady && !terminalsFailed && host !== null,
+			chatsListed,
+			knownChats: [
+				lastChat?.sessionId,
+				rememberedKind === "chat" ? rememberedTerminalId : null,
+			],
+		});
 	}, [
 		tabsHydrated,
 		terminalsReady,
 		terminalsFailed,
+		chatsListed,
 		host,
 		pickedTerminalId,
 		params.tab,
 		rememberedTerminalId,
+		rememberedKind,
+		lastChat?.sessionId,
 		rows,
 	]);
 
@@ -574,7 +582,6 @@ export function WorkspaceScreen() {
 			sandboxRefusal,
 		],
 	);
-	const [lastChat, setLastChat] = useState(liveChat);
 	useEffect(() => {
 		if (liveChat) setLastChat((last) => nextLastChat(last, liveChat));
 	}, [liveChat]);
