@@ -1,21 +1,16 @@
 import { CLIError, number, string } from "@superset/cli-framework";
-import { chatSessionLines } from "@superset/shared/chat-session-text";
-import { z } from "zod";
-import { command } from "../../../lib/command";
 import {
-	resolveSessionWorkspace,
-	type SessionPageResult,
-	sessionWorkspaceOptions,
-} from "../../../lib/sessions";
-
-const beforeCursorSchema = z.object({
-	epoch: z.string().min(1),
-	seq: z.number().int().nonnegative(),
-});
+	sessionCursorInput,
+	sessionsRead,
+} from "@superset/tools/operations/sessions/read";
+import type { z } from "zod";
+import { command } from "../../../lib/command";
+import { sessionWorkspaceOptions } from "../../../lib/sessions";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 function parseBeforeCursor(
 	value: string | undefined,
-): z.infer<typeof beforeCursorSchema> | undefined {
+): z.infer<typeof sessionCursorInput> | undefined {
 	if (value === undefined) return undefined;
 	let json: unknown;
 	try {
@@ -23,30 +18,13 @@ function parseBeforeCursor(
 	} catch {
 		json = undefined;
 	}
-	const parsed = beforeCursorSchema.safeParse(json);
+	const parsed = sessionCursorInput.safeParse(json);
 	if (!parsed.success)
 		throw new CLIError(
 			"Invalid --before cursor",
 			'Pass the nextBefore value from a previous read as JSON, e.g. --before \'{"epoch":"EPOCH","seq":42}\'',
 		);
 	return parsed.data;
-}
-
-function formatReadMessage(sessionId: string, page: SessionPageResult): string {
-	if (!page.ok) {
-		return `Session ${sessionId} reset: ${page.reset}`;
-	}
-	if (page.envelopes.length === 0) {
-		return `No events in session ${sessionId}`;
-	}
-	const lines = chatSessionLines(page.envelopes);
-	const body =
-		lines.length > 0
-			? lines.join("\n")
-			: `${page.envelopes.length} event(s) in session ${sessionId}`;
-	return page.nextBefore
-		? `${body}\n\nOlder events: --before '${JSON.stringify(page.nextBefore)}'`
-		: body;
 }
 
 export default command({
@@ -65,18 +43,19 @@ export default command({
 	},
 	run: async ({ ctx, options }) => {
 		const before = parseBeforeCursor(options.before ?? undefined);
-		const { sessions } = await resolveSessionWorkspace(ctx, options);
-
-		const result = await sessions.read.query({
-			workspaceId: options.workspace,
-			sessionId: options.session,
-			limit: options.limit,
-			...(before ? { before } : {}),
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
 		});
-
-		return {
-			data: result,
-			message: formatReadMessage(options.session, result),
-		};
+		return runOperation(
+			sessionsRead,
+			{
+				workspaceId: options.workspace,
+				sessionId: options.session,
+				limit: options.limit ?? undefined,
+				before,
+			},
+			tools,
+		);
 	},
 });
