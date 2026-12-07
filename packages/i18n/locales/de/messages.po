@@ -11869,6 +11869,9 @@ msgstr "Lass den Agenten steuern."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Deinen Cloud-Arbeitsbereichen Zugriff auf diesen Host erlauben?"
 
+msgid "Lets your organization list and clone repositories"
+msgstr "Erlaubt deiner Organisation, Repositories aufzulisten und zu klonen"
+
 msgid "Letter spacing (px)"
 msgstr "Zeichenabstand (px)"
 
@@ -16084,9 +16087,6 @@ msgstr "Grund auswählen"
 
 msgid "Pick a reason to send this report."
 msgstr "Wählen Sie einen Grund, um diese Meldung zu senden."
-
-msgid "Pick a repository"
-msgstr "Repository auswählen"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Wählen Sie ein Repository mit einer Plugin-Marketplace-Datei. Paradev synchronisiert seine Plugins jetzt und bei jeder weiteren Synchronisierung."

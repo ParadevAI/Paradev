@@ -17,10 +17,7 @@ interface ChoosePrimaryStepProps {
 	isStarting: boolean;
 	onBack: () => void;
 	onGetStarted: (primaryId: string) => void;
-	/** Without it there is no "Skip & save" button. */
-	onSkip?: (primaryId: string) => void;
-	/** False when the main button only saves the environment, as in cloud onboarding. */
-	startsAgent?: boolean;
+	onSkip: (primaryId: string) => void;
 }
 
 export function ChoosePrimaryStep({
@@ -29,7 +26,6 @@ export function ChoosePrimaryStep({
 	onBack,
 	onGetStarted,
 	onSkip,
-	startsAgent = true,
 }: ChoosePrimaryStepProps) {
 	const [primaryId, setPrimaryId] = useState(repositories[0]?.id ?? "");
 
@@ -70,38 +66,26 @@ export function ChoosePrimaryStep({
 					))}
 				</RadioGroup>
 			</div>
-			{startsAgent && <SetupAgentNote />}
+			<SetupAgentNote />
 			<DialogFooter className="items-center border-t border-border/70 bg-muted/20 px-5 py-3">
 				<span className="flex-1" />
 				<Button onClick={onBack} size="sm" variant="ghost">
 					<Trans>Back</Trans>
 				</Button>
-				{onSkip && (
-					<Button
-						disabled={!primaryId || isStarting}
-						onClick={() => onSkip(primaryId)}
-						size="sm"
-						variant="outline"
-					>
-						<Trans>Skip & save</Trans>
-					</Button>
-				)}
+				<Button
+					disabled={!primaryId || isStarting}
+					onClick={() => onSkip(primaryId)}
+					size="sm"
+					variant="outline"
+				>
+					<Trans>Skip & save</Trans>
+				</Button>
 				<Button
 					disabled={!primaryId || isStarting}
 					onClick={() => onGetStarted(primaryId)}
 					size="sm"
 				>
-					{isStarting ? (
-						startsAgent ? (
-							<Trans>Starting…</Trans>
-						) : (
-							<Trans>Saving…</Trans>
-						)
-					) : startsAgent ? (
-						<Trans>Start agent</Trans>
-					) : (
-						<Trans>Continue</Trans>
-					)}
+					{isStarting ? <Trans>Starting…</Trans> : <Trans>Start agent</Trans>}
 				</Button>
 			</DialogFooter>
 		</>

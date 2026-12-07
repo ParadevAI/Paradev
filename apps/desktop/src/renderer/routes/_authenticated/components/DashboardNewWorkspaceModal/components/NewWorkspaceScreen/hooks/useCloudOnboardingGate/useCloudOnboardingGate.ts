@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { useCloudOnboarded } from "renderer/hooks/useCloudOnboarded";
-import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGitHubConnection";
 import type { CloudOnboardingStep } from "../../components/CloudOnboardingModal";
 import { useCloudAccountAgents } from "../useCloudAccountAgents";
+import { useGitHubConnection } from "../useGitHubConnection";
 import { applyCloudOnboardingDecision } from "./utils/applyCloudOnboardingDecision";
 import { pickCloudOnboardingSteps } from "./utils/pickCloudOnboardingSteps";
 
@@ -13,12 +13,9 @@ import { pickCloudOnboardingSteps } from "./utils/pickCloudOnboardingSteps";
 export function useCloudOnboardingGate({
 	enabled,
 	organizationId,
-	hasStartableEnvironment,
 }: {
 	enabled: boolean;
 	organizationId: string | null;
-	/** Undefined while environments load; false when they failed to load. */
-	hasStartableEnvironment: boolean | undefined;
 }) {
 	const { onboarded, markOnboarded } = useCloudOnboarded({ enabled });
 	const checking = enabled && onboarded === false && !!organizationId;
@@ -43,18 +40,11 @@ export function useCloudOnboardingGate({
 				pickCloudOnboardingSteps({
 					onboarded,
 					github: githubState,
-					hasStartableEnvironment,
 					hasAgentAccount,
 				}),
 				{ markOnboarded, openOnboarding: setSteps },
 			),
-		[
-			onboarded,
-			githubState,
-			hasStartableEnvironment,
-			hasAgentAccount,
-			markOnboarded,
-		],
+		[onboarded, githubState, hasAgentAccount, markOnboarded],
 	);
 
 	const finish = useCallback(() => {

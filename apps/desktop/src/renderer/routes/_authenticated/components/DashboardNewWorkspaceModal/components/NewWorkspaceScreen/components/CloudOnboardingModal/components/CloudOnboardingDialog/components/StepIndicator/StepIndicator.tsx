@@ -6,7 +6,6 @@ import type { CloudOnboardingStep } from "../../../../types";
 
 const STEP_LABELS: Record<CloudOnboardingStep, ReactNode> = {
 	github: <Trans>Connect GitHub</Trans>,
-	environment: <Trans>Pick a repository</Trans>,
 	account: <Trans>Add accounts</Trans>,
 };
 

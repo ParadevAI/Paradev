@@ -11863,6 +11863,9 @@ msgstr "Віддайте кермо агенту."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Дозволити вашим хмарним робочим просторам доступ до цього хоста?"
 
+msgid "Lets your organization list and clone repositories"
+msgstr "Дає вашій організації змогу переглядати й клонувати репозиторії"
+
 msgid "Letter spacing (px)"
 msgstr "Міжлітерний інтервал (px)"
 
@@ -16078,9 +16081,6 @@ msgstr "Виберіть причину"
 
 msgid "Pick a reason to send this report."
 msgstr "Виберіть причину, щоб надіслати скаргу."
-
-msgid "Pick a repository"
-msgstr "Виберіть репозиторій"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Виберіть репозиторій із файлом маркетплейсу плагінів. Paradev синхронізує його плагіни зараз і щоразу, коли ви знову запускаєте синхронізацію."

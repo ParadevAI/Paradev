@@ -19,14 +19,11 @@ describe("applyCloudOnboardingDecision", () => {
 		const spies = actions();
 		expect(
 			applyCloudOnboardingDecision(
-				{ kind: "steps", steps: ["environment", "account"] },
+				{ kind: "steps", steps: ["github", "account"] },
 				spies,
 			),
 		).toBe("stop");
-		expect(spies.openOnboarding).toHaveBeenCalledWith([
-			"environment",
-			"account",
-		]);
+		expect(spies.openOnboarding).toHaveBeenCalledWith(["github", "account"]);
 		expect(spies.markOnboarded).not.toHaveBeenCalled();
 	});
 

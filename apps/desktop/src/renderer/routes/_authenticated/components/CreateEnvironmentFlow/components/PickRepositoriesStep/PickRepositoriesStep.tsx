@@ -39,14 +39,10 @@ interface PickRepositoriesStepProps {
 	onContinue: (
 		repositories: ReadonlyArray<{ id: string; name: string; fullName: string }>,
 	) => void;
-	/** Without it there is no "Skip & save" button. */
-	onSkip?: (
+	onSkip: (
 		repositories: ReadonlyArray<{ id: string; name: string; fullName: string }>,
 	) => void;
-	/** Without it there is no Cancel button. */
-	onCancel?: () => void;
-	/** False when Continue only saves the environment, as in cloud onboarding. */
-	startsAgent?: boolean;
+	onCancel: () => void;
 }
 
 export function PickRepositoriesStep({
@@ -61,7 +57,6 @@ export function PickRepositoriesStep({
 	onContinue,
 	onSkip,
 	onCancel,
-	startsAgent = true,
 }: PickRepositoriesStepProps) {
 	const { t } = useLingui();
 	const utils = cloudTrpc.useUtils();
@@ -214,7 +209,7 @@ export function PickRepositoriesStep({
 					)}
 				</div>
 			)}
-			{isLastStep && startsAgent && <SetupAgentNote />}
+			{isLastStep && <SetupAgentNote />}
 			<DialogFooter className="items-center border-t border-border/70 bg-muted/20 px-5 py-3">
 				<span className="flex-1 text-xs text-muted-foreground">
 					{selected.length === 0 ? (
@@ -223,12 +218,10 @@ export function PickRepositoriesStep({
 						<Trans>{selected.length} selected</Trans>
 					)}
 				</span>
-				{onCancel && (
-					<Button onClick={onCancel} size="sm" variant="ghost">
-						<Trans>Cancel</Trans>
-					</Button>
-				)}
-				{isLastStep && onSkip && (
+				<Button onClick={onCancel} size="sm" variant="ghost">
+					<Trans>Cancel</Trans>
+				</Button>
+				{isLastStep && (
 					<Button
 						disabled={
 							selected.length === 0 || isStarting || reachedLimit !== null
@@ -248,17 +241,11 @@ export function PickRepositoriesStep({
 					size="sm"
 				>
 					{isStarting ? (
-						startsAgent ? (
-							<Trans>Starting…</Trans>
-						) : (
-							<Trans>Saving…</Trans>
-						)
+						<Trans>Starting…</Trans>
 					) : selected.length > 1 ? (
 						<Trans>Next</Trans>
-					) : startsAgent ? (
-						<Trans>Start agent</Trans>
 					) : (
-						<Trans>Continue</Trans>
+						<Trans>Start agent</Trans>
 					)}
 				</Button>
 			</DialogFooter>

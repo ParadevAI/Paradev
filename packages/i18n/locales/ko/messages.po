@@ -11869,6 +11869,9 @@ msgstr "에이전트가 조작하게 하세요."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "클라우드 워크스페이스가 이 호스트에 접근하도록 허용할까요?"
 
+msgid "Lets your organization list and clone repositories"
+msgstr "조직이 리포지토리를 나열하고 복제할 수 있게 합니다"
+
 msgid "Letter spacing (px)"
 msgstr "자간(px)"
 
@@ -16084,9 +16087,6 @@ msgstr "사유를 선택하세요"
 
 msgid "Pick a reason to send this report."
 msgstr "이 신고를 보내려면 사유를 선택하세요."
-
-msgid "Pick a repository"
-msgstr "저장소 선택"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "플러그인 마켓플레이스 파일이 있는 리포지토리를 선택하세요. Paradev가 지금 그리고 다시 동기화할 때마다 플러그인을 동기화합니다."

@@ -11869,6 +11869,9 @@ msgstr "Laat de agent sturen."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Je cloudwerkruimtes toegang geven tot deze host?"
 
+msgid "Lets your organization list and clone repositories"
+msgstr "Laat je organisatie repositories weergeven en klonen"
+
 msgid "Letter spacing (px)"
 msgstr "Letterafstand (px)"
 
@@ -16084,9 +16087,6 @@ msgstr "Kies een reden"
 
 msgid "Pick a reason to send this report."
 msgstr "Kies een reden om deze melding te versturen."
-
-msgid "Pick a repository"
-msgstr "Kies een repository"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Kies een repository met een plugin-marketplacebestand. Paradev synchroniseert de plugins nu en telkens als je opnieuw synchroniseert."

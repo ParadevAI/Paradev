@@ -11869,6 +11869,9 @@ msgstr "Ajan kullansın."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Bulut çalışma alanlarınızın bu host'a erişmesine izin verilsin mi?"
 
+msgid "Lets your organization list and clone repositories"
+msgstr "Kuruluşunuzun depoları listelemesine ve klonlamasına izin verir"
+
 msgid "Letter spacing (px)"
 msgstr "Harf aralığı (px)"
 
@@ -16084,9 +16087,6 @@ msgstr "Bir neden seçin"
 
 msgid "Pick a reason to send this report."
 msgstr "Bu bildirimi göndermek için bir neden seçin."
-
-msgid "Pick a repository"
-msgstr "Bir depo seçin"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Eklenti pazar yeri dosyası olan bir depo seçin. Paradev eklentilerini şimdi ve her yeniden eşitlemenizde eşitler."

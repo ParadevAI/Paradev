@@ -11869,6 +11869,9 @@ msgstr "讓代理程式來操作。"
 msgid "Let your cloud workspaces reach this host?"
 msgstr "允許你的雲端工作區存取此主機？"
 
+msgid "Lets your organization list and clone repositories"
+msgstr "讓你的組織能列出並複製儲存庫"
+
 msgid "Letter spacing (px)"
 msgstr "字間距（px）"
 
@@ -16084,9 +16087,6 @@ msgstr "選擇原因"
 
 msgid "Pick a reason to send this report."
 msgstr "請選擇原因後再送出此檢舉。"
-
-msgid "Pick a repository"
-msgstr "選擇儲存庫"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "選擇一個包含外掛市集檔案的儲存庫。Paradev 會立即同步其外掛，並在你每次重新同步時再次同步。"

@@ -11869,6 +11869,9 @@ msgstr "Пусть агент управляет."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Разрешить вашим облачным рабочим областям доступ к этому хосту?"
 
+msgid "Lets your organization list and clone repositories"
+msgstr "Позволяет организации видеть и клонировать репозитории"
+
 msgid "Letter spacing (px)"
 msgstr "Межбуквенный интервал (px)"
 
@@ -16084,9 +16087,6 @@ msgstr "Выберите причину"
 
 msgid "Pick a reason to send this report."
 msgstr "Выберите причину, чтобы отправить жалобу."
-
-msgid "Pick a repository"
-msgstr "Выберите репозиторий"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Выберите репозиторий с файлом маркетплейса плагинов. Paradev синхронизирует его плагины сейчас и при каждой следующей синхронизации."

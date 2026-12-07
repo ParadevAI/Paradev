@@ -11869,6 +11869,9 @@ msgstr "Biarkan agen yang mengemudi."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Izinkan workspace cloud Anda menjangkau host ini?"
 
+msgid "Lets your organization list and clone repositories"
+msgstr "Memungkinkan organisasi Anda menampilkan dan mengkloning repositori"
+
 msgid "Letter spacing (px)"
 msgstr "Jarak huruf (px)"
 
@@ -16084,9 +16087,6 @@ msgstr "Pilih alasan"
 
 msgid "Pick a reason to send this report."
 msgstr "Pilih alasan untuk mengirim laporan ini."
-
-msgid "Pick a repository"
-msgstr "Pilih repositori"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Pilih repositori dengan file marketplace plugin. Paradev menyinkronkan plugin-pluginnya sekarang dan setiap kali Anda menyinkronkan lagi."

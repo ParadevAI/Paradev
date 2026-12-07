@@ -9,7 +9,6 @@ const CONNECTED = {
 const READY = {
 	onboarded: false,
 	github: CONNECTED,
-	hasStartableEnvironment: true,
 	hasAgentAccount: true,
 };
 
@@ -19,7 +18,6 @@ describe("pickCloudOnboardingSteps", () => {
 			pickCloudOnboardingSteps({
 				onboarded: true,
 				github: undefined,
-				hasStartableEnvironment: undefined,
 				hasAgentAccount: undefined,
 			}),
 		).toEqual({ kind: "onboarded" });
@@ -47,10 +45,9 @@ describe("pickCloudOnboardingSteps", () => {
 					accountConnected: false,
 					accountAvailable: true,
 				},
-				hasStartableEnvironment: false,
 				hasAgentAccount: false,
 			}),
-		).toEqual({ kind: "steps", steps: ["github", "environment", "account"] });
+		).toEqual({ kind: "steps", steps: ["github", "account"] });
 	});
 
 	test("a teammate in a set-up organization only adds accounts", () => {

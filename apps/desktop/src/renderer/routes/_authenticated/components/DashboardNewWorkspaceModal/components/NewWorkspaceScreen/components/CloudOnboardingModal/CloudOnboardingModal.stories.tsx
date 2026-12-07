@@ -1,9 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Toaster, toast } from "@superset/ui/sonner";
 import { type ReactNode, useEffect } from "react";
-import { ChoosePrimaryStep } from "renderer/routes/_authenticated/components/ChoosePrimaryStep";
-import { ConnectGitHubStep } from "renderer/routes/_authenticated/components/ConnectGitHubStep";
-import { PickRepositoriesStep } from "renderer/routes/_authenticated/components/PickRepositoriesStep";
 import { useThemeStore } from "renderer/stores/theme";
 import { darkTheme } from "shared/themes";
 import { fn } from "storybook/test";
@@ -18,30 +15,15 @@ import {
 	DeviceCodePanel,
 } from "./components/AgentAccountStep";
 import { CloudOnboardingDialog } from "./components/CloudOnboardingDialog";
+import { ConnectGitHubStep } from "./components/ConnectGitHubStep";
 import type { CloudOnboardingStep } from "./types";
 
 useThemeStore.setState({ activeTheme: darkTheme });
 
-const ORGANIZATION_ID = "00000000-0000-4000-8000-000000000001";
-const ALL_STEPS: CloudOnboardingStep[] = ["github", "environment", "account"];
-const REPOSITORIES = [
-	{ id: "repo-web", name: "web", fullName: "acme/web" },
-	{ id: "repo-api", name: "api", fullName: "acme/api" },
-	{ id: "repo-docs", name: "docs", fullName: "acme/docs" },
-	{ id: "repo-mobile", name: "mobile", fullName: "acme/mobile" },
-	{ id: "repo-infra", name: "infra", fullName: "acme/infra" },
-];
-const INSTALLATION = {
-	id: "installation-1",
-	installationId: "1001",
-	accountLogin: "acme",
-	accountType: "Organization",
-};
+const ALL_STEPS: CloudOnboardingStep[] = ["github", "account"];
 const CLAUDE_ADDED = { claude: "ada@example.com" };
 
 const cloudTrpcMocks = {
-	"integration.github.listRepositories": () => REPOSITORIES,
-	"integration.github.triggerSync": () => ({ success: true }),
 	"githubUser.connect": () => ({ url: "https://github.com" }),
 };
 
@@ -178,47 +160,15 @@ export const A2GitHubConnected: Story = {
 	),
 };
 
-export const A3PickRepositories: Story = {
-	render: () => (
-		<Modal currentStep="environment" steps={ALL_STEPS}>
-			<PickRepositoriesStep
-				accountLogin="ada"
-				initialSelectedIds={["repo-web", "repo-api"]}
-				installation={INSTALLATION}
-				isStarting={false}
-				onContinue={fn()}
-				onManageEnvironments={fn()}
-				onUpgrade={fn()}
-				organizationId={ORGANIZATION_ID}
-				startsAgent={false}
-			/>
-		</Modal>
-	),
-};
-
-export const A4ChoosePrimary: Story = {
-	render: () => (
-		<Modal currentStep="environment" steps={ALL_STEPS}>
-			<ChoosePrimaryStep
-				isStarting={false}
-				onBack={fn()}
-				onGetStarted={fn()}
-				repositories={REPOSITORIES.slice(0, 2)}
-				startsAgent={false}
-			/>
-		</Modal>
-	),
-};
-
-export const A5AccountList: Story = {
+export const A3AccountList: Story = {
 	render: () => <AccountList steps={ALL_STEPS} />,
 };
 
-export const A6ClaudeAdd: Story = {
+export const A4ClaudeAdd: Story = {
 	render: () => <AccountAdd agentId="claude" steps={ALL_STEPS} />,
 };
 
-export const A7ClaudeSigningIn: Story = {
+export const A5ClaudeSigningIn: Story = {
 	render: () => (
 		<AccountAdd
 			agentId="claude"
@@ -233,11 +183,11 @@ export const A7ClaudeSigningIn: Story = {
 	),
 };
 
-export const A8ClaudeAdded: Story = {
+export const A6ClaudeAdded: Story = {
 	render: () => <AccountList cloudAccounts={CLAUDE_ADDED} steps={ALL_STEPS} />,
 };
 
-export const A9CodexDeviceCode: Story = {
+export const A7CodexDeviceCode: Story = {
 	render: () => (
 		<AccountAdd
 			agentId="codex"
@@ -255,7 +205,7 @@ export const A9CodexDeviceCode: Story = {
 	),
 };
 
-export const A10BothAdded: Story = {
+export const A8BothAdded: Story = {
 	render: () => (
 		<AccountList
 			cloudAccounts={{ claude: "ada@example.com", codex: "ada@example.com" }}
@@ -264,7 +214,7 @@ export const A10BothAdded: Story = {
 	),
 };
 
-export const A11WorkspaceStarting: Story = {
+export const A9WorkspaceStarting: Story = {
 	render: () => (
 		<>
 			<Toaster position="bottom-right" />

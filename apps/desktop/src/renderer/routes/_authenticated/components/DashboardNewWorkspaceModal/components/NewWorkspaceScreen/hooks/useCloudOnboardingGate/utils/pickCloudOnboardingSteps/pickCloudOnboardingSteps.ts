@@ -18,19 +18,16 @@ interface GitHubState {
 export function pickCloudOnboardingSteps({
 	onboarded,
 	github,
-	hasStartableEnvironment,
 	hasAgentAccount,
 }: {
 	onboarded: boolean | undefined;
 	github: GitHubState | undefined;
-	hasStartableEnvironment: boolean | undefined;
 	hasAgentAccount: boolean | undefined;
 }): CloudOnboardingDecision {
 	if (onboarded === true) return { kind: "onboarded" };
 	if (
 		onboarded === undefined ||
 		github === undefined ||
-		hasStartableEnvironment === undefined ||
 		hasAgentAccount === undefined
 	) {
 		return { kind: "loading" };
@@ -42,7 +39,6 @@ export function pickCloudOnboardingSteps({
 	) {
 		steps.push("github");
 	}
-	if (!hasStartableEnvironment) steps.push("environment");
 	if (!hasAgentAccount) steps.push("account");
 	return steps.length > 0 ? { kind: "steps", steps } : { kind: "nothing-left" };
 }

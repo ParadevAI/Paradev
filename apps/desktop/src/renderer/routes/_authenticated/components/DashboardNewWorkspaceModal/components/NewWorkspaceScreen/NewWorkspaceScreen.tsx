@@ -401,16 +401,8 @@ export function NewWorkspaceScreen({
 			!cloudNotOnPlan &&
 			!!activeOrganizationId,
 		organizationId: activeOrganizationId,
-		hasStartableEnvironment: environmentsQuery.isError
-			? false
-			: environmentsQuery.data
-				? startableCloudEnvironments(environmentsQuery.data).length > 0
-				: undefined,
 	});
-	// Set when onboarding finishes; the send waits for an environment made there to list.
-	const [sendAfterOnboarding, setSendAfterOnboarding] = useState<{
-		environmentId: string | null;
-	} | null>(null);
+	const [sendAfterOnboarding, setSendAfterOnboarding] = useState(false);
 	const isCloudTargetLoading =
 		environmentsQuery.isLoading || github.isLoading || !areProjectsReady;
 	const [isCreatingEnvironment, setIsCreatingEnvironment] = useState(false);
@@ -1050,39 +1042,19 @@ export function NewWorkspaceScreen({
 
 	useEffect(() => {
 		if (!sendAfterOnboarding || isCloudTargetLoading) return;
-		const { environmentId } = sendAfterOnboarding;
-		if (
-			environmentId &&
-			!environmentsQuery.data?.some(
-				(environment) => environment.id === environmentId,
-			)
-		) {
-			return;
-		}
-		setSendAfterOnboarding(null);
+		setSendAfterOnboarding(false);
 		handleSubmit();
-	}, [
-		sendAfterOnboarding,
-		environmentsQuery.data,
-		isCloudTargetLoading,
-		handleSubmit,
-	]);
+	}, [sendAfterOnboarding, isCloudTargetLoading, handleSubmit]);
 
 	const onboardingModal =
 		onboarding.steps && activeOrganizationId ? (
 			<CloudOnboardingModal
 				onCancel={onboarding.cancel}
-				onFinished={(environmentId) => {
-					if (environmentId) setCloudChoice(cloudChoiceKey, { environmentId });
+				onFinished={() => {
 					onboarding.finish();
-					setSendAfterOnboarding({ environmentId });
+					setSendAfterOnboarding(true);
 				}}
 				organizationId={activeOrganizationId}
-				project={
-					isSession || !projectId
-						? null
-						: { id: projectId, repositoryFullName: projectRepositoryFullName }
-				}
 				steps={onboarding.steps}
 			/>
 		) : null;

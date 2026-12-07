@@ -11869,6 +11869,9 @@ msgstr "エージェントに操作させる。"
 msgid "Let your cloud workspaces reach this host?"
 msgstr "クラウドワークスペースからこのホストへのアクセスを許可しますか？"
 
+msgid "Lets your organization list and clone repositories"
+msgstr "組織がリポジトリを一覧表示してクローンできるようにします"
+
 msgid "Letter spacing (px)"
 msgstr "字間 (px)"
 
@@ -16084,9 +16087,6 @@ msgstr "理由を選択"
 
 msgid "Pick a reason to send this report."
 msgstr "この報告を送信するには理由を選択してください。"
-
-msgid "Pick a repository"
-msgstr "リポジトリを選択"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "プラグインのマーケットプレイスファイルを含むリポジトリを選んでください。Paradev は今すぐ、そして再同期するたびにプラグインを同期します。"

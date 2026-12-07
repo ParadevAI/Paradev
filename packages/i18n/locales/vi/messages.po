@@ -11869,6 +11869,9 @@ msgstr "Để agent điều khiển."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Cho phép workspace cloud của bạn truy cập host này?"
 
+msgid "Lets your organization list and clone repositories"
+msgstr "Cho phép tổ chức của bạn liệt kê và clone repository"
+
 msgid "Letter spacing (px)"
 msgstr "Giãn cách chữ (px)"
 
@@ -16084,9 +16087,6 @@ msgstr "Chọn lý do"
 
 msgid "Pick a reason to send this report."
 msgstr "Chọn lý do để gửi báo cáo này."
-
-msgid "Pick a repository"
-msgstr "Chọn một repository"
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Chọn một repository có tệp marketplace plugin. Paradev đồng bộ plugin của nó ngay bây giờ và mỗi lần bạn đồng bộ lại."

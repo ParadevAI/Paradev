@@ -1,1 +1,1 @@
-export type CloudOnboardingStep = "github" | "environment" | "account";
+export type CloudOnboardingStep = "github" | "account";
