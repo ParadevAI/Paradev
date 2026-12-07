@@ -21,13 +21,31 @@ function exportedRouteComponents(source: string): string[] {
 		(match) => match[1],
 	);
 	return names.filter((name) =>
-		new RegExp(
-			`export\\s+(function|const|let|class)\\s+${name}\\b|export\\s*\\{[^}]*\\b${name}\\b[^}]*\\}`,
-		).test(source),
+		[
+			`export\\s+(default\\s+)?(async\\s+)?(function\\*?|const|let|var|class)\\s+${name}\\b`,
+			`export\\s+default\\s+${name}\\b`,
+			`export\\s*\\{[^}]*\\b${name}\\b[^}]*\\}`,
+		].some((pattern) => new RegExp(pattern).test(source)),
 	);
 }
 
 describe("route components", () => {
+	test.each([
+		["export function Page() {}", true],
+		["export default function Page() {}", true],
+		["export async function Page() {}", true],
+		["export default async function Page() {}", true],
+		["export const Page = () => null;", true],
+		["function Page() {}\nexport default Page;", true],
+		["function Page() {}\nexport { Page as default };", true],
+		["function Page() {}\nexport { Page };", true],
+		["function Page() {}\nexport const PageHeader = 1;", false],
+		["function Page() {}", false],
+	])("finds an exported component in %p: %p", (exports, found) => {
+		const source = `export const Route = createFileRoute("/x")({ component: Page });\n${exports}`;
+		expect(exportedRouteComponents(source)).toEqual(found ? ["Page"] : []);
+	});
+
 	test("are not exported, so each route component loads with its route", () => {
 		const exported = routeFiles(ROUTES_DIR).flatMap((file) =>
 			exportedRouteComponents(readFileSync(file, "utf8")).map(

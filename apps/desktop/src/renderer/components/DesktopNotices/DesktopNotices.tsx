@@ -1,16 +1,11 @@
-import { lazy, type ReactNode, Suspense, useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 import { UpdateRequiredPage } from "renderer/components/UpdateRequiredPage";
 import { env } from "renderer/env.renderer";
 import { useDesktopNotices } from "renderer/hooks/useDesktopNotices";
 import { BRAND_RENAME_NOTICE_ID } from "renderer/hooks/useDesktopNotices/utils/brandRenameNotice";
 import { useDesktopNoticePreviewStore } from "renderer/stores/desktop-notice-preview";
 import { BrandRenameDialog } from "./components/BrandRenameDialog";
-
-const NoticeDialog = lazy(() =>
-	import("./components/NoticeDialog").then((module) => ({
-		default: module.NoticeDialog,
-	})),
-);
+import { NoticeDialog } from "./components/NoticeDialog";
 
 /**
  * Server-driven version notices.
@@ -49,11 +44,7 @@ export function DesktopNoticesGate({ children }: { children: ReactNode }) {
 			{current?.id === BRAND_RENAME_NOTICE_ID ? (
 				<BrandRenameDialog onDismiss={() => dismiss(current.id)} />
 			) : (
-				current && (
-					<Suspense fallback={null}>
-						<NoticeDialog notice={current} onDismiss={dismiss} />
-					</Suspense>
-				)
+				current && <NoticeDialog notice={current} onDismiss={dismiss} />
 			)}
 		</>
 	);

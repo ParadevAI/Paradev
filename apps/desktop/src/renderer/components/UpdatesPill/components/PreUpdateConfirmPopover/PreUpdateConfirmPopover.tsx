@@ -2,13 +2,8 @@ import { Trans } from "@lingui/react/macro";
 import type { DesktopNotice } from "@superset/shared/desktop-notices";
 import { Button } from "@superset/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@superset/ui/popover";
-import { lazy, type ReactNode, Suspense } from "react";
-
-const MarkdownRenderer = lazy(() =>
-	import("renderer/components/MarkdownRenderer").then((module) => ({
-		default: module.MarkdownRenderer,
-	})),
-);
+import type { ReactNode } from "react";
+import { NoticeMarkdown } from "renderer/components/NoticeMarkdown";
 
 interface PreUpdateConfirmPopoverProps {
 	open: boolean;
@@ -32,32 +27,38 @@ export function PreUpdateConfirmPopover({
 }: PreUpdateConfirmPopoverProps) {
 	if (!notice) return <>{children}</>;
 
+	const anchor = (
+		<PopoverAnchor className="inline-flex shrink-0">{children}</PopoverAnchor>
+	);
+
 	return (
-		<Popover open={open} onOpenChange={(o) => !o && onCancel()}>
-			<PopoverAnchor className="inline-flex shrink-0">{children}</PopoverAnchor>
-			<PopoverContent
-				side="top"
-				align="start"
-				className="relative w-72 overflow-hidden rounded-none p-0"
-			>
-				<div className="p-3.5">
-					<Suspense fallback={null}>
-						<MarkdownRenderer
-							content={notice.body}
-							allowHtml={false}
-							className="h-auto overflow-visible text-xs [&_article]:max-w-none [&_article]:p-0 [&_img]:mx-auto [&_img]:max-h-32 [&_img]:rounded-none"
-						/>
-					</Suspense>
-					<div className="mt-3 flex justify-end gap-1.5">
-						<Button variant="ghost" size="sm" onClick={onCancel}>
-							<Trans>Not now</Trans>
-						</Button>
-						<Button size="sm" onClick={onConfirm}>
-							<Trans>Continue update</Trans>
-						</Button>
-					</div>
-				</div>
-			</PopoverContent>
-		</Popover>
+		<NoticeMarkdown
+			content={notice.body}
+			className="h-auto overflow-visible text-xs [&_article]:max-w-none [&_article]:p-0 [&_img]:mx-auto [&_img]:max-h-32 [&_img]:rounded-none"
+			pending={<Popover open={false}>{anchor}</Popover>}
+		>
+			{(body) => (
+				<Popover open={open} onOpenChange={(o) => !o && onCancel()}>
+					{anchor}
+					<PopoverContent
+						side="top"
+						align="start"
+						className="relative w-72 overflow-hidden rounded-none p-0"
+					>
+						<div className="p-3.5">
+							{body}
+							<div className="mt-3 flex justify-end gap-1.5">
+								<Button variant="ghost" size="sm" onClick={onCancel}>
+									<Trans>Not now</Trans>
+								</Button>
+								<Button size="sm" onClick={onConfirm}>
+									<Trans>Continue update</Trans>
+								</Button>
+							</div>
+						</div>
+					</PopoverContent>
+				</Popover>
+			)}
+		</NoticeMarkdown>
 	);
 }
