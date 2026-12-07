@@ -222,17 +222,6 @@ function claimTags(
 	});
 }
 
-/**
- * The agents drive of the box's bundle in the box's own region. The release
- * finishes writing it before any row points at the bundle.
- */
-function agentsDriveOf(
-	claim: Pick<SandboxClaim, "identity">,
-	region: string,
-): string {
-	return sandboxAgentToolsDrive(region, claim.identity.SUPERSET_BUNDLE_SHA);
-}
-
 function agentsMount(agentsDrive: string): SandboxMounts {
 	return { [SANDBOX_PATHS.agents]: { drive: agentsDrive, mode: "snapshot" } };
 }
@@ -422,7 +411,12 @@ export async function provisionSandbox(args: {
 		tags: claimTags(kind, args.claim.identity),
 	};
 	const mounts = {
-		...agentsMount(agentsDriveOf(args.claim, args.environment.region)),
+		...agentsMount(
+			sandboxAgentToolsDrive(
+				args.environment.region,
+				args.claim.identity.SUPERSET_BUNDLE_SHA,
+			),
+		),
 		...(workspaceDrive ? workspaceDriveMount(workspaceDrive) : {}),
 	};
 	// What a fork onto a taken name does is not measured, so a fork still looks first.
@@ -892,7 +886,10 @@ export async function wakeSandbox(args: {
 			);
 		}
 		if (!wasRunning) {
-			const agentsDrive = agentsDriveOf(args.claim, sandbox.region);
+			const agentsDrive = sandboxAgentToolsDrive(
+				sandbox.region,
+				args.claim.identity.SUPERSET_BUNDLE_SHA,
+			);
 			await providerStep("update mounts", () =>
 				sandbox.update({
 					mounts: { ...sandbox.mounts, ...agentsMount(agentsDrive) },
