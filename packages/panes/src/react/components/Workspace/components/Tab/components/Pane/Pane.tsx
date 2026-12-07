@@ -28,7 +28,6 @@ import type {
 	RendererContext,
 } from "../../../../../../types";
 import { PaneHeaderActions } from "../../../../../PaneHeaderActions";
-import { closeKeepingFocus } from "../../../../utils/closeKeepingFocus";
 import { TAB_DRAG_TYPE } from "../../../TabBar/components/TabItem";
 import { PANE_MIN_SIZE_CLASS_NAME } from "../../constants";
 import { DropZoneOverlay } from "./components/DropZoneOverlay";
@@ -122,9 +121,7 @@ export function Pane<TData>({
 						const allowed = await definition.onBeforeClose(pane);
 						if (!allowed) return;
 					}
-					closeKeepingFocus(store, () =>
-						store.getState().closePane({ tabId: tab.id, paneId: pane.id }),
-					);
+					store.getState().closePane({ tabId: tab.id, paneId: pane.id });
 				},
 				focus: () =>
 					store.getState().setActivePane({ tabId: tab.id, paneId: pane.id }),

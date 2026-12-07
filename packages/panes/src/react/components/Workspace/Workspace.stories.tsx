@@ -255,3 +255,64 @@ export const ClosedTabReturnsFocus: Story = {
 		});
 	},
 };
+
+/** The desktop close hotkeys call the store directly; focus still lands on the pane that stays open. */
+export const HotkeyClosedPaneReturnsFocus: Story = {
+	args: { initialState: sideBySideState, closeHotkeys: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const closing = (await canvas.findByText(STORE_LINE)).closest<HTMLElement>(
+			"[tabindex='-1']",
+		);
+		if (closing) await userEvent.click(closing);
+		await waitFor(() =>
+			expect(closing?.contains(document.activeElement)).toBe(true),
+		);
+		await userEvent.keyboard("{Meta>}w{/Meta}");
+		await waitFor(() =>
+			expect(canvas.queryByText(STORE_LINE)).not.toBeInTheDocument(),
+		);
+		const remaining = canvas
+			.getByText(DEV_LINE)
+			.closest<HTMLElement>("[tabindex='-1']");
+		await waitFor(() =>
+			expect(remaining?.contains(document.activeElement)).toBe(true),
+		);
+	},
+};
+
+/** Closing the active tab with the hotkey moves focus into the kept-alive tab that is active next. */
+export const HotkeyClosedTabReturnsFocus: Story = {
+	args: {
+		initialState: severalTabsState,
+		registry: keepAliveRegistry,
+		keepAliveTabs: 2,
+		closeHotkeys: true,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText(STORE_LINE);
+		await userEvent.click(canvas.getByText(PANES.preview.data.title));
+		await canvas.findByText(PREVIEW_LINE);
+		const [storeTab] = canvas.getAllByText(PANES.store.data.title);
+		if (storeTab) await userEvent.click(storeTab);
+		const closing = canvas
+			.getByText(STORE_LINE)
+			.closest<HTMLElement>("[tabindex='-1']");
+		await waitFor(() => expect(closing?.closest("[inert]")).toBeNull());
+		if (closing) await userEvent.click(closing);
+		await waitFor(() =>
+			expect(closing?.contains(document.activeElement)).toBe(true),
+		);
+		await userEvent.keyboard("{Meta>}{Shift>}w{/Shift}{/Meta}");
+		await waitFor(() =>
+			expect(canvas.queryByText(STORE_LINE)).not.toBeInTheDocument(),
+		);
+		const next = canvas
+			.getByText(PREVIEW_LINE)
+			.closest<HTMLElement>("[tabindex='-1']");
+		await waitFor(() =>
+			expect(next?.contains(document.activeElement)).toBe(true),
+		);
+	},
+};
