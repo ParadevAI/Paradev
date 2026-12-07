@@ -37,7 +37,7 @@ const reviewNotes = [
 module.exports = {
 	configVersion: 0,
 	apple: {
-		version: "1.2.3",
+		version: "1.2.4",
 		copyright: "2026 Superset Inc.",
 		categories: ["DEVELOPER_TOOLS", "PRODUCTIVITY"],
 		info: {
