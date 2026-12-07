@@ -10574,6 +10574,9 @@ msgstr "Простій"
 msgid "Idle · branch pushed"
 msgstr "Простоює · гілку запушено"
 
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "Якщо `paradev` не знайдено, виконай ту саму команду через `superset`: це той самий CLI під попередньою назвою."
+
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Якщо вирішите перейти, збережіть гілки й експортуйте потрібні дані. Експорт не імпортує чати Conductor у {companyName}."
 
@@ -14341,6 +14344,9 @@ msgstr "У певну дату"
 
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "На Mac Git входить до складу Command Line Tools від Apple."
+
+msgid "On an older install, run"
+msgstr "У старішій інсталяції виконайте"
 
 msgid "On focus change"
 msgstr "Під час зміни фокуса"

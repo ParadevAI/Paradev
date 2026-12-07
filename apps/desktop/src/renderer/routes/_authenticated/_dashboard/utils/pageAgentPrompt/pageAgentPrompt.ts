@@ -1,3 +1,5 @@
+import { PARADEV_CLI_FALLBACK } from "renderer/routes/_authenticated/_dashboard/utils/paradevCliFallback";
+
 // Agent instructions, not interface copy. Claude plugins use paradev:page;
 // managed skill directories expose the same skill as paradev-page.
 const INTRO =
@@ -20,5 +22,11 @@ export function buildPageAgentPrompt(request?: string): string {
 	const brief = trimmed
 		? `This is what the page should cover:\n\n${trimmed}\n\nUse this workspace as the source material. Ask me only if something essential is missing.`
 		: ASK_WHAT_TO_CREATE;
-	return [INTRO, LOAD_SKILL, brief, BUILD_AND_PUBLISH].join("\n\n");
+	return [
+		INTRO,
+		LOAD_SKILL,
+		brief,
+		PARADEV_CLI_FALLBACK,
+		BUILD_AND_PUBLISH,
+	].join("\n\n");
 }

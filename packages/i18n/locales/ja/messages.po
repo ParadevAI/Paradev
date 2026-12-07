@@ -10580,6 +10580,9 @@ msgstr "アイドル"
 msgid "Idle · branch pushed"
 msgstr "アイドル · ブランチをプッシュ済み"
 
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "`paradev` が見つからない場合は、同じコマンドを `superset` で実行してください。これは以前の名前の同じ CLI です。"
+
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "移行する場合は、ブランチを保存し、残したいデータをエクスポートしてください。エクスポートではConductorのチャットを{companyName}にインポートできません。"
 
@@ -14347,6 +14350,9 @@ msgstr "指定日"
 
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Macでは、GitはAppleのCommand Line Toolsに含まれています。"
+
+msgid "On an older install, run"
+msgstr "古いインストールでは次を実行してください:"
 
 msgid "On focus change"
 msgstr "フォーカス変更時"

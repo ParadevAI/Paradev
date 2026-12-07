@@ -10580,6 +10580,9 @@ msgstr "Inattivo"
 msgid "Idle · branch pushed"
 msgstr "Inattivo · branch pushato"
 
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "Se `paradev` non viene trovato, esegui lo stesso comando con `superset`: è la stessa CLI con il suo nome precedente."
+
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Se decidi di cambiare, salva i branch ed esporta i dati da conservare. Le esportazioni non importano le chat di Conductor in {companyName}."
 
@@ -14347,6 +14350,9 @@ msgstr "In una data"
 
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Su Mac, Git è incluso nei Command Line Tools di Apple."
+
+msgid "On an older install, run"
+msgstr "Su un'installazione meno recente, esegui"
 
 msgid "On focus change"
 msgstr "Al cambio di focus"

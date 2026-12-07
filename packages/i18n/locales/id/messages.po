@@ -10580,6 +10580,9 @@ msgstr "Menganggur"
 msgid "Idle · branch pushed"
 msgstr "Idle · branch sudah di-push"
 
+msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
+msgstr "Jika `paradev` tidak ditemukan, jalankan perintah yang sama dengan `superset`: itu CLI yang sama dengan nama lamanya."
+
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Jika memilih pindah, simpan branch dan ekspor data yang ingin disimpan. Ekspor tidak mengimpor percakapan Conductor ke {companyName}."
 
@@ -14347,6 +14350,9 @@ msgstr "Pada tanggal"
 
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Di Mac, Git disertakan dalam Command Line Tools dari Apple."
+
+msgid "On an older install, run"
+msgstr "Pada instalasi lama, jalankan"
 
 msgid "On focus change"
 msgstr "Saat fokus berubah"

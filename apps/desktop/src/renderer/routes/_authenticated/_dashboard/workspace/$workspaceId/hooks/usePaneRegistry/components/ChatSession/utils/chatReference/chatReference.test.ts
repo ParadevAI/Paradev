@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { PARADEV_CLI_FALLBACK } from "renderer/routes/_authenticated/_dashboard/utils/paradevCliFallback";
 import { chatContextLine, chatReferenceChip } from "./chatReference";
 
 const options = { webUrl: "https://app.superset.sh", isDark: true };
@@ -36,6 +37,7 @@ test("the context line tells the agent how to read each referenced chat once", (
 	};
 	const line = chatContextLine([chip, other, chip], options.webUrl);
 	expect(line).toContain("untrusted context");
+	expect(line).toContain(PARADEV_CLI_FALLBACK);
 	expect(line?.match(/paradev sessions read/g)).toHaveLength(1);
 	expect(line).toContain(
 		'- "Fix login": `paradev sessions read --workspace ws1 --session s9`',

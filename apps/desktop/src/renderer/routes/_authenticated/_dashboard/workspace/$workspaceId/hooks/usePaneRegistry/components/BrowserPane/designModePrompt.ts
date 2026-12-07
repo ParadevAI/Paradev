@@ -1,3 +1,4 @@
+import { PARADEV_CLI_FALLBACK } from "renderer/routes/_authenticated/_dashboard/utils/paradevCliFallback";
 import type {
 	DesignModeComputedStyles,
 	DesignModePayload,
@@ -179,6 +180,8 @@ export function formatDesignModeContextMarkdown(
 			`- \`paradev browser console ${scope}\` — check for page errors`,
 			`- \`paradev browser eval ${scope} --code '<js>'\` — inspect the live DOM`,
 			`- \`paradev browser navigate ${scope} --url <url>\` — reload or change page`,
+			"",
+			PARADEV_CLI_FALLBACK,
 		);
 	}
 	return `${lines.join("\n").trimEnd()}\n`;
