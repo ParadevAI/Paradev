@@ -12,6 +12,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@superset/ui/select";
+import { cn } from "@superset/ui/utils";
 import { useState } from "react";
 import {
 	LuBuilding2,
@@ -153,12 +154,22 @@ export function ConsentForm({
 				<h1 className="text-2xl font-semibold tracking-tight">
 					<Trans>Authorize {displayName}</Trans>
 				</h1>
-				<p className="text-muted-foreground text-sm">
-					<Trans>
-						<span className="font-medium text-foreground">{displayName}</span>{" "}
-						is requesting access to your Paradev account
-					</Trans>
-				</p>
+				<div className="grid text-sm">
+					<p
+						className={cn(
+							"text-muted-foreground [grid-area:1/1]",
+							error && "invisible",
+						)}
+					>
+						<Trans>
+							<span className="font-medium text-foreground">{displayName}</span>{" "}
+							is requesting access to your Paradev account
+						</Trans>
+					</p>
+					<p role="alert" className="text-destructive [grid-area:1/1]">
+						{error}
+					</p>
+				</div>
 			</div>
 
 			<div className="bg-muted/50 rounded-lg border p-4">
@@ -258,8 +269,6 @@ export function ConsentForm({
 					</li>
 				</ul>
 			</div>
-
-			{error && <p className="text-destructive text-center text-sm">{error}</p>}
 
 			<div className="flex gap-3">
 				<Button

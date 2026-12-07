@@ -12118,6 +12118,9 @@ msgstr "Caricamento di altri..."
 msgid "Loading more…"
 msgstr "Caricamento di altri…"
 
+msgid "Loading plans"
+msgstr "Caricamento dei piani"
+
 msgid "Loading project…"
 msgstr "Caricamento del progetto…"
 
@@ -15104,6 +15107,12 @@ msgstr "Apertura dei file"
 msgid "Opening folders"
 msgstr "Apertura delle cartelle"
 
+msgid "Opening GitHub…"
+msgstr "Apertura di GitHub…"
+
+msgid "Opening Google…"
+msgstr "Apertura di Google…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Apertura nell’interfaccia chat…"
 
@@ -15754,6 +15763,9 @@ msgstr "Paga {total}"
 msgid "Pay now"
 msgstr "Paga ora"
 
+msgid "Paying…"
+msgstr "Pagamento in corso…"
+
 msgid "Payment failed."
 msgstr "Pagamento non riuscito."
 
@@ -15874,6 +15886,9 @@ msgstr "Scegli una posizione per il progetto"
 
 msgid "Pick a reason"
 msgstr "Scegli un motivo"
+
+msgid "Pick a reason to send this report."
+msgstr "Scegli un motivo per inviare questa segnalazione."
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Scegli un repository con un file di marketplace di plugin. Paradev sincronizza i suoi plugin ora e a ogni nuova sincronizzazione."
@@ -20771,6 +20786,9 @@ msgstr "Cambia workspace"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Passa a {nextPlanName} il {0}."
+
+msgid "Switching…"
+msgstr "Cambio in corso…"
 
 msgid "Symbol, light"
 msgstr "Simbolo, chiaro"

@@ -4,6 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { BRAND } from "@superset/shared/brand";
 import { useEffect, useState } from "react";
 import { DesktopAuthCard } from "../DesktopAuthCard";
+import { DrawnCheck } from "./components/DrawnCheck";
 
 const HAND_OFF_DELAY_MS = 2500;
 
@@ -39,15 +40,25 @@ export function DesktopRedirect({
 
 	return (
 		<DesktopAuthCard
-			title={<Trans>You're signed in</Trans>}
+			title={
+				<span className="inline-flex items-center gap-2">
+					<DrawnCheck />
+					<Trans>You're signed in</Trans>
+				</span>
+			}
 			description={
-				status === "opened" ? (
-					<Trans>You can close this tab.</Trans>
-				) : status === "not-opened" ? (
-					<Trans>Didn't open? Use the link below.</Trans>
-				) : (
-					<Trans>Opening {appName}…</Trans>
-				)
+				<span
+					key={status}
+					className="animate-in fade-in-0 duration-200 motion-reduce:animate-none"
+				>
+					{status === "opened" ? (
+						<Trans>You can close this tab.</Trans>
+					) : status === "not-opened" ? (
+						<Trans>Didn't open? Use the link below.</Trans>
+					) : (
+						<Trans>Opening {appName}…</Trans>
+					)}
+				</span>
 			}
 		>
 			<a

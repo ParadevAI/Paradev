@@ -8,6 +8,7 @@ import type { AppRouter } from "@superset/trpc";
 import type { inferRouterOutputs } from "@trpc/server";
 import { mocked } from "storybook/test";
 import { STORY_ORGANIZATION_ID, STORY_USER_ID } from "@/lib/storybook/fixtures";
+import { PENDING } from "@/lib/storybook/trpc-react";
 
 type Outputs = inferRouterOutputs<AppRouter>;
 export type ActivePlan = Outputs["billing"]["activePlan"];
@@ -113,11 +114,14 @@ export function answerAutumn(answers: Record<string, unknown>) {
 				path: string,
 			) => Promise<{ data: unknown; error: unknown }>,
 		);
-		$fetch.mockImplementation(async (path) =>
-			path in answers
-				? { data: answers[path], error: null }
-				: { data: null, error: { status: 500, message: "Unavailable" } },
-		);
+		$fetch.mockImplementation((path) => {
+			if (answers[path] === PENDING) return new Promise(() => {});
+			return Promise.resolve(
+				path in answers
+					? { data: answers[path], error: null }
+					: { data: null, error: { status: 500, message: "Unavailable" } },
+			);
+		});
 		return () => {
 			$fetch.mockImplementation(async () => ({ data: null, error: null }));
 		};

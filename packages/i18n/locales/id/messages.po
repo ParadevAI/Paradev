@@ -12118,6 +12118,9 @@ msgstr "Memuat lagi..."
 msgid "Loading more…"
 msgstr "Memuat lagi…"
 
+msgid "Loading plans"
+msgstr "Memuat paket"
+
 msgid "Loading project…"
 msgstr "Memuat proyek…"
 
@@ -15104,6 +15107,12 @@ msgstr "Membuka file"
 msgid "Opening folders"
 msgstr "Membuka folder"
 
+msgid "Opening GitHub…"
+msgstr "Membuka GitHub…"
+
+msgid "Opening Google…"
+msgstr "Membuka Google…"
+
 msgid "Opening in Chat Interface…"
 msgstr "Membuka di antarmuka chat…"
 
@@ -15754,6 +15763,9 @@ msgstr "Bayar {total}"
 msgid "Pay now"
 msgstr "Bayar sekarang"
 
+msgid "Paying…"
+msgstr "Membayar…"
+
 msgid "Payment failed."
 msgstr "Pembayaran gagal."
 
@@ -15874,6 +15886,9 @@ msgstr "Pilih lokasi proyek"
 
 msgid "Pick a reason"
 msgstr "Pilih alasan"
+
+msgid "Pick a reason to send this report."
+msgstr "Pilih alasan untuk mengirim laporan ini."
 
 msgid "Pick a repository with a plugin marketplace file. Paradev syncs its plugins now and each time you sync again."
 msgstr "Pilih repositori dengan file marketplace plugin. Paradev menyinkronkan plugin-pluginnya sekarang dan setiap kali Anda menyinkronkan lagi."
@@ -20771,6 +20786,9 @@ msgstr "Ganti workspace"
 #. placeholder {0}: formatDate(scheduledAt)
 msgid "Switches to {nextPlanName} on {0}."
 msgstr "Beralih ke {nextPlanName} pada {0}."
+
+msgid "Switching…"
+msgstr "Beralih…"
 
 msgid "Symbol, light"
 msgstr "Simbol, terang"
