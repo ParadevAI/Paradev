@@ -110,28 +110,40 @@ export function agentCliUnsupported(options: {
 	return `${options.binary} ${options.minVersion} or newer is needed for chat, and ${options.found} is installed.${upgrade}`;
 }
 
-export async function resolveAgentCli(options: {
+/** The command at once; `checked` settles when its version is known to be usable. */
+export async function startAgentCli(options: {
 	binary: string;
 	minVersion: string;
 	install?: string;
 	upgrade?: string;
 	env: () => Promise<NodeJS.ProcessEnv>;
 	signal?: AbortSignal;
-}): Promise<AgentCli> {
+}) {
 	await awaitSandboxCheckout();
 	const env = await options.env();
 	options.signal?.throwIfAborted();
 	const command = agentCliCommand(options.binary, env);
-	const found = await probeVersion(command, env, options.signal);
-	if (
-		!found ||
-		(options.minVersion !== UNGATED_VERSION &&
-			!meetsMinVersion(found, options.minVersion))
-	) {
-		throw new Error(agentCliUnsupported({ ...options, found }));
-	}
-	// Only a usable version is kept: the app can install or update the agent
-	// a moment later, and Try again must see it.
-	cache.set(command, { at: Date.now(), version: found });
-	return { command, env, version: found };
+	const checked = probeVersion(command, env, options.signal).then((found) => {
+		if (
+			!found ||
+			(options.minVersion !== UNGATED_VERSION &&
+				!meetsMinVersion(found, options.minVersion))
+		) {
+			throw new Error(agentCliUnsupported({ ...options, found }));
+		}
+		// Only a usable version is kept: the app can install or update the agent
+		// a moment later, and Try again must see it.
+		cache.set(command, { at: Date.now(), version: found });
+		return found;
+	});
+	// A start disposed before it awaits this must not leave the rejection unhandled.
+	checked.catch(() => {});
+	return { command, env, checked };
+}
+
+export async function resolveAgentCli(
+	options: Parameters<typeof startAgentCli>[0],
+): Promise<AgentCli> {
+	const { checked, ...cli } = await startAgentCli(options);
+	return { ...cli, version: await checked };
 }

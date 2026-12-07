@@ -254,10 +254,31 @@ function sessionMissing(error: unknown): boolean {
 	);
 }
 
+/** `initialize`'s answer; when the CLI check fails, its error, with the agent stopped. */
+function onceUsable(
+	initializing: Promise<unknown>,
+	verified: Promise<unknown>,
+	client: AcpRpcClient,
+): Promise<unknown> {
+	return Promise.all([initializing, verified]).then(
+		([answer]) => answer,
+		(error) =>
+			verified.then(
+				() => Promise.reject(error),
+				(unusable) => {
+					void client.close();
+					throw unusable;
+				},
+			),
+	);
+}
+
 export type AcpAdapterOptions = SpawnAcpOptions & {
 	launch?: () => Promise<
 		Pick<SpawnAcpOptions, "command" | "args" | "env"> & {
 			loginCommand?: string;
+			/** Rejects when the agent cannot run; the start fails with its error. */
+			verified?: Promise<unknown>;
 		}
 	>;
 	/** Selected for a new session that asks for no mode, when the agent offers it. */
@@ -1181,7 +1202,7 @@ export class AcpAdapter implements HarnessAdapter {
 
 		const protocolVersion =
 			this.options.protocolVersion ?? LATEST_PROTOCOL_VERSION;
-		const initialized = await client.request(
+		const initializing = client.request(
 			"initialize",
 			{
 				protocolVersion,
@@ -1201,6 +1222,9 @@ export class AcpAdapter implements HarnessAdapter {
 			},
 			this.options.startupTimeoutMs ?? STARTUP_TIMEOUT_MS,
 		);
+		const initialized = await (launch?.verified
+			? onceUsable(initializing, launch.verified, client)
+			: initializing);
 		if (this.disposed) return;
 
 		const negotiated = acpInitializeResponseSchema.safeParse(initialized);

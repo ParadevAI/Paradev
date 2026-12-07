@@ -3,7 +3,7 @@ import { createAcpAdapter } from "@superset/chat-runtime";
 import type { HostDb } from "../db";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
 import { ACP_HARNESSES } from "./acpCatalogue";
-import { type AcpLaunch, resolveAcpLaunch } from "./acpLaunch";
+import { type AcpLaunch, startAcpLaunch } from "./acpLaunch";
 import { storeAgentImage } from "./agentImages";
 import type { ChatAgentBridge } from "./chatAgentBridge";
 
@@ -36,8 +36,7 @@ export function acpHarnessFactory(
 				: {}),
 			onSpawn: (pid) => agents?.spawned(options.sessionId, pid),
 			launch: async () => {
-				const launch =
-					discovery?.launch ?? (await resolveAcpLaunch(db, options));
+				const launch = discovery?.launch ?? (await startAcpLaunch(db, options));
 				const env = launch.env;
 				if (!discovery)
 					void captureSessionAccount(

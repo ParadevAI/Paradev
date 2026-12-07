@@ -4,7 +4,7 @@ import { presetForAcpHarness } from "@superset/chat/core";
 import type { HarnessFactory } from "@superset/chat-runtime";
 import type { HostDb } from "../db";
 import { ACP_HARNESSES } from "./acpCatalogue";
-import { resolveAgentCli } from "./agentCli";
+import { startAgentCli } from "./agentCli";
 import { buildChatAgentEnv } from "./agentEnv";
 import { agentLoginCommand } from "./agentLogin";
 
@@ -22,6 +22,15 @@ export function withEnvDefaults(
 }
 
 export async function resolveAcpLaunch(
+	...args: Parameters<typeof startAcpLaunch>
+) {
+	const { verified, ...launch } = await startAcpLaunch(...args);
+	const version = await verified;
+	return { ...launch, identity: { ...launch.identity, version } };
+}
+
+/** The launch at once; `verified` rejects when the CLI is missing or too old. */
+export async function startAcpLaunch(
 	db: HostDb,
 	options: Parameters<HarnessFactory>[0],
 	projectId?: string,
@@ -29,7 +38,7 @@ export async function resolveAcpLaunch(
 ) {
 	const entry = ACP_HARNESSES[options.harness];
 	if (!entry) throw new Error("Unsupported ACP harness");
-	const cli = await resolveAgentCli({
+	const { checked: verified, ...cli } = await startAgentCli({
 		binary: entry.binary,
 		signal,
 		minVersion: entry.minVersion,
@@ -48,11 +57,12 @@ export async function resolveAcpLaunch(
 	});
 	const env = withEnvDefaults(cli.env, entry.envDefaults);
 	const loginCommand = agentLoginCommand(entry.binary, env);
-	const identity = { command: cli.command, version: cli.version };
+	const identity = { command: cli.command };
 	if (!entry.adapter)
-		return { ...cli, env, args: entry.args, loginCommand, identity };
+		return { ...cli, env, args: entry.args, loginCommand, identity, verified };
 	return {
 		identity,
+		verified,
 		command: process.execPath,
 		args: [resolveAdapterEntry(entry.adapter), ...entry.args],
 		env: {

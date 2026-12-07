@@ -590,6 +590,7 @@ function startAdapter(
 		| "startOptionsGraceMs"
 		| "launch"
 		| "protocolVersion"
+		| "createTransport"
 	> = {},
 ): { adapter: AcpAdapter; events: AdapterEvent[] } {
 	let counter = 0;
@@ -1366,6 +1367,66 @@ describe("AcpAdapter", () => {
 			expect(new Set(turnsOf(events).map((turn) => turn.id)).size).toBe(1);
 			expect(turnsOf(events).at(-1)?.status).toBe("completed");
 			await adapter.dispose();
+		});
+
+		it("opens its turn at once and initializes while the CLI check runs", async () => {
+			const agent = new FakeAcpAgent();
+			let verify = () => {};
+			const verified = new Promise<void>((resolve) => {
+				verify = resolve;
+			});
+			const { adapter, events } = startAdapter(
+				agent,
+				undefined,
+				{},
+				{ launch: async () => ({ command: "fake", verified }) },
+			);
+			prompt(adapter, "hi");
+			await flush();
+
+			expect(turnsOf(events).map((turn) => turn.status)).toEqual(["running"]);
+			expect(agent.sent.map((f) => f.method)).toEqual(["initialize"]);
+
+			verify();
+			await flush(40);
+
+			expect(turnsOf(events).at(-1)?.status).toBe("completed");
+			await adapter.dispose();
+		});
+
+		it("fails as a launch failure does when the CLI check fails, and stops the agent", async () => {
+			const run = async (launch: NonNullable<AcpAdapterOptions["launch"]>) => {
+				const agent = new FakeAcpAgent();
+				let closed = false;
+				const { adapter, events } = startAdapter(
+					agent,
+					undefined,
+					{},
+					{
+						launch,
+						createTransport: (_opts, handlers) => ({
+							...agent.transport(handlers),
+							close: async () => {
+								closed = true;
+							},
+						}),
+					},
+				);
+				prompt(adapter, "hi");
+				await flush(40);
+				await adapter.dispose();
+				return { events, closed };
+			};
+			const unusable = new Error("claude 2.0.0 or newer is needed for chat");
+			const before = await run(() => Promise.reject(unusable));
+			const after = await run(async () => ({
+				command: "fake",
+				verified: Promise.reject(unusable),
+			}));
+
+			expect(after.events).toEqual(before.events);
+			expect(turnsOf(after.events).at(-1)?.status).toBe("failed");
+			expect(after.closed).toBe(true);
 		});
 
 		it("on a resume, is sent and completes", async () => {
