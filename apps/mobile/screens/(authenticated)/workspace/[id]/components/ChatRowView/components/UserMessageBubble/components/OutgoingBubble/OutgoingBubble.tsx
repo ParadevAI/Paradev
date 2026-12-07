@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import Animated, {
+	useAnimatedStyle,
+	withTiming,
+} from "react-native-reanimated";
 import { cn } from "@/lib/utils";
 
 export function OutgoingBubble({
@@ -11,15 +14,18 @@ export function OutgoingBubble({
 	className?: string;
 	children: ReactNode;
 }) {
+	const fade = useAnimatedStyle(() => ({
+		opacity: withTiming(dimmed ? 0.55 : 1, { duration: 160 }),
+	}));
 	return (
-		<View
+		<Animated.View
 			className={cn(
 				"max-w-[82%] gap-1.5 self-end rounded-[22px] bg-[#2F2F2F] px-4 py-2.5",
-				dimmed && "opacity-55",
 				className,
 			)}
+			style={fade}
 		>
 			{children}
-		</View>
+		</Animated.View>
 	);
 }
