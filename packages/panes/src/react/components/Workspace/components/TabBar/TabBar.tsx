@@ -33,11 +33,14 @@ import type { AddTabMenuActions, PaneRegistry } from "../../../../types";
 import { PANE_DRAG_TYPE } from "../Tab/components/Pane/components/PaneHeader";
 import { TAB_DRAG_TYPE, TabItem } from "./components/TabItem";
 import {
+	ADD_TAB_SLOT_WIDTH,
 	computeInsertIndex,
+	DRAG_GUTTER_WIDTH,
 	scrollLeftToRevealTab,
 	TAB_BAR_FADE_WIDTH,
 	TAB_MAX_WIDTH,
 	TAB_MIN_WIDTH,
+	tabsFitWithAddSlot,
 } from "./utils";
 
 function drawnTabWidth(track: HTMLElement): number {
@@ -318,8 +321,42 @@ export function TabBar<TData>({
 			ComponentProps<typeof OverflowFadeContainer>["onOverflowChange"]
 		>
 	>((state) => {
-		setHasHorizontalOverflow(state.hasOverflowX);
+		if (state.hasOverflowX) setHasHorizontalOverflow(true);
 	}, []);
+
+	const tabCount = tabs.length;
+	useLayoutEffect(() => {
+		const scroller = tabsTrackRef.current?.parentElement;
+		const bar = scroller?.parentElement;
+		if (!scroller || !bar || !hasHorizontalOverflow) return;
+		const check = () => {
+			const style = getComputedStyle(scroller);
+			const gutter = bar.querySelector<HTMLElement>(
+				":scope > [data-drag-gutter]",
+			);
+			const trackWidth =
+				scroller.clientWidth -
+				Number.parseFloat(style.paddingLeft) -
+				Number.parseFloat(style.paddingRight) +
+				ADD_TAB_SLOT_WIDTH -
+				Math.max(0, bar.scrollWidth - bar.clientWidth) -
+				(gutter ? Math.max(0, DRAG_GUTTER_WIDTH - gutter.offsetWidth) : 0);
+			if (
+				tabsFitWithAddSlot({
+					tabCount,
+					tabWidth: heldTabWidth ?? TAB_MIN_WIDTH,
+					trackWidth,
+				})
+			) {
+				setHasHorizontalOverflow(false);
+			}
+		};
+		check();
+		const observer = new ResizeObserver(check);
+		observer.observe(bar);
+		observer.observe(scroller);
+		return () => observer.disconnect();
+	}, [hasHorizontalOverflow, tabCount, heldTabWidth]);
 
 	return (
 		// biome-ignore lint/a11y/noStaticElementInteractions: leaving the bar only releases held tab widths
@@ -350,7 +387,9 @@ export function TabBar<TData>({
 				observeChildren
 				onOverflowChange={handleOverflowChange}
 				style={
-					isCards ? { minWidth: TAB_MIN_WIDTH + TAB_BAR_FADE_WIDTH } : undefined
+					isCards && !dragGutter
+						? { minWidth: TAB_MIN_WIDTH + TAB_BAR_FADE_WIDTH }
+						: undefined
 				}
 				className={cn(
 					"hide-scrollbar flex w-0 min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden",
@@ -416,8 +455,9 @@ export function TabBar<TData>({
 					)}
 					{!hasHorizontalOverflow && (
 						<div
+							style={{ width: ADD_TAB_SLOT_WIDTH }}
 							className={cn(
-								"flex h-full w-10 shrink-0 items-center justify-center",
+								"flex h-full shrink-0 items-center justify-center",
 								!isCards && "pt-1",
 							)}
 						>
@@ -438,8 +478,9 @@ export function TabBar<TData>({
 			</OverflowFadeContainer>
 			{hasHorizontalOverflow && (
 				<div
+					style={{ width: ADD_TAB_SLOT_WIDTH }}
 					className={cn(
-						"no-drag flex h-full w-10 shrink-0 items-center justify-center",
+						"no-drag flex h-full shrink-0 items-center justify-center",
 						!isCards && "pt-1",
 					)}
 				>
@@ -451,8 +492,10 @@ export function TabBar<TData>({
 			)}
 			{dragGutter && (
 				<div
+					data-drag-gutter
+					style={{ width: DRAG_GUTTER_WIDTH }}
 					className={cn(
-						"drag h-full w-10 shrink-0",
+						"drag h-full min-w-2 shrink",
 						!isCards && "border-b border-border",
 					)}
 				/>

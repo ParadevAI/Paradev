@@ -36,7 +36,6 @@ import {
 	OrganizationDropdownTrigger,
 	type OrganizationDropdownVariant,
 } from "./components/OrganizationDropdownTrigger";
-import { PauseNotificationsSubMenu } from "./components/PauseNotificationsSubMenu";
 import { SubmitPromptDialog } from "./components/SubmitPromptDialog";
 
 export function OrganizationDropdown({
@@ -198,8 +197,6 @@ export function OrganizationDropdown({
 							<Trans>New window</Trans>
 						</span>
 					</DropdownMenuItem>
-
-					<PauseNotificationsSubMenu />
 
 					<HelpSubMenu onSubmitPrompt={() => setSubmitPromptOpen(true)} />
 

@@ -428,7 +428,7 @@ CLI, masaüstü uygulamasıyla birlikte gelir; tek başına da kurabilirsiniz:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 Ajanlarınızı telefonunuzdan kontrol edebilmeniz için bir iOS uygulaması da yakında geliyor.

@@ -41,7 +41,16 @@ x64 or arm64), installs Paradev under `~/superset` by default, and adds
 ### Homebrew
 
 ```bash
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
+```
+
+If you installed the CLI earlier with `brew install paradevai/tap/superset`,
+`brew upgrade` keeps it up to date and nothing needs to change. Both formulae
+install the same `paradev` and `superset` commands, so to switch to the new
+name, uninstall the old one first:
+
+```bash
+brew uninstall superset && brew install paradevai/tap/paradev
 ```
 
 ## Sign in

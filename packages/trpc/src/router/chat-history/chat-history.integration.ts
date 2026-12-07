@@ -282,6 +282,19 @@ describe("chatHistory.push", () => {
 		expect(stored.session.epoch).toBe("epoch-1");
 	});
 
+	test("stores an item with a NUL character, without it", async () => {
+		const sessionId = newSession();
+		await push(sessionId, [
+			{ seq: 1, event: sessionEvent("idle", "Title\u0000") },
+			{ seq: 2, event: agentMessage("nul", "before\u0000after") },
+		]);
+
+		const stored = await history(sessionId);
+		const item = stored.events[0]?.event;
+		expect(item?.type === "item" && item.item.text).toBe("beforeafter");
+		expect(stored.session.title).toBe("Title");
+	});
+
 	test("a new epoch starts the chat again", async () => {
 		const sessionId = newSession();
 		await push(sessionId, [

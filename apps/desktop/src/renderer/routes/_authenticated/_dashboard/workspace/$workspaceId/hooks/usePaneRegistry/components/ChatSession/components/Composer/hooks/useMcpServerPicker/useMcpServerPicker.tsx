@@ -132,7 +132,9 @@ export function useMcpServerPicker({
 				const plugin = connecting?.plugin;
 				if (!plugin) return;
 				pendingInstallRef.current = installAfterConnect(plugin).then(
-					() => markInstalled(plugin),
+					(installed) => {
+						if (installed) markInstalled(plugin);
+					},
 					() => {},
 				);
 			}}

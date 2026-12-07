@@ -111,7 +111,7 @@ export function buildDeveloperResourcesSection(): string[] {
 		`- [OAuth authorization server metadata](${MCP_AUTH_URL}/.well-known/oauth-authorization-server): RFC 8414`,
 		`- [Web Bot Auth key directory](${baseUrl}/.well-known/http-message-signatures-directory): Ed25519 keys ${BRAND.NAME}-operated agents sign requests with (RFC 9421)`,
 		`- [Agent skills](${baseUrl}/skills): official skills for the CLI and MCP server; install with \`npx skills add ${baseUrl}\``,
-		`- [CLI](${docsUrl}/cli/getting-started): \`brew install paradevai/tap/superset\` (Homebrew tap: https://github.com/paradevai/homebrew-tap) or \`curl -fsSL ${CANONICAL_URLS.MARKETING}/cli/install.sh | sh\`; reference at ${docsUrl}/cli/cli-reference`,
+		`- [CLI](${docsUrl}/cli/getting-started): \`brew install paradevai/tap/paradev\` (Homebrew tap: https://github.com/paradevai/homebrew-tap) or \`curl -fsSL ${CANONICAL_URLS.MARKETING}/cli/install.sh | sh\`; reference at ${docsUrl}/cli/cli-reference`,
 		`- [TypeScript SDK](${docsUrl}/sdk/getting-started): \`npm install @superset_sh/sdk\``,
 		`- [Docs llms.txt](${docsUrl}/llms.txt): scoped context for the documentation`,
 		`- [API llms.txt](${baseUrl}/api/llms.txt): scoped index of the API surface`,
