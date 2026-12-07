@@ -188,11 +188,8 @@ export function DiagramLightbox({
 				>
 					<Minus className="size-4" />
 				</OverlayButton>
-				<OverlayButton
-					aria-label={t({ message: "Reset zoom" })}
-					className="px-3 text-xs tabular-nums"
-					onClick={fit}
-				>
+				<OverlayButton className="px-3 text-xs tabular-nums" onClick={fit}>
+					<span className="sr-only">{t({ message: "Reset zoom" })} </span>
 					{formatPercent(view.scale, { maximumFractionDigits: 0 })}
 				</OverlayButton>
 				<OverlayButton

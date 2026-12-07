@@ -35,7 +35,6 @@ export function CommentModeButton({
 					size="sm"
 					pressed={enabled}
 					onPressedChange={onToggle}
-					aria-label={label}
 					className={cn(
 						"aria-pressed:bg-foreground/10 aria-pressed:text-foreground",
 						compact
@@ -44,6 +43,7 @@ export function CommentModeButton({
 					)}
 				>
 					<SquareMousePointer className="size-3.5" />
+					<span className="sr-only">{label}</span>
 					{openCount > 0 ? (
 						<span
 							className={cn(

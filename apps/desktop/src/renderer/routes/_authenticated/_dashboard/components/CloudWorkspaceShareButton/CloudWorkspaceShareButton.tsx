@@ -88,6 +88,7 @@ export function CloudWorkspaceShareButton({
 			<PopoverContent
 				align="end"
 				className="w-[32rem] p-0"
+				aria-label={t({ message: "Share workspace" })}
 				onInteractOutside={keepOpenForToasts}
 				onEscapeKeyDown={keepOpenWhileInviting}
 			>

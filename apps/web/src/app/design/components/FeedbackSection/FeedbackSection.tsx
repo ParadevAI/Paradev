@@ -168,7 +168,10 @@ export function FeedbackSection() {
 				)}
 			>
 				<div className="flex w-full max-w-64 flex-col items-center gap-5">
-					<Progress value={progress} />
+					<Progress
+						value={progress}
+						aria-label={i18n._(msg({ message: "Progress" }))}
+					/>
 					<div className="flex items-center gap-3 text-muted-foreground">
 						<Spinner className="size-4" />
 						<Spinner className="size-6" />

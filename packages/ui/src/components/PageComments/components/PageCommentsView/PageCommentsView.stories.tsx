@@ -112,7 +112,9 @@ const pin = (canvasElement: HTMLElement, name: string) =>
 const enterCommentMode = async (canvasElement: HTMLElement) => {
 	await pin(canvasElement, "5 comments");
 	await userEvent.click(
-		within(canvasElement).getByRole("button", { name: "Comment on this page" }),
+		within(canvasElement).getByRole("button", {
+			name: /^Comment on this page/,
+		}),
 	);
 	const page = canvasElement.querySelector("iframe")?.contentDocument;
 	if (!page) throw new Error("The page frame has no document");

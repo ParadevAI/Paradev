@@ -280,6 +280,7 @@ export function CloudWorkspacesHeader({
 														},
 													]}
 													size={16}
+													decorative
 												/>
 												<span className="min-w-0 truncate">{option.name}</span>
 											</span>

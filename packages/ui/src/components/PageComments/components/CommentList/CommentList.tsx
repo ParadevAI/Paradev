@@ -156,6 +156,7 @@ export function CommentList({
 									<Textarea
 										value={editValue}
 										onChange={(event) => setEditValue(event.target.value)}
+										aria-label={t({ message: "Edit comment" })}
 										className="min-h-16 resize-none rounded-[13px] border-[0.5px] bg-foreground/[0.02] p-2.5 text-sm shadow-none focus-visible:ring-0 dark:bg-foreground/[0.02]"
 									/>
 									<div className="flex gap-2">

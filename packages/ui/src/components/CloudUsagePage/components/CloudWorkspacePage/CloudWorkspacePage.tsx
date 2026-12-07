@@ -115,10 +115,15 @@ export function CloudWorkspacePage({
 						) : allTime.data || allTime.isError ? (
 							<Trans>Workspace</Trans>
 						) : (
-							<Skeleton
-								aria-hidden
-								className="inline-block h-7 w-48 align-middle"
-							/>
+							<>
+								<Skeleton
+									aria-hidden
+									className="inline-block h-7 w-48 align-middle"
+								/>
+								<span className="sr-only">
+									<Trans>Loading…</Trans>
+								</span>
+							</>
 						)
 					}
 					current={ref ? ref.name : <Trans>Workspace</Trans>}

@@ -18,7 +18,13 @@ export function Person({
 				className,
 			)}
 		>
-			<Avatar size="sm" fullName={name} image={image} className="shrink-0" />
+			<Avatar
+				size="sm"
+				fullName={name}
+				image={image}
+				alt=""
+				className="shrink-0"
+			/>
 			<span className="break-words">{name}</span>
 		</span>
 	);

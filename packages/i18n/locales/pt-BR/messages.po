@@ -4296,9 +4296,6 @@ msgstr "Erro de certificado"
 msgid "Chain of Thought"
 msgstr "Cadeia de raciocínio"
 
-msgid "Change assignee"
-msgstr "Alterar responsável"
-
 msgid "Change avatar"
 msgstr "Trocar o avatar"
 
@@ -4599,6 +4596,9 @@ msgstr "Verificações indisponíveis"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Escolha uma conta do {pluginLabel}"
+
+msgid "Choose a date"
+msgstr "Escolha uma data"
 
 msgid "Choose a device"
 msgstr "Escolha um dispositivo"
@@ -8370,6 +8370,9 @@ msgstr "Suporte por e-mail"
 
 msgid "Embedded browser improvements"
 msgstr "Melhorias no navegador embutido"
+
+msgid "Emoji"
+msgstr "Emoji"
 
 msgid "Empty"
 msgstr "Vazio"
@@ -18753,6 +18756,9 @@ msgstr "Secundário"
 msgid "Secret Shift Lead"
 msgstr "Líder de Turno Secreto"
 
+msgid "Section name"
+msgstr "Nome da seção"
+
 msgid "Sections"
 msgstr "Seções"
 
@@ -23296,6 +23302,9 @@ msgstr "Vercel AI Gateway"
 
 msgid "Vercel AI Gateway rejected this key."
 msgstr "O Vercel AI Gateway rejeitou esta chave."
+
+msgid "Verification code"
+msgstr "Código de verificação"
 
 msgid "Verified and saved"
 msgstr "Verificado e salvo"

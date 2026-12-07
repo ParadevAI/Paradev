@@ -1,5 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useLingui } from "@lingui/react/macro";
 import { SESSIONS_TAG_SCOPE } from "@superset/shared/workspace-tags";
 import { useCallback, useEffect, useState } from "react";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
@@ -39,6 +40,7 @@ export function SortableSectionHeader({
 	onRename,
 	onToggleCollapse,
 }: SortableSectionHeaderProps) {
+	const { t } = useLingui();
 	const { isChildDragDisabled } = useDashboardSidebarDnd();
 	const { setSectionColor } = useDashboardSidebarActions();
 	const { clearPendingSectionRename, pendingRenameSectionId } =
@@ -123,6 +125,7 @@ export function SortableSectionHeader({
 									setRenameValue(section.name);
 									setIsRenaming(false);
 								}}
+								aria-label={t({ message: "Section name" })}
 								className="-ml-1 h-5 w-full min-w-0 border-none bg-transparent px-1 py-0 text-[13px] font-medium text-muted-foreground outline-none"
 							/>
 						) : (

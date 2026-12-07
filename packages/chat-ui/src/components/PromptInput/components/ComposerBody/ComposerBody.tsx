@@ -1151,6 +1151,7 @@ export function ComposerBody({
 							"prompt-input-editor ph-no-capture",
 							inline && "prompt-input-editor-inline",
 						)}
+						aria-label={t`Prompt`}
 						spellCheck={false}
 					/>
 				}
