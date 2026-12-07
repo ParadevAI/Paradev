@@ -9011,9 +9011,6 @@ msgstr "開啟新視窗失敗：{0}"
 msgid "Failed to open new window: {message}"
 msgstr "開啟新視窗失敗：{message}"
 
-msgid "Failed to open the billing portal"
-msgstr "開啟帳單門戶失敗"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "開啟失敗：{0}"
@@ -23826,11 +23823,11 @@ msgstr "觸發器觸發時，你選的 Mac 會開啟一個新工作區，代理�
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "關閉後，任何其他來源都無法存取此裝置上的檔案和工具。你仍可從這裡連線到遠端沙箱。<0>瞭解更多<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "當總餘額（方案額度和已購額度）低於"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "當總餘額（方案額度和已購額度）低於 {threshold} 時，加值 {amount}。"
+
+msgid "When the whole balance falls below"
+msgstr "當總餘額低於"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "點選側邊欄中檢測到的埠標記時開啟的位置。"

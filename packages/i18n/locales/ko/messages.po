@@ -9011,9 +9011,6 @@ msgstr "새 창을 열지 못했습니다: {0}"
 msgid "Failed to open new window: {message}"
 msgstr "새 창을 열지 못했습니다: {message}"
 
-msgid "Failed to open the billing portal"
-msgstr "결제 포털을 열지 못했습니다"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "열지 못했습니다: {0}"
@@ -23826,11 +23823,11 @@ msgstr "트리거가 실행되면 선택한 Mac이 새 워크스페이스를 열
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "끄면 이 기기의 파일과 도구에 아무것도 접근할 수 없습니다. 여기에서 원격 샌드박스로 나가는 연결은 계속 사용할 수 있습니다. <0>자세히 알아보기<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "전체 잔액(제공량 및 크레딧)이 다음 아래로 떨어질 때"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "전체 잔액(제공량 및 크레딧)이 {threshold} 아래로 떨어지면 {amount}을(를) 추가합니다."
+
+msgid "When the whole balance falls below"
+msgstr "전체 잔액이 다음 아래로 떨어질 때"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "사이드바의 감지된 포트 배지를 클릭했을 때 열리는 위치입니다."

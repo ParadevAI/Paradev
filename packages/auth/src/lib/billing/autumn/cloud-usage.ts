@@ -268,7 +268,8 @@ export function creditsUsdOf(cloudUsage: CloudUsage): CreditsUsd {
 		),
 		purchaseMinUsd: gbHourPurchase(pack, GB_HOUR_PURCHASE.min).price,
 		purchaseMaxUsd: gbHourPurchase(pack, GB_HOUR_PURCHASE.max).price,
-		autoTopupThresholdMinUsd: gbHoursUsd(AUTO_TOPUP_THRESHOLD.min),
+		autoTopupThresholdMinUsd:
+			Math.ceil((AUTO_TOPUP_THRESHOLD.min * 60) / pack.gbMinutes) * pack.price,
 		autoTopupThresholdMaxUsd: gbHoursUsd(AUTO_TOPUP_THRESHOLD.max),
 		autoTopupDefaultUsd: {
 			thresholdUsd: gbHoursUsd(AUTO_TOPUP_DEFAULT.thresholdGbHours),

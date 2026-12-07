@@ -9011,9 +9011,6 @@ msgstr "Nie udało się otworzyć nowego okna: {0}"
 msgid "Failed to open new window: {message}"
 msgstr "Nie udało się otworzyć nowego okna: {message}"
 
-msgid "Failed to open the billing portal"
-msgstr "Nie udało się otworzyć portalu rozliczeń"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Nie udało się otworzyć: {0}"
@@ -23826,11 +23823,11 @@ msgstr "Gdy wyzwalacz zadziała, wybrany Mac otwiera nowy obszar roboczy, a agen
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Gdy wyłączone, nic innego nie ma dostępu do plików i narzędzi na tym urządzeniu. Nadal możesz łączyć się stąd ze zdalnymi sandboxami. <0>Dowiedz się więcej<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Gdy całe saldo (pula i kredyty) spadnie poniżej"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Gdy całe saldo (pula i kredyty) spadnie poniżej {threshold}, zostanie dodane {amount}."
+
+msgid "When the whole balance falls below"
+msgstr "Gdy całe saldo spadnie poniżej"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Gdzie otwierają się plakietki wykrytych portów na pasku bocznym po kliknięciu."

@@ -151,7 +151,10 @@ export function BillingSettings({
 					resetsAt={usage.resetsAt}
 					isOwner={isOwner}
 					action={limitAction}
-					isBusy={isUpgrading || !membersQuery.data}
+					isBusy={
+						limitAction?.kind === "upgrade" &&
+						(isUpgrading || membersQuery.isPending)
+					}
 					onAction={handleLimitAction}
 				/>
 			)}

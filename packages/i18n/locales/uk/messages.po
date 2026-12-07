@@ -9005,9 +9005,6 @@ msgstr "Не вдалося відкрити нове вікно: {0}"
 msgid "Failed to open new window: {message}"
 msgstr "Не вдалося відкрити нове вікно: {message}"
 
-msgid "Failed to open the billing portal"
-msgstr "Не вдалося відкрити портал оплати"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Не вдалося відкрити: {0}"
@@ -23820,11 +23817,11 @@ msgstr "Коли спрацьовує тригер, вибраний вами Ma
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Якщо вимкнено, ніщо інше не матиме доступу до файлів та інструментів на цьому пристрої. Звідси ви все одно можете під'єднуватися до віддалених пісочниць. <0>Докладніше<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Коли загальний баланс (включений обсяг і кредити) опуститься нижче"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Коли загальний баланс (включений обсяг і кредити) опуститься нижче {threshold}, буде додано {amount}."
+
+msgid "When the whole balance falls below"
+msgstr "Коли загальний баланс опуститься нижче"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Де відкриваються бейджі виявлених портів на бічній панелі, коли їх натиснути."

@@ -9011,9 +9011,6 @@ msgstr "Yeni pencere açılamadı: {0}"
 msgid "Failed to open new window: {message}"
 msgstr "Yeni pencere açılamadı: {message}"
 
-msgid "Failed to open the billing portal"
-msgstr "Faturalandırma portalı açılamadı"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Açılamadı: {0}"
@@ -23826,11 +23823,11 @@ msgstr "Bir tetikleyici çalıştığında seçtiğiniz Mac yeni bir çalışma 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Kapalıyken başka hiçbir şey bu cihazdaki dosya ve araçlara erişemez. Buradan uzak sandbox'lara yine de bağlanabilirsiniz. <0>Daha fazla bilgi<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Toplam bakiye (kota ve krediler) şunun altına düştüğünde"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Toplam bakiye (kota ve krediler) {threshold} altına düştüğünde {amount} eklenir."
+
+msgid "When the whole balance falls below"
+msgstr "Toplam bakiye şunun altına düştüğünde"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Kenar çubuğundaki algılanan port rozetlerine tıklandığında nerede açılacağı."

@@ -4,14 +4,14 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { useFormat } from "@superset/i18n/react";
 import { PLAN_PRICE_CURRENCY } from "@superset/shared/billing";
+import type { CreditQuote } from "@superset/shared/cloud-usage-api";
 import { Check } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Button } from "../../../ui/button";
 import { toast } from "../../../ui/sonner";
-import { AutoTopupDialog } from "./components/AutoTopupDialog";
+import { AutoTopupDialog, type TopupUsd } from "./components/AutoTopupDialog";
 import { BuyCreditsDialog } from "./components/BuyCreditsDialog";
 import { PRICE_FORMAT } from "./constants";
-import type { Quote } from "./hooks/useCreditQuote";
 
 interface CreditBalanceProps {
 	organizationId: string;
@@ -38,7 +38,7 @@ interface CreditBalanceProps {
 	paymentMethod: ReactNode;
 	onEditPaymentMethod: () => void;
 	/** `billing.creditQuote`. */
-	quote: (usd: number) => Promise<Quote | null>;
+	quote: (usd: number) => Promise<CreditQuote>;
 	/** The app's auth client call to a billing endpoint. */
 	post: (path: string, body: Record<string, unknown>) => Promise<unknown>;
 	/** Refetches the app's billing queries after a change. */
@@ -79,7 +79,9 @@ export function CreditBalance({
 		await refresh();
 	};
 
-	const saveTopup = async (body: Record<string, unknown>) => {
+	const saveTopup = async (
+		body: { enabled: false } | ({ enabled: true } & TopupUsd),
+	) => {
 		try {
 			await post("/autumn/setAutoTopup", { organizationId, ...body });
 			await refresh();

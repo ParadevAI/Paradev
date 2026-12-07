@@ -3,6 +3,7 @@
 import { Trans } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { PLAN_PRICE_CURRENCY } from "@superset/shared/billing";
+import type { CreditQuote } from "@superset/shared/cloud-usage-api";
 import { useEffect, useState } from "react";
 import { Button } from "../../../../../ui/button";
 import {
@@ -13,10 +14,10 @@ import {
 	DialogTitle,
 } from "../../../../../ui/dialog";
 import { PRICE_FORMAT } from "../../constants";
-import { type Quote, useCreditQuote } from "../../hooks/useCreditQuote";
+import { useCreditQuote } from "../../hooks/useCreditQuote";
 import { DollarField } from "../DollarField";
 
-interface TopupUsd {
+export interface TopupUsd {
 	thresholdUsd: number;
 	amountUsd: number;
 }
@@ -33,7 +34,7 @@ interface AutoTopupDialogProps {
 	thresholdRangeUsd: Range;
 	amountRangeUsd: Range;
 	isEnabled: boolean;
-	quote: (usd: number) => Promise<Quote | null>;
+	quote: (usd: number) => Promise<CreditQuote>;
 	onSave: (settings: TopupUsd) => Promise<void>;
 	onTurnOff: () => Promise<void>;
 }
@@ -89,11 +90,7 @@ export function AutoTopupDialog({
 					</DialogTitle>
 				</DialogHeader>
 				<DollarField
-					label={
-						<Trans>
-							When the whole balance (allowance and credits) falls below
-						</Trans>
-					}
+					label={<Trans>When the whole balance falls below</Trans>}
 					text={thresholdText}
 					onTextChange={setThresholdText}
 					onBlur={() => {

@@ -9011,9 +9011,6 @@ msgstr "Falha ao abrir uma nova janela: {0}"
 msgid "Failed to open new window: {message}"
 msgstr "Falha ao abrir uma nova janela: {message}"
 
-msgid "Failed to open the billing portal"
-msgstr "Falha ao abrir o portal de faturamento"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Falha ao abrir: {0}"
@@ -23826,11 +23823,11 @@ msgstr "Quando um gatilho dispara, o Mac escolhido abre uma nova área de trabal
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Quando desativado, nada mais consegue acessar os arquivos e ferramentas deste dispositivo. Você ainda pode se conectar a sandboxes remotos daqui. <0>Saiba mais<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Quando o saldo total (franquia e créditos) ficar abaixo de"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Quando o saldo total (franquia e créditos) ficar abaixo de {threshold}, adiciona {amount}."
+
+msgid "When the whole balance falls below"
+msgstr "Quando o saldo total ficar abaixo de"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Onde os selos de porta detectada na barra lateral abrem ao serem clicados."

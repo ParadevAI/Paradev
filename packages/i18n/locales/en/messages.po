@@ -9011,9 +9011,6 @@ msgstr "Failed to open new window: {0}"
 msgid "Failed to open new window: {message}"
 msgstr "Failed to open new window: {message}"
 
-msgid "Failed to open the billing portal"
-msgstr "Failed to open the billing portal"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Failed to open: {0}"
@@ -23826,11 +23823,11 @@ msgstr "When a trigger fires, the Mac you picked opens a new workspace and the a
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "When the whole balance (allowance and credits) falls below"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
+
+msgid "When the whole balance falls below"
+msgstr "When the whole balance falls below"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Where detected-port badges in the sidebar open when clicked."

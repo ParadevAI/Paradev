@@ -1,20 +1,18 @@
+import { errorMessage } from "@superset/i18n/errors";
+import type { CreditQuote } from "@superset/shared/cloud-usage-api";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "../../../../../ui/sonner";
 
-export interface Quote {
-	purchaseUsd: number | null;
-	thresholdUsd: number | null;
-}
-
-/** The server's quote for typed dollars: undefined while it loads, null for text that is not an amount or a failed quote. */
+/** The server's quote for typed dollars: null for text that is not an amount, undefined while it loads or when the request fails. */
 export function useCreditQuote(
 	text: string,
-	quote: (usd: number) => Promise<Quote | null>,
-): Quote | null | undefined {
+	quote: (usd: number) => Promise<CreditQuote>,
+): CreditQuote | undefined {
 	const quoteRef = useRef(quote);
 	quoteRef.current = quote;
 	const [result, setResult] = useState<{
 		text: string;
-		quote: Quote | null;
+		quote: CreditQuote;
 	} | null>(null);
 
 	useEffect(() => {
@@ -26,7 +24,7 @@ export function useCreditQuote(
 		let current = true;
 		quoteRef.current(usd).then(
 			(value) => current && setResult({ text, quote: value }),
-			() => current && setResult({ text, quote: null }),
+			(error) => current && toast.error(errorMessage(error)),
 		);
 		return () => {
 			current = false;

@@ -9011,9 +9011,6 @@ msgstr "Не удалось открыть новое окно: {0}"
 msgid "Failed to open new window: {message}"
 msgstr "Не удалось открыть новое окно: {message}"
 
-msgid "Failed to open the billing portal"
-msgstr "Не удалось открыть портал оплаты"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Не удалось открыть: {0}"
@@ -23826,11 +23823,11 @@ msgstr "Когда срабатывает триггер, выбранный Mac
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Если выключено, ничто извне не может получить доступ к файлам и инструментам на этом устройстве. Отсюда по-прежнему можно подключаться к удалённым песочницам. <0>Подробнее<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Когда общий баланс (включённый объём и кредиты) опустится ниже"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Когда общий баланс (включённый объём и кредиты) опустится ниже {threshold}, будет добавлено {amount}."
+
+msgid "When the whole balance falls below"
+msgstr "Когда общий баланс опустится ниже"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Куда ведут значки обнаруженных портов в боковой панели при клике."

@@ -9011,9 +9011,6 @@ msgstr "新規ウィンドウを開けませんでした: {0}"
 msgid "Failed to open new window: {message}"
 msgstr "新規ウィンドウを開けませんでした: {message}"
 
-msgid "Failed to open the billing portal"
-msgstr "請求ポータルを開けませんでした"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "開けませんでした: {0}"
@@ -23826,11 +23823,11 @@ msgstr "トリガーが発火すると、選んだMacが新しいワークスペ
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "オフにすると、このデバイスのファイルやツールに外部からアクセスできなくなります。ここからリモートサンドボックスへの接続は引き続き可能です。<0>詳細<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "残高全体（利用枠とクレジット）が次を下回ったとき"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "残高全体（利用枠とクレジット）が {threshold} を下回ると、{amount} を追加します。"
+
+msgid "When the whole balance falls below"
+msgstr "残高全体が次を下回ったとき"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "サイドバーの検出ポートバッジをクリックしたときの開き方。"

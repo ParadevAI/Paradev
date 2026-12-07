@@ -9011,9 +9011,6 @@ msgstr "Nepodařilo se otevřít nové okno: {0}"
 msgid "Failed to open new window: {message}"
 msgstr "Nepodařilo se otevřít nové okno: {message}"
 
-msgid "Failed to open the billing portal"
-msgstr "Nepodařilo se otevřít fakturační portál"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Nepodařilo se otevřít: {0}"
@@ -23826,11 +23823,11 @@ msgstr "Když se spouštěč spustí, Mac, který jste vybrali, otevře nový pr
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Když je vypnuto, nic jiného se nedostane k souborům a nástrojům na tomto zařízení. Odsud se stále můžete připojovat ke vzdáleným sandboxům. <0>Zjistit více<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Když celkový zůstatek (zahrnuté využití a kredity) klesne pod"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Když celkový zůstatek (zahrnuté využití a kredity) klesne pod {threshold}, přidá se {amount}."
+
+msgid "When the whole balance falls below"
+msgstr "Když celkový zůstatek klesne pod"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Kam vedou odznaky rozpoznaných portů v postranním panelu po kliknutí."

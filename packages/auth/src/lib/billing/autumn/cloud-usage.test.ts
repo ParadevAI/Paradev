@@ -368,4 +368,11 @@ describe("creditsUsdOf", () => {
 		expect(creditQuoteOf(usage, 0)?.thresholdUsd).toBeNull();
 		expect(creditQuoteOf(usage, 6001)?.thresholdUsd).toBeNull();
 	});
+
+	test("the threshold minimum shown is the smallest the quote accepts", () => {
+		const bigPack = { ...usage, pack: { gbMinutes: 600, price: 0.6 } };
+		const min = creditsUsdOf(bigPack)?.autoTopupThresholdMinUsd ?? 0;
+		expect(min).toBeCloseTo(0.6);
+		expect(creditQuoteOf(bigPack, min)?.thresholdUsd).toBeCloseTo(min);
+	});
 });

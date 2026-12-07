@@ -9011,9 +9011,6 @@ msgstr "Neues Fenster konnte nicht geöffnet werden: {0}"
 msgid "Failed to open new window: {message}"
 msgstr "Neues Fenster konnte nicht geöffnet werden: {message}"
 
-msgid "Failed to open the billing portal"
-msgstr "Das Abrechnungsportal konnte nicht geöffnet werden"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Öffnen fehlgeschlagen: {0}"
@@ -23826,11 +23823,11 @@ msgstr "Wenn ein Auslöser feuert, öffnet der gewählte Mac einen neuen Arbeits
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Wenn deaktiviert, kann nichts anderes auf die Dateien und Tools dieses Geräts zugreifen. Du kannst dich von hier aus weiterhin mit Remote-Sandboxes verbinden. <0>Mehr erfahren<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Wenn das gesamte Guthaben (Kontingent und Guthaben) unter diesen Wert fällt"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Wenn das gesamte Guthaben (Kontingent und Guthaben) unter {threshold} fällt, werden {amount} hinzugefügt."
+
+msgid "When the whole balance falls below"
+msgstr "Wenn das gesamte Guthaben unter diesen Wert fällt"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Wo Port-Badges in der Seitenleiste beim Klick geöffnet werden."

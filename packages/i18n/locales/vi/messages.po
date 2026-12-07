@@ -9011,9 +9011,6 @@ msgstr "Không thể mở cửa sổ mới: {0}"
 msgid "Failed to open new window: {message}"
 msgstr "Không thể mở cửa sổ mới: {message}"
 
-msgid "Failed to open the billing portal"
-msgstr "Không thể mở cổng thanh toán"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Không thể mở: {0}"
@@ -23826,11 +23823,11 @@ msgstr "Khi trigger kích hoạt, chiếc Mac bạn chọn mở một workspace 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Khi tắt, không gì khác có thể truy cập tệp và công cụ trên thiết bị này. Bạn vẫn có thể kết nối tới sandbox từ xa từ đây. <0>Tìm hiểu thêm<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Khi tổng số dư (hạn mức và tín dụng) xuống dưới"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Khi tổng số dư (hạn mức và tín dụng) xuống dưới {threshold}, thêm {amount}."
+
+msgid "When the whole balance falls below"
+msgstr "Khi tổng số dư xuống dưới"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Nơi mở khi nhấp vào huy hiệu cổng phát hiện được ở thanh bên."

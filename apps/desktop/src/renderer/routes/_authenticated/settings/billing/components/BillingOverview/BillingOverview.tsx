@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { errorMessage } from "@superset/i18n/errors";
 import { useFormat } from "@superset/i18n/react";
 import {
 	familyForPlan,
@@ -7,8 +8,10 @@ import {
 	subscriptionIsYearly,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
+import type { BillingPortalFlow } from "@superset/ui/billing-details";
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
+import { toast } from "@superset/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { env } from "renderer/env.renderer";
@@ -76,6 +79,15 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 			enabled: isPaymentFailing,
 		});
 	const openUrl = electronTrpc.external.openUrl.useMutation();
+	const { data: details } = cloudTrpc.billing.details.useQuery(undefined, {
+		enabled: isOwner,
+	});
+	const portal = cloudTrpc.billing.portal.useMutation();
+	const editPaymentMethod = (flowType: BillingPortalFlow) =>
+		portal
+			.mutateAsync({ flowType })
+			.then((result) => result?.url && openUrl.mutate(result.url))
+			.catch((error) => toast.error(errorMessage(error)));
 	const amountDue = outstandingInvoice
 		? formatPrice(outstandingInvoice.amountDue, outstandingInvoice.currency)
 		: null;
@@ -165,7 +177,10 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 						resetsAt={usage.resetsAt}
 						isOwner={isOwner}
 						action={limitAction}
-						isBusy={isUpgrading || !members}
+						isBusy={
+							limitAction?.kind === "upgrade" &&
+							(isUpgrading || membersQuery.isPending)
+						}
 						onAction={handleLimitAction}
 					/>
 				)}
@@ -215,9 +230,19 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 						canBuy={isOwner}
 						isBuyOpen={isBuyOpen}
 						onBuyOpenChange={setIsBuyOpen}
+						paymentMethod={details?.paymentMethod}
+						onEditPaymentMethod={() =>
+							editPaymentMethod("payment_method_update")
+						}
 					/>
 				)}
-				{showOverview && isOwner && plan !== "free" && <BillingDetails />}
+				{showOverview && isOwner && plan !== "free" && details && (
+					<BillingDetails
+						details={details}
+						onEdit={editPaymentMethod}
+						isOpeningPortal={portal.isPending}
+					/>
+				)}
 				<RecentInvoices />
 			</div>
 			<PlanChangeDialog

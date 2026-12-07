@@ -9011,9 +9011,6 @@ msgstr "Openen van nieuw venster mislukt: {0}"
 msgid "Failed to open new window: {message}"
 msgstr "Openen van nieuw venster mislukt: {message}"
 
-msgid "Failed to open the billing portal"
-msgstr "Openen van het facturatieportaal mislukt"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "Openen mislukt: {0}"
@@ -23826,11 +23823,11 @@ msgstr "Als een trigger afgaat, opent de gekozen Mac een nieuwe werkruimte en be
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Als dit uitstaat, kan niets anders bij de bestanden en tools op dit apparaat. Je kunt vanaf hier nog steeds verbinden met externe sandboxes. <0>Meer informatie<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "Wanneer het totale saldo (inbegrepen gebruik en tegoed) lager wordt dan"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "Wanneer het totale saldo (inbegrepen gebruik en tegoed) onder {threshold} komt, wordt {amount} toegevoegd."
+
+msgid "When the whole balance falls below"
+msgstr "Wanneer het totale saldo lager wordt dan"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Waar de badges van gedetecteerde poorten in de zijbalk openen bij een klik."

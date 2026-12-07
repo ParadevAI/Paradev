@@ -9011,9 +9011,6 @@ msgstr "打开新窗口失败：{0}"
 msgid "Failed to open new window: {message}"
 msgstr "打开新窗口失败：{message}"
 
-msgid "Failed to open the billing portal"
-msgstr "打开账单门户失败"
-
 #. placeholder {0}: error.message
 msgid "Failed to open: {0}"
 msgstr "打开失败：{0}"
@@ -23826,11 +23823,11 @@ msgstr "触发器触发时，你选的 Mac 会打开一个新工作区，智能�
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "关闭后，其他设备无法访问本设备上的文件和工具。你仍可以从这里连接到远程沙箱。<0>了解更多<1/></0>"
 
-msgid "When the whole balance (allowance and credits) falls below"
-msgstr "当总余额（套餐额度和已购额度）低于"
-
 msgid "When the whole balance (allowance and credits) falls below {threshold}, add {amount}."
 msgstr "当总余额（套餐额度和已购额度）低于 {threshold} 时，充值 {amount}。"
+
+msgid "When the whole balance falls below"
+msgstr "当总余额低于"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "点击侧边栏中检测到的端口标记时打开的位置。"

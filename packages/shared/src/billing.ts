@@ -527,6 +527,19 @@ export function gbHourPurchaseForUsd(
 	return { gbMinutes, price: units * pack.price };
 }
 
+/** The threshold a dollar amount sets: whole pack units, never more than the amount; null outside `AUTO_TOPUP_THRESHOLD`. */
+export function autoTopupThresholdForUsd(
+	pack: GbHourPack,
+	usd: number,
+): GbHourPack | null {
+	const units = Math.floor(usd / pack.price + WHOLE_EPSILON);
+	const gbMinutes = units * pack.gbMinutes;
+	if (units < 1) return null;
+	if (gbMinutes < AUTO_TOPUP_THRESHOLD.min * 60) return null;
+	if (gbMinutes > AUTO_TOPUP_THRESHOLD.max * 60) return null;
+	return { gbMinutes, price: units * pack.price };
+}
+
 /** The allowance fields a billing value can fail to give; the router's output lists them. */
 export const ALLOWANCE_UNAVAILABLE_FIELDS = [
 	"seats",
@@ -756,17 +769,4 @@ export function machineSpec(size: MachineSize): {
 } {
 	const vcpus = MACHINE_SIZE_VCPUS[size];
 	return { vcpus, memoryGb: vcpus * MEMORY_GB_PER_VCPU };
-}
-
-/** The threshold a dollar amount sets: whole pack units, never more than the amount; null outside `AUTO_TOPUP_THRESHOLD`. */
-export function autoTopupThresholdForUsd(
-	pack: GbHourPack,
-	usd: number,
-): GbHourPack | null {
-	const units = Math.floor(usd / pack.price + WHOLE_EPSILON);
-	const gbMinutes = units * pack.gbMinutes;
-	if (units < 1) return null;
-	if (gbMinutes < AUTO_TOPUP_THRESHOLD.min * 60) return null;
-	if (gbMinutes > AUTO_TOPUP_THRESHOLD.max * 60) return null;
-	return { gbMinutes, price: units * pack.price };
 }

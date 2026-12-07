@@ -1,1 +1,1 @@
-export { type Quote, useCreditQuote } from "./useCreditQuote";
+export { useCreditQuote } from "./useCreditQuote";

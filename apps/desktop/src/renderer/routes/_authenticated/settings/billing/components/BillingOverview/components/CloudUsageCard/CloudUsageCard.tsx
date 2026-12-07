@@ -1,15 +1,15 @@
 import { Trans } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { PaymentMethodLabel } from "@superset/ui/billing-details";
+import {
+	type BillingDetailsData,
+	PaymentMethodLabel,
+} from "@superset/ui/billing-details";
 import { BillingUsageCard, CreditBalance } from "@superset/ui/cloud-usage-page";
 import { PageLink } from "@superset/ui/page-link";
-import { toast } from "@superset/ui/sonner";
 import { Link } from "@tanstack/react-router";
 import stripeLinkIcon from "renderer/assets/stripe-link.png";
 import { useCloudUsageEnabled } from "renderer/hooks/useCloudUsageEnabled";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { electronTrpc } from "renderer/lib/electron-trpc";
 import { CARD_BRAND_ICONS } from "../../constants";
 
 interface CloudUsageCardProps {
@@ -17,6 +17,8 @@ interface CloudUsageCardProps {
 	canBuy: boolean;
 	isBuyOpen: boolean;
 	onBuyOpenChange: (open: boolean) => void;
+	paymentMethod: BillingDetailsData["paymentMethod"] | undefined;
+	onEditPaymentMethod: () => void;
 }
 
 export function CloudUsageCard({
@@ -24,6 +26,8 @@ export function CloudUsageCard({
 	canBuy,
 	isBuyOpen,
 	onBuyOpenChange,
+	paymentMethod,
+	onEditPaymentMethod,
 }: CloudUsageCardProps) {
 	const utils = cloudTrpc.useUtils();
 	const { data: usage } = cloudTrpc.billing.cloudUsage.useQuery(undefined);
@@ -31,11 +35,6 @@ export function CloudUsageCard({
 	const { data: periods } = cloudTrpc.cloud.periods.list.useQuery({
 		limit: 1,
 	});
-	const { data: details } = cloudTrpc.billing.details.useQuery(undefined, {
-		enabled: canBuy,
-	});
-	const portal = cloudTrpc.billing.portal.useMutation();
-	const openUrl = electronTrpc.external.openUrl.useMutation();
 	if (!usage) return null;
 
 	return (
@@ -59,20 +58,15 @@ export function CloudUsageCard({
 					boughtUsd={usage.bought?.remainingUsd ?? 0}
 					creditsUsd={usage.creditsUsd}
 					paymentMethod={
-						details?.paymentMethod && (
+						paymentMethod && (
 							<PaymentMethodLabel
-								paymentMethod={details.paymentMethod}
+								paymentMethod={paymentMethod}
 								linkIconSrc={stripeLinkIcon}
 								cardBrandIconSrcs={CARD_BRAND_ICONS}
 							/>
 						)
 					}
-					onEditPaymentMethod={() =>
-						portal
-							.mutateAsync({ flowType: "payment_method_update" })
-							.then((result) => result?.url && openUrl.mutate(result.url))
-							.catch((error) => toast.error(errorMessage(error)))
-					}
+					onEditPaymentMethod={onEditPaymentMethod}
 					quote={(usd) => utils.billing.creditQuote.fetch({ usd })}
 					canBuy={canBuy}
 					isBuyOpen={isBuyOpen}

@@ -4,6 +4,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { useFormat } from "@superset/i18n/react";
 import { PLAN_PRICE_CURRENCY } from "@superset/shared/billing";
+import type { CreditQuote } from "@superset/shared/cloud-usage-api";
 import { ExternalLink } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Button } from "../../../../../ui/button";
@@ -18,7 +19,7 @@ import { Label } from "../../../../../ui/label";
 import { toast } from "../../../../../ui/sonner";
 import { ToggleGroup, ToggleGroupItem } from "../../../../../ui/toggle-group";
 import { PRICE_FORMAT } from "../../constants";
-import { type Quote, useCreditQuote } from "../../hooks/useCreditQuote";
+import { useCreditQuote } from "../../hooks/useCreditQuote";
 import { DollarField } from "../DollarField";
 
 interface BuyCreditsDialogProps {
@@ -30,7 +31,7 @@ interface BuyCreditsDialogProps {
 	maxUsd: number;
 	paymentMethod: ReactNode;
 	onEditPaymentMethod: () => void;
-	quote: (usd: number) => Promise<Quote | null>;
+	quote: (usd: number) => Promise<CreditQuote>;
 	onBuy: (usd: number) => Promise<void>;
 }
 
