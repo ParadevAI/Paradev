@@ -1,5 +1,9 @@
-export const DEEP_LINK_NAVIGATE_CHANNEL = "deep-link-navigate";
-export const DEEP_LINK_READY_CHANNEL = "deep-link-ready";
+import {
+	DEEP_LINK_NAVIGATE_CHANNEL,
+	DEEP_LINK_READY_CHANNEL,
+} from "shared/deep-link-ipc";
+
+export { DEEP_LINK_NAVIGATE_CHANNEL, DEEP_LINK_READY_CHANNEL };
 
 interface DeepLinkTarget {
 	id: number;
