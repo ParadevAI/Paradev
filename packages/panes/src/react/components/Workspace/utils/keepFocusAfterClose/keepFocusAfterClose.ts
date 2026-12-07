@@ -12,7 +12,7 @@ export function keepFocusAfterClose<TData>(
 		if (active && active !== document.body) return;
 		const state = store.getState();
 		const paneId = state.getActiveTab()?.activePaneId;
-		if (paneId) state.focusPane(paneId);
+		if (paneId) state.focusPane(paneId, { onlyIfNothingFocused: true });
 	};
 	requestAnimationFrame(() => {
 		const inOpenDialog =

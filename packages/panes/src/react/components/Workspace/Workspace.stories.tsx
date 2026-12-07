@@ -1,12 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Alerter, alert } from "@superset/ui/atoms/Alert";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import type { StoreApi } from "zustand/vanilla";
+import type { WorkspaceStore } from "../../../core/store";
 import {
 	emptyState,
 	keepAliveRegistry,
 	longTitleState,
 	nestedSplitState,
 	PANES,
+	type StoryPaneData,
 	StoryWorkspace,
 	severalTabsState,
 	sideBySideState,
@@ -279,6 +282,54 @@ export const HotkeyClosedPaneReturnsFocus: Story = {
 		await waitFor(() =>
 			expect(remaining?.contains(document.activeElement)).toBe(true),
 		);
+	},
+};
+
+let hotkeyStore: StoreApi<WorkspaceStore<StoryPaneData>> | null = null;
+
+/** Focus that moves elsewhere right after a close stays there; the pane that is active next does not take it back. */
+export const FocusMovedAfterCloseStays: Story = {
+	args: {
+		initialState: sideBySideState,
+		closeHotkeys: true,
+		onStore: (store) => {
+			hotkeyStore = store;
+		},
+	},
+	decorators: [
+		(Story) => (
+			<>
+				<input aria-label="Filter" />
+				<Story />
+			</>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const filter = within(document.body).getByRole("textbox", {
+			name: "Filter",
+		});
+		const closing = (await canvas.findByText(STORE_LINE)).closest<HTMLElement>(
+			"[tabindex='-1']",
+		);
+		if (closing) await userEvent.click(closing);
+		await waitFor(() =>
+			expect(closing?.contains(document.activeElement)).toBe(true),
+		);
+		let requested = false;
+		const stop = hotkeyStore?.subscribe((state, previous) => {
+			if (!state.focusRequest || state.focusRequest === previous.focusRequest)
+				return;
+			requested = true;
+			filter.focus();
+		});
+		await userEvent.keyboard("{Meta>}w{/Meta}");
+		await waitFor(() => expect(requested).toBe(true));
+		stop?.();
+		await new Promise((resolve) =>
+			requestAnimationFrame(() => requestAnimationFrame(resolve)),
+		);
+		await expect(filter).toHaveFocus();
 	},
 };
 

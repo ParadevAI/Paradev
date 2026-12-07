@@ -8,7 +8,8 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DndProvider, type DndProviderProps } from "react-dnd";
-import { createWorkspaceStore } from "../../../core/store";
+import type { StoreApi } from "zustand/vanilla";
+import { createWorkspaceStore, type WorkspaceStore } from "../../../core/store";
 import type {
 	LayoutNode,
 	Pane,
@@ -308,17 +309,20 @@ export type StoryWorkspaceProps = Omit<
 	registry?: PaneRegistry<StoryPaneData>;
 	/** Meta+W and Meta+Shift+W close through the store, as the desktop hotkeys do. */
 	closeHotkeys?: boolean;
+	onStore?: (store: StoreApi<WorkspaceStore<StoryPaneData>>) => void;
 };
 
 export function StoryWorkspace({
 	initialState,
 	registry = storyRegistry,
 	closeHotkeys = false,
+	onStore,
 	...props
 }: StoryWorkspaceProps) {
 	const [store] = useState(() =>
 		createWorkspaceStore<StoryPaneData>({ initialState }),
 	);
+	useEffect(() => onStore?.(store), [onStore, store]);
 	useEffect(() => {
 		if (!closeHotkeys) return;
 		const onKeyDown = (event: KeyboardEvent) => {
