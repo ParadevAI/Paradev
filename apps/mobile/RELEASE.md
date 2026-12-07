@@ -38,7 +38,9 @@ credentials live in 1Password; copy them into `APP_REVIEW_EMAIL` and
 uses.
 
 Every release builds both platforms in one run of `release.yml`, from the
-state of `main` on GitHub. Bump the version on main first (see Versioning).
+state of `main` on GitHub. Bump the version on main first (see Versioning),
+and run the pre-flight below before step 1: it submits Android to Google's
+review at once.
 
 ```bash
 cd apps/mobile
@@ -62,8 +64,7 @@ fingerprint differs from the one EAS computes (dependency paths, a leftover
 `ios/` or `android/` folder), and the build fails at "Configure expo-updates".
 `--ref` runs the workflow from GitHub and uploads nothing from this machine.
 
-Before pressing submit, run the pre-flight below. Most first-submission
-rejections in this category are one of these.
+Most first-submission rejections in this category are one of these.
 
 ### Pre-flight
 
