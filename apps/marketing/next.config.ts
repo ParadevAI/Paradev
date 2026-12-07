@@ -263,7 +263,10 @@ const config: NextConfig = {
 			},
 			...MARKDOWN_TWIN_HEADER_SOURCES.map((source) => ({
 				source,
-				headers: [{ key: "Vary", value: "Accept" }],
+				headers: [
+					{ key: "Vary", value: "Accept" },
+					{ key: "X-Vary-Probe", value: "1" },
+				],
 			})),
 			{
 				source: "/(.*)",
