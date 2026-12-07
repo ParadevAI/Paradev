@@ -124,6 +124,26 @@ stamp drive.bound
 		);
 	});
 
+	test("the overlay carries each mount in once, parents first, read-only where it was", () => {
+		const read = /^\tdone < <\((findmnt .*)\)$/m.exec(overlayRoot)?.[1];
+		expect(read).toBeDefined();
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`findmnt() { printf '%s\\n' "/opt/agents ro,nosuid" "/ rw" "/dev rw,nosuid" "/dev/pts rw" "/etc/ca.pem ro"; }\n${read}`,
+			],
+			{ encoding: "utf8" },
+		);
+		expect(result.stdout.trim().split("\n")).toEqual([
+			"/ 0",
+			"/dev 0",
+			"/dev/pts 0",
+			"/etc/ca.pem 1",
+			"/opt/agents 1",
+		]);
+	});
+
 	test("the overlay's upper image is mounted through a direct-I/O loop device", () => {
 		const start = overlayRoot.indexOf("mount_upper_fs() {");
 		const image = join(
@@ -329,10 +349,7 @@ link_agents`,
 		const to = boot.indexOf(branchEnd);
 		const routing = boot.slice(from, to + branchEnd.length);
 
-		const mountUpper = /^.*mount-upper.*$/m.exec(boot)?.[0] ?? "";
-
 		test("the overlay branch is where the tests below cut it", () => {
-			expect(mountUpper).toContain("&");
 			expect(from).toBeGreaterThan(0);
 			expect(to).toBeGreaterThan(from);
 		});
@@ -346,7 +363,7 @@ link_agents`,
 			for (const [name, body] of Object.entries({
 				setup: 'echo "setup $*" >> "$CALLS"',
 				overlay:
-					'[ "$1" = status ] && { echo "$NAMESPACE"; exit 0; }; [ "$1" = mount-upper ] && exit "$UPPER_EXIT"; echo "overlay $1" >> "$CALLS"',
+					'[ "$1" = status ] && { echo "$NAMESPACE"; exit 0; }; echo "overlay $1" >> "$CALLS"',
 			})) {
 				writeFileSync(join(bin, name), `#!/usr/bin/env bash\n${body}\n`, {
 					mode: 0o755,
@@ -361,7 +378,7 @@ stamp() { echo "stamp \${1%% *}" >> "$CALLS"; }
 refuse() { echo refused >> "$CALLS"; exit 1; }
 mountpoint() { return 0; }
 findmnt() { echo overlay; }
-platform_passes() { echo platform_passes >> "$CALLS"; BUNDLE="\${SUPERSET_BUNDLE_ROOT}/current"; ${mountUpper}; }
+platform_passes() { echo platform_passes >> "$CALLS"; BUNDLE="\${SUPERSET_BUNDLE_ROOT}/current"; }
 ${routing}
 echo host-service >> "$CALLS"
 after_host_passes`,
@@ -375,7 +392,6 @@ after_host_passes`,
 						SUPERSET_WORKSPACE_DRIVE_DIR: bin,
 						SUPERSET_OVERLAY_ROOT_COMMAND: join(bin, "overlay"),
 						NAMESPACE: "none",
-						UPPER_EXIT: "0",
 						...env,
 					},
 					encoding: "utf8",
@@ -407,55 +423,6 @@ after_host_passes`,
 				run({ SUPERSET_SANDBOX_OVERLAY: "1", SUPERSET_OVERLAY_INNER: "1" }),
 			).toEqual(["stamp overlay.inside", ...afterHost]);
 		});
-
-		test("an upper image whose check or mount fails ends the boot with its status, before the overlay is entered", () => {
-			expect(run({ SUPERSET_SANDBOX_OVERLAY: "1", UPPER_EXIT: "8" })).toEqual([
-				"platform_passes",
-				"stamp overlay.enter",
-				"exit 8",
-			]);
-		});
-
-		test("an overlay script from before mount-upper leaves the mount to enter", () => {
-			expect(run({ SUPERSET_SANDBOX_OVERLAY: "1", UPPER_EXIT: "64" })).toEqual([
-				"platform_passes",
-				"stamp overlay.enter",
-				"overlay enter",
-				"exit 0",
-			]);
-		});
-
-		test.skipIf(!Bun.which("flock"))(
-			"a boot that refuses while the upper image is checked keeps the boot lock until the check ends",
-			() => {
-				const dir = mkdtempSync(join(tmpdir(), "ovl-upper-lock-"));
-				const overlay = join(dir, "overlay");
-				writeFileSync(overlay, '#!/usr/bin/env bash\nread -r _ < "$GATE"\n', {
-					mode: 0o755,
-				});
-				const result = spawnSync(
-					"bash",
-					[
-						"-c",
-						`mkfifo "$GATE"
-( exec 9> "$LOCK"; flock 9; SUPERSET_SANDBOX_OVERLAY=1; ${mountUpper}; exit 1 )
-flock -n "$LOCK" true && echo released || echo held
-echo > "$GATE"`,
-					],
-					{
-						env: {
-							PATH: process.env.PATH,
-							GATE: join(dir, "gate"),
-							LOCK: join(dir, "lock"),
-							SUPERSET_OVERLAY_ROOT_COMMAND: overlay,
-						},
-						encoding: "utf8",
-						timeout: 4_000,
-					},
-				);
-				expect(result.stdout.trim()).toBe("held");
-			},
-		);
 
 		test("a boot while the namespace is live leaves its lower alone and joins it", () => {
 			expect(run({ SUPERSET_SANDBOX_OVERLAY: "1", NAMESPACE: "live" })).toEqual(

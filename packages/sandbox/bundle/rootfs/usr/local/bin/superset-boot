@@ -170,7 +170,6 @@ if [ -z "${SUPERSET_BOOT_REEXEC:-}" ] && [ "$(self_hash)" != "$BOOT_HASH_BEFORE"
 	stamp "boot.reexec into the installed bundle's script"
 	SUPERSET_BOOT_REEXEC=1 exec "$0" "$@"
 fi
-[ "${SUPERSET_SANDBOX_OVERLAY:-}" = 1 ] && { "$SUPERSET_OVERLAY_ROOT_COMMAND" mount-upper & upper_mount=$!; }
 stamp "steps.host.start"; "$BUNDLE/setup" run-steps before-host >> "$SUPERSET_BOOT_LOG" 2>&1; stamp "steps.host.end"
 
 # --- the agent CLIs, only from the region's agent-tools drive; a boot without
@@ -221,7 +220,6 @@ elif [ "${SUPERSET_SANDBOX_OVERLAY:-}" = 1 ]; then
 		platform_passes "$@"
 	fi
 	stamp "overlay.enter"
-	[ -z "${upper_mount:-}" ] || wait "$upper_mount" || { upper_status=$?; [ "$upper_status" = 64 ] || exit "$upper_status"; }
 	SUPERSET_OVERLAY_INNER=1 exec "$SUPERSET_OVERLAY_ROOT_COMMAND" enter "$0" "$@"
 else
 	platform_passes "$@"
