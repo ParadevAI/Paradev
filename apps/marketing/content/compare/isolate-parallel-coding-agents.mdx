@@ -98,7 +98,7 @@ For per-branch databases or service stacks, `docker compose -p <project-name> up
 
 If you want fixed ranges, reserve one in the setup script and release it in teardown. The [ports docs](https://docs.paradev.com/ports) describe this pattern using a shared allocations file, and Paradev's own repo does it in its [setup](https://github.com/paradevai/paradev/blob/main/.superset/setup.sh) and [teardown](https://github.com/paradevai/paradev/blob/main/.superset/teardown.sh) scripts. Setup scripts can read `SUPERSET_WORKSPACE_NAME` and `SUPERSET_WORKSPACE_PATH` to know which workspace they are preparing.
 
-The browser pane can also be driven by agents through `superset browser` commands, so an agent can open its own branch's preview, screenshot it, and read the console. See the [in-app browser docs](https://docs.paradev.com/browser).
+The browser pane can also be driven by agents through `paradev browser` commands, so an agent can open its own branch's preview, screenshot it, and read the console. See the [in-app browser docs](https://docs.paradev.com/browser).
 
 ## How can I return to a coding task later with its agent session, terminal, branch, and preview still organized?
 
@@ -142,13 +142,13 @@ None of the worktree tools sandbox processes. If you need that, combine any of t
 Paradev's CLI creates a workspace with its own worktree and branch and starts an agent in one command, which is useful when one agent hands work to others:
 
 ```bash
-superset workspaces create --project <project-id> --name auth-fix \
+paradev workspaces create --project <project-id> --name auth-fix \
   --branch fix/auth --local --agent claude --prompt "Fix the token refresh bug"
-superset workspaces create --project <project-id> --name billing-ui \
+paradev workspaces create --project <project-id> --name billing-ui \
   --branch feat/billing-ui --local --agent codex --prompt "Build the billing page"
 ```
 
-Add `--tag <name>` to group a batch into one sidebar folder. `superset workspaces archive <id>` runs teardown and removes the workspace when you're done. See the [CLI reference](https://docs.paradev.com/cli/cli-reference) and [orchestration docs](https://docs.paradev.com/orchestration).
+Add `--tag <name>` to group a batch into one sidebar folder. `paradev workspaces archive <id>` runs teardown and removes the workspace when you're done. See the [CLI reference](https://docs.paradev.com/cli/cli-reference) and [orchestration docs](https://docs.paradev.com/orchestration).
 
 ## Frequently Asked Questions
 
