@@ -18967,7 +18967,7 @@ msgid "Send"
 msgstr "送信"
 
 msgid "Send a message to start this chat."
-msgstr "メッセージを送信してこのチャットを開始します。"
+msgstr "メッセージを送信して、このチャットを開始してください。"
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "{organizationName}への招待を送ります。48時間で失効します。"

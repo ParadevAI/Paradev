@@ -79,7 +79,9 @@ function Menu({ icon, accessibilityLabel, badge, children }: HeaderMenuProps) {
 			<DropdownMenuTrigger asChild>
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel={accessibilityLabel}
+					accessibilityLabel={
+						badge ? `${accessibilityLabel}, ${badge}` : accessibilityLabel
+					}
 					className={ITEM_CLASS}
 				>
 					{icon ? <ItemIcon as={TOOLBAR_ICONS[icon]} /> : null}
