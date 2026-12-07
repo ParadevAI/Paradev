@@ -40,7 +40,10 @@ function watchContents(contents: Electron.WebContents): void {
 			navigationCounts.set(id, navigationCountOf(contents) + 1);
 		}
 	});
-	contents.on("did-navigate", () => pageAnswers.delete(id));
+	contents.on("did-navigate", () => {
+		navigationCounts.set(id, navigationCountOf(contents) + 1);
+		pageAnswers.delete(id);
+	});
 	contents.once("destroyed", () => {
 		pageAnswers.delete(id);
 		navigationCounts.delete(id);
@@ -108,6 +111,7 @@ function startPrompt(
 		if (isDocumentNavigation(details)) abort();
 	};
 	contents.on("did-start-navigation", onNavigation);
+	contents.on("did-navigate", abort);
 	contents.once("destroyed", abort);
 	const settled = askSitePermission({
 		contents,
@@ -118,6 +122,7 @@ function startPrompt(
 		.finally(() => {
 			if (contents.isDestroyed()) return;
 			contents.off("did-start-navigation", onNavigation);
+			contents.off("did-navigate", abort);
 			contents.off("destroyed", abort);
 		})
 		.then((result) => settlePrompt(contents, subject, result, navigationCount))
@@ -169,7 +174,10 @@ async function resolveRequest(
 				navigationCount,
 			);
 		}
-		if (open.key === promptKey(decision.subject)) return open.settled;
+		const sharesOpenPrompt =
+			decision.subject.kind === "site" &&
+			open.key === promptKey(decision.subject);
+		if (sharesOpenPrompt) return open.settled;
 		await open.settled.catch(() => false);
 	}
 }
