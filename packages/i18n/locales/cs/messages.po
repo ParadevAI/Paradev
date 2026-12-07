@@ -1873,9 +1873,6 @@ msgstr "Chat nemůže uprostřed přejít k jinému poskytovateli. Začněte nov
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Chatové rozhraní pro Claude Code, Codex, OpenCode a Pi. Převezme vaše relace Claude Code."
 
-msgid "A chat takes its name from the agent."
-msgstr "Chat přebírá název od agenta."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Cloudová automatizace potřebuje prostředí nebo cloudový pracovní prostor"
 
@@ -18530,9 +18527,6 @@ msgstr "Přejít dolů"
 msgid "Scroll to Bottom"
 msgstr "Přejít dolů"
 
-msgid "Scroll to the first session"
-msgstr "Přejít na první relaci"
-
 msgid "SDK & public API"
 msgstr "SDK a veřejné API"
 
@@ -19006,6 +19000,9 @@ msgstr "Vlastní hosting"
 
 msgid "Send"
 msgstr "Odeslat"
+
+msgid "Send a message to start this chat."
+msgstr "Pošlete zprávu a začněte tento chat."
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Pošlete pozvánku do {organizationName}. Platnost vyprší za 48 hodin."
@@ -20312,8 +20309,8 @@ msgstr "Začít ze šablony"
 msgid "Start new session"
 msgstr "Spustit novou relaci"
 
-msgid "Start one with + in the tab strip."
-msgstr "Spusťte ji pomocí + v liště karet."
+msgid "Start one with +."
+msgstr "Spusťte ji pomocí +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Spustit nebo zastavit spouštěcí příkaz pracovního prostoru"

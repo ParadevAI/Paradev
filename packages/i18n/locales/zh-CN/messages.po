@@ -1873,9 +1873,6 @@ msgstr "聊天进行中无法切换到其他提供方。请开始一个新的 {l
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "适用于 Claude Code、Codex、OpenCode 和 Pi 的聊天界面。可接续你的 Claude Code 会话。"
 
-msgid "A chat takes its name from the agent."
-msgstr "聊天的名称来自智能体。"
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "云端自动化需要一个环境或一个云端工作区"
 
@@ -18530,9 +18527,6 @@ msgstr "滚动到底部"
 msgid "Scroll to Bottom"
 msgstr "滚动到底部"
 
-msgid "Scroll to the first session"
-msgstr "回到第一个会话"
-
 msgid "SDK & public API"
 msgstr "SDK与公开API"
 
@@ -19006,6 +19000,9 @@ msgstr "自托管"
 
 msgid "Send"
 msgstr "发送"
+
+msgid "Send a message to start this chat."
+msgstr "发送消息以开始此聊天。"
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "发送加入{organizationName}的邀请。48小时后过期。"
@@ -20312,8 +20309,8 @@ msgstr "从模板开始"
 msgid "Start new session"
 msgstr "开始新会话"
 
-msgid "Start one with + in the tab strip."
-msgstr "用标签栏中的+新建一个。"
+msgid "Start one with +."
+msgstr "用+新建一个。"
 
 msgid "Start or stop the workspace run command"
 msgstr "启动或停止工作区运行命令"

@@ -1873,9 +1873,6 @@ msgstr "Bir sohbet konuşmanın ortasında başka bir sağlayıcıya geçemez. Y
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Claude Code, Codex, OpenCode ve Pi için bir sohbet arayüzü. Claude Code oturumlarınızı devralır."
 
-msgid "A chat takes its name from the agent."
-msgstr "Sohbet adını ajandan alır."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Bulut otomasyonu için bir ortam veya bulut çalışma alanı gerekir"
 
@@ -18530,9 +18527,6 @@ msgstr "En alta kaydır"
 msgid "Scroll to Bottom"
 msgstr "En alta kaydır"
 
-msgid "Scroll to the first session"
-msgstr "İlk oturuma git"
-
 msgid "SDK & public API"
 msgstr "SDK ve herkese açık API"
 
@@ -19006,6 +19000,9 @@ msgstr "Kendi sunucunuzda"
 
 msgid "Send"
 msgstr "Gönder"
+
+msgid "Send a message to start this chat."
+msgstr "Bu sohbeti başlatmak için bir mesaj gönderin."
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "{organizationName} kuruluşuna katılmak için davet gönderin. 48 saat içinde sona erer."
@@ -20312,8 +20309,8 @@ msgstr "Şablondan başla"
 msgid "Start new session"
 msgstr "Yeni oturum başlat"
 
-msgid "Start one with + in the tab strip."
-msgstr "Sekme şeridindeki + ile bir tane başlatın."
+msgid "Start one with +."
+msgstr "+ ile bir tane başlatın."
 
 msgid "Start or stop the workspace run command"
 msgstr "Çalışma alanı çalıştırma komutunu başlat veya durdur"

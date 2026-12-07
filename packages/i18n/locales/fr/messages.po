@@ -1873,9 +1873,6 @@ msgstr "Un chat ne peut pas changer de fournisseur en cours de route. Démarrez 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Une interface de chat pour Claude Code, Codex, OpenCode et Pi. Reprend vos sessions Claude Code."
 
-msgid "A chat takes its name from the agent."
-msgstr "Un chat prend son nom de l'agent."
-
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Une automatisation cloud nécessite un environnement ou un espace de travail cloud"
 
@@ -18530,9 +18527,6 @@ msgstr "Aller en bas"
 msgid "Scroll to Bottom"
 msgstr "Défiler vers le bas"
 
-msgid "Scroll to the first session"
-msgstr "Aller à la première session"
-
 msgid "SDK & public API"
 msgstr "SDK et API publique"
 
@@ -19006,6 +19000,9 @@ msgstr "Auto-hébergé"
 
 msgid "Send"
 msgstr "Envoyer"
+
+msgid "Send a message to start this chat."
+msgstr "Envoyez un message pour démarrer ce chat."
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Envoyez une invitation à rejoindre {organizationName}. Elle expire dans 48 heures."
@@ -20312,8 +20309,8 @@ msgstr "Partir d'un modèle"
 msgid "Start new session"
 msgstr "Démarrer une nouvelle session"
 
-msgid "Start one with + in the tab strip."
-msgstr "Démarrez-en une avec + dans la barre d'onglets."
+msgid "Start one with +."
+msgstr "Démarrez-en une avec +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Démarrer ou arrêter la commande de l'espace de travail"
