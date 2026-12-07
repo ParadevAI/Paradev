@@ -90,18 +90,13 @@ export async function createCloudWorkspace(args: {
 		);
 	}
 
-	// An --environment id goes to create without waiting for the list, which
-	// only names it, unless an upload must not start before the id is checked.
-	const requested = options.environment?.trim();
-	const environments = api.environment.list
+	const environments = await api.environment.list
 		.query({ organizationId })
 		.catch(rethrowWithLocationHint);
-	// Read after create: until then a failed list must not count as unhandled.
-	environments.catch(() => {});
-	const environmentId =
-		requested && !options.attachment?.length
-			? requested
-			: resolveCloudEnvironment(await environments, requested).id;
+	const environment = resolveCloudEnvironment(
+		environments,
+		options.environment,
+	);
 
 	const attachmentFileIds = options.attachment?.length
 		? await uploadToCloudStorage({ api, paths: options.attachment, fetchImpl })
@@ -110,7 +105,7 @@ export async function createCloudWorkspace(args: {
 	const row = await api.cloudWorkspace.create
 		.mutate({
 			organizationId,
-			environmentId,
+			environmentId: environment.id,
 			...(options.name ? { name: options.name } : {}),
 			...(options.baseBranch ? { branch: options.baseBranch } : {}),
 			...(options.agent ? { agent: options.agent } : {}),
@@ -121,26 +116,13 @@ export async function createCloudWorkspace(args: {
 			...(attachmentFileIds.length > 0 ? { attachmentFileIds } : {}),
 			...(options.tag?.length ? { tags: options.tag } : {}),
 		})
-		.catch(async (error) => {
-			if (requested && isRefusedEnvironment(error)) {
-				resolveCloudEnvironment(await environments, requested);
-			}
-			return rethrowWithLocationHint(error);
-		});
+		.catch(rethrowWithLocationHint);
 
-	const environment = (await environments.catch(() => [])).find(
-		({ id }) => id === environmentId,
-	);
 	const links = workspaceLinks(row.id);
 	return {
 		data: { ...row, ...links },
-		message: `Provisioning cloud workspace ${row.id} on branch ${row.branch} (environment: ${environment?.name ?? environmentId})\n${links.webUrl}`,
+		message: `Provisioning cloud workspace ${row.id} on branch ${row.branch} (environment: ${environment.name})\n${links.webUrl}`,
 	};
-}
-
-function isRefusedEnvironment(error: unknown): boolean {
-	const code = error instanceof TRPCClientError ? error.data?.code : undefined;
-	return code === "NOT_FOUND" || code === "BAD_REQUEST";
 }
 
 /** Without cloud access the default location is refused; point at the others. */
