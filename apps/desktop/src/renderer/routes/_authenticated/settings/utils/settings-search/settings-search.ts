@@ -57,6 +57,7 @@ export const SETTING_ITEM_ID = {
 
 	BROWSER_HOMEPAGE: "browser-homepage",
 	BROWSER_IMPORT_HISTORY: "browser-import-history",
+	BROWSER_SITE_PERMISSIONS: "browser-site-permissions",
 
 	GIT_GITHUB_CLI: "git-github-cli",
 	GIT_BRANCH_PREFIX: "git-branch-prefix",
@@ -955,6 +956,24 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"arc",
 			"chromium",
 			"migrate",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BROWSER_SITE_PERMISSIONS,
+		section: "browser",
+		title: "Site permissions",
+		description:
+			"Sites you allowed or blocked from using your microphone, clipboard, location, or notifications",
+		keywords: [
+			"browser",
+			"permissions",
+			"site",
+			"microphone",
+			"clipboard",
+			"location",
+			"notifications",
+			"revoke",
+			"privacy",
 		],
 	},
 	{

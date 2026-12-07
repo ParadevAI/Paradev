@@ -1303,6 +1303,21 @@ msgstr "{noun, select, repository {Especifica al menos un repositorio.} channel 
 msgid "{openCount} open"
 msgstr "{openCount} abiertas"
 
+msgid "{origin} wants to know your location"
+msgstr "{origin} quiere conocer tu ubicación"
+
+msgid "{origin} wants to open another app"
+msgstr "{origin} quiere abrir otra aplicación"
+
+msgid "{origin} wants to see text you copied"
+msgstr "{origin} quiere ver el texto que copiaste"
+
+msgid "{origin} wants to show notifications"
+msgstr "{origin} quiere mostrar notificaciones"
+
+msgid "{origin} wants to use your microphone"
+msgstr "{origin} quiere usar tu micrófono"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} hace lo contrario."
 
@@ -3774,6 +3789,9 @@ msgstr "Bloquear contenido en cualquier página"
 msgid "blocked"
 msgstr "bloqueada"
 
+msgid "Blocked"
+msgstr "Bloqueado"
+
 msgctxt "pull request status"
 msgid "Blocked"
 msgstr "Bloqueada"
@@ -4818,6 +4836,9 @@ msgstr "Haz clic para copiar el ID de la sesión (retómala con `claude --resume
 
 msgid "Click two commits to define the range."
 msgstr "Haz clic en dos commits para definir el intervalo."
+
+msgid "Clipboard"
+msgstr "Portapapeles"
 
 msgid "Clone"
 msgstr "Clonar"
@@ -11207,6 +11228,9 @@ msgstr "Copia las cookies de tu perfil \"{profileName}\" al navegador de la app.
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Ya está vinculada a una organización de la que no eres miembro. Pide a su propietario que te invite."
 
+msgid "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+msgstr "Está insertado en {topOrigin}. Tu respuesta solo se aplica mientras esta página esté abierta."
+
 msgid "It is linked to {organization}."
 msgstr "Está vinculada a {organization}."
 
@@ -11844,6 +11868,9 @@ msgstr "Enlazar tarea"
 msgid "Link this task"
 msgstr "Vincular esta tarea"
 
+msgid "Link: {url}"
+msgstr "Enlace: {url}"
+
 msgid "Linked {slug} to workspace"
 msgstr "{slug} enlazado al espacio de trabajo"
 
@@ -12179,6 +12206,10 @@ msgstr "En local, en un host o en la nube"
 msgid "localhost:{0} is in use on this computer."
 msgstr "localhost:{0} ya está en uso en este equipo."
 
+msgid "Location"
+msgstr "Ubicación"
+
+msgctxt "geolocation"
 msgid "Location"
 msgstr "Ubicación"
 
@@ -13877,6 +13908,9 @@ msgstr "Ningún puesto encaja conmigo. ¿Debería escribirles igualmente?"
 
 msgid "No runs yet"
 msgstr "Aún no hay ejecuciones"
+
+msgid "No saved site permissions."
+msgstr "No hay permisos de sitios guardados."
 
 msgid "No saved workspaces"
 msgstr "No hay espacios de trabajo guardados"
@@ -17206,6 +17240,9 @@ msgstr "Saldo restante"
 msgid "rematch"
 msgstr "revancha"
 
+msgid "Remember this decision"
+msgstr "Recordar esta decisión"
+
 msgid "remote"
 msgstr "remoto"
 
@@ -19814,6 +19851,9 @@ msgstr "Una pestaña + paneles"
 msgid "Single-select"
 msgstr "Selección única"
 
+msgid "Site permissions"
+msgstr "Permisos de sitios"
+
 msgid "Site-wide telemetry · {range}"
 msgstr "Telemetría de todo el sitio · {range}"
 
@@ -19822,6 +19862,9 @@ msgstr "Telemetría de todo el sitio · desde siempre"
 
 msgid "Sitemap"
 msgstr "Mapa del sitio"
+
+msgid "Sites you allowed or blocked. Remove a site to be asked again."
+msgstr "Sitios que permitiste o bloqueaste. Quita un sitio para que se te vuelva a preguntar."
 
 msgid "Six levels of factory autonomy"
 msgstr "Seis niveles de autonomía de la fábrica"

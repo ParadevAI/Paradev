@@ -1303,6 +1303,21 @@ msgstr "{noun, select, repository {Zadejte alespoň jeden repozitář.} channel 
 msgid "{openCount} open"
 msgstr "{openCount} otevřených"
 
+msgid "{origin} wants to know your location"
+msgstr "{origin} chce znát vaši polohu"
+
+msgid "{origin} wants to open another app"
+msgstr "{origin} chce otevřít jinou aplikaci"
+
+msgid "{origin} wants to see text you copied"
+msgstr "{origin} chce vidět text, který jste zkopírovali"
+
+msgid "{origin} wants to show notifications"
+msgstr "{origin} chce zobrazovat oznámení"
+
+msgid "{origin} wants to use your microphone"
+msgstr "{origin} chce používat váš mikrofon"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} udělá opak."
 
@@ -3774,6 +3789,9 @@ msgstr "Blokovat obsah na libovolné stránce"
 msgid "blocked"
 msgstr "zablokováno"
 
+msgid "Blocked"
+msgstr "Blokováno"
+
 msgctxt "pull request status"
 msgid "Blocked"
 msgstr "Blokováno"
@@ -4818,6 +4836,9 @@ msgstr "Kliknutím zkopírujete ID relace (pokračování přes `claude --resume
 
 msgid "Click two commits to define the range."
 msgstr "Kliknutím na dva commity určíte rozsah."
+
+msgid "Clipboard"
+msgstr "Schránka"
 
 msgid "Clone"
 msgstr "Naklonovat"
@@ -11207,6 +11228,9 @@ msgstr "Zkopíruje soubory cookie z vašeho profilu „{profileName}“ do prohl
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Je už propojeno s organizací, jejímž nejste členem. Požádejte jejího vlastníka o pozvánku."
 
+msgid "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+msgstr "Je vložena do {topOrigin}. Vaše odpověď platí, jen dokud je tato stránka otevřená."
+
 msgid "It is linked to {organization}."
 msgstr "Je propojeno s {organization}."
 
@@ -11844,6 +11868,9 @@ msgstr "Propojit úkol"
 msgid "Link this task"
 msgstr "Propojit tento úkol"
 
+msgid "Link: {url}"
+msgstr "Odkaz: {url}"
+
 msgid "Linked {slug} to workspace"
 msgstr "{slug} propojeno s pracovním prostorem"
 
@@ -12181,6 +12208,10 @@ msgstr "localhost:{0} se na tomto počítači už používá."
 
 msgid "Location"
 msgstr "Umístění"
+
+msgctxt "geolocation"
+msgid "Location"
+msgstr "Poloha"
 
 msgid "Location & checkout"
 msgstr "Umístění a checkout"
@@ -13877,6 +13908,9 @@ msgstr "Žádná pozice mi nesedí. Mám se i tak ozvat?"
 
 msgid "No runs yet"
 msgstr "Zatím žádné běhy"
+
+msgid "No saved site permissions."
+msgstr "Žádná uložená oprávnění webů."
 
 msgid "No saved workspaces"
 msgstr "Žádné uložené pracovní prostory"
@@ -17206,6 +17240,9 @@ msgstr "Zbývající zůstatek"
 msgid "rematch"
 msgstr "odveta"
 
+msgid "Remember this decision"
+msgstr "Zapamatovat toto rozhodnutí"
+
 msgid "remote"
 msgstr "vzdálená"
 
@@ -19814,6 +19851,9 @@ msgstr "Jedna karta + panely"
 msgid "Single-select"
 msgstr "Výběr jedné možnosti"
 
+msgid "Site permissions"
+msgstr "Oprávnění webů"
+
 msgid "Site-wide telemetry · {range}"
 msgstr "Telemetrie celého webu · {range}"
 
@@ -19822,6 +19862,9 @@ msgstr "Telemetrie celého webu · celkově"
 
 msgid "Sitemap"
 msgstr "Mapa webu"
+
+msgid "Sites you allowed or blocked. Remove a site to be asked again."
+msgstr "Weby, které jste povolili nebo zablokovali. Odeberte web, aby se vás znovu zeptal."
 
 msgid "Six levels of factory autonomy"
 msgstr "Šest úrovní autonomie továrny"

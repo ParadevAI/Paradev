@@ -1303,6 +1303,21 @@ msgstr "{noun, select, repository {Укажите хотя бы один реп�
 msgid "{openCount} open"
 msgstr "{openCount} открыто"
 
+msgid "{origin} wants to know your location"
+msgstr "{origin} запрашивает ваше местоположение"
+
+msgid "{origin} wants to open another app"
+msgstr "{origin} хочет открыть другое приложение"
+
+msgid "{origin} wants to see text you copied"
+msgstr "{origin} хочет увидеть скопированный вами текст"
+
+msgid "{origin} wants to show notifications"
+msgstr "{origin} хочет показывать уведомления"
+
+msgid "{origin} wants to use your microphone"
+msgstr "{origin} хочет использовать ваш микрофон"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} делает наоборот."
 
@@ -3774,6 +3789,9 @@ msgstr "Блокировать контент на любой странице"
 msgid "blocked"
 msgstr "заблокирован"
 
+msgid "Blocked"
+msgstr "Заблокировано"
+
 msgctxt "pull request status"
 msgid "Blocked"
 msgstr "Заблокирован"
@@ -4818,6 +4836,9 @@ msgstr "Нажмите, чтобы скопировать ID сессии (во�
 
 msgid "Click two commits to define the range."
 msgstr "Кликните по двум коммитам, чтобы задать диапазон."
+
+msgid "Clipboard"
+msgstr "Буфер обмена"
 
 msgid "Clone"
 msgstr "Клонировать"
@@ -11207,6 +11228,9 @@ msgstr "Cookie из вашего профиля «{profileName}» копирую
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Она уже привязана к организации, в которой вы не состоите. Попросите владельца пригласить вас."
 
+msgid "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+msgstr "Страница встроена в {topOrigin}. Ваш ответ действует, только пока эта страница открыта."
+
 msgid "It is linked to {organization}."
 msgstr "Она привязана к {organization}."
 
@@ -11844,6 +11868,9 @@ msgstr "Привязать задачу"
 msgid "Link this task"
 msgstr "Связать эту задачу"
 
+msgid "Link: {url}"
+msgstr "Ссылка: {url}"
+
 msgid "Linked {slug} to workspace"
 msgstr "{slug} привязана к рабочей области"
 
@@ -12181,6 +12208,10 @@ msgstr "localhost:{0} уже занят на этом компьютере."
 
 msgid "Location"
 msgstr "Расположение"
+
+msgctxt "geolocation"
+msgid "Location"
+msgstr "Местоположение"
 
 msgid "Location & checkout"
 msgstr "Расположение и выгрузка"
@@ -13877,6 +13908,9 @@ msgstr "Мне не подходит ни одна вакансия. Стоит 
 
 msgid "No runs yet"
 msgstr "Запусков пока нет"
+
+msgid "No saved site permissions."
+msgstr "Нет сохранённых разрешений сайтов."
 
 msgid "No saved workspaces"
 msgstr "Нет сохранённых рабочих областей"
@@ -17206,6 +17240,9 @@ msgstr "Оставшийся баланс"
 msgid "rematch"
 msgstr "реванш"
 
+msgid "Remember this decision"
+msgstr "Запомнить это решение"
+
 msgid "remote"
 msgstr "удалённая"
 
@@ -19814,6 +19851,9 @@ msgstr "Одна вкладка + панели"
 msgid "Single-select"
 msgstr "Одиночный выбор"
 
+msgid "Site permissions"
+msgstr "Разрешения сайтов"
+
 msgid "Site-wide telemetry · {range}"
 msgstr "Телеметрия по всему сайту · {range}"
 
@@ -19822,6 +19862,9 @@ msgstr "Телеметрия по всему сайту · за всё врем�
 
 msgid "Sitemap"
 msgstr "Карта сайта"
+
+msgid "Sites you allowed or blocked. Remove a site to be asked again."
+msgstr "Сайты, которым вы разрешили или запретили доступ. Удалите сайт, чтобы вас спросили снова."
 
 msgid "Six levels of factory autonomy"
 msgstr "Шесть уровней автономности фабрики"

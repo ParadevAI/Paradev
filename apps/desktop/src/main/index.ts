@@ -63,6 +63,7 @@ import {
 	movePaneSitesOnce,
 } from "./lib/browser/move-pane-sites";
 import { preparePaneSessions } from "./lib/browser/pane-session";
+import { installPermissionHandlers } from "./lib/browser/site-permissions/install-permission-handlers";
 import {
 	installBundledCliShim,
 	installBundledPdevShim,
@@ -592,6 +593,7 @@ if (!gotTheLock) {
 		sweepNetworkLogs();
 		sweepDevAppProfiles();
 
+		await installPermissionHandlers();
 		preparePaneSessions();
 		await loadWebviewBrowserExtension();
 		initBrowserExtensionHost();

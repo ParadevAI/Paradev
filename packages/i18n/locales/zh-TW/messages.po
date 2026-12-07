@@ -1303,6 +1303,21 @@ msgstr "{noun, select, repository {請至少指定一個倉庫。} channel {請�
 msgid "{openCount} open"
 msgstr "{openCount}項已開啟"
 
+msgid "{origin} wants to know your location"
+msgstr "{origin} 想要取得你的位置"
+
+msgid "{origin} wants to open another app"
+msgstr "{origin} 想要開啟其他應用程式"
+
+msgid "{origin} wants to see text you copied"
+msgstr "{origin} 想要查看你複製的文字"
+
+msgid "{origin} wants to show notifications"
+msgstr "{origin} 想要顯示通知"
+
+msgid "{origin} wants to use your microphone"
+msgstr "{origin} 想要使用你的麥克風"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} 執行相反的操作。"
 
@@ -3774,6 +3789,9 @@ msgstr "封鎖任何網頁上的內容"
 msgid "blocked"
 msgstr "已阻止"
 
+msgid "Blocked"
+msgstr "已封鎖"
+
 msgctxt "pull request status"
 msgid "Blocked"
 msgstr "已封鎖"
@@ -4818,6 +4836,9 @@ msgstr "點選複製會話ID（使用`claude --resume <id>`恢復）。"
 
 msgid "Click two commits to define the range."
 msgstr "點選兩個提交以確定範圍。"
+
+msgid "Clipboard"
+msgstr "剪貼簿"
 
 msgid "Clone"
 msgstr "克隆"
@@ -11207,6 +11228,9 @@ msgstr "將你的「{profileName}」設定檔中的 Cookie 複製到應用程式
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "此訂閱已連結到你不是成員的組織。請該組織的擁有者邀請你。"
 
+msgid "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+msgstr "它嵌入在 {topOrigin} 中。你的選擇僅在此頁面開啟期間有效。"
+
 msgid "It is linked to {organization}."
 msgstr "已連結到 {organization}。"
 
@@ -11844,6 +11868,9 @@ msgstr "關聯任務"
 msgid "Link this task"
 msgstr "連結此任務"
 
+msgid "Link: {url}"
+msgstr "連結：{url}"
+
 msgid "Linked {slug} to workspace"
 msgstr "已將{slug}關聯到工作區"
 
@@ -12179,6 +12206,10 @@ msgstr "本機、主機上或雲端"
 msgid "localhost:{0} is in use on this computer."
 msgstr "此電腦上的 localhost:{0} 已被使用。"
 
+msgid "Location"
+msgstr "位置"
+
+msgctxt "geolocation"
 msgid "Location"
 msgstr "位置"
 
@@ -13877,6 +13908,9 @@ msgstr "沒有適合我的職位，還可以聯絡你們嗎？"
 
 msgid "No runs yet"
 msgstr "還沒有執行過"
+
+msgid "No saved site permissions."
+msgstr "沒有已儲存的網站權限。"
 
 msgid "No saved workspaces"
 msgstr "沒有已儲存的工作區"
@@ -17206,6 +17240,9 @@ msgstr "剩餘餘額"
 msgid "rematch"
 msgstr "再來一局"
 
+msgid "Remember this decision"
+msgstr "記住此決定"
+
 msgid "remote"
 msgstr "遠端"
 
@@ -19814,6 +19851,9 @@ msgstr "單分頁+窗格"
 msgid "Single-select"
 msgstr "單選"
 
+msgid "Site permissions"
+msgstr "網站權限"
+
 msgid "Site-wide telemetry · {range}"
 msgstr "全站遙測 · {range}"
 
@@ -19822,6 +19862,9 @@ msgstr "全站遙測 · 全部時間"
 
 msgid "Sitemap"
 msgstr "網站地圖"
+
+msgid "Sites you allowed or blocked. Remove a site to be asked again."
+msgstr "你允許或封鎖的網站。移除網站後會再次詢問。"
 
 msgid "Six levels of factory autonomy"
 msgstr "工廠自主的六個等級"

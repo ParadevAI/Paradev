@@ -1303,6 +1303,21 @@ msgstr "{noun, select, repository {Geef minstens één repository op.} channel {
 msgid "{openCount} open"
 msgstr "{openCount} open"
 
+msgid "{origin} wants to know your location"
+msgstr "{origin} wil je locatie weten"
+
+msgid "{origin} wants to open another app"
+msgstr "{origin} wil een andere app openen"
+
+msgid "{origin} wants to see text you copied"
+msgstr "{origin} wil tekst zien die je hebt gekopieerd"
+
+msgid "{origin} wants to show notifications"
+msgstr "{origin} wil meldingen tonen"
+
+msgid "{origin} wants to use your microphone"
+msgstr "{origin} wil je microfoon gebruiken"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} doet het omgekeerde."
 
@@ -3774,6 +3789,9 @@ msgstr "Content blokkeren op elke pagina"
 msgid "blocked"
 msgstr "geblokkeerd"
 
+msgid "Blocked"
+msgstr "Geblokkeerd"
+
 msgctxt "pull request status"
 msgid "Blocked"
 msgstr "Geblokkeerd"
@@ -4818,6 +4836,9 @@ msgstr "Klik om de sessie-ID te kopiëren (hervatten met `claude --resume <id>`)
 
 msgid "Click two commits to define the range."
 msgstr "Klik op twee commits om het bereik te bepalen."
+
+msgid "Clipboard"
+msgstr "Klembord"
 
 msgid "Clone"
 msgstr "Klonen"
@@ -11207,6 +11228,9 @@ msgstr "De cookies uit je profiel \"{profileName}\" worden gekopieerd naar de br
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Het is al gekoppeld aan een organisatie waarvan je geen lid bent. Vraag de eigenaar om je uit te nodigen."
 
+msgid "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+msgstr "Het is ingesloten in {topOrigin}. Je antwoord geldt alleen zolang deze pagina open is."
+
 msgid "It is linked to {organization}."
 msgstr "Het is gekoppeld aan {organization}."
 
@@ -11844,6 +11868,9 @@ msgstr "Taak koppelen"
 msgid "Link this task"
 msgstr "Deze taak koppelen"
 
+msgid "Link: {url}"
+msgstr "Link: {url}"
+
 msgid "Linked {slug} to workspace"
 msgstr "{slug} gekoppeld aan werkruimte"
 
@@ -12179,6 +12206,10 @@ msgstr "Lokaal, op een host of in de cloud"
 msgid "localhost:{0} is in use on this computer."
 msgstr "localhost:{0} is al in gebruik op deze computer."
 
+msgid "Location"
+msgstr "Locatie"
+
+msgctxt "geolocation"
 msgid "Location"
 msgstr "Locatie"
 
@@ -13877,6 +13908,9 @@ msgstr "Geen enkele vacature past bij mij. Moet ik toch contact opnemen?"
 
 msgid "No runs yet"
 msgstr "Nog geen runs"
+
+msgid "No saved site permissions."
+msgstr "Geen opgeslagen sitemachtigingen."
 
 msgid "No saved workspaces"
 msgstr "Geen opgeslagen werkruimtes"
@@ -17206,6 +17240,9 @@ msgstr "Resterend saldo"
 msgid "rematch"
 msgstr "revanche"
 
+msgid "Remember this decision"
+msgstr "Deze keuze onthouden"
+
 msgid "remote"
 msgstr "remote"
 
@@ -19814,6 +19851,9 @@ msgstr "Eén tabblad + panelen"
 msgid "Single-select"
 msgstr "Eén keuze"
 
+msgid "Site permissions"
+msgstr "Sitemachtigingen"
+
 msgid "Site-wide telemetry · {range}"
 msgstr "Telemetrie sitebreed · {range}"
 
@@ -19822,6 +19862,9 @@ msgstr "Telemetrie sitebreed · aller tijden"
 
 msgid "Sitemap"
 msgstr "Sitemap"
+
+msgid "Sites you allowed or blocked. Remove a site to be asked again."
+msgstr "Sites die je hebt toegestaan of geblokkeerd. Verwijder een site om het opnieuw gevraagd te krijgen."
 
 msgid "Six levels of factory autonomy"
 msgstr "Zes niveaus van fabrieksautonomie"

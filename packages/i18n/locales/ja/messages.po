@@ -1303,6 +1303,21 @@ msgstr "{noun, select, repository {リポジトリを1つ以上指定してく�
 msgid "{openCount} open"
 msgstr "{openCount}件通過"
 
+msgid "{origin} wants to know your location"
+msgstr "{origin} が位置情報へのアクセスを求めています"
+
+msgid "{origin} wants to open another app"
+msgstr "{origin} が別のアプリを開こうとしています"
+
+msgid "{origin} wants to see text you copied"
+msgstr "{origin} がコピーしたテキストの読み取りを求めています"
+
+msgid "{origin} wants to show notifications"
+msgstr "{origin} が通知の表示を求めています"
+
+msgid "{origin} wants to use your microphone"
+msgstr "{origin} がマイクの使用を求めています"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} はその逆の動作をします。"
 
@@ -3774,6 +3789,9 @@ msgstr "すべてのページでコンテンツをブロックする"
 msgid "blocked"
 msgstr "ブロック"
 
+msgid "Blocked"
+msgstr "ブロック済み"
+
 msgctxt "pull request status"
 msgid "Blocked"
 msgstr "ブロック中"
@@ -4818,6 +4836,9 @@ msgstr "クリックでセッションIDをコピーします(`claude --resume <
 
 msgid "Click two commits to define the range."
 msgstr "2つのコミットをクリックして範囲を指定してください。"
+
+msgid "Clipboard"
+msgstr "クリップボード"
 
 msgid "Clone"
 msgstr "クローン"
@@ -11207,6 +11228,9 @@ msgstr "\"{profileName}\" プロファイルの Cookie をアプリ内ブラウ�
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "このサブスクリプションは、あなたがメンバーではない組織にすでにリンクされています。組織のオーナーに招待を依頼してください。"
 
+msgid "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+msgstr "このページは {topOrigin} に埋め込まれています。回答はこのページを開いている間だけ有効です。"
+
 msgid "It is linked to {organization}."
 msgstr "{organization} にリンクされています。"
 
@@ -11844,6 +11868,9 @@ msgstr "タスクをリンク"
 msgid "Link this task"
 msgstr "このタスクをリンク"
 
+msgid "Link: {url}"
+msgstr "リンク: {url}"
+
 msgid "Linked {slug} to workspace"
 msgstr "{slug}をワークスペースにリンクしました"
 
@@ -12181,6 +12208,10 @@ msgstr "localhost:{0} はこのコンピューターで使用中です。"
 
 msgid "Location"
 msgstr "場所"
+
+msgctxt "geolocation"
+msgid "Location"
+msgstr "位置情報"
 
 msgid "Location & checkout"
 msgstr "場所とチェックアウト"
@@ -13877,6 +13908,9 @@ msgstr "合うポジションがありません。それでも連絡してよい
 
 msgid "No runs yet"
 msgstr "実行はまだありません"
+
+msgid "No saved site permissions."
+msgstr "保存されたサイトの権限はありません。"
 
 msgid "No saved workspaces"
 msgstr "保存されたワークスペースはありません"
@@ -17206,6 +17240,9 @@ msgstr "残高"
 msgid "rematch"
 msgstr "再戦"
 
+msgid "Remember this decision"
+msgstr "この選択を記憶する"
+
 msgid "remote"
 msgstr "リモート"
 
@@ -19814,6 +19851,9 @@ msgstr "単一タブ + ペイン"
 msgid "Single-select"
 msgstr "単一選択"
 
+msgid "Site permissions"
+msgstr "サイトの権限"
+
 msgid "Site-wide telemetry · {range}"
 msgstr "サイト全体のテレメトリ · {range}"
 
@@ -19822,6 +19862,9 @@ msgstr "サイト全体のテレメトリ · 全期間"
 
 msgid "Sitemap"
 msgstr "サイトマップ"
+
+msgid "Sites you allowed or blocked. Remove a site to be asked again."
+msgstr "許可またはブロックしたサイトです。サイトを削除すると、再度確認されます。"
 
 msgid "Six levels of factory autonomy"
 msgstr "工場の自律性、6つのレベル"

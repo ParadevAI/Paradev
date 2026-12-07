@@ -1303,6 +1303,21 @@ msgstr "{noun, select, repository {Tentukan minimal satu repositori.} channel {T
 msgid "{openCount} open"
 msgstr "{openCount} terbuka"
 
+msgid "{origin} wants to know your location"
+msgstr "{origin} ingin mengetahui lokasi Anda"
+
+msgid "{origin} wants to open another app"
+msgstr "{origin} ingin membuka aplikasi lain"
+
+msgid "{origin} wants to see text you copied"
+msgstr "{origin} ingin melihat teks yang Anda salin"
+
+msgid "{origin} wants to show notifications"
+msgstr "{origin} ingin menampilkan notifikasi"
+
+msgid "{origin} wants to use your microphone"
+msgstr "{origin} ingin menggunakan mikrofon Anda"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} melakukan sebaliknya."
 
@@ -3774,6 +3789,9 @@ msgstr "Memblokir konten di halaman mana pun"
 msgid "blocked"
 msgstr "terblokir"
 
+msgid "Blocked"
+msgstr "Diblokir"
+
 msgctxt "pull request status"
 msgid "Blocked"
 msgstr "Diblokir"
@@ -4818,6 +4836,9 @@ msgstr "Klik untuk menyalin ID sesi (lanjutkan dengan `claude --resume <id>`)."
 
 msgid "Click two commits to define the range."
 msgstr "Klik dua commit untuk menentukan rentangnya."
+
+msgid "Clipboard"
+msgstr "Papan klip"
 
 msgid "Clone"
 msgstr "Clone"
@@ -11207,6 +11228,9 @@ msgstr "Menyalin cookie dari profil \"{profileName}\" Anda ke browser di dalam a
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Langganan ini sudah terhubung ke organisasi yang bukan tempat Anda menjadi anggota. Minta pemiliknya untuk mengundang Anda."
 
+msgid "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+msgstr "Halaman ini disematkan di {topOrigin}. Jawaban Anda hanya berlaku selama halaman ini terbuka."
+
 msgid "It is linked to {organization}."
 msgstr "Terhubung ke {organization}."
 
@@ -11844,6 +11868,9 @@ msgstr "Tautkan tugas"
 msgid "Link this task"
 msgstr "Tautkan tugas ini"
 
+msgid "Link: {url}"
+msgstr "Tautan: {url}"
+
 msgid "Linked {slug} to workspace"
 msgstr "{slug} ditautkan ke workspace"
 
@@ -12179,6 +12206,10 @@ msgstr "Lokal, di host, atau di cloud"
 msgid "localhost:{0} is in use on this computer."
 msgstr "localhost:{0} sedang dipakai di komputer ini."
 
+msgid "Location"
+msgstr "Lokasi"
+
+msgctxt "geolocation"
 msgid "Location"
 msgstr "Lokasi"
 
@@ -13877,6 +13908,9 @@ msgstr "Tidak ada posisi yang cocok untuk saya. Apakah saya tetap boleh menghubu
 
 msgid "No runs yet"
 msgstr "Belum ada run"
+
+msgid "No saved site permissions."
+msgstr "Tidak ada izin situs yang disimpan."
 
 msgid "No saved workspaces"
 msgstr "Tidak ada workspace tersimpan"
@@ -17206,6 +17240,9 @@ msgstr "Sisa saldo"
 msgid "rematch"
 msgstr "tanding ulang"
 
+msgid "Remember this decision"
+msgstr "Ingat keputusan ini"
+
 msgid "remote"
 msgstr "remote"
 
@@ -19814,6 +19851,9 @@ msgstr "Satu tab + panel"
 msgid "Single-select"
 msgstr "Pilih satu"
 
+msgid "Site permissions"
+msgstr "Izin situs"
+
 msgid "Site-wide telemetry · {range}"
 msgstr "Telemetri seluruh situs · {range}"
 
@@ -19822,6 +19862,9 @@ msgstr "Telemetri seluruh situs · sepanjang waktu"
 
 msgid "Sitemap"
 msgstr "Peta situs"
+
+msgid "Sites you allowed or blocked. Remove a site to be asked again."
+msgstr "Situs yang Anda izinkan atau blokir. Hapus situs agar ditanya lagi."
 
 msgid "Six levels of factory autonomy"
 msgstr "Enam level otonomi pabrik"

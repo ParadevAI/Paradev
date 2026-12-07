@@ -1303,6 +1303,21 @@ msgstr "{noun, select, repository {Hãy chỉ định ít nhất một repo.} ch
 msgid "{openCount} open"
 msgstr "{openCount} còn mở"
 
+msgid "{origin} wants to know your location"
+msgstr "{origin} muốn biết vị trí của bạn"
+
+msgid "{origin} wants to open another app"
+msgstr "{origin} muốn mở một ứng dụng khác"
+
+msgid "{origin} wants to see text you copied"
+msgstr "{origin} muốn xem văn bản bạn đã sao chép"
+
+msgid "{origin} wants to show notifications"
+msgstr "{origin} muốn hiển thị thông báo"
+
+msgid "{origin} wants to use your microphone"
+msgstr "{origin} muốn sử dụng micrô của bạn"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} làm ngược lại."
 
@@ -3774,6 +3789,9 @@ msgstr "Chặn nội dung trên mọi trang"
 msgid "blocked"
 msgstr "bị chặn"
 
+msgid "Blocked"
+msgstr "Đã chặn"
+
 msgctxt "pull request status"
 msgid "Blocked"
 msgstr "Bị chặn"
@@ -4818,6 +4836,9 @@ msgstr "Nhấp để sao chép ID phiên (resume bằng `claude --resume <id>`).
 
 msgid "Click two commits to define the range."
 msgstr "Nhấp vào hai commit để xác định khoảng."
+
+msgid "Clipboard"
+msgstr "Bộ nhớ tạm"
 
 msgid "Clone"
 msgstr "Clone"
@@ -11207,6 +11228,9 @@ msgstr "Sao chép cookie từ hồ sơ \"{profileName}\" của bạn vào trình
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Gói này đã được liên kết với một tổ chức mà bạn không phải là thành viên. Hãy nhờ chủ sở hữu mời bạn."
 
+msgid "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+msgstr "Trang này được nhúng trong {topOrigin}. Câu trả lời của bạn chỉ áp dụng khi trang này còn mở."
+
 msgid "It is linked to {organization}."
 msgstr "Đã được liên kết với {organization}."
 
@@ -11844,6 +11868,9 @@ msgstr "Liên kết tác vụ"
 msgid "Link this task"
 msgstr "Liên kết tác vụ này"
 
+msgid "Link: {url}"
+msgstr "Liên kết: {url}"
+
 msgid "Linked {slug} to workspace"
 msgstr "Đã liên kết {slug} với workspace"
 
@@ -12179,6 +12206,10 @@ msgstr "Trên máy, trên host, hoặc trên cloud"
 msgid "localhost:{0} is in use on this computer."
 msgstr "localhost:{0} đang được dùng trên máy tính này."
 
+msgid "Location"
+msgstr "Vị trí"
+
+msgctxt "geolocation"
 msgid "Location"
 msgstr "Vị trí"
 
@@ -13877,6 +13908,9 @@ msgstr "Không có vị trí nào phù hợp với tôi. Tôi có nên liên h�
 
 msgid "No runs yet"
 msgstr "Chưa có lần chạy nào"
+
+msgid "No saved site permissions."
+msgstr "Không có quyền trang web nào được lưu."
 
 msgid "No saved workspaces"
 msgstr "Không có workspace đã lưu"
@@ -17206,6 +17240,9 @@ msgstr "Số dư còn lại"
 msgid "rematch"
 msgstr "tái đấu"
 
+msgid "Remember this decision"
+msgstr "Ghi nhớ lựa chọn này"
+
 msgid "remote"
 msgstr "remote"
 
@@ -19814,6 +19851,9 @@ msgstr "Một tab + khung"
 msgid "Single-select"
 msgstr "Chọn một"
 
+msgid "Site permissions"
+msgstr "Quyền của trang web"
+
 msgid "Site-wide telemetry · {range}"
 msgstr "Số liệu toàn trang · {range}"
 
@@ -19822,6 +19862,9 @@ msgstr "Số liệu toàn trang · toàn thời gian"
 
 msgid "Sitemap"
 msgstr "Sơ đồ trang"
+
+msgid "Sites you allowed or blocked. Remove a site to be asked again."
+msgstr "Các trang web bạn đã cho phép hoặc chặn. Xóa một trang web để được hỏi lại."
 
 msgid "Six levels of factory autonomy"
 msgstr "Sáu mức tự chủ của nhà máy"

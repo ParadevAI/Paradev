@@ -94,6 +94,15 @@ class PaneViews extends EventEmitter {
 		return wc.id;
 	}
 
+	isShown(contents: Electron.WebContents): boolean {
+		for (const entry of this.views.values()) {
+			if (entry.view.webContents === contents) {
+				return entry.placed?.placement === "shown";
+			}
+		}
+		return false;
+	}
+
 	place(paneId: string, rect: PaneViewRect, placement: PaneViewPlacement) {
 		const entry = this.views.get(paneId);
 		if (!entry || entry.view.webContents.isDestroyed()) return;

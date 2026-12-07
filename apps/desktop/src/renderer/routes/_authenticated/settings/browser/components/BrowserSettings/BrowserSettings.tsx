@@ -15,6 +15,7 @@ import {
 } from "../../../utils/settings-search";
 
 import { BrowserLinkSettings } from "./components/BrowserLinkSettings";
+import { SitePermissionsSettings } from "./components/SitePermissionsSettings";
 
 interface BrowserSettingsProps {
 	visibleItems?: SettingItemId[] | null;
@@ -31,6 +32,10 @@ export function BrowserSettings({ visibleItems }: BrowserSettingsProps) {
 	);
 	const showImportHistory = isItemVisible(
 		SETTING_ITEM_ID.BROWSER_IMPORT_HISTORY,
+		visibleItems,
+	);
+	const showSitePermissions = isItemVisible(
+		SETTING_ITEM_ID.BROWSER_SITE_PERMISSIONS,
 		visibleItems,
 	);
 
@@ -130,6 +135,7 @@ export function BrowserSettings({ visibleItems }: BrowserSettingsProps) {
 						</Button>
 					</div>
 				)}
+				{showSitePermissions && <SitePermissionsSettings />}
 				{[SETTING_ITEM_ID.LINKS_URL, SETTING_ITEM_ID.LINKS_PORT].some((id) =>
 					isItemVisible(id, visibleItems),
 				) && <BrowserLinkSettings visibleItems={visibleItems} />}
