@@ -29,7 +29,6 @@ import { electronTrpc } from "renderer/lib/electron-trpc";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
 import { navigateToWorkspaceAndThen } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
-import { ChannelsRealtime } from "renderer/routes/_authenticated/components/ChannelsRealtime";
 import { DaemonAutoUpdateFailureDialog } from "renderer/routes/_authenticated/components/DaemonAutoUpdateFailureDialog";
 import { DiffThemeSync } from "renderer/routes/_authenticated/components/DiffThemeSync";
 import { InterruptedChatsDialog } from "renderer/routes/_authenticated/components/InterruptedChatsDialog";
@@ -55,6 +54,7 @@ import { useForwardedHotkeys } from "renderer/routes/_authenticated/hooks/useFor
 import { useZoomHotkeys } from "renderer/routes/_authenticated/hooks/useZoomHotkeys";
 import { useSettingsStore } from "renderer/stores/settings-state";
 import { MOCK_ORG_ID, NOTIFICATION_EVENTS } from "shared/constants";
+import { ChatsStoreBridge } from "./_dashboard/chats/components/ChatsStoreBridge";
 import { AgentHooks } from "./components/AgentHooks";
 import { DockBadgeController } from "./components/DockBadgeController";
 import { FileAutoSave } from "./components/FileAutoSave";
@@ -302,6 +302,7 @@ function AuthenticatedLayout() {
 									<AgentHooks />
 									<FileMenuListener />
 									<NotificationController />
+									<ChatsStoreBridge />
 									<DockBadgeController />
 									<StarNagObserver />
 									<LeaderboardAutoPublish />
@@ -312,7 +313,6 @@ function AuthenticatedLayout() {
 										</>
 									)}
 									<RealtimeNudges />
-									<ChannelsRealtime />
 									<DaemonAutoUpdateFailureDialog />
 									<InterruptedChatsDialog />
 									<Outlet />

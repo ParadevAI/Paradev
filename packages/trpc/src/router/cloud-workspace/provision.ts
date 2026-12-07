@@ -12,6 +12,7 @@ import { eq } from "drizzle-orm";
 import { controlTags } from "../../lib/control-log";
 import { nudge } from "../../lib/realtime";
 import {
+	agentToolsDrive,
 	bootPhases,
 	buildSandboxClaim,
 	forkWorkspaceDrive,
@@ -183,6 +184,11 @@ async function provision(
 				() =>
 					buildSandboxClaim({ row, launch: input.launch, withRepoHooks: true }),
 			);
+			const agentsDrive = agentToolsDrive(
+				built.claim,
+				built.environment.region,
+			);
+			agentsDrive.catch(() => {});
 			({ bootId } = await Sentry.startSpan(
 				{ name: "authorize boot", op: "billing" },
 				() =>
@@ -195,7 +201,7 @@ async function provision(
 						traceId: span.spanContext().traceId,
 					}),
 			));
-			return built;
+			return { ...built, agentsDrive };
 		};
 		// Settle both, so a boot authorized beside a failed fork is still released.
 		const [fork, prepared] = await Promise.allSettled([
@@ -204,8 +210,13 @@ async function provision(
 		]);
 		if (fork.status === "rejected") throw fork.reason;
 		if (prepared.status === "rejected") throw prepared.reason;
-		const { claim, environment, agentCredentialDigest, rulesExpireAt } =
-			prepared.value;
+		const {
+			claim,
+			environment,
+			agentCredentialDigest,
+			rulesExpireAt,
+			agentsDrive,
+		} = prepared.value;
 		if (bootId) span.setAttribute("boot.id", bootId);
 		const sandbox = await Sentry.startSpan(
 			{ name: "create", op: "sandbox" },
@@ -215,6 +226,7 @@ async function provision(
 					environment,
 					claim,
 					bootId,
+					agentsDrive,
 				}),
 		);
 		// Bound before settle: a backstop rerun after this instance dies must
@@ -275,6 +287,12 @@ async function provision(
 			return "skipped";
 		}
 		nudge(row.organizationId, "cloud_workspaces");
+		await queueChatMovesTo(row.id).catch((error) =>
+			console.error(
+				`[cloud-workspace] could not start the chat moving into ${row.id}`,
+				error,
+			),
+		);
 		await scheduleRulesRefresh(row.id, rulesExpireAt);
 		if (sandbox.expiresAt) {
 			await recordSandboxAwake(row.id, {
@@ -282,12 +300,6 @@ async function provision(
 				sessionId: sandbox.sessionId,
 			});
 		}
-		await queueChatMovesTo(row.id).catch((error) =>
-			console.error(
-				`[cloud-workspace] could not start the chat moving into ${row.id}`,
-				error,
-			),
-		);
 		await recordBootTrace(
 			{ cloudWorkspaceId: row.id, organizationId: row.organizationId, bootId },
 			span,

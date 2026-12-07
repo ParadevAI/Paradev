@@ -68,9 +68,9 @@ export function usePluginMutations() {
 
 	const syncAccountInstall = async (
 		name: string,
-		marketplace?: string,
+		marketplace: string | undefined,
+		reenable: boolean,
 	): Promise<boolean> => {
-		const reenable = wasDisabled(name, marketplace);
 		try {
 			await accountInstall.mutateAsync({ name, marketplace });
 			if (reenable) {
@@ -215,9 +215,11 @@ export function usePluginMutations() {
 	const install = async (
 		name: string,
 		marketplace?: string,
+		options?: { disabled?: boolean },
 	): Promise<boolean> => {
+		const reenable = options?.disabled ?? wasDisabled(name, marketplace);
 		await installMutation.mutateAsync({ name, marketplace });
-		return await syncAccountInstall(name, marketplace);
+		return await syncAccountInstall(name, marketplace, reenable);
 	};
 
 	const add = async (name: string, marketplace?: string): Promise<boolean> => {
@@ -229,8 +231,9 @@ export function usePluginMutations() {
 		name: string,
 		marketplace?: string,
 	): Promise<boolean> => {
+		const reenable = wasDisabled(name, marketplace);
 		await updateMutation.mutateAsync({ name, marketplace });
-		return await syncAccountInstall(name, marketplace);
+		return await syncAccountInstall(name, marketplace, reenable);
 	};
 
 	const disable = async (name: string, marketplace?: string) => {

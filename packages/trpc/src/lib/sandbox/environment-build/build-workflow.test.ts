@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
+import * as Sentry from "@sentry/core";
 import type { SelectEnvironmentBuild } from "@superset/db/schema";
 import { APIError, Drive, Sandbox } from "@vercel/sandbox";
 import * as workflow from "workflow";
@@ -202,14 +203,17 @@ stub(vercel, {
 		return { exitCode: done ? command.exitCode : null, tail: command.output };
 	},
 	buildBoxRootDiskAgents: async () => rootDiskAgents,
-	runAsRoot: async (_name: string, script: string) => {
+	runAsRoot: async (name: string, script: string) => {
 		if (script === TEMPLATE_LAYOUT_SCRIPT) {
 			calls.push("layout");
 			if (layoutHangs) await new Promise(() => {});
 			return;
 		}
 		calls.push("seal");
-		failOnce("seal");
+		if ((failNext.seal ?? 0) > 0) {
+			failNext.seal = (failNext.seal ?? 0) - 1;
+			throw new Error(`${name} exited 1: seal-stderr`);
+		}
 	},
 	waitForDriveDetached: async () => {
 		const stopped = stoppedAt.get(`${BOX}-tpl`);
@@ -263,9 +267,9 @@ stub(store, {
 		build = { ...build, commitSha };
 	},
 	failBuild: async (_id: string, error: string) => {
-		if (build.status === "running") {
-			build = { ...build, status: "failed", error };
-		}
+		if (build.status !== "running") return false;
+		build = { ...build, status: "failed", error };
+		return true;
 	},
 	succeedBuild: async ({
 		goldenRef,
@@ -324,6 +328,18 @@ stub(credentials, {
 	}),
 });
 
+let logged: Array<[string, Record<string, unknown>]>;
+stub(
+	Sentry.logger,
+	Object.fromEntries(
+		(["info", "warn", "error"] as const).map((level) => [
+			level,
+			(event: string, attributes: Record<string, unknown>) =>
+				logged.push([event, attributes]),
+		]),
+	),
+);
+
 stub(workflow, {
 	// Sleeps end in time order, each once nothing else can run.
 	sleep: (ms: number) =>
@@ -348,7 +364,12 @@ stub(
 					try {
 						return await step(...args);
 					} catch (error) {
-						if (FatalError.is(error) || attempt === MAX_ATTEMPTS) throw error;
+						if (FatalError.is(error)) throw error;
+						if (attempt === MAX_ATTEMPTS) {
+							throw new FatalError(
+								`Step failed after ${MAX_ATTEMPTS} retries: ${(error as Error).message}`,
+							);
+						}
 					}
 				}
 			},
@@ -385,6 +406,7 @@ beforeEach(() => {
 	drives.length = 0;
 	drivesDeleted = [];
 	driveStaysAttached = false;
+	logged = [];
 });
 
 afterEach(() => {
@@ -422,6 +444,17 @@ describe("environmentBuildWorkflow", () => {
 		expect(build.error).toBe("[install] exited with 2:\nboom");
 		expect(calls).not.toContain("stop");
 		expect(calls.at(-1)).toBe(`delete:${BOX}`);
+		expect(logged.filter(([event]) => event === "build.failed")).toEqual([
+			[
+				"build.failed",
+				expect.objectContaining({
+					"log.source": "control",
+					"environment_build.id": BUILD_ID,
+					"build.reason": "[install] failed",
+				}),
+			],
+		]);
+		expect(JSON.stringify(logged)).not.toContain("boom");
 	});
 
 	test("a lost answer is retried without a second box or a second swap", async () => {
@@ -442,7 +475,18 @@ describe("environmentBuildWorkflow", () => {
 	test("a step that keeps failing ends in one cleanup", async () => {
 		failNext = { read: MAX_ATTEMPTS };
 		expect(await environmentBuildWorkflow(BUILD_ID)).toBe("failed");
-		expect(build.error).toBe("The build stopped unexpectedly");
+		expect(build.error).toBe(
+			`Step failed after ${MAX_ATTEMPTS} retries: read lost its answer`,
+		);
+		expect(logged.filter(([event]) => event === "build.failed")).toEqual([
+			[
+				"build.failed",
+				expect.objectContaining({
+					"build.reason": "The build stopped unexpectedly",
+				}),
+			],
+		]);
+		expect(JSON.stringify(logged)).not.toContain("lost its answer");
 		expect(boxes.size).toBe(0);
 		expect(calls.filter((call) => call.startsWith("delete"))).toHaveLength(1);
 	});
@@ -579,7 +623,19 @@ describe("environmentBuildWorkflow", () => {
 				boxes = new Set();
 				drivesDeleted = [];
 				failNext = { [step]: MAX_ATTEMPTS };
+				logged = [];
 				expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+				expect(
+					logged.filter(([event]) => event === "build.template_dropped"),
+				).toEqual([
+					[
+						"build.template_dropped",
+						expect.objectContaining({
+							"build.reason": "The build stopped unexpectedly",
+						}),
+					],
+				]);
+				expect(JSON.stringify(logged)).not.toContain("seal-stderr");
 				expect(boxes.has(`${BOX}-tpl`)).toBe(false);
 				expect(drivesDeleted).toEqual([TEMPLATE]);
 				expect(build.templateDrive).toBeNull();

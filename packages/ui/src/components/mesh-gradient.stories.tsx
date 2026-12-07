@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, waitFor } from "storybook/test";
 import { MeshGradient } from "./mesh-gradient";
 
 const meta = {
@@ -44,4 +45,91 @@ export const RoundedCard: Story = {
 			</div>
 		),
 	],
+};
+
+const draws = { count: 0 };
+
+const countDraws = () => {
+	const prototypes = [
+		WebGLRenderingContext.prototype,
+		WebGL2RenderingContext.prototype,
+	];
+	const originals = prototypes.map((proto) => proto.drawElements);
+	for (const proto of prototypes) {
+		const draw = proto.drawElements;
+		proto.drawElements = function (...args) {
+			draws.count++;
+			return draw.apply(this, args);
+		};
+	}
+	draws.count = 0;
+	return () =>
+		prototypes.forEach((proto, index) => {
+			proto.drawElements = originals[index] as typeof proto.drawElements;
+		});
+};
+
+const nextFrame = () =>
+	new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+const drawsOverFrames = async (frames: number) => {
+	const start = draws.count;
+	for (let frame = 0; frame < frames; frame++) await nextFrame();
+	return draws.count - start;
+};
+
+const reduceMotion = () => {
+	const restoreDraws = countDraws();
+	const real = window.matchMedia;
+	window.matchMedia = (query: string) =>
+		query === "(prefers-reduced-motion: reduce)"
+			? ({
+					matches: true,
+					media: query,
+					addEventListener: () => {},
+					removeEventListener: () => {},
+				} as unknown as MediaQueryList)
+			: real.call(window, query);
+	return () => {
+		window.matchMedia = real;
+		restoreDraws();
+	};
+};
+
+export const ReducedMotion: Story = {
+	beforeEach: reduceMotion,
+	play: async () => {
+		await waitFor(() => expect(draws.count).toBeGreaterThan(0));
+		await expect(await drawsOverFrames(10)).toBe(0);
+	},
+};
+
+export const ReducedMotionResize: Story = {
+	beforeEach: reduceMotion,
+	play: async () => {
+		await waitFor(() => expect(draws.count).toBeGreaterThan(0));
+		const before = draws.count;
+		window.dispatchEvent(new Event("resize"));
+		await expect(draws.count).toBe(before + 1);
+		await expect(await drawsOverFrames(10)).toBe(0);
+	},
+};
+
+export const OffScreen: Story = {
+	beforeEach: countDraws,
+	decorators: [
+		(Story) => (
+			<div>
+				<div className="h-[200vh]" />
+				<Story />
+			</div>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		await waitFor(async () => expect(await drawsOverFrames(10)).toBe(0));
+		canvasElement.querySelector("canvas")?.scrollIntoView();
+		await waitFor(async () =>
+			expect(await drawsOverFrames(10)).toBeGreaterThan(0),
+		);
+	},
 };

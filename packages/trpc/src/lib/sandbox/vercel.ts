@@ -422,6 +422,7 @@ export async function provisionSandbox(args: {
 	claim: SandboxClaim;
 	kind?: Parameters<typeof claimTags>[0];
 	bootId?: string | null;
+	agentsDrive?: Promise<string>;
 }): Promise<{
 	providerSandboxId: string;
 	sandboxUrl: string;
@@ -445,7 +446,10 @@ export async function provisionSandbox(args: {
 		tags: claimTags(kind, args.claim.identity),
 	};
 	const mounts = {
-		...agentsMount(await agentToolsDrive(args.claim, args.environment.region)),
+		...agentsMount(
+			await (args.agentsDrive ??
+				agentToolsDrive(args.claim, args.environment.region)),
+		),
 		...(workspaceDrive ? workspaceDriveMount(workspaceDrive) : {}),
 	};
 	// What a fork onto a taken name does is not measured, so a fork still looks first.

@@ -24,6 +24,7 @@ import {
 import { chatRouter } from "./router/chat";
 import { chatHistoryRouter } from "./router/chat-history";
 import { chatMoveRouter } from "./router/chat-move";
+import { chatsRouter } from "./router/chats";
 import { cloudRouter } from "./router/cloud";
 import { cloudWorkspaceRouter } from "./router/cloud-workspace";
 import { connectorsRouter } from "./router/connectors";
@@ -69,6 +70,7 @@ export const appRouter = createTRPCRouter({
 	chat: chatRouter,
 	chatHistory: chatHistoryRouter,
 	chatMove: chatMoveRouter,
+	chats: chatsRouter,
 	cloud: cloudRouter,
 	cloudWorkspace: cloudWorkspaceRouter,
 	environment: environmentRouter,

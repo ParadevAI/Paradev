@@ -1,4 +1,4 @@
-import { PERIODS_INPUT } from "@superset/ui/cloud-usage-page";
+import { PERIODS_INPUT } from "@superset/ui/cloud-usage-page/utils/cloudUsageQueries";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 
 /** The usage pages' own period read is FORBIDDEN with the flag off; Billing's `limit: 1` read is not gated. */
