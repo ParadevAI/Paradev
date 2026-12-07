@@ -3,6 +3,16 @@ interface GuestDeepLinkPromptOptions {
 	open: (url: string) => Promise<void>;
 }
 
+/** The link without its query or fragment, which may hold tokens. */
+export function deepLinkTarget(url: string): string {
+	try {
+		const parsed = new URL(url);
+		return `${parsed.protocol}//${parsed.host}${parsed.pathname}`;
+	} catch {
+		return url.split(/[?#]/)[0] ?? "";
+	}
+}
+
 /**
  * Asks before a deep link from a browser pane page reaches the app. While one
  * prompt is open, further links are dropped, so a page cannot stack prompts.

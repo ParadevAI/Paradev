@@ -49,6 +49,13 @@ describe("isLaunchablePath", () => {
 		);
 	});
 
+	test("a folder with a plain file at Contents/MacOS is not a package", async () => {
+		await file("Notes/Contents/MacOS");
+		expect(await isLaunchablePath(path.join(dir, "Notes"), "darwin")).toBe(
+			false,
+		);
+	});
+
 	test.each([
 		"run.command",
 		"x.terminal",
@@ -62,7 +69,9 @@ describe("isLaunchablePath", () => {
 
 	test("a file with an execute bit is launchable except on Windows", async () => {
 		const script = await file("build", 0o755);
-		expect(await isLaunchablePath(script, "darwin")).toBe(true);
+		if (process.platform !== "win32") {
+			expect(await isLaunchablePath(script, "darwin")).toBe(true);
+		}
 		expect(await isLaunchablePath(script, "win32")).toBe(false);
 	});
 
@@ -71,6 +80,20 @@ describe("isLaunchablePath", () => {
 		const link = path.join(dir, "harmless");
 		await fs.symlink(path.join(dir, "Real.app"), link);
 		expect(await isLaunchablePath(link, "darwin")).toBe(true);
+	});
+
+	test("a path that cannot be read counts as launchable", async () => {
+		const locked = path.join(dir, "locked");
+		await fs.mkdir(locked);
+		const inside = await file("locked/thing");
+		await fs.chmod(locked, 0o000);
+		try {
+			if (process.platform !== "win32" && process.getuid?.() !== 0) {
+				expect(await isLaunchablePath(inside, "darwin")).toBe(true);
+			}
+		} finally {
+			await fs.chmod(locked, 0o755);
+		}
 	});
 
 	test("a missing path is not launchable", async () => {

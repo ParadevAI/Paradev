@@ -4,7 +4,7 @@ type InputEventSource = Pick<Electron.WebContents, "on" | "off">;
 export const GUEST_GESTURE_WINDOW_MS = 5_000;
 
 export interface GuestGesture {
-	/** True once per mouse press or key press in the last few seconds. */
+	/** True once per mouse press or key press in the current document in the last few seconds. */
 	consume: () => boolean;
 	dispose: () => void;
 }
@@ -15,7 +15,7 @@ export interface GuestGesture {
  */
 export function trackGuestGesture(
 	wc: InputEventSource,
-	now: () => number = Date.now,
+	now: () => number = () => performance.now(),
 ): GuestGesture {
 	let lastAt = Number.NEGATIVE_INFINITY;
 	const onMouse = (_event: Electron.Event, mouse: Electron.MouseInputEvent) => {
@@ -24,8 +24,12 @@ export function trackGuestGesture(
 	const onKey = (_event: Electron.Event, input: Electron.Input) => {
 		if (input.type === "keyDown") lastAt = now();
 	};
+	const onDocumentCommit = () => {
+		lastAt = Number.NEGATIVE_INFINITY;
+	};
 	wc.on("before-mouse-event", onMouse);
 	wc.on("before-input-event", onKey);
+	wc.on("did-navigate", onDocumentCommit);
 	return {
 		consume: () => {
 			const fresh = now() - lastAt <= GUEST_GESTURE_WINDOW_MS;
@@ -36,6 +40,7 @@ export function trackGuestGesture(
 			try {
 				wc.off("before-mouse-event", onMouse);
 				wc.off("before-input-event", onKey);
+				wc.off("did-navigate", onDocumentCommit);
 			} catch {
 				// webContents may be destroyed
 			}

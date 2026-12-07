@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { createGuestDeepLinkPrompt } from "./guest-deep-link-prompt";
+import {
+	createGuestDeepLinkPrompt,
+	deepLinkTarget,
+} from "./guest-deep-link-prompt";
 
 describe("createGuestDeepLinkPrompt", () => {
 	test("opens the link only when the user accepts", async () => {
@@ -33,5 +36,17 @@ describe("createGuestDeepLinkPrompt", () => {
 		answer(false);
 		await first;
 		expect(asked).toEqual(["superset://tasks/a"]);
+	});
+});
+
+describe("deepLinkTarget", () => {
+	test("keeps the scheme, host and path", () => {
+		expect(deepLinkTarget("paradev://tasks/abc")).toBe("paradev://tasks/abc");
+	});
+
+	test("drops the query and fragment", () => {
+		expect(deepLinkTarget("paradev://auth/callback?token=t&state=s#frag")).toBe(
+			"paradev://auth/callback",
+		);
 	});
 });

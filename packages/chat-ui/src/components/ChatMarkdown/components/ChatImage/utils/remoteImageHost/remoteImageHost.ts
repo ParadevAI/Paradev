@@ -3,8 +3,9 @@ function hasOwnScheme(src: string): boolean {
 }
 
 /**
- * The host an image source would be fetched from over the network, or null
- * when it loads from this document: `data:`, `blob:`, or the app's own origin.
+ * The host an image source would be fetched from, or null when it needs no
+ * network: `data:`, `blob:`, a `file:` URL with no host, or a relative path on
+ * the app's own origin. An absolute http(s) URL always returns its host.
  */
 export function remoteImageHost(
 	src: string | undefined,

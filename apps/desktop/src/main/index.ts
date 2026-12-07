@@ -71,6 +71,7 @@ import {
 	createDeepLinkDelivery,
 	createGuestDeepLinkPrompt,
 	DEEP_LINK_READY_CHANNEL,
+	deepLinkTarget,
 	deepLinkToRoute,
 	findDeepLinkInArgv,
 } from "./lib/deep-link";
@@ -238,7 +239,7 @@ const promptGuestDeepLink = createGuestDeepLinkPrompt({
 			message: i18n._(
 				msg({ message: "A page in the browser wants to open a Paradev link" }),
 			),
-			detail: url,
+			detail: deepLinkTarget(url),
 		};
 		const parent = getFocusedOrLastWindow();
 		const { response } = parent

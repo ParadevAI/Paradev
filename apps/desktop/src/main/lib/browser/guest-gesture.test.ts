@@ -56,10 +56,19 @@ describe("trackGuestGesture", () => {
 		expect(gesture.consume()).toBe(false);
 	});
 
+	test("a new document drops the gesture from the previous one", () => {
+		const wc = fakeWc();
+		const gesture = trackGuestGesture(wc as never);
+		wc.fire("before-mouse-event", { type: "mouseDown" });
+		wc.fire("did-navigate", {});
+		expect(gesture.consume()).toBe(false);
+	});
+
 	test("dispose removes the listeners", () => {
 		const wc = fakeWc();
 		trackGuestGesture(wc as never).dispose();
 		expect(wc.listeners.get("before-mouse-event")).toEqual([]);
 		expect(wc.listeners.get("before-input-event")).toEqual([]);
+		expect(wc.listeners.get("did-navigate")).toEqual([]);
 	});
 });

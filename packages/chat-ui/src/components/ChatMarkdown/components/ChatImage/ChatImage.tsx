@@ -22,6 +22,7 @@ export function ChatImage({
 	src,
 	alt,
 	className,
+	srcSet: _srcSet,
 	...rest
 }: ChatImageProps) {
 	const source = typeof src === "string" ? src : undefined;

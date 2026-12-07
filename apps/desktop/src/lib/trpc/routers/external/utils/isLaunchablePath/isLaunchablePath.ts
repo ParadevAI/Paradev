@@ -72,12 +72,20 @@ function extensionOf(filePath: string): string {
 	return nodePath.extname(filePath).toLowerCase();
 }
 
-async function exists(filePath: string): Promise<boolean> {
+function isMissing(error: unknown): boolean {
+	const code = (error as NodeJS.ErrnoException | null)?.code;
+	return code === "ENOENT" || code === "ENOTDIR";
+}
+
+/** Fails closed: an entry that cannot be read counts as a bundle marker. */
+async function hasMarker(
+	markerPath: string,
+	accept: (stats: Awaited<ReturnType<typeof fs.stat>>) => boolean,
+): Promise<boolean> {
 	try {
-		await fs.stat(filePath);
-		return true;
-	} catch {
-		return false;
+		return accept(await fs.stat(markerPath));
+	} catch (error) {
+		return !isMissing(error);
 	}
 }
 
@@ -85,15 +93,21 @@ async function isBundleDirectory(names: string[], realPath: string) {
 	if (names.some((name) => BUNDLE_DIRECTORY_EXTENSIONS.has(extensionOf(name))))
 		return true;
 	return (
-		(await exists(nodePath.join(realPath, "Contents", "Info.plist"))) ||
-		(await exists(nodePath.join(realPath, "Contents", "MacOS")))
+		(await hasMarker(
+			nodePath.join(realPath, "Contents", "Info.plist"),
+			() => true,
+		)) ||
+		(await hasMarker(nodePath.join(realPath, "Contents", "MacOS"), (stats) =>
+			stats.isDirectory(),
+		))
 	);
 }
 
 /**
  * Whether the OS default handler would run `filePath` instead of showing it:
  * an app or other package directory, a script or shortcut file, or a file with
- * an execute bit. A missing path returns false.
+ * an execute bit. A missing path returns false; a path that cannot be read
+ * returns true, so the caller reveals it instead of opening it.
  */
 export async function isLaunchablePath(
 	filePath: string,
@@ -104,8 +118,8 @@ export async function isLaunchablePath(
 	try {
 		realPath = await fs.realpath(filePath);
 		stats = await fs.stat(realPath);
-	} catch {
-		return false;
+	} catch (error) {
+		return !isMissing(error);
 	}
 	const names = [filePath, realPath];
 	if (stats.isDirectory()) return isBundleDirectory(names, realPath);
