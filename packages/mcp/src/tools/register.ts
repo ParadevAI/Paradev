@@ -5,6 +5,7 @@ import {
 	setServerToolCallEmitter,
 } from "../define-tool";
 import { registerOperation } from "../register-operation";
+import { WORKSPACE_BOARD_URI } from "../resources/workspace-board";
 
 import * as agentsList from "./agents/list";
 import * as automationsArchive from "./automations/archive";
@@ -43,10 +44,10 @@ import * as terminalsCreate from "./terminals/create";
 import * as terminalsList from "./terminals/list";
 import * as terminalsRead from "./terminals/read";
 import * as terminalsSend from "./terminals/send";
-import * as workspacesCreate from "./workspaces/create";
-import * as workspacesDelete from "./workspaces/delete";
-import * as workspacesList from "./workspaces/list";
-import * as workspacesUpdate from "./workspaces/update";
+
+const OPERATION_META: Record<string, Record<string, unknown>> = {
+	workspaces_list: { ui: { resourceUri: WORKSPACE_BOARD_URI } },
+};
 
 const REGISTRARS = [
 	tasksList,
@@ -69,10 +70,6 @@ const REGISTRARS = [
 	automationsTriggerOptions,
 	automationsRun,
 	automationsLogs,
-	workspacesList,
-	workspacesCreate,
-	workspacesUpdate,
-	workspacesDelete,
 	agentsList,
 	terminalsCreate,
 	terminalsList,
@@ -105,6 +102,6 @@ export function registerTools(
 		mod.register(server);
 	}
 	for (const operation of OPERATIONS) {
-		registerOperation(server, operation);
+		registerOperation(server, operation, OPERATION_META[operation.name]);
 	}
 }

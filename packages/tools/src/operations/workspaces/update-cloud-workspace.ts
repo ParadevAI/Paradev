@@ -1,7 +1,7 @@
-import { CLIError } from "@superset/cli-framework";
 import type { MachineSize } from "@superset/shared/billing";
 import { normalizeLabelName } from "@superset/shared/labels";
-import type { ApiClient } from "../../../lib/api-client";
+import type { ApiClient } from "../../context";
+import { ToolError } from "../../errors";
 
 export type CloudVisibility = "just_me" | "org";
 
@@ -128,7 +128,7 @@ export function describeResize(
 
 async function resolveTaskId(api: ApiClient, idOrSlug: string) {
 	const task = await api.task.byIdOrSlug.query(idOrSlug);
-	if (!task) throw new CLIError(`Task not found: ${idOrSlug}`);
+	if (!task) throw new ToolError(`Task not found: ${idOrSlug}`);
 	return task.id;
 }
 
@@ -144,7 +144,7 @@ function resolveLabels(
 			(candidate) => normalizeLabelName(candidate.name) === wanted,
 		);
 		if (!wanted || !label) {
-			throw new CLIError(
+			throw new ToolError(
 				`Cloud workspace ${workspaceId} has no label "${name}"`,
 				labels.length
 					? `Its labels: ${labels.map((candidate) => candidate.name).join(", ")}`

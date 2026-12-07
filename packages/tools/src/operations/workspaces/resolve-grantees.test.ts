@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import type { ApiClient } from "../../../lib/api-client";
-import { resolveGrantees } from "./resolveGrantees";
+import type { ApiClient } from "../../context";
+import { resolveGrantees } from "./resolve-grantees";
 
 const api = {
 	organization: {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import type { ApiClient } from "../../../lib/api-client";
-import { describeResize, updateCloudWorkspace } from "./updateCloudWorkspace";
+import type { ApiClient } from "../../context";
+import { describeResize, updateCloudWorkspace } from "./update-cloud-workspace";
 
 function fakeApi() {
 	const calls: Array<[string, unknown]> = [];
