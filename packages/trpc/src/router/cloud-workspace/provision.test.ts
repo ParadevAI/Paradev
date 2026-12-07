@@ -245,9 +245,8 @@ describe("a provision whose host answered", () => {
 			environment: {},
 			agentCredentialDigest: "digest",
 		}),
-		agentToolsDrive: async () => "agents-drive",
-		provisionSandbox: async (args: { agentsDrive?: Promise<string> }) => {
-			created.push(`ws-box on ${await args.agentsDrive}`);
+		provisionSandbox: async () => {
+			created.push("ws-box");
 			return {
 				providerSandboxId: "ws-box",
 				sandboxUrl: "https://box.test",
@@ -305,7 +304,6 @@ describe("a provision whose host answered", () => {
 			"provisioned",
 		);
 		expect(steps).toEqual(["attach", "settle", "awake"]);
-		expect(created).toEqual(["ws-box on agents-drive"]);
 		expect(authorized[0]?.transactionTraceId).toMatch(/^[0-9a-f]{32}$/);
 		expect(authorized[0]?.traceId).toBe(authorized[0]?.transactionTraceId);
 		expect(sets.filter((set) => "phases" in set)).toEqual([
@@ -357,7 +355,6 @@ describe("a provision whose row was deleted while the box was made", () => {
 			environment: {},
 			agentCredentialDigest: "digest",
 		}),
-		agentToolsDrive: async () => "agents-drive",
 		provisionSandbox: async () => ({
 			providerSandboxId: "ws-box",
 			sandboxUrl: "https://box.test",
