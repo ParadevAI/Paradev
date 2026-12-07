@@ -244,6 +244,29 @@ export const FailedBuyCancelReturnsFocus: Story = {
 	},
 };
 
+/** After an outside close, reopening with Other selected (its field takes focus first) and pressing Escape still returns focus. */
+export const ReopenedOtherEscapeReturnsFocus: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const page = within(document.body);
+		const trigger = canvas.getByRole("button", { name: "Buy credits" });
+		await userEvent.click(trigger);
+		const first = within(await page.findByRole("dialog"));
+		await userEvent.click(first.getByRole("radio", { name: "Other" }));
+		await userEvent.click(canvas.getByText("Credit balance"));
+		await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+		trigger.focus();
+		await userEvent.keyboard("{Enter}");
+		const second = within(await page.findByRole("dialog"));
+		await waitFor(() =>
+			expect(second.getByLabelText("Other amount")).toHaveFocus(),
+		);
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+		await waitFor(() => expect(trigger).toHaveFocus());
+	},
+};
+
 /** Cancel in the auto top-up dialog puts focus back on the button that opened it. */
 export const AutoTopupDialogReturnsFocus: Story = {
 	play: async ({ canvasElement }) => {

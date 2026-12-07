@@ -1,17 +1,15 @@
-import { useRef } from "react";
+import { type FocusEvent, useRef } from "react";
 
 // The dialogs open from plain buttons, not a DialogTrigger, so Radix has no
 // element to return focus to on close.
 export function useReturnFocus({ dismissible }: { dismissible: boolean }) {
-	const openerRef = useRef<HTMLElement | null>(null);
+	const openerRef = useRef<HTMLElement | null | undefined>(undefined);
 	const closedOutsideRef = useRef(false);
 	return {
-		onOpenAutoFocus: () => {
-			closedOutsideRef.current = false;
+		onFocusCapture: (event: FocusEvent) => {
+			if (openerRef.current !== undefined) return;
 			openerRef.current =
-				document.activeElement instanceof HTMLElement
-					? document.activeElement
-					: null;
+				event.relatedTarget instanceof HTMLElement ? event.relatedTarget : null;
 		},
 		onInteractOutside: (event: Event) => {
 			if (!dismissible) {
@@ -23,7 +21,10 @@ export function useReturnFocus({ dismissible }: { dismissible: boolean }) {
 		onCloseAutoFocus: (event: Event) => {
 			event.preventDefault();
 			const opener = openerRef.current;
-			if (closedOutsideRef.current || !opener?.isConnected) return;
+			const closedOutside = closedOutsideRef.current;
+			openerRef.current = undefined;
+			closedOutsideRef.current = false;
+			if (closedOutside || !opener?.isConnected) return;
 			opener.focus();
 		},
 	};
