@@ -1,5 +1,5 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { mcpContextForUser } from "@superset/mcp";
+import { McpOwnerError, mcpContextForUser } from "@superset/mcp";
 import { chatsBoxAppCaller, recordAppCall } from "@superset/trpc/chats-box";
 import {
 	AmbiguousConnectionError,
@@ -35,13 +35,14 @@ async function calledTool(request: Request): Promise<string | null> {
 
 const PARADEV_APP = "paradev";
 
-/** Whether an MCP answer, JSON or event stream, carries a failed tool result. */
-async function toolFailed(response: Response): Promise<boolean> {
-	if (!response.ok) return true;
-	const body = await response
-		.clone()
-		.text()
-		.catch(() => "");
+/**
+ * Whether an MCP answer, JSON or event stream, carries a failed tool result.
+ * Takes its own copy of the answer, which must not have been read yet.
+ */
+async function toolFailed(answer: Response): Promise<boolean> {
+	if (!answer.ok) return true;
+	const body = await answer.text().catch(() => null);
+	if (body === null) return true;
 	const frames = body.trimStart().startsWith("{")
 		? [body]
 		: body
@@ -112,11 +113,17 @@ async function handle(
 		});
 	} catch (error) {
 		console.error("[chats] a Dev's owner could not be used:", error);
-		return refused(
-			"forbidden",
-			"This Dev's owner can't be used in this organization",
-			403,
-		);
+		return error instanceof McpOwnerError
+			? refused(
+					"forbidden",
+					"This Dev's owner can't be used in this organization",
+					403,
+				)
+			: refused(
+					"plugin_unavailable",
+					"This plugin couldn't be opened just now",
+					502,
+				);
 	}
 	const transport = new WebStandardStreamableHTTPServerTransport();
 	await server.connect(transport);
@@ -129,8 +136,9 @@ async function handle(
 		},
 	});
 	if (tool) {
+		const failed = toolFailed(response.clone());
 		after(() =>
-			toolFailed(response)
+			failed
 				.then((failed) => recordAppCall(caller, { tool, ok: !failed }))
 				.catch((error: unknown) =>
 					console.error("[chats] a Dev's plugin call was not recorded:", error),

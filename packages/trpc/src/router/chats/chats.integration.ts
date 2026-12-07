@@ -31,8 +31,13 @@ mock.module("./publish", () => ({
 
 const { db, dbWs } = await import("@superset/db/client");
 const { posthog } = await import("../../lib/analytics");
-let chatsFlag = true;
-stub(posthog, { isFeatureEnabled: () => Promise.resolve(chatsFlag) });
+let chatsFlag: boolean | "unreachable" = true;
+stub(posthog, {
+	isFeatureEnabled: () =>
+		chatsFlag === "unreachable"
+			? Promise.reject(new Error("PostHog is down"))
+			: Promise.resolve(chatsFlag),
+});
 const { chatsAgentSeedFiles, files, members, organizations, users } =
 	await import("@superset/db/schema");
 const { chatsGroupChannel } = await import("@superset/shared/chats-realtime");
@@ -329,6 +334,22 @@ test("with chats turned off for the person, every call is refused", async () => 
 	} finally {
 		chatsFlag = true;
 		forgetChatsFlagAnswers();
+	}
+	expect(await code(owner.chats.bootstrap({ organizationId: ORG }))).toBe("OK");
+});
+
+test("while the flag cannot be read calls are refused, and work again once it can", async () => {
+	const logged = console.error;
+	console.error = () => {};
+	chatsFlag = "unreachable";
+	forgetChatsFlagAnswers();
+	try {
+		expect(await code(owner.chats.bootstrap({ organizationId: ORG }))).toBe(
+			"FORBIDDEN",
+		);
+	} finally {
+		chatsFlag = true;
+		console.error = logged;
 	}
 	expect(await code(owner.chats.bootstrap({ organizationId: ORG }))).toBe("OK");
 });

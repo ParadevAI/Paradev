@@ -1,5 +1,9 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { createMcpServer, mcpContextForUser } from "@superset/mcp";
+import {
+	createMcpServer,
+	McpOwnerError,
+	mcpContextForUser,
+} from "@superset/mcp";
 import { chatsBoxParadevCaller, recordAppCall } from "@superset/trpc/chats-box";
 import { after } from "next/server";
 import { env } from "@/env";
@@ -19,13 +23,21 @@ async function handle(request: Request): Promise<Response> {
 		});
 	} catch (error) {
 		console.error("[chats] a Dev's owner could not be used:", error);
-		return Response.json(
-			{
-				code: "forbidden",
-				message: "This Dev's owner can't be used in this organization",
-			},
-			{ status: 403 },
-		);
+		return error instanceof McpOwnerError
+			? Response.json(
+					{
+						code: "forbidden",
+						message: "This Dev's owner can't be used in this organization",
+					},
+					{ status: 403 },
+				)
+			: Response.json(
+					{
+						code: "unavailable",
+						message: "Paradev's tools couldn't be opened just now",
+					},
+					{ status: 502 },
+				);
 	}
 	const server = createMcpServer({
 		onToolCall: (event) => {

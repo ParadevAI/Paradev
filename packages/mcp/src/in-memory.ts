@@ -17,6 +17,9 @@ export interface InMemoryClientOptions {
 	onToolCall?: McpToolCallEmitter;
 }
 
+/** The person can't act in the organization: no such person, or not a member of it. */
+export class McpOwnerError extends Error {}
+
 /**
  * The context a server-side caller acts with: one person in one of their
  * organizations, with a short-lived token for host calls.
@@ -34,7 +37,7 @@ export async function mcpContextForUser({
 		.where(eq(users.id, userId))
 		.limit(1);
 	if (!user) {
-		throw new Error(`User ${userId} not found`);
+		throw new McpOwnerError(`User ${userId} not found`);
 	}
 	const memberships = await db
 		.select({ organizationId: members.organizationId })
@@ -44,7 +47,7 @@ export async function mcpContextForUser({
 		...new Set(memberships.map((m) => m.organizationId)),
 	];
 	if (!organizationIds.includes(organizationId)) {
-		throw new Error(
+		throw new McpOwnerError(
 			`User ${userId} is not a member of organization ${organizationId}`,
 		);
 	}

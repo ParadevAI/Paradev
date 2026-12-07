@@ -9,8 +9,8 @@ const answers = new Map<string, { enabled: boolean; at: number }>();
 
 /**
  * Whether chats and Devs are on for the person, as the desktop app decides
- * it. Fails closed: PostHog answers undefined when it cannot be reached. An
- * answer is kept for a minute, since every chat call asks.
+ * it. An answer is kept for a minute, since every chat call asks. Fails
+ * closed when PostHog cannot be reached, and asks again on the next call.
  */
 export async function isChatsEnabled(
 	person: { id: string; email: string },
@@ -18,13 +18,16 @@ export async function isChatsEnabled(
 ): Promise<boolean> {
 	const kept = answers.get(person.id);
 	if (kept && now - kept.at < FRESH_MS) return kept.enabled;
-	const enabled =
-		(await posthog
-			.isFeatureEnabled(FEATURE_FLAGS.CHANNELS, person.id, {
-				personProperties: { email: person.email.toLowerCase() },
-				sendFeatureFlagEvents: false,
-			})
-			.catch(() => undefined)) === true;
+	const enabled = await posthog
+		.isFeatureEnabled(FEATURE_FLAGS.CHANNELS, person.id, {
+			personProperties: { email: person.email.toLowerCase() },
+			sendFeatureFlagEvents: false,
+		})
+		.catch((error: unknown) => {
+			console.error("[chats] the chats flag could not be read:", error);
+			return undefined;
+		});
+	if (enabled === undefined) return false;
 	answers.set(person.id, { enabled, at: now });
 	return enabled;
 }
