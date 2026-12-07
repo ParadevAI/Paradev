@@ -218,7 +218,14 @@ upsert_env_lines() {
   local env_file="$1"
   local block_file="$2"
   local header="$3"
-  local tmp
+  local link tmp
+  while [ -L "$env_file" ]; do
+    link="$(readlink "$env_file")" || return 1
+    case "$link" in
+      /*) env_file="$link" ;;
+      *) env_file="$(dirname "$env_file")/$link" ;;
+    esac
+  done
   tmp="$(mktemp "$env_file.XXXXXX")" || return 1
   if ! cp -p "$env_file" "$tmp" || ! awk -v block="$block_file" -v header="$header" '
     BEGIN {
