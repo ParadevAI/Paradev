@@ -138,3 +138,47 @@ export const Narrow240German: Story = {
 		expectNoSqueezedText(frame(canvasElement), READABLE_PROMPT_PX);
 	},
 };
+
+const noHoverOpacity = (element: Element): string | null => {
+	const walk = (
+		rules: CSSRuleList,
+		matched: boolean,
+		noHover: boolean,
+	): string | null => {
+		for (const rule of rules) {
+			const isStyle = rule instanceof CSSStyleRule;
+			const nowMatched =
+				matched || (isStyle && element.matches(rule.selectorText));
+			const nowNoHover =
+				noHover ||
+				(rule instanceof CSSMediaRule &&
+					rule.conditionText.replace(/\s/g, "") === "(hover:none)");
+			const style =
+				"style" in rule ? (rule.style as CSSStyleDeclaration) : null;
+			if (nowMatched && nowNoHover && style?.opacity) return style.opacity;
+			if ("cssRules" in rule) {
+				const found = walk(
+					rule.cssRules as CSSRuleList,
+					nowMatched,
+					nowNoHover,
+				);
+				if (found) return found;
+			}
+		}
+		return null;
+	};
+	for (const sheet of document.styleSheets) {
+		const found = walk(sheet.cssRules, false, false);
+		if (found) return found;
+	}
+	return null;
+};
+
+export const ActionsShownWithoutHover: Story = {
+	play: async ({ canvasElement }) => {
+		const actions = canvasElement.querySelector("[data-row-actions]");
+		if (!actions) throw new Error("row actions missing");
+		await expect(getComputedStyle(actions).opacity).toBe("0");
+		await expect(noHoverOpacity(actions)).toBe("1");
+	},
+};

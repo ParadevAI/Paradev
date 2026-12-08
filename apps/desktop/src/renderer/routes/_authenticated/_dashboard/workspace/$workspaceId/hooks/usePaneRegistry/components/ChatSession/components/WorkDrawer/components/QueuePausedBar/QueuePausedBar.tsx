@@ -30,7 +30,7 @@ export function QueuePausedBar({
 				</div>
 				<div className="flex min-w-0 flex-wrap items-center pl-3.5 @sm:shrink-0 @sm:pl-0">
 					<Button
-						className="h-6 px-1.5 font-medium text-foreground text-xs @sm:order-last"
+						className="h-6 px-1.5 font-medium text-foreground text-xs"
 						onClick={onResume}
 						size="sm"
 						variant="ghost"

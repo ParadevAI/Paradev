@@ -32,11 +32,28 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const resumeComesFirst = async (canvasElement: HTMLElement) => {
+	const buttons = within(canvasElement).getAllByRole("button");
+	await expect(buttons.map((button) => button.textContent)).toEqual([
+		i18n._(msg({ message: "Resume" })),
+		i18n._(msg({ message: "Clear all" })),
+	]);
+	const [resume, clear] = buttons.map((button) =>
+		button.getBoundingClientRect(),
+	);
+	if (!resume || !clear) throw new Error("buttons missing");
+	const readsFirst =
+		resume.bottom <= clear.top ||
+		(resume.top === clear.top && resume.right <= clear.left);
+	await expect(readsFirst).toBe(true);
+};
+
 const frame = (canvasElement: HTMLElement) =>
 	canvasElement.querySelector("[data-testid=frame]") ?? canvasElement;
 
 export const Interrupted: Story = {
 	play: async ({ args, canvasElement }) => {
+		await resumeComesFirst(canvasElement);
 		await expectReachableByTab(
 			within(canvasElement).getByRole("button", {
 				name: i18n._(msg({ message: "Resume" })),
@@ -59,6 +76,7 @@ export const Narrow: Story = {
 	args: { reason: "shutdown" },
 	play: async ({ canvasElement }) => {
 		expectSoundLayout(frame(canvasElement));
+		await resumeComesFirst(canvasElement);
 	},
 };
 

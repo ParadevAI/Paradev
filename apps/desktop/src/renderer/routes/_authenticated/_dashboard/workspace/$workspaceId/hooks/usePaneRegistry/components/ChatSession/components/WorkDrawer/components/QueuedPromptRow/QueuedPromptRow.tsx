@@ -96,7 +96,10 @@ export function QueuedPromptRow({
 				</span>
 			)}
 			{actionable && !editing && (
-				<div className="absolute inset-y-0 right-0 flex items-center gap-0.5 rounded-r-md bg-[linear-gradient(to_right,transparent,var(--muted)_1.25rem)] pr-1 pl-6 opacity-0 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100">
+				<div
+					className="absolute inset-y-0 right-0 flex items-center gap-0.5 rounded-r-md bg-[linear-gradient(to_right,transparent,var(--muted)_1.25rem)] pr-1 pl-6 opacity-0 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100"
+					data-row-actions
+				>
 					<RowAction
 						icon={ArrowUp}
 						label={t({ message: "Steer" })}

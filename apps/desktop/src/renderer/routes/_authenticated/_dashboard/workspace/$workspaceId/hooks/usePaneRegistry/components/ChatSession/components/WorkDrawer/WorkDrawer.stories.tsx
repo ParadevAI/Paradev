@@ -86,16 +86,52 @@ export const TwelvePromptsScroll: Story = {
 	},
 };
 
+const actionsShown = (row: HTMLElement) =>
+	waitFor(() => {
+		const actions = row.querySelector("[data-row-actions]");
+		if (!actions) throw new Error("row actions missing");
+		expect(getComputedStyle(actions).opacity).toBe("1");
+	});
+
+const steerTooltipShown = () =>
+	waitFor(() =>
+		expect(
+			within(document.body)
+				.getAllByRole("tooltip")
+				.some((tip) =>
+					tip.textContent?.includes(
+						i18n._(msg({ message: "Stop the agent and send this now" })),
+					),
+				),
+		).toBe(true),
+	);
+
 export const RowFocused: Story = {
 	play: async ({ canvasElement }) => {
-		const row = within(canvasElement).getByRole("option", {
-			name: "Then run the linter",
-		});
-		row.focus();
-		const steer = within(row).getByRole("button", {
-			name: i18n._(msg({ message: "Steer" })),
-		});
-		await waitFor(() => expect(getComputedStyle(steer).opacity).not.toBe("0"));
+		const rows = within(canvasElement).getAllByRole("option");
+		const [first, second] = rows;
+		if (!first || !second) throw new Error("rows missing");
+		first.focus();
+		await actionsShown(first);
+		const names = [
+			i18n._(msg({ message: "Steer" })),
+			i18n._(msg({ message: "Edit" })),
+			i18n._(msg({ message: "Remove queued message" })),
+		];
+		for (const row of [first, second]) {
+			for (const name of names) {
+				await userEvent.tab();
+				await expect(within(row).getByRole("button", { name })).toHaveFocus();
+				await actionsShown(row);
+				if (name === names[0]) await steerTooltipShown();
+			}
+		}
+		const third = rows[2];
+		if (!third) throw new Error("third row missing");
+		await userEvent.tab();
+		await expect(
+			within(third).getByRole("button", { name: names[0] }),
+		).toHaveFocus();
 	},
 };
 
