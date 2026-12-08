@@ -74,9 +74,10 @@ export const FreePlan: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Free plan")).toBeVisible();
-		await expect(
-			canvas.getByRole("link", { name: "Change plan" }),
-		).toHaveAttribute("href", "/settings/billing/plans");
+		await expect(canvas.getByRole("link", { name: "Upgrade" })).toHaveAttribute(
+			"href",
+			"/settings/billing/plans",
+		);
 		await expect(canvas.queryByText("Plans")).not.toBeInTheDocument();
 		await expect(canvas.queryByText("Northwind Labs")).not.toBeInTheDocument();
 		await expect(canvas.queryByText("Billing details")).not.toBeInTheDocument();

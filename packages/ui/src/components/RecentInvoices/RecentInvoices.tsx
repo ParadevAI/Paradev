@@ -31,7 +31,7 @@ export function RecentInvoices({ invoices, onOpen }: RecentInvoicesProps) {
 				{invoices.map((invoice) => (
 					<div
 						key={invoice.id}
-						className="flex items-center justify-between gap-4 py-3 sm:gap-8"
+						className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0 sm:gap-8"
 					>
 						<div className="flex items-center gap-3 text-sm sm:gap-6">
 							<span className="whitespace-nowrap text-muted-foreground tabular-nums">

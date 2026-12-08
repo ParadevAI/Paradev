@@ -11,11 +11,9 @@ export function RecentInvoices() {
 	if (!invoices?.length) return null;
 
 	return (
-		<div className="border-t pt-6">
-			<RecentInvoicesList
-				invoices={invoices}
-				onOpen={(url) => openUrl.mutate(url)}
-			/>
-		</div>
+		<RecentInvoicesList
+			invoices={invoices}
+			onOpen={(url) => openUrl.mutate(url)}
+		/>
 	);
 }

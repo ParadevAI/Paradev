@@ -111,7 +111,7 @@ export function BillingSettings({
 	}
 
 	return (
-		<div className="mx-auto max-w-4xl space-y-8">
+		<div className="mx-auto max-w-4xl space-y-10">
 			<h2 className="text-xl font-medium">
 				<Trans>Billing</Trans>
 			</h2>
@@ -156,7 +156,11 @@ export function BillingSettings({
 					: plan !== "enterprise" && (
 							<Button variant="outline" size="sm" asChild>
 								<Link href="/settings/billing/plans">
-									<Trans>Change plan</Trans>
+									{plan === "free" ? (
+										<Trans>Upgrade</Trans>
+									) : (
+										<Trans>Change plan</Trans>
+									)}
 								</Link>
 							</Button>
 						)}

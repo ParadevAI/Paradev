@@ -8,7 +8,7 @@ interface DetailRowProps {
 
 export function DetailRow({ label, hint, action }: DetailRowProps) {
 	return (
-		<div className="flex items-center justify-between gap-8 py-3">
+		<div className="flex items-center justify-between gap-8 py-3 first:pt-0 last:pb-0">
 			<div className="min-w-0 flex-1">
 				<div className="text-sm font-medium">{label}</div>
 				{hint && (

@@ -42,16 +42,21 @@ export function CurrentPlan({
 					: null;
 
 	return (
-		<div className="flex items-center justify-between gap-8 border-t pt-6">
-			<div className="min-w-0">
-				<div className="text-sm font-medium">
-					<Trans>{planLabel} plan</Trans>
+		<section className="space-y-2">
+			<h3 className="text-sm font-medium">
+				<Trans context="billing">Plan</Trans>
+			</h3>
+			<div className="flex items-center justify-between gap-8">
+				<div className="min-w-0">
+					<div className="text-sm font-medium">
+						<Trans>{planLabel} plan</Trans>
+					</div>
+					{hint && (
+						<div className="mt-1 text-sm text-muted-foreground">{hint}</div>
+					)}
 				</div>
-				{hint && (
-					<div className="mt-1 text-sm text-muted-foreground">{hint}</div>
-				)}
+				<div className="shrink-0">{children}</div>
 			</div>
-			<div className="shrink-0">{children}</div>
-		</div>
+		</section>
 	);
 }

@@ -11,11 +11,9 @@ export function RecentInvoices() {
 	if (!invoices?.length) return null;
 
 	return (
-		<div className="border-t pt-6">
-			<RecentInvoicesList
-				invoices={invoices}
-				onOpen={(url) => window.open(url, "_blank", "noopener,noreferrer")}
-			/>
-		</div>
+		<RecentInvoicesList
+			invoices={invoices}
+			onOpen={(url) => window.open(url, "_blank", "noopener,noreferrer")}
+		/>
 	);
 }

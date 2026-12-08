@@ -17,6 +17,6 @@ describe("BillingUsageCard", () => {
 		);
 		expect(html).toContain("used");
 		expect(html).toContain("Included with");
-		expect(html).not.toContain("Cloud usage");
+		expect(html.match(/Cloud usage/g)).toHaveLength(1);
 	});
 });

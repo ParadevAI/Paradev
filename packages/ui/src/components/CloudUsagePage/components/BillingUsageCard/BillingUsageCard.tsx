@@ -1,5 +1,6 @@
 "use client";
 
+import { Trans } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 import type { CloudPeriod } from "../../types";
 import { priced } from "../../utils/priced";
@@ -23,7 +24,10 @@ export function BillingUsageCard({
 	const allowance = priced(period?.allowance ?? null);
 	if (!period || !allowance || period.metrics.usageUsd === null) return null;
 	return (
-		<div className="border-t pt-6">
+		<section className="space-y-2">
+			<h3 className="text-sm font-medium">
+				<Trans>Cloud usage</Trans>
+			</h3>
 			<AllowanceCard
 				metered={{
 					gbHours: period.metrics.gbHours,
@@ -36,6 +40,6 @@ export function BillingUsageCard({
 				seats={allowance.seats}
 				billing={link}
 			/>
-		</div>
+		</section>
 	);
 }

@@ -137,7 +137,7 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	};
 
 	return (
-		<div className="p-6 max-w-4xl w-full space-y-8">
+		<div className="p-6 max-w-4xl w-full space-y-10">
 			<h2 className="text-xl font-semibold">
 				<Trans>Billing</Trans>
 			</h2>
@@ -185,7 +185,11 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 									size="sm"
 									onClick={() => navigate({ to: "/settings/billing/plans" })}
 								>
-									<Trans>Change plan</Trans>
+									{plan === "free" ? (
+										<Trans>Upgrade</Trans>
+									) : (
+										<Trans>Change plan</Trans>
+									)}
 								</Button>
 							)}
 				</CurrentPlan>
