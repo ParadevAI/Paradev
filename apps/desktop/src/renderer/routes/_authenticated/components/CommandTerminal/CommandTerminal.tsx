@@ -48,6 +48,7 @@ export function CommandTerminal({
 		const container = containerRef.current;
 		if (!container) return;
 
+		let mounted = true;
 		const paneId = `command-terminal-${crypto.randomUUID()}`;
 		const runtime = createRuntime(paneId, latest.current.appearance);
 		const disposeLinks = installCommandTerminalLinks(
@@ -84,9 +85,10 @@ export function CommandTerminal({
 				latest.current.onOutput?.(data);
 			},
 			onExit: (code) =>
-				runtime.terminal.write("", () =>
-					latest.current.onExit(code, readTerminalScreen(runtime.terminal)),
-				),
+				runtime.terminal.write("", () => {
+					if (!mounted) return;
+					latest.current.onExit(code, readTerminalScreen(runtime.terminal));
+				}),
 			onError: (error) => toast.error(errorMessage(error)),
 		});
 		const input = runtime.terminal.onData(session.write);
@@ -107,6 +109,7 @@ export function CommandTerminal({
 		};
 
 		return () => {
+			mounted = false;
 			liveRef.current = null;
 			input.dispose();
 			disposeLinks();

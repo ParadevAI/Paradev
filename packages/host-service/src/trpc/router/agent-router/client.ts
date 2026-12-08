@@ -4,6 +4,7 @@ import {
 } from "@superset/shared/constants";
 import { TRPCError } from "@trpc/server";
 import type { ApiAuthProvider } from "../../../providers/auth/types";
+import { rethrowSessionRejected } from "../host/cloud-api-error";
 
 const TIMEOUT_MS = 15_000;
 
@@ -25,6 +26,15 @@ function routerError(status: number, message: string): TRPCError {
 						? "BAD_REQUEST"
 						: "BAD_GATEWAY";
 	return new TRPCError({ code, message });
+}
+
+function readBody(text: string): { error?: { message?: string } } | undefined {
+	if (!text) return {};
+	try {
+		return JSON.parse(text);
+	} catch {
+		return undefined;
+	}
 }
 
 // A box sends no bearer; its firewall adds the box credential.
@@ -54,20 +64,18 @@ export async function callRouter<T>(
 			response = await send();
 		}
 	} catch (cause) {
+		rethrowSessionRejected(cause);
 		throw new TRPCError({
 			code: "SERVICE_UNAVAILABLE",
 			message: "Could not reach Paradev's router.",
 			cause,
 		});
 	}
-	const text = await response.text();
-	const body = text
-		? (JSON.parse(text) as { error?: { message?: string } })
-		: {};
-	if (!response.ok)
+	const body = readBody(await response.text());
+	if (!response.ok || !body)
 		throw routerError(
 			response.status,
-			body.error?.message ?? `The router answered ${response.status}.`,
+			body?.error?.message ?? `The router answered ${response.status}.`,
 		);
 	return body as T;
 }

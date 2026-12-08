@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { formatOutput } from "@superset/cli-framework";
 import tokenCommand from "./command";
 
@@ -12,6 +12,17 @@ function invoke(bearer: string) {
 }
 
 describe("auth token", () => {
+	test("trades an API key for a token, because the router takes no key as a bearer", async () => {
+		const fetchSpy = spyOn(globalThis, "fetch").mockResolvedValue(
+			Response.json({ token: "a.b.c" }),
+		);
+		try {
+			expect(await invoke("sk_live_auth_token_test")).toEqual({ raw: "a.b.c" });
+		} finally {
+			fetchSpy.mockRestore();
+		}
+	});
+
 	test("prints only the bearer, even in agent JSON mode", async () => {
 		const result = await invoke("session-jwt");
 		expect(formatOutput(result, undefined, { json: true, quiet: false })).toBe(

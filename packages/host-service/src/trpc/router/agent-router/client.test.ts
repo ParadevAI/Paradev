@@ -65,6 +65,19 @@ describe("callRouter", () => {
 		});
 	});
 
+	test("an error page that is not JSON keeps its status", async () => {
+		const fetcher = (async () =>
+			new Response("<html>Bad gateway</html>", {
+				status: 502,
+			})) as unknown as typeof fetch;
+		await expect(
+			callRouter({ organizationId: ORG, fetch: fetcher }, "/v1/accounts"),
+		).rejects.toMatchObject({
+			code: "BAD_GATEWAY",
+			message: "The router answered 502.",
+		});
+	});
+
 	test("an unreachable router is SERVICE_UNAVAILABLE", async () => {
 		const fetcher = (async () => {
 			throw new TypeError("fetch failed");

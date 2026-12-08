@@ -105,6 +105,7 @@ export function AgentAccountAdd({
 					<Button
 						aria-label={t({ message: "Back to agents" })}
 						className="-ml-1.5 size-7 text-muted-foreground"
+						disabled={isSaving}
 						onClick={onBack}
 						size="icon"
 						variant="ghost"
@@ -126,7 +127,10 @@ export function AgentAccountAdd({
 					<div className="px-5 pb-5">
 						<RadioGroup
 							className="gap-0 divide-y divide-border overflow-hidden rounded-md border border-border"
-							onValueChange={(next) => setMethod(next as AgentAccountMethod)}
+							onValueChange={(next) => {
+								setMethod(next as AgentAccountMethod);
+								setValue("");
+							}}
 							value={method}
 						>
 							{methods.map((option) => {
