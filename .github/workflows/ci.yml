@@ -263,6 +263,42 @@ jobs:
       - name: Run every story as a test
         run: bun run test:stories
 
+      # A trial: this step reports and does not fail the job yet.
+      - name: Compare story screenshots
+        id: screenshots
+        continue-on-error: true
+        working-directory: apps/storybook
+        run: bun run test:screenshots
+
+      - name: Report changed screenshots
+        if: steps.screenshots.outcome == 'failure'
+        working-directory: apps/storybook
+        run: |
+          {
+            echo "## Story screenshots"
+            echo
+            echo "These screenshots do not match \`apps/storybook/__screenshots__/linux\`. The images are in the \`story-screenshot-diffs\` artifact. To accept a change, see \"Screenshot tests\" in \`docs/storybook.md\`. An empty table means a story failed before its screenshot: read the step log."
+            echo
+            echo "| Story | Theme | Result |"
+            echo "| --- | --- | --- |"
+            find screenshot-diffs \( -name '*-actual.png' -o -name '*-reference.png' \) 2>/dev/null | sort | while read -r file; do
+              name="${file#screenshot-diffs/}"
+              case "$name" in
+                *-actual.png) result="changed"; name="${name%-actual.png}" ;;
+                *) result="no baseline"; name="${name%-reference.png}" ;;
+              esac
+              echo "| ${name%-*} | ${name##*-} | $result |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload screenshot diffs
+        if: steps.screenshots.outcome == 'failure'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: story-screenshot-diffs
+          path: apps/storybook/screenshot-diffs
+          if-no-files-found: ignore
+
   page-storage:
     name: Page storage integration
     runs-on: ubuntu-latest

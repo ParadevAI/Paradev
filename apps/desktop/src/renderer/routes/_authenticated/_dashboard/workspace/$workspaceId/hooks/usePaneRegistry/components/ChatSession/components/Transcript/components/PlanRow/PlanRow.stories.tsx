@@ -61,7 +61,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Mixed: Story = {};
+export const Mixed: Story = { tags: ["screenshot"] };
 
 export const AllPending: Story = {
 	args: {
@@ -83,6 +83,7 @@ export const ManyEntries: Story = { args: { item: MANY } };
 
 /** A long path entry wraps inside the card. */
 export const LongEntriesNarrow: Story = {
+	tags: ["screenshot"],
 	args: { item: LONG },
 	parameters: { paneWidth: NARROW_PANE_PX },
 	play: async ({ canvasElement }) => {

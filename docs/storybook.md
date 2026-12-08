@@ -33,7 +33,8 @@ both are generated files that stories import.
 | `apps/storybook/.storybook/main.ts` | Story globs, addons, Vite config. |
 | `apps/storybook/.storybook/preview.tsx` | Theme, shell and locale toolbar, decorators for all stories. |
 | `apps/storybook/.storybook/surfaces/` | The two stylesheets (web and desktop) and the rule that picks one. |
-| `apps/storybook/vitest.config.ts` | The story test project. |
+| `apps/storybook/vitest.config.ts` | The story test project and the screenshot project. |
+| `apps/storybook/.storybook/screenshots/setup.ts` | Takes and compares the screenshots. |
 | `apps/desktop/src/renderer/lib/storybook/preview.tsx` | Providers for desktop stories. |
 | `apps/web/src/lib/storybook/` | Stand-ins for Next.js and server modules, and providers for web app stories. |
 | `<Component>.stories.tsx` | Next to the component, in the same folder. |
@@ -286,6 +287,50 @@ Server components, pages that fetch data on the server, and code that imports `n
   `parameters: { a11y: { test: "error" } }` on the story or on its `meta`.
 - To leave a story out of the tests, set `tags: ["!test"]` and write the reason in a comment.
   Use this only for a story that cannot be made stable, such as a live animation.
+
+## Screenshot tests
+
+A trial. A few desktop chat stories are also compared with a stored picture, so a change that
+makes them look different shows in CI. The step reports only and does not fail the job.
+
+**Opt a story in.** Add the `screenshot` tag to the story (or to the `meta` for every story in
+the file):
+
+```tsx
+export const NarrowPending: Story = {
+	tags: ["screenshot"],
+	parameters: { paneWidth: 320 },
+};
+```
+
+Each tagged story gives two pictures, dark and light, in
+`apps/storybook/__screenshots__/linux/<Component>/<Story>-<theme>.png`. The picture is the
+desktop story frame. The test freezes the clock with `freezeTime`, stops animations, hides the
+caret and uses UTC and `en-US`. A story in another locale sets `globals: { locale: "de" }`.
+Keep the set small: each story adds about 0.3 seconds.
+
+**Run it.** `bun run --cwd apps/storybook test:screenshots` (run `generate` there first on a clean
+checkout). Fonts differ between machines, so only the CI runner makes the baselines. A local run
+writes its own pictures to `__screenshots__/<platform>`, which git ignores.
+
+**Update a baseline in a pull request.** When CI step "Compare story screenshots" reports a
+change, the job summary lists the stories and the `story-screenshot-diffs` artifact has the new
+picture (`-actual`) and the difference (`-diff`). If the change is correct, add the label
+`update-screenshots` to the pull request, or run the workflow
+"Story screenshot baselines" on your branch:
+
+```bash
+gh workflow run story-screenshots.yml --ref <branch>
+```
+
+It makes all baselines on the CI runner and pushes one commit to the branch. GitHub does not
+start CI for a commit that a workflow pushes, so pull it and push your next commit to get a run.
+It cannot push to a branch in a fork.
+
+**Make the step blocking.** In `.github/workflows/ci.yml`, job `stories`, remove
+`continue-on-error: true` from step "Compare story screenshots". Do it only after the step has
+given zero difference on repeated runs of the same commit. Do not raise the comparator
+threshold to make a story pass: find what moves.
 
 ## When to write a story
 

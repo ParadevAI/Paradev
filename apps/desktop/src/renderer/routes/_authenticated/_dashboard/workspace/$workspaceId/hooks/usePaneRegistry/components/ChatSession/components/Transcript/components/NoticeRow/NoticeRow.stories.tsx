@@ -43,7 +43,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Info: Story = {};
+export const Info: Story = { tags: ["screenshot"] };
 
 export const Compaction: Story = {
 	args: { item: notice("compaction", "Conversation compacted") },
@@ -71,6 +71,7 @@ export const NoText: Story = {
 };
 
 export const LongTextNarrow: Story = {
+	tags: ["screenshot"],
 	args: { item: notice("compaction", LONG_TEXT) },
 	parameters: { paneWidth: NARROW_PANE_PX },
 	play: async ({ canvasElement }) => {
