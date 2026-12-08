@@ -1,6 +1,5 @@
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { useQueries } from "@tanstack/react-query";
-import { useIsFocused } from "expo-router";
 import { useMemo } from "react";
 import {
 	type CloudWorkspaceRow,
@@ -12,6 +11,7 @@ import {
 	ownWorkspaceRefetchInterval,
 	shareEqualRows,
 } from "@/hooks/useHostWorkspaces";
+import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
 import { type OrgHost, useOrgHosts } from "@/hooks/useOrgHosts";
 import { type SandboxTarget, useSandboxAccess } from "@/hooks/useSandboxAccess";
 import {
@@ -74,7 +74,7 @@ export function useWorkspaceHost(
 	{ refresh = false }: { refresh?: boolean } = {},
 ): WorkspaceHostResult {
 	const { hosts, query: hostsQuery } = useOrgHosts();
-	const polling = useIsFocused() && refresh;
+	const polling = useIsScreenVisible() && refresh;
 
 	const { workspaces: cloudRows, isReady: cloudReady } = useCloudWorkspaces();
 	const cloud = useMemo(

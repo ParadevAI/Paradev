@@ -1,7 +1,7 @@
 import { presetForAnyHarness } from "@superset/chat/core";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
-import { useIsFocused } from "expo-router";
 import { useMemo } from "react";
+import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
 import { useSameMap } from "@/hooks/useSameMap";
 import { getChatTransport } from "@/lib/chat";
 import {
@@ -137,7 +137,7 @@ export function useHostsTerminals(
 ): UseHostTerminalsResult {
 	const terminalSeenAt = useTerminalSeenStore((state) => state.terminalSeenAt);
 	const queryClient = useQueryClient();
-	const polling = useIsFocused() || pollWhileCovered;
+	const polling = useIsScreenVisible() || pollWhileCovered;
 
 	const online = useMemo(
 		() =>

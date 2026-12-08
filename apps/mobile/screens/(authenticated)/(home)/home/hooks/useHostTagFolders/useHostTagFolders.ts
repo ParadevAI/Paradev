@@ -1,8 +1,8 @@
 import type { TagFolderSettingInput } from "@superset/shared/workspace-tag-folders";
 import { type UseQueryResult, useQueries } from "@tanstack/react-query";
-import { useIsFocused } from "expo-router";
 import { useCallback } from "react";
 import type { WorkspacesHost } from "@/hooks/useHostWorkspaces";
+import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
 import { useSameMap } from "@/hooks/useSameMap";
 import { useStableHosts } from "@/hooks/useStableHosts";
 import {
@@ -31,7 +31,7 @@ export function useHostTagFolders(
 	hosts: readonly WorkspacesHost[],
 ): Map<string, TagFolderSettingInput[]> {
 	const stableHosts = useStableHosts(hosts);
-	const polling = useIsFocused();
+	const polling = useIsScreenVisible();
 
 	const combine = useCallback(
 		(results: UseQueryResult<TagFolderRows>[]) => {

@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQueries } from "@tanstack/react-query";
-import { useIsFocused } from "expo-router";
 import { useCallback, useMemo } from "react";
 import type { WorkspacesHost } from "@/hooks/useHostWorkspaces";
+import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
 import { useSameMap } from "@/hooks/useSameMap";
 import { useStableHosts } from "@/hooks/useStableHosts";
 import {
@@ -89,9 +89,10 @@ const NO_PROJECTS: HostProjectItem[] = [];
  */
 export function useHostsProjects(
 	hosts: readonly WorkspacesHost[],
+	{ pollWhileCovered = false }: { pollWhileCovered?: boolean } = {},
 ): UseHostsProjectsResult {
 	const stableHosts = useStableHosts(hosts);
-	const polling = useIsFocused();
+	const polling = useIsScreenVisible() || pollWhileCovered;
 
 	const combine = useCallback(
 		(results: UseQueryResult<ProjectListRows>[]) => {
