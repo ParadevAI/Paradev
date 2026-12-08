@@ -5,9 +5,10 @@ import { config, createProxy } from "./proxy";
 
 const ORIGIN = "https://superset.sh";
 const MISSING_HANDLES = new Set(["faq", "swarm"]);
-const proxy = createProxy(async (handle) =>
-	MISSING_HANDLES.has(handle) ? "missing" : "found",
-);
+const proxy = createProxy(async (handle) => {
+	if (MISSING_HANDLES.has(handle)) return "missing";
+	return handle === "api-down" ? "unknown" : "found";
+});
 
 async function run(path: string) {
 	const response = await proxy(new NextRequest(`${ORIGIN}${path}`));
@@ -84,7 +85,16 @@ describe("proxy", () => {
 	test("sends a missing profile handle to the static 404 page", async () => {
 		expect((await run("/kiet")).rewrite).toBe("/en/user/kiet");
 		expect((await run("/faq")).rewrite).toBe("/en/user/missing--profile");
+		expect((await run("/ja/faq")).rewrite).toBe("/ja/user/missing--profile");
 		expect((await run("/vi/swarm")).rewrite).toBe("/vi/user/missing--profile");
+		const missing = await proxy(new NextRequest(`${ORIGIN}/faq?ref=x`));
+		expect(missing.headers.get("x-robots-tag")).toBe("noindex");
+		expect(missing.headers.get("x-middleware-rewrite")).toBe(
+			`${ORIGIN}/en/user/missing--profile?ref=x`,
+		);
+		const found = await proxy(new NextRequest(`${ORIGIN}/kiet`));
+		expect(found.headers.get("x-robots-tag")).toBeNull();
+		expect((await run("/api-down")).rewrite).toBe("/en/user/api-down");
 		expect((await run("/user/faq")).location).toBe("/faq");
 		expect(isProfileHandle("missing--profile")).toBe(false);
 	});

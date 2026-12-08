@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 			? i18n._({
 					...msg({
 						message:
-							"Simple pricing for every team. Free for individuals, {yearlyPrice} per user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}.",
+							"Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}.",
 					}),
 					values: { companyName: BRAND.NAME, yearlyPrice: fromPrice },
 				})

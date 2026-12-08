@@ -161,7 +161,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
 		id: "price",
 		label: msg({ message: "Price" }),
 		paradev: msg({
-			message: "Free for one user. Pro from {proPrice} per user/mo",
+			message: "Free for one user. Pro from {proPrice}/user/mo",
 		}),
 		unpricedParadev: msg({ message: "Free for one user. Paid plans per user" }),
 		t3Code: msg({ message: "Free" }),

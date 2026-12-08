@@ -139,8 +139,12 @@ export async function fetchSearch(
 	}
 }
 
-export async function fetchPublicHandles(): Promise<
+export async function fetchPublicHandles(
+	signal?: AbortSignal,
+): Promise<
 	Array<{ handle: string; lastPublishedAt: Date | null; rank?: number }>
 > {
-	return leaderboardClient.leaderboard.public.handles.query();
+	return leaderboardClient.leaderboard.public.handles.query(undefined, {
+		signal,
+	});
 }

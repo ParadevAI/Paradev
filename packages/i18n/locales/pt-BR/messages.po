@@ -989,14 +989,14 @@ msgstr "{count} estrelas no GitHub"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} hosts executam um serviço de host mais antigo que este app"
 
-msgid "{count} per day"
-msgstr "{count} por dia"
-
 msgid "{count} selected"
 msgstr "{count} selecionadas"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} variáveis não podem ser salvas. Veja as linhas destacadas"
+
+msgid "{count}/day"
+msgstr "{count}/dia"
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} de crédito será abatido nas próximas faturas."
@@ -1374,14 +1374,14 @@ msgstr "{previewSize}px · altura de linha {0}"
 msgid "{price} per GB-hour"
 msgstr "{price} por GB-hora"
 
-msgid "{price} per user/mo"
-msgstr "{price} por usuário/mês"
-
 msgid "{price} per user/month"
 msgstr "{price} por usuário/mês"
 
 msgid "{price} per user/month, {gbHours} cloud GB-hours per seat each month"
 msgstr "{price} por usuário/mês, {gbHours} GB-horas na nuvem por assento ao mês"
+
+msgid "{price}/user/mo"
+msgstr "{price}/usuário/mês"
 
 msgid "{productName} (formerly {formerName}, YC P26) is the open-source IDE for the AI agents era, where engineers run hundreds of coding agents like Claude Code and Codex in parallel."
 msgstr "O {productName} (antes {formerName}, YC P26) é o IDE de código aberto para a era dos agentes de IA, em que engenheiros executam centenas de agentes de programação como Claude Code e Codex em paralelo."
@@ -9666,8 +9666,8 @@ msgstr "Gratuito para um usuário. Planos pagos por usuário"
 msgid "Free for one user. Pro adds automations and the mobile app. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Grátis para um usuário. O Pro adiciona automações e o app móvel. Planos pagos dão acesso a espaços de trabalho na nuvem. Veja os preços para consultar o uso incluído e os extras por consumo."
 
-msgid "Free for one user. Pro from {proPrice} per user/mo"
-msgstr "Gratuito para um usuário. Pro a partir de {proPrice} por usuário/mês"
+msgid "Free for one user. Pro from {proPrice}/user/mo"
+msgstr "Gratuito para um usuário. Pro a partir de {proPrice}/usuário/mês"
 
 msgid "Free for one user. Pro is {proPrice} per user per month and adds automations and the mobile app. Team is {teamPrice}. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Grátis para um usuário. O Pro custa {proPrice} por usuário por mês e adiciona automações e o app móvel. O Team custa {teamPrice}. Planos pagos dão acesso a espaços de trabalho na nuvem. Veja os preços para consultar o uso incluído e os extras por consumo."
@@ -9681,8 +9681,8 @@ msgstr "De"
 msgid "from {parentName}"
 msgstr "de {parentName}"
 
-msgid "from {price} per user/mo"
-msgstr "a partir de {price} por usuário/mês"
+msgid "from {price}/user/mo"
+msgstr "a partir de {price}/usuário/mês"
 
 msgid "From a hackathon project to the workspace for parallel coding agents."
 msgstr "De um projeto de hackathon ao espaço de trabalho para agentes de código em paralelo."
@@ -19591,8 +19591,8 @@ msgstr "O cadastro funciona. A tela de boas-vindas carrega e o console está lim
 msgid "Simple pricing for every team"
 msgstr "Preço simples para qualquer time"
 
-msgid "Simple pricing for every team. Free for individuals, {yearlyPrice} per user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Preços simples para toda equipe. Gratuito para indivíduos, {yearlyPrice} por usuário/mês para equipes, personalizado para enterprise. Execute mais de 100 agentes de código em paralelo com o {companyName}."
+msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
+msgstr "Preços simples para toda equipe. Gratuito para indivíduos, {yearlyPrice}/usuário/mês para equipes, personalizado para enterprise. Execute mais de 100 agentes de código em paralelo com o {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
 msgstr "Preços simples para todas as equipes. Grátis para uso individual, planos por usuário para equipes e personalizados para empresas. Execute mais de 100 agentes de programação em paralelo com o {companyName}."

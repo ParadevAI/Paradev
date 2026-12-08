@@ -989,14 +989,14 @@ msgstr "{count} star GitHub"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} máy chủ đang chạy dịch vụ máy chủ cũ hơn ứng dụng này"
 
-msgid "{count} per day"
-msgstr "{count} mỗi ngày"
-
 msgid "{count} selected"
 msgstr "Đã chọn {count}"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "Không thể lưu {count} biến. Xem các dòng được đánh dấu"
+
+msgid "{count}/day"
+msgstr "{count}/ngày"
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} tín dụng sẽ được trừ vào các hóa đơn tiếp theo."
@@ -1374,14 +1374,14 @@ msgstr "{previewSize}px · chiều cao dòng {0}"
 msgid "{price} per GB-hour"
 msgstr "{price} cho mỗi GB-giờ"
 
-msgid "{price} per user/mo"
-msgstr "{price} mỗi người/tháng"
-
 msgid "{price} per user/month"
 msgstr "{price} mỗi người dùng/tháng"
 
 msgid "{price} per user/month, {gbHours} cloud GB-hours per seat each month"
 msgstr "{price} mỗi người/tháng, {gbHours} GB-giờ đám mây cho mỗi người dùng mỗi tháng"
+
+msgid "{price}/user/mo"
+msgstr "{price}/người/tháng"
 
 msgid "{productName} (formerly {formerName}, YC P26) is the open-source IDE for the AI agents era, where engineers run hundreds of coding agents like Claude Code and Codex in parallel."
 msgstr "{productName} (trước đây là {formerName}, YC P26) là IDE mã nguồn mở cho kỷ nguyên agent AI, nơi các kỹ sư chạy song song hàng trăm agent lập trình như Claude Code và Codex."
@@ -9666,8 +9666,8 @@ msgstr "Miễn phí cho một người dùng. Gói trả phí tính theo ngườ
 msgid "Free for one user. Pro adds automations and the mobile app. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Miễn phí cho một người dùng. Pro thêm tự động hóa và ứng dụng di động. Các gói trả phí có thể truy cập không gian làm việc trên đám mây. Xem bảng giá để biết hạn mức đi kèm và phí dùng thêm."
 
-msgid "Free for one user. Pro from {proPrice} per user/mo"
-msgstr "Miễn phí cho một người dùng. Pro từ {proPrice} mỗi người/tháng"
+msgid "Free for one user. Pro from {proPrice}/user/mo"
+msgstr "Miễn phí cho một người dùng. Pro từ {proPrice}/người/tháng"
 
 msgid "Free for one user. Pro is {proPrice} per user per month and adds automations and the mobile app. Team is {teamPrice}. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Miễn phí cho một người dùng. Pro có giá {proPrice} mỗi người mỗi tháng, thêm tự động hóa và ứng dụng di động. Team có giá {teamPrice}. Các gói trả phí có thể truy cập không gian làm việc trên đám mây. Xem bảng giá để biết hạn mức đi kèm và phí dùng thêm."
@@ -9681,8 +9681,8 @@ msgstr "Từ"
 msgid "from {parentName}"
 msgstr "từ {parentName}"
 
-msgid "from {price} per user/mo"
-msgstr "từ {price} mỗi người/tháng"
+msgid "from {price}/user/mo"
+msgstr "từ {price}/người/tháng"
 
 msgid "From a hackathon project to the workspace for parallel coding agents."
 msgstr "Từ một dự án hackathon đến không gian làm việc cho các agent lập trình song song."
@@ -19591,8 +19591,8 @@ msgstr "Đăng ký hoạt động tốt. Màn hình chào mừng tải xong và 
 msgid "Simple pricing for every team"
 msgstr "Giá đơn giản cho mọi đội ngũ"
 
-msgid "Simple pricing for every team. Free for individuals, {yearlyPrice} per user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Giá đơn giản cho mọi đội nhóm. Miễn phí cho cá nhân, {yearlyPrice} mỗi người/tháng cho đội nhóm, tùy chỉnh cho enterprise. Chạy 100+ agent lập trình song song với {companyName}."
+msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
+msgstr "Giá đơn giản cho mọi đội nhóm. Miễn phí cho cá nhân, {yearlyPrice}/người/tháng cho đội nhóm, tùy chỉnh cho enterprise. Chạy 100+ agent lập trình song song với {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
 msgstr "Giá đơn giản cho mọi nhóm. Miễn phí cho cá nhân, gói theo người dùng cho nhóm, tùy chỉnh cho doanh nghiệp. Chạy hơn 100 agent lập trình song song với {companyName}."

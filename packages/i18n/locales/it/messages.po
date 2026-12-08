@@ -989,14 +989,14 @@ msgstr "{count} star su GitHub"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} host eseguono un servizio host più vecchio di questa app"
 
-msgid "{count} per day"
-msgstr "{count} al giorno"
-
 msgid "{count} selected"
 msgstr "{count} selezionate"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} variabili non possono essere salvate. Vedi le righe evidenziate"
+
+msgid "{count}/day"
+msgstr "{count}/giorno"
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} di credito verrà scalato dalle prossime fatture."
@@ -1374,14 +1374,14 @@ msgstr "{previewSize}px · altezza riga {0}"
 msgid "{price} per GB-hour"
 msgstr "{price} per GB-ora"
 
-msgid "{price} per user/mo"
-msgstr "{price} per utente/mese"
-
 msgid "{price} per user/month"
 msgstr "{price} per utente/mese"
 
 msgid "{price} per user/month, {gbHours} cloud GB-hours per seat each month"
 msgstr "{price} per utente/mese, {gbHours} GB-ore cloud per postazione al mese"
+
+msgid "{price}/user/mo"
+msgstr "{price}/utente/mese"
 
 msgid "{productName} (formerly {formerName}, YC P26) is the open-source IDE for the AI agents era, where engineers run hundreds of coding agents like Claude Code and Codex in parallel."
 msgstr "{productName} (in precedenza {formerName}, YC P26) è l’IDE open source per l’era degli agenti IA, in cui gli ingegneri eseguono in parallelo centinaia di agenti di programmazione come Claude Code e Codex."
@@ -9666,8 +9666,8 @@ msgstr "Gratuito per un utente. Piani a pagamento per utente"
 msgid "Free for one user. Pro adds automations and the mobile app. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Gratis per un utente. Pro aggiunge le automazioni e l'app mobile. I piani a pagamento danno accesso agli spazi di lavoro cloud. Consulta i prezzi per l'utilizzo incluso e gli extra a consumo."
 
-msgid "Free for one user. Pro from {proPrice} per user/mo"
-msgstr "Gratuito per un utente. Pro da {proPrice} per utente/mese"
+msgid "Free for one user. Pro from {proPrice}/user/mo"
+msgstr "Gratuito per un utente. Pro da {proPrice}/utente/mese"
 
 msgid "Free for one user. Pro is {proPrice} per user per month and adds automations and the mobile app. Team is {teamPrice}. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Gratis per un utente. Pro costa {proPrice} per utente al mese e aggiunge le automazioni e l'app mobile. Team costa {teamPrice}. I piani a pagamento danno accesso agli spazi di lavoro cloud. Consulta i prezzi per l'utilizzo incluso e gli extra a consumo."
@@ -9681,8 +9681,8 @@ msgstr "Da"
 msgid "from {parentName}"
 msgstr "da {parentName}"
 
-msgid "from {price} per user/mo"
-msgstr "da {price} per utente/mese"
+msgid "from {price}/user/mo"
+msgstr "da {price}/utente/mese"
 
 msgid "From a hackathon project to the workspace for parallel coding agents."
 msgstr "Da progetto di hackathon allo spazio di lavoro per agenti di codice in parallelo."
@@ -19591,8 +19591,8 @@ msgstr "La registrazione funziona. La schermata di benvenuto si carica e la cons
 msgid "Simple pricing for every team"
 msgstr "Prezzi semplici per ogni team"
 
-msgid "Simple pricing for every team. Free for individuals, {yearlyPrice} per user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Prezzi semplici per ogni team. Gratis per i singoli, {yearlyPrice} per utente/mese per i team, personalizzato per l'enterprise. Esegui oltre 100 agenti di coding paralleli con {companyName}."
+msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
+msgstr "Prezzi semplici per ogni team. Gratis per i singoli, {yearlyPrice}/utente/mese per i team, personalizzato per l'enterprise. Esegui oltre 100 agenti di coding paralleli con {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
 msgstr "Prezzi semplici per ogni team. Gratis per i singoli, piani per utente per i team, su misura per le aziende. Esegui oltre 100 agenti di programmazione in parallelo con {companyName}."

@@ -2,7 +2,10 @@ import { isSupportedLocale } from "@superset/i18n";
 import { isProfileHandle } from "@superset/trpc/leaderboard-reserved-handles";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { fetchParticipant } from "@/app/[lang]/utils/fetchLeaderboard";
+import {
+	fetchParticipant,
+	fetchPublicHandles,
+} from "@/app/[lang]/utils/fetchLeaderboard";
 import {
 	CONSENT_REGION_COOKIE,
 	consentRegionForCountry,
@@ -49,6 +52,10 @@ export function createProxy(profileState: ProfileStateLookup) {
 
 export const proxy = createProxy(
 	createProfileExistence({
+		listHandles: async () =>
+			(
+				await fetchPublicHandles(AbortSignal.timeout(PROFILE_LOOKUP_TIMEOUT_MS))
+			).map((profile) => profile.handle),
 		lookup: async (handle) =>
 			(await fetchParticipant(
 				handle,
@@ -111,8 +118,14 @@ async function route(request: NextRequest, profileState: ProfileStateLookup) {
 	const rewriteToProfile = async (lang: string, handle: string) => {
 		const url = request.nextUrl.clone();
 		const missing = (await profileState(handle)) === "missing";
-		url.pathname = `/${lang}/user/${missing ? MISSING_PROFILE_SEGMENT : handle}`;
-		return NextResponse.rewrite(url);
+		if (!missing) {
+			url.pathname = `/${lang}/user/${handle}`;
+			return NextResponse.rewrite(url);
+		}
+		url.pathname = `/${lang}/user/${MISSING_PROFILE_SEGMENT}`;
+		return NextResponse.rewrite(url, {
+			headers: { "X-Robots-Tag": "noindex" },
+		});
 	};
 
 	const redirectTo = (target: string) => {

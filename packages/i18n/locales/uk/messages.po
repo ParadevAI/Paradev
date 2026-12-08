@@ -983,14 +983,14 @@ msgstr "Зірок на GitHub: {count}"
 msgid "{count} hosts run an older host service than this app"
 msgstr "Хостів зі старішою службою хоста, ніж у цього застосунку: {count}"
 
-msgid "{count} per day"
-msgstr "{count} на день"
-
 msgid "{count} selected"
 msgstr "Вибрано: {count}"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "Не можна зберегти змінні ({count}). Див. виділені рядки"
+
+msgid "{count}/day"
+msgstr "{count}/день"
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} кредиту піде на оплату наступних рахунків."
@@ -1368,14 +1368,14 @@ msgstr "{previewSize}px · висота рядка {0}"
 msgid "{price} per GB-hour"
 msgstr "{price} за ГБ-год"
 
-msgid "{price} per user/mo"
-msgstr "{price} за користувача/міс."
-
 msgid "{price} per user/month"
 msgstr "{price} за користувача на місяць"
 
 msgid "{price} per user/month, {gbHours} cloud GB-hours per seat each month"
 msgstr "{price} за користувача на місяць, {gbHours} хмарних ГБ-год на місце щомісяця"
+
+msgid "{price}/user/mo"
+msgstr "{price}/користувач/міс."
 
 msgid "{productName} (formerly {formerName}, YC P26) is the open-source IDE for the AI agents era, where engineers run hundreds of coding agents like Claude Code and Codex in parallel."
 msgstr "{productName} (раніше {formerName}, YC P26) — IDE з відкритим кодом для ери ШІ-агентів, де інженери паралельно запускають сотні агентів для програмування, як-от Claude Code і Codex."
@@ -9660,8 +9660,8 @@ msgstr "Безкоштовно для одного користувача. Пл�
 msgid "Free for one user. Pro adds automations and the mobile app. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Безкоштовно для одного користувача. Pro додає автоматизації й мобільний застосунок. Платні плани надають доступ до хмарних робочих просторів. Включений обсяг і оплату додаткового використання дивіться на сторінці цін."
 
-msgid "Free for one user. Pro from {proPrice} per user/mo"
-msgstr "Безкоштовно для одного користувача. Pro від {proPrice} за корист./міс."
+msgid "Free for one user. Pro from {proPrice}/user/mo"
+msgstr "Безкоштовно для одного користувача. Pro від {proPrice}/корист./міс."
 
 msgid "Free for one user. Pro is {proPrice} per user per month and adds automations and the mobile app. Team is {teamPrice}. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Безкоштовно для одного користувача. Pro коштує {proPrice} за користувача на місяць і додає автоматизації й мобільний застосунок. Team коштує {teamPrice}. Платні плани надають доступ до хмарних робочих просторів. Включений обсяг і оплату додаткового використання дивіться на сторінці цін."
@@ -9675,7 +9675,7 @@ msgstr "Звідки"
 msgid "from {parentName}"
 msgstr "від {parentName}"
 
-msgid "from {price} per user/mo"
+msgid "from {price}/user/mo"
 msgstr "від {price} за користувача на місяць"
 
 msgid "From a hackathon project to the workspace for parallel coding agents."
@@ -19585,8 +19585,8 @@ msgstr "Реєстрація працює. Екран привітання за�
 msgid "Simple pricing for every team"
 msgstr "Прості ціни для будь-якої команди"
 
-msgid "Simple pricing for every team. Free for individuals, {yearlyPrice} per user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Прості ціни для будь-якої команди. Безкоштовно для окремих користувачів, {yearlyPrice} за користувача на місяць для команд, індивідуальні умови для enterprise. Запускайте понад 100 паралельних кодинг-агентів з {companyName}."
+msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
+msgstr "Прості ціни для будь-якої команди. Безкоштовно для окремих користувачів, {yearlyPrice}/користувач/місяць для команд, індивідуальні умови для enterprise. Запускайте понад 100 паралельних кодинг-агентів з {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
 msgstr "Прості ціни для будь-якої команди. Безкоштовно для окремих користувачів, тарифи за користувача для команд, індивідуальні умови для enterprise. Запускайте понад 100 паралельних кодинг-агентів з {companyName}."
