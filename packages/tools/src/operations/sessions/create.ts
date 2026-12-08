@@ -12,7 +12,7 @@ export const sessionsCreate = defineOperation({
 	cli: ["sessions", "create"],
 	title: "Create chat session",
 	description:
-		"Start a chat agent session in an existing workspace, always as a chat (unlike agents_create, which picks chat or terminal from the user's setting). Returns the chat `sessionId`, its `terminalId` and whether a desktop tab was opened for it. Follow up with sessions_send, read its transcript with sessions_read, stop it with sessions_close. Omit hostId for a cloud workspace.",
+		"Start a chat agent session in an existing workspace, always as a chat (unlike agents_create, which picks chat or terminal from the user's setting). Returns the chat `sessionId`, its `terminalId`, and `openedInDesktop` when `openInDesktop` was set and a tab opened. Follow up with sessions_send, read its transcript with sessions_read, stop it with sessions_close. Omit hostId for a cloud workspace.",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: false,
@@ -57,6 +57,12 @@ export const sessionsCreate = defineOperation({
 			.describe(
 				"Host-scoped attachment UUIDs. The host resolves them to paths and gives them to the agent.",
 			),
+		openInDesktop: z
+			.boolean()
+			.optional()
+			.describe(
+				"Also open the session in a tab of the user's desktop app, when it has the workspace open. Default false.",
+			),
 	}),
 	async run(input, ctx) {
 		const host = await ctx.workspaceHost(input.workspaceId, input.hostId);
@@ -73,11 +79,9 @@ export const sessionsCreate = defineOperation({
 					: undefined,
 			}),
 		);
-		const openedInDesktop = await openSessionTab(
-			host,
-			input.workspaceId,
-			result.sessionId,
-		);
+		const openedInDesktop = input.openInDesktop
+			? await openSessionTab(host, input.workspaceId, result.sessionId)
+			: false;
 		return { ...result, openedInDesktop };
 	},
 	summary(output, input) {

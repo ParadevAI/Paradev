@@ -151,6 +151,21 @@ describe("startSandboxBoxLogForward", () => {
 		]);
 	});
 
+	it("does not send memguard's rank lines", () => {
+		appendFileSync(
+			join(dir, "memguard.log"),
+			[
+				"1789000000100 memguard rank pid=42 node -900->500",
+				"1789000000200 memguard pressure available=90MB floor=100MB nothing to reap",
+				"",
+			].join("\n"),
+		);
+		start()();
+		expect(calls.map(([, message]) => message)).toEqual([
+			"1789000000200 memguard pressure available=90MB floor=100MB nothing to reap",
+		]);
+	});
+
 	it("resumes where the previous host-service of this boot stopped, timing from the boot's first stamp", () => {
 		appendFileSync(join(dir, "boot.log"), "1789000000000 boot.start pid=1\n");
 		start()();

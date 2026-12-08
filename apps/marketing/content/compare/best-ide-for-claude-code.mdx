@@ -2,7 +2,7 @@
 title: "Best IDE for Claude Code in 2026: Where to Run It"
 description: "The best places to run Claude Code in 2026, from the terminal and VS Code to JetBrains, Zed, and Paradev for parallel worktree sessions."
 date: 2026-07-13
-lastUpdated: 2026-11-15
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - vs-code
@@ -11,6 +11,8 @@ competitors:
   - cursor
   - conductor
   - cmux
+  - emdash
+  - openhands
 keywords:
   - best ide for claude code
   - where to run claude code
@@ -18,9 +20,13 @@ keywords:
   - run claude code in vscode
   - claude code editor
   - claude code parallel
+  - best app for claude code
+  - best gui for claude code
 ---
 
-Claude Code runs almost anywhere: a terminal, an editor extension, a desktop app, the web, and even your phone. So "the best IDE for Claude Code" is really two questions. If you run one session at a time, pick the surface that fits your editor. If you want several Claude Code sessions in parallel on the same repository, the answer changes: you need Git worktree isolation more than another editor pane.
+The best IDE for Claude Code is usually the editor you already use: Anthropic's official Claude Code IDE integrations are a VS Code extension and a JetBrains plugin, and the CLI runs in any terminal. If you want several Claude Code sessions in parallel on one repository, pick a worktree-based workspace such as Paradev, because each session needs its own working directory more than another editor pane.
+
+Claude Code runs almost anywhere: a terminal, an editor extension, a desktop app, the web, and your phone. So "the best IDE for Claude Code" is really two questions: where you edit, and where you run many sessions at once.
 
 This guide covers both, from the simplest terminal setup to a full parallel-agent workspace.
 
@@ -31,48 +37,60 @@ This guide covers both, from the simplest terminal setup to a full parallel-agen
 | Where you run Claude Code | Best for | Parallel sessions on one repo? | Main tradeoff |
 |---|---|---|---|
 | **Paradev** | Running many Claude Code sessions at once | Git worktrees for local branch-based workspaces | Not a single-file editor experience |
-| **Terminal (CLI)** | The most complete, scriptable Claude Code | Manual (tmux + worktrees yourself) | You manage isolation and review |
+| **Terminal (Claude Code CLI)** | The most complete, scriptable Claude Code | Agent view puts newly dispatched background sessions in worktrees by default, unless started inside a linked worktree (research preview) | You review each diff yourself |
 | **VS Code extension** | Editing alongside Claude Code | Limited without extra tooling | In-editor, single working copy |
-| **JetBrains extension** | JetBrains users | Limited | Tied to JetBrains IDEs |
-| **Zed (ACP)** | A fast editor hosting Claude Code | Working-copy edits with review | No per-task worktrees |
-| **Conductor** | Existing users only; joining Meta, closed to new users | Yes -- worktrees | macOS only |
+| **JetBrains plugin** | JetBrains users | Limited | Beta; needs the CLI installed |
+| **Zed (via ACP)** | A fast open-source editor hosting Claude Code | Parallel threads, each optionally in a new worktree | Worktrees are opt-in per thread |
+| **Conductor** | Parallel agents on a Mac or in Conductor Cloud | Yes, worktrees | Closed source, now part of Meta |
 | **cmux** | A native macOS agent terminal | Organizes sessions; no auto isolation | macOS only; isolation is manual |
+| **Emdash Classic** | Parallel worktree tasks on Windows, macOS, or Linux | Yes, worktrees | New development moved to Emdash 2.0 |
+| **OpenHands Agent Canvas** | A self-hosted server for agents and automations | Yes, across backends | Runs in a browser, not an editor |
 
 ## Where You Can Run Claude Code
 
-Claude Code is Anthropic's coding agent, and the same engine runs across several official surfaces: the CLI (the most complete), a desktop app, VS Code and JetBrains extensions, the web, and mobile. Beyond Anthropic's own surfaces, Claude Code also runs inside third-party editors and workspaces that host it as an agent. The right choice depends on whether you want a place to edit or a place to orchestrate.
+Claude Code is Anthropic's coding agent, and the same engine runs across several official surfaces: the CLI (the most complete), a desktop app, a VS Code extension, a JetBrains plugin, the web, and mobile. Beyond Anthropic's own surfaces, Claude Code also runs inside third-party editors and workspaces that host it as an agent. The right choice depends on whether you want a place to edit or a place to orchestrate.
 
 ## The Options
 
 ### Terminal (Claude Code CLI)
 
-The CLI is the reference surface: it is the most complete, supports scripting and the Agent SDK, and works in any terminal. For a single deep task, it is hard to beat. The catch is parallelism: running several sessions on one repository means managing tmux panes and Git worktrees yourself, then reviewing each diff by hand. Great for one task; more work for many.
+The CLI is the reference surface: it is the most complete, supports scripting and the Agent SDK, and works in any terminal. For a single deep task, it is hard to beat. For parallel work, [agent view](https://code.claude.com/docs/en/agent-view) (`claude agents`, a research preview) runs background sessions. A session you dispatch from agent view or start with `claude --bg` moves into its own Git worktree before it edits files by default, unless it starts inside a linked worktree. A session you already had open and move to the background keeps editing where it was. You still review and merge each diff yourself.
 
 ### VS Code extension
 
-The VS Code extension puts Claude Code beside your code, so you can edit while it works. It is the natural home if VS Code is your editor. Like most in-editor setups, it operates in a single working copy, so running several isolated sessions at once needs extra tooling.
+The VS Code extension puts Claude Code beside your code, so you can edit while it works. It is the natural home if VS Code is your editor, and it also installs in Cursor. Like most in-editor setups, the extension operates in a single working copy, so running several isolated sessions at once needs extra tooling. VS Code's own [Agents window](https://code.visualstudio.com/docs/agents/run/agents-window) is a separate option: it can use the Claude agent harness, and its **New Worktree** option runs a session in a separate directory and branch.
 
-### JetBrains extension
+### JetBrains plugin
 
-Claude Code has a JetBrains extension for IntelliJ, PyCharm, WebStorm, and the rest, bringing it into those IDEs with the same shared configuration and MCP support. Ideal if you already live in JetBrains, with the same single-working-copy limitation for parallel work.
+Claude Code has a JetBrains plugin, in beta, for IntelliJ IDEA, PyCharm, WebStorm, and other JetBrains IDEs. It needs the Claude Code CLI installed and brings Claude Code into those IDEs with the same shared configuration and MCP support. Ideal if you already live in JetBrains, with the same single-working-copy limitation for parallel work.
 
 ### Zed (via ACP)
 
-Zed hosts Claude Code natively through the Agent Client Protocol, running it inside Zed's agent panel and presenting an editable diff you accept before committing. It is one of the cleanest ways to run Claude Code inside a fast, modern editor. Zed edits in the working copy with review gating rather than isolating each task in a worktree.
+Zed runs Claude Code as the [Claude Agent](https://zed.dev/docs/ai/external-agents), an external agent installed from the ACP Registry, inside its agent panel. With [Parallel Agents](https://zed.dev/docs/ai/parallel-agents), several threads run at once, and you can start a thread in a new Git worktree. Worktrees are opt-in per thread, so threads you start without one share your working copy. It is one of the cleanest ways to run Claude Code inside a fast, open-source editor.
 
 ### Conductor
 
-Conductor is a macOS app that runs Claude Code (and Codex, Cursor, and OpenCode) in parallel, each in an isolated Git worktree, with a review-and-merge and pull-request flow. It is macOS only.
+Conductor runs Claude Code, Codex, and other agents in parallel, each in its own Git worktree, with a review and pull request flow. The desktop app is for macOS, and [Conductor Cloud](https://www.conductor.build) runs agents in cloud sandboxes.
 
-Conductor is joining Meta. Since November 4, 2026, it accepts no new sign-ups or downloads. Conductor Cloud shuts down on November 20, 2026, and the Mac app gets new models and critical fixes until early 2027. Existing users can [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+Conductor announced on November 4, 2026 that it is joining Meta, and on November 13 its [changelog](https://www.conductor.build/changelog) said "Conductor isn't shutting down." Its site now reads "Conductor from Meta" and offers the Mac app and Conductor Cloud sandboxes. Conductor is closed source. To move existing work, see [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
 
 For the direct comparison, see [Paradev vs Conductor](/compare/superset-vs-conductor).
 
 ### cmux
 
-cmux is a native macOS terminal built for agents. It keeps many Claude Code sessions visible in tabs and split panes with notifications, but it does not isolate what each session changes -- that is left to you. It is a great terminal for agents, not an orchestrator.
+cmux is a native macOS terminal built for agents. It keeps many Claude Code sessions visible in tabs and split panes with notifications, but it does not isolate what each session changes. That is left to you. It is a great terminal for agents, not an orchestrator.
 
 For the direct comparison, see [Paradev vs cmux](/compare/superset-vs-cmux).
+
+### Emdash Classic
+
+[Emdash Classic](https://github.com/generalaction/emdash) is an open-source (Apache-2.0) desktop app for macOS, Windows, and Linux that runs Claude Code and other CLI agents in parallel, each task in its own Git worktree, locally or over SSH. Its [docs](https://emdash.com/docs) cover issue intake from Linear, Jira, and GitHub, and scheduled automations. The [Emdash site](https://emdash.com) says Classic still gets fixes while new development moves to Emdash 2.0, a team and cloud product in early access.
+
+For the direct comparison, see [Paradev vs Emdash](/compare/superset-vs-emdash).
+
+### OpenHands Agent Canvas
+
+The [OpenHands repository](https://github.com/OpenHands/OpenHands) (MIT) now ships Agent Canvas, a self-hosted control center for coding agents. It runs the OpenHands agent by default and runs Claude Code over [ACP](https://docs.openhands.dev/openhands/usage/agent-canvas/acp-agents). You open it in a browser, and agents run on your laptop, in Docker, on a VM, or on OpenHands Cloud, with automations on a schedule or in response to events. It fits a team that wants agents on a shared server more than an editor.
 
 ### Paradev
 
@@ -80,10 +98,24 @@ Paradev runs Claude Code as a first-class agent, using separate Git worktrees an
 
 For the direct comparison, see [Paradev vs Claude Code](/compare/superset-vs-claude-code).
 
-## How To Choose
+## Which Options Are Open Source?
 
-- For one deep task, run the Claude Code CLI in your terminal, or use the VS Code or JetBrains extension if you want to edit alongside it.
-- To host Claude Code inside a fast editor, use Zed's ACP support.
+Claude Code itself is proprietary: its [LICENSE.md](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) reserves all rights, and Anthropic's VS Code extension, JetBrains plugin, and desktop app are not open source either. The open-source options below run Claude Code with your own Claude subscription or API key:
+
+| Option | License |
+| --- | --- |
+| Paradev | [MIT](https://github.com/ParadevAI/Paradev/blob/main/LICENSE.md) |
+| Zed | [GPL-3.0-or-later, with Apache-2.0 parts](https://github.com/zed-industries/zed/blob/main/LICENSE-GPL) |
+| cmux | [GPL-3.0-or-later, server code BUSL-1.1](https://github.com/manaflow-ai/cmux/blob/main/LICENSE) |
+| Emdash Classic | [Apache-2.0](https://github.com/generalaction/emdash/blob/main/LICENSE.md) |
+| OpenHands Agent Canvas | [MIT](https://github.com/OpenHands/OpenHands/blob/main/LICENSE) |
+
+Conductor and Cursor are closed source. For every open-source option, including Neovim, Nimbalyst, and Happy, see [Best Open-Source App for Claude Code](/compare/best-open-source-app-for-claude-code).
+
+## How To Choose the Best IDE to Use With Claude Code
+
+- For one deep task, run the Claude Code CLI in your terminal, or use the VS Code extension or JetBrains plugin if you want to edit alongside it.
+- To host Claude Code inside a fast open-source editor, use Zed's ACP support.
 - To run many Claude Code sessions in parallel on one repository, use a worktree-based workspace like Paradev.
 
 ## Best Picks by Use Case
@@ -94,7 +126,7 @@ The terminal remains the most complete and scriptable way to run Claude Code.
 
 ### Best for editing alongside Claude Code: VS Code or JetBrains
 
-The official extensions are the natural home if you want to keep editing in your IDE.
+The official VS Code extension and JetBrains plugin are the natural home if you want to keep editing in your IDE.
 
 ### Best editor host for Claude Code: Zed
 
@@ -108,7 +140,7 @@ Paradev gives new local branch-based workspaces separate worktrees, so many can 
 
 If you run Claude Code one task at a time, the best IDE is whichever editor you already use: the CLI for depth, VS Code or JetBrains to edit alongside, or Zed to host it inside a fast editor. The moment you want several Claude Code sessions in parallel on the same repository, the deciding factor becomes worktree isolation and review, and a workspace like Paradev is the better answer.
 
-For the workflow details, see [How to Run Multiple Claude Code Agents in Parallel](/compare/multiple-claude-code-agents-parallel). For the broader category, see [Best Agentic IDE in 2026](/compare/best-agentic-ide).
+For the workflow details, see [How to Run Multiple Claude Code Agents in Parallel](/compare/multiple-claude-code-agents-parallel). For the broader category, see [Best Agentic IDE in 2026](/compare/best-agentic-ide) and [Best IDE for AI Coding Agents](/compare/best-ide-for-ai-agents). If you also use Codex, see [the best IDE for Codex](/compare/best-ide-for-codex).
 
 For a specific workflow, see the guides on [managing many Claude Code and Codex sessions](/compare/manage-multiple-coding-agent-sessions), [isolating parallel agents in one repository](/compare/isolate-parallel-coding-agents), [reviewing agent work as a team](/compare/review-coding-agent-work-team), [Git worktrees for AI agents](/compare/git-worktrees-for-ai-agents), and [clicking a UI element for an agent to change](/compare/visual-ui-editing-coding-agents).
 
@@ -116,7 +148,7 @@ For a specific workflow, see the guides on [managing many Claude Code and Codex 
 
 ### What is the best IDE for Claude Code?
 
-For a single task, the Claude Code CLI or the VS Code and JetBrains extensions are excellent. For running several sessions in parallel on one repository, a worktree-based workspace like Paradev is the better fit.
+For a single task, the Claude Code CLI, the VS Code extension, or the JetBrains plugin. For running several sessions in parallel on one repository, a worktree-based workspace like Paradev is the better fit.
 
 ### Can I run Claude Code in VS Code?
 
@@ -124,8 +156,20 @@ Yes. Claude Code has an official VS Code extension that runs it beside your code
 
 ### How do I run multiple Claude Code sessions at once?
 
-Give each session its own Git worktree so they do not share a working directory. You can do this manually with tmux and worktrees, or automatically with a workspace like Paradev. See [How to Run Multiple Claude Code Agents in Parallel](/compare/multiple-claude-code-agents-parallel).
+Give each session its own Git worktree so they do not share a working directory. Claude Code's agent view does this by default for newly dispatched background sessions started outside a linked worktree, you can do it by hand with tmux and worktrees, or Paradev gives each new local workspace its own branch and Git worktree and shows every session in one place. See [How to Run Multiple Claude Code Agents in Parallel](/compare/multiple-claude-code-agents-parallel).
 
-### Does Claude Code have its own IDE?
+### What is the best app for Claude Code?
 
-Claude Code ships as a CLI, a desktop app, VS Code and JetBrains extensions, a web experience, and mobile apps. For orchestrating many sessions in parallel, developers often add a worktree-based workspace on top.
+For one task, the Claude Code CLI or Anthropic's VS Code extension and JetBrains plugin. For an open-source editor, Zed. For several sessions in parallel, each in its own worktree with a diff to review, a workspace app such as Paradev or Emdash Classic.
+
+### What is the best GUI for Claude Code?
+
+For one session, Anthropic's desktop app, the VS Code extension, or Zed. For many sessions at once, a desktop workspace such as Paradev, which shows a Claude Code session as a terminal or a chat and sorts every session on one board. For open-source picks, see [Best Open-Source App for Claude Code](/compare/best-open-source-app-for-claude-code).
+
+### What is the best code editor for Claude Code?
+
+VS Code, because Anthropic ships an official Claude Code extension for it and the same extension installs in Cursor. Pick a JetBrains IDE if you already use one, since Anthropic's JetBrains plugin brings Claude Code into it. Pick Zed if you want a fast open-source editor that runs Claude Code in its agent panel. For an editor that is itself open source, see [Best Open-Source App for Claude Code](/compare/best-open-source-app-for-claude-code).
+
+### Is there a Claude Code IDE or a Claude IDE?
+
+Anthropic does not ship a separate Claude Code IDE. Claude Code runs as a CLI, a VS Code extension, a JetBrains plugin, on the web, on mobile, and in the Code tab of the Claude desktop app for macOS and Windows, with Linux in beta ([Anthropic docs](https://code.claude.com/docs/en/overview)). Each of these runs the same agent. For many sessions in parallel, developers often add a worktree-based workspace on top.

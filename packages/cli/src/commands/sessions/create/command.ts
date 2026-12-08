@@ -51,6 +51,7 @@ export default command({
 				model: options.model ?? undefined,
 				mode: options.mode ?? undefined,
 				attachmentIds: [...(options.attachmentId ?? []), ...uploadedIds],
+				openInDesktop: true,
 			},
 			tools,
 		);

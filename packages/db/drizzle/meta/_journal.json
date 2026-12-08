@@ -1527,6 +1527,13 @@
       "when": 1796600224338,
       "tag": "0217_environment_builds_provider_session_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 218,
+      "version": "7",
+      "when": 1796640336510,
+      "tag": "0218_chats_schema",
+      "breakpoints": true
     }
   ]
 }

@@ -1240,6 +1240,41 @@
 				}
 			]
 		},
+		"axiom_mcp": {
+			"displayName": "Axiom",
+			"icon": "axiom",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.axiom.co/mcp",
+					"scopes": ["openid", "profile", "email", "offline_access"],
+					"identity": {
+						"url": "https://authorization.axiom.co/oauth2/userinfo",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.sub",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.sub",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"traceroot_mcp": {
 			"displayName": "TraceRoot",
 			"icon": "traceroot",

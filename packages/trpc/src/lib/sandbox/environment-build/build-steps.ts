@@ -1,3 +1,4 @@
+import type { SelectEnvironmentBuild } from "@superset/db/schema";
 import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
 import {
 	SANDBOX_PATHS,
@@ -6,6 +7,7 @@ import {
 	sandboxTemplateDrive,
 } from "@superset/shared/sandbox/contract";
 import { FatalError } from "workflow";
+import { logControl } from "../../control-log";
 import { OVERLAY_ROOT_REGION, overlayRootEnabled } from "../overlay-root";
 import {
 	SEAL_TEMPLATE_SCRIPT,
@@ -54,6 +56,14 @@ import {
 export type BuildCommandKey = "checkout" | "install";
 
 const NOT_RUNNING = BUILD_ERRORS.notRunning;
+
+function scopeOf(build: SelectEnvironmentBuild) {
+	return {
+		buildId: build.id,
+		environmentId: build.environmentId,
+		organizationId: build.organizationId,
+	};
+}
 
 async function runningBuild(buildId: string) {
 	const loaded = await loadBuild(buildId);
@@ -104,6 +114,11 @@ export async function beginBuild(
 		(await overlayRootEnabled(build.organizationId))
 			? sandboxTemplateDrive(environment.id, buildId, environment.region)
 			: null;
+	logControl("build.started", scopeOf(build), {
+		"build.kind": build.kind,
+		"build.trigger": build.trigger,
+		"build.template": templateDrive !== null,
+	});
 	return { sourceRef: environment.sourceRef, templateDrive };
 }
 
@@ -191,7 +206,7 @@ export async function startCommand(
 	key: BuildCommandKey,
 	timeoutSeconds: number,
 	box?: string,
-): Promise<void> {
+): Promise<number> {
 	"use step";
 	const { build } = await runningBuild(buildId);
 	const inputs = await prepareBuild(build);
@@ -220,24 +235,46 @@ export async function startCommand(
 		timeoutSeconds,
 		inOverlay: box !== undefined,
 	});
+	return Date.now();
 }
 
-/** Reads the command; a finished checkout records the primary's commit. */
+/**
+ * Reads the command; a finished checkout records the primary's commit. The
+ * workflow reads a finished command once, so it is logged once.
+ */
 export async function readCommand(
 	buildId: string,
 	key: BuildCommandKey,
+	startedAt: number,
 	box?: string,
 ): Promise<BuildCommandState> {
 	"use step";
-	const state = await readBuildCommand({
-		name: box ?? (await runningBoxName(buildId)),
-		key,
-	});
+	const [name, running] = box
+		? [box, null]
+		: await runningBuild(buildId).then(
+				({ build }) => [buildBoxNameFor(build), build] as const,
+			);
+	const state = await readBuildCommand({ name, key });
+	if (state.exitCode === null) return state;
 	if (!box && key === "checkout" && state.exitCode === 0) {
 		const commitSha = state.tail.split("\n").at(-1) ?? "";
 		if (/^[0-9a-f]{40}$/.test(commitSha)) {
 			await recordBuildCommit(buildId, commitSha);
 		}
+	}
+	const build = running ?? (await loadBuild(buildId))?.build;
+	if (build) {
+		logControl(
+			"build.command_finished",
+			scopeOf(build),
+			{
+				"build.command": key,
+				"build.box": box ? "template" : "build",
+				"build.exit_code": state.exitCode,
+				ms: Date.now() - startedAt,
+			},
+			state.exitCode === 0 ? "info" : "warn",
+		);
 	}
 	return state;
 }
@@ -280,7 +317,10 @@ export async function snapshotTaken(
 	previous: string | null,
 ): Promise<boolean> {
 	"use step";
-	return buildBoxSnapshotTaken(await runningBoxName(buildId), previous);
+	const { build } = await runningBuild(buildId);
+	const taken = await buildBoxSnapshotTaken(buildBoxNameFor(build), previous);
+	if (taken) logControl("build.snapshot_taken", scopeOf(build));
+	return taken;
 }
 
 /**
@@ -300,12 +340,19 @@ export async function activateBuild(
 		return true;
 	}
 	if (loaded.build.status !== "running") throw new FatalError(NOT_RUNNING);
-	return succeedBuild({
+	const succeeded = await succeedBuild({
 		build: loaded.build,
 		previousSourceRef,
 		goldenRef: name,
 		templateDrive,
 	});
+	if (succeeded) {
+		logControl("build.succeeded", scopeOf(loaded.build), {
+			"build.template_kept": templateDrive !== null,
+			ms: Date.now() - loaded.build.startedAt.getTime(),
+		});
+	}
+	return succeeded;
 }
 
 /**
@@ -319,12 +366,23 @@ export async function pruneOldGoldens(buildId: string): Promise<void> {
 	if (loaded) await pruneGoldens(loaded.environment);
 }
 
+/** Logs the drop only with a reason; a failed build already logs why. */
 export async function dropTemplate(
 	buildId: string,
 	templateDrive: string,
+	reason?: string,
 ): Promise<void> {
 	"use step";
-	if ((await loadBuild(buildId))?.build.status === "succeeded") return;
+	const loaded = await loadBuild(buildId);
+	if (loaded?.build.status === "succeeded") return;
+	if (loaded && reason) {
+		logControl(
+			"build.template_dropped",
+			scopeOf(loaded.build),
+			{ "build.reason": reason },
+			"warn",
+		);
+	}
 	await deleteSandbox(
 		templateBoxName(buildId),
 		recordingSessionOnDelete(buildId),
@@ -345,10 +403,22 @@ export async function dropTemplate(
 export async function failBuildAndCleanUp(
 	buildId: string,
 	reason: string,
+	loggedReason: string,
 ): Promise<void> {
 	"use step";
-	await failBuild(buildId, reason);
+	const failed = await failBuild(buildId, reason);
 	const loaded = await loadBuild(buildId);
+	if (failed && loaded) {
+		logControl(
+			"build.failed",
+			scopeOf(loaded.build),
+			{
+				"build.reason": loggedReason,
+				ms: Date.now() - loaded.build.startedAt.getTime(),
+			},
+			"error",
+		);
+	}
 	if (loaded?.build.status === "succeeded") return;
 	await deleteSandbox(buildBoxName(buildId), recordingSessionOnDelete(buildId));
 	await deleteSandbox(

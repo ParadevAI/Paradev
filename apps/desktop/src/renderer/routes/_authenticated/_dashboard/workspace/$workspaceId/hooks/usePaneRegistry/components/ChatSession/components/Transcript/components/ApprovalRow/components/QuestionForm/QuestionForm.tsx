@@ -24,6 +24,7 @@ import {
 import { type KeyboardEvent, useEffect, useMemo, useRef } from "react";
 import { useChatPaneActions } from "../../../../../../providers/ChatPaneActionsProvider";
 import { QuestionPage } from "./components/QuestionPage";
+import { breakAtSeparators } from "./utils/breakAtSeparators";
 
 function focusIfLost(element: HTMLElement | null) {
 	const focused = document.activeElement;
@@ -82,8 +83,8 @@ export function QuestionForm({
 				: {};
 		const answered = pages.filter((entry) => isPageAnswered(entry, answers));
 		return (
-			<div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-muted/20 px-3 py-2.5">
-				<div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+			<div className="flex flex-col gap-3 rounded-xl border border-border/60 bg-muted/20 px-3 py-2.5">
+				<div className="flex min-w-0 items-center gap-2 text-muted-foreground text-sm">
 					<MessageCircleQuestion className="size-4 shrink-0" />
 					<span className="min-w-0 flex-1 truncate">
 						{several ? (
@@ -107,20 +108,27 @@ export function QuestionForm({
 					</span>
 				</div>
 				{answered.length > 0 && (
-					<dl className="grid grid-cols-[minmax(0,max-content)_1fr] gap-x-4 gap-y-1.5 pl-6 text-sm">
+					<dl className="flex flex-col gap-3 pb-0.5 text-sm">
 						{answered.map((entry) => (
-							<div className="contents" key={entry.field.id}>
-								<dt className="truncate text-muted-foreground">
+							<div
+								className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2 gap-y-1"
+								key={entry.field.id}
+							>
+								<dt className="col-start-2 text-muted-foreground text-xs leading-4 wrap-break-word">
 									{entry.field.title ?? entry.field.description ?? form.message}
 								</dt>
-								<dd className="flex min-w-0 items-start gap-1.5 wrap-anywhere">
-									<Check className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-									{[
-										display(entry.field, answers[entry.field.id]),
-										entry.other ? answerText(answers[entry.other.id]) : "",
-									]
-										.filter(Boolean)
-										.join(", ")}
+								<dd className="col-span-2 grid grid-cols-subgrid">
+									<Check className="mt-[3px] size-3.5 justify-self-center text-muted-foreground" />
+									<span className="min-w-0 wrap-break-word">
+										{breakAtSeparators(
+											[
+												display(entry.field, answers[entry.field.id]),
+												entry.other ? answerText(answers[entry.other.id]) : "",
+											]
+												.filter(Boolean)
+												.join(", "),
+										)}
+									</span>
 								</dd>
 							</div>
 						))}

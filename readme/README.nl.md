@@ -428,7 +428,7 @@ De CLI wordt meegeleverd met de desktop-app, of installeer hem los:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 Er komt binnenkort een iOS-app zodat je je agents vanaf je telefoon kunt checken.

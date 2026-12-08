@@ -199,6 +199,22 @@ const ACCESS_DENIED_RETRY_MS = 5 * 60_000;
 // at which an offline host is re-probed: one cheap relay request per window.
 const HOST_OFFLINE_RETRY_MS = 30_000;
 
+// A relay can lose the host side of a stream and keep our side OPEN with
+// nothing flowing: no close, no events, and so no reconnect refetch. We ping
+// the host and redial when a ping stays unanswered. Only enforced once the
+// host has answered a pong; older hosts never answer. The latch outlives a
+// reconnect, because a path that dies before its first pong is still dead.
+const livenessTiming = { pingIntervalMs: 15_000, pongTimeoutMs: 20_000 };
+
+/** Test hook: shorten the heartbeat. Returns a restore function. */
+export function setEventBusLivenessTiming(
+	next: typeof livenessTiming,
+): () => void {
+	const previous = { ...livenessTiming };
+	Object.assign(livenessTiming, next);
+	return () => Object.assign(livenessTiming, previous);
+}
+
 export type HostConnectionState =
 	| "connecting"
 	| "open"
@@ -231,6 +247,11 @@ interface ConnectionState {
 	/** Replaced, never mutated, so `useSyncExternalStore` snapshots stay stable. */
 	status: HostConnectionStatus;
 	statusListeners: Set<ConnectionStatusListener>;
+	/** The host answered a ping; cleared when a ping times out. */
+	pongSeen: boolean;
+	/** Fires when the outstanding ping goes unanswered; any inbound frame clears it. */
+	pongDeadline: ReturnType<typeof setTimeout> | null;
+	livenessTimer: ReturnType<typeof setInterval>;
 }
 
 function fileWatchKey(workspaceId: string, absolutePath: string): string {
@@ -279,11 +300,36 @@ function sendCommand(state: ConnectionState, message: ClientMessage): void {
 	}
 }
 
+function clearPongDeadline(state: ConnectionState): void {
+	if (state.pongDeadline === null) return;
+	clearTimeout(state.pongDeadline);
+	state.pongDeadline = null;
+}
+
+function sendPing(state: ConnectionState): void {
+	if (state.socket.readyState !== WebSocket.OPEN) return;
+	if (state.pongDeadline !== null) return;
+	sendCommand(state, { type: "ping" });
+	state.pongDeadline = setTimeout(() => {
+		state.pongDeadline = null;
+		if (!state.pongSeen || state.socket.readyState !== WebSocket.OPEN) return;
+		state.pongSeen = false;
+		state.socket.reconnect(4000, "heartbeat timeout");
+		setConnectionStatus(state, { state: "connecting" });
+	}, livenessTiming.pongTimeoutMs);
+}
+
 function handleMessage(state: ConnectionState, data: unknown): void {
+	clearPongDeadline(state);
 	let message: ServerMessage;
 	try {
 		message = JSON.parse(String(data)) as ServerMessage;
 	} catch {
+		return;
+	}
+
+	if (message.type === "pong") {
+		state.pongSeen = true;
 		return;
 	}
 
@@ -457,6 +503,12 @@ function getOrCreateConnection(
 		gitWatchedWorkspaces: new Map(),
 		status: { state: "connecting", since: Date.now(), probe: null },
 		statusListeners: new Set(),
+		pongSeen: false,
+		pongDeadline: null,
+		livenessTimer: setInterval(
+			() => sendPing(state),
+			livenessTiming.pingIntervalMs,
+		),
 	};
 
 	socket.addEventListener("close", () => {
@@ -468,7 +520,9 @@ function getOrCreateConnection(
 		});
 	});
 	socket.addEventListener("open", () => {
+		clearPongDeadline(state);
 		setConnectionStatus(state, { state: "open" });
+		sendPing(state);
 
 		// Re-send all active fs:watch commands
 		for (const workspaceId of state.fsWatchedWorkspaces.keys()) {
@@ -542,6 +596,8 @@ function maybeCleanupConnection(hostUrl: string): void {
 		return;
 	}
 
+	clearInterval(state.livenessTimer);
+	clearPongDeadline(state);
 	state.socket.close(1000, "No more subscribers");
 	connections.delete(key);
 }

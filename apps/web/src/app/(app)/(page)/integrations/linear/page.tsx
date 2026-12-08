@@ -13,8 +13,8 @@ import { redirect } from "next/navigation";
 import { SiLinear } from "react-icons/si";
 import { env } from "@/env";
 import { initServerI18n } from "@/lib/i18n-server";
-import { api } from "@/trpc/server";
 import { IntegrationErrorHandler } from "../components/IntegrationErrorHandler";
+import { loadOrganizationPage } from "../utils/loadOrganizationPage";
 import { ConnectionControls } from "./components/ConnectionControls";
 import { TeamSelector } from "./components/TeamSelector";
 import { loadLinearConnection } from "./utils/loadLinearConnection";
@@ -77,10 +77,14 @@ export default async function LinearIntegrationPage({
 		),
 	};
 
-	const trpc = await api();
-	const organization = await trpc.user.myOrganization.query();
+	const loaded = await loadOrganizationPage((trpc, organizationId) => ({
+		syncAllowed: trpc.integration.syncAllowed.query({ organizationId }),
+		connection: loadLinearConnection(() =>
+			trpc.integration.linear.getConnection.query({ organizationId }),
+		),
+	}));
 
-	if (!organization) {
+	if (!loaded) {
 		return (
 			<div className="flex flex-col items-center justify-center py-16">
 				<p className="text-muted-foreground">
@@ -95,19 +99,12 @@ export default async function LinearIntegrationPage({
 		);
 	}
 
-	if (
-		!(await trpc.integration.syncAllowed.query({
-			organizationId: organization.id,
-		}))
-	) {
+	const { organization, reads } = loaded;
+	if (!(await reads.syncAllowed)) {
 		redirect("/integrations?pro=linear");
 	}
 
-	const { connection, hasConflict } = await loadLinearConnection(() =>
-		trpc.integration.linear.getConnection.query({
-			organizationId: organization.id,
-		}),
-	);
+	const { connection, hasConflict } = await reads.connection;
 	const isConnected = !!connection || hasConflict;
 	const needsReconnect = !!connection?.needsReconnect || hasConflict;
 

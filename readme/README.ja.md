@@ -428,7 +428,7 @@ CLIはデスクトップアプリに同梱されていますが、単体でも�
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 iOSアプリも近日公開予定です。スマートフォンからエージェントを確認できるようになります。

@@ -27,6 +27,7 @@ import {
 	formatUsd,
 } from "@/app/[lang]/utils/formatUsage";
 import { initServerI18n } from "@/app/i18n-server";
+import { profileRobots } from "@/lib/profile-indexing";
 import { AchievementShelf } from "./components/AchievementShelf";
 import { ModelMix } from "./components/ModelMix";
 import { ProfileIdentity } from "./components/ProfileIdentity";
@@ -70,7 +71,7 @@ export async function generateMetadata({
 		title,
 		description,
 		alternates: { canonical: url },
-
+		robots: profileRobots(profile.rank),
 		openGraph: pageOpenGraph({
 			title,
 			description,

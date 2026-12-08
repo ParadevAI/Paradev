@@ -1,7 +1,7 @@
 import { MessageScroller } from "@shadcn/react/message-scroller";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowDownIcon } from "lucide-react";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
 	ChatHistorySidebar,
 	type ChatHistorySidebarMessage,
@@ -89,6 +89,15 @@ const manyMessages = toMessages([
 	...EXCHANGES,
 ]);
 const fewMessages = toMessages(EXCHANGES.slice(0, 5));
+const longChat = toMessages(
+	Array.from(
+		{ length: 1000 },
+		(_, index) => EXCHANGES[index % EXCHANGES.length] as [string, string],
+	),
+);
+const longChatUserIds = longChat
+	.filter((message) => message.role === "user")
+	.map((message) => message.id);
 const belowMinimum = toMessages(EXCHANGES.slice(0, 3));
 
 const meta = {
@@ -186,5 +195,100 @@ export const PreviewCard: Story = {
 		canvas.getByRole("button", { name: "Jump to user message 3" }).focus();
 		const card = await canvas.findByText(/are you processing the full list/);
 		await waitFor(() => expect(card).toBeVisible());
+	},
+};
+
+/** A long chat mounts only the rows near the visible part of the rail. */
+export const LongChat: Story = {
+	args: { messages: longChat, activeMessageIds: longChatUserIds.slice(-1) },
+	render: SidebarOnly.render,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const lastRow = await canvas.findByRole("button", {
+			name: "Jump to user message 1000",
+		});
+		expect(lastRow).toHaveAttribute("aria-current", "true");
+		const listRect = lastRow.parentElement?.getBoundingClientRect();
+		expect(lastRow.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+			(listRect?.bottom ?? 0) + 1,
+		);
+		expect(canvas.getAllByRole("button").length).toBeLessThan(200);
+
+		lastRow.focus();
+		await userEvent.tab({ shift: true });
+		expect(document.activeElement).toHaveAccessibleName(
+			"Jump to user message 999",
+		);
+	},
+};
+
+/** A focused row keeps focus and Tab order when the rail scrolls away from it. */
+export const FocusedRowScrolledAway: Story = {
+	args: { messages: longChat },
+	render: SidebarOnly.render,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const findRow = (position: number) =>
+			canvas.findByRole("button", {
+				name: `Jump to user message ${position}`,
+			});
+		const focusedRow = await findRow(30);
+		const list = focusedRow.parentElement as HTMLElement;
+		focusedRow.focus();
+
+		const scrolled = new Promise((resolve) =>
+			list.addEventListener("scroll", resolve, { once: true }),
+		);
+		list.scrollTop = 200;
+		await scrolled;
+		await waitFor(() =>
+			expect(
+				canvas.queryByRole("button", { name: "Jump to user message 2" }),
+			).toBeNull(),
+		);
+		expect(document.activeElement).toBe(focusedRow);
+
+		list.scrollTop = list.scrollHeight;
+		const lastRow = await findRow(1000);
+		expect(document.activeElement).toBe(focusedRow);
+		expect(focusedRow.offsetTop).toBe(29 * focusedRow.offsetHeight);
+		expect(lastRow.offsetTop).toBe(999 * focusedRow.offsetHeight);
+
+		await userEvent.tab();
+		expect(document.activeElement).toHaveAccessibleName(
+			"Jump to user message 31",
+		);
+		await userEvent.tab({ shift: true });
+		await userEvent.tab({ shift: true });
+		expect(document.activeElement).toHaveAccessibleName(
+			"Jump to user message 29",
+		);
+	},
+};
+
+/** Tab enters a long rail at the first message, Shift+Tab at the last. */
+export const KeyboardEntry: Story = {
+	args: { messages: longChat },
+	render: (args) => (
+		<div className="flex h-screen items-center gap-3 bg-background pl-3">
+			<button type="button">Before the rail</button>
+			<ChatHistorySidebar {...args} />
+			<button type="button">After the rail</button>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+
+		canvas.getByRole("button", { name: "After the rail" }).focus();
+		await userEvent.tab({ shift: true });
+		expect(document.activeElement).toHaveAccessibleName(
+			"Jump to user message 1000",
+		);
+
+		canvas.getByRole("button", { name: "Before the rail" }).focus();
+		await userEvent.tab();
+		expect(document.activeElement).toHaveAccessibleName(
+			"Jump to user message 1",
+		);
 	},
 };

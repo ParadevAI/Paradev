@@ -15,10 +15,13 @@ import {
 	connect,
 	createTransport as createRealTransport,
 	disconnect,
+	INBOUND_SILENCE_LIMIT_MS,
+	INPUT_SILENCE_LIMIT_MS,
 	park,
 	reconnect,
 	sendColors,
 	sendResize,
+	setVisible,
 } from "./terminal-ws-transport";
 
 // The transport builds on createRelaySocket (partysocket) — reconnection,
@@ -70,10 +73,13 @@ class FakeRelaySocket {
 		this.dispatch("close", { code: 1000, reason: "" });
 	}
 
+	// Like partysocket: an open socket is closed with a synchronous 1000 close.
 	reconnect() {
 		this.reconnectCount += 1;
 		this.retryCount = 0;
+		const wasOpen = this.readyState === 1;
 		this.readyState = 0;
+		if (wasOpen) this.dispatch("close", { code: 1000, reason: "" });
 	}
 
 	// ---- test drivers ----
@@ -1066,6 +1072,147 @@ describe("input typed while attaching", () => {
 		resumed.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
 		expect(inputs(socket)).toEqual([]);
 		expect(inputs(resumed)).toEqual([]);
+		disconnect(transport);
+	});
+});
+
+describe("relay stream that goes silent while OPEN", () => {
+	function connectWithClock() {
+		let clock = 1_000;
+		const transport = createRealTransport({ createSocket, now: () => clock });
+		const terminal = createMockTerminal();
+		connect(transport, terminal, "ws://host/terminal/t1");
+		const socket = FakeRelaySocket.instances.at(-1);
+		if (!socket) throw new Error("expected relay socket instance");
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		socket.message(
+			JSON.stringify({ type: "synced", epoch: "e1", seq: 0, mode: "exact" }),
+		);
+		return {
+			transport,
+			terminal,
+			socket,
+			advance(ms: number) {
+				clock += ms;
+				jest.advanceTimersByTime(ms);
+			},
+		};
+	}
+
+	const inputs = (socket: FakeRelaySocket) =>
+		socket.sent
+			.map((payload) => JSON.parse(payload))
+			.filter((message) => message.type === "input")
+			.map((message) => message.data);
+
+	test("redials and resumes at the last byte once the host's pings stop", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		socket.message(new TextEncoder().encode("hello").buffer);
+
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+
+		expect(socket.reconnectCount).toBe(1);
+		expect(transport.connectionState).toBe("connecting");
+		const buildUrl = socket.options.buildUrl as () => string;
+		expect(new URL(buildUrl()).searchParams.get("seq")).toBe("e1:5");
+		disconnect(transport);
+	});
+
+	test("a reconnect that goes silent before the host's first ping still redials", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		socket.drop(1006);
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+
+		expect(socket.reconnectCount).toBe(1);
+		disconnect(transport);
+	});
+
+	test("redials a host that stopped pinging once, not in a loop", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+		expect(socket.reconnectCount).toBe(1);
+
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		advance(INBOUND_SILENCE_LIMIT_MS * 4);
+
+		expect(socket.reconnectCount).toBe(1);
+		expect(transport.connectionState).toBe("open");
+		disconnect(transport);
+	});
+
+	test("keeps checking a replacement connection the host pings", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		socket.message(JSON.stringify({ type: "ping" }));
+		advance(INBOUND_SILENCE_LIMIT_MS + 5_000);
+
+		expect(socket.reconnectCount).toBe(2);
+		disconnect(transport);
+	});
+
+	test("stays connected while the host keeps pinging", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		for (let i = 0; i < 8; i++) {
+			socket.message(JSON.stringify({ type: "ping" }));
+			advance(15_000);
+		}
+		expect(socket.reconnectCount).toBe(0);
+		expect(transport.connectionState).toBe("open");
+		disconnect(transport);
+	});
+
+	test("never holds a host that does not ping to the silence limit", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		advance(INBOUND_SILENCE_LIMIT_MS * 4);
+		expect(socket.reconnectCount).toBe(0);
+		disconnect(transport);
+	});
+
+	test("does not redial a hidden pane, which the host does not ping", () => {
+		jest.useFakeTimers();
+		const { transport, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		setVisible(transport, false);
+		advance(INBOUND_SILENCE_LIMIT_MS * 2);
+		expect(socket.reconnectCount).toBe(0);
+
+		setVisible(transport, true);
+		advance(INPUT_SILENCE_LIMIT_MS - 5_000);
+		expect(socket.reconnectCount).toBe(0);
+		disconnect(transport);
+	});
+
+	test("a keystroke into a silent socket redials and is sent after re-attach", () => {
+		jest.useFakeTimers();
+		const { transport, terminal, socket, advance } = connectWithClock();
+		socket.message(JSON.stringify({ type: "ping" }));
+		advance(INPUT_SILENCE_LIMIT_MS + 1_000);
+
+		terminal.emitData("y");
+		expect(socket.reconnectCount).toBe(1);
+		expect(inputs(socket)).toEqual([]);
+
+		socket.open();
+		socket.message(JSON.stringify({ type: "attached", terminalId: "t1" }));
+		expect(inputs(socket)).toEqual(["y"]);
 		disconnect(transport);
 	});
 });

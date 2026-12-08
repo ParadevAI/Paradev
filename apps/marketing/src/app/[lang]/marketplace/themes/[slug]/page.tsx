@@ -39,7 +39,7 @@ export async function generateMetadata({
 	const kind = theme.type === "dark" ? "Dark" : "Light";
 	const title = `${theme.name}: ${kind} Theme for Paradev`;
 	const description = `${theme.description} Download the ${theme.name} ${kind.toLowerCase()} theme for Paradev, the local-first AI coding workspace.`;
-	const url = localeUrl(lang, `/marketplace/themes/${theme.slug}`);
+	const url = localeUrl("en", `/marketplace/themes/${theme.slug}`);
 
 	return {
 		title,

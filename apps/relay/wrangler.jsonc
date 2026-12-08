@@ -35,7 +35,13 @@
 		"logs": {
 			"enabled": true,
 			"invocation_logs": false,
-			"destinations": ["sazabi-logs"]
+			"destinations": ["sazabi-logs", "axiom-logs"]
+		},
+		"traces": {
+			"enabled": true,
+			"destinations": ["axiom-traces", "sazabi-traces"],
+			"head_sampling_rate": 0.05,
+			"persist": false
 		}
 	}
 }

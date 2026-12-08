@@ -136,6 +136,21 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 		running: msg({ message: "Listing agents", context: "Paradev tool" }),
 		settled: msg({ message: "Listed agents", context: "Paradev tool" }),
 	},
+	sessions_create: {
+		running: msg({ message: "Starting chat session", context: "Paradev tool" }),
+		settled: msg({ message: "Started chat session", context: "Paradev tool" }),
+	},
+	sessions_read: {
+		running: msg({ message: "Reading chat session", context: "Paradev tool" }),
+		settled: msg({ message: "Read chat session", context: "Paradev tool" }),
+	},
+	sessions_send: {
+		running: msg({
+			message: "Sending to chat session",
+			context: "Paradev tool",
+		}),
+		settled: msg({ message: "Sent to chat session", context: "Paradev tool" }),
+	},
 	terminals_create: {
 		running: msg({ message: "Opening terminal", context: "Paradev tool" }),
 		settled: msg({ message: "Opened terminal", context: "Paradev tool" }),
@@ -443,10 +458,6 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 		running: msg({ message: "Closing chat session", context: "Paradev tool" }),
 		settled: msg({ message: "Closed chat session", context: "Paradev tool" }),
 	},
-	sessions_create: {
-		running: msg({ message: "Starting chat session", context: "Paradev tool" }),
-		settled: msg({ message: "Started chat session", context: "Paradev tool" }),
-	},
 	sessions_import: {
 		running: msg({
 			message: "Importing chat session",
@@ -457,10 +468,6 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 	sessions_list: {
 		running: msg({ message: "Listing chat sessions", context: "Paradev tool" }),
 		settled: msg({ message: "Listed chat sessions", context: "Paradev tool" }),
-	},
-	sessions_read: {
-		running: msg({ message: "Reading chat session", context: "Paradev tool" }),
-		settled: msg({ message: "Read chat session", context: "Paradev tool" }),
 	},
 	sessions_resume: {
 		running: msg({ message: "Resuming chat session", context: "Paradev tool" }),
@@ -475,13 +482,6 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 			message: "Searched chat sessions",
 			context: "Paradev tool",
 		}),
-	},
-	sessions_send: {
-		running: msg({
-			message: "Sending to chat session",
-			context: "Paradev tool",
-		}),
-		settled: msg({ message: "Sent to chat session", context: "Paradev tool" }),
 	},
 	agents_explain: {
 		running: msg({

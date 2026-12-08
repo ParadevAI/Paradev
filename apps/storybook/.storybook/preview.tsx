@@ -9,6 +9,7 @@ import {
 	SUPPORTED_LOCALES,
 } from "@superset/i18n";
 import { TooltipProvider } from "@superset/ui/tooltip";
+import { defaultLayoutChecks } from "./checks/defaultLayoutChecks";
 import { applySurface, surfaceOfStory } from "./surfaces/surface";
 
 initI18n("en");
@@ -60,6 +61,7 @@ const preview: Preview = {
 			return {};
 		},
 	],
+	afterEach: [defaultLayoutChecks],
 	decorators: [
 		(Story, context) => {
 			const surface = surfaceOfStory(context);
@@ -74,7 +76,10 @@ const preview: Preview = {
 			return (
 				<I18nProvider i18n={i18n}>
 					<TooltipProvider>
-						<div className="min-h-screen bg-background p-6 text-foreground">
+						<div
+							className="min-h-screen bg-background p-6 text-foreground"
+							data-story-frame
+						>
 							<Story />
 						</div>
 					</TooltipProvider>

@@ -9,8 +9,6 @@ import {
 import type { AvailableCommand, UserMessage } from "@superset/chat/protocol";
 import { AttachmentFileCard } from "@superset/chat-ui/AttachmentFileCard";
 import { Message, MessageContent } from "@superset/ui/ai-elements/message";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { Pencil } from "lucide-react";
@@ -52,12 +50,6 @@ function BookkeepingRow({ label }: { label: string }) {
 	);
 }
 
-export type PendingPrompt = {
-	failed: boolean;
-	onRetry: () => void;
-	onDiscard: () => void;
-};
-
 export function UserMessageRow({
 	commands,
 	harness,
@@ -70,7 +62,7 @@ export function UserMessageRow({
 	commands?: ReadonlyMap<string, AvailableCommand> | undefined;
 	/** Which harness spelled this turn; its reader decides what is bookkeeping. */
 	harness: string | undefined;
-	pending?: PendingPrompt | undefined;
+	pending?: boolean | undefined;
 }) {
 	const { t } = useLingui();
 	const raw = userMessageText(item);
@@ -115,7 +107,6 @@ export function UserMessageRow({
 				mediaType: part.mimeType,
 			})),
 	];
-	const sending = pending !== undefined && !pending.failed;
 	const copyable =
 		(text.length > 0 || pastedTexts.length > 0 || quotes.length > 0) &&
 		!pending;
@@ -206,10 +197,10 @@ export function UserMessageRow({
 						oneLine
 							? "group-[.is-user]:rounded-full"
 							: "group-[.is-user]:rounded-xl",
-						sending && "relative overflow-hidden",
+						pending && "relative overflow-hidden",
 					)}
 				>
-					{sending && (
+					{pending && (
 						<span
 							aria-hidden="true"
 							className="pointer-events-none absolute inset-0 animate-block-fade [animation-delay:800ms] motion-reduce:hidden"
@@ -261,20 +252,7 @@ export function UserMessageRow({
 					)}
 				</div>
 			)}
-			{sending && <SendingCaption />}
-			{pending?.failed && (
-				<div className="flex items-center gap-2 self-end">
-					<Badge variant="destructive">
-						<Trans>Failed to send</Trans>
-					</Badge>
-					<Button onClick={pending.onRetry} size="sm" variant="ghost">
-						<Trans>Retry</Trans>
-					</Button>
-					<Button onClick={pending.onDiscard} size="sm" variant="ghost">
-						<Trans>Discard</Trans>
-					</Button>
-				</div>
-			)}
+			{pending && <SendingCaption />}
 		</Message>
 	);
 }

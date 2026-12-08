@@ -49,6 +49,31 @@ describe("foldEvents", () => {
 		});
 	});
 
+	test("drops NUL characters from every string", () => {
+		const folded = foldEvents([
+			{
+				seq: 1,
+				ts: 0,
+				event: {
+					type: "item",
+					turnId: "t1",
+					item: { id: "a", kind: "agent_message", text: "before\u0000after" },
+				} as DurableEvent,
+			},
+			{
+				seq: 2,
+				ts: 0,
+				event: {
+					type: "session",
+					session: { status: "idle", title: "Title\u0000" },
+				} as DurableEvent,
+			},
+		]);
+		expect(folded.items[0]?.body).toMatchObject({ text: "beforeafter" });
+		expect(folded.items[0]?.searchText).not.toContain("\u0000");
+		expect(folded.session?.state).toMatchObject({ title: "Title" });
+	});
+
 	test("a time out of the Date range is no date", () => {
 		const folded = foldEvents([
 			{

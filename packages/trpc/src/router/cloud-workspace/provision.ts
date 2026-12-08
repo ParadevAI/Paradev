@@ -275,6 +275,12 @@ async function provision(
 			return "skipped";
 		}
 		nudge(row.organizationId, "cloud_workspaces");
+		await queueChatMovesTo(row.id).catch((error) =>
+			console.error(
+				`[cloud-workspace] could not start the chat moving into ${row.id}`,
+				error,
+			),
+		);
 		await scheduleRulesRefresh(row.id, rulesExpireAt);
 		if (sandbox.expiresAt) {
 			await recordSandboxAwake(row.id, {
@@ -282,12 +288,6 @@ async function provision(
 				sessionId: sandbox.sessionId,
 			});
 		}
-		await queueChatMovesTo(row.id).catch((error) =>
-			console.error(
-				`[cloud-workspace] could not start the chat moving into ${row.id}`,
-				error,
-			),
-		);
 		await recordBootTrace(
 			{ cloudWorkspaceId: row.id, organizationId: row.organizationId, bootId },
 			span,

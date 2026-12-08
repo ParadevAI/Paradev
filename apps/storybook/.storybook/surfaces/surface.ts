@@ -25,6 +25,12 @@ export function surfaceOfStory(story: {
 		: "web";
 }
 
+export function currentSurface(): Surface | undefined {
+	return document.getElementById(STYLE_ELEMENT_ID)?.dataset.surface as
+		| Surface
+		| undefined;
+}
+
 export function applySurface(surface: Surface, isDark: boolean): void {
 	let style = document.getElementById(STYLE_ELEMENT_ID);
 	if (!style) {

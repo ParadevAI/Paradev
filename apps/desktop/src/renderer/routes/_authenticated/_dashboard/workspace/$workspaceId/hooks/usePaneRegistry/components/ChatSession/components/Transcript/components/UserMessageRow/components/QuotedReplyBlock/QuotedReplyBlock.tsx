@@ -25,7 +25,7 @@ export function QuotedReplyBlock({ text }: { text: string }) {
 		>
 			<p
 				className={cn(
-					"whitespace-pre-wrap break-words font-sans text-muted-foreground text-sm",
+					"whitespace-pre-wrap wrap-anywhere font-sans text-muted-foreground text-sm",
 					!open && "line-clamp-4",
 				)}
 				id={textId}

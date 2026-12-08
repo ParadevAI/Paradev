@@ -1,16 +1,29 @@
 import { describe, expect, mock, spyOn, test } from "bun:test";
+import { SUPPORTED_LOCALES } from "@superset/i18n";
 import { COMPANY } from "@superset/shared/constants";
 import * as blog from "@/lib/blog";
 import * as compare from "@/lib/compare";
+import { themeListings } from "@/lib/marketplace";
+import {
+	INDEXED_PROFILE_MAX_RANK,
+	profileRobots,
+} from "@/lib/profile-indexing";
 
 // Exercise the real content inventory without calling the production API.
+type Profile = { handle: string; lastPublishedAt: Date | null; rank?: number };
+const sampleHandles: Profile[] = [
+	{
+		handle: "example-engineer",
+		lastPublishedAt: new Date("2026-09-01"),
+		rank: 1,
+	},
+	{ handle: "undated-engineer", lastPublishedAt: null, rank: 2 },
+	{ handle: "openai", lastPublishedAt: null, rank: 3 },
+];
+let publicHandles = sampleHandles;
 mock.module("@/app/[lang]/utils/fetchLeaderboard", () => ({
 	fetchParticipant: async () => null,
-	fetchPublicHandles: async () => [
-		{ handle: "example-engineer", lastPublishedAt: new Date("2026-09-01") },
-		{ handle: "undated-engineer", lastPublishedAt: null },
-		{ handle: "openai", lastPublishedAt: null },
-	],
+	fetchPublicHandles: async () => publicHandles,
 }));
 
 const {
@@ -20,6 +33,21 @@ const {
 } = await import("./sitemap-groups");
 
 describe("marketing sitemap", () => {
+	test("lists a compare page once per locale that has a translation", async () => {
+		const urls = new Set((await sitemap()).map((entry) => entry.url));
+		for (const locale of SUPPORTED_LOCALES) {
+			const prefix = locale === "en" ? "" : `/${locale}`;
+			expect(
+				urls.has(
+					`${COMPANY.MARKETING_URL}${prefix}/compare/superset-vs-conductor`,
+				),
+			).toBe(true);
+			expect(
+				urls.has(`${COMPANY.MARKETING_URL}${prefix}/compare/superset-vs-warp`),
+			).toBe(locale === "en");
+		}
+	});
+
 	test("uses recorded modification dates and omits unknown dates", async () => {
 		const entries = await sitemap();
 		const entryFor = (path: string) =>
@@ -120,6 +148,65 @@ describe("marketing sitemap groups", () => {
 		expect(profiles.map((entry) => entry.url)).not.toContain(
 			`${COMPANY.MARKETING_URL}/openai`,
 		);
+	});
+
+	test("lists a profile exactly when its page is indexable, ties at the cutoff included", async () => {
+		const cutoff = INDEXED_PROFILE_MAX_RANK;
+		const ranks = [
+			...Array.from({ length: cutoff - 1 }, (_, index) => index + 1),
+			cutoff,
+			cutoff,
+			cutoff + 2,
+		];
+		publicHandles = ranks.map((rank, index) => ({
+			handle: `engineer-${index + 1}`,
+			lastPublishedAt: null,
+			rank,
+		}));
+		try {
+			const urls = new Set(
+				(await buildSitemapGroups()).profiles.map((entry) => entry.url),
+			);
+			for (const profile of publicHandles) {
+				expect(urls.has(`${COMPANY.MARKETING_URL}/${profile.handle}`)).toBe(
+					!profileRobots(profile.rank ?? 0),
+				);
+			}
+			expect(urls.size).toBe(cutoff + 1);
+		} finally {
+			publicHandles = sampleHandles;
+		}
+	});
+
+	test("falls back to the top handles by position when the API sends no rank", async () => {
+		publicHandles = Array.from(
+			{ length: INDEXED_PROFILE_MAX_RANK + 20 },
+			(_, index) => ({
+				handle: `engineer-${index + 1}`,
+				lastPublishedAt: null,
+			}),
+		);
+		try {
+			const urls = (await buildSitemapGroups()).profiles.map(
+				(entry) => entry.url,
+			);
+			expect(urls).toHaveLength(INDEXED_PROFILE_MAX_RANK);
+			expect(urls.at(-1)).toBe(
+				`${COMPANY.MARKETING_URL}/engineer-${INDEXED_PROFILE_MAX_RANK}`,
+			);
+		} finally {
+			publicHandles = sampleHandles;
+		}
+	});
+
+	test("lists each theme once at its English URL", async () => {
+		const { marketplace } = await buildSitemapGroups();
+		expect(marketplace.map((entry) => entry.url)).toEqual(
+			themeListings.map(
+				(theme) => `${COMPANY.MARKETING_URL}/marketplace/themes/${theme.slug}`,
+			),
+		);
+		expect(marketplace.every((entry) => !entry.alternates)).toBe(true);
 	});
 
 	test("puts every URL in exactly one non-empty group", async () => {

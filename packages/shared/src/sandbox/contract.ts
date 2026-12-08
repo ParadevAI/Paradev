@@ -130,6 +130,8 @@ export const SANDBOX_TELEMETRY_KEYS = {
 	cloudWorkspaceId: "cloud_workspace.id",
 	organizationId: "organization.id",
 	bootId: "boot.id",
+	environmentId: "environment.id",
+	buildId: "environment_build.id",
 } as const;
 
 /**
