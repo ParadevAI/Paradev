@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: i18n._(
 			msg({
 				message:
-					"Browse Paradev plugins, shared themes, and future agent configs.",
+					"Browse the Paradev marketplace: skills and MCP tools for your agents, theme files you can import into the app, and a future home for agent configs.",
 			}),
 		),
 		alternates: localizedAlternates(lang, "/marketplace"),

@@ -59,7 +59,7 @@ export const landingCopy = {
 		emphasis: "Free for 90 Days",
 		title: "Black Friday & Cyber Monday: Paradev Pro Free for 90 Days",
 		description:
-			"Paradev is open source. For Black Friday, enter BFCM2026 at checkout to get 90 days of Pro free.",
+			"Paradev is the open-source workspace for Claude Code, Codex, and any agent. For Black Friday, enter BFCM2026 at checkout to get 90 days of Pro free.",
 		subheadline:
 			"The open-source workspace for Claude Code, Codex, and any agent.",
 		promoCode: "BFCM2026",

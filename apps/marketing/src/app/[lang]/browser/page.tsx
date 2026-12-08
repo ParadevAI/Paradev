@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: i18n._(
 			msg({
 				message:
-					"Preview your dev server next to your terminals. Your agent can click through it and check its own work.",
+					"Preview your dev server next to your terminals in Paradev. Click any element to send it to your agent, or let the agent drive the page and check its work.",
 			}),
 		),
 		alternates: localizedAlternates(lang, "/browser"),

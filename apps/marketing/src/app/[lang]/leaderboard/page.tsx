@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	const description = i18n._(
 		msg({
 			message:
-				"How much agent work engineers are actually running — tokens, cost, models and sessions, published by people who opted in.",
+				"How much agent work engineers run, on the Paradev leaderboard: tokens, cost, models, and sessions, published by people who opted in.",
 		}),
 	);
 	return {
