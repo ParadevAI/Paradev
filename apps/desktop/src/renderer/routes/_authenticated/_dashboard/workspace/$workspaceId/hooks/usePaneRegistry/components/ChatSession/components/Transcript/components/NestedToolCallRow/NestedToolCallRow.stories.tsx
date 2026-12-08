@@ -10,6 +10,7 @@ import {
 	toolCall,
 } from "../ToolCallRow/fixtures";
 import {
+	expectEllipsisWhereCut,
 	expectLaidOut,
 	NARROW_PANE,
 	paneDecorator,
@@ -58,7 +59,10 @@ export const ManySubagentsNarrow: Story = {
 		]),
 	],
 	parameters: { paneWidth: NARROW_PANE },
-	play: async ({ canvasElement }) => expectLaidOut(canvasElement),
+	play: async ({ canvasElement }) => {
+		await expectLaidOut(canvasElement);
+		await expectEllipsisWhereCut(canvasElement);
+	},
 };
 
 export const ManyChildrenNarrow: Story = {

@@ -8,6 +8,7 @@ import {
 	longDiffContent,
 } from "../../fixtures";
 import {
+	expectEllipsisWhereCut,
 	expectInside,
 	expectNoPageScroll,
 	NARROW_PANE,
@@ -134,10 +135,11 @@ export const LongPathNarrow: Story = {
 	},
 };
 
-/** Known bug: the name does not shrink, so it pushes the diff stats out of the card. */
 export const LongFileNamePreview: Story = {
 	args: LongPathNarrow.args,
 	play: async ({ canvasElement }) => {
-		await openPreview(canvasElement, fileName(LONG_PATH));
+		const card = await openPreview(canvasElement, fileName(LONG_PATH));
+		await expectInside(card);
+		await expectEllipsisWhereCut(card);
 	},
 };

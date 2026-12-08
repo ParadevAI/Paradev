@@ -115,7 +115,7 @@ export function MentionList({
 														{entry.icon}
 													</span>
 												)}
-												<span className="shrink-0 font-medium">
+												<span className="max-w-[60%] shrink-0 truncate font-medium">
 													{entry.label}
 												</span>
 												{entry.description && (

@@ -3,6 +3,7 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { ChatPaneActionsProvider } from "../../../../../../../../providers/ChatPaneActionsProvider";
 import { LONG_PATH } from "../../../../../ToolCallRow/fixtures";
 import {
+	expectEllipsisWhereCut,
 	expectLaidOut,
 	NARROW_PANE,
 	paneDecorator,
@@ -59,11 +60,18 @@ export const LongDirectoryNarrow: Story = {
 		stats: { additions: 1_204, deletions: 988 },
 	},
 	parameters: { paneWidth: NARROW_PANE },
-	play: async ({ canvasElement }) => expectLaidOut(canvasElement),
+	play: async ({ canvasElement }) => {
+		await expectLaidOut(canvasElement);
+		const name = within(canvasElement).getByText("index.ts");
+		await expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth);
+	},
 };
 
-/** Known bug: the name does not shrink, so the copy button and stats leave the card. */
 export const LongFileNameNarrow: Story = {
 	args: { path: LONG_PATH, stats: { additions: 1_204, deletions: 988 } },
 	parameters: { paneWidth: NARROW_PANE },
+	play: async ({ canvasElement }) => {
+		await expectLaidOut(canvasElement);
+		await expectEllipsisWhereCut(canvasElement);
+	},
 };

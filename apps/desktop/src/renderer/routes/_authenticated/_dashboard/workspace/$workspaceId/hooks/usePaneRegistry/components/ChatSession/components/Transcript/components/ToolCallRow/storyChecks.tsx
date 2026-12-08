@@ -81,3 +81,27 @@ export async function expectLaidOut(canvasElement: HTMLElement) {
 	await expectNoSqueezedText(root);
 	await expectNoPageScroll();
 }
+
+/**
+ * Text cut by a box ends in "…": the box has an ellipsis and holds the text
+ * itself. Text inside an inline block or a flex item gets no ellipsis from it.
+ */
+export async function expectEllipsisWhereCut(root: Element) {
+	const cut = [root, ...root.querySelectorAll("*")].filter((element) => {
+		const style = getComputedStyle(element);
+		if (style.overflowX !== "hidden" && style.overflowX !== "clip") {
+			return false;
+		}
+		if (element.scrollWidth <= element.clientWidth + 1) return false;
+		if (style.textOverflow !== "ellipsis") return true;
+		const right = element.getBoundingClientRect().right;
+		return [...element.querySelectorAll("*")].some(
+			(child) =>
+				getComputedStyle(child).display !== "inline" &&
+				child.getBoundingClientRect().right > right + 1,
+		);
+	});
+	await expect(cut.map((element) => element.outerHTML.slice(0, 120))).toEqual(
+		[],
+	);
+}

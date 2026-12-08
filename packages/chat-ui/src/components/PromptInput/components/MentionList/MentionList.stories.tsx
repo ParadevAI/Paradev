@@ -14,10 +14,25 @@ import {
 	FILES,
 	LOADING,
 	LOADING_WITH_TEXT,
+	LONG_NO_DESCRIPTION,
 	LONG_TEXT,
 	MANY,
 } from "./fixtures";
 import { MentionList } from "./MentionList";
+
+/** Cut text ends in "…": the box that hides it has an ellipsis. */
+async function expectEllipsisWhereCut(root: Element) {
+	const cut = [...root.querySelectorAll("span")].filter(
+		(element) =>
+			element.scrollWidth > element.clientWidth + 1 &&
+			getComputedStyle(element).textOverflow !== "ellipsis",
+	);
+	await expect(cut.map((element) => element.textContent)).toEqual([]);
+}
+
+async function expectWhole(element: HTMLElement) {
+	await expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth);
+}
 
 const meta = {
 	title: "Chat/MentionList",
@@ -107,5 +122,29 @@ export const LongTextNarrow: Story = {
 		const pane = storyPane(canvasElement);
 		await expectInside(pane, within(pane).getAllByRole("option"));
 		await expectNoPageScroll(canvasElement);
+		await expectEllipsisWhereCut(pane);
+		await expectWhole(within(pane).getByText("reconnect.ts"));
+		await expect(
+			within(pane).getByText(/^packages\/host/).getBoundingClientRect().width,
+		).toBeGreaterThanOrEqual(40);
+	},
+};
+
+/** With no description, a long label uses the whole row before it ends in "…". */
+export const LongLabelNoDescriptionNarrow: Story = {
+	decorators: [paneOf(NARROW_PANE)],
+	args: { sections: [LONG_NO_DESCRIPTION] },
+	play: async ({ canvasElement }) => {
+		const pane = storyPane(canvasElement);
+		await expectInside(pane, within(pane).getAllByRole("option"));
+		await expectNoPageScroll(canvasElement);
+		await expectEllipsisWhereCut(pane);
+		const [option] = within(pane).getAllByRole("option");
+		const label = within(option as HTMLElement).getByText(/^relay-/);
+		const row = (option as HTMLElement).getBoundingClientRect();
+		const rowRight = row.right - Number.parseFloat(getComputedStyle(option as HTMLElement).paddingRight);
+		await expect(label.getBoundingClientRect().right).toBeGreaterThan(
+			rowRight - 2,
+		);
 	},
 };
