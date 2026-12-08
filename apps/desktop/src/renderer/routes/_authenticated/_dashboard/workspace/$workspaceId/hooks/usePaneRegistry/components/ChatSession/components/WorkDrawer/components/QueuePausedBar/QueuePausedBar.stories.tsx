@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { i18n } from "@superset/i18n";
 import {
 	expectInsideBox,
 	expectNoPageScroll,
@@ -37,7 +39,9 @@ const frame = (canvasElement: HTMLElement) =>
 export const Interrupted: Story = {
 	play: async ({ args, canvasElement }) => {
 		await expectReachableByTab(
-			within(canvasElement).getByRole("button", { name: "Resume" }),
+			within(canvasElement).getByRole("button", {
+				name: i18n._(msg({ message: "Resume" })),
+			}),
 			3,
 		);
 		await userEvent.keyboard("{Enter}");

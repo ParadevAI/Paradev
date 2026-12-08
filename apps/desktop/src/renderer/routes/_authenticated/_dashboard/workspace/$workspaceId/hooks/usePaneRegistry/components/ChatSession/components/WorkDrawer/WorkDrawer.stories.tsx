@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { i18n } from "@superset/i18n";
 import {
 	expectInsideBox,
 	expectNoPageScroll,
@@ -55,7 +57,9 @@ export const OnePrompt: Story = {
 export const Collapsed: Story = {
 	play: async ({ canvasElement }) => {
 		await userEvent.click(
-			within(canvasElement).getByRole("button", { name: /Queued/ }),
+			within(canvasElement).getByRole("button", {
+				name: (name) => name.startsWith(i18n._(msg({ message: "Queued" }))),
+			}),
 		);
 		await waitFor(() =>
 			expect(within(canvasElement).queryAllByRole("option")).toHaveLength(0),

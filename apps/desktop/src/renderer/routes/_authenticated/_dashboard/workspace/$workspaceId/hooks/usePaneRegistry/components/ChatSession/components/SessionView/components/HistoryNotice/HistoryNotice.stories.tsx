@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { i18n } from "@superset/i18n";
 import {
 	expectReachableByTab,
 	expectSoundLayout,
@@ -10,7 +12,7 @@ const meta = {
 	component: HistoryNotice,
 	decorators: [
 		(Story, { parameters }) => (
-			<div style={{ width: parameters.paneWidth ?? 640 }}>
+			<div data-testid="pane" style={{ width: parameters.paneWidth ?? 640 }}>
 				<Story />
 			</div>
 		),
@@ -27,7 +29,9 @@ const notice = (canvasElement: HTMLElement) =>
 export const Failed: Story = {
 	play: async ({ args, canvasElement }) => {
 		await expectReachableByTab(
-			within(canvasElement).getByRole("button", { name: "Retry" }),
+			within(canvasElement).getByRole("button", {
+				name: i18n._(msg({ message: "Retry" })),
+			}),
 			3,
 		);
 		await userEvent.keyboard("{Enter}");
@@ -39,11 +43,19 @@ export const Retrying: Story = { args: { failed: false } };
 
 export const NarrowFailed: Story = {
 	parameters: { paneWidth: 320 },
-	play: async ({ canvasElement }) => expectSoundLayout(notice(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			notice(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 export const NarrowRetrying: Story = {
 	parameters: { paneWidth: 320 },
 	args: { failed: false },
-	play: async ({ canvasElement }) => expectSoundLayout(notice(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			notice(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };

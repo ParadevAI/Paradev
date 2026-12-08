@@ -55,7 +55,7 @@ const frame = (canvasElement: HTMLElement) =>
 export const Expanded: Story = {
 	play: async ({ args, canvasElement }) => {
 		const header = within(canvasElement).getByRole("button", {
-			name: /Queued/,
+			name: (name) => name.startsWith(args.title),
 		});
 		await expectReachableByTab(header, 2);
 		await userEvent.keyboard("{Enter}");

@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { i18n } from "@superset/i18n";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import {
 	expectInsideBox,
@@ -48,8 +50,10 @@ export const Shells: Story = { args: { kind: "shell", work: work(SHELLS) } };
 
 export const Open: Story = {
 	play: async ({ canvasElement }) => {
+		const count = 2;
 		const chip = within(canvasElement).getByRole("button", {
-			name: /Subagents · 2/,
+			name: (name) =>
+				name.startsWith(i18n._(msg({ message: `Subagents · ${count}` }))),
 		});
 		await expectReachableByTab(chip, 3);
 		await userEvent.keyboard("{Enter}");

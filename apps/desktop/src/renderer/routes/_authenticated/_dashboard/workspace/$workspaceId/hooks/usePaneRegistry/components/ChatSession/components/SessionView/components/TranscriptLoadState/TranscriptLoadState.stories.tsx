@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { i18n } from "@superset/i18n";
 import { expect, within } from "storybook/test";
 import { TranscriptLoadState } from "./TranscriptLoadState";
 
@@ -20,7 +22,9 @@ type Story = StoryObj<typeof meta>;
 export const SlowLoad: Story = {
 	play: async ({ canvasElement }) => {
 		await expect(
-			await within(canvasElement).findByText("Loading chat"),
+			await within(canvasElement).findByText(
+				i18n._(msg({ message: "Loading chat" })),
+			),
 		).toBeVisible();
 	},
 };

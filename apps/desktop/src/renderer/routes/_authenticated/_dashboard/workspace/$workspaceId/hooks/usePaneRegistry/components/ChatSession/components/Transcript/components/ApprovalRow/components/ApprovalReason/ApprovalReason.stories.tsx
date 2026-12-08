@@ -7,7 +7,7 @@ const meta = {
 	component: ApprovalReason,
 	decorators: [
 		(Story, { parameters }) => (
-			<div style={{ width: parameters.paneWidth ?? 640 }}>
+			<div data-testid="pane" style={{ width: parameters.paneWidth ?? 640 }}>
 				<Story />
 			</div>
 		),
@@ -36,16 +36,28 @@ export const FullAccessWithReason: Story = {
 
 export const LongReason: Story = {
 	args: { reason: `${LONG_TITLE}. ${LONG_TITLE}.`, unrestricted: true },
-	play: async ({ canvasElement }) => expectSoundLayout(box(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			box(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 export const UnbrokenReason: Story = {
 	args: { reason: UNBROKEN_PATH },
-	play: async ({ canvasElement }) => expectSoundLayout(box(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			box(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 export const Narrow: Story = {
 	parameters: { paneWidth: 320 },
 	args: { reason: UNBROKEN_PATH, unrestricted: true },
-	play: async ({ canvasElement }) => expectSoundLayout(box(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			box(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };

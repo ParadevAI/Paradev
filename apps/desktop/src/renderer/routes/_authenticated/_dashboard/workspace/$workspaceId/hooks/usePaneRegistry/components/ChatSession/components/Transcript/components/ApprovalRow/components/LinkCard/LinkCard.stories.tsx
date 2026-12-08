@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { i18n } from "@superset/i18n";
 import {
 	expectReachableByTab,
 	expectSoundLayout,
@@ -14,7 +16,7 @@ const meta = {
 	component: LinkCard,
 	decorators: [
 		(Story, { parameters }) => (
-			<div style={{ width: parameters.paneWidth ?? 640 }}>
+			<div data-testid="pane" style={{ width: parameters.paneWidth ?? 640 }}>
 				<Story />
 			</div>
 		),
@@ -36,7 +38,7 @@ const card = (canvasElement: HTMLElement) =>
 export const Pending: Story = {
 	play: async ({ args, canvasElement }) => {
 		const decline = within(canvasElement).getByRole("button", {
-			name: "Decline",
+			name: i18n._(msg({ message: "Decline" })),
 		});
 		await expectReachableByTab(decline, 4);
 		await userEvent.keyboard("{Enter}");
@@ -50,7 +52,9 @@ export const PendingNotAWebLink: Story = {
 	args: { url: "file:///etc/hosts" },
 	play: async ({ canvasElement }) => {
 		await expect(
-			within(canvasElement).getByRole("button", { name: "Open link" }),
+			within(canvasElement).getByRole("button", {
+				name: i18n._(msg({ message: "Open link" })),
+			}),
 		).toBeDisabled();
 	},
 };
@@ -103,7 +107,11 @@ export const Expired: Story = {
 
 export const LongUrlAndTitle: Story = {
 	args: { item: approval({ title: LONG_TITLE }), url: LONG_URL },
-	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 /** Known bug: the unbroken title runs out of the card on the right. */
@@ -119,11 +127,19 @@ export const LongTitleAnswered: Story = {
 			decision: { type: "decline" },
 		}),
 	},
-	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 export const Narrow: Story = {
 	parameters: { paneWidth: 320 },
 	args: { item: approval({ title: LONG_TITLE }), url: LONG_URL },
-	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };

@@ -1,5 +1,7 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { UserMessage } from "@superset/chat/protocol";
+import { i18n } from "@superset/i18n";
 import {
 	expectReachableByTab,
 	expectSoundLayout,
@@ -61,7 +63,9 @@ const frame = (canvasElement: HTMLElement) =>
 
 export const Actionable: Story = {
 	play: async ({ args, canvasElement }) => {
-		const steer = within(canvasElement).getByRole("button", { name: /Steer/ });
+		const steer = within(canvasElement).getByRole("button", {
+			name: (name) => name.startsWith(i18n._(msg({ message: "Steer" }))),
+		});
 		await expectReachableByTab(steer, 3);
 		await userEvent.keyboard("{Enter}");
 		await expect(args.onSteer).toHaveBeenCalledWith("q1");
@@ -74,7 +78,7 @@ export const Editing: Story = {
 	args: { editing: true },
 	play: async ({ args, canvasElement }) => {
 		const box = within(canvasElement).getByRole("textbox", {
-			name: "Edit queued message",
+			name: i18n._(msg({ message: "Edit queued message" })),
 		});
 		await waitFor(() => expect(box).toHaveFocus());
 		await userEvent.type(box, " and the error state{Enter}");

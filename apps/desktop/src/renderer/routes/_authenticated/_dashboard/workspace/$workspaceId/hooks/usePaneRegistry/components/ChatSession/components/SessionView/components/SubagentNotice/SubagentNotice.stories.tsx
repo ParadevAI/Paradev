@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { i18n } from "@superset/i18n";
 import {
 	expectReachableByTab,
 	expectSoundLayout,
@@ -39,8 +41,10 @@ const frame = (canvasElement: HTMLElement) =>
 
 export const CanMessage: Story = {
 	play: async ({ args, canvasElement }) => {
+		const parentTitle = "Fix the flaky login test";
 		const back = within(canvasElement).getByRole("button", {
-			name: /Back to Fix the flaky login test/,
+			name: (name) =>
+				name.startsWith(i18n._(msg({ message: `Back to ${parentTitle}` }))),
 		});
 		await expectReachableByTab(back, 3);
 		await userEvent.keyboard("{Escape}");

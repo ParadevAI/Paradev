@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { i18n } from "@superset/i18n";
 import {
 	expectReachableByTab,
 	expectSoundLayout,
@@ -36,7 +38,9 @@ const card = (canvasElement: HTMLElement) =>
 
 export const Pending: Story = {
 	play: async ({ args, canvasElement }) => {
-		const allow = within(canvasElement).getByRole("button", { name: "Allow" });
+		const allow = within(canvasElement).getByRole("button", {
+			name: i18n._(msg({ message: "Allow" })),
+		});
 		await expectReachableByTab(allow, 6);
 		await userEvent.keyboard("{Enter}");
 		await expect(args.onRespond).toHaveBeenCalledWith("approval-1", {
@@ -176,7 +180,11 @@ export const LongTextPending: Story = {
 		asker: "A subagent with a very long name that describes all of its work",
 		item: approval({ title: LONG_TITLE, reason: LONG_TITLE }),
 	},
-	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 /** Known bug: the unbroken title runs out of the card on the right. */
@@ -191,7 +199,11 @@ export const UnbrokenCommandPending: Story = {
 		item: approval({ title: `cat ${UNBROKEN_PATH}` }),
 		target: shellCall,
 	},
-	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 export const LongTitleAnswered: Story = {
@@ -205,7 +217,11 @@ export const LongTitleAnswered: Story = {
 			decision: { type: "option", optionId: "custom" },
 		}),
 	},
-	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 export const ManyLongOptions: Story = {
@@ -223,7 +239,11 @@ export const ManyLongOptions: Story = {
 			],
 		}),
 	},
-	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 export const NarrowPending: Story = {
@@ -232,9 +252,14 @@ export const NarrowPending: Story = {
 		item: approval({ title: LONG_TITLE, reason: "Outside the workspace." }),
 	},
 	play: async ({ canvasElement }) => {
-		expectSoundLayout(card(canvasElement));
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		);
 		await expectReachableByTab(
-			within(canvasElement).getByRole("button", { name: "Allow" }),
+			within(canvasElement).getByRole("button", {
+				name: i18n._(msg({ message: "Allow" })),
+			}),
 			6,
 		);
 	},
@@ -243,7 +268,11 @@ export const NarrowPending: Story = {
 export const NarrowAgentOptions: Story = {
 	parameters: { paneWidth: 320 },
 	args: { asker: "Explore", item: approval({ options: ACP_OPTIONS }) },
-	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 export const NarrowAnswered: Story = {
@@ -255,11 +284,26 @@ export const NarrowAnswered: Story = {
 			decision: { type: "accept_for_session" },
 		}),
 	},
-	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 export const WidePending: Story = {
 	parameters: { paneWidth: 896 },
 	args: { item: approval({ options: ACP_OPTIONS, reason: LONG_TITLE }) },
-	play: async ({ canvasElement }) => expectSoundLayout(card(canvasElement)),
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
+};
+
+/** Known bug: in German the button row does not wrap, so Deny is pushed out of the card on the left. */
+export const NarrowPendingGerman: Story = {
+	globals: { locale: "de" },
+	parameters: { paneWidth: 320 },
+	args: { item: approval({ reason: "Outside the workspace." }) },
 };

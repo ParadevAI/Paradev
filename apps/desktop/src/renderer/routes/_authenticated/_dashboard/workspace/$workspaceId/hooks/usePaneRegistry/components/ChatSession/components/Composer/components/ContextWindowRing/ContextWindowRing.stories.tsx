@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { i18n } from "@superset/i18n";
 import {
 	expectInsideBox,
 	expectNoPageScroll,
@@ -26,13 +28,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const openPopover = async (canvasElement: HTMLElement) => {
-	const ring = within(canvasElement).getByRole("button", {
-		name: /Context window/,
-	});
+	const ring = canvasElement.querySelector<HTMLElement>(
+		"[data-testid=context-window-ring]",
+	);
+	if (!ring) throw new Error("The context window ring did not render");
 	await expectReachableByTab(ring, 2);
 	await userEvent.keyboard("{Enter}");
 	const popover = await within(document.body).findByRole("dialog", {
-		name: "Context window",
+		name: i18n._(msg({ message: "Context window" })),
 	});
 	await waitFor(() => expect(popover).toBeVisible());
 	return popover;
@@ -60,7 +63,9 @@ export const Open: Story = {
 	play: async ({ args, canvasElement }) => {
 		const popover = await openPopover(canvasElement);
 		await userEvent.click(
-			within(popover).getByRole("button", { name: "Compact now" }),
+			within(popover).getByRole("button", {
+				name: i18n._(msg({ message: "Compact now" })),
+			}),
 		);
 		await expect(args.onCompact).toHaveBeenCalled();
 	},
@@ -71,7 +76,9 @@ export const OpenCompactDisabled: Story = {
 	play: async ({ canvasElement }) => {
 		const popover = await openPopover(canvasElement);
 		await expect(
-			within(popover).getByRole("button", { name: "Compact now" }),
+			within(popover).getByRole("button", {
+				name: i18n._(msg({ message: "Compact now" })),
+			}),
 		).toBeDisabled();
 	},
 };

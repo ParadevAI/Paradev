@@ -68,9 +68,10 @@ export function expectNoPageScroll() {
 	);
 }
 
-/** All three layout checks on one card. */
-export function expectSoundLayout(card: Element) {
+/** All three layout checks on one card, and the card inside its pane when one is given. */
+export function expectSoundLayout(card: Element, pane?: Element | null) {
 	expectInsideBox(card);
+	if (pane && pane !== card) expectInsideBox(pane);
 	expectNoSqueezedText(card);
 	expectNoPageScroll();
 }

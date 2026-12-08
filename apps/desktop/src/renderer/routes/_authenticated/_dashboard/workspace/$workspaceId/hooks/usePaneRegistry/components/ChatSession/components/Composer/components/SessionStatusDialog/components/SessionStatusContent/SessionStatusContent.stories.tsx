@@ -137,3 +137,9 @@ export const Narrow: Story = {
 		expectNoPageScroll();
 	},
 };
+
+/** Known bug: in German the reset text is longer, so the last limit label truncates to "Wee…". */
+export const LongValuesGerman: Story = {
+	globals: { locale: "de" },
+	args: LongValues.args,
+};

@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { i18n } from "@superset/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import {
@@ -101,7 +103,7 @@ const frame = (canvasElement: HTMLElement) =>
 export const Waiting: Story = {
 	play: async ({ args, canvasElement }) => {
 		const resume = within(canvasElement).getByRole("button", {
-			name: "Resume at reset",
+			name: i18n._(msg({ message: "Resume at reset" })),
 		});
 		await expectReachableByTab(resume, 3);
 		await userEvent.keyboard("{Enter}");
@@ -183,7 +185,9 @@ export const AccountMenu: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		await userEvent.click(
-			within(canvasElement).getByRole("button", { name: "Switch account" }),
+			within(canvasElement).getByRole("button", {
+				name: i18n._(msg({ message: "Switch account" })),
+			}),
 		);
 		const menu = within(document.body);
 		await waitFor(() =>
