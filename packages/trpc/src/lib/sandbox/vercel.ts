@@ -923,14 +923,15 @@ export async function wakeSandbox(args: {
 		const serving = host === "serving";
 		const probeAt = clock.now();
 		const crashed =
-			host === "not listening" &&
+			wasRunning &&
+			!serving &&
 			args.claim.workspaceDrive &&
 			!(await providerStep("check commands", () =>
 				answersCommands(sandbox, clock),
 			));
 		if (crashed) {
 			throw new SandboxCrashedError(args.providerSandboxId, {
-				edge: host,
+				edge: host ?? "no answer",
 				edgeMs: probeAt - edgeAt,
 				probeMs: clock.now() - probeAt,
 			});

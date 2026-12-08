@@ -1002,7 +1002,8 @@ describe("a running drive-layout box whose host does not answer", () => {
 	});
 	stub(globalThis, {
 		fetch: async () => {
-			if (edge === "down") throw new Error("edge down");
+			if (edge === "down")
+				throw new DOMException("The operation timed out.", "TimeoutError");
 			return new Response("This sandbox isn’t listening", {
 				status: 502,
 				headers: { "x-vercel-error": "SANDBOX_NOT_LISTENING" },
@@ -1055,14 +1056,24 @@ describe("a running drive-layout box whose host does not answer", () => {
 		expect(calls).toEqual(["run true"]);
 	});
 
-	test("while Vercel's edge gives no answer, no command probe runs: the boot runs again", async () => {
+	test("while Vercel's edge gives no answer, one that answers commands is booting: the boot runs again", async () => {
 		commands = "answer";
 		edge = "down";
 		calls.length = 0;
 		await expect(wake()).rejects.toThrow("stop after the boot");
 		edge = "not listening";
-		expect(calls).not.toContain("run true");
+		expect(calls).toContain("run sudo");
 		expect(calls).not.toContain("stop");
+	});
+
+	test("while Vercel's edge gives no answer, one whose command fails has crashed: the wake writes nothing to it", async () => {
+		commands = "500";
+		edge = "down";
+		calls.length = 0;
+		const error = await wake().catch((caught) => caught);
+		edge = "not listening";
+		expect(error).toBeInstanceOf(SandboxCrashedError);
+		expect(calls).toEqual(["run true"]);
 	});
 
 	test("a box without a drive is never probed: its failed boot is not a crash", async () => {
