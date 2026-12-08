@@ -2,7 +2,11 @@ import { COMPANY } from "@superset/shared/constants";
 import { isProfileHandle } from "@superset/trpc/leaderboard-reserved-handles";
 import type { MetadataRoute } from "next";
 import { contentLocales, localeUrl } from "@/app/[lang]/metadata";
-import { fetchPublicHandles } from "@/app/[lang]/utils/fetchLeaderboard";
+import {
+	fetchPublicHandles,
+	fetchStandings,
+	type StandingRow,
+} from "@/app/[lang]/utils/fetchLeaderboard";
 import { getBlogPosts } from "@/lib/blog";
 import { getCategoryPages } from "@/lib/category";
 import { getChangelogEntries } from "@/lib/changelog";
@@ -10,11 +14,38 @@ import { getComparisonPages } from "@/lib/compare";
 import { getAllLegalSlugs, getLegalPage } from "@/lib/legal";
 import { themeListings } from "@/lib/marketplace";
 import { getAllPeople } from "@/lib/people";
-import { INDEXED_PROFILE_MAX_RANK } from "@/lib/profile-indexing";
+import { indexedProfileHandles } from "@/lib/profile-indexing";
 
 async function listProfileHandles() {
 	"use cache";
 	return fetchPublicHandles();
+}
+
+const STANDINGS_PAGE_SIZE = 100;
+const STANDINGS_MAX_OFFSET = 1_000;
+
+// Reads all-time standings until a row falls below the cutoff, so every
+// profile tied at the cutoff rank is included.
+async function listIndexedProfileHandles(): Promise<string[]> {
+	"use cache";
+	const rows: StandingRow[] = [];
+	for (
+		let offset = 0;
+		offset <= STANDINGS_MAX_OFFSET;
+		offset += STANDINGS_PAGE_SIZE
+	) {
+		const page = await fetchStandings({
+			period: "all",
+			metric: "tokens",
+			limit: STANDINGS_PAGE_SIZE,
+			offset,
+		});
+		if (!page) throw new Error("all-time standings unavailable");
+		rows.push(...page.rows);
+		const indexed = indexedProfileHandles(rows);
+		if (!page.hasMore || indexed.length < rows.length) return indexed;
+	}
+	return indexedProfileHandles(rows);
 }
 
 export const SITEMAP_GROUPS = [
@@ -278,16 +309,21 @@ export async function buildSitemapGroups(): Promise<
 	// Profiles are listed once at their canonical bare URL. Expanding each of
 	// them across every locale with a full alternates map multiplies the file
 	// by the square of the locale count and blew past Vercel's 19 MB ISR cap.
-	const handles = await listProfileHandles().catch((error) => {
+	const [handles, indexed] = await Promise.all([
+		listProfileHandles(),
+		listIndexedProfileHandles(),
+	]).catch((error) => {
 		console.error("[marketing/sitemap] handles error:", error);
-		return [];
+		return [[], []];
 	});
-	// Handles arrive in all-time token order, so a position is never better
-	// than the rank the profile page computes. A handle claimed before it was
-	// reserved has no page: the proxy only routes handles that pass isProfileHandle.
+	const indexedHandles = new Set(indexed);
+	// A handle claimed before it was reserved has no page: the proxy only
+	// routes handles that pass isProfileHandle.
 	const profilePages: MetadataRoute.Sitemap = handles
-		.slice(0, INDEXED_PROFILE_MAX_RANK)
-		.filter((profile) => isProfileHandle(profile.handle))
+		.filter(
+			(profile) =>
+				indexedHandles.has(profile.handle) && isProfileHandle(profile.handle),
+		)
 		.map((profile) => ({
 			url: `${baseUrl}/${profile.handle}`,
 			lastModified: profile.lastPublishedAt ?? undefined,

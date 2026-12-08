@@ -7,15 +7,30 @@ import { themeListings } from "@/lib/marketplace";
 import { INDEXED_PROFILE_MAX_RANK } from "@/lib/profile-indexing";
 
 // Exercise the real content inventory without calling the production API.
-const sampleHandles = [
-	{ handle: "example-engineer", lastPublishedAt: new Date("2026-09-01") },
-	{ handle: "undated-engineer", lastPublishedAt: null },
-	{ handle: "openai", lastPublishedAt: null },
+type Profile = { handle: string; lastPublishedAt: Date | null; tokens: string };
+const sampleHandles: Profile[] = [
+	{
+		handle: "example-engineer",
+		lastPublishedAt: new Date("2026-09-01"),
+		tokens: "300",
+	},
+	{ handle: "undated-engineer", lastPublishedAt: null, tokens: "200" },
+	{ handle: "openai", lastPublishedAt: null, tokens: "100" },
 ];
 let publicHandles = sampleHandles;
 mock.module("@/app/[lang]/utils/fetchLeaderboard", () => ({
 	fetchParticipant: async () => null,
-	fetchPublicHandles: async () => publicHandles,
+	fetchPublicHandles: async () =>
+		publicHandles.map(({ handle, lastPublishedAt }) => ({
+			handle,
+			lastPublishedAt,
+		})),
+	fetchStandings: async ({ limit = 50, offset = 0 }) => {
+		const rows = publicHandles
+			.slice(offset, offset + limit)
+			.map(({ handle, tokens }) => ({ handle, tokens }));
+		return { rows, hasMore: offset + limit < publicHandles.length };
+	},
 }));
 
 const {
@@ -142,21 +157,28 @@ describe("marketing sitemap groups", () => {
 		);
 	});
 
-	test("lists only profiles within the indexed rank cutoff", async () => {
-		publicHandles = Array.from(
-			{ length: INDEXED_PROFILE_MAX_RANK + 20 },
-			(_, index) => ({
+	test("lists profiles up to the cutoff rank, ties at the cutoff included", async () => {
+		const ranked = (count: number, tokens: (index: number) => number) =>
+			Array.from({ length: count }, (_, index) => ({
 				handle: `engineer-${index + 1}`,
 				lastPublishedAt: null,
-			}),
+				tokens: String(tokens(index)),
+			}));
+		const cutoffTokens = 1_000;
+		publicHandles = ranked(INDEXED_PROFILE_MAX_RANK + 120, (index) =>
+			index < INDEXED_PROFILE_MAX_RANK - 1
+				? 10_000 - index
+				: index < INDEXED_PROFILE_MAX_RANK + 2
+					? cutoffTokens
+					: cutoffTokens - index,
 		);
 		try {
 			const urls = (await buildSitemapGroups()).profiles.map(
 				(entry) => entry.url,
 			);
-			expect(urls).toHaveLength(INDEXED_PROFILE_MAX_RANK);
+			expect(urls).toHaveLength(INDEXED_PROFILE_MAX_RANK + 2);
 			expect(urls.at(-1)).toBe(
-				`${COMPANY.MARKETING_URL}/engineer-${INDEXED_PROFILE_MAX_RANK}`,
+				`${COMPANY.MARKETING_URL}/engineer-${INDEXED_PROFILE_MAX_RANK + 2}`,
 			);
 		} finally {
 			publicHandles = sampleHandles;
