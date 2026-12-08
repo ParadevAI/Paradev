@@ -120,19 +120,22 @@ export const RowFocused: Story = {
 			i18n._(msg({ message: "Edit" })),
 			i18n._(msg({ message: "Remove queued message" })),
 		];
-		for (const row of [first, second]) {
-			for (const name of names) {
-				await userEvent.tab();
-				await expect(within(row).getByRole("button", { name })).toHaveFocus();
-				await actionsShown(row);
-				if (name === names[0]) await steerTooltipShown();
-			}
+		for (const name of names) {
+			await userEvent.tab();
+			await expect(within(first).getByRole("button", { name })).toHaveFocus();
+			await actionsShown(first);
+			if (name === names[0]) await steerTooltipShown();
 		}
-		const third = rows[2];
-		if (!third) throw new Error("third row missing");
+		await userEvent.tab();
+		await expect(drawer(canvasElement).contains(document.activeElement)).toBe(
+			false,
+		);
+		first.focus();
+		await userEvent.keyboard("{ArrowDown}");
+		await expect(second).toHaveFocus();
 		await userEvent.tab();
 		await expect(
-			within(third).getByRole("button", { name: names[0] }),
+			within(second).getByRole("button", { name: names[0] }),
 		).toHaveFocus();
 	},
 };
@@ -159,7 +162,56 @@ export const WithAttachments: Story = {
 			prompt("q3", withPaste("Fix this error", "line one\nline two\nline 3")),
 		]),
 	},
-	play: async ({ canvasElement }) => expectSoundLayout(drawer(canvasElement)),
+	play: async ({ canvasElement }) => {
+		expectSoundLayout(drawer(canvasElement));
+		const canvas = within(canvasElement);
+		const marks = drawer(canvasElement).querySelectorAll(
+			"[data-attachment-count]",
+		);
+		await expect([...marks].map((mark) => mark.textContent)).toEqual([
+			"1",
+			"1",
+		]);
+		await expect(
+			canvas.getByRole("option", {
+				name: "Match the spacing in this screenshot, 1 file",
+			}),
+		).toBeInTheDocument();
+	},
+};
+
+export const WithAttachments240German: Story = {
+	...WithAttachments,
+	parameters: { paneWidth: 240 },
+	globals: { locale: "de" },
+	args: {
+		queue: queueOf([
+			withAttachment("q1", "Passe den Abstand an", "settings-page.png"),
+			{
+				...withAttachment("q2", "Fix the retry", "retry-notes.txt"),
+				content: [
+					{ type: "text", text: "Fix the retry" },
+					...["retry-notes.txt", "backoff-plan.md"].map((name, index) => ({
+						type: "attachment" as const,
+						attachmentId: `q2-file-${index}`,
+						name,
+						mimeType: "text/plain",
+					})),
+				],
+			},
+		]),
+	},
+	play: async ({ canvasElement }) => {
+		expectSoundLayout(drawer(canvasElement));
+		expectNoSqueezedText(drawer(canvasElement), READABLE_PROMPT_PX);
+		const marks = drawer(canvasElement).querySelectorAll(
+			"[data-attachment-count]",
+		);
+		await expect([...marks].map((mark) => mark.textContent)).toEqual([
+			"1",
+			"2",
+		]);
+	},
 };
 
 export const Collapsed: Story = {
@@ -316,10 +368,14 @@ export const ShortPanePaused: Story = {
 	},
 };
 
-const liveQueue = (initial: UserMessage[]) =>
+const liveQueue = (
+	initial: UserMessage[],
+	overrides: Parameters<typeof queueOf>[1] = {},
+) =>
 	function LiveQueue(args: Parameters<typeof WorkDrawer>[0]) {
 		const [prompts, setPrompts] = useState(initial);
 		const queue = queueOf(prompts, {
+			...overrides,
 			remove: async (id) =>
 				setPrompts((current) => current.filter((entry) => entry.id !== id)),
 			update: async (id, content) =>
@@ -382,6 +438,18 @@ export const RemoveOnlyRowReturnsToComposer: Story = {
 	render: liveQueue(PROMPTS.slice(0, 1)),
 	play: async ({ args, canvasElement }) => {
 		await removeWithKeyboard(within(canvasElement).getByRole("option"));
+		await waitFor(() => expect(args.onExit).toHaveBeenCalledWith("composer"));
+	},
+};
+
+export const ClearAllByClickReturnsToComposer: Story = {
+	render: liveQueue(PROMPTS, { paused: true }),
+	play: async ({ args, canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: i18n._(msg({ message: "Clear all" })),
+			}),
+		);
 		await waitFor(() => expect(args.onExit).toHaveBeenCalledWith("composer"));
 	},
 };

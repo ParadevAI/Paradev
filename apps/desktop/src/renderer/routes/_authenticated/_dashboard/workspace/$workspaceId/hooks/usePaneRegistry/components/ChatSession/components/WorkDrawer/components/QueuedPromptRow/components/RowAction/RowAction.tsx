@@ -6,11 +6,13 @@ export function RowAction({
 	icon: Icon,
 	label,
 	tooltip,
+	tabbable,
 	onClick,
 }: {
 	icon: ComponentType<{ className?: string }>;
 	label: string;
 	tooltip: string;
+	tabbable: boolean;
 	onClick: () => void;
 }) {
 	return (
@@ -21,6 +23,7 @@ export function RowAction({
 					className="size-6 rounded text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
 					onClick={onClick}
 					size="icon"
+					tabIndex={tabbable ? 0 : -1}
 					type="button"
 					variant="ghost"
 				>

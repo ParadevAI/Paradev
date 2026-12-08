@@ -9,6 +9,7 @@ const meta = {
 		icon: Pencil,
 		label: "Edit",
 		tooltip: "Edit",
+		tabbable: true,
 		onClick: fn(),
 	},
 } satisfies Meta<typeof RowAction>;

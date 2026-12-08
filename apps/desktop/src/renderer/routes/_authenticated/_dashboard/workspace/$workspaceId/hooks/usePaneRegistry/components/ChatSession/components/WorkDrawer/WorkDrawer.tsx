@@ -272,7 +272,10 @@ export function WorkDrawer({
 													? "shutdown"
 													: "interrupt"
 										}
-										onClear={queueActions.onClear}
+										onClear={() => {
+											queueActions.onClear();
+											exit("composer");
+										}}
 										onResume={queueActions.onResume}
 									/>
 								)
