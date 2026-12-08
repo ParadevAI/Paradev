@@ -22,6 +22,7 @@ const BUNDLE_ID = "sh.superset.mobile";
 const ASC = "https://api.appstoreconnect.apple.com";
 const EDITABLE_STATES = new Set([
 	"PREPARE_FOR_SUBMISSION",
+	"READY_FOR_REVIEW",
 	"DEVELOPER_REJECTED",
 	"REJECTED",
 	"METADATA_REJECTED",
@@ -298,7 +299,11 @@ function pushMetadata(version: string) {
 	if (result.status !== 0) throw new Error("eas metadata:push failed.");
 }
 
-async function findOrCreateVersion(asc: Asc, appId: string, version: string) {
+export async function findOrCreateVersion(
+	asc: Pick<Asc, "list" | "post">,
+	appId: string,
+	version: string,
+) {
 	const existing = await asc.list(
 		`/v1/apps/${appId}/appStoreVersions?filter[platform]=IOS&filter[versionString]=${version}`,
 	);
@@ -407,7 +412,13 @@ async function submit(options: {
 	output("version", build.version);
 	output("build", build.number);
 
-	if (!options.skipMetadata && !options.dryRun) pushMetadata(build.version);
+	if (options.dryRun && !options.skipMetadata) {
+		console.log(
+			`[dry run] APP_STORE_VERSION=${build.version} eas metadata:push --non-interactive`,
+		);
+	} else if (!options.skipMetadata) {
+		pushMetadata(build.version);
+	}
 	const versionId = await findOrCreateVersion(asc, appId, build.version);
 	await setWhatsNew(asc, versionId, options.whatsNew);
 	await asc.patch(`/v1/appStoreVersions/${versionId}/relationships/build`, {

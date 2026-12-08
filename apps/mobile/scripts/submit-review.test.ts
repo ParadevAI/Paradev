@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { nextPatch, replaceVersion } from "./submit-review";
+import {
+	findOrCreateVersion,
+	nextPatch,
+	replaceVersion,
+} from "./submit-review";
 
 describe("nextPatch", () => {
 	test("bumps the patch number", () => {
@@ -31,5 +35,36 @@ describe("replaceVersion", () => {
 
 	test("leaves a file on another version alone", () => {
 		expect(replaceVersion('version: "1.2.2",', "1.2.1", "1.2.2")).toBeNull();
+	});
+});
+
+describe("findOrCreateVersion", () => {
+	const ascWithVersionIn = (appVersionState: string) => ({
+		list: async () => [
+			{ id: "v1", type: "appStoreVersions", attributes: { appVersionState } },
+		],
+		post: async () => {
+			throw new Error("must reuse the existing version");
+		},
+	});
+
+	test("resumes a version left in a review submission that was never sent", async () => {
+		expect(
+			await findOrCreateVersion(
+				ascWithVersionIn("READY_FOR_REVIEW"),
+				"app",
+				"1.2.5",
+			),
+		).toBe("v1");
+	});
+
+	test("refuses a version already waiting for review", async () => {
+		expect(
+			findOrCreateVersion(
+				ascWithVersionIn("WAITING_FOR_REVIEW"),
+				"app",
+				"1.2.5",
+			),
+		).rejects.toThrow("nothing to submit");
 	});
 });
