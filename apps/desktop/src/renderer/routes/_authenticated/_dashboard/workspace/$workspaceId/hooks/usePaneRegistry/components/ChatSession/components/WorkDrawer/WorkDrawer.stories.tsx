@@ -2,18 +2,20 @@ import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { i18n } from "@superset/i18n";
 import {
-	expectInsideBox,
-	expectNoPageScroll,
+	expectNoSqueezedText,
 	expectReachableByTab,
 	expectSoundLayout,
 } from "renderer/lib/storybook/layoutChecks";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	LONG_PROMPT,
+	MULTI_LINE_PROMPT,
 	PROMPTS,
 	prompt,
 	queueOf,
+	TWELVE_PROMPTS,
 	UNBROKEN_PROMPT,
+	withAttachment,
 	withPaste,
 } from "./fixtures";
 import { WorkDrawer } from "./WorkDrawer";
@@ -22,8 +24,11 @@ const meta = {
 	component: WorkDrawer,
 	decorators: [
 		(Story, { parameters }) => (
-			<div style={{ width: parameters.paneWidth ?? 720 }}>
+			<div data-pane style={{ width: parameters.paneWidth ?? 720 }}>
 				<Story />
+				<div className="px-6 pt-1">
+					<div className="h-14 rounded-2xl bg-card ring-1 ring-border" />
+				</div>
 			</div>
 		),
 	],
@@ -33,11 +38,26 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const READABLE_PROMPT_PX = 96;
+
 const drawer = (canvasElement: HTMLElement) =>
 	canvasElement.querySelector("[data-work-drawer]") ?? canvasElement;
 
+const rowsShareLeftEdge = async (canvasElement: HTMLElement) => {
+	const root = drawer(canvasElement);
+	const header = root.querySelector("[data-drawer-stop^=header] svg");
+	const row = root.querySelector("[role=option] [data-prompt-text]");
+	if (!header || !row) throw new Error("header or row text missing");
+	await expect(
+		Math.abs(
+			header.getBoundingClientRect().left - row.getBoundingClientRect().left,
+		),
+	).toBeLessThanOrEqual(1);
+};
+
 export const Queued: Story = {
 	play: async ({ args, canvasElement }) => {
+		await rowsShareLeftEdge(canvasElement);
 		const last = within(canvasElement).getByRole("option", {
 			name: "Explain what you changed",
 		});
@@ -52,6 +72,56 @@ export const OnePrompt: Story = {
 	args: {
 		queue: queueOf([prompt("q1", "Also add a test for the empty state")]),
 	},
+};
+
+export const TwelvePromptsScroll: Story = {
+	args: { queue: queueOf(TWELVE_PROMPTS) },
+	play: async ({ canvasElement }) => {
+		expectSoundLayout(drawer(canvasElement));
+		const scroller = drawer(canvasElement).querySelector(
+			"[data-work-drawer-scroller]",
+		);
+		if (!scroller) throw new Error("scroller missing");
+		await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+	},
+};
+
+export const RowFocused: Story = {
+	play: async ({ canvasElement }) => {
+		const row = within(canvasElement).getByRole("option", {
+			name: "Then run the linter",
+		});
+		row.focus();
+		const steer = within(row).getByRole("button", {
+			name: i18n._(msg({ message: "Steer" })),
+		});
+		await waitFor(() => expect(getComputedStyle(steer).opacity).not.toBe("0"));
+	},
+};
+
+export const MultiLinePrompt: Story = {
+	args: {
+		queue: queueOf([
+			prompt("q1", MULTI_LINE_PROMPT),
+			prompt("q2", "Then run the linter"),
+		]),
+	},
+	play: async ({ canvasElement }) => expectSoundLayout(drawer(canvasElement)),
+};
+
+export const WithAttachments: Story = {
+	args: {
+		queue: queueOf([
+			withAttachment(
+				"q1",
+				"Match the spacing in this screenshot",
+				"settings-page.png",
+			),
+			withAttachment("q2", "", "screenshot-of-the-settings-page.png"),
+			prompt("q3", withPaste("Fix this error", "line one\nline two\nline 3")),
+		]),
+	},
+	play: async ({ canvasElement }) => expectSoundLayout(drawer(canvasElement)),
 };
 
 export const Collapsed: Story = {
@@ -124,7 +194,7 @@ export const LongPrompts: Story = {
 	play: async ({ canvasElement }) => expectSoundLayout(drawer(canvasElement)),
 };
 
-export const ManyPrompts: Story = {
+export const ManyPausedPrompts: Story = {
 	args: {
 		queue: queueOf(
 			Array.from({ length: 24 }, (_, index) =>
@@ -136,7 +206,11 @@ export const ManyPrompts: Story = {
 	play: async ({ canvasElement }) => expectSoundLayout(drawer(canvasElement)),
 };
 
-/** Known bug: the paused reason truncates to a few letters at this width. */
+const narrowPlay: Story["play"] = async ({ canvasElement }) => {
+	expectSoundLayout(drawer(canvasElement));
+	expectNoSqueezedText(drawer(canvasElement), READABLE_PROMPT_PX);
+};
+
 export const Narrow: Story = {
 	parameters: { paneWidth: 320 },
 	args: {
@@ -145,10 +219,23 @@ export const Narrow: Story = {
 			pausedByShutdown: true,
 		}),
 	},
-	play: async ({ canvasElement }) => {
-		expectInsideBox(drawer(canvasElement));
-		expectNoPageScroll();
+	play: narrowPlay,
+};
+
+export const Narrow240: Story = {
+	parameters: { paneWidth: 240 },
+	args: {
+		queue: queueOf(PROMPTS, { paused: true }),
 	},
+	play: async ({ canvasElement }) => {
+		expectSoundLayout(drawer(canvasElement));
+		await rowsShareLeftEdge(canvasElement);
+	},
+};
+
+export const Narrow240German: Story = {
+	...Narrow240,
+	globals: { locale: "de" },
 };
 
 export const Wide: Story = {

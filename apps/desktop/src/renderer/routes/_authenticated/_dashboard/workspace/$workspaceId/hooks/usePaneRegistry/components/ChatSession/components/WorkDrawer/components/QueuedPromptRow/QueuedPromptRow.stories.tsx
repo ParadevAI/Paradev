@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { UserMessage } from "@superset/chat/protocol";
 import { i18n } from "@superset/i18n";
 import {
+	expectNoSqueezedText,
 	expectReachableByTab,
 	expectSoundLayout,
 } from "renderer/lib/storybook/layoutChecks";
@@ -57,6 +58,8 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const READABLE_PROMPT_PX = 64;
 
 const frame = (canvasElement: HTMLElement) =>
 	canvasElement.querySelector("[data-testid=frame]") ?? canvasElement;
@@ -122,4 +125,16 @@ export const Narrow: Story = {
 		),
 	},
 	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),
+};
+
+export const Narrow240German: Story = {
+	parameters: { paneWidth: 240 },
+	globals: { locale: "de" },
+	args: {
+		prompt: prompt("q1", withPaste("Fix this error", "one\ntwo\nthree")),
+	},
+	play: async ({ canvasElement }) => {
+		expectSoundLayout(frame(canvasElement));
+		expectNoSqueezedText(frame(canvasElement), READABLE_PROMPT_PX);
+	},
 };
