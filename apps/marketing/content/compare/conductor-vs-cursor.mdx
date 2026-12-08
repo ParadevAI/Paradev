@@ -33,15 +33,15 @@ If you want an agent-agnostic workspace that does parallel worktrees but is not 
 | **Parallel agents** | Yes, worktree per task | Yes, up to 8 in local worktrees | Yes, separate local branch-based worktrees |
 | **Primary use** | Orchestrate and review agents | Write and edit code with AI | Orchestrate, review, and hand off across agents |
 | **Platform** | macOS only | macOS, Windows, Linux | macOS; experimental Linux AppImage; Windows unavailable |
-| **Pricing** | [Pro, Team, and Enterprise plans](https://www.conductor.build/docs/cloud/faq) | Free tier; Pro $20/mo, higher tiers to $200 | Free tier + Pro {{price:pro}}, Team {{price:team}}, Ultra {{price:ultra}}/seat/mo; open source (MIT) |
+| **Pricing** | [Free to use](https://www.conductor.build/docs/reference/harnesses); Conductor Cloud needs a [Pro, Team, or Enterprise plan](https://www.conductor.build/docs/cloud/faq) | Free tier; Pro $20/mo, higher tiers to $200 | Free tier + Pro {{price:pro}}, Team {{price:team}}, Ultra {{price:ultra}}/seat/mo; open source (MIT) |
 
 ---
 
 ## What Is Conductor?
 
-Conductor is a native macOS app, now "Conductor from Meta" on its [site](https://www.conductor.build/), for running Claude Code, Codex, and Cursor agents in parallel, each in an isolated workspace backed by a Git worktree. It centers on a clean review-and-merge and pull-request flow: dispatch agents, review their diffs, and merge the ones you want. It is Mac only and reuses your existing agent subscriptions.
+Conductor is a native macOS app, now "Conductor from Meta" on its [site](https://www.conductor.build/), for running Claude Code, Codex, and Cursor agents in parallel, each in an isolated workspace backed by a Git worktree. It centers on a clean review-and-merge and pull-request flow: dispatch agents, review their diffs, and merge the ones you want. The desktop app is Mac only and reuses your existing agent subscriptions, and [Conductor Cloud](https://www.conductor.build/docs/cloud) runs workspaces in managed sandboxes.
 
-Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and on November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). It offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud) on [Pro, Team, and Enterprise plans](https://www.conductor.build/docs/cloud/faq). If you want to move to Paradev, see [Migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) for the local Mac app and [Migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) for cloud workspaces.
+Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and on November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). Its [docs](https://www.conductor.build/docs/reference/harnesses) say "Conductor is free to use", and [Conductor Cloud](https://www.conductor.build/docs/cloud) needs a [Pro, Team, or Enterprise plan](https://www.conductor.build/docs/cloud/faq). If you want to move to Paradev, see [Migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) for the local Mac app and [Migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) for cloud workspaces.
 
 ## What Is Cursor?
 
@@ -91,4 +91,4 @@ Conductor is purpose-built for it on macOS. Cursor builds it into the editor acr
 
 ### Is Conductor or Cursor free?
 
-Conductor lists [Pro, Team, and Enterprise plans](https://www.conductor.build/docs/cloud/faq). Cloud workspaces need one of them, Team plans are invite-only, and the page does not list prices. Cursor has a free tier with paid plans from $20/month. Paradev has a free tier plus Pro at {{price:pro}}/seat/month, with Team ({{price:team}}) and Ultra ({{price:ultra}}) plans for cloud workspaces.
+Conductor's [docs](https://www.conductor.build/docs/reference/harnesses) say "Conductor is free to use"; you pay your agent provider for model usage. Conductor Cloud workspaces need a [Pro, Team, or Enterprise plan](https://www.conductor.build/docs/cloud/faq), Team plans are invite-only, and the page does not list prices. Cursor has a free tier with paid plans from $20/month. Paradev has a free tier plus Pro at {{price:pro}}/seat/month, with Team ({{price:team}}) and Ultra ({{price:ultra}}) plans for cloud workspaces.
