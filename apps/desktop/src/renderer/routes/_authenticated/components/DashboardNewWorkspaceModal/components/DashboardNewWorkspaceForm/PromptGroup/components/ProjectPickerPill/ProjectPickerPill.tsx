@@ -169,17 +169,17 @@ export function ProjectPickerPill({
 			</PopoverTrigger>
 			<PopoverContent
 				align="start"
-				className={`max-h-[var(--radix-popover-content-available-height)] min-h-0 w-60 overflow-y-auto p-0 ${FORM_PICKER_MENU_CLASS}`}
+				className={`flex h-fit max-h-[min(24rem,var(--radix-popover-content-available-height))] min-h-0 w-60 flex-col overflow-y-auto p-0 ${FORM_PICKER_MENU_CLASS}`}
 				collisionPadding={8}
 				onWheel={(event) => event.stopPropagation()}
 			>
-				<Command className="min-h-0 overflow-visible">
+				<Command className="h-auto min-h-0 flex-1 overflow-visible">
 					<CommandInput
 						placeholder={t({
 							message: "Search projects...",
 						})}
 					/>
-					<CommandList className="min-h-0 max-h-[min(280px,var(--radix-popover-content-available-height))]">
+					<CommandList className="min-h-0 flex-1 max-h-[min(280px,var(--radix-popover-content-available-height))]">
 						<CommandEmpty>
 							<Trans>No projects found.</Trans>
 						</CommandEmpty>

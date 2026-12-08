@@ -157,7 +157,7 @@ export function CompareBaseBranchPicker({
 				</FormPickerTrigger>
 			</PopoverTrigger>
 			<PopoverContent
-				className={`flex h-[min(32rem,var(--radix-popover-content-available-height))] max-h-[var(--radix-popover-content-available-height)] min-h-0 w-[440px] flex-col overflow-y-auto p-0 ${FORM_PICKER_MENU_CLASS}`}
+				className={`flex h-fit max-h-[min(32rem,var(--radix-popover-content-available-height))] min-h-0 w-[440px] flex-col overflow-y-auto p-0 ${FORM_PICKER_MENU_CLASS}`}
 				align="start"
 				collisionPadding={8}
 				onWheel={(event) => event.stopPropagation()}

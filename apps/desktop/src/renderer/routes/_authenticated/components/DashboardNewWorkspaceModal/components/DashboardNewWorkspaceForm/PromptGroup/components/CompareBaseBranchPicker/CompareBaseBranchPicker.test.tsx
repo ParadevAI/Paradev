@@ -276,12 +276,18 @@ describe("CompareBaseBranchPicker load failures", () => {
 		expect(popover.className).toContain(
 			"--radix-popover-content-available-height",
 		);
+		expect(popover.className).toContain("h-fit");
+		expect(popover.className).toContain(
+			"max-h-[min(32rem,var(--radix-popover-content-available-height))]",
+		);
 		expect(page.getByPlaceholderText("Search branches...")).toBeTruthy();
 		expect(page.getByText("feature/79")).toBeTruthy();
-		expect(
-			page.getByRole("dialog").querySelector('[data-slot="command-list"]')
-				?.className,
-		).toContain("min-h-0");
+		const list = page
+			.getByRole("dialog")
+			.querySelector('[data-slot="command-list"]');
+		expect(list?.className).toContain("min-h-0");
+		expect(list?.className).toContain("flex-1");
+		expect(list?.className).toContain("overflow-y-auto");
 
 		await act(async () => {
 			fireEvent.click(page.getByRole("option", { name: /feature\/79/ }));

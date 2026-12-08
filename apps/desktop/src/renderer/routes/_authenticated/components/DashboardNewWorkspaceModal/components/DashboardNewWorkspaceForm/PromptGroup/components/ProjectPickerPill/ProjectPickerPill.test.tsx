@@ -67,6 +67,19 @@ describe("ProjectPickerPill", () => {
 		expect(
 			within(dialog).getByPlaceholderText("Search projects..."),
 		).toBeTruthy();
+		expect(dialog.className).toContain("h-fit");
+		expect(dialog.className).toContain(
+			"max-h-[min(24rem,var(--radix-popover-content-available-height))]",
+		);
+		const command = within(dialog).getByRole("listbox").parentElement;
+		expect(command?.className).toContain("min-h-0");
+		expect(command?.className).toContain("flex-1");
+		expect(list.className).toContain("min-h-0");
+		expect(list.className).toContain("flex-1");
+		expect(list.className).toContain(
+			"max-h-[min(280px,var(--radix-popover-content-available-height))]",
+		);
+		expect(list.className).toContain("overflow-y-auto");
 		expect(
 			within(list).getByRole("option", { name: /Project 79$/ }),
 		).toBeTruthy();
@@ -110,7 +123,7 @@ describe("ProjectPickerPill", () => {
 		expect(page.queryByRole("dialog")).toBeNull();
 	});
 
-	test("selects No project with keyboard navigation", async () => {
+	test("moves the highlight with ArrowDown and selects it with Enter", async () => {
 		const onSelectProject = mock(() => {});
 		const page = renderPicker({ onSelectProject });
 		await openPicker(page);
@@ -118,9 +131,16 @@ describe("ProjectPickerPill", () => {
 		const search = page.getByPlaceholderText("Search projects...");
 		await act(async () => {
 			fireEvent.keyDown(search, { key: "ArrowDown" });
+		});
+		expect(
+			page
+				.getByRole("option", { name: /Project 0$/ })
+				.getAttribute("aria-selected"),
+		).toBe("true");
+		await act(async () => {
 			fireEvent.keyDown(search, { key: "Enter" });
 		});
-		expect(onSelectProject).toHaveBeenCalledWith(null);
+		expect(onSelectProject).toHaveBeenCalledWith("project-0");
 		expect(page.queryByRole("dialog")).toBeNull();
 	});
 });
