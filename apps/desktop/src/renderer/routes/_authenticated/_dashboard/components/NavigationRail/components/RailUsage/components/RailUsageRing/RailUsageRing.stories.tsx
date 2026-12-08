@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useThemeStore } from "renderer/stores/theme";
+import { darkTheme } from "shared/themes";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { RailUsageRing } from "./RailUsageRing";
+
+useThemeStore.setState({ activeTheme: darkTheme });
 
 const window = {
 	id: "monthly",
