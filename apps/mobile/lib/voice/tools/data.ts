@@ -12,6 +12,7 @@ import { getCloudWorkspacesQueryKey } from "@/hooks/useCloudWorkspaces";
 import {
 	getHostWorkspacesQueryKey,
 	type HostWorkspaceRow,
+	shareEqualRows,
 } from "@/hooks/useHostWorkspaces";
 import type { OrgHostRow } from "@/hooks/useOrgHosts";
 import {
@@ -175,6 +176,7 @@ export function createVoiceData({
 				networkMode: "always",
 				queryKey: getHostWorkspacesQueryKey(host.machineId, organizationId),
 				staleTime: FRESH_MS,
+				structuralSharing: shareEqualRows,
 				queryFn: (): Promise<HostWorkspaceRow[]> =>
 					getHostServiceClientByUrl(hostUrl).workspace.list.query(),
 			}),

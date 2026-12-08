@@ -9,6 +9,7 @@ import { Text } from "@/components/ui/text";
 import { useEnlargedText } from "@/hooks/useEnlargedText";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
+import { useMinuteClock } from "@/screens/(authenticated)/(home)/hooks/useMinuteClock";
 import { getLastSeenTime } from "@/screens/(authenticated)/(home)/utils/getLastSeenTime";
 import type { PlaceStatus } from "@/screens/(authenticated)/(home)/utils/placeStatus";
 import { useAttentionLabel } from "../../hooks/useAttentionLabel";
@@ -51,7 +52,9 @@ export function HostLabel({
 	const attentionLabel = useAttentionLabel();
 	const enlargedText = useEnlargedText();
 	const [checking, setChecking] = useState(false);
-	const now = Date.now();
+	const now = useMinuteClock(
+		status === "offline" && typeof lastSeenAt === "number",
+	);
 	const statusText =
 		status === "unknown"
 			? t({ message: "can’t check" })

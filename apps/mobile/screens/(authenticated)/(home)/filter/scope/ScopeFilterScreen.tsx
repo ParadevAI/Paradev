@@ -18,6 +18,7 @@ import {
 	countAttention,
 } from "@/screens/(authenticated)/(home)/home/utils/needsMe";
 import { useCloudFilters } from "@/screens/(authenticated)/(home)/hooks/useCloudFilters";
+import { useMinuteClock } from "@/screens/(authenticated)/(home)/hooks/useMinuteClock";
 import { useRowAttention } from "@/screens/(authenticated)/(home)/hooks/useRowAttention";
 import { useScopeSelection } from "@/screens/(authenticated)/(home)/hooks/useScopeSelection";
 import { getLastSeenTime } from "@/screens/(authenticated)/(home)/utils/getLastSeenTime";
@@ -56,6 +57,11 @@ export function ScopeFilterScreen() {
 				}))
 				.sort((a, b) => a.name.localeCompare(b.name)),
 		[hosts, presence],
+	);
+	const now = useMinuteClock(
+		sortedHosts.some(
+			(host) => !host.isOnline && typeof host.lastSeenAt === "number",
+		),
 	);
 
 	const smallOrg = sortedHosts.length <= MAX_SELECTED_HOSTS;
@@ -142,7 +148,6 @@ export function ScopeFilterScreen() {
 	const offlineLine = (lastSeenAt: number | null | undefined) => {
 		if (lastSeenAt === undefined) return undefined;
 		if (lastSeenAt === null) return t({ message: "offline" });
-		const now = Date.now();
 		return t({
 			message: `offline, seen ${formatRelativeTime(getLastSeenTime(lastSeenAt, now), now)}`,
 		});
