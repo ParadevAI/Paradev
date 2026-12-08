@@ -9830,8 +9830,8 @@ msgstr "Profitez pleinement de Pro"
 msgid "Get the mobile app"
 msgstr "Obtenir l’app mobile"
 
-msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app. Every desktop release is listed with its files."
-msgstr "Téléchargez l'app de bureau Paradev pour macOS et Linux, la CLI et l'app iOS et Android. Chaque version de bureau est listée avec ses fichiers."
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
+msgstr "Téléchargez l'app de bureau Paradev pour macOS et Linux, la CLI et l'app iOS et Android, avec les installateurs des versions de bureau récentes."
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "Recevra une invitation à rejoindre {organizationName}"

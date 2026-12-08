@@ -87,12 +87,24 @@ describe("proxy", () => {
 		expect((await run("/faq")).rewrite).toBe("/en/user/missing--profile");
 		expect((await run("/ja/faq")).rewrite).toBe("/ja/user/missing--profile");
 		expect((await run("/vi/swarm")).rewrite).toBe("/vi/user/missing--profile");
+		for (const locale of ["de", "vi"]) {
+			const response = await proxy(
+				new NextRequest(`${ORIGIN}/${locale}/swarm`),
+			);
+			expect(response.status).toBe(404);
+			expect(response.headers.get("x-robots-tag")).toBe("noindex");
+			expect(
+				response.headers.get("x-middleware-rewrite")?.replace(ORIGIN, ""),
+			).toBe(`/${locale}/user/missing--profile`);
+		}
 		const missing = await proxy(new NextRequest(`${ORIGIN}/faq?ref=x`));
+		expect(missing.status).toBe(404);
 		expect(missing.headers.get("x-robots-tag")).toBe("noindex");
 		expect(missing.headers.get("x-middleware-rewrite")).toBe(
 			`${ORIGIN}/en/user/missing--profile?ref=x`,
 		);
 		const found = await proxy(new NextRequest(`${ORIGIN}/kiet`));
+		expect(found.status).toBe(200);
 		expect(found.headers.get("x-robots-tag")).toBeNull();
 		expect((await run("/api-down")).rewrite).toBe("/en/user/api-down");
 		expect((await run("/user/faq")).location).toBe("/faq");

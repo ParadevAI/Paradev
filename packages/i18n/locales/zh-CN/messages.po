@@ -9830,8 +9830,8 @@ msgstr "充分利用 Pro"
 msgid "Get the mobile app"
 msgstr "获取移动应用"
 
-msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app. Every desktop release is listed with its files."
-msgstr "获取适用于 macOS 和 Linux 的 Paradev 桌面应用、CLI，以及 iOS 和 Android 应用。每个桌面版本都列出了对应的文件。"
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
+msgstr "获取适用于 macOS 和 Linux 的 Paradev 桌面应用、CLI，以及 iOS 和 Android 应用，并提供近期桌面版本的安装包。"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "将收到加入 {organizationName} 的邀请"

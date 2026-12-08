@@ -71,6 +71,11 @@ export function hasLocalizedContent(
 	return locale ? locales.includes(locale) : locales.length > 1;
 }
 
+/** The English URL unless the path is served in this locale. */
+export function canonicalUrl(lang: SupportedLocale, path: string): string {
+	return localeUrl(hasLocalizedContent(path, lang) ? lang : "en", path);
+}
+
 /**
  * Translated pages name their locale siblings. An English-only article keeps
  * its English canonical even when rendered inside translated navigation.
@@ -85,7 +90,7 @@ export function localizedAlternates(
 	};
 	const locales = contentLocales(path);
 	if (locales.length === 1 || !locales.includes(lang)) {
-		return { canonical: localeUrl("en", path), ...types };
+		return { canonical: canonicalUrl(lang, path), ...types };
 	}
 
 	const languages: Record<string, string> = {
@@ -94,5 +99,5 @@ export function localizedAlternates(
 	for (const locale of locales) {
 		languages[locale] = localeUrl(locale, path);
 	}
-	return { canonical: localeUrl(lang, path), languages, ...types };
+	return { canonical: canonicalUrl(lang, path), languages, ...types };
 }

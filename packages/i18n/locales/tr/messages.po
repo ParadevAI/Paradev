@@ -9830,8 +9830,8 @@ msgstr "Pro’dan en iyi şekilde yararlanın"
 msgid "Get the mobile app"
 msgstr "Mobil uygulamayı edinin"
 
-msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app. Every desktop release is listed with its files."
-msgstr "macOS ve Linux için Paradev masaüstü uygulamasını, CLI'ı ve iOS ile Android uygulamasını edinin. Her masaüstü sürümü dosyalarıyla listelenir."
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
+msgstr "macOS ve Linux için Paradev masaüstü uygulamasını, CLI'ı ve iOS ile Android uygulamasını edinin. Son masaüstü sürümlerinin yükleyicileri de burada."
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName} kuruluşuna katılma daveti alır"

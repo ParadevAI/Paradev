@@ -3,7 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { getI18nInstance } from "@superset/i18n/server";
 import type { Metadata } from "next";
 import {
-	localeUrl,
+	canonicalUrl,
 	localizedAlternates,
 	pageOpenGraph,
 } from "@/app/[lang]/metadata";
@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		openGraph: pageOpenGraph({
 			title: `${title} | Paradev`,
 			description: description,
-			url: localeUrl(lang, "/blog"),
+			url: canonicalUrl(lang, "/blog"),
 			images: ["/og-image.png"],
 		}),
 		twitter: {

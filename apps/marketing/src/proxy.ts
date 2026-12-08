@@ -114,7 +114,7 @@ async function route(request: NextRequest, profileState: ProfileStateLookup) {
 	const [second = "", ...tail] = rest;
 
 	// The profile page streams from a prerendered shell, so its notFound()
-	// cannot set the status. A missing handle goes to a static 404 page.
+	// cannot set the status. The proxy sets 404 for a missing handle.
 	const rewriteToProfile = async (lang: string, handle: string) => {
 		const url = request.nextUrl.clone();
 		const missing = (await profileState(handle)) === "missing";
@@ -124,6 +124,7 @@ async function route(request: NextRequest, profileState: ProfileStateLookup) {
 		}
 		url.pathname = `/${lang}/user/${MISSING_PROFILE_SEGMENT}`;
 		return NextResponse.rewrite(url, {
+			status: 404,
 			headers: { "X-Robots-Tag": "noindex" },
 		});
 	};
