@@ -42,12 +42,12 @@ Facts below were checked against each vendor's own docs, pricing, and changelogs
 | **Codex CLI** | OpenAI | OpenAI GPT models | ChatGPT plans, including limited use on Free, or API key | Open source (Apache-2.0) |
 | **Antigravity CLI (`agy`)** | Google | Gemini, plus Claude and gpt-oss | Free with weekly limits; Google AI Pro and Ultra; API key | Proprietary |
 | **GitHub Copilot CLI** | GitHub | Claude, GPT, Gemini, Grok, Kimi | Free tier; Pro $10, Pro+ $39, Max $100/mo | Proprietary |
-| **Cursor CLI** | Cursor | Cursor's model list | Cursor plans, free tier included | Proprietary |
+| **Cursor CLI** | Cursor | Cursor's model list | Free tier; Plus $8 to Ultra $200/mo ([pricing](https://cursor.com/pricing)) | Proprietary |
 | **Amp** | Amp | Several, chosen by mode | Free with your own compute and keys; Individual $20/mo | Proprietary |
 | **OpenCode** | Anomaly | Any provider | Free; your own keys, or OpenCode Zen and Go | Open source (MIT) |
 | **Droid** | Factory | Frontier and open-weight models; your own keys in the CLI | Factory Pro $20, Plus $100, Max $200/mo | Proprietary |
 | **Muse Code** | Meta | Muse Spark and Muse Wonder | Muse subscriptions or API per token | Not open source |
-| **Grok Build** | xAI | Grok, or any configured model | Free to try; SuperGrok; xAI API key | Open source (Apache-2.0) |
+| **Grok Build** | SpaceXSI | Grok, or any configured model | Free tier; Plus $8 to Ultra $200/mo ([pricing](https://grok.com/pricing)); API key | Open source (Apache-2.0) |
 | **Kiro CLI** | AWS | Auto router or chosen model | Free 50 credits; Pro $20 to Power $200/mo | Proprietary |
 | **Devin CLI** | Cognition | Frontier models plus SWE-2 | Free tier; Pro $20, Max $200/mo | Proprietary |
 | **Kimi Code** | Moonshot AI | Kimi | Kimi membership | Open source (MIT) |
@@ -118,7 +118,7 @@ See [Paradev vs Google Antigravity](/compare/superset-vs-antigravity) and [Best 
 
 ### Cursor CLI
 
-[Cursor's terminal agent](https://cursor.com/cli) shares worktrees, rules, and MCP config with the Cursor editor and its Cloud Agents; starting a message with `&` hands it to the cloud. Cursor notes that some features work only in the editor.
+[Cursor's terminal agent](https://cursor.com/cli) can run each session in its own worktree, reads MCP servers from `.cursor/mcp.json`, and hands the open session to a cloud agent when you start an empty prompt with `&`. It reads plain Markdown rules from `.cursor/rules/` but not Cursor's `.mdc` rule files. Sources: the [worktrees](https://docs.grok.com/build/features/worktrees), [MCP](https://docs.grok.com/build/features/mcp-servers), [cloud send](https://docs.grok.com/build/features/cloud-send), and [project rules](https://docs.grok.com/build/features/project-rules) docs that cursor.com's CLI docs now point to.
 
 **Best for:** Cursor users who also want the agent in a terminal or in CI.
 
@@ -158,7 +158,7 @@ See [Paradev vs Muse Code](/compare/superset-vs-muse-code) and [Best IDE for Mus
 
 ### Grok Build
 
-[xAI's open-source agent](https://github.com/xai-org/grok-build), written in Rust, can give each subagent its own worktree, has a plan mode that blocks edits until you approve, and runs any model you configure, including local ones. xAI still labels it early beta.
+[SpaceXSI's open-source agent](https://github.com/xai-org/grok-build), written in Rust, can give each subagent its own worktree, has a plan mode that blocks edits until you approve, and runs any model you configure, including local ones.
 
 **Best for:** an open-source agent from a major lab that you can point at local models.
 
