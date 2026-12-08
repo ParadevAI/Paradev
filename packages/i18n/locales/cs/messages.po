@@ -2191,6 +2191,9 @@ msgstr "Přidat {0} do pracovního prostoru"
 msgid "Add {localizedName}?"
 msgstr "Přidat {localizedName}?"
 
+msgid "Add {missingLabel} to continue, or pick another agent."
+msgstr "Pokračujte přidáním agenta {missingLabel}, nebo vyberte jiného agenta."
+
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Nejdřív přidejte {repositoryName} jako projekt na počítači {computer}"
 

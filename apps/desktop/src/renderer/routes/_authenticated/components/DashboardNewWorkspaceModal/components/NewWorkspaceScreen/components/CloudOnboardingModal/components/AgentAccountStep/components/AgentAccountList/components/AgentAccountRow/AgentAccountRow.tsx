@@ -9,10 +9,11 @@ interface AgentAccountRowProps {
 }
 
 export function AgentAccountRow({ agent, onOpen }: AgentAccountRowProps) {
-	const added = agent.cloudAccountLabel !== null;
+	const added = agent.builtIn || agent.cloudAccountLabel !== null;
 	return (
 		<button
-			className="flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-accent/40"
+			className="flex w-full items-center gap-3 px-3 py-3 text-left enabled:hover:bg-accent/40"
+			disabled={agent.builtIn}
 			onClick={onOpen}
 			type="button"
 		>
@@ -29,7 +30,9 @@ export function AgentAccountRow({ agent, onOpen }: AgentAccountRowProps) {
 					<span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-green-500/15 text-green-500">
 						<LuCheck className="size-3" />
 					</span>
-					<span className="truncate">{agent.cloudAccountLabel}</span>
+					<span className="truncate">
+						{agent.builtIn ? <Trans>Included</Trans> : agent.cloudAccountLabel}
+					</span>
 				</span>
 			) : (
 				<span className="flex shrink-0 items-center gap-1 text-xs font-medium">

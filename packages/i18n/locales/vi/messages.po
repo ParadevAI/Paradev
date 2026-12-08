@@ -2191,6 +2191,9 @@ msgstr "Thêm {0} vào workspace"
 msgid "Add {localizedName}?"
 msgstr "Thêm {localizedName}?"
 
+msgid "Add {missingLabel} to continue, or pick another agent."
+msgstr "Thêm {missingLabel} để tiếp tục hoặc chọn agent khác."
+
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Hãy thêm {repositoryName} làm dự án trên {computer} trước"
 

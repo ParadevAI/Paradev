@@ -6,11 +6,13 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@superset/ui/dialog";
+import { isCloudAgentReady } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
 import type { CloudAccountAgent } from "../../types";
 import { AgentAccountRow } from "./components/AgentAccountRow";
 
 interface AgentAccountListProps {
 	agents: readonly CloudAccountAgent[];
+	pickedAgentId: string;
 	/** The only step in the modal, so it carries the modal's title. */
 	standalone: boolean;
 	onOpenAgent: (agentId: string) => void;
@@ -19,13 +21,16 @@ interface AgentAccountListProps {
 
 export function AgentAccountList({
 	agents,
+	pickedAgentId,
 	standalone,
 	onOpenAgent,
 	onContinue,
 }: AgentAccountListProps) {
-	const addedCount = agents.filter(
-		(agent) => agent.cloudAccountLabel !== null,
-	).length;
+	const addedCount = agents.filter(isCloudAgentReady).length;
+	const missingAgent = agents.find(
+		(agent) => agent.id === pickedAgentId && !isCloudAgentReady(agent),
+	);
+	const missingLabel = missingAgent?.label;
 	return (
 		<>
 			<DialogHeader className="px-5 pt-5 pb-4 text-left">
@@ -56,13 +61,21 @@ export function AgentAccountList({
 			</div>
 			<DialogFooter className="items-center border-t border-border/70 bg-muted/20 px-5 py-3">
 				<span className="flex-1 text-xs text-muted-foreground">
-					{addedCount > 0 ? (
-						<Trans>{addedCount} added</Trans>
-					) : (
+					{addedCount === 0 ? (
 						<Trans>Add at least one agent to continue.</Trans>
+					) : missingLabel ? (
+						<Trans>
+							Add {missingLabel} to continue, or pick another agent.
+						</Trans>
+					) : (
+						<Trans>{addedCount} added</Trans>
 					)}
 				</span>
-				<Button disabled={addedCount === 0} onClick={onContinue} size="sm">
+				<Button
+					disabled={addedCount === 0 || !!missingLabel}
+					onClick={onContinue}
+					size="sm"
+				>
 					<Trans>Continue</Trans>
 				</Button>
 			</DialogFooter>

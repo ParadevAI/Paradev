@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { pickCloudOnboardingSteps } from "./pickCloudOnboardingSteps";
+import {
+	type CloudOnboardingDecision,
+	pickCloudOnboardingSteps,
+} from "./pickCloudOnboardingSteps";
 
 const CONNECTED = {
 	appInstalled: true,
@@ -10,6 +13,7 @@ const READY = {
 	onboarded: false,
 	github: CONNECTED,
 	hasAgentAccount: true,
+	isAgentReady: true,
 };
 
 describe("pickCloudOnboardingSteps", () => {
@@ -19,8 +23,23 @@ describe("pickCloudOnboardingSteps", () => {
 				onboarded: true,
 				github: undefined,
 				hasAgentAccount: undefined,
+				isAgentReady: true,
 			}),
 		).toEqual({ kind: "onboarded" });
+	});
+
+	test("asks for the picked agent's account, also after onboarding", () => {
+		const step: CloudOnboardingDecision = { kind: "steps", steps: ["account"] };
+		expect(pickCloudOnboardingSteps({ ...READY, isAgentReady: false })).toEqual(
+			step,
+		);
+		expect(
+			pickCloudOnboardingSteps({
+				...READY,
+				onboarded: true,
+				isAgentReady: false,
+			}),
+		).toEqual(step);
 	});
 
 	test("waits while any check is still loading", () => {
@@ -46,6 +65,7 @@ describe("pickCloudOnboardingSteps", () => {
 					accountAvailable: true,
 				},
 				hasAgentAccount: false,
+				isAgentReady: false,
 			}),
 		).toEqual({ kind: "steps", steps: ["github", "account"] });
 	});

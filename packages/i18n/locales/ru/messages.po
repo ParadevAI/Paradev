@@ -2191,6 +2191,9 @@ msgstr "Добавить {0} в рабочую область"
 msgid "Add {localizedName}?"
 msgstr "Добавить {localizedName}?"
 
+msgid "Add {missingLabel} to continue, or pick another agent."
+msgstr "Добавьте {missingLabel}, чтобы продолжить, или выберите другого агента."
+
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Сначала добавьте {repositoryName} как проект на компьютере {computer}"
 

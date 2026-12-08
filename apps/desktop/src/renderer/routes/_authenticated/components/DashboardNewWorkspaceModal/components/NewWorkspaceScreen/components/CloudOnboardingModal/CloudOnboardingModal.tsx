@@ -7,6 +7,8 @@ import type { CloudOnboardingStep } from "./types";
 import { openGitHubIntegration } from "./utils/openGitHubIntegration";
 
 interface CloudOnboardingModalProps {
+	/** The agent picked for the send; it must be set up to continue. */
+	agentId: string;
 	organizationId: string;
 	/** Only the steps still to do, in order. */
 	steps: readonly CloudOnboardingStep[];
@@ -16,6 +18,7 @@ interface CloudOnboardingModalProps {
 }
 
 export function CloudOnboardingModal({
+	agentId,
 	organizationId,
 	steps,
 	onCancel,
@@ -43,7 +46,11 @@ export function CloudOnboardingModal({
 				/>
 			)}
 			{step === "account" && (
-				<AgentAccountStep onContinue={next} standalone={steps.length === 1} />
+				<AgentAccountStep
+					agentId={agentId}
+					onContinue={next}
+					standalone={steps.length === 1}
+				/>
 			)}
 		</CloudOnboardingDialog>
 	);

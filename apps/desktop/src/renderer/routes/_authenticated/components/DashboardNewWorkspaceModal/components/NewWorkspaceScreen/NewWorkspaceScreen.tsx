@@ -429,7 +429,7 @@ export function NewWorkspaceScreen({
 				repository: projectRepository,
 			})
 		: null;
-	const defaultCloudAgent = useDefaultCloudAgent();
+	const defaultCloudAgent = useDefaultCloudAgent({ enabled: isCloudHost });
 	const cloudRepository = useMemo(() => {
 		if (!isCloudHost) return null;
 		const primary = resolvedEnvironment?.repositories?.[0];
@@ -594,14 +594,19 @@ export function NewWorkspaceScreen({
 		() => agentConfigs.map((agent) => agent.id),
 		[agentConfigs],
 	);
-	const { selectedAgent, setSelectedAgent } =
+	const defaultAgent =
+		(isCloudHost ? defaultCloudAgent : selectableAgentIds[0]) ?? "none";
+	const [pickedUnderCloud, setPickedUnderCloud] = useState(false);
+	const { selectedAgent: preferredAgent, setSelectedAgent } =
 		useAgentLaunchPreferences<WorkspaceCreateAgent>({
 			agentStorageKey: AGENT_STORAGE_KEY,
-			defaultAgent: selectableAgentIds[0] ?? "none",
-			fallbackAgent: selectableAgentIds[0] ?? "none",
+			defaultAgent,
+			fallbackAgent: defaultAgent,
 			validAgents: selectableAgentIds,
 			agentsReady: agentsFetched,
 		});
+	const selectedAgent =
+		isCloudHost && !pickedUnderCloud ? defaultAgent : preferredAgent;
 
 	const selectedPresetId = useMemo(() => {
 		const agent = agentConfigs.find(
@@ -768,9 +773,10 @@ export function NewWorkspaceScreen({
 					model: model?.id ?? null,
 				};
 				setSelectedAgent(agentId);
+				if (isCloudHost) setPickedUnderCloud(true);
 			},
 		};
-	}, [selectedAgent, setSelectedAgent, agentConfigs, catalogs]);
+	}, [selectedAgent, setSelectedAgent, agentConfigs, catalogs, isCloudHost]);
 
 	const { otherHosts, hostsSettled } = useWorkspaceHostOptions();
 	const selectedRemoteHostPresence = useMemo(
@@ -996,7 +1002,7 @@ export function NewWorkspaceScreen({
 				paywall(GATED_FEATURES.CLOUD_WORKSPACES);
 				return;
 			}
-			const next = onboarding.check();
+			const next = onboarding.check(selectedAgent);
 			if (next === "wait") {
 				toast(t({ message: "Checking your cloud setup…" }));
 				return;
@@ -1036,6 +1042,7 @@ export function NewWorkspaceScreen({
 		hostService,
 		machineId,
 		needsSetup,
+		selectedAgent,
 		submitBlocker,
 		t,
 	]);
@@ -1049,6 +1056,7 @@ export function NewWorkspaceScreen({
 	const onboardingModal =
 		onboarding.steps && activeOrganizationId ? (
 			<CloudOnboardingModal
+				agentId={selectedAgent}
 				onCancel={onboarding.cancel}
 				onFinished={() => {
 					onboarding.finish();

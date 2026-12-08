@@ -1,14 +1,17 @@
 import { useCallback, useMemo, useState } from "react";
 import { useCloudOnboarded } from "renderer/hooks/useCloudOnboarded";
+import {
+	isCloudAgentReady,
+	useCloudAccountAgents,
+} from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
 import type { CloudOnboardingStep } from "../../components/CloudOnboardingModal";
-import { useCloudAccountAgents } from "../useCloudAccountAgents";
 import { useGitHubConnection } from "../useGitHubConnection";
 import { applyCloudOnboardingDecision } from "./utils/applyCloudOnboardingDecision";
 import { pickCloudOnboardingSteps } from "./utils/pickCloudOnboardingSteps";
 
 /**
- * Holds a cloud send until the person finished onboarding: decides the steps
- * still missing and keeps the steps of the open modal.
+ * Holds a cloud send until the person finished onboarding and the picked agent
+ * is set up. Keeps the steps of the open modal.
  */
 export function useCloudOnboardingGate({
 	enabled,
@@ -20,7 +23,7 @@ export function useCloudOnboardingGate({
 	const { onboarded, markOnboarded } = useCloudOnboarded({ enabled });
 	const checking = enabled && onboarded === false && !!organizationId;
 	const github = useGitHubConnection(organizationId ?? "", checking);
-	const accounts = useCloudAccountAgents({ enabled: checking });
+	const accounts = useCloudAccountAgents({ enabled });
 	const [steps, setSteps] = useState<CloudOnboardingStep[] | null>(null);
 
 	const { isLoading, appInstalled, accountConnected, accountAvailable } =
@@ -35,16 +38,33 @@ export function useCloudOnboardingGate({
 	const hasAgentAccount = accounts.isError ? false : accounts.hasAccount;
 
 	const check = useCallback(
-		() =>
-			applyCloudOnboardingDecision(
+		(agentId: string) => {
+			const agent = accounts.agents.find(({ id }) => id === agentId);
+			const isAgentReady =
+				accounts.isError || !agent || isCloudAgentReady(agent)
+					? true
+					: accounts.hasAccount === undefined
+						? undefined
+						: false;
+			return applyCloudOnboardingDecision(
 				pickCloudOnboardingSteps({
 					onboarded,
 					github: githubState,
 					hasAgentAccount,
+					isAgentReady,
 				}),
 				{ markOnboarded, openOnboarding: setSteps },
-			),
-		[onboarded, githubState, hasAgentAccount, markOnboarded],
+			);
+		},
+		[
+			accounts.agents,
+			accounts.hasAccount,
+			accounts.isError,
+			onboarded,
+			githubState,
+			hasAgentAccount,
+			markOnboarded,
+		],
 	);
 
 	const finish = useCallback(() => {

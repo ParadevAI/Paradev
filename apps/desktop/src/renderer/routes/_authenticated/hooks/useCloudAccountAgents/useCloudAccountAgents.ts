@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useIsAgentPresetEnabled } from "renderer/hooks/useIsAgentPresetEnabled";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import {
 	cloudAuthStateOf,
@@ -14,18 +15,24 @@ export interface CloudAccountAgent extends CloudAccountAgentPreset {
 	cloudAccountLabel: string | null;
 }
 
-/** The cloud agents that need an account, each with the account it has, if any. */
+/** Whether a cloud workspace can run this agent now. */
+export function isCloudAgentReady(agent: CloudAccountAgent): boolean {
+	return agent.builtIn || agent.cloudAccountLabel !== null;
+}
+
+/** The cloud agents, each with the account it has, if any. `hasAccount` does not count built-in agents. */
 export function useCloudAccountAgents({
 	enabled = true,
 }: {
 	enabled?: boolean;
 } = {}) {
+	const isAgentPresetEnabled = useIsAgentPresetEnabled();
 	const query = cloudTrpc.agentCredential.list.useQuery(undefined, {
 		enabled,
 	});
 	const agents = useMemo<CloudAccountAgent[]>(
 		() =>
-			listCloudAccountAgents().map((agent) => {
+			listCloudAccountAgents(isAgentPresetEnabled).map((agent) => {
 				const credential =
 					query.data?.find((row) => row.agent === agent.id) ?? null;
 				const added = isConfigured(cloudAuthStateOf(credential));
@@ -36,7 +43,7 @@ export function useCloudAccountAgents({
 						: null,
 				};
 			}),
-		[query.data],
+		[query.data, isAgentPresetEnabled],
 	);
 	return {
 		agents,

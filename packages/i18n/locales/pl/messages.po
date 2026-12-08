@@ -2191,6 +2191,9 @@ msgstr "Dodaj {0} do obszaru roboczego"
 msgid "Add {localizedName}?"
 msgstr "Dodać {localizedName}?"
 
+msgid "Add {missingLabel} to continue, or pick another agent."
+msgstr "Dodaj {missingLabel}, aby kontynuować, lub wybierz innego agenta."
+
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Najpierw dodaj {repositoryName} jako projekt na komputerze {computer}"
 

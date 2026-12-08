@@ -2191,6 +2191,9 @@ msgstr "將{0}新增到工作區"
 msgid "Add {localizedName}?"
 msgstr "要新增「{localizedName}」嗎？"
 
+msgid "Add {missingLabel} to continue, or pick another agent."
+msgstr "新增 {missingLabel} 以繼續，或選擇其他代理程式。"
+
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "請先在 {computer} 上將 {repositoryName} 新增為專案"
 

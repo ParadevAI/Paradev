@@ -10,11 +10,11 @@ import {
 	CHATGPT_SECURITY_SETTINGS,
 	useChatgptDeviceSignIn,
 } from "renderer/routes/_authenticated/hooks/useChatgptDeviceSignIn";
+import { useCloudAccountAgents } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
 import {
 	extractSetupToken,
 	SETUP_TOKEN_COMMAND,
 } from "renderer/routes/_authenticated/utils/extractSetupToken";
-import { useCloudAccountAgents } from "../../../../hooks/useCloudAccountAgents";
 import { AgentAccountAdd } from "./components/AgentAccountAdd";
 import { AgentAccountList } from "./components/AgentAccountList";
 import { ClaudeSignInPanel } from "./components/ClaudeSignInPanel";
@@ -24,12 +24,14 @@ import type { AgentAccountMethod } from "./types";
 type SignIn = "claude" | "chatgpt";
 
 interface AgentAccountStepProps {
+	agentId: string;
 	/** The only step in the modal, so the list carries the modal's title. */
 	standalone: boolean;
 	onContinue: () => void;
 }
 
 export function AgentAccountStep({
+	agentId,
 	standalone,
 	onContinue,
 }: AgentAccountStepProps) {
@@ -110,6 +112,7 @@ export function AgentAccountStep({
 		return (
 			<AgentAccountList
 				agents={agents}
+				pickedAgentId={agentId}
 				onContinue={onContinue}
 				onOpenAgent={setOpenAgentId}
 				standalone={standalone}

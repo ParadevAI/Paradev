@@ -19,16 +19,25 @@ export function pickCloudOnboardingSteps({
 	onboarded,
 	github,
 	hasAgentAccount,
+	isAgentReady,
 }: {
 	onboarded: boolean | undefined;
 	github: GitHubState | undefined;
 	hasAgentAccount: boolean | undefined;
+	/** Whether the agent picked for this send can run in the cloud. */
+	isAgentReady: boolean | undefined;
 }): CloudOnboardingDecision {
-	if (onboarded === true) return { kind: "onboarded" };
+	if (onboarded === true) {
+		if (isAgentReady === undefined) return { kind: "loading" };
+		return isAgentReady
+			? { kind: "onboarded" }
+			: { kind: "steps", steps: ["account"] };
+	}
 	if (
 		onboarded === undefined ||
 		github === undefined ||
-		hasAgentAccount === undefined
+		hasAgentAccount === undefined ||
+		isAgentReady === undefined
 	) {
 		return { kind: "loading" };
 	}
@@ -39,6 +48,6 @@ export function pickCloudOnboardingSteps({
 	) {
 		steps.push("github");
 	}
-	if (!hasAgentAccount) steps.push("account");
+	if (!hasAgentAccount || !isAgentReady) steps.push("account");
 	return steps.length > 0 ? { kind: "steps", steps } : { kind: "nothing-left" };
 }

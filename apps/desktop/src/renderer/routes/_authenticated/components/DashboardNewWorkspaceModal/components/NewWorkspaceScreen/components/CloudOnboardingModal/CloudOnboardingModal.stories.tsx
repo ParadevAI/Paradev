@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Toaster, toast } from "@superset/ui/sonner";
 import { type ReactNode, useEffect } from "react";
-import { useThemeStore } from "renderer/stores/theme";
-import { darkTheme } from "shared/themes";
-import { fn } from "storybook/test";
 import {
 	type CloudAccountAgent,
 	listCloudAccountAgents,
-} from "../../hooks/useCloudAccountAgents";
+} from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
+import { useThemeStore } from "renderer/stores/theme";
+import { darkTheme } from "shared/themes";
+import { expect, fn, waitFor, within } from "storybook/test";
 import {
 	AgentAccountAdd,
 	AgentAccountList,
@@ -49,26 +49,34 @@ function Modal({
 
 function accountAgents(
 	cloudAccounts: Record<string, string> = {},
+	pdevEnabled = false,
 ): CloudAccountAgent[] {
-	return listCloudAccountAgents().map((agent) => ({
-		...agent,
-		cloudAccountLabel: cloudAccounts[agent.id] ?? null,
-	}));
+	return listCloudAccountAgents((id) => pdevEnabled || id !== "pdev").map(
+		(agent) => ({
+			...agent,
+			cloudAccountLabel: cloudAccounts[agent.id] ?? null,
+		}),
+	);
 }
 
 function AccountList({
 	steps,
 	cloudAccounts,
+	pdevEnabled,
+	pickedAgentId = "claude",
 }: {
 	steps: CloudOnboardingStep[];
 	cloudAccounts?: Record<string, string>;
+	pdevEnabled?: boolean;
+	pickedAgentId?: string;
 }) {
 	return (
 		<Modal currentStep="account" steps={steps}>
 			<AgentAccountList
-				agents={accountAgents(cloudAccounts)}
+				agents={accountAgents(cloudAccounts, pdevEnabled)}
 				onContinue={fn()}
 				onOpenAgent={fn()}
+				pickedAgentId={pickedAgentId}
 				standalone={steps.length === 1}
 			/>
 		</Modal>
@@ -225,6 +233,28 @@ export const A9WorkspaceStarting: Story = {
 
 export const B1TeammateList: Story = {
 	render: () => <AccountList steps={["account"]} />,
+};
+
+export const B1TeammateListWithPdev: Story = {
+	render: () => (
+		<AccountList pdevEnabled pickedAgentId="pdev" steps={["account"]} />
+	),
+	play: async ({ canvasElement }) => {
+		const page = within(canvasElement.ownerDocument.body);
+		const included = await page.findByText("Included");
+		await waitFor(() => expect(included).toBeVisible());
+		await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+	},
+};
+
+export const B1ClaudePickedNotSetUp: Story = {
+	render: () => <AccountList pdevEnabled steps={["account"]} />,
+	play: async ({ canvasElement }) => {
+		const page = within(canvasElement.ownerDocument.body);
+		const hint = await page.findByText(/to continue, or pick another agent/);
+		await waitFor(() => expect(hint).toBeVisible());
+		await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+	},
 };
 
 export const B2TeammateClaudeAdd: Story = {
