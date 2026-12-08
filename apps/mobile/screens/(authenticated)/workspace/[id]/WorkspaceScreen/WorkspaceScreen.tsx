@@ -585,8 +585,8 @@ export function WorkspaceScreen() {
 		host !== null &&
 		!showStoredChat &&
 		(storedChat.loading || storedChat.isChat);
-	const chatShown = activeIsChat || showStoredChat;
-	const composerAsChat = chatShown || awaitingStoredChat || launching;
+	const chatShown = activeIsChat || showStoredChat || launching;
+	const composerAsChat = chatShown || awaitingStoredChat;
 	useEffect(() => {
 		if (
 			tabsHydrated &&
