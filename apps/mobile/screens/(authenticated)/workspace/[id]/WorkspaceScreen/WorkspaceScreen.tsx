@@ -248,11 +248,13 @@ export function WorkspaceScreen() {
 	const launch = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.launch) || null,
 	);
+	const [launchUnreachable, setLaunchUnreachable] = useState(false);
+	if (sandboxUnreachable && !launchUnreachable) setLaunchUnreachable(true);
 	const stage = launchStage({
 		launch,
 		rows,
 		cloudStatus: cloud ? cloud.status : isResolving ? undefined : null,
-		unreachable: sandboxUnreachable,
+		unreachable: launchUnreachable && !host,
 		picked: pickedTerminalId ?? params.tab ?? null,
 	});
 	const launching = stage === "starting";
