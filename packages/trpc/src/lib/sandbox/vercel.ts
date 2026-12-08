@@ -775,16 +775,21 @@ export class SandboxCrashedError extends Error {
 	}
 }
 
-/** Null when the answer says nothing: no answer, or an error from Vercel's edge. */
+/**
+ * "answered": host-service itself sent an error, so it is alive. Null: no
+ * response, or an error from Vercel's edge other than not listening.
+ */
 async function hostServiceAnswer(
 	hostTarget: string,
 	signal: AbortSignal,
-): Promise<"serving" | "not listening" | null> {
+): Promise<"serving" | "answered" | "not listening" | null> {
 	const response = await fetch(`${hostTarget}/trpc/health.check`, {
 		signal,
 	}).catch(() => null);
-	if (response?.ok) return "serving";
-	const edgeError = response?.headers.get("x-vercel-error");
+	if (!response) return null;
+	if (response.ok) return "serving";
+	const edgeError = response.headers.get("x-vercel-error");
+	if (!edgeError) return "answered";
 	return edgeError === "SANDBOX_NOT_LISTENING" ? "not listening" : null;
 }
 
@@ -916,7 +921,7 @@ export async function wakeSandbox(args: {
 			? await providerStep("check host", () =>
 					hostServiceAnswer(
 						hostTarget,
-						probeSignal(startedAt + WAKE_READY_DEADLINE_MS, clock),
+						AbortSignal.timeout(HOST_PROBE_PATIENCE_MS),
 					),
 				)
 			: null;
@@ -924,7 +929,7 @@ export async function wakeSandbox(args: {
 		const probeAt = clock.now();
 		const crashed =
 			wasRunning &&
-			!serving &&
+			(host === null || host === "not listening") &&
 			args.claim.workspaceDrive &&
 			!(await providerStep("check commands", () =>
 				answersCommands(sandbox, clock),
