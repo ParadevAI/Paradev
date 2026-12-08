@@ -139,7 +139,7 @@ export async function fetchSearch(
 }
 
 export async function fetchPublicHandles(): Promise<
-	Array<{ handle: string; lastPublishedAt: Date | null }>
+	Array<{ handle: string; lastPublishedAt: Date | null; rank?: number }>
 > {
 	return leaderboardClient.leaderboard.public.handles.query();
 }

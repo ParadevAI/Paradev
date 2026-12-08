@@ -23,6 +23,7 @@ describe("indexable locale variants", () => {
 		"/subprocessors",
 		"/terms",
 		"/the-production-run",
+		"/marketplace/themes/brutalist",
 	])("consolidates untranslated content at %s", (path) => {
 		for (const locale of SUPPORTED_LOCALES) {
 			const alternates = localizedAlternates(locale, path);

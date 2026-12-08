@@ -33,13 +33,13 @@ const ENGLISH_ONLY: readonly SupportedLocale[] = ["en"];
 
 /**
  * Locales a path is served in. A compare page has a locale only when its
- * translated MDX file exists; the other MDX bodies and the production-run
- * essay exist only in English.
+ * translated MDX file exists; the other MDX bodies, the theme listings and
+ * the production-run essay exist only in English.
  */
 export function contentLocales(path: string): readonly SupportedLocale[] {
 	if (/^\/compare\/[^/]+$/.test(path))
 		return availableArticleLocales(path) ?? ENGLISH_ONLY;
-	return /^\/(blog|changelog)\/[^/]+$/.test(path) ||
+	return /^\/(blog|changelog|marketplace\/themes)\/[^/]+$/.test(path) ||
 		[
 			"/agent-orchestration",
 			"/dpa",
