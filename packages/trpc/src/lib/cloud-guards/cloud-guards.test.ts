@@ -113,6 +113,37 @@ describe("assertCloudAccess", () => {
 	});
 });
 
+describe("cloudAccess within one request", () => {
+	beforeEach(() => {
+		calls = [];
+		flagResult = true;
+	});
+
+	const inRequest = (headers: Headers) => ({
+		...signedIn("someone@superset.sh"),
+		headers,
+	});
+
+	test("a batch asks PostHog once per organization", async () => {
+		const headers = new Headers();
+		await Promise.all([
+			assertCloudAccess(inRequest(headers), null),
+			assertCloudAccess(inRequest(headers), null),
+			assertCloudAccess(inRequest(headers), null),
+		]);
+		expect(calls).toHaveLength(1);
+	});
+
+	test("the next request asks again", async () => {
+		await assertCloudAccess(inRequest(new Headers()), null);
+		flagResult = false;
+		await expect(
+			assertCloudAccess(inRequest(new Headers()), null),
+		).rejects.toThrow(/not enabled for/);
+		expect(calls).toHaveLength(2);
+	});
+});
+
 describe("organizationOrFirst", () => {
 	const caller = (
 		activeOrganizationId: string | null,
