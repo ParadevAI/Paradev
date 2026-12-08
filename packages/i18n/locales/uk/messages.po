@@ -9904,6 +9904,9 @@ msgstr "Використовуйте Pro на повну"
 msgid "Get the mobile app"
 msgstr "Отримати мобільний застосунок"
 
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
+msgstr "Завантажте десктопний застосунок Paradev для macOS і Linux, CLI та застосунок для iOS і Android, а також інсталятори останніх десктопних релізів."
+
 msgid "Gets an invite to join {organizationName}"
 msgstr "Отримає запрошення приєднатися до {organizationName}"
 
@@ -24673,9 +24676,6 @@ msgstr "ваше власне встановлення"
 
 msgid "Your Paradev access"
 msgstr "Ваш доступ до Paradev"
-
-msgid "Your Paradev download is starting."
-msgstr "Завантаження Paradev починається."
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue to {connectorName}."
 msgstr "Ваш сеанс Paradev у цьому браузері завершився. Увійдіть знову, щоб перейти до {connectorName}."

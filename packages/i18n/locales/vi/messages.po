@@ -9910,6 +9910,9 @@ msgstr "Tận dụng tối đa Pro"
 msgid "Get the mobile app"
 msgstr "Tải ứng dụng di động"
 
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
+msgstr "Tải ứng dụng desktop Paradev cho macOS và Linux, CLI và ứng dụng iOS và Android, kèm trình cài đặt của các bản phát hành desktop gần đây."
+
 msgid "Gets an invite to join {organizationName}"
 msgstr "Sẽ nhận lời mời tham gia {organizationName}"
 
@@ -24679,9 +24682,6 @@ msgstr "bản cài đặt của bạn"
 
 msgid "Your Paradev access"
 msgstr "Quyền truy cập Paradev của bạn"
-
-msgid "Your Paradev download is starting."
-msgstr "Bản tải xuống Paradev của bạn đang bắt đầu."
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue to {connectorName}."
 msgstr "Phiên Paradev của bạn trong trình duyệt này đã hết hạn. Hãy đăng nhập lại để tiếp tục đến {connectorName}."

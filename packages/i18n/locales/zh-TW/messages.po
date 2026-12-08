@@ -9910,6 +9910,9 @@ msgstr "充分運用 Pro"
 msgid "Get the mobile app"
 msgstr "取得行動應用程式"
 
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
+msgstr "取得適用於 macOS 和 Linux 的 Paradev 桌面應用程式、CLI，以及 iOS 和 Android App，並提供近期桌面版本的安裝檔。"
+
 msgid "Gets an invite to join {organizationName}"
 msgstr "將收到加入 {organizationName} 的邀請"
 
@@ -24679,9 +24682,6 @@ msgstr "你自己安裝的版本"
 
 msgid "Your Paradev access"
 msgstr "你的 Paradev 存取權限"
-
-msgid "Your Paradev download is starting."
-msgstr "您的 Paradev 下載即將開始。"
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue to {connectorName}."
 msgstr "此瀏覽器中的 Paradev 工作階段已過期。請重新登入以繼續前往 {connectorName}。"

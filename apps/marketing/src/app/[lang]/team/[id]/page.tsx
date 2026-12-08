@@ -15,7 +15,7 @@ import {
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import { mdxComponents } from "@/app/[lang]/blog/components/mdx-components";
 import {
-	localeUrl,
+	canonicalUrl,
 	localizedAlternates,
 	pageOpenGraph,
 } from "@/app/[lang]/metadata";
@@ -310,7 +310,7 @@ export async function generateMetadata({
 		return {};
 	}
 
-	const url = localeUrl(lang, `/team/${id}`);
+	const url = canonicalUrl(lang, `/team/${id}`);
 	const description = person.bio
 		? getTeamBioText(person.bio)
 		: `${person.name}, ${person.role} at ${BRAND.NAME}`;
