@@ -1208,6 +1208,9 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Bis zu # Host gleichzeitig} other {Bis zu # Hosts gleichzeitig}}"
 
+msgid "{members, plural, one {# member} other {# members}}"
+msgstr "{members, plural, one {# Mitglied} other {# Mitglieder}}"
+
 #. e.g. Up to 5 members
 msgid "{members}"
 msgstr "{members}"
@@ -1477,6 +1480,9 @@ msgstr "{restoredCount, plural, one {Änderungen an # Datei rückgängig gemacht
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} von # Mitglied} other {{seatsUsed} von # Mitgliedern}}"
+
+msgid "{seats, plural, one {# seat} other {# seats}}"
+msgstr "{seats, plural, one {# Platz} other {# Plätze}}"
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Enthalten mit # Platz} other {Enthalten mit # Plätzen}}"
@@ -13712,6 +13718,9 @@ msgstr "Keine Internetverbindung"
 
 msgid "No internet connection."
 msgstr "Keine Internetverbindung."
+
+msgid "No invoices yet."
+msgstr "Noch keine Rechnungen."
 
 msgid "No issues found."
 msgstr "Keine Issues gefunden."

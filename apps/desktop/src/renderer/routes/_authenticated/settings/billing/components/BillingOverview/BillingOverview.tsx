@@ -10,9 +10,11 @@ import type { BillingPortalFlow } from "@superset/ui/billing-details";
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
 import { CurrentPlan } from "@superset/ui/current-plan";
+import { PageLink } from "@superset/ui/page-link";
 import { PaymentFailedBanner } from "@superset/ui/payment-failed-banner";
 import { toast } from "@superset/ui/sonner";
-import { useNavigate } from "@tanstack/react-router";
+import { UpgradeCard } from "@superset/ui/upgrade-card";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
@@ -114,26 +116,41 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 			? { kind: "upgrade", planName: upgradeFamily.name }
 			: null;
 
+	const upgradeTarget =
+		upgradeFamily &&
+		planForInterval(
+			upgradeFamily,
+			(activePlan && subscriptionIsYearly(activePlan)) ?? true,
+		);
+	const showUpgradeCard = showPlan && isOwner && !!upgradeTarget;
+	const currentPlanPrice = currentFamily
+		? [
+				currentFamily.monthly,
+				currentFamily.yearly,
+				...currentFamily.legacy,
+			].find((candidate) => candidate?.id === activePlan?.autumnPlanId)
+		: null;
+	const canSeeInvoices =
+		currentMember?.role === "owner" || currentMember?.role === "admin";
+
+	const startUpgrade = async () => {
+		if (!upgradeFamily || !upgradeTarget || !members?.length) return;
+		await upgrade({
+			planId: upgradeTarget.id,
+			planName: upgradeFamily.name,
+			annual: upgradeTarget.interval === "year",
+			seats: members.length,
+			source: "billing_overview",
+			returnUrl: env.NEXT_PUBLIC_WEB_URL,
+		});
+	};
+
 	const handleLimitAction = async () => {
 		if (limitAction?.kind === "buy") {
 			setIsBuyOpen(true);
 			return;
 		}
-		const target =
-			upgradeFamily &&
-			planForInterval(
-				upgradeFamily,
-				(activePlan && subscriptionIsYearly(activePlan)) ?? true,
-			);
-		if (!upgradeFamily || !target || !members?.length) return;
-		await upgrade({
-			planId: target.id,
-			planName: upgradeFamily.name,
-			annual: target.interval === "year",
-			seats: members.length,
-			source: "billing_overview",
-			returnUrl: env.NEXT_PUBLIC_WEB_URL,
-		});
+		await startUpgrade();
 	};
 
 	return (
@@ -170,6 +187,14 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 					cancelAt={cancelAt}
 					nextPlanName={nextPlanName}
 					switchAt={activePlan?.scheduledAt}
+					seatPrice={
+						currentPlanPrice && {
+							amount: currentPlanPrice.seatPrice,
+							interval: currentPlanPrice.interval,
+						}
+					}
+					seats={usage?.seats ?? null}
+					members={members?.length ?? null}
 				>
 					{plan === "pro" && (cancelAt || isSwitching)
 						? isOwner && (
@@ -179,7 +204,8 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 									onRestore={handleRestore}
 								/>
 							)
-						: plan !== "enterprise" && (
+						: plan !== "enterprise" &&
+							!(plan === "free" && showUpgradeCard) && (
 								<Button
 									variant="outline"
 									size="sm"
@@ -193,6 +219,25 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 								</Button>
 							)}
 				</CurrentPlan>
+			)}
+			{showUpgradeCard && upgradeFamily && upgradeTarget && (
+				<UpgradeCard
+					family={upgradeFamily}
+					seatPrice={{
+						amount: upgradeTarget.seatPrice,
+						interval: upgradeTarget.interval,
+					}}
+					currentFamily={currentFamily}
+					isUpgrading={isUpgrading || membersQuery.isPending}
+					onUpgrade={startUpgrade}
+					plansLink={
+						<PageLink>
+							<Link to="/settings/billing/plans">
+								<Trans>Compare plans</Trans>
+							</Link>
+						</PageLink>
+					}
+				/>
 			)}
 			{showOverview && (
 				<CloudUsageCard
@@ -210,7 +255,7 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 					isOpeningPortal={portal.isPending}
 				/>
 			)}
-			<RecentInvoices />
+			<RecentInvoices showEmpty={canSeeInvoices} />
 			<PlanChangeDialog
 				change={pendingChange}
 				isConfirming={isConfirming}

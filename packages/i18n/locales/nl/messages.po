@@ -1208,6 +1208,9 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Maximaal # host tegelijk} other {Maximaal # hosts tegelijk}}"
 
+msgid "{members, plural, one {# member} other {# members}}"
+msgstr "{members, plural, one {# lid} other {# leden}}"
+
 #. e.g. Up to 5 members
 msgid "{members}"
 msgstr "{members}"
@@ -1477,6 +1480,9 @@ msgstr "{restoredCount, plural, one {Wijzigingen in # bestand ongedaan gemaakt.}
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} van # lid} other {{seatsUsed} van # leden}}"
+
+msgid "{seats, plural, one {# seat} other {# seats}}"
+msgstr "{seats, plural, one {# plek} other {# plekken}}"
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Inbegrepen bij # plek} other {Inbegrepen bij # plekken}}"
@@ -13712,6 +13718,9 @@ msgstr "Geen internetverbinding"
 
 msgid "No internet connection."
 msgstr "Geen internetverbinding."
+
+msgid "No invoices yet."
+msgstr "Nog geen facturen."
 
 msgid "No issues found."
 msgstr "Geen issues gevonden."

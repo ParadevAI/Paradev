@@ -86,6 +86,7 @@ export function useBillingPlan(organizationId: string | undefined) {
 		activeOrganizationId,
 		organization,
 		isOwner,
+		role: currentMember?.role ?? null,
 		membersQuery,
 		activePlan,
 		plan,

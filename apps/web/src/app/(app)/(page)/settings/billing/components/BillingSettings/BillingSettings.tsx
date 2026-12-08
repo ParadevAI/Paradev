@@ -9,7 +9,9 @@ import {
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
 import { CurrentPlan } from "@superset/ui/current-plan";
+import { PageLink } from "@superset/ui/page-link";
 import { PaymentFailedBanner } from "@superset/ui/payment-failed-banner";
+import { UpgradeCard } from "@superset/ui/upgrade-card";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
@@ -41,6 +43,7 @@ export function BillingSettings({
 		isLoading,
 		activeOrganizationId,
 		isOwner,
+		role,
 		membersQuery,
 		activePlan,
 		plan,
@@ -81,25 +84,38 @@ export function BillingSettings({
 			? { kind: "upgrade", planName: upgradeFamily.name }
 			: null;
 
+	const upgradeTarget =
+		upgradeFamily &&
+		planForInterval(
+			upgradeFamily,
+			(activePlan && subscriptionIsYearly(activePlan)) ?? true,
+		);
+	const showUpgradeCard = isOwner && !!upgradeTarget;
+	const currentPlanPrice = currentFamily
+		? [
+				currentFamily.monthly,
+				currentFamily.yearly,
+				...currentFamily.legacy,
+			].find((candidate) => candidate?.id === activePlan?.autumnPlanId)
+		: null;
+
+	const startUpgrade = async () => {
+		const seats = membersQuery.data?.length;
+		if (!upgradeFamily || !upgradeTarget || !seats) return;
+		await upgrade({
+			planId: upgradeTarget.id,
+			planName: upgradeFamily.name,
+			annual: upgradeTarget.interval === "year",
+			seats,
+		});
+	};
+
 	const handleLimitAction = async () => {
 		if (limitAction?.kind === "buy") {
 			setIsBuyOpen(true);
 			return;
 		}
-		const seats = membersQuery.data?.length;
-		const target =
-			upgradeFamily &&
-			planForInterval(
-				upgradeFamily,
-				(activePlan && subscriptionIsYearly(activePlan)) ?? true,
-			);
-		if (!upgradeFamily || !target || !seats) return;
-		await upgrade({
-			planId: target.id,
-			planName: upgradeFamily.name,
-			annual: target.interval === "year",
-			seats,
-		});
+		await startUpgrade();
 	};
 
 	if (isLoading) {
@@ -144,6 +160,14 @@ export function BillingSettings({
 				cancelAt={activePlan?.cancelAt}
 				nextPlanName={nextPlanName}
 				switchAt={activePlan?.scheduledAt}
+				seatPrice={
+					currentPlanPrice && {
+						amount: currentPlanPrice.seatPrice,
+						interval: currentPlanPrice.interval,
+					}
+				}
+				seats={usage?.seats ?? null}
+				members={membersQuery.data?.length ?? null}
 			>
 				{isSetToCancel
 					? isOwner && (
@@ -153,7 +177,8 @@ export function BillingSettings({
 								onRestore={handleRestore}
 							/>
 						)
-					: plan !== "enterprise" && (
+					: plan !== "enterprise" &&
+						!(plan === "free" && showUpgradeCard) && (
 							<Button variant="outline" size="sm" asChild>
 								<Link href="/settings/billing/plans">
 									{plan === "free" ? (
@@ -165,6 +190,26 @@ export function BillingSettings({
 							</Button>
 						)}
 			</CurrentPlan>
+
+			{showUpgradeCard && upgradeFamily && upgradeTarget && (
+				<UpgradeCard
+					family={upgradeFamily}
+					seatPrice={{
+						amount: upgradeTarget.seatPrice,
+						interval: upgradeTarget.interval,
+					}}
+					currentFamily={currentFamily}
+					isUpgrading={isUpgrading || membersQuery.isPending}
+					onUpgrade={startUpgrade}
+					plansLink={
+						<PageLink>
+							<Link href="/settings/billing/plans">
+								<Trans>Compare plans</Trans>
+							</Link>
+						</PageLink>
+					}
+				/>
+			)}
 
 			<CloudUsageCard
 				organizationId={activeOrganizationId ?? null}
@@ -178,7 +223,7 @@ export function BillingSettings({
 			{isOwner && plan !== "free" && (
 				<BillingDetails onEdit={openPortal} isOpeningPortal={isOpeningPortal} />
 			)}
-			<RecentInvoices />
+			<RecentInvoices showEmpty={role === "owner" || role === "admin"} />
 
 			<PlanChangeDialog
 				change={pendingChange}

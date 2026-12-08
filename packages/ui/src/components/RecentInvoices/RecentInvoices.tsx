@@ -14,73 +14,85 @@ function formatDate(timestamp: number) {
 interface RecentInvoicesProps {
 	invoices: InvoiceSummary[] | undefined;
 	onOpen: (url: string) => void;
+	/** Shows the section with a note when there are no invoices. */
+	showEmpty?: boolean;
 }
 
-export function RecentInvoices({ invoices, onOpen }: RecentInvoicesProps) {
+export function RecentInvoices({
+	invoices,
+	onOpen,
+	showEmpty = false,
+}: RecentInvoicesProps) {
 	const { formatPrice } = useFormat();
 
-	if (!invoices || invoices.length === 0) {
+	if (!invoices || (invoices.length === 0 && !showEmpty)) {
 		return null;
 	}
 
 	return (
 		<Section title={<Trans>Recent invoices</Trans>}>
-			<div className="divide-y divide-border">
-				{invoices.map((invoice) => (
-					<div
-						key={invoice.id}
-						className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0 sm:gap-8"
-					>
-						<div className="flex items-center gap-3 text-sm sm:gap-6">
-							<span className="whitespace-nowrap text-muted-foreground tabular-nums">
-								{formatDate(invoice.date)}
-							</span>
-							<span
-								className={cn(
-									"tabular-nums",
-									invoice.isUnpaid && "font-medium",
-								)}
-							>
-								{formatPrice(
-									invoice.isUnpaid ? invoice.amountDue : invoice.amountPaid,
-									invoice.currency,
-								)}
-							</span>
-							{invoice.isUnpaid && (
-								<Badge
-									variant="outline"
-									className="border-warning/30 bg-warning/10 text-warning"
-								>
-									{invoice.status === "uncollectible" ? (
-										<Trans>Uncollectible</Trans>
-									) : (
-										<Trans>Unpaid</Trans>
+			{invoices.length === 0 ? (
+				<p className="text-sm text-muted-foreground">
+					<Trans>No invoices yet.</Trans>
+				</p>
+			) : (
+				<div className="divide-y divide-border">
+					{invoices.map((invoice) => (
+						<div
+							key={invoice.id}
+							className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0 sm:gap-8"
+						>
+							<div className="flex items-center gap-3 text-sm sm:gap-6">
+								<span className="whitespace-nowrap text-muted-foreground tabular-nums">
+									{formatDate(invoice.date)}
+								</span>
+								<span
+									className={cn(
+										"tabular-nums",
+										invoice.isUnpaid && "font-medium",
 									)}
-								</Badge>
-							)}
+								>
+									{formatPrice(
+										invoice.isUnpaid ? invoice.amountDue : invoice.amountPaid,
+										invoice.currency,
+									)}
+								</span>
+								{invoice.isUnpaid && (
+									<Badge
+										variant="outline"
+										className="border-warning/30 bg-warning/10 text-warning"
+									>
+										{invoice.status === "uncollectible" ? (
+											<Trans>Uncollectible</Trans>
+										) : (
+											<Trans>Unpaid</Trans>
+										)}
+									</Badge>
+								)}
+							</div>
+							{invoice.hostedInvoiceUrl ? (
+								<button
+									type="button"
+									onClick={() => onOpen(invoice.hostedInvoiceUrl as string)}
+									className={cn(
+										"flex shrink-0 items-center gap-1 whitespace-nowrap text-xs",
+										invoice.isUnpaid
+											? "text-warning hover:text-warning/80"
+											: "text-muted-foreground hover:text-foreground",
+									)}
+								>
+									{invoice.isUnpaid ? (
+										<Trans>Pay now</Trans>
+									) : (
+										<Trans>View</Trans>
+									)}
+									<HiArrowTopRightOnSquare className="h-3 w-3" />
+								</button>
+							) : null}
 						</div>
-						{invoice.hostedInvoiceUrl ? (
-							<button
-								type="button"
-								onClick={() => onOpen(invoice.hostedInvoiceUrl as string)}
-								className={cn(
-									"flex shrink-0 items-center gap-1 whitespace-nowrap text-xs",
-									invoice.isUnpaid
-										? "text-warning hover:text-warning/80"
-										: "text-muted-foreground hover:text-foreground",
-								)}
-							>
-								{invoice.isUnpaid ? (
-									<Trans>Pay now</Trans>
-								) : (
-									<Trans>View</Trans>
-								)}
-								<HiArrowTopRightOnSquare className="h-3 w-3" />
-							</button>
-						) : null}
-					</div>
-				))}
-			</div>
+					))}
+				</div>
+			)}
 		</Section>
 	);
 }

@@ -36,6 +36,7 @@
 		"./current-plan": "./src/components/CurrentPlan/index.ts",
 		"./payment-failed-banner": "./src/components/PaymentFailedBanner/index.ts",
 		"./recent-invoices": "./src/components/RecentInvoices/index.ts",
+		"./upgrade-card": "./src/components/UpgradeCard/index.ts",
 		"./page-link": "./src/components/PageLink/index.ts"
 	},
 	"scripts": {

@@ -46,7 +46,7 @@ export function CloudUsageCard({
 					showUsageLink && (
 						<PageLink>
 							<Link to="/settings/cloud-usage">
-								<Trans>Cloud usage</Trans>
+								<Trans>View usage</Trans>
 							</Link>
 						</PageLink>
 					)
