@@ -199,6 +199,7 @@ export function UserMessageRow({
 							: "group-[.is-user]:rounded-xl",
 						pending && "relative overflow-hidden",
 					)}
+					data-user-message
 				>
 					{pending && (
 						<span
