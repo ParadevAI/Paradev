@@ -16,7 +16,7 @@ interface PresenceDeps {
 	cache: Map<string, { online: boolean; expiresAt: number }>;
 }
 
-const relayDeps: PresenceDeps = {
+export const presenceDeps: PresenceDeps = {
 	mint: mintUserJwt,
 	fetchPresence: (token, hostIds) =>
 		fetchRelayPresence(env.RELAY_URL, token, hostIds),
@@ -40,7 +40,7 @@ function prune(cache: PresenceDeps["cache"], now: number) {
  */
 export async function readHostPresence(
 	args: { userId: string; organizationId: string; machineIds: string[] },
-	deps: PresenceDeps = relayDeps,
+	deps: PresenceDeps = presenceDeps,
 ): Promise<Map<string, boolean>> {
 	const keyOf = (id: string) => buildHostRoutingKey(args.organizationId, id);
 	const now = deps.now();
