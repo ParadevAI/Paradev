@@ -1,6 +1,8 @@
 import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { UserMessage } from "@superset/chat/protocol";
 import { i18n } from "@superset/i18n";
+import { useRef, useState } from "react";
 import {
 	expectNoSqueezedText,
 	expectReachableByTab,
@@ -278,4 +280,130 @@ export const Wide: Story = {
 	parameters: { paneWidth: 1200 },
 	args: LongPrompts.args,
 	play: async ({ canvasElement }) => expectSoundLayout(drawer(canvasElement)),
+};
+
+const SHORT_PANE_PX = 240;
+
+export const ShortPanePaused: Story = {
+	parameters: { paneWidth: 320 },
+	args: { queue: queueOf(PROMPTS, { paused: true }) },
+	render: function ShortPane(args) {
+		const paneRef = useRef<HTMLDivElement>(null);
+		return (
+			<div
+				className="flex flex-col justify-end"
+				ref={paneRef}
+				style={{ height: SHORT_PANE_PX }}
+			>
+				<WorkDrawer {...args} paneRef={paneRef} />
+			</div>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const scroller = drawer(canvasElement).querySelector(
+			"[data-work-drawer-scroller]",
+		);
+		if (!scroller) throw new Error("scroller missing");
+		const box = scroller.getBoundingClientRect();
+		await waitFor(() => expect(box.height).toBeGreaterThan(0));
+		for (const row of within(canvasElement).getAllByRole("option")) {
+			row.scrollIntoView({ block: "nearest" });
+			const rect = row.getBoundingClientRect();
+			const view = scroller.getBoundingClientRect();
+			await expect(rect.top).toBeGreaterThanOrEqual(view.top - 1);
+			await expect(rect.bottom).toBeLessThanOrEqual(view.bottom + 1);
+		}
+	},
+};
+
+const liveQueue = (initial: UserMessage[]) =>
+	function LiveQueue(args: Parameters<typeof WorkDrawer>[0]) {
+		const [prompts, setPrompts] = useState(initial);
+		const queue = queueOf(prompts, {
+			remove: async (id) =>
+				setPrompts((current) => current.filter((entry) => entry.id !== id)),
+			update: async (id, content) =>
+				setPrompts((current) =>
+					current.map((entry) =>
+						entry.id === id ? { ...entry, content } : entry,
+					),
+				),
+		});
+		return <WorkDrawer {...args} queue={queue} />;
+	};
+
+const removeWithKeyboard = async (row: HTMLElement) => {
+	row.focus();
+	await userEvent.tab();
+	await userEvent.tab();
+	await userEvent.tab();
+	await expect(
+		within(row).getByRole("button", {
+			name: i18n._(msg({ message: "Remove queued message" })),
+		}),
+	).toHaveFocus();
+	await userEvent.keyboard("{Enter}");
+};
+
+export const RemoveByClickFocusesNextRow: Story = {
+	render: liveQueue(PROMPTS),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const row = canvas.getByRole("option", { name: "Then run the linter" });
+		await userEvent.click(
+			within(row).getByRole("button", {
+				name: i18n._(msg({ message: "Remove queued message" })),
+			}),
+		);
+		await waitFor(() =>
+			expect(
+				canvas.getByRole("option", { name: "Explain what you changed" }),
+			).toHaveFocus(),
+		);
+	},
+};
+
+export const RemoveLastFocusesPreviousRow: Story = {
+	render: liveQueue(PROMPTS),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await removeWithKeyboard(
+			canvas.getByRole("option", { name: "Explain what you changed" }),
+		);
+		await waitFor(() =>
+			expect(
+				canvas.getByRole("option", { name: "Then run the linter" }),
+			).toHaveFocus(),
+		);
+	},
+};
+
+export const RemoveOnlyRowReturnsToComposer: Story = {
+	render: liveQueue(PROMPTS.slice(0, 1)),
+	play: async ({ args, canvasElement }) => {
+		await removeWithKeyboard(within(canvasElement).getByRole("option"));
+		await waitFor(() => expect(args.onExit).toHaveBeenCalledWith("composer"));
+	},
+};
+
+export const SavedEditFocusesRow: Story = {
+	render: liveQueue(PROMPTS),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const row = canvas.getByRole("option", { name: "Then run the linter" });
+		row.focus();
+		await userEvent.tab();
+		await userEvent.tab();
+		await userEvent.keyboard("{Enter}");
+		const editor = await canvas.findByRole("textbox", {
+			name: i18n._(msg({ message: "Edit queued message" })),
+		});
+		await waitFor(() => expect(editor).toHaveFocus());
+		await userEvent.type(editor, " again{Enter}");
+		await waitFor(() =>
+			expect(
+				canvas.getByRole("option", { name: "Then run the linter again" }),
+			).toHaveFocus(),
+		);
+	},
 };

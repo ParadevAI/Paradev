@@ -11,6 +11,7 @@ export function DrawerSection({
 	expanded,
 	onToggle,
 	banner,
+	bannerScrolls = false,
 	showHeader = true,
 	children,
 }: {
@@ -22,6 +23,7 @@ export function DrawerSection({
 	expanded: boolean;
 	onToggle: () => void;
 	banner?: ReactNode;
+	bannerScrolls?: boolean;
 	showHeader?: boolean;
 	children: ReactNode;
 }) {
@@ -49,16 +51,15 @@ export function DrawerSection({
 					<span className="text-muted-foreground/70 tabular-nums">{count}</span>
 				</button>
 			)}
-			{open && banner && <div className="shrink-0">{banner}</div>}
+			{open && banner && !bannerScrolls && (
+				<div className="shrink-0">{banner}</div>
+			)}
 			{open && (
-				<div
-					aria-label={title}
-					className="min-h-0 overflow-y-auto"
-					data-work-drawer-scroller
-					id={listId}
-					role="listbox"
-				>
-					{children}
+				<div className="min-h-0 overflow-y-auto" data-work-drawer-scroller>
+					{bannerScrolls && banner}
+					<div aria-label={title} id={listId} role="listbox">
+						{children}
+					</div>
 				</div>
 			)}
 		</section>

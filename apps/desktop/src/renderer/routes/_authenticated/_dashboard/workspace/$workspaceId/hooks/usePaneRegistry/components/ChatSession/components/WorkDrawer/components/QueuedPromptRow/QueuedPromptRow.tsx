@@ -3,6 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import { countLines, firstLine, userMessageText } from "@superset/chat/core";
 import type { UserMessage } from "@superset/chat/protocol";
 import { ArrowUp, Pencil, Trash2 } from "lucide-react";
+import { useEffect, useRef } from "react";
 import {
 	attachmentDisplayName,
 	parseAttachmentTags,
@@ -31,6 +32,11 @@ export function QueuedPromptRow({
 	onSteer: (id: string) => void;
 }) {
 	const { t } = useLingui();
+	const rowRef = useRef<HTMLDivElement>(null);
+	const finishedRef = useRef(false);
+	useEffect(() => {
+		if (editing) finishedRef.current = false;
+	}, [editing]);
 	const { text, attachments, pastedTexts, quotes } = parseAttachmentTags(
 		userMessageText(prompt),
 	);
@@ -49,7 +55,8 @@ export function QueuedPromptRow({
 		0,
 	);
 	const finishEdit = (next: string | null) => {
-		if (!editing) return;
+		if (!editing || finishedRef.current) return;
+		finishedRef.current = true;
 		const trimmed = next?.trim() ?? "";
 		onEditEnd(
 			next !== null && trimmed !== "" && trimmed !== text ? next : null,
@@ -60,8 +67,9 @@ export function QueuedPromptRow({
 		<div
 			aria-label={label}
 			aria-selected={tabbable}
-			className="group/row @container relative flex min-h-7 items-center gap-2 rounded-md px-2 text-sm outline-none transition-colors focus-within:bg-muted hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring"
+			className="group/row @container relative flex min-h-7 items-center gap-2 rounded-md px-2 text-sm transition-colors focus-within:bg-muted hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]"
 			data-drawer-stop={rowKey}
+			ref={rowRef}
 			role="option"
 			tabIndex={tabbable ? 0 : -1}
 		>
@@ -78,9 +86,11 @@ export function QueuedPromptRow({
 						if (event.key === "Enter" && !event.shiftKey) {
 							event.preventDefault();
 							finishEdit(event.currentTarget.value);
+							rowRef.current?.focus();
 						} else if (event.key === "Escape") {
 							event.preventDefault();
 							finishEdit(null);
+							rowRef.current?.focus();
 						}
 					}}
 					rows={1}
@@ -97,7 +107,7 @@ export function QueuedPromptRow({
 			)}
 			{actionable && !editing && (
 				<div
-					className="absolute inset-y-0 right-0 flex items-center gap-0.5 rounded-r-md bg-[linear-gradient(to_right,transparent,var(--muted)_1.25rem)] pr-1 pl-6 opacity-0 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100"
+					className="absolute inset-y-0.5 right-0.5 flex items-center gap-0.5 rounded-r bg-[linear-gradient(to_right,transparent,var(--muted)_1.25rem)] pr-1 pl-6 opacity-0 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100"
 					data-row-actions
 				>
 					<RowAction
