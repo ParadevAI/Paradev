@@ -9056,9 +9056,6 @@ msgstr "Не удалось сохранить промпт"
 msgid "Failed to save team"
 msgstr "Не удалось сохранить команду"
 
-msgid "Failed to send"
-msgstr "Не удалось отправить"
-
 msgid "Failed to send feedback"
 msgstr "Не удалось отправить отзыв"
 

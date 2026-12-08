@@ -9056,9 +9056,6 @@ msgstr "Không thể lưu prompt"
 msgid "Failed to save team"
 msgstr "Không thể lưu nhóm"
 
-msgid "Failed to send"
-msgstr "Không thể gửi"
-
 msgid "Failed to send feedback"
 msgstr "Không thể gửi góp ý"
 

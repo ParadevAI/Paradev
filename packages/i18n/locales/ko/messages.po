@@ -9056,9 +9056,6 @@ msgstr "프롬프트를 저장하지 못했습니다"
 msgid "Failed to save team"
 msgstr "팀을 저장하지 못했습니다"
 
-msgid "Failed to send"
-msgstr "전송 실패"
-
 msgid "Failed to send feedback"
 msgstr "피드백을 보내지 못했습니다"
 

@@ -9056,9 +9056,6 @@ msgstr "Gagal menyimpan prompt"
 msgid "Failed to save team"
 msgstr "Gagal menyimpan tim"
 
-msgid "Failed to send"
-msgstr "Gagal mengirim"
-
 msgid "Failed to send feedback"
 msgstr "Gagal mengirim masukan"
 

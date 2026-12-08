@@ -9056,9 +9056,6 @@ msgstr "İstem kaydedilemedi"
 msgid "Failed to save team"
 msgstr "Takım kaydedilemedi"
 
-msgid "Failed to send"
-msgstr "Gönderilemedi"
-
 msgid "Failed to send feedback"
 msgstr "Geri bildirim gönderilemedi"
 

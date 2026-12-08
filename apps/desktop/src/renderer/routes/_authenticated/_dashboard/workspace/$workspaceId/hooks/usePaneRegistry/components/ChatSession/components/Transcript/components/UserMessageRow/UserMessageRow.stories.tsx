@@ -152,33 +152,7 @@ export const EditingLongTextNarrow: Story = {
 
 export const Sending: Story = {
 	args: {
-		pending: { failed: false, onRetry: fn(), onDiscard: fn() },
-	},
-};
-
-export const FailedToSend: Story = {
-	args: {
-		pending: { failed: true, onRetry: fn(), onDiscard: fn() },
-	},
-	play: async ({ args, canvasElement }) => {
-		await userEvent.click(
-			within(canvasElement).getByRole("button", { name: "Retry" }),
-		);
-		await expect(args.pending?.onRetry).toHaveBeenCalledTimes(1);
-	},
-};
-
-/** Known bug: in German the badge is cut off on the left. */
-export const FailedToSendNarrow: Story = {
-	tags: ["screenshot"],
-	args: {
-		item: userMessage(LONG_TEXT),
-		pending: { failed: true, onRetry: fn(), onDiscard: fn() },
-	},
-	parameters: { paneWidth: NARROW_PANE_PX },
-	play: async ({ canvasElement }) => {
-		expectContentInside(storyPane(canvasElement));
-		expectNoPageScroll();
+		pending: true,
 	},
 };
 

@@ -202,13 +202,11 @@ export function TranscriptStage({
 												groups={groups}
 												hasOlder={hasOlder}
 												isActive
-												onDiscardPrompt={fn()}
 												onFork={fn()}
 												onLoadOlder={async () => false}
 												onQuote={fn()}
 												onRequestItemBodies={fn()}
 												onRespond={fn()}
-												onRetryPrompt={fn()}
 												outbox={outbox}
 												sessionId={STORY_SESSION_ID}
 												snapshot={snapshot}

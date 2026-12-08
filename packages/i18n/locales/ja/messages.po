@@ -9056,9 +9056,6 @@ msgstr "プロンプトの保存に失敗しました"
 msgid "Failed to save team"
 msgstr "チームの保存に失敗しました"
 
-msgid "Failed to send"
-msgstr "送信に失敗しました"
-
 msgid "Failed to send feedback"
 msgstr "フィードバックの送信に失敗しました"
 

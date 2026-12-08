@@ -9056,9 +9056,6 @@ msgstr "保存提示词失败"
 msgid "Failed to save team"
 msgstr "保存团队失败"
 
-msgid "Failed to send"
-msgstr "发送失败"
-
 msgid "Failed to send feedback"
 msgstr "发送反馈失败"
 
