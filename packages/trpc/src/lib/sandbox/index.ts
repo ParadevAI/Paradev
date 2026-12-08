@@ -26,7 +26,7 @@ export {
 	type ReportSandboxBoxPressureOutcome,
 	reportSandboxBoxPressure,
 } from "./box-pressure";
-export { buildSandboxClaim } from "./claim";
+export { boxVcpus, buildSandboxClaim } from "./claim";
 export { deriveSandboxCredentials } from "./credentials";
 export {
 	listRemoteBranches,

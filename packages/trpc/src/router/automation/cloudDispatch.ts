@@ -17,6 +17,7 @@ import { and, eq } from "drizzle-orm";
 import { resolveMachineSize } from "../../lib/billing/plan";
 import { cloudAccess } from "../../lib/cloud-guards";
 import {
+	boxVcpus,
 	environmentRepositoryRows,
 	primaryRepository,
 	SandboxUnavailableError,
@@ -28,6 +29,7 @@ import {
 	sendCloudWorkspaceCreated,
 	sendCloudWorkspaceCreateFailed,
 } from "../cloud-workspace/activation";
+import { assertMayBoot } from "../cloud-workspace/meter";
 import { startCloudWorkspace } from "../cloud-workspace/start";
 import { failCloudWorkspace } from "../cloud-workspace/transition";
 import {
@@ -315,6 +317,9 @@ export async function reachablePin(
 			"the pinned cloud workspace is still provisioning",
 			"cloud_not_ready",
 		);
+	}
+	if (row.status === "asleep") {
+		await assertMayBoot(row.organizationId, await boxVcpus(row));
 	}
 	try {
 		const { hostTarget } = await wakeCloudWorkspace(row);
