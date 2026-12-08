@@ -5,7 +5,7 @@ import { getPresetById } from "@superset/shared/host-agent-presets";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
@@ -80,9 +80,14 @@ export function NewChatWidget({
 		(state) => state.setBaseBranch,
 	);
 
-	const { targets, defaultTarget } = useNewChatTargets(workspaces);
+	const {
+		targets,
+		defaultTarget,
+		isResolving: targetsResolving,
+	} = useNewChatTargets(workspaces);
 	const selectedTarget =
 		targets.find((target) => target.key === targetKey) ?? defaultTarget;
+	const awaitingTarget = !selectedTarget && targetsResolving;
 	const isCloudTarget = selectedTarget?.kind === "cloud";
 	const isSessionTarget = selectedTarget?.projectId === null;
 	const cloudOnlyScope = useWorkspaceScope() === "cloud";
@@ -212,10 +217,16 @@ export function NewChatWidget({
 		draft.clear();
 	};
 
+	const heldMessage = useRef<PromptInputMessage | null>(null);
+
 	const submit = async (message: PromptInputMessage) => {
 		if (sending.current) return;
 		sending.current = true;
 		setIsHoldingSend(true);
+		if (awaitingTarget) {
+			heldMessage.current = message;
+			return;
+		}
 		try {
 			await send(message);
 		} finally {
@@ -223,6 +234,21 @@ export function NewChatWidget({
 			setIsHoldingSend(false);
 		}
 	};
+
+	const sendHeldMessage = useEffectEvent(async () => {
+		const message = heldMessage.current;
+		if (!message) return;
+		heldMessage.current = null;
+		try {
+			await send(message);
+		} finally {
+			sending.current = false;
+			setIsHoldingSend(false);
+		}
+	});
+	useEffect(() => {
+		if (!awaitingTarget) void sendHeldMessage();
+	}, [awaitingTarget]);
 
 	const send = async (message: PromptInputMessage) => {
 		posthog.capture("chat_message_sent", {
@@ -296,17 +322,22 @@ export function NewChatWidget({
 	// structure yet, so the chip is the place itself. The repo it clones comes
 	// from the environment.
 	const headerChips = [
-		isCloudTarget
-			? {
-					id: "project",
-					label: t({ message: "Cloud" }),
-				}
-			: {
-					id: "project",
-					label: selectedTarget?.projectName ?? t({ message: "No project" }),
-					avatar: !isSessionTarget,
-					iconUri: selectedTarget?.projectIconUrl ?? undefined,
-				},
+		...(awaitingTarget
+			? []
+			: [
+					isCloudTarget
+						? {
+								id: "project",
+								label: t({ message: "Cloud" }),
+							}
+						: {
+								id: "project",
+								label:
+									selectedTarget?.projectName ?? t({ message: "No project" }),
+								avatar: !isSessionTarget,
+								iconUri: selectedTarget?.projectIconUrl ?? undefined,
+							},
+				]),
 		...(isCloudTarget
 			? [
 					{
