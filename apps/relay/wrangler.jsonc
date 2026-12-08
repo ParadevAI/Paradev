@@ -40,7 +40,7 @@
 		"traces": {
 			"enabled": true,
 			"destinations": ["axiom-traces", "sazabi-traces"],
-			"head_sampling_rate": 0.05,
+			"head_sampling_rate": 0.01,
 			"persist": false
 		}
 	}
