@@ -3,15 +3,19 @@ import { SUPPORTED_LOCALES } from "@superset/i18n";
 import { COMPANY } from "@superset/shared/constants";
 import * as blog from "@/lib/blog";
 import * as compare from "@/lib/compare";
+import { themeListings } from "@/lib/marketplace";
+import { INDEXED_PROFILE_MAX_RANK } from "@/lib/profile-indexing";
 
 // Exercise the real content inventory without calling the production API.
+const sampleHandles = [
+	{ handle: "example-engineer", lastPublishedAt: new Date("2026-09-01") },
+	{ handle: "undated-engineer", lastPublishedAt: null },
+	{ handle: "openai", lastPublishedAt: null },
+];
+let publicHandles = sampleHandles;
 mock.module("@/app/[lang]/utils/fetchLeaderboard", () => ({
 	fetchParticipant: async () => null,
-	fetchPublicHandles: async () => [
-		{ handle: "example-engineer", lastPublishedAt: new Date("2026-09-01") },
-		{ handle: "undated-engineer", lastPublishedAt: null },
-		{ handle: "openai", lastPublishedAt: null },
-	],
+	fetchPublicHandles: async () => publicHandles,
 }));
 
 const {
@@ -136,6 +140,37 @@ describe("marketing sitemap groups", () => {
 		expect(profiles.map((entry) => entry.url)).not.toContain(
 			`${COMPANY.MARKETING_URL}/openai`,
 		);
+	});
+
+	test("lists only profiles within the indexed rank cutoff", async () => {
+		publicHandles = Array.from(
+			{ length: INDEXED_PROFILE_MAX_RANK + 20 },
+			(_, index) => ({
+				handle: `engineer-${index + 1}`,
+				lastPublishedAt: null,
+			}),
+		);
+		try {
+			const urls = (await buildSitemapGroups()).profiles.map(
+				(entry) => entry.url,
+			);
+			expect(urls).toHaveLength(INDEXED_PROFILE_MAX_RANK);
+			expect(urls.at(-1)).toBe(
+				`${COMPANY.MARKETING_URL}/engineer-${INDEXED_PROFILE_MAX_RANK}`,
+			);
+		} finally {
+			publicHandles = sampleHandles;
+		}
+	});
+
+	test("lists each theme once at its English URL", async () => {
+		const { marketplace } = await buildSitemapGroups();
+		expect(marketplace.map((entry) => entry.url)).toEqual(
+			themeListings.map(
+				(theme) => `${COMPANY.MARKETING_URL}/marketplace/themes/${theme.slug}`,
+			),
+		);
+		expect(marketplace.every((entry) => !entry.alternates)).toBe(true);
 	});
 
 	test("puts every URL in exactly one non-empty group", async () => {

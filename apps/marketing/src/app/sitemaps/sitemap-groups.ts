@@ -10,6 +10,7 @@ import { getComparisonPages } from "@/lib/compare";
 import { getAllLegalSlugs, getLegalPage } from "@/lib/legal";
 import { themeListings } from "@/lib/marketplace";
 import { getAllPeople } from "@/lib/people";
+import { INDEXED_PROFILE_MAX_RANK } from "@/lib/profile-indexing";
 
 async function listProfileHandles() {
 	"use cache";
@@ -281,9 +282,11 @@ export async function buildSitemapGroups(): Promise<
 		console.error("[marketing/sitemap] handles error:", error);
 		return [];
 	});
-	// A handle claimed before it was reserved has no page: the proxy only
-	// routes handles that pass isProfileHandle.
+	// Handles arrive in all-time token order, so a position is never better
+	// than the rank the profile page computes. A handle claimed before it was
+	// reserved has no page: the proxy only routes handles that pass isProfileHandle.
 	const profilePages: MetadataRoute.Sitemap = handles
+		.slice(0, INDEXED_PROFILE_MAX_RANK)
 		.filter((profile) => isProfileHandle(profile.handle))
 		.map((profile) => ({
 			url: `${baseUrl}/${profile.handle}`,
