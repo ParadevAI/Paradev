@@ -12,7 +12,7 @@ export interface WorkspacesHost {
 	isOnline: boolean;
 }
 
-const WORKSPACES_REFETCH_INTERVAL_MS = 30_000;
+export const WORKSPACES_REFETCH_INTERVAL_MS = 30_000;
 
 /**
  * Independent of the host's URL, so an offline host keeps its cached rows.
@@ -50,6 +50,45 @@ export interface HostWorkspacesState {
 const NO_WORKSPACES: HostWorkspaceItem[] = [];
 
 /**
+ * react-query's structural sharing treats every Date as changed, and each row
+ * has two, so without this an unchanged list notifies every subscriber.
+ */
+export function shareEqualRows(previous: unknown, next: unknown): unknown {
+	if (previous === next) return previous;
+	if (previous instanceof Date && next instanceof Date) {
+		return previous.getTime() === next.getTime() ? previous : next;
+	}
+	if (Array.isArray(previous) && Array.isArray(next)) {
+		const shared = next.map((value, index) =>
+			shareEqualRows(previous[index], value),
+		);
+		return previous.length === next.length &&
+			shared.every((value, index) => value === previous[index])
+			? previous
+			: shared;
+	}
+	if (isPlainObject(previous) && isPlainObject(next)) {
+		const keys = Object.keys(next);
+		const shared: Record<string, unknown> = {};
+		for (const key of keys)
+			shared[key] = shareEqualRows(previous[key], next[key]);
+		return keys.length === Object.keys(previous).length &&
+			keys.every((key) => key in previous && shared[key] === previous[key])
+			? previous
+			: shared;
+	}
+	return next;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		Object.getPrototypeOf(value) === Object.prototype
+	);
+}
+
+/**
  * One host's `workspace.list`. Only an online host is asked. The query
  * function never answers for an offline host: a retry runs the newest
  * options, and an empty answer there would replace the cached rows.
@@ -65,6 +104,7 @@ export function hostWorkspacesQueryOptions(
 		refetchInterval: WORKSPACES_REFETCH_INTERVAL_MS,
 		retry: 1,
 		networkMode: "always" as const,
+		structuralSharing: shareEqualRows,
 		queryFn: () => list(hostUrl),
 	};
 }

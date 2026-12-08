@@ -2,6 +2,7 @@ import type { TagFolderSettingInput } from "@superset/shared/workspace-tag-folde
 import { type UseQueryResult, useQueries } from "@tanstack/react-query";
 import { useCallback } from "react";
 import type { WorkspacesHost } from "@/hooks/useHostWorkspaces";
+import { useSameMap } from "@/hooks/useSameMap";
 import { useStableHosts } from "@/hooks/useStableHosts";
 import {
 	getHostServiceClientByUrl,
@@ -47,7 +48,7 @@ export function useHostTagFolders(
 		[stableHosts],
 	);
 
-	return useQueries({
+	const byHost = useQueries({
 		queries: stableHosts.map((host) => {
 			const hostUrl = hostServiceUrl(host.organizationId, host.machineId);
 			return {
@@ -62,4 +63,5 @@ export function useHostTagFolders(
 		}),
 		combine,
 	});
+	return useSameMap(byHost);
 }

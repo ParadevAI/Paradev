@@ -8,6 +8,7 @@ import {
 import {
 	getHostWorkspacesQueryKey,
 	type HostWorkspaceRow,
+	shareEqualRows,
 } from "@/hooks/useHostWorkspaces";
 import { type OrgHost, useOrgHosts } from "@/hooks/useOrgHosts";
 import { type SandboxTarget, useSandboxAccess } from "@/hooks/useSandboxAccess";
@@ -27,6 +28,7 @@ function sandboxWorkspacesQuery(target: SandboxTarget, organizationId: string) {
 	return {
 		queryKey: getHostWorkspacesQueryKey(target.workspaceId, organizationId),
 		refetchInterval: SANDBOX_REFETCH_INTERVAL_MS,
+		structuralSharing: shareEqualRows,
 		retry: 1,
 		networkMode: "always" as const,
 		queryFn: async (): Promise<HostWorkspaceRow[]> => {
@@ -108,6 +110,7 @@ export function useWorkspaceHost(
 				),
 				enabled: workspaceId !== null,
 				staleTime: 30_000,
+				structuralSharing: shareEqualRows,
 				retry: 1,
 				networkMode: "always" as const,
 				queryFn: async (): Promise<HostWorkspaceRow[]> =>
