@@ -1498,6 +1498,9 @@ msgstr "{size}, {memory} ГБ"
 msgid "{skipped, plural, one {# skipped} other {# skipped}}"
 msgstr "{skipped, plural, one {# пропущено} few {# пропущено} many {# пропущено} other {# пропущено}}"
 
+msgid "{spent} of {limit} used"
+msgstr "Використано {spent} із {limit}"
+
 msgid "{starCount} stars and counting"
 msgstr "{starCount} зірок, і це не межа"
 

@@ -1504,6 +1504,9 @@ msgstr "{size}, {memory} GB"
 msgid "{skipped, plural, one {# skipped} other {# skipped}}"
 msgstr "{skipped, plural, one {# přeskočeno} few {# přeskočeno} many {# přeskočeno} other {# přeskočeno}}"
 
+msgid "{spent} of {limit} used"
+msgstr "Využito {spent} z {limit}"
+
 msgid "{starCount} stars and counting"
 msgstr "{starCount} hvězd a přibývá"
 

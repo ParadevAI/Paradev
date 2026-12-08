@@ -2,7 +2,12 @@ import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 import { agentRouterUrl, callRouter, type RouterCaller } from "./client";
 import { syncRouteState } from "./route-state";
-import type { RouterAccount, RouterMember, RouterUsage } from "./types";
+import type {
+	RouterAccount,
+	RouterMember,
+	RouterPdevUsage,
+	RouterUsage,
+} from "./types";
 
 const READ_TIMEOUT_MS = 20_000;
 const DAYS = z.number().int().min(1).max(365).default(30);
@@ -188,6 +193,18 @@ export const agentRouterRouter = router({
 			callRouter<RouterUsage>(
 				caller(ctx),
 				`/v1/me/usage?days=${input?.days ?? 30}`,
+			),
+		),
+
+	pdevUsage: queryProcedure
+		.meta({ timeoutMs: READ_TIMEOUT_MS })
+		.input(z.object({ sessionId: z.string().min(1).nullish() }).nullish())
+		.query(({ ctx, input }) =>
+			callRouter<RouterPdevUsage>(
+				caller(ctx),
+				input?.sessionId
+					? `/v1/me/pdev/usage?session=${encodeURIComponent(input.sessionId)}`
+					: "/v1/me/pdev/usage",
 			),
 		),
 

@@ -1504,6 +1504,9 @@ msgstr "{size}, {memory} GB"
 msgid "{skipped, plural, one {# skipped} other {# skipped}}"
 msgstr "{skipped, plural, one {# dilewati} other {# dilewati}}"
 
+msgid "{spent} of {limit} used"
+msgstr "{spent} dari {limit} terpakai"
+
 msgid "{starCount} stars and counting"
 msgstr "{starCount} star dan terus bertambah"
 

@@ -47,6 +47,24 @@ export interface RouterUsage {
 	byModel: (UsageTotals & { model: string })[];
 }
 
+export interface RouterPdevWindow extends RouterQuotaWindow {
+	spentUsd: number;
+	limitUsd: number;
+}
+
+export interface RouterPdevUsage {
+	linked: boolean;
+	windows: RouterPdevWindow[];
+	session: {
+		id: string;
+		model: string;
+		contextUsed: number;
+		contextSize: number | null;
+		requests: number;
+		costUsd: number;
+	} | null;
+}
+
 export interface RouterMemberAccount extends RouterAccount {
 	requests30d: number;
 	tokens30d: number;

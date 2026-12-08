@@ -1504,6 +1504,9 @@ msgstr "{size}, {memory} GB"
 msgid "{skipped, plural, one {# skipped} other {# skipped}}"
 msgstr "{skipped, plural, one {# bỏ qua} other {# bỏ qua}}"
 
+msgid "{spent} of {limit} used"
+msgstr "Đã dùng {spent} trên {limit}"
+
 msgid "{starCount} stars and counting"
 msgstr "{starCount} star và còn tăng"
 

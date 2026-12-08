@@ -1504,6 +1504,9 @@ msgstr "{size}、{memory} GB"
 msgid "{skipped, plural, one {# skipped} other {# skipped}}"
 msgstr "{skipped, plural, one {#件スキップ} other {#件スキップ}}"
 
+msgid "{spent} of {limit} used"
+msgstr "{limit} 中 {spent} を使用済み"
+
 msgid "{starCount} stars and counting"
 msgstr "スター{starCount}件、まだ増えています"
 
