@@ -9,7 +9,7 @@ export const FIRST_PARTY_MANIFESTS = {
 	"github": {
 		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
 		"name": "github",
-		"version": "1.0.4",
+		"version": "1.1.0",
 		"description": "Work with issues, pull requests, and CI across your repositories.",
 		"author": {
 			"name": "Paradev",
@@ -52,6 +52,10 @@ export const FIRST_PARTY_MANIFESTS = {
 			{
 				"name": "issue-triage",
 				"description": "Triage a GitHub issue into something actionable — reproduce the claim, find duplicates, judge severity, and apply labels, milestone, and assignee. Use when the user asks to triage an issue, sort the backlog, deal with new issues, check whether a bug is already reported, or says \"what should we do with this issue\"."
+			},
+			{
+				"name": "pr-review",
+				"description": "Review a pull request and post the result on GitHub the way a review bot does — inline comments on the reviewed commit, one summary comment with a confidence score out of 5, fixed findings resolved, and a check run other checks can gate on. Use when asked to review a PR, when an automation fires on a pull request being opened or pushed to, in place of a review bot such as Greptile, or to re-review after new commits."
 			}
 		]
 	} as const,
