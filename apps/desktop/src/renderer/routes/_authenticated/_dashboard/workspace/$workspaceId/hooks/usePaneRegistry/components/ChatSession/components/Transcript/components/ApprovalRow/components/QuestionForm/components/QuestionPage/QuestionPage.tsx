@@ -44,8 +44,8 @@ export function QuestionPage({
 	const invalid = isInvalidNumber(field, values[field.id]);
 
 	return (
-		<div className="flex flex-col gap-3">
-			<div className="flex flex-col gap-1">
+		<div className="-mx-3 flex flex-col gap-3">
+			<div className="flex flex-col gap-1 px-3">
 				<p className="text-[15px] font-medium leading-snug text-foreground wrap-anywhere">
 					{question}
 				</p>
@@ -55,7 +55,7 @@ export function QuestionPage({
 					</p>
 				)}
 			</div>
-			<div className="-mx-3 flex flex-col gap-1">
+			<div className="flex flex-col gap-1">
 				{choices.map((option, index) => {
 					const picked = isPicked(option.value);
 					return (

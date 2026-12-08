@@ -156,13 +156,16 @@ const pendingCardFits =
 			await expect(rect.left).toBeGreaterThanOrEqual(box.left);
 			await expect(rect.right).toBeLessThanOrEqual(box.right);
 		}
-		const textWidth = card.clientWidth - 32;
+		const question = card.querySelector("p");
+		if (!question) throw new Error("question text not found");
+		const textWidth = question.getBoundingClientRect().width;
 		for (const option of card.querySelectorAll("button[aria-pressed]")) {
-			const column = option.querySelector(".flex-1");
-			if (!column) throw new Error("option text not found");
-			await expect(
-				textWidth - column.getBoundingClientRect().width,
-			).toBeLessThanOrEqual(MAX_OPTION_INSET);
+			const column = Math.max(
+				...[...option.children].map(
+					(child) => child.getBoundingClientRect().width,
+				),
+			);
+			await expect(textWidth - column).toBeLessThanOrEqual(MAX_OPTION_INSET);
 		}
 		const input = card.querySelector("input");
 		if (!input) throw new Error("text answer not found");
