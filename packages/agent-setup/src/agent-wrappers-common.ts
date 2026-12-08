@@ -262,7 +262,7 @@ if [ -n "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ] && [ "$ANTHROPIC_BASE_URL" = "$S
 fi
 unset SUPERSET_ROUTED_ANTHROPIC_BASE_URL
 superset_router_url=""
-if [ -n "$SUPERSET_HOME_DIR" ] && [ -n "$SUPERSET_ORGANIZATION_ID" ] && [ -z "$SUPERSET_AGENT_ROUTER_OFF" ] \\
+if [ -n "$SUPERSET_HOME_DIR" ] && [ -n "$SUPERSET_ORGANIZATION_ID" ] \\
   && [ -z "$ANTHROPIC_BASE_URL" ] && [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-claude" ] \\
   && { [ -n "$SUPERSET_SANDBOX_WORKSPACE_ID" ] || [ -x ${bin} ]; }; then
   superset_router_url="$(cat "$SUPERSET_HOME_DIR/state/agent-router-claude-$SUPERSET_ORGANIZATION_ID" 2>/dev/null)"

@@ -78,11 +78,12 @@ Accounts in Paradev's router come first. They are stored once per person in the 
 (`AGENT_ROUTER_URL`), not on a machine, and host-service's `agentRouter` procedures manage them.
 When the person has a working router account for an agent, host-service writes the router URL to
 `$SUPERSET_HOME_DIR/state/agent-router-<agent>-<organizationId>` and the wrapper sends that agent's
-calls to the router, which tries the person's accounts in order. If the person makes a local login
-the default, `state/agent-local-default-<agent>` exists and the wrapper skips the router. The local profiles below are the fallback when
-there is no router account. Set `SUPERSET_AGENT_ROUTER_OFF=1` to skip the router for one launch,
-or export your own `ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`, which always wins. Claude Code shows
-a notice that claude.ai connectors are off while it uses an API key helper.
+calls to the router, which tries the person's accounts in order. This includes an agent config with
+its own key or config dir. If the person makes a local login the default,
+`state/agent-local-default-<agent>` exists and the wrapper skips the router. The local profiles below
+are the fallback when there is no router account. Your own `ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`
+always wins. Claude Code shows a notice that claude.ai connectors are off while it uses an API key
+helper.
 
 Because those CLIs read *everything* from their active config dir, a second dir would otherwise
 mean a second, empty setup. `packages/agent-setup/src/provider-profiles.ts` provisions each

@@ -50,7 +50,7 @@ _superset_configure_project_trust
 
 # The box firewall rewrites headers and breaks WebSocket upgrades, so stay on HTTP.
 _superset_configure_router() {
-  [ -n "${SUPERSET_HOME_DIR:-}" ] && [ -n "${SUPERSET_ORGANIZATION_ID:-}" ] && [ -z "${SUPERSET_AGENT_ROUTER_OFF:-}" ] && [ -z "${OPENAI_BASE_URL:-}" ] || return 0
+  [ -n "${SUPERSET_HOME_DIR:-}" ] && [ -n "${SUPERSET_ORGANIZATION_ID:-}" ] && [ -z "${OPENAI_BASE_URL:-}" ] || return 0
   [ -n "${SUPERSET_SANDBOX_WORKSPACE_ID:-}" ] || [ -x "{{SUPERSET_BIN}}" ] || return 0
   [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-codex" ] || return 0
   # The user's own provider stays.

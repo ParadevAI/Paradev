@@ -93,16 +93,6 @@ export function resolveHostAgentConfig(
 	return null;
 }
 
-/** A config that sets one of these brings its own account, so the router stays out. */
-const OWN_ACCOUNT_ENV = [
-	"CLAUDE_CONFIG_DIR",
-	"CLAUDE_CODE_OAUTH_TOKEN",
-	"ANTHROPIC_API_KEY",
-	"ANTHROPIC_AUTH_TOKEN",
-	"CODEX_HOME",
-	"OPENAI_API_KEY",
-];
-
 /**
  * The account env an agent config launches under. The Usage tab's default
  * account supplies `CLAUDE_CONFIG_DIR` / `CODEX_HOME`, and per-agent env
@@ -113,13 +103,7 @@ export function agentLaunchEnv(
 	db: HostDb,
 	config: Pick<ResolvedHostAgentConfig, "presetId" | "env">,
 ): Record<string, string> {
-	return {
-		...resolveDefaultAccountEnv(db, config.presetId),
-		...(OWN_ACCOUNT_ENV.some((name) => config.env[name])
-			? { SUPERSET_AGENT_ROUTER_OFF: "1" }
-			: {}),
-		...config.env,
-	};
+	return { ...resolveDefaultAccountEnv(db, config.presetId), ...config.env };
 }
 
 export function chatLaunchPresetId(

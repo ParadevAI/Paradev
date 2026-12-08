@@ -72,10 +72,7 @@ describe("terminalHarnessSession", () => {
 				sessionId: "s-1",
 				worktreePath: "/work/tree",
 				reportedPath: "/home/a/.claude/projects/x/s-1.jsonl",
-				env: {
-					CLAUDE_CONFIG_DIR: "/home/a/.claude-work",
-					SUPERSET_AGENT_ROUTER_OFF: "1",
-				},
+				env: { CLAUDE_CONFIG_DIR: "/home/a/.claude-work" },
 			},
 			endedAt: null,
 		});
