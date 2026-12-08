@@ -1996,13 +1996,6 @@ msgstr "Работающая машина перезапустится. Файл
 msgid "A selection of integrations curated by our team."
 msgstr "Подборка интеграций от нашей команды."
 
-#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
-msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
-msgstr "Отдельный профиль с оплатой за токены. Ключ остаётся в CLI {0}."
-
-msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
-msgstr "Отдельный профиль, использующий ваши навыки, плагины, серверы MCP и настройки."
-
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Ключ задач — от 1 до 5 букв или цифр, первая — буква."
 
@@ -16488,9 +16481,6 @@ msgstr "Продуктивность"
 msgid "Products"
 msgstr "Продукты"
 
-msgid "Profile name"
-msgstr "Имя профиля"
-
 msgid "Programmatic control"
 msgstr "Программное управление"
 
@@ -23474,9 +23464,6 @@ msgstr "Сценарии"
 
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "Используйте Claude Code, Codex или любого кодового агента. Выбирайте под задачу или запускайте несколько рядом."
-
-msgid "Use for new agents"
-msgstr "Использовать для новых агентов"
 
 msgid "Use global default"
 msgstr "Использовать общий по умолчанию"

@@ -2,7 +2,7 @@ import type { UsageLogins } from "../../hooks/useHostUsageLogins";
 import type { AccountCredentialKind } from "../apiBilling";
 import type { ManagedAgent } from "../visibleQuotaAgents";
 
-export interface FoundLogin {
+interface FoundLogin {
 	selection: string | null;
 	label: string;
 	credentialKind: AccountCredentialKind;

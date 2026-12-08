@@ -11,8 +11,6 @@ import {
 } from "@superset/ui/dialog";
 import { Input } from "@superset/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { RadioGroup, RadioGroupItem } from "@superset/ui/radio-group";
-import { toast } from "@superset/ui/sonner";
 import { useEffect, useId, useRef, useState } from "react";
 import {
 	LuArrowLeft,
@@ -31,13 +29,8 @@ import {
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import type { UsageLogins } from "../../hooks/useHostUsageLogins";
 import { useHostUsageLogins } from "../../hooks/useHostUsageLogins";
-import { useSetDefaultUsageAccount } from "../../hooks/useSetDefaultUsageAccount";
-import { addAccountCommand } from "../../utils/addAccountCommand";
 import type { AccountCredentialKind } from "../../utils/apiBilling";
-import {
-	type FoundLogin,
-	findCompletedLogin,
-} from "../../utils/findCompletedLogin";
+import { findCompletedLogin } from "../../utils/findCompletedLogin";
 import { switchSignInCommand } from "../../utils/switchSignInCommand";
 import type { ManagedAgent } from "../../utils/visibleQuotaAgents";
 
@@ -50,28 +43,15 @@ export interface SwitchSignInTarget {
 	label: string;
 }
 
-function slugify(name: string): string {
-	return (
-		name
-			.toLowerCase()
-			.replace(/[^a-z0-9-]+/g, "-")
-			.replace(/^-+|-+$/g, "") || "work"
-	);
-}
-
 interface AddAccountDialogProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	hostUrl: string | null;
-	/** Agent being added; the per-agent Add buttons preselect it. */
 	agent: ManagedAgent;
 	/** Called once when the new sign-in is detected, to refresh quota. */
 	onAccountAdded: () => void;
-	/** Called after "Use for new agents" makes the added account the default;
-	 * the owner toasts, or offers to restart running agents onto it. */
-	onDefaultSwitched: (accountLabel: string) => void;
 	/** When set, the dialog re-signs this existing login instead of adding a
-	 * separate profile. */
+	 * Claude subscription. */
 	switchTarget?: SwitchSignInTarget | null;
 	cloudEnabled: boolean;
 }
@@ -82,7 +62,6 @@ export function AddAccountDialog({
 	hostUrl,
 	agent,
 	onAccountAdded,
-	onDefaultSwitched,
 	switchTarget = null,
 	cloudEnabled,
 }: AddAccountDialogProps) {
@@ -91,53 +70,44 @@ export function AddAccountDialog({
 	const [terminalAttempt, setTerminalAttempt] = useState(0);
 	const [terminalRunning, setTerminalRunning] = useState(false);
 	const [commandSucceeded, setCommandSucceeded] = useState(false);
-	const billingId = useId();
 	const nameId = useId();
 	const [name, setName] = useState("work");
-	const [credentialKind, setCredentialKind] =
-		useState<AccountCredentialKind>("subscription");
 	const [copied, setCopied] = useState(false);
-	const [found, setFound] = useState<FoundLogin | null>(null);
+	const [foundLabel, setFoundLabel] = useState<string | null>(null);
 	const baselineRef = useRef<UsageLogins | null>(null);
 	const [saving, setSaving] = useState(false);
 	const [saveError, setSaveError] = useState<string | null>(null);
-	const usesSetupToken =
-		agent === "claude" && credentialKind === "subscription" && !switchTarget;
-	const slug = slugify(name);
-
 	const loginsQuery = useHostUsageLogins(
 		hostUrl,
-		open && !found && !usesSetupToken,
+		open && !foundLabel && !!switchTarget,
 	);
-	const setDefault = useSetDefaultUsageAccount(hostUrl);
 
 	// The first poll result after opening is the baseline; anything beyond it
 	// is the sign-in we are waiting for.
 	useEffect(() => {
 		if (!open) {
 			baselineRef.current = null;
-			setFound(null);
+			setFoundLabel(null);
 			setCopied(false);
 			setTerminalAttempt(0);
 			setTerminalRunning(false);
 			setCommandSucceeded(false);
-			setCredentialKind("subscription");
 			setSaving(false);
 			setSaveError(null);
 			return;
 		}
-		if (usesSetupToken) return;
+		if (!switchTarget) return;
 		const logins = loginsQuery.data;
 		if (!logins) return;
 		if (!baselineRef.current) {
 			baselineRef.current = logins;
 			return;
 		}
-		if (found || (terminalAttempt > 0 && !commandSucceeded)) return;
+		if (foundLabel || (terminalAttempt > 0 && !commandSucceeded)) return;
 
 		const provisionProfile = (selection: string) => {
 			// Shares the default account's skills, plugins, MCP servers, and
-			// settings into the new profile dir — a bare login there would boot
+			// settings into the profile dir — a bare login there would boot
 			// the CLI on an empty install (and, for Claude, into the first-boot
 			// wizard).
 			if (!hostUrl) return;
@@ -146,19 +116,16 @@ export function AddAccountDialog({
 				.catch(() => {});
 		};
 
-		const selection = switchTarget
-			? switchTarget.selection
-			: `${logins.homeDir}/.${agent}-${slug}`;
 		const fresh = findCompletedLogin({
 			agent,
-			credentialKind: switchTarget?.credentialKind ?? credentialKind,
-			selection,
+			credentialKind: switchTarget.credentialKind,
+			selection: switchTarget.selection,
 			baseline: baselineRef.current,
 			current: logins,
 			commandSucceeded,
 		});
 		if (fresh) {
-			setFound(fresh);
+			setFoundLabel(fresh.label);
 			onAccountAdded();
 			if (fresh.selection) provisionProfile(fresh.selection);
 		}
@@ -166,15 +133,12 @@ export function AddAccountDialog({
 		open,
 		loginsQuery.data,
 		agent,
-		credentialKind,
 		switchTarget,
-		found,
+		foundLabel,
 		onAccountAdded,
 		hostUrl,
 		terminalAttempt,
 		commandSucceeded,
-		slug,
-		usesSetupToken,
 	]);
 
 	const saveTokenAccount = async (token: string) => {
@@ -187,7 +151,7 @@ export function AddAccountDialog({
 				hostUrl,
 			).agentRouter.addClaudeToken.mutate({ token, label });
 			onAccountAdded();
-			setFound({ label, selection: null, credentialKind: "subscription" });
+			setFoundLabel(label);
 		} catch (error) {
 			setCommandSucceeded(false);
 			setSaveError(errorMessage(error));
@@ -208,11 +172,10 @@ export function AddAccountDialog({
 		setSaveError(t({ message: "No token found. Try again." }));
 	};
 
-	const command = usesSetupToken
-		? SETUP_TOKEN_COMMAND
-		: switchTarget
-			? switchSignInCommand({ ...switchTarget, agent })
-			: addAccountCommand(slug);
+	const command = switchTarget
+		? switchSignInCommand({ ...switchTarget, agent })
+		: SETUP_TOKEN_COMMAND;
+
 	const copyCommand = () => {
 		void navigator.clipboard.writeText(command).then(() => {
 			setCopied(true);
@@ -232,7 +195,7 @@ export function AddAccountDialog({
 
 	const loginStatus = (
 		<output className="min-w-0 text-xs text-muted-foreground">
-			{(terminalRunning || (commandSucceeded && !usesSetupToken)) && (
+			{(terminalRunning || (commandSucceeded && switchTarget)) && (
 				<span className="flex items-center gap-2">
 					<SpinningIcon
 						icon={LuLoaderCircle}
@@ -293,7 +256,7 @@ export function AddAccountDialog({
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-				{terminalAttempt > 0 && !switchTarget && !found && (
+				{terminalAttempt > 0 && !switchTarget && !foundLabel && (
 					<Button
 						variant="ghost"
 						size="sm"
@@ -320,29 +283,19 @@ export function AddAccountDialog({
 					<DialogDescription
 						className={terminalAttempt > 0 ? "sr-only" : undefined}
 					>
-						{usesSetupToken && cloudEnabled ? (
-							<Trans>Works on this machine and in cloud workspaces.</Trans>
-						) : (
-							(switchDescription ??
-							(credentialKind === "api_key" ? (
-								<Trans>
-									A separate pay-per-token profile. The key stays in the{" "}
-									{QUOTA_AGENT_LABELS[agent]} CLI.
-								</Trans>
+						{switchDescription ??
+							(cloudEnabled ? (
+								<Trans>Works on this machine and in cloud workspaces.</Trans>
 							) : (
-								<Trans>
-									A separate profile that shares your skills, plugins, MCP
-									servers, and settings.
-								</Trans>
-							)))
-						)}
+								<Trans>Opens your browser. Uses your Claude plan.</Trans>
+							))}
 					</DialogDescription>
 				</DialogHeader>
 
-				{found ? (
+				{foundLabel ? (
 					<div className="flex min-w-0 flex-col gap-3">
 						<div className="rounded-md border bg-card/40 p-3 text-sm">
-							<span className="font-medium">{found.label}</span>{" "}
+							<span className="font-medium">{foundLabel}</span>{" "}
 							{switchTarget ? (
 								<Trans>is now signed in here.</Trans>
 							) : (
@@ -353,41 +306,18 @@ export function AddAccountDialog({
 							<Button variant="ghost" onClick={() => onOpenChange(false)}>
 								<Trans>Done</Trans>
 							</Button>
-							{!switchTarget && found.selection !== null && (
-								<Button
-									disabled={setDefault.isPending}
-									onClick={() => {
-										setDefault.mutate(
-											{ agent, selection: found.selection },
-											{
-												onSuccess: () => {
-													onDefaultSwitched(found.label);
-													onOpenChange(false);
-												},
-												onError: (error) => toast.error(errorMessage(error)),
-											},
-										);
-									}}
-								>
-									<Trans>Use for new agents</Trans>
-								</Button>
-							)}
 						</div>
 					</div>
 				) : (
 					<div className="flex min-w-0 flex-col gap-3">
 						{!switchTarget && terminalAttempt === 0 && (
-							<div className="flex flex-col gap-4 py-2">
+							<div className="py-2">
 								<div className="flex items-center gap-2">
 									<label
 										htmlFor={nameId}
 										className="w-24 shrink-0 text-sm text-muted-foreground"
 									>
-										{usesSetupToken ? (
-											<Trans>Name</Trans>
-										) : (
-											<Trans>Profile name</Trans>
-										)}
+										<Trans>Name</Trans>
 									</label>
 									<Input
 										id={nameId}
@@ -396,41 +326,6 @@ export function AddAccountDialog({
 										className="h-9 min-w-0 flex-1 text-sm"
 										placeholder="work"
 									/>
-								</div>
-								<div className="flex items-center gap-2">
-									<span className="w-24 shrink-0 text-sm text-muted-foreground">
-										<Trans>Billing</Trans>
-									</span>
-									<RadioGroup
-										value={credentialKind}
-										onValueChange={(value) =>
-											setCredentialKind(value as AccountCredentialKind)
-										}
-										className="flex items-center gap-4"
-									>
-										<label
-											htmlFor={`${billingId}-subscription`}
-											className="flex cursor-pointer items-center gap-2 text-sm"
-										>
-											<RadioGroupItem
-												id={`${billingId}-subscription`}
-												value="subscription"
-												className="size-3.5"
-											/>
-											<Trans>Subscription</Trans>
-										</label>
-										<label
-											htmlFor={`${billingId}-api_key`}
-											className="flex cursor-pointer items-center gap-2 text-sm"
-										>
-											<RadioGroupItem
-												id={`${billingId}-api_key`}
-												value="api_key"
-												className="size-3.5"
-											/>
-											<Trans>API key</Trans>
-										</label>
-									</RadioGroup>
 								</div>
 							</div>
 						)}
@@ -444,8 +339,7 @@ export function AddAccountDialog({
 											{switchTarget?.label ?? name}
 										</span>
 										<span className="shrink-0 text-muted-foreground">
-											{(switchTarget?.credentialKind ?? credentialKind) ===
-											"api_key" ? (
+											{switchTarget?.credentialKind === "api_key" ? (
 												<Trans>API key</Trans>
 											) : (
 												<Trans>Subscription</Trans>
@@ -462,7 +356,7 @@ export function AddAccountDialog({
 										key={terminalAttempt}
 										command={command}
 										onExit={(exitCode, screen) => {
-											if (usesSetupToken) {
+											if (!switchTarget) {
 												handleSetupTokenExit(exitCode, screen);
 												return;
 											}
@@ -512,9 +406,7 @@ export function AddAccountDialog({
 								{!terminalRunning && !saving && (
 									<Button
 										size="sm"
-										disabled={
-											!hostUrl || (!usesSetupToken && !loginsQuery.data)
-										}
+										disabled={!hostUrl || (!!switchTarget && !loginsQuery.data)}
 										onClick={() => {
 											setSaveError(null);
 											setCommandSucceeded(false);

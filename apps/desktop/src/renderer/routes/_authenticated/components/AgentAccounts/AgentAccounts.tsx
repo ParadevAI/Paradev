@@ -344,10 +344,6 @@ export function AgentAccounts({
 				agent={agent}
 				switchTarget={switchTarget}
 				hostUrl={hostUrl}
-				onDefaultSwitched={(accountLabel) => {
-					void routerQuery.invalidate();
-					void handleDefaultSwitched(accountLabel);
-				}}
 				onAccountAdded={refresh}
 				cloudEnabled={cloudEnabled}
 			/>

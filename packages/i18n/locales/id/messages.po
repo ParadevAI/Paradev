@@ -1996,13 +1996,6 @@ msgstr "Mesin yang sedang berjalan akan dimulai ulang. File dan perubahan yang b
 msgid "A selection of integrations curated by our team."
 msgstr "Pilihan integrasi yang dikurasi tim kami."
 
-#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
-msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
-msgstr "Profil terpisah yang ditagih per token. Kunci tetap berada di CLI {0}."
-
-msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
-msgstr "Profil terpisah yang berbagi skill, plugin, server MCP, dan pengaturan Anda."
-
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Kunci tugas terdiri dari 1 hingga 5 huruf atau angka dan diawali huruf."
 
@@ -16488,9 +16481,6 @@ msgstr "Produktivitas"
 msgid "Products"
 msgstr "Produk"
 
-msgid "Profile name"
-msgstr "Nama profil"
-
 msgid "Programmatic control"
 msgstr "Kontrol terprogram"
 
@@ -23474,9 +23464,6 @@ msgstr "Kasus penggunaan"
 
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "Pakai Claude Code, Codex, atau agen coding apa pun. Pilih per tugas atau jalankan beberapa berdampingan."
-
-msgid "Use for new agents"
-msgstr "Pakai untuk agen baru"
 
 msgid "Use global default"
 msgstr "Pakai bawaan global"

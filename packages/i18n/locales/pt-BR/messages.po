@@ -1996,13 +1996,6 @@ msgstr "Uma máquina em execução reinicia. Os arquivos e as alterações não 
 msgid "A selection of integrations curated by our team."
 msgstr "Uma seleção de integrações escolhidas pelo nosso time."
 
-#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
-msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
-msgstr "Um perfil separado cobrado por token. A chave fica na CLI do {0}."
-
-msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
-msgstr "Um perfil separado que compartilha suas skills, plugins, servidores MCP e configurações."
-
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Uma chave de tarefa tem de 1 a 5 letras ou números e começa com uma letra."
 
@@ -16488,9 +16481,6 @@ msgstr "Produtividade"
 msgid "Products"
 msgstr "Produtos"
 
-msgid "Profile name"
-msgstr "Nome do perfil"
-
 msgid "Programmatic control"
 msgstr "Controle programático"
 
@@ -23474,9 +23464,6 @@ msgstr "Casos de uso"
 
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "Use Claude Code, Codex ou qualquer agente de código. Escolha por tarefa ou rode vários lado a lado."
-
-msgid "Use for new agents"
-msgstr "Usar para novos agentes"
 
 msgid "Use global default"
 msgstr "Usar o padrão global"

@@ -1,1 +1,1 @@
-export { type FoundLogin, findCompletedLogin } from "./findCompletedLogin";
+export { findCompletedLogin } from "./findCompletedLogin";

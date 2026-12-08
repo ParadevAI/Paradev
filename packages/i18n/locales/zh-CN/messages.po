@@ -1996,13 +1996,6 @@ msgstr "正在运行的机器会重启。文件和未提交的更改会保留。
 msgid "A selection of integrations curated by our team."
 msgstr "我们团队精选的一组集成。"
 
-#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
-msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
-msgstr "按 token 计费的独立配置文件。密钥保存在 {0} CLI 中。"
-
-msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
-msgstr "共享你的技能、插件、MCP服务器和设置的独立配置文件。"
-
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "任务键为 1 到 5 个字母或数字，且以字母开头。"
 
@@ -16488,9 +16481,6 @@ msgstr "效率"
 msgid "Products"
 msgstr "产品"
 
-msgid "Profile name"
-msgstr "配置文件名称"
-
 msgid "Programmatic control"
 msgstr "编程控制"
 
@@ -23474,9 +23464,6 @@ msgstr "使用场景"
 
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "使用Claude Code、Codex或任何编码智能体。按任务选择，或让多个并行运行。"
-
-msgid "Use for new agents"
-msgstr "用于新智能体"
 
 msgid "Use global default"
 msgstr "使用全局默认值"
