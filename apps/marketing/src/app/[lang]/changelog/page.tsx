@@ -25,7 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 	);
 	const description = i18n._(
 		msg({
-			message: "The latest updates, improvements, and new features in Paradev.",
+			message:
+				"Paradev release notes, week by week: new features, fixes, and improvements across the desktop app, mobile apps, CLI, and cloud workspaces.",
 		}),
 	);
 	return {

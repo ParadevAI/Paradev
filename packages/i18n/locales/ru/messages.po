@@ -2542,8 +2542,8 @@ msgstr "Агенты, которые работают, пока вас нет"
 msgid "Agents use this account when they call Linear tools."
 msgstr "Агенты используют этот аккаунт, когда вызывают инструменты Linear."
 
-msgid "Aggregate agent usage across every developer on the Paradev leaderboard — tokens, cost, cache behaviour and which models people actually reach for."
-msgstr "Совокупное использование агентов всеми разработчиками в лидерборде Paradev — токены, стоимость, поведение кеша и модели, к которым люди действительно обращаются."
+msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
+msgstr "Совокупное использование агентов всеми разработчиками в лидерборде Paradev: токены, стоимость, использование кеша и модели, которые выбирают чаще всего."
 
 msgid "AI · Agent activity"
 msgstr "AI · активность агента"
@@ -3260,6 +3260,9 @@ msgstr "Argv для запуска агента."
 msgid "Articles and coverage about {productName}."
 msgstr "Статьи и публикации о {productName}."
 
+msgid "Articles and news coverage about {productName}, the open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "Статьи и публикации в СМИ о {productName}, рабочем пространстве с открытым исходным кодом для параллельного запуска Claude Code, Codex и других кодинг-агентов."
+
 msgid "Artifact"
 msgstr "Артефакт"
 
@@ -3872,8 +3875,8 @@ msgstr "навигационная цепочка"
 msgid "Breadcrumb"
 msgstr "Навигационная цепочка"
 
-msgid "Bring {companyName} to your team. Get in touch to learn more about enterprise plans and deployment options."
-msgstr "Подключите {companyName} для своей команды. Свяжитесь с нами, чтобы узнать больше о корпоративных тарифах и вариантах развёртывания."
+msgid "Bring {companyName} to your team, with a SOC 2 Type II report and a DPA. Get in touch to learn about enterprise plans, pricing, and deployment options."
+msgstr "Подключите {companyName} для своей команды, с отчётом SOC 2 Type II и DPA. Свяжитесь с нами, чтобы узнать о корпоративных тарифах, ценах и вариантах развёртывания."
 
 msgid "Bring a link to something you built recently."
 msgstr "Принесите ссылку на то, что вы недавно создали."
@@ -3905,17 +3908,17 @@ msgstr "Просмотреть Dev…"
 msgid "Browse for directory"
 msgstr "Выбрать папку"
 
-msgid "Browse Paradev plugins, shared themes, and future agent configs."
-msgstr "Просматривайте плагины Paradev, общие темы и будущие конфигурации агентов."
-
-msgid "Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro."
-msgstr "Смотрите файлы тем Paradev, опубликованные сообществом, включая GitHub Dark Colorblind, Catppuccin, Ember и One Dark Pro."
+msgid "Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro. Preview each palette."
+msgstr "Смотрите файлы тем Paradev, опубликованные сообществом, включая GitHub Dark Colorblind, Catppuccin, Ember и One Dark Pro. Посмотрите каждую палитру заранее."
 
 msgid "Browse ready-made Devs"
 msgstr "Просмотреть готовых Dev"
 
-msgid "Browse the plugins every Paradev agent can use, and submit your own."
-msgstr "Просматривайте плагины, которые может использовать любой агент Paradev, и отправляйте свои."
+msgid "Browse the Paradev marketplace: skills and MCP tools for your agents, theme files you can import into the app, and a future home for agent configs."
+msgstr "Маркетплейс Paradev: навыки и инструменты MCP для ваших агентов, файлы тем, которые можно импортировать в приложение, и будущее место для конфигураций агентов."
+
+msgid "Browse the plugins every Paradev agent can use. Install a plugin in the app and each of your agents gets its skills and tools. Built one? Submit it."
+msgstr "Просматривайте плагины, которые может использовать любой агент Paradev. Установите плагин в приложении, и каждый ваш агент получит его навыки и инструменты. Создали свой? Отправьте его."
 
 msgid "Browse the repo ↗"
 msgstr "Открыть репозиторий ↗"
@@ -5683,6 +5686,9 @@ msgstr "Связаться с поддержкой"
 
 msgid "Contact Support"
 msgstr "Связаться с поддержкой"
+
+msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
+msgstr "Свяжитесь с командой {companyName} с вопросами, отзывами или запросами в поддержку. Отправьте сообщение с этой страницы или создайте issue на GitHub для ошибок и идей."
 
 msgid "Contact Us"
 msgstr "Связаться с нами"
@@ -9877,9 +9883,6 @@ msgstr "Добавить расширения"
 msgid "Get Git"
 msgstr "Скачать Git"
 
-msgid "Get in touch with the {companyName} team."
-msgstr "Свяжитесь с командой {companyName}."
-
 msgid "Get key"
 msgstr "Получить ключ"
 
@@ -10465,8 +10468,8 @@ msgstr "Сколько скрытых терминалов остаются по
 msgid "How many triggers can one automation have?"
 msgstr "Сколько триггеров может быть у одной автоматизации?"
 
-msgid "How much agent work engineers are actually running — tokens, cost, models and sessions, published by people who opted in."
-msgstr "Сколько работы агентов инженеры действительно запускают — токены, стоимость, модели и сессии, опубликованные теми, кто дал согласие."
+msgid "How much agent work engineers run, on the Paradev leaderboard: tokens, cost, models, and sessions, published by people who opted in."
+msgstr "Сколько работы агентов запускают инженеры, в лидерборде Paradev: токены, стоимость, модели и сессии, опубликованные теми, кто дал согласие."
 
 msgid "How much does it cost?"
 msgstr "Сколько это стоит?"
@@ -11338,8 +11341,8 @@ msgstr "Сначала присоединитесь к каналу"
 msgid "Join the leaderboard"
 msgstr "Присоединиться к рейтингу"
 
-msgid "Join the Paradev community to get help, share ideas, and stay up to date with the latest news and updates."
-msgstr "Присоединяйтесь к сообществу Paradev, чтобы получать помощь, делиться идеями и следить за новостями и обновлениями."
+msgid "Join the Paradev community on Discord to get help, share ideas and what you built, and stay up to date with the latest releases and news."
+msgstr "Присоединяйтесь к сообществу Paradev в Discord, чтобы получать помощь, делиться идеями и своими проектами и следить за последними релизами и новостями."
 
 msgid "Join the waitlist"
 msgstr "Записаться в список ожидания"
@@ -12945,14 +12948,14 @@ msgstr "Переместить во вкладку"
 msgid "Move your agents."
 msgstr "Перенесите агентов."
 
-msgid "Move your Orca worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "Перенесите worktree и агентов из Orca в {companyName} за несколько минут. Бесплатно и open source."
+msgid "Move your Orca worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license."
+msgstr "Перенесите worktree и агентов из Orca в {companyName} за четыре шага и несколько минут. Бесплатно для одного пользователя и open source по лицензии MIT."
 
-msgid "Move your T3 Code worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "Перенесите worktree и агентов из T3 Code в {companyName} за несколько минут. Бесплатно и open source."
+msgid "Move your T3 Code worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license."
+msgstr "Перенесите worktree и агентов из T3 Code в {companyName} за четыре шага и несколько минут. Бесплатно для одного пользователя и open source по лицензии MIT."
 
-msgid "Move your worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "Перенесите worktree и агентов в {companyName} за несколько минут. Бесплатно и open source."
+msgid "Move your worktrees and agents from Conductor to {companyName} in four steps and a few minutes. Free for one user and open source under MIT."
+msgstr "Перенесите worktree и агентов из Conductor в {companyName} за четыре шага и несколько минут. Бесплатно для одного пользователя и open source по MIT."
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "«{name}» перемещена в {group}"
@@ -13275,8 +13278,8 @@ msgstr "Новости и обновления"
 msgid "News and deep dives"
 msgstr "Новости и подробные разборы"
 
-msgid "News, updates, and insights from the Paradev team about parallel coding agents and developer productivity."
-msgstr "Новости, обновления и заметки команды Paradev о параллельных кодинг-агентах и продуктивности разработчиков."
+msgid "News, product updates, and engineering deep dives from the Paradev team on parallel coding agents, Git worktrees, and agent workflows."
+msgstr "Новости, обновления продукта и подробные технические разборы от команды Paradev о параллельных кодинг-агентах, Git worktree и рабочих процессах с агентами."
 
 msgid "Next"
 msgstr "Далее"
@@ -15461,6 +15464,9 @@ msgstr "Приложение Paradev"
 msgid "Paradev Automations"
 msgstr "Paradev Автоматизации"
 
+msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
+msgstr "Автоматизации Paradev запускают агента по промпту по расписанию или по событию, например сообщению в Slack, задаче в Linear или вебхуку. Каждый запуск можно проверить в его рабочей области."
+
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev может установить {name} только на Mac. Установите его самостоятельно, затем нажмите «Проверить снова»."
 
@@ -15604,6 +15610,9 @@ msgstr "Paradev Плагины"
 
 msgid "Paradev reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Paradev читает его через подключённый аккаунт GitHub. Если вы ещё не подключили аккаунт, сделайте это в разделе <0>Настройки › Интеграции</0>."
+
+msgid "Paradev release notes, week by week: new features, fixes, and improvements across the desktop app, mobile apps, CLI, and cloud workspaces."
+msgstr "Заметки о релизах Paradev неделя за неделей: новые возможности, исправления и улучшения в десктопном приложении, мобильных приложениях, CLI и облачных рабочих областях."
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev резервирует это имя, поэтому рабочие пространства его не получают. Удалите его и добавьте значение под другим именем."
@@ -16218,6 +16227,9 @@ msgstr "Предпросмотр уведомления: подтвержден�
 
 msgid "Preview notice: warning"
 msgstr "Предпросмотр уведомления: предупреждение"
+
+msgid "Preview your dev server next to your terminals in Paradev. Click any element to send it to your agent, or let the agent drive the page and check its work."
+msgstr "Открывайте dev-сервер рядом с терминалами в Paradev. Кликните по любому элементу, чтобы отправить его агенту, или дайте агенту управлять страницей и проверять свою работу."
 
 msgid "Preview your dev server next to your terminals. Your agent can click through it and check its own work."
 msgstr "Открывайте dev-сервер рядом с терминалами. Агент может пройтись по нему сам и проверить свою работу."
@@ -18035,6 +18047,9 @@ msgstr "Вернуться на панель"
 msgid "Returns"
 msgstr "Возвращает"
 
+msgid "Reusable agent configs, prompts, and setup guides for Paradev will be listed here. Have one your team relies on? Submit an agent idea."
+msgstr "Здесь появятся переиспользуемые конфигурации агентов, промпты и руководства по настройке Paradev. Ваша команда на что-то полагается? Предложите идею агента."
+
 msgid "Reusable instructions your agents pick up automatically"
 msgstr "Переиспользуемые инструкции, которые агенты подхватывают автоматически"
 
@@ -18261,8 +18276,8 @@ msgstr "Запускайте автоматизации, когда в ваше�
 msgid "Run automations when Sentry issues change."
 msgstr "Запускайте автоматизации при изменении задач в Sentry."
 
-msgid "Run coding agents in cloud workspaces that keep working when your laptop is closed. Included with Team and Ultra."
-msgstr "Запускайте агентов для кода в облачных рабочих областях, которые продолжают работать, когда ноутбук закрыт. Входит в Team и Ultra."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
+msgstr "Запускайте кодинг-агентов в облачных рабочих областях Paradev, которые продолжают работать, когда ноутбук закрыт, по одной машине на рабочую область. Входит в Team и Ultra."
 
 msgid "Run commands and navigate the application."
 msgstr "Выполняйте команды и перемещайтесь по приложению."
@@ -18923,8 +18938,8 @@ msgstr "Посмотрите, что изменилось, дайте обрат
 msgid "See what it can do"
 msgstr "Посмотрите, что он умеет"
 
-msgid "See what we're building now, what's coming next, and where Paradev is headed."
-msgstr "Посмотрите, что мы делаем сейчас, что будет дальше и куда движется Paradev."
+msgid "See what we're building now, what's coming next, and where Paradev is headed, from cloud workspaces and automations to the mobile apps."
+msgstr "Посмотрите, что мы делаем сейчас, что будет дальше и куда движется Paradev, от облачных рабочих областей и автоматизаций до мобильных приложений."
 
 msgid "See what your teammates' agents are working on, shipping, and blocked on."
 msgstr "Смотрите, над чем работают агенты ваших коллег, что они выпускают и где застряли."
@@ -21511,9 +21526,6 @@ msgstr "Полноценная рабочая область. Запускайт
 msgid "The funds and angels who back our team."
 msgstr "Фонды и бизнес-ангелы, которые поддерживают нашу команду."
 
-msgid "The future home for reusable Paradev agent configs, prompts, and setup guides."
-msgstr "Будущий дом для переиспользуемых конфигураций агентов, промптов и руководств по настройке Paradev."
-
 #. placeholder {0}: info.version
 msgid "The host came back on {0}, not {targetVersion}."
 msgstr "Хост вернулся с версией {0}, а не {targetVersion}."
@@ -21553,9 +21565,6 @@ msgstr "Установка перестала отвечать."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "Описание работы меняется. Инженеры перестают быть машинистками со вкусом и становятся диспетчерами со вкусом: декомпозируют работу, раздают её флотам, разрешают конфликты между агентами, которые оба тронули один модуль."
-
-msgid "The latest updates, improvements, and new features in Paradev."
-msgstr "Последние обновления, улучшения и новые возможности Paradev."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Свежие обновления, улучшения и новые возможности Paradev. Обновляется еженедельно. Подробные release notes — в <0>GitHub Releases<1/></0>"
@@ -21620,8 +21629,8 @@ msgstr "Сетевое соединение изменилось"
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Рабочая область с открытым исходным кодом для Claude Code, Codex и любого агента. Локально или в облаке."
 
-msgid "The open-source workspace for Claude Code, Codex, OpenCode, and any agent, locally or in the cloud. Run tasks in parallel on separate branches, and review everything in one place."
-msgstr "Рабочее пространство с открытым исходным кодом для Claude Code, Codex, OpenCode и любого другого агента, локально или в облаке. Запускайте задачи параллельно в отдельных ветках и проверяйте всё в одном месте."
+msgid "The open-source workspace for running Claude Code, Codex, and any agent in parallel on separate branches, locally or in the cloud."
+msgstr "Рабочее пространство с открытым исходным кодом для параллельного запуска Claude Code, Codex и любого агента в отдельных ветках, локально или в облаке."
 
 msgid "The organization reached its usage limit."
 msgstr "Организация достигла лимита использования."
@@ -23783,8 +23792,8 @@ msgstr "Мы строим команду без иерархии из очень
 msgid "We're hiring"
 msgstr "Мы нанимаем"
 
-msgid "We're hiring engineers in San Francisco. Come build the tools engineers use to run coding agents."
-msgstr "Мы нанимаем инженеров в Сан-Франциско. Приходите создавать инструменты, с помощью которых инженеры запускают кодинг-агентов."
+msgid "We're hiring engineers in person in San Francisco to build Paradev, where engineers run coding agents. See the benefits and our hiring process."
+msgstr "Мы нанимаем инженеров для работы в офисе в Сан-Франциско, чтобы создавать Paradev, где инженеры запускают кодинг-агентов. Узнайте о бонусах и процессе найма."
 
 msgid "We're hiring in San Francisco"
 msgstr "Мы нанимаем в Сан-Франциско"
@@ -23865,8 +23874,8 @@ msgid "Welcome to the new Paradev"
 msgstr "Добро пожаловать в новый Paradev"
 
 #. placeholder {0}: BRAND.INTRO_NAME
-msgid "What {0} is, who builds it, and who it's for. A San Francisco team, led by three ex-YC CTOs, building the workspace for parallel coding agents."
-msgstr "Что такое {0}, кто его создаёт и для кого он. Команда из Сан-Франциско во главе с тремя бывшими CTO из YC, строящая рабочую область для параллельных кодинг-агентов."
+msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
+msgstr "Что такое {0}, кто его создаёт и для кого он: команда из Сан-Франциско во главе с тремя бывшими CTO из YC, которая строит рабочее пространство для кодинг-агентов."
 
 msgid "What {name} did"
 msgstr "Что сделал {name}"
@@ -24284,9 +24293,6 @@ msgstr "Напишите заметку и выберите агента. Зам
 
 msgid "Write a PR description"
 msgstr "Написать описание PR"
-
-msgid "Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue."
-msgstr "Напишите промпт и выберите событие или расписание, например запрос на ревью, сообщение в Slack, задачу в Linear, issue в Sentry или вебхук. Каждый запуск открывает рабочую область, которую можно проверить и продолжить."
 
 msgid "Write a reply"
 msgstr "Напишите ответ"

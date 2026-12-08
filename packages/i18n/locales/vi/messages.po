@@ -2542,8 +2542,8 @@ msgstr "Agent chạy khi bạn vắng mặt"
 msgid "Agents use this account when they call Linear tools."
 msgstr "Agent dùng tài khoản này khi gọi các công cụ Linear."
 
-msgid "Aggregate agent usage across every developer on the Paradev leaderboard — tokens, cost, cache behaviour and which models people actually reach for."
-msgstr "Tổng hợp mức sử dụng agent của mọi lập trình viên trên bảng xếp hạng Paradev — token, chi phí, hành vi cache và những mô hình mọi người thực sự dùng."
+msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
+msgstr "Tổng hợp mức sử dụng agent của mọi lập trình viên trên bảng xếp hạng Paradev: token, chi phí, mức dùng cache và những mô hình được chọn nhiều nhất."
 
 msgid "AI · Agent activity"
 msgstr "AI · Hoạt động agent"
@@ -3260,6 +3260,9 @@ msgstr "Argv dùng để khởi chạy agent."
 msgid "Articles and coverage about {productName}."
 msgstr "Các bài viết và tin tức về {productName}."
 
+msgid "Articles and news coverage about {productName}, the open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "Các bài viết và tin tức về {productName}, workspace mã nguồn mở để chạy song song Claude Code, Codex và các agent lập trình khác."
+
 msgid "Artifact"
 msgstr "Artifact"
 
@@ -3872,8 +3875,8 @@ msgstr "đường dẫn phân cấp"
 msgid "Breadcrumb"
 msgstr "Breadcrumb"
 
-msgid "Bring {companyName} to your team. Get in touch to learn more about enterprise plans and deployment options."
-msgstr "Đưa {companyName} đến với đội của bạn. Liên hệ với chúng tôi để tìm hiểu thêm về các gói enterprise và tùy chọn triển khai."
+msgid "Bring {companyName} to your team, with a SOC 2 Type II report and a DPA. Get in touch to learn about enterprise plans, pricing, and deployment options."
+msgstr "Đưa {companyName} đến với đội của bạn, kèm báo cáo SOC 2 Type II và DPA. Liên hệ với chúng tôi để tìm hiểu về các gói enterprise, giá và tùy chọn triển khai."
 
 msgid "Bring a link to something you built recently."
 msgstr "Mang theo đường dẫn tới một thứ bạn đã xây dựng gần đây."
@@ -3905,17 +3908,17 @@ msgstr "Duyệt các Dev…"
 msgid "Browse for directory"
 msgstr "Duyệt thư mục"
 
-msgid "Browse Paradev plugins, shared themes, and future agent configs."
-msgstr "Duyệt các plugin của Paradev, chủ đề được chia sẻ và cấu hình agent sắp ra mắt."
-
-msgid "Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro."
-msgstr "Duyệt các file theme Paradev do cộng đồng chia sẻ, gồm GitHub Dark Colorblind, Catppuccin, Ember và One Dark Pro."
+msgid "Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro. Preview each palette."
+msgstr "Duyệt các file theme Paradev do cộng đồng chia sẻ, gồm GitHub Dark Colorblind, Catppuccin, Ember và One Dark Pro. Xem trước từng bảng màu."
 
 msgid "Browse ready-made Devs"
 msgstr "Duyệt các Dev dựng sẵn"
 
-msgid "Browse the plugins every Paradev agent can use, and submit your own."
-msgstr "Duyệt các plugin mà mọi agent của Paradev đều dùng được và gửi plugin của riêng bạn."
+msgid "Browse the Paradev marketplace: skills and MCP tools for your agents, theme files you can import into the app, and a future home for agent configs."
+msgstr "Duyệt marketplace của Paradev: skill và công cụ MCP cho agent của bạn, file theme để nhập vào ứng dụng, và sắp tới là nơi chứa cấu hình agent."
+
+msgid "Browse the plugins every Paradev agent can use. Install a plugin in the app and each of your agents gets its skills and tools. Built one? Submit it."
+msgstr "Duyệt các plugin mà mọi agent của Paradev đều dùng được. Cài plugin trong ứng dụng và mọi agent của bạn sẽ có skill và công cụ của nó. Bạn đã tạo một plugin? Hãy gửi lên."
 
 msgid "Browse the repo ↗"
 msgstr "Xem repo ↗"
@@ -5683,6 +5686,9 @@ msgstr "Liên hệ hỗ trợ"
 
 msgid "Contact Support"
 msgstr "Liên hệ hỗ trợ"
+
+msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
+msgstr "Liên hệ đội ngũ {companyName} khi có câu hỏi, góp ý hoặc yêu cầu hỗ trợ. Gửi lời nhắn từ trang này, hoặc mở issue trên GitHub cho lỗi và ý tưởng."
 
 msgid "Contact Us"
 msgstr "Liên hệ"
@@ -9877,9 +9883,6 @@ msgstr "Tải tiện ích mở rộng"
 msgid "Get Git"
 msgstr "Tải Git"
 
-msgid "Get in touch with the {companyName} team."
-msgstr "Liên hệ với đội ngũ {companyName}."
-
 msgid "Get key"
 msgstr "Lấy khóa"
 
@@ -10465,8 +10468,8 @@ msgstr "Số terminal ẩn được giữ tải đầy đủ ({MIN_TERMINAL_PARK
 msgid "How many triggers can one automation have?"
 msgstr "Một automation có thể có bao nhiêu trigger?"
 
-msgid "How much agent work engineers are actually running — tokens, cost, models and sessions, published by people who opted in."
-msgstr "Khối lượng công việc agent mà các kỹ sư thực sự đang chạy — token, chi phí, mô hình và phiên, do những người chủ động chia sẻ công bố."
+msgid "How much agent work engineers run, on the Paradev leaderboard: tokens, cost, models, and sessions, published by people who opted in."
+msgstr "Khối lượng công việc agent mà các kỹ sư đang chạy, trên bảng xếp hạng Paradev: token, chi phí, mô hình và phiên, do những người chủ động chia sẻ công bố."
 
 msgid "How much does it cost?"
 msgstr "Giá bao nhiêu?"
@@ -11338,8 +11341,8 @@ msgstr "Hãy tham gia kênh trước"
 msgid "Join the leaderboard"
 msgstr "Tham gia bảng xếp hạng"
 
-msgid "Join the Paradev community to get help, share ideas, and stay up to date with the latest news and updates."
-msgstr "Tham gia cộng đồng Paradev để được hỗ trợ, chia sẻ ý tưởng và cập nhật tin tức mới nhất."
+msgid "Join the Paradev community on Discord to get help, share ideas and what you built, and stay up to date with the latest releases and news."
+msgstr "Tham gia cộng đồng Paradev trên Discord để được hỗ trợ, chia sẻ ý tưởng và những gì bạn đã làm, đồng thời cập nhật các bản phát hành và tin tức mới nhất."
 
 msgid "Join the waitlist"
 msgstr "Tham gia danh sách chờ"
@@ -12945,14 +12948,14 @@ msgstr "Chuyển sang tab"
 msgid "Move your agents."
 msgstr "Hãy chuyển agent của bạn."
 
-msgid "Move your Orca worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "Chuyển worktree và agent Orca của bạn sang {companyName} trong vài phút. Miễn phí và mã nguồn mở."
+msgid "Move your Orca worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license."
+msgstr "Chuyển worktree và agent Orca của bạn sang {companyName} chỉ với bốn bước trong vài phút. Miễn phí cho một người dùng và mã nguồn mở theo giấy phép MIT."
 
-msgid "Move your T3 Code worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "Chuyển worktree và agent T3 Code của bạn sang {companyName} trong vài phút. Miễn phí và mã nguồn mở."
+msgid "Move your T3 Code worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license."
+msgstr "Chuyển worktree và agent T3 Code của bạn sang {companyName} chỉ với bốn bước trong vài phút. Miễn phí cho một người dùng và mã nguồn mở theo giấy phép MIT."
 
-msgid "Move your worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "Chuyển worktree và agent của bạn sang {companyName} trong vài phút. Miễn phí và mã nguồn mở."
+msgid "Move your worktrees and agents from Conductor to {companyName} in four steps and a few minutes. Free for one user and open source under MIT."
+msgstr "Chuyển worktree và agent từ Conductor sang {companyName} chỉ với bốn bước trong vài phút. Miễn phí cho một người dùng và mã nguồn mở theo MIT."
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "Đã chuyển \"{name}\" vào {group}"
@@ -13275,8 +13278,8 @@ msgstr "Tin tức & Cập nhật"
 msgid "News and deep dives"
 msgstr "Tin tức và bài phân tích chuyên sâu"
 
-msgid "News, updates, and insights from the Paradev team about parallel coding agents and developer productivity."
-msgstr "Tin tức, cập nhật và góc nhìn từ đội ngũ Paradev về các agent lập trình song song và năng suất của lập trình viên."
+msgid "News, product updates, and engineering deep dives from the Paradev team on parallel coding agents, Git worktrees, and agent workflows."
+msgstr "Tin tức, cập nhật sản phẩm và bài phân tích kỹ thuật chuyên sâu từ đội ngũ Paradev về agent lập trình song song, Git worktree và quy trình làm việc với agent."
 
 msgid "Next"
 msgstr "Tiếp"
@@ -15461,6 +15464,9 @@ msgstr "Ứng dụng Paradev"
 msgid "Paradev Automations"
 msgstr "Tự động hóa Paradev"
 
+msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
+msgstr "Tự động hóa Paradev chạy agent từ một prompt theo lịch hoặc theo sự kiện, như tin nhắn Slack, issue Linear hoặc webhook. Xem lại từng lần chạy trong workspace của nó."
+
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev chỉ cài được {name} trên máy Mac. Hãy tự cài đặt rồi nhấn Kiểm tra lại."
 
@@ -15604,6 +15610,9 @@ msgstr "Plugin Paradev"
 
 msgid "Paradev reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Paradev đọc kho này bằng tài khoản GitHub bạn đã kết nối. Nếu chưa kết nối, hãy kết nối trong <0>Cài đặt › Tích hợp</0>."
+
+msgid "Paradev release notes, week by week: new features, fixes, and improvements across the desktop app, mobile apps, CLI, and cloud workspaces."
+msgstr "Ghi chú phát hành Paradev theo từng tuần: tính năng mới, bản sửa lỗi và cải tiến cho ứng dụng desktop, ứng dụng di động, CLI và workspace đám mây."
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev dành riêng tên này nên các workspace không nhận được nó. Hãy xóa và thêm giá trị với tên khác."
@@ -16218,6 +16227,9 @@ msgstr "Xem trước thông báo: xác nhận trước cập nhật"
 
 msgid "Preview notice: warning"
 msgstr "Xem trước thông báo: cảnh báo"
+
+msgid "Preview your dev server next to your terminals in Paradev. Click any element to send it to your agent, or let the agent drive the page and check its work."
+msgstr "Xem trước dev server ngay cạnh terminal trong Paradev. Nhấp vào bất kỳ phần tử nào để gửi cho agent, hoặc để agent tự điều khiển trang và kiểm tra công việc của nó."
 
 msgid "Preview your dev server next to your terminals. Your agent can click through it and check its own work."
 msgstr "Xem trước dev server ngay cạnh terminal. Agent có thể tự nhấp qua và kiểm tra công việc của chính nó."
@@ -18035,6 +18047,9 @@ msgstr "Quay về dashboard"
 msgid "Returns"
 msgstr "Trả về"
 
+msgid "Reusable agent configs, prompts, and setup guides for Paradev will be listed here. Have one your team relies on? Submit an agent idea."
+msgstr "Các cấu hình agent, prompt và hướng dẫn thiết lập Paradev có thể tái sử dụng sẽ được liệt kê tại đây. Đội của bạn đang dựa vào một cấu hình nào đó? Hãy gửi ý tưởng agent."
+
 msgid "Reusable instructions your agents pick up automatically"
 msgstr "Hướng dẫn tái sử dụng mà agent của bạn tự nhận"
 
@@ -18261,8 +18276,8 @@ msgstr "Chạy tự động hóa khi có tin nhắn được đăng hoặc kênh
 msgid "Run automations when Sentry issues change."
 msgstr "Chạy tự động hóa khi issue Sentry thay đổi."
 
-msgid "Run coding agents in cloud workspaces that keep working when your laptop is closed. Included with Team and Ultra."
-msgstr "Chạy agent lập trình trong không gian làm việc đám mây, vẫn làm việc khi laptop của bạn đã gập. Có trong gói Team và Ultra."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
+msgstr "Chạy agent lập trình trong workspace đám mây Paradev, vẫn làm việc khi laptop của bạn đã gập, mỗi workspace một máy riêng. Có trong gói Team và Ultra."
 
 msgid "Run commands and navigate the application."
 msgstr "Chạy lệnh và điều hướng trong ứng dụng."
@@ -18923,8 +18938,8 @@ msgstr "Xem những gì đã thay đổi, góp ý, và merge khi đã sẵn sàn
 msgid "See what it can do"
 msgstr "Xem nó làm được gì"
 
-msgid "See what we're building now, what's coming next, and where Paradev is headed."
-msgstr "Xem chúng tôi đang xây dựng gì, sắp tới có gì và Paradev đang hướng tới đâu."
+msgid "See what we're building now, what's coming next, and where Paradev is headed, from cloud workspaces and automations to the mobile apps."
+msgstr "Xem chúng tôi đang xây dựng gì, sắp tới có gì và Paradev đang hướng tới đâu, từ workspace đám mây và tự động hóa đến ứng dụng di động."
 
 msgid "See what your teammates' agents are working on, shipping, and blocked on."
 msgstr "Xem agent của đồng đội đang làm gì, đang phát hành gì và đang bị chặn ở đâu."
@@ -21511,9 +21526,6 @@ msgstr "Toàn bộ workspace. Chạy nhiều agent song song, giữ mỗi agent 
 msgid "The funds and angels who back our team."
 msgstr "Các quỹ và nhà đầu tư thiên thần đồng hành cùng đội ngũ chúng tôi."
 
-msgid "The future home for reusable Paradev agent configs, prompts, and setup guides."
-msgstr "Nơi sẽ chứa các cấu hình agent, prompt và hướng dẫn thiết lập Paradev có thể tái sử dụng."
-
 #. placeholder {0}: info.version
 msgid "The host came back on {0}, not {targetVersion}."
 msgstr "Máy chủ đã trở lại với {0}, không phải {targetVersion}."
@@ -21553,9 +21565,6 @@ msgstr "Quá trình cài đặt đã ngừng phản hồi."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "Mô tả công việc thay đổi. Kỹ sư thôi làm thợ gõ phím có gu và trở thành người điều phối có gu: chia nhỏ công việc, phân về các đội agent, phân xử xung đột giữa những agent cùng chạm vào một module."
-
-msgid "The latest updates, improvements, and new features in Paradev."
-msgstr "Các cập nhật, cải tiến và tính năng mới nhất trong Paradev."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Các cập nhật, cải tiến và tính năng mới nhất trong Paradev. Cập nhật hằng tuần. Xem ghi chú phát hành chi tiết tại <0>GitHub Releases<1/></0>"
@@ -21620,8 +21629,8 @@ msgstr "Kết nối mạng đã thay đổi"
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Workspace mã nguồn mở cho Claude Code, Codex và mọi agent. Trên máy của bạn hoặc trên đám mây."
 
-msgid "The open-source workspace for Claude Code, Codex, OpenCode, and any agent, locally or in the cloud. Run tasks in parallel on separate branches, and review everything in one place."
-msgstr "Workspace mã nguồn mở cho Claude Code, Codex, OpenCode và mọi agent, trên máy của bạn hoặc trên đám mây. Chạy các tác vụ song song trên các nhánh riêng và xem xét mọi thứ ở một nơi."
+msgid "The open-source workspace for running Claude Code, Codex, and any agent in parallel on separate branches, locally or in the cloud."
+msgstr "Workspace mã nguồn mở để chạy song song Claude Code, Codex và mọi agent trên các nhánh riêng, trên máy của bạn hoặc trên đám mây."
 
 msgid "The organization reached its usage limit."
 msgstr "Tổ chức đã đạt giới hạn sử dụng."
@@ -23783,8 +23792,8 @@ msgstr "Chúng tôi đang xây dựng một đội ngũ phẳng, quy tụ nhữn
 msgid "We're hiring"
 msgstr "Chúng tôi đang tuyển"
 
-msgid "We're hiring engineers in San Francisco. Come build the tools engineers use to run coding agents."
-msgstr "Chúng tôi đang tuyển kỹ sư tại San Francisco. Hãy cùng xây dựng công cụ mà các kỹ sư dùng để chạy agent lập trình."
+msgid "We're hiring engineers in person in San Francisco to build Paradev, where engineers run coding agents. See the benefits and our hiring process."
+msgstr "Chúng tôi đang tuyển kỹ sư làm việc trực tiếp tại San Francisco để xây dựng Paradev, nơi các kỹ sư chạy agent lập trình. Xem phúc lợi và quy trình tuyển dụng."
 
 msgid "We're hiring in San Francisco"
 msgstr "Chúng tôi đang tuyển tại San Francisco"
@@ -23865,8 +23874,8 @@ msgid "Welcome to the new Paradev"
 msgstr "Chào mừng đến với Paradev mới"
 
 #. placeholder {0}: BRAND.INTRO_NAME
-msgid "What {0} is, who builds it, and who it's for. A San Francisco team, led by three ex-YC CTOs, building the workspace for parallel coding agents."
-msgstr "{0} là gì, ai xây dựng nó và dành cho ai. Một đội ngũ tại San Francisco do ba cựu CTO YC dẫn dắt, xây dựng không gian làm việc cho các agent lập trình song song."
+msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
+msgstr "{0} là gì, ai xây dựng nó và dành cho ai: một đội ngũ tại San Francisco do ba cựu CTO YC dẫn dắt, xây dựng workspace cho các agent lập trình."
 
 msgid "What {name} did"
 msgstr "Những gì {name} đã làm"
@@ -24284,9 +24293,6 @@ msgstr "Viết ghi chú và chọn một agent. Ghi chú của bạn được g�
 
 msgid "Write a PR description"
 msgstr "Viết mô tả PR"
-
-msgid "Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue."
-msgstr "Viết prompt và chọn sự kiện hoặc lịch, như yêu cầu review, tin nhắn Slack, issue Linear, issue Sentry hoặc webhook. Mỗi lần chạy sẽ mở một workspace để bạn review và tiếp tục."
 
 msgid "Write a reply"
 msgstr "Viết câu trả lời"

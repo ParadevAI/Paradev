@@ -22,8 +22,8 @@ import {
 import { initServerI18n } from "@/app/i18n-server";
 import { BreadcrumbJsonLd, JsonLdScript } from "@/components/JsonLd";
 import { getAllPeople, getPersonById } from "@/lib/people";
-import { getTeamBioText } from "../../utils/teamBio";
 import { TeamBio } from "../components/TeamBio";
+import { personMetaDescription } from "./utils/personMetaDescription";
 
 interface PageProps {
 	params: Promise<{ id: string }>;
@@ -311,9 +311,7 @@ export async function generateMetadata({
 	}
 
 	const url = canonicalUrl(lang, `/team/${id}`);
-	const description = person.bio
-		? getTeamBioText(person.bio)
-		: `${person.name}, ${person.role} at ${BRAND.NAME}`;
+	const description = personMetaDescription(person);
 
 	return {
 		title: `${person.name} - ${person.role}`,

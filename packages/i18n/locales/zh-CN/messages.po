@@ -2542,8 +2542,8 @@ msgstr "你离开时也在运行的智能体"
 msgid "Agents use this account when they call Linear tools."
 msgstr "智能体调用 Linear 工具时会使用此账号。"
 
-msgid "Aggregate agent usage across every developer on the Paradev leaderboard — tokens, cost, cache behaviour and which models people actually reach for."
-msgstr "Paradev 排行榜上所有开发者的智能体使用汇总 —— token、成本、缓存表现，以及大家实际常用的模型。"
+msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
+msgstr "Paradev 排行榜上所有开发者的智能体使用汇总：token、成本、缓存使用情况，以及大家最常选用的模型。"
 
 msgid "AI · Agent activity"
 msgstr "AI · 智能体活动"
@@ -3260,6 +3260,9 @@ msgstr "用于启动智能体的argv。"
 msgid "Articles and coverage about {productName}."
 msgstr "关于 {productName} 的文章与报道。"
 
+msgid "Articles and news coverage about {productName}, the open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "关于 {productName} 的文章与新闻报道：这个开源工作区可并行运行 Claude Code、Codex 和其他编码智能体。"
+
 msgid "Artifact"
 msgstr "Artifact"
 
@@ -3872,8 +3875,8 @@ msgstr "面包屑导航"
 msgid "Breadcrumb"
 msgstr "面包屑"
 
-msgid "Bring {companyName} to your team. Get in touch to learn more about enterprise plans and deployment options."
-msgstr "把 {companyName} 带给你的团队。联系我们，了解企业版方案与部署选项。"
+msgid "Bring {companyName} to your team, with a SOC 2 Type II report and a DPA. Get in touch to learn about enterprise plans, pricing, and deployment options."
+msgstr "把 {companyName} 带给你的团队，提供 SOC 2 Type II 报告和 DPA。联系我们，了解企业版方案、定价与部署选项。"
 
 msgid "Bring a link to something you built recently."
 msgstr "请带上你最近做的作品链接。"
@@ -3905,17 +3908,17 @@ msgstr "浏览 Dev…"
 msgid "Browse for directory"
 msgstr "浏览目录"
 
-msgid "Browse Paradev plugins, shared themes, and future agent configs."
-msgstr "浏览 Paradev 插件、共享主题和即将推出的智能体配置。"
-
-msgid "Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro."
-msgstr "浏览社区共享的 Paradev 主题文件，包括 GitHub Dark Colorblind、Catppuccin、Ember 和 One Dark Pro。"
+msgid "Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro. Preview each palette."
+msgstr "浏览社区共享的 Paradev 主题文件，包括 GitHub Dark Colorblind、Catppuccin、Ember 和 One Dark Pro。可预览每个配色。"
 
 msgid "Browse ready-made Devs"
 msgstr "浏览现成的 Dev"
 
-msgid "Browse the plugins every Paradev agent can use, and submit your own."
-msgstr "浏览每个 Paradev 智能体都能使用的插件，并提交你自己的插件。"
+msgid "Browse the Paradev marketplace: skills and MCP tools for your agents, theme files you can import into the app, and a future home for agent configs."
+msgstr "浏览 Paradev 市场：为你的智能体提供的技能和 MCP 工具、可导入应用的主题文件，以及未来的智能体配置。"
+
+msgid "Browse the plugins every Paradev agent can use. Install a plugin in the app and each of your agents gets its skills and tools. Built one? Submit it."
+msgstr "浏览每个 Paradev 智能体都能使用的插件。在应用中安装插件后，你的每个智能体都会获得它的技能和工具。自己做了插件？提交它。"
 
 msgid "Browse the repo ↗"
 msgstr "浏览仓库 ↗"
@@ -5683,6 +5686,9 @@ msgstr "联系支持"
 
 msgid "Contact Support"
 msgstr "联系支持"
+
+msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
+msgstr "如有问题、反馈或支持需求，请联系 {companyName} 团队。可以在此页面发送留言，或在 GitHub 上提交 issue 报告 bug 和想法。"
 
 msgid "Contact Us"
 msgstr "联系我们"
@@ -9877,9 +9883,6 @@ msgstr "获取扩展程序"
 msgid "Get Git"
 msgstr "获取 Git"
 
-msgid "Get in touch with the {companyName} team."
-msgstr "联系 {companyName} 团队。"
-
 msgid "Get key"
 msgstr "获取密钥"
 
@@ -10465,8 +10468,8 @@ msgstr "有多少个隐藏终端保持完整加载（{MIN_TERMINAL_PARKED_RUNTIM
 msgid "How many triggers can one automation have?"
 msgstr "一个自动化可以有多少个触发器？"
 
-msgid "How much agent work engineers are actually running — tokens, cost, models and sessions, published by people who opted in."
-msgstr "工程师实际运行了多少智能体工作量 —— token、成本、模型与会话，由自愿公开的用户提供。"
+msgid "How much agent work engineers run, on the Paradev leaderboard: tokens, cost, models, and sessions, published by people who opted in."
+msgstr "Paradev 排行榜上工程师运行了多少智能体工作量：token、成本、模型与会话，由自愿公开的用户提供。"
 
 msgid "How much does it cost?"
 msgstr "价格是多少？"
@@ -11338,8 +11341,8 @@ msgstr "请先加入频道"
 msgid "Join the leaderboard"
 msgstr "加入排行榜"
 
-msgid "Join the Paradev community to get help, share ideas, and stay up to date with the latest news and updates."
-msgstr "加入 Paradev 社区，获取帮助、分享想法，并及时了解最新动态与更新。"
+msgid "Join the Paradev community on Discord to get help, share ideas and what you built, and stay up to date with the latest releases and news."
+msgstr "加入 Discord 上的 Paradev 社区，获取帮助、分享想法和你的作品，并及时了解最新版本与动态。"
 
 msgid "Join the waitlist"
 msgstr "加入等待名单"
@@ -12945,14 +12948,14 @@ msgstr "移动到标签页"
 msgid "Move your agents."
 msgstr "迁移你的智能体。"
 
-msgid "Move your Orca worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "几分钟即可把你的 Orca worktree 和智能体迁移到 {companyName}。免费且开源。"
+msgid "Move your Orca worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license."
+msgstr "四步、几分钟即可把你的 Orca worktree 和智能体迁移到 {companyName}。单用户免费，基于 MIT 许可证开源。"
 
-msgid "Move your T3 Code worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "几分钟即可把你的 T3 Code worktree 和智能体迁移到 {companyName}。免费且开源。"
+msgid "Move your T3 Code worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license."
+msgstr "四步、几分钟即可把你的 T3 Code worktree 和智能体迁移到 {companyName}。单用户免费，基于 MIT 许可证开源。"
 
-msgid "Move your worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "几分钟即可把你的 worktree 和智能体迁移到 {companyName}。免费且开源。"
+msgid "Move your worktrees and agents from Conductor to {companyName} in four steps and a few minutes. Free for one user and open source under MIT."
+msgstr "四步、几分钟即可把你的 worktree 和智能体从 Conductor 迁移到 {companyName}。单用户免费，基于 MIT 开源。"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "已将“{name}”移动到 {group}"
@@ -13275,8 +13278,8 @@ msgstr "新闻与更新"
 msgid "News and deep dives"
 msgstr "新闻与深度文章"
 
-msgid "News, updates, and insights from the Paradev team about parallel coding agents and developer productivity."
-msgstr "来自 Paradev 团队的新闻、更新与洞察，涵盖并行编码智能体与开发者效率。"
+msgid "News, product updates, and engineering deep dives from the Paradev team on parallel coding agents, Git worktrees, and agent workflows."
+msgstr "来自 Paradev 团队的新闻、产品更新与工程深度解析，涵盖并行编码智能体、Git worktree 和智能体工作流。"
 
 msgid "Next"
 msgstr "下一页"
@@ -15461,6 +15464,9 @@ msgstr "Paradev应用"
 msgid "Paradev Automations"
 msgstr "Paradev 自动化"
 
+msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
+msgstr "Paradev 自动化会按计划或在事件发生时，根据提示词运行智能体，例如 Slack 消息、Linear 议题或 Webhook。可在对应工作区中审查每次运行。"
+
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev 只能在 Mac 上安装 {name}。请自行安装，然后点击重新检查。"
 
@@ -15604,6 +15610,9 @@ msgstr "Paradev 插件"
 
 msgid "Paradev reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Paradev 使用你已连接的 GitHub 账号读取它。如果还没有连接，请在<0>设置 › 集成</0>中连接。"
+
+msgid "Paradev release notes, week by week: new features, fixes, and improvements across the desktop app, mobile apps, CLI, and cloud workspaces."
+msgstr "Paradev 每周更新日志：桌面应用、移动应用、CLI 和云工作区的新功能、修复与改进。"
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "此名称由 Paradev 保留，工作区不会收到它。请删除它，并以其他名称添加该值。"
@@ -16218,6 +16227,9 @@ msgstr "通知预览：更新前确认"
 
 msgid "Preview notice: warning"
 msgstr "通知预览：警告"
+
+msgid "Preview your dev server next to your terminals in Paradev. Click any element to send it to your agent, or let the agent drive the page and check its work."
+msgstr "在 Paradev 中，把开发服务器预览放在终端旁边。点击任意元素即可发送给智能体，也可以让智能体操作页面并检查自己的工作。"
 
 msgid "Preview your dev server next to your terminals. Your agent can click through it and check its own work."
 msgstr "在终端旁边预览你的开发服务器。智能体可以点击浏览并检查自己的工作。"
@@ -18035,6 +18047,9 @@ msgstr "返回主页"
 msgid "Returns"
 msgstr "返回值"
 
+msgid "Reusable agent configs, prompts, and setup guides for Paradev will be listed here. Have one your team relies on? Submit an agent idea."
+msgstr "可复用的 Paradev 智能体配置、提示词与安装指南将在这里列出。你的团队有常用的配置？提交一个智能体想法。"
+
 msgid "Reusable instructions your agents pick up automatically"
 msgstr "智能体会自动读取的可复用说明"
 
@@ -18261,8 +18276,8 @@ msgstr "在你的Microsoft Teams租户中有消息发布或频道被创建时运
 msgid "Run automations when Sentry issues change."
 msgstr "在Sentry问题发生变化时运行自动化。"
 
-msgid "Run coding agents in cloud workspaces that keep working when your laptop is closed. Included with Team and Ultra."
-msgstr "在云工作区中运行编程智能体，笔记本合上也能继续工作。包含在 Team 和 Ultra 中。"
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
+msgstr "在 Paradev 云工作区中运行编码智能体，笔记本合上也能继续工作，每个工作区独享一台机器。包含在 Team 和 Ultra 中。"
 
 msgid "Run commands and navigate the application."
 msgstr "运行命令并在应用中导航。"
@@ -18923,8 +18938,8 @@ msgstr "查看改动、给出反馈，就绪后合并成果。"
 msgid "See what it can do"
 msgstr "看看它能做什么"
 
-msgid "See what we're building now, what's coming next, and where Paradev is headed."
-msgstr "了解我们正在构建什么、接下来会做什么，以及 Paradev 的发展方向。"
+msgid "See what we're building now, what's coming next, and where Paradev is headed, from cloud workspaces and automations to the mobile apps."
+msgstr "了解我们正在构建什么、接下来会做什么，以及 Paradev 的发展方向，从云工作区、自动化到移动应用。"
 
 msgid "See what your teammates' agents are working on, shipping, and blocked on."
 msgstr "查看队友的智能体正在做什么、交付了什么，以及卡在哪里。"
@@ -21511,9 +21526,6 @@ msgstr "完整的工作区。并行运行智能体，让每个智能体独占自
 msgid "The funds and angels who back our team."
 msgstr "支持我们团队的基金和天使投资人。"
 
-msgid "The future home for reusable Paradev agent configs, prompts, and setup guides."
-msgstr "未来用于存放可复用的 Paradev 智能体配置、提示词与安装指南。"
-
 #. placeholder {0}: info.version
 msgid "The host came back on {0}, not {targetVersion}."
 msgstr "主机以 {0} 而非 {targetVersion} 恢复。"
@@ -21553,9 +21565,6 @@ msgstr "安装已停止响应。"
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "岗位描述变了。工程师不再是有品味的打字员，而成了有品味的调度员：拆解工作、分派给智能体集群、在两个改了同一个模块的智能体之间做裁决。"
-
-msgid "The latest updates, improvements, and new features in Paradev."
-msgstr "Paradev 的最新更新、改进与新功能。"
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Paradev的最新更新、改进和新功能，每周更新。详细的发布说明见<0>GitHub Releases<1/></0>"
@@ -21620,8 +21629,8 @@ msgstr "网络连接已变更"
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "开源工作区，容纳Claude Code、Codex和任何智能体。本地或云端皆可运行。"
 
-msgid "The open-source workspace for Claude Code, Codex, OpenCode, and any agent, locally or in the cloud. Run tasks in parallel on separate branches, and review everything in one place."
-msgstr "开源工作区，容纳 Claude Code、Codex、OpenCode 和任何智能体，本地或云端皆可运行。在不同分支上并行运行任务，并在一个地方审查所有内容。"
+msgid "The open-source workspace for running Claude Code, Codex, and any agent in parallel on separate branches, locally or in the cloud."
+msgstr "开源工作区，在不同分支上并行运行 Claude Code、Codex 和任何智能体，本地或云端皆可。"
 
 msgid "The organization reached its usage limit."
 msgstr "组织已达到使用上限。"
@@ -23783,8 +23792,8 @@ msgstr "我们正在打造一支扁平、人才密集的团队，寻找那些有
 msgid "We're hiring"
 msgstr "我们在招聘"
 
-msgid "We're hiring engineers in San Francisco. Come build the tools engineers use to run coding agents."
-msgstr "我们正在旧金山招聘工程师。来和我们一起打造工程师用来运行编码智能体的工具。"
+msgid "We're hiring engineers in person in San Francisco to build Paradev, where engineers run coding agents. See the benefits and our hiring process."
+msgstr "我们正在旧金山招聘现场办公的工程师，一起打造 Paradev，让工程师在这里运行编码智能体。了解福利与招聘流程。"
 
 msgid "We're hiring in San Francisco"
 msgstr "我们在旧金山招聘"
@@ -23865,8 +23874,8 @@ msgid "Welcome to the new Paradev"
 msgstr "欢迎使用全新的 Paradev"
 
 #. placeholder {0}: BRAND.INTRO_NAME
-msgid "What {0} is, who builds it, and who it's for. A San Francisco team, led by three ex-YC CTOs, building the workspace for parallel coding agents."
-msgstr "{0} 是什么、由谁打造、为谁而建。一支由三位前 YC CTO 带领的旧金山团队，正在打造并行编码智能体的工作区。"
+msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
+msgstr "{0} 是什么、由谁打造、为谁而建：一支由三位前 YC CTO 带领的旧金山团队，正在打造编码智能体的工作区。"
 
 msgid "What {name} did"
 msgstr "{name} 做了什么"
@@ -24284,9 +24293,6 @@ msgstr "写一条备注并选择智能体。备注会连同该元素的代码和
 
 msgid "Write a PR description"
 msgstr "撰写 PR 描述"
-
-msgid "Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue."
-msgstr "编写提示词，然后选择一个事件或计划，例如审查请求、Slack 消息、Linear 议题、Sentry 议题或 Webhook。每次运行都会打开一个工作区，你可以审查并继续工作。"
 
 msgid "Write a reply"
 msgstr "写回复"

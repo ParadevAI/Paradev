@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	);
 	const description = i18n._(
 		msg({
-			message: `What ${BRAND.INTRO_NAME} is, who builds it, and who it's for. A San Francisco team, led by three ex-YC CTOs, building the workspace for parallel coding agents.`,
+			message: `What ${BRAND.INTRO_NAME} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents.`,
 		}),
 	);
 	const ogDescription = i18n._(

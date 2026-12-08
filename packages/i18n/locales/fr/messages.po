@@ -2542,8 +2542,8 @@ msgstr "Des agents qui tournent pendant votre absence"
 msgid "Agents use this account when they call Linear tools."
 msgstr "Les agents utilisent ce compte lorsqu'ils appellent les outils Linear."
 
-msgid "Aggregate agent usage across every developer on the Paradev leaderboard — tokens, cost, cache behaviour and which models people actually reach for."
-msgstr "L'usage agrégé des agents sur l'ensemble des développeurs du classement Paradev — tokens, coût, comportement du cache et modèles réellement utilisés."
+msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
+msgstr "L'usage agrégé des agents sur l'ensemble des développeurs du classement Paradev : tokens, coût, utilisation du cache et modèles les plus souvent choisis."
 
 msgid "AI · Agent activity"
 msgstr "IA · Activité de l'agent"
@@ -3260,6 +3260,9 @@ msgstr "Argv utilisé pour lancer l'agent."
 msgid "Articles and coverage about {productName}."
 msgstr "Articles et couverture médiatique sur {productName}."
 
+msgid "Articles and news coverage about {productName}, the open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "Articles et couverture médiatique sur {productName}, l'espace de travail open source pour exécuter Claude Code, Codex et d'autres agents de code en parallèle."
+
 msgid "Artifact"
 msgstr "Artifact"
 
@@ -3872,8 +3875,8 @@ msgstr "fil d'Ariane"
 msgid "Breadcrumb"
 msgstr "Breadcrumb"
 
-msgid "Bring {companyName} to your team. Get in touch to learn more about enterprise plans and deployment options."
-msgstr "Déployez {companyName} dans votre équipe. Contactez-nous pour en savoir plus sur les offres entreprise et les options de déploiement."
+msgid "Bring {companyName} to your team, with a SOC 2 Type II report and a DPA. Get in touch to learn about enterprise plans, pricing, and deployment options."
+msgstr "Déployez {companyName} dans votre équipe, avec un rapport SOC 2 Type II et un DPA. Contactez-nous pour en savoir plus sur les offres entreprise, les tarifs et les options de déploiement."
 
 msgid "Bring a link to something you built recently."
 msgstr "Apportez le lien d’un projet que vous avez construit récemment."
@@ -3905,17 +3908,17 @@ msgstr "Parcourir les Devs…"
 msgid "Browse for directory"
 msgstr "Parcourir pour choisir un répertoire"
 
-msgid "Browse Paradev plugins, shared themes, and future agent configs."
-msgstr "Parcourez les plugins Paradev, les thèmes partagés et les futures configurations d'agents."
-
-msgid "Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro."
-msgstr "Parcourez les fichiers de thème Paradev partagés par la communauté, dont GitHub Dark Colorblind, Catppuccin, Ember et One Dark Pro."
+msgid "Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro. Preview each palette."
+msgstr "Parcourez les fichiers de thème Paradev partagés par la communauté, dont GitHub Dark Colorblind, Catppuccin, Ember et One Dark Pro. Prévisualisez chaque palette."
 
 msgid "Browse ready-made Devs"
 msgstr "Parcourir les Devs prêts à l'emploi"
 
-msgid "Browse the plugins every Paradev agent can use, and submit your own."
-msgstr "Parcourez les plugins que chaque agent Paradev peut utiliser, et proposez le vôtre."
+msgid "Browse the Paradev marketplace: skills and MCP tools for your agents, theme files you can import into the app, and a future home for agent configs."
+msgstr "Parcourez la marketplace Paradev : compétences et outils MCP pour vos agents, fichiers de thème à importer dans l'application, et bientôt des configurations d'agents."
+
+msgid "Browse the plugins every Paradev agent can use. Install a plugin in the app and each of your agents gets its skills and tools. Built one? Submit it."
+msgstr "Parcourez les plugins que chaque agent Paradev peut utiliser. Installez un plugin dans l'application et tous vos agents obtiennent ses compétences et ses outils. Vous en avez créé un ? Proposez-le."
 
 msgid "Browse the repo ↗"
 msgstr "Parcourir le dépôt ↗"
@@ -5683,6 +5686,9 @@ msgstr "Contacter le support"
 
 msgid "Contact Support"
 msgstr "Contacter le support"
+
+msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
+msgstr "Contactez l'équipe {companyName} pour vos questions, retours ou demandes d'assistance. Écrivez-nous depuis cette page, ou ouvrez une issue GitHub pour les bugs et les idées."
 
 msgid "Contact Us"
 msgstr "Nous contacter"
@@ -9877,9 +9883,6 @@ msgstr "Obtenir des extensions"
 msgid "Get Git"
 msgstr "Obtenir Git"
 
-msgid "Get in touch with the {companyName} team."
-msgstr "Contactez l'équipe {companyName}."
-
 msgid "Get key"
 msgstr "Obtenir une clé"
 
@@ -10465,8 +10468,8 @@ msgstr "Nombre de terminaux masqués qui restent entièrement chargés ({MIN_TER
 msgid "How many triggers can one automation have?"
 msgstr "Combien de déclencheurs une automatisation peut-elle avoir ?"
 
-msgid "How much agent work engineers are actually running — tokens, cost, models and sessions, published by people who opted in."
-msgstr "Le volume réel de travail agent exécuté par les ingénieurs — tokens, coût, modèles et sessions, publiés par ceux qui ont choisi de participer."
+msgid "How much agent work engineers run, on the Paradev leaderboard: tokens, cost, models, and sessions, published by people who opted in."
+msgstr "Le volume de travail agent exécuté par les ingénieurs, dans le classement Paradev : tokens, coût, modèles et sessions, publiés par ceux qui ont choisi de participer."
 
 msgid "How much does it cost?"
 msgstr "Combien ça coûte ?"
@@ -11338,8 +11341,8 @@ msgstr "Rejoignez d'abord le canal"
 msgid "Join the leaderboard"
 msgstr "Rejoindre le classement"
 
-msgid "Join the Paradev community to get help, share ideas, and stay up to date with the latest news and updates."
-msgstr "Rejoignez la communauté Paradev pour obtenir de l'aide, partager vos idées et suivre les dernières actualités et mises à jour."
+msgid "Join the Paradev community on Discord to get help, share ideas and what you built, and stay up to date with the latest releases and news."
+msgstr "Rejoignez la communauté Paradev sur Discord pour obtenir de l'aide, partager vos idées et vos créations, et suivre les dernières versions et actualités."
 
 msgid "Join the waitlist"
 msgstr "Rejoindre la liste d'attente"
@@ -12945,14 +12948,14 @@ msgstr "Déplacer vers un onglet"
 msgid "Move your agents."
 msgstr "Transférez vos agents."
 
-msgid "Move your Orca worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "Transférez vos worktrees et vos agents Orca vers {companyName} en quelques minutes. Gratuit et open source."
+msgid "Move your Orca worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license."
+msgstr "Transférez vos worktrees et vos agents Orca vers {companyName} en quatre étapes et quelques minutes. Gratuit pour un utilisateur et open source sous licence MIT."
 
-msgid "Move your T3 Code worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "Transférez vos worktrees et vos agents T3 Code vers {companyName} en quelques minutes. Gratuit et open source."
+msgid "Move your T3 Code worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license."
+msgstr "Transférez vos worktrees et vos agents T3 Code vers {companyName} en quatre étapes et quelques minutes. Gratuit pour un utilisateur et open source sous licence MIT."
 
-msgid "Move your worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "Transférez vos worktrees et vos agents vers {companyName} en quelques minutes. Gratuit et open source."
+msgid "Move your worktrees and agents from Conductor to {companyName} in four steps and a few minutes. Free for one user and open source under MIT."
+msgstr "Transférez vos worktrees et vos agents de Conductor vers {companyName} en quatre étapes et quelques minutes. Gratuit pour un utilisateur et open source sous MIT."
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "« {name} » déplacée vers {group}"
@@ -13275,8 +13278,8 @@ msgstr "Actualités et nouveautés"
 msgid "News and deep dives"
 msgstr "Actualités et analyses approfondies"
 
-msgid "News, updates, and insights from the Paradev team about parallel coding agents and developer productivity."
-msgstr "Actualités, mises à jour et analyses de l'équipe Paradev sur les agents de code parallèles et la productivité des développeurs."
+msgid "News, product updates, and engineering deep dives from the Paradev team on parallel coding agents, Git worktrees, and agent workflows."
+msgstr "Actualités, mises à jour produit et analyses techniques approfondies de l'équipe Paradev sur les agents de code parallèles, les worktrees Git et les workflows d'agents."
 
 msgid "Next"
 msgstr "Suivant"
@@ -15461,6 +15464,9 @@ msgstr "Application Paradev"
 msgid "Paradev Automations"
 msgstr "Automatisations Paradev"
 
+msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
+msgstr "Les automatisations Paradev lancent un agent à partir d'un prompt selon une planification ou un événement, comme un message Slack, une issue Linear ou un webhook. Relisez chaque exécution dans son espace de travail."
+
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev ne peut installer {name} que sur un Mac. Installez-le vous-même, puis cliquez sur Vérifier à nouveau."
 
@@ -15604,6 +15610,9 @@ msgstr "Plugins Paradev"
 
 msgid "Paradev reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Paradev le lit avec votre compte GitHub connecté. Si ce n'est pas encore fait, connectez-en un dans <0>Paramètres › Intégrations</0>."
+
+msgid "Paradev release notes, week by week: new features, fixes, and improvements across the desktop app, mobile apps, CLI, and cloud workspaces."
+msgstr "Les notes de version de Paradev, semaine après semaine : nouvelles fonctionnalités, correctifs et améliorations de l'application de bureau, des applications mobiles, de la CLI et des espaces de travail cloud."
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev réserve ce nom, donc les espaces de travail ne le reçoivent pas. Supprimez-le et ajoutez la valeur sous un autre nom."
@@ -16218,6 +16227,9 @@ msgstr "Aperçu de notification : confirmation pré-mise à jour"
 
 msgid "Preview notice: warning"
 msgstr "Aperçu de notification : avertissement"
+
+msgid "Preview your dev server next to your terminals in Paradev. Click any element to send it to your agent, or let the agent drive the page and check its work."
+msgstr "Prévisualisez votre serveur de développement à côté de vos terminaux dans Paradev. Cliquez sur un élément pour l'envoyer à votre agent, ou laissez l'agent piloter la page et vérifier son travail."
 
 msgid "Preview your dev server next to your terminals. Your agent can click through it and check its own work."
 msgstr "Prévisualisez votre serveur de dev à côté de vos terminaux. Votre agent peut le parcourir et vérifier son propre travail."
@@ -18035,6 +18047,9 @@ msgstr "Retourner au tableau de bord"
 msgid "Returns"
 msgstr "Retourne"
 
+msgid "Reusable agent configs, prompts, and setup guides for Paradev will be listed here. Have one your team relies on? Submit an agent idea."
+msgstr "Les configs d'agents, prompts et guides d'installation réutilisables pour Paradev seront listés ici. Votre équipe en utilise un au quotidien ? Proposez une idée d'agent."
+
 msgid "Reusable instructions your agents pick up automatically"
 msgstr "Des instructions réutilisables que vos agents adoptent automatiquement"
 
@@ -18261,8 +18276,8 @@ msgstr "Exécutez des automatisations lorsque des messages sont publiés ou des 
 msgid "Run automations when Sentry issues change."
 msgstr "Exécutez des automatisations quand les issues Sentry changent."
 
-msgid "Run coding agents in cloud workspaces that keep working when your laptop is closed. Included with Team and Ultra."
-msgstr "Exécutez des agents de code dans des espaces de travail cloud qui continuent de tourner quand votre portable est fermé. Inclus dans Team et Ultra."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
+msgstr "Exécutez des agents de code dans des espaces de travail cloud Paradev qui continuent de tourner quand votre portable est fermé, avec une machine par espace de travail. Inclus dans Team et Ultra."
 
 msgid "Run commands and navigate the application."
 msgstr "Exécuter des commandes et naviguer dans l'application."
@@ -18923,8 +18938,8 @@ msgstr "Voyez ce qui a changé, donnez votre retour et fusionnez le travail quan
 msgid "See what it can do"
 msgstr "Découvrez ce qu'il sait faire"
 
-msgid "See what we're building now, what's coming next, and where Paradev is headed."
-msgstr "Découvrez ce que nous construisons actuellement, ce qui arrive ensuite et la direction que prend Paradev."
+msgid "See what we're building now, what's coming next, and where Paradev is headed, from cloud workspaces and automations to the mobile apps."
+msgstr "Découvrez ce que nous construisons actuellement, ce qui arrive ensuite et la direction que prend Paradev, des espaces de travail cloud et automatisations aux applications mobiles."
 
 msgid "See what your teammates' agents are working on, shipping, and blocked on."
 msgstr "Voyez sur quoi travaillent les agents de vos coéquipiers, ce qu'ils livrent et ce qui les bloque."
@@ -21511,9 +21526,6 @@ msgstr "L'espace de travail complet. Exécutez des agents en parallèle, gardez 
 msgid "The funds and angels who back our team."
 msgstr "Les fonds et business angels qui soutiennent notre équipe."
 
-msgid "The future home for reusable Paradev agent configs, prompts, and setup guides."
-msgstr "Le futur point de rassemblement des configs d'agents, prompts et guides d'installation réutilisables pour Paradev."
-
 #. placeholder {0}: info.version
 msgid "The host came back on {0}, not {targetVersion}."
 msgstr "L'hôte est revenu en {0}, pas en {targetVersion}."
@@ -21553,9 +21565,6 @@ msgstr "L'installation ne répond plus."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "La fiche de poste change. Les ingénieurs cessent d'être des dactylos avec du goût pour devenir des répartiteurs avec du goût : découper le travail, l'acheminer vers des flottes, arbitrer les conflits entre agents qui ont touché le même module."
-
-msgid "The latest updates, improvements, and new features in Paradev."
-msgstr "Les dernières mises à jour, améliorations et nouveautés de Paradev."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Les dernières nouveautés, améliorations et fonctionnalités de Paradev. Mis à jour chaque semaine. Pour des notes de version détaillées, voir <0>GitHub Releases<1/></0>"
@@ -21620,8 +21629,8 @@ msgstr "La connexion réseau a changé"
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "L'espace de travail open source pour Claude Code, Codex et n'importe quel agent. En local ou dans le cloud."
 
-msgid "The open-source workspace for Claude Code, Codex, OpenCode, and any agent, locally or in the cloud. Run tasks in parallel on separate branches, and review everything in one place."
-msgstr "L'espace de travail open source pour Claude Code, Codex, OpenCode et n'importe quel agent, en local ou dans le cloud. Lancez des tâches en parallèle sur des branches séparées et relisez tout au même endroit."
+msgid "The open-source workspace for running Claude Code, Codex, and any agent in parallel on separate branches, locally or in the cloud."
+msgstr "L'espace de travail open source pour exécuter Claude Code, Codex et n'importe quel agent en parallèle sur des branches séparées, en local ou dans le cloud."
 
 msgid "The organization reached its usage limit."
 msgstr "L'organisation a atteint sa limite d'utilisation."
@@ -23783,8 +23792,8 @@ msgstr "Nous construisons une équipe sans hiérarchie et riche en talents, et n
 msgid "We're hiring"
 msgstr "Nous recrutons"
 
-msgid "We're hiring engineers in San Francisco. Come build the tools engineers use to run coding agents."
-msgstr "Nous recrutons des ingénieurs à San Francisco. Venez construire les outils que les ingénieurs utilisent pour piloter leurs agents de code."
+msgid "We're hiring engineers in person in San Francisco to build Paradev, where engineers run coding agents. See the benefits and our hiring process."
+msgstr "Nous recrutons des ingénieurs sur place à San Francisco pour construire Paradev, là où les ingénieurs exécutent leurs agents de code. Découvrez les avantages et notre processus de recrutement."
 
 msgid "We're hiring in San Francisco"
 msgstr "Nous recrutons à San Francisco"
@@ -23865,8 +23874,8 @@ msgid "Welcome to the new Paradev"
 msgstr "Bienvenue dans le nouveau Paradev"
 
 #. placeholder {0}: BRAND.INTRO_NAME
-msgid "What {0} is, who builds it, and who it's for. A San Francisco team, led by three ex-YC CTOs, building the workspace for parallel coding agents."
-msgstr "Ce qu'est {0}, qui le construit et à qui il s'adresse. Une équipe de San Francisco dirigée par trois anciens CTO passés par YC qui construit l'espace de travail des agents de code parallèles."
+msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
+msgstr "Ce qu'est {0}, qui le construit et à qui il s'adresse : une équipe de San Francisco dirigée par trois anciens CTO passés par YC, qui construit un espace de travail pour les agents de code."
 
 msgid "What {name} did"
 msgstr "Ce que {name} a fait"
@@ -24284,9 +24293,6 @@ msgstr "Écrivez une note et choisissez un agent. Votre note arrive avec le code
 
 msgid "Write a PR description"
 msgstr "Rédiger une description de PR"
-
-msgid "Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue."
-msgstr "Rédigez un prompt et choisissez un événement ou une planification, comme une demande de revue, un message Slack, une issue Linear, une issue Sentry ou un webhook. Chaque exécution ouvre un espace de travail que vous pouvez relire et poursuivre."
 
 msgid "Write a reply"
 msgstr "Écrire une réponse"

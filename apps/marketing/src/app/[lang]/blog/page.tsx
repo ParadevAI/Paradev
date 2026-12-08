@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	const description = i18n._(
 		msg({
 			message:
-				"News, updates, and insights from the Paradev team about parallel coding agents and developer productivity.",
+				"News, product updates, and engineering deep dives from the Paradev team on parallel coding agents, Git worktrees, and agent workflows.",
 		}),
 	);
 	return {

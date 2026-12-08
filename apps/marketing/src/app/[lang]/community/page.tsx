@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: i18n._(
 			msg({
 				message:
-					"Join the Paradev community to get help, share ideas, and stay up to date with the latest news and updates.",
+					"Join the Paradev community on Discord to get help, share ideas and what you built, and stay up to date with the latest releases and news.",
 			}),
 		),
 		alternates: localizedAlternates(lang, "/community"),

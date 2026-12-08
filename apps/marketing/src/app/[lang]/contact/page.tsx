@@ -25,7 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 		),
 		description: i18n._({
 			...msg({
-				message: "Get in touch with the {companyName} team.",
+				message:
+					"Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas.",
 			}),
 			values: { companyName: BRAND.NAME },
 		}),

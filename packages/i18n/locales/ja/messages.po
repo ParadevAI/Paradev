@@ -2542,8 +2542,8 @@ msgstr "離席中も動き続けるエージェント"
 msgid "Agents use this account when they call Linear tools."
 msgstr "エージェントは、Linearのツールを呼び出すときにこのアカウントを使います。"
 
-msgid "Aggregate agent usage across every developer on the Paradev leaderboard — tokens, cost, cache behaviour and which models people actually reach for."
-msgstr "Paradevリーダーボード上の全開発者を横断したエージェント利用の集計 — トークン、コスト、キャッシュの挙動、実際に選ばれているモデル。"
+msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
+msgstr "Paradevリーダーボード上の全開発者のエージェント利用を集計。トークン、コスト、キャッシュの使用状況、そしてよく選ばれているモデル。"
 
 msgid "AI · Agent activity"
 msgstr "AI · エージェント活動"
@@ -3260,6 +3260,9 @@ msgstr "エージェントの起動に使うargv。"
 msgid "Articles and coverage about {productName}."
 msgstr "{productName} に関する記事と報道。"
 
+msgid "Articles and news coverage about {productName}, the open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "Claude Code、Codexなどのコーディングエージェントを並行して実行できるオープンソースのワークスペース、{productName}に関する記事とニュース報道。"
+
 msgid "Artifact"
 msgstr "Artifact"
 
@@ -3872,8 +3875,8 @@ msgstr "パンくずリスト"
 msgid "Breadcrumb"
 msgstr "Breadcrumb"
 
-msgid "Bring {companyName} to your team. Get in touch to learn more about enterprise plans and deployment options."
-msgstr "{companyName}をチームに導入しましょう。エンタープライズプランと導入オプションの詳細はお問い合わせください。"
+msgid "Bring {companyName} to your team, with a SOC 2 Type II report and a DPA. Get in touch to learn about enterprise plans, pricing, and deployment options."
+msgstr "SOC 2 Type IIレポートとDPAを備えた{companyName}をチームに導入しましょう。エンタープライズプラン、料金、導入オプションの詳細はお問い合わせください。"
 
 msgid "Bring a link to something you built recently."
 msgstr "最近作ったもののリンクをお持ちください。"
@@ -3905,17 +3908,17 @@ msgstr "Dev を見る…"
 msgid "Browse for directory"
 msgstr "ディレクトリを参照"
 
-msgid "Browse Paradev plugins, shared themes, and future agent configs."
-msgstr "Paradevのプラグイン、共有テーマ、今後のエージェント設定を閲覧できます。"
-
-msgid "Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro."
-msgstr "GitHub Dark Colorblind、Catppuccin、Ember、One Dark Proなど、コミュニティが共有するParadevのテーマファイルを閲覧できます。"
+msgid "Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro. Preview each palette."
+msgstr "GitHub Dark Colorblind、Catppuccin、Ember、One Dark Proなど、コミュニティが共有するParadevのテーマファイルを閲覧し、各パレットをプレビューできます。"
 
 msgid "Browse ready-made Devs"
 msgstr "既製の Dev を見る"
 
-msgid "Browse the plugins every Paradev agent can use, and submit your own."
-msgstr "すべてのParadevエージェントが使えるプラグインを閲覧し、自分のプラグインを送信できます。"
+msgid "Browse the Paradev marketplace: skills and MCP tools for your agents, theme files you can import into the app, and a future home for agent configs."
+msgstr "Paradevマーケットプレイスを閲覧できます。エージェント用のスキルとMCPツール、アプリにインポートできるテーマファイル、そして今後のエージェント設定の公開場所です。"
+
+msgid "Browse the plugins every Paradev agent can use. Install a plugin in the app and each of your agents gets its skills and tools. Built one? Submit it."
+msgstr "すべてのParadevエージェントが使えるプラグインを閲覧できます。アプリでプラグインをインストールすると、すべてのエージェントがそのスキルとツールを使えます。作ったプラグインはぜひ送信してください。"
 
 msgid "Browse the repo ↗"
 msgstr "リポジトリを見る ↗"
@@ -5683,6 +5686,9 @@ msgstr "サポートに問い合わせる"
 
 msgid "Contact Support"
 msgstr "サポートに問い合わせる"
+
+msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
+msgstr "ご質問、フィードバック、サポートのご依頼は{companyName}チームまでお問い合わせください。このページからメッセージを送るか、バグやアイデアはGitHubでIssueを作成してください。"
 
 msgid "Contact Us"
 msgstr "お問い合わせ"
@@ -9877,9 +9883,6 @@ msgstr "拡張機能を入手"
 msgid "Get Git"
 msgstr "Gitを入手"
 
-msgid "Get in touch with the {companyName} team."
-msgstr "{companyName}チームにお問い合わせください。"
-
 msgid "Get key"
 msgstr "キーを取得"
 
@@ -10465,8 +10468,8 @@ msgstr "完全に読み込まれたまま保持する非表示ターミナルの
 msgid "How many triggers can one automation have?"
 msgstr "1つのオートメーションにトリガーはいくつ設定できますか？"
 
-msgid "How much agent work engineers are actually running — tokens, cost, models and sessions, published by people who opted in."
-msgstr "エンジニアが実際にどれだけエージェントを動かしているか — トークン、コスト、モデル、セッション。参加を選んだ人たちが公開しています。"
+msgid "How much agent work engineers run, on the Paradev leaderboard: tokens, cost, models, and sessions, published by people who opted in."
+msgstr "Paradevリーダーボードで見る、エンジニアが動かしているエージェント作業の量。トークン、コスト、モデル、セッションを、参加を選んだ人たちが公開しています。"
 
 msgid "How much does it cost?"
 msgstr "料金はいくらですか？"
@@ -11338,8 +11341,8 @@ msgstr "先にチャンネルに参加してください"
 msgid "Join the leaderboard"
 msgstr "リーダーボードに参加"
 
-msgid "Join the Paradev community to get help, share ideas, and stay up to date with the latest news and updates."
-msgstr "Paradevコミュニティに参加して、サポートを得たり、アイデアを共有したり、最新のニュースとアップデートを把握しましょう。"
+msgid "Join the Paradev community on Discord to get help, share ideas and what you built, and stay up to date with the latest releases and news."
+msgstr "DiscordのParadevコミュニティに参加して、サポートを得たり、アイデアや作ったものを共有したり、最新のリリースとニュースを把握しましょう。"
 
 msgid "Join the waitlist"
 msgstr "ウェイトリストに登録"
@@ -12945,14 +12948,14 @@ msgstr "タブに移動"
 msgid "Move your agents."
 msgstr "エージェントを移行しましょう。"
 
-msgid "Move your Orca worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "Orca のワークツリーとエージェントを数分で {companyName} に移行できます。無料のオープンソースです。"
+msgid "Move your Orca worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license."
+msgstr "Orca のワークツリーとエージェントを、4つのステップと数分で {companyName} に移行できます。1ユーザーなら無料で、MITライセンスのオープンソースです。"
 
-msgid "Move your T3 Code worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "T3 Code のワークツリーとエージェントを数分で {companyName} に移行できます。無料のオープンソースです。"
+msgid "Move your T3 Code worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license."
+msgstr "T3 Code のワークツリーとエージェントを、4つのステップと数分で {companyName} に移行できます。1ユーザーなら無料で、MITライセンスのオープンソースです。"
 
-msgid "Move your worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "ワークツリーとエージェントを数分で {companyName} に移行できます。無料のオープンソースです。"
+msgid "Move your worktrees and agents from Conductor to {companyName} in four steps and a few minutes. Free for one user and open source under MIT."
+msgstr "ワークツリーとエージェントを Conductor から {companyName} へ、4つのステップと数分で移行できます。1ユーザーなら無料で、MITのオープンソースです。"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "「{name}」を {group} へ移動しました"
@@ -13275,8 +13278,8 @@ msgstr "ニュースとアップデート"
 msgid "News and deep dives"
 msgstr "ニュースと深掘り記事"
 
-msgid "News, updates, and insights from the Paradev team about parallel coding agents and developer productivity."
-msgstr "並列コーディングエージェントと開発者の生産性に関する、Paradevチームからのニュース・アップデート・インサイト。"
+msgid "News, product updates, and engineering deep dives from the Paradev team on parallel coding agents, Git worktrees, and agent workflows."
+msgstr "並列コーディングエージェント、Gitワークツリー、エージェントのワークフローに関する、Paradevチームからのニュース、製品アップデート、技術解説記事。"
 
 msgid "Next"
 msgstr "次へ"
@@ -15461,6 +15464,9 @@ msgstr "Paradevアプリ"
 msgid "Paradev Automations"
 msgstr "Paradev オートメーション"
 
+msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
+msgstr "Paradevのオートメーションは、スケジュールやイベント（Slackのメッセージ、LinearのIssue、Webhookなど）をきっかけに、プロンプトからエージェントを実行します。各実行はそのワークスペースでレビューできます。"
+
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev が {name} をインストールできるのは Mac だけです。自分でインストールしてから、再確認をクリックしてください。"
 
@@ -15604,6 +15610,9 @@ msgstr "Paradev プラグイン"
 
 msgid "Paradev reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Paradev は接続済みの GitHub アカウントで読み取ります。まだの場合は<0>設定 › 連携</0>で接続してください。"
+
+msgid "Paradev release notes, week by week: new features, fixes, and improvements across the desktop app, mobile apps, CLI, and cloud workspaces."
+msgstr "週ごとのParadevリリースノート。デスクトップアプリ、モバイルアプリ、CLI、クラウドワークスペースの新機能、修正、改善。"
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "この名前は Paradev が予約しているため、ワークスペースには渡されません。削除して、別の名前で値を追加してください。"
@@ -16218,6 +16227,9 @@ msgstr "通知プレビュー: アップデート前の確認"
 
 msgid "Preview notice: warning"
 msgstr "通知プレビュー: 警告"
+
+msgid "Preview your dev server next to your terminals in Paradev. Click any element to send it to your agent, or let the agent drive the page and check its work."
+msgstr "Paradevでターミナルの隣に開発サーバーをプレビューできます。要素をクリックしてエージェントに送るか、エージェントにページを操作させて作業を確認させましょう。"
 
 msgid "Preview your dev server next to your terminals. Your agent can click through it and check its own work."
 msgstr "開発サーバーをターミナルの隣でプレビューできます。エージェントがクリックして操作し、自分の作業を確認します。"
@@ -18035,6 +18047,9 @@ msgstr "ダッシュボードに戻る"
 msgid "Returns"
 msgstr "戻り値"
 
+msgid "Reusable agent configs, prompts, and setup guides for Paradev will be listed here. Have one your team relies on? Submit an agent idea."
+msgstr "Paradev向けの再利用可能なエージェント設定、プロンプト、セットアップガイドをここに掲載する予定です。チームで頼りにしているものがあれば、エージェントのアイデアを送信してください。"
+
 msgid "Reusable instructions your agents pick up automatically"
 msgstr "エージェントが自動的に取り込む再利用可能な指示"
 
@@ -18261,8 +18276,8 @@ msgstr "Microsoft Teamsのテナントでメッセージが投稿されたとき
 msgid "Run automations when Sentry issues change."
 msgstr "Sentryのissueが変化したときにオートメーションを実行します。"
 
-msgid "Run coding agents in cloud workspaces that keep working when your laptop is closed. Included with Team and Ultra."
-msgstr "ノートパソコンを閉じても動き続けるクラウドワークスペースで、コーディングエージェントを実行しましょう。Team と Ultra に含まれています。"
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
+msgstr "ノートパソコンを閉じても動き続けるParadevのクラウドワークスペースで、コーディングエージェントを実行しましょう。ワークスペースごとに1台のマシンを使います。Team と Ultra に含まれています。"
 
 msgid "Run commands and navigate the application."
 msgstr "コマンドを実行し、アプリ内を移動します。"
@@ -18923,8 +18938,8 @@ msgstr "変更内容を確認し、フィードバックを送り、準備がで
 msgid "See what it can do"
 msgstr "できることを見る"
 
-msgid "See what we're building now, what's coming next, and where Paradev is headed."
-msgstr "現在開発中のもの、次に来るもの、そしてParadevの向かう先をご覧ください。"
+msgid "See what we're building now, what's coming next, and where Paradev is headed, from cloud workspaces and automations to the mobile apps."
+msgstr "クラウドワークスペースやオートメーションからモバイルアプリまで、現在開発中のもの、次に来るもの、そしてParadevの向かう先をご覧ください。"
 
 msgid "See what your teammates' agents are working on, shipping, and blocked on."
 msgstr "チームメンバーのエージェントが取り組んでいること、出荷したもの、ブロックされていることを確認できます。"
@@ -21511,9 +21526,6 @@ msgstr "フル機能のワークスペース。エージェントを並列実行
 msgid "The funds and angels who back our team."
 msgstr "私たちのチームを支援するファンドとエンジェル投資家。"
 
-msgid "The future home for reusable Paradev agent configs, prompts, and setup guides."
-msgstr "再利用可能なParadevエージェント設定、プロンプト、セットアップガイドの今後の公開場所。"
-
 #. placeholder {0}: info.version
 msgid "The host came back on {0}, not {targetVersion}."
 msgstr "ホストは{targetVersion}ではなく{0}で復帰しました。"
@@ -21553,9 +21565,6 @@ msgstr "インストールが応答しなくなりました。"
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "職務の中身が変わります。エンジニアは審美眼のあるタイピストであることをやめ、審美眼のあるディスパッチャーになります。作業を分解し、フリートに割り振り、同じモジュールに触れたエージェント同士の衝突を裁く役です。"
-
-msgid "The latest updates, improvements, and new features in Paradev."
-msgstr "Paradevの最新のアップデート、改善、新機能。"
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Paradevの最新のアップデート、改善、新機能。毎週更新しています。詳細なリリースノートは<0>GitHub Releases<1/></0>をご覧ください"
@@ -21620,8 +21629,8 @@ msgstr "ネットワーク接続が変更されました"
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Claude Code、Codex、そしてあらゆるエージェントのための、オープンソースのワークスペース。ローカルでもクラウドでも。"
 
-msgid "The open-source workspace for Claude Code, Codex, OpenCode, and any agent, locally or in the cloud. Run tasks in parallel on separate branches, and review everything in one place."
-msgstr "Claude Code、Codex、OpenCode、そしてあらゆるエージェントのための、ローカルでもクラウドでも使えるオープンソースのワークスペース。タスクを別々のブランチで並行して実行し、すべてを1か所でレビューできます。"
+msgid "The open-source workspace for running Claude Code, Codex, and any agent in parallel on separate branches, locally or in the cloud."
+msgstr "Claude Code、Codex、あらゆるエージェントを別々のブランチで並行して実行できる、ローカルでもクラウドでも使えるオープンソースのワークスペース。"
 
 msgid "The organization reached its usage limit."
 msgstr "組織が使用量の上限に達しました。"
@@ -23783,8 +23792,8 @@ msgstr "私たちはフラットで優秀な人材が集まるチームを作っ
 msgid "We're hiring"
 msgstr "採用中"
 
-msgid "We're hiring engineers in San Francisco. Come build the tools engineers use to run coding agents."
-msgstr "サンフランシスコでエンジニアを募集中。エンジニアがコーディングエージェントを動かすためのツールを一緒に作りましょう。"
+msgid "We're hiring engineers in person in San Francisco to build Paradev, where engineers run coding agents. See the benefits and our hiring process."
+msgstr "サンフランシスコでオフィス勤務のエンジニアを募集中。エンジニアがコーディングエージェントを動かす場所、Paradevを一緒に作りましょう。福利厚生と採用プロセスもご覧ください。"
 
 msgid "We're hiring in San Francisco"
 msgstr "サンフランシスコで採用中"
@@ -23865,8 +23874,8 @@ msgid "Welcome to the new Paradev"
 msgstr "新しいParadevへようこそ"
 
 #. placeholder {0}: BRAND.INTRO_NAME
-msgid "What {0} is, who builds it, and who it's for. A San Francisco team, led by three ex-YC CTOs, building the workspace for parallel coding agents."
-msgstr "{0}とは何か、誰が作っていて、誰のためのものか。並列コーディングエージェントのためのワークスペースを作る、元YCのCTO3人が率いるサンフランシスコのチーム。"
+msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
+msgstr "{0}とは何か、誰が作っていて、誰のためのものか。コーディングエージェントのためのワークスペースを作る、元YCのCTO3人が率いるサンフランシスコのチーム。"
 
 msgid "What {name} did"
 msgstr "{name} が行ったこと"
@@ -24284,9 +24293,6 @@ msgstr "メモを書いて、エージェントを選びます。メモは、要
 
 msgid "Write a PR description"
 msgstr "PR の説明を書く"
-
-msgid "Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue."
-msgstr "プロンプトを書き、イベントまたはスケジュールを選びます。イベントには、レビューリクエスト、Slackのメッセージ、LinearのIssue、SentryのIssue、Webhookなどがあります。実行ごとにワークスペースが開き、レビューして作業を続けられます。"
 
 msgid "Write a reply"
 msgstr "返信を書く"
