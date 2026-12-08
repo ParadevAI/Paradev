@@ -92,19 +92,6 @@ const ROWS = {
 			lastError: null,
 		},
 	},
-	outboxFailed: {
-		kind: "outbox",
-		key: "outbox-2",
-		groupStart: true,
-		entry: {
-			commandId: "command-2",
-			clientId: "client-2",
-			content: [{ type: "text", text: "Also update the changelog." }],
-			state: "failed",
-			attempts: 3,
-			lastError: "The host did not answer.",
-		},
-	},
 	failed: {
 		kind: "turn_status",
 		key: "status-failed",
@@ -190,8 +177,6 @@ const meta = {
 		isEntryCollapsed: (_key, defaultCollapsed) => defaultCollapsed,
 		onToggleEntry: fn(),
 		onRespond: fn(),
-		onRetryPrompt: fn(),
-		onDiscardPrompt: fn(),
 		onFork: fn(),
 	},
 } satisfies Meta<typeof TurnGroupSection>;
@@ -216,15 +201,6 @@ export const ToolRunExpanded: Story = {
 };
 
 export const OutboxSending: Story = { args: { row: ROWS.outboxSending } };
-
-export const OutboxFailed: Story = { args: { row: ROWS.outboxFailed } };
-
-/** Known bug: in German the failed-send actions do not wrap and run past the pane's left edge. */
-export const OutboxFailedNarrowGerman: Story = {
-	args: { row: ROWS.outboxFailed },
-	globals: { locale: "de" },
-	parameters: { paneWidth: NARROW_PANE },
-};
 
 export const TurnFailed: Story = { args: { row: ROWS.failed } };
 
@@ -276,7 +252,6 @@ const failedLong: TranscriptRow = {
 };
 
 const WHOLE_TURN = [
-	ROWS.outboxFailed,
 	longRun,
 	{ ...ROWS.toolCall, item: TOOLS.commandLong },
 	ROWS.nestedTask,

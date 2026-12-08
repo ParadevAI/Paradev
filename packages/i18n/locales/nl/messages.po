@@ -9056,9 +9056,6 @@ msgstr "Opslaan van prompt mislukt"
 msgid "Failed to save team"
 msgstr "Opslaan van team mislukt"
 
-msgid "Failed to send"
-msgstr "Versturen mislukt"
-
 msgid "Failed to send feedback"
 msgstr "Versturen van feedback mislukt"
 

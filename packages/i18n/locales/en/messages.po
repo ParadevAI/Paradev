@@ -9056,9 +9056,6 @@ msgstr "Failed to save prompt"
 msgid "Failed to save team"
 msgstr "Failed to save team"
 
-msgid "Failed to send"
-msgstr "Failed to send"
-
 msgid "Failed to send feedback"
 msgstr "Failed to send feedback"
 

@@ -9056,9 +9056,6 @@ msgstr "Prompt konnte nicht gespeichert werden"
 msgid "Failed to save team"
 msgstr "Team konnte nicht gespeichert werden"
 
-msgid "Failed to send"
-msgstr "Senden fehlgeschlagen"
-
 msgid "Failed to send feedback"
 msgstr "Feedback konnte nicht gesendet werden"
 

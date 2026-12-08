@@ -9056,9 +9056,6 @@ msgstr "Échec de l'enregistrement du prompt"
 msgid "Failed to save team"
 msgstr "Échec de l'enregistrement de l'équipe"
 
-msgid "Failed to send"
-msgstr "Échec de l'envoi"
-
 msgid "Failed to send feedback"
 msgstr "Échec de l'envoi du retour"
 

@@ -9056,9 +9056,6 @@ msgstr "Nepodařilo se uložit prompt"
 msgid "Failed to save team"
 msgstr "Nepodařilo se uložit tým"
 
-msgid "Failed to send"
-msgstr "Odeslání selhalo"
-
 msgid "Failed to send feedback"
 msgstr "Nepodařilo se odeslat zpětnou vazbu"
 
