@@ -12,6 +12,7 @@ export const PANES_NEEDING_THE_BOX: Record<string, MessageDescriptor> = {
 	"changes-list": msg({ message: "Changes load when the workspace wakes up" }),
 	review: msg({ message: "Review loads when the workspace wakes up" }),
 	mobile: msg({ message: "Simulator starts when the workspace wakes up" }),
+	desktop: msg({ message: "Connecting to the desktop…" }),
 };
 
 /** The registry with each of `waiting` waiting for a cloud box to answer first. */

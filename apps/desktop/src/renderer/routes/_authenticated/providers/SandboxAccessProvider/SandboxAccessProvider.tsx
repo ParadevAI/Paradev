@@ -1,7 +1,5 @@
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
-import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
-import { reconnectEventBusIfDown } from "@superset/workspace-client";
 import {
 	type QueryClient,
 	type UseQueryResult,
@@ -15,6 +13,7 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useLayoutEffect,
 	useMemo,
 	useState,
 } from "react";
@@ -55,7 +54,7 @@ interface SandboxAccessValue {
 	/** The open workspace's agents whose sign-in kind changed since its box booted. */
 	agentsToRestart: { workspaceId: string; agents: string[] } | null;
 	usageRefusal: { workspaceId: string; error: unknown } | null;
-	/** The open workspace's wake missed its deadline: the box will not start. */
+	/** The open workspace's wake failed for a reason other than usage: it will not start until a retry succeeds. */
 	notStarted?: { workspaceId: string; error: unknown } | null;
 	wakeOpenWorkspace: () => Promise<void>;
 }
@@ -189,8 +188,6 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 			if (!openWorkspace) return null;
 			const access = await sandboxAccess.wake(openWorkspace.id);
 			queryClient.setQueryData(sandboxAccessQueryKey(openWorkspace.id), access);
-			// A wake answers once host-service does; the socket may be seconds into its backoff.
-			reconnectEventBusIfDown(access.url);
 			return access;
 		},
 		refetchInterval: (query) =>
@@ -211,7 +208,13 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 		if (result.error) throw result.error;
 	}, [refetchWake]);
 
-	if (openUrl && openWorkspace) awaitHostServiceSecret(openUrl);
+	const liveOpenId = openWorkspace?.id;
+	const [heldOpenUrl, setHeldOpenUrl] = useState<string | null>(null);
+	useLayoutEffect(() => {
+		if (!openUrl || !liveOpenId) return;
+		awaitHostServiceSecret(openUrl, () => sandboxAccess.address(liveOpenId));
+		setHeldOpenUrl(openUrl);
+	}, [openUrl, liveOpenId]);
 
 	const targets = useMemo(() => {
 		const next: SandboxTarget[] = [];
@@ -234,12 +237,13 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 						row: openRow,
 						url: openUrl,
 						organizationId,
-						ticketHeld: hasOrAwaitsHostServiceSecret(openUrl),
+						ticketHeld:
+							heldOpenUrl === openUrl || hasOrAwaitsHostServiceSecret(openUrl),
 					})
 				: null;
 		if (open) next.push(open);
 		return next;
-	}, [workspaces, access, organizationId, openUrl, openRow]);
+	}, [workspaces, access, organizationId, openUrl, openRow, heldOpenUrl]);
 
 	const wakeRefused = isCloudUsageRefusal(wake.error);
 	useWakeWhenStopped(
@@ -263,9 +267,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 					? { workspaceId: openWorkspace.id, error: wake.error }
 					: null,
 			notStarted:
-				openWorkspace &&
-				(wake.error as { data?: { i18nKey?: unknown } } | null)?.data
-					?.i18nKey === CLOUD_WORKSPACE_NOT_STARTED_KEY
+				openWorkspace && wake.error && !wakeRefused
 					? { workspaceId: openWorkspace.id, error: wake.error }
 					: null,
 			wakeOpenWorkspace,
@@ -277,6 +279,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 			openWorkspace,
 			wake.data,
 			wake.error,
+			wakeRefused,
 			wakeOpenWorkspace,
 		],
 	);

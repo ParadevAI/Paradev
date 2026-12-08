@@ -1095,6 +1095,7 @@ export function AcpChatPane({
 				</div>
 			);
 		}
+		if (storedSnapshot === undefined) return null;
 		if (storedSnapshot && sessionId) {
 			return (
 				<DraftChat
@@ -1139,7 +1140,7 @@ export function AcpChatPane({
 						}
 					: {})}
 				key={sessionId}
-				storedSnapshot={storedSnapshot}
+				storedSnapshot={storedSnapshot ?? null}
 				onPendingPromptsSent={onPendingPromptsSent}
 				onLaunchPromptDelivered={
 					launching || launchPrompt ? onLaunchPromptDelivered : undefined

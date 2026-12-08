@@ -1,5 +1,5 @@
 import { type EventBusHandle, getEventBus } from "@superset/workspace-client";
-import { getHostServiceWsToken } from "./host-service-auth";
+import { resolveHostServiceWsToken } from "./host-service-auth";
 
 /**
  * The event bus for a host, with this client's credentials attached. Every
@@ -8,5 +8,5 @@ import { getHostServiceWsToken } from "./host-service-auth";
  * resolved in one place.
  */
 export function getHostEventBus(hostUrl: string): EventBusHandle {
-	return getEventBus(hostUrl, () => getHostServiceWsToken(hostUrl));
+	return getEventBus(hostUrl, () => resolveHostServiceWsToken(hostUrl));
 }

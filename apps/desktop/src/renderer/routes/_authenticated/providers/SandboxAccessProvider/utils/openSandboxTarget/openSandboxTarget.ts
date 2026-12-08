@@ -10,11 +10,6 @@ export interface SandboxTarget {
 	provisioning?: boolean;
 }
 
-/**
- * The open workspace at its gate address before its ticket arrives, so it
- * mounts from its row and each pane waits for the box. A row still being made
- * is addressable only by the client whose create holds its ticket.
- */
 export function openSandboxTarget({
 	row,
 	url,
@@ -27,13 +22,13 @@ export function openSandboxTarget({
 	ticketHeld: boolean;
 }): SandboxTarget | null {
 	const provisioning = row.status === "provisioning";
-	if (!isLiveCloudWorkspaceStatus(row.status) && !(provisioning && ticketHeld))
+	if (!ticketHeld || !(provisioning || isLiveCloudWorkspaceStatus(row.status)))
 		return null;
 	return {
 		workspaceId: row.id,
 		organizationId,
 		url,
-		desktopUrl: null,
+		desktopUrl: url,
 		provisioning,
 	};
 }

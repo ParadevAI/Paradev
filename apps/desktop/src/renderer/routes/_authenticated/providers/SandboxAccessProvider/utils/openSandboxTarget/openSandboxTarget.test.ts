@@ -3,7 +3,7 @@ import { openSandboxTarget } from "./openSandboxTarget";
 
 const URL = "https://ws-1-4879.gate.example";
 
-function targetFor(status: string, ticketHeld = false) {
+function targetFor(status: string, ticketHeld: boolean) {
 	return openSandboxTarget({
 		row: { id: "ws-1", status },
 		url: URL,
@@ -12,16 +12,17 @@ function targetFor(status: string, ticketHeld = false) {
 	});
 }
 
-test("an open awake or asleep row is addressed before its ticket, a row being made only with its create's ticket", () => {
-	expect(targetFor("asleep")).toEqual({
+test("the open row is addressed, display included, only once its requests wait for a ticket and only while it is being made, awake or asleep", () => {
+	expect(targetFor("asleep", true)).toEqual({
 		workspaceId: "ws-1",
 		organizationId: "org-1",
 		url: URL,
-		desktopUrl: null,
+		desktopUrl: URL,
 		provisioning: false,
 	});
-	expect(targetFor("awake")?.url).toBe(URL);
-	expect(targetFor("provisioning")).toBeNull();
+	expect(targetFor("awake", true)?.url).toBe(URL);
 	expect(targetFor("provisioning", true)?.provisioning).toBe(true);
+	expect(targetFor("asleep", false)).toBeNull();
+	expect(targetFor("provisioning", false)).toBeNull();
 	expect(targetFor("failed", true)).toBeNull();
 });

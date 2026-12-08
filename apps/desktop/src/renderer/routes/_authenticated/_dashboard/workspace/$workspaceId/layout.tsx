@@ -1,4 +1,3 @@
-import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { eq } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
@@ -176,13 +175,11 @@ function WorkspaceLayout() {
 	if (!workspace && cloudWorkspace) {
 		return (
 			<StateScreenShell>
-				{isLiveCloudWorkspaceStatus(cloudWorkspace.status) ? null : (
-					<CloudWorkspaceProvisioningState
-						workspaceId={cloudWorkspace.id}
-						name={cloudWorkspace.name}
-						status={cloudWorkspace.status}
-					/>
-				)}
+				<CloudWorkspaceProvisioningState
+					workspaceId={cloudWorkspace.id}
+					name={cloudWorkspace.name}
+					status={cloudWorkspace.status}
+				/>
 			</StateScreenShell>
 		);
 	}

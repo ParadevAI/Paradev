@@ -459,7 +459,7 @@ function handleMessage(state: ConnectionState, data: unknown): void {
 
 function getOrCreateConnection(
 	hostUrl: string,
-	getWsToken: () => string | null,
+	getWsToken: () => string | null | Promise<string | null>,
 	getUrlParams?: () => Record<string, string> | null,
 ): ConnectionState {
 	const key = hostUrl;
@@ -641,7 +641,7 @@ export interface EventBusHandle {
  */
 export function getEventBus(
 	hostUrl: string,
-	getWsToken: () => string | null,
+	getWsToken: () => string | null | Promise<string | null>,
 	/**
 	 * Extra query params for the socket URL. A browser can't set headers on a
 	 * WebSocket upgrade, so a host fronted by a gateway that authenticates on

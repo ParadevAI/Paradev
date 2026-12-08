@@ -51,10 +51,12 @@ export function holdForHostServiceSecret(
 		.finally(() => pendingSecrets.delete(hostUrl));
 }
 
-/** Requests to an opened cloud workspace wait for the ticket its access call sets. */
-export function awaitHostServiceSecret(hostUrl: string): void {
-	if (hasOrAwaitsHostServiceSecret(hostUrl)) return;
-	holdForHostServiceSecret(hostUrl, new Promise(() => {}));
+export function awaitHostServiceSecret(
+	hostUrl: string,
+	until: () => Promise<unknown>,
+): void {
+	if (!hasOrAwaitsHostServiceSecret(hostUrl))
+		holdForHostServiceSecret(hostUrl, until());
 }
 
 export function hasOrAwaitsHostServiceSecret(hostUrl: string): boolean {
@@ -109,4 +111,12 @@ export async function resolveHostServiceHeaders(
 export function getHostServiceWsToken(hostUrl: string): string | null {
 	if (!secrets.has(hostUrl) && pendingSecrets.has(hostUrl)) return null;
 	return secrets.get(hostUrl) ?? getJwt();
+}
+
+/** A socket that dials before its host's ticket is set is refused at the gate, so it waits. */
+export async function resolveHostServiceWsToken(
+	hostUrl: string,
+): Promise<string | null> {
+	await pendingSecrets.get(hostUrl)?.promise.catch(() => {});
+	return getHostServiceWsToken(hostUrl);
 }
