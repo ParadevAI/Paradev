@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
 import {
@@ -13,6 +13,7 @@ import {
 	extractSetupToken,
 	SETUP_TOKEN_COMMAND,
 } from "renderer/routes/_authenticated/utils/extractSetupToken";
+import type { AddedAgentAccount } from "../../types";
 import { AgentAccountAdd } from "./components/AgentAccountAdd";
 import { AgentAccountList } from "./components/AgentAccountList";
 import { ClaudeSignInPanel } from "./components/ClaudeSignInPanel";
@@ -26,12 +27,14 @@ interface AgentAccountStepProps {
 	agentId: string;
 	/** The only step in the modal, so the list carries the modal's title. */
 	standalone: boolean;
+	onAccountAdded: (account: AddedAgentAccount) => void;
 	onContinue: () => void;
 }
 
 export function AgentAccountStep({
 	agentId,
 	standalone,
+	onAccountAdded,
 	onContinue,
 }: AgentAccountStepProps) {
 	const { t } = useLingui();
@@ -42,6 +45,7 @@ export function AgentAccountStep({
 	const [terminalAttempt, setTerminalAttempt] = useState(0);
 	const [isSaving, setIsSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const method = useRef<AgentAccountMethod>("api-key");
 
 	const closeAgent = useCallback(() => {
 		setOpenAgentId(null);
@@ -62,6 +66,9 @@ export function AgentAccountStep({
 					key: account.key,
 				});
 			await invalidate();
+			if (openAgentId) {
+				onAccountAdded({ agent: openAgentId, method: method.current });
+			}
 			closeAgent();
 		} catch (cause) {
 			setSignIn(null);
@@ -76,13 +83,17 @@ export function AgentAccountStep({
 		enabled: signIn === "chatgpt",
 		onConnected: () => {
 			void invalidate();
+			if (openAgentId) {
+				onAccountAdded({ agent: openAgentId, method: "chatgpt-sign-in" });
+			}
 			closeAgent();
 		},
 	});
 
-	const submit = (method: AgentAccountMethod, value: string) => {
+	const submit = (picked: AgentAccountMethod, value: string) => {
 		setError(null);
-		switch (method) {
+		method.current = picked;
+		switch (picked) {
 			case "api-key":
 				void saveAndClose({ key: value });
 				return;

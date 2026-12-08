@@ -8,6 +8,7 @@ import {
 	members,
 } from "@superset/db/schema";
 import {
+	AGENT_CLIENT_HEADER,
 	ORGANIZATION_HEADER,
 	STAFF_EMAIL_DOMAINS,
 	TELEMETRY_HEADER,
@@ -43,6 +44,8 @@ export interface ApiClientInfo {
 	product: "desktop" | "mobile" | "cli" | "sdk";
 	version: string;
 	telemetryOff?: boolean;
+	/** The client says an agent drives it. A hint for analytics, never for access. */
+	agent?: boolean;
 }
 
 export const CLIENT_VERSION_HEADER = "x-superset-client";
@@ -63,6 +66,7 @@ export function parseClientHeader(headers: Headers): ApiClientInfo | null {
 		product: product as ApiClientInfo["product"],
 		version,
 		telemetryOff: headers.get(TELEMETRY_HEADER) === "off",
+		agent: headers.get(AGENT_CLIENT_HEADER) === "1",
 	};
 }
 

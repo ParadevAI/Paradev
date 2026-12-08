@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
 import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
 import { stub } from "../../../test/stub";
+import * as analytics from "../../lib/analytics";
 import * as attachments from "../../lib/attachments";
 import * as plan from "../../lib/billing/plan";
 import * as guards from "../../lib/cloud-guards";
@@ -15,6 +16,7 @@ import * as access from "./access";
 import * as activity from "./activity";
 import * as jobs from "./jobs";
 import * as meter from "./meter";
+import * as priorDays from "./prior-cloud-days";
 import * as reap from "./reap";
 import * as sandboxExpiry from "./sandbox-expiry";
 import * as sandboxSleep from "./sandbox-sleep";
@@ -215,6 +217,15 @@ stub(wake, {
 	},
 });
 
+const captured: { event: string; properties: Record<string, unknown> }[] = [];
+stub(analytics.posthog, {
+	capture: (event: (typeof captured)[number]) => {
+		captured.push(event);
+	},
+	flush: async () => {},
+});
+stub(priorDays, { priorCloudWorkspaceDays: async () => 0 });
+
 const { cloudWorkspaceRouter } = await import("./cloud-workspace");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../trpc");
@@ -246,6 +257,7 @@ beforeEach(() => {
 	queuedJobs = [];
 	environmentSize = null;
 	sizeLookups = [];
+	captured.length = 0;
 });
 
 describe("cloudWorkspace.create", () => {
@@ -293,6 +305,34 @@ describe("cloudWorkspace.create", () => {
 			updated: [],
 			queuedJobs: [],
 		});
+	});
+
+	test("sends a person's create to analytics as a cloud workspace", async () => {
+		await create({});
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		expect(captured).toEqual([
+			expect.objectContaining({
+				event: "workspace_created",
+				properties: expect.objectContaining({
+					workspace_id: expect.any(String),
+					host_kind: "cloud",
+					trigger: "user",
+					prior_cloud_workspace_days: 0,
+				}),
+			}),
+		]);
+	});
+
+	test("sends a create that fails, with its reason", async () => {
+		await expect(create({ id: TAKEN_ID })).rejects.toMatchObject({
+			code: "INTERNAL_SERVER_ERROR",
+		});
+		expect(captured).toEqual([
+			expect.objectContaining({
+				event: "workspace_create_failed",
+				properties: expect.objectContaining({ reason: "other" }),
+			}),
+		]);
 	});
 
 	test("answers a ticket only to a caller that named its own id", async () => {

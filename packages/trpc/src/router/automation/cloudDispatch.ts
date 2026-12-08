@@ -23,6 +23,11 @@ import {
 	sandboxHostSecretFor,
 } from "../../lib/sandbox";
 import { acpChatEnabled } from "../../lib/user-settings";
+import {
+	AUTOMATION_CREATE,
+	sendCloudWorkspaceCreated,
+	sendCloudWorkspaceCreateFailed,
+} from "../cloud-workspace/activation";
 import { startCloudWorkspace } from "../cloud-workspace/start";
 import { failCloudWorkspace } from "../cloud-workspace/transition";
 import {
@@ -143,8 +148,22 @@ export async function runInCloud(
 			if (bound.length === 0)
 				throw new RunFailure("automation run is no longer dispatching", null);
 		},
+	}).catch((error: unknown) => {
+		sendCloudWorkspaceCreateFailed({
+			userId: automation.ownerUserId,
+			organizationId: automation.organizationId,
+			origin: AUTOMATION_CREATE,
+			error,
+		});
+		throw error;
 	});
 	placed({ cloudWorkspaceId: created.id });
+	void sendCloudWorkspaceCreated({
+		userId: automation.ownerUserId,
+		workspace: created,
+		origin: AUTOMATION_CREATE,
+		agent: automation.agent,
+	});
 	if (automation.cloudWorkspaceId) {
 		await replacePin(
 			automation.id,
