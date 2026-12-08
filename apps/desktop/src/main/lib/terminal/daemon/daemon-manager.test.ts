@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "bun:test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
 import { EventEmitter } from "node:events";
 import type { TerminalHostClient } from "../../terminal-host/client";
 import {
@@ -171,7 +171,13 @@ let mockClient = new MockTerminalHostClient();
 const noop = () => {};
 const resolved = () => Promise.resolve();
 
-const createManager = () =>
+const createManager = ({
+	initHistoryWriter = resolved,
+	cleanupHistory = resolved,
+}: {
+	initHistoryWriter?: () => Promise<void>;
+	cleanupHistory?: () => Promise<void>;
+} = {}) =>
 	new DaemonTerminalManager({
 		getTerminalHostClient: () => mockClient as unknown as TerminalHostClient,
 		disposeTerminalHostClient: noop,
@@ -183,10 +189,10 @@ const createManager = () =>
 			checkOutputForHint: noop,
 		},
 		createHistoryManager: () => ({
-			initHistoryWriter: resolved,
+			initHistoryWriter,
 			writeToHistory: noop,
 			closeHistoryWriter: noop,
-			cleanupHistory: resolved,
+			cleanupHistory,
 			getHistoryWriter: () => undefined,
 			resetAll: resolved,
 			cleanup: resolved,
@@ -215,6 +221,7 @@ describe("DaemonTerminalManager kill tracking", () => {
 			pid: 123,
 			cols: 80,
 			rows: 24,
+			persistHistory: true,
 		});
 
 		let exitReason: string | undefined;
@@ -255,6 +262,39 @@ describe("DaemonTerminalManager kill tracking", () => {
 
 		mockClient.emit("exit", paneId, 0, 15);
 		expect(exitReason).toBe("exited");
+	});
+
+	it.each([
+		{ persistHistory: undefined, opened: 1, cleaned: 0 },
+		{ persistHistory: false, opened: 0, cleaned: 1 },
+	])("keeps history on disk only when persistHistory is not false: %p", async ({
+		persistHistory,
+		opened,
+		cleaned,
+	}) => {
+		const initHistoryWriter = mock(resolved);
+		const cleanupHistory = mock(resolved);
+		const manager = createManager({ initHistoryWriter, cleanupHistory });
+		const paneId = "pane-history";
+		Object.assign(manager, {
+			daemonSessionIdsHydrated: true,
+			daemonAliveSessionIds: new Set([paneId]),
+		});
+
+		const attached = manager.createOrAttach({
+			paneId,
+			requestId: "req-history",
+			tabId: "tab-1",
+			workspaceId: "ws-1",
+			skipColdRestore: true,
+			persistHistory,
+		});
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		mockClient.resolveCreateOrAttach("req-history");
+		await attached;
+
+		expect(initHistoryWriter).toHaveBeenCalledTimes(opened);
+		expect(cleanupHistory).toHaveBeenCalledTimes(cleaned);
 	});
 
 	it("supersedes older createOrAttach requests for the same pane", async () => {

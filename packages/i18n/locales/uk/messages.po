@@ -94,6 +94,10 @@ msgstr "[промпт]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Переміщено {done} з # чату} few {Переміщено {done} з # чатів} many {Переміщено {done} з # чатів} other {Переміщено {done} з # чату}}"
 
+#. placeholder {0}: accounts.length
+msgid "{0, plural, one {# account} other {# accounts}}"
+msgstr "{0, plural, one {# обліковий запис} few {# облікові записи} many {# облікових записів} other {# облікового запису}}"
+
 #. placeholder {0}: ports.length
 msgid "{0, plural, one {# active port: hide details} other {# active ports: hide details}}"
 msgstr "{0, plural, one {# активний порт: сховати деталі} few {# активні порти: сховати деталі} many {# активних портів: сховати деталі} other {# активного порту: сховати деталі}}"
@@ -434,6 +438,10 @@ msgstr "{0} → {1} в очікуванні"
 msgid "{0} actions"
 msgstr "Дії {0}"
 
+#. placeholder {0}: account.provider
+msgid "{0} API key"
+msgstr "Ключ API {0}"
+
 #. placeholder {0}: formatTokens(belowGap > 0n ? belowGap : 0n)
 msgid "{0} behind you"
 msgstr "{0} позаду вас"
@@ -441,6 +449,10 @@ msgstr "{0} позаду вас"
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "гілка {0}"
+
+#. placeholder {0}: formatCompactNumber(member.usage.byAgent[key] ?? 0)
+msgid "{0} calls"
+msgstr "Викликів: {0}"
 
 #. placeholder {0}: params?.agent
 msgid "{0} cannot be signed in this way yet."
@@ -553,6 +565,12 @@ msgstr "{0} з {1} ГБ"
 #. placeholder {0}: issues.length
 msgid "{0} of {totalCount}"
 msgstr "{0} з {totalCount}"
+
+#. placeholder {0}: formatCompactNumber(payers.own)
+#. placeholder {1}: formatCompactNumber(payers.company)
+#. placeholder {2}: formatCompactNumber(payers.paradev)
+msgid "{0} on own accounts, {1} on company keys, {2} paid by Paradev"
+msgstr "{0} — на власних облікових записах, {1} — на ключах компанії, {2} оплачує Paradev"
 
 #. placeholder {0}: plugin.interface.displayName
 msgid "{0} options"
@@ -787,6 +805,9 @@ msgstr "{actor} відв'язав(-ла) робочий простір {workspac
 msgid "{actual} so far · ~{projected} projected"
 msgstr "{actual} наразі · прогноз ~{projected}"
 
+msgid "{addedCount} added"
+msgstr "Додано: {addedCount}"
+
 msgid "{agentId} is watching"
 msgstr "{agentId} відстежує"
 
@@ -814,6 +835,12 @@ msgstr "{behindCount, plural, one {Відстає від main на # коміт,
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} з {totalBranches}"
 
+msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
+msgstr "Викликів: {calls} · токенів: {tokens} · орієнтовно {cost} · {own} на ваших власних облікових записах"
+
+msgid "{calls} calls in 30 days"
+msgstr "Викликів за 30 днів: {calls}"
+
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Зміни · # файл} few {Зміни · # файли} many {Зміни · # файлів} other {Зміни · # файлу}}"
 
@@ -825,6 +852,9 @@ msgstr "Закрито: {closedCount}"
 
 msgid "{commitCount, plural, one {# commit} other {# commits}}"
 msgstr "{commitCount, plural, one {# коміт} few {# коміти} many {# комітів} other {# коміту}}"
+
+msgid "{company} calls on company keys, {paradev} paid by Paradev"
+msgstr "{company} — на ключах компанії, {paradev} оплачує Paradev"
 
 msgid "{companyName} finds your Conductor worktrees and imports them in place, with uncommitted changes."
 msgstr "{companyName} знаходить ваші worktree з Conductor та імпортує їх на місці, разом із незакоміченими змінами."
@@ -1131,14 +1161,14 @@ msgstr "Тема: {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Доступ ролі {label} до {pluginName}"
 
-msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
-msgstr "{label} знову стане неналаштованим. У робочих просторах нічого не зміниться: ваш скрипт і вхід, який він підтримує, залишаться, доки ви їх не видалите."
-
-msgid "{label} is set to manual"
-msgstr "Для {label} увімкнено ручний вхід"
+msgid "{label} left"
+msgstr "Залишилось {label}"
 
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Використано ліміту {label}: {summary}. Відкрити налаштування використання"
+
+msgid "{left}% left"
+msgstr "Залишилось {left}%"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -1315,6 +1345,9 @@ msgstr "{others, plural, one {{first} і ще # репозиторій} few {{fi
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Також змінено в цьому робочому просторі: # файл} few {Також змінено в цьому робочому просторі: # файли} many {Також змінено в цьому робочому просторі: # файлів} other {Також змінено в цьому робочому просторі: # файлу}}"
 
+msgid "{own} of {total} calls"
+msgstr "{own} з {total} викликів"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} може від вашого імені читати й змінювати дані у вашому обліковому записі {pluginLabel}, зокрема в майбутніх версіях цієї сторінки. Прочитане вона може надсилати на інші сайти. Дозволяйте лише сторінкам, яким довіряєте."
 
@@ -1348,6 +1381,9 @@ msgstr "Виконується {pending} з {total} перевірок"
 
 msgid "{percent} used"
 msgstr "Використано {percent}"
+
+msgid "{period} days"
+msgstr "Днів: {period}"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · дата приєднання: {joined}"
@@ -1465,6 +1501,9 @@ msgstr "{size}, {memory} ГБ"
 msgid "{skipped, plural, one {# skipped} other {# skipped}}"
 msgstr "{skipped, plural, one {# пропущено} few {# пропущено} many {# пропущено} other {# пропущено}}"
 
+msgid "{spent} of {limit} used"
+msgstr "Використано {spent} із {limit}"
+
 msgid "{starCount} stars and counting"
 msgstr "{starCount} зірок, і це не межа"
 
@@ -1557,6 +1596,10 @@ msgstr "Очікують: {waiting}"
 
 msgid "{windowLabel} limit {percent} used"
 msgstr "Ліміт «{windowLabel}»: використано {percent}"
+
+#. placeholder {0}: members.length
+msgid "{withAccounts} of {0}"
+msgstr "{withAccounts} з {0}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: хост недоступний"
@@ -1674,9 +1717,6 @@ msgstr "<0>{primaryFont}</0> не встановлено в системі. Ви
 #. placeholder {1}: formatNumber(total)
 msgid "<0>#{0}</0> <1>of {1} on the leaderboard</1>"
 msgstr "<0>#{0}</0> <1>з {1} у таблиці лідерів</1>"
-
-msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
-msgstr "<0>~/.claude/.credentials.json</0> або <1>apiKeyHelper</1>"
 
 msgid "<0>F3</0> · you are here"
 msgstr "<0>F3</0> · ви тут"
@@ -1950,13 +1990,6 @@ msgstr "Запущена машина перезапуститься. Файли
 msgid "A selection of integrations curated by our team."
 msgstr "Добірка інтеграцій від нашої команди."
 
-#. placeholder {0}: AGENT_LABELS[agent]
-msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
-msgstr "Окремий профіль з оплатою за токени. Ключ залишається в CLI {0}."
-
-msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
-msgstr "Окремий профіль, який використовує ваші навички, плагіни, MCP-сервери й налаштування."
-
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Ключ завдань містить від 1 до 5 літер або цифр і починається з літери."
 
@@ -2032,6 +2065,9 @@ msgstr "Акордеон"
 msgid "Account"
 msgstr "Обліковий запис"
 
+msgid "Account actions"
+msgstr "Дії з обліковим записом"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
 msgstr "Встановлення в обліковий запис працює лише з власними маніфестами, тому {plugin} з {marketplace} поки що не можна встановити у ваш обліковий запис. Він залишається встановленим на цьому комп'ютері."
@@ -2047,6 +2083,9 @@ msgstr "Обліковий запис очікує на видалення"
 
 msgid "Account usage: {percent} used"
 msgstr "Використання облікового запису: використано {percent}"
+
+msgid "Accounts"
+msgstr "Облікові записи"
 
 msgid "Achievements"
 msgstr "Досягнення"
@@ -2099,7 +2138,7 @@ msgstr "Адаптивне зіставлення розкладки"
 msgid "Add"
 msgstr "Додати"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Add {0} account"
 msgstr "Додати обліковий запис {0}"
 
@@ -2110,6 +2149,9 @@ msgstr "Додати {0} до робочого простору"
 msgid "Add {localizedName}?"
 msgstr "Додати {localizedName}?"
 
+msgid "Add {missingLabel} to continue, or pick another agent."
+msgstr "Додайте {missingLabel}, щоб продовжити, або виберіть іншого агента."
+
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Спершу додайте {repositoryName} як проєкт на комп’ютері {computer}"
 
@@ -2118,6 +2160,12 @@ msgstr "Спочатку додайте {repositoryName} як проєкт на 
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "Додати #{prNumber} до черги злиття?"
+
+msgid "Add a {agentLabel} account"
+msgstr "Додати обліковий запис {agentLabel}"
+
+msgid "Add a {providerLabel} API key"
+msgstr "Додати ключ API {providerLabel}"
 
 msgid "Add a comment…"
 msgstr "Додайте коментар…"
@@ -2149,6 +2197,9 @@ msgstr "Додати завдання до цього чату"
 msgid "Add account"
 msgstr "Додати обліковий запис"
 
+msgid "Add accounts"
+msgstr "Додати облікові записи"
+
 msgid "Add address or domain…"
 msgstr "Додайте адресу або домен…"
 
@@ -2175,6 +2226,9 @@ msgstr "Додати ще"
 
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Додайте ще один обліковий запис або від'єднайте той, яким більше не користуєтеся."
+
+msgid "Add at least one agent to continue."
+msgstr "Додайте принаймні одного агента, щоб продовжити."
 
 msgid "Add attachment"
 msgstr "Додати вкладення"
@@ -2219,6 +2273,9 @@ msgstr "Додати організацію GitHub"
 msgid "Add issue #{0} to workspace"
 msgstr "Додати issue #{0} до робочого простору"
 
+msgid "Add key"
+msgstr "Додати ключ"
+
 msgid "Add label"
 msgstr "Додати мітку"
 
@@ -2260,6 +2317,9 @@ msgstr "Додати проєкт із папки..."
 
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "Додайте промпт, наприклад: знайди збої в $sentry"
+
+msgid "Add rate limits to the public API"
+msgstr "Додай обмеження частоти запитів до публічного API"
 
 msgid "Add repository"
 msgstr "Додати репозиторій"
@@ -2330,6 +2390,9 @@ msgstr "Додати до робочого простору"
 
 msgid "Add variables"
 msgstr "Додати змінні"
+
+msgid "Add your agent accounts"
+msgstr "Додайте облікові записи агентів"
 
 msgid "Add your Devs"
 msgstr "Додати ваших Devs"
@@ -2406,9 +2469,6 @@ msgstr "Адміністратори не можуть підвищувати у
 msgid "Adopt v1 workspaces under their imported v2 project."
 msgstr "Перенесіть робочі простори v1 до відповідних імпортованих проєктів v2."
 
-msgid "Advanced"
-msgstr "Додатково"
-
 msgid "After"
 msgstr "Після"
 
@@ -2424,8 +2484,8 @@ msgstr "Порівняно з main"
 msgid "Agent"
 msgstr "Агент"
 
-msgid "Agent commands"
-msgstr "Команди агентів"
+msgid "Agent calls through Paradev's router, last 30 days"
+msgstr "Виклики агентів через роутер Paradev за останні 30 днів"
 
 msgid "Agent Configs"
 msgstr "Конфігурації агентів"
@@ -2474,6 +2534,9 @@ msgstr "налаштування агента"
 
 msgid "Agent settings"
 msgstr "Налаштування агентів"
+
+msgid "Agent usage"
+msgstr "Використання агентів"
 
 msgid "Agent usage rankings"
 msgstr "Рейтинги використання агентів"
@@ -3365,6 +3428,9 @@ msgstr "Коротко"
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "Принаймні одна команда, яку ми можемо назвати, зокрема наша, проходить усі пороги F4 протягом повного кварталу й публікує цифри."
 
+msgid "At limit"
+msgstr "Ліміт вичерпано"
+
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "Попередній перегляд може мати не більше ніж {MAX_PREVIEW_PORTS} портів."
 
@@ -3558,6 +3624,9 @@ msgctxt "plugin access"
 msgid "Available"
 msgstr "Доступний"
 
+msgid "Available in cloud workspaces"
+msgstr "Доступно в хмарних робочих просторах"
+
 msgid "Available plugins show on each role's Plugins page. Installed plugins are installed for everyone in the role, who can disable but not remove them."
 msgstr "Доступні плагіни показуються на сторінці «Плагіни» кожної ролі. Встановлені плагіни встановлюються для всіх у ролі: їх можна вимкнути, але не видалити."
 
@@ -3605,6 +3674,9 @@ msgstr "Повернутися до {parentTitle}"
 
 msgid "Back to About"
 msgstr "Назад до розділу «Про нас»"
+
+msgid "Back to agents"
+msgstr "Назад до агентів"
 
 msgid "Back to automations"
 msgstr "Назад до автоматизацій"
@@ -3675,9 +3747,6 @@ msgstr "Базова папка для нових робочих простор�
 msgid "Base directory for new worktrees on {selectedHostName}."
 msgstr "Базова папка для нових worktree на {selectedHostName}."
 
-msgid "Base URL"
-msgstr "Базовий URL"
-
 #. placeholder {0}: linkedPR.prNumber
 msgid "based off PR #{0}"
 msgstr "на основі PR #{0}"
@@ -3707,6 +3776,9 @@ msgstr "Оплачувані години"
 
 msgid "Billed monthly"
 msgstr "Оплата щомісяця"
+
+msgid "Billed per token"
+msgstr "Оплата за токени"
 
 msgid "Billed per token."
 msgstr "Оплата за кожен токен."
@@ -3990,9 +4062,6 @@ msgstr "Входить до застосунку Paradev на цьому при�
 msgid "Bundled with the Paradev app on this device. Updates with the app."
 msgstr "Входить до застосунку Paradev на цьому пристрої. Оновлюється разом із застосунком."
 
-msgid "Business plan"
-msgstr "Тариф Business"
-
 msgid "Button — sizes"
 msgstr "Кнопка — розміри"
 
@@ -4148,6 +4217,9 @@ msgstr "Не можна згорнути розділ поточного роб�
 
 msgid "Can't connect right now"
 msgstr "Зараз не вдається підключитися"
+
+msgid "Can't load your Paradev accounts right now."
+msgstr "Зараз не вдається завантажити ваші акаунти Paradev."
 
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "Не вдається відкрити шляхи віддаленого робочого простору в зовнішньому редакторі"
@@ -4432,6 +4504,9 @@ msgstr "Спілкуйтеся з агентами в {0} так, як звик�
 msgid "Chat, or the agent's own CLI in a terminal"
 msgstr "Чат або власний CLI агента в терміналі"
 
+msgid "ChatGPT account added."
+msgstr "Обліковий запис ChatGPT додано."
+
 msgid "Chats"
 msgstr "Чати"
 
@@ -4522,6 +4597,9 @@ msgstr "Перевірка в постачальника."
 
 msgid "Checking workspaces"
 msgstr "Перевірка робочих просторів"
+
+msgid "Checking your cloud setup…"
+msgstr "Перевірка налаштування хмари…"
 
 msgid "Checking..."
 msgstr "Перевірка..."
@@ -4634,9 +4712,6 @@ msgstr "Виберіть, коли Paradev надсилатиме вам спо�
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Виберіть, де відкриваються агенти, запущені з коментарів, режиму дизайну та Pages."
 
-msgid "Choosing this removes any credential saved here for {label}."
-msgstr "Якщо вибрати це, усі збережені тут облікові дані для {label} буде видалено."
-
 msgid "CI failed"
 msgstr "CI не пройдено"
 
@@ -4645,6 +4720,9 @@ msgstr "Уточнити це"
 
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Сеанси Claude Code, через claude --resume"
+
+msgid "Claude Code, Codex or pdev"
+msgstr "Claude Code, Codex або pdev"
 
 msgid "Claude Code, Codex, and OpenCode are the agents; Paradev is where you run many of them at once, in a chat interface or a terminal. Each task gets its own Git worktree and branch, so ten agents can work on ten branches simultaneously while you monitor, review, and merge from one place."
 msgstr "Claude Code, Codex і OpenCode — це агенти, а Paradev — місце, де ви запускаєте багато з них одночасно, в інтерфейсі чату або в терміналі. Кожна задача отримує власний Git worktree і гілку, тож десять агентів можуть працювати в десяти гілках одночасно, поки ви стежите, переглядаєте й зливаєте зміни з одного місця."
@@ -4666,6 +4744,9 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude тепер працює в робочому просторі component-showcase."
+
+msgid "Claude subscription"
+msgstr "Підписка Claude"
 
 msgid "Clean up stale TODOs…"
 msgstr "Прибери застарілі TODO…"
@@ -5109,6 +5190,10 @@ msgstr "Хмарні робочі простори не можуть запус�
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Хмарні робочі простори комітять, пушать і відкривають пул-реквести від вашого імені"
 
+#. placeholder {0}: config.label
+msgid "Cloud workspaces don't include {0} yet."
+msgstr "Хмарні робочі простори поки не містять {0}."
+
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "Хмарні робочі простори ігнорують цю змінну. Натомість агенти входять у розділі Налаштування › Агенти."
 
@@ -5121,8 +5206,11 @@ msgstr "Для хмарних робочих просторів потрібен
 msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
 msgstr "Хмарні робочі простори відкриваються в ньому, а його конфігурація Paradev виконує налаштування. Інші репозиторії клонуються поруч із ним."
 
-msgid "Cloud workspaces will stop running {agentLabel} with it."
-msgstr "Хмарні робочі простори перестануть запускати {agentLabel} з цими даними."
+msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
+msgstr "Хмарні робочі простори запускають кожного агента з його власним обліковим записом. Додайте агентів, якими користуєтеся. Інших можна додати пізніше в «Налаштування → Агенти»."
+
+msgid "Cloud workspaces use this account when they run {agentLabel}."
+msgstr "Хмарні робочі простори використовують цей обліковий запис, коли запускають {agentLabel}."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Співзасновник і CTO, TrainLoop (YC W25)"
@@ -5584,12 +5672,6 @@ msgstr "Підключено до GitHub"
 msgid "Connected to GitHub as {accountLogin}"
 msgstr "Підключено до GitHub як {accountLogin}"
 
-msgid "Connected via subscription"
-msgstr "Підключено через підписку"
-
-msgid "Connected with API key"
-msgstr "Підключено за ключем API"
-
 msgid "Connected, but Microsoft Graph refused the notification subscriptions."
 msgstr "Підключено, але Microsoft Graph відхилив підписки на сповіщення."
 
@@ -5838,6 +5920,9 @@ msgstr "Копіювати код"
 msgid "Copy Code"
 msgstr "Копіювати код"
 
+msgid "Copy code and open"
+msgstr "Скопіювати код і відкрити"
+
 msgid "Copy command"
 msgstr "Копіювати команду"
 
@@ -6064,9 +6149,6 @@ msgstr "Не вдалося видалити цю сторінку"
 msgid "Could not disable plugin"
 msgstr "Не вдалося вимкнути плагін"
 
-msgid "Could not disconnect."
-msgstr "Не вдалося від'єднати."
-
 msgid "Could not download {names}."
 msgstr "Не вдалося завантажити: {names}."
 
@@ -6235,9 +6317,6 @@ msgstr "Не вдалося відновити"
 
 msgid "Could not resume the chat"
 msgstr "Не вдалося відновити чат"
-
-msgid "Could not save the change."
-msgstr "Не вдалося зберегти зміну."
 
 msgid "Could not send"
 msgstr "Не вдалося надіслати"
@@ -7120,9 +7199,6 @@ msgstr "Власний префікс"
 msgid "Custom pricing"
 msgstr "Індивідуальні ціни"
 
-msgid "Custom provider"
-msgstr "Власний провайдер"
-
 msgid "Custom range…"
 msgstr "Власний діапазон…"
 
@@ -7246,9 +7322,6 @@ msgstr "Гілка за замовчуванням"
 
 msgid "Default effort"
 msgstr "Рівень зусиль за замовчуванням"
-
-msgid "Default for new agents"
-msgstr "За замовчуванням для нових агентів"
 
 msgid "Default location for new worktree workspaces on this host."
 msgstr "Розташування за замовчуванням для нових робочих просторів із worktree на цьому хості."
@@ -7822,9 +7895,6 @@ msgstr "Від'єднати"
 msgid "Disconnect {accountLogin}?"
 msgstr "Від’єднати {accountLogin}?"
 
-msgid "Disconnect {credential}?"
-msgstr "Від'єднати {credential}?"
-
 msgid "Disconnect {title}"
 msgstr "Від'єднати {title}"
 
@@ -7964,6 +8034,9 @@ msgstr "Немає облікового запису? <0>Зареєструйт�
 
 msgid "Don't Save"
 msgstr "Не зберігати"
+
+msgid "done"
+msgstr "готово"
 
 msgid "Done"
 msgstr "Готово"
@@ -8460,8 +8533,8 @@ msgstr "Введіть нове значення"
 msgid "Enter this code on the page we opened:"
 msgstr "Введіть цей код на сторінці, яку ми відкрили:"
 
-msgid "Enter this code when OpenAI asks for it:"
-msgstr "Введіть цей код, коли OpenAI попросить:"
+msgid "Enter this code when it asks for one:"
+msgstr "Введіть цей код, коли його попросять:"
 
 msgid "Enter URL or search..."
 msgstr "Введіть URL або запит..."
@@ -8513,6 +8586,9 @@ msgstr "esc, щоб закрити"
 
 msgid "esc to exit"
 msgstr "esc, щоб вийти"
+
+msgid "estimated cost"
+msgstr "орієнтовна вартість"
 
 msgid "Event log"
 msgstr "Журнал подій"
@@ -8591,6 +8667,9 @@ msgstr "Будь-хто там може поставити йому запита
 
 msgid "Everyone with access to this organization."
 msgstr "Усі, хто має доступ до цієї організації."
+
+msgid "Everyone's accounts are working"
+msgstr "Облікові записи всіх працюють"
 
 msgid "Everything carries over."
 msgstr "Усе переноситься."
@@ -9451,6 +9530,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Завершити рев'ю"
 
+msgid "Finish signing in to {agentLabel} in your browser"
+msgstr "Завершіть вхід у {agentLabel} у браузері"
+
 msgid "Finished"
 msgstr "Завершено"
 
@@ -9498,6 +9580,9 @@ msgstr "Виправляти баги в продакшені"
 
 msgid "Fix the failing tests"
 msgstr "Виправити тести, що падають"
+
+msgid "Fix the typo in the page title"
+msgstr "Виправ друкарську помилку в заголовку сторінки"
 
 msgid "fix-auth-redirect"
 msgstr "fix-auth-redirect"
@@ -9868,17 +9953,11 @@ msgstr "Отримати {0}"
 msgid "Get {plan}"
 msgstr "Оформити {plan}"
 
-msgid "Get an API key"
-msgstr "Отримати ключ API"
-
 msgid "Get extensions"
 msgstr "Знайти розширення"
 
 msgid "Get Git"
 msgstr "Завантажити Git"
-
-msgid "Get key"
-msgstr "Отримати ключ"
 
 msgid "Get more out of Paradev"
 msgstr "Використай Paradev на повну"
@@ -9898,6 +9977,9 @@ msgstr "Отримати Paradev Pro"
 msgid "Get started"
 msgstr "Почати"
 
+msgid "Get started with cloud"
+msgstr "Почніть роботу з хмарою"
+
 msgid "Get support"
 msgstr "Отримати підтримку"
 
@@ -9910,8 +9992,14 @@ msgstr "Отримати мобільний застосунок"
 msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
 msgstr "Завантажте десктопний застосунок Paradev для macOS і Linux, CLI та застосунок для iOS і Android, а також інсталятори останніх десктопних релізів."
 
+msgid "Get the Team plan"
+msgstr "Отримати тариф Team"
+
 msgid "Gets an invite to join {organizationName}"
 msgstr "Отримає запрошення приєднатися до {organizationName}"
+
+msgid "Getting a code…"
+msgstr "Отримання коду…"
 
 msgid "Getting a sign-in code from GitHub…"
 msgstr "Отримання коду входу від GitHub…"
@@ -10414,9 +10502,6 @@ msgstr "Години розраховані на стандартний робо
 msgid "Hover Card"
 msgstr "Картка під час наведення"
 
-msgid "How {label} authenticates in cloud workspaces."
-msgstr "Як {label} проходить автентифікацію в хмарних робочих просторах."
-
 msgid "How 2026 plays out"
 msgstr "Як мине 2026-й"
 
@@ -10507,9 +10592,6 @@ msgstr "Як ви запускаєте агентів"
 msgid "How you work"
 msgstr "Як ви працюєте"
 
-msgid "How your agents sign in inside cloud workspaces. Other people connect their own subscriptions or API keys; on this machine each agent keeps using the login already on it."
-msgstr "Як ваші агенти входять в облікові записи в хмарних робочих просторах. Інші люди підключають власні підписки або ключі API; на цьому комп'ютері кожен агент і далі використовує вхід, який на ньому вже є."
-
 msgid "HTML preview"
 msgstr "Попередній перегляд HTML"
 
@@ -10582,6 +10664,9 @@ msgstr "Простоює · гілку запушено"
 
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Якщо `paradev` не знайдено, виконай ту саму команду через `superset`: це той самий CLI під попередньою назвою."
+
+msgid "If the browser does not open, use the link in the terminal below."
+msgstr "Якщо браузер не відкрився, скористайтеся посиланням у терміналі нижче."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Якщо вирішите перейти, збережіть гілки й експортуйте потрібні дані. Експорт не імпортує чати Conductor у {companyName}."
@@ -11688,9 +11773,6 @@ msgstr "Віддайте кермо агенту."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Дозволити вашим хмарним робочим просторам доступ до цього хоста?"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "Дає вашій організації змогу переглядати й клонувати репозиторії"
-
 msgid "Letter spacing (px)"
 msgstr "Міжлітерний інтервал (px)"
 
@@ -12315,9 +12397,6 @@ msgstr "Зробити всі панелі однакового розміру"
 msgid "Make default"
 msgstr "Зробити основним"
 
-msgid "Make default: launch new terminals and agents on this account."
-msgstr "Зробити основним: запускати нові термінали й агентів із цим обліковим записом."
-
 msgid "Make public"
 msgstr "Зробити публічним"
 
@@ -12344,6 +12423,9 @@ msgstr "Керувати"
 
 msgid "Manage {title}"
 msgstr "Керування: {title}"
+
+msgid "Manage accounts"
+msgstr "Керувати обліковими записами"
 
 msgid "Manage accounts…"
 msgstr "Керувати обліковими записами…"
@@ -12381,9 +12463,6 @@ msgstr "Керуйте завданнями з розмов у Slack."
 msgid "Manage Terminal Scripts"
 msgstr "Керувати скриптами термінала"
 
-msgid "Manage usage"
-msgstr "Керувати використанням"
-
 msgid "Manage your account settings"
 msgstr "Керуйте налаштуваннями облікового запису"
 
@@ -12405,17 +12484,8 @@ msgstr "Керовані облікові записи агентів в Orca. �
 msgid "Manual"
 msgstr "Вручну"
 
-msgid "Manual mode is off for {label}."
-msgstr "Ручний режим для {label} вимкнено."
-
 msgid "Manual order"
 msgstr "Порядок вручну"
-
-msgid "manual sign-in"
-msgstr "ручний вхід"
-
-msgid "Manual sign-in"
-msgstr "Ручний вхід"
 
 msgid "Mark as not viewed"
 msgstr "Позначити як непереглянуте"
@@ -13005,6 +13075,9 @@ msgctxt "sort order"
 msgid "Name"
 msgstr "Назва"
 
+msgid "Name (optional)"
+msgstr "Назва (необов'язково)"
+
 msgid "Name and a URL-friendly slug. Both can be changed later."
 msgstr "Назва й slug для URL. Обидва можна змінити пізніше."
 
@@ -13061,6 +13134,9 @@ msgstr "Меню навігації"
 
 msgid "Need app-level wiring (form state, chart data, app shell)"
 msgstr "Потрібна інтеграція на рівні застосунку (стан форми, дані графіка, оболонка застосунку)"
+
+msgid "need attention"
+msgstr "потребують уваги"
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Потрібен поточний стан чату чи викликів інструментів (ToolUIPart, потоки) або оболонка застосунку"
@@ -13124,6 +13200,9 @@ msgstr "Нові агенти {providerLabel} використовуватиму
 
 msgid "New agent"
 msgstr "Новий агент"
+
+msgid "New agent launches use the default account."
+msgstr "Нові запущені агенти використовують обліковий запис за замовчуванням."
 
 msgid "New agent launches use this account. Relaunch a running agent to switch it."
 msgstr "Нові запуски агентів використовують цей обліковий запис. Перезапустіть запущеного агента, щоб перемкнути його."
@@ -13351,6 +13430,9 @@ msgstr "На цьому хості немає входів у {0}. Увійді�
 
 msgid "No access to this host"
 msgstr "Немає доступу до цього хоста"
+
+msgid "No account. Calls go to company keys or Paradev."
+msgstr "Немає облікового запису. Виклики йдуть на ключі компанії або Paradev."
 
 msgid "No active host"
 msgstr "Немає активного хоста"
@@ -13724,6 +13806,9 @@ msgstr "Тут немає мобільного симулятора. Потрі�
 msgid "No name on file"
 msgstr "Ім'я не вказано"
 
+msgid "No one has added an agent account or made an agent call yet."
+msgstr "Ще ніхто не додав обліковий запис агента і не зробив жодного виклику агента."
+
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "У {organizationName} немає збігів. Введіть повну адресу електронної пошти, щоб запросити нову людину."
 
@@ -13744,6 +13829,9 @@ msgstr "Тут немає інших чатів"
 
 msgid "No other device is set up for this account."
 msgstr "Для цього облікового запису не налаштовано іншого пристрою."
+
+msgid "No own accounts"
+msgstr "Немає власних облікових записів"
 
 msgid "No pages match"
 msgstr "Немає відповідних сторінок"
@@ -13967,6 +14055,9 @@ msgstr "Тем не знайдено."
 
 msgid "No themes were imported"
 msgstr "Жодної теми не імпортовано"
+
+msgid "No token found. Try again."
+msgstr "Токен не знайдено. Спробуйте ще раз."
 
 msgid "No triggers"
 msgstr "Немає тригерів"
@@ -14305,6 +14396,9 @@ msgstr "з {total} порогів F3 і F4"
 msgid "of all tokens"
 msgstr "від усіх токенів"
 
+msgid "of calls on people's own accounts"
+msgstr "викликів на власних облікових записах учасників"
+
 msgid "Off"
 msgstr "Вимкнено"
 
@@ -14385,6 +14479,9 @@ msgstr "Екранна клавіатура"
 
 msgid "Onboarding redesign"
 msgstr "Редизайн онбордингу"
+
+msgid "Once per organization, to list and clone repositories"
+msgstr "Один раз на організацію, щоб переглядати й клонувати репозиторії"
 
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "Один чат, який планує завдання, розподіляє паралельних агентів між worktree і збирає результати докупи."
@@ -14693,9 +14790,6 @@ msgstr "Відкрити зміни"
 msgid "Open Chat"
 msgstr "Відкрити чат"
 
-msgid "Open ChatGPT admin settings"
-msgstr "Відкрити налаштування адміністратора ChatGPT"
-
 msgid "Open ChatGPT settings"
 msgstr "Відкрити налаштування ChatGPT"
 
@@ -14710,9 +14804,6 @@ msgstr "Відкрити палітру команд"
 
 msgid "Open comment on GitHub"
 msgstr "Відкрити коментар на GitHub"
-
-msgid "Open device sign-in"
-msgstr "Відкрити вхід із пристрою"
 
 msgid "Open DevTools"
 msgstr "Відкрити DevTools"
@@ -14909,9 +15000,6 @@ msgstr "Відкрити навігацію"
 msgid "Open on GitHub"
 msgstr "Відкрити на GitHub"
 
-msgid "Open OpenAI's device sign-in page."
-msgstr "Відкрийте сторінку входу з пристрою OpenAI."
-
 msgid "Open page"
 msgstr "Відкрити сторінку"
 
@@ -14970,6 +15058,9 @@ msgstr "Відкрити панель"
 msgid "Open ship options"
 msgstr "Відкрити параметри відправлення"
 
+msgid "Open sign-in page"
+msgstr "Відкрити сторінку входу"
+
 msgid "Open Source"
 msgstr "Відкритий код"
 
@@ -15021,6 +15112,9 @@ msgstr "Відкривати термінали й надсилати промп
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Відкрити панель «Зміни» в новій вкладці або перейти до наявної"
 
+msgid "Open the ChatGPT sign-in page."
+msgstr "Відкрийте сторінку входу ChatGPT."
+
 msgid "Open the Dev's chat"
 msgstr "Відкрити чат Dev"
 
@@ -15047,6 +15141,9 @@ msgstr "Відкрити перегляд використання ресурс�
 
 msgid "Open the run's workspace"
 msgstr "Відкрити робочий простір цього запуску"
+
+msgid "Open the sign-in page and enter this code. Codex then uses this account on this machine and in cloud workspaces."
+msgstr "Відкрийте сторінку входу та введіть цей код. Після цього Codex використовуватиме цей обліковий запис на цій машині та в хмарних робочих просторах."
 
 msgid "open the task in a workspace"
 msgstr "відкрити завдання в робочому просторі"
@@ -15112,6 +15209,9 @@ msgstr "Відкриття сторінок"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Відкриття термінала"
+
+msgid "Opens your browser. Uses your Claude plan."
+msgstr "Відкриє браузер. Використовує ваш тариф Claude."
 
 msgid "Operator"
 msgstr "Оператор"
@@ -15488,6 +15588,9 @@ msgstr "CPU Paradev"
 msgid "Paradev CPU · last 5 min"
 msgstr "CPU Paradev · останні 5 хв"
 
+msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
+msgstr "Paradev видалить збережені дані входу. Агенти на всіх машинах і в хмарних робочих просторах перестануть його використовувати. Сам обліковий запис це не зачепить."
+
 msgid "Paradev Design System"
 msgstr "Дизайн-система Paradev"
 
@@ -15517,9 +15620,6 @@ msgstr "Paradev має безкоштовний тариф. Вихідний к�
 
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "У Paradev сталася неочікувана помилка. Перезавантажте, щоб спробувати знову."
-
-msgid "Paradev holds no credential for {label} and adds none to your cloud workspaces when they start, restart or wake. A script you run inside the workspace keeps {loginFile} up to date. If it stops, {label} stays signed out until your script signs it in again."
-msgstr "Paradev не зберігає облікових даних для {label} і не додає їх у ваші хмарні робочі простори під час запуску, перезапуску чи пробудження. Скрипт, який ви запускаєте в робочому просторі, підтримує {loginFile} в актуальному стані. Якщо він зупиниться, {label} залишиться без входу, доки ваш скрипт знову не виконає вхід."
 
 msgid "Paradev holds the token and makes the calls. Agents never see it."
 msgstr "Paradev зберігає токен і сам виконує виклики. Агенти ніколи його не бачать."
@@ -15556,6 +15656,9 @@ msgstr "Paradev — робоче місце для переходу від F3 д
 
 msgid "Paradev isn't on Windows yet"
 msgstr "Paradev ще немає для Windows"
+
+msgid "Paradev keeps the key encrypted and never shows it again."
+msgstr "Paradev зберігає ключ у зашифрованому вигляді й більше ніколи його не показує."
 
 msgid "Paradev may sign you back in after restart. Please try signing out again."
 msgstr "Після перезапуску Paradev може знову виконати вхід. Спробуйте вийти ще раз."
@@ -15695,6 +15798,9 @@ msgstr "Вставити"
 msgid "Paste a link"
 msgstr "Вставте посилання"
 
+msgid "Paste a setup token"
+msgstr "Вставити токен налаштування"
+
 msgid "Paste an API key instead"
 msgstr "Натомість вставити ключ API"
 
@@ -15755,6 +15861,12 @@ msgstr "Сплатити {total}"
 msgid "Pay now"
 msgstr "Сплатити зараз"
 
+msgid "Pay per token with your {providerName} API key."
+msgstr "Оплата за токени з вашим ключем API {providerName}."
+
+msgid "Pay per token with your API key."
+msgstr "Оплата за токени з вашим ключем API."
+
 msgid "Paying…"
 msgstr "Оплата…"
 
@@ -15778,6 +15890,9 @@ msgstr "Люди"
 
 msgid "People and Devs"
 msgstr "Люди та Devs"
+
+msgid "people have their own accounts"
+msgstr "учасників мають власні облікові записи"
 
 msgid "People outside {organizationName} lose access, and the public link stops working."
 msgstr "Люди поза {organizationName} втратять доступ, а публічне посилання перестане працювати."
@@ -15827,9 +15942,6 @@ msgstr "Особисте"
 
 msgid "Personal account"
 msgstr "Особистий обліковий запис"
-
-msgid "Personal plan"
-msgstr "Особистий тариф"
 
 msgid "Personal to you"
 msgstr "Лише для вас"
@@ -16359,9 +16471,6 @@ msgstr "Продуктивність"
 
 msgid "Products"
 msgstr "Продукти"
-
-msgid "Profile name"
-msgstr "Назва профілю"
 
 msgid "Programmatic control"
 msgstr "Програмне керування"
@@ -17166,6 +17275,12 @@ msgstr "Оновити пул-реквест"
 msgid "Refresh pull requests"
 msgstr "Оновити пул-реквести"
 
+msgid "Refresh usage"
+msgstr "Оновити використання"
+
+msgid "Refreshes on next run"
+msgstr "Оновиться під час наступного запуску"
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Оновиться під час наступного запуску Claude Code."
 
@@ -17408,9 +17523,6 @@ msgstr "Видалити…"
 
 msgid "Removed \"{name}\" from its group"
 msgstr "«{name}» прибрано з групи"
-
-msgid "Removed {credential} for {agentLabel}."
-msgstr "{credential} для {agentLabel} видалено."
 
 msgid "Removed {name}"
 msgstr "{name} видалено"
@@ -17709,6 +17821,9 @@ msgstr "Скинути масштаб"
 
 msgid "Reset Zoom"
 msgstr "Скинути масштаб"
+
+msgid "Resets"
+msgstr "Скидання"
 
 msgid "Resets at {until}"
 msgstr "Скидання о {until}"
@@ -18153,6 +18268,9 @@ msgstr "Відкликати ключ API"
 msgid "Revoke key"
 msgstr "Відкликати ключ"
 
+msgid "Revoked"
+msgstr "Відкликано"
+
 msgid "Rewrote it and published version 2."
 msgstr "Переписав і опублікував версію 2."
 
@@ -18193,9 +18311,6 @@ msgstr "Огляд"
 msgid "Roundups"
 msgstr "Огляди"
 
-msgid "Route {label} through a provider you run, with the credentials you hold, or leave its sign-in to your own tooling."
-msgstr "Спрямуйте {label} через власного провайдера з вашими обліковими даними або залиште вхід вашим власним інструментам."
-
 msgid "Routine not found"
 msgstr "Рутину не знайдено"
 
@@ -18224,8 +18339,8 @@ msgstr "Виконайте «gh auth login» або задайте GITHUB_TOKEN"
 msgid "Run {0} now"
 msgstr "Запустити {0} зараз"
 
-msgid "Run <0>{tokenCommand}</0><1><2/></1> in a terminal and paste the token you get back here."
-msgstr "Виконайте <0>{tokenCommand}</0><1><2/></1> у терміналі та вставте сюди отриманий токен."
+msgid "Run <0>claude setup-token</0> in a terminal and paste the token."
+msgstr "Виконайте <0>claude setup-token</0> у терміналі та вставте токен."
 
 msgid "Run 01"
 msgstr "Запуск 01"
@@ -18278,12 +18393,6 @@ msgstr "Виконуйте команди й переходьте між роз�
 
 msgid "Run History"
 msgstr "Історія запусків"
-
-msgid "Run in a terminal on this host; paste your key when asked:"
-msgstr "Виконайте в терміналі на цьому хості; вставте ключ, коли його попросять:"
-
-msgid "Run in a terminal on this host:"
-msgstr "Виконайте в терміналі на цьому хості:"
 
 msgid "Run in Workspace"
 msgstr "Запустити в робочому просторі"
@@ -19807,6 +19916,12 @@ msgstr "Увійти з іншим обліковим записом"
 msgid "Sign in with another account, or ask an admin of the organization to invite you."
 msgstr "Увійдіть з іншим обліковим записом або попросіть адміністратора організації запросити вас."
 
+msgid "Sign in with ChatGPT"
+msgstr "Увійти через ChatGPT"
+
+msgid "Sign in with Claude"
+msgstr "Увійти через Claude"
+
 msgid "Sign in with email"
 msgstr "Увійти через email"
 
@@ -19832,7 +19947,7 @@ msgstr "Вийти на цьому пристрої"
 msgid "Sign the {0} profile into a different account. Other profiles, the system default, and running agents are unaffected."
 msgstr "Перемкніть профіль {0} на інший обліковий запис. Інші профілі, системний вхід за замовчуванням і запущені агенти не зміняться."
 
-#. placeholder {0}: AGENT_LABELS[switchTarget.agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Sign the system-default {0} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected."
 msgstr "Перемкніть системний вхід {0} за замовчуванням на інший обліковий запис. Він замінить поточний основний вхід на цьому комп'ютері; профілі й запущені агенти не зміняться."
 
@@ -19890,11 +20005,8 @@ msgstr "Вхід виконано як {account}"
 msgid "Signed in as <0>{userName}</0>"
 msgstr "Ви ввійшли як <0>{userName}</0>"
 
-msgid "Signed in to ChatGPT"
-msgstr "Вхід у ChatGPT виконано"
-
-msgid "Signed in to ChatGPT as {connectedAs}"
-msgstr "Виконано вхід у ChatGPT як {connectedAs}"
+msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
+msgstr "Вхід виконано лише на цьому комп’ютері. Додайте обліковий запис, щоб використовувати його в хмарних робочих просторах."
 
 msgid "Signed in, but {label} did not restart."
 msgstr "Вхід виконано, але {label} не перезапустився."
@@ -20410,6 +20522,9 @@ msgstr "Запустити агента"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Запускайте агентів автоматично: за помилкою в Sentry, тікетом у Linear, пул-реквестом у GitHub або за розкладом, який агент задає сам."
 
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
+msgstr "Запускайте агентів у хмарних робочих просторах, які працюють далі, навіть коли ноутбук закрито. Входить у тарифи Team і Ultra."
+
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Запускайте агента за розкладом, за подією у ваших інструментах або через вебхук. Кожен запуск відкриває робочий простір, який можна перевірити."
 
@@ -20721,9 +20836,6 @@ msgstr "ПІДПИСАТИСЯ"
 
 msgid "Subscribe on YouTube"
 msgstr "Підписатися на YouTube"
-
-msgid "subscription"
-msgstr "підписку"
 
 msgid "Subscription"
 msgstr "Підписка"
@@ -21108,6 +21220,9 @@ msgstr "команда"
 msgid "Team"
 msgstr "Команда"
 
+msgid "TEAM"
+msgstr "TEAM"
+
 msgid "Team activity feed"
 msgstr "Стрічка активності команди"
 
@@ -21116,6 +21231,9 @@ msgstr "Командна співпраця"
 
 msgid "Team Collaboration"
 msgstr "Командна співпраця"
+
+msgid "Team Features"
+msgstr "Функції Team"
 
 msgid "Team members"
 msgstr "Учасники команди"
@@ -21393,9 +21511,6 @@ msgstr "Хмарний робочий простір не запущено. За
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Хмарний робочий простір мав запуститися, але не відповів вчасно. Наступний запуск спробує знову."
-
-msgid "The code expired. Start again."
-msgstr "Термін дії коду минув. Почніть знову."
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Команди з config.toml репозиторію, які Paradev виконує, щоб налаштувати, запустити й архівувати робочі простори цього проєкту."
@@ -21690,9 +21805,6 @@ msgstr "Робоча копія проєкту як є: файли та гілк
 #. placeholder {0}: params?.status
 msgid "The provider answered {0}."
 msgstr "Провайдер відповів {0}."
-
-msgid "The provider refused it."
-msgstr "Провайдер відхилив запит."
 
 msgid "The recovery period has ended. Contact support@paradev.com."
 msgstr "Період відновлення завершився. Зверніться на support@paradev.com."
@@ -22737,12 +22849,6 @@ msgstr "Його можна знову ввімкнути в розділі «Н
 msgid "Turn off"
 msgstr "Вимкнути"
 
-msgid "Turn off manual mode"
-msgstr "Вимкнути ручний режим"
-
-msgid "Turn off manual mode for {label}?"
-msgstr "Вимкнути ручний режим для {label}?"
-
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Увімкніть «Дозволити віддалений доступ до цього пристрою через релей»"
 
@@ -22954,6 +23060,9 @@ msgstr "Невідомий хост"
 msgid "Unknown Host"
 msgstr "Невідомий хост"
 
+msgid "Unknown member"
+msgstr "Невідомий учасник"
+
 msgid "Unknown pane"
 msgstr "Невідома панель"
 
@@ -23152,6 +23261,9 @@ msgstr "Оновіть хост-службу на обох комп’ютера
 msgid "Update the host service on this device and try again."
 msgstr "Оновіть хост-службу на цьому пристрої та спробуйте ще раз."
 
+msgid "Update the setup guide"
+msgstr "Онови посібник із налаштування"
+
 msgid "Update the value for <0>{key}</0>"
 msgstr "Оновіть значення <0>{key}</0>"
 
@@ -23301,6 +23413,9 @@ msgstr "Розділи використання"
 msgid "Usage settings"
 msgstr "Налаштування використання"
 
+msgid "Usage unavailable"
+msgstr "Використання недоступне"
+
 msgid "Usage unavailable."
 msgstr "Дані про використання недоступні."
 
@@ -23313,6 +23428,9 @@ msgstr "Використати «{0}»"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Використовуйте шлях відносно робочого простору або абсолютний шлях до папки."
+
+msgid "Use an API key"
+msgstr "Використати ключ API"
 
 msgid "Use another account to connect {connectorName}"
 msgstr "Використайте інший обліковий запис, щоб підключити {connectorName}"
@@ -23338,9 +23456,6 @@ msgstr "Сценарії використання"
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "Використовуйте Claude Code, Codex або будь-якого кодинг-агента. Вибирайте для кожного завдання окремо або запускайте кількох паралельно."
 
-msgid "Use for new agents"
-msgstr "Використовувати для нових агентів"
-
 msgid "Use global default"
 msgstr "Використовувати глобальне значення за замовчуванням"
 
@@ -23349,9 +23464,6 @@ msgstr "Використовуйте малі літери, цифри й під
 
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "Використовуйте малі літери, цифри, дефіси та підкреслення"
-
-msgid "Use manual sign-in"
-msgstr "Використати ручний вхід"
 
 msgid "Use more browser features: {features}"
 msgstr "Використовувати більше можливостей браузера: {features}"
@@ -23450,6 +23562,9 @@ msgstr "user@example.com"
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host, ssh://user@host:2222 або аліас із конфігурації ssh"
 
+msgid "Uses your ChatGPT plan. You approve a short code."
+msgstr "Використовує ваш тариф ChatGPT. Ви підтверджуєте короткий код."
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId не відповідає проєкту робочого простору"
 
@@ -23459,17 +23574,11 @@ msgstr "Значення"
 msgid "Variables"
 msgstr "Змінні"
 
-msgid "Vercel AI Gateway"
-msgstr "Vercel AI Gateway"
-
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway відхилив цей ключ."
 
 msgid "Verification code"
 msgstr "Код підтвердження"
-
-msgid "Verified and saved"
-msgstr "Перевірено й збережено"
 
 msgid "Verified through sign-in"
 msgstr "Підтверджено через вхід"
@@ -23674,9 +23783,6 @@ msgctxt "Paradev tool"
 msgid "Waiting for agent"
 msgstr "Очікування агента"
 
-msgid "Waiting for approval. Keep this dialog open."
-msgstr "Очікування схвалення. Не закривайте це вікно."
-
 msgid "Waiting for approval…"
 msgstr "Очікування підтвердження…"
 
@@ -23701,6 +23807,12 @@ msgstr "Очікування виводу термінала"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Очікування першого повідомлення субагента…"
+
+msgid "Waiting for you to approve. Keep this window open."
+msgstr "Очікування вашого схвалення. Не закривайте це вікно."
+
+msgid "Waiting for you to finish in the browser…"
+msgstr "Очікуємо, доки ви завершите в браузері…"
 
 msgid "Waiting for your answer"
 msgstr "Чекає на вашу відповідь"
@@ -24060,6 +24172,9 @@ msgstr "Плагіни, MCP-сервери яких хмарні агенти м
 msgid "Who can open it"
 msgstr "Хто може відкрити"
 
+msgid "Who uses Claude Code, Codex and pdev, on whose account, and who is blocked."
+msgstr "Хто використовує Claude Code, Codex і pdev, на чийому обліковому записі та кого заблоковано."
+
 msgid "Whole Task"
 msgstr "Завдання повністю"
 
@@ -24102,6 +24217,9 @@ msgstr "Логотип-напис, чорний"
 
 msgid "Wordmark, white"
 msgstr "Логотип-напис, білий"
+
+msgid "Work"
+msgstr "Робота"
 
 msgid "Work from tickets"
 msgstr "Робота за тікетами"
@@ -24149,6 +24267,9 @@ msgstr "Працює в"
 
 msgid "Works in every agent"
 msgstr "Працює в кожному агенті"
+
+msgid "Works on this machine and in cloud workspaces."
+msgstr "Працює на цьому комп’ютері та в хмарних робочих просторах."
 
 msgid "Works when environments are clean. Environments are rarely clean."
 msgstr "Працює, коли середовища чисті. Середовища рідко бувають чистими."
@@ -24759,9 +24880,6 @@ msgstr "Ваша версія: {currentVersion}"
 
 msgid "Your work, including uncommitted changes, is pushed to a new branch on the remote. A cloud workspace starts from that branch in the environment you pick, and each Claude chat continues there. Agents that are working stop first. Terminals and other chats stay here."
 msgstr "Ваша робота, включно з незакомітованими змінами, надсилається до нової гілки у віддаленому репозиторії. Хмарний робочий простір запускається з цієї гілки у вибраному вами середовищі, і кожен чат із Claude продовжується там. Агенти, що працюють, спочатку зупиняться. Термінали та інші чати залишаться тут."
-
-msgid "Your workspace admin turns on device code sign-in for Codex."
-msgstr "Адміністратор вашого робочого простору вмикає вхід за кодом пристрою для Codex."
 
 msgid "Your workspace is unchanged. You can move it again in a few minutes."
 msgstr "Ваш робочий простір не змінився. Його можна перенести знову за кілька хвилин."

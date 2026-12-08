@@ -14,6 +14,7 @@ import { createApiClient } from "../api/createApiClient";
 import { env } from "../env";
 import { SandboxApiAuthProvider } from "../providers/auth";
 import { setAgentIntegrationsReady } from "./agent-integrations-ready";
+import { installStandaloneCliShim } from "./cli-shim";
 import { seedSandboxPlugins } from "./sandbox-plugins";
 
 /** Agent launches wait for the first pass; an API that never answers must not hold them longer. */
@@ -85,6 +86,7 @@ async function provisionAgentIntegrations({
 			);
 		}
 		setupAgentIntegrations();
+		installStandaloneCliShim();
 
 		// Plugin MCP entries converge here as well as at install time. An
 		// install writes config only from the desktop process, so one made on

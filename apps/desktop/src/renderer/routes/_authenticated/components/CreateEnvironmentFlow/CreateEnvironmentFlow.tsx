@@ -7,9 +7,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { env } from "renderer/env.renderer";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { ConnectGitHubStep } from "renderer/routes/_authenticated/components/ConnectGitHubStep";
+import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGitHubConnection";
 import { environmentSetupAgentPrompt } from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
 import { ChoosePrimaryStep } from "./components/ChoosePrimaryStep";
-import { ConnectGitHubStep } from "./components/ConnectGitHubStep";
 import { PickRepositoriesStep } from "./components/PickRepositoriesStep";
 import { useStartSetupAgent } from "./hooks/useStartSetupAgent";
 import { type EnvironmentProject, projectToLink } from "./utils/projectToLink";
@@ -36,16 +37,7 @@ export function CreateEnvironmentFlow({
 }: CreateEnvironmentFlowProps) {
 	const { t } = useLingui();
 	const utils = cloudTrpc.useUtils();
-	// Both connections finish in the browser; coming back to the window is
-	// when they appear.
-	const installation = cloudTrpc.integration.github.getInstallation.useQuery(
-		{ organizationId },
-		{ enabled: open, refetchOnWindowFocus: "always" },
-	);
-	const githubUser = cloudTrpc.githubUser.get.useQuery(undefined, {
-		enabled: open,
-		refetchOnWindowFocus: "always",
-	});
+	const github = useGitHubConnection(organizationId, open);
 	const usage = cloudTrpc.billing.environmentUsage.useQuery(undefined, {
 		enabled: open,
 	});
@@ -63,16 +55,9 @@ export function CreateEnvironmentFlow({
 	const { start: startSetupAgent, isPending: isLaunching } =
 		useStartSetupAgent();
 
-	const activeInstallation =
-		installation.data && !installation.data.suspended
-			? installation.data
-			: null;
-	const appInstalled = activeInstallation !== null;
-	const accountConnected = !!githubUser.data?.connection;
-	const accountAvailable = githubUser.data?.available !== false;
-	const isLoading = installation.isPending || githubUser.isPending;
 	const needsConnecting =
-		!appInstalled || (accountAvailable && !accountConnected && !skippedAccount);
+		!github.appInstalled ||
+		(github.accountAvailable && !github.accountConnected && !skippedAccount);
 
 	const reachedLimit =
 		usage.data?.limit != null && usage.data.used >= usage.data.limit
@@ -86,10 +71,6 @@ export function CreateEnvironmentFlow({
 			setSkippedAccount(false);
 		}
 		onOpenChange(nextOpen);
-	};
-
-	const openGitHubIntegration = () => {
-		window.open(`${env.NEXT_PUBLIC_WEB_URL}/integrations/github`, "_blank");
 	};
 
 	const getStarted = async (
@@ -172,13 +153,12 @@ export function CreateEnvironmentFlow({
 			<DialogContent className="flex flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-[480px]">
 				{needsConnecting ? (
 					<ConnectGitHubStep
-						accountAvailable={accountAvailable}
-						accountLogin={githubUser.data?.connection?.login ?? null}
-						appAccountLogin={activeInstallation?.accountLogin ?? null}
-						isLoading={isLoading}
+						accountAvailable={github.accountAvailable}
+						accountLogin={github.accountLogin}
+						appAccountLogin={github.activeInstallation?.accountLogin ?? null}
+						isLoading={github.isLoading}
 						onCancel={() => handleOpenChange(false)}
 						onContinue={() => setSkippedAccount(true)}
-						onInstallApp={openGitHubIntegration}
 					/>
 				) : picked ? (
 					<ChoosePrimaryStep
@@ -193,8 +173,8 @@ export function CreateEnvironmentFlow({
 				) : (
 					<PickRepositoriesStep
 						initialSelectedIds={pickedIds}
-						accountLogin={githubUser.data?.connection?.login ?? null}
-						installation={activeInstallation}
+						accountLogin={github.accountLogin}
+						installation={github.activeInstallation}
 						isStarting={create.isPending || isLaunching}
 						reachedLimit={reachedLimit}
 						onManageEnvironments={() => {

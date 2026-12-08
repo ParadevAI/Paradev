@@ -36,6 +36,7 @@ import { configureSelfUpdater } from "./self-update";
 import { boxLogsEnabled, captureFatalStartupError, initSentry } from "./sentry";
 import { startTerminalBaseEnvResolution } from "./terminal/env";
 import { startTerminalReaper } from "./terminal/reaper";
+import { startRouterAccountSync } from "./trpc/router/agent-router";
 import { connectRelay, type TunnelClient } from "./tunnel";
 
 async function main(): Promise<void> {
@@ -107,6 +108,10 @@ async function main(): Promise<void> {
 		env.SUPERSET_HOST_RUN_MODE === "sandbox"
 			? new SandboxApiAuthProvider()
 			: authProvider;
+	startRouterAccountSync(
+		{ apiAuth: apiAuthProvider, organizationId: env.ORGANIZATION_ID },
+		{ holdLaunches: env.SUPERSET_HOST_RUN_MODE === "sandbox" },
+	);
 
 	let keepalive: ReturnType<typeof startSandboxKeepalive> | undefined;
 	const {

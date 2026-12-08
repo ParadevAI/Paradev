@@ -1534,6 +1534,13 @@
       "when": 1796640336510,
       "tag": "0218_chats_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 219,
+      "version": "7",
+      "when": 1796726617638,
+      "tag": "0219_user_settings_cloud_onboarded",
+      "breakpoints": true
     }
   ]
 }

@@ -279,6 +279,13 @@
 			"options": [],
 			"args": []
 		},
+		"auth token": {
+			"runnable": true,
+			"hidden": true,
+			"sandbox": false,
+			"options": [],
+			"args": []
+		},
 		"auth whoami": {
 			"runnable": true,
 			"options": [],

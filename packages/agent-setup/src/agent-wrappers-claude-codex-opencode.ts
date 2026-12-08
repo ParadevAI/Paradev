@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
 import {
+	buildClaudeRouterBlock,
 	buildDefaultAccountResolver,
 	buildWrapperScript,
 	createWrapper,
@@ -24,6 +26,7 @@ import {
 } from "./managed-json-hooks";
 import { getNotifyScriptPath } from "./notify-hook";
 import {
+	getBinDir,
 	getOpenCodeConfigDir,
 	getOpenCodePluginDir,
 	getOpenCodeTuiPluginDir,
@@ -322,15 +325,22 @@ export function getOpenCodeTuiPluginContent(notifyPath: string): string {
  * in ~/.claude/settings.json (createClaudeSettingsJson).
  */
 export function createClaudeWrapper(): void {
-	const script = buildWrapperScript("claude", `exec "$REAL_BIN" "$@"`, {
-		agentId: "claude",
-		beforeLaunch: buildDefaultAccountResolver(
-			"CLAUDE_CONFIG_DIR",
-			"default-claude-config-dir",
-			"SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR",
-		),
-		fallbackBinary: managedAgentBinaryPath("claude"),
-	});
+	const script = buildWrapperScript(
+		"claude",
+		`exec "$REAL_BIN" "\${_superset_claude_args[@]}" "$@"`,
+		{
+			agentId: "claude",
+			beforeLaunch: `${buildDefaultAccountResolver(
+				"CLAUDE_CONFIG_DIR",
+				"default-claude-config-dir",
+				"SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR",
+			)}${buildClaudeRouterBlock(
+				supersetBinPath(),
+				SANDBOX_CREDENTIAL_PLACEHOLDER,
+			)}`,
+			fallbackBinary: managedAgentBinaryPath("claude"),
+		},
+	);
 	createWrapper("claude", script);
 }
 
@@ -356,15 +366,25 @@ export function createCodexWrapper(): void {
 	createWrapper("codex", script);
 }
 
+function supersetBinPath(): string {
+	return path.join(getBinDir(), "superset");
+}
+
 /**
  * Builds the Codex wrapper exec block from the shell template.
  */
-export function buildCodexWrapperExecLine(notifyPath: string): string {
+export function buildCodexWrapperExecLine(
+	notifyPath: string,
+	supersetBin = supersetBinPath(),
+): string {
 	const template = fs.readFileSync(
 		getTemplatePath("codex-wrapper-exec.template.sh"),
 		"utf-8",
 	);
-	return template.replaceAll("{{NOTIFY_PATH}}", notifyPath);
+	return template
+		.replaceAll("{{NOTIFY_PATH}}", notifyPath)
+		.replaceAll("{{SUPERSET_BIN}}", supersetBin)
+		.replaceAll("{{ROUTER_PLACEHOLDER}}", SANDBOX_CREDENTIAL_PLACEHOLDER);
 }
 
 /**

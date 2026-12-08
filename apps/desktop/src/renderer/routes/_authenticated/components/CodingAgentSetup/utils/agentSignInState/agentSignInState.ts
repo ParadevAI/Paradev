@@ -1,4 +1,4 @@
-import type { UsageLogins } from "renderer/routes/_authenticated/settings/usage/hooks/useHostUsageLogins";
+import type { UsageLogins } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useHostUsageLogins";
 import type { CodingAgentId } from "../../constants";
 
 export interface AgentSignInState {

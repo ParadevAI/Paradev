@@ -1,5 +1,5 @@
+import { useHostUsageLogins } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useHostUsageLogins";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
-import { useHostUsageLogins } from "renderer/routes/_authenticated/settings/usage/hooks/useHostUsageLogins";
 import type { CodingAgentId } from "../../constants";
 import {
 	type AgentSignInState,
