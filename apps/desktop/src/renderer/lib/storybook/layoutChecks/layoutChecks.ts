@@ -172,12 +172,21 @@ function endsAtBreak(line: string, next: string): boolean {
 	);
 }
 
+/** No rendered line holds only separators, such as a `/` pushed down alone. */
+export function expectNoLoneSeparatorLine(element: Element) {
+	const lone = renderedLines(element).filter((line) =>
+		/^[/\\?&=]+$/.test(line.trim()),
+	);
+	expect(lone, "lines with only a separator").toEqual([]);
+}
+
 /**
  * Long text wraps after a space or a separator. It breaks inside a word only
  * when the line holds no earlier break, and never leaves a few characters of a
  * split word alone on the last line.
  */
 export function expectBreaksAtSeparators(element: Element) {
+	expectNoLoneSeparatorLine(element);
 	const lines = renderedLines(element);
 	const badBreaks = lines.slice(0, -1).filter((line, index) => {
 		if (endsAtBreak(line, lines[index + 1] ?? "")) return false;

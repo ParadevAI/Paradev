@@ -1,6 +1,7 @@
 export {
 	expectBreaksAtSeparators,
 	expectInsideBox,
+	expectNoLoneSeparatorLine,
 	expectNoPageScroll,
 	expectNoSqueezedText,
 	expectReachableByTab,

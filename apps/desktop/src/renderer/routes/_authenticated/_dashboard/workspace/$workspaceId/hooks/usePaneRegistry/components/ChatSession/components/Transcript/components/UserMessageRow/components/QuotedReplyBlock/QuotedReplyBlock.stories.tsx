@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
 	expectBreaksAtSeparators,
+	expectNoLoneSeparatorLine,
 	expectSoundLayout,
 } from "renderer/lib/storybook/layoutChecks";
 import { expect, userEvent, within } from "storybook/test";
@@ -94,6 +95,28 @@ export const LongWordNarrow: Story = {
 		await expect(
 			await within(canvasElement).findByRole("button", { name: "Show more" }),
 		).toBeVisible();
+	},
+};
+
+/**
+ * A segment can fit a line while the segment and its `/` do not. The `/` must
+ * not go to the next line alone at any pane width up to 320 px.
+ */
+export const ExpandedPathNarrow: Story = {
+	args: {
+		text: "src/renderer/routes/settingsPanels/advancedConfigurationOptions/experimentalFeatureToggles/exponentialBackoffRetryPolicyWithJitterAndCircuitBreakerSupportConfigurationPanel.tsx",
+	},
+	parameters: { paneWidth: NARROW_PANE_PX },
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			await within(canvasElement).findByRole("button", { name: "Show more" }),
+		);
+		const pane = storyPane(canvasElement);
+		const text = pane.querySelector("[data-quoted-reply] p") as Element;
+		for (let width = 160; width <= NARROW_PANE_PX; width++) {
+			pane.style.width = `${width}px`;
+			expectNoLoneSeparatorLine(text);
+		}
 	},
 };
 
