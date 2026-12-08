@@ -1,5 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
+import type { ComponentProps } from "react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { ChatImageGalleryProvider } from "../../../../providers/ChatImageGalleryProvider";
+import { galleryImageId } from "../../../../utils/galleryImages";
 import {
 	type HostAnswers,
 	IMAGE_HOST,
@@ -8,13 +11,26 @@ import {
 } from "../../../../utils/messageRowStories";
 import { HostAttachmentImage } from "./HostAttachmentImage";
 
-function withHost(answers: HostAnswers) {
-	return (Story: () => React.JSX.Element) => (
+function withHost(
+	answers: HostAnswers,
+): Decorator<ComponentProps<typeof HostAttachmentImage>> {
+	return (Story, { args }) => (
 		<MessageRowStoryHost
 			actions={{ workspaceId: STORY_WORKSPACE_ID }}
 			answers={answers}
 		>
-			<Story />
+			<ChatImageGalleryProvider
+				images={[
+					{
+						id: galleryImageId(args.owner, args.path),
+						path: args.path,
+						mimeType: args.type,
+						filename: args.path.split("/").pop() ?? args.path,
+					},
+				]}
+			>
+				<Story />
+			</ChatImageGalleryProvider>
 		</MessageRowStoryHost>
 	);
 }
@@ -32,13 +48,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** The thumbnail opens the gallery preview. */
 export const Ready: Story = {
 	play: async ({ canvasElement }) => {
-		await expect(
+		await userEvent.click(
 			await within(canvasElement).findByRole("button", {
 				name: "Preview checkout.png",
 			}),
-		).toBeVisible();
+		);
+		const dialog = await within(document.body).findByRole("dialog");
+		await waitFor(() => expect(dialog).toBeVisible());
 	},
 };
 

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { formatDateTime } from "@superset/i18n/format";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
 	freezeStoryTime,
@@ -28,7 +29,9 @@ type Story = StoryObj<typeof meta>;
 export const Today: Story = {
 	play: async ({ canvasElement }) => {
 		const time = timeOf(canvasElement);
-		await expect(time.textContent).toMatch(/\d{1,2}:05/);
+		await expect(time.textContent).toBe(
+			formatDateTime(STORY_TIME_MS, { hour: "numeric", minute: "2-digit" }),
+		);
 	},
 };
 

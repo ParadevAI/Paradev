@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useCallback, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { NARROW_PANE_PX, WIDE_PANE_PX } from "../../utils/messageRowStories";
 import { ReplySelectionToolbar } from "./ReplySelectionToolbar";
 
-const REPLY =
-	"The address form validates the postcode twice: once on blur and once on submit. The second check runs against the old value, so a corrected postcode still shows the error until the user types again.";
+const FIRST_WORDS = "The address form";
+const MIDDLE =
+	" validates the postcode twice: once on blur and once on submit. The second check runs against the old value, so a corrected postcode still shows the error until the user types";
+const LAST_WORDS = " again.";
 
 /** A reply in a pane, with the toolbar over its first or last words. */
 function SelectedReply({
@@ -24,10 +26,14 @@ function SelectedReply({
 		boundary: HTMLElement;
 		anchor: HTMLElement;
 	} | null>(null);
-	const boundaryRef = useCallback((boundary: HTMLDivElement | null) => {
-		const anchor = boundary?.querySelector<HTMLElement>("[data-anchor]");
+	const boundaryRef = useRef<HTMLDivElement>(null);
+	useLayoutEffect(() => {
+		const boundary = boundaryRef.current;
+		const anchor = boundary?.querySelector<HTMLElement>(
+			`[data-anchor="${anchorAt}"]`,
+		);
 		if (boundary && anchor) setTarget({ boundary, anchor });
-	}, []);
+	}, [anchorAt]);
 	return (
 		<div
 			className="mt-16 rounded border border-border p-3 text-sm"
@@ -35,9 +41,17 @@ function SelectedReply({
 			ref={boundaryRef}
 			style={{ width }}
 		>
-			{anchorAt === "start" && <mark data-anchor="">The address form</mark>}
-			{anchorAt === "start" ? REPLY.slice("The address form".length) : REPLY}
-			{anchorAt === "end" && <mark data-anchor=""> again.</mark>}
+			{anchorAt === "start" ? (
+				<mark data-anchor="start">{FIRST_WORDS}</mark>
+			) : (
+				FIRST_WORDS
+			)}
+			{MIDDLE}
+			{anchorAt === "end" ? (
+				<mark data-anchor="end">{LAST_WORDS}</mark>
+			) : (
+				LAST_WORDS
+			)}
 			{target && (
 				<ReplySelectionToolbar
 					anchor={{

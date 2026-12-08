@@ -4,6 +4,7 @@ import { commandChip } from "../../../../../../../../utils/commandChip";
 import { linkChip } from "../../../../../../../../utils/linkChip";
 import {
 	expectContentInside,
+	freezeStoryTime,
 	type HostAnswers,
 	MessageRowStoryHost,
 	NARROW_PANE_PX,
@@ -61,6 +62,7 @@ function withHost(answers: HostAnswers = {}) {
 const meta = {
 	component: MessageChip,
 	args: { chip: chipFor(PR_URL), link: PR_URL },
+	beforeEach: freezeStoryTime,
 	decorators: [withHost()],
 } satisfies Meta<typeof MessageChip>;
 

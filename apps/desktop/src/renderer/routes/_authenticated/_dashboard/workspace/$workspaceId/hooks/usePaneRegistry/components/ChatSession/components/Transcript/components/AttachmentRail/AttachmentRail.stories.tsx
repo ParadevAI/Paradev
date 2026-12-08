@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ImageAttachment } from "@superset/chat/protocol";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import {
 	expectContentInside,
 	expectNoPageScroll,
@@ -69,8 +69,9 @@ export const TwoImages: Story = {
 export const DuplicatePaths: Story = {
 	args: { images: [TWO[0], TWO[0], TWO[1]] as RailImage[] },
 	play: async ({ canvasElement }) => {
-		await within(canvasElement).findAllByRole("button");
-		await expect(within(canvasElement).getAllByRole("button")).toHaveLength(2);
+		await waitFor(() =>
+			expect(within(canvasElement).getAllByRole("button")).toHaveLength(2),
+		);
 	},
 };
 

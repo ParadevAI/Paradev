@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { i18n } from "@superset/i18n";
 import { expect, within } from "storybook/test";
 import { linkChip } from "../../../../../../../../utils/linkChip";
 import {
@@ -42,6 +44,8 @@ export const KnownWorkspace: Story = {
 export const UnknownWorkspace: Story = {
 	args: { workspaceId: "workspace-elsewhere" },
 	play: async ({ canvasElement }) => {
-		await expect(within(canvasElement).getByText("Workspace")).toBeVisible();
+		await expect(
+			within(canvasElement).getByText(i18n._(msg({ message: "Workspace" }))),
+		).toBeVisible();
 	},
 };

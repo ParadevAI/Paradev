@@ -1,8 +1,10 @@
+import { formatAttachmentTag, formatQuotedReplies } from "@superset/chat/core";
 import type {
 	AvailableCommand,
 	UserContent,
 	UserMessage,
 } from "@superset/chat/protocol";
+import { WORKSPACE_ATTACHMENTS_DIR } from "@superset/shared/workspace-attachments";
 import { env } from "renderer/env.renderer";
 import {
 	STORY_TIME_MS,
@@ -51,11 +53,14 @@ export function pasted(text: string): string {
 }
 
 export function quoted(text: string): string {
-	return `<quoted_reply lines="${text.split("\n").length}">\n${text}\n</quoted_reply>`;
+	return formatQuotedReplies([text]);
 }
 
-export function attachmentTag(path: string, type: string): string {
-	return `<attachment path=".paradev/attachments/${path}" type="${type}" />`;
+export function attachmentTag(name: string, type: string): string {
+	return formatAttachmentTag({
+		path: `${WORKSPACE_ATTACHMENTS_DIR}/${name}`,
+		type,
+	});
 }
 
 export function attachmentPart(

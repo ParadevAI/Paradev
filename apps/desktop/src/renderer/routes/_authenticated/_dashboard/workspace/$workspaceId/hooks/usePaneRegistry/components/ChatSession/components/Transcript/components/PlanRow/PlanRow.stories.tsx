@@ -85,8 +85,11 @@ export const LongEntriesNarrow: Story = {
 	args: { item: LONG },
 	parameters: { paneWidth: NARROW_PANE_PX },
 	play: async ({ canvasElement }) => {
-		const first = storyPane(canvasElement).querySelector("[data-find-item]");
-		expectMinWidth(first as Element, 200);
+		const entries =
+			storyPane(canvasElement).querySelectorAll("[data-find-item]");
+		for (const entry of [entries[0], entries[1]]) {
+			expectMinWidth(entry as Element, 200);
+		}
 	},
 };
 

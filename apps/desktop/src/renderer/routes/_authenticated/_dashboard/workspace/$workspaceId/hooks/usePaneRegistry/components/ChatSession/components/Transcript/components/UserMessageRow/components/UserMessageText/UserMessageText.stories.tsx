@@ -63,7 +63,9 @@ export const Markdown: Story = {
 export const TypedMarkers: Story = {
 	args: { segments: segments("call __init__ with *args, **kwargs") },
 	play: async ({ canvasElement }) => {
-		await expect(storyPane(canvasElement).textContent).toContain("**kwargs");
+		const text = storyPane(canvasElement).textContent;
+		await expect(text).toContain("__init__");
+		await expect(text).toContain("**kwargs");
 	},
 };
 
