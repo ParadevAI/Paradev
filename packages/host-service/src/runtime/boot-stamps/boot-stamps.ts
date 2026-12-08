@@ -64,6 +64,8 @@ const BOX_LOG_CHECK_MS = 5_000;
 
 export type BoxLogSource = "boot" | "memguard" | "desktop";
 
+const MEMGUARD_RANK_LINE = /^\d+ memguard rank /;
+
 function readOffsets(path: string | undefined): Record<string, number> {
 	if (!path) return {};
 	try {
@@ -76,8 +78,9 @@ function readOffsets(path: string | undefined): Record<string, number> {
 /**
  * Sends each new line of the box's own logs once. Each boot starts these
  * files empty. A stamp in boot.log goes as `boot.phase`; every other line goes
- * as it is. The offsets live in the run dir, which a boot clears, so a
- * restarted host-service resumes where the last one stopped.
+ * as it is, except memguard's routine `rank` lines, which stay in its file.
+ * The offsets live in the run dir, which a boot clears, so a restarted
+ * host-service resumes where the last one stopped.
  */
 export function startSandboxBoxLogForward(args: {
 	files: ReadonlyArray<{ path: string; source: BoxLogSource }>;
@@ -89,6 +92,7 @@ export function startSandboxBoxLogForward(args: {
 	let offsetsWriteFailed = false;
 	const readFailed = new Set<string>();
 	const send = (path: string, source: BoxLogSource, line: string) => {
+		if (source === "memguard" && MEMGUARD_RANK_LINE.test(line)) return;
 		const [stamp] = source === "boot" ? parseBootStamps(line) : [];
 		if (!stamp) {
 			Sentry.logger.info(line, { "log.source": source });
