@@ -32,10 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	return {
 		title,
 		description,
-		alternates: {
-			canonical: localeUrl(lang, "/compare"),
-			languages: localizedAlternates(lang, "/compare").languages,
-		},
+		alternates: localizedAlternates(lang, "/compare"),
 		openGraph: pageOpenGraph({
 			title: `${title} | Paradev`,
 			description: description,

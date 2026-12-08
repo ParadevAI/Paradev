@@ -989,14 +989,14 @@ msgstr "GitHub 스타 {count}개"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count}개의 호스트가 이 앱보다 오래된 호스트 서비스를 실행 중입니다"
 
+msgid "{count} per day"
+msgstr "하루 {count}개"
+
 msgid "{count} selected"
 msgstr "{count}개 선택됨"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "변수 {count}개를 저장할 수 없습니다. 강조 표시된 행을 확인하세요"
-
-msgid "{count}/day"
-msgstr "하루 {count}개"
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} 크레딧은 다음 청구서에 적용됩니다."
@@ -1374,14 +1374,14 @@ msgstr "{previewSize}px · 줄 높이 {0}"
 msgid "{price} per GB-hour"
 msgstr "GB 시간당 {price}"
 
+msgid "{price} per user/mo"
+msgstr "사용자당 월 {price}"
+
 msgid "{price} per user/month"
 msgstr "사용자당 월 {price}"
 
 msgid "{price} per user/month, {gbHours} cloud GB-hours per seat each month"
 msgstr "사용자당 월 {price}, 좌석당 매월 클라우드 {gbHours} GB 시간"
-
-msgid "{price}/user/mo"
-msgstr "사용자당 월 {price}"
 
 msgid "{productName} (formerly {formerName}, YC P26) is the open-source IDE for the AI agents era, where engineers run hundreds of coding agents like Claude Code and Codex in parallel."
 msgstr "AI 에이전트 시대를 위한 오픈 소스 IDE인 {productName}(구 {formerName}, YC P26)에서는 엔지니어가 Claude Code와 Codex 같은 코딩 에이전트 수백 개를 병렬로 실행합니다."
@@ -9666,7 +9666,7 @@ msgstr "1인 사용자는 무료. 유료 플랜은 사용자당 과금"
 msgid "Free for one user. Pro adds automations and the mobile app. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "사용자 1명은 무료입니다. Pro는 자동화와 모바일 앱을 추가합니다. 유료 요금제에서 클라우드 작업 공간을 이용할 수 있습니다. 포함 사용량과 추가 사용 요금은 가격 페이지를 확인하세요."
 
-msgid "Free for one user. Pro from {proPrice}/user/mo"
+msgid "Free for one user. Pro from {proPrice} per user/mo"
 msgstr "1인 사용자는 무료. Pro는 사용자당 월 {proPrice}부터"
 
 msgid "Free for one user. Pro is {proPrice} per user per month and adds automations and the mobile app. Team is {teamPrice}. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
@@ -9681,7 +9681,7 @@ msgstr "기존 위치"
 msgid "from {parentName}"
 msgstr "{parentName}에서"
 
-msgid "from {price}/user/mo"
+msgid "from {price} per user/mo"
 msgstr "사용자당 월 {price}부터"
 
 msgid "From a hackathon project to the workspace for parallel coding agents."
@@ -9829,6 +9829,9 @@ msgstr "Pro를 최대한 활용하기"
 
 msgid "Get the mobile app"
 msgstr "모바일 앱 받기"
+
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app. Every desktop release is listed with its files."
+msgstr "macOS 및 Linux용 Paradev 데스크톱 앱, CLI, iOS 및 Android 앱을 받으세요. 모든 데스크톱 릴리스를 파일과 함께 제공합니다."
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName} 가입 초대를 받습니다"
@@ -19588,7 +19591,7 @@ msgstr "가입이 잘 됩니다. 환영 화면이 열리고 콘솔에 오류가 
 msgid "Simple pricing for every team"
 msgstr "모든 팀을 위한 간단한 가격"
 
-msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
+msgid "Simple pricing for every team. Free for individuals, {yearlyPrice} per user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
 msgstr "모든 팀을 위한 간단한 요금제. 개인은 무료, 팀은 사용자당 월 {yearlyPrice}, 엔터프라이즈는 맞춤 견적입니다. {companyName}으로 100개 이상의 병렬 코딩 에이전트를 실행하세요."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
@@ -24327,9 +24330,6 @@ msgstr "직접 설치한 버전"
 
 msgid "Your Paradev access"
 msgstr "내 Paradev 액세스 권한"
-
-msgid "Your Paradev download is starting."
-msgstr "Paradev 다운로드가 시작됩니다."
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue to {connectorName}."
 msgstr "이 브라우저의 Paradev 세션이 만료되었습니다. 다시 로그인하여 {connectorName}(으)로 계속하세요."

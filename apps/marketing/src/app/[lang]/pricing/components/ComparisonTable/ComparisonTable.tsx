@@ -109,9 +109,9 @@ function TierPriceLabel({
 		if (!set) return null;
 		const price = seatPrice(set, true).display;
 		return set.hasYearlyDiscount ? (
-			<Trans>from {price}/user/mo</Trans>
+			<Trans>from {price} per user/mo</Trans>
 		) : (
-			<Trans>{price}/user/mo</Trans>
+			<Trans>{price} per user/mo</Trans>
 		);
 	}
 	return <Trans>Custom</Trans>;

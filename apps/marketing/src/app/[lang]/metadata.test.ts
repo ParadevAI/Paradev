@@ -24,6 +24,11 @@ describe("indexable locale variants", () => {
 		"/terms",
 		"/the-production-run",
 		"/marketplace/themes/brutalist",
+		"/blog",
+		"/changelog",
+		"/compare",
+		"/marketplace/themes",
+		"/team/kiet",
 	])("consolidates untranslated content at %s", (path) => {
 		for (const locale of SUPPORTED_LOCALES) {
 			const alternates = localizedAlternates(locale, path);
@@ -37,8 +42,9 @@ describe("indexable locale variants", () => {
 		"/",
 		"/pricing",
 		"/factory-2026",
-		"/blog",
-		"/compare",
+		"/download",
+		"/stats",
+		"/browser",
 		"/team",
 	])("preserves translated pages at %s", (path) => {
 		const alternates = localizedAlternates("fr", path);

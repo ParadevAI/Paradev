@@ -989,14 +989,14 @@ msgstr "GitHubスター{count}件"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count}台のホストがこのアプリより古いホストサービスを実行しています"
 
+msgid "{count} per day"
+msgstr "1日あたり{count}"
+
 msgid "{count} selected"
 msgstr "{count}件を選択中"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} 個の変数を保存できません。強調表示された行を確認してください"
-
-msgid "{count}/day"
-msgstr "{count}/日"
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} のクレジットは次回以降の請求に充当されます。"
@@ -1374,14 +1374,14 @@ msgstr "{previewSize}px · 行の高さ {0}"
 msgid "{price} per GB-hour"
 msgstr "GB 時間あたり {price}"
 
+msgid "{price} per user/mo"
+msgstr "1ユーザーあたり月額{price}"
+
 msgid "{price} per user/month"
 msgstr "1ユーザーあたり月額 {price}"
 
 msgid "{price} per user/month, {gbHours} cloud GB-hours per seat each month"
 msgstr "1ユーザーあたり月額{price}、1席あたり毎月 {gbHours} クラウド GB 時間"
-
-msgid "{price}/user/mo"
-msgstr "{price}/ユーザー/月"
 
 msgid "{productName} (formerly {formerName}, YC P26) is the open-source IDE for the AI agents era, where engineers run hundreds of coding agents like Claude Code and Codex in parallel."
 msgstr "{productName}（旧 {formerName}、YC P26）は、AI エージェント時代のためのオープンソース IDE です。エンジニアは Claude Code や Codex などのコーディングエージェントを数百単位で並行して実行できます。"
@@ -9666,8 +9666,8 @@ msgstr "1ユーザーなら無料。有料プランはユーザー単位"
 msgid "Free for one user. Pro adds automations and the mobile app. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "1ユーザーは無料。Pro ではオートメーションとモバイルアプリが追加されます。有料プランでクラウドのワークスペースを利用できます。含まれる利用枠と超過分の従量料金は料金ページをご確認ください。"
 
-msgid "Free for one user. Pro from {proPrice}/user/mo"
-msgstr "1ユーザーなら無料。Pro は {proPrice}/ユーザー/月から"
+msgid "Free for one user. Pro from {proPrice} per user/mo"
+msgstr "1ユーザーなら無料。Pro は1ユーザーあたり月額{proPrice}から"
 
 msgid "Free for one user. Pro is {proPrice} per user per month and adds automations and the mobile app. Team is {teamPrice}. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "1ユーザーは無料。Pro は1ユーザーあたり月額 {proPrice} で、オートメーションとモバイルアプリが追加されます。Team は {teamPrice}です。有料プランでクラウドのワークスペースを利用できます。含まれる利用枠と超過分の従量料金は料金ページをご確認ください。"
@@ -9681,8 +9681,8 @@ msgstr "移動元"
 msgid "from {parentName}"
 msgstr "{parentName} から"
 
-msgid "from {price}/user/mo"
-msgstr "{price}/ユーザー/月〜"
+msgid "from {price} per user/mo"
+msgstr "1ユーザーあたり月額{price}〜"
 
 msgid "From a hackathon project to the workspace for parallel coding agents."
 msgstr "ハッカソンのプロジェクトから、並列コーディングエージェントのためのワークスペースへ。"
@@ -9829,6 +9829,9 @@ msgstr "Proを最大限に活用する"
 
 msgid "Get the mobile app"
 msgstr "モバイルアプリを入手"
+
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app. Every desktop release is listed with its files."
+msgstr "macOS と Linux 向けの Paradev デスクトップアプリ、CLI、iOS と Android 向けアプリを入手できます。デスクトップ版の各リリースをファイルとともに掲載しています。"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName}への招待が届きます"
@@ -19588,7 +19591,7 @@ msgstr "登録は正常に動いています。ウェルカム画面が表示さ
 msgid "Simple pricing for every team"
 msgstr "どのチームにも分かりやすい料金"
 
-msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
+msgid "Simple pricing for every team. Free for individuals, {yearlyPrice} per user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
 msgstr "あらゆるチームに分かりやすい料金。個人は無料、チームは1ユーザーあたり月額{yearlyPrice}、エンタープライズはカスタム。{companyName}で100以上の並列コーディングエージェントを実行できます。"
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
@@ -24327,9 +24330,6 @@ msgstr "自分でインストールしたもの"
 
 msgid "Your Paradev access"
 msgstr "あなたの Paradev アクセス"
-
-msgid "Your Paradev download is starting."
-msgstr "Paradevのダウンロードを開始しています。"
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue to {connectorName}."
 msgstr "このブラウザの Paradev セッションは期限切れです。もう一度サインインして {connectorName} に進んでください。"

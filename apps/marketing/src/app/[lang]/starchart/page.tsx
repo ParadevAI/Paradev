@@ -92,7 +92,7 @@ export default async function StarChartPage() {
 
 	const perDay = (value: number) => {
 		const count = Math.round(value);
-		return t({ message: `${count}/day` });
+		return t({ message: `${count} per day` });
 	};
 
 	const projectedThisWeek = (value: number) => {

@@ -989,14 +989,14 @@ msgstr "{count}个GitHub星标"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} 台主机运行的主机服务比此应用旧"
 
+msgid "{count} per day"
+msgstr "每天 {count}"
+
 msgid "{count} selected"
 msgstr "已选择 {count} 个"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "有 {count} 个变量无法保存。请查看高亮的行"
-
-msgid "{count}/day"
-msgstr "{count}/天"
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} 的抵扣额将用于后续账单。"
@@ -1374,14 +1374,14 @@ msgstr "{previewSize}px · 行高{0}"
 msgid "{price} per GB-hour"
 msgstr "每 GB 小时 {price}"
 
+msgid "{price} per user/mo"
+msgstr "每用户每月 {price}"
+
 msgid "{price} per user/month"
 msgstr "每用户每月 {price}"
 
 msgid "{price} per user/month, {gbHours} cloud GB-hours per seat each month"
 msgstr "每用户每月 {price},每席位每月 {gbHours} 云端 GB 小时"
-
-msgid "{price}/user/mo"
-msgstr "{price}/用户/月"
 
 msgid "{productName} (formerly {formerName}, YC P26) is the open-source IDE for the AI agents era, where engineers run hundreds of coding agents like Claude Code and Codex in parallel."
 msgstr "{productName}（原 {formerName}，YC P26）是面向 AI 智能体时代的开源 IDE，工程师可以在其中并行运行数百个 Claude Code、Codex 等编程智能体。"
@@ -8668,7 +8668,7 @@ msgid "External Browser"
 msgstr "外部浏览器"
 
 msgid "extra ${used} of ${limit}"
-msgstr "额外用量${used}/${limit}"
+msgstr "额外用量 ${used} / ${limit}"
 
 msgid "Extra GB-hours, bought as needed"
 msgstr "按需购买的额外 GB 小时"
@@ -9666,8 +9666,8 @@ msgstr "单个用户免费。付费方案按用户计费"
 msgid "Free for one user. Pro adds automations and the mobile app. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "单用户免费。Pro 增加自动化和移动应用。付费套餐可访问云端工作区。包含的用量和额外用量计费请参阅价格页面。"
 
-msgid "Free for one user. Pro from {proPrice}/user/mo"
-msgstr "单个用户免费。Pro {proPrice}/用户/月起"
+msgid "Free for one user. Pro from {proPrice} per user/mo"
+msgstr "单个用户免费。Pro 每用户每月 {proPrice} 起"
 
 msgid "Free for one user. Pro is {proPrice} per user per month and adds automations and the mobile app. Team is {teamPrice}. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "单用户免费。Pro 为每用户每月 {proPrice}，增加自动化和移动应用。Team 为 {teamPrice}。付费套餐可访问云端工作区。包含的用量和额外用量计费请参阅价格页面。"
@@ -9681,8 +9681,8 @@ msgstr "从"
 msgid "from {parentName}"
 msgstr "来自 {parentName}"
 
-msgid "from {price}/user/mo"
-msgstr "{price}/用户/月起"
+msgid "from {price} per user/mo"
+msgstr "每用户每月 {price} 起"
 
 msgid "From a hackathon project to the workspace for parallel coding agents."
 msgstr "从一个黑客松项目，到并行编程智能体的工作空间。"
@@ -9829,6 +9829,9 @@ msgstr "充分利用 Pro"
 
 msgid "Get the mobile app"
 msgstr "获取移动应用"
+
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app. Every desktop release is listed with its files."
+msgstr "获取适用于 macOS 和 Linux 的 Paradev 桌面应用、CLI，以及 iOS 和 Android 应用。每个桌面版本都列出了对应的文件。"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "将收到加入 {organizationName} 的邀请"
@@ -19588,7 +19591,7 @@ msgstr "注册正常。欢迎页面已加载，控制台没有错误。"
 msgid "Simple pricing for every team"
 msgstr "适合每支团队的简单定价"
 
-msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
+msgid "Simple pricing for every team. Free for individuals, {yearlyPrice} per user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
 msgstr "适合各类团队的简单定价。个人免费，团队每用户每月 {yearlyPrice}，企业可定制。使用 {companyName} 并行运行 100+ 编码智能体。"
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
@@ -24327,9 +24330,6 @@ msgstr "你自己安装的版本"
 
 msgid "Your Paradev access"
 msgstr "你的 Paradev 访问权限"
-
-msgid "Your Paradev download is starting."
-msgstr "Paradev 下载即将开始。"
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue to {connectorName}."
 msgstr "此浏览器中的 Paradev 会话已过期。请重新登录以继续前往 {connectorName}。"

@@ -989,14 +989,14 @@ msgstr "{count} GitHub yıldızı"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} ana makine bu uygulamadan daha eski bir ana makine hizmeti çalıştırıyor"
 
+msgid "{count} per day"
+msgstr "günde {count}"
+
 msgid "{count} selected"
 msgstr "{count} seçildi"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} değişken kaydedilemiyor. Vurgulanan satırlara bakın"
-
-msgid "{count}/day"
-msgstr "{count}/gün"
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} kredi sonraki faturalarınızdan düşülür."
@@ -1374,14 +1374,14 @@ msgstr "{previewSize}px · {0} satır yüksekliği"
 msgid "{price} per GB-hour"
 msgstr "GB-saat başına {price}"
 
+msgid "{price} per user/mo"
+msgstr "kullanıcı başına aylık {price}"
+
 msgid "{price} per user/month"
 msgstr "Kullanıcı başına aylık {price}"
 
 msgid "{price} per user/month, {gbHours} cloud GB-hours per seat each month"
 msgstr "Kullanıcı/ay başına {price}, koltuk başına aylık {gbHours} bulut GB-saat"
-
-msgid "{price}/user/mo"
-msgstr "{price}/kullanıcı/ay"
 
 msgid "{productName} (formerly {formerName}, YC P26) is the open-source IDE for the AI agents era, where engineers run hundreds of coding agents like Claude Code and Codex in parallel."
 msgstr "{productName} (eski adıyla {formerName}, YC P26), mühendislerin Claude Code ve Codex gibi yüzlerce kodlama ajanını paralel olarak çalıştırdığı, yapay zekâ ajanları çağı için açık kaynaklı IDE'dir."
@@ -8668,7 +8668,7 @@ msgid "External Browser"
 msgstr "Harici Tarayıcı"
 
 msgid "extra ${used} of ${limit}"
-msgstr "ek ${used}/${limit}"
+msgstr "ek ${used} / ${limit}"
 
 msgid "Extra GB-hours, bought as needed"
 msgstr "İhtiyaç duyuldukça satın alınan ek GB-saat"
@@ -9666,8 +9666,8 @@ msgstr "Tek kullanıcı için ücretsiz. Ücretli planlar kullanıcı başına"
 msgid "Free for one user. Pro adds automations and the mobile app. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Bir kullanıcı için ücretsiz. Pro, otomasyonları ve mobil uygulamayı ekler. Ücretli planlarla bulut çalışma alanlarına erişebilirsiniz. Dahil edilen kullanım ve ek tüketim ücretleri için fiyatlara bakın."
 
-msgid "Free for one user. Pro from {proPrice}/user/mo"
-msgstr "Tek kullanıcı için ücretsiz. Pro {proPrice}/kullanıcı/ay'dan başlar"
+msgid "Free for one user. Pro from {proPrice} per user/mo"
+msgstr "Tek kullanıcı için ücretsiz. Pro kullanıcı başına aylık {proPrice} ile başlar"
 
 msgid "Free for one user. Pro is {proPrice} per user per month and adds automations and the mobile app. Team is {teamPrice}. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Bir kullanıcı için ücretsiz. Pro, kullanıcı başına aylık {proPrice}'dır ve otomasyonları ve mobil uygulamayı ekler. Team {teamPrice}'dır. Ücretli planlarla bulut çalışma alanlarına erişebilirsiniz. Dahil edilen kullanım ve ek tüketim ücretleri için fiyatlara bakın."
@@ -9681,8 +9681,8 @@ msgstr "Kaynak"
 msgid "from {parentName}"
 msgstr "{parentName} tarafından"
 
-msgid "from {price}/user/mo"
-msgstr "başlangıç: {price}/kullanıcı/ay"
+msgid "from {price} per user/mo"
+msgstr "başlangıç: kullanıcı başına aylık {price}"
 
 msgid "From a hackathon project to the workspace for parallel coding agents."
 msgstr "Bir hackathon projesinden paralel kodlama ajanları için çalışma alanına."
@@ -9829,6 +9829,9 @@ msgstr "Pro’dan en iyi şekilde yararlanın"
 
 msgid "Get the mobile app"
 msgstr "Mobil uygulamayı edinin"
+
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app. Every desktop release is listed with its files."
+msgstr "macOS ve Linux için Paradev masaüstü uygulamasını, CLI'ı ve iOS ile Android uygulamasını edinin. Her masaüstü sürümü dosyalarıyla listelenir."
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName} kuruluşuna katılma daveti alır"
@@ -19588,7 +19591,7 @@ msgstr "Kayıt çalışıyor. Hoş geldiniz ekranı yükleniyor ve konsol temiz.
 msgid "Simple pricing for every team"
 msgstr "Her takım için basit fiyatlandırma"
 
-msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
+msgid "Simple pricing for every team. Free for individuals, {yearlyPrice} per user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
 msgstr "Her ekip için basit fiyatlandırma. Bireyler için ücretsiz, ekipler için kullanıcı başına aylık {yearlyPrice}, kurumsal için özel. {companyName} ile 100+ paralel kodlama ajanı çalıştırın."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
@@ -24327,9 +24330,6 @@ msgstr "kendi kurulumunuz"
 
 msgid "Your Paradev access"
 msgstr "Paradev erişiminiz"
-
-msgid "Your Paradev download is starting."
-msgstr "Paradev indirmeniz başlıyor."
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue to {connectorName}."
 msgstr "Bu tarayıcıdaki Paradev oturumunuzun süresi doldu. {connectorName} ile devam etmek için yeniden oturum açın."

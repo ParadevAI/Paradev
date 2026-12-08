@@ -989,14 +989,14 @@ msgstr "{count} star GitHub"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} host menjalankan layanan host yang lebih lama dari aplikasi ini"
 
+msgid "{count} per day"
+msgstr "{count} per hari"
+
 msgid "{count} selected"
 msgstr "{count} dipilih"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} variabel tidak dapat disimpan. Lihat baris yang disorot"
-
-msgid "{count}/day"
-msgstr "{count}/hari"
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} kredit akan dipotong dari tagihan berikutnya."
@@ -1374,14 +1374,14 @@ msgstr "{previewSize}px · tinggi baris {0}"
 msgid "{price} per GB-hour"
 msgstr "{price} per GB-jam"
 
+msgid "{price} per user/mo"
+msgstr "{price} per pengguna/bln"
+
 msgid "{price} per user/month"
 msgstr "{price} per pengguna/bulan"
 
 msgid "{price} per user/month, {gbHours} cloud GB-hours per seat each month"
 msgstr "{price} per pengguna/bulan, {gbHours} GB-jam cloud per kursi setiap bulan"
-
-msgid "{price}/user/mo"
-msgstr "{price}/pengguna/bln"
 
 msgid "{productName} (formerly {formerName}, YC P26) is the open-source IDE for the AI agents era, where engineers run hundreds of coding agents like Claude Code and Codex in parallel."
 msgstr "{productName} (sebelumnya {formerName}, YC P26) adalah IDE open source untuk era agen AI, tempat para engineer menjalankan ratusan agen coding seperti Claude Code dan Codex secara paralel."
@@ -9666,8 +9666,8 @@ msgstr "Gratis untuk satu pengguna. Paket berbayar per pengguna"
 msgid "Free for one user. Pro adds automations and the mobile app. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Gratis untuk satu pengguna. Pro menambahkan otomasi dan aplikasi mobile. Paket berbayar dapat mengakses ruang kerja cloud. Lihat harga untuk kuota yang disertakan dan biaya penggunaan tambahan."
 
-msgid "Free for one user. Pro from {proPrice}/user/mo"
-msgstr "Gratis untuk satu pengguna. Pro mulai {proPrice}/pengguna/bln"
+msgid "Free for one user. Pro from {proPrice} per user/mo"
+msgstr "Gratis untuk satu pengguna. Pro mulai {proPrice} per pengguna/bln"
 
 msgid "Free for one user. Pro is {proPrice} per user per month and adds automations and the mobile app. Team is {teamPrice}. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Gratis untuk satu pengguna. Pro seharga {proPrice} per pengguna per bulan dan menambahkan otomasi serta aplikasi mobile. Team seharga {teamPrice}. Paket berbayar dapat mengakses ruang kerja cloud. Lihat harga untuk kuota yang disertakan dan biaya penggunaan tambahan."
@@ -9681,8 +9681,8 @@ msgstr "Dari"
 msgid "from {parentName}"
 msgstr "dari {parentName}"
 
-msgid "from {price}/user/mo"
-msgstr "mulai {price}/pengguna/bln"
+msgid "from {price} per user/mo"
+msgstr "mulai {price} per pengguna/bln"
 
 msgid "From a hackathon project to the workspace for parallel coding agents."
 msgstr "Dari proyek hackathon menjadi workspace untuk agen coding paralel."
@@ -9829,6 +9829,9 @@ msgstr "Maksimalkan Pro"
 
 msgid "Get the mobile app"
 msgstr "Dapatkan aplikasi seluler"
+
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app. Every desktop release is listed with its files."
+msgstr "Dapatkan aplikasi desktop Paradev untuk macOS dan Linux, CLI, serta aplikasi iOS dan Android. Setiap rilis desktop tercantum beserta berkasnya."
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "Akan menerima undangan untuk bergabung ke {organizationName}"
@@ -19588,8 +19591,8 @@ msgstr "Pendaftaran berhasil. Layar sambutan termuat dan konsol bersih."
 msgid "Simple pricing for every team"
 msgstr "Harga sederhana untuk tiap tim"
 
-msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Harga sederhana untuk setiap tim. Gratis untuk individu, {yearlyPrice}/pengguna/bulan untuk tim, kustom untuk enterprise. Jalankan 100+ agen coding paralel dengan {companyName}."
+msgid "Simple pricing for every team. Free for individuals, {yearlyPrice} per user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
+msgstr "Harga sederhana untuk setiap tim. Gratis untuk individu, {yearlyPrice} per pengguna/bulan untuk tim, kustom untuk enterprise. Jalankan 100+ agen coding paralel dengan {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
 msgstr "Harga sederhana untuk setiap tim. Gratis untuk perorangan, paket per pengguna untuk tim, khusus untuk perusahaan. Jalankan lebih dari 100 agen coding secara paralel dengan {companyName}."
@@ -24327,9 +24330,6 @@ msgstr "pemasangan Anda sendiri"
 
 msgid "Your Paradev access"
 msgstr "Akses Paradev Anda"
-
-msgid "Your Paradev download is starting."
-msgstr "Unduhan Paradev Anda sedang dimulai."
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue to {connectorName}."
 msgstr "Sesi Paradev Anda di browser ini telah kedaluwarsa. Masuk lagi untuk melanjutkan ke {connectorName}."

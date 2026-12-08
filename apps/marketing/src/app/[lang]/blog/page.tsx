@@ -30,11 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
 		title,
 		description,
 		alternates: {
-			canonical: localeUrl(lang, "/blog"),
+			...localizedAlternates(lang, "/blog"),
 			types: {
 				"application/rss+xml": "/feed.xml",
 			},
-			languages: localizedAlternates(lang, "/blog").languages,
 		},
 		openGraph: pageOpenGraph({
 			title: `${title} | Paradev`,

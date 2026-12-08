@@ -989,14 +989,14 @@ msgstr "{count} звёзд на GitHub"
 msgid "{count} hosts run an older host service than this app"
 msgstr "{count} хостов работают на более старой версии службы хоста, чем это приложение"
 
+msgid "{count} per day"
+msgstr "{count} в день"
+
 msgid "{count} selected"
 msgstr "Выбрано: {count}"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "Нельзя сохранить переменные ({count}). См. выделенные строки"
-
-msgid "{count}/day"
-msgstr "{count}/день"
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} кредита пойдёт в счёт следующих счетов."
@@ -1374,14 +1374,14 @@ msgstr "{previewSize}px · высота строки {0}"
 msgid "{price} per GB-hour"
 msgstr "{price} за ГБ-час"
 
+msgid "{price} per user/mo"
+msgstr "{price} за польз./мес"
+
 msgid "{price} per user/month"
 msgstr "{price} за пользователя в месяц"
 
 msgid "{price} per user/month, {gbHours} cloud GB-hours per seat each month"
 msgstr "{price} за пользователя в месяц, {gbHours} облачных ГБ-часов на место в месяц"
-
-msgid "{price}/user/mo"
-msgstr "{price}/польз./мес"
 
 msgid "{productName} (formerly {formerName}, YC P26) is the open-source IDE for the AI agents era, where engineers run hundreds of coding agents like Claude Code and Codex in parallel."
 msgstr "{productName} (ранее {formerName}, YC P26) — это IDE с открытым исходным кодом для эпохи ИИ-агентов, в которой инженеры параллельно запускают сотни агентов для программирования, таких как Claude Code и Codex."
@@ -9666,8 +9666,8 @@ msgstr "Бесплатно для одного пользователя. Пла�
 msgid "Free for one user. Pro adds automations and the mobile app. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Бесплатно для одного пользователя. Pro добавляет автоматизации и мобильное приложение. Платные тарифы дают доступ к облачным рабочим пространствам. Включённый объём и доплату за превышение смотрите на странице цен."
 
-msgid "Free for one user. Pro from {proPrice}/user/mo"
-msgstr "Бесплатно для одного пользователя. Pro от {proPrice}/польз./мес."
+msgid "Free for one user. Pro from {proPrice} per user/mo"
+msgstr "Бесплатно для одного пользователя. Pro от {proPrice} за польз./мес."
 
 msgid "Free for one user. Pro is {proPrice} per user per month and adds automations and the mobile app. Team is {teamPrice}. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Бесплатно для одного пользователя. Pro стоит {proPrice} за пользователя в месяц и добавляет автоматизации и мобильное приложение. Team стоит {teamPrice}. Платные тарифы дают доступ к облачным рабочим пространствам. Включённый объём и доплату за превышение смотрите на странице цен."
@@ -9681,8 +9681,8 @@ msgstr "Откуда"
 msgid "from {parentName}"
 msgstr "от {parentName}"
 
-msgid "from {price}/user/mo"
-msgstr "от {price}/польз./мес"
+msgid "from {price} per user/mo"
+msgstr "от {price} за польз./мес"
 
 msgid "From a hackathon project to the workspace for parallel coding agents."
 msgstr "От проекта с хакатона до рабочего пространства для параллельных агентов программирования."
@@ -9829,6 +9829,9 @@ msgstr "Используйте Pro по максимуму"
 
 msgid "Get the mobile app"
 msgstr "Скачать мобильное приложение"
+
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app. Every desktop release is listed with its files."
+msgstr "Скачайте десктопное приложение Paradev для macOS и Linux, CLI и приложение для iOS и Android. Каждый десктопный релиз указан вместе с файлами."
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "Получит приглашение в {organizationName}"
@@ -19588,8 +19591,8 @@ msgstr "Регистрация работает. Экран приветстви
 msgid "Simple pricing for every team"
 msgstr "Простые цены для любой команды"
 
-msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Понятные тарифы для любой команды. Бесплатно для одного пользователя, {yearlyPrice}/пользователь/месяц для команд, индивидуально для enterprise. Запускайте 100+ параллельных кодинг-агентов с {companyName}."
+msgid "Simple pricing for every team. Free for individuals, {yearlyPrice} per user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
+msgstr "Понятные тарифы для любой команды. Бесплатно для одного пользователя, {yearlyPrice} за пользователя в месяц для команд, индивидуально для enterprise. Запускайте 100+ параллельных кодинг-агентов с {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
 msgstr "Простые цены для любой команды. Бесплатно для частных лиц, тарифы за пользователя для команд, индивидуальные условия для компаний. Запускайте более 100 агентов-программистов параллельно с {companyName}."
@@ -24327,9 +24330,6 @@ msgstr "ваша собственная установка"
 
 msgid "Your Paradev access"
 msgstr "Ваш доступ к Paradev"
-
-msgid "Your Paradev download is starting."
-msgstr "Загрузка Paradev начинается."
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue to {connectorName}."
 msgstr "Ваш сеанс Paradev в этом браузере истёк. Войдите снова, чтобы перейти к {connectorName}."

@@ -301,7 +301,7 @@ export default async function ProductionRunPage({
 											$3.75
 										</p>
 										<p className="text-sm text-muted-foreground mt-1">
-											3.75M tokens at ${PRICE_PER_MTOK_TODAY}/Mtok
+											{`3.75M tokens at $${PRICE_PER_MTOK_TODAY}/Mtok`}
 										</p>
 									</div>
 									<div className="bg-background p-5">
