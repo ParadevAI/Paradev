@@ -82,8 +82,8 @@ configs, and set the sync commit to the commit that holds the change.
   `wake.test.ts` and `vercel.test.ts`) and by runs on real boxes: two wakes 0, 0.5 and 2.5 s
   apart, and a wake beside a restart.
 - A crashed box that still reads `running` until something stops it. On a row with a drive,
-  `wakeSandbox` tells it from a booting box once a full probe gets no response or only an error
-  from Vercel's edge: one command probe that hangs or ends in a 500 after 2 s, and it throws `SandboxCrashedError`;
+  `wakeSandbox` tells it from a booting box with one command probe that ends in a 500 after 2 s or a
+  400 with no snapshot, or hangs while Vercel's edge says not listening, and it throws `SandboxCrashedError`;
   `wake.ts` stops it and then moves the row. That is the model's `Crash` followed by `WakeMove`.
 - The legacy output mapper (`client-status.ts`), which renames statuses on the way out to old
   clients and writes nothing.
