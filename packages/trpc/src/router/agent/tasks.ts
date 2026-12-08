@@ -13,7 +13,11 @@ import {
 } from "@superset/db/schema";
 import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { userError } from "../../i18n-error";
-import { sendCloudWorkspaceCreated } from "../cloud-workspace/activation";
+import {
+	DEV_TASK_CREATE,
+	sendCloudWorkspaceCreated,
+	sendCloudWorkspaceCreateFailed,
+} from "../cloud-workspace/activation";
 import { startCloudWorkspace } from "../cloud-workspace/start";
 import { insertTask, moveTaskToStarted } from "../task/task";
 import { eventText, submitPrompt } from "./turns";
@@ -353,11 +357,19 @@ async function launchTask(session: SelectAgentSession) {
 					.set({ cloudWorkspaceId: workspaceId })
 					.where(eq(agentSessions.id, session.id));
 			},
+		}).catch((error: unknown) => {
+			sendCloudWorkspaceCreateFailed({
+				userId,
+				organizationId: session.organizationId,
+				origin: DEV_TASK_CREATE,
+				error,
+			});
+			throw error;
 		});
 		void sendCloudWorkspaceCreated({
 			userId,
 			workspace,
-			origin: { trigger: "agent_task", surface: "dev" },
+			origin: DEV_TASK_CREATE,
 			agent: null,
 		});
 	}

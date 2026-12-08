@@ -402,7 +402,7 @@ export function NewWorkspaceScreen({
 			!!activeOrganizationId,
 		organizationId: activeOrganizationId,
 		hasEnvironment: environmentsQuery.isSuccess
-			? startableCloudEnvironments(environmentsQuery.data).length > 0
+			? environmentsQuery.data.length > 0
 			: undefined,
 	});
 	const [sendAfterOnboarding, setSendAfterOnboarding] = useState(false);

@@ -29,9 +29,18 @@ export interface CloudCreateOrigin {
 	surface: string;
 }
 
+export const AUTOMATION_CREATE: CloudCreateOrigin = {
+	trigger: "automation",
+	surface: "automation",
+};
+export const DEV_TASK_CREATE: CloudCreateOrigin = {
+	trigger: "agent_task",
+	surface: "dev",
+};
+
 const MCP_ORIGINS = new Map<string, CloudCreateOrigin>([
 	["slack-agent", { trigger: "user", surface: "slack" }],
-	["dev", { trigger: "agent_task", surface: "dev" }],
+	["dev", DEV_TASK_CREATE],
 ]);
 
 type CreateContext = Pick<
@@ -110,6 +119,32 @@ export function sendCloudWorkspaceCreated({
 	return sent;
 }
 
+export function sendCloudWorkspaceCreateFailed({
+	userId,
+	organizationId,
+	origin,
+	error,
+}: {
+	userId: string;
+	organizationId: string;
+	origin: CloudCreateOrigin;
+	error: unknown;
+}): void {
+	posthog.capture({
+		distinctId: userId,
+		event: "workspace_create_failed",
+		properties: {
+			host_kind: "cloud",
+			source: "api",
+			trigger: origin.trigger,
+			surface: origin.surface,
+			reason: cloudCreateFailureReason(error),
+		},
+		groups: { organization: organizationId },
+	});
+	waitUntil(posthog.flush().catch(() => {}));
+}
+
 export function cloudActivationTracking(
 	ctx: CreateContext,
 	{
@@ -124,19 +159,12 @@ export function cloudActivationTracking(
 	return {
 		failed(error: unknown): never {
 			if (send) {
-				posthog.capture({
-					distinctId: userId,
-					event: "workspace_create_failed",
-					properties: {
-						host_kind: "cloud",
-						source: "api",
-						trigger: origin.trigger,
-						surface: origin.surface,
-						reason: cloudCreateFailureReason(error),
-					},
-					groups: { organization: organizationId },
+				sendCloudWorkspaceCreateFailed({
+					userId,
+					organizationId,
+					origin,
+					error,
 				});
-				waitUntil(posthog.flush().catch(() => {}));
 			}
 			throw error;
 		},

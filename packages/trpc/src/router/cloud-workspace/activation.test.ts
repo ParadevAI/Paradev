@@ -3,9 +3,11 @@ import { stub } from "../../../test/stub";
 import { userError } from "../../i18n-error";
 import * as analytics from "../../lib/analytics";
 import {
+	AUTOMATION_CREATE,
 	cloudActivationTracking,
 	cloudCreateFailureReason,
 	cloudCreateOrigin,
+	sendCloudWorkspaceCreateFailed,
 } from "./activation";
 import * as priorDays from "./prior-cloud-days";
 
@@ -183,5 +185,30 @@ describe("cloudActivationTracking", () => {
 		const error = new Error("boom");
 		expect(() => tracking.failed(error)).toThrow(error);
 		expect(captured).toEqual([]);
+	});
+});
+
+describe("sendCloudWorkspaceCreateFailed", () => {
+	test("sends an automation's failed create with its trigger and reason", () => {
+		sendCloudWorkspaceCreateFailed({
+			userId: "owner-1",
+			organizationId: "org-1",
+			origin: AUTOMATION_CREATE,
+			error: refusal("serverError.cloudWorkspace.usageLimitReached"),
+		});
+		expect(captured).toEqual([
+			{
+				distinctId: "owner-1",
+				event: "workspace_create_failed",
+				properties: {
+					host_kind: "cloud",
+					source: "api",
+					trigger: "automation",
+					surface: "automation",
+					reason: "usage_limit",
+				},
+				groups: { organization: "org-1" },
+			},
+		]);
 	});
 });
