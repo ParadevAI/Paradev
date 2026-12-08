@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { withPierreWorkerPool } from "renderer/lib/storybook/withPierreWorkerPool";
 import {
 	expectInside,
 	expectNoPageScroll,
@@ -29,6 +30,7 @@ const meta = {
 			</div>
 		),
 		paneOf(640),
+		withPierreWorkerPool,
 	],
 	args: {
 		fence: { language: "ts", file: null },
