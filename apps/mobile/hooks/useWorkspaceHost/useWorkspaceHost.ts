@@ -1,6 +1,6 @@
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
-import { useQueries } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useEffectEvent, useMemo } from "react";
 import {
 	type CloudWorkspaceRow,
 	useCloudWorkspaces,
@@ -101,6 +101,29 @@ export function useWorkspaceHost(
 						})),
 		[cloud, hosts],
 	);
+
+	const queryClient = useQueryClient();
+	const refetchStaleOwnList = useEffectEvent(() => {
+		for (const { host } of targets) {
+			void queryClient.refetchQueries(
+				{
+					queryKey: getHostWorkspacesQueryKey(
+						host.machineId,
+						host.organizationId,
+					),
+					stale: true,
+					predicate: (query) =>
+						(query.state.data as HostWorkspaceRow[] | undefined)?.some(
+							(row) => row.id === workspaceId,
+						) ?? false,
+				},
+				{ cancelRefetch: false },
+			);
+		}
+	});
+	useEffect(() => {
+		if (polling) refetchStaleOwnList();
+	}, [polling]);
 
 	const queries = useQueries({
 		queries: [
