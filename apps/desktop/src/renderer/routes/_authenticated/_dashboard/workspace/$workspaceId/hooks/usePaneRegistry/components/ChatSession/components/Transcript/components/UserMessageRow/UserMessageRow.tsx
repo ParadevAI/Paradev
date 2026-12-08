@@ -26,7 +26,6 @@ import {
 	splitByElements,
 } from "../../../../utils/messageElements";
 import { CopyButton } from "../../../CopyButton";
-import { useFitsOneRow } from "../../hooks/useFitsOneRow";
 import { AttachmentImage } from "../AttachmentImage";
 import { MessageTime } from "../MessageTime";
 import { AttachmentPartImage } from "./components/AttachmentPartImage";
@@ -87,7 +86,6 @@ export function UserMessageRow({
 	);
 	const textRef = useRef<HTMLDivElement>(null);
 	const oneLine = useFitsOneLine(textRef);
-	const [failedRowRef, failedFitsOneRow] = useFitsOneRow();
 	const { editMessage, editableMessageIds } = useChatPaneActions();
 	const [editing, setEditing] = useState(false);
 	if (note && !pending) return <BookkeepingRow label={note.label} />;
@@ -265,29 +263,16 @@ export function UserMessageRow({
 			)}
 			{sending && <SendingCaption />}
 			{pending?.failed && (
-				<div
-					className={cn(
-						"flex gap-2 self-end",
-						failedFitsOneRow ? "items-center" : "flex-col items-end",
-					)}
-					ref={failedRowRef}
-				>
+				<div className="flex items-center gap-2 self-end">
 					<Badge variant="destructive">
 						<Trans>Failed to send</Trans>
 					</Badge>
-					<div
-						className={cn(
-							"flex shrink-0 items-center gap-2",
-							!failedFitsOneRow && "-mt-2 -mr-3",
-						)}
-					>
-						<Button onClick={pending.onRetry} size="sm" variant="ghost">
-							<Trans>Retry</Trans>
-						</Button>
-						<Button onClick={pending.onDiscard} size="sm" variant="ghost">
-							<Trans>Discard</Trans>
-						</Button>
-					</div>
+					<Button onClick={pending.onRetry} size="sm" variant="ghost">
+						<Trans>Retry</Trans>
+					</Button>
+					<Button onClick={pending.onDiscard} size="sm" variant="ghost">
+						<Trans>Discard</Trans>
+					</Button>
 				</div>
 			)}
 		</Message>

@@ -8,6 +8,7 @@ import type {
 } from "@superset/chat/protocol";
 import { i18n } from "@superset/i18n";
 import { Badge } from "@superset/ui/badge";
+import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { ShieldQuestion, SquareTerminal } from "lucide-react";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
@@ -15,7 +16,6 @@ import { useSessionMode } from "../../providers/SessionModeProvider";
 import { ToolContentList } from "../ToolContentList";
 import { ApprovalReason } from "./components/ApprovalReason";
 import { AskerLabel } from "./components/AskerLabel";
-import { DecisionButtons } from "./components/DecisionButtons";
 import { LinkCard } from "./components/LinkCard";
 import { OptionButtons } from "./components/OptionButtons";
 import { QuestionForm } from "./components/QuestionForm";
@@ -154,9 +154,28 @@ export function ApprovalRow({
 				(options.length > 0 ? (
 					<OptionButtons item={{ ...item, options }} onRespond={onRespond} />
 				) : (
-					<DecisionButtons
-						onDecide={(decision) => onRespond(item.id, decision)}
-					/>
+					<div className="flex items-center justify-end gap-2">
+						<Button
+							onClick={() => onRespond(item.id, { type: "decline" })}
+							size="sm"
+							variant="outline"
+						>
+							<Trans>Deny</Trans>
+						</Button>
+						<Button
+							onClick={() => onRespond(item.id, { type: "accept_for_session" })}
+							size="sm"
+							variant="outline"
+						>
+							<Trans>Allow for session</Trans>
+						</Button>
+						<Button
+							onClick={() => onRespond(item.id, { type: "accept" })}
+							size="sm"
+						>
+							<Trans>Allow</Trans>
+						</Button>
+					</div>
 				))}
 		</div>
 	);
