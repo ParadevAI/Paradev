@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { UserMessage } from "@superset/chat/protocol";
 import { i18n } from "@superset/i18n";
 import {
+	expectInsideBox,
 	expectNoSqueezedText,
 	expectReachableByTab,
 	expectSoundLayout,
@@ -14,6 +15,7 @@ import {
 	UNBROKEN_PROMPT,
 	withPaste,
 } from "../../fixtures";
+import { expectRowActionsShown } from "../../utils/expectRowActionsShown";
 import { QueuedPromptRow } from "./QueuedPromptRow";
 
 const withAttachment: UserMessage = {
@@ -64,15 +66,48 @@ const READABLE_PROMPT_PX = 64;
 const frame = (canvasElement: HTMLElement) =>
 	canvasElement.querySelector("[data-testid=frame]") ?? canvasElement;
 
+const expectActionsAtRest = async (
+	canvasElement: HTMLElement,
+	steerLabel: "text" | "icon",
+) => {
+	await expectRowActionsShown(
+		within(canvasElement).getByRole("option"),
+		steerLabel,
+	);
+	expectInsideBox(frame(canvasElement));
+};
+
 export const Actionable: Story = {
 	tags: ["screenshot"],
 	play: async ({ args, canvasElement }) => {
+		await expectActionsAtRest(canvasElement, "text");
 		const steer = within(canvasElement).getByRole("button", {
 			name: (name) => name.startsWith(i18n._(msg({ message: "Steer" }))),
 		});
 		await expectReachableByTab(steer, 3);
 		await userEvent.keyboard("{Enter}");
 		await expect(args.onSteer).toHaveBeenCalledWith("q1");
+	},
+};
+
+export const ActionableGerman: Story = {
+	globals: { locale: "de" },
+	play: ({ canvasElement }) => expectActionsAtRest(canvasElement, "text"),
+};
+
+export const EditFromMenu: Story = {
+	play: async ({ args, canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: i18n._(msg({ message: "More actions" })),
+			}),
+		);
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", {
+				name: i18n._(msg({ message: "Edit" })),
+			}),
+		);
+		await expect(args.onEdit).toHaveBeenCalledOnce();
 	},
 };
 
@@ -107,7 +142,10 @@ export const LongText: Story = {
 
 export const UnbrokenText: Story = {
 	args: { prompt: prompt("q1", UNBROKEN_PROMPT) },
-	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),
+	play: async ({ canvasElement }) => {
+		expectSoundLayout(frame(canvasElement));
+		await expectActionsAtRest(canvasElement, "text");
+	},
 };
 
 export const EditingLongText: Story = {
@@ -127,58 +165,19 @@ export const Narrow: Story = {
 	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),
 };
 
-export const Narrow240German: Story = {
+export const Narrow240: Story = {
 	parameters: { paneWidth: 240 },
-	globals: { locale: "de" },
 	args: {
 		prompt: prompt("q1", withPaste("Fix this error", "one\ntwo\nthree")),
 	},
 	play: async ({ canvasElement }) => {
 		expectSoundLayout(frame(canvasElement));
 		expectNoSqueezedText(frame(canvasElement), READABLE_PROMPT_PX);
+		await expectActionsAtRest(canvasElement, "icon");
 	},
 };
 
-const noHoverOpacity = (element: Element): string | null => {
-	const walk = (
-		rules: CSSRuleList,
-		matched: boolean,
-		noHover: boolean,
-	): string | null => {
-		for (const rule of rules) {
-			const isStyle = rule instanceof CSSStyleRule;
-			const nowMatched =
-				matched || (isStyle && element.matches(rule.selectorText));
-			const nowNoHover =
-				noHover ||
-				(rule instanceof CSSMediaRule &&
-					rule.conditionText.replace(/\s/g, "") === "(hover:none)");
-			const style =
-				"style" in rule ? (rule.style as CSSStyleDeclaration) : null;
-			if (nowMatched && nowNoHover && style?.opacity) return style.opacity;
-			if ("cssRules" in rule) {
-				const found = walk(
-					rule.cssRules as CSSRuleList,
-					nowMatched,
-					nowNoHover,
-				);
-				if (found) return found;
-			}
-		}
-		return null;
-	};
-	for (const sheet of document.styleSheets) {
-		const found = walk(sheet.cssRules, false, false);
-		if (found) return found;
-	}
-	return null;
-};
-
-export const ActionsShownWithoutHover: Story = {
-	play: async ({ canvasElement }) => {
-		const actions = canvasElement.querySelector("[data-row-actions]");
-		if (!actions) throw new Error("row actions missing");
-		await expect(getComputedStyle(actions).opacity).toBe("0");
-		await expect(noHoverOpacity(actions)).toBe("1");
-	},
+export const Narrow240German: Story = {
+	...Narrow240,
+	globals: { locale: "de" },
 };
