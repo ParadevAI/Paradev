@@ -11779,9 +11779,6 @@ msgstr "에이전트가 조작하게 하세요."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "클라우드 워크스페이스가 이 호스트에 접근하도록 허용할까요?"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "조직이 리포지토리를 나열하고 복제할 수 있게 합니다"
-
 msgid "Letter spacing (px)"
 msgstr "자간(px)"
 

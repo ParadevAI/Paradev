@@ -11779,9 +11779,6 @@ msgstr "エージェントに操作させる。"
 msgid "Let your cloud workspaces reach this host?"
 msgstr "クラウドワークスペースからこのホストへのアクセスを許可しますか？"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "組織がリポジトリを一覧表示してクローンできるようにします"
-
 msgid "Letter spacing (px)"
 msgstr "字間 (px)"
 

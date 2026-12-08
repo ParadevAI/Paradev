@@ -11779,9 +11779,6 @@ msgstr "Để agent điều khiển."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Cho phép workspace cloud của bạn truy cập host này?"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "Cho phép tổ chức của bạn liệt kê và clone repository"
-
 msgid "Letter spacing (px)"
 msgstr "Giãn cách chữ (px)"
 

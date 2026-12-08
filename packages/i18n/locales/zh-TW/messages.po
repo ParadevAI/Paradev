@@ -11779,9 +11779,6 @@ msgstr "讓代理程式來操作。"
 msgid "Let your cloud workspaces reach this host?"
 msgstr "允許你的雲端工作區存取此主機？"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "讓你的組織能列出並複製儲存庫"
-
 msgid "Letter spacing (px)"
 msgstr "字間距（px）"
 

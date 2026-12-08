@@ -12,14 +12,16 @@ import { toast } from "@superset/ui/sonner";
 import { HiOutlineArrowTopRightOnSquare } from "react-icons/hi2";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { ConnectionRow } from "./components/ConnectionRow";
+import { openGitHubIntegration } from "./utils/openGitHubIntegration";
 
 interface ConnectGitHubStepProps {
 	appAccountLogin: string | null;
 	accountLogin: string | null;
 	accountAvailable: boolean;
 	isLoading: boolean;
-	onInstallApp: () => void;
 	onContinue: () => void;
+	/** Without it there is no Cancel button. */
+	onCancel?: () => void;
 }
 
 export function ConnectGitHubStep({
@@ -27,8 +29,8 @@ export function ConnectGitHubStep({
 	accountLogin,
 	accountAvailable,
 	isLoading,
-	onInstallApp,
 	onContinue,
+	onCancel,
 }: ConnectGitHubStepProps) {
 	const connectAccount = cloudTrpc.githubUser.connect.useMutation({
 		onSuccess: ({ url }) => {
@@ -57,7 +59,11 @@ export function ConnectGitHubStep({
 					<div className="divide-y divide-border rounded-md border border-border">
 						<ConnectionRow
 							action={
-								<Button onClick={onInstallApp} size="sm" variant="outline">
+								<Button
+									onClick={openGitHubIntegration}
+									size="sm"
+									variant="outline"
+								>
 									<HiOutlineArrowTopRightOnSquare className="size-4" />
 									<Trans>Install</Trans>
 								</Button>
@@ -113,6 +119,11 @@ export function ConnectGitHubStep({
 						</Trans>
 					)}
 				</span>
+				{onCancel && (
+					<Button onClick={onCancel} size="sm" variant="ghost">
+						<Trans>Cancel</Trans>
+					</Button>
+				)}
 				<Button
 					disabled={appAccountLogin === null}
 					onClick={onContinue}

@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { useGitHubConnection } from "../../hooks/useGitHubConnection";
+import { ConnectGitHubStep } from "renderer/routes/_authenticated/components/ConnectGitHubStep";
+import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGitHubConnection";
 import { AgentAccountStep } from "./components/AgentAccountStep";
 import { CloudOnboardingDialog } from "./components/CloudOnboardingDialog";
-import { ConnectGitHubStep } from "./components/ConnectGitHubStep";
 import type { CloudOnboardingStep } from "./types";
-import { openGitHubIntegration } from "./utils/openGitHubIntegration";
 
 interface CloudOnboardingModalProps {
 	/** The agent picked for the send; it must be set up to continue. */
@@ -42,7 +41,6 @@ export function CloudOnboardingModal({
 					appAccountLogin={github.activeInstallation?.accountLogin ?? null}
 					isLoading={github.isLoading}
 					onContinue={next}
-					onInstallApp={openGitHubIntegration}
 				/>
 			)}
 			{step === "account" && (

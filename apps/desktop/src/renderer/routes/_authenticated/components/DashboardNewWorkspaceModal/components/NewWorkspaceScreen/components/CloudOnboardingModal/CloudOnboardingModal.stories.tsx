@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
+import { ConnectGitHubStep } from "renderer/routes/_authenticated/components/ConnectGitHubStep";
 import {
 	type CloudAccountAgent,
 	listCloudAccountAgents,
@@ -14,7 +15,6 @@ import {
 	DeviceCodePanel,
 } from "./components/AgentAccountStep";
 import { CloudOnboardingDialog } from "./components/CloudOnboardingDialog";
-import { ConnectGitHubStep } from "./components/ConnectGitHubStep";
 import type { CloudOnboardingStep } from "./types";
 
 useThemeStore.setState({ activeTheme: darkTheme });
@@ -126,7 +126,6 @@ export const A1ConnectGitHub: Story = {
 				appAccountLogin={null}
 				isLoading={false}
 				onContinue={fn()}
-				onInstallApp={fn()}
 			/>
 		</Modal>
 	),
@@ -141,7 +140,6 @@ export const A2GitHubConnected: Story = {
 				appAccountLogin="acme"
 				isLoading={false}
 				onContinue={fn()}
-				onInstallApp={fn()}
 			/>
 		</Modal>
 	),

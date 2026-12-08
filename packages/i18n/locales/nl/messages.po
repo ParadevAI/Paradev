@@ -11779,9 +11779,6 @@ msgstr "Laat de agent sturen."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Je cloudwerkruimtes toegang geven tot deze host?"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "Laat je organisatie repositories weergeven en klonen"
-
 msgid "Letter spacing (px)"
 msgstr "Letterafstand (px)"
 
