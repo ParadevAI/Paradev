@@ -37,7 +37,7 @@ This guide covers both, from the simplest terminal setup to a full parallel-agen
 | Where you run Claude Code | Best for | Parallel sessions on one repo? | Main tradeoff |
 |---|---|---|---|
 | **Paradev** | Running many Claude Code sessions at once | Git worktrees for local branch-based workspaces | Not a single-file editor experience |
-| **Terminal (Claude Code CLI)** | The most complete, scriptable Claude Code | Agent view puts background sessions in worktrees (research preview) | You review each diff yourself |
+| **Terminal (Claude Code CLI)** | The most complete, scriptable Claude Code | Agent view puts newly dispatched background sessions in worktrees (research preview) | You review each diff yourself |
 | **VS Code extension** | Editing alongside Claude Code | Limited without extra tooling | In-editor, single working copy |
 | **JetBrains plugin** | JetBrains users | Limited | Beta; needs the CLI installed |
 | **Zed (via ACP)** | A fast open-source editor hosting Claude Code | Parallel threads, each optionally in a new worktree | Worktrees are opt-in per thread |
@@ -54,11 +54,11 @@ Claude Code is Anthropic's coding agent, and the same engine runs across several
 
 ### Terminal (Claude Code CLI)
 
-The CLI is the reference surface: it is the most complete, supports scripting and the Agent SDK, and works in any terminal. For a single deep task, it is hard to beat. For parallel work, [agent view](https://code.claude.com/docs/en/agent-view) (`claude agents`, a research preview) runs background sessions and moves each one into its own Git worktree before it edits files. You still review and merge each diff yourself.
+The CLI is the reference surface: it is the most complete, supports scripting and the Agent SDK, and works in any terminal. For a single deep task, it is hard to beat. For parallel work, [agent view](https://code.claude.com/docs/en/agent-view) (`claude agents`, a research preview) runs background sessions. A session you dispatch from agent view or start with `claude --bg` moves into its own Git worktree before it edits files, but a session you already had open and move to the background keeps editing where it was. You still review and merge each diff yourself.
 
 ### VS Code extension
 
-The VS Code extension puts Claude Code beside your code, so you can edit while it works. It is the natural home if VS Code is your editor, and it also installs in Cursor. VS Code's own [Agents window](https://code.visualstudio.com/docs/copilot/agents/overview) can also use the Claude agent harness. Like most in-editor setups, it operates in a single working copy, so running several isolated sessions at once needs extra tooling.
+The VS Code extension puts Claude Code beside your code, so you can edit while it works. It is the natural home if VS Code is your editor, and it also installs in Cursor. Like most in-editor setups, the extension operates in a single working copy, so running several isolated sessions at once needs extra tooling. VS Code's own [Agents window](https://code.visualstudio.com/docs/agents/run/agents-window) is a separate option: it can use the Claude agent harness, and its **New Worktree** option runs a session in a separate directory and branch.
 
 ### JetBrains plugin
 
@@ -156,7 +156,7 @@ Yes. Claude Code has an official VS Code extension that runs it beside your code
 
 ### How do I run multiple Claude Code sessions at once?
 
-Give each session its own Git worktree so they do not share a working directory. Claude Code's agent view does this for background sessions, you can do it by hand with tmux and worktrees, or a workspace like Paradev creates a worktree for each new workspace and shows every session in one place. See [How to Run Multiple Claude Code Agents in Parallel](/compare/multiple-claude-code-agents-parallel).
+Give each session its own Git worktree so they do not share a working directory. Claude Code's agent view does this for newly dispatched background sessions, you can do it by hand with tmux and worktrees, or a workspace like Paradev creates a worktree for each new workspace and shows every session in one place. See [How to Run Multiple Claude Code Agents in Parallel](/compare/multiple-claude-code-agents-parallel).
 
 ### What is the best app for Claude Code?
 

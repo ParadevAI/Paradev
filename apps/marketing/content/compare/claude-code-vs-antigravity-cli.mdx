@@ -31,7 +31,7 @@ Facts were checked against Anthropic's and Google's own docs on December 8, 2026
 | **Vendor** | Anthropic | Google |
 | **Models** | Claude models, with a 1M-token context on recent ones | Gemini models; Claude Sonnet and Opus on Google AI Pro and Ultra |
 | **Price** | Claude Pro from $20/mo, Max from $100/mo, or API key; no free tier | Free and Google AI Plus with a weekly quota; Google AI Pro and Ultra raise it; Gemini API key |
-| **Subagents** | Yes, plus `/batch` across 5 to 30 worktrees and an agent view | Async subagents; agent teams with `/teamwork` and `/swarm` |
+| **Subagents** | Yes, plus `/batch` across 5 to 30 worktrees and an agent view | Async subagents; `/swarm` on all plans; agent teams with `/teamwork` on paid plans |
 | **Worktrees** | Built in | Per subagent, in branch mode |
 | **Remote and cloud** | Cloud sessions, Remote Control | Remote Control; export to the Antigravity desktop app |
 | **Headless** | `claude -p` | `agy -p` |
@@ -61,7 +61,7 @@ Claude Code runs Anthropic's models. Antigravity CLI runs Google's Gemini models
 
 ### Parallel Work
 
-Both run subagents and both can isolate them in worktrees. Claude Code has more built-in modes for parallel work today, including `/batch` and an agent view for background sessions. Antigravity CLI adds agent teams with `/teamwork` and `/swarm`.
+Both run subagents and both can isolate them in worktrees. Claude Code has more built-in modes for parallel work today, including `/batch` and an agent view for background sessions. Antigravity CLI adds swarms with `/swarm` on all plans and agent teams with `/teamwork` on paid plans ([teamwork](https://antigravity.google/docs/teamwork/), [swarm](https://antigravity.google/docs/swarm/)).
 
 ### Desktop Pairing
 
