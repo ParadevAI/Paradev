@@ -30,10 +30,6 @@ import {
 	readClaudeLoginFingerprint,
 	readDefaultLoginEmail,
 } from "./claude";
-import {
-	isClaudeSetupToken,
-	writeClaudeTokenProfile,
-} from "./claude-token-profile";
 import { fetchCodexAccounts } from "./codex";
 import {
 	getDefaultAccountSelections,
@@ -64,9 +60,9 @@ const QUOTA_CACHE_TTL_MS = 5 * 60 * 1000;
 let cachedQuota: { promise: Promise<UsageAccount[]>; cachedAt: number } | null =
 	null;
 
-function loadAccounts(forceRefresh: boolean): Promise<UsageAccount[]> {
+function loadAccounts(): Promise<UsageAccount[]> {
 	return Promise.all([
-		fetchClaudeAccounts({ forceRefresh }),
+		fetchClaudeAccounts(),
 		fetchCodexAccounts(),
 		fetchGrokAccounts(),
 		fetchAgyAccounts(),
@@ -83,7 +79,7 @@ function getQuota(forceRefresh: boolean): Promise<UsageAccount[]> {
 		return cachedQuota.promise;
 	}
 
-	const promise = loadAccounts(forceRefresh);
+	const promise = loadAccounts();
 	const entry = { promise, cachedAt: Date.now() };
 	cachedQuota = entry;
 	promise.catch(() => {
@@ -329,39 +325,6 @@ export const usageRouter = router({
 			// next query re-discovers.
 			cachedQuota = null;
 			return { success: true as const };
-		}),
-
-	addTokenAccount: protectedProcedure
-		.input(
-			z.object({
-				agent: z.literal("claude"),
-				name: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
-				label: z.string().trim().min(1).max(100),
-				token: z.string().refine(isClaudeSetupToken),
-			}),
-		)
-		.mutation(async ({ input }) => {
-			const configDir = join(homedir(), `.claude-${input.name}`);
-			const taken = (await discoverClaudeProfiles()).some(
-				(profile) => profile.configDir === configDir,
-			);
-			if (taken) {
-				throw new TRPCError({
-					code: "CONFLICT",
-					message: `A Claude profile named ${input.name} already exists.`,
-				});
-			}
-			await writeClaudeTokenProfile(configDir, input.token, input.label);
-			try {
-				await provisionClaudeAccount(configDir);
-			} catch (error) {
-				console.warn(
-					`[host-service] provisioning claude account ${configDir} failed (continuing):`,
-					error,
-				);
-			}
-			cachedQuota = null;
-			return { selection: configDir };
 		}),
 
 	/**

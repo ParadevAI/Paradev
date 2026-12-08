@@ -167,14 +167,7 @@ export function AgentAccountAdd({
 					</DialogFooter>
 				</>
 			) : (
-				<div className="flex flex-col gap-2 px-5 pb-5">
-					{panel}
-					{error && (
-						<span className="text-xs text-destructive" role="alert">
-							{error}
-						</span>
-					)}
-				</div>
+				<div className="px-5 pb-5">{panel}</div>
 			)}
 		</>
 	);

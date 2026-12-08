@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { toast } from "@superset/ui/sonner";
-import { type ReactNode, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import { useHostRouterAccounts } from "renderer/hooks/host-service/useHostAgentRouter";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
@@ -33,24 +33,12 @@ import type { ManagedAgent } from "./utils/visibleQuotaAgents";
 export function AgentAccounts({
 	agent,
 	cloudEnabled,
-	hostUrl: hostUrlOverride,
-	heading,
-	description,
-	hideEmails = false,
-	focusedAccountKey,
 }: {
 	agent: ManagedAgent;
 	cloudEnabled: boolean;
-	hostUrl?: string | null;
-	heading?: ReactNode;
-	description?: ReactNode;
-	hideEmails?: boolean;
-	focusedAccountKey?: string;
 }) {
 	const { t } = useLingui();
-	const { activeHostUrl } = useLocalHostService();
-	const hostUrl =
-		hostUrlOverride === undefined ? activeHostUrl : hostUrlOverride;
+	const { activeHostUrl: hostUrl } = useLocalHostService();
 	const quotaQuery = useHostUsageQuota(hostUrl);
 	const routerQuery = useHostRouterAccounts(hostUrl);
 	const [chatgptOpen, setChatgptOpen] = useState(false);
@@ -127,7 +115,6 @@ export function AgentAccounts({
 		}
 		if (candidateCount > 0) {
 			setRestartPrompt({
-				agent,
 				providerLabel,
 				accountLabel,
 				count: candidateCount,
@@ -164,7 +151,6 @@ export function AgentAccounts({
 
 	const openSwitchSignIn = (account: UsageAccount) => {
 		setSwitchTarget({
-			agent,
 			credentialKind: account.credentialKind,
 			selection: account.selection,
 			label:
@@ -194,18 +180,12 @@ export function AgentAccounts({
 	return (
 		<section className="space-y-2">
 			<div>
-				{heading ?? (
-					<h3 className="text-sm font-medium">
-						<Trans>Accounts</Trans>
-					</h3>
-				)}
-				{description === undefined ? (
-					<p className="text-xs text-muted-foreground">
-						<Trans>New agent launches use the default account.</Trans>
-					</p>
-				) : (
-					description
-				)}
+				<h3 className="text-sm font-medium">
+					<Trans>Accounts</Trans>
+				</h3>
+				<p className="text-xs text-muted-foreground">
+					<Trans>New agent launches use the default account.</Trans>
+				</p>
 			</div>
 
 			{routerQuery.isError && (
@@ -242,8 +222,6 @@ export function AgentAccounts({
 							]
 				}
 				addDisabled={!hostUrl}
-				hideEmails={hideEmails}
-				focusedAccountKey={focusedAccountKey}
 				showLocalTag={cloudEnabled || hasRouterAccounts}
 				actionsFor={(account) => {
 					const id = routerAccountId(account);
@@ -366,7 +344,7 @@ export function AgentAccounts({
 				agent={agent}
 				switchTarget={switchTarget}
 				hostUrl={hostUrl}
-				onDefaultSwitched={(_agent, accountLabel) => {
+				onDefaultSwitched={(accountLabel) => {
 					void routerQuery.invalidate();
 					void handleDefaultSwitched(accountLabel);
 				}}

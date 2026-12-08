@@ -106,6 +106,7 @@ export function UsageView({
 						<AccountsTable
 							agent={agent}
 							accounts={agentAccounts}
+							isPending={quotaQuery.isPending}
 							hideEmails={hideEmails}
 							focusedAccountKey={
 								!focusedAgent || focusedAgent === agent

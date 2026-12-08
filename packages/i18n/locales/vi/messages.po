@@ -1996,7 +1996,7 @@ msgstr "Máy đang chạy sẽ khởi động lại. Tệp và các thay đổi 
 msgid "A selection of integrations curated by our team."
 msgstr "Một số tích hợp do đội ngũ của chúng tôi tuyển chọn."
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
 msgstr "Một hồ sơ riêng tính phí theo token. Khóa nằm trong CLI {0}."
 
@@ -2151,7 +2151,7 @@ msgstr "Ánh xạ theo bố cục bàn phím"
 msgid "Add"
 msgstr "Thêm"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Add {0} account"
 msgstr "Thêm tài khoản {0}"
 
@@ -18413,12 +18413,6 @@ msgstr "Chạy lệnh và điều hướng trong ứng dụng."
 msgid "Run History"
 msgstr "Lịch sử chạy"
 
-msgid "Run in a terminal on this host; paste your key when asked:"
-msgstr "Chạy lệnh này trong terminal trên host này và dán khóa khi được yêu cầu:"
-
-msgid "Run in a terminal on this host:"
-msgstr "Chạy lệnh này trong terminal trên host này:"
-
 msgid "Run in Workspace"
 msgstr "Chạy trong workspace"
 
@@ -19972,7 +19966,7 @@ msgstr "Đăng xuất khỏi thiết bị này"
 msgid "Sign the {0} profile into a different account. Other profiles, the system default, and running agents are unaffected."
 msgstr "Đăng nhập hồ sơ {0} bằng một tài khoản khác. Các hồ sơ khác, mặc định hệ thống và agent đang chạy không bị ảnh hưởng."
 
-#. placeholder {0}: AGENT_LABELS[switchTarget.agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Sign the system-default {0} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected."
 msgstr "Đăng nhập lần đăng nhập {0} mặc định của hệ thống bằng một tài khoản khác. Nó thay cho lần đăng nhập mặc định hiện tại trên máy này; các hồ sơ và agent đang chạy không bị ảnh hưởng."
 

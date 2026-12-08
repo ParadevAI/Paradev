@@ -47,6 +47,13 @@ export const RemoteAccess: Story = {
 	},
 };
 
+export const CloudWorkspaces: Story = {
+	args: {
+		selectedFeatureId: "cloud-workspaces",
+		highlightedFeatureId: "cloud-workspaces",
+	},
+};
+
 export const SwitchFeature: Story = {
 	play: async () => {
 		const { dialog, count } = await backgrounds();

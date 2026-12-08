@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Toaster, toast } from "@superset/ui/sonner";
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
 import {
 	type CloudAccountAgent,
 	listCloudAccountAgents,
@@ -22,10 +21,6 @@ useThemeStore.setState({ activeTheme: darkTheme });
 
 const ALL_STEPS: CloudOnboardingStep[] = ["github", "account"];
 const CLAUDE_ADDED = { claude: "ada@example.com" };
-
-const cloudTrpcMocks = {
-	"githubUser.connect": () => ({ url: "https://github.com" }),
-};
 
 function Modal({
 	steps,
@@ -86,17 +81,13 @@ function AccountList({
 function AccountAdd({
 	steps,
 	agentId,
-	cloudAccounts,
 	panel,
 }: {
 	steps: CloudOnboardingStep[];
 	agentId: string;
-	cloudAccounts?: Record<string, string>;
 	panel?: ReactNode;
 }) {
-	const agent = accountAgents(cloudAccounts).find(
-		(candidate) => candidate.id === agentId,
-	);
+	const agent = accountAgents().find((candidate) => candidate.id === agentId);
 	if (!agent) return null;
 	return (
 		<Modal currentStep="account" steps={steps}>
@@ -118,21 +109,9 @@ function TerminalPlaceholder() {
 	);
 }
 
-function StartingToast() {
-	useEffect(() => {
-		const id = toast.loading("Starting cloud workspace…", {
-			description: "Fix the typo in the page title",
-		});
-		return () => {
-			toast.dismiss(id);
-		};
-	}, []);
-	return null;
-}
-
 const meta = {
 	title: "NewWorkspace/CloudOnboardingModal",
-	parameters: { layout: "fullscreen", cloudTrpcMocks },
+	parameters: { layout: "fullscreen" },
 } satisfies Meta;
 
 export default meta;
@@ -199,7 +178,6 @@ export const A7CodexDeviceCode: Story = {
 	render: () => (
 		<AccountAdd
 			agentId="codex"
-			cloudAccounts={CLAUDE_ADDED}
 			panel={
 				<DeviceCodePanel
 					onOpenChatgptSettings={fn()}
@@ -219,15 +197,6 @@ export const A8BothAdded: Story = {
 			cloudAccounts={{ claude: "ada@example.com", codex: "ada@example.com" }}
 			steps={ALL_STEPS}
 		/>
-	),
-};
-
-export const A9WorkspaceStarting: Story = {
-	render: () => (
-		<>
-			<Toaster position="bottom-right" />
-			<StartingToast />
-		</>
 	),
 };
 

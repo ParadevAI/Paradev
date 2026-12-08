@@ -3,7 +3,6 @@ import path from "node:path";
 import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
 import {
 	buildClaudeRouterBlock,
-	buildClaudeTokenLoader,
 	buildDefaultAccountResolver,
 	buildWrapperScript,
 	createWrapper,
@@ -335,7 +334,7 @@ export function createClaudeWrapper(): void {
 				"CLAUDE_CONFIG_DIR",
 				"default-claude-config-dir",
 				"SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR",
-			)}${buildClaudeTokenLoader()}${buildClaudeRouterBlock(
+			)}${buildClaudeRouterBlock(
 				supersetBinPath(),
 				SANDBOX_CREDENTIAL_PLACEHOLDER,
 			)}`,
@@ -367,13 +366,13 @@ export function createCodexWrapper(): void {
 	createWrapper("codex", script);
 }
 
-/**
- * Builds the Codex wrapper exec block from the shell template.
- */
 function supersetBinPath(): string {
 	return path.join(getBinDir(), "superset");
 }
 
+/**
+ * Builds the Codex wrapper exec block from the shell template.
+ */
 export function buildCodexWrapperExecLine(
 	notifyPath: string,
 	supersetBin = supersetBinPath(),

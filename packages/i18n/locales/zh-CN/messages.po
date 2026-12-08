@@ -1996,7 +1996,7 @@ msgstr "正在运行的机器会重启。文件和未提交的更改会保留。
 msgid "A selection of integrations curated by our team."
 msgstr "我们团队精选的一组集成。"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
 msgstr "按 token 计费的独立配置文件。密钥保存在 {0} CLI 中。"
 
@@ -2151,7 +2151,7 @@ msgstr "自适应布局映射"
 msgid "Add"
 msgstr "添加"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Add {0} account"
 msgstr "添加{0}账户"
 
@@ -18413,12 +18413,6 @@ msgstr "运行命令并在应用中导航。"
 msgid "Run History"
 msgstr "运行历史"
 
-msgid "Run in a terminal on this host; paste your key when asked:"
-msgstr "在此主机的终端中运行，出现提示时粘贴你的密钥："
-
-msgid "Run in a terminal on this host:"
-msgstr "在此主机的终端中运行："
-
 msgid "Run in Workspace"
 msgstr "在工作区中运行"
 
@@ -19972,7 +19966,7 @@ msgstr "在此设备上退出登录"
 msgid "Sign the {0} profile into a different account. Other profiles, the system default, and running agents are unaffected."
 msgstr "将{0}配置文件切换到另一个账户。其他配置文件、系统默认登录和运行中的智能体不受影响。"
 
-#. placeholder {0}: AGENT_LABELS[switchTarget.agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Sign the system-default {0} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected."
 msgstr "将系统默认的{0}登录切换到另一个账户。它会替换本机当前的默认登录；配置文件和运行中的智能体不受影响。"
 

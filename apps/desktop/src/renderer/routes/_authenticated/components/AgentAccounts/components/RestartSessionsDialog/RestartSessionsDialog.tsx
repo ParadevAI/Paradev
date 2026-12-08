@@ -11,7 +11,6 @@ import { Button } from "@superset/ui/button";
 import { useRef } from "react";
 
 export interface RestartSessionsPrompt {
-	agent: "claude" | "codex";
 	/** "Claude Code" / "Codex". */
 	providerLabel: string;
 	/** The account just made default, as shown on its card. */

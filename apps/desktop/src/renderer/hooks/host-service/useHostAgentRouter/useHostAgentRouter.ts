@@ -7,13 +7,12 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 type RouterOutputs = inferRouterOutputs<AppRouter>;
 export type RouterAccount =
 	RouterOutputs["agentRouter"]["accounts"]["accounts"][number];
-export type RouterUsage = RouterOutputs["agentRouter"]["myUsage"];
 export type RouterPdevUsage = RouterOutputs["agentRouter"]["pdevUsage"];
-export type RouterOrganizationMembers =
+type RouterOrganizationMembers =
 	RouterOutputs["agentRouter"]["organizationMembers"];
 export type RouterMember = RouterOrganizationMembers["members"][number];
 
-export const HOST_AGENT_ROUTER_QUERY_KEY = ["host-agent-router"] as const;
+const HOST_AGENT_ROUTER_QUERY_KEY = ["host-agent-router"] as const;
 const ACCOUNTS_REFETCH_MS = 60_000;
 const PDEV_USAGE_REFETCH_MS = 60_000;
 

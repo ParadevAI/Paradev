@@ -25,6 +25,5 @@ export function useGitHubConnection(organizationId: string, enabled: boolean) {
 		accountConnected: !!githubUser.data?.connection,
 		accountAvailable: githubUser.data?.available !== false,
 		isLoading: installation.isPending || githubUser.isPending,
-		isError: installation.isError || githubUser.isError,
 	};
 }

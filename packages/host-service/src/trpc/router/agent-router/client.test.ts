@@ -33,7 +33,6 @@ describe("callRouter", () => {
 				apiAuth: signIn.provider,
 				organizationId: ORG,
 				fetch: fetcher,
-				routerUrl: "https://router.test",
 			},
 			"/v1/accounts",
 		);
@@ -57,7 +56,7 @@ describe("callRouter", () => {
 				{ status: 403 },
 			)) as unknown as typeof fetch;
 		const call = callRouter(
-			{ organizationId: ORG, fetch: fetcher, routerUrl: "https://router.test" },
+			{ organizationId: ORG, fetch: fetcher },
 			"/v1/org/members",
 		);
 		await expect(call).rejects.toMatchObject({
@@ -75,7 +74,6 @@ describe("callRouter", () => {
 				{
 					organizationId: ORG,
 					fetch: fetcher,
-					routerUrl: "https://router.test",
 				},
 				"/v1/accounts",
 			),

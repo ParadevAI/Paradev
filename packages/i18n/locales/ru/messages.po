@@ -1996,7 +1996,7 @@ msgstr "Работающая машина перезапустится. Файл
 msgid "A selection of integrations curated by our team."
 msgstr "Подборка интеграций от нашей команды."
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
 msgstr "Отдельный профиль с оплатой за токены. Ключ остаётся в CLI {0}."
 
@@ -2151,7 +2151,7 @@ msgstr "Адаптивная привязка к раскладке"
 msgid "Add"
 msgstr "Добавить"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Add {0} account"
 msgstr "Добавить аккаунт {0}"
 
@@ -18413,12 +18413,6 @@ msgstr "Выполняйте команды и перемещайтесь по �
 msgid "Run History"
 msgstr "История запусков"
 
-msgid "Run in a terminal on this host; paste your key when asked:"
-msgstr "Выполните это в терминале на этом хосте и вставьте ключ, когда его запросят:"
-
-msgid "Run in a terminal on this host:"
-msgstr "Выполните это в терминале на этом хосте:"
-
 msgid "Run in Workspace"
 msgstr "Запустить в рабочей области"
 
@@ -19972,7 +19966,7 @@ msgstr "Выйти на этом устройстве"
 msgid "Sign the {0} profile into a different account. Other profiles, the system default, and running agents are unaffected."
 msgstr "Войдите профилем {0} в другой аккаунт. Другие профили, системный вход по умолчанию и работающие агенты не затрагиваются."
 
-#. placeholder {0}: AGENT_LABELS[switchTarget.agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Sign the system-default {0} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected."
 msgstr "Войдите системным входом {0} по умолчанию в другой аккаунт. Это заменит текущий основной вход на этой машине; профили и работающие агенты не затрагиваются."
 

@@ -12,10 +12,6 @@ import {
 	CollectionsContext,
 	type CollectionsContextType,
 } from "renderer/routes/_authenticated/providers/CollectionsProvider/CollectionsProvider";
-import {
-	type CloudTrpcMocks,
-	MockCloudTrpcProvider,
-} from "./MockCloudTrpcProvider";
 
 const STORY_ORGANIZATION_ID = "story-organization";
 
@@ -78,22 +74,11 @@ function DesktopStoryProviders({ children }: { children: React.ReactNode }) {
 
 const preview: Preview = {
 	decorators: [
-		(Story, context) => {
-			const cloudTrpcMocks = context.parameters.cloudTrpcMocks as
-				| CloudTrpcMocks
-				| undefined;
-			return (
-				<DesktopStoryProviders>
-					{cloudTrpcMocks ? (
-						<MockCloudTrpcProvider mocks={cloudTrpcMocks}>
-							<Story />
-						</MockCloudTrpcProvider>
-					) : (
-						<Story />
-					)}
-				</DesktopStoryProviders>
-			);
-		},
+		(Story) => (
+			<DesktopStoryProviders>
+				<Story />
+			</DesktopStoryProviders>
+		),
 	],
 };
 

@@ -1996,7 +1996,7 @@ msgstr "Uma máquina em execução reinicia. Os arquivos e as alterações não 
 msgid "A selection of integrations curated by our team."
 msgstr "Uma seleção de integrações escolhidas pelo nosso time."
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
 msgstr "Um perfil separado cobrado por token. A chave fica na CLI do {0}."
 
@@ -2151,7 +2151,7 @@ msgstr "Mapeamento adaptativo do layout"
 msgid "Add"
 msgstr "Adicionar"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Add {0} account"
 msgstr "Adicionar conta {0}"
 
@@ -18413,12 +18413,6 @@ msgstr "Execute comandos e navegue pelo aplicativo."
 msgid "Run History"
 msgstr "Histórico de execuções"
 
-msgid "Run in a terminal on this host; paste your key when asked:"
-msgstr "Execute isto em um terminal deste host e cole sua chave quando for solicitada:"
-
-msgid "Run in a terminal on this host:"
-msgstr "Execute isto em um terminal deste host:"
-
 msgid "Run in Workspace"
 msgstr "Executar na área de trabalho"
 
@@ -19972,7 +19966,7 @@ msgstr "Sair deste dispositivo"
 msgid "Sign the {0} profile into a different account. Other profiles, the system default, and running agents are unaffected."
 msgstr "Faz o perfil {0} entrar em outra conta. Outros perfis, o padrão do sistema e os agentes em execução não são afetados."
 
-#. placeholder {0}: AGENT_LABELS[switchTarget.agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Sign the system-default {0} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected."
 msgstr "Faz o login padrão do sistema para {0} entrar em outra conta. Isso substitui o login padrão atual nesta máquina; perfis e agentes em execução não são afetados."
 

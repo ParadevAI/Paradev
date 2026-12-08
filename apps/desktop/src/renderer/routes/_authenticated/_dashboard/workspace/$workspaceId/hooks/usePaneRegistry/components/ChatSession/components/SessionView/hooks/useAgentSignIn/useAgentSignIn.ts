@@ -85,7 +85,7 @@ export function useAgentSignIn(presetId: string | undefined): {
 			mode: "device",
 			openUrl,
 			startDeviceCode: async () => {
-				const { id, ...code } = await accounts.startChatgptSignIn.mutate({});
+				const { id, ...code } = await accounts.startChatgptSignIn.mutate();
 				return { ...code, handle: id };
 			},
 			waitForDeviceCode: async (code, signal) => {

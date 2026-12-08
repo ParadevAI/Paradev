@@ -16,12 +16,13 @@ import {
 	formatResetLabel,
 } from "renderer/utils/usage/formatResetIn";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
+import { routerAccountId } from "../../../../utils/routerUsageAccounts";
 import { bindingWindow, type QuotaColumn } from "../../utils/quotaColumns";
 import { AccountDetails } from "./components/AccountDetails";
 import { QuotaMeter } from "./components/QuotaMeter";
 
 export interface AccountRowActions {
-	onMakeDefault: (() => void) | null;
+	onMakeDefault: () => void;
 	onSwitchSignIn: (() => void) | null;
 	onRemove: (() => void) | null;
 	onRefresh: () => void;
@@ -118,7 +119,7 @@ export function AccountRow({
 									<Trans>Default</Trans>
 								</span>
 							)}
-							{showLocalTag && account.credentialSource !== "token" && (
+							{showLocalTag && routerAccountId(account) === null && (
 								<span
 									className="shrink-0 rounded bg-muted px-1 text-[9px] font-medium uppercase tracking-wide text-muted-foreground"
 									title={t({

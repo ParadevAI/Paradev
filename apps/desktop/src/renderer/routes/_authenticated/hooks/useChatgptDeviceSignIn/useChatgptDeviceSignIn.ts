@@ -5,7 +5,7 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 
 const DEVICE_CODE_LIFETIME_MS = 15 * 60 * 1000;
 
-export interface ChatgptDeviceCode {
+interface ChatgptDeviceCode {
 	id: string;
 	userCode: string;
 	verificationUrl: string;
@@ -19,11 +19,11 @@ export interface ChatgptDeviceCode {
  */
 export function useChatgptDeviceSignIn({
 	hostUrl,
-	enabled = true,
+	enabled,
 	onConnected,
 }: {
 	hostUrl: string | null;
-	enabled?: boolean;
+	enabled: boolean;
 	onConnected: () => void;
 }) {
 	const { t } = useLingui();
@@ -64,7 +64,7 @@ export function useChatgptDeviceSignIn({
 				}
 			}, device.intervalSeconds * 1000);
 		};
-		client.startChatgptSignIn.mutate({}).then((started) => {
+		client.startChatgptSignIn.mutate().then((started) => {
 			if (stopped) return;
 			const device = {
 				...started,

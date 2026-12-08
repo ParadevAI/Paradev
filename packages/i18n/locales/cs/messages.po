@@ -1996,7 +1996,7 @@ msgstr "Běžící stroj se restartuje. Soubory a necommitnuté změny zůstanou
 msgid "A selection of integrations curated by our team."
 msgstr "Výběr integrací sestavený naším týmem."
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
 msgstr "Samostatný profil účtovaný za tokeny. Klíč zůstává v CLI {0}."
 
@@ -2151,7 +2151,7 @@ msgstr "Mapování podle rozložení klávesnice"
 msgid "Add"
 msgstr "Přidat"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Add {0} account"
 msgstr "Přidat účet {0}"
 
@@ -18413,12 +18413,6 @@ msgstr "Spouštějte příkazy a procházejte aplikaci."
 msgid "Run History"
 msgstr "Historie běhů"
 
-msgid "Run in a terminal on this host; paste your key when asked:"
-msgstr "Spusťte to v terminálu na tomto hostu a na výzvu vložte svůj klíč:"
-
-msgid "Run in a terminal on this host:"
-msgstr "Spusťte to v terminálu na tomto hostu:"
-
 msgid "Run in Workspace"
 msgstr "Spustit v pracovním prostoru"
 
@@ -19972,7 +19966,7 @@ msgstr "Odhlásit se z tohoto zařízení"
 msgid "Sign the {0} profile into a different account. Other profiles, the system default, and running agents are unaffected."
 msgstr "Přihlaste profil {0} k jinému účtu. Ostatních profilů, systémově výchozího přihlášení ani běžících agentů se to nedotkne."
 
-#. placeholder {0}: AGENT_LABELS[switchTarget.agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Sign the system-default {0} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected."
 msgstr "Přihlaste systémově výchozí přihlášení {0} k jinému účtu. Nahradí to současné výchozí přihlášení na tomto počítači; profilů ani běžících agentů se to nedotkne."
 

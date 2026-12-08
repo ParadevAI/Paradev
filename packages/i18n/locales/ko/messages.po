@@ -1996,7 +1996,7 @@ msgstr "실행 중인 머신은 다시 시작됩니다. 파일과 커밋하지 �
 msgid "A selection of integrations curated by our team."
 msgstr "저희 팀이 엄선한 연동 모음입니다."
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
 msgstr "토큰 단위로 과금되는 별도 프로필입니다. 키는 {0} CLI 안에 남습니다."
 
@@ -2151,7 +2151,7 @@ msgstr "적응형 레이아웃 매핑"
 msgid "Add"
 msgstr "추가"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Add {0} account"
 msgstr "{0} 계정 추가"
 
@@ -18413,12 +18413,6 @@ msgstr "명령을 실행하고 앱을 탐색합니다."
 msgid "Run History"
 msgstr "실행 기록"
 
-msgid "Run in a terminal on this host; paste your key when asked:"
-msgstr "이 호스트의 터미널에서 실행하고, 요청되면 키를 붙여 넣으세요:"
-
-msgid "Run in a terminal on this host:"
-msgstr "이 호스트의 터미널에서 실행하세요:"
-
 msgid "Run in Workspace"
 msgstr "워크스페이스에서 실행"
 
@@ -19972,7 +19966,7 @@ msgstr "이 기기에서 로그아웃"
 msgid "Sign the {0} profile into a different account. Other profiles, the system default, and running agents are unaffected."
 msgstr "{0} 프로필을 다른 계정으로 로그인합니다. 다른 프로필, 시스템 기본값, 실행 중인 에이전트에는 영향을 주지 않습니다."
 
-#. placeholder {0}: AGENT_LABELS[switchTarget.agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Sign the system-default {0} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected."
 msgstr "시스템 기본 {0} 로그인을 다른 계정으로 바꿉니다. 이 머신의 현재 기본 로그인을 대체하며, 프로필과 실행 중인 에이전트에는 영향을 주지 않습니다."
 

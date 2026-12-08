@@ -24,11 +24,11 @@ import {
 import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
-import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import {
 	extractSetupToken,
 	SETUP_TOKEN_COMMAND,
 } from "renderer/routes/_authenticated/utils/extractSetupToken";
+import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import type { UsageLogins } from "../../hooks/useHostUsageLogins";
 import { useHostUsageLogins } from "../../hooks/useHostUsageLogins";
 import { useSetDefaultUsageAccount } from "../../hooks/useSetDefaultUsageAccount";
@@ -41,17 +41,9 @@ import {
 import { switchSignInCommand } from "../../utils/switchSignInCommand";
 import type { ManagedAgent } from "../../utils/visibleQuotaAgents";
 
-type Agent = ManagedAgent;
-
-const AGENT_LABELS: Record<Agent, string> = {
-	claude: "Claude Code",
-	codex: "Codex",
-};
-
 /** The login being re-signed by "Switch sign-in": a profile dir, or the
  * system default when selection is null. */
 export interface SwitchSignInTarget {
-	agent: Agent;
 	credentialKind: AccountCredentialKind;
 	selection: string | null;
 	/** Display name for the dialog copy ("~/.claude-2", an email, …). */
@@ -72,12 +64,12 @@ interface AddAccountDialogProps {
 	onOpenChange: (open: boolean) => void;
 	hostUrl: string | null;
 	/** Agent being added; the per-agent Add buttons preselect it. */
-	agent: Agent;
+	agent: ManagedAgent;
 	/** Called once when the new sign-in is detected, to refresh quota. */
 	onAccountAdded: () => void;
 	/** Called after "Use for new agents" makes the added account the default;
 	 * the owner toasts, or offers to restart running agents onto it. */
-	onDefaultSwitched: (agent: Agent, accountLabel: string) => void;
+	onDefaultSwitched: (accountLabel: string) => void;
 	/** When set, the dialog re-signs this existing login instead of adding a
 	 * separate profile. */
 	switchTarget?: SwitchSignInTarget | null;
@@ -88,7 +80,7 @@ export function AddAccountDialog({
 	open,
 	onOpenChange,
 	hostUrl,
-	agent: addAgent,
+	agent,
 	onAccountAdded,
 	onDefaultSwitched,
 	switchTarget = null,
@@ -96,11 +88,9 @@ export function AddAccountDialog({
 }: AddAccountDialogProps) {
 	const { t } = useLingui();
 	const terminalAppearance = useTerminalAppearance();
-	const { activeHostUrl } = useLocalHostService();
 	const [terminalAttempt, setTerminalAttempt] = useState(0);
 	const [terminalRunning, setTerminalRunning] = useState(false);
 	const [commandSucceeded, setCommandSucceeded] = useState(false);
-	const agent = switchTarget?.agent ?? addAgent;
 	const billingId = useId();
 	const nameId = useId();
 	const [name, setName] = useState("work");
@@ -113,8 +103,6 @@ export function AddAccountDialog({
 	const [saveError, setSaveError] = useState<string | null>(null);
 	const usesSetupToken =
 		agent === "claude" && credentialKind === "subscription" && !switchTarget;
-	const canRunLocally =
-		!!hostUrl && (usesSetupToken || hostUrl === activeHostUrl);
 	const slug = slugify(name);
 
 	const loginsQuery = useHostUsageLogins(
@@ -193,7 +181,7 @@ export function AddAccountDialog({
 		if (!hostUrl) return;
 		setSaving(true);
 		setSaveError(null);
-		const label = name.trim() || AGENT_LABELS[agent];
+		const label = name.trim() || QUOTA_AGENT_LABELS[agent];
 		try {
 			await getHostServiceClientByUrl(
 				hostUrl,
@@ -223,14 +211,8 @@ export function AddAccountDialog({
 	const command = usesSetupToken
 		? SETUP_TOKEN_COMMAND
 		: switchTarget
-			? switchSignInCommand(switchTarget)
-			: addAccountCommand(agent, slug, credentialKind);
-	// Codex's API login takes the key at a terminal prompt; every other flow
-	// finishes in the browser.
-	const promptsForKey =
-		(switchTarget?.credentialKind ?? credentialKind) === "api_key" &&
-		agent === "codex";
-
+			? switchSignInCommand({ ...switchTarget, agent })
+			: addAccountCommand(slug);
 	const copyCommand = () => {
 		void navigator.clipboard.writeText(command).then(() => {
 			setCopied(true);
@@ -241,7 +223,7 @@ export function AddAccountDialog({
 	const switchDescription = switchTarget
 		? switchTarget.selection === null
 			? t({
-					message: `Sign the system-default ${AGENT_LABELS[switchTarget.agent]} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected.`,
+					message: `Sign the system-default ${QUOTA_AGENT_LABELS[agent]} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected.`,
 				})
 			: t({
 					message: `Sign the ${switchTarget.label} profile into a different account. Other profiles, the system default, and running agents are unaffected.`,
@@ -250,9 +232,7 @@ export function AddAccountDialog({
 
 	const loginStatus = (
 		<output className="min-w-0 text-xs text-muted-foreground">
-			{(!canRunLocally ||
-				terminalRunning ||
-				(commandSucceeded && !usesSetupToken)) && (
+			{(terminalRunning || (commandSucceeded && !usesSetupToken)) && (
 				<span className="flex items-center gap-2">
 					<SpinningIcon
 						icon={LuLoaderCircle}
@@ -282,18 +262,7 @@ export function AddAccountDialog({
 	);
 
 	const commandDetails = (
-		<div className="mt-2 flex flex-col gap-1">
-			<span
-				className={canRunLocally ? "hidden" : "text-xs text-muted-foreground"}
-			>
-				{promptsForKey ? (
-					<Trans>
-						Run in a terminal on this host; paste your key when asked:
-					</Trans>
-				) : (
-					<Trans>Run in a terminal on this host:</Trans>
-				)}
-			</span>
+		<div className="mt-2">
 			<div className="flex items-start gap-1.5 rounded-md border bg-muted/40 py-2 pr-1.5 pl-2.5">
 				<span
 					aria-hidden
@@ -345,7 +314,7 @@ export function AddAccountDialog({
 						{switchTarget ? (
 							<Trans>Switch sign-in</Trans>
 						) : (
-							<Trans>Add {AGENT_LABELS[agent]} account</Trans>
+							<Trans>Add {QUOTA_AGENT_LABELS[agent]} account</Trans>
 						)}
 					</DialogTitle>
 					<DialogDescription
@@ -358,7 +327,7 @@ export function AddAccountDialog({
 							(credentialKind === "api_key" ? (
 								<Trans>
 									A separate pay-per-token profile. The key stays in the{" "}
-									{AGENT_LABELS[agent]} CLI.
+									{QUOTA_AGENT_LABELS[agent]} CLI.
 								</Trans>
 							) : (
 								<Trans>
@@ -392,7 +361,7 @@ export function AddAccountDialog({
 											{ agent, selection: found.selection },
 											{
 												onSuccess: () => {
-													onDefaultSwitched(agent, found.label);
+													onDefaultSwitched(found.label);
 													onOpenChange(false);
 												},
 												onError: (error) => toast.error(errorMessage(error)),
@@ -466,9 +435,7 @@ export function AddAccountDialog({
 							</div>
 						)}
 
-						{!canRunLocally && commandDetails}
-
-						{canRunLocally && open && terminalAttempt > 0 && (
+						{open && terminalAttempt > 0 && (
 							<div className="min-w-0 overflow-hidden rounded-lg border">
 								<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b bg-muted/30 px-3 py-2.5">
 									<div className="flex min-w-0 items-center gap-2 text-xs">
@@ -507,12 +474,10 @@ export function AddAccountDialog({
 								</div>
 							</div>
 						)}
-						{terminalAttempt === 0 &&
-							(!canRunLocally || loginsQuery.isError) &&
-							loginStatus}
+						{terminalAttempt === 0 && loginsQuery.isError && loginStatus}
 						<div className="flex items-center justify-end gap-3 pt-1">
 							<div className="flex shrink-0 items-center gap-2">
-								{canRunLocally && terminalAttempt > 0 && (
+								{terminalAttempt > 0 && (
 									<Popover>
 										<PopoverTrigger asChild>
 											<Button
@@ -544,10 +509,12 @@ export function AddAccountDialog({
 								>
 									<Trans>Cancel</Trans>
 								</Button>
-								{canRunLocally && !terminalRunning && !saving && (
+								{!terminalRunning && !saving && (
 									<Button
 										size="sm"
-										disabled={!usesSetupToken && !loginsQuery.data}
+										disabled={
+											!hostUrl || (!usesSetupToken && !loginsQuery.data)
+										}
 										onClick={() => {
 											setSaveError(null);
 											setCommandSucceeded(false);

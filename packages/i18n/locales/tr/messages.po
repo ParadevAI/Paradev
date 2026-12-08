@@ -1996,7 +1996,7 @@ msgstr "Çalışan bir makine yeniden başlar. Dosyalar ve commit edilmemiş de�
 msgid "A selection of integrations curated by our team."
 msgstr "Ekibimizin seçtiği entegrasyonlardan bir derleme."
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
 msgstr "Token başına faturalandırılan ayrı bir profil. Anahtar {0} CLI içinde kalır."
 
@@ -2151,7 +2151,7 @@ msgstr "Uyarlanabilir düzen eşlemesi"
 msgid "Add"
 msgstr "Ekle"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Add {0} account"
 msgstr "{0} hesabı ekle"
 
@@ -18413,12 +18413,6 @@ msgstr "Komutları çalıştırın ve uygulamada gezinin."
 msgid "Run History"
 msgstr "Çalıştırma geçmişi"
 
-msgid "Run in a terminal on this host; paste your key when asked:"
-msgstr "Bunu bu host'taki bir terminalde çalıştırın ve istendiğinde anahtarınızı yapıştırın:"
-
-msgid "Run in a terminal on this host:"
-msgstr "Bunu bu host'taki bir terminalde çalıştırın:"
-
 msgid "Run in Workspace"
 msgstr "Çalışma alanında çalıştır"
 
@@ -19972,7 +19966,7 @@ msgstr "Bu cihazda oturumu kapat"
 msgid "Sign the {0} profile into a different account. Other profiles, the system default, and running agents are unaffected."
 msgstr "{0} profilini farklı bir hesaba geçirin. Diğer profiller, sistem varsayılanı ve çalışan ajanlar etkilenmez."
 
-#. placeholder {0}: AGENT_LABELS[switchTarget.agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Sign the system-default {0} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected."
 msgstr "Sistem varsayılanı olan {0} oturumunu farklı bir hesaba geçirin. Bu makinedeki mevcut varsayılan oturumun yerini alır; profiller ve çalışan ajanlar etkilenmez."
 

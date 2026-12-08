@@ -2,7 +2,7 @@ import type { RouterAccount } from "renderer/hooks/host-service/useHostAgentRout
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import type { ManagedAgent } from "../visibleQuotaAgents";
 
-export const ROUTER_ACCOUNT_KEY_PREFIX = "router:";
+const ROUTER_ACCOUNT_KEY_PREFIX = "router:";
 
 export function routerAccountId(account: UsageAccount): string | null {
 	return account.accountKey.startsWith(ROUTER_ACCOUNT_KEY_PREFIX)
@@ -33,7 +33,6 @@ export function mergeRouterAccounts(
 				credentialKind: account.kind,
 				accountKey: `${ROUTER_ACCOUNT_KEY_PREFIX}${account.id}`,
 				sourceLabel: account.hint,
-				credentialSource: "token",
 				label: account.label,
 				email: account.email,
 				plan: account.plan,

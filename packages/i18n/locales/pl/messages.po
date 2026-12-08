@@ -1996,7 +1996,7 @@ msgstr "Działająca maszyna uruchomi się ponownie. Pliki i niezatwierdzone zmi
 msgid "A selection of integrations curated by our team."
 msgstr "Wybór integracji przygotowany przez nasz zespół."
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
 msgstr "Osobny profil rozliczany za tokeny. Klucz pozostaje w CLI {0}."
 
@@ -2151,7 +2151,7 @@ msgstr "Mapowanie do układu klawiatury"
 msgid "Add"
 msgstr "Dodaj"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Add {0} account"
 msgstr "Dodaj konto {0}"
 
@@ -18413,12 +18413,6 @@ msgstr "Uruchamiaj polecenia i nawiguj po aplikacji."
 msgid "Run History"
 msgstr "Historia uruchomień"
 
-msgid "Run in a terminal on this host; paste your key when asked:"
-msgstr "Uruchom to w terminalu na tym hoście i wklej klucz, gdy pojawi się prośba:"
-
-msgid "Run in a terminal on this host:"
-msgstr "Uruchom to w terminalu na tym hoście:"
-
 msgid "Run in Workspace"
 msgstr "Uruchom w obszarze roboczym"
 
@@ -19972,7 +19966,7 @@ msgstr "Wyloguj się z tego urządzenia"
 msgid "Sign the {0} profile into a different account. Other profiles, the system default, and running agents are unaffected."
 msgstr "Zaloguj profil {0} na inne konto. Pozostałe profile, domyślne logowanie systemowe i działający agenci pozostają bez zmian."
 
-#. placeholder {0}: AGENT_LABELS[switchTarget.agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Sign the system-default {0} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected."
 msgstr "Zaloguj systemowo domyślne logowanie {0} na inne konto. Zastępuje bieżące domyślne logowanie na tej maszynie; profile i działający agenci pozostają bez zmian."
 

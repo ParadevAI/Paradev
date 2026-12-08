@@ -56,7 +56,6 @@ _superset_configure_router() {
   # The user's own provider stays.
   grep -qsE '^[[:space:]]*model_provider[[:space:]]*=' "${CODEX_HOME:-$HOME/.codex}/config.toml" && return 0
   local _superset_router_file="$SUPERSET_HOME_DIR/state/agent-router-codex-$SUPERSET_ORGANIZATION_ID"
-  [ -f "$_superset_router_file" ] || return 0
   local _superset_router_url
   _superset_router_url="$(cat "$_superset_router_file" 2>/dev/null)"
   [ -n "$_superset_router_url" ] || return 0

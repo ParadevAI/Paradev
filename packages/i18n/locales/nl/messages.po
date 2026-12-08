@@ -1996,7 +1996,7 @@ msgstr "Een draaiende machine start opnieuw. Bestanden en niet-gecommitte wijzig
 msgid "A selection of integrations curated by our team."
 msgstr "Een selectie van integraties die ons team heeft samengesteld."
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
 msgstr "Een apart profiel dat per token wordt afgerekend. De sleutel blijft in de {0}-CLI."
 
@@ -2151,7 +2151,7 @@ msgstr "Adaptieve toetsenbordindeling"
 msgid "Add"
 msgstr "Toevoegen"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Add {0} account"
 msgstr "{0}-account toevoegen"
 
@@ -18413,12 +18413,6 @@ msgstr "Opdrachten uitvoeren en door de app navigeren."
 msgid "Run History"
 msgstr "Runs"
 
-msgid "Run in a terminal on this host; paste your key when asked:"
-msgstr "Voer dit uit in een terminal op deze host en plak je sleutel wanneer daarom wordt gevraagd:"
-
-msgid "Run in a terminal on this host:"
-msgstr "Voer dit uit in een terminal op deze host:"
-
 msgid "Run in Workspace"
 msgstr "Uitvoeren in werkruimte"
 
@@ -19972,7 +19966,7 @@ msgstr "Uitloggen op dit apparaat"
 msgid "Sign the {0} profile into a different account. Other profiles, the system default, and running agents are unaffected."
 msgstr "Log het {0}-profiel in op een ander account. Andere profielen, de systeemstandaard en draaiende agents blijven ongemoeid."
 
-#. placeholder {0}: AGENT_LABELS[switchTarget.agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Sign the system-default {0} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected."
 msgstr "Log de systeemstandaard {0}-login in op een ander account. Die vervangt de huidige standaardlogin op deze machine; profielen en draaiende agents blijven ongemoeid."
 

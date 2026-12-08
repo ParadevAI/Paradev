@@ -1990,7 +1990,7 @@ msgstr "Запущена машина перезапуститься. Файли
 msgid "A selection of integrations curated by our team."
 msgstr "Добірка інтеграцій від нашої команди."
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
 msgstr "Окремий профіль з оплатою за токени. Ключ залишається в CLI {0}."
 
@@ -2145,7 +2145,7 @@ msgstr "Адаптивне зіставлення розкладки"
 msgid "Add"
 msgstr "Додати"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Add {0} account"
 msgstr "Додати обліковий запис {0}"
 
@@ -18407,12 +18407,6 @@ msgstr "Виконуйте команди й переходьте між роз�
 msgid "Run History"
 msgstr "Історія запусків"
 
-msgid "Run in a terminal on this host; paste your key when asked:"
-msgstr "Виконайте в терміналі на цьому хості; вставте ключ, коли його попросять:"
-
-msgid "Run in a terminal on this host:"
-msgstr "Виконайте в терміналі на цьому хості:"
-
 msgid "Run in Workspace"
 msgstr "Запустити в робочому просторі"
 
@@ -19966,7 +19960,7 @@ msgstr "Вийти на цьому пристрої"
 msgid "Sign the {0} profile into a different account. Other profiles, the system default, and running agents are unaffected."
 msgstr "Перемкніть профіль {0} на інший обліковий запис. Інші профілі, системний вхід за замовчуванням і запущені агенти не зміняться."
 
-#. placeholder {0}: AGENT_LABELS[switchTarget.agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Sign the system-default {0} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected."
 msgstr "Перемкніть системний вхід {0} за замовчуванням на інший обліковий запис. Він замінить поточний основний вхід на цьому комп'ютері; профілі й запущені агенти не зміняться."
 

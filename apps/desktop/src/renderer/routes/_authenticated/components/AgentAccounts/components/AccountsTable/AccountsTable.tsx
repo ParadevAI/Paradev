@@ -25,10 +25,9 @@ export function AccountsTable({
 	agent,
 	accounts,
 	isPending = false,
-	onAdd,
 	addOptions,
 	addDisabled = false,
-	hideEmails,
+	hideEmails = false,
 	focusedAccountKey,
 	actionsFor,
 	showLocalTag = false,
@@ -36,10 +35,9 @@ export function AccountsTable({
 	agent: QuotaAgent;
 	accounts: UsageAccount[];
 	isPending?: boolean;
-	onAdd?: () => void;
 	addOptions?: { label: string; onSelect: () => void }[];
 	addDisabled?: boolean;
-	hideEmails: boolean;
+	hideEmails?: boolean;
 	focusedAccountKey?: string;
 	actionsFor?: (account: UsageAccount) => AccountRowActions;
 	showLocalTag?: boolean;
@@ -86,7 +84,7 @@ export function AccountsTable({
 						}),
 					})}
 				</span>
-				{addOptions ? (
+				{addOptions && (
 					<DropdownMenu modal={false}>
 						<DropdownMenuTrigger asChild>
 							<Button
@@ -107,19 +105,6 @@ export function AccountsTable({
 							))}
 						</DropdownMenuContent>
 					</DropdownMenu>
-				) : (
-					onAdd && (
-						<Button
-							variant="ghost"
-							size="icon"
-							className="size-6"
-							disabled={addDisabled}
-							aria-label={t({ message: "Add account" })}
-							onClick={onAdd}
-						>
-							<Plus className="size-3.5" />
-						</Button>
-					)
 				)}
 			</div>
 

@@ -221,28 +221,6 @@ fi
 `;
 }
 
-export const CLAUDE_OAUTH_TOKEN_FILE = ".superset-oauth-token";
-
-// A token the user exported wins.
-export function buildClaudeTokenLoader(): string {
-	const tokenFile = `"$CLAUDE_CONFIG_DIR/${CLAUDE_OAUTH_TOKEN_FILE}"`;
-	return `if [ -n "$CLAUDE_CONFIG_DIR" ] && [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] \\
-  && [ -f ${tokenFile} ]; then
-  CLAUDE_CODE_OAUTH_TOKEN="$(cat ${tokenFile} 2>/dev/null)"
-  export CLAUDE_CODE_OAUTH_TOKEN
-fi
-
-`;
-}
-
-export function agentRouterStateFile(agent: "claude" | "codex"): string {
-	return `"$SUPERSET_HOME_DIR/state/agent-router-${agent}-$SUPERSET_ORGANIZATION_ID"`;
-}
-
-function shellSingleQuote(value: string): string {
-	return `'${value.replaceAll("'", `'\\''`)}'`;
-}
-
 const OWN_CLAUDE_SETUP =
 	'"(apiKeyHelper|ANTHROPIC_(BASE_URL|AUTH_TOKEN|API_KEY)|CLAUDE_CODE_USE_[A-Z]+)"[[:space:]]*:';
 
@@ -274,8 +252,8 @@ export function buildClaudeRouterBlock(
 	supersetBin: string,
 	placeholder: string,
 ): string {
-	const bin = shellSingleQuote(supersetBin);
-	const settings = shellSingleQuote(
+	const bin = quoteSingleShell(supersetBin);
+	const settings = quoteSingleShell(
 		JSON.stringify({ apiKeyHelper: `${bin} auth token` }),
 	);
 	return `${buildOwnClaudeSetupCheck()}_superset_claude_args=()
@@ -287,7 +265,7 @@ superset_router_url=""
 if [ -n "$SUPERSET_HOME_DIR" ] && [ -n "$SUPERSET_ORGANIZATION_ID" ] && [ -z "$SUPERSET_AGENT_ROUTER_OFF" ] \\
   && [ -z "$ANTHROPIC_BASE_URL" ] && [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-claude" ] \\
   && { [ -n "$SUPERSET_SANDBOX_WORKSPACE_ID" ] || [ -x ${bin} ]; }; then
-  superset_router_url="$(cat ${agentRouterStateFile("claude")} 2>/dev/null)"
+  superset_router_url="$(cat "$SUPERSET_HOME_DIR/state/agent-router-claude-$SUPERSET_ORGANIZATION_ID" 2>/dev/null)"
 fi
 if [ -n "$superset_router_url" ] && ! _superset_own_claude_setup "$@"; then
   export ANTHROPIC_BASE_URL="$superset_router_url/claude"

@@ -13,8 +13,6 @@ import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { refreshClaudeLogin } from "./claude-login-refresh";
-import { readClaudeToken } from "./claude-token-profile";
-import { readClaudeTokenQuota } from "./claude-token-quota";
 import {
 	discoverClaudeProfiles,
 	keychainServicesForConfigDir,
@@ -240,7 +238,6 @@ export async function readClaudeLoginFingerprint(
 					loginFingerprint: null,
 					credentialsPath: join(configDir, ".credentials.json"),
 					keychainServices: keychainServicesForConfigDir(configDir),
-					token: null,
 				});
 	return credential && classifyLapsedToken(credential) === "live"
 		? createHash("sha256").update(credential.accessToken).digest("hex")
@@ -263,7 +260,6 @@ async function discoverClaudeCredentials(): Promise<{
 	credentials: ClaudeOauthCredential[];
 	signedOutProfiles: Awaited<ReturnType<typeof discoverClaudeProfiles>>;
 	apiProfiles: Awaited<ReturnType<typeof discoverClaudeProfiles>>;
-	tokenProfiles: Awaited<ReturnType<typeof discoverClaudeProfiles>>;
 }> {
 	const home = homedir();
 	const defaultCandidates: Array<{ path: string; sourceLabel: string }> = [
@@ -294,9 +290,8 @@ async function discoverClaudeCredentials(): Promise<{
 	// API-billed profiles have no quota to fetch and their credentials stay
 	// unread; only subscription profiles go through the credential readers.
 	const allProfiles = await discoverClaudeProfiles();
-	const tokenProfiles = allProfiles.filter((profile) => profile.token);
 	const profiles = allProfiles.filter(
-		(profile) => profile.credentialKind === "subscription" && !profile.token,
+		(profile) => profile.credentialKind === "subscription",
 	);
 	const apiProfiles = allProfiles.filter(
 		(profile) => profile.credentialKind === "api_key",
@@ -339,7 +334,6 @@ async function discoverClaudeCredentials(): Promise<{
 		credentials: [...byToken.values()],
 		signedOutProfiles,
 		apiProfiles,
-		tokenProfiles,
 	};
 }
 
@@ -558,11 +552,7 @@ async function fetchClaudeAccount(
 	return { ...base, ...quota, email: quota.email ?? credential.email ?? null };
 }
 
-export async function fetchClaudeAccounts({
-	forceRefresh = false,
-}: {
-	forceRefresh?: boolean;
-} = {}): Promise<UsageAccount[]> {
+export async function fetchClaudeAccounts(): Promise<UsageAccount[]> {
 	let discovered = await discoverClaudeCredentials();
 	const stale = discovered.credentials.filter(
 		(credential) => classifyLapsedToken(credential) === "token_stale",
@@ -573,8 +563,7 @@ export async function fetchClaudeAccounts({
 		);
 		if (refreshed.some(Boolean)) discovered = await discoverClaudeCredentials();
 	}
-	const { credentials, signedOutProfiles, apiProfiles, tokenProfiles } =
-		discovered;
+	const { credentials, signedOutProfiles, apiProfiles } = discovered;
 	const accounts = await Promise.all(credentials.map(fetchClaudeAccount));
 	for (const profile of apiProfiles) {
 		accounts.push({
@@ -595,35 +584,6 @@ export async function fetchClaudeAccounts({
 			fetchedAt: new Date(),
 		});
 	}
-	const tokenAccounts = await Promise.all(
-		tokenProfiles.map(async (profile): Promise<UsageAccount> => {
-			const token = await readClaudeToken(profile.configDir);
-			const quota = token
-				? await readClaudeTokenQuota(profile.configDir, token, { forceRefresh })
-				: {
-						status: "signed_out" as const,
-						statusDetail: "Token file is missing or unreadable.",
-						windows: [],
-					};
-			return {
-				agent: "claude",
-				credentialKind: "subscription",
-				credentialSource: "token",
-				accountKey: profile.configDir,
-				sourceLabel: profile.sourceLabel,
-				label: profile.token?.label ?? null,
-				email: profile.email,
-				plan: null,
-				...quota,
-				creditsBalance: null,
-				extraUsage: null,
-				selection: profile.configDir,
-				isDefault: false,
-				fetchedAt: new Date(),
-			};
-		}),
-	);
-	accounts.push(...tokenAccounts);
 	for (const profile of signedOutProfiles) {
 		accounts.push({
 			agent: "claude",

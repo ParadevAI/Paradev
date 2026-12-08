@@ -11,7 +11,6 @@ export interface RouterCaller {
 	apiAuth?: ApiAuthProvider;
 	organizationId: string;
 	fetch?: typeof fetch;
-	routerUrl?: string;
 }
 
 export function agentRouterUrl(): string {
@@ -47,15 +46,12 @@ export async function callRouter<T>(
 			[ORGANIZATION_HEADER]: caller.organizationId,
 		};
 		if (init.body !== undefined) headers["content-type"] = "application/json";
-		return (caller.fetch ?? fetch)(
-			`${caller.routerUrl ?? agentRouterUrl()}${path}`,
-			{
-				method: init.method ?? "GET",
-				headers,
-				body: init.body === undefined ? undefined : JSON.stringify(init.body),
-				signal: AbortSignal.timeout(TIMEOUT_MS),
-			},
-		);
+		return (caller.fetch ?? fetch)(`${agentRouterUrl()}${path}`, {
+			method: init.method ?? "GET",
+			headers,
+			body: init.body === undefined ? undefined : JSON.stringify(init.body),
+			signal: AbortSignal.timeout(TIMEOUT_MS),
+		});
 	};
 	let response: Response;
 	try {

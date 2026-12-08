@@ -91,10 +91,7 @@ export {
 	parseAgentVersion,
 	resolveAgentBinary,
 } from "./agent-binary";
-export {
-	CLAUDE_OAUTH_TOKEN_FILE,
-	getWrapperPath,
-} from "./agent-wrappers-common";
+export { getWrapperPath } from "./agent-wrappers-common";
 export {
 	getAgentSetupTemplatesDir,
 	getBundledMarketplaceDir,
