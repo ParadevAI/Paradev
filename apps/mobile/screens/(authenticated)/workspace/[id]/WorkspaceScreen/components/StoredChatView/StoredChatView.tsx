@@ -56,33 +56,28 @@ export function StoredChatView({
 	const harness = snapshot.session?.harness;
 	const secondsLeft = useCountdown(WAKE_UP_ESTIMATE_SECONDS);
 	const pill =
-		status === "starting"
+		status === "waking"
 			? {
-					label: t({ message: "Starting cloud workspace" }),
-					detail: undefined,
-					trailing: null,
+					label:
+						secondsLeft > 0
+							? t({ message: "Waking up workspace" })
+							: t({ message: "Still waking up…" }),
+					detail: t({
+						message:
+							"This cloud workspace is waking up, which can take up to 30 seconds after it has been idle.",
+					}),
+					trailing: secondsLeft > 0 ? t({ message: `~${secondsLeft}s` }) : null,
 				}
-			: status === "waking"
-				? {
-						label:
-							secondsLeft > 0
-								? t({ message: "Waking up workspace" })
-								: t({ message: "Still waking up…" }),
-						detail: t({
-							message:
-								"This cloud workspace is waking up, which can take up to 30 seconds after it has been idle.",
-						}),
-						trailing:
-							secondsLeft > 0 ? t({ message: `~${secondsLeft}s` }) : null,
-					}
-				: {
-						label:
-							status === "connecting"
+			: {
+					label:
+						status === "starting"
+							? t({ message: "Starting cloud workspace" })
+							: status === "connecting"
 								? t({ message: "Connecting…" })
 								: t({ message: "Reconnecting…" }),
-						detail: undefined,
-						trailing: null,
-					};
+					detail: undefined,
+					trailing: null,
+				};
 
 	const renderRow = useCallback(
 		({ item: { row, text }, index }: { item: TextRow; index: number }) => (

@@ -76,9 +76,10 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 					"active",
 					withPendingCloudCreates(
 						listed,
-						Object.values(
-							usePendingCloudCreatesStore.getState().rowById,
-						).filter((row) => row.organizationId === organizationId),
+						Object.values(usePendingCloudCreatesStore.getState().byId).flatMap(
+							({ row }) =>
+								row?.organizationId === organizationId ? [row] : [],
+						),
 					),
 				);
 			} catch (error) {

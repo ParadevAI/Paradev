@@ -8,4 +8,3 @@ export {
 	getCloudWorkspacesQueryKey,
 	useCloudWorkspaces,
 } from "./useCloudWorkspaces";
-export { withPendingCloudCreates } from "./utils/withPendingCloudCreates";

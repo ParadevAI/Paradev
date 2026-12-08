@@ -3,14 +3,14 @@ import { i18n } from "@superset/i18n";
 import { supportsCloudAgentChat } from "@superset/shared/cloud-agent-launch";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
+import { useEffect, useRef } from "react";
 import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import {
 	getCloudWorkspacesQueryKey,
 	usePendingCloudCreatesStore,
-	withPendingCloudCreates,
 } from "@/hooks/useCloudWorkspaces";
 import { useSession } from "@/lib/auth/client";
 import {
@@ -23,6 +23,7 @@ import { apiClient } from "@/lib/trpc/client";
 import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
+import { usePendingPromptsStore } from "@/screens/(authenticated)/workspace/[id]/stores/pendingPromptsStore";
 import { provisioningRow } from "./utils/provisioningRow";
 
 interface CreateCloudWorkspaceArgs {
@@ -48,6 +49,11 @@ export function useCreateCloudWorkspace() {
 	const organizationId = session?.session?.activeOrganizationId ?? null;
 	const { canManagePlan, openBillingSettings } = useUpgrade();
 	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
+	const pathname = usePathname();
+	const pathnameRef = useRef(pathname);
+	useEffect(() => {
+		pathnameRef.current = pathname;
+	}, [pathname]);
 
 	return useMutation({
 		mutationFn: async ({
@@ -66,12 +72,14 @@ export function useCreateCloudWorkspace() {
 				);
 			}
 			const prompt = message.text.trim();
+			// Only with something to say: an empty prompt leaves it idle.
 			const launchAgent = agent && prompt ? agent : undefined;
 			const id = randomUUID();
 			const agentTerminalId = launchAgent ? randomUUID() : undefined;
-			const chat =
-				supportsCloudAgentChat(launchAgent) && (await resolveAcpChatEnabled());
-			const agentSessionId = chat ? randomUUID() : undefined;
+			const agentSessionId =
+				supportsCloudAgentChat(launchAgent) && (await resolveAcpChatEnabled())
+					? randomUUID()
+					: undefined;
 			const key = getCloudWorkspacesQueryKey(organizationId);
 			const row = provisioningRow({
 				id,
@@ -81,47 +89,65 @@ export function useCreateCloudWorkspace() {
 				prompt: prompt || null,
 				now: new Date(),
 			});
-			usePendingCloudCreatesStore
-				.getState()
-				.begin(
-					row,
-					agentSessionId ? { sessionId: agentSessionId, prompt } : null,
-				);
+			usePendingCloudCreatesStore.getState().put(id, {
+				row,
+				launch:
+					agentSessionId && agentTerminalId
+						? {
+								sessionId: agentSessionId,
+								terminalId: agentTerminalId,
+								prompt,
+								startedAt: Date.now(),
+							}
+						: null,
+			});
+			// Seed the list before navigating: the workspace screen decides
+			// between "provisioning" and "not found" off this cache, and even
+			// one refetch round trip is long enough to flash the wrong one.
 			queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) =>
-				withPendingCloudCreates(rows ?? [], [row]),
+				rows ? [row, ...rows] : [row],
 			);
 			router.push(
 				agentSessionId
 					? `/(authenticated)/workspace/${id}?tab=${agentSessionId}`
 					: `/(authenticated)/workspace/${id}`,
 			);
-			try {
-				return await apiClient.cloudWorkspace.create.mutate({
-					organizationId,
-					environmentId,
-					id,
-					prompt: prompt || undefined,
-					branch: branch ?? undefined,
-					agent: launchAgent,
-					model: launchAgent ? (model ?? undefined) : undefined,
-					effort: launchAgent ? (effort ?? undefined) : undefined,
-					agentTerminalId,
-					agentSessionId,
-					...(launchAgent && attachmentFileIds.length > 0
-						? { attachmentFileIds }
-						: {}),
-				});
-			} catch (error) {
-				usePendingCloudCreatesStore.getState().fail(id);
+			const creating = apiClient.cloudWorkspace.create.mutate({
+				organizationId,
+				environmentId,
+				id,
+				prompt: prompt || undefined,
+				// Omitted when unresolved: the server falls back to the repo's
+				// actual default branch, which the client must not guess.
+				branch: branch ?? undefined,
+				agent: launchAgent,
+				model: launchAgent ? (model ?? undefined) : undefined,
+				effort: launchAgent ? (effort ?? undefined) : undefined,
+				agentTerminalId,
+				agentSessionId,
+				// Only with an agent to hand them to.
+				...(launchAgent && attachmentFileIds.length > 0
+					? { attachmentFileIds }
+					: {}),
+			});
+			return creating.catch((error: unknown) => {
+				usePendingCloudCreatesStore
+					.getState()
+					.put(id, { row: null, launch: null });
+				if (agentSessionId) {
+					usePendingPromptsStore.getState().clear(agentSessionId);
+				}
 				queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) =>
 					rows?.filter((listed) => listed.id !== id),
 				);
-				router.dismissTo("/");
+				if (pathnameRef.current.startsWith(`/workspace/${id}`)) {
+					router.dismissTo("/");
+				}
 				throw error;
-			}
+			});
 		},
 		onSuccess: (
-			row: CloudWorkspaceRow,
+			{ ticket: _ticket, skippedChats: _skipped, ...row },
 			{ branch, agent, model, effort, message, onCreated },
 		) => {
 			// The API emits `workspace_created`; this is only the client asking.
@@ -137,11 +163,10 @@ export function useCreateCloudWorkspace() {
 			});
 			useAppReviewStore.getState().recordWorkspaceCreated();
 			const key = getCloudWorkspacesQueryKey(organizationId);
-			queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) => [
-				row,
-				...(rows ?? []).filter((listed) => listed.id !== row.id),
-			]);
-			usePendingCloudCreatesStore.getState().settle(row.id);
+			queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) =>
+				rows?.map((listed) => (listed.id === row.id ? row : listed)),
+			);
+			usePendingCloudCreatesStore.getState().put(row.id, { row: null });
 			void queryClient.invalidateQueries({ queryKey: key });
 			onCreated?.();
 		},

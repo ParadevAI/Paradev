@@ -129,6 +129,10 @@ import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import {
+	LAUNCH_BACKSTOP_MS,
+	launchingSessionId,
+} from "./utils/launchingSessionId";
 import { sendQueued } from "./utils/sendQueued";
 
 const NOTICE_MS = 1500;
@@ -240,7 +244,27 @@ export function WorkspaceScreen() {
 	useEffect(() => {
 		if (params.tab) setPickedTerminalId(null);
 	}, [params.tab]);
+	const launch = usePendingCloudCreatesStore(
+		(state) => (id && state.byId[id]?.launch) || null,
+	);
+	const [now, setNow] = useState(Date.now);
+	useEffect(() => {
+		if (!launch) return;
+		const timer = setTimeout(
+			() => setNow(Date.now()),
+			launch.startedAt + LAUNCH_BACKSTOP_MS - Date.now(),
+		);
+		return () => clearTimeout(timer);
+	}, [launch]);
+	const launchingSession = launchingSessionId({
+		launch,
+		rows,
+		failed: !cloud || cloud.status === "failed",
+		now,
+	});
+	const launching = launchingSession !== null;
 	const activeTerminalId = useMemo(() => {
+		if (launchingSession) return launchingSession;
 		// Nothing to resolve against until AsyncStorage answers (~165ms cold):
 		// picking the first row now attaches a stream to the wrong session and
 		// swaps it out from under the user when the remembered tab lands.
@@ -257,6 +281,7 @@ export function WorkspaceScreen() {
 		}
 		return mostRecentTerminalRow(rows)?.terminalId ?? null;
 	}, [
+		launchingSession,
 		tabsHydrated,
 		terminalsReady,
 		terminalsFailed,
@@ -515,21 +540,9 @@ export function WorkspaceScreen() {
 	);
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
-	const launch = usePendingCloudCreatesStore((state) =>
-		id ? state.launchByWorkspaceId[id] : undefined,
-	);
-	const launching =
-		launch !== undefined &&
-		cloud !== null &&
-		cloud.status !== "failed" &&
-		!activeIsChat;
-	const launchPrompts = useMemo(
-		() => (launch ? [[{ type: "text" as const, text: launch.prompt }]] : []),
-		[launch],
-	);
 	useEffect(() => {
 		if (id && launch && !launching) {
-			usePendingCloudCreatesStore.getState().endLaunch(id);
+			usePendingCloudCreatesStore.getState().put(id, { launch: null });
 		}
 	}, [id, launch, launching]);
 	const sessionsUnknown =
@@ -1386,14 +1399,17 @@ export function WorkspaceScreen() {
 						onRetry={retrySandbox}
 						refreshing={refreshing}
 					/>
-				) : launching && id ? (
+				) : launching && launch && id ? (
 					<StoredChatView
 						history="loaded"
 						hostUrl={undefined}
 						onRetry={retrySandbox}
 						onRetryHistory={retrySandbox}
 						onTap={dismissComposer}
-						pendingPrompts={[...launchPrompts, ...pendingPrompts]}
+						pendingPrompts={[
+							[{ type: "text", text: launch.prompt }],
+							...pendingPrompts,
+						]}
 						snapshot={NO_STORED_HISTORY}
 						status="starting"
 						workspaceId={id}

@@ -3,47 +3,30 @@ import type { CloudWorkspaceRow } from "../../useCloudWorkspaces";
 
 export interface PendingCloudLaunch {
 	sessionId: string;
+	terminalId: string;
 	prompt: string;
+	startedAt: number;
+}
+
+export interface PendingCloudCreate {
+	row: CloudWorkspaceRow | null;
+	launch: PendingCloudLaunch | null;
 }
 
 interface PendingCloudCreatesStore {
-	rowById: Record<string, CloudWorkspaceRow>;
-	launchByWorkspaceId: Record<string, PendingCloudLaunch>;
-	begin: (row: CloudWorkspaceRow, launch: PendingCloudLaunch | null) => void;
-	settle: (id: string) => void;
-	endLaunch: (id: string) => void;
-	fail: (id: string) => void;
-}
-
-function without<Value>(
-	record: Record<string, Value>,
-	id: string,
-): Record<string, Value> {
-	if (!(id in record)) return record;
-	const { [id]: _removed, ...rest } = record;
-	return rest;
+	byId: Record<string, PendingCloudCreate>;
+	put: (id: string, patch: Partial<PendingCloudCreate>) => void;
 }
 
 export const usePendingCloudCreatesStore = create<PendingCloudCreatesStore>()(
 	(set) => ({
-		rowById: {},
-		launchByWorkspaceId: {},
-		begin: (row, launch) =>
-			set((state) => ({
-				rowById: { ...state.rowById, [row.id]: row },
-				launchByWorkspaceId: launch
-					? { ...state.launchByWorkspaceId, [row.id]: launch }
-					: state.launchByWorkspaceId,
-			})),
-		settle: (id) => set((state) => ({ rowById: without(state.rowById, id) })),
-		endLaunch: (id) =>
-			set((state) => ({
-				launchByWorkspaceId: without(state.launchByWorkspaceId, id),
-			})),
-		fail: (id) =>
-			set((state) => ({
-				rowById: without(state.rowById, id),
-				launchByWorkspaceId: without(state.launchByWorkspaceId, id),
-			})),
+		byId: {},
+		put: (id, patch) =>
+			set(({ byId: { [id]: current, ...rest } }) => {
+				const next = { ...(current ?? { row: null, launch: null }), ...patch };
+				return {
+					byId: next.row || next.launch ? { ...rest, [id]: next } : rest,
+				};
+			}),
 	}),
 );
