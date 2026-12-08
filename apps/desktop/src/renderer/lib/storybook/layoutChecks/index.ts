@@ -4,4 +4,7 @@ export {
 	expectNoSqueezedText,
 	expectReachableByTab,
 	expectSoundLayout,
+	findLayoutProblems,
+	type LayoutCheck,
+	type LayoutProblem,
 } from "./layoutChecks";
