@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import type { Plan } from "@superset/chat/protocol";
+import { cn } from "@superset/ui/utils";
 import { CheckCircle2, Circle, CircleDotDashed } from "lucide-react";
 
 const ICON_BY_STATUS = {
@@ -23,11 +24,11 @@ export function PlanRow({ item }: { item: Plan }) {
 					>
 						<Icon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
 						<span
-							className={
-								entry.status === "completed"
-									? "text-muted-foreground line-through"
-									: undefined
-							}
+							className={cn(
+								"min-w-0 break-words",
+								entry.status === "completed" &&
+									"text-muted-foreground line-through",
+							)}
 							data-find-item={item.id}
 						>
 							{entry.text}

@@ -30,9 +30,10 @@ export const LongName: Story = {
 	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),
 };
 
-/** Known bug: an unbroken name runs out of the pane on the right. */
+/** An unbroken name wraps inside the pane. */
 export const UnbrokenName: Story = {
 	args: { name: UNBROKEN_PATH },
+	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),
 };
 
 export const Narrow: Story = {

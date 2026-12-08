@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
 import { expect, fn, userEvent, within } from "storybook/test";
 import {
 	expectContentInside,
@@ -203,7 +204,7 @@ export const QuotedReply: Story = {
 	},
 };
 
-/** Known bug: the quote with an unbroken path runs out of the pane. */
+/** The quote with an unbroken path wraps inside the pane. */
 export const ManyQuotesNarrow: Story = {
 	args: {
 		item: userMessage(
@@ -212,9 +213,9 @@ export const ManyQuotesNarrow: Story = {
 	},
 	parameters: { paneWidth: NARROW_PANE_PX },
 	play: async ({ canvasElement }) => {
-		for (const quote of storyPane(canvasElement).querySelectorAll(
-			"[data-quoted-reply]",
-		)) {
+		const pane = storyPane(canvasElement);
+		for (const quote of pane.querySelectorAll("[data-quoted-reply]")) {
+			expectSoundLayout(quote, pane);
 			expectMinWidth(quote, 120);
 		}
 	},

@@ -140,7 +140,9 @@ export function ApprovalRow({
 						{item.title}
 					</pre>
 				) : (
-					<p className="text-muted-foreground text-sm">{item.title}</p>
+					<p className="break-words text-muted-foreground text-sm">
+						{item.title}
+					</p>
 				))}
 			{pending && (item.reason || unrestricted) && (
 				<ApprovalReason reason={item.reason} unrestricted={unrestricted} />

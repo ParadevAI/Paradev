@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { Notice } from "@superset/chat/protocol";
+import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
 import { expect } from "storybook/test";
 import {
 	expectContentInside,
@@ -78,12 +79,12 @@ export const LongTextNarrow: Story = {
 	},
 };
 
-/** Known bug: the path runs out of the pane. */
+/** A long path wraps inside the pane. */
 export const LongPathNarrow: Story = {
 	args: { item: notice("error", LONG_PATH) },
 	parameters: { paneWidth: NARROW_PANE_PX },
-	play: async () => {
-		expectNoPageScroll();
+	play: async ({ canvasElement }) => {
+		expectSoundLayout(storyPane(canvasElement));
 	},
 };
 
