@@ -1,11 +1,12 @@
 import { createContext } from "react";
+import { formSheetIsCard } from "./formSheetIsCard";
 
 export interface SeeThroughOptions {
 	presentation?: string;
 	sheetAllowedDetents?: readonly number[] | "fitToContents";
 }
 
-/** A transparent modal, or a form sheet that can rest below full height. */
+/** A transparent modal, or a form sheet that can rest below full height or shows as an iPad card. */
 export function isSeeThrough(options: SeeThroughOptions | undefined): boolean {
 	if (
 		options?.presentation === "transparentModal" ||
@@ -14,6 +15,7 @@ export function isSeeThrough(options: SeeThroughOptions | undefined): boolean {
 		return true;
 	}
 	if (options?.presentation !== "formSheet") return false;
+	if (formSheetIsCard) return true;
 	const detents = options.sheetAllowedDetents ?? [1.0];
 	return detents === "fitToContents" || detents.some((detent) => detent < 1);
 }

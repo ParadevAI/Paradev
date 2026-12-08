@@ -160,6 +160,8 @@ export function HomeScreen() {
 	const multiScope = scope === "multi";
 	const cloudInMulti = multiScope && cloudSelected;
 	const [needsMeActive, setNeedsMeActive] = useState(false);
+	const pinnedAt = usePinnedWorkspacesStore((state) => state.pinnedAt);
+	const lastWorkspaceId = useLastWorkspaceStore((state) => state.workspaceId);
 	// The Lock Screen card mirrors these rows, so they stay live under a pushed screen.
 	const liveActivityEnabled = Boolean(
 		useFeatureFlag(FEATURE_FLAGS.MOBILE_LIVE_ACTIVITY),
@@ -170,8 +172,6 @@ export function HomeScreen() {
 		isReady: workspacesReady,
 		cache,
 	} = useHostsWorkspaces(scopeHosts, { pollWhileCovered: liveActivityEnabled });
-	const pinnedAt = usePinnedWorkspacesStore((state) => state.pinnedAt);
-	const lastWorkspaceId = useLastWorkspaceStore((state) => state.workspaceId);
 	const {
 		items: cloudItems,
 		cache: cloudCache,
