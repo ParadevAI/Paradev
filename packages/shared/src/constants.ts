@@ -19,6 +19,7 @@ export type AuthProvider = (typeof AUTH_PROVIDERS)[number];
 
 export const ORGANIZATION_HEADER = "x-superset-organization-id";
 export const TELEMETRY_HEADER = "x-superset-telemetry";
+export const AGENT_CLIENT_HEADER = "x-superset-agent";
 
 export const AGENT_ROUTER_URL = "https://router.superset.sh";
 

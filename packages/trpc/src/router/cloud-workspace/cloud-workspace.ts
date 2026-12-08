@@ -67,6 +67,7 @@ import {
 	notFound,
 	visibleTo,
 } from "./access";
+import { cloudActivationTracking } from "./activation";
 import { recordCloudWorkspaceActivity } from "./activity";
 import { archiveCloudWorkspace } from "./archive";
 import { withClientStatus } from "./client-status";
@@ -469,7 +470,13 @@ export const cloudWorkspaceRouter = {
 		)
 		.mutation(async ({ ctx, input }) => {
 			await assertMember(ctx, input.organizationId);
-			await assertCloudAccess(ctx, input.organizationId);
+			const activation = cloudActivationTracking(ctx, {
+				userId: ctx.principal.userId,
+				organizationId: input.organizationId,
+			});
+			await assertCloudAccess(ctx, input.organizationId).catch(
+				activation.failed,
+			);
 			if (input.move && input.agent) {
 				throw new TRPCError({
 					code: "BAD_REQUEST",
@@ -555,7 +562,8 @@ export const cloudWorkspaceRouter = {
 							},
 						}
 					: {}),
-			});
+			}).catch(activation.failed);
+			void activation.created();
 			// Shaped like a `list` row: clients seed the list with it.
 			const creator = await db.query.users.findFirst({
 				where: eq(users.id, ctx.principal.userId),
