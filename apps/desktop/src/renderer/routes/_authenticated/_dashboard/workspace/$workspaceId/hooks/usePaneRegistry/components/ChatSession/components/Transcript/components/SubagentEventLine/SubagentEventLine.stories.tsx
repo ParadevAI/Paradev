@@ -26,6 +26,7 @@ export const Running: Story = {};
 
 export const RunningCanBackground: Story = {
 	args: { item: subagentCall({ canBackground: true }) },
+	globals: { locale: "en" },
 	play: async ({ canvasElement }) => {
 		await userEvent.tab();
 		await userEvent.tab();

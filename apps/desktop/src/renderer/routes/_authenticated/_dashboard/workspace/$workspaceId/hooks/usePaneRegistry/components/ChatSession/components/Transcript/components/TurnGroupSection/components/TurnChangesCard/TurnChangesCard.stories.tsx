@@ -4,6 +4,7 @@ import type {
 	TurnChanges,
 	TurnUndoResult,
 } from "@superset/chat-runtime";
+import { type ReactNode, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	ChatPaneActionsProvider,
@@ -85,12 +86,28 @@ function source(
 		],
 		skipped: [],
 	}),
-): TurnChangesSource {
-	return {
-		sessionId: `story-session-${++sourceCount}`,
-		load: () =>
-			changes === "pending" ? new Promise(() => {}) : Promise.resolve(changes),
-		undo: fn(undo),
+): () => TurnChangesSource {
+	return () => {
+		let current = changes;
+		return {
+			sessionId: `story-session-${++sourceCount}`,
+			load: () =>
+				current === "pending"
+					? new Promise(() => {})
+					: Promise.resolve(current),
+			undo: fn(async () => {
+				const result = await undo();
+				if (
+					result !== "unsupported" &&
+					result.status === "undone" &&
+					current &&
+					current !== "pending"
+				) {
+					current = { ...current, undone: true, undoSkipped: result.skipped };
+				}
+				return result;
+			}),
+		};
 	};
 }
 
@@ -105,19 +122,39 @@ async function confirmUndo(canvasElement: HTMLElement) {
 	await userEvent.click(dialog.getByRole("button", { name: "Undo changes" }));
 }
 
+/** Makes a fresh source on each mount, so a story starts from its first state. */
+function StoryPaneActions({
+	children,
+	makeSource,
+}: {
+	children: ReactNode;
+	makeSource: (() => TurnChangesSource) | undefined;
+}) {
+	const [turnChanges] = useState(() => makeSource?.());
+	return (
+		<ChatPaneActionsProvider
+			openDiff={openDiff}
+			openFile={openFile}
+			turnChanges={turnChanges}
+			worktreePath="/repo"
+		>
+			{children}
+		</ChatPaneActionsProvider>
+	);
+}
+
 const meta = {
 	component: TurnChangesCard,
 	decorators: [
 		paneDecorator,
 		(Story, { parameters }) => (
-			<ChatPaneActionsProvider
-				openDiff={openDiff}
-				openFile={openFile}
-				turnChanges={parameters.turnChanges as TurnChangesSource | undefined}
-				worktreePath="/repo"
+			<StoryPaneActions
+				makeSource={
+					parameters.turnChanges as (() => TurnChangesSource) | undefined
+				}
 			>
 				<Story />
-			</ChatPaneActionsProvider>
+			</StoryPaneActions>
 		),
 		offlineHost,
 	],
@@ -196,6 +233,9 @@ export const UndoPartlyDone: Story = {
 			await within(canvasElement).findByText(
 				/Left alone, changed since this turn/,
 			),
+		).toBeVisible();
+		await expect(
+			await within(canvasElement).findByText("File changes undone"),
 		).toBeVisible();
 	},
 };

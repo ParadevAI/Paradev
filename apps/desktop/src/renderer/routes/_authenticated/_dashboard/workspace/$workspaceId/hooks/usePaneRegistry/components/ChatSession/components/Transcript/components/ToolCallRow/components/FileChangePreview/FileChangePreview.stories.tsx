@@ -51,12 +51,13 @@ async function openPreview(canvasElement: HTMLElement, name: string) {
 	await expect(
 		within(canvasElement).getByRole("button", { name }),
 	).toHaveFocus();
-	const heading = await within(document.body).findByText(
-		/^(Change preview|Attempted changes)$/,
-	);
-	const card = heading.parentElement as HTMLElement;
-	await waitFor(() => expect(card).toBeVisible());
-	return card;
+	return waitFor(() => {
+		const card = document.body.querySelector<HTMLElement>(
+			'[data-slot="hover-card-content"]',
+		);
+		expect(card).toBeVisible();
+		return card as HTMLElement;
+	});
 }
 
 export const Chip: Story = {};

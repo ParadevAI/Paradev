@@ -69,7 +69,13 @@ export const Expanded: Story = { args: { collapsed: false } };
 export const WithThinking: Story = {
 	args: {
 		collapsed: false,
-		...run(SETTLED, [TOOLS.read, thinking, TOOLS.search, TOOLS.edited]),
+		...run(SETTLED, [
+			TOOLS.read,
+			thinking,
+			TOOLS.search,
+			TOOLS.edited,
+			TOOLS.command,
+		]),
 	},
 };
 

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { Item } from "@superset/chat/protocol";
+import { expect, within } from "storybook/test";
 import {
 	freezeNow,
 	LONG_SENTENCE,
@@ -31,8 +32,24 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A prompt from the parent names the parent task. */
-export const PromptFromParent: Story = {};
+const leadAgent = subagentCall({ id: "lead-agent", title: "Billing lead" });
+const NAMED_PARENT = [
+	leadAgent,
+	{ ...taskCall, parentItemId: leadAgent.id },
+	...TASK_CHILDREN,
+];
+
+/** A prompt from a parent subagent names that subagent. */
+export const PromptFromParent: Story = {
+	args: { snapshot: storySnapshot(NAMED_PARENT) },
+	decorators: [withNestedItems(NAMED_PARENT)],
+	globals: { locale: "en" },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText("from Billing lead"),
+		).toBeVisible();
+	},
+};
 
 /** With no parent in the transcript it says "from main agent". */
 export const PromptFromMainAgent: Story = {

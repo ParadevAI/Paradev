@@ -49,7 +49,7 @@ export const longDiffContent = (
 		(_, index) => `export const PRICE_${index} = ${index * 10};`,
 	);
 	const newLines = oldLines.map((line, index) =>
-		index % 4 === 0 ? line.replace("10", "12") : line,
+		index % 4 === 0 ? `export const PRICE_${index} = ${index * 10 + 5};` : line,
 	);
 	return {
 		type: "diff",
