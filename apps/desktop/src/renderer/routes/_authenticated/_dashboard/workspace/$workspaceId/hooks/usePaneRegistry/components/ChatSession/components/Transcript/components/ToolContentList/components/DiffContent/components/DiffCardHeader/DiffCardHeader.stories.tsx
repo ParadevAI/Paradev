@@ -34,6 +34,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const OpensFile: Story = {
+	tags: ["screenshot"],
 	play: async ({ canvasElement }) => {
 		await userEvent.click(
 			within(canvasElement).getByRole("button", { name: "total.ts" }),
@@ -54,6 +55,7 @@ export const BigStats: Story = {
 };
 
 export const LongDirectoryNarrow: Story = {
+	tags: ["screenshot"],
 	args: {
 		path: `${LONG_PATH.slice(0, LONG_PATH.lastIndexOf("/"))}/index.ts`,
 		stats: { additions: 1_204, deletions: 988 },

@@ -76,7 +76,10 @@ const preview: Preview = {
 			return (
 				<I18nProvider i18n={i18n}>
 					<TooltipProvider>
-						<div className="min-h-screen bg-background p-6 text-foreground">
+						<div
+							className="min-h-screen bg-background p-6 text-foreground"
+							data-story-frame
+						>
 							<Story />
 						</div>
 					</TooltipProvider>

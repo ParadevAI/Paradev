@@ -37,6 +37,7 @@ const card = (canvasElement: HTMLElement) =>
 	canvasElement;
 
 export const Pending: Story = {
+	tags: ["screenshot"],
 	play: async ({ args, canvasElement }) => {
 		const allow = within(canvasElement).getByRole("button", {
 			name: i18n._(msg({ message: "Allow" })),
@@ -92,6 +93,7 @@ export const PendingWithDetail: Story = {
 };
 
 export const PendingAgentOptions: Story = {
+	tags: ["screenshot"],
 	args: { item: approval({ options: ACP_OPTIONS }) },
 };
 
@@ -100,6 +102,7 @@ export const PendingAsker: Story = {
 };
 
 export const AnsweredAllowed: Story = {
+	tags: ["screenshot"],
 	args: {
 		item: approval({ status: "answered", decision: { type: "accept" } }),
 	},
@@ -252,6 +255,7 @@ export const ManyLongOptions: Story = {
 };
 
 export const NarrowPending: Story = {
+	tags: ["screenshot"],
 	parameters: { paneWidth: 320 },
 	args: {
 		item: approval({ title: LONG_TITLE, reason: "Outside the workspace." }),
@@ -271,6 +275,7 @@ export const NarrowPending: Story = {
 };
 
 export const NarrowAgentOptions: Story = {
+	tags: ["screenshot"],
 	parameters: { paneWidth: 320 },
 	args: { asker: "Explore", item: approval({ options: ACP_OPTIONS }) },
 	play: async ({ canvasElement }) =>
@@ -281,6 +286,7 @@ export const NarrowAgentOptions: Story = {
 };
 
 export const NarrowAnswered: Story = {
+	tags: ["screenshot"],
 	parameters: { paneWidth: 320 },
 	args: {
 		item: approval({
@@ -308,6 +314,7 @@ export const WidePending: Story = {
 
 /** Known bug: in German the button row does not wrap, so Deny is pushed out of the card on the left. */
 export const NarrowPendingGerman: Story = {
+	tags: ["screenshot"],
 	globals: { locale: "de" },
 	parameters: { paneWidth: 320 },
 	args: { item: approval({ reason: "Outside the workspace." }) },

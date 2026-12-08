@@ -56,7 +56,10 @@ export const ShortQuestionShortAnswer: Story = {
 	play: answersFit,
 };
 
-export const LongQuestionShortAnswer: Story = { play: answersFit };
+export const LongQuestionShortAnswer: Story = {
+	tags: ["screenshot"],
+	play: answersFit,
+};
 
 export const LongQuestionLongAnswer: Story = {
 	args: { item: answered(longQuestionForm, LONG_QUESTION_LONG_ANSWER) },
@@ -77,6 +80,7 @@ export const SingleQuestion: Story = {
 };
 
 export const NarrowPane: Story = {
+	tags: ["screenshot"],
 	decorators: [width("w-80")],
 	args: { form: mixedForm, item: answered(mixedForm, MIXED_ANSWERS) },
 	play: answersFit,
@@ -108,6 +112,7 @@ export const Expired: Story = {
 };
 
 export const Pending: Story = {
+	tags: ["screenshot"],
 	args: {
 		form: mixedForm,
 		item: {

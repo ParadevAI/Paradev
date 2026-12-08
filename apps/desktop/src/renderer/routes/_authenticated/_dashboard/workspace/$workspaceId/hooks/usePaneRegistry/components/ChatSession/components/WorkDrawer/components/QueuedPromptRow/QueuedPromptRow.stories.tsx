@@ -62,6 +62,7 @@ const frame = (canvasElement: HTMLElement) =>
 	canvasElement.querySelector("[data-testid=frame]") ?? canvasElement;
 
 export const Actionable: Story = {
+	tags: ["screenshot"],
 	play: async ({ args, canvasElement }) => {
 		const steer = within(canvasElement).getByRole("button", {
 			name: (name) => name.startsWith(i18n._(msg({ message: "Steer" }))),
@@ -112,6 +113,7 @@ export const EditingLongText: Story = {
 };
 
 export const Narrow: Story = {
+	tags: ["screenshot"],
 	parameters: { paneWidth: 320 },
 	args: {
 		prompt: prompt(

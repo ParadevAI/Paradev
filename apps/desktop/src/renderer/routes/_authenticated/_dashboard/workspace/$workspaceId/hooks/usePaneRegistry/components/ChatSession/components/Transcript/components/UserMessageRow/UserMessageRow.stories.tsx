@@ -68,6 +68,7 @@ function bubble(canvasElement: HTMLElement): HTMLElement {
 
 /** One line: a pill. Copy and the time are reached by keyboard. */
 export const OneLine: Story = {
+	tags: ["screenshot"],
 	play: async ({ canvasElement }) => {
 		await tabTo(
 			within(canvasElement).getByRole("button", { name: "Copy message" }),
@@ -76,6 +77,7 @@ export const OneLine: Story = {
 };
 
 export const LongTextNarrow: Story = {
+	tags: ["screenshot"],
 	args: { item: userMessage(LONG_TEXT) },
 	parameters: { paneWidth: NARROW_PANE_PX },
 	play: async ({ canvasElement }) => {
@@ -168,6 +170,7 @@ export const FailedToSend: Story = {
 
 /** Known bug: in German the badge is cut off on the left. */
 export const FailedToSendNarrow: Story = {
+	tags: ["screenshot"],
 	args: {
 		item: userMessage(LONG_TEXT),
 		pending: { failed: true, onRetry: fn(), onDiscard: fn() },
