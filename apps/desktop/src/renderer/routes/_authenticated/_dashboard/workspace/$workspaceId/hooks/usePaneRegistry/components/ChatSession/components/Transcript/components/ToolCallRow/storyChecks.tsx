@@ -105,3 +105,21 @@ export async function expectEllipsisWhereCut(root: Element) {
 		[],
 	);
 }
+
+/** The characters of `element`'s text show left to right in their own order. */
+export async function expectReadsInOrder(element: Element) {
+	const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+	const lefts: number[] = [];
+	for (let node = text.nextNode(); node; node = text.nextNode()) {
+		const data = node.textContent ?? "";
+		for (let index = 0; index < data.length; index++) {
+			if (!data[index]?.trim()) continue;
+			const range = document.createRange();
+			range.setStart(node, index);
+			range.setEnd(node, index + 1);
+			lefts.push(range.getBoundingClientRect().left);
+		}
+	}
+	const sorted = [...lefts].sort((a, b) => a - b);
+	await expect(lefts).toEqual(sorted);
+}

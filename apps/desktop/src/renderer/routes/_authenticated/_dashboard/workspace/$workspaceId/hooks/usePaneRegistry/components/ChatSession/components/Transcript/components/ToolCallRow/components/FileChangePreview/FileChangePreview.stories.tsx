@@ -11,6 +11,7 @@ import {
 	expectEllipsisWhereCut,
 	expectInside,
 	expectNoPageScroll,
+	expectReadsInOrder,
 	NARROW_PANE,
 	paneDecorator,
 } from "../../storyChecks";
@@ -141,5 +142,23 @@ export const LongFileNamePreview: Story = {
 		const card = await openPreview(canvasElement, fileName(LONG_PATH));
 		await expectInside(card);
 		await expectEllipsisWhereCut(card);
+	},
+};
+
+/** A name that ends in punctuation keeps it at the end, and the full path shows on hover. */
+export const NameEndsInPunctuation: Story = {
+	args: {
+		change: {
+			kind: "modified",
+			path: "/repo/docs/backup~",
+			name: "backup~",
+		},
+		children: "backup~",
+	},
+	play: async ({ canvasElement }) => {
+		const card = await openPreview(canvasElement, "backup~");
+		const name = within(card).getByText("backup~");
+		await expectReadsInOrder(name);
+		await expect(name).toHaveAttribute("title", "/repo/docs/backup~");
 	},
 };

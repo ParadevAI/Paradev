@@ -125,7 +125,9 @@ export const LongTextNarrow: Story = {
 		await expectEllipsisWhereCut(pane);
 		await expectWhole(within(pane).getByText("reconnect.ts"));
 		await expect(
-			within(pane).getByText(/^packages\/host/).getBoundingClientRect().width,
+			within(pane)
+				.getByText(/^packages\/host/)
+				.getBoundingClientRect().width,
 		).toBeGreaterThanOrEqual(40);
 	},
 };
@@ -142,7 +144,9 @@ export const LongLabelNoDescriptionNarrow: Story = {
 		const [option] = within(pane).getAllByRole("option");
 		const label = within(option as HTMLElement).getByText(/^relay-/);
 		const row = (option as HTMLElement).getBoundingClientRect();
-		const rowRight = row.right - Number.parseFloat(getComputedStyle(option as HTMLElement).paddingRight);
+		const rowRight =
+			row.right -
+			Number.parseFloat(getComputedStyle(option as HTMLElement).paddingRight);
 		await expect(label.getBoundingClientRect().right).toBeGreaterThan(
 			rowRight - 2,
 		);
