@@ -1070,6 +1070,9 @@ msgstr "{devName} mulai saat itu"
 msgid "{distance} ago"
 msgstr "{distance} lalu"
 
+msgid "{dueText} overdue"
+msgstr "terlambat {dueText}"
+
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Berpikir # detik} other {Berpikir # detik}}"
 
@@ -4566,6 +4569,9 @@ msgstr "Periksa kotak masuk Anda"
 
 msgid "Checkbox · Radio · Switch"
 msgstr "Checkbox · Radio · Switch"
+
+msgid "checked {checked}"
+msgstr "dicek {checked}"
 
 msgctxt "pull request status"
 msgid "Checking"
@@ -8225,6 +8231,9 @@ msgstr "Menu Dropdown"
 
 msgid "Dropdown, context, and application menus"
 msgstr "Menu dropdown, konteks, dan aplikasi"
+
+msgid "due {dueText}"
+msgstr "jatuh tempo {dueText}"
 
 msgid "Due date"
 msgstr "Tenggat"

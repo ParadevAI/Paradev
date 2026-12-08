@@ -39,6 +39,7 @@ import { DashboardSidebarRowEventBoundary } from "./components/DashboardSidebarR
 import { DashboardSidebarWorkspaceChips } from "./components/DashboardSidebarWorkspaceChips";
 import { DashboardSidebarWorkspaceHostGlyph } from "./components/DashboardSidebarWorkspaceHostGlyph";
 import { DashboardSidebarWorkspaceLeadIndicator } from "./components/DashboardSidebarWorkspaceLeadIndicator";
+import { DashboardSidebarWorkspaceRunStatus } from "./components/DashboardSidebarWorkspaceRunStatus";
 
 interface DashboardSidebarExpandedWorkspaceRowProps
 	extends ComponentPropsWithoutRef<"div"> {
@@ -441,6 +442,13 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 						</div>
 					</div>
 				</div>
+				{!isPending && workspace.runStatus && (
+					<DashboardSidebarWorkspaceRunStatus
+						runStatus={workspace.runStatus}
+						indentation={resolvedIndentation}
+						onClick={onWorkspaceChipsClick}
+					/>
+				)}
 				{!isPending && (
 					<DashboardSidebarWorkspaceChips
 						workspaceId={workspace.id}

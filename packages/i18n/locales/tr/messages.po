@@ -1070,6 +1070,9 @@ msgstr "{devName} o zaman başlar"
 msgid "{distance} ago"
 msgstr "{distance} önce"
 
+msgid "{dueText} overdue"
+msgstr "{dueText} gecikti"
+
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {# saniye düşündü} other {# saniye düşündü}}"
 
@@ -4566,6 +4569,9 @@ msgstr "Gelen kutunuzu kontrol edin"
 
 msgid "Checkbox · Radio · Switch"
 msgstr "Onay kutusu · Radyo · Anahtar"
+
+msgid "checked {checked}"
+msgstr "{checked} kontrol edildi"
 
 msgctxt "pull request status"
 msgid "Checking"
@@ -8225,6 +8231,9 @@ msgstr "Açılır menü"
 
 msgid "Dropdown, context, and application menus"
 msgstr "Açılır, bağlam ve uygulama menüleri"
+
+msgid "due {dueText}"
+msgstr "{dueText} bekleniyor"
 
 msgid "Due date"
 msgstr "Son tarih"

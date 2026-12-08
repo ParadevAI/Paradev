@@ -1034,6 +1034,10 @@ paradev workspaces get --field branch   # inside a workspace
 		{ flag: "--clear-task", description: "Unlink the workspace from its current task. Mutually exclusive with --task-id." },
 		{ flag: "--tag <tag>", description: "Replace the workspace's tag set. Repeatable. Each tag groups the workspace into a sidebar folder of the same name." },
 		{ flag: "--clear-tags", description: "Remove every tag. Mutually exclusive with --tag." },
+		{ flag: "--status-started <iso|now>", description: "Run status: when the current agent turn started. The desktop sidebar shows the run status under the workspace name." },
+		{ flag: "--status-checked <iso|now>", description: "Run status: when the agent last checked in." },
+		{ flag: "--status-due <iso>", description: "Run status: when the agent will next report. The sidebar turns amber 5 minutes before it and red once it has passed." },
+		{ flag: "--clear-status", description: "Remove the run status. Mutually exclusive with the --status-* flags." },
 		{ flag: "--visibility <just_me|org>", description: "Who sees a cloud workspace. Only its creator can change it." },
 		{ flag: "--add-label <name>", description: "Add a label to a cloud workspace, creating it when new. Repeatable." },
 		{ flag: "--remove-label <name>", description: "Remove a label from a cloud workspace. Repeatable." },
@@ -1054,6 +1058,13 @@ restarts at the new size: files and uncommitted changes stay, but every
 terminal and agent on it ends, and agents resume when you open the workspace.
 A sleeping sandbox starts at the new size the next time it wakes.
 
+The `--status-*` flags set a run status on a workspace on a host, for an agent
+on a long turn: when the turn started, when it last checked in, and when it
+will next report. The desktop sidebar shows it as a line under the workspace
+name, such as `1h 20m · checked 12m ago · due in 8m`, and turns it amber 5
+minutes before the due time and red once it has passed. Each flag sets only
+its own time; `--clear-status` removes them all.
+
 ```bash
 paradev workspaces update ws_… --name "better-name"
 paradev workspaces update ws_… --task-id tsk_…
@@ -1061,6 +1072,9 @@ paradev workspaces update ws_… --tag perf --tag infra
 paradev workspaces update ws_… --clear-task
 paradev workspaces update ws_… --add-label bug --visibility org
 paradev workspaces update ws_… --machine-size xlarge
+paradev workspaces update ws_… --local --status-started now --status-due 2026-01-01T14:10:00Z
+paradev workspaces update ws_… --local --status-checked now
+paradev workspaces update ws_… --local --clear-status
 ```
 </Command>
 

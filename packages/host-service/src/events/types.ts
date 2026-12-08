@@ -115,6 +115,13 @@ export interface WorkspaceSnapshot {
 	 */
 	lastActivityAt: number | null;
 	/**
+	 * The run status an agent reports for its turn, as epoch ms; null when not
+	 * reported. Absent from hosts that predate the fields.
+	 */
+	statusStartedAt?: number | null;
+	statusCheckedAt?: number | null;
+	statusDueAt?: number | null;
+	/**
 	 * Every tag on the workspace, normalized and sorted, whoever applied it.
 	 * Consumers that know who they are read `tagAssignments` instead.
 	 */

@@ -127,6 +127,68 @@ describe("applyWorkspaceChangedEvent lastActivityAt", () => {
 	});
 });
 
+describe("applyWorkspaceChangedEvent run status", () => {
+	const withStatus = applyWorkspaceChangedEvent(
+		undefined,
+		{
+			eventType: "created",
+			workspace: makeSnapshot({
+				id: "w1",
+				statusStartedAt: 1_000,
+				statusCheckedAt: null,
+				statusDueAt: 3_000,
+			}),
+		},
+		HOST,
+		"w1",
+		null,
+	);
+
+	it("becomes the item's runStatus", () => {
+		const [row] = withStatus ?? [];
+		if (!row) throw new Error("expected a row");
+		expect(toHostWorkspaceItem(row, true).runStatus).toEqual({
+			startedAt: 1_000,
+			checkedAt: null,
+			dueAt: 3_000,
+		});
+	});
+
+	it("clears when the host sends nulls", () => {
+		const [row] =
+			applyWorkspaceChangedEvent(
+				withStatus,
+				{
+					eventType: "updated",
+					workspace: makeSnapshot({
+						id: "w1",
+						statusStartedAt: null,
+						statusCheckedAt: null,
+						statusDueAt: null,
+					}),
+				},
+				HOST,
+				"w1",
+				null,
+			) ?? [];
+		if (!row) throw new Error("expected a row");
+		expect(toHostWorkspaceItem(row, true).runStatus).toBeNull();
+	});
+
+	it("keeps the cached status when an older host's update omits it", () => {
+		const [row] =
+			applyWorkspaceChangedEvent(
+				withStatus,
+				{ eventType: "updated", workspace: makeSnapshot({ id: "w1" }) },
+				HOST,
+				"w1",
+				null,
+			) ?? [];
+		if (!row) throw new Error("expected a row");
+		expect(toHostWorkspaceItem(row, true).runStatus?.dueAt).toBe(3_000);
+	});
+});
+
 describe("applyWorkspaceChangedEvent tags", () => {
 	it("keeps only the viewer's own and creator-less tags", () => {
 		const rows = applyWorkspaceChangedEvent(

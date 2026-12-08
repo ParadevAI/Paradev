@@ -276,6 +276,11 @@ export const workspaces = sqliteTable(
 		// activity; rows that predate the column stay null and consumers fall
 		// back to updatedAt.
 		lastActivityAt: integer("last_activity_at").$defaultFn(() => Date.now()),
+		// Run status an agent reports on its own turn (`workspaces update
+		// --status-*`), as epoch ms. Null = not reported.
+		statusStartedAt: integer("status_started_at"),
+		statusCheckedAt: integer("status_checked_at"),
+		statusDueAt: integer("status_due_at"),
 		// Null = local changes not yet pushed to the cloud mirror (dual-write
 		// era only; the column and reconciler go away in R3).
 		// Tombstone: null = live. Set at the destroy commit point; rows are

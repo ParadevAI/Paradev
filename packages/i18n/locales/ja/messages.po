@@ -1070,6 +1070,9 @@ msgstr "{devName} はその時刻に開始します"
 msgid "{distance} ago"
 msgstr "{distance}前"
 
+msgid "{dueText} overdue"
+msgstr "{dueText}超過"
+
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {#秒間思考しました} other {#秒間思考しました}}"
 
@@ -4566,6 +4569,9 @@ msgstr "受信トレイを確認してください"
 
 msgid "Checkbox · Radio · Switch"
 msgstr "Checkbox · Radio · Switch"
+
+msgid "checked {checked}"
+msgstr "{checked}に確認"
 
 msgctxt "pull request status"
 msgid "Checking"
@@ -8225,6 +8231,9 @@ msgstr "Dropdown Menu"
 
 msgid "Dropdown, context, and application menus"
 msgstr "ドロップダウン、コンテキスト、アプリケーションメニュー"
+
+msgid "due {dueText}"
+msgstr "{dueText}に期限"
 
 msgid "Due date"
 msgstr "期限"

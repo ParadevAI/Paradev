@@ -300,7 +300,7 @@ API keys grant full access to your organization. Never commit them. Use environm
 | `workspaces_list` | List cloud workspaces (omit `hostId`) or the workspaces on a host (get the hostId from `hosts_list`), filtered by `search`, `project` or `tag` |
 | `workspaces_get` | Show one workspace's details: a cloud workspace's record, or a host workspace's branch, project and worktree |
 | `workspaces_create` | Create a workspace in the cloud or on a host, optionally launching agents with per-launch model and effort overrides. On a host, pass `projectId` or `session: true` (a project-less session), not both; omitting both is an error |
-| `workspaces_update` | Rename, retag or link a task to a workspace; for a cloud workspace also set visibility, labels or machine size |
+| `workspaces_update` | Rename, retag or link a task to a workspace; for a host workspace also set the run status the sidebar shows; for a cloud workspace also set visibility, labels or machine size |
 | `workspaces_delete` | Archive workspaces by UUID, in the cloud or on a host |
 | `workspaces_unarchive` | Restore an archived cloud workspace |
 | `workspaces_sleep` | Put a cloud workspace to sleep |

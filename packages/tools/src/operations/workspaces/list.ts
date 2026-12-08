@@ -9,7 +9,7 @@ export const workspacesList = defineOperation({
 	cli: ["workspaces", "list"],
 	title: "List workspaces",
 	description:
-		"List workspaces. Without hostId, the organization's cloud workspaces with their status ('provisioning', 'awake', 'asleep', 'failed'; an asleep one wakes when used) — use it to watch one created by workspaces_create reach 'awake'. With hostId, the workspaces on that host (see hosts_list), including the host-served projectName and tags; use this to find a workspace ID for automations_create's v2WorkspaceId. `search` matches name or branch; `project` and `tag` filter a host's workspaces only.",
+		"List workspaces. Without hostId, the organization's cloud workspaces with their status ('provisioning', 'awake', 'asleep', 'failed'; an asleep one wakes when used) — use it to watch one created by workspaces_create reach 'awake'. With hostId, the workspaces on that host (see hosts_list), including the host-served projectName, tags, and run status (statusStartedAt, statusCheckedAt, statusDueAt, epoch ms or null); use this to find a workspace ID for automations_create's v2WorkspaceId. `search` matches name or branch; `project` and `tag` filter a host's workspaces only.",
 	annotations: {
 		readOnlyHint: true,
 		destructiveHint: false,

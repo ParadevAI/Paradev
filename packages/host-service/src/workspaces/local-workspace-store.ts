@@ -111,6 +111,22 @@ export interface CloudShapedWorkspace {
 	updatedAt: Date;
 }
 
+interface WorkspaceRunStatusFields {
+	statusStartedAt: number | null;
+	statusCheckedAt: number | null;
+	statusDueAt: number | null;
+}
+
+export function toWorkspaceRunStatusFields(
+	row: HostWorkspaceRow,
+): WorkspaceRunStatusFields {
+	return {
+		statusStartedAt: row.statusStartedAt,
+		statusCheckedAt: row.statusCheckedAt,
+		statusDueAt: row.statusDueAt,
+	};
+}
+
 export function toWorkspaceSnapshot(
 	row: HostWorkspaceRow,
 	tagAssignments: WorkspaceTagAssignment[],
@@ -127,6 +143,7 @@ export function toWorkspaceSnapshot(
 		createdAt: row.createdAt,
 		updatedAt: row.updatedAt || row.createdAt,
 		lastActivityAt: row.lastActivityAt,
+		...toWorkspaceRunStatusFields(row),
 		// A broadcast reaches every connected client, whoever they are, so
 		// the snapshot carries who applied each tag and each client keeps its
 		// own. `tags` stays the full union for consumers that predate that.
@@ -319,6 +336,9 @@ export interface UpdateLocalWorkspacePatch {
 	 * untouched — they were never in the set the caller read back.
 	 */
 	tags?: string[];
+	statusStartedAt?: number | null;
+	statusCheckedAt?: number | null;
+	statusDueAt?: number | null;
 }
 
 /**

@@ -1070,6 +1070,9 @@ msgstr "{devName} beginnt dann"
 msgid "{distance} ago"
 msgstr "vor {distance}"
 
+msgid "{dueText} overdue"
+msgstr "{dueText} überfällig"
+
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {# Sekunde nachgedacht} other {# Sekunden nachgedacht}}"
 
@@ -4566,6 +4569,9 @@ msgstr "Sieh in dein Postfach"
 
 msgid "Checkbox · Radio · Switch"
 msgstr "Checkbox · Radio · Switch"
+
+msgid "checked {checked}"
+msgstr "gemeldet {checked}"
 
 msgctxt "pull request status"
 msgid "Checking"
@@ -8225,6 +8231,9 @@ msgstr "Dropdown-Menü"
 
 msgid "Dropdown, context, and application menus"
 msgstr "Dropdown-, Kontext- und Anwendungsmenüs"
+
+msgid "due {dueText}"
+msgstr "fällig {dueText}"
 
 msgid "Due date"
 msgstr "Fälligkeitsdatum"

@@ -4957,6 +4957,12 @@
 					"variadic": true
 				},
 				{
+					"name": "clear-status",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
 					"name": "clear-tags",
 					"aliases": [],
 					"type": "boolean",
@@ -4999,6 +5005,24 @@
 					"type": "string",
 					"required": false,
 					"variadic": true
+				},
+				{
+					"name": "status-checked",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "status-due",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "status-started",
+					"aliases": [],
+					"type": "string",
+					"required": false
 				},
 				{
 					"name": "tag",

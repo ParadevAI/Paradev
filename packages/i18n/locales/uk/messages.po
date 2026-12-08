@@ -1064,6 +1064,9 @@ msgstr "{devName} почне в цей час"
 msgid "{distance} ago"
 msgstr "{distance} тому"
 
+msgid "{dueText} overdue"
+msgstr "прострочено на {dueText}"
+
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Думав # секунду} few {Думав # секунди} many {Думав # секунд} other {Думав # секунди}}"
 
@@ -4560,6 +4563,9 @@ msgstr "Перевірте поштову скриньку"
 
 msgid "Checkbox · Radio · Switch"
 msgstr "Прапорець · Радіокнопка · Перемикач"
+
+msgid "checked {checked}"
+msgstr "відмітка {checked}"
 
 msgctxt "pull request status"
 msgid "Checking"
@@ -8219,6 +8225,9 @@ msgstr "Спадне меню"
 
 msgid "Dropdown, context, and application menus"
 msgstr "Спадні та контекстні меню, меню застосунку"
+
+msgid "due {dueText}"
+msgstr "термін {dueText}"
 
 msgid "Due date"
 msgstr "Термін"

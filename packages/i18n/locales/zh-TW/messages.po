@@ -1070,6 +1070,9 @@ msgstr "{devName} 在那時開始"
 msgid "{distance} ago"
 msgstr "{distance}前"
 
+msgid "{dueText} overdue"
+msgstr "已逾時{dueText}"
+
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {思考了#秒} other {思考了#秒}}"
 
@@ -4566,6 +4569,9 @@ msgstr "查收你的信箱"
 
 msgid "Checkbox · Radio · Switch"
 msgstr "核取方塊 · 單選框 · 開關"
+
+msgid "checked {checked}"
+msgstr "{checked}回報"
 
 msgctxt "pull request status"
 msgid "Checking"
@@ -8225,6 +8231,9 @@ msgstr "下拉選單"
 
 msgid "Dropdown, context, and application menus"
 msgstr "下拉選單、右鍵選單和應用程式選單"
+
+msgid "due {dueText}"
+msgstr "{dueText}到期"
 
 msgid "Due date"
 msgstr "截止日期"
