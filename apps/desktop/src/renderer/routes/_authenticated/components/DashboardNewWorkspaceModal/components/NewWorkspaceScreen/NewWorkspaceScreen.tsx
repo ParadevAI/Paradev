@@ -401,6 +401,9 @@ export function NewWorkspaceScreen({
 			!cloudNotOnPlan &&
 			!!activeOrganizationId,
 		organizationId: activeOrganizationId,
+		hasEnvironment: environmentsQuery.isSuccess
+			? startableCloudEnvironments(environmentsQuery.data).length > 0
+			: undefined,
 	});
 	const [sendAfterOnboarding, setSendAfterOnboarding] = useState(false);
 	const isCloudTargetLoading =
@@ -913,9 +916,11 @@ export function NewWorkspaceScreen({
 		async ({
 			cloudPrompt,
 			ignoreDraft,
+			fromOnboarding = false,
 		}: {
 			cloudPrompt: (typed: string, environmentUrl: string) => string;
 			ignoreDraft: boolean;
+			fromOnboarding?: boolean;
 		}) => {
 			if (!setupPlan || setupInFlightRef.current) return;
 			if (setupPlan.kind === "dialog") {
@@ -954,6 +959,7 @@ export function NewWorkspaceScreen({
 					cloudPrompt: (typed) => cloudPrompt(typed, environmentUrl),
 					cloudAgent: agent,
 					ignoreDraft,
+					fromOnboarding,
 				});
 				if (started) setPendingSetup(null);
 			} catch (error) {
@@ -991,77 +997,83 @@ export function NewWorkspaceScreen({
 	);
 
 	const isStarting = isCreating || isCreatingProjectEnvironment;
-	const handleSubmit = useCallback(() => {
-		if (isStarting) return;
-		if (needsSetup) {
-			handleGoToSetup();
-			return;
-		}
-		if (isCloudHost) {
-			if (cloudEnabled === false || cloudNotOnPlan) {
-				paywall(GATED_FEATURES.CLOUD_WORKSPACES);
+	const handleSubmit = useCallback(
+		({ fromOnboarding = false } = {}) => {
+			if (isStarting) return;
+			if (needsSetup) {
+				handleGoToSetup();
 				return;
 			}
-			const next = onboarding.check(selectedAgent);
-			if (next === "wait") {
-				toast(t({ message: "Checking your cloud setup…" }));
+			if (isCloudHost) {
+				if (cloudEnabled === false || cloudNotOnPlan) {
+					paywall(GATED_FEATURES.CLOUD_WORKSPACES);
+					return;
+				}
+				const next = onboarding.check(selectedAgent);
+				if (next === "wait") {
+					toast(t({ message: "Checking your cloud setup…" }));
+					return;
+				}
+				if (next === "stop") return;
+			}
+			if (submitBlocker) {
+				if (hostId === machineId && !activeHostUrl) {
+					showHostServiceUnavailableToast(hostService, {
+						action: "createWorkspace",
+					});
+				} else {
+					toast.error(submitBlocker);
+				}
 				return;
 			}
-			if (next === "stop") return;
-		}
-		if (submitBlocker) {
-			if (hostId === machineId && !activeHostUrl) {
-				showHostServiceUnavailableToast(hostService, {
-					action: "createWorkspace",
+			if (setupPlan) {
+				void runEnvironmentSetup({
+					cloudPrompt: withEnvironmentSetupSkill,
+					ignoreDraft: false,
+					fromOnboarding,
 				});
-			} else {
-				toast.error(submitBlocker);
+				return;
 			}
-			return;
-		}
-		if (setupPlan) {
-			void runEnvironmentSetup({
-				cloudPrompt: withEnvironmentSetupSkill,
-				ignoreDraft: false,
-			});
-			return;
-		}
-		void createWorkspace();
-	}, [
-		activeHostUrl,
-		isCloudHost,
-		cloudEnabled,
-		cloudNotOnPlan,
-		onboarding.check,
-		createWorkspace,
-		isStarting,
-		setupPlan,
-		runEnvironmentSetup,
-		hostId,
-		handleGoToSetup,
-		hostService,
-		machineId,
-		needsSetup,
-		selectedAgent,
-		submitBlocker,
-		t,
-	]);
+			void createWorkspace({ fromOnboarding });
+		},
+		[
+			activeHostUrl,
+			isCloudHost,
+			cloudEnabled,
+			cloudNotOnPlan,
+			onboarding.check,
+			createWorkspace,
+			isStarting,
+			setupPlan,
+			runEnvironmentSetup,
+			hostId,
+			handleGoToSetup,
+			hostService,
+			machineId,
+			needsSetup,
+			selectedAgent,
+			submitBlocker,
+			t,
+		],
+	);
 
 	useEffect(() => {
 		if (!sendAfterOnboarding || isCloudTargetLoading) return;
 		setSendAfterOnboarding(false);
-		handleSubmit();
+		handleSubmit({ fromOnboarding: true });
 	}, [sendAfterOnboarding, isCloudTargetLoading, handleSubmit]);
 
 	const onboardingModal =
 		onboarding.steps && activeOrganizationId ? (
 			<CloudOnboardingModal
 				agentId={selectedAgent}
+				onAccountAdded={onboarding.accountAdded}
 				onCancel={onboarding.cancel}
 				onFinished={() => {
 					onboarding.finish();
 					setSendAfterOnboarding(true);
 				}}
+				onStepDone={onboarding.stepDone}
 				organizationId={activeOrganizationId}
 				steps={onboarding.steps}
 			/>

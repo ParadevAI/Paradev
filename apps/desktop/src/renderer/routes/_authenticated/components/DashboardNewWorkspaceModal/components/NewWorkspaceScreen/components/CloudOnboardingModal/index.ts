@@ -1,2 +1,2 @@
 export { CloudOnboardingModal } from "./CloudOnboardingModal";
-export type { CloudOnboardingStep } from "./types";
+export type { AddedAgentAccount, CloudOnboardingStep } from "./types";

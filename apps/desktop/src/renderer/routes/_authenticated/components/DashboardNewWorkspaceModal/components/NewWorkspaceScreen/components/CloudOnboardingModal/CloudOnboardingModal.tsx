@@ -3,7 +3,7 @@ import { ConnectGitHubStep } from "renderer/routes/_authenticated/components/Con
 import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGitHubConnection";
 import { AgentAccountStep } from "./components/AgentAccountStep";
 import { CloudOnboardingDialog } from "./components/CloudOnboardingDialog";
-import type { CloudOnboardingStep } from "./types";
+import type { AddedAgentAccount, CloudOnboardingStep } from "./types";
 
 interface CloudOnboardingModalProps {
 	/** The agent picked for the send; it must be set up to continue. */
@@ -13,6 +13,8 @@ interface CloudOnboardingModalProps {
 	steps: readonly CloudOnboardingStep[];
 	/** Closed without finishing: nothing is sent and onboarding is not done. */
 	onCancel: (step: CloudOnboardingStep | null) => void;
+	onStepDone: (step: CloudOnboardingStep) => void;
+	onAccountAdded: (account: AddedAgentAccount) => void;
 	onFinished: () => void;
 }
 
@@ -21,6 +23,8 @@ export function CloudOnboardingModal({
 	organizationId,
 	steps,
 	onCancel,
+	onStepDone,
+	onAccountAdded,
 	onFinished,
 }: CloudOnboardingModalProps) {
 	const [stepIndex, setStepIndex] = useState(0);
@@ -28,6 +32,7 @@ export function CloudOnboardingModal({
 	const github = useGitHubConnection(organizationId, step === "github");
 
 	const next = () => {
+		if (step) onStepDone(step);
 		if (stepIndex + 1 < steps.length) setStepIndex(stepIndex + 1);
 		else onFinished();
 	};
@@ -50,6 +55,7 @@ export function CloudOnboardingModal({
 			{step === "account" && (
 				<AgentAccountStep
 					agentId={agentId}
+					onAccountAdded={onAccountAdded}
 					onContinue={next}
 					standalone={steps.length === 1}
 				/>
