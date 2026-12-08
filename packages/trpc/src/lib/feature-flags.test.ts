@@ -29,6 +29,34 @@ describe("organizationFlagEnabled", () => {
 		]);
 	});
 
+	test("with person properties, asks for them alone and still fails closed", async () => {
+		const props = { environment_id: "env_1", user_id: "user_1" };
+		const posthog = flags({ "some-flag": on });
+		expect(
+			await organizationFlagEnabled(posthog, "some-flag", ORG, props),
+		).toBe(true);
+		expect(posthog.asked).toEqual([
+			[
+				"some-flag",
+				ORG,
+				{ personProperties: props, sendFeatureFlagEvents: false },
+			],
+		]);
+		for (const answer of [
+			() => Promise.resolve(undefined),
+			() => Promise.reject(new Error("offline")),
+		]) {
+			expect(
+				await organizationFlagEnabled(
+					flags({ "some-flag": answer }),
+					"some-flag",
+					ORG,
+					props,
+				),
+			).toBe(false);
+		}
+	});
+
 	test("fails closed when the flag is off, unloaded or PostHog is down", async () => {
 		for (const answer of [
 			off,

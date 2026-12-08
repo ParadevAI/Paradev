@@ -6,13 +6,15 @@ import { cloudWorkspaces, environments } from "@superset/db/schema";
 import { cloudUsageRefusalKey } from "@superset/shared/billing";
 import type { CloudAgentLaunch } from "@superset/shared/cloud-agent-launch";
 import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
-import { CLOUD_WORKSPACE_PROVISION_TRANSACTION } from "@superset/shared/constants";
 import {
-	SANDBOX_TEMPLATE_DRIVE_PATTERN,
-	sandboxWorkspaceDrive,
-} from "@superset/shared/sandbox/contract";
+	CLOUD_WORKSPACE_PROVISION_TRANSACTION,
+	FEATURE_FLAGS,
+} from "@superset/shared/constants";
+import { sandboxWorkspaceDrive } from "@superset/shared/sandbox/contract";
 import { eq } from "drizzle-orm";
+import { posthog } from "../../lib/analytics";
 import { controlTags } from "../../lib/control-log";
+import { organizationFlagEnabled } from "../../lib/feature-flags";
 import { nudge } from "../../lib/realtime";
 import {
 	bootPhases,
@@ -24,10 +26,10 @@ import {
 	settleSandbox,
 	stopSandbox,
 } from "../../lib/sandbox";
-import { currentTemplate } from "../../lib/sandbox/environment-build";
+import { newWorkspaceTemplate } from "../../lib/sandbox/environment-build";
 import {
-	environmentUsesDrive,
 	OVERLAY_ROOT_REGION,
+	overlayRootEnabled,
 } from "../../lib/sandbox/overlay-root";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
@@ -118,27 +120,35 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	row: T,
 ): Promise<{ row: T; forked: Promise<void> }> {
 	const unchanged = { row, forked: Promise.resolve() };
-	const environment = await db.query.environments.findFirst({
-		columns: { id: true, region: true, sourceKind: true, sourceRef: true },
-		where: eq(environments.id, row.environmentId),
-	});
+	const [environment, template, overlayRoot, environmentDrive] =
+		await Promise.all([
+			db.query.environments.findFirst({
+				columns: { region: true, sourceKind: true, sourceRef: true },
+				where: eq(environments.id, row.environmentId),
+			}),
+			newWorkspaceTemplate(row.environmentId),
+			overlayRootEnabled(row.organizationId),
+			organizationFlagEnabled(
+				posthog,
+				FEATURE_FLAGS.SANDBOX_DRIVE_ENVIRONMENT,
+				row.organizationId,
+				{
+					organization_id: row.organizationId,
+					environment_id: row.environmentId,
+					...(row.createdByUserId ? { user_id: row.createdByUserId } : {}),
+				},
+			),
+		]);
 	if (!environment) return unchanged;
 	// An environment saved from a drive has no golden to fall back to.
-	const templateOnly = SANDBOX_TEMPLATE_DRIVE_PATTERN.test(
-		environment.sourceRef,
-	);
+	const templateOnly = template === environment.sourceRef;
 	if (
 		!row.workspaceDrive &&
 		!templateOnly &&
-		!(await environmentUsesDrive({
-			organizationId: row.organizationId,
-			environmentId: environment.id,
-			userId: row.createdByUserId,
-		}))
+		!(overlayRoot && environmentDrive)
 	) {
 		return unchanged;
 	}
-	const template = await currentTemplate(environment);
 	// An empty drive would drop what a fork environment's golden installed.
 	if (
 		!row.workspaceDrive &&
