@@ -30,8 +30,7 @@ export function RowMoreMenu({
 					aria-label={t({ message: "More actions" })}
 					className={cn(ROW_ACTION_CLASSNAME, ROW_ICON_ACTION_CLASSNAME)}
 					onKeyDown={(event) => {
-						if (event.key === "ArrowDown" || event.key === "ArrowUp")
-							event.stopPropagation();
+						if (event.key === "ArrowDown") event.stopPropagation();
 					}}
 					size="icon"
 					tabIndex={tabbable ? 0 : -1}

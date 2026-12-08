@@ -159,6 +159,22 @@ export const RowFocused: Story = {
 	},
 };
 
+export const ArrowUpFromEachAction: Story = {
+	play: async ({ canvasElement }) => {
+		const [first, second] = within(canvasElement).getAllByRole("option");
+		if (!first || !second) throw new Error("rows missing");
+		for (const name of [
+			i18n._(msg({ message: "Steer" })),
+			i18n._(msg({ message: "Remove queued message" })),
+			i18n._(msg({ message: "More actions" })),
+		]) {
+			within(second).getByRole("button", { name }).focus();
+			await userEvent.keyboard("{ArrowUp}");
+			await expect(first).toHaveFocus();
+		}
+	},
+};
+
 export const MultiLinePrompt: Story = {
 	args: {
 		queue: queueOf([
