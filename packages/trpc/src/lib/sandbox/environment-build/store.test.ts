@@ -40,7 +40,7 @@ test("succeedBuild names the sealed template drive on the build", async () => {
 	]);
 });
 
-test("currentTemplate is the newest sealed template, whatever golden the environment forks", async () => {
+test("for a golden no build made, currentTemplate is the newest sealed template", async () => {
 	await pg.exec(`
 		CREATE TABLE environments (id text, source_ref text);
 		CREATE TABLE environment_builds (id text, environment_id text, status text, golden_ref text, template_drive text, template_deleted_at timestamptz, started_at timestamptz);
@@ -52,5 +52,17 @@ test("currentTemplate is the newest sealed template, whatever golden the environ
 			('b4', 'env', 'failed', NULL, 'tpl-4', NULL, '2026-12-04'),
 			('b5', 'env', 'succeeded', 'envb-5', 'tpl-5', '2026-12-05', '2026-12-05');
 	`);
-	expect(await currentTemplate("env")).toBe("tpl-2");
+	expect(
+		await currentTemplate({ id: "env", sourceRef: "env-internal-release" }),
+	).toBe("tpl-2");
+});
+
+test("currentTemplate is the template of the build that made the current golden, or none", async () => {
+	const of = (sourceRef: string) => currentTemplate({ id: "env", sourceRef });
+	expect(await of("envb-1")).toBe("tpl-1");
+	expect(await of("envb-3")).toBeNull();
+	expect(await of("envb-5")).toBeNull();
+	expect(await of("tpl-1dcfb8ac-0e2d4a11-sfo1")).toBe(
+		"tpl-1dcfb8ac-0e2d4a11-sfo1",
+	);
 });

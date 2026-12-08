@@ -7,7 +7,10 @@ import { cloudUsageRefusalKey } from "@superset/shared/billing";
 import type { CloudAgentLaunch } from "@superset/shared/cloud-agent-launch";
 import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
 import { CLOUD_WORKSPACE_PROVISION_TRANSACTION } from "@superset/shared/constants";
-import { sandboxWorkspaceDrive } from "@superset/shared/sandbox/contract";
+import {
+	SANDBOX_TEMPLATE_DRIVE_PATTERN,
+	sandboxWorkspaceDrive,
+} from "@superset/shared/sandbox/contract";
 import { eq } from "drizzle-orm";
 import { controlTags } from "../../lib/control-log";
 import { nudge } from "../../lib/realtime";
@@ -23,8 +26,8 @@ import {
 } from "../../lib/sandbox";
 import { currentTemplate } from "../../lib/sandbox/environment-build";
 import {
+	environmentUsesDrive,
 	OVERLAY_ROOT_REGION,
-	overlayRootEnabled,
 } from "../../lib/sandbox/overlay-root";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
@@ -115,17 +118,27 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	row: T,
 ): Promise<{ row: T; forked: Promise<void> }> {
 	const unchanged = { row, forked: Promise.resolve() };
-	if (!row.workspaceDrive && !(await overlayRootEnabled(row.organizationId))) {
+	const environment = await db.query.environments.findFirst({
+		columns: { id: true, region: true, sourceKind: true, sourceRef: true },
+		where: eq(environments.id, row.environmentId),
+	});
+	if (!environment) return unchanged;
+	// An environment saved from a drive has no golden to fall back to.
+	const templateOnly = SANDBOX_TEMPLATE_DRIVE_PATTERN.test(
+		environment.sourceRef,
+	);
+	if (
+		!row.workspaceDrive &&
+		!templateOnly &&
+		!(await environmentUsesDrive({
+			organizationId: row.organizationId,
+			environmentId: environment.id,
+			userId: row.createdByUserId,
+		}))
+	) {
 		return unchanged;
 	}
-	const [template, environment] = await Promise.all([
-		currentTemplate(row.environmentId),
-		db.query.environments.findFirst({
-			columns: { region: true, sourceKind: true },
-			where: eq(environments.id, row.environmentId),
-		}),
-	]);
-	if (!environment) return unchanged;
+	const template = await currentTemplate(environment);
 	// An empty drive would drop what a fork environment's golden installed.
 	if (
 		!row.workspaceDrive &&

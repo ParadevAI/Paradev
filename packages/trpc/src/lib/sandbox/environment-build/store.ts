@@ -5,6 +5,7 @@ import {
 	environments,
 	type SelectEnvironmentBuild,
 } from "@superset/db/schema";
+import { SANDBOX_TEMPLATE_DRIVE_PATTERN } from "@superset/shared/sandbox/contract";
 import { and, desc, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
 type EnvironmentRow = typeof environments.$inferSelect;
@@ -334,15 +335,39 @@ export async function undeletedGoldens(environmentId: string): Promise<
 	});
 }
 
-export async function currentTemplate(
-	environmentId: string,
-): Promise<string | null> {
+/**
+ * The template beside the golden new workspaces fork: the one the build that
+ * made that golden kept, if any. A golden no build made (the internal
+ * release's) keeps the newest sealed template.
+ */
+export async function currentTemplate(environment: {
+	id: string;
+	sourceRef: string;
+}): Promise<string | null> {
+	if (SANDBOX_TEMPLATE_DRIVE_PATTERN.test(environment.sourceRef)) {
+		return environment.sourceRef;
+	}
+	const [own] = await db
+		.select({
+			templateDrive: environmentBuilds.templateDrive,
+			templateDeletedAt: environmentBuilds.templateDeletedAt,
+		})
+		.from(environmentBuilds)
+		.where(
+			and(
+				eq(environmentBuilds.environmentId, environment.id),
+				eq(environmentBuilds.status, "succeeded"),
+				eq(environmentBuilds.goldenRef, environment.sourceRef),
+			),
+		)
+		.limit(1);
+	if (own) return own.templateDeletedAt ? null : own.templateDrive;
 	const [row] = await db
 		.select({ templateDrive: environmentBuilds.templateDrive })
 		.from(environmentBuilds)
 		.where(
 			and(
-				eq(environmentBuilds.environmentId, environmentId),
+				eq(environmentBuilds.environmentId, environment.id),
 				eq(environmentBuilds.status, "succeeded"),
 				isNotNull(environmentBuilds.templateDrive),
 				isNull(environmentBuilds.templateDeletedAt),

@@ -180,7 +180,7 @@ export async function createTemplateBox(
 			templateDrive,
 			templateFrom:
 				build.kind === "incremental"
-					? await currentTemplate(environment.id)
+					? await currentTemplate(environment)
 					: null,
 		}),
 		BOX_READY_MS,
