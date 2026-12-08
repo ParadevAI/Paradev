@@ -9,6 +9,21 @@ import {
 } from "../../../../utils/chatStoryKit";
 import { ChatPreviewCard } from "./ChatPreviewCard";
 
+const CLAMPED_LINES = 3;
+
+/** Lines of `element`'s text that show inside its clipping box. */
+function visibleLineCount(element: Element): number {
+	const range = document.createRange();
+	range.selectNodeContents(element);
+	const bottom = element.getBoundingClientRect().bottom;
+	const tops = new Set(
+		[...range.getClientRects()]
+			.filter((rect) => rect.top < bottom - 1)
+			.map((rect) => Math.round(rect.top)),
+	);
+	return tops.size;
+}
+
 const MESSAGES = [
 	{
 		id: "m1",
@@ -101,5 +116,17 @@ export const LongTextNarrow: Story = {
 		const pane = storyPane(canvasElement);
 		await expectInside(pane, pane.querySelectorAll("li, span"));
 		await expectNoPageScroll(canvasElement);
+		const clamped = [...pane.querySelectorAll("li, li *")].filter(
+			(element) => getComputedStyle(element).webkitLineClamp !== "none",
+		);
+		await expect(clamped).toHaveLength(4);
+		for (const element of clamped) {
+			await expect(visibleLineCount(element)).toBeLessThanOrEqual(
+				CLAMPED_LINES,
+			);
+			await expect(element.scrollWidth).toBeLessThanOrEqual(
+				element.clientWidth + 1,
+			);
+		}
 	},
 };

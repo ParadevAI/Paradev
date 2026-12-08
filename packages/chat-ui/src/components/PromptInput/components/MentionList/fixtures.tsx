@@ -94,6 +94,20 @@ export const LONG_TEXT: MentionSection = {
 	],
 };
 
+export const LONG_NO_DESCRIPTION: MentionSection = {
+	providerId: "projects",
+	title: "Projects",
+	isLoading: false,
+	entries: [
+		entry("p1", `relay-${"reconnect-backoff-".repeat(6)}service`, undefined, {
+			icon: <FolderGit2Icon className="size-4" />,
+		}),
+		entry("p2", "relay", undefined, {
+			icon: <FolderGit2Icon className="size-4" />,
+		}),
+	],
+};
+
 export const MANY: MentionSection = {
 	providerId: "many",
 	title: "Workspaces",
