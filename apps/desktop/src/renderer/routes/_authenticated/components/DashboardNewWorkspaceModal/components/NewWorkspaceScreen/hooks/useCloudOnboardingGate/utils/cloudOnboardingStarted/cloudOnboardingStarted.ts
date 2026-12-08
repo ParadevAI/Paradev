@@ -7,7 +7,5 @@ export function cloudOnboardingStarted(
 	decision: CloudOnboardingDecision,
 ): { steps: CloudOnboardingStep[] } | null {
 	if (onboarded !== false) return null;
-	if (decision.kind === "steps") return { steps: decision.steps };
-	if (decision.kind === "nothing-left") return { steps: [] };
-	return null;
+	return decision.kind === "steps" ? { steps: decision.steps } : null;
 }

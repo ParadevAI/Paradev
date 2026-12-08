@@ -11,10 +11,8 @@ describe("cloudOnboardingStarted", () => {
 		).toEqual({ steps: ["github", "account"] });
 	});
 
-	test("a first cloud send with everything set up starts it with no steps", () => {
-		expect(cloudOnboardingStarted(false, { kind: "nothing-left" })).toEqual({
-			steps: [],
-		});
+	test("a first cloud send with everything set up shows no onboarding", () => {
+		expect(cloudOnboardingStarted(false, { kind: "nothing-left" })).toBeNull();
 	});
 
 	test("an onboarded person who must set up another agent does not start it", () => {

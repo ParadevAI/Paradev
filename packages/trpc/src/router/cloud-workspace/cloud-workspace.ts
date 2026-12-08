@@ -476,6 +476,7 @@ export const cloudWorkspaceRouter = {
 				userId: ctx.principal.userId,
 				organizationId: input.organizationId,
 				fromOnboarding: input.fromOnboarding === true,
+				move: !!input.move,
 			});
 			await assertCloudAccess(ctx, input.organizationId).catch(
 				activation.failed,

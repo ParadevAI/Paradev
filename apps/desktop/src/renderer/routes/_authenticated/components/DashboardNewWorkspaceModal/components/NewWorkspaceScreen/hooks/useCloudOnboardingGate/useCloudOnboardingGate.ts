@@ -16,12 +16,9 @@ import {
 } from "./utils/alreadyMetRequirements";
 import { applyCloudOnboardingDecision } from "./utils/applyCloudOnboardingDecision";
 import { cloudOnboardingStarted } from "./utils/cloudOnboardingStarted";
+import { firstThisSession } from "./utils/firstThisSession";
 import { pickCloudOnboardingSteps } from "./utils/pickCloudOnboardingSteps";
 import { reportOnboardingRequirement } from "./utils/reportOnboardingRequirement";
-
-function requirementOf(step: CloudOnboardingStep): OnboardingRequirement {
-	return step === "account" ? "agent" : "github";
-}
 
 /**
  * Holds a cloud send until the person finished onboarding and the picked agent
@@ -45,19 +42,21 @@ export function useCloudOnboardingGate({
 		firstTime: boolean;
 		agentId: string;
 	} | null>(null);
-	const reported = useRef(new Set<OnboardingRequirement>());
-	const onboardingSeen = useRef(false);
+	const onboardingFinished = useRef(false);
 
 	const report = useCallback(
 		(
 			step: OnboardingRequirement,
 			properties: Parameters<typeof reportOnboardingRequirement>[1],
 		) => {
-			if (reported.current.has(step)) return;
-			reported.current.add(step);
-			reportOnboardingRequirement(step, properties);
+			if (
+				organizationId &&
+				firstThisSession(`${organizationId}:requirement:${step}`)
+			) {
+				reportOnboardingRequirement(step, properties);
+			}
 		},
-		[],
+		[organizationId],
 	);
 	const groups = useMemo(
 		() => (organizationId ? { $groups: { organization: organizationId } } : {}),
@@ -75,15 +74,25 @@ export function useCloudOnboardingGate({
 	);
 	const hasAgentAccount = accounts.isError ? false : accounts.hasAccount;
 
-	const hadEnvironment = useRef(hasEnvironment);
+	const lastEnvironment = useRef({ organizationId, hasEnvironment });
 	useEffect(() => {
-		if (hadEnvironment.current === false && hasEnvironment) {
+		const last = lastEnvironment.current;
+		if (
+			last.organizationId === organizationId &&
+			last.hasEnvironment === false &&
+			hasEnvironment
+		) {
 			report("environment", {
-				via: onboardingSeen.current ? "onboarding" : "product",
+				via: onboardingFinished.current ? "onboarding" : "product",
 			});
 		}
-		if (hasEnvironment !== undefined) hadEnvironment.current = hasEnvironment;
-	}, [hasEnvironment, report]);
+		if (
+			hasEnvironment !== undefined ||
+			last.organizationId !== organizationId
+		) {
+			lastEnvironment.current = { organizationId, hasEnvironment };
+		}
+	}, [organizationId, hasEnvironment, report]);
 
 	const check = useCallback(
 		(agentId: string) => {
@@ -100,10 +109,7 @@ export function useCloudOnboardingGate({
 				hasAgentAccount,
 				isAgentReady,
 			});
-			const started = cloudOnboardingStarted(onboarded, decision);
-			if (started) {
-				onboardingSeen.current = true;
-				track("cloud_onboarding_started", { ...started, ...groups });
+			if (onboarded === false && decision.kind !== "loading") {
 				for (const step of alreadyMetRequirements({
 					appInstalled: githubState?.appInstalled ?? false,
 					hasAgentAccount: hasAgentAccount ?? false,
@@ -111,6 +117,14 @@ export function useCloudOnboardingGate({
 				})) {
 					report(step, { via: "product" });
 				}
+			}
+			const started = cloudOnboardingStarted(onboarded, decision);
+			if (
+				started &&
+				organizationId &&
+				firstThisSession(`${organizationId}:started`)
+			) {
+				track("cloud_onboarding_started", { ...started, ...groups });
 			}
 			return applyCloudOnboardingDecision(decision, {
 				markOnboarded,
@@ -127,6 +141,7 @@ export function useCloudOnboardingGate({
 			hasAgentAccount,
 			hasEnvironment,
 			markOnboarded,
+			organizationId,
 			groups,
 			report,
 		],
@@ -135,9 +150,11 @@ export function useCloudOnboardingGate({
 	const firstTime = open?.firstTime ?? false;
 	const stepDone = useCallback(
 		(step: CloudOnboardingStep) => {
-			if (firstTime) report(requirementOf(step), { via: "onboarding" });
+			if (!firstTime) return;
+			if (step === "github") report("github", { via: "onboarding" });
+			else if (hasAgentAccount) report("agent", { via: "onboarding" });
 		},
-		[firstTime, report],
+		[firstTime, hasAgentAccount, report],
 	);
 	const accountAdded = useCallback(
 		({ agent, method }: AddedAgentAccount) => {
@@ -146,15 +163,16 @@ export function useCloudOnboardingGate({
 		[firstTime, report],
 	);
 	const finish = useCallback(() => {
+		if (firstTime) onboardingFinished.current = true;
 		markOnboarded();
 		setOpen(null);
-	}, [markOnboarded]);
+	}, [firstTime, markOnboarded]);
 	const cancel = useCallback(
 		(step: CloudOnboardingStep | null) => {
 			if (open?.firstTime) {
 				track("onboarding_skipped", {
 					flow: "pro",
-					step: step && requirementOf(step),
+					step: step === "account" ? "agent" : step,
 					...(step === "account" ? { agent: open.agentId } : {}),
 					...groups,
 					$set: { pro_onboarding_used: false },

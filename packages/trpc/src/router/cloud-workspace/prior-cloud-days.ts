@@ -4,7 +4,7 @@ import {
 	automationRuns,
 	cloudWorkspaces,
 } from "@superset/db/schema";
-import { and, eq, lt, notExists, sql } from "drizzle-orm";
+import { and, eq, lt, lte, notExists, sql } from "drizzle-orm";
 
 function startOfUtcDay(at: Date): Date {
 	return new Date(
@@ -12,10 +12,14 @@ function startOfUtcDay(at: Date): Date {
 	);
 }
 
-/** Deleted workspaces count. A workspace with an agent session was started by a Dev. */
+/**
+ * Deleted workspaces count. A run or Dev session that existed before a workspace
+ * started it; one that came later only reuses it. Nothing marks a workspace an
+ * agent made over MCP or the CLI, or a Dev box its session let go of, so those count.
+ */
 export async function priorCloudWorkspaceDays(
 	userId: string,
-	now: Date = new Date(),
+	createdAt: Date,
 ): Promise<number> {
 	const [row] = await db
 		.select({
@@ -25,18 +29,28 @@ export async function priorCloudWorkspaceDays(
 		.where(
 			and(
 				eq(cloudWorkspaces.createdByUserId, userId),
-				lt(cloudWorkspaces.createdAt, startOfUtcDay(now)),
+				lt(cloudWorkspaces.createdAt, startOfUtcDay(createdAt)),
 				notExists(
 					db
 						.select({ id: automationRuns.id })
 						.from(automationRuns)
-						.where(eq(automationRuns.cloudWorkspaceId, cloudWorkspaces.id)),
+						.where(
+							and(
+								eq(automationRuns.cloudWorkspaceId, cloudWorkspaces.id),
+								lte(automationRuns.createdAt, cloudWorkspaces.createdAt),
+							),
+						),
 				),
 				notExists(
 					db
 						.select({ id: agentSessions.id })
 						.from(agentSessions)
-						.where(eq(agentSessions.cloudWorkspaceId, cloudWorkspaces.id)),
+						.where(
+							and(
+								eq(agentSessions.cloudWorkspaceId, cloudWorkspaces.id),
+								lte(agentSessions.createdAt, cloudWorkspaces.createdAt),
+							),
+						),
 				),
 			),
 		);

@@ -50,7 +50,7 @@ type CreateContext = Pick<
 
 export function cloudCreateOrigin(
 	ctx: CreateContext,
-	fromOnboarding: boolean,
+	{ fromOnboarding, move }: { fromOnboarding: boolean; move: boolean },
 ): CloudCreateOrigin {
 	if (ctx.agentCaller) {
 		return (
@@ -64,6 +64,7 @@ export function cloudCreateOrigin(
 	if (ctx.sandboxCaller || ctx.client?.agent) {
 		return { trigger: "agent", surface };
 	}
+	if (move) return { trigger: "user", surface: "move" };
 	return { trigger: "user", surface: fromOnboarding ? "onboarding" : surface };
 }
 
@@ -72,6 +73,7 @@ interface CreatedCloudWorkspace {
 	organizationId: string;
 	projectId: string | null;
 	branch: string;
+	createdAt: Date;
 }
 
 export function sendCloudWorkspaceCreated({
@@ -85,7 +87,7 @@ export function sendCloudWorkspaceCreated({
 	origin: CloudCreateOrigin;
 	agent: string | null;
 }): Promise<void> {
-	const sent = priorCloudWorkspaceDays(userId)
+	const sent = priorCloudWorkspaceDays(userId, workspace.createdAt)
 		.then((days) => {
 			posthog.capture({
 				distinctId: userId,
@@ -151,10 +153,16 @@ export function cloudActivationTracking(
 		userId,
 		organizationId,
 		fromOnboarding,
-	}: { userId: string; organizationId: string; fromOnboarding: boolean },
+		move,
+	}: {
+		userId: string;
+		organizationId: string;
+		fromOnboarding: boolean;
+		move: boolean;
+	},
 ) {
 	const send = !ctx.client?.telemetryOff;
-	const origin = cloudCreateOrigin(ctx, fromOnboarding);
+	const origin = cloudCreateOrigin(ctx, { fromOnboarding, move });
 
 	return {
 		failed(error: unknown): never {

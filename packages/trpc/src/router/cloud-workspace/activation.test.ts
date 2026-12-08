@@ -29,12 +29,14 @@ const IDS = {
 	userId: "user-1",
 	organizationId: "org-1",
 	fromOnboarding: false,
+	move: false,
 };
 const WORKSPACE = {
 	id: "ws-1",
 	organizationId: "org-1",
 	projectId: "project-1",
 	branch: "fix/login",
+	createdAt: new Date("2026-12-08T10:00:00Z"),
 };
 
 function refusal(i18nKey: string) {
@@ -69,48 +71,64 @@ describe("cloudCreateFailureReason", () => {
 });
 
 describe("cloudCreateOrigin", () => {
+	const DESKTOP = { product: "desktop", version: "1.0.0" };
 	test.each([
-		["the desktop", PERSON, false, { trigger: "user", surface: "web" }],
-		[
-			"the onboarding modal",
-			{ ...PERSON, client: { product: "desktop", version: "1.0.0" } },
-			true,
-			{ trigger: "user", surface: "onboarding" },
-		],
-		[
-			"Slack",
-			{ ...PERSON, agentCaller: { transport: "mcp", label: "slack-agent" } },
-			false,
-			{ trigger: "user", surface: "slack" },
-		],
-		[
-			"a Dev",
-			{ ...PERSON, agentCaller: { transport: "mcp", label: "dev" } },
-			false,
-			{ trigger: "agent_task", surface: "dev" },
-		],
-		[
-			"an MCP agent with a label a person typed",
-			{ ...PERSON, agentCaller: { transport: "mcp", label: "constructor" } },
-			false,
-			{ trigger: "agent", surface: "mcp" },
-		],
-		[
-			"a CLI an agent runs",
-			{ ...PERSON, client: { product: "cli", version: "1.0.0", agent: true } },
-			true,
-			{ trigger: "agent", surface: "cli" },
-		],
-		[
-			"a cloud box",
-			{ ...PERSON, sandboxCaller: { workspaceId: "ws-0" } },
-			false,
-			{ trigger: "agent", surface: "web" },
-		],
-	])("labels a create from %s", (_, ctx, fromOnboarding, origin) => {
-		expect(cloudCreateOrigin(ctx as never, fromOnboarding)).toEqual(
-			origin as never,
-		);
+		{
+			from: "the web",
+			ctx: PERSON,
+			origin: { trigger: "user", surface: "web" },
+		},
+		{
+			from: "the onboarding modal",
+			ctx: { ...PERSON, client: DESKTOP },
+			fromOnboarding: true,
+			origin: { trigger: "user", surface: "onboarding" },
+		},
+		{
+			from: "a desktop move to cloud (the host sends no client header)",
+			ctx: PERSON,
+			move: true,
+			origin: { trigger: "user", surface: "move" },
+		},
+		{
+			from: "Slack",
+			ctx: {
+				...PERSON,
+				agentCaller: { transport: "mcp", label: "slack-agent" },
+			},
+			origin: { trigger: "user", surface: "slack" },
+		},
+		{
+			from: "a Dev",
+			ctx: { ...PERSON, agentCaller: { transport: "mcp", label: "dev" } },
+			origin: { trigger: "agent_task", surface: "dev" },
+		},
+		{
+			from: "an MCP agent with a label a person typed",
+			ctx: {
+				...PERSON,
+				agentCaller: { transport: "mcp", label: "constructor" },
+			},
+			origin: { trigger: "agent", surface: "mcp" },
+		},
+		{
+			from: "a CLI an agent runs",
+			ctx: { ...PERSON, client: { ...DESKTOP, product: "cli", agent: true } },
+			fromOnboarding: true,
+			origin: { trigger: "agent", surface: "cli" },
+		},
+		{
+			from: "a cloud box",
+			ctx: { ...PERSON, sandboxCaller: { workspaceId: "ws-0" } },
+			origin: { trigger: "agent", surface: "web" },
+		},
+	])("labels a create from $from", ({ ctx, fromOnboarding, move, origin }) => {
+		expect(
+			cloudCreateOrigin(ctx as never, {
+				fromOnboarding: fromOnboarding ?? false,
+				move: move ?? false,
+			}),
+		).toEqual(origin as never);
 	});
 });
 
