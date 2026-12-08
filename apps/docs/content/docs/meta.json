@@ -40,6 +40,7 @@
 		"supported-agents",
 		"agents/claude-code",
 		"agents/codex",
+		"agents/opencode",
 		"agent-sessions",
 		"keep-agents-running",
 		"agent-status",
