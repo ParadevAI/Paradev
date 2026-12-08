@@ -44,9 +44,12 @@ PR after each submission). Run the pre-flight below before step 1: it submits
 Android to Google's review at once.
 
 ```bash
-cd apps/mobile
-git fetch origin main && eas workflow:run release.yml --ref origin/main
+bun run release mobile                                  # step 1, from the repo root
+bun run release mobile review --whats-new "…"           # step 2, once iOS has processed
 ```
+
+`release mobile` fetches `main`, shows the version and commit it will build,
+and asks before it starts (`--yes` skips the prompt).
 
 Do not run `eas build` for a store build from a dev checkout. The local
 fingerprint differs from the one EAS computes (dependency paths, a leftover
@@ -57,14 +60,15 @@ iOS and Android run as separate jobs: each platform has its own build and
 submit job, named after the platform, and a failure in one does not stop the
 other. To retry only a failed submission, submit the existing build:
 `eas submit -p android --profile release --id <build id>`. To rebuild only one
-platform, add `--input platform=ios` or `--input platform=android`, and pass
-the first run's commit as `--ref`, not `origin/main`, so both platforms ship
-the same source and version. `eas workflow:view <run id>` shows that commit
-(`git_commit_hash` in each build job's outputs).
+platform, run `bun run release mobile --platform android --ref <commit>` (or
+`ios`) with the first run's commit, so both platforms ship the same source and
+version. `eas workflow:view <run id>` shows that commit (`git_commit_hash` in
+each build job's outputs).
 
 Once App Store Connect has processed the iOS build, run **Submit iOS for App
-Review** from the Actions tab with the "What's New" text and, optionally, a
-build number (default: the newest processed build). After a reviewer on the
+Review** with `bun run release mobile review --whats-new "…"` (or from the
+Actions tab), optionally with `--build <number>` (default: the newest
+processed build) and `--dry-run`. After a reviewer on the
 `mobile-release` environment approves the run, `scripts/submit-review.ts`:
 
 1. pushes the listing and App Review notes (`eas metadata:push`, with the

@@ -31,6 +31,8 @@ step). One entry point: **`bun run release`**.
 | `bun run release cli [version]` | CLI-only hotfix **between** desktop releases → plain patch above the current CLI. |
 | `… --daemon` | Also ship a pty-daemon fix (patch-bumps it on `0.x`). |
 | `bun run release check` | Verify versions are unified (exit 1 on drift). |
+| `bun run release mobile` | Mobile store release: builds iOS and Android on EAS from `main`. See `apps/mobile/RELEASE.md`. |
+| `bun run release mobile review --whats-new "…"` | Sends the uploaded iOS build to App Review. |
 
 `version` for a desktop release is `MAJOR.MINOR.PATCH` (or omit for the
 patch/minor/major menu). See `bun run release desktop --help`.
