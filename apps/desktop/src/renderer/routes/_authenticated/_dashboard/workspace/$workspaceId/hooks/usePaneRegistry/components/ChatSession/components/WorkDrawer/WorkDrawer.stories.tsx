@@ -1,9 +1,10 @@
-import { msg } from "@lingui/core/macro";
+import { msg, plural } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { UserMessage } from "@superset/chat/protocol";
 import { i18n } from "@superset/i18n";
 import { useRef, useState } from "react";
 import {
+	expectInsideBox,
 	expectNoSqueezedText,
 	expectReachableByTab,
 	expectSoundLayout,
@@ -20,6 +21,7 @@ import {
 	withAttachment,
 	withPaste,
 } from "./fixtures";
+import { expectRowActionsShown } from "./utils/expectRowActionsShown";
 import { WorkDrawer } from "./WorkDrawer";
 
 const meta = {
@@ -88,12 +90,31 @@ export const TwelvePromptsScroll: Story = {
 	},
 };
 
-const actionsShown = (row: HTMLElement) =>
-	waitFor(() => {
-		const actions = row.querySelector("[data-row-actions]");
-		if (!actions) throw new Error("row actions missing");
-		expect(getComputedStyle(actions).opacity).toBe("1");
-	});
+const expectEveryRowsActions = async (
+	canvasElement: HTMLElement,
+	steerLabel: "text" | "icon",
+) => {
+	for (const row of within(canvasElement).getAllByRole("option")) {
+		await expectRowActionsShown(row, steerLabel);
+	}
+	expectInsideBox(drawer(canvasElement));
+};
+
+export const ActionsAtRest: Story = {
+	args: {
+		queue: queueOf([
+			prompt("q1", LONG_PROMPT),
+			withAttachment("q2", "Match this screenshot", "settings-page.png"),
+			prompt("q3", UNBROKEN_PROMPT),
+		]),
+	},
+	play: ({ canvasElement }) => expectEveryRowsActions(canvasElement, "text"),
+};
+
+export const ActionsAtRestGerman: Story = {
+	...ActionsAtRest,
+	globals: { locale: "de" },
+};
 
 const steerTooltipShown = () =>
 	waitFor(() =>
@@ -114,16 +135,14 @@ export const RowFocused: Story = {
 		const [first, second] = rows;
 		if (!first || !second) throw new Error("rows missing");
 		first.focus();
-		await actionsShown(first);
 		const names = [
 			i18n._(msg({ message: "Steer" })),
-			i18n._(msg({ message: "Edit" })),
 			i18n._(msg({ message: "Remove queued message" })),
+			i18n._(msg({ message: "More actions" })),
 		];
 		for (const name of names) {
 			await userEvent.tab();
 			await expect(within(first).getByRole("button", { name })).toHaveFocus();
-			await actionsShown(first);
 			if (name === names[0]) await steerTooltipShown();
 		}
 		await userEvent.tab();
@@ -203,13 +222,18 @@ export const WithAttachments240German: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		expectSoundLayout(drawer(canvasElement));
-		expectNoSqueezedText(drawer(canvasElement), READABLE_PROMPT_PX);
-		const marks = drawer(canvasElement).querySelectorAll(
-			"[data-attachment-count]",
-		);
-		await expect([...marks].map((mark) => mark.textContent)).toEqual([
-			"1",
-			"2",
+		await expectEveryRowsActions(canvasElement, "icon");
+		const files = (count: number) =>
+			i18n._(
+				msg({ message: plural(count, { one: "# file", other: "# files" }) }),
+			);
+		await expect(
+			within(canvasElement)
+				.getAllByRole("option")
+				.map((row) => row.getAttribute("aria-label")),
+		).toEqual([
+			`Passe den Abstand an, ${files(1)}`,
+			`Fix the retry, ${files(2)}`,
 		]);
 	},
 };
@@ -296,11 +320,6 @@ export const ManyPausedPrompts: Story = {
 	play: async ({ canvasElement }) => expectSoundLayout(drawer(canvasElement)),
 };
 
-const narrowPlay: Story["play"] = async ({ canvasElement }) => {
-	expectSoundLayout(drawer(canvasElement));
-	expectNoSqueezedText(drawer(canvasElement), READABLE_PROMPT_PX);
-};
-
 export const Narrow: Story = {
 	parameters: { paneWidth: 320 },
 	args: {
@@ -309,8 +328,14 @@ export const Narrow: Story = {
 			pausedByShutdown: true,
 		}),
 	},
-	play: narrowPlay,
+	play: async ({ canvasElement }) => {
+		expectSoundLayout(drawer(canvasElement));
+		expectNoSqueezedText(drawer(canvasElement), READABLE_PROMPT_PX);
+		await expectEveryRowsActions(canvasElement, "icon");
+	},
 };
+
+export const NarrowGerman: Story = { ...Narrow, globals: { locale: "de" } };
 
 export const Narrow240: Story = {
 	parameters: { paneWidth: 240 },
@@ -320,6 +345,7 @@ export const Narrow240: Story = {
 	play: async ({ canvasElement }) => {
 		expectSoundLayout(drawer(canvasElement));
 		await rowsShareLeftEdge(canvasElement);
+		await expectEveryRowsActions(canvasElement, "icon");
 	},
 };
 
@@ -392,7 +418,6 @@ const removeWithKeyboard = async (row: HTMLElement) => {
 	row.focus();
 	await userEvent.tab();
 	await userEvent.tab();
-	await userEvent.tab();
 	await expect(
 		within(row).getByRole("button", {
 			name: i18n._(msg({ message: "Remove queued message" })),
@@ -462,6 +487,12 @@ export const SavedEditFocusesRow: Story = {
 		row.focus();
 		await userEvent.tab();
 		await userEvent.tab();
+		await userEvent.tab();
+		await userEvent.keyboard("{Enter}");
+		const edit = await within(document.body).findByRole("menuitem", {
+			name: i18n._(msg({ message: "Edit" })),
+		});
+		await waitFor(() => expect(edit).toHaveFocus());
 		await userEvent.keyboard("{Enter}");
 		const editor = await canvas.findByRole("textbox", {
 			name: i18n._(msg({ message: "Edit queued message" })),

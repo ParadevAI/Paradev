@@ -2,13 +2,14 @@ import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { countLines, firstLine, userMessageText } from "@superset/chat/core";
 import type { UserMessage } from "@superset/chat/protocol";
-import { ArrowUp, Paperclip, Pencil, Trash2 } from "lucide-react";
+import { CornerDownRight, Paperclip, Trash2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import {
 	attachmentDisplayName,
 	parseAttachmentTags,
 } from "../../../../utils/attachmentTags";
 import { RowAction } from "./components/RowAction";
+import { RowMoreMenu } from "./components/RowMoreMenu";
 
 export function QueuedPromptRow({
 	rowKey,
@@ -72,7 +73,7 @@ export function QueuedPromptRow({
 		<div
 			aria-label={files ? `${label}, ${files}` : label}
 			aria-selected={tabbable}
-			className="group/row @container relative flex min-h-7 items-center gap-2 rounded-md px-2 text-sm transition-colors focus-within:bg-muted hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]"
+			className="@container flex min-h-7 items-center gap-2 rounded-md @max-[12rem]:gap-1 pr-1 pl-2 text-sm transition-colors focus-within:bg-muted hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]"
 			data-drawer-stop={rowKey}
 			ref={rowRef}
 			role="option"
@@ -108,7 +109,7 @@ export function QueuedPromptRow({
 			{count > 0 && !editing && (
 				<span
 					aria-hidden
-					className="flex shrink-0 items-center gap-0.5 text-muted-foreground/70 text-xs tabular-nums"
+					className="flex shrink-0 items-center gap-0.5 text-muted-foreground/70 text-xs tabular-nums @max-[12rem]:hidden"
 					data-attachment-count
 					title={files}
 				>
@@ -122,23 +123,14 @@ export function QueuedPromptRow({
 				</span>
 			)}
 			{actionable && !editing && (
-				<div
-					className="absolute inset-y-0.5 right-0.5 flex items-center gap-0.5 rounded-r bg-[linear-gradient(to_right,transparent,var(--muted)_1.25rem)] pr-1 pl-6 opacity-0 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100"
-					data-row-actions
-				>
+				<div className="flex shrink-0 items-center gap-0.5" data-row-actions>
 					<RowAction
-						icon={ArrowUp}
+						icon={CornerDownRight}
 						label={t({ message: "Steer" })}
 						onClick={() => onSteer(prompt.id)}
+						showLabel
 						tabbable={tabbable}
 						tooltip={t({ message: "Stop the agent and send this now" })}
-					/>
-					<RowAction
-						icon={Pencil}
-						label={t({ message: "Edit" })}
-						onClick={onEdit}
-						tabbable={tabbable}
-						tooltip={t({ message: "Edit" })}
 					/>
 					<RowAction
 						icon={Trash2}
@@ -147,6 +139,7 @@ export function QueuedPromptRow({
 						tabbable={tabbable}
 						tooltip={t({ message: "Remove" })}
 					/>
+					<RowMoreMenu onEdit={onEdit} tabbable={tabbable} />
 				</div>
 			)}
 		</div>
