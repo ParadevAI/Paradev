@@ -9,7 +9,7 @@ const meta = {
 	decorators: [
 		(Story) => (
 			<div className="bg-background p-4 pt-24">
-				<StoryEditor text="the backoff notes">
+				<StoryEditor label="Message" text="the backoff notes">
 					<div className="px-2 pt-2">
 						<Story />
 					</div>

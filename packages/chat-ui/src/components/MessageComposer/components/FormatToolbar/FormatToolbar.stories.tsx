@@ -15,7 +15,7 @@ const meta = {
 	component: FormatToolbar,
 	decorators: [
 		(Story) => (
-			<StoryEditor text="Ship the relay fix in the next canary">
+			<StoryEditor label="Message" text="Ship the relay fix in the next canary">
 				<Story />
 			</StoryEditor>
 		),

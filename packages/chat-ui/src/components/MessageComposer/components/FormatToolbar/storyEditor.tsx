@@ -15,9 +15,11 @@ import { COMPOSER_THEME } from "../../../PromptInput/theme";
 /** A bare rich-text editor with one paragraph, for the toolbar stories to act on. */
 export function StoryEditor({
 	children,
+	label,
 	text,
 }: {
 	children: ReactNode;
+	label: string;
 	text: string;
 }) {
 	return (
@@ -41,7 +43,7 @@ export function StoryEditor({
 				<RichTextPlugin
 					contentEditable={
 						<ContentEditable
-							aria-label="Message"
+							aria-label={label}
 							className="min-h-16 px-3 py-2 text-sm outline-none"
 						/>
 					}
