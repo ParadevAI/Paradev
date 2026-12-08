@@ -682,9 +682,9 @@ export const cloudWorkspaceRouter = {
 		.input(
 			z.object({ id: z.string().uuid(), wake: z.boolean().default(false) }),
 		)
-		.mutation(async ({ ctx, input }) => {
-			const row = await loadReadyWorkspace(ctx, input.id);
+		.mutation(({ ctx, input }) => {
 			const grant = async () => {
+				const row = await loadReadyWorkspace(ctx, input.id);
 				const address = await addressSandbox(
 					row,
 					input.wake ? "wake" : "address",
