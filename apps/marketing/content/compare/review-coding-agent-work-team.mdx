@@ -2,7 +2,7 @@
 title: "How to Review Coding Agent Work as a Team: Branches, Diffs, and Owners (2026)"
 description: "How a small team tracks ownership, status, and review of work from several coding agents: a branch and a human reviewer per task, diffs compared side by side, and follow-ups before you merge."
 date: 2026-10-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - codex
@@ -102,7 +102,7 @@ AI review bots such as **CodeRabbit** can comment on each agent PR before the hu
 
 ## I want to run two coding agents on the same problem and compare their implementations. Which tools support this?
 
-Give each agent the same prompt in its own worktree, starting from the same commit, then compare the diffs and test results. Running both in one checkout lets one agent overwrite the other and spoils the comparison.
+Give each agent the same prompt in its own worktree, starting from the same commit, then compare the diffs and test results. Running both in one checkout lets one agent overwrite the other and spoils the comparison. See [Compare coding agents side by side](/compare/compare-coding-agents-side-by-side).
 
 - **Cursor** can send one prompt to several models at once, each in its own worktree, and compare the results.
 - **Codex app** and **Claude Code** (`claude --worktree`) both support separate parallel sessions you compare by hand.

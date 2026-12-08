@@ -13,7 +13,7 @@
 		"pretest:stories": "bun run generate",
 		"test": "bun test",
 		"test:stories": "vitest run --project=storybook",
-		"test:screenshots": "vitest run --project=screenshots $(grep -rl --include='*.stories.tsx' '\"screenshot\"' ../desktop/src | xargs -n1 basename)",
+		"test:screenshots": "vitest run --project=screenshots --reporter=default $(grep -rl --include='*.stories.tsx' '\"screenshot\"' ../desktop/src | xargs -n1 basename)",
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
 	},
 	"devDependencies": {

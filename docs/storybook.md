@@ -288,6 +288,29 @@ Server components, pages that fetch data on the server, and code that imports `n
 - To leave a story out of the tests, set `tags: ["!test"]` and write the reason in a comment.
   Use this only for a story that cannot be made stable, such as a live animation.
 
+### Default checks
+
+Two checks run on every pull request. They only report for now. Each one has a switch in
+`apps/storybook/.storybook/checks/config.ts`. Set the switch to `true` to make the check fail CI.
+
+| Check | What it does | Where the result shows | Switch |
+| --- | --- | --- | --- |
+| Layout | After each story and its `play` function, runs the layout checks from `apps/desktop/src/renderer/lib/storybook/layoutChecks` on the story canvas: no element outside the canvas, no text of three or more words narrower than 64 px, no horizontal page scroll. | A list (story id, check, element) at the end of `bun run test:stories`, and in the summary of the CI job **Stories**. | `LAYOUT_CHECKS_BLOCK` |
+| Story coverage | Lists each component folder in the desktop chat folders and `packages/chat-ui` that has no `.stories.tsx` file. | The output of `apps/storybook/storyCoverage/storyCoverage.test.ts` in the CI job **Test**. | `STORY_COVERAGE_BLOCKS` |
+
+A story that calls `expectSoundLayout` or another layout check in its `play` function still fails
+on a problem. The switch does not change that.
+
+To turn the layout check off for one story or a whole file, give the reason:
+
+```tsx
+parameters: { layoutChecks: { skip: "The toast is fixed to the window, not the canvas" } },
+```
+
+A component folder that cannot have a story yet goes in
+`apps/storybook/storyCoverage/allowList.ts`, with the blocker. Remove the entry when the story
+exists.
+
 ## Screenshot tests
 
 A trial. A few desktop chat stories are also compared with a stored picture, so a change that
@@ -338,7 +361,7 @@ threshold to make a story pass: find what moves.
 - A desktop component with three or more visual states.
 - A bug in how a state looks: add the state as a story with the fix.
 
-This is a review rule. CI does not check it.
+This is a review rule. CI reports chat components without a story (see "Default checks").
 
 ## When a story shows a defect
 
