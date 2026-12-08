@@ -130,9 +130,9 @@ import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedSt
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import {
+	dropLaunch,
 	LAUNCH_BACKSTOP_MS,
 	launchStage,
-	takeQueuedText,
 } from "./utils/pendingLaunch";
 import { sendQueued } from "./utils/sendQueued";
 
@@ -252,6 +252,7 @@ export function WorkspaceScreen() {
 		launch,
 		rows,
 		failed: cloud?.status === "failed",
+		unreachable: sandboxUnreachable,
 		hostAnswered: host !== null,
 	});
 	const launching = stage === "starting" || stage === "answered";
@@ -534,19 +535,19 @@ export function WorkspaceScreen() {
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
 	useEffect(() => {
-		if (!id || !launch || stage === null || stage === "starting") return;
+		if (!id) return;
 		const end = () => {
-			usePendingCloudCreatesStore.getState().put(id, { launch: null });
-			if (stage === "chat") return;
-			const text = takeQueuedText(launch.sessionId);
+			const text = dropLaunch(id, stage === "chat");
 			if (!text) return;
 			if (composerRef.current) composerRef.current.appendDraft(text);
-			else Alert.alert(t({ message: "Could not send" }), text);
+			else
+				Alert.alert(t({ message: `These messages were not sent:\n\n${text}` }));
 		};
-		if (stage !== "answered") return end();
+		if (stage === "chat" || stage === "ended") return end();
+		if (stage !== "answered") return;
 		const timer = setTimeout(end, LAUNCH_BACKSTOP_MS);
 		return () => clearTimeout(timer);
-	}, [id, launch, stage, t]);
+	}, [id, stage, t]);
 	const sessionsUnknown =
 		!terminalsReady || terminalsFailed || (cloud !== null && isResolving);
 	const knownKind: SessionTabKind | null = activeRow
@@ -1404,8 +1405,6 @@ export function WorkspaceScreen() {
 				) : launching && launch && id ? (
 					<StoredChatView
 						history="loaded"
-						hostUrl={undefined}
-						onRetry={retrySandbox}
 						onRetryHistory={retrySandbox}
 						onTap={dismissComposer}
 						pendingPrompts={[

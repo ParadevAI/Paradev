@@ -21507,6 +21507,13 @@ msgstr "これらはベースブランチでつながっているため、それ
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "これらのフォルダにはファイルが残っていますが、新しい Paradev に自動では移行されませんでした。"
 
+msgid "These messages were not sent:\n"
+"\n"
+"{text}"
+msgstr "これらのメッセージは送信されませんでした:\n"
+"\n"
+"{text}"
+
 msgid "These ports are still in use"
 msgstr "これらのポートはまだ使用中です"
 

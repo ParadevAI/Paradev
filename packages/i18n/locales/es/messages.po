@@ -21507,6 +21507,13 @@ msgstr "Están enlazados por rama base, así que cada uno se fusiona en el que t
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "Estas carpetas aún tienen tus archivos, pero no se pasaron solas al nuevo Paradev."
 
+msgid "These messages were not sent:\n"
+"\n"
+"{text}"
+msgstr "Estos mensajes no se enviaron:\n"
+"\n"
+"{text}"
+
 msgid "These ports are still in use"
 msgstr "Estos puertos siguen en uso"
 

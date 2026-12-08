@@ -21507,6 +21507,13 @@ msgstr "Deze zijn gekoppeld via de basisbranch, dus elke wordt gemerged in die e
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "Deze mappen bevatten nog je bestanden, maar zijn niet vanzelf naar het nieuwe Paradev overgezet."
 
+msgid "These messages were not sent:\n"
+"\n"
+"{text}"
+msgstr "Deze berichten zijn niet verzonden:\n"
+"\n"
+"{text}"
+
 msgid "These ports are still in use"
 msgstr "Deze poorten zijn nog in gebruik"
 

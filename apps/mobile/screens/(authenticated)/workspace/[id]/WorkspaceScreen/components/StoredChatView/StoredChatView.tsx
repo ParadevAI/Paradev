@@ -34,12 +34,12 @@ export function StoredChatView({
 	onTap,
 }: {
 	workspaceId: string;
-	hostUrl: string | undefined;
+	hostUrl?: string;
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
 	status: "starting" | "waking" | "connecting" | "reconnecting";
 	history: "loaded" | "failed" | "retrying";
-	onRetry: () => void;
+	onRetry?: () => void;
 	onRetryHistory: () => void;
 	onTap?: () => void;
 }) {
@@ -102,7 +102,7 @@ export function StoredChatView({
 			<ConnectionPill
 				detail={pill.detail}
 				label={pill.label}
-				onRetry={status === "starting" ? undefined : onRetry}
+				onRetry={onRetry}
 				top={headerHeight + 8}
 				trailing={pill.trailing}
 			/>

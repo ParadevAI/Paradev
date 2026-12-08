@@ -23,7 +23,7 @@ import { apiClient } from "@/lib/trpc/client";
 import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
-import { usePendingPromptsStore } from "@/screens/(authenticated)/workspace/[id]/stores/pendingPromptsStore";
+import { dropLaunch } from "@/screens/(authenticated)/workspace/[id]/WorkspaceScreen/utils/pendingLaunch";
 import { provisioningRow } from "./utils/provisioningRow";
 
 interface CreateCloudWorkspaceArgs {
@@ -84,7 +84,6 @@ export function useCreateCloudWorkspace() {
 				environmentId,
 				branch,
 				prompt: prompt || null,
-				now: new Date(),
 			});
 			usePendingCloudCreatesStore.getState().put(id, { row, launch });
 			// Seed the list before navigating: the workspace screen decides
@@ -94,9 +93,7 @@ export function useCreateCloudWorkspace() {
 				rows ? [row, ...rows] : [row],
 			);
 			router.push(
-				launch
-					? `/(authenticated)/workspace/${id}?tab=${launch.sessionId}`
-					: `/(authenticated)/workspace/${id}`,
+				`/(authenticated)/workspace/${id}${launch ? `?tab=${launch.sessionId}` : ""}`,
 			);
 			const creating = apiClient.cloudWorkspace.create.mutate({
 				organizationId,
@@ -117,10 +114,7 @@ export function useCreateCloudWorkspace() {
 					: {}),
 			});
 			return creating.catch((error: unknown) => {
-				usePendingCloudCreatesStore
-					.getState()
-					.put(id, { row: null, launch: null });
-				if (launch) usePendingPromptsStore.getState().clear(launch.sessionId);
+				dropLaunch(id);
 				queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) =>
 					rows?.filter((listed) => listed.id !== id),
 				);

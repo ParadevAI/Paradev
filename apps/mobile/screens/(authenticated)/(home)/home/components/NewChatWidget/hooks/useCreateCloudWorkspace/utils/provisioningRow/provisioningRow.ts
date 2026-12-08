@@ -7,15 +7,14 @@ export function provisioningRow({
 	environmentId,
 	branch,
 	prompt,
-	now,
 }: {
 	id: string;
 	organizationId: string;
 	environmentId: string;
 	branch: string | null;
 	prompt: string | null;
-	now: Date;
 }): CloudWorkspaceRow {
+	const now = new Date();
 	return {
 		id,
 		organizationId,

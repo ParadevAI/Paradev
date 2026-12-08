@@ -21507,6 +21507,13 @@ msgstr "Они связаны базовой веткой, поэтому каж
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "В этих папках всё ещё есть ваши файлы, но они не перенеслись в новый Paradev автоматически."
 
+msgid "These messages were not sent:\n"
+"\n"
+"{text}"
+msgstr "Эти сообщения не были отправлены:\n"
+"\n"
+"{text}"
+
 msgid "These ports are still in use"
 msgstr "Эти порты ещё используются"
 

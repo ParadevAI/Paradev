@@ -21501,6 +21501,13 @@ msgstr "Вони пов'язані базовою гілкою, тож коже�
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "У цих папках досі є ваші файли, але вони не перенеслися в новий Paradev самі."
 
+msgid "These messages were not sent:\n"
+"\n"
+"{text}"
+msgstr "Ці повідомлення не було надіслано:\n"
+"\n"
+"{text}"
+
 msgid "These ports are still in use"
 msgstr "Ці порти досі використовуються"
 

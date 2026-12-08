@@ -21507,6 +21507,13 @@ msgstr "Elles sont liées par leur branche de base : chacune est fusionnée dans
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "Ces dossiers contiennent toujours vos fichiers, mais ils n’ont pas été transférés seuls vers le nouveau Paradev."
 
+msgid "These messages were not sent:\n"
+"\n"
+"{text}"
+msgstr "Ces messages n’ont pas été envoyés :\n"
+"\n"
+"{text}"
+
 msgid "These ports are still in use"
 msgstr "Ces ports sont toujours utilisés"
 

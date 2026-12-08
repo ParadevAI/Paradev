@@ -7,7 +7,7 @@ export interface PendingCloudLaunch {
 	prompt: string;
 }
 
-export interface PendingCloudCreate {
+interface PendingCloudCreate {
 	row: CloudWorkspaceRow | null;
 	launch: PendingCloudLaunch | null;
 }
@@ -29,3 +29,18 @@ export const usePendingCloudCreatesStore = create<PendingCloudCreatesStore>()(
 			}),
 	}),
 );
+
+export function withPendingCloudCreates(
+	rows: CloudWorkspaceRow[],
+	organizationId: string,
+): CloudWorkspaceRow[] {
+	const unlisted = Object.values(
+		usePendingCloudCreatesStore.getState().byId,
+	).flatMap(({ row }) =>
+		row?.organizationId === organizationId &&
+		!rows.some((listed) => listed.id === row.id)
+			? [row]
+			: [],
+	);
+	return unlisted.length === 0 ? rows : [...unlisted, ...rows];
+}

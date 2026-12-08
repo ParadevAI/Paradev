@@ -21507,6 +21507,13 @@ msgstr "它们通过基础分支相连，因此每一个都会合并到它下面
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "这些文件夹中仍有你的文件，但没有自动迁移到新版 Paradev。"
 
+msgid "These messages were not sent:\n"
+"\n"
+"{text}"
+msgstr "以下消息未发送：\n"
+"\n"
+"{text}"
+
 msgid "These ports are still in use"
 msgstr "这些端口仍在使用中"
 
