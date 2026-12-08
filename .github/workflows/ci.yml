@@ -268,7 +268,12 @@ jobs:
         id: screenshots
         continue-on-error: true
         working-directory: apps/storybook
-        run: bun run test:screenshots
+        run: |
+          bun run test:screenshots --reporter=json --outputFile.json=screenshot-diffs/results.json
+          jq -e '.numTotalTests > 0' screenshot-diffs/results.json > /dev/null || {
+            echo "::error::No screenshot test ran"
+            exit 1
+          }
 
       - name: Report changed screenshots
         if: steps.screenshots.outcome == 'failure'

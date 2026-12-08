@@ -49,7 +49,12 @@ export default defineConfig({
 						expect: {
 							toMatchScreenshot: {
 								resolveScreenshotPath: ({ arg, ext, platform, root }) =>
-									path.join(root, "__screenshots__", platform, `${arg}${ext}`),
+									path.join(
+										root,
+										"__screenshots__",
+										process.env.CI === "true" ? platform : `local-${platform}`,
+										`${arg}${ext}`,
+									),
 								resolveDiffPath: ({ arg, ext, root }) =>
 									path.join(root, "screenshot-diffs", `${arg}${ext}`),
 							},

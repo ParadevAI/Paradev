@@ -333,8 +333,9 @@ caret and uses UTC and `en-US`. A story in another locale sets `globals: { local
 Keep the set small: the step runs in about 20 seconds on CI for 21 stories.
 
 **Run it.** `bun run --cwd apps/storybook test:screenshots` (run `generate` there first on a clean
-checkout). Fonts differ between machines, so only the CI runner makes the baselines. A local run
-writes its own pictures to `__screenshots__/<platform>`, which git ignores.
+checkout). Fonts differ between machines, so only the CI runner makes the baselines. A run
+without `CI=true` writes its own pictures to `__screenshots__/local-<platform>`, which git
+ignores, so a local run on Linux cannot change the CI baselines.
 
 **Update a baseline in a pull request.** When CI step "Compare story screenshots" reports a
 change, the job summary lists the stories and the `story-screenshot-diffs` artifact has the new

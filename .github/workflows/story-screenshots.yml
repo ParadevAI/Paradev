@@ -6,14 +6,13 @@ on:
   pull_request:
     types: [labeled]
 
-concurrency:
-  group: story-screenshots-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
-
 jobs:
   update:
     name: Update story screenshots
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'update-screenshots'
+    concurrency:
+      group: story-screenshots-${{ github.head_ref || github.ref_name }}${{ github.event_name == 'pull_request' && github.event.label.name != 'update-screenshots' && format('-{0}', github.run_id) || '' }}
+      cancel-in-progress: false
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     permissions:
