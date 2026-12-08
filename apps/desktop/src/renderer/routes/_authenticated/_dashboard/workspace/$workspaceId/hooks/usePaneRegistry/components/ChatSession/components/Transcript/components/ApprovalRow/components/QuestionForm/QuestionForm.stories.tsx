@@ -18,7 +18,7 @@ const MIN_ANSWER_WIDTH = 96;
 const width =
 	(className: string): Decorator =>
 	(Story) => (
-		<div className={className}>
+		<div className={className} data-pane>
 			<Story />
 		</div>
 	);
@@ -84,6 +84,17 @@ export const NarrowPane: Story = {
 	decorators: [width("w-80")],
 	args: { form: mixedForm, item: answered(mixedForm, MIXED_ANSWERS) },
 	play: answersFit,
+};
+
+export const NarrowPane240: Story = {
+	decorators: [width("w-60")],
+	args: { form: mixedForm, item: answered(mixedForm, MIXED_ANSWERS) },
+	play: answersFit,
+};
+
+export const NarrowPaneGerman: Story = {
+	...NarrowPane,
+	globals: { locale: "de" },
 };
 
 export const WidePane: Story = {
