@@ -10,11 +10,14 @@ import {
 	CLOUD_WORKSPACE_PROVISION_TRANSACTION,
 	FEATURE_FLAGS,
 } from "@superset/shared/constants";
-import { sandboxWorkspaceDrive } from "@superset/shared/sandbox/contract";
+import {
+	SANDBOX_TEMPLATE_DRIVE_PATTERN,
+	sandboxWorkspaceDrive,
+} from "@superset/shared/sandbox/contract";
 import { eq } from "drizzle-orm";
 import { posthog } from "../../lib/analytics";
 import { controlTags } from "../../lib/control-log";
-import { organizationFlagEnabled } from "../../lib/feature-flags";
+import { personFlag } from "../../lib/feature-flags";
 import { nudge } from "../../lib/realtime";
 import {
 	bootPhases,
@@ -26,7 +29,7 @@ import {
 	settleSandbox,
 	stopSandbox,
 } from "../../lib/sandbox";
-import { newWorkspaceTemplate } from "../../lib/sandbox/environment-build";
+import { currentTemplate } from "../../lib/sandbox/environment-build";
 import {
 	OVERLAY_ROOT_REGION,
 	overlayRootEnabled,
@@ -126,26 +129,29 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 				columns: { region: true, sourceKind: true, sourceRef: true },
 				where: eq(environments.id, row.environmentId),
 			}),
-			newWorkspaceTemplate(row.environmentId),
+			currentTemplate(row.environmentId),
 			overlayRootEnabled(row.organizationId),
-			organizationFlagEnabled(
+			personFlag(
 				posthog,
 				FEATURE_FLAGS.SANDBOX_DRIVE_ENVIRONMENT,
 				row.organizationId,
 				{
 					organization_id: row.organizationId,
 					environment_id: row.environmentId,
-					...(row.createdByUserId ? { user_id: row.createdByUserId } : {}),
+					user_id: row.createdByUserId ?? "",
 				},
 			),
 		]);
 	if (!environment) return unchanged;
 	// An environment saved from a drive has no golden to fall back to.
-	const templateOnly = template === environment.sourceRef;
+	const templateOnly = SANDBOX_TEMPLATE_DRIVE_PATTERN.test(
+		environment.sourceRef,
+	);
+	// A missing environment flag leaves the organization flag to decide.
 	if (
 		!row.workspaceDrive &&
 		!templateOnly &&
-		!(overlayRoot && environmentDrive)
+		!(overlayRoot && environmentDrive !== false)
 	) {
 		return unchanged;
 	}

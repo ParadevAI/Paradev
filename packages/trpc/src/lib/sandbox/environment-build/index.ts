@@ -13,7 +13,6 @@ export {
 	currentGolden,
 	currentTemplate,
 	markGoldenDeleted,
-	newWorkspaceTemplate,
 	recordReplacedGolden,
 	restoreGolden,
 	undeletedGoldens,

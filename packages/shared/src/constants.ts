@@ -214,7 +214,7 @@ export const FEATURE_FLAGS = {
 	SANDBOX_BOX_LOGS: "sandbox-box-logs",
 	/** Per organization: builds make a template drive beside the golden, and new workspaces may use drives. */
 	SANDBOX_OVERLAY_ROOT: "sandbox-overlay-root",
-	/** Person properties `organization_id`, `environment_id`, `user_id`: new workspaces start on the template drive. */
+	/** Person properties `organization_id`, `environment_id`, `user_id`. Off keeps a golden; absent leaves it to the organization flag. */
 	SANDBOX_DRIVE_ENVIRONMENT: "sandbox-drive-environment",
 	/**
 	 * Moving a workspace and its chats to the cloud or to another computer:

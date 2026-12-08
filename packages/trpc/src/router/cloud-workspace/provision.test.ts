@@ -27,16 +27,15 @@ let environment = {
 	sourceKind: "image",
 	sourceRef: "superset-hostsvc",
 };
-let environmentDrive = true;
+let environmentDrive: boolean | undefined = true;
 const driveFlagAsks: unknown[] = [];
-let creator: string | null = "user_1";
-stub(environmentBuild, { newWorkspaceTemplate: async () => template });
+stub(environmentBuild, { currentTemplate: async () => template });
 stub(db.query.environments, { findFirst: async () => environment });
 const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
 stub(featureFlags, {
-	organizationFlagEnabled: async (...args: unknown[]) => {
-		if (args[1] !== "sandbox-drive-environment") return overlayRoot;
-		driveFlagAsks.push(args.slice(2));
+	organizationFlagEnabled: async () => overlayRoot,
+	personFlag: async (...args: unknown[]) => {
+		driveFlagAsks.push(args.slice(1));
 		return environmentDrive;
 	},
 });
@@ -45,7 +44,7 @@ stub(db.query.cloudWorkspaces, {
 		id: "ws_1",
 		organizationId: "org_1",
 		environmentId: "env_1",
-		createdByUserId: creator,
+		createdByUserId: "user_1",
 		status: "provisioning",
 		providerSandboxId: "ws-box",
 	}),
@@ -147,7 +146,7 @@ describe("a provision under the sandbox-overlay-root flag", () => {
 		overlayRoot = false;
 	});
 
-	test("with the environment's switch off, a golden environment with a template keeps the old layout; one saved from a drive still gets its drive", async () => {
+	test("with the environment's switch off, a golden environment keeps the old layout; with it missing, the organization flag decides; one saved from a drive gets its drive", async () => {
 		claimError = new Error("stop after the claim");
 		overlayRoot = true;
 		environmentDrive = false;
@@ -159,6 +158,7 @@ describe("a provision under the sandbox-overlay-root flag", () => {
 		expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
 		expect(driveFlagAsks).toEqual([
 			[
+				"sandbox-drive-environment",
 				"org_1",
 				{
 					organization_id: "org_1",
@@ -167,7 +167,11 @@ describe("a provision under the sandbox-overlay-root flag", () => {
 				},
 			],
 		]);
+		environmentDrive = undefined;
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(forks).toEqual([`${template}->drive-ws-box`]);
 		overlayRoot = false;
+		forks.length = 0;
 		environment = { ...environment, sourceRef: template };
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		expect(forks).toEqual([`${template}->drive-ws-box`]);
@@ -175,20 +179,6 @@ describe("a provision under the sandbox-overlay-root flag", () => {
 		environment = { ...environment, sourceKind: "image", sourceRef: "x" };
 		environmentDrive = true;
 		template = null;
-	});
-
-	test("a workspace with no creator is asked for by its organization and environment alone", async () => {
-		claimError = new Error("stop after the claim");
-		overlayRoot = true;
-		creator = null;
-		driveFlagAsks.length = 0;
-		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-		expect(driveFlagAsks).toEqual([
-			["org_1", { organization_id: "org_1", environment_id: "env_1" }],
-		]);
-		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
-		creator = "user_1";
-		overlayRoot = false;
 	});
 });
 

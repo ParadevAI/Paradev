@@ -353,42 +353,6 @@ export async function currentTemplate(
 	return row?.templateDrive ?? null;
 }
 
-// A golden no build made (the internal release's) keeps the newest sealed template.
-export async function newWorkspaceTemplate(
-	environmentId: string,
-): Promise<string | null> {
-	const sourceRef = sql`(${db
-		.select({ sourceRef: environments.sourceRef })
-		.from(environments)
-		.where(eq(environments.id, environmentId))})`;
-	const own = or(
-		eq(environmentBuilds.goldenRef, sourceRef),
-		eq(environmentBuilds.templateDrive, sourceRef),
-	);
-	const [row] = await db
-		.select({
-			templateDrive: environmentBuilds.templateDrive,
-			templateDeletedAt: environmentBuilds.templateDeletedAt,
-		})
-		.from(environmentBuilds)
-		.where(
-			and(
-				eq(environmentBuilds.environmentId, environmentId),
-				eq(environmentBuilds.status, "succeeded"),
-				or(
-					own,
-					and(
-						isNotNull(environmentBuilds.templateDrive),
-						isNull(environmentBuilds.templateDeletedAt),
-					),
-				),
-			),
-		)
-		.orderBy(sql`(${own}) desc nulls last`, desc(environmentBuilds.startedAt))
-		.limit(1);
-	return row && !row.templateDeletedAt ? row.templateDrive : null;
-}
-
 export async function markGoldenDeleted(buildId: string): Promise<void> {
 	await db
 		.update(environmentBuilds)
