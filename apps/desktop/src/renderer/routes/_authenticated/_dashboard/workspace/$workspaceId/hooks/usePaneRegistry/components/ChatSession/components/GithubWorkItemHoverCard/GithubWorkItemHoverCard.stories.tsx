@@ -1,4 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { freezeTime } from "renderer/lib/storybook/freezeTime";
+import {
+	expectInsideBox,
+	expectNoSqueezedText,
+} from "renderer/lib/storybook/layoutChecks";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ChatPaneActionsProvider } from "../../providers/ChatPaneActionsProvider";
 import {
@@ -6,8 +11,7 @@ import {
 	StoryWorkspaceTrpcProvider,
 } from "../Transcript/fixtureProviders";
 import { STORY_WORKSPACE_ID } from "../Transcript/fixtures";
-import { layoutProblems } from "../Transcript/layoutChecks";
-import { freezeNow, ISSUE_URL, OPEN_PR, PR_URL, STRESS_PR } from "./fixtures";
+import { ISSUE_URL, NOW_MS, OPEN_PR, PR_URL, STRESS_PR } from "./fixtures";
 import { GithubWorkItemHoverCard } from "./GithubWorkItemHoverCard";
 
 function host(
@@ -30,7 +34,7 @@ function host(
 
 const meta = {
 	component: GithubWorkItemHoverCard,
-	beforeEach: freezeNow,
+	beforeEach: () => freezeTime(new Date(NOW_MS)),
 	decorators: [host({ "github.getWorkItem": () => OPEN_PR })],
 	args: {
 		link: { kind: "pr", owner: "acme", repo: "web", number: 4821 },
@@ -159,9 +163,11 @@ export const Unavailable: Story = {
 	],
 	play: async ({ canvasElement }) => {
 		const body = await openCard(canvasElement);
-		await waitFor(() =>
-			expect(body.queryByLabelText("Loading GitHub details")).toBeNull(),
+		const message = await body.findByText(
+			"Details are not available here, but the link still opens.",
 		);
+		await waitFor(() => expect(message).toBeVisible());
+		expect(body.queryByLabelText("Loading GitHub details")).toBeNull();
 	},
 };
 
@@ -172,7 +178,9 @@ export const LongContent: Story = {
 		const body = await openCard(canvasElement);
 		const title = await body.findByText(STRESS_PR.title);
 		const card = cardOf(title);
-		await waitFor(() => expect(layoutProblems(card)).toEqual([]));
+		await waitFor(() => expect(title).toBeVisible());
+		expectInsideBox(card);
+		expectNoSqueezedText(card);
 	},
 };
 

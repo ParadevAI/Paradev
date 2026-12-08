@@ -1,10 +1,18 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import type { UseHostWorkspacesResult } from "renderer/hooks/host-workspaces/useHostWorkspaces";
+import {
+	removeHostServiceSecret,
+	setHostServiceSecret,
+} from "renderer/lib/host-service-auth";
+import {
+	expectInsideBox,
+	expectNoSqueezedText,
+} from "renderer/lib/storybook/layoutChecks";
 import { HostWorkspacesContext } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { LocalHostServiceContext } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	type ChatScript,
 	emptyChat,
@@ -12,9 +20,7 @@ import {
 	shortChat,
 	stressChat,
 } from "../Transcript/fixtures";
-import { layoutProblems } from "../Transcript/layoutChecks";
 import { ChatPreviewHoverCard } from "./ChatPreviewHoverCard";
-import { previewMessages } from "./utils/previewMessages";
 
 const HOST_URL = "http://host.invalid";
 const MACHINE_ID = "story-machine";
@@ -22,19 +28,56 @@ const SESSION_ID = "story-linked-chat";
 
 type HostState = "ready" | "unknown-workspace" | "loading";
 
+type LinkedChat = {
+	chat: ChatScript | null;
+	title?: string | null;
+	host?: HostState;
+};
+
+const hostRequests = fn();
+
 /**
- * The host is this machine, and the preview is already in the query cache,
- * so the card shows it without asking the host. Nothing reaches the network.
+ * The host answers `getSession` and `getItems` from the story's chat, as
+ * plain tRPC batch JSON. Every other request goes to the real fetch.
  */
+function answerHost({ chat, title = "Settings page dark mode" }: LinkedChat) {
+	const realFetch = window.fetch;
+	const answer = async (input: RequestInfo | URL, init?: RequestInit) => {
+		const url = new URL(
+			typeof input === "string" || input instanceof URL ? input : input.url,
+		);
+		if (url.origin !== new URL(HOST_URL).origin) return realFetch(input, init);
+		const procedures = url.pathname.split("/").pop()?.split(",") ?? [];
+		hostRequests(procedures);
+		const answers = procedures.map((procedure) => {
+			if (procedure === "getSession")
+				return {
+					session: chat
+						? { sessionId: SESSION_ID, scopeId: STORY_WORKSPACE_ID, title }
+						: null,
+				};
+			if (procedure === "getItems")
+				return { ok: true, envelopes: chat?.envelopes() ?? [] };
+			throw new Error(`No story answer for ${procedure}`);
+		});
+		return new Response(
+			JSON.stringify(answers.map((data) => ({ result: { data } }))),
+			{ headers: { "content-type": "application/json" } },
+		);
+	};
+	window.fetch = answer as typeof fetch;
+	setHostServiceSecret(HOST_URL, "story-secret");
+	return () => {
+		window.fetch = realFetch;
+		removeHostServiceSecret(HOST_URL);
+	};
+}
+
 function StoryHost({
 	children,
-	chat,
-	title,
 	state,
 }: {
 	children: ReactNode;
-	chat: ChatScript | null;
-	title: string | null;
 	state: HostState;
 }) {
 	const [queryClient] = useState(() => {
@@ -47,11 +90,6 @@ function StoryHost({
 		client.setQueryDefaults(["relay-endpoint"], {
 			staleTime: Number.POSITIVE_INFINITY,
 		});
-		if (chat)
-			client.setQueryData(
-				["chat-reference-preview", HOST_URL, STORY_WORKSPACE_ID, SESSION_ID],
-				{ title, messages: previewMessages(chat.envelopes()) },
-			);
 		return client;
 	});
 	const workspaces = {
@@ -91,23 +129,24 @@ function StoryHost({
 	);
 }
 
-function host(
-	chat: ChatScript | null,
-	{
-		title = "Settings page dark mode" as string | null,
-		state = "ready" as HostState,
-	} = {},
-) {
-	return (Story: () => React.JSX.Element) => (
-		<StoryHost chat={chat} state={state} title={title}>
-			<Story />
-		</StoryHost>
-	);
+function linkedChat(context: StoryContext): LinkedChat {
+	return context.parameters.linkedChat as LinkedChat;
 }
 
 const meta = {
 	component: ChatPreviewHoverCard,
-	decorators: [host(shortChat())],
+	parameters: { linkedChat: { chat: shortChat() } satisfies LinkedChat },
+	beforeEach: (context) => {
+		hostRequests.mockClear();
+		return answerHost(linkedChat(context));
+	},
+	decorators: [
+		(Story, context) => (
+			<StoryHost state={linkedChat(context).host ?? "ready"}>
+				<Story />
+			</StoryHost>
+		),
+	],
 	args: {
 		sessionId: SESSION_ID,
 		workspaceId: STORY_WORKSPACE_ID,
@@ -127,16 +166,20 @@ async function hoverLink(canvasElement: HTMLElement) {
 	return within(document.body);
 }
 
+/** Nothing is asked before the pointer arrives; then the host gives the chat. */
 export const Ready: Story = {
 	play: async ({ canvasElement }) => {
+		await expect(hostRequests).not.toHaveBeenCalled();
 		const body = await hoverLink(canvasElement);
 		const title = await body.findByText("Settings page dark mode");
 		await waitFor(() => expect(title).toBeVisible());
+		await expect(hostRequests).toHaveBeenCalledWith(["getSession"]);
+		await expect(hostRequests).toHaveBeenCalledWith(["getItems"]);
 	},
 };
 
 export const Untitled: Story = {
-	decorators: [host(shortChat(), { title: null })],
+	parameters: { linkedChat: { chat: shortChat(), title: null } },
 	play: async ({ canvasElement }) => {
 		const body = await hoverLink(canvasElement);
 		await waitFor(() => expect(body.getByText("Chat")).toBeVisible());
@@ -144,7 +187,7 @@ export const Untitled: Story = {
 };
 
 export const EmptyChat: Story = {
-	decorators: [host(emptyChat())],
+	parameters: { linkedChat: { chat: emptyChat() } },
 	play: async ({ canvasElement }) => {
 		const body = await hoverLink(canvasElement);
 		await waitFor(() =>
@@ -155,31 +198,24 @@ export const EmptyChat: Story = {
 
 /** The messages are cut by the card's own rules: four at most, 220 characters each. */
 export const LongMessages: Story = {
-	decorators: [host(stressChat(), { title: `${"Settings ".repeat(20)}` })],
+	parameters: {
+		linkedChat: { chat: stressChat(), title: "Settings ".repeat(20) },
+	},
 	play: async ({ canvasElement }) => {
 		const body = await hoverLink(canvasElement);
 		const list = await body.findByRole("list");
 		await waitFor(() => expect(list).toBeVisible());
 		expect(within(list).getAllByRole("listitem").length).toBeLessThanOrEqual(4);
-		const card = list.closest<HTMLElement>("[data-slot='hover-card-content']");
+		const card = list.closest("[data-slot='hover-card-content']");
 		if (!card) throw new Error("hover card not found");
-		await waitFor(() => expect(layoutProblems(card)).toEqual([]));
+		expectInsideBox(card);
+		expectNoSqueezedText(card);
 	},
 };
 
-export const HostLoading: Story = {
-	decorators: [host(null, { state: "loading" })],
-	play: async ({ canvasElement }) => {
-		const body = await hoverLink(canvasElement);
-		await waitFor(() =>
-			expect(body.getByLabelText("Loading chat")).toBeVisible(),
-		);
-	},
-};
-
-/** No host knows the workspace, so the chat cannot be read. */
-export const Unavailable: Story = {
-	decorators: [host(null, { state: "unknown-workspace" })],
+/** The host has no such chat in this workspace. */
+export const ChatNotFound: Story = {
+	parameters: { linkedChat: { chat: null } },
 	play: async ({ canvasElement }) => {
 		const body = await hoverLink(canvasElement);
 		await waitFor(() =>
@@ -189,5 +225,32 @@ export const Unavailable: Story = {
 				),
 			).toBeVisible(),
 		);
+	},
+};
+
+export const HostLoading: Story = {
+	parameters: { linkedChat: { chat: null, host: "loading" } },
+	play: async ({ canvasElement }) => {
+		const body = await hoverLink(canvasElement);
+		await waitFor(() =>
+			expect(body.getByLabelText("Loading chat")).toBeVisible(),
+		);
+		await expect(hostRequests).not.toHaveBeenCalled();
+	},
+};
+
+/** No host knows the workspace, so the chat cannot be read. */
+export const Unavailable: Story = {
+	parameters: { linkedChat: { chat: null, host: "unknown-workspace" } },
+	play: async ({ canvasElement }) => {
+		const body = await hoverLink(canvasElement);
+		await waitFor(() =>
+			expect(
+				body.getByText(
+					"This chat may have been removed or you may not have access.",
+				),
+			).toBeVisible(),
+		);
+		await expect(hostRequests).not.toHaveBeenCalled();
 	},
 };

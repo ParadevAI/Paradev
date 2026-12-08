@@ -1,4 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import {
+	expectInsideBox,
+	expectNoPageScroll,
+	expectNoSqueezedText,
+} from "renderer/lib/storybook/layoutChecks";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { TranscriptStage } from "./fixtureProviders";
 import {
@@ -10,7 +15,6 @@ import {
 	streamingChat,
 	stressChat,
 } from "./fixtures";
-import { hasPageScrollX, layoutProblems } from "./layoutChecks";
 
 const meta = {
 	component: TranscriptStage,
@@ -24,11 +28,27 @@ function messages(canvasElement: HTMLElement) {
 	return within(canvasElement).getByRole("region", { name: "Messages" });
 }
 
+/** Rows drawn as a card: a border on both sides. A closed `details` shows only its summary. */
+function cardsIn(root: Element): Element[] {
+	return Array.from(root.querySelectorAll("*")).filter((element) => {
+		if (element.matches("details:not([open])")) return false;
+		const style = getComputedStyle(element);
+		return (
+			Number.parseFloat(style.borderLeftWidth) > 0 &&
+			Number.parseFloat(style.borderRightWidth) > 0 &&
+			element.getBoundingClientRect().width > 0
+		);
+	});
+}
+
 async function expectCleanLayout(canvasElement: HTMLElement, lastText: RegExp) {
 	const viewport = await waitFor(() => messages(canvasElement));
 	await within(viewport).findByText(lastText);
-	await waitFor(() => expect(layoutProblems(viewport)).toEqual([]));
-	expect(hasPageScrollX()).toBe(false);
+	await waitFor(() => {
+		for (const card of cardsIn(viewport)) expectInsideBox(card);
+		expectNoSqueezedText(viewport);
+	});
+	expectNoPageScroll();
 }
 
 export const Empty: Story = {
@@ -113,9 +133,18 @@ export const ImageGallery: Story = {
 export const Streaming: Story = {
 	args: { snapshot: streamingChat().snapshot() },
 	play: async ({ canvasElement }) => {
-		await expect(
-			await within(canvasElement).findByText(/reloads the store and/),
-		).toBeVisible();
+		const text = await within(canvasElement).findByText(
+			/reloads the store and/,
+		);
+		await waitFor(() => expect(text).toBeVisible());
+		const reply = text.closest("[data-find-item]");
+		if (!reply) throw new Error("reply not found");
+		await waitFor(() =>
+			expect(
+				reply.className,
+				"new blocks fade in while the reply streams",
+			).toContain("animate-block-fade"),
+		);
 		await expectCleanLayout(canvasElement, /reloads the store and/);
 	},
 };

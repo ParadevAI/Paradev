@@ -23,6 +23,7 @@ import type {
 	UserMessage,
 } from "@superset/chat/protocol";
 import { WORKSPACE_ATTACHMENTS_DIR } from "@superset/shared/workspace-attachments";
+import { LONG_PATH } from "./components/ToolCallRow/fixtures";
 
 export const STORY_SESSION_ID = "story-session";
 export const STORY_WORKSPACE_ID = "story-workspace";
@@ -239,9 +240,6 @@ export class ChatScript {
 	}
 }
 
-export const LONG_WORD =
-	"packages/desktop/src/renderer/routes/_authenticated/_dashboard/workspace/components/ChatSession/components/Transcript/components/TurnGroupSection/components/TurnStatusRow/TurnStatusRowWithAVeryLongUnbrokenFileNameThatNeverWraps.tsx";
-
 export const LONG_TEXT =
 	"The settings page renders its theme switch inside a card that also holds the language picker, so when the label is long the switch moves under the label and the card grows taller than the other cards in the same row. I kept the grid, moved the switch to the end of the row and let the label wrap, which keeps every card the same height in each locale we ship.";
 
@@ -453,7 +451,7 @@ export function everyKindChat(): ChatScript {
 			{
 				type: "terminal",
 				command: "bun run lint",
-				output: `src/theme/store.ts:4:10 lint/style/noUnusedImports\n  ${LONG_WORD}\nFound 1 error.`,
+				output: `src/theme/store.ts:4:10 lint/style/noUnusedImports\n  ${LONG_PATH}\nFound 1 error.`,
 				exitCode: 1,
 			},
 		],
@@ -645,7 +643,7 @@ export function streamingChat(): ChatScript {
 	chat.turn("running");
 	chat.user("Now add a test for the saved choice.");
 	chat.reasoning("I'll add the test next to the store.");
-	const reply = chat.agent("");
+	const reply = chat.agent("", { completedAtMs: undefined });
 	chat.stream(
 		reply.id,
 		"Adding a test in `src/theme/store.test.ts` that saves **dark**, reloads the store and",
@@ -683,43 +681,43 @@ export function stressChat(): ChatScript {
 	const chat = new ChatScript({ status: "idle", harness: "claude" });
 	chat.turn();
 	chat.user(`${LONG_TEXT} ${LONG_TEXT}`);
-	chat.user(LONG_WORD);
-	chat.reasoning(LONG_WORD);
+	chat.user(LONG_PATH);
+	chat.reasoning(LONG_PATH);
 	chat.tool({
-		title: LONG_WORD,
+		title: LONG_PATH,
 		toolKind: "read",
 		toolName: "Read",
-		locations: [{ path: LONG_WORD }],
+		locations: [{ path: LONG_PATH }],
 	});
 	chat.tool({
-		title: `cat ${LONG_WORD}`,
+		title: `cat ${LONG_PATH}`,
 		toolKind: "execute",
 		toolName: "Bash",
 		content: [
 			{
 				type: "terminal",
-				command: `cat ${LONG_WORD}`,
-				output: LONG_WORD.repeat(3),
+				command: `cat ${LONG_PATH}`,
+				output: LONG_PATH.repeat(3),
 				exitCode: 0,
 			},
 		],
 	});
 	chat.tool({
-		title: `Edit ${LONG_WORD}`,
+		title: `Edit ${LONG_PATH}`,
 		toolKind: "edit",
 		toolName: "Edit",
 		content: [
 			{
 				type: "diff",
-				path: LONG_WORD,
+				path: LONG_PATH,
 				oldText: null,
-				newText: `const path = "${LONG_WORD}";\n`,
+				newText: `const path = "${LONG_PATH}";\n`,
 			},
 		],
 	});
 	chat.plan([
 		{ text: LONG_TEXT, status: "completed" },
-		{ text: LONG_WORD, status: "in_progress" },
+		{ text: LONG_PATH, status: "in_progress" },
 	]);
 	chat.approval({
 		title: LONG_TEXT,
@@ -728,25 +726,25 @@ export function stressChat(): ChatScript {
 		decision: { type: "option", optionId: "allow" },
 	});
 	chat.approval({
-		title: LONG_WORD,
+		title: LONG_PATH,
 		status: "answered",
 		form: {
-			message: `${LONG_TEXT} ${LONG_WORD}`,
+			message: `${LONG_TEXT} ${LONG_PATH}`,
 			fields: [
 				{
 					id: "choice",
 					title: LONG_TEXT,
 					input: "single",
-					options: [{ value: "a", label: LONG_WORD }],
+					options: [{ value: "a", label: LONG_PATH }],
 				},
 			],
 		},
 		decision: { type: "form", values: { choice: "a" } },
 	});
-	chat.notice("error", LONG_WORD);
+	chat.notice("error", LONG_PATH);
 	chat.notice("info");
-	chat.agent(`${LONG_TEXT}\n\n\`${LONG_WORD}\`\n\n${LONG_WORD}`);
-	chat.endTurn("failed", { message: LONG_WORD, detail: LONG_TEXT });
+	chat.agent(`${LONG_TEXT}\n\n\`${LONG_PATH}\`\n\n${LONG_PATH}`);
+	chat.endTurn("failed", { message: LONG_PATH, detail: LONG_TEXT });
 	return chat;
 }
 

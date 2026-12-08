@@ -1,16 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import {
+	expectInsideBox,
+	expectNoSqueezedText,
+} from "renderer/lib/storybook/layoutChecks";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ChatPaneActionsProvider } from "../../providers/ChatPaneActionsProvider";
+import { LONG_PATH } from "../Transcript/components/ToolCallRow/fixtures";
 import {
 	type StoryWorkspaceAnswers,
 	StoryWorkspaceTrpcProvider,
 } from "../Transcript/fixtureProviders";
-import {
-	LONG_TEXT,
-	LONG_WORD,
-	STORY_WORKSPACE_ID,
-} from "../Transcript/fixtures";
-import { layoutProblems } from "../Transcript/layoutChecks";
+import { LONG_TEXT, STORY_WORKSPACE_ID } from "../Transcript/fixtures";
 import { WebsiteHoverCard } from "./WebsiteHoverCard";
 
 const PAGE_URL = "https://example.com/design/dark-mode";
@@ -69,7 +69,7 @@ async function hoverLink(canvasElement: HTMLElement) {
 	return within(document.body);
 }
 
-function cardOf(element: HTMLElement): HTMLElement {
+function cardOf(element: Element): HTMLElement {
 	const card = element.closest<HTMLElement>("[data-slot='hover-card-content']");
 	if (!card) throw new Error("hover card not found");
 	return card;
@@ -151,19 +151,19 @@ export const Unavailable: Story = {
 	],
 	play: async ({ canvasElement }) => {
 		const body = await hoverLink(canvasElement);
-		await waitFor(() =>
-			expect(body.queryByLabelText("Loading link preview")).toBeNull(),
-		);
+		const card = cardOf(await body.findByText("example.com"));
+		await waitFor(() => expect(card).toBeVisible());
+		expect(within(card).queryByLabelText("Loading link preview")).toBeNull();
 	},
 };
 
 export const LongContent: Story = {
 	args: {
-		url: `https://docs.example.com/${LONG_WORD}`,
+		url: `https://docs.example.com${LONG_PATH}`,
 		children: (
 			<a
 				className="text-primary underline"
-				href={`https://docs.example.com/${LONG_WORD}`}
+				href={`https://docs.example.com${LONG_PATH}`}
 			>
 				the long page
 			</a>
@@ -173,8 +173,8 @@ export const LongContent: Story = {
 		host({
 			"linkPreview.get": () => ({
 				...PREVIEW,
-				title: `${LONG_TEXT} ${LONG_WORD}`,
-				description: `${LONG_WORD} ${LONG_TEXT}`,
+				title: `${LONG_TEXT} ${LONG_PATH}`,
+				description: `${LONG_PATH} ${LONG_TEXT}`,
 			}),
 		}),
 	],
@@ -184,7 +184,9 @@ export const LongContent: Story = {
 			/^The settings page renders/,
 		);
 		const card = cardOf(label);
-		await waitFor(() => expect(layoutProblems(card)).toEqual([]));
+		await waitFor(() => expect(label).toBeVisible());
+		expectInsideBox(card);
+		expectNoSqueezedText(card);
 	},
 };
 

@@ -1,7 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { freezeTime } from "renderer/lib/storybook/freezeTime";
+import {
+	expectInsideBox,
+	expectNoPageScroll,
+} from "renderer/lib/storybook/layoutChecks";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { StoryWorkspaceTrpcProvider } from "../../../Transcript/fixtureProviders";
-import { freezeNow, OPEN_PR, PR_URL, STRESS_PR } from "../../fixtures";
+import { NOW_MS, OPEN_PR, PR_URL, STRESS_PR } from "../../fixtures";
 import { HostGithubWorkItemHoverCard } from "./HostGithubWorkItemHoverCard";
 
 const getWorkItem = fn((_input: unknown) => OPEN_PR);
@@ -10,7 +15,7 @@ const meta = {
 	component: HostGithubWorkItemHoverCard,
 	beforeEach: () => {
 		getWorkItem.mockClear();
-		return freezeNow();
+		return freezeTime(new Date(NOW_MS));
 	},
 	decorators: [
 		(Story) => (
@@ -55,21 +60,31 @@ export const AsksOnHover: Story = {
 	},
 };
 
+/** In a 320 px window the card shrinks to the window and keeps its content inside. */
 export const NarrowWindow: Story = {
+	globals: { viewport: { value: "mobile1", isRotated: false } },
 	decorators: [
 		(Story) => (
 			<StoryWorkspaceTrpcProvider
 				answers={{ "github.getWorkItem": () => STRESS_PR }}
 			>
-				<div className="w-[320px] pt-64">
+				<div className="pt-64">
 					<Story />
 				</div>
 			</StoryWorkspaceTrpcProvider>
 		),
 	],
 	play: async ({ canvasElement }) => {
+		expect(window.innerWidth).toBeLessThanOrEqual(400);
 		await userEvent.hover(within(canvasElement).getByRole("link"));
 		const title = await within(document.body).findByText(STRESS_PR.title);
 		await waitFor(() => expect(title).toBeVisible());
+		const card = title.closest("[data-slot='hover-card-content']");
+		if (!card) throw new Error("hover card not found");
+		const { left, right } = card.getBoundingClientRect();
+		expect(left).toBeGreaterThanOrEqual(0);
+		expect(right).toBeLessThanOrEqual(window.innerWidth);
+		expectInsideBox(card);
+		expectNoPageScroll();
 	},
 };

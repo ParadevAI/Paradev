@@ -3,13 +3,6 @@ import type { GithubWorkItemGlance } from "./components/GithubWorkItemCard";
 export const NOW_MS = Date.UTC(2026, 11, 7, 12, 0, 0);
 
 /** Freezes `Date.now` so "updated 3 hours ago" reads the same on every run. */
-export function freezeNow(): () => void {
-	const realNow = Date.now;
-	Date.now = () => NOW_MS;
-	return () => {
-		Date.now = realNow;
-	};
-}
 
 export const PR_URL = "https://github.com/acme/web/pull/4821";
 export const ISSUE_URL = "https://github.com/acme/web/issues/4790";
