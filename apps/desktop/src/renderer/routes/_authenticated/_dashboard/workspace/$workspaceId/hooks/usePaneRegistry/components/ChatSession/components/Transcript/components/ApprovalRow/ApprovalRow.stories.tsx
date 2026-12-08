@@ -187,11 +187,16 @@ export const LongTextPending: Story = {
 		),
 };
 
-/** Known bug: the unbroken title runs out of the card on the right. */
+/** An unbroken title wraps inside the card, like the reason below it. */
 export const UnbrokenPathPending: Story = {
 	args: {
 		item: approval({ title: UNBROKEN_PATH, reason: UNBROKEN_PATH }),
 	},
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 export const UnbrokenCommandPending: Story = {
