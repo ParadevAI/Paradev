@@ -74,6 +74,27 @@ describe("foldEvents", () => {
 		expect(folded.session?.state).toMatchObject({ title: "Title" });
 	});
 
+	test("replaces unpaired surrogates, which Postgres refuses in jsonb", () => {
+		const folded = foldEvents([
+			{
+				seq: 1,
+				ts: 0,
+				event: {
+					type: "item",
+					turnId: "t1",
+					item: {
+						id: "a",
+						kind: "agent_message",
+						text: "cut \ud83d|\ude00 kept \ud83d\ude00",
+					},
+				} as DurableEvent,
+			},
+		]);
+		expect(folded.items[0]?.body).toMatchObject({
+			text: "cut \ufffd|\ufffd kept \ud83d\ude00",
+		});
+	});
+
 	test("a time out of the Date range is no date", () => {
 		const folded = foldEvents([
 			{
