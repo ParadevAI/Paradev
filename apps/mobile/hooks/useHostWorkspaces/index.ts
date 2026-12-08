@@ -1,3 +1,4 @@
+export { shareEqualRows } from "./hostWorkspacesQuery";
 export {
 	getHostWorkspacesQueryKey,
 	getHostWorkspacesQueryPrefix,

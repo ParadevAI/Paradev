@@ -1,6 +1,7 @@
 import { type UseQueryResult, useQueries } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import type { WorkspacesHost } from "@/hooks/useHostWorkspaces";
+import { useSameMap } from "@/hooks/useSameMap";
 import { useStableHosts } from "@/hooks/useStableHosts";
 import {
 	getHostServiceClientByUrl,
@@ -105,10 +106,11 @@ export function useHostsProjects(
 		[stableHosts],
 	);
 
-	return useQueries({
+	const { byHost, isReady } = useQueries({
 		queries: stableHosts.map(hostProjectsQueryOptions),
 		combine,
 	});
+	return { byHost: useSameMap(byHost), isReady };
 }
 
 export function useHostProjects(

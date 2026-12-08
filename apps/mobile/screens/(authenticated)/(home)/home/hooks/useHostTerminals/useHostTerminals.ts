@@ -1,6 +1,7 @@
 import { presetForAnyHarness } from "@superset/chat/core";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useSameMap } from "@/hooks/useSameMap";
 import { getChatTransport } from "@/lib/chat";
 import {
 	getHostServiceClientByUrl,
@@ -178,7 +179,7 @@ export function useHostsTerminals(
 		})),
 	});
 
-	return useMemo(() => {
+	const computed = useMemo(() => {
 		const terminalsByWorkspace = new Map<string, TerminalRowData[]>();
 		const attentionByWorkspace = new Map<string, TerminalAttention>();
 
@@ -281,6 +282,14 @@ export function useHostsTerminals(
 			isError: queries.some((query) => query.isError),
 		};
 	}, [queries, terminalSeenAt]);
+
+	const terminalsByWorkspace = useSameMap(computed.terminalsByWorkspace);
+	const attentionByWorkspace = useSameMap(computed.attentionByWorkspace);
+	const { isReady, isError } = computed;
+	return useMemo(
+		() => ({ terminalsByWorkspace, attentionByWorkspace, isReady, isError }),
+		[terminalsByWorkspace, attentionByWorkspace, isReady, isError],
+	);
 }
 
 /**
