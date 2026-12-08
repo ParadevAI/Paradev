@@ -193,7 +193,7 @@ export function WorkspaceScreen() {
 		sandboxRefusal,
 		retrySandbox,
 		isResolving,
-	} = useWorkspaceHost(id ?? null);
+	} = useWorkspaceHost(id ?? null, { refresh: true });
 	const { workspaces: archivedRows } = useArchivedCloudWorkspaces({
 		enabled: !cloud && !workspace && !isResolving,
 	});

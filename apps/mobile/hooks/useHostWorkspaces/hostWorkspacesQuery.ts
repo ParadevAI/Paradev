@@ -89,18 +89,20 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * One host's `workspace.list`. Only an online host is asked. The query
- * function never answers for an offline host: a retry runs the newest
- * options, and an empty answer there would replace the cached rows.
+ * One host's `workspace.list`. Only an online host is asked, and only while
+ * `polling` (the screen is not covered). The query function never answers for
+ * an offline host: a retry runs the newest options, and an empty answer there
+ * would replace the cached rows.
  */
 export function hostWorkspacesQueryOptions(
 	host: WorkspacesHost,
 	hostUrl: string,
 	list: (hostUrl: string) => Promise<HostWorkspaceRow[]>,
+	polling: boolean,
 ) {
 	return {
 		queryKey: getHostWorkspacesQueryKey(host.machineId, host.organizationId),
-		enabled: host.isOnline,
+		enabled: host.isOnline && polling,
 		refetchInterval: WORKSPACES_REFETCH_INTERVAL_MS,
 		retry: 1,
 		networkMode: "always" as const,
@@ -135,4 +137,18 @@ export function combineHostWorkspaces(
 		});
 	});
 	return byHost;
+}
+
+/**
+ * An open workspace refreshes only the list of the host that serves it, and
+ * only while its screen is not covered.
+ */
+export function ownWorkspaceRefetchInterval(
+	workspaceId: string | null,
+	polling: boolean,
+) {
+	return (query: { state: { data?: HostWorkspaceRow[] } }) =>
+		polling && query.state.data?.some((row) => row.id === workspaceId)
+			? WORKSPACES_REFETCH_INTERVAL_MS
+			: false;
 }

@@ -11,6 +11,7 @@ import {
 	getHostWorkspacesQueryKey,
 	getHostWorkspacesQueryPrefix,
 	hostWorkspacesQueryOptions,
+	ownWorkspaceRefetchInterval,
 	WORKSPACES_REFETCH_INTERVAL_MS,
 } from "./hostWorkspacesQuery";
 
@@ -35,7 +36,12 @@ describe("useHostsWorkspaces queries", () => {
 				: Promise.resolve(rows);
 		const queries = (online: boolean) => [
 			{
-				...hostWorkspacesQueryOptions(host(online), "https://relay/m1", list),
+				...hostWorkspacesQueryOptions(
+					host(online),
+					"https://relay/m1",
+					list,
+					true,
+				),
 				retryDelay: 0,
 			},
 		];
@@ -158,5 +164,39 @@ describe("polling", () => {
 		);
 		unsubscribe();
 		client.clear();
+	});
+
+	test("a covered Home stops listing workspaces and lists them at once when uncovered", async () => {
+		const client = new QueryClient();
+		let calls = 0;
+		const list = async () => {
+			calls++;
+			return rows;
+		};
+		const options = (polling: boolean) =>
+			hostWorkspacesQueryOptions(host(true), "https://relay/m1", list, polling);
+		const home = new QueryObserver(client, options(true));
+		const unsubscribe = home.subscribe(() => {});
+		await intervals(0);
+		expect(calls).toBe(1);
+
+		home.setOptions(options(false));
+		await intervals(3);
+		expect(calls).toBe(1);
+
+		home.setOptions(options(true));
+		await intervals(0);
+		expect(calls).toBe(2);
+		unsubscribe();
+		client.clear();
+	});
+
+	test("an open workspace refreshes only the host that serves it", () => {
+		const query = (data: HostWorkspaceRow[]) => ({ state: { data } });
+		expect(ownWorkspaceRefetchInterval("w1", true)(query(rows))).toBe(
+			WORKSPACES_REFETCH_INTERVAL_MS,
+		);
+		expect(ownWorkspaceRefetchInterval("w2", true)(query(rows))).toBe(false);
+		expect(ownWorkspaceRefetchInterval("w1", false)(query(rows))).toBe(false);
 	});
 });
