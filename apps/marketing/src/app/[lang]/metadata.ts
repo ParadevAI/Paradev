@@ -2,6 +2,7 @@ import { SUPPORTED_LOCALES, type SupportedLocale } from "@superset/i18n";
 import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
 import type { Metadata } from "next";
+import { availableArticleLocales } from "@/lib/localized-mdx";
 import { markdownTwinHref } from "@/lib/markdown-twin";
 
 type OpenGraph = NonNullable<Metadata["openGraph"]>;
@@ -28,11 +29,17 @@ export function localeUrl(lang: SupportedLocale, path: string): string {
 		: `${COMPANY.MARKETING_URL}/${lang}${suffix}`;
 }
 
-/** The MDX bodies and production-run essay currently exist only in English. */
-export function hasLocalizedContent(path: string): boolean {
-	if (path === "/compare/superset-vs-conductor") return true;
-	return !(
-		/^\/(blog|changelog|compare)\/[^/]+$/.test(path) ||
+const ENGLISH_ONLY: readonly SupportedLocale[] = ["en"];
+
+/**
+ * Locales a path is served in. A compare page has a locale only when its
+ * translated MDX file exists; the other MDX bodies and the production-run
+ * essay exist only in English.
+ */
+export function contentLocales(path: string): readonly SupportedLocale[] {
+	if (/^\/compare\/[^/]+$/.test(path))
+		return availableArticleLocales(path) ?? ENGLISH_ONLY;
+	return /^\/(blog|changelog)\/[^/]+$/.test(path) ||
 		[
 			"/agent-orchestration",
 			"/dpa",
@@ -45,7 +52,17 @@ export function hasLocalizedContent(path: string): boolean {
 			"/terms",
 			"/the-production-run",
 		].includes(path)
-	);
+		? ENGLISH_ONLY
+		: SUPPORTED_LOCALES;
+}
+
+/** With a locale: the path is served in that locale. Without: in more than English. */
+export function hasLocalizedContent(
+	path: string,
+	locale?: SupportedLocale,
+): boolean {
+	const locales = contentLocales(path);
+	return locale ? locales.includes(locale) : locales.length > 1;
 }
 
 /**
@@ -60,14 +77,15 @@ export function localizedAlternates(
 	const types = twin && {
 		types: { "text/markdown": `${COMPANY.MARKETING_URL}${twin}` },
 	};
-	if (!hasLocalizedContent(path)) {
+	const locales = contentLocales(path);
+	if (locales.length === 1 || !locales.includes(lang)) {
 		return { canonical: localeUrl("en", path), ...types };
 	}
 
 	const languages: Record<string, string> = {
 		"x-default": localeUrl("en", path),
 	};
-	for (const locale of SUPPORTED_LOCALES) {
+	for (const locale of locales) {
 		languages[locale] = localeUrl(locale, path);
 	}
 	return { canonical: localeUrl(lang, path), languages, ...types };

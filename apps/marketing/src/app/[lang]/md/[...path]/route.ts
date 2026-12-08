@@ -288,7 +288,7 @@ async function loadPage(
 		};
 	}
 	if (section === "compare") {
-		const contentLocale = hasLocalizedContent(`/compare/${slug}`)
+		const contentLocale = hasLocalizedContent(`/compare/${slug}`, locale)
 			? locale
 			: "en";
 		const page = await getPricedComparisonPage(slug, contentLocale);
@@ -389,7 +389,7 @@ export async function GET(
 
 	const pagePath = page.url.slice(COMPANY.MARKETING_URL.length);
 	const canonical = localeUrl(
-		hasLocalizedContent(pagePath) ? locale : "en",
+		hasLocalizedContent(pagePath, locale) ? locale : "en",
 		pagePath,
 	);
 
