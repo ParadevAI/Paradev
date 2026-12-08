@@ -779,7 +779,7 @@ describe("agent-wrappers copilot", () => {
 		expect(wrapper).not.toContain('export CODEX_HOME="$HOME');
 		expect(wrapper).not.toContain("rollout-*.jsonl");
 		expect(wrapper).not.toContain("_superset_sessions_dir");
-		expect(wrapper).not.toContain("$" + "{CODEX_HOME:-$HOME/.codex}");
+		expect(wrapper).not.toContain("$" + "{CODEX_HOME:-$HOME/.codex}/sessions");
 		expect(wrapper).toContain("SUPERSET_HOOK_DEBUG_LOG");
 		expect(wrapper).toContain("tail -n +1 -F");
 		expect(wrapper).toContain("_superset_cleanup_session_watcher");

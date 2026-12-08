@@ -1068,7 +1068,7 @@ export function NewWorkspaceScreen({
 		) : null;
 
 	useEffect(() => {
-		if (!isOpen) return;
+		if (!isOpen || onboarding.steps) return;
 		const handler = (e: KeyboardEvent) => {
 			if (e.repeat || e.defaultPrevented) return;
 			if (!isEnterSubmit(e, { requireMod: true })) return;
@@ -1077,7 +1077,7 @@ export function NewWorkspaceScreen({
 		};
 		window.addEventListener("keydown", handler);
 		return () => window.removeEventListener("keydown", handler);
-	}, [isOpen, handleSubmit]);
+	}, [isOpen, onboarding.steps, handleSubmit]);
 
 	const headerActions = (
 		<>

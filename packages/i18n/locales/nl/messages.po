@@ -1167,12 +1167,6 @@ msgstr "{kindLabel} thema"
 msgid "{label} access to {pluginName}"
 msgstr "{label}-toegang tot {pluginName}"
 
-msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
-msgstr "{label} is daarna weer niet ingesteld. In je werkruimtes verandert niets: je script en de login die het bijhoudt blijven staan tot je ze verwijdert."
-
-msgid "{label} is set to manual"
-msgstr "{label} gebruikt nu handmatig inloggen"
-
 msgid "{label} left"
 msgstr "{label} over"
 
@@ -1730,9 +1724,6 @@ msgstr "<0>{primaryFont}</0> is niet geïnstalleerd op dit systeem. Er wordt ter
 msgid "<0>#{0}</0> <1>of {1} on the leaderboard</1>"
 msgstr "<0>#{0}</0> <1>van {1} op de ranglijst</1>"
 
-msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
-msgstr "<0>~/.claude/.credentials.json</0> of een <1>apiKeyHelper</1>"
-
 msgid "<0>F3</0> · you are here"
 msgstr "<0>F3</0> · hier sta je nu"
 
@@ -2164,10 +2155,6 @@ msgstr "Toevoegen"
 msgid "Add {0} account"
 msgstr "{0}-account toevoegen"
 
-#. placeholder {0}: AGENT_LABELS[agent]
-msgid "Add {0} account for cloud"
-msgstr "{0}-account voor de cloud toevoegen"
-
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "{0} toevoegen aan werkruimte"
@@ -2494,9 +2481,6 @@ msgstr "Beheerders kunnen leden niet tot eigenaar promoveren"
 
 msgid "Adopt v1 workspaces under their imported v2 project."
 msgstr "Koppel v1-werkruimten aan hun geïmporteerde v2-project."
-
-msgid "Advanced"
-msgstr "Geavanceerd"
 
 msgid "After"
 msgstr "Na"
@@ -3776,9 +3760,6 @@ msgstr "Basismap voor nieuwe worktree-werkruimtes op deze host."
 msgid "Base directory for new worktrees on {selectedHostName}."
 msgstr "Basismap voor nieuwe worktrees op {selectedHostName}."
 
-msgid "Base URL"
-msgstr "Basis-URL"
-
 #. placeholder {0}: linkedPR.prNumber
 msgid "based off PR #{0}"
 msgstr "gebaseerd op PR #{0}"
@@ -4094,9 +4075,6 @@ msgstr "Meegeleverd met de Paradev-app op dit apparaat."
 msgid "Bundled with the Paradev app on this device. Updates with the app."
 msgstr "Meegeleverd met de Paradev-app op dit apparaat. Wordt samen met de app bijgewerkt."
 
-msgid "Business plan"
-msgstr "Business-abonnement"
-
 msgid "Button — sizes"
 msgstr "Knop — formaten"
 
@@ -4253,14 +4231,14 @@ msgstr "De sectie van de huidige werkruimte kan niet worden ingeklapt"
 msgid "Can't connect right now"
 msgstr "Verbinden lukt nu even niet"
 
+msgid "Can't load your Paradev accounts right now."
+msgstr "Je Paradev-accounts kunnen nu niet worden geladen."
+
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "Paden van externe werkruimtes kunnen niet in een externe editor worden geopend"
 
 msgid "Can't open remote workspace paths in Finder"
 msgstr "Paden van externe werkruimtes kunnen niet in Finder worden geopend"
-
-msgid "Can't reach Paradev's router. Agents use the accounts on this machine."
-msgstr "Kan de Paradev-router niet bereiken. Agents gebruiken de accounts op deze computer."
 
 msgid "Can't reach the host"
 msgstr "Host niet bereikbaar"
@@ -4747,9 +4725,6 @@ msgstr "Kies wanneer Paradev je een seintje geeft."
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Kies waar agents worden geopend die vanuit opmerkingen, de ontwerpmodus en Pages worden gestart."
 
-msgid "Choosing this removes any credential saved here for {label}."
-msgstr "Als je dit kiest, worden alle hier opgeslagen inloggegevens voor {label} verwijderd."
-
 msgid "CI failed"
 msgstr "CI mislukt"
 
@@ -5225,12 +5200,6 @@ msgstr "Cloudwerkruimtes kunnen niet starten. Vraag een eigenaar om tegoed te ko
 msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
 msgstr "Cloudwerkruimtes kunnen niet starten. Vraag een eigenaar om naar {planName} te upgraden."
 
-msgid "Cloud workspaces can't use it yet: {reason}"
-msgstr "Cloudwerkruimtes kunnen het nog niet gebruiken: {reason}"
-
-msgid "Cloud workspaces can't use the sign-in on this machine, so they get their own."
-msgstr "Cloudwerkruimtes kunnen de aanmelding op deze computer niet gebruiken en krijgen daarom een eigen aanmelding."
-
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloudwerkruimtes committen, pushen en openen pull requests als jou"
 
@@ -5255,9 +5224,6 @@ msgstr "Cloudwerkruimtes draaien elke agent op een eigen account. Voeg de agents
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Cloudwerkruimtes gebruiken dit account wanneer ze {agentLabel} draaien."
-
-msgid "Cloud workspaces will stop running {agentLabel} with it."
-msgstr "Cloudworkspaces stoppen met het uitvoeren van {agentLabel} hiermee."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Medeoprichter en CTO, TrainLoop (YC W25)"
@@ -6196,9 +6162,6 @@ msgstr "Kan deze pagina niet verwijderen"
 msgid "Could not disable plugin"
 msgstr "Kan plugin niet uitschakelen"
 
-msgid "Could not disconnect."
-msgstr "Loskoppelen is mislukt."
-
 msgid "Could not download {names}."
 msgstr "Kan {names} niet downloaden."
 
@@ -6367,9 +6330,6 @@ msgstr "Kan niet hervatten"
 
 msgid "Could not resume the chat"
 msgstr "Kan de chat niet hervatten"
-
-msgid "Could not save the change."
-msgstr "De wijziging kon niet worden opgeslagen."
 
 msgid "Could not send"
 msgstr "Versturen mislukt"
@@ -7252,9 +7212,6 @@ msgstr "Eigen prefix"
 msgid "Custom pricing"
 msgstr "Prijs op maat"
 
-msgid "Custom provider"
-msgstr "Eigen provider"
-
 msgid "Custom range…"
 msgstr "Aangepast bereik…"
 
@@ -7951,9 +7908,6 @@ msgstr "Verbinding verbreken"
 msgid "Disconnect {accountLogin}?"
 msgstr "{accountLogin} ontkoppelen?"
 
-msgid "Disconnect {credential}?"
-msgstr "{credential} loskoppelen?"
-
 msgid "Disconnect {title}"
 msgstr "{title} loskoppelen"
 
@@ -8594,9 +8548,6 @@ msgstr "Voer deze code in op de pagina die we hebben geopend:"
 
 msgid "Enter this code when it asks for one:"
 msgstr "Voer deze code in wanneer erom wordt gevraagd:"
-
-msgid "Enter this code when OpenAI asks for it:"
-msgstr "Voer deze code in wanneer OpenAI erom vraagt:"
 
 msgid "Enter URL or search..."
 msgstr "Voer URL of zoekterm in..."
@@ -10015,17 +9966,11 @@ msgstr "{0} ophalen"
 msgid "Get {plan}"
 msgstr "{plan} nemen"
 
-msgid "Get an API key"
-msgstr "API-sleutel ophalen"
-
 msgid "Get extensions"
 msgstr "Extensies toevoegen"
 
 msgid "Get Git"
 msgstr "Git downloaden"
-
-msgid "Get key"
-msgstr "Sleutel ophalen"
 
 msgid "Get more out of Paradev"
 msgstr "Haal meer uit Paradev"
@@ -10569,9 +10514,6 @@ msgstr "De uren gaan uit van een standaard werkruimte met {vcpus} vCPU / {memory
 
 msgid "Hover Card"
 msgstr "Hover Card"
-
-msgid "How {label} authenticates in cloud workspaces."
-msgstr "Hoe {label} zich verifieert in cloudwerkruimtes."
 
 msgid "How 2026 plays out"
 msgstr "Hoe 2026 verloopt"
@@ -11322,9 +11264,6 @@ msgstr "Is Paradev open source?"
 
 msgid "Is Paradev SOC 2 compliant?"
 msgstr "Is Paradev SOC 2-compliant?"
-
-msgid "is set up for cloud workspaces."
-msgstr "is ingesteld voor cloudwerkruimtes."
 
 msgid "is signed in."
 msgstr "is ingelogd."
@@ -12540,9 +12479,6 @@ msgstr "Beheer taken vanuit Slack-gesprekken."
 msgid "Manage Terminal Scripts"
 msgstr "Terminalscripts beheren"
 
-msgid "Manage usage"
-msgstr "Gebruik beheren"
-
 msgid "Manage your account settings"
 msgstr "Beheer je accountinstellingen"
 
@@ -12564,14 +12500,8 @@ msgstr "Beheerde agentaccounts in Orca. Log opnieuw in bij elke agent"
 msgid "Manual"
 msgstr "Handmatig"
 
-msgid "Manual mode is off for {label}."
-msgstr "De handmatige modus staat uit voor {label}."
-
 msgid "Manual order"
 msgstr "Handmatige volgorde"
-
-msgid "manual sign-in"
-msgstr "handmatig inloggen"
 
 msgid "Mark as not viewed"
 msgstr "Markeren als niet bekeken"
@@ -14876,9 +14806,6 @@ msgstr "Wijzigingen openen"
 msgid "Open Chat"
 msgstr "Chat openen"
 
-msgid "Open ChatGPT admin settings"
-msgstr "ChatGPT-beheerdersinstellingen openen"
-
 msgid "Open ChatGPT settings"
 msgstr "ChatGPT-instellingen openen"
 
@@ -14893,9 +14820,6 @@ msgstr "Opdrachtenpalet openen"
 
 msgid "Open comment on GitHub"
 msgstr "Opmerking openen op GitHub"
-
-msgid "Open device sign-in"
-msgstr "Apparaataanmelding openen"
 
 msgid "Open DevTools"
 msgstr "DevTools openen"
@@ -15091,9 +15015,6 @@ msgstr "Navigatie openen"
 
 msgid "Open on GitHub"
 msgstr "Openen op GitHub"
-
-msgid "Open OpenAI's device sign-in page."
-msgstr "Open de apparaataanmeldingspagina van OpenAI."
 
 msgid "Open page"
 msgstr "Pagina openen"
@@ -15447,9 +15368,6 @@ msgstr "Andere hosts"
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "Anderen gebruiken dit project. Typ <0>{projectName}</0> om te bevestigen."
 
-msgid "Other providers…"
-msgstr "Andere providers…"
-
 msgid "Other Team Members"
 msgstr "Andere teamleden"
 
@@ -15719,9 +15637,6 @@ msgstr "Paradev heeft een gratis abonnement. De broncode staat op GitHub onder d
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "Paradev liep tegen een onverwachte fout aan. Herlaad om het opnieuw te proberen."
 
-msgid "Paradev holds no credential for {label} and adds none to your cloud workspaces when they start, restart or wake. A script you run inside the workspace keeps {loginFile} up to date. If it stops, {label} stays signed out until your script signs it in again."
-msgstr "Paradev bewaart geen inloggegevens voor {label} en voegt er geen toe aan je cloudwerkruimtes wanneer ze starten, herstarten of ontwaken. Een script dat je in de werkruimte uitvoert, houdt {loginFile} actueel. Stopt het, dan blijft {label} uitgelogd tot je script het opnieuw inlogt."
-
 msgid "Paradev holds the token and makes the calls. Agents never see it."
 msgstr "Paradev bewaart het token en doet de aanroepen. Agents zien het nooit."
 
@@ -15847,10 +15762,6 @@ msgstr "paradev.com"
 
 msgid "Paradev's mobile app lets me keep my agents moving and unblock them from anywhere, even when I'm nowhere near my computer."
 msgstr "Met de mobiele app van Paradev kan ik mijn agents overal aan het werk houden en blokkades oplossen, zelfs als ik ver van mijn computer ben."
-
-#. placeholder {0}: errorMessage(error)
-msgid "Paradev's router could not save it, so it is added on this machine only: {0}"
-msgstr "De Paradev-router kon het niet opslaan, dus het is alleen op deze machine toegevoegd: {0}"
 
 msgid "Paragraph"
 msgstr "Alinea"
@@ -16047,9 +15958,6 @@ msgstr "Persoonlijk"
 
 msgid "Personal account"
 msgstr "Persoonlijk account"
-
-msgid "Personal plan"
-msgstr "Persoonlijk abonnement"
 
 msgid "Personal to you"
 msgstr "Alleen voor jou"
@@ -17635,9 +17543,6 @@ msgstr "Verwijderen…"
 msgid "Removed \"{name}\" from its group"
 msgstr "\"{name}\" uit de groep verwijderd"
 
-msgid "Removed {credential} for {agentLabel}."
-msgstr "{credential} voor {agentLabel} verwijderd."
-
 msgid "Removed {name}"
 msgstr "{name} verwijderd"
 
@@ -18425,9 +18330,6 @@ msgstr "Overzicht"
 msgid "Roundups"
 msgstr "Overzichten"
 
-msgid "Route {label} through a provider you run, with the credentials you hold, or leave its sign-in to your own tooling."
-msgstr "Stuur {label} via een provider die je zelf draait, met de inloggegevens die jij hebt, of laat het inloggen over aan je eigen tooling."
-
 msgid "Routine not found"
 msgstr "Routine niet gevonden"
 
@@ -18455,9 +18357,6 @@ msgstr "Voer \"gh auth login\" uit of stel GITHUB_TOKEN in"
 #. placeholder {0}: automation.name
 msgid "Run {0} now"
 msgstr "{0} nu uitvoeren"
-
-msgid "Run <0>{tokenCommand}</0><1><2/></1> in a terminal and paste the token you get back here."
-msgstr "Voer <0>{tokenCommand}</0><1><2/></1> uit in een terminal en plak het token dat je terugkrijgt hier."
 
 msgid "Run <0>claude setup-token</0> in a terminal and paste the token."
 msgstr "Voer <0>claude setup-token</0> uit in een terminal en plak het token."
@@ -20134,12 +20033,6 @@ msgstr "Ingelogd als <0>{userName}</0>"
 msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
 msgstr "Alleen op deze computer aangemeld. Voeg het account toe om het in cloudwerkruimtes te gebruiken."
 
-msgid "Signed in to ChatGPT"
-msgstr "Aangemeld bij ChatGPT"
-
-msgid "Signed in to ChatGPT as {connectedAs}"
-msgstr "Aangemeld bij ChatGPT als {connectedAs}"
-
 msgid "Signed in, but {label} did not restart."
 msgstr "Ingelogd, maar {label} is niet opnieuw gestart."
 
@@ -20969,9 +20862,6 @@ msgstr "ABONNEER"
 msgid "Subscribe on YouTube"
 msgstr "Abonneer op YouTube"
 
-msgid "subscription"
-msgstr "abonnement"
-
 msgid "Subscription"
 msgstr "Abonnement"
 
@@ -21647,9 +21537,6 @@ msgstr "De cloudwerkruimte draait niet. Start hem en probeer het opnieuw."
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "De cloudwerkruimte had gestart moeten zijn, maar reageerde niet op tijd. De volgende run probeert het opnieuw."
 
-msgid "The code expired. Start again."
-msgstr "De code is verlopen. Begin opnieuw."
-
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "De opdrachten die Paradev uitvoert om de werkruimtes van dit project in te richten, te starten en te archiveren, uit de config.toml van de repository."
 
@@ -21943,9 +21830,6 @@ msgstr "De checkout van het project zoals die is: bestanden en branch worden ged
 #. placeholder {0}: params?.status
 msgid "The provider answered {0}."
 msgstr "De provider antwoordde {0}."
-
-msgid "The provider refused it."
-msgstr "De provider heeft het geweigerd."
 
 msgid "The recovery period has ended. Contact support@paradev.com."
 msgstr "De herstelperiode is voorbij. Neem contact op via support@paradev.com."
@@ -22462,9 +22346,6 @@ msgstr "Hiermee worden het project en de workspaces voor iedereen op de geselect
 
 msgid "This removes the worktree from disk and closes the workspace."
 msgstr "Hiermee verwijder je de worktree van de schijf en sluit je de werkruimte."
-
-msgid "This replaces {replacesCloudLabel} in cloud workspaces."
-msgstr "Dit vervangt {replacesCloudLabel} in cloudwerkruimtes."
 
 msgid "This replaces its label, command, arguments, prompt and resume settings, environment variables, and icon with the current bundled configuration."
 msgstr "Dit vervangt het label, het commando, de argumenten, de prompt- en resume-instellingen, de omgevingsvariabelen en het icoon door de meegeleverde configuratie."
@@ -22992,12 +22873,6 @@ msgstr "Je kunt het weer aanzetten via Instellingen → Algemeen."
 
 msgid "Turn off"
 msgstr "Uitzetten"
-
-msgid "Turn off manual mode"
-msgstr "Handmatige modus uitzetten"
-
-msgid "Turn off manual mode for {label}?"
-msgstr "Handmatige modus uitzetten voor {label}?"
 
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Zet “Externe toegang tot dit apparaat via de relay toestaan” aan"
@@ -23618,9 +23493,6 @@ msgstr "Gebruik kleine letters, cijfers en underscores, beginnend met een letter
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "Gebruik kleine letters, cijfers, streepjes en underscores"
 
-msgid "Use manual sign-in"
-msgstr "Handmatig inloggen gebruiken"
-
 msgid "Use more browser features: {features}"
 msgstr "Meer browserfuncties gebruiken: {features}"
 
@@ -23730,17 +23602,11 @@ msgstr "Waarde"
 msgid "Variables"
 msgstr "Variabelen"
 
-msgid "Vercel AI Gateway"
-msgstr "Vercel AI Gateway"
-
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway heeft deze sleutel geweigerd."
 
 msgid "Verification code"
 msgstr "Verificatiecode"
-
-msgid "Verified and saved"
-msgstr "Geverifieerd en opgeslagen"
 
 msgid "Verified through sign-in"
 msgstr "Geverifieerd via inloggen"
@@ -23944,9 +23810,6 @@ msgstr "Wachten op activiteitsgegevens"
 msgctxt "Paradev tool"
 msgid "Waiting for agent"
 msgstr "Wachten op agent"
-
-msgid "Waiting for approval. Keep this dialog open."
-msgstr "Wachten op goedkeuring. Houd dit venster open."
 
 msgid "Waiting for approval…"
 msgstr "Wachten op goedkeuring…"
@@ -25045,9 +24908,6 @@ msgstr "Jouw versie: {currentVersion}"
 
 msgid "Your work, including uncommitted changes, is pushed to a new branch on the remote. A cloud workspace starts from that branch in the environment you pick, and each Claude chat continues there. Agents that are working stop first. Terminals and other chats stay here."
 msgstr "Je werk, inclusief niet-gecommitte wijzigingen, wordt naar een nieuwe branch op de remote gepusht. Een cloudwerkruimte start vanaf die branch in de omgeving die je kiest, en elke Claude-chat gaat daar verder. Agents die bezig zijn, stoppen eerst. Terminals en andere chats blijven hier."
-
-msgid "Your workspace admin turns on device code sign-in for Codex."
-msgstr "De beheerder van je workspace zet aanmelden met apparaatcode voor Codex aan."
 
 msgid "Your workspace is unchanged. You can move it again in a few minutes."
 msgstr "Je werkruimte is niet veranderd. Je kunt hem over een paar minuten opnieuw verplaatsen."

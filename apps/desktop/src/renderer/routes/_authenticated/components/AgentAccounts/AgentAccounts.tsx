@@ -6,8 +6,6 @@ import { useHostRouterAccounts } from "renderer/hooks/host-service/useHostAgentR
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
-import { CloudAuthDialog } from "renderer/routes/_authenticated/components/CloudAuthDialog";
-import { useAgentCredential } from "renderer/routes/_authenticated/hooks/useAgentCredential";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { AccountsTable } from "./components/AccountsTable";
@@ -34,7 +32,6 @@ import type { ManagedAgent } from "./utils/visibleQuotaAgents";
 
 export function AgentAccounts({
 	agent,
-	label,
 	cloudEnabled,
 	hostUrl: hostUrlOverride,
 	heading,
@@ -43,7 +40,6 @@ export function AgentAccounts({
 	focusedAccountKey,
 }: {
 	agent: ManagedAgent;
-	label: string;
 	cloudEnabled: boolean;
 	hostUrl?: string | null;
 	heading?: ReactNode;
@@ -52,8 +48,6 @@ export function AgentAccounts({
 	focusedAccountKey?: string;
 }) {
 	const { t } = useLingui();
-	const cloud = useAgentCredential(agent, { enabled: cloudEnabled });
-	const [cloudDialogOpen, setCloudDialogOpen] = useState(false);
 	const { activeHostUrl } = useLocalHostService();
 	const hostUrl =
 		hostUrlOverride === undefined ? activeHostUrl : hostUrlOverride;
@@ -81,6 +75,7 @@ export function AgentAccounts({
 		agent,
 		routerQuery.data?.accounts ?? [],
 		localAccounts,
+		routerQuery.data?.localDefaultAgents?.includes(agent) ?? false,
 	);
 	const hasRouterAccounts = accounts.some(
 		(account) => routerAccountId(account) !== null,
@@ -159,6 +154,7 @@ export function AgentAccounts({
 			{ agent, selection: account.selection },
 			{
 				onSuccess: () => {
+					void routerQuery.invalidate();
 					void handleDefaultSwitched(account.email ?? account.sourceLabel);
 				},
 				onError: (error) => toast.error(errorMessage(error)),
@@ -214,10 +210,7 @@ export function AgentAccounts({
 
 			{routerQuery.isError && (
 				<p className="text-xs text-muted-foreground">
-					<Trans>
-						Can't reach Paradev's router. Agents use the accounts on this
-						machine.
-					</Trans>
+					<Trans>Can't load your Paradev accounts right now.</Trans>
 				</p>
 			)}
 
@@ -345,22 +338,6 @@ export function AgentAccounts({
 				}}
 			/>
 
-			{cloudEnabled && (
-				<CloudAuthDialog
-					accountLabel={cloud.accountLabel}
-					chooseMethod={cloud.chooseMethod}
-					disconnect={cloud.disconnect}
-					label={label}
-					onOpenChange={setCloudDialogOpen}
-					open={cloudDialogOpen}
-					presetId={agent}
-					save={cloud.save}
-					setManual={cloud.setManual}
-					signedIn={cloud.signedIn}
-					state={cloud.state}
-				/>
-			)}
-
 			{hostUrl && agent === "codex" && (
 				<ChatgptSignInDialog
 					hostUrl={hostUrl}
@@ -390,20 +367,11 @@ export function AgentAccounts({
 				switchTarget={switchTarget}
 				hostUrl={hostUrl}
 				onDefaultSwitched={(_agent, accountLabel) => {
+					void routerQuery.invalidate();
 					void handleDefaultSwitched(accountLabel);
 				}}
 				onAccountAdded={refresh}
-				cloud={
-					cloudEnabled
-						? {
-								credential: cloud,
-								onMoreOptions: () => {
-									setIsDialogOpen(false);
-									setCloudDialogOpen(true);
-								},
-							}
-						: null
-				}
+				cloudEnabled={cloudEnabled}
 			/>
 		</section>
 	);

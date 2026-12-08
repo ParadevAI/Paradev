@@ -1,16 +1,14 @@
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { useCallback, useState } from "react";
+import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
-import {
-	type SaveCredentialInput,
-	useAgentCredential,
-} from "renderer/routes/_authenticated/hooks/useAgentCredential";
 import {
 	CHATGPT_SECURITY_SETTINGS,
 	useChatgptDeviceSignIn,
 } from "renderer/routes/_authenticated/hooks/useChatgptDeviceSignIn";
 import { useCloudAccountAgents } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
+import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import {
 	extractSetupToken,
 	SETUP_TOKEN_COMMAND,
@@ -22,6 +20,7 @@ import { DeviceCodePanel } from "./components/DeviceCodePanel";
 import type { AgentAccountMethod } from "./types";
 
 type SignIn = "claude" | "chatgpt";
+type NewAccount = { token: string } | { key: string };
 
 interface AgentAccountStepProps {
 	agentId: string;
@@ -36,16 +35,13 @@ export function AgentAccountStep({
 	onContinue,
 }: AgentAccountStepProps) {
 	const { t } = useLingui();
-	const { agents } = useCloudAccountAgents();
+	const { agents, invalidate } = useCloudAccountAgents();
+	const { activeHostUrl } = useLocalHostService();
 	const [openAgentId, setOpenAgentId] = useState<string | null>(null);
 	const [signIn, setSignIn] = useState<SignIn | null>(null);
 	const [terminalAttempt, setTerminalAttempt] = useState(0);
 	const [isSaving, setIsSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	const credential = useAgentCredential(openAgentId ?? "", {
-		enabled: openAgentId !== null,
-	});
-	const markSignedIn = credential.signedIn;
 
 	const closeAgent = useCallback(() => {
 		setOpenAgentId(null);
@@ -53,11 +49,19 @@ export function AgentAccountStep({
 		setError(null);
 	}, []);
 
-	const saveAndClose = async (input: SaveCredentialInput) => {
+	const saveAndClose = async (account: NewAccount) => {
+		if (!activeHostUrl) return;
 		setIsSaving(true);
 		setError(null);
 		try {
-			await credential.save(input);
+			const router = getHostServiceClientByUrl(activeHostUrl).agentRouter;
+			if ("token" in account) await router.addClaudeToken.mutate(account);
+			else
+				await router.addApiKey.mutate({
+					agent: openAgentId === "claude" ? "claude" : "codex",
+					key: account.key,
+				});
+			await invalidate();
 			closeAgent();
 		} catch (cause) {
 			setSignIn(null);
@@ -68,9 +72,10 @@ export function AgentAccountStep({
 	};
 
 	const chatgpt = useChatgptDeviceSignIn({
+		hostUrl: activeHostUrl,
 		enabled: signIn === "chatgpt",
 		onConnected: () => {
-			void markSignedIn();
+			void invalidate();
 			closeAgent();
 		},
 	});
@@ -79,13 +84,10 @@ export function AgentAccountStep({
 		setError(null);
 		switch (method) {
 			case "api-key":
-				void saveAndClose({ kind: "api_key", value });
+				void saveAndClose({ key: value });
 				return;
 			case "setup-token":
-				void saveAndClose({
-					kind: "subscription",
-					value: extractSetupToken(value) ?? value,
-				});
+				void saveAndClose({ token: extractSetupToken(value) ?? value });
 				return;
 			case "claude-sign-in":
 				setTerminalAttempt((attempt) => attempt + 1);
@@ -100,7 +102,7 @@ export function AgentAccountStep({
 	const handleSetupTokenExit = (exitCode: number | null, screen: string) => {
 		const token = extractSetupToken(screen);
 		if (exitCode === 0 && token) {
-			void saveAndClose({ kind: "subscription", value: token });
+			void saveAndClose({ token });
 			return;
 		}
 		setSignIn(null);
@@ -141,7 +143,7 @@ export function AgentAccountStep({
 				onOpenSignInPage={() => {
 					if (chatgpt.code) window.open(chatgpt.code.verificationUrl, "_blank");
 				}}
-				onRestart={() => void chatgpt.restart()}
+				onRestart={chatgpt.restart}
 				userCode={chatgpt.code?.userCode ?? null}
 			/>
 		) : null;

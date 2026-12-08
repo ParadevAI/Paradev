@@ -37,6 +37,7 @@ describe("mergeRouterAccounts", () => {
 				router({ id: "c", agent: "codex" }),
 			],
 			[local],
+			false,
 		);
 		expect(rows.map((row) => routerAccountId(row))).toEqual(["a", "b", null]);
 		expect(rows[0]?.status).toBe("signed_out");
@@ -45,6 +46,19 @@ describe("mergeRouterAccounts", () => {
 	});
 
 	test("keeps local accounts as they are without router accounts", () => {
-		expect(mergeRouterAccounts("claude", [], [local])).toEqual([local]);
+		expect(mergeRouterAccounts("claude", [], [local], false)).toEqual([local]);
+	});
+
+	test("the local login stays the default when the person chose it or no router account works", () => {
+		const defaults = (status: RouterAccount["status"], localDefault: boolean) =>
+			mergeRouterAccounts(
+				"claude",
+				[router({ isDefault: true, status })],
+				[local],
+				localDefault,
+			).map((row) => row.isDefault);
+		expect(defaults("ok", true)).toEqual([false, true]);
+		expect(defaults("expired", false)).toEqual([false, true]);
+		expect(defaults("ok", false)).toEqual([true, false]);
 	});
 });

@@ -297,11 +297,7 @@ export function AgentDetail({
 					</Section>
 				)}
 				{managedAgent ? (
-					<AgentAccounts
-						agent={managedAgent}
-						cloudEnabled={cloudEnabled}
-						label={config.label}
-					/>
+					<AgentAccounts agent={managedAgent} cloudEnabled={cloudEnabled} />
 				) : cloudEnabled && !isCustom && !isCloudAgentId(config.presetId) ? (
 					<p className="text-xs text-muted-foreground">
 						<Trans>Cloud workspaces don't include {config.label} yet.</Trans>

@@ -6,24 +6,41 @@ import { join } from "node:path";
 import { buildCodexWrapperExecLine } from "./agent-wrappers-claude-codex-opencode";
 import { buildClaudeRouterBlock } from "./agent-wrappers-common";
 
-const BIN = "/opt/Para dev/bin/superset";
+const BIN_DIR = join(mkdtempSync(join(tmpdir(), "superset-bin-")), "Para dev");
+const BIN = join(BIN_DIR, "superset");
+mkdirSync(BIN_DIR);
+writeFileSync(BIN, "#!/bin/sh\n", { mode: 0o755 });
 const PLACEHOLDER = "proxy-injected-see-network-routing";
 
 function home(routerUrl: string): string {
 	const dir = mkdtempSync(join(tmpdir(), "superset-router-"));
 	mkdirSync(join(dir, "state"));
-	writeFileSync(join(dir, "state", "agent-router-claude"), routerUrl);
+	writeFileSync(join(dir, "state", "agent-router-claude-org-1"), routerUrl);
 	return dir;
 }
 
-function launch(env: Record<string, string>): Record<string, string> {
+function launch(
+	env: Record<string, string>,
+	args: string[] = [],
+): Record<string, string> {
 	const out = execFileSync(
 		"bash",
 		[
 			"-c",
 			`${buildClaudeRouterBlock(BIN, PLACEHOLDER)}printf '%s\\n' "BASE=\${ANTHROPIC_BASE_URL:-}" "AUTH=\${ANTHROPIC_AUTH_TOKEN:-}" "OAUTH=\${CLAUDE_CODE_OAUTH_TOKEN:-}" "HEADERS=\${ANTHROPIC_CUSTOM_HEADERS:-}" "ARGS=\${_superset_claude_args[*]}"`,
+			"claude",
+			...args,
 		],
-		{ env: { PATH: process.env.PATH ?? "", ...env }, encoding: "utf-8" },
+		{
+			cwd: BIN_DIR,
+			env: {
+				PATH: process.env.PATH ?? "",
+				HOME: BIN_DIR,
+				SUPERSET_ORGANIZATION_ID: "org-1",
+				...env,
+			},
+			encoding: "utf-8",
+		},
 	);
 	return Object.fromEntries(
 		out
@@ -54,7 +71,7 @@ describe("buildClaudeRouterBlock", () => {
 	it("uses the placeholder in a box, where the firewall adds the credential", () => {
 		const result = launch({
 			SUPERSET_HOME_DIR: home("https://router.test"),
-			IS_SANDBOX: "1",
+			SUPERSET_SANDBOX_WORKSPACE_ID: "ws-1",
 		});
 		expect(result.AUTH).toBe(PLACEHOLDER);
 		expect(result.ARGS).toBe("");
@@ -76,6 +93,41 @@ describe("buildClaudeRouterBlock", () => {
 		});
 		expect(result.BASE).toBe("https://my-proxy.test");
 	});
+
+	it("leaves Claude alone when its settings bring their own gateway", () => {
+		const configDir = mkdtempSync(join(tmpdir(), "claude-config-"));
+		writeFileSync(
+			join(configDir, "settings.json"),
+			JSON.stringify({ env: { ANTHROPIC_BASE_URL: "https://company.test" } }),
+		);
+		const env = { SUPERSET_HOME_DIR: home("https://router.test") };
+		const own = launch({ ...env, CLAUDE_CONFIG_DIR: configDir });
+		expect(own.BASE).toBe("");
+		expect(own.ARGS).toBe("");
+		expect(launch(env, ["--settings", "{}"]).BASE).toBe("");
+		expect(launch(env, ["--", "--settings"]).BASE).toBe(
+			"https://router.test/claude",
+		);
+	});
+
+	it("routes only the organization that has the account", () => {
+		const result = launch({
+			SUPERSET_HOME_DIR: home("https://router.test"),
+			SUPERSET_ORGANIZATION_ID: "org-2",
+		});
+		expect(result.BASE).toBe("");
+	});
+
+	it("uses the local login when that is the default, also inside a routed agent", () => {
+		const dir = home("https://router.test");
+		writeFileSync(join(dir, "state", "agent-local-default-claude"), "");
+		const result = launch({
+			SUPERSET_HOME_DIR: dir,
+			ANTHROPIC_BASE_URL: "https://router.test/claude",
+			SUPERSET_ROUTED_ANTHROPIC_BASE_URL: "https://router.test/claude",
+		});
+		expect(result.BASE).toBe("");
+	});
 });
 
 describe("Codex wrapper router provider", () => {
@@ -87,10 +139,15 @@ describe("Codex wrapper router provider", () => {
 			"bash",
 			[
 				"-c",
-				`REAL_BIN=${fake}\n${buildCodexWrapperExecLine(join(dir, "missing-notify.sh"))}`,
+				`REAL_BIN=${fake}\n${buildCodexWrapperExecLine(join(dir, "missing-notify.sh"), BIN)}`,
 			],
 			{
-				env: { PATH: process.env.PATH ?? "", ...env },
+				env: {
+					PATH: process.env.PATH ?? "",
+					HOME: BIN_DIR,
+					SUPERSET_ORGANIZATION_ID: "org-1",
+					...env,
+				},
 				encoding: "utf-8",
 			},
 		);
@@ -100,7 +157,7 @@ describe("Codex wrapper router provider", () => {
 	function routerHome(url: string): string {
 		const dir = mkdtempSync(join(tmpdir(), "superset-router-"));
 		mkdirSync(join(dir, "state"));
-		writeFileSync(join(dir, "state", "agent-router-codex"), url);
+		writeFileSync(join(dir, "state", "agent-router-codex-org-1"), url);
 		return dir;
 	}
 
@@ -126,9 +183,23 @@ describe("Codex wrapper router provider", () => {
 	it("uses the placeholder bearer in a box", () => {
 		const provider = codexArgs({
 			SUPERSET_HOME_DIR: routerHome("https://router.test"),
-			IS_SANDBOX: "1",
+			SUPERSET_SANDBOX_WORKSPACE_ID: "ws-1",
 		}).find((arg) => arg.startsWith("model_providers.paradev-router="));
 		expect(provider).toContain(`experimental_bearer_token="${PLACEHOLDER}"`);
+	});
+
+	it("keeps a provider the user set in config.toml", () => {
+		const codexHome = mkdtempSync(join(tmpdir(), "codex-home-"));
+		writeFileSync(
+			join(codexHome, "config.toml"),
+			'model_provider = "company"\n',
+		);
+		expect(
+			codexArgs({
+				SUPERSET_HOME_DIR: routerHome("https://router.test"),
+				CODEX_HOME: codexHome,
+			}).some((arg) => arg.includes("paradev-router")),
+		).toBe(false);
 	});
 
 	it("adds nothing without a router account", () => {

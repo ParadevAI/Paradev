@@ -23,12 +23,7 @@ import {
 } from "react-icons/lu";
 import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
-import { ChatgptSignIn } from "renderer/routes/_authenticated/components/CloudAuthDialog";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
-import {
-	isConfigured,
-	type useAgentCredential,
-} from "renderer/routes/_authenticated/hooks/useAgentCredential";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import {
 	extractSetupToken,
@@ -63,12 +58,6 @@ export interface SwitchSignInTarget {
 	label: string;
 }
 
-export interface CloudAccountOption {
-	credential: ReturnType<typeof useAgentCredential>;
-	only?: boolean;
-	onMoreOptions?: () => void;
-}
-
 function slugify(name: string): string {
 	return (
 		name
@@ -92,7 +81,7 @@ interface AddAccountDialogProps {
 	/** When set, the dialog re-signs this existing login instead of adding a
 	 * separate profile. */
 	switchTarget?: SwitchSignInTarget | null;
-	cloud?: CloudAccountOption | null;
+	cloudEnabled: boolean;
 }
 
 export function AddAccountDialog({
@@ -103,12 +92,11 @@ export function AddAccountDialog({
 	onAccountAdded,
 	onDefaultSwitched,
 	switchTarget = null,
-	cloud: cloudOption = null,
+	cloudEnabled,
 }: AddAccountDialogProps) {
 	const { t } = useLingui();
 	const terminalAppearance = useTerminalAppearance();
 	const { activeHostUrl } = useLocalHostService();
-	const canRunLocally = !!hostUrl && hostUrl === activeHostUrl;
 	const [terminalAttempt, setTerminalAttempt] = useState(0);
 	const [terminalRunning, setTerminalRunning] = useState(false);
 	const [commandSucceeded, setCommandSucceeded] = useState(false);
@@ -121,22 +109,17 @@ export function AddAccountDialog({
 	const [copied, setCopied] = useState(false);
 	const [found, setFound] = useState<FoundLogin | null>(null);
 	const baselineRef = useRef<UsageLogins | null>(null);
-	const [apiKey, setApiKey] = useState("");
-	const [cloudSaving, setCloudSaving] = useState(false);
-	const [cloudError, setCloudError] = useState<string | null>(null);
+	const [saving, setSaving] = useState(false);
+	const [saveError, setSaveError] = useState<string | null>(null);
 	const usesSetupToken =
 		agent === "claude" && credentialKind === "subscription" && !switchTarget;
-	const cloud =
-		cloudOption?.only && !switchTarget && !usesSetupToken ? cloudOption : null;
-	const replacesCloudLabel =
-		usesSetupToken && cloudOption && isConfigured(cloudOption.credential.state)
-			? (cloudOption.credential.accountLabel ?? AGENT_LABELS[agent])
-			: null;
+	const canRunLocally =
+		!!hostUrl && (usesSetupToken || hostUrl === activeHostUrl);
 	const slug = slugify(name);
 
 	const loginsQuery = useHostUsageLogins(
 		hostUrl,
-		open && !found && !cloud && !usesSetupToken,
+		open && !found && !usesSetupToken,
 	);
 	const setDefault = useSetDefaultUsageAccount(hostUrl);
 
@@ -151,12 +134,11 @@ export function AddAccountDialog({
 			setTerminalRunning(false);
 			setCommandSucceeded(false);
 			setCredentialKind("subscription");
-			setApiKey("");
-			setCloudSaving(false);
-			setCloudError(null);
+			setSaving(false);
+			setSaveError(null);
 			return;
 		}
-		if (cloud || usesSetupToken) return;
+		if (usesSetupToken) return;
 		const logins = loginsQuery.data;
 		if (!logins) return;
 		if (!baselineRef.current) {
@@ -204,82 +186,25 @@ export function AddAccountDialog({
 		terminalAttempt,
 		commandSucceeded,
 		slug,
-		cloud,
 		usesSetupToken,
 	]);
 
-	const saveToCloud = async (
-		kind: "subscription" | "api_key",
-		value: string,
-	) => {
-		if (!cloud) return;
-		setCloudSaving(true);
-		setCloudError(null);
-		try {
-			await cloud.credential.save({ kind, value });
-			setFound({
-				label: AGENT_LABELS[agent],
-				selection: null,
-				credentialKind: kind,
-			});
-		} catch (error) {
-			setCloudError(errorMessage(error));
-		} finally {
-			setCloudSaving(false);
-		}
-	};
-
 	const saveTokenAccount = async (token: string) => {
 		if (!hostUrl) return;
-		setCloudSaving(true);
-		setCloudError(null);
+		setSaving(true);
+		setSaveError(null);
 		const label = name.trim() || AGENT_LABELS[agent];
-		const client = getHostServiceClientByUrl(hostUrl);
 		try {
-			await client.agentRouter.addClaudeToken.mutate({ token, label });
+			await getHostServiceClientByUrl(
+				hostUrl,
+			).agentRouter.addClaudeToken.mutate({ token, label });
 			onAccountAdded();
 			setFound({ label, selection: null, credentialKind: "subscription" });
-			setCloudSaving(false);
-			return;
 		} catch (error) {
-			toast.error(
-				t({
-					message: `Paradev's router could not save it, so it is added on this machine only: ${errorMessage(error)}`,
-				}),
-			);
-		}
-		try {
-			const { selection } = await client.usage.addTokenAccount.mutate({
-				agent: "claude",
-				name: slug,
-				label,
-				token,
-			});
-			onAccountAdded();
-			await saveCloudFallback(token, label);
-			setFound({ label, selection, credentialKind: "subscription" });
-		} catch (error) {
-			setCloudError(errorMessage(error));
+			setCommandSucceeded(false);
+			setSaveError(errorMessage(error));
 		} finally {
-			setCloudSaving(false);
-		}
-	};
-
-	const saveCloudFallback = async (token: string, label: string) => {
-		if (!cloudOption) return;
-		try {
-			await cloudOption.credential.save({
-				kind: "subscription",
-				value: token,
-				accountLabel: label,
-			});
-		} catch (error) {
-			const reason = errorMessage(error);
-			toast.error(
-				t({
-					message: `Cloud workspaces can't use it yet: ${reason}`,
-				}),
-			);
+			setSaving(false);
 		}
 	};
 
@@ -292,11 +217,8 @@ export function AddAccountDialog({
 			return;
 		}
 		setCommandSucceeded(false);
-		setCloudError(t({ message: "No token found. Try again." }));
+		setSaveError(t({ message: "No token found. Try again." }));
 	};
-
-	const cloudKind = cloud ? credentialKind : null;
-	const usesTerminal = !cloud;
 
 	const command = usesSetupToken
 		? SETUP_TOKEN_COMMAND
@@ -342,8 +264,8 @@ export function AddAccountDialog({
 			{terminalAttempt > 0 &&
 				!terminalRunning &&
 				!commandSucceeded &&
-				!cloudError && <Trans>Sign-in failed</Trans>}
-			{cloudSaving && (
+				!saveError && <Trans>Sign-in failed</Trans>}
+			{saving && (
 				<span className="flex items-center gap-2">
 					<SpinningIcon
 						icon={LuLoaderCircle}
@@ -352,7 +274,7 @@ export function AddAccountDialog({
 					<Trans>Saving…</Trans>
 				</span>
 			)}
-			{cloudError && <span role="alert">{cloudError}</span>}
+			{saveError && <span role="alert">{saveError}</span>}
 			{loginsQuery.isError && (
 				<span role="alert">{errorMessage(loginsQuery.error)}</span>
 			)}
@@ -420,9 +342,7 @@ export function AddAccountDialog({
 				)}
 				<DialogHeader>
 					<DialogTitle>
-						{cloudOption?.only ? (
-							<Trans>Add {AGENT_LABELS[agent]} account for cloud</Trans>
-						) : switchTarget ? (
+						{switchTarget ? (
 							<Trans>Switch sign-in</Trans>
 						) : (
 							<Trans>Add {AGENT_LABELS[agent]} account</Trans>
@@ -431,12 +351,7 @@ export function AddAccountDialog({
 					<DialogDescription
 						className={terminalAttempt > 0 ? "sr-only" : undefined}
 					>
-						{cloud ? (
-							<Trans>
-								Cloud workspaces can't use the sign-in on this machine, so they
-								get their own.
-							</Trans>
-						) : usesSetupToken && cloudOption ? (
+						{usesSetupToken && cloudEnabled ? (
 							<Trans>Works on this machine and in cloud workspaces.</Trans>
 						) : (
 							(switchDescription ??
@@ -459,9 +374,7 @@ export function AddAccountDialog({
 					<div className="flex min-w-0 flex-col gap-3">
 						<div className="rounded-md border bg-card/40 p-3 text-sm">
 							<span className="font-medium">{found.label}</span>{" "}
-							{cloud ? (
-								<Trans>is set up for cloud workspaces.</Trans>
-							) : switchTarget ? (
+							{switchTarget ? (
 								<Trans>is now signed in here.</Trans>
 							) : (
 								<Trans>is signed in.</Trans>
@@ -496,27 +409,25 @@ export function AddAccountDialog({
 					<div className="flex min-w-0 flex-col gap-3">
 						{!switchTarget && terminalAttempt === 0 && (
 							<div className="flex flex-col gap-4 py-2">
-								{!cloud && (
-									<div className="flex items-center gap-2">
-										<label
-											htmlFor={nameId}
-											className="w-24 shrink-0 text-sm text-muted-foreground"
-										>
-											{usesSetupToken ? (
-												<Trans>Name</Trans>
-											) : (
-												<Trans>Profile name</Trans>
-											)}
-										</label>
-										<Input
-											id={nameId}
-											value={name}
-											onChange={(event) => setName(event.target.value)}
-											className="h-9 min-w-0 flex-1 text-sm"
-											placeholder="work"
-										/>
-									</div>
-								)}
+								<div className="flex items-center gap-2">
+									<label
+										htmlFor={nameId}
+										className="w-24 shrink-0 text-sm text-muted-foreground"
+									>
+										{usesSetupToken ? (
+											<Trans>Name</Trans>
+										) : (
+											<Trans>Profile name</Trans>
+										)}
+									</label>
+									<Input
+										id={nameId}
+										value={name}
+										onChange={(event) => setName(event.target.value)}
+										className="h-9 min-w-0 flex-1 text-sm"
+										placeholder="work"
+									/>
+								</div>
 								<div className="flex items-center gap-2">
 									<span className="w-24 shrink-0 text-sm text-muted-foreground">
 										<Trans>Billing</Trans>
@@ -552,54 +463,12 @@ export function AddAccountDialog({
 										</label>
 									</RadioGroup>
 								</div>
-								{cloudKind === "api_key" && (
-									<div className="flex items-center gap-2">
-										<span className="w-24 shrink-0" />
-										<Input
-											type="password"
-											autoComplete="off"
-											value={apiKey}
-											onChange={(event) => setApiKey(event.target.value)}
-											className="h-9 min-w-0 flex-1 font-mono text-sm"
-											placeholder={
-												agent === "claude"
-													? "ANTHROPIC_API_KEY"
-													: "OPENAI_API_KEY"
-											}
-										/>
-									</div>
-								)}
-								{replacesCloudLabel && (
-									<p className="text-xs text-muted-foreground">
-										<Trans>
-											This replaces {replacesCloudLabel} in cloud workspaces.
-										</Trans>
-									</p>
-								)}
 							</div>
 						)}
 
-						{!canRunLocally && usesTerminal && commandDetails}
+						{!canRunLocally && commandDetails}
 
-						{cloud &&
-							cloudKind === "subscription" &&
-							agent === "codex" &&
-							terminalAttempt > 0 && (
-								<div className="rounded-lg border p-3">
-									<ChatgptSignIn
-										plan="personal"
-										onConnected={(accountLabel) => {
-											void cloud.credential.signedIn();
-											setFound({
-												label: accountLabel ?? AGENT_LABELS[agent],
-												selection: null,
-												credentialKind,
-											});
-										}}
-									/>
-								</div>
-							)}
-						{usesTerminal && canRunLocally && open && terminalAttempt > 0 && (
+						{canRunLocally && open && terminalAttempt > 0 && (
 							<div className="min-w-0 overflow-hidden rounded-lg border">
 								<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b bg-muted/30 px-3 py-2.5">
 									<div className="flex min-w-0 items-center gap-2 text-xs">
@@ -639,23 +508,11 @@ export function AddAccountDialog({
 							</div>
 						)}
 						{terminalAttempt === 0 &&
-							(cloud
-								? cloudSaving || !!cloudError
-								: !canRunLocally || loginsQuery.isError) &&
+							(!canRunLocally || loginsQuery.isError) &&
 							loginStatus}
 						<div className="flex items-center justify-end gap-3 pt-1">
-							{cloud?.onMoreOptions && terminalAttempt === 0 && (
-								<Button
-									variant="link"
-									size="sm"
-									className="mr-auto px-0 text-muted-foreground"
-									onClick={cloud.onMoreOptions}
-								>
-									<Trans>Other providers…</Trans>
-								</Button>
-							)}
 							<div className="flex shrink-0 items-center gap-2">
-								{usesTerminal && canRunLocally && terminalAttempt > 0 && (
+								{canRunLocally && terminalAttempt > 0 && (
 									<Popover>
 										<PopoverTrigger asChild>
 											<Button
@@ -687,35 +544,23 @@ export function AddAccountDialog({
 								>
 									<Trans>Cancel</Trans>
 								</Button>
-								{cloudKind === "api_key" ? (
+								{canRunLocally && !terminalRunning && !saving && (
 									<Button
 										size="sm"
-										disabled={!apiKey.trim() || cloudSaving}
-										onClick={() => void saveToCloud("api_key", apiKey.trim())}
+										disabled={!usesSetupToken && !loginsQuery.data}
+										onClick={() => {
+											setSaveError(null);
+											setCommandSucceeded(false);
+											setTerminalRunning(true);
+											setTerminalAttempt((attempt) => attempt + 1);
+										}}
 									>
-										<Trans>Save</Trans>
+										{terminalAttempt > 0 ? (
+											<Trans>Try again</Trans>
+										) : (
+											<Trans>Sign in</Trans>
+										)}
 									</Button>
-								) : (
-									(cloud ? !usesTerminal || canRunLocally : canRunLocally) &&
-									!terminalRunning &&
-									!cloudSaving && (
-										<Button
-											size="sm"
-											disabled={!cloud && !usesSetupToken && !loginsQuery.data}
-											onClick={() => {
-												setCloudError(null);
-												setCommandSucceeded(false);
-												setTerminalRunning(true);
-												setTerminalAttempt((attempt) => attempt + 1);
-											}}
-										>
-											{terminalAttempt > 0 ? (
-												<Trans>Try again</Trans>
-											) : (
-												<Trans>Sign in</Trans>
-											)}
-										</Button>
-									)
 								)}
 							</div>
 						</div>

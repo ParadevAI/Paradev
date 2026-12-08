@@ -73,6 +73,7 @@ export function CommandTerminal({
 						command: latest.current.command,
 						...size,
 						skipColdRestore: true,
+						persistHistory: false,
 					}),
 				write: (data) => terminal.write.mutate({ paneId, data }),
 				resize: (size) => terminal.resize.mutate({ paneId, ...size }),

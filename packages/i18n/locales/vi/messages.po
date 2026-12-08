@@ -1167,12 +1167,6 @@ msgstr "Chủ đề {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Quyền {label} với {pluginName}"
 
-msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
-msgstr "{label} sẽ trở lại trạng thái chưa thiết lập. Không có gì thay đổi bên trong không gian làm việc: script của bạn và phiên đăng nhập nó duy trì vẫn còn cho đến khi bạn xóa chúng."
-
-msgid "{label} is set to manual"
-msgstr "{label} đã chuyển sang đăng nhập thủ công"
-
 msgid "{label} left"
 msgstr "Còn lại {label}"
 
@@ -1730,9 +1724,6 @@ msgstr "<0>{primaryFont}</0> chưa được cài trên hệ thống này. Đang 
 msgid "<0>#{0}</0> <1>of {1} on the leaderboard</1>"
 msgstr "<0>#{0}</0> <1>trên {1} trong bảng xếp hạng</1>"
 
-msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
-msgstr "<0>~/.claude/.credentials.json</0> hoặc một <1>apiKeyHelper</1>"
-
 msgid "<0>F3</0> · you are here"
 msgstr "<0>F3</0> · bạn đang ở đây"
 
@@ -2164,10 +2155,6 @@ msgstr "Thêm"
 msgid "Add {0} account"
 msgstr "Thêm tài khoản {0}"
 
-#. placeholder {0}: AGENT_LABELS[agent]
-msgid "Add {0} account for cloud"
-msgstr "Thêm tài khoản {0} cho đám mây"
-
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Thêm {0} vào workspace"
@@ -2494,9 +2481,6 @@ msgstr "Admin không thể nâng thành viên lên chủ sở hữu"
 
 msgid "Adopt v1 workspaces under their imported v2 project."
 msgstr "Chuyển không gian làm việc v1 vào dự án v2 tương ứng đã nhập."
-
-msgid "Advanced"
-msgstr "Nâng cao"
 
 msgid "After"
 msgstr "Sau"
@@ -3776,9 +3760,6 @@ msgstr "Thư mục gốc cho workspace worktree mới trên host này."
 msgid "Base directory for new worktrees on {selectedHostName}."
 msgstr "Thư mục gốc cho worktree mới trên {selectedHostName}."
 
-msgid "Base URL"
-msgstr "URL gốc"
-
 #. placeholder {0}: linkedPR.prNumber
 msgid "based off PR #{0}"
 msgstr "dựa trên PR #{0}"
@@ -4094,9 +4075,6 @@ msgstr "Đi kèm với ứng dụng Paradev trên thiết bị này."
 msgid "Bundled with the Paradev app on this device. Updates with the app."
 msgstr "Đi kèm với ứng dụng Paradev trên thiết bị này. Cập nhật cùng với ứng dụng."
 
-msgid "Business plan"
-msgstr "Gói Business"
-
 msgid "Button — sizes"
 msgstr "Nút — kích thước"
 
@@ -4253,14 +4231,14 @@ msgstr "Không thể thu gọn mục của workspace hiện tại"
 msgid "Can't connect right now"
 msgstr "Chưa thể kết nối lúc này"
 
+msgid "Can't load your Paradev accounts right now."
+msgstr "Hiện không thể tải các tài khoản Paradev của bạn."
+
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "Không thể mở đường dẫn workspace từ xa trong trình soạn thảo ngoài"
 
 msgid "Can't open remote workspace paths in Finder"
 msgstr "Không thể mở đường dẫn workspace từ xa trong Finder"
-
-msgid "Can't reach Paradev's router. Agents use the accounts on this machine."
-msgstr "Không kết nối được router của Paradev. Các agent dùng tài khoản trên máy này."
 
 msgid "Can't reach the host"
 msgstr "Không thể kết nối với host"
@@ -4747,9 +4725,6 @@ msgstr "Chọn khi nào Paradev báo cho bạn."
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Chọn nơi mở tác nhân được khởi chạy từ bình luận, chế độ thiết kế và Pages."
 
-msgid "Choosing this removes any credential saved here for {label}."
-msgstr "Chọn mục này sẽ xóa mọi thông tin xác thực đã lưu ở đây cho {label}."
-
 msgid "CI failed"
 msgstr "CI thất bại"
 
@@ -5225,12 +5200,6 @@ msgstr "Không gian làm việc đám mây không thể khởi động. Hãy nh�
 msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
 msgstr "Không gian làm việc đám mây không thể khởi động. Hãy nhờ chủ sở hữu nâng cấp lên {planName}."
 
-msgid "Cloud workspaces can't use it yet: {reason}"
-msgstr "Workspace cloud chưa dùng được: {reason}"
-
-msgid "Cloud workspaces can't use the sign-in on this machine, so they get their own."
-msgstr "Không gian làm việc đám mây không thể dùng phiên đăng nhập trên máy này, nên chúng có phiên riêng."
-
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Workspace đám mây commit, push và mở pull request với tư cách là bạn"
 
@@ -5255,9 +5224,6 @@ msgstr "Không gian làm việc đám mây chạy mỗi agent bằng tài khoả
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Không gian làm việc đám mây dùng tài khoản này khi chạy {agentLabel}."
-
-msgid "Cloud workspaces will stop running {agentLabel} with it."
-msgstr "Workspace đám mây sẽ ngừng chạy {agentLabel} với thông tin này."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Đồng sáng lập & CTO, TrainLoop (YC W25)"
@@ -6196,9 +6162,6 @@ msgstr "Không thể xóa trang này"
 msgid "Could not disable plugin"
 msgstr "Không thể tắt plugin"
 
-msgid "Could not disconnect."
-msgstr "Không thể ngắt kết nối."
-
 msgid "Could not download {names}."
 msgstr "Không thể tải xuống {names}."
 
@@ -6367,9 +6330,6 @@ msgstr "Không thể tiếp tục"
 
 msgid "Could not resume the chat"
 msgstr "Không thể tiếp tục cuộc trò chuyện"
-
-msgid "Could not save the change."
-msgstr "Không thể lưu thay đổi."
 
 msgid "Could not send"
 msgstr "Không thể gửi"
@@ -7252,9 +7212,6 @@ msgstr "Tiền tố tùy chỉnh"
 msgid "Custom pricing"
 msgstr "Giá tùy chỉnh"
 
-msgid "Custom provider"
-msgstr "Nhà cung cấp tùy chỉnh"
-
 msgid "Custom range…"
 msgstr "Phạm vi tùy chỉnh…"
 
@@ -7951,9 +7908,6 @@ msgstr "Ngắt kết nối"
 msgid "Disconnect {accountLogin}?"
 msgstr "Ngắt kết nối {accountLogin}?"
 
-msgid "Disconnect {credential}?"
-msgstr "Ngắt kết nối {credential}?"
-
 msgid "Disconnect {title}"
 msgstr "Ngắt kết nối {title}"
 
@@ -8594,9 +8548,6 @@ msgstr "Nhập mã này trên trang chúng tôi đã mở:"
 
 msgid "Enter this code when it asks for one:"
 msgstr "Nhập mã này khi được yêu cầu:"
-
-msgid "Enter this code when OpenAI asks for it:"
-msgstr "Nhập mã này khi OpenAI yêu cầu:"
 
 msgid "Enter URL or search..."
 msgstr "Nhập URL hoặc tìm kiếm..."
@@ -10015,17 +9966,11 @@ msgstr "Lấy {0}"
 msgid "Get {plan}"
 msgstr "Chọn {plan}"
 
-msgid "Get an API key"
-msgstr "Lấy khóa API"
-
 msgid "Get extensions"
 msgstr "Tải tiện ích mở rộng"
 
 msgid "Get Git"
 msgstr "Tải Git"
-
-msgid "Get key"
-msgstr "Lấy khóa"
 
 msgid "Get more out of Paradev"
 msgstr "Khai thác Paradev nhiều hơn"
@@ -10569,9 +10514,6 @@ msgstr "Số giờ được tính trên không gian làm việc tiêu chuẩn {v
 
 msgid "Hover Card"
 msgstr "Hover Card"
-
-msgid "How {label} authenticates in cloud workspaces."
-msgstr "Cách {label} xác thực trong không gian làm việc đám mây."
 
 msgid "How 2026 plays out"
 msgstr "Năm 2026 diễn ra thế nào"
@@ -11322,9 +11264,6 @@ msgstr "Paradev có phải mã nguồn mở không?"
 
 msgid "Is Paradev SOC 2 compliant?"
 msgstr "Paradev có tuân thủ SOC 2 không?"
-
-msgid "is set up for cloud workspaces."
-msgstr "đã được thiết lập cho không gian làm việc đám mây."
 
 msgid "is signed in."
 msgstr "đã đăng nhập."
@@ -12540,9 +12479,6 @@ msgstr "Quản lý tác vụ từ hội thoại Slack."
 msgid "Manage Terminal Scripts"
 msgstr "Quản lý script terminal"
 
-msgid "Manage usage"
-msgstr "Quản lý mức sử dụng"
-
 msgid "Manage your account settings"
 msgstr "Quản lý cài đặt tài khoản của bạn"
 
@@ -12564,14 +12500,8 @@ msgstr "Tài khoản agent được quản lý trong Orca. Hãy đăng nhập l�
 msgid "Manual"
 msgstr "Thủ công"
 
-msgid "Manual mode is off for {label}."
-msgstr "Đã tắt chế độ thủ công cho {label}."
-
 msgid "Manual order"
 msgstr "Thứ tự thủ công"
-
-msgid "manual sign-in"
-msgstr "đăng nhập thủ công"
 
 msgid "Mark as not viewed"
 msgstr "Đánh dấu chưa xem"
@@ -14876,9 +14806,6 @@ msgstr "Mở thay đổi"
 msgid "Open Chat"
 msgstr "Mở chat"
 
-msgid "Open ChatGPT admin settings"
-msgstr "Mở cài đặt quản trị ChatGPT"
-
 msgid "Open ChatGPT settings"
 msgstr "Mở cài đặt ChatGPT"
 
@@ -14893,9 +14820,6 @@ msgstr "Mở bảng lệnh"
 
 msgid "Open comment on GitHub"
 msgstr "Mở bình luận trên GitHub"
-
-msgid "Open device sign-in"
-msgstr "Mở đăng nhập thiết bị"
 
 msgid "Open DevTools"
 msgstr "Mở DevTools"
@@ -15091,9 +15015,6 @@ msgstr "Mở điều hướng"
 
 msgid "Open on GitHub"
 msgstr "Mở trên GitHub"
-
-msgid "Open OpenAI's device sign-in page."
-msgstr "Mở trang đăng nhập thiết bị của OpenAI."
 
 msgid "Open page"
 msgstr "Mở trang"
@@ -15447,9 +15368,6 @@ msgstr "Host khác"
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "Người khác đang dùng dự án này. Nhập <0>{projectName}</0> để xác nhận."
 
-msgid "Other providers…"
-msgstr "Nhà cung cấp khác…"
-
 msgid "Other Team Members"
 msgstr "Các thành viên khác"
 
@@ -15719,9 +15637,6 @@ msgstr "Paradev có gói miễn phí. Mã nguồn có trên GitHub theo Giấy p
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "Paradev gặp lỗi không mong muốn. Tải lại để thử lại."
 
-msgid "Paradev holds no credential for {label} and adds none to your cloud workspaces when they start, restart or wake. A script you run inside the workspace keeps {loginFile} up to date. If it stops, {label} stays signed out until your script signs it in again."
-msgstr "Paradev không giữ thông tin xác thực nào cho {label} và không thêm thông tin xác thực vào không gian làm việc đám mây của bạn khi chúng khởi động, khởi động lại hoặc được đánh thức. Script bạn chạy trong không gian làm việc giữ {loginFile} luôn cập nhật. Nếu script dừng, {label} sẽ ở trạng thái đăng xuất cho đến khi script đăng nhập lại."
-
 msgid "Paradev holds the token and makes the calls. Agents never see it."
 msgstr "Paradev giữ token và thực hiện các lệnh gọi. Agent không bao giờ thấy nó."
 
@@ -15847,10 +15762,6 @@ msgstr "paradev.com"
 
 msgid "Paradev's mobile app lets me keep my agents moving and unblock them from anywhere, even when I'm nowhere near my computer."
 msgstr "Ứng dụng di động Paradev giúp tôi duy trì công việc của các agent và gỡ vướng cho chúng từ bất cứ đâu, ngay cả khi tôi ở xa máy tính."
-
-#. placeholder {0}: errorMessage(error)
-msgid "Paradev's router could not save it, so it is added on this machine only: {0}"
-msgstr "Router của Paradev không lưu được, nên chỉ thêm trên máy này: {0}"
 
 msgid "Paragraph"
 msgstr "Đoạn văn"
@@ -16047,9 +15958,6 @@ msgstr "Cá nhân"
 
 msgid "Personal account"
 msgstr "Tài khoản cá nhân"
-
-msgid "Personal plan"
-msgstr "Gói cá nhân"
 
 msgid "Personal to you"
 msgstr "Riêng cho bạn"
@@ -17635,9 +17543,6 @@ msgstr "Gỡ…"
 msgid "Removed \"{name}\" from its group"
 msgstr "Đã xóa \"{name}\" khỏi nhóm"
 
-msgid "Removed {credential} for {agentLabel}."
-msgstr "Đã xóa {credential} của {agentLabel}."
-
 msgid "Removed {name}"
 msgstr "Đã gỡ {name}"
 
@@ -18425,9 +18330,6 @@ msgstr "Tổng hợp"
 msgid "Roundups"
 msgstr "Tổng hợp"
 
-msgid "Route {label} through a provider you run, with the credentials you hold, or leave its sign-in to your own tooling."
-msgstr "Định tuyến {label} qua nhà cung cấp do bạn tự vận hành, với thông tin xác thực bạn nắm giữ, hoặc để công cụ của bạn tự lo việc đăng nhập."
-
 msgid "Routine not found"
 msgstr "Không tìm thấy quy trình"
 
@@ -18455,9 +18357,6 @@ msgstr "Chạy \"gh auth login\" hoặc đặt GITHUB_TOKEN"
 #. placeholder {0}: automation.name
 msgid "Run {0} now"
 msgstr "Chạy {0} ngay"
-
-msgid "Run <0>{tokenCommand}</0><1><2/></1> in a terminal and paste the token you get back here."
-msgstr "Chạy <0>{tokenCommand}</0><1><2/></1> trong terminal rồi dán token bạn nhận được vào đây."
 
 msgid "Run <0>claude setup-token</0> in a terminal and paste the token."
 msgstr "Chạy <0>claude setup-token</0> trong terminal rồi dán token."
@@ -20134,12 +20033,6 @@ msgstr "Đang đăng nhập với <0>{userName}</0>"
 msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
 msgstr "Chỉ đăng nhập trên máy này. Thêm tài khoản để dùng trong không gian làm việc đám mây."
 
-msgid "Signed in to ChatGPT"
-msgstr "Đã đăng nhập ChatGPT"
-
-msgid "Signed in to ChatGPT as {connectedAs}"
-msgstr "Đã đăng nhập ChatGPT với tên {connectedAs}"
-
 msgid "Signed in, but {label} did not restart."
 msgstr "Đã đăng nhập, nhưng {label} không khởi động lại."
 
@@ -20969,9 +20862,6 @@ msgstr "ĐĂNG KÝ"
 msgid "Subscribe on YouTube"
 msgstr "Đăng ký trên YouTube"
 
-msgid "subscription"
-msgstr "gói đăng ký"
-
 msgid "Subscription"
 msgstr "Gói đăng ký"
 
@@ -21647,9 +21537,6 @@ msgstr "Không gian làm việc trên cloud chưa chạy. Hãy khởi động n�
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Workspace cloud lẽ ra đã khởi động nhưng không phản hồi kịp. Lần chạy tiếp theo sẽ thử lại."
 
-msgid "The code expired. Start again."
-msgstr "Mã đã hết hạn. Hãy bắt đầu lại."
-
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Các lệnh Paradev chạy để thiết lập, chạy và lưu trữ các workspace của dự án này, từ config.toml của repository."
 
@@ -21943,9 +21830,6 @@ msgstr "Checkout của dự án như hiện có: tệp và nhánh được dùng
 #. placeholder {0}: params?.status
 msgid "The provider answered {0}."
 msgstr "Nhà cung cấp trả về {0}."
-
-msgid "The provider refused it."
-msgstr "Nhà cung cấp đã từ chối."
 
 msgid "The recovery period has ended. Contact support@paradev.com."
 msgstr "Thời hạn khôi phục đã kết thúc. Hãy liên hệ support@paradev.com."
@@ -22462,9 +22346,6 @@ msgstr "Thao tác này xóa dự án và các workspace của nó cho mọi ngư
 
 msgid "This removes the worktree from disk and closes the workspace."
 msgstr "Thao tác này xóa worktree khỏi ổ đĩa và đóng workspace."
-
-msgid "This replaces {replacesCloudLabel} in cloud workspaces."
-msgstr "Thao tác này thay thế {replacesCloudLabel} trong không gian làm việc đám mây."
 
 msgid "This replaces its label, command, arguments, prompt and resume settings, environment variables, and icon with the current bundled configuration."
 msgstr "Thao tác này thay nhãn, lệnh, tham số, cài đặt prompt và resume, biến môi trường cùng biểu tượng bằng cấu hình đi kèm hiện tại."
@@ -22992,12 +22873,6 @@ msgstr "Bạn có thể bật lại trong Cài đặt → Chung."
 
 msgid "Turn off"
 msgstr "Tắt"
-
-msgid "Turn off manual mode"
-msgstr "Tắt chế độ thủ công"
-
-msgid "Turn off manual mode for {label}?"
-msgstr "Tắt chế độ thủ công cho {label}?"
 
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Bật “Cho phép truy cập từ xa vào thiết bị này qua relay”"
@@ -23618,9 +23493,6 @@ msgstr "Dùng chữ thường, chữ số và dấu gạch dưới, bắt đầu
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "Dùng chữ thường, số, dấu gạch ngang và gạch dưới"
 
-msgid "Use manual sign-in"
-msgstr "Dùng đăng nhập thủ công"
-
 msgid "Use more browser features: {features}"
 msgstr "Dùng thêm tính năng trình duyệt: {features}"
 
@@ -23730,17 +23602,11 @@ msgstr "Giá trị"
 msgid "Variables"
 msgstr "Biến"
 
-msgid "Vercel AI Gateway"
-msgstr "Vercel AI Gateway"
-
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway đã từ chối khóa này."
 
 msgid "Verification code"
 msgstr "Mã xác minh"
-
-msgid "Verified and saved"
-msgstr "Đã xác minh và lưu"
 
 msgid "Verified through sign-in"
 msgstr "Đã xác minh khi đăng nhập"
@@ -23944,9 +23810,6 @@ msgstr "Đang chờ dữ liệu hoạt động"
 msgctxt "Paradev tool"
 msgid "Waiting for agent"
 msgstr "Đang chờ agent"
-
-msgid "Waiting for approval. Keep this dialog open."
-msgstr "Đang chờ phê duyệt. Hãy giữ hộp thoại này mở."
 
 msgid "Waiting for approval…"
 msgstr "Đang chờ phê duyệt…"
@@ -25045,9 +24908,6 @@ msgstr "Phiên bản của bạn: {currentVersion}"
 
 msgid "Your work, including uncommitted changes, is pushed to a new branch on the remote. A cloud workspace starts from that branch in the environment you pick, and each Claude chat continues there. Agents that are working stop first. Terminals and other chats stay here."
 msgstr "Công việc của bạn, bao gồm các thay đổi chưa commit, được đẩy lên một nhánh mới trên remote. Một không gian làm việc đám mây khởi động từ nhánh đó trong môi trường bạn chọn, và mỗi cuộc trò chuyện Claude tiếp tục ở đó. Các tác tử đang làm việc sẽ dừng trước. Terminal và các cuộc trò chuyện khác vẫn ở đây."
-
-msgid "Your workspace admin turns on device code sign-in for Codex."
-msgstr "Quản trị viên không gian làm việc của bạn bật đăng nhập bằng mã thiết bị cho Codex."
 
 msgid "Your workspace is unchanged. You can move it again in a few minutes."
 msgstr "Không gian làm việc của bạn không thay đổi. Bạn có thể chuyển lại sau vài phút."

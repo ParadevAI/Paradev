@@ -236,11 +236,37 @@ fi
 }
 
 export function agentRouterStateFile(agent: "claude" | "codex"): string {
-	return `"$SUPERSET_HOME_DIR/state/agent-router-${agent}"`;
+	return `"$SUPERSET_HOME_DIR/state/agent-router-${agent}-$SUPERSET_ORGANIZATION_ID"`;
 }
 
 function shellSingleQuote(value: string): string {
 	return `'${value.replaceAll("'", `'\\''`)}'`;
+}
+
+const OWN_CLAUDE_SETUP =
+	'"(apiKeyHelper|ANTHROPIC_(BASE_URL|AUTH_TOKEN|API_KEY)|CLAUDE_CODE_USE_[A-Z]+)"[[:space:]]*:';
+
+/**
+ * Claude's settings files win over the environment, so a gateway set there
+ * would receive the Paradev token.
+ */
+function buildOwnClaudeSetupCheck(): string {
+	return `_superset_own_claude_setup() {
+  [ -n "$CLAUDE_CODE_USE_BEDROCK$CLAUDE_CODE_USE_VERTEX$CLAUDE_CODE_USE_FOUNDRY" ] && return 0
+  local arg
+  for arg in "$@"; do
+    case "$arg" in
+      --) break ;;
+      --settings|--settings=*) return 0 ;;
+    esac
+  done
+  grep -qsE '${OWN_CLAUDE_SETUP}' \\
+    "\${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" \\
+    "$PWD/.claude/settings.json" "$PWD/.claude/settings.local.json" \\
+    "/Library/Application Support/ClaudeCode/managed-settings.json" \\
+    /etc/claude-code/managed-settings.json
+}
+`;
 }
 
 // A box sends the placeholder; its firewall adds the credential.
@@ -248,25 +274,32 @@ export function buildClaudeRouterBlock(
 	supersetBin: string,
 	placeholder: string,
 ): string {
+	const bin = shellSingleQuote(supersetBin);
 	const settings = shellSingleQuote(
-		JSON.stringify({
-			apiKeyHelper: `${shellSingleQuote(supersetBin)} auth token`,
-		}),
+		JSON.stringify({ apiKeyHelper: `${bin} auth token` }),
 	);
-	return `_superset_claude_args=()
+	return `${buildOwnClaudeSetupCheck()}_superset_claude_args=()
+if [ -n "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ] && [ "$ANTHROPIC_BASE_URL" = "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ]; then
+  unset ANTHROPIC_BASE_URL
+fi
+unset SUPERSET_ROUTED_ANTHROPIC_BASE_URL
 superset_router_url=""
-if [ -n "$SUPERSET_HOME_DIR" ] && [ -z "$SUPERSET_AGENT_ROUTER_OFF" ] && [ -f ${agentRouterStateFile("claude")} ]; then
+if [ -n "$SUPERSET_HOME_DIR" ] && [ -n "$SUPERSET_ORGANIZATION_ID" ] && [ -z "$SUPERSET_AGENT_ROUTER_OFF" ] \\
+  && [ -z "$ANTHROPIC_BASE_URL" ] && [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-claude" ] \\
+  && { [ -n "$SUPERSET_SANDBOX_WORKSPACE_ID" ] || [ -x ${bin} ]; }; then
   superset_router_url="$(cat ${agentRouterStateFile("claude")} 2>/dev/null)"
 fi
-if [ -n "$superset_router_url" ] \\
-  && { [ -z "$ANTHROPIC_BASE_URL" ] || [ "$ANTHROPIC_BASE_URL" = "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ]; }; then
+if [ -n "$superset_router_url" ] && ! _superset_own_claude_setup "$@"; then
   export ANTHROPIC_BASE_URL="$superset_router_url/claude"
   export SUPERSET_ROUTED_ANTHROPIC_BASE_URL="$ANTHROPIC_BASE_URL"
   unset CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY
-  if [ -n "$SUPERSET_ORGANIZATION_ID" ] && [ -z "$ANTHROPIC_CUSTOM_HEADERS" ]; then
-    export ANTHROPIC_CUSTOM_HEADERS="x-superset-organization-id: $SUPERSET_ORGANIZATION_ID"
-  fi
-  if [ "$IS_SANDBOX" = "1" ]; then
+  superset_org_header="x-superset-organization-id: $SUPERSET_ORGANIZATION_ID"
+  case "$ANTHROPIC_CUSTOM_HEADERS" in
+    *"$superset_org_header"*) ;;
+    *) export ANTHROPIC_CUSTOM_HEADERS="\${ANTHROPIC_CUSTOM_HEADERS:+$ANTHROPIC_CUSTOM_HEADERS
+}$superset_org_header" ;;
+  esac
+  if [ -n "$SUPERSET_SANDBOX_WORKSPACE_ID" ]; then
     export ANTHROPIC_AUTH_TOKEN="${placeholder}"
   else
     unset ANTHROPIC_AUTH_TOKEN

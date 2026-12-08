@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 import { agentRouterUrl, callRouter, type RouterCaller } from "./client";
-import { syncRouteState } from "./route-state";
+import {
+	clearLocalDefault,
+	localDefaultAgents,
+	syncRouteState,
+} from "./route-state";
 import type {
 	RouterAccount,
 	RouterMember,
@@ -27,8 +31,50 @@ export async function listAndSyncRouterAccounts(
 		target,
 		"/v1/accounts",
 	);
-	await syncRouteState(accounts, target.routerUrl ?? agentRouterUrl());
+	await syncRouteState(
+		accounts,
+		target.routerUrl ?? agentRouterUrl(),
+		target.organizationId,
+	);
 	return accounts;
+}
+
+/** The router already has the change, so a failed read must not report it as failed. */
+async function syncAfterChange(target: RouterCaller): Promise<RouterAccount[]> {
+	try {
+		return await listAndSyncRouterAccounts(target);
+	} catch (error) {
+		console.warn(
+			"[host-service] could not read agent accounts after a change:",
+			error instanceof Error ? error.message : error,
+		);
+		return [];
+	}
+}
+
+/** The first account of an agent is used at once; a later one leaves the default alone. */
+async function syncAfterAdd(
+	target: RouterCaller,
+	{ agent }: RouterAccount,
+): Promise<void> {
+	const accounts = await syncAfterChange(target);
+	const isFirst =
+		accounts.filter((account) => account.agent === agent).length === 1;
+	if (isFirst && agent !== "pdev") await clearLocalDefault(agent);
+}
+
+async function added(
+	ctx: Parameters<typeof caller>[0],
+	body: Record<string, unknown>,
+): Promise<{ account: RouterAccount }> {
+	const target = caller(ctx);
+	const result = await callRouter<{ account: RouterAccount }>(
+		target,
+		"/v1/accounts",
+		{ method: "POST", body },
+	);
+	await syncAfterAdd(target, result.account);
+	return result;
 }
 
 async function changed<T>(
@@ -37,7 +83,7 @@ async function changed<T>(
 ): Promise<T> {
 	const target = caller(ctx);
 	const result = await change(target);
-	await listAndSyncRouterAccounts(target);
+	await syncAfterChange(target);
 	return result;
 }
 
@@ -47,6 +93,7 @@ export const agentRouterRouter = router({
 		.query(async ({ ctx }) => ({
 			routerUrl: agentRouterUrl(),
 			accounts: await listAndSyncRouterAccounts(caller(ctx)),
+			localDefaultAgents: localDefaultAgents(),
 		})),
 
 	addClaudeToken: protectedProcedure
@@ -58,18 +105,13 @@ export const agentRouterRouter = router({
 			}),
 		)
 		.mutation(({ ctx, input }) =>
-			changed(ctx, (target) =>
-				callRouter<{ account: RouterAccount }>(target, "/v1/accounts", {
-					method: "POST",
-					body: {
-						agent: "claude",
-						kind: "subscription",
-						token: input.token,
-						label: input.label ?? null,
-						email: input.email ?? null,
-					},
-				}),
-			),
+			added(ctx, {
+				agent: "claude",
+				kind: "subscription",
+				token: input.token,
+				label: input.label ?? null,
+				email: input.email ?? null,
+			}),
 		),
 
 	addApiKey: protectedProcedure
@@ -82,18 +124,13 @@ export const agentRouterRouter = router({
 			}),
 		)
 		.mutation(({ ctx, input }) =>
-			changed(ctx, (target) =>
-				callRouter<{ account: RouterAccount }>(target, "/v1/accounts", {
-					method: "POST",
-					body: {
-						agent: input.agent,
-						kind: "api_key",
-						key: input.key,
-						provider: input.provider ?? undefined,
-						label: input.label ?? null,
-					},
-				}),
-			),
+			added(ctx, {
+				agent: input.agent,
+				kind: "api_key",
+				key: input.key,
+				provider: input.provider ?? undefined,
+				label: input.label ?? null,
+			}),
 		),
 
 	startChatgptSignIn: protectedProcedure
@@ -119,7 +156,7 @@ export const agentRouterRouter = router({
 			>(target, `/v1/accounts/codex/device/${encodeURIComponent(input.id)}`, {
 				method: "POST",
 			});
-			if (result.status === "done") await listAndSyncRouterAccounts(target);
+			if (result.status === "done") await syncAfterAdd(target, result.account);
 			return result;
 		}),
 
@@ -140,15 +177,18 @@ export const agentRouterRouter = router({
 
 	setDefault: protectedProcedure
 		.input(z.object({ id: z.string().uuid() }))
-		.mutation(({ ctx, input }) =>
-			changed(ctx, (target) =>
+		.mutation(async ({ ctx, input }) => {
+			const result = await changed(ctx, (target) =>
 				callRouter<{ account: RouterAccount }>(
 					target,
 					`/v1/accounts/${input.id}/default`,
 					{ method: "POST" },
 				),
-			),
-		),
+			);
+			const { agent } = result.account;
+			if (agent !== "pdev") await clearLocalDefault(agent);
+			return result;
+		}),
 
 	reorder: protectedProcedure
 		.input(z.object({ agent: AGENT, ids: z.array(z.string().uuid()).min(1) }))

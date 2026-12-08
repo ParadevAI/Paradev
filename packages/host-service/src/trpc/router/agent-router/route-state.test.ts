@@ -2,7 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { routeStatePath, syncRouteState } from "./route-state";
+import {
+	clearLocalDefault,
+	localDefaultAgents,
+	makeLocalDefault,
+	routeStatePath,
+	syncRouteState,
+} from "./route-state";
 import type { RouterAccount } from "./types";
 
 function account(
@@ -40,14 +46,49 @@ describe("syncRouteState", () => {
 				account("pdev", "ok"),
 			],
 			"https://router.test",
+			"org-1",
 			home,
 		);
-		expect(readFileSync(routeStatePath("claude", home), "utf8")).toBe(
+		expect(readFileSync(routeStatePath("claude", "org-1", home), "utf8")).toBe(
 			"https://router.test",
 		);
-		expect(readFileSync(routeStatePath("codex", home), "utf8")).toBe("");
+		expect(readFileSync(routeStatePath("codex", "org-1", home), "utf8")).toBe(
+			"",
+		);
 
-		await syncRouteState([], "https://router.test", home);
-		expect(readFileSync(routeStatePath("claude", home), "utf8")).toBe("");
+		await syncRouteState([], "https://router.test", "org-1", home);
+		expect(readFileSync(routeStatePath("claude", "org-1", home), "utf8")).toBe(
+			"",
+		);
 	});
+
+	test("keeps organizations apart", async () => {
+		const home = mkdtempSync(join(tmpdir(), "route-state-"));
+		await syncRouteState(
+			[account("claude", "ok")],
+			"https://r.test",
+			"a",
+			home,
+		);
+		await syncRouteState([], "https://r.test", "b", home);
+		expect(readFileSync(routeStatePath("claude", "a", home), "utf8")).toBe(
+			"https://r.test",
+		);
+	});
+});
+
+test("a local default is recorded only over a router account", async () => {
+	const home = mkdtempSync(join(tmpdir(), "route-state-"));
+	await makeLocalDefault("claude", "org-1", home);
+	expect(localDefaultAgents(home)).toEqual([]);
+	await syncRouteState(
+		[account("claude", "ok")],
+		"https://r.test",
+		"org-1",
+		home,
+	);
+	await makeLocalDefault("claude", "org-1", home);
+	expect(localDefaultAgents(home)).toEqual(["claude"]);
+	await clearLocalDefault("claude", home);
+	expect(localDefaultAgents(home)).toEqual([]);
 });

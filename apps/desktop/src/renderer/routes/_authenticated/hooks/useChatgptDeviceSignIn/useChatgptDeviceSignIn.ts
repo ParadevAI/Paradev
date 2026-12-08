@@ -1,11 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
+import { errorMessage } from "@superset/i18n/errors";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 
 const DEVICE_CODE_LIFETIME_MS = 15 * 60 * 1000;
 
 export interface ChatgptDeviceCode {
-	handle: string;
+	id: string;
 	userCode: string;
 	verificationUrl: string;
 	intervalSeconds: number;
@@ -13,75 +14,71 @@ export interface ChatgptDeviceCode {
 }
 
 /**
- * Codex's device-code sign-in for cloud workspaces: OpenAI shows the person a
- * page to approve the code on, and the API collects the session once they have.
+ * Codex's device-code sign-in: OpenAI shows the person a page to approve the
+ * code on, and the router saves the account once they have.
  */
 export function useChatgptDeviceSignIn({
+	hostUrl,
 	enabled = true,
 	onConnected,
 }: {
+	hostUrl: string | null;
 	enabled?: boolean;
-	onConnected: (accountLabel: string | null) => void;
+	onConnected: () => void;
 }) {
 	const { t } = useLingui();
+	const [attempt, setAttempt] = useState(0);
 	const [code, setCode] = useState<ChatgptDeviceCode | null>(null);
 	const [failure, setFailure] = useState<string | null>(null);
-	const start = cloudTrpc.agentCredential.startChatgptSignIn.useMutation();
-	const poll = cloudTrpc.agentCredential.pollChatgptSignIn.useMutation();
-	const startMutate = start.mutateAsync;
-	const pollMutate = poll.mutateAsync;
-	const onConnectedRef = useRef(onConnected);
-	onConnectedRef.current = onConnected;
+	const latest = useRef({ onConnected, t });
+	latest.current = { onConnected, t };
 
-	const restart = useCallback(async () => {
-		setFailure(null);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new attempt asks for a new code
+	useEffect(() => {
 		setCode(null);
-		try {
-			const next = await startMutate();
-			setCode({ ...next, expiresAt: Date.now() + DEVICE_CODE_LIFETIME_MS });
-		} catch (error) {
-			setFailure(error instanceof Error ? error.message : String(error));
-		}
-	}, [startMutate]);
-
-	useEffect(() => {
-		if (!enabled) {
-			setCode(null);
-			setFailure(null);
-			return;
-		}
-		void restart();
-	}, [enabled, restart]);
-
-	useEffect(() => {
-		if (!code) return;
-		let cancelled = false;
-		let timer: ReturnType<typeof setTimeout>;
-		const check = async () => {
-			if (Date.now() > code.expiresAt) {
-				setFailure(t({ message: "The code expired. Start again." }));
-				return;
-			}
-			try {
-				const result = await pollMutate({ handle: code.handle });
-				if (cancelled) return;
-				if (result.status === "connected") {
-					onConnectedRef.current(result.accountLabel);
+		setFailure(null);
+		if (!enabled || !hostUrl) return;
+		let stopped = false;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const client = getHostServiceClientByUrl(hostUrl).agentRouter;
+		const fail = (error: unknown) => {
+			if (!stopped) setFailure(errorMessage(error));
+		};
+		const poll = (device: ChatgptDeviceCode) => {
+			timer = setTimeout(async () => {
+				if (Date.now() > device.expiresAt) {
+					setFailure(
+						latest.current.t({ message: "The code expired. Start again." }),
+					);
 					return;
 				}
-				timer = setTimeout(check, code.intervalSeconds * 1000);
-			} catch (error) {
-				if (!cancelled) {
-					setFailure(error instanceof Error ? error.message : String(error));
+				try {
+					const { status } = await client.pollChatgptSignIn.mutate({
+						id: device.id,
+					});
+					if (stopped) return;
+					if (status === "done") latest.current.onConnected();
+					else poll(device);
+				} catch (error) {
+					fail(error);
 				}
-			}
+			}, device.intervalSeconds * 1000);
 		};
-		timer = setTimeout(check, code.intervalSeconds * 1000);
+		client.startChatgptSignIn.mutate({}).then((started) => {
+			if (stopped) return;
+			const device = {
+				...started,
+				expiresAt: Date.now() + DEVICE_CODE_LIFETIME_MS,
+			};
+			setCode(device);
+			poll(device);
+		}, fail);
 		return () => {
-			cancelled = true;
+			stopped = true;
 			clearTimeout(timer);
 		};
-	}, [code, pollMutate, t]);
+	}, [enabled, hostUrl, attempt]);
 
-	return { code, failure, restart, isStarting: start.isPending };
+	const restart = useCallback(() => setAttempt((current) => current + 1), []);
+	return { code, failure, restart };
 }

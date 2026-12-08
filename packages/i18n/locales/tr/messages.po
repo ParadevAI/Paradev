@@ -1167,12 +1167,6 @@ msgstr "{kindLabel} tema"
 msgid "{label} access to {pluginName}"
 msgstr "{label} rolünün {pluginName} erişimi"
 
-msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
-msgstr "{label} yeniden ayarlanmamış duruma döner. Çalışma alanlarınızda hiçbir şey değişmez: betiğiniz ve onun sürdürdüğü oturum, siz kaldırana kadar yerinde kalır."
-
-msgid "{label} is set to manual"
-msgstr "{label} artık manuel oturum açma kullanıyor"
-
 msgid "{label} left"
 msgstr "{label} kalan"
 
@@ -1730,9 +1724,6 @@ msgstr "<0>{primaryFont}</0> bu sistemde kurulu değil. Sıradaki kullanılabili
 msgid "<0>#{0}</0> <1>of {1} on the leaderboard</1>"
 msgstr "<0>#{0}</0> <1>— liderlik tablosundaki {1} kişi arasında</1>"
 
-msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
-msgstr "<0>~/.claude/.credentials.json</0> veya bir <1>apiKeyHelper</1>"
-
 msgid "<0>F3</0> · you are here"
 msgstr "<0>F3</0> · buradasınız"
 
@@ -2164,10 +2155,6 @@ msgstr "Ekle"
 msgid "Add {0} account"
 msgstr "{0} hesabı ekle"
 
-#. placeholder {0}: AGENT_LABELS[agent]
-msgid "Add {0} account for cloud"
-msgstr "Bulut için {0} hesabı ekle"
-
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "{0} öğesini çalışma alanına ekle"
@@ -2494,9 +2481,6 @@ msgstr "Yöneticiler üyeleri sahip yapamaz"
 
 msgid "Adopt v1 workspaces under their imported v2 project."
 msgstr "v1 çalışma alanlarını içe aktarılan v2 projelerine bağlayın."
-
-msgid "Advanced"
-msgstr "Gelişmiş"
 
 msgid "After"
 msgstr "Sonra"
@@ -3776,9 +3760,6 @@ msgstr "Bu host'taki yeni worktree çalışma alanları için temel dizin."
 msgid "Base directory for new worktrees on {selectedHostName}."
 msgstr "{selectedHostName} üzerindeki yeni worktree'ler için temel dizin."
 
-msgid "Base URL"
-msgstr "Temel URL"
-
 #. placeholder {0}: linkedPR.prNumber
 msgid "based off PR #{0}"
 msgstr "PR #{0} temel alınarak"
@@ -4094,9 +4075,6 @@ msgstr "Bu cihazdaki Paradev uygulamasıyla birlikte gelir."
 msgid "Bundled with the Paradev app on this device. Updates with the app."
 msgstr "Bu cihazdaki Paradev uygulamasıyla birlikte gelir. Uygulamayla birlikte güncellenir."
 
-msgid "Business plan"
-msgstr "Business planı"
-
 msgid "Button — sizes"
 msgstr "Düğme — boyutlar"
 
@@ -4253,14 +4231,14 @@ msgstr "Geçerli çalışma alanının bölümü daraltılamaz"
 msgid "Can't connect right now"
 msgstr "Şu anda bağlanamıyoruz"
 
+msgid "Can't load your Paradev accounts right now."
+msgstr "Paradev hesaplarınız şu anda yüklenemiyor."
+
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "Uzak çalışma alanı yolları harici düzenleyicide açılamaz"
 
 msgid "Can't open remote workspace paths in Finder"
 msgstr "Uzak çalışma alanı yolları Finder'da açılamaz"
-
-msgid "Can't reach Paradev's router. Agents use the accounts on this machine."
-msgstr "Paradev yönlendiricisine ulaşılamıyor. Ajanlar bu bilgisayardaki hesapları kullanıyor."
 
 msgid "Can't reach the host"
 msgstr "Host'a ulaşılamıyor"
@@ -4747,9 +4725,6 @@ msgstr "Paradev'in sizi ne zaman uyaracağını seçin."
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Yorumlardan, tasarım modundan ve Pages üzerinden başlatılan ajanların nerede açılacağını seçin."
 
-msgid "Choosing this removes any credential saved here for {label}."
-msgstr "Bunu seçmek, burada {label} için kayıtlı tüm kimlik bilgilerini kaldırır."
-
 msgid "CI failed"
 msgstr "CI başarısız"
 
@@ -5225,12 +5200,6 @@ msgstr "Bulut çalışma alanları başlatılamaz. Bir sahipten kredi satın alm
 msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
 msgstr "Bulut çalışma alanları başlatılamaz. Bir sahipten {planName} planına yükseltmesini isteyin."
 
-msgid "Cloud workspaces can't use it yet: {reason}"
-msgstr "Bulut çalışma alanları bunu henüz kullanamıyor: {reason}"
-
-msgid "Cloud workspaces can't use the sign-in on this machine, so they get their own."
-msgstr "Bulut çalışma alanları bu bilgisayardaki oturumu kullanamaz, bu yüzden kendi oturumları olur."
-
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Bulut çalışma alanları sizin adınıza commit, push yapar ve pull request açar"
 
@@ -5255,9 +5224,6 @@ msgstr "Bulut çalışma alanları her ajanı kendi hesabıyla çalıştırır. 
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Bulut çalışma alanları {agentLabel} çalıştırırken bu hesabı kullanır."
-
-msgid "Cloud workspaces will stop running {agentLabel} with it."
-msgstr "Bulut çalışma alanları {agentLabel} için bunu kullanmayı bırakacak."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Kurucu ortak ve CTO, TrainLoop (YC W25)"
@@ -6196,9 +6162,6 @@ msgstr "Bu sayfa silinemedi"
 msgid "Could not disable plugin"
 msgstr "Eklenti devre dışı bırakılamadı"
 
-msgid "Could not disconnect."
-msgstr "Bağlantı kesilemedi."
-
 msgid "Could not download {names}."
 msgstr "{names} indirilemedi."
 
@@ -6367,9 +6330,6 @@ msgstr "Devam ettirilemedi"
 
 msgid "Could not resume the chat"
 msgstr "Sohbete devam edilemedi"
-
-msgid "Could not save the change."
-msgstr "Değişiklik kaydedilemedi."
 
 msgid "Could not send"
 msgstr "Gönderilemedi"
@@ -7252,9 +7212,6 @@ msgstr "Özel ön ek"
 msgid "Custom pricing"
 msgstr "Özel fiyatlandırma"
 
-msgid "Custom provider"
-msgstr "Özel sağlayıcı"
-
 msgid "Custom range…"
 msgstr "Özel aralık…"
 
@@ -7951,9 +7908,6 @@ msgstr "Bağlantıyı kes"
 msgid "Disconnect {accountLogin}?"
 msgstr "{accountLogin} bağlantısı kesilsin mi?"
 
-msgid "Disconnect {credential}?"
-msgstr "{credential} bağlantısı kesilsin mi?"
-
 msgid "Disconnect {title}"
 msgstr "{title} bağlantısını kes"
 
@@ -8594,9 +8548,6 @@ msgstr "Bu kodu açtığımız sayfaya girin:"
 
 msgid "Enter this code when it asks for one:"
 msgstr "Kod istendiğinde bu kodu girin:"
-
-msgid "Enter this code when OpenAI asks for it:"
-msgstr "OpenAI istediğinde bu kodu girin:"
 
 msgid "Enter URL or search..."
 msgstr "URL girin veya arayın..."
@@ -10015,17 +9966,11 @@ msgstr "{0} al"
 msgid "Get {plan}"
 msgstr "{plan} al"
 
-msgid "Get an API key"
-msgstr "API anahtarı alın"
-
 msgid "Get extensions"
 msgstr "Uzantı ekle"
 
 msgid "Get Git"
 msgstr "Git'i indir"
-
-msgid "Get key"
-msgstr "Anahtar alın"
 
 msgid "Get more out of Paradev"
 msgstr "Paradev'den daha fazlasını al"
@@ -10569,9 +10514,6 @@ msgstr "Saatler standart {vcpus} vCPU / {memoryGb} GB çalışma alanına göre 
 
 msgid "Hover Card"
 msgstr "Üzerine gelme kartı"
-
-msgid "How {label} authenticates in cloud workspaces."
-msgstr "{label} bulut çalışma alanlarında nasıl kimlik doğrular."
 
 msgid "How 2026 plays out"
 msgstr "2026 nasıl geçecek"
@@ -11322,9 +11264,6 @@ msgstr "Paradev açık kaynak mı?"
 
 msgid "Is Paradev SOC 2 compliant?"
 msgstr "Paradev SOC 2 uyumlu mu?"
-
-msgid "is set up for cloud workspaces."
-msgstr "bulut çalışma alanları için ayarlandı."
 
 msgid "is signed in."
 msgstr "oturum açtı."
@@ -12540,9 +12479,6 @@ msgstr "Görevleri Slack konuşmalarından yönetin."
 msgid "Manage Terminal Scripts"
 msgstr "Terminal betiklerini yönet"
 
-msgid "Manage usage"
-msgstr "Kullanımı yönet"
-
 msgid "Manage your account settings"
 msgstr "Hesap ayarlarınızı yönetin"
 
@@ -12564,14 +12500,8 @@ msgstr "Orca'daki yönetilen ajan hesapları. Her ajanda yeniden oturum açın"
 msgid "Manual"
 msgstr "Elle"
 
-msgid "Manual mode is off for {label}."
-msgstr "{label} için manuel mod kapatıldı."
-
 msgid "Manual order"
 msgstr "Manuel sıralama"
-
-msgid "manual sign-in"
-msgstr "manuel oturum açma"
 
 msgid "Mark as not viewed"
 msgstr "Görülmedi olarak işaretle"
@@ -14876,9 +14806,6 @@ msgstr "Değişiklikleri aç"
 msgid "Open Chat"
 msgstr "Sohbeti aç"
 
-msgid "Open ChatGPT admin settings"
-msgstr "ChatGPT yönetici ayarlarını aç"
-
 msgid "Open ChatGPT settings"
 msgstr "ChatGPT ayarlarını aç"
 
@@ -14893,9 +14820,6 @@ msgstr "Komut paletini aç"
 
 msgid "Open comment on GitHub"
 msgstr "Yorumu GitHub'da aç"
-
-msgid "Open device sign-in"
-msgstr "Cihaz girişini aç"
 
 msgid "Open DevTools"
 msgstr "DevTools'u aç"
@@ -15091,9 +15015,6 @@ msgstr "Gezinmeyi aç"
 
 msgid "Open on GitHub"
 msgstr "GitHub'da aç"
-
-msgid "Open OpenAI's device sign-in page."
-msgstr "OpenAI'ın cihaz giriş sayfasını açın."
 
 msgid "Open page"
 msgstr "Sayfayı aç"
@@ -15447,9 +15368,6 @@ msgstr "Diğer host'lar"
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "Bu projeyi başkaları kullanıyor. Onaylamak için <0>{projectName}</0> yaz."
 
-msgid "Other providers…"
-msgstr "Diğer sağlayıcılar…"
-
 msgid "Other Team Members"
 msgstr "Diğer takım üyeleri"
 
@@ -15719,9 +15637,6 @@ msgstr "Paradev'in ücretsiz bir planı var. Kaynak kodu GitHub'da MIT Lisansı 
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "Paradev beklenmeyen bir hatayla karşılaştı. Yeniden denemek için sayfayı yeniden yükleyin."
 
-msgid "Paradev holds no credential for {label} and adds none to your cloud workspaces when they start, restart or wake. A script you run inside the workspace keeps {loginFile} up to date. If it stops, {label} stays signed out until your script signs it in again."
-msgstr "Paradev, {label} için hiçbir kimlik bilgisi saklamaz ve bulut çalışma alanlarınız başlarken, yeniden başlarken veya uyanırken hiçbirini eklemez. Çalışma alanında çalıştırdığınız bir betik {loginFile} dosyasını güncel tutar. Betik durursa, betiğiniz yeniden oturum açana kadar {label} oturumu kapalı kalır."
-
 msgid "Paradev holds the token and makes the calls. Agents never see it."
 msgstr "Paradev token'ı saklar ve çağrıları yapar. Ajanlar onu asla görmez."
 
@@ -15847,10 +15762,6 @@ msgstr "paradev.com"
 
 msgid "Paradev's mobile app lets me keep my agents moving and unblock them from anywhere, even when I'm nowhere near my computer."
 msgstr "Paradev'in mobil uygulaması, bilgisayarımdan çok uzakta olsam bile ajanlarımı her yerden çalışır durumda tutmamı ve önlerindeki engelleri kaldırmamı sağlıyor."
-
-#. placeholder {0}: errorMessage(error)
-msgid "Paradev's router could not save it, so it is added on this machine only: {0}"
-msgstr "Paradev yönlendiricisi kaydedemedi, bu yüzden yalnızca bu makineye eklendi: {0}"
 
 msgid "Paragraph"
 msgstr "Paragraf"
@@ -16047,9 +15958,6 @@ msgstr "Kişisel"
 
 msgid "Personal account"
 msgstr "Kişisel hesap"
-
-msgid "Personal plan"
-msgstr "Kişisel plan"
 
 msgid "Personal to you"
 msgstr "Yalnızca size özel"
@@ -17635,9 +17543,6 @@ msgstr "Kaldır…"
 msgid "Removed \"{name}\" from its group"
 msgstr "\"{name}\" grubundan çıkarıldı"
 
-msgid "Removed {credential} for {agentLabel}."
-msgstr "{agentLabel} için {credential} kaldırıldı."
-
 msgid "Removed {name}"
 msgstr "{name} kaldırıldı"
 
@@ -18425,9 +18330,6 @@ msgstr "Derleme"
 msgid "Roundups"
 msgstr "Derlemeler"
 
-msgid "Route {label} through a provider you run, with the credentials you hold, or leave its sign-in to your own tooling."
-msgstr "{label} ajanını kendi işlettiğiniz bir sağlayıcı üzerinden, elinizdeki kimlik bilgileriyle yönlendirin ya da oturum açmayı kendi araçlarınıza bırakın."
-
 msgid "Routine not found"
 msgstr "Rutin bulunamadı"
 
@@ -18455,9 +18357,6 @@ msgstr "\"gh auth login\" çalıştırın veya GITHUB_TOKEN ayarlayın"
 #. placeholder {0}: automation.name
 msgid "Run {0} now"
 msgstr "{0} otomasyonunu şimdi çalıştır"
-
-msgid "Run <0>{tokenCommand}</0><1><2/></1> in a terminal and paste the token you get back here."
-msgstr "Bir terminalde <0>{tokenCommand}</0><1><2/></1> çalıştırın ve aldığınız token'ı buraya yapıştırın."
 
 msgid "Run <0>claude setup-token</0> in a terminal and paste the token."
 msgstr "Bir terminalde <0>claude setup-token</0> komutunu çalıştırın ve belirteci yapıştırın."
@@ -20134,12 +20033,6 @@ msgstr "<0>{userName}</0> olarak oturum açıldı"
 msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
 msgstr "Yalnızca bu bilgisayarda oturum açıldı. Bulut çalışma alanlarında kullanmak için hesabı ekleyin."
 
-msgid "Signed in to ChatGPT"
-msgstr "ChatGPT'ye giriş yapıldı"
-
-msgid "Signed in to ChatGPT as {connectedAs}"
-msgstr "ChatGPT'ye {connectedAs} olarak giriş yapıldı"
-
 msgid "Signed in, but {label} did not restart."
 msgstr "Oturum açıldı ancak {label} yeniden başlamadı."
 
@@ -20969,9 +20862,6 @@ msgstr "ABONE OL"
 msgid "Subscribe on YouTube"
 msgstr "YouTube'da abone olun"
 
-msgid "subscription"
-msgstr "abonelik"
-
 msgid "Subscription"
 msgstr "Abonelik"
 
@@ -21647,9 +21537,6 @@ msgstr "Bulut çalışma alanı çalışmıyor. Başlatın, ardından tekrar den
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Bulut çalışma alanının başlamış olması gerekiyordu ancak zamanında yanıt vermedi. Bir sonraki çalıştırma yeniden deneyecek."
 
-msgid "The code expired. Start again."
-msgstr "Kodun süresi doldu. Yeniden başlayın."
-
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Paradev'in bu projenin çalışma alanlarını hazırlamak, çalıştırmak ve arşivlemek için çalıştırdığı komutlar (deponun config.toml dosyası)."
 
@@ -21943,9 +21830,6 @@ msgstr "Projenin checkout'u olduğu gibi: dosyalar ve dal paylaşılır"
 #. placeholder {0}: params?.status
 msgid "The provider answered {0}."
 msgstr "Sağlayıcı {0} yanıtı verdi."
-
-msgid "The provider refused it."
-msgstr "Sağlayıcı kabul etmedi."
 
 msgid "The recovery period has ended. Contact support@paradev.com."
 msgstr "Kurtarma süresi sona erdi. support@paradev.com adresine yazın."
@@ -22462,9 +22346,6 @@ msgstr "Bu işlem, seçili cihazlardaki herkes için projeyi ve çalışma alanl
 
 msgid "This removes the worktree from disk and closes the workspace."
 msgstr "Bu, worktree'yi diskten kaldırır ve çalışma alanını kapatır."
-
-msgid "This replaces {replacesCloudLabel} in cloud workspaces."
-msgstr "Bu, bulut çalışma alanlarındaki {replacesCloudLabel} hesabının yerini alır."
 
 msgid "This replaces its label, command, arguments, prompt and resume settings, environment variables, and icon with the current bundled configuration."
 msgstr "Bu işlem; etiketini, komutunu, argümanlarını, istem ve sürdürme ayarlarını, ortam değişkenlerini ve simgesini birlikte gelen güncel yapılandırmayla değiştirir."
@@ -22992,12 +22873,6 @@ msgstr "Ayarlar → Genel bölümünden yeniden açabilirsiniz."
 
 msgid "Turn off"
 msgstr "Kapat"
-
-msgid "Turn off manual mode"
-msgstr "Manuel modu kapat"
-
-msgid "Turn off manual mode for {label}?"
-msgstr "{label} için manuel mod kapatılsın mı?"
 
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "“Bu cihaza röle üzerinden uzaktan erişime izin ver” seçeneğini açın"
@@ -23618,9 +23493,6 @@ msgstr "Küçük harf, rakam ve alt çizgi kullanın; ilk karakter harf olmalı.
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "Küçük harf, rakam, tire ve alt çizgi kullanın"
 
-msgid "Use manual sign-in"
-msgstr "Manuel oturum açmayı kullan"
-
 msgid "Use more browser features: {features}"
 msgstr "Daha fazla tarayıcı özelliği kullanma: {features}"
 
@@ -23730,17 +23602,11 @@ msgstr "Değer"
 msgid "Variables"
 msgstr "Değişkenler"
 
-msgid "Vercel AI Gateway"
-msgstr "Vercel AI Gateway"
-
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway bu anahtarı reddetti."
 
 msgid "Verification code"
 msgstr "Doğrulama kodu"
-
-msgid "Verified and saved"
-msgstr "Doğrulandı ve kaydedildi"
 
 msgid "Verified through sign-in"
 msgstr "Oturum açma ile doğrulandı"
@@ -23944,9 +23810,6 @@ msgstr "Etkinlik verileri bekleniyor"
 msgctxt "Paradev tool"
 msgid "Waiting for agent"
 msgstr "Ajan bekleniyor"
-
-msgid "Waiting for approval. Keep this dialog open."
-msgstr "Onay bekleniyor. Bu pencereyi açık tutun."
 
 msgid "Waiting for approval…"
 msgstr "Onay bekleniyor…"
@@ -25045,9 +24908,6 @@ msgstr "Sürümünüz: {currentVersion}"
 
 msgid "Your work, including uncommitted changes, is pushed to a new branch on the remote. A cloud workspace starts from that branch in the environment you pick, and each Claude chat continues there. Agents that are working stop first. Terminals and other chats stay here."
 msgstr "Commit edilmemiş değişiklikler dahil çalışmanız uzak depoda yeni bir dala gönderilir. Seçtiğiniz ortamda bu daldan bir bulut çalışma alanı başlar ve her Claude sohbeti orada devam eder. Çalışan ajanlar önce durur. Terminaller ve diğer sohbetler burada kalır."
-
-msgid "Your workspace admin turns on device code sign-in for Codex."
-msgstr "Codex için cihaz koduyla girişi çalışma alanı yöneticiniz açar."
 
 msgid "Your workspace is unchanged. You can move it again in a few minutes."
 msgstr "Çalışma alanınız değişmedi. Birkaç dakika sonra yeniden taşıyabilirsiniz."

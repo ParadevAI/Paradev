@@ -1,5 +1,4 @@
 import { Trans } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
 import { Button } from "@superset/ui/button";
 import {
 	Dialog,
@@ -10,16 +9,8 @@ import {
 	DialogTitle,
 } from "@superset/ui/dialog";
 import { Spinner } from "@superset/ui/spinner";
-import { useEffect, useState } from "react";
-import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
-
-interface DeviceCode {
-	id: string;
-	userCode: string;
-	verificationUrl: string;
-	intervalSeconds: number;
-}
+import { useChatgptDeviceSignIn } from "renderer/routes/_authenticated/hooks/useChatgptDeviceSignIn";
 
 export function ChatgptSignInDialog({
 	hostUrl,
@@ -32,50 +23,11 @@ export function ChatgptSignInDialog({
 	onOpenChange: (open: boolean) => void;
 	onSignedIn: () => void;
 }) {
-	const [code, setCode] = useState<DeviceCode | null>(null);
-	const [error, setError] = useState<string | null>(null);
-
-	useEffect(() => {
-		if (!open) {
-			setCode(null);
-			setError(null);
-			return;
-		}
-		let stopped = false;
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		const client = getHostServiceClientByUrl(hostUrl).agentRouter;
-		const poll = (device: DeviceCode) => {
-			timer = setTimeout(async () => {
-				try {
-					const result = await client.pollChatgptSignIn.mutate({
-						id: device.id,
-					});
-					if (stopped) return;
-					if (result.status === "done") {
-						onSignedIn();
-						return;
-					}
-					poll(device);
-				} catch (cause) {
-					if (!stopped) setError(errorMessage(cause));
-				}
-			}, device.intervalSeconds * 1000);
-		};
-		client.startChatgptSignIn
-			.mutate({})
-			.then((device) => {
-				if (stopped) return;
-				setCode(device);
-				poll(device);
-			})
-			.catch((cause) => {
-				if (!stopped) setError(errorMessage(cause));
-			});
-		return () => {
-			stopped = true;
-			clearTimeout(timer);
-		};
-	}, [open, hostUrl, onSignedIn]);
+	const { code, failure } = useChatgptDeviceSignIn({
+		hostUrl,
+		enabled: open,
+		onConnected: onSignedIn,
+	});
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
@@ -91,8 +43,8 @@ export function ChatgptSignInDialog({
 						</Trans>
 					</DialogDescription>
 				</DialogHeader>
-				{error ? (
-					<p className="text-sm text-destructive">{error}</p>
+				{failure ? (
+					<p className="text-sm text-destructive">{failure}</p>
 				) : code ? (
 					<div className="space-y-3">
 						<div className="rounded-md border bg-muted/40 py-3 text-center font-mono text-xl tracking-widest">

@@ -50,19 +50,20 @@ _superset_configure_project_trust
 
 # The box firewall rewrites headers and breaks WebSocket upgrades, so stay on HTTP.
 _superset_configure_router() {
-  [ -n "${SUPERSET_HOME_DIR:-}" ] && [ -z "${SUPERSET_AGENT_ROUTER_OFF:-}" ] && [ -z "${OPENAI_BASE_URL:-}" ] || return 0
-  local _superset_router_file="$SUPERSET_HOME_DIR/state/agent-router-codex"
+  [ -n "${SUPERSET_HOME_DIR:-}" ] && [ -n "${SUPERSET_ORGANIZATION_ID:-}" ] && [ -z "${SUPERSET_AGENT_ROUTER_OFF:-}" ] && [ -z "${OPENAI_BASE_URL:-}" ] || return 0
+  [ -n "${SUPERSET_SANDBOX_WORKSPACE_ID:-}" ] || [ -x "{{SUPERSET_BIN}}" ] || return 0
+  [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-codex" ] || return 0
+  # The user's own provider stays.
+  grep -qsE '^[[:space:]]*model_provider[[:space:]]*=' "${CODEX_HOME:-$HOME/.codex}/config.toml" && return 0
+  local _superset_router_file="$SUPERSET_HOME_DIR/state/agent-router-codex-$SUPERSET_ORGANIZATION_ID"
   [ -f "$_superset_router_file" ] || return 0
   local _superset_router_url
   _superset_router_url="$(cat "$_superset_router_file" 2>/dev/null)"
   [ -n "$_superset_router_url" ] || return 0
 
-  local _superset_router_headers=""
-  if [ -n "${SUPERSET_ORGANIZATION_ID:-}" ]; then
-    _superset_router_headers=",http_headers={\"x-superset-organization-id\"=\"$(_superset_toml_escape "$SUPERSET_ORGANIZATION_ID")\"}"
-  fi
+  local _superset_router_headers=",http_headers={\"x-superset-organization-id\"=\"$(_superset_toml_escape "$SUPERSET_ORGANIZATION_ID")\"}"
   local _superset_router_auth
-  if [ "${IS_SANDBOX:-}" = "1" ]; then
+  if [ -n "${SUPERSET_SANDBOX_WORKSPACE_ID:-}" ]; then
     _superset_router_auth=",experimental_bearer_token=\"{{ROUTER_PLACEHOLDER}}\""
   else
     _superset_router_auth=",auth={command=\"$(_superset_toml_escape "{{SUPERSET_BIN}}")\",args=[\"auth\",\"token\"],refresh_interval_ms=600000}"

@@ -374,14 +374,17 @@ function supersetBinPath(): string {
 	return path.join(getBinDir(), "superset");
 }
 
-export function buildCodexWrapperExecLine(notifyPath: string): string {
+export function buildCodexWrapperExecLine(
+	notifyPath: string,
+	supersetBin = supersetBinPath(),
+): string {
 	const template = fs.readFileSync(
 		getTemplatePath("codex-wrapper-exec.template.sh"),
 		"utf-8",
 	);
 	return template
 		.replaceAll("{{NOTIFY_PATH}}", notifyPath)
-		.replaceAll("{{SUPERSET_BIN}}", supersetBinPath())
+		.replaceAll("{{SUPERSET_BIN}}", supersetBin)
 		.replaceAll("{{ROUTER_PLACEHOLDER}}", SANDBOX_CREDENTIAL_PLACEHOLDER);
 }
 

@@ -1167,12 +1167,6 @@ msgstr "{kindLabel}主題"
 msgid "{label} access to {pluginName}"
 msgstr "{label} 對 {pluginName} 的存取權限"
 
-msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
-msgstr "{label} 將恢復為未設定。工作區內不會有任何變化：你的腳本及其維護的登入會一直保留，直到你將其刪除。"
-
-msgid "{label} is set to manual"
-msgstr "{label} 已設為手動登入"
-
 msgid "{label} left"
 msgstr "{label} 剩餘"
 
@@ -1730,9 +1724,6 @@ msgstr "此係統未安裝<0>{primaryFont}</0>。將回退到下一個可用字�
 msgid "<0>#{0}</0> <1>of {1} on the leaderboard</1>"
 msgstr "<0>#{0}</0> <1>／排行榜 {1} 人中</1>"
 
-msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
-msgstr "<0>~/.claude/.credentials.json</0> 或 <1>apiKeyHelper</1>"
-
 msgid "<0>F3</0> · you are here"
 msgstr "<0>F3</0> · 你在這裡"
 
@@ -2164,10 +2155,6 @@ msgstr "新增"
 msgid "Add {0} account"
 msgstr "新增{0}帳戶"
 
-#. placeholder {0}: AGENT_LABELS[agent]
-msgid "Add {0} account for cloud"
-msgstr "為雲端新增 {0} 帳戶"
-
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "將{0}新增到工作區"
@@ -2494,9 +2481,6 @@ msgstr "管理員不能將成員提升為擁有者"
 
 msgid "Adopt v1 workspaces under their imported v2 project."
 msgstr "將 v1 工作區遷入已匯入的對應 v2 專案。"
-
-msgid "Advanced"
-msgstr "進階"
 
 msgid "After"
 msgstr "變更後"
@@ -3776,9 +3760,6 @@ msgstr "此主機上新建worktree工作區的基準目錄。"
 msgid "Base directory for new worktrees on {selectedHostName}."
 msgstr "{selectedHostName}上新建worktree的基準目錄。"
 
-msgid "Base URL"
-msgstr "基礎URL"
-
 #. placeholder {0}: linkedPR.prNumber
 msgid "based off PR #{0}"
 msgstr "基於PR #{0}"
@@ -4094,9 +4075,6 @@ msgstr "隨此裝置上的 Paradev 應用程式一起提供。"
 msgid "Bundled with the Paradev app on this device. Updates with the app."
 msgstr "隨此裝置上的 Paradev 應用程式一起提供，並隨應用程式一起更新。"
 
-msgid "Business plan"
-msgstr "Business 方案"
-
 msgid "Button — sizes"
 msgstr "Button — 尺寸"
 
@@ -4253,14 +4231,14 @@ msgstr "無法收合目前工作區所在的分組"
 msgid "Can't connect right now"
 msgstr "目前無法連線"
 
+msgid "Can't load your Paradev accounts right now."
+msgstr "目前無法載入你的 Paradev 帳號。"
+
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "無法在外部編輯器中開啟遠端工作區路徑"
 
 msgid "Can't open remote workspace paths in Finder"
 msgstr "無法在Finder中開啟遠端工作區路徑"
-
-msgid "Can't reach Paradev's router. Agents use the accounts on this machine."
-msgstr "無法連線到 Paradev 的路由器。代理程式將使用本機上的帳戶。"
 
 msgid "Can't reach the host"
 msgstr "無法連線至主機"
@@ -4747,9 +4725,6 @@ msgstr "選擇Paradev在什麼時候通知你。"
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "選擇從留言、設計模式和 Pages 啟動的代理程式的開啟位置。"
 
-msgid "Choosing this removes any credential saved here for {label}."
-msgstr "選擇此項會刪除此處為 {label} 儲存的所有憑證。"
-
 msgid "CI failed"
 msgstr "CI失敗"
 
@@ -5225,12 +5200,6 @@ msgstr "雲端工作區無法啟動。請要求擁有者購買額度。"
 msgid "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
 msgstr "雲端工作區無法啟動。請要求擁有者升級到 {planName}。"
 
-msgid "Cloud workspaces can't use it yet: {reason}"
-msgstr "雲端工作區暫時無法使用：{reason}"
-
-msgid "Cloud workspaces can't use the sign-in on this machine, so they get their own."
-msgstr "雲端工作區無法使用本機的登入，因此需要另外登入。"
-
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "雲端工作區會以你的身分提交、推送並建立提取要求"
 
@@ -5255,9 +5224,6 @@ msgstr "雲端工作區會以每個代理程式自己的帳號執行它。新增
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "雲端工作區執行 {agentLabel} 時會使用此帳號。"
-
-msgid "Cloud workspaces will stop running {agentLabel} with it."
-msgstr "雲端工作區將不再用它執行{agentLabel}。"
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "共同創辦人暨 CTO，TrainLoop (YC W25)"
@@ -6196,9 +6162,6 @@ msgstr "無法刪除這個頁面"
 msgid "Could not disable plugin"
 msgstr "無法停用外掛"
 
-msgid "Could not disconnect."
-msgstr "無法中斷連線。"
-
 msgid "Could not download {names}."
 msgstr "無法下載 {names}。"
 
@@ -6367,9 +6330,6 @@ msgstr "無法繼續"
 
 msgid "Could not resume the chat"
 msgstr "無法繼續聊天"
-
-msgid "Could not save the change."
-msgstr "無法儲存變更。"
 
 msgid "Could not send"
 msgstr "無法傳送"
@@ -7252,9 +7212,6 @@ msgstr "自訂字首"
 msgid "Custom pricing"
 msgstr "定製價格"
 
-msgid "Custom provider"
-msgstr "自訂提供商"
-
 msgid "Custom range…"
 msgstr "自訂範圍…"
 
@@ -7951,9 +7908,6 @@ msgstr "斷開連線"
 msgid "Disconnect {accountLogin}?"
 msgstr "要中斷 {accountLogin} 的連線嗎？"
 
-msgid "Disconnect {credential}?"
-msgstr "中斷{credential}連線？"
-
 msgid "Disconnect {title}"
 msgstr "中斷 {title}"
 
@@ -8594,9 +8548,6 @@ msgstr "在我們開啟的頁面上輸入此代碼："
 
 msgid "Enter this code when it asks for one:"
 msgstr "系統要求輸入代碼時，請輸入此代碼："
-
-msgid "Enter this code when OpenAI asks for it:"
-msgstr "OpenAI 要求時輸入此代碼："
 
 msgid "Enter URL or search..."
 msgstr "輸入URL或搜尋..."
@@ -10015,17 +9966,11 @@ msgstr "取得 {0}"
 msgid "Get {plan}"
 msgstr "取得 {plan}"
 
-msgid "Get an API key"
-msgstr "取得API金鑰"
-
 msgid "Get extensions"
 msgstr "取得擴充功能"
 
 msgid "Get Git"
 msgstr "取得 Git"
-
-msgid "Get key"
-msgstr "取得金鑰"
 
 msgid "Get more out of Paradev"
 msgstr "把Paradev用得更好"
@@ -10569,9 +10514,6 @@ msgstr "時數以標準 {vcpus} vCPU / {memoryGb} GB 工作區計算。我們按
 
 msgid "Hover Card"
 msgstr "懸浮卡片"
-
-msgid "How {label} authenticates in cloud workspaces."
-msgstr "{label} 在雲端工作區中的驗證方式。"
 
 msgid "How 2026 plays out"
 msgstr "2026年會怎麼走"
@@ -11322,9 +11264,6 @@ msgstr "Paradev是開源的嗎？"
 
 msgid "Is Paradev SOC 2 compliant?"
 msgstr "Paradev符合SOC 2嗎？"
-
-msgid "is set up for cloud workspaces."
-msgstr "已為雲端工作區設定完成。"
 
 msgid "is signed in."
 msgstr "已登入。"
@@ -12540,9 +12479,6 @@ msgstr "在Slack對話中管理任務。"
 msgid "Manage Terminal Scripts"
 msgstr "管理終端指令碼"
 
-msgid "Manage usage"
-msgstr "管理用量"
-
 msgid "Manage your account settings"
 msgstr "管理你的帳戶設定"
 
@@ -12564,14 +12500,8 @@ msgstr "Orca 中的受管理代理程式帳號。請重新登入每個代理程�
 msgid "Manual"
 msgstr "手動"
 
-msgid "Manual mode is off for {label}."
-msgstr "已關閉 {label} 的手動模式。"
-
 msgid "Manual order"
 msgstr "手動排序"
-
-msgid "manual sign-in"
-msgstr "手動登入"
 
 msgid "Mark as not viewed"
 msgstr "標記為未檢視"
@@ -14876,9 +14806,6 @@ msgstr "開啟更改"
 msgid "Open Chat"
 msgstr "開啟聊天"
 
-msgid "Open ChatGPT admin settings"
-msgstr "開啟 ChatGPT 管理員設定"
-
 msgid "Open ChatGPT settings"
 msgstr "開啟 ChatGPT 設定"
 
@@ -14893,9 +14820,6 @@ msgstr "開啟命令面板"
 
 msgid "Open comment on GitHub"
 msgstr "在GitHub上開啟評論"
-
-msgid "Open device sign-in"
-msgstr "開啟裝置登入"
 
 msgid "Open DevTools"
 msgstr "開啟DevTools"
@@ -15091,9 +15015,6 @@ msgstr "開啟導覽"
 
 msgid "Open on GitHub"
 msgstr "在GitHub上開啟"
-
-msgid "Open OpenAI's device sign-in page."
-msgstr "開啟 OpenAI 的裝置登入頁面。"
 
 msgid "Open page"
 msgstr "開啟頁面"
@@ -15447,9 +15368,6 @@ msgstr "其他主機"
 msgid "Other people are using this project. Type <0>{projectName}</0> to confirm."
 msgstr "其他人正在使用此專案。輸入 <0>{projectName}</0> 以確認。"
 
-msgid "Other providers…"
-msgstr "其他供應商…"
-
 msgid "Other Team Members"
 msgstr "其他團隊成員"
 
@@ -15719,9 +15637,6 @@ msgstr "Paradev提供免費方案。原始碼在GitHub上以MIT授權條款開�
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "Paradev遇到意外錯誤。重新載入以重試。"
 
-msgid "Paradev holds no credential for {label} and adds none to your cloud workspaces when they start, restart or wake. A script you run inside the workspace keeps {loginFile} up to date. If it stops, {label} stays signed out until your script signs it in again."
-msgstr "Paradev 不保存 {label} 的任何憑證，也不會在雲端工作區啟動、重新啟動或喚醒時加入憑證。你在工作區中執行的腳本負責讓 {loginFile} 保持最新。如果腳本停止，{label} 會一直維持登出狀態，直到你的腳本重新登入。"
-
 msgid "Paradev holds the token and makes the calls. Agents never see it."
 msgstr "權杖由 Paradev 保管並代為呼叫，代理程式永遠看不到它。"
 
@@ -15847,10 +15762,6 @@ msgstr "paradev.com"
 
 msgid "Paradev's mobile app lets me keep my agents moving and unblock them from anywhere, even when I'm nowhere near my computer."
 msgstr "Paradev 手機應用程式讓我可以隨時隨地推動代理程式工作、解決它們的阻礙，即使我離電腦很遠也沒問題。"
-
-#. placeholder {0}: errorMessage(error)
-msgid "Paradev's router could not save it, so it is added on this machine only: {0}"
-msgstr "Paradev 路由器無法儲存，因此僅新增至本機：{0}"
 
 msgid "Paragraph"
 msgstr "段落"
@@ -16047,9 +15958,6 @@ msgstr "個人"
 
 msgid "Personal account"
 msgstr "個人帳號"
-
-msgid "Personal plan"
-msgstr "個人方案"
 
 msgid "Personal to you"
 msgstr "僅限你使用"
@@ -17635,9 +17543,6 @@ msgstr "移除…"
 msgid "Removed \"{name}\" from its group"
 msgstr "已將「{name}」移出群組"
 
-msgid "Removed {credential} for {agentLabel}."
-msgstr "已移除{agentLabel}的{credential}。"
-
 msgid "Removed {name}"
 msgstr "已移除 {name}"
 
@@ -18425,9 +18330,6 @@ msgstr "彙整"
 msgid "Roundups"
 msgstr "綜合評測"
 
-msgid "Route {label} through a provider you run, with the credentials you hold, or leave its sign-in to your own tooling."
-msgstr "讓{label}走你自己運行的提供商，用你手中的憑證，或者把登入交給你自己的工具。"
-
 msgid "Routine not found"
 msgstr "找不到例行任務"
 
@@ -18455,9 +18357,6 @@ msgstr "執行 \"gh auth login\" 或設定 GITHUB_TOKEN"
 #. placeholder {0}: automation.name
 msgid "Run {0} now"
 msgstr "立即執行{0}"
-
-msgid "Run <0>{tokenCommand}</0><1><2/></1> in a terminal and paste the token you get back here."
-msgstr "在終端中執行<0>{tokenCommand}</0><1><2/></1>，然後把取得的權杖貼到這裡。"
 
 msgid "Run <0>claude setup-token</0> in a terminal and paste the token."
 msgstr "在終端機中執行 <0>claude setup-token</0>，然後貼上權杖。"
@@ -20134,12 +20033,6 @@ msgstr "已登入為<0>{userName}</0>"
 msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
 msgstr "僅在本機登入。新增此帳戶即可在雲端工作區中使用。"
 
-msgid "Signed in to ChatGPT"
-msgstr "已登入 ChatGPT"
-
-msgid "Signed in to ChatGPT as {connectedAs}"
-msgstr "已以 {connectedAs} 身分登入 ChatGPT"
-
 msgid "Signed in, but {label} did not restart."
 msgstr "已登入，但 {label} 未能重新啟動。"
 
@@ -20969,9 +20862,6 @@ msgstr "訂閱"
 msgid "Subscribe on YouTube"
 msgstr "在YouTube上訂閱"
 
-msgid "subscription"
-msgstr "訂閱"
-
 msgid "Subscription"
 msgstr "訂閱"
 
@@ -21647,9 +21537,6 @@ msgstr "雲端工作區未執行。請先啟動它，然後再試一次。"
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "雲端工作區應該已經啟動，但沒有及時回應。下次執行時會重試。"
 
-msgid "The code expired. Start again."
-msgstr "代碼已過期。請重新開始。"
-
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Paradev 在設定、執行及封存此專案的工作區時執行的命令，來自儲存庫的 config.toml。"
 
@@ -21943,9 +21830,6 @@ msgstr "按原樣使用專案的簽出: 檔案和分支是共用的"
 #. placeholder {0}: params?.status
 msgid "The provider answered {0}."
 msgstr "提供商回應了{0}。"
-
-msgid "The provider refused it."
-msgstr "提供商拒絕了它。"
 
 msgid "The recovery period has ended. Contact support@paradev.com."
 msgstr "恢復期已結束。請聯絡support@paradev.com。"
@@ -22462,9 +22346,6 @@ msgstr "這會為所選裝置上的所有人移除此專案及其工作區，並
 
 msgid "This removes the worktree from disk and closes the workspace."
 msgstr "這將從磁碟中移除該 worktree 並關閉工作區。"
-
-msgid "This replaces {replacesCloudLabel} in cloud workspaces."
-msgstr "這會取代雲端工作區中的 {replacesCloudLabel}。"
 
 msgid "This replaces its label, command, arguments, prompt and resume settings, environment variables, and icon with the current bundled configuration."
 msgstr "這會用目前內建配置替換它的名稱、命令、引數、提示詞與恢復設定、環境變數和圖示。"
@@ -22992,12 +22873,6 @@ msgstr "可在「設定 → 通用」中重新開啟。"
 
 msgid "Turn off"
 msgstr "關閉"
-
-msgid "Turn off manual mode"
-msgstr "關閉手動模式"
-
-msgid "Turn off manual mode for {label}?"
-msgstr "要關閉 {label} 的手動模式嗎？"
 
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "開啟「允許透過中繼遠端存取此裝置」"
@@ -23618,9 +23493,6 @@ msgstr "請使用小寫字母、數字和底線，並以字母開頭。"
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "請使用小寫字母、數字、連字號和底線"
 
-msgid "Use manual sign-in"
-msgstr "使用手動登入"
-
 msgid "Use more browser features: {features}"
 msgstr "使用更多瀏覽器功能：{features}"
 
@@ -23730,17 +23602,11 @@ msgstr "值"
 msgid "Variables"
 msgstr "變數"
 
-msgid "Vercel AI Gateway"
-msgstr "Vercel AI Gateway"
-
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway 拒絕了此金鑰。"
 
 msgid "Verification code"
 msgstr "驗證碼"
-
-msgid "Verified and saved"
-msgstr "已驗證並儲存"
 
 msgid "Verified through sign-in"
 msgstr "透過登入驗證"
@@ -23944,9 +23810,6 @@ msgstr "正在等待活動資料"
 msgctxt "Paradev tool"
 msgid "Waiting for agent"
 msgstr "正在等待代理程式"
-
-msgid "Waiting for approval. Keep this dialog open."
-msgstr "正在等待核准。請保持此對話方塊開啟。"
 
 msgid "Waiting for approval…"
 msgstr "正在等待核准…"
@@ -25045,9 +24908,6 @@ msgstr "你的版本：{currentVersion}"
 
 msgid "Your work, including uncommitted changes, is pushed to a new branch on the remote. A cloud workspace starts from that branch in the environment you pick, and each Claude chat continues there. Agents that are working stop first. Terminals and other chats stay here."
 msgstr "你的工作（包括未提交的變更）會推送到遠端的一個新分支。雲端工作區會在你選擇的環境中從該分支啟動，每個 Claude 聊天都將在那裡繼續。正在工作的代理程式會先停止。終端和其他聊天會留在這裡。"
-
-msgid "Your workspace admin turns on device code sign-in for Codex."
-msgstr "Codex 的裝置碼登入由你的工作區管理員開啟。"
 
 msgid "Your workspace is unchanged. You can move it again in a few minutes."
 msgstr "你的工作區沒有變化。幾分鐘後可以再次移動。"

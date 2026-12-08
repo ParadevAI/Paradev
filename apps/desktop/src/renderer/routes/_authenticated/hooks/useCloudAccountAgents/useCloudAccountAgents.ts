@@ -1,10 +1,8 @@
 import { useMemo } from "react";
+import { useHostRouterAccounts } from "renderer/hooks/host-service/useHostAgentRouter";
 import { useIsAgentPresetEnabled } from "renderer/hooks/useIsAgentPresetEnabled";
-import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import {
-	cloudAuthStateOf,
-	isConfigured,
-} from "renderer/routes/_authenticated/hooks/useAgentCredential";
+import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { cloudAccountLabel } from "./utils/cloudAccountLabel";
 import {
 	type CloudAccountAgentPreset,
 	listCloudAccountAgents,
@@ -27,29 +25,23 @@ export function useCloudAccountAgents({
 	enabled?: boolean;
 } = {}) {
 	const isAgentPresetEnabled = useIsAgentPresetEnabled();
-	const query = cloudTrpc.agentCredential.list.useQuery(undefined, {
-		enabled,
-	});
+	const { activeHostUrl } = useLocalHostService();
+	const query = useHostRouterAccounts(enabled ? activeHostUrl : null);
+	const accounts = query.data?.accounts;
 	const agents = useMemo<CloudAccountAgent[]>(
 		() =>
-			listCloudAccountAgents(isAgentPresetEnabled).map((agent) => {
-				const credential =
-					query.data?.find((row) => row.agent === agent.id) ?? null;
-				const added = isConfigured(cloudAuthStateOf(credential));
-				return {
-					...agent,
-					cloudAccountLabel: added
-						? (credential?.accountLabel ?? agent.label)
-						: null,
-				};
-			}),
-		[query.data, isAgentPresetEnabled],
+			listCloudAccountAgents(isAgentPresetEnabled).map((agent) => ({
+				...agent,
+				cloudAccountLabel: cloudAccountLabel(agent, accounts ?? []),
+			})),
+		[accounts, isAgentPresetEnabled],
 	);
 	return {
 		agents,
-		hasAccount: query.data
+		hasAccount: accounts
 			? agents.some((agent) => agent.cloudAccountLabel !== null)
 			: undefined,
-		isError: query.isError,
+		isError: query.isError || (enabled && !activeHostUrl),
+		invalidate: query.invalidate,
 	};
 }

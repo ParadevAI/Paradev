@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
 import type { RouterAccount } from "./types";
@@ -7,11 +8,18 @@ import type { RouterAccount } from "./types";
 export const ROUTED_AGENTS = ["claude", "codex"] as const;
 export type RoutedAgent = (typeof ROUTED_AGENTS)[number];
 
+/** Accounts belong to an organization, and each organization has its own host on this machine. */
 export function routeStatePath(
 	agent: RoutedAgent,
+	organizationId: string,
 	home = resolveAppHomeDir(),
 ): string {
-	return join(home, "state", `agent-router-${agent}`);
+	return join(home, "state", `agent-router-${agent}-${organizationId}`);
+}
+
+/** Exists while the person's default for the agent is a login on this machine. */
+function localDefaultPath(agent: RoutedAgent, home: string): string {
+	return join(home, "state", `agent-local-default-${agent}`);
 }
 
 export function routedAgents(accounts: RouterAccount[]): Set<RoutedAgent> {
@@ -24,19 +32,17 @@ export function routedAgents(accounts: RouterAccount[]): Set<RoutedAgent> {
 	return routed;
 }
 
-/**
- * Publishes, per agent, the router URL the agent wrappers read on every launch.
- * Empty = no router account, so the wrapper keeps the local profile.
- */
+/** Publishes, per agent, the router URL the agent wrappers read on every launch. */
 export async function syncRouteState(
 	accounts: RouterAccount[],
 	routerUrl: string,
+	organizationId: string,
 	home = resolveAppHomeDir(),
 ): Promise<void> {
 	const routed = routedAgents(accounts);
 	await mkdir(join(home, "state"), { recursive: true });
 	for (const agent of ROUTED_AGENTS) {
-		const target = routeStatePath(agent, home);
+		const target = routeStatePath(agent, organizationId, home);
 		const temporary = `${target}.${randomUUID()}.tmp`;
 		try {
 			await writeFile(temporary, routed.has(agent) ? routerUrl : "");
@@ -46,4 +52,30 @@ export async function syncRouteState(
 			throw error;
 		}
 	}
+}
+
+export function localDefaultAgents(home = resolveAppHomeDir()): RoutedAgent[] {
+	return ROUTED_AGENTS.filter((agent) =>
+		existsSync(localDefaultPath(agent, home)),
+	);
+}
+
+/** Without a router account the local login is used anyway, so nothing is recorded. */
+export async function makeLocalDefault(
+	agent: RoutedAgent,
+	organizationId: string,
+	home = resolveAppHomeDir(),
+): Promise<void> {
+	const url = await readFile(
+		routeStatePath(agent, organizationId, home),
+		"utf8",
+	).catch(() => "");
+	if (url) await writeFile(localDefaultPath(agent, home), "");
+}
+
+export async function clearLocalDefault(
+	agent: RoutedAgent,
+	home = resolveAppHomeDir(),
+): Promise<void> {
+	await rm(localDefaultPath(agent, home), { force: true });
 }
