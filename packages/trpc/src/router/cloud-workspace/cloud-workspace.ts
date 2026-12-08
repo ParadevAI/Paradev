@@ -466,6 +466,8 @@ export const cloudWorkspaceRouter = {
 							.default([]),
 					})
 					.optional(),
+				/** The onboarding modal sent this create when it finished. Analytics only. */
+				fromOnboarding: z.boolean().optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -473,6 +475,7 @@ export const cloudWorkspaceRouter = {
 			const activation = cloudActivationTracking(ctx, {
 				userId: ctx.principal.userId,
 				organizationId: input.organizationId,
+				fromOnboarding: input.fromOnboarding === true,
 			});
 			await assertCloudAccess(ctx, input.organizationId).catch(
 				activation.failed,
@@ -563,7 +566,7 @@ export const cloudWorkspaceRouter = {
 						}
 					: {}),
 			}).catch(activation.failed);
-			void activation.created();
+			void activation.created(row, input.agent ?? null);
 			// Shaped like a `list` row: clients seed the list with it.
 			const creator = await db.query.users.findFirst({
 				where: eq(users.id, ctx.principal.userId),

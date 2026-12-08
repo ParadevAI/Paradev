@@ -5,6 +5,7 @@ import * as analytics from "../../lib/analytics";
 import {
 	cloudActivationTracking,
 	cloudCreateFailureReason,
+	cloudCreateOrigin,
 } from "./activation";
 import * as priorDays from "./prior-cloud-days";
 
@@ -22,7 +23,17 @@ beforeEach(() => {
 });
 
 const PERSON = { client: null, agentCaller: null, sandboxCaller: null };
-const IDS = { userId: "user-1", organizationId: "org-1" };
+const IDS = {
+	userId: "user-1",
+	organizationId: "org-1",
+	fromOnboarding: false,
+};
+const WORKSPACE = {
+	id: "ws-1",
+	organizationId: "org-1",
+	projectId: "project-1",
+	branch: "fix/login",
+};
 
 function refusal(i18nKey: string) {
 	return userError({ code: "FORBIDDEN", message: "refused", i18nKey });
@@ -55,33 +66,92 @@ describe("cloudCreateFailureReason", () => {
 	});
 });
 
+describe("cloudCreateOrigin", () => {
+	test.each([
+		["the desktop", PERSON, false, { trigger: "user", surface: "web" }],
+		[
+			"the onboarding modal",
+			{ ...PERSON, client: { product: "desktop", version: "1.0.0" } },
+			true,
+			{ trigger: "user", surface: "onboarding" },
+		],
+		[
+			"Slack",
+			{ ...PERSON, agentCaller: { transport: "mcp", label: "slack-agent" } },
+			false,
+			{ trigger: "user", surface: "slack" },
+		],
+		[
+			"a Dev",
+			{ ...PERSON, agentCaller: { transport: "mcp", label: "dev" } },
+			false,
+			{ trigger: "agent_task", surface: "dev" },
+		],
+		[
+			"an MCP agent with a label a person typed",
+			{ ...PERSON, agentCaller: { transport: "mcp", label: "constructor" } },
+			false,
+			{ trigger: "agent", surface: "mcp" },
+		],
+		[
+			"a CLI an agent runs",
+			{ ...PERSON, client: { product: "cli", version: "1.0.0", agent: true } },
+			true,
+			{ trigger: "agent", surface: "cli" },
+		],
+		[
+			"a cloud box",
+			{ ...PERSON, sandboxCaller: { workspaceId: "ws-0" } },
+			false,
+			{ trigger: "agent", surface: "web" },
+		],
+	])("labels a create from %s", (_, ctx, fromOnboarding, origin) => {
+		expect(cloudCreateOrigin(ctx as never, fromOnboarding)).toEqual(
+			origin as never,
+		);
+	});
+});
+
 describe("cloudActivationTracking", () => {
-	test("sends a person's create with the surface and their prior days", async () => {
+	test("sends the create with the workspace, its origin and prior days", async () => {
 		await cloudActivationTracking(
-			{
-				...PERSON,
-				client: { product: "desktop", version: "1.0.0" },
-			},
+			{ ...PERSON, client: { product: "desktop", version: "1.0.0" } },
 			IDS,
-		).created();
+		).created(WORKSPACE, "claude");
 		expect(captured).toEqual([
 			{
 				distinctId: "user-1",
 				event: "workspace_created",
 				properties: {
+					workspace_id: "ws-1",
+					organization_id: "org-1",
+					project_id: "project-1",
+					branch: "fix/login",
 					host_kind: "cloud",
 					source: "api",
+					trigger: "user",
 					surface: "desktop",
 					prior_cloud_workspace_days: 2,
+					agent: "claude",
 				},
 				groups: { organization: "org-1" },
 			},
 		]);
 	});
 
-	test("calls a create with no client header web", async () => {
-		await cloudActivationTracking(PERSON, IDS).created();
-		expect(captured).toMatchObject([{ properties: { surface: "web" } }]);
+	test("marks a person who reached a cloud workspace through onboarding", async () => {
+		await cloudActivationTracking(PERSON, {
+			...IDS,
+			fromOnboarding: true,
+		}).created(WORKSPACE, null);
+		expect(captured).toMatchObject([
+			{
+				properties: {
+					surface: "onboarding",
+					$set: { pro_onboarding_used: true },
+				},
+			},
+		]);
 	});
 
 	test("sends a refusal with its reason and throws it on", () => {
@@ -92,28 +162,24 @@ describe("cloudActivationTracking", () => {
 		expect(captured).toMatchObject([
 			{
 				event: "workspace_create_failed",
-				properties: { reason: "needs_paid_plan", host_kind: "cloud" },
+				properties: {
+					reason: "needs_paid_plan",
+					host_kind: "cloud",
+					trigger: "user",
+				},
 			},
 		]);
 	});
 
-	test.each([
-		["an MCP agent", { agentCaller: { transport: "mcp", label: null } }],
-		["a cloud box", { sandboxCaller: { workspaceId: "ws-1" } }],
-		[
-			"a CLI an agent runs",
-			{ client: { product: "cli", version: "1.0.0", agent: true } },
-		],
-		[
-			"a person with telemetry off",
-			{ client: { product: "desktop", version: "1.0.0", telemetryOff: true } },
-		],
-	])("sends nothing for %s", async (_, ctx) => {
+	test("sends nothing for a client with telemetry off", async () => {
 		const tracking = cloudActivationTracking(
-			{ ...PERSON, ...ctx } as never,
+			{
+				...PERSON,
+				client: { product: "desktop", version: "1.0.0", telemetryOff: true },
+			},
 			IDS,
 		);
-		await tracking.created();
+		await tracking.created(WORKSPACE, null);
 		const error = new Error("boom");
 		expect(() => tracking.failed(error)).toThrow(error);
 		expect(captured).toEqual([]);

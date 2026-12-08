@@ -314,7 +314,9 @@ describe("cloudWorkspace.create", () => {
 			expect.objectContaining({
 				event: "workspace_created",
 				properties: expect.objectContaining({
+					workspace_id: expect.any(String),
 					host_kind: "cloud",
+					trigger: "user",
 					prior_cloud_workspace_days: 0,
 				}),
 			}),

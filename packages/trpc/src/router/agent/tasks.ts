@@ -13,6 +13,7 @@ import {
 } from "@superset/db/schema";
 import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { userError } from "../../i18n-error";
+import { sendCloudWorkspaceCreated } from "../cloud-workspace/activation";
 import { startCloudWorkspace } from "../cloud-workspace/start";
 import { insertTask, moveTaskToStarted } from "../task/task";
 import { eventText, submitPrompt } from "./turns";
@@ -340,7 +341,7 @@ async function launchTask(session: SelectAgentSession) {
 	if (!userId) throw new Error("the person who asked for the task is gone");
 	if (!session.environmentId) throw new Error("task has no environment");
 	if (!session.cloudWorkspaceId) {
-		await startCloudWorkspace({
+		const workspace = await startCloudWorkspace({
 			organizationId: session.organizationId,
 			userId,
 			environmentId: session.environmentId,
@@ -352,6 +353,12 @@ async function launchTask(session: SelectAgentSession) {
 					.set({ cloudWorkspaceId: workspaceId })
 					.where(eq(agentSessions.id, session.id));
 			},
+		});
+		void sendCloudWorkspaceCreated({
+			userId,
+			workspace,
+			origin: { trigger: "agent_task", surface: "dev" },
+			agent: null,
 		});
 	}
 	if (task && session.role === "writer") {

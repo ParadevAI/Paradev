@@ -23,6 +23,7 @@ import {
 	sandboxHostSecretFor,
 } from "../../lib/sandbox";
 import { acpChatEnabled } from "../../lib/user-settings";
+import { sendCloudWorkspaceCreated } from "../cloud-workspace/activation";
 import { startCloudWorkspace } from "../cloud-workspace/start";
 import { failCloudWorkspace } from "../cloud-workspace/transition";
 import {
@@ -145,6 +146,12 @@ export async function runInCloud(
 		},
 	});
 	placed({ cloudWorkspaceId: created.id });
+	void sendCloudWorkspaceCreated({
+		userId: automation.ownerUserId,
+		workspace: created,
+		origin: { trigger: "automation", surface: "automation" },
+		agent: automation.agent,
+	});
 	if (automation.cloudWorkspaceId) {
 		await replacePin(
 			automation.id,

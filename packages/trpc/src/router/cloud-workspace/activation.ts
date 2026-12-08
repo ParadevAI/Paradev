@@ -4,76 +4,146 @@ import { posthog } from "../../lib/analytics";
 import type { TRPCContext } from "../../trpc";
 import { priorCloudWorkspaceDays } from "./prior-cloud-days";
 
-const FAILURE_REASONS: Record<string, string> = {
-	"serverError.cloudWorkspace.cloudSandboxesAreInternalOnly": "needs_paid_plan",
-	"serverError.cloudWorkspace.cloudNeedsPaidPlan": "needs_paid_plan",
-	"serverError.cloudWorkspace.usageLimitReached": "usage_limit",
-	"serverError.cloudWorkspace.environmentNotFound": "environment_unavailable",
-	"serverError.cloudWorkspace.machineSizeNotAvailable": "machine_size",
-	"serverError.cloudWorkspace.environmentHasNoRepositories": "no_repos",
-	"serverError.cloudWorkspace.githubRepositoryOutOfReach": "repo_access",
-};
+const FAILURE_REASONS = new Map([
+	[
+		"serverError.cloudWorkspace.cloudSandboxesAreInternalOnly",
+		"needs_paid_plan",
+	],
+	["serverError.cloudWorkspace.cloudNeedsPaidPlan", "needs_paid_plan"],
+	["serverError.cloudWorkspace.usageLimitReached", "usage_limit"],
+	["serverError.cloudWorkspace.environmentNotFound", "environment_unavailable"],
+	["serverError.cloudWorkspace.machineSizeNotAvailable", "machine_size"],
+	["serverError.cloudWorkspace.environmentHasNoRepositories", "no_repos"],
+	["serverError.cloudWorkspace.githubRepositoryOutOfReach", "repo_access"],
+]);
 
 export function cloudCreateFailureReason(error: unknown): string {
 	const cause = (error as { cause?: unknown } | null)?.cause;
-	return (isI18nErrorCause(cause) && FAILURE_REASONS[cause.i18nKey]) || "other";
+	return (
+		(isI18nErrorCause(cause) && FAILURE_REASONS.get(cause.i18nKey)) || "other"
+	);
 }
+
+export interface CloudCreateOrigin {
+	trigger: "user" | "agent" | "automation" | "agent_task";
+	surface: string;
+}
+
+const MCP_ORIGINS = new Map<string, CloudCreateOrigin>([
+	["slack-agent", { trigger: "user", surface: "slack" }],
+	["dev", { trigger: "agent_task", surface: "dev" }],
+]);
 
 type CreateContext = Pick<
 	TRPCContext,
 	"client" | "agentCaller" | "sandboxCaller"
 >;
 
+export function cloudCreateOrigin(
+	ctx: CreateContext,
+	fromOnboarding: boolean,
+): CloudCreateOrigin {
+	if (ctx.agentCaller) {
+		return (
+			MCP_ORIGINS.get(ctx.agentCaller.label ?? "") ?? {
+				trigger: "agent",
+				surface: "mcp",
+			}
+		);
+	}
+	const surface = ctx.client?.product ?? "web";
+	if (ctx.sandboxCaller || ctx.client?.agent) {
+		return { trigger: "agent", surface };
+	}
+	return { trigger: "user", surface: fromOnboarding ? "onboarding" : surface };
+}
+
+interface CreatedCloudWorkspace {
+	id: string;
+	organizationId: string;
+	projectId: string | null;
+	branch: string;
+}
+
+export function sendCloudWorkspaceCreated({
+	userId,
+	workspace,
+	origin,
+	agent,
+}: {
+	userId: string;
+	workspace: CreatedCloudWorkspace;
+	origin: CloudCreateOrigin;
+	agent: string | null;
+}): Promise<void> {
+	const sent = priorCloudWorkspaceDays(userId)
+		.then((days) => {
+			posthog.capture({
+				distinctId: userId,
+				event: "workspace_created",
+				properties: {
+					workspace_id: workspace.id,
+					organization_id: workspace.organizationId,
+					project_id: workspace.projectId,
+					branch: workspace.branch,
+					host_kind: "cloud",
+					source: "api",
+					trigger: origin.trigger,
+					surface: origin.surface,
+					prior_cloud_workspace_days: days,
+					agent,
+					...(origin.surface === "onboarding"
+						? { $set: { pro_onboarding_used: true } }
+						: {}),
+				},
+				groups: { organization: workspace.organizationId },
+			});
+			return posthog.flush();
+		})
+		.catch((error) =>
+			console.error(
+				"[cloud-workspace] could not send the create to analytics",
+				error,
+			),
+		);
+	waitUntil(sent);
+	return sent;
+}
+
 export function cloudActivationTracking(
 	ctx: CreateContext,
-	{ userId, organizationId }: { userId: string; organizationId: string },
+	{
+		userId,
+		organizationId,
+		fromOnboarding,
+	}: { userId: string; organizationId: string; fromOnboarding: boolean },
 ) {
-	const person =
-		!ctx.agentCaller &&
-		!ctx.sandboxCaller &&
-		!ctx.client?.agent &&
-		!ctx.client?.telemetryOff;
-	const base = {
-		host_kind: "cloud",
-		source: "api",
-		surface: ctx.client?.product ?? "web",
-	};
-	const groups = { organization: organizationId };
+	const send = !ctx.client?.telemetryOff;
+	const origin = cloudCreateOrigin(ctx, fromOnboarding);
 
 	return {
 		failed(error: unknown): never {
-			if (person) {
+			if (send) {
 				posthog.capture({
 					distinctId: userId,
 					event: "workspace_create_failed",
-					properties: { ...base, reason: cloudCreateFailureReason(error) },
-					groups,
+					properties: {
+						host_kind: "cloud",
+						source: "api",
+						trigger: origin.trigger,
+						surface: origin.surface,
+						reason: cloudCreateFailureReason(error),
+					},
+					groups: { organization: organizationId },
 				});
 				waitUntil(posthog.flush().catch(() => {}));
 			}
 			throw error;
 		},
 
-		created(): Promise<void> {
-			if (!person) return Promise.resolve();
-			const sent = priorCloudWorkspaceDays(userId)
-				.then((days) => {
-					posthog.capture({
-						distinctId: userId,
-						event: "workspace_created",
-						properties: { ...base, prior_cloud_workspace_days: days },
-						groups,
-					});
-					return posthog.flush();
-				})
-				.catch((error) =>
-					console.error(
-						"[cloud-workspace] could not send the create to analytics",
-						error,
-					),
-				);
-			waitUntil(sent);
-			return sent;
+		created(workspace: CreatedCloudWorkspace, agent: string | null) {
+			if (!send) return Promise.resolve();
+			return sendCloudWorkspaceCreated({ userId, workspace, origin, agent });
 		},
 	};
 }
