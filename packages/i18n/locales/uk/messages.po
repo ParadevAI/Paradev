@@ -11773,9 +11773,6 @@ msgstr "Віддайте кермо агенту."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Дозволити вашим хмарним робочим просторам доступ до цього хоста?"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "Дає вашій організації змогу переглядати й клонувати репозиторії"
-
 msgid "Letter spacing (px)"
 msgstr "Міжлітерний інтервал (px)"
 

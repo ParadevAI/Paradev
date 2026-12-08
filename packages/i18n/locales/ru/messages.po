@@ -11779,9 +11779,6 @@ msgstr "Пусть агент управляет."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Разрешить вашим облачным рабочим областям доступ к этому хосту?"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "Позволяет организации видеть и клонировать репозитории"
-
 msgid "Letter spacing (px)"
 msgstr "Межбуквенный интервал (px)"
 

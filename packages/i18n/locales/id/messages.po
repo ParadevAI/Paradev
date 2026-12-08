@@ -11779,9 +11779,6 @@ msgstr "Biarkan agen yang mengemudi."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Izinkan workspace cloud Anda menjangkau host ini?"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "Memungkinkan organisasi Anda menampilkan dan mengkloning repositori"
-
 msgid "Letter spacing (px)"
 msgstr "Jarak huruf (px)"
 

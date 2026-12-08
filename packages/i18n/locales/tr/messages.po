@@ -11779,9 +11779,6 @@ msgstr "Ajan kullansın."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Bulut çalışma alanlarınızın bu host'a erişmesine izin verilsin mi?"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "Kuruluşunuzun depoları listelemesine ve klonlamasına izin verir"
-
 msgid "Letter spacing (px)"
 msgstr "Harf aralığı (px)"
 

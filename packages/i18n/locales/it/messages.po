@@ -11779,9 +11779,6 @@ msgstr "Lascia guidare l'agente."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Consentire ai tuoi workspace cloud di raggiungere questo host?"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "Consente alla tua organizzazione di elencare e clonare i repository"
-
 msgid "Letter spacing (px)"
 msgstr "Spaziatura tra le lettere (px)"
 

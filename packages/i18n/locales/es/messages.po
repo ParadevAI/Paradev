@@ -11779,9 +11779,6 @@ msgstr "Deja que el agente lo maneje."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "¿Permitir que tus espacios de trabajo en la nube accedan a este host?"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "Permite a tu organización listar y clonar repositorios"
-
 msgid "Letter spacing (px)"
 msgstr "Espaciado entre letras (px)"
 

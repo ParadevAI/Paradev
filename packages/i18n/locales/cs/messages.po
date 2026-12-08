@@ -11779,9 +11779,6 @@ msgstr "Nechte agenta řídit."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "Povolit vašim cloudovým pracovním prostorům přístup k tomuto hostu?"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "Umožňuje organizaci vypisovat a klonovat repozitáře"
-
 msgid "Letter spacing (px)"
 msgstr "Rozestup písmen (px)"
 

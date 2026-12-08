@@ -4,8 +4,8 @@ import {
 	isCloudAgentReady,
 	useCloudAccountAgents,
 } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
+import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGitHubConnection";
 import type { CloudOnboardingStep } from "../../components/CloudOnboardingModal";
-import { useGitHubConnection } from "../useGitHubConnection";
 import { applyCloudOnboardingDecision } from "./utils/applyCloudOnboardingDecision";
 import { pickCloudOnboardingSteps } from "./utils/pickCloudOnboardingSteps";
 
