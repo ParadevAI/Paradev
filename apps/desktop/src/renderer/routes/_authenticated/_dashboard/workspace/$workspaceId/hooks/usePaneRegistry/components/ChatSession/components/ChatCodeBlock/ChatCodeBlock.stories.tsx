@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { withPierreWorkerPool } from "renderer/lib/storybook/withPierreWorkerPool";
 import { ChatMarkdown } from "@superset/chat-ui/ChatMarkdown";
+import { withPierreWorkerPool } from "renderer/lib/storybook/withPierreWorkerPool";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	ChatPaneActionsProvider,
