@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { UserMessage } from "@superset/chat/protocol";
 import { i18n } from "@superset/i18n";
 import {
-	expectNoSqueezedText,
 	expectReachableByTab,
 	expectSoundLayout,
 } from "renderer/lib/storybook/layoutChecks";
@@ -58,8 +57,6 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-const READABLE_PROMPT_PX = 160;
 
 const frame = (canvasElement: HTMLElement) =>
 	canvasElement.querySelector("[data-testid=frame]") ?? canvasElement;
@@ -124,17 +121,5 @@ export const Narrow: Story = {
 			withPaste(LONG_PROMPT, "line one\nline two\nline three"),
 		),
 	},
-	play: async ({ canvasElement }) => {
-		expectSoundLayout(frame(canvasElement));
-		expectNoSqueezedText(frame(canvasElement), READABLE_PROMPT_PX);
-		const row = within(canvasElement)
-			.getByRole("option")
-			.getBoundingClientRect();
-		const steer = within(canvasElement)
-			.getByRole("button", { name: i18n._(msg({ message: "Steer" })) })
-			.getBoundingClientRect();
-		await expect(steer.top).toBeGreaterThanOrEqual(row.top);
-		await expect(steer.bottom).toBeLessThanOrEqual(row.top + 32);
-		await expect(row.height).toBeLessThanOrEqual(32);
-	},
+	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),
 };

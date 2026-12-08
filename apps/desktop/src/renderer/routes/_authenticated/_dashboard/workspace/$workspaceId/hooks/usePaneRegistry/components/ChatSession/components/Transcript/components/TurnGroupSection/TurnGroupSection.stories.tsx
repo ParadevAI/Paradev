@@ -220,6 +220,13 @@ export const OutboxSending: Story = { args: { row: ROWS.outboxSending } };
 export const OutboxFailed: Story = { args: { row: ROWS.outboxFailed } };
 
 export const OutboxFailedNarrowGerman: Story = {
+	decorators: [
+		(Story) => (
+			<div className="px-4">
+				<Story />
+			</div>
+		),
+	],
 	args: { row: ROWS.outboxFailed },
 	globals: { locale: "de" },
 	parameters: { paneWidth: NARROW_PANE },

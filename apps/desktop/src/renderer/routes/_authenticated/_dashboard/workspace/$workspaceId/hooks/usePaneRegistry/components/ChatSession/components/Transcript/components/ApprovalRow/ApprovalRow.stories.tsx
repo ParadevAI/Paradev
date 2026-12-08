@@ -36,6 +36,33 @@ const card = (canvasElement: HTMLElement) =>
 	canvasElement.querySelector<HTMLElement>("[data-testid=pane]") ??
 	canvasElement;
 
+async function expectShownInTabOrder(
+	canvasElement: HTMLElement,
+	layout: "row" | "column",
+	names: string[],
+) {
+	const buttons = names.map((name) =>
+		within(canvasElement).getByRole("button", { name }),
+	);
+	const boxes = buttons.map((button) => button.getBoundingClientRect());
+	for (const [index, box] of boxes.entries()) {
+		const before = boxes[index - 1];
+		if (!before) continue;
+		if (layout === "row") {
+			await expect(box.top).toBe(before.top);
+			await expect(box.left).toBeGreaterThan(before.right);
+		} else {
+			await expect(box.top).toBeGreaterThanOrEqual(before.bottom);
+			await expect(box.width).toBe(before.width);
+		}
+	}
+	buttons[0]?.focus();
+	for (const button of buttons.slice(1)) {
+		await userEvent.tab();
+		await expect(document.activeElement).toBe(button);
+	}
+}
+
 export const Pending: Story = {
 	tags: ["screenshot"],
 	play: async ({ args, canvasElement }) => {
@@ -312,6 +339,19 @@ export const WidePending: Story = {
 		),
 };
 
+/** One row fits, so the buttons stay in one row as at full width. */
+export const PendingMidWidth: Story = {
+	parameters: { paneWidth: 380 },
+	args: { item: approval({ reason: "Outside the workspace." }) },
+	play: async ({ canvasElement }) =>
+		expectShownInTabOrder(canvasElement, "row", [
+			i18n._(msg({ message: "Deny" })),
+			i18n._(msg({ message: "Allow for session" })),
+			i18n._(msg({ message: "Allow" })),
+		]),
+};
+
+/** One row does not fit: full-width buttons, Allow first, in Tab order. */
 export const NarrowPendingGerman: Story = {
 	tags: ["screenshot"],
 	globals: { locale: "de" },
@@ -322,17 +362,10 @@ export const NarrowPendingGerman: Story = {
 			card(canvasElement),
 			canvasElement.querySelector("[data-testid=pane]"),
 		);
-		const box = (name: string) =>
-			within(canvasElement)
-				.getByRole("button", { name })
-				.getBoundingClientRect();
-		const allow = box(i18n._(msg({ message: "Allow" })));
-		const session = box(i18n._(msg({ message: "Allow for session" })));
-		const deny = box(i18n._(msg({ message: "Deny" })));
-		await expect(allow.bottom).toBeLessThanOrEqual(session.top);
-		await expect(session.bottom).toBeLessThanOrEqual(deny.top);
-		for (const button of [session, deny]) {
-			await expect(button.width).toBe(allow.width);
-		}
+		await expectShownInTabOrder(canvasElement, "column", [
+			i18n._(msg({ message: "Allow" })),
+			i18n._(msg({ message: "Allow for session" })),
+			i18n._(msg({ message: "Deny" })),
+		]);
 	},
 };

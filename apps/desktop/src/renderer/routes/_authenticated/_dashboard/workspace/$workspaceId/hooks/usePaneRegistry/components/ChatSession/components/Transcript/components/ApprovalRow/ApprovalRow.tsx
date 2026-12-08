@@ -8,7 +8,6 @@ import type {
 } from "@superset/chat/protocol";
 import { i18n } from "@superset/i18n";
 import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { ShieldQuestion, SquareTerminal } from "lucide-react";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
@@ -16,6 +15,7 @@ import { useSessionMode } from "../../providers/SessionModeProvider";
 import { ToolContentList } from "../ToolContentList";
 import { ApprovalReason } from "./components/ApprovalReason";
 import { AskerLabel } from "./components/AskerLabel";
+import { DecisionButtons } from "./components/DecisionButtons";
 import { LinkCard } from "./components/LinkCard";
 import { OptionButtons } from "./components/OptionButtons";
 import { QuestionForm } from "./components/QuestionForm";
@@ -86,7 +86,7 @@ export function ApprovalRow({
 			className={cn(
 				"flex flex-col gap-2.5",
 				pending
-					? "@container rounded-xl border border-warning/30 bg-warning/[0.04] p-3"
+					? "rounded-xl border border-warning/30 bg-warning/[0.04] p-3"
 					: afterTarget
 						? "px-1 py-0.5"
 						: "rounded-xl border border-border/60 bg-muted/20 px-3 py-2",
@@ -154,28 +154,9 @@ export function ApprovalRow({
 				(options.length > 0 ? (
 					<OptionButtons item={{ ...item, options }} onRespond={onRespond} />
 				) : (
-					<div className="flex flex-col-reverse gap-2 @[25rem]:flex-row @[25rem]:items-center @[25rem]:justify-end">
-						<Button
-							onClick={() => onRespond(item.id, { type: "decline" })}
-							size="sm"
-							variant="outline"
-						>
-							<Trans>Deny</Trans>
-						</Button>
-						<Button
-							onClick={() => onRespond(item.id, { type: "accept_for_session" })}
-							size="sm"
-							variant="outline"
-						>
-							<Trans>Allow for session</Trans>
-						</Button>
-						<Button
-							onClick={() => onRespond(item.id, { type: "accept" })}
-							size="sm"
-						>
-							<Trans>Allow</Trans>
-						</Button>
-					</div>
+					<DecisionButtons
+						onDecide={(decision) => onRespond(item.id, decision)}
+					/>
 				))}
 		</div>
 	);
