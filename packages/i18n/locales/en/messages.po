@@ -21507,13 +21507,6 @@ msgstr "These are linked by base branch, so each merges into the one below it. A
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "These folders still have your files, but they did not come over to the new Paradev on their own."
 
-msgid "These messages were not sent:\n"
-"\n"
-"{text}"
-msgstr "These messages were not sent:\n"
-"\n"
-"{text}"
-
 msgid "These ports are still in use"
 msgstr "These ports are still in use"
 

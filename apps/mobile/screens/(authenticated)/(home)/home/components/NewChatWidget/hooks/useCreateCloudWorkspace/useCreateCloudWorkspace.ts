@@ -75,7 +75,12 @@ export function useCreateCloudWorkspace() {
 			const id = randomUUID();
 			const launch =
 				supportsCloudAgentChat(launchAgent) && (await resolveAcpChatEnabled())
-					? { sessionId: randomUUID(), terminalId: randomUUID(), prompt }
+					? {
+							sessionId: randomUUID(),
+							terminalId: randomUUID(),
+							prompt,
+							startedAt: Date.now(),
+						}
 					: null;
 			const key = getCloudWorkspacesQueryKey(organizationId);
 			const row = provisioningRow({
@@ -86,9 +91,8 @@ export function useCreateCloudWorkspace() {
 				prompt: prompt || null,
 			});
 			usePendingCloudCreatesStore.getState().put(id, { row, launch });
-			// Seed the list before navigating: the workspace screen decides
-			// between "provisioning" and "not found" off this cache, and even
-			// one refetch round trip is long enough to flash the wrong one.
+			// Seed the list before navigating, or the workspace screen flashes
+			// "not found" for one refetch round trip.
 			queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) =>
 				rows ? [row, ...rows] : [row],
 			);
@@ -125,12 +129,12 @@ export function useCreateCloudWorkspace() {
 			});
 		},
 		onSuccess: (
-			{ ticket: _ticket, skippedChats: _skipped, ...row },
+			{ id },
 			{ branch, agent, model, effort, message, onCreated },
 		) => {
 			// The API emits `workspace_created`; this is only the client asking.
 			posthog.capture("workspace_create_requested", {
-				workspace_id: row.id,
+				workspace_id: id,
 				organization_id: organizationId,
 				host_kind: "cloud",
 				source: "mobile_composer",
@@ -140,12 +144,10 @@ export function useCreateCloudWorkspace() {
 				effort,
 			});
 			useAppReviewStore.getState().recordWorkspaceCreated();
-			const key = getCloudWorkspacesQueryKey(organizationId);
-			queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) =>
-				rows?.map((listed) => (listed.id === row.id ? row : listed)),
-			);
-			usePendingCloudCreatesStore.getState().put(row.id, { row: null });
-			void queryClient.invalidateQueries({ queryKey: key });
+			usePendingCloudCreatesStore.getState().put(id, { row: null });
+			void queryClient.invalidateQueries({
+				queryKey: getCloudWorkspacesQueryKey(organizationId),
+			});
 			onCreated?.();
 		},
 		onError: (error, { branch }) => {

@@ -21507,13 +21507,6 @@ msgstr "Chúng được liên kết qua nhánh gốc, nên mỗi cái được m
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "Các thư mục này vẫn còn tệp của bạn, nhưng chưa tự chuyển sang Paradev mới."
 
-msgid "These messages were not sent:\n"
-"\n"
-"{text}"
-msgstr "Các tin nhắn này chưa được gửi:\n"
-"\n"
-"{text}"
-
 msgid "These ports are still in use"
 msgstr "Các cổng này vẫn đang được dùng"
 

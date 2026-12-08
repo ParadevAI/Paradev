@@ -251,11 +251,11 @@ export function WorkspaceScreen() {
 	const stage = launchStage({
 		launch,
 		rows,
-		failed: cloud?.status === "failed",
+		cloudStatus: cloud ? cloud.status : isResolving ? undefined : null,
 		unreachable: sandboxUnreachable,
-		hostAnswered: host !== null,
+		picked: pickedTerminalId ?? params.tab ?? null,
 	});
-	const launching = stage === "starting" || stage === "answered";
+	const launching = stage === "starting";
 	const launchingSession = launching ? (launch?.sessionId ?? null) : null;
 	const activeTerminalId = useMemo(() => {
 		if (launchingSession) return launchingSession;
@@ -534,20 +534,18 @@ export function WorkspaceScreen() {
 	);
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
+	const startedAt = launch?.startedAt;
 	useEffect(() => {
 		if (!id) return;
 		const end = () => {
 			const text = dropLaunch(id, stage === "chat");
-			if (!text) return;
-			if (composerRef.current) composerRef.current.appendDraft(text);
-			else
-				Alert.alert(t({ message: `These messages were not sent:\n\n${text}` }));
+			if (text) composerRef.current?.appendDraft(text);
 		};
 		if (stage === "chat" || stage === "ended") return end();
-		if (stage !== "answered") return;
-		const timer = setTimeout(end, LAUNCH_BACKSTOP_MS);
+		if (!startedAt) return;
+		const timer = setTimeout(end, startedAt + LAUNCH_BACKSTOP_MS - Date.now());
 		return () => clearTimeout(timer);
-	}, [id, stage, t]);
+	}, [id, stage, startedAt]);
 	const sessionsUnknown =
 		!terminalsReady || terminalsFailed || (cloud !== null && isResolving);
 	const knownKind: SessionTabKind | null = activeRow

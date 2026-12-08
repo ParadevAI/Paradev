@@ -21507,13 +21507,6 @@ msgstr "Są połączone gałęzią bazową, więc każdy jest scalany z tym poni
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "Te foldery nadal zawierają Twoje pliki, ale nie zostały same przeniesione do nowego Paradev."
 
-msgid "These messages were not sent:\n"
-"\n"
-"{text}"
-msgstr "Te wiadomości nie zostały wysłane:\n"
-"\n"
-"{text}"
-
 msgid "These ports are still in use"
 msgstr "Te porty są nadal używane"
 

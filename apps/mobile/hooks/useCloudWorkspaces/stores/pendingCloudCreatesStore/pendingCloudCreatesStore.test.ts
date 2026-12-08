@@ -7,23 +7,12 @@ import {
 
 const row = (id: string, status: CloudWorkspaceRow["status"]) =>
 	({ id, status, organizationId: "org" }) as CloudWorkspaceRow;
+const statuses = (rows: CloudWorkspaceRow[]) =>
+	withPendingCloudCreates(rows, "org").map(({ status }) => status);
 
-test("a pending create shows until the list has the row, then the listed row wins", () => {
-	usePendingCloudCreatesStore
-		.getState()
-		.put("new", { row: row("new", "provisioning") });
-	const before = withPendingCloudCreates([row("old", "asleep")], "org");
-	const after = withPendingCloudCreates(
-		[row("new", "awake"), row("old", "asleep")],
-		"org",
-	);
-
-	expect(before.map(({ id, status }) => [id, status])).toEqual([
-		["new", "provisioning"],
-		["old", "asleep"],
-	]);
-	expect(after.map(({ id, status }) => [id, status])).toEqual([
-		["new", "awake"],
-		["old", "asleep"],
-	]);
+test("a pending create shows until the list has the row", () => {
+	const put = usePendingCloudCreatesStore.getState().put;
+	put("new", { row: row("new", "provisioning") });
+	expect(statuses([row("old", "asleep")])).toEqual(["provisioning", "asleep"]);
+	expect(statuses([row("new", "awake")])).toEqual(["awake"]);
 });

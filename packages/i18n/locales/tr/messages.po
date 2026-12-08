@@ -21507,13 +21507,6 @@ msgstr "Bunlar temel dal üzerinden bağlı, bu yüzden her biri altındakine bi
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "Bu klasörlerde hâlâ dosyalarınız var, ancak yeni Paradev'e kendiliğinden aktarılmadılar."
 
-msgid "These messages were not sent:\n"
-"\n"
-"{text}"
-msgstr "Bu mesajlar gönderilmedi:\n"
-"\n"
-"{text}"
-
 msgid "These ports are still in use"
 msgstr "Bu portlar hâlâ kullanımda"
 

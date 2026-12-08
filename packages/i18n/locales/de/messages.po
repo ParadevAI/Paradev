@@ -21507,13 +21507,6 @@ msgstr "Diese sind über den Basis-Branch verknüpft, daher wird jeder in den da
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "Diese Ordner enthalten noch deine Dateien, wurden aber nicht automatisch in das neue Paradev übernommen."
 
-msgid "These messages were not sent:\n"
-"\n"
-"{text}"
-msgstr "Diese Nachrichten wurden nicht gesendet:\n"
-"\n"
-"{text}"
-
 msgid "These ports are still in use"
 msgstr "Diese Ports sind noch in Benutzung"
 

@@ -1,31 +1,33 @@
-import {
-	type PendingCloudLaunch,
-	usePendingCloudCreatesStore,
-} from "@/hooks/useCloudWorkspaces/stores/pendingCloudCreatesStore";
+import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces/stores/pendingCloudCreatesStore";
 import { usePendingPromptsStore } from "../../../stores/pendingPromptsStore";
 
-// Counted from the host answering; the box then waits up to 2 minutes for its env and checkout.
+// Counted from create: the box boots, then waits up to 2 minutes for its env and checkout.
 export const LAUNCH_BACKSTOP_MS = 5 * 60_000;
 
 export function launchStage({
 	launch,
 	rows,
-	failed,
+	cloudStatus,
 	unreachable,
-	hostAnswered,
+	picked,
 }: {
-	launch: PendingCloudLaunch | null;
+	launch: { sessionId: string; terminalId: string } | null;
 	rows: readonly { terminalId: string }[];
-	failed: boolean;
+	cloudStatus: string | null | undefined;
 	unreachable: boolean;
-	hostAnswered: boolean;
-}): "starting" | "answered" | "unreachable" | "chat" | "ended" | null {
+	picked: string | null;
+}): "starting" | "unreachable" | "chat" | "ended" | null {
 	if (!launch) return null;
 	const listed = (id: string) => rows.some((row) => row.terminalId === id);
 	if (listed(launch.sessionId)) return "chat";
-	if (failed || listed(launch.terminalId)) return "ended";
-	if (unreachable) return "unreachable";
-	return hostAnswered ? "answered" : "starting";
+	if (
+		cloudStatus === null ||
+		cloudStatus === "failed" ||
+		listed(launch.terminalId) ||
+		(picked && picked !== launch.sessionId)
+	)
+		return "ended";
+	return unreachable ? "unreachable" : "starting";
 }
 
 export function dropLaunch(workspaceId: string, keepQueued = false): string {

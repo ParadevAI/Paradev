@@ -21507,13 +21507,6 @@ msgstr "Jsou propojeny základní větví, takže se každý sloučí do toho po
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "Tyto složky stále obsahují vaše soubory, ale do nového Paradevu se samy nepřenesly."
 
-msgid "These messages were not sent:\n"
-"\n"
-"{text}"
-msgstr "Tyto zprávy nebyly odeslány:\n"
-"\n"
-"{text}"
-
 msgid "These ports are still in use"
 msgstr "Tyto porty se stále používají"
 

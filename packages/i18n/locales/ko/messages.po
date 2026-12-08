@@ -21507,13 +21507,6 @@ msgstr "베이스 브랜치로 연결되어 있어 각각 바로 아래 항목�
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "이 폴더들에는 아직 파일이 있지만 새 Paradev로 자동으로 옮겨지지 않았습니다."
 
-msgid "These messages were not sent:\n"
-"\n"
-"{text}"
-msgstr "다음 메시지는 전송되지 않았습니다:\n"
-"\n"
-"{text}"
-
 msgid "These ports are still in use"
 msgstr "이 포트들은 아직 사용 중입니다"
 

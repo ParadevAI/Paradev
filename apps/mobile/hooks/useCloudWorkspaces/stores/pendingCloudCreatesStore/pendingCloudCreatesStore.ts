@@ -1,10 +1,11 @@
 import { create } from "zustand";
 import type { CloudWorkspaceRow } from "../../useCloudWorkspaces";
 
-export interface PendingCloudLaunch {
+interface PendingCloudLaunch {
 	sessionId: string;
 	terminalId: string;
 	prompt: string;
+	startedAt: number;
 }
 
 interface PendingCloudCreate {

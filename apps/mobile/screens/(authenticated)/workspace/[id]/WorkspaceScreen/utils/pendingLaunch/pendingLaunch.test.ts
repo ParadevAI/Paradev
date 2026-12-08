@@ -7,51 +7,45 @@ const launch = {
 	sessionId: "chat",
 	terminalId: "agent-terminal",
 	prompt: "hi",
+	startedAt: 0,
 };
 const stage = (rows: string[], flags = {}) =>
 	launchStage({
 		launch,
 		rows: rows.map((terminalId) => ({ terminalId })),
-		failed: false,
+		cloudStatus: "provisioning",
 		unreachable: false,
-		hostAnswered: true,
+		picked: "chat",
 		...flags,
 	});
-const queueFollowUps = () => {
-	usePendingCloudCreatesStore.getState().put("ws", { launch });
-	usePendingPromptsStore
-		.getState()
-		.queue("chat", [{ type: "text", text: "a" }]);
-	usePendingPromptsStore
-		.getState()
-		.queue("chat", [{ type: "text", text: "b" }]);
-};
-
-test("the backstop can only start once the host answers", () => {
-	expect(stage([], { hostAnswered: false })).toBe("starting");
-	expect(stage(["setup-terminal"])).toBe("answered");
-});
 
 test("the chat's row ends the launch as a chat; the agent terminal or a failure ends it without one", () => {
+	expect(stage(["setup-terminal"])).toBe("starting");
 	expect(stage(["agent-terminal", "chat"])).toBe("chat");
 	expect(stage(["agent-terminal"])).toBe("ended");
-	expect(stage([], { failed: true })).toBe("ended");
+	expect(stage([], { cloudStatus: "failed" })).toBe("ended");
 });
 
 test("an unreachable box takes over from the placeholder without ending the launch", () => {
-	expect(stage([], { hostAnswered: false, unreachable: true })).toBe(
-		"unreachable",
-	);
+	expect(stage([], { unreachable: true })).toBe("unreachable");
 });
 
-test("follow-ups queued for a chat that never came come back as text", () => {
-	queueFollowUps();
+test("picking another session ends the launch", () => {
+	expect(stage([], { picked: null })).toBe("starting");
+	expect(stage([], { picked: "other" })).toBe("ended");
+});
+
+test("a cloud row that is gone ends the launch, one not yet known does not", () => {
+	expect(stage([], { cloudStatus: null })).toBe("ended");
+	expect(stage([], { cloudStatus: undefined })).toBe("starting");
+});
+
+test("dropping a launch clears it and returns its follow-ups as text", () => {
+	usePendingCloudCreatesStore.getState().put("ws", { launch });
+	const prompts = usePendingPromptsStore.getState();
+	prompts.queue("chat", [{ type: "text", text: "a" }]);
+	prompts.queue("chat", [{ type: "text", text: "b" }]);
 	expect(dropLaunch("ws")).toBe("a\n\nb");
-});
-
-test("a rejected create clears its launch and the follow-ups queued for it", () => {
-	queueFollowUps();
-	dropLaunch("ws");
 	expect(usePendingCloudCreatesStore.getState().byId.ws).toBeUndefined();
 	expect(usePendingPromptsStore.getState().bySession.chat).toBeUndefined();
 });

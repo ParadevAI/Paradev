@@ -39,21 +39,21 @@ export function ConnectionPill({
 						{trailing}
 					</Text>
 				) : null}
-				<View className={onRetry ? "bg-border h-4 w-px" : "hidden"} />
-				<Pressable
-					accessibilityRole="button"
-					className={
-						onRetry
-							? "bg-accent rounded-full px-2.5 py-0.5 active:opacity-70"
-							: "hidden"
-					}
-					hitSlop={8}
-					onPress={onRetry}
-				>
-					<Text className="text-accent-foreground text-sm font-medium">
-						{t({ message: "Retry" })}
-					</Text>
-				</Pressable>
+				{onRetry ? (
+					<>
+						<View className="bg-border h-4 w-px" />
+						<Pressable
+							accessibilityRole="button"
+							className="bg-accent rounded-full px-2.5 py-0.5 active:opacity-70"
+							hitSlop={8}
+							onPress={onRetry}
+						>
+							<Text className="text-accent-foreground text-sm font-medium">
+								{t({ message: "Retry" })}
+							</Text>
+						</Pressable>
+					</>
+				) : null}
 			</View>
 		</View>
 	);
