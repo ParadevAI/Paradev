@@ -56,8 +56,8 @@ export const EveryItemKind: Story = {
 };
 
 /**
- * Shows two bugs at 320 px: the approval buttons leave the card, and the
- * answered question squeezes each answer to a word or two per line.
+ * Shows a bug at 320 px: the Deny button leaves the approval card. The
+ * answered question also keeps only a 94 px answer column.
  */
 export const EveryItemKindNarrow: Story = {
 	args: { ...EVERY_KIND_ARGS, width: 320 },
