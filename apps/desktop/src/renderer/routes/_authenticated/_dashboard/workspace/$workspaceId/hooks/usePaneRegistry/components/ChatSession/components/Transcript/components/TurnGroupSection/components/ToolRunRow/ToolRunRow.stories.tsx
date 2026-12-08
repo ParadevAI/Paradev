@@ -82,6 +82,16 @@ export const WithThinking: Story = {
 /** Every call still running: the summary sweeps. */
 export const AllRunning: Story = {
 	args: run([TOOLS.editing, TOOLS.commandRunning, TOOLS.list]),
+	play: async ({ canvasElement }) => {
+		const bright =
+			canvasElement.querySelector<HTMLElement>("button [data-text]");
+		const grey = bright?.parentElement?.parentElement;
+		if (!bright || !grey) throw new Error("No sweeping summary");
+		await expect(bright.dataset.text).toBe(grey.firstChild?.textContent);
+		await expect(getComputedStyle(grey, "::first-letter").textTransform).toBe(
+			getComputedStyle(grey).textTransform,
+		);
+	},
 };
 
 /** Collapsed with one call running: that call shows under the summary. */
