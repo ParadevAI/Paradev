@@ -157,7 +157,6 @@ describe("marketing sitemap groups", () => {
 			cutoff,
 			cutoff,
 			cutoff + 2,
-			undefined,
 		];
 		publicHandles = ranks.map((rank, index) => ({
 			handle: `engineer-${index + 1}`,
@@ -169,13 +168,32 @@ describe("marketing sitemap groups", () => {
 				(await buildSitemapGroups()).profiles.map((entry) => entry.url),
 			);
 			for (const profile of publicHandles) {
-				const indexable =
-					profile.rank !== undefined && !profileRobots(profile.rank);
 				expect(urls.has(`${COMPANY.MARKETING_URL}/${profile.handle}`)).toBe(
-					indexable,
+					!profileRobots(profile.rank ?? 0),
 				);
 			}
 			expect(urls.size).toBe(cutoff + 1);
+		} finally {
+			publicHandles = sampleHandles;
+		}
+	});
+
+	test("falls back to the top handles by position when the API sends no rank", async () => {
+		publicHandles = Array.from(
+			{ length: INDEXED_PROFILE_MAX_RANK + 20 },
+			(_, index) => ({
+				handle: `engineer-${index + 1}`,
+				lastPublishedAt: null,
+			}),
+		);
+		try {
+			const urls = (await buildSitemapGroups()).profiles.map(
+				(entry) => entry.url,
+			);
+			expect(urls).toHaveLength(INDEXED_PROFILE_MAX_RANK);
+			expect(urls.at(-1)).toBe(
+				`${COMPANY.MARKETING_URL}/engineer-${INDEXED_PROFILE_MAX_RANK}`,
+			);
 		} finally {
 			publicHandles = sampleHandles;
 		}

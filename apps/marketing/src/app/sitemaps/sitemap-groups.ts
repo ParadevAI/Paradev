@@ -282,13 +282,14 @@ export async function buildSitemapGroups(): Promise<
 		console.error("[marketing/sitemap] handles error:", error);
 		return [];
 	});
-	// An API without the rank field lists no profile rather than a noindex one.
-	// A handle claimed before it was reserved has no page: the proxy only
-	// routes handles that pass isProfileHandle.
+	// An API without the rank field lists handles in token order, so the
+	// position stands in for the rank. A handle claimed before it was reserved
+	// has no page: the proxy only routes handles that pass isProfileHandle.
 	const profilePages: MetadataRoute.Sitemap = handles
 		.filter(
-			(profile) =>
-				isIndexedProfile(profile.rank ?? 0) && isProfileHandle(profile.handle),
+			(profile, position) =>
+				isIndexedProfile(profile.rank ?? position + 1) &&
+				isProfileHandle(profile.handle),
 		)
 		.map((profile) => ({
 			url: `${baseUrl}/${profile.handle}`,
