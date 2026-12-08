@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useCloudOnboarded } from "renderer/hooks/useCloudOnboarded";
+import { track } from "renderer/lib/analytics";
 import {
 	isCloudAgentReady,
 	useCloudAccountAgents,
@@ -7,6 +8,7 @@ import {
 import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGitHubConnection";
 import type { CloudOnboardingStep } from "../../components/CloudOnboardingModal";
 import { applyCloudOnboardingDecision } from "./utils/applyCloudOnboardingDecision";
+import { cloudOnboardingStarted } from "./utils/cloudOnboardingStarted";
 import { pickCloudOnboardingSteps } from "./utils/pickCloudOnboardingSteps";
 
 /**
@@ -24,7 +26,10 @@ export function useCloudOnboardingGate({
 	const checking = enabled && onboarded === false && !!organizationId;
 	const github = useGitHubConnection(organizationId ?? "", checking);
 	const accounts = useCloudAccountAgents({ enabled });
-	const [steps, setSteps] = useState<CloudOnboardingStep[] | null>(null);
+	const [open, setOpen] = useState<{
+		steps: CloudOnboardingStep[];
+		firstTime: boolean;
+	} | null>(null);
 
 	const { isLoading, appInstalled, accountConnected, accountAvailable } =
 		github;
@@ -46,15 +51,22 @@ export function useCloudOnboardingGate({
 					: accounts.hasAccount === undefined
 						? undefined
 						: false;
-			return applyCloudOnboardingDecision(
-				pickCloudOnboardingSteps({
-					onboarded,
-					github: githubState,
-					hasAgentAccount,
-					isAgentReady,
-				}),
-				{ markOnboarded, openOnboarding: setSteps },
-			);
+			const decision = pickCloudOnboardingSteps({
+				onboarded,
+				github: githubState,
+				hasAgentAccount,
+				isAgentReady,
+			});
+			const started = cloudOnboardingStarted(onboarded, decision);
+			if (started) track("cloud_onboarding_started", started);
+			return applyCloudOnboardingDecision(decision, {
+				markOnboarded: () => {
+					track("cloud_onboarding_completed");
+					markOnboarded();
+				},
+				openOnboarding: (steps) =>
+					setOpen({ steps, firstTime: onboarded === false }),
+			});
 		},
 		[
 			accounts.agents,
@@ -67,11 +79,19 @@ export function useCloudOnboardingGate({
 		],
 	);
 
+	const firstTime = open?.firstTime ?? false;
 	const finish = useCallback(() => {
+		if (firstTime) track("cloud_onboarding_completed");
 		markOnboarded();
-		setSteps(null);
-	}, [markOnboarded]);
-	const cancel = useCallback(() => setSteps(null), []);
+		setOpen(null);
+	}, [firstTime, markOnboarded]);
+	const cancel = useCallback(
+		(step: CloudOnboardingStep | null) => {
+			if (firstTime) track("cloud_onboarding_dismissed", { step });
+			setOpen(null);
+		},
+		[firstTime],
+	);
 
-	return { check, steps, finish, cancel };
+	return { check, steps: open?.steps ?? null, finish, cancel };
 }

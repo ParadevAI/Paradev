@@ -12,7 +12,7 @@ interface CloudOnboardingModalProps {
 	/** Only the steps still to do, in order. */
 	steps: readonly CloudOnboardingStep[];
 	/** Closed without finishing: nothing is sent and onboarding is not done. */
-	onCancel: () => void;
+	onCancel: (step: CloudOnboardingStep | null) => void;
 	onFinished: () => void;
 }
 
@@ -33,7 +33,11 @@ export function CloudOnboardingModal({
 	};
 
 	return (
-		<CloudOnboardingDialog currentStep={step} onClose={onCancel} steps={steps}>
+		<CloudOnboardingDialog
+			currentStep={step}
+			onClose={() => onCancel(step)}
+			steps={steps}
+		>
 			{step === "github" && (
 				<ConnectGitHubStep
 					accountAvailable={github.accountAvailable}
