@@ -64,6 +64,12 @@ fingerprint differs from the one EAS computes (dependency paths, a leftover
 `ios/` or `android/` folder), and the build fails at "Configure expo-updates".
 `--ref` runs the workflow from GitHub and uploads nothing from this machine.
 
+iOS and Android run as separate jobs: each platform has its own build and
+submit job, named after the platform, and a failure in one does not stop the
+other. To retry only one platform, add `--input platform=ios` or
+`--input platform=android`. To retry only a failed submission, submit the
+existing build: `eas submit -p android --profile release --id <build id>`.
+
 Most first-submission rejections in this category are one of these.
 
 ### Pre-flight
