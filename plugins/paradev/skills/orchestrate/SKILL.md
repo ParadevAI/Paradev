@@ -44,14 +44,21 @@ Prefer independent tasks and short dependency chains. Parallel editors get separ
 
 ## Worker prompt
 
-Give each worker: task ID and objective, files it may change, acceptance criteria and checks, inputs from dependencies, a warning not to widen scope or overwrite unrelated changes, and this required ending:
+Give each worker: task ID and objective, files it may change, acceptance criteria and checks, inputs from dependencies, a warning not to widen scope or overwrite unrelated changes, and this required ending.
+
+Write acceptance as checks that fail before the work and pass after it. A check that already passes proves nothing about the task.
+
+Tell the worker what to do when a hard constraint (a test, a size or speed budget, a compatibility rule) cannot be met honestly: stop and send BLOCKED with what it tried. It must not weaken, skip or rewrite the check to get through.
+
+For a bug, pass the reproduction, the expected behavior and what was observed. Label any earlier diagnosis as a guess, not a fact.
 
 ```text
 SUPERSET_WORKER_DONE
 task: <task-id>
 summary: <one-line outcome>
 files: <comma-separated paths or none>
-checks: <commands and outcomes>
+checks: <each command run, its exit code, and what it proves>
+gaps: <what the checks do not cover, or none>
 handoff: <next-step context or none>
 ```
 
@@ -60,6 +67,7 @@ SUPERSET_WORKER_BLOCKED
 task: <task-id>
 reason: <specific blocker>
 needs: <decision, access, or dependency required>
+tried: <approaches attempted and the check that still fails>
 ```
 
 The envelope is only text on the screen. A missing or malformed one means: read the full output yourself.
@@ -81,11 +89,12 @@ All commands below take `--workspace <id>` plus `--host <id>` or `--local`, and 
 
 ## Advance
 
-1. `completed` only after a DONE envelope whose evidence you checked.
-2. `blocked` on a BLOCKED envelope; resolve it or ask the user before redispatch.
-3. A task is `ready` when all its dependencies are completed; pass their results on.
-4. Redispatch a failure only with a changed prompt, input or worker; stop after repeats and report.
-5. Verify risky or overlapping changes yourself. Paradev does not merge worker branches.
+1. `completed` only after a DONE envelope whose evidence you checked: read the check output on the screen or rerun one check, and read the branch diff (`git diff <base>...<branch>`). A check named in `checks` with no output behind it was not run. Missing or unverifiable evidence means not completed.
+2. Treat any change to tests, fixtures, lint or type config, budgets or guards as suspect until you can say why the task needed it. A worker that loosens a check to pass it has not finished.
+3. `blocked` on a BLOCKED envelope; resolve it or ask the user before redispatch.
+4. A task is `ready` when all its dependencies are completed; pass their results on.
+5. Redispatch a failure only with a changed prompt, input or worker; stop after repeats and report.
+6. Verify risky or overlapping changes yourself. Paradev does not merge worker branches.
 
 ## Finish
 
