@@ -35,10 +35,10 @@ This guide covers both, from the simplest terminal setup to a full parallel-agen
 | Where you run Claude Code | Best for | Parallel sessions on one repo? | Main tradeoff |
 |---|---|---|---|
 | **Paradev** | Running many Claude Code sessions at once | Git worktrees for local branch-based workspaces | Not a single-file editor experience |
-| **Terminal (CLI)** | The most complete, scriptable Claude Code | Manual (tmux + worktrees yourself) | You manage isolation and review |
+| **Terminal (Claude Code CLI)** | The most complete, scriptable Claude Code | Manual (tmux + worktrees yourself) | You manage isolation and review |
 | **VS Code extension** | Editing alongside Claude Code | Limited without extra tooling | In-editor, single working copy |
 | **JetBrains extension** | JetBrains users | Limited | Tied to JetBrains IDEs |
-| **Zed (ACP)** | A fast editor hosting Claude Code | Working-copy edits with review | No per-task worktrees |
+| **Zed (via ACP)** | A fast editor hosting Claude Code | Working-copy edits with review | No per-task worktrees |
 | **Conductor** | Parallel agents on a Mac or in Conductor Cloud | Yes, worktrees | Closed source, now part of Meta |
 | **cmux** | A native macOS agent terminal | Organizes sessions; no auto isolation | macOS only; isolation is manual |
 | **Emdash Classic** | Parallel worktree tasks on Windows, macOS, or Linux | Yes, worktrees | New development moved to Emdash 2.0 |
@@ -80,7 +80,7 @@ cmux is a native macOS terminal built for agents. It keeps many Claude Code sess
 
 For the direct comparison, see [Paradev vs cmux](/compare/superset-vs-cmux).
 
-### Emdash
+### Emdash Classic
 
 [Emdash Classic](https://github.com/generalaction/emdash) is an open-source (Apache-2.0) desktop app for macOS, Windows, and Linux that runs Claude Code and other CLI agents in parallel, each task in its own Git worktree, locally or over SSH. Its [docs](https://emdash.com/docs) cover issue intake from Linear, Jira, and GitHub, and scheduled automations. The [Emdash site](https://emdash.com) says Classic still gets fixes while new development moves to Emdash 2.0, a team and cloud product in early access.
 
@@ -98,7 +98,7 @@ For the direct comparison, see [Paradev vs Claude Code](/compare/superset-vs-cla
 
 ## Which Options Are Open Source?
 
-Claude Code itself is proprietary: its [LICENSE.md](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) reserves all rights, and so are the VS Code and JetBrains extensions and Anthropic's desktop app. The open-source options run the Claude Code you install:
+Claude Code itself is proprietary: its [LICENSE.md](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) reserves all rights, and Anthropic's VS Code and JetBrains extensions and desktop app are not open source either. The open-source options below run Claude Code with your own Claude subscription or API key:
 
 | Option | License |
 | --- | --- |

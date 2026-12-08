@@ -35,7 +35,7 @@ Paradev publishes this guide. Facts about other tools come from each vendor's si
 
 ## Is Claude Code open source?
 
-No. The [LICENSE.md](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) in Anthropic's `claude-code` repository reads "All rights reserved" and points to Anthropic's Commercial Terms of Service. The public repository holds docs, plugins, and issues. Every app on this page runs the Claude Code CLI or the Claude Agent SDK that you install and sign in to yourself, so your Claude subscription or API key pays for the model. The app is open source; the agent inside it is not.
+No. The [LICENSE.md](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) in Anthropic's `claude-code` repository reads "All rights reserved" and points to Anthropic's Commercial Terms of Service. The public repository holds docs, plugins, and issues. Every app on this page runs Claude Code, through its CLI or the Claude Agent SDK, with your own Claude subscription or API key, so you pay Anthropic for the model. The app is open source; the agent inside it is not.
 
 Anthropic's own surfaces are the CLI, a desktop app, VS Code and JetBrains extensions, the web, and the Claude mobile app ([overview](https://code.claude.com/docs/en/overview)). None of them are open source. The [desktop app](https://code.claude.com/docs/en/desktop) runs on macOS and Windows, with a Linux beta.
 
@@ -45,7 +45,7 @@ Anthropic's own surfaces are the CLI, a desktop app, VS Code and JetBrains exten
 | --- | --- | --- | --- | --- | --- |
 | [Zed](https://zed.dev) | Editor | External agent over ACP, through the Claude Agent adapter | [GPL-3.0-or-later, Apache-2.0 parts](https://github.com/zed-industries/zed/blob/main/LICENSE-GPL) | macOS, Windows, Linux | Threads, optional worktree per thread |
 | [OpenHands Agent Canvas](https://github.com/OpenHands/OpenHands) | Self-hosted agent control center | ACP agent next to the OpenHands agent | [MIT](https://github.com/OpenHands/OpenHands/blob/main/LICENSE) | Browser UI on a local or remote server | Yes, across backends |
-| Neovim + [claudecode.nvim](https://github.com/coder/claudecode.nvim) | Editor plugin | Claude Code CLI in a split, connected like the official IDE extensions | [MIT](https://github.com/coder/claudecode.nvim/blob/main/LICENSE) (Neovim: [Apache-2.0 and Vim](https://github.com/neovim/neovim/blob/master/LICENSE.txt)) | Anywhere Neovim runs | One session per editor |
+| [Neovim with claudecode.nvim](https://github.com/coder/claudecode.nvim) | Editor plugin | Claude Code CLI in a split, connected like the official IDE extensions | [MIT](https://github.com/coder/claudecode.nvim/blob/main/LICENSE) (Neovim: [Apache-2.0 and Vim](https://github.com/neovim/neovim/blob/master/LICENSE.txt)) | Anywhere Neovim runs | One session per editor |
 | [Emdash Classic](https://github.com/generalaction/emdash) | Desktop workspace | CLI in its own Git worktree per task | [Apache-2.0](https://github.com/generalaction/emdash/blob/main/LICENSE.md) | macOS, Windows, Linux | Yes |
 | [cmux](https://github.com/manaflow-ai/cmux) | Terminal for agents | CLI in tabs and split panes | [GPL-3.0-or-later; server code BUSL-1.1](https://github.com/manaflow-ai/cmux/blob/main/LICENSE) | macOS; iOS app in TestFlight beta | Many panes, isolation is up to you |
 | [Nimbalyst](https://github.com/nimbalyst/nimbalyst) | Visual workspace | Your Claude Code subscription or API key, with an optional worktree per session | [MIT](https://github.com/nimbalyst/nimbalyst/blob/main/LICENSE) | macOS, Windows, Linux; iOS companion | Yes |
@@ -73,7 +73,7 @@ The OpenHands repository now ships Agent Canvas, which its README calls "the sel
 
 **Suits:** a terminal-first developer who already lives in Neovim and runs one session at a time.
 
-### Emdash
+### Emdash Classic
 
 Emdash Classic is an open-source desktop app that runs each task's agent in its own Git worktree, locally or over SSH. Its [docs](https://emdash.com/docs) list 34 CLI agents, issue intake from Linear, Jira, GitHub, and others, and [automations](https://emdash.com/docs/automations) that run prompts on a schedule. The [Emdash site](https://emdash.com) says Classic "still gets fixes, but new development has moved to Emdash 2.0," a team and cloud product in early access.
 
@@ -141,7 +141,7 @@ Yes. Anthropic's desktop app, web app, and IDE extensions run Claude Code withou
 
 ### Is there an open-source Claude Code desktop client?
 
-Yes. Paradev (MIT), Emdash Classic (Apache-2.0), Nimbalyst (MIT), opcode (AGPL-3.0), and Happy (MIT) are open-source desktop apps that run the Claude Code you install. Claude Code itself stays proprietary.
+Yes. Paradev (MIT), Emdash Classic (Apache-2.0), Nimbalyst (MIT), opcode (AGPL-3.0), and Happy (MIT) are open-source desktop apps that run Claude Code with your own Claude subscription or API key. Claude Code itself stays proprietary.
 
 ### What is an open-source alternative to Conductor?
 
