@@ -244,4 +244,30 @@ describe("chats a quit cut off", () => {
 			}),
 		]);
 	});
+
+	test("tracks resumed sessions as pending until the agent starts", () => {
+		const markerPath = markerIn({ requestedAt: 1_000 });
+		const { runtime } = fakeRuntime([UNFINISHED]);
+
+		recordUnfinishedChats(runtime, markerPath);
+		const result = resumeUnfinishedChats({
+			markerPath,
+			runtime: () => runtime,
+			resolveCwd: (scopeId) => `/worktrees/${scopeId}`,
+			now: 2_000,
+		});
+
+		expect(result.resumed).toBe(1);
+		expect(result.offer).toEqual([]);
+		expect(result.pendingResumes).toEqual([
+			{
+				newSessionId: "chat-2",
+				chat: expect.objectContaining({
+					sessionId: "chat-1",
+					interrupted: true,
+					prompts: [[{ type: "text", text: "queued" }]],
+				}),
+			},
+		]);
+	});
 });

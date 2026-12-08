@@ -52,6 +52,11 @@ export function recordUnfinishedChats(
 	return true;
 }
 
+export type PendingResume = {
+	newSessionId: string;
+	chat: ClosedChat;
+};
+
 /**
  * Resumes the chats an update restart stopped. Ones it cannot resume here (the
  * marker is too old, or the resume failed) come back to be offered instead.
@@ -63,8 +68,8 @@ export function resumeUnfinishedChats(options: {
 	/** False for a chat whose agent config can no longer carry it: it is offered, not continued on another account. */
 	keepsAccount?: (sessionId: string) => boolean;
 	now?: number;
-}): { resumed: number; offer: ClosedChat[] } {
-	const none = { resumed: 0, offer: [] };
+}): { resumed: number; offer: ClosedChat[]; pendingResumes: PendingResume[] } {
+	const none = { resumed: 0, offer: [], pendingResumes: [] };
 	if (!existsSync(options.markerPath)) return none;
 	const marker = markerSchema.safeParse(readMarker(options.markerPath));
 	try {
@@ -81,10 +86,13 @@ export function resumeUnfinishedChats(options: {
 		return parsed.success ? [parsed.data] : [];
 	});
 	const age = (options.now ?? Date.now()) - marker.data.requestedAt;
-	if (age > RESUME_MARKER_MAX_AGE_MS) return { resumed: 0, offer: sessions };
+	if (age > RESUME_MARKER_MAX_AGE_MS) {
+		return { resumed: 0, offer: sessions, pendingResumes: [] };
+	}
 
 	const runtime = options.runtime();
 	const offer: ClosedChat[] = [];
+	const pendingResumes: PendingResume[] = [];
 	let resumed = 0;
 	for (const chat of sessions) {
 		const { sessionId: _sessionId, interrupted, prompts, ...session } = chat;
@@ -94,7 +102,7 @@ export function resumeUnfinishedChats(options: {
 			continue;
 		}
 		try {
-			runtime.commands.resumeSession({
+			const started = runtime.commands.resumeSession({
 				...session,
 				sourceSessionId: chat.sessionId,
 				cwd: options.resolveCwd(session.scopeId),
@@ -105,13 +113,14 @@ export function resumeUnfinishedChats(options: {
 					...prompts,
 				],
 			});
+			pendingResumes.push({ newSessionId: started.sessionId, chat });
 			resumed++;
 		} catch (error) {
 			console.warn("[chat-v3] could not resume a chat after the update", error);
 			offer.push(chat);
 		}
 	}
-	return { resumed, offer };
+	return { resumed, offer, pendingResumes };
 }
 
 const closedChatSchema = sessionSchema

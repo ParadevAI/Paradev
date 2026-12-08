@@ -166,6 +166,12 @@ export function createChatV3Mount(options: {
 
 	let recordTimer: ReturnType<typeof setTimeout> | null = null;
 	/**
+	 * Chats resumed after an update whose agent has not yet started. If the
+	 * agent dies before starting (or the host stops first), the original chat
+	 * moves to `closedChats` so the next launch offers it instead of losing it.
+	 */
+	const pendingResumes = new Map<string, ClosedChat>();
+	/**
 	 * The chats the next launch offers to resume: the ones still waiting from
 	 * the last launch, and every live one with work left. Kept current as turns
 	 * start and end, so a crash or a reboot leaves it behind too.
@@ -175,6 +181,7 @@ export function createChatV3Mount(options: {
 		recordTimer = null;
 		const chats = new Map<string, ClosedChat>();
 		for (const chat of closedChats.pending()) chats.set(chat.sessionId, chat);
+		for (const chat of pendingResumes.values()) chats.set(chat.sessionId, chat);
 		for (const chat of built ? closedChatsOf(built) : [])
 			chats.set(chat.sessionId, chat);
 		try {
@@ -191,6 +198,9 @@ export function createChatV3Mount(options: {
 	};
 	const observer: LiveSessionObserver = {
 		started: (session) => {
+			if (session.status !== "dead") {
+				pendingResumes.delete(session.sessionId);
+			}
 			options.agents?.started(session);
 			trackChatAgentLaunched(options.api, options.db, session);
 		},
@@ -203,6 +213,13 @@ export function createChatV3Mount(options: {
 			}
 		},
 		stopped: (sessionId) => {
+			const failedResume = pendingResumes.get(sessionId);
+			if (failedResume) {
+				pendingResumes.delete(sessionId);
+				closedChats.add(failedResume);
+				options.agents?.closedMidTurn(failedResume);
+				recordClosed();
+			}
 			options.agents?.stopped(sessionId);
 			recordSoon();
 		},
@@ -260,6 +277,9 @@ export function createChatV3Mount(options: {
 					`[chat-v3] resumed ${update.resumed} chat(s) after the update`,
 				);
 			}
+			for (const pending of update.pendingResumes) {
+				pendingResumes.set(pending.newSessionId, pending.chat);
+			}
 			const waiting = [...restoreClosedChats(closedChatsPath), ...update.offer];
 			for (const chat of waiting) {
 				closedChats.add(chat);
@@ -285,7 +305,10 @@ export function createChatV3Mount(options: {
 			}
 			if (recordTimer) clearTimeout(recordTimer);
 			recordTimer = null;
-			writeClosedChats(closedChatsPath, closedChats.pending());
+			writeClosedChats(closedChatsPath, [
+				...closedChats.pending(),
+				...pendingResumes.values(),
+			]);
 			console.log(
 				`[chat-v3] update restart: ${built.live.unfinished().length} chat(s) to resume`,
 			);
