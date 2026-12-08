@@ -154,7 +154,7 @@ export function ApprovalRow({
 				(options.length > 0 ? (
 					<OptionButtons item={{ ...item, options }} onRespond={onRespond} />
 				) : (
-					<div className="flex items-center justify-end gap-2">
+					<div className="flex flex-wrap items-center justify-end gap-2">
 						<Button
 							onClick={() => onRespond(item.id, { type: "decline" })}
 							size="sm"

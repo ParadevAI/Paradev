@@ -312,10 +312,14 @@ export const WidePending: Story = {
 		),
 };
 
-/** Known bug: in German the button row does not wrap, so Deny is pushed out of the card on the left. */
 export const NarrowPendingGerman: Story = {
 	tags: ["screenshot"],
 	globals: { locale: "de" },
 	parameters: { paneWidth: 320 },
 	args: { item: approval({ reason: "Outside the workspace." }) },
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };

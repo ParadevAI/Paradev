@@ -2,8 +2,7 @@ import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { i18n } from "@superset/i18n";
 import {
-	expectInsideBox,
-	expectNoPageScroll,
+	expectNoSqueezedText,
 	expectReachableByTab,
 	expectSoundLayout,
 } from "renderer/lib/storybook/layoutChecks";
@@ -32,6 +31,8 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const READABLE_PROMPT_PX = 160;
 
 const drawer = (canvasElement: HTMLElement) =>
 	canvasElement.querySelector("[data-work-drawer]") ?? canvasElement;
@@ -136,7 +137,6 @@ export const ManyPrompts: Story = {
 	play: async ({ canvasElement }) => expectSoundLayout(drawer(canvasElement)),
 };
 
-/** Known bug: the paused reason truncates to a few letters at this width. */
 export const Narrow: Story = {
 	parameters: { paneWidth: 320 },
 	args: {
@@ -146,8 +146,8 @@ export const Narrow: Story = {
 		}),
 	},
 	play: async ({ canvasElement }) => {
-		expectInsideBox(drawer(canvasElement));
-		expectNoPageScroll();
+		expectSoundLayout(drawer(canvasElement));
+		expectNoSqueezedText(drawer(canvasElement), READABLE_PROMPT_PX);
 	},
 };
 

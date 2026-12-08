@@ -73,7 +73,7 @@ export function QueuedPromptRow({
 		<div
 			aria-label={label}
 			aria-selected={tabbable}
-			className="group flex min-h-7 items-center gap-2 rounded-md py-0.5 pr-1 pl-2.5 text-sm outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-1 focus-visible:ring-ring"
+			className="group flex min-h-7 flex-wrap items-center gap-x-2 rounded-md py-0.5 pr-1 pl-2.5 text-sm outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-1 focus-visible:ring-ring"
 			data-drawer-stop={rowKey}
 			role="option"
 			tabIndex={tabbable ? 0 : -1}
@@ -100,7 +100,7 @@ export function QueuedPromptRow({
 					rows={1}
 				/>
 			) : (
-				<QueueItemContent className="min-w-0 truncate text-foreground">
+				<QueueItemContent className="min-w-0 basis-40 truncate text-foreground">
 					{label}
 				</QueueItemContent>
 			)}
@@ -120,7 +120,7 @@ export function QueuedPromptRow({
 				);
 			})}
 			{actionable && !editing && (
-				<QueueItemActions className="shrink-0 items-center">
+				<QueueItemActions className="ml-auto shrink-0 items-center">
 					<Tooltip>
 						<TooltipTrigger asChild>
 							<QueueItemAction

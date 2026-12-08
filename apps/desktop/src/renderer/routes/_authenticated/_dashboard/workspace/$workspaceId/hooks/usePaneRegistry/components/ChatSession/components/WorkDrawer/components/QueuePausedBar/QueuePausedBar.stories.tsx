@@ -2,9 +2,8 @@ import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { i18n } from "@superset/i18n";
 import {
-	expectInsideBox,
-	expectNoPageScroll,
 	expectReachableByTab,
+	expectSoundLayout,
 } from "renderer/lib/storybook/layoutChecks";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { QueuePausedBar } from "./QueuePausedBar";
@@ -55,12 +54,13 @@ export const Shutdown: Story = { args: { reason: "shutdown" } };
 
 export const NotActionable: Story = { args: { actionable: false } };
 
-/** Known bug: in a narrow pane the reason truncates to a few letters. */
 export const Narrow: Story = {
 	parameters: { paneWidth: 240 },
 	args: { reason: "shutdown" },
-	play: async ({ canvasElement }) => {
-		expectInsideBox(frame(canvasElement));
-		expectNoPageScroll();
-	},
+	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),
+};
+
+export const NarrowGerman: Story = {
+	...Narrow,
+	globals: { locale: "de" },
 };

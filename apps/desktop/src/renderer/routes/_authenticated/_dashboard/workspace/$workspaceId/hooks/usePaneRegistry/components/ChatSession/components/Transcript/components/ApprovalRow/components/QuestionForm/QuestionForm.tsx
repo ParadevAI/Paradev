@@ -82,7 +82,7 @@ export function QuestionForm({
 				: {};
 		const answered = pages.filter((entry) => isPageAnswered(entry, answers));
 		return (
-			<div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-muted/20 px-3 py-2.5">
+			<div className="@container flex flex-col gap-2 rounded-xl border border-border/60 bg-muted/20 px-3 py-2.5">
 				<div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
 					<MessageCircleQuestion className="size-4 shrink-0" />
 					<span className="min-w-0 flex-1 truncate">
@@ -107,10 +107,13 @@ export function QuestionForm({
 					</span>
 				</div>
 				{answered.length > 0 && (
-					<dl className="grid grid-cols-[minmax(0,max-content)_minmax(min(12rem,50%),1fr)] gap-x-4 gap-y-1.5 pl-6 text-sm">
+					<dl className="grid grid-cols-1 gap-y-1.5 pl-6 text-sm @sm:grid-cols-[minmax(0,max-content)_minmax(min(12rem,50%),1fr)] @sm:gap-x-4">
 						{answered.map((entry) => (
-							<div className="contents" key={entry.field.id}>
-								<dt className="truncate text-muted-foreground">
+							<div
+								className="flex flex-col gap-0.5 @sm:contents"
+								key={entry.field.id}
+							>
+								<dt className="wrap-anywhere text-muted-foreground @sm:truncate">
 									{entry.field.title ?? entry.field.description ?? form.message}
 								</dt>
 								<dd className="flex min-w-0 items-start gap-1.5 wrap-anywhere">

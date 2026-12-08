@@ -263,7 +263,7 @@ export function UserMessageRow({
 			)}
 			{sending && <SendingCaption />}
 			{pending?.failed && (
-				<div className="flex items-center gap-2 self-end">
+				<div className="flex flex-wrap items-center justify-end gap-2 self-end">
 					<Badge variant="destructive">
 						<Trans>Failed to send</Trans>
 					</Badge>

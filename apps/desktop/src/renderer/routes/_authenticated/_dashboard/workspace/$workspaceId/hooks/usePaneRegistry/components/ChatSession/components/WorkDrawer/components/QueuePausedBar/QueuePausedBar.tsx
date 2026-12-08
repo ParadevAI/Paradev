@@ -14,9 +14,9 @@ export function QueuePausedBar({
 	onResume: () => void;
 }) {
 	return (
-		<div className="flex items-center gap-2 border-border/60 border-b py-1.5 pr-2 pl-3 text-muted-foreground text-sm">
+		<div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 border-border/60 border-b py-1.5 pr-2 pl-3 text-muted-foreground text-sm">
 			<Pause className="size-3.5 shrink-0" />
-			<span className="min-w-0 flex-1 truncate">
+			<span className="min-w-0 flex-1 basis-40">
 				{reason === "limit" ? (
 					<Trans>Queue paused by the usage limit</Trans>
 				) : reason === "shutdown" ? (
@@ -25,22 +25,24 @@ export function QueuePausedBar({
 					<Trans>Queue paused because you interrupted</Trans>
 				)}
 			</span>
-			{actionable && (
+			<div className="ml-auto flex items-center gap-2">
+				{actionable && (
+					<QueueItemAction
+						className="gap-1 px-1.5 py-0.5 font-normal text-xs opacity-100"
+						onClick={onClear}
+					>
+						<Trash2 className="size-3.5" />
+						<Trans>Clear all</Trans>
+					</QueueItemAction>
+				)}
 				<QueueItemAction
 					className="gap-1 px-1.5 py-0.5 font-normal text-xs opacity-100"
-					onClick={onClear}
+					onClick={onResume}
 				>
-					<Trash2 className="size-3.5" />
-					<Trans>Clear all</Trans>
+					<Play className="size-3.5" />
+					<Trans>Resume</Trans>
 				</QueueItemAction>
-			)}
-			<QueueItemAction
-				className="gap-1 px-1.5 py-0.5 font-normal text-xs opacity-100"
-				onClick={onResume}
-			>
-				<Play className="size-3.5" />
-				<Trans>Resume</Trans>
-			</QueueItemAction>
+			</div>
 		</div>
 	);
 }

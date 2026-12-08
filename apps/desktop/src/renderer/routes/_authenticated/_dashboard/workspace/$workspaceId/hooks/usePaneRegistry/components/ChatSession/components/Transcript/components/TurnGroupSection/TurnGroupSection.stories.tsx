@@ -219,11 +219,11 @@ export const OutboxSending: Story = { args: { row: ROWS.outboxSending } };
 
 export const OutboxFailed: Story = { args: { row: ROWS.outboxFailed } };
 
-/** Known bug: in German the failed-send actions do not wrap and run past the pane's left edge. */
 export const OutboxFailedNarrowGerman: Story = {
 	args: { row: ROWS.outboxFailed },
 	globals: { locale: "de" },
 	parameters: { paneWidth: NARROW_PANE },
+	play: async ({ canvasElement }) => expectLaidOut(canvasElement),
 };
 
 export const TurnFailed: Story = { args: { row: ROWS.failed } };

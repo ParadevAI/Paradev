@@ -14,6 +14,7 @@ import {
 import { QuestionForm } from "./QuestionForm";
 
 const MIN_ANSWER_WIDTH = 96;
+const MIN_NARROW_TEXT_WIDTH = 200;
 
 const width =
 	(className: string): Decorator =>
@@ -83,7 +84,14 @@ export const NarrowPane: Story = {
 	tags: ["screenshot"],
 	decorators: [width("w-80")],
 	args: { form: mixedForm, item: answered(mixedForm, MIXED_ANSWERS) },
-	play: answersFit,
+	play: async (context) => {
+		await answersFit(context);
+		for (const text of context.canvasElement.querySelectorAll("dt, dd")) {
+			await expect(text.getBoundingClientRect().width).toBeGreaterThanOrEqual(
+				MIN_NARROW_TEXT_WIDTH,
+			);
+		}
+	},
 };
 
 export const WidePane: Story = {
