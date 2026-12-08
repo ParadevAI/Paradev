@@ -97,6 +97,7 @@ export async function expectEllipsisWhereCut(root: Element) {
 		const right = element.getBoundingClientRect().right;
 		return [...element.querySelectorAll("*")].some(
 			(child) =>
+				!child.closest('[aria-hidden="true"]') &&
 				getComputedStyle(child).display !== "inline" &&
 				child.getBoundingClientRect().right > right + 1,
 		);
