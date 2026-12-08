@@ -152,13 +152,12 @@ describe("formatPlanChanged", () => {
 		seatCount: 1,
 	};
 
-	function headerOf(blocks: unknown[] | null): string | undefined {
-		return (blocks as Array<{ text?: { text: string } }> | null)?.[0]?.text
-			?.text;
+	function headerOf(blocks: unknown[]): string | undefined {
+		return (blocks as Array<{ text?: { text: string } }>)[0]?.text?.text;
 	}
 
-	function changedFields(blocks: unknown[] | null): string[] {
-		const sections = (blocks ?? []) as Array<{
+	function changedFields(blocks: unknown[]): string[] {
+		const sections = blocks as Array<{
 			fields?: Array<{ text: string }>;
 		}>;
 		return sections[2]?.fields?.map((field) => field.text) ?? [];
@@ -193,7 +192,7 @@ describe("formatPlanChanged", () => {
 			{ pricePerSeatCents: 18000, interval: "yearly" },
 		],
 		["a monthly plan", proMonthly, {}],
-	] as const)("sends nothing for a seat-only change on %s", (_name, previous, current) => {
+	] as const)("reports a seat-only change on %s as a seat change", (_name, previous, current) => {
 		const blocks = formatPlanChanged(
 			createEnrichedSubscription({ ...current, seatCount: 2 }),
 			previous,
@@ -201,7 +200,8 @@ describe("formatPlanChanged", () => {
 			lineup,
 		);
 
-		expect(blocks).toBeNull();
+		expect(headerOf(blocks)).toBe("Seats Changed");
+		expect(changedFields(blocks)).toEqual(["*Seats:*\n1 -> 2"]);
 	});
 
 	test("calls a move to a higher tier an upgrade and lists only what changed", () => {

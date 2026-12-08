@@ -287,7 +287,7 @@ export async function POST(request: Request) {
 		return Response.json({ error: "Subscription not found" }, { status: 404 });
 	}
 
-	let blocks: unknown[] | null;
+	let blocks: unknown[];
 
 	switch (payload.eventType) {
 		case "subscription_started":
@@ -356,8 +356,6 @@ export async function POST(request: Request) {
 			break;
 		}
 	}
-
-	if (!blocks) return Response.json({ success: true, skipped: true });
 
 	const response = await fetch(env.SLACK_BILLING_WEBHOOK_URL, {
 		method: "POST",

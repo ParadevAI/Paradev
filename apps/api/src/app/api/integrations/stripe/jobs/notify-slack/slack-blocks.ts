@@ -665,6 +665,7 @@ function planChangeHeader(
 	if (kind === "interval" && previous) {
 		return `Billing Interval Changed: ${previous.interval} -> ${enriched.interval}`;
 	}
+	if (kind === "seats") return "Seats Changed";
 	return "Plan Changed";
 }
 
@@ -691,17 +692,15 @@ function changedFieldsBlock(
 	return fields.length > 0 ? [{ type: "section", fields }] : [];
 }
 
-/** Null for a seat-only change: the seat notification reports it. */
 export function formatPlanChanged(
 	enriched: EnrichedSubscription,
 	previous: PreviousPlan | null,
 	previousInterval?: string,
 	lineup: PlanLineupEntry[] = [],
-): unknown[] | null {
+): unknown[] {
 	const kind = previous
 		? classifyPlanChange(enriched, previous, lineup)
 		: "other";
-	if (kind === "seats") return null;
 	return [
 		{
 			type: "header",
