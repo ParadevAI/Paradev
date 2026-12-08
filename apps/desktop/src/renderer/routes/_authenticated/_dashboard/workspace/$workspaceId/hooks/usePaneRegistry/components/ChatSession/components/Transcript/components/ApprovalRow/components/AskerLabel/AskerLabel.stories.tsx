@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
+import {
+	expectBreaksAtSeparators,
+	expectSoundLayout,
+} from "renderer/lib/storybook/layoutChecks";
 import { UNBROKEN_PATH } from "../../fixtures";
 import { AskerLabel } from "./AskerLabel";
 
@@ -33,7 +36,10 @@ export const LongName: Story = {
 /** An unbroken name wraps inside the pane. */
 export const UnbrokenName: Story = {
 	args: { name: UNBROKEN_PATH },
-	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),
+	play: async ({ canvasElement }) => {
+		expectSoundLayout(frame(canvasElement));
+		expectBreaksAtSeparators(frame(canvasElement));
+	},
 };
 
 export const Narrow: Story = {

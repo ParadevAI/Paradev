@@ -2,6 +2,7 @@ import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { i18n } from "@superset/i18n";
 import {
+	expectBreaksAtSeparators,
 	expectReachableByTab,
 	expectSoundLayout,
 } from "renderer/lib/storybook/layoutChecks";
@@ -195,11 +196,13 @@ export const UnbrokenPathPending: Story = {
 	args: {
 		item: approval({ title: UNBROKEN_PATH, reason: UNBROKEN_PATH }),
 	},
-	play: async ({ canvasElement }) =>
+	play: async ({ canvasElement }) => {
 		expectSoundLayout(
 			card(canvasElement),
 			canvasElement.querySelector("[data-testid=pane]"),
-		),
+		);
+		expectBreaksAtSeparators(card(canvasElement).querySelector("p") as Element);
+	},
 };
 
 export const UnbrokenCommandPending: Story = {

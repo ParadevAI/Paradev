@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
+import {
+	expectBreaksAtSeparators,
+	expectSoundLayout,
+} from "renderer/lib/storybook/layoutChecks";
 import { LONG_TITLE, UNBROKEN_PATH } from "../../fixtures";
 import { ApprovalReason } from "./ApprovalReason";
 
@@ -45,19 +48,23 @@ export const LongReason: Story = {
 
 export const UnbrokenReason: Story = {
 	args: { reason: UNBROKEN_PATH },
-	play: async ({ canvasElement }) =>
+	play: async ({ canvasElement }) => {
 		expectSoundLayout(
 			box(canvasElement),
 			canvasElement.querySelector("[data-testid=pane]"),
-		),
+		);
+		expectBreaksAtSeparators(box(canvasElement).querySelector("p") as Element);
+	},
 };
 
 export const Narrow: Story = {
 	parameters: { paneWidth: 320 },
 	args: { reason: UNBROKEN_PATH, unrestricted: true },
-	play: async ({ canvasElement }) =>
+	play: async ({ canvasElement }) => {
 		expectSoundLayout(
 			box(canvasElement),
 			canvasElement.querySelector("[data-testid=pane]"),
-		),
+		);
+		expectBreaksAtSeparators(box(canvasElement).querySelector("p") as Element);
+	},
 };

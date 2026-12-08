@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { Plan } from "@superset/chat/protocol";
-import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
+import {
+	expectBreaksAtSeparators,
+	expectSoundLayout,
+} from "renderer/lib/storybook/layoutChecks";
 import {
 	expectMinWidth,
 	NARROW_PANE_PX,
@@ -92,6 +95,7 @@ export const LongEntriesNarrow: Story = {
 		const entries = pane.querySelectorAll("[data-find-item]");
 		for (const entry of [entries[0], entries[1]]) {
 			expectMinWidth(entry as Element, 200);
+			expectBreaksAtSeparators(entry as Element);
 		}
 	},
 };

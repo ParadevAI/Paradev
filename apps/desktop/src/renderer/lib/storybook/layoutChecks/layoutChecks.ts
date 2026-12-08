@@ -128,3 +128,67 @@ export async function expectReachableByTab(target: Element, maxTabs = 20) {
 	}
 	expect(document.activeElement, "focus after tabbing").toBe(target);
 }
+
+const BREAK_AFTER = /[\s/\\?&=]/;
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const MIN_LAST_LINE_CHARS = 4;
+
+/** The text of each rendered line, spaces kept. */
+function renderedLines(element: Element): string[] {
+	const lines: string[] = [];
+	let lineTop: number | null = null;
+	const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+		const text = node as Text;
+		for (let index = 0; index < text.data.length; index++) {
+			const range = document.createRange();
+			range.setStart(text, index);
+			range.setEnd(text, index + 1);
+			const rect = range.getClientRects()[0];
+			const char = text.data[index] ?? "";
+			if (!rect || rect.height === 0) {
+				if (lines.length > 0 && /\s/.test(char))
+					lines[lines.length - 1] += char;
+				continue;
+			}
+			if (lineTop === null || rect.top > lineTop + rect.height / 2) {
+				lines.push("");
+				lineTop = rect.top;
+			}
+			lines[lines.length - 1] += char;
+		}
+	}
+	return lines;
+}
+
+function endsAtBreak(line: string, next: string): boolean {
+	const end = line.at(-1) ?? "";
+	const start = next.at(0) ?? "";
+	return (
+		BREAK_AFTER.test(end) ||
+		/\s/.test(start) ||
+		CJK.test(end) ||
+		CJK.test(start)
+	);
+}
+
+/**
+ * Long text wraps after a space or a separator. It breaks inside a word only
+ * when the line holds no earlier break, and never leaves a few characters of a
+ * split word alone on the last line.
+ */
+export function expectBreaksAtSeparators(element: Element) {
+	const lines = renderedLines(element);
+	const badBreaks = lines.slice(0, -1).filter((line, index) => {
+		if (endsAtBreak(line, lines[index + 1] ?? "")) return false;
+		return BREAK_AFTER.test(line.trim().slice(0, -1));
+	});
+	expect(badBreaks, "lines that end inside a word").toEqual([]);
+	const last = lines.at(-1)?.trim() ?? "";
+	const beforeLast = lines.at(-2);
+	if (beforeLast !== undefined && !endsAtBreak(beforeLast, last)) {
+		expect(last.length, `last line "${last}"`).toBeGreaterThanOrEqual(
+			MIN_LAST_LINE_CHARS,
+		);
+	}
+}

@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
+import {
+	expectBreaksAtSeparators,
+	expectSoundLayout,
+} from "renderer/lib/storybook/layoutChecks";
 import { expect, fn, userEvent, within } from "storybook/test";
 import {
 	expectContentInside,
@@ -220,6 +223,7 @@ export const ManyQuotesNarrow: Story = {
 		for (const quote of pane.querySelectorAll("[data-quoted-reply]")) {
 			expectSoundLayout(quote, pane);
 			expectMinWidth(quote, 120);
+			expectBreaksAtSeparators(quote.querySelector("p") as Element);
 		}
 	},
 };

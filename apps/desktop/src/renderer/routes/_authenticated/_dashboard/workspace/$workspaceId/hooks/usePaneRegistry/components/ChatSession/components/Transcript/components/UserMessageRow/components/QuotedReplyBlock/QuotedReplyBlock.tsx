@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import { PASTED_TEXT_ACTION_CLASS } from "@superset/chat-ui/PastedTextCard";
 import { cn } from "@superset/ui/utils";
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { BreakAtSeparators } from "../../../BreakAtSeparators";
 
 export function QuotedReplyBlock({ text }: { text: string }) {
 	const textRef = useRef<HTMLParagraphElement>(null);
@@ -31,7 +32,7 @@ export function QuotedReplyBlock({ text }: { text: string }) {
 				id={textId}
 				ref={textRef}
 			>
-				{text}
+				<BreakAtSeparators text={text} />
 			</p>
 			{(clipped || open) && (
 				<button

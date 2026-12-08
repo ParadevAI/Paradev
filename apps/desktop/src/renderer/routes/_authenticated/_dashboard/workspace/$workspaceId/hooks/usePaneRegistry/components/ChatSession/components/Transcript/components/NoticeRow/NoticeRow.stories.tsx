@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { Notice } from "@superset/chat/protocol";
-import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
+import {
+	expectBreaksAtSeparators,
+	expectSoundLayout,
+} from "renderer/lib/storybook/layoutChecks";
 import { expect } from "storybook/test";
 import {
 	expectContentInside,
@@ -85,11 +88,41 @@ export const LongPathNarrow: Story = {
 	args: { item: notice("error", LONG_PATH) },
 	parameters: { paneWidth: NARROW_PANE_PX },
 	play: async ({ canvasElement }) => {
-		expectSoundLayout(storyPane(canvasElement));
+		const pane = storyPane(canvasElement);
+		expectSoundLayout(pane);
+		expectBreaksAtSeparators(pane);
 	},
 };
 
 export const LongTextWide: Story = {
 	args: { item: notice("info", LONG_TEXT) },
 	parameters: { paneWidth: WIDE_PANE_PX },
+};
+
+/** Chinese has no spaces: the sentence wraps at any character and the path still breaks after `/`. */
+export const LongPathChineseNarrow: Story = {
+	args: {
+		item: notice(
+			"error",
+			"配置已更改，请检查/Users/dev/workplace/monorepo/apps/desktop/src/renderer/routes/_authenticated/settings.local.json文件中的设置是否正确，然后重新启动代理。",
+		),
+	},
+	parameters: { paneWidth: NARROW_PANE_PX },
+	play: async ({ canvasElement }) => {
+		const pane = storyPane(canvasElement);
+		expectSoundLayout(pane);
+		expectBreaksAtSeparators(pane);
+	},
+};
+
+/** A token of thousands of characters wraps inside the pane and adds no break elements. */
+export const HugeTokenNarrow: Story = {
+	args: { item: notice("error", `Missing: ${"dir/".repeat(1000)}end`) },
+	parameters: { paneWidth: NARROW_PANE_PX },
+	play: async ({ canvasElement }) => {
+		const pane = storyPane(canvasElement);
+		expectContentInside(pane);
+		expectNoPageScroll();
+		await expect(pane.querySelectorAll("wbr")).toHaveLength(0);
+	},
 };

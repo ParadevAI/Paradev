@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import type { Plan } from "@superset/chat/protocol";
 import { cn } from "@superset/ui/utils";
 import { CheckCircle2, Circle, CircleDotDashed } from "lucide-react";
+import { BreakAtSeparators } from "../BreakAtSeparators";
 
 const ICON_BY_STATUS = {
 	pending: Circle,
@@ -31,7 +32,7 @@ export function PlanRow({ item }: { item: Plan }) {
 							)}
 							data-find-item={item.id}
 						>
-							{entry.text}
+							<BreakAtSeparators text={entry.text} />
 						</span>
 					</div>
 				);

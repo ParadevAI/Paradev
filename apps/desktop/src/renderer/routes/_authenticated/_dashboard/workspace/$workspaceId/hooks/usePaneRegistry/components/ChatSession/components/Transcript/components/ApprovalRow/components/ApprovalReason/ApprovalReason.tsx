@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { Info } from "lucide-react";
+import { BreakAtSeparators } from "../../../BreakAtSeparators";
 
 export function ApprovalReason({
 	reason,
@@ -18,7 +19,9 @@ export function ApprovalReason({
 					</span>
 				)}
 				<p className="break-words text-muted-foreground">
-					{reason ?? (
+					{reason !== undefined ? (
+						<BreakAtSeparators text={reason} />
+					) : (
 						<Trans>
 							Full access skips most approvals, but the agent still asks before
 							some risky actions.

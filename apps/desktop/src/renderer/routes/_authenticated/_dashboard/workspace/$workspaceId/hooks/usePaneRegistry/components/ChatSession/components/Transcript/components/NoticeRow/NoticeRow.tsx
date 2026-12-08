@@ -1,5 +1,6 @@
 import type { Notice } from "@superset/chat/protocol";
 import { cn } from "@superset/ui/utils";
+import { BreakAtSeparators } from "../BreakAtSeparators";
 
 export function NoticeRow({ item }: { item: Notice }) {
 	return (
@@ -11,7 +12,7 @@ export function NoticeRow({ item }: { item: Notice }) {
 					: "text-muted-foreground",
 			)}
 		>
-			{item.text ?? item.noticeKind}
+			<BreakAtSeparators text={item.text ?? item.noticeKind} />
 		</div>
 	);
 }

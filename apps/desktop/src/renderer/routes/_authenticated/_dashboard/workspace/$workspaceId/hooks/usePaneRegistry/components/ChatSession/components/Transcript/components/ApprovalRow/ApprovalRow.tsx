@@ -13,6 +13,7 @@ import { cn } from "@superset/ui/utils";
 import { ShieldQuestion, SquareTerminal } from "lucide-react";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useSessionMode } from "../../providers/SessionModeProvider";
+import { BreakAtSeparators } from "../BreakAtSeparators";
 import { ToolContentList } from "../ToolContentList";
 import { ApprovalReason } from "./components/ApprovalReason";
 import { AskerLabel } from "./components/AskerLabel";
@@ -141,7 +142,7 @@ export function ApprovalRow({
 					</pre>
 				) : (
 					<p className="break-words text-muted-foreground text-sm">
-						{item.title}
+						<BreakAtSeparators text={item.title} />
 					</p>
 				))}
 			{pending && (item.reason || unrestricted) && (

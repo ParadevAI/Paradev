@@ -5,6 +5,7 @@ import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { ExternalLink } from "lucide-react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { BreakAtSeparators } from "../../../BreakAtSeparators";
 
 function isWebUrl(url: string): boolean {
 	return /^https?:\/\//i.test(url) && URL.canParse(url);
@@ -79,7 +80,7 @@ export function LinkCard({
 			{pending && (
 				<>
 					<p className="break-words text-muted-foreground text-sm">
-						{item.title}
+						<BreakAtSeparators text={item.title} />
 					</p>
 					<p className="select-text break-all rounded-lg bg-background/70 px-3 py-2 font-mono text-[12.5px]">
 						{url}
