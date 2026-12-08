@@ -51,6 +51,12 @@ export function holdForHostServiceSecret(
 		.finally(() => pendingSecrets.delete(hostUrl));
 }
 
+/** Requests to an opened cloud workspace wait for the ticket its access call sets. */
+export function awaitHostServiceSecret(hostUrl: string): void {
+	if (hasOrAwaitsHostServiceSecret(hostUrl)) return;
+	holdForHostServiceSecret(hostUrl, new Promise(() => {}));
+}
+
 export function hasOrAwaitsHostServiceSecret(hostUrl: string): boolean {
 	return secrets.has(hostUrl) || pendingSecrets.has(hostUrl);
 }
