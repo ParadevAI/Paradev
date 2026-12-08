@@ -1210,9 +1210,6 @@ msgstr "{name} accounts"
 msgid "{name} asks"
 msgstr "{name} asks"
 
-msgid "{name} can't be messaged"
-msgstr "{name} can't be messaged"
-
 msgid "{name} can't take messages now."
 msgstr "{name} can't take messages now."
 
@@ -21906,11 +21903,20 @@ msgstr "This slug is already taken"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 
+msgid "This subagent can't be messaged"
+msgstr "This subagent can't be messaged"
+
 msgid "This subagent can't move to the background now"
 msgstr "This subagent can't move to the background now"
 
+msgid "This subagent failed"
+msgstr "This subagent failed"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
+
+msgid "This subagent stopped"
+msgstr "This subagent stopped"
 
 msgid "This subscription is already linked to another organization."
 msgstr "This subscription is already linked to another organization."

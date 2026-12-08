@@ -1210,9 +1210,6 @@ msgstr "Аккаунты {name}"
 msgid "{name} asks"
 msgstr "{name} спрашивает"
 
-msgid "{name} can't be messaged"
-msgstr "{name} не может получать сообщения"
-
 msgid "{name} can't take messages now."
 msgstr "{name} сейчас не может получать сообщения."
 
@@ -21906,11 +21903,20 @@ msgstr "Этот slug уже занят"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "Это остановит все триггеры Teams в вашей организации и удалит подписки на уведомления из вашего тенанта. Переподключиться можно в любой момент."
 
+msgid "This subagent can't be messaged"
+msgstr "Этот субагент не может получать сообщения"
+
 msgid "This subagent can't move to the background now"
 msgstr "Этого субагента сейчас нельзя перевести в фон"
 
+msgid "This subagent failed"
+msgstr "Этот субагент завершился с ошибкой"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "Хост больше не отслеживает этого субагента. Его стенограмма остаётся на диске в каталоге сессии агента."
+
+msgid "This subagent stopped"
+msgstr "Этот субагент остановлен"
 
 msgid "This subscription is already linked to another organization."
 msgstr "Эта подписка уже привязана к другой организации."

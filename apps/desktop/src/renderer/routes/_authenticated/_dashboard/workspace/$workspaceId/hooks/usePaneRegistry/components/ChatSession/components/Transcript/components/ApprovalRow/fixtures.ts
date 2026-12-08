@@ -6,6 +6,20 @@ export const LONG_TITLE =
 export const UNBROKEN_PATH =
 	"/Users/someone/projects/monorepo/packages/very-long-package-name/src/components/DeeplyNestedFolder/AnotherNestedFolder/SomeComponentWithAVeryLongName/SomeComponentWithAVeryLongName.stories.tsx";
 
+export const LONG_COMMAND = [
+	"git fetch origin main",
+	"git rebase origin/main",
+	"bun install --frozen-lockfile",
+	"bun run typecheck --filter=@superset/desktop",
+	"bun run lint --filter=@superset/desktop",
+	"bun test apps/desktop/src/renderer",
+	"bun run --cwd apps/storybook test:stories",
+	"bun run --cwd apps/desktop build",
+	"git log --oneline origin/main..HEAD",
+	"git push --force-with-lease origin HEAD",
+	"echo 'release branch is ready for review'",
+].join(" && ");
+
 export const approval = (
 	overrides: Partial<ApprovalRequest> = {},
 ): ApprovalRequest => ({

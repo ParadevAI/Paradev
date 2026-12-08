@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { LONG_WORD } from "../../../ToolCallRow/fixtures";
+import { LONG_WORD } from "../ToolCallRow/fixtures";
 import {
 	expectLaidOut,
 	NARROW_PANE,
 	paneDecorator,
-} from "../../../ToolCallRow/storyChecks";
+} from "../ToolCallRow/storyChecks";
 import { DetailScroll } from "./DetailScroll";
 
 function Lines({ count }: { count: number }) {

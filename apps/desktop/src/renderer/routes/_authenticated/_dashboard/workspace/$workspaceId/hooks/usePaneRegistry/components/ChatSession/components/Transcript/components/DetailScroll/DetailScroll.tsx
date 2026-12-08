@@ -18,6 +18,7 @@ export function DetailScroll({
 	children,
 	className,
 	contentKey,
+	focusable = false,
 	scrollClassName,
 	size = "base",
 	streaming = false,
@@ -25,6 +26,7 @@ export function DetailScroll({
 	children: ReactNode;
 	/** Anything that changes with the content, so a new chunk re-pins the bottom. */
 	contentKey: string;
+	focusable?: boolean;
 	size?: DetailScrollSize;
 	streaming?: boolean;
 	className?: string;
@@ -47,7 +49,7 @@ export function DetailScroll({
 				onTouchStart={sticky.onTouchStart}
 				onWheel={sticky.onWheel}
 				ref={scrollRef}
-				tabIndex={-1}
+				tabIndex={focusable && (overflow.above || overflow.below) ? 0 : -1}
 			>
 				<div ref={sticky.contentRef}>{children}</div>
 			</div>

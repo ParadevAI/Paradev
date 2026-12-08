@@ -1210,9 +1210,6 @@ msgstr "{name}-accounts"
 msgid "{name} asks"
 msgstr "{name} vraagt"
 
-msgid "{name} can't be messaged"
-msgstr "{name} kan geen berichten ontvangen"
-
 msgid "{name} can't take messages now."
 msgstr "{name} kan nu geen berichten ontvangen."
 
@@ -21906,11 +21903,20 @@ msgstr "Deze slug is al bezet"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "Hiermee stoppen alle Teams-triggers in je organisatie en worden de meldingsabonnementen uit je tenant verwijderd. Je kunt op elk moment opnieuw verbinden."
 
+msgid "This subagent can't be messaged"
+msgstr "Deze subagent kan geen berichten ontvangen"
+
 msgid "This subagent can't move to the background now"
 msgstr "Deze subagent kan nu niet naar de achtergrond"
 
+msgid "This subagent failed"
+msgstr "Deze subagent is mislukt"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "Deze subagent wordt niet meer gevolgd door de host. Het transcript blijft op schijf in de sessiemap van de agent."
+
+msgid "This subagent stopped"
+msgstr "Deze subagent is gestopt"
 
 msgid "This subscription is already linked to another organization."
 msgstr "Dit abonnement is al gekoppeld aan een andere organisatie."

@@ -1210,9 +1210,6 @@ msgstr "{name} hesapları"
 msgid "{name} asks"
 msgstr "{name} soruyor"
 
-msgid "{name} can't be messaged"
-msgstr "{name} mesaj alamıyor"
-
 msgid "{name} can't take messages now."
 msgstr "{name} şu anda mesaj alamıyor."
 
@@ -21906,11 +21903,20 @@ msgstr "Bu slug zaten alınmış"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "Bu işlem kuruluşunuzdaki tüm Teams tetikleyicilerini durdurur ve bildirim aboneliklerini kiracınızdan kaldırır. İstediğiniz zaman yeniden bağlanabilirsiniz."
 
+msgid "This subagent can't be messaged"
+msgstr "Bu alt ajan mesaj alamıyor"
+
 msgid "This subagent can't move to the background now"
 msgstr "Bu alt ajan şu anda arka plana taşınamıyor"
 
+msgid "This subagent failed"
+msgstr "Bu alt ajan başarısız oldu"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "Bu alt ajan artık ana makine tarafından izlenmiyor. Dökümü, ajanın oturum dizininde diskte kalır."
+
+msgid "This subagent stopped"
+msgstr "Bu alt ajan durduruldu"
 
 msgid "This subscription is already linked to another organization."
 msgstr "Bu abonelik zaten başka bir kuruluşa bağlı."

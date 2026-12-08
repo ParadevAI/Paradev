@@ -1210,9 +1210,6 @@ msgstr "Tài khoản {name}"
 msgid "{name} asks"
 msgstr "{name} hỏi"
 
-msgid "{name} can't be messaged"
-msgstr "Không thể nhắn tin cho {name}"
-
 msgid "{name} can't take messages now."
 msgstr "{name} hiện không thể nhận tin nhắn."
 
@@ -21906,11 +21903,20 @@ msgstr "Slug này đã có người dùng"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "Thao tác này dừng mọi trigger Teams trong tổ chức của bạn và gỡ các đăng ký thông báo khỏi tenant. Bạn có thể kết nối lại bất cứ lúc nào."
 
+msgid "This subagent can't be messaged"
+msgstr "Không thể nhắn tin cho agent con này"
+
 msgid "This subagent can't move to the background now"
 msgstr "Không thể chuyển agent con này sang chạy nền lúc này"
 
+msgid "This subagent failed"
+msgstr "Agent con này đã thất bại"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "Máy chủ không còn theo dõi agent con này. Bản ghi vẫn nằm trên đĩa trong thư mục phiên của agent."
+
+msgid "This subagent stopped"
+msgstr "Agent con này đã dừng"
 
 msgid "This subscription is already linked to another organization."
 msgstr "Gói đăng ký này đã được liên kết với một tổ chức khác."

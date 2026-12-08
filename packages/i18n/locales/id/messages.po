@@ -1210,9 +1210,6 @@ msgstr "Akun {name}"
 msgid "{name} asks"
 msgstr "{name} bertanya"
 
-msgid "{name} can't be messaged"
-msgstr "{name} tidak bisa dikirimi pesan"
-
 msgid "{name} can't take messages now."
 msgstr "{name} tidak dapat menerima pesan sekarang."
 
@@ -21906,11 +21903,20 @@ msgstr "Slug ini sudah dipakai"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "Ini menghentikan setiap pemicu Teams di organisasi Anda dan menghapus langganan notifikasi dari tenant Anda. Anda bisa menghubungkan ulang kapan saja."
 
+msgid "This subagent can't be messaged"
+msgstr "Subagen ini tidak bisa dikirimi pesan"
+
 msgid "This subagent can't move to the background now"
 msgstr "Subagen ini tidak bisa dipindahkan ke latar belakang sekarang"
 
+msgid "This subagent failed"
+msgstr "Subagen ini gagal"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "Subagen ini tidak lagi dilacak oleh host. Transkripnya tetap tersimpan di disk pada direktori sesi agen."
+
+msgid "This subagent stopped"
+msgstr "Subagen ini dihentikan"
 
 msgid "This subscription is already linked to another organization."
 msgstr "Langganan ini sudah terhubung ke organisasi lain."
