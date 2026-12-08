@@ -2,7 +2,7 @@ import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { countLines, firstLine, userMessageText } from "@superset/chat/core";
 import type { UserMessage } from "@superset/chat/protocol";
-import { ArrowUp, Pencil, Trash2 } from "lucide-react";
+import { ArrowUp, Paperclip, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import {
 	attachmentDisplayName,
@@ -50,6 +50,11 @@ export function QueuedPromptRow({
 		text ||
 		firstLine(pastedTexts[0] ?? quotes[0] ?? "") ||
 		attachmentNames.join(", ");
+	const count = attachmentNames.length;
+	const files =
+		count > 0
+			? t({ message: plural(count, { one: "# file", other: "# files" }) })
+			: "";
 	const lines = pastedTexts.reduce(
 		(sum, pasted) => sum + countLines(pasted),
 		0,
@@ -65,7 +70,7 @@ export function QueuedPromptRow({
 
 	return (
 		<div
-			aria-label={label}
+			aria-label={files ? `${label}, ${files}` : label}
 			aria-selected={tabbable}
 			className="group/row @container relative flex min-h-7 items-center gap-2 rounded-md px-2 text-sm transition-colors focus-within:bg-muted hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]"
 			data-drawer-stop={rowKey}
@@ -100,6 +105,17 @@ export function QueuedPromptRow({
 					{label}
 				</span>
 			)}
+			{count > 0 && !editing && (
+				<span
+					aria-hidden
+					className="flex shrink-0 items-center gap-0.5 text-muted-foreground/70 text-xs tabular-nums"
+					data-attachment-count
+					title={files}
+				>
+					<Paperclip className="size-3" />
+					{count}
+				</span>
+			)}
 			{lines > 0 && !editing && (
 				<span className="hidden shrink-0 text-muted-foreground/70 text-xs tabular-nums @xs:inline">
 					{t({ message: plural(lines, { one: "# line", other: "# lines" }) })}
@@ -114,18 +130,21 @@ export function QueuedPromptRow({
 						icon={ArrowUp}
 						label={t({ message: "Steer" })}
 						onClick={() => onSteer(prompt.id)}
+						tabbable={tabbable}
 						tooltip={t({ message: "Stop the agent and send this now" })}
 					/>
 					<RowAction
 						icon={Pencil}
 						label={t({ message: "Edit" })}
 						onClick={onEdit}
+						tabbable={tabbable}
 						tooltip={t({ message: "Edit" })}
 					/>
 					<RowAction
 						icon={Trash2}
 						label={t({ message: "Remove queued message" })}
 						onClick={() => onRemove(prompt.id)}
+						tabbable={tabbable}
 						tooltip={t({ message: "Remove" })}
 					/>
 				</div>
