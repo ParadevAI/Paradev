@@ -231,16 +231,27 @@ const fadesAtEdge = (box: HTMLElement, edge: "top" | "bottom") => {
 	});
 };
 
-/** A command taller than its box fades at the cut edge and scrolls to its end. */
+/** A command taller than its box fades at the cut edge, takes focus from the keyboard and scrolls to its end. */
 export const LongCommandPending: Story = {
 	parameters: { paneWidth: 320 },
 	args: { item: approval({ title: LONG_COMMAND }), target: shellCall },
 	play: async ({ canvasElement }) => {
-		let box: HTMLElement | null = within(canvasElement).getByText(LONG_COMMAND);
+		const canvas = within(canvasElement);
+		let box: HTMLElement | null = canvas.getByText(LONG_COMMAND);
 		while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement;
 		if (!box) throw new Error("The command is not cut");
 		const scroller = box;
 		await waitFor(() => expect(fadesAtEdge(scroller, "bottom")).toBe(true));
+		canvas
+			.getAllByRole("button")
+			.find(
+				(button) =>
+					scroller.compareDocumentPosition(button) &
+					Node.DOCUMENT_POSITION_FOLLOWING,
+			)
+			?.focus();
+		await userEvent.tab({ shift: true });
+		await expect(scroller).toHaveFocus();
 		scroller.scrollTop = scroller.scrollHeight;
 		await waitFor(() => {
 			expect(fadesAtEdge(scroller, "bottom")).toBe(false);

@@ -138,8 +138,9 @@ export function ApprovalRow({
 			{pending &&
 				(command ? (
 					<DetailScroll
-						className="overflow-hidden rounded-lg"
+						className="overflow-hidden rounded-lg has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50"
 						contentKey={item.title}
+						focusable
 						scrollClassName="bg-background"
 						size="summary"
 					>
