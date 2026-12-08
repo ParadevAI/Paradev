@@ -1,4 +1,5 @@
 import { describe, expect, mock, spyOn, test } from "bun:test";
+import { SUPPORTED_LOCALES } from "@superset/i18n";
 import { COMPANY } from "@superset/shared/constants";
 import * as blog from "@/lib/blog";
 import * as compare from "@/lib/compare";
@@ -20,6 +21,21 @@ const {
 } = await import("./sitemap-groups");
 
 describe("marketing sitemap", () => {
+	test("lists a compare page once per locale that has a translation", async () => {
+		const urls = new Set((await sitemap()).map((entry) => entry.url));
+		for (const locale of SUPPORTED_LOCALES) {
+			const prefix = locale === "en" ? "" : `/${locale}`;
+			expect(
+				urls.has(
+					`${COMPANY.MARKETING_URL}${prefix}/compare/superset-vs-conductor`,
+				),
+			).toBe(true);
+			expect(
+				urls.has(`${COMPANY.MARKETING_URL}${prefix}/compare/superset-vs-warp`),
+			).toBe(locale === "en");
+		}
+	});
+
 	test("uses recorded modification dates and omits unknown dates", async () => {
 		const entries = await sitemap();
 		const entryFor = (path: string) =>

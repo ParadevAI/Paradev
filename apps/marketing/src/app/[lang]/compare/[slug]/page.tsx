@@ -48,17 +48,18 @@ export default async function ComparePageRoute({ params }: PageProps) {
 	const lang = await initServerI18n();
 
 	const { slug } = await params;
-	const contentLocale = slug === "superset-vs-conductor" ? lang : "en";
+	const contentLocale = hasLocalizedContent(`/compare/${slug}`, lang)
+		? lang
+		: "en";
 	const page = await getPricedComparisonPage(slug, contentLocale);
 
 	if (!page) {
 		notFound();
 	}
 
-	const url =
-		slug === "superset-vs-conductor"
-			? localeUrl(lang, `/compare/${slug}`)
-			: `${COMPANY.MARKETING_URL}/compare/${slug}`;
+	const url = localeUrl(contentLocale, `/compare/${slug}`);
+	const components =
+		contentLocale === "en" ? mdxComponents : getMdxComponents(lang);
 	const { body, faq } = splitComparisonFaq(page.content);
 	const faqItems = extractComparisonFaqItems(page.content);
 	const roundupItems =
@@ -74,7 +75,7 @@ export default async function ComparePageRoute({ params }: PageProps) {
 	}).map((relatedPage) => ({
 		slug: relatedPage.slug,
 		href:
-			lang !== "en" && hasLocalizedContent(relatedPage.url)
+			lang !== "en" && hasLocalizedContent(relatedPage.url, lang)
 				? `/${lang}${relatedPage.url}`
 				: relatedPage.url,
 		title: relatedPage.title,
@@ -116,25 +117,13 @@ export default async function ComparePageRoute({ params }: PageProps) {
 					faq && (
 						<MDXRemote
 							source={faq}
-							components={
-								slug === "superset-vs-conductor"
-									? getMdxComponents(lang)
-									: mdxComponents
-							}
+							components={components}
 							options={mdxOptions}
 						/>
 					)
 				}
 			>
-				<MDXRemote
-					source={body}
-					components={
-						slug === "superset-vs-conductor"
-							? getMdxComponents(lang)
-							: mdxComponents
-					}
-					options={mdxOptions}
-				/>
+				<MDXRemote source={body} components={components} options={mdxOptions} />
 			</CompareLayout>
 		</main>
 	);
@@ -151,7 +140,9 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
 	const lang = await initServerI18n();
 	const { slug } = await params;
-	const contentLocale = slug === "superset-vs-conductor" ? lang : "en";
+	const contentLocale = hasLocalizedContent(`/compare/${slug}`, lang)
+		? lang
+		: "en";
 	const page = await getPricedComparisonPage(slug, contentLocale);
 
 	if (!page) {

@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test";
+import fs from "node:fs";
+import path from "node:path";
 import { SUPPORTED_LOCALES } from "@superset/i18n";
 import { COMPANY } from "@superset/shared/constants";
 import {
+	contentLocales,
 	hasLocalizedContent,
 	localizedAlternates,
 	pageOpenGraph,
@@ -60,6 +63,53 @@ describe("indexable locale variants", () => {
 			"text/markdown": `${COMPANY.MARKETING_URL}/index.md`,
 		});
 		expect(localizedAlternates("en", "/leaderboard").types).toBeUndefined();
+	});
+});
+
+describe("compare pages are served in the locales that have a translation file", () => {
+	const content = path.join(process.cwd(), "content");
+	const slugs = fs
+		.readdirSync(path.join(content, "compare"))
+		.map((file) => file.replace(/\.mdx$/, ""));
+	const translatedIn = (slug: string) =>
+		SUPPORTED_LOCALES.filter(
+			(locale) =>
+				locale === "en" ||
+				fs.existsSync(
+					path.join(content, "localized", locale, "compare", `${slug}.mdx`),
+				),
+		);
+
+	test("every compare slug lists exactly its translation files", () => {
+		for (const slug of slugs) {
+			expect(contentLocales(`/compare/${slug}`)).toEqual(translatedIn(slug));
+		}
+		expect(contentLocales("/compare/superset-vs-conductor")).toEqual(
+			SUPPORTED_LOCALES,
+		);
+		expect(contentLocales("/compare/superset-vs-warp")).toEqual(["en"]);
+	});
+
+	test("alternates name only translated locales, and others keep the English canonical", () => {
+		for (const slug of slugs) {
+			const page = `/compare/${slug}`;
+			const locales = translatedIn(slug);
+			for (const lang of SUPPORTED_LOCALES) {
+				const alternates = localizedAlternates(lang, page);
+				expect(hasLocalizedContent(page, lang)).toBe(locales.includes(lang));
+				if (locales.length === 1 || !locales.includes(lang)) {
+					expect(alternates.canonical).toBe(`${COMPANY.MARKETING_URL}${page}`);
+					expect(alternates.languages).toBeUndefined();
+					continue;
+				}
+				expect(alternates.canonical).toBe(
+					`${COMPANY.MARKETING_URL}${lang === "en" ? "" : `/${lang}`}${page}`,
+				);
+				expect(Object.keys(alternates.languages ?? {}).sort()).toEqual(
+					["x-default", ...locales].sort(),
+				);
+			}
+		}
 	});
 });
 
