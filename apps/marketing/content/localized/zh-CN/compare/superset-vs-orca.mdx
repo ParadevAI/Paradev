@@ -1,0 +1,97 @@
+---
+title: "Paradev 与 Orca 对比：工作树、移动端和定时智能体"
+description: "比较 Paradev 与 Orca 在并行编码智能体、iPhone 和 Android 访问、定时任务、共享远程机器、桌面平台支持以及定价方面的差异。"
+date: 2026-07-13
+lastUpdated: 2026-12-07
+type: "1v1"
+competitors:
+  - orca
+keywords:
+  - superset vs orca
+  - orca alternative
+  - orca ade alternative
+  - agentic ide
+  - ai agent orchestration
+  - worktree agent workspace
+  - orca for teams
+---
+
+Paradev 和 Orca 都在 Git 工作树中运行并行编码智能体，并都提供远程主机、手机应用和定时自动化。如果你需要 Windows，或想在自己的机器上使用免费的开源应用，请选择 Orca。如果你的团队需要可按成员授予访问权限的共享主机、队友可以打开并继续处理的定时运行，以及最终形成拉取请求的审查流程，请选择 Paradev。
+
+## 概览
+
+| 需求 | Paradev | Orca |
+|---|---|---|
+| 并行工作 | 独立的工作区和 Git 工作树 | 带终端和浏览器工具的工作树 |
+| 桌面端 | macOS；实验性 Linux AppImage | macOS、Windows、Linux |
+| 手机 | 可从 App Store 下载 iPhone 和 iPad 应用，需 iOS 或 iPadOS 26+ 和 Pro；可从 Google Play 下载 Android 应用，需 Pro | 可从 App Store 下载 iOS 应用，从 Google Play 下载 Android 应用，并提供 APK 作为备选；文档将移动端伴侣应用标注为 beta |
+| 定时任务 | Pro 版自动化可在选定主机或云端工作区上运行，提供 7 天运行健康状况以及“我的”和“团队”标签页 | 在主机上存储和调度的定时自动化，提供运行历史和重新运行 |
+| 代码审查 | 更改窗格可提交、推送并创建 PR；行内差异评论可发送给正在运行的智能体或新会话；PR 窗格可查看检查项、审查讨论串并进行合并；在 iPhone 和 iPad 上可进行带行评论的差异审查 | 行内差异评论可发回给智能体，支持 GitHub 审查和 issue，以及 Linear 和 Jira 抽屉面板；移动端可进行源代码管理审查 |
+| 聊天 | 面向 Claude Code、Codex、OpenCode 和 Pi 的聊天界面，同一会话可在 CLI / Chat 之间切换 | 约 20 种智能体可使用聊天界面，其余智能体使用基于终端的聊天；手机上也能聊天 |
+| 浏览器 | 应用内浏览器窗格，带设计模式：选中一个元素并发送给智能体 | 每个工作树一个浏览器，带设计模式 |
+| 共享主机 | 你添加的 macOS 或 Linux 主机，可按成员授予访问权限；在你自己的 Linux 服务器上使用[自带云端](https://docs.paradev.com/bring-your-own-cloud)；与组织共享的[云端工作区](https://docs.paradev.com/cloud-workspaces) | SSH 工作树；Remote Orca Servers（beta），由已配对设备共享；在你自己的提供商上运行的实验性云端虚拟机 |
+| 程序化控制 | CLI、TypeScript SDK 和 MCP 服务器 | 智能体可用来驱动 Orca 的 Orca CLI；编排功能是一项实验性设置 |
+| 定价 | 免费；Pro {{price:pro}}/用户/月，或按年计费 {{price:pro:yearly}}；Team {{price:team}}，或按年计费 {{price:team:yearly}}；Ultra {{price:ultra}}；Enterprise 价格定制 | 免费且开源 |
+| 许可证 | 开源，MIT | MIT |
+
+Orca 的[主页](https://orca.dev/)介绍了其工作树、浏览器、机器人和 CLI 工作流，并列出 27 种受支持的智能体。其[自动化文档](https://orca.dev/docs/cli/automations)涵盖计划、主机和运行历史。其[移动端文档](https://orca.dev/docs/mobile)介绍了聊天、终端访问、源代码管理审查以及智能体完成时的推送通知，并将该伴侣应用标注为 beta。[运行 Orca 的方式](https://orca.dev/docs/ways-to-run)和 [Remote Orca Servers](https://orca.dev/docs/remote-servers) 介绍了远程机器。Orca 的相关信息已于 2026 年 12 月 7 日对照其网站、文档和 [GitHub 发布版本](https://github.com/stablyai/orca/releases)（v1.4.296）进行核实。
+
+## Paradev 的要求
+
+Paradev 会在各自独立的工作区中运行 CLI 编码智能体，并在同一应用中提供终端和差异审查。桌面版支持 macOS 和实验性的 Linux AppImage。Paradev 根据 MIT 许可证开源。
+
+在应用内，工作区看板按状态（空闲、工作中、需要处理、已完成 · 未读、审查中、已合并、已删除）将每个工作区分到不同列中，方便你看到哪些智能体需要你。更改窗格可提交、推送并创建拉取请求，拉取请求窗格则在差异旁显示检查项和审查讨论串。
+
+要在 [iPhone、iPad 或 Android 上使用 Paradev](/mobile)，你需要 Pro，以及一台保持在线的主机或一个云端工作区。在 iPhone 和 iPad 上需要 iOS 26 或 iPadOS 26 或更高版本。你可以在应用中查看智能体、回复智能体、审查差异以及阅读页面。远程访问和自动化也需要付费计划。请参阅[定价](/pricing)和[远程访问设置](https://docs.paradev.com/remote-access)。
+
+## 在你的仓库中试用
+
+在两款应用中分别用相同的智能体和模型运行一项你常做的任务。打开差异，要求修正一处内容，然后运行项目的检查。比较每款应用所需的设置和审查工作量。[并行任务指南](/blog/parallel-coding-agents-guide)提供了可直接使用的提示。
+
+![正在 Paradev 中审查一项更改。](/images/readme/diff-viewer.png)
+
+## 对于运行大量智能体的独立开发者，哪个更好？
+
+两者都能同时运行很多智能体，每个智能体都在自己的工作树和分支中，使用你自己的智能体订阅。区别在于你如何跟踪它们，以及需要付多少钱。
+
+如果你在 Windows 上工作、希望一切免费，或依赖 Orca 所支持的 27 种智能体中的某一种，请选择 Orca。Orca 的用量跟踪涵盖 14 家提供商，包括 Gemini、Kimi Code、MiniMax 和 GLM Coding Plans。
+
+如果你在 Mac 上工作，并希望在一个视图中看到所有智能体，请选择 Paradev。工作区看板会显示你所有主机上哪些智能体正在工作、哪些需要你，以及哪些已经完成但还有你未查看的更改。`paradev ws create --agent claude --prompt "..."` 用一条命令即可启动工作区和智能体，因此你可以从脚本或另一个智能体批量启动任务。每个工作区都有自己的更改窗格，因此你可以一次审查并交付一个任务。
+
+## 对于使用定时智能体和共享机器的五人团队，哪个更好？
+
+Paradev。它覆盖了这类团队需要的三件事：
+
+- **定时智能体**。自动化可以按计划运行，也可以在 GitHub、Slack、Linear 或 Sentry 事件触发时运行，运行位置可以是你选择的主机，也可以是新的云端工作区。每次到达设备的运行都会生成一个实时工作区，你或队友可以打开、审查并继续处理。列表中有 **团队** 标签页，并显示 7 天运行健康状况。自动化需要 Pro 或 Enterprise 订阅；Team 和 Ultra 包含 Pro 的全部功能。
+- **共享远程机器**。将 Mac mini 或 Linux 服务器添加为主机，然后在 **设置 → 主机** 中通过 **添加成员** 为每位队友授予访问权限。在 Team 或 Ultra 计划中，[云端工作区](https://docs.paradev.com/cloud-workspaces)默认对你的组织可见。
+- **可审查的更改**。每次运行都是位于独立分支上的一个工作区。更改窗格可创建拉取请求，PR 窗格会显示检查项和审查讨论串，并将行评论发回给智能体。
+
+Orca 也可以共享机器：多台已配对设备可以连接到同一个 Remote Orca Server，其文档将该功能标注为 beta。其文档按已配对设备授予访问权限，使用可撤销的令牌，并未介绍队友账户或角色。其自动化在主机上存储和调度，并提供运行历史，但其文档没有介绍自动化的团队共享。请参阅[如何以团队方式审查编码智能体的工作](/compare/review-coding-agent-work-team)。
+
+## 你应该选择哪一个？
+
+如果你希望在手机上向编码智能体发送指令并审查它们的差异，然后在桌面端的同一工作区中继续，请选择 Paradev。可按照[手机端操作指南](/blog/claude-code-codex-iphone)和[定时维护指南](/blog/scheduled-agent-maintenance)测试这些需求。
+
+如果 Windows 是硬性要求，Orca 是很有力的候选。两款应用都能跟踪智能体用量并在账户之间切换。Orca 还提供可从 Slack、Linear、GitHub 和其他工具接收任务的 Orca Bots、插件目录、Jira 抽屉面板，以及用于桌面应用的计算机操作功能。如果两款产品都满足你的平台需求，请在两者中尝试同一项任务，并比较审查流程。
+
+如果你决定迁移，请参阅[从 Orca 切换到 Paradev](/orca)，或按照[从 Orca 迁移](https://docs.paradev.com/migrate-from-orca)操作。Paradev 会就地导入你的 Orca 工作树，因此你可以同时保留两款应用。
+
+两者都需要智能体提供商账户或 API 访问权限。Paradev 提供免费和付费计划；Orca 称自己免费且开源。比较总成本前，请查看当前条款和任何可选服务。
+
+## 常见问题
+
+### Orca 支持定时智能体吗？
+
+支持。Orca 的文档介绍了带运行历史的定时自动化。Paradev 也支持定时智能体会话，并在单独的标签页中显示团队自动化。
+
+### 团队能否在 Orca 中共享一台远程机器？
+
+多台已配对设备可以连接到同一个 Remote Orca Server，Orca 将其标注为 beta。其文档按已配对设备授予访问权限。Paradev 则在 **设置 → 主机** 中按组织成员授予主机访问权限。
+
+### Paradev 有移动应用吗？
+
+有。Paradev 的 iPhone 和 iPad 应用已在 App Store 上架。它需要 iOS 26 或 iPadOS 26 或更高版本、Pro，以及一台已连接的主机或一个云端工作区。Android 应用已在 [Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile) 上架，计划和主机要求相同。
+
+### 工作树能防止所有冲突吗？
+
+不能。它们只是让工作副本彼此独立。合并后的更改仍然需要审查、在必要时解决冲突，并进行测试。
