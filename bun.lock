@@ -993,6 +993,7 @@
         "@superset/i18n": "workspace:*",
         "@superset/local-db": "workspace:*",
         "@superset/shared": "workspace:*",
+        "@superset/tools": "workspace:*",
         "@superset/trpc": "workspace:*",
         "@trpc/client": "11.16.0",
         "date-fns": "4.1.0",
@@ -1229,7 +1230,9 @@
         "@superset/auth": "workspace:*",
         "@superset/db": "workspace:*",
         "@superset/shared": "workspace:*",
+        "@superset/tools": "workspace:*",
         "@superset/trpc": "workspace:*",
+        "@trpc/client": "11.16.0",
         "better-auth": "1.6.22",
         "drizzle-orm": "0.45.2",
         "superjson": "2.2.6",
@@ -1349,6 +1352,26 @@
         "@types/semver": "7.7.1",
         "@types/shell-quote": "1.7.5",
         "@xterm/xterm": "6.1.0-beta.315",
+        "bun-types": "1.4.3",
+        "typescript": "7.0.2",
+      },
+    },
+    "packages/tools": {
+      "name": "@superset/tools",
+      "version": "0.0.1",
+      "dependencies": {
+        "@superset/host-service": "workspace:*",
+        "@superset/i18n": "workspace:*",
+        "@superset/shared": "workspace:*",
+        "@superset/trpc": "workspace:*",
+        "@trpc/client": "11.16.0",
+        "@trpc/server": "11.16.0",
+        "date-fns": "4.1.0",
+        "zod": "4.6.6",
+      },
+      "devDependencies": {
+        "@superset/typescript": "workspace:*",
+        "@types/node": "24.12.0",
         "bun-types": "1.4.3",
         "typescript": "7.0.2",
       },
@@ -3518,6 +3541,8 @@
     "@superset/shared": ["@superset/shared@workspace:packages/shared"],
 
     "@superset/storybook": ["@superset/storybook@workspace:apps/storybook"],
+
+    "@superset/tools": ["@superset/tools@workspace:packages/tools"],
 
     "@superset/trpc": ["@superset/trpc@workspace:packages/trpc"],
 

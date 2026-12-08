@@ -1,9 +1,10 @@
-import { boolean, CLIError, string, table } from "@superset/cli-framework";
-import { normalizeWorkspaceTag } from "@superset/shared/workspace-tags";
+import { boolean, string, table } from "@superset/cli-framework";
+import { workspacesList } from "@superset/tools/operations/workspaces/list";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
-import { listWorkspacesOnHost } from "../../../lib/host-workspaces";
+import type { HostWorkspaceRow } from "../../../lib/host-workspaces";
 import { workspaceLinks } from "../../../lib/open-url";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description:
@@ -37,87 +38,38 @@ export default command({
 		);
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
+		});
 		const hostId = await resolveWorkspaceHost(
 			{ host: options.host, local: options.local },
 			ctx.api,
-			organizationId,
+			tools.organizationId,
+		);
+		const { data } = await runOperation(
+			workspacesList,
+			{
+				hostId,
+				project: options.project ?? undefined,
+				search: options.search || undefined,
+				tag: options.tag ?? undefined,
+			},
+			tools,
 		);
 		if (!hostId) {
-			for (const [flag, value] of [
-				["--project", options.project],
-				["--tag", options.tag],
-			] as const) {
-				if (value !== undefined) {
-					throw new CLIError(
-						`${flag} does not apply to cloud workspaces`,
-						"Pass --local to list this machine's workspaces, or --host <id> for another host",
-					);
-				}
-			}
-			const cloudWorkspaces = await ctx.api.cloudWorkspace.list.query({
-				organizationId,
-			});
-			const search = options.search?.toLowerCase();
-			return cloudWorkspaces
-				.filter(
-					(workspace) =>
-						!search ||
-						workspace.name.toLowerCase().includes(search) ||
-						workspace.branch.toLowerCase().includes(search),
-				)
-				.map((workspace) => ({
-					...workspace,
-					...workspaceLinks(workspace.id),
-				}));
-		}
-
-		const { workspaces } = await listWorkspacesOnHost({
-			organizationId,
-			userJwt: ctx.bearer,
-			api: ctx.api,
-			hostId,
-		});
-
-		const projectInput = options.project?.toLowerCase();
-		const search = options.search?.toLowerCase();
-		// Normalize both sides — `--tag Perf` must match a workspace tagged
-		// "perf". Rows served by an older host carry no tags field.
-		const tagFilter = normalizeWorkspaceTag(options.tag);
-		if (options.tag !== undefined && tagFilter == null) {
-			throw new CLIError(
-				"Invalid --tag value",
-				"Tags are 1-64 characters after trimming",
-			);
-		}
-		return workspaces
-			.filter(
-				(workspace) =>
-					!projectInput ||
-					workspace.projectId?.toLowerCase() === projectInput ||
-					workspace.projectName?.toLowerCase() === projectInput,
-			)
-			.filter(
-				(workspace) =>
-					!search ||
-					workspace.name.toLowerCase().includes(search) ||
-					workspace.branch.toLowerCase().includes(search),
-			)
-			.filter(
-				(workspace) =>
-					tagFilter == null || (workspace.tags ?? []).includes(tagFilter),
-			)
-			.map((workspace) => ({
+			return data.map((workspace) => ({
 				...workspace,
-				// Orphaned projectIds fall back to the raw id; project-less
-				// session workspaces render as "session".
-				projectName: workspace.projectName ?? workspace.projectId ?? "session",
-				tags: (workspace.tags ?? []).join(", "),
 				...workspaceLinks(workspace.id),
 			}));
+		}
+		return (data as HostWorkspaceRow[]).map((workspace) => ({
+			...workspace,
+			// Orphaned projectIds fall back to the raw id; project-less
+			// session workspaces render as "session".
+			projectName: workspace.projectName ?? workspace.projectId ?? "session",
+			tags: (workspace.tags ?? []).join(", "),
+			...workspaceLinks(workspace.id),
+		}));
 	},
 });

@@ -1,15 +1,11 @@
 import { readFileSync } from "node:fs";
-import { CLIError, positional } from "@superset/cli-framework";
+import { positional } from "@superset/cli-framework";
+import { environmentsConfigSet } from "@superset/tools/operations/environments/config/set";
 import { command } from "../../../../lib/command";
-import { changeKey } from "../configKeys";
-
-function valuesToTry(text: string): unknown[] {
-	try {
-		return [JSON.parse(text), text];
-	} catch {
-		return [text];
-	}
-}
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
 
 export default command({
 	description:
@@ -26,20 +22,17 @@ export default command({
 			),
 	],
 	run: async ({ ctx, args }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
 		const value = args.value as string;
-		const text = value.startsWith("@")
-			? readFileSync(value.slice(1), "utf-8").trimEnd()
-			: value;
-		return changeKey({
-			api: ctx.api,
-			organizationId,
-			environment: args.environment as string,
-			key: args.key as string,
-			values: valuesToTry(text),
-		});
+		return runOperation(
+			environmentsConfigSet,
+			{
+				environmentId: args.environment as string,
+				key: args.key as string,
+				value: value.startsWith("@")
+					? readFileSync(value.slice(1), "utf-8").trimEnd()
+					: value,
+			},
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
 	},
 });

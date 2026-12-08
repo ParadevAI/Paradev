@@ -3210,12 +3210,28 @@ msgctxt "Paradev tool"
 msgid "Archived automation"
 msgstr "已歸檔自動化"
 
+msgctxt "Paradev tool"
+msgid "Archived environment"
+msgstr "已封存環境"
+
+msgctxt "Paradev tool"
+msgid "Archived page"
+msgstr "已歸檔頁面"
+
 msgid "Archived shown"
 msgstr "已顯示歸檔"
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "正在歸檔自動化"
+
+msgctxt "Paradev tool"
+msgid "Archiving environment"
+msgstr "正在封存環境"
+
+msgctxt "Paradev tool"
+msgid "Archiving page"
+msgstr "正在歸檔頁面"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "確定要刪除此檔案嗎？此操作無法復原。"
@@ -4326,6 +4342,10 @@ msgstr "變更你的隱私權相關設定"
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "變更失敗率連續兩個季度不高於人類時代的基線。"
 
+msgctxt "Paradev tool"
+msgid "Changed environment config"
+msgstr "已變更環境設定"
+
 msgid "Changelog"
 msgstr "更新日誌"
 
@@ -4346,6 +4366,10 @@ msgstr "已要求修改"
 
 msgid "Changes saved"
 msgstr "更改已儲存"
+
+msgctxt "Paradev tool"
+msgid "Changing environment config"
+msgstr "正在變更環境設定"
 
 msgid "Changing to {label}…"
 msgstr "正在變更為 {label}…"
@@ -4942,8 +4966,16 @@ msgid "Closed"
 msgstr "已關閉"
 
 msgctxt "Paradev tool"
+msgid "Closed chat session"
+msgstr "已關閉聊天會話"
+
+msgctxt "Paradev tool"
 msgid "Closed terminal"
 msgstr "已關閉終端"
+
+msgctxt "Paradev tool"
+msgid "Closing chat session"
+msgstr "正在關閉聊天會話"
 
 msgctxt "Paradev tool"
 msgid "Closing terminal"
@@ -6919,6 +6951,14 @@ msgid "Created ENG-142 Login fails on Safari"
 msgstr "已建立 ENG-142 Safari 上登入失敗"
 
 msgctxt "Paradev tool"
+msgid "Created environment"
+msgstr "已建立環境"
+
+msgctxt "Paradev tool"
+msgid "Created project"
+msgstr "已建立專案"
+
+msgctxt "Paradev tool"
 msgid "Created task"
 msgstr "已建立任務"
 
@@ -6949,8 +6989,16 @@ msgctxt "Paradev tool"
 msgid "Creating automation"
 msgstr "正在建立自動化"
 
+msgctxt "Paradev tool"
+msgid "Creating environment"
+msgstr "正在建立環境"
+
 msgid "Creating PR..."
 msgstr "正在建立PR…"
+
+msgctxt "Paradev tool"
+msgid "Creating project"
+msgstr "正在建立專案"
 
 msgid "Creating sandbox"
 msgstr "正在建立沙箱"
@@ -7431,11 +7479,19 @@ msgstr "已刪除自動化"
 msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "{deletedBy} {deletedWhen}刪除 · {deviceNames}"
 
+msgctxt "Paradev tool"
+msgid "Deleted environment variable"
+msgstr "已刪除環境變數"
+
 msgid "Deleted group \"{group}\""
 msgstr "已刪除群組「{group}」"
 
 msgid "deleted or unavailable, pick another"
 msgstr "已刪除或不可用，請另選一個"
+
+msgctxt "Paradev tool"
+msgid "Deleted page"
+msgstr "已刪除頁面"
 
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "已刪除的專案可在 30 天內還原，連同一起刪除的工作區。之後將被移除；儲存庫資料夾和有未提交變更的工作樹會保留在磁碟上。"
@@ -7479,8 +7535,16 @@ msgctxt "Paradev tool"
 msgid "Deleting automation"
 msgstr "正在刪除自動化"
 
+msgctxt "Paradev tool"
+msgid "Deleting environment variable"
+msgstr "正在刪除環境變數"
+
 msgid "Deleting organization..."
 msgstr "正在刪除組織..."
+
+msgctxt "Paradev tool"
+msgid "Deleting page"
+msgstr "正在刪除頁面"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -8092,6 +8156,14 @@ msgstr "今日應付"
 msgid "Duplicate"
 msgstr "複製"
 
+msgctxt "Paradev tool"
+msgid "Duplicated page"
+msgstr "已複製頁面"
+
+msgctxt "Paradev tool"
+msgid "Duplicating page"
+msgstr "正在複製頁面"
+
 msgid "Duration"
 msgstr "耗時"
 
@@ -8635,6 +8707,14 @@ msgstr "講講這個儲存庫是怎麼運作的…"
 
 msgid "Explain to me how this repository works"
 msgstr "講講這個儲存庫是怎麼運作的"
+
+msgctxt "Paradev tool"
+msgid "Explained agent state"
+msgstr "已說明代理程式狀態"
+
+msgctxt "Paradev tool"
+msgid "Explaining agent state"
+msgstr "正在說明代理程式狀態"
 
 msgid "Explore"
 msgstr "探索"
@@ -9839,6 +9919,10 @@ msgstr "正在從 GitHub 取得登入代碼…"
 msgid "Getting the device ready"
 msgstr "正在準備裝置"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "正在取得工作區連結"
+
 msgid "Ghost"
 msgstr "幽靈"
 
@@ -10012,6 +10096,10 @@ msgstr "Google 或其他搜尋引擎"
 
 msgid "Got it"
 msgstr "知道了"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "已取得工作區連結"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "授予Paradev所需的系統權限。"
@@ -10626,11 +10714,19 @@ msgstr "已匯入{0}個worktree中的{imported}個：{1}"
 msgid "Imported {joinedMessages}"
 msgstr "已匯入{joinedMessages}"
 
+msgctxt "Paradev tool"
+msgid "Imported chat session"
+msgstr "已匯入聊天會話"
+
 msgid "Imported from Linear"
 msgstr "從 Linear 匯入"
 
 msgid "Imported to tasks"
 msgstr "已匯入到任務"
+
+msgctxt "Paradev tool"
+msgid "Importing chat session"
+msgstr "正在匯入聊天會話"
 
 msgid "Importing..."
 msgstr "正在匯入..."
@@ -11761,6 +11857,26 @@ msgid "Listed automations"
 msgstr "已列出自動化"
 
 msgctxt "Paradev tool"
+msgid "Listed chat sessions"
+msgstr "已列出聊天會話"
+
+msgctxt "Paradev tool"
+msgid "Listed environment builds"
+msgstr "已列出環境建置"
+
+msgctxt "Paradev tool"
+msgid "Listed environment repositories"
+msgstr "已列出環境儲存庫"
+
+msgctxt "Paradev tool"
+msgid "Listed environment secrets"
+msgstr "已列出環境密鑰"
+
+msgctxt "Paradev tool"
+msgid "Listed environments"
+msgstr "已列出環境"
+
+msgctxt "Paradev tool"
 msgid "Listed hosts"
 msgstr "已列出主機"
 
@@ -11777,12 +11893,20 @@ msgid "Listed page versions"
 msgstr "已列出頁面版本"
 
 msgctxt "Paradev tool"
+msgid "Listed page watches"
+msgstr "已列出頁面關注"
+
+msgctxt "Paradev tool"
 msgid "Listed pages"
 msgstr "已列出頁面"
 
 msgctxt "Paradev tool"
 msgid "Listed projects"
 msgstr "已列出專案"
+
+msgctxt "Paradev tool"
+msgid "Listed pull requests"
+msgstr "已列出拉取請求"
 
 msgctxt "Paradev tool"
 msgid "Listed task statuses"
@@ -11799,6 +11923,10 @@ msgstr "已列出終端"
 msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "已列出觸發器選項"
+
+msgctxt "Paradev tool"
+msgid "Listed workspace shares"
+msgstr "已列出工作區共享"
 
 msgctxt "Paradev tool"
 msgid "Listed workspaces"
@@ -11833,6 +11961,26 @@ msgid "Listing automations"
 msgstr "正在列出自動化"
 
 msgctxt "Paradev tool"
+msgid "Listing chat sessions"
+msgstr "正在列出聊天會話"
+
+msgctxt "Paradev tool"
+msgid "Listing environment builds"
+msgstr "正在列出環境建置"
+
+msgctxt "Paradev tool"
+msgid "Listing environment repositories"
+msgstr "正在列出環境儲存庫"
+
+msgctxt "Paradev tool"
+msgid "Listing environment secrets"
+msgstr "正在列出環境密鑰"
+
+msgctxt "Paradev tool"
+msgid "Listing environments"
+msgstr "正在列出環境"
+
+msgctxt "Paradev tool"
 msgid "Listing hosts"
 msgstr "正在列出主機"
 
@@ -11849,12 +11997,20 @@ msgid "Listing page versions"
 msgstr "正在列出頁面版本"
 
 msgctxt "Paradev tool"
+msgid "Listing page watches"
+msgstr "正在列出頁面關注"
+
+msgctxt "Paradev tool"
 msgid "Listing pages"
 msgstr "正在列出頁面"
 
 msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "正在列出專案"
+
+msgctxt "Paradev tool"
+msgid "Listing pull requests"
+msgstr "正在列出拉取請求"
 
 msgid "Listing sessions"
 msgstr "正在列出會話"
@@ -11877,6 +12033,10 @@ msgstr "正在列出終端"
 msgctxt "Paradev tool"
 msgid "Listing trigger options"
 msgstr "正在列出觸發器選項"
+
+msgctxt "Paradev tool"
+msgid "Listing workspace shares"
+msgstr "正在列出工作區共享"
 
 msgctxt "Paradev tool"
 msgid "Listing workspaces"
@@ -16453,6 +16613,14 @@ msgstr "正在推送…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "將重複性工作排入排程，或設定為由事件觸發。代理程式會自行執行，並將結果放入工作區供你審查。"
 
+msgctxt "Paradev tool"
+msgid "Put workspace to sleep"
+msgstr "已使工作區休眠"
+
+msgctxt "Paradev tool"
+msgid "Putting workspace to sleep"
+msgstr "正在使工作區休眠"
+
 msgid "px"
 msgstr "px"
 
@@ -16634,6 +16802,10 @@ msgstr "已讀取 3 個檔案"
 msgid "Read a list of your most visited websites"
 msgstr "讀取你最常造訪的網站清單"
 
+msgctxt "Paradev tool"
+msgid "Read agent transcript"
+msgstr "已讀取代理程式記錄"
+
 msgid "Read and change all your data on all websites"
 msgstr "讀取及變更你在所有網站上的所有資料"
 
@@ -16672,6 +16844,10 @@ msgstr "讀取你複製及貼上的資料"
 
 msgid "Read deployment and build logs"
 msgstr "查看部署和建置日誌"
+
+msgctxt "Paradev tool"
+msgid "Read environment config"
+msgstr "已讀取環境設定"
 
 msgid "Read it on your phone"
 msgstr "在手機上閱讀"
@@ -16734,6 +16910,14 @@ msgstr "閱讀設定指南"
 msgid "Read the source and every pull request."
 msgstr "閱讀原始碼和每一個拉取請求。"
 
+msgctxt "Paradev tool"
+msgid "Read workspace"
+msgstr "已讀取工作區"
+
+msgctxt "Paradev tool"
+msgid "Read workspace activity"
+msgstr "已讀取工作區活動"
+
 msgid "Read your browsing history"
 msgstr "讀取你的瀏覽記錄"
 
@@ -16748,6 +16932,10 @@ msgid "Reading a session"
 msgstr "正在讀取會話"
 
 msgctxt "Paradev tool"
+msgid "Reading agent transcript"
+msgstr "正在讀取代理程式記錄"
+
+msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "正在讀取自動化"
 
@@ -16758,6 +16946,10 @@ msgstr "正在讀取自動化提示詞"
 msgctxt "Paradev tool"
 msgid "Reading chat session"
 msgstr "正在讀取聊天工作階段"
+
+msgctxt "Paradev tool"
+msgid "Reading environment config"
+msgstr "正在讀取環境設定"
 
 msgctxt "Paradev tool"
 msgid "Reading page"
@@ -16780,6 +16972,14 @@ msgstr "正在讀取頁面"
 
 msgid "Reading usage…"
 msgstr "正在讀取用量…"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace"
+msgstr "正在讀取工作區"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace activity"
+msgstr "正在讀取工作區活動"
 
 msgid "Reading your local usage…"
 msgstr "正在讀取本地用量…"
@@ -16831,6 +17031,14 @@ msgstr "變基併合併"
 
 msgid "Rebuild environment"
 msgstr "重新建置環境"
+
+msgctxt "Paradev tool"
+msgid "Rebuilding environment"
+msgstr "正在重新建置環境"
+
+msgctxt "Paradev tool"
+msgid "Rebuilt environment"
+msgstr "已重新建置環境"
 
 msgid "Recall what was said in meetings"
 msgstr "回顧會議中說過的內容"
@@ -17201,6 +17409,10 @@ msgstr "已移除 {name}"
 msgid "Removed {removedLabel}."
 msgstr "已移除{removedLabel}。"
 
+msgctxt "Paradev tool"
+msgid "Removed environment config key"
+msgstr "已移除環境設定鍵"
+
 msgid "Removed from the merge queue"
 msgstr "已移出合併佇列"
 
@@ -17208,8 +17420,16 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "已從頁面儲存空間移除"
 
+msgctxt "Paradev tool"
+msgid "Removed workspace share"
+msgstr "已移除工作區共享"
+
 msgid "Removes this agent from this device only."
 msgstr "僅從此裝置上移除該代理程式。"
+
+msgctxt "Paradev tool"
+msgid "Removing environment config key"
+msgstr "正在移除環境設定鍵"
 
 msgid "Removing member..."
 msgstr "正在移除成員..."
@@ -17220,6 +17440,10 @@ msgstr "正在從頁面儲存空間移除"
 
 msgid "Removing terminal..."
 msgstr "正在移除終端..."
+
+msgctxt "Paradev tool"
+msgid "Removing workspace share"
+msgstr "正在移除工作區共享"
 
 msgid "Rename"
 msgstr "重新命名"
@@ -17324,6 +17548,14 @@ msgstr "已替換{where}中的{replaced}個檔案"
 
 msgid "Replaced 1 file in {where}"
 msgstr "已替換{where}中的1個檔案"
+
+msgctxt "Paradev tool"
+msgid "Replaced environment"
+msgstr "已取代環境"
+
+msgctxt "Paradev tool"
+msgid "Replacing environment"
+msgstr "正在取代環境"
 
 msgctxt "Paradev tool"
 msgid "Replied to comment"
@@ -17586,6 +17818,10 @@ msgstr "已重啟1個主機服務"
 msgid "Restarted at {label}"
 msgstr "已以 {label} 重新啟動"
 
+msgctxt "Paradev tool"
+msgid "Restarted workspace"
+msgstr "已重啟工作區"
+
 msgid "Restarting"
 msgstr "重新啟動中"
 
@@ -17606,6 +17842,10 @@ msgstr "正在重啟主機服務…"
 
 msgid "Restarting the agent…"
 msgstr "正在重新啟動代理…"
+
+msgctxt "Paradev tool"
+msgid "Restarting workspace"
+msgstr "正在重啟工作區"
 
 msgid "Restarting…"
 msgstr "正在重新啟動…"
@@ -17671,6 +17911,18 @@ msgctxt "Paradev tool"
 msgid "Restored automation"
 msgstr "已還原自動化"
 
+msgctxt "Paradev tool"
+msgid "Restored environment"
+msgstr "已還原環境"
+
+msgctxt "Paradev tool"
+msgid "Restored page"
+msgstr "已還原頁面"
+
+msgctxt "Paradev tool"
+msgid "Restored workspace"
+msgstr "已還原工作區"
+
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "正在還原「{workspaceName}」…"
 
@@ -17680,6 +17932,18 @@ msgstr "正在還原自動化"
 
 msgid "Restoring Claude's session"
 msgstr "正在還原 Claude 的工作階段"
+
+msgctxt "Paradev tool"
+msgid "Restoring environment"
+msgstr "正在還原環境"
+
+msgctxt "Paradev tool"
+msgid "Restoring page"
+msgstr "正在還原頁面"
+
+msgctxt "Paradev tool"
+msgid "Restoring workspace"
+msgstr "正在還原工作區"
 
 msgid "Restoring your session"
 msgstr "正在恢復你的會話"
@@ -17719,6 +17983,10 @@ msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "已恢復自動化"
 
+msgctxt "Paradev tool"
+msgid "Resumed chat session"
+msgstr "已繼續聊天會話"
+
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "正在恢復{0}…"
@@ -17729,6 +17997,10 @@ msgstr "將在重設後繼續"
 msgctxt "Paradev tool"
 msgid "Resuming automation"
 msgstr "正在恢復自動化"
+
+msgctxt "Paradev tool"
+msgid "Resuming chat session"
+msgstr "正在繼續聊天會話"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} 秒後繼續"
@@ -18218,6 +18490,10 @@ msgstr "已儲存 {name}"
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "已儲存 {name}，但其設定工作區無法啟動：{reason}"
 
+msgctxt "Paradev tool"
+msgid "Saved environment"
+msgstr "已儲存環境"
+
 msgid "Saved from a workspace"
 msgstr "從工作區儲存"
 
@@ -18239,6 +18515,10 @@ msgstr "正在將檢查點儲存到 {name}..."
 
 msgid "Saving as an environment..."
 msgstr "正在儲存為環境..."
+
+msgctxt "Paradev tool"
+msgid "Saving environment"
+msgstr "正在儲存環境"
 
 msgid "Saving its work and its chats…"
 msgstr "正在儲存它的工作和聊天…"
@@ -18544,12 +18824,20 @@ msgctxt "shell intent"
 msgid "Searched"
 msgstr "已搜尋"
 
+msgctxt "Paradev tool"
+msgid "Searched chat sessions"
+msgstr "已搜尋聊天會話"
+
 msgid "Searched for tooltip overrides"
 msgstr "搜尋了tooltip的樣式覆蓋"
 
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "搜尋中"
+
+msgctxt "Paradev tool"
+msgid "Searching chat sessions"
+msgstr "正在搜尋聊天會話"
 
 msgid "Searching for Kbd usages"
 msgstr "正在搜尋Kbd的使用處"
@@ -18868,6 +19156,10 @@ msgid "Sending a message to {what}"
 msgstr "正在傳送訊息至 {what}"
 
 msgctxt "Paradev tool"
+msgid "Sending feedback"
+msgstr "正在傳送回饋"
+
+msgctxt "Paradev tool"
 msgid "Sending to chat session"
 msgstr "正在傳送至聊天工作階段"
 
@@ -18902,6 +19194,10 @@ msgstr "敏感值會加密，儲存後無法再顯示。"
 
 msgid "Sent"
 msgstr "傳送時間"
+
+msgctxt "Paradev tool"
+msgid "Sent feedback"
+msgstr "已傳送回饋"
 
 #. placeholder {0}: grantee.email
 msgid "Sent the invite to {0} again"
@@ -18994,6 +19290,10 @@ msgstr "將顏色設為{0}"
 msgid "Set date"
 msgstr "設定日期"
 
+msgctxt "Paradev tool"
+msgid "Set environment secrets"
+msgstr "已設定環境密鑰"
+
 msgid "Set group color"
 msgstr "設定群組顏色"
 
@@ -19044,6 +19344,10 @@ msgstr "設定你的組織即可開始"
 msgid "Set up your tools"
 msgstr "設定你的工具"
 
+msgctxt "Paradev tool"
+msgid "Set workspace description"
+msgstr "已設定工作區描述"
+
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "把已安裝的外掛改回「可用」後，每個人的副本仍會保留，之後可以自行移除。改為「不可用」會將其移除。"
 
@@ -19051,11 +19355,19 @@ msgctxt "Paradev tool"
 msgid "Setting automation prompt"
 msgstr "正在設定自動化提示詞"
 
+msgctxt "Paradev tool"
+msgid "Setting environment secrets"
+msgstr "正在設定環境密鑰"
+
 msgid "Setting saved"
 msgstr "設定已儲存"
 
 msgid "Setting up the new workspace…"
 msgstr "正在設定新工作區…"
+
+msgctxt "Paradev tool"
+msgid "Setting workspace description"
+msgstr "正在設定工作區描述"
 
 msgid "Settings"
 msgstr "設定"
@@ -19171,6 +19483,14 @@ msgstr "與我共用"
 
 msgid "Shared with your organization"
 msgstr "與你的組織共享"
+
+msgctxt "Paradev tool"
+msgid "Shared workspace"
+msgstr "已共享工作區"
+
+msgctxt "Paradev tool"
+msgid "Sharing workspace"
+msgstr "正在共享工作區"
 
 msgid "Sheet"
 msgstr "側邊面板"
@@ -20319,11 +20639,19 @@ msgstr "因使用上限而停止"
 msgid "Stopped moving {name}"
 msgstr "已停止移動 {name}"
 
+msgctxt "Paradev tool"
+msgid "Stopped page watch"
+msgstr "已停止關注頁面"
+
 msgid "Stopped."
 msgstr "已停止。"
 
 msgid "Stopping an agent"
 msgstr "正在停止代理程式"
+
+msgctxt "Paradev tool"
+msgid "Stopping page watch"
+msgstr "正在停止關注頁面"
 
 msgid "Stopping the agent in {what}"
 msgstr "正在停止 {what} 中的代理程式"
@@ -22853,6 +23181,10 @@ msgctxt "Paradev tool"
 msgid "Updated automation"
 msgstr "已更新自動化"
 
+msgctxt "Paradev tool"
+msgid "Updated environment"
+msgstr "已更新環境"
+
 #. placeholder {0}: previousVersion ?? "?"
 msgid "Updated just now from {0}."
 msgstr "剛剛從 {0} 更新。"
@@ -22871,6 +23203,10 @@ msgstr "更新"
 msgctxt "Paradev tool"
 msgid "Updating automation"
 msgstr "正在更新自動化"
+
+msgctxt "Paradev tool"
+msgid "Updating environment"
+msgstr "正在更新環境"
 
 msgctxt "Paradev tool"
 msgid "Updating task"
@@ -23302,6 +23638,14 @@ msgstr "VS Code"
 msgid "Wait for workspace setup before starting agents"
 msgstr "啟動代理程式前等待工作區設定完成"
 
+msgctxt "Paradev tool"
+msgid "Waited for agent"
+msgstr "已等待代理程式"
+
+msgctxt "Paradev tool"
+msgid "Waited for terminal output"
+msgstr "已等待終端輸出"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "過去一分鐘內有 {0}% 的時間在等待 CPU"
@@ -23319,6 +23663,10 @@ msgstr "正在等待空位…"
 
 msgid "Waiting for activity data"
 msgstr "正在等待活動資料"
+
+msgctxt "Paradev tool"
+msgid "Waiting for agent"
+msgstr "正在等待代理程式"
 
 msgid "Waiting for approval. Keep this dialog open."
 msgstr "正在等待核准。請保持此對話方塊開啟。"
@@ -23340,6 +23688,10 @@ msgstr "等待審查"
 
 msgid "Waiting for sign-in…"
 msgstr "等待登入…"
+
+msgctxt "Paradev tool"
+msgid "Waiting for terminal output"
+msgstr "正在等待終端輸出"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "正在等待子代理程式的第一則訊息…"

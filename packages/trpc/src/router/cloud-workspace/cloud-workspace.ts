@@ -769,7 +769,7 @@ export const cloudWorkspaceRouter = {
 			nudge(row.organizationId, "cloud_workspaces");
 			const resized = updated ?? { ...row, machineSize: size.name };
 			let box = await addressSandbox(resized, "address");
-			const restarted = box.running;
+			const restarted = box.running && box.vcpus !== size.vcpus;
 			if (restarted) {
 				await addressSandbox(resized, "restart");
 				box = await addressSandbox(

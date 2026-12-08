@@ -1,19 +1,12 @@
 import { CLIError, number, string } from "@superset/cli-framework";
+import { tasksCreate } from "@superset/tools/operations/tasks/create";
+import type { LinearIssue } from "@superset/tools/operations/tasks/tracker";
+import type { RouterOutputs } from "@superset/trpc";
 import { isValid, parseISO } from "date-fns";
 import { command } from "../../../lib/command";
-import {
-	linearIssueRow,
-	linearStateId,
-	linearTeam,
-	linearUserId,
-	linearWorkspace,
-	rejectUnsupported,
-} from "../linear";
-import {
-	requireOrganizationId,
-	resolveTracker,
-	trackerOption,
-} from "../tracker";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
+import { linearIssueRow } from "../linear";
+import { resolveCliTracker, splitLabels, trackerOption } from "../tracker";
 
 export default command({
 	description: "Create a task",
@@ -47,52 +40,39 @@ export default command({
 			dueDate = parsed;
 		}
 
-		if ((await resolveTracker(ctx, options.tracker)) === "linear") {
-			rejectUnsupported({ labels: options.labels });
-			const organizationId = requireOrganizationId(ctx);
-			const workspace = await linearWorkspace(ctx, organizationId);
-			const team = linearTeam(workspace, options.team ?? undefined);
-			const issue = await ctx.api.integration.linear.createIssue.mutate({
-				organizationId,
-				teamId: team.id,
+		const tools = createCliToolContext(ctx, {
+			host: undefined,
+			local: undefined,
+		});
+		const tracker = await resolveCliTracker(tools, options.tracker);
+		const linear = tracker === "linear";
+		const { data } = await runOperation(
+			tasksCreate,
+			{
+				tracker,
 				title: options.title,
+				team: options.team ?? undefined,
 				description: options.description ?? undefined,
 				priority: options.priority,
-				assigneeId: options.assignee
-					? linearUserId(workspace, options.assignee)
-					: undefined,
-				stateId: options.statusId
-					? linearStateId(team, options.statusId)
-					: undefined,
+				assigneeId: options.assignee ?? undefined,
+				statusId: options.statusId ?? undefined,
 				estimate: options.estimate ?? undefined,
-				dueDate: options.dueDate ? options.dueDate.slice(0, 10) : undefined,
-			});
-			const row = linearIssueRow(issue);
+				dueDate: linear
+					? options.dueDate?.slice(0, 10)
+					: dueDate?.toISOString(),
+				labels: splitLabels(options.labels),
+			},
+			tools,
+		);
+
+		if (linear) {
+			const row = linearIssueRow(data as LinearIssue);
 			return {
 				data: row,
 				message: `Created Linear issue ${row.slug}: ${row.title}\n${row.url}`,
 			};
 		}
-
-		const labels = options.labels
-			? options.labels
-					.split(",")
-					.map((label) => label.trim())
-					.filter(Boolean)
-			: undefined;
-		const result = await ctx.api.task.create.mutate({
-			title: options.title,
-			team: options.team ?? undefined,
-			description: options.description ?? undefined,
-			priority: options.priority,
-			assigneeId: options.assignee ?? undefined,
-			statusId: options.statusId ?? undefined,
-			estimate: options.estimate ?? undefined,
-			dueDate,
-			labels,
-		});
-
-		const task = result.task;
+		const { task } = data as RouterOutputs["task"]["create"];
 		return {
 			data: task,
 			message: `Created task ${task?.slug}: ${task?.title}`,

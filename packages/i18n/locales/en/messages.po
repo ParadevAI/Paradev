@@ -3210,12 +3210,28 @@ msgctxt "Paradev tool"
 msgid "Archived automation"
 msgstr "Archived automation"
 
+msgctxt "Paradev tool"
+msgid "Archived environment"
+msgstr "Archived environment"
+
+msgctxt "Paradev tool"
+msgid "Archived page"
+msgstr "Archived page"
+
 msgid "Archived shown"
 msgstr "Archived shown"
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Archiving automation"
+
+msgctxt "Paradev tool"
+msgid "Archiving environment"
+msgstr "Archiving environment"
+
+msgctxt "Paradev tool"
+msgid "Archiving page"
+msgstr "Archiving page"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Are you sure you want to delete this file? This action cannot be undone."
@@ -4326,6 +4342,10 @@ msgstr "Change your privacy-related settings"
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 
+msgctxt "Paradev tool"
+msgid "Changed environment config"
+msgstr "Changed environment config"
+
 msgid "Changelog"
 msgstr "Changelog"
 
@@ -4346,6 +4366,10 @@ msgstr "Changes Requested"
 
 msgid "Changes saved"
 msgstr "Changes saved"
+
+msgctxt "Paradev tool"
+msgid "Changing environment config"
+msgstr "Changing environment config"
 
 msgid "Changing to {label}…"
 msgstr "Changing to {label}…"
@@ -4942,8 +4966,16 @@ msgid "Closed"
 msgstr "Closed"
 
 msgctxt "Paradev tool"
+msgid "Closed chat session"
+msgstr "Closed chat session"
+
+msgctxt "Paradev tool"
 msgid "Closed terminal"
 msgstr "Closed terminal"
+
+msgctxt "Paradev tool"
+msgid "Closing chat session"
+msgstr "Closing chat session"
 
 msgctxt "Paradev tool"
 msgid "Closing terminal"
@@ -6919,6 +6951,14 @@ msgid "Created ENG-142 Login fails on Safari"
 msgstr "Created ENG-142 Login fails on Safari"
 
 msgctxt "Paradev tool"
+msgid "Created environment"
+msgstr "Created environment"
+
+msgctxt "Paradev tool"
+msgid "Created project"
+msgstr "Created project"
+
+msgctxt "Paradev tool"
 msgid "Created task"
 msgstr "Created task"
 
@@ -6949,8 +6989,16 @@ msgctxt "Paradev tool"
 msgid "Creating automation"
 msgstr "Creating automation"
 
+msgctxt "Paradev tool"
+msgid "Creating environment"
+msgstr "Creating environment"
+
 msgid "Creating PR..."
 msgstr "Creating PR..."
+
+msgctxt "Paradev tool"
+msgid "Creating project"
+msgstr "Creating project"
 
 msgid "Creating sandbox"
 msgstr "Creating sandbox"
@@ -7431,11 +7479,19 @@ msgstr "Deleted automation"
 msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 
+msgctxt "Paradev tool"
+msgid "Deleted environment variable"
+msgstr "Deleted environment variable"
+
 msgid "Deleted group \"{group}\""
 msgstr "Deleted group \"{group}\""
 
 msgid "deleted or unavailable, pick another"
 msgstr "deleted or unavailable, pick another"
+
+msgctxt "Paradev tool"
+msgid "Deleted page"
+msgstr "Deleted page"
 
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
@@ -7479,8 +7535,16 @@ msgctxt "Paradev tool"
 msgid "Deleting automation"
 msgstr "Deleting automation"
 
+msgctxt "Paradev tool"
+msgid "Deleting environment variable"
+msgstr "Deleting environment variable"
+
 msgid "Deleting organization..."
 msgstr "Deleting organization..."
+
+msgctxt "Paradev tool"
+msgid "Deleting page"
+msgstr "Deleting page"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -8092,6 +8156,14 @@ msgstr "Due today"
 msgid "Duplicate"
 msgstr "Duplicate"
 
+msgctxt "Paradev tool"
+msgid "Duplicated page"
+msgstr "Duplicated page"
+
+msgctxt "Paradev tool"
+msgid "Duplicating page"
+msgstr "Duplicating page"
+
 msgid "Duration"
 msgstr "Duration"
 
@@ -8635,6 +8707,14 @@ msgstr "Explain how this repository works…"
 
 msgid "Explain to me how this repository works"
 msgstr "Explain to me how this repository works"
+
+msgctxt "Paradev tool"
+msgid "Explained agent state"
+msgstr "Explained agent state"
+
+msgctxt "Paradev tool"
+msgid "Explaining agent state"
+msgstr "Explaining agent state"
 
 msgid "Explore"
 msgstr "Explore"
@@ -9839,6 +9919,10 @@ msgstr "Getting a sign-in code from GitHub…"
 msgid "Getting the device ready"
 msgstr "Getting the device ready"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "Getting workspace link"
+
 msgid "Ghost"
 msgstr "Ghost"
 
@@ -10012,6 +10096,10 @@ msgstr "Google or another search engine"
 
 msgid "Got it"
 msgstr "Got it"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "Got workspace link"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Grant the OS permissions Paradev needs."
@@ -10626,11 +10714,19 @@ msgstr "Imported {imported} of {0} worktrees: {1}"
 msgid "Imported {joinedMessages}"
 msgstr "Imported {joinedMessages}"
 
+msgctxt "Paradev tool"
+msgid "Imported chat session"
+msgstr "Imported chat session"
+
 msgid "Imported from Linear"
 msgstr "Imported from Linear"
 
 msgid "Imported to tasks"
 msgstr "Imported to tasks"
+
+msgctxt "Paradev tool"
+msgid "Importing chat session"
+msgstr "Importing chat session"
 
 msgid "Importing..."
 msgstr "Importing..."
@@ -11761,6 +11857,26 @@ msgid "Listed automations"
 msgstr "Listed automations"
 
 msgctxt "Paradev tool"
+msgid "Listed chat sessions"
+msgstr "Listed chat sessions"
+
+msgctxt "Paradev tool"
+msgid "Listed environment builds"
+msgstr "Listed environment builds"
+
+msgctxt "Paradev tool"
+msgid "Listed environment repositories"
+msgstr "Listed environment repositories"
+
+msgctxt "Paradev tool"
+msgid "Listed environment secrets"
+msgstr "Listed environment secrets"
+
+msgctxt "Paradev tool"
+msgid "Listed environments"
+msgstr "Listed environments"
+
+msgctxt "Paradev tool"
 msgid "Listed hosts"
 msgstr "Listed hosts"
 
@@ -11777,12 +11893,20 @@ msgid "Listed page versions"
 msgstr "Listed page versions"
 
 msgctxt "Paradev tool"
+msgid "Listed page watches"
+msgstr "Listed page watches"
+
+msgctxt "Paradev tool"
 msgid "Listed pages"
 msgstr "Listed pages"
 
 msgctxt "Paradev tool"
 msgid "Listed projects"
 msgstr "Listed projects"
+
+msgctxt "Paradev tool"
+msgid "Listed pull requests"
+msgstr "Listed pull requests"
 
 msgctxt "Paradev tool"
 msgid "Listed task statuses"
@@ -11799,6 +11923,10 @@ msgstr "Listed terminals"
 msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "Listed trigger options"
+
+msgctxt "Paradev tool"
+msgid "Listed workspace shares"
+msgstr "Listed workspace shares"
 
 msgctxt "Paradev tool"
 msgid "Listed workspaces"
@@ -11833,6 +11961,26 @@ msgid "Listing automations"
 msgstr "Listing automations"
 
 msgctxt "Paradev tool"
+msgid "Listing chat sessions"
+msgstr "Listing chat sessions"
+
+msgctxt "Paradev tool"
+msgid "Listing environment builds"
+msgstr "Listing environment builds"
+
+msgctxt "Paradev tool"
+msgid "Listing environment repositories"
+msgstr "Listing environment repositories"
+
+msgctxt "Paradev tool"
+msgid "Listing environment secrets"
+msgstr "Listing environment secrets"
+
+msgctxt "Paradev tool"
+msgid "Listing environments"
+msgstr "Listing environments"
+
+msgctxt "Paradev tool"
 msgid "Listing hosts"
 msgstr "Listing hosts"
 
@@ -11849,12 +11997,20 @@ msgid "Listing page versions"
 msgstr "Listing page versions"
 
 msgctxt "Paradev tool"
+msgid "Listing page watches"
+msgstr "Listing page watches"
+
+msgctxt "Paradev tool"
 msgid "Listing pages"
 msgstr "Listing pages"
 
 msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Listing projects"
+
+msgctxt "Paradev tool"
+msgid "Listing pull requests"
+msgstr "Listing pull requests"
 
 msgid "Listing sessions"
 msgstr "Listing sessions"
@@ -11877,6 +12033,10 @@ msgstr "Listing terminals"
 msgctxt "Paradev tool"
 msgid "Listing trigger options"
 msgstr "Listing trigger options"
+
+msgctxt "Paradev tool"
+msgid "Listing workspace shares"
+msgstr "Listing workspace shares"
 
 msgctxt "Paradev tool"
 msgid "Listing workspaces"
@@ -16453,6 +16613,14 @@ msgstr "Pushing..."
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 
+msgctxt "Paradev tool"
+msgid "Put workspace to sleep"
+msgstr "Put workspace to sleep"
+
+msgctxt "Paradev tool"
+msgid "Putting workspace to sleep"
+msgstr "Putting workspace to sleep"
+
 msgid "px"
 msgstr "px"
 
@@ -16634,6 +16802,10 @@ msgstr "Read 3 files"
 msgid "Read a list of your most visited websites"
 msgstr "Read a list of your most visited websites"
 
+msgctxt "Paradev tool"
+msgid "Read agent transcript"
+msgstr "Read agent transcript"
+
 msgid "Read and change all your data on all websites"
 msgstr "Read and change all your data on all websites"
 
@@ -16672,6 +16844,10 @@ msgstr "Read data you copy and paste"
 
 msgid "Read deployment and build logs"
 msgstr "Read deployment and build logs"
+
+msgctxt "Paradev tool"
+msgid "Read environment config"
+msgstr "Read environment config"
 
 msgid "Read it on your phone"
 msgstr "Read it on your phone"
@@ -16734,6 +16910,14 @@ msgstr "Read the setup guide"
 msgid "Read the source and every pull request."
 msgstr "Read the source and every pull request."
 
+msgctxt "Paradev tool"
+msgid "Read workspace"
+msgstr "Read workspace"
+
+msgctxt "Paradev tool"
+msgid "Read workspace activity"
+msgstr "Read workspace activity"
+
 msgid "Read your browsing history"
 msgstr "Read your browsing history"
 
@@ -16748,6 +16932,10 @@ msgid "Reading a session"
 msgstr "Reading a session"
 
 msgctxt "Paradev tool"
+msgid "Reading agent transcript"
+msgstr "Reading agent transcript"
+
+msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Reading automation"
 
@@ -16758,6 +16946,10 @@ msgstr "Reading automation prompt"
 msgctxt "Paradev tool"
 msgid "Reading chat session"
 msgstr "Reading chat session"
+
+msgctxt "Paradev tool"
+msgid "Reading environment config"
+msgstr "Reading environment config"
 
 msgctxt "Paradev tool"
 msgid "Reading page"
@@ -16780,6 +16972,14 @@ msgstr "Reading the page"
 
 msgid "Reading usage…"
 msgstr "Reading usage…"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace"
+msgstr "Reading workspace"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace activity"
+msgstr "Reading workspace activity"
 
 msgid "Reading your local usage…"
 msgstr "Reading your local usage…"
@@ -16831,6 +17031,14 @@ msgstr "Rebase and merge"
 
 msgid "Rebuild environment"
 msgstr "Rebuild environment"
+
+msgctxt "Paradev tool"
+msgid "Rebuilding environment"
+msgstr "Rebuilding environment"
+
+msgctxt "Paradev tool"
+msgid "Rebuilt environment"
+msgstr "Rebuilt environment"
 
 msgid "Recall what was said in meetings"
 msgstr "Recall what was said in meetings"
@@ -17201,6 +17409,10 @@ msgstr "Removed {name}"
 msgid "Removed {removedLabel}."
 msgstr "Removed {removedLabel}."
 
+msgctxt "Paradev tool"
+msgid "Removed environment config key"
+msgstr "Removed environment config key"
+
 msgid "Removed from the merge queue"
 msgstr "Removed from the merge queue"
 
@@ -17208,8 +17420,16 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Removed page storage"
 
+msgctxt "Paradev tool"
+msgid "Removed workspace share"
+msgstr "Removed workspace share"
+
 msgid "Removes this agent from this device only."
 msgstr "Removes this agent from this device only."
+
+msgctxt "Paradev tool"
+msgid "Removing environment config key"
+msgstr "Removing environment config key"
 
 msgid "Removing member..."
 msgstr "Removing member..."
@@ -17220,6 +17440,10 @@ msgstr "Removing page storage"
 
 msgid "Removing terminal..."
 msgstr "Removing terminal..."
+
+msgctxt "Paradev tool"
+msgid "Removing workspace share"
+msgstr "Removing workspace share"
 
 msgid "Rename"
 msgstr "Rename"
@@ -17324,6 +17548,14 @@ msgstr "Replaced {replaced} files in {where}"
 
 msgid "Replaced 1 file in {where}"
 msgstr "Replaced 1 file in {where}"
+
+msgctxt "Paradev tool"
+msgid "Replaced environment"
+msgstr "Replaced environment"
+
+msgctxt "Paradev tool"
+msgid "Replacing environment"
+msgstr "Replacing environment"
 
 msgctxt "Paradev tool"
 msgid "Replied to comment"
@@ -17586,6 +17818,10 @@ msgstr "Restarted 1 host service"
 msgid "Restarted at {label}"
 msgstr "Restarted at {label}"
 
+msgctxt "Paradev tool"
+msgid "Restarted workspace"
+msgstr "Restarted workspace"
+
 msgid "Restarting"
 msgstr "Restarting"
 
@@ -17606,6 +17842,10 @@ msgstr "Restarting host services…"
 
 msgid "Restarting the agent…"
 msgstr "Restarting the agent…"
+
+msgctxt "Paradev tool"
+msgid "Restarting workspace"
+msgstr "Restarting workspace"
 
 msgid "Restarting…"
 msgstr "Restarting…"
@@ -17671,6 +17911,18 @@ msgctxt "Paradev tool"
 msgid "Restored automation"
 msgstr "Restored automation"
 
+msgctxt "Paradev tool"
+msgid "Restored environment"
+msgstr "Restored environment"
+
+msgctxt "Paradev tool"
+msgid "Restored page"
+msgstr "Restored page"
+
+msgctxt "Paradev tool"
+msgid "Restored workspace"
+msgstr "Restored workspace"
+
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "Restoring \"{workspaceName}\"…"
 
@@ -17680,6 +17932,18 @@ msgstr "Restoring automation"
 
 msgid "Restoring Claude's session"
 msgstr "Restoring Claude's session"
+
+msgctxt "Paradev tool"
+msgid "Restoring environment"
+msgstr "Restoring environment"
+
+msgctxt "Paradev tool"
+msgid "Restoring page"
+msgstr "Restoring page"
+
+msgctxt "Paradev tool"
+msgid "Restoring workspace"
+msgstr "Restoring workspace"
 
 msgid "Restoring your session"
 msgstr "Restoring your session"
@@ -17719,6 +17983,10 @@ msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Resumed automation"
 
+msgctxt "Paradev tool"
+msgid "Resumed chat session"
+msgstr "Resumed chat session"
+
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "Resuming {0}…"
@@ -17729,6 +17997,10 @@ msgstr "Resuming at reset"
 msgctxt "Paradev tool"
 msgid "Resuming automation"
 msgstr "Resuming automation"
+
+msgctxt "Paradev tool"
+msgid "Resuming chat session"
+msgstr "Resuming chat session"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Resuming in {resumeSeconds}s"
@@ -18218,6 +18490,10 @@ msgstr "Saved {name}"
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "Saved {name}, but its setup workspace could not start: {reason}"
 
+msgctxt "Paradev tool"
+msgid "Saved environment"
+msgstr "Saved environment"
+
 msgid "Saved from a workspace"
 msgstr "Saved from a workspace"
 
@@ -18239,6 +18515,10 @@ msgstr "Saving a checkpoint to {name}..."
 
 msgid "Saving as an environment..."
 msgstr "Saving as an environment..."
+
+msgctxt "Paradev tool"
+msgid "Saving environment"
+msgstr "Saving environment"
 
 msgid "Saving its work and its chats…"
 msgstr "Saving its work and its chats…"
@@ -18544,12 +18824,20 @@ msgctxt "shell intent"
 msgid "Searched"
 msgstr "Searched"
 
+msgctxt "Paradev tool"
+msgid "Searched chat sessions"
+msgstr "Searched chat sessions"
+
 msgid "Searched for tooltip overrides"
 msgstr "Searched for tooltip overrides"
 
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "Searching"
+
+msgctxt "Paradev tool"
+msgid "Searching chat sessions"
+msgstr "Searching chat sessions"
 
 msgid "Searching for Kbd usages"
 msgstr "Searching for Kbd usages"
@@ -18868,6 +19156,10 @@ msgid "Sending a message to {what}"
 msgstr "Sending a message to {what}"
 
 msgctxt "Paradev tool"
+msgid "Sending feedback"
+msgstr "Sending feedback"
+
+msgctxt "Paradev tool"
 msgid "Sending to chat session"
 msgstr "Sending to chat session"
 
@@ -18902,6 +19194,10 @@ msgstr "Sensitive values are encrypted and cannot be revealed in the UI after sa
 
 msgid "Sent"
 msgstr "Sent"
+
+msgctxt "Paradev tool"
+msgid "Sent feedback"
+msgstr "Sent feedback"
 
 #. placeholder {0}: grantee.email
 msgid "Sent the invite to {0} again"
@@ -18994,6 +19290,10 @@ msgstr "Set color to {0}"
 msgid "Set date"
 msgstr "Set date"
 
+msgctxt "Paradev tool"
+msgid "Set environment secrets"
+msgstr "Set environment secrets"
+
 msgid "Set group color"
 msgstr "Set group color"
 
@@ -19044,6 +19344,10 @@ msgstr "Set up your organization to get started"
 msgid "Set up your tools"
 msgstr "Set up your tools"
 
+msgctxt "Paradev tool"
+msgid "Set workspace description"
+msgstr "Set workspace description"
+
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 
@@ -19051,11 +19355,19 @@ msgctxt "Paradev tool"
 msgid "Setting automation prompt"
 msgstr "Setting automation prompt"
 
+msgctxt "Paradev tool"
+msgid "Setting environment secrets"
+msgstr "Setting environment secrets"
+
 msgid "Setting saved"
 msgstr "Setting saved"
 
 msgid "Setting up the new workspace…"
 msgstr "Setting up the new workspace…"
+
+msgctxt "Paradev tool"
+msgid "Setting workspace description"
+msgstr "Setting workspace description"
 
 msgid "Settings"
 msgstr "Settings"
@@ -19171,6 +19483,14 @@ msgstr "Shared with me"
 
 msgid "Shared with your organization"
 msgstr "Shared with your organization"
+
+msgctxt "Paradev tool"
+msgid "Shared workspace"
+msgstr "Shared workspace"
+
+msgctxt "Paradev tool"
+msgid "Sharing workspace"
+msgstr "Sharing workspace"
 
 msgid "Sheet"
 msgstr "Sheet"
@@ -20319,11 +20639,19 @@ msgstr "Stopped by the usage limit"
 msgid "Stopped moving {name}"
 msgstr "Stopped moving {name}"
 
+msgctxt "Paradev tool"
+msgid "Stopped page watch"
+msgstr "Stopped page watch"
+
 msgid "Stopped."
 msgstr "Stopped."
 
 msgid "Stopping an agent"
 msgstr "Stopping an agent"
+
+msgctxt "Paradev tool"
+msgid "Stopping page watch"
+msgstr "Stopping page watch"
 
 msgid "Stopping the agent in {what}"
 msgstr "Stopping the agent in {what}"
@@ -22853,6 +23181,10 @@ msgctxt "Paradev tool"
 msgid "Updated automation"
 msgstr "Updated automation"
 
+msgctxt "Paradev tool"
+msgid "Updated environment"
+msgstr "Updated environment"
+
 #. placeholder {0}: previousVersion ?? "?"
 msgid "Updated just now from {0}."
 msgstr "Updated just now from {0}."
@@ -22871,6 +23203,10 @@ msgstr "Updates"
 msgctxt "Paradev tool"
 msgid "Updating automation"
 msgstr "Updating automation"
+
+msgctxt "Paradev tool"
+msgid "Updating environment"
+msgstr "Updating environment"
 
 msgctxt "Paradev tool"
 msgid "Updating task"
@@ -23302,6 +23638,14 @@ msgstr "VS Code"
 msgid "Wait for workspace setup before starting agents"
 msgstr "Wait for workspace setup before starting agents"
 
+msgctxt "Paradev tool"
+msgid "Waited for agent"
+msgstr "Waited for agent"
+
+msgctxt "Paradev tool"
+msgid "Waited for terminal output"
+msgstr "Waited for terminal output"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "Waiting {0}% of the last minute"
@@ -23319,6 +23663,10 @@ msgstr "Waiting for a free slot…"
 
 msgid "Waiting for activity data"
 msgstr "Waiting for activity data"
+
+msgctxt "Paradev tool"
+msgid "Waiting for agent"
+msgstr "Waiting for agent"
 
 msgid "Waiting for approval. Keep this dialog open."
 msgstr "Waiting for approval. Keep this dialog open."
@@ -23340,6 +23688,10 @@ msgstr "Waiting for Review"
 
 msgid "Waiting for sign-in…"
 msgstr "Waiting for sign-in…"
+
+msgctxt "Paradev tool"
+msgid "Waiting for terminal output"
+msgstr "Waiting for terminal output"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Waiting for the subagent's first message…"
