@@ -369,12 +369,14 @@ export const SEARCH_LIMIT = 25;
 export const SITEMAP_LIMIT = 5000;
 
 export async function listPublicHandles(): Promise<
-	Array<{ handle: string; lastPublishedAt: Date | null }>
+	Array<{ handle: string; lastPublishedAt: Date | null; rank: number }>
 > {
 	return await db
 		.select({
 			handle: publicProfiles.handle,
 			lastPublishedAt: publicProfiles.lastPublishedAt,
+			// Matches getParticipant's rank: 1 + profiles with strictly more tokens.
+			rank: sql<number>`(rank() over (order by ${publicProfiles.tokens} desc))::int`,
 		})
 		.from(publicProfiles)
 		.innerJoin(users, eq(users.id, publicProfiles.userId))

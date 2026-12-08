@@ -4,33 +4,26 @@ import { COMPANY } from "@superset/shared/constants";
 import * as blog from "@/lib/blog";
 import * as compare from "@/lib/compare";
 import { themeListings } from "@/lib/marketplace";
-import { INDEXED_PROFILE_MAX_RANK } from "@/lib/profile-indexing";
+import {
+	INDEXED_PROFILE_MAX_RANK,
+	profileRobots,
+} from "@/lib/profile-indexing";
 
 // Exercise the real content inventory without calling the production API.
-type Profile = { handle: string; lastPublishedAt: Date | null; tokens: string };
+type Profile = { handle: string; lastPublishedAt: Date | null; rank?: number };
 const sampleHandles: Profile[] = [
 	{
 		handle: "example-engineer",
 		lastPublishedAt: new Date("2026-09-01"),
-		tokens: "300",
+		rank: 1,
 	},
-	{ handle: "undated-engineer", lastPublishedAt: null, tokens: "200" },
-	{ handle: "openai", lastPublishedAt: null, tokens: "100" },
+	{ handle: "undated-engineer", lastPublishedAt: null, rank: 2 },
+	{ handle: "openai", lastPublishedAt: null, rank: 3 },
 ];
 let publicHandles = sampleHandles;
 mock.module("@/app/[lang]/utils/fetchLeaderboard", () => ({
 	fetchParticipant: async () => null,
-	fetchPublicHandles: async () =>
-		publicHandles.map(({ handle, lastPublishedAt }) => ({
-			handle,
-			lastPublishedAt,
-		})),
-	fetchStandings: async ({ limit = 50, offset = 0 }) => {
-		const rows = publicHandles
-			.slice(offset, offset + limit)
-			.map(({ handle, tokens }) => ({ handle, tokens }));
-		return { rows, hasMore: offset + limit < publicHandles.length };
-	},
+	fetchPublicHandles: async () => publicHandles,
 }));
 
 const {
@@ -157,29 +150,32 @@ describe("marketing sitemap groups", () => {
 		);
 	});
 
-	test("lists profiles up to the cutoff rank, ties at the cutoff included", async () => {
-		const ranked = (count: number, tokens: (index: number) => number) =>
-			Array.from({ length: count }, (_, index) => ({
-				handle: `engineer-${index + 1}`,
-				lastPublishedAt: null,
-				tokens: String(tokens(index)),
-			}));
-		const cutoffTokens = 1_000;
-		publicHandles = ranked(INDEXED_PROFILE_MAX_RANK + 120, (index) =>
-			index < INDEXED_PROFILE_MAX_RANK - 1
-				? 10_000 - index
-				: index < INDEXED_PROFILE_MAX_RANK + 2
-					? cutoffTokens
-					: cutoffTokens - index,
-		);
+	test("lists a profile exactly when its page is indexable, ties at the cutoff included", async () => {
+		const cutoff = INDEXED_PROFILE_MAX_RANK;
+		const ranks = [
+			...Array.from({ length: cutoff - 1 }, (_, index) => index + 1),
+			cutoff,
+			cutoff,
+			cutoff + 2,
+			undefined,
+		];
+		publicHandles = ranks.map((rank, index) => ({
+			handle: `engineer-${index + 1}`,
+			lastPublishedAt: null,
+			rank,
+		}));
 		try {
-			const urls = (await buildSitemapGroups()).profiles.map(
-				(entry) => entry.url,
+			const urls = new Set(
+				(await buildSitemapGroups()).profiles.map((entry) => entry.url),
 			);
-			expect(urls).toHaveLength(INDEXED_PROFILE_MAX_RANK + 2);
-			expect(urls.at(-1)).toBe(
-				`${COMPANY.MARKETING_URL}/engineer-${INDEXED_PROFILE_MAX_RANK + 2}`,
-			);
+			for (const profile of publicHandles) {
+				const indexable =
+					profile.rank !== undefined && !profileRobots(profile.rank);
+				expect(urls.has(`${COMPANY.MARKETING_URL}/${profile.handle}`)).toBe(
+					indexable,
+				);
+			}
+			expect(urls.size).toBe(cutoff + 1);
 		} finally {
 			publicHandles = sampleHandles;
 		}
