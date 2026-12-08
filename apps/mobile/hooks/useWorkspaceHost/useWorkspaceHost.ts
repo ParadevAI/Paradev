@@ -8,8 +8,10 @@ import {
 import {
 	getHostWorkspacesQueryKey,
 	type HostWorkspaceRow,
+	ownWorkspaceRefetchInterval,
 	shareEqualRows,
 } from "@/hooks/useHostWorkspaces";
+import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
 import { type OrgHost, useOrgHosts } from "@/hooks/useOrgHosts";
 import { type SandboxTarget, useSandboxAccess } from "@/hooks/useSandboxAccess";
 import {
@@ -69,8 +71,10 @@ export interface WorkspaceHostResult {
  */
 export function useWorkspaceHost(
 	workspaceId: string | null,
+	{ refresh = false }: { refresh?: boolean } = {},
 ): WorkspaceHostResult {
 	const { hosts, query: hostsQuery } = useOrgHosts();
+	const polling = useIsScreenVisible() && refresh;
 
 	const { workspaces: cloudRows, isReady: cloudReady } = useCloudWorkspaces();
 	const cloud = useMemo(
@@ -111,6 +115,7 @@ export function useWorkspaceHost(
 				enabled: workspaceId !== null,
 				staleTime: 30_000,
 				structuralSharing: shareEqualRows,
+				refetchInterval: ownWorkspaceRefetchInterval(workspaceId, polling),
 				retry: 1,
 				networkMode: "always" as const,
 				queryFn: async (): Promise<HostWorkspaceRow[]> =>

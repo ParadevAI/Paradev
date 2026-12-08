@@ -160,14 +160,18 @@ export function HomeScreen() {
 	const multiScope = scope === "multi";
 	const cloudInMulti = multiScope && cloudSelected;
 	const [needsMeActive, setNeedsMeActive] = useState(false);
-	const pinnedAt = usePinnedWorkspacesStore((state) => state.pinnedAt);
-	const lastWorkspaceId = useLastWorkspaceStore((state) => state.workspaceId);
+	// The Lock Screen card mirrors these rows, so they stay live under a pushed screen.
+	const liveActivityEnabled = Boolean(
+		useFeatureFlag(FEATURE_FLAGS.MOBILE_LIVE_ACTIVITY),
+	);
 	const {
 		workspaces,
 		byHost: workspacesByHost,
 		isReady: workspacesReady,
 		cache,
-	} = useHostsWorkspaces(scopeHosts);
+	} = useHostsWorkspaces(scopeHosts, { pollWhileCovered: liveActivityEnabled });
+	const pinnedAt = usePinnedWorkspacesStore((state) => state.pinnedAt);
+	const lastWorkspaceId = useLastWorkspaceStore((state) => state.workspaceId);
 	const {
 		items: cloudItems,
 		cache: cloudCache,
@@ -185,11 +189,15 @@ export function HomeScreen() {
 		() => scopeHosts.filter((host) => host.isOnline),
 		[scopeHosts],
 	);
-	const { terminalsByWorkspace, attentionByWorkspace } =
-		useHostsTerminals(onlineScopeHosts);
+	const { terminalsByWorkspace, attentionByWorkspace } = useHostsTerminals(
+		onlineScopeHosts,
+		{ pollWhileCovered: liveActivityEnabled },
+	);
 
-	const { byHost: projectsByHost, isReady: projectsReady } =
-		useHostsProjects(scopeHosts);
+	const { byHost: projectsByHost, isReady: projectsReady } = useHostsProjects(
+		scopeHosts,
+		{ pollWhileCovered: liveActivityEnabled },
+	);
 	const projects = useMemo(
 		() => [...projectsByHost.values()].flat(),
 		[projectsByHost],
@@ -201,9 +209,6 @@ export function HomeScreen() {
 	// app is open. Foreground-only for now: nothing server-side knows an agent
 	// needs attention yet, so the card goes stale (and says so) once the app
 	// closes. ActivityKit push updates are the follow-up that fixes that.
-	const liveActivityEnabled = Boolean(
-		useFeatureFlag(FEATURE_FLAGS.MOBILE_LIVE_ACTIVITY),
-	);
 	useAgentLiveActivity({
 		terminalsByWorkspace,
 		workspaces,
