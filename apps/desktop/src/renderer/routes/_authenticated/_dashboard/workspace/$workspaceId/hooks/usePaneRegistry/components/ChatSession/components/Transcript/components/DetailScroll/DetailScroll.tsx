@@ -49,7 +49,7 @@ export function DetailScroll({
 				onTouchStart={sticky.onTouchStart}
 				onWheel={sticky.onWheel}
 				ref={scrollRef}
-				tabIndex={focusable ? 0 : -1}
+				tabIndex={focusable && (overflow.above || overflow.below) ? 0 : -1}
 			>
 				<div ref={sticky.contentRef}>{children}</div>
 			</div>

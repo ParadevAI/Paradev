@@ -1210,9 +1210,6 @@ msgstr "Account {name}"
 msgid "{name} asks"
 msgstr "{name} chiede"
 
-msgid "{name} can't be messaged"
-msgstr "Impossibile inviare messaggi a {name}"
-
 msgid "{name} can't take messages now."
 msgstr "{name} non può ricevere messaggi ora."
 
@@ -21903,11 +21900,20 @@ msgstr "Questo slug è già in uso"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "Questo ferma tutti i trigger di Teams nella tua organizzazione e rimuove le sottoscrizioni alle notifiche dal tuo tenant. Puoi ricollegarti in qualsiasi momento."
 
+msgid "This subagent can't be messaged"
+msgstr "Impossibile inviare messaggi a questo sottoagente"
+
 msgid "This subagent can't move to the background now"
 msgstr "Questo sottoagente non può essere spostato in background ora"
 
+msgid "This subagent failed"
+msgstr "Questo sottoagente non è riuscito"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "Questo sottoagente non è più tracciato dall'host. La sua trascrizione resta su disco nella directory di sessione dell'agente."
+
+msgid "This subagent stopped"
+msgstr "Questo sottoagente è stato interrotto"
 
 msgid "This subscription is already linked to another organization."
 msgstr "Questo abbonamento è già collegato a un’altra organizzazione."

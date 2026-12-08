@@ -1210,9 +1210,6 @@ msgstr "Účty {name}"
 msgid "{name} asks"
 msgstr "{name} se ptá"
 
-msgid "{name} can't be messaged"
-msgstr "{name} nemůže přijímat zprávy"
-
 msgid "{name} can't take messages now."
 msgstr "{name} teď nemůže přijímat zprávy."
 
@@ -21903,11 +21900,20 @@ msgstr "Tento slug je již obsazený"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "Tím se zastaví všechny spouštěče Teams ve vaší organizaci a z tenantu se odeberou odběry oznámení. Kdykoli se můžete připojit znovu."
 
+msgid "This subagent can't be messaged"
+msgstr "Tento subagent nemůže přijímat zprávy"
+
 msgid "This subagent can't move to the background now"
 msgstr "Tento subagent se teď nedá přesunout na pozadí"
 
+msgid "This subagent failed"
+msgstr "Tento subagent selhal"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "Tento subagent už není hostitelem sledován. Jeho přepis zůstává na disku v adresáři relace agenta."
+
+msgid "This subagent stopped"
+msgstr "Tento subagent byl zastaven"
 
 msgid "This subscription is already linked to another organization."
 msgstr "Toto předplatné je už propojeno s jinou organizací."

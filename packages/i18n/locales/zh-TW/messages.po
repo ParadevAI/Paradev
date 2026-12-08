@@ -1210,9 +1210,6 @@ msgstr "{name} 帳號"
 msgid "{name} asks"
 msgstr "{name} 請求確認"
 
-msgid "{name} can't be messaged"
-msgstr "無法傳送訊息給 {name}"
-
 msgid "{name} can't take messages now."
 msgstr "{name} 目前無法接收訊息。"
 
@@ -21903,11 +21900,20 @@ msgstr "此slug已被佔用"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "這會停止你組織中所有的Teams觸發器，並從你的租戶中移除通知訂閱。你可以隨時重新連線。"
 
+msgid "This subagent can't be messaged"
+msgstr "無法傳送訊息給此子代理程式"
+
 msgid "This subagent can't move to the background now"
 msgstr "此子代理程式目前無法移到背景"
 
+msgid "This subagent failed"
+msgstr "此子代理程式失敗"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "主機已不再追蹤此子代理程式。其逐字稿仍保留在磁碟上的代理程式工作階段目錄中。"
+
+msgid "This subagent stopped"
+msgstr "此子代理程式已停止"
 
 msgid "This subscription is already linked to another organization."
 msgstr "此訂閱已連結到另一個組織。"

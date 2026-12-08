@@ -1210,9 +1210,6 @@ msgstr "{name} 계정"
 msgid "{name} asks"
 msgstr "{name}이(가) 요청함"
 
-msgid "{name} can't be messaged"
-msgstr "{name}에게 메시지를 보낼 수 없습니다"
-
 msgid "{name} can't take messages now."
 msgstr "{name}은(는) 지금 메시지를 받을 수 없습니다."
 
@@ -21903,11 +21900,20 @@ msgstr "이미 사용 중인 슬러그입니다"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "조직의 모든 Teams 트리거가 중지되고 테넌트에서 알림 구독이 제거됩니다. 언제든지 다시 연결할 수 있습니다."
 
+msgid "This subagent can't be messaged"
+msgstr "이 서브 에이전트에게 메시지를 보낼 수 없습니다"
+
 msgid "This subagent can't move to the background now"
 msgstr "이 서브 에이전트는 지금 백그라운드로 옮길 수 없습니다"
 
+msgid "This subagent failed"
+msgstr "이 서브 에이전트가 실패했습니다"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "이 서브 에이전트는 더 이상 호스트에서 추적되지 않습니다. 기록은 에이전트의 세션 디렉터리에 디스크로 남아 있습니다."
+
+msgid "This subagent stopped"
+msgstr "이 서브 에이전트가 중지되었습니다"
 
 msgid "This subscription is already linked to another organization."
 msgstr "이 구독은 이미 다른 조직에 연결되어 있습니다."

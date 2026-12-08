@@ -1210,9 +1210,6 @@ msgstr "Konta {name}"
 msgid "{name} asks"
 msgstr "{name} pyta"
 
-msgid "{name} can't be messaged"
-msgstr "Nie można wysłać wiadomości do {name}"
-
 msgid "{name} can't take messages now."
 msgstr "{name} nie może teraz odbierać wiadomości."
 
@@ -21903,11 +21900,20 @@ msgstr "Ten slug jest już zajęty"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "Zatrzyma to wszystkie wyzwalacze Teams w Twojej organizacji i usunie subskrypcje powiadomień z tenanta. Możesz połączyć ponownie w dowolnej chwili."
 
+msgid "This subagent can't be messaged"
+msgstr "Nie można wysłać wiadomości do tego subagenta"
+
 msgid "This subagent can't move to the background now"
 msgstr "Tego subagenta nie można teraz przenieść w tło"
 
+msgid "This subagent failed"
+msgstr "Ten subagent zakończył się błędem"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "Ten subagent nie jest już śledzony przez hosta. Jego zapis pozostaje na dysku w katalogu sesji agenta."
+
+msgid "This subagent stopped"
+msgstr "Ten subagent został zatrzymany"
 
 msgid "This subscription is already linked to another organization."
 msgstr "Ta subskrypcja jest już połączona z inną organizacją."

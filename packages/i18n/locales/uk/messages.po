@@ -1204,9 +1204,6 @@ msgstr "Облікові записи {name}"
 msgid "{name} asks"
 msgstr "{name} запитує"
 
-msgid "{name} can't be messaged"
-msgstr "{name} не може отримувати повідомлення"
-
 msgid "{name} can't take messages now."
 msgstr "{name} зараз не може отримувати повідомлення."
 
@@ -21897,11 +21894,20 @@ msgstr "Цей slug уже зайнятий"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "Це зупинить усі тригери Teams у вашій організації та видалить підписки на сповіщення з вашого тенанта. Ви можете знову підключитися будь-коли."
 
+msgid "This subagent can't be messaged"
+msgstr "Цей субагент не може отримувати повідомлення"
+
 msgid "This subagent can't move to the background now"
 msgstr "Цей субагент зараз не може перейти у фоновий режим"
 
+msgid "This subagent failed"
+msgstr "Цей субагент завершився з помилкою"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "Хост більше не відстежує цього субагента. Його журнал розмови залишається на диску в папці сеансу агента."
+
+msgid "This subagent stopped"
+msgstr "Цей субагент зупинено"
 
 msgid "This subscription is already linked to another organization."
 msgstr "Ця підписка вже прив’язана до іншої організації."

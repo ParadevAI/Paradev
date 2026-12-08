@@ -56,6 +56,24 @@ export const PendingCommand: Story = {
 		item: approval({ title: "bun run test --filter=@superset/desktop" }),
 		target: shellCall,
 	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const command = canvas.getByText("bun run test --filter=@superset/desktop");
+		await new Promise(requestAnimationFrame);
+		await new Promise(requestAnimationFrame);
+		canvas
+			.getAllByRole("button")
+			.find(
+				(button) =>
+					command.compareDocumentPosition(button) &
+					Node.DOCUMENT_POSITION_FOLLOWING,
+			)
+			?.focus();
+		await userEvent.tab({ shift: true });
+		const scroller = command.closest<HTMLElement>("[tabindex]");
+		await expect(scroller?.tabIndex).toBe(-1);
+		await expect(scroller).not.toHaveFocus();
+	},
 };
 
 export const PendingWithReason: Story = {

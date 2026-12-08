@@ -1210,9 +1210,6 @@ msgstr "{name} のアカウント"
 msgid "{name} asks"
 msgstr "{name} が確認を求めています"
 
-msgid "{name} can't be messaged"
-msgstr "{name} にはメッセージを送れません"
-
 msgid "{name} can't take messages now."
 msgstr "{name} は現在メッセージを受け取れません。"
 
@@ -21903,11 +21900,20 @@ msgstr "このスラッグは使用済みです"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "組織内のすべてのTeamsトリガーが停止し、テナントから通知サブスクリプションが削除されます。いつでも再接続できます。"
 
+msgid "This subagent can't be messaged"
+msgstr "このサブエージェントにはメッセージを送れません"
+
 msgid "This subagent can't move to the background now"
 msgstr "このサブエージェントは今はバックグラウンドに移動できません"
 
+msgid "This subagent failed"
+msgstr "このサブエージェントは失敗しました"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "このサブエージェントはホストで追跡されなくなりました。トランスクリプトはエージェントのセッションディレクトリにディスク上で残ります。"
+
+msgid "This subagent stopped"
+msgstr "このサブエージェントは停止しました"
 
 msgid "This subscription is already linked to another organization."
 msgstr "このサブスクリプションはすでに別の組織にリンクされています。"
