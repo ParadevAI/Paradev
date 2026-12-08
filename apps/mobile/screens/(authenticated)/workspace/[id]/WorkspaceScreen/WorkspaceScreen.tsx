@@ -131,8 +131,9 @@ import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import {
 	LAUNCH_BACKSTOP_MS,
-	launchingSessionId,
-} from "./utils/launchingSessionId";
+	launchStage,
+	takeQueuedText,
+} from "./utils/pendingLaunch";
 import { sendQueued } from "./utils/sendQueued";
 
 const NOTICE_MS = 1500;
@@ -247,22 +248,14 @@ export function WorkspaceScreen() {
 	const launch = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.launch) || null,
 	);
-	const [now, setNow] = useState(Date.now);
-	useEffect(() => {
-		if (!launch) return;
-		const timer = setTimeout(
-			() => setNow(Date.now()),
-			launch.startedAt + LAUNCH_BACKSTOP_MS - Date.now(),
-		);
-		return () => clearTimeout(timer);
-	}, [launch]);
-	const launchingSession = launchingSessionId({
+	const stage = launchStage({
 		launch,
 		rows,
-		failed: !cloud || cloud.status === "failed",
-		now,
+		failed: cloud?.status === "failed",
+		hostAnswered: host !== null,
 	});
-	const launching = launchingSession !== null;
+	const launching = stage === "starting" || stage === "answered";
+	const launchingSession = launching ? (launch?.sessionId ?? null) : null;
 	const activeTerminalId = useMemo(() => {
 		if (launchingSession) return launchingSession;
 		// Nothing to resolve against until AsyncStorage answers (~165ms cold):
@@ -541,10 +534,19 @@ export function WorkspaceScreen() {
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
 	useEffect(() => {
-		if (id && launch && !launching) {
+		if (!id || !launch || stage === null || stage === "starting") return;
+		const end = () => {
 			usePendingCloudCreatesStore.getState().put(id, { launch: null });
-		}
-	}, [id, launch, launching]);
+			if (stage === "chat") return;
+			const text = takeQueuedText(launch.sessionId);
+			if (!text) return;
+			if (composerRef.current) composerRef.current.appendDraft(text);
+			else Alert.alert(t({ message: "Could not send" }), text);
+		};
+		if (stage !== "answered") return end();
+		const timer = setTimeout(end, LAUNCH_BACKSTOP_MS);
+		return () => clearTimeout(timer);
+	}, [id, launch, stage, t]);
 	const sessionsUnknown =
 		!terminalsReady || terminalsFailed || (cloud !== null && isResolving);
 	const knownKind: SessionTabKind | null = activeRow

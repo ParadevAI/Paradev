@@ -4,7 +4,7 @@ import { supportsCloudAgentChat } from "@superset/shared/cloud-agent-launch";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { usePathname, useRouter } from "expo-router";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
@@ -51,9 +51,7 @@ export function useCreateCloudWorkspace() {
 	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
 	const pathname = usePathname();
 	const pathnameRef = useRef(pathname);
-	useEffect(() => {
-		pathnameRef.current = pathname;
-	}, [pathname]);
+	pathnameRef.current = pathname;
 
 	return useMutation({
 		mutationFn: async ({
@@ -75,11 +73,10 @@ export function useCreateCloudWorkspace() {
 			// Only with something to say: an empty prompt leaves it idle.
 			const launchAgent = agent && prompt ? agent : undefined;
 			const id = randomUUID();
-			const agentTerminalId = launchAgent ? randomUUID() : undefined;
-			const agentSessionId =
+			const launch =
 				supportsCloudAgentChat(launchAgent) && (await resolveAcpChatEnabled())
-					? randomUUID()
-					: undefined;
+					? { sessionId: randomUUID(), terminalId: randomUUID(), prompt }
+					: null;
 			const key = getCloudWorkspacesQueryKey(organizationId);
 			const row = provisioningRow({
 				id,
@@ -89,18 +86,7 @@ export function useCreateCloudWorkspace() {
 				prompt: prompt || null,
 				now: new Date(),
 			});
-			usePendingCloudCreatesStore.getState().put(id, {
-				row,
-				launch:
-					agentSessionId && agentTerminalId
-						? {
-								sessionId: agentSessionId,
-								terminalId: agentTerminalId,
-								prompt,
-								startedAt: Date.now(),
-							}
-						: null,
-			});
+			usePendingCloudCreatesStore.getState().put(id, { row, launch });
 			// Seed the list before navigating: the workspace screen decides
 			// between "provisioning" and "not found" off this cache, and even
 			// one refetch round trip is long enough to flash the wrong one.
@@ -108,8 +94,8 @@ export function useCreateCloudWorkspace() {
 				rows ? [row, ...rows] : [row],
 			);
 			router.push(
-				agentSessionId
-					? `/(authenticated)/workspace/${id}?tab=${agentSessionId}`
+				launch
+					? `/(authenticated)/workspace/${id}?tab=${launch.sessionId}`
 					: `/(authenticated)/workspace/${id}`,
 			);
 			const creating = apiClient.cloudWorkspace.create.mutate({
@@ -123,8 +109,8 @@ export function useCreateCloudWorkspace() {
 				agent: launchAgent,
 				model: launchAgent ? (model ?? undefined) : undefined,
 				effort: launchAgent ? (effort ?? undefined) : undefined,
-				agentTerminalId,
-				agentSessionId,
+				agentTerminalId: launch?.terminalId,
+				agentSessionId: launch?.sessionId,
 				// Only with an agent to hand them to.
 				...(launchAgent && attachmentFileIds.length > 0
 					? { attachmentFileIds }
@@ -134,9 +120,7 @@ export function useCreateCloudWorkspace() {
 				usePendingCloudCreatesStore
 					.getState()
 					.put(id, { row: null, launch: null });
-				if (agentSessionId) {
-					usePendingPromptsStore.getState().clear(agentSessionId);
-				}
+				if (launch) usePendingPromptsStore.getState().clear(launch.sessionId);
 				queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) =>
 					rows?.filter((listed) => listed.id !== id),
 				);

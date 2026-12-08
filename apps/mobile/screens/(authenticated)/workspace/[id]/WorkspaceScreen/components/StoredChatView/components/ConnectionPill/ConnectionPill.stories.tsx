@@ -43,13 +43,3 @@ export const Connecting: Story = {
 export const Reconnecting: Story = {
 	args: { label: "Reconnecting…", detail: undefined, trailing: null },
 };
-
-/** A new cloud workspace's box is starting; there is nothing to retry yet. */
-export const Starting: Story = {
-	args: {
-		label: "Starting cloud workspace",
-		detail: undefined,
-		trailing: null,
-		onRetry: undefined,
-	},
-};

@@ -5,7 +5,6 @@ export interface PendingCloudLaunch {
 	sessionId: string;
 	terminalId: string;
 	prompt: string;
-	startedAt: number;
 }
 
 export interface PendingCloudCreate {
