@@ -52,7 +52,7 @@ export function DocsJsonLd({
 					url: COMPANY.MARKETING_URL,
 					logo: {
 						"@type": "ImageObject",
-						url: `${COMPANY.MARKETING_URL}/logo.png`,
+						url: `${COMPANY.DOCS_URL}/logo.png`,
 					},
 				},
 			},
