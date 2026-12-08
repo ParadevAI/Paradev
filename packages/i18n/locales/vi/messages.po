@@ -21084,8 +21084,14 @@ msgstr "Prompt hiện tại sẽ được thay bằng phiên bản đã chọn. 
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Daemon không chuyển được các phiên đang chạy sang bản binary mới. Lý do:"
 
+msgid "The desktop app runs on macOS and Linux today."
+msgstr "Ứng dụng máy tính hiện chạy trên macOS và Linux."
+
 msgid "The desktop app runs on macOS and Linux today. Drop your email and we'll let you know the moment the Windows build ships."
 msgstr "Chúng tôi đang đưa Paradev lên Windows & Linux. Để lại email và chúng tôi sẽ báo ngay khi sẵn sàng."
+
+msgid "The desktop app runs on macOS and Linux. We email you a link to open on your computer."
+msgstr "Ứng dụng máy tính chạy trên macOS và Linux. Chúng tôi gửi email cho bạn một liên kết để mở trên máy tính."
 
 msgid "The desktop app runs on macOS and Linux. Windows is not yet available. It also runs on the phone for Apple and Android devices. Beyond the app there's a CLI, TypeScript SDK, and MCP server so you can drive Paradev from scripts, terminals, and other agents."
 msgstr "Ứng dụng máy tính chạy trên macOS và Linux. Windows chưa có. Ứng dụng cũng chạy trên điện thoại, cho thiết bị Apple và Android. Ngoài ứng dụng còn có CLI, SDK TypeScript và server MCP, nên bạn có thể điều khiển Paradev từ script, terminal và các agent khác."
@@ -23545,6 +23551,9 @@ msgstr "Workspace là gì?"
 
 msgid "What is Paradev Enterprise?"
 msgstr "Paradev Enterprise là gì?"
+
+msgid "What is Paradev?"
+msgstr "Paradev là gì?"
 
 msgid "What is wrong?"
 msgstr "Vấn đề là gì?"

@@ -21084,8 +21084,14 @@ msgstr "Současný prompt bude nahrazen vybranou verzí. Do historie přibude no
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Démon nedokázal předat vaše živé relace nové binárce. Důvod:"
 
+msgid "The desktop app runs on macOS and Linux today."
+msgstr "Desktopová aplikace dnes běží na macOS a Linuxu."
+
 msgid "The desktop app runs on macOS and Linux today. Drop your email and we'll let you know the moment the Windows build ships."
 msgstr "Paradev chystáme i pro Windows a Linux. Nechte nám e-mail a dáme vám vědět, jakmile bude hotovo."
+
+msgid "The desktop app runs on macOS and Linux. We email you a link to open on your computer."
+msgstr "Desktopová aplikace běží na macOS a Linuxu. Pošleme vám e-mailem odkaz, který otevřete na počítači."
 
 msgid "The desktop app runs on macOS and Linux. Windows is not yet available. It also runs on the phone for Apple and Android devices. Beyond the app there's a CLI, TypeScript SDK, and MCP server so you can drive Paradev from scripts, terminals, and other agents."
 msgstr "Desktopová aplikace běží na macOS a Linuxu. Windows zatím nejsou dostupné. Běží také na telefonech Apple a Android. Kromě aplikace je tu CLI, TypeScript SDK a MCP server, takže Paradev můžete řídit ze skriptů, terminálů i jiných agentů."
@@ -23545,6 +23551,9 @@ msgstr "Co je pracovní prostor?"
 
 msgid "What is Paradev Enterprise?"
 msgstr "Co je Paradev Enterprise?"
+
+msgid "What is Paradev?"
+msgstr "Co je Paradev?"
 
 msgid "What is wrong?"
 msgstr "Co je špatně?"

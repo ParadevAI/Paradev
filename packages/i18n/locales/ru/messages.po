@@ -21084,8 +21084,14 @@ msgstr "Текущий промпт будет заменён выбранной
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Демону не удалось передать живые сессии новому бинарнику. Причина:"
 
+msgid "The desktop app runs on macOS and Linux today."
+msgstr "Десктопное приложение сейчас работает на macOS и Linux."
+
 msgid "The desktop app runs on macOS and Linux today. Drop your email and we'll let you know the moment the Windows build ships."
 msgstr "Мы готовим Paradev для Windows и Linux. Оставьте email, и мы сообщим, как только будет готово."
+
+msgid "The desktop app runs on macOS and Linux. We email you a link to open on your computer."
+msgstr "Десктопное приложение работает на macOS и Linux. Мы отправим вам ссылку по почте, чтобы открыть её на компьютере."
 
 msgid "The desktop app runs on macOS and Linux. Windows is not yet available. It also runs on the phone for Apple and Android devices. Beyond the app there's a CLI, TypeScript SDK, and MCP server so you can drive Paradev from scripts, terminals, and other agents."
 msgstr "Десктопное приложение работает на macOS и Linux. Windows пока нет. Оно также работает на телефонах Apple и Android. Кроме приложения есть CLI, TypeScript SDK и сервер MCP, так что Paradev можно водить из скриптов, терминалов и других агентов."
@@ -23545,6 +23551,9 @@ msgstr "Что такое рабочая область?"
 
 msgid "What is Paradev Enterprise?"
 msgstr "Что такое Paradev Enterprise?"
+
+msgid "What is Paradev?"
+msgstr "Что такое Paradev?"
 
 msgid "What is wrong?"
 msgstr "Что не так?"

@@ -21084,8 +21084,14 @@ msgstr "目前提示詞會被所選版本替換。歷史中會新增一條「已
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "守護程式無法將你的活動會話移交給新的二進位檔案。原因："
 
+msgid "The desktop app runs on macOS and Linux today."
+msgstr "桌面應用程式目前支援 macOS 和 Linux。"
+
 msgid "The desktop app runs on macOS and Linux today. Drop your email and we'll let you know the moment the Windows build ships."
 msgstr "我們正在把Paradev帶到Windows和Linux。留下電子郵件，一上線就通知你。"
+
+msgid "The desktop app runs on macOS and Linux. We email you a link to open on your computer."
+msgstr "桌面應用程式支援 macOS 和 Linux。我們會以電子郵件寄送連結，讓你在電腦上開啟。"
 
 msgid "The desktop app runs on macOS and Linux. Windows is not yet available. It also runs on the phone for Apple and Android devices. Beyond the app there's a CLI, TypeScript SDK, and MCP server so you can drive Paradev from scripts, terminals, and other agents."
 msgstr "桌面應用程式支援macOS和Linux。Windows暫未提供。它也可以在Apple和Android手機上執行。除了應用程式，還有CLI、TypeScript SDK和MCP伺服器，你可以從指令碼、終端和其他代理程式來驅動Paradev。"
@@ -23545,6 +23551,9 @@ msgstr "什麼是工作區？"
 
 msgid "What is Paradev Enterprise?"
 msgstr "什麼是Paradev Enterprise？"
+
+msgid "What is Paradev?"
+msgstr "什麼是 Paradev？"
 
 msgid "What is wrong?"
 msgstr "哪裡有問題？"

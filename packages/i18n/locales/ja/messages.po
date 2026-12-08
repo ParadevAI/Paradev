@@ -21084,8 +21084,14 @@ msgstr "現在のプロンプトが選択したバージョンで置き換えら
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "デーモンは実行中のセッションを新しいバイナリに引き継げませんでした。理由:"
 
+msgid "The desktop app runs on macOS and Linux today."
+msgstr "デスクトップアプリは現在macOSとLinuxで動作します。"
+
 msgid "The desktop app runs on macOS and Linux today. Drop your email and we'll let you know the moment the Windows build ships."
 msgstr "デスクトップアプリは現在macOSとLinuxに対応しています。メールアドレスをご登録いただければ、Windows版がリリースされ次第すぐにお知らせします。"
+
+msgid "The desktop app runs on macOS and Linux. We email you a link to open on your computer."
+msgstr "デスクトップアプリはmacOSとLinuxで動作します。パソコンで開けるリンクをメールでお送りします。"
 
 msgid "The desktop app runs on macOS and Linux. Windows is not yet available. It also runs on the phone for Apple and Android devices. Beyond the app there's a CLI, TypeScript SDK, and MCP server so you can drive Paradev from scripts, terminals, and other agents."
 msgstr "デスクトップアプリはmacOSとLinuxで動作します。Windowsはまだ利用できません。AppleとAndroidのスマートフォンでも使えます。アプリのほかにCLI、TypeScript SDK、MCPサーバーがあるので、スクリプトやターミナル、他のエージェントからParadevを操作できます。"
@@ -23545,6 +23551,9 @@ msgstr "ワークスペースとは?"
 
 msgid "What is Paradev Enterprise?"
 msgstr "Paradev Enterpriseとは何ですか?"
+
+msgid "What is Paradev?"
+msgstr "Paradevとは?"
 
 msgid "What is wrong?"
 msgstr "何が問題ですか？"
