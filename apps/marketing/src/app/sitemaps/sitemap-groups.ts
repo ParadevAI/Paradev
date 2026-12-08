@@ -125,6 +125,11 @@ export async function buildSitemapGroups(): Promise<
 			priority: 0.8,
 		},
 		{
+			url: `${baseUrl}/download`,
+			changeFrequency: "weekly",
+			priority: 0.9,
+		},
+		{
 			url: `${baseUrl}/pricing`,
 			changeFrequency: "monthly",
 			priority: 0.9,

@@ -201,7 +201,7 @@ export function QuestionForm({
 	return (
 		<fieldset
 			aria-label={form.message}
-			className="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm outline-none"
+			className="@container/question flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm outline-none"
 			onKeyDown={onKeyDown}
 			ref={cardRef}
 			tabIndex={-1}
@@ -267,7 +267,7 @@ export function QuestionForm({
 					{form.message}
 				</p>
 			)}
-			<div className="flex items-center gap-2 border-t border-border/60 pt-3">
+			<div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border/60 pt-3">
 				<Button
 					className="-ml-2 text-muted-foreground"
 					onClick={() => onRespond(item.id, { type: "decline" })}
@@ -276,11 +276,13 @@ export function QuestionForm({
 				>
 					<Trans>Skip</Trans>
 				</Button>
-				<div className="ml-auto flex items-center gap-1.5">
+				<div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
 					{index > 0 && (
 						<Button onClick={() => goTo(index - 1)} size="sm" variant="ghost">
 							<ArrowLeft className="size-3.5" />
-							<Trans>Back</Trans>
+							<span className="sr-only @[12.5rem]/question:not-sr-only">
+								<Trans>Back</Trans>
+							</span>
 						</Button>
 					)}
 					<Button
@@ -291,7 +293,7 @@ export function QuestionForm({
 					>
 						{last ? <Trans>Submit</Trans> : <Trans>Next</Trans>}
 						{last ? (
-							<CornerDownLeft className="size-3.5 opacity-60" />
+							<CornerDownLeft className="hidden size-3.5 opacity-60 @[12.5rem]/question:block" />
 						) : (
 							<ArrowRight className="size-3.5" />
 						)}

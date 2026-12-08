@@ -17,7 +17,10 @@ import {
 } from "../../../../workspaces/local-workspace-store";
 import { setWorkspaceNamingState } from "../../../../workspaces/workspace-naming-state";
 import { protectedProcedure } from "../../../index";
-import { validateAgentLaunchOptions } from "../../agents";
+import {
+	validateAgentLaunchOptions,
+	validateChatLaunchOptions,
+} from "../../agents";
 import { initEmptyRepo } from "../../project/utils/resolve-repo";
 import { startCommandTerminal } from "../shared/command-terminal";
 import {
@@ -90,6 +93,9 @@ export const createSession = protectedProcedure
 					agents: [],
 				};
 			}
+		}
+		for (const launch of input.agents ?? []) {
+			await validateChatLaunchOptions(ctx, launch, {});
 		}
 
 		// AI title, same contract as `workspaces.create`: only when the

@@ -5,6 +5,7 @@ export type {
 	AcpStoredImage,
 } from "./acp";
 export { AcpAdapter, createAcpAdapter } from "./acp";
+export { startOptionId } from "./acp/startOption";
 export { attachedFilesBlock } from "./attachedFiles";
 export { BackgroundTasks } from "./backgroundTasks";
 export type {

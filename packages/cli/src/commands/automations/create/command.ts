@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { boolean, CLIError, string } from "@superset/cli-framework";
 import { MACHINE_SIZES } from "@superset/shared/billing";
+import { automationsCreate } from "@superset/tools/operations/automations/create";
 import { command } from "../../../lib/command";
 import { resolveHostFilter } from "../../../lib/host-target";
-import { formatAutomationDate } from "../format";
-import { assertTriggersConnected } from "../missingConnectionError";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { resolveAutomationTarget } from "../resolveAutomationTarget";
 import {
 	refuseHostFlagsForCloud,
@@ -12,6 +12,7 @@ import {
 	splitCloudHost,
 } from "../resolveCloudAutomationTarget";
 import { resolveTriggers } from "../resolveTriggers";
+import { toIsoDateTime } from "../toIsoDateTime";
 
 const DEFAULT_TIMEZONE =
 	Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
@@ -87,10 +88,11 @@ export default command({
 			);
 		}
 
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
+		const tools = createCliToolContext(ctx, {
+			host: undefined,
+			local: undefined,
+		});
+		const { organizationId } = tools;
 		const hostFlag = splitCloudHost(options.host);
 		const cloud = Boolean(
 			options.cloud ||
@@ -132,33 +134,31 @@ export default command({
 					v2WorkspaceId: options.workspace ?? undefined,
 				};
 
-		await assertTriggersConnected(ctx.api, organizationId, triggers);
-
-		const result = await ctx.api.automation.create.mutate({
-			name: options.name,
-			prompt,
-			agent: options.agent,
-			...target,
-			continueAgentSession: options.continueSession ?? undefined,
-			...(options.machineSize ? { machineSize: options.machineSize } : {}),
-			rrule: options.rrule ?? undefined,
-			dtstart: options.dtstart ? new Date(options.dtstart) : undefined,
-			timezone: options.timezone ?? DEFAULT_TIMEZONE,
-			...(triggers ? { triggers } : {}),
-			...(options.tag?.length ? { tags: options.tag } : {}),
-			...(options.group ? { group: options.group } : {}),
-		});
-
-		const schedule = result.nextRunAt
-			? `\nNext run: ${formatAutomationDate(result.nextRunAt, result.timezone)}`
-			: "";
+		const { data, message } = await runOperation(
+			automationsCreate,
+			{
+				name: options.name,
+				prompt,
+				agent: options.agent,
+				...target,
+				continueAgentSession: options.continueSession ?? undefined,
+				...(options.machineSize ? { machineSize: options.machineSize } : {}),
+				rrule: options.rrule ?? undefined,
+				dtstart: toIsoDateTime(options.dtstart),
+				timezone: options.timezone ?? DEFAULT_TIMEZONE,
+				...(triggers ? { triggers } : {}),
+				...(options.tag?.length ? { tags: options.tag } : {}),
+				...(options.group ? { group: options.group } : {}),
+			},
+			tools,
+		);
+		if (!cloudTarget || !message) return { data, message };
+		const [created, ...schedule] = message.split("\n");
 		return {
-			data: result,
-			message:
-				[
-					`Created automation "${result.name}" (${result.id})`,
-					...(cloudTarget ? [`Runs ${cloudTarget.placement}`] : []),
-				].join("\n") + schedule,
+			data,
+			message: [created, `Runs ${cloudTarget.placement}`, ...schedule].join(
+				"\n",
+			),
 		};
 	},
 });

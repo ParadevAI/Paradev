@@ -347,6 +347,17 @@ describe("cloudWorkspace.setMachineSize", () => {
 		expect(restartedWith).toEqual(["xlarge"]);
 	});
 
+	test("leaves a running box alone when it already runs at that size", async () => {
+		running = true;
+		boxVcpus = 16;
+		const result = await caller.cloudWorkspace.setMachineSize({
+			id: WORKSPACE_ID,
+			machineSize: "xlarge",
+		});
+		expect(result).toMatchObject({ restarted: false, boxVcpus: 16 });
+		expect(restartedWith).toEqual([]);
+	});
+
 	test("refuses a size the organization does not offer", async () => {
 		await expect(
 			caller.cloudWorkspace.setMachineSize({

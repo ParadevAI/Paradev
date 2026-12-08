@@ -3210,12 +3210,28 @@ msgctxt "Paradev tool"
 msgid "Archived automation"
 msgstr "Đã lưu trữ tự động hóa"
 
+msgctxt "Paradev tool"
+msgid "Archived environment"
+msgstr "Đã lưu trữ môi trường"
+
+msgctxt "Paradev tool"
+msgid "Archived page"
+msgstr "Đã lưu trữ trang"
+
 msgid "Archived shown"
 msgstr "Đang hiện mục đã lưu trữ"
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Đang lưu trữ tự động hóa"
+
+msgctxt "Paradev tool"
+msgid "Archiving environment"
+msgstr "Đang lưu trữ môi trường"
+
+msgctxt "Paradev tool"
+msgid "Archiving page"
+msgstr "Đang lưu trữ trang"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Bạn chắc chắn muốn xóa tệp này? Không thể hoàn tác."
@@ -4329,6 +4345,10 @@ msgstr "Thay đổi các tùy chọn cài đặt liên quan đến quyền riên
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Tỷ lệ thay đổi gây lỗi bằng hoặc thấp hơn mức nền của thời con người trong hai quý liên tiếp."
 
+msgctxt "Paradev tool"
+msgid "Changed environment config"
+msgstr "Đã thay đổi cấu hình môi trường"
+
 msgid "Changelog"
 msgstr "Changelog"
 
@@ -4349,6 +4369,10 @@ msgstr "Yêu cầu thay đổi"
 
 msgid "Changes saved"
 msgstr "Đã lưu thay đổi"
+
+msgctxt "Paradev tool"
+msgid "Changing environment config"
+msgstr "Đang thay đổi cấu hình môi trường"
 
 msgid "Changing to {label}…"
 msgstr "Đang đổi sang {label}…"
@@ -4945,8 +4969,16 @@ msgid "Closed"
 msgstr "Đã đóng"
 
 msgctxt "Paradev tool"
+msgid "Closed chat session"
+msgstr "Đã đóng phiên chat"
+
+msgctxt "Paradev tool"
 msgid "Closed terminal"
 msgstr "Đã đóng terminal"
+
+msgctxt "Paradev tool"
+msgid "Closing chat session"
+msgstr "Đang đóng phiên chat"
 
 msgctxt "Paradev tool"
 msgid "Closing terminal"
@@ -6925,6 +6957,14 @@ msgid "Created ENG-142 Login fails on Safari"
 msgstr "Đã tạo ENG-142: Đăng nhập lỗi trên Safari"
 
 msgctxt "Paradev tool"
+msgid "Created environment"
+msgstr "Đã tạo môi trường"
+
+msgctxt "Paradev tool"
+msgid "Created project"
+msgstr "Đã tạo dự án"
+
+msgctxt "Paradev tool"
 msgid "Created task"
 msgstr "Đã tạo tác vụ"
 
@@ -6955,8 +6995,16 @@ msgctxt "Paradev tool"
 msgid "Creating automation"
 msgstr "Đang tạo tự động hóa"
 
+msgctxt "Paradev tool"
+msgid "Creating environment"
+msgstr "Đang tạo môi trường"
+
 msgid "Creating PR..."
 msgstr "Đang tạo PR…"
+
+msgctxt "Paradev tool"
+msgid "Creating project"
+msgstr "Đang tạo dự án"
 
 msgid "Creating sandbox"
 msgstr "Đang tạo sandbox"
@@ -7437,11 +7485,19 @@ msgstr "Đã xóa tự động hóa"
 msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "{deletedBy} đã xóa {deletedWhen} · {deviceNames}"
 
+msgctxt "Paradev tool"
+msgid "Deleted environment variable"
+msgstr "Đã xóa biến môi trường"
+
 msgid "Deleted group \"{group}\""
 msgstr "Đã xóa nhóm \"{group}\""
 
 msgid "deleted or unavailable, pick another"
 msgstr "đã bị xóa hoặc không khả dụng, hãy chọn cái khác"
+
+msgctxt "Paradev tool"
+msgid "Deleted page"
+msgstr "Đã xóa trang"
 
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "Dự án đã xóa có thể được khôi phục trong 30 ngày, cùng với các workspace bị xóa theo. Sau đó chúng sẽ bị xóa hẳn; thư mục repository và các worktree có thay đổi chưa commit vẫn được giữ trên ổ đĩa."
@@ -7485,8 +7541,16 @@ msgctxt "Paradev tool"
 msgid "Deleting automation"
 msgstr "Đang xóa tự động hóa"
 
+msgctxt "Paradev tool"
+msgid "Deleting environment variable"
+msgstr "Đang xóa biến môi trường"
+
 msgid "Deleting organization..."
 msgstr "Đang xóa tổ chức..."
+
+msgctxt "Paradev tool"
+msgid "Deleting page"
+msgstr "Đang xóa trang"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -8098,6 +8162,14 @@ msgstr "Phải trả hôm nay"
 msgid "Duplicate"
 msgstr "Nhân bản"
 
+msgctxt "Paradev tool"
+msgid "Duplicated page"
+msgstr "Đã nhân bản trang"
+
+msgctxt "Paradev tool"
+msgid "Duplicating page"
+msgstr "Đang nhân bản trang"
+
 msgid "Duration"
 msgstr "Thời lượng"
 
@@ -8641,6 +8713,14 @@ msgstr "Giải thích repository này hoạt động thế nào…"
 
 msgid "Explain to me how this repository works"
 msgstr "Giải thích cho tôi repository này hoạt động thế nào"
+
+msgctxt "Paradev tool"
+msgid "Explained agent state"
+msgstr "Đã giải thích trạng thái agent"
+
+msgctxt "Paradev tool"
+msgid "Explaining agent state"
+msgstr "Đang giải thích trạng thái agent"
 
 msgid "Explore"
 msgstr "Khám phá"
@@ -9833,6 +9913,9 @@ msgstr "Tận dụng tối đa Pro"
 msgid "Get the mobile app"
 msgstr "Tải ứng dụng di động"
 
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
+msgstr "Tải ứng dụng desktop Paradev cho macOS và Linux, CLI và ứng dụng iOS và Android, kèm trình cài đặt của các bản phát hành desktop gần đây."
+
 msgid "Gets an invite to join {organizationName}"
 msgstr "Sẽ nhận lời mời tham gia {organizationName}"
 
@@ -9841,6 +9924,10 @@ msgstr "Đang lấy mã đăng nhập từ GitHub…"
 
 msgid "Getting the device ready"
 msgstr "Đang chuẩn bị thiết bị"
+
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "Đang lấy liên kết workspace"
 
 msgid "Ghost"
 msgstr "Ghost"
@@ -10015,6 +10102,10 @@ msgstr "Google hoặc công cụ tìm kiếm khác"
 
 msgid "Got it"
 msgstr "Đã hiểu"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "Đã lấy liên kết workspace"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Cấp các quyền hệ điều hành mà Paradev cần."
@@ -10629,11 +10720,19 @@ msgstr "Đã nhập {imported} trong {0} worktree: {1}"
 msgid "Imported {joinedMessages}"
 msgstr "Đã nhập {joinedMessages}"
 
+msgctxt "Paradev tool"
+msgid "Imported chat session"
+msgstr "Đã nhập phiên chat"
+
 msgid "Imported from Linear"
 msgstr "Được nhập từ Linear"
 
 msgid "Imported to tasks"
 msgstr "Đã nhập vào tác vụ"
+
+msgctxt "Paradev tool"
+msgid "Importing chat session"
+msgstr "Đang nhập phiên chat"
 
 msgid "Importing..."
 msgstr "Đang nhập..."
@@ -11764,6 +11863,26 @@ msgid "Listed automations"
 msgstr "Đã liệt kê tự động hóa"
 
 msgctxt "Paradev tool"
+msgid "Listed chat sessions"
+msgstr "Đã liệt kê các phiên chat"
+
+msgctxt "Paradev tool"
+msgid "Listed environment builds"
+msgstr "Đã liệt kê các bản build của môi trường"
+
+msgctxt "Paradev tool"
+msgid "Listed environment repositories"
+msgstr "Đã liệt kê các repository của môi trường"
+
+msgctxt "Paradev tool"
+msgid "Listed environment secrets"
+msgstr "Đã liệt kê các secret của môi trường"
+
+msgctxt "Paradev tool"
+msgid "Listed environments"
+msgstr "Đã liệt kê các môi trường"
+
+msgctxt "Paradev tool"
 msgid "Listed hosts"
 msgstr "Đã liệt kê host"
 
@@ -11780,12 +11899,20 @@ msgid "Listed page versions"
 msgstr "Đã liệt kê phiên bản trang"
 
 msgctxt "Paradev tool"
+msgid "Listed page watches"
+msgstr "Đã liệt kê các lượt theo dõi trang"
+
+msgctxt "Paradev tool"
 msgid "Listed pages"
 msgstr "Đã liệt kê trang"
 
 msgctxt "Paradev tool"
 msgid "Listed projects"
 msgstr "Đã liệt kê dự án"
+
+msgctxt "Paradev tool"
+msgid "Listed pull requests"
+msgstr "Đã liệt kê các pull request"
 
 msgctxt "Paradev tool"
 msgid "Listed task statuses"
@@ -11802,6 +11929,10 @@ msgstr "Đã liệt kê terminal"
 msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "Đã liệt kê tùy chọn trigger"
+
+msgctxt "Paradev tool"
+msgid "Listed workspace shares"
+msgstr "Đã liệt kê các lượt chia sẻ workspace"
 
 msgctxt "Paradev tool"
 msgid "Listed workspaces"
@@ -11836,6 +11967,26 @@ msgid "Listing automations"
 msgstr "Đang liệt kê tự động hóa"
 
 msgctxt "Paradev tool"
+msgid "Listing chat sessions"
+msgstr "Đang liệt kê các phiên chat"
+
+msgctxt "Paradev tool"
+msgid "Listing environment builds"
+msgstr "Đang liệt kê các bản build của môi trường"
+
+msgctxt "Paradev tool"
+msgid "Listing environment repositories"
+msgstr "Đang liệt kê các repository của môi trường"
+
+msgctxt "Paradev tool"
+msgid "Listing environment secrets"
+msgstr "Đang liệt kê các secret của môi trường"
+
+msgctxt "Paradev tool"
+msgid "Listing environments"
+msgstr "Đang liệt kê các môi trường"
+
+msgctxt "Paradev tool"
 msgid "Listing hosts"
 msgstr "Đang liệt kê host"
 
@@ -11852,12 +12003,20 @@ msgid "Listing page versions"
 msgstr "Đang liệt kê phiên bản trang"
 
 msgctxt "Paradev tool"
+msgid "Listing page watches"
+msgstr "Đang liệt kê các lượt theo dõi trang"
+
+msgctxt "Paradev tool"
 msgid "Listing pages"
 msgstr "Đang liệt kê trang"
 
 msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Đang liệt kê dự án"
+
+msgctxt "Paradev tool"
+msgid "Listing pull requests"
+msgstr "Đang liệt kê các pull request"
 
 msgid "Listing sessions"
 msgstr "Đang liệt kê các phiên"
@@ -11880,6 +12039,10 @@ msgstr "Đang liệt kê terminal"
 msgctxt "Paradev tool"
 msgid "Listing trigger options"
 msgstr "Đang liệt kê tùy chọn trigger"
+
+msgctxt "Paradev tool"
+msgid "Listing workspace shares"
+msgstr "Đang liệt kê các lượt chia sẻ workspace"
 
 msgctxt "Paradev tool"
 msgid "Listing workspaces"
@@ -16465,6 +16628,14 @@ msgstr "Đang push…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Đặt công việc lặp lại theo lịch hoặc sự kiện. Agent tự chạy và kết quả nằm trong một workspace để bạn xem lại."
 
+msgctxt "Paradev tool"
+msgid "Put workspace to sleep"
+msgstr "Đã cho workspace ngủ"
+
+msgctxt "Paradev tool"
+msgid "Putting workspace to sleep"
+msgstr "Đang cho workspace ngủ"
+
 msgid "px"
 msgstr "px"
 
@@ -16646,6 +16817,10 @@ msgstr "Đã đọc 3 tệp"
 msgid "Read a list of your most visited websites"
 msgstr "Đọc danh sách trang web bạn truy cập nhiều nhất"
 
+msgctxt "Paradev tool"
+msgid "Read agent transcript"
+msgstr "Đã đọc transcript của agent"
+
 msgid "Read and change all your data on all websites"
 msgstr "Đọc và thay đổi tất cả dữ liệu của bạn trên mọi trang web"
 
@@ -16684,6 +16859,10 @@ msgstr "Đọc dữ liệu bạn sao chép và dán"
 
 msgid "Read deployment and build logs"
 msgstr "Đọc log deployment và build"
+
+msgctxt "Paradev tool"
+msgid "Read environment config"
+msgstr "Đã đọc cấu hình môi trường"
 
 msgid "Read it on your phone"
 msgstr "Đọc trên điện thoại"
@@ -16746,6 +16925,14 @@ msgstr "Đọc hướng dẫn thiết lập"
 msgid "Read the source and every pull request."
 msgstr "Đọc mã nguồn và mọi pull request."
 
+msgctxt "Paradev tool"
+msgid "Read workspace"
+msgstr "Đã đọc workspace"
+
+msgctxt "Paradev tool"
+msgid "Read workspace activity"
+msgstr "Đã đọc hoạt động của workspace"
+
 msgid "Read your browsing history"
 msgstr "Đọc lịch sử duyệt web của bạn"
 
@@ -16760,6 +16947,10 @@ msgid "Reading a session"
 msgstr "Đang đọc phiên"
 
 msgctxt "Paradev tool"
+msgid "Reading agent transcript"
+msgstr "Đang đọc transcript của agent"
+
+msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Đang đọc tự động hóa"
 
@@ -16770,6 +16961,10 @@ msgstr "Đang đọc prompt tự động hóa"
 msgctxt "Paradev tool"
 msgid "Reading chat session"
 msgstr "Đang đọc phiên trò chuyện"
+
+msgctxt "Paradev tool"
+msgid "Reading environment config"
+msgstr "Đang đọc cấu hình môi trường"
 
 msgctxt "Paradev tool"
 msgid "Reading page"
@@ -16792,6 +16987,14 @@ msgstr "Đang đọc trang"
 
 msgid "Reading usage…"
 msgstr "Đang đọc mức sử dụng…"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace"
+msgstr "Đang đọc workspace"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace activity"
+msgstr "Đang đọc hoạt động của workspace"
 
 msgid "Reading your local usage…"
 msgstr "Đang đọc mức sử dụng cục bộ của bạn…"
@@ -16843,6 +17046,14 @@ msgstr "Rebase và merge"
 
 msgid "Rebuild environment"
 msgstr "Build lại environment"
+
+msgctxt "Paradev tool"
+msgid "Rebuilding environment"
+msgstr "Đang build lại môi trường"
+
+msgctxt "Paradev tool"
+msgid "Rebuilt environment"
+msgstr "Đã build lại môi trường"
 
 msgid "Recall what was said in meetings"
 msgstr "Xem lại những gì đã nói trong cuộc họp"
@@ -17213,6 +17424,10 @@ msgstr "Đã gỡ {name}"
 msgid "Removed {removedLabel}."
 msgstr "Đã gỡ {removedLabel}."
 
+msgctxt "Paradev tool"
+msgid "Removed environment config key"
+msgstr "Đã xóa khóa cấu hình môi trường"
+
 msgid "Removed from the merge queue"
 msgstr "Đã gỡ khỏi hàng đợi merge"
 
@@ -17220,8 +17435,16 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Đã xóa khỏi bộ nhớ trang"
 
+msgctxt "Paradev tool"
+msgid "Removed workspace share"
+msgstr "Đã gỡ chia sẻ workspace"
+
 msgid "Removes this agent from this device only."
 msgstr "Chỉ gỡ agent này khỏi thiết bị này."
+
+msgctxt "Paradev tool"
+msgid "Removing environment config key"
+msgstr "Đang xóa khóa cấu hình môi trường"
 
 msgid "Removing member..."
 msgstr "Đang gỡ thành viên..."
@@ -17232,6 +17455,10 @@ msgstr "Đang xóa khỏi bộ nhớ trang"
 
 msgid "Removing terminal..."
 msgstr "Đang gỡ terminal..."
+
+msgctxt "Paradev tool"
+msgid "Removing workspace share"
+msgstr "Đang gỡ chia sẻ workspace"
 
 msgid "Rename"
 msgstr "Đổi tên"
@@ -17336,6 +17563,14 @@ msgstr "Đã thay thế {replaced} tệp trong {where}"
 
 msgid "Replaced 1 file in {where}"
 msgstr "Đã thay thế 1 tệp trong {where}"
+
+msgctxt "Paradev tool"
+msgid "Replaced environment"
+msgstr "Đã thay thế môi trường"
+
+msgctxt "Paradev tool"
+msgid "Replacing environment"
+msgstr "Đang thay thế môi trường"
 
 msgctxt "Paradev tool"
 msgid "Replied to comment"
@@ -17598,6 +17833,10 @@ msgstr "Đã khởi động lại 1 dịch vụ host"
 msgid "Restarted at {label}"
 msgstr "Đã khởi động lại với {label}"
 
+msgctxt "Paradev tool"
+msgid "Restarted workspace"
+msgstr "Đã khởi động lại workspace"
+
 msgid "Restarting"
 msgstr "Đang khởi động lại"
 
@@ -17618,6 +17857,10 @@ msgstr "Đang khởi động lại dịch vụ host…"
 
 msgid "Restarting the agent…"
 msgstr "Đang khởi động lại agent…"
+
+msgctxt "Paradev tool"
+msgid "Restarting workspace"
+msgstr "Đang khởi động lại workspace"
 
 msgid "Restarting…"
 msgstr "Đang khởi động lại…"
@@ -17683,6 +17926,18 @@ msgctxt "Paradev tool"
 msgid "Restored automation"
 msgstr "Đã khôi phục tự động hóa"
 
+msgctxt "Paradev tool"
+msgid "Restored environment"
+msgstr "Đã khôi phục môi trường"
+
+msgctxt "Paradev tool"
+msgid "Restored page"
+msgstr "Đã khôi phục trang"
+
+msgctxt "Paradev tool"
+msgid "Restored workspace"
+msgstr "Đã khôi phục workspace"
+
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "Đang khôi phục \"{workspaceName}\"…"
 
@@ -17692,6 +17947,18 @@ msgstr "Đang khôi phục tự động hóa"
 
 msgid "Restoring Claude's session"
 msgstr "Đang khôi phục phiên của Claude"
+
+msgctxt "Paradev tool"
+msgid "Restoring environment"
+msgstr "Đang khôi phục môi trường"
+
+msgctxt "Paradev tool"
+msgid "Restoring page"
+msgstr "Đang khôi phục trang"
+
+msgctxt "Paradev tool"
+msgid "Restoring workspace"
+msgstr "Đang khôi phục workspace"
 
 msgid "Restoring your session"
 msgstr "Đang khôi phục phiên của bạn"
@@ -17731,6 +17998,10 @@ msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Đã tiếp tục tự động hóa"
 
+msgctxt "Paradev tool"
+msgid "Resumed chat session"
+msgstr "Đã tiếp tục phiên chat"
+
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "Đang resume {0}…"
@@ -17741,6 +18012,10 @@ msgstr "Sẽ tiếp tục khi đặt lại"
 msgctxt "Paradev tool"
 msgid "Resuming automation"
 msgstr "Đang tiếp tục tự động hóa"
+
+msgctxt "Paradev tool"
+msgid "Resuming chat session"
+msgstr "Đang tiếp tục phiên chat"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Tiếp tục sau {resumeSeconds} giây"
@@ -18233,6 +18508,10 @@ msgstr "Đã lưu {name}"
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "Đã lưu {name}, nhưng không thể khởi động workspace thiết lập: {reason}"
 
+msgctxt "Paradev tool"
+msgid "Saved environment"
+msgstr "Đã lưu môi trường"
+
 msgid "Saved from a workspace"
 msgstr "Được lưu từ một workspace"
 
@@ -18254,6 +18533,10 @@ msgstr "Đang lưu checkpoint vào {name}..."
 
 msgid "Saving as an environment..."
 msgstr "Đang lưu làm môi trường..."
+
+msgctxt "Paradev tool"
+msgid "Saving environment"
+msgstr "Đang lưu môi trường"
 
 msgid "Saving its work and its chats…"
 msgstr "Đang lưu công việc và các cuộc trò chuyện của nó…"
@@ -18559,12 +18842,20 @@ msgctxt "shell intent"
 msgid "Searched"
 msgstr "Đã tìm"
 
+msgctxt "Paradev tool"
+msgid "Searched chat sessions"
+msgstr "Đã tìm kiếm các phiên chat"
+
 msgid "Searched for tooltip overrides"
 msgstr "Đã tìm các chỗ ghi đè tooltip"
 
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "Đang tìm"
+
+msgctxt "Paradev tool"
+msgid "Searching chat sessions"
+msgstr "Đang tìm kiếm các phiên chat"
 
 msgid "Searching for Kbd usages"
 msgstr "Đang tìm các chỗ dùng Kbd"
@@ -18883,6 +19174,10 @@ msgid "Sending a message to {what}"
 msgstr "Đang gửi tin nhắn tới {what}"
 
 msgctxt "Paradev tool"
+msgid "Sending feedback"
+msgstr "Đang gửi phản hồi"
+
+msgctxt "Paradev tool"
 msgid "Sending to chat session"
 msgstr "Đang gửi đến phiên trò chuyện"
 
@@ -18917,6 +19212,10 @@ msgstr "Giá trị nhạy cảm được mã hóa và không thể hiển thị 
 
 msgid "Sent"
 msgstr "Đã gửi"
+
+msgctxt "Paradev tool"
+msgid "Sent feedback"
+msgstr "Đã gửi phản hồi"
 
 #. placeholder {0}: grantee.email
 msgid "Sent the invite to {0} again"
@@ -19009,6 +19308,10 @@ msgstr "Đặt màu thành {0}"
 msgid "Set date"
 msgstr "Đặt ngày"
 
+msgctxt "Paradev tool"
+msgid "Set environment secrets"
+msgstr "Đã đặt secret của môi trường"
+
 msgid "Set group color"
 msgstr "Đặt màu nhóm"
 
@@ -19059,6 +19362,10 @@ msgstr "Thiết lập tổ chức của bạn để bắt đầu"
 msgid "Set up your tools"
 msgstr "Thiết lập công cụ của bạn"
 
+msgctxt "Paradev tool"
+msgid "Set workspace description"
+msgstr "Đã đặt mô tả workspace"
+
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Đặt lại một plugin đã cài thành Khả dụng thì mọi người vẫn giữ bản của mình; sau đó họ có thể gỡ. Không khả dụng sẽ gỡ nó."
 
@@ -19066,11 +19373,19 @@ msgctxt "Paradev tool"
 msgid "Setting automation prompt"
 msgstr "Đang đặt prompt tự động hóa"
 
+msgctxt "Paradev tool"
+msgid "Setting environment secrets"
+msgstr "Đang đặt secret của môi trường"
+
 msgid "Setting saved"
 msgstr "Đã lưu cài đặt"
 
 msgid "Setting up the new workspace…"
 msgstr "Đang thiết lập không gian làm việc mới…"
+
+msgctxt "Paradev tool"
+msgid "Setting workspace description"
+msgstr "Đang đặt mô tả workspace"
 
 msgid "Settings"
 msgstr "Cài đặt"
@@ -19186,6 +19501,14 @@ msgstr "Được chia sẻ với tôi"
 
 msgid "Shared with your organization"
 msgstr "Chia sẻ với tổ chức của bạn"
+
+msgctxt "Paradev tool"
+msgid "Shared workspace"
+msgstr "Đã chia sẻ workspace"
+
+msgctxt "Paradev tool"
+msgid "Sharing workspace"
+msgstr "Đang chia sẻ workspace"
 
 msgid "Sheet"
 msgstr "Sheet"
@@ -20334,11 +20657,19 @@ msgstr "Đã dừng do giới hạn sử dụng"
 msgid "Stopped moving {name}"
 msgstr "Đã dừng chuyển {name}"
 
+msgctxt "Paradev tool"
+msgid "Stopped page watch"
+msgstr "Đã dừng theo dõi trang"
+
 msgid "Stopped."
 msgstr "Đã dừng."
 
 msgid "Stopping an agent"
 msgstr "Đang dừng tác nhân"
+
+msgctxt "Paradev tool"
+msgid "Stopping page watch"
+msgstr "Đang dừng theo dõi trang"
 
 msgid "Stopping the agent in {what}"
 msgstr "Đang dừng tác nhân trong {what}"
@@ -22862,6 +23193,10 @@ msgctxt "Paradev tool"
 msgid "Updated automation"
 msgstr "Đã cập nhật tự động hóa"
 
+msgctxt "Paradev tool"
+msgid "Updated environment"
+msgstr "Đã cập nhật môi trường"
+
 #. placeholder {0}: previousVersion ?? "?"
 msgid "Updated just now from {0}."
 msgstr "Vừa cập nhật từ {0}."
@@ -22880,6 +23215,10 @@ msgstr "Cập nhật"
 msgctxt "Paradev tool"
 msgid "Updating automation"
 msgstr "Đang cập nhật tự động hóa"
+
+msgctxt "Paradev tool"
+msgid "Updating environment"
+msgstr "Đang cập nhật môi trường"
 
 msgctxt "Paradev tool"
 msgid "Updating task"
@@ -23311,6 +23650,14 @@ msgstr "VS Code"
 msgid "Wait for workspace setup before starting agents"
 msgstr "Chờ setup workspace xong rồi mới khởi động agent"
 
+msgctxt "Paradev tool"
+msgid "Waited for agent"
+msgstr "Đã chờ agent"
+
+msgctxt "Paradev tool"
+msgid "Waited for terminal output"
+msgstr "Đã chờ đầu ra terminal"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "Chờ CPU {0}% trong phút vừa qua"
@@ -23328,6 +23675,10 @@ msgstr "Đang chờ chỗ trống…"
 
 msgid "Waiting for activity data"
 msgstr "Đang chờ dữ liệu hoạt động"
+
+msgctxt "Paradev tool"
+msgid "Waiting for agent"
+msgstr "Đang chờ agent"
 
 msgid "Waiting for approval. Keep this dialog open."
 msgstr "Đang chờ phê duyệt. Hãy giữ hộp thoại này mở."
@@ -23349,6 +23700,10 @@ msgstr "Đang chờ review"
 
 msgid "Waiting for sign-in…"
 msgstr "Đang chờ đăng nhập…"
+
+msgctxt "Paradev tool"
+msgid "Waiting for terminal output"
+msgstr "Đang chờ đầu ra terminal"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Đang chờ tin nhắn đầu tiên của agent con…"
@@ -24333,9 +24688,6 @@ msgstr "bản cài đặt của bạn"
 
 msgid "Your Paradev access"
 msgstr "Quyền truy cập Paradev của bạn"
-
-msgid "Your Paradev download is starting."
-msgstr "Bản tải xuống Paradev của bạn đang bắt đầu."
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue to {connectorName}."
 msgstr "Phiên Paradev của bạn trong trình duyệt này đã hết hạn. Hãy đăng nhập lại để tiếp tục đến {connectorName}."

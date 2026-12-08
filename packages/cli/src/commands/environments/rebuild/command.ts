@@ -1,9 +1,8 @@
-import { boolean, CLIError, positional } from "@superset/cli-framework";
+import { boolean, positional } from "@superset/cli-framework";
+import { environmentsRebuild } from "@superset/tools/operations/environments/rebuild";
+import { withUncappedWait } from "@superset/tools/operations/wait-timeout";
 import { command } from "../../../lib/command";
-import { resolveEnvironment } from "../../../lib/environments";
-
-const POLL_MS = 5_000;
-const WAIT_MS = 15 * 60_000;
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description:
@@ -12,47 +11,13 @@ export default command({
 	options: {
 		wait: boolean().desc("Wait for the build to finish; exit 1 if it fails"),
 	},
-	run: async ({ ctx, args, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-		const { id } = await resolveEnvironment(
-			ctx.api,
-			organizationId,
-			args.environment as string,
-		);
-		const build = await ctx.api.environment.rebuild.mutate({
-			environmentId: id,
-		});
-		if (!options.wait) {
-			return { data: build, message: `Build ${build.id} started` };
-		}
-		const deadline = Date.now() + WAIT_MS;
-		let finished: typeof build | undefined;
-		while (!finished && Date.now() < deadline) {
-			await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-			const { builds } = await ctx.api.environment.builds.query({
-				environmentId: id,
-				limit: 5,
-			});
-			finished = builds.find(
-				(candidate) =>
-					candidate.id === build.id && candidate.status !== "running",
-			);
-		}
-		if (!finished) {
-			throw new CLIError(`Build ${build.id} is still running`);
-		}
-		if (finished.status === "failed") {
-			throw new CLIError(
-				`Build ${build.id} failed`,
-				finished.error ?? undefined,
-			);
-		}
-		return {
-			data: finished,
-			message: `Build ${build.id} succeeded; new workspaces start from it`,
-		};
-	},
+	run: async ({ ctx, args, options }) =>
+		runOperation(
+			withUncappedWait(environmentsRebuild, 15 * 60),
+			{
+				environmentId: args.environment as string,
+				wait: options.wait ?? undefined,
+			},
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		),
 });

@@ -3210,12 +3210,28 @@ msgctxt "Paradev tool"
 msgid "Archived automation"
 msgstr "Automatizace archivována"
 
+msgctxt "Paradev tool"
+msgid "Archived environment"
+msgstr "Prostředí archivováno"
+
+msgctxt "Paradev tool"
+msgid "Archived page"
+msgstr "Stránka archivována"
+
 msgid "Archived shown"
 msgstr "Archivované zobrazeny"
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Archivuji automatizaci"
+
+msgctxt "Paradev tool"
+msgid "Archiving environment"
+msgstr "Archivuji prostředí"
+
+msgctxt "Paradev tool"
+msgid "Archiving page"
+msgstr "Archivuji stránku"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Opravdu chcete tento soubor smazat? Tuto akci nelze vrátit zpět."
@@ -4329,6 +4345,10 @@ msgstr "Měnit nastavení ochrany soukromí"
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "Míra selhání změn na úrovni lidské éry nebo pod ní po dvě čtvrtletí po sobě."
 
+msgctxt "Paradev tool"
+msgid "Changed environment config"
+msgstr "Konfigurace prostředí změněna"
+
 msgid "Changelog"
 msgstr "Changelog"
 
@@ -4349,6 +4369,10 @@ msgstr "Vyžádány změny"
 
 msgid "Changes saved"
 msgstr "Změny uloženy"
+
+msgctxt "Paradev tool"
+msgid "Changing environment config"
+msgstr "Měním konfiguraci prostředí"
 
 msgid "Changing to {label}…"
 msgstr "Mění se na {label}…"
@@ -4945,8 +4969,16 @@ msgid "Closed"
 msgstr "Uzavřeno"
 
 msgctxt "Paradev tool"
+msgid "Closed chat session"
+msgstr "Chatovací relace zavřena"
+
+msgctxt "Paradev tool"
 msgid "Closed terminal"
 msgstr "Terminál zavřen"
+
+msgctxt "Paradev tool"
+msgid "Closing chat session"
+msgstr "Zavírám chatovací relaci"
 
 msgctxt "Paradev tool"
 msgid "Closing terminal"
@@ -6925,6 +6957,14 @@ msgid "Created ENG-142 Login fails on Safari"
 msgstr "Vytvořeno ENG-142: Přihlášení selhává v Safari"
 
 msgctxt "Paradev tool"
+msgid "Created environment"
+msgstr "Prostředí vytvořeno"
+
+msgctxt "Paradev tool"
+msgid "Created project"
+msgstr "Projekt vytvořen"
+
+msgctxt "Paradev tool"
 msgid "Created task"
 msgstr "Úkol vytvořen"
 
@@ -6955,8 +6995,16 @@ msgctxt "Paradev tool"
 msgid "Creating automation"
 msgstr "Vytvářím automatizaci"
 
+msgctxt "Paradev tool"
+msgid "Creating environment"
+msgstr "Vytvářím prostředí"
+
 msgid "Creating PR..."
 msgstr "Vytváření PR…"
+
+msgctxt "Paradev tool"
+msgid "Creating project"
+msgstr "Vytvářím projekt"
 
 msgid "Creating sandbox"
 msgstr "Vytvářím sandbox"
@@ -7437,11 +7485,19 @@ msgstr "Automatizace smazána"
 msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "Smazal(a) {deletedBy} {deletedWhen} · {deviceNames}"
 
+msgctxt "Paradev tool"
+msgid "Deleted environment variable"
+msgstr "Proměnná prostředí smazána"
+
 msgid "Deleted group \"{group}\""
 msgstr "Skupina „{group}“ smazána"
 
 msgid "deleted or unavailable, pick another"
 msgstr "smazán nebo nedostupný, vyberte jiný"
+
+msgctxt "Paradev tool"
+msgid "Deleted page"
+msgstr "Stránka smazána"
 
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "Smazané projekty lze obnovit po dobu 30 dnů, spolu s pracovními prostory, které byly smazány s nimi. Poté budou odstraněny; složka repozitáře a worktree s necommitnutými změnami zůstanou na disku."
@@ -7485,8 +7541,16 @@ msgctxt "Paradev tool"
 msgid "Deleting automation"
 msgstr "Mažu automatizaci"
 
+msgctxt "Paradev tool"
+msgid "Deleting environment variable"
+msgstr "Mažu proměnnou prostředí"
+
 msgid "Deleting organization..."
 msgstr "Mažu organizaci..."
+
+msgctxt "Paradev tool"
+msgid "Deleting page"
+msgstr "Mažu stránku"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -8098,6 +8162,14 @@ msgstr "K úhradě dnes"
 msgid "Duplicate"
 msgstr "Duplikovat"
 
+msgctxt "Paradev tool"
+msgid "Duplicated page"
+msgstr "Stránka duplikována"
+
+msgctxt "Paradev tool"
+msgid "Duplicating page"
+msgstr "Duplikuji stránku"
+
 msgid "Duration"
 msgstr "Trvání"
 
@@ -8641,6 +8713,14 @@ msgstr "Vysvětli, jak tento repozitář funguje…"
 
 msgid "Explain to me how this repository works"
 msgstr "Vysvětlit mi, jak tento repozitář funguje"
+
+msgctxt "Paradev tool"
+msgid "Explained agent state"
+msgstr "Stav agenta vysvětlen"
+
+msgctxt "Paradev tool"
+msgid "Explaining agent state"
+msgstr "Vysvětluji stav agenta"
 
 msgid "Explore"
 msgstr "Prozkoumat"
@@ -9833,6 +9913,9 @@ msgstr "Využijte Pro naplno"
 msgid "Get the mobile app"
 msgstr "Získat mobilní aplikaci"
 
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
+msgstr "Desktopová aplikace Paradev pro macOS a Linux, CLI a aplikace pro iOS a Android, s instalačními soubory posledních vydání desktopové aplikace."
+
 msgid "Gets an invite to join {organizationName}"
 msgstr "Dostane pozvánku do {organizationName}"
 
@@ -9841,6 +9924,10 @@ msgstr "Získávám přihlašovací kód z GitHubu…"
 
 msgid "Getting the device ready"
 msgstr "Připravuje se zařízení"
+
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "Získávám odkaz na pracovní prostor"
 
 msgid "Ghost"
 msgstr "Ghost"
@@ -10015,6 +10102,10 @@ msgstr "Google nebo jiný vyhledávač"
 
 msgid "Got it"
 msgstr "Rozumím"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "Odkaz na pracovní prostor získán"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Udělte systémová oprávnění, která Paradev potřebuje."
@@ -10629,11 +10720,19 @@ msgstr "Importováno {imported} z {0} worktree: {1}"
 msgid "Imported {joinedMessages}"
 msgstr "Importováno: {joinedMessages}"
 
+msgctxt "Paradev tool"
+msgid "Imported chat session"
+msgstr "Chatovací relace importována"
+
 msgid "Imported from Linear"
 msgstr "Importováno z Linearu"
 
 msgid "Imported to tasks"
 msgstr "Importováno do úkolů"
+
+msgctxt "Paradev tool"
+msgid "Importing chat session"
+msgstr "Importuji chatovací relaci"
 
 msgid "Importing..."
 msgstr "Importuji..."
@@ -11764,6 +11863,26 @@ msgid "Listed automations"
 msgstr "Automatizace vypsány"
 
 msgctxt "Paradev tool"
+msgid "Listed chat sessions"
+msgstr "Chatovací relace vypsány"
+
+msgctxt "Paradev tool"
+msgid "Listed environment builds"
+msgstr "Sestavení prostředí vypsána"
+
+msgctxt "Paradev tool"
+msgid "Listed environment repositories"
+msgstr "Repozitáře prostředí vypsány"
+
+msgctxt "Paradev tool"
+msgid "Listed environment secrets"
+msgstr "Tajné hodnoty prostředí vypsány"
+
+msgctxt "Paradev tool"
+msgid "Listed environments"
+msgstr "Prostředí vypsána"
+
+msgctxt "Paradev tool"
 msgid "Listed hosts"
 msgstr "Hosty vypsány"
 
@@ -11780,12 +11899,20 @@ msgid "Listed page versions"
 msgstr "Verze stránky vypsány"
 
 msgctxt "Paradev tool"
+msgid "Listed page watches"
+msgstr "Sledování stránek vypsána"
+
+msgctxt "Paradev tool"
 msgid "Listed pages"
 msgstr "Stránky vypsány"
 
 msgctxt "Paradev tool"
 msgid "Listed projects"
 msgstr "Projekty vypsány"
+
+msgctxt "Paradev tool"
+msgid "Listed pull requests"
+msgstr "Pull requesty vypsány"
 
 msgctxt "Paradev tool"
 msgid "Listed task statuses"
@@ -11802,6 +11929,10 @@ msgstr "Terminály vypsány"
 msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "Možnosti spouštěčů vypsány"
+
+msgctxt "Paradev tool"
+msgid "Listed workspace shares"
+msgstr "Sdílení pracovního prostoru vypsána"
 
 msgctxt "Paradev tool"
 msgid "Listed workspaces"
@@ -11836,6 +11967,26 @@ msgid "Listing automations"
 msgstr "Vypisuji automatizace"
 
 msgctxt "Paradev tool"
+msgid "Listing chat sessions"
+msgstr "Vypisuji chatovací relace"
+
+msgctxt "Paradev tool"
+msgid "Listing environment builds"
+msgstr "Vypisuji sestavení prostředí"
+
+msgctxt "Paradev tool"
+msgid "Listing environment repositories"
+msgstr "Vypisuji repozitáře prostředí"
+
+msgctxt "Paradev tool"
+msgid "Listing environment secrets"
+msgstr "Vypisuji tajné hodnoty prostředí"
+
+msgctxt "Paradev tool"
+msgid "Listing environments"
+msgstr "Vypisuji prostředí"
+
+msgctxt "Paradev tool"
 msgid "Listing hosts"
 msgstr "Vypisuji hosty"
 
@@ -11852,12 +12003,20 @@ msgid "Listing page versions"
 msgstr "Vypisuji verze stránky"
 
 msgctxt "Paradev tool"
+msgid "Listing page watches"
+msgstr "Vypisuji sledování stránek"
+
+msgctxt "Paradev tool"
 msgid "Listing pages"
 msgstr "Vypisuji stránky"
 
 msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "Vypisuji projekty"
+
+msgctxt "Paradev tool"
+msgid "Listing pull requests"
+msgstr "Vypisuji pull requesty"
 
 msgid "Listing sessions"
 msgstr "Vypisuji relace"
@@ -11880,6 +12039,10 @@ msgstr "Vypisuji terminály"
 msgctxt "Paradev tool"
 msgid "Listing trigger options"
 msgstr "Vypisuji možnosti spouštěčů"
+
+msgctxt "Paradev tool"
+msgid "Listing workspace shares"
+msgstr "Vypisuji sdílení pracovního prostoru"
 
 msgctxt "Paradev tool"
 msgid "Listing workspaces"
@@ -16465,6 +16628,14 @@ msgstr "Pushování…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Naplánujte opakující se práci podle rozvrhu nebo události. Agenti běží sami a výsledek skončí v pracovním prostoru, kde ho zkontrolujete."
 
+msgctxt "Paradev tool"
+msgid "Put workspace to sleep"
+msgstr "Pracovní prostor uspán"
+
+msgctxt "Paradev tool"
+msgid "Putting workspace to sleep"
+msgstr "Uspávám pracovní prostor"
+
 msgid "px"
 msgstr "px"
 
@@ -16646,6 +16817,10 @@ msgstr "Přečteny 3 soubory"
 msgid "Read a list of your most visited websites"
 msgstr "Číst seznam vašich nejnavštěvovanějších webů"
 
+msgctxt "Paradev tool"
+msgid "Read agent transcript"
+msgstr "Přepis agenta přečten"
+
 msgid "Read and change all your data on all websites"
 msgstr "Číst a měnit všechna vaše data na všech webech"
 
@@ -16684,6 +16859,10 @@ msgstr "Číst data, která kopírujete a vkládáte"
 
 msgid "Read deployment and build logs"
 msgstr "Čtení logů nasazení a buildů"
+
+msgctxt "Paradev tool"
+msgid "Read environment config"
+msgstr "Konfigurace prostředí přečtena"
 
 msgid "Read it on your phone"
 msgstr "Čtěte na telefonu"
@@ -16746,6 +16925,14 @@ msgstr "Přečíst průvodce nastavením"
 msgid "Read the source and every pull request."
 msgstr "Přečtěte si zdrojový kód a každý pull request."
 
+msgctxt "Paradev tool"
+msgid "Read workspace"
+msgstr "Pracovní prostor přečten"
+
+msgctxt "Paradev tool"
+msgid "Read workspace activity"
+msgstr "Aktivita pracovního prostoru přečtena"
+
 msgid "Read your browsing history"
 msgstr "Číst historii prohlížení"
 
@@ -16760,6 +16947,10 @@ msgid "Reading a session"
 msgstr "Čtu relaci"
 
 msgctxt "Paradev tool"
+msgid "Reading agent transcript"
+msgstr "Čtu přepis agenta"
+
+msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "Čtu automatizaci"
 
@@ -16770,6 +16961,10 @@ msgstr "Čtu prompt automatizace"
 msgctxt "Paradev tool"
 msgid "Reading chat session"
 msgstr "Čtu chatovou relaci"
+
+msgctxt "Paradev tool"
+msgid "Reading environment config"
+msgstr "Čtu konfiguraci prostředí"
 
 msgctxt "Paradev tool"
 msgid "Reading page"
@@ -16792,6 +16987,14 @@ msgstr "Čte se stránka"
 
 msgid "Reading usage…"
 msgstr "Načítání využití…"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace"
+msgstr "Čtu pracovní prostor"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace activity"
+msgstr "Čtu aktivitu pracovního prostoru"
 
 msgid "Reading your local usage…"
 msgstr "Načítám vaše lokální využití…"
@@ -16843,6 +17046,14 @@ msgstr "Rebase a sloučit"
 
 msgid "Rebuild environment"
 msgstr "Znovu sestavit prostředí"
+
+msgctxt "Paradev tool"
+msgid "Rebuilding environment"
+msgstr "Znovu sestavuji prostředí"
+
+msgctxt "Paradev tool"
+msgid "Rebuilt environment"
+msgstr "Prostředí znovu sestaveno"
 
 msgid "Recall what was said in meetings"
 msgstr "Připomeňte si, co zaznělo na schůzkách"
@@ -17213,6 +17424,10 @@ msgstr "Odebráno: {name}"
 msgid "Removed {removedLabel}."
 msgstr "{removedLabel} odebrán."
 
+msgctxt "Paradev tool"
+msgid "Removed environment config key"
+msgstr "Klíč konfigurace prostředí odebrán"
+
 msgid "Removed from the merge queue"
 msgstr "Odebráno z fronty slučování"
 
@@ -17220,8 +17435,16 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Úložiště stránky odebráno"
 
+msgctxt "Paradev tool"
+msgid "Removed workspace share"
+msgstr "Sdílení pracovního prostoru odebráno"
+
 msgid "Removes this agent from this device only."
 msgstr "Odebere tohoto agenta jen z tohoto zařízení."
+
+msgctxt "Paradev tool"
+msgid "Removing environment config key"
+msgstr "Odebírám klíč konfigurace prostředí"
 
 msgid "Removing member..."
 msgstr "Odebírám člena..."
@@ -17232,6 +17455,10 @@ msgstr "Odebírám úložiště stránky"
 
 msgid "Removing terminal..."
 msgstr "Odebírám terminál..."
+
+msgctxt "Paradev tool"
+msgid "Removing workspace share"
+msgstr "Odebírám sdílení pracovního prostoru"
 
 msgid "Rename"
 msgstr "Přejmenovat"
@@ -17336,6 +17563,14 @@ msgstr "Nahrazeno {replaced} souborů v {where}"
 
 msgid "Replaced 1 file in {where}"
 msgstr "Nahrazen 1 soubor v {where}"
+
+msgctxt "Paradev tool"
+msgid "Replaced environment"
+msgstr "Prostředí nahrazeno"
+
+msgctxt "Paradev tool"
+msgid "Replacing environment"
+msgstr "Nahrazuji prostředí"
 
 msgctxt "Paradev tool"
 msgid "Replied to comment"
@@ -17598,6 +17833,10 @@ msgstr "Restartována 1 host service"
 msgid "Restarted at {label}"
 msgstr "Restartováno ve velikosti {label}"
 
+msgctxt "Paradev tool"
+msgid "Restarted workspace"
+msgstr "Pracovní prostor restartován"
+
 msgid "Restarting"
 msgstr "Restartování"
 
@@ -17618,6 +17857,10 @@ msgstr "Restartuji služby hosta…"
 
 msgid "Restarting the agent…"
 msgstr "Restartuje se agent…"
+
+msgctxt "Paradev tool"
+msgid "Restarting workspace"
+msgstr "Restartuji pracovní prostor"
 
 msgid "Restarting…"
 msgstr "Restartuje se…"
@@ -17683,6 +17926,18 @@ msgctxt "Paradev tool"
 msgid "Restored automation"
 msgstr "Automatizace obnovena"
 
+msgctxt "Paradev tool"
+msgid "Restored environment"
+msgstr "Prostředí obnoveno"
+
+msgctxt "Paradev tool"
+msgid "Restored page"
+msgstr "Stránka obnovena"
+
+msgctxt "Paradev tool"
+msgid "Restored workspace"
+msgstr "Pracovní prostor obnoven"
+
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "Obnovuji „{workspaceName}“…"
 
@@ -17692,6 +17947,18 @@ msgstr "Obnovuji automatizaci"
 
 msgid "Restoring Claude's session"
 msgstr "Obnovování relace Claude"
+
+msgctxt "Paradev tool"
+msgid "Restoring environment"
+msgstr "Obnovuji prostředí"
+
+msgctxt "Paradev tool"
+msgid "Restoring page"
+msgstr "Obnovuji stránku"
+
+msgctxt "Paradev tool"
+msgid "Restoring workspace"
+msgstr "Obnovuji pracovní prostor"
 
 msgid "Restoring your session"
 msgstr "Obnovuji vaši relaci"
@@ -17731,6 +17998,10 @@ msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "Pozastavení automatizace zrušeno"
 
+msgctxt "Paradev tool"
+msgid "Resumed chat session"
+msgstr "Chatovací relace navázána"
+
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "Obnovuji {0}…"
@@ -17741,6 +18012,10 @@ msgstr "Pokračuje po obnovení"
 msgctxt "Paradev tool"
 msgid "Resuming automation"
 msgstr "Ruším pozastavení automatizace"
+
+msgctxt "Paradev tool"
+msgid "Resuming chat session"
+msgstr "Navazuji na chatovací relaci"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Pokračování za {resumeSeconds} s"
@@ -18233,6 +18508,10 @@ msgstr "Uloženo: {name}"
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "{name} uloženo, ale jeho pracovní prostor pro nastavení se nepodařilo spustit: {reason}"
 
+msgctxt "Paradev tool"
+msgid "Saved environment"
+msgstr "Prostředí uloženo"
+
 msgid "Saved from a workspace"
 msgstr "Uloženo z pracovního prostoru"
 
@@ -18254,6 +18533,10 @@ msgstr "Ukládání checkpointu do {name}..."
 
 msgid "Saving as an environment..."
 msgstr "Ukládání jako prostředí..."
+
+msgctxt "Paradev tool"
+msgid "Saving environment"
+msgstr "Ukládám prostředí"
 
 msgid "Saving its work and its chats…"
 msgstr "Ukládání jeho práce a chatů…"
@@ -18559,12 +18842,20 @@ msgctxt "shell intent"
 msgid "Searched"
 msgstr "Vyhledáno"
 
+msgctxt "Paradev tool"
+msgid "Searched chat sessions"
+msgstr "Chatovací relace prohledány"
+
 msgid "Searched for tooltip overrides"
 msgstr "Hledány přepisy tooltipů"
 
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "Hledání"
+
+msgctxt "Paradev tool"
+msgid "Searching chat sessions"
+msgstr "Prohledávám chatovací relace"
 
 msgid "Searching for Kbd usages"
 msgstr "Hledám použití Kbd"
@@ -18883,6 +19174,10 @@ msgid "Sending a message to {what}"
 msgstr "Odesílá se zpráva do {what}"
 
 msgctxt "Paradev tool"
+msgid "Sending feedback"
+msgstr "Odesílám zpětnou vazbu"
+
+msgctxt "Paradev tool"
 msgid "Sending to chat session"
 msgstr "Odesílám do chatové relace"
 
@@ -18917,6 +19212,10 @@ msgstr "Citlivé hodnoty jsou šifrované a po uložení je nelze zobrazit."
 
 msgid "Sent"
 msgstr "Odesláno"
+
+msgctxt "Paradev tool"
+msgid "Sent feedback"
+msgstr "Zpětná vazba odeslána"
 
 #. placeholder {0}: grantee.email
 msgid "Sent the invite to {0} again"
@@ -19009,6 +19308,10 @@ msgstr "Nastavit barvu na {0}"
 msgid "Set date"
 msgstr "Nastavit datum"
 
+msgctxt "Paradev tool"
+msgid "Set environment secrets"
+msgstr "Tajné hodnoty prostředí nastaveny"
+
 msgid "Set group color"
 msgstr "Nastavit barvu skupiny"
 
@@ -19059,6 +19362,10 @@ msgstr "Nastavte si organizaci a můžete začít"
 msgid "Set up your tools"
 msgstr "Nastavte si nástroje"
 
+msgctxt "Paradev tool"
+msgid "Set workspace description"
+msgstr "Popis pracovního prostoru nastaven"
+
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "Když nainstalovaný plugin vrátíte na Dostupné, všem zůstane jejich kopie; pak ji mohou odebrat. Nedostupné ho odebere."
 
@@ -19066,11 +19373,19 @@ msgctxt "Paradev tool"
 msgid "Setting automation prompt"
 msgstr "Nastavuji prompt automatizace"
 
+msgctxt "Paradev tool"
+msgid "Setting environment secrets"
+msgstr "Nastavuji tajné hodnoty prostředí"
+
 msgid "Setting saved"
 msgstr "Nastavení uloženo"
 
 msgid "Setting up the new workspace…"
 msgstr "Připravuje se nový pracovní prostor…"
+
+msgctxt "Paradev tool"
+msgid "Setting workspace description"
+msgstr "Nastavuji popis pracovního prostoru"
 
 msgid "Settings"
 msgstr "Nastavení"
@@ -19186,6 +19501,14 @@ msgstr "Sdíleno se mnou"
 
 msgid "Shared with your organization"
 msgstr "Sdíleno s vaší organizací"
+
+msgctxt "Paradev tool"
+msgid "Shared workspace"
+msgstr "Pracovní prostor nasdílen"
+
+msgctxt "Paradev tool"
+msgid "Sharing workspace"
+msgstr "Sdílím pracovní prostor"
 
 msgid "Sheet"
 msgstr "Sheet"
@@ -20334,11 +20657,19 @@ msgstr "Zastaveno limitem využití"
 msgid "Stopped moving {name}"
 msgstr "Přesun {name} byl zastaven"
 
+msgctxt "Paradev tool"
+msgid "Stopped page watch"
+msgstr "Sledování stránky zastaveno"
+
 msgid "Stopped."
 msgstr "Zastaveno."
 
 msgid "Stopping an agent"
 msgstr "Zastavuje se agent"
+
+msgctxt "Paradev tool"
+msgid "Stopping page watch"
+msgstr "Zastavuji sledování stránky"
 
 msgid "Stopping the agent in {what}"
 msgstr "Zastavuje se agent v {what}"
@@ -22862,6 +23193,10 @@ msgctxt "Paradev tool"
 msgid "Updated automation"
 msgstr "Automatizace aktualizována"
 
+msgctxt "Paradev tool"
+msgid "Updated environment"
+msgstr "Prostředí aktualizováno"
+
 #. placeholder {0}: previousVersion ?? "?"
 msgid "Updated just now from {0}."
 msgstr "Právě aktualizováno z {0}."
@@ -22880,6 +23215,10 @@ msgstr "Aktualizace"
 msgctxt "Paradev tool"
 msgid "Updating automation"
 msgstr "Aktualizuji automatizaci"
+
+msgctxt "Paradev tool"
+msgid "Updating environment"
+msgstr "Aktualizuji prostředí"
 
 msgctxt "Paradev tool"
 msgid "Updating task"
@@ -23311,6 +23650,14 @@ msgstr "VS Code"
 msgid "Wait for workspace setup before starting agents"
 msgstr "Před spuštěním agentů počkat na setup pracovního prostoru"
 
+msgctxt "Paradev tool"
+msgid "Waited for agent"
+msgstr "Čekání na agenta dokončeno"
+
+msgctxt "Paradev tool"
+msgid "Waited for terminal output"
+msgstr "Čekání na výstup terminálu dokončeno"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "Čekání na CPU {0} % poslední minuty"
@@ -23328,6 +23675,10 @@ msgstr "Čeká se na volné místo…"
 
 msgid "Waiting for activity data"
 msgstr "Čeká se na data o aktivitě"
+
+msgctxt "Paradev tool"
+msgid "Waiting for agent"
+msgstr "Čekám na agenta"
 
 msgid "Waiting for approval. Keep this dialog open."
 msgstr "Čeká se na schválení. Nechte tento dialog otevřený."
@@ -23349,6 +23700,10 @@ msgstr "Čeká na revizi"
 
 msgid "Waiting for sign-in…"
 msgstr "Čeká se na přihlášení…"
+
+msgctxt "Paradev tool"
+msgid "Waiting for terminal output"
+msgstr "Čekám na výstup terminálu"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Čekání na první zprávu subagenta…"
@@ -24333,9 +24688,6 @@ msgstr "vaše vlastní instalace"
 
 msgid "Your Paradev access"
 msgstr "Váš přístup k Paradev"
-
-msgid "Your Paradev download is starting."
-msgstr "Vaše stahování Paradevu se spouští."
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue to {connectorName}."
 msgstr "Vaše relace Paradev v tomto prohlížeči vypršela. Přihlaste se znovu a pokračujte do {connectorName}."

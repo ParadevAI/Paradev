@@ -223,6 +223,287 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 		running: msg({ message: "Listing hosts", context: "Paradev tool" }),
 		settled: msg({ message: "Listed hosts", context: "Paradev tool" }),
 	},
+	feedback_submit: {
+		running: msg({ message: "Sending feedback", context: "Paradev tool" }),
+		settled: msg({ message: "Sent feedback", context: "Paradev tool" }),
+	},
+	projects_create: {
+		running: msg({ message: "Creating project", context: "Paradev tool" }),
+		settled: msg({ message: "Created project", context: "Paradev tool" }),
+	},
+	pages_archive: {
+		running: msg({ message: "Archiving page", context: "Paradev tool" }),
+		settled: msg({ message: "Archived page", context: "Paradev tool" }),
+	},
+	pages_delete: {
+		running: msg({ message: "Deleting page", context: "Paradev tool" }),
+		settled: msg({ message: "Deleted page", context: "Paradev tool" }),
+	},
+	pages_duplicate: {
+		running: msg({ message: "Duplicating page", context: "Paradev tool" }),
+		settled: msg({ message: "Duplicated page", context: "Paradev tool" }),
+	},
+	pages_unarchive: {
+		running: msg({ message: "Restoring page", context: "Paradev tool" }),
+		settled: msg({ message: "Restored page", context: "Paradev tool" }),
+	},
+	pages_watch_list: {
+		running: msg({ message: "Listing page watches", context: "Paradev tool" }),
+		settled: msg({ message: "Listed page watches", context: "Paradev tool" }),
+	},
+	pages_watch_stop: {
+		running: msg({ message: "Stopping page watch", context: "Paradev tool" }),
+		settled: msg({ message: "Stopped page watch", context: "Paradev tool" }),
+	},
+	environments_archive: {
+		running: msg({ message: "Archiving environment", context: "Paradev tool" }),
+		settled: msg({ message: "Archived environment", context: "Paradev tool" }),
+	},
+	environments_builds: {
+		running: msg({
+			message: "Listing environment builds",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Listed environment builds",
+			context: "Paradev tool",
+		}),
+	},
+	environments_create: {
+		running: msg({ message: "Creating environment", context: "Paradev tool" }),
+		settled: msg({ message: "Created environment", context: "Paradev tool" }),
+	},
+	environments_list: {
+		running: msg({ message: "Listing environments", context: "Paradev tool" }),
+		settled: msg({ message: "Listed environments", context: "Paradev tool" }),
+	},
+	environments_rebuild: {
+		running: msg({
+			message: "Rebuilding environment",
+			context: "Paradev tool",
+		}),
+		settled: msg({ message: "Rebuilt environment", context: "Paradev tool" }),
+	},
+	environments_replace: {
+		running: msg({ message: "Replacing environment", context: "Paradev tool" }),
+		settled: msg({ message: "Replaced environment", context: "Paradev tool" }),
+	},
+	environments_repos: {
+		running: msg({
+			message: "Listing environment repositories",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Listed environment repositories",
+			context: "Paradev tool",
+		}),
+	},
+	environments_restore: {
+		running: msg({ message: "Restoring environment", context: "Paradev tool" }),
+		settled: msg({ message: "Restored environment", context: "Paradev tool" }),
+	},
+	environments_save: {
+		running: msg({ message: "Saving environment", context: "Paradev tool" }),
+		settled: msg({ message: "Saved environment", context: "Paradev tool" }),
+	},
+	environments_update: {
+		running: msg({ message: "Updating environment", context: "Paradev tool" }),
+		settled: msg({ message: "Updated environment", context: "Paradev tool" }),
+	},
+	environments_config_get: {
+		running: msg({
+			message: "Reading environment config",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Read environment config",
+			context: "Paradev tool",
+		}),
+	},
+	environments_config_set: {
+		running: msg({
+			message: "Changing environment config",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Changed environment config",
+			context: "Paradev tool",
+		}),
+	},
+	environments_config_unset: {
+		running: msg({
+			message: "Removing environment config key",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Removed environment config key",
+			context: "Paradev tool",
+		}),
+	},
+	environments_secrets_delete: {
+		running: msg({
+			message: "Deleting environment variable",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Deleted environment variable",
+			context: "Paradev tool",
+		}),
+	},
+	environments_secrets_list: {
+		running: msg({
+			message: "Listing environment secrets",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Listed environment secrets",
+			context: "Paradev tool",
+		}),
+	},
+	environments_secrets_set: {
+		running: msg({
+			message: "Setting environment secrets",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Set environment secrets",
+			context: "Paradev tool",
+		}),
+	},
+	workspaces_activity: {
+		running: msg({
+			message: "Reading workspace activity",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Read workspace activity",
+			context: "Paradev tool",
+		}),
+	},
+	workspaces_description_set: {
+		running: msg({
+			message: "Setting workspace description",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Set workspace description",
+			context: "Paradev tool",
+		}),
+	},
+	workspaces_get: {
+		running: msg({ message: "Reading workspace", context: "Paradev tool" }),
+		settled: msg({ message: "Read workspace", context: "Paradev tool" }),
+	},
+	workspaces_open: {
+		running: msg({
+			message: "Getting workspace link",
+			context: "Paradev tool",
+		}),
+		settled: msg({ message: "Got workspace link", context: "Paradev tool" }),
+	},
+	workspaces_pull_requests: {
+		running: msg({ message: "Listing pull requests", context: "Paradev tool" }),
+		settled: msg({ message: "Listed pull requests", context: "Paradev tool" }),
+	},
+	workspaces_restart: {
+		running: msg({ message: "Restarting workspace", context: "Paradev tool" }),
+		settled: msg({ message: "Restarted workspace", context: "Paradev tool" }),
+	},
+	workspaces_share_add: {
+		running: msg({ message: "Sharing workspace", context: "Paradev tool" }),
+		settled: msg({ message: "Shared workspace", context: "Paradev tool" }),
+	},
+	workspaces_share_list: {
+		running: msg({
+			message: "Listing workspace shares",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Listed workspace shares",
+			context: "Paradev tool",
+		}),
+	},
+	workspaces_share_remove: {
+		running: msg({
+			message: "Removing workspace share",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Removed workspace share",
+			context: "Paradev tool",
+		}),
+	},
+	workspaces_sleep: {
+		running: msg({
+			message: "Putting workspace to sleep",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Put workspace to sleep",
+			context: "Paradev tool",
+		}),
+	},
+	workspaces_unarchive: {
+		running: msg({ message: "Restoring workspace", context: "Paradev tool" }),
+		settled: msg({ message: "Restored workspace", context: "Paradev tool" }),
+	},
+	terminals_wait: {
+		running: msg({
+			message: "Waiting for terminal output",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Waited for terminal output",
+			context: "Paradev tool",
+		}),
+	},
+	sessions_close: {
+		running: msg({ message: "Closing chat session", context: "Paradev tool" }),
+		settled: msg({ message: "Closed chat session", context: "Paradev tool" }),
+	},
+	sessions_import: {
+		running: msg({
+			message: "Importing chat session",
+			context: "Paradev tool",
+		}),
+		settled: msg({ message: "Imported chat session", context: "Paradev tool" }),
+	},
+	sessions_list: {
+		running: msg({ message: "Listing chat sessions", context: "Paradev tool" }),
+		settled: msg({ message: "Listed chat sessions", context: "Paradev tool" }),
+	},
+	sessions_resume: {
+		running: msg({ message: "Resuming chat session", context: "Paradev tool" }),
+		settled: msg({ message: "Resumed chat session", context: "Paradev tool" }),
+	},
+	sessions_search: {
+		running: msg({
+			message: "Searching chat sessions",
+			context: "Paradev tool",
+		}),
+		settled: msg({
+			message: "Searched chat sessions",
+			context: "Paradev tool",
+		}),
+	},
+	agents_explain: {
+		running: msg({
+			message: "Explaining agent state",
+			context: "Paradev tool",
+		}),
+		settled: msg({ message: "Explained agent state", context: "Paradev tool" }),
+	},
+	agents_read: {
+		running: msg({
+			message: "Reading agent transcript",
+			context: "Paradev tool",
+		}),
+		settled: msg({ message: "Read agent transcript", context: "Paradev tool" }),
+	},
+	agents_wait: {
+		running: msg({ message: "Waiting for agent", context: "Paradev tool" }),
+		settled: msg({ message: "Waited for agent", context: "Paradev tool" }),
+	},
 };
 
 export type ParadevToolChip = {
