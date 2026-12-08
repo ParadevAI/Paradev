@@ -2,13 +2,13 @@
 
 import { Trans } from "@lingui/react/macro";
 import { PageLink } from "../PageLink";
+import { Section } from "../Section";
 import { Alert, AlertTitle } from "../ui/alert";
 import { AllowanceCard } from "./components/AllowanceCard";
 import { MemberSummary } from "./components/MemberSummary";
 import { PageHeader } from "./components/PageHeader";
 import { PeriodPicker } from "./components/PeriodPicker";
 import { QueryStatus } from "./components/QueryStatus";
-import { Section } from "./components/Section";
 import { UsageByDay } from "./components/UsageByDay";
 import { UsageByPerson } from "./components/UsageByPerson";
 import { WorkspacesTable } from "./components/WorkspacesTable";

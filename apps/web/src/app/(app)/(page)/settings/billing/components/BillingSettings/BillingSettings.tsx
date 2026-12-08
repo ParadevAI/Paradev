@@ -112,7 +112,7 @@ export function BillingSettings({
 
 	return (
 		<div className="mx-auto max-w-4xl space-y-10">
-			<h2 className="text-xl font-medium">
+			<h2 className="text-xl font-semibold">
 				<Trans>Billing</Trans>
 			</h2>
 

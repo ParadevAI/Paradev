@@ -3,6 +3,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import { Area, AreaChart } from "recharts";
+import { Section } from "../../../Section";
 import { type ChartConfig, ChartContainer } from "../../../ui/chart";
 import { Progress } from "../../../ui/progress";
 import {
@@ -18,7 +19,6 @@ import type { CloudQuery, CloudUsage, CloudUsageLink } from "../../types";
 import type { Priced } from "../../utils/priced";
 import { Person } from "../Person";
 import { QueryStatus } from "../QueryStatus";
-import { Section } from "../Section";
 import { utcDays } from "./utils/utcDays";
 
 interface UsageByPersonProps {

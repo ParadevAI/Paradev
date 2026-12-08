@@ -3,6 +3,7 @@ import { formatDate as formatLocaleDate } from "@superset/i18n/format";
 import { useFormat } from "@superset/i18n/react";
 import { HiArrowTopRightOnSquare } from "react-icons/hi2";
 import { cn } from "../../lib/utils";
+import { Section } from "../Section";
 import { Badge } from "../ui/badge";
 import type { InvoiceSummary } from "./types";
 
@@ -23,10 +24,7 @@ export function RecentInvoices({ invoices, onOpen }: RecentInvoicesProps) {
 	}
 
 	return (
-		<div>
-			<h3 className="text-sm font-medium mb-2">
-				<Trans>Recent invoices</Trans>
-			</h3>
+		<Section title={<Trans>Recent invoices</Trans>}>
 			<div className="divide-y divide-border">
 				{invoices.map((invoice) => (
 					<div
@@ -83,6 +81,6 @@ export function RecentInvoices({ invoices, onOpen }: RecentInvoicesProps) {
 					</div>
 				))}
 			</div>
-		</div>
+		</Section>
 	);
 }

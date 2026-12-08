@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { formatDate } from "@superset/i18n/format";
 import type { PlanTier } from "@superset/shared/billing";
 import type { ReactNode } from "react";
+import { Section } from "../Section";
 
 interface CurrentPlanProps {
 	plan: PlanTier;
@@ -42,10 +43,7 @@ export function CurrentPlan({
 					: null;
 
 	return (
-		<section className="space-y-2">
-			<h3 className="text-sm font-medium">
-				<Trans context="billing">Plan</Trans>
-			</h3>
+		<Section title={<Trans context="billing">Plan</Trans>}>
 			<div className="flex items-center justify-between gap-8">
 				<div className="min-w-0">
 					<div className="text-sm font-medium">
@@ -57,6 +55,6 @@ export function CurrentPlan({
 				</div>
 				<div className="shrink-0">{children}</div>
 			</div>
-		</section>
+		</Section>
 	);
 }
