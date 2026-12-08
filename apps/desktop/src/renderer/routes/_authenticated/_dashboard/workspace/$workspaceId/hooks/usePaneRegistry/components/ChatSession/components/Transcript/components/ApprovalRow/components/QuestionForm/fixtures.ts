@@ -61,6 +61,55 @@ const BRANCH_OTHER: FormField = {
 	title: "Other",
 };
 
+const RETRY: FormField = {
+	id: "retry",
+	input: "single",
+	title: "Retry",
+	description:
+		"How many times should the service retry a stranded session before it gives up?",
+	options: [
+		{
+			value: "three",
+			label: "Three times",
+			description: "Retry with backoff.",
+		},
+		{ value: "never", label: "Never", description: "Fail at once." },
+	],
+};
+const LOCATION: FormField = {
+	id: "location",
+	input: "single",
+	title: "Location",
+	description: "Where should the recovery notes live so both teams find them?",
+	options: [
+		{
+			value: "docs",
+			label: "docs/recovery.md",
+			description: "A document in the top-level docs folder.",
+		},
+		{
+			value: "readme",
+			label: "packages/host-service/README.md",
+			description: "In the service package README.",
+		},
+	],
+};
+const LOCATION_OTHER: FormField = {
+	id: "location_custom",
+	input: "text",
+	title: "Other",
+};
+
+export const pathForm: Form = {
+	message: "Recovery notes",
+	fields: [
+		RETRY,
+		{ id: "retry_custom", input: "text", title: "Other" },
+		LOCATION,
+		LOCATION_OTHER,
+	],
+};
+
 export const shortForm: Form = {
 	message: "Pick a rollout",
 	fields: [ROLLOUT, { ...TARGETS, title: "Targets" }],
@@ -81,6 +130,10 @@ export const singleForm: Form = {
 		"How should we run the training plan for the new model before the evaluation window closes on Friday?",
 	fields: [LONG_QUESTION],
 };
+
+export function pending(form: Form): ApprovalRequest {
+	return { ...answered(form, {}), status: "pending", decision: undefined };
+}
 
 export function answered(form: Form, values: FormValues): ApprovalRequest {
 	return {
