@@ -23,8 +23,12 @@ function visibleChildren(element: Element): Element[] {
 	});
 }
 
-/** Every element of `card` stays inside its rect. A clipping descendant counts as one box. */
-export function expectInsideBox(card: Element) {
+function describe(element: Element): string {
+	return `${element.tagName.toLowerCase()} "${element.textContent?.slice(0, 40)}"`;
+}
+
+/** Elements of `card` outside its rect. A clipping descendant counts as one box. */
+export function findOutsideBox(card: Element): string[] {
 	const box = card.getBoundingClientRect();
 	const escaped: string[] = [];
 	const walk = (element: Element) => {
@@ -34,19 +38,22 @@ export function expectInsideBox(card: Element) {
 				child.clientWidth > 0 &&
 				child.scrollWidth > child.clientWidth + TOLERANCE_PX;
 			if (outside(box, child.getBoundingClientRect()) || textOverflows) {
-				escaped.push(
-					`${child.tagName.toLowerCase()} "${child.textContent?.slice(0, 40)}"`,
-				);
+				escaped.push(describe(child));
 			}
 			if (!clips(child)) walk(child);
 		}
 	};
 	walk(card);
-	expect(escaped, "elements outside their card").toEqual([]);
+	return escaped;
 }
 
-/** Text of more than a few words never wraps one word per line. */
-export function expectNoSqueezedText(root: Element, minWidthPx = 64) {
+/** Every element of `card` stays inside its rect. A clipping descendant counts as one box. */
+export function expectInsideBox(card: Element) {
+	expect(findOutsideBox(card), "elements outside their card").toEqual([]);
+}
+
+/** Text of more than a few words that is narrower than `minWidthPx`. */
+export function findSqueezedText(root: Element, minWidthPx = 64): string[] {
 	const squeezed: string[] = [];
 	for (const element of root.querySelectorAll("*")) {
 		const ownText = Array.from(element.childNodes)
@@ -58,14 +65,25 @@ export function expectNoSqueezedText(root: Element, minWidthPx = 64) {
 		const { width } = element.getBoundingClientRect();
 		if (width > 0 && width < minWidthPx) squeezed.push(ownText.slice(0, 40));
 	}
-	expect(squeezed, "text squeezed narrower than its minimum").toEqual([]);
+	return squeezed;
+}
+
+/** Text of more than a few words never wraps one word per line. */
+export function expectNoSqueezedText(root: Element, minWidthPx = 64) {
+	expect(
+		findSqueezedText(root, minWidthPx),
+		"text squeezed narrower than its minimum",
+	).toEqual([]);
+}
+
+/** How many pixels the page scrolls sideways. */
+export function findPageScroll(): number {
+	const page = document.scrollingElement ?? document.documentElement;
+	return Math.max(0, page.scrollWidth - page.clientWidth);
 }
 
 export function expectNoPageScroll() {
-	const page = document.scrollingElement ?? document.documentElement;
-	expect(page.scrollWidth, "horizontal page scroll").toBeLessThanOrEqual(
-		page.clientWidth,
-	);
+	expect(findPageScroll(), "horizontal page scroll").toBe(0);
 }
 
 /** All three layout checks on one card, and the card inside its pane when one is given. */
@@ -74,6 +92,31 @@ export function expectSoundLayout(card: Element, pane?: Element | null) {
 	if (pane && pane !== card) expectInsideBox(pane);
 	expectNoSqueezedText(card);
 	expectNoPageScroll();
+}
+
+export type LayoutCheck = "inside-box" | "squeezed-text" | "page-scroll";
+
+export interface LayoutProblem {
+	check: LayoutCheck;
+	element: string;
+}
+
+/** The checks of `expectSoundLayout` on `root`, as a list instead of a failure. */
+export function findLayoutProblems(root: Element): LayoutProblem[] {
+	const scroll = findPageScroll();
+	return [
+		...findOutsideBox(root).map((element) => ({
+			check: "inside-box" as const,
+			element,
+		})),
+		...findSqueezedText(root).map((element) => ({
+			check: "squeezed-text" as const,
+			element,
+		})),
+		...(scroll > 0
+			? [{ check: "page-scroll" as const, element: `page, ${scroll}px wide` }]
+			: []),
+	];
 }
 
 /** Tab from the page start until `target` has focus. */
