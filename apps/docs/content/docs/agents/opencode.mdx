@@ -5,7 +5,7 @@ description: Run OpenCode in parallel workspaces, in a terminal or as a chat, wi
 
 ## Overview
 
-OpenCode runs in Paradev in a terminal or as a chat. Each session runs in its own workspace, with its own Git worktree, on your own OpenCode login and model providers. Paradev never proxies model calls.
+OpenCode runs in Paradev in a terminal or as a chat. Each workspace has its own Git worktree, and OpenCode runs on your own OpenCode login and model providers. Paradev never proxies model calls.
 
 ## Install
 
@@ -15,7 +15,7 @@ Install the OpenCode CLI:
 npm i -g opencode-ai@latest
 ```
 
-Then pick **OpenCode** as the agent when you create a workspace.
+Then pick **OpenCode** as the agent when you create a workspace on your machine.
 
 ## Launch
 
@@ -27,7 +27,7 @@ opencode
 
 When you give a prompt, Paradev passes it with `opencode --prompt`. To change the command, open **Settings → Agents → OpenCode**.
 
-Your OpenCode login, config, and MCP servers apply as usual. Paradev adds its own config directory through `OPENCODE_CONFIG_DIR`, with a plugin that reports the session status. To sign in to a provider, run `opencode auth login`.
+Your OpenCode login, and the config and MCP servers in `~/.config/opencode` and your project's `opencode.json`, apply as usual. Paradev sets `OPENCODE_CONFIG_DIR` to its own config directory, which holds a plugin that reports the session status. To sign in to a provider, run `opencode auth login`.
 
 ## Chat
 
