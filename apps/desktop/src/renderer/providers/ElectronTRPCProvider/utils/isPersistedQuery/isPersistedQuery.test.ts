@@ -21,6 +21,7 @@ describe("isPersistedQuery", () => {
 		expect(
 			persisted(trpc("cloudWorkspace.list", { organizationId: "o" })),
 		).toBe(true);
+		expect(persisted(trpc("cloudWorkspace.gateOrigin"))).toBe(true);
 		expect(persisted(trpc("page.counts", { pinnedIds: [] }))).toBe(true);
 		expect(persisted(["tasks", "list"])).toBe(true);
 		expect(persisted(["pull-request-detail", "pr-1"])).toBe(true);
