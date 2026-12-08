@@ -45,8 +45,7 @@ export const terminalsRead = defineOperation({
 		return host.terminal.snapshot
 			.query({ ...ref, maxLines: input.maxLines })
 			.catch(async (error: unknown) => {
-				const code = trpcErrorCode(error);
-				if (code !== undefined && code !== "NOT_FOUND") throw error;
+				if (trpcErrorCode(error) !== "NOT_FOUND") throw error;
 				const chat = await readChatTerminal(host, ref, input.maxLines).catch(
 					() => null,
 				);

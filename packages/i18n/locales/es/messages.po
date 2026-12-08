@@ -7480,8 +7480,8 @@ msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "Eliminado por {deletedBy} {deletedWhen} · {deviceNames}"
 
 msgctxt "Paradev tool"
-msgid "Deleted environment secrets"
-msgstr "Secretos del entorno eliminados"
+msgid "Deleted environment variable"
+msgstr "Variable de entorno eliminada"
 
 msgid "Deleted group \"{group}\""
 msgstr "Grupo «{group}» eliminado"
@@ -7536,8 +7536,8 @@ msgid "Deleting automation"
 msgstr "Eliminando automatización"
 
 msgctxt "Paradev tool"
-msgid "Deleting environment secrets"
-msgstr "Eliminando secretos del entorno"
+msgid "Deleting environment variable"
+msgstr "Eliminando variable de entorno"
 
 msgid "Deleting organization..."
 msgstr "Eliminando la organización..."
@@ -9919,6 +9919,10 @@ msgstr "Obteniendo un código de inicio de sesión de GitHub…"
 msgid "Getting the device ready"
 msgstr "Preparando el dispositivo"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "Obteniendo enlace del espacio de trabajo"
+
 msgid "Ghost"
 msgstr "Fantasma"
 
@@ -10092,6 +10096,10 @@ msgstr "Google u otro buscador"
 
 msgid "Got it"
 msgstr "Entendido"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "Enlace del espacio de trabajo obtenido"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Concede los permisos del sistema que Paradev necesita."
@@ -15071,10 +15079,6 @@ msgctxt "Paradev tool"
 msgid "Opened terminal"
 msgstr "Terminal abierta"
 
-msgctxt "Paradev tool"
-msgid "Opened workspace"
-msgstr "Espacio de trabajo abierto"
-
 msgid "Opening {appName}…"
 msgstr "Abriendo {appName}…"
 
@@ -15108,10 +15112,6 @@ msgstr "Abrir páginas"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Abriendo terminal"
-
-msgctxt "Paradev tool"
-msgid "Opening workspace"
-msgstr "Abriendo espacio de trabajo"
 
 msgid "Operator"
 msgstr "Operario"
@@ -23640,11 +23640,11 @@ msgstr "Esperar a la configuración del espacio de trabajo antes de iniciar los 
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"
-msgstr "Agente esperado"
+msgstr "Se esperó al agente"
 
 msgctxt "Paradev tool"
 msgid "Waited for terminal output"
-msgstr "Salida del terminal esperada"
+msgstr "Se esperó la salida de la terminal"
 
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
@@ -23691,7 +23691,7 @@ msgstr "Esperando el inicio de sesión…"
 
 msgctxt "Paradev tool"
 msgid "Waiting for terminal output"
-msgstr "Esperando salida del terminal"
+msgstr "Esperando la salida de la terminal"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Esperando el primer mensaje del subagente…"

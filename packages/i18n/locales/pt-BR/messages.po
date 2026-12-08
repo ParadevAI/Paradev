@@ -7480,8 +7480,8 @@ msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "Excluído por {deletedBy} {deletedWhen} · {deviceNames}"
 
 msgctxt "Paradev tool"
-msgid "Deleted environment secrets"
-msgstr "Segredos do ambiente excluídos"
+msgid "Deleted environment variable"
+msgstr "Variável de ambiente excluída"
 
 msgid "Deleted group \"{group}\""
 msgstr "Grupo \"{group}\" excluído"
@@ -7536,8 +7536,8 @@ msgid "Deleting automation"
 msgstr "Excluindo automação"
 
 msgctxt "Paradev tool"
-msgid "Deleting environment secrets"
-msgstr "Excluindo segredos do ambiente"
+msgid "Deleting environment variable"
+msgstr "Excluindo variável de ambiente"
 
 msgid "Deleting organization..."
 msgstr "Excluindo a organização..."
@@ -9919,6 +9919,10 @@ msgstr "Obtendo um código de login do GitHub…"
 msgid "Getting the device ready"
 msgstr "Preparando o dispositivo"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "Obtendo link da área de trabalho"
+
 msgid "Ghost"
 msgstr "Ghost"
 
@@ -10092,6 +10096,10 @@ msgstr "Google ou outro buscador"
 
 msgid "Got it"
 msgstr "Entendi"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "Link da área de trabalho obtido"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Conceda as permissões do sistema de que o Paradev precisa."
@@ -15071,10 +15079,6 @@ msgctxt "Paradev tool"
 msgid "Opened terminal"
 msgstr "Terminal aberto"
 
-msgctxt "Paradev tool"
-msgid "Opened workspace"
-msgstr "Área de trabalho aberta"
-
 msgid "Opening {appName}…"
 msgstr "Abrindo o {appName}…"
 
@@ -15108,10 +15112,6 @@ msgstr "Abertura de páginas"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Abrindo terminal"
-
-msgctxt "Paradev tool"
-msgid "Opening workspace"
-msgstr "Abrindo área de trabalho"
 
 msgid "Operator"
 msgstr "Operador"
@@ -17034,11 +17034,11 @@ msgstr "Refazer o build do ambiente"
 
 msgctxt "Paradev tool"
 msgid "Rebuilding environment"
-msgstr "Recompilando ambiente"
+msgstr "Refazendo o build do ambiente"
 
 msgctxt "Paradev tool"
 msgid "Rebuilt environment"
-msgstr "Ambiente recompilado"
+msgstr "Build do ambiente refeito"
 
 msgid "Recall what was said in meetings"
 msgstr "Relembrar o que foi dito nas reuniões"

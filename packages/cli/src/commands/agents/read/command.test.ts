@@ -9,11 +9,14 @@ withLocalHostService("org-1", {
 	"workspace.list": () => [{ id: WORKSPACE_ID }],
 	"terminalAgents.transcript": () => null,
 	"terminalAgents.listByWorkspace": () => bindings,
-	"sessions.read": () => ({
+	"sessions.read": (input) => ({
 		ok: true,
 		envelopes: [
 			{
-				event: { type: "item", item: { kind: "agent_message", text: "done" } },
+				event: {
+					type: "item",
+					item: { kind: "agent_message", text: `done in ${input.sessionId}` },
+				},
 			},
 		],
 		nextBefore: null,
@@ -41,7 +44,7 @@ describe("agents read", () => {
 	test("reads a chat agent's messages when it keeps no transcript", async () => {
 		bindings = [{ terminalId: "terminal-1", chatSessionId: "chat-1" }];
 		const result = (await invoke()) as { message: string };
-		expect(result.message).toBe("[agent] done");
+		expect(result.message).toBe("[agent] done in chat-1");
 	});
 
 	test("reports no transcript for a terminal that is not a chat", async () => {

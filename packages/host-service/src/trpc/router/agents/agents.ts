@@ -8,6 +8,7 @@ import {
 	buildAgentModelArgs,
 	buildAgentModelEnv,
 	type CatalogEffort,
+	DEFAULT_ALIAS_MODEL_ID,
 	getAgentEffortSupport,
 	getAgentEfforts,
 	getAgentModelSupport,
@@ -446,10 +447,12 @@ export async function validateChatLaunchOptions(
 	});
 	if (catalog.availability !== "reported") return;
 
-	const modelId = launch.model
-		? startOptionId(catalog.models, launch.model)
+	const model =
+		launch.model === DEFAULT_ALIAS_MODEL_ID ? undefined : launch.model;
+	const modelId = model
+		? startOptionId(catalog.models, model)
 		: catalog.defaultModel?.id;
-	if (launch.model && !modelId) {
+	if (model && !modelId) {
 		throw new TRPCError({
 			code: "BAD_REQUEST",
 			message: `Unsupported model "${launch.model}" for ${config.label}. Choose one of: ${catalog.models.map((option) => option.id).join(", ")}.`,
@@ -457,13 +460,13 @@ export async function validateChatLaunchOptions(
 	}
 
 	const efforts =
-		!launch.model || modelId === catalog.defaultModel?.id
+		!model || modelId === catalog.defaultModel?.id
 			? catalog.defaultEfforts
 			: undefined;
 	if (launch.effort && efforts && !startOptionId(efforts, launch.effort)) {
 		throw new TRPCError({
 			code: "BAD_REQUEST",
-			message: `Unsupported reasoning effort "${launch.effort}" for ${config.label}${launch.model ? ` with model ${launch.model}` : ""}. Choose one of: ${efforts.map((option) => option.id).join(", ")}.`,
+			message: `Unsupported reasoning effort "${launch.effort}" for ${config.label}${model ? ` with model ${model}` : ""}. Choose one of: ${efforts.map((option) => option.id).join(", ")}.`,
 		});
 	}
 }

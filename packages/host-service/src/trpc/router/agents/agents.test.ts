@@ -998,11 +998,10 @@ describe("validateChatLaunchOptions", () => {
 	const catalog: AgentModelCatalog = {
 		availability: "reported",
 		models: [
-			{ id: "default", label: "Default" },
 			{ id: "opus", label: "Opus" },
 			{ id: "sonnet", label: "Sonnet" },
 		],
-		defaultModel: { id: "default", label: "Default" },
+		defaultModel: { id: "opus", label: "Opus" },
 		defaultEfforts: [
 			{ id: "low", label: "Low" },
 			{ id: "high", label: "High" },
@@ -1029,7 +1028,7 @@ describe("validateChatLaunchOptions", () => {
 
 	it("rejects a model the chat does not offer", async () => {
 		await expect(check({ model: "sonet" })).rejects.toThrow(
-			'Unsupported model "sonet" for Claude. Choose one of: default, opus, sonnet.',
+			'Unsupported model "sonet" for Claude. Choose one of: opus, sonnet.',
 		);
 	});
 
@@ -1042,6 +1041,15 @@ describe("validateChatLaunchOptions", () => {
 	it("accepts a model and an effort the chat offers", async () => {
 		await expect(check({ model: "opus" })).resolves.toBeUndefined();
 		await expect(check({ effort: "high" })).resolves.toBeUndefined();
+	});
+
+	it("treats the default alias as the chat's default model", async () => {
+		await expect(
+			check({ model: "default", effort: "high" }),
+		).resolves.toBeUndefined();
+		await expect(check({ model: "default", effort: "ultra" })).rejects.toThrow(
+			'Unsupported reasoning effort "ultra" for Claude.',
+		);
 	});
 
 	it("skips a terminal launch and a catalog the chat did not report", async () => {

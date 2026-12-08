@@ -1495,7 +1495,7 @@ for which agents can fork and what a handoff sends.
 	name="paradev agents read"
 	options={[
 		{ flag: "--workspace <id>", required: true, description: "Workspace ID." },
-		{ flag: "--terminal <id>", required: true, description: "Terminal ID, returned as sessionId by agents create." },
+		{ flag: "--terminal <id>", required: true, description: "Terminal ID, returned as sessionId by agents create for a terminal. For a chat, use `sessions read`." },
 		{ flag: "--host <id>", description: "Target host, or `cloud`. Mutually exclusive with --local." },
 		{ flag: "--local", description: "Read from this machine." },
 	]}
@@ -1529,8 +1529,10 @@ Returns at once if it is already there. Exits 1 on timeout, and at once if the
 agent exits.
 
 ```bash
-T=$(paradev agents create --workspace ws_… --agent claude --prompt "Add a /health route" --json | jq -r .sessionId)
-paradev agents wait --workspace ws_… --terminal "$T"
+launch=$(paradev agents create --workspace ws_… --agent claude --prompt "Add a /health route" --json)
+# A chat launch returns kind "chat" and its chat session ID.
+by=$([ "$(jq -r .kind <<<"$launch")" = chat ] && echo --session || echo --terminal)
+paradev agents wait --workspace ws_… "$by" "$(jq -r .sessionId <<<"$launch")"
 ```
 
 <CommandReturns>

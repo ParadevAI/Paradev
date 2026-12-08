@@ -7480,8 +7480,8 @@ msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "{deletedBy} tarafından {deletedWhen} silindi · {deviceNames}"
 
 msgctxt "Paradev tool"
-msgid "Deleted environment secrets"
-msgstr "Ortam gizli değerleri silindi"
+msgid "Deleted environment variable"
+msgstr "Ortam değişkeni silindi"
 
 msgid "Deleted group \"{group}\""
 msgstr "\"{group}\" grubu silindi"
@@ -7536,8 +7536,8 @@ msgid "Deleting automation"
 msgstr "Otomasyon siliniyor"
 
 msgctxt "Paradev tool"
-msgid "Deleting environment secrets"
-msgstr "Ortam gizli değerleri siliniyor"
+msgid "Deleting environment variable"
+msgstr "Ortam değişkeni siliniyor"
 
 msgid "Deleting organization..."
 msgstr "Kuruluş siliniyor..."
@@ -9919,6 +9919,10 @@ msgstr "GitHub'dan oturum açma kodu alınıyor…"
 msgid "Getting the device ready"
 msgstr "Cihaz hazırlanıyor"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "Çalışma alanı bağlantısı alınıyor"
+
 msgid "Ghost"
 msgstr "Hayalet"
 
@@ -10092,6 +10096,10 @@ msgstr "Google veya başka bir arama motoru"
 
 msgid "Got it"
 msgstr "Anladım"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "Çalışma alanı bağlantısı alındı"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Paradev'in ihtiyaç duyduğu işletim sistemi izinlerini verin."
@@ -15071,10 +15079,6 @@ msgctxt "Paradev tool"
 msgid "Opened terminal"
 msgstr "Terminal açıldı"
 
-msgctxt "Paradev tool"
-msgid "Opened workspace"
-msgstr "Çalışma alanı açıldı"
-
 msgid "Opening {appName}…"
 msgstr "{appName} açılıyor…"
 
@@ -15108,10 +15112,6 @@ msgstr "Sayfaları açma"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Terminal açılıyor"
-
-msgctxt "Paradev tool"
-msgid "Opening workspace"
-msgstr "Çalışma alanı açılıyor"
 
 msgid "Operator"
 msgstr "Operatör"

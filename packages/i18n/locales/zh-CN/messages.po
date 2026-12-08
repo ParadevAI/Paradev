@@ -7480,8 +7480,8 @@ msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "{deletedBy} {deletedWhen}删除 · {deviceNames}"
 
 msgctxt "Paradev tool"
-msgid "Deleted environment secrets"
-msgstr "已删除环境密钥"
+msgid "Deleted environment variable"
+msgstr "已删除环境变量"
 
 msgid "Deleted group \"{group}\""
 msgstr "已删除分组“{group}”"
@@ -7536,8 +7536,8 @@ msgid "Deleting automation"
 msgstr "正在删除自动化"
 
 msgctxt "Paradev tool"
-msgid "Deleting environment secrets"
-msgstr "正在删除环境密钥"
+msgid "Deleting environment variable"
+msgstr "正在删除环境变量"
 
 msgid "Deleting organization..."
 msgstr "正在删除组织..."
@@ -9919,6 +9919,10 @@ msgstr "正在从 GitHub 获取登录代码…"
 msgid "Getting the device ready"
 msgstr "正在准备设备"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "正在获取工作区链接"
+
 msgid "Ghost"
 msgstr "幽灵"
 
@@ -10092,6 +10096,10 @@ msgstr "Google 或其他搜索引擎"
 
 msgid "Got it"
 msgstr "知道了"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "已获取工作区链接"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "授予Paradev所需的系统权限。"
@@ -15071,10 +15079,6 @@ msgctxt "Paradev tool"
 msgid "Opened terminal"
 msgstr "已打开终端"
 
-msgctxt "Paradev tool"
-msgid "Opened workspace"
-msgstr "已打开工作区"
-
 msgid "Opening {appName}…"
 msgstr "正在打开 {appName}…"
 
@@ -15108,10 +15112,6 @@ msgstr "打开页面"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "正在打开终端"
-
-msgctxt "Paradev tool"
-msgid "Opening workspace"
-msgstr "正在打开工作区"
 
 msgid "Operator"
 msgstr "操作员"

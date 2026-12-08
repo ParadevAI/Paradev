@@ -85,29 +85,7 @@ export const agentsCreate = defineOperation({
 			),
 	}),
 	async run(input, ctx) {
-		const operations = [
-			input.resumeSessionId && "resume",
-			input.forkSessionId && "fork",
-			input.fromTerminal && "terminal handoff",
-		].filter((name): name is string => Boolean(name));
-		if (operations.length > 1) {
-			throw new ToolError(
-				"Choose one session operation",
-				`Pass one of ${operations.join(", ")}, not several`,
-			);
-		}
-		if (input.fromTerminal && input.prompt) {
-			throw new ToolError(
-				"A terminal handoff builds its own prompt",
-				"Drop the prompt: the new session is seeded with the terminal's recent context",
-			);
-		}
-		if (operations.length === 0 && !input.prompt) {
-			throw new ToolError(
-				"Missing prompt",
-				"Pass a prompt, a session to resume or fork, or a terminal to hand off",
-			);
-		}
+		assertLaunchRequest(input);
 
 		const host = await ctx.workspaceHost(input.workspaceId, input.hostId);
 		const prompt = input.fromTerminal
@@ -143,3 +121,35 @@ export const agentsCreate = defineOperation({
 			: `Launched ${output.label} (${session}) in workspace ${input.workspaceId}`;
 	},
 });
+
+/** Checks that need no host, so a caller can run them before uploading attachments. */
+export function assertLaunchRequest(input: {
+	prompt?: string;
+	resumeSessionId?: string;
+	forkSessionId?: string;
+	fromTerminal?: string;
+}): void {
+	const operations = [
+		input.resumeSessionId && "resume",
+		input.forkSessionId && "fork",
+		input.fromTerminal && "terminal handoff",
+	].filter((name): name is string => Boolean(name));
+	if (operations.length > 1) {
+		throw new ToolError(
+			"Choose one session operation",
+			`Pass one of ${operations.join(", ")}, not several`,
+		);
+	}
+	if (input.fromTerminal && input.prompt) {
+		throw new ToolError(
+			"A terminal handoff builds its own prompt",
+			"Drop the prompt: the new session is seeded with the terminal's recent context",
+		);
+	}
+	if (operations.length === 0 && !input.prompt) {
+		throw new ToolError(
+			"Missing prompt",
+			"Pass a prompt, a session to resume or fork, or a terminal to hand off",
+		);
+	}
+}

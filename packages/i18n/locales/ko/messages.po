@@ -7480,8 +7480,8 @@ msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "{deletedBy}님이 {deletedWhen} 삭제함 · {deviceNames}"
 
 msgctxt "Paradev tool"
-msgid "Deleted environment secrets"
-msgstr "환경 시크릿 삭제 완료"
+msgid "Deleted environment variable"
+msgstr "환경 변수 삭제 완료"
 
 msgid "Deleted group \"{group}\""
 msgstr "\"{group}\" 그룹을 삭제했습니다"
@@ -7536,8 +7536,8 @@ msgid "Deleting automation"
 msgstr "자동화 삭제 중"
 
 msgctxt "Paradev tool"
-msgid "Deleting environment secrets"
-msgstr "환경 시크릿 삭제 중"
+msgid "Deleting environment variable"
+msgstr "환경 변수 삭제 중"
 
 msgid "Deleting organization..."
 msgstr "조직을 삭제하는 중..."
@@ -9919,6 +9919,10 @@ msgstr "GitHub에서 로그인 코드를 받는 중…"
 msgid "Getting the device ready"
 msgstr "기기를 준비하는 중"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "워크스페이스 링크 가져오는 중"
+
 msgid "Ghost"
 msgstr "고스트"
 
@@ -10092,6 +10096,10 @@ msgstr "Google 또는 다른 검색 엔진"
 
 msgid "Got it"
 msgstr "확인"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "워크스페이스 링크 가져오기 완료"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Paradev에 필요한 OS 권한을 허용합니다."
@@ -15071,10 +15079,6 @@ msgctxt "Paradev tool"
 msgid "Opened terminal"
 msgstr "터미널 열기 완료"
 
-msgctxt "Paradev tool"
-msgid "Opened workspace"
-msgstr "워크스페이스 열기 완료"
-
 msgid "Opening {appName}…"
 msgstr "{appName}을(를) 여는 중…"
 
@@ -15108,10 +15112,6 @@ msgstr "페이지 열기"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "터미널 여는 중"
-
-msgctxt "Paradev tool"
-msgid "Opening workspace"
-msgstr "워크스페이스 여는 중"
 
 msgid "Operator"
 msgstr "작업자"

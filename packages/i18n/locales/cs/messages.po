@@ -7480,8 +7480,8 @@ msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "Smazal(a) {deletedBy} {deletedWhen} · {deviceNames}"
 
 msgctxt "Paradev tool"
-msgid "Deleted environment secrets"
-msgstr "Tajné hodnoty prostředí smazány"
+msgid "Deleted environment variable"
+msgstr "Proměnná prostředí smazána"
 
 msgid "Deleted group \"{group}\""
 msgstr "Skupina „{group}“ smazána"
@@ -7536,8 +7536,8 @@ msgid "Deleting automation"
 msgstr "Mažu automatizaci"
 
 msgctxt "Paradev tool"
-msgid "Deleting environment secrets"
-msgstr "Mažu tajné hodnoty prostředí"
+msgid "Deleting environment variable"
+msgstr "Mažu proměnnou prostředí"
 
 msgid "Deleting organization..."
 msgstr "Mažu organizaci..."
@@ -9919,6 +9919,10 @@ msgstr "Získávám přihlašovací kód z GitHubu…"
 msgid "Getting the device ready"
 msgstr "Připravuje se zařízení"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "Získávám odkaz na pracovní prostor"
+
 msgid "Ghost"
 msgstr "Ghost"
 
@@ -10092,6 +10096,10 @@ msgstr "Google nebo jiný vyhledávač"
 
 msgid "Got it"
 msgstr "Rozumím"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "Odkaz na pracovní prostor získán"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Udělte systémová oprávnění, která Paradev potřebuje."
@@ -15071,10 +15079,6 @@ msgctxt "Paradev tool"
 msgid "Opened terminal"
 msgstr "Terminál otevřen"
 
-msgctxt "Paradev tool"
-msgid "Opened workspace"
-msgstr "Pracovní prostor otevřen"
-
 msgid "Opening {appName}…"
 msgstr "Otevírá se {appName}…"
 
@@ -15108,10 +15112,6 @@ msgstr "Otevírání stránek"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Otevírám terminál"
-
-msgctxt "Paradev tool"
-msgid "Opening workspace"
-msgstr "Otevírám pracovní prostor"
 
 msgid "Operator"
 msgstr "Operátor"

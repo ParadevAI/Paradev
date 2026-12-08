@@ -683,9 +683,6 @@ export const workspacesRouter = router({
 			});
 			for (const launch of input.agents ?? []) {
 				validateAgentLaunchOptions(ctx.db, launch);
-				await validateChatLaunchOptions(ctx, launch, {
-					projectId: input.projectId,
-				});
 			}
 
 			const localProject = requireLocalProject(ctx, input.projectId);
@@ -715,6 +712,11 @@ export const workspacesRouter = router({
 						txid: null,
 					};
 				}
+			}
+			for (const launch of input.agents ?? []) {
+				await validateChatLaunchOptions(ctx, launch, {
+					projectId: input.projectId,
+				});
 			}
 
 			const composerPrompt =
@@ -1472,9 +1474,6 @@ export const workspacesRouter = router({
 			});
 			for (const launch of input.agents ?? []) {
 				validateAgentLaunchOptions(ctx.db, launch);
-				await validateChatLaunchOptions(ctx, launch, {
-					projectId: input.projectId,
-				});
 			}
 			requireProjectRepoPath(requireLocalProject(ctx, input.projectId));
 

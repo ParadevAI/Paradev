@@ -79,7 +79,6 @@ export const createSession = protectedProcedure
 		await primeLaunchCatalogs(ctx.db, input.agents ?? []);
 		for (const launch of input.agents ?? []) {
 			validateAgentLaunchOptions(ctx.db, launch);
-			await validateChatLaunchOptions(ctx, launch, {});
 		}
 
 		// Idempotency: a retry carrying the same optimistic id must return the
@@ -94,6 +93,9 @@ export const createSession = protectedProcedure
 					agents: [],
 				};
 			}
+		}
+		for (const launch of input.agents ?? []) {
+			await validateChatLaunchOptions(ctx, launch, {});
 		}
 
 		// AI title, same contract as `workspaces.create`: only when the

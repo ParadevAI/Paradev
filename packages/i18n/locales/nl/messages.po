@@ -7480,8 +7480,8 @@ msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "Verwijderd door {deletedBy} {deletedWhen} · {deviceNames}"
 
 msgctxt "Paradev tool"
-msgid "Deleted environment secrets"
-msgstr "Omgevingssecrets verwijderd"
+msgid "Deleted environment variable"
+msgstr "Omgevingsvariabele verwijderd"
 
 msgid "Deleted group \"{group}\""
 msgstr "Groep \"{group}\" verwijderd"
@@ -7536,8 +7536,8 @@ msgid "Deleting automation"
 msgstr "Automatisering verwijderen"
 
 msgctxt "Paradev tool"
-msgid "Deleting environment secrets"
-msgstr "Omgevingssecrets verwijderen"
+msgid "Deleting environment variable"
+msgstr "Omgevingsvariabele verwijderen"
 
 msgid "Deleting organization..."
 msgstr "Organisatie verwijderen..."
@@ -9919,6 +9919,10 @@ msgstr "Inlogcode ophalen bij GitHub…"
 msgid "Getting the device ready"
 msgstr "Het apparaat wordt voorbereid"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "Werkruimtelink ophalen"
+
 msgid "Ghost"
 msgstr "Ghost"
 
@@ -10092,6 +10096,10 @@ msgstr "Google of een andere zoekmachine"
 
 msgid "Got it"
 msgstr "Begrepen"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "Werkruimtelink opgehaald"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Geef Paradev de OS-rechten die het nodig heeft."
@@ -11886,7 +11894,7 @@ msgstr "Paginaversies weergegeven"
 
 msgctxt "Paradev tool"
 msgid "Listed page watches"
-msgstr "Paginavolgers weergegeven"
+msgstr "Gevolgde pagina's weergegeven"
 
 msgctxt "Paradev tool"
 msgid "Listed pages"
@@ -11990,7 +11998,7 @@ msgstr "Paginaversies weergeven"
 
 msgctxt "Paradev tool"
 msgid "Listing page watches"
-msgstr "Paginavolgers weergeven"
+msgstr "Gevolgde pagina's weergeven"
 
 msgctxt "Paradev tool"
 msgid "Listing pages"
@@ -15071,10 +15079,6 @@ msgctxt "Paradev tool"
 msgid "Opened terminal"
 msgstr "Terminal geopend"
 
-msgctxt "Paradev tool"
-msgid "Opened workspace"
-msgstr "Werkruimte geopend"
-
 msgid "Opening {appName}…"
 msgstr "{appName} wordt geopend…"
 
@@ -15108,10 +15112,6 @@ msgstr "Pagina's openen"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Terminal openen"
-
-msgctxt "Paradev tool"
-msgid "Opening workspace"
-msgstr "Werkruimte openen"
 
 msgid "Operator"
 msgstr "Operator"

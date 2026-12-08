@@ -1,20 +1,26 @@
 import { afterEach, expect, test } from "bun:test";
 import { createHostClient, type ToolContext } from "@superset/tools";
 import { terminalsRead } from "@superset/tools/operations/terminals/read";
-import { HostServiceUnreachableError } from "../../host-service-client";
+import {
+	HostServiceError,
+	HostServiceUnreachableError,
+} from "../../host-service-client";
 
 let bindings: Array<{ terminalId: string; chatSessionId?: string }> = [];
 let reachable = true;
+let called: string[] = [];
 
 const host = createHostClient(async (procedure) => {
+	called.push(procedure);
 	if (!reachable) {
 		throw new HostServiceUnreachableError(
 			`host host-1 could not be reached for ${procedure}`,
 		);
 	}
 	if (procedure === "terminal.snapshot") {
-		throw new Error(
+		throw new HostServiceError(
 			"host host-1 returned 404 for terminal.snapshot: Terminal session is not active",
+			"NOT_FOUND",
 		);
 	}
 	if (procedure === "terminalAgents.listByWorkspace") return bindings;
@@ -40,6 +46,7 @@ const input = {
 afterEach(() => {
 	bindings = [];
 	reachable = true;
+	called = [];
 });
 
 test("reads a chat agent's messages when its terminal has no screen", async () => {
@@ -60,4 +67,5 @@ test("keeps the unreachable error when the host did not answer", async () => {
 	await expect(terminalsRead.run(input, ctx)).rejects.toThrow(
 		/could not be reached for terminal.snapshot/,
 	);
+	expect(called).toEqual(["terminal.snapshot"]);
 });

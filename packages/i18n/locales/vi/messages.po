@@ -7480,8 +7480,8 @@ msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "{deletedBy} đã xóa {deletedWhen} · {deviceNames}"
 
 msgctxt "Paradev tool"
-msgid "Deleted environment secrets"
-msgstr "Đã xóa secret của môi trường"
+msgid "Deleted environment variable"
+msgstr "Đã xóa biến môi trường"
 
 msgid "Deleted group \"{group}\""
 msgstr "Đã xóa nhóm \"{group}\""
@@ -7536,8 +7536,8 @@ msgid "Deleting automation"
 msgstr "Đang xóa tự động hóa"
 
 msgctxt "Paradev tool"
-msgid "Deleting environment secrets"
-msgstr "Đang xóa secret của môi trường"
+msgid "Deleting environment variable"
+msgstr "Đang xóa biến môi trường"
 
 msgid "Deleting organization..."
 msgstr "Đang xóa tổ chức..."
@@ -9919,6 +9919,10 @@ msgstr "Đang lấy mã đăng nhập từ GitHub…"
 msgid "Getting the device ready"
 msgstr "Đang chuẩn bị thiết bị"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "Đang lấy liên kết workspace"
+
 msgid "Ghost"
 msgstr "Ghost"
 
@@ -10092,6 +10096,10 @@ msgstr "Google hoặc công cụ tìm kiếm khác"
 
 msgid "Got it"
 msgstr "Đã hiểu"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "Đã lấy liên kết workspace"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Cấp các quyền hệ điều hành mà Paradev cần."
@@ -15071,10 +15079,6 @@ msgctxt "Paradev tool"
 msgid "Opened terminal"
 msgstr "Đã mở terminal"
 
-msgctxt "Paradev tool"
-msgid "Opened workspace"
-msgstr "Đã mở workspace"
-
 msgid "Opening {appName}…"
 msgstr "Đang mở {appName}…"
 
@@ -15108,10 +15112,6 @@ msgstr "Mở trang"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Đang mở terminal"
-
-msgctxt "Paradev tool"
-msgid "Opening workspace"
-msgstr "Đang mở workspace"
 
 msgid "Operator"
 msgstr "Người vận hành"

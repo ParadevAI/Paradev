@@ -7480,8 +7480,8 @@ msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "{deletedBy} が{deletedWhen}に削除 · {deviceNames}"
 
 msgctxt "Paradev tool"
-msgid "Deleted environment secrets"
-msgstr "環境のシークレットを削除しました"
+msgid "Deleted environment variable"
+msgstr "環境変数を削除しました"
 
 msgid "Deleted group \"{group}\""
 msgstr "グループ「{group}」を削除しました"
@@ -7536,8 +7536,8 @@ msgid "Deleting automation"
 msgstr "オートメーションを削除中"
 
 msgctxt "Paradev tool"
-msgid "Deleting environment secrets"
-msgstr "環境のシークレットを削除中"
+msgid "Deleting environment variable"
+msgstr "環境変数を削除中"
 
 msgid "Deleting organization..."
 msgstr "組織を削除中..."
@@ -9919,6 +9919,10 @@ msgstr "GitHub からサインインコードを取得中…"
 msgid "Getting the device ready"
 msgstr "デバイスを準備しています"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "ワークスペースのリンクを取得中"
+
 msgid "Ghost"
 msgstr "Ghost"
 
@@ -10092,6 +10096,10 @@ msgstr "Google などの検索エンジン"
 
 msgid "Got it"
 msgstr "了解"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "ワークスペースのリンクを取得しました"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Paradevに必要なOS権限を許可します。"
@@ -15071,10 +15079,6 @@ msgctxt "Paradev tool"
 msgid "Opened terminal"
 msgstr "ターミナルを起動しました"
 
-msgctxt "Paradev tool"
-msgid "Opened workspace"
-msgstr "ワークスペースを開きました"
-
 msgid "Opening {appName}…"
 msgstr "{appName} を開いています…"
 
@@ -15108,10 +15112,6 @@ msgstr "ページを開く"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "ターミナルを起動中"
-
-msgctxt "Paradev tool"
-msgid "Opening workspace"
-msgstr "ワークスペースを開いています"
 
 msgid "Operator"
 msgstr "オペレーター"
@@ -16615,11 +16615,11 @@ msgstr "繰り返しの作業をスケジュールやイベントで実行しま
 
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
-msgstr "ワークスペースをスリープしました"
+msgstr "ワークスペースをスリープさせました"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
-msgstr "ワークスペースをスリープ中"
+msgstr "ワークスペースをスリープさせています"
 
 msgid "px"
 msgstr "px"
@@ -23640,11 +23640,11 @@ msgstr "エージェント起動前にワークスペースのセットアップ
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"
-msgstr "エージェントを待機しました"
+msgstr "エージェントを待ちました"
 
 msgctxt "Paradev tool"
 msgid "Waited for terminal output"
-msgstr "ターミナル出力を待機しました"
+msgstr "ターミナル出力を待ちました"
 
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
@@ -23666,7 +23666,7 @@ msgstr "アクティビティデータを待機中"
 
 msgctxt "Paradev tool"
 msgid "Waiting for agent"
-msgstr "エージェントを待機中"
+msgstr "エージェントを待っています"
 
 msgid "Waiting for approval. Keep this dialog open."
 msgstr "承認を待っています。このダイアログは開いたままにしてください。"
@@ -23691,7 +23691,7 @@ msgstr "サインインを待機中…"
 
 msgctxt "Paradev tool"
 msgid "Waiting for terminal output"
-msgstr "ターミナル出力を待機中"
+msgstr "ターミナル出力を待っています"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "サブエージェントの最初のメッセージを待っています…"

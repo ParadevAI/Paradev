@@ -7480,8 +7480,8 @@ msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "Dihapus oleh {deletedBy} {deletedWhen} · {deviceNames}"
 
 msgctxt "Paradev tool"
-msgid "Deleted environment secrets"
-msgstr "Secret environment dihapus"
+msgid "Deleted environment variable"
+msgstr "Variabel environment dihapus"
 
 msgid "Deleted group \"{group}\""
 msgstr "Grup \"{group}\" dihapus"
@@ -7536,8 +7536,8 @@ msgid "Deleting automation"
 msgstr "Sedang menghapus otomatisasi"
 
 msgctxt "Paradev tool"
-msgid "Deleting environment secrets"
-msgstr "Sedang menghapus secret environment"
+msgid "Deleting environment variable"
+msgstr "Sedang menghapus variabel environment"
 
 msgid "Deleting organization..."
 msgstr "Menghapus organisasi..."
@@ -9919,6 +9919,10 @@ msgstr "Mendapatkan kode masuk dari GitHub…"
 msgid "Getting the device ready"
 msgstr "Menyiapkan perangkat"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "Sedang mengambil tautan workspace"
+
 msgid "Ghost"
 msgstr "Ghost"
 
@@ -10092,6 +10096,10 @@ msgstr "Google atau mesin pencari lain"
 
 msgid "Got it"
 msgstr "Mengerti"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "Tautan workspace diambil"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Berikan izin OS yang dibutuhkan Paradev."
@@ -15071,10 +15079,6 @@ msgctxt "Paradev tool"
 msgid "Opened terminal"
 msgstr "Terminal dibuka"
 
-msgctxt "Paradev tool"
-msgid "Opened workspace"
-msgstr "Workspace dibuka"
-
 msgid "Opening {appName}…"
 msgstr "Membuka {appName}…"
 
@@ -15108,10 +15112,6 @@ msgstr "Membuka halaman"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Sedang membuka terminal"
-
-msgctxt "Paradev tool"
-msgid "Opening workspace"
-msgstr "Sedang membuka workspace"
 
 msgid "Operator"
 msgstr "Operator"

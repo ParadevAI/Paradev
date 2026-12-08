@@ -51,7 +51,11 @@ export const agentsWait = defineOperation({
 		const { observation, timedOut } = await waitForAgent({
 			signal: ctx.signal,
 			client: host,
-			ref: { workspaceId: input.workspaceId, terminalId },
+			ref: {
+				workspaceId: input.workspaceId,
+				terminalId,
+				chatSessionId: input.sessionId,
+			},
 			until: input.until,
 			timeoutMs: input.timeoutSeconds * 1000,
 		});

@@ -186,6 +186,12 @@ describe("agents create", () => {
 		expect(runInput).toBeUndefined();
 	});
 
+	test("rejects a launch with no prompt before uploading its attachments", async () => {
+		await expect(
+			invoke(undefined, { attachment: ["/missing/trace.log"] }),
+		).rejects.toThrow(/Missing prompt/);
+	});
+
 	test("seeds the launch with the source terminal's context", async () => {
 		transcriptText = "$ bun test\n42 pass";
 		bindings = [

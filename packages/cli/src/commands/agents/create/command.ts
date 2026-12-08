@@ -1,6 +1,9 @@
 import { boolean, number, string } from "@superset/cli-framework";
 import { TERMINAL_HANDOFF_MAX_CHARS } from "@superset/shared/session-handoff";
-import { agentsCreate } from "@superset/tools/operations/agents/create";
+import {
+	agentsCreate,
+	assertLaunchRequest,
+} from "@superset/tools/operations/agents/create";
 import { command } from "../../../lib/command";
 import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { uploadAttachments } from "../../../lib/upload-attachments";
@@ -57,6 +60,14 @@ export default command({
 			host: options.host ?? undefined,
 			local: options.local ?? undefined,
 		});
+		if (options.attachment) {
+			assertLaunchRequest({
+				prompt: options.prompt ?? undefined,
+				resumeSessionId: options.resumeSession ?? undefined,
+				forkSessionId: options.forkSession ?? undefined,
+				fromTerminal: options.fromTerminal ?? undefined,
+			});
+		}
 		const uploadedIds = options.attachment
 			? await uploadAttachments({
 					target: (await tools.workspaceTarget(options.workspace)).target,

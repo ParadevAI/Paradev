@@ -3212,7 +3212,7 @@ msgstr "已歸檔自動化"
 
 msgctxt "Paradev tool"
 msgid "Archived environment"
-msgstr "已歸檔環境"
+msgstr "已封存環境"
 
 msgctxt "Paradev tool"
 msgid "Archived page"
@@ -3227,7 +3227,7 @@ msgstr "正在歸檔自動化"
 
 msgctxt "Paradev tool"
 msgid "Archiving environment"
-msgstr "正在歸檔環境"
+msgstr "正在封存環境"
 
 msgctxt "Paradev tool"
 msgid "Archiving page"
@@ -7480,8 +7480,8 @@ msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "{deletedBy} {deletedWhen}刪除 · {deviceNames}"
 
 msgctxt "Paradev tool"
-msgid "Deleted environment secrets"
-msgstr "已刪除環境密鑰"
+msgid "Deleted environment variable"
+msgstr "已刪除環境變數"
 
 msgid "Deleted group \"{group}\""
 msgstr "已刪除群組「{group}」"
@@ -7536,8 +7536,8 @@ msgid "Deleting automation"
 msgstr "正在刪除自動化"
 
 msgctxt "Paradev tool"
-msgid "Deleting environment secrets"
-msgstr "正在刪除環境密鑰"
+msgid "Deleting environment variable"
+msgstr "正在刪除環境變數"
 
 msgid "Deleting organization..."
 msgstr "正在刪除組織..."
@@ -9919,6 +9919,10 @@ msgstr "正在從 GitHub 取得登入代碼…"
 msgid "Getting the device ready"
 msgstr "正在準備裝置"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "正在取得工作區連結"
+
 msgid "Ghost"
 msgstr "幽靈"
 
@@ -10092,6 +10096,10 @@ msgstr "Google 或其他搜尋引擎"
 
 msgid "Got it"
 msgstr "知道了"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "已取得工作區連結"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "授予Paradev所需的系統權限。"
@@ -15071,10 +15079,6 @@ msgctxt "Paradev tool"
 msgid "Opened terminal"
 msgstr "已開啟終端"
 
-msgctxt "Paradev tool"
-msgid "Opened workspace"
-msgstr "已開啟工作區"
-
 msgid "Opening {appName}…"
 msgstr "正在開啟 {appName}…"
 
@@ -15108,10 +15112,6 @@ msgstr "開啟頁面"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "正在開啟終端"
-
-msgctxt "Paradev tool"
-msgid "Opening workspace"
-msgstr "正在開啟工作區"
 
 msgid "Operator"
 msgstr "操作員"

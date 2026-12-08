@@ -7480,8 +7480,8 @@ msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "Usunięte przez {deletedBy} {deletedWhen} · {deviceNames}"
 
 msgctxt "Paradev tool"
-msgid "Deleted environment secrets"
-msgstr "Usunięto sekrety środowiska"
+msgid "Deleted environment variable"
+msgstr "Usunięto zmienną środowiskową"
 
 msgid "Deleted group \"{group}\""
 msgstr "Usunięto grupę „{group}”"
@@ -7536,8 +7536,8 @@ msgid "Deleting automation"
 msgstr "Usuwanie automatyzacji"
 
 msgctxt "Paradev tool"
-msgid "Deleting environment secrets"
-msgstr "Usuwanie sekretów środowiska"
+msgid "Deleting environment variable"
+msgstr "Usuwanie zmiennej środowiskowej"
 
 msgid "Deleting organization..."
 msgstr "Usuwanie organizacji..."
@@ -9919,6 +9919,10 @@ msgstr "Pobieram kod logowania z GitHub…"
 msgid "Getting the device ready"
 msgstr "Przygotowywanie urządzenia"
 
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "Pobieranie linku do obszaru roboczego"
+
 msgid "Ghost"
 msgstr "Ghost"
 
@@ -10092,6 +10096,10 @@ msgstr "Google lub inna wyszukiwarka"
 
 msgid "Got it"
 msgstr "Rozumiem"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "Pobrano link do obszaru roboczego"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Przyznaj uprawnienia systemowe, których potrzebuje Paradev."
@@ -15071,10 +15079,6 @@ msgctxt "Paradev tool"
 msgid "Opened terminal"
 msgstr "Otwarto terminal"
 
-msgctxt "Paradev tool"
-msgid "Opened workspace"
-msgstr "Otwarto obszar roboczy"
-
 msgid "Opening {appName}…"
 msgstr "Otwieranie {appName}…"
 
@@ -15108,10 +15112,6 @@ msgstr "Otwieranie stron"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Otwieranie terminala"
-
-msgctxt "Paradev tool"
-msgid "Opening workspace"
-msgstr "Otwieranie obszaru roboczego"
 
 msgid "Operator"
 msgstr "Operator"

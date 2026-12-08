@@ -19,6 +19,8 @@ const PROMPT_STALL_MS = 10_000;
 interface TerminalRef {
 	workspaceId: string;
 	terminalId: string;
+	/** The chat being waited on; another chat bound to the terminal later counts as this one exiting. */
+	chatSessionId?: string;
 }
 
 export async function waitForAgent({
@@ -104,12 +106,15 @@ export async function resolveAgentTerminal(
 
 export async function observeAgent(
 	client: HostServiceClient,
-	{ workspaceId, terminalId }: TerminalRef,
+	{ workspaceId, terminalId, chatSessionId }: TerminalRef,
 ): Promise<AgentObservation> {
 	const bindings = await client.terminalAgents.listByWorkspace.query({
 		workspaceId,
 	});
 	const binding = bindings.find((row) => row.terminalId === terminalId);
+	if (binding && chatSessionId && binding.chatSessionId !== chatSessionId) {
+		return { binding: undefined, terminalAlive: false };
+	}
 	if (binding) return { binding, terminalAlive: true };
 	// An ended binding stays until the next agent's first hook, so it only
 	// means "exited" while nothing runs in the shell. Hosts before

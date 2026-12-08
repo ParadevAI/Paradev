@@ -342,11 +342,11 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 	},
 	environments_secrets_delete: {
 		running: msg({
-			message: "Deleting environment secrets",
+			message: "Deleting environment variable",
 			context: "Paradev tool",
 		}),
 		settled: msg({
-			message: "Deleted environment secrets",
+			message: "Deleted environment variable",
 			context: "Paradev tool",
 		}),
 	},
@@ -395,8 +395,11 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 		settled: msg({ message: "Read workspace", context: "Paradev tool" }),
 	},
 	workspaces_open: {
-		running: msg({ message: "Opening workspace", context: "Paradev tool" }),
-		settled: msg({ message: "Opened workspace", context: "Paradev tool" }),
+		running: msg({
+			message: "Getting workspace link",
+			context: "Paradev tool",
+		}),
+		settled: msg({ message: "Got workspace link", context: "Paradev tool" }),
 	},
 	workspaces_pull_requests: {
 		running: msg({ message: "Listing pull requests", context: "Paradev tool" }),
