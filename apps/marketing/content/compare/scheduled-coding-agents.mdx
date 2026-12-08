@@ -2,7 +2,7 @@
 title: "Scheduled Coding Agents in 2026: Nightly Maintenance, Weekly Flaky-Test Fixes, and Team Runs You Review"
 description: "How to run coding agents on a schedule and review their work in the morning: nightly maintenance, a weekly flaky-test agent that leaves a reviewable fix, and dispatching runs from a CLI. GitHub Actions, Claude Code Routines, Codex, Cursor, and Paradev Automations compared."
 date: 2026-10-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - github-actions
@@ -196,17 +196,17 @@ From your phone, the Paradev app for iPhone, iPad, and Android opens the same wo
 
 ## Comparison
 
-| Option | Where it runs | Isolation per run | Machine must be on | Shared with team | Review surface |
-| --- | --- | --- | --- | --- | --- |
-| Paradev Automations | A host you pick (your Mac, a shared box) | Fresh worktree workspace | Yes, the target host | Team tab (read-only for non-owners), host members | Workspace diff, then PR |
-| GitHub Actions + agent CLI | GitHub or self-hosted runner | Fresh runner checkout | No (GitHub-hosted) | Repo collaborators | Pull request |
-| Claude Code Routines | Anthropic cloud (or self-hosted env) | Fresh clone, `claude/` branch | No | No, per account | Session, then PR |
-| Claude Code Desktop tasks | Your machine | Optional worktree | Yes, app open | No | Session in sidebar |
-| Codex scheduled tasks | Local project, worktree, or cloud | Optional worktree | Yes, for local tasks | Team Tasks | Scheduled inbox |
-| OpenCode automations | Where OpenCode runs | Not stated in the release notes | Not stated in the release notes | Not stated in the release notes | The OpenCode session |
-| Cursor Automations | Cursor cloud agents | Cloud agent | No | Access settings, service account | Pull request |
-| VS Code automations | Your machine (local) or GitHub (cloud, in preview) | Optional new worktree for local runs | Yes, for local runs | Export a local automation as an `.automation.md` file | Run **History**, then the session |
-| cron + script | Your machine | Whatever you script | Yes | Whoever has the box | Whatever you script |
+| Option | Where it runs | Isolation per run | Machine must be on | Shared with team | Review surface | Missed or failed runs | Plan needed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Paradev Automations | A host you pick (your Mac, a shared box) | Fresh worktree workspace | Yes, the target host | Team tab (read-only for non-owners), host members | Workspace diff, then PR | Recorded as missed (not retried) or failed; failed runs can be retried ([docs](https://docs.paradev.com/automations#retry-failed-runs)) | Pro or Enterprise; **Cloud** device needs Team or Ultra ([pricing](/pricing)) |
+| GitHub Actions + agent CLI | GitHub or self-hosted runner | Fresh runner checkout | No (GitHub-hosted) | Repo collaborators | Pull request | Can be delayed under high load, and some queued jobs dropped ([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)) | Free on public repos and self-hosted runners; private repos use the plan's included usage ([billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)) |
+| Claude Code Routines | Anthropic cloud (or self-hosted env) | Fresh clone, `claude/` branch | No | No, per account | Session, then PR | Failed runs show **Error** in History; **Run now** tries again ([docs](https://code.claude.com/docs/en/routines)) | Pro, Max, Ultra, Team, or Enterprise ([docs](https://code.claude.com/docs/en/routines)) |
+| Claude Code Desktop tasks | Your machine | Optional worktree | Yes, app open | No | Session in sidebar | Skipped while asleep; one catch-up run on wake for the last 7 days ([docs](https://code.claude.com/docs/en/desktop-scheduled-tasks)) | Not stated |
+| Codex scheduled tasks | Local project, worktree, or cloud | Optional worktree | Yes, for local tasks | Team Tasks | Scheduled inbox | Not stated; local tasks need the computer on and the app running ([docs](https://learn.chatgpt.com/docs/automations?surface=app)) | ChatGPT Plus, Pro, Business, Enterprise or Edu, or an API key ([pricing](https://learn.chatgpt.com/docs/pricing)) |
+| OpenCode automations | Where OpenCode runs | Not stated in the release notes | Not stated in the release notes | Not stated in the release notes | The OpenCode session | Not stated in the release notes | Not stated in the release notes |
+| Cursor Automations | Cursor cloud agents | Cloud agent | No | Access settings, service account | Pull request | Not stated; a scheduled run can start late, never early ([docs](https://docs.grok.com/build/agents-window/cloud-agent/automations)) | A plan with Cloud Agents: Premium and higher, Teams, or Enterprise ([docs](https://docs.grok.com/build/agents-window/cloud-agent)) |
+| VS Code automations | Your machine (local) or GitHub (cloud, in preview) | Optional new worktree for local runs | Yes, for local runs | Export a local automation as an `.automation.md` file | Run **History**, then the session | A missed local run can get one catch-up run, not every occurrence; failures show in **History** ([docs](https://code.visualstudio.com/docs/agents/run/automations)) | A Copilot plan that allows automations; cloud runs need Copilot Pro, Pro+, Max, Business, or Enterprise ([docs](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/about-automations)) |
+| cron + script | Your machine | Whatever you script | Yes | Whoever has the box | Whatever you script | Whatever you script | None |
 
 ## When to pick each
 
