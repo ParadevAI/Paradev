@@ -91,6 +91,14 @@ export const NarrowPane: Story = {
 				MIN_NARROW_TEXT_WIDTH,
 			);
 		}
+		const questions = [...context.canvasElement.querySelectorAll("dt")];
+		const answers = [...context.canvasElement.querySelectorAll("dd")];
+		const [first, second] = questions.map((q) => q.getBoundingClientRect());
+		const firstAnswer = answers[0]?.getBoundingClientRect();
+		if (!first || !second || !firstAnswer) throw new Error("answered pairs");
+		await expect(second.top - firstAnswer.bottom).toBeGreaterThanOrEqual(
+			(firstAnswer.top - first.bottom) * 4,
+		);
 	},
 };
 

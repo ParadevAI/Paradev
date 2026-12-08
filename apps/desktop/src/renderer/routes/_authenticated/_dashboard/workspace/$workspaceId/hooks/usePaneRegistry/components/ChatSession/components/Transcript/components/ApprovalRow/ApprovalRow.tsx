@@ -86,7 +86,7 @@ export function ApprovalRow({
 			className={cn(
 				"flex flex-col gap-2.5",
 				pending
-					? "rounded-xl border border-warning/30 bg-warning/[0.04] p-3"
+					? "@container rounded-xl border border-warning/30 bg-warning/[0.04] p-3"
 					: afterTarget
 						? "px-1 py-0.5"
 						: "rounded-xl border border-border/60 bg-muted/20 px-3 py-2",
@@ -154,7 +154,7 @@ export function ApprovalRow({
 				(options.length > 0 ? (
 					<OptionButtons item={{ ...item, options }} onRespond={onRespond} />
 				) : (
-					<div className="flex flex-wrap items-center justify-end gap-2">
+					<div className="flex flex-col-reverse gap-2 @[25rem]:flex-row @[25rem]:items-center @[25rem]:justify-end">
 						<Button
 							onClick={() => onRespond(item.id, { type: "decline" })}
 							size="sm"

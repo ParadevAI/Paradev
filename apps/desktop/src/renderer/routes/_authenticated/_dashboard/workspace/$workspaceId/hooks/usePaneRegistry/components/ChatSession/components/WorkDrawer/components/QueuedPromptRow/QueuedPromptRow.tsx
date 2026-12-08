@@ -73,7 +73,7 @@ export function QueuedPromptRow({
 		<div
 			aria-label={label}
 			aria-selected={tabbable}
-			className="group flex min-h-7 flex-wrap items-center gap-x-2 rounded-md py-0.5 pr-1 pl-2.5 text-sm outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-1 focus-visible:ring-ring"
+			className="group @container flex min-h-7 items-center gap-2 rounded-md py-0.5 pr-1 pl-2.5 text-sm outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-1 focus-visible:ring-ring"
 			data-drawer-stop={rowKey}
 			role="option"
 			tabIndex={tabbable ? 0 : -1}
@@ -100,7 +100,7 @@ export function QueuedPromptRow({
 					rows={1}
 				/>
 			) : (
-				<QueueItemContent className="min-w-0 basis-40 truncate text-foreground">
+				<QueueItemContent className="min-w-0 truncate text-foreground">
 					{label}
 				</QueueItemContent>
 			)}
@@ -108,7 +108,7 @@ export function QueuedPromptRow({
 				const lines = countLines(pasted);
 				return (
 					<span
-						className="flex shrink-0 items-center gap-1 text-muted-foreground text-xs"
+						className="hidden shrink-0 items-center gap-1 text-muted-foreground text-xs @md:flex"
 						// biome-ignore lint/suspicious/noArrayIndexKey: pastes have no identity beyond their order
 						key={index}
 					>
@@ -120,15 +120,18 @@ export function QueuedPromptRow({
 				);
 			})}
 			{actionable && !editing && (
-				<QueueItemActions className="ml-auto shrink-0 items-center">
+				<QueueItemActions className="shrink-0 items-center">
 					<Tooltip>
 						<TooltipTrigger asChild>
 							<QueueItemAction
+								aria-label={t({ message: "Steer" })}
 								className="gap-1 px-1.5 py-0.5 font-normal text-xs opacity-100"
 								onClick={() => onSteer(prompt.id)}
 							>
 								<CornerDownRight className="size-3.5" />
-								<Trans>Steer</Trans>
+								<span className="hidden @md:inline">
+									<Trans>Steer</Trans>
+								</span>
 							</QueueItemAction>
 						</TooltipTrigger>
 						<TooltipContent>

@@ -57,7 +57,25 @@ export const NotActionable: Story = { args: { actionable: false } };
 export const Narrow: Story = {
 	parameters: { paneWidth: 240 },
 	args: { reason: "shutdown" },
-	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),
+	play: async ({ canvasElement }) => {
+		expectSoundLayout(frame(canvasElement));
+		const icon = frame(canvasElement).querySelector("svg");
+		const reason = within(canvasElement).getByText(
+			i18n._(msg({ message: "Queue paused when Paradev closed" })),
+		);
+		const lineHeight = Number.parseFloat(getComputedStyle(reason).lineHeight);
+		const iconBox = icon?.getBoundingClientRect();
+		const reasonTop = reason.getBoundingClientRect().top;
+		await expect(iconBox?.top).toBeGreaterThanOrEqual(reasonTop);
+		await expect(iconBox?.bottom).toBeLessThanOrEqual(reasonTop + lineHeight);
+		const box = (name: string) =>
+			within(canvasElement)
+				.getByRole("button", { name })
+				.getBoundingClientRect();
+		const clear = box(i18n._(msg({ message: "Clear all" })));
+		const resume = box(i18n._(msg({ message: "Resume" })));
+		await expect(clear.top).toBe(resume.top);
+	},
 };
 
 export const NarrowGerman: Story = {

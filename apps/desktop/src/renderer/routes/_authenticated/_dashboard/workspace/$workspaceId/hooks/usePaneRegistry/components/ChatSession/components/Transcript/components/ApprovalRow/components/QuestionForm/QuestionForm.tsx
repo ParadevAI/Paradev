@@ -107,7 +107,7 @@ export function QuestionForm({
 					</span>
 				</div>
 				{answered.length > 0 && (
-					<dl className="grid grid-cols-1 gap-y-1.5 pl-6 text-sm @sm:grid-cols-[minmax(0,max-content)_minmax(min(12rem,50%),1fr)] @sm:gap-x-4">
+					<dl className="grid grid-cols-1 gap-y-3 pl-6 text-sm @sm:grid-cols-[minmax(0,max-content)_minmax(min(12rem,50%),1fr)] @sm:gap-x-4 @sm:gap-y-1.5">
 						{answered.map((entry) => (
 							<div
 								className="flex flex-col gap-0.5 @sm:contents"

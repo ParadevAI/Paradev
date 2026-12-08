@@ -32,7 +32,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const READABLE_PROMPT_PX = 160;
+const READABLE_PROMPT_PX = 96;
 
 const drawer = (canvasElement: HTMLElement) =>
 	canvasElement.querySelector("[data-work-drawer]") ?? canvasElement;

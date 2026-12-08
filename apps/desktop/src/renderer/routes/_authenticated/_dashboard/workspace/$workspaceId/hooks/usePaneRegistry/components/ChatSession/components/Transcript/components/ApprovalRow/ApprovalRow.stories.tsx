@@ -317,9 +317,22 @@ export const NarrowPendingGerman: Story = {
 	globals: { locale: "de" },
 	parameters: { paneWidth: 320 },
 	args: { item: approval({ reason: "Outside the workspace." }) },
-	play: async ({ canvasElement }) =>
+	play: async ({ canvasElement }) => {
 		expectSoundLayout(
 			card(canvasElement),
 			canvasElement.querySelector("[data-testid=pane]"),
-		),
+		);
+		const box = (name: string) =>
+			within(canvasElement)
+				.getByRole("button", { name })
+				.getBoundingClientRect();
+		const allow = box(i18n._(msg({ message: "Allow" })));
+		const session = box(i18n._(msg({ message: "Allow for session" })));
+		const deny = box(i18n._(msg({ message: "Deny" })));
+		await expect(allow.bottom).toBeLessThanOrEqual(session.top);
+		await expect(session.bottom).toBeLessThanOrEqual(deny.top);
+		for (const button of [session, deny]) {
+			await expect(button.width).toBe(allow.width);
+		}
+	},
 };

@@ -263,14 +263,24 @@ export function UserMessageRow({
 			)}
 			{sending && <SendingCaption />}
 			{pending?.failed && (
-				<div className="flex flex-wrap items-center justify-end gap-2 self-end">
+				<div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 self-end">
 					<Badge variant="destructive">
 						<Trans>Failed to send</Trans>
 					</Badge>
-					<Button onClick={pending.onRetry} size="sm" variant="ghost">
+					<Button
+						className="h-auto px-0 py-0.5"
+						onClick={pending.onRetry}
+						size="sm"
+						variant="link"
+					>
 						<Trans>Retry</Trans>
 					</Button>
-					<Button onClick={pending.onDiscard} size="sm" variant="ghost">
+					<Button
+						className="h-auto px-0 py-0.5"
+						onClick={pending.onDiscard}
+						size="sm"
+						variant="link"
+					>
 						<Trans>Discard</Trans>
 					</Button>
 				</div>

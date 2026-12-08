@@ -127,5 +127,14 @@ export const Narrow: Story = {
 	play: async ({ canvasElement }) => {
 		expectSoundLayout(frame(canvasElement));
 		expectNoSqueezedText(frame(canvasElement), READABLE_PROMPT_PX);
+		const row = within(canvasElement)
+			.getByRole("option")
+			.getBoundingClientRect();
+		const steer = within(canvasElement)
+			.getByRole("button", { name: i18n._(msg({ message: "Steer" })) })
+			.getBoundingClientRect();
+		await expect(steer.top).toBeGreaterThanOrEqual(row.top);
+		await expect(steer.bottom).toBeLessThanOrEqual(row.top + 32);
+		await expect(row.height).toBeLessThanOrEqual(32);
 	},
 };
