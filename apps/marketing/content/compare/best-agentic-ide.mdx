@@ -60,7 +60,7 @@ This roundup is published by Paradev. Its recommendations describe workflow fit;
 | **Devin Desktop** | Managing local and cloud agents on a board | Devin Local plus ACP agents | Cloud isolated; local mechanism unspecified | Newer rebrand of Windsurf; in transition |
 | **VS Code + Copilot** | Editor ecosystem and cloud coding agent | Copilot plus delegation to Claude/Codex | Cloud branch-to-PR; in-editor edits working copy | In-editor parallelism is limited |
 | **JetBrains + Junie** | Agentic coding inside JetBrains IDEs | Junie plus ACP agents | Cloud sandbox (in testing); worktrees in the Junie CLI | Tied to the JetBrains ecosystem |
-| **Conductor** | Existing users only; joining Meta, closed to new users | Claude Code, Codex, Cursor, OpenCode | Local Git worktrees; cloud shuts down November 20, 2026 | Closed to new users; winding down |
+| **Conductor** | Parallel agents on a Mac, plus Conductor Cloud | Claude Code, Codex, Cursor, OpenCode | Local Git worktrees and Conductor Cloud | macOS only; proprietary |
 | **Augment Intent** | Spec-driven, coordinator-managed features | Auggie or BYOA (Claude Code, Codex, OpenCode) | Git worktree per workspace; implementors on own branches | macOS Apple Silicon beta; best for PR-sized features |
 | **Orca** | Desktop workspace with remote hosts and mobile companions | Multiple CLI agents | Local and SSH worktrees | Mobile companions are documented as beta |
 
@@ -122,9 +122,9 @@ Junie is JetBrains' first-party coding agent, built into AI Chat across IntelliJ
 
 ### Conductor
 
-Conductor's [current documentation](https://www.conductor.build/docs) lists Claude Code, Codex, Cursor, and OpenCode. Its Mac app provides local workspaces and a review-and-merge flow, and its cloud offering supports sandboxed workspaces and team collaboration until it shuts down.
+Conductor's [current documentation](https://www.conductor.build/docs) lists Claude Code, Codex, Cursor, and OpenCode. Its Mac app provides local workspaces and a review-and-merge flow, and its cloud offering supports sandboxed workspaces and team collaboration.
 
-Conductor announced on November 4, 2026 that it is joining Meta. It no longer accepts new sign-ups or downloads. Conductor Cloud goes read-only on November 13 and shuts down on November 20, 2026. The Mac app gets new models and critical fixes until early 2027. Existing users can move to Paradev from the [Mac app](https://docs.paradev.com/migrate-from-conductor) or from [Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and its [site](https://www.conductor.build/) now reads "Conductor from Meta". On November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). It still offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud). If you want to move to Paradev, follow the guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
 
 For the direct comparison, see [Paradev vs Conductor](/compare/superset-vs-conductor).
 
