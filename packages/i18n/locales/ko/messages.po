@@ -21084,8 +21084,14 @@ msgstr "현재 프롬프트가 선택한 버전으로 교체됩니다. 기록에
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "데몬이 실행 중인 세션을 새 바이너리로 넘기지 못했습니다. 이유:"
 
+msgid "The desktop app runs on macOS and Linux today."
+msgstr "데스크톱 앱은 현재 macOS와 Linux에서 실행됩니다."
+
 msgid "The desktop app runs on macOS and Linux today. Drop your email and we'll let you know the moment the Windows build ships."
 msgstr "Paradev를 Windows와 Linux로 확장하고 있습니다. 이메일을 남겨 주시면 준비되는 대로 알려 드립니다."
+
+msgid "The desktop app runs on macOS and Linux. We email you a link to open on your computer."
+msgstr "데스크톱 앱은 macOS와 Linux에서 실행됩니다. 컴퓨터에서 열 수 있는 링크를 이메일로 보내 드립니다."
 
 msgid "The desktop app runs on macOS and Linux. Windows is not yet available. It also runs on the phone for Apple and Android devices. Beyond the app there's a CLI, TypeScript SDK, and MCP server so you can drive Paradev from scripts, terminals, and other agents."
 msgstr "데스크톱 앱은 macOS와 Linux에서 실행됩니다. Windows는 아직 지원하지 않습니다. Apple 및 Android 휴대폰에서도 실행됩니다. 앱 외에 CLI, TypeScript SDK, MCP 서버가 있어 스크립트, 터미널, 다른 에이전트에서 Paradev를 조작할 수 있습니다."
@@ -23545,6 +23551,9 @@ msgstr "워크스페이스란 무엇인가요?"
 
 msgid "What is Paradev Enterprise?"
 msgstr "Paradev Enterprise란 무엇인가요?"
+
+msgid "What is Paradev?"
+msgstr "Paradev란?"
 
 msgid "What is wrong?"
 msgstr "무엇이 문제인가요?"

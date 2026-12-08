@@ -21084,8 +21084,14 @@ msgstr "Geçerli istem, seçilen sürümle değiştirilecek. Bunu geri alabilmen
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Daemon, canlı oturumlarınızı yeni ikili dosyaya devredemedi. Nedeni:"
 
+msgid "The desktop app runs on macOS and Linux today."
+msgstr "Masaüstü uygulaması bugün macOS ve Linux'ta çalışır."
+
 msgid "The desktop app runs on macOS and Linux today. Drop your email and we'll let you know the moment the Windows build ships."
 msgstr "Paradev'i Windows ve Linux'a getiriyoruz. E-postanızı bırakın, hazır olduğu anda haber verelim."
+
+msgid "The desktop app runs on macOS and Linux. We email you a link to open on your computer."
+msgstr "Masaüstü uygulaması macOS ve Linux'ta çalışır. Bilgisayarınızda açmanız için size e-postayla bir bağlantı göndeririz."
 
 msgid "The desktop app runs on macOS and Linux. Windows is not yet available. It also runs on the phone for Apple and Android devices. Beyond the app there's a CLI, TypeScript SDK, and MCP server so you can drive Paradev from scripts, terminals, and other agents."
 msgstr "Masaüstü uygulaması macOS ve Linux'ta çalışır. Windows henüz kullanılamıyor. Apple ve Android telefonlarda da çalışır. Uygulamanın ötesinde bir CLI, bir TypeScript SDK ve bir MCP sunucusu var; böylece Paradev'i betiklerden, terminallerden ve diğer ajanlardan yönetebilirsiniz."
@@ -23545,6 +23551,9 @@ msgstr "Çalışma alanı nedir?"
 
 msgid "What is Paradev Enterprise?"
 msgstr "Paradev Enterprise nedir?"
+
+msgid "What is Paradev?"
+msgstr "Paradev nedir?"
 
 msgid "What is wrong?"
 msgstr "Sorun nedir?"

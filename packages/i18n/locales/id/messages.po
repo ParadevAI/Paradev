@@ -21084,8 +21084,14 @@ msgstr "Prompt saat ini akan diganti dengan versi yang dipilih. Entri \"Dipulihk
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Daemon tidak bisa menyerahkan sesi aktif Anda ke biner yang baru. Alasan:"
 
+msgid "The desktop app runs on macOS and Linux today."
+msgstr "Aplikasi desktop saat ini berjalan di macOS dan Linux."
+
 msgid "The desktop app runs on macOS and Linux today. Drop your email and we'll let you know the moment the Windows build ships."
 msgstr "Kami sedang membawa Paradev ke Windows & Linux. Tinggalkan email Anda dan kami akan mengabari begitu siap."
+
+msgid "The desktop app runs on macOS and Linux. We email you a link to open on your computer."
+msgstr "Aplikasi desktop berjalan di macOS dan Linux. Kami mengirimkan tautan lewat email untuk dibuka di komputer Anda."
 
 msgid "The desktop app runs on macOS and Linux. Windows is not yet available. It also runs on the phone for Apple and Android devices. Beyond the app there's a CLI, TypeScript SDK, and MCP server so you can drive Paradev from scripts, terminals, and other agents."
 msgstr "Aplikasi desktopnya berjalan di macOS dan Linux. Windows belum tersedia. Aplikasi ini juga berjalan di ponsel, untuk perangkat Apple dan Android. Selain aplikasi ada CLI, SDK TypeScript, dan server MCP, jadi Anda bisa mengendalikan Paradev dari skrip, terminal, dan agen lain."
@@ -23545,6 +23551,9 @@ msgstr "Apa itu workspace?"
 
 msgid "What is Paradev Enterprise?"
 msgstr "Apa itu Paradev Enterprise?"
+
+msgid "What is Paradev?"
+msgstr "Apa itu Paradev?"
 
 msgid "What is wrong?"
 msgstr "Apa masalahnya?"

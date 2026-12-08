@@ -21084,8 +21084,14 @@ msgstr "Bieżący prompt zostanie zastąpiony wybraną wersją. W historii pojaw
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "Demon nie zdołał przekazać aktywnych sesji nowej wersji. Powód:"
 
+msgid "The desktop app runs on macOS and Linux today."
+msgstr "Aplikacja desktopowa działa obecnie na macOS i Linuksie."
+
 msgid "The desktop app runs on macOS and Linux today. Drop your email and we'll let you know the moment the Windows build ships."
 msgstr "Pracujemy nad Paradev na Windows i Linux. Zostaw e-mail, a damy znać, gdy tylko będzie gotowy."
+
+msgid "The desktop app runs on macOS and Linux. We email you a link to open on your computer."
+msgstr "Aplikacja desktopowa działa na macOS i Linuksie. Wyślemy Ci e-mailem link do otwarcia na komputerze."
 
 msgid "The desktop app runs on macOS and Linux. Windows is not yet available. It also runs on the phone for Apple and Android devices. Beyond the app there's a CLI, TypeScript SDK, and MCP server so you can drive Paradev from scripts, terminals, and other agents."
 msgstr "Aplikacja desktopowa działa na macOS i Linuksie. Windows nie jest jeszcze dostępny. Działa też na telefonach Apple i z Androidem. Poza aplikacją są też CLI, SDK w TypeScripcie i serwer MCP, więc Paradev można sterować ze skryptów, terminali i innych agentów."
@@ -23545,6 +23551,9 @@ msgstr "Czym jest obszar roboczy?"
 
 msgid "What is Paradev Enterprise?"
 msgstr "Czym jest Paradev Enterprise?"
+
+msgid "What is Paradev?"
+msgstr "Czym jest Paradev?"
 
 msgid "What is wrong?"
 msgstr "Co jest nie tak?"

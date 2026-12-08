@@ -82,6 +82,14 @@ export default async function ComparePageRoute({ params }: PageProps) {
 		type: relatedPage.type,
 	}));
 
+	const introPath = "/compare/what-is-paradev";
+	const introHref =
+		slug === "what-is-paradev"
+			? null
+			: lang !== "en" && hasLocalizedContent(introPath, lang)
+				? `/${lang}${introPath}`
+				: introPath;
+
 	return (
 		<main>
 			{roundupItems.length > 1 && (
@@ -113,6 +121,7 @@ export default async function ComparePageRoute({ params }: PageProps) {
 				page={page}
 				toc={extractCompareToc(page.content, contentLocale)}
 				related={related}
+				introHref={introHref}
 				faq={
 					faq && (
 						<MDXRemote

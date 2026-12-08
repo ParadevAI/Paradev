@@ -21084,8 +21084,14 @@ msgstr "De huidige prompt wordt vervangen door de geselecteerde versie. Er wordt
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "De daemon kon je actieve sessies niet overdragen aan de nieuwe binary. Reden:"
 
+msgid "The desktop app runs on macOS and Linux today."
+msgstr "De desktop-app draait vandaag op macOS en Linux."
+
 msgid "The desktop app runs on macOS and Linux today. Drop your email and we'll let you know the moment the Windows build ships."
 msgstr "We brengen Paradev naar Windows en Linux. Laat je e-mailadres achter, dan laten we het weten zodra het klaar is."
+
+msgid "The desktop app runs on macOS and Linux. We email you a link to open on your computer."
+msgstr "De desktop-app draait op macOS en Linux. We mailen je een link om op je computer te openen."
 
 msgid "The desktop app runs on macOS and Linux. Windows is not yet available. It also runs on the phone for Apple and Android devices. Beyond the app there's a CLI, TypeScript SDK, and MCP server so you can drive Paradev from scripts, terminals, and other agents."
 msgstr "De desktop-app draait op macOS en Linux. Windows is er nog niet. De app draait ook op je telefoon, op Apple- en Android-toestellen. Naast de app zijn er een CLI, een TypeScript-SDK en een MCP-server, zodat je Paradev kunt aansturen vanuit scripts, terminals en andere agents."
@@ -23545,6 +23551,9 @@ msgstr "Wat is een werkruimte?"
 
 msgid "What is Paradev Enterprise?"
 msgstr "Wat is Paradev Enterprise?"
+
+msgid "What is Paradev?"
+msgstr "Wat is Paradev?"
 
 msgid "What is wrong?"
 msgstr "Wat is er mis?"
