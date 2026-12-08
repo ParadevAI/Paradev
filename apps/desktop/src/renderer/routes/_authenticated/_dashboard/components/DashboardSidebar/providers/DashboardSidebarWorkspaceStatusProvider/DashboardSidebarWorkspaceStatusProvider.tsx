@@ -24,10 +24,12 @@ import { deriveTerminalAgentStatus } from "renderer/hooks/host-service/useTermin
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
+import { refreshQuery } from "renderer/lib/refreshQuery";
 import { deriveWorkspaceStatus } from "renderer/routes/_authenticated/_dashboard/utils/deriveWorkspaceStatus";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useNotificationStore } from "renderer/stores/notifications";
 import type { ActivePaneStatus, PaneStatus } from "shared/tabs-types";
+import { onHostReconnect } from "./utils/onHostReconnect";
 
 interface SidebarWorkspaceStatusEntry {
 	/** Highest-priority attention status across the workspace's terminals. */
@@ -313,6 +315,14 @@ export function DashboardSidebarWorkspaceStatusProvider({
 				bus.on("terminal:lifecycle", workspaceId, invalidateBindings),
 			);
 		}
+		cleanups.push(
+			onHostReconnect(targets, getHostEventBus, (workspaceId) =>
+				refreshQuery(
+					queryClient,
+					getTerminalAgentBindingsQueryKey(workspaceId),
+				),
+			),
+		);
 
 		return () => {
 			for (const cleanup of cleanups) cleanup();

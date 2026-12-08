@@ -1,7 +1,7 @@
 # Mobile App Release Process
 
-iOS ships; Android has not shipped yet. Its build and submit lanes are in
-[Android](#android).
+iOS and Android ship together from one run of `release.yml`. Android specifics
+are in [Android](#android).
 Builds and submissions go through EAS; the App Store listing and the
 App Review notes live in [`store.config.js`](./store.config.js) and are pushed
 with `eas metadata:push`. This file is the runbook for shipping a build and for
@@ -37,29 +37,34 @@ credentials live in 1Password; copy them into `APP_REVIEW_EMAIL` and
 `store.config.js` loads. Without them the push blanks the sign-in App Review
 uses.
 
+Every release builds both platforms in one run of `release.yml`, from the
+state of `main` on GitHub. Bump the version on main first (see Versioning),
+and run the pre-flight below before step 1: it submits Android to Google's
+review at once.
+
 ```bash
 cd apps/mobile
 
-# 1. Build. Production profile auto-increments the build number.
-eas build --platform ios --profile production
+# 1. Build iOS and Android, upload iOS to App Store Connect (TestFlight) and
+#    send Android to the Play production track, where Google reviews it and
+#    then rolls it out.
+git fetch origin main && eas workflow:run release.yml --ref origin/main
 
-# 2. Upload the build to App Store Connect (TestFlight). This does not submit
-#    it for App Review.
-eas submit --platform ios --profile production --latest
-
-# 3. Listing + App Review notes, once App Store Connect has processed the
+# 2. Listing + App Review notes, once App Store Connect has processed the
 #    build. Recordings go in the version's App Review attachment, not the
 #    notes: the notes are near the 4,000-character limit.
 eas metadata:push   # from the main checkout; APP_REVIEW_EMAIL / APP_REVIEW_PASSWORD come from the root .env
 
-# 4. In App Store Connect, attach the processed build to the version and
+# 3. In App Store Connect, attach the processed build to the version and
 #    press "Submit for Review".
-
-# 5. Bump the patch version on main (see Versioning).
 ```
 
-Before pressing submit, run the pre-flight below. Most first-submission
-rejections in this category are one of these.
+Do not run `eas build` for a store build from a dev checkout. The local
+fingerprint differs from the one EAS computes (dependency paths, a leftover
+`ios/` or `android/` folder), and the build fails at "Configure expo-updates".
+`--ref` runs the workflow from GitHub and uploads nothing from this machine.
+
+Most first-submission rejections in this category are one of these.
 
 ### Pre-flight
 
@@ -82,10 +87,10 @@ rejections in this category are one of these.
       enforces it.
       Reviewers sign in with Sign in with Apple as a new free account every
       time, so they always see the paywall.
-- [ ] Every `UIBackgroundModes` entry has a feature the reviewer can reach, and
-      the voice-mode recording on a physical device is in the version's App
-      Review attachment (2.5.4). Attachments do not carry over to a new
-      version, and the review notes say the recording is attached.
+- [ ] Every `UIBackgroundModes` entry has a feature the reviewer can reach
+      (2.5.4). App Review accepted the voice-mode recording with 1.2.2, so the
+      notes no longer mention one. Attachments do not carry over to a new
+      version: attach a new recording only when a background mode changes.
 - [ ] The review notes are 4,000 characters or fewer (App Store Connect
       rejects longer notes; `store.config.test.ts` enforces it).
 - [ ] Sign in with Apple is present on the sign-in screen whenever any other
@@ -113,7 +118,8 @@ Channels: `preview` for internal builds, `production` for the store build.
 | Change | Lane |
 |---|---|
 | JS merged to main, under the `deploy.yml` trigger paths | `deploy.yml` publishes to `preview` and `production` |
-| Native merged to main | `deploy.yml` builds both platforms, uploads to App Store Connect and to the Play internal track as a draft; App Review and Play promotion stay manual |
+| Native merged to main | `deploy.yml` builds both platforms, uploads to App Store Connect and to the Play internal track as a draft |
+| Store release | `release.yml`, run by hand, builds both platforms, uploads to App Store Connect and submits to Play production |
 | JS on a pull request | `pr-preview.yml` publishes to a branch named after the git branch and comments a QR code, when a development build matches the fingerprint |
 | Native on a pull request | Add the `mobile-build` label; `build-pr.yml` builds a development client |
 
@@ -171,8 +177,8 @@ The check fails open: no answer from the server, no gate.
 
 ## Android
 
-Same EAS project, same `production` build and submit profiles. Android has not
-shipped; the launch checklist tracks what is missing.
+Same EAS project and `production` build profile as iOS. Store releases use the
+`release` submit profile.
 
 ### Versioning
 
@@ -193,22 +199,15 @@ shipped; the launch checklist tracks what is missing.
 
 ### Shipping a build
 
-```bash
-cd apps/mobile
+`release.yml` ships Android with iOS (see Shipping a build above), with the
+`release` submit profile: Play production track, release status completed.
+The Google service account key in EAS credentials does the upload.
 
-# 1. Build an .aab signed with the upload key in EAS credentials.
-eas build --platform android --profile production
-
-# 2. Upload to the Play internal track as a draft. Needs the Google service
-#    account key in EAS credentials. Google refuses API uploads until the
-#    first .aab has been uploaded by hand in Play Console.
-eas submit --platform android --profile production --latest
-```
-
-`deploy.yml` runs the same two steps on every merge to main, skipping the
-build when one already matches the fingerprint, and publishes each merge's JS
-to Android as an OTA update, as it does for iOS. Promote a new build from
-internal to production in Play Console.
+`deploy.yml` builds on every merge to main only when no build matches the
+fingerprint, and sends that build to the internal track as a draft. A version
+bump alone does not change the fingerprint, so it never builds a new store
+version: use `release.yml` for that. `deploy.yml` also publishes each merge's
+JS to Android as an OTA update, as it does for iOS.
 
 ### Checking a release build without publishing
 

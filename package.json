@@ -77,6 +77,11 @@
 		"tooling/*"
 	],
 	"overrides": {
+		"@earendil-works/chord": "1.1.0",
+		"@earendil-works/pi-agent-core": "1.1.0",
+		"@earendil-works/pi-codemode": "1.1.0",
+		"@earendil-works/pi-telemetry": "1.1.0",
+		"@earendil-works/pi-tui": "1.1.0",
 		"@modelcontextprotocol/sdk": "1.32.0",
 		"@tiptap/extension-dropcursor": "3.30.5",
 		"@tiptap/extension-floating-menu": "3.30.5",
@@ -124,7 +129,7 @@
 		"@pierre/diffs@1.6.2": "patches/@pierre%2Fdiffs@1.6.2.patch",
 		"electron-chrome-web-store@0.13.0": "patches/electron-chrome-web-store@0.13.0.patch",
 		"electron-chrome-extensions@4.10.0": "patches/electron-chrome-extensions@4.10.0.patch",
-		"sonner@2.0.7": "patches/sonner@2.0.7.patch",
+		"sonner@2.0.8": "patches/sonner@2.0.8.patch",
 		"@vercel/sandbox@5.1.0": "patches/@vercel%2Fsandbox@5.1.0.patch",
 		"@vercel/drives@1.0.0": "patches/@vercel%2Fdrives@1.0.0.patch",
 		"@vitest/browser@5.1.2": "patches/@vitest%2Fbrowser@5.1.2.patch"

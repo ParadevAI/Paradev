@@ -24,7 +24,7 @@ const reviewNotes = [
 	"",
 	"GUIDELINES WE EXPECT YOU TO CHECK",
 	"Payments (3.1): As we said in our November 6 reply, this version removes every link to our website from the app. There are no purchase options, links, or calls to action for buying outside the app, on any storefront. Paradev is sold to organizations, per seat, for their engineering teams (3.1.3(c) Enterprise Services); individuals use the free plan. A plan bought by the organization unlocks Paradev Mobile for its members, who sign in with their work account.",
-	"Background audio (2.5.4): Voice mode is a live spoken conversation with the user's coding agent, and it keeps running while the phone is locked or the app is in the background. A recording on a physical iPhone is attached: voice mode keeps talking on the Home Screen and the Lock Screen. iOS leaves call audio out of screen recordings, so a Mac microphone recorded the sound.",
+	"Background audio (2.5.4): Voice mode is a live spoken conversation with the user's coding agent, and it keeps running while the phone is locked or the app is in the background.",
 	"Sign-in (4.8): Sign in with Apple is offered alongside GitHub, Google, and email. Any of them creates a free account instantly, which lands on the Pro-required screen described above; the demo account is the one with a paid workspace.",
 	"Account deletion (5.1.1 v): Settings > Danger Zone > Delete account, in-app, no email or web visit required.",
 	"Code execution (2.5.2): No user or project code is downloaded or executed on the device. The terminal tab renders output streamed from the user's own session and sends keystrokes to it; the agents themselves run on the user's computer or in their cloud workspace.",
@@ -37,7 +37,7 @@ const reviewNotes = [
 module.exports = {
 	configVersion: 0,
 	apple: {
-		version: "1.2.3",
+		version: "1.2.4",
 		copyright: "2026 Superset Inc.",
 		categories: ["DEVELOPER_TOOLS", "PRODUCTIVITY"],
 		info: {

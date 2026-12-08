@@ -12,7 +12,7 @@ import { PlanRow } from "../../../PlanRow";
 import { ReasoningRow } from "../../../ReasoningRow";
 import { ToolCallRow } from "../../../ToolCallRow";
 import { UnknownItemRow } from "../../../UnknownItemRow";
-import { type PendingPrompt, UserMessageRow } from "../../../UserMessageRow";
+import { UserMessageRow } from "../../../UserMessageRow";
 import { RailStep } from "../RailStep";
 
 export type ItemRowProps = {
@@ -24,7 +24,7 @@ export type ItemRowProps = {
 	text: string;
 	harness: string | undefined;
 	commands?: ReadonlyMap<string, AvailableCommand> | undefined;
-	pending?: PendingPrompt | undefined;
+	pending?: boolean | undefined;
 	onRespond: (approvalId: string, decision: Decision) => void;
 	onFork?: ((target: ChatForkTarget) => void) | undefined;
 	canForkToWorktree?: boolean;

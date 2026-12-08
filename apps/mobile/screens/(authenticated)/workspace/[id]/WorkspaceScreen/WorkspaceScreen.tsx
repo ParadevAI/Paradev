@@ -109,7 +109,10 @@ import { usePullRequestIconUri } from "../hooks/usePullRequestIconUri";
 import { useStoredChatSnapshot } from "../hooks/useStoredChatSnapshot";
 import { useWorkspaceHeaderActions } from "../hooks/useWorkspaceHeaderActions";
 import { useWorkspacePullRequests } from "../hooks/useWorkspacePullRequest";
-import { useActiveChat } from "../stores/activeChatStore";
+import {
+	useActiveChatRunning,
+	useActiveChatStore,
+} from "../stores/activeChatStore";
 import {
 	NO_PENDING_PROMPTS,
 	usePendingPromptsStore,
@@ -574,9 +577,11 @@ export function WorkspaceScreen() {
 		}
 	}, [activeTerminalId]);
 	const [storedChatOf, setStoredChatOf] = useState<Record<string, string>>({});
-	const { running: chatRunning, stop: stopChat } = useActiveChat(
-		activeIsChat ? activeTerminalId : null,
-	);
+	const activeChatId = activeIsChat ? activeTerminalId : null;
+	const chatRunning = useActiveChatRunning(activeChatId);
+	const stopChat = useCallback(() => {
+		if (activeChatId) useActiveChatStore.getState().stop(activeChatId);
+	}, [activeChatId]);
 	const slashCommands = useSlashCommands({
 		machineId: host?.machineId ?? null,
 		hostUrl,

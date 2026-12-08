@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import {
-	localeUrl,
+	canonicalUrl,
 	localizedAlternates,
 	pageOpenGraph,
 } from "@/app/[lang]/metadata";
@@ -32,14 +32,11 @@ export async function generateMetadata(): Promise<Metadata> {
 	return {
 		title,
 		description,
-		alternates: {
-			canonical: localeUrl(lang, "/compare"),
-			languages: localizedAlternates(lang, "/compare").languages,
-		},
+		alternates: localizedAlternates(lang, "/compare"),
 		openGraph: pageOpenGraph({
 			title: `${title} | Paradev`,
 			description: description,
-			url: localeUrl(lang, "/compare"),
+			url: canonicalUrl(lang, "/compare"),
 			images: ["/og-image.png"],
 		}),
 		twitter: {

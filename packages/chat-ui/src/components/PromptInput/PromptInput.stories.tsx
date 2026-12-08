@@ -861,3 +861,67 @@ export const RemovedAttachmentReturnsFocus: Story = {
 		);
 	},
 };
+
+const LONG_SUBAGENT = "Audit the reconciliation of interrupted agent runs";
+
+/** A placeholder longer than two lines stays above the toolbar, inside the composer. */
+/** The longest blocked reason, in German, beside a long subagent name. */
+export const BlockedReasonNarrow: Story = {
+	args: { mentionProviders: [], commands: COMMANDS },
+	render: () => (
+		<div className="w-80 bg-background px-6 py-16 text-foreground">
+			<PromptInput
+				placeholder="Aktualisiere diesen Host, um Subagents Nachrichten zu senden"
+				toolbar={
+					<span className="flex h-6 min-w-0 max-w-48 items-center rounded-md border border-border/60 px-2 text-xs">
+						<span className="min-w-0 truncate">an {LONG_SUBAGENT}</span>
+					</span>
+				}
+				mentionProviders={[]}
+				commands={COMMANDS}
+				onSubmit={() => {}}
+			/>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const placeholder = within(canvasElement).getByText(
+			/Nachrichten zu senden$/,
+		);
+		await expect(placeholder.scrollHeight).toBeLessThanOrEqual(
+			placeholder.clientHeight,
+		);
+	},
+};
+
+export const LongPlaceholderNarrow: Story = {
+	args: { mentionProviders: [], commands: COMMANDS },
+	render: () => (
+		<div className="w-80 bg-background px-6 py-16 text-foreground">
+			<PromptInput
+				placeholder={`${LONG_SUBAGENT} after host service restarts for missing exponential backoff can't be messaged`}
+				toolbar={
+					<span className="flex h-6 min-w-0 max-w-48 items-center rounded-md border border-border/60 px-2 text-xs">
+						<span className="min-w-0 truncate">to {LONG_SUBAGENT}</span>
+					</span>
+				}
+				mentionProviders={[]}
+				commands={COMMANDS}
+				onSubmit={() => {}}
+			/>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const placeholder = canvas
+			.getByText(/can't be messaged$/)
+			.getBoundingClientRect();
+		const chip = canvas.getByText(`to ${LONG_SUBAGENT}`);
+		const composer = chip
+			.closest("[data-composer-footer]")
+			?.parentElement?.getBoundingClientRect();
+		await expect(placeholder.bottom).toBeLessThanOrEqual(
+			chip.getBoundingClientRect().top,
+		);
+		await expect(placeholder.bottom).toBeLessThanOrEqual(composer?.bottom ?? 0);
+	},
+};

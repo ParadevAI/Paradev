@@ -148,8 +148,11 @@ export async function recordBuildWorkflowRun(
 		.where(eq(environmentBuilds.id, buildId));
 }
 
-export async function failBuild(buildId: string, error: string): Promise<void> {
-	await db
+export async function failBuild(
+	buildId: string,
+	error: string,
+): Promise<boolean> {
+	const rows = await db
 		.update(environmentBuilds)
 		.set({ status: "failed", error, finishedAt: new Date() })
 		.where(
@@ -157,7 +160,9 @@ export async function failBuild(buildId: string, error: string): Promise<void> {
 				eq(environmentBuilds.id, buildId),
 				eq(environmentBuilds.status, "running"),
 			),
-		);
+		)
+		.returning({ id: environmentBuilds.id });
+	return rows.length > 0;
 }
 
 /**

@@ -1,8 +1,11 @@
-import { CLIError, positional, string } from "@superset/cli-framework";
-import { rawErrorMessage } from "@superset/i18n/errors";
+import { positional, string } from "@superset/cli-framework";
+import { workspacesShareRemove } from "@superset/tools/operations/workspaces/share-remove";
 import { command } from "../../../../lib/command";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
 import { cloudWorkspaceId } from "../../cloudWorkspaceId";
-import { resolveGrantees } from "../resolveGrantees";
 
 export default command({
 	description:
@@ -17,33 +20,14 @@ export default command({
 		team: string().variadic().desc("Team id. Repeatable"),
 	},
 	run: async ({ ctx, args, options }) => {
-		const id = cloudWorkspaceId(args.id as string | undefined);
-		const grantees = await resolveGrantees(
-			ctx.api,
-			options.user ?? [],
-			options.team ?? [],
+		return runOperation(
+			workspacesShareRemove,
+			{
+				id: cloudWorkspaceId(args.id as string | undefined),
+				users: options.user ?? undefined,
+				teams: options.team ?? undefined,
+			},
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
 		);
-		let removed = 0;
-		for (const grantee of grantees) {
-			try {
-				const result = await ctx.api.cloudWorkspace.sharing.remove.mutate({
-					id,
-					grantee,
-				});
-				if (result.removed) removed++;
-			} catch (error) {
-				if (removed === 0) throw error;
-				throw new CLIError(
-					`Stopped sharing with ${removed}, then failed: ${rawErrorMessage(error)}`,
-					"Run paradev workspaces share list to see who still has access",
-				);
-			}
-		}
-		return {
-			data: { id, removed },
-			message: removed
-				? `Stopped sharing cloud workspace ${id} with ${removed}`
-				: `Cloud workspace ${id} was not shared with them`,
-		};
 	},
 });

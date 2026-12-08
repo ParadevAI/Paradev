@@ -72,7 +72,7 @@ export function useSubagentTarget({
 	const itemId = item?.id;
 	const name = item ? item.title || t({ message: "Subagent" }) : "";
 	const outcome = item ? subagentOutcome(item) : undefined;
-	const unreachableReason = t({ message: `${name} can't be messaged` });
+	const unreachableReason = t({ message: "This subagent can't be messaged" });
 	const hostTooOldReason = t({
 		message: "Update this host to message subagents",
 	});
@@ -95,9 +95,9 @@ export function useSubagentTarget({
 		blockedBy === "host"
 			? hostTooOldReason
 			: blockedBy === "stopped"
-				? t({ message: `${name} stopped` })
+				? t({ message: "This subagent stopped" })
 				: blockedBy === "failed"
-					? t({ message: `${name} failed` })
+					? t({ message: "This subagent failed" })
 					: blockedBy === "agent" || blockedBy === "ended"
 						? unreachableReason
 						: undefined;

@@ -222,40 +222,6 @@ function claimTags(
 	});
 }
 
-const publishedAgentToolsDrives = new Set<string>();
-
-/**
- * The agents drive of the box's bundle in the box's own region: a box has no
- * other agent CLIs, so without it the box will not start. A drive a writer
- * still holds read-write mounts corrupt, so an attached one is refused; a
- * usable drive stays usable, so that answer is cached.
- */
-export async function agentToolsDrive(
-	claim: Pick<SandboxClaim, "identity">,
-	region: string,
-	getDrive: (name: string) => Promise<Pick<Drive, "currentSandboxName">> = (
-		name,
-	) => Drive.get({ ...credentials(), name }),
-): Promise<string> {
-	const drive = sandboxAgentToolsDrive(
-		region,
-		claim.identity.SUPERSET_BUNDLE_SHA,
-	);
-	if (!publishedAgentToolsDrives.has(drive)) {
-		const found = await getDrive(drive).catch((error) => {
-			throw agentToolsUnavailable(drive, error);
-		});
-		if (found.currentSandboxName) {
-			throw agentToolsUnavailable(
-				drive,
-				new Error(`attached to ${found.currentSandboxName}`),
-			);
-		}
-		publishedAgentToolsDrives.add(drive);
-	}
-	return drive;
-}
-
 function agentsMount(agentsDrive: string): SandboxMounts {
 	return { [SANDBOX_PATHS.agents]: { drive: agentsDrive, mode: "snapshot" } };
 }
@@ -445,7 +411,12 @@ export async function provisionSandbox(args: {
 		tags: claimTags(kind, args.claim.identity),
 	};
 	const mounts = {
-		...agentsMount(await agentToolsDrive(args.claim, args.environment.region)),
+		...agentsMount(
+			sandboxAgentToolsDrive(
+				args.environment.region,
+				args.claim.identity.SUPERSET_BUNDLE_SHA,
+			),
+		),
 		...(workspaceDrive ? workspaceDriveMount(workspaceDrive) : {}),
 	};
 	// What a fork onto a taken name does is not measured, so a fork still looks first.
@@ -915,7 +886,10 @@ export async function wakeSandbox(args: {
 			);
 		}
 		if (!wasRunning) {
-			const agentsDrive = await agentToolsDrive(args.claim, sandbox.region);
+			const agentsDrive = sandboxAgentToolsDrive(
+				sandbox.region,
+				args.claim.identity.SUPERSET_BUNDLE_SHA,
+			);
 			await providerStep("update mounts", () =>
 				sandbox.update({
 					mounts: { ...sandbox.mounts, ...agentsMount(agentsDrive) },

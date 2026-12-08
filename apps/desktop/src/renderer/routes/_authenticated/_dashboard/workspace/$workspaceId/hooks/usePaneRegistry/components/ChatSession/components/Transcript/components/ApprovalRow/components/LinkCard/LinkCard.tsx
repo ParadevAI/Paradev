@@ -78,7 +78,9 @@ export function LinkCard({
 			</div>
 			{pending && (
 				<>
-					<p className="text-muted-foreground text-sm">{item.title}</p>
+					<p className="break-words text-muted-foreground text-sm">
+						{item.title}
+					</p>
 					<p className="select-text break-all rounded-lg bg-background/70 px-3 py-2 font-mono text-[12.5px]">
 						{url}
 					</p>

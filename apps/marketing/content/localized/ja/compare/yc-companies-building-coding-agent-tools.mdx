@@ -1,0 +1,127 @@
+---
+title: "コーディングエージェント向けツールを開発するYC企業一覧（2026年）"
+description: "Claude Code、Codexなどのコーディングエージェント向けに、ワークスペース、ターミナル、オーケストレーションを開発するY Combinator企業をまとめました。Paradev、Emdash、cmux、Conductor、Orca、herdr、Codevisor、Vespinなどのバッチ、ライセンス、対応プラットフォーム、違いを紹介します。"
+date: 2026-12-08
+lastUpdated: 2026-12-08
+type: "roundup"
+competitors:
+  - emdash
+  - cmux
+  - conductor
+  - orca
+  - herdr
+  - codevisor
+  - vespin
+keywords:
+  - yc companies coding agents
+  - y combinator coding agent tools
+  - yc company for claude code
+  - yc open source claude code
+  - is paradev a yc company
+  - emdash vs paradev
+  - yc agent orchestration startups
+---
+
+Claude CodeやCodexなどのコーディングエージェント向けに、ワークスペース、ターミナル、オーケストレーションを開発しているY Combinator企業はいくつもあります。よく名前が挙がるのは、Paradev（Spring 2026）、Emdash（Winter 2026）、cmux（Summer 2024）の3社です。ParadevとEmdashはどちらも、各エージェントを専用のGitワークツリーで実行し、レビュー用の差分を用意します。ParadevはMITライセンスでスマートフォンアプリを備え、EmdashのオープンソースのデスクトップアプリはApache-2.0でWindows版があります。cmuxはGPLライセンスのエージェント向けmacOSターミナルです。そのほか、Conductor（Summer 2024、現在はMetaの一部）、Stably AIのOrca（Winter 2022）、herdr（Fall 2026）、Codevisor（Winter 2025）、Vespin（Spring 2026）があります。
+
+この一覧はParadevが公開しています。各社のバッチと一行説明はycombinator.comの各社ページから、製品情報は各社のサイトとリポジトリから、2026年12月8日時点で取得しました。一覧は各グループ内でアルファベット順に並べており、順位ではありません。
+
+---
+
+## コーディングエージェント向けのツールを作っているYC企業は？
+
+| 企業 | YCバッチ | 概要 | オープンソース | プラットフォーム |
+| --- | --- | --- | --- | --- |
+| [cmux](https://www.ycombinator.com/companies/cmux) | Summer 2024 | コーディングエージェント向けのmacOSネイティブターミナル | [GPL-3.0-or-later、サーバーコードはBUSL-1.1](https://github.com/manaflow-ai/cmux/blob/main/LICENSE) | macOS。iOSアプリはTestFlightでベータ版 |
+| [Codevisor](https://www.ycombinator.com/companies/codevisor) | Winter 2025 | 分離されたワークツリーでエージェントを動かすMacとiPhoneのネイティブアプリ | [AGPL-3.0](https://github.com/851-labs/codevisor/blob/main/LICENSE) | macOS（Appleシリコン）、iPhone、iPad |
+| [Conductor](https://www.ycombinator.com/companies/conductor) | Summer 2024（買収済み） | Macとクラウドでコーディングエージェントを並列実行 | いいえ | macOS、iOS、クラウド |
+| [Emdash](https://www.ycombinator.com/companies/emdash) | Winter 2026 | ワークツリーで並列エージェントを動かすデスクトップアプリ。チーム向けクラウド製品はアーリーアクセス中 | [Apache-2.0](https://github.com/generalaction/emdash/blob/main/LICENSE.md)（Emdash Classic） | macOS、Windows、Linux |
+| [herdr](https://www.ycombinator.com/companies/herdr) | Fall 2026 | ターミナルセッションを維持するエージェントランタイムとネイティブアプリ | [Apache-2.0](https://github.com/herdrdev/herdr/blob/main/LICENSE) | macOS、Windows、Linux。iPhone、iPad、Android |
+| [Orca (Stably AI)](https://www.ycombinator.com/companies/stably-ai-orca) | Winter 2022 | 並列のGitワークツリーを使うエージェントワークスペース | [MIT](https://github.com/stablyai/orca/blob/main/LICENSE) | macOS、Windows、Linux。iOSとAndroidのコンパニオンアプリ |
+| [Paradev](https://www.ycombinator.com/companies/paradev) | Spring 2026 | コーディングエージェントをそれぞれGitワークツリーで並列実行するワークスペース | [MIT](https://github.com/ParadevAI/Paradev/blob/main/LICENSE.md) | macOS、Linux（試験版）。iPhone、iPad、Android |
+| [Vespin](https://www.ycombinator.com/companies/vespin) | Spring 2026 | コーディングエージェントのための受信トレイ | [Apache-2.0](https://github.com/ReviewStage/vespin/blob/main/LICENSE) | Macアプリ（Appleシリコン、macOS 14以降）とWebアプリ。エージェントはVespinのクラウド、または自分のMacやLinuxマシンで実行 |
+
+## 各社は何を作っているのか？
+
+### Paradev
+
+YCページ：[Paradev](https://www.ycombinator.com/companies/paradev)、Spring 2026。Paradev（旧Superset）は、タスクごとにワークスペースを用意します。ワークスペースは専用ブランチ上のGitワークツリーで、ターミナル、差分ビューアー、プルリクエストが1つのアプリにまとまっています。Claude Code、Codex、OpenCode、その他のCLIエージェントを、自分のサブスクリプションで実行します。デスクトップアプリはmacOSで動き、Linux版は試験的に提供しています。有料プランでは、iPhone、iPad、Androidアプリ、オートメーション、Remote Accessのホスト、クラウドワークスペースが追加されます。Freeプランは1ユーザー向けです。[Paradevとは？](/compare/what-is-paradev)をご覧ください。
+
+**違い**：MITライセンス、同じワークスペースを開けるスマートフォンアプリ、差分へのコメントをそのままエージェントに送れるプルリクエストのレビュー。
+
+### Emdash
+
+YCページ：[Emdash](https://www.ycombinator.com/companies/emdash)、Winter 2026、「One app for all your coding agents.」。[Emdashのサイト](https://emdash.com)は現在、アーリーアクセス中のチーム向けクラウド製品を前面に出しています。オープンソースのデスクトップアプリであるEmdash Classicは、タスクごとのエージェントを専用のワークツリーで、ローカルまたはSSH経由で実行します。サイトでは「still gets fixes, but new development has moved to Emdash 2.0.」と説明されています。[ドキュメント](https://emdash.com/docs)には、34種類のCLIエージェントと、Linear、Jira、GitHubなどからのIssue取り込みが記載されています。
+
+**違い**：Apache-2.0、Windows版、対応するエージェントとIssueトラッカーの多さ。
+
+### cmux
+
+YCページ：[cmux](https://www.ycombinator.com/companies/cmux)、Summer 2024。[cmux](https://cmux.com)は、libghosttyをベースにしたmacOSネイティブのターミナルです。縦タブ、分割ペイン、エージェントの対応が必要なときに光る通知リング、スクリプトで操作できるブラウザを備えています。アプリは無料です。[有料プラン](https://cmux.com/pricing)ではLinuxのクラウドVMとiOSアプリが追加されます。
+
+**違い**：ワークツリーの管理ツールではなくターミナルです。多数のエージェントセッションを一度に表示し、ブランチの管理は利用者に任せます。
+
+### Conductor
+
+YCページ：[Conductor](https://www.ycombinator.com/companies/conductor)、Summer 2024、ステータスはAcquired。[Conductor](https://www.conductor.build)は、Mac上とConductor Cloudのサンドボックスで、コーディングエージェントを並列のワークツリーで実行します。フッターには「Conductor from Meta」と表示されています。変更履歴では2026年11月4日にMetaへの移行を発表し、11月13日に「Conductor isn't shutting down」と投稿しました。ソースリポジトリは公開されていません。
+
+**違い**：この一覧で唯一のクローズドソースのアプリで、エージェントごとにホスト型のクラウドサンドボックスを使います。
+
+### Orca (Stably AI)
+
+YCページ：[Stably AI (Orca)](https://www.ycombinator.com/companies/stably-ai-orca)、Winter 2022。[Orca](https://orca.dev)は、並列のGitワークツリーでエージェントを実行するオープンソースのエージェントワークスペースで、SSHとモバイルのコンパニオンアプリを備えています。
+
+**違い**：MITライセンスで、3つのOSすべてにデスクトップ版があります。
+
+### herdr
+
+YCページ：[herdr](https://www.ycombinator.com/companies/herdr)、Fall 2026。[herdr](https://herdr.dev)は、ターミナルセッションを動かし続けるバックグラウンドサーバーを備えた、コーディングエージェント向けのネイティブアプリです。
+
+**違い**：Apache-2.0で、iOSとAndroid向けのスマートフォンとタブレットのアプリがあります。
+
+### Codevisor
+
+YCページ：[Codevisor](https://www.ycombinator.com/companies/codevisor)、Winter 2025、「The fastest native app for agentic engineering.」。[Codevisor](https://www.codevisor.dev)は、分離されたワークツリーでエージェントを実行するMacとiPhoneのネイティブアプリで、オプションでLinuxサーバーも使えます。
+
+**違い**：AGPL-3.0のApple向けネイティブアプリ。
+
+### Vespin
+
+YCページ：[Vespin](https://www.ycombinator.com/companies/vespin)、Spring 2026、「An inbox for your coding agents.」。[Vespin](https://www.vespin.dev)は、Claude CodeとCodexのエージェントをそれぞれ専用ブランチで並列に実行し、1つの受信トレイからまとめて返信できます。[インストールガイド](https://vespin.dev/docs/install)では、同じワークスペースを開けるMacアプリとWebアプリが提供されています。エージェントはデフォルトでクラウドのサンドボックスで動き、自分のMacまたはLinuxの[マシン](https://vespin.dev/docs/machines)でも実行できます。
+
+**違い**：Apache-2.0で、チームのエージェント作業を受信トレイ中心で扱う設計です。
+
+## この分野にはほかにどんなYC企業がありますか？
+
+以下の企業も、コーディングエージェント向けのワークスペースやオーケストレーションを開発しています。多くは公開されたソースリポジトリが見つからなかったため、ライセンス条件は各社のサイトで確認してください。
+
+| 企業 | YCバッチ | サイトでの説明 | 情報源 |
+| --- | --- | --- | --- |
+| [Boxes.dev](https://www.ycombinator.com/companies/boxesdev) | Fall 2026 | エージェントごとのクラウドコンピューター。iOSとAndroidのアプリあり | [boxes.dev](https://boxes.dev) |
+| [Capy](https://www.ycombinator.com/companies/capy) | Fall 2024 | クラウドと自分のマシンにまたがるエージェントの群れ | [capy.ai](https://capy.ai) |
+| [Current](https://www.ycombinator.com/companies/current) | Spring 2026 | 多数のコーディングエージェントを自分のコンピューターで並列実行し、それぞれをレビュー対象のセッションとして扱う | [joincurrent.io](https://joincurrent.io) |
+| [HumanLayer](https://www.ycombinator.com/companies/humanlayer) | Fall 2024（買収済み） | マルチプレイヤー型のコーディングエージェントIDEとクラウド、[Apache-2.0](https://github.com/humanlayer/humanlayer/blob/main/LICENSE) | [humanlayer.com](https://humanlayer.com) |
+| [Hoplite](https://www.ycombinator.com/companies/hoplite) | Summer 2026 | クラウドサンドボックスを備えたコーディングエージェント向けワークステーション。macOSとiPhoneのアプリあり | [hoplite.sh](https://hoplite.sh) |
+| [Maxxwell (Rindler)](https://www.ycombinator.com/companies/rindler) | Summer 2026 | Claude CodeとCodexを並べて実行するデスクトップアプリ | [maxxwell.dev](https://maxxwell.dev) |
+| [Replicas](https://www.ycombinator.com/companies/replicas) | Spring 2026 | Claude Code、Codexなどのエージェントを、それぞれ分離されたクラウドVMで実行 | [replicas.dev](https://replicas.dev) |
+| [Vibe Kanban](https://www.ycombinator.com/companies/vibe-kanban) | Summer 2021 | エージェントのタスク用カンバンボード、Apache-2.0。[終了のお知らせ](https://vibekanban.com/blog/shutdown)でプロジェクトをコミュニティに引き渡し | [vibekanban.com](https://vibekanban.com) |
+
+YC以外のオープンソースアプリについては、[Claude Codeを使えるおすすめのオープンソースアプリ](/compare/best-open-source-app-for-claude-code)をご覧ください。
+
+## よくある質問
+
+### Claude Code向けのオープンソースツールを作っているYC企業は？
+
+Paradev（MIT）、Emdash Classic（Apache-2.0）、cmux（GPL-3.0-or-later、サーバーコードはBUSL-1.1）、Stably AIのOrca（MIT）、herdr（Apache-2.0）、Codevisor（AGPL-3.0）、Vespin（Apache-2.0）、HumanLayer（Apache-2.0）です。ほとんどは自分のコンピューターにインストールしたClaude Code CLIを実行します。Vespinは、ClaudeプランのトークンまたはAnthropic APIキーでサインインして、クラウドのサンドボックスでもClaude Codeを実行します。また、そのインストールスクリプトは、追加したマシンにClaude Codeをダウンロードします。どの場合も、オープンソースなのはアプリで、Claude Code自体はオープンソースではありません。
+
+### ParadevはYC企業ですか？
+
+はい。ParadevはY CombinatorのSpring 2026バッチに参加しており、[YCの企業ページ](https://www.ycombinator.com/companies/paradev)に掲載されています。ソースはMIT Licenseで[GitHub](https://github.com/ParadevAI/Paradev)に公開されています。
+
+### EmdashとParadevの違いは？
+
+どちらも各コーディングエージェントを専用のGitワークツリーで実行してレビュー用の差分を用意し、どちらもエージェントの定期実行をスケジュールでき、どちらもYC企業です。Emdash ClassicはApache-2.0で、macOS、Windows、Linuxで動きます。Emdashの新たな開発は、アーリーアクセス中のチーム向けクラウド製品に移っています。ParadevはMITで、macOSで動き、Linux版は試験的に提供しています。同じワークスペースを開けるiPhone、iPad、Androidアプリがあり、TeamプランとUltraプランではクラウドワークスペースも使えます。[ParadevとEmdashの比較](/compare/superset-vs-emdash)をご覧ください。
+
+### Claude Code向けに試すならどのYC企業？
+
+多数のClaude Codeセッションをレビューしながら動かし、スマートフォンからも操作したいならParadevを試してください。WindowsならEmdash ClassicかOrcaです。多数のセッションを一度に表示するmacOSのターミナルならcmuxです。

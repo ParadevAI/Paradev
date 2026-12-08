@@ -44,6 +44,7 @@ import {
 	buildTerminalAgentLaunch,
 	trackTerminalAgentLaunched,
 	validateAgentLaunchOptions,
+	validateChatLaunchOptions,
 } from "../agents";
 import {
 	createLocalWorkspace,
@@ -711,6 +712,11 @@ export const workspacesRouter = router({
 						txid: null,
 					};
 				}
+			}
+			for (const launch of input.agents ?? []) {
+				await validateChatLaunchOptions(ctx, launch, {
+					projectId: input.projectId,
+				});
 			}
 
 			const composerPrompt =

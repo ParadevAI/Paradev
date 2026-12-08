@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	composerAnswer,
-	deriveQueuedPrompts,
 	launchConfigSelections,
 	promptSteer,
 	runningTurnId,
@@ -12,6 +11,7 @@ import {
 	useApprovals,
 	useChatSession,
 	usePendingPrompts,
+	useQueuedPrompts,
 	useStoredHistory,
 } from "@superset/chat/react";
 import { randomUUID } from "expo-crypto";
@@ -157,10 +157,7 @@ export const ChatSessionView = forwardRef<
 		workspaceId,
 	);
 	const [dockHeight, setDockHeight] = useState(0);
-	const queued = useMemo(
-		() => deriveQueuedPrompts(chat.snapshot),
-		[chat.snapshot],
-	);
+	const queued = useQueuedPrompts(chat.snapshot);
 	const session = chat.snapshot.session;
 	const queuePaused = session?.queuePaused === true;
 	const queuePausedByShutdown = session?.queuePausedByShutdown === true;

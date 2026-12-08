@@ -1,6 +1,11 @@
 import { Trans } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from "@superset/ui/collapsible";
+import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
@@ -51,14 +56,14 @@ export function AgentMissingCard({
 	const version = outdated?.version;
 	const minVersion = outdated?.minVersion;
 
+	const showDetail = !!detail && phase === "missing";
+
 	return (
 		<div className="flex w-full justify-center px-4 pt-2 pb-4">
-			<div className="flex w-full max-w-md flex-col gap-4 rounded-lg border bg-muted/30 p-5">
-				<div className="flex items-start gap-3">
-					<span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-background">
-						<AgentIcon presetId={agent} className="size-4" />
-					</span>
-					<div className="min-w-0 flex-1">
+			<Collapsible className="flex w-full max-w-md flex-col gap-4 rounded-xl border bg-muted/30 p-4">
+				<div className="flex flex-col gap-1.5">
+					<div className="flex items-center gap-2">
+						<AgentIcon presetId={agent} className="size-4 shrink-0" />
 						<p className="font-medium text-foreground text-sm">
 							{phase === "installed" ? (
 								<Trans>{name} is installed</Trans>
@@ -70,29 +75,28 @@ export function AgentMissingCard({
 								<Trans>{name} isn't installed yet</Trans>
 							)}
 						</p>
-						<p className="mt-1 text-muted-foreground text-xs">
-							{phase === "installed" ? (
-								<Trans>Try again to start this chat.</Trans>
-							) : outdated?.ownInstall ? (
-								<Trans>
-									Chat needs {minVersion} or newer. Update your {name}, then
-									click Try again.
-								</Trans>
-							) : outdated ? (
-								<Trans>
-									Chat needs {minVersion} or newer. Paradev can update it for
-									you.
-								</Trans>
-							) : (
-								<Trans>
-									This chat needs {name}. Paradev can install it for you. It
-									takes about a minute, and nothing else on your Mac changes.
-								</Trans>
-							)}
-						</p>
 					</div>
+					<p className="text-pretty text-muted-foreground text-xs leading-relaxed">
+						{phase === "installed" ? (
+							<Trans>Try again to start this chat.</Trans>
+						) : outdated?.ownInstall ? (
+							<Trans>
+								Chat needs {minVersion} or newer. Update your {name}, then click
+								Try again.
+							</Trans>
+						) : outdated ? (
+							<Trans>
+								Chat needs {minVersion} or newer. Paradev can update it for you.
+							</Trans>
+						) : (
+							<Trans>
+								This chat needs {name}. Paradev can install it for you. It takes
+								about a minute, and nothing else on your Mac changes.
+							</Trans>
+						)}
+					</p>
 				</div>
-				{phase === "installing" && (
+				{phase === "installing" ? (
 					<CodingAgentSetup
 						agent={agent}
 						step="install"
@@ -100,9 +104,17 @@ export function AgentMissingCard({
 						onSignedIn={() => {}}
 						onCancel={() => setPhase("missing")}
 					/>
-				)}
-				{phase !== "installing" && (
-					<div className="flex items-center justify-end gap-2">
+				) : (
+					<div className="flex flex-wrap items-center gap-2">
+						{phase === "missing" && !outdated?.ownInstall ? (
+							<Button size="sm" onClick={() => setPhase("installing")}>
+								{outdated ? <Trans>Update</Trans> : <Trans>Install</Trans>}
+							</Button>
+						) : (
+							<Button size="sm" onClick={onRetry}>
+								<Trans>Try again</Trans>
+							</Button>
+						)}
 						{phase === "missing" && otherAgents.length > 0 && (
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
@@ -111,7 +123,7 @@ export function AgentMissingCard({
 										<LuChevronDown className="size-3" />
 									</Button>
 								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end">
+								<DropdownMenuContent align="start">
 									{otherAgents.map((other) => (
 										<DropdownMenuItem
 											key={other.presetId}
@@ -127,28 +139,28 @@ export function AgentMissingCard({
 								</DropdownMenuContent>
 							</DropdownMenu>
 						)}
-						{phase === "missing" && !outdated?.ownInstall ? (
-							<Button size="sm" onClick={() => setPhase("installing")}>
-								{outdated ? <Trans>Update</Trans> : <Trans>Install</Trans>}
-							</Button>
-						) : (
-							<Button size="sm" onClick={onRetry}>
-								<Trans>Try again</Trans>
-							</Button>
+						{showDetail && (
+							<CollapsibleTrigger asChild>
+								<Button
+									size="sm"
+									variant="ghost"
+									className="group ml-auto text-muted-foreground"
+								>
+									<Trans>Details</Trans>
+									<LuChevronDown className="size-3 group-data-[state=open]:rotate-180" />
+								</Button>
+							</CollapsibleTrigger>
 						)}
 					</div>
 				)}
-				{detail && phase !== "installed" && (
-					<details className="text-muted-foreground text-xs">
-						<summary className="cursor-pointer select-none">
-							<Trans>Details</Trans>
-						</summary>
-						<p className="mt-1.5 select-text font-mono text-[11px] text-muted-foreground/70">
+				{showDetail && (
+					<CollapsibleContent>
+						<p className="select-text whitespace-pre-wrap break-words rounded-md border bg-background/60 px-3 py-2.5 font-mono text-[11px] text-muted-foreground leading-relaxed">
 							{detail}
 						</p>
-					</details>
+					</CollapsibleContent>
 				)}
-			</div>
+			</Collapsible>
 		</div>
 	);
 }

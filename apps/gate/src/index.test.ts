@@ -1,7 +1,8 @@
 /// <reference types="bun" />
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import {
 	SANDBOX_GATE_READDRESSED_HEADER,
+	SANDBOX_GATE_TICKET_PARAM,
 	signSandboxGateTicket,
 } from "@superset/shared/sandbox/gate";
 import gate from "./index";
@@ -13,6 +14,7 @@ const ENV = {
 };
 const API = "https://api.test/api/cloud-workspaces/gate-address";
 const realFetch = globalThis.fetch;
+const realRandom = Math.random;
 
 function serve(answers: Record<string, number | { target: string }>) {
 	const asked: string[] = [];
@@ -28,14 +30,17 @@ function serve(answers: Record<string, number | { target: string }>) {
 	return asked;
 }
 
-const call = async (method: string, target?: string, port = 4879) => {
-	const token = await signSandboxGateTicket(SECRET, {
+const ticket = (target?: string, port = 4879) =>
+	signSandboxGateTicket(SECRET, {
 		workspaceId: "ws-1",
 		port,
 		userId: "user-1",
 		exp: Math.floor(Date.now() / 1000) + 60,
 		...(target && { target }),
 	});
+
+const call = async (method: string, target?: string, port = 4879) => {
+	const token = await ticket(target, port);
 	const request = new Request("https://gate.test/trpc/health.check", {
 		method,
 		headers: { authorization: `Bearer ${token}` },
@@ -46,6 +51,7 @@ const call = async (method: string, target?: string, port = 4879) => {
 
 afterEach(() => {
 	globalThis.fetch = realFetch;
+	Math.random = realRandom;
 });
 
 describe("gate", () => {
@@ -90,5 +96,41 @@ describe("gate", () => {
 		const asked = serve({ "https://old.test": 410 });
 		expect((await call("POST", "https://old.test")).status).toBe(410);
 		expect(asked).toEqual(["https://old.test"]);
+	});
+
+	test("a sampled request logs its box latency with the tRPC procedure, and no ticket or query string", async () => {
+		serve({ "https://box.test": 200 });
+		Math.random = () => 0;
+		const log = spyOn(console, "log").mockImplementation(() => {});
+		const token = await ticket("https://box.test");
+		const request = new Request(
+			`https://gate.test/trpc/health.check?${SANDBOX_GATE_TICKET_PARAM}=${token}&input=private`,
+		);
+		try {
+			expect((await gate.fetch(request as never, ENV as never)).status).toBe(
+				200,
+			);
+			expect(log).toHaveBeenCalledTimes(1);
+			const line = log.mock.calls[0]?.[0];
+			expect(line).toEqual({
+				message: "[gate] box response",
+				ms: expect.any(Number),
+				boxMs: expect.any(Number),
+				status: 200,
+				method: "GET",
+				webSocket: false,
+				colo: null,
+				country: null,
+				workspaceId: "ws-1",
+				port: 4879,
+				procedure: "health.check",
+				attempt: 1,
+			});
+			const text = JSON.stringify(line);
+			expect(text).not.toContain(token);
+			expect(text).not.toContain("private");
+		} finally {
+			log.mockRestore();
+		}
 	});
 });

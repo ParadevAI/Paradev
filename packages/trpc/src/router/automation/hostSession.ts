@@ -1,3 +1,4 @@
+import { fromAgentsRun } from "@superset/shared/agent-run-result";
 import { isMissingProcedure, RelayDispatchError } from "./relay-client";
 import {
 	type AgentRunResult,
@@ -134,17 +135,4 @@ async function startAgentSession(
 		if (!isMissingProcedure(err, "sessions.create")) throw err;
 		return agentsRun("chat");
 	}
-}
-
-/** `agents.run` reports a chat it opened as a terminal carrying the chat's id. */
-export function fromAgentsRun(output: AgentsRunOutput): AgentRunResult {
-	if (output.chatSessionId) {
-		return {
-			kind: "chat",
-			sessionId: output.chatSessionId,
-			terminalId: output.sessionId,
-			label: output.label,
-		};
-	}
-	return { kind: "terminal", sessionId: output.sessionId, label: output.label };
 }

@@ -1,6 +1,11 @@
-import { boolean, CLIError, string } from "@superset/cli-framework";
+import { boolean, string } from "@superset/cli-framework";
+import { pagesCommentsList } from "@superset/tools/operations/pages/comments-list";
 import { command } from "../../../../lib/command";
-import { resolvePageId } from "../../pageId";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
+import { pageRefFromArg } from "../../pageRef";
 import { agentSessionId } from "../agentSession";
 
 interface ThreadComment {
@@ -37,39 +42,21 @@ export default command({
 		),
 	},
 	run: async ({ ctx, options }) => {
-		const activatedOnly = agentSessionId() ? { activatedOnly: true } : {};
-
-		let threads: Thread[];
-		if (options.page) {
-			const pageId = await resolvePageId(ctx, options.page);
-			threads = (await ctx.api.pageComment.list.query({
-				pageId,
-				...activatedOnly,
-			})) as unknown as Thread[];
-		} else {
-			// One org-scoped query. Asking page by page was a call per page in the
-			// organization, and it grew with the org rather than with the comments.
-			threads = (await ctx.api.pageComment.listForOrganization.query({
-				...(options.workspace ? { workspaceId: options.workspace } : {}),
-				...activatedOnly,
-				...(options.unresolved ? { unresolvedOnly: true } : {}),
-			})) as unknown as Thread[];
-		}
-
-		if (options.unresolved) {
-			threads = threads.filter((thread) => !thread.resolved);
-		}
-
-		if (!options.threadId) return threads;
-
-		const match = threads.filter((thread) => thread.id === options.threadId);
-		if (match.length === 0) {
-			throw new CLIError(
-				`No thread ${options.threadId} found`,
-				"Run without --thread to see every thread",
-			);
-		}
-		return match;
+		const pageRef: { id?: string; slug?: string } = options.page
+			? pageRefFromArg(options.page)
+			: {};
+		return runOperation(
+			pagesCommentsList,
+			{
+				pageId: pageRef.id,
+				slug: pageRef.slug,
+				threadId: options.threadId,
+				unresolved: options.unresolved,
+				workspaceId: options.workspace,
+				activatedOnly: agentSessionId() ? true : undefined,
+			},
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
 	},
 	display: (data) => {
 		const threads = data as Thread[];

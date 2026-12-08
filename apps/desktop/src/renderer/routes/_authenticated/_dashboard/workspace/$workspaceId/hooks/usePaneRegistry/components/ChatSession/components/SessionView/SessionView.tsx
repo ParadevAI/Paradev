@@ -847,14 +847,12 @@ export function SessionView({
 												hasOlder={session.hasOlder}
 												isActive={isActive}
 												onCloseFind={focusComposer}
-												onDiscardPrompt={session.discardPrompt}
 												onFork={onFork ? forkWithTranscript : undefined}
 												onLoadOlder={loadOlder}
 												onRequestItemBodies={session.requestItemBodies}
 												onRespond={onRespond}
 												onMessageRevealed={clearRevealMessage}
 												onQuote={quoteInComposer}
-												onRetryPrompt={session.retryPrompt}
 												outbox={transcriptOutbox}
 												ref={transcriptRef}
 												revealMessageId={revealMessageId}

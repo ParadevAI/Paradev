@@ -101,7 +101,7 @@ test("a stopped or failed subagent disables the composer with the reason", () =>
 		canStop: false,
 	});
 	expect(stopped.hook.result.current.target?.disabledReason).toBe(
-		"Explore stopped",
+		"This subagent stopped",
 	);
 	expect(stopped.hook.result.current.target?.blockedBy).toBe("stopped");
 	const failed = renderTarget({
@@ -112,7 +112,7 @@ test("a stopped or failed subagent disables the composer with the reason", () =>
 		canStop: false,
 	});
 	expect(failed.hook.result.current.target?.disabledReason).toBe(
-		"Explore failed",
+		"This subagent failed",
 	);
 	expect(failed.hook.result.current.target?.blockedBy).toBe("failed");
 	const resumable = renderTarget({
@@ -136,10 +136,29 @@ test("a subagent without controls can't be messaged", () => {
 	} = explore;
 	const { hook } = renderTarget(claudeTask);
 	expect(hook.result.current.target?.disabledReason).toBe(
-		"Explore can't be messaged",
+		"This subagent can't be messaged",
 	);
 	expect(hook.result.current.target?.blockedBy).toBe("agent");
 	expect(hook.result.current.target?.onStop).toBeUndefined();
+});
+
+test("a blocked reason leaves the name to the chip, so a long name cannot push it out", () => {
+	const title =
+		"Audit the reconciliation of interrupted agent runs after host service restarts";
+	for (const status of ["canceled", "failed", "running"] as const) {
+		const { hook } = renderTarget({
+			...explore,
+			title,
+			status,
+			subagentStatus: status === "canceled" ? "stopped" : status,
+			canSteer: false,
+			canStop: false,
+		});
+		expect(hook.result.current.target?.name).toBe(title);
+		expect(hook.result.current.target?.disabledReason).toStartWith(
+			"This subagent",
+		);
+	}
 });
 
 test("a finished subagent without controls is not blamed on the agent", () => {

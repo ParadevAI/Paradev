@@ -1,6 +1,7 @@
 import { expect, mock, test } from "bun:test";
 import { COMPANY } from "@superset/shared/constants";
 import { getBlogPosts } from "@/lib/blog";
+import { getComparisonPage } from "@/lib/compare";
 
 mock.module("server-only", () => ({}));
 mock.module("@/app/[lang]/utils/leaderboardClient", () => ({
@@ -91,6 +92,19 @@ test("an untranslated article in another locale names its English URL", async ()
 	expect(response.headers.get("vary")).toBe("Accept");
 	expect(body).toContain(`\n# ${post.title}\n`);
 	expect(body).toContain(`\nURL: ${COMPANY.MARKETING_URL}/blog/${post.slug}\n`);
+});
+
+test("an untranslated comparison in another locale is the English page", async () => {
+	const slug = "superset-vs-warp";
+	const english = getComparisonPage(slug);
+	if (!english) throw new Error("Expected an English comparison");
+	const response = await GET(
+		new Request(`https://superset.sh/nl/md/compare/${slug}`),
+		{ params: Promise.resolve({ lang: "nl", path: ["compare", slug] }) },
+	);
+	const body = await response.text();
+	expect(body).toContain(`\n# ${english.title}\n`);
+	expect(body).toContain(`\nURL: ${COMPANY.MARKETING_URL}/compare/${slug}\n`);
 });
 
 test("a translated article names its own URL and a missing one is a 404", async () => {

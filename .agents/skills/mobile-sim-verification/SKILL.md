@@ -65,7 +65,7 @@ superset terminals create --local --workspace "$SUPERSET_WORKSPACE_ID" --command
 
 - A dev-client build must be installed on the simulator. Reuse one from DerivedData only if native
   dependencies have not changed since; otherwise `bunx expo prebuild -p ios`, then `xcodebuild
-  -workspace ios/Superset.xcworkspace -scheme Superset -configuration Debug -sdk iphonesimulator
+  -workspace ios/Paradev.xcworkspace -scheme Paradev -configuration Debug -sdk iphonesimulator
   -derivedDataPath <scratch>` and `xcrun simctl install`. JavaScript-only changes need no rebuild.
   `ios/` is gitignored.
 - Silence the first-run developer menu:

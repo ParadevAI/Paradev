@@ -1,0 +1,127 @@
+---
+title: "2026 年开发编码智能体工具的 YC 公司盘点"
+description: "为 Claude Code、Codex 等编码智能体开发工作区、终端和编排工具的 Y Combinator 公司：Paradev、Emdash、cmux、Conductor、Orca、herdr、Codevisor、Vespin 等。对比所属批次、许可证、支持平台以及各自的区别。"
+date: 2026-12-08
+lastUpdated: 2026-12-08
+type: "roundup"
+competitors:
+  - emdash
+  - cmux
+  - conductor
+  - orca
+  - herdr
+  - codevisor
+  - vespin
+keywords:
+  - yc companies coding agents
+  - y combinator coding agent tools
+  - yc company for claude code
+  - yc open source claude code
+  - is paradev a yc company
+  - emdash vs paradev
+  - yc agent orchestration startups
+---
+
+有不少 Y Combinator 公司在为 Claude Code、Codex 等编码智能体开发工作区、终端或编排工具。最常被提到的是 Paradev（Spring 2026）、Emdash（Winter 2026）和 cmux（Summer 2024）。Paradev 和 Emdash 都让每个智能体在独立的 Git 工作树中运行，并提供可审查的差异：Paradev 采用 MIT 许可证并提供手机应用，Emdash 的开源桌面应用采用 Apache-2.0 许可证并提供 Windows 版本。cmux 是一款采用 GPL 许可证、面向智能体的 macOS 终端。其他公司还包括 Conductor（Summer 2024，现已并入 Meta）、Stably AI 的 Orca（Winter 2022）、herdr（Fall 2026）、Codevisor（Winter 2025）和 Vespin（Spring 2026）。
+
+本列表由 Paradev 发布。各公司的批次和一句话介绍来自 ycombinator.com 上的公司页面，产品信息来自各公司的网站和代码仓库，均截至 2026 年 12 月 8 日。每组内按字母顺序排列，不代表排名。
+
+---
+
+## 哪些 YC 公司在开发编码智能体工具？
+
+| 公司 | YC 批次 | 产品简介 | 是否开源 | 平台 |
+| --- | --- | --- | --- | --- |
+| [cmux](https://www.ycombinator.com/companies/cmux) | Summer 2024 | 面向编码智能体的 macOS 原生终端 | [GPL-3.0-or-later；服务端代码为 BUSL-1.1](https://github.com/manaflow-ai/cmux/blob/main/LICENSE) | macOS；iOS 应用在 TestFlight 测试中 |
+| [Codevisor](https://www.ycombinator.com/companies/codevisor) | Winter 2025 | 在隔离工作树中运行智能体的 Mac 和 iPhone 原生应用 | [AGPL-3.0](https://github.com/851-labs/codevisor/blob/main/LICENSE) | macOS（Apple 芯片）、iPhone、iPad |
+| [Conductor](https://www.ycombinator.com/companies/conductor) | Summer 2024（已被收购） | 在 Mac 和云端并行运行编码智能体 | 否 | macOS、iOS、云端 |
+| [Emdash](https://www.ycombinator.com/companies/emdash) | Winter 2026 | 在工作树中运行并行智能体的桌面应用；团队与云端产品处于抢先体验阶段 | [Apache-2.0](https://github.com/generalaction/emdash/blob/main/LICENSE.md)（Emdash Classic） | macOS、Windows、Linux |
+| [herdr](https://www.ycombinator.com/companies/herdr) | Fall 2026 | 让终端会话保持运行的智能体运行时，配有原生应用 | [Apache-2.0](https://github.com/herdrdev/herdr/blob/main/LICENSE) | macOS、Windows、Linux；iPhone、iPad、Android |
+| [Orca (Stably AI)](https://www.ycombinator.com/companies/stably-ai-orca) | Winter 2022 | 使用并行 Git 工作树的智能体工作区 | [MIT](https://github.com/stablyai/orca/blob/main/LICENSE) | macOS、Windows、Linux；iOS 和 Android 配套应用 |
+| [Paradev](https://www.ycombinator.com/companies/paradev) | Spring 2026 | 并行运行编码智能体的工作区，每个智能体在独立的 Git 工作树中 | [MIT](https://github.com/ParadevAI/Paradev/blob/main/LICENSE.md) | macOS、实验性 Linux；iPhone、iPad、Android |
+| [Vespin](https://www.ycombinator.com/companies/vespin) | Spring 2026 | 编码智能体的收件箱 | [Apache-2.0](https://github.com/ReviewStage/vespin/blob/main/LICENSE) | Mac 应用（Apple 芯片，macOS 14 或更高版本）和 Web 应用；智能体运行在其云端，或你自己的 Mac 或 Linux 机器上 |
+
+## 每家公司做的是什么？
+
+### Paradev
+
+YC 页面：[Paradev](https://www.ycombinator.com/companies/paradev)，Spring 2026。Paradev（前身为 Superset）为每个任务提供一个工作区：一个位于独立分支上的 Git 工作树，终端、差异查看器和拉取请求都集中在一个应用里。它使用你自己的订阅运行 Claude Code、Codex、OpenCode 和其他 CLI 智能体。桌面应用支持 macOS，另有实验性的 Linux 版本。付费计划增加 iPhone、iPad 和 Android 应用、自动化、Remote Access 主机和云端工作区。Free 计划面向单个用户。请参阅[什么是 Paradev？](/compare/what-is-paradev)。
+
+**区别**：MIT 许可证，能打开同样工作区的手机应用，以及可以把差异评论直接发给智能体的拉取请求审查。
+
+### Emdash
+
+YC 页面：[Emdash](https://www.ycombinator.com/companies/emdash)，Winter 2026，“One app for all your coding agents.”。[Emdash 官网](https://emdash.com)现在主推一款处于抢先体验阶段的团队与云端产品。开源桌面应用 Emdash Classic 让每个任务的智能体在独立的工作树中运行，可以在本地运行，也可以通过 SSH 运行；官网称它“still gets fixes, but new development has moved to Emdash 2.0.”。其[文档](https://emdash.com/docs)列出了 34 个 CLI 智能体，并支持从 Linear、Jira、GitHub 等导入 Issue。
+
+**区别**：Apache-2.0 许可证，提供 Windows 版本，支持的智能体和 Issue 跟踪工具数量多。
+
+### cmux
+
+YC 页面：[cmux](https://www.ycombinator.com/companies/cmux)，Summer 2024。[cmux](https://cmux.com) 是基于 libghostty 构建的 macOS 原生终端，提供垂直标签页、分屏窗格、在智能体需要处理时亮起的通知环，以及可脚本化的浏览器。应用免费。[付费计划](https://cmux.com/pricing)增加 Linux 云虚拟机和 iOS 应用。
+
+**区别**：它是终端，而不是工作树管理工具。它能同时显示多个智能体会话，分支交由你自己管理。
+
+### Conductor
+
+YC 页面：[Conductor](https://www.ycombinator.com/companies/conductor)，Summer 2024，状态为 Acquired。[Conductor](https://www.conductor.build) 在 Mac 和 Conductor Cloud 沙箱中用并行工作树运行编码智能体。页脚写着“Conductor from Meta”。其更新日志于 2026 年 11 月 4 日宣布加入 Meta，并在 11 月 13 日发文称“Conductor isn't shutting down”。没有公开的源代码仓库。
+
+**区别**：本列表中唯一的闭源应用，为每个智能体提供托管的云端沙箱。
+
+### Orca (Stably AI)
+
+YC 页面：[Stably AI (Orca)](https://www.ycombinator.com/companies/stably-ai-orca)，Winter 2022。[Orca](https://orca.dev) 是一款开源智能体工作区，在并行 Git 工作树中运行智能体，支持 SSH，并提供移动端配套应用。
+
+**区别**：MIT 许可证，三大操作系统都有桌面版本。
+
+### herdr
+
+YC 页面：[herdr](https://www.ycombinator.com/companies/herdr)，Fall 2026。[herdr](https://herdr.dev) 是一款面向编码智能体的原生应用，带有让终端会话持续运行的后台服务器。
+
+**区别**：Apache-2.0 许可证，提供 iOS 和 Android 的手机与平板应用。
+
+### Codevisor
+
+YC 页面：[Codevisor](https://www.ycombinator.com/companies/codevisor)，Winter 2025，“The fastest native app for agentic engineering.”。[Codevisor](https://www.codevisor.dev) 是一款在隔离工作树中运行智能体的 Mac 和 iPhone 原生应用，可选配 Linux 服务器。
+
+**区别**：采用 AGPL-3.0 许可证的 Apple 原生应用。
+
+### Vespin
+
+YC 页面：[Vespin](https://www.ycombinator.com/companies/vespin)，Spring 2026，“An inbox for your coding agents.”。[Vespin](https://www.vespin.dev) 并行运行 Claude Code 和 Codex 智能体，每个智能体在独立的分支上，并用一个收件箱统一回复。其[安装指南](https://vespin.dev/docs/install)提供 Mac 应用和 Web 应用，两者打开的是同一个工作区。智能体默认运行在云端沙箱中，也可以运行在你自己的 Mac 或 Linux [机器](https://vespin.dev/docs/machines)上。
+
+**区别**：Apache-2.0 许可证，围绕团队的智能体工作收件箱设计。
+
+## 这个领域还有哪些 YC 公司？
+
+以下公司也在开发面向编码智能体的工作区或编排工具。其中大多数我们没有找到公开的源代码仓库，许可条款请查看各自的官网。
+
+| 公司 | YC 批次 | 官网介绍 | 来源 |
+| --- | --- | --- | --- |
+| [Boxes.dev](https://www.ycombinator.com/companies/boxesdev) | Fall 2026 | 为每个智能体提供一台云端计算机，配有 iOS 和 Android 应用 | [boxes.dev](https://boxes.dev) |
+| [Capy](https://www.ycombinator.com/companies/capy) | Fall 2024 | 横跨云端和你自己机器的智能体集群 | [capy.ai](https://capy.ai) |
+| [Current](https://www.ycombinator.com/companies/current) | Spring 2026 | 在你的电脑上并行运行多个编码智能体，每个都作为待审查的会话 | [joincurrent.io](https://joincurrent.io) |
+| [HumanLayer](https://www.ycombinator.com/companies/humanlayer) | Fall 2024（已被收购） | 多人协作的编码智能体 IDE 和云端，[Apache-2.0](https://github.com/humanlayer/humanlayer/blob/main/LICENSE) | [humanlayer.com](https://humanlayer.com) |
+| [Hoplite](https://www.ycombinator.com/companies/hoplite) | Summer 2026 | 面向编码智能体的工作站，带云端沙箱，提供 macOS 和 iPhone 应用 | [hoplite.sh](https://hoplite.sh) |
+| [Maxxwell (Rindler)](https://www.ycombinator.com/companies/rindler) | Summer 2026 | 并排运行 Claude Code 和 Codex 的桌面应用 | [maxxwell.dev](https://maxxwell.dev) |
+| [Replicas](https://www.ycombinator.com/companies/replicas) | Spring 2026 | 让 Claude Code、Codex 等智能体各自运行在隔离的云虚拟机中 | [replicas.dev](https://replicas.dev) |
+| [Vibe Kanban](https://www.ycombinator.com/companies/vibe-kanban) | Summer 2021 | 用于智能体任务的看板，Apache-2.0；其[停运公告](https://vibekanban.com/blog/shutdown)将项目交给社区 | [vibekanban.com](https://vibekanban.com) |
+
+YC 以外的开源应用，请参阅[最好用的 Claude Code 开源客户端](/compare/best-open-source-app-for-claude-code)。
+
+## 常见问题
+
+### 哪些 YC 公司在做 Claude Code 的开源工具？
+
+Paradev（MIT）、Emdash Classic（Apache-2.0）、cmux（GPL-3.0-or-later，服务端代码为 BUSL-1.1）、Stably AI 的 Orca（MIT）、herdr（Apache-2.0）、Codevisor（AGPL-3.0）、Vespin（Apache-2.0）和 HumanLayer（Apache-2.0）。大多数运行的是安装在你自己电脑上的 Claude Code CLI。Vespin 还会在其云端沙箱中运行 Claude Code，使用你的 Claude 计划令牌或 Anthropic API 密钥登录；它的安装脚本会把 Claude Code 下载到你添加的任何机器上。无论哪种情况，开源的都是应用，Claude Code 本身并不开源。
+
+### Paradev 是 YC 公司吗？
+
+是的。Paradev 属于 Y Combinator 的 Spring 2026 批次，列在其 [YC 公司页面](https://www.ycombinator.com/companies/paradev)上。源代码以 MIT License 发布在 [GitHub](https://github.com/ParadevAI/Paradev) 上。
+
+### Emdash 和 Paradev 有什么区别？
+
+两者都让每个编码智能体在独立的 Git 工作树中运行并提供可审查的差异，都支持定时运行智能体，也都是 YC 公司。Emdash Classic 采用 Apache-2.0 许可证，支持 macOS、Windows 和 Linux；Emdash 的新开发重心是一款处于抢先体验阶段的团队与云端产品。Paradev 采用 MIT 许可证，支持 macOS，另有实验性的 Linux 版本，并提供能打开同样工作区的 iPhone、iPad 和 Android 应用，Team 和 Ultra 计划还包含云端工作区。请参阅 [Paradev 与 Emdash 对比](/compare/superset-vs-emdash)。
+
+### 想用 Claude Code，应该试试哪家 YC 公司？
+
+如果要运行多个 Claude Code 会话、进行审查并在手机上访问，试试 Paradev。在 Windows 上，试试 Emdash Classic 或 Orca。如果想要一款能同时显示多个会话的 macOS 终端，试试 cmux。

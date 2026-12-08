@@ -207,10 +207,16 @@
 					"required": false
 				},
 				{
+					"name": "session",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
 					"name": "terminal",
 					"aliases": [],
 					"type": "string",
-					"required": true
+					"required": false
 				},
 				{
 					"name": "timeout",
@@ -2138,6 +2144,58 @@
 					"aliases": [],
 					"type": "string",
 					"required": false
+				}
+			],
+			"args": [
+				{
+					"name": "page",
+					"required": true
+				}
+			]
+		},
+		"pages storage-remove": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "key",
+					"aliases": [],
+					"type": "string",
+					"required": true
+				},
+				{
+					"name": "scope",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				}
+			],
+			"args": [
+				{
+					"name": "page",
+					"required": true
+				}
+			]
+		},
+		"pages storage-set": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "key",
+					"aliases": [],
+					"type": "string",
+					"required": true
+				},
+				{
+					"name": "scope",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "value",
+					"aliases": [],
+					"type": "string",
+					"required": true
 				}
 			],
 			"args": [

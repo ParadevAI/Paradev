@@ -42,7 +42,11 @@ export interface ToolDef<Input extends ToolInput, Output extends ZodRawShape> {
 	_meta?: Record<string, unknown>;
 	inputSchema?: Input;
 	outputSchema?: Output;
-	handler: (input: ToolInputOf<Input>, ctx: McpContext) => Promise<unknown>;
+	handler: (
+		input: ToolInputOf<Input>,
+		ctx: McpContext,
+		signal?: AbortSignal,
+	) => Promise<unknown>;
 }
 
 export interface McpToolCallEvent {
@@ -54,6 +58,8 @@ export interface McpToolCallEvent {
 	durationMs: number;
 	success: boolean;
 	errorMessage?: string;
+	/** What the tool returned, when it succeeded. */
+	result?: unknown;
 }
 
 export type McpToolCallEmitter = (event: McpToolCallEvent) => void;
@@ -148,7 +154,7 @@ export function defineTool<Input extends ToolInput, Output extends ZodRawShape>(
 
 			const startedAt = Date.now();
 			try {
-				const result = await def.handler(args, ctx);
+				const result = await def.handler(args, ctx, extra.signal);
 				emitToolCall(server, {
 					toolName: def.name,
 					userId: ctx.userId,
@@ -157,6 +163,7 @@ export function defineTool<Input extends ToolInput, Output extends ZodRawShape>(
 					clientLabel: ctx.clientLabel,
 					durationMs: Date.now() - startedAt,
 					success: true,
+					result,
 				});
 				return successResult(result);
 			} catch (e) {

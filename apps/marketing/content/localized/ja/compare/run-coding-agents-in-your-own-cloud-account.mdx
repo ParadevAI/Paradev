@@ -1,0 +1,158 @@
+---
+title: "自分のクラウドアカウントのサーバーでコーディングエージェントを実行する方法（2026年）"
+description: "ベンダーのクラウドではなく自分のクラウドアカウントのサーバーでコーディングエージェントを実行できるツールと、それぞれがベンダーに送るもの。ParadevのBring Your Own Cloud、Claude Codeのセルフホスト環境、Cursor、Devin Outposts、OpenHands、Coder、Onaを比較します。"
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "roundup"
+competitors:
+  - claude-code
+  - codex
+  - cursor
+  - devin
+  - openhands
+  - ona
+keywords:
+  - run coding agents in your own cloud account
+  - self-hosted coding agents
+  - coding agents on your own server
+  - bring your own cloud coding agents
+  - run claude code on your own cloud server
+  - coding agents in your vpc
+  - self-hosted cloud agents
+  - run codex on your own server
+---
+
+自分のクラウドアカウントのサーバーでコーディングエージェントを実行するには、実行レイヤーを自分が管理するマシンにインストールできるツールを選びます。[Paradev](https://paradev.com)はBring Your Own Cloudでこれを実現します。自分のアカウントのLinuxサーバーに`paradev` CLIをインストールし、そこでClaude Code、Codex、その他のエージェントCLIにサインインし、そのサーバーのワークスペースをデスクトップアプリやスマートフォンアプリから開きます。リポジトリとエージェントのサインイン情報はそのサーバーに保存されます。セルフホストの選択肢がある他のツールには、Claude Codeのセルフホスト環境、Cursor Self-Hosted Machines、Devin Outposts、OpenHands、Coder、Onaがあります。
+
+これらのツールは、ベンダーのクラウドで何が引き続き動くかが異なります。このガイドでは、ツールごとにそれを示します。このガイドはParadevが公開しています。他のツールに関する情報は、2026年12月7日に各社のドキュメントで確認しました。
+
+---
+
+## ベンダーのクラウドではなく、自分のクラウドアカウントのサーバーでコーディングエージェントを実行できるツールは？
+
+その方法がドキュメントに記載されているツールは7つあります。Paradev、Claude Code、Cursor、Devin、OpenHands、Coder、Onaです。いずれも、コードのチェックアウトとコマンドは自分のマシンで実行されます。エージェントループとコントロールプレーンの置き場所はツールによって異なります。
+
+| ツール | 自分のアカウントで動くもの | ベンダー側に残るもの | エージェント | 提供状況 |
+| --- | --- | --- | --- | --- |
+| **Paradev Bring Your Own Cloud** | ホスト、リポジトリ、エージェントのサインイン情報、エージェントCLI自体 | ParadevのリレーとAPI。別のデバイスからワークスペースを開くと、ターミナルとポートの通信がリレーを経由する | Claude Code、Codex、その他インストールしたエージェントCLI | 有料プラン |
+| **Claude Codeのセルフホスト環境** | リポジトリをクローンしてClaude Codeのプロセスを起動するランナー | セッションキュー、claude.aiのインターフェース、保存されたトランスクリプト | Claude Code | TeamとEnterpriseでパブリックベータ版、デフォルトはオフ |
+| **Cursor Self-Hosted Machines** | ファイル編集、ターミナルコマンド、ローカルのMCPサーバーを実行するワーカー | エージェントループ、推論、計画 | Cursorのエージェント | 個人利用はMy Machines。プールにはEnterpriseが必要 |
+| **Devin Outposts** | コマンド、ファイル編集、リポジトリへのアクセスを実行するワーカー | エージェントループ（推論と計画） | Devin | Devinのドキュメントを参照 |
+| **OpenHands Enterprise** | デプロイ全体。オンプレミス、プライベートクラウド、VPCのいずれか | ドキュメントによれば何もない。コードと会話は自分のインフラにとどまる | 自分のLLMキーを使うOpenHandsのエージェント。ドキュメントには、Agent Client Protocolを通じてClaude CodeやCodexを接続する方法も記載 | 試用とTeamsプランはDocker Compose、本番環境はKubernetes |
+| **Coder Agents** | Coderのデプロイ内のワークフロー全体 | 設定したLLMプロバイダーへの呼び出し | Coderのコントロールプレーンで動くCoder独自のエージェント | セルフホスト。デプロイ先はVPC、データセンター、エアギャップネットワークのいずれか |
+| **Ona runners** | 自分のAWSまたはGCPのVPC内のランナー。ソースコードとソース管理の認証情報を含む | 管理プレーン：認証、組織の設定、調整 | Ona環境内のエージェントタスク | Enterpriseプラン |
+
+出典：Paradevの[Bring Your Own Cloudのドキュメント](https://docs.paradev.com/bring-your-own-cloud)、Anthropicの[セルフホスト環境のドキュメント](https://code.claude.com/docs/en/self-hosted-environments)、Cursorの[Self-Hosted Machinesのドキュメント](https://docs.grok.com/build/agents-window/cloud-agent/self-hosted)、Devinの[Outpostsのドキュメント](https://docs.devin.ai/cloud/outposts/overview)、OpenHandsの[Enterprise](https://docs.openhands.dev/enterprise)と[概要](https://docs.openhands.dev/overview/introduction)のページ、Coderの[AIのドキュメント](https://coder.com/docs/ai-coder)、Onaの[ランナーのドキュメント](https://ona.com/docs/ona/runners/overview)。
+
+## 「自分のクラウドで動く」とは何を指すのですか？
+
+ツールによって指す範囲が異なるため、それぞれについて3つの点を確認してください。チェックアウトとコマンドはどこで実行されるか、エージェントループはどこで動くか、モデルの呼び出しはどこに送られるかです。
+
+- **ランナー型。** Cursor Self-Hosted MachinesとDevin Outpostsは、ツールの実行を自分のマシンに移します。チェックアウトとコマンドはそこにとどまり、エージェントループと推論はベンダーのクラウドで動きます。どちらもHTTPSで外向きに接続し、受信ポートは必要ありません。
+- **ランナーとローカルのエージェントプロセス。** Claude Codeのセルフホスト環境では、ネットワーク内のランナーが自分のホストでClaude Codeのプロセスを起動します。セッションのキューは引き続きAnthropicのコントロールプレーンが管理します。プロンプト、応答、ツールの結果を含む会話は`api.anthropic.com`に送られます。
+- **デプロイ全体。** OpenHands EnterpriseとCoderは、スタック全体を自分のインフラで動かします。そのスタックは自分で運用し、モデルへのアクセスも自分で用意します。
+- **自分のサーバー上のエージェントCLI。** Paradevでは、エージェントは`claude`や`codex`のようなベンダー本来のCLIで、自分のサーバーにインストールしてサインインします。エージェントループはそこで動きます。モデルの呼び出しは、自分のキーを使ってサーバーからモデルプロバイダーに送られます。
+
+自分のアカウントにあるサーバーは、エアギャップと同じではありません。どのランナー型でも、そしてParadevでも、エージェントは読み込んだ内容を引き続きモデルプロバイダーに送ります。
+
+## ParadevのBring Your Own Cloudはどのように動きますか？
+
+Paradevは自分のクラウドアカウントのLinuxサーバーでエージェントを動かし、そのサーバーのワークスペースは、ノートパソコン上のワークスペースと同じようにデスクトップアプリやスマートフォンアプリから開けます。Paradevがマシンを運用するParadevの[クラウドワークスペース](/cloud)とは異なります。
+
+ドキュメントには、GitHubとParadev APIへの通常の呼び出し以外に、サーバーから外に出るものが記載されています。
+
+- ホストはParadevのリレーへの接続を保ち、自分のデバイスがホストを見つけられるようにします。
+- エージェントは、自分のキーを使って、読み込んだ内容をモデルプロバイダーに送ります。
+- 別のデバイスからワークスペースを開くと、そのターミナルとポートの通信はリレーを経由します。
+
+ホストは`127.0.0.1`にバインドし、リレーを通じて自分のデバイスに接続するため、サーバーで受信ポートを開ける必要はありません。エージェントは自分のサブスクリプションとキーを使います。Paradevはモデルの呼び出しをプロキシしません。
+
+### セットアップ
+
+有料プラン、Linuxサーバー（x64またはarm64）、そしてそのサーバーに`git`、`gh`、使いたいエージェントCLIが必要です。プロジェクトが8 GBのノートパソコンで快適に動くなら、4 vCPU、8 GBのサーバーで十分です。
+
+1. **サーバーにCLIをインストールする。**
+
+   ```bash
+   curl -fsSL https://paradev.com/cli/install.sh | sh
+   ```
+
+2. **GitHubとエージェントにサインインする。** `gh auth login`を実行するか、ブラウザのないサーバーでは`GH_TOKEN`を設定します。次に、各エージェントCLI（たとえば`claude`）をSSH経由で一度起動してサインインし、後で自分がいなくても実行できるようにします。
+
+3. **ホストを起動する。** **設定 → APIキー**でAPIキーを作成し、次を実行します。
+
+   ```bash
+   export SUPERSET_API_KEY=sk_live_…
+   paradev start --daemon --org <id|slug|name>
+   paradev status
+   ```
+
+   `--org`が必要なのは、キーが複数の組織に属している場合だけです。
+
+4. **リポジトリを追加する。**
+
+   ```bash
+   paradev projects create --name "My Project" --local \
+     --clone https://github.com/org/repo.git --parent-dir ~/code
+   ```
+
+5. **作業する。** デスクトップでは、**⌘N**を押し、デバイスピッカーでサーバーを選んでワークスペースを始めます。アプリは、開発サーバーが開いたポートを自分のマシンに転送します。iPhone、iPad、Androidでは、サーバーが他のホストと並んで表示されます。
+
+再起動後もホストを動かし続けるには、systemdで実行します。[Host Serverのドキュメント](https://docs.paradev.com/cli/host-server)にユニットファイルがあり、Bring Your Own Cloudのページには、rootだけが読める`EnvironmentFile`を通じてAPIキーを渡す方法が示されています。
+
+## 自分のサーバーにエージェントを置く前に何を確認すべきですか？
+
+サーバーには、共有するつもりのものだけを置いてください。Paradevのドキュメントには3つのルールがあります。
+
+- **サーバーはParadev専用にする。** アクセス権を付与した人は、エージェントのサインイン情報を含め、ホストがアクセスできるすべてにアクセスできます。
+- **共有するつもりのリポジトリと認証情報だけを置く。**
+- **アクセス権は人ごとに付与する。** ホストが初めてオンラインになったとき、アクセスできるのはホストを起動したユーザーだけです。チームメイトは**設定 → ホスト**の**メンバーを追加**で追加します。
+
+表にあるどのツールでも、どの通信がネットワークの外に出るかを確認してください。Paradevの一覧は上記のとおりです。ランナー型の場合は、ファイアウォールのルールを計画する前に、ベンダーのネットワーク要件のページを読んでください。
+
+## ベンダーのクラウドの方が適しているのはどんなときですか？
+
+コードを自分のアカウントに置いておく必要がなく、マシンを運用したくない場合は、ベンダーのクラウドを選んでください。サーバーの運用と更新が不要になります。
+
+Paradevにもその選択肢があります。[クラウドワークスペース](https://docs.paradev.com/cloud-workspaces)は、Paradevが運用するクラウドサンドボックスで動き、TeamプランとUltraプランに含まれます。Bring Your Own Cloudのドキュメントには、自分のサーバーを選ぶべき場合が示されています。リポジトリを自分のアカウントに保存する必要がある場合と、マシンを自分で管理したい場合です。クラウドワークスペースの方法については、[ノートパソコンを閉じてもエージェントが動き続けるクラウドワークスペース](/compare/keep-coding-agents-running-in-cloud-workspaces)をご覧ください。
+
+## どれを選ぶべきですか？
+
+- **自分が所有する1台のサーバーでClaude CodeとCodexを動かし、デスクトップとスマートフォンから開きたい：** ParadevのBring Your Own Cloud。
+- **組織がClaude Codeだけを使っていて、クラウドセッションを自社のホストで動かしたい：** Claude Codeのセルフホスト環境（TeamとEnterpriseでパブリックベータ版）。
+- **チームがCursorで作業していて、エージェントループがCursorのクラウドにあってもかまわない：** Cursor Self-Hosted Machines。
+- **Devinを使っていて、そのコマンドを社内サービスの近くで実行したい：** Devin Outposts。
+- **スタック全体を自分のインフラに置き、自分で運用する：** OpenHands EnterpriseまたはCoder。
+- **すでにAWSやGCPでOnaのランナーを動かしている：** Onaを使い続けてください。
+
+エージェントが1つなら、SSHとtmuxを備えた素のLinux VMでも十分です。その構成は[リモートマシンでコーディングエージェントを実行する](/compare/run-coding-agents-on-remote-machine)で比較しており、[コーディングエージェントをどこで実行するか](/compare/where-to-run-coding-agents)ではノートパソコン、共有ホスト、クラウドを扱っています。
+
+## よくある質問
+
+### 自分のクラウドアカウントのサーバーでClaude CodeとCodexを動かせますか？
+
+はい。どちらもインストールした場所で動くCLIです。ParadevのBring Your Own Cloudでは、自分のアカウントのLinuxサーバーにそれらをインストールし、SSH経由で一度サインインし、デスクトップアプリやスマートフォンアプリからそのサーバーでワークスペースを始めます。
+
+### Bring Your Own Cloudを使うと、Paradevは自分のコードを保存しますか？
+
+リポジトリとエージェントのサインイン情報は自分のサーバーに保存されます。GitHubとParadev APIへの通常の呼び出し以外にサーバーから外に出るのは、リレーへの接続、エージェントがモデルプロバイダーに送る内容、そして別のデバイスからワークスペースを開いたときのターミナルとポートの通信です。
+
+### サーバーで受信ポートを開ける必要はありますか？
+
+いいえ。Paradevのホストは`127.0.0.1`にバインドし、Paradevのリレーを通じて自分のデバイスに接続します。各社のドキュメントによれば、Cursor Self-Hosted Machines、Devin Outposts、Claude Codeのセルフホストランナーも外向きの接続だけを使います。
+
+### ParadevのBring Your Own Cloudはどのクラウドプロバイダーに対応していますか？
+
+ドキュメントでは特定のプロバイダーを挙げていません。`git`、`gh`、エージェントCLIがインストールされた、x64またはarm64のLinuxサーバーが必要です。
+
+### Bring Your Own Cloudに必要なParadevのプランは？
+
+有料プランです。サーバーはリモートアクセスのホストになります。[料金](/pricing)をご覧ください。
+
+### モデルの呼び出しはParadevを経由しますか？
+
+いいえ。エージェントは自分のサブスクリプションとキーを使い、Paradevはモデルの呼び出しをプロキシしません。サーバー上のエージェントCLIがモデルプロバイダーを呼び出します。
+
+### セルフホストのランナーは、すべてをネットワーク内にとどめることと同じですか？
+
+いいえ。Cursor Self-Hosted MachinesとDevin Outpostsでは、ベンダーのクラウドがエージェントループと推論を実行します。Claude Codeのセルフホスト環境では、会話は引き続き`api.anthropic.com`に送られます。何がネットワークの外に出るかは、各ベンダーのドキュメントで確認してください。

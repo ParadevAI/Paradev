@@ -1,10 +1,8 @@
 import { string } from "@superset/cli-framework";
+import { sessionsImport } from "@superset/tools/operations/sessions/import";
 import { command } from "../../../lib/command";
-import {
-	desktopTabNote,
-	resolveSessionWorkspace,
-	sessionWorkspaceOptions,
-} from "../../../lib/sessions";
+import { sessionWorkspaceOptions } from "../../../lib/sessions";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description:
@@ -21,18 +19,18 @@ export default command({
 			.desc("The agent's own session ID (e.g. from `claude --resume`)"),
 	},
 	run: async ({ ctx, options }) => {
-		const { sessions, openTab } = await resolveSessionWorkspace(ctx, options);
-
-		const result = await sessions.create.mutate({
-			workspaceId: options.workspace,
-			agent: options.agent,
-			resumeSessionId: options.nativeSession,
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
 		});
-
-		const opened = await openTab(result.sessionId);
-		return {
-			data: { ...result, openedInDesktop: opened },
-			message: `Imported ${result.label} session ${options.nativeSession} as chat session ${result.sessionId} in workspace ${options.workspace}${desktopTabNote(opened)}`,
-		};
+		return runOperation(
+			sessionsImport,
+			{
+				workspaceId: options.workspace,
+				agent: options.agent,
+				nativeSessionId: options.nativeSession,
+			},
+			tools,
+		);
 	},
 });
