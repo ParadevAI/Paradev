@@ -100,6 +100,14 @@ async function detectMacArch(): Promise<PlatformInfo> {
 	};
 }
 
+/** iPadOS in desktop mode sends a Mac user agent; only the touch screen gives it away. */
+export function isIPad(userAgent: string, maxTouchPoints = 0): boolean {
+	return (
+		/ipad/i.test(userAgent) ||
+		(/macintosh/i.test(userAgent) && maxTouchPoints > 1)
+	);
+}
+
 /**
  * Resolves the visitor's platform from the user agent plus, on a Mac, the best
  * available architecture signal. Exported so the arch rules can be tested
@@ -112,7 +120,10 @@ export async function detectPlatform(): Promise<PlatformInfo> {
 
 	const userAgent = navigator.userAgent;
 
-	if (/android|iphone|ipad|ipod|mobile|tablet/i.test(userAgent)) {
+	if (
+		/android|iphone|ipod|mobile|tablet/i.test(userAgent) ||
+		isIPad(userAgent, navigator.maxTouchPoints)
+	) {
 		return { platform: Platform.Mobile, archSource: ArchSource.NotMac };
 	}
 
