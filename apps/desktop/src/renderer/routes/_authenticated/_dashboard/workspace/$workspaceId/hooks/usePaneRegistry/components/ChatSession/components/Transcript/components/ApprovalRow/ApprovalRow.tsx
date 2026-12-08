@@ -13,6 +13,7 @@ import { cn } from "@superset/ui/utils";
 import { ShieldQuestion, SquareTerminal } from "lucide-react";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useSessionMode } from "../../providers/SessionModeProvider";
+import { DetailScroll } from "../DetailScroll";
 import { ToolContentList } from "../ToolContentList";
 import { ApprovalReason } from "./components/ApprovalReason";
 import { AskerLabel } from "./components/AskerLabel";
@@ -136,9 +137,16 @@ export function ApprovalRow({
 			</div>
 			{pending &&
 				(command ? (
-					<pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-background/70 px-3 py-2 font-mono text-[12.5px] leading-relaxed">
-						{item.title}
-					</pre>
+					<DetailScroll
+						className="overflow-hidden rounded-lg"
+						contentKey={item.title}
+						scrollClassName="bg-background"
+						size="summary"
+					>
+						<pre className="whitespace-pre-wrap break-words px-3 py-2 font-mono text-[12.5px] leading-relaxed">
+							{item.title}
+						</pre>
+					</DetailScroll>
 				) : (
 					<p className="break-words text-muted-foreground text-sm">
 						{item.title}
