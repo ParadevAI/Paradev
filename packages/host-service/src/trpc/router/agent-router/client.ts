@@ -13,13 +13,6 @@ export interface RouterCaller {
 	fetch?: typeof fetch;
 }
 
-export function agentRouterUrl(): string {
-	return (process.env.SUPERSET_ROUTER_URL ?? AGENT_ROUTER_URL).replace(
-		/\/+$/,
-		"",
-	);
-}
-
 function routerError(status: number, message: string): TRPCError {
 	const code =
 		status === 401
@@ -46,7 +39,7 @@ export async function callRouter<T>(
 			[ORGANIZATION_HEADER]: caller.organizationId,
 		};
 		if (init.body !== undefined) headers["content-type"] = "application/json";
-		return (caller.fetch ?? fetch)(`${agentRouterUrl()}${path}`, {
+		return (caller.fetch ?? fetch)(`${AGENT_ROUTER_URL}${path}`, {
 			method: init.method ?? "GET",
 			headers,
 			body: init.body === undefined ? undefined : JSON.stringify(init.body),

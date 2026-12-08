@@ -1,6 +1,7 @@
+import { AGENT_ROUTER_URL } from "@superset/shared/constants";
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
-import { agentRouterUrl, callRouter, type RouterCaller } from "./client";
+import { callRouter, type RouterCaller } from "./client";
 import {
 	clearLocalDefault,
 	localDefaultAgents,
@@ -31,7 +32,7 @@ export async function listAndSyncRouterAccounts(
 		target,
 		"/v1/accounts",
 	);
-	await syncRouteState(accounts, agentRouterUrl(), target.organizationId);
+	await syncRouteState(accounts, AGENT_ROUTER_URL, target.organizationId);
 	return accounts;
 }
 
