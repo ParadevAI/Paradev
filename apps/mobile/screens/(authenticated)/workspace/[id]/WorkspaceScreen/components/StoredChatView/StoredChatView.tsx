@@ -107,7 +107,7 @@ export function StoredChatView({
 			<ConnectionPill
 				detail={pill.detail}
 				label={pill.label}
-				onRetry={onRetry}
+				onRetry={status === "starting" ? undefined : onRetry}
 				top={headerHeight + 8}
 				trailing={pill.trailing}
 			/>
