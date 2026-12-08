@@ -6577,9 +6577,6 @@ msgstr "Impossibile salvare le modifiche"
 msgid "Couldn't save the change"
 msgstr "Impossibile salvare la modifica"
 
-msgid "Couldn't save your choice. Try again."
-msgstr "Impossibile salvare la scelta. Riprova."
-
 msgid "Couldn't save. Edit or click away to retry"
 msgstr "Impossibile salvare. Modifica o clicca fuori per riprovare"
 
@@ -10356,9 +10353,6 @@ msgstr "Come inizio?"
 msgid "How do the paid plans work?"
 msgstr "Come funzionano i piani a pagamento?"
 
-msgid "How do you want to work?"
-msgstr "Come vuoi lavorare?"
-
 msgid "How does pricing work?"
 msgstr "Come funziona il prezzo?"
 
@@ -10418,9 +10412,6 @@ msgstr "Come proteggiamo il codice"
 
 msgid "How we work"
 msgstr "Come lavoriamo"
-
-msgid "How you run agents"
-msgstr "Come esegui gli agenti"
 
 msgid "How you work"
 msgstr "Come lavori"
@@ -24080,9 +24071,6 @@ msgstr "Puoi menzionare con @ un Dev che aggiungi. Le altre persone lo raggiungo
 
 msgid "You can attach up to {MAX_ATTACHMENTS} files"
 msgstr "Puoi allegare fino a {MAX_ATTACHMENTS} file"
-
-msgid "You can change this later in Settings."
-msgstr "Puoi cambiarlo più tardi nelle Impostazioni."
 
 msgid "You can close this tab."
 msgstr "Puoi chiudere questa scheda."

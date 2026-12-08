@@ -6571,9 +6571,6 @@ msgstr "Не вдалося зберегти зміни"
 msgid "Couldn't save the change"
 msgstr "Не вдалося зберегти зміну"
 
-msgid "Couldn't save your choice. Try again."
-msgstr "Не вдалося зберегти вибір. Спробуйте ще раз."
-
 msgid "Couldn't save. Edit or click away to retry"
 msgstr "Не вдалося зберегти. Змініть текст або клацніть поза полем, щоб повторити"
 
@@ -10350,9 +10347,6 @@ msgstr "Як почати?"
 msgid "How do the paid plans work?"
 msgstr "Як працюють платні тарифи?"
 
-msgid "How do you want to work?"
-msgstr "Як ви хочете працювати?"
-
 msgid "How does pricing work?"
 msgstr "Як формується ціна?"
 
@@ -10412,9 +10406,6 @@ msgstr "Як ми захищаємо код"
 
 msgid "How we work"
 msgstr "Як ми працюємо"
-
-msgid "How you run agents"
-msgstr "Як ви запускаєте агентів"
 
 msgid "How you work"
 msgstr "Як ви працюєте"
@@ -24074,9 +24065,6 @@ msgstr "Доданого вами Dev можна згадати через @. І
 
 msgid "You can attach up to {MAX_ATTACHMENTS} files"
 msgstr "Максимальна кількість файлів: {MAX_ATTACHMENTS}"
-
-msgid "You can change this later in Settings."
-msgstr "Це можна змінити пізніше в налаштуваннях."
 
 msgid "You can close this tab."
 msgstr "Цю вкладку можна закрити."

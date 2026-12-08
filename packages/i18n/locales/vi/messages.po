@@ -6577,9 +6577,6 @@ msgstr "Không thể lưu chỉnh sửa"
 msgid "Couldn't save the change"
 msgstr "Không thể lưu thay đổi"
 
-msgid "Couldn't save your choice. Try again."
-msgstr "Không thể lưu lựa chọn của bạn. Hãy thử lại."
-
 msgid "Couldn't save. Edit or click away to retry"
 msgstr "Không lưu được. Hãy sửa hoặc nhấp ra ngoài để thử lại"
 
@@ -10356,9 +10353,6 @@ msgstr "Tôi bắt đầu thế nào?"
 msgid "How do the paid plans work?"
 msgstr "Các gói trả phí hoạt động thế nào?"
 
-msgid "How do you want to work?"
-msgstr "Bạn muốn làm việc như thế nào?"
-
 msgid "How does pricing work?"
 msgstr "Giá được tính thế nào?"
 
@@ -10418,9 +10412,6 @@ msgstr "Cách chúng tôi bảo vệ mã nguồn"
 
 msgid "How we work"
 msgstr "Cách chúng tôi làm việc"
-
-msgid "How you run agents"
-msgstr "Cách bạn chạy agent"
 
 msgid "How you work"
 msgstr "Cách bạn làm việc"
@@ -24080,9 +24071,6 @@ msgstr "Bạn có thể @ một Dev do bạn thêm. Những người khác ở �
 
 msgid "You can attach up to {MAX_ATTACHMENTS} files"
 msgstr "Bạn có thể đính kèm tối đa {MAX_ATTACHMENTS} tệp"
-
-msgid "You can change this later in Settings."
-msgstr "Bạn có thể đổi lại sau trong Cài đặt."
 
 msgid "You can close this tab."
 msgstr "Bạn có thể đóng tab này."
