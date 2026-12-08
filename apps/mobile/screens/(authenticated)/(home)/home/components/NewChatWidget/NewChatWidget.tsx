@@ -271,7 +271,7 @@ export function NewChatWidget({
 					effort,
 					message,
 					attachmentFileIds,
-					onOpened: resetComposer,
+					onCreated: resetComposer,
 				})
 				.catch(() => {});
 			return;

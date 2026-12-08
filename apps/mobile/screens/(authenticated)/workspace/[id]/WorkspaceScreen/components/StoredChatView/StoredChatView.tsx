@@ -37,7 +37,7 @@ export function StoredChatView({
 	hostUrl: string | undefined;
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
-	status: "waking" | "connecting" | "reconnecting";
+	status: "starting" | "waking" | "connecting" | "reconnecting";
 	history: "loaded" | "failed" | "retrying";
 	onRetry: () => void;
 	onRetryHistory: () => void;
@@ -56,26 +56,33 @@ export function StoredChatView({
 	const harness = snapshot.session?.harness;
 	const secondsLeft = useCountdown(WAKE_UP_ESTIMATE_SECONDS);
 	const pill =
-		status === "waking"
+		status === "starting"
 			? {
-					label:
-						secondsLeft > 0
-							? t({ message: "Waking up workspace" })
-							: t({ message: "Still waking up…" }),
-					detail: t({
-						message:
-							"This cloud workspace is waking up, which can take up to 30 seconds after it has been idle.",
-					}),
-					trailing: secondsLeft > 0 ? t({ message: `~${secondsLeft}s` }) : null,
-				}
-			: {
-					label:
-						status === "connecting"
-							? t({ message: "Connecting…" })
-							: t({ message: "Reconnecting…" }),
+					label: t({ message: "Starting cloud workspace" }),
 					detail: undefined,
 					trailing: null,
-				};
+				}
+			: status === "waking"
+				? {
+						label:
+							secondsLeft > 0
+								? t({ message: "Waking up workspace" })
+								: t({ message: "Still waking up…" }),
+						detail: t({
+							message:
+								"This cloud workspace is waking up, which can take up to 30 seconds after it has been idle.",
+						}),
+						trailing:
+							secondsLeft > 0 ? t({ message: `~${secondsLeft}s` }) : null,
+					}
+				: {
+						label:
+							status === "connecting"
+								? t({ message: "Connecting…" })
+								: t({ message: "Reconnecting…" }),
+						detail: undefined,
+						trailing: null,
+					};
 
 	const renderRow = useCallback(
 		({ item: { row, text }, index }: { item: TextRow; index: number }) => (

@@ -44,6 +44,7 @@ import type { PromptInputAttachmentItem } from "@/components/ai-elements/prompt-
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
+import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import { getHostWorkspacesQueryPrefix } from "@/hooks/useHostWorkspaces";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
 import { agentIconSource } from "@/lib/agent-icons";
@@ -514,6 +515,23 @@ export function WorkspaceScreen() {
 	);
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
+	const launch = usePendingCloudCreatesStore((state) =>
+		id ? state.launchByWorkspaceId[id] : undefined,
+	);
+	const launching =
+		launch !== undefined &&
+		cloud !== null &&
+		cloud.status !== "failed" &&
+		!activeIsChat;
+	const launchPrompts = useMemo(
+		() => (launch ? [[{ type: "text" as const, text: launch.prompt }]] : []),
+		[launch],
+	);
+	useEffect(() => {
+		if (id && launch && !launching) {
+			usePendingCloudCreatesStore.getState().endLaunch(id);
+		}
+	}, [id, launch, launching]);
 	const sessionsUnknown =
 		!terminalsReady || terminalsFailed || (cloud !== null && isResolving);
 	const knownKind: SessionTabKind | null = activeRow
@@ -525,7 +543,7 @@ export function WorkspaceScreen() {
 		workspaceId: cloud ? (id ?? null) : null,
 		sessionId: activeTerminalId,
 		kind: knownKind,
-		fetch: cloud !== null && sessionsUnknown,
+		fetch: cloud !== null && sessionsUnknown && !launching,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
 	// Remembered here rather than in the menu handler: every route into a
@@ -555,7 +573,7 @@ export function WorkspaceScreen() {
 		!showStoredChat &&
 		(storedChat.loading || storedChat.isChat);
 	const chatShown = activeIsChat || showStoredChat;
-	const composerAsChat = chatShown || awaitingStoredChat;
+	const composerAsChat = chatShown || awaitingStoredChat || launching;
 	useEffect(() => {
 		if (
 			tabsHydrated &&
@@ -929,7 +947,10 @@ export function WorkspaceScreen() {
 	// only when the running program actually has that mode on.
 	const handleSubmit = useCallback(
 		async (text: string, attachments: PromptInputAttachmentItem[] = []) => {
-			if ((showStoredChat || awaitingStoredChat) && activeTerminalId) {
+			if (
+				(showStoredChat || awaitingStoredChat || launching) &&
+				activeTerminalId
+			) {
 				if (!text.trim()) return;
 				usePendingPromptsStore
 					.getState()
@@ -988,6 +1009,7 @@ export function WorkspaceScreen() {
 			id,
 			showStoredChat,
 			awaitingStoredChat,
+			launching,
 			activeIsChat,
 			cloud,
 			hostVersion,
@@ -1042,7 +1064,7 @@ export function WorkspaceScreen() {
 	const voiceActive = useVoiceActive();
 	const showComposer =
 		activeTerminalId !== null &&
-		(host !== null || showStoredChat) &&
+		(host !== null || showStoredChat || launching) &&
 		!hostCompatibility.incompatible;
 
 	// The host resolves its own worktree; a path here is only the signal that
@@ -1363,6 +1385,18 @@ export function WorkspaceScreen() {
 						onRefresh={onRefresh}
 						onRetry={retrySandbox}
 						refreshing={refreshing}
+					/>
+				) : launching && id ? (
+					<StoredChatView
+						history="loaded"
+						hostUrl={undefined}
+						onRetry={retrySandbox}
+						onRetryHistory={retrySandbox}
+						onTap={dismissComposer}
+						pendingPrompts={[...launchPrompts, ...pendingPrompts]}
+						snapshot={NO_STORED_HISTORY}
+						status="starting"
+						workspaceId={id}
 					/>
 				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
 					<ChatSessionView
