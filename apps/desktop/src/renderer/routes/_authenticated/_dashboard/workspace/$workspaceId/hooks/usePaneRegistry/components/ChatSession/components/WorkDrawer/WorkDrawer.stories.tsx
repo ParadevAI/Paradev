@@ -377,7 +377,12 @@ export const Narrow240German: Story = {
 };
 
 export const Wide: Story = {
-	parameters: { paneWidth: 1200 },
+	parameters: {
+		paneWidth: 1200,
+		layoutChecks: {
+			wide: "The pane is as wide as the canvas, plus the frame padding",
+		},
+	},
 	args: LongPrompts.args,
 	play: async ({ canvasElement }) => expectSoundLayout(drawer(canvasElement)),
 };

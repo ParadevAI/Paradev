@@ -74,6 +74,11 @@ export const LongPathNarrow: Story = {
 };
 
 export const LongPathWide: Story = {
+	parameters: {
+		layoutChecks: {
+			wide: "The story pane is wider than the pane of the meta on purpose",
+		},
+	},
 	decorators: [paneOf(WIDE_PANE)],
 	args: { fence: { language: null, file: longFile } },
 };

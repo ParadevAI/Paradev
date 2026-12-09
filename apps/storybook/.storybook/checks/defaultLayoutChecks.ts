@@ -4,6 +4,8 @@ import { LAYOUT_CHECKS_BLOCK, LAYOUT_REPORT_TYPE } from "./config";
 
 export interface LayoutChecksParameter {
 	skip?: string;
+	/** Why the story is wider than the canvas on purpose. */
+	wide?: string;
 }
 
 export const defaultLayoutChecks: AfterEach = ({
@@ -19,7 +21,12 @@ export const defaultLayoutChecks: AfterEach = ({
 		}
 		return;
 	}
-	const problems = findLayoutProblems(canvasElement);
+	if (options?.wide !== undefined && !options.wide.trim()) {
+		throw new Error(`${id}: layoutChecks.wide needs a reason`);
+	}
+	const problems = findLayoutProblems(canvasElement, {
+		wide: options?.wide !== undefined,
+	});
 	if (problems.length === 0) return;
 	if (LAYOUT_CHECKS_BLOCK) {
 		const lines = problems.map((p) => `${p.check}: ${p.element}`);

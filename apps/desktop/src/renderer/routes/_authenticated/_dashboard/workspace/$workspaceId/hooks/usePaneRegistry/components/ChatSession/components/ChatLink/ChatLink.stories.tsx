@@ -236,6 +236,11 @@ export const LongFilePathNarrow: Story = {
 };
 
 export const Wide: Story = {
+	parameters: {
+		layoutChecks: {
+			wide: "The story pane is wider than the pane of the meta on purpose",
+		},
+	},
 	decorators: [paneOf(WIDE_PANE)],
 	args: { href: LONG_URL, children: LONG_URL },
 };

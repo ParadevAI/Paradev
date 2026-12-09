@@ -100,6 +100,11 @@ export const NarrowPaneGerman: Story = {
 };
 
 export const WidePane: Story = {
+	parameters: {
+		layoutChecks: {
+			wide: "The story pane is wider than the pane of the meta on purpose",
+		},
+	},
 	decorators: [width("w-[56rem]")],
 	args: { form: mixedForm, item: answered(mixedForm, MIXED_ANSWERS) },
 	play: answersFit,
