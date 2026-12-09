@@ -5,6 +5,20 @@ import { isScratch } from "./names";
 
 export type Cleaned = { total: number; left: string[] };
 
+export const cleanedLine = ({ total, left }: Cleaned) =>
+	left.length
+		? `NOT CLEANED, ${left.length} left: ${left.join(" ")}`
+		: `CLEANED ${total}/${total}`;
+
+export const exitCode = (verdict: string, { left }: Cleaned) =>
+	left.length
+		? 3
+		: verdict.startsWith("REFUSE")
+			? 2
+			: verdict.startsWith("PASS")
+				? 0
+				: 1;
+
 type Listed = { name: string; createdAt: number }[];
 
 export interface ScratchOps {

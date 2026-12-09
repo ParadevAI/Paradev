@@ -18,11 +18,12 @@ SKIP = {
     "/etc/hosts", "/etc/hostname", "/etc/resolv.conf",
 }
 STATUS = "/var/lib/dpkg/status"
-# Conflict rule. "image": never copied, today's copy is used. "golden": the golden's copy is used
-# and is not a conflict. Anything else that both the golden and today's image changed is a conflict.
+# Conflict rule. "image": files never copied, today's copy is used; directories are kept. "golden":
+# the golden's copy is used and is not a conflict. Anything else that both the golden and today's
+# image changed is a conflict.
 CONFLICT_RULE = {
-    "image": re.compile(r"^/var/(log|cache)(/|$)|^/var/lib/dpkg/[^/]+-old$"),
-    "golden": {"/etc/ssl/certs/ca-certificates.crt", "/etc/ssl/certs/java/cacerts", "/etc/ld.so.cache"},
+    "image": re.compile(r"^/var/log/|^/var/cache/(?!debconf(/|$))|^/var/lib/dpkg/[^/]+-old$"),
+    "golden": re.compile(r"^/etc/ssl/certs/(ca-certificates\.crt|java/cacerts)$|^/etc/ld\.so\.cache$|^/var/cache/debconf/"),
 }
 
 
@@ -42,11 +43,13 @@ def walk(root, skip):
             continue
         for n in names:
             p = os.path.join(d, n)
-            if p in skip or CONFLICT_RULE["image"].match(p):
+            if p in skip:
                 continue
             try:
                 st = os.lstat(root + p)
             except OSError:
+                continue
+            if not stat.S_ISDIR(st.st_mode) and CONFLICT_RULE["image"].match(p):
                 continue
             yield p, st
             if stat.S_ISDIR(st.st_mode):
@@ -135,7 +138,7 @@ def diff(root, m):
         if p == STATUS or old.get(p) == e or new.get(p) == e:
             continue
         changed.append(p)
-        if old.get(p) != new.get(p) and p not in CONFLICT_RULE["golden"]:
+        if old.get(p) != new.get(p) and not CONFLICT_RULE["golden"].match(p):
             conflicts.append(p)
 
     def under(p, test):

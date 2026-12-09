@@ -18,7 +18,13 @@ import { assertProject } from "./box";
 import { forkDrive, Refusal, testRun } from "./convert";
 import { newRunId, runPrefix, SWEEP_AGE_MS } from "./names";
 import { convertedFrom, loadEnvironment, recordConversion } from "./record";
-import { type Cleaned, deleteScratch, Run } from "./scratch";
+import {
+	type Cleaned,
+	cleanedLine,
+	deleteScratch,
+	exitCode,
+	Run,
+} from "./scratch";
 
 const { values: flags } = parseArgs({
 	options: {
@@ -37,10 +43,6 @@ const result = (line: string, code: number) => {
 	log(`  result    ${line}`);
 	return code;
 };
-const cleanedLine = ({ total, left }: Cleaned) =>
-	left.length
-		? `NOT CLEANED ${total - left.length}/${total}: left ${left.join(" ")}`
-		: `CLEANED ${total}/${total}`;
 
 async function assertTargets(): Promise<void> {
 	if (!flags.project || !flags.database) {
@@ -116,6 +118,7 @@ async function convert(id: string, apply: boolean): Promise<number> {
 	}
 
 	const run = new Run(runPrefix(env.id, runId));
+	let verdict = "FAIL";
 	let cleaning: Promise<Cleaned> | null = null;
 	const finish = () => {
 		cleaning ??= run.cleanUp().then((cleaned) => {
@@ -129,13 +132,13 @@ async function convert(id: string, apply: boolean): Promise<number> {
 			log(
 				`  ${signal.padEnd(9)} ${cleaning ? "cleanup is already running" : "cleaning up"}`,
 			);
-			void finish().then((cleaned) =>
-				process.exit(cleaned.left.length ? 3 : 130),
-			);
+			void finish().then((cleaned) => {
+				log(`  result    ${verdict} (stopped by ${signal})`);
+				process.exit(cleaned.left.length ? 3 : 130);
+			});
 		});
 	}
 
-	let verdict = "FAIL";
 	try {
 		const { moved, checks, drive } = await testRun({
 			environment: env,
@@ -159,23 +162,25 @@ async function convert(id: string, apply: boolean): Promise<number> {
 				? "HOLD"
 				: "PASS";
 		if (verdict === "PASS" && apply) {
+			verdict += " (nothing recorded)";
 			const buildId = crypto.randomUUID();
 			const template = run.extraDrive(
 				sandboxTemplateDrive(env.id, buildId, env.region),
 			);
 			log(`  template  ${template}`);
 			await forkDrive(run, drive, template);
-			const recorded = await run.record(template, () =>
-				recordConversion({
+			await run.record(template, async () => {
+				const ok = await recordConversion({
 					environment: env,
 					buildId,
 					runId,
 					templateDrive: template,
-				}),
-			);
-			verdict = recorded
-				? `PASS, recorded: ${template} is the environment's, version ${Math.max(env.version, DRIVE_VERSION)}`
-				: "CHANGED meanwhile, nothing recorded";
+				});
+				verdict = ok
+					? `PASS, recorded: ${template} is the environment's, version ${Math.max(env.version, DRIVE_VERSION)}`
+					: "CHANGED meanwhile, nothing recorded";
+				return ok;
+			});
 		} else {
 			verdict += apply
 				? " (nothing recorded)"
@@ -191,15 +196,17 @@ async function convert(id: string, apply: boolean): Promise<number> {
 			verdict = "FAIL";
 		}
 	}
-	const { left } = await finish();
+	const cleaned = await finish();
 	log(`  result    ${verdict}`);
-	if (left.length) return 3;
-	return verdict.startsWith("REFUSE") ? 2 : verdict.startsWith("PASS") ? 0 : 1;
+	return exitCode(verdict, cleaned);
 }
 
 async function main(): Promise<number> {
-	if ((flags.revert && flags.apply) || (flags.sweep && flags.environment)) {
-		throw new Error("--revert takes no --apply, and --sweep no --environment");
+	if (
+		(flags.revert && flags.apply) ||
+		(flags.sweep && (flags.environment || flags.apply || flags.revert))
+	) {
+		throw new Error("--revert takes no --apply, and --sweep no other flag");
 	}
 	await assertTargets();
 	if (flags.sweep) {

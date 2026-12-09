@@ -41,13 +41,13 @@ function fixture(name: string, golden: (root: string) => void) {
 	) as [string, string, string, string];
 	write(
 		image,
-		"usr/bin/tool=v1 etc/conf=c1 usr/lib/x/a.so=a usr/lib/x/b.so=b opt/kit/inner=i var/log/apt/history.log=h1 etc/ld.so.cache=l1",
+		"usr/bin/tool=v1 etc/conf=c1 usr/lib/x/a.so=a usr/lib/x/b.so=b opt/kit/inner=i var/log/apt/history.log=h1 etc/ld.so.cache=l1 var/cache/debconf/config.dat=d1",
 	);
 	writeStatus(image, "base libc zlib");
 	fs.cpSync(image, today, { recursive: true });
 	write(
 		today,
-		"usr/bin/tool=v2 etc/conf=c2 var/log/apt/history.log=h2 etc/ld.so.cache=l2",
+		"usr/bin/tool=v2 etc/conf=c2 var/log/apt/history.log=h2 etc/ld.so.cache=l2 var/cache/debconf/config.dat=d2",
 	);
 	writeStatus(today, "base=2 libc zlib new");
 	fs.cpSync(image, box, { recursive: true });
@@ -90,6 +90,19 @@ test("the upper holds what the golden changed, whiteouts what it removed, none u
 	);
 	expect(whiteouts).toBe("/usr/lib/x/b.so");
 	expect(report.conflicts).toEqual(["/usr/bin/tool"]);
+});
+
+test("under /var/log and /var/cache the golden's new directories are kept and its files are not, and debconf follows the golden", () => {
+	const { upper, report } = fixture("logs", (box) => {
+		write(
+			box,
+			"var/log/nginx/access.log=a var/cache/apt/pkgcache.bin=p var/cache/debconf/config.dat=dg",
+		);
+	});
+	expect(upper).toBe(
+		"var var/cache var/cache/apt var/cache/debconf var/cache/debconf/config.dat var/log var/log/nginx",
+	);
+	expect(report.conflicts).toEqual([]);
 });
 
 test("each package follows the golden when it changed or removed it, else today's image", () => {

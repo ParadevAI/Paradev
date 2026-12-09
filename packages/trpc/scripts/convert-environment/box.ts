@@ -50,11 +50,7 @@ export const driveMount = (drive: string): SandboxMounts => ({
 export const agentsMount = (drive: string | null): SandboxMounts =>
 	drive ? { [SANDBOX_PATHS.agents]: { drive, mode: "snapshot" } } : {};
 
-/**
- * An image box, or with `golden` a fork of it that never boots. Tagged internal: a fork would
- * otherwise keep the golden's customer tags. No network: a golden's docker data may hold
- * restart-always containers.
- */
+/** No network: a golden's docker data may hold restart-always containers. */
 export function createScratch(args: {
 	name: string;
 	region: string;
