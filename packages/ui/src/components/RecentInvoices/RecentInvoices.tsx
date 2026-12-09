@@ -14,7 +14,6 @@ function formatDate(timestamp: number) {
 interface RecentInvoicesProps {
 	invoices: InvoiceSummary[] | undefined;
 	onOpen: (url: string) => void;
-	/** Shows the section with a note when there are no invoices. */
 	showEmpty?: boolean;
 }
 

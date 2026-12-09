@@ -19,11 +19,8 @@ interface CurrentPlanProps {
 	cancelAt?: Date | null;
 	nextPlanName?: string | null;
 	switchAt?: Date | null;
-	/** The catalog plan the organization is billed on. */
 	catalogPlan?: CatalogPlan | null;
-	/** Billed seats, from `billing.cloudUsage`; null when not known. */
 	seats?: number | null;
-	/** Shown on the free plan only. */
 	members?: number | null;
 	children?: ReactNode;
 }

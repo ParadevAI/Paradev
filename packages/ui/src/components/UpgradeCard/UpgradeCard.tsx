@@ -16,13 +16,10 @@ import { Card, CardContent } from "../ui/card";
 const YEARLY_PRICE = msg({ message: "{yearlyTotal} per user, billed yearly" });
 
 interface UpgradeCardProps {
-	/** From `upgradeOffer`: the family the button buys, at the plan it bills. */
 	offer: { family: PlanFamily; plan: CatalogPlan };
-	/** Null on the free plan. */
 	currentFamily: PlanFamily | null;
 	isUpgrading: boolean;
 	onUpgrade: () => void;
-	/** The app's link to the plans page. */
 	plansLink: ReactNode;
 }
 

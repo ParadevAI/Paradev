@@ -111,20 +111,14 @@ export const FreeNoInvoices: Story = {
 	},
 };
 
-/** The plan row reads the catalog price and the billed seats; the card offers the next plan up. */
+/** The catalog gives Pro no cloud allowance: no usage card, and no seat count, which comes from it. */
 export const ProPlan: Story = {
-	parameters: answers(PRO_PLAN, {
-		"billing.cloudUsage": {
-			...BILLING_CLOUD_USAGE,
-			pack: null,
-			creditsUsd: null,
-		},
-		"cloud.periods.list": CLOUD_PERIODS,
-	}),
+	parameters: answers(PRO_PLAN),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("$20 per user/month")).toBeVisible();
-		await expect(await canvas.findByText("4 seats")).toBeVisible();
+		await expect(canvas.queryByText(/\d seats?$/)).not.toBeInTheDocument();
+		await expect(canvas.queryByText("Cloud usage")).not.toBeInTheDocument();
 		await expect(await canvas.findByText("Upgrade to Team")).toBeVisible();
 		await expect(
 			canvas.getByRole("link", { name: "Change plan" }),

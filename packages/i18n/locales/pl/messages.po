@@ -1209,7 +1209,7 @@ msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # 
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Maksymalnie # host naraz} few {Maksymalnie # hosty naraz} many {Maksymalnie # hostów naraz} other {Maksymalnie # hosta naraz}}"
 
 msgid "{members, plural, one {# member} other {# members}}"
-msgstr "{members, plural, one {# członek} few {# członków} many {# członków} other {# członka}}"
+msgstr "{members, plural, one {# członek} few {# członkowie} many {# członków} other {# członka}}"
 
 #. e.g. Up to 5 members
 msgid "{members}"
