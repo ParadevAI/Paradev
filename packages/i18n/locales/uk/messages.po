@@ -20858,6 +20858,12 @@ msgstr "Готово!"
 msgid "Successful runs <0>· 7d</0>"
 msgstr "Успішні запуски <0>· 7 дн.</0>"
 
+msgid "Suggest a follow-up using the active chat model when supported. This can use additional model quota."
+msgstr "Пропонує наступне повідомлення за допомогою активної моделі чату, якщо вона це підтримує. Це може додатково витрачати квоту моделі."
+
+msgid "Suggest next prompt"
+msgstr "Пропонувати наступний запит"
+
 msgid "Suggested"
 msgstr "Рекомендовані"
 

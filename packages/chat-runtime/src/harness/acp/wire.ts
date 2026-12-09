@@ -39,6 +39,7 @@ export const acpInitializeResponseSchema = z.looseObject({
 	_meta: z
 		.looseObject({
 			steering: z.looseObject({ supported: z.boolean().optional() }).optional(),
+			promptSuggestions: z.boolean().optional(),
 		})
 		.optional(),
 });

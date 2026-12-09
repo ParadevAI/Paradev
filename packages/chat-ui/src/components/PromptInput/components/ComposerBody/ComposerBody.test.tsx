@@ -257,3 +257,58 @@ test("⌘↩ on an empty composer asks to steer the queue, and plain Enter does 
 	expect(onEmptyModifierSubmit).toHaveBeenCalledTimes(1);
 	expect(onSubmit).not.toHaveBeenCalled();
 });
+
+test("Tab accepts an idle suggestion into the draft without sending", async () => {
+	const accepted = mock(() => {});
+	const changed = mock(() => {});
+	const submitted = mock(() => {});
+	const view = render(
+		<PromptInput
+			commands={[]}
+			mentionProviders={[]}
+			suggestion="Review the changes"
+			onSuggestionAccept={accepted}
+			onDraftChange={changed}
+			onSubmit={submitted}
+		/>,
+	);
+	const editable = view.container.querySelector(
+		"[contenteditable]",
+	) as HTMLElement;
+	expect(view.getByText("Tab", { selector: "kbd" })).toBeTruthy();
+	await act(async () => {
+		editable.focus();
+		fireEvent.keyDown(editable, { key: "Tab", code: "Tab" });
+	});
+	expect(editable.textContent).toContain("Review the changes");
+	expect(accepted).toHaveBeenCalledTimes(1);
+	expect(changed).toHaveBeenCalled();
+	expect(submitted).not.toHaveBeenCalled();
+});
+
+test("Escape dismisses an idle suggestion and modified Tab does not accept it", async () => {
+	const accepted = mock(() => {});
+	const dismissed = mock(() => {});
+	const view = render(
+		<PromptInput
+			commands={[]}
+			mentionProviders={[]}
+			suggestion="Review the changes"
+			onSuggestionAccept={accepted}
+			onSuggestionDismiss={dismissed}
+		/>,
+	);
+	const editable = view.container.querySelector(
+		"[contenteditable]",
+	) as HTMLElement;
+	await act(async () => {
+		editable.focus();
+		fireEvent.keyDown(editable, { key: "Tab", code: "Tab", shiftKey: true });
+	});
+	expect(accepted).not.toHaveBeenCalled();
+	await act(async () => {
+		fireEvent.keyDown(editable, { key: "Escape", code: "Escape" });
+	});
+	expect(dismissed).toHaveBeenCalledTimes(1);
+	expect(view.queryByText("Tab", { selector: "kbd" })).toBeNull();
+});

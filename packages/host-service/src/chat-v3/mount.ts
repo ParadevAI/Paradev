@@ -30,6 +30,7 @@ import type { HostDb } from "../db";
 import { reportAttachmentResolveFailure } from "../sentry";
 import { storedChatConfig } from "../trpc/router/agents/agents";
 import { importCloudAttachments } from "../trpc/router/attachments/attachments";
+import { generateNextPromptSuggestion } from "../trpc/router/workspace-creation/utils/ai-workspace-names";
 import type { ApiClient } from "../types";
 import { cliFloor } from "./acpCatalogue";
 import { acpHarnessEntries } from "./acpHarnesses";
@@ -320,7 +321,20 @@ export function registerChatV3Routes(options: {
 	options.app.use(`${endpoint}/*`, (c, next) => {
 		handler ??= trpcServer({
 			endpoint,
-			router: createChatRouter(options.mount.runtime(), { resolveCwd }),
+			router: createChatRouter(options.mount.runtime(), {
+				resolveCwd,
+				suggestNextPrompt: (
+					{ agent, userMessage, assistantReply, modelId },
+					signal,
+				) =>
+					userMessage && assistantReply
+						? generateNextPromptSuggestion(
+								options.db,
+								{ agent, userMessage, assistantReply, modelId },
+								signal,
+							)
+						: Promise.resolve(null),
+			}),
 		});
 		return handler(c, next);
 	});

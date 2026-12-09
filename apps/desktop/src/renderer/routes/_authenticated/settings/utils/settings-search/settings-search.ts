@@ -85,6 +85,7 @@ export const SETTING_ITEM_ID = {
 	EXPERIMENTAL_INLINE_WORKSPACE_PORTS: "experimental-inline-workspace-ports",
 	EXPERIMENTAL_WORKSPACE_AGENTS: "experimental-workspace-agents",
 	EXPERIMENTAL_CHAT_TURN_SNAPSHOTS: "experimental-chat-turn-snapshots",
+	EXPERIMENTAL_SUGGEST_NEXT_PROMPT: "experimental-suggest-next-prompt",
 	EXPERIMENTAL_WAIT_FOR_SETUP_BEFORE_AGENT:
 		"experimental-wait-for-setup-before-agent",
 	EXPERIMENTAL_RESTART_ONBOARDING: "experimental-restart-onboarding",
@@ -1421,6 +1422,22 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"diff",
 			"toggle",
 			"switch",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.EXPERIMENTAL_SUGGEST_NEXT_PROMPT,
+		section: "experimental",
+		title: "Suggest next prompt",
+		description:
+			"Suggest a follow-up prompt using the active chat model when supported.",
+		keywords: [
+			"experimental",
+			"suggestion",
+			"suggest",
+			"next prompt",
+			"follow-up",
+			"model",
+			"chat provider",
 		],
 	},
 	{

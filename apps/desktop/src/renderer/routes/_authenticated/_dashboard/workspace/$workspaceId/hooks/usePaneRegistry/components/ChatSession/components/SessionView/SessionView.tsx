@@ -96,6 +96,7 @@ import { useFailureRecovery } from "./hooks/useFailureRecovery";
 import { useLaunchPromptDelivered } from "./hooks/useLaunchPromptDelivered";
 import { useMainSend } from "./hooks/useMainSend";
 import { useMoveToBackground } from "./hooks/useMoveToBackground";
+import { suggestionContext } from "./hooks/useNextPromptSuggestion/suggestionContext";
 import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
@@ -688,6 +689,15 @@ export function SessionView({
 	const limit = sessionState?.usageLimit;
 	const respondToUsageLimit = session.respondToUsageLimit;
 	const hostUrl = useWorkspaceHostUrl(workspaceId);
+	const lastTurn = timeline.at(-1);
+	const nextPromptContext = suggestionContext(lastTurn);
+	const nextPromptTurn =
+		lastTurn && nextPromptContext
+			? { id: lastTurn.turnId, ...nextPromptContext }
+			: null;
+	const chatProvider = sessionState?.harness
+		? presetForAnyHarness(sessionState.harness)
+		: presetId;
 	const usageLimit = useMemo(() => {
 		if (!limit) return undefined;
 		const preset = harness ? presetForAnyHarness(harness) : undefined;
@@ -925,6 +935,17 @@ export function SessionView({
 				<Composer
 					presetId={presetId}
 					sessionId={client.sessionId}
+					nextPromptTurn={nextPromptTurn}
+					nextPromptHost={hostUrl}
+					nextPromptProvider={chatProvider}
+					nextPromptReady={loaded && session.history === "loaded"}
+					nextPromptBlocked={Boolean(
+						held ||
+							awaitingBackground ||
+							approvals.length ||
+							focusedSubagentId ||
+							outbox.length,
+					)}
 					agentSwitcher={agentSwitcher}
 					availableCommands={sessionState?.availableCommands ?? NO_COMMANDS}
 					configOptions={sessionState?.configOptions ?? NO_CONFIG_OPTIONS}

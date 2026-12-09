@@ -20864,6 +20864,12 @@ msgstr "Sukces!"
 msgid "Successful runs <0>· 7d</0>"
 msgstr "Udane uruchomienia <0>· 7 dni</0>"
 
+msgid "Suggest a follow-up using the active chat model when supported. This can use additional model quota."
+msgstr "Sugeruje kolejną wiadomość za pomocą aktywnego modelu czatu, jeśli jest to obsługiwane. Może to dodatkowo obciążyć limit użycia modelu."
+
+msgid "Suggest next prompt"
+msgstr "Sugeruj kolejną wiadomość"
+
 msgid "Suggested"
 msgstr "Sugerowane"
 

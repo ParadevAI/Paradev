@@ -20864,6 +20864,12 @@ msgstr "成功しました!"
 msgid "Successful runs <0>· 7d</0>"
 msgstr "成功した実行 <0>· 7日</0>"
 
+msgid "Suggest a follow-up using the active chat model when supported. This can use additional model quota."
+msgstr "対応している場合、チャットで使用中のモデルで次のメッセージを提案します。モデルの利用枠を追加で消費する場合があります。"
+
+msgid "Suggest next prompt"
+msgstr "次のプロンプトを提案"
+
 msgid "Suggested"
 msgstr "提案"
 

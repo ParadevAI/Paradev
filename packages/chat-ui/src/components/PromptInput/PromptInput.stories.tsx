@@ -26,7 +26,7 @@ import {
 	ZapIcon,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { ComposerDropZone } from "../ComposerDropZone";
 import { ScrollToBottomButton } from "../ScrollToBottomButton";
 import { PromptInput } from "./PromptInput";
@@ -746,6 +746,31 @@ function stubRecorder() {
 export const Default: Story = {
 	args: { mentionProviders: [], commands: COMMANDS },
 	render: () => <ChatScreen />,
+};
+
+export const FollowUpSuggestion: Story = {
+	args: {
+		mentionProviders: [],
+		commands: [],
+		suggestion: "Fix the mock and rerun the test.",
+		onSubmit: fn(),
+	},
+	render: (args) => {
+		function SuggestionExample() {
+			const [dismissed, setDismissed] = useState(false);
+			return (
+				<div className="mx-auto max-w-xl p-6">
+					<PromptInput
+						{...args}
+						suggestion={dismissed ? undefined : args.suggestion}
+						onSuggestionAccept={() => setDismissed(true)}
+						onSuggestionDismiss={() => setDismissed(true)}
+					/>
+				</div>
+			);
+		}
+		return <SuggestionExample />;
+	},
 };
 
 export const Recording: Story = {

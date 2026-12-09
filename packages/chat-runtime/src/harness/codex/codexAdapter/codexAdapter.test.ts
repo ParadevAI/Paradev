@@ -12,13 +12,14 @@ import { itemSchema, turnSchema } from "@superset/chat/protocol";
 import { attachedFilesBlock } from "../../attachedFiles";
 import type { AdapterEvent, ResolveAttachment } from "../../types";
 import { FixturePlayer } from "../fixturePlayer";
-import type { CodexFixtureName } from "../fixtures";
+import type { CodexFixtureName, RecordedFrame } from "../fixtures";
 import { fixtureCwd, loadCodexFixture } from "../fixtures";
 import { CodexAdapter } from "./codexAdapter";
 
 const FIXED_NOW = 1_785_000_000_000;
 
 type ReplayOptions = {
+	appendFrames?: RecordedFrame[];
 	onEvent?(event: AdapterEvent, adapter: CodexAdapter): void;
 	prompt?: UserContent[];
 	resolveAttachment?: ResolveAttachment;
@@ -40,7 +41,10 @@ async function replay(
 	options: ReplayOptions = {},
 ): Promise<ReplayResult> {
 	const frames = loadCodexFixture(name);
-	const player = new FixturePlayer(frames);
+	const player = new FixturePlayer([
+		...frames,
+		...(options.appendFrames ?? []),
+	]);
 	let minted = 0;
 	const adapter = new CodexAdapter({
 		createTransport: (_spawnOptions, handlers) => player.transport(handlers),
@@ -164,6 +168,59 @@ describe("codexAdapter fixtures", () => {
 			contextUsed: 13377,
 			contextSize: 258400,
 		});
+	});
+
+	test("samples a completed turn on the thread's own model", async () => {
+		let suggestion: Promise<string | null | undefined> | undefined;
+		const { events, player } = await replay("text", {
+			appendFrames: [
+				{ direction: "out", frame: { method: "thread/sample" } },
+				{
+					direction: "in",
+					frame: { jsonrpc: "2.0", id: 4, result: { text: "Run the tests." } },
+				},
+			],
+			onEvent(event, adapter) {
+				if (event.kind === "turn" && event.turn.status === "completed") {
+					suggestion ??= adapter.suggestNextPrompt(event.turn.id);
+				}
+			},
+		});
+
+		expect(await suggestion).toBe("Run the tests.");
+		const [params] = player.paramsSent("thread/sample") as Record<
+			string,
+			unknown
+		>[];
+		expect(params).toMatchObject({
+			expectedTurnId: turns(events).at(-1)?.id,
+			effort: "low",
+		});
+		expect(params).not.toHaveProperty("model");
+	});
+
+	test("falls back when codex has no thread/sample", async () => {
+		let suggestion: Promise<string | null | undefined> | undefined;
+		await replay("text", {
+			appendFrames: [
+				{ direction: "out", frame: { method: "thread/sample" } },
+				{
+					direction: "in",
+					frame: {
+						jsonrpc: "2.0",
+						id: 4,
+						error: { code: -32601, message: "method not found" },
+					},
+				},
+			],
+			onEvent(event, adapter) {
+				if (event.kind === "turn" && event.turn.status === "completed") {
+					suggestion ??= adapter.suggestNextPrompt(event.turn.id);
+				}
+			},
+		});
+
+		expect(await suggestion).toBeUndefined();
 	});
 
 	test("the runtime owns user messages: the adapter never emits one", async () => {

@@ -1,0 +1,40 @@
+import { describe, expect, test } from "bun:test";
+import type { HostDb } from "../../../../db";
+import { generateNextPromptSuggestion } from "./ai-workspace-names";
+
+const db = {
+	select: () => ({
+		from: () => ({ where: () => ({ get: () => undefined }) }),
+	}),
+} as unknown as HostDb;
+
+describe("generateNextPromptSuggestion", () => {
+	test("does not run agents without a read-only mode", async () => {
+		for (const agent of ["not-an-agent", "amp", "droid", "fx"]) {
+			await expect(
+				generateNextPromptSuggestion(db, {
+					agent,
+					userMessage: "hello",
+					assistantReply: "hi",
+				}),
+			).resolves.toBeNull();
+		}
+	});
+
+	test("returns null for empty input or an already aborted request", async () => {
+		await expect(
+			generateNextPromptSuggestion(db, {
+				agent: "claude",
+				userMessage: " ",
+				assistantReply: "hi",
+			}),
+		).resolves.toBeNull();
+		await expect(
+			generateNextPromptSuggestion(
+				db,
+				{ agent: "claude", userMessage: "hello", assistantReply: "hi" },
+				AbortSignal.abort(),
+			),
+		).resolves.toBeNull();
+	});
+});

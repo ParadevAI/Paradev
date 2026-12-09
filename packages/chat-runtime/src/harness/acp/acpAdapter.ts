@@ -497,6 +497,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private lastStartMs = 0;
 	/** What `initialize` settled on; v2 features stay dark below it. */
 	private negotiatedVersion = 1;
+	private supportsPromptSuggestions = false;
 	private agentCapabilities: Record<string, unknown> = {};
 	private supportsSteering = false;
 	private cycleEnded = false;
@@ -679,6 +680,47 @@ export class AcpAdapter implements HarnessAdapter {
 			this.syncAwaitingBackground();
 		}
 		return outcome === "injected" || outcome === "startedNewTurn";
+	}
+
+	async suggestNextPrompt(
+		turnId: string,
+		signal?: AbortSignal,
+	): Promise<string | null | undefined> {
+		const { client, sessionId, currentTurn } = this;
+		if (!this.supportsPromptSuggestions || !client || !sessionId) {
+			return undefined;
+		}
+		if (
+			signal?.aborted ||
+			currentTurn?.id !== turnId ||
+			currentTurn.status !== "completed"
+		) {
+			return null;
+		}
+
+		try {
+			const result = await client.request(
+				"_paradev/session/suggestNextPrompt",
+				{ sessionId },
+				20_000,
+			);
+			const parsed = z
+				.object({ text: z.string().nullable() })
+				.safeParse(result);
+			const text = parsed.success ? parsed.data.text?.trim() : undefined;
+			if (
+				signal?.aborted ||
+				this.currentTurn?.id !== turnId ||
+				!text ||
+				text.length > 240 ||
+				/[\r\n]/.test(text)
+			) {
+				return null;
+			}
+			return text;
+		} catch {
+			return undefined;
+		}
 	}
 
 	cancelTurn(): void {
@@ -1212,6 +1254,8 @@ export class AcpAdapter implements HarnessAdapter {
 		this.agentCapabilities =
 			negotiated.data.capabilities ?? negotiated.data.agentCapabilities ?? {};
 		this.supportsSteering = negotiated.data._meta?.steering?.supported === true;
+		this.supportsPromptSuggestions =
+			negotiated.data._meta?.promptSuggestions === true;
 	}
 
 	private async bootstrap(startOptions: HarnessStartOptions): Promise<void> {

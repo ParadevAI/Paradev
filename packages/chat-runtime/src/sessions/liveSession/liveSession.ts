@@ -214,6 +214,16 @@ export class LiveSession {
 		return discover.call(this.options.adapter, input);
 	}
 
+	suggestNextPrompt(
+		turnId: string,
+		signal?: AbortSignal,
+	): Promise<string | null | undefined> {
+		return (
+			this.options.adapter.suggestNextPrompt?.(turnId, signal) ??
+			Promise.resolve(undefined)
+		);
+	}
+
 	get state(): SessionState {
 		return this.sessionState;
 	}

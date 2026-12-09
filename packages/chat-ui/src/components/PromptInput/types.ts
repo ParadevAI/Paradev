@@ -178,6 +178,10 @@ export type PromptInputLayout = "stacked" | "inline";
 export type PromptInputProps = {
 	ref?: Ref<PromptInputHandle>;
 	placeholder?: string;
+	/** Suggested next prompt, shown while the composer is empty and ready. */
+	suggestion?: string;
+	onSuggestionAccept?: () => void;
+	onSuggestionDismiss?: () => void;
 	layout?: PromptInputLayout;
 	mentionProviders: ComposerMentionProvider[];
 	commands: PromptInputCommand[];

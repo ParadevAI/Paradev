@@ -67,12 +67,17 @@ import {
 import { fileMentionChip, fileMentionMatches } from "../../utils/fileMentions";
 import { mcpContextLine } from "../../utils/mcpServerChips";
 import { elementsForChips } from "../../utils/messageElements";
+import {
+	type NextPromptTurn,
+	useNextPromptSuggestion,
+} from "../SessionView/hooks/useNextPromptSuggestion/useNextPromptSuggestion";
 import { AccountLimitNotice } from "./components/AccountLimitNotice";
 import { ContextWindowRing } from "./components/ContextWindowRing";
 import { PdevUsage } from "./components/PdevUsage";
 import { FILE_SEARCH_LIMIT } from "./constants";
 import { useAppCommands } from "./hooks/useAppCommands";
 import {
+	isEmptyDraft,
 	prependToDraft,
 	takeRecoveredDraft,
 	useComposerDraft,
@@ -106,6 +111,11 @@ export type ComposerProps = {
 	workspaceId: string;
 	/** This chat's own session, left out of the chats it can mention. */
 	sessionId?: string;
+	nextPromptTurn?: NextPromptTurn | null;
+	nextPromptHost?: string | null;
+	nextPromptProvider?: string;
+	nextPromptReady?: boolean;
+	nextPromptBlocked?: boolean;
 	presetId?: string;
 	draftKey: string;
 	draftPersisted?: boolean;
@@ -226,6 +236,11 @@ export const Composer = memo(function Composer({
 	usageLimited = false,
 	workspaceId,
 	sessionId,
+	nextPromptTurn,
+	nextPromptHost,
+	nextPromptProvider,
+	nextPromptReady = false,
+	nextPromptBlocked = false,
 }: ComposerProps) {
 	const { t } = useLingui();
 	const blocked = disabled || target?.disabledReason !== undefined;
@@ -257,12 +272,47 @@ export const Composer = memo(function Composer({
 	} = useUploadAttachments(workspaceId);
 	const { storedDraft, onDraftChange, clearDraft, takeDraft } =
 		useComposerDraft(draftKey, draftPersisted);
+	const [draftStatus, setDraftStatus] = useState<{
+		key: string;
+		empty: boolean;
+	}>();
+	const draftEmpty =
+		draftStatus?.key === draftKey
+			? draftStatus.empty
+			: storedDraft === undefined || isEmptyDraft(storedDraft);
+	const chatModelId = configOptions?.find(
+		(option) => option.category === "model",
+	)?.currentValue;
+	const nextPrompt = useNextPromptSuggestion({
+		sessionId,
+		hostUrl: nextPromptHost,
+		chatProvider: nextPromptProvider,
+		chatModelId,
+		ready: nextPromptReady,
+		eligible:
+			draftEmpty &&
+			isActive !== false &&
+			!nextPromptBlocked &&
+			!blocked &&
+			!readOnly &&
+			!turnRunning &&
+			!promptPending,
+		turn: nextPromptTurn,
+	});
+	const dismissNextPrompt = nextPrompt.dismiss;
 	const changeDraft = useCallback(
 		(draft: ComposerDraft) => {
+			const empty = isEmptyDraft(draft);
+			if (!empty) dismissNextPrompt();
+			setDraftStatus((previous) =>
+				previous?.key === draftKey && previous.empty === empty
+					? previous
+					: { key: draftKey, empty },
+			);
 			onDraftChange(draft);
 			trackAttached(draft.attachments.map((attachment) => attachment.file));
 		},
-		[onDraftChange, trackAttached],
+		[dismissNextPrompt, draftKey, onDraftChange, trackAttached],
 	);
 	const [editorResets, setEditorResets] = useState(0);
 	const blockedDraftSink = useRef(onDraftBlocked);
@@ -659,11 +709,14 @@ export const Composer = memo(function Composer({
 				{ steer, draft },
 			);
 			clearDraft();
+			dismissNextPrompt();
+			setDraftStatus({ key: draftKey, empty: true });
 		},
 		[
 			onSend,
 			uploadAttachments,
 			clearDraft,
+			dismissNextPrompt,
 			draftKey,
 			mcpPicker.serverNameOf,
 			otherHostOf,
@@ -738,6 +791,9 @@ export const Composer = memo(function Composer({
 					key={`${draftKey}#${editorResets}`}
 					mentionProviders={mentionProviders}
 					onDraftChange={changeDraft}
+					suggestion={nextPrompt.text}
+					onSuggestionAccept={dismissNextPrompt}
+					onSuggestionDismiss={dismissNextPrompt}
 					onStop={stop}
 					onSubmit={handleSubmit}
 					ref={promptInputRef}

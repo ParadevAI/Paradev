@@ -42,6 +42,9 @@ export function PromptInput({
 			message: "Do anything",
 		}),
 	),
+	suggestion,
+	onSuggestionAccept,
+	onSuggestionDismiss,
 	layout = "stacked",
 	mentionProviders,
 	commands,
@@ -84,6 +87,9 @@ export function PromptInput({
 					<ComposerBody
 						ref={ref}
 						placeholder={placeholder}
+						suggestion={suggestion}
+						onSuggestionAccept={onSuggestionAccept}
+						onSuggestionDismiss={onSuggestionDismiss}
 						layout={layout}
 						mentionProviders={mentionProviders}
 						commands={commands}

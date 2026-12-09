@@ -10,6 +10,7 @@ import type {
 	UserContent,
 } from "@superset/chat/protocol";
 import { isKnownItem } from "@superset/chat/protocol";
+import { z } from "zod";
 import { attachedFilesBlock } from "../../attachedFiles";
 import { EventQueue } from "../../eventQueue";
 import type {
@@ -51,6 +52,11 @@ import {
 	meetsMinimumVersion,
 	parseCodexVersion,
 } from "./codexVersion";
+
+const SAMPLE_TIMEOUT_MS = 20_000;
+const SUGGESTION_PROMPT =
+	"Predict the next message the user will send in this conversation. Reply with only that message, written as the user would type it, in under 20 words. Do not use tools. If there is no clear next step, reply with nothing.";
+const sampleResponseSchema = z.object({ text: z.string().nullish() });
 
 const TEXT_DELTA_METHODS = new Set([
 	"item/agentMessage/delta",
@@ -180,6 +186,54 @@ export class CodexAdapter implements HarnessAdapter {
 			return;
 		}
 		void this.startTurn(input);
+	}
+
+	async suggestNextPrompt(
+		turnId: string,
+		signal?: AbortSignal,
+	): Promise<string | null | undefined> {
+		const { client, threadId, currentTurn } = this;
+		if (
+			!client ||
+			!threadId ||
+			signal?.aborted ||
+			currentTurn?.id !== turnId ||
+			currentTurn.status !== "completed" ||
+			this.pendingTurnStart
+		) {
+			return null;
+		}
+
+		const timeout = AbortSignal.timeout(SAMPLE_TIMEOUT_MS);
+		const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+		let response: unknown;
+		try {
+			response = await client.request(
+				"thread/sample",
+				{
+					threadId,
+					expectedTurnId: turnId,
+					prompt: SUGGESTION_PROMPT,
+					effort: "low",
+				},
+				{ signal: requestSignal, method: "thread/sample/cancel" },
+			);
+		} catch {
+			return signal?.aborted ? null : undefined;
+		}
+		const parsed = sampleResponseSchema.safeParse(response);
+		const text = parsed.success ? parsed.data.text?.trim() : undefined;
+		if (
+			signal?.aborted ||
+			this.currentTurn?.id !== turnId ||
+			this.pendingTurnStart ||
+			!text ||
+			text.length > 240 ||
+			/[\r\n]/.test(text)
+		) {
+			return null;
+		}
+		return text;
 	}
 
 	cancelTurn(): void {
