@@ -2,9 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { toast } from "@superset/ui/sonner";
 import { useCallback, useState } from "react";
-import { useHostRouterAccounts } from "renderer/hooks/host-service/useHostAgentRouter";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
-import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
@@ -20,14 +18,11 @@ import {
 	RestartSessionsDialog,
 	type RestartSessionsPrompt,
 } from "./components/RestartSessionsDialog";
+import { useAgentAccountRows } from "./hooks/useAgentAccountRows";
 import { useRemoveUsageAccount } from "./hooks/useRemoveUsageAccount";
 import { useRestartAgentSessions } from "./hooks/useRestartAgentSessions";
 import { useSetDefaultUsageAccount } from "./hooks/useSetDefaultUsageAccount";
-import { dedupeUsageAccounts } from "./utils/dedupeUsageAccounts";
-import {
-	mergeRouterAccounts,
-	routerAccountId,
-} from "./utils/routerUsageAccounts";
+import { routerAccountId } from "./utils/routerUsageAccounts";
 import type { ManagedAgent } from "./utils/visibleQuotaAgents";
 
 export function AgentAccounts({
@@ -39,8 +34,8 @@ export function AgentAccounts({
 }) {
 	const { t } = useLingui();
 	const { activeHostUrl: hostUrl } = useLocalHostService();
-	const quotaQuery = useHostUsageQuota(hostUrl);
-	const routerQuery = useHostRouterAccounts(hostUrl);
+	const { routerQuery, quotaQuery, accountsFor, refresh, isRefreshing } =
+		useAgentAccountRows(hostUrl);
 	const [chatgptOpen, setChatgptOpen] = useState(false);
 	const [apiKeyOpen, setApiKeyOpen] = useState(false);
 	const [routerBusy, setRouterBusy] = useState(false);
@@ -56,15 +51,7 @@ export function AgentAccounts({
 	const [restartPrompt, setRestartPrompt] =
 		useState<RestartSessionsPrompt | null>(null);
 
-	const localAccounts = dedupeUsageAccounts(quotaQuery.data ?? []).filter(
-		(account) => account.agent === agent,
-	);
-	const accounts = mergeRouterAccounts(
-		agent,
-		routerQuery.data?.accounts ?? [],
-		localAccounts,
-		routerQuery.data?.localDefaultAgents?.includes(agent) ?? false,
-	);
+	const accounts = accountsFor(agent);
 	const hasRouterAccounts = accounts.some(
 		(account) => routerAccountId(account) !== null,
 	);
@@ -161,21 +148,12 @@ export function AgentAccounts({
 		setIsDialogOpen(true);
 	};
 
-	const [isRefreshing, setIsRefreshing] = useState(false);
 	const invalidateRouter = routerQuery.invalidate;
 	const onChatgptSignedIn = useCallback(() => {
 		setChatgptOpen(false);
 		toast.success(t({ message: "ChatGPT account added." }));
 		void invalidateRouter();
 	}, [invalidateRouter, t]);
-	const refresh = () => {
-		void routerQuery.invalidate();
-		setIsRefreshing(true);
-		void quotaQuery
-			.refresh()
-			.catch(() => {})
-			.finally(() => setIsRefreshing(false));
-	};
 
 	return (
 		<section className="space-y-2">
