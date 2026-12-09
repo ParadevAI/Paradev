@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {En retard de # commit sur main, rebase néces
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} sur {totalBranches}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "{calls} appels · {tokens} jetons · {cost} estimés · {own} sur vos propres comptes"
-
 msgid "{calls} calls in 30 days"
 msgstr "{calls} appels en 30 jours"
 
@@ -2495,9 +2492,6 @@ msgstr "Par rapport à main"
 
 msgid "Agent"
 msgstr "Agent"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Appels d’agents via le routeur de Paradev, 30 derniers jours"
 
 msgid "Agent Configs"
 msgstr "Configurations d'agents"

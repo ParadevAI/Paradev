@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {main dalının # commit gerisinde, rebase ger
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{totalBranches} içinden {branchPosition}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "{calls} çağrı · {tokens} token · tahmini {cost} · {own} kendi hesaplarınızda"
-
 msgid "{calls} calls in 30 days"
 msgstr "30 günde {calls} çağrı"
 
@@ -2495,9 +2492,6 @@ msgstr "main ile karşılaştır"
 
 msgid "Agent"
 msgstr "Ajan"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Paradev yönlendiricisi üzerinden ajan çağrıları, son 30 gün"
 
 msgid "Agent Configs"
 msgstr "Ajan yapılandırmaları"

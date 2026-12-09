@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {# Commit hinter main, Rebase nötig} other {#
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} von {totalBranches}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "{calls} Aufrufe · {tokens} Tokens · {cost} geschätzt · {own} über deine eigenen Konten"
-
 msgid "{calls} calls in 30 days"
 msgstr "{calls} Aufrufe in 30 Tagen"
 
@@ -2495,9 +2492,6 @@ msgstr "Gegen main"
 
 msgid "Agent"
 msgstr "Agent"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Agent-Aufrufe über den Router von Paradev, letzte 30 Tage"
 
 msgid "Agent Configs"
 msgstr "Agenten-Konfigurationen"

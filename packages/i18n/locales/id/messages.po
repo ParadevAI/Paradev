@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {Tertinggal # commit dari main, perlu rebase} 
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} dari {totalBranches}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "{calls} panggilan · {tokens} token · perkiraan {cost} · {own} di akun Anda sendiri"
-
 msgid "{calls} calls in 30 days"
 msgstr "{calls} panggilan dalam 30 hari"
 
@@ -2495,9 +2492,6 @@ msgstr "Terhadap Main"
 
 msgid "Agent"
 msgstr "Agen"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Panggilan agen melalui router Paradev, 30 hari terakhir"
 
 msgid "Agent Configs"
 msgstr "Konfigurasi Agen"

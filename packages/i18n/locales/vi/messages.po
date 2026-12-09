@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {Chậm hơn main # commit, cần rebase} othe
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} trong {totalBranches}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "{calls} lượt gọi · {tokens} token · ước tính {cost} · {own} trên tài khoản riêng của bạn"
-
 msgid "{calls} calls in 30 days"
 msgstr "{calls} lượt gọi trong 30 ngày"
 
@@ -2495,9 +2492,6 @@ msgstr "So với main"
 
 msgid "Agent"
 msgstr "Agent"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Lượt gọi agent qua router của Paradev, 30 ngày qua"
 
 msgid "Agent Configs"
 msgstr "Cấu hình agent"
