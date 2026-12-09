@@ -23,6 +23,7 @@ export function isChatEmpty({
 		!launching &&
 		queuedCount === 0 &&
 		sessionStatus !== undefined &&
-		sessionStatus !== "dead"
+		sessionStatus !== "dead" &&
+		sessionStatus !== "starting"
 	);
 }

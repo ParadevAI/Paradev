@@ -38,7 +38,7 @@ export function StoredChatView({
 	hostUrl?: string;
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
-	status: "waking" | "connecting" | "reconnecting" | null;
+	status: "waking" | "reconnecting" | null;
 	history: "loaded" | "failed" | "retrying";
 	notice?: {
 		message: string;
@@ -75,12 +75,9 @@ export function StoredChatView({
 					}),
 					trailing: secondsLeft > 0 ? t({ message: `~${secondsLeft}s` }) : null,
 				}
-			: status
+			: status === "reconnecting"
 				? {
-						label:
-							status === "connecting"
-								? t({ message: "Connecting…" })
-								: t({ message: "Reconnecting…" }),
+						label: t({ message: "Reconnecting…" }),
 						detail: undefined,
 						trailing: null,
 					}

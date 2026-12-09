@@ -142,6 +142,7 @@ import {
 	launchStage,
 } from "./utils/pendingLaunch";
 import { sendQueued } from "./utils/sendQueued";
+import { storedChatShown } from "./utils/storedChatShown";
 
 const NOTICE_MS = 1500;
 const NO_STORED_HISTORY = emptySnapshot();
@@ -628,15 +629,19 @@ export function WorkspaceScreen() {
 	const storedChatReady =
 		storedChatFits &&
 		(storedChat.snapshot !== null || (storedChat.failed && storedChat.isChat));
-	const showStoredChat = storedChatReady && activeTerminalId !== null;
-	const awaitingStoredChat =
-		storedChatFits &&
-		host !== null &&
-		!showStoredChat &&
-		(storedChat.loading || storedChat.isChat);
+	const showStoredChat = storedChatShown({
+		sessionId: activeTerminalId,
+		fits: storedChatFits,
+		storedLoaded: storedChatReady,
+		hostKnown: host !== null,
+		waking: wakingFromIdle,
+		chat:
+			storedChat.loading ||
+			storedChat.isChat ||
+			(cloud !== null && tabKind === "chat"),
+	});
 	const chatShown =
 		activeIsChat || showStoredChat || launching || failedCreate !== null;
-	const composerAsChat = chatShown || awaitingStoredChat;
 	useEffect(() => {
 		if (
 			tabsHydrated &&
@@ -1019,10 +1024,7 @@ export function WorkspaceScreen() {
 				});
 				return;
 			}
-			if (
-				(showStoredChat || awaitingStoredChat || launching) &&
-				activeTerminalId
-			) {
+			if ((showStoredChat || launching) && activeTerminalId) {
 				if (!text.trim()) return;
 				usePendingPromptsStore
 					.getState()
@@ -1080,7 +1082,6 @@ export function WorkspaceScreen() {
 			activeTerminalId,
 			id,
 			showStoredChat,
-			awaitingStoredChat,
 			launching,
 			activeIsChat,
 			cloud,
@@ -1543,14 +1544,10 @@ export function WorkspaceScreen() {
 								? "reconnecting"
 								: sandboxWaking
 									? "waking"
-									: "connecting"
+									: null
 						}
 						workspaceId={id}
 					/>
-				) : awaitingStoredChat ? (
-					<Centered>
-						<ActivityIndicator />
-					</Centered>
 				) : activeTerminalId && host && id ? (
 					<>
 						<TerminalWebView
@@ -1675,7 +1672,7 @@ export function WorkspaceScreen() {
 					workspaceId={id}
 					allowAttachments={activeRow?.agentId != null}
 					slashCommands={slashCommands}
-					quickKeysAction={composerAsChat ? undefined : pullRequestAction}
+					quickKeysAction={chatShown ? undefined : pullRequestAction}
 					onQuickKeysActionPress={openPullRequests}
 					attachmentTarget={attachmentTarget}
 					onActiveChange={setComposerActive}
@@ -1687,7 +1684,7 @@ export function WorkspaceScreen() {
 					selectActive={select.active}
 					selectHasSelection={select.hasSelection}
 					hideQuickKeys={
-						composerAsChat ||
+						chatShown ||
 						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
 					}
 					sendsAttachments={chatShown}
