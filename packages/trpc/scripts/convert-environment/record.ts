@@ -4,14 +4,12 @@ import {
 	environmentBuilds,
 	environmentRepositories,
 	environments,
-	FIRST_VERSION,
 	githubRepositories,
 } from "@superset/db/schema";
 import { and, desc, eq, isNotNull, isNull, like, sql } from "drizzle-orm";
 import {
 	currentGolden,
 	recordTemplateSave,
-	restoreGolden,
 } from "../../src/lib/sandbox/environment-build";
 
 export type EnvironmentRow = typeof environments.$inferSelect;
@@ -142,19 +140,4 @@ export async function convertedFrom(environment: EnvironmentRow) {
 		orderBy: desc(environmentBuilds.startedAt),
 	});
 	return { golden, build: build ?? null };
-}
-
-export async function revertToGolden(
-	environment: EnvironmentRow,
-	build: NonNullable<
-		NonNullable<Awaited<ReturnType<typeof convertedFrom>>>["build"]
-	>,
-	golden: string,
-): Promise<boolean> {
-	return restoreGolden({
-		build,
-		goldenRef: golden,
-		previousSourceRef: environment.sourceRef,
-		version: FIRST_VERSION,
-	});
 }

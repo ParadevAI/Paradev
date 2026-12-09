@@ -15,7 +15,6 @@ function fakeProject() {
 		drives: async (prefix) => listed(drives, prefix),
 		deleteBox: async (name) => boxes.delete(name),
 		deleteDrive: async (name) => drives.delete(name),
-		driveExists: async (name) => drives.has(name),
 	};
 	return { boxes, drives, ops };
 }

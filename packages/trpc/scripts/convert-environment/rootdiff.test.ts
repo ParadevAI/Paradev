@@ -1,28 +1,19 @@
 import { afterAll, expect, test } from "bun:test";
-import {
-	cpSync,
-	existsSync,
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	rmSync,
-	symlinkSync,
-	writeFileSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 const ROOTDIFF = join(import.meta.dir, "on-box", "rootdiff.py");
-const dir = mkdtempSync(join(tmpdir(), "rootdiff-"));
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+const dir = fs.mkdtempSync(join(tmpdir(), "rootdiff-"));
+afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 
 const stanza = (name: string) =>
 	`Package: ${name}\nStatus: install ok installed\nArchitecture: amd64\nVersion: 1`;
 const STATUS = `${stanza("base")}\n\n${stanza("libc")}\n\n`;
 
 function write(root: string, path: string, content: string) {
-	mkdirSync(dirname(join(root, path)), { recursive: true });
-	writeFileSync(join(root, path), content);
+	fs.mkdirSync(dirname(join(root, path)), { recursive: true });
+	fs.writeFileSync(join(root, path), content);
 }
 
 function rootdiff(...args: string[]) {
@@ -41,23 +32,28 @@ function fixture(name: string, golden: (root: string) => void) {
 	write(image, "usr/lib/x/b.so", "b");
 	write(image, "opt/kit/inner", "i");
 	write(image, "var/lib/dpkg/status", STATUS);
-	cpSync(image, today, { recursive: true });
+	fs.cpSync(image, today, { recursive: true });
 	write(today, "usr/bin/tool", "v2");
 	write(today, "etc/conf", "c2");
-	cpSync(image, box, { recursive: true });
+	fs.cpSync(image, box, { recursive: true });
 	golden(box);
-	mkdirSync(m);
+	fs.mkdirSync(m);
 	rootdiff("manifest", image, join(m, "b_old.tsv"));
 	rootdiff("manifest", today, join(m, "b_new.tsv"));
-	cpSync(join(image, "var/lib/dpkg/status"), join(m, "status.b_old"));
-	cpSync(join(today, "var/lib/dpkg/status"), join(m, "status.b_new"));
+	fs.cpSync(join(image, "var/lib/dpkg/status"), join(m, "status.b_old"));
+	fs.cpSync(join(today, "var/lib/dpkg/status"), join(m, "status.b_new"));
 	rootdiff("diff", box, m);
 	const list = (file: string) =>
-		readFileSync(join(m, file), "utf8").split("\0").filter(Boolean).sort();
+		fs
+			.readFileSync(join(m, file), "utf8")
+			.split("\0")
+			.filter(Boolean)
+			.sort()
+			.join(" ");
 	return {
 		upper: list("upper.list"),
 		whiteouts: list("whiteouts.list"),
-		report: JSON.parse(readFileSync(join(m, "diff.json"), "utf8")),
+		report: JSON.parse(fs.readFileSync(join(m, "diff.json"), "utf8")),
 		merged: join(m, "status.merged"),
 	};
 }
@@ -66,34 +62,27 @@ test("the upper holds what the golden changed, whiteouts what it removed, and no
 	const { upper, whiteouts, report, merged } = fixture("changed", (box) => {
 		write(box, "usr/bin/tool", "golden");
 		write(box, "usr/local/bin/mine", "m");
-		rmSync(join(box, "usr/lib/x/b.so"));
-		rmSync(join(box, "opt/kit"), { recursive: true });
-		symlinkSync("/srv/kit", join(box, "opt/kit"));
+		fs.rmSync(join(box, "usr/lib/x/b.so"));
+		fs.rmSync(join(box, "opt/kit"), { recursive: true });
+		fs.symlinkSync("/srv/kit", join(box, "opt/kit"));
 		write(box, "var/lib/dpkg/status", `${STATUS}${stanza("cowsay")}\n\n`);
 	});
-	expect(upper).toEqual([
-		"opt",
-		"opt/kit",
-		"usr",
-		"usr/bin",
-		"usr/bin/tool",
-		"usr/lib",
-		"usr/lib/x",
-		"usr/local",
-		"usr/local/bin",
-		"usr/local/bin/mine",
-	]);
-	expect(whiteouts).toEqual(["/usr/lib/x/b.so"]);
+	expect(upper).toBe(
+		"opt opt/kit usr usr/bin usr/bin/tool usr/lib usr/lib/x usr/local usr/local/bin usr/local/bin/mine",
+	);
+	expect(whiteouts).toBe("/usr/lib/x/b.so");
 	expect(report).toMatchObject({
 		conflicts: ["/usr/bin/tool"],
 		statusAdded: 1,
 	});
-	expect(readFileSync(merged, "utf8")).toBe(`${STATUS}${stanza("cowsay")}\n\n`);
+	expect(fs.readFileSync(merged, "utf8")).toBe(
+		`${STATUS}${stanza("cowsay")}\n\n`,
+	);
 });
 
 test("a golden that added no package leaves the package database to today's image", () => {
 	const { upper, whiteouts, report, merged } = fixture("unchanged", () => {});
-	expect([upper, whiteouts]).toEqual([[], []]);
+	expect(upper + whiteouts).toBe("");
 	expect(report).toMatchObject({ conflicts: [], statusAdded: 0 });
-	expect(existsSync(merged)).toBe(false);
+	expect(fs.existsSync(merged)).toBe(false);
 });

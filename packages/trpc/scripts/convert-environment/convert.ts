@@ -17,43 +17,29 @@ import {
 import {
 	agentsMount,
 	boot,
-	createImageBox,
+	createScratch,
 	credentials,
 	download,
 	driveMount,
-	forkGolden,
 	identity,
 	imageDigest,
 	mustRun,
-	run as runOnBox,
 	upload,
 	waitStatus,
 } from "./box";
 import type { EnvironmentRow } from "./record";
 import type { Run } from "./scratch";
 
-const ON_BOX = join(import.meta.dir, "on-box");
 const WORK = `${SANDBOX_PATHS.workspaceDrive}/.convert`;
 const MOVE_LIMIT_MS = 40 * 60 * 1000;
 const HOST_READY_LIMIT_MS = 45_000;
-export const CHECK_NAMES = [
-	"overlay",
-	"dpkg-audit",
-	"packages",
-	"executables",
-	"host-ready",
-	"home",
-	"workspace",
-];
+export const CHECK_NAMES =
+	"overlay dpkg-audit packages executables host-ready home workspace".split(
+		" ",
+	);
 
 /** The run cannot go on, and nothing it would do could change that. */
 export class Refusal extends Error {}
-
-export interface CheckResult {
-	name: string;
-	pass: boolean;
-	detail: string;
-}
 
 export interface Moved {
 	seconds: number;
@@ -67,59 +53,51 @@ export interface Moved {
 	};
 }
 
-const onBox = (file: string) => readFile(join(ON_BOX, file));
+const onBox = (file: string) => readFile(join(import.meta.dir, "on-box", file));
 
-async function manifestOf(args: {
-	run: Run;
-	box: string;
-	image: string;
-	region: string;
-	agents: string | null;
-	conf: string;
-}) {
-	const box = await args.run.make(() =>
-		createImageBox({
-			name: args.box,
-			image: args.image,
-			region: args.region,
-			mounts: agentsMount(args.agents),
+/** `name value...` lines as a record. */
+const fields = (out: string) =>
+	Object.fromEntries(
+		out
+			.trim()
+			.split("\n")
+			.map((line) => [line.split(" ")[0], line.slice(line.indexOf(" ") + 1)]),
+	) as Record<string, string | undefined>;
+
+async function manifestOf(run: Run, box: string, image: string, base: Base) {
+	const made = await run.make(() =>
+		createScratch({
+			name: box,
+			image,
+			region: base.region,
+			mounts: agentsMount(base.agents),
 		}),
 	);
-	const digest = imageDigest(box.image);
-	if (!digest) throw new Error(`${args.box} reports no image digest`);
-	await boot(args.box, args.conf);
-	await upload(args.box, "/root/rootdiff.py", await onBox("rootdiff.py"));
-	await mustRun(
-		args.box,
-		"python3 -I /root/rootdiff.py manifest / /root/m.tsv",
-	);
+	const digest = imageDigest(made.image);
+	if (!digest) throw new Error(`${box} reports no image digest`);
+	await boot(box, base.conf);
+	await upload(box, "/root/rootdiff.py", await onBox("rootdiff.py"));
+	await mustRun(box, "python3 -I /root/rootdiff.py manifest / /root/m.tsv");
 	const manifest = {
 		digest,
-		tsv: await download(args.box, "/root/m.tsv"),
-		status: await download(args.box, "/var/lib/dpkg/status"),
+		tsv: await download(box, "/root/m.tsv"),
+		status: await download(box, "/var/lib/dpkg/status"),
 	};
-	await deleteSandbox(args.box, { madeByCaller: true });
+	await deleteSandbox(box, { madeByCaller: true });
 	return manifest;
 }
 
 async function goldenFacts(box: string) {
 	await waitStatus(box, "running");
 	await upload(box, "/root/check/check.sh", await onBox("check.sh"), 0o755);
-	const trees = await mustRun(
-		box,
-		"bash /root/check/check.sh facts /root/check",
-	);
-	const tree = Object.fromEntries(
-		trees
-			.trim()
-			.split("\n")
-			.map((line) => [line.split(" ")[0], line.split(" ").slice(1).join(" ")]),
+	const trees = fields(
+		await mustRun(box, "bash /root/check/check.sh facts /root/check"),
 	);
 	return {
 		packages: await download(box, "/root/check/packages"),
 		executables: await download(box, "/root/check/executables"),
-		home: tree.home,
-		workspace: tree.workspace,
+		home: trees.home,
+		workspace: trees.workspace,
 	};
 }
 
@@ -130,32 +108,31 @@ async function move(box: string): Promise<Moved> {
 	);
 	const deadline = Date.now() + MOVE_LIMIT_MS;
 	for (;;) {
-		const done = (
-			await mustRun(box, "cat /root/convert.done 2>/dev/null || true")
-		).trim();
+		const done = (await mustRun(box, "cat /root/convert.done || true")).trim();
 		if (done) {
-			const log = await mustRun(box, "cat /root/convert.log");
+			const log = (await mustRun(box, "cat /root/convert.log")).trim();
 			if (done !== "0")
 				throw new Error(`move exited ${done}: ${log.slice(-800)}`);
-			return JSON.parse(log.trim().split("\n").at(-1) ?? "") as Moved;
+			return JSON.parse(log.split("\n").at(-1) ?? "") as Moved;
 		}
-		if (Date.now() > deadline)
-			throw new Error("the move did not finish in 40 minutes");
+		if (Date.now() > deadline) throw new Error("the move took over 40 minutes");
 		await Bun.sleep(5000);
 	}
 }
 
-export async function forkDrive(
-	run: Run,
-	from: string,
-	to: string,
-): Promise<void> {
+export async function forkDrive(run: Run, from: string, to: string) {
 	for (let tries = 0; !(await waitForDriveDetached(from)); tries++) {
 		if (tries === 5) throw new Error(`${from} is still attached`);
 	}
 	await run.make(async () =>
 		(await Drive.get({ ...credentials(), name: from })).fork({ name: to }),
 	);
+}
+
+interface Base {
+	region: string;
+	agents: string | null;
+	conf: string;
 }
 
 /** Everything --apply does but the record; the converted drive is `<prefix>drive`. */
@@ -166,22 +143,20 @@ export async function testRun(args: {
 	branch: string;
 	log: (line: string) => void;
 }) {
-	const { environment: env, run, log } = args;
+	const { environment: env, run } = args;
 	const name = (role: string) => `${run.prefix}${role}`;
 	const goldenDigest = imageDigest((await getSandbox(env.sourceRef))?.image);
-	if (!goldenDigest)
+	if (!goldenDigest) {
 		throw new Refusal(`golden ${env.sourceRef} reports no image digest`);
+	}
 	const agentsName = sandboxAgentToolsDrive(env.region, env.bundleSha);
-	const agents = (await findDrive(agentsName)) ? agentsName : null;
-	const conf = (overlay: boolean) =>
-		identity({
-			bundleSha: env.bundleSha,
-			organizationId: env.organizationId,
-			repositoryUrl: args.repositoryUrl,
-			branch: args.branch,
-			overlay,
-		});
-	const drive = name("drive");
+	const conf = (overlay: boolean) => identity({ ...env, ...args, overlay });
+	const base: Base = {
+		region: env.region,
+		agents: (await findDrive(agentsName)) ? agentsName : null,
+		conf: conf(false),
+	};
+	const [drive, src, chk] = [name("drive"), name("src"), name("chk")];
 	await run.make(() =>
 		Drive.getOrCreate({
 			...credentials(),
@@ -189,34 +164,34 @@ export async function testRun(args: {
 			region: env.region as "sfo1",
 		}),
 	);
-	const src = name("src");
 
-	const base = { run, region: env.region, agents, conf: conf(false) };
-	const [manifests, facts] = await Promise.all([
-		(async () => {
-			const today = await manifestOf({
-				...base,
-				box: name("new"),
-				image: SANDBOX_IMAGE_NAME,
-			});
-			if (today.digest === goldenDigest) return { today, old: today };
-			const old = await manifestOf({
-				...base,
-				box: name("base"),
-				image: `${SANDBOX_IMAGE_NAME}@${goldenDigest}`,
-			}).catch((error: unknown) => {
-				throw new Refusal(
-					`the golden's image ${goldenDigest.slice(7, 19)} cannot boot: ${String(error).slice(0, 300)}`,
-				);
-			});
-			return { today, old };
-		})(),
+	const [today, facts] = await Promise.all([
+		manifestOf(run, name("new"), SANDBOX_IMAGE_NAME, base),
 		run
-			.make(() => forkGolden({ name: src, golden: env.sourceRef, drive }))
+			.make(() =>
+				createScratch({
+					name: src,
+					golden: env.sourceRef,
+					region: env.region,
+					mounts: driveMount(drive),
+				}),
+			)
 			.then(() => goldenFacts(src)),
 	]);
-	const { today, old } = manifests;
-	log(
+	const old =
+		today.digest === goldenDigest
+			? today
+			: await manifestOf(
+					run,
+					name("base"),
+					`${SANDBOX_IMAGE_NAME}@${goldenDigest}`,
+					base,
+				).catch((error: unknown) => {
+					throw new Refusal(
+						`the golden's image ${goldenDigest.slice(7, 19)} cannot boot: ${String(error).slice(0, 300)}`,
+					);
+				});
+	args.log(
 		`  golden    ${env.sourceRef}  image ${goldenDigest.slice(7, 19)}  today ${today.digest.slice(7, 19)}`,
 	);
 
@@ -239,16 +214,13 @@ export async function testRun(args: {
 	await waitStatus(src, "stopped");
 	await deleteSandbox(src, { madeByCaller: true });
 
-	const chk = name("chk");
 	await forkDrive(run, drive, chk);
-	// No network: the copied docker data may hold restart-always containers.
 	await run.make(() =>
-		createImageBox({
+		createScratch({
 			name: chk,
 			image: SANDBOX_IMAGE_NAME,
 			region: env.region,
-			mounts: { ...agentsMount(agents), ...driveMount(chk) },
-			networkPolicy: "deny-all",
+			mounts: { ...agentsMount(base.agents), ...driveMount(chk) },
 		}),
 	);
 	await upload(chk, "/root/check/check.sh", await onBox("check.sh"), 0o755);
@@ -256,57 +228,33 @@ export async function testRun(args: {
 	await upload(chk, "/root/check/executables", facts.executables);
 	const tree = async (path: string) =>
 		(await mustRun(chk, `bash /root/check/check.sh tree ${path}`)).trim();
-	const [home, workspace] = [
-		await tree(SANDBOX_PATHS.driveHome),
-		await tree(SANDBOX_PATHS.driveWorkspace),
-	];
+	const home = await tree(SANDBOX_PATHS.driveHome);
+	const workspace = await tree(SANDBOX_PATHS.driveWorkspace);
 	const hostReadyMs = await boot(chk, conf(true));
-	const hostUp =
-		(await runOnBox(chk, "pgrep -f host-service.js > /dev/null")).exitCode ===
-		0;
+	const hostUp = await mustRun(chk, "pgrep -f host-service.js || true");
 	const verified = await mustRun(
 		chk,
 		`${SANDBOX_PATHS.overlayRootCommand} run bash /root/check/check.sh verify /root/check`,
 	);
-	const printed: CheckResult[] = [
-		...verified.matchAll(/^CHECK (\S+) (PASS|FAIL) ?(.*)$/gm),
-	].map((match) => ({
-		name: match[1] ?? "",
-		pass: match[2] === "PASS",
-		detail: (match[3] ?? "").trim(),
-	}));
-	const sameTree = (
-		checkName: string,
-		golden: string | undefined,
-		box: string,
-	): CheckResult => ({
-		name: checkName,
-		pass: golden !== undefined && golden === box,
-		detail: `${box} of ${golden ?? "?"} (files bytes)`,
+	const printed = fields(
+		[...verified.matchAll(/^CHECK (\S+ (?:PASS|FAIL).*)$/gm)]
+			.map((match) => match[1])
+			.join("\n"),
+	);
+	const same = (golden: string | undefined, box: string) =>
+		`${golden !== undefined && golden === box ? "PASS" : "FAIL"} ${box} of ${golden ?? "?"} (files bytes)`;
+	Object.assign(printed, {
+		"host-ready": `${hostUp.trim() && hostReadyMs <= HOST_READY_LIMIT_MS ? "PASS" : "FAIL"} ${(hostReadyMs / 1000).toFixed(0)} s${hostUp.trim() ? "" : ", host-service not running"}`,
+		home: same(facts.home, home),
+		workspace: same(facts.workspace, workspace),
 	});
-	printed.push(
-		{
-			name: "host-ready",
-			pass: hostUp && hostReadyMs <= HOST_READY_LIMIT_MS,
-			detail: `${(hostReadyMs / 1000).toFixed(0)} s${hostUp ? "" : ", host-service not running"}`,
-		},
-		sameTree("home", facts.home, home),
-		sameTree("workspace", facts.workspace, workspace),
-	);
-	const checks = CHECK_NAMES.map(
-		(checkName) =>
-			printed.find((check) => check.name === checkName) ?? {
-				name: checkName,
-				pass: false,
-				detail: "not printed",
-			},
-	);
-	return {
-		goldenDigest,
-		todayDigest: today.digest,
-		moved,
-		hostReadyMs,
-		checks,
-		drive,
-	};
+	const checks = CHECK_NAMES.map((checkName) => {
+		const line = printed[checkName] ?? "FAIL not printed";
+		return {
+			name: checkName,
+			pass: line.startsWith("PASS"),
+			detail: line.replace(/^(PASS|FAIL) ?/, ""),
+		};
+	});
+	return { moved, hostReadyMs, checks, drive };
 }

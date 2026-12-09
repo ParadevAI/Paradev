@@ -7,7 +7,6 @@ import {
 	sandboxTags,
 } from "@superset/shared/sandbox/contract";
 import {
-	type NetworkPolicy,
 	Sandbox,
 	type SandboxMounts,
 	type SandboxRegion,
@@ -15,20 +14,20 @@ import {
 import { env } from "../../src/env";
 import { getSandbox } from "../../src/lib/sandbox/vercel";
 
-const BOX_TIMEOUT_MS = 60 * 60 * 1000;
 const BOOT_LIMIT_MS = 3 * 60 * 1000;
 
-export function credentials() {
-	return {
-		token: env.VERCEL_SANDBOX_TOKEN,
-		teamId: env.VERCEL_SANDBOX_TEAM_ID,
-		projectId: env.VERCEL_SANDBOX_PROJECT_ID,
-	};
-}
+export const credentials = () => ({
+	token: env.VERCEL_SANDBOX_TOKEN,
+	teamId: env.VERCEL_SANDBOX_TEAM_ID,
+	projectId: env.VERCEL_SANDBOX_PROJECT_ID,
+});
+
+const box = (name: string) =>
+	Sandbox.get({ ...credentials(), name, resume: false });
 
 /** Scratch boxes are platform cost, never the customer's: a fork would otherwise keep the golden's tags. */
 const scratchBox = {
-	timeout: BOX_TIMEOUT_MS,
+	timeout: 60 * 60 * 1000,
 	env: {},
 	persistent: false,
 	resources: { vcpus: 4 },
@@ -38,93 +37,65 @@ const scratchBox = {
 /** The project's name; throws unless the token reaches exactly this project. */
 export async function assertProject(expected: string): Promise<string> {
 	const { token, teamId, projectId } = credentials();
-	if (projectId !== expected) {
-		throw new Error(
-			`VERCEL_SANDBOX_PROJECT_ID is ${projectId}, not ${expected}`,
-		);
-	}
 	const res = await fetch(
 		`https://api.vercel.com/v9/projects/${expected}?teamId=${teamId}`,
 		{ headers: { authorization: `Bearer ${token}` } },
 	);
 	const body = (await res.json()) as { id?: string; name?: string };
-	if (body.id !== expected) {
-		throw new Error(`project check failed: ${res.status} ${body.id}`);
+	if (projectId !== expected || body.id !== expected) {
+		throw new Error(
+			`box project is ${projectId} (${body.id}), not ${expected}`,
+		);
 	}
 	return body.name ?? "?";
 }
 
-export function imageDigest(image: string | undefined): string | null {
-	return /sha256:[0-9a-f]{64}/.exec(image ?? "")?.[0] ?? null;
-}
+export const imageDigest = (image: string | undefined) =>
+	/sha256:[0-9a-f]{64}/.exec(image ?? "")?.[0] ?? null;
 
-export function driveMount(drive: string): SandboxMounts {
-	return { [SANDBOX_PATHS.workspaceDrive]: { drive, mode: "read-write" } };
-}
+export const driveMount = (drive: string): SandboxMounts => ({
+	[SANDBOX_PATHS.workspaceDrive]: { drive, mode: "read-write" },
+});
 
-export function agentsMount(drive: string | null): SandboxMounts {
-	return drive ? { [SANDBOX_PATHS.agents]: { drive, mode: "snapshot" } } : {};
-}
+export const agentsMount = (drive: string | null): SandboxMounts =>
+	drive ? { [SANDBOX_PATHS.agents]: { drive, mode: "snapshot" } } : {};
 
-export function createImageBox(args: {
+/** An image box, or with `golden` a fork of it that never boots. No network: a golden's docker data may hold restart-always containers. */
+export function createScratch(args: {
 	name: string;
-	image: string;
 	region: string;
 	mounts: SandboxMounts;
-	networkPolicy?: NetworkPolicy;
+	image?: string;
+	golden?: string;
 }): Promise<Sandbox> {
-	return Sandbox.create({
+	const common = {
 		...credentials(),
 		...scratchBox,
 		name: args.name,
-		image: args.image,
-		region: args.region as SandboxRegion,
 		mounts: args.mounts,
-		...(args.networkPolicy ? { networkPolicy: args.networkPolicy } : {}),
-	});
+		networkPolicy: "deny-all" as const,
+	};
+	return args.golden
+		? Sandbox.fork({ ...common, sourceSandbox: args.golden })
+		: Sandbox.create({
+				...common,
+				image: args.image,
+				region: args.region as SandboxRegion,
+			});
 }
 
-/** A fork of the golden that never boots: its disk is the golden's as saved. */
-export function forkGolden(args: {
-	name: string;
-	golden: string;
-	drive: string;
-}): Promise<Sandbox> {
-	return Sandbox.fork({
-		...credentials(),
-		...scratchBox,
-		name: args.name,
-		sourceSandbox: args.golden,
-		networkPolicy: "deny-all",
-		mounts: driveMount(args.drive),
-	});
-}
-
-export async function run(
-	name: string,
-	script: string,
-): Promise<{ exitCode: number; stdout: string; stderr: string }> {
-	const box = await Sandbox.get({ ...credentials(), name, resume: false });
-	const done = await box.runCommand({
+export async function mustRun(name: string, script: string): Promise<string> {
+	const done = await (await box(name)).runCommand({
 		cmd: "bash",
 		args: ["-c", script],
 		sudo: true,
 	});
-	return {
-		exitCode: done.exitCode,
-		stdout: await done.stdout(),
-		stderr: await done.stderr(),
-	};
-}
-
-export async function mustRun(name: string, script: string): Promise<string> {
-	const done = await run(name, script);
 	if (done.exitCode !== 0) {
 		throw new Error(
-			`${name} exited ${done.exitCode}: ${done.stderr.slice(-800)}`,
+			`${name} exited ${done.exitCode}: ${(await done.stderr()).slice(-800)}`,
 		);
 	}
-	return done.stdout;
+	return done.stdout();
 }
 
 /** Writes through /tmp, then moves it as root, so the target may be root-owned. */
@@ -134,13 +105,9 @@ export async function upload(
 	content: Buffer,
 	mode = 0o644,
 ): Promise<void> {
-	const box = await Sandbox.get({ ...credentials(), name, resume: false });
 	const staged = `/tmp/convert-${crypto.randomUUID()}`;
-	await box.writeFiles([{ path: staged, content, mode }]);
-	await mustRun(
-		name,
-		`install -D -m ${mode.toString(8)} ${staged} '${path}' && rm -f ${staged}`,
-	);
+	await (await box(name)).writeFiles([{ path: staged, content, mode }]);
+	await mustRun(name, `install -D -m ${mode.toString(8)} ${staged} '${path}'`);
 }
 
 export async function download(name: string, path: string): Promise<Buffer> {
@@ -151,15 +118,12 @@ export async function download(name: string, path: string): Promise<Buffer> {
 export async function waitStatus(
 	name: string,
 	wanted: "running" | "stopped",
-	limitMs = 5 * 60 * 1000,
 ): Promise<void> {
-	const deadline = Date.now() + limitMs;
+	const deadline = Date.now() + 5 * 60 * 1000;
 	for (;;) {
-		const box = await getSandbox(name);
-		if (box?.status === wanted) return;
-		if (Date.now() > deadline) {
-			throw new Error(`${name} is ${box?.status ?? "absent"}, not ${wanted}`);
-		}
+		const status = (await getSandbox(name))?.status;
+		if (status === wanted) return;
+		if (Date.now() > deadline) throw new Error(`${name} is ${status}`);
 		await Bun.sleep(2000);
 	}
 }
@@ -190,11 +154,11 @@ export function identity(args: {
 
 /** Boots as a workspace create does; resolves with boot.start to boot.done in ms. */
 export async function boot(name: string, conf: string): Promise<number> {
-	const box = await Sandbox.get({ ...credentials(), name, resume: false });
-	await box.writeFiles([
+	const sandbox = await box(name);
+	await sandbox.writeFiles([
 		{ path: SANDBOX_PATHS.conf, content: Buffer.from(conf), mode: 0o644 },
 	]);
-	await box.runCommand({
+	await sandbox.runCommand({
 		cmd: "sudo",
 		args: [
 			"--preserve-env=HOST_SERVICE_SECRET",
@@ -205,15 +169,10 @@ export async function boot(name: string, conf: string): Promise<number> {
 	});
 	const deadline = Date.now() + BOOT_LIMIT_MS;
 	for (;;) {
-		const log = await mustRun(
-			name,
-			`cat ${SANDBOX_PATHS.bootLog} 2>/dev/null || true`,
-		);
-		const stamps = parseBootStamps(log);
+		const log = await mustRun(name, `cat ${SANDBOX_PATHS.bootLog} || true`);
 		const at = (phase: string) =>
-			stamps.find((stamp) => stamp.phase === phase)?.at;
-		const start = at("boot.start");
-		const done = at("boot.done");
+			parseBootStamps(log).find((stamp) => stamp.phase === phase)?.at;
+		const [start, done] = [at("boot.start"), at("boot.done")];
 		if (start !== undefined && done !== undefined) return done - start;
 		if (at("boot.refused") !== undefined || Date.now() > deadline) {
 			throw new Error(`${name} did not boot: ${log.slice(-600)}`);
