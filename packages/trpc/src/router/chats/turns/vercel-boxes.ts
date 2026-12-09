@@ -25,6 +25,8 @@ const HEALTH_RETRY_MS = 2_000;
 /** How long a sandbox may take to end, a Drive to detach, or a file call to leave its sandbox. */
 const SETTLE_TIMEOUT_MS = 30_000;
 const SETTLE_POLL_MS = 500;
+/** Between tries of a call that fails while a name or Drive is not free: any failure looks the same from here. */
+const RETRY_MS = 5_000;
 /** How long a sandbox that mounts a stopped Dev's folder for one read or removal may live. */
 const STORAGE_TIMEOUT_MS = 2 * 60_000;
 const NO_NETWORK = "deny-all" as const;
@@ -128,12 +130,15 @@ export function vercelBoxes(opts: {
 	const now = opts.now ?? Date.now;
 
 	/** Polls until `done` says so. False when it did not in time. */
-	async function settled(done: () => Promise<boolean>) {
+	async function settled(
+		done: () => Promise<boolean>,
+		pollMs = SETTLE_POLL_MS,
+	) {
 		const deadline = now() + SETTLE_TIMEOUT_MS;
 		for (;;) {
 			if (await done()) return true;
 			if (now() >= deadline) return false;
-			await sleep(SETTLE_POLL_MS);
+			await sleep(pollMs);
 		}
 	}
 
@@ -158,7 +163,7 @@ export function vercelBoxes(opts: {
 				failure = error;
 			}
 			return Boolean(sandbox);
-		});
+		}, RETRY_MS);
 		if (!sandbox) throw failure;
 		return sandbox;
 	}
@@ -252,14 +257,16 @@ export function vercelBoxes(opts: {
 			if (sandbox) await remove(name, sandbox);
 			// A Drive can only be deleted once no sandbox mounts it, which lags the sandbox's end.
 			let failure: unknown;
-			const deleted = await settled(() =>
-				api.deleteDrive(driveName(agentId)).then(
-					() => true,
-					(error: unknown) => {
-						failure = error;
-						return false;
-					},
-				),
+			const deleted = await settled(
+				() =>
+					api.deleteDrive(driveName(agentId)).then(
+						() => true,
+						(error: unknown) => {
+							failure = error;
+							return false;
+						},
+					),
+				RETRY_MS,
 			);
 			if (!deleted) throw failure;
 		},

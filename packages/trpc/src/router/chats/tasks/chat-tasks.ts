@@ -376,7 +376,15 @@ export async function armTask(deps: TurnDeps | null, taskId: string) {
 	const later = at && at.getTime() > Date.now() ? at : null;
 	const version = found.chat.scheduleVersion;
 	if (later) {
-		await scheduleRun(deps, taskId, version, later);
+		// Where no sweep tries again, a time with no run is lost: the task says so.
+		if (
+			!(await scheduleRun(deps, taskId, version, later)) &&
+			!deps.taskRuns?.swept
+		) {
+			await addNotes(found, null, [
+				{ kind: "failed", text: "Its time could not be set; set it again" },
+			]);
+		}
 		return;
 	}
 	// Its time is not to come: this is all that happens for it.
@@ -385,6 +393,9 @@ export async function armTask(deps: TurnDeps | null, taskId: string) {
 		if (found.chat.assigneeAgentId && found.status === "todo") {
 			await startTaskWork(deps, found);
 		}
+	}).catch((error: unknown) => {
+		// The task is saved and the chat has the note: the caller's change went through.
+		if (!(error instanceof TurnNotStarted)) throw error;
 	});
 }
 

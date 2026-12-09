@@ -222,7 +222,14 @@ export function rearmChatTasks() {
 /** For a schedule: tasks whose durable run is missing get one. Nothing to do where timers are in-process. */
 export async function armMissedChatTasks() {
 	const runtime = chatsTurnRuntime();
-	return runtime ? armMissedTasks(runtime) : { handled: 0, failed: 0 };
+	if (!runtime) return { handled: 0, failed: 0 };
+	const result = await armMissedTasks(runtime);
+	if (result.failed > 0) {
+		throw new Error(
+			`${result.failed} tasks were not handled, ${result.handled} were`,
+		);
+	}
+	return result;
 }
 
 /** Replaces the runtime, for tests. */
