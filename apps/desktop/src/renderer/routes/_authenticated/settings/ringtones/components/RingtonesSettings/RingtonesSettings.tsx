@@ -58,6 +58,7 @@ function RingtoneRow({
 			}}
 			className={cn(
 				"flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+				"first:rounded-t-[calc(var(--radius)-1px)] last:rounded-b-[calc(var(--radius)-1px)]",
 				isSelected ? "bg-accent/40" : "hover:bg-muted/50",
 			)}
 		>

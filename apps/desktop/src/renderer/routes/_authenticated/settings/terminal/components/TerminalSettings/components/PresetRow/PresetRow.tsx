@@ -133,6 +133,7 @@ export function PresetRow({
 			}}
 			className={cn(
 				"group flex items-center gap-3 p-3 cursor-pointer transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+				"last:rounded-b-[calc(var(--radius)-1px)]",
 				isDragging && "opacity-30",
 			)}
 		>
