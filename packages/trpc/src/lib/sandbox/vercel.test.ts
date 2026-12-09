@@ -971,29 +971,15 @@ describe("a running drive-layout box whose host does not answer", () => {
 		| "fast 500"
 		| "fast 502"
 		| "slow 504"
-		| "429"
-		| "no snapshot" = "answer";
+		| "429" = "answer";
 	let elapsed = 0;
-	let edge:
-		| "not listening"
-		| "down"
-		| "timed out"
-		| "other edge error"
-		| "host error"
-		| "serving after 20 ms" = "not listening";
-	let getBoxMs = 0;
+	let edge: "not listening" | "down" = "not listening";
 	const calls: string[] = [];
 	afterEach(() => {
 		edge = "not listening";
-		getBoxMs = 0;
 	});
-	const passTime = async (ms: number) => {
-		elapsed += ms;
-		return {};
-	};
 	stub(Sandbox, {
 		get: async () => ({
-			...(await passTime(getBoxMs)),
 			status: "running",
 			expiresAt: new Date(Date.now() + 3_600_000),
 			domain: () => "https://box.test",
@@ -1009,11 +995,6 @@ describe("a running drive-layout box whose host does not answer", () => {
 			runCommand: async (params: { cmd: string }) => {
 				calls.push(`run ${params.cmd}`);
 				if (commands === "hang") await new Promise(() => {});
-				if (commands === "no snapshot") {
-					throw new APIError(new Response(null, { status: 400 }), {
-						json: { error: { code: "snapshot_not_found" } },
-					});
-				}
 				if (commands === "500" || commands === "slow 504") elapsed += 5_000;
 				if (commands !== "answer") {
 					const status = Number(commands.replace(/fast |slow /, ""));
@@ -1023,37 +1004,12 @@ describe("a running drive-layout box whose host does not answer", () => {
 			},
 		}),
 	});
-	const realTimeout = AbortSignal.timeout.bind(AbortSignal);
-	let probe = { ms: 0, timeOut: () => {} };
-	stub(AbortSignal, {
-		timeout: (ms: number) => {
-			if (edge !== "timed out") return realTimeout(ms);
-			const controller = new AbortController();
-			probe = { ms, timeOut: () => controller.abort() };
-			return controller.signal;
-		},
-	});
 	stub(globalThis, {
-		fetch: async (_url: string, { signal }: { signal: AbortSignal }) => {
-			if (edge === "timed out") {
-				elapsed += probe.ms;
-				probe.timeOut();
-				throw signal.reason;
-			}
-			if (edge === "serving after 20 ms") {
-				return new Promise((resolve, reject) => {
-					signal.addEventListener("abort", () => reject(signal.reason));
-					setTimeout(() => resolve(new Response("{}")), 20);
-				});
-			}
+		fetch: async () => {
 			if (edge === "down") throw new Error("edge down");
-			if (edge === "host error") return new Response(null, { status: 503 });
-			return new Response(null, {
+			return new Response("This sandbox isn’t listening", {
 				status: 502,
-				headers: {
-					"x-vercel-error":
-						edge === "not listening" ? "SANDBOX_NOT_LISTENING" : "OTHER",
-				},
+				headers: { "x-vercel-error": "SANDBOX_NOT_LISTENING" },
 			});
 		},
 	});
@@ -1096,7 +1052,6 @@ describe("a running drive-layout box whose host does not answer", () => {
 	test.each([
 		"hang",
 		"500",
-		"no snapshot",
 	] as const)("one whose command fails (%s) has crashed: the wake says so before it writes anything", async (failure) => {
 		commands = failure;
 		calls.length = 0;
@@ -1104,7 +1059,7 @@ describe("a running drive-layout box whose host does not answer", () => {
 		expect(calls).toEqual(["run true"]);
 	});
 
-	test("while host-service gives no answer, one that answers commands is booting: the boot runs again", async () => {
+	test("while Vercel's edge gives no answer, one that answers commands is booting: the boot runs again", async () => {
 		commands = "answer";
 		edge = "down";
 		calls.length = 0;
@@ -1113,46 +1068,12 @@ describe("a running drive-layout box whose host does not answer", () => {
 		expect(calls).not.toContain("stop");
 	});
 
-	test.each([
-		["timed out", "500"],
-		["down", "no snapshot"],
-		["other edge error", "no snapshot"],
-	] as const)("while host-service gives no answer (%s), one whose command fails (%s) has crashed", async (answer, failure) => {
-		edge = answer;
-		commands = failure;
-		calls.length = 0;
-		await expect(wake()).rejects.toBeInstanceOf(SandboxCrashedError);
-		expect(calls).toEqual(["run true"]);
-	});
-
-	test.each([
-		["down", "hang"],
-		["down", "500"],
-		["other edge error", "hang"],
-		["other edge error", "500"],
-	] as const)("while host-service gives no answer (%s), a box whose command fails (%s) is not replaced: the wake fails and writes nothing", async (answer, failure) => {
-		edge = answer;
-		commands = failure;
-		calls.length = 0;
-		await expect(wake()).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
-		expect(calls).toEqual(["run true"]);
-	});
-
-	test("a serving box whose probe the wake deadline cut short is not replaced on a 500: the wake fails and stops nothing", async () => {
-		edge = "serving after 20 ms";
-		getBoxMs = WAKE_READY_DEADLINE_MS;
+	test("while Vercel's edge gives no answer, one whose command fails fails the wake at once: nothing written, nothing stopped", async () => {
 		commands = "500";
+		edge = "down";
 		calls.length = 0;
 		await expect(wake()).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
 		expect(calls).toEqual(["run true"]);
-	});
-
-	test("one whose host-service answers with an error is alive: no command probe", async () => {
-		edge = "host error";
-		commands = "answer";
-		calls.length = 0;
-		await expect(wake()).rejects.toThrow("stop after the boot");
-		expect(calls).not.toContain("run true");
 	});
 
 	test("a box without a drive is never probed: its failed boot is not a crash", async () => {

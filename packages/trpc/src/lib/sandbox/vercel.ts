@@ -739,32 +739,29 @@ export async function topUpSandboxSession(
 		: null;
 }
 
-/** A crashed box answers a command with a 500 after 3.5 to 6.7 s, a 400 "no snapshot", or never. */
+/** A command on a crashed box ends in a 500 after 4.5 to 6.7 s, or never. */
 const CRASHED_COMMAND_MIN_MS = 2_000;
 
-async function commandVerdict(
+async function answersCommands(
 	sandbox: Sandbox,
 	clock: WakeClock,
-): Promise<"answers" | "ended" | "failed" | "silent"> {
+): Promise<boolean> {
 	const sentAt = clock.now();
 	const answer = sandbox.runCommand({ cmd: "true" }).then(
-		() => "answers" as const,
+		() => true,
 		(error) => {
-			if (!(error instanceof APIError)) throw error;
-			const code = (error.json as { error?: { code?: string } } | undefined)
-				?.error?.code;
-			if (code === "snapshot_not_found") return "ended" as const;
-			const slow500 =
+			const crashed =
+				error instanceof APIError &&
 				error.response.status === 500 &&
 				clock.now() - sentAt >= CRASHED_COMMAND_MIN_MS;
-			if (slow500) return "failed" as const;
+			if (crashed) return false;
 			throw error;
 		},
 	);
 	answer.catch(() => {});
 	return Promise.race([
 		answer,
-		clock.sleep(HOST_PROBE_PATIENCE_MS).then(() => "silent" as const),
+		clock.sleep(HOST_PROBE_PATIENCE_MS).then(() => false),
 	]);
 }
 
@@ -778,21 +775,17 @@ export class SandboxCrashedError extends Error {
 	}
 }
 
-/** Null: the probe's own timeout fired with no response. */
+/** Null when the answer says nothing: no answer, or an error from Vercel's edge. */
 async function hostServiceAnswer(
 	hostTarget: string,
 	signal: AbortSignal,
-): Promise<
-	"serving" | "answered" | "not listening" | "edge error" | "unreachable" | null
-> {
+): Promise<"serving" | "not listening" | null> {
 	const response = await fetch(`${hostTarget}/trpc/health.check`, {
 		signal,
 	}).catch(() => null);
-	if (!response) return signal.aborted ? null : "unreachable";
-	if (response.ok) return "serving";
-	const edgeError = response.headers.get("x-vercel-error");
-	if (!edgeError) return "answered";
-	return edgeError === "SANDBOX_NOT_LISTENING" ? "not listening" : "edge error";
+	if (response?.ok) return "serving";
+	const edgeError = response?.headers.get("x-vercel-error");
+	return edgeError === "SANDBOX_NOT_LISTENING" ? "not listening" : null;
 }
 
 /** A step that may resume the box: the first call on a stopped session does. */
@@ -919,8 +912,6 @@ export async function wakeSandbox(args: {
 			}
 		}
 		const edgeAt = clock.now();
-		const fullProbe =
-			startedAt + WAKE_READY_DEADLINE_MS - edgeAt >= HOST_PROBE_PATIENCE_MS;
 		const host = wasRunning
 			? await providerStep("check host", () =>
 					hostServiceAnswer(
@@ -931,24 +922,21 @@ export async function wakeSandbox(args: {
 			: null;
 		const serving = host === "serving";
 		const probeAt = clock.now();
-		const commands =
-			wasRunning && !serving && host !== "answered" && args.claim.workspaceDrive
-				? await providerStep("check commands", () =>
-						commandVerdict(sandbox, clock),
-					)
-				: "answers";
-		const crashed =
-			commands === "ended" ||
-			(commands !== "answers" && host === "not listening") ||
-			(commands === "failed" && host === null && fullProbe);
-		if (crashed) {
+		const dead =
+			wasRunning &&
+			!serving &&
+			args.claim.workspaceDrive &&
+			!(await providerStep("check commands", () =>
+				answersCommands(sandbox, clock),
+			));
+		if (dead && host === "not listening") {
 			throw new SandboxCrashedError(args.providerSandboxId, {
-				edge: host ?? "no answer",
+				edge: host,
 				edgeMs: probeAt - edgeAt,
 				probeMs: clock.now() - probeAt,
 			});
 		}
-		if (commands !== "answers") throw new CloudWorkspaceNotStartedError();
+		if (dead) throw new CloudWorkspaceNotStartedError();
 		// A box that is already serving needs neither a fresh identity file nor
 		// another boot. The policy still goes out: a credential may have aged.
 		await Sentry.startSpan(
