@@ -148,6 +148,21 @@ test("a box whose runner does not come up is stopped", async () => {
 	expect(await provider.status(AGENT)).toBeNull();
 });
 
+test("a running sandbox is a box only while its runner answers, and a stop leaves a file call's sandbox alone", async () => {
+	const fake = fakeApi();
+	let answers = true;
+	const provider = boxes(fake, { healthy: async () => answers });
+	await wake(provider);
+	expect((await provider.status(AGENT))?.id).toBe("box_1");
+	answers = false;
+	expect(await provider.status(AGENT)).toBeNull();
+
+	const [sandbox] = [...fake.sandboxes.values()];
+	if (sandbox) sandbox.tags = {};
+	await provider.stop(AGENT);
+	expect(fake.log.filter((line) => line.startsWith("stop"))).toEqual([]);
+});
+
 test("a running sandbox whose runner does not answer is replaced, as is one that was aborted", async () => {
 	const fake = fakeApi();
 	await wake(boxes(fake));

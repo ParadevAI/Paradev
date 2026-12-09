@@ -1,7 +1,6 @@
 import { APIError, Drive, type NetworkPolicy, Sandbox } from "@vercel/sandbox";
 import { env } from "../../env";
 
-/** The runner's port inside the box image. */
 export const DEV_BOX_RUNNER_PORT = 7700;
 /** The tag a Dev's sandbox carries its box id in. */
 export const DEV_BOX_ID_TAG = "box";

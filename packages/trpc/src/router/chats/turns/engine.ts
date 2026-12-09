@@ -202,7 +202,34 @@ export async function enqueueTurn(
 				: deps.turnRuns.free(turn.id),
 		),
 	);
-	await deps.turnRuns.start(turnId);
+	await startRun(deps, turnId);
+}
+
+/** Starts a queued turn's run. A turn that gets none is ended: left queued, nothing would ever end it. */
+async function startRun(deps: TurnDeps, turnId: string) {
+	try {
+		return await deps.turnRuns.start(turnId);
+	} catch (error) {
+		const reason = "it could not start";
+		const [ended] = await db
+			.update(chatsTurns)
+			.set({ status: "ended", error: reason, endedAt: new Date() })
+			.where(and(eq(chatsTurns.id, turnId), eq(chatsTurns.status, "queued")))
+			.returning({
+				agentId: chatsTurns.agentId,
+				groupId: chatsTurns.groupId,
+			});
+		if (ended) {
+			publishChats(chatsGroupChannel(ended.groupId), {
+				type: "turn.ended",
+				devId: ended.agentId,
+				groupId: ended.groupId,
+				turnId,
+				error: reason,
+			});
+		}
+		throw error;
+	}
 }
 
 /**
@@ -243,7 +270,7 @@ export async function enqueueTaskTurn(
 		if (!turn) throw new Error("The turn was not stored");
 		return turn.id;
 	});
-	if (turnId) await deps.turnRuns.start(turnId);
+	if (turnId) await startRun(deps, turnId);
 }
 
 /**
@@ -718,7 +745,7 @@ export async function askDev(
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The question was not stored");
-	const run = await deps.turnRuns.start(turn.id);
+	const run = await startRun(deps, turn.id);
 	const outcome = await run.outcome();
 	if ("answer" in outcome) return outcome.answer;
 	if ("busy" in outcome)
@@ -774,7 +801,7 @@ export async function enqueueInstalledTurn(
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The first turn was not stored");
-	await deps.turnRuns.start(turn.id);
+	await startRun(deps, turn.id);
 	return turn.id;
 }
 
@@ -827,7 +854,7 @@ export async function enqueueHelloTurn(
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The first turn was not stored");
-	await deps.turnRuns.start(turn.id);
+	await startRun(deps, turn.id);
 	return turn.id;
 }
 
@@ -861,7 +888,7 @@ export async function enqueueNoticeTurn(
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The notice was not stored");
-	await deps.turnRuns.start(turn.id);
+	await startRun(deps, turn.id);
 }
 
 type QuestionRow = typeof chatsQuestions.$inferSelect;
@@ -918,7 +945,7 @@ export async function enqueueAnswerTurn(
 		})
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The answer was not stored");
-	await deps.turnRuns.start(turn.id);
+	await startRun(deps, turn.id);
 }
 
 /** A turn ended while waiting on a question: nobody will act on its answer. */

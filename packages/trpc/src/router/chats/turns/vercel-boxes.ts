@@ -184,20 +184,18 @@ export function vercelBoxes(opts: {
 		use: (sandbox: DevBoxSandbox) => Promise<T>,
 	): Promise<T> {
 		const name = sandboxName(agentId);
-		const existing = await api.get(name);
-		if (existing?.status === "running") return use(existing);
-		// One that is starting or stopping is left to finish first.
-		if (existing && !ended(existing)) {
-			let current: DevBoxSandbox | null = existing;
+		// The Dev's box is used as it is. Any other sandbox is another call's, or on
+		// its way up or down: it is left to end, since its maker stops it.
+		let current = await api.get(name);
+		if (boxOf(current)) return use(current as DevBoxSandbox);
+		if (current && !ended(current)) {
 			await settled(async () => {
 				current = await api.get(name);
-				return !current || ended(current) || current.status === "running";
+				return !current || ended(current) || boxOf(current) !== null;
 			});
-			if (current?.status === "running") return use(current);
-			if (current) await current.delete();
-		} else if (existing) {
-			await existing.delete();
+			if (boxOf(current)) return use(current as DevBoxSandbox);
 		}
+		if (current) await current.delete();
 		let sandbox: DevBoxSandbox;
 		try {
 			sandbox = await api.create({
@@ -210,9 +208,9 @@ export function vercelBoxes(opts: {
 				networkPolicy: NO_NETWORK,
 			});
 		} catch (error) {
-			// A wake or another instance made it first.
+			// A wake made it first.
 			const made = await api.get(name);
-			if (made?.status === "running") return use(made);
+			if (made && boxOf(made)) return use(made);
 			throw error;
 		}
 		try {
@@ -225,11 +223,18 @@ export function vercelBoxes(opts: {
 	return {
 		boxApiUrl: opts.boxApiUrl,
 
-		status: async (agentId) => boxOf(await api.get(sandboxName(agentId))),
+		// Only a box whose runner answers: a turn is sent to what this returns.
+		async status(agentId) {
+			const box = boxOf(await api.get(sandboxName(agentId)));
+			return box && (await answers(box.url)) ? box : null;
+		},
 
 		async stop(agentId) {
 			const sandbox = await api.get(sandboxName(agentId));
-			if (sandbox && !ended(sandbox)) await sandbox.stop();
+			// One with no box tag is a file call's, which stops it itself.
+			if (sandbox?.tags?.[DEV_BOX_ID_TAG] && !ended(sandbox)) {
+				await sandbox.stop();
+			}
 		},
 
 		async destroy(agentId) {

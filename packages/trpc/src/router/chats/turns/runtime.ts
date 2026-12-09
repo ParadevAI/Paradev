@@ -128,7 +128,6 @@ function dockerRuntime(): TurnDeps {
 const BOX_REGION = "iad1";
 /** A box's session ceiling. The idle stop ends a box long before; this bounds one that was never stopped. */
 const BOX_TIMEOUT_MS = 5 * 60 * 60_000;
-/** 1 vCPU and 2 GB: a turn mostly waits on the model. */
 const BOX_VCPUS = 1;
 
 /** A key as the environment holds it: the PEM, or the PEM in base64 so it fits on one line. */
@@ -191,8 +190,11 @@ export function chatsTurnRuntime(): TurnDeps | null {
 	if (state.runtime === undefined) {
 		const driver = process.env.CHATS_BOX_DRIVER;
 		const inProcess = env.NODE_ENV === "development" && driver !== "vercel";
+		const deployed = Boolean(env.VERCEL_ENV) || driver === "vercel";
 		state.runtime = !inProcess
-			? vercelRuntime()
+			? deployed
+				? vercelRuntime()
+				: null
 			: driver === "docker"
 				? dockerRuntime()
 				: scriptedRuntime();
