@@ -23,7 +23,7 @@ const CONTEXT_ROWS = [
 ];
 
 const meta = {
-	title: "Chat/PromptInput/ComposerPanel",
+	title: "Chat/ComposerPanel",
 	component: ComposerPanel,
 	args: {
 		title: "Context usage",

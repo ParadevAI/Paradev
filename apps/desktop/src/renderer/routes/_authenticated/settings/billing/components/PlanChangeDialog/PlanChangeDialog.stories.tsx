@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { PendingPlanChange } from "../../hooks/useBillingActions";
 import { PlanChangeDialog } from "./PlanChangeDialog";
@@ -33,10 +34,59 @@ const UPGRADE: PendingPlanChange = {
 	},
 };
 
+const NOW = new Date("2026-11-18T08:00:00.000Z");
+
+const SCHEDULED: PendingPlanChange = {
+	options: {
+		planId: "team_monthly",
+		planName: "Team",
+		annual: false,
+		seats: 4,
+		source: "billing_plans",
+	},
+	preview: {
+		total: 0,
+		currency: "USD",
+		lineItems: [],
+		nextCycle: { startsAt: Date.parse("2026-12-18T08:00:00.000Z"), total: 176 },
+		incoming: [
+			{
+				planId: "team_monthly",
+				effectiveAt: Date.parse("2026-12-18T08:00:00.000Z"),
+			},
+		],
+		redirectToCheckout: false,
+	},
+};
+
+const CREDIT: PendingPlanChange = {
+	options: { ...SCHEDULED.options },
+	preview: {
+		total: -120,
+		currency: "USD",
+		lineItems: [
+			{
+				displayName: "Team seats",
+				description: "4 seats from Nov 18 to Dec 18",
+				total: 176,
+			},
+			{
+				displayName: "Ultra seats",
+				description: "Unused time on 4 seats",
+				total: -296,
+			},
+		],
+		nextCycle: { startsAt: Date.parse("2026-12-18T08:00:00.000Z"), total: 176 },
+		incoming: [{ planId: "team_monthly", effectiveAt: null }],
+		redirectToCheckout: false,
+	},
+};
+
 const dialog = () => within(document.body).findByRole("dialog");
 
 const meta = {
 	component: PlanChangeDialog,
+	beforeEach: () => freezeTime(NOW),
 	args: {
 		change: UPGRADE,
 		isConfirming: false,
@@ -131,5 +181,47 @@ export const Paid: Story = {
 			body.queryByRole("button", { name: "Close" }),
 		).not.toBeInTheDocument();
 		await waitFor(() => expect(element).not.toBeInTheDocument());
+	},
+};
+
+/** A switch that starts at the next renewal charges nothing today and shows no line items. */
+export const ScheduledSwitch: Story = {
+	args: { change: SCHEDULED },
+	play: async () => {
+		const element = await dialog();
+		await waitFor(() => expect(element).toBeVisible());
+		const body = within(element);
+		await expect(body.getByText(/Nothing is charged today\.$/)).toBeVisible();
+		await expect(body.queryByText("Due today")).not.toBeInTheDocument();
+		await expect(
+			body.getByRole("button", { name: "Confirm switch" }),
+		).toBeEnabled();
+	},
+};
+
+export const Switching: Story = {
+	args: { change: SCHEDULED, isConfirming: true },
+	play: async () => {
+		const element = await dialog();
+		await waitFor(() => expect(element).toBeVisible());
+		await expect(
+			within(element).getByRole("button", { name: "Switching…" }),
+		).toBeDisabled();
+	},
+};
+
+/** A change that costs less than the unused time leaves a credit and asks to confirm, not to pay. */
+export const LeavesCredit: Story = {
+	args: { change: CREDIT },
+	play: async () => {
+		const element = await dialog();
+		await waitFor(() => expect(element).toBeVisible());
+		const body = within(element);
+		await expect(
+			body.getByText("$120.00 of credit goes toward your next invoices."),
+		).toBeVisible();
+		await expect(
+			body.getByRole("button", { name: "Confirm switch" }),
+		).toBeEnabled();
 	},
 };

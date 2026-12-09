@@ -41,3 +41,23 @@ export const Switches: Story = {
 		).toBeVisible();
 	},
 };
+
+/** A canceled plan says when it ends instead of when it renews. */
+export const Cancels: Story = {
+	args: { cancelAt: PERIOD_END },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Cancels Dec 18, 2026.")).toBeVisible();
+		await expect(canvas.queryByText(/^Renews/)).not.toBeInTheDocument();
+	},
+};
+
+/** The free plan has no name from billing and no renewal line. */
+export const Free: Story = {
+	args: { plan: "free", planName: null, periodEnd: null },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Free plan")).toBeVisible();
+		await expect(canvas.queryByText(/^Renews/)).not.toBeInTheDocument();
+	},
+};

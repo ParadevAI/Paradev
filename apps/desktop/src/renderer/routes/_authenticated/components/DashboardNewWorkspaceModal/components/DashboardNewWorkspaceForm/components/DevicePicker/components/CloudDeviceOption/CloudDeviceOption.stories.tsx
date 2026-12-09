@@ -20,14 +20,22 @@ function Backdrop() {
 	return <div className="fixed inset-0 bg-background" />;
 }
 
-function DeviceMenu({ open }: { open: boolean }) {
+function DeviceMenu({
+	open,
+	cloud = "locked",
+}: {
+	open: boolean;
+	cloud?: "locked" | "unlocked" | "selected";
+}) {
 	return (
 		<div className="fixed top-[420px] left-[1000px] flex h-7 w-[135px] items-center justify-end bg-background">
 			<DropdownMenu modal={false} open={open}>
 				<DropdownMenuTrigger asChild>
 					<FormPickerTrigger>
 						<HiOutlineComputerDesktop className="size-3.5 shrink-0" />
-						<span className="truncate">Local Device</span>
+						<span className="truncate">
+							{cloud === "selected" ? "Cloud" : "Local Device"}
+						</span>
 						<PickerChevron />
 					</FormPickerTrigger>
 				</DropdownMenuTrigger>
@@ -38,9 +46,13 @@ function DeviceMenu({ open }: { open: boolean }) {
 					<DropdownMenuItem>
 						<HiOutlineComputerDesktop className="size-4" />
 						<span className="flex-1">Local Device</span>
-						<HiCheck className="size-4" />
+						{cloud !== "selected" && <HiCheck className="size-4" />}
 					</DropdownMenuItem>
-					<CloudDeviceOption locked onSelect={fn()} selected={false} />
+					<CloudDeviceOption
+						locked={cloud === "locked"}
+						onSelect={fn()}
+						selected={cloud === "selected"}
+					/>
 				</DropdownMenuContent>
 			</DropdownMenu>
 		</div>
@@ -48,7 +60,6 @@ function DeviceMenu({ open }: { open: boolean }) {
 }
 
 const meta = {
-	title: "Cloud upgrade/Composer device picker",
 	parameters: { layout: "fullscreen" },
 } satisfies Meta;
 
@@ -60,6 +71,25 @@ export const E3PickerShowsCloud: Story = {
 		<>
 			<Backdrop />
 			<DeviceMenu open />
+		</>
+	),
+};
+
+/** A plan with cloud: no Team badge. */
+export const CloudIncluded: Story = {
+	render: () => (
+		<>
+			<Backdrop />
+			<DeviceMenu open cloud="unlocked" />
+		</>
+	),
+};
+
+export const CloudSelected: Story = {
+	render: () => (
+		<>
+			<Backdrop />
+			<DeviceMenu open cloud="selected" />
 		</>
 	),
 };

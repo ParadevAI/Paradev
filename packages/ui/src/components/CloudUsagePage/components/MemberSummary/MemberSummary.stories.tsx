@@ -29,6 +29,9 @@ export const OneWorkspace: Story = { args: { workspaces: 1 } };
 /** An organization with no billing periods counts the last 30 days. */
 export const LastThirtyDays: Story = { args: { span: "lastDays" } };
 
+/** A custom date range counts the workspaces in that range. */
+export const CustomRange: Story = { args: { span: "range" } };
+
 /** Until the workspaces are counted, the card says only what was used. */
 export const WorkspacesNotCounted: Story = { args: { workspaces: null } };
 

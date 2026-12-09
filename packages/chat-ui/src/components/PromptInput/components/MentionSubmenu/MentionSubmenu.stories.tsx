@@ -98,7 +98,7 @@ const WORKSPACE_PROVIDER: Provider = {
 };
 
 const meta = {
-	title: "Chat/PromptInput/MentionSubmenu",
+	title: "Chat/MentionSubmenu",
 	component: MentionSubmenu,
 	args: {
 		provider: LINEAR_PROVIDER,

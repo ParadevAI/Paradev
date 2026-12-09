@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Button } from "@superset/ui/button";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { OnboardingNavigation } from "./OnboardingNavigation";
 
@@ -43,6 +44,26 @@ export const LastStep: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByRole("button", { name: "Back" })).toBeVisible();
+		await expect(canvas.queryByRole("button", { name: "Continue" })).toBeNull();
+	},
+};
+
+/** A step can replace Continue with its own button, as the setup step does. */
+export const CustomContinueButton: Story = {
+	args: {
+		onBack: fn(),
+		onContinue: fn(),
+		continueButton: (
+			<Button size="sm" variant="secondary">
+				Skip for now
+			</Button>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: "Skip for now" }),
+		).toBeVisible();
 		await expect(canvas.queryByRole("button", { name: "Continue" })).toBeNull();
 	},
 };

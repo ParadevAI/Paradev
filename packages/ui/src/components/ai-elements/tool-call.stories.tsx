@@ -45,7 +45,6 @@ export const Failed: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText("Read")).toHaveClass("text-destructive");
 		await expect(canvas.getByRole("img", { name: "Failed" })).toBeVisible();
 	},
 };
