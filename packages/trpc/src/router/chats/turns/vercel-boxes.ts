@@ -21,8 +21,19 @@ const HEALTH_POLL_MS = 100;
 const STORAGE_TIMEOUT_MS = 2 * 60_000;
 const NO_NETWORK = "deny-all" as const;
 
+const AGENT_ID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 /** The names of Devs' sandboxes in any namespace, for jobs that sweep the project's sandboxes. */
-export const DEV_BOX_NAME_PATTERN = /^dev-(?:[a-z]+-)?box-[0-9a-f-]+$/;
+export const DEV_BOX_NAME_PATTERN = new RegExp(
+	`^dev-(?:[a-z0-9]+-)?box-${AGENT_ID}$`,
+);
+const PRODUCTION_BOX = new RegExp(`^dev-box-(${AGENT_ID})$`);
+const PRODUCTION_DRIVE = new RegExp(`^dev-agent-(${AGENT_ID})$`);
+const ANY_DRIVE = new RegExp(`^dev-(?:[a-z0-9]+-)?agent-${AGENT_ID}$`);
+
+/** Whose sandbox or Drive a name is, for production's names only. Other environments keep their own rows. */
+export const productionDevOf = (name: string) =>
+	(PRODUCTION_BOX.exec(name) ?? PRODUCTION_DRIVE.exec(name))?.[1];
+export const isDevDrive = (name: string) => ANY_DRIVE.test(name);
 
 const runnerOrigin = (sandbox: DevBoxSandbox) =>
 	sandbox.domain(DEV_BOX_RUNNER_PORT).replace(/\/$/, "");

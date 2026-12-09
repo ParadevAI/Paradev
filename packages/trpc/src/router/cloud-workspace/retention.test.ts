@@ -33,7 +33,8 @@ afterAll(() => {
 
 const NOW = Date.parse("2026-11-23T06:00:00Z");
 const DAY = 24 * 60 * 60 * 1000;
-const DEV_BOX = "dev-box-0b8f3c1e-0000-4000-8000-00000000000a";
+const DEV = "0b8f3c1e-0000-4000-8000-00000000000a";
+const GONE_DEV = "0b8f3c1e-0000-4000-8000-00000000000b";
 const CURRENT = { sha: "c".repeat(64), releasedAt: new Date(NOW - DAY) };
 const PREVIOUS = { sha: "b".repeat(64), releasedAt: new Date(NOW - 5 * DAY) };
 const agentsDrive = (release: { sha: string }, region = "sfo1") =>
@@ -73,6 +74,7 @@ function fakeDeps(more: Partial<RetentionDeps> = {}, unnamed: string[] = []) {
 			return true;
 		},
 		namedDrives: async () => new Set<string>(),
+		liveDevs: async (ids) => new Set(ids.filter((id) => id !== GONE_DEV)),
 		namedSandboxes: async (names) =>
 			new Set(names.filter((name) => !unnamed.includes(name))),
 		recentReleases: async () => [CURRENT, PREVIOUS],
@@ -253,7 +255,7 @@ describe("the cleanup job", () => {
 		expect(reported).toHaveLength(1);
 	});
 
-	test("boxes: a box no live row names goes once it is 7 days old, an archived environment's golden included, and a Dev's box is left to chats", async () => {
+	test("boxes: a box no live row names goes once it is 7 days old, an archived environment's golden included", async () => {
 		const young = NOW - LEFTOVER_AGE_MS + DAY;
 		const { deps, done } = fakeDeps(
 			{
@@ -262,16 +264,39 @@ describe("the cleanup job", () => {
 					box("ws-orphan"),
 					box("env-of-archived-environment"),
 					box("ws-young", { createdAt: young }),
-					box(DEV_BOX),
 				],
 			},
-			["ws-orphan", "env-of-archived-environment", "ws-young", DEV_BOX],
+			["ws-orphan", "env-of-archived-environment", "ws-young"],
 		);
 		expect((await counts(deps))["boxes no live row names"]).toEqual({
-			kept: 3,
+			kept: 2,
 			published: 2,
 		});
 		expect(done).toEqual(["ws-orphan", "env-of-archived-environment"]);
+	});
+
+	test("a Dev's box and Drive stay while it has a row, go 7 days after it lost it, and another environment's are left alone", async () => {
+		const young = NOW - LEFTOVER_AGE_MS + DAY;
+		const names = (kind: string) => [
+			`dev-${kind}-${DEV}`,
+			`dev-${kind}-${GONE_DEV}`,
+			`dev-preview1a2b3c4d-${kind}-${GONE_DEV}`,
+		];
+		const boxes = names("box");
+		const drives = names("agent");
+		const { deps, done } = fakeDeps(
+			{
+				listSandboxes: async () => [
+					...boxes.map((name) => box(name)),
+					box(`dev-box-${GONE_DEV.replace(/b$/, "c")}`, { createdAt: young }),
+				],
+				listDrives: async () => drives.map((name) => drive(name)),
+				liveDevs: async (ids) => new Set(ids.filter((id) => id === DEV)),
+			},
+			boxes,
+		);
+		await counts(deps);
+		expect(done).toEqual([`dev-box-${GONE_DEV}`, `dev-agent-${GONE_DEV}`]);
 	});
 
 	test("drives: a workspace drive a row names or a box holds is kept, and an unnamed one goes once it is 7 days old", async () => {
