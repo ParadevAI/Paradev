@@ -1,9 +1,10 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { env } from "../../../env";
 import { devBoxSandboxApi } from "../../../lib/sandbox/dev-box-api";
-import { rearmTasks } from "../tasks/chat-tasks";
+import { armMissedTasks, rearmTasks } from "../tasks/chat-tasks";
 import { CHATS_BOX_API_PATH } from "./box-path";
 import { type BoxKeys, generateBoxKeys, loadBoxKeys } from "./box-tokens";
 import { recoverAfterRestart } from "./cleanup";
@@ -136,6 +137,10 @@ const pem = (value: string) =>
 		? value
 		: Buffer.from(value, "base64").toString("utf8");
 
+/** One per preview or machine: they share a project, and their databases can hold the same Dev. */
+const namespaceOf = (api: URL) =>
+	`${env.VERCEL_ENV ?? "local"}${createHash("sha256").update(api.host).digest("hex").slice(0, 8)}`;
+
 /**
  * A deployment's runtime: each Dev in a Vercel Sandbox with its Drive, turns
  * and tasks' times as workflow runs. Null until the deployment has the box
@@ -154,8 +159,7 @@ function vercelRuntime(): TurnDeps | null {
 		timeoutMs: BOX_TIMEOUT_MS,
 		vcpus: BOX_VCPUS,
 		boxApiUrl: api.toString(),
-		namespace:
-			env.VERCEL_ENV === "production" ? undefined : (env.VERCEL_ENV ?? "local"),
+		namespace: env.VERCEL_ENV === "production" ? undefined : namespaceOf(api),
 		api: devBoxSandboxApi(),
 	});
 	let keys: Promise<BoxKeys> | undefined;
@@ -210,6 +214,12 @@ export function rearmChatTasks() {
 	rearmTasks(runtime).catch((error: unknown) =>
 		console.error("[chats] tasks were not re-armed:", error),
 	);
+}
+
+/** For a schedule: tasks whose durable run is missing get one. Nothing to do where timers are in-process. */
+export async function armMissedChatTasks() {
+	const runtime = chatsTurnRuntime();
+	return runtime ? armMissedTasks(runtime) : { armed: 0 };
 }
 
 /** Replaces the runtime, for tests. */

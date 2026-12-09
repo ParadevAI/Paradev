@@ -5,6 +5,8 @@ import { CHATS_BOX_API_PATH } from "./box-path";
 import { gatewayKey } from "./gateway-key";
 import { chatsTurnRuntime } from "./runtime";
 
+export { armMissedChatTasks } from "./runtime";
+
 /** A box's request to the API, or a 404 where no Devs run. */
 export async function chatsBoxRoute(request: Request): Promise<Response> {
 	const runtime = chatsTurnRuntime();

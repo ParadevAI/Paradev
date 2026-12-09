@@ -1541,6 +1541,13 @@
       "when": 1796726617638,
       "tag": "0219_user_settings_cloud_onboarded",
       "breakpoints": true
+    },
+    {
+      "idx": 220,
+      "version": "7",
+      "when": 1796820554057,
+      "tag": "0220_chats_task_armed_version",
+      "breakpoints": true
     }
   ]
 }

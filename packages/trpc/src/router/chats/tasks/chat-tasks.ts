@@ -225,6 +225,17 @@ function cancelRun(taskId: string) {
 	timers.delete(taskId);
 }
 
+const markArmed = (taskId: string, version: number) =>
+	db
+		.update(chatsTasks)
+		.set({ armedVersion: version })
+		.where(
+			and(
+				eq(chatsTasks.taskId, taskId),
+				eq(chatsTasks.scheduleVersion, version),
+			),
+		);
+
 async function scheduleRun(
 	deps: TurnDeps,
 	taskId: string,
@@ -232,7 +243,14 @@ async function scheduleRun(
 	at: Date,
 ) {
 	if (deps.taskRuns) {
-		await deps.taskRuns.schedule(taskId, version, at);
+		// A run that did not start leaves the task unarmed, and `armMissedTasks` tries again.
+		try {
+			await deps.taskRuns.schedule(taskId, version, at);
+		} catch (error) {
+			console.error(`[chats] task ${taskId} got no run:`, error);
+			return;
+		}
+		await markArmed(taskId, version);
 		return;
 	}
 	cancelRun(taskId);
@@ -338,21 +356,74 @@ export async function fireTask(
 		return;
 	}
 	const key = `${taskId}:${version}`;
-	if (!found.chat.assigneeAgentId) return remind(found, key);
-	if (!(found.chat.remind && found.chat.scheduledAt)) {
-		if (found.status === "todo") await startTaskWork(deps, found);
+	if (!found.chat.assigneeAgentId) {
+		await remind(found, key);
+		await markArmed(taskId, version);
 		return;
 	}
-	if (!(await startTaskWork(deps, found))) return remind(found, key);
+	if (!(found.chat.remind && found.chat.scheduledAt)) {
+		if (found.status === "todo") await startTaskWork(deps, found);
+		await markArmed(taskId, version);
+		return;
+	}
+	if (!(await startTaskWork(deps, found))) {
+		await remind(found, key);
+		await markArmed(taskId, version);
+		return;
+	}
 	await db
 		.update(chatsTasks)
-		.set({ scheduleVersion: version + 1 })
+		.set({ scheduleVersion: version + 1, armedVersion: version + 1 })
 		.where(
 			and(
 				eq(chatsTasks.taskId, taskId),
 				eq(chatsTasks.scheduleVersion, version),
 			),
 		);
+}
+
+/** How late a missed time may be and still be handled: an older one would surprise. */
+const MISSED_WINDOW_MS = 60 * 60_000;
+const MISSED_BATCH = 200;
+
+/**
+ * Where tasks' times are durable runs: tasks whose run never started get one,
+ * and a time that passed without one is handled now. A run fails to start, or
+ * the task was made before anything ran Devs here.
+ */
+export async function armMissedTasks(
+	deps: TurnDeps,
+	now: Date = new Date(),
+	groupId?: string,
+) {
+	if (!deps.taskRuns) return { armed: 0 };
+	const rows = await db
+		.select({
+			taskId: chatTask.taskId,
+			version: chatTask.scheduleVersion,
+			at: chatTask.scheduledAt,
+		})
+		.from(chatTask)
+		.innerJoin(tasks, eq(tasks.id, chatTask.taskId))
+		.where(
+			and(
+				isNull(tasks.deletedAt),
+				isNull(tasks.completedAt),
+				isNull(chatTask.seriesId),
+				groupId ? eq(chatTask.groupId, groupId) : undefined,
+				gt(chatTask.scheduledAt, new Date(now.getTime() - MISSED_WINDOW_MS)),
+				sql`${chatTask.armedVersion} is distinct from ${chatTask.scheduleVersion}`,
+			),
+		)
+		.limit(MISSED_BATCH);
+	for (const row of rows) {
+		if (row.at && row.at.getTime() > now.getTime()) {
+			await scheduleRun(deps, row.taskId, row.version, row.at);
+		} else {
+			await fireTask(deps, row.taskId, row.version, now);
+		}
+	}
+	return { armed: rows.length };
 }
 
 /** After a restart: every task with a time still to come gets its run again. */
