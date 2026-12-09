@@ -45,14 +45,10 @@ export const Empty: Story = {
 	args: { repos: [] },
 };
 
-/** The narrow row form: the repository glyph and the count, no name. */
+/** The narrow row form: the repository glyph and the count, no name. Repos without an owner, so no remote avatar loads. */
 export const Compact: Story = {
 	args: {
 		compact: true,
-		repos: [
-			"superset-sh/superset",
-			"superset-sh/docs",
-			"superset-sh/marketing-site",
-		],
+		repos: ["superset", "docs", "marketing-site"],
 	},
 };
