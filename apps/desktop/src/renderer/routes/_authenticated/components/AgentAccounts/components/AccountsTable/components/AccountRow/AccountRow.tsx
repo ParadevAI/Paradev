@@ -81,7 +81,8 @@ export function AccountRow({
 			tabIndex={-1}
 			className={cn(
 				"border-t outline-none first:border-t-0",
-				focused && "ring-2 ring-ring ring-inset",
+				focused &&
+					"ring-2 ring-ring ring-inset last:rounded-b-[calc(var(--radius)-1px)]",
 			)}
 		>
 			<div
