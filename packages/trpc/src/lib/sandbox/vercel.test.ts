@@ -974,14 +974,25 @@ describe("a running drive-layout box whose host does not answer", () => {
 		| "429"
 		| "no snapshot" = "answer";
 	let elapsed = 0;
-	let edge: "not listening" | "down" | "other edge error" | "host error" =
-		"not listening";
+	let edge:
+		| "not listening"
+		| "down"
+		| "other edge error"
+		| "host error"
+		| "serving after 20 ms" = "not listening";
+	let getBoxMs = 0;
 	const calls: string[] = [];
 	afterEach(() => {
 		edge = "not listening";
+		getBoxMs = 0;
 	});
+	const passTime = async (ms: number) => {
+		elapsed += ms;
+		return {};
+	};
 	stub(Sandbox, {
 		get: async () => ({
+			...(await passTime(getBoxMs)),
 			status: "running",
 			expiresAt: new Date(Date.now() + 3_600_000),
 			domain: () => "https://box.test",
@@ -1012,7 +1023,13 @@ describe("a running drive-layout box whose host does not answer", () => {
 		}),
 	});
 	stub(globalThis, {
-		fetch: async () => {
+		fetch: async (_url: string, { signal }: { signal: AbortSignal }) => {
+			if (edge === "serving after 20 ms") {
+				return new Promise((resolve, reject) => {
+					signal.addEventListener("abort", () => reject(signal.reason));
+					setTimeout(() => resolve(new Response("{}")), 20);
+				});
+			}
 			if (edge === "down") throw new Error("edge down");
 			if (edge === "host error") return new Response(null, { status: 503 });
 			return new Response(null, {
@@ -1083,7 +1100,7 @@ describe("a running drive-layout box whose host does not answer", () => {
 	test.each([
 		["down", "500"],
 		["down", "no snapshot"],
-		["other edge error", "500"],
+		["other edge error", "no snapshot"],
 	] as const)("while host-service gives no answer (%s), one whose command fails (%s) has crashed", async (answer, failure) => {
 		edge = answer;
 		commands = failure;
@@ -1093,11 +1110,21 @@ describe("a running drive-layout box whose host does not answer", () => {
 	});
 
 	test.each([
-		"down",
-		"other edge error",
-	] as const)("while host-service gives no answer (%s), a live box whose command is slow is not replaced: the wake fails and writes nothing", async (answer) => {
+		["down", "hang"],
+		["other edge error", "hang"],
+		["other edge error", "500"],
+	] as const)("while host-service gives no answer (%s), a box whose command fails (%s) is not replaced: the wake fails and writes nothing", async (answer, failure) => {
 		edge = answer;
-		commands = "hang";
+		commands = failure;
+		calls.length = 0;
+		await expect(wake()).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
+		expect(calls).toEqual(["run true"]);
+	});
+
+	test("a serving box whose probe the wake deadline cut short is not replaced on a 500: the wake fails and stops nothing", async () => {
+		edge = "serving after 20 ms";
+		getBoxMs = WAKE_READY_DEADLINE_MS;
+		commands = "500";
 		calls.length = 0;
 		await expect(wake()).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
 		expect(calls).toEqual(["run true"]);

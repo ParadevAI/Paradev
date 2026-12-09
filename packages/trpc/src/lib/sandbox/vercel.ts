@@ -745,18 +745,19 @@ const CRASHED_COMMAND_MIN_MS = 2_000;
 async function commandVerdict(
 	sandbox: Sandbox,
 	clock: WakeClock,
-): Promise<"answers" | "crashed" | "silent"> {
+): Promise<"answers" | "ended" | "failed" | "silent"> {
 	const sentAt = clock.now();
 	const answer = sandbox.runCommand({ cmd: "true" }).then(
 		() => "answers" as const,
 		(error) => {
-			const crashed =
-				error instanceof APIError &&
-				((error.response.status === 500 &&
-					clock.now() - sentAt >= CRASHED_COMMAND_MIN_MS) ||
-					(error.json as { error?: { code?: string } } | undefined)?.error
-						?.code === "snapshot_not_found");
-			if (crashed) return "crashed" as const;
+			if (!(error instanceof APIError)) throw error;
+			const code = (error.json as { error?: { code?: string } } | undefined)
+				?.error?.code;
+			if (code === "snapshot_not_found") return "ended" as const;
+			const slow500 =
+				error.response.status === 500 &&
+				clock.now() - sentAt >= CRASHED_COMMAND_MIN_MS;
+			if (slow500) return "failed" as const;
 			throw error;
 		},
 	);
@@ -777,18 +778,19 @@ export class SandboxCrashedError extends Error {
 	}
 }
 
-/** Null: no response, or an edge error other than not listening. */
+/** Null: no response at all. */
 async function hostServiceAnswer(
 	hostTarget: string,
 	signal: AbortSignal,
-): Promise<"serving" | "answered" | "not listening" | null> {
+): Promise<"serving" | "answered" | "not listening" | "edge error" | null> {
 	const response = await fetch(`${hostTarget}/trpc/health.check`, {
 		signal,
 	}).catch(() => null);
-	if (response?.ok) return "serving";
-	const edgeError = response?.headers.get("x-vercel-error");
-	if (response && !edgeError) return "answered";
-	return edgeError === "SANDBOX_NOT_LISTENING" ? "not listening" : null;
+	if (!response) return null;
+	if (response.ok) return "serving";
+	const edgeError = response.headers.get("x-vercel-error");
+	if (!edgeError) return "answered";
+	return edgeError === "SANDBOX_NOT_LISTENING" ? "not listening" : "edge error";
 }
 
 /** A step that may resume the box: the first call on a stopped session does. */
@@ -915,6 +917,8 @@ export async function wakeSandbox(args: {
 			}
 		}
 		const edgeAt = clock.now();
+		const fullProbe =
+			startedAt + WAKE_READY_DEADLINE_MS - edgeAt >= HOST_PROBE_PATIENCE_MS;
 		const host = wasRunning
 			? await providerStep("check host", () =>
 					hostServiceAnswer(
@@ -926,24 +930,23 @@ export async function wakeSandbox(args: {
 		const serving = host === "serving";
 		const probeAt = clock.now();
 		const commands =
-			wasRunning &&
-			(host === null || host === "not listening") &&
-			args.claim.workspaceDrive
+			wasRunning && !serving && host !== "answered" && args.claim.workspaceDrive
 				? await providerStep("check commands", () =>
 						commandVerdict(sandbox, clock),
 					)
 				: "answers";
-		if (
-			commands === "crashed" ||
-			(commands === "silent" && host === "not listening")
-		) {
+		const crashed =
+			commands === "ended" ||
+			(commands !== "answers" && host === "not listening") ||
+			(commands === "failed" && host === null && fullProbe);
+		if (crashed) {
 			throw new SandboxCrashedError(args.providerSandboxId, {
 				edge: host ?? "no answer",
 				edgeMs: probeAt - edgeAt,
 				probeMs: clock.now() - probeAt,
 			});
 		}
-		if (commands === "silent") throw new CloudWorkspaceNotStartedError();
+		if (commands !== "answers") throw new CloudWorkspaceNotStartedError();
 		// A box that is already serving needs neither a fresh identity file nor
 		// another boot. The policy still goes out: a credential may have aged.
 		await Sentry.startSpan(
