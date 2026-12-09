@@ -31,6 +31,17 @@ Chats start in **Full access** when the agent has that mode. Antigravity has non
 
 Antigravity chats run on your own machines, not in cloud workspaces. If a chat reports that you are not signed in, run `agy acp --login` on the machine that hosts the chat.
 
+## Send While the Agent Works
+
+A message sent during a turn follows **Settings → Behavior → Follow-up messages**:
+
+- **Steer** (default): the message joins the turn in progress. If the agent can't take it, it is queued.
+- **Queue**: the message waits for the turn to end.
+
+**⌘↵** (Ctrl+↵ on Windows and Linux) does the opposite for one message. On an empty composer, it steers the first queued message. The setting is per account, so mobile follows it too.
+
+Queued messages show above the composer. **Steer** on a queued message sends it now: into the turn if the agent can take it, otherwise after stopping the agent.
+
 ## Quote a Reply
 
 Select text inside an assistant reply and choose **Add to chat** to attach it to your next message as a quote card, or **Copy** to copy it. You can add several quotes, and remove one with its **X**. The agent receives each quote ahead of your prompt, and the sent message shows it as a quote. A quote holds up to 4,000 characters. Agent slash commands can't run while a quote is attached.

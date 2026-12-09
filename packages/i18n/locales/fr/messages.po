@@ -8152,6 +8152,9 @@ msgctxt "Paradev tool"
 msgid "Downloading page"
 msgstr "Téléchargement de la page"
 
+msgid "Downloading update"
+msgstr "Téléchargement de la mise à jour"
+
 msgid "Downloading..."
 msgstr "Téléchargement..."
 
@@ -11048,6 +11051,9 @@ msgstr "Installer l'application de bureau"
 
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Installez l’application GitHub Paradev sur chaque organisation ou compte GitHub dont vous voulez connecter les dépôts."
+
+msgid "Install the update. Sessions keep running"
+msgstr "Installez la mise à jour. Les sessions continuent de tourner"
 
 msgid "Install them in any coding agent:"
 msgstr "Installez-les dans n'importe quel agent de code :"
@@ -23226,6 +23232,9 @@ msgstr "Mettre à jour le démon"
 
 msgid "Update Error"
 msgstr "Erreur de mise à jour"
+
+msgid "Update failed"
+msgstr "Échec de la mise à jour"
 
 msgid "Update host service"
 msgstr "Mettre à jour le service d'hôte"
