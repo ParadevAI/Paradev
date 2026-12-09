@@ -44,7 +44,7 @@ Paradev has a built-in chat panel.
 
 ## Models and Reasoning Effort
 
-The model pickers include **GPT-6 Astra**, **GPT-6 Sol**, **GPT-6 Luna**, **Opus 5.5**, and **Sonnet 5.5**, wherever the agent supports them: Claude Code (Claude models), Codex (GPT models), Copilot, OpenCode, Oh My Pi, and Paradev Chat. The Codex picker also has **GPT-6.1 Sol** and **GPT-6.1 Terra**; GPT-5.5, GPT-5.4, and GPT-5.3 Codex are retired. Available reasoning levels depend on the agent and model; see the [launch options](/cli/cli-reference#agent-effort-levels).
+The model pickers include **GPT-6 Astra**, **GPT-6 Sol**, **GPT-6 Luna**, **Opus 5.5**, and **Sonnet 5.5**, wherever the agent supports them: Claude Code (Claude models), Codex (GPT models), Copilot, OpenCode, Oh My Pi, and Paradev Chat. The Codex picker also has **GPT-6.1 Sol** and **GPT-6.1 Terra**; GPT-5.5, GPT-5.4, and GPT-5.3 Codex are retired. The Cursor Agent picker has **Fast** and **Thinking** toggles beside the effort slider when the model offers them. Available reasoning levels depend on the agent and model; see the [launch options](/cli/cli-reference#agent-effort-levels).
 
 ## Agent Settings
 
@@ -58,6 +58,8 @@ Go to **Settings → Agents** to change how each agent launches, reorder agents,
 - **Fork args** - Arguments used to clone a session by its id. Put `{sessionId}` where the id belongs (e.g. `--resume {sessionId} --fork-session`); leave empty if the agent cannot fork
 - **Paradev hooks** - Whether Paradev installs its status hooks for the agent
 - **Restore defaults** - Restore the shipped configuration for a built-in agent
+
+Gemini CLI isn't in the default agent set; add it from **Add agent**. **Reset to defaults** removes it again.
 
 To add an agent that isn't built in, choose **Add agent → Custom agent…**. A custom agent runs in its own worktree like any other. To see which features each built-in agent supports, see [Supported Agents](/supported-agents).
 
