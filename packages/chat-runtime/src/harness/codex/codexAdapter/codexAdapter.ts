@@ -135,6 +135,7 @@ export class CodexAdapter implements HarnessAdapter {
 	private readonly pendingApprovals = new Map<string, PendingApproval>();
 	private readonly settledTurns = new Set<string>();
 	private pendingTurnStart = false;
+	private startedEnv: Record<string, string | undefined> | undefined;
 	private cancelRequested = false;
 	private readonly queuedInput: unknown[][] = [];
 	private resolvingPrompt: Promise<void> | null = null;
@@ -186,6 +187,10 @@ export class CodexAdapter implements HarnessAdapter {
 			return;
 		}
 		void this.startTurn(input);
+	}
+
+	launchEnv(): Record<string, string | undefined> | undefined {
+		return this.startedEnv;
 	}
 
 	async suggestNextPrompt(
@@ -290,6 +295,7 @@ export class CodexAdapter implements HarnessAdapter {
 		try {
 			const launch = await this.options.launch?.();
 			if (this.disposed) return;
+			this.startedEnv = launch?.env ?? this.options.env;
 			const client = new CodexRpcClient({
 				clientVersion: this.options.clientVersion,
 				createTransport: (handlers) =>

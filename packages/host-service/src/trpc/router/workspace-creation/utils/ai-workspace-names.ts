@@ -206,15 +206,22 @@ export function canNameWithAgent(db: HostDb, agent: string): boolean {
 	return resolveNonInteractiveCommand(db, agent) !== null;
 }
 
-function resolveNonInteractiveCommand(
+type NonInteractiveOptions = {
+	model?: string;
+	anyModel?: boolean;
+	extraFlags?: Record<string, string[]>;
+};
+
+function resolveNonInteractiveLaunch(
 	db: HostDb,
 	agent: string,
-	options: {
-		model?: string;
-		anyModel?: boolean;
-		extraFlags?: Record<string, string[]>;
-	} = {},
-): string | null {
+	options: NonInteractiveOptions = {},
+): {
+	bin: string;
+	addedArgs: string[];
+	flags: string[];
+	modelEnv: Record<string, string>;
+} | null {
 	const presetId = resolveHostAgentConfig(db, agent)?.presetId ?? agent;
 	if (!isBuiltinAgentId(presetId)) return null;
 	const definition = getBuiltinAgentDefinition(presetId);
@@ -236,12 +243,28 @@ function resolveNonInteractiveCommand(
 				: [];
 	const extraFlags = options.extraFlags?.[presetId] ?? [];
 	const [bin, ...flags] = base.split(" ");
-	const command = [
+	if (!bin) return null;
+	return {
 		bin,
-		...[...modelArgs, ...extraFlags].map(quoteSingleShell),
-		...flags,
+		addedArgs: [...modelArgs, ...extraFlags],
+		flags,
+		modelEnv: buildAgentModelEnv(presetId, model),
+	};
+}
+
+function resolveNonInteractiveCommand(
+	db: HostDb,
+	agent: string,
+	options: NonInteractiveOptions = {},
+): string | null {
+	const launch = resolveNonInteractiveLaunch(db, agent, options);
+	if (!launch) return null;
+	const command = [
+		launch.bin,
+		...launch.addedArgs.map(quoteSingleShell),
+		...launch.flags,
 	].join(" ");
-	return `${envOverlayPrefix(buildAgentModelEnv(presetId, model))}${command}`;
+	return `${envOverlayPrefix(launch.modelEnv)}${command}`;
 }
 
 const NEXT_PROMPT_INPUT_MAX = 4_000;
@@ -277,8 +300,8 @@ export async function generateNextPromptSuggestion(
 		userMessage: string;
 		assistantReply: string;
 		modelId?: string;
-		/** The chat's own launch env, so the same account answers. */
-		env?: Record<string, string>;
+		/** The env the chat's agent was started with, so the same account answers. */
+		env: Record<string, string | undefined>;
 	},
 	signal?: AbortSignal,
 ): Promise<string | null> {
@@ -287,12 +310,12 @@ export async function generateNextPromptSuggestion(
 	if (!user || !reply || signal?.aborted) return null;
 	const presetId = resolveHostAgentConfig(db, agent)?.presetId ?? agent;
 	if (!(presetId in NEXT_PROMPT_SAFE_FLAGS)) return null;
-	const command = resolveNonInteractiveCommand(db, presetId, {
+	const launch = resolveNonInteractiveLaunch(db, presetId, {
 		model: modelId,
 		anyModel: true,
 		extraFlags: NEXT_PROMPT_SAFE_FLAGS,
 	});
-	if (!command) return null;
+	if (!launch) return null;
 	const prompt = [
 		"Suggest one concise follow-up message the user could send next in this conversation.",
 		"Return only the message on a single line, with no quotes, labels, explanations, or markdown. Do not answer the conversation yourself. Do not use tools.",
@@ -302,12 +325,15 @@ export async function generateNextPromptSuggestion(
 	].join("\n\n");
 	try {
 		const output = await runAgentCli(
-			command,
+			{
+				bin: launch.bin,
+				args: [...launch.addedArgs, ...launch.flags],
+				env: { ...env, ...launch.modelEnv },
+			},
 			prompt,
 			signal,
 			8_000,
 			STDIN_PROMPT_AGENTS.has(presetId),
-			env,
 		);
 		if (!output || signal?.aborted) return null;
 		const suggestion = output
@@ -394,34 +420,47 @@ async function generateNamesViaAgentCli(
 	return parsed;
 }
 
+/**
+ * A string runs through the user's login shell with their own CLI auth.
+ * A launch runs directly in the given env: a login shell would let profile
+ * exports replace that env's account keys.
+ */
 async function runAgentCli(
-	command: string,
+	command:
+		| string
+		| { bin: string; args: string[]; env: Record<string, string | undefined> },
 	prompt: string,
 	signal?: AbortSignal,
 	maxOutputChars = Number.POSITIVE_INFINITY,
 	passPromptOnStdin = false,
-	launchEnv?: Record<string, string>,
 ): Promise<string | null> {
 	if (signal?.aborted) return null;
-	const shell =
-		process.env.SHELL ||
-		(process.platform === "darwin" ? "/bin/zsh" : "/bin/bash");
-	const shellCommand = passPromptOnStdin
-		? command
-		: `${command} ${quoteSingleShell(prompt)}`;
-
-	// The CLIs prefer provider keys in the environment over their own stored
-	// auth (claude disables its claude.ai login when ANTHROPIC_API_KEY is
-	// set). Strip them so the agent names with the credentials the user
-	// actually signed the CLI in with.
-	const env = launchEnv ?? { ...process.env };
-	if (!launchEnv) {
+	let file: string;
+	let args: string[];
+	let env: NodeJS.ProcessEnv;
+	if (typeof command === "string") {
+		file =
+			process.env.SHELL ||
+			(process.platform === "darwin" ? "/bin/zsh" : "/bin/bash");
+		args = [
+			"-lc",
+			passPromptOnStdin ? command : `${command} ${quoteSingleShell(prompt)}`,
+		];
+		// The CLIs prefer provider keys in the environment over their own stored
+		// auth (claude disables its claude.ai login when ANTHROPIC_API_KEY is
+		// set). Strip them so the agent names with the credentials the user
+		// actually signed the CLI in with.
+		env = { ...process.env };
 		delete env.ANTHROPIC_API_KEY;
 		delete env.OPENAI_API_KEY;
+	} else {
+		file = command.bin;
+		args = passPromptOnStdin ? command.args : [...command.args, prompt];
+		env = command.env;
 	}
 
 	return new Promise<string | null>((resolve) => {
-		const child = spawn(shell, ["-lc", shellCommand], {
+		const child = spawn(file, args, {
 			cwd: tmpdir(),
 			env,
 			detached: process.platform !== "win32",

@@ -21,6 +21,7 @@ describe("generateNextPromptSuggestion", () => {
 					agent,
 					userMessage: "hello",
 					assistantReply: "hi",
+					env: {},
 				}),
 			).resolves.toBeNull();
 		}
@@ -32,12 +33,18 @@ describe("generateNextPromptSuggestion", () => {
 				agent: "claude",
 				userMessage: " ",
 				assistantReply: "hi",
+				env: {},
 			}),
 		).resolves.toBeNull();
 		await expect(
 			generateNextPromptSuggestion(
 				db,
-				{ agent: "claude", userMessage: "hello", assistantReply: "hi" },
+				{
+					agent: "claude",
+					userMessage: "hello",
+					assistantReply: "hi",
+					env: {},
+				},
 				AbortSignal.abort(),
 			),
 		).resolves.toBeNull();

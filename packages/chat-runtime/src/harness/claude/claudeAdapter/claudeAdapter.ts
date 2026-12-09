@@ -217,6 +217,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 	private pump: Promise<void> | null = null;
 	private resolvingPrompt: Promise<void> | null = null;
 	private disposed = false;
+	private startedEnv: Record<string, string | undefined> | undefined;
 
 	constructor(private readonly options: ClaudeAdapterOptions) {}
 
@@ -262,6 +263,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 			return;
 		}
 		if (this.disposed) return;
+		this.startedEnv = launch?.env;
 
 		const stream = this.options.query({
 			prompt: this.prompts.stream(),
@@ -339,6 +341,10 @@ export class ClaudeAdapter implements HarnessAdapter {
 			);
 		}
 		return blocks;
+	}
+
+	launchEnv(): Record<string, string | undefined> | undefined {
+		return this.startedEnv;
 	}
 
 	cancelTurn(): void {

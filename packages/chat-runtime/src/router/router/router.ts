@@ -46,10 +46,8 @@ const nextPromptInputSchema = z.object({
 
 export type NextPromptFallbackInput = z.infer<typeof nextPromptInputSchema> & {
 	agent: string;
-	agentConfigId?: string;
-	scopeId: string;
-	cwd?: string;
-	terminalId?: string;
+	/** The env the chat's agent was started with, so the same account answers. */
+	env: Record<string, string | undefined>;
 };
 
 export type ChatRouterOptions = {
@@ -135,16 +133,14 @@ export function createChatRouter(
 				const native = await session.suggestNextPrompt(input.turnId, signal);
 				if (native !== undefined) return { suggestion: native };
 				const agent = presetForAnyHarness(session.harness);
+				const env = session.launchEnv;
 				const suggestion =
-					agent && !signal?.aborted
+					agent && env && !signal?.aborted
 						? await options.suggestNextPrompt?.(
 								{
 									...input,
 									agent,
-									agentConfigId: session.agentConfigId,
-									scopeId: session.scopeId,
-									cwd: session.cwd,
-									terminalId: session.terminalId,
+									env,
 								},
 								signal,
 							)

@@ -214,6 +214,10 @@ export class LiveSession {
 		return discover.call(this.options.adapter, input);
 	}
 
+	get launchEnv(): Record<string, string | undefined> | undefined {
+		return this.options.adapter.launchEnv?.();
+	}
+
 	suggestNextPrompt(
 		turnId: string,
 		signal?: AbortSignal,

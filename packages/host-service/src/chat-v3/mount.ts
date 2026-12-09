@@ -323,23 +323,17 @@ export function registerChatV3Routes(options: {
 			endpoint,
 			router: createChatRouter(options.mount.runtime(), {
 				resolveCwd,
-				suggestNextPrompt: async (input, signal) => {
-					const { agent, userMessage, assistantReply, modelId } = input;
-					if (!userMessage || !assistantReply) return null;
-					const env = await buildChatAgentEnv({
-						db: options.db,
-						cwd: input.cwd ?? (await resolveCwd(input.scopeId)),
-						workspaceId: input.scopeId,
-						terminalId: input.terminalId,
-						agentConfigId: input.agentConfigId,
-						presetId: agent,
-					});
-					return generateNextPromptSuggestion(
-						options.db,
-						{ agent, userMessage, assistantReply, modelId, env },
-						signal,
-					);
-				},
+				suggestNextPrompt: (
+					{ userMessage, assistantReply, ...input },
+					signal,
+				) =>
+					userMessage && assistantReply
+						? generateNextPromptSuggestion(
+								options.db,
+								{ ...input, userMessage, assistantReply },
+								signal,
+							)
+						: Promise.resolve(null),
 			}),
 		});
 		return handler(c, next);

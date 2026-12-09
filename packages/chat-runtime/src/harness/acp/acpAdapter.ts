@@ -546,6 +546,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private stderrTail = "";
 	private turnStderr = "";
 	private loginCommand: string | undefined;
+	private startedEnv: Record<string, string | undefined> | undefined;
 	private customAnswer: string | null = null;
 	private heldTurnId: string | null = null;
 	private readonly shellPids = new Map<string, number>();
@@ -680,6 +681,10 @@ export class AcpAdapter implements HarnessAdapter {
 			this.syncAwaitingBackground();
 		}
 		return outcome === "injected" || outcome === "startedNewTurn";
+	}
+
+	launchEnv(): Record<string, string | undefined> | undefined {
+		return this.startedEnv;
 	}
 
 	async suggestNextPrompt(
@@ -1188,6 +1193,7 @@ export class AcpAdapter implements HarnessAdapter {
 		const launch = await this.options.launch?.();
 		if (this.disposed) return;
 		this.loginCommand = launch?.loginCommand;
+		this.startedEnv = launch?.env ?? this.options.env;
 		const client = new AcpRpcClient({
 			createTransport: (handlers) => {
 				const transport = (this.options.createTransport ?? spawnAcpTransport)(

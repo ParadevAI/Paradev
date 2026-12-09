@@ -31,9 +31,11 @@ export function useNextPromptSuggestion({
 	const provider = chatProvider;
 	const modelId = chatModelId;
 	const requestRef = useRef<AbortController | null>(null);
-	const observed = useRef<{ sessionId: string; handledKey?: string } | null>(
-		null,
-	);
+	const observed = useRef<{
+		sessionId: string;
+		openedOnTurnId?: string;
+		handledKey?: string;
+	} | null>(null);
 	const [result, setResult] = useState<{
 		sessionId: string;
 		turnId: string;
@@ -58,11 +60,12 @@ export function useNextPromptSuggestion({
 		if (!ready || !sessionId) return;
 		if (observed.current?.sessionId !== sessionId) {
 			// Opening a saved chat should not generate a suggestion for old history.
-			observed.current = { sessionId, handledKey: requestKey };
+			observed.current = { sessionId, openedOnTurnId: turnId };
 			return;
 		}
 		if (
 			!turnId ||
+			turnId === observed.current.openedOnTurnId ||
 			!requestKey ||
 			!userMessage ||
 			!assistantReply ||
