@@ -10,7 +10,6 @@ import {
 } from "@superset/shared/org-presence";
 import {
 	parseRealtimeNudgeMessage,
-	REALTIME_NUDGE_KINDS,
 	type RealtimeNudgeKind,
 	type RealtimeUpdate,
 	realtimeNudgesPath,
@@ -24,6 +23,7 @@ import { ensureFreshJwt } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useBoxPressureStore } from "renderer/stores/box-pressure";
 import { useOrgPresenceStore } from "renderer/stores/org-presence";
+import { refetchOnEveryOpen } from "./utils/refetchOnEveryOpen";
 import { withoutCoveredKinds } from "./utils/withoutCoveredKinds";
 
 /**
@@ -140,10 +140,8 @@ export function RealtimeNudges() {
 			? setInterval(checkAway, ORG_PRESENCE_PING_MS)
 			: undefined;
 
-		socket.addEventListener("open", () => {
-			report();
-			invalidate(REALTIME_NUDGE_KINDS);
-		});
+		socket.addEventListener("open", report);
+		refetchOnEveryOpen(socket, invalidate);
 		socket.addEventListener("message", (event) => {
 			const presence = parseOrgPresenceMessage(event.data);
 			if (presence) {
