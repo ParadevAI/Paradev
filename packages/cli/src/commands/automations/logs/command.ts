@@ -1,6 +1,8 @@
 import { number, positional, table } from "@superset/cli-framework";
+import { formatAutomationDate } from "@superset/tools/operations/automations/format";
+import { automationsLogs } from "@superset/tools/operations/automations/logs";
 import { command } from "../../../lib/command";
-import { formatAutomationDate } from "../format";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "List recent runs of an automation",
@@ -14,11 +16,12 @@ export default command({
 			.desc("Max runs to return (1-100)"),
 	},
 	run: async ({ ctx, args, options }) => {
-		const automationId = args.id as string;
-		return ctx.api.automation.listRuns.query({
-			automationId,
-			limit: options.limit,
-		});
+		const { data } = await runOperation(
+			automationsLogs,
+			{ automationId: args.id as string, limit: options.limit },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
+		return data;
 	},
 	display: (data) =>
 		table(

@@ -38,7 +38,7 @@ export function accessDenialMessage(reason: AccessDenial): string {
 		case "not_in_org":
 			return "not a member of this org";
 		case "not_registered":
-			return "host not registered to this account - run `superset start` on it with this org";
+			return "host not registered to this account - run `paradev start` (or `superset start`) on it with this org";
 		case "cloud_workspaces_off":
 			return "this host does not accept cloud workspaces - its owner can allow it in the host's settings";
 		case "invalid_host":

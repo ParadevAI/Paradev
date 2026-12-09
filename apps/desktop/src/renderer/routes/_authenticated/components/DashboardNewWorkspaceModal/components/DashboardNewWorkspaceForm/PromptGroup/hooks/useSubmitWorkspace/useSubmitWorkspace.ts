@@ -1,33 +1,34 @@
 import { useLingui } from "@lingui/react/macro";
-import { acpHarnessForPreset } from "@superset/chat/core";
 import { draftText } from "@superset/chat-ui/PromptInput";
 import { errorMessage } from "@superset/i18n/errors";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { toast } from "@superset/ui/sonner";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { useResolveAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
-import { cloudTrpc, cloudTrpcClient } from "renderer/lib/cloud-trpc";
+import { useResolveOpenAsChat } from "renderer/hooks/useResolveOpenAsChat";
+import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
-import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
+import { useCreateCloudWorkspace } from "renderer/routes/_authenticated/hooks/useCreateCloudWorkspace";
+import { useNewWorkspaceDraftStore } from "renderer/stores/new-workspace-draft";
 import type { NewWorkspacePromptContextApi } from "renderer/stores/new-workspace-prompt-context";
 import { usePromptHistoryStore } from "renderer/stores/prompt-history";
 import { useWorkspaceCreates } from "renderer/stores/workspace-creates";
-import { seedPendingCloudChat } from "renderer/stores/workspace-creates/pendingCloudChat";
 import { useDashboardNewWorkspaceDraft } from "../../../../../DashboardNewWorkspaceDraftContext";
 import type { WorkspaceCreateAgent } from "../../types";
 import type { UseUploadAttachmentsApi } from "../useUploadAttachments";
 import { resolveNames } from "./resolveNames";
+import { launchEffort } from "./utils/launchEffort";
 
 interface Overrides {
 	cloudEnvironmentId?: string;
 	cloudPrompt?: (typed: string) => string;
 	ignoreDraft?: boolean;
 	cloudAgent?: WorkspaceCreateAgent;
+	fromOnboarding?: boolean;
 }
 
 /**
@@ -48,6 +49,7 @@ export function useSubmitWorkspace(
 	cloudEnvironmentId: string | null = null,
 	hostId: string | null = null,
 	isSession = false,
+	hostLaunchesChatWithEffort = false,
 ) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
@@ -60,15 +62,14 @@ export function useSubmitWorkspace(
 		[draft.promptDraft],
 	);
 	const { submit } = useWorkspaceCreates();
-	const collections = useCollections();
 	const activeOrganizationId = useActiveOrganizationId();
-	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
-	const createCloudWorkspace = cloudTrpc.cloudWorkspace.create.useMutation();
-	const utils = cloudTrpc.useUtils();
+	const resolveOpenAsChat = useResolveOpenAsChat();
+	const { create: createCloudWorkspace } = useCreateCloudWorkspace();
+	const router = useRouter();
 
 	// Submit is reachable from Cmd+Enter, the editor's Enter handler, and the
 	// create button, and it awaits uploads / environment lookup / prompt
-	// context before anything observable changes — `createCloudWorkspace.isPending`
+	// context before anything observable changes — the create's pending state
 	// is still false in that window, so without this latch a quick second
 	// Cmd+Enter created a second workspace. Released in `finally` so a submit
 	// that failed validation or errored can be retried.
@@ -140,6 +141,8 @@ export function useSubmitWorkspace(
 			// Cloud workspaces are provisioned by the API, not the local host, so
 			// they bypass the host `workspaces.create` path entirely.
 			if (isCloud) {
+				let startedId: string | null = null;
+				let restoreDraft = () => {};
 				try {
 					// Checked against the live list so a stale draft can't start a
 					// vanished environment.
@@ -163,8 +166,6 @@ export function useSubmitWorkspace(
 					}
 					// A typed name wins; otherwise the API names it from the prompt,
 					// since nothing about a cloud workspace runs on this device.
-					// Returns as soon as the row exists — the sandbox is still being
-					// provisioned behind it, which the workspace screen renders.
 					// Same rule as a local create: an agent launches only when there
 					// is something to say to it. Attachments were uploaded to cloud
 					// storage rather than a host, so the ids here are `files.id`s the
@@ -187,80 +188,81 @@ export function useSubmitWorkspace(
 								timeoutMs: 2000,
 							})
 						: null;
-					const createdResult = await createCloudWorkspace.mutateAsync({
-						organizationId: activeOrganizationId,
-						environmentId,
-						name: workspaceName ?? undefined,
-						// Linked PR and issue bodies can push this past the create input's
-						// 20,000-character cap.
-						prompt:
-							(cloudPrompt ?? userPrompt).trim().slice(0, 20_000) || undefined,
-						typedPrompt: userPrompt.trim().slice(0, 20_000) || undefined,
-						taskIds: cloudLinkedIssues
-							.flatMap((issue) =>
-								issue.source === "internal" && issue.taskId
-									? [issue.taskId]
-									: [],
-							)
-							.slice(0, 10),
-						branch: draft.baseBranch ?? branchName ?? undefined,
-						...(attachmentIds.length > 0
-							? { attachmentFileIds: attachmentIds }
-							: {}),
-						...(wantCloudAgent
-							? {
-									agent: cloudAgent,
-									...(isSelectedAgent
-										? {
-												model: selectedModel ?? undefined,
-												effort: selectedEffort ?? undefined,
-												mode: selectedMode ?? undefined,
-											}
-										: {}),
-									agentTerminalId: crypto.randomUUID(),
-								}
-							: {}),
-					});
-					const { initialLaunch, ...created } = createdResult;
-					if (initialLaunch?.surface === "chat") {
-						seedPendingCloudChat({
-							collections,
-							workspaceId: created.id,
-							launch: initialLaunch,
-							prompt: userPrompt.trim(),
+					// Linked PR and issue bodies can push this past the create input's
+					// 20,000-character cap.
+					const launchPrompt =
+						(cloudPrompt ?? userPrompt).trim().slice(0, 20_000) || undefined;
+					await createCloudWorkspace(
+						{
+							organizationId: activeOrganizationId,
+							environmentId,
+							name: workspaceName ?? undefined,
+							prompt: launchPrompt,
+							typedPrompt: userPrompt.trim().slice(0, 20_000) || undefined,
+							taskIds: cloudLinkedIssues
+								.flatMap((issue) =>
+									issue.source === "internal" && issue.taskId
+										? [issue.taskId]
+										: [],
+								)
+								.slice(0, 10),
+							branch: draft.baseBranch ?? branchName ?? undefined,
+							...(overrides?.fromOnboarding ? { fromOnboarding: true } : {}),
+							...(attachmentIds.length > 0
+								? { attachmentFileIds: attachmentIds }
+								: {}),
+							...(wantCloudAgent
+								? {
+										agent: cloudAgent,
+										...(isSelectedAgent
+											? {
+													model: selectedModel ?? undefined,
+													effort: selectedEffort ?? undefined,
+													mode: selectedMode ?? undefined,
+												}
+											: {}),
+									}
+								: {}),
+						},
+						{
+							prompt: launchPrompt,
 							modelId: isSelectedAgent ? selectedModel : null,
+							effortId: isSelectedAgent ? selectedEffort : null,
 							modeId: isSelectedAgent ? selectedMode : null,
-						});
-					}
-					if (ignoreDraft) closeModal();
-					else closeAndResetDraft();
-					// The cloud list is what both the sidebar and the workspace route
-					// read, and nothing used to tell it a workspace had been created —
-					// the row appeared whenever the poll next came round, which is why
-					// creating one felt like nothing had happened. Seeded rather than
-					// only invalidated because the route we're about to open decides
-					// between "provisioning" and "doesn't exist" off this list, and
-					// even one refetch round trip is long enough to flash the wrong
-					// one. Cancelled first so an in-flight fetch from before the
-					// create can't land on top of the patch.
-					const listInput = { organizationId: activeOrganizationId };
-					await utils.cloudWorkspace.list.cancel(listInput);
-					utils.cloudWorkspace.list.setData(listInput, (rows) =>
-						rows ? [created, ...rows] : [created],
+						},
+						(workspaceId) => {
+							startedId = workspaceId;
+							if (!ignoreDraft) {
+								const before = useNewWorkspaceDraftStore.getState();
+								restoreDraft = () =>
+									useNewWorkspaceDraftStore.setState((state) =>
+										state.promptDraft.length === 0
+											? { ...before, resetKey: state.resetKey + 1 }
+											: state,
+									);
+								before.resetDraft();
+							}
+							closeModal();
+							void navigate({
+								to: "/workspace/$workspaceId",
+								params: { workspaceId },
+							}).catch((error) => {
+								console.error(
+									"[useSubmitWorkspace] failed to open cloud workspace",
+									error,
+								);
+							});
+						},
 					);
-					void navigate({
-						to: "/v2-workspace/$workspaceId",
-						params: { workspaceId: created.id },
-					}).catch((error) => {
-						console.error(
-							"[useSubmitWorkspace] failed to open cloud workspace",
-							error,
-						);
-					});
-					// Server truth on top of the patch — the generated name lands here.
-					void utils.cloudWorkspace.list.invalidate();
 					return true;
 				} catch (error) {
+					restoreDraft();
+					if (
+						startedId &&
+						router.state.location.pathname === `/workspace/${startedId}`
+					) {
+						void navigate({ to: "/new-workspace" });
+					}
 					toast.error(
 						errorMessage(
 							error,
@@ -308,9 +310,7 @@ export function useSubmitWorkspace(
 				: null;
 
 			const openAsChat =
-				wantAgent &&
-				Boolean(acpHarnessForPreset(selectedPresetId)) &&
-				(await resolveAcpChatEnabled());
+				wantAgent && (await resolveOpenAsChat(selectedPresetId));
 			const agents = wantAgent
 				? [
 						{
@@ -319,7 +319,10 @@ export function useSubmitWorkspace(
 							attachmentIds:
 								attachmentIds.length > 0 ? attachmentIds : undefined,
 							model: selectedModel ?? undefined,
-							effort: openAsChat ? undefined : (selectedEffort ?? undefined),
+							effort: launchEffort(selectedEffort, {
+								openAsChat,
+								hostLaunchesChatWithEffort,
+							}),
 							mode: selectedMode ?? undefined,
 							...(openAsChat ? { surface: "chat" as const } : {}),
 						},
@@ -389,7 +392,7 @@ export function useSubmitWorkspace(
 			closeAndResetDraft();
 			const { completed } = submit({ hostId, snapshot });
 			void navigate({
-				to: "/v2-workspace/$workspaceId",
+				to: "/workspace/$workspaceId",
 				params: { workspaceId },
 			}).catch((error) => {
 				console.error("[useSubmitWorkspace] failed to open workspace", error);
@@ -397,7 +400,7 @@ export function useSubmitWorkspace(
 
 			const isViewingOptimisticWorkspace = () => {
 				const workspaceMatch = matchRoute({
-					to: "/v2-workspace/$workspaceId",
+					to: "/workspace/$workspaceId",
 				});
 				return (
 					workspaceMatch !== false && workspaceMatch.workspaceId === workspaceId
@@ -412,7 +415,7 @@ export function useSubmitWorkspace(
 				if (outcome.workspaceId === workspaceId) return;
 				if (!isViewingOptimisticWorkspace()) return;
 				void navigate({
-					to: "/v2-workspace/$workspaceId",
+					to: "/workspace/$workspaceId",
 					params: { workspaceId: outcome.workspaceId },
 					replace: true,
 				}).catch((error) => {
@@ -426,11 +429,10 @@ export function useSubmitWorkspace(
 		},
 		[
 			activeOrganizationId,
-			resolveAcpChatEnabled,
+			resolveOpenAsChat,
 			selectedPresetId,
 			closeAndResetDraft,
 			closeModal,
-			collections,
 			createCloudWorkspace,
 			draft,
 			prompt,
@@ -440,6 +442,7 @@ export function useSubmitWorkspace(
 			matchRoute,
 			hostId,
 			navigate,
+			router,
 			projectId,
 			promptContext,
 			selectedAgent,
@@ -449,8 +452,8 @@ export function useSubmitWorkspace(
 			submit,
 			t,
 			uploadAttachments,
-			utils,
 			cloudEnvironmentId,
+			hostLaunchesChatWithEffort,
 		],
 	);
 

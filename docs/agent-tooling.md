@@ -16,6 +16,26 @@ Everything else links to those:
 | `.cursor/commands` | `../.agents/commands` |
 | `.codex/commands`, `.codex/prompts` | `../.agents/commands` |
 
+## Skill names after the Paradev rename
+
+Paradev was called Superset. Skill text says Paradev, and a description says
+"Paradev (formerly Superset)" so that agents and search connect the two names. Names that agents
+and released builds look up keep `superset`:
+
+- The CLI command `superset` (`paradev` is the same binary) and the `SUPERSET_*` variables.
+- Repo skill `superset-settings` (`/superset-settings`, `$superset-settings`).
+- Managed skill markers: `<!-- superset-managed-skill v1 -->` and `.superset-managed`.
+- Disabled-skill keys (`superset/<skill>`) in saved settings.
+
+Do not rename these. Agents have no skill alias: if a skill has two names, it shows two times
+in the list. If it has only the new name, saved prompts and old habits that use the old name stop
+working.
+
+The managed skills themselves have only the new name: `~/.claude/skills/paradev/`
+(`paradev:<skill>`), `~/.agents/skills/paradev-<skill>` and `~/.agents/commands/paradev/`.
+Paradev's menus show `superset:<skill>` as an alias of `paradev:<skill>`. Details:
+`docs/plugins.md`.
+
 ## Per-tool notes
 
 - **Codex** layers trusted repo settings from `.codex/config.toml`; launch it normally from the repo
@@ -53,6 +73,17 @@ publishes the selection to `$SUPERSET_HOME_DIR/state/default-*` pointer files. T
 re-read those at every launch (`buildDefaultAccountResolver` in agent-setup), so a switch reaches
 existing terminals the next time the agent starts; a value the user exported by hand always wins.
 Paradev never touches the credential stores; the provider CLIs own every login end to end.
+
+Accounts in Paradev's router come first. They are stored once per person in the router
+(`AGENT_ROUTER_URL`), not on a machine, and host-service's `agentRouter` procedures manage them.
+When the person has a working router account for an agent, host-service writes the router URL to
+`$SUPERSET_HOME_DIR/state/agent-router-<agent>-<organizationId>` and the wrapper sends that agent's
+calls to the router, which tries the person's accounts in order. This includes an agent config with
+its own key or config dir. If the person makes a local login the default,
+`state/agent-local-default-<agent>` exists and the wrapper skips the router. The local profiles below
+are the fallback when there is no router account. Your own `ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`
+always wins. Claude Code shows a notice that claude.ai connectors are off while it uses an API key
+helper.
 
 Because those CLIs read *everything* from their active config dir, a second dir would otherwise
 mean a second, empty setup. `packages/agent-setup/src/provider-profiles.ts` provisions each
@@ -146,13 +177,19 @@ rollout flag: the desktop gates the chat UI and the API gates automation dispatc
 agents and hosts without the new router return an error; these commands never start a terminal.
 Old hosts produce an update instruction instead of falling back to `agents.run`.
 
+`--agent` takes a preset that has a chat harness: `claude`, `codex`, `opencode`, `pi`, `agy`
+(Antigravity) and `pdev`. It also takes the id of an agent config built from one of them, unless its command
+resolves to a preset with no chat harness (a Pi config that runs `omp`). `ACP_HARNESS_BY_PRESET` in `packages/chat/src/core/harness/harness.ts`
+is the list, and the host's copy in `acpCatalogue.ts` must match it.
+
 `sessions read --json` returns the newest page of events, in journal order, with a `nextBefore`
 cursor. To read older events, pass that cursor as JSON to `--before`. `nextBefore` is `null` on the
 oldest page.
 
 A chat session ID identifies the host's journal. A provider session ID identifies the conversation
 inside Claude, Codex, or another ACP agent. `sessions resume --session` accepts the former and
-returns the live chat session ID, which is a new one when the chat had stopped. `sessions import
+returns the live chat session ID. A stopped chat starts again under the same ID; it gets a new one
+only when its agent config is gone or another chat already runs the conversation. `sessions import
 --native-session` accepts the latter, with `--agent`, and adopts that conversation into a new chat.
 `sessions create` always starts a new chat. `sessions send` resumes a stopped chat first and returns
 the session ID the prompt went to. `sessions list` lists Paradev-saved sessions for the workspace;
@@ -199,7 +236,7 @@ to the user’s attention by switching to its workspace. `--target new-tab` cont
 where the pane is created; it does not imply `--show`.
 
 To test in-development *skills* in Claude Code, run `bun run dev:skills`: it
-mirrors this worktree's `plugins/superset` into `~/.claude/skills/superset-dev`
+mirrors this worktree's `plugins/paradev` into `~/.claude/skills/superset-dev`
 (a renamed copy so it doesn't collide with the installed prod `superset` plugin),
 exposing them as `/superset-dev:<skill>`. Re-run after editing a skill, then
 `/reload-plugins`. In production the skills ship inside the real `superset`

@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { useOpenNewSession } from "renderer/hooks/useOpenNewWorkspace";
+import { PARADEV_CLI_FALLBACK_MESSAGE } from "renderer/routes/_authenticated/_dashboard/utils/paradevCliFallback";
 import { useNewWorkspaceDraftStore } from "renderer/stores/new-workspace-draft";
 
 export function useStartCliTour() {
@@ -13,10 +14,10 @@ export function useStartCliTour() {
 			promptDraft: [
 				{
 					type: "text",
-					text: t({
+					text: `${t({
 						message:
-							"Show me what the Paradev CLI can do. Run `superset --help` and `superset schema` to see its commands, then try a few read-only ones on my account: `superset workspaces list`, `superset tasks list`, `superset automations list` and `superset hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything.",
-					}),
+							"Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything.",
+					})} ${t(PARADEV_CLI_FALLBACK_MESSAGE)}`,
 				},
 			],
 		});

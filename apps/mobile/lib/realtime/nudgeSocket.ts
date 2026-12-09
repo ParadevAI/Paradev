@@ -28,20 +28,18 @@ function nudgeUrl(organizationId: string, token: string): string {
 
 /**
  * iOS drops sockets in the background, so this closes there and dials again
- * on return. `onReopen` fires when a socket opens after a failed or dropped one
- * in the foreground: a return from the background already refetches through
- * React Query's focus refetch.
+ * on return. `onOpen` fires each time a socket settles open: what changed
+ * between the last fetch and the subscribe sent nudges no socket heard.
  */
 export function openNudgeSocket(args: {
 	organizationId: string;
 	onMessage: (message: RealtimeNudgeMessage) => void;
-	onReopen: () => void;
+	onOpen: () => void;
 }): () => void {
 	let socket: WebSocket | null = null;
 	let retryTimer: ReturnType<typeof setTimeout> | null = null;
 	let retryMs = MIN_RETRY_MS;
 	let refreshToken = false;
-	let missedNudges = false;
 	let dialing = false;
 	let stopped = false;
 
@@ -55,7 +53,6 @@ export function openNudgeSocket(args: {
 	};
 
 	const fail = () => {
-		missedNudges = true;
 		setRealtimeConnected(false);
 		scheduleRetry();
 	};
@@ -100,8 +97,7 @@ export function openNudgeSocket(args: {
 				if (socket !== next) return;
 				retryMs = MIN_RETRY_MS;
 				setRealtimeConnected(true);
-				if (missedNudges) args.onReopen();
-				missedNudges = false;
+				args.onOpen();
 			}, OPEN_SETTLE_MS);
 		};
 		next.onmessage = (event) => {
@@ -124,7 +120,6 @@ export function openNudgeSocket(args: {
 			retryMs = MIN_RETRY_MS;
 			void connect();
 		} else if (state === "background") {
-			missedNudges = false;
 			drop();
 		}
 	});

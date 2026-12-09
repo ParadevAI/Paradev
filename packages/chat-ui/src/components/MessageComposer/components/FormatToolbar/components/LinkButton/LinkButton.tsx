@@ -58,6 +58,7 @@ export function LinkButton({ active }: { active: boolean }) {
 				align="start"
 				side="top"
 				className="w-72 p-2"
+				aria-label={t({ message: "Link" })}
 				onOpenAutoFocus={(event) => {
 					event.preventDefault();
 					(event.currentTarget as HTMLElement | null)

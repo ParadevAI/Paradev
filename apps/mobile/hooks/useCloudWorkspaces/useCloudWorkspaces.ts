@@ -10,6 +10,7 @@ import { pruneSandboxAccess } from "@/lib/sandbox-access";
 import { apiClient } from "@/lib/trpc/client";
 import { withPendingCloudMoves } from "../useCloudWorkspaceActions/pendingCloudMoves";
 import { reviveCloudWorkspaceRows } from "./reviveCloudWorkspaceRow";
+import { withPendingCloudCreates } from "./stores/pendingCloudCreatesStore";
 
 export type CloudWorkspaceRow = RouterOutputs["cloudWorkspace"]["list"][number];
 
@@ -69,7 +70,10 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 			try {
 				return withPendingCloudMoves(
 					"active",
-					await apiClient.cloudWorkspace.list.query({ organizationId }),
+					withPendingCloudCreates(
+						await apiClient.cloudWorkspace.list.query({ organizationId }),
+						organizationId,
+					),
 				);
 			} catch (error) {
 				if (

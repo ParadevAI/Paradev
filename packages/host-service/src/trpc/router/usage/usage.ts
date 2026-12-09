@@ -19,6 +19,7 @@ import {
 	type OffLoopArgs,
 	type OffLoopSpec,
 } from "../../off-loop";
+import { makeLocalDefault } from "../agent-router/route-state";
 import {
 	provisionClaudeAccount,
 	provisionCodexAccount,
@@ -256,6 +257,7 @@ export const usageRouter = router({
 				}
 			}
 			setDefaultAccountSelection(ctx.db, input.agent, input.selection);
+			await makeLocalDefault(input.agent, ctx.organizationId);
 			// A profile dir is a whole config root, not just a login: without
 			// provisioning, agents launched there lose the user's skills,
 			// plugins, MCP servers and settings along with Superset's lifecycle
@@ -269,7 +271,9 @@ export const usageRouter = router({
 						: provisionCodexAccount(input.selection));
 				} catch (error) {
 					console.warn(
-						`[host-service] provisioning ${input.agent} account ${input.selection} failed (continuing):`,
+						"[host-service] provisioning an account failed, continuing (agent, selection):",
+						input.agent,
+						input.selection,
 						error,
 					);
 				}

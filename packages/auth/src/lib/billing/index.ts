@@ -1,18 +1,20 @@
 export type { OrganizationBilling, PaymentState } from "./autumn/billing-state";
-export type { CloudUsage } from "./autumn/cloud-usage";
+export { catalogAutumnPlans, listRatePerGbHour } from "./autumn/catalog";
+export {
+	type CloudUsage,
+	type CreditsUsd,
+	creditQuoteOf,
+	creditsUsdOf,
+} from "./autumn/cloud-usage";
 export {
 	ensureAutumnCustomer,
 	organizationForStripeCustomer,
 	paidAutumnPlanId,
 } from "./autumn/customer";
-export {
-	ACTIVE_CPU_MINUTES_FEATURE_ID,
-	BOX_GB_MINUTES_FEATURE_ID,
-	ENVIRONMENTS_FEATURE_ID,
-	SEATS_FEATURE_ID,
-} from "./autumn/features";
+export { ENVIRONMENTS_FEATURE_ID, SEATS_FEATURE_ID } from "./autumn/features";
 export {
 	invalidateOrganizationBilling,
+	memberLimitsFromAutumn,
 	organizationBilling,
 	organizationEnvironmentLimitFromAutumn,
 	organizationGatedMachineSizesFromAutumn,
@@ -23,6 +25,7 @@ export {
 	syncOrganizationSubscription,
 } from "./autumn/projection";
 export { autumnBillingRoutes } from "./autumn/routes";
+export { assertSeatAvailable } from "./autumn/seat-limit";
 export { setAutumnSeats } from "./autumn/seats";
 export { seatItem } from "./autumn/subscription-row";
 export { withAutumnBilling } from "./legacy/stripe-routes-shim";

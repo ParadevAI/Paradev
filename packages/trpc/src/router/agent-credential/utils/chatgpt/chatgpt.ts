@@ -68,6 +68,7 @@ const DEAD_SESSION_CODES = new Set([
 	"refresh_token_expired",
 	"refresh_token_reused",
 	"refresh_token_invalidated",
+	"invalid_refresh_token",
 	"invalid_grant",
 ]);
 

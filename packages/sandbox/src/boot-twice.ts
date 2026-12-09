@@ -16,9 +16,11 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+	LEGACY_SAZABI_SENTRY_DSN,
 	renderSandboxConf,
 	SANDBOX_PATHS,
 	SANDBOX_PORTS,
+	SANDBOX_USER,
 } from "@superset/shared/sandbox/contract";
 import { BUNDLE_SRC, PACKAGE_ROOT } from "./build";
 import { discardingSteps, loadAssets, loadSteps } from "./manifest";
@@ -91,6 +93,8 @@ const identity = renderSandboxConf({
 	SUPERSET_SANDBOX_CONTRACT: "1",
 	SUPERSET_BUNDLE_SHA: bundleSha,
 	SUPERSET_API_URL: "https://api.example.invalid",
+	HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
+	HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 	SUPERSET_SANDBOX_WORKSPACE_ID: randomUUID(),
 	SUPERSET_SANDBOX_ORGANIZATION_ID: randomUUID(),
 	SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify([
@@ -140,7 +144,22 @@ try {
 	docker(["exec", "-i", NAME, "bash", "-c", `cat > ${SANDBOX_PATHS.conf}`], {
 		stdin: identity,
 	});
-	const boot = (_n: number) => {
+	// host-service answers before the remaining steps finish; a log read for
+	// what the steps did waits for this boot's steps.end.
+	const waitForSteps = () =>
+		exec(
+			`for i in $(seq 1 3000); do awk '/ boot\\.start/ { d = 0 } / steps\\.end/ { d = 1 } END { exit !d }' ${SANDBOX_PATHS.bootLog} && exit 0; sleep 0.2; done; exit 1`,
+			{ check: false },
+		);
+	const sinceBootStart = (log: string, phase: string) => {
+		const boot = log.split(/(?=^\d+ boot\.start)/m).at(-1) ?? "";
+		const at = (p: string) =>
+			Number(
+				new RegExp(`^(\\d+) ${p.replace(".", "\\.")}\\b`, "m").exec(boot)?.[1],
+			);
+		return at(phase) - at("boot.start");
+	};
+	const boot = (n: number) => {
 		const started = Date.now();
 		bootAsUser();
 		// Wait for host-service (up to 60 s) so the second boot sees a clean run dir cleared by the first.
@@ -148,9 +167,27 @@ try {
 			`for i in $(seq 1 600); do [ -f ${SANDBOX_PATHS.run}/host-service.ready ] && exit 0; sleep 0.1; done; exit 1`,
 			{ check: false },
 		);
-		return Date.now() - started;
+		const elapsed = Date.now() - started;
+		waitForSteps();
+		const log = exec(`cat ${SANDBOX_PATHS.bootLog}`);
+		console.log(
+			`boot ${n}: boot.start to host.ready ${sinceBootStart(log, "host.ready")} ms, to steps.end ${sinceBootStart(log, "steps.end")} ms`,
+		);
+		return elapsed;
 	};
 
+	// The agent-tools drive, stubbed as a directory at its mount path.
+	const stubSha = "f".repeat(64);
+	const writeDrive = () =>
+		exec(
+			`for name in claude pi; do mkdir -p ${SANDBOX_PATHS.agents}/$name/${stubSha} && printf '#!/bin/sh\\necho drive-%s\\n' $name > ${SANDBOX_PATHS.agents}/$name/${stubSha}/$name && chmod 755 ${SANDBOX_PATHS.agents}/$name/${stubSha}/$name; done && printf '%s' '${JSON.stringify(
+				[
+					{ name: "claude", sha: stubSha, bin: "claude" },
+					{ name: "pi", sha: stubSha, bin: "pi" },
+				],
+			)}' > ${SANDBOX_PATHS.agents}/manifest.json`,
+		);
+	writeDrive();
 	const first = boot(1);
 	const log1 = exec(`cat ${SANDBOX_PATHS.bootLog}`);
 	// The image may have been built from an older bundle than the one the
@@ -300,6 +337,18 @@ try {
 		).trim(),
 	);
 
+	expect(
+		"first boot: the home is seeded with Claude's onboarding done, and the desktop config is in the XDG defaults dir",
+		exec(
+			`grep -q hasCompletedOnboarding ${SANDBOX_PATHS.home}/.claude.json && [ -f ${SANDBOX_PATHS.xdgDefaults}/xfce4/terminal/terminalrc ] && [ ! -e ${SANDBOX_PATHS.home}/.config/xfce4/terminal/terminalrc ] && echo ok`,
+			{ check: false },
+		).trim() === "ok",
+	);
+	exec(
+		`echo '/* the person */' >> ${SANDBOX_PATHS.home}/.config/gtk-3.0/gtk.css`,
+		{ user: SANDBOX_USER },
+	);
+
 	// Second boot: stop everything the way a wake would (no processes survive), then boot again.
 	exec(
 		`pkill -u ubuntu -TERM || true; sleep 1; pkill -u ubuntu -KILL || true; pkill -x Xvnc || true; rm -rf ${SANDBOX_PATHS.run}`,
@@ -320,12 +369,19 @@ try {
 	);
 	expect("second boot: nothing fetched", !/fetched \//.test(log2));
 	expect("second boot: every step skipped", !/step \S+ running/.test(log2));
-	const binaries = exec(
-		"claude --version && superset --version && echo binaries-ok",
-		{ user: "ubuntu", check: false },
-	);
 	expect(
-		"second boot: claude and superset still run from the media dir",
+		"second boot: nothing seeded, and the person's edit is kept",
+		!/seeded \//.test(log2) &&
+			/the person/.test(
+				exec(`cat ${SANDBOX_PATHS.home}/.config/gtk-3.0/gtk.css`),
+			),
+	);
+	const binaries = exec("superset --version && echo binaries-ok", {
+		user: "ubuntu",
+		check: false,
+	});
+	expect(
+		"second boot: superset still runs from the media dir",
 		/binaries-ok/.test(binaries),
 		binaries.trim().replace(/\n/g, " | "),
 	);
@@ -343,54 +399,79 @@ try {
 	expect(
 		"second boot: checkout marker respected",
 		/checkout\.(skipped|fetched|cloned)/.test(log2),
-		log2.match(/checkout\..*/)?.[0],
+		log2.match(/checkout\.(fetched|cloned|skipped|\S+\.failed).*/)?.[0],
 	);
 	console.log(`\nboot log (second boot):\n${log2}`);
 
-	// The agent-tools drive, stubbed as a directory at its mount path: the
-	// listed agent is linked from it, and a session without it falls back to
-	// the image's agents rather than to links that point nowhere.
-	const stop = () =>
+	expect(
+		"drive: listed agents linked",
+		/agents\.linked 2/.test(log2) &&
+			/drive-claude/.test(exec("claude", { check: false, user: "ubuntu" })) &&
+			/drive-pi/.test(exec("pi", { check: false, user: "ubuntu" })),
+		log2.match(/agents\..*/)?.[0],
+	);
+
+	// A fork inherits a checkout with no marker. Its origin names the same
+	// repository in another case: fetch into it and keep what the golden
+	// installed. Another repository: reclone.
+	const bootFromInherited = (n: number, origin: string) => {
 		exec(
-			`pkill -u ubuntu -TERM || true; sleep 1; pkill -u ubuntu -KILL || true; pkill -x Xvnc || true; rm -rf ${SANDBOX_PATHS.run}`,
+			`pkill -u ubuntu -TERM || true; sleep 1; pkill -u ubuntu -KILL || true; pkill -x Xvnc || true; rm -rf ${SANDBOX_PATHS.run} ${SANDBOX_PATHS.checkouts}/@root; : > ${SANDBOX_PATHS.bootLog}`,
 			{ check: false },
 		);
-	const stubSha = "f".repeat(64);
-	stop();
-	exec(
-		`: > ${SANDBOX_PATHS.bootLog}; mkdir -p ${SANDBOX_PATHS.agents}/claude/${stubSha} && printf '#!/bin/sh\\necho drive-claude\\n' > ${SANDBOX_PATHS.agents}/claude/${stubSha}/claude && chmod 755 ${SANDBOX_PATHS.agents}/claude/${stubSha}/claude && printf '%s' '${JSON.stringify([{ name: "claude", sha: stubSha, bin: "claude" }])}' > ${SANDBOX_PATHS.agents}/manifest.json`,
+		exec(
+			`git -C ${SANDBOX_PATHS.workspace} remote set-url origin ${origin} && mkdir -p ${SANDBOX_PATHS.workspace}/node_modules/.golden && touch ${SANDBOX_PATHS.workspace}/node_modules/.golden/kept`,
+			{ user: "ubuntu" },
+		);
+		boot(n);
+		exec(
+			`for i in $(seq 1 1200); do [ -f ${SANDBOX_PATHS.run}/checkout.ready ] && exit 0; sleep 0.1; done`,
+			{ check: false },
+		);
+		return {
+			checkout: exec(`cat ${SANDBOX_PATHS.bootLog}`).match(
+				/checkout\.(fetched|cloned|skipped|\S+\.failed).*/,
+			)?.[0],
+			kept: /kept/.test(
+				exec(`ls ${SANDBOX_PATHS.workspace}/node_modules/.golden`, {
+					check: false,
+				}),
+			),
+		};
+	};
+	const sameRepo = bootFromInherited(
+		3,
+		"https://GitHub.com/ParadevAI/Paradev/",
 	);
-	boot(3);
-	const logDrive = exec(`cat ${SANDBOX_PATHS.bootLog}`);
 	expect(
-		"drive: listed agent linked",
-		/agents\.linked 1/.test(logDrive) &&
-			/drive-claude/.test(exec("claude", { check: false, user: "ubuntu" })),
-		logDrive.match(/agents\..*/)?.[0],
+		"inherited checkout of the same repository in another case: fetched, node_modules kept",
+		/^checkout\.fetched /.test(sameRepo.checkout ?? "") && sameRepo.kept,
+		`${sameRepo.checkout}; node_modules kept: ${sameRepo.kept}`,
 	);
-	stop();
-	exec(`: > ${SANDBOX_PATHS.bootLog}; rm -rf ${SANDBOX_PATHS.agents}`);
-	const noDriveExit = bootAsUser();
+	const otherRepo = bootFromInherited(
+		4,
+		"https://github.com/paradevai/paradev-other.git",
+	);
+	expect(
+		"inherited checkout of another repository: recloned",
+		/^checkout\.cloned /.test(otherRepo.checkout ?? "") && !otherRepo.kept,
+		`${otherRepo.checkout}; node_modules kept: ${otherRepo.kept}`,
+	);
+
+	// Without the drive the box has no agents: the boot is refused before
+	// host-service starts, so the open fails.
 	exec(
-		`for i in $(seq 1 600); do [ -f ${SANDBOX_PATHS.run}/host-service.ready ] && exit 0; sleep 0.1; done; exit 1`,
+		`pkill -u ubuntu -TERM || true; sleep 1; pkill -u ubuntu -KILL || true; pkill -x Xvnc || true; rm -rf ${SANDBOX_PATHS.run}; : > ${SANDBOX_PATHS.bootLog}; rm -rf ${SANDBOX_PATHS.agents}`,
 		{ check: false },
 	);
+	bootAsUser();
 	const logNoDrive = exec(`cat ${SANDBOX_PATHS.bootLog}`);
 	expect(
-		"no drive: boot exits 0 and host-service ready",
-		/exit=0/.test(noDriveExit) && /host\.ready/.test(logNoDrive),
+		"no drive: boot refused before host-service starts",
+		/boot\.refused/.test(logNoDrive) && !/host\.exec/.test(logNoDrive),
+		logNoDrive.match(/boot\.refused.*/)?.[0],
 	);
-	expect(
-		"no drive: stamped unavailable",
-		/agents\.unavailable/.test(logNoDrive),
-	);
-	expect(
-		"no drive: image claude back on PATH",
-		exec("readlink -f /usr/local/bin/claude", { check: false }).startsWith(
-			SANDBOX_PATHS.media,
-		),
-		exec("readlink -f /usr/local/bin/claude", { check: false }).trim(),
-	);
+	writeDrive();
 
 	// Third boot, with host-service deliberately broken: the box must stay
 	// alive, the desktop must still come up, and the log must say so.

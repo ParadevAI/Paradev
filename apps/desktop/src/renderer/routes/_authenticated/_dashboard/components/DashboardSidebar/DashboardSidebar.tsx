@@ -23,20 +23,20 @@ import { UpdatesPill } from "renderer/components/UpdatesPill";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { useParadevShell } from "renderer/hooks/useParadevShell";
-import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
+import { useUserPreferences } from "renderer/hooks/useUserPreferences";
 import { useHotkeyDisplay } from "renderer/hotkeys";
+import { ChatsSidebar } from "renderer/routes/_authenticated/_dashboard/chats/components/ChatsSidebar";
 import { ParadevAnywhereButton } from "renderer/routes/_authenticated/_dashboard/components/ParadevAnywhereButton";
 import { OrganizationDropdown } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/OrganizationDropdown";
 import { useIsChatSection } from "renderer/routes/_authenticated/_dashboard/hooks/useIsChatSection";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { useNotificationStore } from "renderer/stores/notifications";
 import { useReleaseNotesCardStore } from "renderer/stores/release-notes-card";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
-import { useV2NotificationStore } from "renderer/stores/v2-notifications";
 import { DashboardSidebarBulkActions } from "./components/DashboardSidebarBulkActions";
 import { DashboardSidebarBulkDeleteMount } from "./components/DashboardSidebarBulkDeleteMount";
-import { DashboardSidebarChannelsSection } from "./components/DashboardSidebarChannelsSection";
-import { DashboardSidebarDevsSection } from "./components/DashboardSidebarDevsSection";
+import { DashboardSidebarCollapsible } from "./components/DashboardSidebarCollapsible";
 import { DashboardSidebarGithubNotice } from "./components/DashboardSidebarGithubNotice";
 import { DashboardSidebarHeader } from "./components/DashboardSidebarHeader";
 import { DashboardSidebarHiddenProjects } from "./components/DashboardSidebarHiddenProjects";
@@ -48,7 +48,7 @@ import { DashboardSidebarSessionsSection } from "./components/DashboardSidebarSe
 import { DashboardSidebarShellHeader } from "./components/DashboardSidebarShellHeader";
 import { DashboardSidebarWorkspacesHeader } from "./components/DashboardSidebarWorkspacesHeader";
 import { useGettingStartedCard } from "./components/GettingStartedCard";
-import { useV2SetupScriptCard } from "./components/V2SetupScriptCard";
+import { useSetupScriptCard } from "./components/SetupScriptCard";
 import {
 	getBlockedDragProps,
 	useBlockedDragNotice,
@@ -65,11 +65,12 @@ import {
 	DashboardSidebarWorkspaceStatusProvider,
 	type SidebarStatusWorkspaceRef,
 } from "./providers/DashboardSidebarWorkspaceStatusProvider";
-import type {
-	DashboardSidebarProject,
-	DashboardSidebarWorkspace,
-} from "./types";
-import { filterDashboardSidebarProjects } from "./utils/filterDashboardSidebarProjects";
+import type { DashboardSidebarProject } from "./types";
+import { collectSelectableWorkspaceIds } from "./utils/collectSelectableWorkspaceIds";
+import {
+	filterDashboardSidebarHiddenProjects,
+	filterDashboardSidebarProjects,
+} from "./utils/filterDashboardSidebarProjects";
 import {
 	filterDashboardSidebarProjectsByHost,
 	matchesHostFilter,
@@ -190,8 +191,10 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	const isSettingsOpen = !!matchRoute({ to: "/settings", fuzzy: true });
 	const footerRef = useRef<HTMLDivElement>(null);
 	const { activeHostUrl } = useLocalHostService();
-	const v2RouteMatch = matchRoute({ to: "/v2-workspace/$workspaceId" });
-	const activeV2WorkspaceId = v2RouteMatch ? v2RouteMatch.workspaceId : null;
+	const workspaceRouteMatch = matchRoute({ to: "/workspace/$workspaceId" });
+	const activeWorkspaceId = workspaceRouteMatch
+		? workspaceRouteMatch.workspaceId
+		: null;
 	const isParadevShell = useParadevShell();
 	const isChatSection = useIsChatSection();
 	const workspacesListCollapsed = useSidebarSectionsCollapseStore(
@@ -201,7 +204,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		preferences,
 		setSidebarProjectSortMode,
 		setSidebarProjectHostFilter,
-	} = useV2UserPreferences();
+	} = useUserPreferences();
 	const sortMode = preferences.sidebarProjectSortMode;
 	// The icon rail has no control for the filter, so it rests there.
 	const hostFilter =
@@ -276,8 +279,19 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		() => displayedGroups.map((project) => project.id),
 		[displayedGroups],
 	);
+	const displayedHiddenProjects = useMemo(
+		() =>
+			filterDashboardSidebarHiddenProjects(hiddenProjects, projectFilterQuery),
+		[hiddenProjects, projectFilterQuery],
+	);
 	const trimmedFilterQuery = projectFilterQuery.trim();
 	const isFilterActive = trimmedFilterQuery !== "" || hostFilter !== "all";
+	const isHiddenProjectMatchShown =
+		trimmedFilterQuery !== "" &&
+		!workspacesListCollapsed &&
+		displayedHiddenProjects.length > 0;
+	const hasNoMatches =
+		displayedGroups.length === 0 && !isHiddenProjectMatchShown;
 	// The sort modes only reorder rows inside a project, so the project list
 	// is still the manual order and stays draggable; only a filter, which
 	// hides projects outright, makes a project drop unsafe to commit.
@@ -301,35 +315,27 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		sessionChildren,
 		{ revealCollapsed: !isFilterActive, pinnedWorkspaces },
 	);
-	// Scoped to what the filter actually shows — select-all and range-select
-	// must not reach rows the filter is hiding.
-	const selectableWorkspaceIds = useMemo(() => {
-		const ids = new Set<string>();
-		const addWorkspace = (workspace: DashboardSidebarWorkspace) => {
-			if (
-				workspace.type === "worktree" &&
-				workspace.pendingTransaction?.type !== "insert"
-			) {
-				ids.add(workspace.id);
-			}
-		};
-		for (const project of displayedGroups) {
-			for (const child of project.children) {
-				if (child.type === "workspace") {
-					addWorkspace(child.workspace);
-					continue;
-				}
-				// Members of collapsed groups are hidden and unclickable; keeping
-				// them selected would leave invisible rows armed for bulk actions
-				// (including Delete), so collapsing prunes them from the selection.
-				if (child.section.isCollapsed) continue;
-				for (const workspace of child.section.workspaces) {
-					addWorkspace(workspace);
-				}
-			}
-		}
-		return ids;
-	}, [displayedGroups]);
+	const sessionsLaneCollapsed = useSidebarSectionsCollapseStore(
+		(s) => s.collapsed.sessions,
+	);
+	// Scoped to what the sidebar actually shows: select-all and range-select
+	// must not reach rows a filter or a collapse is hiding.
+	const selectableWorkspaceIds = useMemo(
+		() =>
+			collectSelectableWorkspaceIds([
+				{ isCollapsed: sessionsLaneCollapsed, children: sessionChildren },
+				...displayedGroups.map((project) => ({
+					isCollapsed: workspacesListCollapsed || project.isCollapsed,
+					children: project.children,
+				})),
+			]),
+		[
+			displayedGroups,
+			sessionChildren,
+			sessionsLaneCollapsed,
+			workspacesListCollapsed,
+		],
+	);
 
 	// Every workspace the sidebar can render (pinned, sessions, project rows) —
 	// the status provider fans out bindings queries and event subscriptions for
@@ -337,14 +343,14 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	// don't churn per keystroke.
 	const { workspaces: cloudWorkspaces, isFresh: isCloudListFresh } =
 		useCloudWorkspaces();
-	const pruneWorkspaceSeen = useV2NotificationStore(
+	const pruneWorkspaceSeen = useNotificationStore(
 		(state) => state.pruneWorkspaceSeen,
 	);
 	useEffect(() => {
 		if (!cloudWorkspaces || !isCloudListFresh) return;
 		const live = new Set(cloudWorkspaces.map((cloud) => cloud.id));
 		for (const id of Object.keys(
-			useV2NotificationStore.getState().workspaceSeenAt,
+			useNotificationStore.getState().workspaceSeenAt,
 		)) {
 			if (!live.has(id)) pruneWorkspaceSeen(id);
 		}
@@ -374,12 +380,12 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		return [...byId.values()];
 	}, [pinnedWorkspaces, sessionWorkspaces, orderedGroups, cloudWorkspaces]);
 
-	const activeV2Project = useMemo(() => {
-		if (!activeV2WorkspaceId) return null;
+	const activeProject = useMemo(() => {
+		if (!activeWorkspaceId) return null;
 		// A pinned active workspace renders outside its project group, so
 		// resolve its project by id instead.
 		const pinned = pinnedWorkspaces.find(
-			(workspace) => workspace.id === activeV2WorkspaceId,
+			(workspace) => workspace.id === activeWorkspaceId,
 		);
 		if (pinned) {
 			return groups.find((project) => project.id === pinned.projectId) ?? null;
@@ -388,27 +394,27 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			for (const child of project.children) {
 				if (
 					child.type === "workspace" &&
-					child.workspace.id === activeV2WorkspaceId
+					child.workspace.id === activeWorkspaceId
 				) {
 					return project;
 				}
 				if (child.type === "section") {
 					for (const ws of child.section.workspaces) {
-						if (ws.id === activeV2WorkspaceId) return project;
+						if (ws.id === activeWorkspaceId) return project;
 					}
 				}
 			}
 		}
 		return null;
-	}, [groups, pinnedWorkspaces, activeV2WorkspaceId]);
+	}, [groups, pinnedWorkspaces, activeWorkspaceId]);
 
 	// Ordered by priority for the single card slot below — blocking first,
 	// then actionable, then nags.
 	const paymentFailedCard = usePaymentFailedCard({ surface: "v2" });
-	const setupScriptCard = useV2SetupScriptCard({
+	const setupScriptCard = useSetupScriptCard({
 		hostUrl: activeHostUrl,
-		projectId: activeV2Project?.id ?? null,
-		projectName: activeV2Project?.name ?? null,
+		projectId: activeProject?.id ?? null,
+		projectName: activeProject?.name ?? null,
 	});
 	const gettingStartedCard = useGettingStartedCard();
 	const releaseNotesCard = useReleaseNotesCard();
@@ -427,13 +433,11 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 
 	const workspaceList = (
 		<>
-			{(isCollapsed || !workspacesListCollapsed) && (
-				<DashboardSidebarPinnedSection
-					pinnedWorkspaces={displayedPinnedWorkspaces}
-					isCollapsed={isCollapsed}
-					onWorkspaceHover={refreshWorkspacePullRequest}
-				/>
-			)}
+			<DashboardSidebarPinnedSection
+				pinnedWorkspaces={displayedPinnedWorkspaces}
+				isCollapsed={isCollapsed}
+				onWorkspaceHover={refreshWorkspacePullRequest}
+			/>
 			<DashboardSidebarSessionsSection
 				sessionWorkspaces={displayedSessionWorkspaces}
 				isCollapsed={isCollapsed}
@@ -445,7 +449,10 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			/>
 			{!isCollapsed && (
 				<div className="mt-3 first:mt-0">
-					<DashboardSidebarBulkActions projects={orderedGroups}>
+					<DashboardSidebarBulkActions
+						projects={orderedGroups}
+						sessionChildren={sessionChildren}
+					>
 						<DashboardSidebarWorkspacesHeader
 							sortMode={sortMode}
 							onSortModeChange={setSidebarProjectSortMode}
@@ -457,7 +464,9 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 					</DashboardSidebarBulkActions>
 				</div>
 			)}
-			{(isCollapsed || !workspacesListCollapsed) && (
+			<DashboardSidebarCollapsible
+				isCollapsed={!isCollapsed && workspacesListCollapsed}
+			>
 				<SortableContext
 					items={displayedProjectIds}
 					strategy={verticalListSortingStrategy}
@@ -474,14 +483,14 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 						/>
 					))}
 				</SortableContext>
-			)}
-			{!isCollapsed && !workspacesListCollapsed && (
-				<DashboardSidebarHiddenProjects
-					projects={hiddenProjects}
-					onShow={showHiddenProject}
-				/>
-			)}
-			{!isCollapsed && isFilterActive && displayedGroups.length === 0 && (
+				{!isCollapsed && (
+					<DashboardSidebarHiddenProjects
+						projects={displayedHiddenProjects}
+						onShow={showHiddenProject}
+					/>
+				)}
+			</DashboardSidebarCollapsible>
+			{!isCollapsed && isFilterActive && hasNoMatches && (
 				<div className="select-text cursor-text px-4 py-2 text-xs text-muted-foreground">
 					{trimmedFilterQuery !== ""
 						? t({
@@ -511,14 +520,14 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	return (
 		<DashboardSidebarSelectionProvider
 			availableWorkspaceIds={selectableWorkspaceIds}
-			activeWorkspaceId={activeV2WorkspaceId}
+			activeWorkspaceId={activeWorkspaceId}
 		>
 			<DashboardSidebarBulkDeleteMount />
 			<DashboardSidebarSectionRenameProvider>
 				<DashboardSidebarHoverProvider>
 					<DashboardSidebarWorkspaceStatusProvider
 						workspaces={statusWorkspaces}
-						activeWorkspaceId={activeV2WorkspaceId}
+						activeWorkspaceId={activeWorkspaceId}
 					>
 						{/* Port data comes from the single DashboardSidebarPortsProvider in the
 						    dashboard layout, which wraps this sidebar. */}
@@ -535,18 +544,16 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 							>
 								{isParadevShell ? (
 									!isCollapsed && (
-										<div className="flex h-full flex-col">
+										<div
+											className="flex h-full flex-col"
+											data-workspace-selection-surface
+										>
 											{!isChatSection && <DashboardSidebarShellHeader />}
 											<OverflowFadeContainer
 												fadeEdges={["top", "bottom"]}
 												className="flex-1 overflow-y-auto hide-scrollbar"
 											>
-												{isChannelsEnabled && isChatSection && (
-													<>
-														<DashboardSidebarChannelsSection />
-														<DashboardSidebarDevsSection />
-													</>
-												)}
+												{isChannelsEnabled && isChatSection && <ChatsSidebar />}
 												{!isChatSection && (
 													<>
 														<DashboardSidebarGithubNotice
@@ -561,7 +568,10 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 										</div>
 									)
 								) : (
-									<div className="flex h-full flex-col border-r border-border bg-sidebar dark:bg-muted/35">
+									<div
+										className="flex h-full flex-col border-r border-border bg-sidebar dark:bg-muted/35"
+										data-workspace-selection-surface
+									>
 										<DashboardSidebarHeader isCollapsed={isCollapsed} />
 
 										<OverflowFadeContainer
@@ -572,12 +582,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 												status={githubStatus}
 												isCollapsed={isCollapsed}
 											/>
-											{isChannelsEnabled && !isCollapsed && (
-												<>
-													<DashboardSidebarChannelsSection />
-													<DashboardSidebarDevsSection />
-												</>
-											)}
+											{isChannelsEnabled && !isCollapsed && <ChatsSidebar />}
 											{workspaceList}
 										</OverflowFadeContainer>
 										{cardSlot}

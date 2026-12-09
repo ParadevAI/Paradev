@@ -9,26 +9,40 @@ import {
 	CLOUD_AGENT_PROMPT_MAX_LENGTH,
 	supportsCloudAgentChat,
 } from "@superset/shared/cloud-agent-launch";
-import { SUPERSET_USER_ID_HEADER } from "@superset/shared/host-routing";
+import {
+	SUPERSET_LAUNCH_SOURCE_HEADER,
+	SUPERSET_USER_ID_HEADER,
+} from "@superset/shared/host-routing";
 import { and, eq } from "drizzle-orm";
 import { resolveMachineSize } from "../../lib/billing/plan";
 import { cloudAccess } from "../../lib/cloud-guards";
 import {
+	boxVcpus,
 	environmentRepositoryRows,
 	primaryRepository,
 	SandboxUnavailableError,
 	sandboxHostSecretFor,
 } from "../../lib/sandbox";
 import { acpChatEnabled } from "../../lib/user-settings";
+import {
+	AUTOMATION_CREATE,
+	sendCloudWorkspaceCreated,
+	sendCloudWorkspaceCreateFailed,
+} from "../cloud-workspace/activation";
+import { assertMayBoot } from "../cloud-workspace/meter";
 import { startCloudWorkspace } from "../cloud-workspace/start";
-import { transitionCloudWorkspace } from "../cloud-workspace/transition";
+import { failCloudWorkspace } from "../cloud-workspace/transition";
 import {
 	markSandboxUnavailable,
 	wakeCloudWorkspace,
 } from "../cloud-workspace/wake";
 import type { DispatchableAutomation } from "./dispatch";
 import { launchAgentSession } from "./hostSession";
-import { hostServiceMutation, hostServiceQuery } from "./relay-client";
+import {
+	HostTimeoutError,
+	hostServiceMutation,
+	hostServiceQuery,
+} from "./relay-client";
 import {
 	type AgentRunResult,
 	nonForkPullRequest,
@@ -85,9 +99,13 @@ export async function runInCloud(
 		return launchAgentSession(
 			{
 				mutation: <TOutput>(procedure: string, input: object) =>
-					hostServiceMutation<object, TOutput>(target, procedure, input),
+					sandboxAnswer(
+						hostServiceMutation<object, TOutput>(target, procedure, input),
+					),
 				query: <TOutput>(procedure: string, input: object) =>
-					hostServiceQuery<object, TOutput>(target, procedure, input),
+					sandboxAnswer(
+						hostServiceQuery<object, TOutput>(target, procedure, input),
+					),
 			},
 			{
 				workspaceId: launch.row.id,
@@ -132,8 +150,22 @@ export async function runInCloud(
 			if (bound.length === 0)
 				throw new RunFailure("automation run is no longer dispatching", null);
 		},
+	}).catch((error: unknown) => {
+		sendCloudWorkspaceCreateFailed({
+			userId: automation.ownerUserId,
+			organizationId: automation.organizationId,
+			origin: AUTOMATION_CREATE,
+			error,
+		});
+		throw error;
 	});
 	placed({ cloudWorkspaceId: created.id });
+	void sendCloudWorkspaceCreated({
+		userId: automation.ownerUserId,
+		workspace: created,
+		origin: AUTOMATION_CREATE,
+		agent: automation.agent,
+	});
 	if (automation.cloudWorkspaceId) {
 		await replacePin(
 			automation.id,
@@ -144,6 +176,14 @@ export async function runInCloud(
 		await pinCreatedWorkspace(automation.id, { cloudWorkspaceId: created.id });
 	}
 	return null;
+}
+
+/** A sandbox that goes silent is a cloud workspace that was not ready, not a device to check. */
+export function sandboxAnswer<T>(call: Promise<T>): Promise<T> {
+	return call.catch((err) => {
+		if (!(err instanceof HostTimeoutError)) throw err;
+		throw new RunFailure(err.message, "cloud_not_ready");
+	});
 }
 
 function withDeadline<T>(work: Promise<T>): Promise<T> {
@@ -186,6 +226,7 @@ async function prepareLaunch({
 		const headers = {
 			authorization: `Bearer ${await sandboxHostSecretFor(pinned.row.id)}`,
 			[SUPERSET_USER_ID_HEADER]: automation.ownerUserId,
+			[SUPERSET_LAUNCH_SOURCE_HEADER]: "automation",
 		};
 		// Listing the agents adds the built-in ones. Without this, `agents.run` fails
 		// on a box that never ran an agent.
@@ -253,7 +294,7 @@ async function assertOwnerMayUseCloud(
 }
 
 /** The pinned cloud workspace, awake, or null when it is gone. */
-async function reachablePin(
+export async function reachablePin(
 	cloudWorkspaceId: string,
 ): Promise<{ row: CloudWorkspaceRow; hostTarget: string } | null> {
 	const row = await db.query.cloudWorkspaces.findFirst({
@@ -264,10 +305,11 @@ async function reachablePin(
 	}
 	if (row.status === "provisioning") {
 		if (Date.now() - row.createdAt.getTime() > STRANDED_PROVISIONING_MS) {
-			await transitionCloudWorkspace({
-				id: row.id,
+			await failCloudWorkspace({
+				scope: { cloudWorkspaceId: row.id, organizationId: row.organizationId },
 				from: ["provisioning"],
-				to: "failed",
+				reason: "create_failed",
+				error: new Error("A pinned workspace stayed in provisioning"),
 			});
 			return null;
 		}
@@ -275,6 +317,9 @@ async function reachablePin(
 			"the pinned cloud workspace is still provisioning",
 			"cloud_not_ready",
 		);
+	}
+	if (row.status === "asleep") {
+		await assertMayBoot(row.organizationId, await boxVcpus(row));
 	}
 	try {
 		const { hostTarget } = await wakeCloudWorkspace(row);

@@ -232,14 +232,14 @@ export class SelfUpdater {
 		);
 		if (!result.ok) {
 			this.fail(
-				tail(result.stderr || result.stdout) || "superset update failed",
+				tail(result.stderr || result.stdout) || "paradev update failed",
 			);
 			return;
 		}
 		const parsed = parseUpdateOutput(result.stdout);
 		if (!parsed) {
 			this.fail(
-				`unexpected output from superset update: ${tail(result.stdout)}`,
+				`unexpected output from paradev update: ${tail(result.stdout)}`,
 			);
 			return;
 		}

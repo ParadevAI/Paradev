@@ -1,9 +1,9 @@
 import { db } from "@superset/db/client";
 import { cloudWorkspaces } from "@superset/db/schema";
 import { eq } from "drizzle-orm";
+import { logControl } from "../../lib/control-log";
 import { detachAll, reapOrphanFiles } from "../../lib/files";
 import {
-	deleteSandbox,
 	describeSandbox,
 	rerunBoxStartHook,
 	runBoxArchiveHook,
@@ -11,8 +11,8 @@ import {
 	stopSandbox,
 } from "../../lib/sandbox";
 import { publishCloudWorkspaceJob } from "./jobs";
-import { queueSettleWorkspace, settleWorkspaceNow } from "./meter";
-import { recordSandboxAsleep } from "./sandbox-sleep";
+import { queueSettleWorkspace } from "./meter";
+import { recordBoxStopped } from "./sandbox-sleep";
 
 /** How long an archived workspace keeps its box running, so an undo finds it live. */
 export const ARCHIVE_STOP_DELAY_SECONDS = 60;
@@ -23,6 +23,7 @@ export interface ReapArchivedCloudWorkspaceInput {
 	cloudWorkspaceId: string;
 	/** The archive this reap belongs to; a later archive queues its own. */
 	archivedAt: string;
+	/** `delete` only arrives from archives queued before the cleanup job; drop it 7 days after deploy. */
 	stage: "stop" | "delete";
 }
 
@@ -47,7 +48,7 @@ function findRow(id: string) {
 }
 
 /**
- * Runs the repository's cloud `[archive]` on the still-running box, so what
+ * Runs the workspace's cloud `[archive]` on the still-running box, so what
  * its `setup` created outside the box is released. Best effort: the stop
  * goes ahead whatever happens. Returns false when the workspace was
  * unarchived while the hook ran, so the caller must not stop the box.
@@ -82,25 +83,31 @@ async function runArchiveHook(
 
 export async function reapArchivedCloudWorkspace(
 	input: ReapArchivedCloudWorkspaceInput,
-): Promise<"stopped" | "reaped" | "skipped"> {
+): Promise<"stopped" | "skipped"> {
 	const row = await findRow(input.cloudWorkspaceId);
 	if (!isStillArchived(row, input)) {
 		return "skipped";
 	}
 	if (input.stage === "delete") {
-		await settleWorkspaceNow(row.id).catch((error) =>
-			console.error(`[cloud-workspace] ${row.id} final settle failed`, error),
+		console.log(
+			`[cloud-workspace] ${row.id} reap delete left to the cleanup job (rule 1)`,
 		);
-		await deleteSandbox(row.providerSandboxId);
-		await reapWorkspaceFiles(row.id);
-		return "reaped";
+		return "skipped";
 	}
 	if (!(await runArchiveHook(row, input))) return "skipped";
 	const stopped = await stopSandbox(row.providerSandboxId);
-	await recordSandboxAsleep(row.id, {
-		sessionId: stopped.sessionId ?? row.sandboxSessionId,
-	});
+	await recordBoxStopped(
+		{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
+		{
+			sessionId: stopped.sessionId ?? row.sandboxSessionId,
+			reason: "archived",
+		},
+	);
 	await queueSettleWorkspace(row.id);
+	logControl("archive.stopped", {
+		cloudWorkspaceId: row.id,
+		organizationId: row.organizationId,
+	});
 	return "stopped";
 }
 
@@ -132,15 +139,17 @@ function queueReapStage(
 }
 
 /**
- * Stops the box after a short delay, and deletes it once the grace period is over.
- * Throws only when the delete could not be queued; a stop that could not be
- * queued happens now instead.
+ * Stops the box after a short delay; a stop that could not be queued happens
+ * now instead. The cleanup job deletes the box once the grace period is over.
  */
 export async function queueReap(
 	input: Omit<ReapArchivedCloudWorkspaceInput, "stage">,
-	box: { providerSandboxId: string; sandboxSessionId: string | null },
+	box: {
+		organizationId: string;
+		providerSandboxId: string;
+		sandboxSessionId: string | null;
+	},
 ): Promise<void> {
-	await queueReapStage({ ...input, stage: "delete" }, ARCHIVE_GRACE_SECONDS);
 	await queueReapStage(
 		{ ...input, stage: "stop" },
 		ARCHIVE_STOP_DELAY_SECONDS,
@@ -150,8 +159,15 @@ export async function queueReap(
 			error,
 		);
 		const stopped = await stopSandbox(box.providerSandboxId);
-		await recordSandboxAsleep(input.cloudWorkspaceId, {
-			sessionId: stopped.sessionId ?? box.sandboxSessionId,
-		});
+		await recordBoxStopped(
+			{
+				cloudWorkspaceId: input.cloudWorkspaceId,
+				organizationId: box.organizationId,
+			},
+			{
+				sessionId: stopped.sessionId ?? box.sandboxSessionId,
+				reason: "archived",
+			},
+		);
 	});
 }

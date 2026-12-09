@@ -100,6 +100,10 @@ export function Pane<TData>({
 	const { t } = useLingui();
 	const isCards = usePaneAppearance() === "cards";
 	const flush = usePaneFlush();
+	const minimumSizeClassName =
+		isCards && parentDirection === null
+			? "min-h-[160px] min-w-0"
+			: PANE_MIN_SIZE_CLASS_NAME;
 	const definition = registry[pane.kind];
 
 	const tabs = store.getState().tabs;
@@ -267,21 +271,28 @@ export function Pane<TData>({
 			if (focusHandlerRef.current === focus) focusHandlerRef.current = null;
 		};
 	}, []);
-	const focusRequestSeq = useStore(store, (s) =>
-		s.focusRequest?.paneId === pane.id ? s.focusRequest.seq : null,
+	const focusRequest = useStore(store, (s) =>
+		s.focusRequest?.paneId === pane.id ? s.focusRequest : null,
 	);
 	useEffect(() => {
-		if (focusRequestSeq === null) return;
+		if (focusRequest === null) return;
 		// After paint, so a pane that only just mounted can take focus.
 		const frame = requestAnimationFrame(() => {
-			store.getState().clearFocusRequest(focusRequestSeq);
+			store.getState().clearFocusRequest(focusRequest.seq);
 			const root = dropRef.current;
 			if (!root || root.contains(document.activeElement)) return;
+			const active = document.activeElement;
+			if (
+				focusRequest.onlyIfNothingFocused &&
+				active &&
+				active !== document.body
+			)
+				return;
 			if (focusHandlerRef.current) focusHandlerRef.current();
 			else root.focus({ preventScroll: true });
 		});
 		return () => cancelAnimationFrame(frame);
-	}, [focusRequestSeq, store]);
+	}, [focusRequest, store]);
 
 	// Merge refs: connectDrop needs a node, and we need dropRef for rect calculations
 	const setRefs = useCallback(
@@ -322,8 +333,8 @@ export function Pane<TData>({
 					// holds both the header's absolute popovers and the pane's banners.
 					className={
 						isCards
-							? `@container/pane-header relative flex h-full w-full ${PANE_MIN_SIZE_CLASS_NAME} flex-col overflow-hidden bg-background outline-none${flush ? "" : " rounded-[10px] border border-border"}`
-							: `@container/pane-header relative flex h-full w-full ${PANE_MIN_SIZE_CLASS_NAME} flex-col overflow-hidden border-2 outline-none transition-colors duration-150 ${
+							? `@container/pane-header relative flex h-full w-full ${minimumSizeClassName} flex-col overflow-hidden bg-background outline-none${flush ? "" : " rounded-[10px] border border-border"}`
+							: `@container/pane-header relative flex h-full w-full ${minimumSizeClassName} flex-col overflow-hidden border-2 outline-none transition-colors duration-150 ${
 									isActive && parentDirection !== null
 										? "border-primary/15"
 										: "border-transparent"

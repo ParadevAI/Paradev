@@ -8,6 +8,8 @@
  *   bun run assets host-service      the runtime tarball from this checkout
  *   bun run assets claude [version]  Claude Code's native binary (default: latest)
  *   bun run assets codex [version]   Codex's standalone package (default: latest)
+ *   bun run assets opencode [version]  OpenCode's linux-x64 release, drive only (default: newest stable)
+ *   bun run assets pi [version]      Pi's linux-x64 release, drive only (default: newest stable)
  *   bun run assets all
  *
  * Each producer writes its files to .cache/assets/<sha256><suffix>, then
@@ -60,7 +62,9 @@ function rewriteRows(rows: Record<string, Asset>): void {
 	);
 	writeFileSync(ASSETS_JSON, `${JSON.stringify(sorted, null, "\t")}\n`);
 	for (const [name, row] of Object.entries(rows))
-		console.log(`${name}: ${assetObjectKey(row)} -> ${row.dest}`);
+		console.log(
+			`${name}: ${assetObjectKey(row)} -> ${row.dest ?? "agent-tools drive only"}`,
+		);
 }
 
 async function fetchBytes(url: string): Promise<Uint8Array> {
@@ -361,7 +365,7 @@ function hostService(): void {
 			'cd /rt && node -e \'const fs=require("node:fs");const D=require("better-sqlite3");const d=new D(":memory:");for(const e of JSON.parse(fs.readFileSync("/rt/chat-migrations/meta/_journal.json","utf8")).entries)d.exec(fs.readFileSync("/rt/chat-migrations/"+e.tag+".sql","utf8").replaceAll("--> statement-breakpoint",""));d.close()\'',
 			// The schema, baked: run host-service once against a throwaway path so the template carries every migration.
 			"cd /rt && ORGANIZATION_ID=00000000-0000-0000-0000-000000000000 HOST_DB_PATH=/rt/host.db.template HOST_MIGRATIONS_FOLDER=/rt/drizzle AUTH_TOKEN=build SUPERSET_API_URL=https://example.invalid SUPERSET_HOST_RUN_MODE=sandbox SUPERSET_SANDBOX_WORKSPACE_ID=00000000-0000-0000-0000-000000000000 SUPERSET_SANDBOX_WORKSPACE_PATH=/workspace PORT=4879 node -e '" +
-				'const {spawn}=require("node:child_process");const p=spawn("node",["host-service.js"],{stdio:["ignore","pipe","pipe"]});let out="";const done=c=>{try{p.kill("SIGTERM")}catch{}process.exit(c)};const w=ch=>{out+=ch;if(out.includes("Initialized at"))setTimeout(()=>done(0),2000)};p.stdout.on("data",w);p.stderr.on("data",w);setTimeout(()=>{console.error(out.slice(-800));done(1)},60000)\'',
+				'const {spawn}=require("node:child_process");const p=spawn("node",["host-service.js"],{stdio:["ignore","pipe","pipe"]});let out="";const done=c=>{try{p.kill("SIGTERM")}catch{}process.exit(c)};const w=ch=>{out+=ch;if(out.includes("[host-service:db] Initialized"))setTimeout(()=>done(0),2000)};p.stdout.on("data",w);p.stderr.on("data",w);setTimeout(()=>{console.error(out.slice(-800));done(1)},60000)\'',
 			'cd /rt && node -e \'const D=require("better-sqlite3");const d=new D("/rt/host.db.template");d.pragma("journal_mode = DELETE");d.close()\' && test "$(stat -c %s /rt/host.db.template)" -gt 100000 && rm -f /rt/host.db.template-wal /rt/host.db.template-shm',
 			"cd /rt && tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf /out/host-service.tar.gz . && echo built host-service",
 		].join(" && "),
@@ -462,7 +466,6 @@ async function claude(version?: string): Promise<void> {
 		claude: {
 			sha256: hash,
 			suffix: "",
-			dest: `${SANDBOX_PATHS.media}/claude-${pinned}`,
 			mode: "0755",
 			source,
 			version: pinned,
@@ -496,7 +499,6 @@ async function codex(version?: string): Promise<void> {
 		codex: {
 			sha256: hash,
 			suffix: ".tar.gz",
-			dest: `${SANDBOX_PATHS.media}/codex-${pinned}.tar.gz`,
 			mode: "0644",
 			source: asset.browser_download_url,
 			version: pinned,
@@ -530,13 +532,111 @@ async function pdev(version?: string): Promise<void> {
 		pdev: {
 			sha256: hash,
 			suffix: ".tar.gz",
-			dest: `${SANDBOX_PATHS.media}/pdev-${pinned}.tar.gz`,
 			mode: "0644",
 			source: asset.browser_download_url,
 			version: pinned,
 		},
 	});
 }
+
+export interface GithubRelease {
+	tag_name: string;
+	draft: boolean;
+	prerelease: boolean;
+	assets: {
+		name: string;
+		digest?: string | null;
+		browser_download_url: string;
+	}[];
+}
+
+/**
+ * The highest stable `vX.Y.Z` release that carries the asset. Not GitHub's
+ * `latest`: OpenCode's still names an older major line.
+ */
+export function pickRelease(
+	releases: readonly GithubRelease[],
+	assetName: string,
+): { version: string; asset: GithubRelease["assets"][number] } | undefined {
+	return releases
+		.flatMap((release) => {
+			const asset = release.assets.find((a) => a.name === assetName);
+			return !release.draft &&
+				!release.prerelease &&
+				asset &&
+				/^v\d+\.\d+\.\d+$/.test(release.tag_name)
+				? [{ version: release.tag_name.slice(1), asset }]
+				: [];
+		})
+		.sort((a, b) => Bun.semver.order(b.version, a.version))[0];
+}
+
+/**
+ * An agent that boxes get only from the agent-tools drive: the row has no
+ * `dest`, so neither the image nor a boot fetches it. Without a version it
+ * takes the newest stable release. The bytes must match GitHub's digest for
+ * the asset.
+ */
+async function driveOnlyAgent(args: {
+	name: string;
+	repo: string;
+	asset: string;
+	version?: string;
+}): Promise<void> {
+	const api = `https://api.github.com/repos/${args.repo}/releases`;
+	const picked = args.version
+		? {
+				version: args.version,
+				asset: (
+					JSON.parse(
+						await fetchText(`${api}/tags/v${args.version}`),
+					) as GithubRelease
+				).assets.find((a) => a.name === args.asset),
+			}
+		: pickRelease(
+				JSON.parse(await fetchText(`${api}?per_page=100`)) as GithubRelease[],
+				args.asset,
+			);
+	if (!picked?.asset)
+		throw new Error(
+			`${args.name}: no ${args.asset} ${args.version ? `in v${args.version}` : "in a stable release"}`,
+		);
+	const { version, asset } = picked;
+	if (!asset.digest?.startsWith("sha256:"))
+		throw new Error(`${args.name} ${version}: GitHub publishes no digest`);
+	const bytes = await fetchBytes(asset.browser_download_url);
+	const hash = sha256(bytes);
+	if (`sha256:${hash}` !== asset.digest)
+		throw new Error(
+			`${args.name} ${version}: sha256 ${hash}, release ${asset.digest}`,
+		);
+	cache(bytes, ".tar.gz");
+	rewriteRows({
+		[args.name]: {
+			sha256: hash,
+			suffix: ".tar.gz",
+			mode: "0644",
+			source: asset.browser_download_url,
+			version,
+		},
+	});
+}
+
+const opencode = (version?: string) =>
+	driveOnlyAgent({
+		name: "opencode",
+		repo: "anomalyco/opencode",
+		asset: "opencode-linux-x64.tar.gz",
+		version,
+	});
+
+const pi = (version?: string) =>
+	driveOnlyAgent({
+		name: "pi",
+		repo: "earendil-works/pi",
+		asset: "pi-linux-x64.tar.gz",
+		version,
+	});
 
 export const producers: Record<
 	string,
@@ -552,6 +652,8 @@ export const producers: Record<
 	claude,
 	codex,
 	pdev,
+	opencode,
+	pi,
 };
 
 if (import.meta.main) {

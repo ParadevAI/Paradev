@@ -11,6 +11,7 @@ import {
 	formatDateTimeInTimezone,
 } from "@superset/shared/rrule";
 import type { RouterOutputs } from "@superset/trpc";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Checkbox } from "@superset/ui/checkbox";
 import {
@@ -153,7 +154,7 @@ export function AutomationRow({
 		if (!lastRun?.workspaceId) return;
 		localStorage.setItem("lastViewedWorkspaceId", lastRun.workspaceId);
 		navigate({
-			to: "/v2-workspace/$workspaceId",
+			to: "/workspace/$workspaceId",
 			params: { workspaceId: lastRun.workspaceId },
 			search: runWorkspaceSearch(lastRun),
 		});
@@ -419,7 +420,10 @@ export function AutomationRow({
 											)}
 										>
 											{isRetrying ? (
-												<LuRotateCw className="size-4 animate-spin" />
+												<SpinningIcon
+													icon={LuRotateCw}
+													className="size-4 animate-spin"
+												/>
 											) : (
 												<LuPlay className="size-4" />
 											)}

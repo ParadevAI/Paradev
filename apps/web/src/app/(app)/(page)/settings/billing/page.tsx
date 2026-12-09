@@ -1,8 +1,10 @@
 import { msg } from "@lingui/core/macro";
 import { Button } from "@superset/ui/button";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { HiCheckCircle } from "react-icons/hi2";
 import { initServerI18n } from "@/lib/i18n-server";
+import { cloudUsageEnabled } from "../../../utils/cloudUsageEnabled";
 import { BillingSettings } from "./components/BillingSettings";
 
 export default async function BillingPage({
@@ -16,6 +18,15 @@ export default async function BillingPage({
 	}>;
 }) {
 	const { success, organization, plan, interval } = await searchParams;
+
+	if (plan) {
+		const query = new URLSearchParams(
+			Object.entries({ organization, plan, interval }).filter(
+				(entry): entry is [string, string] => entry[1] !== undefined,
+			),
+		);
+		redirect(`/settings/billing/plans?${query}`);
+	}
 
 	if (success === "true") {
 		const i18n = await initServerI18n();
@@ -45,14 +56,7 @@ export default async function BillingPage({
 	return (
 		<BillingSettings
 			organizationId={organization}
-			selectedPlan={plan}
-			yearly={
-				interval === "yearly"
-					? true
-					: interval === "monthly"
-						? false
-						: undefined
-			}
+			cloudUsageEnabled={await cloudUsageEnabled()}
 		/>
 	);
 }

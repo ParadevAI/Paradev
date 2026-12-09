@@ -121,7 +121,7 @@
 		"react": "19.3.0",
 		"react-dom": "19.3.0",
 		"react-native": "0.88.1",
-		"react-native-enriched-markdown": "0.6.0",
+		"react-native-enriched-markdown": "1.2.0",
 		"react-native-gesture-handler": "3.3.0",
 		"react-native-get-random-values": "1.11.0",
 		"react-native-reanimated": "4.7.1",
@@ -151,9 +151,9 @@
 		"@babel/preset-typescript": "7.29.7",
 		"@bacons/apple-targets": "5.0.0",
 		"@lingui/babel-plugin-lingui-macro": "6.12.0",
-		"@storybook/addon-ondevice-actions": "10.6.2",
-		"@storybook/addon-ondevice-controls": "10.6.2",
-		"@storybook/react-native": "10.6.2",
+		"@react-native-community/datetimepicker": "9.2.1",
+		"@react-native-community/slider": "5.2.1",
+		"@storybook/react-native": "11.0.1",
 		"@superset/chat-runtime": "workspace:*",
 		"@superset/host-service": "workspace:*",
 		"@trpc/server": "11.16.0",
@@ -165,8 +165,13 @@
 		"@xterm/xterm": "6.1.0-beta.315",
 		"babel-preset-expo": "58.0.22",
 		"expo-mcp": "0.2.4",
-		"storybook": "10.6.2",
+		"open": "10.2.0",
+		"storybook": "11.0.1",
 		"typescript": "7.0.2"
 	},
-	"private": true
+	"private": true,
+	"enriched-markdown": {
+		"enableCodeHighlight": false,
+		"enableMath": true
+	}
 }

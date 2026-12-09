@@ -5,7 +5,7 @@ import { getPresetById } from "@superset/shared/host-agent-presets";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
@@ -80,12 +80,17 @@ export function NewChatWidget({
 		(state) => state.setBaseBranch,
 	);
 
-	const { targets, defaultTarget } = useNewChatTargets(workspaces);
+	const {
+		targets,
+		defaultTarget,
+		isResolving: targetsResolving,
+	} = useNewChatTargets(workspaces);
 	const selectedTarget =
 		targets.find((target) => target.key === targetKey) ?? defaultTarget;
+	const awaitingTarget = !selectedTarget && targetsResolving;
 	const isCloudTarget = selectedTarget?.kind === "cloud";
 	const isSessionTarget = selectedTarget?.projectId === null;
-	const cloudScope = useWorkspaceScope() === "cloud";
+	const cloudOnlyScope = useWorkspaceScope() === "cloud";
 	const { environment: selectedEnvironment, repository: cloudRepository } =
 		useCloudCreateSelection();
 
@@ -151,7 +156,15 @@ export function NewChatWidget({
 	const launchPresetId = selectedAgent
 		? agentLaunchPresetId(selectedAgent)
 		: agentId;
-	const launch = useAgentLaunchPreferences(launchPresetId);
+	const launch = useAgentLaunchPreferences(launchPresetId, {
+		hostUrl: selectedTarget?.hostUrl,
+		projectId: isCloudTarget
+			? undefined
+			: (selectedTarget?.projectId ?? undefined),
+		onlyForPick: true,
+		agent:
+			selectedAgent && "id" in selectedAgent ? selectedAgent.id : undefined,
+	});
 	const model = launch.model?.id ?? null;
 	const effort = launch.effort?.id ?? null;
 	// One dropdown after the agent, naming the model; the sheet it opens also
@@ -159,7 +172,7 @@ export function NewChatWidget({
 	// and one with neither shows nothing.
 	const launchOptionLabel =
 		launch.models !== undefined
-			? (launch.model?.label ?? t({ message: "Default model" }))
+			? (launch.model?.label ?? t({ message: "Default" }))
 			: launch.efforts.length > 0
 				? (launch.effort?.label ?? t({ message: "Default effort" }))
 				: null;
@@ -194,9 +207,9 @@ export function NewChatWidget({
 		createTerminalWorkspace.isPending ||
 		createCloudWorkspace.isPending;
 
-	// Once the new workspace is open, not once its create settles: a host create
-	// that fails or times out is retried from that screen with its own copy of
-	// the input. The native `clear()` reaches only its own text — the tray is
+	// A host create resets once its workspace is open, where a failure is
+	// retried; a cloud create only once it succeeds, so a failure keeps the
+	// draft. The native `clear()` reaches only its own text — the tray is
 	// React Native's — so both are cleared here.
 	const resetComposer = () => {
 		setBaseBranch(null);
@@ -204,10 +217,16 @@ export function NewChatWidget({
 		draft.clear();
 	};
 
+	const heldMessage = useRef<PromptInputMessage | null>(null);
+
 	const submit = async (message: PromptInputMessage) => {
 		if (sending.current) return;
 		sending.current = true;
 		setIsHoldingSend(true);
+		if (awaitingTarget) {
+			heldMessage.current = message;
+			return;
+		}
 		try {
 			await send(message);
 		} finally {
@@ -215,6 +234,21 @@ export function NewChatWidget({
 			setIsHoldingSend(false);
 		}
 	};
+
+	const sendHeldMessage = useEffectEvent(async () => {
+		const message = heldMessage.current;
+		if (!message) return;
+		heldMessage.current = null;
+		try {
+			await send(message);
+		} finally {
+			sending.current = false;
+			setIsHoldingSend(false);
+		}
+	});
+	useEffect(() => {
+		if (!awaitingTarget) void sendHeldMessage();
+	}, [awaitingTarget]);
 
 	const send = async (message: PromptInputMessage) => {
 		posthog.capture("chat_message_sent", {
@@ -263,7 +297,7 @@ export function NewChatWidget({
 					effort,
 					message,
 					attachmentFileIds,
-					onOpened: resetComposer,
+					onCreated: resetComposer,
 				})
 				.catch(() => {});
 			return;
@@ -288,18 +322,23 @@ export function NewChatWidget({
 	// structure yet, so the chip is the place itself. The repo it clones comes
 	// from the environment.
 	const headerChips = [
-		cloudScope
-			? {
-					id: "project",
-					label: t({ message: "Cloud" }),
-				}
-			: {
-					id: "project",
-					label: selectedTarget?.projectName ?? t({ message: "No project" }),
-					avatar: !isSessionTarget,
-					iconUri: selectedTarget?.projectIconUrl ?? undefined,
-				},
-		...(cloudScope
+		...(awaitingTarget
+			? []
+			: [
+					isCloudTarget
+						? {
+								id: "project",
+								label: t({ message: "Cloud" }),
+							}
+						: {
+								id: "project",
+								label:
+									selectedTarget?.projectName ?? t({ message: "No project" }),
+								avatar: !isSessionTarget,
+								iconUri: selectedTarget?.projectIconUrl ?? undefined,
+							},
+				]),
+		...(isCloudTarget
 			? [
 					{
 						id: "environment",
@@ -354,6 +393,12 @@ export function NewChatWidget({
 					params: {
 						presetId: launchPresetId,
 						agentLabel: selectedAgent?.label ?? "",
+						hostUrl: selectedTarget?.hostUrl ?? "",
+						projectId: isCloudTarget ? "" : (selectedTarget?.projectId ?? ""),
+						agent:
+							(selectedAgent && "id" in selectedAgent
+								? selectedAgent.id
+								: undefined) ?? launchPresetId,
 					},
 				});
 			}}
@@ -387,7 +432,7 @@ export function NewChatWidget({
 				});
 			}}
 			onChipPress={(id) => {
-				if (id === "project" && cloudScope) return;
+				if (id === "project" && cloudOnlyScope) return;
 				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 				if (id === "environment") {
 					router.push("/(authenticated)/(home)/new-session/environment");

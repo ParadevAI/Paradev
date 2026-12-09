@@ -26,6 +26,7 @@ import {
 	ZapIcon,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { ComposerDropZone } from "../ComposerDropZone";
 import { ScrollToBottomButton } from "../ScrollToBottomButton";
 import { PromptInput } from "./PromptInput";
@@ -421,6 +422,7 @@ function DemoToolbar({
 }
 
 const meta = {
+	title: "Chat/PromptInput",
 	component: PromptInput,
 	parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof PromptInput>;
@@ -624,10 +626,7 @@ function ChatScreen() {
 							commands={commands}
 							dictation={{
 								transcribe: async () => {
-									const shouldFail = (window as { __failTranscribe?: boolean })
-										.__failTranscribe;
 									await new Promise((resolve) => setTimeout(resolve, 900));
-									if (shouldFail) throw new Error("fetch failed");
 									return "Tighten the composer spacing and ship it.";
 								},
 								onError: (error) => showNotice(error.message),
@@ -684,10 +683,7 @@ function ComposerOnly() {
 					commands={COMMANDS}
 					dictation={{
 						transcribe: async () => {
-							const shouldFail = (window as { __failTranscribe?: boolean })
-								.__failTranscribe;
-							await new Promise((resolve) => setTimeout(resolve, 900));
-							if (shouldFail) throw new Error("fetch failed");
+							if (failTranscribe) throw new Error("fetch failed");
 							return "Tighten the composer spacing and ship it.";
 						},
 					}}
@@ -698,6 +694,8 @@ function ComposerOnly() {
 		</div>
 	);
 }
+
+let failTranscribe = false;
 
 // Speech-like synthetic mic input so the story needs no permission prompt.
 function stubMicrophone() {
@@ -717,7 +715,32 @@ function stubMicrophone() {
 	gain.connect(destination);
 	oscillator.start();
 	burst.start();
-	navigator.mediaDevices.getUserMedia = async () => destination.stream;
+	spyOn(navigator.mediaDevices, "getUserMedia").mockResolvedValue(
+		destination.stream,
+	);
+	return () => {
+		void context.close();
+	};
+}
+
+class RecorderWithAudio {
+	mimeType = "audio/webm";
+	ondataavailable: ((event: { data: Blob }) => void) | null = null;
+	onstop: (() => void) | null = null;
+	start() {}
+	stop() {
+		this.ondataavailable?.({ data: new Blob(["audio"]) });
+		this.onstop?.();
+	}
+}
+
+function stubRecorder() {
+	const original = globalThis.MediaRecorder;
+	globalThis.MediaRecorder =
+		RecorderWithAudio as unknown as typeof MediaRecorder;
+	return () => {
+		globalThis.MediaRecorder = original;
+	};
 }
 
 export const Default: Story = {
@@ -728,32 +751,39 @@ export const Default: Story = {
 export const Recording: Story = {
 	args: { mentionProviders: [], commands: COMMANDS },
 	render: () => <ComposerOnly />,
+	beforeEach: stubMicrophone,
 	play: async ({ canvasElement }) => {
-		stubMicrophone();
-		canvasElement
-			.querySelector<HTMLButtonElement>('[aria-label="Dictate"]')
-			?.click();
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Dictate" }));
+		await expect(
+			await canvas.findByRole("button", { name: "Stop dictation" }),
+		).toBeEnabled();
 	},
 };
 
 export const DictationError: Story = {
 	args: { mentionProviders: [], commands: COMMANDS },
 	render: () => <ComposerOnly />,
+	beforeEach: () => {
+		failTranscribe = true;
+		const restoreMicrophone = stubMicrophone();
+		const restoreRecorder = stubRecorder();
+		return () => {
+			failTranscribe = false;
+			restoreRecorder();
+			restoreMicrophone();
+		};
+	},
 	play: async ({ canvasElement }) => {
-		stubMicrophone();
-		const flags = window as { __failTranscribe?: boolean };
-		flags.__failTranscribe = true;
-		canvasElement
-			.querySelector<HTMLButtonElement>('[aria-label="Dictate"]')
-			?.click();
-		await new Promise((resolve) => setTimeout(resolve, 1200));
-		canvasElement
-			.querySelector<HTMLButtonElement>('[aria-label="Stop dictation"]')
-			?.click();
-		// Let the failing transcription land, then "restore the connection"
-		// so the retry button succeeds.
-		await new Promise((resolve) => setTimeout(resolve, 2000));
-		flags.__failTranscribe = false;
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "Dictate" }));
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Stop dictation" }),
+		);
+		await expect(
+			await canvas.findByRole("button", { name: "Retry dictation" }),
+		).toBeVisible();
+		failTranscribe = false;
 	},
 };
 
@@ -769,37 +799,129 @@ export const BrowseMenu: Story = {
 	},
 };
 
+async function dropAttachments(canvasElement: HTMLElement) {
+	const canvas = document.createElement("canvas");
+	canvas.width = 64;
+	canvas.height = 64;
+	const context = canvas.getContext("2d");
+	if (context) {
+		context.fillStyle = "#0ea5e9";
+		context.fillRect(0, 0, 64, 64);
+		context.fillStyle = "#f59e0b";
+		context.beginPath();
+		context.arc(32, 32, 18, 0, Math.PI * 2);
+		context.fill();
+	}
+	const blob = await new Promise<Blob | null>((resolve) =>
+		canvas.toBlob(resolve, "image/png"),
+	);
+	const transfer = new DataTransfer();
+	if (blob)
+		transfer.items.add(
+			new File([blob], "screenshot.png", { type: "image/png" }),
+		);
+	transfer.items.add(new File(["{}"], "bun.lock", { type: "" }));
+	canvasElement.querySelector(".prompt-input-editor")?.dispatchEvent(
+		new DragEvent("drop", {
+			bubbles: true,
+			cancelable: true,
+			dataTransfer: transfer,
+		}),
+	);
+}
+
 export const WithAttachments: Story = {
 	args: { mentionProviders: [], commands: COMMANDS },
 	render: () => <ComposerOnly />,
 	play: async ({ canvasElement }) => {
-		const canvas = document.createElement("canvas");
-		canvas.width = 64;
-		canvas.height = 64;
-		const context = canvas.getContext("2d");
-		if (context) {
-			context.fillStyle = "#0ea5e9";
-			context.fillRect(0, 0, 64, 64);
-			context.fillStyle = "#f59e0b";
-			context.beginPath();
-			context.arc(32, 32, 18, 0, Math.PI * 2);
-			context.fill();
-		}
-		const blob = await new Promise<Blob | null>((resolve) =>
-			canvas.toBlob(resolve, "image/png"),
+		await dropAttachments(canvasElement);
+	},
+};
+
+export const RemovedAttachmentReturnsFocus: Story = {
+	args: { mentionProviders: [], commands: COMMANDS },
+	render: () => <ComposerOnly />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await dropAttachments(canvasElement);
+		const removeButtons = await canvas.findAllByRole("button", {
+			name: "Remove attachment",
+		});
+		removeButtons[removeButtons.length - 1]?.focus();
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() =>
+			expect(
+				canvas.getAllByRole("button", { name: "Remove attachment" }),
+			).toHaveLength(removeButtons.length - 1),
 		);
-		const transfer = new DataTransfer();
-		if (blob)
-			transfer.items.add(
-				new File([blob], "screenshot.png", { type: "image/png" }),
-			);
-		transfer.items.add(new File(["{}"], "bun.lock", { type: "" }));
-		canvasElement.querySelector(".prompt-input-editor")?.dispatchEvent(
-			new DragEvent("drop", {
-				bubbles: true,
-				cancelable: true,
-				dataTransfer: transfer,
-			}),
+		await waitFor(() =>
+			expect(document.activeElement).toBe(
+				canvasElement.querySelector(".prompt-input-editor"),
+			),
 		);
+	},
+};
+
+const LONG_SUBAGENT = "Audit the reconciliation of interrupted agent runs";
+
+/** A placeholder longer than two lines stays above the toolbar, inside the composer. */
+/** The longest blocked reason, in German, beside a long subagent name. */
+export const BlockedReasonNarrow: Story = {
+	args: { mentionProviders: [], commands: COMMANDS },
+	render: () => (
+		<div className="w-80 bg-background px-6 py-16 text-foreground">
+			<PromptInput
+				placeholder="Aktualisiere diesen Host, um Subagents Nachrichten zu senden"
+				toolbar={
+					<span className="flex h-6 min-w-0 max-w-48 items-center rounded-md border border-border/60 px-2 text-xs">
+						<span className="min-w-0 truncate">an {LONG_SUBAGENT}</span>
+					</span>
+				}
+				mentionProviders={[]}
+				commands={COMMANDS}
+				onSubmit={() => {}}
+			/>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const placeholder = within(canvasElement).getByText(
+			/Nachrichten zu senden$/,
+		);
+		await expect(placeholder.scrollHeight).toBeLessThanOrEqual(
+			placeholder.clientHeight,
+		);
+	},
+};
+
+export const LongPlaceholderNarrow: Story = {
+	args: { mentionProviders: [], commands: COMMANDS },
+	render: () => (
+		<div className="w-80 bg-background px-6 py-16 text-foreground">
+			<PromptInput
+				placeholder={`${LONG_SUBAGENT} after host service restarts for missing exponential backoff can't be messaged`}
+				toolbar={
+					<span className="flex h-6 min-w-0 max-w-48 items-center rounded-md border border-border/60 px-2 text-xs">
+						<span className="min-w-0 truncate">to {LONG_SUBAGENT}</span>
+					</span>
+				}
+				mentionProviders={[]}
+				commands={COMMANDS}
+				onSubmit={() => {}}
+			/>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const placeholder = canvas
+			.getByText(/can't be messaged$/)
+			.getBoundingClientRect();
+		const chip = canvas.getByText(`to ${LONG_SUBAGENT}`);
+		const composer = chip
+			.closest("[data-composer-footer]")
+			?.parentElement?.getBoundingClientRect();
+		await expect(placeholder.bottom).toBeLessThanOrEqual(
+			chip.getBoundingClientRect().top,
+		);
+		await expect(placeholder.bottom).toBeLessThanOrEqual(composer?.bottom ?? 0);
 	},
 };

@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# The root of an overlay workspace: the box's own disk is the read-only
+# lower, and the upper lives in an ext4 image on the workspace drive. Each
+# wake can bring a newer lower, so only the upper keeps the user's system
+# changes, and only the drive keeps the upper.
+#
+#   superset-overlay-root enter CMD...  as root, outside: mount, pivot, exec CMD inside
+#   superset-overlay-root run CMD...    as root, outside: run CMD in the live namespace
+#   superset-overlay-root status        prints "live" when the namespace exists
+set -euo pipefail
+. /etc/superset/contract.sh
+
+DRIVE="$SUPERSET_WORKSPACE_DRIVE_DIR"
+STATE=/var/lib/superset-overlay
+IMAGE="${DRIVE}/upper.img"
+UPPER_FS="${STATE}/upper"
+LOWER="${STATE}/lower"
+MERGED="${STATE}/root"
+# Kernel 6.18 hands out mount namespace ids out of order, so binding a
+# namespace to a file is refused at random; a process is the handle.
+HOLDER=/run/superset-overlay.pid
+# The kernel allows a lower changed between mounts only with all four off.
+OPTS="redirect_dir=off,index=off,metacopy=off,xino=off"
+
+refuse() { echo "superset-overlay-root: $*" >&2; exit 1; }
+
+holder() {
+	local pid
+	pid="$(cat "$HOLDER" 2>/dev/null)" || return 1
+	[ -n "$pid" ] && [ "$(nsenter --target "$pid" --mount findmnt -no FSTYPE / 2>/dev/null)" = overlay ] || return 1
+	printf '%s' "$pid"
+}
+
+# The upper's own filesystem, so that its journal covers file data: a rename
+# over a file must not survive a crash with an empty file under it. It is as
+# large as the box's own root disk, so a user sees the size they see today.
+mount_upper_fs() {
+	mountpoint -q "$UPPER_FS" && return 0
+	if [ ! -f "$IMAGE" ]; then
+		truncate -s "$(df -B1 --output=size / | tail -1)" "${IMAGE}.new"
+		mkfs.ext4 -q -F -m 0 "${IMAGE}.new"
+		mv -T "${IMAGE}.new" "$IMAGE"
+	fi
+	local rc=0
+	e2fsck -p "$IMAGE" > /dev/null || rc=$?
+	[ "$rc" -lt 4 ] || refuse "e2fsck of ${IMAGE} exited ${rc}"
+	mkdir -p "$UPPER_FS"
+	mount -o noatime,nodelalloc "$(losetup --direct-io=on --find --show "$IMAGE")" "$UPPER_FS"
+}
+
+# Before the overlay is mounted: platform paths always come from the lower, so
+# drop what in the upper would hide them (a copy, a whiteout, an opaque
+# parent); and /tmp starts empty on every boot.
+prepare_upper() {
+	printf '%s\n' /opt/superset /opt/google/chrome /usr/local/share/superset $SUPERSET_OVERLAY_SHARED_DIRS /tmp | python3 -I -c '
+import base64, os, shutil, sys
+upper, tools, home, workspace = sys.argv[1:]
+paths = list(filter(None, sys.stdin.read().split("\n")))
+for row in open(tools):
+    try: dest = base64.b64decode(row.rstrip("\n").split("\t")[3]).decode()
+    except (IndexError, ValueError): continue
+    if dest.startswith("/") and not dest.startswith((home + "/", workspace + "/")): paths += [dest, dest + ".hash"]
+for path in paths:
+    target = upper + path
+    if os.path.isdir(target) and not os.path.islink(target): shutil.rmtree(target)
+    elif os.path.lexists(target): os.unlink(target)
+    d = os.path.dirname(path)
+    while d != "/":
+        try: os.removexattr(upper + d, "trusted.overlay.opaque")
+        except OSError: pass
+        d = os.path.dirname(d)
+os.mkdir(upper + "/tmp", 0o1777)
+os.chmod(upper + "/tmp", 0o1777)
+os.setxattr(upper + "/tmp", "trusted.overlay.opaque", b"y")' \
+		"$1" "${SUPERSET_BUNDLE_ROOT}/current/tools.tsv" "$SUPERSET_USER_HOME" "$SUPERSET_WORKSPACE_DIR"
+}
+
+inner() {
+	mount --make-rslave /
+	mkdir -p "$LOWER" "$MERGED"
+	mount --bind / "$LOWER"
+	mount -o remount,bind,ro "$LOWER"
+	mount -t overlay overlay -o "lowerdir=${LOWER},upperdir=${UPPER_FS}/upper,workdir=${UPPER_FS}/work,${OPTS}" "$MERGED"
+
+	# Every other mount (/proc, /dev, the agents drive) is carried in as it is.
+	local target ro
+	while read -r target ro; do
+		case "$target" in
+			/ | "$STATE" | "$STATE"/* | "$DRIVE" | "$DRIVE"/* | /run | /run/* | /tmp) continue ;;
+		esac
+		[ -e "${MERGED}${target}" ] || { [ -d "$target" ] && mkdir -p "${MERGED}${target}" || : > "${MERGED}${target}"; }
+		mount --bind "$target" "${MERGED}${target}"
+		[ "$ro" = 1 ] && mount -o remount,bind,ro "${MERGED}${target}"
+	done < <(findmnt -rn -o TARGET,OPTIONS | awk '{ ro[$1] = ro[$1] || $2 ~ /(^|,)ro(,|$)/ } END { for (t in ro) print length(t), t, ro[t] }' | sort -n | cut -d' ' -f2-)
+
+	# Shared with outside: this boot's state, the logs the control plane reads,
+	# and the identity and Codex config it rewrites while the box serves.
+	mount --rbind /run "${MERGED}/run"
+	mount --bind "$SUPERSET_LOG_DIR" "${MERGED}${SUPERSET_LOG_DIR}"
+	local shared
+	for shared in $SUPERSET_OVERLAY_SHARED_DIRS; do
+		mkdir -p "$shared" "${MERGED}${shared}"
+		mount --bind "$shared" "${MERGED}${shared}"
+		mount -o remount,bind,ro "${MERGED}${shared}"
+	done
+
+	mkdir "${MERGED}/tmp/.oldroot"
+	cd "$MERGED"
+	pivot_root . tmp/.oldroot
+	cd /
+	umount -l /tmp/.oldroot
+	rmdir /tmp/.oldroot
+
+	setsid sleep infinity < /dev/null > /dev/null 2>&1 9>&- &
+	echo "$!" > "${HOLDER}.tmp"
+	mv -T "${HOLDER}.tmp" "$HOLDER"
+	exec "$@"
+}
+
+case "${1:-}" in
+	enter)
+		shift
+		mountpoint -q "$DRIVE" || refuse "no workspace drive at ${DRIVE}"
+		# A boot after host-service died joins the namespace its terminals
+		# still use: a second overlay on the same upper would corrupt it.
+		if pid="$(holder)"; then exec nsenter --target "$pid" --mount --wdns=/ -- "$@"; fi
+		mount_upper_fs
+		install -d -m 0755 "${UPPER_FS}/upper" "${UPPER_FS}/work"
+		prepare_upper "${UPPER_FS}/upper"
+		exec unshare --mount --propagation unchanged -- "$0" __inner "$@"
+		;;
+	__inner) shift; inner "$@" ;;
+	run)
+		shift
+		pid="$(holder)" || refuse "no live namespace"
+		exec nsenter --target "$pid" --mount --wdns=/ -- "$@"
+		;;
+	status) holder > /dev/null && echo live || echo none ;;
+	*) echo "usage: superset-overlay-root enter|run|status" >&2; exit 64 ;;
+esac

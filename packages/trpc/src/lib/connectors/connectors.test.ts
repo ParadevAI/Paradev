@@ -255,7 +255,7 @@ describe("probeIdentity", () => {
 			"tools/call",
 			"[DELETE]",
 		]);
-		expect(calls[2]?.params?.name).toBe("execute_sentry_tool");
+		expect(calls[2]?.params?.name).toBe("whoami");
 		expect(calls[1]?.protocolHeader).toBe("2025-06-18");
 		expect(calls[2]?.protocolHeader).toBe("2025-06-18");
 		expect(identity.account).toEqual({ id: "42", label: "h@tegon.ai" });
@@ -440,6 +440,26 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
 	});
 
+	test("axiom_mcp asks Axiom's userinfo endpoint after OAuth", async () => {
+		const calls = respond({ sub: "usr_01", email: "h@tegon.ai" });
+
+		const identity = await probeIdentity(
+			"axiom_mcp",
+			connectorMethod(requireConnector("axiom_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://authorization.axiom.co/oauth2/userinfo",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "usr_01", label: "h@tegon.ai" });
+		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
@@ -506,6 +526,94 @@ describe("probeIdentity", () => {
 		]);
 		expect(identity.account).toEqual({ id: "org_01", label: "Tegon" });
 		expect(identity.user).toEqual({ id: "org_01", label: "Tegon" });
+	});
+
+	test("planetscale_mcp keys on email, since PlanetScale's sub is pairwise per client", async () => {
+		const calls = respond({ sub: "pairwise_01", email: "h@paradev.com" });
+
+		const identity = await probeIdentity(
+			"planetscale_mcp",
+			connectorMethod(requireConnector("planetscale_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://auth.planetscale.com/oauth/userinfo",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({
+			id: "h@paradev.com",
+			label: "h@paradev.com",
+		});
+		expect(identity.user).toEqual({
+			id: "h@paradev.com",
+			label: "h@paradev.com",
+		});
+	});
+
+	test("traceroot_mcp names an OAuth grant's project and person from /whoami/check", async () => {
+		const calls = respond({
+			kind: "oauth",
+			project_id: "p_123",
+			project_name: "Checkout agent",
+			project_url: "https://app.traceroot.ai/projects/p_123/home",
+			identity: {
+				user_id: "u_123",
+				name: "Hana",
+				email: "h@paradev.com",
+				api_key_name: null,
+			},
+		});
+
+		const identity = await probeIdentity(
+			"traceroot_mcp",
+			connectorMethod(requireConnector("traceroot_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://app.traceroot.ai/api/v1/public/whoami/check",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "p_123", label: "Checkout agent" });
+		expect(identity.user).toEqual({ id: "u_123", label: "h@paradev.com" });
+	});
+
+	test("traceroot_mcp names an API key's project and key from /whoami/check", async () => {
+		const calls = respond({
+			kind: "api_key",
+			project_id: "p_123",
+			project_name: "Checkout agent",
+			project_url: "https://app.traceroot.ai/projects/p_123/home",
+			identity: {
+				user_id: null,
+				name: null,
+				email: null,
+				api_key_name: "paradev",
+			},
+		});
+
+		const identity = await probeIdentity(
+			"traceroot_mcp",
+			connectorMethod(requireConnector("traceroot_mcp"), "api_key"),
+			"tr-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://app.traceroot.ai/api/v1/public/whoami/check",
+				method: "GET",
+				auth: "Bearer tr-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "p_123", label: "Checkout agent" });
+		expect(identity.user).toEqual({ id: "p_123", label: "paradev" });
 	});
 
 	test("firecrawl_mcp takes the team and user from the token response", async () => {
@@ -848,10 +956,10 @@ describe("authorization response issuer (RFC 9207)", () => {
 
 describe("authorizeUrl for a dynamic client", () => {
 	const realFetch = globalThis.fetch;
-	const realBase = process.env.PLUGIN_CLIENT_METADATA_BASE_URL;
+	const realBrowser = process.env.BROWSER_API_URL;
 
 	beforeEach(() => {
-		process.env.PLUGIN_CLIENT_METADATA_BASE_URL = "https://api.test";
+		process.env.BROWSER_API_URL = "https://api.test";
 		const routes: Record<string, unknown> = {
 			"https://mcp.granola.ai/.well-known/oauth-protected-resource/mcp": {
 				resource: "https://mcp.granola.ai/mcp",
@@ -902,9 +1010,8 @@ describe("authorizeUrl for a dynamic client", () => {
 
 	afterEach(() => {
 		globalThis.fetch = realFetch;
-		if (realBase === undefined)
-			delete process.env.PLUGIN_CLIENT_METADATA_BASE_URL;
-		else process.env.PLUGIN_CLIENT_METADATA_BASE_URL = realBase;
+		if (realBrowser === undefined) delete process.env.BROWSER_API_URL;
+		else process.env.BROWSER_API_URL = realBrowser;
 	});
 
 	test("granola_mcp names the resource and asks for its scopes", async () => {

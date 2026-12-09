@@ -14,6 +14,7 @@ import {
 	useDashboardSidebarDnd,
 } from "../../hooks/useSidebarDnd";
 import type { DashboardSidebarPinnedWorkspace } from "../../types";
+import { DashboardSidebarCollapsible } from "../DashboardSidebarCollapsible";
 import { DashboardSidebarSectionHeader } from "../DashboardSidebarSectionHeader";
 import { DashboardSidebarWorkspaceItem } from "../DashboardSidebarWorkspaceItem";
 import { SidebarDropZone } from "../SidebarDropZone";
@@ -34,7 +35,7 @@ interface DashboardSidebarPinnedSectionProps {
  * accepts workspaces dragged in from project lists or Sessions (drop = pin);
  * while any workspace drag is active an empty section renders a drop zone so
  * the first pin can land. The header toggles a persisted section collapse that
- * hides the rows, exactly like the Projects header. The collapsed rail renders
+ * hides the rows, independent of the Projects header. The collapsed rail renders
  * no section chrome anywhere, so collapsed mode is a plain icon stack with a
  * trailing divider. Pinned pages follow the workspaces; they are not sortable.
  */
@@ -147,7 +148,19 @@ export function DashboardSidebarPinnedSection({
 					label={t({ message: "Pinned" })}
 					section="pinned"
 				/>
-				{!isSectionCollapsed && (
+				{/* An empty section shows the target where its rows would be.
+				    Renders regardless of collapse so the first pin can always land. */}
+				{pinnedItems.length === 0 &&
+					isDraggingWorkspace &&
+					!isFloatingDropZone && (
+						<SidebarDropZone
+							dropZoneId={dropZoneId(PINNED_CONTAINER)}
+							label={t({
+								message: "Drop to pin",
+							})}
+						/>
+					)}
+				<DashboardSidebarCollapsible isCollapsed={isSectionCollapsed}>
 					<SortableContext
 						items={pinnedItems}
 						strategy={verticalListSortingStrategy}
@@ -175,25 +188,12 @@ export function DashboardSidebarPinnedSection({
 							);
 						})}
 					</SortableContext>
-				)}
-				{/* Takes the departing last workspace row's place, above the pages, so
-				    the rows under the pointer hold still. Renders regardless of
-				    collapse so the first pin can always land. */}
-				{pinnedItems.length === 0 &&
-					isDraggingWorkspace &&
-					!isFloatingDropZone && (
-						<SidebarDropZone
-							dropZoneId={dropZoneId(PINNED_CONTAINER)}
-							label={t({
-								message: "Drop to pin",
-							})}
-						/>
+					{showsPinnedPages && (
+						<div className="flex flex-col gap-px px-2">
+							{renderPageRows(false)}
+						</div>
 					)}
-				{!isSectionCollapsed && showsPinnedPages && (
-					<div className="flex flex-col gap-px px-2">
-						{renderPageRows(false)}
-					</div>
-				)}
+				</DashboardSidebarCollapsible>
 			</div>
 		</>
 	);

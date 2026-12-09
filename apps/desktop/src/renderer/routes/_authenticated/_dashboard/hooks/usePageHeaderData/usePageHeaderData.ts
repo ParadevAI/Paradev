@@ -13,7 +13,7 @@ import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { usePageFavorites } from "../usePageFavorites";
 import { useShareDirectory } from "../useShareDirectory";
 
-export interface PageHeaderTarget {
+interface PageHeaderTarget {
 	slug: string;
 	pageId?: string;
 	title?: string;
@@ -28,7 +28,7 @@ interface PageHeaderData {
 	onSetVisibility: (visibility: PageVisibility) => Promise<void>;
 	onSetSharedVersion: (version: number | null) => Promise<void>;
 	onRename: (title: string) => Promise<void>;
-	onRefresh: () => void;
+	onRefresh: () => Promise<void>;
 	onDelete: () => Promise<void>;
 	onDuplicate: (title: string) => Promise<{ id: string; slug: string } | null>;
 	sharing: PageHeaderSharing;
@@ -177,9 +177,7 @@ export function usePageHeaderData(data: PageHeaderTarget): PageHeaderData {
 				utils.page.listPaginated.invalidate(),
 			]);
 		},
-		onRefresh: () => {
-			void refresh();
-		},
+		onRefresh: refresh,
 		onDelete: async () => {
 			if (!pageId) return;
 			await deletePage.mutateAsync({ id: pageId });

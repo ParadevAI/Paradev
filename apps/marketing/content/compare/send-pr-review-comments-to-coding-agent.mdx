@@ -1,0 +1,154 @@
+---
+title: "How to Send GitHub Pull Request Review Comments Back to a Coding Agent (2026)"
+description: "Send GitHub pull request review comments to a coding agent so it fixes them: the gh CLI, Copilot and Claude routes, and Paradev compared."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+  - github-copilot
+  - github-actions
+  - vs-code
+keywords:
+  - send pr review comments to coding agent
+  - feed review comments back to claude code
+  - coding agent address review comments
+  - fix pull request review comments with ai
+  - gh api pull request review comments
+  - copilot fix review comments
+  - claude code pr review comments
+  - codex address pr feedback
+---
+
+To send GitHub pull request review comments back to a coding agent, give the agent three things: the PR branch checked out, each open comment with its file and line, and a rule for what to do with it. In [Paradev](https://paradev.com), open **Pull requests**, select lines in the PR's **Code** tab, and send your comment to an agent. The agent gets the file, the line range, and the side of the diff, in a workspace that has the PR branch checked out. A GitHub trigger can also start an agent each time a reviewer leaves a comment.
+
+Without Paradev, you have two routes. Fetch the comments with `gh api` and paste them into Claude Code or Codex. Or use a vendor route on GitHub: mention `@copilot` or `@claude` in a PR comment, or click **Fix with Copilot** on a review comment.
+
+Paradev publishes this guide. Details about other tools come from their own docs as of December 2026.
+
+---
+
+## How can I send GitHub pull request review comments back to a coding agent so it fixes them?
+
+Pick one of three routes: fetch the comments yourself with `gh`, ask a vendor's agent on GitHub, or send them from a tool that already has the PR and the agent in one place. All three end the same way: the agent's fix lands on the PR branch and you read the diff before you ask for review again. Where the agent leaves the change uncommitted, review it, then commit and push.
+
+| Route | You start it by | What the agent receives | Where the agent runs |
+| --- | --- | --- | --- |
+| `gh` and one prompt | Running a command, then pasting into Claude Code, Codex, or another CLI agent | Whatever you fetch: file, line, comment text, diff hunk | Your checkout of the PR branch |
+| GitHub Copilot cloud agent | An `@copilot` mention on the PR, or **Fix with Copilot** on a review comment | The comment or batch you picked | GitHub's cloud |
+| Claude Code GitHub Actions | An `@claude` mention in a PR comment | Your comment | A GitHub Actions workflow in your repository |
+| VS Code agents | **New Session from Pull Request**, then **Submit Feedback** | Your inline comments | Your local clone |
+| Paradev Pull requests view | Selecting lines in the **Code** tab | File, line range, diff side, and your comment | A Paradev workspace with the PR checked out |
+| Paradev GitHub trigger (Pro) | A reviewer leaving a comment | The event details and payload, then your prompt | A workspace on the device you picked |
+
+## How do I fetch review comments with `gh` and hand them to an agent?
+
+Use `gh api`, not `gh pr view --comments`. Review comments on lines of code come from a separate endpoint, and only GitHub's GraphQL API says whether a thread is resolved.
+
+1. Check out the PR branch: `gh pr checkout 482`.
+2. Fetch the open review threads. `gh` fills in `{owner}` and `{repo}` from the current repository:
+
+   ```bash
+   gh api graphql -F owner='{owner}' -F repo='{repo}' -F pr=482 -f query='
+     query($owner: String!, $repo: String!, $pr: Int!) {
+       repository(owner: $owner, name: $repo) {
+         pullRequest(number: $pr) {
+           reviewThreads(first: 100) {
+             nodes {
+               isResolved
+               isOutdated
+               path
+               line
+               comments(first: 20) { nodes { author { login } body } }
+             }
+           }
+         }
+       }
+     }' --jq '.data.repository.pullRequest.reviewThreads.nodes
+              | map(select(.isResolved | not))' > review-threads.json
+   ```
+
+   The query reads the first 100 threads and the first 20 comments in each, which covers most pull requests. Page through with `pageInfo` and `after` on a larger one.
+
+   The simpler REST call, `gh api repos/{owner}/{repo}/pulls/482/comments --paginate`, returns every review comment with its `path`, `line`, `side`, `body`, and `diff_hunk`. It has no resolved field, so the agent also sees comments you already settled.
+3. Start the agent in that checkout and give it one prompt:
+
+   ```text
+   review-threads.json holds the open review threads on this pull request.
+   For each thread: make the change, or write a short reply that explains
+   why not. Do not guess when a comment needs a product decision.
+   Use one commit per thread and name the thread in the message.
+   Run the tests. Do not force-push. End with a list of what you changed
+   and what you pushed back on.
+   ```
+
+4. Read the diff, push, and ask for review again.
+
+This route works with any agent. You repeat it by hand for each round of review.
+
+## Which GitHub-side tools fix review comments for you?
+
+GitHub Copilot and Claude Code GitHub Actions both make changes from a mention on the pull request. Codex and Claude Code also review pull requests, but their review docs describe comments only.
+
+- **GitHub Copilot cloud agent.** Per [GitHub's docs](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/make-changes-to-an-existing-pr), you can mention `@copilot` in a comment on any pull request, including one you or a teammate created. On a review comment in **Files changed**, click **Fix with Copilot**, or **Add to batch** to collect several, then choose **Fix and commit** or **Fix and open pull request**. Copilot answers only people with write access, and by default it pushes commits to the PR branch.
+- **Copilot code review.** You assign Copilot as a reviewer. Per the [code review docs](https://docs.github.com/en/copilot/concepts/agents/code-review), you can apply its suggested changes with a couple of clicks. It is not in the Copilot Free plan.
+- **Claude Code GitHub Actions.** Per [Anthropic's docs](https://code.claude.com/docs/en/github-actions), a mention of `@claude` in a pull request or issue comment has Claude analyze code, implement changes, and push commits. It runs as a workflow with `anthropics/claude-code-action`, which you can set up with `/install-github-app`. The person who triggers it must have write access.
+- **Claude Code Review.** Anthropic's [managed review](https://code.claude.com/docs/en/code-review) for Team and Enterprise plans posts findings as inline comments. Its docs say a review does not push commits, so the findings still need one of the routes on this page.
+- **Codex.** Per [OpenAI's GitHub docs](https://learn.chatgpt.com/docs/third-party/github), `@codex review` in a PR comment posts a review. That page does not describe a mention that fixes comments. To have Codex fix them, use the `gh` route above with the Codex CLI.
+- **VS Code.** Per the [VS Code guide](https://code.visualstudio.com/docs/agents/guides/review-pull-request), **New Session from Pull Request** opens a PR in an agent session. **Submit Feedback** sends your inline comments to the agent, which edits the files and resolves each comment.
+
+## How does Paradev send review comments to an agent?
+
+Paradev shows the pull request and the agent in one app, so a comment goes from the diff to the agent without a copy step. It has three ways in.
+
+**From the diff.** This is the way to send your own comments.
+
+1. Connect GitHub under project settings, then open **Pull requests** in the dashboard sidebar.
+2. Select the PR and open its **Code** tab.
+3. Select the lines and write the change you want. Choose whether to also post the comment on GitHub.
+4. Send it. If a workspace is already linked to the PR, the comment goes to one of its running agent terminals or to a new agent session there. If there is no workspace yet, Paradev creates a PR-checkout workspace and launches the agent with your comment as its first prompt.
+
+The agent receives the file, the line range, and the diff side. Posting to GitHub is optional, so some instructions can stay out of the review thread.
+
+**From a reviewer's threads.** The PR's **Summary** tab lists review threads in its **Activity** stream, one card per thread, with copy, resolve or unresolve, reply, and open-in-diff actions. In a workspace, the changes sidebar has a **Review** tab that keeps open comments apart from resolved ones. For a whole round of comments, press **⌘N**, choose **Pull request**, and give the agent the prompt from the [PR feedback recipe](https://docs.paradev.com/recipes/pr-feedback). The `gh` CLI is already authenticated in every workspace. From the CLI:
+
+```bash
+paradev workspaces create --local --project <project-id> --name pr-482 --pr 482 \
+  --agent claude --prompt "Read all open review threads on this PR with gh and address each one."
+```
+
+**From a GitHub event.** An [Automation](https://docs.paradev.com/automations) (Pro) with a GitHub trigger starts an agent when the comment arrives. The events include **PR review comment**, **PR review submitted**, and **Comment added**, scoped to one repository and filtered by branch, label, comment text, or person. The agent receives the event's details and payload before your prompt. When the project is linked to that repository, the run's workspace checks out the PR branch and reuses that PR's workspace if one exists.
+
+The docs state three limits. GitHub triggers skip review events from forks. A successful run means its workspace exists, so read the diff to judge the fix. And an agent's own comments can match its trigger, so set the people filter to your reviewers.
+
+Whichever way you choose, the change waits in a workspace. Read it in the **Changes** pane, check the PR's **Checks** list, and merge from the PR view when it is ready. The [walkthrough post](/blog/send-pr-feedback-to-your-agent) shows the diff route, and [Claude Code and Codex on GitHub pull requests](/compare/claude-code-codex-github-pull-requests) covers review and failing checks with two agents.
+
+## Which route should I pick?
+
+- **One PR, right now:** the `gh` route. No setup.
+- **Your team lives on github.com and pays for Copilot:** `@copilot` or **Fix with Copilot**.
+- **You want Claude Code to answer mentions on GitHub:** the Claude Code action.
+- **You want to choose the agent per comment, run it on your own machine with your local services, and keep some instructions off GitHub:** Paradev.
+
+## Frequently Asked Questions
+
+### Why does `gh pr view --comments` miss some review comments?
+
+It prints the PR conversation and reviews. Comments attached to lines of code come from the review comments endpoint, `repos/{owner}/{repo}/pulls/{number}/comments`, or from `reviewThreads` in the GraphQL API. Fetch one of those for the agent.
+
+### How do I send only unresolved comments to the agent?
+
+Use the GraphQL `reviewThreads` field and keep threads where `isResolved` is false. The REST review comments endpoint has no resolved field. In Paradev, resolved and outdated threads fold to their header, and the **Review** tab separates resolved comments from open ones.
+
+### Can Claude Code or Codex fix review comments on a pull request?
+
+Yes, and so can Codex. Locally, give either one the comments with the `gh` route. On GitHub, set up Claude Code GitHub Actions and mention `@claude` in a PR comment. In Paradev, select the lines in the PR's **Code** tab and send the comment to a Claude Code or Codex session.
+
+### Can an agent start on its own when a reviewer comments?
+
+Yes. In Paradev, add a GitHub **PR review comment** or **PR review submitted** trigger to an automation. Automations need a Pro or Enterprise plan, and the target device must be online or the run is recorded as missed. Copilot and the Claude Code action start from a mention.
+
+### Do I have to post my comment on GitHub for the agent to see it?
+
+Not in Paradev. Posting a line comment to GitHub is optional when you send it to an agent. With the `@copilot` and `@claude` routes, the comment on GitHub is the trigger.

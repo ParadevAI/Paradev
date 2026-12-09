@@ -1,5 +1,10 @@
 import { positional, string } from "@superset/cli-framework";
+import { pagesCommentsReply } from "@superset/tools/operations/pages/comments-reply";
 import { command } from "../../../../lib/command";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
 import { agentSessionId } from "../agentSession";
 
 export default command({
@@ -9,15 +14,14 @@ export default command({
 		threadId: string().alias("thread").required().desc("Thread id to reply to"),
 	},
 	args: [positional("body").required().desc("Reply text")],
-	run: async ({ ctx, options, args }) => {
-		const result = await ctx.api.pageComment.reply.mutate({
-			threadId: options.threadId,
-			body: args.body as string,
-			agentSessionId: agentSessionId(),
-		});
-		return {
-			data: result,
-			message: `Replied to ${options.threadId}`,
-		};
-	},
+	run: async ({ ctx, options, args }) =>
+		runOperation(
+			pagesCommentsReply,
+			{
+				threadId: options.threadId,
+				body: args.body as string,
+				agentSessionId: agentSessionId(),
+			},
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		),
 });

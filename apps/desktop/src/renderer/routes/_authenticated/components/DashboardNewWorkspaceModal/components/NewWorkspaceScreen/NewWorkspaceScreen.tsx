@@ -4,6 +4,7 @@ import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
 import { draftText } from "@superset/chat-ui/PromptInput";
 import { errorMessage } from "@superset/i18n/errors";
 import {
+	findModelLevel,
 	getAgentEffortSupport,
 	getAgentEfforts,
 	getAgentModelSupport,
@@ -13,6 +14,7 @@ import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { hostLaunchesChatWithEffort } from "@superset/shared/host-version";
 import { Button } from "@superset/ui/button";
 import { isEnterSubmit } from "@superset/ui/lib/keyboard";
 import { toast } from "@superset/ui/sonner";
@@ -23,22 +25,22 @@ import { HistoryIcon, Settings2Icon } from "lucide-react";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuGitPullRequest } from "react-icons/lu";
-import type { AgentSelectAgent } from "renderer/components/AgentSelect";
 import { GitHubStarPill } from "renderer/components/GitHubStarPill";
+import { GATED_FEATURES, paywall } from "renderer/components/Paywall";
 import { env } from "renderer/env.renderer";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
+import { useHostServiceInfo } from "renderer/hooks/host-service/useHostServiceInfo";
 import { resolveHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
+import { useAgentChoices } from "renderer/hooks/useAgentChoices";
 import { useAgentEffortPreference } from "renderer/hooks/useAgentEffortPreference";
 import { useAgentLaunchPreferences } from "renderer/hooks/useAgentLaunchPreferences";
-import { useAgentModelPreference } from "renderer/hooks/useAgentModelPreference";
 import { useAgentModePreference } from "renderer/hooks/useAgentModePreference";
 import { useCloudAgentChoices } from "renderer/hooks/useCloudAgentChoices";
 import { useParadevShell } from "renderer/hooks/useParadevShell";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
-import { useV2AgentChoices } from "renderer/hooks/useV2AgentChoices";
 import { track } from "renderer/lib/analytics";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
@@ -63,12 +65,13 @@ import {
 	withEnvironmentSetupSkill,
 } from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
 import { resolveCloudChoices } from "renderer/routes/_authenticated/utils/resolveCloudChoices";
+import { useNewWorkspacePageEnabled } from "renderer/stores/new-workspace-page";
 import { useNewWorkspacePromptContext } from "renderer/stores/new-workspace-prompt-context";
 import {
 	environmentBranchKey,
 	NO_PROJECT_KEY,
-	useV2WorkspaceCreateDefaultsStore,
-} from "renderer/stores/v2-workspace-create-defaults";
+	useWorkspaceCreateDefaultsStore,
+} from "renderer/stores/workspace-create-defaults";
 import { useDashboardNewWorkspaceDraft } from "../../DashboardNewWorkspaceDraftContext";
 import { resolveRemoteHostPresence } from "../../utils/resolveRemoteHostPresence";
 import { DevicePicker } from "../DashboardNewWorkspaceForm/components/DevicePicker";
@@ -90,12 +93,16 @@ import {
 	MODEL_STORAGE_KEY,
 	type WorkspaceCreateAgent,
 } from "../DashboardNewWorkspaceForm/PromptGroup/types";
+import { CloudOnboardingModal } from "./components/CloudOnboardingModal";
 import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
 import { SupersetIcon } from "./components/SupersetIcon";
+import { useBaseBranchReset } from "./hooks/useBaseBranchReset";
+import { useCloudOnboardingGate } from "./hooks/useCloudOnboardingGate";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
 import { useCreateProjectEnvironment } from "./hooks/useCreateProjectEnvironment";
 import { useGitHubRepositoryProjects } from "./hooks/useGitHubRepositoryProjects";
+import { useLaunchModels } from "./hooks/useLaunchModels";
 import { useLinkedIssueNaming } from "./hooks/useLinkedIssueNaming";
 import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
 import { useWorkspaceSettingMentionProviders } from "./hooks/useWorkspaceSettingMentionProviders";
@@ -106,6 +113,7 @@ import {
 	launchConfigOptions,
 	launchOptionValue,
 } from "./utils/launchConfigOptions";
+import { launchPresetIdOf } from "./utils/launchPresetIdOf";
 import {
 	type PendingEnvironmentSetup,
 	planEnvironmentSetup,
@@ -131,13 +139,9 @@ interface NewWorkspaceScreenProps {
 }
 
 /**
- * The v2 workspace-creation surface: heading, sample prompts, and a minimal
+ * The workspace-creation surface: heading, sample prompts, and a minimal
  * composer, filling the window rather than a dialog.
  */
-function launchPresetIdOf(agent: AgentSelectAgent): string {
-	return agent.launchPresetId ?? agent.presetId ?? agent.iconId ?? agent.id;
-}
-
 export function NewWorkspaceScreen({
 	isOpen,
 	preSelectedProjectId,
@@ -146,6 +150,7 @@ export function NewWorkspaceScreen({
 }: NewWorkspaceScreenProps) {
 	const { t } = useLingui();
 	const isParadevShell = useParadevShell();
+	const isNewPage = useNewWorkspacePageEnabled();
 	const navigate = useNavigate();
 	const [promptSeed, setPromptSeed] = useState(0);
 	const {
@@ -162,13 +167,13 @@ export function NewWorkspaceScreen({
 	const relayUrl = useRelayUrl();
 	const activeOrganizationId = useActiveOrganizationId();
 
-	const setLastProjectId = useV2WorkspaceCreateDefaultsStore(
+	const setLastProjectId = useWorkspaceCreateDefaultsStore(
 		(state) => state.setLastProjectId,
 	);
-	const lastHostId = useV2WorkspaceCreateDefaultsStore(
+	const lastHostId = useWorkspaceCreateDefaultsStore(
 		(state) => state.lastHostId,
 	);
-	const setLastHostId = useV2WorkspaceCreateDefaultsStore(
+	const setLastHostId = useWorkspaceCreateDefaultsStore(
 		(state) => state.setLastHostId,
 	);
 	const hostId = resolveLaunchHost({
@@ -191,22 +196,22 @@ export function NewWorkspaceScreen({
 	});
 	const isCloudHost = hostId === CLOUD_HOST_ID;
 	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
-	const setLastProjectChoice = useV2WorkspaceCreateDefaultsStore(
+	const setLastProjectChoice = useWorkspaceCreateDefaultsStore(
 		(state) => state.setLastProjectChoice,
 	);
-	const setCheckoutDefault = useV2WorkspaceCreateDefaultsStore(
+	const setCheckoutDefault = useWorkspaceCreateDefaultsStore(
 		(state) => state.setCheckout,
 	);
-	const cloudChoices = useV2WorkspaceCreateDefaultsStore(
+	const cloudChoices = useWorkspaceCreateDefaultsStore(
 		(state) => state.cloudChoices,
 	);
-	const setCloudChoice = useV2WorkspaceCreateDefaultsStore(
+	const setCloudChoice = useWorkspaceCreateDefaultsStore(
 		(state) => state.setCloudChoice,
 	);
-	const samplePromptsDismissed = useV2WorkspaceCreateDefaultsStore(
+	const samplePromptsDismissed = useWorkspaceCreateDefaultsStore(
 		(state) => state.samplePromptsDismissed,
 	);
-	const setSamplePromptsDismissed = useV2WorkspaceCreateDefaultsStore(
+	const setSamplePromptsDismissed = useWorkspaceCreateDefaultsStore(
 		(state) => state.setSamplePromptsDismissed,
 	);
 
@@ -265,7 +270,7 @@ export function NewWorkspaceScreen({
 	);
 	const selectableProjects = isCloudHost ? cloudProjects : projects;
 
-	const lastProjectChoice = useV2WorkspaceCreateDefaultsStore(
+	const lastProjectChoice = useWorkspaceCreateDefaultsStore(
 		(state) =>
 			state.lastProjectChoice[isCloudHost ? "cloud" : "device"] ?? null,
 	);
@@ -388,6 +393,19 @@ export function NewWorkspaceScreen({
 		],
 	);
 	const resolvedEnvironment = cloudSelection.environment ?? undefined;
+	const cloudNotOnPlan = environmentsQuery.error?.data?.code === "FORBIDDEN";
+	const onboarding = useCloudOnboardingGate({
+		enabled:
+			isCloudHost &&
+			cloudEnabled !== false &&
+			!cloudNotOnPlan &&
+			!!activeOrganizationId,
+		organizationId: activeOrganizationId,
+		hasEnvironment: environmentsQuery.isSuccess
+			? environmentsQuery.data.length > 0
+			: undefined,
+	});
+	const [sendAfterOnboarding, setSendAfterOnboarding] = useState(false);
 	const isCloudTargetLoading =
 		environmentsQuery.isLoading || github.isLoading || !areProjectsReady;
 	const [isCreatingEnvironment, setIsCreatingEnvironment] = useState(false);
@@ -414,7 +432,7 @@ export function NewWorkspaceScreen({
 				repository: projectRepository,
 			})
 		: null;
-	const defaultCloudAgent = useDefaultCloudAgent();
+	const defaultCloudAgent = useDefaultCloudAgent({ enabled: isCloudHost });
 	const cloudRepository = useMemo(() => {
 		if (!isCloudHost) return null;
 		const primary = resolvedEnvironment?.repositories?.[0];
@@ -442,42 +460,18 @@ export function NewWorkspaceScreen({
 	);
 	useLinkedIssueNaming(linkedIssues);
 
-	// Reset baseBranch when what it branches from changes, defaulting to the
-	// user's last branch there — the draft store is global, so a stale branch
-	// from another repository would otherwise ride into the create. On the
-	// cloud that is the environment's repository, not the project's.
 	const branchDefaultKey = isCloudHost
 		? resolvedEnvironment
 			? environmentBranchKey(resolvedEnvironment.id)
 			: null
 		: projectId;
-	const persistedBaseBranchDefault = useV2WorkspaceCreateDefaultsStore(
-		(state) =>
-			branchDefaultKey
-				? (state.baseBranchesByProjectId[branchDefaultKey] ?? null)
-				: null,
-	);
-	const setBaseBranchDefault = useV2WorkspaceCreateDefaultsStore(
+	useBaseBranchReset({ branchDefaultKey, hostId, updateDraft });
+	const setBaseBranchDefault = useWorkspaceCreateDefaultsStore(
 		(state) => state.setBaseBranchDefault,
 	);
-	const clearBaseBranchDefault = useV2WorkspaceCreateDefaultsStore(
+	const clearBaseBranchDefault = useWorkspaceCreateDefaultsStore(
 		(state) => state.clearBaseBranchDefault,
 	);
-	const previousBranchDefaultKeyRef = useRef(branchDefaultKey);
-	const previousHostIdRef = useRef(hostId);
-	useEffect(() => {
-		if (
-			previousBranchDefaultKeyRef.current !== branchDefaultKey ||
-			previousHostIdRef.current !== hostId
-		) {
-			previousBranchDefaultKeyRef.current = branchDefaultKey;
-			previousHostIdRef.current = hostId;
-			updateDraft({
-				baseBranch: persistedBaseBranchDefault?.branchName ?? null,
-				baseBranchSource: persistedBaseBranchDefault?.source ?? null,
-			});
-		}
-	}, [branchDefaultKey, hostId, persistedBaseBranchDefault, updateDraft]);
 
 	// ── Agent / model / effort ───────────────────────────────────────
 	const launchHostUrl = useMemo(() => {
@@ -492,6 +486,7 @@ export function NewWorkspaceScreen({
 			}) ?? null
 		);
 	}, [hostId, machineId, activeHostUrl, activeOrganizationId, relayUrl]);
+	const launchHostInfo = useHostServiceInfo(isCloudHost ? null : launchHostUrl);
 	const githubProviders = useGitHubMentionProviders(
 		useMemo(
 			() =>
@@ -587,42 +582,75 @@ export function NewWorkspaceScreen({
 	}, [setSamplePromptsDismissed]);
 
 	const { agents: hostAgents, isFetched: hostAgentsFetched } =
-		useV2AgentChoices(launchHostUrl);
+		useAgentChoices(launchHostUrl);
 	const cloudAgents = useCloudAgentChoices();
 	// Under Cloud the built-in presets stand in for a host's agent list.
-	const v2Agents = isCloudHost ? cloudAgents : hostAgents;
-	const v2AgentsFetched = isCloudHost || hostAgentsFetched;
-	const selectableAgentIds = useMemo(
-		() => v2Agents.map((agent) => agent.id),
-		[v2Agents],
+	const agentConfigs = useMemo(
+		() =>
+			(isCloudHost ? cloudAgents : hostAgents).filter(
+				(agent) => launchPresetIdOf(agent) !== "mastracode",
+			),
+		[isCloudHost, cloudAgents, hostAgents],
 	);
-	const { selectedAgent, setSelectedAgent } =
+	const agentsFetched = isCloudHost || hostAgentsFetched;
+	const selectableAgentIds = useMemo(
+		() => agentConfigs.map((agent) => agent.id),
+		[agentConfigs],
+	);
+	const defaultAgent =
+		(isCloudHost ? defaultCloudAgent : selectableAgentIds[0]) ?? "none";
+	const [pickedUnderCloud, setPickedUnderCloud] = useState(false);
+	const { selectedAgent: preferredAgent, setSelectedAgent } =
 		useAgentLaunchPreferences<WorkspaceCreateAgent>({
 			agentStorageKey: AGENT_STORAGE_KEY,
-			defaultAgent: selectableAgentIds[0] ?? "none",
-			fallbackAgent: selectableAgentIds[0] ?? "none",
+			defaultAgent,
+			fallbackAgent: defaultAgent,
 			validAgents: selectableAgentIds,
-			agentsReady: v2AgentsFetched,
+			agentsReady: agentsFetched,
 		});
+	const selectedAgent =
+		isCloudHost && !pickedUnderCloud ? defaultAgent : preferredAgent;
 
 	const selectedPresetId = useMemo(() => {
-		const agent = v2Agents.find((candidate) => candidate.id === selectedAgent);
+		const agent = agentConfigs.find(
+			(candidate) => candidate.id === selectedAgent,
+		);
 		return agent ? launchPresetIdOf(agent) : null;
-	}, [v2Agents, selectedAgent]);
-	const modelSupport = selectedPresetId
-		? getAgentModelSupport(selectedPresetId)
-		: undefined;
-	const { selectedModel, setSelectedModel } = useAgentModelPreference(
-		MODEL_STORAGE_KEY,
-		modelSupport ? selectedPresetId : null,
-	);
+	}, [agentConfigs, selectedAgent]);
+	const acpChatEnabled = useAcpChatEnabled();
+	const {
+		catalogs,
+		catalogEfforts,
+		defaultEffortLabel,
+		modelSupport,
+		selectedModel,
+		setSelectedModel,
+		modelForLaunch,
+	} = useLaunchModels({
+		agents: agentConfigs,
+		selectedAgent,
+		selectedPresetId,
+		hostUrl: launchHostUrl,
+		projectId: isCloudHost ? undefined : (projectId ?? undefined),
+		storageKey: MODEL_STORAGE_KEY,
+	});
+
 	const effortSupport = selectedPresetId
 		? getAgentEffortSupport(selectedPresetId)
 		: undefined;
 	const { selectedEffort, setSelectedEffort } = useAgentEffortPreference(
 		EFFORT_STORAGE_KEY,
-		effortSupport ? selectedPresetId : null,
+		effortSupport || catalogEfforts?.length ? selectedPresetId : null,
+		catalogEfforts?.map((effort) => effort.id),
 	);
+	const catalogModels = catalogs[selectedAgent]?.models;
+	useEffect(() => {
+		if (!selectedModel || !catalogModels) return;
+		const level = findModelLevel(catalogModels, selectedModel);
+		if (!level) return;
+		setSelectedModel(level.model.id);
+		setSelectedEffort(level.effort.id);
+	}, [catalogModels, selectedModel, setSelectedModel, setSelectedEffort]);
 	// Codex's top effort is missing on its Luna models and cursor-agent
 	// has a ladder for only some models, so the offered list follows the model
 	// picker and the control disappears when there is nothing to offer. A
@@ -630,20 +658,29 @@ export function NewWorkspaceScreen({
 	// launches) as the agent default.
 	const effortOptions = useMemo(
 		() =>
-			selectedPresetId
-				? getAgentEfforts(selectedPresetId, selectedModel ?? undefined)
-				: [],
-		[selectedPresetId, selectedModel],
+			catalogEfforts?.length
+				? catalogEfforts
+				: selectedPresetId &&
+						(!selectedModel ||
+							getAgentModelSupport(selectedPresetId)?.models.some(
+								(entry) => entry.id === selectedModel,
+							))
+					? getAgentEfforts(selectedPresetId, selectedModel ?? undefined)
+					: [],
+		[catalogEfforts, selectedPresetId, selectedModel],
 	);
-	const effortForLaunch = effortOptions.some(
+	const launchedEffort = effortOptions.find(
 		(option) => option.id === selectedEffort,
-	)
-		? selectedEffort
-		: null;
+	);
+	const launchedEffortModel =
+		launchedEffort && "model" in launchedEffort
+			? launchedEffort.model
+			: undefined;
+	const effortForLaunch =
+		launchedEffort && !launchedEffortModel ? launchedEffort.id : null;
 	const modeSupport = selectedPresetId
 		? getAgentModeSupport(selectedPresetId)
 		: undefined;
-	const acpChatEnabled = useAcpChatEnabled();
 	const startModes = acpChatEnabled
 		? acpStartModes(selectedPresetId)
 		: undefined;
@@ -656,7 +693,7 @@ export function NewWorkspaceScreen({
 							id: AGENT_DEFAULT_OPTION_ID,
 							label: t({ message: "Direct mode" }),
 						},
-						...modeSupport.modes.map(({ id, label }) => ({ id, label })),
+						...modeSupport.modes.map((entry) => ({ ...entry })),
 					]
 				: undefined),
 		[startModes, modeSupport, t],
@@ -678,14 +715,22 @@ export function NewWorkspaceScreen({
 				selectedModel,
 				efforts: effortOptions,
 				selectedEffort,
+				defaultEffortLabel: selectedModel ? undefined : defaultEffortLabel,
 				labels: {
 					model: t({ message: "Model" }),
-					defaultModel: t({ message: "Default model" }),
+					defaultModel: t({ message: "Default" }),
 					effort: t({ message: "Effort" }),
 					defaultEffort: t({ message: "Default" }),
 				},
 			}),
-		[effortOptions, modelSupport, selectedEffort, selectedModel, t],
+		[
+			effortOptions,
+			modelSupport,
+			selectedEffort,
+			selectedModel,
+			defaultEffortLabel,
+			t,
+		],
 	);
 	const [modelPickerOpen, setModelPickerOpen] = useState(false);
 	const selectLaunchOption = useCallback(
@@ -698,7 +743,7 @@ export function NewWorkspaceScreen({
 	);
 	const pendingSwitchModel = useRef<{
 		agent: WorkspaceCreateAgent;
-		model: string;
+		model: string | null;
 	} | null>(null);
 	useEffect(() => {
 		const pending = pendingSwitchModel.current;
@@ -710,22 +755,31 @@ export function NewWorkspaceScreen({
 		if (selectedAgent === "none") return undefined;
 		return {
 			currentPresetId: selectedAgent,
-			agents: v2Agents.map((agent) => ({
+			defaultOptionId: AGENT_DEFAULT_OPTION_ID,
+			agents: agentConfigs.map((agent) => ({
 				presetId: agent.id,
 				iconId: agent.iconId ?? agent.presetId,
 				label: agent.label,
+				loading: catalogs[agent.id]?.loading,
+				onLoad: catalogs[agent.id]?.load,
+				catalogKey: catalogs[agent.id]?.key,
+				defaultModelLabel: catalogs[agent.id]?.defaultModel?.label,
 				models: (
-					getAgentModelSupport(launchPresetIdOf(agent))?.models ?? []
-				).map(({ id, label }) => ({ id, label })),
+					catalogs[agent.id]?.models ??
+					getAgentModelSupport(launchPresetIdOf(agent))?.models ??
+					[]
+				).map((entry) => ({ ...entry })),
 			})),
 			onSwitch: (agentId, model) => {
-				pendingSwitchModel.current = model
-					? { agent: agentId, model: model.id }
-					: null;
+				pendingSwitchModel.current = {
+					agent: agentId,
+					model: model?.id ?? null,
+				};
 				setSelectedAgent(agentId);
+				if (isCloudHost) setPickedUnderCloud(true);
 			},
 		};
-	}, [selectedAgent, setSelectedAgent, v2Agents]);
+	}, [selectedAgent, setSelectedAgent, agentConfigs, catalogs, isCloudHost]);
 
 	const { otherHosts, hostsSettled } = useWorkspaceHostOptions();
 	const selectedRemoteHostPresence = useMemo(
@@ -778,7 +832,7 @@ export function NewWorkspaceScreen({
 		projectId,
 		selectedAgent,
 		selectedPresetId,
-		modelSupport ? selectedModel : null,
+		launchedEffortModel ?? modelForLaunch,
 		effortForLaunch,
 		modeForLaunch,
 		uploadAttachments,
@@ -786,17 +840,13 @@ export function NewWorkspaceScreen({
 		resolvedEnvironment?.id ?? null,
 		hostId,
 		isSession,
+		hostLaunchesChatWithEffort(launchHostInfo.data?.version),
 	);
 
 	const submitBlocker = useMemo<string | null>(() => {
 		// A cloud workspace is provisioned by the API from its environment: no
 		// host readiness to wait on, and the project only narrows the list.
 		if (isCloudHost) {
-			if (cloudEnabled === false)
-				return t({
-					message:
-						"Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one.",
-				});
 			if (isCloudTargetLoading) return t({ message: "Loading environments…" });
 			if (environmentsQuery.isError)
 				return t({ message: "Could not load environments" });
@@ -823,7 +873,6 @@ export function NewWorkspaceScreen({
 		return null;
 	}, [
 		isCloudHost,
-		cloudEnabled,
 		isProjectPending,
 		selectedProject,
 		isSession,
@@ -867,9 +916,11 @@ export function NewWorkspaceScreen({
 		async ({
 			cloudPrompt,
 			ignoreDraft,
+			fromOnboarding = false,
 		}: {
 			cloudPrompt: (typed: string, environmentUrl: string) => string;
 			ignoreDraft: boolean;
+			fromOnboarding?: boolean;
 		}) => {
 			if (!setupPlan || setupInFlightRef.current) return;
 			if (setupPlan.kind === "dialog") {
@@ -908,6 +959,7 @@ export function NewWorkspaceScreen({
 					cloudPrompt: (typed) => cloudPrompt(typed, environmentUrl),
 					cloudAgent: agent,
 					ignoreDraft,
+					fromOnboarding,
 				});
 				if (started) setPendingSetup(null);
 			} catch (error) {
@@ -945,46 +997,90 @@ export function NewWorkspaceScreen({
 	);
 
 	const isStarting = isCreating || isCreatingProjectEnvironment;
-	const handleSubmit = useCallback(() => {
-		if (isStarting) return;
-		if (needsSetup) {
-			handleGoToSetup();
-			return;
-		}
-		if (submitBlocker) {
-			if (hostId === machineId && !activeHostUrl) {
-				showHostServiceUnavailableToast(hostService, {
-					action: "createWorkspace",
-				});
-			} else {
-				toast.error(submitBlocker);
+	const handleSubmit = useCallback(
+		({ fromOnboarding = false } = {}) => {
+			if (isStarting) return;
+			if (needsSetup) {
+				handleGoToSetup();
+				return;
 			}
-			return;
-		}
-		if (setupPlan) {
-			void runEnvironmentSetup({
-				cloudPrompt: withEnvironmentSetupSkill,
-				ignoreDraft: false,
-			});
-			return;
-		}
-		void createWorkspace();
-	}, [
-		activeHostUrl,
-		createWorkspace,
-		isStarting,
-		setupPlan,
-		runEnvironmentSetup,
-		hostId,
-		handleGoToSetup,
-		hostService,
-		machineId,
-		needsSetup,
-		submitBlocker,
-	]);
+			if (isCloudHost) {
+				if (cloudEnabled === false || cloudNotOnPlan) {
+					paywall(GATED_FEATURES.CLOUD_WORKSPACES);
+					return;
+				}
+				const next = onboarding.check(selectedAgent);
+				if (next === "wait") {
+					toast(t({ message: "Checking your cloud setup…" }));
+					return;
+				}
+				if (next === "stop") return;
+			}
+			if (submitBlocker) {
+				if (hostId === machineId && !activeHostUrl) {
+					showHostServiceUnavailableToast(hostService, {
+						action: "createWorkspace",
+					});
+				} else {
+					toast.error(submitBlocker);
+				}
+				return;
+			}
+			if (setupPlan) {
+				void runEnvironmentSetup({
+					cloudPrompt: withEnvironmentSetupSkill,
+					ignoreDraft: false,
+					fromOnboarding,
+				});
+				return;
+			}
+			void createWorkspace({ fromOnboarding });
+		},
+		[
+			activeHostUrl,
+			isCloudHost,
+			cloudEnabled,
+			cloudNotOnPlan,
+			onboarding.check,
+			createWorkspace,
+			isStarting,
+			setupPlan,
+			runEnvironmentSetup,
+			hostId,
+			handleGoToSetup,
+			hostService,
+			machineId,
+			needsSetup,
+			selectedAgent,
+			submitBlocker,
+			t,
+		],
+	);
 
 	useEffect(() => {
-		if (!isOpen) return;
+		if (!sendAfterOnboarding || isCloudTargetLoading) return;
+		setSendAfterOnboarding(false);
+		handleSubmit({ fromOnboarding: true });
+	}, [sendAfterOnboarding, isCloudTargetLoading, handleSubmit]);
+
+	const onboardingModal =
+		onboarding.steps && activeOrganizationId ? (
+			<CloudOnboardingModal
+				agentId={selectedAgent}
+				onAccountAdded={onboarding.accountAdded}
+				onCancel={onboarding.cancel}
+				onFinished={() => {
+					onboarding.finish();
+					setSendAfterOnboarding(true);
+				}}
+				onStepDone={onboarding.stepDone}
+				organizationId={activeOrganizationId}
+				steps={onboarding.steps}
+			/>
+		) : null;
+
+	useEffect(() => {
+		if (!isOpen || onboarding.steps) return;
 		const handler = (e: KeyboardEvent) => {
 			if (e.repeat || e.defaultPrevented) return;
 			if (!isEnterSubmit(e, { requireMod: true })) return;
@@ -993,7 +1089,7 @@ export function NewWorkspaceScreen({
 		};
 		window.addEventListener("keydown", handler);
 		return () => window.removeEventListener("keydown", handler);
-	}, [isOpen, handleSubmit]);
+	}, [isOpen, onboarding.steps, handleSubmit]);
 
 	const headerActions = (
 		<>
@@ -1183,12 +1279,25 @@ export function NewWorkspaceScreen({
 		</Button>
 	);
 
-	if (isParadevShell) {
+	if (isNewPage) {
 		return (
-			<ComposerDropZone className="absolute inset-0 z-40 flex flex-col overflow-y-auto bg-background">
-				<div className="absolute top-2 right-2 z-10 flex items-center gap-0.5">
-					{headerActions}
-				</div>
+			<ComposerDropZone
+				data-theme-surface="new-workspace"
+				className="absolute inset-0 z-40 flex flex-col overflow-y-auto bg-background"
+			>
+				{onboardingModal}
+				{isParadevShell ? (
+					<div className="absolute top-2 right-2 z-10 flex items-center gap-0.5">
+						{headerActions}
+					</div>
+				) : (
+					<PageHeader
+						className="sticky top-0 z-10 w-full bg-background"
+						end={
+							<div className="flex items-center gap-0.5">{headerActions}</div>
+						}
+					/>
+				)}
 				<div className="flex flex-1 flex-col items-center justify-center px-6 py-10">
 					<h1 className="sr-only">
 						<Trans>What should we build next?</Trans>
@@ -1279,7 +1388,11 @@ export function NewWorkspaceScreen({
 
 	// ── Render ───────────────────────────────────────────────────────
 	return (
-		<ComposerDropZone className="absolute inset-0 z-40 flex flex-col items-center overflow-y-auto bg-background">
+		<ComposerDropZone
+			data-theme-surface="new-workspace"
+			className="absolute inset-0 z-40 flex flex-col items-center overflow-y-auto bg-background"
+		>
+			{onboardingModal}
 			<PageHeader
 				className="sticky top-0 z-10 w-full bg-background"
 				end={<div className="flex items-center gap-0.5">{headerActions}</div>}

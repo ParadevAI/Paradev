@@ -2,7 +2,7 @@
 title: "Paradev vs. Conductor: lokale Agenten, Cloud-Workspaces und Review"
 description: "Vergleiche Paradev und Conductor für parallele Coding-Agenten, lokale und cloudbasierte Workspaces, Review, Teamarbeit und mobilen Zugriff."
 date: 2026-02-02
-lastUpdated: 2026-11-14
+lastUpdated: 2026-12-07
 type: "1v1"
 competitors:
   - conductor
@@ -14,35 +14,35 @@ keywords:
   - Conductor vs. Superset
   - Einstellung von Conductor
   - Migration von Conductor
+  - Conductor Meta
+  - Conductor für Teams
 ---
 
-Wenn du wechseln möchtest, findest du unter [Von Conductor zu Paradev wechseln](/conductor) die Migrationsoptionen. Alternativ kannst du der Anleitung [Von Conductor migrieren](https://docs.paradev.com/migrate-from-conductor) für die lokale App oder [Von Conductor Cloud migrieren](https://docs.paradev.com/migrate-from-conductor-cloud) für Cloud-Workspaces folgen.
-
-Paradev und Conductor organisieren parallele Coding-Aufgaben jeweils in separaten Workspaces. Conductor bietet Cloud-Workspaces, gemeinsam genutzte Team-Unterhaltungen, eine API und einen MCP-Server, geplante Routinen sowie eine iOS-App mit Cloud-Zugriff und experimenteller Fernsteuerung lokaler Mac-Workspaces. Die iPhone- und iPad-App von Paradev verbindet sich mit dessen Cloud-Workspaces und mit deinen eigenen Hosts. So kannst du Workspace-Terminals weiterverwenden und Diffs überprüfen, wo auch immer die Agenten laufen.
+Paradev und Conductor organisieren parallele Coding-Aufgaben jeweils in separaten Workspaces. Conductor wird nach dem Wechsel zu Meta weiterhin aktiv entwickelt: Sein [Changelog](https://www.conductor.build/changelog) kündigte am 4. November 2026 „Conductor is joining Meta“ an, meldete am 13. November [„Conductor isn't shutting down“](https://www.conductor.build/changelog/0.94.2-conductor-is-back) und führt Version 0.104.0 vom 4. Dezember 2026. Conductor bietet lokale Mac-Workspaces, Cloud-Workspaces mit Multiplayer, eine API und einen MCP-Server, geplante Routinen sowie eine iOS-App mit Cloud-Zugriff und experimenteller Fernsteuerung lokaler Mac-Workspaces. Die iPhone-, iPad- und Android-App von Paradev verbindet sich mit dessen Cloud-Workspaces und mit deinen eigenen Hosts. So kannst du Workspace-Terminals weiterverwenden und Diffs überprüfen, wo auch immer die Agenten laufen.
 
 ## Auf einen Blick
 
 | Anforderung | Paradev | Conductor |
 |---|---|---|
-| Agenten | Claude Code, Codex, OpenCode, Gemini CLI, Cursor Agent, Copilot, Amp und jeder eigene CLI-Agent, den du hinzufügst | Claude Code, Codex, Cursor, OpenCode |
+| Agenten | Claude Code, Codex, OpenCode, Gemini CLI, Cursor Agent, Copilot, Amp und jeder eigene CLI-Agent, den du hinzufügst | Claude Code, Codex, Cursor, OpenCode, Muse Code und Antigravity |
 | Ausführungsort | Lokale Workspaces, verbundene Hosts, dein eigener Linux-Server ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)) und [Cloud-Workspaces](https://docs.paradev.com/cloud-workspaces) | Lokale Mac-Workspaces und Cloud-Sandboxes |
 | Review | Die Änderungen-Ansicht erstellt Commits, pusht Änderungen und öffnet PRs; die PR-Ansicht zeigt Checks, Review-Threads und die Merge-Funktion | Diffs, Checks, Pull Requests, Zusammenführen und Archivieren |
-| Teamzugriff | Hosts, die du hinzufügst, mit individuell pro Mitglied gewährtem Zugriff sowie Organisationszugriff | Gemeinsam genutzte Cloud-Workspaces und Unterhaltungen |
+| Teamzugriff | Hosts, die du hinzufügst, mit individuell pro Mitglied gewährtem Zugriff sowie Organisationszugriff | Gemeinsam genutzte Cloud-Workspaces; Multiplayer-Workspace-Links, über die Teammitglieder gemeinsam Agenten prompten; Team-Tarife nur auf Einladung |
 | Browser | In-App-Browser-Bereich mit Design Mode: Wähle ein Element aus und sende es an einen Agenten | Browser-Vorschau |
 | Automatisierungen | Geplante Agentenläufe mit Pro auf einem ausgewählten Host, mit Laufverlauf und erneutem Versuch bei fehlgeschlagenen Läufen | Routinen nach Zeitplan oder über eine GitHub-Aktion, die in der Cloud laufen |
 | Programmatische Steuerung | CLI, TypeScript-SDK und MCP-Server | API und Conductor MCP |
 | Smartphone | iPhone- und iPad-App im App Store, iOS oder iPadOS 26+, Pro; funktioniert mit Cloud-Workspaces und eigenen Hosts | iOS-App; Cloud-Workspaces und [experimentelle Fernsteuerung lokaler Mac-Workspaces](https://www.conductor.build/docs/reference/remote-control). Für die Fernsteuerung muss der Mac eingeschaltet, wach und online bleiben. |
 | Preise | Kostenlos; Pro {{price:pro}}/Nutzer/Monat oder {{price:pro:yearly}} bei jährlicher Abrechnung; Team {{price:team}} oder {{price:team:yearly}} bei jährlicher Abrechnung; Ultra {{price:ultra}}; Enterprise individuell. Kostenpflichtige Tarife ermöglichen den Zugriff auf die Cloud; Angaben zu Inklusivnutzung und nutzungsabhängigen Zusatzkosten findest du unter [Preise](/pricing). | Aktuelle Tarife und Kontozugriff findest du bei Conductor unter [Tarife und Kontozugriff](https://www.conductor.build/docs/cloud/faq) |
 
-Conductors [Einführung](https://www.conductor.build/docs) listet vier Agenten-Harnesses und den Review-Ablauf auf. Die [Cloud-Dokumentation](https://www.conductor.build/docs/cloud) erläutert gemeinsam genutzte Umgebungen und isolierte Sandboxes. Auch die aktuelle Dokumentation beschreibt die [experimentelle Fernsteuerung lokaler Mac-Workspaces per iPhone](https://www.conductor.build/docs/reference/remote-control).
+Conductors [Startseite](https://www.conductor.build/) listet sechs Agenten und seine Multiplayer-Workspaces auf, und die [Einführung](https://www.conductor.build/docs) beschreibt den Review-Ablauf. Die [Cloud-Dokumentation](https://www.conductor.build/docs/cloud) erläutert gemeinsam genutzte Umgebungen und isolierte Sandboxes. Auch die aktuelle Dokumentation beschreibt die [experimentelle Fernsteuerung lokaler Mac-Workspaces per iPhone](https://www.conductor.build/docs/reference/remote-control). Die Angaben zu Conductor wurden am 7. Dezember 2026 anhand der Website, der Dokumentation und des Changelogs geprüft.
 
 ## Anforderungen von Paradev
 
-Paradev führt Coding-Agenten über die CLI in separaten Workspaces mit Terminals und Diff-Review in einer App aus. Die Desktop-Version unterstützt macOS und ein experimentelles Linux-AppImage. Windows ist noch nicht verfügbar. Paradev ist unter der MIT-Lizenz quelloffen. Conductor-Nutzer, denen der Chat gefiel, können die [Chat-Oberfläche](https://docs.paradev.com/chat) für Claude Code, Codex, OpenCode und Pi verwenden.
+Paradev führt Coding-Agenten über die CLI in separaten Workspaces mit Terminals und Diff-Review in einer App aus. Die Desktop-Version unterstützt macOS und ein experimentelles Linux-AppImage. Paradev ist unter der MIT-Lizenz quelloffen. Conductor-Nutzer, denen der Chat gefiel, können die [Chat-Oberfläche](https://docs.paradev.com/chat) für Claude Code, Codex, OpenCode und Pi verwenden.
 
-Für viele gleichzeitige Sitzungen gruppiert die Workspaces-Seite Workspaces über alle Hosts hinweg nach Status: Aufmerksamkeit erforderlich, In Arbeit, Review erforderlich, Inaktiv und Zusammengeführt. Unterbrochene Agentensitzungen werden im selben Bereich fortgesetzt, und Subagenten, die Claude Code oder Codex starten, erscheinen unter ihrem übergeordneten Agenten.
+Für viele gleichzeitige Sitzungen sortiert das Workspaces-Board die Workspaces über alle deine Hosts hinweg nach Status in Spalten (Inaktiv, Arbeitet, Braucht Aufmerksamkeit, Fertig · ungelesen, In Review, Zusammengeführt, Gelöscht). Unterbrochene Agentensitzungen werden im selben Bereich fortgesetzt, und Subagenten, die Claude Code oder Codex starten, erscheinen unter ihrem übergeordneten Agenten.
 
-Um [Paradev auf iPhone und iPad](/mobile) zu verwenden, brauchst du iOS 26 oder iPadOS 26 oder höher sowie Pro. Cloud-Workspaces funktionieren, ohne dass dein eigener Rechner verbunden bleibt. Bei Workspaces auf deinem eigenen Rechner muss der entsprechende Host online bleiben. Auch Remote-Zugriff und Automatisierungen erfordern einen kostenpflichtigen Tarif. Siehe [Preise](/pricing) und [Einrichtung des Remote-Zugriffs](https://docs.paradev.com/remote-access).
+Um [Paradev auf iPhone, iPad oder Android](/mobile) zu verwenden, brauchst du Pro. Auf iPhone und iPad ist iOS 26 oder iPadOS 26 oder höher erforderlich. Cloud-Workspaces funktionieren, ohne dass dein eigener Rechner verbunden bleibt. Bei Workspaces auf deinem eigenen Rechner muss der entsprechende Host online bleiben. Auch Remote-Zugriff und Automatisierungen erfordern einen kostenpflichtigen Tarif. Siehe [Preise](/pricing) und [Einrichtung des Remote-Zugriffs](https://docs.paradev.com/remote-access).
 
 ## Probiere es in deinem Repository aus
 
@@ -62,11 +62,24 @@ Miss Einrichtungs- und Review-Zeit getrennt von der Ausführungszeit des Agenten
 
 ![Eine Änderung in Paradev überprüfen.](/images/readme/diff-viewer.png)
 
-## Was Conductor-Nutzer jetzt tun können
+## Was ist besser für ein Team mit Macs?
 
-Wenn du wechseln möchtest, sichere deine Branches und exportiere die Datensätze, die du behalten willst.
+Beide laufen auf dem Mac, daher hängt die Wahl davon ab, wie dein Team Arbeit teilt.
 
-Wähle Paradev, wenn du einem Agenten von deinem iPhone aus antworten und seine Änderungen überprüfen möchtest, während die Aufgabe auf deinem eigenen Rechner, einem Host oder in einem Cloud-Workspace mit einem beliebigen CLI-Agenten läuft. Prüfe die Einrichtung mithilfe der [Smartphone-Anleitung](/blog/claude-code-codex-iphone). Um deine Arbeit zu übertragen, folge der [Anleitung für die lokale App](https://docs.paradev.com/migrate-from-conductor) oder der [Anleitung für Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+Wähle Conductor, wenn dein Team gleichzeitig im selben Cloud-Workspace arbeiten möchte. Die Startseite beschreibt Multiplayer-Workspaces: Teile einen Workspace-Link, sieh, wer aktiv ist, und prompte Agenten gemeinsam in Echtzeit. Laut der [Cloud-Dokumentation](https://www.conductor.build/docs/cloud) erhält jede Organisation einen gemeinsamen Cloud Computer, von dem aus neue Workspaces starten. Prüfe zuerst den Zugang: Laut der [Cloud-FAQ](https://www.conductor.build/docs/cloud/faq) erfordern Cloud-Workspaces einen Pro-, Teams- oder Enterprise-Tarif, und Team-Tarife gibt es derzeit nur auf Einladung.
+
+Wähle Paradev, wenn dein Team gemeinsam genutzte Rechner unter eigener Kontrolle und geplante Läufe möchte, die es überprüfen kann:
+
+- **Ein gemeinsam genutzter Mac- oder Linux-Host.** Aktiviere Fernzugriff auf einem Mac mini oder einem Linux-Server und gewähre dann jedem Teammitglied Zugriff unter **Einstellungen → Hosts**. Die Agenten arbeiten dort weiter, wenn Laptops zugeklappt werden.
+- **Cloud-Workspaces mit Team oder Ultra.** Ein Cloud-Workspace ist standardmäßig für deine Organisation sichtbar oder nur für dich und die Mitglieder oder Teams, mit denen du ihn teilst.
+- **Geplante Läufe, die ein Teammitglied übernehmen kann.** Automatisierungen mit Pro laufen auf einem Host oder in einem Cloud-Workspace, und jeder Lauf erstellt einen Workspace, den alle mit Zugriff öffnen, überprüfen und fortsetzen können.
+- **Jeder CLI-Agent.** Jedes Teammitglied kann den Agenten verwenden, für den es bereits bezahlt. Ein Cloud-Workspace, den eine Person startet, nutzt deren Agenten-Anmeldung, und ein gemeinsam genutzter Cloud-Workspace nutzt weiterhin die seines Erstellers.
+
+Führe dieselben zwei Aufgaben in beiden Apps in einem Team-Repository aus und vergleiche, wie eine zweite Person die Arbeit findet, überprüft und abschließt.
+
+Wenn du wechseln möchtest, findest du unter [Von Conductor zu Paradev wechseln](/conductor) die Optionen. Sichere vorher deine Branches und die Datensätze, die du behalten willst. Folge dann der [Anleitung für die lokale App](https://docs.paradev.com/migrate-from-conductor) oder der [Anleitung für Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+
+Mit Paradev kann außerdem jedes Teammitglied einem Agenten vom Smartphone aus antworten und seine Änderungen überprüfen, während die Aufgabe auf einem Rechner, einem Host oder in einem Cloud-Workspace läuft. Prüfe die Einrichtung mithilfe der [Smartphone-Anleitung](/blog/claude-code-codex-iphone).
 
 Vergleiche die aktuellen [Paradev-Tarife](/pricing), einschließlich Rechen- und Agentenanbieterkosten. Die Nutzung beim Agentenanbieter wird separat abgerechnet.
 
@@ -78,7 +91,7 @@ Nein. Conductor dokumentiert lokale Mac-Workspaces und [Cloud-Sandboxes](https:/
 
 ### Kann Conductor OpenCode ausführen?
 
-Ja. In der Einführung wird OpenCode neben Claude Code, Codex und Cursor aufgeführt.
+Ja. Die Startseite führt OpenCode neben Claude Code, Codex, Cursor, Muse Code und Antigravity auf.
 
 ### Muss ich für Paradev meinen Editor wechseln?
 

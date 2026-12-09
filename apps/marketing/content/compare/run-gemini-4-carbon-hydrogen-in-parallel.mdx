@@ -1,6 +1,6 @@
 ---
 title: "How to Run Gemini 4 Carbon and Hydrogen in Parallel"
-description: "Google released Gemini 4 Carbon on November 10, 2026 and Gemini 4 Hydrogen on November 12. How to pick them in the Antigravity CLI, run several sessions at once in separate Git worktrees, and do the same in Paradev."
+description: "Run Gemini 4 Carbon and Hydrogen in parallel: pick a model in the Antigravity CLI, one worktree per session, or use Paradev."
 date: 2026-11-13
 lastUpdated: 2026-11-13
 type: "tutorial"
@@ -100,27 +100,27 @@ Paradev is a desktop app that runs the Antigravity CLI, Claude Code, Codex, and 
 From the app:
 
 1. Create a new workspace for each task.
-2. In the workspace terminal, start `agy --model gemini-4-carbon` or `agy --model gemini-4-hydrogen`, and give it the task.
+2. In the model picker, open the **Antigravity** tab, choose **Gemini 4 Carbon** or **Gemini 4 Hydrogen**, set the effort, and give it the task. On an older Paradev version without these entries, start `agy --model gemini-4-carbon` or `agy --model gemini-4-hydrogen` in the workspace terminal.
 3. Repeat for the next task. Each workspace keeps its own branch and terminal.
 4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
 
-From the `superset` CLI, start a batch of workspaces with `--command`, which runs a shell command in the new workspace, and group them with a tag:
+From the `paradev` CLI, start a batch of workspaces with `--command`, which runs a shell command in the new workspace, and group them with a tag:
 
 ```bash
-superset ws create --local --project PROJECT_ID --name carbon-migration \
+paradev ws create --local --project PROJECT_ID --name carbon-migration \
   --branch ai/carbon-migration --tag gemini-4 \
   --command "agy --mode accept-edits --model gemini-4-carbon -i 'Move the billing module from callbacks to async/await'"
 
-superset ws create --local --project PROJECT_ID --name hydrogen-tests \
+paradev ws create --local --project PROJECT_ID --name hydrogen-tests \
   --branch ai/hydrogen-tests --tag gemini-4 \
   --command "agy --mode accept-edits --model gemini-4-hydrogen -i 'Add regression tests for the date parser'"
 
-superset ws list --local --tag gemini-4
+paradev ws list --local --tag gemini-4
 ```
 
 `-i` starts `agy` with an initial prompt and keeps the session open. Tagged workspaces collect in a sidebar folder with the tag's name.
 
-To see whether Carbon is worth its price on your code, create two workspaces with the same prompt, one on Carbon and one on Hydrogen, and compare the diffs. You can also run the same prompt with Claude Code or Codex in a third workspace. Long runs do not need your laptop open: run them on a host you added through Remote Access, your own Linux server ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), or a [cloud workspace](/cloud), and check on them from the [iPhone and iPad app](/mobile).
+To see whether Carbon is worth its price on your code, create two workspaces with the same prompt, one on Carbon and one on Hydrogen, and compare the diffs. You can also run the same prompt with Claude Code or Codex in a third workspace. Long runs do not need your laptop open: run them on a host you added through Remote Access, your own Linux server ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), or a [cloud workspace](/cloud), and check on them from the [iPhone, iPad, and Android app](/mobile).
 
 ## Frequently Asked Questions
 

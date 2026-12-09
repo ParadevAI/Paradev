@@ -2,7 +2,7 @@
 title: "Paradev 与 Conductor：本地智能体、云端工作区和代码审查"
 description: "比较 Paradev 与 Conductor 在并行编码智能体、本地和云端工作区、代码审查、团队协作以及移动访问方面的差异。"
 date: 2026-02-02
-lastUpdated: 2026-11-14
+lastUpdated: 2026-12-07
 type: "1v1"
 competitors:
   - conductor
@@ -14,35 +14,35 @@ keywords:
   - conductor 与 superset 对比
   - conductor 即将停服
   - 从 conductor 迁移
+  - conductor meta
+  - 面向团队的 conductor
 ---
 
-如果你决定迁移，请参阅[从 Conductor 切换到 Paradev](/conductor)了解迁移选项，或根据需要查看[从 Conductor 迁移](https://docs.paradev.com/migrate-from-conductor)（本地应用）或[从 Conductor Cloud 迁移](https://docs.paradev.com/migrate-from-conductor-cloud)（云端工作区）。
-
-Paradev 和 Conductor 都会将并行编码任务整理到各自独立的工作区中。Conductor 提供云端工作区、共享团队对话、API 和 MCP 服务器、定时 Routines，以及带云端访问和本地 Mac 工作区实验性远程控制功能的 iOS 应用。Paradev 的 iPhone 和 iPad 应用可连接其云端工作区和你自己的主机，因此无论智能体在哪里运行，你都可以继续使用工作区终端并审查差异。
+Paradev 和 Conductor 都会将并行编码任务整理到各自独立的工作区中。Conductor 在加入 Meta 后仍在积极开发：其[更新日志](https://www.conductor.build/changelog)于 2026 年 11 月 4 日宣布 "Conductor is joining Meta"，又在 11 月 13 日表示 ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back)，并在 2026 年 12 月 4 日列出了 0.104.0 版本。Conductor 提供本地 Mac 工作区、支持多人协作的云端工作区、API 和 MCP 服务器、定时 Routines，以及带云端访问和本地 Mac 工作区实验性远程控制功能的 iOS 应用。Paradev 的 iPhone、iPad 和 Android 应用可连接其云端工作区和你自己的主机，因此无论智能体在哪里运行，你都可以继续使用工作区终端并审查差异。
 
 ## 概览
 
 | 需求 | Paradev | Conductor |
 |---|---|---|
-| 智能体 | Claude Code、Codex、OpenCode、Gemini CLI、Cursor Agent、Copilot、Amp，以及你添加的任意自定义 CLI 智能体 | Claude Code、Codex、Cursor、OpenCode |
+| 智能体 | Claude Code、Codex、OpenCode、Gemini CLI、Cursor Agent、Copilot、Amp，以及你添加的任意自定义 CLI 智能体 | Claude Code、Codex、Cursor、OpenCode、Muse Code 和 Antigravity |
 | 工作位置 | 本地工作区、已连接的主机、你自己的 Linux 服务器（[自带云端](https://docs.paradev.com/bring-your-own-cloud)）以及[云端工作区](https://docs.paradev.com/cloud-workspaces) | 本地 Mac 工作区和云端沙箱 |
 | 代码审查 | 更改窗格可提交、推送并创建 PR；PR 窗格可查看检查项、审查讨论串并进行合并 | 差异、检查项、拉取请求、合并和归档 |
-| 团队访问 | 添加的主机，可按成员授予访问权限；另有组织访问 | 共享云端工作区和对话 |
+| 团队访问 | 添加的主机，可按成员授予访问权限；另有组织访问 | 共享云端工作区；多人协作工作区链接，团队成员可一起向智能体发出提示；Team 计划仅限受邀使用 |
 | 浏览器 | 应用内浏览器窗格，带设计模式：选中一个元素并发送给智能体 | 浏览器预览 |
 | 自动化 | Pro 版支持在选定主机上定时运行智能体，并提供运行历史和失败重试 | 可按计划或通过 GitHub action 启动的云端 Routines |
 | 程序化控制 | CLI、TypeScript SDK 和 MCP 服务器 | API 和 Conductor MCP |
 | 手机 | 可从 App Store 下载 iPhone 和 iPad 应用；需 iOS 或 iPadOS 26+ 和 Pro；支持云端工作区及自有主机 | iOS 应用；支持云端工作区和[对本地 Mac 工作区的实验性远程控制](https://www.conductor.build/docs/reference/remote-control)。若要远程控制，Mac 必须保持开启、唤醒并联网。 |
 | 定价 | 免费；Pro {{price:pro}}/用户/月，或按年计费 {{price:pro:yearly}}；Team {{price:team}}，或按年计费 {{price:team:yearly}}；Ultra {{price:ultra}}；Enterprise 价格定制。付费计划可访问云端；包含用量和按量计费的额外用量请参阅[定价](/pricing)。 | 请参阅 Conductor 的[当前计划和账户访问权限](https://www.conductor.build/docs/cloud/faq) |
 
-Conductor 的[介绍](https://www.conductor.build/docs)列出了四种智能体 harness 及其代码审查流程。[云端文档](https://www.conductor.build/docs/cloud)介绍了共享环境和隔离沙箱。其当前文档也介绍了[通过 iPhone 远程控制本地 Mac 工作区的实验性功能](https://www.conductor.build/docs/reference/remote-control)。
+Conductor 的[首页](https://www.conductor.build/)列出了六种智能体及其多人协作工作区，其[介绍](https://www.conductor.build/docs)描述了代码审查流程。其[云端文档](https://www.conductor.build/docs/cloud)介绍了共享环境和隔离沙箱。其当前文档也介绍了[通过 iPhone 远程控制本地 Mac 工作区的实验性功能](https://www.conductor.build/docs/reference/remote-control)。有关 Conductor 的信息已于 2026 年 12 月 7 日对照其网站、文档和更新日志进行核实。
 
 ## Paradev 的要求
 
-Paradev 会在各自独立的工作区中运行 CLI 编码智能体，并在同一应用中提供终端和差异审查。桌面版支持 macOS 和实验性的 Linux AppImage。目前尚不支持 Windows。Paradev 根据 MIT 许可证开源。喜欢 Conductor 聊天功能的用户可以通过[聊天界面](https://docs.paradev.com/chat)使用 Claude Code、Codex、OpenCode 和 Pi。
+Paradev 会在各自独立的工作区中运行 CLI 编码智能体，并在同一应用中提供终端和差异审查。桌面版支持 macOS 和实验性的 Linux AppImage。Paradev 根据 MIT 许可证开源。喜欢 Conductor 聊天功能的用户可以通过[聊天界面](https://docs.paradev.com/chat)使用 Claude Code、Codex、OpenCode 和 Pi。
 
-同时处理多个会话时，工作区页面会按状态（需要处理、正在工作、需要审查、空闲、已合并）汇总你所有主机中的工作区。中断的智能体会话可在同一窗格中恢复；Claude Code 或 Codex 启动的子智能体会显示在其父智能体下方。
+同时处理多个会话时，工作区看板会按状态将你所有主机中的工作区分列显示（空闲、工作中、需要处理、已完成 · 未读、审查中、已合并、已删除）。中断的智能体会话可在同一窗格中恢复；Claude Code 或 Codex 启动的子智能体会显示在其父智能体下方。
 
-要在 [iPhone 和 iPad 上使用 Paradev](/mobile)，需要 iOS 26 或 iPadOS 26 或更高版本，以及 Pro。使用云端工作区时，不必让自己的电脑保持联网；如果工作区运行在自己的机器上，则该主机必须保持在线。远程访问和自动化也需要付费计划。请参阅[定价](/pricing)和[远程访问设置](https://docs.paradev.com/remote-access)。
+要在 [iPhone、iPad 或 Android 上使用 Paradev](/mobile)，需要 Pro。在 iPhone 和 iPad 上需要 iOS 26 或 iPadOS 26 或更高版本。使用云端工作区时，不必让自己的电脑保持联网；如果工作区运行在自己的机器上，则该主机必须保持在线。远程访问和自动化也需要付费计划。请参阅[定价](/pricing)和[远程访问设置](https://docs.paradev.com/remote-access)。
 
 ## 在你的仓库中试用
 
@@ -62,11 +62,24 @@ Paradev 会在各自独立的工作区中运行 CLI 编码智能体，并在同�
 
 ![正在 Paradev 中审查一项更改。](/images/readme/diff-viewer.png)
 
-## Conductor 用户现在可以怎么做
+## 使用 Mac 的团队更适合哪一个？
 
-如果决定迁移，请保存分支并导出你想保留的记录。
+两者都能在 Mac 上运行，因此选择取决于你的团队如何共享工作。
 
-如果你想通过 iPhone 回复智能体，并在任务运行于自己的电脑、主机或云端工作区时审查其更改，同时使用任意 CLI 智能体，请选择 Paradev。通过[手机端操作指南](/blog/claude-code-codex-iphone)验证设置。要迁移工作，请参阅[本地应用指南](https://docs.paradev.com/migrate-from-conductor)或 [Conductor Cloud 指南](https://docs.paradev.com/migrate-from-conductor-cloud)。
+如果你的团队希望同时在同一个云端工作区中工作，请选择 Conductor。其首页介绍了多人协作工作区：分享工作区链接、查看谁在线，并实时一起向智能体发出提示。其[云端文档](https://www.conductor.build/docs/cloud)为每个组织提供一台共享的 Cloud Computer，新工作区都从它启动。请先确认访问条件：其 [Cloud FAQ](https://www.conductor.build/docs/cloud/faq) 指出，云端工作区需要 Pro、Teams 或 Enterprise 计划，且 Team 计划目前仅限受邀使用。
+
+如果你的团队希望使用自己掌控的共享机器，并且需要可以审查的定时运行，请选择 Paradev：
+
+- **共享的 Mac 或 Linux 主机。** 在 Mac mini 或 Linux 服务器上开启远程访问，然后在 **设置 → 主机** 中为每位团队成员授予访问权限。即使笔记本电脑合上，智能体仍会在那里继续工作。
+- **Team 或 Ultra 计划中的云端工作区。** 云端工作区默认对你的组织可见，也可以仅对你以及你分享给的成员或团队可见。
+- **团队成员可以接手的定时运行。** Pro 自动化在主机或云端工作区上运行，每次运行都会创建一个工作区，任何有访问权限的人都可以打开、审查并继续该工作区。
+- **任意 CLI 智能体。** 每位团队成员都可以使用自己已付费的智能体。个人启动的云端工作区使用该成员的智能体登录，而共享的云端工作区会继续使用其创建者的登录。
+
+在同一个团队仓库中，用两款应用运行相同的两项任务，比较第二个人如何找到、审查并完成这些工作。
+
+如果你决定迁移，请参阅[从 Conductor 切换到 Paradev](/conductor)了解可选方案，并先保存分支和你想保留的记录。然后按照[本地应用指南](https://docs.paradev.com/migrate-from-conductor)或 [Conductor Cloud 指南](https://docs.paradev.com/migrate-from-conductor-cloud)操作。
+
+使用 Paradev，当任务在电脑、主机或云端工作区上运行时，每位团队成员还可以通过手机回复智能体并审查其更改。通过[手机端操作指南](/blog/claude-code-codex-iphone)验证设置。
 
 查看当前的 [Paradev 计划](/pricing)，包括计算和智能体提供商费用。智能体提供商的用量费用另行计费。
 
@@ -78,7 +91,7 @@ Paradev 会在各自独立的工作区中运行 CLI 编码智能体，并在同�
 
 ### Conductor 能运行 OpenCode 吗？
 
-可以。其介绍将 OpenCode 与 Claude Code、Codex 和 Cursor 一并列出。
+可以。其首页将 OpenCode 与 Claude Code、Codex、Cursor、Muse Code 和 Antigravity 一并列出。
 
 ### 使用 Paradev 是否必须更换编辑器？
 

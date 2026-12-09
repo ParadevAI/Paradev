@@ -3,22 +3,22 @@
  * the Claude Code OAuth token already on this machine, sent to the
  * undocumented `api.anthropic.com/api/oauth/usage` endpoint.
  *
- * Hard rule: tokens are read-only. If one is expired we report
- * `token_stale` (refresh token still good — the CLI refreshes on its next
- * run) or `token_expired` instead of refreshing — a second client
- * refreshing the token can trip Anthropic's token-reuse protection and sign
- * the CLI out.
+ * Hard rule: this process never refreshes a token. A second client
+ * refreshing it can trip Anthropic's token-reuse protection and sign the CLI
+ * out.
  */
 
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { refreshClaudeLogin } from "./claude-login-refresh";
 import {
 	discoverClaudeProfiles,
 	keychainServicesForConfigDir,
 	readKeychainSecrets,
 } from "./profiles";
+import { readClaudeQuotaIdentity } from "./read-claude-quota-identity";
 import type {
 	UsageAccount,
 	UsageAccountStatus,
@@ -330,7 +330,11 @@ async function discoverClaudeCredentials(): Promise<{
 	const signedOutProfiles = profiles.filter(
 		(_profile, index) => profiled[index] === null,
 	);
-	return { credentials: [...byToken.values()], signedOutProfiles, apiProfiles };
+	return {
+		credentials: [...byToken.values()],
+		signedOutProfiles,
+		apiProfiles,
+	};
 }
 
 interface ClaudeUsageWindow {
@@ -521,6 +525,7 @@ async function fetchClaudeAccount(
 		agent: "claude" as const,
 		credentialKind: "subscription" as const,
 		accountKey: credential.accountKey,
+		quotaIdentity: await readClaudeQuotaIdentity(credential.selection),
 		sourceLabel: credential.sourceLabel,
 		plan: credential.subscriptionType,
 		creditsBalance: null,
@@ -548,8 +553,17 @@ async function fetchClaudeAccount(
 }
 
 export async function fetchClaudeAccounts(): Promise<UsageAccount[]> {
-	const { credentials, signedOutProfiles, apiProfiles } =
-		await discoverClaudeCredentials();
+	let discovered = await discoverClaudeCredentials();
+	const stale = discovered.credentials.filter(
+		(credential) => classifyLapsedToken(credential) === "token_stale",
+	);
+	if (stale.length > 0) {
+		const refreshed = await Promise.all(
+			stale.map((credential) => refreshClaudeLogin(credential.selection)),
+		);
+		if (refreshed.some(Boolean)) discovered = await discoverClaudeCredentials();
+	}
+	const { credentials, signedOutProfiles, apiProfiles } = discovered;
 	const accounts = await Promise.all(credentials.map(fetchClaudeAccount));
 	for (const profile of apiProfiles) {
 		accounts.push({

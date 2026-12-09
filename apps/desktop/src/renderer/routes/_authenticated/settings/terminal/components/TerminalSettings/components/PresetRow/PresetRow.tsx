@@ -10,7 +10,7 @@ import { HiMiniCommandLine } from "react-icons/hi2";
 import { LuGripVertical } from "react-icons/lu";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { resolvePresetLaunchCommands } from "renderer/lib/agent-launch-command";
-import { resolveV2PresetIcon } from "renderer/lib/preset-icon";
+import { resolvePresetIcon } from "renderer/lib/preset-icon";
 import type { TerminalPreset } from "renderer/routes/_authenticated/settings/presets/types";
 import {
 	getPresetProjectTargetLabel,
@@ -29,9 +29,9 @@ interface PresetRowProps {
 	rowIndex: number;
 	projectOptionsById: ReadonlyMap<string, PresetProjectOption>;
 	/**
-	 * v2 host-agent configs. When the preset's `agentId` matches a config,
+	 * host-agent configs. When the preset's `agentId` matches a config,
 	 * its `iconId` override or fallback `presetId` is used to resolve the icon.
-	 * Older v2 rows that still store `presetId` in `agentId` resolve via the
+	 * Older rows that still store `presetId` in `agentId` resolve via the
 	 * `presetId` fallback. Omitted by v1 callers — no v1 row has `agentId`.
 	 */
 	agents?: HostAgentConfig[];
@@ -87,7 +87,7 @@ export function PresetRow({
 	}, [preview, drop, drag]);
 
 	const isDark = useIsDarkTheme();
-	const presetIcon = resolveV2PresetIcon(
+	const presetIcon = resolvePresetIcon(
 		preset as PresetWithAgent,
 		agents,
 		isDark,
@@ -133,6 +133,7 @@ export function PresetRow({
 			}}
 			className={cn(
 				"group flex items-center gap-3 p-3 cursor-pointer transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+				"last:rounded-b-[calc(var(--radius)-1px)]",
 				isDragging && "opacity-30",
 			)}
 		>

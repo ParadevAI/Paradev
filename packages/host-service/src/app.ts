@@ -3,7 +3,9 @@ import { createNodeWebSocket } from "@hono/node-ws";
 import { trpcServer } from "@hono/trpc-server";
 import { Octokit } from "@octokit/rest";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import { TELEMETRY_HEADER } from "@superset/shared/constants";
 import {
+	SUPERSET_LAUNCH_SOURCE_HEADER,
 	SUPERSET_RELAYED_HEADER,
 	SUPERSET_USER_ID_HEADER,
 } from "@superset/shared/host-routing";
@@ -17,6 +19,7 @@ import { TRPCError } from "@trpc/server";
 import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { parseLaunchSource, withLaunchSource } from "./agent-launch-analytics";
 import { createApiClient } from "./api";
 import { createChatSync, syncWhenEnabled } from "./chat-sync";
 import {
@@ -110,6 +113,8 @@ export interface CreateAppOptions {
 		hostAuth: HostAuthProvider;
 		credentials: GitCredentialProvider;
 	};
+	/** The CLI or an automation called; the desktop sends no launch source. */
+	onClientRequest?: () => void;
 	/**
 	 * Test-harness override hooks. Production never sets these — `createApp`
 	 * builds each subsystem itself when omitted. `db` is overridden so tests
@@ -142,6 +147,7 @@ export interface CreateAppResult {
 	>;
 	onPullRequestLinked: (listener: () => void) => () => void;
 	terminalAgentStore: TerminalAgentStore;
+	agentJobs: AgentJobRunner;
 	dispose: () => Promise<void>;
 }
 
@@ -230,9 +236,17 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				"trpc-accept",
 				"x-superset-client-machine-id",
 				SUPERSET_USER_ID_HEADER,
+				TELEMETRY_HEADER,
 			],
 		}),
 	);
+	app.use("*", (c, next) => {
+		const source = parseLaunchSource(
+			c.req.header(SUPERSET_LAUNCH_SOURCE_HEADER),
+		);
+		if (source) options.onClientRequest?.();
+		return withLaunchSource(source, next);
+	});
 
 	const eventBus = new EventBus({ db, filesystem, gitWatcher });
 	eventBus.start();
@@ -314,7 +328,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 
 	const agentJobs = new AgentJobRunner({
 		rootDir: join(resolveAppHomeDir(), "agent-jobs"),
-		onActivity: (workspaceId) => terminalAgentStore.noteActivity(workspaceId),
 	});
 
 	const chatSync = createChatSync({
@@ -336,7 +349,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		},
 	};
 
-	// Chat v3 runtime (plans/chat-v3-pane-mount.md). Registered unconditionally:
+	// Chat v3 runtime. Registered unconditionally:
 	// the routes sit behind the same auth as every other host route, and the
 	// runtime is built on first request, so chat.db is never created on a host
 	// nobody chats with. Exposure is a client concern — the renderer gates the
@@ -580,6 +593,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 					clientMachineId:
 						c.req.header("x-superset-client-machine-id") ?? undefined,
 					userId: c.req.header(SUPERSET_USER_ID_HEADER)?.trim() || undefined,
+					telemetryOff: c.req.header(TELEMETRY_HEADER) === "off",
 					browserBridge: config.browserBridge,
 					apiAuth: providers.auth,
 					isLocalCaller: c.req.header(SUPERSET_RELAYED_HEADER) === undefined,
@@ -720,6 +734,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		onPullRequestLinked: (listener) =>
 			pullRequestRuntime.onPullRequestLinked(listener),
 		terminalAgentStore,
+		agentJobs,
 		dispose,
 	};
 }

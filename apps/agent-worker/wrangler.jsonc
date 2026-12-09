@@ -31,5 +31,13 @@
 	},
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["AgentWorker"] }],
 	"triggers": { "crons": ["* * * * *"] },
-	"observability": { "enabled": true }
+	"observability": {
+		"enabled": true,
+		"redact_query_string": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false,
+			"destinations": ["sazabi-logs", "axiom-logs"]
+		}
+	}
 }

@@ -1,6 +1,6 @@
 ---
 title: "AI Agent Orchestration for Software Development"
-description: "What agent orchestration means for coding: the primitives (isolation, sessions, review, scheduling, programmatic control), the patterns, and when you actually need it."
+description: "What agent orchestration means for coding: isolation, sessions, review, scheduling, and control, common patterns, what Paradev runs, and when you need it."
 date: 2026-08-17
 lastUpdated: 2026-11-10
 keywords:
@@ -72,7 +72,7 @@ Paradev covers the three: Remote Access for a macOS or Linux machine you add, [B
 
 An API for the whole loop, so scripts and other agents can create workspaces, launch agents with a prompt, read terminals, and collect results. The emerging standard here is [MCP](https://docs.paradev.com/mcp-server) (Model Context Protocol): expose orchestration as tools, and any MCP-capable agent can drive it. This is how agent-managing-agents setups work in practice, and Paradev ships an MCP server, a [CLI](https://docs.paradev.com/cli/getting-started), and a [TypeScript SDK](https://docs.paradev.com/sdk/getting-started) for exactly this.
 
-![The superset CLI menu: agents, automations, hosts, projects, tasks, terminals, and workspaces, all scriptable from any shell](/changelog/2026-08-09-cli-browser.png)
+![The paradev CLI menu: agents, automations, hosts, projects, tasks, terminals, and workspaces, all scriptable from any shell](/changelog/2026-08-09-cli-browser.png)
 
 ## What Paradev orchestrates
 
@@ -81,7 +81,7 @@ Paradev (paradev.com) is an open-source workspace for CLI coding agents. It is u
 | Fact | Where to verify it |
 |---|---|
 | Open source under the MIT License | [Repository license](https://github.com/paradevai/paradev/blob/main/LICENSE.md) |
-| macOS desktop; experimental Linux AppImage; Windows unavailable | [Downloads](/download) |
+| macOS desktop; Linux AppImage; Windows unavailable | [Downloads](/download) |
 | Free tier plus paid seats; agent-provider usage is separate | [Current plans](/pricing) |
 | Automations require Pro or Enterprise and an available target host | [Automation requirements](https://docs.paradev.com/automations) |
 | Worktrees separate working files, not process permissions, ports, or databases | [Git worktree reference](https://git-scm.com/docs/git-worktree) |

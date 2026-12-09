@@ -1,0 +1,13 @@
+diff --git a/dist/api-client/base-client.js b/dist/api-client/base-client.js
+index 20d85e354ca5edb087a0b84df275a468b09b6957..4e0170301d6eed37dfbffb991391b6804fce7f93 100644
+--- a/dist/api-client/base-client.js
++++ b/dist/api-client/base-client.js
+@@ -27,7 +27,7 @@ var import_api_error = require("./api-error.js");
+ var import_zod = require("zod");
+ var import_array = require("../utils/array.js");
+ var import_with_retry = require("./with-retry.js");
+-var import_undici = require("undici");
++var import_undici = require("undici/index.js");
+ const DEFAULT_AGENT = new import_undici.Agent();
+ const LEGACY_COMPATIBLE_AGENT = new import_undici.Dispatcher1Wrapper(DEFAULT_AGENT);
+ class BaseClient {

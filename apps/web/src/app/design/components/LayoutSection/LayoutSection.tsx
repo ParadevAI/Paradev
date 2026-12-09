@@ -1,8 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { AspectRatio } from "@superset/ui/aspect-ratio";
 import { OverflowFadeContainer } from "@superset/ui/overflow-fade-container";
 import { OverflowFadeText } from "@superset/ui/overflow-fade-text";
@@ -23,6 +22,7 @@ const LOG_LINES = Array.from(
 );
 
 export function LayoutSection() {
+	const { i18n } = useLingui();
 	return (
 		<ShowcaseSection
 			id="layout"

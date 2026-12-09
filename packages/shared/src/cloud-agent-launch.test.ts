@@ -125,6 +125,16 @@ describe("cloud agent launch", () => {
 		);
 	});
 
+	it("reaches the box with the chosen chat session id", () => {
+		const sessionId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+		const env = cloudAgentLaunchToEnv({
+			agent: "claude",
+			prompt: "go",
+			sessionId,
+		});
+		expect(readCloudAgentLaunch(env)?.sessionId).toBe(sessionId);
+	});
+
 	it("carries an automation run id and drops one that is not a uuid", () => {
 		const runId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 		const env = cloudAgentLaunchToEnv({

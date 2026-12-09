@@ -4,5 +4,7 @@ export {
 	agentsRouter,
 	buildTerminalAgentLaunch,
 	runAgentInWorkspace,
+	trackTerminalAgentLaunched,
 	validateAgentLaunchOptions,
+	validateChatLaunchOptions,
 } from "./agents";

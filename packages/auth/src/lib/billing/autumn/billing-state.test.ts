@@ -77,6 +77,7 @@ describe("activePlan read from Autumn keeps the shape released clients read", ()
 			scheduledPlanId: null,
 			scheduledAt: null,
 			periodStart: new Date(NOW - 10 * DAY).toISOString(),
+			startedAt: new Date(NOW - 40 * DAY).toISOString(),
 			periodEnd: new Date(NOW + 20 * DAY).toISOString(),
 			billingInterval: "month",
 			lapsed: false,
@@ -85,6 +86,8 @@ describe("activePlan read from Autumn keeps the shape released clients read", ()
 			planTier: "pro",
 			gatedMachineSizes: [],
 			environmentLimit: null,
+			seatLimit: null,
+			scheduledSeatLimit: null,
 		});
 	});
 
@@ -244,5 +247,161 @@ describe("environment limit", () => {
 			billingFromCustomer(customer({ flags: pro, subscription: {} }), NOW)
 				.environmentLimit,
 		).toBeNull();
+	});
+});
+
+const CATALOG_TEAM = [
+	{ amount: 1, interval: "month", billingUnits: 1000 },
+	{ amount: 0.06, interval: "one_off", billingUnits: 60 },
+];
+const CUSTOM_TEAM = [
+	{ amount: 0.5, interval: "month", billingUnits: 1000 },
+	{ amount: 0.04, interval: "one_off", billingUnits: 60 },
+];
+
+function pricedCustomer(
+	prices: { amount: number; interval: string; billingUnits: number }[],
+) {
+	const source = customer({
+		flags: pro,
+		subscription: {
+			plan: {
+				items: prices.map((price) => ({ featureId: "box_gb_minutes", price })),
+			},
+		} as never,
+	});
+	source.balances = {
+		box_gb_minutes: {
+			granted: 0,
+			remaining: 0,
+			usage: 0,
+			unlimited: false,
+			breakdown: prices.map((price) => ({
+				includedGrant: price.interval === "month" ? 60000 : 0,
+				prepaidGrant: price.interval === "month" ? 0 : 6000,
+				remaining: 0,
+				usage: 0,
+				reset: { interval: price.interval },
+				price: {
+					amount: price.amount,
+					billingUnits: price.billingUnits,
+					billingMethod: price.interval === "month" ? "usage_based" : "prepaid",
+				},
+			})),
+		},
+	} as never;
+	return source;
+}
+
+test.each([
+	["the catalog", CATALOG_TEAM, 0.06, 0.06],
+	["its own custom version", CUSTOM_TEAM, 0.03, 0.04],
+] as const)("a customer on %s gets its own GB-hour prices", (_, prices, overage, pack) => {
+	const usage = billingFromCustomer(
+		pricedCustomer([...prices]),
+		NOW,
+	).cloudUsage;
+	expect(usage?.overagePerGbHour).toBeCloseTo(overage);
+	expect(usage?.boughtPerGbHour).toBeCloseTo(pack);
+	expect(usage?.pack).toEqual({ gbMinutes: 60, price: pack });
+});
+
+test("a plan with a pack but no monthly price has no overage rate", () => {
+	const source = pricedCustomer([
+		CUSTOM_TEAM[1] as (typeof CUSTOM_TEAM)[number],
+	]);
+	expect(billingFromCustomer(source, NOW).cloudUsage).toMatchObject({
+		overagePerGbHour: null,
+		pack: { gbMinutes: 60, price: 0.04 },
+	});
+});
+
+test.each([
+	[
+		"the paid plan's seat licenses",
+		{
+			licenses: [
+				{ parentPlanId: "pro", granted: 3 },
+				{ parentPlanId: "team", granted: 9 },
+			],
+			balances: {},
+		},
+		3,
+	],
+	["the seats feature", { balances: { seats: { granted: 4 } } }, 4],
+	["no seat count", { balances: {} }, null],
+] as const)("cloud usage counts seats from %s", (_, seats, expected) => {
+	const source = customer({ flags: pro, subscription: {} });
+	Object.assign(source, seats);
+	source.balances = {
+		...source.balances,
+		box_gb_minutes: { granted: 0, remaining: 0, usage: 0, unlimited: false },
+	} as never;
+	expect(billingFromCustomer(source, NOW).cloudUsage?.seats).toBe(expected);
+});
+
+describe("seat limit", () => {
+	const capped = {
+		...seatPricedPlan("month"),
+		metadata: { family: "pro", max_seats: 5 },
+	};
+
+	test("a paid plan reads its cap from plan metadata", () => {
+		expect(
+			billingFromCustomer(
+				customer({ flags: pro, subscription: { plan: capped } as never }),
+				NOW,
+			).seatLimit,
+		).toBe(5);
+	});
+
+	test("a customer override raises the plan's cap", () => {
+		expect(
+			billingFromCustomer(
+				{
+					...customer({ flags: pro, subscription: { plan: capped } as never }),
+					metadata: { max_seats: 20 },
+				},
+				NOW,
+			).seatLimit,
+		).toBe(20);
+	});
+
+	test("a paid plan without a declared cap has no cap", () => {
+		expect(
+			billingFromCustomer(customer({ flags: pro, subscription: {} }), NOW)
+				.seatLimit,
+		).toBeNull();
+	});
+
+	test("a free organization has no paid cap", () => {
+		expect(
+			billingFromCustomer({ ...customer({}), metadata: { max_seats: 20 } }, NOW)
+				.seatLimit,
+		).toBeNull();
+	});
+
+	test("a scheduled switch reads the next plan's cap", () => {
+		const source = customer({
+			flags: { pro_access: { planId: "team" } } as never,
+			subscription: {
+				planId: "team",
+				plan: {
+					...seatPricedPlan("month"),
+					metadata: { family: "team", max_seats: 2147483647 },
+				},
+			} as never,
+		});
+		source.subscriptions.push({
+			...source.subscriptions[0],
+			id: "sub_b",
+			planId: "pro",
+			status: "scheduled",
+			startedAt: NOW + 20 * DAY,
+			plan: capped,
+		} as never);
+		const billing = billingFromCustomer(source, NOW);
+		expect(billing.seatLimit).toBeNull();
+		expect(billing.scheduledSeatLimit).toBe(5);
 	});
 });

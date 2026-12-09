@@ -1,38 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
+import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import * as Sentry from "@sentry/node";
 import {
-	parseBootStamps,
 	readBootStamps,
 	recordBootStamp,
+	startSandboxBoxLogForward,
 } from "./boot-stamps";
-
-describe("parseBootStamps", () => {
-	it("returns the stamps of the last boot in order, keeps a phase's detail out, and skips the runner's own lines", () => {
-		const log = [
-			"1789000000000 boot.start pid=1 bundle=abc",
-			"1789000000100 host.exec",
-			"1789000005000 boot.start pid=2 bundle=abc",
-			"1789000005010 run.cleared",
-			"1789000005020 setup apply-rootfs installed=0 skipped=26",
-			"1789000005030 checkout.cloned https://github.com/superset-sh/superset.git",
-			"1789000005900 host.exec 1.29.0",
-			"",
-		].join("\n");
-		expect(parseBootStamps(log)).toEqual([
-			{ phase: "boot.start", at: 1789000005000 },
-			{ phase: "run.cleared", at: 1789000005010 },
-			{ phase: "checkout.cloned", at: 1789000005030 },
-			{ phase: "host.exec", at: 1789000005900 },
-		]);
-	});
-
-	it("is empty for an empty or malformed log", () => {
-		expect(parseBootStamps("")).toEqual([]);
-		expect(parseBootStamps("not a stamp\n123 short\n")).toEqual([]);
-	});
-});
 
 describe("recordBootStamp", () => {
 	let dir: string;
@@ -66,5 +41,144 @@ describe("recordBootStamp", () => {
 		delete process.env.SUPERSET_SANDBOX_BOOT_LOG;
 		recordBootStamp("host.listening");
 		expect(readBootStamps()).toEqual([]);
+	});
+});
+
+describe("startSandboxBoxLogForward", () => {
+	let dir: string;
+	let calls: Array<[string, string, Record<string, unknown>]>;
+	let spies: Array<{ mockRestore: () => void }>;
+
+	beforeEach(() => {
+		dir = mkdtempSync(join(tmpdir(), "box-logs-"));
+		calls = [];
+		spies = (["info", "warn"] as const).map((level) =>
+			spyOn(Sentry.logger, level).mockImplementation(
+				(...[message, attributes]: Parameters<typeof Sentry.logger.info>) => {
+					calls.push([
+						level,
+						String(message),
+						attributes as Record<string, unknown>,
+					]);
+				},
+			),
+		);
+	});
+
+	afterEach(() => {
+		for (const spy of spies) spy.mockRestore();
+		rmSync(dir, { recursive: true, force: true });
+	});
+
+	function start(): () => void {
+		let tick = () => {};
+		startSandboxBoxLogForward({
+			files: [
+				{ path: join(dir, "boot.log"), source: "boot" },
+				{ path: join(dir, "memguard.log"), source: "memguard" },
+			],
+			offsetsPath: join(dir, "offsets.json"),
+			every: (run) => {
+				tick = run;
+				return () => {};
+			},
+		});
+		return tick;
+	}
+
+	it("sends each line once: a stamp as boot.phase, any other line as it is", () => {
+		appendFileSync(
+			join(dir, "boot.log"),
+			[
+				"1789000050000 boot.start pid=2 bundle=bbbb",
+				"setup step install-host at af6c2f761556, skipping",
+				"1789000050200 checkout.fetched . main",
+				"",
+			].join("\n"),
+		);
+		appendFileSync(
+			join(dir, "memguard.log"),
+			"1789000050300 memguard reap pid=7 bun rss=900MB adj=500 avail",
+		);
+		const tick = start();
+		tick();
+		tick();
+		appendFileSync(join(dir, "memguard.log"), "able=10MB\n");
+		tick();
+		expect(calls).toEqual([
+			[
+				"info",
+				"boot.phase",
+				{
+					"log.source": "boot",
+					"boot.phase": "boot.start",
+					"boot.at": 1789000050000,
+					"boot.ms": 0,
+					"boot.detail": "pid=2 bundle=bbbb",
+				},
+			],
+			[
+				"info",
+				"setup step install-host at af6c2f761556, skipping",
+				{ "log.source": "boot" },
+			],
+			[
+				"info",
+				"boot.phase",
+				{
+					"log.source": "boot",
+					"boot.phase": "checkout.fetched",
+					"boot.at": 1789000050200,
+					"boot.ms": 200,
+					"boot.detail": ". main",
+				},
+			],
+			[
+				"info",
+				"1789000050300 memguard reap pid=7 bun rss=900MB adj=500 available=10MB",
+				{ "log.source": "memguard" },
+			],
+		]);
+	});
+
+	it("sends a file's first lines when they are written after it starts", () => {
+		const tick = start();
+		tick();
+		appendFileSync(join(dir, "memguard.log"), "1789000000100 memguard start\n");
+		tick();
+		expect(calls.map(([, message]) => message)).toEqual([
+			"1789000000100 memguard start",
+		]);
+	});
+
+	it("does not send memguard's rank lines", () => {
+		appendFileSync(
+			join(dir, "memguard.log"),
+			[
+				"1789000000100 memguard rank pid=42 node -900->500",
+				"1789000000200 memguard pressure available=90MB floor=100MB nothing to reap",
+				"",
+			].join("\n"),
+		);
+		start()();
+		expect(calls.map(([, message]) => message)).toEqual([
+			"1789000000200 memguard pressure available=90MB floor=100MB nothing to reap",
+		]);
+	});
+
+	it("resumes where the previous host-service of this boot stopped, timing from the boot's first stamp", () => {
+		appendFileSync(join(dir, "boot.log"), "1789000000000 boot.start pid=1\n");
+		start()();
+		appendFileSync(join(dir, "boot.log"), "1789000000500 host.ready\n");
+		start()();
+		expect(
+			calls.map(([, , attributes]) => [
+				attributes["boot.phase"],
+				attributes["boot.ms"],
+			]),
+		).toEqual([
+			["boot.start", 0],
+			["host.ready", 500],
+		]);
 	});
 });

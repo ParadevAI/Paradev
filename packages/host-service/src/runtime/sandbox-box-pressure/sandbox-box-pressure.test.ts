@@ -10,7 +10,7 @@ const calm: BoxResources = {
 	memoryStalledNowPercent: 0,
 	memoryUsedMb: 2000,
 	memoryLimitMb: 8192,
-	recentReap: null,
+	memguardActions: [],
 };
 
 function harness(status = 200) {

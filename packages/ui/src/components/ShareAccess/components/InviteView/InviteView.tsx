@@ -300,6 +300,9 @@ export function InviteView({
 								role="combobox"
 								aria-expanded
 								aria-controls={listId}
+								aria-activedescendant={
+									highlighted === null ? undefined : `${listId}-${highlighted}`
+								}
 								autoComplete="off"
 								spellCheck={false}
 								className="h-6 min-w-24 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
@@ -355,6 +358,7 @@ export function InviteView({
 											? `email:${item.email}`
 											: `${item.kind}-${index}`
 							}
+							id={`${listId}-${index}`}
 							item={item}
 							active={index === highlighted}
 							organizationName={organizationName}

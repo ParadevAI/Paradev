@@ -13,8 +13,7 @@
  *
  * A new drive starts as a fork of the region's newest earlier one, so the
  * builder fetches only the agents whose sha changed. Each agent fails alone:
- * it keeps the earlier drive's version, or is left out and boxes use the
- * image's copy.
+ * it keeps the earlier drive's version, or is left out and boxes have none.
  *
  *   bun run agent-tools --bundle <sha> [--region sfo1 ...]
  *
@@ -25,8 +24,10 @@ import { join } from "node:path";
 import {
 	SANDBOX_AGENT_TOOLS_DRIVE_PATTERN,
 	SANDBOX_ASSET_BASE_URL,
+	SANDBOX_KINDS,
 	SANDBOX_PATHS,
 	sandboxAgentToolsDrive,
+	sandboxTags,
 } from "@superset/shared/sandbox/contract";
 import {
 	DEFAULT_SANDBOX_REGION,
@@ -41,6 +42,8 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
 	{ name: "claude", bin: "claude" },
 	{ name: "codex", bin: "bin/codex" },
 	{ name: "pdev", bin: "pdev/pdev" },
+	{ name: "opencode", bin: "opencode" },
+	{ name: "pi", bin: "pi/pi" },
 ];
 
 export interface AgentTool {
@@ -54,6 +57,9 @@ const DEFAULT_CHECK = ["--version"];
 const CHECK_TIMEOUT_SECONDS = 30;
 
 export const AGENT_TOOLS_MANIFEST = "manifest.json";
+
+/** Agents a box used to carry on its own disk; a drive without one of them must not be released. */
+export const REQUIRED_AGENT_TOOLS = ["claude", "codex", "pdev"] as const;
 
 const agentToolSchema = z.object({
 	name: z.string().regex(/^[a-z0-9-]+$/),
@@ -268,6 +274,8 @@ export interface AgentToolsPublish {
 	outcome: "exists" | "published";
 	forkedFrom?: string;
 	agents: AgentResult[];
+	/** What the drive's manifest names once published. */
+	available: { name: string; sha: string }[];
 }
 
 /** The region's newest other agent-tools drive that no sandbox holds read-write. */
@@ -314,7 +322,13 @@ export async function publishAgentToolsDrive(args: {
 		const found = parseAgentToolsManifest(
 			await args.host.readManifest(drive, args.region),
 		);
-		if (found.length > 0) return { drive, outcome: "exists", agents: [] };
+		if (found.length > 0)
+			return {
+				drive,
+				outcome: "exists",
+				agents: [],
+				available: found.map(({ name, sha }) => ({ name, sha })),
+			};
 		await args.host.remove(drive);
 	}
 	let forkedFrom: string | undefined;
@@ -346,11 +360,13 @@ export async function publishAgentToolsDrive(args: {
 			tools: args.tools,
 		}),
 	);
+	const agents = parseBuilderResults(stdout);
 	return {
 		drive,
 		outcome: "published",
 		...(forkedFrom ? { forkedFrom } : {}),
-		agents: parseBuilderResults(stdout),
+		agents,
+		available: agents.flatMap(({ name, sha }) => (sha ? [{ name, sha }] : [])),
 	};
 }
 
@@ -391,11 +407,12 @@ export async function publishAgentToolsDrives(
 /** One line per region and per agent that did not get the bundle's version; warnings start `::warning::`. */
 export function describeAgentToolsPublish(
 	results: readonly RegionPublish[],
+	assets: Assets = {},
 ): string[] {
 	return results.flatMap((entry) => {
 		if ("error" in entry) {
 			return [
-				`::warning::agent-tools: ${entry.region} not published; its boxes keep the image's agents: ${String(entry.error).slice(0, 300)}`,
+				`::warning::agent-tools: ${entry.region} not published; its boxes have no agents: ${String(entry.error).slice(0, 300)}`,
 			];
 		}
 		const { drive, outcome, forkedFrom, agents } = entry.result;
@@ -407,11 +424,11 @@ export function describeAgentToolsPublish(
 			...agents.flatMap((agent) =>
 				agent.outcome === "kept-previous"
 					? [
-							`::warning::agent-tools: ${drive}: ${agent.name} kept ${agent.sha?.slice(0, 12)} from the earlier drive; the bundle's version failed`,
+							`::warning::agent-tools: ${entry.region}: ${agent.name} ${assets[agent.name]?.version ?? "of this bundle"} failed; ${drive} keeps ${agent.sha?.slice(0, 12)} from ${forkedFrom ?? "the earlier drive"}`,
 						]
 					: agent.outcome === "dropped"
 						? [
-								`::warning::agent-tools: ${drive}: ${agent.name} left out; its boxes keep the image's ${agent.name}`,
+								`::warning::agent-tools: ${drive}: ${agent.name} left out; its boxes have no ${agent.name}`,
 							]
 						: [],
 			),
@@ -419,36 +436,21 @@ export function describeAgentToolsPublish(
 	});
 }
 
-/** Agent-tools drives no environment row's bundle and region name any more. */
-export function agentToolsDrivesToPrune(
-	drives: readonly string[],
-	referenced: ReadonlySet<string>,
+/** One line per region a box needs whose drive is missing or lacks a required agent; empty means release. */
+export function agentToolsGaps(
+	results: readonly RegionPublish[],
+	needed: ReadonlySet<string>,
+	required: readonly string[] = REQUIRED_AGENT_TOOLS,
 ): string[] {
-	return drives.filter(
-		(name) =>
-			SANDBOX_AGENT_TOOLS_DRIVE_PATTERN.test(name) && !referenced.has(name),
-	);
-}
-
-/** Returns the drives it could not delete; a drive a sandbox holds is retried next release. */
-export async function pruneAgentToolsDrives(args: {
-	host: DriveHost;
-	referenced: ReadonlySet<string>;
-}): Promise<{ deleted: string[]; kept: string[] }> {
-	const deleted: string[] = [];
-	const kept: string[] = [];
-	for (const name of agentToolsDrivesToPrune(
-		(await args.host.list("agent-tools-")).map((drive) => drive.name),
-		args.referenced,
-	)) {
-		try {
-			await args.host.remove(name);
-			deleted.push(name);
-		} catch {
-			kept.push(name);
-		}
-	}
-	return { deleted, kept };
+	return results.flatMap((entry) => {
+		if (!needed.has(entry.region)) return [];
+		if ("error" in entry) return [`${entry.region}: no drive`];
+		const names = new Set(entry.result.available.map(({ name }) => name));
+		const missing = required.filter((name) => !names.has(name));
+		return missing.length
+			? [`${entry.region}: ${entry.result.drive} has no ${missing.join(", ")}`]
+			: [];
+	});
 }
 
 interface VercelCredentials {
@@ -537,6 +539,7 @@ export function vercelDriveHost(credentials: VercelCredentials): DriveHost {
 				...credentials,
 				name: builderName(region),
 				region,
+				tags: sandboxTags({ kind: SANDBOX_KINDS.internal }),
 				persistent: false,
 				timeout: 5 * 60_000,
 				mounts: { [SANDBOX_PATHS.agents]: drive.snapshot() },
@@ -562,6 +565,7 @@ export function vercelDriveHost(credentials: VercelCredentials): DriveHost {
 				...credentials,
 				name: builderName(region),
 				region,
+				tags: sandboxTags({ kind: SANDBOX_KINDS.internal }),
 				persistent: false,
 				timeout: 20 * 60_000,
 				mounts: { [SANDBOX_PATHS.agents]: drive },

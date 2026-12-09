@@ -18,7 +18,7 @@ import {
 	HiOutlineComputerDesktop,
 	HiOutlineServer,
 } from "react-icons/hi2";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { GATED_FEATURES, paywall } from "renderer/components/Paywall";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import {
 	FORM_PICKER_MENU_CLASS,
@@ -26,7 +26,9 @@ import {
 } from "renderer/routes/_authenticated/components/FormPickerTrigger";
 import { OnlineDot } from "renderer/routes/_authenticated/components/OnlineDot";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { useNewWorkspacePageEnabled } from "renderer/stores/new-workspace-page";
 import { PickerChevron } from "../PickerChevron";
+import { CloudDeviceOption } from "./components/CloudDeviceOption";
 import { useWorkspaceHostOptions } from "./hooks/useWorkspaceHostOptions";
 
 interface DevicePickerProps {
@@ -73,7 +75,7 @@ export function DevicePicker({
 	const { t } = useLingui();
 	const { machineId } = useLocalHostService();
 	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
-	const isParadevShell = useParadevShell();
+	const isNewPage = useNewWorkspacePageEnabled();
 	const { currentDeviceName, localHostIsOnline, otherHosts } =
 		useWorkspaceHostOptions();
 	const isLocal = hostId === null || hostId === machineId;
@@ -115,7 +117,7 @@ export function DevicePicker({
 					{getSelectedIcon(
 						hostId,
 						machineId,
-						isParadevShell ? "size-3.5 shrink-0" : "size-4 shrink-0",
+						isNewPage ? "size-3.5 shrink-0" : "size-4 shrink-0",
 					)}
 					<span className="truncate">{selectedLabel}</span>
 					{selectedOnline !== null && <OnlineDot online={selectedOnline} />}
@@ -134,14 +136,16 @@ export function DevicePicker({
 					{localOnline !== null && <OnlineDot online={localOnline} />}
 					{isLocal && <HiCheck className="size-4" />}
 				</DropdownMenuItem>
-				{offersCloud && (cloudEnabled || isCloud) && (
-					<DropdownMenuItem onSelect={() => onSelectHostId(CLOUD_HOST_ID)}>
-						<CloudGlyph className="size-4" />
-						<span className="flex-1">
-							<Trans>Cloud</Trans>
-						</span>
-						{isCloud && <HiCheck className="size-4" />}
-					</DropdownMenuItem>
+				{offersCloud && (
+					<CloudDeviceOption
+						locked={cloudEnabled === false}
+						onSelect={() =>
+							cloudEnabled === false
+								? paywall(GATED_FEATURES.CLOUD_WORKSPACES)
+								: onSelectHostId(CLOUD_HOST_ID)
+						}
+						selected={isCloud}
+					/>
 				)}
 				{otherHosts.length > 0 && (
 					<>
