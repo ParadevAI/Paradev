@@ -1,9 +1,10 @@
+import "../test/placeholder-env";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createMcpServer } from "@superset/mcp";
 import { type AnyOperation, OPERATIONS } from "@superset/tools";
+import { createMcpServer } from "../src/server";
 
 const ROOT = join(import.meta.dir, "../../..");
 const COMMANDS_DIR = join(ROOT, "packages/cli/src/commands");
@@ -243,7 +244,7 @@ for (const path of commands.keys()) {
 	const shared = sharedPaths.has(path);
 	if (!shared && !CLI_ONLY.has(path)) {
 		failures.push(
-			`CLI command "${path}" has no MCP tool. Move its logic into an operation in packages/tools/src/operations so MCP gets it too, or add "${path}" to CLI_ONLY in packages/cli/scripts/check-tool-parity.ts if agents must not call it.`,
+			`CLI command "${path}" has no MCP tool. Move its logic into an operation in packages/tools/src/operations so MCP gets it too, or add "${path}" to CLI_ONLY in packages/mcp/scripts/check-tool-parity.ts if agents must not call it.`,
 		);
 	}
 	if (shared && CLI_ONLY.has(path)) {

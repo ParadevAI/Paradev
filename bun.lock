@@ -1005,7 +1005,6 @@
         "zod": "4.6.6",
       },
       "devDependencies": {
-        "@superset/mcp": "workspace:*",
         "@superset/typescript": "workspace:*",
         "@types/mime-types": "3.0.1",
         "@types/react": "19.3.0",

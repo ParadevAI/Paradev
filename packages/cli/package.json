@@ -12,9 +12,7 @@
 		"prebuild:dist": "bun run --filter=@superset/i18n build",
 		"build:dist": "bun run scripts/build-dist.ts",
 		"typecheck": "tsc --noEmit",
-		"test": "bun test",
-		"precheck:tool-parity": "bun run --filter=@superset/i18n build",
-		"check:tool-parity": "bun scripts/check-tool-parity.ts"
+		"test": "bun test"
 	},
 	"dependencies": {
 		"@clack/prompts": "0.10.1",
@@ -37,7 +35,6 @@
 		"zod": "4.6.6"
 	},
 	"devDependencies": {
-		"@superset/mcp": "workspace:*",
 		"@superset/typescript": "workspace:*",
 		"@types/mime-types": "3.0.1",
 		"@types/react": "19.3.0",
