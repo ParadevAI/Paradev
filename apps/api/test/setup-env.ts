@@ -21,6 +21,8 @@ process.env.DATABASE_URL_UNPOOLED ??= process.env.DATABASE_URL;
 // here and not left to a developer's shell or .env.
 Object.assign(process.env, {
 	BETTER_AUTH_SECRET: "test-secret",
+	KV_REST_API_TOKEN: "kv-token",
+	KV_REST_API_URL: "https://kv.test",
 	LINEAR_WEBHOOK_SECRET: "test-secret",
 	NEXT_PUBLIC_API_URL: "https://api.test",
 	NEXT_PUBLIC_WEB_URL: "https://app.superset.sh",
