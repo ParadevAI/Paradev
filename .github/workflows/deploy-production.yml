@@ -596,14 +596,32 @@ jobs:
             --env AUTUMN_SECRET_KEY=$AUTUMN_SECRET_KEY \
             --env SERVER_ANTHROPIC_API_KEY=$SERVER_ANTHROPIC_API_KEY
 
+  submit-indexnow:
+    name: Submit Marketing URLs to IndexNow
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: deploy-marketing
+    if: github.ref == 'refs/heads/main'
+    continue-on-error: true
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          sparse-checkout: apps/marketing
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+
       - name: Submit URLs to IndexNow
-        if: github.ref == 'refs/heads/main'
-        continue-on-error: true
-        timeout-minutes: 2
         working-directory: apps/marketing
         shell: bash
         run: |
-          if ! bun run indexnow; then
+          if ! timeout 120 bun run indexnow; then
             echo "::warning title=IndexNow submission failed::The marketing deploy is live. Rerun by hand: cd apps/marketing && bun run indexnow"
             exit 1
           fi
