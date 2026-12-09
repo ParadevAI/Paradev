@@ -15,7 +15,14 @@ const db = {
 
 describe("generateNextPromptSuggestion", () => {
 	test("does not run agents without a read-only mode", async () => {
-		for (const agent of ["not-an-agent", "amp", "droid", "fx"]) {
+		for (const agent of [
+			"not-an-agent",
+			"amp",
+			"opencode",
+			"vibe",
+			"grok",
+			"cursor-agent",
+		]) {
 			await expect(
 				generateNextPromptSuggestion(db, {
 					agent,

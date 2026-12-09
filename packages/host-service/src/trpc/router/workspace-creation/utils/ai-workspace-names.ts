@@ -276,11 +276,6 @@ const NEXT_PROMPT_SAFE_FLAGS: Record<string, string[]> = {
 	claude: ["--tools", "", "--setting-sources", "", "--no-session-persistence"],
 	codex: ["-c", 'sandbox_mode="read-only"'],
 	pi: [],
-	opencode: [],
-	mastracode: [],
-	vibe: [],
-	grok: [],
-	"cursor-agent": [],
 };
 const STDIN_PROMPT_AGENTS = new Set(["claude"]);
 
