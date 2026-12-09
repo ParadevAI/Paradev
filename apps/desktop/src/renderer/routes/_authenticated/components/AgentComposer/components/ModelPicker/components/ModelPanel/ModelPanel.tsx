@@ -93,13 +93,13 @@ export function ModelPanel({
 			)?.models ?? [],
 			favorite.id,
 		);
-	const favoriteOf = (row: Row) =>
-		favorites.find(
+	const favoritesOf = (row: Row) =>
+		favorites.filter(
 			(favorite) =>
 				favorite.presetId === row.presetId &&
 				favoriteRowId(favorite) === row.id,
 		);
-	const isFavorite = (row: Row) => favoriteOf(row) !== undefined;
+	const isFavorite = (row: Row) => favoritesOf(row).length > 0;
 	const rowsFor = (presetId: string): Row[] => {
 		const agent = agentSwitcher?.agents.find(
 			(entry) => entry.presetId === presetId,
@@ -337,13 +337,12 @@ export function ModelPanel({
 						event.preventDefault();
 						event.stopPropagation();
 						if (row.id) {
-							toggle(
-								favoriteOf(row) ?? {
-									presetId: row.presetId,
-									id: row.id,
-									label: row.label,
-								},
-							);
+							const stored = favoritesOf(row);
+							for (const favorite of stored.length > 0
+								? stored
+								: [{ presetId: row.presetId, id: row.id, label: row.label }]) {
+								toggle(favorite);
+							}
 						}
 						searchRef.current?.focus();
 					}}

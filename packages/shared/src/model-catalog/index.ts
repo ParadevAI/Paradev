@@ -207,8 +207,8 @@ export function modelTraitToggles(
 
 /**
  * The sibling of `id` that has every `wanted` trait and is closest to `prefer`.
- * It never turns on a trait that was not asked for, so a missing combination
- * keeps `id`.
+ * It can turn other traits off to reach a listed combination, but never turns
+ * one on that was not asked for; with no such sibling it keeps `id`.
  */
 export function pickModelVariant(
 	models: readonly VariantModel[],
